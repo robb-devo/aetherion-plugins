@@ -60,6 +60,10 @@ COPY = (
     # and everything they throw, in place of the scaled vanilla blocks they were built of.
     'assets/aetherion/textures/item/exile',
     'assets/aetherion/models/item/exile',
+    # The story props (tools/storyforge, StoryProps): the Exile's lamps, the Faded and what they left, the wrecks
+    # of the lost patrol and the King's Road. Their codes are in gui_icons.json (nautilus_shell from 8901).
+    'assets/aetherion/textures/item/story',
+    'assets/aetherion/models/item/story',
     # The Manager's book pages (every gui_aetherion_*.png, see PAGE_TEXTURES) and their caption fonts
     # (gen_gui_chrome.py: render + write_caption_fonts).
     'assets/aetherion/font/mgr_caption_1.json',

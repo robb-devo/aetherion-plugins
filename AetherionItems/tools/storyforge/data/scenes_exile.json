@@ -1,0 +1,450 @@
+[
+ {
+  "id": "dunstan",
+  "bit": 0,
+  "anchor": [
+   45,
+   118,
+   144
+  ],
+  "main": "faded/reach",
+  "extras": [
+   [
+    "lamps/post",
+    1.9,
+    2.4,
+    "in"
+   ]
+  ],
+  "en": "Dunstan, lamplighter. His pole still reaches for a lamp that has burned ever since.",
+  "de": "Dunstan, Lampenanzünder. Seine Stange reicht noch nach einer Lampe, die seither brennt."
+ },
+ {
+  "id": "ringer",
+  "bit": 1,
+  "anchor": [
+   56,
+   130,
+   41
+  ],
+  "main": "faded/pull",
+  "r": 8,
+  "en": "The ringer stopped in the middle of a verse. The whole town heard it.",
+  "de": "Der Glöckner hielt mitten im Vers inne. Die ganze Stadt hat es gehört."
+ },
+ {
+  "id": "wenna",
+  "bit": 2,
+  "anchor": [
+   97,
+   105,
+   49
+  ],
+  "main": "faded/sit",
+  "extras": [
+   [
+    "court/table_set",
+    1.0,
+    1.9,
+    "in"
+   ]
+  ],
+  "en": "Wenna set his plate every night. It is still set.",
+  "de": "Wenna deckte jeden Abend seinen Teller. Er steht noch da.",
+  "fixed": {
+   "main": [
+    96.5,
+    105.0,
+    46.5,
+    180.0
+   ],
+   "props": [
+    [
+     "court/table_set",
+     96.5,
+     105.0,
+     44.5,
+     -90.0,
+     1.0
+    ]
+   ]
+  }
+ },
+ {
+  "id": "hollin",
+  "bit": 3,
+  "anchor": [
+   97,
+   105,
+   62
+  ],
+  "main": "faded/stand",
+  "extras": [
+   [
+    "court/desk",
+    1.0,
+    1.9,
+    "in"
+   ]
+  ],
+  "en": "Master Hollin tried willow, honey, salt and iron. Then he forgot what for.",
+  "de": "Meister Hollin versuchte Weide, Honig, Salz und Eisen. Dann vergaß er, wofür."
+ },
+ {
+  "id": "post",
+  "bit": 4,
+  "anchor": [
+   106,
+   110,
+   28
+  ],
+  "main": "faded/carry",
+  "extras": [
+   [
+    "court/letters",
+    1.2,
+    2.4,
+    "in"
+   ]
+  ],
+  "en": "The postman kept every letter. Somebody may yet come for them.",
+  "de": "Der Postbote hob jeden Brief auf. Vielleicht holt sie doch noch jemand."
+ },
+ {
+  "id": "school",
+  "bit": 5,
+  "anchor": [
+   119,
+   108,
+   41
+  ],
+  "main": "faded/child",
+  "r": 8,
+  "extras": [
+   [
+    "court/slate",
+    1.5,
+    2.6,
+    "in"
+   ],
+   [
+    "faded/child_floor",
+    1.0,
+    2.0,
+    "same"
+   ]
+  ],
+  "en": "On the slate: sixteen worlds to learn by heart. One of them is wiped out.",
+  "de": "Auf der Tafel: sechzehn Welten zum Auswendiglernen. Eine davon ist weggewischt."
+ },
+ {
+  "id": "alda",
+  "bit": 6,
+  "anchor": [
+   115,
+   108,
+   69
+  ],
+  "main": "faded/carry",
+  "r": 8,
+  "extras": [
+   [
+    "court/washing",
+    1.6,
+    2.8,
+    "in"
+   ]
+  ],
+  "en": "Alda, laundress. The washing has hung here since the third year.",
+  "de": "Alda, Wäscherin. Die Wäsche hängt hier seit dem dritten Jahr."
+ },
+ {
+  "id": "beck",
+  "bit": 7,
+  "anchor": [
+   118,
+   108,
+   -21
+  ],
+  "main": "faded/stand",
+  "r": 8,
+  "extras": [
+   [
+    "court/trough",
+    1.4,
+    2.4,
+    "side"
+   ],
+   [
+    "court/tack",
+    1.4,
+    3.0,
+    "in"
+   ]
+  ],
+  "en": "Beck, groom. He filled the trough for horses that never made the crossing.",
+  "de": "Beck, Stallknecht. Er füllte den Trog für Pferde, die nie herüberkamen."
+ },
+ {
+  "id": "lastbell",
+  "bit": 8,
+  "anchor": [
+   82,
+   108,
+   100
+  ],
+  "main": "faded/sit",
+  "r": 8,
+  "extras": [
+   [
+    "court/tavern_table",
+    1.0,
+    1.6,
+    "in"
+   ]
+  ],
+  "en": "The first round was on the Crown, the night the new lamps were lit.",
+  "de": "Die erste Runde ging auf die Krone, an dem Abend, als die neuen Lampen brannten."
+ },
+ {
+  "id": "founder",
+  "bit": 9,
+  "anchor": [
+   92,
+   106,
+   71
+  ],
+  "main": "faded/kneel",
+  "r": 8,
+  "extras": [
+   [
+    "court/bell_mould",
+    1.6,
+    2.6,
+    "in"
+   ]
+  ],
+  "en": "Mould VIII. There were only ever seven bells.",
+  "de": "Gussform VIII. Es gab immer nur sieben Glocken."
+ },
+ {
+  "id": "clocks",
+  "bit": 10,
+  "anchor": [
+   53,
+   130,
+   -22
+  ],
+  "main": "faded/stand",
+  "r": 8,
+  "extras": [
+   [
+    "court/clock",
+    1.2,
+    2.2,
+    "in"
+   ]
+  ],
+  "en": "The clockmaker wound them every day, to know which day it was.",
+  "de": "Der Uhrmacher zog sie jeden Tag auf, um zu wissen, welcher Tag ist."
+ },
+ {
+  "id": "toys",
+  "bit": 11,
+  "anchor": [
+   25,
+   130,
+   72
+  ],
+  "main": "faded/kneel",
+  "r": 8,
+  "extras": [
+   [
+    "keepsakes/toy_hen",
+    1.0,
+    1.6,
+    "side"
+   ],
+   [
+    "keepsakes/doll",
+    1.0,
+    2.2,
+    "in"
+   ]
+  ],
+  "en": "The toymaker built the Princess a hen on wheels. By her order: Her Majesty.",
+  "de": "Der Spielzeugmacher baute der Prinzessin eine Henne auf Rädern. Auf ihren Befehl: Ihre Majestät."
+ },
+ {
+  "id": "nogrownups",
+  "bit": 12,
+  "anchor": [
+   94,
+   106,
+   127
+  ],
+  "main": "faded/child_floor",
+  "r": 8,
+  "extras": [
+   [
+    "keepsakes/chalk_game",
+    1.0,
+    1.6,
+    "in"
+   ],
+   [
+    "faded/child",
+    1.8,
+    2.8,
+    "in"
+   ]
+  ],
+  "en": "A chalk game, half played. No grown-ups allowed. None came.",
+  "de": "Ein Kreidespiel, halb gespielt. Erwachsene verboten. Es kam auch keiner."
+ },
+ {
+  "id": "ama",
+  "bit": 13,
+  "anchor": [
+   33,
+   130,
+   64
+  ],
+  "main": "faded/with_child",
+  "r": 8,
+  "en": "Mother Ama wrote down every birth. The last name she left open.",
+  "de": "Mutter Ama schrieb jede Geburt auf. Den letzten Namen ließ sie offen."
+ },
+ {
+  "id": "quay",
+  "bit": 14,
+  "anchor": [
+   135,
+   74,
+   12
+  ],
+  "main": "faded/wait",
+  "r": 8,
+  "extras": [
+   [
+    "court/trunk_shut",
+    1.0,
+    1.6,
+    "side"
+   ],
+   [
+    "faded/pair",
+    1.8,
+    3.0,
+    "same"
+   ],
+   [
+    "court/trunk_open",
+    2.0,
+    3.6,
+    "in"
+   ]
+  ],
+  "en": "One trunk per family. They are still waiting for the ferry at the third bell.",
+  "de": "Eine Truhe pro Familie. Sie warten noch immer auf die Fähre zur dritten Glocke."
+ },
+ {
+  "id": "customs",
+  "bit": 15,
+  "anchor": [
+   138,
+   73,
+   -24
+  ],
+  "main": "faded/stand",
+  "r": 8,
+  "extras": [
+   [
+    "road/sealed_crate",
+    1.4,
+    2.6,
+    "in"
+   ]
+  ],
+  "en": "The customs man held Calder's grain. Nobody ever told him to let it go.",
+  "de": "Der Zöllner hielt Calders Korn zurück. Niemand sagte ihm je, er solle es freigeben."
+ },
+ {
+  "id": "guard",
+  "bit": 16,
+  "anchor": [
+   73,
+   118,
+   -41
+  ],
+  "main": "faded/pair",
+  "r": 8,
+  "en": "Two of the Sun Guard, still on watch. Their captain told the King no.",
+  "de": "Zwei der Sonnengarde, noch immer auf Wache. Ihr Hauptmann sagte dem König Nein."
+ },
+ {
+  "id": "tobin",
+  "bit": 17,
+  "anchor": [
+   84,
+   115,
+   -24
+  ],
+  "main": "faded/sit",
+  "r": 8,
+  "extras": [
+   [
+    "court/desk",
+    1.0,
+    1.7,
+    "in"
+   ]
+  ],
+  "en": "Tobin, scribe. He wrote down everyone who faded. His own line has no end.",
+  "de": "Tobin, Schreiber. Er schrieb jeden auf, der verblasste. Seine eigene Zeile hat kein Ende."
+ },
+ {
+  "id": "gardener",
+  "bit": 18,
+  "anchor": [
+   -48,
+   130,
+   117
+  ],
+  "main": "faded/kneel",
+  "r": 10,
+  "dy": 6,
+  "extras": [
+   [
+    "court/garden",
+    1.2,
+    2.0,
+    "in"
+   ]
+  ],
+  "en": "The gardener fenced the hole. Then he went on watering.",
+  "de": "Der Gärtner zäunte das Loch ein. Dann goss er weiter."
+ },
+ {
+  "id": "nightlight",
+  "bit": 19,
+  "anchor": [
+   -52,
+   164,
+   30
+  ],
+  "main": "keepsakes/night_light",
+  "r": 8,
+  "dy": 4,
+  "extras": [
+   [
+    "keepsakes/doll",
+    1.0,
+    1.8,
+    "in"
+   ]
+  ],
+  "en": "A night light, still burning. Someone here was afraid of the dark.",
+  "de": "Ein Nachtlicht, es brennt noch. Jemand hier hatte Angst im Dunkeln."
+ }
+]

@@ -1,6 +1,6 @@
 # Aetherion — Project state (read this first)
 
-Snapshot: **2026-12-10** (every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
+Snapshot: **2026-12-10** (the Exile's lamps, the Faded, the island's books and names, the King's Road in the Borderlands, section "The Exile at the isles' level; what the Exile and the Borderlands tell"; before it every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
@@ -4760,3 +4760,77 @@ pieces; `pack_check.py <live> <new> <BossEngine jar>` proves every piece of the 
 Rehearsed in the cloud before the run (pack build on a stand-in pack, dry run, go, rollback on a stand-in rig).
 Backups `backups/exileattacks`, rollback `staging/exileattacks/rollback.sh --all | --server <alias> | --pack` (jar
 and pack belong together: the new jar with the old pack shows the missing model where a boss throws something).
+
+## The Exile at the isles' level; what the Exile and the Borderlands tell (2026-12-10 morning, branch `claude/exile-polish-story`)
+
+Robb (2026-12-10 night, step 3 of the overnight chain): a polish run of the Exile "ähnlich von der Qualität her wie
+jetzt die neue Mining Island, und auch das Tutorial und das Hub", and environmental storytelling "nicht nur in den
+Borderlands, sondern auch gerne noch ein bisschen im Exil". Core (one fix) and Items; pack art; no BossEngine change.
+
+**How it was made: a survey first.** The Exile world and the Borderlands' region were copied off the servers once
+(read only; never-merged branches `claude/exile-survey` = the script, `claude/exile-survey-data` = the region
+files) and read in the cloud: every block, sign, lectern book, lantern and invisible light, and what a walker can
+reach. Everything below stands on spots chosen from that survey, not on guessed coordinates. The build package
+"EXIL" does not exist on Robb's PC; the map's own signs and books were the source for names and stories.
+
+**Models (tool `AetherionItems/tools/storyforge`, built on the boss forge; 52 props in 6 sets on `NAUTILUS_SHELL`
+CMD 8901..8952, catalog `story-props.json`, Java `items/story/StoryProps`):** `lamps` (the court's aether lamp:
+hanging, standing, wall sconce, each also as soul lamp, a lamp post lit and dark), `faded` (the Faded: standing,
+carrying, the lamplighter with his pole, the ringer at the rope, sitting, waiting, kneeling, a child, a child on the
+floor, a pair, one with a child; pale and dissolving toward feet and hands), `court` (two trunks, a set table, a
+desk, letters, a bell mould, a clock, a slate, a washing line, a tavern table, a trough, tack, a garden bed),
+`keepsakes` (toy hen on wheels, doll, chalk game, night light), `patrol` (the eight wrecks), `road` (milestone,
+statue head, chain link, shrine, grave, sealed crate, toll bar, fallen lamp).
+
+**The Exile (`items/story/StorySites`, data `story-sites.json`):**
+- **Lamps.** Each of the island's 106 vanilla lanterns is a lamp prop now: the block becomes an invisible light of
+  the same strength (15, soul 10) the first time its chunk is shown, the prop hangs or stands in its place. 434 of
+  the island's 1188 invisible lights get a lamp too: 345 wall sconces (a light with exactly one wall behind it) and
+  89 hanging lamps (a ceiling up to three blocks above). The lights in the open middle of the castle's halls stay
+  without a body. Back to vanilla lanterns: `story.lanterns-back: true` in the Items config puts the lanterns back
+  chunk by chunk and shows no lamp props (the fixtures stay).
+- **The Faded** (die Verblassten), 20 memories at the places the signs and books name: Dunstan the lamplighter at
+  Lamp Square, the ringer in the Chapel of the Bells, Wenna at the set table, Master Hollin, the postman, the
+  school's slate, Alda's washing, Beck's trough, The Last Bell's first round, mould VIII, the clockmaker, the
+  toymaker's hen, the chalk game, Mother Ama, the families with one trunk each on the quay, the customs man, two
+  of the Sun Guard, Tobin the scribe, the gardener, the night light in Elin's room. Right click: the line on the
+  caption plate (EN/DE), a count top right (`n/20`), and +4 resonance for one Exile boss in turn
+  (`ExileRifts.remember`); the twentieth gives +4 for all four, so all twenty fill exactly one vial of each boss
+  (24). Found ones are a bit mask on the player (`story_found_faded`). Motes rise from one not yet remembered,
+  for that player only.
+- **Books.** The 17 lecterns are read on the caption plate, one page a click, with title, author and page count top
+  right, in the reader's language (the map's books are English, their German is in the data); the vanilla book
+  screen does not open.
+- **Names.** The place plate names the island: 29 spots from the island's own signs (Lantern Lane, Gate Lane, Sun
+  Steps, Lamp Square, The Last Bell, Chapel of the Bells, Royal Post, Bell Foundry, Customs House ...), else the
+  quarter (The Court, The Knight's Fall, The Observatory of the Sun, The Little Theatre, The Root-Ground, The
+  Forecourt, The Sixteen Moorings, Eldervale Castle). It said "Wilderness" everywhere before. English only, like
+  every name on the plate.
+- **Rifts on surveyed ground** (`exile-rift-ground.json`): the rifts of the four boss districts open on floor cells
+  the survey proved reachable with free floor round them (crater 421 cells at y 99, theatre 480 at y 143 and 146,
+  observatory 498 at y 157, garden 441 at y 135), checked against the world when used. The old search put about
+  one rift in ten on roofs and ledges in the theatre and the observatory.
+- **The Veil's breath** (Core `VeilFog.breathe`) is mist in the effect language; it was the last vanilla particle
+  (DUST) of the Exile.
+
+**The Borderlands:**
+- **The wrecks of the lost patrol** (`PatrolWrecks`) are one sculpted model each (`patrol/*`) instead of handfuls of
+  scaled vanilla blocks and item sprites. Places, loot and lines unchanged.
+- **The King's Road** (die Königsstraße), 8 sites inside the wall on surveyed flat ground, well away from the
+  wrecks, Vex's yard, Cinder's camp and the altar, along the line from the gate toward the Veil Quay: a milestone
+  with the name chiselled out, an open toll bar, a fallen aether lamp (the same make as the Exile's), a crate under
+  the Council's seal, the head of a statue with the face taken off, a wayside shrine, a grave with a sun, a link of
+  anchor chain. Right click: line on the caption plate, count (`n/8`), 5 to 8 old iron once; the eighth adds 16
+  iron and 3 emeralds. `story_found_road` on the player.
+
+**Honest limits:** nothing was seen in a client. The spots are chosen by rule from the survey (free floor,
+reachable), not looked at one by one in game: a figure may stand oddly close to furniture, a sconce may sit on a
+wall where it looks out of place. The lamps' swap changes blocks of the Exile world (lantern to light), by design
+and reversible by the switch above. The lights in the open halls have no body. Place names are English. No new
+sound was recorded: the sites use recorded game sounds (amethyst chime, bell resonance, page turn, stone, chain).
+
+Tests: `StoryCatalogTest` (everything placed is sculpted, every book has its German page for page, the island is
+named everywhere). Start-up proof lines: `Story props: 52 modelled props in 6 sets`, `Story sites: Exile 106 lamps
+in place of lanterns, 434 wall and hanging lamps at its lights, 20 Faded, 17 books, 29 named places; King's Road 8
+sites. Here: Exile yes/no, Borderlands yes/no.`, and the rifts' line ends with `surveyed floors: crater 421, ...`.
+

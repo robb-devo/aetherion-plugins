@@ -106,6 +106,7 @@ public class AetherionItems extends JavaPlugin {
     private de.aetherion.items.world.MobZoneService mobZones;
     private de.aetherion.items.world.PatrolWrecks patrolWrecks;
     private de.aetherion.items.world.ExileRifts exileRifts;
+    private de.aetherion.items.story.StorySites storySites;
     private de.aetherion.items.world.WorldMapService worldMaps;
     private de.aetherion.items.world.CryptHologramService cryptHolograms;
     private de.aetherion.items.world.BuildingBannerService buildingBanners;
@@ -384,9 +385,11 @@ public class AetherionItems extends JavaPlugin {
         new de.aetherion.items.world.BorderlandsRiteService(this, mobZones);
         startSafely("Borderlands ground", () -> de.aetherion.items.world.BorderlandsGround.start(this, mobZones));
         new de.aetherion.items.world.BorderlandsSalvage(this, mobZones);
+        startSafely("Story props", () -> de.aetherion.items.story.StoryProps.load(this));
         startSafely("Patrol wrecks", () -> patrolWrecks = new de.aetherion.items.world.PatrolWrecks(this, mobZones));
         new de.aetherion.items.world.SpiritCatcher(this, mobZones);
         startSafely("Exile rifts", () -> exileRifts = new de.aetherion.items.world.ExileRifts(this));
+        startSafely("Story sites", () -> storySites = new de.aetherion.items.story.StorySites(this, mobZones));
         startSafely("Colosseum gate", () -> new de.aetherion.items.world.ColosseumGateService(this));
         startSafely("Colosseum escort", () -> new de.aetherion.items.world.ColosseumEscortService(this));
         getServer().getPluginManager().registerEvents(
@@ -674,6 +677,10 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (storySites != null) {
+            try { storySites.shutdown(); } catch (Throwable ignored) { }
+            storySites = null;
+        }
         if (exileRifts != null) {
             try { exileRifts.shutdown(); } catch (Throwable ignored) { }
             exileRifts = null;
