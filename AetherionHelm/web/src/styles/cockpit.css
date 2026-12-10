@@ -62,7 +62,9 @@ mark { background: color-mix(in srgb, var(--yellow) 32%, transparent); color: in
 
 /* lists */
 .ck-sub { margin: 20px 0; }
-.ck-gh { font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-3); font-weight: 650; margin: 0 0 8px; }
+.ck-gh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 10px; font-size: 13px; font-weight: 500; }
+.ck-gh .ck-st { font-size: 12.5px; padding: 4px 12px; }
+.ck-gh small { color: var(--text-3); font-size: 12.5px; font-weight: 500; }
 .ck-items { display: flex; flex-direction: column; gap: 8px; }
 .ck-item {
   display: grid; grid-template-columns: 112px 1fr; gap: 14px; padding: 14px 16px; border-radius: var(--r-md);
@@ -96,3 +98,20 @@ mark { background: color-mix(in srgb, var(--yellow) 32%, transparent); color: in
 .ck-tile span { color: var(--text-2); font-size: 12.5px; }
 .ck-bar { height: 6px; border-radius: 99px; background: var(--well-2); margin-top: 8px; overflow: hidden; }
 .ck-bar i { display: block; height: 100%; background: var(--accent-grad); border-radius: 99px; }
+
+/* grouped lists name the status once, in the group header */
+.ck-item.flat { grid-template-columns: 1fr; }
+.ck-item.flat > .ck-st { display: none; }
+.ck-item p.clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+.ck-more { margin-top: 6px; padding: 0; font: 600 12.5px var(--font); color: var(--accent); cursor: pointer; }
+.ck-more:hover { text-decoration: underline; }
+.ck-item p { max-width: 96ch; }
+
+/* phone: filter chips are one swipeable row instead of a wall of pills */
+@media (max-width: 680px) {
+  .ck-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px 10px; padding: 0 16px 2px; scrollbar-width: none; }
+  .ck-chips::-webkit-scrollbar { display: none; }
+  .ck-chip { flex: none; height: 34px; }
+  .ck-filters .segmented { flex: 1 1 100%; }
+  .ck-search { top: 54px; }
+}

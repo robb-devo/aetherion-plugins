@@ -1,9 +1,9 @@
 import { KeyRound, Paperclip, Plus, Send, Square, Sparkles, Trash2 } from "lucide-react";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { addSpent, friendlyError, getBackend, MODELS, spent, TASKS, type AiTask, type Turn } from "../lib/ai";
-import { Banner, Button, Card, Empty, PageHead } from "../components/ui";
+import { Button, Card, Empty, PageHead } from "../components/ui";
 import { SyncLogin } from "../components/SyncLogin";
-import { useChatSync } from "../lib/sync";
+import { useChatSync, useLogin } from "../lib/sync";
 import { cx } from "../components/ui";
 
 /** **bold** and `code`, nothing else. Model text is only ever rendered as text nodes. */
@@ -123,6 +123,7 @@ export function AI() {
   const [total, setTotal] = useState(spent());
   const abort = useRef<AbortController | null>(null);
   const out = useRef<HTMLDivElement>(null);
+  const login = useLogin();
 
   const refresh = () => backend?.hint().then(setHint, () => setHint(null));
   useEffect(() => void refresh(), []);
@@ -138,10 +139,10 @@ export function AI() {
 
   if (!backend) {
     return (
-      <>
+      <div className="page">
         <PageHead title="KI-Aufgaben" sub="Eigene Aufgaben mit deinem Anthropic-Key" />
         <Empty icon={<Sparkles />} title="Nur in der App" text="Den Key kann ich nur in der Windows- oder Android-Bridge sicher speichern. Im normalen Browser ist das hier aus." />
-      </>
+      </div>
     );
   }
 
@@ -210,21 +211,57 @@ export function AI() {
   };
 
   return (
-    <>
+    <div className="page chat-page">
       <PageHead
         title="KI-Aufgaben"
-        sub={hint ? `Key ${hint} · bisher ca. ${money(total)} (Schätzung)` : "Eigene Aufgaben mit deinem Anthropic-Key"}
-        actions={
-          hint ? (
-            <>
-              <select className="select ck-select" value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} aria-label="Modell">
-                {MODELS.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.label}
-                  </option>
-                ))}
+        sub={hint ? `Key ${hint} · bisher ca. ${money(total)} (Schätzung, dein eigenes API-Guthaben)` : "Eigene Aufgaben mit deinem Anthropic-Key"}
+        actions={hint && login ? <SyncLogin what="" /> : undefined}
+      />
+      {hint === undefined ? null : !hint ? (
+        <KeyForm backend={backend} onSaved={refresh} />
+      ) : (
+        <div className="chat">
+          {!login && <SyncLogin what="" />}
+          <div className="chat-bar">
+            <div className="chat-pick">
+              <select className="select" value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
+                {[...visible]
+                  .sort((a, b) => b.updated - a.updated)
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
+                    </option>
+                  ))}
               </select>
-              <Button
+              <Button icon={<Plus />} onClick={addChat} disabled={busy} title="Neuer Chat" className="chat-new">
+                <span>Neuer Chat</span>
+              </Button>
+              <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
+            </div>
+            <div className="chat-opts">
+              <label className="chat-opt">
+                <span>Modell</span>
+                <select className="select" value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} aria-label="Modell">
+                  {MODELS.map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="chat-opt grow">
+                <span>Aufgabe</span>
+                <div className="chat-tasks">
+                  {TASKS.map((t) => (
+                    <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)}>
+                      {t.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button
+                type="button"
+                className="chat-link"
                 disabled={busy}
                 onClick={async () => {
                   if (!window.confirm("Gespeicherten Key löschen?")) return;
@@ -233,41 +270,17 @@ export function AI() {
                 }}
               >
                 Key löschen
-              </Button>
-            </>
-          ) : undefined
-        }
-      />
-      {hint === undefined ? null : !hint ? (
-        <KeyForm backend={backend} onSaved={refresh} />
-      ) : (
-        <div className="ai">
-          <SyncLogin what="" />
-          <div className="ai-row">
-            <select className="select" style={{ flex: 1, minWidth: 0 }} value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
-              {[...visible]
-                .sort((a, b) => b.updated - a.updated)
-                .map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
-                  </option>
-                ))}
-            </select>
-            <Button icon={<Plus />} onClick={addChat} disabled={busy}>
-              Neuer Chat
-            </Button>
-            <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" />
-          </div>
-          <div className="ck-chips">
-            {TASKS.map((t) => (
-              <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)}>
-                {t.title}
               </button>
-            ))}
+            </div>
           </div>
-          <p className="muted ai-hint">{task.hint}</p>
-          <div className="ai-out glass" ref={out}>
-            {!turns.length && !live && <span className="muted">Noch nichts gesendet.</span>}
+          <div className="chat-out" ref={out}>
+            {!turns.length && !live && (
+              <div className="chat-empty">
+                <Sparkles />
+                <b>{task.title}</b>
+                <span>{task.hint}</span>
+              </div>
+            )}
             {turns.map((t, i) =>
               t.role === "user" ? (
                 <div key={i} className="ai-user">
@@ -284,54 +297,54 @@ export function AI() {
                 <Md text={live} />
               </div>
             )}
-            {busy && !live && <span className="muted">Claude denkt nach…</span>}
+            {busy && !live && <span className="chat-wait">Claude denkt nach…</span>}
           </div>
           {note && <div className={cx("ai-note", note.err && "ai-err")}>{note.text}</div>}
-          {task.kind === "file" && (
-            <label className="btn ai-file">
-              <Paperclip />
-              {file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB), andere wählen` : "Datei wählen…"}
-              <input
-                type="file"
-                hidden
-                disabled={busy}
-                onChange={async (e) => {
-                  const f = e.target.files?.[0];
-                  e.target.value = "";
-                  if (!f) return;
-                  if (f.size > 60 * 1024 * 1024) return setNote({ err: true, text: "Die Datei ist über 60 MB. Nimm den neueren Teil." });
-                  setFile({ name: f.name, size: f.size, text: await f.text() });
+          <div className="composer">
+            {task.kind === "file" && (
+              <label className="composer-line composer-file">
+                <Paperclip />
+                <span>{file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB), andere wählen` : "Datei wählen…"}</span>
+                <input
+                  type="file"
+                  hidden
+                  disabled={busy}
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!f) return;
+                    if (f.size > 60 * 1024 * 1024) return setNote({ err: true, text: "Die Datei ist über 60 MB. Nimm den neueren Teil." });
+                    setFile({ name: f.name, size: f.size, text: await f.text() });
+                  }}
+                />
+              </label>
+            )}
+            <div className="composer-row">
+              <textarea
+                rows={2}
+                value={input}
+                placeholder={task.kind === "text" ? "Text einfügen…" : task.kind === "file" ? "Optional: worauf soll Claude achten?" : "Frage…"}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey || (!e.shiftKey && task.kind === "chat"))) {
+                    e.preventDefault();
+                    send();
+                  }
                 }}
               />
-            </label>
-          )}
-          <div className="ai-row">
-            <textarea
-              className="textarea"
-              rows={2}
-              value={input}
-              placeholder={task.kind === "text" ? "Text einfügen…" : task.kind === "file" ? "Optional: worauf soll Claude achten?" : "Frage…"}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.ctrlKey || e.metaKey || (!e.shiftKey && task.kind === "chat"))) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-            />
-            {busy ? (
-              <Button onClick={() => abort.current?.abort()} icon={<Square />}>
-                Stopp
-              </Button>
-            ) : (
-              <Button variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()}>
-                Senden
-              </Button>
-            )}
+              {busy ? (
+                <Button onClick={() => abort.current?.abort()} icon={<Square />}>
+                  Stopp
+                </Button>
+              ) : (
+                <Button variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()}>
+                  Senden
+                </Button>
+              )}
+            </div>
           </div>
-          <Banner tone="accent">Läuft mit deinem eigenen API-Guthaben, nicht mit Ultra. Die Kosten oben sind nur eine Schätzung.</Banner>
         </div>
       )}
-    </>
+    </div>
   );
 }

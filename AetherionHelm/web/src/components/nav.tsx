@@ -23,7 +23,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     ],
   },
   {
-    group: "Extra",
+    group: "KI",
     items: [
       { id: "ki", label: "KI-Aufgaben", icon: Sparkles, hint: "Aufgaben mit deinem eigenen Anthropic-Key" },
       { id: "agent", label: "Agent", icon: Bot, hint: "Claude arbeitet auf deinem PC (Repo, Server)" },

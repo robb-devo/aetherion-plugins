@@ -170,7 +170,7 @@ function Sidebar() {
         </span>
         <div>
           <div className="brand-name">Lullvane Bridge</div>
-          <div className="brand-sub">Cockpit &amp; Helm</div>
+          <div className="brand-sub">Cockpit &amp; Server</div>
         </div>
       </a>
       <nav className="nav">
@@ -305,36 +305,38 @@ function MoreSheet() {
   const open = useStore(ui, (s) => s.sheet?.kind === "more");
   const me = useStore(session, (s) => s.me)!;
   const badges = useBadges();
+  const route = useRoute();
   if (!open) return null;
   const close = () => ui.set((s) => ({ ...s, sheet: null }));
-  const items = NAV.flatMap((g) => g.items).filter((i) => !TABS.some((tab) => tab.id === i.id) && (!i.perm || can(me, i.perm)));
+  const groups = NAV.map((g) => ({ group: g.group, items: g.items.filter((i) => !TABS.some((tab) => tab.id === i.id) && (!i.perm || can(me, i.perm))) })).filter((g) => g.items.length);
   return (
     <Sheet title={t("More")} onClose={close}>
-      <div className="list glass" style={{ borderRadius: 18, background: "var(--well)" }}>
-        {items.map((i) => {
-          const I = i.icon;
-          return (
-            <button
-              key={i.id}
-              className="list-item inset"
-              onClick={() => {
-                close();
-                go(i.id);
-              }}
-            >
-              <span className="icon-tile sm accent">
-                <I />
-              </span>
-              <div className="grow">
-                <div className="title">{i.label}</div>
-                <div className="sub">{i.hint}</div>
-              </div>
-              {badges[i.id] ? <span className="badge red">{badges[i.id]}</span> : null}
-              <ChevronRight className="chev" />
-            </button>
-          );
-        })}
-      </div>
+      {groups.map((g) => (
+        <section className="more-group" key={g.group}>
+          <h4 className="more-label">{g.group}</h4>
+          <div className="more-grid">
+            {g.items.map((i) => {
+              const I = i.icon;
+              return (
+                <button
+                  key={i.id}
+                  className={cx("more-item", route.page === i.id && "on")}
+                  onClick={() => {
+                    close();
+                    go(i.id);
+                  }}
+                >
+                  <span className="icon-tile sm accent">
+                    <I />
+                  </span>
+                  <span className="more-name">{i.label}</span>
+                  {badges[i.id] ? <span className="badge red">{badges[i.id]}</span> : null}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <div className="list glass" style={{ borderRadius: 18, background: "var(--well)" }}>
         <div className="list-item">
           <Avatar name={me.user.mcName ?? me.user.display} uuid={me.user.mcName} size="sm" />

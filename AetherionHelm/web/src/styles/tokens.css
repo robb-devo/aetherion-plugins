@@ -11,7 +11,9 @@
   --aurora-2: #12b5d6;
   --aurora-3: #d946ef;
   --aurora-4: #1e40af;
-  --aurora-opacity: 0.68;
+  --aurora-opacity: 0.3;
+  --bar-solid: rgba(13, 15, 25, 0.9);
+  --panel: rgba(255, 255, 255, 0.035);
   --grain-opacity: 0.06;
 
   /* text: Apple's label ladder */
@@ -98,8 +100,10 @@
   --aurora-2: #8fe3f5;
   --aurora-3: #f5b8f0;
   --aurora-4: #a9c1ff;
-  --aurora-opacity: 0.75;
+  --aurora-opacity: 0.5;
   --grain-opacity: 0.035;
+  --bar-solid: rgba(255, 255, 255, 0.92);
+  --panel: rgba(255, 255, 255, 0.55);
 
   --text: rgba(10, 11, 20, 0.94);
   --text-2: rgba(40, 44, 66, 0.66);
