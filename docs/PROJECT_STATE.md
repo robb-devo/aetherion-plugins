@@ -4964,3 +4964,19 @@ Built from a survey of the live world (branch `claude/exile-survey-data`), check
 - **Going live** is a world patch on mmo-c plus the Items jar on the six MMO backends: `swap.py` writes only the
   changed cells into the server's own chunks (what the server changed since the survey stays), with a backup and
   `--rollback`. Bundle: branch `claude/exilerebuild-deploy`.
+
+**Live round `exilerebuild` (2026-12-10 16:00-16:08 CET, PR #376, built from merge `3d0b8cea`; Robb's go given in
+advance: "das darf gerne direkt live gehen"; as reported by the run on Robb's PC, nothing seen in game):** all six
+MMO backends OK, no rollback, no `!!`, servers empty, one scp and one ssh. The Exile's world on mmo-c took the patch
+while the server was down for its jar: `PROOF exile swap: 2699888 of 2699888 cells in place (528 chunks, 0 not in the
+world)`, no chunk made new, no block entity dropped or brought, the patched chunks' poi entries dropped (154 of 160).
+Items `5c2fae35` -> `7d969297` on mmo-c, mmo-t, mmo-r, mmo-i, mmo-d, mmo-m. Proof on every one of them: `Story
+sites: Exile 106 lamps in place of lanterns, 565 wall and hanging lamps at its lights` (`Here: Exile yes` on mmo-c
+only), on mmo-c also the rifts' floors as before (crater 421, theatre 480, observatory 498, garden 441). Errors of
+the start: only the known Essentials line on mmo-c, mmo-r, mmo-d. The region file `r.0.0.mca` changed between the
+dry run and the run itself (the server saved a chunk in between); the patch is laid in cell by cell, so that is what
+it is made for. Bundle: never-merged branch `claude/exilerebuild-deploy` (`deploy/exilerebuild`; mmo-c first, world
+patch inside its stop and start). Backup `backups/exilerebuild` (39 MB: the four region files and their poi files
+from before, the old jars), rollback `staging/exilerebuild/rollback.sh --server mmoc` (old world and old jar, always
+both) or `--all`. Not looked at in a client: the street-lamp props' size, the waterfalls, the light after the
+server lit the patched chunks.
