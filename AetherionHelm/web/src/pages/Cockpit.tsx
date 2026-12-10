@@ -279,17 +279,25 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
 function Item({ it, ts, road }: { it: ListItem; ts: string[]; road: boolean }) {
   const cls = road ? (it.status === "erledigt" ? "done" : it.status === "als Nächstes" || it.status === "läuft" ? "now" : "") : "";
   const metas = [it.area, it.who, it.date ? "Stand " + it.date : "", it.source].filter(Boolean) as string[];
+  // long notes start folded so the list stays scannable; a search opens them, because the hit may be further down
+  const long = (it.detail?.length ?? 0) > 280 && !ts.length;
+  const [open, setOpen] = useState(false);
   return (
-    <div className={cx("ck-item", cls)}>
+    <div className={cx("ck-item", cls, !road && "flat")}>
       <span className={cx("ck-st", "s-" + statusSlug(it.status))}>{it.status}</span>
       <div>
         <h3>
           <Hl text={it.title} ts={ts} />
         </h3>
         {it.detail && (
-          <p>
+          <p className={cx(long && !open && "clamp")}>
             <Hl text={it.detail} ts={ts} />
           </p>
+        )}
+        {long && (
+          <button type="button" className="ck-more" onClick={() => setOpen(!open)}>
+            {open ? "Weniger" : "Mehr anzeigen"}
+          </button>
         )}
         {metas.length > 0 && (
           <div className="ck-meta2">
@@ -353,8 +361,9 @@ function ListView({ ck, tab, q }: { ck: Cockpit; tab: ListKey; q: string }) {
         order.map((s) => (
           <div className="ck-sub" key={s}>
             <h3 className="ck-gh">
-              {s} · {by.get(s)!.length}
-              {ck.lists!.statuses[s] ? ` · ${ck.lists!.statuses[s]}` : ""}
+              <span className={cx("ck-st", "s-" + statusSlug(s))}>{s}</span>
+              <span className="n">{by.get(s)!.length}</span>
+              {ck.lists!.statuses[s] ? <small>{ck.lists!.statuses[s]}</small> : null}
             </h3>
             <div className="ck-items">
               {by.get(s)!.map((it, i) => (

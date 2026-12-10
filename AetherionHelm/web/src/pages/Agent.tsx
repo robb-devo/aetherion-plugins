@@ -1,4 +1,4 @@
-import { Bot, Check, Plus, Send, Square, Trash2, X } from "lucide-react";
+import { Bot, Check, Folder, Plus, Send, Square, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MODELS } from "../lib/ai";
 import { Button, Empty, PageHead } from "../components/ui";
@@ -146,11 +146,11 @@ export function Agent() {
 
   if (!bridge) {
     return (
-      <>
+      <div className="page">
         <PageHead title="Agent" sub="Claude arbeitet für dich, mit deinem Key" />
         <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Melde dich mit deinem Sync-Login an, dann steuerst du ihn von hier aus. Auf dem PC muss die Bridge offen und ebenfalls angemeldet sein." />
         <SyncLogin what="Der Agent läuft auf dem PC." />
-      </>
+      </div>
     );
   }
 
@@ -185,62 +185,78 @@ export function Agent() {
     setActiveId((fresh || left[0]).id);
   };
   const preset = PRESETS.includes(chat.budget);
+  const syncWhat = local ? "Der Agent auf diesem PC nimmt jetzt auch Aufgaben vom Handy an." : "Aufgaben laufen auf deinem PC.";
 
   return (
-    <>
-      <PageHead
-        title="Agent"
-        sub="Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push."
-        actions={
-          <>
-            <select className="select ck-select" value={chat.model} onChange={(e) => set({ model: e.target.value })} disabled={busy} aria-label="Modell">
-              {AGENT_MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.label}
-                </option>
-              ))}
+    <div className="page chat-page">
+      <PageHead title="Agent" sub="Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push." actions={login ? <SyncLogin what={syncWhat} /> : undefined} />
+      <div className="chat">
+        {!login && <SyncLogin what={syncWhat} />}
+        {!local && !hostOnline && <div className="chat-alert">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen und angemeldet sein.</div>}
+        <div className="chat-bar">
+          <div className="chat-pick">
+            <select className="select" value={chat.id} onChange={(e) => setActiveId(e.target.value)} disabled={busy} aria-label="Chat">
+              {[...visible]
+                .sort((a, b) => b.updated - a.updated)
+                .map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
+                  </option>
+                ))}
             </select>
-            <select className="select ck-select" value={chat.effort} onChange={(e) => set({ effort: e.target.value })} disabled={busy} aria-label="Stufe">
-              {EFFORTS.map(([v, l]) => (
-                <option key={v} value={v}>
-                  Stufe: {l}
-                </option>
-              ))}
-            </select>
-            <select className="select ck-select" value={preset ? chat.budget : "own"} onChange={(e) => set({ budget: e.target.value === "own" ? 75 : Number(e.target.value) })} disabled={busy} aria-label="Limit">
-              {PRESETS.map((b) => (
-                <option key={b} value={b}>
-                  Limit ${b}
-                </option>
-              ))}
-              <option value="own">Limit: eigener Betrag</option>
-            </select>
+            <Button icon={<Plus />} onClick={addChat} disabled={busy} title="Neuer Chat" className="chat-new">
+              <span>Neuer Chat</span>
+            </Button>
+            <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
+          </div>
+          <div className="chat-opts">
+            <label className="chat-opt">
+              <span>Modell</span>
+              <select className="select" value={chat.model} onChange={(e) => set({ model: e.target.value })} disabled={busy} aria-label="Modell">
+                {AGENT_MODELS.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="chat-opt">
+              <span>Stufe</span>
+              <select className="select" value={chat.effort} onChange={(e) => set({ effort: e.target.value })} disabled={busy} aria-label="Stufe">
+                {EFFORTS.map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="chat-opt">
+              <span>Limit</span>
+              <select className="select" value={preset ? chat.budget : "own"} onChange={(e) => set({ budget: e.target.value === "own" ? 75 : Number(e.target.value) })} disabled={busy} aria-label="Limit">
+                {PRESETS.map((b) => (
+                  <option key={b} value={b}>
+                    ${b}
+                  </option>
+                ))}
+                <option value="own">eigener Betrag</option>
+              </select>
+            </label>
             {!preset && (
-              <input className="input" type="number" min={1} max={5000} step={1} value={chat.budget} onChange={(e) => set({ budget: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })} disabled={busy} aria-label="Limit in Dollar" style={{ width: 90 }} />
+              <label className="chat-opt">
+                <span>Betrag in $</span>
+                <input className="input" type="number" min={1} max={5000} step={1} value={chat.budget} onChange={(e) => set({ budget: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })} disabled={busy} aria-label="Limit in Dollar" />
+              </label>
             )}
-          </>
-        }
-      />
-      <div className="ai">
-        <SyncLogin what={local ? "Der Agent auf diesem PC nimmt jetzt auch Aufgaben vom Handy an." : "Aufgaben laufen auf deinem PC."} />
-        {!local && !hostOnline && <div className="ai-err">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen und angemeldet sein.</div>}
-        <div className="ai-row">
-          <select className="select" style={{ flex: 1, minWidth: 0 }} value={chat.id} onChange={(e) => setActiveId(e.target.value)} disabled={busy} aria-label="Chat">
-            {[...visible]
-              .sort((a, b) => b.updated - a.updated)
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
-                </option>
-              ))}
-          </select>
-          <Button icon={<Plus />} onClick={addChat} disabled={busy}>
-            Neuer Chat
-          </Button>
-          <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" />
+          </div>
         </div>
-        <div className="ai-out glass ag-out" ref={box} style={{ maxHeight: "58vh" }}>
-          {!lines.length && <span className="muted">Beschreib die Aufgabe, zum Beispiel: "Polier die Bosse" oder "Prüf die letzten Server-Logs auf Hetzner".</span>}
+        <div className="chat-out ag-out" ref={box}>
+          {!lines.length && (
+            <div className="chat-empty">
+              <Bot />
+              <b>Beschreib die Aufgabe</b>
+              <span>Zum Beispiel: "Polier die Bosse" oder "Prüf die letzten Server-Logs auf Hetzner".</span>
+            </div>
+          )}
           {lines.map((l) => {
             if (l.k === "user") return <div key={l.n} className="ai-user">{l.text}</div>;
             if (l.k === "text") return <div key={l.n} className="ai-bot">{l.text}</div>;
@@ -280,36 +296,38 @@ export function Agent() {
             if (l.k === "error") return <div key={l.n} className="ai-err">{l.text}</div>;
             return null;
           })}
-          {busy && <span className="muted">Claude arbeitet…</span>}
+          {busy && <span className="chat-wait">Claude arbeitet…</span>}
         </div>
-        <div className="ai-row">
-          <input className="input" value={chat.cwd} onChange={(e) => set({ cwd: e.target.value })} disabled={busy || !!chat.session} aria-label="Ordner" title="Arbeitsordner" />
-        </div>
-        <div className="ai-row">
-          <textarea
-            className="textarea"
-            rows={2}
-            value={input}
-            placeholder={chat.session ? "Weiter im selben Gespräch…" : "Aufgabe…"}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                start();
-              }
-            }}
-          />
-          {busy ? (
-            <Button onClick={() => bridge.stop()} icon={<Square />}>
-              Stopp
-            </Button>
-          ) : (
-            <Button variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()}>
-              Los
-            </Button>
-          )}
+        <div className="composer">
+          <label className="composer-line" title="Arbeitsordner auf dem PC">
+            <Folder />
+            <input value={chat.cwd} onChange={(e) => set({ cwd: e.target.value })} disabled={busy || !!chat.session} aria-label="Ordner" spellCheck={false} />
+          </label>
+          <div className="composer-row">
+            <textarea
+              rows={2}
+              value={input}
+              placeholder={chat.session ? "Weiter im selben Gespräch…" : "Aufgabe…"}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                  e.preventDefault();
+                  start();
+                }
+              }}
+            />
+            {busy ? (
+              <Button onClick={() => bridge.stop()} icon={<Square />}>
+                Stopp
+              </Button>
+            ) : (
+              <Button variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()}>
+                Los
+              </Button>
+            )}
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

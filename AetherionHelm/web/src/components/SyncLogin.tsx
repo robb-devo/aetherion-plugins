@@ -12,12 +12,13 @@ export function SyncLogin({ what }: { what: string }) {
   const [busy, setBusy] = useState(false);
   if (login)
     return (
-      <div className="ai-note">
-        Sync an als {login.user}. {what}{" "}
-        <button type="button" className="ck-chip" onClick={() => setLogin(null)}>
+      <span className="sync-pill" title={("Chats sind auf PC und Handy gleich. " + what).trim()}>
+        <i className="dot green" />
+        Sync an · {login.user}
+        <button type="button" onClick={() => setLogin(null)}>
           Abmelden
         </button>
-      </div>
+      </span>
     );
   const go = async () => {
     setBusy(true);
@@ -30,19 +31,24 @@ export function SyncLogin({ what }: { what: string }) {
     setBusy(false);
   };
   return (
-    <Card>
-      <div className="ai-row" style={{ flexWrap: "wrap" }}>
-        <Link2 />
-        <span className="muted">Mit deinem Sync-Login sind die Chats auf PC und Handy gleich. {what}</span>
+    <Card className="sync-card">
+      <div className="sync-card-head">
+        <span className="icon-tile sm accent">
+          <Link2 />
+        </span>
+        <div>
+          <b>Sync-Login</b>
+          <span className="muted">Damit sind die Chats auf PC und Handy gleich. {what}</span>
+        </div>
       </div>
-      <div className="ai-row" style={{ marginTop: 8, flexWrap: "wrap" }}>
-        <input className="input" placeholder="Name" value={user} onChange={(e) => setUser(e.target.value)} autoCapitalize="none" autoComplete="username" style={{ flex: 1, minWidth: 120 }} />
-        <input className="input" placeholder="Passwort" type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && user && pass && go()} autoComplete="current-password" style={{ flex: 1, minWidth: 120 }} />
+      <div className="sync-card-form">
+        <input className="input" placeholder="Name" value={user} onChange={(e) => setUser(e.target.value)} autoCapitalize="none" autoComplete="username" />
+        <input className="input" placeholder="Passwort" type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && user && pass && go()} autoComplete="current-password" />
         <Button variant="primary" onClick={go} disabled={busy || !user || !pass}>
           Verbinden
         </Button>
       </div>
-      {err && <div className="ai-err" style={{ marginTop: 6 }}>{err}</div>}
+      {err && <div className="ai-err" style={{ marginTop: 8 }}>{err}</div>}
     </Card>
   );
 }
