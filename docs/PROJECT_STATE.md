@@ -5040,3 +5040,39 @@ before, the note that no `decor.json` lay there, the old jars), rollback
 `staging/exileisland/rollback.sh --server mmoc` (old world, no props file and old jars, always together) or `--all`.
 The PC's safety check did not take the go quoted in the run's brief: a live round needs one line typed by Robb in
 the thread. Not looked at in a client: the lift ride, the short crossing, the rope and quay props, the shutters.
+
+## Armour in 16x16, and worn like its icon (2026-12-10 evening, cloud session, branch `claude/armour-pixel-art`)
+
+Robb (2026-12-10 20:18 CET): the armour in the hand and the inventory looks cool but too clean and too smooth,
+nothing of it is pixel style any more, and the armour on the body looks nothing like its inventory picture. He
+chose the style himself from a sample: **new icons in 16x16 like vanilla's items**, so an icon pixel and a pixel of
+the worn armour are the same size. Pictures only: no jar, no datapack, no stats, the weapons untouched.
+
+- **What it covers**: all 38 sets, 152 pieces: combat 1-5, mining 1-5, farming 1-5, fishing 1-5, foraging 1-5,
+  catcher 1-3, simple, ironhide, diving, the two dungeon relics, aetherion, helios, hollow_sun, seraphine,
+  worldhide.
+- **One source for both pictures**: `AetherionItems/tools/gen_armor_art.py <1.21.1 client jar>`. Every piece is a
+  16x16 template of characters in colour ramps (shade, mid, light per ramp, the colours taken from the old 32x32
+  icons). The icon is that template coloured. The worn layer (the set's armour trim texture, 64x32, painted over the
+  whole base armour) is wrapped from the same template: the front of the head, the chest, the arms, the legs and
+  the boots is cut from the icon, the sides, the back and the top carry its rows on, and whatever the vanilla base
+  armour shows that the template leaves open is painted too (chainmail's holes are closed first). So the mark on a
+  chestplate's icon is the mark on the chest.
+- **Files**: 152 icons in `resourcepack/assets/minecraft/textures/item/` (16x16; the item models keep their names,
+  they are `item/generated` and take any size), 152 trim textures in
+  `resourcepack/assets/aetherion/textures/trims/` (both paths: `models/armor` for 1.21.1, `entity/humanoid*` for
+  newer clients). `tools/armor_icons.txt` lists the icons and `build_served_pack.py` copies them (item textures of
+  the repo are otherwise not copied). `gen_armor_trims.py` now takes its pictures from `gen_armor_art.py`; the
+  datapack, the atlas and `armor-looks.yml` it writes are unchanged, which is why the round is the pack alone.
+- **The old CIT armour rules leave the pack**: `assets/minecraft/citresewn/cit/aetherion_armor` and
+  `assets/minecraft/optifine/cit/aetherion_armor` (520 files each, armour layers of an older look matched by custom
+  model data). A client with a CIT mod (the Lullvane modpack has one) drew those under the trim, and 196 of their
+  256 textures reach past what vanilla's armour covers, so old art would have shown beside the new. `DROP` in
+  `build_served_pack.py` removes both folders; every client now sees the trim alone. A decision of this session,
+  not Robb's word.
+- **Rehearsed in the cloud**: the served pack built from a copy of a live zip with and without this change differs
+  in exactly the 152 icons, the 152 trim textures and the 1,040 CIT files that go.
+- **Not done, said plainly**: nothing was seen in a client (the before and after pictures are this session's own
+  renders of the textures on a player model). Worn armour has no models of its own: on 1.21.1 armour is drawn on
+  the vanilla armour boxes, so a brim, a crest or a wing is painted on the head's box and does not stand out. The
+  backs of the helmets are plain. The icons are simpler than the 32x32 ones were; that is the style he chose.
