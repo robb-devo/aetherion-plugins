@@ -46,8 +46,8 @@ done
 has_class() { unzip -l "$1" 2>/dev/null | grep -qF "$2"; }
 names() { unzip -p "$1" "$2" 2>/dev/null | grep -aqF "$3"; }
 IJ=$(new_jar AetherionItems)
-names "$IJ" 'de/aetherion/items/menu/BoosterSocketMenu.class' 'booster does not fit this piece' || { echo "!! the Items jar's booster menu has no refusal text of this round (an older tree?)"; fail=1; }
-names "$IJ" 'de/aetherion/items/menu/BoosterSocketMenu.class' 'That does not go in' || { echo "!! the Items jar's booster menu has no notice on the page"; fail=1; }
+names "$IJ" 'de/aetherion/items/menu/BoosterSocketMenu.class' 'does not fit this piece.' || { echo "!! the Items jar's booster menu has no refusal text of this round (an older tree?)"; fail=1; }
+names "$IJ" 'de/aetherion/items/menu/BoosterSocketMenu.class' 'Does not fit' || { echo "!! the Items jar's booster menu has no notice on the page"; fail=1; }
 # what is live since the round before must still be in it
 has_class "$IJ" 'de/aetherion/items/world/BorderlandsGround.class' || { echo "!! the Items jar has no BorderlandsGround (round combatroad)"; fail=1; }
 has_class "$IJ" 'de/aetherion/items/world/PatrolWrecks.class' || { echo "!! the Items jar has no PatrolWrecks (round combatroad)"; fail=1; }
