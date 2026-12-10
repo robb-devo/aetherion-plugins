@@ -1,6 +1,6 @@
 # Aetherion — Project state (read this first)
 
-Snapshot: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
+Snapshot: **2026-12-10** (every Exile boss in its own modelled matter, section "Every Exile boss in its own matter; the rifts' shades, the site rites"; before it the summoning round). Older: **2026-12-09** (Mining strand nearly done: last polish live 2026-12-09, the big design items live the same day at 12:22 CET, section "The big design items after the last polish"; next Combat, then the other skills). Older: **2026-11-22** (live table below, handoff folder, beta work list); older sections keep their dates.
 Newest section: **Robb's fourth run, round 2** (2026-12-06, after his test at 05:01 CET; at the end: EXP inside the status tile, the mission first top right, keys in words, the caption over the item name, the crab alone and dug out of the sand, sparrows on the Bell Steps, the map on Vince's lantern wall). Before it: **Robb's fourth run** (2026-12-06, PR #327, live since 04:03 CET; at the end: one place for each kind of screen info, EXP slower
 and told in one spot, no vanilla XP bar, the lift's cage on its rope, the Haul Road repaired before the first
 station, a stall for the gear trader, the wall map by the casino). Before it: **Robb's third run, round 3: the gaps closed** (2026-12-05, PR #318 + #321, live since 19:14 CET; at the end: the hub's moon gate at five wide, the chat net on the hub, the wipe's last stores). Before it: **Robb's third run, round 2: one display language, no chat, what really moved the camera** (2026-12-05, PR #316, live since 15:22 CET; at the end). Before it: **The private island's start, tidied** (2026-12-05; at the end). Before it: **Robb's third run: a wipe that reaches every backend, the first path, gallop, chest plates** (2026-12-05, PR #314, live since 13:26 CET; at the end). Before it: **The new Mining Isle: a pillar, 300 blocks down** (2026-12-04, live on mmo-r since 22:17 CET, own mine props since 22:52 CET; at the end). Before it: **Place names top right, and /place** (2026-12-04, live since 21:36 CET; at the end). Before it: **Round 5: Brann's anvil, old loadouts wiped, the last isle chat** (2026-12-04, live since 19:55 CET; at the end). Before it: **Brann's anvil: a drop hammer instead of the stone frame** (2026-12-04, live since 19:55 CET; at the end). Before it: **Mining test round 4: loadouts rebuilt as a wardrobe** and **Mining test round 3: the isle's set pieces and the specimen clutter** (2026-12-04, live since 19:11 CET; at the end). Before it: **Mining test round 2: guidance you can see** (2026-12-04, live since 18:46 CET; at the end). Before it: **Mining test round 1: quiet chat, every isle NPC in the bubble** (2026-12-04, live since 17:46 CET; at the end). Before it: **Jump pads: one fixed arc** (2026-12-04, live on mmo-r since 17:17 CET, the flatter arcs since 17:40 CET; at the end). Before it: **Temper's horseshoes have their own look** (2026-12-04, live since 15:37 CET; at the end). Before it: **Kip's ore line is a ride** (2026-12-04, live since 15:37 CET; at the end). Before it: **Three more hands at work on the Mining Isle** (2026-12-04, live since 14:59 CET; at the end). Before it: **Recipe Book: all armour under Armor, one shelf per skill** (2026-12-04, live since 14:59 CET; at the end). Before it: **Brann's forge house** (2026-12-04, live since 14:05 CET; at the end). Before it: **Lullveins package 3: Kalle's chain shaft** (2026-12-04, live since 13:10 CET; at the end). Before it: **Hilde's combat lesson, and the swing made visible** (2026-12-04, live since 12:31 CET; at the end: a ring at the crosshair for the swing's timing, a straw dummy, real monsters at a small graveyard on Morningbell). Before it: **Playtest fixes after the first run with a friend** (2026-12-03 evening, live since 22:59 CET). Before it: **Skill strand 1: Mining first, combat attached** (2026-12-03; see its section). Before it: **Private island round 5: an island that explains itself** (2026-12-01: Corin's talk never cut or under a card, a Shift + scroll lesson, faint suggested spots for the first production line, the island screens ring what the tour wants, models of the islands in the Isle Dock gates, clean starters, quarries 16 a minute and rising, spheres come back on mmo-i; live since 2026-12-02 03:39 CET). Before it: **Morningbell round 4: the island's own props, Dobb's quarry, the Aetherlex pays** (2026-12-01: every lamp a prop with real light, the quarry's adit, prop track and Dobb's working cart with a shove for coins, finger posts, boats and racks, a cleaner Flat and ring, thirteen wild pet kinds, Aetherlex sphere rewards network-wide; live since 05:16 CET). Before it: **Hub polish: a smooth sky and a guided first minute** (2026-12-01: smoother dragon and ship, the dragon greets newcomers through the moon gate, the welcome after the pack and the language, arrows to the moon gate, the tab list like on the game servers, Robb's track as the hub's music; live since 04:27 CET). Before it: **Morningbell round 3** (2026-12-01: calmer lessons, the first booster made by hand, the Aetherlex, a
@@ -4551,3 +4551,84 @@ looks are untouched. Compiled and unit tested (existing suites), nothing seen in
   pays to join a running fight and a reset no longer lets the statue wake for nothing.
 - **Site texts and particles.** `ExileDoors`' ambience, music box threads, portal rings and the vial puff are `Vfx`
   now (no vanilla particles); its last chat line and the Last Seed's reset line went to the action bar lane.
+
+## Every Exile boss in its own matter; the rifts' shades, the site rites (2026-12-10 night, branch `claude/exile-boss-overhaul`)
+
+Robb (2026-12-10 01:13 CET): "die ganzen anderen Bosse, die jetzt schon im Exil quasi verlinkt sind ... ebenfalls
+overhaulen, wie jetzt die T1-Bosse ... die Attacken der Bosse, die Modelle, die Sounds, oben die Bossbar. Das muss
+alles quasi bei denen overhauled werden." Step two of the night's chain, on top of the summoning round (section
+above, `docs/BOSS_SUMMONING_HANDOFF.md`). Compiled, unit tested (`ExileRigsTest`, `ExilePiecesTest`,
+`BodyMovesTest`), every piece and every shade looked at as a rendered preview; **nothing seen in a game client.**
+
+**What an Exile boss was before:** a rig of dozens of displays, each a scaled *vanilla block* (`BlockDisplay`), with
+its projectiles, props and spoils built the same way, vanilla particles under the effects, the shared gold bar, a
+glow outline on several parts, English chat lines at the spoils. **What it is now:** every one of those displays
+shows a sculpted, painted piece of the boss's own set from the pack. The fights' scripts (timing, patterns, damage)
+are the hand-built ones and stay; what a player sees and reads is new.
+
+- **Own matter (BossEngine `body/BossBlocks`, catalog `boss-blocks.json`, tool `tools/bossforge/exile.py` +
+  `exile_kits.py`).** 647 pieces in 7 sets on `MUSIC_DISC_RELIC` from custom-model-data 9401
+  (`exile_codes.json` keeps a code for good): `sun` 153, `saint` 129, `aetherion` 101, `nihil` 89, `unbroken` 88,
+  `helios` 78, `sites` 9. A piece fills exactly the unit cube a block display fills under the same matrix, so every
+  rig keeps its animation: `BossBlocks.spawn/show(set, piece, material)` resolves the look (`<piece>@<material>`),
+  then the piece, then the set's plain matter (`m_<material>`), and only then falls back to a real block (logged
+  once as `Boss matter: nothing modelled for ...`). World blocks that are *meant* to be blocks (the terrain the Last
+  Seed eats and spits, the vault's little world) are named in the catalog's `ground` list and stay silent. Start-up
+  line `[Proof] Boss matter: 647 modelled pieces in 7 sets [...]; no Exile boss shows a vanilla block.`
+  `python3 exile.py write` regenerates models, textures and both catalogs; `exile.py preview <dir> [set]` renders.
+- **A bar per boss (Core `BarChrome.Plate` SUN, SAINT, HERALD, HELIOS, UNBROKEN, NIHIL, AETHERION; art
+  `plates_exile.png`, glyphs E96B..E978, `gen_boss_plates.py`; `BossBarHud`, `HeliosBars`).** No Exile boss shows
+  the shared gold frame any more. `build_served_pack.py` copies `item/exile` and `plates_exile.png`.
+- **The rifts' shades wear bodies (tool `bossforge/shades.py`, BossEngine `body/Wardrobe`, Items `ExileRifts`).**
+  Twelve modelled bodies, ten parts each (`boss-bodies.json` now 17 bodies, 198 parts, codes 9101..9298; props keep
+  9301..9338): crater `shade_sunguard`, `shade_guardsman`, core `shade_caedmon`; theatre `shade_extra`,
+  `shade_prompter` (floats), core `shade_lead`; observatory `shade_watcher`, `shade_novice`, core
+  `shade_astronomer`; Root-Ground `shade_gardener`, `shade_brood`, core `shade_seedling`. `Wardrobe` drives a body
+  on any mob (wind-up when its target is within 3.2, strike on the hit, flinch, shatter on death);
+  `BossSpawnAccess.dress(mob, bodyId)` is the Core door. The shades' base mobs are silent and unarmed now (no
+  skeleton, so no vanilla arrow), each district has a recorded voice for hit and death.
+- **A rite at every Exile site (BossEngine `instance/rite/ExileRites`, behind the same
+  `BossSpawnAccess.prelude` the Borderlands altar uses; Core `ExileDoors` calls it and keeps its `Vfx` wind-up only
+  as the fallback):** the crater's crown of rays and crust round the rising sword (`hollow_sun`), the key turning
+  in the music box with three gold threads and four notes (`hanging_saint`), the sixteen mask shards closing into a
+  ring round the heart (`helios`), fangs and the eye in the Maw (`world_eater`), five seals lighting on the bell
+  strokes with an ember seam (`dungeon_aetherion`). Caedmon's sword (`HollowSword`) is six modelled pieces
+  (`sites/sword_*`, `BossSpawnAccess.piece(key)`), no outline, its sparks through `Vfx`.
+- **Spoils in the boss's matter:** `HollowReliquary` (set `sun`, its star a `sun/star`), `SeraphineMusicBox`
+  (`saint`), `WorldEaterBonusChest` (`nihil`, the eye a `nihil/eye`), Helios' `StarVault` and `StarseedReliquary`
+  (`helios`). No glow outline, their lines on HUD notes and the action bar lane in German (`BossSay.note/hint`),
+  not in chat.
+- **Text:** the YAML dialog lines of the Hollow Sun and Aetherion and the banner titles are German for a German
+  player (`BossTitlesDe`); `BossSay.near` routes through it.
+
+**Checked one by one (body, arrival, every attack with what it throws, turning points, end, bar, spoils):**
+
+| Boss (template) | Body | Attacks, each drawn only from the boss's set | Also |
+|---|---|---|---|
+| The Hollow Sun (`hollow_sun`) | 17 armour plates, two cores, mace (`sun`) | SWIPE, LANCE, SLAM, STARCALL, CORONA, FLARE, PROMINENCE, WELL, FOLD, NOVA, BROKEN | site rite, IGNITION, STARFALL, death, plate SUN, own fight sky, reliquary; the old armour-stand husks are not spawned |
+| Seraphine (`hanging_saint`) | puppet of 77 pieces, two hands of 20 (`saint`) | PLUMMET, PENDULUM, NEEDLEWORK, PIROUETTE, PALM, GRASP, LUNGE, TRAPDOOR, WALTZ, FIST, RESTRING, ENCORE, STITCHES | music box rite, raising, transitions, death, plate SAINT, audience of doll heads (was a vanilla skull item), music box spoils |
+| The Herald (`helios`, first fight) | 18 pieces `helios/h_*` | BladeSwarm, BlinkStrike, LaserCage, MirrorVolley, PlatformFall, SunLance | star ring rite, plate HERALD |
+| Helios (`helios`, requiem) | mask of 16 shards, three hearts, blade (`helios/r_*`) | ArenaBreak, DebrisField, GeometryCage, MeteorRain, PlasmaRings, PortalBeams, SeismicBomb, Singularity, SolarFlares, SolarWind, Supernova | dying star, arena, plate HELIOS, star vault + reliquary |
+| The Unbroken (`world_eater`, statue) | 56 pieces (`unbroken`) | HAMMER, FAULT, KEYSTONE, STRATA, WEIGHT | Maw rite, waking, breaking, plate UNBROKEN |
+| Nihil, the Last Seed (`world_eater`) | serpent of 51 pieces, fangs, eye (`nihil`) | LUNGE, SWEEP, DEVOUR, INHALE, BREATH, SPIT, UNMAKE, SNAP, GNASH, BROKEN | sky rift, gate props, plate NIHIL, bonus chest |
+| Aetherion (`dungeon_aetherion`) | dragon of 79 pieces (`aetherion`) | WAKE, CINDERFALL, TALON, VOLLEY, METEOR, LANDED, TAKEOFF, SWEEP, BREATH, ERUPTION, LUNGE, LASH, CLAW, BROKEN | Great Doors rite, THRONE, LAST_SKY, plate AETHERION |
+
+The sweep behind the table: no `BlockDisplay` spawn, no glow outline, no vanilla title, no vanilla item sprite and
+no chat line to a player left in the Exile fights' code (chat only answers staff commands: `StageSweep`,
+`HeliosCommand`, the Last Seed's builder); particles go to Core `Vfx` (`ShapeFx.puff`, `WeFx`; the one
+`spawnParticle` left in `WeFx.stream` is the fallback for a server without Core's renderer), the two `FLASH`
+glares are `Vfx.burst` for the one player; base mobs are invisible; the YAML skills of these bosses are only
+DIALOG (HUD note), SOUND and PARTICLE_AURA (own motes).
+
+**Left as it is, and why (say so when asked):**
+- The fights' scripts (what an attack does, its timing, its damage) and their sound scores (120 to 190 recorded
+  cues a fight) were hand-built with these bosses and are unchanged. New recorded sounds only for the shades and
+  the site rites.
+- Silhouettes follow the rigs' box layouts: a piece is sculpted and painted inside the box its block had.
+- About a hundred tell strings on the action bar are still English (the Sonnet cleanup after this).
+- Terrain the Last Seed eats and the vault's little world are real blocks on purpose.
+- Core `VeilFog` still sends one vanilla DUST particle in the Exile (area thread). `AshenSheathDirector`, the
+  Sandbox and Sparky (not Exile bosses) still use vanilla particles, so `particles.none-servers` is unchanged.
+- The Hush has no home and was not touched. `BossDamage` reference lines: balance pass.
+- The Great Doors' facing (+x) and the rites' spots come from the sites' coordinates in `ExileDoors`, not from a
+  look in the game.
