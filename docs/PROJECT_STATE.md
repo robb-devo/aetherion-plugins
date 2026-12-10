@@ -4928,3 +4928,39 @@ left alone. `Boss damage: by gear` proof on all five. Errors of the start: only 
 mmo-d, mmo-c. Bundle: never-merged branch `claude/englishnet-deploy` (`deploy/englishnet`, BossEngine only). Backup
 `backups/englishnet` (11 MB), rollback `staging/englishnet/rollback.sh --all | --server <alias>`. Whether the tells now
 show in English in a client was not looked at.
+
+## The Exile rebuilt on its own world (2026-12-10 afternoon, cloud session, branch `claude/exile-rebuild`)
+
+Robb's ask: the treatment the hub, Morningbell and the Mining Isle got, for the Exile; **only its structures and
+layout**. No boss, rift, text or sound was touched. Tool and method: `AetherionCore/tools/exileforge/README.md`.
+Built from a survey of the live world (branch `claude/exile-survey-data`), checked by the forge's own check
+(`0 faults`), the swap proven against the survey in the cloud; **nothing seen in a game client.**
+
+- **In place, not a new island.** Every coordinate the plugins hold stays: spawn, barge line, lift, gates, the four
+  boss sites, the 1840 rift floors, the story's 106 lamps, 434 fixtures, 20 Faded, 17 books, 29 place names. Houses,
+  palace, walls, crater, observatory, theatre and the garden's own trees are hand-built and stay block for block.
+  2,699,888 cells in 528 chunks change.
+- **The body.** The island was a plate with a thin dripstone crust. It has a root now (a collar under the rim,
+  keels and spires down to y -58) and rock that grows out of its straight-cut sides in beds and ledges. No rock on
+  masonry.
+- **Round it.** 12 broken-off rocks (some planted, some with a length of the great chain), 46 pieces of debris, six
+  waterfalls out of the cliffs (at 34 103 171, -19 103 170, -69 133 157, 16 125 -170, -139 133 -32, -61 145 -156;
+  each a 3-wide spring under the lip, falling to the world's floor), the cog "Frieda" (DieKalteHand, credit in the
+  README) moored off the quay at 205 70 70 with two hawsers.
+- **The Sun Court** on the octagon at -22 142 -108 (was an empty floor with seven loose blocks): an armillary sphere
+  on a stepped dais, sixteen standing stones, seven planted beds with seats, eight lamps. It has no place name and no
+  text (texts were not part of this round).
+- **Street lamps.** 123 block lamp posts (they gave no light) are `lamps/post` props with a light block in the head
+  and two barrier cells; with the Sun Court's eight that is 131 new fixtures in `story-sites.json`
+  (`[x, y, z, key, yaw, size]`, the size is new and optional). `StorySites` draws `lamps/post` at view range 2.0.
+  21 special posts (on pillars and slabs) are still blocks.
+- **Green.** 9 ball trees regrown, 108 trees planted (oak, dark oak, birch, azalea blossom; no cherry), lawns mended,
+  a hedge round the garden, shrubs, about 3300 flowers, ivy on the great walls, boulders and brush along the rim.
+- **Not touched and still in the map:** about 300 lit candles, 4 lit campfires and 1 end rod of the original build
+  (vanilla particle sources).
+- **Never run on the Exile again:** `/exile paste` (pastes the island of before this round over it) and
+  `/exile tidy apply` (removes all water in x -161..-41, y -64..62, z -191..196 and would cut the western
+  waterfalls).
+- **Going live** is a world patch on mmo-c plus the Items jar on the six MMO backends: `swap.py` writes only the
+  changed cells into the server's own chunks (what the server changed since the survey stays), with a backup and
+  `--rollback`. Bundle: branch `claude/exilerebuild-deploy`.
