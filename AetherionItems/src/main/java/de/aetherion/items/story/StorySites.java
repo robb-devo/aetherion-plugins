@@ -235,7 +235,7 @@ public final class StorySites implements Listener {
                 for (JsonElement el : ex.getAsJsonArray("fixtures")) {
                     JsonArray a = el.getAsJsonArray();
                     add(exile, new Piece(a.get(3).getAsString(), a.get(0).getAsDouble(), a.get(1).getAsDouble(),
-                            a.get(2).getAsDouble(), a.get(4).getAsFloat(), 1f));
+                            a.get(2).getAsDouble(), a.get(4).getAsFloat(), a.size() > 5 ? a.get(5).getAsFloat() : 1f));
                     exile.fixtureCount++;
                 }
                 memories(exile, ex.getAsJsonArray("memories"));
@@ -352,6 +352,17 @@ public final class StorySites implements Listener {
         return key.equals("keepsakes/night_light") ? 15 : -1;
     }
 
+    /**
+     * How far a fixture is drawn. The small lamps of the houses fade out early; a street lamp stands where a post
+     * of blocks stood, so it must be there from as far as the street is.
+     */
+    private static float range(String key) {
+        if (key.equals("lamps/post")) {
+            return 2.0f;
+        }
+        return key.startsWith("lamps/") ? 0.8f : 1.0f;
+    }
+
     private void show(Layer layer, long key) {
         World world = layer.world;
         if (world == null) {
@@ -363,8 +374,7 @@ public final class StorySites implements Listener {
         if (pieces != null) {
             for (Piece piece : pieces) {
                 Location at = new Location(world, piece.x, layer == border ? floor(world, piece) : piece.y, piece.z);
-                keep(out, StoryProps.stand(at, piece.key, piece.yaw, piece.size, light(piece.key),
-                        piece.key.startsWith("lamps/") ? 0.8f : 1.0f));
+                keep(out, StoryProps.stand(at, piece.key, piece.yaw, piece.size, light(piece.key), range(piece.key)));
             }
         }
         List<Lamp> lamps = layer.lamps.get(key);
