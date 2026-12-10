@@ -1,12 +1,9 @@
 #!/bin/bash
-# Undo the round of the boss polish by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo the round of the boss summoning by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars (every jar of the round it loads: only together), one restart
-#   bash rollback.sh --pack             the old served pack (only while the served zip is still this round's)
-#   bash rollback.sh --all              every backend this round touched, then the pack
+#   bash rollback.sh --all              every backend this round touched
 # A restart waits for the backend to be empty for a minute; after WAIT minutes it goes ahead with ae-stop's countdown.
-# Jars and pack belong together: the new jars with the old pack show the black-and-purple missing model where a
-# boss's prop or the grappling hook should be; the old jars with the new pack change nothing anyone sees but the
-# lower flames of the burning overlay. So with --all the jars go back first, then the pack.
+# No pack in this round.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 WAIT=${WAIT:-5}
@@ -32,18 +29,8 @@ back_server() {
   start_server "$a" "$d" || echo "!! no java for $a after the start"
   if wait_boot "$d" $s 240; then echo "$a up again $(date +%T)"; else echo "!! $a: no Done ( within 240 s"; fi
 }
-back_pack() {
-  local live
-  live=$(pack_file)
-  [ -n "$live" ] || { echo "!! no pack.path"; return 1; }
-  if [ "$(sha1_of "$live")" != "$(sha1_of "$ST/served.zip")" ]; then
-    echo "!! the served zip is not this round's any more (another swap since?) - left alone"; return 1
-  fi
-  pack_restore
-}
 case "${1:-}" in
   --server) [ -n "${2:-}" ] || { echo "usage: rollback.sh --server <alias>"; exit 2; }; back_server "$2" ;;
-  --pack) back_pack ;;
-  --all) for a in $ORDER; do [ -d "$BK/$a" ] && back_server "$a"; done; [ -d "$BK/pack" ] && back_pack ;;
-  *) sed -n '2,8p' "$0"; exit 2 ;;
+  --all) for a in $ORDER; do [ -d "$BK/$a" ] && back_server "$a"; done ;;
+  *) sed -n '2,6p' "$0"; exit 2 ;;
 esac

@@ -1,5 +1,5 @@
-# Every rite, attack and end of the five bosses in their own models, the grappling hook's own model, and the small
-# combat fixes (2026-12-10, PR 360, 361 and 362): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
+# Boss summoning for every boss: the Exile's rifts, paid on wake, keys back when a boss leaves, latecomers free
+# (2026-12-10, PR 364): what go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -9,8 +9,8 @@ OPS=/root/aetherion-ops
 # the six MMO backends, then the hub (every one of them loads the Core)
 ORDER="${ORDER:-mmot mmor mmoi mmod mmoc mmom hub}"
 # every jar of this round; a server gets exactly those it already loads (never a plugin it does not run):
-# the Core on all seven, Items and Quests on the six MMO backends, BossEngine and Hub where they run
-ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests BossEngine AetherionHub"
+# the Core on all seven, Items and Quests on the six MMO backends, BossEngine where it runs. No pack in this round.
+ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests BossEngine"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -53,17 +53,6 @@ san() {
   sed -E 's#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}#<id>#g; s#[a-z]+://[^ ,)]*[^ ,):]#<url>#g;
           s#[0-9]{1,3}(\.[0-9]{1,3}){3}#<ip>#g; s#:[0-9]{4,5}([^0-9]|$)#:<port>\1#g'
 }
-
-# the served pack: its file on disk (pack.path, from the PC's ops docs) and the url the proxy hands out
-PX=$(dir_of proxy)
-pack_file() { [ -s "$ST/pack.path" ] && readlink -f "$(head -1 "$ST/pack.path" | tr -d '\r')"; }
-pack_url() {
-  local f; f=$(ls "$PX"/plugins/*/pack.properties 2>/dev/null | head -1)
-  [ -n "$f" ] && grep -E '^url=' "$f" | head -1 | cut -d= -f2- | sed 's/\\//g' | tr -d '\r'
-}
-# the sha1 of the served zip the PC built served.zip from (live.sha1): a swap only over exactly that zip
-live_sha1() { [ -s "$ST/live.sha1" ] && head -1 "$ST/live.sha1" | tr -d '\r\n ' | tr 'A-F' 'a-f' | cut -c1-40; }
-url_sha1() { curl -sfL -m 40 "$1" 2>/dev/null | sha1sum | cut -c1-40; }
 
 # snap <dir>: "<inode> <lines>" of its latest.log, taken before a start
 snap() { local L="$1/logs/latest.log"; echo "$(stat -c %i "$L" 2>/dev/null || echo 0) $(wc -l < "$L" 2>/dev/null || echo 0)"; }
@@ -145,15 +134,4 @@ restore_server() {
     echo "  $a/$(basename "$f") back ($(short "$p/$(basename "$f")"))"
   done
   return 0
-}
-
-# pack_restore: the served pack from before this round back over the served zip (the proxy notices within a minute)
-pack_restore() {
-  local f t live
-  live=$(pack_file)
-  f=$(cd "$BK/pack" 2>/dev/null && ls *.zip 2>/dev/null | head -1)
-  [ -n "$f" ] && [ -n "$live" ] || { echo "!! no pack backup in $BK/pack or no pack.path"; return 1; }
-  t="$live.bosspolish-tmp"
-  cp -p "$BK/pack/$f" "$t" && mv -f "$t" "$live" || { echo "!! the old pack could not be put back"; return 1; }
-  echo "  served pack back: sha1 $(sha1_of "$live" | cut -c1-8)"
 }
