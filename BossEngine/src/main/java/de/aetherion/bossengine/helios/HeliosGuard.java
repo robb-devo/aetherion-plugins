@@ -70,7 +70,7 @@ public final class HeliosGuard implements Listener {
                 || "CHORUS_FRUIT".equals(cause.name()) || "CONSUMABLE_EFFECT".equals(cause.name()))) {
             if (!exempt(p)) {
                 event.setCancelled(true);
-                ActionBarLane.show(p, TextUtil.component("&8The star holds you in place."));
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&8The star holds you in place."));
             }
             return;
         }

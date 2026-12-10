@@ -464,7 +464,7 @@ public final class HeliosEncounter {
         if (act == Act.PREPARING) {
             if (clock % 20 == 0) {
                 for (Player p : party.present()) {
-                    ActionBarLane.show(p, TextUtil.component("&7The arena is forming…"));
+                    ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&7The arena is forming…"));
                 }
             }
             if (clock > 20 * 60) {
@@ -726,7 +726,7 @@ public final class HeliosEncounter {
             hit(p, cfg.rescuePower(), "void", 20, null);
         }
         grace(p, cfg.rescueGraceTicks());
-        ActionBarLane.show(p, TextUtil.component("&6The star catches you."));
+        ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6The star catches you."));
     }
 
     /** A brief gold tether from the star down to a rescued player. */
@@ -787,7 +787,7 @@ public final class HeliosEncounter {
             Bukkit.getScheduler().runTask(module.plugin(), () -> {
                 if (p.isOnline() && party.contains(p)) {
                     p.setGameMode(GameMode.SPECTATOR);
-                    HudStage.title(p, TextUtil.component("&7Echo"), TextUtil.component("&8You watch until the light fades."), 60);
+                    HudStage.title(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&7Echo"), de.aetherion.bossengine.util.BossBarsDe.component(p, "&8You watch until the light fades."), 60);
                 }
             });
             return overlook();
@@ -804,7 +804,7 @@ public final class HeliosEncounter {
                 p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.RESISTANCE,
                         cfg.respawnGraceTicks(), 4, false, false, false));
                 hushHud(p);
-                ActionBarLane.show(p, TextUtil.component("&6The star lets you back in."));
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6The star lets you back in."));
             }
         });
         return to;
@@ -881,8 +881,8 @@ public final class HeliosEncounter {
         star.scale(1.6f, 0.02f);
         for (Player p : audience()) {
             HudStage.title(p, net.kyori.adventure.title.Title.title(
-                    TextUtil.component("&4The light goes out"),
-                    TextUtil.component("&8No one was left to listen.")));
+                    de.aetherion.bossengine.util.BossBarsDe.component(p, "&4The light goes out"),
+                    de.aetherion.bossengine.util.BossBarsDe.component(p, "&8No one was left to listen.")));
         }
         closeAt = clock + 100;
     }

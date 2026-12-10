@@ -495,7 +495,7 @@ public final class WeFx {
     /** Death / arrival vanilla parody lines only — not mechanic teach tips. */
     public void cinematicBar(String text) {
         for (Player p : audience()) {
-            ActionBarLane.show(p, TextUtil.component(text));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, text));
         }
     }
 

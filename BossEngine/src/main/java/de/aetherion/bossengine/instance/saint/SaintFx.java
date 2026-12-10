@@ -301,7 +301,7 @@ final class SaintFx {
 
     void actionBar(String text) {
         for (Player p : audience()) {
-            ActionBarLane.show(p, TextUtil.component(text));
+            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, text));
         }
     }
 

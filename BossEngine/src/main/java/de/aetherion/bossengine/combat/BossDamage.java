@@ -40,6 +40,15 @@ public final class BossDamage {
         // his blows are of a strength near the top of the scale, so his reference is lower: about 62 a blow before
         // defense, four of them in Combat III
         DEFAULTS.put("pathwarden", 40.0);
+        // the Exile's bosses (Robb 2026-12-09: gear decides on every boss): about 180, so at a strength of 70 a blow
+        // is Combat III 3, IV 5, V 8. The Herald is the first of them, the dragon the last
+        DEFAULTS.put("helios_herald", 150.0);
+        DEFAULTS.put("helios_requiem", 180.0);
+        DEFAULTS.put("hollow_sun", 180.0);
+        DEFAULTS.put("hanging_saint", 180.0);
+        DEFAULTS.put("world_eater_unbroken", 180.0);
+        DEFAULTS.put("world_eater", 190.0);
+        DEFAULTS.put("dungeon_aetherion", 200.0);
         reference = Map.copyOf(DEFAULTS);
     }
 
