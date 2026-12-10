@@ -25,7 +25,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -63,11 +62,15 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <pre>
  *  white      the screen is still the white the player left the Veil Quay in; the character settles meanwhile
- *  0-16 s     in the mist under the giant chain, the Ferryman at the bow, his lantern the only warm thing
- *  16.5 s     the bell strikes once; the Veil tears open in front of the bow
- *  17-41 s    the island in the evening backlight ahead, the cut moorings and the quay wall coming up
- *  41-47.5 s  the barge sinks into its berth, the Ferryman fades; the player stands where the lens stopped
+ *  0-2 s      the white clears onto the mist under the giant chain, the Ferryman at the bow
+ *  2 s        the bell strikes once; the Veil tears open in front of the bow
+ *  2-11 s     the island in the evening backlight ahead, the cut moorings and the quay wall coming up
+ *  11-14 s    the barge sinks into its berth, the Ferryman fades; the player stands where the lens stopped
  * </pre>
+ *
+ * The crossing was 47.5 seconds, sixteen of them in the mist before anything showed (Robb 2026-12-10: "die kamera
+ * fahrt am anfang, is VIIIIEL zu lang. wesentlich kürzer. das sind fast 30 sekunden, nichts"). It is the same line
+ * from the edge of the Veil on, at three times the pace: fourteen seconds, the Veil tears after two.
  *
  * The barge is the real berth barge copied into displays (the copy sinks back exactly onto its blocks), the
  * camera is one spectated display moved every tick with the barge. As on the Veil Quay the barge hangs on a cable:
@@ -100,10 +103,9 @@ public final class ExileArrival implements Listener {
     /** The real chain ends at its top link here; the display chain carries it on up into the Veil. */
     private static final double[][] CHAIN_UP = {{199.5, 147.5, 0.5}, {232.0, 164.0, 0.5}, {270.0, 177.0, 0.5}, {336.0, 193.0, 0.5}};
 
-    private static final double[] BT = {0.0, 8.0, 15.0, 18.0, 25.0, 31.0, 36.5, 41.0, 44.0, 47.5};
+    private static final double[] BT = {0.0, 1.2, 2.9, 5.0, 7.4, 9.4, 11.0, 12.2, 14.0};
     private static final double[][] BP = {
-            {305.0, 172.0, 15.0},
-            {268.0, 160.0, 15.0},
+            {244.0, 151.3, 15.0},
             {232.0, 147.0, 14.8},
             {216.0, 140.0, 14.6},
             {200.0, 125.0, 14.5},
@@ -114,17 +116,23 @@ public final class ExileArrival implements Listener {
             DOCK
     };
 
-    private static final double TEAR_AT = 16.5;
-    private static final double TITLE_AT = 18.5;
-    private static final double FADE_FERRYMAN_AT = 45.2;
-    private static final int RIDE_TICKS = (int) Math.round(47.5 * 20);
+    /** The Veil's own line up into the mist (x, y), for the fog that hangs where the ferry comes down. */
+    private static final double[][] VEIL_LINE = {{305.0, 172.0}, {268.0, 160.0}, {232.0, 147.0}, {216.0, 140.0}, {200.0, 125.0}};
+
+    private static final double RIDE_SECONDS = BT[BT.length - 1];
+    private static final double TEAR_AT = 1.9;
+    private static final double TITLE_AT = 3.2;
+    private static final double FADE_FERRYMAN_AT = 12.9;
+    private static final int RIDE_TICKS = (int) Math.round(RIDE_SECONDS * 20);
     private static final int PREROLL_MIN = 30;
     private static final int PREROLL_MAX = 300;
 
-    /** The ferry cable runs this high over the barge's deck, along its line (sampled once a second). */
+    /** The ferry cable runs this high over the barge's deck, along its line (sampled every {@link #CABLE_STEP}). */
     private static final double CABLE_UP = 8.0;
     /** From here the barge is lowered into its berth; cable and trolleys stay where they are. */
-    private static final double CABLE_END_T = 44.0;
+    private static final double CABLE_END_T = 12.2;
+    private static final double CABLE_STEP = 0.2;
+    private static final int CABLE_STEPS = (int) Math.round(CABLE_END_T / CABLE_STEP);
     /** The cable runs on this far behind the barge's first position, up into the Veil. */
     private static final double CABLE_HEAD = 36.0;
     /** Trolleys ride the cable this far fore and aft of the barge's middle; slings go down to both gunwales. */
@@ -152,6 +160,8 @@ public final class ExileArrival implements Listener {
     /** The cable's points (world) and the length along it up to each. */
     private final List<Vector> cable = new ArrayList<>();
     private final List<Double> cableAt = new ArrayList<>();
+    /** For every step of the line the cable point it made, or -1 where the barge had barely moved. */
+    private final List<Integer> stepAt = new ArrayList<>();
     private boolean lineHeld;
 
     ExileArrival(AetherionCore plugin, ExileHost host) {
@@ -315,19 +325,18 @@ public final class ExileArrival implements Listener {
 
     /** Barge line height at x (for hanging fog where the ferry passes). */
     private double fogLine(double x) {
-        double best = BP[0][1];
-        for (int i = 0; i + 1 < BP.length; i++) {
-            double xa = BP[i][0];
-            double xb = BP[i + 1][0];
+        if (x >= VEIL_LINE[0][0]) {
+            return VEIL_LINE[0][1];
+        }
+        for (int i = 0; i + 1 < VEIL_LINE.length; i++) {
+            double xa = VEIL_LINE[i][0];
+            double xb = VEIL_LINE[i + 1][0];
             if (x <= xa && x >= xb) {
                 double u = (xa - x) / Math.max(1e-6, xa - xb);
-                return BP[i][1] + (BP[i + 1][1] - BP[i][1]) * u;
-            }
-            if (x > xa && i == 0) {
-                return BP[0][1];
+                return VEIL_LINE[i][1] + (VEIL_LINE[i + 1][1] - VEIL_LINE[i][1]) * u;
             }
         }
-        return best;
+        return VEIL_LINE[VEIL_LINE.length - 1][1];
     }
 
     private static boolean isBarge(BlockData data) {
@@ -401,7 +410,7 @@ public final class ExileArrival implements Listener {
                 s.unhookAt = k;
                 s.rope.forEach(d -> thin(d, UNHOOK_TICKS));
                 for (int i = 0; i < s.slings.size(); i += 3) {
-                    player.spawnParticle(Particle.WHITE_ASH, s.slings.get(i).getLocation(), 24, 0.4, 0.6, 0.4, 0.01);
+                    VeilFog.breathe(player, s.slings.get(i).getLocation(), 0.8, 3, 1.4f);
                 }
             }
             int gone = s.unhookAt < 0 ? 0 : k - s.unhookAt;
@@ -415,7 +424,7 @@ public final class ExileArrival implements Listener {
         s.cam.frame(f);
         cues(player, s, k, t, f);
 
-        if (k % 25 == 0 && t < 44.0) {
+        if (k % 25 == 0 && t < CABLE_END_T) {
             boolean left = (k / 25) % 2 == 0;
             s.rig.sway(left ? 1.1f : -1.1f, left ? 0.35f : -0.35f, 25);
         }
@@ -439,7 +448,7 @@ public final class ExileArrival implements Listener {
                 s.line = null;
             }
         }
-        if (s.canSkip && k % 60 == 30 && t < 40.0 && s.line == null) {
+        if (s.canSkip && k % 60 == 30 && t < RIDE_SECONDS - 4.0 && s.line == null) {
             ActionBarLane.show(player, Component.text(Say.t(player, "§8Sneak to step off early", "§8Schleichen zum Aussteigen"), NamedTextColor.DARK_GRAY));
         }
         if (k >= RIDE_TICKS) {
@@ -472,21 +481,21 @@ public final class ExileArrival implements Listener {
             if (k % 80 == 0) {
                 sound(player, f, Sound.ITEM_ELYTRA_FLYING, 0.14f, 0.5f);
             }
-        } else if (t < 30 && k % 6 == 0) {
+        } else if (t < 7.5 && k % 6 == 0) {
             VeilFog.breathe(player, f.clone().add(f.getDirection().multiply(10)), 9.0, 2, 3.0f);
         }
-        if (k % 31 == 7 && t < 46) {
+        if (k % 31 == 7 && t < RIDE_SECONDS - 1.0) {
             sound(player, f, Sound.BLOCK_CHAIN_STEP, 0.32f, 0.55f + (float) (Math.random() * 0.1));
         }
-        if (k % 53 == 11 && t < 44) {
+        if (k % 53 == 11 && t < CABLE_END_T) {
             sound(player, f, Sound.BLOCK_LADDER_STEP, 0.22f, 0.6f);
         }
-        if (k % 37 == 3 && t < 45 && s.ferryman != null) {
+        if (k % 37 == 3 && t < FADE_FERRYMAN_AT && s.ferryman != null) {
             sound(player, f, Sound.BLOCK_LANTERN_STEP, 0.12f, 1.4f);
         }
 
         // the Ferryman hums the lullaby and loses it after four notes, then tries again and loses it sooner
-        int[] hum = {48, 66, 84, 102, 150, 168, 186};
+        int[] hum = {4, 12, 20, 28, 100, 110, 120};
         int[] note = {0, 1, 2, 3, 0, 1, 2};
         for (int i = 0; i < hum.length; i++) {
             if (k == hum[i]) {
@@ -494,15 +503,10 @@ public final class ExileArrival implements Listener {
             }
         }
 
-        switch (k) {
-            case 20 -> line(player, s, "Hold the rail. The Veil doesn't like being crossed.",
-                    "Halt dich an der Reling fest. Der Schleier mag es nicht, wenn man ihn quert.", 4.0);
-            case 210 -> line(player, s, "First passenger in... a long while. I forget how long.",
-                    "Der erste Fahrgast seit… einer langen Weile. Ich weiß nicht mehr, wie lange.", 4.0);
-            case 290 -> line(player, s, "Listen. There's a bell over there.",
-                    "Hör hin. Da drüben ist eine Glocke.", 2.5);
-            default -> {
-            }
+        // three lines are all a crossing of fourteen seconds holds: one in the mist, two on the way down
+        if (k == 8) {
+            line(player, s, "Hold the rail. The Veil doesn't like being crossed.",
+                    "Halt dich an der Reling fest. Der Schleier mag es nicht, wenn man ihn quert.", 2.4);
         }
 
         if (!s.torn && t >= TEAR_AT) {
@@ -527,16 +531,14 @@ public final class ExileArrival implements Listener {
                     de ? "der alte Hof von Eldervale" : "the old court of Eldervale");
         }
         switch (k) {
-            case 500 -> line(player, s, "Still a light up there. Somebody's still up.",
-                    "Da oben brennt noch Licht. Irgendwer ist noch wach.", 4.0);
-            case 640 -> line(player, s, "Sixteen moorings. One rope left. Ours.",
-                    "Sechzehn Liegeplätze. Ein Tau ist übrig. Unseres.", 4.0);
-            case 820 -> {
+            case 140 -> line(player, s, "Sixteen moorings. One rope left. Ours.",
+                    "Sechzehn Liegeplätze. Ein Tau ist übrig. Unseres.", 3.0);
+            case 222 -> {
                 sound(player, f, Sound.BLOCK_CHAIN_PLACE, 0.6f, 0.6f);
                 line(player, s, "Mind the step. Some of the planks are only habit.",
-                        "Pass auf die Stufe auf. Manche Planken sind nur noch Gewohnheit.", 4.0);
+                        "Pass auf die Stufe auf. Manche Planken sind nur noch Gewohnheit.", 2.8);
             }
-            case 930 -> {
+            case 262 -> {
                 sound(player, f, Sound.BLOCK_WOOD_PLACE, 0.8f, 0.55f);
                 sound(player, f, Sound.BLOCK_CHAIN_FALL, 0.5f, 0.6f);
             }
@@ -550,8 +552,7 @@ public final class ExileArrival implements Listener {
             him.add(s.ferryman.lantern);
             s.rig.fade(him, 18);
             Location at = s.rig.location().clone().add(-3.9, 1.0, 0.75);
-            player.spawnParticle(Particle.WHITE_ASH, at, 40, 0.3, 0.8, 0.3, 0.01);
-            player.spawnParticle(Particle.END_ROD, at, 6, 0.2, 0.6, 0.2, 0.01);
+            VeilFog.breathe(player, at, 0.9, 5, 1.6f);       // he goes as the Veil does: our mist, no vanilla dust
             sound(player, at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 0.6f);
         }
     }
@@ -629,9 +630,11 @@ public final class ExileArrival implements Listener {
         if (online) {
             host.finishArrival(player, true, feet);
             if (!s.quitting && (completed || s.tick >= 0)) {
-                player.sendMessage(Say.t(player,
-                        "§8Exile §8» §7The King's Quay. The chain ends here. §8(§f/exile return§8 or the Ferryman takes you back)",
-                        "§8Exil §8» §7Der Königskai. Hier endet die Kette. §8(§f/exile return§8 oder der Fährmann bringt dich zurück)"));
+                // on the caption plate, not in the chat (the chat is the players')
+                boolean de = Say.german(player);
+                HudStage.caption(player, de ? "Der Königskai" : "The King's Quay",
+                        de ? "Hier endet die Kette. Der Fährmann bringt dich zurück." : "The chain ends here. The Ferryman takes you back.",
+                        90);
                 Bukkit.getPluginManager().callEvent(new ExileArrivalEvent(player, first && reached));
             }
         }
@@ -662,7 +665,7 @@ public final class ExileArrival implements Listener {
 
     // ------------------------------------------------------------------ the ferry cable
 
-    /** The cable's line: up in the Veil behind the start, along the barge's line once a second, out past the berth. */
+    /** The cable's line: up in the Veil behind the start, along the barge's line in short steps, out past the berth. */
     private void layCable() {
         Vector up = new Vector(0, CABLE_UP, 0);
         Vector back = barge.at(0.0).subtract(barge.at(0.5));
@@ -670,8 +673,15 @@ public final class ExileArrival implements Listener {
             back = new Vector(1, 0, 0);
         }
         cable.add(barge.at(0.0).add(up).add(back.normalize().multiply(CABLE_HEAD)));
-        for (int sec = 0; sec <= (int) CABLE_END_T; sec++) {
-            cable.add(barge.at(sec).add(up));
+        for (int step = 0; step <= CABLE_STEPS; step++) {
+            Vector next = barge.at(step * CABLE_STEP).add(up);
+            // the barge starts from rest: steps that barely move would be bars of no length
+            if (step == 0 || step == CABLE_STEPS || next.distance(cable.get(cable.size() - 1)) > 0.5) {
+                cable.add(next);
+                stepAt.add(cable.size() - 1);
+            } else {
+                stepAt.add(-1);
+            }
         }
         Vector last = cable.get(cable.size() - 1);
         cable.add(new Vector(last.getX() - SLING_SPREAD - 1.5, last.getY(), last.getZ()));
@@ -685,10 +695,19 @@ public final class ExileArrival implements Listener {
 
     /** How far along the cable the barge's middle is at {@code t} (it stops at {@link #CABLE_END_T}). */
     private double lineAt(double t) {
-        double c = Math.max(0.0, Math.min(CABLE_END_T, t));
-        int i = Math.min((int) Math.floor(c), (int) CABLE_END_T - 1);
+        double c = Math.max(0.0, Math.min(CABLE_END_T, t)) / CABLE_STEP;
+        int i = Math.min((int) Math.floor(c), CABLE_STEPS - 1);
         double u = c - i;
-        return cableAt.get(1 + i) + (cableAt.get(2 + i) - cableAt.get(1 + i)) * u;
+        return along(i) + (along(i + 1) - along(i)) * u;
+    }
+
+    /** How far along the cable the barge is at step {@code i} (a step that added no point lies on the one before). */
+    private double along(int i) {
+        int k = i;
+        while (k > 0 && stepAt.get(k) < 0) {
+            k--;
+        }
+        return cableAt.get(stepAt.get(k));
     }
 
     /** The point {@code along} blocks down the cable. */
