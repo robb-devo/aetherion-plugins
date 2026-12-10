@@ -5082,49 +5082,13 @@ the worn armour are the same size. Pictures only: no jar, no datapack, no stats,
   CIT armour files 1,040 to 0, everything else (5,467 files) unchanged. Backup `backups/armourpixel`, rollback
   `staging/armourpixel/rollback.sh --pack`. As the PC run reported it; nothing was seen in a client.
 
-## Tools and items in 16x16, pressed resources with icons of their own (2026-12-10 night, cloud session, branch `claude/item-pixel-art`)
+## Tools and items in 16x16: built, NOT live, taken out of main again (2026-12-10 night)
 
-Robb (2026-12-10 21:22 and 21:23 CET, after the armour pictures): the same look for all normal progression tools
-and everything else that is older, textures only, "one level deeper", and the compressed and compacted things may
-get icons of their own. Left alone on his word: boss weapons and boss things (they get 3D models of their own
-later, like the T1 and T2 ones) and the catch spheres.
-
-- **What it covers**: the 139 item icons that are in use (a texture counts as in use when a model that a vanilla
-  item's override points to draws it) and are neither a boss thing nor a sphere: the tier tools of mining, farming,
-  foraging and fishing, the simple and the beginner tools, the gaffs, the combat swords, the hunter and dungeon
-  weapons (T1 to T3), rods, staffs and wands, the dungeon cores, the charms, the boosters, the upgrade stones, the
-  blueprints and schematics, the books, the pet biscuit. Dungeon gear is in; that was this session's reading of
-  "everything older", not a word of Robb's. The 78 textures no model uses any more were not touched.
-- **Left out**: `warped_blade`, `gravwell_cleaver`, `ashen_katana`, `bridged_axe`, `skuldugery_shortbow`,
-  `aetherblade`, `staff_of_technical_difficulties`, `aetherion_void_stick`, `squids_boot`, `worldbite`,
-  `helios_solstice`, `pickaxe_core_of_the_burrower`, `insolvent_ledger`, `hollow_longbow`, `seraphine_needle`,
-  `stormcaller_maul`, `thermal_core`, `void_vacuum_charm`, and every `*sphere*` texture.
-- **One source**: `AetherionItems/tools/gen_item_art.py` (no arguments). It reuses the colour ramps of
-  `gen_armor_art.py`. A drawing is fills only, per family (pickaxe, sword, axe, hoe, bow, crossbow with its seven
-  states, staff, medal for the charms, cube for the boosters and stones, sheet for the blueprints, ...); the
-  outline is added by `edge()` in the outline tone of the ramp it borders, and a tier is the family drawing with
-  other ramps and a few extras (wrap, gem, glint). It writes the 139 PNGs over the old ones in
-  `resourcepack/assets/minecraft/textures/item/` (the models keep their names), and `tools/item_icons.txt`, which
-  `build_served_pack.py` copies into the served pack.
-- **Pressed resources** (Items `economy/CompressedResource`, 35 resources): compressed and compacted (and refined
-  for wheat, carrot, potato) were a vanilla item with a glint or a player head. They now carry custom model data
-  and 73 icons of their own: `CMD_COMPRESSED` 8530, `CMD_COMPACTED` 8620, `CMD_REFINED` 8660, each plus the
-  resource's place in the enum. **New resources go at the END of the enum**, then `gen_item_art.py` is run again
-  (it reads the enum's order, materials and head flag from the Java file). The generator writes the textures to
-  `assets/aetherion/textures/item/pressed/`, the models to `assets/aetherion/models/item/pressed/` and the
-  overrides into `tools/gui_icons.json` (on `player_head` and on the input and block materials). Ores are a heap
-  (compressed) and a banded block with the ore in it (compacted), logs a tied bundle and a block of that wood,
-  goods a burlap sack and a crate, both with the good's mark; refined is a jar. Stacks a player already owns take
-  the icon on the next inventory refresh (`ItemManager.refreshEnglishLore` calls `CompressedResource.applyLook`);
-  ingredients are compared by item id, so recipes do not care. The names, the lore and the glint are unchanged
-  (the lore of the head ones still says "packed into one head").
-- **So the round is the Items jar and the pack**: the jar on the six MMO backends with one restart, the pack
-  first. The old jar with the new pack only shows the 139 icons; the new jar with the old pack would show the
-  vanilla item or the head as before.
-- **Rehearsed in the cloud**: the served pack built from the armour round's pack with this change differs in the
-  139 item textures, 12 item models and item definitions that gain overrides, and gains the 73 pressed models, the
-  73 pressed textures and 32 item models (with their definitions for newer clients) of materials that had no
-  override yet; nothing leaves. `player_head.json` keeps its skull parent.
-- **Not done, said plainly**: nothing was seen in a client; the before and after sheets are this session's own
-  renders. The icons are simpler than the 32 and 64 pixel ones were, the marks on the sacks and crates are small,
-  and custom items that show a plain vanilla icon (no texture of their own) were not inventoried.
+After the armour Robb asked for the same look on all normal tools and older items, and for icons of their own on
+the compressed and compacted resources. That was built (PR #381: 139 item icons from a generator
+`tools/gen_item_art.py`, 73 pressed-resource icons with custom model data 8530 / 8620 / 8660 plus the place in the
+`CompressedResource` enum) and staged, but **Robb saw the pictures and said no (2026-12-10 22:08 CET): it does not
+go live, he is not happy with it.** Because `main` equals live, PR #381 was reverted on main the same night; the
+item textures, `gui_icons.json`, `build_served_pack.py` and the Items code are as they were after PR #380. The work
+is kept on the branch `claude/item-pixel-art` (commit `c94ca063`) for a second try once he has said what he wants
+changed; the bundle branch `claude/itempixel-deploy` must not be run.

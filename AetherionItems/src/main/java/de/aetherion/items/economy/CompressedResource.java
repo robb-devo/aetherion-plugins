@@ -332,15 +332,6 @@ public enum CompressedResource {
             true
     );
 
-    /**
-     * The pressed resources' own icons (tools/gen_item_art.py draws them, gui_icons.json carries the overrides):
-     * custom model data = base + the resource's place in this enum. So new resources are added at the END of
-     * the enum, never in between, and gen_item_art.py is run again when one is added.
-     */
-    public static final int CMD_COMPRESSED = 8530;
-    public static final int CMD_COMPACTED = 8620;
-    public static final int CMD_REFINED = 8660;
-
     private final String key;
     private final Material input;
     private final Material compactedBlock;
@@ -695,7 +686,6 @@ public enum CompressedResource {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             tag(meta, compressedId(), Rarity.UNCOMMON);
-            meta.setCustomModelData(CMD_COMPRESSED + ordinal());
             meta.setDisplayName(compressedName);
             if (!usesHead()) {
                 meta.setEnchantmentGlintOverride(true);
@@ -721,7 +711,6 @@ public enum CompressedResource {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             tag(meta, compactedId(), Rarity.RARE);
-            meta.setCustomModelData(CMD_COMPACTED + ordinal());
             meta.setDisplayName(compactedName);
             if (compactedHash == null || compactedHash.isBlank()) {
                 meta.setEnchantmentGlintOverride(true);
@@ -750,7 +739,6 @@ public enum CompressedResource {
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             tag(meta, refinedId(), Rarity.EPIC);
-            meta.setCustomModelData(CMD_REFINED + ordinal());
             meta.setDisplayName(refinedName());
             meta.setEnchantmentGlintOverride(true);
             meta.addEnchant(Enchantment.UNBREAKING, 1, true);
@@ -832,18 +820,6 @@ public enum CompressedResource {
             }
         }
         return QuarryItems.fromId(itemId);
-    }
-
-    /** The pressed resource's icon on an item with its id: stacks a player already owns take it on the next refresh. */
-    public static void applyLook(ItemMeta meta, String itemId) {
-        CompressedResource resource = meta == null ? null : byItemId(itemId);
-        if (resource == null) {
-            return;
-        }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        int base = id.equals(resource.compressedId()) ? CMD_COMPRESSED
-                : id.equals(resource.compactedId()) ? CMD_COMPACTED : CMD_REFINED;
-        meta.setCustomModelData(base + resource.ordinal());
     }
 
     public static CompressedResource byItemId(String itemId) {
