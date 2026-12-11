@@ -5221,8 +5221,10 @@ swallows gate clicks. Orrin stands outside the observatory gate, not inside wher
 grille and copper orrery doors, the Little Theatre's gilt leaves under a fan with Seraphine's mask, the
 Root-Ground's overgrown garden gate with the Last Seed. ExileGates swaps the map's bars, gold studs and copper doors
 for barriers (what stood there is written to `exile-gates.yml` first), draws the gates and moves them when
-ExileDoors lets someone through (lifted, swung in, shut again by themselves). `exile.gates.modelled: false` puts
-the map's gates back from that file.
+ExileDoors lets someone through (lifted, swung in, shut again by themselves). The barriers stand only while the
+plugin runs: at the server's stop the map's bars and doors go back in (the world is saved after the plugins are
+disabled), so the world on disk keeps the map's gates and older jars after a rollback find them as they were.
+`exile.gates.modelled: false` puts the map's gates back for good.
 
 **The Exile's weapons, modelled (bossforge `exile_weapons.py`, `weapons.py` WEAPONS 9008-9017; Items
 `BossWeaponLook`).** Meteor Mace 9008 and Stormcaller Maul 9009 (mace), Seraphine Needle 9010 (iron sword), Vesper
