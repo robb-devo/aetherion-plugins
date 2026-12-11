@@ -2122,7 +2122,9 @@ public final class WorldEaterDirector {
             }
             case 1 -> {
                 Player p = currentTarget();
-                Vector3f tp = p == null ? new Vector3f() : stage(p);
+                // the spat world lands where you are going (Robb 2026-12-11: strong attacks aim at the player)
+                Vector3f tp = p == null ? new Vector3f()
+                        : fx.stage(de.aetherion.bossengine.combat.Aim.lead(p, 26, phase >= 2 ? 0.55 : 0.35));
                 if (stepTick == 0) {
                     mB.set(tp.x, 0f, tp.z);
                     props.add(new WeProps.Circle(fx, mB, 5.5f, 30, spitting == null ? Material.PURPLE_STAINED_GLASS : spitting.top(),
@@ -3372,6 +3374,8 @@ public final class WorldEaterDirector {
             gate.entrySet().removeIf(e -> clock - e.getValue() > 400);
         }
         if (power > 0) {
+            // every phase hits harder than the one before (Robb 2026-12-11: T3 bosses must hit hard)
+            power = de.aetherion.bossengine.combat.Fury.power(instance, power);
             if (peril) {
                 BossHits.peril(p, instance.getEntity(), power);
             } else {

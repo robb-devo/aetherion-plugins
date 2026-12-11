@@ -71,6 +71,15 @@ public final class BossHits {
         return Math.max(Math.max(1.0, max * GEAR_FLOOR), taken);
     }
 
+    /**
+     * The strength that hits {@code times} as hard as {@code power} (a boss's later phase hits harder with the same
+     * move): the share a strength takes is 22 % + 0.42 % a point, so this scales that share, not the bare number.
+     */
+    public static double fiercer(double power, double times) {
+        double percent = (22.0 + Math.max(power, 5.0) * 0.42) * Math.max(0.1, times);
+        return Math.max(5.0, (percent - 22.0) / 0.42);
+    }
+
     /** The old rule: a share of your own health bar, defense counts little, capped so that no blow kills. */
     static double ofOwnHealth(double power, double defense, double max) {
         // High-power bosses (Pathwarden-class) must not softcap into a tickle.

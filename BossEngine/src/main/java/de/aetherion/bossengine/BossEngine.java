@@ -81,6 +81,7 @@ public final class BossEngine extends JavaPlugin {
         de.aetherion.bossengine.body.BossBlocks.load(this);
         de.aetherion.bossengine.body.Wardrobe.start(this);
         de.aetherion.bossengine.combat.BossDamage.load(this);
+        de.aetherion.bossengine.combat.Aim.start(this);
 
         keys = new BossKeys(this);
         skillRegistry = new SkillRegistry(getLogger());
@@ -233,6 +234,7 @@ public final class BossEngine extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        de.aetherion.bossengine.combat.Aim.stop();
         if (spawnAccess != null) {
             de.aetherion.core.api.AetherServices.clearBosses(spawnAccess);
             spawnAccess = null;
