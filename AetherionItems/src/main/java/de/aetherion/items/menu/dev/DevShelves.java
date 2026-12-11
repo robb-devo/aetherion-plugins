@@ -76,9 +76,13 @@ final class DevShelves {
                     ci.createVenomDagger(), ci.createRottenCleaver(), ci.createWebweaveFang(),
                     ci.createWoodenRod(), ci.createCopperRod(), ci.createFrostShard(), ci.createMenderStaff(),
                     ci.createEmberRod(), ci.createObsidianMaul());
-            case WEAPONS_BOWS -> add(out,
-                    ci.createSimpleLongbow(), ci.createIronLongbow(), ci.createSimpleShortbow(),
-                    ci.createReinforcedShortbow(), ci.createHunterCrossbow());
+            case WEAPONS_BOWS -> {
+                add(out, ci.createSimpleLongbow(), ci.createIronLongbow(), ci.createSimpleShortbow(),
+                        ci.createReinforcedShortbow(), ci.createHunterCrossbow());
+                // the one firearm (gun/GunService), on its own row
+                pad(out);
+                add(out, ci.createLullbreaker());
+            }
             case WEAPONS_SWORDS -> {
                 add(out, ci.progression().createCopperSword(), ci.progression().createCompressedGoldSword(),
                         ci.progression().createCompactedMidasDagger(), ci.progression().createCompactedDiamondSword(),
