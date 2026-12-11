@@ -122,7 +122,8 @@ FOCUS_SOCKET = 11                # icon socket x 1..10, divider at x 11, well x 
 # shades; the place banner's shade, its two lines and its gem.
 CP_SCREEN = 0xE9D0
 # The Lullbreaker's sights (GunHud): the hip ring, five frames of the aim ticks closing in, the lock, the cylinder,
-# one to six loaded chambers, the hit mark. All ascent 0 and centred by the shader like the swing ring.
+# one to six loaded chambers, the hit mark (all ascent 0, centred by the shader like the swing ring); then a
+# loaded and a spent round for the ammo row in the bottom left corner (screen art, mode 2).
 CP_GUN = 0xEA50
 GUN_RETICLE = 30
 GUN_CYL = 16
@@ -847,6 +848,43 @@ def gun_hit():
     return _inked(GUN_HIT, lit)
 
 
+GUN_BULLET = (6, 14)              # one round of the ammo row in the bottom left corner, ink outline included
+
+
+def gun_bullet(loaded):
+    """One round of the ammo row (Robb 2026-12-12: "unten links ... kleine Pistolenkugeln"): a copper tip on a brass
+    case with a rim, in an ink outline; a spent one is the outline round a dark, empty case."""
+    w, h = GUN_BULLET
+    p = canvas(w, h)
+    body = set()
+    for y in range(1, h - 1):
+        for x in range(1, w - 1):
+            if y == 1 and x in (1, w - 2):
+                continue                                  # the tip's rounded top
+            body.add((x, y))
+    for y in range(h):
+        for x in range(w):
+            if (x, y) in body:
+                continue
+            if any((x + i, y + j) in body for i in (-1, 0, 1) for j in (-1, 0, 1)):
+                p.at(x, y, INK, 230 if loaded else 150)
+    copper = (hx('#7a3e1c'), hx('#b8662e'), hx('#e8a066'))     # shade, body, light
+    brass = (hx('#7a5a1e'), hx('#c99a3a'), hx('#f2d27a'))
+    for (x, y) in body:
+        if not loaded:
+            p.at(x, y, INK, 120)
+            continue
+        tone = copper if y <= 4 else brass
+        shade = 2 if x == 1 else 0 if x == w - 2 else 1
+        if y == h - 2:
+            shade = 0                                     # the rim
+        if y == 5:
+            shade = 0                                     # where the tip sits in the case
+        p.at(x, y, tone[shade])
+    pin(p)
+    return p.image()
+
+
 def gun_art():
     """(name, image) in the order of the code points from CP_GUN (de.aetherion.items.hud.GunHud counts the same way)."""
     art = [('gun_hip', gun_hip())]
@@ -854,6 +892,8 @@ def gun_art():
     art.append(('gun_cyl', gun_cylinder()))
     art += [('gun_rounds_%d' % k, gun_rounds(k)) for k in range(1, 7)]
     art.append(('gun_hit', gun_hit()))
+    art.append(('gun_bullet', gun_bullet(True)))
+    art.append(('gun_bullet_spent', gun_bullet(False)))
     return art
 
 

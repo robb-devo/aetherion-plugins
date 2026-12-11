@@ -14,6 +14,8 @@ import org.bukkit.entity.Player;
  *       shot is a sure crit. They jump back out after every shot and stay out until the bolt is home.</li>
  *   <li>Right of the crosshair: the cylinder with its six chambers, lit where a round is left; during the reload a
  *       ring runs round it and the chambers fill one by one. Red when it is empty.</li>
+ *   <li>Bottom left of the screen: the ammo row, one small round per chamber, brass while loaded, dark once
+ *       spent (Robb 2026-12-12); during the reload the rounds come back one by one.</li>
  *   <li>The hit mark for a few ticks after a shot that found a foe: white, gold for a crit or a head, red for a
  *       kill.</li>
  * </ul>
@@ -26,7 +28,9 @@ final class GunHud {
     private static final int CYLINDER = GUN + 7;
     private static final int ROUNDS = GUN + 7;       // + 1..6 loaded chambers
     private static final int HIT = GUN + 14;
-    static final int LAST = HIT;
+    private static final int BULLET = GUN + 15;
+    private static final int BULLET_SPENT = GUN + 16;
+    static final int LAST = BULLET_SPENT;
 
     private static final int RETICLE_SIZE = 30;
     private static final int CYLINDER_SIZE = 16;
@@ -34,6 +38,10 @@ final class GunHud {
     /** The cylinder's box, from the crosshair: right of it and a little below. */
     private static final int CYLINDER_X = 19;
     private static final int CYLINDER_Y = 5;
+    /** The ammo row: one round 6 x 14 art px, a pixel apart, in the bottom left corner (screen art, mode 2). */
+    private static final int BULLET_STEP = 7;
+    /** p of mode 2: 4 * p art px up from the corner's line, enough for the 14 px round. */
+    private static final int BULLET_P = 4;
 
     private GunHud() {
     }
@@ -67,6 +75,11 @@ final class GunHud {
             int x = CYLINDER_X - (HudPen.SWING_SIZE - CYLINDER_SIZE) / 2;
             int y = CYLINDER_Y - (HudPen.SWING_SIZE - CYLINDER_SIZE) / 2;
             pen.at(x).swing(v.reloadEighths(), PanelPalette.focus(y, PanelPalette.FOCUS_HOT));
+        }
+        int chambers = Math.max(1, Math.min(6, v.chambers()));
+        for (int i = 0; i < chambers; i++) {
+            pen.at(i * BULLET_STEP).glyph(i < rounds ? BULLET : BULLET_SPENT, BULLET_STEP,
+                    PanelPalette.screen(PanelPalette.AT_BOTTOM_LEFT, BULLET_P, 0, PanelPalette.WHITE));
         }
         if (v.hit() > 0) {
             int h = -HIT_SIZE / 2;
