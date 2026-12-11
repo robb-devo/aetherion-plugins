@@ -113,6 +113,10 @@ public final class StoryFlow {
         }
 
         LullabyQuests.Step next = nextOpen(qm, player);
+        LullabyQuests.Step own = ownExileOffer(qm, player, id);
+        if (own != null) {
+            next = own;
+        }
         if (next != null && id.equals(next.giver())) {
             if (LullabyQuests.FERRY.equals(next.id()) && onExile(player) && gateOk(qm, player, next)) {
                 // Rang the bell without taking the ticket: the crossing was the errand. Close it here
@@ -158,6 +162,27 @@ public final class StoryFlow {
         }
         ExileRoad.told(player, id);
         return ExileStory.desk(player, npc, qm);
+    }
+
+    /**
+     * The island's four bosses can be taken in any order (Robb 2026-12-11): once the crossing is done, the NPC who
+     * gives a boss's quest offers it whether or not the boss before it in the story has fallen.
+     */
+    private static LullabyQuests.Step ownExileOffer(QuestManager qm, Player player, String npcId) {
+        if (!onExile(player) || !StoryState.completed(qm, player, LullabyQuests.FERRY)) {
+            return null;
+        }
+        for (LullabyQuests.Step step : LullabyQuests.STEPS) {
+            if (npcId.equals(step.giver()) && isBossStep(step) && state(qm, player, step) == QuestState.AVAILABLE) {
+                return step;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isBossStep(LullabyQuests.Step step) {
+        return LullabyQuests.CAPTAIN.equals(step.id()) || LullabyQuests.HEART.equals(step.id())
+                || LullabyQuests.DOLL.equals(step.id()) || LullabyQuests.SEED.equals(step.id());
     }
 
     /** On the exile island (mmo-c, Runde 7 world). */
