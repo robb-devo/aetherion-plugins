@@ -418,6 +418,7 @@ public class Quest {
     }
 
 
+    /** {@code skillId} is a skill's key ("mining", "combat"...). */
     public void requireSkill(String skillId, int minLevel) {
         this.requiredSkillId = skillId;
         this.requiredSkillLevel = Math.max(0, minLevel);

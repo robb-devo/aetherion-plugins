@@ -57,8 +57,7 @@ public final class MineDistricts {
     }
 
     /**
-     * Depth under the island. Bonuses scale with Depth Gauge; Cave Sense adds a little more
-     * Crystal Find luck in the two deepest bands.
+     * Depth under the island: each band adds ore Fortune, Crystal Find luck and Mining EXP.
      */
     public enum Band {
         SURFACE("Surface", "§a", 0.0d, 1.00d, 0),

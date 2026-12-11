@@ -1816,9 +1816,9 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Miss Ledger, Capital records. Let me show you how you grow here.",
                     "Everything you do trains a skill: chopping trains Foraging, digging Mining, fighting Combat.",
-                    "All your skills together raise your §eLevel§f. And skills open §dtalents§f.",
-                    "Open Journal › Character › §dSkills§f and put one talent into a free slot.",
-                    "Talents grow with their skill. More slots open at Level 5, 10, 20 and beyond.",
+                    "All your skills together raise your §eLevel§f. And every skill grows a §dskill tree§f.",
+                    "Open Journal › Character › §dSkills§f, pick a skill and learn its first node.",
+                    "Every three levels a skill gives you one more point to spend.",
                     "Then look at your §eCodex§f, top-left. It counts trees, ores and kills, and pays coins.",
                     "Do both, {player}, and you get my stamp."
             };
@@ -2335,7 +2335,7 @@ public class DialogManager implements Listener {
             };
             case "farmer" -> farmerCompletedLines(player);
             case "ledger" -> de.aetherion.quests.lang.LangPack.completed(player, "ledger_spine", new String[] {
-                    "Your first talent is in. Next: §eTemper§f, §dLark§f, then §cSergeant Vex§f.",
+                    "Your first tree node is learned. Next: §eTemper§f, §dLark§f, then §cSergeant Vex§f.",
                     "Come back after all three, {player}."
             });
             case "lark" -> QuestStoryGate.tutorialDone(player, questManager)
@@ -2381,7 +2381,7 @@ public class DialogManager implements Listener {
                     })
                     : de.aetherion.quests.lang.LangPack.completed(player, "foreman.default", new String[] {
                             "Shift's closed. Next: §eTemper§f, on the road to Capital.",
-                            "One booster before talents. Trust the order."
+                            "One booster before the skill trees. Trust the order."
                     });
             case "booster_tutor" -> QuestStoryGate.questCompleted(player, questManager, "lesson_manager")
                     ? de.aetherion.quests.lang.LangPack.completed(player, "booster_tutor.after_skills", new String[] {
@@ -2390,7 +2390,7 @@ public class DialogManager implements Listener {
                     })
                     : de.aetherion.quests.lang.LangPack.completed(player, "booster_tutor.default", new String[] {
                             "Booster's in. New boosters are in the §eRecipe Book§f anytime.",
-                            "Next: §eMiss Ledger§f at Capital — your first talent. Then §dLark§f and §cSergeant Vex§f."
+                            "Next: §eMiss Ledger§f at Capital — your first skill tree node. Then §dLark§f and §cSergeant Vex§f."
                     });
             case "surveyor" -> new String[] {
                     "Desk stays open. Collection up top, stamp a blueprint into its tool below.",

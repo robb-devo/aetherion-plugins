@@ -112,7 +112,7 @@ public final class IsleMenus implements Listener {
                 "§7Heaviest you've grabbed: §6" + (profile.bestCrop() == null ? "—" : IsleText.kg(profile.bestKg())
                         + " " + profile.bestCrop().display()),
                 "",
-                "§8Blue Ribbon · Harvest Moon · Golden Pie raise it."
+                "§8Your Farming tree, Harvest Moon and a Golden Pie raise it."
         ), null);
 
         set(holder, 12, Material.WRITABLE_BOOK, "§bCrop Mastery", masterySummary(player), guideTo(IsleRole.GRANARY));
@@ -268,7 +268,7 @@ public final class IsleMenus implements Listener {
                 "§7asked, get paid well over trader price.",
                 "§7Finished slots restock after a short break.",
                 "",
-                "§8Market Day skill raises the coin payout."
+                "§8Order Pay in your Farming tree raises the coin payout."
         ), null);
         for (int i = 0; i < ORDER_SLOTS.length; i++) {
             int index = i;
@@ -288,7 +288,7 @@ public final class IsleMenus implements Listener {
             lore.add("§7Wants: §f" + order.want());
             lore.add("§7You have: " + (ready ? "§a" : "§c") + Math.min(have, order.amount()) + "§7/§f" + order.amount());
             lore.add("");
-            lore.add("§7Pays: §6" + IsleText.coins(payout) + " coins" + (payout > order.coins() ? " §8(Market Day)" : ""));
+            lore.add("§7Pays: §6" + IsleText.coins(payout) + " coins" + (payout > order.coins() ? " §8(Order Pay)" : ""));
             lore.add("§7Plus: §a" + order.xp() + " Farming EXP");
             lore.add("");
             lore.add(ready ? "§aClick to deliver!" : "§8Bring the goods and click.");
@@ -465,7 +465,7 @@ public final class IsleMenus implements Listener {
                 "§7Two minutes of silver sky.",
                 "§7Prize Crops turn up §f4× §7as often.",
                 "",
-                "§8Pair it with Blue Ribbon and a Golden Pie."
+                "§8Pair it with a Golden Pie and More Prize Crops."
         ), null);
         set(holder, 22, Material.BARRIER, "§cClose", List.of(), Player::closeInventory);
         ChromePage.open(player, inventory, ChromePage.Theme.FARM);

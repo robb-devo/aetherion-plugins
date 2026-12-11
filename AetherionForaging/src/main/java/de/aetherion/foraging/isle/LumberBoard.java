@@ -16,7 +16,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * wood is worth, plus Foraging XP and Warden Standing. Two kinds are hand-ins (typed logs, a graded
  * Crown Find); the rest fill while you work: fells in a named district, Perfect fells, a Titan, Crown
  * Finds caught, critters caught, deadfalls dodged. A finished slot restocks after a short break; the
- * whole board rerolls free every half hour (or for coins). Board Rates pays more.
+ * whole board rerolls free every half hour (or for coins). Board Pay (Foraging tree) pays more.
  */
 public final class LumberBoard {
 
@@ -309,7 +309,8 @@ public final class LumberBoard {
     }
 
     private String pay(Player player, ForageProfile profile, int slot, Order order) {
-        double rates = 1.0d + Math.min(0.6d, 0.15d * ForageBridge.scale(player, ForageBridge.BOARD_RATES));
+        // Board Pay (Foraging tree): +15/30/45% coins
+        double rates = 1.0d + ForageBridge.treeShare(player, "foraging_board_pay");
         long coins = Math.round(order.coins * rates);
         ForageBridge.coins(player, coins);
         ForageBridge.bonus(player, (int) Math.max(10L, coins / 8L));
@@ -320,7 +321,7 @@ public final class LumberBoard {
         profile.dirty = true;
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.1f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.4f);
-        return "§2✔ Order filled §8· §6+" + ForageText.coins(coins) + " coins" + (rates > 1.0d ? " §8(Board Rates)" : "")
+        return "§2✔ Order filled §8· §6+" + ForageText.coins(coins) + " coins" + (rates > 1.0d ? " §8(Board Pay)" : "")
                 + " §8· §2+" + order.standing + " Standing";
     }
 }

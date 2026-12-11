@@ -182,13 +182,26 @@ public class FarmingListener implements Listener {
                 replantSeedling(block, snapshot);
             }
             // Immature tramp leftovers also grow back to the prior age snapshot.
-            long delay = mature ? Crops.REGROW_TICKS : Math.max(40L, Crops.REGROW_TICKS / 2);
+            long delay = mature ? regrowTicks(player) : Math.max(40L, Crops.REGROW_TICKS / 2);
             Bukkit.getScheduler().runTaskLater(
                     AetherionFarming.getInstance(),
                     () -> restore(block, original, snapshot, key, mature),
                     delay
             );
         });
+    }
+
+    /**
+     * Ticks until a crop this player harvested grows back: Faster Regrowth (Farming tree) shortens it by 15/30/45%,
+     * and Instant Regrowth (10/20/30% chance) brings it back at once. Both count with a hoe in the hand.
+     */
+    private static long regrowTicks(Player player) {
+        double instant = FarmingSkills.hoeShare(player, "farming_instant_regrowth");
+        if (instant > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < instant) {
+            return 2L;
+        }
+        double faster = FarmingSkills.hoeShare(player, "farming_regrowth");
+        return Math.max(2L, Math.round(Crops.REGROW_TICKS / (1.0d + faster)));
     }
 
     /** Call once after enable so already-loaded farm chunks ripen fresh seedlings. */

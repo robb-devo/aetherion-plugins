@@ -33,7 +33,7 @@
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
 // scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
 // are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
-// else is vanilla.
+// else is vanilla, apart from the skill pages (the aetherion-pages block).
 
 in vec3 Position;
 in vec4 Color;
@@ -257,10 +257,30 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
 }
 // aetherion-hud:end
 
+// aetherion-pages:begin  (gen_carrier.py; the colours are skilltree-art.json's, gen_skill_tree_art.py)
+// The skill pages (de.aetherion.items.skill.tree) fill the whole window, the player's inventory area included, and
+// vanilla draws its "Inventory" label after the title, over the page. Every glyph of a page has one of these colours
+// (no other text uses them); main() lifts such a glyph of a GUI title (orthographic, pose z 0) one unit towards the
+// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. Other menus keep it.
+bool aetherion_page(vec4 col) {
+    ivec3 c = ivec3(round(col.rgb * 255.0));
+    return c == ivec3(59, 42, 27) ||
+        c == ivec3(122, 92, 57) ||
+        c == ivec3(156, 139, 111) ||
+        c == ivec3(180, 164, 133) ||
+        c == ivec3(194, 106, 17) ||
+        c == ivec3(228, 217, 195) ||
+        c == ivec3(255, 255, 254);
+}
+// aetherion-pages:end
+
 void main() {
     vec3 pos = Position;
     vec4 col = Color;
     bool drop = aetherion_hud(pos, col);
+    if (ProjMat[3][3] == 1.0 && ProjMat[2][3] == 0.0 && abs(pos.z) < 0.01 && aetherion_page(Color)) {
+        pos.z += 1.0;
+    }
     gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);
 
     vertexDistance = fog_distance(pos, FogShape);

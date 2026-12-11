@@ -194,7 +194,7 @@ public final class ManagerChrome {
 
     /**
      * {@link #title(Page, List, String, int...)} with the call ring round {@code called}: the slots a lesson wants
-     * clicked now (2026-11-29, Hilde's talents). The old overlay (journal off) has no ring.
+     * clicked now (2026-11-29, Hilde's skill tree step). The old overlay (journal off) has no ring.
      */
     public static Component title(Page page, List<BookPage.Caption> captions, String label, int[] picked,
                                   int[] called) {

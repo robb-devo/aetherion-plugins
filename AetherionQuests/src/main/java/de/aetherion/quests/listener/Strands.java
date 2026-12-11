@@ -671,12 +671,12 @@ public final class Strands {
         String isle = LangPack.ui(player, "strand.place.mine_isle", "Mining Isle");
         return switch (stage) {
             case M1A -> {
-                if (flag(player, FOREMAN_TALENT) && !miningTalentSet(player) && miningTalentOpen(player)) {
-                    // his small extra step (Robb 2026-12-05): a Mining talent in a slot before he sends you down
+                if (flag(player, FOREMAN_TALENT) && !miningPointSpent(player) && miningPointFree(player)) {
+                    // his small extra step (Robb 2026-12-05; skill trees 2026-12-11): the first Mining point spent before he sends you down
                     yield new View(Pick.MINE, stage.name(), ANYWHERE,
-                            LangPack.ui(player, "strand.label.m1a_talent", "Set a Mining talent · Journal › Character › Skills"),
+                            LangPack.ui(player, "strand.label.m1a_talent", "Learn Faster Mining · Journal › Character › Skills"),
                             LangPack.ui(player, "strand.status.m1a_talent",
-                                    "Next: put a Mining talent into a talent slot (Journal › Character › Skills). Then the Shaft Foreman sends you down."),
+                                    "Next: spend your first Mining point on Faster Mining (Journal › Character › Skills). Then the Shaft Foreman sends you down."),
                             LangPack.say(player, "strand.goal.foreman", "the Shaft Foreman in the Shabby Mine"), null, "SKILLS", "MINING");
                 }
                 yield view(stage, "foreman", LangPack.ui(player, "hint_label.foreman_shift", "Talk to the Shaft Foreman · first shift"),
@@ -1140,17 +1140,18 @@ public final class Strands {
         QuestHint.clearPending(player);
     }
 
-    // ------------------------------------------------------------------ the Shaft Foreman's talent step
+    // ------------------------------------------------------------------ the Shaft Foreman's skill tree step
 
     static final String FOREMAN_TALENT = "strand_foreman_talent";
 
     /**
      * The Shaft Foreman before his first shift (Robb 2026-12-05: "soll einem sagen, das man seinen skill auf nen
-     * mining skill switchen soll. als kleiner extra schritt, bevor er einen losschickt"): no Mining talent in a
-     * slot yet, so he asks for one and the arrow names the Journal page. True = handled, he keeps the shift back;
-     * false = his normal talk (the talent sits, or there is none to set).
+     * mining skill switchen soll. als kleiner extra schritt, bevor er einen losschickt"). Since the skill trees
+     * (2026-12-11) that is the first point in the Mining tree: while it waits unspent he asks for it and the arrow
+     * names the Journal page. True = handled, he keeps the shift back; false = his normal talk (a Mining point is
+     * spent, or there is none to spend).
      */
-    public static boolean foremanTalent(Player player, QuestNPC foreman, QuestManager quests) {
+    public static boolean foremanTreeStep(Player player, QuestNPC foreman, QuestManager quests) {
         if (!enabled() || player == null || foreman == null || quests == null
                 || !QuestStoryGate.tutorialDone(player, quests) || !MountChain.flag(player, MountChain.MOUNT)) {
             return false;
@@ -1159,55 +1160,46 @@ public final class Strands {
         if (shift == null || quests.getQuestState(player, shift) != de.aetherion.quests.model.QuestState.AVAILABLE) {
             return false;
         }
-        if (miningTalentSet(player) || !miningTalentOpen(player)) {
+        if (miningPointSpent(player) || !miningPointFree(player)) {
             return false;
         }
         if (!flag(player, FOREMAN_TALENT)) {
             mark(player, FOREMAN_TALENT);
             say(player, foreman, LangPack.say(player, "foreman.talent_first",
-                    "Hold on, {player}. Nobody goes down my shaft with the wrong head on. Put a Mining talent in a slot first."));
+                    "Hold on, {player}. Nobody goes down my shaft green. Spend your first point in the Mining tree."));
             say(player, foreman, LangPack.say(player, "foreman.talent_where",
-                    "Journal, Character, Skills. Swap one in, then talk to me again and the shift is yours."));
+                    "Journal, Character, Skills, then Mining. Learn Faster Mining, then talk to me again and the shift is yours."));
         } else {
             say(player, foreman, LangPack.say(player, "foreman.talent_again",
-                    "Mining talent first: Journal, Character, Skills. Then the shift."));
+                    "Mining tree first: Journal, Character, Skills. Then the shift."));
         }
         CACHE.remove(player.getUniqueId());
         QuestHint.clearPending(player);
         return true;
     }
 
-    private static boolean miningTalentSet(Player player) {
+    /** True once a point is spent in the Mining tree (or while the skill system is offline). */
+    private static boolean miningPointSpent(Player player) {
         try {
             AetherionItems items = AetherionItems.getInstance();
             if (items == null || items.getSkills() == null) {
                 return true;
             }
-            for (AetherSkill skill : items.getSkills().equipped(player)) {
-                if (skill.category() == AetherSkill.Category.MINING) {
-                    return true;
-                }
-            }
-            return false;
+            return items.getSkills().treeSpent(player, AetherSkill.Category.MINING) > 0;
         } catch (LinkageError | RuntimeException ex) {
             return true;
         }
     }
 
-    private static boolean miningTalentOpen(Player player) {
+    /** True while a Mining tree point waits to be spent. */
+    private static boolean miningPointFree(Player player) {
         try {
             AetherionItems items = AetherionItems.getInstance();
-            if (items == null || items.getSkills() == null) {
-                return false;
-            }
-            for (AetherSkill skill : AetherSkill.values()) {
-                if (skill.category() == AetherSkill.Category.MINING && items.getSkills().talentUnlocked(player, skill)) {
-                    return true;
-                }
-            }
+            return items != null && items.getSkills() != null
+                    && items.getSkills().treeFree(player, AetherSkill.Category.MINING) > 0;
         } catch (LinkageError | RuntimeException ignored) {
+            return false;
         }
-        return false;
     }
 
     /** Ledger's desk chip "Where next?" once the strands run: her status line and the four roads. */

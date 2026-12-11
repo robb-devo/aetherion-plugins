@@ -9,7 +9,6 @@ import de.aetherion.items.manager.EquippedGear;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
-import de.aetherion.items.skill.AetherSkill;
 import de.aetherion.items.skill.SkillService;
 import de.aetherion.items.util.WorldLight;
 
@@ -59,18 +58,37 @@ public final class ProgressionEffects implements Listener, StatProvider {
         double factor = wearing(player, items, "redstone_infused_boots") ? 0.85d : 1.0d;
         factor *= de.aetherion.items.dungeon.DungeonArmor.assassinCooldownFactor(player, items);
         SkillService skills = skills();
-        if (skills != null && skills.hasFlag(player, AetherSkill.Flag.QUICK_HANDS)) {
-            factor *= skills.quickHandsFactor(player);
+        if (skills != null) {
+            // Combat and Dungeon Recharge (skill trees), together at most 40% faster
+            factor *= skills.rechargeFactor(player);
         }
         return factor;
     }
 
+    /** The cooldown a weapon ability starts after a use (call once per use: No Cooldown rolls its chance here). */
     public static int cooldownTicks(Player player, ItemManager items, int base) {
+        if (readyAtOnce(player)) {
+            return 1;
+        }
         return Math.max(1, (int) Math.round(base * cooldownFactor(player, items)));
     }
 
+    /** {@link #cooldownTicks} in milliseconds. */
     public static long cooldownMs(Player player, ItemManager items, long base) {
+        if (readyAtOnce(player)) {
+            return 1L;
+        }
         return Math.max(1L, Math.round(base * cooldownFactor(player, items)));
+    }
+
+    /** No Cooldown (Combat tree): the ability is ready again at once, with a bright chime. */
+    private static boolean readyAtOnce(Player player) {
+        SkillService skills = skills();
+        if (player == null || skills == null || !skills.rollNoCooldown(player)) {
+            return false;
+        }
+        player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.7f);
+        return true;
     }
 
     public static ItemStack maybeCompress(Player player, ItemManager items, ItemStack drop) {
@@ -104,21 +122,9 @@ public final class ProgressionEffects implements Listener, StatProvider {
         // Credit the ledger skill by its share of the roll — a Voided pick at 100% stays quiet.
         if (skills != null && skillChance > 0.0d
                 && ThreadLocalRandom.current().nextDouble() < skillChance / chance) {
-            skills.noteCompactProc(
-                    player,
-                    resource.isMiningDrop(),
-                    resource.isForagingDrop(),
-                    resource.isFarmingDrop(),
-                    resource.isFishingDrop()
-            );
+            skills.noteCompactProc(player);
         }
-        double upgrade = skills == null ? 0.0d : skills.compactedUpgradeChance(
-                player,
-                resource.isMiningDrop(),
-                resource.isForagingDrop(),
-                resource.isFarmingDrop(),
-                resource.isFishingDrop()
-        );
+        double upgrade = 0.0d;
         if (compactBonusSource != null) {
             upgrade = Math.max(
                     upgrade,
@@ -156,7 +162,7 @@ public final class ProgressionEffects implements Listener, StatProvider {
             SkillService skills = skills();
             if ("compacted_midas_dagger".equals(weapon)) {
                 var coins = AetherionItems.getInstance().getCoins();
-                long cost = skills == null ? 10L : skills.midasCost(attacker);
+                long cost = 10L;
                 if (coins == null || !coins.take(attacker, cost)) {
                     event.setDamage(event.getDamage() * 0.65);
                     attacker.sendMessage("§7The dagger wants a receipt. §c" + cost + " coins.");
@@ -168,10 +174,9 @@ public final class ProgressionEffects implements Listener, StatProvider {
             }
             if (skills != null && isBoss(victim)) {
                 boss *= skills.bossBonus(attacker);
-                if (AetherEntities.isBoss(victim)) {
-                    // Named bosses only — set minions would turn the cue into a ticker.
-                    skills.noteBossHit(attacker, victim);
-                }
+            }
+            if (skills != null) {
+                boss *= treeStrike(event, attacker, victim, skills);
             }
             if (boss != 1.0d) {
                 event.setDamage(event.getDamage() * boss);
@@ -215,6 +220,74 @@ public final class ProgressionEffects implements Listener, StatProvider {
     }
 
     /**
+     * Second Chance (Combat tree): a lethal hit from a foe leaves the player at 1 health, once every few minutes.
+     * Only hits (a foe, an arrow, a blast), never a fall, the void or a kill command: falls stay vanilla. Runs after
+     * the set saves (registered later at the same priority), so a worn set's own save goes first; places that forbid
+     * saves (a boss's black hole) mark the player with {@code NO_SET_SAVE}, and this save honours that too.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onLethalHit(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || de.aetherion.items.combat.ScriptedHits.isActive()) {
+            return;
+        }
+        if (player.getHealth() - event.getFinalDamage() > 0.05d) {
+            return;
+        }
+        Byte blocked = player.getPersistentDataContainer().get(
+                de.aetherion.core.AetherKeys.NO_SET_SAVE, org.bukkit.persistence.PersistentDataType.BYTE);
+        if (blocked != null && blocked == (byte) 1) {
+            return;
+        }
+        SkillService skills = skills();
+        if (skills == null || !skills.useSecondChance(player)) {
+            return;
+        }
+        event.setCancelled(true);
+        event.setDamage(0.0d);
+        if (health != null) {
+            health.setHealthTo(player, 1.0d);
+        } else {
+            player.setHealth(1.0d);
+        }
+        player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.55f, 1.15f);
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        double minutes = skills.treeValue(player, de.aetherion.items.skill.tree.TreeNode.COMBAT_SECOND_CHANCE);
+        String wait = de.aetherion.items.skill.tree.TreeNode.COMBAT_SECOND_CHANCE.format(minutes, german);
+        net.kyori.adventure.text.format.TextColor gold = net.kyori.adventure.text.format.TextColor.color(0xE8C15A);
+        net.kyori.adventure.text.Component title = net.kyori.adventure.text.Component.text("Second Chance", gold);
+        java.util.List<net.kyori.adventure.text.Component> rows = java.util.List.of(net.kyori.adventure.text.Component.text(
+                german ? "Wieder bereit in " + wait : "Ready again in " + wait,
+                net.kyori.adventure.text.format.NamedTextColor.GRAY));
+        if (!de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.STAR, title, gold, rows,
+                70)) {
+            de.aetherion.core.api.ActionBarLane.show(player, title, 50);
+        }
+    }
+
+    /**
+     * Double Strike (Combat tree: a melee hit counts twice) and Finisher (Dungeon tree: more damage to a foe under
+     * 20% health). Bosses mirror their health on the entity, so the 20% reads the same for them.
+     */
+    private static double treeStrike(EntityDamageByEntityEvent event, Player attacker, LivingEntity victim,
+                                     SkillService skills) {
+        double factor = 1.0d;
+        boolean melee = event.getDamager() == attacker
+                && event.getCause() == org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_ATTACK;
+        if (melee && skills.rollDoubleStrike(attacker)) {
+            factor *= 2.0d;
+            victim.getWorld().playSound(victim.getLocation(), Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.9f, 1.35f);
+        }
+        double finisher = skills.finisherBonus(attacker);
+        if (finisher > 0.0d) {
+            var max = victim.getAttribute(org.bukkit.attribute.Attribute.GENERIC_MAX_HEALTH);
+            if (max != null && victim.getHealth() < max.getValue() * 0.2d) {
+                factor *= 1.0d + finisher;
+            }
+        }
+        return factor;
+    }
+
+    /**
      * After Aetherion damage is applied (HIGHEST). Heal from final dealt damage,
      * not the pre-override vanilla hit (which made Life Absorb feel dead).
      */
@@ -231,7 +304,8 @@ public final class ProgressionEffects implements Listener, StatProvider {
         if (skills == null || health == null) {
             return;
         }
-        double absorb = skills.lifeAbsorbFactor(attacker);
+        // Combat and Dungeon Lifesteal (skill trees), together at most 10% of the dealt damage
+        double absorb = skills.lifestealFraction(attacker);
         if (absorb <= 0) {
             return;
         }
@@ -266,8 +340,7 @@ public final class ProgressionEffects implements Listener, StatProvider {
             skills.grantFromKill(killer, entity, isBoss(entity));
         }
         boolean goldSword = "compressed_gold_sword".equals(items.getItemId(killer.getInventory().getItemInMainHand()));
-        boolean bloodTax = skills != null && skills.hasFlag(killer, AetherSkill.Flag.BLOOD_TAX);
-        if (!goldSword && !bloodTax) {
+        if (!goldSword) {
             return;
         }
         var coins = AetherionItems.getInstance().getCoins();
@@ -275,30 +348,18 @@ public final class ProgressionEffects implements Listener, StatProvider {
             return;
         }
         long pay = 0L;
-        if (goldSword) {
-            pay += Math.max(2L, Math.round(entity.getMaxHealth() * 0.24));
-        }
-        if (bloodTax) {
-            pay += Math.max(1L, Math.round(entity.getMaxHealth() * skills.bloodTaxFactor(killer)));
-        }
-        if (skills != null) {
-            pay = Math.round(pay * skills.coinMultiplier(killer));
-        }
+        pay += Math.max(2L, Math.round(entity.getMaxHealth() * 0.24));
         if (pay <= 0L) {
             return;
         }
         coins.add(killer, pay);
-        killer.sendMessage("§6+" + pay + " coins" + (bloodTax ? skills.bloodTaxTag(killer) : ""));
+        killer.sendMessage("§6+" + pay + " coins");
     }
 
     private void explodeCoins(Player player, LivingEntity center) {
         var coins = AetherionItems.getInstance().getCoins();
         if (coins != null) {
             long pay = 25L;
-            SkillService skills = skills();
-            if (skills != null) {
-                pay = Math.round(pay * skills.coinMultiplier(player));
-            }
             coins.add(player, pay);
         }
         center.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, center.getLocation().add(0, 1, 0), 18, 0.6, 0.4, 0.6, 0.02);

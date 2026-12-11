@@ -1,6 +1,7 @@
 package de.aetherion.fishing.isle;
 
 import de.aetherion.fishing.AetherionFishing;
+import de.aetherion.fishing.FishingSkills;
 import de.aetherion.fishing.LureHead;
 
 import org.bukkit.NamespacedKey;
@@ -137,7 +138,12 @@ public final class Trophies implements Listener {
         return species == null ? 0L : value(species, kgOf(item)) * item.getAmount();
     }
 
-    /** Sell every trophy the player carries. Returns {count, coins}. */
+    /** Coins after Trophy Pay in the Fishing tree. */
+    public static long withTrophyPay(Player player, long coins) {
+        return Math.round(coins * (1.0d + FishingSkills.treeShare(player, "fishing_trophy_pay")));
+    }
+
+    /** Sell every trophy the player carries (Trophy Pay included). Returns {count, coins}. */
     public long[] sellAll(Player player) {
         long coins = 0L;
         long count = 0L;
@@ -154,7 +160,7 @@ public final class Trophies implements Listener {
         if (count > 0L) {
             player.getInventory().setStorageContents(contents);
         }
-        return new long[]{count, coins};
+        return new long[]{count, withTrophyPay(player, coins)};
     }
 
     private static String band(Species species, double kg) {

@@ -287,7 +287,7 @@ public final class ForageDev {
             case "status" -> {
                 return "§2Grove §8· §7on isle §f" + isle.playersOnIsle().size() + " §8· §7event " + isle.events().status()
                         + " §8· §7critters §f" + isle.critters().count() + " §8· §7falling finds §f" + isle.finds().active()
-                        + " §8· §7riders §f" + isle.traversal().riding() + " §8· §7skills in Items §f" + ForageBridge.skillsInstalled();
+                        + " §8· §7riders §f" + isle.traversal().riding();
             }
             default -> {
                 return "§7Unknown DEV action §f" + action;

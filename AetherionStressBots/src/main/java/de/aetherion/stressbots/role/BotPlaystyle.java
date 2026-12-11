@@ -46,7 +46,7 @@ public final class BotPlaystyle {
         int tier = gearTier(index);
         kitGear(player.getInventory(), items, role, tier);
         applyBoosters(plugin, player, role, items, index);
-        equipSkills(plugin, player, role, index);
+        learnTrees(plugin, player, role);
         unlockProgress(plugin, player, role);
         seedCoins(plugin, player, role, index);
         maybePet(plugin, player, role, index);
@@ -308,38 +308,33 @@ public final class BotPlaystyle {
         };
     }
 
-    private static void equipSkills(AetherionStressBots plugin, Player player, BotRole role, int index) {
+    /** Bots spend their skill tree points as a player would: their role's tree first, then every other tree. */
+    private static void learnTrees(AetherionStressBots plugin, Player player, BotRole role) {
         AetherionItems itemsPlugin = AetherionItems.getInstance();
         if (itemsPlugin == null || itemsPlugin.getSkills() == null) {
             return;
         }
         SkillService skills = itemsPlugin.getSkills();
-        skills.grantBonusSlots(player, 2);
-        for (AetherSkill skill : skillsFor(role, index)) {
-            skills.equip(player, skill);
+        int learned = 0;
+        AetherSkill.Category first = treeFor(role);
+        if (first != null) {
+            learned += skills.learnGreedy(player, first);
         }
-        plugin.getActivity().markAction(player, "skills equipped");
+        for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
+            if (skill != first) {
+                learned += skills.learnGreedy(player, skill);
+            }
+        }
+        plugin.getActivity().markAction(player, "tree ranks learned " + learned);
     }
 
-    private static AetherSkill[] skillsFor(BotRole role, int index) {
-        boolean alt = index % 2 == 0;
+    private static AetherSkill.Category treeFor(BotRole role) {
         return switch (role) {
-            case MINE, MINING -> alt
-                    ? new AetherSkill[] {AetherSkill.ROCK_WHISPER, AetherSkill.EXTRA_POCKET, AetherSkill.PACK_RAT}
-                    : new AetherSkill[] {AetherSkill.QUARRY_MANNERS, AetherSkill.CAVE_SENSE, AetherSkill.SPREAD_SHEET};
-            case FORAGE -> alt
-                    ? new AetherSkill[] {AetherSkill.WOODWISE, AetherSkill.TIMBER_TAX, AetherSkill.GREEN_THUMB}
-                    : new AetherSkill[] {AetherSkill.WOODWISE, AetherSkill.LIGHT_FOOT, AetherSkill.GREEN_THUMB};
-            case CATCH -> new AetherSkill[] {AetherSkill.LUCKY_STREAK, AetherSkill.QUICK_HANDS, AetherSkill.LIGHT_FOOT};
-            case FISH -> alt
-                    ? new AetherSkill[] {AetherSkill.BITE_ME, AetherSkill.SHORT_CAST, AetherSkill.FISH_LEDGER}
-                    : new AetherSkill[] {AetherSkill.SHORT_CAST, AetherSkill.BITE_ME, AetherSkill.QUICK_HANDS};
-            case COMBAT -> alt
-                    ? new AetherSkill[] {AetherSkill.HEAVY_HANDS, AetherSkill.MEAN_STREAK, AetherSkill.BLOOD_TAX}
-                    : new AetherSkill[] {AetherSkill.HEAVY_HANDS, AetherSkill.LIFE_ABSORB, AetherSkill.THICK_SKIN};
-            case TRADE -> new AetherSkill[] {AetherSkill.PINCH_PENNY, AetherSkill.GOLDEN_HOUR, AetherSkill.LUCKY_STREAK};
-            case QUEST -> new AetherSkill[] {AetherSkill.QUIET_PRIDE, AetherSkill.NIGHT_OWL, AetherSkill.QUICK_HANDS};
-            case ROAM, PAD -> new AetherSkill[] {AetherSkill.LIGHT_FOOT, AetherSkill.QUIET_PRIDE, AetherSkill.IRON_STOMACH};
+            case MINE, MINING -> AetherSkill.Category.MINING;
+            case FORAGE -> AetherSkill.Category.FORAGING;
+            case FISH -> AetherSkill.Category.FISHING;
+            case COMBAT, CATCH -> AetherSkill.Category.COMBAT;
+            case TRADE, QUEST, ROAM, PAD -> null;
         };
     }
 

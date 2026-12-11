@@ -22,7 +22,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Harvest Orders at the Market Barn — three rotating jobs per farmer from people on (and off)
  * the isle. Raw crops, compressed crops or a prize crop, paid well above trader value plus
  * Farming XP. A finished slot restocks after a short break; the board rerolls free every
- * half hour. Market Day raises the coin payout.
+ * half hour. Order Pay in the Farming tree raises the coin payout.
  */
 public final class HarvestOrders {
 
@@ -152,8 +152,9 @@ public final class HarvestOrders {
     }
 
     public long payout(Player player, Order order) {
-        double marketDay = Math.min(0.6d, 0.15d * FarmingSkills.scale(player, FarmingSkills.MARKET_DAY));
-        return Math.round(order.coins() * (1.0d + marketDay));
+        // Order Pay (Farming tree): +15/30/45% coins
+        double extra = FarmingSkills.treeShare(player, "farming_order_pay");
+        return Math.round(order.coins() * (1.0d + extra));
     }
 
     public boolean deliver(Player player, int slot) {
@@ -191,7 +192,7 @@ public final class HarvestOrders {
         isle.profiles().markDirty();
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.6f);
-        String bonus = coins > order.coins() ? " §8(Market Day +" + IsleText.coins(coins - order.coins()) + ")" : "";
+        String bonus = coins > order.coins() ? " §8(Order Pay +" + IsleText.coins(coins - order.coins()) + ")" : "";
         Spoken.line(player, "§6Hattie §8» §fDelivered to " + order.client() + ". §6+" + IsleText.coins(coins) + " coins"
                 + bonus + " §8· §a+" + order.xp() + " Farming EXP");
         return true;

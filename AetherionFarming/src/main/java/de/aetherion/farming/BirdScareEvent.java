@@ -117,8 +117,6 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
     private final List<UUID> birdIds = new ArrayList<>();
     private final Set<UUID> viewers = new HashSet<>();
     private final Set<UUID> helpers = ConcurrentHashMap.newKeySet();
-    /** One "equip a Farming skill" nudge per player per boot. */
-    private final Set<UUID> tipped = ConcurrentHashMap.newKeySet();
 
     private Location center;
     private UUID hostId;
@@ -353,9 +351,9 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
     private record Candidate(Player player, Location crop, boolean isle) {
     }
 
-    /** Golden Hour seconds added by an equipped Bird Law skill. */
-    static int birdLawSeconds(Player player) {
-        return (int) Math.round(8.0d * FarmingSkills.scale(player, FarmingSkills.BIRD_LAW));
+    /** Golden Hour seconds for this player: Longer Golden Hour (Farming tree) adds 20/40/60%. */
+    static int goldenSeconds(Player player, int seconds) {
+        return (int) Math.round(seconds * (1.0d + FarmingSkills.treeShare(player, "farming_golden_hour")));
     }
 
     /** DEV: land a flock on the nearest mature crops to {@code player}; farm zones ignored. */
@@ -469,8 +467,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             return;
         }
         Integer hits = entity.getPersistentDataContainer().get(boldKey, PersistentDataType.INTEGER);
-        // Bird Law: bold crows leave on the first shoo.
-        if (hits != null && hits > 1 && !FarmingSkills.has(player, FarmingSkills.BIRD_LAW)) {
+        if (hits != null && hits > 1) {
             hopBold(player, entity, hits - 1, now);
             return;
         }
@@ -530,10 +527,9 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             if (player == null || !player.isOnline()) {
                 continue;
             }
-            int seconds = (isle ? ISLE_BOOST_SECONDS : BASE_BOOST_SECONDS)
+            int seconds = goldenSeconds(player, (isle ? ISLE_BOOST_SECONDS : BASE_BOOST_SECONDS)
                     + (sweep ? CLEAN_SWEEP_BONUS_SECONDS : 0)
-                    + FarmingSkills.boostTier(player) * SKILL_BOOST_SECONDS_PER_TIER
-                    + birdLawSeconds(player);
+                    + FarmingSkills.boostTier(player) * SKILL_BOOST_SECONDS_PER_TIER);
             boostUntil.put(id, nowMs + seconds * 1000L);
             fadeWarned.remove(id);
             grantBoostFeedback(player, field, seconds, sweep, helpers.contains(id));
@@ -586,9 +582,6 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             String credit = helper ? FarmingSkills.credit(online) : null;
             if (credit != null) {
                 line.append("  §8│  ").append(credit);
-            } else if (helper && tipped.add(id)) {
-                online.sendMessage("§8Tip: equip a Farming skill in §7/skills farming §8— it levels on every harvest,"
-                        + " and cleared fields pay extra.");
             }
             ActionBarLane.show(online, LEGACY.deserialize(line.toString()));
         }, 30L);

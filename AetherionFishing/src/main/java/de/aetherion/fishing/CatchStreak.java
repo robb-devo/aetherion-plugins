@@ -5,7 +5,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Clean catches in a row. A miss breaks it; two idle minutes let it cool off quietly.
+ * Clean catches in a row. A miss breaks it (unless Streak Saver in the Fishing tree spares it); two idle minutes
+ * let it cool off quietly.
  * Same rules as the fell streak in AetherionForaging so the loops read as one family.
  */
 final class CatchStreak {
@@ -32,8 +33,32 @@ final class CatchStreak {
             return 0;
         }
         int next = current(playerId) + 1;
-        streaks.put(playerId, new Entry(next, System.currentTimeMillis()));
+        Entry before = streaks.get(playerId);
+        int spared = before == null || next == 1 ? 0 : before.spared;
+        streaks.put(playerId, new Entry(next, System.currentTimeMillis(), spared));
         return next;
+    }
+
+    /**
+     * Streak Saver: lets a running streak survive this miss while it has spared fewer than {@code allowed} misses.
+     * True when the streak stays.
+     */
+    boolean spare(UUID playerId, int allowed) {
+        if (playerId == null || allowed <= 0 || current(playerId) <= 0) {
+            return false;
+        }
+        Entry entry = streaks.get(playerId);
+        if (entry == null || entry.spared >= allowed) {
+            return false;
+        }
+        streaks.put(playerId, new Entry(entry.count, System.currentTimeMillis(), entry.spared + 1));
+        return true;
+    }
+
+    /** Misses the running streak may still survive with {@code allowed} Streak Saver misses. */
+    int spareLeft(UUID playerId, int allowed) {
+        Entry entry = playerId == null ? null : streaks.get(playerId);
+        return entry == null ? Math.max(0, allowed) : Math.max(0, allowed - entry.spared);
     }
 
     /** Break the streak; returns what was lost (0 when there was none). */
@@ -55,6 +80,7 @@ final class CatchStreak {
         streaks.clear();
     }
 
-    private record Entry(int count, long lastMillis) {
+    /** {@code spared}: misses this streak survived through Streak Saver. */
+    private record Entry(int count, long lastMillis, int spared) {
     }
 }

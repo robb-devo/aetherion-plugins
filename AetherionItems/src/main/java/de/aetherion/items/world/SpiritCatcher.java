@@ -190,7 +190,8 @@ public final class SpiritCatcher implements Listener {
         }
         boolean german = AetherServices.german(killer);
         if (tier == WildlifeLooks.TIER_CRYPT) {
-            int now = read(killer, cryptEssence) + 1;
+            int cryptGain = withEssenceNode(killer, 1);
+            int now = read(killer, cryptEssence) + cryptGain;
             if (now >= CRYPT_VIAL) {
                 data.set(cryptEssence, PersistentDataType.INTEGER, now - CRYPT_VIAL);
                 ItemStack vial = BorderlandsRiteService.createCryptSpirit(BorderlandsRiteService.T2.get(0));
@@ -202,13 +203,14 @@ public final class SpiritCatcher implements Listener {
                 return;
             }
             data.set(cryptEssence, PersistentDataType.INTEGER, now);
-            count(killer, "rite_crypt_essence", german ? "Krypta-Essenz " : "Crypt essence ", now, CRYPT_VIAL, 1, DEEP);
+            count(killer, "rite_crypt_essence", german ? "Krypta-Essenz " : "Crypt essence ", now, CRYPT_VIAL, cryptGain, DEEP);
             return;
         }
         int gain = worth(tier);
         if (ThreadLocalRandom.current().nextDouble() < RESTLESS) {
             gain *= 2;
         }
+        gain = withEssenceNode(killer, gain);
         int now = read(killer, essence) + gain;
         if (now >= VIAL) {
             data.set(essence, PersistentDataType.INTEGER, Math.min(VIAL - 1, now - VIAL));
@@ -225,6 +227,21 @@ public final class SpiritCatcher implements Listener {
         }
         data.set(essence, PersistentDataType.INTEGER, now);
         count(killer, "rite_essence", german ? "Geisteressenz " : "Spirit essence ", now, VIAL, gain, ESSENCE);
+    }
+
+    /** Spirit Essence (Combat tree): a kill's essence times the node; the fraction is paid by chance. */
+    private static int withEssenceNode(Player killer, int gain) {
+        de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+        de.aetherion.items.skill.SkillService skills = items == null ? null : items.getSkills();
+        if (skills == null) {
+            return gain;
+        }
+        double raised = gain * skills.essenceFactor(killer);
+        int whole = (int) raised;
+        if (ThreadLocalRandom.current().nextDouble() < raised - whole) {
+            whole++;
+        }
+        return whole;
     }
 
     private void hand(Player player, ItemStack vial, Location at) {

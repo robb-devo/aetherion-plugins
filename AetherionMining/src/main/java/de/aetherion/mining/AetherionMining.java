@@ -163,6 +163,12 @@ public class AetherionMining extends JavaPlugin {
             lull.setTabCompleter(lullveins);
         }
         lullveins.start();
+        try {
+            // the Mining tree's Deep Fortune counts in this world
+            de.aetherion.items.skill.tree.TreeHooks.lullveinsWorld(lullveins.worldName());
+        } catch (LinkageError olderItems) {
+            // an Items jar without the trees: nothing to tell
+        }
     }
 
     @Override

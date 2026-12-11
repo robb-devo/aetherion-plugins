@@ -142,8 +142,8 @@ public final class CoinPlaceholderExpansion extends PlaceholderExpansion {
             return line == null ? "" : skills.tabExtraLine(player, line - 1);
         }
         if (key.startsWith("skill_")) {
-            Integer slot = parseIndex(key.substring("skill_".length()));
-            return slot == null ? null : skills.tabSlotLine(player, slot - 1);
+            Integer index = parseIndex(key.substring("skill_".length()));
+            return index == null ? null : skills.tabSkillLine(player, index - 1);
         }
         return null;
     }

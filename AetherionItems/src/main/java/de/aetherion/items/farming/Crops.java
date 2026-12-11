@@ -76,6 +76,22 @@ public final class Crops {
         return ageable.getAge() >= ageable.getMaximumAge();
     }
 
+    /** Same as {@link #isMature(Block)} for the state a crop had before it broke. */
+    public static boolean isMature(org.bukkit.block.BlockState state) {
+        if (state == null || !isCrop(state.getType())) {
+            return false;
+        }
+        Material type = state.getType();
+        if (type == Material.MELON || type == Material.PUMPKIN || type == Material.SUGAR_CANE) {
+            return true;
+        }
+        BlockData data = state.getBlockData();
+        if (!(data instanceof Ageable ageable)) {
+            return true;
+        }
+        return ageable.getAge() >= ageable.getMaximumAge();
+    }
+
     /**
      * Farm worlds auto-replant. Strip seed drops so they never inflate yield.
      * Pitcher pod is the crop product (kept); only seed-like drops are cleared.

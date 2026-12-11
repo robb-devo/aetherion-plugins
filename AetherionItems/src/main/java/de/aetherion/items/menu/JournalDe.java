@@ -39,8 +39,8 @@ final class JournalDe {
             {"Language, talk mode, reports, the Handbook.", "Sprache, Gespräche, Meldungen, das Handbuch."},
             // Tile texts
             {"Your level, gear and active stats.", "Dein Level, deine Ausrüstung und aktive Werte."},
-            {"Your skills and talents. Talents go into slots; more slots come with your Level.",
-                    "Deine Skills und Talente. Talente kommen in Plätze; mehr Plätze gibt es mit dem Level."},
+            {"Your skills and their trees. Levels give points; spend them on nodes.",
+                    "Deine Skills und ihre Bäume. Level bringen Punkte; gib sie für Knoten aus."},
             {"Your caught pets. Equip one: they add stats, quietly.", "Deine gefangenen Pets. Rüste eins aus: Es gibt dir Werte, ganz leise."},
             {"Your personal storage. Extra pages for the pack rat.", "Dein persönliches Lager. Extra Seiten für Sammler."},
             {"Save and swap armour sets.", "Rüstungs-Sets speichern und wechseln."},
@@ -88,8 +88,8 @@ final class JournalDe {
             {"What the Codex pays out, and what is still to claim.", "Was der Codex auszahlt und was noch abzuholen ist."},
             {"Collection, Bestiary and skill seals have tiers waiting for you.", "Sammlungen, Bestiarium und Skill-Siegel haben Stufen für dich bereit."},
             // Guide tips
-            {"Miss Ledger wants one talent in a slot: pick any talent and drop it in a free slot.",
-                    "Miss Ledger will ein Talent in einem Platz sehen: Nimm irgendeins und leg es in einen freien Platz."},
+            {"Miss Ledger wants one node learned: pick a skill and click its first node.",
+                    "Miss Ledger will einen gelernten Knoten sehen: Wähl einen Skill und klick seinen ersten Knoten an."},
             {"Lark wants your catch equipped: open Pets and equip it.", "Lark will deinen Fang ausgerüstet sehen: Öffne Pets und rüste ihn aus."},
             {"Find the Mining Pickaxe (2nd recipe): Simple Pickaxe in the middle, coal around it.",
                     "Such die Mining Pickaxe (2. Rezept): Simple Pickaxe in die Mitte, Kohle drumherum."},

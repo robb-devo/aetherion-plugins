@@ -142,8 +142,8 @@ public final class TransferSnapshotStore {
         yaml.set("saturation", (double) player.getSaturation());
         yaml.set("exhaustion", (double) player.getExhaustion());
         yaml.set("gamemode", player.getGameMode().name());
-        yaml.set("allow-flight", player.getAllowFlight());
-        yaml.set("flying", player.isFlying());
+        yaml.set("allow-flight", de.aetherion.core.api.FlightLease.storedAllowFlight(player));
+        yaml.set("flying", player.isFlying() && !de.aetherion.core.api.FlightLease.leased(player));
         yaml.set("fire-ticks", player.getFireTicks());
         yaml.set("held-slot", player.getInventory().getHeldItemSlot());
 

@@ -408,12 +408,14 @@ public final class LakeMenus implements Listener {
                 count += stack.getAmount();
             }
         }
-        long total = value;
+        long total = Trophies.withTrophyPay(player, value);
+        boolean trophyPay = total > value;
         int carried = count;
         set(holder, 47, Material.GOLD_INGOT, "§6Sell Trophies", lines(
                 "§7Odile pays by weight.",
                 "",
-                carried == 0 ? "§8You carry no trophies." : "§7You carry §f" + carried + " §7→ §6" + LakeText.coins(total) + " coins",
+                carried == 0 ? "§8You carry no trophies." : "§7You carry §f" + carried + " §7→ §6" + LakeText.coins(total) + " coins"
+                        + (trophyPay ? " §8(Trophy Pay)" : ""),
                 "",
                 carried == 0 ? "" : "§eClick to sell them all."
         ), carried == 0 ? null : (viewer, click) -> {

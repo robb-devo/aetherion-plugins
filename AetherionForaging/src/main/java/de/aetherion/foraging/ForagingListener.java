@@ -101,8 +101,6 @@ public class ForagingListener implements Listener {
     /** Players whose tree is collapsing — suppress arm swing / dig spam. */
     private final Set<UUID> collapsingPlayers = ConcurrentHashMap.newKeySet();
     private final FellStreak streaks = new FellStreak();
-    /** One "equip a Foraging skill" nudge per player per boot. */
-    private final Set<UUID> tipped = ConcurrentHashMap.newKeySet();
     /** First miss per boot explains the cooldown in chat; later misses stay on the action bar. */
     private final Set<UUID> taughtMiss = ConcurrentHashMap.newKeySet();
     /** Players currently shown a look-preview bar (not a live fell). */
@@ -324,7 +322,7 @@ public class ForagingListener implements Listener {
         // Cancel so HarvestListener (HIGHEST) does not also pay out this log at the player.
         event.setCancelled(true);
         Material drop = forcedDropOr(start.getType(), start.getLocation());
-        give(player, new ItemStack(drop, 1), start.getLocation());
+        give(player, ForageBridge.compact(player, new ItemStack(drop, 1)), start.getLocation());
         grantWood(player, drop);
         grantAxe(player);
         maybeIsleHeartwood(player, drop);
@@ -842,15 +840,26 @@ public class ForagingListener implements Listener {
             // Titans need twice the hits in one go (no second aim any more); the isle still pays them as Titans.
             job.notched = true;
         }
-        // The old Perfect-ring sources (skill level, streak, isle marks, Steady Hands) now keep the gold spot lit longer.
+        // The old Perfect-ring sources (streak, isle marks) and Gold Spot (Foraging tree) keep the gold spot lit longer.
         int zone = ForagingStrike.zoneSize(zoneFor(player, streak, job.family, base, false));
-        int glow = (int) Math.round((8 + 2 * zone) / speedFor(player, base, false));
+        int glow = (int) Math.round((8 + 2 * zone) / speedFor(player, base, false)
+                * (1.0d + ForageBridge.treeShare(player, "foraging_gold_spot")));
+        double goldEvery = 1.0d + ForageBridge.treeShare(player, "foraging_more_gold");
         int hits = hitsFor(player.getInventory().getItemInMainHand(), job.logs.size(), titan);
-        FellAim pulse = new FellAim(player, job, base, job.reach(), job.blockKeys(), plugin.fellAimTicks(), hits, glow);
+        FellAim pulse = new FellAim(player, job, base, job.reach(), job.blockKeys(), plugin.fellAimTicks(), hits, glow,
+                goldEvery);
         job.pulse = pulse;
         pulses.put(player.getUniqueId(), pulse);
 
         ForagingFx.start(player, job.fellLocation());
+        if (ForageBridge.roll(player, "foraging_one_hit")) {
+            // One-Hit Trees (Foraging tree): the first chop brings it down
+            pulse.fellAtOnce(player);
+            ForageBridge.noteNode(player, "foraging_one_hit", "The tree falls at the first chop",
+                    "Der Baum fällt beim ersten Hieb");
+            resolveChop(pulse);
+            return;
+        }
         hud.aiming(player, pulse, streak);
     }
 
@@ -1072,6 +1081,9 @@ public class ForagingListener implements Listener {
             tryForestDragonFromChop(player);
             bumpChopHints(player);
         }
+        if (player != null) {
+            ForageBridge.treeFelled(player);
+        }
         Vector dir = pulse.direction();
         FellLane.Result lane = pulse.result();
         TreeJob job = pulse.job;
@@ -1121,6 +1133,7 @@ public class ForagingListener implements Listener {
 
     /** Hands a finished fell to the Foraging Eldervale router (no-op off the isle / for demo trees). */
     private void fellHook(Player player, TreeJob job, boolean perfect, int streak, boolean cleaver, Location crown) {
+        moreWood(player, job);
         ForageIsle isle = ForageIsle.get();
         if (isle == null || player == null || !player.isOnline() || job == null || job.noLoot) {
             return;
@@ -1131,6 +1144,19 @@ public class ForagingListener implements Listener {
         } catch (RuntimeException ex) {
             plugin.getLogger().warning("Foraging Isle fell hook failed: " + ex);
         }
+    }
+
+    /** More Wood (Foraging tree): +1/2/3 logs of the tree's wood from every felled tree, on top of its cap. */
+    private void moreWood(Player player, TreeJob job) {
+        if (player == null || !player.isOnline() || job == null || job.noLoot || job.lastDrop == null) {
+            return;
+        }
+        int more = (int) Math.round(ForageBridge.tree(player, "foraging_more_wood"));
+        if (more <= 0) {
+            return;
+        }
+        Location at = job.baseLocation();
+        give(player, new ItemStack(job.lastDrop, more), at == null ? player.getLocation() : at);
     }
 
     /**
@@ -1156,9 +1182,6 @@ public class ForagingListener implements Listener {
             String credit = ForagingSkills.credit(player);
             if (credit != null) {
                 line.append("  §8│  ").append(credit);
-            } else if (tipped.add(playerId)) {
-                player.sendMessage("§8Tip: equip a Foraging skill in §7/skills foraging §8— it levels on every log,"
-                        + " and Perfect fells pay extra.");
             }
             ForagingFx.tally(player, line.toString());
             ForageText.hold(player, 3000L);
@@ -1282,7 +1305,7 @@ public class ForagingListener implements Listener {
 
     /**
      * Graduated base (12s → 30s → 60s for repeat misses on the same trunk), then shortened on the isle by
-     * the Sure Grip mark and the Steady Hands skill.
+     * the Sure Grip mark.
      */
     private static long missCooldownMs(UUID playerId, TreeJob job, int strikes) {
         int step = Math.max(0, Math.min(CHOP_MISS_STEPS_MS.length - 1, strikes - 1));
@@ -2025,7 +2048,7 @@ public class ForagingListener implements Listener {
                 return;
             }
             // Cap is the balance lever — no per-log Fortune mult here (Fortune raises the cap).
-            give(player, stack, log.block().getLocation());
+            give(player, ForageBridge.compact(player, stack), log.block().getLocation());
             grantWood(player, drop);
             grantAxe(player);
             maybeIsleHeartwood(player, drop);
@@ -2068,23 +2091,7 @@ public class ForagingListener implements Listener {
     }
 
     private static int foragingLevel(Player player) {
-        try {
-            AetherionItems items = AetherionItems.getInstance();
-            if (items == null || items.getSkills() == null) {
-                return 0;
-            }
-            var skills = items.getSkills();
-            int best = 0;
-            for (de.aetherion.items.skill.AetherSkill skill : de.aetherion.items.skill.AetherSkill.values()) {
-                if (skill.category() != de.aetherion.items.skill.AetherSkill.Category.FORAGING) {
-                    continue;
-                }
-                best = Math.max(best, skills.level(player, skill));
-            }
-            return best;
-        } catch (Throwable ignored) {
-            return 0;
-        }
+        return ForageBridge.level(player);
     }
 
     private static double fortune(Player player) {

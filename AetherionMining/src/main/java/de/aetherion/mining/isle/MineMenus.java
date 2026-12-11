@@ -127,8 +127,7 @@ public final class MineMenus implements Listener {
                     + " §7+" + MineText.num(each.fortune()) + " Fortune · ×" + MineText.num(each.crystalMult()) + " finds");
         }
         depth.add("");
-        depth.add("§8Depth Gauge boosts every line. The Undercroft is dark:");
-        depth.add("§8take a lantern, a Canary, or Cave Sense.");
+        depth.add("§8The Undercroft is dark: take a lantern or a Canary.");
         set(holder, 48, Material.RECOVERY_COMPASS, "§3Depth Card", depth, null);
         set(holder, 49, Material.COMPASS, "§eTour the Crew", lines(
                 "§7Old Wick → Otto → Nan → Ilse → Brann → Hollis.",
@@ -176,7 +175,7 @@ public final class MineMenus implements Listener {
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Contract Office §7· Otto Brassbuckle");
         MineProfiles.Profile profile = isle.profiles().of(player);
-        double union = Math.min(0.6d, 0.15d * MineSkills.scale(player, MineSkills.UNION_CARD));
+        double union = MineSkills.treeShare(player, "mining_contract_pay");
         set(holder, 4, Material.WRITABLE_BOOK, "§6Foreman Contracts", lines(
                 MineLesson.t(player, "§f1. §7Mine what an order asks for.", "§f1. §7Bau ab, was ein Auftrag verlangt."),
                 MineLesson.t(player, "§f2. §7Click the order here, or type §f/otto §7anywhere.", "§f2. §7Klick den Auftrag hier an, oder tipp §f/otto §7von überall."),
@@ -184,7 +183,10 @@ public final class MineMenus implements Listener {
                 MineLesson.t(player, "§8Your orders also stand under the compass.", "§8Deine Aufträge stehen auch unter dem Kompass."),
                 "",
                 "§7Contracts stamped: §f" + profile.contractsDone(),
-                union > 0 ? "§7Union Card: §a+" + Math.round(union * 100) + "% pay" : "§8Union Card skill adds pay.",
+                union > 0 ? MineLesson.t(player, "§7Contract Pay: §a+" + Math.round(union * 100) + "% coins",
+                        "§7Contract Pay: §a+" + Math.round(union * 100) + "% Münzen")
+                        : MineLesson.t(player, "§8Contract Pay in the Mining tree adds coins.",
+                        "§8Contract Pay im Mining-Baum gibt mehr Münzen."),
                 "§7Every stamp earns §6Forge Reputation§7."), null);
         int[] slots = {20, 22, 24};
         for (int slot = 0; slot < MineProfiles.CONTRACT_SLOTS; slot++) {
@@ -761,8 +763,8 @@ public final class MineMenus implements Listener {
                 "§7Hit it with a pickaxe to crack it.",
                 "§7Rough · Flawless · Perfect · §6Heartstone",
                 "",
-                "§7Depth, Geode Nose, the Lamp Core, Ember Hour",
-                "§7and the moths all improve your odds."), null);
+                "§7Depth, the Lamp Core, Ember Hour, the moths",
+                "§7and the Mining tree all improve your odds."), null);
         set(holder, 21, Material.EXPERIENCE_BOTTLE, "§6Ore Mastery", lines(
                 "§7Every ore family levels on its own, I to VII.",
                 "§7Each tier adds permanent Fortune for that ore.",

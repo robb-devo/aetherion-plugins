@@ -41,6 +41,13 @@ from gen_hud import FONT as SMALL  # noqa: E402  3x5 HUD digits and caps
 from gen_bars import ICONS5, ICONS7, ICONS9  # noqa: E402  the boss-bar family icons, reused on cards
 from gen_bars import icon as bar_icon  # noqa: E402
 from px_art import AMBER, CRIMSON, EMERALD, GOLD, ROSE, SKY, STEEL, TEAL, VIOLET, WHITE, Px, hx, mix, shrink  # noqa: E402
+import tree_anim  # noqa: E402  the skill pages' transitions (groundwork, see WITH_ANIM)
+
+# The skill pages' transitions (tools/tree_anim.py): GameTime, the aetherion-anim block and a fragment shader with the
+# wipes. Off until de.aetherion.items.skill.tree draws its pages with tree_anim's marker colours (nothing does yet).
+WITH_ANIM = False
+# The skill pages' colours (gen_skill_tree_art.py): the aetherion-pages block lifts glyphs of exactly these colours.
+SKILLTREE_ART = os.path.join(HERE, '..', 'src', 'main', 'resources', 'skilltree-art.json')
 
 PACK = os.path.join(HERE, '..', 'resourcepack')
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'de', 'aetherion', 'items', 'hud', 'PanelPalette.java')
@@ -1037,8 +1044,29 @@ SHADER_JSON = {
         {"name": "FogColor", "type": "float", "count": 4, "values": [0.0, 0.0, 0.0, 0.0]},
         {"name": "FogShape", "type": "int", "count": 1, "values": [0]},
         {"name": "ScreenSize", "type": "float", "count": 2, "values": [1.0, 1.0]}
-    ]
+    ] + ([{"name": "GameTime", "type": "float", "count": 1, "values": [0.0]}] if WITH_ANIM else [])
 }
+
+
+def pages_block():
+    """bool aetherion_page(vec4): is this one of the skill pages' colours (skilltree-art.json)?"""
+    colours = []
+    if os.path.exists(SKILLTREE_ART):
+        with open(SKILLTREE_ART, encoding='utf-8') as f:
+            for value in sorted(set(json.load(f)['colours'].values())):
+                v = int(value.lstrip('#'), 16)
+                colours.append((v >> 16 & 255, v >> 8 & 255, v & 255))
+    tests = ' ||\n        '.join('c == ivec3(%d, %d, %d)' % rgb for rgb in colours) or 'false'
+    return '''// aetherion-pages:begin  (gen_carrier.py; the colours are skilltree-art.json's, gen_skill_tree_art.py)
+// The skill pages (de.aetherion.items.skill.tree) fill the whole window, the player's inventory area included, and
+// vanilla draws its "Inventory" label after the title, over the page. Every glyph of a page has one of these colours
+// (no other text uses them); main() lifts such a glyph of a GUI title (orthographic, pose z 0) one unit towards the
+// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. Other menus keep it.
+bool aetherion_page(vec4 col) {
+    ivec3 c = ivec3(round(col.rgb * 255.0));
+    return %s;
+}
+// aetherion-pages:end''' % tests
 
 
 def shader(pal):
@@ -1079,7 +1107,8 @@ def shader(pal):
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
 // scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
 // are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
-// else is vanilla.
+// else is vanilla, apart from the skill pages (the aetherion-pages block''' + (
+        ', and their transitions in the aetherion-anim block, tools/tree_anim.py' if WITH_ANIM else '') + f''').
 
 in vec3 Position;
 in vec4 Color;
@@ -1092,11 +1121,11 @@ uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 uniform int FogShape;
 uniform vec2 ScreenSize;
-
+''' + ('uniform float GameTime;\n' if WITH_ANIM else '') + '''
 out float vertexDistance;
 out vec4 vertexColor;
 out vec2 texCoord0;
-
+''' + ('out float aeWipe;\n' if WITH_ANIM else '') + f'''
 // aetherion-hud:begin  (newer_clients.py copies this block into the shaders of newer clients)
 const int PAL_N = {len(pal)};
 const vec3 PALETTE[PAL_N] = vec3[](
@@ -1241,16 +1270,23 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
 }}
 // aetherion-hud:end
 
-void main() {{
+''' + pages_block() + ('\n\n' + tree_anim.VSH_BLOCK if WITH_ANIM else '') + '''
+
+void main() {
     vec3 pos = Position;
     vec4 col = Color;
     bool drop = aetherion_hud(pos, col);
-    gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);
+    if (ProjMat[3][3] == 1.0 && ProjMat[2][3] == 0.0 && abs(pos.z) < 0.01 && aetherion_page(Color)) {
+        pos.z += 1.0;
+    }
+''' + ('''    float wipe;
+    drop = aetherion_anim(pos, col, wipe) || drop;
+''' if WITH_ANIM else '') + '''    gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);
 
     vertexDistance = fog_distance(pos, FogShape);
     vertexColor = col * texelFetch(Sampler2, UV2 / 16, 0);
     texCoord0 = UV0;
-}}
+''' + ('    aeWipe = wipe;\n' if WITH_ANIM else '') + '''}
 '''
 
 
@@ -1347,6 +1383,11 @@ def main():
         f.write(shader(palette()))
     with open(out(*core, 'rendertype_text.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(SHADER_JSON, f, indent=4)
+    if WITH_ANIM:
+        with open(out(*core, 'rendertype_text.fsh'), 'w', encoding='utf-8', newline='\n') as f:
+            f.write(tree_anim.FSH)
+    elif os.path.exists(out(*core, 'rendertype_text.fsh')):
+        os.remove(out(*core, 'rendertype_text.fsh'))   # vanilla's fragment shader
     for gone in ('position_tex.vsh', 'position_tex.fsh'):
         if os.path.exists(out(*core, gone)):
             os.remove(out(*core, gone))

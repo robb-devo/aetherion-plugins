@@ -132,9 +132,9 @@ public final class Shoals {
         return dx * dx + dz * dz <= r * r && Math.abs(hook.getY() - spot.at().getY()) < 4.0d;
     }
 
-    /** Wait factor inside the shoal — Tide Reader makes it quicker still. */
+    /** Wait factor inside the shoal (half the wait); Shoal Sight in the Fishing tree makes it quicker still. */
     public double waitFactor(Player player) {
-        return 0.5d - 0.12d * FishingSkills.power(player, FishingSkills.TIDE_READER);
+        return 0.5d * Math.max(0.0d, 1.0d - FishingSkills.treeShare(player, "fishing_shoal_sight"));
     }
 
     public String waterName() {
@@ -329,7 +329,7 @@ public final class Shoals {
         }, 1L, 1L);
     }
 
-    /** Tide Reader: holding a rod on the isle, idle, a wake arrow points at the shoal. */
+    /** Shoal Sight (Fishing tree): holding a rod on the isle, idle, a wake arrow points at the shoal. */
     private void tideArrows() {
         Spot spot = current;
         if (spot == null || ticks % 20 != 0) {
@@ -339,7 +339,7 @@ public final class Shoals {
         for (Player player : LakeWorld.anglers()) {
             if (player.getInventory().getItemInMainHand().getType() != org.bukkit.Material.FISHING_ROD
                     || isle.casting(player) || !isle.line().quiet(player.getUniqueId())
-                    || !FishingSkills.has(player, FishingSkills.TIDE_READER)) {
+                    || FishingSkills.rank(player, "fishing_shoal_sight") <= 0) {
                 continue;
             }
             if (!player.getWorld().equals(spot.at().getWorld())) {
@@ -354,7 +354,7 @@ public final class Shoals {
                 continue;
             }
             tideTips.put(player.getUniqueId(), now);
-            LakeText.bar(player, "§3≋ Tide Reader §8· §b" + LakeText.arrow(player, spot.at()) + " §fshoal in "
+            LakeText.bar(player, "§3≋ Shoal Sight §8· §b" + LakeText.arrow(player, spot.at()) + " §fshoal in "
                     + waterName() + " §8· §7" + (int) Math.round(distance) + "m");
         }
     }

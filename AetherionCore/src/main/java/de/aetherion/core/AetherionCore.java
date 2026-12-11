@@ -203,6 +203,8 @@ public final class AetherionCore extends JavaPlugin {
                 de.aetherion.core.api.RideInput.install(this);
                 // a fight that is one player's own is heard by that player alone (Robb 2026-12-06: the crab arena)
                 de.aetherion.core.api.SoundVeilNet.install(this);
+                // full-window pages (the skill trees, 2026-12-11): the inventory rows under them show the page
+                de.aetherion.core.api.InventoryVeil.install(this);
             }
         });
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {

@@ -248,4 +248,10 @@ public final class ProgressAccessImpl implements ProgressAccess {
         }
         return Long.parseLong(String.valueOf(value));
     }
+
+    @Override
+    public double treeValue(Player player, String nodeId) {
+        de.aetherion.items.skill.SkillService skills = plugin == null ? null : plugin.getSkills();
+        return skills == null || player == null || nodeId == null ? 0.0d : skills.treeValue(player, nodeId);
+    }
 }

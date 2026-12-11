@@ -227,6 +227,14 @@ public final class FishingListener implements Listener {
                 give(player, extra);
             }
         }
+        if (caught != null && skills != null) {
+            // Fishing tree: Double Catch lands the same fish twice; every catch counts toward Fishing Burst
+            if (skills.rollDoubleCatch(player)) {
+                give(player, caught.clone());
+                player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.6f, 1.6f);
+            }
+            skills.noteFishCaught(player);
+        }
         FishingRodProgress.grantEquipped(player, items, 8 + extras * 4);
         rollTreasure(player, catchStat, fishingLevel);
     }

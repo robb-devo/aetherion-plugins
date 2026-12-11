@@ -8,10 +8,12 @@ import de.aetherion.items.item.FarmingHoeProgress;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.ItemCapability;
+import de.aetherion.items.skill.SkillService;
 import de.aetherion.items.util.InventoryDrops;
 
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
@@ -29,7 +31,8 @@ import java.util.Queue;
 import java.util.Set;
 
 /**
- * Harvest = break extra neighbouring crops only (HARVEST_SPREAD / hoe XP / farm skill).
+ * Harvest = break extra neighbouring crops only (HARVEST_SPREAD / hoe XP / farm skill). Double / Triple Crops and
+ * Harvest Burst from the Farming tree pay a ripe crop's main yield again.
  * Crop regen, replant, and bird scare are AetherionFarming ({@code FarmingListener}).
  * Fortune on crops is applied once here: 100 Fortune → +1 item. Base yield is 1.
  */
@@ -77,7 +80,10 @@ public class CropHarvestListener implements Listener {
                         continue;
                     }
                     paidPrimary = true;
-                    giveFlatFortuned(player, stack, fortune);
+                    int times = Crops.isMature(event.getBlockState()) ? treeTimes(player) : 1;
+                    for (int i = 0; i < times; i++) {
+                        giveFlatFortuned(player, stack, fortune);
+                    }
                     giveHarvestBonus(player, stack, event.getBlock().getLocation());
                     continue;
                 }
@@ -87,6 +93,24 @@ public class CropHarvestListener implements Listener {
         } finally {
             InventoryDrops.clearDropAt();
         }
+    }
+
+    /**
+     * Farming tree on a ripe crop with a hoe: Double / Triple Crops and a running Harvest Burst pay the main yield again
+     * (each time with its own Fortune roll); every such crop counts toward the next Harvest Burst.
+     */
+    private static int treeTimes(Player player) {
+        var plugin = AetherionItems.getInstance();
+        SkillService skills = plugin == null ? null : plugin.getSkills();
+        if (skills == null) {
+            return 1;
+        }
+        int times = skills.cropTimes(player);
+        skills.noteCropHarvested(player);
+        if (times > 1 && player.isOnline()) {
+            player.playSound(player.getLocation(), Sound.ITEM_CROP_PLANT, 0.7f, 1.4f);
+        }
+        return times;
     }
 
     /** Featured crop / Bee Bloom extras from AetherionFarming — whole crops, no Fortune stacking. */

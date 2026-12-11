@@ -43,4 +43,13 @@ public interface ProgressAccess {
      */
     default void syncAccountLevel(Player player) {
     }
+
+    /**
+     * A skill tree node's value for this player: its whole effect at the learned rank (e.g. 20 for "20%"), 0 when not
+     * learned or when Items is offline. Nodes by id ({@code de.aetherion.items.skill.tree.TreeNode#id()}, e.g.
+     * {@code dungeon_extra_loot}).
+     */
+    default double treeValue(Player player, String nodeId) {
+        return 0.0d;
+    }
 }

@@ -383,8 +383,8 @@ public class NpcListener implements Listener {
         if ("booster_tutor".equalsIgnoreCase(npc.getId()) && MountChain.temper(player, npc)) {
             return;
         }
-        // the Shaft Foreman wants a Mining talent in a slot before he hands out the first shift (2026-12-05)
-        if ("foreman".equalsIgnoreCase(npc.getId()) && Strands.foremanTalent(player, npc, questManager)) {
+        // the Shaft Foreman wants the first Mining tree point spent before he hands out the first shift (2026-12-05)
+        if ("foreman".equalsIgnoreCase(npc.getId()) && Strands.foremanTreeStep(player, npc, questManager)) {
             return;
         }
 
@@ -1267,7 +1267,7 @@ public class NpcListener implements Listener {
         AetherionQuests plugin = AetherionQuests.getInstance();
         String name = npc.getName();
 
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "ledger.loadout_ok", "Talent in, Codex open. Good. Filed."));
+        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "ledger.loadout_ok", "Node learned, Codex open. Good. Filed."));
         int level = de.aetherion.quests.util.QuestSkillGate.accountLevel(player);
         if (level >= 0 && level < de.aetherion.quests.util.QuestStoryGate.AUTO_PICKUP_LEVEL) {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "ledger.autopickup_soon",

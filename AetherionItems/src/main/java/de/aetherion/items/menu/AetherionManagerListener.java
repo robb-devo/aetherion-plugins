@@ -141,7 +141,7 @@ public class AetherionManagerListener implements Listener {
                 meta.setDisplayName("§d§l★ Aetherion Manager ★");
                 meta.setLore(List.of(
                         "§d§lQUEST TIP",
-                        "§fOpen me → click Skills → equip one.",
+                        "§fOpen me → click Skills → learn a node.",
                         "§7Miss Ledger is watching.",
                         "",
                         "§eRecipes §8• §eStats §8• §eSkills",
@@ -544,12 +544,12 @@ public class AetherionManagerListener implements Listener {
                     lockedBar(player, progress.hint(player, ProgressionService.Flag.SKILLS));
                     return;
                 }
-                var menu = AetherionItems.getInstance().getSkillMenu();
-                if (menu == null) {
+                var pages = AetherionItems.getInstance().getSkillPages();
+                if (pages == null) {
                     player.sendMessage("§cSkills are not loaded.");
                     return;
                 }
-                menu.open(player);
+                pages.open(player, de.aetherion.items.skill.tree.SkillPages.Origin.JOURNAL);
             }
             case AetherionManagerGUI.SHOP_SLOT -> {
                 var shop = AetherionItems.getInstance().getShardShop();

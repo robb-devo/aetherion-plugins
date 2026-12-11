@@ -173,6 +173,27 @@ public final class DungeonLootFx {
         return chestId(block) != null;
     }
 
+    /** The loot chest a spinner floats over (the spinner carries the chest's id), or null. */
+    static Block chestUnder(Entity spinner) {
+        if (!(spinner instanceof ItemDisplay) || !spinner.getScoreboardTags().contains(SPIN_TAG)) {
+            return null;
+        }
+        Integer id = spinner.getPersistentDataContainer().get(CHEST_ID, PersistentDataType.INTEGER);
+        if (id == null) {
+            return null;
+        }
+        Location at = spinner.getLocation();
+        Block block = at.getBlock();
+        for (int down = 0; down <= 3; down++) {
+            Integer found = chestId(block);
+            if (id.equals(found)) {
+                return block;
+            }
+            block = block.getRelative(org.bukkit.block.BlockFace.DOWN);
+        }
+        return null;
+    }
+
     /**
      * Loot a placed Reliquary outside a dungeon session (Ashen Void arena, etc.).
      * Same roll + spin presentation as session loot; claims are tracked per chest block.
@@ -260,7 +281,7 @@ public final class DungeonLootFx {
         }
         RolledLoot rolled = vestige
                 ? new RolledLoot(orFallback(ItemLootBridge.rollDungeonArmor(1.0, session.vestigeSlotsThisRun(player.getUniqueId())), Kind.VESTIGE, floor, player, session), Kind.VESTIGE)
-                : victory ? rollVictory(floor, player, session) : rollCombat(floor, player, session);
+                : rollWithTree(victory, floor, player, session);
         if (rolled.item() == null) {
             player.sendMessage("§cThe cache jammed. Try again in a second.");
             return;
@@ -541,6 +562,7 @@ public final class DungeonLootFx {
             }
         }
         player.sendMessage("§6Cache §7pays out: " + nameOf(rolled.item()));
+        treeExtras(session, player, block, rolled);
         boolean empty = allClaimed(session, chestId);
         DungeonChestProps.onClosed(block, empty);
         if (empty) {
@@ -672,6 +694,87 @@ public final class DungeonLootFx {
             return new RolledLoot(orFallback(ItemLootBridge.rollCompressed(), Kind.COMPRESSED, floor, player, session), Kind.COMPRESSED);
         }
         return new RolledLoot(orFallback(ItemLootBridge.create("random_booster"), Kind.BOOSTER, floor, player, session), Kind.BOOSTER);
+    }
+
+    /** A chest's roll in a dungeon run: Rare Finds (Dungeon tree) first, then the chest's own table. */
+    private static RolledLoot rollWithTree(boolean victory, int floor, Player player, DungeonSession session) {
+        RolledLoot rare = rareFirst(victory, floor, player, session);
+        if (rare != null) {
+            return rare;
+        }
+        return victory ? rollVictory(floor, player, session) : rollCombat(floor, player, session);
+    }
+
+    /**
+     * Rare Finds: relics and boss items (their share of the chest's own table) become {@code factor} times as likely.
+     * The extra share is rolled before the table: with e = base (factor - 1) / (1 - base), e + (1 - e) base = base factor.
+     */
+    private static RolledLoot rareFirst(boolean victory, int floor, Player player, DungeonSession session) {
+        double factor = de.aetherion.dungeons.bridge.SkillTreeBridge.rareFactor(player);
+        if (factor <= 1.0d) {
+            return null;
+        }
+        double boss = victory ? (floor >= 3 ? 0.05d : 0.08d) : 0.0d;
+        double relic = victory ? (floor <= 1 ? 0.02d : 0.12d) : (floor <= 1 ? 0.0d : 0.04d);
+        double base = boss + relic;
+        if (base <= 0.0d) {
+            return null;
+        }
+        double extra = base * (factor - 1.0d) / (1.0d - base);
+        double r = ThreadLocalRandom.current().nextDouble();
+        if (r >= extra) {
+            return null;
+        }
+        if (r < extra * boss / base) {
+            return new RolledLoot(orFallback(ItemLootBridge.rollBossItem(1.0), Kind.RELIC, floor, player, session), Kind.RELIC);
+        }
+        int tier = victory && floor <= 1 ? 2 : floor;
+        return new RolledLoot(orFallback(ItemLootBridge.rollRelic(tier), Kind.RELIC, floor, player, session), Kind.RELIC);
+    }
+
+    /**
+     * The Dungeon tree after a chest paid out: Double Chest gives the same item again, Extra Loot one fresh roll, and
+     * a floor boss's chest Boss Loot's extra rolls. Vestige caches stay one piece (a run never repeats a slot).
+     */
+    private static void treeExtras(DungeonSession session, Player player, Block block, RolledLoot rolled) {
+        if (rolled.kind() == Kind.VESTIGE || isVestige(block)) {
+            return;
+        }
+        boolean victory = tierOf(block) == ChestTier.BOSS;
+        int floor = session.floorNumber();
+        if (block.getState() instanceof TileState state) {
+            Integer storedFloor = state.getPersistentDataContainer().get(CHEST_FLOOR, PersistentDataType.INTEGER);
+            if (storedFloor != null) {
+                floor = storedFloor;
+            }
+        }
+        if (de.aetherion.dungeons.bridge.SkillTreeBridge.doubleItem(player)) {
+            hand(player, rolled.item().clone(), "Double Chest");
+        }
+        if (de.aetherion.dungeons.bridge.SkillTreeBridge.extraItem(player)) {
+            RolledLoot more = rollWithTree(victory, floor, player, session);
+            if (more.item() != null && more.kind() != Kind.VESTIGE) {
+                hand(player, more.item(), "Extra Loot");
+            }
+        }
+        if (victory) {
+            for (int i = de.aetherion.dungeons.bridge.SkillTreeBridge.bossExtra(player); i > 0; i--) {
+                RolledLoot more = rollWithTree(true, floor, player, session);
+                if (more.item() != null && more.kind() != Kind.VESTIGE) {
+                    hand(player, more.item(), "Boss Loot");
+                }
+            }
+        }
+    }
+
+    private static void hand(Player player, ItemStack item, String node) {
+        World world = player.getWorld();
+        player.getInventory().addItem(item.clone()).values().forEach(stack -> {
+            if (world != null) {
+                world.dropItemNaturally(player.getLocation(), stack);
+            }
+        });
+        de.aetherion.dungeons.bridge.SkillTreeBridge.note(player, node, org.bukkit.ChatColor.stripColor(nameOf(item)));
     }
 
     private static RolledLoot rollVictory(int floor, Player player, DungeonSession session) {

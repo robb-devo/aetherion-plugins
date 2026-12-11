@@ -44,8 +44,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *       you early.</li>
  *   <li><b>Heat</b> in the Emberseam. It builds while you stay and cools when you leave or stand
  *       in water. Heat Ward slows it down.</li>
- *   <li><b>The dark</b> in the Undercroft. Without a light in either hand (or Cave Sense, or a
- *       Canary) the dark closes in every few seconds.</li>
+ *   <li><b>The dark</b> in the Undercroft. Without a light in either hand (or a Canary) the dark
+ *       closes in every few seconds.</li>
  * </ul>
  */
 public final class MineHazards implements Listener {
@@ -318,7 +318,7 @@ public final class MineHazards implements Listener {
             return;
         }
         state.nextDark = now + 20 * 10;
-        if (lit(player) || isle.forge().canary(player) || MineSkills.has(player, MineSkills.CAVE_SENSE)) {
+        if (lit(player) || isle.forge().canary(player)) {
             return;
         }
         player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 20 * 4, 0, false, false, false));
@@ -327,8 +327,8 @@ public final class MineHazards implements Listener {
             state.darkTold = true;
             // over the hotbar and in the player's language (was an English chat line, 2026-12-06)
             MineText.bar(player, MineLesson.t(player,
-                    "§3The Undercroft swallows light §8· §7hold a lantern or torch, carry a Canary, or learn §fCave Sense",
-                    "§3Die Undercroft schluckt das Licht §8· §7halt eine Laterne oder Fackel, trag einen Canary oder lern §fCave Sense"));
+                    "§3The Undercroft swallows light §8· §7hold a lantern or torch, or carry a Canary",
+                    "§3Die Undercroft schluckt das Licht §8· §7halt eine Laterne oder Fackel, oder trag einen Canary"));
         }
     }
 

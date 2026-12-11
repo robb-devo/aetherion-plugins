@@ -58,14 +58,15 @@ public final class QuestSkillGate {
 
         if (quest.getRequiredSkillId() != null && !quest.getRequiredSkillId().isBlank()
                 && quest.getRequiredSkillLevel() > 0) {
-            AetherSkill skill = AetherSkill.byId(quest.getRequiredSkillId());
-            if (skill == null) {
+            // since the skill trees (2026-12-11) a skill id is a skill's key ("mining"); the old talent ids are gone
+            AetherSkill.Category skill = AetherSkill.Category.byKey(quest.getRequiredSkillId());
+            if (skill == null || !skill.leveled()) {
                 return "§cUnknown skill gate. Tell staff.";
             }
-            int have = skills.level(player, skill);
+            int have = skills.skillLevel(player, skill);
             int need = quest.getRequiredSkillLevel();
             if (have < need) {
-                return "§cNeed §f" + skill.displayName() + " §clevel §f" + need
+                return "§cNeed §f" + skill.plain() + " §clevel §f" + need
                         + "§c. Yours: §f" + have + "§c.";
             }
         }
@@ -99,8 +100,8 @@ public final class QuestSkillGate {
             if (!first) {
                 sb.append("§8 · ");
             }
-            AetherSkill skill = AetherSkill.byId(quest.getRequiredSkillId());
-            String name = skill != null ? skill.displayName() : quest.getRequiredSkillId();
+            AetherSkill.Category skill = AetherSkill.Category.byKey(quest.getRequiredSkillId());
+            String name = skill != null ? skill.plain() : quest.getRequiredSkillId();
             sb.append("§7").append(name).append(" Lv §f").append(quest.getRequiredSkillLevel());
         }
         return sb.toString();

@@ -156,7 +156,7 @@ public final class CrystalFinds implements Listener {
         }
         double chance = baseChance();
         chance *= oreFactor(ore);
-        chance *= 1.0d + 0.5d * MineSkills.scale(player, MineSkills.GEODE_NOSE);
+        chance *= 1.0d + MineSkills.treeShare(player, "mining_crystal_finds");
         chance *= isle.hearth().crystalMultiplier(player);
         chance *= 1.0d + 0.05d * isle.mastery().tier(player, ore);
         chance *= isle.ledger().crystalMultiplier(player);
@@ -293,18 +293,12 @@ public final class CrystalFinds implements Listener {
     private Grade rollGrade(Player player, boolean veins) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         if (veins) {
-            double heart = isle.plugin().getConfig().getDouble("crystal-finds.heartstone-chance", 0.04d)
-                    * (1.0d + 0.5d * MineSkills.scale(player, MineSkills.GEODE_NOSE));
+            double heart = isle.plugin().getConfig().getDouble("crystal-finds.heartstone-chance", 0.04d);
             if (rng.nextDouble() < heart) {
                 return Grade.HEARTSTONE;
             }
         }
-        Grade first = pick(rng.nextDouble());
-        if (MineSkills.has(player, MineSkills.GEODE_NOSE)) {
-            Grade second = pick(rng.nextDouble());
-            return second.ordinal() > first.ordinal() ? second : first;
-        }
-        return first;
+        return pick(rng.nextDouble());
     }
 
     private static Grade pick(double roll) {
@@ -320,9 +314,6 @@ public final class CrystalFinds implements Listener {
     private double rollCarats(Player player, IsleOre ore, Grade grade) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         double roll = rng.nextDouble();
-        if (MineSkills.has(player, MineSkills.GEODE_NOSE)) {
-            roll = Math.max(roll, rng.nextDouble());
-        }
         double shaped = Math.pow(roll, 1.8d);
         double carats = ore.minCarat() + (ore.maxCarat() - ore.minCarat()) * shaped;
         double gradeMult = switch (grade) {
@@ -331,7 +322,9 @@ public final class CrystalFinds implements Listener {
             case PERFECT -> 1.8d;
             case HEARTSTONE -> 2.6d;
         };
-        return Math.round(carats * gradeMult * 100.0d) / 100.0d;
+        // Heavier Crystals (Mining tree): +10/20/30% carats
+        double heavier = 1.0d + MineSkills.treeShare(player, "mining_heavy_crystals");
+        return Math.round(carats * gradeMult * heavier * 100.0d) / 100.0d;
     }
 
     // ------------------------------------------------------------------ the geode
@@ -347,7 +340,7 @@ public final class CrystalFinds implements Listener {
             remove(existing);
         }
         Location at = block.getBlock().getLocation().add(0.5, 0.35, 0.5);
-        int cracks = Math.max(2, grade.cracks() - (MineSkills.has(finder, MineSkills.GEODE_NOSE) ? 1 : 0));
+        int cracks = Math.max(2, grade.cracks());
         Geode geode = new Geode(finder.getUniqueId(), ore, grade, carats, at, veins, cracks);
 
         geode.stone = world.spawn(at, ItemDisplay.class, spawned -> {

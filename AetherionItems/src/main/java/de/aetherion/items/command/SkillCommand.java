@@ -1,10 +1,10 @@
 package de.aetherion.items.command;
 
 import de.aetherion.items.skill.AetherSkill;
-import de.aetherion.items.skill.SkillMenu;
 import de.aetherion.items.skill.SkillProgression;
 import de.aetherion.items.skill.SkillService;
-
+import de.aetherion.items.skill.tree.SkillPages;
+import de.aetherion.items.skill.tree.SkillTrees;
 import org.bukkit.Bukkit;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -12,65 +12,43 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
 
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Stream;
 
+/**
+ * {@code /skills} opens Journal › Skills, {@code /skills <skill>} that skill's tree. Staff:
+ * {@code /skills <setlevel|xp|maxtree|learn|cleartree|wipe> <player> ...}.
+ */
 public final class SkillCommand implements CommandExecutor, TabCompleter {
 
-    private final SkillService skills;
-    private final SkillMenu menu;
+    private static final List<String> STAFF = List.of("setlevel", "xp", "maxtree", "learn", "cleartree", "wipe");
 
-    public SkillCommand(SkillService skills, SkillMenu menu) {
+    private final SkillService skills;
+    private final SkillPages pages;
+
+    public SkillCommand(SkillService skills, SkillPages pages) {
         this.skills = skills;
-        this.menu = menu;
+        this.pages = pages;
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length == 0 || args[0].equalsIgnoreCase("open")) {
             if (sender instanceof Player player) {
-                menu.open(player);
+                pages.open(player, SkillPages.Origin.NONE);
             } else {
-                sender.sendMessage("Usage: /skills");
+                sender.sendMessage("Usage: /skills [skill]");
             }
             return true;
         }
-        if (sender instanceof Player self) {
-            String sub = args[0].toLowerCase(Locale.ROOT);
-            if (sub.equals("overview") || sub.equals("all") || sub.equals("seals")) {
-                de.aetherion.items.skill.SkillOverviewGUI.open(self);
-                return true;
-            }
-            if (sub.equals("presets")) {
-                de.aetherion.items.skill.SkillPresetsGUI.open(self);
-                return true;
-            }
-            if (sub.equals("preset")) {
-                if (args.length < 2) {
-                    de.aetherion.items.skill.SkillPresetsGUI.open(self);
-                    return true;
-                }
-                try {
-                    int index = Integer.parseInt(args[1]) - 1;
-                    if (index < 0 || index >= SkillService.PRESET_COUNT) {
-                        throw new NumberFormatException();
-                    }
-                    de.aetherion.items.skill.SkillPresetsGUI.load(self, skills, index);
-                } catch (NumberFormatException exception) {
-                    self.sendMessage("§cUsage: /skills preset <1-" + SkillService.PRESET_COUNT + ">");
-                }
-                return true;
-            }
-        }
-        AetherSkill.Category page = category(args[0]);
-        if (page != null && args.length == 1) {
-            // /skills fishing — jump straight to a page.
+        AetherSkill.Category tree = skill(args[0]);
+        if (tree != null && args.length == 1) {
             if (sender instanceof Player player) {
-                menu.open(player, page);
+                pages.openTree(player, tree, SkillPages.Origin.NONE);
             } else {
-                sender.sendMessage("Usage: /skills [category]");
+                sender.sendMessage("Usage: /skills [skill]");
             }
             return true;
         }
@@ -79,8 +57,8 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         String action = args[0].toLowerCase(Locale.ROOT);
-        if (args.length < 2) {
-            sender.sendMessage("§cUsage: /skills <unlock|reset|wipe|setlevel|xp> <player> ...");
+        if (!STAFF.contains(action) || args.length < 2) {
+            sender.sendMessage("§cUsage: /skills <" + String.join("|", STAFF) + "> <player> ...");
             return true;
         }
         Player target = Bukkit.getPlayerExact(args[1]);
@@ -88,123 +66,111 @@ public final class SkillCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§cPlayer must be online.");
             return true;
         }
-        if (action.equals("unlock") || action.equals("grant")) {
-            skills.grantAllSlots(target);
-            sender.sendMessage("§aUnlocked all skill slots for §f" + target.getName() + "§a.");
-            target.sendMessage("§aAll seven skill slots just opened. Don't make it weird.");
-            return true;
+        switch (action) {
+            case "wipe" -> {
+                skills.wipeProgress(target);
+                sender.sendMessage("§eWiped every skill level and tree of §f" + target.getName() + "§e.");
+            }
+            case "setlevel" -> {
+                if (args.length < 4) {
+                    sender.sendMessage("§cUsage: /skills setlevel <player> <skill|all> <1-" + SkillProgression.MAX_LEVEL + ">");
+                    return true;
+                }
+                Integer level = number(sender, args[3]);
+                if (level == null) {
+                    return true;
+                }
+                int clamped = SkillProgression.clampLevel(level);
+                for (AetherSkill.Category skill : skills(sender, args[2])) {
+                    skills.setSkillLevel(target, skill, clamped);
+                }
+                sender.sendMessage("§aSet §f" + args[2] + " §ato Lv " + clamped + " for §f" + target.getName() + "§a.");
+            }
+            case "xp" -> {
+                if (args.length < 4) {
+                    sender.sendMessage("§cUsage: /skills xp <player> <skill> <amount>");
+                    return true;
+                }
+                Integer amount = number(sender, args[3]);
+                AetherSkill.Category skill = skill(args[2]);
+                if (amount == null || skill == null) {
+                    if (skill == null) {
+                        sender.sendMessage("§cUnknown skill.");
+                    }
+                    return true;
+                }
+                skills.grantXpDirect(target, skill, Math.max(1, amount));
+                sender.sendMessage("§aGave §f" + amount + " XP §ato §f" + skill.plain() + " §afor §f" + target.getName()
+                        + "§a (normal level-up path).");
+            }
+            case "maxtree" -> {
+                for (AetherSkill.Category skill : skills(sender, args.length > 2 ? args[2] : "all")) {
+                    skills.maxTree(target, skill);
+                }
+                sender.sendMessage("§aEvery node at rank 3 for §f" + target.getName() + "§a (no points checked).");
+            }
+            case "learn" -> {
+                int learned = 0;
+                for (AetherSkill.Category skill : skills(sender, args.length > 2 ? args[2] : "all")) {
+                    learned += skills.learnGreedy(target, skill);
+                }
+                sender.sendMessage("§aSpent §f" + learned + " §apoints for §f" + target.getName() + "§a.");
+            }
+            case "cleartree" -> {
+                for (AetherSkill.Category skill : skills(sender, args.length > 2 ? args[2] : "all")) {
+                    skills.clearTree(target, skill);
+                }
+                sender.sendMessage("§eCleared the trees of §f" + target.getName() + "§e (free, resets not counted).");
+            }
+            default -> sender.sendMessage("§cUsage: /skills <" + String.join("|", STAFF) + "> <player> ...");
         }
-        if (action.equals("reset")) {
-            skills.reset(target);
-            sender.sendMessage("§eReset loadout for §f" + target.getName() + "§e. Levels stayed.");
-            target.sendMessage("§7Your equipped skills were cleared. The levels did not.");
-            return true;
-        }
-        if (action.equals("wipe") || action.equals("wipelevels") || action.equals("resetlevels")) {
-            skills.wipeProgress(target);
-            sender.sendMessage("§eWiped all skill levels + loadout for §f" + target.getName() + "§e.");
-            target.sendMessage("§eAll skill levels reset to 1. Loadout cleared — retest from scratch.");
-            return true;
-        }
-        if (action.equals("setlevel") || action.equals("level")) {
-            if (args.length < 4) {
-                sender.sendMessage("§cUsage: /skills setlevel <player> <skill|all> <1-" + SkillProgression.MAX_LEVEL + ">");
-                return true;
-            }
-            int level;
-            try {
-                level = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                sender.sendMessage("§cNot a number.");
-                return true;
-            }
-            level = SkillProgression.clampLevel(level);
-            if (args[2].equalsIgnoreCase("all")) {
-                skills.setLevelAll(target, level);
-                sender.sendMessage("§aSet every skill to Lv. " + level + " for §f" + target.getName() + "§a.");
-                target.sendMessage("§aAll skills are now Lv. " + level + ". The jokes escalated.");
-                return true;
-            }
-            AetherSkill skill = AetherSkill.byId(args[2]);
-            if (skill == null) {
-                sender.sendMessage("§cUnknown skill.");
-                return true;
-            }
-            skills.setLevel(target, skill, level);
-            sender.sendMessage("§aSet §f" + skill.displayName() + " §ato Lv. " + level + ".");
-            target.sendMessage("§a" + skill.displayName() + " §7is now §fLv. " + level + "§7.");
-            return true;
-        }
-        if (action.equals("xp") || action.equals("addxp")) {
-            if (args.length < 4) {
-                sender.sendMessage("§cUsage: /skills xp <player> <skill> <amount>");
-                return true;
-            }
-            AetherSkill skill = AetherSkill.byId(args[2]);
-            if (skill == null) {
-                sender.sendMessage("§cUnknown skill.");
-                return true;
-            }
-            int amount;
-            try {
-                amount = Integer.parseInt(args[3]);
-            } catch (NumberFormatException exception) {
-                sender.sendMessage("§cNot a number.");
-                return true;
-            }
-            skills.grantXpDirect(target, skill, Math.max(1, amount));
-            sender.sendMessage("§aGave §f" + amount + " EXP §ato §f" + skill.displayName()
-                    + " §afor §f" + target.getName() + "§a (normal level-up path).");
-            return true;
-        }
-        sender.sendMessage("§cUsage: /skills <unlock|reset|wipe|setlevel|xp> <player> ...");
         return true;
     }
 
-    private static AetherSkill.Category category(String raw) {
-        if (raw == null || raw.isBlank()) {
+    private static Integer number(CommandSender sender, String raw) {
+        try {
+            return Integer.parseInt(raw);
+        } catch (NumberFormatException exception) {
+            sender.sendMessage("§cNot a number.");
             return null;
         }
-        for (AetherSkill.Category category : AetherSkill.Category.values()) {
-            if (category.name().equalsIgnoreCase(raw)) {
-                return category;
-            }
+    }
+
+    private static List<AetherSkill.Category> skills(CommandSender sender, String raw) {
+        if (raw == null || raw.equalsIgnoreCase("all")) {
+            return SkillTrees.ORDER;
         }
-        return null;
+        AetherSkill.Category skill = skill(raw);
+        if (skill == null) {
+            sender.sendMessage("§cUnknown skill.");
+            return List.of();
+        }
+        return List.of(skill);
+    }
+
+    private static AetherSkill.Category skill(String raw) {
+        AetherSkill.Category skill = AetherSkill.Category.byKey(raw);
+        return skill != null && skill.leveled() ? skill : null;
     }
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        String typed = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
+        List<String> options = new ArrayList<>();
+        boolean staff = sender.hasPermission("aetherion.skills.admin");
         if (args.length == 1) {
-            Stream<String> options = Stream.concat(
-                    Stream.of("open", "overview", "presets", "preset"),
-                    Arrays.stream(AetherSkill.Category.values()).map(c -> c.name().toLowerCase(Locale.ROOT))
-            );
-            if (sender.hasPermission("aetherion.skills.admin")) {
-                options = Stream.concat(options, Stream.of("unlock", "reset", "wipe", "setlevel", "xp"));
+            options.add("open");
+            SkillTrees.ORDER.forEach(skill -> options.add(skill.key()));
+            if (staff) {
+                options.addAll(STAFF);
             }
-            return options
-                    .filter(option -> option.startsWith(args[0].toLowerCase(Locale.ROOT)))
-                    .toList();
+        } else if (args.length == 2 && staff && STAFF.contains(args[0].toLowerCase(Locale.ROOT))) {
+            Bukkit.getOnlinePlayers().forEach(player -> options.add(player.getName()));
+        } else if (args.length == 3 && staff && STAFF.contains(args[0].toLowerCase(Locale.ROOT))
+                && !args[0].equalsIgnoreCase("wipe")) {
+            Stream.concat(Stream.of("all"), SkillTrees.ORDER.stream().map(AetherSkill.Category::key))
+                    .forEach(options::add);
         }
-        if (args.length == 2 && args[0].equalsIgnoreCase("preset")) {
-            return List.of("1", "2", "3");
-        }
-        if (args.length == 2 && sender.hasPermission("aetherion.skills.admin")) {
-            return Bukkit.getOnlinePlayers().stream()
-                    .map(Player::getName)
-                    .filter(name -> name.toLowerCase(Locale.ROOT).startsWith(args[1].toLowerCase(Locale.ROOT)))
-                    .toList();
-        }
-        if (args.length == 3 && (args[0].equalsIgnoreCase("setlevel") || args[0].equalsIgnoreCase("xp"))
-                && sender.hasPermission("aetherion.skills.admin")) {
-            return Stream.concat(
-                            Stream.of("all"),
-                            Arrays.stream(AetherSkill.values()).map(AetherSkill::id)
-                    )
-                    .filter(option -> option.toLowerCase(Locale.ROOT).startsWith(args[2].toLowerCase(Locale.ROOT)))
-                    .toList();
-        }
-        return List.of();
+        return options.stream().filter(option -> option.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
     }
 }

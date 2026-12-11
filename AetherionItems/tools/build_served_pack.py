@@ -181,6 +181,15 @@ COPY = (
     'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_background.png',
     'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_progress.png',
 )
+# The skill pages (gen_skill_tree_art.py, 2026-12-11): the art font and its atlases, and the vanilla text moved to
+# the pages' rows (skt_<y>.json, one per row height the generator uses).
+COPY += ('assets/aetherion/font/skilltree.json', 'assets/aetherion/textures/font/skilltree')
+COPY += tuple(sorted('assets/aetherion/font/' + name
+                     for name in os.listdir(os.path.join(REPO_PACK, 'assets', 'aetherion', 'font'))
+                     if name.startswith('skt_') and name.endswith('.json')))
+# The pages' transitions need their own fragment shader (gen_carrier.WITH_ANIM, off for now).
+if os.path.exists(os.path.join(REPO_PACK, 'assets', 'minecraft', 'shaders', 'core', 'rendertype_text.fsh')):
+    COPY += ('assets/minecraft/shaders/core/rendertype_text.fsh',)
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(
     ('gui_aetherion_manager.png' if key == 'manager' else 'gui_aetherion_%s.png' % key, glyph)

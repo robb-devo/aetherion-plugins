@@ -120,7 +120,7 @@ public final class JournalMenu {
         STATS(AetherionManagerGUI.STATS_SLOT, "Stats", Material.EXPERIENCE_BOTTLE, Chapter.CHARACTER,
                 "Your level, gear and active stats."),
         SKILLS(AetherionManagerGUI.SKILLS_SLOT, "Skills", Material.NETHERITE_SCRAP, Chapter.CHARACTER,
-                "Your skills and talents. Talents go into slots; more slots come with your Level."),
+                "Your skills and their trees. Levels give points; spend them on nodes."),
         PETS(AetherionManagerGUI.PETS_SLOT, "Pets", Material.LEAD, Chapter.CHARACTER,
                 "Your caught pets. Equip one: they add stats, quietly."),
         STORAGE(AetherionManagerGUI.STORAGE_SLOT, "Storage", Material.ENDER_CHEST, Chapter.CHARACTER,
@@ -340,7 +340,7 @@ public final class JournalMenu {
         }
 
         private Guide findGuide() {
-            // A lesson that names its tile itself (the tutorial isle: Hilde's talents, Wren's pet) comes first.
+            // A lesson that names its tile itself (the tutorial isle: Hilde's skill tree, Wren's pet) comes first.
             QuestProgressAccess.JournalCall call = null;
             QuestProgressAccess quests = AetherServices.quests();
             try {
@@ -360,7 +360,7 @@ public final class JournalMenu {
             }
             if (state(Tile.SKILLS) == State.OPEN
                     && QuestProgressHook.isQuestActive(player, AetherionManagerGUI.SKILLS_QUEST_ID)) {
-                return new Guide(Tile.SKILLS, "Miss Ledger wants one talent in a slot: pick any talent and drop it in a free slot.");
+                return new Guide(Tile.SKILLS, "Miss Ledger wants one node learned: pick a skill and click its first node.");
             }
             if (state(Tile.PETS) == State.OPEN && QuestProgressHook.shouldGuidePetsEquip(player)) {
                 return new Guide(Tile.PETS, "Lark wants your catch equipped: open Pets and equip it.");

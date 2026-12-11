@@ -11,7 +11,7 @@ import java.util.List;
 
 /**
  * The claim loop. A tier is reached by playing; it pays out when claimed — from a page, the chat
- * {@code [Claim]} button, or Claim All. Coins count toward lifetime (skill slots), Aetherion XP
+ * {@code [Claim]} button, or Claim All. Coins count toward lifetime coins, Aetherion XP
  * toward the account level, Shards straight to the wallet.
  */
 public final class CodexRewards {

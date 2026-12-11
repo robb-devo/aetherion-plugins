@@ -96,8 +96,6 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
     private final Map<UUID, BossBar> bars = new ConcurrentHashMap<>();
     private final List<UUID> birdIds = new ArrayList<>();
     private final Set<UUID> helpers = ConcurrentHashMap.newKeySet();
-    /** One "equip a Farming skill" nudge per player per boot. */
-    private final Set<UUID> tipped = ConcurrentHashMap.newKeySet();
 
     private Location center;
     private BukkitTask task;
@@ -433,7 +431,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             if (player == null || !player.isOnline()) {
                 continue;
             }
-            int seconds = BOOST_TICKS / 20 + BirdScareEvent.birdLawSeconds(player);
+            int seconds = BirdScareEvent.goldenSeconds(player, BOOST_TICKS / 20);
             boostUntil.put(id, now + seconds * 1000L);
             fadeWarned.remove(id);
             grantBoostFeedback(player, seconds, helpers.contains(id));
@@ -477,9 +475,6 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             String credit = helper ? FarmingSkills.credit(online) : null;
             if (credit != null) {
                 line.append("  §8│  ").append(credit);
-            } else if (helper && tipped.add(id)) {
-                online.sendMessage("§8Tip: equip a Farming skill in §7/skills farming §8— it levels on every harvest,"
-                        + " and cleared fields pay extra.");
             }
             ActionBarLane.show(online, LEGACY.deserialize(line.toString()));
         }, 30L);

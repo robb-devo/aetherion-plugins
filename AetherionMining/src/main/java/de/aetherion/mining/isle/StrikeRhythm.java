@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * work song: a hammer on the one, a minor-pentatonic ring on the rest.
  *
  * <p>On top of the meter runs the <b>Seam Chain</b>: break the same ore family back to back and
- * the chain grows; at 8 (Seam Reader: fewer) the seam bursts — a handful of extra ore, a rhythm
+ * the chain grows; at 8 (the Seam Hook mark: fewer) the seam bursts — a handful of extra ore, a rhythm
  * kick and a spray of sparks in the ore's colour. Stone between strikes doesn't break a chain.
  */
 public final class StrikeRhythm {
@@ -172,8 +172,7 @@ public final class StrikeRhythm {
             state.newSeries();
         }
         double weight = ore == IsleOre.STONE ? 0.5d : ore.rare() ? 2.0d : 1.0d;
-        double gain = weight * (1.0d + 0.5d * MineSkills.scale(player, MineSkills.WORK_SONG))
-                + isle.hearth().rhythmGain(player);
+        double gain = weight + isle.hearth().rhythmGain(player);
         state.stacks = Math.min(MAX, state.stacks + gain);
         state.lastTick = now;
         state.hideAt = 0;
@@ -247,10 +246,9 @@ public final class StrikeRhythm {
         return tier(player).speedPower;
     }
 
-    /** Strikes in one family that burst the seam (Seam Reader and the Seam Hook mark lower it, floor 4). */
+    /** Strikes in one family that burst the seam (the Seam Hook mark lowers it, floor 4). */
     int seamLength(Player player) {
-        double scale = MineSkills.scale(player, MineSkills.SEAM_READER);
-        return (int) Math.max(4.0d, BASE_SEAM - Math.floor(scale * 1.5d) - isle.forge().seamReduction(player));
+        return (int) Math.max(4.0d, BASE_SEAM - isle.forge().seamReduction(player));
     }
 
     /** DEV: straight to Anvil Chorus. */
@@ -304,8 +302,7 @@ public final class StrikeRhythm {
     // ------------------------------------------------------------------ ticking
 
     private int holdTicks(Player player) {
-        double skill = 0.4d * MineSkills.scale(player, MineSkills.WORK_SONG);
-        return (int) Math.round(BASE_HOLD_TICKS * (1.0d + skill) * isle.hearth().rhythmHold(player));
+        return (int) Math.round(BASE_HOLD_TICKS * isle.hearth().rhythmHold(player));
     }
 
     private void tick() {

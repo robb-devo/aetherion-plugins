@@ -37,6 +37,9 @@ HUD_VARIANTS = (
     ('ae_hud_97', (97, 97), '26.3', 'text', 'include'),
 )
 HUD_BEGIN, HUD_END = '// aetherion-hud:begin', '// aetherion-hud:end'
+# The skill pages' transitions (tree_anim.py): newer clients get the block without game time (AE_ANIM_STILL), so a
+# page shows its last frame at once there: glyphs that fade out are gone, every other one is drawn white in place.
+ANIM_BEGIN, ANIM_END = '// aetherion-anim:begin', '// aetherion-anim:end'
 ONLY_1211 = (
     'assets/minecraft/shaders/core',
     'assets/aetherion/font/carrier.json',
@@ -106,8 +109,9 @@ def once(text, old, new):
     return text.replace(old, new)
 
 
-def hud_shader(template, block, screen):
-    """The vanilla text shader ``template`` drawing the HUD carrier like the 1.21.1 shader does."""
+def hud_shader(template, block, screen, anim=''):
+    """The vanilla text shader ``template`` drawing the HUD carrier like the 1.21.1 shader does (and, with ``anim``,
+    the skill pages in their last frame)."""
     s = template
     if screen == 'uniform':
         s = once(s, 'uniform int FogShape;\n', 'uniform int FogShape;\nuniform vec2 ScreenSize;\n')
@@ -115,13 +119,17 @@ def hud_shader(template, block, screen):
         kw = '#include' if screen == 'include' else '#moj_import'
         line = kw + ' <minecraft:projection.glsl>\n'
         s = once(s, line, line + kw + ' <minecraft:globals.glsl>\n')
+    still = ('\n\n#define AE_ANIM_STILL\n' + anim) if anim else ''
     s = once(s, '\nvoid main() {\n', '\n// Aetherion HUD carrier (AetherionItems/tools/gen_carrier.py + newer_clients.py).\n'
-             + block + '\n\nvoid main() {\n')
+             + block + still + '\n\nvoid main() {\n')
     s = once(s, '    gl_Position = ProjMat * ModelViewMat * vec4(Position, 1.0);\n',
              '    vec3 pos = Position;\n'
              '    vec4 col = Color;\n'
              '    bool drop = aetherion_hud(pos, col);\n'
-             '    gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);\n')
+             + ('    float aeWipe;\n'
+                '    bool gone = aetherion_anim(pos, col, aeWipe);\n'
+                '    drop = drop || gone;\n' if anim else '')
+             + '    gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);\n')
     if 'vertexColor = Color' not in s:
         raise SystemExit('newer clients: no vertexColor = Color in a vanilla text shader')
     return s.replace('vertexColor = Color', 'vertexColor = col')
@@ -138,6 +146,7 @@ def hud_overlays(pack):
     if HUD_BEGIN not in text or HUD_END not in text:
         raise SystemExit('newer clients: the 1.21.1 text shader has no aetherion-hud block (run gen_carrier.py)')
     block = text[text.index(HUD_BEGIN):text.index(HUD_END) + len(HUD_END)]
+    anim = text[text.index(ANIM_BEGIN):text.index(ANIM_END) + len(ANIM_END)] if ANIM_BEGIN in text else ''
     entries = []
     for directory, (lo, hi), vanilla, name, screen in HUD_VARIANTS:
         root = os.path.join(pack, directory)
@@ -147,7 +156,7 @@ def hud_overlays(pack):
         with open(os.path.join(VANILLA_TEXT, vanilla + '.vsh'), encoding='utf-8') as f:
             template = f.read()
         with open(os.path.join(core, name + '.vsh'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write(hud_shader(template, block, screen))
+            f.write(hud_shader(template, block, screen, anim))
         json_src = os.path.join(VANILLA_TEXT, vanilla + '.json')
         if os.path.exists(json_src):
             with open(json_src, encoding='utf-8') as f:
