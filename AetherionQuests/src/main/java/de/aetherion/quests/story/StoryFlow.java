@@ -102,6 +102,10 @@ public final class StoryFlow {
                 if (LullabyQuests.FERRY.equals(step.id()) && !onExile(player) && ExileStory.desk(player, npc, qm)) {
                     return true; // ticket in hand: his desk carries the "Cross the Veil" chip
                 }
+                if (keeperDesk(player, npc, qm)) {
+                    QuestProgressDisplay.showProgress(player, qm);
+                    return true;
+                }
                 speak(player, npc, dm, remind, null);
                 QuestProgressDisplay.showProgress(player, qm);
                 return true;
@@ -140,6 +144,20 @@ public final class StoryFlow {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The keeper of an Exile boss's door (Sentry, Orrin, Usher, Gardener's Boy) with his boss's quest running: his
+     * click opens his desk (one line and "What do I do?"), as it does without the quest, instead of reciting the
+     * reminder again and again. Talking to him also counts as having been told.
+     */
+    private static boolean keeperDesk(Player player, QuestNPC npc, QuestManager qm) {
+        String id = npc.getId().toLowerCase(Locale.ROOT);
+        if (!onExile(player) || !ExileRoad.isKeeper(id)) {
+            return false;
+        }
+        ExileRoad.told(player, id);
+        return ExileStory.desk(player, npc, qm);
     }
 
     /** On the exile island (mmo-c, Runde 7 world). */
@@ -184,6 +202,10 @@ public final class StoryFlow {
         Quest quest = qm.getQuest(step.id());
         qm.syncDeliverProgress(player);
         if (!qm.areAllObjectivesComplete(player, quest)) {
+            if (keeperDesk(player, npc, qm)) {
+                QuestProgressDisplay.showProgress(player, qm);
+                return;
+            }
             String remind = "story_" + npc.getId().toLowerCase(Locale.ROOT) + ".remind_" + step.beat();
             if (StoryLines.has(remind)) {
                 speak(player, npc, dm, remind, null);

@@ -1650,7 +1650,11 @@ public final class TalkUx implements Listener {
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, SoundCategory.MASTER, 0.16f, 1.75f);
             return true;
         }
-        if (s.paged && s.typedAt >= 0 && tick - s.typedAt < Math.min(34L, minReadTicks + s.total / 5L)) {
+        // On the Exile a page stays up longer before a click turns it (Robb 2026-12-11: the talk there was clicked away).
+        long hold = de.aetherion.quests.story.StoryFlow.onExile(player)
+                ? Math.min(70L, 30L + s.total / 4L)
+                : Math.min(34L, minReadTicks + s.total / 5L);
+        if (s.paged && s.typedAt >= 0 && tick - s.typedAt < hold) {
             // the page has only just come in: a second click on the heels of the first does not turn it unread
             // (2026-12-01, a tester never saw a teacher's page: "maybe i clicked too fast?")
             return true;

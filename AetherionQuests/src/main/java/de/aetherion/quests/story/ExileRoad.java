@@ -10,6 +10,7 @@ import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.model.QuestState;
 import de.aetherion.quests.ui.QuestHint;
+import de.aetherion.quests.util.QuestSkillGate;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -101,12 +102,14 @@ public final class ExileRoad {
             return null;
         }
         boolean told = StoryState.hasPlayerFlag(p, toldFlag(l.boss));
-        if (!told && LullabyQuests.CAPTAIN.equals(l.quest)) {
+        boolean carries = carries(p, l.boss);
+        boolean inside = inside(p, l.boss);
+        // The keeper is a help, not a gate (Robb 2026-12-11): whoever already has the vial or stands past the door
+        // goes on to the next step without having talked to him.
+        if (!told && !carries && !inside && LullabyQuests.CAPTAIN.equals(l.quest)) {
             return new Step(l.keeper, LangPack.progress(p, "exile.road.talk." + l.boss,
                     "§eTalk to " + l.keeperEn + " at " + l.doorEn), 0.1, BarColor.YELLOW);
         }
-        boolean carries = carries(p, l.boss);
-        boolean inside = inside(p, l.boss);
         if (!inside) {
             String what = carries ? "§eThrough " + l.doorEn + " · then " + l.siteEn
                     : "§eThrough " + l.doorEn + " · right-click it";
@@ -147,21 +150,79 @@ public final class ExileRoad {
     static String[] howTo(Player p, String keeperId) {
         return switch (keeperId) {
             case "exile_sentry" -> LangPack.sayLines(p, "exile_sentry.desk.how.lines", new String[] {
-                    "Through the bars, down into the crater. The Sun Guard still stands round his sword, what's left of them.",
-                    "Put them down. Sooner or later one of them drops a vial with his ember in it.",
-                    "Hold it at the sword and right-click. Then he wakes. Then you'll wish he hadn't."});
+                    "Through the bars, down into the crater. Put the Sun Guard down; one of them drops a vial with his ember.",
+                    "Hold it at the sword and right-click. Then he wakes."});
             case "orrin" -> LangPack.sayLines(p, "orrin.desk.how.lines", new String[] {
                     "The glass-folk walk the floor round my ring. Break them; one of them carries her light in a vial.",
                     "Hold the vial at the Star Ring and right-click. The ring takes you to her."});
             case "exile_usher" -> LangPack.sayLines(p, "exile_usher.desk.how2.lines", new String[] {
-                    "The grille behind me lets you into the hall. Right-click it, or ask me and I open it for you.",
-                    "Inside, the extras still wait for the curtain. Put them down. One of them drops a vial.",
-                    "Take the vial to the music box on Elin's stage at the back. Hold it, right-click. Then Seraphine plays."});
+                    "Through the grille, into the hall. The extras there drop a vial now and then.",
+                    "Hold the vial at the music box on the stage and right-click. Then Seraphine plays."});
             case "exile_gardener" -> LangPack.sayLines(p, "exile_gardener.desk.how.lines", new String[] {
                     "Through the gate, along the path, to the round garden with the hedge. Roots crawl up there all the time.",
                     "Cut them down. One of them brings up a vial from below. Take it to the Maw, hold it, right-click."});
             default -> new String[0];
         };
+    }
+
+    /** True for the NPCs who keep a boss's door: their click opens the desk (with "What do I do?"), no speech. */
+    static boolean isKeeper(String npcId) {
+        for (Leg l : LEGS) {
+            if (l.keeper.equals(npcId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ the thread follows the player
+
+    /**
+     * The red thread is a help, never a gate (Robb 2026-12-11: "geht man einfach so zum Fahrstuhl, dann aktualisiert
+     * sich der Pfeil"). Run every second for a player on the island:
+     * <ul>
+     * <li>the crossing was the errand: whoever leaves the quay (up the lift) without having talked to the Ferryman
+     * has the "Across the Veil" step done, and the Captain's Fall starts, so the arrow goes on to the Iron Ring;</li>
+     * <li>whoever walks into the circle of the boss whose step is next, with nothing else running, has that step
+     * started for them (so the arrow, the bar and the kill credit are there without talking to the keeper first).</li>
+     * </ul>
+     */
+    static void follow(Player p, QuestManager qm) {
+        if (p == null || qm == null || !p.isOnline() || !StoryFlow.onExile(p)) {
+            return;
+        }
+        Quest ferry = qm.getQuest(LullabyQuests.FERRY);
+        if (ferry != null && !QuestHint.onCoast(p.getLocation())) {
+            QuestState fs = qm.getQuestState(p, ferry);
+            boolean due = fs == QuestState.ACTIVE
+                    || fs == QuestState.AVAILABLE && StoryFlow.nextOpen(qm, p) != null
+                    && LullabyQuests.FERRY.equals(StoryFlow.nextOpen(qm, p).id())
+                    && QuestSkillGate.failReason(p, ferry) == null;
+            if (due) {
+                qm.completeQuest(p, ferry, false);
+                start(p, qm, LullabyQuests.CAPTAIN);
+                return;
+            }
+        }
+        Quest running = qm.findActiveOrReadyQuest(p);
+        if (running != null) {
+            QuestState rs = qm.getQuestState(p, running);
+            if (rs == QuestState.ACTIVE || rs == QuestState.READY) {
+                return;
+            }
+        }
+        LullabyQuests.Step next = StoryFlow.nextOpen(qm, p);
+        Leg l = next == null ? null : leg(qm.getQuest(next.id()));
+        if (l != null && inside(p, l.boss) && StoryFlow.onExile(p)) {
+            start(p, qm, next.id());
+        }
+    }
+
+    private static void start(Player p, QuestManager qm, String questId) {
+        Quest quest = qm.getQuest(questId);
+        if (quest != null && qm.getQuestState(p, quest) == QuestState.AVAILABLE) {
+            qm.startQuest(p, quest);
+        }
     }
 
     // ------------------------------------------------------------------ after a boss
