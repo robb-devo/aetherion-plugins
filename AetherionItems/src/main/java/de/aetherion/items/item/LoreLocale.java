@@ -409,10 +409,16 @@ public final class LoreLocale {
             if (fits != null && plain.startsWith(fits + ":")) {
                 return true;
             }
-            if (machineToEnglish(line) != null) {
+            // 2026-12-11 (Ben: Lapis went in, the tooltip stayed the same): a line that reads the same in both
+            // languages ("● Lapis x1", "● Redstone x1", "● Gold x1", "Lapis") is no sign of German. It used to count,
+            // so the fresh English lore was thrown away for the old cached one: stats and the booster row never
+            // showed on German items with a Lapis, Redstone or Gold booster.
+            String machine = machineToEnglish(line);
+            if (machine != null && !key(machine).equals(plain)) {
                 return true;
             }
-            if (tables.byDe.containsKey(plain)) {
+            Unit unit = tables.byDe.get(plain);
+            if (unit != null && !key(unit.en()).equals(plain)) {
                 return true;
             }
         }

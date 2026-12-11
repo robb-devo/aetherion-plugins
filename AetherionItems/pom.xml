@@ -65,6 +65,8 @@
           <includes>
             <include>**/StorageInventorySaveAllTest.java</include>
             <include>**/ManagerChromeTest.java</include>
+            <include>**/BoosterTraceTest.java</include>
+            <include>**/BoosterSocketRingTest.java</include>
           </includes>
         </configuration>
       </plugin>
