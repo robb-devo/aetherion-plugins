@@ -125,7 +125,7 @@ public final class CodexMilestonesGUI {
             int base = SEAL_ROW * 9;
             int[] reached = SkillSeals.reachedByRarity(skills, player);
             int[] claimed = SkillSeals.claimedByRarity(skills, service, player);
-            int count = de.aetherion.items.skill.AetherSkill.values().length;
+            int count = de.aetherion.items.skill.AetherSkill.Category.LEVELED.length;
             inv.setItem(base, GuiItems.named(Material.EXPERIENCE_BOTTLE, "§d§lRarity seals",
                     "§7Every skill earns a seal the first",
                     "§7time it reaches each rarity.",
@@ -173,7 +173,7 @@ public final class CodexMilestonesGUI {
             }
             if (slot == SEAL_ROW * 9) {
                 if (CodexChrome.gate(player, CodexChrome.Tab.SKILLS) == null) {
-                    de.aetherion.items.skill.SkillOverviewGUI.open(player);
+                    CodexMenus.openSkills(player);
                 } else {
                     CodexMenus.openGated(player, CodexChrome.Tab.SKILLS);
                 }

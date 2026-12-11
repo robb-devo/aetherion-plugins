@@ -1,0 +1,1867 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\ue980": -1,
+    "\ue981": -2,
+    "\ue982": -4,
+    "\ue983": -8,
+    "\ue984": -16,
+    "\ue985": -32,
+    "\ue986": -64,
+    "\ue987": -128,
+    "\ue988": -256,
+    "\ue990": 1,
+    "\ue991": 2,
+    "\ue992": 4,
+    "\ue993": 8,
+    "\ue994": 16,
+    "\ue995": 32,
+    "\ue996": 64,
+    "\ue997": 128,
+    "\ue998": 256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_list_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue000"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_mining_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue001"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_foraging_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue002"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_farming_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue003"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_fishing_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue004"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_combat_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue005"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_dungeon_en.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue006"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_mining_de.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue007"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_foraging_de.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue008"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_farming_de.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue009"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_fishing_de.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue00a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/sheet_combat_de.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue00b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/seals.png",
+   "ascent": -3,
+   "height": 20,
+   "chars": [
+    "\ue00c\ue00d\ue00e\ue00f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/frames_0.png",
+   "ascent": -33,
+   "height": 40,
+   "chars": [
+    "\ue010\ue011\ue012\ue013\ue014\ue015\ue016\ue017\ue018\ue019\ue01a\ue01b\ue01c\ue01d\ue01e\ue01f",
+    "\ue020\ue021\ue022\ue023\ue024\ue025\ue026\ue027\ue028\ue029\ue02a\ue02b\ue02c\ue02d\ue02e\ue02f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/haze_0.png",
+   "ascent": -33,
+   "height": 32,
+   "chars": [
+    "\ue030\ue031"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/links_0.png",
+   "ascent": -48,
+   "height": 2,
+   "chars": [
+    "\ue032\ue033\ue034"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/stubs_0.png",
+   "ascent": -48,
+   "height": 2,
+   "chars": [
+    "\ue035\ue036\ue037"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/frames_1.png",
+   "ascent": -69,
+   "height": 40,
+   "chars": [
+    "\ue038\ue039\ue03a\ue03b\ue03c\ue03d\ue03e\ue03f\ue040\ue041\ue042\ue043\ue044\ue045\ue046\ue047",
+    "\ue048\ue049\ue04a\ue04b\ue04c\ue04d\ue04e\ue04f\ue050\ue051\ue052\ue053\ue054\ue055\ue056\ue057"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/haze_1.png",
+   "ascent": -69,
+   "height": 32,
+   "chars": [
+    "\ue058\ue059"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/links_1.png",
+   "ascent": -84,
+   "height": 2,
+   "chars": [
+    "\ue05a\ue05b\ue05c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/stubs_1.png",
+   "ascent": -84,
+   "height": 2,
+   "chars": [
+    "\ue05d\ue05e\ue05f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/frames_2.png",
+   "ascent": -118,
+   "height": 40,
+   "chars": [
+    "\ue060\ue061\ue062\ue063\ue064\ue065\ue066\ue067\ue068\ue069\ue06a\ue06b\ue06c\ue06d\ue06e\ue06f",
+    "\ue070\ue071\ue072\ue073\ue074\ue075\ue076\ue077\ue078\ue079\ue07a\ue07b\ue07c\ue07d\ue07e\ue07f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/haze_2.png",
+   "ascent": -118,
+   "height": 32,
+   "chars": [
+    "\ue080\ue081"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/links_2.png",
+   "ascent": -133,
+   "height": 2,
+   "chars": [
+    "\ue082\ue083\ue084"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/stubs_2.png",
+   "ascent": -133,
+   "height": 2,
+   "chars": [
+    "\ue085\ue086\ue087"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/frames_3.png",
+   "ascent": -154,
+   "height": 40,
+   "chars": [
+    "\ue088\ue089\ue08a\ue08b\ue08c\ue08d\ue08e\ue08f\ue090\ue091\ue092\ue093\ue094\ue095\ue096\ue097",
+    "\ue098\ue099\ue09a\ue09b\ue09c\ue09d\ue09e\ue09f\ue0a0\ue0a1\ue0a2\ue0a3\ue0a4\ue0a5\ue0a6\ue0a7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/haze_3.png",
+   "ascent": -154,
+   "height": 32,
+   "chars": [
+    "\ue0a8\ue0a9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/links_3.png",
+   "ascent": -169,
+   "height": 2,
+   "chars": [
+    "\ue0aa\ue0ab\ue0ac"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/stubs_3.png",
+   "ascent": -169,
+   "height": 2,
+   "chars": [
+    "\ue0ad\ue0ae\ue0af"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/trunk.png",
+   "ascent": -48,
+   "height": 123,
+   "chars": [
+    "\ue0b0\ue0b1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/emblem.png",
+   "ascent": -83,
+   "height": 44,
+   "chars": [
+    "\ue0b2\ue0b3\ue0b4\ue0b5\ue0b6\ue0b7\ue0b8\ue0b9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/emblem_haze.png",
+   "ascent": -83,
+   "height": 40,
+   "chars": [
+    "\ue0ba"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_0.png",
+   "ascent": -37,
+   "height": 24,
+   "chars": [
+    "\ue0bb\ue0bc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_0.png",
+   "ascent": -37,
+   "height": 24,
+   "chars": [
+    "\ue0bd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_0.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0be\ue0bf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_64.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_32.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_16.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_8.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_4.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_2.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_0_1.png",
+   "ascent": -52,
+   "height": 1,
+   "chars": [
+    "\ue0c6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_1.png",
+   "ascent": -55,
+   "height": 24,
+   "chars": [
+    "\ue0c7\ue0c8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_1.png",
+   "ascent": -55,
+   "height": 24,
+   "chars": [
+    "\ue0c9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_1.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0ca\ue0cb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_64.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0cc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_32.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0cd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_16.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0ce"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_8.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0cf"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_4.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0d0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_2.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0d1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_1_1.png",
+   "ascent": -70,
+   "height": 1,
+   "chars": [
+    "\ue0d2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_2.png",
+   "ascent": -73,
+   "height": 24,
+   "chars": [
+    "\ue0d3\ue0d4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_2.png",
+   "ascent": -73,
+   "height": 24,
+   "chars": [
+    "\ue0d5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_2.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0d6\ue0d7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_64.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0d8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_32.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0d9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_16.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0da"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_8.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0db"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_4.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0dc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_2.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0dd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_2_1.png",
+   "ascent": -88,
+   "height": 1,
+   "chars": [
+    "\ue0de"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_3.png",
+   "ascent": -91,
+   "height": 24,
+   "chars": [
+    "\ue0df\ue0e0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_3.png",
+   "ascent": -91,
+   "height": 24,
+   "chars": [
+    "\ue0e1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_3.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e2\ue0e3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_64.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_32.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_16.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_8.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e7"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_4.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_2.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0e9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_3_1.png",
+   "ascent": -106,
+   "height": 1,
+   "chars": [
+    "\ue0ea"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_4.png",
+   "ascent": -122,
+   "height": 24,
+   "chars": [
+    "\ue0eb\ue0ec"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_4.png",
+   "ascent": -122,
+   "height": 24,
+   "chars": [
+    "\ue0ed"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_4.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0ee\ue0ef"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_64.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_32.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_16.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_8.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_4.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_2.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_4_1.png",
+   "ascent": -137,
+   "height": 1,
+   "chars": [
+    "\ue0f6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/medallion_5.png",
+   "ascent": -140,
+   "height": 24,
+   "chars": [
+    "\ue0f7\ue0f8"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/list_haze_5.png",
+   "ascent": -140,
+   "height": 24,
+   "chars": [
+    "\ue0f9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/track_5.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue0fa\ue0fb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_64.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue0fc"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_32.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue0fd"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_16.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue0fe"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_8.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue0ff"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_4.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue100"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_2.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue101"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/fill_5_1.png",
+   "ascent": -155,
+   "height": 1,
+   "chars": [
+    "\ue102"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/chain_0.png",
+   "ascent": -49,
+   "height": 19,
+   "chars": [
+    "\ue103\ue104"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/chain_1.png",
+   "ascent": -67,
+   "height": 19,
+   "chars": [
+    "\ue105\ue106"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/chain_2.png",
+   "ascent": -85,
+   "height": 19,
+   "chars": [
+    "\ue107\ue108"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/skilltree/chain_4.png",
+   "ascent": -134,
+   "height": 19,
+   "chars": [
+    "\ue109\ue10a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_pickaxe.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue10b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond_pickaxe.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue10c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/flint.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue10d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_powder.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue10e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue10f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/raw_gold.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue110"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gunpowder.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue111"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_ingot.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue112"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/raw_iron.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue113"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ender_eye.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue114"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/amethyst_shard.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue115"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bundle.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue116"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/quartz.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue117"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue118"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_nugget.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue119"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lantern.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue11a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lapis_lazuli.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue11b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_sword.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue11c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond_sword.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue11d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spectral_arrow.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue11e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/fire_charge.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue11f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_sword.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue120"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_apple.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue121"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_chestplate.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue122"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glistering_melon_slice.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue123"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/totem_of_undying.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue124"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/echo_shard.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue125"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/feather.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue126"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/trident.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue127"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nether_star.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue128"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_sword.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue129"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ghast_tear.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue12a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/dragon_breath.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue12b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bone.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue12c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_axe.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue12d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glowstone_dust.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue12e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/honeycomb.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue12f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_powder.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue130"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond_axe.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue131"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/stick.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue132"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/apple.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue133"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_apple.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue134"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bowl.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue135"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/rabbit_foot.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue136"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/phantom_membrane.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue137"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/sugar.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue138"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wind_charge.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue139"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue13a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/paper.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue13b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/charcoal.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue13c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bundle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue13d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_hoe.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue13e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wheat.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue13f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bone_meal.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue140"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_powder.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue141"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glow_berries.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue142"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/carrot.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue143"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/potato.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue144"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_carrot.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue145"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/beetroot.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue146"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glowstone_dust.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue147"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/pumpkin_pie.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue148"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/melon_slice.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue149"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bundle.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue14a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue14b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/paper.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue14c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/honey_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue14d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/wheat_seeds.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue14e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/fishing_rod.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue14f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/cod.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue150"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/feather.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue151"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/salmon.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue152"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/tropical_fish.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue153"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/string.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue154"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/lead.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue155"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/blaze_powder.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue156"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/dried_kelp.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue157"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/prismarine_crystals.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue158"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/pufferfish.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue159"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/nautilus_shell.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue15a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/heart_of_the_sea.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue15b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue15c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/bundle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue15d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/gold_nugget.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue15e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/kelp.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue15f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/trial_key.png",
+   "ascent": -87,
+   "height": 32,
+   "chars": [
+    "\ue160"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/diamond_sword.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue161"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/spectral_arrow.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue162"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/mace.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue163"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_axe.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue164"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/golden_apple.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue165"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_chestplate.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue166"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/glistering_melon_slice.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue167"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/prismarine_shard.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue168"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/emerald.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue169"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ominous_trial_key.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue16a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/netherite_scrap.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue16b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/chest_minecart.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue16c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/experience_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue16d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/echo_shard.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue16e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ghast_tear.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue16f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/ominous_bottle.png",
+   "ascent": -162,
+   "height": 16,
+   "chars": [
+    "\ue170"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_pickaxe.png",
+   "ascent": -41,
+   "height": 16,
+   "chars": [
+    "\ue171"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_axe.png",
+   "ascent": -59,
+   "height": 16,
+   "chars": [
+    "\ue172"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_hoe.png",
+   "ascent": -77,
+   "height": 16,
+   "chars": [
+    "\ue173"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/fishing_rod.png",
+   "ascent": -95,
+   "height": 16,
+   "chars": [
+    "\ue174"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/iron_sword.png",
+   "ascent": -126,
+   "height": 16,
+   "chars": [
+    "\ue175"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "minecraft:item/trial_key.png",
+   "ascent": -144,
+   "height": 16,
+   "chars": [
+    "\ue176"
+   ]
+  }
+ ]
+}

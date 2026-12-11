@@ -235,7 +235,7 @@ public final class CharacterStore {
         yaml.set("exhaustion", (double) player.getExhaustion());
         boolean asPlayed = !policy.travelAsSurvival() || player.hasPermission("aetherion.core.admin");
         yaml.set("gamemode", (asPlayed ? player.getGameMode() : GameMode.SURVIVAL).name());
-        yaml.set("allow-flight", asPlayed && player.getAllowFlight());
+        yaml.set("allow-flight", asPlayed && de.aetherion.core.api.FlightLease.storedAllowFlight(player));
         yaml.set("flying", asPlayed && player.isFlying());
         yaml.set("held-slot", inv.getHeldItemSlot());
         yaml.set("inventory-b64", inventory);

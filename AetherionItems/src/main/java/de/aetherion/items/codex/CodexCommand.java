@@ -70,7 +70,7 @@ public final class CodexCommand implements CommandExecutor, TabCompleter {
                 if (args.length < 2) {
                     player.sendMessage("§cUsage: /codex view <entry>");
                 } else if (args[1].startsWith("s:")) {
-                    de.aetherion.items.skill.SkillOverviewGUI.open(player);
+                    CodexMenus.openSkills(player);
                 } else {
                     CodexMenus.openDetail(player, args[1], null);
                 }

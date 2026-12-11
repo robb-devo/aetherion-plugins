@@ -202,9 +202,6 @@ public final class TheLine {
             session.resizeZone(-1);
             session.fastMarker(true);
         }
-        if (FishingSkills.has(player, FishingSkills.STEADY_LINE)) {
-            session.perfectWidth(2);
-        }
 
         String hint = profile.catches() < TUTORIAL_CATCHES ? "§7reel on green §8· §6gold is perfect" : null;
         if (returning) {
@@ -345,13 +342,6 @@ public final class TheLine {
             LakeText.bar(player, "§fThe run forgives one. §7Streak kept.");
             return true;
         }
-        if (streak >= BOILING && FishingSkills.has(player, FishingSkills.STEADY_LINE)) {
-            double keep = 0.25d + 0.25d * FishingSkills.power(player, FishingSkills.STEADY_LINE);
-            if (ThreadLocalRandom.current().nextDouble() < keep) {
-                player.sendMessage("§6Steady Line. §7The streak holds.");
-                return true;
-            }
-        }
         return false;
     }
 
@@ -380,9 +370,8 @@ public final class TheLine {
             r *= 1.6d;
             l *= 2.0d;
         }
-        double tales = FishingSkills.power(player, FishingSkills.TALL_TALES);
-        r *= 1.0d + 0.5d * tales;
-        l *= 1.0d + 0.5d * tales;
+        r *= 1.0d + FishingSkills.treeShare(player, "fishing_rare_bites");
+        l *= 1.0d + FishingSkills.treeShare(player, "fishing_legendary_bites");
         if (bait == Bait.SILVER_SPINNER) {
             r *= 1.5d;
         } else if (bait == Bait.EMPERORS_FEAST) {
@@ -449,13 +438,10 @@ public final class TheLine {
         return Species.SILVER_PERCH;
     }
 
-    /** Skewed light; every extra roll keeps the heaviest. */
+    /** Skewed light; every extra roll keeps the heaviest; Heavier Fish adds its share on top. */
     private double weigh(Player player, Species species, Bait bait, int chainRolls) {
         int rolls = 1 + chainRolls;
         if (bait == Bait.HEAVY_SINKER) {
-            rolls++;
-        }
-        if (FishingSkills.power(player, FishingSkills.TALL_TALES) >= 0.5d) {
             rolls++;
         }
         double best = 0.0d;
@@ -464,6 +450,8 @@ public final class TheLine {
             best = Math.max(best, rng.nextDouble());
         }
         double kg = species.minKg() + (species.maxKg() - species.minKg()) * Math.pow(best, 2.2d);
+        // Heavier Fish (Fishing tree), never past the species' top weight the Angler's Log shows
+        kg = Math.min(species.maxKg(), kg * (1.0d + FishingSkills.treeShare(player, "fishing_heavier")));
         return Math.round(kg * 100.0d) / 100.0d;
     }
 

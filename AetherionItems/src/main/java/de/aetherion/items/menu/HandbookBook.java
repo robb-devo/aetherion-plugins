@@ -49,16 +49,16 @@ public final class HandbookBook implements TabExecutor {
                     "Heute zeigt deine Quest, was als Nächstes kommt, und deinen Weg.",
                     "Quests mit einem ✦ gehören zur Story. Sie ist freiwillig: Nichts anderes wartet darauf."
             }),
-            new Topic("skills", "Skills & Talents", "Skills & Talente", new String[] {
+            new Topic("skills", "Skills & Skill Trees", "Skills & Skill-Bäume", new String[] {
                     "Everything you do trains a skill: Mining, Farming, Foraging, Fishing, Combat and Dungeon.",
                     "All skills together raise your Level.",
-                    "Skills open talents. Put them into talent slots: Journal › Character › Skills. A talent grows with its skill.",
-                    "Talent slots open at Level 1, 5, 10, 20, 35, 50 and 75. Talent sets save a whole selection (Level 1, 10, 25)."
+                    "Every skill has a tree: Journal › Character › Skills. A point at Level 1, then one every three levels.",
+                    "New rows open at skill Level 10, 25, 50 and 100. A node counts where it says: most with the skill's tool in hand."
             }, new String[] {
                     "Alles, was du tust, trainiert einen Skill: Mining, Farming, Foraging, Fishing, Combat und Dungeon.",
                     "Alle Skills zusammen heben dein Level.",
-                    "Skills schalten Talente frei. Die kommen in Talent-Plätze: Journal › Charakter › Skills. Ein Talent wächst mit seinem Skill.",
-                    "Talent-Plätze gibt es ab Level 1, 5, 10, 20, 35, 50 und 75. Talent-Sets speichern eine ganze Auswahl (Level 1, 10, 25)."
+                    "Jeder Skill hat einen Baum: Journal › Charakter › Skills. Ein Punkt bei Level 1, dann einer alle drei Level.",
+                    "Neue Reihen öffnen sich bei Skill-Level 10, 25, 50 und 100. Ein Knoten zählt, wo er es sagt: meist mit dem Werkzeug des Skills in der Hand."
             }),
             new Topic("gear", "Gear", "Ausrüstung", new String[] {
                     "Gear comes in tiers, T1 to T5.",

@@ -12,6 +12,10 @@ import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.mining.HarvestRules;
 import de.aetherion.items.model.ItemCapability;
 import de.aetherion.items.model.Rarity;
+import de.aetherion.items.skill.tree.AirLane;
+import de.aetherion.items.skill.tree.SkillTrees;
+import de.aetherion.items.skill.tree.TreeHooks;
+import de.aetherion.items.skill.tree.TreeNode;
 import de.aetherion.items.util.WorldLight;
 
 import org.bukkit.Bukkit;
@@ -30,28 +34,26 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * Skill levels, the Aetherion Level and the skill trees.
+ *
+ * <p>Skills level by doing (Skyrim core, Robb 2026-12-10); every level brings a small level bonus and every third a
+ * point for the skill's tree ({@link SkillTrees}). The trees replaced the talent slots on 2026-12-11; old talent
+ * data is not carried over (pre-beta: no migrations) and drops out of {@code skills.yml} at the next save.
+ */
 public final class SkillService implements StatProvider, Listener {
-
-    public static final int SLOT_COUNT = 7;
-    /** Old slot curve (lifetime coins). Only used once per player to keep the slots they already had. */
-    public static final long[] COIN_UNLOCK = {0L, 5_000L, 25_000L, 80_000L, 200_000L, 500_000L, 1_250_000L};
-    /** Level-system v2: talent slot N opens at this Aetherion Level. */
-    public static final int[] SLOT_LEVELS = {1, 5, 10, 20, 35, 50, 75};
-    /** Loadout presets per player; preset N opens at {@link #PRESET_UNLOCK}[N] Aetherion levels. */
-    public static final int PRESET_COUNT = 3;
-    public static final int[] PRESET_UNLOCK = {1, 10, 25};
 
     private final AetherionItems plugin;
     private final CoinService coins;
@@ -64,12 +66,8 @@ public final class SkillService implements StatProvider, Listener {
     /** Skill level-ups collected this tick — flushed as one line so seven skills don't spam seven. */
     private final ConcurrentHashMap<UUID, List<LevelBeat>> pendingBeats = new ConcurrentHashMap<>();
     private final Set<UUID> beatFlushQueued = ConcurrentHashMap.newKeySet();
-    /** Per-player cue throttles ({@code uuid|key} → until millis). Cleared on quit. */
-    private final ConcurrentHashMap<String, Long> cueUntil = new ConcurrentHashMap<>();
-    /** Last boss Boss Grudge announced for — one cue per fight, not per hit. */
-    private final ConcurrentHashMap<UUID, UUID> grudgeTarget = new ConcurrentHashMap<>();
-    /** Cave Sense currently lit (dark) — cue only on the dark transition. */
-    private final Set<UUID> caveSenseLit = ConcurrentHashMap.newKeySet();
+    /** Context of a player's context-bound stats at the last look (dark, Lullveins, isle, dungeon, air lane). */
+    private final ConcurrentHashMap<UUID, Integer> lastContext = new ConcurrentHashMap<>();
     private volatile boolean dirty;
     private HealthListener health;
 
@@ -97,90 +95,11 @@ public final class SkillService implements StatProvider, Listener {
         return data.computeIfAbsent(player.getUniqueId(), ignored -> new PlayerSkills());
     }
 
-    public int unlockedSlots(Player player) {
-        return Math.min(SLOT_COUNT, baseSlots(player) + of(player).bonusSlots);
-    }
-
-    /** Slots from the Aetherion Level, never fewer than the player had before slots moved to levels. */
-    private int baseSlots(Player player) {
-        PlayerSkills skills = of(player);
-        if (skills.slotFloor < 0 && player != null) {
-            skills.slotFloor = coinSlots(player);
-            dirty = true;
-        }
-        return Math.min(SLOT_COUNT, Math.max(levelSlots(accountLevel(player)), Math.max(1, skills.slotFloor)));
-    }
-
-    /** Talent slots the Aetherion Level alone opens. */
-    public static int levelSlots(int accountLevel) {
-        int open = 0;
-        for (int at : SLOT_LEVELS) {
-            if (accountLevel >= at) {
-                open++;
-            }
-        }
-        return Math.max(1, open);
-    }
-
-    /** Aetherion Level that opens the next talent slot, or {@code -1} once all seven are open. */
-    public int nextSlotLevel(Player player) {
-        int base = baseSlots(player);
-        if (base >= SLOT_COUNT || unlockedSlots(player) >= SLOT_COUNT) {
-            return -1;
-        }
-        return SLOT_LEVELS[base];
-    }
-
-    /** Slots opened by lifetime Legacy coins alone (old curve; kept for the one-time carry-over). */
-    public int coinSlots(Player player) {
-        int unlocked = 1;
-        long lifetime = lifetimeCoins(player);
-        for (int i = 1; i < SLOT_COUNT; i++) {
-            if (lifetime >= COIN_UNLOCK[i]) {
-                unlocked = i + 1;
-            }
-        }
-        return unlocked;
-    }
-
-    public long lifetimeCoins(Player player) {
-        return coins == null || player == null ? 0L : coins.lifetime(player);
-    }
-
-    public String unlockHint(Player player, int slotIndex) {
-        if (slotIndex <= 0) {
-            return de.aetherion.core.exile.Say.t(player, "§7Always open.", "§7Immer offen.");
-        }
-        if (slotIndex >= SLOT_COUNT) {
-            return "";
-        }
-        return de.aetherion.core.exile.Say.t(player,
-                "§7Opens at §fLevel " + SLOT_LEVELS[slotIndex] + "§7.",
-                "§7Öffnet bei §fLevel " + SLOT_LEVELS[slotIndex] + "§7.");
-    }
-
-    public String tabSlotLine(Player player, int slotIndex) {
-        if (slotIndex < 0 || slotIndex >= SLOT_COUNT) {
-            return "";
-        }
-        if (slotIndex >= unlockedSlots(player)) {
-            return "§8Locked";
-        }
-        AetherSkill skill = inSlot(player, slotIndex);
-        if (skill == null) {
-            return "§8Empty";
-        }
-        int skillLevel = level(player, skill);
-        return SkillProgression.rarity(skillLevel).getChatColor()
-                + skill.displayName()
-                + " §8· §f" + skillLevel;
-    }
-
+    /** The tab list's skill lines: the six skills (best first), two per line. */
     public String tabExtraLine(Player player, int lineIndex) {
         if (lineIndex < 0) {
             return "";
         }
-        // Level-system v2: the tab shows the six skills (best first), two per line.
         List<AetherSkill.Category> extras = new ArrayList<>();
         for (AetherSkill.Category category : AetherSkill.Category.LEVELED) {
             if (skillLevel(player, category) <= 1 && skillXp(player, category) <= 0) {
@@ -203,51 +122,25 @@ public final class SkillService implements StatProvider, Listener {
         return first + " §8· " + extraName(player, extras.get(start + 1));
     }
 
+    /**
+     * {@code %aetherion_skill_<n>%}: the n-th skill of the skills page (Mining, Foraging, Farming, Fishing, Combat,
+     * Dungeon) with its level and the points waiting in its tree. Until 2026-12-11 this was the n-th talent slot.
+     */
+    public String tabSkillLine(Player player, int index) {
+        if (index < 0 || index >= SkillTrees.ORDER.size()) {
+            return "";
+        }
+        AetherSkill.Category skill = SkillTrees.ORDER.get(index);
+        String line = "§7" + skill.plain() + " §f" + skillLevel(player, skill);
+        int free = treeFree(player, skill);
+        return free > 0 && treeOpen(player, skill) ? line + " §6+" + free : line;
+    }
+
     private String extraName(Player player, AetherSkill.Category category) {
         return "§7" + category.plain() + " §f" + skillLevel(player, category);
     }
 
-    public List<AetherSkill> equipped(Player player) {
-        List<AetherSkill> equipped = new ArrayList<>();
-        PlayerSkills skills = of(player);
-        for (String id : skills.slots) {
-            AetherSkill skill = AetherSkill.byId(id);
-            if (skill != null) {
-                equipped.add(skill);
-            }
-        }
-        return equipped;
-    }
-
-    public AetherSkill inSlot(Player player, int slotIndex) {
-        if (slotIndex < 0 || slotIndex >= SLOT_COUNT) {
-            return null;
-        }
-        return AetherSkill.byId(of(player).slots[slotIndex]);
-    }
-
-    public int slotOf(Player player, AetherSkill skill) {
-        if (skill == null) {
-            return -1;
-        }
-        String[] slots = of(player).slots;
-        for (int i = 0; i < slots.length; i++) {
-            if (skill.id().equals(slots[i])) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    /**
-     * Level-system v2: a talent is as strong as the level of its skill (Utility: the best skill). Every caller that
-     * asks a talent's level gets that, so effects, rarity and gates follow the skill automatically.
-     */
-    public int level(Player player, AetherSkill skill) {
-        return skill == null ? 1 : of(player).skillLevel(skill.category());
-    }
-
-    /** Level of a skill (Mining, Farming …), 1–150. Utility = the best skill. */
+    /** Level of a skill (Mining, Farming …), 1–150. */
     public int skillLevel(Player player, AetherSkill.Category category) {
         return of(player).skillLevel(category);
     }
@@ -255,17 +148,6 @@ public final class SkillService implements StatProvider, Listener {
     /** XP into the current level of a skill. */
     public int skillXp(Player player, AetherSkill.Category category) {
         return of(player).skillXp(category);
-    }
-
-    /** The talent is open: its skill is high enough, the player had it before v2, or it sits in a slot. */
-    public boolean talentUnlocked(Player player, AetherSkill talent) {
-        if (talent == null) {
-            return false;
-        }
-        PlayerSkills data = of(player);
-        return data.keptTalents.contains(talent.id())
-                || data.skillLevel(talent.category()) >= TalentUnlocks.level(talent)
-                || slotOf(player, talent) >= 0;
     }
 
     public int accountLevel(Player player) {
@@ -277,9 +159,9 @@ public final class SkillService implements StatProvider, Listener {
     }
 
     /**
-     * Level-system v2: every skill XP a player earns feeds the Aetherion Level once ({@code pool}), whatever is
-     * equipped. {@code legacyPool} is everything the old talent levels were worth on the day of the switch, so no
-     * level is lost. Bonus XP (pets, quests, Codex …) stays 1:1.
+     * Level-system v2: every skill XP a player earns feeds the Aetherion Level once ({@code pool}). {@code legacyPool}
+     * is what the old talent levels were worth on the day of the switch to v2 (2026-11-27), so no level is lost.
+     * Bonus XP (pets, quests, Codex …) stays 1:1.
      */
     public long accountXp(Player player) {
         PlayerSkills data = of(player);
@@ -337,182 +219,597 @@ public final class SkillService implements StatProvider, Listener {
         return player != null && rewardBatchDepth.getOrDefault(player.getUniqueId(), 0) > 0;
     }
 
-    public int xp(Player player, AetherSkill skill) {
-        return skill == null ? 0 : of(player).skillXp(skill.category());
+    // ================================================================================================ the trees
+
+    /** Ranks learned in a node (0..3). */
+    public int treeRank(Player player, TreeNode node) {
+        return player == null || node == null ? 0 : SkillTrees.rank(of(player).ranks, node);
     }
 
-    public double multiplier(Player player, AetherSkill skill) {
-        return SkillProgression.effectMultiplier(level(player, skill));
+    /** Ranks learned in a node by its stored id ({@code "mining_contract_pay"}); 0 for an unknown id. */
+    public int treeRank(Player player, String nodeId) {
+        return treeRank(player, TreeNode.byId(nodeId));
     }
 
-    public double multiplier(Player player, AetherSkill.Flag flag) {
-        AetherSkill skill = equippedWithFlag(player, flag);
-        return skill == null ? 1.0d : multiplier(player, skill);
+    /**
+     * A node's whole effect for this player (0 when not learned), whatever the place: the code that applies a node
+     * already runs in that node's own loop. Values are as the node shows them: 20 for "20%", 8 for "+8".
+     */
+    public double treeValue(Player player, TreeNode node) {
+        return node == null ? 0.0d : node.value(treeRank(player, node));
     }
 
-    public int rarityTier(Player player, AetherSkill.Flag flag) {
-        AetherSkill skill = equippedWithFlag(player, flag);
-        return skill == null ? 0 : SkillProgression.rarityTier(level(player, skill));
+    /** {@link #treeValue(Player, TreeNode)} by stored id, for the other plugins. */
+    public double treeValue(Player player, String nodeId) {
+        return treeValue(player, TreeNode.byId(nodeId));
     }
 
-    public boolean hasFlag(Player player, AetherSkill.Flag flag) {
-        return equippedWithFlag(player, flag) != null;
+    /** A percent node as a fraction (20% → 0.20). */
+    public double treeFraction(Player player, TreeNode node) {
+        return treeValue(player, node) / 100.0d;
     }
 
-    public boolean equip(Player player, AetherSkill skill) {
+    /** {@link #treeFraction(Player, TreeNode)} by stored id. */
+    public double treeFraction(Player player, String nodeId) {
+        return treeFraction(player, TreeNode.byId(nodeId));
+    }
+
+    /**
+     * Is a skill's tree open? Every tree is, except Dungeon before the player's first fight on a floor (the skills
+     * page shows only when it opens, plan v3).
+     */
+    public boolean treeOpen(Player player, AetherSkill.Category skill) {
+        if (skill == null || !skill.leveled()) {
+            return false;
+        }
+        if (skill != AetherSkill.Category.DUNGEON) {
+            return true;
+        }
+        PlayerSkills skills = of(player);
+        return skills.skillLevel(skill) > 1 || skills.skillXp(skill) > 0 || SkillTrees.spent(skill, skills.ranks) > 0;
+    }
+
+    /** Points the skill's level gives. */
+    public int treePoints(Player player, AetherSkill.Category skill) {
+        return SkillTrees.pointsAt(skillLevel(player, skill));
+    }
+
+    /** Points spent in a tree. */
+    public int treeSpent(Player player, AetherSkill.Category skill) {
+        return SkillTrees.spent(skill, of(player).ranks);
+    }
+
+    /** Points still free in a tree. */
+    public int treeFree(Player player, AetherSkill.Category skill) {
+        return SkillTrees.free(skill, skillLevel(player, skill), of(player).ranks);
+    }
+
+    /** Free points over every open tree (for "points to spend" hints). */
+    public int treeFreeTotal(Player player) {
+        int total = 0;
+        for (AetherSkill.Category skill : SkillTrees.ORDER) {
+            if (treeOpen(player, skill)) {
+                total += treeFree(player, skill);
+            }
+        }
+        return total;
+    }
+
+    /** Can this node take one more rank now, and if not, why. */
+    public SkillTrees.Check treeCheck(Player player, TreeNode node) {
+        if (node == null) {
+            return SkillTrees.Check.TREE_CLOSED;
+        }
+        return SkillTrees.check(node, skillLevel(player, node.skill()), of(player).ranks, treeOpen(player, node.skill()));
+    }
+
+    /** Learns one rank of {@code node} when the rules allow it. Returns what the rules said. */
+    public SkillTrees.Check learn(Player player, TreeNode node) {
+        SkillTrees.Check check = treeCheck(player, node);
+        if (check != SkillTrees.Check.OK) {
+            return check;
+        }
+        PlayerSkills skills = of(player);
+        skills.ranks.merge(node, 1, Integer::sum);
+        dirty = true;
+        refresh(player);
+        // Miss Ledger's lesson and Hilde's Morningbell step wait for the first learned rank
+        de.aetherion.items.util.QuestProgressHook.noteUsed(player, "AETHER_SKILL");
+        return check;
+    }
+
+    /** Resets so far of a tree. */
+    public int treeResets(Player player, AetherSkill.Category skill) {
+        return of(player).resets.getOrDefault(skill, 0);
+    }
+
+    /** Coins the next reset of this tree costs (the first is free). */
+    public long treeResetCost(Player player, AetherSkill.Category skill) {
+        return SkillTrees.resetCost(treeSpent(player, skill), treeResets(player, skill));
+    }
+
+    public enum ResetResult { DONE, NOTHING_SPENT, NOT_ENOUGH_COINS }
+
+    /** Gives every point of a tree back, for its price ({@link #treeResetCost}). */
+    public ResetResult resetTree(Player player, AetherSkill.Category skill) {
         if (player == null || skill == null) {
-            return false;
+            return ResetResult.NOTHING_SPENT;
         }
-        if (slotOf(player, skill) >= 0 || !talentUnlocked(player, skill)) {
-            return false;
+        int spent = treeSpent(player, skill);
+        if (spent <= 0) {
+            return ResetResult.NOTHING_SPENT;
         }
-        int unlocked = unlockedSlots(player);
-        String[] slots = of(player).slots;
-        for (int i = 0; i < unlocked; i++) {
-            if (slots[i] == null || slots[i].isBlank()) {
-                slots[i] = skill.id();
-                dirty = true;
-                refresh(player);
-                de.aetherion.items.util.QuestProgressHook.noteUsed(player, "AETHER_SKILL");
-                return true;
-            }
+        long cost = treeResetCost(player, skill);
+        if (cost > 0L && (coins == null || !coins.take(player, cost))) {
+            return ResetResult.NOT_ENOUGH_COINS;
         }
-        return false;
-    }
-
-    // ------------------------------------------------------------------ presets
-
-    public enum PresetResult { LOADED, PARTIAL, EMPTY, LOCKED }
-
-    public boolean presetUnlocked(Player player, int index) {
-        return index >= 0 && index < PRESET_COUNT && accountLevel(player) >= PRESET_UNLOCK[index];
-    }
-
-    /** Skills saved in a preset, in slot order (unknown ids dropped). */
-    public List<AetherSkill> preset(Player player, int index) {
-        List<AetherSkill> out = new ArrayList<>();
-        if (index < 0 || index >= PRESET_COUNT) {
-            return out;
+        PlayerSkills skills = of(player);
+        for (TreeNode node : TreeNode.of(skill)) {
+            skills.ranks.remove(node);
         }
-        String raw = of(player).presets[index];
-        if (raw == null || raw.isBlank()) {
-            return out;
-        }
-        for (String id : raw.split(",")) {
-            AetherSkill skill = AetherSkill.byId(id.trim());
-            if (skill != null && !out.contains(skill)) {
-                out.add(skill);
-            }
-        }
-        return out;
-    }
-
-    /** Saves the current loadout into a preset. False when the loadout is empty or the preset is locked. */
-    public boolean savePreset(Player player, int index) {
-        if (player == null || !presetUnlocked(player, index)) {
-            return false;
-        }
-        List<String> ids = new ArrayList<>();
-        for (AetherSkill skill : equipped(player)) {
-            ids.add(skill.id());
-        }
-        if (ids.isEmpty()) {
-            return false;
-        }
-        of(player).presets[index] = String.join(",", ids);
-        dirty = true;
-        return true;
-    }
-
-    public void clearPreset(Player player, int index) {
-        if (player != null && index >= 0 && index < PRESET_COUNT) {
-            of(player).presets[index] = "";
-            dirty = true;
-        }
-    }
-
-    /**
-     * Swaps the loadout for a preset. Levels never move — only which skills sit in the slots.
-     * Skills beyond the unlocked slot count stay out ({@link PresetResult#PARTIAL}).
-     */
-    public PresetResult loadPreset(Player player, int index) {
-        if (player == null || !presetUnlocked(player, index)) {
-            return PresetResult.LOCKED;
-        }
-        List<AetherSkill> wanted = preset(player, index);
-        if (wanted.isEmpty()) {
-            return PresetResult.EMPTY;
-        }
-        String[] slots = of(player).slots;
-        java.util.Arrays.fill(slots, "");
-        int unlocked = unlockedSlots(player);
-        int placed = 0;
-        for (AetherSkill skill : wanted) {
-            if (placed >= unlocked) {
-                break;
-            }
-            if (!talentUnlocked(player, skill)) {
-                continue;
-            }
-            slots[placed++] = skill.id();
-        }
+        skills.resets.merge(skill, 1, Integer::sum);
         dirty = true;
         refresh(player);
-        return placed < wanted.size() ? PresetResult.PARTIAL : PresetResult.LOADED;
+        return ResetResult.DONE;
     }
 
-    public boolean unequipSlot(Player player, int slotIndex) {
-        if (player == null || slotIndex < 0 || slotIndex >= SLOT_COUNT) {
-            return false;
-        }
-        String[] slots = of(player).slots;
-        if (slots[slotIndex] == null || slots[slotIndex].isBlank()) {
-            return false;
-        }
-        slots[slotIndex] = "";
-        dirty = true;
-        refresh(player);
-        return true;
-    }
-
-    public boolean unequip(Player player, AetherSkill skill) {
-        int slot = slotOf(player, skill);
-        return slot >= 0 && unequipSlot(player, slot);
-    }
-
-    public void grantAllSlots(Player player) {
-        of(player).bonusSlots = SLOT_COUNT;
-        dirty = true;
-    }
-
-    /**
-     * Extra unlocked slots on top of the lifetime-coin curve.
-     * Used by StressBots so a few skills can be equipped without {@code /skills setlevel}.
-     */
-    public void grantBonusSlots(Player player, int extra) {
-        if (player == null) {
+    /** DEV: every node of a tree at all three ranks, whatever the level (dev pages, stress bots). */
+    public void maxTree(Player player, AetherSkill.Category skill) {
+        if (player == null || skill == null) {
             return;
         }
         PlayerSkills skills = of(player);
-        skills.bonusSlots = Math.max(skills.bonusSlots, Math.min(SLOT_COUNT, Math.max(0, extra)));
-        dirty = true;
-    }
-
-    public void resetLoadout(Player player) {
-        PlayerSkills skills = of(player);
-        for (int i = 0; i < skills.slots.length; i++) {
-            skills.slots[i] = "";
+        for (TreeNode node : TreeNode.of(skill)) {
+            skills.ranks.put(node, TreeNode.RANKS);
         }
-        skills.bonusSlots = 0;
         dirty = true;
         refresh(player);
     }
 
-    public void reset(Player player) {
-        resetLoadout(player);
+    /** DEV: a tree back to nothing, resets not counted. */
+    public void clearTree(Player player, AetherSkill.Category skill) {
+        if (player == null || skill == null) {
+            return;
+        }
+        PlayerSkills skills = of(player);
+        for (TreeNode node : TreeNode.of(skill)) {
+            skills.ranks.remove(node);
+        }
+        skills.resets.remove(skill);
+        dirty = true;
+        refresh(player);
     }
 
-    /** Clears every skill level/xp back to 1/0 and unequips the loadout. */
+    /**
+     * Learns nodes for a player in a plain order until the points run out (stress bots): the emblem first, then
+     * tier by tier from the top lane. Returns the ranks learned.
+     */
+    public int learnGreedy(Player player, AetherSkill.Category skill) {
+        int learned = 0;
+        boolean progress = true;
+        while (progress) {
+            progress = false;
+            for (int tier = 1; tier <= 5; tier++) {
+                for (TreeNode node : TreeNode.of(skill)) {
+                    if (node.tier() == tier && learn(player, node) == SkillTrees.Check.OK) {
+                        learned++;
+                        progress = true;
+                    }
+                }
+            }
+        }
+        return learned;
+    }
+
+    // ================================================================================================ effects
+
+    /** Weapon-ability cooldowns are multiplied by this: Combat and Dungeon Recharge together, at most 40% off. */
+    public double rechargeFactor(Player player) {
+        double cut = treeFraction(player, TreeNode.COMBAT_RECHARGE);
+        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            cut += treeFraction(player, TreeNode.DUNGEON_RECHARGE);
+        }
+        return 1.0d - Math.min(SkillTrees.RECHARGE_CAP, cut);
+    }
+
+    /** True on a lucky use: No Cooldown (Combat tree) makes the weapon ability ready again at once. */
+    public boolean rollNoCooldown(Player player) {
+        double chance = treeFraction(player, TreeNode.COMBAT_NO_COOLDOWN);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** True on a lucky melee hit: Double Strike (Combat tree) makes it count twice. */
+    public boolean rollDoubleStrike(Player player) {
+        double chance = treeFraction(player, TreeNode.COMBAT_DOUBLE_STRIKE);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** Extra damage share against a foe under 20% health (Finisher, Dungeon tree, on a floor); 0 elsewhere. */
+    public double finisherBonus(Player player) {
+        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            return 0.0d;
+        }
+        return treeFraction(player, TreeNode.DUNGEON_FINISHER);
+    }
+
+    private final Map<UUID, Long> secondChanceReadyAt = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Second Chance (Combat tree): true when the save is learned and ready, and then it starts its wait (5/4/3 min by
+     * rank). Kept in memory only: a restart makes it ready again.
+     */
+    public boolean useSecondChance(Player player) {
+        double minutes = treeValue(player, TreeNode.COMBAT_SECOND_CHANCE);
+        if (minutes <= 0.0d) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        Long ready = secondChanceReadyAt.get(player.getUniqueId());
+        if (ready != null && now < ready) {
+            return false;
+        }
+        secondChanceReadyAt.put(player.getUniqueId(), now + Math.round(minutes * 60_000.0d));
+        return true;
+    }
+
+    /** True on a lucky kill: Double Loot (Combat tree) gives a monster's drops twice. */
+    public boolean rollDoubleLoot(Player player) {
+        double chance = treeFraction(player, TreeNode.COMBAT_DOUBLE_LOOT);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** Dash and roll carry this much further (Longer Dodge, the Combat emblem). */
+    public double dodgeReach(Player player) {
+        return 1.0d + treeFraction(player, TreeNode.COMBAT_LONGER_DODGE);
+    }
+
+    /** The dash's cooldown and the roll's recovery are multiplied by this (Dodge Recharge). */
+    public double dodgeRecharge(Player player) {
+        return 1.0d - treeFraction(player, TreeNode.COMBAT_DODGE_RECHARGE);
+    }
+
+    /** Share of dealt damage healed back: Combat and Dungeon Lifesteal together, at most 10%. */
+    public double lifestealFraction(Player player) {
+        double share = treeFraction(player, TreeNode.COMBAT_LIFESTEAL);
+        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            share += treeFraction(player, TreeNode.DUNGEON_LIFESTEAL);
+        }
+        return Math.min(SkillTrees.LIFESTEAL_CAP, share);
+    }
+
+    /** Spirit essence a kill puts into the vial catcher is multiplied by this (Spirit Essence, Combat tree). */
+    public double essenceFactor(Player player) {
+        return 1.0d + treeFraction(player, TreeNode.COMBAT_SPIRIT_ESSENCE);
+    }
+
+    /** Share of melee damage taken that hits the attacker back (Dungeon Thorns, on a floor). */
+    public double reflectPercent(Player player) {
+        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            return 0.0d;
+        }
+        return treeFraction(player, TreeNode.DUNGEON_THORNS);
+    }
+
+    /** Damage to a boss is multiplied by this (Combat Boss Damage, plus Dungeon Boss Slayer for floor bosses). */
+    public double bossBonus(Player player) {
+        double bonus = 1.0d + treeFraction(player, TreeNode.COMBAT_BOSS_DAMAGE);
+        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            bonus += treeFraction(player, TreeNode.DUNGEON_BOSS_SLAYER);
+        }
+        return bonus;
+    }
+
+    /** Dungeon gear XP is multiplied by this (Dungeon Gear XP, on a floor). */
+    public double dungeonGearXpFactor(Player player) {
+        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            return 1.0d;
+        }
+        return 1.0d + treeFraction(player, TreeNode.DUNGEON_GEAR_XP);
+    }
+
+    /** Natural health regen is multiplied by this (Health Regen, plus Dungeon Regen on a floor). */
+    public double regenFactor(Player player) {
+        double bonus = treeFraction(player, TreeNode.COMBAT_REGEN);
+        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+            bonus += treeFraction(player, TreeNode.DUNGEON_REGEN);
+        }
+        return 1.0d + bonus;
+    }
+
+    // ------------------------------------------------------------------------------------------- bursts
+
+    /**
+     * The four burst nodes (Mining, Chop, Harvest, Fishing Burst): every so many ores, trees, crops or catches the
+     * node fires for its seconds. Counted and kept in memory only.
+     */
+    private final Map<UUID, EnumMap<AetherSkill.Category, int[]>> burstCount = new ConcurrentHashMap<>();
+    private final Map<UUID, EnumMap<AetherSkill.Category, Long>> burstUntil = new ConcurrentHashMap<>();
+
+    /**
+     * One more ore, tree, crop or catch for {@code node}'s burst; true when this one fired it (then it runs for the
+     * node's seconds). Nothing counts without the node, and nothing counts while the burst runs.
+     */
+    public boolean burstStep(Player player, TreeNode node, int every) {
+        double seconds = treeValue(player, node);
+        if (player == null || seconds <= 0.0d || every <= 0) {
+            return false;
+        }
+        AetherSkill.Category skill = node.skill();
+        if (burstActive(player, skill)) {
+            return false;
+        }
+        int[] count = burstCount.computeIfAbsent(player.getUniqueId(), id -> new EnumMap<>(AetherSkill.Category.class))
+                .computeIfAbsent(skill, key -> new int[1]);
+        if (++count[0] < every) {
+            return false;
+        }
+        count[0] = 0;
+        burstUntil.computeIfAbsent(player.getUniqueId(), id -> new EnumMap<>(AetherSkill.Category.class))
+                .put(skill, System.currentTimeMillis() + Math.round(seconds * 1000.0d));
+        return true;
+    }
+
+    /** True while this skill's burst runs for the player. */
+    public boolean burstActive(Player player, AetherSkill.Category skill) {
+        EnumMap<AetherSkill.Category, Long> until = player == null ? null : burstUntil.get(player.getUniqueId());
+        Long end = until == null ? null : until.get(skill);
+        return end != null && System.currentTimeMillis() < end;
+    }
+
+    /** A note under the compass for a node that just fired (a burst, Second Chance…), with a soft chime. */
+    public void noteNode(Player player, TreeNode node, String rowEn, String rowDe) {
+        if (player == null || !player.isOnline() || node == null) {
+            return;
+        }
+        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.25f);
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        net.kyori.adventure.text.format.TextColor gold = net.kyori.adventure.text.format.TextColor.color(0xE8C15A);
+        net.kyori.adventure.text.Component title = net.kyori.adventure.text.Component.text(node.title(), gold);
+        List<net.kyori.adventure.text.Component> rows = List.of(net.kyori.adventure.text.Component.text(
+                german && rowDe != null ? rowDe : rowEn, net.kyori.adventure.text.format.NamedTextColor.GRAY));
+        if (!de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.STAR, title, gold, rows,
+                70)) {
+            de.aetherion.core.api.ActionBarLane.show(player, title, 50);
+        }
+    }
+
+    /** A burst just fired: says what it does and for how long. */
+    public void noteBurst(Player player, TreeNode node, String whatEn, String whatDe) {
+        boolean german = de.aetherion.core.exile.Say.german(player);
+        String time = node.format(treeValue(player, node), german);
+        noteNode(player, node, whatEn + " for " + time, whatDe + " für " + time);
+    }
+
+    // ------------------------------------------------------------------------------------------- Mining
+
+    /** Ores toward Mining Burst. */
+    public static final int MINING_BURST_EVERY = 50;
+
+    /**
+     * How much faster this block breaks with a pickaxe in hand: Faster Mining, Stone Breaker on plain rock, and the
+     * running Mining Burst (+50%). 1.0 without a pickaxe or nodes.
+     */
+    public double miningSpeed(Player player, Material material) {
+        if (!TreeHooks.holdsTool(player, AetherSkill.Category.MINING)) {
+            return 1.0d;
+        }
+        double speed = 1.0d + treeFraction(player, TreeNode.MINING_FASTER);
+        if (plainRock(material)) {
+            speed += treeFraction(player, TreeNode.MINING_STONE_BREAKER);
+        }
+        if (burstActive(player, AetherSkill.Category.MINING)) {
+            speed += 0.5d;
+        }
+        return speed;
+    }
+
+    /** Stone and the other plain rock Stone Breaker speeds up. */
+    public static boolean plainRock(Material material) {
+        if (material == null) {
+            return false;
+        }
+        return switch (material) {
+            case STONE, COBBLESTONE, DEEPSLATE, COBBLED_DEEPSLATE, ANDESITE, DIORITE, GRANITE, TUFF, CALCITE,
+                 SANDSTONE, RED_SANDSTONE, NETHERRACK, BLACKSTONE, BASALT, SMOOTH_BASALT, END_STONE,
+                 MOSSY_COBBLESTONE, DRIPSTONE_BLOCK -> true;
+            default -> false;
+        };
+    }
+
+    /** An ore was mined with a pickaxe: one step toward Mining Burst (says so when it fires). */
+    public void noteOreMined(Player player) {
+        if (burstStep(player, TreeNode.MINING_BURST, MINING_BURST_EVERY)) {
+            noteBurst(player, TreeNode.MINING_BURST, "Mining 50% faster", "50 % schneller abbauen");
+        }
+    }
+
+    /** True on a lucky ore: Double Ore drops it twice. */
+    public boolean rollDoubleOre(Player player) {
+        double chance = treeFraction(player, TreeNode.MINING_DOUBLE_ORE);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** Touching ores of the same kind an ore takes along (Vein Mining: 1/2/3). */
+    public int veinExtra(Player player) {
+        return (int) Math.round(treeValue(player, TreeNode.MINING_VEIN));
+    }
+
+    // ------------------------------------------------------------------------------------------- Farming
+
+    /** Crops toward Harvest Burst. */
+    public static final int HARVEST_BURST_EVERY = 150;
+
+    /**
+     * How many times a ripe crop's main yield pays out with a hoe in hand: three times on a Triple Crops roll, else
+     * twice on a Double Crops roll, else once; a running Harvest Burst doubles it.
+     */
+    public int cropTimes(Player player) {
+        if (!TreeHooks.holdsTool(player, AetherSkill.Category.FARMING)) {
+            return 1;
+        }
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        int times = 1;
+        double triple = treeFraction(player, TreeNode.FARMING_TRIPLE_CROPS);
+        double twice = treeFraction(player, TreeNode.FARMING_DOUBLE_CROPS);
+        if (triple > 0.0d && random.nextDouble() < triple) {
+            times = 3;
+        } else if (twice > 0.0d && random.nextDouble() < twice) {
+            times = 2;
+        }
+        if (burstActive(player, AetherSkill.Category.FARMING)) {
+            times *= 2;
+        }
+        return times;
+    }
+
+    /** A ripe crop was harvested with a hoe: one step toward Harvest Burst (says so when it fires). */
+    public void noteCropHarvested(Player player) {
+        if (TreeHooks.holdsTool(player, AetherSkill.Category.FARMING)
+                && burstStep(player, TreeNode.FARMING_HARVEST_BURST, HARVEST_BURST_EVERY)) {
+            noteBurst(player, TreeNode.FARMING_HARVEST_BURST, "Every crop drops double", "Jede Ernte droppt doppelt");
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------- Fishing
+
+    /** Catches toward Fishing Burst. */
+    public static final int FISHING_BURST_EVERY = 20;
+
+    /** True on a lucky catch: Double Catch lands a second fish. */
+    public boolean rollDoubleCatch(Player player) {
+        double chance = treeFraction(player, TreeNode.FISHING_DOUBLE_CATCH);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** A fish was landed: one step toward Fishing Burst (says so when it fires). */
+    public void noteFishCaught(Player player) {
+        if (burstStep(player, TreeNode.FISHING_BURST, FISHING_BURST_EVERY)) {
+            noteBurst(player, TreeNode.FISHING_BURST, "Fish bite at once", "Fische beißen sofort");
+        }
+    }
+
+    /**
+     * Chance a drop of this gathering kind comes compacted (Compact Drops, Wood, Crops, Fish: 1/2/3%), only with the
+     * kind's own loop.
+     */
+    public double compactBonus(Player player, boolean mining, boolean oak, boolean wheat, boolean fish) {
+        double bonus = 0.0d;
+        if (mining) {
+            bonus += treeFraction(player, TreeNode.MINING_COMPACT);
+        }
+        if (oak) {
+            bonus += treeFraction(player, TreeNode.FORAGING_COMPACT);
+        }
+        if (wheat) {
+            bonus += treeFraction(player, TreeNode.FARMING_COMPACT);
+        }
+        if (fish) {
+            bonus += treeFraction(player, TreeNode.FISHING_COMPACT);
+        }
+        return bonus;
+    }
+
+    /** A compact proc from a tree node: a soft bundle click, nothing written (the chat is for people). */
+    public void noteCompactProc(Player player) {
+        if (player == null || !player.isOnline()) {
+            return;
+        }
+        player.playSound(player.getLocation(), Sound.ITEM_BUNDLE_INSERT, 0.55f, 1.1f);
+    }
+
+    public void refresh(Player player) {
+        if (player != null && health != null) {
+            health.refreshHealth(player);
+        }
+    }
+
+    /**
+     * Skill stats: the level bonus (plan v3) and the stat nodes of the trees, each where it counts. Stats of a
+     * gathering skill count with that skill's tool in the main hand; Combat always; Dungeon in a dungeon; Foraging's
+     * Air lane everywhere it is not blocked ({@link AirLane#open}).
+     */
+    @Override
+    public double getStat(Player player, ItemCapability capability) {
+        if (player == null || capability == null) {
+            return 0.0d;
+        }
+        double total = 0.0d;
+        if (capability == ItemCapability.DAMAGE || capability == ItemCapability.HEALTH) {
+            total += AetherionLevel.milestoneStatBonus(accountLevel(player));
+        }
+        PlayerSkills skills = of(player);
+        AetherSkill.Category held = TreeHooks.toolSkill(player.getInventory().getItemInMainHand());
+        boolean dungeon = de.aetherion.items.dungeon.DungeonArmor.inDungeon(player);
+        for (AetherSkill.Category skill : SkillTrees.ORDER) {
+            if (SkillTrees.levelBonusStat(skill) != capability) {
+                continue;
+            }
+            boolean counts = switch (skill) {
+                case MINING, FORAGING, FARMING, FISHING -> held == skill;
+                case DUNGEON -> dungeon;
+                default -> true;
+            };
+            if (counts) {
+                total += SkillTrees.levelBonus(skill, skills.skillLevel(skill));
+            }
+        }
+        if (skills.ranks.isEmpty()) {
+            return total;
+        }
+        Context context = null;
+        for (Map.Entry<TreeNode, Integer> entry : skills.ranks.entrySet()) {
+            TreeNode node = entry.getKey();
+            if (!givesStat(node, capability)) {
+                continue;
+            }
+            if (context == null) {
+                context = new Context(player, held, dungeon);
+            }
+            if (context.counts(node)) {
+                total += node.value(entry.getValue());
+            }
+        }
+        return total;
+    }
+
+    /** Isle Harvest gives Fortune and Harvest; every other stat node gives its one stat. */
+    private static boolean givesStat(TreeNode node, ItemCapability capability) {
+        if (node.stat() == capability) {
+            return true;
+        }
+        return node == TreeNode.FARMING_ISLE_HARVEST && capability == ItemCapability.HARVEST_SPREAD;
+    }
+
+    /** Where a player stands, looked up once per stat read. */
+    private static final class Context {
+        private final Player player;
+        private final AetherSkill.Category held;
+        private final boolean dungeon;
+
+        Context(Player player, AetherSkill.Category held, boolean dungeon) {
+            this.player = player;
+            this.held = held;
+            this.dungeon = dungeon;
+        }
+
+        boolean counts(TreeNode node) {
+            boolean tool = held == node.skill();
+            return switch (node.where()) {
+                case ANYWHERE -> true;
+                case TOOL -> tool;
+                case DARK -> tool && WorldLight.isDark(player);
+                case LULLVEINS -> tool && TreeHooks.inLullveins(player);
+                case FARM_ISLE -> tool && de.aetherion.items.farming.FarmIsleHook.onIsle(player);
+                case FISH_ISLE -> tool && de.aetherion.items.fishing.FishIsleHook.onIsle(player);
+                case DUNGEON -> dungeon;
+                case AIR -> AirLane.open(player);
+            };
+        }
+    }
+
+    // ================================================================================================ levels
+
+    /** Clears every skill level/xp back to 1/0 and every tree. */
     public void wipeProgress(Player player) {
         if (player == null) {
             return;
@@ -520,14 +817,6 @@ public final class SkillService implements StatProvider, Listener {
         of(player).wipe();
         dirty = true;
         refresh(player);
-    }
-
-    /** DEV: sets the skill a talent belongs to (Utility: the best skill). Account XP follows the change. */
-    public void setLevel(Player player, AetherSkill skill, int level) {
-        if (player == null || skill == null) {
-            return;
-        }
-        setSkillLevel(player, of(player).leveledFor(skill.category()), level);
     }
 
     /** DEV: sets one skill to a level; the Aetherion pool moves by what that is worth. */
@@ -543,20 +832,26 @@ public final class SkillService implements StatProvider, Listener {
         data.pool = Math.max(0L, data.pool + delta);
         data.skillLevels.put(category, to);
         data.skillXp.put(category, 0);
+        // a lower level gives fewer points: drop the tree when it holds more than the new level pays for
+        if (SkillTrees.spent(category, data.ranks) > SkillTrees.pointsAt(to)) {
+            for (TreeNode node : TreeNode.of(category)) {
+                data.ranks.remove(node);
+            }
+        }
         dirty = true;
         refresh(player);
         announceAccountLevel(player, before);
     }
 
     /**
-     * Admin/test grant straight into the skill of a talent. Runs the normal level-up path,
-     * so every moment (card, rarity, new talents, Mastered) fires exactly as in play.
+     * Admin/test grant straight into a skill. Runs the normal level-up path, so every moment (card, rarity, points,
+     * Mastered) fires exactly as in play.
      */
-    public void grantXpDirect(Player player, AetherSkill skill, int amount) {
-        if (player == null || skill == null || amount <= 0) {
+    public void grantXpDirect(Player player, AetherSkill.Category skill, int amount) {
+        if (player == null || skill == null || !skill.leveled() || amount <= 0) {
             return;
         }
-        addSkillXp(player, of(player).leveledFor(skill.category()), scaleXp(player, amount), true);
+        addSkillXp(player, skill, scaleXp(player, amount), true);
     }
 
     /** Level of a skill. Kept under its old name: Mining, Farming, Foraging, Fishing and Quests call it. */
@@ -628,10 +923,11 @@ public final class SkillService implements StatProvider, Listener {
             amount += 25;
         }
         grant(player, AetherSkill.Category.COMBAT, amount);
-        // Dungeon skill: kills on a floor teach it too (it never had an XP source before v2). The Aetherion
-        // pool already counted this kill once through Combat.
+        // Dungeon skill: kills on a floor teach it too. The Aetherion pool already counted this kill once through
+        // Combat.
         if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
-            addSkillXp(player, AetherSkill.Category.DUNGEON, scaleXp(player, amount), false);
+            addSkillXp(player, AetherSkill.Category.DUNGEON,
+                    withXpNode(player, AetherSkill.Category.DUNGEON, scaleXp(player, amount)), false);
         }
     }
 
@@ -644,9 +940,8 @@ public final class SkillService implements StatProvider, Listener {
     }
 
     /**
-     * Minigame bonus XP (perfect timing, streaks, cleared events). Goes to equipped skills of
-     * {@code category} (Utility at half, like every grant). No pet share — the base grant
-     * already fed pets once for this action.
+     * Minigame bonus XP (perfect timing, streaks, cleared events) for a skill. No pet share — the base grant already
+     * fed pets once for this action.
      */
     public void grantGatherBonus(Player player, AetherSkill.Category category, int amount) {
         if (!canEarnXp(player) || category == null || amount <= 0) {
@@ -655,332 +950,21 @@ public final class SkillService implements StatProvider, Listener {
         grant(player, category, amount);
     }
 
-    /** Highest-level equipped skill of a category — the one a gathering loop credits. */
-    public AetherSkill focusSkill(Player player, AetherSkill.Category category) {
-        if (player == null || category == null) {
-            return null;
-        }
-        AetherSkill best = null;
-        int bestLevel = 0;
-        for (AetherSkill skill : equipped(player)) {
-            if (skill.category() != category) {
-                continue;
-            }
-            int skillLevel = level(player, skill);
-            if (best == null || skillLevel > bestLevel) {
-                best = skill;
-                bestLevel = skillLevel;
-            }
-        }
-        return best;
-    }
-
-    /** Skill name in its current rarity color. */
-    public String coloredName(Player player, AetherSkill skill) {
-        if (skill == null) {
-            return "";
-        }
-        return SkillProgression.rarity(level(player, skill)).getChatColor() + skill.displayName();
-    }
-
-    /**
-     * Compact progress read for action bars: {@code Bite Me 34 ▮▮▮▮▯▯▯▯▯▯}.
-     * Gathering loops append this to their success beat so growth is visible per catch/fell.
-     */
-    public String progressLine(Player player, AetherSkill skill) {
-        if (player == null || skill == null) {
-            return "";
-        }
-        int skillLevel = level(player, skill);
-        String name = coloredName(player, skill);
-        if (SkillProgression.isMax(skillLevel)) {
-            return name + " §dMAX";
-        }
-        return name + " §f" + skillLevel + " "
-                + SkillProgression.miniBar(SkillProgression.levelFill(skillLevel, xp(player, skill)), "§a");
-    }
-
     /**
      * Action-bar read of a skill: {@code Foraging 34 ▮▮▮▮▯▯▯▯▯▯}. Gathering loops append it to their success beat.
-     * Level-system v2: always there (the skill levels whatever is equipped), never {@code null} for a skill.
+     * Never {@code null} for a skill.
      */
     public String loopCredit(Player player, AetherSkill.Category category) {
-        if (player == null || category == null) {
+        if (player == null || category == null || !category.leveled()) {
             return null;
         }
-        AetherSkill.Category skill = of(player).leveledFor(category);
-        int level = skillLevel(player, skill);
-        String name = SkillProgression.rarity(level).getChatColor() + skill.plain();
+        int level = skillLevel(player, category);
+        String name = SkillProgression.rarity(level).getChatColor() + category.plain();
         if (SkillProgression.isMax(level)) {
             return name + " §dMAX";
         }
         return name + " §f" + level + " "
-                + SkillProgression.miniBar(SkillProgression.levelFill(level, skillXp(player, skill)), "§a");
-    }
-
-    /**
-     * Domain-scoped compact chance from player skills.
-     * Mining / foraging / farming / fishing each only boost their own drops.
-     */
-    public double compactBonus(Player player, boolean mining, boolean oak, boolean wheat, boolean fish) {
-        double bonus = 0.0;
-        if (mining && hasFlag(player, AetherSkill.Flag.PACK_RAT)) {
-            bonus += compactChanceForFlag(player, AetherSkill.Flag.PACK_RAT);
-        }
-        if (oak && hasFlag(player, AetherSkill.Flag.TIMBER_TAX)) {
-            bonus += compactChanceForFlag(player, AetherSkill.Flag.TIMBER_TAX);
-        }
-        if (wheat && hasFlag(player, AetherSkill.Flag.SEED_LEDGER)) {
-            bonus += compactChanceForFlag(player, AetherSkill.Flag.SEED_LEDGER);
-        }
-        if (fish && hasFlag(player, AetherSkill.Flag.FISH_LEDGER)) {
-            bonus += compactChanceForFlag(player, AetherSkill.Flag.FISH_LEDGER);
-        }
-        return bonus;
-    }
-
-    public double compactedUpgradeChance(Player player, boolean mining, boolean oak, boolean wheat, boolean fish) {
-        double chance = 0.0d;
-        if (mining && hasFlag(player, AetherSkill.Flag.PACK_RAT)) {
-            chance = Math.max(chance, compactedChanceForTier(rarityTier(player, AetherSkill.Flag.PACK_RAT)));
-        }
-        if (oak && hasFlag(player, AetherSkill.Flag.TIMBER_TAX)) {
-            chance = Math.max(chance, compactedChanceForTier(rarityTier(player, AetherSkill.Flag.TIMBER_TAX)));
-        }
-        if (wheat && hasFlag(player, AetherSkill.Flag.SEED_LEDGER)) {
-            chance = Math.max(chance, compactedChanceForTier(rarityTier(player, AetherSkill.Flag.SEED_LEDGER)));
-        }
-        if (fish && hasFlag(player, AetherSkill.Flag.FISH_LEDGER)) {
-            chance = Math.max(chance, compactedChanceForTier(rarityTier(player, AetherSkill.Flag.FISH_LEDGER)));
-        }
-        return chance;
-    }
-
-    private double compactChanceForFlag(Player player, AetherSkill.Flag flag) {
-        AetherSkill skill = equippedWithFlag(player, flag);
-        int level = skill == null ? 1 : level(player, skill);
-        return SkillProgression.compactChance(level);
-    }
-
-    private static double compactedChanceForTier(int rarityTier) {
-        if (rarityTier >= 5) {
-            return 0.05d;
-        }
-        if (rarityTier >= 4) {
-            return 0.03d;
-        }
-        return 0.0d;
-    }
-
-    public static int compactedChancePercent(int rarityTier) {
-        return (int) Math.round(compactedChanceForTier(rarityTier) * 100.0d);
-    }
-
-    /**
-     * A compact proc the ledger skill earned (caller attributes by chance share).
-     * Always a soft click; the named chat line at most once a minute per skill.
-     */
-    public void noteCompactProc(Player player, boolean mining, boolean oak, boolean wheat, boolean fish) {
-        AetherSkill.Flag flag;
-        String line;
-        if (mining) {
-            flag = AetherSkill.Flag.PACK_RAT;
-            line = "compacted that one. The rocks didn't object.";
-        } else if (oak) {
-            flag = AetherSkill.Flag.TIMBER_TAX;
-            line = "taxed that log into a bundle.";
-        } else if (wheat) {
-            flag = AetherSkill.Flag.SEED_LEDGER;
-            line = "filed that harvest as a bale.";
-        } else if (fish) {
-            flag = AetherSkill.Flag.FISH_LEDGER;
-            line = "itemized that catch. Compacted.";
-        } else {
-            return;
-        }
-        AetherSkill skill = equippedWithFlag(player, flag);
-        if (skill == null || !player.isOnline()) {
-            return;
-        }
-        int tier = SkillProgression.rarityTier(level(player, skill));
-        player.playSound(player.getLocation(), Sound.ITEM_BUNDLE_INSERT, 0.55f, 1.05f + tier * 0.08f);
-        if (cueReady(player, "compact_" + flag.name(), 60_000L)) {
-            player.sendMessage("§8⌁ " + coloredName(player, skill) + " §7" + line);
-        }
-    }
-
-    /**
-     * First hit on a new boss with Boss Grudge equipped: one line, one thud. Not per hit.
-     * Quiet inside dungeons — floors run their own chat.
-     */
-    public void noteBossHit(Player attacker, LivingEntity boss) {
-        if (attacker == null || boss == null || !hasFlag(attacker, AetherSkill.Flag.BOSS_GRUDGE)) {
-            return;
-        }
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(attacker)) {
-            return;
-        }
-        UUID previous = grudgeTarget.put(attacker.getUniqueId(), boss.getUniqueId());
-        if (boss.getUniqueId().equals(previous)) {
-            return;
-        }
-        AetherSkill skill = equippedWithFlag(attacker, AetherSkill.Flag.BOSS_GRUDGE);
-        double bonus = 100.0d * SkillProgression.bossGrudge(level(attacker, skill));
-        String name = boss.getName();
-        attacker.sendMessage("§8⌁ " + coloredName(attacker, skill) + " §8· §f" + name
-                + " §7goes on the list. §8+" + de.aetherion.items.item.ItemLore.formatStat(bonus) + "% damage");
-        attacker.playSound(attacker.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.7f, 0.6f);
-    }
-
-    /** Short chat tag for coin lines Blood Tax paid into, e.g. {@code  · Blood Tax}. */
-    public String bloodTaxTag(Player player) {
-        AetherSkill skill = equippedWithFlag(player, AetherSkill.Flag.BLOOD_TAX);
-        return skill == null ? "" : " §8· " + coloredName(player, skill);
-    }
-
-    /** True at most once per {@code cooldownMs} per player + key. */
-    private boolean cueReady(Player player, String key, long cooldownMs) {
-        if (player == null) {
-            return false;
-        }
-        long now = System.currentTimeMillis();
-        String id = player.getUniqueId() + "|" + key;
-        Long until = cueUntil.get(id);
-        if (until != null && until > now) {
-            return false;
-        }
-        cueUntil.put(id, now + cooldownMs);
-        return true;
-    }
-
-    public double coinMultiplier(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.GOLDEN_HOUR)) {
-            return 1.0d;
-        }
-        return 1.0d + (0.25d * multiplier(player, AetherSkill.Flag.GOLDEN_HOUR));
-    }
-
-    public long midasCost(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.PINCH_PENNY)) {
-            return 10L;
-        }
-        return Math.max(2L, 5L - rarityTier(player, AetherSkill.Flag.PINCH_PENNY));
-    }
-
-    public double reflectPercent(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.DIAMOND_SPINE)) {
-            return 0.0d;
-        }
-        return 0.08d * multiplier(player, AetherSkill.Flag.DIAMOND_SPINE);
-    }
-
-    public double bossBonus(Player player) {
-        double bonus = 1.0d;
-        // P4 / L3: linear 10% -> 30% (Boss) and 12% -> 36% (Floor) instead of x effectMultiplier.
-        AetherSkill boss = equippedWithFlag(player, AetherSkill.Flag.BOSS_GRUDGE);
-        if (boss != null) {
-            bonus += SkillProgression.bossGrudge(level(player, boss));
-        }
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
-            AetherSkill floor = equippedWithFlag(player, AetherSkill.Flag.FLOOR_GRUDGE);
-            if (floor != null) {
-                bonus += SkillProgression.floorGrudge(level(player, floor));
-            }
-        }
-        return bonus;
-    }
-
-    /** Relic Appetite: dungeon gear XP multiplier (1.0 = none). */
-    public double dungeonGearXpFactor(Player player) {
-        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)
-                || !hasFlag(player, AetherSkill.Flag.RELIC_APPETITE)) {
-            return 1.0d;
-        }
-        return 1.0d + (0.20d * multiplier(player, AetherSkill.Flag.RELIC_APPETITE));
-    }
-
-    public double bloodTaxFactor(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.BLOOD_TAX)) {
-            return 0.0d;
-        }
-        AetherSkill skill = equippedWithFlag(player, AetherSkill.Flag.BLOOD_TAX);
-        int level = skill == null ? 1 : level(player, skill);
-        return bloodTaxCurve(level);
-    }
-
-    /**
-     * Coins-per-kill as a fraction of victim max HP.
-     * Wave 2: late levels still pay, but 185% @100 was a coin printer.
-     * ~18% @1 · ~28% @25 · ~38% @50 · ~48% @75 · ~60% @100.
-     */
-    public static double bloodTaxCurve(int level) {
-        int clamped = SkillProgression.clampLevel(level);
-        double t = (clamped - 1) / (double) (SkillProgression.MAX_LEVEL - 1);
-        return 0.18d + (0.20d * t) + (0.22d * t * t);
-    }
-
-    public double lifeAbsorbFactor(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.LIFE_ABSORB)) {
-            return 0.0d;
-        }
-        return 0.05d * multiplier(player, AetherSkill.Flag.LIFE_ABSORB);
-    }
-
-    public double quickHandsFactor(Player player) {
-        if (!hasFlag(player, AetherSkill.Flag.QUICK_HANDS)) {
-            return 1.0d;
-        }
-        return Math.max(0.70d, 1.0d - (0.10d * multiplier(player, AetherSkill.Flag.QUICK_HANDS)));
-    }
-
-    public void refresh(Player player) {
-        if (player != null && health != null) {
-            health.refreshHealth(player);
-        }
-    }
-
-    @Override
-    public double getStat(Player player, ItemCapability capability) {
-        if (player == null || capability == null) {
-            return 0.0;
-        }
-        // Movement speed is gear / pets / boots boosters / Lv.3 pace only — never skills.
-        if (capability == ItemCapability.SPEED) {
-            return 0.0;
-        }
-        double total = 0.0;
-        if (capability == ItemCapability.DAMAGE || capability == ItemCapability.HEALTH) {
-            total += AetherionLevel.milestoneStatBonus(accountLevel(player));
-        }
-        boolean dark = WorldLight.isDark(player);
-        boolean dungeon = de.aetherion.items.dungeon.DungeonArmor.inDungeon(player);
-        for (AetherSkill skill : equipped(player)) {
-            // Life Absorb is heal-on-hit only — never flat stats.
-            if (skill == AetherSkill.LIFE_ABSORB) {
-                continue;
-            }
-            if (skill.category() == AetherSkill.Category.DUNGEON && !dungeon) {
-                continue;
-            }
-            if (skill.flag() == AetherSkill.Flag.SOIL_SENSE
-                    && !de.aetherion.items.farming.FarmIsleHook.onIsle(player)) {
-                continue;
-            }
-            if (skill.flag() == AetherSkill.Flag.LAKE_SENSE
-                    && !de.aetherion.items.fishing.FishIsleHook.onIsle(player)) {
-                continue;
-            }
-            if (skill.flag() == AetherSkill.Flag.BEDROCK_BORN
-                    && !de.aetherion.items.mining.MineIsleHook.onIsle(player)) {
-                continue;
-            }
-            double scale = multiplier(player, skill);
-            total += skill.bonus(capability) * SkillProgression.bonusMultiplier(level(player, skill), capability);
-            if (dark && capability == ItemCapability.MINING_POWER && skill.flag() == AetherSkill.Flag.CAVE_SENSE) {
-                total += 10.0 * scale;
-            }
-        }
-        return total;
+                + SkillProgression.miniBar(SkillProgression.levelFill(level, skillXp(player, category)), "§a");
     }
 
     public void save() {
@@ -990,37 +974,10 @@ public final class SkillService implements StatProvider, Listener {
                 : new YamlConfiguration();
         data.forEach((id, skills) -> {
             String path = "players." + id;
+            // the whole section is written fresh: the old talent keys (slots, presets, progress, kept …) drop out
             config.set(path, null);
-            List<String> slots = new ArrayList<>(SLOT_COUNT);
-            for (int i = 0; i < SLOT_COUNT; i++) {
-                String slot = skills.slots[i];
-                slots.add(slot == null ? "" : slot);
-            }
-            config.set(path + ".slots", slots);
-            config.set(path + ".bonusSlots", skills.bonusSlots);
             config.set(path + ".bonusXp", skills.bonusXp);
             config.set(path + ".claimedShardLevel", skills.claimedShardLevel);
-            config.set(path + ".seenSlots", skills.seenSlots);
-            List<String> presets = new ArrayList<>(PRESET_COUNT);
-            boolean anyPreset = false;
-            for (int i = 0; i < PRESET_COUNT; i++) {
-                String preset = skills.presets[i];
-                presets.add(preset == null ? "" : preset);
-                anyPreset |= preset != null && !preset.isBlank();
-            }
-            if (anyPreset) {
-                config.set(path + ".presets", presets);
-            }
-            // Old per-talent progress: frozen since level-system v2, still written so an older jar reads it.
-            for (AetherSkill skill : AetherSkill.values()) {
-                int level = skills.legacyLevel(skill);
-                int xp = skills.legacyXp(skill);
-                if (level <= 1 && xp <= 0) {
-                    continue;
-                }
-                config.set(path + ".progress." + skill.id() + ".level", level);
-                config.set(path + ".progress." + skill.id() + ".xp", xp);
-            }
             String v2 = path + ".v2";
             for (AetherSkill.Category category : AetherSkill.Category.LEVELED) {
                 config.set(v2 + ".skills." + category.key() + ".level", skills.skillLevel(category));
@@ -1028,11 +985,16 @@ public final class SkillService implements StatProvider, Listener {
             }
             config.set(v2 + ".pool", skills.pool);
             config.set(v2 + ".legacyPool", Math.max(0L, skills.legacyPool));
-            config.set(v2 + ".utilityFloor", skills.utilityFloor);
-            config.set(v2 + ".slotFloor", skills.slotFloor);
-            List<String> kept = new ArrayList<>(skills.keptTalents);
-            java.util.Collections.sort(kept);
-            config.set(v2 + ".kept", kept);
+            for (Map.Entry<TreeNode, Integer> rank : skills.ranks.entrySet()) {
+                if (rank.getValue() != null && rank.getValue() > 0) {
+                    config.set(v2 + ".tree." + rank.getKey().id(), Math.min(TreeNode.RANKS, rank.getValue()));
+                }
+            }
+            for (Map.Entry<AetherSkill.Category, Integer> reset : skills.resets.entrySet()) {
+                if (reset.getValue() != null && reset.getValue() > 0) {
+                    config.set(v2 + ".treeResets." + reset.getKey().key(), reset.getValue());
+                }
+            }
         });
         try {
             AtomicYaml.save(config, file, plugin.getLogger());
@@ -1048,22 +1010,39 @@ public final class SkillService implements StatProvider, Listener {
         }
     }
 
-    /**
-     * Level-system v2: the skill of the activity always gets the XP, equipped talents or not, and the Aetherion
-     * Level gets it once. Which talents sit in the slots only decides which bonuses are active.
-     */
+    /** The skill of the activity gets the XP (more with its XP node), and the Aetherion Level gets it once. */
     private void grant(Player player, AetherSkill.Category category, int amount) {
         if (player == null || category == null || amount <= 0 || !category.leveled()) {
             return;
         }
-        addSkillXp(player, category, scaleXp(player, amount), true);
+        addSkillXp(player, category, withXpNode(player, category, scaleXp(player, amount)), true);
+    }
+
+    /** Skill XP with the tree's XP node (Mining XP, Foraging XP … +5/10/15%). */
+    private int withXpNode(Player player, AetherSkill.Category category, int amount) {
+        TreeNode node = switch (category) {
+            case MINING -> TreeNode.MINING_XP;
+            case FORAGING -> TreeNode.FORAGING_XP;
+            case FARMING -> TreeNode.FARMING_XP;
+            case FISHING -> TreeNode.FISHING_XP;
+            case DUNGEON -> TreeNode.DUNGEON_XP;
+            default -> null;
+        };
+        double bonus = node == null ? 0.0d : treeFraction(player, node);
+        if (bonus <= 0.0d) {
+            return amount;
+        }
+        double raised = amount * (1.0d + bonus);
+        int whole = (int) raised;
+        // fractions are paid by chance, so small grants (3 XP a stone) still get their share on average
+        if (java.util.concurrent.ThreadLocalRandom.current().nextDouble() < raised - whole) {
+            whole++;
+        }
+        return whole;
     }
 
     private boolean canEarnXp(Player player) {
-        if (player == null || player.getGameMode() == GameMode.SPECTATOR) {
-            return false;
-        }
-        return true;
+        return player != null && player.getGameMode() != GameMode.SPECTATOR;
     }
 
     private void sharePetGather(Player player, int amount) {
@@ -1133,7 +1112,6 @@ public final class SkillService implements StatProvider, Listener {
         }
         PlayerSkills data = of(player);
         int accountBefore = accountLevel(player);
-        int utilityBefore = data.skillLevel(AetherSkill.Category.UTILITY);
         if (feedPool) {
             data.pool += amount;
         }
@@ -1161,7 +1139,7 @@ public final class SkillService implements StatProvider, Listener {
             // skill's own XP feeds into the pool. The level card says how much.
             data.bonusXp += (long) SKILL_LEVEL_EXP * (level - startLevel);
             de.aetherion.items.hud.StatusPanel.gained(player, (long) SKILL_LEVEL_EXP * (level - startLevel));
-            queueLevelBeat(player, category, startLevel, level, utilityBefore, data.skillLevel(AetherSkill.Category.UTILITY));
+            queueLevelBeat(player, category, startLevel, level);
         }
         announceAccountLevel(player, accountBefore);
         if (level > startLevel) {
@@ -1170,10 +1148,11 @@ public final class SkillService implements StatProvider, Listener {
     }
 
     /**
-     * Level-ups land next tick as one beat per skill: a small card for a plain level, a big card for a new talent,
-     * a new rarity or Mastered. Several skills in one tick share the beat instead of stacking cards.
+     * Level-ups land next tick as one beat per skill: a small card for a plain level, a big card for a new rarity
+     * or Mastered. A new point says so on either. Several skills in one tick share the beat instead of stacking
+     * cards.
      */
-    private void queueLevelBeat(Player player, AetherSkill.Category skill, int from, int to, int utilityFrom, int utilityTo) {
+    private void queueLevelBeat(Player player, AetherSkill.Category skill, int from, int to) {
         if (player == null || skill == null || to <= from) {
             return;
         }
@@ -1189,10 +1168,8 @@ public final class SkillService implements StatProvider, Listener {
         if (existing != null) {
             existing.from = Math.min(existing.from, from);
             existing.to = Math.max(existing.to, to);
-            existing.utilityFrom = Math.min(existing.utilityFrom, utilityFrom);
-            existing.utilityTo = Math.max(existing.utilityTo, utilityTo);
         } else {
-            beats.add(new LevelBeat(skill, from, to, utilityFrom, utilityTo));
+            beats.add(new LevelBeat(skill, from, to));
         }
         if (beatFlushQueued.add(id)) {
             plugin.getServer().getScheduler().runTask(plugin, () -> flushLevelBeats(id));
@@ -1206,20 +1183,35 @@ public final class SkillService implements StatProvider, Listener {
         if (beats == null || beats.isEmpty() || player == null || !player.isOnline()) {
             return;
         }
-        // The loudest beat leads; plain level-ups of other skills ride along as rows.
+        // The loudest beat leads; level-ups of other skills ride along as rows.
         beats.sort(Comparator.comparingInt(LevelBeat::rank).reversed());
         LevelBeat lead = beats.get(0);
         List<String> extra = new ArrayList<>();
-        int levels = 0;
-        for (LevelBeat beat : beats) {
-            levels += Math.max(0, beat.to - beat.from);
-        }
         for (int i = 1; i < beats.size(); i++) {
             LevelBeat other = beats.get(i);
-            extra.add(levelColor(other.to) + other.skill.plain() + " §f" + other.to);
+            String row = levelColor(other.to) + other.skill.plain() + " §f" + other.to;
+            int points = pointsGained(player, other);
+            if (points > 0) {
+                row += " §8· " + pointsRow(player, other.skill, points);
+            }
+            extra.add(row);
         }
         // the EXP these levels pay is told beside the EXP bar (StatusPanel.gained), not as one more row here
         playBeat(player, lead, extra);
+    }
+
+    private int pointsGained(Player player, LevelBeat beat) {
+        if (!treeOpen(player, beat.skill)) {
+            return 0;
+        }
+        return SkillTrees.pointsBetween(beat.from, beat.to);
+    }
+
+    /** "+1 Mining point" in the card's ink. */
+    private static String pointsRow(Player player, AetherSkill.Category skill, int points) {
+        String en = "§6+" + points + " " + skill.plain() + (points == 1 ? " point" : " points");
+        String de = "§6+" + points + " " + skill.plain() + (points == 1 ? "-Punkt" : "-Punkte");
+        return t(player, en, de);
     }
 
     private static String levelColor(int level) {
@@ -1230,9 +1222,8 @@ public final class SkillService implements StatProvider, Listener {
         AetherSkill.Category skill = beat.skill;
         Rarity rarity = SkillProgression.rarity(beat.to);
         String name = rarity.getChatColor() + skill.plain();
-        List<AetherSkill> opened = new ArrayList<>(TalentUnlocks.openedBetween(skill, beat.from, beat.to));
-        opened.addAll(TalentUnlocks.openedBetween(AetherSkill.Category.UTILITY, beat.utilityFrom, beat.utilityTo));
         int rank = beat.rank();
+        int points = pointsGained(player, beat);
         List<String> rows = new ArrayList<>();
         String header;
         String title;
@@ -1242,7 +1233,6 @@ public final class SkillService implements StatProvider, Listener {
                 header = t(player, "Skill mastered", "Skill gemeistert");
                 title = name + " " + SkillProgression.MAX_LEVEL;
                 accent = "§d";
-                rows.add("§7“" + SkillFlavor.tagline(talentFor(skill), beat.to) + "”");
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f);
                 player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.6f, 1.2f);
                 rarityRing(player, rarity);
@@ -1251,36 +1241,30 @@ public final class SkillService implements StatProvider, Listener {
                 header = t(player, "New rarity", "Neue Seltenheit");
                 title = name + " " + beat.to + " §8· " + rarity.getChatColor() + SkillProgression.rarityName(rarity);
                 accent = rarity.getChatColor().toString();
-                rows.add(t(player, "§7All " + skill.plain() + " talents: §a+" + SkillProgression.rarityBonusPercent(beat.to) + "% §7effect",
-                        "§7Alle " + skill.plain() + "-Talente: §a+" + SkillProgression.rarityBonusPercent(beat.to) + "% §7Wirkung"));
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.65f, 1.3f);
                 player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.2f);
                 rarityRing(player, rarity);
             }
             default -> {
-                header = opened.isEmpty() ? null : t(player, "New talent", "Neues Talent");
+                header = null;
                 title = name + " §f" + beat.to;
                 accent = "§a";
-                if (opened.isEmpty()) {
-                    player.playSound(player.getLocation(), SOUND_SKILL_UP, org.bukkit.SoundCategory.MASTER, 0.6f, 1.0f);
-                } else {
-                    player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.25f);
-                }
+                player.playSound(player.getLocation(), SOUND_SKILL_UP, org.bukkit.SoundCategory.MASTER, 0.6f,
+                        points > 0 ? 1.12f : 1.0f);
             }
         }
-        for (AetherSkill talent : opened) {
-            rows.add(t(player, "§a✚ New talent: §f", "§a✚ Neues Talent: §f") + talent.displayName()
-                    + " §8· §7" + effectLine(talent));
+        if (points > 0) {
+            rows.add(pointsRow(player, skill, points));
         }
         // Rarity seals pay out right away (coins + Shards); no claim line in chat.
-        int sealsPaid = rank == LevelBeat.RANK_RARITY || rank == LevelBeat.RANK_MASTERED
-                ? SkillSeals.claimQuiet(player, skill, rows)
-                : 0;
+        if (rank == LevelBeat.RANK_RARITY || rank == LevelBeat.RANK_MASTERED) {
+            SkillSeals.claimQuiet(player, skill, rows);
+        }
         rows.addAll(extra);
-        String next = opened.isEmpty() && sealsPaid == 0 && rank == LevelBeat.RANK_NONE
-                ? nextTalentLine(player, skill, beat.to)
-                : t(player, "§8Journal › Character › Skills", "§8Journal › Charakter › Skills");
-        boolean big = rank != LevelBeat.RANK_NONE || !opened.isEmpty();
+        String next = points > 0 || treeFreeTotal(player) > 0
+                ? t(player, "§8Journal › Skills", "§8Journal › Skills")
+                : nextPointLine(player, skill, beat.to);
+        boolean big = rank != LevelBeat.RANK_NONE;
         boolean shown = big
                 ? de.aetherion.items.util.CardsBridge.big(player, header, title, rows, null, next, accent, null)
                 : de.aetherion.items.util.CardsBridge.note(player, "▲", title, rows, next);
@@ -1296,27 +1280,17 @@ public final class SkillService implements StatProvider, Listener {
         }
     }
 
-    /** "Next talent at Lv. 20: Name" for the small level card, or a plain hint once all are open. */
-    private String nextTalentLine(Player player, AetherSkill.Category skill, int level) {
-        AetherSkill next = TalentUnlocks.next(skill, level);
-        if (next == null) {
+    /** "Next point at Mining 57" for the small level card; nothing at the top. */
+    private String nextPointLine(Player player, AetherSkill.Category skill, int level) {
+        if (!treeOpen(player, skill)) {
             return null;
         }
-        return t(player, "§8Next talent at " + TalentUnlocks.level(next) + ": §7" + next.displayName(),
-                "§8Nächstes Talent bei " + TalentUnlocks.level(next) + ": §7" + next.displayName());
-    }
-
-    /** First sentence of a talent's details: what it does, without the joke. */
-    static String effectLine(AetherSkill talent) {
-        String details = talent == null ? "" : talent.details();
-        int dot = details.indexOf(". ");
-        return dot > 0 ? details.substring(0, dot) : details;
-    }
-
-    /** A talent of the skill, for the old per-talent flavour lines. */
-    private static AetherSkill talentFor(AetherSkill.Category skill) {
-        List<AetherSkill> talents = TalentUnlocks.of(skill);
-        return talents.isEmpty() ? AetherSkill.values()[0] : talents.get(0);
+        int next = SkillTrees.nextPointLevel(level);
+        if (next < 0) {
+            return null;
+        }
+        return t(player, "§8Next point at " + skill.plain() + " " + next,
+                "§8Nächster Punkt bei " + skill.plain() + " " + next);
     }
 
     private static String t(Player player, String en, String german) {
@@ -1358,15 +1332,11 @@ public final class SkillService implements StatProvider, Listener {
         final AetherSkill.Category skill;
         int from;
         int to;
-        int utilityFrom;
-        int utilityTo;
 
-        LevelBeat(AetherSkill.Category skill, int from, int to, int utilityFrom, int utilityTo) {
+        LevelBeat(AetherSkill.Category skill, int from, int to) {
             this.skill = skill;
             this.from = from;
             this.to = to;
-            this.utilityFrom = utilityFrom;
-            this.utilityTo = utilityTo;
         }
 
         int rank() {
@@ -1415,8 +1385,8 @@ public final class SkillService implements StatProvider, Listener {
     }
 
     /**
-     * Aetherion Level up. Level-system v2: a small card for a plain level, a big card when a gate opens (auto pickup,
-     * a talent slot, a talent set, the island, the Exile) or a new rank. Nothing in chat when cards are on.
+     * Aetherion Level up: a small card for a plain level, a big card when a gate opens (auto pickup, the island,
+     * the Exile) or a new rank. Nothing in chat when cards are on.
      */
     private void announceAccountLevelNow(Player player, int previous) {
         int current = accountLevel(player);
@@ -1509,16 +1479,6 @@ public final class SkillService implements StatProvider, Listener {
         if (from < autoPickup && to >= autoPickup) {
             rows.add(t(player, "§b✚ Auto pickup: drops fly to you", "§b✚ Auto-Pickup: Drops fliegen zu dir"));
         }
-        for (int i = 1; i < SLOT_LEVELS.length; i++) {
-            if (from < SLOT_LEVELS[i] && to >= SLOT_LEVELS[i]) {
-                rows.add(t(player, "§a✚ Talent slot " + (i + 1) + " is open", "§a✚ Talent-Platz " + (i + 1) + " ist offen"));
-            }
-        }
-        for (int i = 1; i < PRESET_COUNT; i++) {
-            if (from < PRESET_UNLOCK[i] && to >= PRESET_UNLOCK[i]) {
-                rows.add(t(player, "§a✚ Talent set " + (i + 1) + " to save a build", "§a✚ Talent-Set " + (i + 1) + " für einen Build"));
-            }
-        }
         int island = de.aetherion.items.progress.ProgressionService.ISLAND_LEVEL;
         if (from < island && to >= island) {
             rows.add(t(player, "§6✚ Your own island, guilds and Compacting", "§6✚ Eigene Insel, Gilden und Verdichten"));
@@ -1539,12 +1499,6 @@ public final class SkillService implements StatProvider, Listener {
         if (autoPickup > level) {
             next = autoPickup;
             what = t(player, "auto pickup", "Auto-Pickup");
-        }
-        for (int i = 1; i < SLOT_LEVELS.length; i++) {
-            if (SLOT_LEVELS[i] > level && SLOT_LEVELS[i] < next) {
-                next = SLOT_LEVELS[i];
-                what = t(player, "talent slot " + (i + 1), "Talent-Platz " + (i + 1));
-            }
         }
         int island = de.aetherion.items.progress.ProgressionService.ISLAND_LEVEL;
         if (island > level && island <= next) {
@@ -1581,11 +1535,8 @@ public final class SkillService implements StatProvider, Listener {
         UUID id = event.getPlayer().getUniqueId();
         pendingBeats.remove(id);
         beatFlushQueued.remove(id);
-        grudgeTarget.remove(id);
-        caveSenseLit.remove(id);
+        lastContext.remove(id);
         SkillSession.forget(id);
-        String prefix = id + "|";
-        cueUntil.keySet().removeIf(key -> key.startsWith(prefix));
         saveIfDirty();
     }
 
@@ -1631,74 +1582,25 @@ public final class SkillService implements StatProvider, Listener {
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.7f);
     }
 
-    private AetherSkill equippedWithFlag(Player player, AetherSkill.Flag flag) {
-        if (flag == null || flag == AetherSkill.Flag.NONE) {
-            return null;
-        }
-        for (AetherSkill skill : equipped(player)) {
-            if (skill.flag() == flag) {
-                return skill;
-            }
-        }
-        return null;
-    }
-
+    /**
+     * Once a second: when the place a player's context-bound stats depend on changes (dark, Lullveins, the isles, a
+     * dungeon, the Air lane), health and speed are measured again so the new numbers apply at once.
+     */
     private void tick() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            boolean caveSense = hasFlag(player, AetherSkill.Flag.CAVE_SENSE);
-            if (caveSense || hasFlag(player, AetherSkill.Flag.NIGHT_OWL)) {
+            PlayerSkills skills = data.get(player.getUniqueId());
+            if (skills == null || skills.ranks.isEmpty()) {
+                continue;
+            }
+            int context = (WorldLight.isDark(player) ? 1 : 0)
+                    | (TreeHooks.inLullveins(player) ? 2 : 0)
+                    | (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player) ? 4 : 0)
+                    | (AirLane.open(player) ? 8 : 0);
+            Integer before = lastContext.put(player.getUniqueId(), context);
+            if (before != null && before != context) {
                 refresh(player);
             }
-            tickCaveSense(player, caveSense);
-            checkSlotUnlocks(player);
         }
-    }
-
-    /** Cave Sense speaks up once when the dark starts paying — then stays quiet a while. */
-    private void tickCaveSense(Player player, boolean equipped) {
-        UUID id = player.getUniqueId();
-        if (!equipped || player.getGameMode() == GameMode.SPECTATOR) {
-            caveSenseLit.remove(id);
-            return;
-        }
-        if (!WorldLight.isDark(player)) {
-            caveSenseLit.remove(id);
-            return;
-        }
-        if (!caveSenseLit.add(id) || !cueReady(player, "cave_sense", 120_000L)) {
-            return;
-        }
-        AetherSkill skill = equippedWithFlag(player, AetherSkill.Flag.CAVE_SENSE);
-        double power = 10.0d * multiplier(player, AetherSkill.Flag.CAVE_SENSE);
-        var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        ActionBarLane.show(player, legacy.deserialize(coloredName(player, skill)
-                + " §8· §7the dark is paying §8(+"
-                + de.aetherion.items.item.ItemLore.formatStat(power) + " Mining Power)"));
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.4f, 0.8f);
-    }
-
-    /**
-     * Slots open with the Aetherion Level now, and the level card already says so. This only keeps
-     * {@code seenSlots} current and plays a short click with an action-bar line when a slot opens.
-     * {@code seenSlots < 0} means "never measured": record quietly instead of replaying old unlocks.
-     */
-    private void checkSlotUnlocks(Player player) {
-        PlayerSkills skills = of(player);
-        int now = unlockedSlots(player);
-        if (skills.seenSlots < 0 || now < skills.seenSlots) {
-            skills.seenSlots = now;
-            dirty = true;
-            return;
-        }
-        if (now == skills.seenSlots) {
-            return;
-        }
-        skills.seenSlots = now;
-        dirty = true;
-        var legacy = net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
-        ActionBarLane.show(player, legacy.deserialize(t(player, "§a✚ Talent slot " + now + " is open §8· §7Journal › Skills",
-                "§a✚ Talent-Platz " + now + " ist offen §8· §7Journal › Skills")));
-        player.playSound(player.getLocation(), Sound.BLOCK_IRON_TRAPDOOR_OPEN, 0.8f, 1.1f);
     }
 
     public void reloadFromDisk() {
@@ -1735,29 +1637,8 @@ public final class SkillService implements StatProvider, Listener {
         try {
             UUID id = UUID.fromString(key);
             PlayerSkills skills = new PlayerSkills();
-            List<String> slots = section.getStringList(key + ".slots");
-            for (int i = 0; i < SLOT_COUNT && i < slots.size(); i++) {
-                skills.slots[i] = slots.get(i) == null ? "" : slots.get(i);
-            }
-            skills.bonusSlots = section.getInt(key + ".bonusSlots");
             skills.bonusXp = section.getLong(key + ".bonusXp");
             skills.claimedShardLevel = section.getInt(key + ".claimedShardLevel");
-            skills.seenSlots = section.getInt(key + ".seenSlots", -1);
-            List<String> presets = section.getStringList(key + ".presets");
-            for (int i = 0; i < PRESET_COUNT && i < presets.size(); i++) {
-                skills.presets[i] = presets.get(i) == null ? "" : presets.get(i);
-            }
-            ConfigurationSection progress = section.getConfigurationSection(key + ".progress");
-            if (progress != null) {
-                for (String skillId : progress.getKeys(false)) {
-                    AetherSkill skill = AetherSkill.byId(skillId);
-                    if (skill == null) {
-                        continue;
-                    }
-                    skills.levels.put(skill, SkillProgression.clampLevel(progress.getInt(skillId + ".level", 1)));
-                    skills.xp.put(skill, Math.max(0, progress.getInt(skillId + ".xp", 0)));
-                }
-            }
             ConfigurationSection v2 = section.getConfigurationSection(key + ".v2");
             if (v2 != null) {
                 for (AetherSkill.Category category : AetherSkill.Category.LEVELED) {
@@ -1767,84 +1648,29 @@ public final class SkillService implements StatProvider, Listener {
                 }
                 skills.pool = Math.max(0L, v2.getLong("pool"));
                 skills.legacyPool = Math.max(0L, v2.getLong("legacyPool"));
-                skills.utilityFloor = Math.max(1, v2.getInt("utilityFloor", 1));
-                skills.slotFloor = v2.getInt("slotFloor", -1);
-                skills.keptTalents.addAll(v2.getStringList("kept"));
-            } else {
-                migrateLegacy(skills);
+                ConfigurationSection tree = v2.getConfigurationSection("tree");
+                if (tree != null) {
+                    for (String nodeId : tree.getKeys(false)) {
+                        TreeNode node = TreeNode.byId(nodeId);
+                        int rank = Math.max(0, Math.min(TreeNode.RANKS, tree.getInt(nodeId)));
+                        if (node != null && rank > 0) {
+                            skills.ranks.put(node, rank);
+                        }
+                    }
+                }
+                ConfigurationSection resets = v2.getConfigurationSection("treeResets");
+                if (resets != null) {
+                    for (String skillKey : resets.getKeys(false)) {
+                        AetherSkill.Category skill = AetherSkill.Category.byKey(skillKey);
+                        if (skill != null) {
+                            skills.resets.put(skill, Math.max(0, resets.getInt(skillKey)));
+                        }
+                    }
+                }
             }
             data.put(id, skills);
         } catch (IllegalArgumentException ignored) {
         }
-    }
-
-    /**
-     * Level-system v2 carry-over, once per player (the first time a v2 jar reads them). Nobody loses anything:
-     * each skill starts at the best talent level the player had in it, the Aetherion pool keeps everything the old
-     * talent levels were worth, talents the player ever used stay open, and slots are measured on the next login
-     * (lifetime coins need the player) and never drop below that.
-     */
-    static void migrateLegacy(PlayerSkills skills) {
-        long raw = 0L;
-        for (AetherSkill talent : AetherSkill.values()) {
-            raw += SkillProgression.spentXp(skills.legacyLevel(talent));
-            raw += skills.legacyXp(talent);
-        }
-        skills.legacyPool = raw;
-        skills.pool = 0L;
-        for (AetherSkill.Category category : AetherSkill.Category.LEVELED) {
-            int bestLevel = 1;
-            int bestXp = 0;
-            for (AetherSkill talent : TalentUnlocks.of(category)) {
-                int level = skills.legacyLevel(talent);
-                int xp = skills.legacyXp(talent);
-                if (level > bestLevel || (level == bestLevel && xp > bestXp)) {
-                    bestLevel = level;
-                    bestXp = xp;
-                }
-            }
-            skills.skillLevels.put(category, bestLevel);
-            skills.skillXp.put(category, bestXp);
-        }
-        int utility = 1;
-        for (AetherSkill talent : TalentUnlocks.of(AetherSkill.Category.UTILITY)) {
-            utility = Math.max(utility, skills.legacyLevel(talent));
-        }
-        skills.utilityFloor = utility;
-        for (AetherSkill talent : AetherSkill.values()) {
-            if (skills.legacyLevel(talent) > 1 || skills.legacyXp(talent) > 0) {
-                skills.keptTalents.add(talent.id());
-            }
-        }
-        for (String slot : skills.slots) {
-            AetherSkill talent = AetherSkill.byId(slot);
-            if (talent != null) {
-                skills.keptTalents.add(talent.id());
-            }
-        }
-        for (String preset : skills.presets) {
-            if (preset == null || preset.isBlank()) {
-                continue;
-            }
-            for (String id : preset.split(",")) {
-                AetherSkill talent = AetherSkill.byId(id.trim());
-                if (talent != null) {
-                    skills.keptTalents.add(talent.id());
-                }
-            }
-        }
-        skills.slotFloor = -1;
-    }
-
-    /** Test hook: a player with old per-talent levels and slots, carried over to v2. */
-    static PlayerSkills carriedOver(java.util.Map<AetherSkill, Integer> legacyLevels, String... slotIds) {
-        PlayerSkills skills = new PlayerSkills();
-        legacyLevels.forEach((talent, level) -> skills.levels.put(talent, SkillProgression.clampLevel(level)));
-        for (int i = 0; i < slotIds.length && i < SLOT_COUNT; i++) {
-            skills.slots[i] = slotIds[i];
-        }
-        migrateLegacy(skills);
-        return skills;
     }
 
     /**
@@ -1938,103 +1764,68 @@ public final class SkillService implements StatProvider, Listener {
     }
 
     public static final class PlayerSkills {
-        private final String[] slots = new String[SLOT_COUNT];
-        /** Old per-talent progress. Frozen since level-system v2; read once for the carry-over, written back as is. */
-        private final EnumMap<AetherSkill, Integer> levels = new EnumMap<>(AetherSkill.class);
-        private final EnumMap<AetherSkill, Integer> xp = new EnumMap<>(AetherSkill.class);
-        /** Level-system v2: one level per skill. */
+        /** One level per skill. */
         private final EnumMap<AetherSkill.Category, Integer> skillLevels = new EnumMap<>(AetherSkill.Category.class);
         private final EnumMap<AetherSkill.Category, Integer> skillXp = new EnumMap<>(AetherSkill.Category.class);
         /** Skill XP earned since v2, raw; feeds the Aetherion Level. */
         private long pool;
-        /** Raw talent XP before v2 (carried over once). New players start at 0. */
+        /** Raw talent XP before v2 (carried over once on 2026-11-27). New players start at 0. */
         private long legacyPool;
-        /** Best old Utility talent level, so Utility never drops below it. */
-        private int utilityFloor = 1;
-        /** Talent slots the player had before slots moved to levels; -1 = measure at the next look. */
-        private int slotFloor = 1;
-        /** Talents the player used before v2: they stay open whatever the skill level. */
-        private final Set<String> keptTalents = new HashSet<>();
-        private int bonusSlots;
         private long bonusXp;
         private int claimedShardLevel;
-        /** Slot count the player has already been told about; -1 = not yet measured. */
-        private int seenSlots = -1;
-        /** Saved loadouts: comma-joined skill ids per preset ({@code ""} = empty). */
-        private final String[] presets = new String[PRESET_COUNT];
+        /** Ranks learned per tree node (1..3; absent = 0). */
+        private final EnumMap<TreeNode, Integer> ranks = new EnumMap<>(TreeNode.class);
+        /** Resets done per tree (the first is free). */
+        private final EnumMap<AetherSkill.Category, Integer> resets = new EnumMap<>(AetherSkill.Category.class);
 
-        private PlayerSkills() {
-            java.util.Arrays.fill(slots, "");
-            java.util.Arrays.fill(presets, "");
-        }
-
-        int legacyLevel(AetherSkill skill) {
-            return SkillProgression.clampLevel(levels.getOrDefault(skill, 1));
-        }
-
-        int legacyXp(AetherSkill skill) {
-            return Math.max(0, xp.getOrDefault(skill, 0));
-        }
-
-        /** Utility follows the best skill (and never drops below the old best Utility talent). */
-        AetherSkill.Category leveledFor(AetherSkill.Category category) {
-            if (category != null && category.leveled()) {
-                return category;
-            }
-            AetherSkill.Category best = AetherSkill.Category.COMBAT;
-            int bestLevel = 0;
-            for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
-                int level = SkillProgression.clampLevel(skillLevels.getOrDefault(skill, 1));
-                if (level > bestLevel) {
-                    best = skill;
-                    bestLevel = level;
-                }
-            }
-            return best;
+        PlayerSkills() {
         }
 
         int skillLevel(AetherSkill.Category category) {
-            if (category == null) {
+            if (category == null || !category.leveled()) {
                 return 1;
-            }
-            if (!category.leveled()) {
-                return Math.max(utilityFloor, skillLevel(leveledFor(category)));
             }
             return SkillProgression.clampLevel(skillLevels.getOrDefault(category, 1));
         }
 
         int skillXp(AetherSkill.Category category) {
-            if (category == null) {
+            if (category == null || !category.leveled()) {
                 return 0;
-            }
-            if (!category.leveled()) {
-                AetherSkill.Category best = leveledFor(category);
-                return utilityFloor > skillLevel(best) ? 0 : skillXp(best);
             }
             return Math.max(0, skillXp.getOrDefault(category, 0));
         }
 
-        boolean keeps(String talentId) {
-            return keptTalents.contains(talentId);
+        /** Ranks per node, read-only. */
+        public Map<TreeNode, Integer> ranks() {
+            return java.util.Collections.unmodifiableMap(ranks);
         }
 
         long carried() {
             return legacyPool;
         }
 
-        /** Back to a fresh start: levels, pool, kept talents, slots. */
+        /** Back to a fresh start: levels, pool, trees. */
         void wipe() {
-            java.util.Arrays.fill(slots, "");
-            bonusSlots = 0;
-            levels.clear();
-            xp.clear();
             skillLevels.clear();
             skillXp.clear();
             pool = 0L;
             legacyPool = 0L;
-            utilityFloor = 1;
-            slotFloor = 1;
-            keptTalents.clear();
+            ranks.clear();
+            resets.clear();
+        }
+
+        /** Test hook: set a level straight. */
+        void level(AetherSkill.Category category, int level) {
+            skillLevels.put(category, SkillProgression.clampLevel(level));
+        }
+
+        /** Test hook: set a rank straight. */
+        void rank(TreeNode node, int rank) {
+            if (rank <= 0) {
+                ranks.remove(node);
+            } else {
+                ranks.put(node, Math.min(TreeNode.RANKS, rank));
+            }
         }
     }
 
@@ -2063,4 +1854,8 @@ public final class SkillService implements StatProvider, Listener {
         }
     }
 
+    /** The main-hand item's skill for the tool rule, for callers outside the trees. */
+    public static AetherSkill.Category toolSkill(ItemStack item) {
+        return TreeHooks.toolSkill(item);
+    }
 }

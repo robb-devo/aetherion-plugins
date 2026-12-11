@@ -58,7 +58,7 @@ public class Objective {
         }
 
         if (target.equalsIgnoreCase("AETHER_SKILL")) {
-            return "§eEquip a Skill";
+            return "§eLearn a Tree Node";
         }
 
         if (target.equalsIgnoreCase("AETHER_CODEX")) {

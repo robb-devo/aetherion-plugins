@@ -19,28 +19,16 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Thin bridge to the skill spine, coins, Codex, heartwoods and inventory helpers in AetherionItems.
  * Safe when Items is missing, mid-reload, or an older build without the Eldervale foraging skills —
  * calls just stop crediting.
  *
- * <p>Foraging flags are looked up by name so this jar never hard-links to an enum constant the live
- * Items jar might not have yet (same rule as Mining's {@code MineSkills}).
+ * <p>Skill-tree nodes are looked up by their stored id ({@code "foraging_board_pay"}), so this jar never hard-links
+ * to an enum constant the live Items jar might not have yet (same rule as Mining's {@code MineSkills}).
  */
 public final class ForageBridge {
-
-    public static final String GROVE_BORN = "GROVE_BORN";
-    public static final String SAP_SENSE = "SAP_SENSE";
-    public static final String STEADY_HANDS = "STEADY_HANDS";
-    public static final String DEADFALL_DANCER = "DEADFALL_DANCER";
-    public static final String BOARD_RATES = "BOARD_RATES";
-    public static final String HEART_HUNTER = "HEART_HUNTER";
-
-    private static final Map<String, AetherSkill.Flag> FLAGS = new ConcurrentHashMap<>();
-    private static final AetherSkill.Flag MISSING = AetherSkill.Flag.NONE;
 
     private ForageBridge() {
     }
@@ -69,36 +57,86 @@ public final class ForageBridge {
         }
     }
 
-    /** Equipped Foraging flag, by name ({@link #SAP_SENSE}, …). */
-    public static boolean has(Player player, String flagName) {
-        AetherSkill.Flag flag = flag(flagName);
-        if (flag == null || player == null) {
-            return false;
-        }
-        try {
-            SkillService skills = skills();
-            return skills != null && skills.hasFlag(player, flag);
-        } catch (LinkageError ignored) {
-            return false;
-        }
-    }
-
-    /** Effect scale of the equipped skill carrying {@code flagName}; 0 when not equipped. */
-    public static double scale(Player player, String flagName) {
-        if (!has(player, flagName)) {
+    /** A Foraging tree node's whole effect for this player, as the node shows it (20 for "20%"); 0 when not learned. */
+    public static double tree(Player player, String nodeId) {
+        if (player == null || nodeId == null) {
             return 0.0d;
         }
         try {
             SkillService skills = skills();
-            return skills == null ? 0.0d : Math.max(0.0d, skills.multiplier(player, flag(flagName)));
+            return skills == null ? 0.0d : skills.treeValue(player, nodeId);
         } catch (LinkageError ignored) {
             return 0.0d;
         }
     }
 
-    /** True when the live Items jar knows the Eldervale foraging skills at all. */
-    public static boolean skillsInstalled() {
-        return flag(GROVE_BORN) != null;
+    /** A percent node as a fraction (20% gives 0.20). */
+    public static double treeShare(Player player, String nodeId) {
+        return tree(player, nodeId) / 100.0d;
+    }
+
+    /** True on a lucky roll of a chance node ("10% chance that …"). */
+    public static boolean roll(Player player, String nodeId) {
+        double chance = treeShare(player, nodeId);
+        return chance > 0.0d && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < chance;
+    }
+
+    /** A tree came down: one step toward Chop Burst (every 15 trees; says so when it fires). */
+    public static void treeFelled(Player player) {
+        try {
+            SkillService skills = skills();
+            de.aetherion.items.skill.tree.TreeNode node = de.aetherion.items.skill.tree.TreeNode.byId("foraging_chop_burst");
+            if (skills != null && node != null && skills.burstStep(player, node, CHOP_BURST_EVERY)) {
+                skills.noteBurst(player, node, "Every chop counts double", "Jeder Hieb zählt doppelt");
+            }
+        } catch (LinkageError ignored) {
+        }
+    }
+
+    /** Trees toward Chop Burst. */
+    public static final int CHOP_BURST_EVERY = 15;
+
+    /** True while Chop Burst runs: every chop counts double. */
+    public static boolean chopBurst(Player player) {
+        try {
+            SkillService skills = skills();
+            return skills != null && skills.burstActive(player, AetherSkill.Category.FORAGING);
+        } catch (LinkageError ignored) {
+            return false;
+        }
+    }
+
+    /**
+     * A log through Items' compact roll (Compact Wood in the Foraging tree, a compacting axe): the compressed stack,
+     * or the log itself.
+     */
+    public static ItemStack compact(Player player, ItemStack log) {
+        if (player == null || log == null) {
+            return log;
+        }
+        try {
+            AetherionItems items = AetherionItems.getInstance();
+            if (items == null || items.getItemManager() == null) {
+                return log;
+            }
+            ItemStack compressed = de.aetherion.items.listener.ProgressionEffects.maybeCompress(
+                    player, items.getItemManager(), log);
+            return compressed == null ? log : compressed;
+        } catch (LinkageError ignored) {
+            return log;
+        }
+    }
+
+    /** A note under the compass for a node that just fired (One-Hit Trees…). */
+    public static void noteNode(Player player, String nodeId, String rowEn, String rowDe) {
+        try {
+            SkillService skills = skills();
+            de.aetherion.items.skill.tree.TreeNode node = de.aetherion.items.skill.tree.TreeNode.byId(nodeId);
+            if (skills != null && node != null) {
+                skills.noteNode(player, node, rowEn, rowDe);
+            }
+        } catch (LinkageError ignored) {
+        }
     }
 
     public static void coins(Player player, long amount) {
@@ -268,20 +306,6 @@ public final class ForageBridge {
             de.aetherion.items.item.ItemPresentation.polish(meta);
         } catch (LinkageError ignored) {
         }
-    }
-
-    private static AetherSkill.Flag flag(String name) {
-        if (name == null) {
-            return null;
-        }
-        AetherSkill.Flag flag = FLAGS.computeIfAbsent(name.toUpperCase(Locale.ROOT), key -> {
-            try {
-                return AetherSkill.Flag.valueOf(key);
-            } catch (IllegalArgumentException | LinkageError missing) {
-                return MISSING;
-            }
-        });
-        return flag == MISSING ? null : flag;
     }
 
     private static CoinService coinService() {

@@ -372,6 +372,15 @@ public class HealthListener implements Listener {
         }
     }
 
+    /** Sets the player's health to {@code amount} (clamped to the max) and stores it, so the tick never undoes it. */
+    public void setHealthTo(Player player, double amount) {
+        if (player == null || !player.isOnline() || player.isDead()) {
+            return;
+        }
+        setPlayerHealth(player, amount);
+        storeHealth(player);
+    }
+
     public void heal(Player player, double amount) {
         if (player == null || amount <= 0 || !player.isOnline() || player.isDead()) {
             return;
@@ -404,6 +413,12 @@ public class HealthListener implements Listener {
         }
 
         double amount = max / VANILLA_HEALTH;
+        // Health Regen (Combat tree) and Dungeon Regen (on a floor) make every pulse heal more
+        de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+        de.aetherion.items.skill.SkillService skills = items == null ? null : items.getSkills();
+        if (skills != null) {
+            amount *= skills.regenFactor(player);
+        }
         setPlayerHealth(player, Math.min(max, current + amount));
         player.setExhaustion(player.getExhaustion() + 6.0f);
     }

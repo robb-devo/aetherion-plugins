@@ -224,8 +224,7 @@ public final class RipeGlint {
     }
 
     private void pick(Player player, State state, Glint glint, int now) {
-        double gain = 1.0d + 0.5d * FarmingSkills.scale(player, FarmingSkills.ROW_RHYTHM)
-                + isle.bakehouse().glintGain(player);
+        double gain = 1.0d + isle.bakehouse().glintGain(player);
         Tier before = state.tier;
         state.streak = Math.min(STREAK_MAX, state.streak + gain);
         state.best = Math.max(state.best, state.streak);
@@ -446,8 +445,9 @@ public final class RipeGlint {
     }
 
     private int windowTicks(Player player) {
-        double skill = 0.4d * FarmingSkills.scale(player, FarmingSkills.ROW_RHYTHM);
-        return (int) Math.round(BASE_WINDOW_TICKS * (1.0d + skill) * isle.bakehouse().glintHold(player));
+        // Longer Shine (Farming tree): shining crops stay lit 20/40/60% longer
+        double longer = FarmingSkills.hoeShare(player, "farming_longer_shine");
+        return (int) Math.round(BASE_WINDOW_TICKS * (1.0d + longer) * isle.bakehouse().glintHold(player));
     }
 
     /** A golden outline of the crop, shown to this player only. */

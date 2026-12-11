@@ -16,8 +16,8 @@ import java.util.List;
  * Rarity seals: the first time a skill reaches Uncommon, Rare, Epic, Legendary and Mythic it earns a one-off seal
  * (coins + Aether Shards). Level-system v2 (2026-11-27): seals belong to the six skills (Mining, Farming …), not to
  * the 60 talents, and pay {@link #SCALE} times the old talent seal. They pay out the moment the rarity is reached
- * (inside the level card). Filed in the Codex claim ledger under {@code s:<skill key>}; what a player already
- * claimed on any talent of that skill under the old {@code s:<talent id>} keys counts, so nothing pays twice.
+ * (inside the level card). Filed in the Codex claim ledger under {@code s:<skill key>}. (The talents and their
+ * {@code s:<talent id>} keys are gone since the skill trees, 2026-12-11; pre-beta data is wiped, not carried over.)
  */
 public final class SkillSeals {
 
@@ -32,21 +32,13 @@ public final class SkillSeals {
         return "s:" + skill.key();
     }
 
-    /** {@code s:mining} or an old {@code s:<talent id>} key → the skill it belongs to. */
+    /** {@code s:mining} → the skill it belongs to. */
     public static AetherSkill.Category forKey(String key) {
         if (key == null || !key.startsWith("s:")) {
             return null;
         }
-        String id = key.substring(2);
-        AetherSkill.Category category = AetherSkill.Category.byKey(id);
-        if (category != null && category.leveled()) {
-            return category;
-        }
-        AetherSkill talent = AetherSkill.byId(id);
-        if (talent == null) {
-            return null;
-        }
-        return talent.category().leveled() ? talent.category() : null;
+        AetherSkill.Category category = AetherSkill.Category.byKey(key.substring(2));
+        return category != null && category.leveled() ? category : null;
     }
 
     /** Seals reached by level (0 at Common, 5 at Mythic). */
@@ -54,16 +46,9 @@ public final class SkillSeals {
         return SkillProgression.rarityTier(skills.skillLevel(player, skill));
     }
 
-    /** Highest tier already paid for this skill, old talent seals included. */
+    /** Highest tier already paid for this skill. */
     private static int paid(CodexService codex, Player player, AetherSkill.Category skill) {
-        if (codex == null) {
-            return 0;
-        }
-        int paid = codex.claimed(player, key(skill));
-        for (AetherSkill talent : TalentUnlocks.of(skill)) {
-            paid = Math.max(paid, codex.claimed(player, "s:" + talent.id()));
-        }
-        return paid;
+        return codex == null ? 0 : codex.claimed(player, key(skill));
     }
 
     public static int claimed(SkillService skills, CodexService codex, Player player, AetherSkill.Category skill) {

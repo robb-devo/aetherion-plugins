@@ -101,17 +101,6 @@ public final class FishingLootPool {
         if (resource == null || !resource.isFishingDrop()) {
             return raw;
         }
-        SkillService skills = AetherionItemsSkills.skills();
-        double upgrade = skills == null ? 0.0d : skills.compactedUpgradeChance(player, false, false, false, true);
-        if (allowsCompacted(rodTier, fishingLevel, catchStat)
-                && upgrade > 0.0d
-                && ThreadLocalRandom.current().nextDouble() < upgrade) {
-            ItemStack compacted = resource.compacted();
-            if (compacted != null) {
-                compacted.setAmount(1);
-                return compacted;
-            }
-        }
         ItemStack compressedOnly = resource.compressed();
         if (compressedOnly != null) {
             compressedOnly.setAmount(1);

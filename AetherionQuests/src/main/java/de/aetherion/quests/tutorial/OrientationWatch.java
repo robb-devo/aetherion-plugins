@@ -147,7 +147,7 @@ public final class OrientationWatch implements Listener {
         if (SKILL.equalsIgnoreCase(target) && skill && !codex) {
             watch.later(player, 20L, () -> {
                 ledger(player, LangPack.say(player, "ledger.loadout_set",
-                        "There, your first talent. It gets stronger as its skill levels."));
+                        "There, your first node. Every point grows the tree."));
                 ledger(player, LangPack.say(player, "ledger.codex_next",
                         "Now your §eCodex§f — top-left of that same page, or §e/codex§f."));
             });
@@ -156,7 +156,7 @@ public final class OrientationWatch implements Listener {
                 ledger(player, LangPack.say(player, "ledger.codex_seen",
                         "Your ledger. Every tree, ore and kill lands in there — tiers pay coins."));
                 ledger(player, LangPack.say(player, "ledger.skill_next",
-                        "Now §dSkills§f — the blinking tab. Equip one."));
+                        "Now §dSkills§f — the blinking tab. Learn a node."));
             });
         }
     }
@@ -179,7 +179,7 @@ public final class OrientationWatch implements Listener {
                 ? LangPack.ui(player, "act2_title", "ACT II · THE CAPITAL")
                 : LangPack.ui(player, "act3_title", "ACT III · THE ROADS");
         String subtitle = act == 2
-                ? LangPack.ui(player, "act2_subtitle", "your first talent · your Codex · boosters")
+                ? LangPack.ui(player, "act2_subtitle", "your skill tree · your Codex · boosters")
                 : LangPack.ui(player, "act3_subtitle", "the drill · the stamp · the roads");
         HudStage.title(player, Title.title(
                 // not bold: a title is drawn four times as large and "ACT II · THE CAPITAL" would run off a small screen

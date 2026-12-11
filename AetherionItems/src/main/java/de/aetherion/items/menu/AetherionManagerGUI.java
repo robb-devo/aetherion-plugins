@@ -316,14 +316,8 @@ public class AetherionManagerGUI {
             lines.add(de.aetherion.items.skill.AetherionLevel.coloredTitle(level)
                     + " §8· " + de.aetherion.items.skill.AetherionLevel.tag(level));
             lines.add(de.aetherion.items.skill.AetherionLevel.bar(skills.accountXp(player)));
-            java.util.List<de.aetherion.items.skill.AetherSkill> equipped = skills.equipped(player);
-            if (equipped.isEmpty()) {
-                lines.add("§7Skills: §8none equipped");
-            } else if (equipped.size() == 1) {
-                lines.add("§7Skill: §f" + equipped.get(0).displayName());
-            } else {
-                lines.add("§7Skills: §f" + equipped.size() + " equipped");
-            }
+            int free = skills.treeFreeTotal(player);
+            lines.add(free > 0 ? "§7Skill points: §6" + free + " to spend" : "§7Skill points: §8none to spend");
         }
         if (plugin != null && plugin.getShards() != null) {
             lines.add("§7Crystals: §b" + plugin.getShards().formatted(player));

@@ -36,7 +36,6 @@ import java.lang.reflect.Field;
 import java.time.Duration;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
@@ -51,6 +50,8 @@ public final class FishingController implements Listener {
 
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
     private static final int HARD_WAIT_TICKS = 20 * 14;
+    /** Owned wait while Fishing Burst runs: the fish bite at once. */
+    private static final int BURST_WAIT_TICKS = 16;
     /** Bonus Fishing XP for reeling on the gold cell (base catch is 8, paid by Items). */
     private static final int PERFECT_BONUS_XP = 4;
     /** Streak bonus: +1 per two clean catches, capped — engagement, not a printer. */
@@ -63,8 +64,6 @@ public final class FishingController implements Listener {
     private final NamespacedKey lureKey;
     private final Map<UUID, CastSession> sessions = new ConcurrentHashMap<>();
     private final CatchStreak streaks = new CatchStreak();
-    /** One "equip a Fishing skill" nudge per player per boot. */
-    private final Set<UUID> tipped = ConcurrentHashMap.newKeySet();
     private final int baseStrikeTicks;
     private final int approachTicks;
     /** Place hooks (Fishing Eldervale). Null = every cast plays like the harbour. */
@@ -361,7 +360,7 @@ public final class FishingController implements Listener {
             return;
         }
         CastSession session = new CastSession(hook.getUniqueId(), new LureSchool(lureKey));
-        session.waitTotal = stats.waitTicks(player);
+        session.waitTotal = FishingSkills.burst(player) ? BURST_WAIT_TICKS : stats.waitTicks(player);
         session.waitLeft = session.waitTotal;
         sessions.put(player.getUniqueId(), session);
         suppressVanillaWait(hook, session.waitLeft);
@@ -380,7 +379,7 @@ public final class FishingController implements Listener {
         } catch (RuntimeException | LinkageError error) {
             plugin.getLogger().warning("Cast hook (settle) failed: " + error);
         }
-        if (!(factor > 0.0d) || Math.abs(factor - 1.0d) < 0.001d) {
+        if (!(factor > 0.0d) || Math.abs(factor - 1.0d) < 0.001d || FishingSkills.burst(player)) {
             return;
         }
         int scaled = (int) Math.round(session.waitTotal * Math.min(2.0d, factor));
@@ -438,6 +437,7 @@ public final class FishingController implements Listener {
                 plugin.getLogger().warning("Cast hook (bite) failed: " + error);
             }
         }
+        reelNodes(player, session);
         if (cue == null) {
             HudStage.title(player, Title.title(
                     Component.text("Bite!", NamedTextColor.AQUA),
@@ -454,6 +454,26 @@ public final class FishingController implements Listener {
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.7f, 1.25f);
         if (hook != null) {
             splash(hook.getLocation());
+        }
+    }
+
+    /**
+     * Fishing tree at the bite: Easy Catch now and then makes the whole bar green; otherwise Easier Reeling widens the
+     * window by its share (a part cell rounds up by chance, so on average it is exactly that much bigger).
+     */
+    private static void reelNodes(Player player, CastSession session) {
+        if (FishingSkills.roll(player, "fishing_easy_catch")) {
+            session.wholeBar();
+            FishingSkills.noteNode(player, "fishing_easy_catch", "Reel in any time", "Jederzeit einholen");
+            return;
+        }
+        double cells = session.zoneSize() * FishingSkills.treeShare(player, "fishing_easier_reeling");
+        int grow = (int) Math.floor(cells);
+        if (ThreadLocalRandom.current().nextDouble() < cells - grow) {
+            grow++;
+        }
+        if (grow > 0) {
+            session.resizeZone(grow);
         }
     }
 
@@ -512,10 +532,6 @@ public final class FishingController implements Listener {
             line.append("  §8│  ").append(credit);
         }
         ActionBarLane.show(player, LEGACY.deserialize(line.toString()));
-        if (credit == null && tipped.add(id)) {
-            player.sendMessage("§8Tip: equip a Fishing skill in §7/skills fishing §8— it levels on every catch,"
-                    + " and perfect reels pay extra.");
-        }
     }
 
     private static String resultWord(boolean perfect) {
@@ -546,6 +562,9 @@ public final class FishingController implements Listener {
                 plugin.getLogger().warning("Cast hook (missed) failed: " + error);
             }
         }
+        if (!forgiven) {
+            forgiven = streakSaver(player);
+        }
         int lost = forgiven ? 0 : streaks.reset(player.getUniqueId());
         session.school.scatter(at);
         plugin.getServer().getScheduler().runTaskLater(plugin, session.school::clear, 16L);
@@ -560,6 +579,22 @@ public final class FishingController implements Listener {
             bubbles(hook.getLocation(), 14);
             hook.remove();
         }
+    }
+
+    /** Streak Saver: the running streak survives this many misses. True when it kept the streak. */
+    private boolean streakSaver(Player player) {
+        int allowed = (int) Math.round(FishingSkills.tree(player, "fishing_streak_saver"));
+        UUID id = player.getUniqueId();
+        if (!streaks.spare(id, allowed)) {
+            return false;
+        }
+        int left = streaks.spareLeft(id, allowed);
+        String en = left == 0 ? "Streak kept, no spare miss left"
+                : "Streak kept, " + left + (left == 1 ? " more miss spared" : " more misses spared");
+        String de = left == 0 ? "Serie gehalten, kein Fehlschlag mehr frei"
+                : "Serie gehalten, noch " + left + (left == 1 ? " Fehlschlag frei" : " Fehlschläge frei");
+        FishingSkills.noteNode(player, "fishing_streak_saver", en, de);
+        return true;
     }
 
     private void abort(Player player, boolean message) {

@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li>IV: the gold spot stays lit one step longer on that wood,</li>
  *   <li>VII: Crown Finds ×1.5 on that wood, and the title "Warden of …".</li>
  * </ul>
- * A Titan counts twice. Grove Born sometimes counts a fell twice.
+ * A Titan counts twice.
  */
 public final class GroveMastery {
 
@@ -85,10 +85,6 @@ public final class GroveMastery {
             return;
         }
         int add = titan ? 2 : 1;
-        double born = ForageBridge.scale(player, ForageBridge.GROVE_BORN);
-        if (born > 0 && ThreadLocalRandom.current().nextDouble() < Math.min(0.6d, 0.25d * born)) {
-            add++;
-        }
         profile.fells.merge(wood.key(), add, Integer::sum);
         profile.dirty = true;
         int tier = tier(profile, wood);

@@ -94,13 +94,14 @@ public class HeliosGearListener implements Listener {
         }
         event.setCancelled(true);
         long now = System.currentTimeMillis();
-        Long last = lastLance.get(player.getUniqueId());
-        if (last != null && now - last < SOLSTICE_CD_MS) {
+        Long readyAt = lastLance.get(player.getUniqueId());
+        if (readyAt != null && now < readyAt) {
             de.aetherion.items.combat.AbilityCooldownHud.denied(player, "helios_solstice");
             return;
         }
-        lastLance.put(player.getUniqueId(), now);
-        de.aetherion.items.combat.AbilityCooldownHud.armMs(player, "helios_solstice", "Constellation", SOLSTICE_CD_MS,
+        long cooldown = ProgressionEffects.cooldownMs(player, itemManager, SOLSTICE_CD_MS);
+        lastLance.put(player.getUniqueId(), now + cooldown);
+        de.aetherion.items.combat.AbilityCooldownHud.armMs(player, "helios_solstice", "Constellation", cooldown,
                 player.getInventory().getItemInMainHand());
         constellation(player);
     }

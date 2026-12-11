@@ -25,8 +25,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * it lands on you (it hurts, it never kills). Step out of the dust and it's a <b>Deadfall</b>: a free
  * armful of that wood, outside the tree's cap, and your streak never notices.
  *
- * <p>Tall, heavy woods (jungle, dark oak, mangrove) do it more. Deadfall Dancer gives you a longer tell,
- * a softer hit and doubles the deadfall.
+ * <p>Tall, heavy woods (jungle, dark oak, mangrove) do it more.
  */
 public final class Widowmaker {
 
@@ -61,8 +60,7 @@ public final class Widowmaker {
                 || player.getLocation().distanceSquared(ctx.anchor()) > 14 * 14) {
             return;
         }
-        double dancer = ForageBridge.scale(player, ForageBridge.DEADFALL_DANCER);
-        int tell = 26 + (dancer > 0 ? 10 : 0);
+        int tell = 26;
         Location spot = player.getLocation().getBlock().getLocation().add(0.5, 0.0, 0.5);
         World world = spot.getWorld();
         Material wood = ctx.wood() == null ? Material.OAK_LOG : ctx.wood().log();
@@ -74,10 +72,10 @@ public final class Widowmaker {
             Bukkit.getScheduler().runTaskLater(isle.plugin(), () ->
                     de.aetherion.core.api.Vfx.puff(spot.clone().add(0, 5.5, 0), Particle.FALLING_DUST, 6, Math.max(0.6, 0.6), dust), t);
         }
-        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> drop(player, ctx, spot, wood, dancer), tell);
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> drop(player, ctx, spot, wood), tell);
     }
 
-    private void drop(Player player, FellContext ctx, Location spot, Material wood, double dancer) {
+    private void drop(Player player, FellContext ctx, Location spot, Material wood) {
         World world = spot.getWorld();
         if (world == null) {
             return;
@@ -100,10 +98,10 @@ public final class Widowmaker {
                 limb.teleport(spot.clone().add(-1.0, 0.05, -0.5));
             }
         }, 1L);
-        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> land(player, ctx, spot, wood, dancer, limb), 6L);
+        Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> land(player, ctx, spot, wood, limb), 6L);
     }
 
-    private void land(Player player, FellContext ctx, Location spot, Material wood, double dancer, BlockDisplay limb) {
+    private void land(Player player, FellContext ctx, Location spot, Material wood, BlockDisplay limb) {
         World world = spot.getWorld();
         world.playSound(spot, Sound.BLOCK_WOOD_BREAK, SoundCategory.BLOCKS, 1.3f, 0.6f);
         world.playSound(spot, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 0.25f, 1.6f);
@@ -121,7 +119,7 @@ public final class Widowmaker {
         boolean hit = dx * dx + dz * dz <= 1.4d * 1.4d && Math.abs(feet.getY() - spot.getY()) < 2.5d;
         ForageProfile profile = isle.profiles().get(player);
         if (hit) {
-            double damage = 6.0d * (dancer > 0 ? 0.5d : 1.0d) * isle.woodwright().hazardFactor(profile);
+            double damage = 6.0d * isle.woodwright().hazardFactor(profile);
             double floor = 2.0d;
             double allowed = Math.max(0.0d, player.getHealth() - floor);
             if (allowed > 0.0d) {
@@ -132,9 +130,6 @@ public final class Widowmaker {
             return;
         }
         int logs = 2 + ThreadLocalRandom.current().nextInt(3);
-        if (dancer > 0) {
-            logs *= 2;
-        }
         ForageBridge.give(player, new ItemStack(wood, logs), spot);
         profile.deadfalls++;
         profile.dirty = true;

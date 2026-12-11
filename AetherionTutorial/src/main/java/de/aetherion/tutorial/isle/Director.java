@@ -325,8 +325,8 @@ public final class Director {
                     "Wren: Das Rezeptbuch kennt die Catch Sphere. Kohle und Bretter, ein Klick."),
                     "catch_sphere_common");
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
-                    "Hilde: open Skills and click one of the glowing talents. It goes into your free slot.",
-                    "Hilde: Öffne Skills und klick eins der leuchtenden Talente an. Es wandert in deinen freien Platz."));
+                    "Hilde: open Skills, click Combat and learn the glowing node on the left.",
+                    "Hilde: Öffne Skills, klick Combat an und lerne den leuchtenden Knoten links."), "COMBAT");
             case BAKE_BISCUIT -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Follow the gold ring: the shelf, the arrow to the next page, the biscuit, then Insta Craft.",
                     "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Folge dem goldenen Ring: das Regal, der Pfeil zur nächsten Seite, der Biscuit, dann Insta Craft."),
@@ -469,7 +469,7 @@ public final class Director {
                     : Txt.t(p, "Bake a §ePet Biscuit §7(4 wheat, Recipe Book)", "Back einen §ePet Biscuit §7(4 Weizen, Rezeptbuch)");
             case OPEN_LEX -> Txt.t(p, "Journal, then §ePets§f: open the §eAetherlex", "Journal, dann §ePets§f: Öffne das §eAetherlex");
             case TALK_HILDE -> Txt.t(p, "Climb to §aHilde §fat the Old Watch", "Steig zu §aHilde §fan der Alten Wacht");
-            case TALENT -> Txt.t(p, "Journal, then §eSkills§f: click a talent", "Journal, dann §eSkills§f: Klick ein Talent an");
+            case TALENT -> Txt.t(p, "Journal, §eSkills§f, Combat: learn a node", "Journal, §eSkills§f, Combat: Lerne einen Knoten");
             case DRILL_FINISHER -> !armed(p) ? swordInHand(p)
                     : Txt.t(p, "Hit the dummy: three §efull swings §fin a row", "Triff die Puppe: drei §evolle Schläge §fhintereinander");
             case DRILL_PARRY -> !armed(p) ? swordInHand(p)
@@ -810,8 +810,8 @@ public final class Director {
                     "Journal (Rechtsklick aufs Buch), dann Pets. Das Aetherlex ist in der untersten Reihe.");
             case TALK_HILDE -> Txt.t(p, "The broken tower right above Wren's fold. Back down to the trail, then up the hill.",
                     "Der zerbrochene Turm gleich über Wrens Pferch. Zurück hinunter auf den Weg, dann den Hügel hinauf.");
-            case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills. Three talents glow there: click one, it goes into your free slot.",
-                    "Journal (Rechtsklick aufs Buch), dann Skills. Dort leuchten drei Talente: Klick eins an, es wandert in deinen freien Platz.");
+            case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills, then Combat. The node on the far left glows: click it, the point is spent.",
+                    "Journal (Rechtsklick aufs Buch), dann Skills, dann Combat. Ganz links leuchtet ein Knoten: Klick ihn an, dann ist der Punkt ausgegeben.");
             case DRILL_FINISHER -> Txt.t(p, "Sword in your hand, not the pickaxe. Don't hammer the button: hit, wait until the ring around your crosshair has closed, hit again. Three times.",
                     "Schwert in die Hand, nicht die Spitzhacke. Nicht auf die Taste hämmern: Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
             case DRILL_PARRY -> Txt.t(p, "Sword in your hand: parry, roll and dash only work with a weapon. Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
@@ -1804,22 +1804,22 @@ public final class Director {
     private void hilde(Player p, Session s) {
         switch (s.step) {
             case TALK_HILDE -> {
-                unlock(p, "SKILLS", Txt.t(p, "Skills and talents", "Skills und Talente"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
+                unlock(p, "SKILLS", Txt.t(p, "Skills and skill trees", "Skills und Skill-Bäume"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
                 enter(p, s, Step.TALENT);
                 say(p, Cast.HILDE, List.of(
                         Txt.t(p, "Recruit {player}. Armour on, blade at hand. Good. I'm Hilde.",
                                 "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut. Ich bin Hilde."),
-                        Txt.t(p, "Before we fight: talents. Small tricks you choose for yourself.",
-                                "Bevor wir kämpfen: Talente. Kleine Kniffe, die du dir selbst aussuchst."),
-                        Txt.t(p, "More of them open as your skills level up.",
-                                "Mit jedem Skill-Level werden es mehr."),
-                        Txt.t(p, "Open your Journal and click Skills, it glows. Three talents glow in there.",
-                                "Öffne dein Journal und klick auf Skills, es leuchtet. Drinnen leuchten drei Talente."),
-                        Txt.t(p, "Click one, and it sits in your free slot.",
-                                "Klick eins an, dann sitzt es in deinem freien Platz.")), List.of());
+                        Txt.t(p, "Before we fight: your skill trees. Every skill has one, and levels give you points for it.",
+                                "Bevor wir kämpfen: deine Skill-Bäume. Jeder Skill hat einen, und Level bringen dir Punkte dafür."),
+                        Txt.t(p, "You have one point in Combat already.",
+                                "Einen Punkt in Combat hast du schon."),
+                        Txt.t(p, "Open your Journal and click Skills, it glows. Then Combat.",
+                                "Öffne dein Journal und klick auf Skills, es leuchtet. Dann Combat."),
+                        Txt.t(p, "The node on the far left glows: Longer Dodge. Click it, and it is yours.",
+                                "Ganz links leuchtet ein Knoten: Longer Dodge. Klick ihn an, dann gehört er dir.")), List.of());
             }
-            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Skills, then one of the three glowing talents. It goes into your free slot.",
-                    "Journal, Skills, dann eins der drei leuchtenden Talente. Es wandert in deinen freien Platz.")), List.of());
+            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Skills, Combat, then the glowing node on the far left.",
+                    "Journal, Skills, Combat, dann der leuchtende Knoten ganz links.")), List.of());
             case DRILL_FINISHER, DRILL_PARRY, DRILL_ROLL, DRILL_DASH -> {
                 if (!hasGolem(p)) {
                     golem(p, s.step);
@@ -1926,10 +1926,10 @@ public final class Director {
         say(p, Cast.WIM, List.of(
                 Txt.t(p, "So you're the one who got my bell back! Captain Wim.",
                         "Du hast also meine Glocke zurückgeholt! Kapitän Wim."),
-                pet ? Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, a talent, a pet at your heel, and you can fight.",
-                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, ein Talent, ein Pet an deiner Seite, und kämpfen kannst du auch.")
-                        : Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, a talent, and you can fight.",
-                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, ein Talent, und kämpfen kannst du auch."),
+                pet ? Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, your first tree node, a pet at your heel, and you can fight.",
+                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, dein erster Baum-Knoten, ein Pet an deiner Seite, und kämpfen kannst du auch.")
+                        : Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, your first tree node, and you can fight.",
+                        "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, dein erster Baum-Knoten, und kämpfen kannst du auch."),
                 Txt.t(p, "That is what I call prepared.", "Das nenne ich vorbereitet."),
                 Txt.t(p, "The mainland has work for every bit of it. And the island stays where it is: you are welcome back any day.",
                         "Auf dem Festland gibt es für alles davon Arbeit. Und die Insel bleibt, wo sie ist: Du bist jeden Tag wieder willkommen."),
@@ -2339,7 +2339,7 @@ public final class Director {
                         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Skills", "Skills"),
                                 List.of(Txt.t(p, "§7Everything you do trains its own skill:", "§7Alles, was du tust, trainiert seinen eigenen Skill:"),
                                         Txt.t(p, "§fwood §7→ Foraging, §fstone §7→ Mining, §ffights §7→ Combat.", "§fHolz §7→ Holzsammeln, §fStein §7→ Bergbau, §fKämpfe §7→ Kampf."),
-                                        Txt.t(p, "§7Levels make you stronger and open new talents.", "§7Level machen dich stärker und schalten neue Talente frei."),
+                                        Txt.t(p, "§7Levels make you stronger and give points for your skill trees.", "§7Level machen dich stärker und bringen Punkte für deine Skill-Bäume."),
                                         Txt.t(p, "§7Your Journal's Skills page shows them all.", "§7Die Skills-Seite im Journal zeigt sie alle.")),
                                 null, null, "§2");
                     }

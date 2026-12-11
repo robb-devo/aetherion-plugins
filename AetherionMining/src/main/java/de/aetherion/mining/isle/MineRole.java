@@ -33,7 +33,7 @@ public enum MineRole {
                     "Deep shifts pay better. Deep shifts also have fewer ceilings.",
                     "The Mint wants gold. The Mint always wants gold.",
                     "Hand it in with me. The Foreman doesn't do paperwork. The Foreman does shouting.",
-                    "Your Union Card is the only thing in this office that's worth more than the desk."
+                    "Mine more, earn more. That's the whole contract."
             )),
     COOK("Nan Coalbright", "The Hearth", "§c", "mine_nan", true, Material.BAKED_POTATO,
             "Miner's rations · mining-only buffs",

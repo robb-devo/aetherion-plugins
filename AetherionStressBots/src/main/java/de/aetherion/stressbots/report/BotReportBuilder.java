@@ -167,7 +167,7 @@ public final class BotReportBuilder {
         }
         out.append('\n');
         out.append("Activities: idle/pathing/mining/foraging/catching/roaming/combat/fishing/ah/bazaar/quest_dialog/minigame/pad_hop/void/recovering/stuck.\n");
-        out.append("Playstyle: mixed-tier kits + equipped skills + boosters + pets. AH/Bazaar click list/buy; quests click accept; fishing plays strike/reel; pad hops ride the arc.\n");
+        out.append("Playstyle: mixed-tier kits + skill tree nodes + boosters + pets. AH/Bazaar click list/buy; quests click accept; fishing plays strike/reel; pad hops ride the arc.\n");
         return out.toString();
     }
 

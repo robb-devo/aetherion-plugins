@@ -94,7 +94,9 @@ public class AetherionItems extends JavaPlugin {
     private de.aetherion.items.guide.DiscordGuideHook discordGuide;
 
     private de.aetherion.items.skill.SkillService skills;
-    private de.aetherion.items.skill.SkillMenu skillMenu;
+    private de.aetherion.items.skill.tree.SkillPages skillPages;
+    private de.aetherion.items.skill.tree.AirLane airLane;
+    private de.aetherion.items.skill.tree.OreSight oreSight;
     private de.aetherion.items.economy.TraderService trader;
     private de.aetherion.items.economy.GearTraderService gearTrader;
     private de.aetherion.items.economy.FishShopService fishShop;
@@ -139,15 +141,19 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.core.api.AetherServices.registerParty(party);
         skills = new de.aetherion.items.skill.SkillService(this, coins);
         xpBarSync = new de.aetherion.items.skill.AetherionXpBarSync(this, skills);
-        skillMenu = new de.aetherion.items.skill.SkillMenu(skills);
+        skillPages = new de.aetherion.items.skill.tree.SkillPages(this, skills);
+        skillPages.setBackTargets(de.aetherion.items.util.ManagerNav::openManager,
+                de.aetherion.items.codex.CodexMenus::openHub);
+        airLane = new de.aetherion.items.skill.tree.AirLane(this, skills);
+        oreSight = new de.aetherion.items.skill.tree.OreSight(this, skills);
+        de.aetherion.items.menu.dev.DevSkillTreeTools.register(new de.aetherion.items.skill.tree.TreeDevTools(skills));
         progress = new de.aetherion.items.progress.ProgressionService(this);
         progressAccess = new de.aetherion.items.api.ProgressAccessImpl(this);
         de.aetherion.core.api.AetherServices.registerProgress(progressAccess);
         recipeUnlocks = new de.aetherion.items.recipe.RecipeUnlockService(this);
         blueprintUnlocks = new de.aetherion.items.blueprint.BlueprintUnlockService(this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.ProgressUnlockListener(progress), this);
-        getServer().getPluginManager().registerEvents(skillMenu, this);
-        de.aetherion.items.command.SkillCommand skillCommand = new de.aetherion.items.command.SkillCommand(skills, skillMenu);
+        de.aetherion.items.command.SkillCommand skillCommand = new de.aetherion.items.command.SkillCommand(skills, skillPages);
         if (getCommand("skills") != null) {
             getCommand("skills").setExecutor(skillCommand);
             getCommand("skills").setTabCompleter(skillCommand);
@@ -771,6 +777,15 @@ public class AetherionItems extends JavaPlugin {
         if (codex != null) {
             codex.save();
         }
+        de.aetherion.items.menu.dev.DevSkillTreeTools.register(null);
+        if (oreSight != null) {
+            try { oreSight.stop(); } catch (Throwable ignored) { }
+            oreSight = null;
+        }
+        if (airLane != null) {
+            try { airLane.shutdown(); } catch (Throwable ignored) { }
+            airLane = null;
+        }
         if (skills != null) {
             skills.save();
         }
@@ -1015,8 +1030,9 @@ public class AetherionItems extends JavaPlugin {
         return skills;
     }
 
-    public de.aetherion.items.skill.SkillMenu getSkillMenu() {
-        return skillMenu;
+    /** Journal › Skills and the skill trees. */
+    public de.aetherion.items.skill.tree.SkillPages getSkillPages() {
+        return skillPages;
     }
 
     public de.aetherion.items.rank.RankBadgeService ranks() {

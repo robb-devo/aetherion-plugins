@@ -124,6 +124,13 @@ public final class CastSession {
         perfectWidth = Math.min(perfectWidth, zoneSize);
     }
 
+    /** Easy Catch: the whole bar is green for this bite, so any reel lands the fish. */
+    public void wholeBar() {
+        zoneStart = 0;
+        zoneSize = StrikeBar.SIZE;
+        perfectWidth = Math.min(perfectWidth, zoneSize);
+    }
+
     /** Gold cells in the middle of the window (1–3). */
     public void perfectWidth(int width) {
         this.perfectWidth = Math.max(1, Math.min(Math.min(3, zoneSize), width));

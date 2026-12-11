@@ -93,11 +93,11 @@ public final class CodexHubGUI {
             }
             if (skills != null && CodexChrome.gate(player, CodexChrome.Tab.SKILLS) == null) {
                 int total = 0;
-                for (AetherSkill skill : AetherSkill.values()) {
-                    total += skills.level(player, skill);
+                for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
+                    total += skills.skillLevel(player, skill);
                 }
                 captions.add(new BookPage.Caption(SKILLS, String.format(java.util.Locale.US, "%.1f",
-                        total / (double) AetherSkill.values().length),
+                        total / (double) AetherSkill.Category.LEVELED.length),
                         SkillSeals.readyTiers(skills, service, player) > 0 ? BookPage.State.NEXT : BookPage.State.OPEN));
             } else {
                 captions.add(new BookPage.Caption(SKILLS, german ? "Gesperrt" : "Locked", BookPage.State.LOCKED));
@@ -225,9 +225,9 @@ public final class CodexHubGUI {
             int total = 0;
             int mastered = 0;
             int best = 1;
-            AetherSkill top = null;
-            for (AetherSkill skill : AetherSkill.values()) {
-                int level = skills.level(player, skill);
+            AetherSkill.Category top = null;
+            for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
+                int level = skills.skillLevel(player, skill);
                 total += level;
                 if (SkillProgression.isMax(level)) {
                     mastered++;
@@ -237,16 +237,16 @@ public final class CodexHubGUI {
                     best = level;
                 }
             }
-            int count = AetherSkill.values().length;
+            int count = AetherSkill.Category.LEVELED.length;
             int[] reached = SkillSeals.reachedByRarity(skills, player);
             int ready = SkillSeals.readyTiers(skills, service, player);
             List<String> lore = new ArrayList<>();
-            lore.add("§8Your loadout and every skill level.");
+            lore.add("§8Every skill level and its tree.");
             lore.add("");
             lore.add("§7Skill average §f" + String.format(java.util.Locale.US, "%.1f", total / (double) count));
             lore.add("§7Total levels §f" + CodexText.number(total) + "§8/§7" + CodexText.number((long) count * SkillProgression.MAX_LEVEL));
             if (top != null && best > 1) {
-                lore.add("§7Best §f" + skills.coloredName(player, top) + " §f" + best);
+                lore.add("§7Best " + top.title() + " §f" + best);
             }
             lore.add("§7Mastered §f" + mastered + "§8/§7" + count);
             lore.add("§7Rarities §aU" + reached[1] + " §bR" + reached[2] + " §5E" + reached[3]
@@ -353,7 +353,7 @@ public final class CodexHubGUI {
                     if (CodexChrome.gate(player, CodexChrome.Tab.SKILLS) != null) {
                         CodexMenus.openGated(player, CodexChrome.Tab.SKILLS);
                     } else {
-                        de.aetherion.items.skill.SkillOverviewGUI.open(player);
+                        CodexMenus.openSkills(player);
                     }
                 }
                 case CLAIM_ALL -> {

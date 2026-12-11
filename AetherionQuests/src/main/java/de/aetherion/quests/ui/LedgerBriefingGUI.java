@@ -85,7 +85,7 @@ public final class LedgerBriefingGUI implements Listener {
                 Material.NETHERITE_SCRAP,
                 "§dSkills",
                 "§7Skills level as you work.",
-                "§7Talents go into slots; more with your level."
+                "§7Every skill grows a tree of nodes."
         ));
         inventory.setItem(SLOT_RECIPES, button(
                 Material.CRAFTING_TABLE,
@@ -265,8 +265,8 @@ public final class LedgerBriefingGUI implements Listener {
             };
             case SLOT_SKILLS -> new String[]{
                     "Skills are what you do: Mining, Farming, Foraging, Fishing, Combat. They level by themselves.",
-                    "Talents go into a free talent slot: Journal › Character › Skills. Miss Ledger will check.",
-                    "One slot is free at the start. More open with your Level: 5, 10, 20 and later."
+                    "Every skill grows a tree: Journal › Character › Skills. Spend a point on a node, Miss Ledger will check.",
+                    "Each skill starts with one point. Every three levels give one more."
             };
             case SLOT_RECIPES -> new String[]{
                     "The Craftsman at the market opens the Recipe Book for you.",

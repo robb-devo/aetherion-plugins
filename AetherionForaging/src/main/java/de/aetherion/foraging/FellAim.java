@@ -1,5 +1,7 @@
 package de.aetherion.foraging;
 
+import de.aetherion.foraging.isle.ForageBridge;
+
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -51,6 +53,8 @@ final class FellAim {
     private final Set<Long> own;
     private final int idleTicks;
     private final int glowTicks;
+    /** More Gold Spots (Foraging tree): the gold spot comes back this many times as often. */
+    private final double glowRate;
     private final int damageId;
     private final Location stump;
     private final Map<Integer, FellLane.Result> lanes = new HashMap<>();
@@ -75,10 +79,11 @@ final class FellAim {
     /**
      * @param hitsNeeded hits this tree takes with the cutter's axe (at least 2)
      * @param idleTicks  no hit for this long and the fell ends quietly
-     * @param glowTicks  how long the gold spot stays lit (skills, streak and isle marks make it longer)
+     * @param glowTicks  how long the gold spot stays lit (streak, isle marks and the Gold Spot node make it longer)
+     * @param glowRate   how many times as often the gold spot shows (More Gold Spots; 1.0 without it)
      */
     FellAim(Player player, ForagingListener.TreeJob job, Location base, int reach, Set<Long> own,
-            int idleTicks, int hitsNeeded, int glowTicks) {
+            int idleTicks, int hitsNeeded, int glowTicks, double glowRate) {
         this.playerId = player.getUniqueId();
         this.job = job;
         this.base = base;
@@ -87,6 +92,7 @@ final class FellAim {
         this.idleTicks = Math.max(60, idleTicks);
         this.hitsNeeded = Math.max(2, hitsNeeded);
         this.glowTicks = Math.max(8, glowTicks);
+        this.glowRate = Math.max(1.0d, glowRate);
         this.damageId = (playerId.hashCode() * 31) ^ base.getBlockX() * 73 ^ base.getBlockZ() * 197 ^ 0x5EED;
         this.stump = new Location(base.getWorld(), base.getBlockX(), base.getBlockY(), base.getBlockZ());
         Vector away = base.toVector().subtract(player.getLocation().toVector()).setY(0);
@@ -113,7 +119,7 @@ final class FellAim {
         // The hit that started the fell is the first cut.
         this.hits = 1;
         this.lastHitTick = 0;
-        this.nextGlow = 6 + ThreadLocalRandom.current().nextInt(10);
+        this.nextGlow = gap(6, 10);
         feedback(player, false);
     }
 
@@ -127,7 +133,7 @@ final class FellAim {
             startGlow(player);
         } else if (glowAt != null && ticks > glowUntil) {
             glowAt = null;
-            nextGlow = ticks + 18 + ThreadLocalRandom.current().nextInt(18);
+            nextGlow = ticks + gap(18, 18);
         }
         if (glowAt != null && ticks % 2 == 0) {
             drawGlow(player);
@@ -146,12 +152,18 @@ final class FellAim {
         }
         counted = true;
         boolean sweet = glowAt != null && ticks <= glowUntil && aimsAtGlow(player);
-        hits += sweet ? 2 : 1;
+        int gain = sweet ? 2 : 1;
+        // Double Chop (a lucky chop) and a running Chop Burst (Foraging tree) make a chop count double
+        if (ForageBridge.chopBurst(player) || ForageBridge.roll(player, "foraging_double_chop")) {
+            gain *= 2;
+            player.playSound(player.getLocation(), Sound.ITEM_AXE_STRIP, 0.8f, 1.35f);
+        }
+        hits += gain;
         lastHitTick = ticks;
         lastSweet = sweet;
         if (sweet) {
             glowAt = null;
-            nextGlow = ticks + 14 + ThreadLocalRandom.current().nextInt(14);
+            nextGlow = ticks + gap(14, 14);
         }
         if (hits >= hitsNeeded) {
             resolved = true;
@@ -162,6 +174,21 @@ final class FellAim {
         }
         feedback(player, sweet);
         return false;
+    }
+
+    /** One-Hit Trees: the notch is through with the first chop (the one that started the fell). */
+    void fellAtOnce(Player player) {
+        hits = hitsNeeded;
+        resolved = true;
+        clean = last.clear();
+        perfect = false;
+        clearCrack(player);
+    }
+
+    /** Ticks until the next gold spot: {@code base} plus up to {@code spread} more, shorter with More Gold Spots. */
+    private int gap(int base, int spread) {
+        int ticks = base + ThreadLocalRandom.current().nextInt(spread);
+        return Math.max(4, (int) Math.round(ticks / glowRate));
     }
 
     /** The cutter walked off or switched trees: the crack fades. */

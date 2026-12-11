@@ -24,7 +24,7 @@ ui:
   stamp_recipes: "§a✦ Rezeptbuch offen §8· §7Journal › Werkstatt › Rezepte. Dort stehen die Ausrüstungs-Upgrades."
   act3_subtitle: "der Drill · der Stempel · die Straßen"
   act3_title: "AKT III · STRASSEN"
-  act2_subtitle: "dein erstes Talent · dein Codex · Booster"
+  act2_subtitle: "dein Skill-Baum · dein Codex · Booster"
   act2_title: "AKT II · DIE CAPITAL"
   hint: "Hinweis"
   # a menu is one chip under the NPC's line, never opened with it (NpcListener#thenOpen, 2026-12-04)
@@ -230,7 +230,7 @@ ui:
     quartermaster: "Als Nächstes: §eQuartermaster §7hinter dem kleinen Markt — Kohlelauf (§f20 Kohle§7)."
     foreman: "Als Nächstes: §eShaft Foreman §7an der Shabby Mine — seine Schicht fertig machen (§f/mines§7)."
     temper: "Als Nächstes: §eTemper §7(Schmied) an seiner Schmiede an der Minenstraße — einen Booster einsetzen."
-    ledger: "Als Nächstes: §dMiss Ledger §7in der Capital — sie zeigt dir Skills und Talente im Journal."
+    ledger: "Als Nächstes: §dMiss Ledger §7in der Capital — sie zeigt dir Skills und Skill-Bäume im Journal."
     farmer: "Als Nächstes: §eFarmer §7auf den Feldern — 48 Weizen, Vögel verscheuchen."
     lark: "Als Nächstes: §dLark §7am Feldzaun — ein Pet fangen."
     stamp: "Zurück zu §dMiss Ledger §7— sie stempelt die Orientierung zu und zeigt dir die Inseln."
@@ -295,7 +295,7 @@ ui:
       m1b_craft: "Herstellen: Bergbau-Rüstung und Token · Rezeptbuch"
       m1b: "Bau Kupfer ab, dann herstellen: Bergbau-Rüstung {a}/4 · Survey Token {t}/1"
       m1c_pick: "Bau Eisen {i}/32 und Kohle {c}/32 ab · Erzhalle"
-      m1a_talent: "Mining-Talent setzen · Journal › Charakter › Skills"
+      m1a_talent: "Faster Mining lernen · Journal › Charakter › Skills"
       m1l: "Öffne deine Loadouts · Journal › Charakter › Loadouts"
       m1c_socket: "Setz den Booster in deine Spitzhacke · Amboss"
       m1c_booster_craft: "Herstellen: Coal Booster · Rezeptbuch"
@@ -390,7 +390,7 @@ ui:
       b3_sword2: "Als Nächstes: das Iron Combat Sword vor deinem ersten Boss: dein Combat Sword, 32 Eisen und 16 Knochen, im Rezeptbuch."
       m1d: "Als Nächstes: 38 Eisen in der Erzhalle, für Cinders Haken und deine Eisenklinge. Dann Sergeant Vex, und nach deinem ersten Boss die Mining-Insel."
       m1a_shift: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt 32 Eisen, das Eisen für deine Mining Pickaxe 2."
-      m1a_talent: "Als Nächstes: Setz ein Mining-Talent in einen Talent-Platz (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
+      m1a_talent: "Als Nächstes: Gib deinen ersten Mining-Punkt für Faster Mining aus (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
       m1l: "Als Nächstes: Dein Mining-Set hat ein Zuhause in den Loadouts (Journal › Charakter › Loadouts). Ein Klick dort wechselt das ganze Set, dein Kampf-Set wartet so lange in der Garderobe."
       m1t_trolls: "Als Nächstes: weiter abbauen in der Shabby Mine. Jetzt kriechen Erz-Trolle aus den Adern, und der erste trägt eine Blaupausen-Seite für den Surveyor."
       m1t_troll: "Ein Erz-Troll ist draußen. Schlag ihn mit der Spitzhacke: Er trägt eine Blaupausen-Seite."
@@ -624,8 +624,8 @@ quests:
     title: "Border-Riten"
     description: "Füll den Geisterfänger, zünde die Phiole am Pulver-Altar und besiege den Boss, den sie ruft."
   lesson_manager:
-    title: "Dein erstes Talent"
-    description: "Miss Ledger will ein Talent in einem Talent-Platz sehen und deinen Codex offen. Journal › Charakter › Skills."
+    title: "Dein erster Skill-Baum"
+    description: "Miss Ledger will einen gelernten Knoten in einem Skill-Baum sehen und deinen Codex offen. Journal › Charakter › Skills."
   lesson_bones:
     title: "Lektion: Dungeons"
     description: "Rook will zehn Knochen. Dungeon-Hausaufgaben ohne Dungeon."
@@ -720,9 +720,9 @@ dialogs:
   ledger_intro:
     - "Miss Ledger, Archiv der Capital. Ich zeig dir, wie du hier stärker wirst."
     - "Alles, was du tust, trainiert einen Skill: Hacken Foraging, Graben Mining, Kämpfen Combat."
-    - "Alle Skills zusammen heben dein §eLevel§f. Und Skills schalten §dTalente§f frei."
-    - "Öffne Journal › Charakter › §dSkills§f und setz ein Talent in einen freien Platz."
-    - "Talente wachsen mit ihrem Skill. Mehr Plätze gibt es ab Level 5, 10, 20 und später."
+    - "Alle Skills zusammen heben dein §eLevel§f. Und jeder Skill hat einen §dSkill-Baum§f."
+    - "Öffne Journal › Charakter › §dSkills§f, wähl einen Skill und lerne seinen ersten Knoten."
+    - "Alle drei Level gibt dir ein Skill einen Punkt mehr zum Ausgeben."
     - "Dann schau in deinen §eCodex§f, oben links. Er zählt Bäume, Erze und Kills und zahlt Coins."
     - "Mach beides, {player}, dann kriegst du meinen Stempel."
   farmer_intro:
@@ -1323,7 +1323,7 @@ dialogs:
 
 completed:
   ledger_spine:
-    - "Loadout steht. Als Nächstes: §eTemper§f, §dLark§f, dann §cSergeant Vex§f."
+    - "Dein erster Knoten sitzt. Als Nächstes: §eTemper§f, §dLark§f, dann §cSergeant Vex§f."
     - "Komm nach allen dreien zurück, {player}."
   default:
     - "Wir sind quitt. Sagt das Klemmbrett."
@@ -1347,19 +1347,19 @@ completed:
   foreman:
     default:
       - "Schicht ist zu. Als Nächstes: §eTemper§f, auf dem Weg zur Capital."
-      - "Erst ein Booster, dann Talente. Vertrau der Reihenfolge."
+      - "Erst ein Booster, dann die Skill-Bäume. Vertrau der Reihenfolge."
     after_boost:
       - "Die Mine ist noch da, {player}. Der Staub auch."
       - "Tiefere Adern zahlen besser. Tiefere Adern beißen auch."
   booster_tutor:
     default:
       - "Booster sitzt. Neue Booster findest du jederzeit im §eRezeptbuch§f."
-      - "Als Nächstes: §eMiss Ledger§f in der Capital — dein erstes Talent. Dann §dLark§f und §cSergeant Vex§f."
+      - "Als Nächstes: §eMiss Ledger§f in der Capital — dein erster Knoten im Skill-Baum. Dann §dLark§f und §cSergeant Vex§f."
     after_skills:
       - "In letzter Zeit was Scharfes eingesetzt, {player}?"
       - "Den Amboss hast du immer im Journal. Neue Booster stehen im §eRezeptbuch§f."
   ledger:
-    - "Loadout steht. Als Nächstes: §eTemper§f, §dLark§f, dann §cSergeant Vex§f."
+    - "Dein erster Knoten sitzt. Als Nächstes: §eTemper§f, §dLark§f, dann §cSergeant Vex§f."
     - "Komm nach allen dreien zurück, {player}."
   farmer:
     default:
@@ -1510,9 +1510,9 @@ talk:
     kit_next: "Dann Kupfer-Rüstung und ein Booster hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
     pay_armour: "Gute Schicht. Behalt die Barren. Zuerst das Kupfer da hinten: Bergbau-Rüstung und ein Survey Token, beides im Rezeptbuch."
     pay_then: "Danach machen die Barren deine Mining Pickaxe 2, und ein Booster kommt hinein. So ausgerüstet kommen die Erz-Trolle zu dir heraus."
-    talent_first: "Moment, {player}. Mit dem falschen Kopf geht mir keiner in den Schacht. Setz erst ein Mining-Talent in einen Platz."
-    talent_where: "Journal, Charakter, Skills. Tausch eins rein, dann sprich mich wieder an und die Schicht gehört dir."
-    talent_again: "Erst das Mining-Talent: Journal, Charakter, Skills. Dann die Schicht."
+    talent_first: "Moment, {player}. Grün geht mir keiner in den Schacht. Gib erst deinen ersten Punkt im Mining-Baum aus."
+    talent_where: "Journal, Charakter, Skills, dann Mining. Lern Faster Mining, dann sprich mich wieder an und die Schicht gehört dir."
+    talent_again: "Erst der Mining-Baum: Journal, Charakter, Skills. Dann die Schicht."
   amethyst_guide:
     hello: "Kristall-Guide. Die Amethyst Mine geht durch mich — Geoden, Resonance, Heartstones."
     send: "Bereit? Ich setz dich am violetten Hub ab. §e/amethyst§f macht dasselbe."
@@ -1551,11 +1551,11 @@ talk:
   ledger:
     next_temper: "Als Nächstes: §eTemper§f, Südstraße Richtung Minen. Booster — die andere Hälfte deines Builds."
     autopickup_soon: "Achte auf den Balken unten: Level §e5§f, und Drops fliegen zu dir. Du bist Level §e{0}§f."
-    loadout_ok: "Talent sitzt, Codex offen. Gut. Abgeheftet."
-    skill_next: "Jetzt §dSkills§f — der blinkende Tab. Rüste einen aus."
+    loadout_ok: "Knoten gelernt, Codex offen. Gut. Abgeheftet."
+    skill_next: "Jetzt §dSkills§f — der blinkende Tab. Lerne einen Knoten."
     codex_seen: "Dein Kontobuch. Jeder Baum, jedes Erz, jeder Kill landet da drin — Stufen zahlen Münzen."
     codex_next: "Jetzt dein §eCodex§f — oben links auf derselben Seite, oder §e/codex§f."
-    loadout_set: "Da, dein erstes Talent. Es wird stärker, während sein Skill levelt."
+    loadout_set: "Da, dein erster Knoten. Mit jedem Punkt wächst dein Baum."
     autopickup_on: "Hörst du das? Level §e5§f, {player}. Drops fliegen jetzt zu dir — Auto-Pickup."
     skill_ok: "Skill sitzt. Gut. Gestempelt."
     next_fields: "Als Nächstes: die Felder. §eFarmer§f braucht Weizen, §eLark§f macht Pets. Dann zurück zu mir."
@@ -1649,8 +1649,8 @@ talk:
         echo: "Erzähl mir von Skills."
         lines:
           - "Skills sind das, was du tust. Sie leveln von allein, während du arbeitest."
-          - "Talente kommen in einen freien Talent-Platz: Journal › Charakter › Skills. Sie wachsen mit ihrem Skill."
-          - "Ein Platz ist zum Start frei. Mehr gibt es mit dem Level: 5, 10, 20 und später."
+          - "Jeder Skill hat einen Baum: Journal › Charakter › Skills. Gib einen Punkt für einen Knoten aus, Miss Ledger prüft das."
+          - "Jeder Skill startet mit einem Punkt. Alle drei Level kommt einer dazu."
       travel:
         label: "Rumkommen"
         echo: "Wie komm ich hier überhaupt rum?"
@@ -1837,7 +1837,7 @@ talk:
     no_blade: "Noch keine Klinge? Zwei Bruchstein und ein Stock, Rezeptbuch. Stein gibt's in der Shabby Mine, Bäume hinterm Tor."
     rubble: "Schutt von der Mauer, und ein Stock. Rezeptbuch: erst ein Combat Sword, dann Rüstung. Da draußen reißt Leder."
     combat_stamp: "Jetzt §dMiss Ledgers§f Stempel. §e/capital§f — den Teleport hast du."
-    combat_kit: "Vor dem Ödland: ein Combat-Talent in einen Talent-Platz, Schadens-Booster an die Klinge."
+    combat_kit: "Vor dem Ödland: ein Knoten im Combat-Baum, Schadens-Booster an die Klinge."
     combat_pass: "Ausreichend. Bestanden — für heute."
     combat_tempo: "Jede Klinge hat ihr §e⚡ Tempo§f, es steht auf dem Item. Dolche schnell, Hämmer langsam. Zuschlagen, wenn das Fadenkreuz voll ist."
     combat_armour: "Rüstung in die Rüstungsslots, {player}. Alles davon. Dann die Klinge."

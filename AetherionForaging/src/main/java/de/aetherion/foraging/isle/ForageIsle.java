@@ -125,7 +125,7 @@ public final class ForageIsle implements Listener {
         }, 80L);
         instance = this;
         plugin.getLogger().info("Foraging Isle: grid " + map.status() + " · " + config.landmarks().size() + " places · "
-                + config.updrafts().size() + " updrafts · Items skills " + (ForageBridge.skillsInstalled() ? "found" : "not in this Items jar"));
+                + config.updrafts().size() + " updrafts");
     }
 
     public static ForageIsle get() {
@@ -393,9 +393,6 @@ public final class ForageIsle implements Listener {
         }
         ForageProfile profile = profiles.get(player);
         int bonus = Woodwright.zoneBonus(profile);
-        if (ForageBridge.has(player, ForageBridge.STEADY_HANDS)) {
-            bonus++;
-        }
         if (GroveMastery.widerWindow(profile, Wood.of(wood))) {
             bonus++;
         }
@@ -415,8 +412,6 @@ public final class ForageIsle implements Listener {
             return baseMs;
         }
         double factor = Woodwright.missFactor(profiles.get(player));
-        double steady = ForageBridge.scale(player, ForageBridge.STEADY_HANDS);
-        factor *= 1.0d - 0.25d * Math.min(2.0d, steady);
         return Math.max(10_000L, Math.round(baseMs * factor));
     }
 
@@ -434,10 +429,6 @@ public final class ForageIsle implements Listener {
         Wood w = Wood.of(wood);
         int cap = base + Woodwright.woodCapBonus(profile) + GroveMastery.woodCapBonus(profile, w)
                 + ForestLedger.woodCapBonus(profile, w);
-        double born = ForageBridge.scale(player, ForageBridge.GROVE_BORN);
-        if (born > 0) {
-            cap += (int) Math.round(Math.min(4.0d, 2.0d * born));
-        }
         double factor = events.woodCapFactor(grove(at));
         if (titan) {
             factor *= 1.6d;
@@ -451,7 +442,8 @@ public final class ForageIsle implements Listener {
         }
         ForageProfile profile = profiles.get(player);
         double chance = base + GroveMastery.heartwoodBonus(profile, Wood.of(drop)) + ForestLedger.collectorRank(profile) * 0.002d;
-        chance *= 1.0d + 0.5d * ForageBridge.scale(player, ForageBridge.HEART_HUNTER);
+        // Heartwood (Foraging tree): +20/40/60% more often
+        chance *= 1.0d + ForageBridge.treeShare(player, "foraging_heartwood");
         if (profile.incenseUntil > System.currentTimeMillis()) {
             chance *= 2.0d;
         }

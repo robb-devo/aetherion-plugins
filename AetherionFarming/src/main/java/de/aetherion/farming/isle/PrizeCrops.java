@@ -113,7 +113,8 @@ public final class PrizeCrops implements Listener {
     /** Chance for one hand harvest; Harvest-spread neighbours never roll (keeps prizes a moment). */
     public double chance(Player player, IsleCrop crop) {
         double chance = baseChance();
-        chance *= 1.0d + 0.5d * FarmingSkills.scale(player, FarmingSkills.BLUE_RIBBON);
+        // More Prize Crops (Farming tree): +20/40/60% more often
+        chance *= 1.0d + FarmingSkills.hoeShare(player, "farming_more_prize");
         chance *= isle.events().prizeMultiplier();
         chance *= isle.bakehouse().prizeMultiplier(player);
         chance *= 1.0d + 0.06d * isle.mastery().tier(player, crop);
@@ -153,12 +154,10 @@ public final class PrizeCrops implements Listener {
     private double rollKg(Player player, IsleCrop crop) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         double roll = rng.nextDouble();
-        // Blue Ribbon rolls twice and keeps the heavier; a skewed curve keeps records rare.
-        if (FarmingSkills.has(player, FarmingSkills.BLUE_RIBBON)) {
-            roll = Math.max(roll, rng.nextDouble());
-        }
+        // a skewed curve keeps records rare; Heavier Prize Crops (Farming tree) adds 10/20/30% on top
         double shaped = Math.pow(roll, 1.8d);
-        return crop.minKg() + (crop.maxKg() - crop.minKg()) * shaped;
+        double kg = crop.minKg() + (crop.maxKg() - crop.minKg()) * shaped;
+        return kg * (1.0d + FarmingSkills.hoeShare(player, "farming_heavier_prize"));
     }
 
     // ------------------------------------------------------------------ the pop

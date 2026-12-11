@@ -208,7 +208,7 @@ permissions:
     description: Give and take Aether Shards
     default: op
   aetherion.skills.admin:
-    description: Unlock or reset player skill slots
+    description: Set skill levels and skill trees of players (staff)
     default: op
   aetherion.rank.mvpplusplus:
     description: Exclusive MVP++ homage rank

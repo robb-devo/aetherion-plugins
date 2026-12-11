@@ -1,0 +1,68 @@
+name: UI probe
+
+# The skill pages in a real Minecraft 1.21.1 client: a Paper 1.21.1 test server with the probe plugin, the vanilla client
+# under a virtual display (software OpenGL) with the repo's resource pack, a recording, and the frames where the screen
+# changed (ci/ui-probe/run.sh). Default: the gallery, every page SkillArtTest draws (both languages), opened one after
+# the other. Runs on a push whose commit message contains [probe], or by hand (Actions > UI probe > Run workflow).
+# The output (frames, video, logs) goes encrypted to the hidden ref refs/ui-out/<sha12>, readable only with the private
+# key of ci/ui-probe/out-key.pub (ci/ui-probe/new-key.sh makes a pair, fetch-out.sh opens the output), and as a plain
+# run artifact for seven days. How to use it: docs/skilltree/HANDOFF.md.
+on:
+  push:
+  workflow_dispatch:
+    inputs:
+      anim:
+        description: "Transition test instead of the gallery (needs gen_carrier.WITH_ANIM = True)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: ui-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[probe]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools (virtual display, mouse, recording)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q xvfb xdotool ffmpeg mesa-utils libgl1-mesa-dri
+          python -m pip install --quiet pillow numpy
+      - name: Page samples (SkillArtTest)
+        run: |
+          mkdir -p build/ui-probe
+          mvn -B -q -Dmaven.test.skip=true -pl AetherionCore,AetherionItems -am install
+          mvn -B -pl AetherionItems test -Dtest=SkillArtTest -Dsurefire.failIfNoSpecifiedTests=false \
+            "-Dskilltree.samples=$GITHUB_WORKSPACE/build/ui-probe/samples.txt"
+          echo "::notice title=samples::$(wc -l < build/ui-probe/samples.txt) pages"
+      - name: Client run
+        env:
+          UI_ANIM: ${{ inputs.anim && '1' || '0' }}
+        run: bash ci/ui-probe/run.sh
+      - name: Hand the output over (encrypted ref)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash ci/ui-probe/publish-out.sh build/ui-probe
+      - name: Plain copy (run artifact, 7 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-probe-${{ github.sha }}
+          path: build/ui-probe
+          retention-days: 7
+          if-no-files-found: ignore

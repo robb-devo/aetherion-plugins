@@ -92,7 +92,7 @@ public final class CodexMenus implements Listener {
             case COLLECTION -> openCollection(player, null);
             case BESTIARY -> openBestiary(player, null);
             case JOURNAL -> openJournal(player);
-            case SKILLS -> de.aetherion.items.skill.SkillOverviewGUI.open(player);
+            case SKILLS -> openSkills(player);
             case MILESTONES -> openMilestones(player);
         }
     }
@@ -119,8 +119,8 @@ public final class CodexMenus implements Listener {
 
     public static void openSkills(Player player) {
         AetherionItems plugin = AetherionItems.getInstance();
-        if (plugin != null && plugin.getSkillMenu() != null) {
-            plugin.getSkillMenu().open(player);
+        if (plugin != null && plugin.getSkillPages() != null) {
+            plugin.getSkillPages().open(player, de.aetherion.items.skill.tree.SkillPages.Origin.CODEX);
         }
     }
 

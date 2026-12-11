@@ -68,6 +68,8 @@
             <include>**/BoosterTraceTest.java</include>
             <include>**/BoosterSocketRingTest.java</include>
             <include>**/DevMenuStructureTest.java</include>
+            <include>**/SkillTreesTest.java</include>
+            <include>**/SkillArtTest.java</include>
           </includes>
         </configuration>
       </plugin>

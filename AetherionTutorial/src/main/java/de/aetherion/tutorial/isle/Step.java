@@ -64,8 +64,8 @@ enum Step {
     /** The Aetherlex: the book every pet the player meets is written into. */
     OPEN_LEX(null, Cast.WREN, BarChrome.Icon.PAW),
     /**
-     * Talents, then how a fight works here, one thing at a time on Hilde's straw dummy: full swings, the parry, the
-     * roll, the dash.
+     * The first skill tree point (Combat's Longer Dodge; the step kept its old name TALENT), then how a fight works
+     * here, one thing at a time on Hilde's straw dummy: full swings, the parry, the roll, the dash.
      */
     TALK_HILDE("hilde", Cast.HILDE, BarChrome.Icon.COMPASS),
     TALENT(null, Cast.HILDE, BarChrome.Icon.STAR),

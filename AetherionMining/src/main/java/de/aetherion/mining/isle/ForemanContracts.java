@@ -21,7 +21,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * two are <b>shifts</b> that fill while you work: a Deep shift (mine below the Deep Works line on
  * the isle) and a Veins shift (mine in The Veins — the annex pays the island's bills).
  * A finished slot restocks after a short break; the board rerolls free every half hour.
- * Union Card raises the coin payout.
+ * Contract Pay (Mining tree) raises the coin payout.
  */
 public final class ForemanContracts {
 
@@ -343,8 +343,9 @@ public final class ForemanContracts {
     }
 
     public long payout(Player player, Contract contract) {
-        double union = Math.min(0.6d, 0.15d * MineSkills.scale(player, MineSkills.UNION_CARD));
-        return Math.round(contract.coins() * (1.0d + union));
+        // Contract Pay (Mining tree): +15/30/45% coins
+        double extra = MineSkills.treeShare(player, "mining_contract_pay");
+        return Math.round(contract.coins() * (1.0d + extra));
     }
 
     /** A block was mined somewhere — shifts count it. */
@@ -407,7 +408,7 @@ public final class ForemanContracts {
         isle.forge().addRep(player, contract.form().shift() ? 12L : 8L, "Contract for " + contract.client());
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.0f);
         player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.8f, 1.2f);
-        String bonus = coins > contract.coins() ? " §8(Union Card +" + MineText.coins(coins - contract.coins()) + ")" : "";
+        String bonus = coins > contract.coins() ? " §8(Contract Pay +" + MineText.coins(coins - contract.coins()) + ")" : "";
         isle.cast().say(player, MineRole.CLERK, "Stamped and filed for " + contract.client() + ". §6+"
                 + MineText.coins(coins) + " coins" + bonus + " §8· §a+" + contract.xp() + " Mining EXP");
         return true;

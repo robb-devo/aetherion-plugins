@@ -71,7 +71,7 @@ public enum IsleRole {
             "Birds, scarecrows, Golden Hour",
             List.of(
                     "Scarecrows draw the flocks. Clear the wave and you get Golden Hour.",
-                    "Bird Law — a skill for people who are tired of arguing with crows.",
+                    "Longer Golden Hour in your Farming tree makes every wave pay off longer.",
                     "Golden Hour stacks with your gear. Plan your harvest around it.",
                     "I built every scarecrow on this island. Some of them look like me."
             ));

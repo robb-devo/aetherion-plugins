@@ -86,13 +86,14 @@ public class WorldEaterGearListener implements Listener {
         }
         event.setCancelled(true);
         long now = System.currentTimeMillis();
-        Long last = lastDevour.get(player.getUniqueId());
-        if (last != null && now - last < COOLDOWN_MS) {
+        Long readyAt = lastDevour.get(player.getUniqueId());
+        if (readyAt != null && now < readyAt) {
             de.aetherion.items.combat.AbilityCooldownHud.denied(player, "worldbite");
             return;
         }
-        lastDevour.put(player.getUniqueId(), now);
-        de.aetherion.items.combat.AbilityCooldownHud.armMs(player, "worldbite", "Devour", COOLDOWN_MS, player.getInventory().getItemInMainHand());
+        long cooldown = ProgressionEffects.cooldownMs(player, itemManager, COOLDOWN_MS);
+        lastDevour.put(player.getUniqueId(), now + cooldown);
+        de.aetherion.items.combat.AbilityCooldownHud.armMs(player, "worldbite", "Devour", cooldown, player.getInventory().getItemInMainHand());
         devour(player);
     }
 

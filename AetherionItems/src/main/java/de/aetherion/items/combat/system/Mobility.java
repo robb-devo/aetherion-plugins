@@ -95,7 +95,8 @@ final class Mobility {
             return;
         }
         Vector dir = CombatSystem.facing(player);
-        double room = safeReach(player, dir, cfg.dashSpeed * DASH_TRAVEL + MARGIN) - MARGIN;
+        double reach = reach(player);
+        double room = safeReach(player, dir, cfg.dashSpeed * reach * DASH_TRAVEL + MARGIN) - MARGIN;
         if (room < 1.0) {
             system.deny(player, state, tick);
             return;
@@ -103,10 +104,10 @@ final class Mobility {
         if (!system.spend(player, state, cfg.dashCost, tick)) {
             return;
         }
-        double speed = Math.min(cfg.dashSpeed, room / DASH_TRAVEL);
+        double speed = Math.min(cfg.dashSpeed * reach, room / DASH_TRAVEL);
         player.setVelocity(dir.multiply(speed).setY(cfg.dashLift));
         state.lastDashTick = tick;
-        state.dashReadyTick = tick + cfg.dashCooldown;
+        state.dashReadyTick = tick + Math.round(cfg.dashCooldown * recharge(player));
         state.dashStrikeUntil = tick + cfg.strikeWindow;
         state.lastSprintTick = Long.MIN_VALUE / 4;
         system.feedback().dash(player);
@@ -150,14 +151,14 @@ final class Mobility {
         }
         boolean backstep = dir.lengthSquared() < 0.0009;
         dir = backstep ? CombatSystem.facing(player).multiply(-1) : dir.normalize();
-        double want = cfg.rollSpeed * (tired ? 0.75 : 1.0) * (backstep ? 0.85 : 1.0);
+        double want = cfg.rollSpeed * reach(player) * (tired ? 0.75 : 1.0) * (backstep ? 0.85 : 1.0);
         double room = Math.max(0.0, safeReach(player, dir, want * ROLL_TRAVEL + MARGIN) - MARGIN);
         double speed = Math.min(want, room / ROLL_TRAVEL);
 
         int iframes = tired ? cfg.rollFatigueIframes : cfg.rollIframes;
         state.rollStartTick = tick;
         state.rollIframesUntil = tick + iframes;
-        state.rollRecoverUntil = tick + cfg.rollRecovery;
+        state.rollRecoverUntil = tick + Math.round(cfg.rollRecovery * recharge(player));
         state.rollEndTick = state.rollRecoverUntil;
         state.rollDodged = false;
 
@@ -165,6 +166,18 @@ final class Mobility {
         state.pendingRoll = dir.multiply(speed).setY(cfg.rollLift);
         player.setFallDistance(0.0f);
         system.feedback().roll(player, tired);
+    }
+
+    /** Longer Dodge (the Combat tree's emblem): dash and roll carry further. */
+    private double reach(Player player) {
+        de.aetherion.items.skill.SkillService skills = system.plugin().getSkills();
+        return skills == null ? 1.0 : skills.dodgeReach(player);
+    }
+
+    /** Dodge Recharge (Combat tree): the dash's cooldown and the roll's recovery are shorter. */
+    private double recharge(Player player) {
+        de.aetherion.items.skill.SkillService skills = system.plugin().getSkills();
+        return skills == null ? 1.0 : skills.dodgeRecharge(player);
     }
 
     /* =========================================================

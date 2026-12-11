@@ -202,7 +202,7 @@ public final class CastBook {
         v.onDecline = new String[] {"Your file stays open. It judges you."};
         v.returning = new String[] {
                 "{player}. The stamp's waiting. So am I.",
-                "One talent in a slot, one look at the Codex, then come back."
+                "One node in a skill tree, one look at the Codex, then come back."
         };
         v.greetNew = new String[] {"{player}. Present. Good."};
         v.greet = new String[] {"{player}. On time. Almost.", "Posture, {player}."};
@@ -216,9 +216,9 @@ public final class CastBook {
         v.farewell = new String[] {"Dismissed."};
         v.greetDoubt = lines("{player}. No records before the Silent Year. That's no accident.");
         v.doubtStage = 3;
-        topic(v, "Skills or talents?",
+        topic(v, "Skills and trees?",
                 "Skills are what you do: Mining, Farming, Foraging, Fishing, Combat. They level by themselves while you work.",
-                "Talents go into a talent slot and grow with their skill. More slots come with your Level.");
+                "Every skill grows a tree. Levels give points; spend them on nodes in Journal › Character › Skills.");
         topic(v, "What's left for me?",
                 "Fields first. Then my stamp.",
                 "After that, every skill has an isle. I'll point.");

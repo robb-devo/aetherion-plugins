@@ -43,6 +43,7 @@ public final class AetherionDungeons extends JavaPlugin {
     private CharacterHost characterHost;
     private HubPortalBridge hubPortalBridge;
     private DungeonTpsProbe tpsProbe;
+    private de.aetherion.dungeons.instance.ChestSight chestSight;
     private DungeonHubService hubService;
     private de.aetherion.core.api.DungeonAccess dungeonAccess;
     private de.aetherion.core.api.CharacterTransport characterTransport;
@@ -85,6 +86,8 @@ public final class AetherionDungeons extends JavaPlugin {
         hubService.start();
         new DungeonGuideGUI(this);
         DungeonProgressHud.start(this, instances);
+        chestSight = new de.aetherion.dungeons.instance.ChestSight(this, instances);
+        chestSight.start();
 
         DungeonCommand command = new DungeonCommand(instances, keeper, guide, remote);
         var dungeon = getCommand("dungeon");
@@ -158,6 +161,10 @@ public final class AetherionDungeons extends JavaPlugin {
             tpsProbe.stop();
         }
         DungeonProgressHud.stop();
+        if (chestSight != null) {
+            chestSight.stop();
+            chestSight = null;
+        }
         // Pack every online character BEFORE instances evacuate and before Paper saves
         // playerdata (plugins are disabled first, so the quit hook would never run).
         if (characterHost != null) {

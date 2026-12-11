@@ -377,8 +377,9 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
             de.aetherion.items.combat.AbilityCooldownHud.denied(player, "hollow_sun:starfall");
             return;
         }
-        state.starfallReadyAt = nowMs + STARFALL_CD_MS;
-        de.aetherion.items.combat.AbilityCooldownHud.armPinnedMs(player, "hollow_sun:starfall", "Starfall", STARFALL_CD_MS);
+        long starfallCd = ProgressionEffects.cooldownMs(player, itemManager, STARFALL_CD_MS);
+        state.starfallReadyAt = nowMs + starfallCd;
+        de.aetherion.items.combat.AbilityCooldownHud.armPinnedMs(player, "hollow_sun:starfall", "Starfall", starfallCd);
         new Plunge(player, state).runTaskTimer(plugin, 0L, 1L);
     }
 
@@ -848,8 +849,9 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
 
     private void redGiant(Player player, State state) {
         state.redGiantLeft = RED_GIANT_TICKS;
-        state.redGiantReadyAt = System.currentTimeMillis() + RED_GIANT_CD_MS;
-        de.aetherion.items.combat.AbilityCooldownHud.armPinnedMs(player, "hollow_sun:red_giant", "Red Giant", RED_GIANT_CD_MS);
+        long redGiantCd = ProgressionEffects.cooldownMs(player, itemManager, RED_GIANT_CD_MS);
+        state.redGiantReadyAt = System.currentTimeMillis() + redGiantCd;
+        de.aetherion.items.combat.AbilityCooldownHud.armPinnedMs(player, "hollow_sun:red_giant", "Red Giant", redGiantCd);
         state.beamAngle = Math.toRadians(player.getLocation().getYaw());
         World world = player.getWorld();
         Location mid = player.getLocation().add(0, 1.0, 0);

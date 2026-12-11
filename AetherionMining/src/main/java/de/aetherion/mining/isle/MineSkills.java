@@ -12,30 +12,16 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Thin bridge to the skill spine, coins, Codex and inventory helpers in AetherionItems.
  * Safe when Items is missing, mid-reload, or an older build without the Eldervale mining
  * skills — calls just stop crediting.
  *
- * <p>Mining flags are looked up by name so a Mining jar never hard-links to an enum constant
- * the live Items jar might not have yet (same rule as Farming's {@code FarmingSkills}).
+ * <p>Skill-tree nodes are looked up by their stored id ({@code "mining_contract_pay"}), so a Mining jar never
+ * hard-links to an enum constant the live Items jar might not have yet.
  */
 public final class MineSkills {
-
-    public static final String BEDROCK_BORN = "BEDROCK_BORN";
-    public static final String WORK_SONG = "WORK_SONG";
-    public static final String GEODE_NOSE = "GEODE_NOSE";
-    public static final String UNION_CARD = "UNION_CARD";
-    public static final String SEAM_READER = "SEAM_READER";
-    public static final String DEPTH_GAUGE = "DEPTH_GAUGE";
-    public static final String CAVE_SENSE = "CAVE_SENSE";
-
-    private static final Map<String, AetherSkill.Flag> FLAGS = new ConcurrentHashMap<>();
-    private static final AetherSkill.Flag MISSING = AetherSkill.Flag.NONE;
 
     private MineSkills() {
     }
@@ -83,31 +69,22 @@ public final class MineSkills {
         }
     }
 
-    /** Equipped Mining flag, by name ({@link #WORK_SONG}, …). */
-    public static boolean has(Player player, String flagName) {
-        AetherSkill.Flag flag = flag(flagName);
-        if (flag == null || player == null) {
-            return false;
+    /** A Mining tree node's whole effect for this player, as the node shows it (20 for "20%"); 0 when not learned. */
+    public static double tree(Player player, String nodeId) {
+        if (player == null || nodeId == null) {
+            return 0.0d;
         }
         try {
             SkillService skills = skills();
-            return skills != null && skills.hasFlag(player, flag);
+            return skills == null ? 0.0d : skills.treeValue(player, nodeId);
         } catch (LinkageError ignored) {
-            return false;
+            return 0.0d;
         }
     }
 
-    /** Effect scale of the equipped skill carrying {@code flagName}; 0 when not equipped. */
-    public static double scale(Player player, String flagName) {
-        if (!has(player, flagName)) {
-            return 0.0d;
-        }
-        try {
-            SkillService skills = skills();
-            return skills == null ? 0.0d : skills.multiplier(player, flag(flagName));
-        } catch (LinkageError ignored) {
-            return 0.0d;
-        }
+    /** A percent node as a fraction (20% gives 0.20). */
+    public static double treeShare(Player player, String nodeId) {
+        return tree(player, nodeId) / 100.0d;
     }
 
     public static void coins(Player player, long amount) {
@@ -206,20 +183,6 @@ public final class MineSkills {
         } catch (LinkageError ignored) {
             return false;
         }
-    }
-
-    private static AetherSkill.Flag flag(String name) {
-        if (name == null) {
-            return null;
-        }
-        AetherSkill.Flag flag = FLAGS.computeIfAbsent(name.toUpperCase(Locale.ROOT), key -> {
-            try {
-                return AetherSkill.Flag.valueOf(key);
-            } catch (IllegalArgumentException | LinkageError missing) {
-                return MISSING;
-            }
-        });
-        return flag == MISSING ? null : flag;
     }
 
     private static CoinService coinService() {

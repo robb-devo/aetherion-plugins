@@ -42,14 +42,35 @@ public final class PickupDropsListener implements Listener {
         }
         List<ItemStack> drops = new ArrayList<>(event.getDrops());
         event.getDrops().clear();
+        boolean twice = !drops.isEmpty() && doubleLoot(killer, entity);
         for (ItemStack drop : drops) {
+            if (twice) {
+                InventoryDrops.give(killer, drop.clone());
+            }
             InventoryDrops.give(killer, drop);
+        }
+        if (twice) {
+            killer.playSound(killer.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP, 0.8f, 0.75f);
         }
         int exp = event.getDroppedExp();
         if (exp > 0) {
             killer.giveExp(exp);
             event.setDroppedExp(0);
         }
+    }
+
+    /** Double Loot (Combat tree): a plain monster's drops come twice; bosses, minions and pets never. */
+    private static boolean doubleLoot(Player killer, LivingEntity entity) {
+        if (!(entity instanceof org.bukkit.entity.Enemy)
+                || de.aetherion.core.AetherEntities.isBoss(entity)
+                || de.aetherion.core.AetherEntities.isBossMinion(entity)
+                || de.aetherion.core.AetherEntities.isSetMinion(entity)
+                || de.aetherion.core.AetherEntities.isPet(entity)) {
+            return false;
+        }
+        de.aetherion.items.AetherionItems plugin = de.aetherion.items.AetherionItems.getInstance();
+        de.aetherion.items.skill.SkillService skills = plugin == null ? null : plugin.getSkills();
+        return skills != null && skills.rollDoubleLoot(killer);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

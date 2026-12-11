@@ -9,6 +9,8 @@ import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.mining.HarvestRules;
 import de.aetherion.items.model.ItemCapability;
+import de.aetherion.items.skill.AetherSkill;
+import de.aetherion.items.skill.tree.TreeHooks;
 import de.aetherion.items.util.InventoryDrops;
 
 import org.bukkit.GameMode;
@@ -180,6 +182,9 @@ public class HarvestListener implements Listener {
         InventoryDrops.setDropAt(block.getLocation());
         try {
             payOut(player, block, material);
+            if (skills != null && oreLike(material) && TreeHooks.holdsTool(player, AetherSkill.Category.MINING)) {
+                treeOre(player, block, material, skills);
+            }
             if (de.aetherion.items.mining.OreTrollListener.canSpawnFrom(material, block.getLocation())) {
                 var items = de.aetherion.items.AetherionItems.getInstance();
                 if (items != null && items.getOreTrollListener() != null) {
@@ -190,6 +195,84 @@ public class HarvestListener implements Listener {
         } finally {
             InventoryDrops.clearDropAt();
         }
+    }
+
+    /** Players whose Vein Mining is breaking the touching ores right now (those breaks never vein again). */
+    private static final java.util.Set<java.util.UUID> VEINING = new java.util.HashSet<>();
+
+    /** An ore or a full mineral block (the isle's ore blocks): what the Mining tree's ore nodes count. */
+    private static boolean oreLike(Material material) {
+        return HarvestRules.ore(material) || HarvestRules.fullMineralBlock(material);
+    }
+
+    /**
+     * The Mining tree on a mined ore: a step toward Mining Burst, Double Ore (the whole payout once more), and Vein
+     * Mining (the next tick, the touching ores of the same kind break as if the player mined them, through every
+     * event, so drops, XP, contracts and the isle's refill all run as usual).
+     */
+    private void treeOre(Player player, Block block, Material material, de.aetherion.items.skill.SkillService skills) {
+        skills.noteOreMined(player);
+        if (skills.rollDoubleOre(player)) {
+            payOut(player, block, material, true);
+            player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_ITEM_PICKUP, 0.7f, 0.7f);
+        }
+        int extra = VEINING.contains(player.getUniqueId()) ? 0 : skills.veinExtra(player);
+        if (extra <= 0) {
+            return;
+        }
+        List<Block> vein = touching(block, material, extra);
+        if (vein.isEmpty()) {
+            return;
+        }
+        JavaPlugin plugin = JavaPlugin.getProvidingPlugin(HarvestListener.class);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            VEINING.add(player.getUniqueId());
+            try {
+                for (Block next : vein) {
+                    if (sameKind(next.getType(), material)) {
+                        player.breakBlock(next);
+                    }
+                }
+            } finally {
+                VEINING.remove(player.getUniqueId());
+            }
+        });
+    }
+
+    /** Up to {@code limit} blocks of the same ore kind touching {@code start} (edges and corners count), nearest first. */
+    private static List<Block> touching(Block start, Material kind, int limit) {
+        List<Block> found = new java.util.ArrayList<>();
+        java.util.ArrayDeque<Block> queue = new java.util.ArrayDeque<>();
+        java.util.Set<Block> seen = new java.util.HashSet<>();
+        queue.add(start);
+        seen.add(start);
+        while (!queue.isEmpty() && found.size() < limit) {
+            Block at = queue.poll();
+            for (int dx = -1; dx <= 1 && found.size() < limit; dx++) {
+                for (int dy = -1; dy <= 1 && found.size() < limit; dy++) {
+                    for (int dz = -1; dz <= 1 && found.size() < limit; dz++) {
+                        Block next = at.getRelative(dx, dy, dz);
+                        if (!seen.add(next) || !sameKind(next.getType(), kind)) {
+                            continue;
+                        }
+                        found.add(next);
+                        queue.add(next);
+                    }
+                }
+            }
+        }
+        return found;
+    }
+
+    /** Same ore kind: deepslate and plain ore of one mineral count as one. */
+    private static boolean sameKind(Material a, Material b) {
+        if (a == null || b == null || !oreLike(a)) {
+            return false;
+        }
+        return a == b || a.name().replace("DEEPSLATE_", "").equals(b.name().replace("DEEPSLATE_", ""));
     }
 
     /**
@@ -350,14 +433,24 @@ public class HarvestListener implements Listener {
     }
 
     private void payOut(Player player, Block block, Material material) {
+        payOut(player, block, material, false);
+    }
+
+    /**
+     * Pays a mined block out. {@code again} is Double Ore's second payout: the same drops with Fortune, but no isle
+     * bonus and no second Voided 455 roll.
+     */
+    private void payOut(Player player, Block block, Material material, boolean again) {
         // Ore-only Fortune from the Mining Eldervale loops (mastery, rhythm, rations, depth).
         double fortune = Math.max(0, equipmentStats.getStat(player, ItemCapability.FORTUNE))
                 + de.aetherion.items.mining.MineIsleHook.oreFortune(player, material, block.getLocation());
         if (material == Material.AMETHYST_CLUSTER) {
             giveFortuned(player, new ItemStack(Material.AMETHYST_CLUSTER), 0);
             giveFortuned(player, new ItemStack(Material.AMETHYST_SHARD, 4), fortune);
-            giveIsleBonus(player, new ItemStack(Material.AMETHYST_SHARD), material, block);
-            maybeDropVoided455(player, material);
+            if (!again) {
+                giveIsleBonus(player, new ItemStack(Material.AMETHYST_SHARD), material, block);
+                maybeDropVoided455(player, material);
+            }
             return;
         }
         if (HarvestRules.fullMineralBlock(material)) {
@@ -365,22 +458,30 @@ public class HarvestListener implements Listener {
             int amount = HarvestRules.fullBlockBaseAmount(material);
             if (resource != null && amount > 0) {
                 giveFortuned(player, new ItemStack(resource, amount), fortune);
-                giveIsleBonus(player, new ItemStack(resource), material, block);
+                if (!again) {
+                    giveIsleBonus(player, new ItemStack(resource), material, block);
+                }
             }
-            maybeDropVoided455(player, material);
+            if (!again) {
+                maybeDropVoided455(player, material);
+            }
             return;
         }
         // Copper/debris: 1 smelted drop per block (furnaces off). Extra only from Fortune.
         if (material == Material.COPPER_ORE || material == Material.DEEPSLATE_COPPER_ORE) {
             giveFortuned(player, new ItemStack(Material.COPPER_INGOT, 1), fortune);
-            giveIsleBonus(player, new ItemStack(Material.COPPER_INGOT), material, block);
-            maybeDropVoided455(player, material);
+            if (!again) {
+                giveIsleBonus(player, new ItemStack(Material.COPPER_INGOT), material, block);
+                maybeDropVoided455(player, material);
+            }
             return;
         }
         if (material == Material.ANCIENT_DEBRIS) {
             giveFortuned(player, new ItemStack(Material.NETHERITE_INGOT, 1), fortune);
-            giveIsleBonus(player, new ItemStack(Material.NETHERITE_INGOT), material, block);
-            maybeDropVoided455(player, material);
+            if (!again) {
+                giveIsleBonus(player, new ItemStack(Material.NETHERITE_INGOT), material, block);
+                maybeDropVoided455(player, material);
+            }
             return;
         }
         ItemStack tool = new ItemStack(HarvestRules.log(material) ? Material.NETHERITE_AXE : Material.NETHERITE_PICKAXE);
@@ -407,10 +508,12 @@ public class HarvestListener implements Listener {
             }
             giveFortuned(player, stack, fortune);
         }
-        if (primary != null) {
+        if (primary != null && !again) {
             giveIsleBonus(player, primary, material, block);
         }
-        maybeDropVoided455(player, material);
+        if (!again) {
+            maybeDropVoided455(player, material);
+        }
     }
 
     /**
@@ -558,7 +661,9 @@ public class HarvestListener implements Listener {
             vanilla = 0.00001f;
         }
         int vanillaTicks = Math.max(1, (int) Math.ceil(1.0f / vanilla));
-        double factor = vanillaTicks / 5.0;
+        // the Mining tree's speed (Faster Mining, Stone Breaker, Mining Burst) shortens the open mine's 5 ticks too
+        double desired = Math.max(1.0d, 5.0d / treeSpeed(player, block.getType()));
+        double factor = vanillaTicks / desired;
         attribute.addModifier(new AttributeModifier(
                 breakSpeedKey,
                 factor - 1.0,
@@ -573,7 +678,7 @@ public class HarvestListener implements Listener {
             return;
         }
         int desired = HarvestRules.canHarvest(material, miningPower)
-                ? HarvestRules.ticks(material, miningPower)
+                ? Math.max(1, (int) Math.round(HarvestRules.ticks(material, miningPower) / treeSpeed(player, material)))
                 : 400;
         float vanilla = block.getBreakSpeed(player);
         if (vanilla <= 0.00001f) {
@@ -586,6 +691,13 @@ public class HarvestListener implements Listener {
                 factor - 1.0,
                 AttributeModifier.Operation.ADD_SCALAR
         ));
+    }
+
+    /** The Mining tree's break speed for this block (1.0 without the nodes or without a pickaxe). */
+    private static double treeSpeed(Player player, Material material) {
+        var items = de.aetherion.items.AetherionItems.getInstance();
+        var skills = items == null ? null : items.getSkills();
+        return skills == null ? 1.0d : Math.max(1.0d, skills.miningSpeed(player, material));
     }
 
     private void clearBreakSpeed(Player player) {

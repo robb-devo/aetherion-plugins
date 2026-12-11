@@ -284,7 +284,7 @@ public final class MineIsle implements Listener, StatProvider {
         critters.onMined(player, ore, at, band);
         hazards.onMined(player, ore, at, band);
         if (band.bonusXp() > 0 && ore != IsleOre.STONE) {
-            MineSkills.bonus(player, (int) Math.round(band.bonusXp() * (1.0d + 0.5d * MineSkills.scale(player, MineSkills.DEPTH_GAUGE))));
+            MineSkills.bonus(player, band.bonusXp());
         }
     }
 
@@ -423,7 +423,7 @@ public final class MineIsle implements Listener, StatProvider {
             return 0.0d;
         }
         MineDistricts.Band band = districts.band(where);
-        double depth = band.fortune() * (1.0d + 0.5d * MineSkills.scale(player, MineSkills.DEPTH_GAUGE));
+        double depth = band.fortune();
         return mastery.oreFortune(player, ore)
                 + ledger.oreFortune(player, ore)
                 + rhythm.oreFortune(player)
@@ -489,14 +489,10 @@ public final class MineIsle implements Listener, StatProvider {
         }
     }
 
-    /** Crystal Find luck from depth (bands, Depth Gauge) and the Gloam Moth dust buff. */
+    /** Crystal Find luck from depth (bands) and the Gloam Moth dust buff. */
     double depthCrystalMultiplier(Player player, Location at) {
         MineDistricts.Band band = districts.band(at);
         double mult = band.crystalMult();
-        if (band.deep()) {
-            mult *= 1.0d + 0.1d * MineSkills.scale(player, MineSkills.DEPTH_GAUGE)
-                    + 0.05d * MineSkills.scale(player, MineSkills.CAVE_SENSE);
-        }
         if (profiles.of(player).gloamUntil > System.currentTimeMillis()) {
             mult *= 1.5d;
         }

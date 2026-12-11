@@ -250,7 +250,7 @@ public final class MineCompass {
     }
 
     private void depthCard(Player player, MineDistricts.Band band) {
-        double fortune = band.fortune() * (1.0d + 0.5d * MineSkills.scale(player, MineSkills.DEPTH_GAUGE));
+        double fortune = band.fortune();
         String extra = band == MineDistricts.Band.SURFACE
                 ? "§7Back in daylight."
                 : "§e+" + MineText.num(fortune) + " ore Fortune §8· §dCrystal Finds ×" + MineText.num(band.crystalMult())

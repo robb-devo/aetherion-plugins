@@ -5378,3 +5378,47 @@ the T2 list twice, the Ashen Katana with a page of its own), logical, clean, a b
 - **Test** `DevMenuStructureTest` (in the default suite): every page leads back to the dashboard, every hub lists all
   its pages, nothing is listed twice, every name fits its journal line, every reset asks first.
 
+## Skill trees instead of talent slots (2026-12-11, cloud session, branch `claude/skilltree-ui`, NOT live)
+
+Robb (2026-12-10/11): keep the Skyrim core (a skill levels by doing), one tree per skill, a point every few levels,
+the talent slots gone, a clearer Skills overview; "extrem clean", plain useful nodes (more stats, longer dodge, faster
+recharge, regeneration, mine faster, a double jump), no invented mechanics. Plan v3 (Claude Doc
+https://claude.ai/artifact/Y5q5RigFSZqWox3BjTnRax) approved 2026-12-11 20:23 CET with the six recommended decisions.
+Function built and unit-tested, not seen in a client. The look gets its own pass first (`docs/skilltree/HANDOFF.md`),
+then one live round together with the DEV menu (PR #398, which this branch sits on).
+- **Rules** (`skill/tree/SkillTrees`, `SkillTreesTest`): points 1 at level 1 + 1 per 3 levels (Lv 10: 4, 25: 9,
+  50: 17, 100: 34, 150: 51). Per tree the emblem (Lv 1) and four lanes with tiers II/III/IV/V at Lv 10/25/50/100,
+  every node 3 ranks: 17 x 3 = 51, a tree is full at Lv 150. A node needs a rank in the node to its left. Reset per
+  tree: the first free, then 25 coins per spent point (full tree 1,275). Every level also gives a small level bonus
+  (Fortune with the skill's tool for Mining/Foraging/Farming, Fish Catch, Combat damage 0.25 and Dungeon defence 0.2
+  per level).
+- **Nodes** (`TreeNode`, 102): ids are stored in `skills.yml` and looked up by id from the other plugins (never rename
+  one). Lanes: Mining Speed/Yield/Finds/Work, Combat Attack/Defense/Agility/Hunt, Foraging Chop/Yield/Air/Work,
+  Farming Harvest/Yield/Prize/Work, Fishing Catch/Reel/Luck/Work, Dungeon Bosses/Survive/Loot/Delve (the Dungeon tree
+  opens with the first dungeon). Values reach the code through `SkillService.treeValue/treeRank` and `getStat` (with
+  the place a stat counts); caps: Recharge 40 % (Combat + Dungeon), Lifesteal 10 %.
+- **Where nodes work**: Mining and its isle (`MineSkills`, gold spot, finds, Foreman contracts, Ore Sight glow),
+  Foraging (Heartwood, Lumber Board, wood cap, Crown Finds), Farming (Prize Crops by weight, shine, Golden Hour,
+  Harvest Orders with Order Pay, double/triple crops), Fishing (faster bites, Easy Catch = the whole bar green, Easier
+  Reeling, streak saver, double catch; Shoal Sight, rare/legendary bites and heavier fish on the Fishing Isle; Trophy
+  Pay), Combat and Dungeon stats and bursts, Dungeons (`SkillTreeBridge`, Chest Sight), Core (`BlockGlow`,
+  `FlightLease`, `InventoryVeil`; `ProgressAccess`, `CharacterStore` and the transfer snapshot carry the trees).
+- **Air lane** (`AirLane`): Double Jump at Foraging 10, Higher Jump, Speed, Triple Jump at 100. The jump key reaches the
+  server as a flight toggle, so flight is allowed as a key only (`FlightLease`: never stored, never carried to another
+  server); off on Morningbell, in dungeons, the Exile, boss fights and arenas, on jump pads and rides. Fall damage stays
+  vanilla (flight is taken away before the ground).
+- **Pages** (`SkillPages`, `SkillArt`; art from `tools/gen_skill_tree_art.py`: font `aetherion:skilltree`, fonts
+  `skt_<y>`, `skilltree-art.json`): Journal › Skills = the six skills down the left of a full-window page (chest +
+  inventory area, `InventoryVeil`), a click opens that tree in the same window, a click learns a node, two clicks
+  reset. The text shader lifts the pages' colours over vanilla's "Inventory" label (`gen_carrier.py`, block
+  `aetherion-pages`). Transitions: groundwork in `tools/tree_anim.py`, switched off (`WITH_ANIM`).
+- **Gone**: talent slots and presets, `SkillMenu`, `SkillOverviewGUI`, `SkillPresetsGUI`, `SkillFlavor`,
+  `TalentUnlocks`, the old talent effects (Steady Line, Tall Tales, Tide Reader, ...). Old talent data drops out of
+  `skills.yml` on the next save (pre-beta: no migration).
+- **Texts**: every talent line speaks of trees (Miss Ledger's lesson "Your First Skill Tree", Hilde's Combat node,
+  the Shaft Foreman's first Mining point, Journal, Handbook, Codex, Quests `de.yml`, the cockpit's command list).
+  Internal ids keep their old names (`Step.TALENT`, flag `strand_foreman_talent`, LangPack keys `foreman.talent_*`).
+- **Commands**: `/skills`, `/skills <skill>`; staff `setlevel`, `xp`, `learn`, `maxtree`, `cleartree`, `wipe`.
+  DEV › Player › Skills gets a tree row per skill through `TreeDevTools`.
+- **Checks**: `SkillTreesTest` and `SkillArtTest` (default suite), previews with `tools/render_title.py`, the real
+  1.21.1 client on GitHub: workflow `ui-probe.yml` (commit message with `[probe]`), see the HANDOFF.

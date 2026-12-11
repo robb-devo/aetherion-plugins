@@ -82,7 +82,8 @@ public final class CrownFinds implements Runnable {
             chance += 0.10d;
         }
         chance += profile.mark(Woodwright.CANOPY_EYE) * 0.012d;
-        chance *= 1.0d + 0.5d * ForageBridge.scale(player, ForageBridge.SAP_SENSE);
+        // Crown Finds (Foraging tree): +15/30/45% more often
+        chance *= 1.0d + ForageBridge.treeShare(player, "foraging_crown_finds");
         if (GroveMastery.findBoost(profile, ctx.wood())) {
             chance *= 1.5d;
         }
@@ -105,7 +106,7 @@ public final class CrownFinds implements Runnable {
             profile.addCharge(Woodwright.CHARGE_SHAKER, -1);
             ForageText.bar(player, "§e✦ Crown Shaker §7— something's loose up there…");
         }
-        double luck = ForageBridge.scale(player, ForageBridge.SAP_SENSE) + profile.mark(Woodwright.CANOPY_EYE) * 0.3d
+        double luck = profile.mark(Woodwright.CANOPY_EYE) * 0.3d
                 + (ctx.titan() ? 1.0d : 0.0d) + (ctx.perfect() ? 0.5d : 0.0d) + isle.events().gradeLuck();
         Find find = Find.of(grove == null ? ctx.wood() == null ? Grove.ELDERWOOD : ctx.wood().grove() : grove);
         drop(player, ForageItems.roll(find, rollGrade(luck)), ctx.crown(), ctx.anchor());

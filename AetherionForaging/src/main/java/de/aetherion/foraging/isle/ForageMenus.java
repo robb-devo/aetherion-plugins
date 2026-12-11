@@ -259,7 +259,7 @@ public final class ForageMenus implements Listener {
         WeatherKind weather = isle.weatherKind(player);
         lore.add("§7Weather here §f" + (weather == null ? "—" : ForageText.pretty(weather.name())));
         lore.add("");
-        lore.add("§8Skills: /skills foraging" + (ForageBridge.skillsInstalled() ? "" : " §8(Eldervale skills need the new Items jar)"));
+        lore.add("§8Skill tree: /skills foraging");
         return button(Material.BREWING_STAND, "§dActive now", lore.toArray(new String[0]));
     }
 
@@ -357,8 +357,9 @@ public final class ForageMenus implements Listener {
             }
             lore.add("");
             lore.add("§7Pays §6" + ForageText.coins(order.coins) + " coins §8· §2+" + order.standing + " Standing");
-            if (ForageBridge.has(player, ForageBridge.BOARD_RATES)) {
-                lore.add("§8(Board Rates adds on top)");
+            double boardPay = ForageBridge.tree(player, "foraging_board_pay");
+            if (boardPay > 0) {
+                lore.add("§8(Board Pay +" + Math.round(boardPay) + "% on top)");
             }
             lore.add("");
             lore.add(order.done() || order.kind == LumberBoard.Kind.LOGS || order.kind == LumberBoard.Kind.FIND
