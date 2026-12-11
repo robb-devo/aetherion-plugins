@@ -68,6 +68,14 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
         CreatureSpawnEvent.SpawnReason reason = event.getSpawnReason();
         boolean allowedExplicit = allowedExplicit(reason);
 
+        // 2026-12-11, Robb: no wild animals in a boss arena ("killt den vibe"); the Exile's ruins keep none at all.
+        // Bosses that are animals (McNugget) come in via CUSTOM and stay.
+        if (entity instanceof Animals && !allowedExplicit
+                && (de.aetherion.core.api.BossGrounds.contains(at) || world.getName().equalsIgnoreCase(ExileRifts.WORLD))) {
+            event.setCancelled(true);
+            return;
+        }
+
         // 2026-11-27: random land animals can be switched off (config world.natural-animals: false) once the pens
         // (AnimalPens) are built; pens are where leather and feathers come from then. Fish and squid stay natural,
         // islands are left alone (players breed their own there). Default on: nothing changes before the pens.
@@ -111,11 +119,34 @@ public final class NaturalSpawnGuard implements Listener, Runnable {
         }
         AreaService areas = plugin.getAreas();
         MobZoneService mobs = plugin.getMobZones();
+        cullBossGroundsAnimals();
         cullBorderlandsAnimals(areas, mobs);
         cullHostilesOutsideBorderlands(areas, mobs);
         cullTieredAnimalsOutsideBorderlands(areas, mobs);
         cullVanillaBats();
         cullCamels();
+    }
+
+    /** Wild animals standing in a boss arena (spawned before the rule, wandered in): gone. Pets, bosses, tamed stay. */
+    private void cullBossGroundsAnimals() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            World world = player.getWorld();
+            if (!applies(world)
+                    || !(de.aetherion.core.api.BossGrounds.contains(player.getLocation())
+                    || de.aetherion.core.api.BossGrounds.nearLiveBoss(player.getLocation(), 140.0)
+                    || world.getName().equalsIgnoreCase(ExileRifts.WORLD))) {
+                continue;
+            }
+            for (Entity entity : world.getNearbyEntities(player.getLocation(), 96, 64, 96, e -> e instanceof Animals)) {
+                if (!entity.isValid() || isPet(entity) || isProtectedEntity(entity)
+                        || (entity instanceof org.bukkit.entity.Tameable tame && tame.isTamed())
+                        || entity.customName() != null || !entity.getPassengers().isEmpty()
+                        || !de.aetherion.core.api.BossGrounds.contains(entity.getLocation())) {
+                    continue;
+                }
+                entity.remove();
+            }
+        }
     }
 
     /** Camels that were already out in the world before they were taken out (Robb, 2026-12-02): gone near players. */

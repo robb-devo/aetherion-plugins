@@ -39,10 +39,33 @@ public class ActivePetManager implements Listener {
     private final java.util.Set<UUID> hidden =
             ConcurrentHashMap.newKeySet();
 
+    /**
+     * Players whose companion rests because they stand in a boss arena (2026-12-11, Robb: pets and wildlife in the
+     * fight killed the vibe). Only those this guard hid are given back, so a film's own hide is never undone here.
+     */
+    private final java.util.Set<UUID> arenaHidden =
+            ConcurrentHashMap.newKeySet();
+
     public ActivePetManager(
             AetherMobs plugin
     ) {
         this.plugin = plugin;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::guardBossArenas, 40L, 10L);
+    }
+
+    private void guardBossArenas() {
+        for (Player player : plugin.getServer().getOnlinePlayers()) {
+            UUID id = player.getUniqueId();
+            boolean inArena = de.aetherion.core.api.BossGrounds.contains(player.getLocation());
+            if (inArena) {
+                if (!hidden.contains(id) && equippedOf(player) != null) {
+                    arenaHidden.add(id);
+                    hide(player, true);
+                }
+            } else if (arenaHidden.remove(id)) {
+                hide(player, false);
+            }
+        }
     }
 
     /** {@code hide}: the body goes and stays away until called with false, then it comes back as it was. */
@@ -605,6 +628,7 @@ public class ActivePetManager implements Listener {
         lastTeleportRefresh.remove(event.getPlayer().getUniqueId());
         // a film does not outlive the session: next time the pet is there again
         hidden.remove(event.getPlayer().getUniqueId());
+        arenaHidden.remove(event.getPlayer().getUniqueId());
     }
 
     private void restoreEquippedPet(

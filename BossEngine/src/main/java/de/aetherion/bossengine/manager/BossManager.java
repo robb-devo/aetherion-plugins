@@ -70,6 +70,7 @@ public class BossManager {
     private final Map<String, Object> spawnLocks = new ConcurrentHashMap<>();
     private final BossBarHud bossBars = new BossBarHud();
     private BukkitTask ticker;
+    private BukkitTask groundsTicker;
     private int uniquenessPulse;
 
     public BossManager(
@@ -89,6 +90,19 @@ public class BossManager {
     public void start() {
         int interval = Math.max(1, plugin.getConfig().getInt("tick-interval-ticks", 1));
         ticker = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, interval, interval);
+        // Where a boss stands right now: wild animals, wild pets and companion pets keep out of that bubble.
+        groundsTicker = plugin.getServer().getScheduler().runTaskTimer(plugin, this::publishGrounds, 20L, 20L);
+    }
+
+    private void publishGrounds() {
+        List<Location> standing = new ArrayList<>();
+        for (BossInstance instance : instances.values()) {
+            LivingEntity body = instance.getEntity();
+            if (body != null && body.isValid() && !body.isDead() && instance.occupiesSpawnSlot()) {
+                standing.add(body.getLocation());
+            }
+        }
+        de.aetherion.core.api.BossGrounds.publishLive(standing);
     }
 
     public void stop() {
@@ -96,6 +110,11 @@ public class BossManager {
             ticker.cancel();
             ticker = null;
         }
+        if (groundsTicker != null) {
+            groundsTicker.cancel();
+            groundsTicker = null;
+        }
+        de.aetherion.core.api.BossGrounds.publishLive(List.of());
         bossBars.hideAll();
         new ArrayList<>(instances.values()).forEach(instance ->
                 despawn(instance, BossDespawnEvent.Reason.PLUGIN_DISABLE, null)
