@@ -211,11 +211,45 @@ public final class ExileRoad {
                 return;
             }
         }
-        LullabyQuests.Step next = StoryFlow.nextOpen(qm, p);
-        Leg l = next == null ? null : leg(qm.getQuest(next.id()));
-        if (l != null && inside(p, l.boss) && StoryFlow.onExile(p)) {
-            start(p, qm, next.id());
+        // A boss felled while its quest was not running (another one was, or nobody had asked yet): the kill
+        // counts now, and the step is the turn-in.
+        for (Leg l : LEGS) {
+            Quest q = qm.getQuest(l.quest);
+            if (q != null && qm.getQuestState(p, q) == QuestState.AVAILABLE
+                    && StoryState.hasPlayerFlag(p, killedFlag(l.boss))) {
+                if (creditLate(p, qm, l, q)) {
+                    return;
+                }
+            }
         }
+        // Walked into a boss's circle with nothing running: that boss's step starts, in whatever order.
+        if (!StoryState.completed(qm, p, LullabyQuests.FERRY)) {
+            return;
+        }
+        for (Leg l : LEGS) {
+            Quest q = qm.getQuest(l.quest);
+            if (q != null && qm.getQuestState(p, q) == QuestState.AVAILABLE && inside(p, l.boss)) {
+                start(p, qm, l.quest);
+                return;
+            }
+        }
+    }
+
+    /** Seen kills of bosses whose quest was not running: kept until the quest can take them. */
+    private static String killedFlag(String boss) {
+        return "exile_killed_" + boss;
+    }
+
+    /** Starts the leg's quest and gives it the kill the player already made; true when the quest took it. */
+    private static boolean creditLate(Player p, QuestManager qm, Leg l, Quest q) {
+        if (!qm.startQuest(p, q)) {
+            return false;
+        }
+        for (de.aetherion.quests.model.Objective o : q.getObjectives()) {
+            qm.addProgress(p, q.getId(), o.getTarget(), Math.max(1, o.getAmount()));
+        }
+        announceKill(p, l);
+        return true;
     }
 
     private static void start(Player p, QuestManager qm, String questId) {
@@ -237,11 +271,31 @@ public final class ExileRoad {
         if (plugin == null) {
             return;
         }
+        QuestManager qm = plugin.getQuestManager();
+        Quest q = qm == null ? null : qm.getQuest(l.quest);
+        QuestState state = q == null ? null : qm.getQuestState(p, q);
+        if (state == QuestState.COMPLETED) {
+            return;
+        }
+        if (state == QuestState.AVAILABLE) {
+            // out of order (Robb 2026-12-11: free exploring): remember the kill, the quest takes it when it can
+            StoryState.setPlayerFlag(p, killedFlag(l.boss));
+            Bukkit.getScheduler().runTaskLater(plugin, () -> follow(p, qm), 150L);
+            return;
+        }
+        announceKill(p, l);
+    }
+
+    /** After the death scene: the plate, then the arrow to whoever wants to hear it. */
+    private static void announceKill(Player p, Leg l) {
+        AetherionQuests plugin = AetherionQuests.getInstance();
+        if (plugin == null) {
+            return;
+        }
         String turnIn = LullabyQuests.CAPTAIN.equals(l.quest) ? "exile_sentry"
                 : LullabyQuests.HEART.equals(l.quest) || LullabyQuests.DOLL.equals(l.quest) ? "exile_usher" : "exile_gardener";
         String who = "exile_sentry".equals(turnIn) ? "the Sentry at the Iron Ring"
                 : "exile_usher".equals(turnIn) ? "the Usher at the Little Theatre" : "the Gardener's Boy at the garden gate";
-        // after the death scene: the plate, then the arrow
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline()) {
                 return;

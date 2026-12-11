@@ -5318,5 +5318,9 @@ could be clicked away, and the red thread must be a help, not a hard gate. Quest
   the door. Nothing is locked: the gates were already open to everyone.
 - **Clicking talk away (`TalkUx.advance`).** On the Exile a page cannot be turned by a click until it has been up
   30 ticks + length/4 (cap 70), elsewhere unchanged (12 + length/5, cap 34).
-- Not done: out-of-order kills (e.g. Helios before the Captain) still earn no quest credit; the quest chain stays
-  Captain -> Heart -> Doll -> Seed.
+- **Any order (branch `claude/exile-any-order`).** The four bosses can be taken in any order once the crossing is
+  done: each giver (Ferryman, Orrin, Usher, Gardener's Boy) offers his own boss's quest when it is AVAILABLE
+  (`StoryFlow.ownExileOffer`), walking into a boss's circle with nothing running starts it
+  (`ExileRoad.follow`). A boss felled while its quest was not running sets player flag `exile_killed_<boss>`; when
+  nothing else runs, `follow` starts the quest and gives it the kill (then it is READY, arrow to the turn-in).
+  Quests are still one at a time, so the credit waits until the running one is done.
