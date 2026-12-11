@@ -176,7 +176,7 @@ public final class HeliosScript extends ActScript {
         if (t < 60 && t % Math.max(6, 16 - t / 6) == 0) {
             score.play(Sound.ENTITY_WARDEN_HEARTBEAT, 1.2f, 0.8f + t / 150f, true);
             star.crack(0.6f + 0.4f * HMath.window(t, 0, 60));
-            enc.camera().shakeAll(3, 2);
+            // (no camera shake on every heartbeat any more: the sound carries it)
         }
         if (t == 10) {
             enc.sky().to(SkyControl.NIGHT, 55f);
@@ -190,7 +190,7 @@ public final class HeliosScript extends ActScript {
             score.play(Sound.BLOCK_END_PORTAL_SPAWN, 1f, 0.6f);
             score.play(Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 0.5f);
             enc.camera().tint(Material.ORANGE_STAINED_GLASS, 3, 10);
-            enc.camera().shakeAll(20, 2);
+            enc.camera().shakeAll(8, 4);
         }
         if (t == 100) {
             enc.camera().flash(2, 10);
@@ -497,7 +497,67 @@ public final class HeliosScript extends ActScript {
             out.add(new Choice("cage", () -> new GeometryCage(this, null, 10), 3, 24, Attack.Family.SWEEP));
             out.add(new Choice("seismic", () -> new SeismicBomb(this, null, 4), 3, 22, Attack.Family.GROUND));
         }
+        if (!enc.config().b("helios.rotation.enabled", true)) {
+            return out;
+        }
+        // A fixed order per phase instead of a dice roll: the moves come round the same way every time, so the fight
+        // can be read and learned (Robb 2026-12-11: "völlig random ... 0 lesbar"). The head of the order is the only
+        // move on offer; it has no cooldown of its own (the order spaces the moves).
+        List<String> order = ROTATION.getOrDefault(phase, List.of());
+        if (!phase.equals(rotationPhase)) {
+            rotationPhase = phase;
+            rotation = 0;
+        }
+        for (int step = 0; step < order.size(); step++) {
+            String id = order.get((rotation + step) % order.size());
+            for (Choice c : out) {
+                if (c.id().equals(id)) {
+                    rotationSkip = step;
+                    rotationHead = id;
+                    return List.of(new Choice(c.id(), c.factory(), 1, 1, c.family()));
+                }
+            }
+        }
+        rotationHead = null;
         return out;
+    }
+
+    /** The order of the moves in each phase: every beam is followed by something on the ground, then the sky. */
+    private static final Map<String, List<String>> ROTATION = Map.of(
+            "korona", List.of("portals", "plasma", "flares", "wind", "portals", "flares", "plasma", "wind"),
+            "zerfall", List.of("meteors", "portals", "seismic", "cage", "plasma", "flares", "portals", "meteors", "seismic", "cage"),
+            "singularitaet", List.of("portals", "plasma", "meteors", "cage", "flares", "seismic"));
+    private String rotationPhase = "";
+    private String rotationHead;
+    private int rotation;
+    private int rotationSkip;
+
+    /** What each move asks of you, on the action bar the moment it starts. */
+    private static final Map<String, String> MOVE_HINT = Map.of(
+            "portals", "&eSun portals &8· &7step out of the amber lane",
+            "plasma", "&6Plasma rings &8· &7amber: jump · cyan: sneak · or run through the gap",
+            "flares", "&cSolar flares &8· &7leave the circle before it fills",
+            "wind", "&fSolar wind &8· &7stand behind a gold pylon",
+            "meteors", "&6Meteor rain &8· &7leave the red rings",
+            "cage", "&dLight cage &8· &7slip out through a face · bars: amber jump, cyan sneak",
+            "seismic", "&cSeismic bomb &8· &7jump when the wave reaches you");
+
+    @Override
+    public void start(Attack a, String id, int cooldownBeats) {
+        super.start(a, id, cooldownBeats);
+        if (a == null) {
+            return;
+        }
+        if (id != null && id.equals(rotationHead)) {
+            rotation += rotationSkip + 1;
+            rotationHead = null;
+        }
+        String hint = id == null ? null : MOVE_HINT.get(id);
+        if (hint != null && enc != null) {
+            for (Player p : enc.fighters()) {
+                ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, hint));
+            }
+        }
     }
 
     @Override

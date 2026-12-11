@@ -175,7 +175,46 @@ public final class ExileDoors implements Listener {
     /** Until when people falling out of the sky over the theatre are caught (Seraphine's stage comes down). */
     private volatile long saintWatchUntil;
 
+    /** The doors of the running exile host, for {@link #openFor} (the Usher opens the theatre for you). */
+    private static volatile ExileDoors current;
+    /** Items' modelled gates, or null (then the gate is the map's own and keeps the old beat). */
+    private static volatile ExileGateLook look;
+
+    /** Items registers its modelled gates here (null to drop them). */
+    public static void look(ExileGateLook gates) {
+        look = gates;
+    }
+
+    /**
+     * Lets {@code p} through gate {@code gateId} as if they had right-clicked it (an NPC opening it for them).
+     *
+     * @return false when there is no exile host here or no such gate
+     */
+    public static boolean openFor(Player p, String gateId) {
+        ExileDoors doors = current;
+        if (doors == null || doors.world == null || p == null || !p.getWorld().equals(doors.world)) {
+            return false;
+        }
+        for (Gate g : GATES) {
+            if (g.id().equals(gateId)) {
+                doors.pass(p, g);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The gate boxes (x1 y1 z1 x2 y2 z2) by id, for the modelled gates. */
+    public static java.util.Map<String, int[]> gateBoxes() {
+        java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
+        for (Gate g : GATES) {
+            out.put(g.id(), g.box().clone());
+        }
+        return out;
+    }
+
     public ExileDoors(AetherionCore plugin) {
+        current = this;
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "exile_door");
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
@@ -455,9 +494,6 @@ public final class ExileDoors implements Listener {
         entityClickAt.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
     }
 
-    /** The cast who stand near a gate: while one of them talks with the player, the gate waits. */
-    private static final List<String> GATE_CAST = List.of("exile_sentry", "exile_usher", "exile_gardener", "orrin");
-
     private boolean talkClick(Player p) {
         Long at = entityClickAt.get(p.getUniqueId());
         if (at != null && System.currentTimeMillis() - at < 700L) {
@@ -467,15 +503,9 @@ public final class ExileDoors implements Listener {
         if (talk == null) {
             return false;
         }
-        if (talk.recentlyPicked(p)) {
-            return true;
-        }
-        for (String id : GATE_CAST) {
-            if (talk.talkingWith(p, id) && talk.hasReplies(p, id)) {
-                return true;
-            }
-        }
-        return false;
+        // Only the press that picked a reply is swallowed. An open talk alone no longer holds the gate shut
+        // (Robb 2026-12-11: after asking the Usher, the theatre grille never opened while his replies hung there).
+        return talk.recentlyPicked(p);
     }
 
     private static Gate gateAt(Block b) {
@@ -495,7 +525,7 @@ public final class ExileDoors implements Listener {
         if (cool != null && now < cool) {
             return;
         }
-        gateCool.put(p.getUniqueId(), now + 1500L);
+        gateCool.put(p.getUniqueId(), now + 2500L);
         Location out = loc(g.outside());
         Location in = loc(g.inside());
         boolean goingIn = p.getLocation().distanceSquared(out) <= p.getLocation().distanceSquared(in);
@@ -511,16 +541,33 @@ public final class ExileDoors implements Listener {
         }
         int[] b = g.box();
         Location mid = new Location(world, (b[0] + b[3]) / 2.0 + 0.5, (b[1] + b[4]) / 2.0 + 0.5, (b[2] + b[5]) / 2.0 + 0.5);
-        Vfx.burst(mid, Color.fromRGB(0xE8D9A8), 1.2, 14);
-        p.playSound(mid, Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 0.9f, 0.6f);
-        p.playSound(mid, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.7f, 0.5f);
-        p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 30, 0, false, false, false));
+        ExileGateLook gates = look;
+        int open = -1;
+        if (gates != null) {
+            try {
+                open = gates.open(g.id());
+            } catch (RuntimeException ex) {
+                plugin.getLogger().warning("[ExileDoors] gate look '" + g.id() + "' failed: " + ex.getMessage());
+            }
+        }
+        if (open < 0) {
+            // the map's own gate: a puff, the old iron sounds, a dark blink over the jump
+            Vfx.burst(mid, Color.fromRGB(0xE8D9A8), 1.2, 14);
+            p.playSound(mid, Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 0.9f, 0.6f);
+            p.playSound(mid, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.7f, 0.5f);
+            p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 30, 0, false, false, false));
+        }
+        // a modelled gate is seen opening first (it plays its own sounds), then the step through
+        long wait = open < 0 ? 8L : Math.max(4L, Math.min(40L, open));
+        boolean modelled = open >= 0;
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) {
                 p.teleport(to);
-                p.playSound(to, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 0.7f, 0.6f);
+                if (!modelled) {
+                    p.playSound(to, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.BLOCKS, 0.7f, 0.6f);
+                }
             }
-        }, 8L);
+        }, wait);
     }
 
     // ------------------------------------------------------------------ rituals

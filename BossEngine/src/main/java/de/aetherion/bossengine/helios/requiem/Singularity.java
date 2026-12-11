@@ -218,10 +218,20 @@ final class Singularity {
         }
     }
 
+    /** Counts ticks between two tugs of the hole. */
+    private int tug;
+
+    /**
+     * The hole tugs, it does not hold. Every few ticks a player standing on the ground gets one short nudge toward
+     * the core (stronger close in, a third as strong on the slack beats 3-4); in between their own feet are theirs.
+     * Walking out always works, sprinting works fast, a jump is never cut short, sneaking digs in. Before
+     * (Robb 2026-12-11) the velocity was overwritten every tick with the pull added up to a cap: nobody got out.
+     */
     private void gravity() {
-        // The hole breathes with the bar: it hauls on beats 1-2 and slackens on 3-4. Run on the slack.
         boolean haul = enc.tempo().beatInBar() < 2;
-        double pull = enc.config().d("helios.singularity.pull", 0.045) * strength * (haul ? 1.0 : 0.3);
+        int every = Math.max(2, enc.config().i("helios.singularity.tug-every", 5));
+        boolean tugNow = ++tug % every == 0;
+        double base = enc.config().d("helios.singularity.tug", 0.13) * strength * (haul ? 1.0 : 0.35);
         double horizonPower = h.power("singularity.horizon", 30);
         for (Player p : enc.fighters()) {
             Vector3f f = stage.feet(p);
@@ -231,19 +241,15 @@ final class Singularity {
                 continue;
             }
             rel.div(dist);
-            double k = pull * HMath.clamp(20.0 / Math.max(1.0, dist), 0.35, 1.6);
-            if (p.isSneaking()) {
-                k *= 0.35;
+            if (tugNow && p.isOnGround()) {
+                double k = base * HMath.clamp(20.0 / Math.max(1.0, dist), 0.6, 1.5);
+                if (p.isSneaking()) {
+                    k *= 0.35;
+                }
+                // one short shove, a little sideways (the disk turns); the vertical stays the player's
+                Vector v = new Vector(rel.x * k - rel.z * k * 0.2, p.getVelocity().getY(), rel.z * k + rel.x * k * 0.2);
+                p.setVelocity(v);
             }
-            Vector swirl = new Vector(-rel.z, 0, rel.x).multiply(k * 0.25);
-            Vector v = p.getVelocity().add(new Vector(rel.x * k, 0, rel.z * k)).add(swirl);
-            // Never faster inward than a sprint can beat: skilled play escapes.
-            double inward = v.getX() * rel.x + v.getZ() * rel.z;
-            double cap = enc.config().d("helios.singularity.max-inward", 0.24);
-            if (inward > cap) {
-                v.subtract(new Vector(rel.x, 0, rel.z).multiply(inward - cap));
-            }
-            p.setVelocity(v);
             if (dist < horizon) {
                 enc.hit(p, horizonPower, "horizon", 16, null);
                 if (dist < 1.6f) {
@@ -272,9 +278,7 @@ final class Singularity {
             float dist = stage.feet(p).distance(CENTER);
             float near = HMath.clamp01(1f - dist / 16f);
             enc.camera().vignette(p, near * 0.45f);
-            if (dist < 6f) {
-                p.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 12, 0, false, false, false));
-            }
+            // (no slowness any more close in: the way out has to stay open)
         }
     }
 

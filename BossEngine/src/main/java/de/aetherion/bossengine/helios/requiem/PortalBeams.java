@@ -49,7 +49,8 @@ final class PortalBeams extends Attack {
     /** One portal: rim, face, orbiting shards, its birth point. */
     private final class Portal {
         final Vector3f c;
-        final Quaternionf q;
+        /** Turned once more at the summon, when the emitter takes aim at where its target stands now. */
+        Quaternionf q;
         final int pair;
         final Shapes.Ring rim;
         final Shapes.Ring inner;
@@ -257,15 +258,34 @@ final class PortalBeams extends Attack {
 
     /* ================================================================== geometry */
 
+    /** Who the floor beam hunts, the portal that fires it, the prism (odd counts), the lanes' offsets. */
+    private Player aimed;
+    private Portal emitterPortal;
+    private Vector3f emitterAt;
+    private Portal prismPortal;
+    private float sweepSign = 1f;
+    private final List<Integer> floorK = new ArrayList<>();
+
     private void build() {
         Vector3f heart = new Vector3f(h.rig().center);
         List<Player> f = enc.fighters();
-        Vector3f t1 = f.isEmpty() ? new Vector3f(0f, 0f, 18f) : stage.feet(f.get(ThreadLocalRandom.current().nextInt(f.size())));
-        Vector3f t2 = f.size() < 2 ? new Vector3f(t1).mul(-1f) : stage.feet(f.get(ThreadLocalRandom.current().nextInt(f.size())));
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        Player p1 = f.isEmpty() ? null : f.get(rnd.nextInt(f.size()));
+        Player p2 = p1;
+        if (f.size() >= 2) {
+            // two people: each chain of portals hunts one of them (it used to fall back to the mirror image of the
+            // first one when alone, which raked the far end of the arena: Robb 2026-12-11, "nie auf mich")
+            for (int tries = 0; tries < 8 && p2 == p1; tries++) {
+                p2 = f.get(rnd.nextInt(f.size()));
+            }
+        }
+        Vector3f t1 = p1 == null ? new Vector3f(0f, 0f, 18f) : stage.feet(p1);
+        Vector3f t2 = p2 == null ? new Vector3f(t1) : stage.feet(p2);
         t1.y = 0f;
         t2.y = 0f;
         boolean prism = count % 2 == 1;
         int pairs = count >= 4 ? 2 : 1;
+        aimed = pairs == 2 ? p2 : p1;
 
         float a1 = HMath.angleOf(t1.x, t1.z);
         Vector3f e1 = HMath.ring(6f, a1 + 0.9f, 2.5f).add(heart);
@@ -276,42 +296,100 @@ final class PortalBeams extends Attack {
 
         Vector3f x1 = HMath.ring(23f, a1 + HMath.PI * 0.65f, 13f);
         Vector3f aim1 = pairs == 2 ? HMath.ring(20f, a1 + HMath.PI * 1.25f, 14f) : new Vector3f(t1);
-        addPortal(x1, new Vector3f(aim1).sub(x1), 0);
+        Portal px1 = addPortal(x1, new Vector3f(aim1).sub(x1), 0);
         threads.add(new Flow(e1, x1, PAIR_GLASS[0], PAIR[0], PAIR_SOLID[0], stage.budget().scaled(6, 3)));
 
         Vector3f emitter = x1;
+        emitterPortal = px1;
         Vector3f dir = new Vector3f(aim1).sub(x1).normalize();
         Vector3f target = t1;
         if (pairs == 2) {
             Vector3f e2 = new Vector3f(dir).mul(11f).add(x1);
             Portal pe2 = addPortal(e2, new Vector3f(dir).negate(), 1);
             addSegment(x1, e2, pe2, false, null, null);
-            float a2 = HMath.angleOf(t2.x, t2.z);
+            // alone, the second chain comes round from another side instead of standing next to the first
+            float a2 = HMath.angleOf(t2.x, t2.z) + (p2 == p1 ? 1.4f : 0f);
             Vector3f x2 = HMath.ring(24f, a2 + HMath.PI * 0.55f, 14f);
-            addPortal(x2, new Vector3f(t2).sub(x2), 1);
+            emitterPortal = addPortal(x2, new Vector3f(t2).sub(x2), 1);
             threads.add(new Flow(e2, x2, PAIR_GLASS[1], PAIR[1], PAIR_SOLID[1], stage.budget().scaled(6, 3)));
             emitter = x2;
             dir = new Vector3f(t2).sub(x2).normalize();
             target = t2;
         }
+        emitterAt = emitter;
         Vector3f side = new Vector3f(-dir.z, 0f, dir.x).normalize();
-        float sweepDir = ThreadLocalRandom.current().nextBoolean() ? 1f : -1f;
+        sweepSign = rnd.nextBoolean() ? 1f : -1f;
         if (prism) {
             Vector3f pr = new Vector3f(dir).mul(9f).add(emitter);
-            Portal pp = addPortal(pr, new Vector3f(dir).negate(), -1);
-            addSegment(emitter, pr, pp, false, null, null);
+            prismPortal = addPortal(pr, new Vector3f(dir).negate(), -1);
+            addSegment(emitter, pr, prismPortal, false, null, null);
             for (int k = -1; k <= 1; k++) {
                 Vector3f aim = new Vector3f(target).add(new Vector3f(side).mul(k * 5.5f));
-                addFloor(pr, aim, side, sweepDir);
+                addFloor(pr, aim, side, sweepSign);
+                floorK.add(k);
             }
         } else {
-            addFloor(emitter, target, side, sweepDir);
+            addFloor(emitter, target, side, sweepSign);
+            floorK.add(0);
         }
         for (Segment s : segments) {
             s.beam = new Shapes.Beam(stage, g, Material.WHITE_CONCRETE, Material.YELLOW_STAINED_GLASS, WHITE);
             s.beam.hide(0);
             Vector3f to = s.floor ? s.laneA : s.b;
             paths.add(new Flow(s.a, to, Material.WHITE_STAINED_GLASS, WHITE, Material.WHITE_CONCRETE, stage.budget().scaled(4, 2)));
+        }
+    }
+
+    /**
+     * Right before the lanes are laid down: the emitter turns to where its target stands NOW and the lanes (and the
+     * prism) move under them. Then the telegraph holds still, so stepping out of the amber lane is the dodge.
+     */
+    private void reaim() {
+        List<Player> f = enc.fighters();
+        if (aimed == null || !aimed.isOnline() || !f.contains(aimed)) {
+            aimed = f.isEmpty() ? null : f.get(ThreadLocalRandom.current().nextInt(f.size()));
+        }
+        if (aimed == null || emitterPortal == null || emitterAt == null) {
+            return;
+        }
+        Vector3f target = stage.feet(aimed);
+        target.y = 0f;
+        Vector3f dir = new Vector3f(target).sub(emitterAt);
+        if (dir.lengthSquared() < 1.0e-4f) {
+            return;
+        }
+        dir.normalize();
+        emitterPortal.q = HMath.alignY(new Vector3f(dir));
+        Vector3f side = new Vector3f(-dir.z, 0f, dir.x);
+        if (side.lengthSquared() < 1.0e-4f) {
+            side.set(1f, 0f, 0f);
+        }
+        side.normalize();
+        if (prismPortal != null) {
+            prismPortal.c.set(new Vector3f(dir).mul(9f).add(emitterAt));
+            prismPortal.q = HMath.alignY(new Vector3f(dir).negate());
+        }
+        int lane = 0;
+        for (Segment s : segments) {
+            if (!s.floor || lane >= floorK.size()) {
+                continue;
+            }
+            Vector3f aim = new Vector3f(target).add(new Vector3f(side).mul(floorK.get(lane) * 5.5f));
+            s.laneA.set(new Vector3f(aim).sub(new Vector3f(side).mul(5.5f * sweepSign)));
+            s.laneB.set(new Vector3f(aim).add(new Vector3f(side).mul(5.5f * sweepSign)));
+            s.laneA.y = 0.05f;
+            s.laneB.y = 0.05f;
+            Vector3f back = new Vector3f(s.laneA).sub(s.laneB).normalize();
+            Vector3f perp = new Vector3f(-back.z, 0f, back.x);
+            for (int k = 0; k < 2; k++) {
+                int idx = lane * 2 + k;
+                if (idx < arrowEnds.size()) {
+                    float sgn = k == 0 ? -1f : 1f;
+                    arrowEnds.get(idx)[0].set(s.laneB);
+                    arrowEnds.get(idx)[1].set(new Vector3f(s.laneB).add(new Vector3f(back).mul(1.4f)).add(new Vector3f(perp).mul(sgn * 0.9f)));
+                }
+            }
+            lane++;
         }
     }
 
@@ -379,6 +457,7 @@ final class PortalBeams extends Attack {
 
         // CONSTELLATION: threads and paths flow; lanes and arrows lay down.
         if (t == summon) {
+            reaim();
             for (Flow f : threads) {
                 f.show(0.06f, 6);
             }

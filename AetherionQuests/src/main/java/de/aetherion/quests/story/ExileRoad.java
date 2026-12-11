@@ -153,9 +153,10 @@ public final class ExileRoad {
             case "orrin" -> LangPack.sayLines(p, "orrin.desk.how.lines", new String[] {
                     "The glass-folk walk the floor round my ring. Break them; one of them carries her light in a vial.",
                     "Hold the vial at the Star Ring and right-click. The ring takes you to her."});
-            case "exile_usher" -> LangPack.sayLines(p, "exile_usher.desk.how.lines", new String[] {
-                    "Inside, the extras still wait for the curtain. Send them off. One of them has the vial in a pocket.",
-                    "Then the music box on Elin's stage. Hold the vial, right-click. The show starts."});
+            case "exile_usher" -> LangPack.sayLines(p, "exile_usher.desk.how2.lines", new String[] {
+                    "The grille behind me lets you into the hall. Right-click it, or ask me and I open it for you.",
+                    "Inside, the extras still wait for the curtain. Put them down. One of them drops a vial.",
+                    "Take the vial to the music box on Elin's stage at the back. Hold it, right-click. Then Seraphine plays."});
             case "exile_gardener" -> LangPack.sayLines(p, "exile_gardener.desk.how.lines", new String[] {
                     "Through the gate, along the path, to the round garden with the hedge. Roots crawl up there all the time.",
                     "Cut them down. One of them brings up a vial from below. Take it to the Maw, hold it, right-click."});

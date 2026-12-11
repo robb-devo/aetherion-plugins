@@ -54,6 +54,7 @@ public final class Camera {
     }
 
     public void tick() {
+        now++;
         for (Iterator<Map.Entry<UUID, Shake>> it = shakes.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<UUID, Shake> e = it.next();
             Player p = Bukkit.getPlayer(e.getKey());
@@ -65,12 +66,32 @@ public final class Camera {
 
     /* ------------------------------------------------------------------ shake */
 
+    /**
+     * How much of every rumble is kept (Robb 2026-12-11: far too much shaking at the start and at the death). Each
+     * shake is cut to this share of its length, and one player's camera tilts at most once per {@link #MIN_GAP}
+     * ticks however many rumbles overlap.
+     */
+    static final float SHAKE_SCALE = 0.35f;
+    static final int MIN_GAP = 12;
+    private final Map<UUID, Integer> lastTilt = new HashMap<>();
+    private int now;
+
     /** Rumble for {@code ticks}: hurt tilts every {@code every} ticks, strongest at the start. */
     public void shake(Player p, int ticks, int every) {
         if (p == null) {
             return;
         }
-        shakes.put(p.getUniqueId(), new Shake(Math.max(1, ticks), Math.max(2, every)));
+        shakes.put(p.getUniqueId(), new Shake(Math.max(1, Math.round(ticks * SHAKE_SCALE)), Math.max(4, every)));
+    }
+
+    /** True (and remembered) when this player's camera may tilt now. */
+    private boolean mayTilt(Player p) {
+        Integer last = lastTilt.get(p.getUniqueId());
+        if (last != null && now - last < MIN_GAP) {
+            return false;
+        }
+        lastTilt.put(p.getUniqueId(), now);
+        return true;
     }
 
     public void shakeAll(int ticks, int every) {
@@ -92,12 +113,12 @@ public final class Camera {
     }
 
     public void kick(Player p) {
-        if (p != null && p.isOnline()) {
+        if (p != null && p.isOnline() && mayTilt(p)) {
             p.sendHurtAnimation(ThreadLocalRandom.current().nextFloat() * 360f);
         }
     }
 
-    private static final class Shake {
+    private final class Shake {
         private final int length;
         private final int every;
         private int t;
@@ -110,7 +131,7 @@ public final class Camera {
         boolean tick(Player p) {
             // Decaying schedule: the gaps widen as the rumble dies down.
             int gap = every + (int) (every * 1.5f * (t / (float) length));
-            if (t % Math.max(2, gap) == 0 && p.isOnline()) {
+            if (t % Math.max(2, gap) == 0 && p.isOnline() && mayTilt(p)) {
                 p.sendHurtAnimation(ThreadLocalRandom.current().nextFloat() * 360f);
             }
             t++;
@@ -264,6 +285,7 @@ public final class Camera {
             return;
         }
         shakes.remove(p.getUniqueId());
+        lastTilt.remove(p.getUniqueId());
         if (borders.remove(p.getUniqueId()) != null) {
             p.setWorldBorder(null);
         }
@@ -279,5 +301,6 @@ public final class Camera {
         }
         borders.clear();
         shakes.clear();
+        lastTilt.clear();
     }
 }

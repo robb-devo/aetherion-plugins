@@ -101,6 +101,7 @@ final class Supernova {
     private int skyBackAt = -1;
     private static final int[] STUTTER = {204, 216, 226, 234, 240, 245, 248};
     private final List<Display> fractures = new ArrayList<>();
+    private boolean afterglowGone;
     private final List<Quaternionf> fractureRot = new ArrayList<>();
 
     Supernova(HeliosScript h) {
@@ -160,9 +161,6 @@ final class Supernova {
         if (t == 200) {
             spawnNebula();
         }
-        if (t == 244) {
-            spawnFractures();
-        }
         if (t >= 190 && t < 250) {
             swell(HMath.window(t, 190, 250), t);
         }
@@ -221,7 +219,7 @@ final class Supernova {
     /* ================================================================== 70: collapse */
 
     private void spawnInflow() {
-        int n = stage.budget().scaled(16, 8);
+        int n = stage.budget().scaled(10, 6);
         for (int i = 0; i < n; i++) {
             Display d = g.block(Material.WHITE_CONCRETE.createBlockData(), WHITE, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
@@ -243,9 +241,6 @@ final class Supernova {
                 Vector3f to = new Vector3f(from).lerp(heart, 0.35f + 0.6f * e);
                 stage.push(inflow.get(i), HeliosStage.beam(from, to, 0.08f + 0.1f * e), HeliosStage.SMOOTH_2);
             }
-        }
-        if (t % 10 == 0) {
-            enc.camera().shakeAll(6 + (int) (10 * f), 3);
         }
     }
 
@@ -276,7 +271,7 @@ final class Supernova {
     }
 
     private void spawnRays() {
-        int n = stage.budget().scaled(16, 10);
+        int n = stage.budget().scaled(8, 5);
         for (int i = 0; i < n; i++) {
             Display d = g.block((i % 2 == 0 ? Material.WHITE_CONCRETE : Material.YELLOW_STAINED_GLASS).createBlockData(),
                     i % 2 == 0 ? GOLD : null, 15, true);
@@ -309,9 +304,6 @@ final class Supernova {
         }
         glowFloor(f);
         enc.camera().vignetteAll(0.15f + 0.6f * f);
-        if (t % 6 == 0) {
-            enc.camera().shakeAll(6, 2);
-        }
         if (t == 190) {
             enc.score().unmute();
             enc.score().play(Sound.BLOCK_END_PORTAL_SPAWN, 1.5f, 0.5f, true);
@@ -378,13 +370,10 @@ final class Supernova {
             score.play(Sound.ENTITY_WARDEN_SONIC_BOOM, 0.4f + 0.1f * k, 0.5f + 0.05f * k, true);
             score.play(Sound.BLOCK_BELL_RESONATE, 0.8f, 0.5f + 0.1f * (k - 3), true);
         }
-        enc.camera().shakeAll(6 + 2 * k, 2);
-        if (k >= STUTTER.length - 3) {
-            // The sky can't decide what time it is.
-            enc.sky().now(SkyControl.DUSK);
-            skyBackAt = t + 2;
-            enc.camera().flash(0, 2 + k / 2);
+        if (k >= STUTTER.length - 2) {
+            enc.camera().shakeAll(4, 4);
         }
+        // (the sky strobe and the flashes are gone: Robb 2026-12-11, far too many effects at the death)
     }
 
     /** Huge thin planes through the heart, hidden until the detonation: the sky cracking. */
@@ -433,8 +422,7 @@ final class Supernova {
             score.play(Sound.ENTITY_IRON_GOLEM_DEATH, 1f, 0.5f, true);
             score.play(Sound.ENTITY_ZOMBIE_BREAK_WOODEN_DOOR, 1f, 0.5f, true);
             score.play(Sound.ENTITY_GENERIC_EXPLODE, 1.6f, 0.75f, true);
-            enc.camera().flash(2, 10);
-            enc.camera().shakeAll(34, 2);
+            enc.camera().shakeAll(6, 4);
             fracture(2, 110f, 3);
             fracture(3, 80f, 2);
         }
@@ -454,7 +442,6 @@ final class Supernova {
             score.play(Sound.ENTITY_GENERIC_EXPLODE, 1.2f - 0.3f * k, 0.5f, true);
             score.play(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1f - 0.25f * k, 0.5f + 0.1f * k, true);
             score.play(Sound.BLOCK_DEEPSLATE_BRICKS_BREAK, 1f, 0.5f, true);
-            enc.camera().shakeAll(14 - 4 * k, 3);
         }
     }
 
@@ -474,9 +461,10 @@ final class Supernova {
     /* ================================================================== 250: detonation */
 
     private void spawnWaves() {
-        float[][] orient = {{0f, 0f}, {0f, 0f}, {0f, 0f}, {HMath.HALF_PI, 0f}, {HMath.HALF_PI, HMath.HALF_PI}, {0.5f, 0.8f}};
-        float[] ys = {-9.7f, -6f, 0f, 0f, 0f, 0f};
-        int segs = stage.budget().scaled(24, 14);
+        // three flat shock rings (the three upright ones are gone: fewer blocks in the air at the death)
+        float[][] orient = {{0f, 0f}, {0f, 0f}, {0f, 0f}};
+        float[] ys = {-9.7f, -6f, 0f};
+        int segs = stage.budget().scaled(16, 10);
         for (int i = 0; i < orient.length; i++) {
             Shapes.Ring r = new Shapes.Ring(stage, g, segs, i < 3 ? Material.WHITE_CONCRETE : Material.ORANGE_STAINED_GLASS,
                     i < 3 ? WHITE : null, 15, true);
@@ -488,7 +476,7 @@ final class Supernova {
     }
 
     private void spawnSphere() {
-        int n = stage.budget().scaled(24, 12);
+        int n = stage.budget().scaled(10, 6);
         Vector3f[] dirs = HMath.sphere(n);
         for (int i = 0; i < n; i++) {
             Display d = g.block(Material.WHITE_STAINED_GLASS.createBlockData(), null, 15, true);
@@ -496,7 +484,7 @@ final class Supernova {
             sphere.add(d);
             sphereDir.add(dirs[i]);
         }
-        int m = stage.budget().scaled(28, 12);
+        int m = stage.budget().scaled(10, 6);
         Material[] mats = {Material.SHROOMLIGHT, Material.MAGMA_BLOCK, Material.OCHRE_FROGLIGHT, Material.PEARLESCENT_FROGLIGHT, Material.GILDED_BLACKSTONE};
         Vector3f[] edirs = HMath.sphere(m);
         for (int i = 0; i < m; i++) {
@@ -508,12 +496,13 @@ final class Supernova {
     }
 
     private void spawnNebula() {
-        int n = stage.budget().scaled(14, 6);
+        int n = stage.budget().scaled(5, 3);
         for (int i = 0; i < n; i++) {
             Display d = g.block(NEBULA[i % NEBULA.length].createBlockData(), null, 15, true);
             stage.push(d, HeliosStage.gone(heart), 0);
             nebula.add(d);
-            nebulaAt.add(new Vector3f(heart).add(HMath.ring(8f + HMath.hash(i, 7) * 10f, i * 2.1f, (HMath.hash(i, 9) - 0.5f) * 10f)));
+            // high and far out: the veils never hang between the players and the vault's stairs
+            nebulaAt.add(new Vector3f(heart).add(HMath.ring(16f + HMath.hash(i, 7) * 8f, i * 2.1f, 6f + HMath.hash(i, 9) * 6f)));
         }
         for (int i = 0; i < pulsar.length; i++) {
             pulsar[i] = g.block((i == 0 ? Material.WHITE_CONCRETE : Material.WHITE_STAINED_GLASS).createBlockData(), i == 0 ? WHITE : null, 15, true);
@@ -532,9 +521,9 @@ final class Supernova {
         enc.sky().darken(false);
         enc.sky().fog(false);
         enc.sky().now(SkyControl.NOON);
-        enc.camera().flash(12, 40);
+        enc.camera().flash(6, 20);
         enc.camera().vignetteAll(0f);
-        enc.camera().shakeAll(40, 2);
+        enc.camera().shakeAll(10, 4);
         score.play(Sound.ENTITY_ENDER_DRAGON_DEATH, 1.2f, 0.5f, true);
         score.play(Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f, true);
         score.play(Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.65f, true);
@@ -613,7 +602,22 @@ final class Supernova {
             return;
         }
         float life = HMath.window(t, 265, END - 20);
-        float fade = 1f - HMath.smooth(HMath.window(t, 420, END - 20));
+        // gone before the vault has settled (t ~370), so the stairs and the chest are seen clearly
+        float fade = 1f - HMath.smooth(HMath.window(t, 300, 350));
+        if (fade <= 0f) {
+            if (!afterglowGone) {
+                afterglowGone = true;
+                for (Display d : nebula) {
+                    stage.push(d, HeliosStage.gone(heart), 4);
+                }
+                for (Display d : pulsar) {
+                    if (d != null) {
+                        stage.push(d, HeliosStage.gone(heart), 4);
+                    }
+                }
+            }
+            return;
+        }
         for (int i = 0; i < nebula.size(); i++) {
             Vector3f base = nebulaAt.get(i);
             Vector3f out = new Vector3f(base).sub(heart).mul(1f + life * 0.8f).add(heart);
@@ -628,7 +632,7 @@ final class Supernova {
             stage.push(pulsar[0], HeliosStage.cube(heart, 0.5f, new Quaternionf().rotateY(spin)), HeliosStage.SMOOTH_2);
         }
         Vector3f axis = new Vector3f((float) Math.cos(spin), 0.35f, (float) Math.sin(spin)).normalize();
-        float len = 18f * fade;
+        float len = 10f * fade;
         stage.push(pulsar[1], HeliosStage.beam(heart, new Vector3f(axis).mul(len).add(heart), 0.12f), HeliosStage.SMOOTH_2);
         stage.push(pulsar[2], HeliosStage.beam(heart, new Vector3f(axis).mul(-len).add(heart), 0.12f), HeliosStage.SMOOTH_2);
         if (t % 24 == 0 && t < 440) {
@@ -653,19 +657,13 @@ final class Supernova {
             int end = Math.min(rebuild.size(), rebuildCursor + per);
             List<ArenaLayout.Cell> batch = new ArrayList<>(rebuild.subList(rebuildCursor, end));
             arena.restore(batch);
-            // Rebuilt ground arrives glowing: it joins the light before the light draws back.
-            for (ArenaLayout.Cell c : batch) {
-                if (c.layer() == 0) {
-                    Material m = c.ring() == 0 ? Material.PEARLESCENT_FROGLIGHT : c.ring() == 1 ? Material.OCHRE_FROGLIGHT : Material.SHROOMLIGHT;
-                    arena.swap(c.dx(), c.dy(), c.dz(), m);
-                }
-            }
             rebuildCursor = end;
-            return;
         }
-        // Then the glow draws back inward, from the rim to the heart; the lights come back last.
+        // The glow draws back inward at the same time, from the rim to the heart, in about two seconds; the lights
+        // come back last. (The rebuilt ground no longer arrives glowing: the floor was one bright sheet while the
+        // vault built its stairs, Robb 2026-12-11.)
         if (glow != null && glowBack < glow.size()) {
-            int per = Math.max(30, glow.size() / 80 + 1);
+            int per = Math.max(30, glow.size() / 40 + 1);
             for (int i = 0; i < per && glowBack < glow.size(); i++, glowBack++) {
                 ArenaLayout.Cell c = glow.get(glow.size() - 1 - glowBack);
                 arena.clearTemp(c.dx(), c.dy(), c.dz());
