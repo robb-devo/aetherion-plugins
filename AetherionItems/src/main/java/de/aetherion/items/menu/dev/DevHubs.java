@@ -107,7 +107,7 @@ final class DevHubs {
             case WEAPONS -> List.of(
                     line(0, Cat.ITEMS, Material.WOODEN_SWORD, "Starter", "page:WEAPONS_STARTER",
                             "§7The first weapons: blades, rods, staffs."),
-                    line(1, Cat.ITEMS, Material.BOW, "Bows", "page:WEAPONS_BOWS", "§7Every bow."),
+                    line(1, Cat.ITEMS, Material.BOW, "Ranged", "page:WEAPONS_BOWS", "§7Every bow, and the Lullbreaker."),
                     line(2, Cat.ITEMS, Material.IRON_SWORD, "Swords", "page:WEAPONS_SWORDS",
                             "§7Progression swords and combat swords I to V."),
                     line(3, Cat.ITEMS, Material.NETHERITE_AXE, "Mainland", "page:WEAPONS_BORDERLANDS",

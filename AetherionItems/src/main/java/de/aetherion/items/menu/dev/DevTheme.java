@@ -69,7 +69,7 @@ final class DevTheme {
             case CAT_ITEMS -> new Info(Cat.ITEMS, null, Page.ROOT);
             case WEAPONS -> new Info(Cat.ITEMS, "Weapons", Page.CAT_ITEMS);
             case WEAPONS_STARTER -> new Info(Cat.ITEMS, "Starter", Page.WEAPONS);
-            case WEAPONS_BOWS -> new Info(Cat.ITEMS, "Bows", Page.WEAPONS);
+            case WEAPONS_BOWS -> new Info(Cat.ITEMS, "Ranged", Page.WEAPONS);
             case WEAPONS_SWORDS -> new Info(Cat.ITEMS, "Swords", Page.WEAPONS);
             case WEAPONS_BORDERLANDS -> new Info(Cat.ITEMS, "Mainland", Page.WEAPONS);
             case WEAPONS_EXILE -> new Info(Cat.ITEMS, "Exile", Page.WEAPONS);
