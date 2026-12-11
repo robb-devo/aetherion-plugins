@@ -9,6 +9,7 @@ import org.bukkit.SoundCategory;
 import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Zombie;
@@ -236,6 +237,14 @@ final class Graveyard implements Listener {
                 z.getEquipment().clear();
             }
             z.addScoreboardTag("morningbell_restless");
+            // the Restless Sleeper's own body (Items MonsterLooks): the plain zombie is never seen, not even rising
+            try {
+                if (de.aetherion.items.world.MonsterLooks.wouldDress(EntityType.ZOMBIE)) {
+                    de.aetherion.items.world.MonsterLooks.prepare(z);
+                }
+            } catch (LinkageError ignored) {
+                // an Items without monster bodies: it rises as it always did
+            }
         });
         if (!mob.isValid()) {
             return;
@@ -246,6 +255,13 @@ final class Graveyard implements Listener {
             mob.remove();
             built = false;
             return;
+        }
+        try {
+            if (mob.isInvisible()) {
+                de.aetherion.items.world.MonsterLooks.dressNamed(mob, "mob_restless_sleeper");
+            }
+        } catch (LinkageError ignored) {
+            mob.setInvisible(false);
         }
         owner.put(mob.getUniqueId(), player.getUniqueId());
         mobs.put(mob.getUniqueId(), mob);

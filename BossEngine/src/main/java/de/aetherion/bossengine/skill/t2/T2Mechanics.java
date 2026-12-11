@@ -345,10 +345,14 @@ public final class T2Mechanics {
             Location strike = pickBurrowStrike(instance, burrow, live);
             live.setGravity(true);
             instance.runInternalTeleport(() -> live.teleport(strike));
-            live.setInvisible(false);
+            // a boss in a modelled body stays unseen under it (its body comes up out of the ground with it)
+            if (!de.aetherion.bossengine.body.BossBody.unseen(live)) {
+                live.setInvisible(false);
+            }
             live.setInvulnerable(false);
             live.setCollidable(true);
-            live.setGlowing(instance.getTemplate() != null && instance.getTemplate().getOptions().isGlowing());
+            de.aetherion.bossengine.body.BossBody.glow(live,
+                    instance.getTemplate() != null && instance.getTemplate().getOptions().isGlowing());
             live.setVelocity(new Vector(0, 0.35, 0));
             if (live instanceof Mob mob) {
                 mob.setAI(true);

@@ -108,6 +108,36 @@ public final class BossSpawnAccessImpl implements BossSpawnAccess {
     }
 
     @Override
+    public boolean hasBody(String bodyId) {
+        return de.aetherion.bossengine.body.BossBodies.has(bodyId);
+    }
+
+    @Override
+    public org.bukkit.inventory.ItemStack bodyPart(String bodyId, String part) {
+        return de.aetherion.bossengine.body.BossBodies.part(bodyId, part);
+    }
+
+    @Override
+    public boolean wearsBody(org.bukkit.entity.Entity mob) {
+        return de.aetherion.bossengine.body.BossBody.unseen(mob);
+    }
+
+    @Override
+    public void burst(org.bukkit.entity.LivingEntity mob) {
+        de.aetherion.bossengine.body.Wardrobe.burst(mob);
+    }
+
+    @Override
+    public void undress(org.bukkit.entity.LivingEntity mob) {
+        de.aetherion.bossengine.body.Wardrobe.undress(mob);
+    }
+
+    @Override
+    public String wardrobe() {
+        return de.aetherion.bossengine.body.Wardrobe.stats();
+    }
+
+    @Override
     public String enterArena(Player player, String arena) {
         if (player == null || arena == null) {
             return "unsupported";

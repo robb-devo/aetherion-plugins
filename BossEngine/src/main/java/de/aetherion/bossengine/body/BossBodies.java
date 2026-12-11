@@ -118,6 +118,23 @@ public final class BossBodies {
         return enabled && id != null ? bodies.get(id.toLowerCase(Locale.ROOT)) : null;
     }
 
+    /**
+     * The item that shows one part of a body on its own ({@code mob_shot_stone}, {@code shot}): what a monster
+     * throws flies as that. Null when the catalog has no such body or part, or bodies are switched off.
+     */
+    public static ItemStack part(String id, String part) {
+        Spec spec = spec(id);
+        if (spec == null || part == null) {
+            return null;
+        }
+        for (PartSpec p : spec.parts()) {
+            if (p.name().equals(part)) {
+                return model(p.cmd());
+            }
+        }
+        return null;
+    }
+
     static ItemStack model(int cmd) {
         ItemStack stack = new ItemStack(material);
         ItemMeta meta = stack.getItemMeta();

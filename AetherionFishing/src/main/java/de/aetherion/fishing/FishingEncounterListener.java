@@ -117,7 +117,7 @@ public final class FishingEncounterListener implements Listener {
         UUID id = player.getUniqueId();
         surfacing.add(id);
         player.playSound(spot, Sound.ENTITY_DROWNED_AMBIENT_WATER, 0.8f, 0.7f);
-        player.sendMessage("§3The line's still pulling… §8something heavier is coming up.");
+        ActionBarLane.show(player, "§3The line's still pulling… §8something heavier is coming up.");
         for (long delay = 0L; delay < SURFACE_DELAY_TICKS; delay += 6L) {
             long at = delay;
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
@@ -238,6 +238,8 @@ public final class FishingEncounterListener implements Listener {
         if (type == null) {
             return;
         }
+        // what bites wears a body of its own (Dock Dredger, Current Wretch): unseen from its first tick
+        boolean bodied = de.aetherion.items.world.MonsterLooks.wouldDress(tier.type());
         LivingEntity entity = world.spawn(spot, type, CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
             spawned.getPersistentDataContainer().set(encounterKey, PersistentDataType.BYTE, (byte) 1);
             spawned.getPersistentDataContainer().set(tierKey, PersistentDataType.INTEGER, tier.band());
@@ -246,8 +248,16 @@ public final class FishingEncounterListener implements Listener {
             spawned.setRemoveWhenFarAway(false);
             spawned.setPersistent(true);
             spawned.setCanPickupItems(false);
+            if (bodied) {
+                de.aetherion.items.world.MonsterLooks.prepare(spawned);
+            }
         });
         tier.dress(entity);
+        if (bodied) {
+            de.aetherion.items.world.MonsterLooks.dress(entity, de.aetherion.items.world.MonsterLooks.bodyFor(tier.type(),
+                    tier.lootQuality() >= 3 ? de.aetherion.items.world.MonsterLooks.Place.SEA_DEEP
+                            : de.aetherion.items.world.MonsterLooks.Place.SEA, (byte) 0));
+        }
         forceAggro(entity, player);
         // Re-apply next tick — some AI clears target on first tick after spawn.
         plugin.getServer().getScheduler().runTask(plugin, () -> forceAggro(entity, player));
@@ -255,7 +265,7 @@ public final class FishingEncounterListener implements Listener {
         liveByPlayer.put(player.getUniqueId(), entity.getUniqueId());
         liveEncounters.add(entity.getUniqueId());
         aloneSince.remove(entity.getUniqueId());
-        player.sendMessage("§bSomething angry took the bait. " + tier.coloredName() + "§b.");
+        ActionBarLane.show(player, "§bSomething angry took the bait. " + tier.coloredName() + "§b.");
         player.playSound(player.getLocation(), Sound.ENTITY_DROWNED_AMBIENT, 0.7f, 0.85f);
         de.aetherion.core.api.Vfx.puff(spot.clone().add(0, 0.4, 0), Particle.SPLASH, 24, Math.max(0.35, 0.35), null);
         de.aetherion.core.api.Vfx.puff(spot, Particle.BUBBLE, 16, Math.max(0.25, 0.25), null);
@@ -314,7 +324,7 @@ public final class FishingEncounterListener implements Listener {
                 ItemStack diving = items.getCustomItem().fishing().randomDivingPiece();
                 if (diving != null) {
                     give(player, diving);
-                    player.sendMessage("§bThe deep coughed up diving gear.");
+                    ActionBarLane.show(player, "§bThe deep coughed up diving gear.");
                 }
             }
         }

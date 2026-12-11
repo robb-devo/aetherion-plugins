@@ -804,12 +804,19 @@ final class NuggetKit extends RiteKit {
      * next to a modelled boss; now each one is his own body at a chick's size, from the tick it is raised.
      */
     @Override
+    public boolean dressesMinions() {
+        return de.aetherion.bossengine.body.BossBodies.has("mcnugget");
+    }
+
+    @Override
     public void raised(LivingEntity minion) {
         if (brood.containsKey(minion.getUniqueId())) {
             return;
         }
         BossBody body = BossBody.dress(instance.getPlugin(), minion, "mcnugget");
         if (body == null) {
+            BossBody.forget(minion);
+            minion.setInvisible(false);
             return;         // no modelled bodies on this server: it stays the chicken it is
         }
         minion.setCustomNameVisible(false);

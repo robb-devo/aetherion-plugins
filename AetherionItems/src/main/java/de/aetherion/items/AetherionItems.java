@@ -422,6 +422,7 @@ public class AetherionItems extends JavaPlugin {
         new de.aetherion.items.item.ArmorLooks(this);
         loreLocaleListener = new de.aetherion.items.item.LoreLocaleListener(this, itemManager);
         startSafely("Wildlife looks", () -> de.aetherion.items.world.WildlifeLooks.register(this));
+        startSafely("Monster bodies", () -> de.aetherion.items.world.MonsterLooks.register(this));
         de.aetherion.items.world.BorderlandsLightPass.schedule(this);
     }
 

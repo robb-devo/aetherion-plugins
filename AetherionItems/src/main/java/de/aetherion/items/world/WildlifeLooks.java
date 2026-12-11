@@ -163,6 +163,17 @@ public final class WildlifeLooks implements Listener {
     }
 
     /** Ore troll HP nameplate — same TextDisplay style as wildlife. */
+    /** A new name on the mob's plate (a monster that got its own body is called by it), drawn at once. */
+    public static void retitle(LivingEntity entity, String title) {
+        if (entity == null || !entity.isValid() || title == null || title.isBlank()) {
+            return;
+        }
+        stampTitle(entity, title);
+        if (INSTANCE != null) {
+            INSTANCE.refreshLabel(entity);
+        }
+    }
+
     public static void attachOreTroll(LivingEntity entity) {
         if (INSTANCE == null || entity == null || !entity.isValid()) {
             return;
@@ -1113,7 +1124,10 @@ public final class WildlifeLooks implements Listener {
         }
         // Hilde's straw dummy is an unseen golem under block displays: showing it put the golem inside the dummy
         // (Robb 2026-12-04, twice).
-        if (!entity.getScoreboardTags().contains("aetherion_training_dummy")) {
+        // A monster (a shade, a minion) in a modelled body is unseen under it: showing it again was the plain mob
+        // that flashed up under every new monster until its body hid it again a second later (Robb 2026-12-11:
+        // "mobs teilweise immernoch kurz vanilla monster, erst dann unser monster").
+        if (!entity.getScoreboardTags().contains("aetherion_training_dummy") && !wearsBody(entity)) {
             entity.setInvisible(false);
         }
         if (hasTier(entity)
@@ -1128,6 +1142,19 @@ public final class WildlifeLooks implements Listener {
         }
         rememberTitle(entity);
         refreshLabel(entity);
+    }
+
+    /** True for a mob shown as a modelled body (MonsterLooks, BossEngine): it must stay unseen. */
+    static boolean wearsBody(LivingEntity entity) {
+        if (MonsterLooks.worn(entity) != null) {
+            return true;
+        }
+        try {
+            de.aetherion.core.api.BossSpawnAccess bosses = de.aetherion.core.api.AetherServices.bosses();
+            return bosses != null && bosses.wearsBody(entity);
+        } catch (RuntimeException | LinkageError ignored) {
+            return false;
+        }
     }
 
     private static boolean isHostileMob(LivingEntity entity) {

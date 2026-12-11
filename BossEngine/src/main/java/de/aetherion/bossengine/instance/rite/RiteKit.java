@@ -498,6 +498,11 @@ public abstract class RiteKit {
     public void raised(LivingEntity minion) {
     }
 
+    /** True when {@link #raised} gives every minion a modelled body: the engine hides them from their first tick. */
+    public boolean dressesMinions() {
+        return false;
+    }
+
     public void transitionStart(Location at) {
     }
 

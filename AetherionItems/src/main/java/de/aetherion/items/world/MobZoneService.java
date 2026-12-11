@@ -881,7 +881,20 @@ public class MobZoneService implements Runnable {
             if (type == null) {
                 continue;
             }
-            LivingEntity entity = (LivingEntity) world.spawnEntity(spot, type);
+            // A monster that wears a body of its own is unseen from its first tick (made so inside the spawn call,
+            // before it is sent to anybody) and gets its body once its tier is rolled: the plain mob never shows.
+            boolean bodied = MonsterLooks.wouldDress(type);
+            Class<? extends org.bukkit.entity.Entity> kind = type.getEntityClass();
+            org.bukkit.entity.Entity made = bodied && kind != null
+                    ? world.spawn(spot, kind, org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason.CUSTOM, e -> {
+                        if (e instanceof LivingEntity hidden) {
+                            MonsterLooks.prepare(hidden);
+                        }
+                    })
+                    : world.spawnEntity(spot, type);
+            if (!(made instanceof LivingEntity entity) || !made.isValid()) {
+                continue;
+            }
             decorate(entity, zone);
             if (borderlands) {
                 WildlifeLooks.disableSunBurn(entity);
@@ -889,6 +902,9 @@ public class MobZoneService implements Runnable {
             } else if (eldervale) {
                 WildlifeLooks.disableSunBurn(entity);
                 WildlifeLooks.applyEldervaleMiner(entity);
+            }
+            if (bodied) {
+                MonsterLooks.dressZone(entity, borderlands, eldervale);
             }
             spawned++;
         }
@@ -1214,6 +1230,9 @@ public class MobZoneService implements Runnable {
                 // Wrong lane tier → retag in place (T1 to altar, T2/T3 past it). Don't delete.
                 if (borderlands && mismatchedTier(living, at)) {
                     WildlifeLooks.applyBorderlandsTier(living, at);
+                    if (MonsterLooks.worn(living) != null) {
+                        MonsterLooks.dressZone(living, true, false);    // its new tier may wear another body
+                    }
                 }
                 if (eldervale && at.getY() > ELDERVALE_CEILING_Y) {
                     removeHostile(living);

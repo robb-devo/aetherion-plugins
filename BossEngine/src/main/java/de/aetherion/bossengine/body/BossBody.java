@@ -58,6 +58,15 @@ public final class BossBody {
      * look); the body it already has when it was dressed before.
      */
     public static BossBody dress(Plugin plugin, LivingEntity mob, String id) {
+        return dress(plugin, mob, id, 0f);
+    }
+
+    /**
+     * As {@link #dress(Plugin, LivingEntity, String)}, with the view range of its parts (a display's view range,
+     * times 64 blocks). The monsters of the world (Wardrobe) are seen nearer than a boss: there are many of them.
+     * 0 or less keeps a boss's own range.
+     */
+    public static BossBody dress(Plugin plugin, LivingEntity mob, String id, float viewRange) {
         if (plugin == null || mob == null || !mob.isValid()) {
             return null;
         }
@@ -74,6 +83,7 @@ public final class BossBody {
             return null;
         }
         BossBody body = new BossBody(plugin, mob, spec);
+        body.viewRange = viewRange;
         LIVE.put(mob.getUniqueId(), body);
         body.hideMob();
         body.build();
@@ -87,6 +97,13 @@ public final class BossBody {
         }
         LIVE.clear();
         UNSEEN.clear();
+    }
+
+    /** The mob is shown as itself again (its body was taken off for good, not burst): it may be seen and glow. */
+    public static void forget(Entity mob) {
+        if (mob != null) {
+            UNSEEN.remove(mob.getUniqueId());
+        }
     }
 
     /** True for a mob that is (or was) shown as a modelled body: nothing may make it visible or glowing again. */
@@ -192,6 +209,13 @@ public final class BossBody {
     private float sink;
     private boolean dirty = true;
     private final double templateScale;
+    /** The parts' view range (see {@link #dress(Plugin, LivingEntity, String, float)}); 0 = a boss's own. */
+    private float viewRange;
+    /**
+     * Every how many ticks the pose is sent: 2 for a fight (and for a monster somebody stands next to), more for a
+     * monster further off, 0 for one nobody is near (it follows its mob and keeps the pose it had).
+     */
+    private int every = 2;
 
     private BossBody(Plugin plugin, LivingEntity mob, BossBodies.Spec spec) {
         this.plugin = plugin;
@@ -363,6 +387,23 @@ public final class BossBody {
                 part.entity.setBrightness(on ? new Display.Brightness(15, 15) : null);
             }
         }
+    }
+
+    /**
+     * How much of this body is drawn from now on: every how many ticks the pose is sent (2 = as a boss, the
+     * least), or 0 for none at all (the body follows its mob and holds its pose). Set by whoever drives it.
+     */
+    public void detail(int everyTicks) {
+        int next = everyTicks <= 0 ? 0 : Math.max(2, everyTicks);
+        if (next != every) {
+            every = next;
+            dirty = true;
+        }
+    }
+
+    /** How many parts this body shows (one item display each, besides the anchor they ride). */
+    public int partCount() {
+        return parts.size();
     }
 
     /**
@@ -583,9 +624,13 @@ public final class BossBody {
             build();
         }
         follow(at);
+        if (every == 0) {
+            // nobody near: it goes where its mob goes and holds the pose it had (nothing else is sent)
+            return;
+        }
         boolean started = moves.pose();
-        if (started || dirty || age % 2 == 0) {
-            apply(started ? 2 : 3);
+        if (started || dirty || age % every == 0) {
+            apply(started ? 2 : every + 1);
             dirty = false;
         }
     }
@@ -659,7 +704,7 @@ public final class BossBody {
                 d.setInterpolationDelay(0);
                 d.setInterpolationDuration(0);
                 d.setTeleportDuration(2);
-                d.setViewRange(giant ? 2.4f : 1.4f);
+                d.setViewRange(viewRange > 0f ? viewRange : giant ? 2.4f : 1.4f);
                 if (part.bright || glowing) {
                     d.setBrightness(new Display.Brightness(15, 15));
                 }
@@ -676,6 +721,18 @@ public final class BossBody {
 
     /** The mob nobody is meant to see: invisible, bare, its hands shown empty; what its armour did stays. */
     private void hideMob() {
+        conceal(mob);
+    }
+
+    /**
+     * What {@link #dress} does to the mob, ahead of it: called in the spawn call's own function (before the mob is
+     * sent to anybody) for a mob that is dressed in the same tick, so no client ever sees the plain mob, its armour
+     * or what it holds for a moment (Robb 2026-12-11: "teilweise immernoch kurz vanilla monster").
+     */
+    public static void conceal(LivingEntity mob) {
+        if (mob == null) {
+            return;
+        }
         UNSEEN.add(mob.getUniqueId());
         mob.setInvisible(true);
         if (mob.isGlowing()) {
