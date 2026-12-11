@@ -5411,7 +5411,15 @@ then one live round together with the DEV menu (PR #398, which this branch sits 
   `skt_<y>`, `skilltree-art.json`): Journal › Skills = the six skills down the left of a full-window page (chest +
   inventory area, `InventoryVeil`), a click opens that tree in the same window, a click learns a node, two clicks
   reset. The text shader lifts the pages' colours over vanilla's "Inventory" label (`gen_carrier.py`, block
-  `aetherion-pages`). Transitions: groundwork in `tools/tree_anim.py`, switched off (`WITH_ANIM`).
+  `aetherion-pages`).
+- **Look (visual pass 2026-12-12, branch `claude/skilltree-visual`, NOT live, seen in the real 1.21.1 client through
+  the ui-probe)**: Journal parchment, ink seals whose ring turns gold a third per rank, the list as Journal lines with
+  the XP bar as each row's rule. Pages move (`tools/tree_anim.py`, `WITH_ANIM = True`, `SkillArt.Motion`): a glyph's
+  colour carries a role and the game tick its page was sent, the text shader fades, wipes, glides or pops it (list
+  in, list -> tree, tree -> list, node learned); newer clients see the last frame at once. Tooltips everywhere are
+  ink + brass (`tools/gen_tooltip.py`: block `aetherion-tooltip` in `rendertype_gui.vsh` for 1.21.1, sprites
+  `gui/sprites/tooltip/` for newer clients, copied by `build_served_pack.py`). A lesson's target row or node wears
+  the Journal's call ring. Details and what the client taught: `docs/skilltree/HANDOFF.md`, "The visual pass, state".
 - **Gone**: talent slots and presets, `SkillMenu`, `SkillOverviewGUI`, `SkillPresetsGUI`, `SkillFlavor`,
   `TalentUnlocks`, the old talent effects (Steady Line, Tall Tales, Tide Reader, ...). Old talent data drops out of
   `skills.yml` on the next save (pre-beta: no migration).

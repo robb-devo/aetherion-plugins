@@ -4,6 +4,10 @@ State 2026-12-11 (cloud session, Opus). Branch `claude/skilltree-ui`, draft PR (
 "Skill trees instead of talent slots"). It sits on top of `claude/devmenu-cleanup` (PR #398); both go live together in
 one round after the visual pass. **Nothing is live.**
 
+**The visual pass (2026-12-12, Robb's PC, branch `claude/skilltree-visual` = `claude/skilltree-ui` +
+`claude/devmenu-cleanup`)**: what is done and what it looks like is in "The visual pass, state" at the end; the
+sections before it describe the hand-over and still hold where that section does not say otherwise.
+
 The **function is done**: six trees (Mining, Combat, Foraging, Farming, Fishing, Dungeon) of 17 nodes each replace the
 talent slots, every node works in the game code, every place that talked about talents talks about trees now, the full
 build and the unit tests are green. Robb on the content (2026-12-11): "nahezu perfekt". On the look he is not 100 %
@@ -51,9 +55,10 @@ happy, so the **visual layer** gets its own pass: make it "brutal clean".
 | `AetherionItems/src/main/resources/skilltree-art.json` | Written by the generator (commit it) |
 | `AetherionItems/src/main/java/de/aetherion/items/skill/tree/SkillArt.java` | States to glyphs; change only when the generator gains a new kind of thing |
 | `AetherionItems/src/main/java/de/aetherion/items/skill/tree/SkillPages.java` | Tooltips (`rowTip`, `nodeTip`, `ranksLine`, `whereLine`, `reason`, `resetTip`) and the click sounds (`clickList`, `clickTree`, `clickReset`, `deny`). The click logic is function |
-| `AetherionItems/tools/gen_carrier.py` | Block `aetherion-pages` (the colour lift) and `WITH_ANIM` (transitions, False) |
-| `AetherionItems/tools/tree_anim.py` | Transition groundwork: roles (fade, glide, wipe, pop, ring, pulse) encoded in a glyph's colour + GameTime. Geometry still v2, no Java encoder yet |
-| `AetherionItems/tools/render_title.py` | Preview renderer (no client needed) |
+| `AetherionItems/tools/gen_carrier.py` | Block `aetherion-pages` (the colour lift) and `WITH_ANIM` (transitions, True since the visual pass) |
+| `AetherionItems/tools/tree_anim.py` | The transitions: roles (fade, glide, wipe, pop, ring, pulse) encoded in a glyph's colour + GameTime; the GLSL block and the same maths for previews; its numbers reach Java through `skilltree-art.json` (`anim`) |
+| `AetherionItems/tools/gen_tooltip.py` | The tooltip in Journal ink + brass: block `aetherion-tooltip` in `rendertype_gui.vsh` (1.21.1 draws tooltips as plain fills) and the sprites `gui/sprites/tooltip/` (1.21.2+) |
+| `AetherionItems/tools/render_title.py` | Preview renderer (no client needed); a fourth argument `0,0.1,0.2` draws a page at those seconds after it opened |
 | `.../skill/tree/OreSight.java`, `AetherionDungeons/.../instance/ChestSight.java`, `AetherionCore/.../api/BlockGlow.java` | Glow colours of Ore Sight and Chest Sight |
 | `SkillService.noteNode` / `noteBurst` | The feed note (HUD) when a node fires |
 | Journal + sub-menus | `AetherionItems/src/main/java/de/aetherion/items/menu/` (JournalMenu, JournalPage, ...), art in `AetherionItems/tools/gen_journal_art.py` and `gen_gui_chrome.py` |
@@ -67,6 +72,8 @@ Robb's approved content), `SkillTrees` (points, tiers, path, reset), `SkillServi
 the look needs a function change, keep it small and say so in the commit message.
 
 ## Open visual items, in this order
+
+(As handed over. Items 1 to 4 are done, see "The visual pass, state".)
 
 1. **The skills page and the six trees, brutal clean.** The approved v3 layout as mocks: `mocks/v3/` (skills page,
    Mining tree, the open transition as GIF and frames; drawn by `mocks/v3.py`). What the code draws today:
@@ -118,10 +125,11 @@ git ls-remote origin "refs/ui-out/*"     # which commits have output
 bash ci/ui-probe/fetch-out.sh <sha>      # -> build/ui-probe-out/<sha12>/build/ui-probe/ (pages/, probe.mp4, logs)
 ```
 
-`pages/` is what to look at. `frames/index.txt` lists the saved frames of the recording; `errors.txt` exists only when
-the run failed; `shader-lines.txt` holds shader complaints of the client. The transition test instead of the gallery:
-Actions › UI probe › Run workflow with `anim` (needs `WITH_ANIM = True`; it clicks through the list and two trees and
-judges by `frames/`).
+`pages/` is what to look at. `errors.txt` exists only when the run failed; `shader-lines.txt` holds shader complaints
+of the client. Since the visual pass there is one mode: the gallery also opens the pages named `move_*`
+(SkillArtTest `pagesMove`: a page with its transition, started at the tick it opens), and `frames/<index>_<name>.png`
+shows each of those transitions frame by frame (60 a second; all its frames in `frames/<index>_<name>/`, how much
+each changed in `frames/index.txt`). `tip_*` pages are shot with the mouse on a node, so the tooltip is in the picture.
 
 ## Rules for this pass
 
@@ -133,3 +141,30 @@ judges by `frames/`).
 - Never commit a private key, a host, a password or a port.
 - Unit tests that must stay green: `mvn -pl AetherionItems test` (includes SkillArtTest, SkillTreesTest,
   DevMenuStructureTest).
+
+## The visual pass, state (2026-12-12)
+
+Done and seen in the real 1.21.1 client (ui-probe runs of 77879f66, c8c6ce92, efe116ba; pictures in `client/`,
+previews in `built/`):
+
+1. **Skills page and the six trees.** One page of Journal parchment in the Journal's frame, nothing boxed. The list:
+   two groups (Gathering, Fighting), each skill's item in a tall rounded tablet at the left, name beside it, points
+   in amber, level at the right, and the rule under the row is its XP bar. A tree: the emblem far left on slot
+   (0, 5), a trunk, four lanes growing right. A node is an ink seal whose ring is cut in three; each rank turns a
+   third gold, rank 3 the whole seal. Values are round, abilities six-sided. What can be learned breathes in amber;
+   what is locked is pale. Back and reset are ink discs.
+2. **Transitions** (`tree_anim.py`, `SkillArt.Motion`, `SkillPages.Move`): the list's lines come in top to bottom;
+   list -> tree: the list fades, the skill's item flies from its row into the emblem, the trunk and the lanes grow
+   left to right, the words settle last (about 0.6 s); tree -> list: the tree folds back to the left, then the
+   list's lines come (0.4 s); learning a node: the seal pops and an amber ring flies off. A page that moved is drawn
+   again still after 5 minutes (the tick in the colour wraps after 20). Newer clients (ViaVersion) see every page
+   in its last frame at once.
+3. **Tooltips** everywhere: ink box, brass line (`gen_tooltip.py`). Text colours of the skill tooltips unchanged.
+4. **Lesson focus**: the row or node a lesson sends to wears the Journal's call ring (white-hot, violet glow,
+   breathing): `SkillPages.called`.
+
+What the client taught (keep in mind):
+- A bitmap provider whose **ascent is larger than its height** makes the client refuse the **whole font** (every
+  glyph a box). The generator and render_title.py now stop on it.
+- `fetch-out.sh` wants at least 12 characters of the sha. A run needs 5 to 6 minutes after the push.
+- The probe's log line reaches the driver 0.3 to 0.6 s after the page opened; the transition sheets allow for it.
