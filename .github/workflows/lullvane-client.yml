@@ -1,0 +1,119 @@
+name: Lullvane Client
+
+# Builds the Lullvane client mod (Fabric, Minecraft 1.21.1) in LullvaneClient/ and, when asked, starts the real game
+# under a virtual display and takes screenshots of the mod's screens. The cloud sessions cannot reach Mojang or the
+# Fabric maven, so this is where the mod is compiled and checked. Every successful build uploads the mod jar and a test
+# modpack (.mrpack with the mod inside, for the Modrinth App or Prism) as an artifact of the run.
+#   commit message contains [dump]  -> also writes the Minecraft API dump the mixins are checked against, and the
+#                                      compile classpath, so the session can type-check locally
+#   commit message contains [shots] -> also runs the game and uploads screenshots
+on:
+  push:
+    paths:
+      - LullvaneClient/**
+      - .github/workflows/lullvane-client.yml
+  pull_request:
+    paths:
+      - LullvaneClient/**
+      - .github/workflows/lullvane-client.yml
+
+concurrency:
+  group: lullvane-client-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: LullvaneClient
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.12.1"
+      - name: Newest versions for 1.21.1 (information only)
+        run: |
+          L=$(curl -fsS https://meta.fabricmc.net/v2/versions/loader/1.21.1 | jq -r '[.[] | select(.loader.stable == true)][0].loader.version' || echo '?')
+          F=$(curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -oE '[0-9.]+\+1\.21\.1' | sort -V | tail -1 || echo '?')
+          M=$(curl -fsS 'https://api.modrinth.com/v2/project/modmenu/version?game_versions=%5B%221.21.1%22%5D&loaders=%5B%22fabric%22%5D' | jq -r '.[0].version_number' || echo '?')
+          LOOM=$(curl -fsS https://maven.fabricmc.net/net/fabricmc/fabric-loom/maven-metadata.xml | grep -oE '<version>1\.[0-9]+\.[0-9]+</version>' | sed 's/<[^>]*>//g' | sort -V | tail -3 | tr '\n' ' ' || echo '?')
+          echo "::notice title=versions::loader=$L fabric_api=$F modmenu=$M loom=$LOOM"
+      - name: Build
+        id: build
+        run: |
+          set -o pipefail
+          gradle build --stacktrace --console=plain 2>&1 | tee gradle-build.log
+      - name: Test modpack with the mod inside (.mrpack)
+        if: steps.build.outcome == 'success'
+        run: |
+          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -1)
+          python3 ci/build_mrpack.py modpack "$JAR" "build/mrpack/Lullvane-test-${GITHUB_SHA:0:7}.mrpack"
+      - name: Upload the mod and the test modpack
+        if: steps.build.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: lullvane-client-${{ github.sha }}
+          path: |
+            LullvaneClient/build/libs/*.jar
+            LullvaneClient/build/mrpack/*.mrpack
+          retention-days: 30
+      - name: Report compile errors as annotations
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          python3 - <<'PY'
+          import re
+          log = open("gradle-build.log", encoding="utf-8", errors="replace").read().splitlines()
+          errs = []
+          for i, line in enumerate(log):
+              m = re.match(r"^(/.*?\.java):(\d+): error: (.*)$", line)
+              if m:
+                  ctx = " | ".join(l.strip() for l in log[i + 1:i + 3])
+                  errs.append((m.group(1), m.group(2), m.group(3) + " || " + ctx))
+          for f, l, msg in errs[:10]:
+              rel = f.split("/LullvaneClient/", 1)[-1]
+              print(f"::error file=LullvaneClient/{rel},line={l}::{msg[:900]}")
+          if not errs:
+              tail = " // ".join(x.strip() for x in log[-60:] if x.strip())[-3500:]
+              print(f"::error title=gradle tail::{tail}")
+          print(f"::notice title=errors::{len(errs)} compile errors")
+          PY
+      - name: Minecraft API dump and compile classpath
+        if: contains(github.event.head_commit.message, '[dump]')
+        run: |
+          bash ci/dump-api.sh
+          gradle exportCompileClasspath --console=plain -q
+          du -sh build/compile-cp
+      - name: Cache Minecraft for the screenshot run
+        if: contains(github.event.head_commit.message, '[shots]')
+        uses: actions/cache@v4
+        with:
+          path: ~/.lvmc
+          key: lvmc-1.21.1-${{ hashFiles('LullvaneClient/modpack/modrinth.index.json') }}
+          restore-keys: lvmc-1.21.1-
+      - name: Screenshots in the real game (modpack, virtual display)
+        if: contains(github.event.head_commit.message, '[shots]')
+        timeout-minutes: 35
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+          bash ci/shots.sh
+      - name: Hand the output to the session (encrypted throwaway ref)
+        # not for main: main is live, and no session is waiting for its output
+        if: always() && github.event_name == 'push' && github.ref != 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          OUT=""
+          [ -d build/api-dump ] && OUT="$OUT build/api-dump"
+          [ -d build/compile-cp ] && OUT="$OUT build/compile-cp"
+          [ -d build/shots ] && OUT="$OUT build/shots"
+          ls build/libs/*.jar >/dev/null 2>&1 && OUT="$OUT build/libs"
+          [ -f gradle-build.log ] && OUT="$OUT gradle-build.log"
+          bash ci/publish-out.sh $OUT

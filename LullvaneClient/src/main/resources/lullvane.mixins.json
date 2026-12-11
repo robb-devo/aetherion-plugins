@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.lullvane.client.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AbstractButtonMixin",
+    "ConnectScreenAccessor",
+    "ConnectScreenMixin",
+    "LoadingOverlayMixin",
+    "MinecraftMixin",
+    "NativeImageInvoker",
+    "PanoramaRendererMixin",
+    "ReceivingLevelScreenAccessor",
+    "ReceivingLevelScreenMixin",
+    "ScreenAccessor",
+    "ScreenMixin",
+    "ServerReconfigScreenMixin",
+    "TitleScreenAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

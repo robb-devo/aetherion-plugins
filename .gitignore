@@ -57,4 +57,9 @@ SamuraiBoss/*-ResourcePack.sha1
 /plugin.yml
 /de/
 __pycache__/
+
+# Lullvane client mod (Gradle)
+LullvaneClient/.gradle/
+LullvaneClient/run/
+LullvaneClient/gradle-build.log
 !AetherionHelm/cockpit/cockpit-pub.pem

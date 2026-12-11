@@ -1,0 +1,24 @@
+﻿Lullvane Mod Update 1.1.0
+=========================
+
+So geht's (dauert zehn Sekunden):
+
+1. Minecraft und das Lullvane-Profil schließen.
+2. Diese ZIP-Datei entpacken (Rechtsklick, "Alle extrahieren").
+3. Doppelklick auf "Update.bat".
+   Falls Windows nachfragt: "Weitere Informationen" und "Trotzdem ausführen".
+4. Spiel wie immer über die Modrinth App starten.
+
+Das tauscht nur die eine Mod-Datei aus. Deine Einstellungen, Shader, Tasten und
+die Server-Liste bleiben, wie sie sind. Du musst nichts neu installieren.
+
+Von Hand, falls du der Update.bat nicht traust:
+In der Modrinth App das Lullvane-Profil anklicken, oben auf das Ordner-Symbol,
+dort in den Ordner "mods". Die alte Datei "lullvane-client-1.0.0.jar" löschen
+und "lullvane-client-1.1.0.jar" aus dieser ZIP hineinlegen.
+
+Neu in 1.1.0:
+- Der Bildschirm beim Verbinden und der Bildschirm nach einem Verbindungsabbruch
+  sind jetzt im Lullvane-Stil, ohne graue Minecraft-Knöpfe.
+- Die Mod meldet dem Server deine Tastenbelegung. Hinweise im Spiel nennen damit
+  deine echten Tasten statt der Standard-Tasten.
