@@ -5247,5 +5247,19 @@ Exception's and the broker contract's. `BossWeaponStrike` gives each of the ten 
 jaw, a cut straight down).
 
 **Deploy:** served pack first (bodies, thrown models, gates, the ten weapons, gui_icons rows), then Core (all
-seven), Items + Quests (six MMO), BossEngine (hub, mmo-t/r/d/c), Fishing (mmo-r, mmo-c), Tutorial (mmo-t). The
-first start writes `exile-gates.yml` on mmo-c before the map's gates turn to barriers.
+seven), Items + Quests (six MMO), BossEngine (hub, mmo-t/r/d/c), Fishing (mmo-r, mmo-c), Tutorial (mmo-r, mmo-t).
+The first start writes `exile-gates.yml` on mmo-c before the map's gates turn to barriers. PR #389 rode along:
+`newer_clients.py` keeps the potion tint in the 1.21.4+ item definitions of the three bottles (the monsters'
+hidden flasks at 9100 gave them definitions of their own).
+
+**Live (round `monsterforge`, 2026-12-11 11:22-11:31 CET, from 9e40e4d6 = PR #389's merge; PC run, one scp + one
+ssh, bundle branch `claude/monsterforge-deploy`):** all seven OK, no rollback, no `!!`, all servers empty.
+SERVED PACK 3b2b9227 -> 94848328 (183 round files byte for byte, 154 of 154 rows, 5763 other files unchanged).
+Core 15a94c23 -> efefde8d (seven), Items 04e52957 -> 2decdd53 and Quests 0abaf1ef -> 46f26510 (six MMO),
+BossEngine 401438ec -> 852cce09 (mmo-c/r/t/d, hub), Fishing 2f9b668b -> 9626d2df (mmo-c/r), Tutorial
+7096ea8e -> 86afb68c (mmo-r/t). Proofs: `Monster bodies: on, 15 of 15 kinds` on mmo-c/r/t/d (mmo-i and mmo-m run
+no BossEngine: their monsters keep the old look), `Boss bodies: 38 modelled`, `Boss matter: 782 modelled pieces in
+7 sets`, `Exile gates: 4 of 4 modelled` (mmo-c), vial circles 4, story sites 105/594. Errors only the known
+Essentials version line (mmo-c/r/d). Backup `backups/monsterforge` (55 MB), rollback
+`staging/monsterforge/rollback.sh --all|--server <alias>|--pack` (the pack only with or after the backends). Not
+seen in a client yet.
