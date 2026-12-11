@@ -73,8 +73,8 @@ public final class BoosterSocketMenu implements Listener {
     private void openMenu(Player player) {
         Holder holder = new Holder();
         holder.german = de.aetherion.core.api.AetherServices.german(player);
-        int[] calls = calls(player, null);
-        holder.calls = java.util.Arrays.toString(calls);
+        java.util.SortedMap<Integer, Character> calls = calls(player, null);
+        holder.calls = calls.toString();
         Inventory inventory = Bukkit.createInventory(holder, SIZE, title(calls));
         holder.inventory = inventory;
         paint(holder);
@@ -231,12 +231,51 @@ public final class BoosterSocketMenu implements Listener {
      * call ring where it lies; once a piece is on the seal, the boosters that fit it wear the ring, and so does the
      * first free socket. Nothing to put in, no ring.
      */
-    private static final int MAX_CALLS = 3;
+    /*
+     * 2026-12-11 (Robb: "Rüstungen werden nicht gehighlighted wenn man im Amboss is. Nur Waffen. Tools auch nich.
+     * Evt jedem Art davon 1 Farbe geben? Und alle markieren?"): the ring used to stop after three pieces, hotbar
+     * first, so the weapons there took every ring. Now every piece that takes one of the carried boosters wears it,
+     * tinted by kind: weapons red, armour light blue, tools yellow; boosters and the free socket keep the violet ring.
+     */
+    /** The call ring glyphs (ChromePage.CALL: six chest rows, then the player's four rows). */
+    private static final char RING_FIRST = '\uE4C0';
+    private static final char RING_LAST = '\uE4C9';
+    static final char TINT_WEAPON = 'c';
+    static final char TINT_ARMOUR = 'b';
+    static final char TINT_TOOL = 'e';
+    static final char TINT_PLAIN = 'f';
 
-    private static net.kyori.adventure.text.Component title(int[] calls) {
+    private static net.kyori.adventure.text.Component title(java.util.SortedMap<Integer, Character> calls) {
         de.aetherion.items.util.ManagerChrome.Page page = de.aetherion.items.util.ManagerChrome.Page.ANVIL;
-        return calls.length == 0 ? de.aetherion.items.util.ManagerChrome.title(page)
-                : de.aetherion.items.util.ManagerChrome.title(page, null, null, null, calls);
+        if (calls.isEmpty()) {
+            return de.aetherion.items.util.ManagerChrome.title(page);
+        }
+        int[] slots = calls.keySet().stream().mapToInt(Integer::intValue).toArray();
+        net.kyori.adventure.text.Component plain = de.aetherion.items.util.ManagerChrome.title(page, null, null, null, slots);
+        net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer legacy =
+                net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection();
+        return legacy.deserialize(tint(legacy.serialize(plain), new java.util.ArrayList<>(calls.values())));
+    }
+
+    /**
+     * The rings come in the title in slot order, one glyph each: give each its colour and go back to white after it,
+     * so the plate letters that follow stay as they are.
+     */
+    static String tint(String title, List<Character> colours) {
+        StringBuilder out = new StringBuilder(title.length() + colours.size() * 4);
+        int next = 0;
+        for (int i = 0; i < title.length(); i++) {
+            char c = title.charAt(i);
+            if (c >= RING_FIRST && c <= RING_LAST && next < colours.size()) {
+                char colour = colours.get(next++);
+                if (colour != TINT_PLAIN) {
+                    out.append('\u00a7').append(colour).append(c).append('\u00a7').append(TINT_PLAIN);
+                    continue;
+                }
+            }
+            out.append(c);
+        }
+        return out.toString();
     }
 
     /** The ring moved (gear went on or off the seal, a booster went in): the title carries it, so it is re-sent. */
@@ -245,8 +284,8 @@ public final class BoosterSocketMenu implements Listener {
         if (!(view.getTopInventory().getHolder() instanceof Holder holder)) {
             return;
         }
-        int[] calls = calls(player, gear(holder));
-        String key = java.util.Arrays.toString(calls);
+        java.util.SortedMap<Integer, Character> calls = calls(player, gear(holder));
+        String key = calls.toString();
         if (key.equals(holder.calls)) {
             return;
         }
@@ -255,83 +294,88 @@ public final class BoosterSocketMenu implements Listener {
                 .serialize(title(calls)));
     }
 
-    private int[] calls(Player player, ItemStack gear) {
+    /** View slot -> ring colour: every piece in the pockets that takes a carried booster, or, with a piece on the
+     * seal, every booster that fits it plus the next free socket. */
+    private java.util.SortedMap<Integer, Character> calls(Player player, ItemStack gear) {
         org.bukkit.inventory.PlayerInventory pockets = player.getInventory();
+        java.util.SortedMap<Integer, Character> out = new java.util.TreeMap<>();
+        java.util.Set<BoosterType> carried = java.util.EnumSet.noneOf(BoosterType.class);
         java.util.List<Integer> boosters = new java.util.ArrayList<>();
         for (int i = 0; i < 36; i++) {
             ItemStack stack = pockets.getItem(i);
-            if (stack != null && !stack.getType().isAir() && items.getBoosterType(stack) != null) {
+            BoosterType type = stack == null || stack.getType().isAir() ? null : items.getBoosterType(stack);
+            if (type != null) {
                 boosters.add(i);
+                carried.add(type);
             }
         }
         if (boosters.isEmpty()) {
-            return new int[0];
+            return out;
         }
-        java.util.List<Integer> out = new java.util.ArrayList<>();
         if (gear == null) {
-            java.util.Set<BoosterType> carried = java.util.EnumSet.noneOf(BoosterType.class);
-            for (int i : boosters) {
-                carried.add(items.getBoosterType(pockets.getItem(i)));
-            }
-            // the piece the running task names ("set the booster into your pick") wears the ring alone; only when
-            // no task names one, or the player does not carry it, the first pieces that fit do
-            String wanted = wantedGear(player);
-            for (int pass = wanted == null ? 1 : 0; pass < 2 && out.isEmpty(); pass++) {
-                for (int i = 0; i < 36 && out.size() < MAX_CALLS; i++) {
-                    ItemStack stack = pockets.getItem(i);
-                    if (stack == null || stack.getType().isAir() || stack.getAmount() != 1 || items.getBoosterType(stack) != null) {
-                        continue;
-                    }
-                    if (pass == 0 && !named(stack, wanted)) {
-                        continue;
-                    }
-                    for (BoosterType type : carried) {
-                        if (de.aetherion.items.model.BoosterApplier.fits(items, stack, type)) {
-                            out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
-                            break;
-                        }
+            for (int i = 0; i < 36; i++) {
+                ItemStack stack = pockets.getItem(i);
+                if (stack == null || stack.getType().isAir() || stack.getAmount() != 1 || items.getBoosterType(stack) != null) {
+                    continue;
+                }
+                for (BoosterType type : carried) {
+                    if (BoosterApplier.fits(items, stack, type)) {
+                        put(out, de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i), kind(stack));
+                        break;
                     }
                 }
             }
-        } else {
-            boosters.sort(java.util.Comparator.comparingInt(i -> i < 9 ? i : i + 100));
-            for (int i : boosters) {
-                if (out.size() >= MAX_CALLS) {
-                    break;
-                }
-                if (de.aetherion.items.model.BoosterApplier.fits(items, gear, items.getBoosterType(pockets.getItem(i)))) {
-                    out.add(de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i));
-                }
-            }
-            if (!out.isEmpty()) {
-                int free = BoosterSockets.firstEmpty(BoosterSockets.read(items, gear));
-                if (free >= 0 && free < capacity(gear) && free < SOCKET_SLOTS.length) {
-                    out.add(SOCKET_SLOTS[free]);
-                }
+            return out;
+        }
+        boolean any = false;
+        for (int i : boosters) {
+            if (BoosterApplier.fits(items, gear, items.getBoosterType(pockets.getItem(i)))) {
+                put(out, de.aetherion.core.api.ChromePage.playerSlot(SIZE / 9, i), TINT_PLAIN);
+                any = true;
             }
         }
-        return out.stream().filter(slot -> slot >= 0).mapToInt(Integer::intValue).toArray();
-    }
-
-    /** The kind of gear the running task wants on the anvil ("pickaxe"), or null when no task names one. */
-    private static String wantedGear(Player player) {
-        try {
-            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
-            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests == null ? null : quests.journalCall(player);
-            if (call != null && "ANVIL".equalsIgnoreCase(call.tile()) && call.focus() != null && !call.focus().isBlank()) {
-                return call.focus().toLowerCase(java.util.Locale.ROOT);
+        if (any) {
+            int free = BoosterSockets.firstEmpty(BoosterSockets.read(items, gear));
+            if (free >= 0 && free < capacity(gear) && free < SOCKET_SLOTS.length) {
+                put(out, SOCKET_SLOTS[free], TINT_PLAIN);
             }
-        } catch (RuntimeException | LinkageError ignored) {
-            // no quests here: the plain rule
         }
-        return null;
+        return out;
     }
 
-    /** True when the item's id or material carries {@code kind} ("pickaxe": mining_pickaxe_2, IRON_PICKAXE). */
-    private boolean named(ItemStack stack, String kind) {
-        String id = items.getItemId(stack);
-        return id != null && id.toLowerCase(java.util.Locale.ROOT).contains(kind)
-                || stack.getType().name().toLowerCase(java.util.Locale.ROOT).contains(kind);
+    private static void put(java.util.SortedMap<Integer, Character> out, int slot, char colour) {
+        if (slot >= 0) {
+            out.put(slot, colour);
+        }
+    }
+
+    /** Ring colour of a piece: armour light blue, tools yellow, weapons red. */
+    private char kind(ItemStack stack) {
+        return tintFor(stack.getType().getEquipmentSlot(), items.getItemId(stack), items.getProfile(stack));
+    }
+
+    static char tintFor(org.bukkit.inventory.EquipmentSlot slot, String itemId,
+                        de.aetherion.items.model.ItemProfile profile) {
+        String label = de.aetherion.items.item.ItemSlotLabel.plain(itemId);
+        String word = label == null ? "" : label.toLowerCase(java.util.Locale.ROOT);
+        boolean armourWord = word.contains("helmet") || word.contains("chestplate") || word.contains("leggings")
+                || word.contains("boots");
+        if (armourWord || slot == org.bukkit.inventory.EquipmentSlot.CHEST || slot == org.bukkit.inventory.EquipmentSlot.LEGS
+                || slot == org.bukkit.inventory.EquipmentSlot.FEET) {
+            return TINT_ARMOUR;
+        }
+        if (profile != null && (profile.hasCapability(de.aetherion.items.model.ItemCapability.MINING_POWER)
+                || profile.hasCapability(de.aetherion.items.model.ItemCapability.FORTUNE)
+                || profile.hasCapability(de.aetherion.items.model.ItemCapability.HARVEST_SPREAD)
+                || profile.hasCapability(de.aetherion.items.model.ItemCapability.FISHING_SPEED)
+                || profile.hasCapability(de.aetherion.items.model.ItemCapability.FISHING_CATCH))) {
+            return TINT_TOOL;
+        }
+        if (word.contains("pickaxe") || word.contains("hoe") || word.contains("rod") || word.contains("gaff")
+                || word.contains("traversal")) {
+            return TINT_TOOL;
+        }
+        return TINT_WEAPON;
     }
 
     /** A click on the seal: the item goes back into the inventory (not onto the cursor). */
