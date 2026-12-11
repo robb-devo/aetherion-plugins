@@ -5298,6 +5298,14 @@ New paint helpers in `monsters.py`: `worn`, `settled` (ash, moss, barnacles on t
 `_lattice` (a net: texels cut out). Less speckle everywhere: the grain was what made them one family. Goes live with
 the served pack and the BossEngine jar (`boss-bodies.json`), nothing else.
 
+**Live 2026-12-11 15:06-15:11 CET, round `monsterlook`, all seven servers** (PR 393; built from 8f645aa3, so PR 392
+rift cores, PR 394 + 396 Exile talk and boss order, and PR 395 Exile bosses went live in the same round). Served pack
+94848328 -> 41aef1e3; BossEngine 852cce09 -> 4c1e1d61 (hub, mmo-t/r/d/c), Items 6b951d13 -> e5e5a8f7 and Quests
+46f26510 -> e4bc047d (six MMO backends). Proofs: Boss bodies 38, Monster bodies 15 of 15, no Aetherion errors, nobody
+online, no rollback. Servers restart at once after one chat line (no waiting for empty servers any more). Backup
+`backups/monsterlook`, rollback `staging/monsterlook/rollback.sh --all|--server <alias>|--pack`. Not seen in a client
+yet.
+
 ## Exile talk shortened, red thread as a help (2026-12-11, branch `claude/exile-short-talk`)
 
 Robb (Exile test, 2026-12-11): the Ferryman on arrival and the Sentry at the Iron Ring talked far too much, the dialog
