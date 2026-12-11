@@ -274,6 +274,9 @@ public final class CombatSystem {
     /** A hit stood (MeleeCadence#commit): the ring answers, red for a swing that came too early, gold for a clean one. */
     void ringHit(Player player, CombatState state, boolean timed, long tick) {
         if (!config.swingRing) {
+            if (timed) {
+                feedback.clean(player);
+            }
             return;
         }
         if (timed) {

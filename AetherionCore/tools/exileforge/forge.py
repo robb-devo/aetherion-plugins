@@ -24,13 +24,15 @@ import isles
 import lamps
 import palace
 import quay
+import ringway
 import terra
 
 import dress  # noqa: E402
 import decor  # noqa: E402  (the isle toolkit's, on the path since core was imported)
 
-PASSES = ["terra", "isles", "lamps", "court", "greens", "palace", "ironring", "quay", "dress"]
-ROUND1 = "greens"           # the first round ended here and went live: a patch holds what differs from that
+PASSES = ["terra", "isles", "lamps", "court", "greens", "palace", "ironring", "quay", "dress", "ringway"]
+ROUND1 = "greens"           # the first round ended here and went live
+LIVE = ["greens", "dress"]  # every round that went live ended at one of these: a patch holds what differs from the last
 
 
 def _save(w, out, name, extra):
@@ -126,8 +128,13 @@ def do_dress(w, extra, log):
     dress.build(w, log)
 
 
+def do_ringway(w, extra, log):
+    ringway.build(w, log)
+
+
 RUN = {"terra": do_terra, "isles": do_isles, "lamps": do_lamps, "court": do_court, "greens": do_greens,
-       "palace": do_palace, "ironring": do_ironring, "quay": do_quay, "dress": do_dress}
+       "palace": do_palace, "ironring": do_ironring, "quay": do_quay, "dress": do_dress,
+       "ringway": do_ringway}
 
 
 def preview(w, extra, folder):
@@ -176,15 +183,17 @@ def run(src, out, start=None, stop=None, export=False):
     first = PASSES.index(start) if start else 0
     last = PASSES.index(stop) if stop else len(PASSES) - 1
     extra = {}
-    one = PASSES.index(ROUND1)
-    if first > one:
-        _load(w, out, ROUND1)
+    # the last round that went live before the first pass of this run: its state is the live world
+    live = [n for n in LIVE if PASSES.index(n) < first]
+    if live:
+        base = live[-1]
+        _load(w, out, base)
         _live(w)
-        if first - 1 > one:
+        if first - 1 > PASSES.index(base):
             extra = _load(w, out, PASSES[first - 1])
         else:
-            extra = _load_extra(out, ROUND1)
-        log("picked up after %s" % PASSES[first - 1])
+            extra = _load_extra(out, base)
+        log("picked up after %s (live: %s)" % (PASSES[first - 1], base))
     elif first > 0:
         extra = _load(w, out, PASSES[first - 1])
         log("picked up after %s" % PASSES[first - 1])
@@ -192,12 +201,12 @@ def run(src, out, start=None, stop=None, export=False):
         RUN[name](w, extra, log)
         _save(w, out, name, extra)
         log("pass %s done" % name)
-        if name == ROUND1:
+        if name in LIVE and name != PASSES[last]:
             _live(w)
     w.thaw_changed()
     w.finalize()
     log("finalized; %d cells changed since the survey%s" % (int(w.changed().sum()), "" if w.base is None else
-        ", %d since the first round" % int((w.blocks != w.base).sum())))
+        ", %d since the last round that went live" % int((w.blocks != w.base).sum())))
     # a lamp post of the first round that stood where the second round built is gone with what stood there
     for key in ("posts", "court_posts"):
         extra[key] = [p for p in extra.get(key, []) if not kit.dropped(w, p[0], p[1], p[2])]

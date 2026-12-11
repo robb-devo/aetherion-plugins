@@ -263,7 +263,7 @@ def main():
     for char, name, fn in GLYPHS:
         fn().save(os.path.join(TEX, name + ".png"))
         providers.append({"type": "bitmap", "file": "aetherion:font/combat/%s.png" % name,
-                          "ascent": 32, "height": 64, "chars": [char]})
+                          "ascent": 7, "height": 14, "chars": [char]})
     with open(os.path.join(ROOT, "font", "combat.json"), "w", encoding="utf-8") as f:
         json.dump({"providers": providers}, f, indent=2)
     print("wrote", len(GLYPHS), "glyphs")

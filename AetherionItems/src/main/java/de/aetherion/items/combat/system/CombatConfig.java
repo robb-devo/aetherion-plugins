@@ -160,7 +160,9 @@ public final class CombatConfig {
         ConfigurationSection m = section(y, "melee");
         melee = m.getBoolean("enabled", true);
         timedCharge = clamp(m.getDouble("timed-charge", 0.9), 0.1, 1.0);
-        swingRing = m.getBoolean("swing-ring", true);
+        // the swing ring on the HUD is gone (Robb 2026-12-10: the game's attack indicator, redrawn in the pack, shows the
+        // charge; "aktuell hat man beides"). A new key, so an old "swing-ring: true" in a live file does not bring it back.
+        swingRing = m.getBoolean("swing-ring-hud", false);
         lightFloor = clamp(m.getDouble("light-floor", 0.2), 0.0, 1.0);
         aerialMult = Math.max(1.0, m.getDouble("aerial-mult", 1.25));
         comboWindow = Math.max(1, m.getInt("combo-window-ticks", 34));

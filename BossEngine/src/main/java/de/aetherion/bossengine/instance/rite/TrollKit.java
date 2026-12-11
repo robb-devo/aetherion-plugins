@@ -84,7 +84,7 @@ final class TrollKit extends RiteKit {
     /** He is heavy and he knows it: a third more time between his leaps than his file gives him. */
     @Override
     public double pace() {
-        return 1.3;
+        return 1.5;
     }
 
     /* ================================================================== coins */

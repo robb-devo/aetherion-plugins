@@ -454,6 +454,30 @@ progress:
   return_to: "Zurück zu {0}"
   obtain_vial: "Hol ein Spirit-Fläschchen"
   spawn_boss: "Beschwöre einen Boss"
+  exile:
+    road:
+      talk:
+        hollow_sun: "§eSprich mit dem Wachposten am Eisenring"
+      door:
+        hollow_sun: "§eDurch den Eisenring · Rechtsklick aufs Gitter"
+        helios: "§eDurch die Tür des Observatoriums · Rechtsklick"
+        hanging_saint: "§eDurch das Gitter des Theaters · Rechtsklick"
+        world_eater: "§eDurch das Gartentor · Rechtsklick"
+      door_vial:
+        hollow_sun: "§eDurch den Eisenring · dann zu Caedmons Schwert"
+        helios: "§eDurch die Tür des Observatoriums · dann zum Sternenring"
+        hanging_saint: "§eDurch das Gitter des Theaters · dann zur Spieluhr"
+        world_eater: "§eDurch das Gartentor · dann zum Schlund"
+      site:
+        hollow_sun: "§aHalt die Phiole an Caedmons Schwert · Rechtsklick"
+        helios: "§aHalt die Phiole an den Sternenring · Rechtsklick"
+        hanging_saint: "§aHalt die Phiole an die Spieluhr · Rechtsklick"
+        world_eater: "§aHalt die Phiole an den Schlund · Rechtsklick"
+      circle:
+        hollow_sun: "§cBesiege die Schatten im Krater · einer lässt die Phiole fallen"
+        helios: "§cBesiege die Schatten am Observatorium · einer lässt die Phiole fallen"
+        hanging_saint: "§cBesiege die Schatten im Theatersaal · einer lässt die Phiole fallen"
+        world_eater: "§cBesiege die Schatten im runden Garten · einer lässt die Phiole fallen"
 
 msg:
   story:
@@ -1963,6 +1987,12 @@ talk:
     desk:
       open: "Orrin. Hofingenieur. Der Stern ist mit meinem Ruhestand nicht einverstanden."
       open_warned: "Der Ring ist offen für dich. Mir wär's anders lieber."
+      how:
+        label: "Was soll ich tun?"
+        echo: "Was muss ich hier tun?"
+        lines:
+          - "Das Glasvolk läuft um meinen Ring. Zerbrich es; einer trägt ihr Licht in einer Phiole."
+          - "Halt die Phiole an den Sternenring und Rechtsklick. Der Ring bringt dich zu ihr."
       helios:
         label: "Was ist Helios?"
         echo: "Was ist Helios?"
@@ -2014,6 +2044,14 @@ talk:
   exile_sentry:
     desk:
       open: "Hier kommt keiner durch. Befehl vom Hauptmann."
+      open2: "Hier kommt keiner durch. Befehl vom Hauptmann. ...Außer du willst ihn erlösen. Frag mich, wie."
+      how:
+        label: "Was soll ich tun?"
+        echo: "Was muss ich hier tun?"
+        lines:
+          - "Durchs Gitter, runter in den Krater. Die Sonnengarde steht noch um sein Schwert, was von ihr übrig ist."
+          - "Leg sie um. Früher oder später lässt einer eine Phiole mit seiner Glut fallen."
+          - "Halt sie ans Schwert und Rechtsklick. Dann wacht er auf. Dann wünschst du dir, er hätte es nicht."
       who:
         label: "Wer ist da drin?"
         echo: "Wer ist hinter dem Ring?"
@@ -2035,6 +2073,12 @@ talk:
   exile_usher:
     desk:
       open: "Karten? Karten hat keiner mehr."
+      how:
+        label: "Was soll ich tun?"
+        echo: "Was muss ich hier tun?"
+        lines:
+          - "Drinnen warten die Statisten noch auf den Vorhang. Schick sie weg. Einer hat die Phiole in der Tasche."
+          - "Dann die Spieluhr auf Elins Bühne. Phiole halten, Rechtsklick. Die Vorstellung beginnt."
       playing:
         label: "Was wird gespielt?"
         echo: "Was wird heute gespielt?"
@@ -2055,6 +2099,12 @@ talk:
   exile_gardener:
     desk:
       open: "Nicht auf die Beete treten. Da wird er sauer."
+      how:
+        label: "Was soll ich tun?"
+        echo: "Was muss ich hier tun?"
+        lines:
+          - "Durchs Tor, den Weg entlang, zum runden Garten mit der Hecke. Da kriechen dauernd Wurzeln hoch."
+          - "Schneid sie runter. Eine bringt eine Phiole von unten mit. Bring sie zum Schlund, halt sie, Rechtsklick."
       he:
         label: "Wer ist 'er'?"
         echo: "Wer wird sauer?"
@@ -2135,6 +2185,10 @@ talk:
           - "Klopf da nicht an. Seit tausend Jahren hat keiner aufgemacht."
   exile:
     door:
+      sentry: "Der Wachposten · Eisenring"
+      orrin: "Orrin · Observatorium"
+      usher: "Der Platzanweiser · Kleines Theater"
+      gardener: "Der Gärtnerjunge · Wurzelgrund"
       veil_quay: "Der Schleierkai"
       lift: "Der Königslift"
       crater: "Der Eisenring"
@@ -2149,6 +2203,17 @@ talk:
       theater: "Das kleine Theater, am Vorhof. Der Platzanweiser hütet die Tür."
       garden: "Der Wurzelgrund, den Gärtnerweg hinunter. Hör aufs Kauen."
       doors: "Die Großen Tore oben an der Treppe. Noch nicht. Aber du solltest sie gesehen haben."
+    road:
+      after:
+        hollow_sun: "Hier ist es vorbei. Sag es dem Wachposten am Eisenring."
+        helios: "Hier ist es vorbei. Sag es dem Platzanweiser am Kleinen Theater."
+        hanging_saint: "Hier ist es vorbei. Sag es dem Platzanweiser am Kleinen Theater."
+        world_eater: "Hier ist es vorbei. Sag es dem Gärtnerjungen am Gartentor."
+      after_label:
+        hollow_sun: "Sag es dem Wachposten"
+        helios: "Sag es dem Platzanweiser"
+        hanging_saint: "Sag es dem Platzanweiser"
+        world_eater: "Sag es dem Gärtnerjungen"
   # Origin island errands (isle.IsleErrands)
   isle_errand: "Besorgung"
   isle_return: "Zurück zu {0}."

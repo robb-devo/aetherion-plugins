@@ -162,6 +162,14 @@ public abstract class RiteKit {
         dress(body);
         dressing = false;
         model = BossBody.dress(instance.getPlugin(), body, idOf(instance));
+        if (freshSpawn && !bound) {
+            // once per spawn (a body adopted after a restart already carries it)
+            org.bukkit.attribute.Attribute speed = de.aetherion.bossengine.util.AttributeUtil.movementSpeed();
+            double base = de.aetherion.bossengine.util.AttributeUtil.getBase(body, speed, -1.0);
+            if (speed != null && base > 0.0) {
+                de.aetherion.bossengine.util.AttributeUtil.setBase(body, speed, base * stride());
+            }
+        }
         if (!bound) {
             bound = true;
             fresh = freshSpawn;
@@ -584,10 +592,16 @@ public abstract class RiteKit {
     /**
      * How long this boss waits between the moves its file times, as a share of what the file says. A live boss
      * file is never overwritten, so a boss that fights too fast is slowed here (Robb on the troll: "evt teilweise
-     * etwas ZU hektisch").
+     * etwas ZU hektisch"; 2026-12-10 on all four: "teils zu hektisch"). A third more time between moves for every
+     * rite boss; a kit may ask for more.
      */
     public double pace() {
-        return 1.0;
+        return 1.3;
+    }
+
+    /** The boss's stride as a share of its file's speed: heavier, not slower to the point of boring. */
+    protected double stride() {
+        return 0.85;
     }
 
     /**

@@ -359,5 +359,9 @@ public final class StoryState implements StoryAccess {
             default -> {
             }
         }
+        de.aetherion.quests.AetherionQuests plugin = de.aetherion.quests.AetherionQuests.getInstance();
+        if (plugin != null && plugin.getQuestManager() != null) {
+            ExileRoad.afterTurnIn(player, plugin.getQuestManager(), quest.getId());
+        }
     }
 }

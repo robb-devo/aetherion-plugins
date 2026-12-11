@@ -5103,3 +5103,69 @@ covers, so it looked like the booster had been taken. Now every refusal in `Boos
 written onto the page: the info book turns red ("Does not fit" / "Passt nicht") with one short line ("Lapis does
 not fit this piece."), gone at the next click. Nothing about which boosters fit changed (Robb: no explaining, a
 booster that does not fit is not highlighted and does not go in).
+
+## The Exile's red thread, Robb's Exile and combat tests (2026-12-11 night, cloud session, branch `claude/exile-red-thread`)
+
+Robb played the Exile on mmo-c (2026-12-10 ~23:14 CET) and the combat strand on mmo-r (16:47 CET). Everything of
+both lists is in this round; nothing of it is seen in a client yet.
+
+**The red thread (Quests `story/ExileRoad`).** One table, four legs, the same steps for every boss: Captain
+(Hollow Sun, the Sentry), Heart (Helios, Orrin), Doll (Hanging Saint, the Usher), Seed (World Eater, the Gardener).
+The quest bar (`QuestProgressDisplay`) and compass (`QuestCompass`) ask `ExileRoad.step/target` first: talk to the
+leg's NPC -> go to its door -> no vial: the vial circle of that boss (`spot:exile_circle_<boss>`, with the tally
+`n/pity`) -> vial: the site. After a kill (`BossKillCredit` -> `onBossKill`, 7 s later) a caption plate "It's over
+here. Tell <who>." and the hint to the turn-in NPC; after the turn-in (`StoryState.onQuestCompleted` ->
+`afterTurnIn`) the next leg's door. Sentry, Usher, Gardener and Orrin have a green "What do I do?" topic.
+`ExileStory.SPOTS`: the Sentry stands in the crater court (76.5 117 -64.5), no longer in a block before the bars;
+Usher and Gardener moved off their doors (`FORMER_SPOTS` moves anyone standing on an old spot).
+
+**Gate clicks (Core `ExileDoors`).** A click on an NPC near a gate no longer also opens the gate (Paper's
+`PlayerUseUnknownEntityEvent` + `PlayerInteractEntityEvent`, 700 ms, and nobody passes while talking to a gate
+NPC). The gate pass is a place card (`HudStage.place`) and a `Vfx.burst`; the vanilla title and END_ROD puff are
+gone.
+
+**Vial circles (Items `world/ExileRifts`, rewritten).** No more rifts near a player: each boss has its circle
+(crater r30 round the Hollow Sun's hole, theatre r18, observatory r18, Nihil's small garden circle r20 opposite
+the Maw). While someone is in or near it, shades keep rising inside it (cap 3 + players - 1, at most 6, one every
+3.5-6 s, a core every 12 kills), slower than before (`stride`-like speed factor), and leave the circle never.
+Each shade kill: 4 % vial, a core 25 %; otherwise +1/+3 toward a sure vial at 30 (`exile-rifts.pity`). Shades are
+invisible and silent in the spawn consumer and get their body before the first tick (no vanilla flash). A boss
+that wakes clears its circle. Keys under `exile-rifts.*`, all with defaults in code.
+
+**Hollow Sun's way (exileforge pass `ringway`, round 3 of the Exile world).** From the street behind the corner
+house a stair of seven treads (x 88-90, z -55..-61) between cheeks up to a level rim walk (y 122, x 85-107) with a
+curb and three dark lamp posts, from which the round-2 stair goes down into the court. `forge.py` now picks up
+after the last round that went live (`LIVE = ["greens", "dress"]`); `--from ringway --export`: 647 cells in 6
+chunks of `r.0.-1.mca`, `check: 0 faults`, `swaptest --live` on the survey ALL GOOD. `sites.py`: 3 new fixtures
+(594 now).
+
+**The altar arena on mmo-r (Items `tools/borderforge/arena.py`).** The plinth round the powder altar (ores,
+bedrock and terracotta in it, a colonnade with a roof 5 blocks south, a slab bench 4 north, a floating arch stub
+at the north mouth) is a round paved floor at y 60, r 11.5: a pale ring round the altar, a dark inlaid ring,
+stone bricks with eight spokes, a deepslate-tile border, two rings of steps down, seven broken pillars (none to
+the north). The altar and everything under it unchanged. 1,245 cells in 6 chunks of `world/region/r.0.0.mca`,
+laid by exileforge's `swap.py` (world-agnostic), `swaptest --live` on the mmo-r survey ALL GOOD. The survey is from
+2026-12-10 06:22; swap writes only those cells, so whatever changed elsewhere since stays.
+
+**Combat feel (Items).** `MeleeCadence`: a stamped hit does `charge^2 * (floor + (1-floor)*charge)` of its damage
+(spam near nothing, full charge full); the victim's i-frames are cleared the tick after a committed hit (mobs), so a
+charged blow after a spam swing lands. The swing ring HUD is off (`swing-ring-hud`, default false); the vanilla
+attack indicator is retextured in the pack (5 sprites under `minecraft/textures/gui/sprites/hud/`,
+`resourcepack/tools/gen_attack_indicator.py`: violet pill with gold fill, a gilded star when full). Parry/dodge
+glyphs half size (`font/combat.json` ascent 7 height 14). Grappling hook: a landing at a ledge up to 3 blocks
+higher vaults you onto it, otherwise a small hop (Robb: lands about a block low). Burning overlay lower and paler
+(`gen_fire_overlay.py`, max alpha 0.6).
+
+**Bosses (BossEngine).** T1 rite bosses: `RiteKit.pace` 1.3 (TrollKit 1.5) and their walk 15 % slower (calmer).
+Unbroken: hitstop no longer freezes the rig. Nihil (World Eater): no stutter skips or rubber band, no "server
+overloaded" title, no elytra wind, the elder guardian drone quieter and rarer; a charged hit anywhere on the spine
+hurts (60 %), the skull more. Pathwarden: his entrance drops the shut, lidded gate box from 34 blocks with him in
+it, both swords come down after it, the lid is shoved off to a corner, the slabs fall, he steps out; the cyclone
+is a funnel of two strands (the flat pale discs are gone); from his last judgment on (under 25 %) the judgment
+repeats every 22 s, 1.4x wider and heavier, and between them he leaps at someone (zone, white last beat) and lands
+blades first: crushed inside 5 blocks, then the rebuke's wave (jump it), blades stuck a moment (opening). His
+death swords keep their flat (no roll) and sweep out of him to the sides instead of jumping there.
+
+**Deploy:** Core (all seven), Items + Quests (six MMO), BossEngine (hub, mmo-t/r/d/c), served pack, the Exile
+world patch on mmo-c, the arena patch on mmo-r (both with the server stopped, backups first, rollback with
+`swap.py --rollback`).

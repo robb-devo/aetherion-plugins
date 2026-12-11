@@ -196,6 +196,16 @@ public class QuestCompass {
             return null;
         }
 
+        // The Exile's bosses: keeper, door, circle, site (ExileRoad), before the quest's own waypoint.
+        try {
+            Location exile = de.aetherion.quests.story.ExileRoad.target(player, questManager, quest);
+            if (exile != null) {
+                return exile;
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Items or Core jar: the waypoint below
+        }
+
         // TALK objectives → point at the target NPC.
         Location talkTarget = talkTargetLocation(quest);
         if (talkTarget != null) {
