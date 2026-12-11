@@ -293,6 +293,12 @@ public class AetherionCommand implements CommandExecutor {
          *
          */
 
+        // /aetherionitems lullbreaker: the six-chambered spirit revolver (gun/GunService)
+        if (input.equals("lullbreaker") || input.equals("revolver") || input.equals("gun")) {
+            player.getInventory().addItem(customItem.createLullbreaker());
+            return true;
+        }
+
         if (
                 input.equals("shortbow")
                         || input.equals("skuldugery")

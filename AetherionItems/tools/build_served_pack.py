@@ -374,9 +374,11 @@ def merge_sounds(work):
     """Add our own sound events (sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's sounds.json; the
     other events stay as they are. sounds_mob.json is written by hand: every mob voice is an entry of type "event"
     that names a recorded sound of the game with its own pitch and volume (never a synthesized file). sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
-    until the recorded files are in the pack they point at the vanilla sounds that played there before."""
+    until the recorded files are in the pack they point at the vanilla sounds that played there before.
+    sounds_gun.json (2026-12-11) is the Lullbreaker's voice, written the same way: recorded sounds of the game, several
+    events to a shot (the plugin plays them together)."""
     ours = {}
-    for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json'):
+    for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json', 'sounds_gun.json'):
         src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
         if os.path.exists(src):
             with open(src, encoding='utf-8') as f:

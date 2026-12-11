@@ -105,6 +105,10 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudSlots.swing(pen, player);
         HudSlots.focus(pen, player);
         boolean moving = HudSlots.moving || expMoving;
+        // the Lullbreaker's sights round the crosshair, for whoever holds it
+        if (GunHud.paint(pen, player)) {
+            moving = true;
+        }
         if (HudStage.filmAge(player) >= 0) {
             // the player has their body back: a film that never said it closed is over all the same
             HudStage.filmCloses(player);

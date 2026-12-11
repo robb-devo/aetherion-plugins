@@ -829,6 +829,16 @@ text:
   - {en: "§7Needs arrows. Slow, but it hits.", de: "§7Braucht Pfeile. Langsam, aber trifft."}
   - {en: "§6⚡ Fire Rate: §f1.50s", de: "§6⚡ Feuerrate: §f1,50s"}
   - {en: "§7Hold right-click to fire.", de: "§7Rechtsklick halten zum Schießen."}
+  # the Lullbreaker (gun/GunService)
+  - {en: "§6Scatter §8(Left-click)", de: "§6Schrot §8(Linksklick)"}
+  - {en: "§7A cone of spirit shot. Brutal up close.", de: "§7Ein Kegel aus Geisterschrot. Brutal aus der Nähe."}
+  - {en: "§6Long Shot §8(hold Right-click, then Left-click)", de: "§6Weitschuss §8(Rechtsklick halten, dann Linksklick)"}
+  - {en: "§7Look down the tube: one exact shot, far.", de: "§7Blick durchs Rohr: ein genauer Schuss, weit."}
+  - {en: "§7Stand still until the sights lock: a sure", de: "§7Steh still, bis das Visier einrastet: ein sicherer"}
+  - {en: "§7crit that goes through foes. Heads take more.", de: "§7Krit, der Gegner durchschlägt. Köpfe trifft es härter."}
+  - {en: "§7A locked kill returns its round.", de: "§7Ein eingerasteter Kill gibt seine Kugel zurück."}
+  - {en: "§7Six chambers. Sneak + Left-click reloads.", de: "§7Sechs Kammern. Schleichen + Linksklick lädt nach."}
+  - {en: "§8It breaks even the deepest sleep.", de: "§8Er bricht selbst den tiefsten Schlaf."}
   - {en: "§7Needs arrows.", de: "§7Braucht Pfeile."}
   - {en: "§6✦ Lightning Strike", de: "§6✦ Blitzschlag"}
   - {en: "§eRight-click: §7bolt where you look.", de: "§eRechtsklick: §7Blitz, wohin du schaust."}

@@ -7338,6 +7338,66 @@ public class CustomItem {
     }
 
 
+    /**
+     * The Lullbreaker: the six-chambered spirit revolver, crafted (recipe/RecipeRegistry "lullbreaker"). What it does
+     * is in gun/GunService, its numbers in gun.yml (gun/GunConfig), its look in gun/GunLook: the model changes while
+     * it is aimed or reloaded, so the item carries no counter of its own.
+     */
+    public ItemStack createLullbreaker() {
+        ItemStack item = new ItemStack(de.aetherion.items.gun.GunLook.MATERIAL);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            de.aetherion.items.gun.GunConfig gun = de.aetherion.items.gun.GunConfig.current();
+            setItemId(meta, de.aetherion.items.gun.GunLook.ID);
+
+            ItemStats stats = new ItemStats();
+            stats.setDamage(gun.damage);
+            stats.setAttackSpread(gun.attackSpread);
+            stats.setCritChance(gun.critChance);
+            stats.setCritDamage(gun.critDamage);
+            applyItemData(meta, Rarity.EPIC, stats);
+
+            meta.setDisplayName("§5Lullbreaker");
+            meta.setLore(
+                    createLore(
+                            List.of(
+                                    "§7⚔ Damage: §f+66.00",
+                                    "§7⚔ Attack Spread: §f+10.00",
+                                    "§7✧ Crit Chance: §f+10.00%",
+                                    "§7✧ Crit Damage: §f+75.00%",
+                                    "",
+                                    "§6Scatter §8(Left-click)",
+                                    "§7A cone of spirit shot. Brutal up close.",
+                                    "",
+                                    "§6Long Shot §8(hold Right-click, then Left-click)",
+                                    "§7Look down the tube: one exact shot, far.",
+                                    "§7Stand still until the sights lock: a sure",
+                                    "§7crit that goes through foes. Heads take more.",
+                                    "§7A locked kill returns its round.",
+                                    "",
+                                    "§7Six chambers. Sneak + Left-click reloads.",
+                                    "",
+                                    "§8It breaks even the deepest sleep."
+                            ),
+                            false,
+                            true,
+                            false
+                    )
+            );
+
+            meta.setMaxStackSize(1);
+            meta.setUnbreakable(true);
+            meta.setEnchantmentGlintOverride(false);
+            meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
+            hideVanillaAttributes(meta);
+            de.aetherion.items.gun.GunLook.dress(meta, de.aetherion.items.gun.GunLook.Variant.HIP, gun);
+
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
+
     /*
      * =========================================================
      * AETHERION RECIPE BOOK
