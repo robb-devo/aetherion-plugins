@@ -146,6 +146,16 @@ public class QuestProgressDisplay {
             return pocketZooStep(player, questManager, quest);
         }
 
+        // The Exile's bosses: the step of the red thread (keeper, door, circle, site; ExileRoad).
+        try {
+            de.aetherion.quests.story.ExileRoad.Step exile = de.aetherion.quests.story.ExileRoad.step(player, questManager, quest);
+            if (exile != null) {
+                return new Step(exile.line(), exile.progress(), exile.color());
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Items or Core jar: the plain objective
+        }
+
         // Border Rites: vial first → altar arrow + spawn prompt.
         if ("border_rites".equalsIgnoreCase(quest.getId())) {
             return borderRitesStep(player, questManager, quest);

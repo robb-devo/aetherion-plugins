@@ -421,7 +421,9 @@ public final class UnbrokenDirector {
         if (hitstop > 0) {
             hitstop--;
         }
-        body.rig.frozen = hitstop > 0 || freezeBody;
+        // The body never holds still for a hit any more (Robb 2026-12-10: "unbroken is cool, aber laggy teilweise.
+        // also, wirkt wie lag. verzögerung und stocken"): a hit pauses its thinking for a tick or two, not the picture.
+        body.rig.frozen = freezeBody;
         body.rig.step(1f);
         body.rig.render();
         if (chains != null) {
@@ -878,7 +880,7 @@ public final class UnbrokenDirector {
         if (s == 4) {
             pos.y = UnbrokenBody.HAMMER;
             impact(mA, 4.6f, 150, 1.1f, 0.6f, "hammer" + mI);
-            hitstop = 4;
+            hitstop = 1;
             expose(phase >= 2 ? 34 : 44, true);
             if (taught.add("hammer")) {
                 fx.actionBar("&6Cracks race ahead of the blow. &7Leave the circle.");
@@ -1317,7 +1319,7 @@ public final class UnbrokenDirector {
                 fx.sound(body.chestPoint(), Sound.ENTITY_IRON_GOLEM_DAMAGE, 2f, 0.4f);
                 fx.title("", "&5The press breaks.", 4, 24, 10);
                 expose(60, true);
-                hitstop = 6;
+                hitstop = 2;
             } else {
                 for (Player pl : fx.targets()) {
                     Vector3f pp = fx.stage(pl.getLocation());
@@ -1427,7 +1429,7 @@ public final class UnbrokenDirector {
             fx.score(Sound.BLOCK_DEEPSLATE_BREAK, 1f, 0.4f);
             fx.score(Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.5f);
             fx.score(Sound.BLOCK_ANVIL_DESTROY, 0.8f, 0.5f);
-            hitstop = 8;
+            hitstop = 2;
         }
         if (t > 36 && t < 80) {
             body.poseStagger(0.6f);
@@ -1578,7 +1580,7 @@ public final class UnbrokenDirector {
                     // Struck: arms buckle, head snaps down, a short hold before the drop.
                     body.springsFast();
                     body.chest.kick(0.2f, 0f, 0f);
-                    hitstop = 3;
+                    hitstop = 1;
                     fx.score(Sound.ENTITY_IRON_GOLEM_DEATH, 0.9f, 0.5f);
                 } else {
                     body.springs();

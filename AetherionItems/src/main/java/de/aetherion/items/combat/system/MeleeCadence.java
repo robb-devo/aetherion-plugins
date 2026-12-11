@@ -110,7 +110,13 @@ final class MeleeCadence {
         float charge = state.swingCharge;
         boolean stamped = system.stamped(player);
         boolean timed = charge >= cfg.timedCharge;
-        double penalty = stamped && !timed ? charge * (cfg.lightFloor + (1.0 - cfg.lightFloor) * charge) : 1.0;
+        // Spam does next to nothing, a full charge everything (Robb 2026-12-10: "wenn man spamt, kein damage bzw mega
+        // wenig. aber, nich wenn man voll auflädt. das muss sauber sein. überall"). Stamped weapons ignore vanilla's
+        // charge, so the whole curve is ours: charge² · (floor + (1 - floor) · charge), half a charge = 15 %. A vanilla
+        // weapon already lost vanilla's share (0.2 + 0.8 · charge²); on top of that it takes the charge once more.
+        double penalty = timed ? 1.0 : stamped
+                ? charge * charge * (cfg.lightFloor + (1.0 - cfg.lightFloor) * charge)
+                : Math.max(0.0, charge);
 
         if (DamageListener.isSpreadHit(player.getUniqueId())) {
             // Spread copies of this swing: same penalty, no bonus, no bookkeeping.
@@ -220,6 +226,18 @@ final class MeleeCadence {
             state.dashStrikeUntil = 0L;
         }
         system.feedback().strike(player, hit.victim(), hit.kind(), hit.boss());
+        // The game's hurt time (ten ticks in which only a bigger hit counts, and then only by the difference) ate
+        // charged swings that came after a weak one or quickly after another (Robb and Ben 2026-12-10: "nich immer
+        // alle hits gehen durch"). The swing's charge is the rule now, so the victim of a player's swing is open
+        // again on the next tick.
+        LivingEntity struck = hit.victim();
+        if (!(struck instanceof Player)) {
+            Bukkit.getScheduler().runTask(system.plugin(), () -> {
+                if (struck.isValid() && !struck.isDead()) {
+                    struck.setNoDamageTicks(0);
+                }
+            });
+        }
         system.markCombat(player, tick);
         system.ringHit(player, state, hit.timed(), tick);
         if (hit.finisher()) {

@@ -85,6 +85,16 @@ in both gates and a floor before them (`ExileLift` is new with this round), the 
 leaves free (`ExileDoors` GREAT_DOORS), one can stand before the crater's bars, every lamp of the round has its
 light. A bar or a wall that only lost a neighbour counts as unchanged. Second round: `0 faults`.
 
+## The third round: the Hollow Sun's way (2026-12-11 night)
+
+Robb (2026-12-10 23:14 CET): "der weg zum gate, is echt nicht clean." One pass, `ringway` (`ringway.py`): the lane
+from the street behind the corner house is paved (x 88-90, z -54..-41, y 114), the heap and colonnade stubs in it
+are cleared, a stair of seven treads (z -55..-61, y 115..121) between cheeks climbs to a landing, and the rim walk
+(x 85..107, z -65..-63) is level paving at y 122 with a curb on its outer edge and three dark lamp posts; the
+round-2 stair goes down from it into the court. `forge.py` picks up after the last pass of `LIVE` (now `greens`,
+`dress`) before `--from`, so the patch is what differs from the round that went live: 647 cells in 6 chunks
+(`r.0.-1.mca`), `check: 0 faults`, `swaptest --live` ALL GOOD. `sites.py` adds the three posts (594 fixtures).
+
 ## What the forge leaves alone
 
 First round: houses, the palace, the walls, the crater, the observatory, the theatre and the garden's own sculpted

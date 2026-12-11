@@ -81,6 +81,8 @@ public final class WardenFx {
         private Location point;
         private Vector hilt = new Vector(0, 1, 0);
         private float size = SWORD;
+        /** While set, the blade keeps its flat turned this way as it moves: it never rolls about its own length. */
+        private Vector flat;
 
         private Sword(boolean azure, Location anchor) {
             this.key = azure ? "warden/sword_azure" : "warden/sword_crimson";
@@ -100,9 +102,28 @@ public final class WardenFx {
             if (!Stage.alive(display)) {
                 return;
             }
-            Quaternionf rot = new Quaternionf().rotationTo(UP,
-                    new Vector3f((float) hilt.getX(), (float) hilt.getY(), (float) hilt.getZ()));
+            Vector3f y = new Vector3f((float) hilt.getX(), (float) hilt.getY(), (float) hilt.getZ()).normalize();
+            Quaternionf rot = null;
+            if (flat != null) {
+                // a frame of its own: the length along the hilt, the flat as close to `flat` as the length allows.
+                // rotationTo alone picks the shortest turn each tick, so a moving blade rolled about its length.
+                Vector3f z = new Vector3f((float) flat.getX(), (float) flat.getY(), (float) flat.getZ());
+                z.sub(new Vector3f(y).mul(z.dot(y)));
+                if (z.lengthSquared() > 1.0e-3f) {
+                    z.normalize();
+                    Vector3f x = new Vector3f(y).cross(z).normalize();
+                    rot = new Quaternionf().setFromNormalized(new org.joml.Matrix3f(x, y, z));
+                }
+            }
+            if (rot == null) {
+                rot = new Quaternionf().rotationTo(UP, y);
+            }
             Stage.push(display, Stage.prop(key, Stage.offset(anchor, point), rot, size), Math.max(0, glide));
+        }
+
+        /** Keep the blade's flat turned toward {@code facing} from now on (null: the shortest turn again). */
+        public void keepFlat(Vector facing) {
+            this.flat = facing == null || facing.lengthSquared() < 1.0e-6 ? null : facing.clone().normalize();
         }
 
         /** As he holds it: the point where his blade's point is, the grip in his fist. */
@@ -279,7 +300,11 @@ public final class WardenFx {
         private static final float OUT = 3.7f;
         private final Location floor;
         private final float yawRad;
+        /** The lid: a slab of the same iron lying across the top (the gate is a closed box when it falls). */
+        private static final float LID = 7.6f;
+        private static final float CORNER = (float) (Math.PI / 4);
         private final ItemDisplay[] slabs = new ItemDisplay[4];
+        private ItemDisplay lid;
         private boolean opened;
 
         private Shrine(Location at, float yawDeg) {
@@ -288,6 +313,63 @@ public final class WardenFx {
             for (int i = 0; i < 4; i++) {
                 slabs[i] = stage.prop(floor, "warden/slab", frame(i, 0f, -SIZE * 1.1f), -1);
             }
+        }
+
+        private float wallTop() {
+            return SIZE * 1.0625f;
+        }
+
+        /** The lid: {@code back} blocks toward the back of the box, {@code lift} up, tipped {@code tip} back. */
+        private org.joml.Matrix4f lidFrame(float back, float lift, float tip) {
+            return lidFrame(back, lift, tip, 0f);
+        }
+
+        /** The same, its "back" turned {@code turn} about the box (the lid lands off a corner, clear of the walls). */
+        private org.joml.Matrix4f lidFrame(float back, float lift, float tip, float turn) {
+            Quaternionf q = new Quaternionf().rotateY(yawRad + turn);
+            float len = LID * 1.0625f;
+            Vector3f at = new Quaternionf(q).transform(new Vector3f(0, 0, -len * 0.5f - back)).add(0, wallTop() + lift, 0);
+            return Stage.prop("warden/slab", at, new Quaternionf(q).rotateX((float) (Math.PI / 2) + tip), LID);
+        }
+
+        /** The box, shut and lidded, hangs this high over the path at once (an entrance that drops it). */
+        public void hang(float lift) {
+            if (lid == null) {
+                lid = stage.prop(floor, "warden/slab", lidFrame(0f, -SIZE * 1.1f, 0f), -1);
+            }
+            drop(lift, 0);
+        }
+
+        /** The box at this height over the path: call once a tick while it falls ({@code interp} 1). */
+        public void drop(float lift, int interp) {
+            for (int i = 0; i < 4; i++) {
+                Stage.push(slabs[i], frame(i, 0f, lift), interp);
+            }
+            Stage.push(lid, lidFrame(0f, lift, 0f), interp);
+        }
+
+        /** It hits the path: the ground rings, grit flies, the iron settles a hand back up. */
+        public void land() {
+            drop(-0.25f, 1);
+            stage.play(t -> {
+                if (t == 2) {
+                    drop(0f, 3);
+                }
+                return t >= 2;
+            });
+            Location low = floor.clone().add(0, 0.12, 0);
+            Fx.shock(low, IRON, 2.0, 11.0, 12);
+            Fx.crack(floor.clone().add(0, 0.03, 0), DARK, 7.5, 70);
+            Vfx.wave(low, Vfx.PALE, 12.0, 14);
+            for (int i = 0; i < 4; i++) {
+                Location foot = footOf(i);
+                Vfx.chips(foot.clone().add(0, 0.2, 0), Stage.floor(floor), 18, 0.6);
+                Fx.burst(foot.clone().add(0, 0.6, 0), Fx.Bit.MOTE, IRON, 8, 0.3, 0.6, 22);
+            }
+            Stage.sound(floor, Sound.BLOCK_ANVIL_LAND, 2.0f, 0.4f);
+            Stage.sound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.8f, 0.45f);
+            Stage.sound(floor, Sound.ENTITY_GENERIC_EXPLODE, 0.9f, 0.55f);
+            Stage.sound(floor, Sound.BLOCK_IRON_DOOR_CLOSE, 1.6f, 0.5f);
         }
 
         private Quaternionf side(int i) {
@@ -359,6 +441,37 @@ public final class WardenFx {
                 return;
             }
             opened = true;
+            if (Stage.alive(lid)) {
+                // the lid is shoved off first: it tips back over the rear wall and comes down flat behind the box
+                stage.play(t -> {
+                    if (!Stage.alive(lid)) {
+                        return true;
+                    }
+                    if (t == 1) {
+                        Stage.push(lid, lidFrame(1.6f, 0.9f, -0.35f), 4);
+                        Stage.sound(floor, Sound.BLOCK_GRINDSTONE_USE, 1.6f, 0.4f);
+                    }
+                    if (t == 5) {
+                        Stage.push(lid, lidFrame(OUT + 3.4f, -wallTop() + LID * 0.13f, 0f, CORNER), 7);
+                    }
+                    if (t == 12) {
+                        Vector3f out = new Quaternionf().rotateY(yawRad + CORNER)
+                                .transform(new Vector3f(0, 0, -(OUT + 3.4f + LID * 0.53f)));
+                        Location lies = floor.clone().add(out.x, 0.15, out.z);
+                        Fx.shock(lies, IRON, 1.0, 7.0, 10);
+                        Vfx.chips(lies.clone().add(0, 0.3, 0), Stage.floor(floor), 24, 0.55);
+                        Stage.sound(lies, Sound.BLOCK_ANVIL_LAND, 1.6f, 0.45f);
+                    }
+                    if (t == 56) {
+                        Stage.push(lid, lidFrame(OUT + 3.4f, -wallTop() - 2.6f, 0f, CORNER), 16);
+                    }
+                    if (t >= 73) {
+                        stage.remove(lid);
+                        return true;
+                    }
+                    return false;
+                });
+            }
             int[] order = {0, 1, 3, 2};
             for (int n = 0; n < 4; n++) {
                 int i = order[n];
@@ -400,6 +513,9 @@ public final class WardenFx {
         public void remove() {
             for (ItemDisplay slab : slabs) {
                 stage.remove(slab);
+            }
+            if (lid != null) {
+                stage.remove(lid);
             }
         }
     }
@@ -457,11 +573,13 @@ public final class WardenFx {
                 Fx.burst(tip, Fx.Bit.SPARK, WHITE, 2, 0.22, 0.32, 8);
             }
         }
-        int every = build < 1.0 ? 6 : 3;
+        int every = build < 1.0 ? 5 : 3;
         if (cycloneAge % every == 0) {
+            // the wind he spins up: a funnel of two thin strands, one per blade's colour, that widens upward and
+            // turns with him (it used to be two flat pale discs at hip and head height, which read as nothing)
             double yaw = Math.toRadians(spinDeg);
-            Fx.sweepFlat(floor.clone().add(0, 1.1, 0), yaw, Vfx.PALE, radius * 0.9, 110, -110, 6);
-            Fx.sweepFlat(floor.clone().add(0, 3.4, 0), yaw + Math.PI, Vfx.PALE, radius * 0.6, 110, -110, 6);
+            funnel(floor, yaw, AZURE, radius, build);
+            funnel(floor, yaw + Math.PI, CRIMSON, radius, build);
         }
         if (build >= 1.0 && cycloneAge % 8 == 0) {
             // what it drags in
@@ -469,6 +587,26 @@ public final class WardenFx {
         }
         if (cycloneAge % 10 == 0) {
             Vfx.wave(floor.clone().add(0, 0.12, 0), IRON, radius, 9);
+        }
+    }
+
+    private static final int FUNNEL_STEPS = 6;
+
+    /** One strand of the funnel: a helix from his ankles to above his head, narrow at the foot, wide at the top. */
+    private static void funnel(Location floor, double phase, Color color, double radius, double build) {
+        double height = 2.5 + 4.5 * build;
+        double low = 1.6;
+        double high = Math.max(low + 0.5, radius * (0.45 + 0.4 * build));
+        Location last = null;
+        for (int i = 0; i <= FUNNEL_STEPS; i++) {
+            double f = i / (double) FUNNEL_STEPS;
+            double r = low + (high - low) * f * f;
+            double a = phase + f * Math.PI * 1.3;
+            Location at = floor.clone().add(Math.cos(a) * r, 0.35 + f * height, Math.sin(a) * r);
+            if (last != null) {
+                Fx.trail(last, at, color, 0.16 + 0.12 * f, 6);
+            }
+            last = at;
         }
     }
 

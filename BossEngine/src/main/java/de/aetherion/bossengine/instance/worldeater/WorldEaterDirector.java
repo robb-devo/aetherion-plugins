@@ -234,13 +234,19 @@ public final class WorldEaterDirector {
         return act == Act.ARRIVING || act == Act.TRANSITION || act == Act.DYING;
     }
 
+    /** What a swing on the body deals of the same swing on the head (Robb 2026-12-10: hittable everywhere, the head
+     * only does MORE). */
+    private static final double BODY_SHARE = 0.6;
+    /** A body swing is being dealt through the head's mob right now: {@link #scaleIncoming} takes the body's share. */
+    private boolean bodyHit;
+
     /**
-     * Head hitbox damage — full value, more while its guard is broken. Body swings go through
-     * {@link #tryBodySwing} at ~25%. No Unbroken-style hide tax: the skull is always the honest
-     * precision target in FIGHT.
+     * Head hitbox damage: full value, more while its guard is broken. A swing on the body goes through
+     * {@link #tryBodySwing} and the same damage pipeline, at {@link #BODY_SHARE}.
      */
     public double scaleIncoming(double amount) {
-        return broken ? amount * BROKEN_TAKEN : amount;
+        double v = broken ? amount * BROKEN_TAKEN : amount;
+        return bodyHit ? v * BODY_SHARE : v;
     }
 
     public void onDamaged(double amount) {
@@ -250,8 +256,12 @@ public final class WorldEaterDirector {
     }
 
     /**
-     * Melee swing aimed at a body world-segment (BlockDisplays have no LivingEntity hitbox).
-     * Applies ~25% of the player's attack damage so body hits still matter without matching the head.
+     * A melee swing at the body (its vertebrae are displays, they have no hit box of their own; Robb 2026-12-10:
+     * "man trifft ihn kaum. und wenn, nur am kopf. ich hatte vor ewigkeiten mal gesagt, er is überall hitbar"). The
+     * player's look ray is tested against every vertebra as a ball as thick as the body; the nearest one it passes
+     * through within reach takes the swing. The swing is then dealt as a real attack on the head's mob (weapon,
+     * stats, charge rules, numbers, all as on the head) at {@link #BODY_SHARE}. Only charged swings count, like
+     * everywhere: spam does nothing.
      *
      * @return true if a body hit was registered
      */
@@ -260,10 +270,6 @@ public final class WorldEaterDirector {
             return false;
         }
         if (blocksDamage()) {
-            return false;
-        }
-        ItemStack hand = player.getInventory().getItemInMainHand();
-        if (hand.getType().isAir()) {
             return false;
         }
         if (player.getAttackCooldown() < 0.85f) {
@@ -287,51 +293,51 @@ public final class WorldEaterDirector {
 
         Vector3f skull = serpent.skullCenter();
         Vector3f toSkull = new Vector3f(skull).sub(eye);
-        float skullDist = toSkull.length();
-        if (skullDist > 1e-4f && skullDist < 4.0f && toSkull.normalize().dot(look) > 0.55f) {
-            // Aiming at the head — leave it to the LivingEntity hitbox.
+        float along = toSkull.dot(look);
+        if (along > 0f && along < 5.0f && new Vector3f(look).mul(along).sub(toSkull).length() < 1.6f) {
+            // Aiming at the head: its own hit box takes the swing, at full value.
             return false;
         }
 
         Serpent.Vertebra best = null;
-        float bestScore = Float.MAX_VALUE;
+        float bestAlong = Float.MAX_VALUE;
+        float reach = 4.6f;
+        float thick = 1.7f;
         for (Serpent.Vertebra v : serpent.body) {
             if (v.hidden || v.center.y < -3.5f || v.center.y > 8f) {
                 continue;
             }
             Vector3f to = new Vector3f(v.center).sub(eye);
-            float dist = to.length();
-            if (dist > 4.2f || dist < 0.35f) {
+            float t = to.dot(look);
+            if (t < 0.2f || t > reach + thick) {
                 continue;
             }
-            float align = to.mul(1f / dist).dot(look);
-            if (align < 0.55f) {
+            float miss = new Vector3f(look).mul(t).sub(to).length();
+            if (miss > thick) {
                 continue;
             }
-            float score = dist * (2f - align);
-            if (score < bestScore) {
-                bestScore = score;
+            if (t < bestAlong) {
+                bestAlong = t;
                 best = v;
             }
         }
         if (best == null) {
             return false;
         }
+        LivingEntity head = instance.getEntity();
+        if (head == null || !head.isValid() || head.isDead()) {
+            return false;
+        }
 
         bodySwingReady.put(player.getUniqueId(), clock + 8);
-        double base = 1.0;
-        AttributeInstance attr = player.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE);
-        if (attr != null) {
-            base = Math.max(1.0, attr.getValue());
+        bodyHit = true;
+        try {
+            player.attack(head);
+        } finally {
+            bodyHit = false;
         }
-        double amount = Math.max(0.25, base * player.getAttackCooldown() * 0.25);
-        instance.getDamageTracker().add(player, amount);
-        instance.absorbDamage(amount);
         fx.sound(best.center, Sound.BLOCK_SCULK_HIT, 1.5f, 0.65f);
         fx.sound(best.center, Sound.ENTITY_ENDER_DRAGON_HURT, 0.5f, 1.35f);
-        if (taught.add("body")) {
-            fx.actionBar("&7The body yields. &fThe head is the wound that opens it.");
-        }
         return true;
     }
 
@@ -593,16 +599,10 @@ public final class WorldEaterDirector {
         if (!up.isEmpty()) {
             cameUp.addAll(up);
         }
+        // No held frames and no picture in jumps any more (Robb 2026-12-10: "ebenso, lagt auch er. also das muss
+        // smooth gemacht werden"): a bite's weight is in its sound and its blow, the body keeps moving.
         if (freeze > 0) {
             freeze--;
-            return;
-        }
-        if (stutter) {
-            // Server lag: the picture only updates in jumps.
-            if (clock % 8 == 0) {
-                serpent.render(0);
-            }
-            return;
         }
         serpent.render(2);
     }
@@ -695,8 +695,8 @@ public final class WorldEaterDirector {
         } else {
             serpent.lookForward();
         }
-        if (clock % 70 == 0) {
-            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2.5f, 0.5f);
+        if (clock % 200 == 0) {
+            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.5f);
         }
     }
 
@@ -818,7 +818,7 @@ public final class WorldEaterDirector {
             arrivalAt = 0f;
             blows.gather(fx.at(start), 8.0, 20);
             fx.scoreFrom(start, Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.5f);
-            fx.scoreFrom(start, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2f, 0.5f);
+            fx.scoreFrom(start, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.5f);
         }
         if (t > 96 && roarAt < 0) {
             arrivalAt += 1.7f;
@@ -830,10 +830,7 @@ public final class WorldEaterDirector {
                 serpent.look(stage(p).add(0f, 1.2f, 0f), 0.45f, 0.1f);
             }
             if (t % 20 == 0) {
-                fx.scoreFrom(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 1.8f, 0.5f);
-            }
-            if (t % 30 == 5) {
-                fx.sound(serpent.pos, Sound.ITEM_ELYTRA_FLYING, 2.5f, 0.6f);
+                fx.scoreFrom(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.5f);
             }
             if (left <= 0.01f) {
                 roarAt = t;
@@ -1067,7 +1064,7 @@ public final class WorldEaterDirector {
                     in.y = 0f;
                     in = in.lengthSquared() < 0.01f ? flat(mA).negate() : in.normalize();
                     swimTo(mA, new Vector3f(in.x, 0.5f, in.z), phase >= 3 ? 1.5f : 1.25f, 0.5f);
-                    fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 3f, 0.55f);
+                    fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.55f);
                 }
                 if (swim()) {
                     next();
@@ -1111,7 +1108,6 @@ public final class WorldEaterDirector {
                     swimTo(mC, new Vector3f(dir.x, -0.35f, dir.z), speed, 0.3f);
                     blows.lance(fx.at(serpent.skullCenter()), fx.at(new Vector3f(mB.x, 1.0f, mB.z)), 2.4);
                     fx.sound(serpent.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2.5f, 0.4f);
-                    fx.sound(serpent.pos, Sound.ITEM_ELYTRA_FLYING, 2f, 1.2f);
                     serpent.lookForward();
                     if (taught.add("lunge")) {
                         fx.actionBar("&5When the eye opens, it has chosen. &eParry the bite &7or leave the ring.");
@@ -1209,7 +1205,7 @@ public final class WorldEaterDirector {
                 mA.set(tp).fma(7f, away);
                 mA.y = 2.6f;
                 swimTo(mA, new Vector3f(-away.x, -0.1f, -away.z), 1.45f, 0.5f);
-                fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2.5f, 0.7f);
+                fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.7f);
             }
             if (swim() || stepTick > 90) {
                 next();
@@ -1441,7 +1437,7 @@ public final class WorldEaterDirector {
                     props.add(new WeProps.Lane(fx, a, b, 5.4f, 8, tele - 3, tele + 30, Material.PURPLE_STAINED_GLASS, WeProps.VOID));
                     swimTo(new Vector3f(mA.x, 1.6f, mA.z), new Vector3f(mD), 0.9f, 0.4f);
                     fx.sound(mA, Sound.BLOCK_ROOTED_DIRT_BREAK, 2f, 0.5f);
-                    fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2.5f, 0.6f);
+                    fx.sound(mA, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.6f);
                     tell = tells.roll(fx.at(overSkull()), tele + 10, TELL_SIZE);
                     if (taught.add("sweep")) {
                         fx.actionBar("&5It is going to cross. &cRoll through it &7or get out of the lane: you cannot jump it.");
@@ -1459,7 +1455,6 @@ public final class WorldEaterDirector {
                     swimTo(new Vector3f(mB), new Vector3f(mD), speed, 0.2f);
                     blows.cut(fx.at(serpent.skullCenter()), new Vector(serpent.fwd.x, 0, serpent.fwd.z), 5.4, -90, 90, 6);
                     fx.sound(serpent.pos, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 2.5f, 0.5f);
-                    fx.sound(serpent.pos, Sound.ITEM_ELYTRA_FLYING, 2.5f, 0.8f);
                 }
                 boolean done = swim();
                 Player aimed = currentTarget();
@@ -1812,7 +1807,6 @@ public final class WorldEaterDirector {
                     serpent.jaw(1.2f);
                     expose(dur);
                     blows.gather(fx.at(mouth), 9.0, 30);
-                    fx.sound(mouth, Sound.ITEM_ELYTRA_FLYING, 3f, 0.6f);
                     if (taught.add("inhale")) {
                         fx.actionBar("&bIt is breathing in. &fCrouch to brace.");
                     }
@@ -1821,8 +1815,8 @@ public final class WorldEaterDirector {
                     // The pull, seen: a ring runs in over the ground toward the mouth.
                     blows.pulse(fx.at(new Vector3f(mouth.x, 0f, mouth.z)), 16.0, 2.0, 12);
                     blows.gather(fx.at(mouth), 7.0, 12);
-                    fx.sound(mouth, Sound.ENTITY_BREEZE_INHALE, 3f, 0.5f);
-                    fx.sound(mouth, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2f, 0.5f);
+                    fx.sound(mouth, Sound.ENTITY_BREEZE_INHALE, 1.2f, 0.5f);
+                    fx.sound(mouth, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.5f);
                 }
                 if (stepTick % 2 == 0) {
                     // One wisp every other tick: the torn-out plants flying in carry the rest.
@@ -2481,7 +2475,7 @@ public final class WorldEaterDirector {
             controls.add(new Vector3f(0f, 34f, 0.5f));
             SplinePath path = SplinePath.through(controls, 20);
             swimPath(path, path.length() / Math.max(1f, 60f * scale));
-            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 3f, 0.5f);
+            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 0.5f);
         }
         if (k >= 60 && k < 150) {
             serpent.faceTo(new Vector3f(0f, 1f, 0.05f), 0.06f);
@@ -2554,12 +2548,10 @@ public final class WorldEaterDirector {
         }
         if (k == 40) {
             stutter = false;
-            rubberBand(60);
-            fx.title("", "&8Can't keep up! Server overloaded?", 0, 40, 10);
             leg = null;
         }
         if (k >= 40 && k < 90 && k % 5 == 0) {
-            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 2.5f, 1.2f - (k - 40) * 0.012f);
+            fx.sound(serpent.pos, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, 0.9f, 1.2f - (k - 40) * 0.012f);
         }
         if (k >= 90 && k < 160) {
             float rw = lerp(0f, site ? 36f : edge + 8f, (k - 90) / 70f);
@@ -2612,25 +2604,6 @@ public final class WorldEaterDirector {
                 int z = c.getBlockZ() + dz;
                 paint.show(x, floorY, z, ((x + z) & 1) == 0 ? magenta : black, ticks);
             }
-        }
-    }
-
-    /** Everyone snaps back to where they stood {@code ticksAgo} ticks ago, if that spot is still ground. */
-    private void rubberBand(int ticksAgo) {
-        for (Player p : fx.targets()) {
-            Location[] ring = history.get(p.getUniqueId());
-            if (ring == null) {
-                continue;
-            }
-            Location then = ring[Math.floorMod(clock - ticksAgo, ring.length)];
-            if (then == null || then.getWorld() != p.getWorld() || !safeSpot(then)) {
-                continue;
-            }
-            Location to = then.clone();
-            to.setYaw(p.getLocation().getYaw());
-            to.setPitch(p.getLocation().getPitch());
-            p.teleport(to);
-            p.playSound(to, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 0.5f);
         }
     }
 

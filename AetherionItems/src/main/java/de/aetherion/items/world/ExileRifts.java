@@ -6,7 +6,6 @@ import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
 import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.HudStage;
-import de.aetherion.core.api.LightPillar;
 import de.aetherion.core.api.Stash;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.core.exile.ExileVials;
@@ -33,9 +32,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.PiglinAbstract;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
-import org.bukkit.entity.Tameable;
-import org.bukkit.entity.Vex;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -49,7 +45,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.projectiles.ProjectileSource;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -63,90 +58,91 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * How the Exile's vials are earned (summoning concept, 2026-12-10; Robb: "Man muss irgendwie diese Fiolen bekommen
- * können ... Das muss alles geil sein"). The island froze one evening a thousand years ago; where each of its four
- * bosses fell, that evening still bleeds through. Now and then a <b>rift</b> opens in the boss's own district (the
- * crater, the Little Theatre, the observatory, the Root-Ground), marked by a column of light that can be seen from
- * across the island. Whoever walks up to it breaks it open: <b>shades</b> of that evening step out (the Sun Guard's
- * ash, the theatre's extras, the star-glass, the root brood), then their core. Who fought them takes the boss's
- * <b>resonance</b> (Nachhall) with them; when it is full the boss's vial forms in their bag, ready for the site.
- * Each closed rift tells one line of what happened there (the caption plate), so grinding is also reading the
- * island. The Keeper of The Last Bell still brews a vial from isle finds for those who would rather not fight.
+ * How the Exile's vials are earned. Each of the four bosses has its <b>circle</b> before its door: the Hollow Sun's
+ * on the crater's floor round Caedmon's sword, Seraphine's in the Little Theatre's hall, Helios' in the observatory,
+ * Nihil's and the Unbroken's in the round garden of the Root-Ground (Robb 2026-12-10: "mach mal schon so, das die da
+ * in diesem kreis die ganze zeit spawnen können. ähnlich wie in den borderlands, haben die dort ne chance, phiolen zu
+ * droppen. aber auch nich übertreiben. und nur, in diesem kleinen garten kreis").
  *
- * <p>Rules: a district has one rift at a time and none while its boss is awake; a rift opens only while someone is
- * in the district; it waits a few minutes and closes if nobody comes; a breached rift that everyone walks away from
- * closes without paying. Shades never leave their rift, never take aim at anything but players, never burn, and
- * leave no vanilla drop, puff or particle: they go in the boss's colour. The rifts find their ground themselves
- * (the district's surveyed floors, {@code exile-rift-ground.json}; the floor of its height band where there is no survey). Counts top right, notes under the
- * compass, nothing in the chat.
+ * <p>While somebody stands in or near a circle, <b>shades</b> of that evening keep rising in it, a few at a time
+ * (the Sun Guard's ash, the theatre's extras, the star-glass, the root brood); now and then one of their cores. Every
+ * shade has a small chance to leave the boss's vial, a core a good one, and nobody fights forever: after enough
+ * kills without luck the next one leaves it for sure. The vial goes straight into the bag, with a note under the
+ * compass. A core that falls tells one line of what happened there (the caption plate).
  *
- * <p>Numbers live under {@code exile-rifts.*} in the Items config (code defaults when the live file has none).
+ * <p>Rules: no shade rises while the circle's boss is awake, none within a few blocks of a player, none for nobody
+ * near. They never leave their circle, never take aim at anything but players, never burn, and leave no vanilla
+ * drop, puff or particle. They appear in their own modelled body from the first tick (the mob under it is hidden
+ * before it is ever sent to a client) and move at a walking pace: heavy, not hectic.
+ *
+ * <p>Numbers live under {@code exile-rifts.*} in the Items config (code defaults when the live file has none). The
+ * class keeps its old name: the spawn guards, the story sites and the tests know it by it.
  */
 public final class ExileRifts implements Listener, Runnable {
 
     public static final String WORLD = "aetherion_exile";
     public static final String TAG = "aetherion_exile_shade";
 
-    /** One of the four boss districts: where its rifts may open and what comes out of them. */
-    enum District {
-        CRATER("hollow_sun", "The Knight's Fall", "Der Sturz des Ritters", 0xFFAA28,
-                96, -112, 44, 0, 95, 132, new double[] {96.5, -111.5, 14}),
-        THEATRE("hanging_saint", "The Little Theatre", "Das Kleine Theater", 0xE678DC,
-                -23, 69, 30, 24, 142, 160, new double[] {-35.5, 69.5, 6}),
-        OBSERVATORY("helios", "The Observatory", "Das Observatorium", 0xFFF078,
-                -114, -166, 22, 0, 150, 178, new double[] {-126.5, -165.5, 7}),
-        GARDEN("world_eater", "The Root-Ground", "Der Wurzelgrund", 0x46A046,
-                -124, 44, 34, 0, 128, 150, null);
+    /** One of the four boss circles: where it lies and what rises in it. */
+    public enum District {
+        CRATER("hollow_sun", "The Knight's Fall", "Der Sturz des Ritters", "the crater round Caedmon's sword",
+                "den Krater um Caedmons Schwert", 0xFFAA28, 96.5, -111.5, 30, 14, 99),
+        THEATRE("hanging_saint", "The Little Theatre", "Das Kleine Theater", "the Little Theatre's hall",
+                "den Saal des Kleinen Theaters", 0xE678DC, -23.0, 69.0, 18, 0, 143),
+        OBSERVATORY("helios", "The Observatory", "Das Observatorium", "the observatory round the star ring",
+                "das Observatorium um den Sternenring", 0xFFF078, -114.0, -166.0, 18, 7, 157),
+        GARDEN("world_eater", "The Root-Ground", "Der Wurzelgrund", "the round garden of the Root-Ground",
+                "den runden Garten im Wurzelgrund", 0x46A046, -124.0, 44.0, 20, 0, 135);
 
         final String boss;
         final String nameEn;
         final String nameDe;
+        final String whereEn;
+        final String whereDe;
         final int rgb;
+        /** The circle's middle (the ground's height there is {@link #floor}). */
         final double cx;
         final double cz;
-        /** Radius of a round district, or the half width in x of a box (then {@link #halfZ} is its half depth). */
-        final double rx;
-        final double halfZ;
-        final int y0;
-        final int y1;
-        /** x, z and a keep-out radius round the boss site (null: none in the district). */
-        final double[] site;
+        final double radius;
+        /** Keep-out round the boss site in the middle (0: none). */
+        final double hole;
+        final int floor;
 
-        District(String boss, String nameEn, String nameDe, int rgb, double cx, double cz, double rx, double halfZ,
-                 int y0, int y1, double[] site) {
+        District(String boss, String nameEn, String nameDe, String whereEn, String whereDe, int rgb, double cx,
+                 double cz, double radius, double hole, int floor) {
             this.boss = boss;
             this.nameEn = nameEn;
             this.nameDe = nameDe;
+            this.whereEn = whereEn;
+            this.whereDe = whereDe;
             this.rgb = rgb;
             this.cx = cx;
             this.cz = cz;
-            this.rx = rx;
-            this.halfZ = halfZ;
-            this.y0 = y0;
-            this.y1 = y1;
-            this.site = site;
+            this.radius = radius;
+            this.hole = hole;
+            this.floor = floor;
         }
 
-        boolean contains(Location at) {
-            if (at == null) {
-                return false;
-            }
-            double y = at.getY();
-            if (y < y0 - 4 || y > y1 + 8) {
+        boolean inCircle(double x, double z) {
+            double dx = x - cx;
+            double dz = z - cz;
+            double d2 = dx * dx + dz * dz;
+            return d2 <= radius * radius && d2 > hole * hole;
+        }
+
+        /** Somebody is close enough for the circle to wake (its own radius and a margin, the height band). */
+        boolean near(Location at, double margin) {
+            if (at == null || Math.abs(at.getY() - floor) > 14) {
                 return false;
             }
             double dx = at.getX() - cx;
             double dz = at.getZ() - cz;
-            return halfZ > 0 ? Math.abs(dx) <= rx && Math.abs(dz) <= halfZ : dx * dx + dz * dz <= rx * rx;
+            double r = radius + margin;
+            return dx * dx + dz * dz <= r * r;
         }
 
-        boolean clearOfSite(double x, double z) {
-            if (site == null) {
-                return true;
-            }
-            double dx = x - site[0];
-            double dz = z - site[1];
-            return dx * dx + dz * dz > site[2] * site[2];
+        Location middle(World world) {
+            return new Location(world, cx, floor, cz);
         }
 
         Color color() {
@@ -157,8 +153,30 @@ public final class ExileRifts implements Listener, Runnable {
             return TextColor.color(rgb);
         }
 
-        String name(boolean german) {
+        public String boss() {
+            return boss;
+        }
+
+        public String where(boolean german) {
+            return german ? whereDe : whereEn;
+        }
+
+        public String name(boolean german) {
             return german ? nameDe : nameEn;
+        }
+
+        /** The circle of an Exile boss (its vial id or one of its names), or null. */
+        public static District of(String boss) {
+            ExileVials.Vial vial = ExileVials.byBoss(boss);
+            if (vial == null) {
+                return null;
+            }
+            for (District d : values()) {
+                if (d.boss.equals(vial.boss())) {
+                    return d;
+                }
+            }
+            return null;
         }
     }
 
@@ -182,7 +200,7 @@ public final class ExileRifts implements Listener, Runnable {
                 Material.GOLDEN_AXE, null, -1));
         SHADES.put(District.THEATRE, List.of(
                 new Shade(EntityType.ZOMBIE, "shade_extra", "Faded Extra", "Verblasster Statist", 1.0, null, Material.LEATHER_HELMET, 0x8A4C9A),
-                new Shade(EntityType.VEX, "shade_prompter", "Prompter", "Souffleur", 1.0, null, null, -1)));
+                new Shade(EntityType.ZOMBIE, "shade_prompter", "Prompter", "Souffleur", 0.95, null, null, -1)));
         CORES.put(District.THEATRE, new Shade(EntityType.ZOMBIE, "shade_lead", "The Lead Who Never Bowed", "Die Hauptrolle ohne Verbeugung",
                 1.4, null, Material.LEATHER_HELMET, 0xE678DC));
         SHADES.put(District.OBSERVATORY, List.of(
@@ -227,24 +245,14 @@ public final class ExileRifts implements Listener, Runnable {
                 {"Roots do not grow toward the light here. They grow toward the Maw.", "Wurzeln wachsen hier nicht zum Licht. Sie wachsen zum Schlund."}});
     }
 
-    private enum Phase { WAITING, FIRST, CORE }
 
-    private final class Rift {
-        final District district;
-        final Location foot;
-        final LightPillar pillar;
-        final long openedAt = System.currentTimeMillis();
+    /** What runs in one circle: its shades, who fought there, when the next one rises. */
+    private static final class Circle {
         final Set<UUID> shades = new HashSet<>();
-        final Set<UUID> fought = new HashSet<>();
-        Phase phase = Phase.WAITING;
-        long lastWatched = System.currentTimeMillis();
-        int beat;
-
-        Rift(District district, Location foot, LightPillar pillar) {
-            this.district = district;
-            this.foot = foot;
-            this.pillar = pillar;
-        }
+        long nextRise;
+        long lastWatched;
+        int killsSinceCore;
+        int lineTurn;
     }
 
     private static volatile ExileRifts instance;
@@ -252,10 +260,8 @@ public final class ExileRifts implements Listener, Runnable {
     private final JavaPlugin plugin;
     private final NamespacedKey shadeKey;
     private final NamespacedKey coreKey;
-    private final Map<District, Rift> open = new EnumMap<>(District.class);
-    private final Map<District, Long> nextAt = new EnumMap<>(District.class);
-    private final Map<District, Integer> lineTurn = new EnumMap<>(District.class);
-    private final Map<UUID, Long> openNoteAt = new HashMap<>();
+    private final Map<District, Circle> circles = new EnumMap<>(District.class);
+    private final Map<UUID, Long> firstNoteAt = new HashMap<>();
     private boolean announced;
 
     public ExileRifts(JavaPlugin plugin) {
@@ -264,9 +270,8 @@ public final class ExileRifts implements Listener, Runnable {
         this.coreKey = new NamespacedKey(plugin, "exile_shade_core");
         instance = this;
         readSurvey(plugin);
-        long now = System.currentTimeMillis();
         for (District d : District.values()) {
-            nextAt.put(d, now + 20_000L + ThreadLocalRandom.current().nextLong(40_000L));
+            circles.put(d, new Circle());
         }
         plugin.getServer().getPluginManager().registerEvents(this, plugin);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this, 100L, 10L);
@@ -293,29 +298,35 @@ public final class ExileRifts implements Listener, Runnable {
         return c == null || c.getBoolean("enabled", true);
     }
 
-    /** Resonance a vial takes. */
+    /** Kills without luck after which the next one leaves the vial for sure (memories count toward it too). */
     int vialAt() {
-        return Math.max(4, num("vial", 24));
+        return Math.max(4, num("pity", 30));
     }
 
     // ------------------------------------------------------------------ what others ask
 
-    /** A shade of a rift (kept by the spawn guards, never culled as a stray hostile). */
+    /** A shade of a circle (kept by the spawn guards, never culled as a stray hostile). */
     public static boolean isShade(Entity entity) {
         ExileRifts rifts = instance;
         return entity != null && rifts != null
                 && entity.getPersistentDataContainer().has(rifts.shadeKey, PersistentDataType.STRING);
     }
 
-    /** A player's resonance for one Exile boss (its vial id), 0 to vial - 1. */
+    /** Kills without luck after which the next one leaves the vial for sure (the quest bar shows the tally). */
+    public static int pity() {
+        ExileRifts rifts = instance;
+        return rifts == null ? 30 : rifts.vialAt();
+    }
+
+    /** A player's tally toward one Exile boss's sure vial (its vial id), 0 to pity - 1. */
     public static int resonance(Player player, String boss) {
         ExileRifts rifts = instance;
         return rifts == null || player == null ? 0 : rifts.read(player, boss);
     }
 
     /**
-     * Resonance that does not come from a rift: a memory of the Faded read on the island ({@link StorySites}). The
-     * {@code slot} picks the boss (0..3, wrapped), so the memories pay all four in turn. False when the rifts do
+     * Resonance that does not come from a circle: a memory of the Faded read on the island ({@link StorySites}). The
+     * {@code slot} picks the boss (0..3, wrapped), so the memories pay all four in turn. False when the circles do
      * not run on this server.
      */
     public static boolean remember(Player player, int slot, int gain) {
@@ -326,6 +337,13 @@ public final class ExileRifts implements Listener, Runnable {
         District[] all = District.values();
         rifts.add(player, all[Math.floorMod(slot, all.length)], gain);
         return true;
+    }
+
+    /** The middle of a boss's vial circle on the Exile (its vial id or a name), for hints and the compass; or null. */
+    public static Location circleOf(String boss) {
+        District d = District.of(boss);
+        World world = Bukkit.getWorld(WORLD);
+        return d == null || world == null ? null : d.middle(world);
     }
 
     private NamespacedKey resonanceKey(String boss) {
@@ -347,32 +365,57 @@ public final class ExileRifts implements Listener, Runnable {
         }
         if (!announced) {
             announced = true;
-            plugin.getLogger().info("[Proof] Exile rifts: " + District.values().length + " districts on " + WORLD
-                    + (enabled() ? "" : " (switched off in exile-rifts.enabled)") + ", a vial takes " + vialAt()
-                    + " resonance; surveyed floors: " + surveyed());
-        }
-        if (!enabled()) {
-            for (District d : District.values()) {
-                Rift rift = open.get(d);
-                if (rift != null) {
-                    close(rift, false);
-                }
-            }
-            return;
+            plugin.getLogger().info("[Proof] Exile vial circles: " + District.values().length + " on " + WORLD
+                    + (enabled() ? "" : " (switched off in exile-rifts.enabled)") + ", shade chance "
+                    + dbl("shade-chance", 0.04) + ", core chance " + dbl("core-chance", 0.25) + ", sure after "
+                    + vialAt() + "; surveyed floors: " + surveyed());
         }
         long now = System.currentTimeMillis();
         for (District d : District.values()) {
-            Rift rift = open.get(d);
-            if (rift == null) {
-                if (now >= nextAt.get(d) && !bossAwake(d)) {
-                    List<Player> in = playersIn(world, d);
-                    if (!in.isEmpty()) {
-                        tryOpen(world, d, in);
-                    }
-                }
+            Circle circle = circles.get(d);
+            prune(circle);
+            if (!enabled() || bossAwake(d)) {
+                clear(d, circle);
                 continue;
             }
-            tick(world, rift, now);
+            List<Player> near = playersNear(world, d);
+            if (!near.isEmpty()) {
+                circle.lastWatched = now;
+                for (Player p : near) {
+                    if (d.near(p.getLocation(), 0)) {
+                        noteFirst(p, d);
+                    }
+                }
+            } else if (!circle.shades.isEmpty() && now - circle.lastWatched > num("abandon-seconds", 30) * 1000L) {
+                clear(d, circle);
+                continue;
+            }
+            leash(world, d, circle);
+            if (near.isEmpty()) {
+                continue;
+            }
+            int cap = Math.min(num("max-shades", 6), num("shades", 3) + (near.size() - 1));
+            if (circle.shades.size() >= cap) {
+                // full: the next one rises a moment after one falls, not on the same beat
+                circle.nextRise = Math.max(circle.nextRise, now + 2_500L);
+                continue;
+            }
+            if (now < circle.nextRise) {
+                continue;
+            }
+            boolean core = circle.killsSinceCore >= num("core-every", 12) && !hasCore(circle);
+            Location at = ground(world, d, near);
+            if (at == null) {
+                circle.nextRise = now + 2_000L;
+                continue;
+            }
+            List<Shade> kinds = SHADES.get(d);
+            raise(d, circle, core ? CORES.get(d) : kinds.get(ThreadLocalRandom.current().nextInt(kinds.size())), at, core);
+            if (core) {
+                circle.killsSinceCore = 0;
+            }
+            int min = num("rise-min-ms", 3500);
+            circle.nextRise = now + min + ThreadLocalRandom.current().nextInt(Math.max(1, num("rise-spread-ms", 2500)));
         }
     }
 
@@ -380,14 +423,32 @@ public final class ExileRifts implements Listener, Runnable {
         return p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE;
     }
 
-    private List<Player> playersIn(World world, District d) {
+    private List<Player> playersNear(World world, District d) {
         List<Player> in = new ArrayList<>();
+        double margin = dbl("wake-margin", 10.0);
         for (Player p : world.getPlayers()) {
-            if (vulnerable(p) && d.contains(p.getLocation())) {
+            if (vulnerable(p) && !p.isDead() && d.near(p.getLocation(), margin)) {
                 in.add(p);
             }
         }
         return in;
+    }
+
+    private void prune(Circle circle) {
+        circle.shades.removeIf(id -> {
+            Entity e = Bukkit.getEntity(id);
+            return !(e instanceof LivingEntity l) || !l.isValid() || l.isDead();
+        });
+    }
+
+    private boolean hasCore(Circle circle) {
+        for (UUID id : circle.shades) {
+            Entity e = Bukkit.getEntity(id);
+            if (e != null && e.getPersistentDataContainer().has(coreKey, PersistentDataType.BYTE)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean bossAwake(District d) {
@@ -399,7 +460,7 @@ public final class ExileRifts implements Listener, Runnable {
             return switch (d) {
                 case CRATER -> bosses.alive("hollow_sun");
                 case THEATRE -> bosses.alive("hanging_saint");
-                // Helios and the Last Seed fight in worlds of their own: their districts stay open
+                // Helios and the Last Seed fight in worlds of their own: their circles stay awake
                 default -> false;
             };
         } catch (RuntimeException ex) {
@@ -407,70 +468,71 @@ public final class ExileRifts implements Listener, Runnable {
         }
     }
 
-    // ------------------------------------------------------------------ opening
-
-    private void tryOpen(World world, District d, List<Player> in) {
-        Player near = in.get(ThreadLocalRandom.current().nextInt(in.size()));
-        Location foot = null;
-        for (int attempt = 0; attempt < 14 && foot == null; attempt++) {
-            foot = ground(world, d, near.getLocation(), attempt < 8);
-        }
-        if (foot == null) {
-            // no floor found this time: try again a little later
-            nextAt.put(d, System.currentTimeMillis() + 15_000L);
+    /** The first time a player steps into a circle (once a while): what it is, under the compass. */
+    private void noteFirst(Player p, District d) {
+        long now = System.currentTimeMillis();
+        Long last = firstNoteAt.get(p.getUniqueId());
+        if (last != null && now - last < 5 * 60_000L) {
             return;
         }
-        LightPillar pillar = LightPillar.at(plugin, foot, 2.6, 22);
-        Rift rift = new Rift(d, foot, pillar);
-        open.put(d, rift);
-        world.playSound(foot, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.AMBIENT, 1.4f, 0.6f);
-        world.playSound(foot, Sound.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.AMBIENT, 1.0f, 0.5f);
-        Vfx.wave(foot.clone().add(0, 0.1, 0), d.color(), 4.0, 20);
-        plugin.getLogger().info("Exile rift opened in " + d.name() + " at " + foot.getBlockX() + " " + foot.getBlockY()
-                + " " + foot.getBlockZ());
-        for (Player p : in) {
-            noteOpened(p, d);
+        firstNoteAt.put(p.getUniqueId(), now);
+        ExileVials.Vial vial = ExileVials.byBoss(d.boss);
+        boolean de = AetherServices.german(p);
+        Component title = Component.text(d.name(de), d.text());
+        String vialName = vial == null ? "" : (de ? vial.nameDe() : vial.nameEn());
+        Component row = Component.text(de ? "Besiege die Schatten. Einer lässt die " + vialName + " fallen."
+                : "Fell the shades. One of them leaves the " + vialName + ".", NamedTextColor.GRAY);
+        if (!HudNotes.show(p, BarChrome.Icon.SIGIL, title, d.text(), List.of(row), 120)) {
+            ActionBarLane.show(p, title, 60);
         }
     }
 
+    // ------------------------------------------------------------------ where they rise
+
     /**
-     * A floor in the district. Where the island was surveyed (2026-12-10, {@code exile-rift-ground.json}: every
-     * floor cell of the district a walker reaches, with free floor round it) the spot is drawn from that list and
-     * checked against the world as it is now; a district the survey does not know keeps the old search.
+     * A floor in the circle, from the surveyed cells (2026-12-10, {@code exile-rift-ground.json}: every floor cell a
+     * walker reaches, with free floor round it), checked against the world as it is now, a few blocks from every
+     * player and not in the boss site's keep-out.
      */
-    private static Location ground(World world, District d, Location near, boolean close) {
+    private Location ground(World world, District d, List<Player> near) {
         int[][] cells = SURVEYED.get(d);
-        if (cells == null || cells.length == 0) {
-            return scanned(world, d, near, close);
-        }
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int attempt = 0; attempt < 12; attempt++) {
-            int[] c = cells[random.nextInt(cells.length)];
-            if (close) {
-                double dx = c[0] + 0.5 - near.getX();
-                double dz = c[2] + 0.5 - near.getZ();
-                double far = dx * dx + dz * dz;
-                if (far < 10 * 10 || far > 30 * 30) {
-                    continue;
-                }
+        double keep = dbl("keep-away", 6.0);
+        for (int attempt = 0; attempt < 16; attempt++) {
+            int[] c;
+            if (cells != null && cells.length > 0) {
+                c = cells[random.nextInt(cells.length)];
+            } else {
+                double a = random.nextDouble(Math.PI * 2);
+                double r = d.hole + Math.sqrt(random.nextDouble()) * (d.radius - d.hole);
+                c = new int[] {(int) Math.floor(d.cx + Math.cos(a) * r), d.floor, (int) Math.floor(d.cz + Math.sin(a) * r)};
             }
-            if (!world.isChunkLoaded(c[0] >> 4, c[2] >> 4)) {
+            if (!d.inCircle(c[0] + 0.5, c[2] + 0.5) || !world.isChunkLoaded(c[0] >> 4, c[2] >> 4)) {
                 continue;
             }
-            Block floor = world.getBlockAt(c[0], c[1] - 1, c[2]);
-            Block one = floor.getRelative(0, 1, 0);
-            Block two = floor.getRelative(0, 2, 0);
-            Block three = floor.getRelative(0, 3, 0);
-            if (floor.getType().isSolid() && one.isPassable() && !one.isLiquid() && two.isPassable() && !two.isLiquid()
-                    && three.isPassable()) {
-                return new Location(world, c[0] + 0.5, c[1], c[2] + 0.5);
+            boolean crowded = false;
+            for (Player p : near) {
+                Location l = p.getLocation();
+                double dx = c[0] + 0.5 - l.getX();
+                double dz = c[2] + 0.5 - l.getZ();
+                if (dx * dx + dz * dz < keep * keep) {
+                    crowded = true;
+                    break;
+                }
+            }
+            if (crowded) {
+                continue;
+            }
+            Location at = standable(new Location(world, c[0] + 0.5, c[1], c[2] + 0.5), null);
+            if (at != null) {
+                return at;
             }
         }
         return null;
     }
 
-    /** The surveyed floors by district, read once from the jar. */
-    private static final Map<District, int[][]> SURVEYED = new java.util.EnumMap<>(District.class);
+    /** The surveyed floors by circle (the old district lists, cut to each circle), read once from the jar. */
+    private static final Map<District, int[][]> SURVEYED = new EnumMap<>(District.class);
 
     private static void readSurvey(JavaPlugin plugin) {
         SURVEYED.clear();
@@ -486,21 +548,24 @@ public final class ExileRifts implements Listener, Runnable {
                     continue;
                 }
                 com.google.gson.JsonArray list = districts.getAsJsonArray(d.name());
-                int[][] cells = new int[list.size()][];
-                for (int i = 0; i < cells.length; i++) {
+                List<int[]> cells = new ArrayList<>();
+                for (int i = 0; i < list.size(); i++) {
                     com.google.gson.JsonArray c = list.get(i).getAsJsonArray();
-                    cells[i] = new int[] {c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt()};
+                    int[] cell = {c.get(0).getAsInt(), c.get(1).getAsInt(), c.get(2).getAsInt()};
+                    if (d.inCircle(cell[0] + 0.5, cell[2] + 0.5) && Math.abs(cell[1] - d.floor) <= 8) {
+                        cells.add(cell);
+                    }
                 }
-                SURVEYED.put(d, cells);
+                SURVEYED.put(d, cells.toArray(new int[0][]));
             }
         } catch (java.io.IOException | RuntimeException ex) {
             SURVEYED.clear();
-            plugin.getLogger().warning("Exile rifts: the surveyed floors could not be read (" + ex.getMessage()
-                    + "), the rifts search their ground themselves.");
+            plugin.getLogger().warning("Exile circles: the surveyed floors could not be read (" + ex.getMessage()
+                    + "), the circles search their ground themselves.");
         }
     }
 
-    /** How many surveyed floor cells each district has (0 = it searches itself), for the start-up line. */
+    /** How many surveyed floor cells each circle has (0 = it searches itself), for the start-up line. */
     static String surveyed() {
         StringBuilder out = new StringBuilder();
         for (District d : District.values()) {
@@ -511,213 +576,70 @@ public final class ExileRifts implements Listener, Runnable {
         return out.toString();
     }
 
-    /**
-     * The search the rifts used before the survey: a random spot (near {@code near} when {@code close}), the first
-     * solid block from the bottom of the height band up with free blocks over it, not too close to the boss site.
-     */
-    private static Location scanned(World world, District d, Location near, boolean close) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        double x;
-        double z;
-        if (close) {
-            double a = random.nextDouble(Math.PI * 2);
-            double r = random.nextDouble(12, 26);
-            x = near.getX() + Math.cos(a) * r;
-            z = near.getZ() + Math.sin(a) * r;
-        } else if (d.halfZ > 0) {
-            x = d.cx + random.nextDouble(-d.rx, d.rx);
-            z = d.cz + random.nextDouble(-d.halfZ, d.halfZ);
-        } else {
-            double a = random.nextDouble(Math.PI * 2);
-            double r = Math.sqrt(random.nextDouble()) * d.rx;
-            x = d.cx + Math.cos(a) * r;
-            z = d.cz + Math.sin(a) * r;
-        }
-        Location probe = new Location(world, x, d.y0, z);
-        if (!d.contains(probe.clone().add(0, 1, 0)) || !d.clearOfSite(x, z)
-                || !world.isChunkLoaded(probe.getBlockX() >> 4, probe.getBlockZ() >> 4)) {
-            return null;
-        }
-        int bx = probe.getBlockX();
-        int bz = probe.getBlockZ();
-        for (int y = d.y0 - 2; y <= d.y1; y++) {
-            Block floor = world.getBlockAt(bx, y, bz);
-            if (!floor.getType().isSolid() || floor.isLiquid()) {
-                continue;
-            }
-            Block one = floor.getRelative(0, 1, 0);
-            Block two = floor.getRelative(0, 2, 0);
-            Block three = floor.getRelative(0, 3, 0);
-            if (one.isPassable() && !one.isLiquid() && two.isPassable() && !two.isLiquid() && three.isPassable()) {
-                return new Location(world, bx + 0.5, y + 1.0, bz + 0.5);
-            }
-        }
-        return null;
-    }
-
-    private void noteOpened(Player p, District d) {
-        long now = System.currentTimeMillis();
-        Long last = openNoteAt.get(p.getUniqueId());
-        if (last != null && now - last < 60_000L) {
-            return;
-        }
-        openNoteAt.put(p.getUniqueId(), now);
-        boolean de = AetherServices.german(p);
-        Component title = Component.text(de ? "Ein Riss öffnet sich" : "A rift opens", d.text());
-        Component row = Component.text(de ? d.nameDe + " · folge der Lichtsäule" : d.nameEn + " · follow the column of light",
-                NamedTextColor.GRAY);
-        if (!HudNotes.show(p, BarChrome.Icon.SIGIL, title, d.text(), List.of(row), 120)) {
-            ActionBarLane.show(p, title, 60);
-        }
-    }
-
-    // ------------------------------------------------------------------ an open rift
-
-    private void tick(World world, Rift rift, long now) {
-        District d = rift.district;
-        if (rift.foot.getWorld() != world) {
-            close(rift, false);
-            return;
-        }
-        // the column is seen from across the island
-        if (rift.pillar != null) {
-            rift.pillar.tick();
-            for (Player p : world.getPlayers()) {
-                if (p.getLocation().distanceSquared(rift.foot) < 160 * 160) {
-                    rift.pillar.show(p);
-                } else {
-                    rift.pillar.hide(p);
-                }
-            }
-        }
-        if (++rift.beat % 4 == 0) {
-            Vfx.ring(rift.foot.clone().add(0, 0.08, 0), d.color(), 1.8 + (rift.beat % 8 == 0 ? 0.6 : 0.0), 18);
-            Vfx.motes(rift.foot.clone().add(0, 0.6, 0), d.color(), 3, 0.9, new Vector(0, 0.06, 0), 24);
-        }
-        boolean watched = false;
-        Player closest = null;
-        double best = Double.MAX_VALUE;
-        for (Player p : world.getPlayers()) {
-            if (!vulnerable(p)) {
-                continue;
-            }
-            double dist = p.getLocation().distanceSquared(rift.foot);
-            if (dist < 48 * 48) {
-                watched = true;
-            }
-            if (dist < best) {
-                best = dist;
-                closest = p;
-            }
-        }
-        if (watched) {
-            rift.lastWatched = now;
-        }
-        double engage = dbl("engage-radius", 9.0);
-        switch (rift.phase) {
-            case WAITING -> {
-                if (closest != null && best <= engage * engage) {
-                    breach(rift, false);
-                } else if (now - rift.openedAt > num("wait-seconds", 240) * 1000L || bossAwake(d)) {
-                    close(rift, false);
-                }
-            }
-            case FIRST, CORE -> {
-                if (now - rift.lastWatched > num("abandon-seconds", 60) * 1000L || bossAwake(d)) {
-                    close(rift, false);
-                    return;
-                }
-                leash(world, rift);
-                if (rift.shades.isEmpty()) {
-                    if (rift.phase == Phase.FIRST) {
-                        breach(rift, true);
-                    } else {
-                        close(rift, true);
-                    }
-                }
-            }
-            default -> {
-            }
-        }
-    }
-
-    /** Keeps every shade at its rift: one that strays too far is set back beside it. */
-    private void leash(World world, Rift rift) {
-        double reach = dbl("leash", 26.0);
-        for (UUID id : new ArrayList<>(rift.shades)) {
-            Entity e = Bukkit.getEntity(id);
-            if (!(e instanceof LivingEntity living) || !living.isValid() || living.isDead()) {
-                rift.shades.remove(id);
-                continue;
-            }
-            if (living.getWorld() != world || living.getLocation().distanceSquared(rift.foot) > reach * reach) {
-                Location back = rift.foot.clone().add(ThreadLocalRandom.current().nextDouble(-2, 2), 0.2,
-                        ThreadLocalRandom.current().nextDouble(-2, 2));
-                Vfx.burst(living.getLocation().add(0, 1, 0), rift.district.color(), 0.8, 10);
-                living.teleport(back);
-                Vfx.burst(back.clone().add(0, 1, 0), rift.district.color(), 0.8, 10);
-            }
-        }
-    }
-
-    /** The rift breaks open: a first wave, or (after it) the core with two more. */
-    private void breach(Rift rift, boolean core) {
-        World world = rift.foot.getWorld();
-        District d = rift.district;
-        int near = 0;
-        for (Player p : world.getPlayers()) {
-            if (vulnerable(p) && p.getLocation().distanceSquared(rift.foot) < 24 * 24) {
-                near++;
-            }
-        }
-        int extra = Math.min(3, Math.max(0, near - 1));
-        List<Shade> kinds = SHADES.get(d);
-        int count = core ? 2 + extra : 3 + extra * 2;
-        rift.phase = core ? Phase.CORE : Phase.FIRST;
-        world.playSound(rift.foot, Sound.ENTITY_WARDEN_EMERGE, SoundCategory.HOSTILE, 0.9f, core ? 0.7f : 1.2f);
-        world.playSound(rift.foot, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.HOSTILE, 1.0f, core ? 0.5f : 0.8f);
-        Vfx.wave(rift.foot.clone().add(0, 0.1, 0), d.color(), core ? 7.0 : 5.0, 16);
-        Vfx.pillar(rift.foot, d.color(), 0.7, 5.0, 16);
-        for (int i = 0; i < count; i++) {
-            double a = (Math.PI * 2 * i) / count + ThreadLocalRandom.current().nextDouble(-0.3, 0.3);
-            double r = ThreadLocalRandom.current().nextDouble(2.5, 5.0);
-            Location at = standable(rift.foot.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), rift.foot);
-            raise(rift, kinds.get(i % kinds.size()), at, false);
-        }
-        if (core) {
-            raise(rift, CORES.get(d), rift.foot.clone(), true);
-            for (Player p : world.getPlayers()) {
-                if (p.getLocation().distanceSquared(rift.foot) < 32 * 32) {
-                    boolean de = AetherServices.german(p);
-                    Shade c = CORES.get(d);
-                    ActionBarLane.show(p, Component.text((de ? "Der Kern: " : "The core: ") + (de ? c.nameDe() : c.nameEn()),
-                            d.text()), 60, 4);
-                }
-            }
-        }
-    }
-
     private static Location standable(Location at, Location fallback) {
         World w = at.getWorld();
         for (int dy = 2; dy >= -3; dy--) {
             Block floor = w.getBlockAt(at.getBlockX(), at.getBlockY() + dy - 1, at.getBlockZ());
             Block one = floor.getRelative(0, 1, 0);
             Block two = floor.getRelative(0, 2, 0);
-            if (floor.getType().isSolid() && one.isPassable() && two.isPassable() && !one.isLiquid()) {
+            Block three = floor.getRelative(0, 3, 0);
+            if (floor.getType().isSolid() && one.isPassable() && !one.isLiquid() && two.isPassable() && !two.isLiquid()
+                    && three.isPassable()) {
                 return new Location(w, at.getBlockX() + 0.5, floor.getY() + 1.0, at.getBlockZ() + 0.5);
             }
         }
-        return fallback.clone();
+        return fallback == null ? null : fallback.clone();
     }
 
-    private void raise(Rift rift, Shade kind, Location at, boolean core) {
+    /** Keeps every shade in its circle: one that strays out is set back on a floor inside it. */
+    private void leash(World world, District d, Circle circle) {
+        double slack = dbl("leash-slack", 6.0);
+        for (UUID id : new ArrayList<>(circle.shades)) {
+            Entity e = Bukkit.getEntity(id);
+            if (!(e instanceof LivingEntity living)) {
+                continue;
+            }
+            Location l = living.getLocation();
+            if (living.getWorld() == world && d.near(l, slack)) {
+                continue;
+            }
+            Location back = ground(world, d, List.of());
+            if (back == null) {
+                continue;
+            }
+            Vfx.burst(l.clone().add(0, 1, 0), d.color(), 0.8, 10);
+            living.teleport(back);
+            Vfx.burst(back.clone().add(0, 1, 0), d.color(), 0.8, 10);
+        }
+    }
+
+    /** Takes every shade of a circle away (nobody near any more, the boss woke, the circles were switched off). */
+    private void clear(District d, Circle circle) {
+        for (UUID id : circle.shades) {
+            Entity e = Bukkit.getEntity(id);
+            if (e != null && e.isValid()) {
+                Vfx.burst(e.getLocation().add(0, 1, 0), d.color(), 0.8, 10);
+                if (e instanceof LivingEntity l) {
+                    WildlifeLooks.discard(l);
+                }
+                e.remove();
+            }
+        }
+        circle.shades.clear();
+    }
+
+    // ------------------------------------------------------------------ a shade rises
+
+    private void raise(District d, Circle circle, Shade kind, Location at, boolean core) {
         World world = at.getWorld();
-        District d = rift.district;
         Class<? extends Entity> type = kind.type().getEntityClass();
         if (type == null) {
             return;
         }
-        // no random gear, no babies, no jockeys: the shade is exactly what is listed here
+        BossSpawnAccess bosses = AetherServices.bosses();
+        boolean bodied = bosses != null && kind.body() != null;
+        // no random gear, no babies, no jockeys: the shade is exactly what is listed here. A shade with a body of its
+        // own is hidden before it is ever sent to a client, so nobody sees the plain mob for a tick.
         Entity spawned = world.spawn(at, type, false, e -> {
             e.setPersistent(false);
             e.addScoreboardTag(TAG);
@@ -730,7 +652,16 @@ public final class ExileRifts implements Listener, Runnable {
                 living.getPersistentDataContainer().set(ItemKeys.wildlifeTitle(), PersistentDataType.STRING, title);
                 living.setRemoveWhenFarAway(false);
                 living.setCanPickupItems(false);
-                dress(living, kind);
+                if (bodied) {
+                    living.setInvisible(true);
+                    living.setSilent(true);
+                    EntityEquipment gear = living.getEquipment();
+                    if (gear != null) {
+                        gear.clear();
+                    }
+                } else {
+                    dress(living, kind);
+                }
             }
         });
         if (!(spawned instanceof LivingEntity living)) {
@@ -738,18 +669,15 @@ public final class ExileRifts implements Listener, Runnable {
         }
         double health = core ? dbl("core-health", 2200) : dbl("shade-health", 480);
         double attack = core ? dbl("core-attack", 72) : dbl("shade-attack", 46);
-        if (living instanceof Vex) {
-            // the flying ones are quick and slight
-            health *= 0.55;
-            attack *= 0.7;
-        }
         health *= 0.9 + ThreadLocalRandom.current().nextDouble(0.2);
         set(living, Attribute.GENERIC_MAX_HEALTH, health);
         living.setHealth(health);
         set(living, Attribute.GENERIC_ATTACK_DAMAGE, attack);
         set(living, Attribute.GENERIC_ARMOR, core ? 10 : 6);
-        set(living, Attribute.GENERIC_FOLLOW_RANGE, 32);
+        set(living, Attribute.GENERIC_FOLLOW_RANGE, 28);
         set(living, Attribute.GENERIC_SCALE, kind.scale());
+        // heavy, not hectic: a walking pace for all of them (Robb 2026-12-10)
+        set(living, Attribute.GENERIC_MOVEMENT_SPEED, pace(kind.type(), core));
         if (core) {
             set(living, Attribute.GENERIC_KNOCKBACK_RESISTANCE, 0.8);
         }
@@ -763,18 +691,30 @@ public final class ExileRifts implements Listener, Runnable {
             // a shade never calls plain zombies to its side
             set(living, Attribute.ZOMBIE_SPAWN_REINFORCEMENTS, 0);
         }
-        if (living instanceof Vex vex) {
-            vex.setLimitedLifetime(false);
+        circle.shades.add(living.getUniqueId());
+        if (bodied && !wear(living, kind)) {
+            // the body is not in this backend's catalog: the shade shows its listed look after all
+            living.setInvisible(false);
+            living.setSilent(false);
+            dress(living, kind);
         }
-        rift.shades.add(living.getUniqueId());
-        wear(living, kind);
         Vfx.burst(at.clone().add(0, 1, 0), d.color(), core ? 1.6 : 1.0, 14);
-        world.playSound(at, core ? Sound.ENTITY_WITHER_SPAWN : Sound.ENTITY_ZOMBIE_VILLAGER_CURE, SoundCategory.HOSTILE,
-                core ? 0.35f : 0.25f, core ? 1.2f : 1.6f);
+        Vfx.wave(at.clone().add(0, 0.1, 0), d.color(), core ? 3.0 : 1.6, 12);
+        world.playSound(at, core ? Sound.ENTITY_WARDEN_EMERGE : Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.HOSTILE,
+                core ? 0.6f : 0.35f, core ? 0.8f : 1.3f);
+        if (core) {
+            for (Player p : world.getPlayers()) {
+                if (p.getLocation().distanceSquared(at) < 32 * 32) {
+                    boolean de = AetherServices.german(p);
+                    ActionBarLane.show(p, Component.text((de ? "Der Kern: " : "The core: ") + (de ? kind.nameDe() : kind.nameEn()),
+                            d.text()), 60, 4);
+                }
+            }
+        }
         // they wake facing whoever is closest, and go for them
         if (living instanceof Mob mob) {
             Player target = null;
-            double best = 30 * 30;
+            double best = 24 * 24;
             for (Player p : world.getPlayers()) {
                 double dist = p.getLocation().distanceSquared(at);
                 if (vulnerable(p) && dist < best) {
@@ -786,6 +726,18 @@ public final class ExileRifts implements Listener, Runnable {
                 mob.setTarget(target);
             }
         }
+    }
+
+    /** Movement speed by kind (vanilla: zombie 0.23, spider 0.3, ravager 0.3, brute 0.35). */
+    private double pace(EntityType type, boolean core) {
+        double walk = dbl("pace", 0.17);
+        double factor = switch (type) {
+            case SPIDER -> 1.05;
+            case RAVAGER -> 0.95;
+            case PIGLIN_BRUTE -> 1.0;
+            default -> 1.0;
+        };
+        return walk * factor * (core ? 0.9 : 1.0);
     }
 
     private static String legacy(District d) {
@@ -827,10 +779,10 @@ public final class ExileRifts implements Listener, Runnable {
      * heard, carries nothing, and speaks with its district's voice ({@link #voice}). Without BossEngine on this
      * backend, or without that body in its catalog, the shade keeps the look {@link #dress} gave it.
      */
-    private static void wear(LivingEntity living, Shade kind) {
-        de.aetherion.core.api.BossSpawnAccess bosses = de.aetherion.core.api.AetherServices.bosses();
+    private static boolean wear(LivingEntity living, Shade kind) {
+        BossSpawnAccess bosses = AetherServices.bosses();
         if (bosses == null || kind.body() == null) {
-            return;
+            return false;
         }
         boolean worn;
         try {
@@ -839,13 +791,14 @@ public final class ExileRifts implements Listener, Runnable {
             worn = false;
         }
         if (!worn) {
-            return;
+            return false;
         }
         EntityEquipment gear = living.getEquipment();
         if (gear != null) {
             gear.clear();
         }
         living.setSilent(true);
+        return true;
     }
 
     /**
@@ -899,54 +852,20 @@ public final class ExileRifts implements Listener, Runnable {
         }
     }
 
-    // ------------------------------------------------------------------ closing
+    // ------------------------------------------------------------------ the vial
 
-    private void close(Rift rift, boolean won) {
-        open.remove(rift.district);
-        long cool = (num("cooldown-min-seconds", 40)
-                + ThreadLocalRandom.current().nextInt(Math.max(1, num("cooldown-spread-seconds", 50)))) * 1000L;
-        nextAt.put(rift.district, System.currentTimeMillis() + (won ? cool : cool / 2));
-        for (UUID id : rift.shades) {
-            Entity e = Bukkit.getEntity(id);
-            if (e != null && e.isValid()) {
-                Vfx.burst(e.getLocation().add(0, 1, 0), rift.district.color(), 0.8, 10);
-                if (e instanceof LivingEntity l) {
-                    WildlifeLooks.discard(l);
-                }
-                e.remove();
-            }
-        }
-        rift.shades.clear();
-        if (rift.pillar != null) {
-            rift.pillar.remove();
-        }
-        World world = rift.foot.getWorld();
-        if (world == null) {
+    /**
+     * A shade fell to {@code p}: its chance at the vial (a core a good one); without luck the tally toward the sure
+     * vial grows by {@code gain}.
+     */
+    private void killed(Player p, District d, boolean core) {
+        double chance = core ? dbl("core-chance", 0.25) : dbl("shade-chance", 0.04);
+        if (ThreadLocalRandom.current().nextDouble() < chance) {
+            give(p, d);
             return;
         }
-        if (!won) {
-            world.playSound(rift.foot, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.AMBIENT, 0.7f, 1.4f);
-            return;
-        }
-        world.playSound(rift.foot, Sound.BLOCK_BEACON_DEACTIVATE, SoundCategory.AMBIENT, 1.0f, 0.7f);
-        world.playSound(rift.foot, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 1.0f, 0.6f);
-        Vfx.wave(rift.foot.clone().add(0, 0.1, 0), rift.district.color(), 6.0, 20);
-        String[][] lines = LINES.get(rift.district);
-        int turn = lineTurn.merge(rift.district, 1, Integer::sum) - 1;
-        String[] line = lines[Math.floorMod(turn, lines.length)];
-        int gain = num("close-gain", 6);
-        for (UUID id : rift.fought) {
-            Player p = Bukkit.getPlayer(id);
-            if (p == null || p.getWorld() != world) {
-                continue;
-            }
-            boolean de = AetherServices.german(p);
-            HudStage.caption(p, de ? line[1] : line[0], 110);
-            add(p, rift.district, gain);
-        }
+        add(p, d, core ? num("core-gain", 3) : num("kill-gain", 1));
     }
-
-    // ------------------------------------------------------------------ resonance
 
     private void add(Player p, District d, int gain) {
         ExileVials.Vial vial = ExileVials.byBoss(d.boss);
@@ -955,69 +874,59 @@ public final class ExileRifts implements Listener, Runnable {
         }
         int of = vialAt();
         int now = read(p, d.boss) + gain;
-        boolean de = AetherServices.german(p);
-        String name = de ? vial.nameDe() : vial.nameEn();
         if (now >= of) {
-            p.getPersistentDataContainer().set(resonanceKey(d.boss), PersistentDataType.INTEGER, Math.min(of - 1, now - of));
-            ItemStack item = ExileVials.create(vial, 1, de);
-            Stash.overflow(p, p.getInventory().addItem(item).values());
-            Component title = Component.text((de ? "Phiole · " : "Vial · ") + name, d.text());
-            Component row = Component.text((de ? "Abgeben: " : "Hand in at ") + (de ? vial.placeDe() : vial.placeEn()),
-                    NamedTextColor.GRAY);
-            if (!HudNotes.show(p, BarChrome.Icon.SIGIL, title, d.text(), List.of(row), 160)) {
-                ActionBarLane.show(p, title, 80, 5);
-            }
-            p.playSound(p.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 0.8f, 0.9f);
-            p.playSound(p.getLocation(), Sound.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.PLAYERS, 0.8f, 0.8f);
+            give(p, d);
             return;
         }
         p.getPersistentDataContainer().set(resonanceKey(d.boss), PersistentDataType.INTEGER, now);
+        boolean de = AetherServices.german(p);
+        String name = de ? vial.nameDe() : vial.nameEn();
         Component title = Component.text((de ? "Nachhall · " : "Resonance · ") + name + " " + now + "/" + of, d.text());
-        List<Component> rows = gain > 1 ? List.of(Component.text("+" + gain, NamedTextColor.GRAY)) : List.of();
-        if (!HudNotes.tally(p, "exile_resonance_" + d.boss, BarChrome.Icon.SIGIL, title, d.text(), rows, 70)) {
-            ActionBarLane.show(p, title, 40);
+        if (!HudNotes.tally(p, "exile_resonance_" + d.boss, BarChrome.Icon.SIGIL, title, d.text(), List.of(), 50)) {
+            ActionBarLane.show(p, title, 30);
         }
+    }
+
+    /** The vial into the bag (the tally starts again), with a note under the compass. */
+    private void give(Player p, District d) {
+        ExileVials.Vial vial = ExileVials.byBoss(d.boss);
+        if (vial == null) {
+            return;
+        }
+        p.getPersistentDataContainer().set(resonanceKey(d.boss), PersistentDataType.INTEGER, 0);
+        boolean de = AetherServices.german(p);
+        String name = de ? vial.nameDe() : vial.nameEn();
+        ItemStack item = ExileVials.create(vial, 1, de);
+        Stash.overflow(p, p.getInventory().addItem(item).values());
+        Component title = Component.text((de ? "Phiole · " : "Vial · ") + name, d.text());
+        Component row = Component.text((de ? "Abgeben: " : "Hand in at ") + (de ? vial.placeDe() : vial.placeEn()),
+                NamedTextColor.GRAY);
+        if (!HudNotes.show(p, BarChrome.Icon.SIGIL, title, d.text(), List.of(row), 160)) {
+            ActionBarLane.show(p, title, 80, 5);
+        }
+        p.playSound(p.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 0.8f, 0.9f);
+        p.playSound(p.getLocation(), Sound.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.PLAYERS, 0.8f, 0.8f);
     }
 
     // ------------------------------------------------------------------ the shades' rules
 
-    private Rift riftOf(Entity entity) {
+    private District districtOf(Entity entity) {
         String district = entity == null ? null
                 : entity.getPersistentDataContainer().get(shadeKey, PersistentDataType.STRING);
         if (district == null) {
             return null;
         }
         try {
-            Rift rift = open.get(District.valueOf(district));
-            return rift != null && rift.shades.contains(entity.getUniqueId()) ? rift : null;
+            return District.valueOf(district);
         } catch (IllegalArgumentException ex) {
             return null;
         }
-    }
-
-    private static Player playerBehind(Entity damager) {
-        if (damager instanceof Player p) {
-            return p;
-        }
-        if (damager instanceof Projectile projectile) {
-            ProjectileSource source = projectile.getShooter();
-            return source instanceof Player p ? p : null;
-        }
-        if (damager instanceof Tameable tame && tame.getOwner() instanceof Player p) {
-            return p;
-        }
-        return null;
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onHit(EntityDamageByEntityEvent event) {
         if (!isShade(event.getEntity())) {
             return;
-        }
-        Rift rift = riftOf(event.getEntity());
-        Player p = playerBehind(event.getDamager());
-        if (rift != null && p != null) {
-            rift.fought.add(p.getUniqueId());
         }
         if (event.getEntity() instanceof LivingEntity hurt && event.getFinalDamage() < hurt.getHealth()) {
             voice(hurt, hurt.getPersistentDataContainer().get(shadeKey, PersistentDataType.STRING), false);
@@ -1032,25 +941,33 @@ public final class ExileRifts implements Listener, Runnable {
         }
         event.getDrops().clear();
         event.setDroppedExp(0);
-        Rift rift = riftOf(dead);
+        District d = districtOf(dead);
         String district = dead.getPersistentDataContainer().get(shadeKey, PersistentDataType.STRING);
-        Color colour;
-        try {
-            colour = District.valueOf(district).color();
-        } catch (RuntimeException ex) {
-            colour = Vfx.PALE;
-        }
+        Color colour = d == null ? Vfx.PALE : d.color();
         Location at = dead.getLocation().add(0, 1, 0);
         voice(dead, district, true);
         Vfx.burst(at, colour, 1.0, 12);
         Vfx.motes(at, colour, 6, 0.6, new Vector(0, 0.08, 0), 26);
-        if (rift != null) {
-            rift.shades.remove(dead.getUniqueId());
+        if (d != null) {
+            Circle circle = circles.get(d);
+            boolean ours = circle.shades.remove(dead.getUniqueId());
+            boolean core = dead.getPersistentDataContainer().has(coreKey, PersistentDataType.BYTE);
+            if (ours && !core) {
+                circle.killsSinceCore++;
+            }
             Player killer = dead.getKiller();
-            if (killer != null) {
-                rift.fought.add(killer.getUniqueId());
-                boolean core = dead.getPersistentDataContainer().has(coreKey, PersistentDataType.BYTE);
-                add(killer, rift.district, core ? num("core-gain", 3) : num("kill-gain", 1));
+            if (killer != null && ours) {
+                killed(killer, d, core);
+                if (core) {
+                    String[][] lines = LINES.get(d);
+                    String[] line = lines[Math.floorMod(circle.lineTurn++, lines.length)];
+                    for (Player p : dead.getWorld().getPlayers()) {
+                        if (p.getLocation().distanceSquared(at) < 40 * 40) {
+                            HudStage.caption(p, AetherServices.german(p) ? line[1] : line[0], 110);
+                        }
+                    }
+                    dead.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 1.0f, 0.6f);
+                }
             }
         }
         // gone before the vanilla death puff (the same trick as the ore troll's body)
@@ -1075,27 +992,21 @@ public final class ExileRifts implements Listener, Runnable {
         }
     }
 
-    /** Plugin disable: every shade and column goes. */
+    /** Plugin disable: every shade goes. */
     public void shutdown() {
-        for (Rift rift : new ArrayList<>(open.values())) {
-            close(rift, false);
+        for (District d : District.values()) {
+            clear(d, circles.get(d));
         }
-        open.clear();
     }
 
-    /** A staff look at the four districts: what is open, and where. */
+    /** A staff look at the four circles. */
     public List<String> status() {
         List<String> out = new ArrayList<>();
         long now = System.currentTimeMillis();
         for (District d : District.values()) {
-            Rift rift = open.get(d);
-            if (rift == null) {
-                long wait = Math.max(0, nextAt.get(d) - now) / 1000L;
-                out.add(d.name() + ": closed, next in " + wait + " s" + (bossAwake(d) ? " (boss awake)" : ""));
-            } else {
-                out.add(d.name() + ": " + rift.phase + " at " + rift.foot.getBlockX() + " " + rift.foot.getBlockY() + " "
-                        + rift.foot.getBlockZ() + ", " + rift.shades.size() + " shades, " + rift.fought.size() + " fighting");
-            }
+            Circle c = circles.get(d);
+            out.add(d.name() + ": " + c.shades.size() + " shades, core in " + Math.max(0, num("core-every", 12) - c.killsSinceCore)
+                    + " kills, next rise " + Math.max(0, c.nextRise - now) / 1000L + " s" + (bossAwake(d) ? " (boss awake)" : ""));
         }
         return out;
     }

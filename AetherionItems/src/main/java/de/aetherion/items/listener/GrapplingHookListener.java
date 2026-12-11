@@ -448,10 +448,13 @@ public final class GrapplingHookListener implements Listener {
             if (lift > 0 && face != null) {
                 // over the edge it bit under: up, and a step onto the ledge
                 player.setVelocity(face.getDirection().multiply(-0.3).setY(lift));
-            } else if (delta.lengthSquared() > 0.01) {
-                player.setVelocity(delta.normalize().multiply(0.28));
+            } else if (prey != null) {
+                player.setVelocity(delta.lengthSquared() > 0.01 ? delta.normalize().multiply(0.28) : new Vector(0, 0.08, 0));
             } else {
-                player.setVelocity(new Vector(0, 0.08, 0));
+                // a little hop at the end, about a block (Robb 2026-12-10: "beim ankommen ca 1 block hoch ziehen, so
+                // dass man 1 block tiefer als das ziel landen kann"): a latch just over a step still gets you onto it
+                Vector on = delta.lengthSquared() > 0.01 ? delta.normalize().multiply(0.28) : new Vector();
+                player.setVelocity(on.setY(Math.max(on.getY(), 0.46)));
             }
             player.setFallDistance(0f);
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 1.6f);
@@ -460,7 +463,7 @@ public final class GrapplingHookListener implements Listener {
 
         /**
          * The lift that carries the owner over the edge the hook bit under: the hook is in the side of a wall,
-         * the top of that wall is at most two blocks further up and there is room to stand on it. 0 when there is
+         * the top of that wall is at most three blocks further up and there is room to stand on it. 0 when there is
          * no such ledge (a ceiling, a floor, a monster, a wall that goes on up).
          */
         private double vault(Player player) {
@@ -468,7 +471,7 @@ public final class GrapplingHookListener implements Listener {
                 return 0;
             }
             Block top = bitten;
-            for (int rise = 0; rise < 2 && !top.getRelative(BlockFace.UP).isPassable(); rise++) {
+            for (int rise = 0; rise < 3 && !top.getRelative(BlockFace.UP).isPassable(); rise++) {
                 top = top.getRelative(BlockFace.UP);
             }
             Block feet = top.getRelative(BlockFace.UP);
@@ -476,10 +479,11 @@ public final class GrapplingHookListener implements Listener {
                 return 0;
             }
             double climb = top.getY() + 1.0 - player.getLocation().getY();
-            if (climb <= 0.1 || climb > 3.2) {
+            if (climb <= 0.1 || climb > 4.2) {
                 return 0;
             }
-            return Math.min(0.8, Math.sqrt(0.16 * (climb + 0.35)) * 1.1);
+            // one block more than the ledge asks for: the arrival lifts you over it with room to spare
+            return Math.min(0.95, Math.sqrt(0.16 * (climb + 1.0)) * 1.1);
         }
 
         /** The hook lets go of what it bit and flies back into the hand. */

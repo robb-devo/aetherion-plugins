@@ -171,6 +171,15 @@ COPY = (
     # The Pet Biscuit (gen_pet_biscuit.py); item_override() hangs it on the cookie at CMD 3210.
     'assets/minecraft/textures/item/pet_biscuit.png',
     'assets/minecraft/models/item/pet_biscuit.json',
+    # The combat glyphs (gen_combat_glyphs.py), a quarter of their old size since 2026-12-10 (Robb: "das is ziemlich
+    # groß und in kämpfen teils störend").
+    'assets/aetherion/font/combat.json',
+    # The game's attack indicator in the HUD's hand (gen_attack_indicator.py, 2026-12-10); our swing ring is gone.
+    'assets/minecraft/textures/gui/sprites/hud/crosshair_attack_indicator_background.png',
+    'assets/minecraft/textures/gui/sprites/hud/crosshair_attack_indicator_progress.png',
+    'assets/minecraft/textures/gui/sprites/hud/crosshair_attack_indicator_full.png',
+    'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_background.png',
+    'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_progress.png',
 )
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
 PAGE_TEXTURES = tuple(

@@ -28,6 +28,7 @@ import org.bukkit.event.Listener;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -50,18 +51,22 @@ public final class ExileStory implements Listener {
     static {
         SPOTS.put("ferryman", new double[] {160.5, 73.0, 7.5, -45});
         SPOTS.put("exile_lamplighter", new double[] {120.5, 105.0, 6.5, -20});
-        // beside the Iron Ring's bars on the apron Core digs out of the crater debris (ExileGateCut)
-        SPOTS.put("exile_sentry", new double[] {70.5, 117.0, -69.5, 0});
+        // at the foot of the Iron Ring's stair, well away from the bars (Robb 2026-12-10: he stood in the lamp's
+        // base right before the gate, and talking to him opened the gate)
+        SPOTS.put("exile_sentry", new double[] {76.5, 117.0, -64.5, -90});
         SPOTS.put("orrin", new double[] {-110.5, 157.0, -175.5, -90});
-        SPOTS.put("exile_usher", new double[] {14.5, 143.0, 65.5, -90});
-        SPOTS.put("exile_gardener", new double[] {-53.5, 135.0, 119.5, -90});
+        SPOTS.put("exile_usher", new double[] {16.5, 143.0, 62.5, -90});
+        // on the way to the garden gate, before the steps (he stood on the gate's own landing)
+        SPOTS.put("exile_gardener", new double[] {-44.5, 133.0, 118.5, -90});
         SPOTS.put("exile_mother", new double[] {98.5, 105.0, -40.5, 0});
         SPOTS.put("exile_keeper", new double[] {84.5, 105.0, 109.5, 180});
     }
 
     /** Earlier spots: someone still standing there goes to the new one once its ground is there. */
-    private static final Map<String, double[]> FORMER_SPOTS = Map.of(
-            "exile_sentry", new double[] {71.5, 121.0, -66.5});
+    private static final Map<String, List<double[]>> FORMER_SPOTS = Map.of(
+            "exile_sentry", List.of(new double[] {71.5, 121.0, -66.5}, new double[] {70.5, 117.0, -69.5}),
+            "exile_usher", List.of(new double[] {14.5, 143.0, 65.5}),
+            "exile_gardener", List.of(new double[] {-53.5, 135.0, 119.5}));
 
     private static ExileStory instance;
 
@@ -113,15 +118,19 @@ public final class ExileStory implements Listener {
 
     /** Still on a former spot, and the new spot has ground (feet and head free, solid below). */
     private static boolean movesOn(String id, Location saved, World w) {
-        double[] old = FORMER_SPOTS.get(id);
+        List<double[]> former = FORMER_SPOTS.get(id);
         double[] now = SPOTS.get(id);
-        if (old == null || now == null) {
+        if (former == null || now == null) {
             return false;
         }
-        double dx = saved.getX() - old[0];
-        double dy = saved.getY() - old[1];
-        double dz = saved.getZ() - old[2];
-        if (dx * dx + dy * dy + dz * dz > 2.0 * 2.0) {
+        boolean there = false;
+        for (double[] old : former) {
+            double dx = saved.getX() - old[0];
+            double dy = saved.getY() - old[1];
+            double dz = saved.getZ() - old[2];
+            there |= dx * dx + dy * dy + dz * dz <= 2.0 * 2.0;
+        }
+        if (!there) {
             return false;
         }
         int x = (int) Math.floor(now[0]);
@@ -222,32 +231,35 @@ public final class ExileStory implements Listener {
 
     // ------------------------------------------------------------------ next door
 
-    /** spot key, label, line: where this player's story points next on the island. */
+    /**
+     * target, label, line: where this player's story points next on the island. The target is the one who keeps the
+     * next door (an NPC id: he says what to do there) or, for the Great Doors, the spot ({@code spot:...}).
+     */
     static String[] nextDoor(Player p, QuestManager qm) {
         if (!StoryState.completed(qm, p, LullabyQuests.CAPTAIN)) {
-            return new String[] {"exile_crater", LangPack.say(p, "exile.door.crater", "The Iron Ring"),
-                    LangPack.say(p, "exile.next.crater", "The Iron Ring, south past the colossi. The Captain went first. So should you.")};
+            return new String[] {"exile_sentry", LangPack.say(p, "exile.door.sentry", "The Sentry · Iron Ring"),
+                    LangPack.say(p, "exile.next.crater", "The Iron Ring, south past the colossi. The Sentry at the bars knows the way in.")};
         }
         if (!StoryState.completed(qm, p, LullabyQuests.HEART)) {
-            return new String[] {"exile_observatory", LangPack.say(p, "exile.door.observatory", "The Observatory"),
+            return new String[] {"orrin", LangPack.say(p, "exile.door.orrin", "Orrin · Observatory"),
                     LangPack.say(p, "exile.next.observatory", "The Observatory, far out west on its spur. Orrin's star. Talk to him before the ring.")};
         }
         if (!StoryState.completed(qm, p, LullabyQuests.DOLL)) {
-            return new String[] {"exile_theater", LangPack.say(p, "exile.door.theater", "The Little Theatre"),
+            return new String[] {"exile_usher", LangPack.say(p, "exile.door.usher", "The Usher · Little Theatre"),
                     LangPack.say(p, "exile.next.theater", "The Little Theatre, off the forecourt. The Usher keeps the door.")};
         }
         if (!StoryState.completed(qm, p, LullabyQuests.SEED)) {
-            return new String[] {"exile_garden", LangPack.say(p, "exile.door.garden", "The Root-Ground"),
-                    LangPack.say(p, "exile.next.garden", "The Root-Ground, down the gardener's way. Listen for the chewing.")};
+            return new String[] {"exile_gardener", LangPack.say(p, "exile.door.gardener", "The Gardener's Boy · Root-Ground"),
+                    LangPack.say(p, "exile.next.garden", "The Root-Ground, down the gardener's way. His boy waits before the gate.")};
         }
-        return new String[] {"exile_doors", LangPack.say(p, "exile.door.doors", "The Great Doors"),
+        return new String[] {QuestHint.SPOT_PREFIX + "exile_doors", LangPack.say(p, "exile.door.doors", "The Great Doors"),
                 LangPack.say(p, "exile.next.doors", "The Great Doors at the top of the stair. Not yet. But you should see them.")};
     }
 
     private static Runnable pointNext(Player p, QuestManager qm) {
         return () -> {
             String[] next = nextDoor(p, qm);
-            QuestHint.showSpot(p, next[0], next[1]);
+            QuestHint.show(p, next[0], next[1]);
             ActionBarLane.show(p, Component.text("→ " + next[1], NamedTextColor.GOLD));
         };
     }
@@ -337,6 +349,11 @@ public final class ExileStory implements Listener {
                 boolean warned = StoryState.hasPlayerFlag(p, StoryState.ORRIN_WARNED);
                 open = warned ? l(p, "orrin.desk.open_warned", "The ring is open for you. I'd rather it weren't.")
                         : l(p, "orrin.desk.open", "Orrin. Court engineer. The star disagrees with my retirement.");
+                d.topic(l(p, "orrin.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
+                        l(p, "orrin.desk.how.echo", "What do I have to do here?"), () -> {
+                            ExileRoad.told(p, "orrin");
+                            return ExileRoad.howTo(p, "orrin");
+                        });
                 d.topic(l(p, "orrin.desk.helios.label", "What is Helios?"), NamedTextColor.YELLOW,
                                 l(p, "orrin.desk.helios.echo", "What is Helios?"),
                                 ls(p, "orrin.desk.helios.lines",
@@ -388,7 +405,13 @@ public final class ExileStory implements Listener {
                                         "We were the first to go, you know. The lamplighters. Nobody wrote that down."));
             }
             case "exile_sentry" -> {
-                open = l(p, "exile_sentry.desk.open", "Nobody through. Captain's orders.");
+                open = l(p, "exile_sentry.desk.open2", "Nobody through. Captain's orders. ...Unless you mean to put him out. Ask me how.");
+                ExileRoad.told(p, "exile_sentry");
+                d.topic(l(p, "exile_sentry.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
+                        l(p, "exile_sentry.desk.how.echo", "What do I have to do here?"), () -> {
+                            ExileRoad.told(p, "exile_sentry");
+                            return ExileRoad.howTo(p, "exile_sentry");
+                        });
                 d.topic(l(p, "exile_sentry.desk.who.label", "Who's in there?"), NamedTextColor.GOLD,
                                 l(p, "exile_sentry.desk.who.echo", "Who's behind the ring?"),
                                 ls(p, "exile_sentry.desk.who.lines",
@@ -407,6 +430,12 @@ public final class ExileStory implements Listener {
             }
             case "exile_usher" -> {
                 open = l(p, "exile_usher.desk.open", "Tickets? Nobody has tickets anymore.");
+                ExileRoad.told(p, "exile_usher");
+                d.topic(l(p, "exile_usher.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
+                        l(p, "exile_usher.desk.how.echo", "What do I have to do here?"), () -> {
+                            ExileRoad.told(p, "exile_usher");
+                            return ExileRoad.howTo(p, "exile_usher");
+                        });
                 d.topic(l(p, "exile_usher.desk.playing.label", "What's playing?"), NamedTextColor.LIGHT_PURPLE,
                                 l(p, "exile_usher.desk.playing.echo", "What's playing tonight?"),
                                 ls(p, "exile_usher.desk.playing.lines",
@@ -424,6 +453,12 @@ public final class ExileStory implements Listener {
             }
             case "exile_gardener" -> {
                 open = l(p, "exile_gardener.desk.open", "Don't step on the beds. He gets upset.");
+                ExileRoad.told(p, "exile_gardener");
+                d.topic(l(p, "exile_gardener.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
+                        l(p, "exile_gardener.desk.how.echo", "What do I have to do here?"), () -> {
+                            ExileRoad.told(p, "exile_gardener");
+                            return ExileRoad.howTo(p, "exile_gardener");
+                        });
                 d.topic(l(p, "exile_gardener.desk.he.label", "Who's 'he'?"), NamedTextColor.GREEN,
                                 l(p, "exile_gardener.desk.he.echo", "Who gets upset?"),
                                 ls(p, "exile_gardener.desk.he.lines",

@@ -92,7 +92,10 @@ public final class QuestHint {
             "exile_theater", new double[] {13.5, 143.0, 69.5},
             "exile_garden", new double[] {-54.5, 135.0, 120.5},
             "exile_maw", new double[] {-127.5, 135.0, 84.5},
-            "exile_doors", new double[] {13.5, 143.0, 0.5}
+            "exile_doors", new double[] {13.5, 143.0, 0.5},
+            // the bosses' sites inside (ExileDoors' rituals): where the vial is held up
+            "exile_sword", new double[] {96.5, 99.0, -111.5},
+            "exile_music_box", new double[] {-35.5, 146.0, 69.5}
     );
 
     /** The Chain Coast (the exile quay): east of the quay wall and below the court, which starts at the lift's top. */
@@ -159,6 +162,17 @@ public final class QuestHint {
         }
         if (key.equals("veil_quay")) {
             return de.aetherion.core.api.ExilePlaces.quayBoard();
+        }
+        if (key.startsWith("exile_circle_")) {
+            // the boss's vial circle, where its shades rise (Items ExileRifts)
+            try {
+                Location circle = de.aetherion.items.world.ExileRifts.circleOf(key.substring("exile_circle_".length()));
+                if (circle != null) {
+                    return circle;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Items jar
+            }
         }
         double[] exile = EXILE_SPOTS.get(key);
         if (exile != null) {

@@ -22,7 +22,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', 'resourcepack', 'assets', 'minecraft', 'textures', 'block')
 SIZE = 16
 FRAMES = 16
-MAX_ALPHA = 0.7
+MAX_ALPHA = 0.6
 
 
 def _mix(a, b, t):
@@ -44,9 +44,10 @@ def paint():
         frame = Image.new('RGBA', (SIZE, SIZE))
         px = frame.load()
         for x in range(SIZE):
-            # where this column's flame ends: rows 5.3 to 8.3 (8.8 is the screen's bottom edge in the overlay)
-            top = (6.9 + 1.0 * math.sin(phase + x * 0.9) + 0.5 * math.sin(2 * phase + x * 1.7 + 1.0)
-                   + 0.25 * math.sin(3 * phase + x * 2.6))
+            # where this column's flame ends: rows 6.8 to 8.4 (8.8 is the screen's bottom edge in the overlay). Lower
+            # and calmer since 2026-12-10 (Robb: "besser, aber cleaner und ein bisschen kleiner"): two slow waves, no
+            # third one that made the edge ragged
+            top = 7.6 + 0.55 * math.sin(phase + x * 0.8) + 0.25 * math.sin(2 * phase + x * 1.5 + 1.0)
             for y in range(SIZE):
                 depth = y + 1.0 - top          # rows of flame between this pixel's lower edge and the tip
                 if depth <= 0:

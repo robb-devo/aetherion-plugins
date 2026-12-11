@@ -136,6 +136,9 @@ final class PathwardenDirector {
     private Location deathCrimsonHold;
     private WardenFx.Sword deathAzure;
     private WardenFx.Sword deathCrimson;
+    /** Where the blades were when the cut was through him (they sweep out to his sides from there). */
+    private Location cutAzure;
+    private Location cutCrimson;
     private int smashCd;
     private int kiteTicks;
     private int verdictCd;
@@ -194,6 +197,9 @@ final class PathwardenDirector {
         for (int i = 0; i < beamUsed.length; i++) {
             beamUsed[i] = false;
         }
+        endLeap();
+        leapCd = 90;
+        judgeAgainCd = JUDGE_AGAIN;
         introTick = -1;
         sky.to(SKY_DUSK, 50);
         if (fresh && body != null && instance.getSpawnCause() != de.aetherion.bossengine.api.SpawnCause.UNKNOWN) {
@@ -249,13 +255,20 @@ final class PathwardenDirector {
                 Math.sin(rad) * left + Math.cos(rad) * forward);
     }
 
+    /** How high over the path the shut box hangs when his entrance starts, and when it comes down. */
+    private static final float DROP_FROM = 34f;
+    private static final int FALL_START = 8;
+    private static final int FALL_TICKS = 16;
+    private static final int LANDED = FALL_START + FALL_TICKS;
+
     /**
-     * The gate is shut round him: four slabs of gate iron come up out of the path and close over the kneeling
-     * statue, and his fists are empty. His azure sword comes down out of the sky and drives into the path beside
-     * the shrine; then the crimson one, on the other side. Something inside knocks, twice. The slabs fall outward
-     * and he kneels there, the eyes lit. He stands up to his whole height, his foot comes down, he holds out his
-     * hands, and the two swords tear out of the ground and fly into them. He crosses the blades before his chest
-     * and tears them apart. Only then can he be fought.
+     * He comes down shut in his gate (Robb's test, 2026-12-10: "die box fällt, mit ihm drin. box + schwerter
+     * fallen, dann kommt er raus"). A box of gate iron, lidded, hangs high over the path with him kneeling in it;
+     * it drops and hits the path, and his two swords come down out of the sky after it and drive into the path
+     * either side. Something inside knocks, twice. The lid is shoved off, the slabs fall outward and he kneels
+     * there, the eyes lit. He stands up to his whole height, his foot comes down, he holds out his hands, and the
+     * two swords tear out of the ground and fly into them. He crosses the blades before his chest and tears them
+     * apart. Only then can he be fought.
      */
     private void beginIntro(LivingEntity entity) {
         introTick = 0;
@@ -263,13 +276,14 @@ final class PathwardenDirector {
         body.hide("hilt", true);
         body.hide("eyes", true);
         body.play("kneel", 6);
+        body.sink(DROP_FROM);
         World world = entity.getWorld();
         Location at = entity.getLocation();
         shrine = fx.shrine(at, at.getYaw());
-        shrine.raise(10);
-        world.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, 1.6f, 0.5f);
-        world.playSound(at, Sound.BLOCK_CHAIN_PLACE, 1.4f, 0.5f);
-        world.playSound(at, Sound.BLOCK_BELL_RESONATE, 1.6f, 0.5f);
+        shrine.hang(DROP_FROM);
+        Location high = at.clone().add(0, DROP_FROM, 0);
+        world.playSound(high, Sound.BLOCK_CHAIN_PLACE, 2.0f, 0.5f);
+        world.playSound(high, Sound.BLOCK_BELL_RESONATE, 2.0f, 0.5f);
     }
 
     private void tickIntro(LivingEntity entity) {
@@ -279,27 +293,45 @@ final class PathwardenDirector {
         Location floor = ground(at);
         entity.setVelocity(new Vector(0, 0, 0));
         java.util.concurrent.ThreadLocalRandom rng = java.util.concurrent.ThreadLocalRandom.current();
-        if (t < INTRO_OPEN && t % 8 == 4) {
-            // grit trickles off the gate: it has stood shut a long time
-            Vfx.mist(at.clone().add(rng.nextDouble(-3.5, 3.5), rng.nextDouble(4.0, 9.0), rng.nextDouble(-3.5, 3.5)),
-                    Vfx.ASH, 2.2, new Vector(0, -0.05, 0), 36);
+        if (t < FALL_START && t % 3 == 1) {
+            // grit trickles off the hanging gate
+            Vfx.mist(at.clone().add(rng.nextDouble(-3.0, 3.0), DROP_FROM - 0.5, rng.nextDouble(-3.0, 3.0)),
+                    Vfx.ASH, 2.0, new Vector(0, -0.12, 0), 30);
         }
-        if (t == 12) {
-            world.playSound(at, Sound.BLOCK_BEACON_AMBIENT, 1.6f, 0.5f);
+        if (t == FALL_START) {
+            world.playSound(at.clone().add(0, DROP_FROM, 0), Sound.BLOCK_CHAIN_BREAK, 2.0f, 0.45f);
         }
-        if (t == 22) {
-            // his azure sword, out of the sky, into the path to his right
+        if (t > FALL_START && t < LANDED && shrine != null) {
+            double u = (t - FALL_START) / (double) FALL_TICKS;
+            float lift = (float) (DROP_FROM * (1.0 - u * u));
+            shrine.drop(lift, 1);
+            body.sink(lift);
+        }
+        if (t == LANDED) {
+            body.sink(0f);
+            if (shrine != null) {
+                shrine.land();
+            }
+            for (Player p : world.getPlayers()) {
+                if (p.getGameMode() != GameMode.SPECTATOR && p.isOnGround()
+                        && p.getLocation().distanceSquared(floor) <= 16.0 * 16.0) {
+                    p.setVelocity(p.getVelocity().setY(0.34));
+                }
+            }
+        }
+        if (t == LANDED - 2) {
+            // his swords come down after the box, out of the sky, into the path either side of it
             introAzure = fx.sword(true, floor);
             fx.swordFall(introAzure, before(floor, -7.5, 7.5), 46.0, 6, null);
         }
-        if (t == 32) {
+        if (t == LANDED + 3) {
             introCrimson = fx.sword(false, floor);
             fx.swordFall(introCrimson, before(floor, 7.5, 7.5), 46.0, 6, null);
         }
-        if (t == 46 && shrine != null) {
+        if (t == 42 && shrine != null) {
             shrine.knock(0);
         }
-        if (t == 52 && shrine != null) {
+        if (t == 50 && shrine != null) {
             shrine.knock(0);
             world.playSound(at, Sound.ENTITY_IRON_GOLEM_HURT, 1.4f, 0.4f);
         }
@@ -317,6 +349,17 @@ final class PathwardenDirector {
             world.playSound(at, Sound.BLOCK_ANVIL_USE, 1.2f, 0.5f);
             world.playSound(at, Sound.BLOCK_CHAIN_BREAK, 1.4f, 0.5f);
             startMusic();
+        }
+        if (t > INTRO_RISE + 14 && t <= INTRO_RISE + 28) {
+            // he steps out of what is left of his gate, toward the path, as he comes up to his height
+            Location next = before(at, 0, 0.14);
+            next.setYaw(at.getYaw());
+            next.setPitch(0f);
+            instance.runInternalTeleport(() -> {
+                if (entity.isValid()) {
+                    entity.teleport(next);
+                }
+            });
         }
         if (t == INTRO_RISE + 28) {
             // his foot comes down
@@ -399,6 +442,7 @@ final class PathwardenDirector {
             shrine = null;
         }
         if (body != null) {
+            body.sink(0f);
             body.hide("blade", false);
             body.hide("hilt", false);
             body.hide("eyes", false);
@@ -420,6 +464,7 @@ final class PathwardenDirector {
         spinPhase = -1;
         beamPhase = -1;
         rebukeTick = -1;
+        endLeap();
     }
 
     boolean beginDeath() {
@@ -437,6 +482,8 @@ final class PathwardenDirector {
         clearCombatFx();
         deathTicks = 0;
         deathSink = 0.0;
+        cutAzure = null;
+        cutCrimson = null;
         deathFocus = entity != null && entity.isValid()
                 ? entity.getLocation().clone()
                 : instance.getSpawnLocation().clone();
@@ -484,6 +531,10 @@ final class PathwardenDirector {
         bladeCrimson = deathCrimsonStart.clone();
         deathAzure = fx.sword(true, deathFocus);
         deathCrimson = fx.sword(false, deathFocus);
+        // both flats face the way he faced, the whole way through: the blades swing and cut without rolling
+        Vector facing = deathFocus.getDirection().setY(0);
+        deathAzure.keepFlat(facing);
+        deathCrimson.keepFlat(facing);
         deathAzure.set(bladeAzure, deathAzureHilt, WardenFx.SWORD, 0);
         deathCrimson.set(bladeCrimson, deathCrimsonHilt, WardenFx.SWORD, 0);
         fx.slip(deathAzure);
@@ -595,6 +646,13 @@ final class PathwardenDirector {
             tickBeam(entity);
             return false;
         }
+        if (leapTick >= 0) {
+            tickLeap(entity);
+            if (rebukeTick >= 0) {
+                tickRebuke(entity);
+            }
+            return false;
+        }
         if (rebukeTick >= 0) {
             tickRebuke(entity);
             return false;
@@ -607,6 +665,9 @@ final class PathwardenDirector {
         }
         maybeStartBeam(entity);
         if (beamPhase >= 0) {
+            return false;
+        }
+        if (lastStand() && spinPhase < 0 && maybeLastStand(entity)) {
             return false;
         }
         if (spinPhase >= 0) {
@@ -859,6 +920,217 @@ final class PathwardenDirector {
         }
     }
 
+    /* ================================================================== the last stand (under 25 %) */
+
+    /**
+     * Robb's test (2026-12-10): in his last phase he must be much harder ("viel härter mit seinem eye beam angriff,
+     * und oder sowas wie ein sprung angriff, wo er dann die schwerter in den boden rammt"). From his last judgment on
+     * (midnight) the judgment comes again and again, wider and heavier, and between the judgments he leaps: he
+     * crouches with both blades up, the ground he will land on shows (it follows whoever he leaps at, then holds,
+     * white for the last beat), he jumps, and comes down blades first: both swords bite into the ground either side
+     * of him, everyone inside is crushed, and the wave of the rebuke runs out from there (jump it). His blades are
+     * stuck a moment after it: that is the opening.
+     */
+    private static final int LEAP_COOLDOWN = 170;
+    private static final int JUDGE_AGAIN = 440;
+    private static final int LEAP_CROUCH = 18;
+    private static final int LEAP_AIR = 14;
+    /** The rebuke clip bites at 35 % of its length: played over this many ticks from take-off it bites on landing. */
+    private static final int LEAP_CLIP = Math.round(LEAP_AIR / 0.35f);
+    private static final int LEAP_STUCK = LEAP_CLIP - LEAP_AIR;
+    private static final double LEAP_RADIUS = 5.0;
+    private static final double LEAP_HEIGHT = 7.5;
+    private int leapCd = 90;
+    private int judgeAgainCd = JUDGE_AGAIN;
+    private int leapTick = -1;
+    private Location leapFrom;
+    private Location leapTo;
+    private UUID leapTarget;
+    private de.aetherion.bossengine.instance.rite.Fx.Zone leapZone;
+
+    private void endLeap() {
+        leapTick = -1;
+        if (leapZone != null) {
+            leapZone.end();
+            leapZone = null;
+        }
+    }
+
+    private boolean lastStand() {
+        return beamUsed[2];
+    }
+
+    private double zoneR() {
+        return lastStand() ? BEAM_ZONE * 1.4 : BEAM_ZONE;
+    }
+
+    private double blastR() {
+        return lastStand() ? BEAM_BLAST * 1.4 : BEAM_BLAST;
+    }
+
+    /** True when the last stand started something this tick (a judgment again, or a leap). */
+    private boolean maybeLastStand(LivingEntity entity) {
+        if (judgeAgainCd > 0) {
+            judgeAgainCd--;
+        } else if (nearest(entity, 36) != null) {
+            judgeAgainCd = JUDGE_AGAIN;
+            leapCd = Math.max(leapCd, 120);
+            beginBeam(entity, 3);
+            return true;
+        }
+        if (leapCd > 0) {
+            leapCd--;
+            return false;
+        }
+        if (nearest(entity, 26) == null) {
+            return false;
+        }
+        beginLeap(entity);
+        return leapTick >= 0;
+    }
+
+    /** The highest floor at or under {@code at} (a target in the air is leapt at where it will come down). */
+    private static Location floorUnder(Location at) {
+        Location probe = at.clone();
+        probe.setY(Math.floor(probe.getY()));
+        for (int i = 0; i < 10; i++) {
+            if (probe.clone().add(0, -1, 0).getBlock().getType().isSolid()) {
+                return probe;
+            }
+            probe.add(0, -1, 0);
+        }
+        return ground(at);
+    }
+
+    private void beginLeap(LivingEntity entity) {
+        Player target = nearest(entity, 26);
+        if (target == null) {
+            leapCd = 40;
+            return;
+        }
+        cancelSmash();
+        leapTick = 0;
+        leapTarget = target.getUniqueId();
+        leapFrom = entity.getLocation().clone();
+        leapTo = floorUnder(target.getLocation());
+        leapZone = de.aetherion.bossengine.instance.rite.Fx.zone(leapTo.clone().add(0, 0.05, 0), LEAP_RADIUS, CRIMSON);
+        pose("leap", LEAP_CROUCH);
+        if (entity instanceof Mob mob) {
+            mob.setAI(false);
+        }
+        World world = entity.getWorld();
+        world.playSound(entity.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 1.6f, 0.45f);
+        world.playSound(entity.getLocation(), Sound.BLOCK_ANVIL_USE, 1.2f, 0.45f);
+        for (Player player : world.getPlayers()) {
+            if (vulnerable(player) && player.getLocation().distanceSquared(leapTo) <= 12.0 * 12.0) {
+                ActionBarLane.show(player, TextUtil.component(de.aetherion.core.api.AetherServices.german(player)
+                        ? "&4Sprung &7· raus aus dem Kreis, spring über die Welle"
+                        : "&4Leap &7· out of the circle, jump the wave"));
+            }
+        }
+    }
+
+    private void faceTo(LivingEntity entity, Location to) {
+        Vector d = to.toVector().subtract(entity.getLocation().toVector()).setY(0);
+        if (d.lengthSquared() > 0.25) {
+            Location look = entity.getLocation().clone();
+            look.setDirection(d);
+            entity.setRotation(look.getYaw(), 0f);
+        }
+    }
+
+    private void tickLeap(LivingEntity entity) {
+        int t = ++leapTick;
+        World world = entity.getWorld();
+        if (t <= LEAP_CROUCH) {
+            if (t <= LEAP_CROUCH - 8) {
+                Player p = Bukkit.getPlayer(leapTarget);
+                if (p != null && vulnerable(p) && p.getWorld().equals(world)
+                        && p.getLocation().distanceSquared(leapFrom) <= 30.0 * 30.0) {
+                    leapTo = lerp(leapTo, floorUnder(p.getLocation()), 0.25);
+                    leapZone.move(leapTo.clone().add(0, 0.05, 0));
+                }
+            }
+            leapZone.tick();
+            faceTo(entity, leapTo);
+            if (t == LEAP_CROUCH - 5) {
+                leapZone.flash();
+                world.playSound(leapTo, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.9f);
+            }
+            if (t == LEAP_CROUCH) {
+                Location feet = entity.getLocation();
+                Vfx.wave(feet.clone().add(0, 0.1, 0), Vfx.PALE, 6.0, 10);
+                Material under = feet.clone().add(0, -0.5, 0).getBlock().getType();
+                Vfx.chips(feet.clone().add(0, 0.3, 0),
+                        (under.isAir() || !under.isSolid() ? Material.STONE : under).createBlockData(), 24, 0.6);
+                world.playSound(feet, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.6f, 0.45f);
+                world.playSound(feet, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.4f);
+                pose("rebuke", LEAP_CLIP);
+            }
+            return;
+        }
+        int air = t - LEAP_CROUCH;
+        if (air <= LEAP_AIR) {
+            double u = air / (double) LEAP_AIR;
+            Vector span = leapTo.toVector().subtract(leapFrom.toVector());
+            Location next = leapFrom.clone().add(span.clone().multiply(u));
+            next.setY(leapFrom.getY() + span.getY() * u + 4.0 * LEAP_HEIGHT * u * (1.0 - u));
+            Location look = leapFrom.clone();
+            if (span.clone().setY(0).lengthSquared() > 0.25) {
+                look.setDirection(span.clone().setY(0));
+            }
+            next.setYaw(look.getYaw());
+            next.setPitch(0f);
+            leapZone.tick();
+            instance.runInternalTeleport(() -> {
+                if (entity.isValid()) {
+                    entity.teleport(next);
+                }
+            });
+            if (air == LEAP_AIR) {
+                leapZone.end();
+                leapZone = null;
+                leapLands(entity);
+            }
+            return;
+        }
+        if (air - LEAP_AIR >= LEAP_STUCK) {
+            leapTick = -1;
+            leapCd = LEAP_COOLDOWN;
+            pose(null, 0);
+        }
+    }
+
+    /** Blades first into the ground: crushed inside, the rebuke's wave outside, the blades stuck a moment. */
+    private void leapLands(LivingEntity entity) {
+        World world = entity.getWorld();
+        Location at = leapTo.clone();
+        fx.shockwave(at, REBUKE_RADIUS + 2.0, REBUKE_WAVE + 2, point("blade_r"), point("blade_l"));
+        Location low = at.clone().add(0, 0.1, 0);
+        Vfx.wave(low, AZURE, LEAP_RADIUS + 5.0, 14);
+        Vfx.wave(low.clone().add(0, 0.05, 0), CRIMSON, LEAP_RADIUS + 2.5, 12);
+        world.playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.4f);
+        world.playSound(at, Sound.BLOCK_ANVIL_LAND, 2.0f, 0.45f);
+        world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.55f);
+        world.playSound(at, Sound.ITEM_TRIDENT_HIT_GROUND, 2.0f, 0.5f);
+        double r2 = LEAP_RADIUS * LEAP_RADIUS;
+        for (Player player : world.getPlayers()) {
+            if (!vulnerable(player) || player.getLocation().distanceSquared(at) > r2
+                    || Math.abs(player.getLocation().getY() - at.getY()) > 3.0) {
+                continue;
+            }
+            BossHits.crush(player, entity, 240);
+            Vector away = player.getLocation().toVector().subtract(at.toVector()).setY(0);
+            away = away.lengthSquared() < 0.01 ? new Vector(1, 0, 0) : away.normalize();
+            player.setVelocity(away.multiply(1.9).setY(0.9));
+        }
+        // the rebuke's wave runs out from between the blades: jump it
+        rebukeAt = at;
+        rebukeHit.clear();
+        rebukeTick = REBUKE_TELL;
+        Openings.open(entity, LEAP_STUCK);
+    }
+
     private void maybeStartBeam(LivingEntity entity) {
         if (spinPhase >= 0) {
             return;
@@ -1031,11 +1303,13 @@ final class PathwardenDirector {
         World world = entity.getWorld();
         world.playSound(entity.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.2f, 1.35f);
         world.playSound(entity.getLocation(), Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.8f, 1.1f);
-        shout(switch (idx) {
-            case 0 -> "&4&lPathwarden&7 casts his &ccrimson blade&7 at the sky.";
-            case 1 -> "&4&lPathwarden&7: &fNone pass unweighed.";
-            default -> "&4&lPathwarden&7: &fThen I judge you all.";
-        });
+        if (idx <= 2) {
+            shout(switch (idx) {
+                case 0 -> "&4&lPathwarden&7 casts his &ccrimson blade&7 at the sky.";
+                case 1 -> "&4&lPathwarden&7: &fNone pass unweighed.";
+                default -> "&4&lPathwarden&7: &fThen I judge you all.";
+            });
+        }
     }
 
     /** The crimson blade leaves his left fist: from here on that hand is empty until the blade is back in it. */
@@ -1099,7 +1373,7 @@ final class PathwardenDirector {
                 }
                 world.playSound(beamFocus, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.1f, 0.7f);
                 for (Player player : world.getPlayers()) {
-                    if (vulnerable(player) && player.getLocation().distanceSquared(beamFocus) <= (BEAM_ZONE + 1.5) * (BEAM_ZONE + 1.5)) {
+                    if (vulnerable(player) && player.getLocation().distanceSquared(beamFocus) <= (zoneR() + 1.5) * (zoneR() + 1.5)) {
                         ActionBarLane.show(player, TextUtil.component(de.aetherion.core.api.AetherServices.german(player)
                                 ? "&4Urteil &7· raus aus dem Kreis"
                                 : "&4Judgment &7· get out of the circle"));
@@ -1165,9 +1439,18 @@ final class PathwardenDirector {
 
     private void fireNuke(LivingEntity entity) {
         World world = entity.getWorld();
-        fx.judgment(beamFocus, BEAM_BLAST);
+        double blast = blastR();
+        fx.judgment(beamFocus, blast);
+        if (lastStand()) {
+            // midnight: the blade comes down with twice the weight; a second ring of each colour runs out
+            Location low = beamFocus.clone().add(0, 0.1, 0);
+            Vfx.wave(low, CRIMSON, blast + 6.0, 16);
+            Vfx.wave(low.clone().add(0, 0.05, 0), AZURE, blast + 10.0, 20);
+            world.playSound(beamFocus, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2.0f, 0.45f);
+            world.playSound(beamFocus, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.0f, 0.6f);
+        }
         boolean hitAnyone = false;
-        double r2 = BEAM_BLAST * BEAM_BLAST;
+        double r2 = blast * blast;
         for (Player player : world.getPlayers()) {
             if (!vulnerable(player)) {
                 continue;
@@ -1176,7 +1459,7 @@ final class PathwardenDirector {
                 continue;
             }
             hitAnyone = true;
-            BossHits.crush(player, entity, 140);
+            BossHits.crush(player, entity, lastStand() ? 210 : 140);
             Vector away = player.getLocation().toVector().subtract(beamFocus.toVector());
             if (away.lengthSquared() < 0.01) {
                 away = new Vector(0, 1, 0);
@@ -1194,7 +1477,7 @@ final class PathwardenDirector {
                 continue;
             }
             double d = player.getLocation().distance(beamFocus);
-            if (d <= BEAM_BLAST || d > BEAM_BLAST + 9.0) {
+            if (d <= blast || d > blast + 9.0) {
                 continue;
             }
             Vector away = player.getLocation().toVector().subtract(beamFocus.toVector()).setY(0);
@@ -1287,7 +1570,7 @@ final class PathwardenDirector {
         // 73-88: they draw back for the stroke and shake with what they hold; it arcs between their points
         if (deathTicks < 89) {
             double back = DEATH_DRAW * (deathTicks - 72) / 16.0;
-            double shake = Math.sin(deathTicks * 1.4) * 0.16;
+            double shake = Math.sin(deathTicks * 0.9) * 0.06;
             bladeAzure = aimAzure.add(downAzure.clone().multiply(-back + shake));
             bladeCrimson = aimCrimson.add(downCrimson.clone().multiply(-back - shake));
             swords(downAzure.clone().multiply(-1), downCrimson.clone().multiply(-1), 1);
@@ -1327,13 +1610,22 @@ final class PathwardenDirector {
         // between them he staggers and drops to his knees
         if (deathTicks < SHATTER_TICK) {
             if (deathTicks == 103) {
-                // out of his shoulders, each to its own side
-                bladeAzure = before(strike, -6.0, 0.6).add(0, 1.5, 0);
-                bladeCrimson = before(strike, 6.0, 0.6).add(0, 1.5, 0);
-                swords(toward(strike, bladeAzure).add(new Vector(0, 0.8, 0)).normalize(),
-                        toward(strike, bladeCrimson).add(new Vector(0, 0.8, 0)).normalize(), 4);
+                cutAzure = bladeAzure.clone();
+                cutCrimson = bladeCrimson.clone();
                 world.playSound(strike, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.6f, 0.4f);
                 ironBurst(world, strike);
+            }
+            if (deathTicks <= 107 && cutAzure != null) {
+                // out of his shoulders, each to its own side, in one sweep (it used to jump there in one tick)
+                double k = easeOut((deathTicks - 102) / 5.0);
+                Location sideAzure = before(strike, -6.0, 0.6).add(0, 1.5, 0);
+                Location sideCrimson = before(strike, 6.0, 0.6).add(0, 1.5, 0);
+                bladeAzure = lerp(cutAzure, sideAzure, k);
+                bladeCrimson = lerp(cutCrimson, sideCrimson, k);
+                swords(turn(downAzure.clone().multiply(-1),
+                                toward(strike, sideAzure).add(new Vector(0, 0.8, 0)).normalize(), k),
+                        turn(downCrimson.clone().multiply(-1),
+                                toward(strike, sideCrimson).add(new Vector(0, 0.8, 0)).normalize(), k), 1);
             }
             if (deathTicks == 107) {
                 fx.swordPlant(deathAzure, before(deathFocus, -6.5, 1.5), 9.0, 5, 3, null);
@@ -1731,7 +2023,7 @@ final class PathwardenDirector {
 
     /** The ground he judges: one ring with the edge of the blast, azure while it follows, crimson once it holds. */
     private void drawDangerZone(Location center, int tone) {
-        fx.halo("zone", center, BEAM_ZONE, tone);
+        fx.halo("zone", center, zoneR(), tone);
     }
 
     private void hitAround(LivingEntity entity, double radius, double power) {
@@ -1854,6 +2146,7 @@ final class PathwardenDirector {
 
     /** Every attack stops where it is: what it drew is gone, and his crimson blade is in his fist again. */
     private void clearCombatFx() {
+        endLeap();
         beamPhase = -1;
         beamCast = false;
         spinPhase = -1;

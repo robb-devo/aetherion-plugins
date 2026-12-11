@@ -58,6 +58,7 @@ public final class BossKillCredit implements Listener {
         for (Player player : credited) {
             objectives.creditBossKill(player, bossId);
             de.aetherion.quests.story.StoryState.onBossKill(player, bossId);
+            de.aetherion.quests.story.ExileRoad.onBossKill(player, bossId);
             if (rite) {
                 // "Border Rites" is paid on the win, not on lighting the altar (the Warden: "beat it once")
                 de.aetherion.quests.bridge.QuestProgressBridge.noteUsed(player, "BORDERLANDS_RITE");

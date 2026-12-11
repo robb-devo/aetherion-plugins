@@ -21,7 +21,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -435,7 +434,48 @@ public final class ExileDoors implements Listener {
             return;
         }
         event.setCancelled(true);
-        pass(event.getPlayer(), gate);
+        Player p = event.getPlayer();
+        if (talkClick(p)) {
+            // the same press spoke to somebody (Robb 2026-12-10: talking to the sentry opened the gate)
+            return;
+        }
+        pass(p, gate);
+    }
+
+    /** When a player last clicked an entity (an NPC, a seat, a hit box): a gate ignores the same mouse press. */
+    private final Map<UUID, Long> entityClickAt = new ConcurrentHashMap<>();
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onEntityClick(PlayerInteractEntityEvent event) {
+        entityClickAt.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onUnknownEntityClick(com.destroystokyo.paper.event.player.PlayerUseUnknownEntityEvent event) {
+        entityClickAt.put(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+    }
+
+    /** The cast who stand near a gate: while one of them talks with the player, the gate waits. */
+    private static final List<String> GATE_CAST = List.of("exile_sentry", "exile_usher", "exile_gardener", "orrin");
+
+    private boolean talkClick(Player p) {
+        Long at = entityClickAt.get(p.getUniqueId());
+        if (at != null && System.currentTimeMillis() - at < 700L) {
+            return true;
+        }
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null) {
+            return false;
+        }
+        if (talk.recentlyPicked(p)) {
+            return true;
+        }
+        for (String id : GATE_CAST) {
+            if (talk.talkingWith(p, id) && talk.hasReplies(p, id)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Gate gateAt(Block b) {
@@ -464,16 +504,14 @@ public final class ExileDoors implements Listener {
             to.setYaw(to.getYaw() + 180f);
         }
         if (goingIn) {
-            HudStage.title(p, Title.title(Component.text(Say.t(p, g.nameEn(), g.nameDe()), NamedTextColor.GOLD),
-                    Component.text(Say.t(p, g.tellEn(), g.tellDe()), NamedTextColor.GRAY),
-                    Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2200), Duration.ofMillis(700))));
+            HudStage.place(p, Say.t(p, g.nameEn(), g.nameDe()), Say.t(p, g.tellEn(), g.tellDe()));
             if (g.softQuest() != null && !questDone(p, g.softQuest())) {
                 Spoken.line(p, "§8» §7" + Say.t(p, g.softEn(), g.softDe()));
             }
         }
         int[] b = g.box();
         Location mid = new Location(world, (b[0] + b[3]) / 2.0 + 0.5, (b[1] + b[4]) / 2.0 + 0.5, (b[2] + b[5]) / 2.0 + 0.5);
-        de.aetherion.core.api.Vfx.puff(mid, Particle.END_ROD, 18, Math.max(0.6, 0.6), null);
+        Vfx.burst(mid, Color.fromRGB(0xE8D9A8), 1.2, 14);
         p.playSound(mid, Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.BLOCKS, 0.9f, 0.6f);
         p.playSound(mid, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 0.7f, 0.5f);
         p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 30, 0, false, false, false));
@@ -661,8 +699,8 @@ public final class ExileDoors implements Listener {
             bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7or an §dAetherion Summons §7opens these. §8Hold it, right-click",
                     "§7Die Phiole für " + vial.color() + name + " §7oder ein §dAetherion Summons §7öffnet sie. §8In die Hand, Rechtsklick"));
         } else {
-            bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7goes here. §8Hold it, right-click · the rifts nearby fill it, or the Keeper of The Last Bell brews it",
-                    "§7Hier kommt die Phiole für " + vial.color() + name + " §7hin. §8In die Hand, Rechtsklick · die Risse hier füllen sie, oder der Wirt der Letzten Glocke braut sie"));
+            bar(p, Say.t(p, "§7The vial of " + vial.color() + name + " §7goes here. §8Hold it, right-click · the shades in the circle round here leave it, or the Keeper of The Last Bell brews it",
+                    "§7Hier kommt die Phiole für " + vial.color() + name + " §7hin. §8In die Hand, Rechtsklick · die Schatten im Kreis hier lassen sie fallen, oder der Wirt der Letzten Glocke braut sie"));
         }
         p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 0.6f, 0.7f);
     }
@@ -1014,6 +1052,7 @@ public final class ExileDoors implements Listener {
         seenDistricts.remove(id);
         hintCool.remove(id);
         gateCool.remove(id);
+        entityClickAt.remove(id);
     }
 
     // ------------------------------------------------------------------ helpers
