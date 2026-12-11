@@ -669,7 +669,7 @@ public final class ExileRifts implements Listener, Runnable {
         }
         double health = core ? dbl("core-health", 2200) : dbl("shade-health", 480);
         double attack = core ? dbl("core-attack", 72) : dbl("shade-attack", 46);
-        health *= 0.9 + ThreadLocalRandom.current().nextDouble(0.2);
+        health = capHealth(health * (0.9 + ThreadLocalRandom.current().nextDouble(0.2)));
         set(living, Attribute.GENERIC_MAX_HEALTH, health);
         living.setHealth(health);
         set(living, Attribute.GENERIC_ATTACK_DAMAGE, attack);
@@ -843,6 +843,11 @@ public final class ExileRifts implements Listener, Runnable {
                 }
             }
         }
+    }
+
+    /** The game takes no health above 2048: a core (2200 and a roll up to +10%) went over it and never formed. */
+    static double capHealth(double health) {
+        return Math.min(health, 2040.0);
     }
 
     private static void set(LivingEntity living, Attribute attribute, double value) {
