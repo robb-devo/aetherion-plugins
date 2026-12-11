@@ -292,7 +292,9 @@ def sheet():
     return pin(cv.im)
 
 
-PLATE_X0, PLATE_W, PLATE_TOP, PLATE_H = -4, 184, -9, 21
+# (the client refuses a font whose glyph has more ascent than height: a cell that starts 9 px over the title's
+# line must be at least 22 px tall)
+PLATE_X0, PLATE_W, PLATE_TOP, PLATE_H = -4, 184, -9, 24
 
 
 def plate_cell(label):
@@ -837,9 +839,12 @@ def write(textures):
         else:
             written[a.tex] = (im.size, data)
             im.save(os.path.join(TEX_DIR, a.tex + '.png'), optimize=True)
+        assert ascent_for(a.top) <= a.ch, 'the client refuses %s: ascent %d over height %d' % (
+            a.name, ascent_for(a.top), a.ch)
         providers.append({'type': 'bitmap', 'file': TEX_REF + a.tex + '.png', 'ascent': ascent_for(a.top),
                           'height': a.ch, 'chars': chars})
     for icon in icons:
+        assert ascent_for(icon.top) <= icon.size, icon.key
         providers.append({'type': 'bitmap', 'file': 'minecraft:item/%s.png' % icon.item,
                           'ascent': ascent_for(icon.top), 'height': icon.size, 'chars': [chr(cp)]})
         glyphs[icon.key] = {'cp': cp, 'dx': icon.dx, 'adv': icon.advance}

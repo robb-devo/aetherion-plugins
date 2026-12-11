@@ -36,7 +36,7 @@
    "type": "bitmap",
    "file": "aetherion:font/skilltree/plates.png",
    "ascent": 22,
-   "height": 21,
+   "height": 24,
    "chars": [
     "\ue001",
     "\ue002",

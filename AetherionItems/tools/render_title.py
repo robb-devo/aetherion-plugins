@@ -93,6 +93,9 @@ class Fonts:
                     cw, chh = tex.width // len(row), tex.height // len(rows)
                     cell = tex.crop((i * cw, j * chh, (i + 1) * cw, (j + 1) * chh))
                     height = p.get('height', 8)
+                    if p.get('ascent', 7) > height:
+                        # the client refuses the whole font then, and every glyph of it shows as a box
+                        raise SystemExit('%s: ascent %d over height %d (%s)' % (font_id, p['ascent'], height, p['file']))
                     scale = height / chh
                     bbox = cell.getchannel('A').getbbox()
                     width = 0 if bbox is None else bbox[2]
