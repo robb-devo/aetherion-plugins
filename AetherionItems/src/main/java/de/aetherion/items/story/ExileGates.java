@@ -53,6 +53,10 @@ import java.util.logging.Level;
  * <p>Core's {@link ExileDoors} still decides who passes; it asks {@link #open} to show the gate opening, waits until
  * the way stands open and steps the player through. A gate shuts by itself a little later. {@code
  * exile.gates.modelled: false} in the config puts the map's own gates back at the next start.
+ *
+ * <p>The barriers stand only while this runs: at the server's stop the map's own bars and doors go back in (the world
+ * is saved after the plugins are disabled), so the world on disk always holds the map's gates. Older jars after a
+ * rollback, a survey or a world patch find them as they were; the next start takes them over again.
  */
 public final class ExileGates implements Listener, ExileGateLook {
 
@@ -188,7 +192,10 @@ public final class ExileGates implements Listener, ExileGateLook {
                 + " (the map's bars and doors under them are barrier blocks, " + FILE + " keeps what they were).");
     }
 
-    /** Server stop: the drawn gates go (they are never saved), the barriers stay. */
+    /**
+     * Server stop: the drawn gates go (they are never saved) and the map's own bars and doors go back where this put
+     * barriers, so the world is saved with the map's gates.
+     */
     public static void stop() {
         ExileGates gates = instance;
         instance = null;
@@ -201,6 +208,8 @@ public final class ExileGates implements Listener, ExileGateLook {
             list.forEach(piece -> piece.display().remove());
         }
         gates.shown.clear();
+        int back = gates.putBack(false);
+        gates.plugin.getLogger().info("[ExileGates] " + back + " cells of the map's gates put back for the stop.");
     }
 
     private static int chunk(double v) {
@@ -215,7 +224,14 @@ public final class ExileGates implements Listener, ExileGateLook {
         YamlConfiguration saved = YamlConfiguration.loadConfiguration(file);
         boolean changed = false;
         for (Gate g : GATES) {
-            List<String> kept = new ArrayList<>(saved.getStringList("gates." + g.id()));
+            // what each cell held, by its place: a cell taken again after a stop put it back is the same line
+            Map<String, String> kept = new LinkedHashMap<>();
+            for (String line : saved.getStringList("gates." + g.id())) {
+                String[] p = line.split(" ", 4);
+                if (p.length == 4) {
+                    kept.put(p[0] + " " + p[1] + " " + p[2], line);
+                }
+            }
             List<Block> take = new ArrayList<>();
             int cells = 0;
             int barrier = 0;
@@ -237,10 +253,11 @@ public final class ExileGates implements Listener, ExileGateLook {
                 }
             }
             for (Block b : take) {
-                kept.add(b.getX() + " " + b.getY() + " " + b.getZ() + " " + b.getBlockData().getAsString());
+                String at = b.getX() + " " + b.getY() + " " + b.getZ();
+                kept.put(at, at + " " + b.getBlockData().getAsString());
             }
             if (!take.isEmpty()) {
-                saved.set("gates." + g.id(), kept);
+                saved.set("gates." + g.id(), new ArrayList<>(kept.values()));
                 changed = true;
             }
             // written before the first block changes
@@ -262,8 +279,16 @@ public final class ExileGates implements Listener, ExileGateLook {
         }
     }
 
-    /** The kill switch: every cell this took out holds what it held before again (where it is still a barrier). */
+    /** The kill switch: every cell this took out holds what it held before again, for good. */
     private int restore() {
+        return putBack(true);
+    }
+
+    /**
+     * Every cell this took out holds what it held before again (where it is still a barrier). {@code retire}: the
+     * file is renamed afterwards (the kill switch); at a stop it stays for the next start.
+     */
+    private int putBack(boolean retire) {
         File file = new File(plugin.getDataFolder(), FILE);
         if (!file.isFile()) {
             return 0;
@@ -288,7 +313,7 @@ public final class ExileGates implements Listener, ExileGateLook {
                 }
             }
         }
-        if (!file.renameTo(new File(plugin.getDataFolder(), FILE + ".restored"))) {
+        if (retire && !file.renameTo(new File(plugin.getDataFolder(), FILE + ".restored"))) {
             plugin.getLogger().warning("[ExileGates] " + FILE + " could not be renamed after the gates went back");
         }
         return back;
