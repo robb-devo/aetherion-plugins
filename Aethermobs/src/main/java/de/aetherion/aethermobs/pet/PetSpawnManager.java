@@ -372,6 +372,11 @@ public class PetSpawnManager {
             return;
         }
 
+        // 2026-12-11, Robb: no wild pets in a boss arena (it killed the vibe)
+        if (de.aetherion.core.api.BossGrounds.contains(location)) {
+            return;
+        }
+
 
         /*
          * =====================================================
@@ -428,7 +433,8 @@ public class PetSpawnManager {
     }
 
     public boolean spawnFishedPet(Player player, String petId) {
-        if (player == null || DungeonWorlds.blocksWildPets(player.getWorld())) {
+        if (player == null || DungeonWorlds.blocksWildPets(player.getWorld())
+                || de.aetherion.core.api.BossGrounds.contains(player.getLocation())) {
             return false;
         }
         if (player == null || petId == null || petId.isBlank()) {
@@ -3126,6 +3132,13 @@ public class PetSpawnManager {
                     if (pet.isScripted()) {
                         // placed on purpose (the tutorial isle tends its own): never cleared by distance or world
                         return false;
+                    }
+
+                    // wild pets (nobody's) that stand in a boss arena, or wandered in: gone
+                    if (pet.getOwner() == null
+                            && de.aetherion.core.api.BossGrounds.contains(pet.getEntity().getLocation())) {
+                        pet.remove();
+                        return true;
                     }
 
                     if (DungeonWorlds.blocksWildPets(pet.getEntity().getWorld())) {
