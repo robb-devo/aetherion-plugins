@@ -1,13 +1,13 @@
 #!/bin/bash
 # prep.sh [--go]: the ONE call after the upload. The PC copies this folder (with jars/, jars.sha256, served.zip,
-# pack.path and live.sha1) to staging/skilltrees.up-<time>; this moves it to staging/skilltrees, checks it, looks
+# pack.path and live.sha1) to staging/veilfix.up-<time>; this moves it to staging/veilfix, checks it, looks
 # for a pending wipe and runs the dry run (stage.sh -> go.sh --dry: the jars against jars.sha256 and this round's
 # marks, the served pack against the live one, every server's jars). Without --go nothing on a server changes; with
 # --go and a clean dry run stage.sh starts go.sh and follows it. Hashes come only from files (never typed).
 set -u
 UP=$(cd "$(dirname "$0")" && pwd)
-DEST=$(dirname "$UP")/skilltrees
-sed -i 's/\r//' "$UP"/*.sh "$UP"/*.py "$UP"/*.json "$UP/expected.sha256" "$UP/SHA256SUMS"
+DEST=$(dirname "$UP")/veilfix
+sed -i 's/\r//' "$UP"/*.sh "$UP/SHA256SUMS"
 if [ -e "$DEST" ]; then
   [ -e "$DEST/go.log" ] && { echo "PREP: $DEST has a go.log (the round ran before?) - stop"; exit 1; }
   mv "$DEST" "$DEST.old-$(date +%H%M%S)" && echo "PREP: an earlier staging without go.log moved aside"

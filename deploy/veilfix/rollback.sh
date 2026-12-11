@@ -1,11 +1,8 @@
 #!/bin/bash
-# Undo round skilltrees by hand (go.sh undoes a backend that does not come up right on its own).
+# Undo round veilfix by hand (go.sh undoes a backend that does not come up right on its own).
 #   bash rollback.sh --server <alias>   that backend's old jars, one restart
-#   bash rollback.sh --pack             the served pack from before (only while the served zip is still this round's)
-#   bash rollback.sh --all              every backend this round touched, then the pack
+#   bash rollback.sh --all              every backend this round touched, 
 # A restart happens at once, players or not, after one line in the chat (Robb 2026-12-11).
-# Take the pack back only with the backends (--all) or after them: the new Items jar with the old pack shows the
-# Lullbreaker as a plain echo shard and the skill pages without their art.
 set -u
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
 back_server() {
@@ -32,7 +29,6 @@ back_pack() {
 }
 case "${1:-}" in
   --server) [ -n "${2:-}" ] || { echo "usage: rollback.sh --server <alias>"; exit 2; }; back_server "$2" ;;
-  --pack) back_pack ;;
-  --all) for a in $ORDER; do [ -d "$BK/$a" ] && back_server "$a"; done; back_pack ;;
+  --all) for a in $ORDER; do [ -d "$BK/$a" ] && back_server "$a"; done ;;
   *) sed -n '2,8p' "$0"; exit 2 ;;
 esac

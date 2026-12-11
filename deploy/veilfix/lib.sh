@@ -1,5 +1,5 @@
-# Round skilltrees (2026-12-11, PR 398-400): the dev menu cleaned up (398), skill trees in place of the talent slots
-# in their first look (399), the Lullbreaker revolver (400). Ten jars and the served pack. No world patch, no config.
+# Round veilfix (2026-12-11, PR 401): hotfix for round skilltrees. The AetherionCore jar only (InventoryVeil: a skill
+# page that changes in place kicked the player). No pack, no world patch, no config.
 # What go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
@@ -7,15 +7,15 @@ ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=$(basename "$ST")
 BK=/root/aetherion-ops/backups/$NAME
 OPS=/root/aetherion-ops
-# mmo-r first (most of the round's plugins), then mmo-c, the others, the hub last (Core only):
+# mmo-r first (Ben plays there), then mmo-c, the others, the hub last:
 # if the first does not come up right, no other server has been touched.
 ORDER="${ORDER:-mmor mmoc mmot mmod mmoi mmom hub}"
 # the jars of this round, all built from one main: a server gets exactly those it already loads, never a plugin it
 # does not run (Core everywhere, the hub too).
-ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherionTutorial AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionStressBots"
+ALL_PLUGINS="AetherionCore"
 # what the players read right before their server restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line in the chat)
-NOTICE='tellraw @a {"text":"Kurzer Neustart: Skill-Trees und der Lullbreaker kommen. Gleich wieder da.","color":"gold"}'
+NOTICE='tellraw @a {"text":"Kurzer Neustart: Fix fuer das Skill-Menue. Gleich wieder da.","color":"gold"}'
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
