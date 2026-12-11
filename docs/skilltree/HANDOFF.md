@@ -59,6 +59,17 @@ happy, so the **visual layer** gets its own pass: make it "brutal clean".
 | Journal + sub-menus | `AetherionItems/src/main/java/de/aetherion/items/menu/` (JournalMenu, JournalPage, ...), art in `AetherionItems/tools/gen_journal_art.py` and `gen_gui_chrome.py` |
 | Dev menu | `AetherionItems/src/main/java/de/aetherion/items/menu/dev/DevLook.java` (PR #398) |
 
+## Live bug fixed 2026-12-11 (keep it fixed)
+
+The first live round kicked a player as soon as a skill page changed in place (list -> tree): "Failed to encode packet
+'clientbound/minecraft:open_screen'", caused by "Can't find id for MenuType@... in map Registry[minecraft:menu]".
+`InventoryVeil` (Core) re-sends the open packet with the new title through ProtocolLib, and `PacketContainer.deepClone()`
+copied the packet's MenuType into a new object that is not the registry's entry. It now uses `shallowClone()` for
+every packet it rewrites. Never `deepClone()` a packet that carries a registry object (menu type, item, sound), and
+keep retitling through `InventoryVeil.retitle` instead of your own packet code. The GitHub ui-probe does NOT catch this:
+its server has no ProtocolLib, so the veil is off there and every page opens as a fresh window. Check a page change
+(list -> tree -> list, reset) on a live MMO backend before calling a pass done.
+
 ## Not yours (function: keep the behaviour)
 
 `TreeNode` (ids are stored in `skills.yml` and looked up by other plugins: never rename one; values and texts are

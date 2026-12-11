@@ -202,7 +202,9 @@ public final class InventoryVeil implements Listener {
                     String title = veil.title;
                     if (window == veil.windowId && title != null) {
                         veil.title = null;
-                        packet = packet.deepClone();
+                        // shallow: a deep clone copies the packet's MenuType into a new object that is not the
+                        // registry's entry, and the encoder then kicks the player ("Can't find id for MenuType")
+                        packet = packet.shallowClone();
                         packet.getChatComponents().write(0,
                                 com.comphenix.protocol.wrappers.WrappedChatComponent.fromJson(title));
                         event.setPacket(packet);
@@ -225,7 +227,7 @@ public final class InventoryVeil implements Listener {
                         ItemStack shown = lower == null ? null : lower[i];
                         items.set(LOWER_FROM + i, shown == null ? new ItemStack(org.bukkit.Material.AIR) : shown);
                     }
-                    packet = packet.deepClone();
+                    packet = packet.shallowClone();
                     packet.getItemListModifier().write(0, items);
                     event.setPacket(packet);
                     return;
@@ -234,7 +236,7 @@ public final class InventoryVeil implements Listener {
                 int slot = packet.getIntegers().read(2);
                 if (slot >= LOWER_FROM && slot < LOWER_FROM + LOWER_SLOTS) {
                     ItemStack shown = lower == null ? null : lower[slot - LOWER_FROM];
-                    packet = packet.deepClone();
+                    packet = packet.shallowClone();
                     packet.getItemModifier().write(0, shown == null ? new ItemStack(org.bukkit.Material.AIR) : shown);
                     event.setPacket(packet);
                 }
