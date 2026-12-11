@@ -906,6 +906,14 @@ public enum ItemProfile {
             ItemCapability.CRIT_DAMAGE
     ),
 
+    LULLBREAKER(
+            "lullbreaker",
+            ItemCapability.DAMAGE,
+            ItemCapability.ATTACK_SPREAD,
+            ItemCapability.CRIT_CHANCE,
+            ItemCapability.CRIT_DAMAGE
+    ),
+
     HOLLOW_LONGBOW(
             "hollow_longbow",
             ItemCapability.DAMAGE,

@@ -477,6 +477,24 @@
       "aetherion:item/hub/ship_fin_r"
     ]
   ],
+  "echo_shard": [
+    [
+      9018,
+      "aetherion:item/weapon/lullbreaker"
+    ],
+    [
+      9019,
+      "aetherion:item/weapon/lullbreaker_aim"
+    ],
+    [
+      9020,
+      "aetherion:item/weapon/lullbreaker_open"
+    ],
+    [
+      9021,
+      "aetherion:item/weapon/lullbreaker_shell"
+    ]
+  ],
   "end_rod": [
     [
       9013,

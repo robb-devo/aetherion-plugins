@@ -5298,6 +5298,83 @@ New paint helpers in `monsters.py`: `worn`, `settled` (ash, moss, barnacles on t
 `_lattice` (a net: texels cut out). Less speckle everywhere: the grain was what made them one family. Goes live with
 the served pack and the BossEngine jar (`boss-bodies.json`), nothing else.
 
+## The Lullbreaker, a crafted revolver (2026-12-11 night, cloud session, branch `claude/lullbreaker-revolver`)
+
+Robb: "eine neue waffe. die man craften kann. aber ne art revolver ? der auch quasi zielen kann. aber im fantasy
+style ... gern so heftig animiert, wie die neuen boss waffen. wenn man nich zielt, is es ne art pump gun. wenn man
+zielt, ne art jagd gewehr ? mit heftigen sounds ... mit nem logischen, durchaus mid game teuren rezept."
+
+**Built and unit-tested in the cloud, NOT live and NOT seen in a client.** Items jar + pack. It rides in the next
+live round. What only a client can show is listed at the end.
+
+- **The item**: `lullbreaker`, "Lullbreaker", EPIC, a six-chambered spirit revolver-carbine on `echo_shard` (a plain
+  item on purpose: a bow, crossbow, shield or spyglass blocks the left click while the right button is held, and
+  `newer_clients.py` skips those). Stats from `gun.yml` (66 damage, 10 spread, 10 % crit, 75 % crit damage).
+  `CustomItem.createLullbreaker`, `ItemProfile.LULLBREAKER`, give: `/aetherionitems lullbreaker` (also `revolver`,
+  `gun`). No dev-menu entry yet (the dev menu is being rebuilt in PR #398).
+- **Controls** (`gun/GunService`): **left click fires**, **hold right click aims**, **Sneak + left click** (not
+  aiming) reloads early; an empty gun reloads by itself. F (parry), dash and roll are untouched. A left click on a
+  mob in reach fires too (the blow is cancelled), the gun digs nothing.
+  - *Scatter* (not aiming): 9 pellets in a 10 degree cone, each 0.14 of the wielder's damage, 16 blocks with falloff
+    from 6, knockback by the share of pellets that hit, a 15 tick pump.
+  - *Long Shot* (aiming): the gun comes to the eye, the world 3x nearer, walking 45 % slower. One ray, 72 blocks,
+    2.0 of the wielder's damage, a 24 tick bolt. Standing still for 16 ticks locks the sights: a sure crit that
+    goes through up to three foes (0.7 of the damage each further one), and a kill with it gives the round back.
+    The top 28 % of a body is the head: 1.3x.
+  - Shots are rays (what the crosshair is on is hit). Damage is one `ScriptedHits` call per foe (a share of the
+    player's DAMAGE stat, crit from the player's stats), so armour, boosters and the boss rules decide as for the
+    boss weapons' abilities. Targets as there: mobs and bosses, never players, pets or NPCs.
+  - The chambers live in memory per player (a login or restart starts full): any change to the held item's data
+    would play the game's lower-and-raise.
+- **Every number is in `gun.yml`** (`gun/GunConfig`; server copy over jar defaults): stats, chambers, both barrels,
+  aim (zoom, slow, steady time), reload time, feel switches (`hide-swing`, `kick`, the two volumes). Rough first
+  values for the later balance pass. `GunConfigTest` holds file and code defaults together.
+- **Models** (`BossEngine/tools/bossforge/gun.py`, on the boss weapons' forge; `python3 gun.py preview <dir>` draws
+  side sheets AND the first-person view at the game's own hand position and 70 degree field of view): four models
+  on `echo_shard`, CustomModelData 9018 `lullbreaker` (hip, slot icon, third person), 9019 `lullbreaker_aim` (the
+  sight tube open; its pose puts the tube's axis exactly on the crosshair, so the player looks through the tube),
+  9020 `lullbreaker_open` (cylinder swung out, held up), 9021 `lullbreaker_shell` (a spent casing). The plugin swaps
+  the number on the held item (`gun/GunLook`); the game answers with its lower-and-raise, which is the raise to the
+  eye and the drop for the reload. The item carries its own attack speed: at the hip the swing recharges in the
+  pump's time (the game dips the gun and draws the recharge under the crosshair), at the eye it is instant so the
+  tube stays on the eye. `GunModelTest` holds forge table, plugin and pack rows together. The gun is not in
+  `BossWeaponLook` on purpose (its polish would reset the number).
+- **No sword swing**: while the gun is held the player has a hidden Haste V (no icon, no particles), which shortens
+  the arm swing to one tick; taken off (and a real Haste under it put back) when the gun leaves the hand.
+  `feel.hide-swing: false` turns it off.
+- **Zoom**: the client's field of view follows movement speed / abilities walking speed; HealthListener already
+  keeps the two in step, the aim sets the walking speed apart (`gun/GunZoom`, negative for more than 2x) and hands
+  it back through `HealthListener.refreshCombatStats`. It follows the player's own "FOV Effects" setting (at 0 %
+  there is no zoom).
+- **Effects, no particles** (`gun/GunFx`, on `hud/WeaponVfx` and Core `Vfx`): muzzle flash, two shock rings and
+  sparks, a tracer per pellet, chips and sparks on blocks, a gash on a body; the rifle's beam with up to eight
+  rings of torn air behind it, a crack decal on stone, a ring on a locked hit, the spirit of a locked kill flying
+  home into the gun; at the reload the spent casings tip out (item displays with the casing model), motes are drawn
+  into each chamber, a swirl as it shuts. Recoil is the client's own short tilt (`playHurtAnimation`, shooter only).
+- **Sights on the HUD** (`hud/GunHud`, carrier glyphs `CP_GUN` 0xEA50.. from `tools/gen_carrier.py`): the scatter
+  ring at the hip (dim while pumping); four ticks that close on the crosshair while aiming and lock in gold; the
+  cylinder right of the crosshair with its lit chambers, a ring round it during the reload, red when empty; a hit
+  mark (white, gold for crit or head, red for a kill). No chat, no title, no action bar.
+- **Sounds** (`gun/GunSounds`, pack `sounds_gun.json`, merged by `build_served_pack.py`): 26 events `aetherion:gun.*`,
+  each naming a recorded sound of the game with its own pitch and volume (as `sounds_mob.json`; no file of ours, so
+  no synthesized sound). A shot is four events at once (boom, crack, the gun's metal, thunder rolling off), then the
+  pump or bolt in two beats; open, casings, a chime per round, charge, shut; aim, lock, hit, crit, kill. A recorded
+  file can later replace any event without code (`gun.blast` = `sounds/gun/blast.ogg`, add the folder to COPY).
+- **Recipe** (`RecipeRegistry` "lullbreaker", Combat, unlocked with the Borderlands like the hook), the grid is the
+  gun with the muzzle to the left: `IIB / PRG / __W`: 2 x 4 Compressed Iron, 4 Raider's Barbs, 2 Compressed
+  Gunpowder, 2 Compressed Redstone, 2 Compressed Gold, 1 Compressed Dark Oak (1,024 iron, 256 gunpowder, 256
+  redstone, 256 gold, 128 logs).
+- **Combat system**: `CombatSystem.isRangedOrWand` knows the gun, so the melee cadence and the weapon tempo leave
+  it alone.
+- **For the round that brings it live**: Items jar on every server that loads it, pack rebuild (new: four weapon
+  models + pictures, 15 carrier glyphs, `carrier.json`, `sounds_gun.json`, the `echo_shard` override file, which the
+  build makes from the vanilla jar). `gen_carrier.py` rewrites every carrier PNG with other bytes (same pixels):
+  only the new files and `carrier.json` were committed.
+- **Only a client can show** (none of it was seen): the first-person poses and whether the tube sits on the
+  crosshair; the feel of the dip on aim, pump and reload; that the hidden Haste really hides the swing; the zoom
+  factor; the size and place of the sights; how the layered shot sounds. With a shield (or anything that is "used")
+  in the off hand the right button uses that instead: no aiming then.
+
 ## Exile talk shortened, red thread as a help (2026-12-11, branch `claude/exile-short-talk`)
 
 Robb (Exile test, 2026-12-11): the Ferryman on arrival and the Sentry at the Iron Ring talked far too much, the dialog

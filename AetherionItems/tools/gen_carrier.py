@@ -114,6 +114,12 @@ FOCUS_SOCKET = 11                # icon socket x 1..10, divider at x 11, well x 
 # left, right: 64 px strips the shader stretches between the corners), its two pendants, the two letterbox
 # shades; the place banner's shade, its two lines and its gem.
 CP_SCREEN = 0xE9D0
+# The Lullbreaker's sights (GunHud): the hip ring, five frames of the aim ticks closing in, the lock, the cylinder,
+# one to six loaded chambers, the hit mark. All ascent 0 and centred by the shader like the swing ring.
+CP_GUN = 0xEA50
+GUN_RETICLE = 30
+GUN_CYL = 16
+GUN_HIT = 14
 CORNER = 32                      # a corner ornament's box
 EDGE = 64                        # length of an edge strip and of everything else the shader stretches
 PENDANT = (41, 12)
@@ -748,6 +754,102 @@ def swing_ring(eighths, flash=False):
     return p.image()
 
 
+# ----------------------------------------------------------------------------- the gun's sights
+
+def _inked(size, lit):
+    """White where ``lit(dx, dy)`` says so (distances from the box's middle), an ink edge round it."""
+    p = canvas(size, size)
+    c = size / 2.0
+    on = [[bool(lit(x + 0.5 - c, y + 0.5 - c)) for x in range(size)] for y in range(size)]
+    for y in range(size):
+        for x in range(size):
+            if on[y][x]:
+                p.at(x, y, (255, 255, 255))
+            elif any(0 <= y + j < size and 0 <= x + i < size and on[y + j][x + i]
+                     for j in (-1, 0, 1) for i in (-1, 0, 1)):
+                p.at(x, y, INK, 150)
+    pin(p)
+    return p.image()
+
+
+def gun_hip():
+    """The scatter barrel's ring: four arcs with the cardinal points left open, as wide as the shot spreads."""
+    def lit(dx, dy):
+        d = math.hypot(dx, dy)
+        a = math.degrees(math.atan2(dx, -dy)) % 90.0
+        return 11.2 <= d < 12.8 and 16.0 <= a <= 74.0
+    return _inked(GUN_RETICLE, lit)
+
+
+def gun_aim(step):
+    """The rifled barrel's ticks: four of them closing on the crosshair as the aim steadies (step 0 loose .. 4
+    tight); step 5 is the lock, the ticks home and a dot in each corner."""
+    inner = (10.0, 8.5, 7.0, 5.5, 4.0, 3.0)[step]
+    long_ = 4.0 if step < 5 else 5.0
+
+    def lit(dx, dy):
+        ax, ay = abs(dx), abs(dy)
+        if (ax < 1.0 and inner <= ay < inner + long_) or (ay < 1.0 and inner <= ax < inner + long_):
+            return True
+        return step == 5 and abs(ax - 6.5) < 1.0 and abs(ay - 6.5) < 1.0
+    return _inked(GUN_RETICLE, lit)
+
+
+def _chamber(k):
+    a = math.radians(60.0 * k)
+    return 4.1 * math.sin(a), -4.1 * math.cos(a)
+
+
+def gun_cylinder():
+    """The cylinder seen from behind: its rim, the pin, six empty chambers (ink)."""
+    p = canvas(GUN_CYL, GUN_CYL)
+    c = GUN_CYL / 2.0
+    for y in range(GUN_CYL):
+        for x in range(GUN_CYL):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = math.hypot(dx, dy)
+            if 6.4 <= d < 7.7 or d < 0.9:
+                p.at(x, y, (255, 255, 255))
+            elif d < 6.4:
+                hole = any(math.hypot(dx - cx, dy - cy) < 1.6 for cx, cy in (_chamber(k) for k in range(6)))
+                p.at(x, y, INK, 215 if hole else 120)
+            elif d < 8.3:
+                p.at(x, y, INK, 150)
+    pin(p)
+    return p.image()
+
+
+def gun_rounds(count):
+    """``count`` loaded chambers, clockwise from the top: what is left in the cylinder."""
+    p = canvas(GUN_CYL, GUN_CYL)
+    c = GUN_CYL / 2.0
+    for y in range(GUN_CYL):
+        for x in range(GUN_CYL):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            if any(math.hypot(dx - cx, dy - cy) < 1.25 for cx, cy in (_chamber(k) for k in range(count))):
+                p.at(x, y, (255, 255, 255))
+    pin(p)
+    return p.image()
+
+
+def gun_hit():
+    """The hit mark: four short strokes on the diagonals."""
+    def lit(dx, dy):
+        ax, ay = abs(dx), abs(dy)
+        return abs(ax - ay) < 1.0 and 2.5 <= (ax + ay) / 2.0 < 6.0
+    return _inked(GUN_HIT, lit)
+
+
+def gun_art():
+    """(name, image) in the order of the code points from CP_GUN (de.aetherion.items.hud.GunHud counts the same way)."""
+    art = [('gun_hip', gun_hip())]
+    art += [('gun_aim_%d' % k, gun_aim(k)) for k in range(6)]
+    art.append(('gun_cyl', gun_cylinder()))
+    art += [('gun_rounds_%d' % k, gun_rounds(k)) for k in range(1, 7)]
+    art.append(('gun_hit', gun_hit()))
+    return art
+
+
 # ----------------------------------------------------------------------------- screen art: film frame, place banner
 
 FILI = (hx('#3a1a12'), hx('#8a5a22'), hx('#d9a441'), hx('#f6d470'), hx('#fff6cf'))   # edge, dark, gold, light, glint
@@ -1323,6 +1425,8 @@ def main():
     bitmap('swing_flash', swing_ring(8, flash=True), CP_SWING + 9)
     for i, (name, im, ascent) in enumerate(screen_art()):
         bitmap(name, im, CP_SCREEN + i, ascent=ascent)
+    for i, (name, im) in enumerate(gun_art()):
+        bitmap(name, im, CP_GUN + i)
     tiny = tiny_icons()
     assert len(tiny) <= 32, 'tiny icons overflow their block'
     for i, (name, im) in enumerate(tiny):

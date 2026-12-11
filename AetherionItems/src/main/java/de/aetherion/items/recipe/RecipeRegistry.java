@@ -316,6 +316,22 @@ public class RecipeRegistry {
                 List.of("  B", " I ", "S  "),
                 hook,
                 new HubSpawnUnlockRequirement("borderlands", "Discover the Borderlands"));
+        // The Lullbreaker (2026-12-11, Robb: "mit nem logischen, durchaus mid game teuren rezept"): the grid is the gun,
+        // muzzle to the left. Two barrels of iron, a Raider's Barb for the hammer; powder, a spark of redstone and a
+        // frame of gold in the middle row; a grip of dark oak under the frame. Every stack is compressed (128 each):
+        // 1,024 iron, 256 gunpowder, 256 redstone, 256 gold, 128 dark oak and four barbs from the Borderlands' raiders.
+        // That is well past the third combat sword (four compressed stacks) and short of the fourth (compacted ones).
+        Map<Character, ItemStack> gun = new LinkedHashMap<>();
+        gun.put('I', stacked(CompressedResource.RAW_IRON.compressed(), 4));
+        gun.put('B', stacked(customItem.createRaiderBarb(), 4));
+        gun.put('P', stacked(CompressedResource.GUNPOWDER.compressed(), 2));
+        gun.put('R', stacked(CompressedResource.REDSTONE.compressed(), 2));
+        gun.put('G', stacked(CompressedResource.RAW_GOLD.compressed(), 2));
+        gun.put('W', CompressedResource.DARK_OAK_LOG.compressed());
+        registerSimple("lullbreaker", RecipeCategory.COMBAT, customItem.createLullbreaker(), Rarity.EPIC,
+                List.of("IIB", "PRG", "  W"),
+                gun,
+                new HubSpawnUnlockRequirement("borderlands", "Discover the Borderlands"));
         registerSimple("skyreaver_spools", RecipeCategory.COMBAT, customItem.createSkyreaverSpools(), Rarity.EPIC,
                 List.of("PSP", "SES", "PSP"),
                 createMixedIngredients('P', new ItemStack(Material.PHANTOM_MEMBRANE, 8),
@@ -2323,6 +2339,13 @@ public class RecipeRegistry {
      * MIXED INGREDIENTS
      * =========================================================
      */
+
+    /** A stack of {@code amount} of an ingredient (a slot of a recipe may ask for more than one). */
+    private static ItemStack stacked(ItemStack item, int amount) {
+        ItemStack stack = item.clone();
+        stack.setAmount(amount);
+        return stack;
+    }
 
     private Map<Character, ItemStack> createMixedIngredients(
             char firstKey,

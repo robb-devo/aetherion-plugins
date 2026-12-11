@@ -558,7 +558,7 @@ public final class CombatSystem {
     /** Ranged and wand items keep their own fire logic; melee cadence leaves them alone. */
     boolean isRangedOrWand(ItemStack stack) {
         return stack != null && (items.isShortbow(stack) || items.isLongbow(stack) || items.isCustomCrossbow(stack)
-                || items.isWand(stack));
+                || items.isWand(stack) || de.aetherion.items.gun.GunLook.isGun(items, stack));
     }
 
     String heldItemId(Player player) {

@@ -128,6 +128,8 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.core.api.JournalText.setEnabled(getConfig().getBoolean("journal.enabled", false));
 
         itemManager = new ItemManager(this);
+        // before any item is made: a crafted Lullbreaker is stamped with gun.yml's numbers
+        de.aetherion.items.gun.GunConfig.load(this);
         de.aetherion.items.manager.EquippedGear.register(this);
         de.aetherion.items.combat.GearSetBonuses.register(itemManager);
         itemValues = new de.aetherion.items.economy.ItemValueService(this, itemManager);
@@ -334,6 +336,11 @@ public class AetherionItems extends JavaPlugin {
         ShortbowListener shortbowListener = new ShortbowListener(itemManager);
         getServer().getPluginManager().registerEvents(shortbowListener, this);
         getServer().getScheduler().runTaskTimer(this, shortbowListener, 1L, 1L);
+
+        // the Lullbreaker (gun.yml): scatter from the hip, a rifle at the eye
+        de.aetherion.items.gun.GunService gunService = new de.aetherion.items.gun.GunService(this, itemManager);
+        gunService.start();
+        getLogger().info(gunService.proof());
 
         LongbowListener longbowListener = new LongbowListener(itemManager);
         getServer().getPluginManager().registerEvents(longbowListener, this);
@@ -733,6 +740,7 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.items.listener.JudgmentVerdict.shutdown();
         de.aetherion.items.listener.EchoBladeAfterimage.shutdown();
         de.aetherion.items.listener.ShortbowListener.shutdown();
+        de.aetherion.items.gun.GunService.shutdown();
         de.aetherion.items.listener.VesperBellBasilica.shutdown();
         de.aetherion.items.listener.DeepsongLeviathan.shutdown();
         de.aetherion.items.listener.TerminusEdge.shutdown();

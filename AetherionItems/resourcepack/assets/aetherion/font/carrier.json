@@ -1634,6 +1634,141 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_hip.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea50"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_0.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea51"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_1.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea52"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_2.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea53"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_3.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea54"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_4.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea55"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_aim_5.png",
+   "ascent": 0,
+   "height": 30,
+   "chars": [
+    "\uea56"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_cyl.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea57"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_1.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea58"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_2.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea59"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_3.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea5a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_4.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea5b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_5.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea5c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_rounds_6.png",
+   "ascent": 0,
+   "height": 16,
+   "chars": [
+    "\uea5d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_hit.png",
+   "ascent": 0,
+   "height": 14,
+   "chars": [
+    "\uea5e"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/tiny7_quest.png",
    "ascent": 0,
    "height": 7,
