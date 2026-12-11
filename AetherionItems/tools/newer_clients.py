@@ -54,6 +54,10 @@ SKIP_PARENTS = ('builtin/entity', 'minecraft:builtin/entity', 'item/chest', 'min
                 'item/template_banner')
 LEATHER = ('leather_helmet', 'leather_chestplate', 'leather_leggings', 'leather_boots', 'leather_horse_armor')
 LEATHER_TINT = [{'type': 'minecraft:dye', 'default': -6265536}]
+# The three bottles take their liquid's colour from the potion (1.21.4+ vanilla definitions); a definition built from
+# their overrides (the monsters' hidden flasks at 9100) must keep that tint, or every potion shows colourless there.
+POTIONS = ('potion', 'splash_potion', 'lingering_potion')
+POTION_TINT = [{'type': 'minecraft:potion', 'default': -13083194}]
 
 
 def ns(model):
@@ -197,7 +201,7 @@ def item_definitions(pack):
         if special:
             skipped += 1
             continue
-        tints = LEATHER_TINT if material in LEATHER else None
+        tints = LEATHER_TINT if material in LEATHER else POTION_TINT if material in POTIONS else None
 
         def leaf(ref):
             node = {'type': 'minecraft:model', 'model': ns(ref)}
