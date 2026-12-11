@@ -1,5 +1,6 @@
-# Round veilfix (2026-12-11, PR 401): hotfix for round skilltrees. The AetherionCore jar only (InventoryVeil: a skill
-# page that changes in place kicked the player). No pack, no world patch, no config.
+# Round veilfix (2026-12-11, PR 401 + 402, main 15e6da20): hotfix for round skilltrees. AetherionCore (InventoryVeil:
+# a skill page that changes in place kicked the player) and AetherionItems (the Lullbreaker on the dev menu's ranged
+# shelf). No pack, no world patch, no config.
 # What go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
@@ -12,10 +13,11 @@ OPS=/root/aetherion-ops
 ORDER="${ORDER:-mmor mmoc mmot mmod mmoi mmom hub}"
 # the jars of this round, all built from one main: a server gets exactly those it already loads, never a plugin it
 # does not run (Core everywhere, the hub too).
-ALL_PLUGINS="AetherionCore"
+ALL_PLUGINS="AetherionCore AetherionItems"
 # what the players read right before their server restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line in the chat)
-NOTICE='tellraw @a {"text":"Kurzer Neustart: Fix fuer das Skill-Menue. Gleich wieder da.","color":"gold"}'
+# a clickable line: Core's ChatGate keeps clickable lines in the chat (a plain system line becomes a quiet note)
+NOTICE='tellraw @a {"text":"Kurzer Neustart: Fix fuer das Skill-Menue + Lullbreaker im Dev-Menue. Gleich wieder da.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Neustart"}}'
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
@@ -52,13 +54,12 @@ sha1_of() { sha1sum < "$1" | cut -c1-40; }
 rcon() { timeout 15 python3 "$OPS/ae-rcon.py" "$1" "$2" 2>&1 | sed 's/\xc2\xa7.//g; s/§.//g'; }
 players() { rcon "$1" list | head -1 | cut -c1-120; }
 count() { players "$1" | grep -oE '[0-9]+' | head -1; }
-# notice <alias>: the one chat line, only when somebody is there to read it
+# notice <alias>: the one chat line, always (Robb 2026-12-11: a notice must arrive), with what the server answered
 notice() {
-  local n; n=$(count "$1"); n=${n:-0}
-  [ "$n" != 0 ] || return 0
-  rcon "$1" "$NOTICE" > /dev/null
-  echo "  $1: $n online - chat notice sent"
-  sleep 3
+  local n r; n=$(count "$1"); n=${n:-0}
+  r=$(rcon "$1" "$NOTICE" | tr -d '\r' | head -1 | cut -c1-80)
+  echo "  $1: $n online - chat notice sent${r:+ ($r)}"
+  [ "$n" = 0 ] || sleep 5
 }
 nodir() { sed -E 's#dir=[^ ]+ ?##'; }
 # what may leave the server in a report: no server ids, urls, addresses or ports

@@ -1,7 +1,8 @@
 #!/bin/bash
-# Round veilfix (2026-12-11, PR 401): the AetherionCore jar with the InventoryVeil fix (shallow clones; a deep clone of
-# the open packet broke its MenuType and kicked the player when a skill page changed in place). Every server loads
-# Core, so every server restarts: at once, players or not, after one chat line. No pack. A server that does not come
+# Round veilfix (2026-12-11, PR 401 + 402, main 15e6da20): AetherionCore with the InventoryVeil fix (shallow clones; a
+# deep clone of the open packet broke its MenuType and kicked the player when a skill page changed in place) and
+# AetherionItems (the Lullbreaker on the dev menu's ranged shelf). Every server loads Core, so every server restarts:
+# at once, players or not, after one chat line. No pack. A server that does not come
 # up right gets its old jar back on its own and the run stops. Backups: backups/<name>.
 #   bash go.sh --dry      preflight only, nothing touched
 #   bash go.sh            the round (stage.sh starts it in the background, go.log)
@@ -38,6 +39,10 @@ z = zipfile.ZipFile(sys.argv[1])
 blob = b"".join(z.read(n) for n in z.namelist() if n.startswith("de/aetherion/core/api/InventoryVeil") and n.endswith(".class"))
 sys.exit(0 if b"shallowClone" in blob and b"deepClone" not in blob else 1)
 PY2
+IJ=$(new_jar AetherionItems)
+has_class "$IJ" 'de/aetherion/items/gun/GunService.class' || need "the Items jar has no GunService (older than PR 400)"
+has_class "$IJ" 'de/aetherion/items/skill/tree/TreeNode.class' || need "the Items jar has no TreeNode (older than PR 399)"
+unzip -p "$IJ" 'de/aetherion/items/menu/dev/DevHubs.class' 2>/dev/null | grep -aqF 'Every bow, and the Lullbreaker.' || need "the Items jar's dev menu has no Lullbreaker shelf (not PR 402)"
 PACK_TODO=0
 # every server: running, each of the round's jars it loads exactly once; one that loads none of them is left alone
 declare -A LIVE TODO PLS
@@ -118,6 +123,8 @@ deploy_one() { # deploy_one <alias> <why>
 }
 
 stopped=0
+echo "=== chat notice on every server $(date +%T)"
+for a in $ORDER; do [ -n "${PLS[$a]}" ] && notice "$a"; done
 
 for a in $ORDER; do
   [ "$stopped" = 1 ] && { RESULT[$a]="not touched (the run stopped earlier)"; continue; }
