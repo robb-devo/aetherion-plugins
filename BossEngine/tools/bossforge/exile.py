@@ -806,6 +806,8 @@ def write(kits):
     def code_for(key):
         if key not in codes:
             codes[key] = max(list(codes.values()) + [FIRST_CODE - 1]) + 1
+            if codes[key] >= 12001:
+                raise SystemExit("no code left for %s: the monsters (bossforge.MOB_FIRST) begin at 12001" % key)
         return codes[key]
 
     catalog = {"version": 1, "material": MATERIAL.upper(), "blocks": {}}

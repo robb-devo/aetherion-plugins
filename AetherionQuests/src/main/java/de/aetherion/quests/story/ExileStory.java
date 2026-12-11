@@ -54,7 +54,8 @@ public final class ExileStory implements Listener {
         // at the foot of the Iron Ring's stair, well away from the bars (Robb 2026-12-10: he stood in the lamp's
         // base right before the gate, and talking to him opened the gate)
         SPOTS.put("exile_sentry", new double[] {76.5, 117.0, -64.5, -90});
-        SPOTS.put("orrin", new double[] {-110.5, 157.0, -175.5, -90});
+        // Outside the observatory gate, south of the grille on the path (was inside the vial circle, where the shades rise).
+        SPOTS.put("orrin", new double[] {-92.5, 157.0, -163.5, -60});
         SPOTS.put("exile_usher", new double[] {16.5, 143.0, 62.5, -90});
         // on the way to the garden gate, before the steps (he stood on the gate's own landing)
         SPOTS.put("exile_gardener", new double[] {-44.5, 133.0, 118.5, -90});
@@ -66,7 +67,8 @@ public final class ExileStory implements Listener {
     private static final Map<String, List<double[]>> FORMER_SPOTS = Map.of(
             "exile_sentry", List.of(new double[] {71.5, 121.0, -66.5}, new double[] {70.5, 117.0, -69.5}),
             "exile_usher", List.of(new double[] {14.5, 143.0, 65.5}),
-            "exile_gardener", List.of(new double[] {-53.5, 135.0, 119.5}));
+            "exile_gardener", List.of(new double[] {-53.5, 135.0, 119.5}),
+            "orrin", List.of(new double[] {-110.5, 157.0, -175.5}));
 
     private static ExileStory instance;
 
@@ -429,7 +431,7 @@ public final class ExileStory implements Listener {
                                         "Right-click them. I'll look the other way. I'm good at that."));
             }
             case "exile_usher" -> {
-                open = l(p, "exile_usher.desk.open", "Tickets? Nobody has tickets anymore.");
+                open = l(p, "exile_usher.desk.open2", "Tickets? Nobody has tickets anymore. Ask me how it goes, or I open the grille for you.");
                 ExileRoad.told(p, "exile_usher");
                 d.topic(l(p, "exile_usher.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
                         l(p, "exile_usher.desk.how.echo", "What do I have to do here?"), () -> {
@@ -445,11 +447,17 @@ public final class ExileStory implements Listener {
                                 ls(p, "exile_usher.desk.who.lines",
                                         "Seraphine. She was a toy. Then one night she was the only one there.",
                                         "She cut her own strings after. I swept them up. I kept one."))
-                        .topic(l(p, "exile_usher.desk.in.label", "Can I go in?"), NamedTextColor.GRAY,
-                                l(p, "exile_usher.desk.in.echo", "Will the doors let me in?"),
-                                ls(p, "exile_usher.desk.in.lines",
-                                        "The doors listen for the Queen's seal. They'll let you through anyway.",
-                                        "They're lonely. Right-click the grille."));
+                        .topic(l(p, "exile_usher.desk.letin.label", "Let me in."), NamedTextColor.YELLOW,
+                                l(p, "exile_usher.desk.letin.echo", "Open the grille for me, please."), () -> {
+                                    // He opens it himself (Robb 2026-12-11: the Usher was no help and the grille stayed shut).
+                                    Bukkit.getScheduler().runTaskLater(AetherionQuests.getInstance(), () -> {
+                                        if (p.isOnline()) {
+                                            de.aetherion.core.exile.ExileDoors.openFor(p, "theater");
+                                        }
+                                    }, 30L);
+                                    return ls(p, "exile_usher.desk.letin.lines",
+                                            "Of course. This way. Mind the strings.");
+                                });
             }
             case "exile_gardener" -> {
                 open = l(p, "exile_gardener.desk.open", "Don't step on the beds. He gets upset.");

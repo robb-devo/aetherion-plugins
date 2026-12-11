@@ -1,12 +1,13 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.AetherEntities;
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ItemManager;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -54,6 +55,7 @@ public class WorldEaterGearListener implements Listener {
     private static final Color CYAN = Color.fromRGB(70, 200, 255);
     private static final Color YELLOW = Color.fromRGB(255, 235, 60);
     private static final Color VOID = Color.fromRGB(150, 60, 255);
+    private static final Color SEED = Color.fromRGB(126, 224, 122);
     private static final String[] SET = {"worldhide_helmet", "worldhide_chestplate", "worldhide_leggings", "worldhide_boots"};
 
     private final JavaPlugin plugin;
@@ -119,7 +121,7 @@ public class WorldEaterGearListener implements Listener {
                 if (!player.isOnline()) {
                     return;
                 }
-                border(world, center, t);
+                border(player, center, t);
                 for (LivingEntity living : caught) {
                     if (!living.isValid()) {
                         continue;
@@ -128,8 +130,13 @@ public class WorldEaterGearListener implements Listener {
                     if (to.lengthSquared() > 0.25) {
                         living.setVelocity(living.getVelocity().multiply(0.5).add(to.multiply(0.12)));
                     }
-                    if (t % 2 == 0) {
-                        world.spawnParticle(Particle.REVERSE_PORTAL, living.getLocation().add(0, 0.6, 0), 3, 0.2, 0.3, 0.2, 0.02);
+                    if (t % 3 == 0) {
+                        // the world under it is being eaten: motes of it stream off toward the middle
+                        Vector drift = center.toVector().subtract(living.getLocation().toVector()).setY(0.15);
+                        if (drift.lengthSquared() > 1.0E-4) {
+                            drift.normalize().multiply(0.9);
+                        }
+                        WeaponVfx.drift(living.getLocation().add(0, 0.6, 0), WeaponVfx.Piece.MOTE, VOID, 2, 0.3, drift, 0.12, 10);
                     }
                 }
                 if (t == 10) {
@@ -139,25 +146,31 @@ public class WorldEaterGearListener implements Listener {
         }
     }
 
-    private void border(World world, Location c, int t) {
+    /**
+     * The chunk border snapping shut: four held lines of cyan at the height the border has come down to, yellow
+     * corner posts under it, and the floor's square marked as it lands. One key per edge and caster, so the lines
+     * are moved, not drawn again.
+     */
+    private void border(Player player, Location c, int t) {
         double y = c.getY() + 0.1 + Math.max(0, 1.6 - t * 0.16);
         double[][] corners = {{-HALF, -HALF}, {HALF, -HALF}, {HALF, HALF}, {-HALF, HALF}};
+        String key = "worldbite:" + player.getUniqueId() + ":";
         for (int i = 0; i < 4; i++) {
             double[] a = corners[i];
             double[] b = corners[(i + 1) % 4];
-            for (int s = 0; s <= 8; s++) {
-                double u = s / 8.0;
-                Location p = c.clone().add(a[0] + (b[0] - a[0]) * u, 0, a[1] + (b[1] - a[1]) * u);
-                p.setY(y);
-                world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, new Particle.DustOptions(CYAN, 1.1f), true);
-            }
-            if (t % 2 == 0) {
-                for (int h = 0; h < 4; h++) {
-                    Location post = c.clone().add(a[0], 0, a[1]);
-                    post.setY(y + h * 0.6);
-                    world.spawnParticle(Particle.DUST, post, 1, 0, 0, 0, 0, new Particle.DustOptions(YELLOW, 1.3f), true);
-                }
-            }
+            Location from = c.clone().add(a[0], 0, a[1]);
+            from.setY(y);
+            Location to = c.clone().add(b[0], 0, b[1]);
+            to.setY(y);
+            Vfx.line(key + i, from, to, CYAN, 0.1);
+            Location foot = c.clone().add(a[0], 0, a[1]);
+            foot.setY(c.getY() + 0.05);
+            Location top = foot.clone();
+            top.setY(y + 1.8);
+            Vfx.line(key + "post" + i, foot, top, YELLOW, 0.12);
+        }
+        if (t == 0) {
+            WeaponVfx.shock(c.clone().add(0, 0.08, 0), new Vector(0, 1, 0), CYAN, HALF * 1.4, HALF * 1.15, 10);
         }
     }
 
@@ -165,9 +178,22 @@ public class WorldEaterGearListener implements Listener {
         world.playSound(center, Sound.ENTITY_EVOKER_FANGS_ATTACK, SoundCategory.PLAYERS, 1.2f, 0.5f);
         world.playSound(center, Sound.ENTITY_GENERIC_EAT, SoundCategory.PLAYERS, 1.2f, 0.5f);
         world.playSound(center, Sound.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.5f, 0.6f);
-        de.aetherion.core.api.Vfx.puff(center.clone().add(0, 0.8, 0), Particle.REVERSE_PORTAL, 80, Math.max(1.8, 1.8), null);
-        de.aetherion.core.api.Vfx.puff(center.clone().add(0, 0.6, 0), Particle.DUST, 30, Math.max(1.2, 1.2), new Particle.DustOptions(VOID, 1.6f));
-        de.aetherion.core.api.Vfx.puff(center.clone().add(0, 0.2, 0), Particle.BLOCK, 40, Math.max(1.5, 1.5), Material.GRASS_BLOCK.createBlockData());
+        // the bite: the square falls into its middle, the world goes in after it, and the ground is left bitten
+        Location floor = center.clone().add(0, 0.06, 0);
+        Vector up = new Vector(0, 1, 0);
+        WeaponVfx.seal(floor, up, WeaponVfx.Seal.SWIRL, VOID, HALF, 0.3, 10);
+        WeaponVfx.converge(center.clone().add(0, 0.8, 0), WeaponVfx.Piece.MOTE, VOID, 10, HALF, 0.18, 8);
+        Vfx.burst(center.clone().add(0, 0.8, 0), VOID, 2.6, 10);
+        WeaponVfx.crack(floor, VOID, HALF * 0.6, 50);
+        org.bukkit.block.Block under = center.clone().subtract(0, 0.5, 0).getBlock();
+        if (under.getType().isSolid()) {
+            Vfx.chips(center.clone().add(0, 0.2, 0), under.getBlockData(), 10, 0.5);
+        }
+        for (LivingEntity living : caught) {
+            if (living.isValid()) {
+                WeaponVfx.gash(living.getLocation().add(0, living.getHeight() * 0.55, 0), CYAN, 1.6, 90f, 8);
+            }
+        }
         double drained = 0;
         DamageSource source = DamageSource.builder(DamageType.MAGIC).withCausingEntity(player).withDirectEntity(player).build();
         for (LivingEntity living : caught) {
@@ -212,7 +238,7 @@ public class WorldEaterGearListener implements Listener {
             }
             player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 60, 0, true, false, true));
             player.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 60, 0, true, false, true));
-            de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 0.1, 0), Particle.HAPPY_VILLAGER, 4, Math.max(0.4, 0.4), null);
+            WeaponVfx.drift(player.getLocation().add(0, 0.2, 0), WeaponVfx.Piece.SPORE, SEED, 2, 0.4, new Vector(0, 0.5, 0), 0.12, 18);
         }
     }
 

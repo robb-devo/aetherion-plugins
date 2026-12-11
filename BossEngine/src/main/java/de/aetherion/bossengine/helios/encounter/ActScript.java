@@ -547,7 +547,10 @@ public abstract class ActScript implements BossScript {
         entity.setSilent(true);
         entity.setFireTicks(0);
         entity.setVelocity(new Vector());
-        entity.setCollidable(false);
+        // Must stay collidable: on Paper a non-collidable living entity is not "pickable", and arrows, tridents and
+        // thrown weapons (the Bridged Axe) fly straight through it (Robb 2026-12-11: no damage from arrows or the axe).
+        // Players are pushed by the client either way, so turning it off never kept anyone from being nudged.
+        entity.setCollidable(true);
         if (entity.getEquipment() != null) {
             entity.getEquipment().clear();
         }

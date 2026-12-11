@@ -43,9 +43,15 @@ CODES = os.path.join(HERE, "codes.json")
 MATERIAL = "music_disc_relic"
 FIRST_CODE = 9101
 LAST_CODE = 9300          # 9301.. are the props (props.py), 9401.. the Exile pieces (exile.py)
+# The monsters (monsters.py, every body id mob_*) have a range of their own, far above the Exile pieces.
+MOB_FIRST = 12001
+MOB_LAST = 12600
 # BossBodies.NOTHING: the code of the model that shows nothing, on every material a modelled boss holds.
 EMPTY_CODE = 9100
-HELD = ("golden_axe", "iron_sword", "bow", "diamond_sword", "netherite_sword")
+HELD = ("golden_axe", "iron_sword", "bow", "diamond_sword", "netherite_sword", "crossbow", "potion")
+# What a witch in a monster body throws flies as the Veil Choir's orb (Items MonsterLooks gives the brew this code).
+THROWN = ("splash_potion", "lingering_potion")
+ORB = "mob_shot_orb/shot"
 
 
 class Boss(forge.Body):
@@ -152,9 +158,10 @@ def write(bodies):
 
     def code_for(key):
         if key not in codes:
-            codes[key] = max(list(codes.values()) + [FIRST_CODE - 1]) + 1
-            if codes[key] > LAST_CODE:
-                raise SystemExit("no code left for %s: the bodies end at %d, the props begin after it" % (key, LAST_CODE))
+            first, last = (MOB_FIRST, MOB_LAST) if key.startswith("mob_") else (FIRST_CODE, LAST_CODE)
+            codes[key] = max([v for v in codes.values() if first <= v <= last] + [first - 1]) + 1
+            if codes[key] > last:
+                raise SystemExit("no code left for %s: its range ends at %d" % (key, last))
         return codes[key]
 
     catalog = {"version": 1, "material": MATERIAL.upper(), "bodies": {}}
@@ -217,6 +224,11 @@ def write(bodies):
         rows = [row for row in registry.get(held, []) if row[0] != EMPTY_CODE]
         rows.append([EMPTY_CODE, "aetherion:item/boss/empty"])
         registry[held] = sorted(rows)
+    for thrown in THROWN:
+        rows = [row for row in registry.get(thrown, []) if not row[1].startswith("aetherion:item/boss/")]
+        if ORB in codes:
+            rows.append([codes[ORB], "aetherion:item/boss/" + ORB])
+        registry[thrown] = sorted(rows)
     with open(ICONS, "w", encoding="utf-8", newline="\n") as f:
         json.dump(registry, f, indent=2, sort_keys=True)
         f.write("\n")

@@ -1,12 +1,13 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.hud.WeaponVfx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -67,6 +68,10 @@ public final class MeteorMaceCrash {
     private static final Color WHITE_HOT = Color.fromRGB(255, 245, 220);
     private static final Color CRIMSON = Color.fromRGB(190, 30, 15);
     private static final Color SOOT = Color.fromRGB(35, 25, 25);
+    private static final Color SMOKE = Color.fromRGB(74, 66, 64);
+    private static final Color DUST = Color.fromRGB(150, 136, 120);
+    private static final Vector UP = new Vector(0, 1, 0);
+    private static final Vector DOWN = new Vector(0, -1, 0);
     private static final Display.Brightness LIT = new Display.Brightness(15, 15);
     private static final Display.Brightness CRUST_LIGHT = new Display.Brightness(6, 6);
 
@@ -171,7 +176,7 @@ public final class MeteorMaceCrash {
         world.playSound(origin, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 0.8f, 0.7f);
         world.playSound(origin, Sound.ITEM_FIRECHARGE_USE, 0.7f, 0.55f);
         world.playSound(zone, Sound.BLOCK_LAVA_AMBIENT, 0.8f, 0.6f);
-        de.aetherion.core.api.Vfx.puff(origin.clone().add(0, 0.1, 0), Particle.BLOCK, 18, Math.max(0.5, 0.5), floorBlockData(origin));
+        Vfx.chips(origin.clone().add(0, 0.1, 0), floorBlockData(origin), 6, 0.8);
 
         new BukkitRunnable() {
             @Override
@@ -370,49 +375,43 @@ public final class MeteorMaceCrash {
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
         if (shown > 0) {
-            for (int i = 0; i < 2; i++) {
-                Location at = fissure.get(random.nextInt(shown)).point(random.nextDouble()).add(0, 0.1, 0);
-                world.spawnParticle(Particle.FLAME, at, 0, 0, 1, 0, 0.04);
-                world.spawnParticle(Particle.SMOKE, at, 1, 0.05, 0.05, 0.05, 0.01);
-                if (tick % 3 == i) {
-                    world.spawnParticle(Particle.LAVA, at, 1, 0, 0, 0, 0);
-                }
+            Location at = fissure.get(random.nextInt(shown)).point(random.nextDouble()).add(0, 0.1, 0);
+            if (tick % 2 == 0) {
+                Vfx.flame(at, EMBER, 0.45, 10);
+            }
+            if (tick % 4 == 1) {
+                Vfx.mist(at, SMOKE, 1.0, new Vector(0, 0.6, 0), 20);
+            }
+            if (tick % 3 == 0) {
+                WeaponVfx.fling(at, WeaponVfx.Piece.EMBER, MOLTEN, 1, UP, 0.3, 0.25, 0.04, 0.14, 12);
             }
             Location head = fissure.get(shown - 1).point(1.0).add(0, 0.1, 0);
-            de.aetherion.core.api.Vfx.puff(head, Particle.BLOCK, 4, Math.max(0.2, 0.2), floorData);
             if (tick % 3 == 0) {
+                Vfx.chips(head, floorData, 2, 0.4);
                 world.playSound(head, Sound.BLOCK_BASALT_BREAK, 0.5f, 0.6f);
                 world.playSound(head, Sound.BLOCK_LAVA_POP, 0.45f, 0.7f + random.nextFloat() * 0.3f);
             }
         }
 
-        if (tick % 2 == 0) {
-            Color ring = mix(CRIMSON, EMBER, k);
-            drawRing(zone, BLAST_RADIUS, 36, new Particle.DustOptions(ring, 1.3f), tick * 0.04, true);
-        }
-        if (tick % 4 == 0) {
-            drawRing(zone, LAUNCH_RADIUS * (0.55 + 0.45 * k), 24, new Particle.DustOptions(MOLTEN, 1.0f),
-                    -tick * 0.06, false);
-        }
+        markZone(mix(CRIMSON, EMBER, Math.floor(k * 4) / 4.0), MOLTEN, LAUNCH_RADIUS * (0.55 + 0.45 * k), 0.0);
         Location well = zone.clone().add(random.nextDouble(-2.5, 2.5), 0.1, random.nextDouble(-2.5, 2.5));
-        if (tick % 2 == 0) {
-            world.spawnParticle(Particle.LAVA, well, 1, 0, 0, 0, 0);
+        if (tick % 3 == 0) {
+            WeaponVfx.fling(well, WeaponVfx.Piece.EMBER, MOLTEN, 1, UP, 0.25, 0.3, 0.05, 0.16, 12);
         }
-        world.spawnParticle(Particle.SMOKE, well, 1, 0.1, 0.05, 0.1, 0.02);
-        if (k > 0.5) {
-            world.spawnParticle(Particle.FLAME, zone.clone().add(random.nextDouble(-1.5, 1.5), 0.15,
-                    random.nextDouble(-1.5, 1.5)), 0, 0, 1, 0, 0.12 + k * 0.1);
+        if (tick % 4 == 2) {
+            Vfx.mist(well, SMOKE, 1.0, new Vector(0, 0.6, 0), 20);
+        }
+        if (k > 0.5 && tick % 2 == 0) {
+            Vfx.flame(zone.clone().add(random.nextDouble(-1.5, 1.5), 0.15, random.nextDouble(-1.5, 1.5)), EMBER,
+                    0.5 + k * 0.4, 10);
         }
 
         Location head = maceHead(true);
-        for (int i = 0; i < 2; i++) {
-            double a = random.nextDouble(Math.PI * 2);
-            Location from = player.getLocation().add(Math.cos(a) * 1.7, 0.1, Math.sin(a) * 1.7);
-            Vector pull = head.toVector().subtract(from.toVector());
-            world.spawnParticle(Particle.FLAME, from, 0, pull.getX(), pull.getY(), pull.getZ(), 0.07);
+        if (tick % 3 == 0) {
+            WeaponVfx.converge(head, WeaponVfx.Piece.EMBER, EMBER, 2, 1.7, 0.14, 8);
         }
-        if (tick % 2 == 0) {
-            world.spawnParticle(Particle.SMALL_FLAME, head, 2, 0.08, 0.08, 0.08, 0.01);
+        if (tick % 4 == 0) {
+            Vfx.flame(head, EMBER, 0.3, 8);
         }
 
         for (int i = 0; i < THUMPS.length; i++) {
@@ -426,10 +425,9 @@ public final class MeteorMaceCrash {
     private void thump(int beat) {
         Location at = player.getLocation();
         world.playSound(at, Sound.ITEM_MACE_SMASH_GROUND, 0.45f + beat * 0.08f, 0.6f + beat * 0.07f);
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.1, 0), Particle.BLOCK, 10, Math.max(0.5, 0.5), floorBlockData(at));
-        drawRing(at.clone().add(0, 0.1, 0), 1.0 + beat * 0.12, 16, new Particle.DustOptions(EMBER, 1.0f), 0, false);
-        world.spawnParticle(Particle.DUST_PILLAR, zone.clone().add(0, 0.1, 0), 5 + beat * 2, 1.4, 0.05, 1.4, 0,
-                floorData);
+        Vfx.chips(at.clone().add(0, 0.1, 0), floorBlockData(at), 4, 0.6);
+        WeaponVfx.shock(at.clone().add(0, 0.1, 0), UP, EMBER, 0.4, 1.0 + beat * 0.12, 8);
+        Vfx.chips(zone.clone().add(0, 0.1, 0), floorData, 3 + beat, 0.5 + beat * 0.1);
         if (beat == THUMPS.length - 1) {
             world.playSound(zone, Sound.BLOCK_LAVA_EXTINGUISH, 0.6f, 0.5f);
         }
@@ -445,17 +443,9 @@ public final class MeteorMaceCrash {
         }
         look.normalize();
         Location pivot = feetAt.clone().add(0, 1.2, 0);
-        Particle.DustOptions arc = new Particle.DustOptions(MOLTEN, 1.4f);
-        for (int i = 0; i <= 14; i++) {
-            double a = -1.0 + i / 14.0 * 2.6;
-            Location p = pivot.clone().add(look.clone().multiply(Math.cos(a) * 1.7)).add(0, Math.sin(a) * 1.7, 0);
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, arc);
-            world.spawnParticle(Particle.FLAME, p, 0, 0, 1, 0, 0.05);
-        }
-        for (int i = 0; i < 16; i++) {
-            double a = Math.PI * 2 * i / 16;
-            world.spawnParticle(Particle.CLOUD, feetAt.clone().add(0, 0.15, 0), 0, Math.cos(a), 0.02, Math.sin(a), 0.3);
-        }
+        /* the mace comes up from the floor over the shoulder in one molten arc; the dust runs off the feet */
+        WeaponVfx.sweep(pivot, look, UP, MOLTEN, 1.7, -57, 92, 5);
+        WeaponVfx.seal(feetAt.clone().add(0, 0.15, 0), UP, WeaponVfx.Seal.WAVE, DUST, 0.4, 3.2, 10);
         world.playSound(feetAt, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.0f, 0.75f);
         world.playSound(feetAt, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.9f, 0.6f);
         world.playSound(feetAt, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.0f, 0.5f);
@@ -480,13 +470,13 @@ public final class MeteorMaceCrash {
     private void erupt() {
         Location c = zone.clone().add(0, 0.2, 0);
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        de.aetherion.core.api.Vfx.puff(c, Particle.DUST_PILLAR, 50, Math.max(1.6, 1.6), floorData);
-        de.aetherion.core.api.Vfx.puff(c, Particle.LAVA, 16, Math.max(1.5, 1.5), null);
-        world.spawnParticle(Particle.EXPLOSION, c.clone().add(0, 0.6, 0), 3, 1.0, 0.3, 1.0, 0);
-        for (int i = 0; i < 26; i++) {
-            Location at = c.clone().add(random.nextDouble(-2.0, 2.0), 0, random.nextDouble(-2.0, 2.0));
-            world.spawnParticle(Particle.FLAME, at, 0, random.nextDouble(-0.1, 0.1), 1, random.nextDouble(-0.1, 0.1),
-                    random.nextDouble(0.35, 0.8));
+        /* a geyser of fire and floor: a column of flame, lava thrown up, chips of the floor, a puff of heat */
+        Vfx.chips(c, floorData, 10, 1.6);
+        WeaponVfx.fling(c, WeaponVfx.Piece.EMBER, MOLTEN, 8, UP, 0.5, 0.5, 0.05, 0.2, 18);
+        Vfx.burst(c.clone().add(0, 0.6, 0), MOLTEN, 2.2, 8);
+        Vfx.pillar(c, EMBER, 1.6, 5.0, 12);
+        for (int i = 0; i < 3; i++) {
+            Vfx.flame(c.clone().add(random.nextDouble(-2.0, 2.0), 0, random.nextDouble(-2.0, 2.0)), EMBER, 0.9, 12);
         }
         world.playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.25f);
         world.playSound(c, Sound.BLOCK_LAVA_EXTINGUISH, 0.9f, 0.6f);
@@ -518,10 +508,11 @@ public final class MeteorMaceCrash {
         }
         double reach = Math.min(1.0, f / 4.0);
         Location tip = flareBase.clone().add(flareSpan.clone().multiply(reach));
-        de.aetherion.core.api.Vfx.puff(tip, Particle.FLAME, 4, Math.max(0.15, 0.15), null);
-        world.spawnParticle(Particle.FIREWORK, tip, 2, 0.1, 0.1, 0.1, 0.02);
-        world.spawnParticle(Particle.DUST, flareBase.clone().add(flareSpan.clone().multiply(reach * 0.5)), 2,
-                0.1, 0.4, 0.1, 0, new Particle.DustOptions(MOLTEN, 1.2f));
+        Vfx.spark(tip, MOLTEN, 0.7);
+        if (f % 2 == 1) {
+            WeaponVfx.drift(flareBase.clone().add(flareSpan.clone().multiply(reach * 0.5)), WeaponVfx.Piece.EMBER,
+                    MOLTEN, 1, 0.2, new Vector(0, -0.6, 0), 0.14, 10);
+        }
     }
 
     // ------------------------------------------------------------------ meteor
@@ -530,13 +521,14 @@ public final class MeteorMaceCrash {
         if (flare != null) {
             ease(flare, beam(new Vector(), flareSpan, 0.001f), 3);
         }
-        world.spawnParticle(Particle.FLASH, sky, 1, 0, 0, 0, 0);
-        for (int i = 0; i < 24; i++) {
-            double a = Math.PI * 2 * i / 24;
-            world.spawnParticle(Particle.FLAME, sky, 0, Math.cos(a), 0, Math.sin(a), 0.35);
+        /* the sky tears open: a hot burst, a ring of fire running out, a crimson rim and smoke round the hole */
+        Vfx.burst(sky, WHITE_HOT, 3.0, 8);
+        WeaponVfx.shock(sky, DOWN, EMBER, 0.5, 4.5, 12);
+        WeaponVfx.seal(sky, DOWN, WeaponVfx.Seal.RING, CRIMSON, 2.0, 3.4, 16);
+        for (int i = 0; i < 3; i++) {
+            double a = Math.PI * 2 * i / 3;
+            Vfx.mist(sky.clone().add(Math.cos(a) * 2.0, 0, Math.sin(a) * 2.0), SMOKE, 2.0, new Vector(0, 0.4, 0), 30);
         }
-        drawRing(sky, 3.0, 28, new Particle.DustOptions(CRIMSON, 2.0f), 0, false);
-        world.spawnParticle(Particle.LARGE_SMOKE, sky, 14, 2.0, 0.4, 2.0, 0.02);
         Location ear = player.getLocation();
         world.playSound(ear, Sound.ENTITY_GHAST_SHOOT, 1.0f, 0.5f);
         world.playSound(ear, Sound.ENTITY_WITHER_SHOOT, 0.7f, 0.55f);
@@ -600,36 +592,32 @@ public final class MeteorMaceCrash {
 
     /** Fire, smoke and a lingering contrail along the stretch the meteor covered this tick. */
     private void trail(Location from, Location to) {
-        Vector span = to.toVector().subtract(from.toVector());
-        Particle.DustOptions ember = new Particle.DustOptions(EMBER, 2.2f);
-        for (int s = 0; s < 3; s++) {
-            Location p = from.clone().add(span.clone().multiply(s / 3.0));
-            world.spawnParticle(Particle.FLAME, p, 2, 0.45, 0.45, 0.45, 0.02);
-            world.spawnParticle(Particle.LARGE_SMOKE, p, 1, 0.5, 0.5, 0.5, 0.01);
-            world.spawnParticle(Particle.DUST, p, 1, 0.4, 0.4, 0.4, 0, ember);
-        }
-        world.spawnParticle(Particle.CAMPFIRE_SIGNAL_SMOKE, from, 1, 0.3, 0.3, 0.3, 0.01);
+        Vfx.streak(from, to, EMBER, 0.9, 6);
+        Vfx.streak(from, to, MOLTEN, 0.4, 4);
         if (tick % 2 == 0) {
-            world.spawnParticle(Particle.LAVA, from, 1, 0.3, 0.3, 0.3, 0);
+            Vfx.mist(from, SMOKE, 1.8, new Vector(0, 0.4, 0), 30);
+        }
+        if (tick % 3 == 0) {
+            WeaponVfx.fling(from, WeaponVfx.Piece.EMBER, MOLTEN, 1, DOWN, 0.4, 0.15, 0.04, 0.18, 14);
         }
     }
 
     /** The blast ring and the meteor's shadow swelling on the floor as it closes in. */
     private void warning(double closing) {
-        if (tick % 2 == 0) {
-            drawRing(zone, BLAST_RADIUS, 36, new Particle.DustOptions(CRIMSON, 1.4f), tick * 0.05, true);
-        }
-        if (tick % 3 == 0) {
-            drawRing(zone, LAUNCH_RADIUS, 24, new Particle.DustOptions(EMBER, 1.0f), -tick * 0.07, false);
-        }
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        double r = 0.8 + 3.4 * closing;
-        Particle.DustOptions shadow = new Particle.DustOptions(SOOT, 2.0f);
-        for (int i = 0; i < 10; i++) {
-            double a = random.nextDouble(Math.PI * 2);
-            double d = Math.sqrt(random.nextDouble()) * r;
-            world.spawnParticle(Particle.DUST, zone.clone().add(Math.cos(a) * d, 0.1, Math.sin(a) * d), 1, 0, 0, 0, 0,
-                    shadow);
+        markZone(CRIMSON, EMBER, LAUNCH_RADIUS, 0.8 + 3.4 * closing);
+    }
+
+    /**
+     * The zone on the floor, held while it is drawn every tick and gone by itself four ticks after the last: the
+     * blast ring, the launch ring and (while the meteor falls) its shadow swelling under it.
+     */
+    private void markZone(Color blast, Color launch, double launchRadius, double shadow) {
+        String key = "meteor:" + player.getUniqueId() + ':';
+        Location floor = zone.clone().add(0, 0.05, 0);
+        Vfx.mark(key + "blast", floor, blast, BLAST_RADIUS, false);
+        Vfx.mark(key + "launch", floor, launch, launchRadius, false);
+        if (shadow > 0.0) {
+            Vfx.mark(key + "shadow", floor, SOOT, shadow, true);
         }
     }
 
@@ -645,9 +633,8 @@ public final class MeteorMaceCrash {
             }
             living.setVelocity(pull.setY(Math.max(-0.3, Math.min(0.4, dy * 0.2))));
             living.setFallDistance(0f);
-            if (tick % 3 == 0) {
-                world.spawnParticle(Particle.FLAME, at, 0, 0, 1, 0, 0.06);
-                world.spawnParticle(Particle.SMALL_FLAME, at, 2, 0.2, 0.1, 0.2, 0.01);
+            if (tick % 4 == 0) {
+                Vfx.flame(at, EMBER, 0.5, 8);
             }
         }
     }
@@ -666,18 +653,19 @@ public final class MeteorMaceCrash {
 
         Location c = zone.clone().add(0, 0.3, 0);
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        world.spawnParticle(Particle.FLASH, c, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.FLASH, c.clone().add(0, 2.0, 0), 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, c.clone().add(0, 0.6, 0), 2, 0.8, 0.3, 0.8, 0);
-        de.aetherion.core.api.Vfx.puff(c.clone().add(0, 0.8, 0), Particle.EXPLOSION, 8, Math.max(2.5, 2.5), null);
-        de.aetherion.core.api.Vfx.puff(c, Particle.LAVA, 40, Math.max(2.0, 2.0), null);
-        de.aetherion.core.api.Vfx.puff(c, Particle.BLOCK, 80, Math.max(2.5, 2.5), floorData);
-        de.aetherion.core.api.Vfx.puff(c, Particle.DUST_PILLAR, 50, Math.max(2.0, 2.0), floorData);
-        de.aetherion.core.api.Vfx.puff(c, Particle.CAMPFIRE_SIGNAL_SMOKE, 14, Math.max(1.5, 1.5), null);
-        de.aetherion.core.api.Vfx.puff(c.clone().add(0, 0.8, 0), Particle.LARGE_SMOKE, 30, Math.max(2.0, 2.0), null);
-        for (int i = 0; i < 40; i++) {
-            double a = Math.PI * 2 * i / 40 + random.nextDouble(-0.05, 0.05);
-            world.spawnParticle(Particle.FLAME, c, 0, Math.cos(a), 0.05, Math.sin(a), random.nextDouble(0.35, 0.55));
+        /* the hit: a white-hot burst, the floor cracked under it, molten blobs and floor chips thrown out, a
+         * short column of fire and a ring of smoke; the shockwave runs out on the next tick (aftermath) */
+        Vfx.burst(c.clone().add(0, 1.0, 0), WHITE_HOT, 4.0, 10);
+        Vfx.burst(c.clone().add(0, 2.4, 0), MOLTEN, 2.8, 9);
+        WeaponVfx.crack(c, EMBER, CORE_RADIUS, 50);
+        WeaponVfx.fling(c.clone().add(0, 0.5, 0), WeaponVfx.Piece.EMBER, MOLTEN, 14, UP, 0.6, 0.6, 0.05, 0.24, 20);
+        Vfx.pillar(c, EMBER, 1.2, 4.0, 10);
+        Vfx.chips(c, floorData, 12, 2.0);
+        for (int i = 0; i < 6; i++) {
+            double a = Math.PI * 2 * i / 6 + random.nextDouble(-0.2, 0.2);
+            Location ring = c.clone().add(Math.cos(a) * 2.5, 0, Math.sin(a) * 2.5);
+            Vfx.chips(ring, floorData, 5, 1.4);
+            Vfx.mist(ring.clone().add(Math.cos(a) * 0.5, 0.4, Math.sin(a) * 0.5), SMOKE, 2.2, new Vector(0, 1.0, 0), 40);
         }
 
         world.playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
@@ -716,7 +704,7 @@ public final class MeteorMaceCrash {
                 }
                 living.setVelocity(away.normalize().multiply(1.7).setY(0.8));
             }
-            de.aetherion.core.api.Vfx.puff(living.getLocation().add(0, living.getHeight() * 0.5, 0), Particle.FLAME, 6, Math.max(0.25, 0.25), null);
+            Vfx.flame(living.getLocation().add(0, living.getHeight() * 0.5, 0), EMBER, 0.6, 10);
         }
 
         crater();
@@ -807,31 +795,24 @@ public final class MeteorMaceCrash {
             juggled.clear();
         }
 
-        if (a <= 10) {
-            double k = a / 10.0;
-            double ease = 1.0 - Math.pow(1.0 - k, 3);
-            double r = 1.0 + ease * (BLAST_RADIUS + 2.0);
-            Particle.DustOptions wave = new Particle.DustOptions(mix(WHITE_HOT, EMBER, k), (float) (1.8 - k * 0.8));
-            int points = 44;
-            for (int i = 0; i < points; i++) {
-                double ang = Math.PI * 2 * i / points;
-                Location at = zone.clone().add(Math.cos(ang) * r, 0.15, Math.sin(ang) * r);
-                world.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, wave);
-                if (i % 4 == 0) {
-                    world.spawnParticle(Particle.FLAME, at, 0, Math.cos(ang), 0.1, Math.sin(ang), 0.1);
-                }
-                if (a <= 6 && i % 3 == 0) {
-                    world.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.4, 0), 1, 0.05, 0.1, 0.05, 0.01);
-                }
+        if (a == 1) {
+            /* the shockwave: white-hot to ember, out past the blast ring */
+            WeaponVfx.shock(zone.clone().add(0, 0.15, 0), UP, WHITE_HOT, 1.0, BLAST_RADIUS + 3.0, 10);
+            WeaponVfx.seal(zone.clone().add(0, 0.2, 0), UP, WeaponVfx.Seal.WAVE, EMBER, 1.0, BLAST_RADIUS + 2.0, 12);
+        }
+        if (a == 4) {
+            for (int i = 0; i < 6; i++) {
+                double ang = Math.PI * 2 * i / 6 + 0.5;
+                Vfx.mist(zone.clone().add(Math.cos(ang) * 5.5, 0.4, Math.sin(ang) * 5.5), DUST, 1.6,
+                        new Vector(Math.cos(ang) * 0.8, 0.5, Math.sin(ang) * 0.8), 30);
             }
         }
-        if (a <= 24 && a % 2 == 0) {
+        if (a <= 24 && a % 4 == 0) {
+            /* the mushroom: smoke rising and widening over the crater, fire at its foot while it is young */
             double h = 1.0 + a * 0.3;
-            double spread = 0.4 + a * 0.04;
-            de.aetherion.core.api.Vfx.puff(zone.clone().add(0, h, 0), Particle.FLAME, 4, Math.max(spread, spread), null);
-            world.spawnParticle(Particle.LARGE_SMOKE, zone.clone().add(0, h + 0.4, 0), 3, spread, 0.3, spread, 0.02);
-            if (a % 6 == 0) {
-                world.spawnParticle(Particle.CAMPFIRE_SIGNAL_SMOKE, zone.clone().add(0, 0.5, 0), 3, 0.8, 0.2, 0.8, 0.01);
+            Vfx.mist(zone.clone().add(0, h, 0), SMOKE, 1.2 + a * 0.08, new Vector(0, 1.2, 0), 30);
+            if (a <= 12) {
+                Vfx.flame(zone.clone().add(0, h * 0.6, 0), EMBER, 0.8, 10);
             }
         }
         if (a == 6) {
@@ -864,10 +845,16 @@ public final class MeteorMaceCrash {
             double ang = random.nextDouble(Math.PI * 2);
             double d = Math.sqrt(random.nextDouble()) * POOL_RADIUS * 0.8;
             Location at = zone.clone().add(Math.cos(ang) * d, 0.1, Math.sin(ang) * d);
-            world.spawnParticle(a < 30 ? Particle.LAVA : Particle.SMOKE, at, 1, 0, 0, 0, 0.01);
-            if (!cracks.isEmpty()) {
+            if (a % 4 == 0) {
+                if (a < 30) {
+                    WeaponVfx.fling(at, WeaponVfx.Piece.EMBER, MOLTEN, 1, UP, 0.3, 0.22, 0.04, 0.14, 12);
+                } else {
+                    Vfx.mist(at, SMOKE, 1.0, new Vector(0, 0.5, 0), 20);
+                }
+            }
+            if (a % 8 == 2 && !cracks.isEmpty()) {
                 Location crack = cracks.get(random.nextInt(cracks.size())).point(random.nextDouble()).add(0, 0.1, 0);
-                world.spawnParticle(Particle.SMOKE, crack, 1, 0.05, 0.05, 0.05, 0.01);
+                Vfx.mist(crack, SMOKE, 1.0, new Vector(0, 0.6, 0), 20);
             }
             if (a % 8 == 0) {
                 world.playSound(at, Sound.BLOCK_LAVA_POP, 0.4f, 0.8f);
@@ -900,13 +887,13 @@ public final class MeteorMaceCrash {
 
     /** The molten pool bites whoever is still standing in it. */
     private void burn() {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 20; i++) {
-            double a = Math.PI * 2 * i / 20;
-            world.spawnParticle(Particle.FLAME, zone.clone().add(Math.cos(a) * POOL_RADIUS, 0.1, Math.sin(a) * POOL_RADIUS),
-                    0, 0, 1, 0, random.nextDouble(0.08, 0.16));
+        /* the pool flares at its rim and spits */
+        WeaponVfx.shock(zone.clone().add(0, 0.1, 0), UP, EMBER, POOL_RADIUS * 0.6, POOL_RADIUS, 8);
+        for (int i = 0; i < 4; i++) {
+            double a = Math.PI * 0.5 * i + 0.4;
+            Vfx.flame(zone.clone().add(Math.cos(a) * POOL_RADIUS, 0.1, Math.sin(a) * POOL_RADIUS), EMBER, 0.6, 10);
         }
-        de.aetherion.core.api.Vfx.puff(zone.clone().add(0, 0.2, 0), Particle.LAVA, 6, Math.max(1.5, 1.5), null);
+        WeaponVfx.fling(zone.clone().add(0, 0.2, 0), WeaponVfx.Piece.EMBER, MOLTEN, 3, UP, 0.4, 0.3, 0.05, 0.16, 14);
         world.playSound(zone, Sound.BLOCK_LAVA_POP, 0.8f, 0.7f);
         world.playSound(zone, Sound.ITEM_FIRECHARGE_USE, 0.5f, 1.4f);
         if (!player.isOnline()) {
@@ -960,11 +947,13 @@ public final class MeteorMaceCrash {
             }
             fissure.clear();
             feet.clear();
-        } else if (f <= 6 && !fissure.isEmpty()) {
+        } else if (f <= 6 && f % 2 == 0 && !fissure.isEmpty()) {
             ThreadLocalRandom random = ThreadLocalRandom.current();
             Location at = fissure.get(random.nextInt(fissure.size())).point(random.nextDouble()).add(0, 0.1, 0);
-            world.spawnParticle(Particle.FLAME, at, 0, 0, 1, 0, 0.2);
-            world.spawnParticle(Particle.SMOKE, at, 2, 0.1, 0.05, 0.1, 0.02);
+            Vfx.flame(at, EMBER, 0.6, 8);
+            if (f == 4) {
+                Vfx.mist(at, SMOKE, 1.0, new Vector(0, 0.6, 0), 20);
+            }
         }
     }
 
@@ -1050,6 +1039,7 @@ public final class MeteorMaceCrash {
         final Quaternionf rot = new Quaternionf();
         final float spinX;
         final float spinY;
+        Location trailFrom;
         int age;
 
         Ejecta(Location start, Vector velocity, BlockData data, boolean molten, float size) {
@@ -1061,6 +1051,7 @@ public final class MeteorMaceCrash {
             this.spinX = (float) random.nextDouble(-0.35, 0.35);
             this.spinY = (float) random.nextDouble(-0.3, 0.3);
             this.display = spawn(at, data, molten ? LIT : null, null, centered(size, rot));
+            this.trailFrom = at.clone();
             if (display != null) {
                 display.setTeleportDuration(1);
             }
@@ -1077,18 +1068,16 @@ public final class MeteorMaceCrash {
             velocity.setX(velocity.getX() * 0.98);
             velocity.setZ(velocity.getZ() * 0.98);
             if ((velocity.getY() < 0 && at.getY() <= zone.getY() + 0.15) || age > 34) {
-                de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 6, Math.max(0.15, 0.15), display.getBlock());
-                world.spawnParticle(Particle.SMOKE, at, 2, 0.1, 0.05, 0.1, 0.01);
+                Vfx.chips(at, display.getBlock(), 3, 0.4);
+                Vfx.mist(at, SMOKE, 0.8, new Vector(0, 0.4, 0), 20);
                 return false;
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.5f);
             display.teleport(at);
             ease(display, centered(size, rot), 1);
-            if (molten) {
-                world.spawnParticle(Particle.FLAME, at, 1, 0.05, 0.05, 0.05, 0.005);
-            }
-            if (age % 2 == 0) {
-                world.spawnParticle(Particle.SMOKE, at, 1, 0.05, 0.05, 0.05, 0.005);
+            if (age % 3 == 0) {
+                Vfx.streak(trailFrom, at, molten ? EMBER : SMOKE, molten ? 0.18 : 0.12, 4);
+                trailFrom = at.clone();
             }
             return true;
         }
@@ -1156,18 +1145,6 @@ public final class MeteorMaceCrash {
     private static Transformation tiny() {
         return new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.001f, 0.001f, 0.001f),
                 new Quaternionf());
-    }
-
-    private void drawRing(Location center, double radius, int points, Particle.DustOptions dust, double phase,
-                          boolean dashed) {
-        for (int i = 0; i < points; i++) {
-            if (dashed && i % 3 == 2) {
-                continue;
-            }
-            double a = phase + Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * radius, 0.12, Math.sin(a) * radius),
-                    1, 0, 0, 0, 0, dust);
-        }
     }
 
     private static Color mix(Color a, Color b, double t) {

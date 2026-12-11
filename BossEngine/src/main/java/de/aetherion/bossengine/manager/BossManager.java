@@ -1241,6 +1241,10 @@ public class BossManager {
                 CreatureSpawnEvent.SpawnReason.CUSTOM,
                 entity -> {
                     keys.tagBoss(entity, template.getId(), instance.getInstanceId());
+                    if (de.aetherion.bossengine.body.BossBodies.has(template.getId())) {
+                        // it is dressed in its modelled body in this very tick (bind): nobody sees the plain mob first
+                        entity.setInvisible(true);
+                    }
                     // Spawner-managed arena bosses must not serialize into region files — leftovers
                     // (Ashen Void dragon + loot props) were surviving restarts from entities/*.mca.
                     boolean arenaBoss = "dungeon_aetherion".equalsIgnoreCase(template.getId())

@@ -1,6 +1,8 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
 
 import net.kyori.adventure.text.Component;
@@ -9,7 +11,6 @@ import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
@@ -60,7 +61,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * (+35% damage), enemies are nailed by stakes of light. Then the hymn stops mid-swing. Gold threads bind
  * every enemy to the window and the whole basilica lifts off its floor and ascends, turning, taking them
  * with it. It hangs in silence, turns to glass from the top down, and shatters in slow motion — casting
- * the bound back to the earth. The floor folds itself away. One distant bell.
+ * the bound back to the earth. The floor folds itself away. One distant bell. Light, dust and glass in the air are
+ * our display language (WeaponVfx, Vfx), never a particle; its lines go on the action bar, never into chat.
  */
 public final class VesperBellBasilica {
 
@@ -112,6 +114,9 @@ public final class VesperBellBasilica {
     private static final Color COBALT = Color.fromRGB(64, 116, 255);
     private static final Color IVORY = Color.fromRGB(255, 250, 238);
     private static final Color WHITE = Color.fromRGB(255, 255, 255);
+    private static final Color STONE_DUST = Color.fromRGB(214, 206, 192);
+    private static final Vector UP = new Vector(0, 1, 0);
+    private static final Vector DOWN = new Vector(0, -1, 0);
     private static final Display.Brightness LIT = new Display.Brightness(15, 15);
     private static final float HALF_PI = (float) (Math.PI / 2);
 
@@ -217,7 +222,7 @@ public final class VesperBellBasilica {
         world.playSound(anchor, Sound.BLOCK_BELL_RESONATE, 1.4f, 0.5f);
         world.playSound(anchor, Sound.BLOCK_BEACON_POWER_SELECT, 0.9f, 0.55f);
         world.playSound(anchor, Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f, 0.5f);
-        caster.sendMessage("§6✦ Vesper Bell §7— the first toll.");
+        ActionBarLane.show(caster, "§6✦ Vesper Bell §7— the first toll.");
 
         new BukkitRunnable() {
             @Override
@@ -424,8 +429,9 @@ public final class VesperBellBasilica {
             float len = (float) (Math.PI * 2 * radius / meta[2] * 1.06);
             pose(inlay.get(i), arcSeg(meta[1], radius, 0.08f, 0.16f, 0.05f, Math.max(0.05f, len)), 2);
         }
-        if (t % 2 == 1) {
-            drawRing(anchor, 0.3 + 8.5 * k, 48, new Particle.DustOptions(GOLD, 1.3f), t * 0.1);
+        if (t == 1) {
+            // the toll runs out over the floor as a ring of gold, as far as the basilica will stand
+            WeaponVfx.shock(anchor.clone().add(0, 0.15, 0), UP, GOLD, 0.3, 8.8, 16);
         }
         if (t == 18) {
             for (Piece piece : inlay) {
@@ -489,9 +495,8 @@ public final class VesperBellBasilica {
                 world.playSound(base, Sound.BLOCK_GRINDSTONE_USE, 0.55f, 0.45f);
                 world.playSound(base, Sound.BLOCK_PISTON_EXTEND, 0.35f, 0.5f);
             }
-            if (lt < 5 || lt >= 7 && lt < 12 || lt >= 14 && lt < 19) {
-                world.spawnParticle(Particle.BLOCK, base.clone().add(0, 0.15, 0), 5, 0.6, 0.05, 0.6, 0,
-                        Material.CALCITE.createBlockData());
+            if ((lt < 5 || lt >= 7 && lt < 12 || lt >= 14 && lt < 19) && lt % 3 == 0) {
+                Vfx.chips(base.clone().add(0, 0.15, 0), Material.CALCITE.createBlockData(), 2, 0.4);
             }
             if (lt == 5 || lt == 12) {
                 world.playSound(base, Sound.BLOCK_DEEPSLATE_BRICKS_PLACE, 0.9f, 0.5f);
@@ -499,9 +504,9 @@ public final class VesperBellBasilica {
             if (lt == PILLAR_RISE) {
                 world.playSound(base, Sound.ITEM_MACE_SMASH_GROUND, 0.7f, 0.55f);
                 world.playSound(base, Sound.BLOCK_ANVIL_LAND, 0.25f, 0.5f);
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, base.clone().add(0, 0.2, 0), 3, 0.7, 0.05, 0.7, 0.005);
-                world.spawnParticle(Particle.BLOCK, base.clone().add(0, 0.2, 0), 18, 0.8, 0.1, 0.8, 0,
-                        Material.CALCITE.createBlockData());
+                Vfx.mist(base.clone().add(0, 0.2, 0), STONE_DUST, 1.2, new Vector(0, 0.03, 0), 16);
+                Vfx.chips(base.clone().add(0, 0.2, 0), Material.CALCITE.createBlockData(), 6, 0.8);
+                WeaponVfx.shock(base.clone().add(0, 0.05, 0), UP, WARM, 0.3, 1.4, 8);
                 hangLantern(column);
             }
         }
@@ -617,7 +622,7 @@ public final class VesperBellBasilica {
                 Location top = worldAt(archPoint(span, 0.5));
                 world.playSound(top, Sound.BLOCK_LODESTONE_PLACE, 0.7f, 1.5f);
                 world.playSound(top, Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.6f, 1.2f);
-                world.spawnParticle(Particle.END_ROD, top, 6, 0.15, 0.15, 0.15, 0.03);
+                Vfx.spark(top, WARM, 0.6);
             }
         }
     }
@@ -712,9 +717,10 @@ public final class VesperBellBasilica {
         world.playSound(apex, Sound.BLOCK_BELL_RESONATE, 1.2f, 1.0f);
         world.playSound(apex, Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 0.8f);
         world.playSound(anchor, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
-        world.spawnParticle(Particle.FLASH, apex, 1, 0, 0, 0, 0);
-        burstAt(apex, Particle.END_ROD, 40, 0.35);
-        world.spawnParticle(Particle.DUST, apex, 30, 1.2, 0.3, 1.2, 0, new Particle.DustOptions(GOLD, 1.6f));
+        // the keystone drops in: a flash, motes of light thrown out of it, a ring of gold under the vault
+        Vfx.burst(apex, WARM, 3.0, 10);
+        WeaponVfx.fling(apex, WeaponVfx.Piece.MOTE, GOLD, 10, UP, 1.0, 0.25, 0.0, 0.14, 14);
+        WeaponVfx.seal(apex, DOWN, WeaponVfx.Seal.RING, GOLD, 0.5, 2.5, 12);
         ActionBarLane.show(caster, Component.text("§6✦ §eThe vault closes §6✦"));
     }
 
@@ -848,7 +854,7 @@ public final class VesperBellBasilica {
         world.playSound(anchor.clone().add(0, H_APEX, 0), Sound.BLOCK_BEACON_AMBIENT, 1.4f, 1.2f);
         world.playSound(anchor, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.2f, 0.9f);
         ActionBarLane.show(caster, Component.text("§6§l✦ BASILICA OF THE LAST HYMN ✦"));
-        caster.sendMessage("§6✦ §eBasilica of the Last Hymn §7— allies within are §fconsecrated§7.");
+        ActionBarLane.show(caster, "§6✦ §eBasilica of the Last Hymn §7— allies within are §fconsecrated§7.");
     }
 
     private void tickLight() {
@@ -930,13 +936,12 @@ public final class VesperBellBasilica {
         }
 
         /* Dust in the light — accents only. */
-        if (t < T_SHATTER && t % 2 == 0) {
+        if (t < T_SHATTER && t % 4 == 0) {
             ThreadLocalRandom random = ThreadLocalRandom.current();
             double r = random.nextDouble(0.3, 4.2);
             double a = random.nextDouble(Math.PI * 2);
             Location mote = anchor.clone().add(Math.cos(a) * r, random.nextDouble(0.5, 11.0), Math.sin(a) * r);
-            world.spawnParticle(Particle.END_ROD, mote, 0, 0, -0.02, 0, 1.0);
-            world.spawnParticle(Particle.WHITE_ASH, mote, 2, 1.2, 1.5, 1.2, 0.0);
+            WeaponVfx.drift(mote, WeaponVfx.Piece.MOTE, WARM, 1, 0.8, new Vector(0, -0.15, 0), 0.1, 24);
         }
     }
 
@@ -955,7 +960,8 @@ public final class VesperBellBasilica {
         }
         waves.add(t);
         lightPulse = 0.9f;
-        world.spawnParticle(Particle.DUST, at, 16, 0.6, 0.4, 0.6, 0, new Particle.DustOptions(GOLD, 1.4f));
+        WeaponVfx.shock(at, UP, GOLD, 0.2, 1.4, 8);
+        Vfx.spark(at, WARM, 0.6);
         bless(k);
         penance(k);
         ActionBarLane.show(caster, Component.text("§6✦ §eToll " + roman(k + 1) + " §6✦ §7allies healed · consecrated"));
@@ -979,8 +985,8 @@ public final class VesperBellBasilica {
             }
             CONSECRATED.put(ally.getUniqueId(), until);
             Location feet = ally.getLocation();
-            drawRing(feet, 0.7, 18, new Particle.DustOptions(GOLD, 1.0f), 0);
-            world.spawnParticle(Particle.END_ROD, feet.clone().add(0, 0.3, 0), 5, 0.25, 0.1, 0.25, 0.04);
+            WeaponVfx.shock(feet.clone().add(0, 0.05, 0), UP, GOLD, 0.2, 0.9, 8);
+            WeaponVfx.drift(feet.clone().add(0, 0.3, 0), WeaponVfx.Piece.MOTE, GOLD, 2, 0.3, new Vector(0, 0.6, 0), 0.12, 14);
             ally.playSound(feet, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.3f + k * 0.12f);
         }
     }
@@ -1026,9 +1032,8 @@ public final class VesperBellBasilica {
             Stake stake = stakes.get(i);
             int age = t - stake.born;
             if (age == 3) {
-                world.spawnParticle(Particle.END_ROD, stake.at.clone().add(0, 0.4, 0), 10, 0.2, 0.1, 0.2, 0.08);
-                world.spawnParticle(Particle.DUST, stake.at.clone().add(0, 0.8, 0), 10, 0.3, 0.5, 0.3, 0,
-                        new Particle.DustOptions(GOLD, 1.3f));
+                Vfx.burst(stake.at.clone().add(0, 0.4, 0), WARM, 1.0, 6);
+                WeaponVfx.crack(stake.at.clone().add(0, 0.05, 0), GOLD, 0.8, 30);
                 world.playSound(stake.at, Sound.ITEM_TRIDENT_HIT_GROUND, 0.9f, 1.4f);
                 ease(stake.display, new Transformation(new Vector3f(-0.1f, 0f, -0.1f), new Quaternionf(),
                         new Vector3f(0.2f, 7f, 0.2f), new Quaternionf()), 6);
@@ -1066,7 +1071,7 @@ public final class VesperBellBasilica {
         world.playSound(apex, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.4f, 2.0f);
         world.playSound(apex, Sound.BLOCK_BELL_RESONATE, 0.6f, 2.0f);
         ActionBarLane.show(caster, Component.text("§f§o…"));
-        caster.sendMessage("§6✦ §7The hymn stops mid-swing.");
+        ActionBarLane.show(caster, "§6✦ §7The hymn stops mid-swing.");
 
         List<LivingEntity> chosen = enemiesInZone();
         chosen.sort(Comparator.comparingDouble(e -> e.getLocation().distanceSquared(anchor)));
@@ -1150,8 +1155,8 @@ public final class VesperBellBasilica {
             world.playSound(anchor, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.8f, 0.5f);
             for (int i = 0; i < PILLARS; i++) {
                 Location base = worldAt(radial(pillarAngle(i), R_PILLAR, 0.2));
-                world.spawnParticle(Particle.CLOUD, base, 8, 0.6, 0.05, 0.6, 0.02);
-                world.spawnParticle(Particle.BLOCK, base, 12, 0.7, 0.1, 0.7, 0, Material.CALCITE.createBlockData());
+                Vfx.mist(base, IVORY, 1.2, new Vector(0, 0.02, 0), 14);
+                Vfx.chips(base, Material.CALCITE.createBlockData(), 4, 0.6);
             }
             ActionBarLane.show(caster, Component.text("§6✦ §eThe basilica ascends §6✦"));
         }
@@ -1165,12 +1170,11 @@ public final class VesperBellBasilica {
         }
         if (t % 4 == 0) {
             ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < 4; i++) {
+            for (int i = 0; i < 2; i++) {
                 double a = random.nextDouble(Math.PI * 2);
                 double r = random.nextDouble(2.0, R_PILLAR + 1.0);
-                world.spawnParticle(Particle.END_ROD,
-                        anchor.clone().add(Math.cos(a) * r, lift + random.nextDouble(0.0, 6.0), Math.sin(a) * r),
-                        0, 0, -1, 0, 0.12);
+                WeaponVfx.drift(anchor.clone().add(Math.cos(a) * r, lift + random.nextDouble(0.0, 6.0), Math.sin(a) * r),
+                        WeaponVfx.Piece.MOTE, WARM, 1, 0.3, new Vector(0, -1.2, 0), 0.11, 12);
             }
         }
     }
@@ -1216,13 +1220,9 @@ public final class VesperBellBasilica {
         world.playSound(up, Sound.ITEM_TOTEM_USE, 0.9f, 1.4f);
         world.playSound(up, Sound.BLOCK_BELL_USE, 1.4f, 0.5f);
         world.playSound(anchor, Sound.ENTITY_GENERIC_EXPLODE, 0.7f, 1.5f);
-        world.spawnParticle(Particle.FLASH, up.clone().add(0, 8, 0), 3, 3, 3, 3, 0);
-        for (Player near : world.getPlayers()) {
-            if (near.getLocation().distanceSquared(anchor) < 64 * 64) {
-                Location eye = near.getEyeLocation();
-                near.spawnParticle(Particle.FLASH, eye.clone().add(eye.getDirection().multiply(1.2)), 1, 0, 0, 0, 0);
-            }
-        }
+        // the glass goes: one white flash through the whole building and a ring of light thrown off it
+        Vfx.burst(up.clone().add(0, 8, 0), WHITE, 6.0, 10);
+        WeaponVfx.shock(up.clone().add(0, 8, 0), DOWN, WHITE, 1.0, 9.0, 12);
 
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double yaw = Math.toRadians(turn);
@@ -1289,7 +1289,7 @@ public final class VesperBellBasilica {
             enemy.setVelocity(away.normalize().multiply(1.1).setY(0.5));
         }
         ActionBarLane.show(caster, Component.text("§6§l✦ THE LAST HYMN ✦"));
-        caster.sendMessage("§6✦ §eThe basilica shatters §7— the bound are cast down.");
+        ActionBarLane.show(caster, "§6✦ §eThe basilica shatters §7— the bound are cast down.");
     }
 
     private void tickShards() {
@@ -1314,9 +1314,9 @@ public final class VesperBellBasilica {
             boolean grounded = worldCenter.y + lift < 0.4f;
             if (piece.age >= piece.life || grounded) {
                 Location at = anchor.clone().add(worldCenter.x, worldCenter.y + lift, worldCenter.z);
-                world.spawnParticle(Particle.END_ROD, at, 2, 0.1, 0.1, 0.1, 0.02);
+                Vfx.spark(at, WARM, 0.3);
                 if (piece.glass != null) {
-                    world.spawnParticle(Particle.BLOCK, at, 4, 0.15, 0.15, 0.15, 0, piece.glass.createBlockData());
+                    Vfx.chips(at, piece.glass.createBlockData(), 2, 0.4);
                 }
                 discard(piece.display);
                 piece.dead = true;
@@ -1350,11 +1350,11 @@ public final class VesperBellBasilica {
                 continue;
             }
             Location at = down.enemy.getLocation();
-            world.spawnParticle(Particle.EXPLOSION, at, 2, 0.4, 0.1, 0.4, 0);
-            world.spawnParticle(Particle.BLOCK, at.clone().add(0, 0.2, 0), 26, 0.8, 0.1, 0.8, 0,
-                    Material.CALCITE.createBlockData());
-            world.spawnParticle(Particle.DUST, at.clone().add(0, 0.5, 0), 14, 0.6, 0.4, 0.6, 0,
-                    new Particle.DustOptions(GOLD, 1.5f));
+            // cast down: the bound hit the floor hard, it cracks under them in gold
+            Vfx.burst(at.clone().add(0, 0.5, 0), WARM, 1.6, 8);
+            WeaponVfx.shock(at.clone().add(0, 0.05, 0), UP, GOLD, 0.3, 2.2, 9);
+            WeaponVfx.crack(at.clone().add(0, 0.05, 0), GOLD, 1.0, 40);
+            Vfx.chips(at.clone().add(0, 0.2, 0), Material.CALCITE.createBlockData(), 6, 0.9);
             world.playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.2f, 0.6f);
             world.playSound(at, Sound.BLOCK_ANVIL_LAND, 0.4f, 0.5f);
         }
@@ -1413,10 +1413,10 @@ public final class VesperBellBasilica {
             discard(piece.display);
         }
         medallion.clear();
-        world.spawnParticle(Particle.END_ROD, anchor.clone().add(0, 0.2, 0), 12, 0.1, 0.05, 0.1, 0.05);
+        WeaponVfx.drift(anchor.clone().add(0, 0.2, 0), WeaponVfx.Piece.MOTE, WARM, 4, 0.2, new Vector(0, 0.8, 0), 0.12, 20);
         world.playSound(anchor, Sound.BLOCK_BELL_USE, 0.45f, 0.5f);
         world.playSound(anchor, Sound.BLOCK_BELL_RESONATE, 0.5f, 0.5f);
-        caster.sendMessage("§8…amen.");
+        ActionBarLane.show(caster, "§8…amen.");
     }
 
     // ------------------------------------------------------------------ zone helpers
@@ -1477,8 +1477,7 @@ public final class VesperBellBasilica {
             }
             event.setDamage(event.getDamage() * AMP);
             Location at = victim.getLocation().add(0, victim.getHeight() * 0.6, 0);
-            victim.getWorld().spawnParticle(Particle.DUST, at, 6, 0.25, 0.3, 0.25, 0, new Particle.DustOptions(GOLD, 1.1f));
-            victim.getWorld().spawnParticle(Particle.END_ROD, at, 2, 0.2, 0.25, 0.2, 0.03);
+            WeaponVfx.stamp(at, WeaponVfx.Seal.RING, GOLD, 0.3, 7);
         }
     }
 
@@ -1841,26 +1840,6 @@ public final class VesperBellBasilica {
         world.playSound(at, sound, volume, root);
         world.playSound(at, sound, volume * 0.85f, root * 1.26f);
         world.playSound(at, sound, volume * 0.8f, root * 1.498f);
-    }
-
-    private void drawRing(Location center, double radius, int points, Particle.DustOptions dust, double phase) {
-        for (int i = 0; i < points; i++) {
-            double a = phase + Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * radius, 0.15, Math.sin(a) * radius),
-                    1, 0, 0, 0, 0, dust);
-        }
-    }
-
-    private void burstAt(Location at, Particle particle, int count, double speed) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < count; i++) {
-            double u = random.nextDouble();
-            double v = random.nextDouble();
-            double theta = 2 * Math.PI * u;
-            double phi = Math.acos(2 * v - 1);
-            world.spawnParticle(particle, at, 0, Math.sin(phi) * Math.cos(theta), Math.cos(phi),
-                    Math.sin(phi) * Math.sin(theta), speed);
-        }
     }
 
     private Location floorUnder(Location at) {

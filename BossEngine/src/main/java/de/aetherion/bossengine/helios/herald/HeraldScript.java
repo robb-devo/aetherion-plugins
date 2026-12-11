@@ -248,7 +248,7 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         if (t == 205) {
             for (Player p : enc.audience()) {
                 HudStage.title(p, net.kyori.adventure.title.Title.title(
-                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&6&lDER HEROLD"),
+                        de.aetherion.bossengine.util.BossBarsDe.component(p, "&6&lTHE HERALD"),
                         de.aetherion.bossengine.util.BossBarsDe.component(p, "&7Warden of the dying star"),
                         net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300),
                                 java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(700))));

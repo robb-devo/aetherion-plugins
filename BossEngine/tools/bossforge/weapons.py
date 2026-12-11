@@ -1,6 +1,6 @@
 """The boss weapons as models in the hand: what a Borderlands boss drops looks like what it fought with.
 
-    python3 weapons.py preview <dir>      one sheet of all weapons
+    python3 weapons.py preview <dir> [id,id]   one sheet of all weapons (or of the ones named)
     python3 weapons.py write              models, atlases and the CustomModelData rows
 
 A weapon is built upright: the grip's middle is the origin, the weapon runs up +y, its cutting side looks to -x
@@ -36,6 +36,17 @@ WEAPONS = {
     "gravwell_cleaver": ("netherite_sword", 9004, 1.45),
     "parity_gauntlets": ("netherite_axe", 9005, 0.62),
     "judgment_staff": ("blaze_rod", 9006, 1.6),
+    # 9007 is Vex's grappling hook (props.py). The Exile's ten: what its bosses drop, modelled like the six above.
+    "meteor_mace": ("mace", 9008, 1.3),
+    "stormcaller_maul": ("mace", 9009, 1.35),
+    "seraphine_needle": ("iron_sword", 9010, 1.35),
+    "vesper_bell": ("bell", 9011, 1.25),
+    "helios_solstice": ("netherite_sword", 9012, 1.4),
+    "cataclysm_rod": ("end_rod", 9013, 1.45),
+    "cyclone_rod": ("breeze_rod", 9014, 1.4),
+    "echo_blade": ("netherite_sword", 9015, 1.35),
+    "worldbite": ("netherite_sword", 9016, 1.4),
+    "world_splitter": ("netherite_axe", 9017, 1.45),
 }
 
 
@@ -254,7 +265,9 @@ def judgment_staff():
 
 
 def all_weapons():
-    return [bridged_axe(), warped_blade(), skuldugery_shortbow(), gravwell_cleaver(), parity_gauntlets(), judgment_staff()]
+    import exile_weapons                            # the Exile's ten (it builds on the helpers above)
+    return [bridged_axe(), warped_blade(), skuldugery_shortbow(), gravwell_cleaver(), parity_gauntlets(),
+            judgment_staff()] + exile_weapons.all_exile_weapons()
 
 
 # ------------------------------------------------------------------------------------------------ the pose in the hand
@@ -327,10 +340,12 @@ def write():
         f.write("\n")
 
 
-def preview(out):
+def preview(out, only=None):
     os.makedirs(out, exist_ok=True)
     tiles = []
     for body in all_weapons():
+        if only and body.id not in only:
+            continue
         forge.shade(body)
         for yaw in (-90, -55, 90):
             tiles.append(render.render(body, yaw=yaw, pitch=8, px=9, bg=(40, 44, 56, 255)))
@@ -349,7 +364,7 @@ def preview(out):
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "preview"
     if mode == "preview":
-        preview(sys.argv[2])
+        preview(sys.argv[2], sys.argv[3].split(",") if len(sys.argv) > 3 else None)
     elif mode == "write":
         write()
     else:

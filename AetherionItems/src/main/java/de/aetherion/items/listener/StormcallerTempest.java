@@ -1,12 +1,13 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.hud.WeaponVfx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -37,7 +38,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * across the ground and cools from white-hot to scorch. Rain splashes the floor under the cell and the maul keeps
  * arcing back up into it. The last stroke is the heaviest; the cell dumps a downdraft that rolls a gust front
  * across the floor, then tears apart.
- * Cadence, duration, target choice and damage match the old storm.
+ * Cadence, duration, target choice and damage match the old storm. Rain, sparks and smoke are our display language
+ * (WeaponVfx, Vfx), never a particle.
  */
 public final class StormcallerTempest {
 
@@ -60,6 +62,10 @@ public final class StormcallerTempest {
     private static final Color PALE = Color.fromRGB(215, 235, 255);
     private static final Color STEEL = Color.fromRGB(110, 140, 185);
     private static final Color SCAR_GLOW = Color.fromRGB(120, 230, 255);
+    private static final Color RAIN = Color.fromRGB(170, 200, 235);
+    private static final Color STORM = Color.fromRGB(90, 98, 112);
+    private static final Color SMOKE = Color.fromRGB(110, 110, 118);
+    private static final Vector UP = new Vector(0, 1, 0);
     private static final Display.Brightness LIT = new Display.Brightness(15, 15);
 
     /** Thunderhead puffs: offset x/y/z, size x/y/z, light level. Dark base, lighter tower, pale anvil top. */
@@ -187,8 +193,8 @@ public final class StormcallerTempest {
             double k = Math.min(1.0, (tick - DURATION) / (double) OUTRO);
             if (tick <= DURATION + OUTRO) {
                 poseCloud(Math.max(0.02, Math.pow(1.0 - k, 0.7)), 1.0 + k * 1.2, k * 1.4);
-                if (tick % 3 == 0) {
-                    de.aetherion.core.api.Vfx.puff(cloud, Particle.CLOUD, 4, Math.max(2.4, 2.2), null);
+                if (tick % 4 == 0) {
+                    Vfx.mist(cloud, STORM, 2.2, new Vector(0, 0.05, 0), 14);
                 }
             } else if (!puffs.isEmpty()) {
                 for (Puff puff : puffs) {
@@ -277,28 +283,25 @@ public final class StormcallerTempest {
         }
     }
 
+    /** Rain out of the cell: a streak falls every other tick and rings the floor where it lands. */
     private void rain() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 2; i++) {
-            world.spawnParticle(Particle.FALLING_WATER,
-                    cloud.clone().add(random.nextDouble(-2.3, 2.3), -0.55, random.nextDouble(-2.1, 2.1)), 1, 0, 0, 0, 0);
-        }
-        if (tick % 3 == 0) {
-            world.spawnParticle(Particle.LARGE_SMOKE,
-                    cloud.clone().add(random.nextDouble(-3.0, 3.0), random.nextDouble(-0.3, 0.6), random.nextDouble(-2.8, 2.8)),
-                    1, 0, 0, 0, 0.005);
-        }
         if (tick % 2 == 0) {
             Location drop = cloud.clone().add(random.nextDouble(-2.2, 2.2), -0.6, random.nextDouble(-2.0, 2.0));
             RayTraceResult floor = world.rayTraceBlocks(drop, new Vector(0, -1, 0), cloudHeight + 4.0,
                     FluidCollisionMode.ALWAYS, true);
             if (floor != null && floor.getHitPosition() != null) {
-                world.spawnParticle(Particle.SPLASH, floor.getHitPosition().toLocation(world).add(0, 0.1, 0),
-                        3, 0.15, 0.0, 0.15, 0.0);
+                Location wet = floor.getHitPosition().toLocation(world).add(0, 0.06, 0);
+                Vfx.streak(drop, wet, RAIN, 0.04, 6);
+                WeaponVfx.shock(wet, UP, RAIN, 0.05, 0.4, 6);
             }
         }
-        if (tick % 4 == 0) {
-            world.spawnParticle(Particle.ELECTRIC_SPARK, maulHead(), 1, 0.06, 0.06, 0.06, 0.02);
+        if (tick % 6 == 0) {
+            Vfx.mist(cloud.clone().add(random.nextDouble(-2.6, 2.6), random.nextDouble(-0.4, 0.3), random.nextDouble(-2.4, 2.4)),
+                    STORM, 1.5, new Vector(0, 0.01, 0), 18);
+        }
+        if (tick % 6 == 3) {
+            Vfx.spark(maulHead(), HALO, 0.3);
         }
     }
 
@@ -321,7 +324,7 @@ public final class StormcallerTempest {
         Location head = maulHead();
         Location root = cloud.clone().add(0, -0.4, 0);
         spawnBolt(head, jag(head.toVector(), root.toVector(), 3, 0.2), List.of(), 0.05f);
-        de.aetherion.core.api.Vfx.puff(head, Particle.ELECTRIC_SPARK, 6, Math.max(0.12, 0.12), null);
+        Vfx.spark(head, HALO, 0.5);
         world.playSound(head, Sound.BLOCK_COPPER_BULB_TURN_OFF, 0.35f, 1.9f);
     }
 
@@ -331,26 +334,21 @@ public final class StormcallerTempest {
      */
     private void downdraft() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 26; i++) {
-            world.spawnParticle(Particle.FALLING_WATER,
-                    cloud.clone().add(random.nextDouble(-2.6, 2.6), -0.6, random.nextDouble(-2.4, 2.4)), 1, 0, 0, 0, 0);
-        }
         RayTraceResult floorHit = world.rayTraceBlocks(player.getLocation().add(0, 0.5, 0), new Vector(0, -1, 0), 4.0,
                 FluidCollisionMode.NEVER, true);
         Location floor = floorHit != null && floorHit.getHitPosition() != null
                 ? floorHit.getHitPosition().toLocation(world).add(0, 0.15, 0)
                 : player.getLocation().add(0, 0.15, 0);
-        int gusts = 20;
-        double turn = random.nextDouble(Math.PI * 2);
-        for (int i = 0; i < gusts; i++) {
-            double a = turn + Math.PI * 2 * i / gusts + random.nextDouble(-0.08, 0.08);
-            double speed = random.nextDouble(0.32, 0.46);
-            world.spawnParticle(Particle.CLOUD, floor, 0, Math.cos(a), 0.02, Math.sin(a), speed);
-            if (i % 2 == 0) {
-                de.aetherion.core.api.Vfx.puff(floor.clone().add(Math.cos(a) * 1.2, 0, Math.sin(a) * 1.2), Particle.SPLASH, 4, Math.max(0.2, 0.2), null);
-            }
+        // the rain shaft: six streaks at once round the caster; then the gust front runs out over the floor
+        for (int i = 0; i < 6; i++) {
+            double a = Math.PI * 2 * i / 6 + random.nextDouble(-0.3, 0.3);
+            double r = random.nextDouble(0.8, 2.4);
+            Vfx.streak(cloud.clone().add(Math.cos(a) * r, -0.6, Math.sin(a) * r),
+                    floor.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), RAIN, 0.05, 6);
         }
-        de.aetherion.core.api.Vfx.puff(floor, Particle.WHITE_SMOKE, 10, Math.max(0.8, 0.8), null);
+        WeaponVfx.shock(floor, UP, PALE, 0.5, 4.5, 12);
+        Vfx.wave(floor, PALE, 3.8, 12);
+        Vfx.mist(floor, PALE, 2.0, new Vector(0, 0.02, 0), 16);
         world.playSound(floor, Sound.ENTITY_BREEZE_WIND_BURST, 0.55f, 0.6f);
         world.playSound(floor, Sound.WEATHER_RAIN_ABOVE, 0.8f, 0.55f);
     }
@@ -392,8 +390,8 @@ public final class StormcallerTempest {
         Location top = cloud.clone().add(0, -0.3, 0);
         List<Vector> path = jag(head.toVector(), top.toVector(), 3, 0.18);
         spawnBolt(head, path, List.of(), 0.11f);
-        de.aetherion.core.api.Vfx.puff(head, Particle.ELECTRIC_SPARK, 14, Math.max(0.2, 0.2), null);
-        world.spawnParticle(Particle.FLASH, top, 1, 0, 0, 0, 0);
+        Vfx.spark(head, HALO, 0.8);
+        Vfx.burst(top, PALE, 2.6, 6);
         world.playSound(head, Sound.ITEM_TRIDENT_THUNDER, 0.5f, 1.25f);
         world.playSound(head, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.45f, 1.7f);
         world.playSound(top, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.35f, 0.6f);
@@ -436,7 +434,6 @@ public final class StormcallerTempest {
 
     /** Faint stepped leader from {@code from} to {@code to} of its path; the second reach adds the streamer. */
     private void creepLeader(Leader lead, double from, double to, boolean streamer) {
-        Particle.DustOptions dim = new Particle.DustOptions(PALE, 0.55f);
         List<Vector> path = lead.path;
         int n = path.size() - 1;
         Vector tip = null;
@@ -447,28 +444,23 @@ public final class StormcallerTempest {
                 continue;
             }
             Vector a = path.get(i);
-            Vector b = path.get(i + 1);
-            Vector seg = b.clone().subtract(a);
-            double len = seg.length();
-            for (double s = 0; s <= len; s += 0.45) {
-                double t = t0 + (t1 - t0) * (s / Math.max(1.0E-3, len));
-                if (t < from || t > to) {
-                    continue;
-                }
-                Vector at = a.clone().add(seg.clone().multiply(s / Math.max(1.0E-3, len)));
-                world.spawnParticle(Particle.DUST, at.toLocation(world), 1, 0, 0, 0, 0, dim);
-                tip = at;
-            }
+            Vector seg = path.get(i + 1).clone().subtract(a);
+            double s0 = Math.max(0.0, (from - t0) / (t1 - t0));
+            double s1 = Math.min(1.0, (to - t0) / (t1 - t0));
+            Vector pa = a.clone().add(seg.clone().multiply(s0));
+            Vector pb = a.clone().add(seg.clone().multiply(s1));
+            // the leader steps down: a faint length of light per step, gone when the stroke lands
+            WeaponVfx.trail(pa.toLocation(world), pb.toLocation(world), PALE, 0.05, 4);
+            tip = pb;
         }
         if (tip != null) {
-            world.spawnParticle(Particle.ELECTRIC_SPARK, tip.toLocation(world), 3, 0.08, 0.08, 0.08, 0.03);
+            Vfx.spark(tip.toLocation(world), HALO, 0.35);
         }
         if (streamer && lead.target != null && lead.target.isValid()) {
+            // the target throws a streamer up to meet it
             Location head = lead.target.getLocation().add(0, lead.target.getHeight(), 0);
-            de.aetherion.core.api.Vfx.puff(head, Particle.ELECTRIC_SPARK, 5, Math.max(0.12, 0.12), null);
-            for (int i = 1; i <= 3; i++) {
-                world.spawnParticle(Particle.DUST, head.clone().add(0, i * 0.25, 0), 1, 0.03, 0, 0.03, 0, dim);
-            }
+            WeaponVfx.trail(head, head.clone().add(0, 0.9, 0), PALE, 0.05, 3);
+            Vfx.spark(head, HALO, 0.3);
         }
     }
 
@@ -515,13 +507,13 @@ public final class StormcallerTempest {
 
         Location impact = end.clone();
         Block floorBlock = floorBelow(impact);
-        world.spawnParticle(Particle.FLASH, impact.clone().add(0, 1.0, 0), 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.DUST, impact.clone().add(0, 0.3, 0), heavy ? 22 : 10, 0.35, 0.2, 0.35, 0,
-                new Particle.DustOptions(PALE, 1.2f));
-        world.spawnParticle(Particle.WAX_OFF, impact.clone().add(0, 0.4, 0), heavy ? 14 : 6, 0.6, 0.3, 0.6, 0.4);
+        // flash, a ring over the floor, sparks thrown up and the floor's own chips
+        Vfx.burst(impact.clone().add(0, 1.0, 0), PALE, heavy ? 2.6 : 1.6, 6);
+        WeaponVfx.shock(impact.clone().add(0, 0.05, 0), UP, HALO, 0.2, heavy ? 3.0 : 1.8, 8);
+        WeaponVfx.fling(impact.clone().add(0, 0.4, 0), WeaponVfx.Piece.SPARK, HALO, heavy ? 6 : 3, UP, 0.9, 0.25, 0.03,
+                0.12, 8);
         if (floorBlock != null) {
-            world.spawnParticle(Particle.BLOCK, impact.clone().add(0, 0.15, 0), heavy ? 44 : 22,
-                    heavy ? 1.0 : 0.6, 0.1, heavy ? 1.0 : 0.6, 0.2, floorBlock.getBlockData());
+            Vfx.chips(impact.clone().add(0, 0.15, 0), floorBlock.getBlockData(), heavy ? 8 : 4, heavy ? 1.0 : 0.6);
         }
 
         float volume = stray ? 0.35f : 0.75f;
@@ -557,7 +549,7 @@ public final class StormcallerTempest {
             if (!heavy && strikes % 3 == 1) {
                 maulArc();
             } else {
-                world.spawnParticle(Particle.ELECTRIC_SPARK, maulHead(), 3, 0.12, 0.12, 0.12, 0.05);
+                Vfx.spark(maulHead(), HALO, 0.4);
             }
         }
     }
@@ -660,9 +652,12 @@ public final class StormcallerTempest {
             double w = Math.max(0.3, body.getWidth() * 0.55);
             Location at = body.getLocation().add(random.nextDouble(-w, w), random.nextDouble(0.1, body.getHeight()),
                     random.nextDouble(-w, w));
-            world.spawnParticle(Particle.ELECTRIC_SPARK, at, 2, 0.05, 0.05, 0.05, 0.02);
+            // the charge left in a struck body crackles over it
             if (charge.age % 3 == 0) {
-                world.spawnParticle(Particle.WAX_OFF, at, 1, 0, 0, 0, 0);
+                Vfx.spark(at, HALO, 0.25);
+            }
+            if (charge.age % 6 == 0) {
+                WeaponVfx.fling(at, WeaponVfx.Piece.SPARK, PALE, 1, UP, 1.0, 0.12, 0.02, 0.08, 6);
             }
         }
     }
@@ -701,10 +696,7 @@ public final class StormcallerTempest {
                 BlockDisplay tile = spawn(floor, Material.WHITE_CONCRETE, SCAR_GLOW, flat(seg, 0.001f));
                 tiles.add(tile);
             }
-            Particle.DustOptions hot = new Particle.DustOptions(PALE, 0.8f);
-            for (float[] seg : segs) {
-                world.spawnParticle(Particle.DUST, floor.clone().add(seg[2], 0.08, seg[3]), 1, 0, 0, 0, 0, hot);
-            }
+            Vfx.spark(floor.clone().add(0, 0.1, 0), PALE, 0.6);
         }
 
         private void grow(double x, double z, double heading, double width, double len, int count, int depth0,
@@ -755,15 +747,12 @@ public final class StormcallerTempest {
                     tile.setTransformation(flat(seg, 0.02f));
                 }
             }
-            if (age >= 2 && age <= 7 && !segs.isEmpty()) {
-                ThreadLocalRandom random = ThreadLocalRandom.current();
-                for (int i = 0; i < 2; i++) {
-                    float[] seg = segs.get(random.nextInt(segs.size()));
-                    world.spawnParticle(Particle.WAX_OFF, floor.clone().add(seg[2], 0.1, seg[3]), 1, 0, 0, 0, 0);
-                }
+            if ((age == 3 || age == 6) && !segs.isEmpty()) {
+                float[] seg = segs.get(ThreadLocalRandom.current().nextInt(segs.size()));
+                Vfx.spark(floor.clone().add(seg[2], 0.1, seg[3]), SCAR_GLOW, 0.3);
             }
             if (age == 11) {
-                de.aetherion.core.api.Vfx.puff(floor.clone().add(0, 0.1, 0), Particle.SMOKE, 5, Math.max(0.5, 0.5), null);
+                Vfx.mist(floor.clone().add(0, 0.1, 0), SMOKE, 1.0, new Vector(0, 0.04, 0), 16);
             }
             return true;
         }

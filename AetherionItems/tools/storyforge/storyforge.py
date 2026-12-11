@@ -9,6 +9,8 @@ and what is left of the King's Road.
     python3 storyforge.py preview <dir> [set ...]   one sheet per set, nothing written into the repo
     python3 storyforge.py write                     models, atlases, CustomModelData rows and the catalog
 
+The Exile's gates (sets `gates` and `gatework`, 2026-12-11) are in gateforge.py.
+
 Built on the boss forge (BossEngine/tools/bossforge) and through it on PetForge: a set is one atlas, a prop one
 part, so one item display shows it. Space: +Z is the prop's front, +X its left, +Y up; a prop stands with its foot
 at the origin (a hanging lamp hangs from it, a wall lamp has the wall behind it at z = 0). Sets are drawn at 16
@@ -898,7 +900,8 @@ def road():
 
 
 def all_sets():
-    return [lamps(), faded(), court(), keepsakes(), patrol(), road()]
+    import gateforge
+    return [lamps(), faded(), court(), keepsakes(), patrol(), road()] + gateforge.all_gates()
 
 
 # ------------------------------------------------------------------------------------------------ export

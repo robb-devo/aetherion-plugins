@@ -67,6 +67,40 @@ public interface BossSpawnAccess {
         return false;
     }
 
+    /** True when this backend has the modelled body {@code bodyId} and bodies are switched on. */
+    default boolean hasBody(String bodyId) {
+        return false;
+    }
+
+    /**
+     * The item that shows one part of a body of the boss forge on its own (what a monster throws:
+     * {@code mob_shot_stone} / {@code shot}), or null when this backend has none.
+     */
+    default org.bukkit.inventory.ItemStack bodyPart(String bodyId, String part) {
+        return null;
+    }
+
+    /**
+     * True while this mob is shown as a modelled body (a boss, a minion, a shade, a monster): nothing may make the
+     * mob itself visible again, or it shows through its body.
+     */
+    default boolean wearsBody(org.bukkit.entity.Entity mob) {
+        return false;
+    }
+
+    /** The body {@link #dress} gave this mob bursts into its parts; the mob stays unseen (it is about to go). */
+    default void burst(org.bukkit.entity.LivingEntity mob) {
+    }
+
+    /** The body {@link #dress} gave this mob goes, and the mob is seen as itself again. */
+    default void undress(org.bukkit.entity.LivingEntity mob) {
+    }
+
+    /** One line for the staff about every mob that wears a body (how many, parts, detail, cost a tick). */
+    default String wardrobe() {
+        return "no wardrobe on this backend";
+    }
+
     /**
      * The item that shows a modelled piece of the boss forge ({@code <set>/<piece>}, BossEngine's
      * {@code boss-blocks.json}): on an item display with the display transform NONE it fills the unit cube a block

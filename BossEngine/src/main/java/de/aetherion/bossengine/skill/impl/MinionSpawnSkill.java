@@ -94,6 +94,10 @@ public class MinionSpawnSkill extends AbstractBossSkill {
 
         java.util.List<java.util.UUID> wave = new java.util.ArrayList<>();
         java.util.List<LivingEntity> raised = new java.util.ArrayList<>();
+        // A rite boss dresses whoever is raised for it in the same tick: no vanilla mob stands in its fight. One whose
+        // kit has a body for its minions is hidden before it is ever sent to a client.
+        de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(instance);
+        boolean hidden = kit != null && kit.dressesMinions();
 
         for (int i = 0; i < spawnCount; i++) {
             Location location = offset(boss.getLocation());
@@ -107,6 +111,9 @@ public class MinionSpawnSkill extends AbstractBossSkill {
                             living.setRemoveWhenFarAway(true);
                             living.setPersistent(false);
                             applyMinion(living, boss, instance);
+                            if (hidden) {
+                                de.aetherion.bossengine.body.BossBody.conceal(living);
+                            }
                             instance.addMinion(living);
                             wave.add(living.getUniqueId());
                             raised.add(living);
@@ -115,8 +122,6 @@ public class MinionSpawnSkill extends AbstractBossSkill {
             ));
         }
 
-        // A rite boss dresses whoever is raised for it in the same tick: no vanilla mob stands in its fight.
-        de.aetherion.bossengine.instance.rite.RiteKit kit = de.aetherion.bossengine.instance.rite.RiteKit.of(instance);
         if (kit != null) {
             for (LivingEntity living : raised) {
                 if (living.isValid()) {

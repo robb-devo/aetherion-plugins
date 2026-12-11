@@ -5178,3 +5178,72 @@ BossEngine 5e017968 -> 78bfaed1 (hub, mmo-t/r/d/c). `PROOF exile swap: 647 of 64
 Proof mmo-c: `Exile vial circles: 4 on aetherion_exile, shade chance 0.04, core chance 0.25, sure after 30`, Story
 sites 105 lamps / 594, Boss matter 782 in 7 sets. Errors only the known Essentials line. Backups
 `backups/exileroad` (65 MB), rollback `staging/exileroad/rollback.sh --all | --server <alias> | --pack`.
+
+## Monsters in bodies of their own, Helios fair, the Exile's gates and weapons (2026-12-11 night, cloud session, branch `claude/monsterforge`)
+
+Robb's ask of 2026-12-11 ~01:45 CET (normal monsters in the bosses' style, nothing plain "zombie"; the Exile's
+weapons overhauled in model and effect) and his test list of 02:01 CET (vanilla flash, Orrin, Helios, Usher, the
+theatre gate, vanilla gates) in one round. Built and tested in code only; nothing of it is seen in a client yet.
+
+**Monster bodies (bossforge `monsters.py`, codes `mob_*` from 12001; BossEngine `Wardrobe`; Items
+`world/MonsterLooks`).** Fifteen bodies of 6-9 parts: Borderlands T1 Hollow Patrolman (zombie), Toll Slinger
+(skeleton), Wall Crawler (spider), Lampwretch (creeper); the deep waste Ash Warden (vindicator, T3 a bigger captain
+with seams) and Veil Choir (witch); the Crypt Crypt Sexton and Bone Reliquary; the Mining Isle Lost Collier and Slag
+Tosser; fishing Dock Dredger (drowned, a deep one for the deeper bands) and Current Wretch (guardian); Morningbell's
+graveyard Restless Sleeper (look only). `MonsterLooks.Place` decides who wears which (zone, tier, fishing band,
+the graveyard). Only the look changes: health, damage, armour, speed, AI and drops stay the mob's; armour and the
+held weapon are hidden and kept as attribute modifiers. What ranged monsters throw is their own model (six
+`mob_shot_*`), never an arrow: the arrow becomes a carrier with the same damage and slowness, a witch's potion an
+orb that keeps its brew, a guardian spits a lure instead of its laser; a Lampwretch bursts in its own light without
+the game's explosion or broken blocks. Exile shades stay as they were, animals stay vanilla, dungeons later.
+**No vanilla flash:** `MonsterLooks.prepare` makes the mob invisible inside the spawn call (before it is sent to
+anybody), `WildlifeLooks` no longer makes a bodied mob visible a tick later (that was the flash); bosses and dressed
+minions are hidden the same way (Core `BossSpawnAccess`). **Cost:** the Wardrobe draws a body in full only near a
+player (24 blocks, a reduced set to 40, nothing beyond); caps unchanged. `/monsters [status|show <kind|all>|off|on]`
+(aetherion.dev) shows counts and cost, calls one of each up, switches off; `monsters.bodies: false` in the Items
+config brings the old look back. `MonsterLooksTest` holds codes, kinds and places together.
+
+**Helios (BossEngine `helios/*`).** The hitbox is collidable again (Paper dropped arrow hits on non-collidable
+mobs: arrows and the Bridged Axe work). Portal beams aim at the hunted player and re-aim when the lanes appear (solo
+no longer rakes the mirrored far end). The singularity tugs every few ticks instead of setting velocity each tick:
+you can walk out, no slowness. Camera shake damped centrally (`Camera`: 35 % length, one tilt per 12 ticks), intro
+and death far less. Death: no sky fractures or strobe, fewer shells, rays and veils, the afterglow gone before the
+vault settles, the floor glow draws back while the bridge rebuilds, slower stairs, no END_ROD puffs or flashes at
+the vault. A fixed move order per phase, each move named on the action bar (German lines in `BossBarsDe`). The
+Herald's title is THE HERALD (German only for German players).
+
+**Usher, Orrin, gate clicks (Quests `ExileStory`/`ExileRoad`, Core `ExileDoors`).** The Little Usher explains in
+three steps and his "Let me in" topic opens the theatre grille (`ExileDoors.openFor`); an open talk no longer
+swallows gate clicks. Orrin stands outside the observatory gate, not inside where the shades rise.
+
+**Our own gates (Items `tools/storyforge/gateforge.py`, story sets `gates` and `gatework`; Items
+`story/ExileGates`).** The Iron Ring's black portcullis with the hollow sun (crater), the observatory's brass star
+grille and copper orrery doors, the Little Theatre's gilt leaves under a fan with Seraphine's mask, the
+Root-Ground's overgrown garden gate with the Last Seed. ExileGates swaps the map's bars, gold studs and copper doors
+for barriers (what stood there is written to `exile-gates.yml` first), draws the gates and moves them when
+ExileDoors lets someone through (lifted, swung in, shut again by themselves). `exile.gates.modelled: false` puts
+the map's gates back from that file.
+
+**The Exile's weapons, modelled (bossforge `exile_weapons.py`, `weapons.py` WEAPONS 9008-9017; Items
+`BossWeaponLook`).** Meteor Mace 9008 and Stormcaller Maul 9009 (mace), Seraphine Needle 9010 (iron sword), Vesper
+Bell 9011 (bell), Helios Solstice 9012, Echo Blade 9015 and Worldbite 9016 (netherite sword), Cataclysm Rod 9013
+(end rod), Cyclone Rod 9014 (breeze rod), World Splitter 9017 (netherite axe); built like the Borderlands six
+(16 px per block, at most 47 px, `python3 weapons.py write` writes models, pictures and the `gui_icons.json` rows;
+the six older models stay byte for byte). The Echo Blade's ghost tine is translucent (sword); bell and end rod
+render cutout. The old CustomModelData 3302/3340/4105/4205 are gone (nothing used them). `BossWeaponModelTest`
+holds the forge table, the plugin and the pack rows together for all sixteen.
+
+**Their effects without particles.** Every ability of the ten (`HeliosGearListener`, `WorldEaterGearListener`,
+`SeraphineGearListener`, `EchoBladeAfterimage`, `WorldSplitterRift`, `StormcallerTempest`, `CycloneRodTempest`,
+`VesperBellBasilica`, `CataclysmRodNova`, `MeteorMaceCrash`) is drawn in the fights' display language (Items
+`WeaponVfx` seals, shocks, cracks, trails, pieces, discs; Core `Vfx` bursts, streaks, beams, pillars, mist, chips,
+held lines and marks); no `spawnParticle` and no `Vfx.puff` left in them, no flash in anyone's face. The Echo Blade's
+afterimage is the Echo Blade model itself. The Meteor Mace's zone (blast ring, launch ring, the meteor's swelling
+shadow) is a held floor mark. Their chat lines are action-bar lines (`ActionBarLane`), and so are the Writ of
+Exception's and the broker contract's. `BossWeaponStrike` gives each of the ten its own melee hit in two sizes
+(molten impact, a bolt from above, a gold stitch, a toll, a sun cut, a small star, a gust, a cut and its echo, a
+jaw, a cut straight down).
+
+**Deploy:** served pack first (bodies, thrown models, gates, the ten weapons, gui_icons rows), then Core (all
+seven), Items + Quests (six MMO), BossEngine (hub, mmo-t/r/d/c), Fishing (mmo-r, mmo-c), Tutorial (mmo-t). The
+first start writes `exile-gates.yml` on mmo-c before the map's gates turn to barriers.

@@ -11,7 +11,6 @@ import de.aetherion.bossengine.helios.world.Arena;
 
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -74,7 +73,7 @@ public final class StarVault {
 
     private int t = -1;
     private int stairsAt = -1;
-    private int stepLen = 12;
+    private int stepLen = 18;
     private int layer = -1;
     private boolean stairsDone;
     private float open;
@@ -158,8 +157,6 @@ public final class StarVault {
         score.play(Sound.BLOCK_VAULT_OPEN_SHUTTER, 1.2f, 0.6f, true);
         score.play(Sound.ITEM_TOTEM_USE, 0.6f, 1.3f, true);
         score.chord(Sound.BLOCK_NOTE_BLOCK_BELL, 0.9f, Score.semi(-5), Score.semi(0), Score.semi(4), Score.semi(7));
-        enc.camera().flash(1, 6);
-        stage.particle(Particle.END_ROD, at, 40, 1.2, 0.15);
     }
 
     public boolean born() {
@@ -344,8 +341,6 @@ public final class StarVault {
             }
             enc.score().chordAt(new Vector3f(0f, DAIS_TOP, 0f), Sound.BLOCK_NOTE_BLOCK_BELL, 1f, Score.semi(-12), Score.semi(-5), Score.semi(0));
             enc.score().at(new Vector3f(0f, DAIS_TOP, 0f), Sound.BLOCK_VAULT_PLACE, 1.2f, 0.7f);
-            stage.particle(Particle.END_ROD, new Vector3f(0f, DAIS_TOP + 0.2f, 0f), 30, 1.6, 0.02);
-            enc.camera().shakeFrom(new Vector3f(0f, DAIS_TOP, 0f), 24f, 4);
             return;
         }
         int r = STEP_R[layer - 1];
@@ -367,8 +362,6 @@ public final class StarVault {
                 }
                 put(w, arena, dx, stepY(r), dz, data);
             }
-            Vector3f at = new Vector3f(d[0] * r, stepY(r) + 1f, d[1] * r);
-            stage.particle(Particle.END_ROD, at, 6, 0.6, 0.01);
         }
         // Each step one note higher: the way up is a scale.
         int[] scale = {0, 2, 4, 7, 9, 12};
@@ -382,10 +375,6 @@ public final class StarVault {
         enc.score().chord(Sound.BLOCK_NOTE_BLOCK_BELL, 1f, Score.semi(0), Score.semi(4), Score.semi(7), Score.semi(12));
         enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.2f);
         enc.score().play(Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 0.8f);
-        enc.camera().flash(0, 5);
-        for (int[] d : DIRS) {
-            stage.particle(Particle.END_ROD, new Vector3f(d[0] * 8.5f, 1.2f, d[1] * 8.5f), 12, 0.6, 0.02);
-        }
         for (org.bukkit.entity.Player p : enc.audience()) {
             ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, "&6The way up is open. &eClimb to the reliquary."));
         }

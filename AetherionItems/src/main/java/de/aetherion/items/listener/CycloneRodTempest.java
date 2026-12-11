@@ -1,13 +1,14 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -44,7 +45,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * climbs in pitch the whole time. Ten ticks out the eye closes: the feeders are swallowed, the funnel cinches in and
  * spins hardest while breeze slides tick up the scale. Then it bursts: ribbons and debris blow outward, a gust front
  * rolls across the floor, and everything caught is flung far out trailing cloud.
- * Spin time, catch radius, orbit physics, damage and fling match the old tornado. Blocks are never touched.
+ * Spin time, catch radius, orbit physics, damage and fling match the old tornado. Blocks are never touched. The wind
+ * is drawn in our display language (WeaponVfx, Vfx), never with a particle.
  */
 public final class CycloneRodTempest {
 
@@ -67,6 +69,7 @@ public final class CycloneRodTempest {
     private static final Color WIND = Color.fromRGB(235, 245, 255);
     private static final Color PALE = Color.fromRGB(200, 222, 240);
     private static final Color GREY = Color.fromRGB(150, 165, 180);
+    private static final Vector UP = new Vector(0, 1, 0);
     private static final Display.Brightness LIT = new Display.Brightness(15, 15);
     private static final Display.Brightness DUSTY = new Display.Brightness(10, 10);
 
@@ -90,6 +93,8 @@ public final class CycloneRodTempest {
     private final Set<UUID> caught = new HashSet<>();
     private final List<LivingEntity> orbiting = new ArrayList<>();
     private final List<Flung> flung = new ArrayList<>();
+    /** Where each orbiting body was last drawn, so its trail joins up. */
+    private final java.util.Map<UUID, Location> lastSeen = new java.util.HashMap<>();
     private Location base;
     private BlockData floorData;
     private double spin;
@@ -152,8 +157,9 @@ public final class CycloneRodTempest {
         }
 
         Location tip = rodTip();
-        world.spawnParticle(Particle.GUST, tip, 1, 0, 0, 0, 0);
-        de.aetherion.core.api.Vfx.puff(tip, Particle.CLOUD, 8, Math.max(0.15, 0.15), null);
+        // the rod inhales: a puff of light at its tip and a swirl winding into it
+        Vfx.burst(tip, WIND, 0.8, 6);
+        WeaponVfx.seal(tip, UP, WeaponVfx.Seal.SWIRL, WIND, 1.0, 0.2, 8);
         world.playSound(tip, Sound.ENTITY_BREEZE_INHALE, 0.9f, 0.7f);
         world.playSound(tip, Sound.ENTITY_BREEZE_WHIRL, 0.7f, 0.6f);
         world.playSound(tip, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.5f, 0.8f);
@@ -247,8 +253,8 @@ public final class CycloneRodTempest {
             orbiting.add(living);
         }
         Location at = living.getLocation().add(0, living.getHeight() * 0.5, 0);
-        world.spawnParticle(Particle.GUST, at, 1, 0, 0, 0, 0);
-        de.aetherion.core.api.Vfx.puff(living.getLocation().add(0, 0.1, 0), Particle.BLOCK, 10, Math.max(0.3, 0.3), floorData);
+        WeaponVfx.seal(at, UP, WeaponVfx.Seal.SWIRL, PALE, 0.3, 1.0, 7);
+        Vfx.chips(living.getLocation().add(0, 0.1, 0), floorData, 4, 0.5);
         world.playSound(at, Sound.ENTITY_BREEZE_SLIDE, 0.45f, 0.9f + ThreadLocalRandom.current().nextFloat() * 0.3f);
     }
 
@@ -309,46 +315,47 @@ public final class CycloneRodTempest {
     /** Catch ring on the floor, cloud streaks spiraling in from past it, and floor dust skirting the base. */
     private void suction(double p) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
-        int streaks = 3 + (int) (p * 3);
-        for (int i = 0; i < streaks; i++) {
-            double ang = random.nextDouble(TAU);
-            double dist = CATCH + random.nextDouble(-0.5, 1.5);
-            Location at = base.clone().add(Math.cos(ang) * dist, random.nextDouble(0.1, 1.2), Math.sin(ang) * dist);
-            Vector dir = new Vector(-Math.cos(ang) * 0.75 - Math.sin(ang) * 0.65, 0.08,
-                    -Math.sin(ang) * 0.75 + Math.cos(ang) * 0.65).normalize();
-            world.spawnParticle(Particle.CLOUD, at, 0, dir.getX(), dir.getY(), dir.getZ(), 0.28 + p * 0.25);
-        }
-        if (tick % 3 == 0) {
-            Particle.DustOptions ring = new Particle.DustOptions(p < 0.8 ? GREY : PALE, 1.1f);
-            int points = 40;
-            for (int i = 0; i < points; i++) {
-                if ((i / 2) % 2 == 1) {
-                    continue;
-                }
-                double ang = TAU * i / points - spin * 0.15;
-                world.spawnParticle(Particle.DUST, base.clone().add(Math.cos(ang) * CATCH, 0.12, Math.sin(ang) * CATCH),
-                        1, 0, 0, 0, 0, ring);
-            }
-        }
         if (tick % 2 == 0) {
-            double r = funnelAt(0.2) + 0.4;
-            for (int i = 0; i < 3; i++) {
-                double ang = spin + TAU * i / 3;
-                world.spawnParticle(Particle.BLOCK, base.clone().add(Math.cos(ang) * r, 0.15, Math.sin(ang) * r),
-                        3, 0.25, 0.08, 0.25, 0.15, floorData);
+            // wind streaks spiralling in along the ground from past the catch ring
+            int streaks = 1 + (int) (p * 2);
+            for (int i = 0; i < streaks; i++) {
+                double ang = random.nextDouble(TAU);
+                double dist = CATCH + random.nextDouble(-0.5, 1.5);
+                Location at = base.clone().add(Math.cos(ang) * dist, random.nextDouble(0.1, 1.2), Math.sin(ang) * dist);
+                Vector dir = new Vector(-Math.cos(ang) * 0.75 - Math.sin(ang) * 0.65, 0.08,
+                        -Math.sin(ang) * 0.75 + Math.cos(ang) * 0.65).normalize();
+                WeaponVfx.trail(at, at.clone().add(dir.multiply(1.4 + p)), PALE, 0.12, 6);
             }
+        }
+        if (tick % 10 == 0) {
+            // the catch ring on the floor, held by drawing it again before the last one fades
+            WeaponVfx.seal(base.clone().add(0, 0.12, 0), UP, WeaponVfx.Seal.RING, p < 0.8 ? GREY : PALE,
+                    CATCH * 1.03, CATCH * 0.97, 13);
+        }
+        if (tick % 6 == 0) {
+            double r = funnelAt(0.2) + 0.4;
+            double ang = spin + random.nextDouble(TAU);
+            Vfx.chips(base.clone().add(Math.cos(ang) * r, 0.15, Math.sin(ang) * r), floorData, 3, 0.5);
         }
     }
 
     /** Three streaks wrapping the funnel wall from floor to crown. */
     private void helix() {
+        if (tick % 2 != 0) {
+            return;
+        }
+        // each arm a ribbon in four lengths, drawn again every other tick as the funnel turns
         for (int arm = 0; arm < 3; arm++) {
-            for (int k = 0; k < 8; k++) {
-                double h = (k + 0.5) / 8.0 * TOP;
+            Location last = null;
+            for (int k = 0; k <= 4; k++) {
+                double h = (k + 0.25) / 4.5 * TOP;
                 double r = funnelAt(h) * 1.04;
                 double a = spin * 1.25 + arm * TAU / 3 + h * 1.25;
                 Location at = base.clone().add(Math.cos(a) * r + wobX(h), h, Math.sin(a) * r + wobZ(h));
-                world.spawnParticle(k % 2 == 0 ? Particle.CLOUD : Particle.WHITE_SMOKE, at, 1, 0.04, 0.04, 0.04, 0.0);
+                if (last != null) {
+                    WeaponVfx.trail(last, at, k % 2 == 0 ? WIND : PALE, 0.14, 3);
+                }
+                last = at;
             }
         }
     }
@@ -363,18 +370,16 @@ public final class CycloneRodTempest {
             double a = spin * 0.35 + j * TAU / 3;
             Location foot = base.clone().add(Math.cos(a) * reach, 0, Math.sin(a) * reach);
             if (tick == CONTRACT + 1) {
-                world.spawnParticle(Particle.GUST, foot.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0);
+                Vfx.burst(foot.clone().add(0, 1.2, 0), WIND, 1.0, 6);
                 continue;
             }
-            for (int k = 0; k < 6; k++) {
-                double h = k * 0.55;
-                double rr = 0.25 + h * 0.12;
-                double b = tick * 0.8 + k * 1.1;
-                world.spawnParticle(k % 2 == 0 ? Particle.WHITE_SMOKE : Particle.CLOUD,
-                        foot.clone().add(Math.cos(b) * rr, h, Math.sin(b) * rr), 1, 0, 0, 0, 0);
-            }
             if (tick % 3 == j) {
-                world.spawnParticle(Particle.BLOCK, foot.clone().add(0, 0.1, 0), 3, 0.2, 0.05, 0.2, 0.1, floorData);
+                // a little whirl of its own: a swirl at its foot and a mist rising up its column
+                WeaponVfx.seal(foot.clone().add(0, 0.1, 0), UP, WeaponVfx.Seal.SWIRL, PALE, 0.7, 0.4, 6);
+                Vfx.mist(foot.clone().add(0, 1.0, 0), PALE, 0.9, new Vector(0, 0.12, 0), 9);
+            }
+            if (tick % 9 == j * 3) {
+                Vfx.chips(foot.clone().add(0, 0.1, 0), floorData, 2, 0.4);
             }
         }
     }
@@ -382,14 +387,11 @@ public final class CycloneRodTempest {
     /** The rod keeps a tight spiral of wind around its tip and feeds puffs up into the funnel. */
     private void conductor() {
         Location tip = rodTip();
-        Particle.DustOptions dust = new Particle.DustOptions(WIND, 0.6f);
-        for (int i = 0; i < 2; i++) {
-            double a = tick * 0.9 + i * Math.PI;
-            world.spawnParticle(Particle.DUST, tip.clone().add(Math.cos(a) * 0.22, 0.05 * i, Math.sin(a) * 0.22),
-                    1, 0, 0, 0, 0, dust);
+        if (tick % 4 == 0) {
+            WeaponVfx.seal(tip, UP, WeaponVfx.Seal.SWIRL, WIND, 0.15, 0.45, 6);
         }
         if (tick % 5 == 0) {
-            world.spawnParticle(Particle.CLOUD, tip, 0, 0, 1, 0, 0.25);
+            WeaponVfx.trail(tip, tip.clone().add(0, 1.2, 0), WIND, 0.08, 5);
         }
     }
 
@@ -402,9 +404,12 @@ public final class CycloneRodTempest {
                 continue;
             }
             Location at = body.getLocation().add(0, body.getHeight() * 0.5, 0);
-            world.spawnParticle(Particle.CLOUD, at, 1, 0.15, 0.1, 0.15, 0.0);
-            if (tick % 3 == 0) {
-                world.spawnParticle(Particle.WHITE_SMOKE, at, 1, 0.2, 0.2, 0.2, 0.01);
+            if (tick % 2 == 0) {
+                // a ribbon of cloud behind every caught body as it orbits
+                Location was = lastSeen.put(body.getUniqueId(), at);
+                if (was != null && was.getWorld() == at.getWorld()) {
+                    WeaponVfx.trail(was, at, PALE, 0.22, 6);
+                }
             }
         }
     }
@@ -434,11 +439,9 @@ public final class CycloneRodTempest {
             world.playSound(at, Sound.ENTITY_BREEZE_INHALE, 1.0f, 1.2f);
             world.playSound(at, Sound.ITEM_TRIDENT_RIPTIDE_3, 0.8f, 1.3f);
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§f§l✦ THE EYE CLOSES"));
-            for (int i = 0; i < 28; i++) {
-                double ang = TAU * i / 28;
-                Location from = base.clone().add(Math.cos(ang) * CATCH, 0.4, Math.sin(ang) * CATCH);
-                world.spawnParticle(Particle.CLOUD, from, 0, -Math.cos(ang), 0.05, -Math.sin(ang), 0.6);
-            }
+            // the ring of wind closes on the eye
+            WeaponVfx.seal(base.clone().add(0, 0.4, 0), UP, WeaponVfx.Seal.RING, WIND, CATCH, 0.6, 10);
+            WeaponVfx.converge(base.clone().add(0, 1.0, 0), WeaponVfx.Piece.MOTE, PALE, 8, CATCH, 0.16, 10);
         }
         if (k > 0.0 && tick % 2 == 0) {
             world.playSound(at, Sound.ENTITY_BREEZE_SLIDE, 0.55f, 1.0f + (float) k);
@@ -453,22 +456,17 @@ public final class CycloneRodTempest {
         base = floorUnder(player.getLocation());
         Location core = center.clone().add(0, 1.2, 0);
 
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, core, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.GUST, core, 1, 0, 0, 0, 0);
-        for (int i = 0; i < 8; i++) {
-            double ang = TAU * i / 8 + spin;
-            world.spawnParticle(Particle.GUST, base.clone().add(Math.cos(ang) * 2.6, 1.0, Math.sin(ang) * 2.6), 1, 0, 0, 0, 0);
+        // it bursts: a flash in the core, the swirl thrown wide, a ring of wind over the floor, chips and mist
+        Vfx.burst(core, WIND, 3.0, 10);
+        WeaponVfx.seal(core, UP, WeaponVfx.Seal.SWIRL, PALE, 1.0, 5.0, 10);
+        WeaponVfx.shock(base.clone().add(0, 0.1, 0), UP, WIND, 0.5, 7.0, 12);
+        for (int i = 0; i < 4; i++) {
+            double ang = TAU * i / 4 + spin;
+            WeaponVfx.fling(core, WeaponVfx.Piece.MOTE, WIND, 2, new Vector(Math.cos(ang), 0.3, Math.sin(ang)), 0.25,
+                    0.45, 0.01, 0.18, 10);
         }
-        for (int i = 0; i < 36; i++) {
-            double ang = TAU * i / 36;
-            world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.25, 0), 0, Math.cos(ang), 0.03, Math.sin(ang), 0.6);
-            if (i % 3 == 0) {
-                world.spawnParticle(Particle.SWEEP_ATTACK,
-                        base.clone().add(Math.cos(ang) * 2.2, 1.0, Math.sin(ang) * 2.2), 1, 0, 0, 0, 0);
-            }
-        }
-        de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.2, 0), Particle.BLOCK, 50, Math.max(2.0, 2.0), floorData);
-        de.aetherion.core.api.Vfx.puff(core, Particle.WHITE_SMOKE, 30, Math.max(1.2, 1.2), null);
+        Vfx.chips(base.clone().add(0, 0.2, 0), floorData, 10, 1.2);
+        Vfx.mist(core, PALE, 2.5, new Vector(0, 0.05, 0), 18);
 
         world.playSound(core, Sound.ENTITY_BREEZE_WIND_BURST, 1.2f, 0.6f);
         world.playSound(core, Sound.ENTITY_BREEZE_SHOOT, 0.9f, 0.7f);
@@ -495,16 +493,16 @@ public final class CycloneRodTempest {
             living.setVelocity(away);
 
             Location at = living.getLocation().add(0, living.getHeight() * 0.5, 0);
-            world.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
-            de.aetherion.core.api.Vfx.puff(at, Particle.DAMAGE_INDICATOR, 6, Math.max(0.3, 0.3), null);
+            WeaponVfx.gash(at, WIND, Math.max(1.2, living.getHeight() * 0.9),
+                    (float) ThreadLocalRandom.current().nextDouble(-50, 50), 8);
             if (flung.size() < MAX_TRAILS) {
                 flung.add(new Flung(living));
-                world.spawnParticle(Particle.GUST, at, 1, 0, 0, 0, 0);
+                Vfx.spark(at, WIND, 0.5);
                 world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, 0.6f, 0.8f);
             }
         }
         orbiting.clear();
-        player.sendMessage("§f✦ Cyclone §7dispersed.");
+        ActionBarLane.show(player, "§f✦ Cyclone §7dispersed.");
         release();
 
         for (Band band : bands) {
@@ -528,27 +526,12 @@ public final class CycloneRodTempest {
 
     /** {@code t} counts from 1 after the burst. */
     private void aftermath(int t) {
-        if (t <= 9) {
-            double k = t / 9.0;
-            double ease = 1.0 - Math.pow(1.0 - k, 3);
-            double r = 1.5 + ease * 9.5;
-            Particle.DustOptions front = new Particle.DustOptions(mix(WIND, GREY, k), (float) (1.6 - k * 0.7));
-            int points = 40;
-            for (int i = 0; i < points; i++) {
-                double ang = TAU * i / points;
-                world.spawnParticle(Particle.DUST, base.clone().add(Math.cos(ang) * r, 0.15, Math.sin(ang) * r),
-                        1, 0, 0, 0, 0, front);
-            }
+        if (t == 1) {
+            // the gust front rolls out over the floor, grey as it goes; what is left of the funnel rises off
+            WeaponVfx.shock(base.clone().add(0, 0.15, 0), UP, mix(WIND, GREY, 0.4), 1.5, 11.0, 10);
         }
-        if (t <= 8) {
-            ThreadLocalRandom random = ThreadLocalRandom.current();
-            for (int i = 0; i < 4; i++) {
-                double h = random.nextDouble(0.5, TOP * 1.4);
-                double r = random.nextDouble(0.3, 1.4);
-                double a = random.nextDouble(TAU);
-                world.spawnParticle(Particle.WHITE_SMOKE, base.clone().add(Math.cos(a) * r, h, Math.sin(a) * r),
-                        0, 0, 1, 0, 0.12);
-            }
+        if (t == 1 || t == 4) {
+            WeaponVfx.drift(base.clone().add(0, 1.2, 0), WeaponVfx.Piece.MOTE, PALE, 4, 1.4, new Vector(0, 1.0, 0), 0.16, 16);
         }
         if (t == 5) {
             ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -573,7 +556,7 @@ public final class CycloneRodTempest {
             for (Chunk chunk : debris) {
                 if (chunk.at != null) {
                     ease(chunk.display, cube(chunk.at, chunk.tumble, 0.001f), 4);
-                    de.aetherion.core.api.Vfx.puff(base.clone().add(chunk.at.x, 0.2, chunk.at.z), Particle.BLOCK, 4, Math.max(0.15, 0.15), chunk.display.getBlock());
+                    Vfx.chips(base.clone().add(chunk.at.x, 0.2, chunk.at.z), chunk.display.getBlock(), 2, 0.4);
                 }
             }
         }
@@ -591,11 +574,12 @@ public final class CycloneRodTempest {
                 it.remove();
                 continue;
             }
+            // a ribbon of wind behind everything flung
             Location at = f.body.getLocation().add(0, f.body.getHeight() * 0.5, 0);
-            world.spawnParticle(Particle.CLOUD, at, 2, 0.12, 0.12, 0.12, 0.0);
-            if (f.age % 2 == 0) {
-                world.spawnParticle(Particle.WHITE_SMOKE, at, 1, 0.1, 0.1, 0.1, 0.0);
+            if (f.last != null && f.last.getWorld() == at.getWorld()) {
+                WeaponVfx.trail(f.last, at, WIND, 0.3, 7);
             }
+            f.last = at;
         }
     }
 
@@ -786,6 +770,7 @@ public final class CycloneRodTempest {
     private static final class Flung {
         final LivingEntity body;
         int age;
+        Location last;
 
         Flung(LivingEntity body) {
             this.body = body;

@@ -1,13 +1,14 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.hud.WeaponVfx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -77,6 +78,8 @@ public final class CataclysmRodNova {
     private static final Color VIOLET = Color.fromRGB(160, 60, 255);
     private static final Color PHOTON = Color.fromRGB(230, 245, 255);
     private static final Color VOID = Color.fromRGB(20, 5, 40);
+    private static final Color SMOKE = Color.fromRGB(70, 62, 66);
+    private static final Vector UP = new Vector(0, 1, 0);
     private static final Display.Brightness LIT = new Display.Brightness(15, 15);
 
     private static final Material[] SHELL_MATS = {
@@ -184,7 +187,7 @@ public final class CataclysmRodNova {
         world.playSound(eye, Sound.ENTITY_BLAZE_SHOOT, 1.0f, 0.55f);
         world.playSound(eye, Sound.ITEM_FIRECHARGE_USE, 0.9f, 0.45f);
         world.playSound(eye, Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.8f, 0.5f);
-        player.sendMessage("§c✦ Cataclysm §7— star-core loosed…");
+        ActionBarLane.show(player, "§c✦ Cataclysm §7— star-core loosed…");
 
         new BukkitRunnable() {
             @Override
@@ -296,9 +299,10 @@ public final class CataclysmRodNova {
             boltShell.teleport(level(boltAt));
             ease(boltShell, centered(0.75f + 0.12f * (float) Math.sin(tick * 0.5 + 1), spinQ), 1);
         }
-        world.spawnParticle(Particle.FLAME, boltAt, 3, 0.12, 0.12, 0.12, 0.02);
-        world.spawnParticle(Particle.END_ROD, boltAt, 2, 0.08, 0.08, 0.08, 0.01);
-        world.spawnParticle(Particle.DUST, boltAt, 2, 0.15, 0.15, 0.15, 0, new Particle.DustOptions(SOLAR, 1.4f));
+        Vfx.streak(prev, boltAt, SOLAR, 0.28, 4);
+        if (tick % 2 == 0) {
+            WeaponVfx.drift(boltAt, WeaponVfx.Piece.EMBER, EMBER, 1, 0.15, new Vector(0, 0.3, 0), 0.16, 10);
+        }
         if (tick % 3 == 0) {
             world.playSound(boltAt, Sound.BLOCK_FIRE_AMBIENT, 0.35f, 1.6f);
         }
@@ -321,7 +325,9 @@ public final class CataclysmRodNova {
         phase = Phase.WINDUP;
         phaseTick = 0;
 
-        world.spawnParticle(Particle.FLASH, focus, 2, 0.2, 0.2, 0.2, 0);
+        Vfx.burst(focus, HOT, 1.2, 5);
+        WeaponVfx.seal(focus, UP, WeaponVfx.Seal.RING, EMBER, 5.1, 0.6, WINDUP);
+        WeaponVfx.seal(skyFocus, UP, WeaponVfx.Seal.RING, VIOLET, 2.0, 5.0, WINDUP + 6);
         world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 0.55f, 1.4f);
         world.playSound(focus, Sound.BLOCK_BEACON_ACTIVATE, 1.0f, 1.6f);
         world.playSound(focus, Sound.ENTITY_WARDEN_HEARTBEAT, 1.2f, 0.5f);
@@ -332,20 +338,11 @@ public final class CataclysmRodNova {
     private void windup() {
         phaseTick++;
         double f = phaseTick / (double) WINDUP;
-        ThreadLocalRandom random = ThreadLocalRandom.current();
 
-        int inhale = 3 + phaseTick / 2;
-        for (int i = 0; i < inhale; i++) {
-            Vector dir = randomUnit(random);
-            double r = 5.0 + random.nextDouble(6.0) * (1.0 - f);
-            Location from = focus.clone().add(dir.clone().multiply(r));
-            world.spawnParticle(Particle.END_ROD, from, 0, -dir.getX(), -dir.getY(), -dir.getZ(), r * 0.09);
-            world.spawnParticle(Particle.DUST, from, 1, 0, 0, 0, 0,
-                    new Particle.DustOptions(mix(SOLAR, CRIMSON, f), 1.2f));
-        }
-        if (phaseTick % 2 == 0) {
-            drawRing(focus, 0.6 + 4.5 * (1.0 - f), 40, new Particle.DustOptions(mix(HOT, EMBER, f), 1.5f), phaseTick * 0.08);
-            drawRing(skyFocus, 2.0 + 3.0 * f, 28, new Particle.DustOptions(VIOLET, 1.1f), -phaseTick * 0.06);
+        /* the air is breathed in: motes run from all round into the focus (the rings were set at the start) */
+        if (phaseTick % 3 == 1) {
+            WeaponVfx.converge(focus, WeaponVfx.Piece.MOTE, mix(SOLAR, CRIMSON, f), 3 + phaseTick / 4,
+                    5.0 + 4.0 * (1.0 - f), 0.14, 10);
         }
         if (phaseTick == 1 || phaseTick == 6 || phaseTick == 12 || phaseTick == 17) {
             float step = phaseTick / 18f;
@@ -385,10 +382,10 @@ public final class CataclysmRodNova {
             ease(seed, centered(size, new Quaternionf().rotateY(phaseTick * 0.95f).rotateX(0.7f)), 1);
         }
         if (phaseTick == 3) {
-            drawTiltedRing(focus, tilt, 4.0, 0.0, 44, new Particle.DustOptions(PHOTON, 0.8f));
+            WeaponVfx.seal(focus, tiltNormal(), WeaponVfx.Seal.RING, PHOTON, 4.2, 3.6, 6);
         }
         if (phaseTick == 5) {
-            drawTiltedRing(focus, tilt, 1.4, 0.0, 24, new Particle.DustOptions(HOT, 1.0f));
+            WeaponVfx.seal(focus, tiltNormal(), WeaponVfx.Seal.RING, HOT, 1.6, 1.2, 4);
         }
         if (phaseTick >= (HUSH - WINDUP)) {
             phase = Phase.BLAST;
@@ -457,32 +454,16 @@ public final class CataclysmRodNova {
     private void detonate() {
         discard(seed);
         seed = null;
-        world.spawnParticle(Particle.FLASH, focus, 10, 1.6, 1.6, 1.6, 0);
-        world.spawnParticle(Particle.FLASH, skyFocus, 6, 2.0, 1.2, 2.0, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, focus, 5, 1.2, 1.0, 1.2, 0);
-        for (int i = 0; i < 14; i++) {
-            double a = Math.PI * 2 * i / 14;
-            Vector3f p = tilt.transform(new Vector3f((float) (Math.cos(a) * 2.8), 0, (float) (Math.sin(a) * 2.8)));
-            world.spawnParticle(Particle.SONIC_BOOM, focus.clone().add(p.x, p.y, p.z), 1, 0, 0, 0, 0);
-        }
-        burst(Particle.END_ROD, 160, 1.8);
-        burst(Particle.FIREWORK, 100, 1.4);
-        burst(Particle.FLAME, 80, 1.1);
-        burst(Particle.SOUL_FIRE_FLAME, 50, 0.9);
-        burst(Particle.ELECTRIC_SPARK, 50, 1.3);
-        world.spawnParticle(Particle.DUST, focus, 90, 2.2, 2.2, 2.2, 0, new Particle.DustOptions(HOT, 2.5f));
-        world.spawnParticle(Particle.DUST, focus, 70, 3.2, 3.2, 3.2, 0, new Particle.DustOptions(SOLAR, 2.1f));
-        world.spawnParticle(Particle.DUST, focus, 60, 4.2, 4.2, 4.2, 0, new Particle.DustOptions(VIOLET, 1.9f));
-        world.spawnParticle(Particle.DUST, focus, 50, 5.0, 5.0, 5.0, 0, new Particle.DustOptions(CRIMSON, 1.7f));
-        drawTiltedRing(focus, tilt, 4.5, 0.0, 52, new Particle.DustOptions(HOT, 2.1f));
-
-        for (Player near : world.getPlayers()) {
-            if (near.getWorld() != world || near.getLocation().distanceSquared(focus) > 64 * 64) {
-                continue;
-            }
-            Location eye = near.getEyeLocation();
-            near.spawnParticle(Particle.FLASH, eye.clone().add(eye.getDirection().multiply(1.2)), 2, 0, 0, 0, 0);
-        }
+        /* the star breaks: one white burst, a shock ring in the star's own tilt, embers and sparks thrown
+         * all round, a wave over the floor below; no flash in anyone's face */
+        Vector n = tiltNormal();
+        Vfx.burst(focus, HOT, 3.2, 9);
+        Vfx.burst(skyFocus, SOLAR, 2.6, 9);
+        WeaponVfx.shock(focus, n, HOT, 0.6, 6.5, 10);
+        WeaponVfx.seal(focus, n, WeaponVfx.Seal.WAVE, VIOLET, 0.8, 4.8, 14);
+        WeaponVfx.fling(focus, WeaponVfx.Piece.EMBER, SOLAR, 12, UP, 1.0, 0.55, 0.03, 0.22, 16);
+        WeaponVfx.fling(focus, WeaponVfx.Piece.SPARK, PHOTON, 8, UP, 1.0, 0.75, 0.0, 0.18, 10);
+        Vfx.wave(floorNear(focus).add(0, 0.1, 0), EMBER, BLAST_RADIUS, 14);
 
         world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.45f);
         world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.7f, 0.75f);
@@ -544,14 +525,14 @@ public final class CataclysmRodNova {
         tickPolar(phaseTick, 1.0f);
         tickEjecta();
 
-        if (phaseTick % 2 == 0) {
-            double r = SHELL_REACH * 1.15 * easeOutQuart(Math.min(1.0, phaseTick / 28.0));
-            drawTiltedRing(skyFocus, tilt, r, 0.0, 56, new Particle.DustOptions(phaseTick % 4 == 0 ? HOT : SOLAR, 1.7f));
-            drawTiltedRing(skyFocus, tilt, r * 0.72, r * 0.18, 36, new Particle.DustOptions(VIOLET, 1.3f));
-            drawTiltedRing(skyFocus, tilt, r * 0.72, -r * 0.18, 36, new Particle.DustOptions(CRIMSON, 1.2f));
+        if (phaseTick == 1) {
+            /* the nova's rim runs out once, in the star's tilt, as far as the shells will reach */
+            Vector n = tiltNormal();
+            WeaponVfx.seal(skyFocus, n, WeaponVfx.Seal.RING, HOT, 1.0, SHELL_REACH * 1.15, 28);
+            WeaponVfx.seal(skyFocus, n, WeaponVfx.Seal.RING, VIOLET, 0.8, SHELL_REACH * 0.72, 26);
         }
         if (phaseTick == 2) {
-            world.spawnParticle(Particle.FLASH, skyFocus, 5, 2.5, 2.5, 2.5, 0);
+            Vfx.burst(skyFocus, PHOTON, 2.8, 7);
             world.playSound(focus, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE_FAR, 1.6f, 0.65f);
             world.playSound(focus, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.4f, 0.45f);
         }
@@ -633,7 +614,6 @@ public final class CataclysmRodNova {
                 discard(chunk.display);
             }
             ejecta.clear();
-            player.sendMessage("§8…the sky is quiet again.");
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8…something answers from below"));
             beginSeismic();
         }
@@ -789,7 +769,6 @@ public final class CataclysmRodNova {
         world.playSound(floorFocus, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.55f, 0.28f);
         world.playSound(floorFocus, Sound.BLOCK_CONDUIT_AMBIENT, 0.7f, 0.4f);
         world.playSound(floorFocus, Sound.ENTITY_WARDEN_HEARTBEAT, 1.35f, 0.45f);
-        player.sendMessage("§c✦ §7Seismic Charge — §fhold still.");
     }
 
     private void stageSeismicSeal() {
@@ -840,11 +819,11 @@ public final class CataclysmRodNova {
             ease(floorSeed, centered(size, new Quaternionf().rotateY(phaseTick * 1.1f).rotateX(0.55f)), 1);
         }
         if (phaseTick == 3) {
-            drawRing(floor, 1.6, 40, new Particle.DustOptions(PHOTON, 0.9f), 0);
+            WeaponVfx.seal(floor, UP, WeaponVfx.Seal.RING, PHOTON, 2.0, 1.4, 8);
             world.playSound(floor, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.35f, 0.4f);
         }
         if (phaseTick == 7) {
-            drawRing(floor, 0.7, 28, new Particle.DustOptions(HOT, 1.1f), 0);
+            WeaponVfx.seal(floor, UP, WeaponVfx.Seal.RING, HOT, 1.0, 0.6, 6);
             world.playSound(floor, Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 0.35f);
         }
         if (phaseTick % 4 == 0) {
@@ -872,18 +851,15 @@ public final class CataclysmRodNova {
 
         Location floor = floorFocus;
         double rOuter = SEISMIC_RADIUS * grow;
-        if (phaseTick % 2 == 0) {
-            drawRing(floor, rOuter, 64, new Particle.DustOptions(mix(HOT, CRIMSON, u), 1.9f), sealSpin);
-            drawRing(floor.clone().add(0, 0.25, 0), rOuter * 0.68, 48,
-                    new Particle.DustOptions(mix(SOLAR, VIOLET, u), 1.4f), -sealSpin * 1.3);
+        /* the seal tiles are the ring; at its rim the floor crumbles and smokes a little */
+        if (phaseTick % 4 == 0 && rOuter > 1.0) {
             BlockData dust = Material.MAGMA_BLOCK.createBlockData();
-            int points = Math.max(12, (int) (rOuter * 2.5));
-            for (int i = 0; i < points; i += 2) {
-                double a = sealSpin + Math.PI * 2 * i / points;
-                Location at = floor.clone().add(Math.cos(a) * rOuter, 0.05, Math.sin(a) * rOuter);
-                world.spawnParticle(Particle.BLOCK, at, 1, 0.08, 0.02, 0.08, 0, dust);
-                if (i % 4 == 0) {
-                    world.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.2, 0), 1, 0.04, 0.02, 0.04, 0.01);
+            for (int i = 0; i < 4; i++) {
+                double a = sealSpin + Math.PI * 0.5 * i;
+                Location at = floor.clone().add(Math.cos(a) * rOuter, 0.1, Math.sin(a) * rOuter);
+                Vfx.chips(at, dust, 3, 0.35);
+                if (phaseTick % 8 == 0) {
+                    Vfx.mist(at.clone().add(0, 0.2, 0), SMOKE, 0.9, new Vector(0, 0.6, 0), 14);
                 }
             }
         }
@@ -911,43 +887,33 @@ public final class CataclysmRodNova {
         discard(floorSeed);
         floorSeed = null;
 
-        world.spawnParticle(Particle.FLASH, floor, 16, 2.8, 0.4, 2.8, 0);
-        world.spawnParticle(Particle.FLASH, floor.clone().add(0, 2.5, 0), 8, 1.5, 2.0, 1.5, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, floor, 10, 2.5, 0.6, 2.5, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, floor.clone().add(0, 1.2, 0), 4, 1.2, 1.0, 1.2, 0);
-
-        for (int ring = 0; ring < 5; ring++) {
-            double r = 3.0 + ring * (SEISMIC_RADIUS / 4.5);
-            for (int i = 0; i < 16; i++) {
-                double a = Math.PI * 2 * i / 16;
-                Location at = floor.clone().add(Math.cos(a) * r, 0.35, Math.sin(a) * r);
-                world.spawnParticle(Particle.SONIC_BOOM, at, 1, 0, 0, 0, 0);
+        /* the floor answers: a white burst, one shock ring over the whole seal and a slower wave behind it,
+         * the ground cracked under the core, embers and sparks thrown up, rock chips and a ring of smoke */
+        Location up = floor.clone().add(0, 1.2, 0);
+        Vfx.burst(up, HOT, 3.8, 10);
+        Vfx.burst(floor.clone().add(0, 3.0, 0), SOLAR, 2.6, 9);
+        WeaponVfx.shock(floor.clone().add(0, 0.1, 0), UP, HOT, 1.0, SEISMIC_RADIUS, 12);
+        WeaponVfx.seal(floor.clone().add(0, 0.2, 0), UP, WeaponVfx.Seal.WAVE, CRIMSON, 1.0, SEISMIC_RADIUS * 0.75, 16);
+        WeaponVfx.crack(floor.clone().add(0, 0.05, 0), CRIMSON, 6.0, 50);
+        Vfx.wave(floor.clone().add(0, 0.1, 0), EMBER, SEISMIC_RADIUS * 0.6, 14);
+        WeaponVfx.fling(up, WeaponVfx.Piece.EMBER, SOLAR, 14, UP, 0.7, 0.6, 0.04, 0.24, 20);
+        WeaponVfx.fling(up, WeaponVfx.Piece.SPARK, PHOTON, 8, UP, 1.0, 0.8, 0.0, 0.2, 10);
+        BlockData under = floor.clone().subtract(0, 0.3, 0).getBlock().getBlockData();
+        if (under.getMaterial().isSolid()) {
+            for (int i = 0; i < 6; i++) {
+                double a = Math.PI * 2 * i / 6;
+                Vfx.chips(floor.clone().add(Math.cos(a) * 2.5, 0.2, Math.sin(a) * 2.5), under, 6, 1.0);
             }
         }
-
-        burstAt(floor, Particle.END_ROD, 220, 1.9);
-        burstAt(floor, Particle.FIREWORK, 140, 1.5);
-        burstAt(floor, Particle.FLAME, 120, 1.2);
-        burstAt(floor, Particle.SOUL_FIRE_FLAME, 80, 1.0);
-        burstAt(floor, Particle.ELECTRIC_SPARK, 90, 1.4);
-        burstAt(floor, Particle.CAMPFIRE_COSY_SMOKE, 70, 0.85);
-        world.spawnParticle(Particle.DUST, floor, 120, 4.0, 1.2, 4.0, 0, new Particle.DustOptions(HOT, 2.8f));
-        world.spawnParticle(Particle.DUST, floor, 100, 5.5, 1.5, 5.5, 0, new Particle.DustOptions(SOLAR, 2.3f));
-        world.spawnParticle(Particle.DUST, floor, 90, 7.0, 1.8, 7.0, 0, new Particle.DustOptions(CRIMSON, 2.0f));
-        world.spawnParticle(Particle.DUST, floor, 80, 9.0, 2.0, 9.0, 0, new Particle.DustOptions(VIOLET, 1.8f));
-        world.spawnParticle(Particle.DUST, floor, 70, 11.0, 2.2, 11.0, 0, new Particle.DustOptions(VOID, 1.6f));
-
-        for (int i = 0; i < 6; i++) {
-            drawRing(floor.clone().add(0, 0.1 + i * 0.15, 0), 4.0 + i * 3.2, 56,
-                    new Particle.DustOptions(i % 2 == 0 ? HOT : CRIMSON, 2.0f), i * 0.2);
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI * 2 * i / 8;
+            Vfx.mist(floor.clone().add(Math.cos(a) * 5.0, 0.4, Math.sin(a) * 5.0), SMOKE, 1.6, new Vector(0, 0.8, 0), 24);
         }
 
         for (Player near : world.getPlayers()) {
             if (near.getWorld() != world || near.getLocation().distanceSquared(floor) > 80 * 80) {
                 continue;
             }
-            Location eye = near.getEyeLocation();
-            near.spawnParticle(Particle.FLASH, eye.clone().add(eye.getDirection().multiply(1.15)), 3, 0, 0, 0, 0);
             near.playSound(near.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.35f);
             near.playSound(near.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 1.0f, 0.4f);
         }
@@ -974,7 +940,6 @@ public final class CataclysmRodNova {
         spawnSeismicEjecta();
         seismicSplash();
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§l✦ SEISMIC DETONATION ✦"));
-        player.sendMessage("§c✦ Absolute Nova §8→ §c§lSeismic Charge");
     }
 
     private void spawnSeismicEjecta() {
@@ -1036,13 +1001,12 @@ public final class CataclysmRodNova {
         tickSeismicEjecta();
 
         Location floor = floorFocus;
-        if (phaseTick <= 8) {
-            double r = SEISMIC_RADIUS * (0.85 + phaseTick * 0.04);
-            drawRing(floor, r, 72, new Particle.DustOptions(HOT, 2.2f), sealSpin);
-            drawRing(floor.clone().add(0, 0.4, 0), r * 0.92, 56, new Particle.DustOptions(CRIMSON, 1.8f), -sealSpin);
+        if (phaseTick == 1) {
+            WeaponVfx.seal(floor.clone().add(0, 0.15, 0), UP, WeaponVfx.Seal.RING, HOT,
+                    SEISMIC_RADIUS * 0.85, SEISMIC_RADIUS * 1.17, 10);
         }
         if (phaseTick == 2 || phaseTick == 5) {
-            world.spawnParticle(Particle.FLASH, floor.clone().add(0, 1.5, 0), 4, 2.0, 1.5, 2.0, 0);
+            Vfx.burst(floor.clone().add(0, 1.5, 0), PHOTON, 2.4, 6);
             world.playSound(floor, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.4f, 0.45f);
             world.playSound(floor, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.2f, 0.5f);
         }
@@ -1062,13 +1026,16 @@ public final class CataclysmRodNova {
         putSeal(Math.max(0.02, shrink), Math.max(0.02f, 0.45f * (1f - (float) k)), sealSpin);
 
         Location floor = floorFocus;
-        if (phaseTick % 2 == 0) {
-            drawRing(floor, SEISMIC_RADIUS * (1.0 - k * 0.55), 48,
-                    new Particle.DustOptions(mix(EMBER, VOID, k), 1.3f), sealSpin);
-            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, floor.clone().add(0, 0.4, 0),
-                    Math.max(2, 14 - phaseTick / 2), 4.5, 0.3, 4.5, 0.01);
-            world.spawnParticle(Particle.DUST, floor, 10, 5.0, 0.4, 5.0, 0,
-                    new Particle.DustOptions(mix(CRIMSON, VOID, k), 1.2f));
+        if (phaseTick % 4 == 0) {
+            /* the scorched floor smokes and gives up its last embers */
+            ThreadLocalRandom random = ThreadLocalRandom.current();
+            for (int i = 0; i < 2; i++) {
+                double a = random.nextDouble(Math.PI * 2);
+                double r = random.nextDouble(1.0, 4.5);
+                Vfx.mist(floor.clone().add(Math.cos(a) * r, 0.4, Math.sin(a) * r), SMOKE, 1.4, new Vector(0, 1.0, 0), 20);
+            }
+            WeaponVfx.drift(floor.clone().add(0, 0.3, 0), WeaponVfx.Piece.EMBER, mix(CRIMSON, VOID, k), 2, 4.5,
+                    new Vector(0, 0.8, 0), 0.14, 18);
         }
         tickSeismicPillarFade(phaseTick, span);
 
@@ -1078,7 +1045,7 @@ public final class CataclysmRodNova {
         }
         if (phaseTick == 12) {
             world.playSound(floor, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 0.4f);
-            player.sendMessage("§8…the ground forgets.");
+            ActionBarLane.show(player, "§8…the ground forgets.");
         }
         if (phaseTick >= span && seismicEjecta.isEmpty()) {
             clearSeismic();
@@ -1162,14 +1129,6 @@ public final class CataclysmRodNova {
         }
     }
 
-    private void burstAt(Location at, Particle particle, int count, double speed) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < count; i++) {
-            Vector dir = randomUnit(random);
-            world.spawnParticle(particle, at, 0, dir.getX(), dir.getY(), dir.getZ(), speed);
-        }
-    }
-
     private void clearSeismic() {
         discard(floorSeed);
         floorSeed = null;
@@ -1198,14 +1157,6 @@ public final class CataclysmRodNova {
         }
     }
 
-    private void burst(Particle particle, int count, double speed) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < count; i++) {
-            Vector dir = randomUnit(random);
-            world.spawnParticle(particle, focus, 0, dir.getX(), dir.getY(), dir.getZ(), speed);
-        }
-    }
-
     // ------------------------------------------------------------------ pieces
 
     private final class Ejecta {
@@ -1218,6 +1169,7 @@ public final class CataclysmRodNova {
         final Quaternionf rot = new Quaternionf();
         final float spinX;
         final float spinY;
+        Location trailFrom;
         int age;
 
         Ejecta(BlockDisplay display, Location start, Vector velocity, Color glow, float size, int life) {
@@ -1230,6 +1182,7 @@ public final class CataclysmRodNova {
             ThreadLocalRandom random = ThreadLocalRandom.current();
             this.spinX = (float) random.nextDouble(-0.4, 0.4);
             this.spinY = (float) random.nextDouble(-0.35, 0.35);
+            this.trailFrom = this.at.clone();
             if (display != null) {
                 display.setTeleportDuration(1);
             }
@@ -1244,15 +1197,15 @@ public final class CataclysmRodNova {
             velocity.setY(velocity.getY() - 0.06);
             velocity.multiply(0.985);
             if (velocity.getY() < 0 && at.getY() <= focus.getY() - 0.5) {
-                world.spawnParticle(Particle.SMOKE, at, 4, 0.15, 0.05, 0.15, 0.01);
+                Vfx.mist(at, SMOKE, 0.7, new Vector(0, 0.4, 0), 12);
                 return false;
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.4f);
             display.teleport(at);
             ease(display, centered(size, rot), 1);
-            if (age % 2 == 0) {
-                world.spawnParticle(Particle.DUST, at, 1, 0.05, 0.05, 0.05, 0, new Particle.DustOptions(glow, 1.0f));
-                world.spawnParticle(Particle.FLAME, at, 1, 0.04, 0.04, 0.04, 0.005);
+            if (age % 3 == 0) {
+                Vfx.streak(trailFrom, at, glow, 0.14, 4);
+                trailFrom = at.clone();
             }
             return true;
         }
@@ -1302,21 +1255,10 @@ public final class CataclysmRodNova {
         return x * x * x * x;
     }
 
-    private void drawRing(Location center, double radius, int points, Particle.DustOptions dust, double phase) {
-        for (int i = 0; i < points; i++) {
-            double a = phase + Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * radius, 0.12, Math.sin(a) * radius),
-                    1, 0, 0, 0, 0, dust);
-        }
-    }
-
-    private void drawTiltedRing(Location center, Quaternionf orient, double radius, double lift, int points,
-                                Particle.DustOptions dust) {
-        for (int i = 0; i < points; i++) {
-            double a = Math.PI * 2 * i / points;
-            Vector3f p = orient.transform(new Vector3f((float) (Math.cos(a) * radius), (float) lift, (float) (Math.sin(a) * radius)));
-            world.spawnParticle(Particle.DUST, center.clone().add(p.x, p.y, p.z), 1, 0, 0, 0, 0, dust);
-        }
+    /** The axis the star is tilted on: its rings lie in the plane facing it. */
+    private Vector tiltNormal() {
+        Vector3f n = tilt.transform(new Vector3f(0, 1, 0));
+        return new Vector(n.x, n.y, n.z);
     }
 
     private static Transformation tiny() {

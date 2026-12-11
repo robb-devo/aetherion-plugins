@@ -1,5 +1,6 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.items.combat.ScriptedHits;
@@ -13,7 +14,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -94,6 +94,9 @@ public final class SeraphineGearListener implements Listener {
 
     private static final Color GOLD = Color.fromRGB(255, 214, 110);
     private static final Color WHITE = Color.fromRGB(255, 250, 240);
+    private static final Color CLOUD = Color.fromRGB(236, 238, 244);
+    private static final Vector UP = new Vector(0, 1, 0);
+    private static final Vector DOWN = new Vector(0, -1, 0);
 
     /* Five Strings timeline, in ticks. */
     private static final float SKY = 11f;
@@ -352,19 +355,28 @@ public final class SeraphineGearListener implements Listener {
 
         private void openClouds() {
             Location sky = anchorAt(0f, SKY + 2.4f, 0f);
-            world.spawnParticle(Particle.CLOUD, sky, 60, 2.2, 0.35, 2.2, 0.02);
-            world.spawnParticle(Particle.WHITE_ASH, sky, 30, 2.5, 0.6, 2.5, 0.01);
+            // the clouds part: a ring of light opens under them and the cloud bank rolls out to its rim
+            WeaponVfx.seal(sky.clone().add(0, -0.4, 0), DOWN, WeaponVfx.Seal.RING, WHITE, 0.4, 2.8, 16);
+            for (int i = 0; i < 5; i++) {
+                double a = i * Math.PI * 2 / 5;
+                de.aetherion.core.api.Vfx.mist(sky.clone().add(Math.cos(a) * 1.6, 0, Math.sin(a) * 1.6), CLOUD, 1.8,
+                        new Vector(Math.cos(a) * 0.04, 0, Math.sin(a) * 0.04), 30);
+            }
             world.playSound(sky, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.2f, 1.6f);
             world.playSound(sky, Sound.BLOCK_NOTE_BLOCK_HARP, SoundCategory.PLAYERS, 0.7f, semitone(3));
         }
 
         private void clouds() {
+            if (tick % 6 != 0) {
+                return;
+            }
+            // the bank keeps rolling round the opening: three slow banks of cloud a beat, each lasting three beats
             Location sky = anchorAt(0f, SKY + 2.5f, 0f);
             double angle = tick * 0.45;
-            for (int i = 0; i < 6; i++) {
-                double a = angle + i * Math.PI / 3.0;
-                Location puff = sky.clone().add(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6);
-                world.spawnParticle(Particle.CLOUD, puff, 2, 0.4, 0.15, 0.4, 0.0);
+            for (int i = 0; i < 3; i++) {
+                double a = angle + i * Math.PI * 2 / 3.0;
+                Location bank = sky.clone().add(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6);
+                de.aetherion.core.api.Vfx.mist(bank, CLOUD, 1.5, new Vector(-Math.sin(a) * 0.05, 0, Math.cos(a) * 0.05), 18);
             }
         }
 
@@ -375,7 +387,7 @@ public final class SeraphineGearListener implements Listener {
             }
             Location at = anchorAt(end.x, end.y, end.z);
             world.playSound(at, Sound.BLOCK_TRIPWIRE_ATTACH, SoundCategory.PLAYERS, 1.1f, 1.45f + f * 0.08f);
-            de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 8, Math.max(0.12, 0.12), new Particle.DustOptions(GOLD, 1.0f));
+            WeaponVfx.stamp(at, WeaponVfx.Seal.RING, GOLD, 0.28, 8);
         }
 
         /** The tell from the fight: every thread snaps straight at once, then they lift. */
@@ -434,8 +446,9 @@ public final class SeraphineGearListener implements Listener {
                 world.playSound(chest, Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 1.2f,
                         1.2f + random.nextFloat() * 0.4f);
                 world.playSound(chest, Sound.BLOCK_GLASS_HIT, SoundCategory.PLAYERS, 0.9f, 1.6f);
-                de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 6, Math.max(0.25, 0.25), new Particle.DustOptions(WHITE, 0.9f));
-                de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 4, Math.max(0.2, 0.2), new Particle.DustOptions(GOLD, 0.8f));
+                // porcelain chips off the jerked doll, a gold glint where the thread bites
+                WeaponVfx.fling(chest, WeaponVfx.Piece.SHARD, WHITE, 3, UP, 1.0, 0.16, 0.05, 0.1, 9);
+                de.aetherion.core.api.Vfx.spark(chest, GOLD, 0.5);
                 hurt(mark, damage * 0.45);
             }
         }
@@ -487,11 +500,12 @@ public final class SeraphineGearListener implements Listener {
                     continue;
                 }
                 Location at = mark.getLocation().add(0, 0.4, 0);
-                de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 36, Math.max(0.5, 0.5), Material.WHITE_GLAZED_TERRACOTTA.createBlockData());
-                de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 20, Math.max(0.5, 0.5), Material.SMOOTH_QUARTZ.createBlockData());
-                de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 24, Math.max(0.7, 0.7), new Particle.DustOptions(GOLD, 1.5f));
-                de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 18, Math.max(0.7, 0.7), new Particle.DustOptions(WHITE, 1.2f));
-                world.spawnParticle(Particle.FLASH, at, 1, 0, 0, 0, 0);
+                // dropped porcelain: it shatters, the shards fly, a gold ring runs over the floor where it broke
+                de.aetherion.core.api.Vfx.chips(at, Material.WHITE_GLAZED_TERRACOTTA.createBlockData(), 8, 0.9);
+                de.aetherion.core.api.Vfx.chips(at, Material.SMOOTH_QUARTZ.createBlockData(), 4, 0.7);
+                WeaponVfx.fling(at, WeaponVfx.Piece.SHARD, WHITE, 8, UP, 0.9, 0.3, 0.06, 0.16, 14);
+                WeaponVfx.shock(mark.getLocation().add(0, 0.06, 0), UP, GOLD, 0.2, 1.7, 9);
+                de.aetherion.core.api.Vfx.burst(at, WHITE, 1.4, 6);
                 world.playSound(at, Sound.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.2f, 0.6f);
                 world.playSound(at, Sound.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, 1.0f, 0.9f);
                 world.playSound(at, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 1.0f, 0.7f);
@@ -505,7 +519,9 @@ public final class SeraphineGearListener implements Listener {
                 tip[f].y += 8f;
             }
             placeFingers(1f, 18);
-            de.aetherion.core.api.Vfx.puff(anchorAt(0f, SKY + 2.4f, 0f), Particle.CLOUD, 40, Math.max(2.0, 2.0), null);
+            Location sky = anchorAt(0f, SKY + 2.4f, 0f);
+            WeaponVfx.seal(sky.clone().add(0, -0.4, 0), DOWN, WeaponVfx.Seal.RING, WHITE, 2.8, 0.3, 14);
+            de.aetherion.core.api.Vfx.mist(sky, CLOUD, 3.0, new Vector(0, 0.02, 0), 24);
         }
 
         /* ------------------------------------------------------------ drawing */
@@ -661,8 +677,8 @@ public final class SeraphineGearListener implements Listener {
         if (count < STITCH_HITS) {
             stitchCount.put(playerId, count);
             ActionBarLane.show(player, Component.text("§6✦ §fStitch §6" + "●".repeat(count) + "§8" + "○".repeat(STITCH_HITS - count)));
-            victim.getWorld().spawnParticle(Particle.DUST, living.getLocation().add(0, living.getHeight() * 0.6, 0),
-                    3, 0.15, 0.2, 0.15, 0, new Particle.DustOptions(GOLD, 0.7f));
+            WeaponVfx.stamp(living.getLocation().add(0, living.getHeight() * 0.6, 0), WeaponVfx.Seal.RING, GOLD,
+                    0.16 + count * 0.05, 8);
             return;
         }
         stitchCount.put(playerId, 0);
@@ -696,17 +712,14 @@ public final class SeraphineGearListener implements Listener {
                     .add(look.clone().multiply(depth))
                     .add(0, height * (0.85 - 0.55 * t), 0));
         }
-        Particle.DustOptions gold = new Particle.DustOptions(GOLD, 0.8f);
+        // the seam: six lengths of gold thread, sewn one after the other, a glint where the needle goes in and out
         for (int i = 0; i + 1 < points.size(); i++) {
             Location a = points.get(i);
-            Vector step = points.get(i + 1).toVector().subtract(a.toVector());
-            int n = Math.max(3, (int) (step.length() * 8));
-            for (int k = 0; k <= n; k++) {
-                world.spawnParticle(Particle.DUST, a.clone().add(step.clone().multiply(k / (double) n)), 1, 0, 0, 0, 0, gold);
-            }
+            Location b = points.get(i + 1);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> WeaponVfx.trail(a, b, GOLD, 0.07, 14), i / 2);
         }
-        world.spawnParticle(Particle.END_ROD, points.getFirst(), 2, 0.02, 0.02, 0.02, 0.01);
-        world.spawnParticle(Particle.END_ROD, points.getLast(), 2, 0.02, 0.02, 0.02, 0.01);
+        de.aetherion.core.api.Vfx.spark(points.getFirst(), WHITE, 0.35);
+        de.aetherion.core.api.Vfx.spark(points.getLast(), WHITE, 0.35);
         chime(world, base.clone().add(0, height * 0.6, 0), nextNote(player), 1.0f);
 
         // A beat later the thread is pulled tight: the seam flashes and bites.
@@ -714,10 +727,12 @@ public final class SeraphineGearListener implements Listener {
             if (!victim.isValid() || victim.isDead()) {
                 return;
             }
-            Particle.DustTransition flash = new Particle.DustTransition(GOLD, WHITE, 1.1f);
-            for (Location p : points) {
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, p, 3, 0.05, 0.05, 0.05, 0, flash);
+            // pulled tight: the seam flashes white along its whole length and the cut opens across it
+            for (int i = 0; i + 1 < points.size(); i++) {
+                WeaponVfx.trail(points.get(i), points.get(i + 1), WHITE, 0.12, 6);
             }
+            Location mid = points.get(points.size() / 2);
+            WeaponVfx.gash(mid, GOLD, Math.max(1.0, victim.getHeight() * 0.9), 35f, 9);
             Location at = victim.getLocation();
             world.playSound(at, Sound.BLOCK_TRIPWIRE_DETACH, SoundCategory.PLAYERS, 0.8f, 1.8f);
             world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.PLAYERS, 1.0f, 1.5f);
@@ -776,7 +791,7 @@ public final class SeraphineGearListener implements Listener {
         world.playSound(at, Sound.BLOCK_TRIPWIRE_CLICK_ON, SoundCategory.PLAYERS, 0.9f, 1.4f);
         world.playSound(at, Sound.ITEM_CROSSBOW_LOADING_END, SoundCategory.PLAYERS, 0.6f, 1.6f);
         chime(world, at, LULLABY[0], 0.7f);
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1.4, 0), Particle.DUST, 10, Math.max(0.2, 0.2), new Particle.DustOptions(GOLD, 0.9f));
+        WeaponVfx.stamp(at.clone().add(0, 1.4, 0), WeaponVfx.Seal.RING, GOLD, 0.35, 10);
     }
 
     private boolean wearingFullSet(Player player) {

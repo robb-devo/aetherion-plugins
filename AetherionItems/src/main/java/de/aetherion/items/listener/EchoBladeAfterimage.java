@@ -1,11 +1,12 @@
 package de.aetherion.items.listener;
 
+import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.hud.WeaponVfx;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -37,15 +38,17 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * It draws back while a faint crescent pre-draws the cut it is about to make and a lock ring tightens on the target.
  * Then it swings: each frame leaves a fading ghost of the blade behind it and a violet trail along the edge, and as
  * it passes through the target the cut flashes as a white crescent, the delayed hit lands, and the echo dissolves into
- * soul wisps. Successive echoes alternate sides. Delay, 40% damage and the gate between echoes match the old echo.
+ * wisps. The echo is the blade's own model; everything around it is our display language, no particle. Successive echoes alternate sides. Delay, 40% damage and the gate between echoes match the old echo.
  */
 public final class EchoBladeAfterimage {
 
     static final int DELAY = 8;
     private static final int LINGER = 8;
-    private static final float SCALE = 1.8f;
-    /** Sword sprite half-length along its diagonal, in blocks at scale 1. */
-    private static final float HALF = 0.64f;
+    /** The echo is the Echo Blade's own model (bossforge exile_weapons.py), a little under its size in the hand. */
+    private static final float SCALE = 0.95f;
+    /** In the model, at scale 1: how far the grip sits under the model's middle, and grip to tip, in blocks. */
+    private static final float GRIP_DROP = 12f / 16f;
+    private static final float TIP_LENGTH = 35.5f / 16f;
     private static final double WIND_FROM = Math.toRadians(75.0);
     private static final double WIND_TO = Math.toRadians(50.0);
     private static final double[] SWING = {Math.toRadians(130.0), Math.toRadians(205.0), Math.toRadians(265.0)};
@@ -62,10 +65,13 @@ public final class EchoBladeAfterimage {
     private static final Display.Brightness DIM = new Display.Brightness(8, 8);
     private static final BlockData CUT = Material.WHITE_CONCRETE.createBlockData();
 
-    /** Local sprite axes of a sword in {@link ItemDisplay.ItemDisplayTransform#NONE}: tip diagonal, cross, face. */
-    private static final Vector3f SPRITE_TIP = new Vector3f(1f, 1f, 0f).normalize();
-    private static final Vector3f SPRITE_CROSS = new Vector3f(-1f, 1f, 0f).normalize();
-    private static final Vector3f SPRITE_FACE = new Vector3f(0f, 0f, 1f);
+    /**
+     * Local axes of the blade's model in {@link ItemDisplay.ItemDisplayTransform#NONE}: built upright (tip +y), its
+     * cutting side to -x, flat along z.
+     */
+    private static final Vector3f MODEL_TIP = new Vector3f(0f, 1f, 0f);
+    private static final Vector3f MODEL_CROSS = new Vector3f(-1f, 0f, 0f);
+    private static final Vector3f MODEL_FACE = new Vector3f(0f, 0f, 1f);
 
     private static final List<Display> LIVE = new CopyOnWriteArrayList<>();
     private static final Map<UUID, Boolean> FLIP = new ConcurrentHashMap<>();
@@ -125,7 +131,9 @@ public final class EchoBladeAfterimage {
 
     private void start() {
         chest = victim.getLocation().add(0, victim.getHeight() * 0.55, 0);
-        world.spawnParticle(Particle.ENCHANTED_HIT, chest, 6, 0.2, 0.25, 0.2, 0.05);
+        // struck crystal: a ring off the wound and a glint
+        WeaponVfx.stamp(chest, WeaponVfx.Seal.RING, GHOST, 0.35, 8);
+        Vfx.spark(chest, PALE, 0.5);
         world.playSound(chest, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.55f, 1.8f);
         blade = spawnBlade(LIT, GHOST);
         if (blade != null) {
@@ -178,24 +186,18 @@ public final class EchoBladeAfterimage {
         float grow = (float) Math.min(1.0, tick / 3.0);
         easeItem(blade, pose(angle, SCALE * grow), 1);
 
-        Particle.DustOptions faint = new Particle.DustOptions(DEEP, 0.5f);
-        double reach = tipReach() * 0.95;
-        int points = 16;
-        int shown = (int) Math.ceil(points * t);
-        for (int i = 0; i < shown; i++) {
-            double a = CUT_FROM + (CUT_TO - CUT_FROM) * i / (points - 1);
-            world.spawnParticle(Particle.DUST, onArc(pivot, a, reach), 1, 0, 0, 0, 0, faint);
-        }
-        if (tick % 2 == 1) {
-            double r = 1.1 - 0.6 * t + victim.getWidth() * 0.3;
-            Particle.DustOptions lock = new Particle.DustOptions(GHOST, 0.7f);
-            for (int i = 0; i < 12; i++) {
-                double a = Math.PI * 2 * i / 12 + tick * 0.3;
-                world.spawnParticle(Particle.DUST, chest.clone().add(Math.cos(a) * r, -0.1, Math.sin(a) * r), 1,
-                        0, 0, 0, 0, lock);
+        if (tick == 1) {
+            // the cut it is about to make, pre-drawn faint along its arc, and a lock ring closing on the foe
+            double reach = tipReach() * 0.95;
+            int pieces = 6;
+            for (int i = 0; i < pieces; i++) {
+                double a0 = CUT_FROM + (CUT_TO - CUT_FROM) * i / pieces;
+                double a1 = CUT_FROM + (CUT_TO - CUT_FROM) * (i + 1) / pieces;
+                WeaponVfx.trail(onArc(pivot, a0, reach), onArc(pivot, a1, reach), DEEP, 0.07, 7);
             }
+            double r = 1.1 + victim.getWidth() * 0.3;
+            WeaponVfx.seal(chest.clone().add(0, -0.1, 0), up, WeaponVfx.Seal.RING, GHOST, r, r * 0.45, 6);
         }
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, onArc(pivot, angle, tipReach()), 1, 0.03, 0.03, 0.03, 0.0);
         if (tick == 1) {
             world.playSound(chest, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.6f, 1.5f);
         }
@@ -232,19 +234,14 @@ public final class EchoBladeAfterimage {
     /** Violet edge trail between two swing angles: brightest at the edge, fainter toward the hilt. */
     private void trail(Location pivot, double from, double to) {
         double reach = tipReach();
-        Particle.DustOptions edge = new Particle.DustOptions(PALE, 1.0f);
-        Particle.DustOptions body = new Particle.DustOptions(GHOST, 0.8f);
-        Particle.DustOptions inner = new Particle.DustOptions(DEEP, 0.6f);
-        int steps = Math.max(4, (int) (Math.abs(to - from) / Math.toRadians(6.0)));
-        for (int i = 0; i <= steps; i++) {
-            double a = from + (to - from) * i / steps;
-            world.spawnParticle(Particle.DUST, onArc(pivot, a, reach * 0.97), 1, 0, 0, 0, 0, edge);
-            world.spawnParticle(Particle.DUST, onArc(pivot, a, reach * 0.78), 1, 0, 0, 0, 0, body);
-            if (i % 2 == 0) {
-                world.spawnParticle(Particle.DUST, onArc(pivot, a, reach * 0.58), 1, 0, 0, 0, 0, inner);
-            }
+        // the edge's ribbon over this frame's arc, in short lengths so it bends with the swing
+        int steps = Math.max(2, (int) Math.ceil(Math.abs(to - from) / Math.toRadians(25.0)));
+        for (int i = 0; i < steps; i++) {
+            double a0 = from + (to - from) * i / steps;
+            double a1 = from + (to - from) * (i + 1) / steps;
+            WeaponVfx.trail(onArc(pivot, a0, reach * 0.97), onArc(pivot, a1, reach * 0.97), PALE, 0.1, 6);
+            WeaponVfx.trail(onArc(pivot, a0, reach * 0.75), onArc(pivot, a1, reach * 0.75), GHOST, 0.22, 5);
         }
-        world.spawnParticle(Particle.SOUL, onArc(pivot, to, reach * 0.9), 1, 0.05, 0.05, 0.05, 0.01);
     }
 
     /** The delayed hit: crescent flash across the target, crystal ring, damage through ScriptedHits. */
@@ -266,14 +263,12 @@ public final class EchoBladeAfterimage {
         boolean alive = victim.isValid() && !victim.isDead();
         Location at = chest.clone();
         Vector down = up.clone().multiply(-1);
-        world.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.ENCHANTED_HIT, at, 14, 0.3, 0.35, 0.3, 0.25);
-        world.spawnParticle(Particle.SOUL_FIRE_FLAME, at, 8, 0.2, 0.25, 0.2, 0.06);
-        world.spawnParticle(Particle.DUST, at, 10, 0.3, 0.35, 0.3, 0, new Particle.DustOptions(PALE, 1.3f));
-        for (int i = 0; i < 4; i++) {
-            Vector dir = down.clone().add(side.clone().multiply(-0.4 + i * 0.25)).normalize();
-            world.spawnParticle(Particle.END_ROD, at, 0, dir.getX(), dir.getY(), dir.getZ(), 0.18);
-        }
+        // the cut and the crystal ring it rings, splinters of the echo thrown down through the foe
+        WeaponVfx.gash(at, PALE, Math.max(1.3, victim.getHeight() * 0.95), side.getX() * side.getZ() >= 0 ? 38f : -38f, 9);
+        WeaponVfx.stamp(at, WeaponVfx.Seal.RING, GHOST, 0.55, 9);
+        Vfx.spark(at, PALE, 0.8);
+        WeaponVfx.fling(at, WeaponVfx.Piece.SHARD, GHOST, 5, down.clone().add(side.clone().multiply(-0.4)), 0.5, 0.26,
+                0.04, 0.12, 10);
 
         float volume = alive ? 1.0f : 0.5f;
         world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f * volume, 1.45f);
@@ -324,10 +319,11 @@ public final class EchoBladeAfterimage {
                 ease(crescent.get(i), cutTile(CUT_FROM + step * (i + 0.5), reach, length * 1.1f, 0.001f), 5);
             }
         }
-        if (t <= 5) {
-            world.spawnParticle(Particle.SOUL, chest.clone().add(0, 0.2 * t, 0), 1, 0.25, 0.2, 0.25, 0.02);
-            world.spawnParticle(Particle.DUST, onArc(pivot, angle, tipReach() * 0.6), 1, 0.2, 0.2, 0.2, 0,
-                    new Particle.DustOptions(GHOST, 0.6f));
+        if (t == 1 || t == 3) {
+            // the echo comes apart into wisps that rise off the foe
+            WeaponVfx.drift(chest, WeaponVfx.Piece.MOTE, GHOST, 2, 0.3, new Vector(0, 0.7, 0), 0.13, 14);
+            WeaponVfx.drift(onArc(pivot, angle, tipReach() * 0.6), WeaponVfx.Piece.MOTE, DEEP, 1, 0.2,
+                    new Vector(0, 0.5, 0), 0.11, 12);
         }
         if (t == 3) {
             world.playSound(chest, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.3f, 1.9f);
@@ -366,7 +362,7 @@ public final class EchoBladeAfterimage {
     }
 
     private double tipReach() {
-        return 1.19 * SCALE;
+        return TIP_LENGTH * SCALE;
     }
 
     /** Blade direction in the cut plane; 180° points from the pivot straight through the target. */
@@ -378,17 +374,18 @@ public final class EchoBladeAfterimage {
         return pivot.clone().add(dir(a).multiply(r));
     }
 
-    /** Sword sprite laid in the cut plane, flat side to the caster, hilt at the pivot, tip along {@code a}. */
+    /** The blade's model laid in the cut plane, flat side to the caster, grip at the pivot, tip along {@code a}. */
     private Transformation pose(double a, float scale) {
         Vector d = dir(a);
         Vector3f tip = new Vector3f((float) d.getX(), (float) d.getY(), (float) d.getZ());
         Vector3f normal = new Vector3f((float) face.getX(), (float) face.getY(), (float) face.getZ());
         Vector3f cross = new Vector3f(normal).cross(tip);
         Matrix3f target = new Matrix3f(tip, cross, normal);
-        Matrix3f local = new Matrix3f(SPRITE_TIP, SPRITE_CROSS, SPRITE_FACE).transpose();
+        Matrix3f local = new Matrix3f(MODEL_TIP, MODEL_CROSS, MODEL_FACE).transpose();
         Quaternionf rot = new Quaternionf().setFromNormalized(target.mul(local));
         float s = Math.max(0.001f, scale);
-        Vector3f center = new Vector3f(tip).mul(HALF * 0.86f * SCALE);
+        // the model's middle sits above its grip: lift it along the blade so the grip is on the pivot
+        Vector3f center = new Vector3f(tip).mul(GRIP_DROP * s);
         return new Transformation(center, rot, new Vector3f(s, s, s), new Quaternionf());
     }
 
@@ -413,7 +410,7 @@ public final class EchoBladeAfterimage {
     private ItemDisplay spawnBlade(Display.Brightness brightness, Color glow) {
         try {
             ItemDisplay display = world.spawn(pivot(), ItemDisplay.class, spawned -> {
-                spawned.setItemStack(new ItemStack(Material.NETHERITE_SWORD));
+                spawned.setItemStack(echoModel());
                 spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                 spawned.setPersistent(false);
                 spawned.setBrightness(brightness);
@@ -428,6 +425,17 @@ public final class EchoBladeAfterimage {
         } catch (Throwable ignored) {
             return null;
         }
+    }
+
+    /** The Echo Blade as the echo shows it: its own model, nothing else of the item. */
+    private static ItemStack echoModel() {
+        ItemStack item = new ItemStack(Material.NETHERITE_SWORD);
+        org.bukkit.inventory.meta.ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(de.aetherion.items.item.BossWeaponLook.model("echo_blade"));
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private BlockDisplay spawnCut(Location pivot, Transformation shape) {

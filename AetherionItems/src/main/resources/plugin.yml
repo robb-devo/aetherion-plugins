@@ -33,6 +33,11 @@ commands:
     usage: /place
     permission: aetherion.dev
 
+  monsters:
+    description: Monster bodies on this server, what they cost, one of each to look at, the old look back (staff)
+    usage: /monsters [status|show <kind|all>|off|on]
+    permission: aetherion.dev
+
   aetheriontest:
     description: Gives a test Aetherion item
     permission: aetherion.dev

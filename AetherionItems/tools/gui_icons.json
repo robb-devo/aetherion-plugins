@@ -179,6 +179,12 @@
       "aetherion:item/gui/close"
     ]
   ],
+  "bell": [
+    [
+      9011,
+      "aetherion:item/weapon/vesper_bell"
+    ]
+  ],
   "black_stained_glass_pane": [
     [
       7729,
@@ -267,6 +273,12 @@
       "aetherion:item/boss/empty"
     ]
   ],
+  "breeze_rod": [
+    [
+      9014,
+      "aetherion:item/weapon/cyclone_rod"
+    ]
+  ],
   "brown_stained_glass_pane": [
     [
       7700,
@@ -295,6 +307,12 @@
     [
       7717,
       "aetherion:item/gui/craft"
+    ]
+  ],
+  "crossbow": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
     ]
   ],
   "cyan_stained_glass_pane": [
@@ -459,6 +477,12 @@
       "aetherion:item/hub/ship_fin_r"
     ]
   ],
+  "end_rod": [
+    [
+      9013,
+      "aetherion:item/weapon/cataclysm_rod"
+    ]
+  ],
   "ender_chest": [
     [
       7714,
@@ -612,6 +636,10 @@
     ]
   ],
   "iron_sword": [
+    [
+      9010,
+      "aetherion:item/weapon/seraphine_needle"
+    ],
     [
       9100,
       "aetherion:item/boss/empty"
@@ -779,6 +807,22 @@
     [
       8513,
       "aetherion:item/gui/casino_lamp_lime"
+    ]
+  ],
+  "lingering_potion": [
+    [
+      12121,
+      "aetherion:item/boss/mob_shot_orb/shot"
+    ]
+  ],
+  "mace": [
+    [
+      9008,
+      "aetherion:item/weapon/meteor_mace"
+    ],
+    [
+      9009,
+      "aetherion:item/weapon/stormcaller_maul"
     ]
   ],
   "magenta_stained_glass_pane": [
@@ -4863,6 +4907,506 @@
     [
       10182,
       "aetherion:item/exile/aetherion/pylon__obsidian"
+    ],
+    [
+      12001,
+      "aetherion:item/boss/mob_hollow_patrolman/pelvis"
+    ],
+    [
+      12002,
+      "aetherion:item/boss/mob_hollow_patrolman/torso"
+    ],
+    [
+      12003,
+      "aetherion:item/boss/mob_hollow_patrolman/head"
+    ],
+    [
+      12004,
+      "aetherion:item/boss/mob_hollow_patrolman/glow"
+    ],
+    [
+      12005,
+      "aetherion:item/boss/mob_hollow_patrolman/arm_l"
+    ],
+    [
+      12006,
+      "aetherion:item/boss/mob_hollow_patrolman/arm_r"
+    ],
+    [
+      12007,
+      "aetherion:item/boss/mob_hollow_patrolman/leg_l"
+    ],
+    [
+      12008,
+      "aetherion:item/boss/mob_hollow_patrolman/leg_r"
+    ],
+    [
+      12009,
+      "aetherion:item/boss/mob_toll_slinger/pelvis"
+    ],
+    [
+      12010,
+      "aetherion:item/boss/mob_toll_slinger/torso"
+    ],
+    [
+      12011,
+      "aetherion:item/boss/mob_toll_slinger/head"
+    ],
+    [
+      12012,
+      "aetherion:item/boss/mob_toll_slinger/glow"
+    ],
+    [
+      12013,
+      "aetherion:item/boss/mob_toll_slinger/arm_l"
+    ],
+    [
+      12014,
+      "aetherion:item/boss/mob_toll_slinger/arm_r"
+    ],
+    [
+      12015,
+      "aetherion:item/boss/mob_toll_slinger/leg_l"
+    ],
+    [
+      12016,
+      "aetherion:item/boss/mob_toll_slinger/leg_r"
+    ],
+    [
+      12017,
+      "aetherion:item/boss/mob_wall_crawler/pelvis"
+    ],
+    [
+      12018,
+      "aetherion:item/boss/mob_wall_crawler/torso"
+    ],
+    [
+      12019,
+      "aetherion:item/boss/mob_wall_crawler/head"
+    ],
+    [
+      12020,
+      "aetherion:item/boss/mob_wall_crawler/glow"
+    ],
+    [
+      12021,
+      "aetherion:item/boss/mob_wall_crawler/arm_l"
+    ],
+    [
+      12022,
+      "aetherion:item/boss/mob_wall_crawler/leg_l"
+    ],
+    [
+      12023,
+      "aetherion:item/boss/mob_wall_crawler/arm_r"
+    ],
+    [
+      12024,
+      "aetherion:item/boss/mob_wall_crawler/leg_r"
+    ],
+    [
+      12025,
+      "aetherion:item/boss/mob_lampwretch/pelvis"
+    ],
+    [
+      12026,
+      "aetherion:item/boss/mob_lampwretch/torso"
+    ],
+    [
+      12027,
+      "aetherion:item/boss/mob_lampwretch/head"
+    ],
+    [
+      12028,
+      "aetherion:item/boss/mob_lampwretch/glow"
+    ],
+    [
+      12029,
+      "aetherion:item/boss/mob_lampwretch/leg_l"
+    ],
+    [
+      12030,
+      "aetherion:item/boss/mob_lampwretch/leg_r"
+    ],
+    [
+      12031,
+      "aetherion:item/boss/mob_ash_warden/pelvis"
+    ],
+    [
+      12032,
+      "aetherion:item/boss/mob_ash_warden/torso"
+    ],
+    [
+      12033,
+      "aetherion:item/boss/mob_ash_warden/head"
+    ],
+    [
+      12034,
+      "aetherion:item/boss/mob_ash_warden/glow"
+    ],
+    [
+      12035,
+      "aetherion:item/boss/mob_ash_warden/arm_l"
+    ],
+    [
+      12036,
+      "aetherion:item/boss/mob_ash_warden/arm_r"
+    ],
+    [
+      12037,
+      "aetherion:item/boss/mob_ash_warden/leg_l"
+    ],
+    [
+      12038,
+      "aetherion:item/boss/mob_ash_warden/leg_r"
+    ],
+    [
+      12039,
+      "aetherion:item/boss/mob_ash_warden_t3/pelvis"
+    ],
+    [
+      12040,
+      "aetherion:item/boss/mob_ash_warden_t3/torso"
+    ],
+    [
+      12041,
+      "aetherion:item/boss/mob_ash_warden_t3/head"
+    ],
+    [
+      12042,
+      "aetherion:item/boss/mob_ash_warden_t3/glow"
+    ],
+    [
+      12043,
+      "aetherion:item/boss/mob_ash_warden_t3/seams"
+    ],
+    [
+      12044,
+      "aetherion:item/boss/mob_ash_warden_t3/arm_l"
+    ],
+    [
+      12045,
+      "aetherion:item/boss/mob_ash_warden_t3/arm_r"
+    ],
+    [
+      12046,
+      "aetherion:item/boss/mob_ash_warden_t3/leg_l"
+    ],
+    [
+      12047,
+      "aetherion:item/boss/mob_ash_warden_t3/leg_r"
+    ],
+    [
+      12048,
+      "aetherion:item/boss/mob_veil_choir/pelvis"
+    ],
+    [
+      12049,
+      "aetherion:item/boss/mob_veil_choir/torso"
+    ],
+    [
+      12050,
+      "aetherion:item/boss/mob_veil_choir/head"
+    ],
+    [
+      12051,
+      "aetherion:item/boss/mob_veil_choir/glow"
+    ],
+    [
+      12052,
+      "aetherion:item/boss/mob_veil_choir/arm_l"
+    ],
+    [
+      12053,
+      "aetherion:item/boss/mob_veil_choir/arm_r"
+    ],
+    [
+      12054,
+      "aetherion:item/boss/mob_veil_choir/tail1"
+    ],
+    [
+      12055,
+      "aetherion:item/boss/mob_veil_choir/tail2"
+    ],
+    [
+      12056,
+      "aetherion:item/boss/mob_crypt_sexton/pelvis"
+    ],
+    [
+      12057,
+      "aetherion:item/boss/mob_crypt_sexton/torso"
+    ],
+    [
+      12058,
+      "aetherion:item/boss/mob_crypt_sexton/head"
+    ],
+    [
+      12059,
+      "aetherion:item/boss/mob_crypt_sexton/glow"
+    ],
+    [
+      12060,
+      "aetherion:item/boss/mob_crypt_sexton/lamp"
+    ],
+    [
+      12061,
+      "aetherion:item/boss/mob_crypt_sexton/arm_l"
+    ],
+    [
+      12062,
+      "aetherion:item/boss/mob_crypt_sexton/arm_r"
+    ],
+    [
+      12063,
+      "aetherion:item/boss/mob_crypt_sexton/leg_l"
+    ],
+    [
+      12064,
+      "aetherion:item/boss/mob_crypt_sexton/leg_r"
+    ],
+    [
+      12065,
+      "aetherion:item/boss/mob_bone_reliquary/pelvis"
+    ],
+    [
+      12066,
+      "aetherion:item/boss/mob_bone_reliquary/torso"
+    ],
+    [
+      12067,
+      "aetherion:item/boss/mob_bone_reliquary/head"
+    ],
+    [
+      12068,
+      "aetherion:item/boss/mob_bone_reliquary/glow"
+    ],
+    [
+      12069,
+      "aetherion:item/boss/mob_bone_reliquary/arm_l"
+    ],
+    [
+      12070,
+      "aetherion:item/boss/mob_bone_reliquary/arm_r"
+    ],
+    [
+      12071,
+      "aetherion:item/boss/mob_bone_reliquary/tail1"
+    ],
+    [
+      12072,
+      "aetherion:item/boss/mob_lost_collier/pelvis"
+    ],
+    [
+      12073,
+      "aetherion:item/boss/mob_lost_collier/torso"
+    ],
+    [
+      12074,
+      "aetherion:item/boss/mob_lost_collier/head"
+    ],
+    [
+      12075,
+      "aetherion:item/boss/mob_lost_collier/glow"
+    ],
+    [
+      12076,
+      "aetherion:item/boss/mob_lost_collier/arm_l"
+    ],
+    [
+      12077,
+      "aetherion:item/boss/mob_lost_collier/arm_r"
+    ],
+    [
+      12078,
+      "aetherion:item/boss/mob_lost_collier/leg_l"
+    ],
+    [
+      12079,
+      "aetherion:item/boss/mob_lost_collier/leg_r"
+    ],
+    [
+      12080,
+      "aetherion:item/boss/mob_slag_tosser/pelvis"
+    ],
+    [
+      12081,
+      "aetherion:item/boss/mob_slag_tosser/torso"
+    ],
+    [
+      12082,
+      "aetherion:item/boss/mob_slag_tosser/head"
+    ],
+    [
+      12083,
+      "aetherion:item/boss/mob_slag_tosser/glow"
+    ],
+    [
+      12084,
+      "aetherion:item/boss/mob_slag_tosser/slag"
+    ],
+    [
+      12085,
+      "aetherion:item/boss/mob_slag_tosser/arm_l"
+    ],
+    [
+      12086,
+      "aetherion:item/boss/mob_slag_tosser/arm_r"
+    ],
+    [
+      12087,
+      "aetherion:item/boss/mob_slag_tosser/leg_l"
+    ],
+    [
+      12088,
+      "aetherion:item/boss/mob_slag_tosser/leg_r"
+    ],
+    [
+      12089,
+      "aetherion:item/boss/mob_dock_dredger/pelvis"
+    ],
+    [
+      12090,
+      "aetherion:item/boss/mob_dock_dredger/torso"
+    ],
+    [
+      12091,
+      "aetherion:item/boss/mob_dock_dredger/head"
+    ],
+    [
+      12092,
+      "aetherion:item/boss/mob_dock_dredger/glow"
+    ],
+    [
+      12093,
+      "aetherion:item/boss/mob_dock_dredger/arm_l"
+    ],
+    [
+      12094,
+      "aetherion:item/boss/mob_dock_dredger/arm_r"
+    ],
+    [
+      12095,
+      "aetherion:item/boss/mob_dock_dredger/leg_l"
+    ],
+    [
+      12096,
+      "aetherion:item/boss/mob_dock_dredger/leg_r"
+    ],
+    [
+      12097,
+      "aetherion:item/boss/mob_dock_dredger_deep/pelvis"
+    ],
+    [
+      12098,
+      "aetherion:item/boss/mob_dock_dredger_deep/torso"
+    ],
+    [
+      12099,
+      "aetherion:item/boss/mob_dock_dredger_deep/head"
+    ],
+    [
+      12100,
+      "aetherion:item/boss/mob_dock_dredger_deep/glow"
+    ],
+    [
+      12101,
+      "aetherion:item/boss/mob_dock_dredger_deep/arm_l"
+    ],
+    [
+      12102,
+      "aetherion:item/boss/mob_dock_dredger_deep/arm_r"
+    ],
+    [
+      12103,
+      "aetherion:item/boss/mob_dock_dredger_deep/leg_l"
+    ],
+    [
+      12104,
+      "aetherion:item/boss/mob_dock_dredger_deep/leg_r"
+    ],
+    [
+      12105,
+      "aetherion:item/boss/mob_current_wretch/pelvis"
+    ],
+    [
+      12106,
+      "aetherion:item/boss/mob_current_wretch/torso"
+    ],
+    [
+      12107,
+      "aetherion:item/boss/mob_current_wretch/head"
+    ],
+    [
+      12108,
+      "aetherion:item/boss/mob_current_wretch/glow"
+    ],
+    [
+      12109,
+      "aetherion:item/boss/mob_current_wretch/tail1"
+    ],
+    [
+      12110,
+      "aetherion:item/boss/mob_current_wretch/tail2"
+    ],
+    [
+      12111,
+      "aetherion:item/boss/mob_restless_sleeper/pelvis"
+    ],
+    [
+      12112,
+      "aetherion:item/boss/mob_restless_sleeper/torso"
+    ],
+    [
+      12113,
+      "aetherion:item/boss/mob_restless_sleeper/head"
+    ],
+    [
+      12114,
+      "aetherion:item/boss/mob_restless_sleeper/glow"
+    ],
+    [
+      12115,
+      "aetherion:item/boss/mob_restless_sleeper/arm_l"
+    ],
+    [
+      12116,
+      "aetherion:item/boss/mob_restless_sleeper/arm_r"
+    ],
+    [
+      12117,
+      "aetherion:item/boss/mob_restless_sleeper/flame"
+    ],
+    [
+      12118,
+      "aetherion:item/boss/mob_restless_sleeper/tail1"
+    ],
+    [
+      12119,
+      "aetherion:item/boss/mob_restless_sleeper/tail2"
+    ],
+    [
+      12120,
+      "aetherion:item/boss/mob_shot_stone/shot"
+    ],
+    [
+      12121,
+      "aetherion:item/boss/mob_shot_orb/shot"
+    ],
+    [
+      12122,
+      "aetherion:item/boss/mob_shot_bone/shot"
+    ],
+    [
+      12123,
+      "aetherion:item/boss/mob_shot_slag/shot"
+    ],
+    [
+      12124,
+      "aetherion:item/boss/mob_shot_spike/shot"
+    ],
+    [
+      12125,
+      "aetherion:item/boss/mob_shot_lure/shot"
     ]
   ],
   "nautilus_shell": [
@@ -5073,6 +5617,66 @@
     [
       8952,
       "aetherion:item/story/road/lamp_fallen"
+    ],
+    [
+      8953,
+      "aetherion:item/story/gates/crater_portcullis"
+    ],
+    [
+      8954,
+      "aetherion:item/story/gates/obs_grille"
+    ],
+    [
+      8955,
+      "aetherion:item/story/gates/theater_a_low"
+    ],
+    [
+      8956,
+      "aetherion:item/story/gates/theater_a_up"
+    ],
+    [
+      8957,
+      "aetherion:item/story/gates/theater_b_low"
+    ],
+    [
+      8958,
+      "aetherion:item/story/gates/theater_b_up"
+    ],
+    [
+      8959,
+      "aetherion:item/story/gates/theater_crown_a"
+    ],
+    [
+      8960,
+      "aetherion:item/story/gates/theater_crown_b"
+    ],
+    [
+      8961,
+      "aetherion:item/story/gatework/obs_door_a"
+    ],
+    [
+      8962,
+      "aetherion:item/story/gatework/obs_door_b"
+    ],
+    [
+      8963,
+      "aetherion:item/story/gatework/garden_a_low"
+    ],
+    [
+      8964,
+      "aetherion:item/story/gatework/garden_a_up"
+    ],
+    [
+      8965,
+      "aetherion:item/story/gatework/garden_b_low"
+    ],
+    [
+      8966,
+      "aetherion:item/story/gatework/garden_b_up"
+    ],
+    [
+      8967,
+      "aetherion:item/story/gatework/garden_crown"
     ]
   ],
   "nether_star": [
@@ -5085,6 +5689,10 @@
     [
       9005,
       "aetherion:item/weapon/parity_gauntlets"
+    ],
+    [
+      9017,
+      "aetherion:item/weapon/world_splitter"
     ]
   ],
   "netherite_pickaxe": [
@@ -5107,6 +5715,18 @@
     [
       9004,
       "aetherion:item/weapon/gravwell_cleaver"
+    ],
+    [
+      9012,
+      "aetherion:item/weapon/helios_solstice"
+    ],
+    [
+      9015,
+      "aetherion:item/weapon/echo_blade"
+    ],
+    [
+      9016,
+      "aetherion:item/weapon/worldbite"
     ],
     [
       9100,
@@ -11699,6 +12319,12 @@
       "aetherion:item/mob/rat_run"
     ]
   ],
+  "potion": [
+    [
+      9100,
+      "aetherion:item/boss/empty"
+    ]
+  ],
   "purple_stained_glass_pane": [
     [
       7700,
@@ -11721,6 +12347,12 @@
     [
       8512,
       "aetherion:item/gui/casino_lamp_red"
+    ]
+  ],
+  "splash_potion": [
+    [
+      12121,
+      "aetherion:item/boss/mob_shot_orb/shot"
     ]
   ],
   "string": [

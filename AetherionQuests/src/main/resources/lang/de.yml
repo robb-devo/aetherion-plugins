@@ -2073,12 +2073,23 @@ talk:
   exile_usher:
     desk:
       open: "Karten? Karten hat keiner mehr."
+      open2: "Karten? Karten hat keiner mehr. Frag mich, wie's geht, oder ich mach dir das Gitter auf."
       how:
         label: "Was soll ich tun?"
         echo: "Was muss ich hier tun?"
         lines:
           - "Drinnen warten die Statisten noch auf den Vorhang. Schick sie weg. Einer hat die Phiole in der Tasche."
           - "Dann die Spieluhr auf Elins Bühne. Phiole halten, Rechtsklick. Die Vorstellung beginnt."
+      how2:
+        lines:
+          - "Das Gitter hinter mir führt in den Saal. Rechtsklick drauf, oder frag mich, dann mach ich's dir auf."
+          - "Drinnen warten die Statisten noch auf den Vorhang. Leg sie um. Einer lässt eine Phiole fallen."
+          - "Bring die Phiole zur Spieluhr hinten auf Elins Bühne. In die Hand nehmen, Rechtsklick. Dann spielt Seraphine."
+      letin:
+        label: "Lass mich rein."
+        echo: "Machst du mir das Gitter auf?"
+        lines:
+          - "Natürlich. Hier entlang. Pass auf die Fäden auf."
       playing:
         label: "Was wird gespielt?"
         echo: "Was wird heute gespielt?"

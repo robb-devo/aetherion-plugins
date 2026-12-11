@@ -1426,12 +1426,19 @@ final class SkullKit extends RiteKit {
             }
             BossBody body = BossBody.dress(instance.getPlugin(), minion, "skuldugery");
             if (body == null) {
+                BossBody.forget(minion);
+                minion.setInvisible(false);
                 continue;       // no modelled bodies on this server: it stays the mob it is
             }
             Guard guard = new Guard(minion, body);
             guards.put(minion.getUniqueId(), guard);
             stage.play(guard);
         }
+    }
+
+    @Override
+    public boolean dressesMinions() {
+        return de.aetherion.bossengine.body.BossBodies.has("skuldugery");
     }
 
     /** Raised this tick: it is taken into the guard before anybody has seen the skeleton it is. */

@@ -167,8 +167,18 @@ public final class BossBarsDe {
         add("&6The way up is open. &eClimb to the reliquary.", "&6Der Weg nach oben ist offen. &eSteig zum Reliquiar hinauf.");
         add("&6Your starseed waits another &f30s&6.", "&6Deine Sternensaat wartet noch &f30s&6.");
         add("&6Right-click: &fopen your starseed", "&6Rechtsklick: &fdeine Sternensaat öffnen");
+        // what each Helios move asks of you (HeliosScript.MOVE_HINT)
+        add("&eSun portals &8· &7step out of the amber lane", "&eSonnenportale &8· &7raus aus der Bernsteinbahn");
+        add("&6Plasma rings &8· &7amber: jump · cyan: sneak · or run through the gap",
+                "&6Plasmaringe &8· &7Bernstein: springen · Cyan: schleichen · oder durch die Lücke");
+        add("&cSolar flares &8· &7leave the circle before it fills", "&cSonneneruptionen &8· &7raus aus dem Kreis, bevor er voll ist");
+        add("&fSolar wind &8· &7stand behind a gold pylon", "&fSonnenwind &8· &7hinter einen goldenen Pfeiler stellen");
+        add("&6Meteor rain &8· &7leave the red rings", "&6Meteorregen &8· &7raus aus den roten Ringen");
+        add("&dLight cage &8· &7slip out through a face · bars: amber jump, cyan sneak",
+                "&dLichtkäfig &8· &7durch eine Seite raus · Balken: Bernstein springen, Cyan schleichen");
+        add("&cSeismic bomb &8· &7jump when the wave reaches you", "&cSeismische Bombe &8· &7springen, wenn die Welle dich erreicht");
         // big titles of the fights
-        add("&6&lDER HEROLD", "&6&lDER HEROLD");
+        add("&6&lTHE HERALD", "&6&lDER HEROLD");
         add("&7Warden of the dying star", "&7Wächter des sterbenden Sterns");
         add("&c&lHELIOS", "&c&lHELIOS");
         add("&7Requiem of a dying star", "&7Requiem eines sterbenden Sterns");
