@@ -13,12 +13,11 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Search catalog + pristine icon cache for the DEV menu.
+ * Search catalogue and pristine icon cache for the DEV menu.
  *
- * <p>The catalog is harvested by rendering every shelf (see {@link DevMenu#harvestIndex}), so
- * anything a page can show is findable — no second registry to keep in sync. Icons are cached
- * undecorated per action: favorites / recents / search results render a decorated clone, and a
- * click on a decorated clone gives the pristine item, never the one with the extra lore.
+ * <p>The catalogue is harvested by rendering every page (see {@link DevMenu#harvestIndex}), so anything a page can
+ * show is findable, with no second registry to keep in sync. Icons are cached undecorated per action: pins and search
+ * results show a decorated clone, and a click on one gives the pristine item, never the one with the extra lore.
  */
 final class DevIndex {
 
@@ -36,13 +35,13 @@ final class DevIndex {
     private DevIndex() {
     }
 
-    /** Navigation / picker / per-target actions: never indexed, pinned or recorded. */
+    /** Navigation, picker and per-target actions: never indexed or pinned. */
     static boolean isChrome(String action) {
         if (action == null || action.isBlank()) {
             return true;
         }
-        return action.equals("close") || action.equals("back") || action.equals("root") || action.equals("noop")
-                || action.equals("search") || action.equals("give-page") || action.equals("recents:clear")
+        return action.equals("exit") || action.equals("journal") || action.equals("back") || action.equals("root")
+                || action.equals("noop") || action.equals("search") || action.equals("give-page")
                 || action.equals("lab-info") || action.equals("lab-well") || action.equals("rank-sync")
                 || action.equals("confirm-yes") || action.equals("confirm-no")
                 || action.startsWith("pageidx:") || action.startsWith("searchidx:")
@@ -54,20 +53,6 @@ final class DevIndex {
     /** Pinnable to the dashboard: anything real that is not a danger-gated action. */
     static boolean isPinnable(String action) {
         return !isChrome(action) && !action.startsWith("confirm:") && !action.startsWith("testbot:");
-    }
-
-    /** Gives and teleports land in ⟲ Recent; page hops don't (they would drown the row). */
-    static boolean isRecentable(String action) {
-        if (action == null) {
-            return false;
-        }
-        return action.startsWith("item:") || action.startsWith("set:") || action.startsWith("give:")
-                || action.startsWith("testgear:") || action.startsWith("ambient:") || action.startsWith("boss:")
-                || action.startsWith("npc:") || action.startsWith("sphere:") || action.startsWith("pet:")
-                || action.startsWith("farmtool:") || action.startsWith("loadout:") || action.equals("test:goto")
-                || action.startsWith("farmisle:tp:") || action.startsWith("fishisle:tp:")
-                || action.startsWith("mineisle:tp:")
-                || action.startsWith("test:spawn:");
     }
 
     static void remember(String action, ItemStack item) {
@@ -115,7 +100,7 @@ final class DevIndex {
     private static volatile long lastWarm;
 
     /**
-     * Warm the icon cache if a pinned / recent action has never been drawn this run. Throttled:
+     * Warm the icon cache if a pinned action has never been drawn this run. Throttled:
      * a pin whose plugin is offline must not trigger a full re-harvest on every dashboard open.
      */
     static void ensureIcons(DevMenu menu, Player player, List<String> actions) {

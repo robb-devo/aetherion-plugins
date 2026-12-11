@@ -16,12 +16,12 @@ import java.util.List;
 
 /**
  * Shared DEV button builders. Every tagged stack is remembered in {@link DevIndex} so the
- * dashboard can show favorites / recents with their real icons; decorated clones carry
+ * dashboard can show pins with their real icons; decorated clones carry
  * {@link #VIA} so a click resolves back to the pristine item.
  */
 final class DevItems {
 
-    /** Set on decorated clones (favorite / recent / search result). Value = where it was shown. */
+    /** Set on decorated clones (pin, search result). Value = where it was shown. */
     static final NamespacedKey VIA = AetherKeys.namespaced("aetherion", "dev_via");
 
     private DevItems() {

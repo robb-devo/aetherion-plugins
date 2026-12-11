@@ -2,11 +2,7 @@ package de.aetherion.items.menu.dev;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.FishAccess;
-import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.item.CustomItem;
-import de.aetherion.items.skill.AetherSkill;
-import de.aetherion.items.skill.SkillService;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,11 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DEV → Fishing Island: the Fishing Eldervale hub (teleports, cast, events, the line, progression).
- * Separate from {@link DevMenu.Page#FISHING}, which stays the Fishing gear shelf.
+ * DEV › World › Fishing Isle: teleports, cast, events and the line, progress. The Fishing gear lives in Items › Skill
+ * gear, skill levels in Player › Skills; nothing of theirs is repeated here.
  *
- * <p>Island-side buttons go through {@link FishAccess#devAction}; skill / gear buttons run here.
- * Every action is {@code fishisle:<group>:<verb>[:arg]}. Content stays in the inner columns.
+ * <p>Island-side buttons go through {@link FishAccess#devAction}. Every action is
+ * {@code fishisle:<group>:<verb>[:arg]}. Replies are HUD notes ({@link DevSay}).
  */
 final class FishIsleDevPages {
 
@@ -40,13 +36,8 @@ final class FishIsleDevPages {
             28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
     };
-    private static final List<AetherSkill> ELDERVALE_SKILLS = List.of(
-            AetherSkill.LAKE_SENSE, AetherSkill.STEADY_LINE, AetherSkill.TALL_TALES, AetherSkill.TIDE_READER);
 
-    private final CustomItem customItem;
-
-    FishIsleDevPages(CustomItem customItem) {
-        this.customItem = customItem;
+    FishIsleDevPages() {
     }
 
     static boolean owns(DevMenu.Page page) {
@@ -73,15 +64,13 @@ final class FishIsleDevPages {
             default -> {
             }
         }
-        inventory.setItem(45, button(Material.ARROW, "§eBack", page == DevMenu.Page.FISH_ISLE ? "back" : "page:FISH_ISLE"));
-        inventory.setItem(49, button(Material.BARRIER, "§cClose", "close"));
     }
 
     private void drawHub(Inventory inventory) {
         List<String> status = new ArrayList<>(status());
         status.add("");
-        status.add("§8Fishing Isle lives in the hub world.");
-        status.add("§8Gear shelf: Fishing Sets (page 1).");
+        status.add("§8Gear: Items › Skill gear › Fishing.");
+        status.add("§8Levels: Player › Skills.");
         inventory.setItem(4, button(Material.FISHING_ROD, "§b§lFishing Island", "page:FISH_ISLE", status.toArray(String[]::new)));
 
         inventory.setItem(10, button(Material.ENDER_PEARL, "§bTeleport: Landing", PREFIX + "tp:Landing",
@@ -93,12 +82,10 @@ final class FishIsleDevPages {
                 "§7Presets measured from the schem."));
         inventory.setItem(13, button(Material.BELL, "§eEvents & The Line", "page:FISH_ISLE_EVENTS",
                 "§7Silver Run · Eldermaw · shoal ·", "§7heat tiers · force a bite."));
-        inventory.setItem(14, button(Material.NAUTILUS_SHELL, "§aProgression & Skills", "page:FISH_ISLE_PROGRESS",
-                "§7Fishing skill levels · Eldervale loadout ·", "§7rods · Log · rank · waters · bait · resets."));
+        inventory.setItem(14, button(Material.NAUTILUS_SHELL, "§aProgress", "page:FISH_ISLE_PROGRESS",
+                "§7Trophies · Log · rank · waters · bait ·", "§7your profile."));
         inventory.setItem(15, button(Material.LODESTONE, "§6Set Landing Here", PREFIX + "landing:set",
                 "§7Writes fish-isle.landing to config.", "§7Aim the hub pad / §f/hubadmin set §7here."));
-        inventory.setItem(16, button(Material.LEATHER_CHESTPLATE, "§bFishing Sets I – V", "page:FISHING",
-                "§7The gear shelf (armor + rod per tier)."));
 
         inventory.setItem(19, button(Material.REPEATER, "§aReload Fishing Config", PREFIX + "config:reload",
                 "§7Re-reads config.yml: footprint, waters,", "§7shoal spots, bells. Player data untouched."));
@@ -165,7 +152,7 @@ final class FishIsleDevPages {
         inventory.setItem(29, button(Material.EMERALD_BLOCK, "§aPlace Whole Cast at Presets", PREFIX + "npcall:preset",
                 "§7All four NPCs at their building spots.", "§8Presets: config isle-cast.presets"));
         inventory.setItem(33, button(Material.TNT, "§cRemove Whole Cast", PREFIX + "npcall:remove",
-                "§eShift-click §7to confirm."));
+                "§7Every Fishing Isle NPC goes.", "§8Asks first."));
     }
 
     private void drawEvents(Inventory inventory) {
@@ -205,29 +192,9 @@ final class FishIsleDevPages {
     }
 
     private void drawProgress(Inventory inventory) {
-        int[] levels = {1, 20, 40, 60, 80, 100};
-        for (int i = 0; i < levels.length; i++) {
-            inventory.setItem(10 + i, button(Material.EXPERIENCE_BOTTLE, "§aFishing Skills → Lv. " + levels[i],
-                    PREFIX + "skill:level:" + levels[i], "§7Every Fishing skill, you only."));
-        }
-        List<String> loadout = new ArrayList<>();
-        loadout.add("§7Grants all slots, equips:");
-        for (AetherSkill skill : ELDERVALE_SKILLS) {
-            loadout.add("§8• §f" + skill.displayName() + " §8— §7" + skill.details());
-        }
-        inventory.setItem(16, button(Material.NAUTILUS_SHELL, "§dEquip Eldervale Angler Loadout", PREFIX + "skill:equip",
-                loadout.toArray(String[]::new)));
-
-        for (int tier = 1; tier <= 5; tier++) {
-            ItemStack rod = customItem.fishing().rod(tier);
-            String id = tier == 1 ? "fishing_rod" : "fishing_rod_" + tier;
-            if (rod != null) {
-                inventory.setItem(18 + tier, tagged(rod.clone(), "item:" + id));
-            }
-        }
-        inventory.setItem(24, button(Material.LEATHER_CHESTPLATE, "§bFishing Sets I – V", "page:FISHING",
-                "§7The gear shelf (armor + rod per tier)."));
-        inventory.setItem(25, button(Material.PLAYER_HEAD, "§6All Trophies", PREFIX + "give:trophies",
+        inventory.setItem(4, button(Material.NAUTILUS_SHELL, "§aProgress", "page:FISH_ISLE_PROGRESS",
+                "§7Your own Fishing data only.", "§8Profile wipe asks first."));
+        inventory.setItem(10, button(Material.PLAYER_HEAD, "§6All Trophies", PREFIX + "give:trophies",
                 "§7One of each species, record class,", "§7plus an Eldermaw Scale."));
 
         inventory.setItem(28, button(Material.WRITABLE_BOOK, "§9Log → Every Species", PREFIX + "log:all",
@@ -239,7 +206,7 @@ final class FishIsleDevPages {
         inventory.setItem(32, button(Material.MAP, "§7Reset Water Discovery", PREFIX + "waters:reset"));
         inventory.setItem(33, button(Material.GLOW_BERRIES, "§e+16 Every Bait", PREFIX + "bait:give"));
         inventory.setItem(34, button(Material.TNT, "§cWipe My Fishing Isle Profile", PREFIX + "profile:reset",
-                "§7Log, waters, trophies, rank, bait.", "§eShift-click §7to confirm."));
+                "§7Log, waters, trophies, rank, bait.", "§8Asks first."));
         inventory.setItem(37, button(Material.BOOK, "§7Reset Angler's Log", PREFIX + "log:reset"));
         inventory.setItem(38, button(Material.BUCKET, "§7Empty Bait Tin", PREFIX + "bait:clear"));
     }
@@ -252,11 +219,6 @@ final class FishIsleDevPages {
         boolean shift = click != null && click.isShiftClick();
         boolean right = click != null && click.isRightClick();
 
-        if (body.startsWith("skill:")) {
-            player.sendMessage(skill(player, body.substring("skill:".length())));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.3f);
-            return current;
-        }
         if (body.equals("give:trophies")) {
             for (ItemStack trophy : items("trophies").values()) {
                 give(player, trophy.clone());
@@ -282,7 +244,7 @@ final class FishIsleDevPages {
         }
         if (body.equals("npcall:remove") || body.equals("profile:reset")) {
             if (!shift) {
-                player.sendMessage("§eShift-click to confirm.");
+                DevSay.tell(player, "§eShift-click to confirm.");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.9f, 0.7f);
                 return null;
             }
@@ -296,41 +258,6 @@ final class FishIsleDevPages {
         }
         reply(player, dev(player, body));
         return leaves ? null : current;
-    }
-
-    private String skill(Player player, String verb) {
-        AetherionItems plugin = AetherionItems.getInstance();
-        SkillService skills = plugin == null ? null : plugin.getSkills();
-        if (skills == null) {
-            return "§cSkills are not loaded.";
-        }
-        if (verb.startsWith("level:")) {
-            int level;
-            try {
-                level = Integer.parseInt(verb.substring("level:".length()));
-            } catch (NumberFormatException ignored) {
-                return "§cBad level.";
-            }
-            for (AetherSkill skill : AetherSkill.values()) {
-                if (skill.category() == AetherSkill.Category.FISHING) {
-                    skills.setLevel(player, skill, level);
-                }
-            }
-            return "§aEvery Fishing skill → Lv. " + level + "§a.";
-        }
-        if (verb.equals("equip")) {
-            skills.grantAllSlots(player);
-            List<String> missed = new ArrayList<>();
-            for (AetherSkill skill : ELDERVALE_SKILLS) {
-                if (skills.slotOf(player, skill) < 0 && !skills.equip(player, skill)) {
-                    missed.add(skill.displayName());
-                }
-            }
-            return missed.isEmpty()
-                    ? "§dEldervale Angler loadout equipped §7(Lake Sense, Steady Line, Tall Tales, Tide Reader)."
-                    : "§eSlots full — could not equip: §f" + String.join(", ", missed) + " §7(/skills to swap).";
-        }
-        return "§cUnknown skill action.";
     }
 
     private static String dev(Player player, String action) {
@@ -349,9 +276,7 @@ final class FishIsleDevPages {
         if (message == null || message.isBlank()) {
             return;
         }
-        for (String line : message.split("\n")) {
-            player.sendMessage(line);
-        }
+        DevSay.tell(player, message);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
     }
 
