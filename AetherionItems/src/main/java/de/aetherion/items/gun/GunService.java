@@ -307,11 +307,11 @@ public final class GunService implements Listener {
         s.steady = 0.0;
         s.locked = false;
         s.reloadEnd = 0L;
-        s.lastRight = Long.MIN_VALUE;
+        s.lastRight = GunState.NEVER;
         s.readyAt = Math.max(s.readyAt, tick + 6);            // the draw
-        s.shotAt = Long.MIN_VALUE;
-        s.hasteAt = Long.MIN_VALUE;
-        s.checkedAt = Long.MIN_VALUE;
+        s.shotAt = GunState.NEVER;
+        s.hasteAt = GunState.NEVER;
+        s.checkedAt = GunState.NEVER;
         Location at = player.getLocation();
         s.x = at.getX();
         s.y = at.getY();
@@ -377,7 +377,7 @@ public final class GunService implements Listener {
     /* ------------------------------------------------------------------------------------------ aiming */
 
     private void aim(Player player, GunState s, long tick) {
-        boolean want = !s.reloading() && s.lastRight != Long.MIN_VALUE && tick - s.lastRight <= config.holdTicks;
+        boolean want = !s.reloading() && s.lastRight != GunState.NEVER && tick - s.lastRight <= config.holdTicks;
         if (want && !s.aiming) {
             s.aiming = true;
             s.steady = 0.0;
@@ -448,7 +448,7 @@ public final class GunService implements Listener {
 
     private void trigger(Player player, GunState s) {
         long tick = Bukkit.getCurrentTick();
-        if (s.lastTrigger == tick || tick - s.lastDrop <= 1 || !s.active) {
+        if (s.triggerBlocked(tick)) {
             return;                              // one click reaches us twice (the swing and the blow), a drop swings too
         }
         s.lastTrigger = tick;
@@ -696,7 +696,7 @@ public final class GunService implements Listener {
         s.reloadEnd = tick + config.reloadTicks;
         s.reloadFrom = s.rounds;
         s.loaded = s.rounds;
-        s.shotAt = Long.MIN_VALUE;
+        s.shotAt = GunState.NEVER;
         GunSounds.at(player.getLocation(), GunSounds.OPEN, 0.9f, GunSounds.vary(1.0));
     }
 

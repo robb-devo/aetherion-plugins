@@ -1769,6 +1769,24 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_bullet.png",
+   "ascent": 0,
+   "height": 14,
+   "chars": [
+    "\uea5f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/gun_bullet_spent.png",
+   "ascent": 0,
+   "height": 14,
+   "chars": [
+    "\uea60"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/tiny7_quest.png",
    "ascent": 0,
    "height": 7,

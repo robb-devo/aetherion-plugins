@@ -42,7 +42,7 @@ class GunHudTest {
         }
         String[] names = {"gun_hip", "gun_aim_0", "gun_aim_1", "gun_aim_2", "gun_aim_3", "gun_aim_4", "gun_aim_5",
                 "gun_cyl", "gun_rounds_1", "gun_rounds_2", "gun_rounds_3", "gun_rounds_4", "gun_rounds_5", "gun_rounds_6",
-                "gun_hit"};
+                "gun_hit", "gun_bullet", "gun_bullet_spent"};
         assertEquals(0xEA50 + names.length - 1, GunHud.LAST);
         for (int i = 0; i < names.length; i++) {
             assertEquals("aetherion:font/carrier/" + names[i] + ".png", files.get(0xEA50 + i), names[i]);
