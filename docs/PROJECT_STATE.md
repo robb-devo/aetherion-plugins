@@ -5169,3 +5169,12 @@ death swords keep their flat (no roll) and sweep out of him to the sides instead
 **Deploy:** Core (all seven), Items + Quests (six MMO), BossEngine (hub, mmo-t/r/d/c), served pack, the Exile
 world patch on mmo-c, the arena patch on mmo-r (both with the server stopped, backups first, rollback with
 `swap.py --rollback`).
+
+**LIVE 2026-12-11 01:18-01:28 CET on all seven** (round `exileroad`, from merge 35e987b8, bundle branch
+`claude/exileroad-deploy`, PC run, one scp + one ssh; nothing seen in game): all OK, no rollback, no `!!`, servers
+empty. SERVED PACK d7b8e336 -> 3b2b9227 (7 of 7 round files, nothing else changed). Core c1e76233 -> 893b853e (seven),
+Items 404b55d0 -> ff9b7780 and Quests 368b162c -> 0abaf1ef (six MMO; Items also carries PR 383's booster refusal),
+BossEngine 5e017968 -> 78bfaed1 (hub, mmo-t/r/d/c). `PROOF exile swap: 647 of 647` on mmo-c, `1245 of 1245` on mmo-r.
+Proof mmo-c: `Exile vial circles: 4 on aetherion_exile, shade chance 0.04, core chance 0.25, sure after 30`, Story
+sites 105 lamps / 594, Boss matter 782 in 7 sets. Errors only the known Essentials line. Backups
+`backups/exileroad` (65 MB), rollback `staging/exileroad/rollback.sh --all | --server <alias> | --pack`.
