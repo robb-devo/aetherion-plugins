@@ -70,7 +70,8 @@ the look needs a function change, keep it small and say so in the commit message
 
 1. **The skills page and the six trees, brutal clean.** The approved v3 layout as mocks: `mocks/v3/` (skills page,
    Mining tree, the open transition as GIF and frames; drawn by `mocks/v3.py`). What the code draws today:
-   `built/` (render_title.py output before the visual pass).
+   `client/` (the real 1.21.1 client, ui-probe run of commit 0de918c6, cropped) and `built/` (render_title.py). Seen
+   there, for example: the emblem's item sticks out of its circle (Combat's sword), "Lv 100" runs into the corner mark.
 2. **The open transition** list -> tree and back (mock `mocks/v3/open-transition.gif`): `tree_anim.py` geometry to v3
    (the emblem sits on slot (0, 5), middle GUI (16, 116)); a Java encoder in SkillArt that colours each glyph by role
    and the tick its page was sent; marked glyphs must still cover the label; `gen_carrier.WITH_ANIM = True`; check it
