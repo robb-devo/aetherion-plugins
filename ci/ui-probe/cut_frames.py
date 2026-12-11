@@ -4,10 +4,11 @@
     cut_frames.py <video> <record-start.txt> <actions.txt> <out dir>
 
 The recording runs at a fixed 60 frames a second. For every page named move_* (actions.txt: "saw page <index> <name>",
-written by drive.py a few hundredths after the probe opened it) the frames from 0.4 s before that line to 1.1 s after
-it are looked at; each one that differs from the frame before it is saved, cropped to the menu, as
-<index>_<name>/<milliseconds after the line>.png, and the first 18 of them side by side as <index>_<name>.png.
-index.txt lists what was saved.
+written by drive.py once it has read the probe's log line, which is about half a second after the page opened) the
+frames from 1.3 s before that line to 0.7 s after it are looked at; each one that differs from the frame before it is
+saved, cropped to the menu, as <index>_<name>/<milliseconds after the line>.png. <index>_<name>.png shows 18 of them
+side by side: the last frame of the page before, then what followed from the first frame in which a real part of the
+picture changed (a breathing halo alone does not count). index.txt lists what was saved and how much changed.
 """
 import os
 import re
@@ -18,7 +19,8 @@ import numpy as np
 from PIL import Image
 
 FPS = 60
-BEFORE, AFTER = 0.4, 1.1
+BEFORE, AFTER = 1.3, 0.7
+JUMP = 0.006    # share of the menu's pixels that has to change for a frame to count as the page turning
 CROP_W = 640
 SHEET = 18
 
@@ -57,8 +59,8 @@ def main():
         k += 1
         frame = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)[:, x0:x0 + CROP_W]
         t = k / FPS
-        changed = prev is None or bool(np.any(frame != prev))
-        if changed:
+        share = 1.0 if prev is None else float(np.mean(np.any(frame != prev, axis=2)))
+        if share > 0:
             for lo, hi, at, name in windows:
                 if lo <= t <= hi:
                     os.makedirs(os.path.join(out, name), exist_ok=True)
@@ -72,11 +74,10 @@ def main():
     proc.wait()
     index.close()
     for name, frames in kept.items():
-        # the page before, then the transition: one frame from before the page opened, then what followed
-        before = [f for f in frames if f[0] < -60][-1:]
-        after = [f for f in frames if f[0] >= -60]
-        picks = (before + after)[:SHEET]
-        tiles = [Image.open(file).resize((CROP_W // 2, h // 2), Image.NEAREST) for _ms, file in picks]
+        # the page before, then the transition: the frame before the first real change, then what followed
+        turn = next((i for i, f in enumerate(frames) if i > 0 and f[2] >= JUMP), 1)
+        picks = frames[max(0, turn - 1):][:SHEET]
+        tiles = [Image.open(f[1]).resize((CROP_W // 2, h // 2), Image.NEAREST) for f in picks]
         cols = 6
         rows = (len(tiles) + cols - 1) // cols
         sheet = Image.new('RGB', (cols * (CROP_W // 2), rows * (h // 2)), (20, 20, 22))
