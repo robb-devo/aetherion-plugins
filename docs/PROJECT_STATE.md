@@ -5263,3 +5263,37 @@ no BossEngine: their monsters keep the old look), `Boss bodies: 38 modelled`, `B
 Essentials version line (mmo-c/r/d). Backup `backups/monsterforge` (55 MB), rollback
 `staging/monsterforge/rollback.sh --all|--server <alias>|--pack` (the pack only with or after the backends). Not
 seen in a client yet.
+
+## The monsters, told apart (2026-12-11 afternoon, cloud session, branch `claude/monster-distinct`)
+
+Robb after his first look at the monster bodies (2026-12-11 13:56 CET): "die sehen schon cool aus, aber irgendwie sehr
+gleich". Nine of the fifteen were one box man in nine coats. Second pass on the look only (bossforge `monsters.py`;
+no Java, no drops, no behaviour): every kind has a build, a palette and one thing nobody else carries, so its outline
+alone names it. Built and looked at in the forge's previews only; not seen in a client yet.
+
+- **Borderlands front:** Hollow Patrolman = Council plate with air between the pieces, Veil light in the gaps (waist,
+  neck, the breach), kettle helm, tower shield with the lozenge, spear (steel, violet). Toll Slinger = small and
+  bent, pointed hood with a coin on its tail, long-nosed leather mask, toll box on the chest, loot sack on the back
+  (bone `sack`), arms to the ankles (ochre). Wall Crawler = carries its battlement (merlons, a pennant), one big
+  pincer, laid-stone courses. Lampwretch = its own post up its back and bent over it like a crook, bird legs, the
+  kerb stone it broke off trailing.
+- **Deep waste:** Ash Warden = a hulk with no neck, ash lying on every top face, the toll gate's red and white bar
+  swung by its counterweight; the captain (T3) is bigger, horned, gold-rimmed, fire behind the chest grate and a
+  burning plume. Veil Choir = a bell of a robe, lantern in a pointed hood, a halo of light behind the head, hanging
+  sleeves, stole ends trailing (bone `cape`).
+- **Crypt:** Crypt Sexton = bent double under a coffin roped to his back, wide hat with a grave candle, shovel, a
+  grave lamp on a chain. Bone Reliquary = a gilt shrine lined red, the skull inside is the head (it turns to look),
+  rib arms spread, four blue candles on the roof, spine and censer under it.
+- **Mining Isle deep:** Lost Collier = stocky, bearded, slate-blue overalls, a hump of ore with glowing teal crystals
+  (own bright part), the right arm one boulder (it is the arm the blow comes from). Slag Tosser = a walking stove:
+  pot belly with a lit grate, stove pipe, small masked head, a ladle of slag.
+- **Fishing:** Dock Dredger = yellow oilskin, bucket helmet, peg leg, a net with holes and floats (bone `cape`), an
+  anchor for a club. Deep Dredger = black coat, copper diving helmet with a lit port, torn hose, a lure. Current
+  Wretch = banded, a jaw of its own (bone `jaw`), three tail bones, sail fin.
+- **Unchanged, byte for byte:** Restless Sleeper, the six `mob_shot_*`.
+
+Still at most nine parts a monster (`MonsterLooksTest`), 47 to 80 cuboids, atlases 128 or 256. No part of the first
+pass lost its name (so no model file and no CustomModelData row is gone); ten parts are new (codes 12126-12135).
+New paint helpers in `monsters.py`: `worn`, `settled` (ash, moss, barnacles on top faces), `rivets`, `bands`,
+`_lattice` (a net: texels cut out). Less speckle everywhere: the grain was what made them one family. Goes live with
+the served pack and the BossEngine jar (`boss-bodies.json`), nothing else.
