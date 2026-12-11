@@ -5585,6 +5585,66 @@
     [
       8952,
       "aetherion:item/story/road/lamp_fallen"
+    ],
+    [
+      8953,
+      "aetherion:item/story/gates/crater_portcullis"
+    ],
+    [
+      8954,
+      "aetherion:item/story/gates/obs_grille"
+    ],
+    [
+      8955,
+      "aetherion:item/story/gates/theater_a_low"
+    ],
+    [
+      8956,
+      "aetherion:item/story/gates/theater_a_up"
+    ],
+    [
+      8957,
+      "aetherion:item/story/gates/theater_b_low"
+    ],
+    [
+      8958,
+      "aetherion:item/story/gates/theater_b_up"
+    ],
+    [
+      8959,
+      "aetherion:item/story/gates/theater_crown_a"
+    ],
+    [
+      8960,
+      "aetherion:item/story/gates/theater_crown_b"
+    ],
+    [
+      8961,
+      "aetherion:item/story/gatework/obs_door_a"
+    ],
+    [
+      8962,
+      "aetherion:item/story/gatework/obs_door_b"
+    ],
+    [
+      8963,
+      "aetherion:item/story/gatework/garden_a_low"
+    ],
+    [
+      8964,
+      "aetherion:item/story/gatework/garden_a_up"
+    ],
+    [
+      8965,
+      "aetherion:item/story/gatework/garden_b_low"
+    ],
+    [
+      8966,
+      "aetherion:item/story/gatework/garden_b_up"
+    ],
+    [
+      8967,
+      "aetherion:item/story/gatework/garden_crown"
     ]
   ],
   "nether_star": [

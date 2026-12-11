@@ -390,6 +390,7 @@ public class AetherionItems extends JavaPlugin {
         new de.aetherion.items.world.SpiritCatcher(this, mobZones);
         startSafely("Exile rifts", () -> exileRifts = new de.aetherion.items.world.ExileRifts(this));
         startSafely("Story sites", () -> storySites = new de.aetherion.items.story.StorySites(this, mobZones));
+        startSafely("Exile gates", () -> de.aetherion.items.story.ExileGates.start(this));
         startSafely("Colosseum gate", () -> new de.aetherion.items.world.ColosseumGateService(this));
         startSafely("Colosseum escort", () -> new de.aetherion.items.world.ColosseumEscortService(this));
         getServer().getPluginManager().registerEvents(
@@ -678,6 +679,7 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        try { de.aetherion.items.story.ExileGates.stop(); } catch (Throwable ignored) { }
         if (storySites != null) {
             try { storySites.shutdown(); } catch (Throwable ignored) { }
             storySites = null;
