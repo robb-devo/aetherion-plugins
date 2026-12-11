@@ -103,6 +103,11 @@ public final class QuestHint {
     private static final double COAST_LOW_Y = 60.0;
     private static final double COAST_TOP_Y = 95.0;
 
+    /** On the Chain Coast: the exile quay and the strip below the court (the lift's way up leaves it). */
+    public static boolean onCoast(Location at) {
+        return at != null && at.getX() >= COAST_WEST_X && at.getY() >= COAST_LOW_Y && at.getY() < COAST_TOP_Y;
+    }
+
     /**
      * On the exile island the quay is walled off from everything above it and the King's Lift is the only way up.
      * A target up in the court, asked for from the quay, is reached through the lift: the arrow points at its arch.
@@ -113,8 +118,7 @@ public final class QuestHint {
                 || !player.getWorld().getName().equalsIgnoreCase(de.aetherion.core.api.ExilePlaces.EXILE_WORLD)) {
             return target;
         }
-        Location at = player.getLocation();
-        boolean onCoast = at.getX() >= COAST_WEST_X && at.getY() >= COAST_LOW_Y && at.getY() < COAST_TOP_Y;
+        boolean onCoast = onCoast(player.getLocation());
         if (!onCoast || target.getY() < COAST_TOP_Y) {
             return target;
         }

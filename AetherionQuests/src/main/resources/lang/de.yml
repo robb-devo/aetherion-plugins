@@ -1211,44 +1211,32 @@ dialogs:
       - "An Bord, {player}. Einmal läuten, oder aufs Deck stellen und schleichen."
       - "Der Nebel wartet nicht. Na ja. Er schon. Ich nicht."
     ferry_done:
-      - "Hab ich doch gesagt. Irgendwie immer auf dieser Seite."
-      - "Der Königskai. Seit dem Jahr des Schweigens hat hier keiner mehr festgemacht."
-      - "Der Lift im großen Bogen an der Kaimauer fährt hoch zur Hofstadt. Klopf an, dann nimmt er dich mit."
+      - "Der Königskai. Der Lift im großen Bogen an der Mauer fährt hoch zur Hofstadt."
     captain_hook:
-      - "Hinter der Hofstadt liegt ein Krater, mit Eisen umringt. Da ist etwas brennend hineingefallen."
-      - "Am Ring steht noch ein Wachposten. Der will hören, dass es aus ist."
+      - "Hinter der Hofstadt brennt ein Krater, mit Eisen umringt. Der Wachposten dort sagt dir mehr."
     offer_captain:
-      - "Hinter der Hofstadt ist etwas in den Krater gefallen. Es brennt noch."
-      - "Ein Eisenring drumherum, und ein Wachposten, der nie gegangen ist. Lösch das Feuer."
+      - "Hinter der Hofstadt brennt ein Krater, mit Eisen umringt. Der Wachposten dort sagt dir mehr."
     remind_captain:
-      - "Der Krater, {player}. Mit dem Lift hoch, durch die Hofstadt, nach Süden. Der Eisenring."
-      - "Mittendrin steht sein Schwert. Es wartet auf einen Befehl."
+      - "Der Eisenring, {player}: Lift, Hofstadt, dann nach Süden."
     exile_default:
-      - "Der Lift ist an der Kaimauer. Die Hofstadt liegt oben. Ich bleib beim Boot."
-      - "Willst du zurück? Sag einfach Bescheid. Der Nebel mag Hin und Zurück."
+      - "Der Lift ist an der Kaimauer. Willst du zurück? Sag einfach Bescheid."
   story_exile_sentry:
     default:
-      - "Hier kommt keiner durch. Befehl vom Hauptmann."
-      - "…Der Hauptmann ist da drin. Schon eine ganze Weile."
-      - "Rechtsklick aufs Gitter, wenn's sein muss. Ich hab dich nicht gesehen. Ich seh nie wen."
+      - "Hier kommt keiner durch. Befehl vom Hauptmann. …Rechtsklick aufs Gitter, wenn's sein muss. Ich hab dich nicht gesehen."
     remind_captain:
-      - "Brennt immer noch. Ich spür's durch die Stiefel."
-      - "Sein Schwert steckt mitten im Krater. Gib ihm den Befehl. Er antwortet."
+      - "Brennt immer noch. Sein Schwert steckt mitten im Krater."
     captain_done:
       - "Still. Zum ersten Mal seit… ich weiß nicht, wie lange."
-      - "Er hat dem König nein gesagt, weißt du. Am dritten Anker. Ich hab's gehört."
-      - "Abgelöst. Das ist das Wort. Vom Dienst abgelöst."
+      - "Er hat dem König nein gesagt, weißt du. Abgelöst. Das ist das Wort."
   story_orrin:
     default:
       - "Orrin. Hofingenieur. Im Ruhestand, eigentlich. Der Stern sieht das anders."
       - "Bitte nicht den Ring anfassen. Der ist auf einen Herzschlag geeicht."
     offer_heart:
-      - "Du bist gekommen, um ihr Herz anzuhalten. Ich weiß. Ich weiß seit tausend Jahren, dass jemand kommt."
-      - "Ich hab der Königin versprochen, es schlagen zu lassen, bis er zurückkommt. Er ist nicht zurückgekommen."
-      - "Geh. Bitte. …Nein? Dann nimmt dich der Ring. Ich bin auf der anderen Seite."
+      - "Du bist gekommen, um ihr Herz anzuhalten. Ich weiß seit tausend Jahren, dass jemand kommt."
+      - "Dann geh. Der Ring nimmt dich mit. Ich bin auf der anderen Seite."
     remind_heart:
-      - "Der Ring ist jetzt offen für dich. Mir wär's anders lieber."
-      - "Dann geh. Ich warte da, wo das Licht ist."
+      - "Der Ring ist jetzt offen für dich. Ich warte da, wo das Licht ist."
   story_exile_usher:
     default:
       - "Karten? Karten hat keiner mehr. Jeder Platz ist besetzt."
@@ -1259,29 +1247,24 @@ dialogs:
       - "Du trägst einen Brief. Mit ihrem Siegel. Das würd ich überall erkennen."
       - "Die Türen erinnern sich an die Königin. Ich auch. Ein bisschen."
     doll_hook:
-      - "Auf der Bühne steht eine Spieluhr. Zieh sie auf, dann fängt sie an."
-      - "Bleib bis zum Schluss. Dann erzähl mir, wie es ausgeht."
+      - "Auf der Bühne steht eine Spieluhr. Zieh sie auf, dann fängt sie an. Dann erzähl mir, wie es ausgeht."
     offer_doll:
-      - "Auf der Bühne steht eine Spieluhr. Zieh sie auf, dann fängt sie an."
-      - "Sitz alles durch. Dann erzähl mir, wie es ausgeht. Es geht nie aus."
+      - "Auf der Bühne steht eine Spieluhr. Zieh sie auf, dann fängt sie an. Dann erzähl mir, wie es ausgeht."
     remind_doll:
       - "Die Spieluhr, vorne an der Bühne. Pass auf die Fäden auf. Die gehören nicht mehr ihr."
     doll_done:
-      - "Es ist zu Ende? Es ist wirklich zu Ende."
-      - "Sie hat das Kind gehalten. Oder? Sonst war ja keiner da."
-      - "Der Gärtnerjunge wartet bei den Wurzeln. Er will wissen, dass das Theater still ist."
+      - "Es ist zu Ende? Sie hat das Kind gehalten, oder?"
+      - "Der Gärtnerjunge wartet bei den Wurzeln. Sag ihm, dass das Theater still ist."
   story_exile_gardener:
     default:
       - "Nicht auf die Beete treten. Da wird er sauer."
       - "Er ist kein Er. Er ist ein Golem. Er gießt alles. Sogar die Steine."
     offer_seed:
-      - "Unter dem Garten ist ein Loch. Der Schlund. Da drin frisst etwas."
-      - "Er ist da unten und bewacht es. Er hat nie aufgehört. Bitte mach, dass es aufhört zu fressen."
+      - "Unter dem Garten ist ein Loch, der Schlund. Da drin frisst etwas. Bitte mach, dass es aufhört."
     remind_seed:
       - "Der Schlund ist am Ende des Wegs. Horch am Tor. Du hörst es kauen."
     seed_done:
       - "Es hat aufgehört. Der Boden ist… nur noch Boden."
-      - "Er ist wieder hochgekommen. Er gießt schon wieder die Steine."
       - "Die Tore vom Schloss sind das Letzte, was noch zu ist. Vielleicht hören die jetzt zu."
   story_exile_lamplighter:
     default:
@@ -2049,9 +2032,8 @@ talk:
         label: "Was soll ich tun?"
         echo: "Was muss ich hier tun?"
         lines:
-          - "Durchs Gitter, runter in den Krater. Die Sonnengarde steht noch um sein Schwert, was von ihr übrig ist."
-          - "Leg sie um. Früher oder später lässt einer eine Phiole mit seiner Glut fallen."
-          - "Halt sie ans Schwert und Rechtsklick. Dann wacht er auf. Dann wünschst du dir, er hätte es nicht."
+          - "Durchs Gitter, runter in den Krater. Leg die Sonnengarde um; einer lässt eine Phiole mit seiner Glut fallen."
+          - "Halt sie ans Schwert und Rechtsklick. Dann wacht er auf."
       who:
         label: "Wer ist da drin?"
         echo: "Wer ist hinter dem Ring?"
@@ -2082,9 +2064,8 @@ talk:
           - "Dann die Spieluhr auf Elins Bühne. Phiole halten, Rechtsklick. Die Vorstellung beginnt."
       how2:
         lines:
-          - "Das Gitter hinter mir führt in den Saal. Rechtsklick drauf, oder frag mich, dann mach ich's dir auf."
-          - "Drinnen warten die Statisten noch auf den Vorhang. Leg sie um. Einer lässt eine Phiole fallen."
-          - "Bring die Phiole zur Spieluhr hinten auf Elins Bühne. In die Hand nehmen, Rechtsklick. Dann spielt Seraphine."
+          - "Durchs Gitter, in den Saal. Die Statisten dort lassen ab und zu eine Phiole fallen."
+          - "Halt die Phiole an die Spieluhr auf der Bühne und Rechtsklick. Dann spielt Seraphine."
       letin:
         label: "Lass mich rein."
         echo: "Machst du mir das Gitter auf?"

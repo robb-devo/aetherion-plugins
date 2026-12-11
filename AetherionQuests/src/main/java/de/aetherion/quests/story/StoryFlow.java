@@ -102,6 +102,10 @@ public final class StoryFlow {
                 if (LullabyQuests.FERRY.equals(step.id()) && !onExile(player) && ExileStory.desk(player, npc, qm)) {
                     return true; // ticket in hand: his desk carries the "Cross the Veil" chip
                 }
+                if (keeperDesk(player, npc, qm)) {
+                    QuestProgressDisplay.showProgress(player, qm);
+                    return true;
+                }
                 speak(player, npc, dm, remind, null);
                 QuestProgressDisplay.showProgress(player, qm);
                 return true;
@@ -109,6 +113,10 @@ public final class StoryFlow {
         }
 
         LullabyQuests.Step next = nextOpen(qm, player);
+        LullabyQuests.Step own = ownExileOffer(qm, player, id);
+        if (own != null) {
+            next = own;
+        }
         if (next != null && id.equals(next.giver())) {
             if (LullabyQuests.FERRY.equals(next.id()) && onExile(player) && gateOk(qm, player, next)) {
                 // Rang the bell without taking the ticket: the crossing was the errand. Close it here
@@ -140,6 +148,41 @@ public final class StoryFlow {
             return true;
         }
         return false;
+    }
+
+    /**
+     * The keeper of an Exile boss's door (Sentry, Orrin, Usher, Gardener's Boy) with his boss's quest running: his
+     * click opens his desk (one line and "What do I do?"), as it does without the quest, instead of reciting the
+     * reminder again and again. Talking to him also counts as having been told.
+     */
+    private static boolean keeperDesk(Player player, QuestNPC npc, QuestManager qm) {
+        String id = npc.getId().toLowerCase(Locale.ROOT);
+        if (!onExile(player) || !ExileRoad.isKeeper(id)) {
+            return false;
+        }
+        ExileRoad.told(player, id);
+        return ExileStory.desk(player, npc, qm);
+    }
+
+    /**
+     * The island's four bosses can be taken in any order (Robb 2026-12-11): once the crossing is done, the NPC who
+     * gives a boss's quest offers it whether or not the boss before it in the story has fallen.
+     */
+    private static LullabyQuests.Step ownExileOffer(QuestManager qm, Player player, String npcId) {
+        if (!onExile(player) || !StoryState.completed(qm, player, LullabyQuests.FERRY)) {
+            return null;
+        }
+        for (LullabyQuests.Step step : LullabyQuests.STEPS) {
+            if (npcId.equals(step.giver()) && isBossStep(step) && state(qm, player, step) == QuestState.AVAILABLE) {
+                return step;
+            }
+        }
+        return null;
+    }
+
+    private static boolean isBossStep(LullabyQuests.Step step) {
+        return LullabyQuests.CAPTAIN.equals(step.id()) || LullabyQuests.HEART.equals(step.id())
+                || LullabyQuests.DOLL.equals(step.id()) || LullabyQuests.SEED.equals(step.id());
     }
 
     /** On the exile island (mmo-c, Runde 7 world). */
@@ -184,6 +227,10 @@ public final class StoryFlow {
         Quest quest = qm.getQuest(step.id());
         qm.syncDeliverProgress(player);
         if (!qm.areAllObjectivesComplete(player, quest)) {
+            if (keeperDesk(player, npc, qm)) {
+                QuestProgressDisplay.showProgress(player, qm);
+                return;
+            }
             String remind = "story_" + npc.getId().toLowerCase(Locale.ROOT) + ".remind_" + step.beat();
             if (StoryLines.has(remind)) {
                 speak(player, npc, dm, remind, null);

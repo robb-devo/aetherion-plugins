@@ -79,10 +79,27 @@ public final class ExileStory implements Listener {
         instance = this;
         Bukkit.getScheduler().runTaskLater(plugin, this::placeExileCast, 200L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::followQuay, 240L, 200L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::followPlayers, 300L, 20L);
     }
 
     public static ExileStory get() {
         return instance;
+    }
+
+    /** The red thread follows whoever is on the island (see {@link ExileRoad#follow}). */
+    private void followPlayers() {
+        World w = exileWorld();
+        QuestManager qm = plugin.getQuestManager();
+        if (w == null || qm == null) {
+            return;
+        }
+        for (Player p : w.getPlayers()) {
+            try {
+                ExileRoad.follow(p, qm);
+            } catch (RuntimeException ex) {
+                plugin.getLogger().warning("[ExileRoad] follow failed for " + p.getName() + ": " + ex.getMessage());
+            }
+        }
     }
 
     // ------------------------------------------------------------------ placement

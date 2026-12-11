@@ -5298,6 +5298,33 @@ New paint helpers in `monsters.py`: `worn`, `settled` (ash, moss, barnacles on t
 `_lattice` (a net: texels cut out). Less speckle everywhere: the grain was what made them one family. Goes live with
 the served pack and the BossEngine jar (`boss-bodies.json`), nothing else.
 
+## Exile talk shortened, red thread as a help (2026-12-11, branch `claude/exile-short-talk`)
+
+Robb (Exile test, 2026-12-11): the Ferryman on arrival and the Sentry at the Iron Ring talked far too much, the dialog
+could be clicked away, and the red thread must be a help, not a hard gate. Quests only (no Core, no pack).
+
+- **Shorter talk (`StoryLines`, `de.yml`).** Arrival: Ferryman now says two lines in all (the lift; the burning crater
+  and the Sentry), was five. Sentry default 3 -> 1, reminder 2 -> 1, done 3 -> 2; Orrin offer 3 -> 2, reminder 2 -> 1;
+  Usher offer 2 -> 1, done 3 -> 2; Gardener offer 2 -> 1, done 3 -> 2; the "What do I do?" answers of Sentry and Usher
+  2 lines each.
+- **Keepers open their desk (`StoryFlow.keeperDesk`).** With his boss's quest running, a click on Sentry / Orrin / Usher /
+  Gardener's Boy used to recite the reminder lines and never reached the desk, so "told" was never set and the arrow
+  stayed on him for good. Now the click opens the desk (one line + "What do I do?") and counts as told; the reminder
+  lines stay only as the fallback when the bubble can't run.
+- **The thread follows the player (`ExileRoad.follow`, every second per player on the island).** Leaving the quay
+  (up the lift) without talking to the Ferryman completes "Across the Veil" quietly and starts "The Captain's Fall", so
+  the arrow goes on to the Iron Ring. Walking into the circle of the next boss with nothing else running starts that
+  boss's quest. The Captain's keeper step (talk to the Sentry) is skipped for anyone who has the vial or stands past
+  the door. Nothing is locked: the gates were already open to everyone.
+- **Clicking talk away (`TalkUx.advance`).** On the Exile a page cannot be turned by a click until it has been up
+  30 ticks + length/4 (cap 70), elsewhere unchanged (12 + length/5, cap 34).
+- **Any order (branch `claude/exile-any-order`).** The four bosses can be taken in any order once the crossing is
+  done: each giver (Ferryman, Orrin, Usher, Gardener's Boy) offers his own boss's quest when it is AVAILABLE
+  (`StoryFlow.ownExileOffer`), walking into a boss's circle with nothing running starts it
+  (`ExileRoad.follow`). A boss felled while its quest was not running sets player flag `exile_killed_<boss>`; when
+  nothing else runs, `follow` starts the quest and gives it the kill (then it is READY, arrow to the turn-in).
+  Quests are still one at a time, so the credit waits until the running one is done.
+
 ### Exile bosses hit harder and aim at the player (2026-12-11, Robb's Hollow Sun test)
 
 Robb (2026-12-11): the Hollow Sun is a great fight but often "zero aggressive": meteors miss, his teleports are weak and
