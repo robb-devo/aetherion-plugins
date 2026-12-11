@@ -5407,6 +5407,46 @@
     [
       12125,
       "aetherion:item/boss/mob_shot_lure/shot"
+    ],
+    [
+      12126,
+      "aetherion:item/boss/mob_hollow_patrolman/wisp"
+    ],
+    [
+      12127,
+      "aetherion:item/boss/mob_toll_slinger/sack"
+    ],
+    [
+      12128,
+      "aetherion:item/boss/mob_veil_choir/cape"
+    ],
+    [
+      12129,
+      "aetherion:item/boss/mob_bone_reliquary/candles"
+    ],
+    [
+      12130,
+      "aetherion:item/boss/mob_bone_reliquary/tail2"
+    ],
+    [
+      12131,
+      "aetherion:item/boss/mob_lost_collier/crystals"
+    ],
+    [
+      12132,
+      "aetherion:item/boss/mob_dock_dredger/cape"
+    ],
+    [
+      12133,
+      "aetherion:item/boss/mob_dock_dredger_deep/cape"
+    ],
+    [
+      12134,
+      "aetherion:item/boss/mob_current_wretch/jaw"
+    ],
+    [
+      12135,
+      "aetherion:item/boss/mob_current_wretch/tail3"
     ]
   ],
   "nautilus_shell": [
