@@ -40,8 +40,13 @@ import java.util.function.Consumer;
  *
  * <p>Everything is drawn into the title by {@link SkillArt}; the slots hold blank items that only carry the tooltips,
  * the inventory rows under the chest included ({@link InventoryVeil}). Every click is cancelled: nothing on these pages
- * is an item to take. Feedback is the page itself (the node lights up, the pips fill) and a sound; why something can't
- * be done is in its tooltip.
+ * is an item to take. Feedback is the page itself (the node's seal pops and a third of its ring turns gold) and a
+ * sound; why something can't be done is in its tooltip.
+ *
+ * <p>The pages move ({@link SkillArt.Motion}): the list's lines come down the page, a click lets the skill's item
+ * glide to the emblem's place and the tree grow out of it to the right, back folds it in again. A lesson that sends
+ * the player here ({@code journalCall}: tile SKILLS, the skill as focus) is marked with the Journal's call: round that
+ * skill's seal on the list, round the first node that can be learned in its tree.
  */
 public final class SkillPages implements Listener {
 
@@ -50,6 +55,16 @@ public final class SkillPages implements Listener {
 
     /** Ticks a reset stays armed after its first click. */
     private static final long ARM_MILLIS = 6_000L;
+
+    /**
+     * Ticks after which a page that moved is drawn again, still. A moving glyph's colour holds the tick its page was
+     * sent, counted in the 20 minutes the client's shader clock runs before it starts over; a page left open that long
+     * would play its opening again.
+     */
+    private static final long SETTLE_TICKS = 6_000L;
+
+    /** What a redraw shows happening. */
+    private enum Move { STILL, OPENS, TO_TREE, TO_LIST, LEARNED }
 
     private static final TextColor TITLE = TextColor.color(0xF0C85A);
     private static final TextColor BODY = TextColor.color(0xF2E6C8);
@@ -64,6 +79,11 @@ public final class SkillPages implements Listener {
         Inventory inventory;
         Category skill;
         long armedUntil;
+        /** What was drawn last: the page a transition leaves. */
+        SkillArt.ListView list;
+        SkillArt.TreeView tree;
+        /** Counts the draws, so a late redraw knows whether it is still about the same picture. */
+        int drawn;
 
         Page(UUID owner, Origin origin) {
             this.owner = owner;
@@ -76,11 +96,13 @@ public final class SkillPages implements Listener {
         }
     }
 
+    private final JavaPlugin plugin;
     private final SkillService skills;
     private Consumer<Player> journal = player -> player.closeInventory();
     private Consumer<Player> codex = player -> player.closeInventory();
 
     public SkillPages(JavaPlugin plugin, SkillService skills) {
+        this.plugin = plugin;
         this.skills = skills;
         Bukkit.getPluginManager().registerEvents(this, plugin);
     }
@@ -112,7 +134,7 @@ public final class SkillPages implements Listener {
         }
         page.skill = null;
         page.armedUntil = 0L;
-        show(player, page);
+        show(player, page, Move.OPENS, null);
     }
 
     /** Opens one skill's tree straight away (its back seal leads to the list). */
@@ -126,7 +148,7 @@ public final class SkillPages implements Listener {
         }
         page.skill = skill;
         page.armedUntil = 0L;
-        show(player, page);
+        show(player, page, Move.OPENS, null);
     }
 
     private static Page current(Player player) {
@@ -135,14 +157,58 @@ public final class SkillPages implements Listener {
                 ? page : null;
     }
 
-    /** Draws {@code page}: in the open window when it is already showing a skill page, else in a new one. */
-    private void show(Player player, Page page) {
+    /**
+     * Draws {@code page}: in the open window when it is already showing a skill page, else in a new one.
+     *
+     * @param move    what the player sees happen
+     * @param learned the node that got a rank (LEARNED)
+     */
+    private void show(Player player, Page page, Move move, TreeNode learned) {
         boolean german = Say.german(player);
+        boolean inPlace = current(player) == page && page.inventory != null && InventoryVeil.veiled(player);
+        long tick = player.getWorld().getGameTime();
+        int row = page.skill == null ? -1 : SkillTrees.ORDER.indexOf(page.skill);
+        Category called = called(player);
         ItemStack[] top = new ItemStack[54];
         ItemStack[] lower = new ItemStack[InventoryVeil.LOWER_SLOTS];
-        Component title = page.skill == null ? listPage(player, german, page, top, lower)
-                : treePage(player, german, page, top, lower);
-        boolean inPlace = current(player) == page && page.inventory != null && InventoryVeil.veiled(player);
+        Component title;
+        SkillArt.Motion motion;
+        if (page.skill == null) {
+            int from = page.tree == null ? -1 : SkillTrees.ORDER.indexOf(page.tree.skill());
+            motion = move == Move.TO_LIST && inPlace && from >= 0 ? SkillArt.Motion.treeToList(from, page.tree, tick)
+                    : move == Move.STILL ? SkillArt.Motion.still(tick) : SkillArt.Motion.listOpens(tick);
+            SkillArt.ListView view = listPage(player, german, page, top, lower);
+            title = SkillArt.list(view, motion, called == null ? -1 : SkillTrees.ORDER.indexOf(called));
+            page.list = view;
+            page.tree = null;
+        } else {
+            motion = move == Move.TO_TREE && inPlace && page.list != null && row >= 0
+                    ? SkillArt.Motion.listToTree(row, page.list, tick)
+                    : move == Move.LEARNED && learned != null ? SkillArt.Motion.learned(learned, tick)
+                    : move == Move.STILL ? SkillArt.Motion.still(tick) : SkillArt.Motion.treeGrows(tick);
+            SkillArt.TreeView view = treePage(player, german, page, top, lower);
+            TreeNode wanted = null;
+            if (called == page.skill) {
+                for (SkillArt.NodeView node : view.nodes()) {
+                    if (node.look() == SkillArt.Look.READY_0 || node.look() == SkillArt.Look.READY_1
+                            || node.look() == SkillArt.Look.READY_2) {
+                        wanted = node.node();
+                        break;
+                    }
+                }
+            }
+            title = SkillArt.tree(view, motion, wanted);
+            page.tree = view;
+            page.list = null;
+        }
+        int stamp = ++page.drawn;
+        if (motion.kind() != SkillArt.Motion.Kind.STILL) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (page.drawn == stamp && player.isOnline() && current(player) == page) {
+                    show(player, page, Move.STILL, null);
+                }
+            }, SETTLE_TICKS);
+        }
         if (inPlace) {
             page.inventory.setContents(top);
             InventoryVeil.lower(player, lower);
@@ -155,9 +221,28 @@ public final class SkillPages implements Listener {
         InventoryVeil.open(player, inventory, lower);
     }
 
+    /** The skill a lesson sends the player to right now (the Journal's call: tile SKILLS, the skill as focus), or null. */
+    private static Category called(Player player) {
+        try {
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            de.aetherion.core.api.QuestProgressAccess.JournalCall call = quests == null ? null : quests.journalCall(player);
+            if (call == null || call.focus() == null || !"SKILLS".equalsIgnoreCase(call.tile())) {
+                return null;
+            }
+            for (Category skill : SkillTrees.ORDER) {
+                if (skill.name().equalsIgnoreCase(call.focus().trim()) || skill.key().equalsIgnoreCase(call.focus().trim())) {
+                    return skill;
+                }
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older quest service or Core: no call on the pages
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------------------------------------ the list
 
-    private Component listPage(Player player, boolean german, Page page, ItemStack[] top, ItemStack[] lower) {
+    private SkillArt.ListView listPage(Player player, boolean german, Page page, ItemStack[] top, ItemStack[] lower) {
         List<SkillArt.Row> rows = new ArrayList<>();
         List<Category> order = SkillTrees.ORDER;
         for (int i = 0; i < order.size(); i++) {
@@ -178,9 +263,9 @@ public final class SkillPages implements Listener {
         put(top, lower, SkillArt.backSlot(), tip(german ? "Zurück" : "Back", List.of(line(
                 page.origin == Origin.CODEX ? (german ? "Zum Codex" : "To the Codex")
                         : german ? "Zu deinem Journal" : "To your journal", SOFT))));
-        return SkillArt.list(new SkillArt.ListView(german,
+        return new SkillArt.ListView(german,
                 List.of(german ? "Sammeln" : "Gathering", german ? "Kämpfen" : "Fighting"),
-                german ? "Alle 3 Level ein Punkt" : "A point every 3 levels", rows));
+                german ? "Alle 3 Level ein Punkt" : "A point every 3 levels", rows);
     }
 
     private ItemStack rowTip(Player player, boolean german, Category skill, int level, boolean open, int free) {
@@ -212,7 +297,7 @@ public final class SkillPages implements Listener {
 
     // ------------------------------------------------------------------------------------------------ a tree
 
-    private Component treePage(Player player, boolean german, Page page, ItemStack[] top, ItemStack[] lower) {
+    private SkillArt.TreeView treePage(Player player, boolean german, Page page, ItemStack[] top, ItemStack[] lower) {
         Category skill = page.skill;
         int level = skills.skillLevel(player, skill);
         boolean open = skills.treeOpen(player, skill);
@@ -240,8 +325,8 @@ public final class SkillPages implements Listener {
             tiersOpen.add(open && level >= SkillTrees.tierLevel(tier));
         }
         boolean trunkLit = skills.treeRank(player, TreeNode.emblemOf(skill)) > 0;
-        return SkillArt.tree(new SkillArt.TreeView(skill, german, "Level " + level, points(free, german), free > 0,
-                nodes, trunkLit, SkillTrees.lanes(skill, german), tiers, tiersOpen, reset));
+        return new SkillArt.TreeView(skill, german, "Level " + level, points(free, german), free > 0,
+                nodes, trunkLit, SkillTrees.lanes(skill, german), tiers, tiersOpen, reset);
     }
 
     private ItemStack nodeTip(Player player, boolean german, TreeNode node, int rank, SkillTrees.Check check, int level) {
@@ -402,7 +487,7 @@ public final class SkillPages implements Listener {
         sound(player, Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 1.15f);
         page.skill = skill;
         page.armedUntil = 0L;
-        show(player, page);
+        show(player, page, Move.TO_TREE, null);
     }
 
     private void clickTree(Player player, Page page, int slot) {
@@ -411,7 +496,7 @@ public final class SkillPages implements Listener {
             sound(player, Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 0.9f);
             page.skill = null;
             page.armedUntil = 0L;
-            show(player, page);
+            show(player, page, Move.TO_LIST, null);
             return;
         }
         if (slot == SkillArt.resetSlot()) {
@@ -428,7 +513,7 @@ public final class SkillPages implements Listener {
         if (check != SkillTrees.Check.OK) {
             deny(player);
             if (wasArmed) {
-                show(player, page);
+                show(player, page, Move.STILL, null);
             }
             return;
         }
@@ -440,7 +525,7 @@ public final class SkillPages implements Listener {
             sound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 0.9f + 0.15f * rank);
             sound(player, Sound.ITEM_BOOK_PAGE_TURN, 0.4f, 1.4f);
         }
-        show(player, page);
+        show(player, page, Move.LEARNED, node);
     }
 
     private void clickReset(Player player, Page page, Category skill) {
@@ -452,7 +537,7 @@ public final class SkillPages implements Listener {
         if (page.armedUntil < now) {
             page.armedUntil = now + ARM_MILLIS;
             sound(player, Sound.BLOCK_CHAIN_PLACE, 0.8f, 0.9f);
-            show(player, page);
+            show(player, page, Move.STILL, null);
             return;
         }
         page.armedUntil = 0L;
@@ -460,10 +545,11 @@ public final class SkillPages implements Listener {
         if (result == SkillService.ResetResult.DONE) {
             sound(player, Sound.ITEM_BOOK_PAGE_TURN, 1.0f, 0.7f);
             sound(player, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.6f, 1.2f);
-        } else {
-            deny(player);
+            show(player, page, Move.OPENS, null);
+            return;
         }
-        show(player, page);
+        deny(player);
+        show(player, page, Move.STILL, null);
     }
 
     private static void deny(Player player) {

@@ -33,8 +33,11 @@ COPY = (
     'assets/aetherion/textures/font/map',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
-    # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass.
+    # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass. And every
+    # tooltip in the Journal's make, dark ink and a brass line (gen_tooltip.py): this shader for 1.21.1, the two
+    # sprites for the clients from 1.21.2 on.
     'assets/minecraft/shaders/core/rendertype_gui.vsh',
+    'assets/minecraft/textures/gui/sprites/tooltip',
     # The tab list's info rows carry no ping bars: TAB sends them latency -1 (empty-slot-ping-value), the client
     # draws "unknown" for that, and this draws it as nothing. Real players always have a latency of 0 or more.
     'assets/minecraft/textures/gui/sprites/icon/ping_unknown.png',

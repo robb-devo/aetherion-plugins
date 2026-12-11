@@ -45,7 +45,7 @@ import tree_anim  # noqa: E402  the skill pages' transitions (groundwork, see WI
 
 # The skill pages' transitions (tools/tree_anim.py): GameTime, the aetherion-anim block and a fragment shader with the
 # wipes. Off until de.aetherion.items.skill.tree draws its pages with tree_anim's marker colours (nothing does yet).
-WITH_ANIM = False
+WITH_ANIM = True
 # The skill pages' colours (gen_skill_tree_art.py): the aetherion-pages block lifts glyphs of exactly these colours.
 SKILLTREE_ART = os.path.join(HERE, '..', 'src', 'main', 'resources', 'skilltree-art.json')
 

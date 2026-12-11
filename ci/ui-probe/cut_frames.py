@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Keeps the frames of the probe's recording where the screen changed (CI only, called by run.sh).
+"""Cuts the transitions out of the probe's recording (CI only, called by run.sh).
 
     cut_frames.py <video> <record-start.txt> <actions.txt> <out dir>
 
-The recording runs at a fixed 60 frames a second; a frame that differs from the one before it is saved as
-<seconds since the recording started>.png (cursor moves, tooltips, the transitions), and so is the frame one second
-after each burst of changes (the settled page). index.txt lists them with the nearest action of drive.py.
+The recording runs at a fixed 60 frames a second. For every page named move_* (actions.txt: "saw page <index> <name>",
+written by drive.py a few hundredths after the probe opened it) the frames from 0.4 s before that line to 1.1 s after
+it are looked at; each one that differs from the frame before it is saved, cropped to the menu, as
+<index>_<name>/<milliseconds after the line>.png, and the first 18 of them side by side as <index>_<name>.png.
+index.txt lists what was saved.
 """
-import hashlib
 import os
+import re
 import subprocess
 import sys
 
@@ -16,7 +18,9 @@ import numpy as np
 from PIL import Image
 
 FPS = 60
-MAX_FRAMES = 900
+BEFORE, AFTER = 0.4, 1.1
+CROP_W = 640
+SHEET = 18
 
 
 def size(video):
@@ -30,18 +34,20 @@ def main():
     video, start_file, actions_file, out = sys.argv[1:5]
     os.makedirs(out, exist_ok=True)
     start = float(open(start_file).read().strip())
-    actions = []
+    windows = []
     if os.path.exists(actions_file):
         for line in open(actions_file, encoding='utf-8'):
-            t, _, what = line.strip().partition(' ')
-            actions.append((float(t) - start, what))
+            m = re.match(r'([\d.]+) saw page (\d+) (move_\S+)', line.strip())
+            if m:
+                at = float(m.group(1)) - start
+                windows.append((at - BEFORE, at + AFTER, at, '%02d_%s' % (int(m.group(2)), m.group(3))))
     w, h = size(video)
+    x0 = max(0, (w - CROP_W) // 2)
     frame_bytes = w * h * 3
     proc = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'rgb24',
                              '-'], stdout=subprocess.PIPE)
     prev = None
-    saved = []
-    quiet_since = None
+    kept = {}
     k = -1
     index = open(os.path.join(out, 'index.txt'), 'w', encoding='utf-8')
     while True:
@@ -49,27 +55,35 @@ def main():
         if len(buf) < frame_bytes:
             break
         k += 1
-        frame = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)
+        frame = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)[:, x0:x0 + CROP_W]
         t = k / FPS
-        if k % FPS == 0:
-            print('frame %d t %.1f md5 %s' % (k, t, hashlib.md5(buf).hexdigest()[:10]), flush=True)
-        changed = prev is None or np.any(frame != prev)
-        keep = changed
-        if not changed and quiet_since is not None and k - quiet_since == FPS:
-            keep = True   # one second after the last change: the settled page
+        changed = prev is None or bool(np.any(frame != prev))
         if changed:
-            quiet_since = k
-        if keep and len(saved) < MAX_FRAMES:
-            name = '%07.3f.png' % t
-            Image.fromarray(frame).save(os.path.join(out, name), optimize=False, compress_level=3)
-            near = min(actions, key=lambda a: abs(a[0] - t)) if actions else (0.0, '')
-            diff = 0 if prev is None else int(np.count_nonzero(np.any(frame != prev, axis=2)))
-            index.write('%s changed_px=%d near=%+.2fs %s\n' % (name, diff, t - near[0], near[1]))
-            saved.append(name)
-        prev = frame
+            for lo, hi, at, name in windows:
+                if lo <= t <= hi:
+                    os.makedirs(os.path.join(out, name), exist_ok=True)
+                    ms = int(round((t - at) * 1000))
+                    file = os.path.join(out, name, '%+05d.png' % ms)
+                    Image.fromarray(frame).save(file, compress_level=6)
+                    kept.setdefault(name, []).append((ms, file))
+                    index.write('%s %+d ms\n' % (name, ms))
+                    break
+        prev = frame.copy()
     proc.wait()
     index.close()
-    print('%d frames read, %d saved' % (k + 1, len(saved)))
+    for name, frames in kept.items():
+        # the page before, then the transition: one frame from before the page opened, then what followed
+        before = [f for f in frames if f[0] < -60][-1:]
+        after = [f for f in frames if f[0] >= -60]
+        picks = (before + after)[:SHEET]
+        tiles = [Image.open(file).resize((CROP_W // 2, h // 2), Image.NEAREST) for _ms, file in picks]
+        cols = 6
+        rows = (len(tiles) + cols - 1) // cols
+        sheet = Image.new('RGB', (cols * (CROP_W // 2), rows * (h // 2)), (20, 20, 22))
+        for i, tile in enumerate(tiles):
+            sheet.paste(tile, ((i % cols) * (CROP_W // 2), (i // cols) * (h // 2)))
+        sheet.save(os.path.join(out, name + '.png'))
+    print('%d frames read, %s' % (k + 1, ', '.join('%s: %d' % (n, len(f)) for n, f in kept.items()) or 'no transitions'))
 
 
 if __name__ == '__main__':
