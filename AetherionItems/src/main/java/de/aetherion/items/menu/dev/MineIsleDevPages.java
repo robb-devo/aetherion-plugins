@@ -2,11 +2,7 @@ package de.aetherion.items.menu.dev;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.MiningAccess;
-import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.item.CustomItem;
-import de.aetherion.items.skill.AetherSkill;
-import de.aetherion.items.skill.SkillService;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -22,19 +18,15 @@ import org.bukkit.persistence.PersistentDataType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
- * DEV → Mining Island: the Mining Eldervale hub (teleports, cast, events, forge, critters, Amethyst
- * Mine, progression). It sits next to {@link DevMenu.Page#MINING}, which stays the Mining gear shelf,
- * and it never replaces it.
+ * DEV › World › Mining Isle: teleports, cast, events and critters, progress, and the way down to the Lullveins. The
+ * Mining gear lives in Items › Skill gear, the pickaxes in Items › Tools, skill levels in Player › Skills; nothing of
+ * theirs is repeated here.
  *
- * <p>Isle-side buttons go through {@link MiningAccess#devAction}; skill and gear buttons run here.
- * Every action is {@code mineisle:<group>:<verb>[:arg]}. Pages are looked up by name
- * ({@code MINE_ISLE}, {@code MINE_ISLE_SPOTS}, {@code MINE_ISLE_NPCS}, {@code MINE_ISLE_EVENTS},
- * {@code MINE_ISLE_PROGRESS}), so this class compiles against any DevMenu. A DevMenu without
- * those enum constants simply never routes here. The splice is in docs/MINING_ELDERVALE.md.
+ * <p>Isle-side buttons go through {@link MiningAccess#devAction}. Every action is
+ * {@code mineisle:<group>:<verb>[:arg]}. Replies are HUD notes ({@link DevSay}).
  */
 final class MineIsleDevPages {
 
@@ -46,13 +38,7 @@ final class MineIsleDevPages {
             28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
     };
-    private static final List<String> ELDERVALE_SKILLS = List.of("BEDROCK_BORN", "WORK_SONG", "GEODE_NOSE", "UNION_CARD",
-            "SEAM_READER", "DEPTH_GAUGE");
-
-    private final CustomItem customItem;
-
-    MineIsleDevPages(CustomItem customItem) {
-        this.customItem = customItem;
+    MineIsleDevPages() {
     }
 
     static boolean owns(DevMenu.Page page) {
@@ -88,15 +74,13 @@ final class MineIsleDevPages {
             default -> {
             }
         }
-        inventory.setItem(45, button(Material.ARROW, "§eBack", HUB.equals(page.name()) ? "back" : "page:" + HUB));
-        inventory.setItem(49, button(Material.BARRIER, "§cClose", "close"));
     }
 
     private void drawHub(Inventory inventory) {
         List<String> status = new ArrayList<>(status());
         status.add("");
-        status.add("§8Mining Isle lives in the hub world.");
-        status.add("§8Gear shelf: Mining Sets (page MINING).");
+        status.add("§8Gear: Items › Skill gear › Mining.");
+        status.add("§8Levels: Player › Skills.");
         inventory.setItem(4, button(Material.DIAMOND_PICKAXE, "§6§lMining Island", "page:" + HUB, status.toArray(String[]::new)));
 
         inventory.setItem(10, button(Material.ENDER_PEARL, "§bTeleport: Landing", PREFIX + "tp:Landing",
@@ -107,32 +91,30 @@ final class MineIsleDevPages {
                 "§7Old Wick · Otto · Nan · Ilse ·", "§7Brann · Hollis. Presets from the schem."));
         inventory.setItem(13, button(Material.BELL, "§eEvents · Critters · Hazards", "page:MINE_ISLE_EVENTS",
                 "§7Rich Vein · Ember Hour · Tremor · Troll Run ·", "§7Stonejaw · Shardlings · cave-ins · finds."));
-        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, "§aProgression & Skills", "page:MINE_ISLE_PROGRESS",
-                "§7Mining skills · Eldervale loadout · picks ·", "§7mastery · cabinet · forge · resets."));
+        inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, "§aProgress", "page:MINE_ISLE_PROGRESS",
+                "§7Rations · tools · mastery · cabinet ·", "§7forge · places · your profile."));
         inventory.setItem(15, button(Material.LODESTONE, "§6Set Landing Here", PREFIX + "landing:set",
                 "§7Writes mine-isle.landing to config."));
-        inventory.setItem(16, button(Material.IRON_PICKAXE, "§fMining Sets I – V", "page:MINING",
-                "§7The gear shelf (armor + pick per tier)."));
+        inventory.setItem(16, button(Material.CHAIN, "§5Lullveins", "page:LULLVEINS",
+                "§7The deep mine under the isle: open,", "§7close, its stops, drill, your run."));
 
         inventory.setItem(19, button(Material.REPEATER, "§aReload Mining Config", PREFIX + "config:reload",
                 "§7Footprint, districts, presets, props.", "§7Player data untouched."));
         inventory.setItem(20, button(Material.FILLED_MAP, "§7Where Am I?", PREFIX + "where",
                 "§7District + band + footprint at your feet."));
         inventory.setItem(21, button(Material.ANVIL, "§6Rebuild Props", PREFIX + "props:rebuild",
-                "§7Deep Forge set piece, Forgehand braziers,", "§7the Record Board."));
-        inventory.setItem(22, button(Material.BLAST_FURNACE, "§6Move Deep Forge Prop Here", PREFIX + "prop:deep_forge",
-                "§7Writes forge-prop.deep."));
+                "§7Brann's forge house, the Forgehand", "§7braziers, the Record Board."));
+        inventory.setItem(22, button(Material.BLAST_FURNACE, "§6Brann's Forge House Here", PREFIX + "prop:forge_house",
+                "§7Stand on Brann's anvil.", "§8Writes forge-prop.house."));
         inventory.setItem(23, button(Material.SMITHING_TABLE, "§6Forgehand Braziers Here", PREFIX + "prop:forgehand",
                 "§7Stand on the Items forge anvil.", "§8Auto-adopted on the first ritual."));
         inventory.setItem(24, button(Material.OAK_SIGN, "§dRecord Board Here", PREFIX + "prop:records"));
-        inventory.setItem(25, button(Material.AMETHYST_CLUSTER, "§dAmethyst Mine Anchor", "give:homestead:amethyst",
-                "§7Stand in the Amethyst Area,", "§7right-click to save §f/amethyst§7."));
 
         inventory.setItem(28, button(Material.LANTERN, "§eOpen: Old Wick", PREFIX + "open:lampwarden", "§7Map, depth card, tour."));
         inventory.setItem(29, button(Material.WRITABLE_BOOK, "§6Open: Contract Office", PREFIX + "open:clerk"));
         inventory.setItem(30, button(Material.BAKED_POTATO, "§cOpen: The Hearth", PREFIX + "open:cook"));
         inventory.setItem(31, button(Material.AMETHYST_SHARD, "§dOpen: Assay Office", PREFIX + "open:assayer"));
-        inventory.setItem(32, button(Material.ANVIL, "§6Open: The Deep Forge", PREFIX + "open:forgemaster"));
+        inventory.setItem(32, button(Material.ANVIL, "§6Open: Brann's Forge", PREFIX + "open:forgemaster"));
         inventory.setItem(33, button(Material.SOUL_LANTERN, "§3Open: Last Lamp", PREFIX + "open:hermit"));
         inventory.setItem(34, button(Material.BOOK, "§6Open: Mining Journal", PREFIX + "open:journal", "§8/mineisle"));
     }
@@ -187,7 +169,7 @@ final class MineIsleDevPages {
         inventory.setItem(29, button(Material.EMERALD_BLOCK, "§aPlace Whole Cast at Presets", PREFIX + "npcall:preset",
                 "§7All six at their schem spots.", "§8Presets: config mine-cast.presets"));
         inventory.setItem(33, button(Material.TNT, "§cRemove Whole Cast", PREFIX + "npcall:remove",
-                "§eShift-click §7to confirm."));
+                "§7Every Mining Isle NPC goes.", "§8Asks first."));
     }
 
     private void drawEvents(Inventory inventory) {
@@ -212,7 +194,12 @@ final class MineIsleDevPages {
         inventory.setItem(20, button(Material.MAGMA_BLOCK, "§6Spawn Cinder Mite", PREFIX + "critter:cinder_mite"));
         inventory.setItem(21, button(Material.GLOW_BERRIES, "§bSpawn Gloam Moth", PREFIX + "critter:gloam_moth"));
         inventory.setItem(22, button(Material.AMETHYST_CLUSTER, "§dSpawn Shardling", PREFIX + "critter:shardling"));
-        inventory.setItem(23, button(Material.BLAST_FURNACE, "§6Deep Forge Roar", PREFIX + "forge:burst"));
+        inventory.setItem(23, button(Material.BLAST_FURNACE, "§6Forge Roar", PREFIX + "forge:burst",
+                "§7Brann's hearth roars for ten seconds."));
+        inventory.setItem(24, button(Material.MOSSY_COBBLESTONE, "§2Spawn Ore Troll", "spawn:ore-troll",
+                "§7One Ore Troll where you stand."));
+        inventory.setItem(25, button(Material.IRON_ORE, "§eSpawn Kobold", "spawn:kobold",
+                "§7A Kobold two blocks ahead,", "§7with an iron ore to run off with."));
 
         inventory.setItem(28, button(Material.DIAMOND, "§bFind: Perfect Starcore Diamond", PREFIX + "find:diamond:perfect"));
         inventory.setItem(29, button(Material.EMERALD, "§aFind: Flawless Verdant Eye", PREFIX + "find:emerald:flawless"));
@@ -228,24 +215,10 @@ final class MineIsleDevPages {
     }
 
     private void drawProgress(Inventory inventory) {
-        int[] levels = {1, 20, 40, 60, 80, 100};
-        for (int i = 0; i < levels.length; i++) {
-            inventory.setItem(10 + i, button(Material.EXPERIENCE_BOTTLE, "§aMining Skills → Lv. " + levels[i],
-                    PREFIX + "skill:level:" + levels[i], "§7Every Mining skill, you only."));
-        }
-        inventory.setItem(16, button(Material.DIAMOND_PICKAXE, "§6Equip Eldervale Miner Loadout", PREFIX + "skill:equip",
-                "§7Grants all slots, equips Bedrock Born,", "§7Work Song, Geode Nose, Union Card,", "§7Seam Reader, Depth Gauge."));
-
-        ItemStack[] picks = {customItem.createMiningPickaxe(), customItem.createMiningPickaxe2(), customItem.createMiningPickaxe3(),
-                customItem.createMiningPickaxe4(), customItem.createMiningPickaxe5()};
-        String[] pickIds = {"mining_pickaxe", "mining_pickaxe_2", "mining_pickaxe_3", "mining_pickaxe_4", "mining_pickaxe_5"};
-        for (int i = 0; i < picks.length; i++) {
-            if (picks[i] != null) {
-                inventory.setItem(19 + i, tagged(picks[i].clone(), "item:" + pickIds[i]));
-            }
-        }
-        inventory.setItem(24, button(Material.BAKED_POTATO, "§cAll Rations", PREFIX + "give:rations", "§7One of each Hearth ration."));
-        inventory.setItem(25, button(Material.GLOWSTONE_DUST, "§eFlares · Canaries · Jaw", PREFIX + "give:tools",
+        inventory.setItem(4, button(Material.EXPERIENCE_BOTTLE, "§aProgress", "page:MINE_ISLE_PROGRESS",
+                "§7Your own Mining Isle data only.", "§8Profile wipe asks first."));
+        inventory.setItem(10, button(Material.BAKED_POTATO, "§cAll Rations", PREFIX + "give:rations", "§7One of each Hearth ration."));
+        inventory.setItem(11, button(Material.GLOWSTONE_DUST, "§eFlares · Canaries · Jaw", PREFIX + "give:tools",
                 "§78 Prospector's Flares, 8 Canary Cages,", "§7a Stonejaw's Jaw."));
 
         inventory.setItem(28, button(Material.EXPERIENCE_BOTTLE, "§6Mastery → IV", PREFIX + "mastery:4", "§7Every ore family. No rewards."));
@@ -264,7 +237,7 @@ final class MineIsleDevPages {
         inventory.setItem(42, button(Material.GRINDSTONE, "§7Reset Forge Marks + Rep", PREFIX + "forge:reset"));
         inventory.setItem(43, button(Material.TNT, "§cWipe My Mining Isle Profile", PREFIX + "profile:reset",
                 "§7Districts, mastery, cabinet, contracts,", "§7marks, rep, depth. §8Skills untouched.",
-                "§eShift-click §7to confirm."));
+                "§8Asks first."));
     }
 
     // ------------------------------------------------------------------ clicks
@@ -275,11 +248,6 @@ final class MineIsleDevPages {
         boolean shift = click != null && click.isShiftClick();
         boolean right = click != null && click.isRightClick();
 
-        if (body.startsWith("skill:")) {
-            player.sendMessage(skill(player, body.substring("skill:".length())));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.3f);
-            return current;
-        }
         if (body.startsWith("npc:")) {
             String role = body.substring("npc:".length());
             if (!right && !shift) {
@@ -299,7 +267,7 @@ final class MineIsleDevPages {
         }
         if (body.equals("npcall:remove") || body.equals("profile:reset")) {
             if (!shift) {
-                player.sendMessage("§eShift-click to confirm.");
+                DevSay.tell(player, "§eShift-click to confirm.");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.9f, 0.7f);
                 return null;
             }
@@ -313,48 +281,6 @@ final class MineIsleDevPages {
         }
         reply(player, dev(player, body));
         return leaves ? null : current;
-    }
-
-    private String skill(Player player, String verb) {
-        AetherionItems plugin = AetherionItems.getInstance();
-        SkillService skills = plugin == null ? null : plugin.getSkills();
-        if (skills == null) {
-            return "§cSkills are not loaded.";
-        }
-        if (verb.startsWith("level:")) {
-            int level;
-            try {
-                level = Integer.parseInt(verb.substring("level:".length()));
-            } catch (NumberFormatException ignored) {
-                return "§cBad level.";
-            }
-            for (AetherSkill skill : AetherSkill.values()) {
-                if (skill.category() == AetherSkill.Category.MINING) {
-                    skills.setLevel(player, skill, level);
-                }
-            }
-            return "§aEvery Mining skill → Lv. " + level + "§a.";
-        }
-        if (verb.equals("equip")) {
-            skills.grantAllSlots(player);
-            List<String> missed = new ArrayList<>();
-            for (String name : ELDERVALE_SKILLS) {
-                AetherSkill skill;
-                try {
-                    skill = AetherSkill.valueOf(name);
-                } catch (IllegalArgumentException missing) {
-                    missed.add(name.toLowerCase(Locale.ROOT));
-                    continue;
-                }
-                if (skills.slotOf(player, skill) < 0 && !skills.equip(player, skill)) {
-                    missed.add(skill.displayName());
-                }
-            }
-            return missed.isEmpty()
-                    ? "§6Eldervale Miner loadout equipped §7(Bedrock Born, Work Song, Geode Nose, Union Card, Seam Reader, Depth Gauge)."
-                    : "§eCould not equip: §f" + String.join(", ", missed) + " §7(slots full, or /skills to swap).";
-        }
-        return "§cUnknown skill action.";
     }
 
     private static String dev(Player player, String action) {
@@ -374,9 +300,7 @@ final class MineIsleDevPages {
         if (message == null || message.isBlank()) {
             return;
         }
-        for (String line : message.split("\n")) {
-            player.sendMessage(line);
-        }
+        DevSay.tell(player, message);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
     }
 

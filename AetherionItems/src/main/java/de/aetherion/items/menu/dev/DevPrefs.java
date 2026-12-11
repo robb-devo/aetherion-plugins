@@ -11,16 +11,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Per-player DEV favorites (★, pinned with F) and recents (⟲, last gives / teleports).
- * Stored as action strings in the player's PDC — survives restarts, no extra files,
- * and a stale action simply renders as an "unavailable" stub until unpinned.
+ * Per-player DEV pins (F over anything): six of them on the dashboard's bottom row. Stored as action strings in the
+ * player's PDC; a pin whose action is gone is dropped from the row when it is drawn.
  */
 final class DevPrefs {
 
-    static final int SLOTS = 7;
+    static final int SLOTS = 6;
 
     private static final NamespacedKey FAVORITES = AetherKeys.namespaced("aetherion", "dev_favorites");
-    private static final NamespacedKey RECENTS = AetherKeys.namespaced("aetherion", "dev_recents");
 
     enum Pin {
         PINNED,
@@ -33,10 +31,6 @@ final class DevPrefs {
 
     static List<String> favorites(Player player) {
         return read(player, FAVORITES);
-    }
-
-    static List<String> recents(Player player) {
-        return read(player, RECENTS);
     }
 
     static Pin toggleFavorite(Player player, String action) {
@@ -55,20 +49,6 @@ final class DevPrefs {
 
     static boolean isFavorite(Player player, String action) {
         return favorites(player).contains(action);
-    }
-
-    static void recordRecent(Player player, String action) {
-        List<String> recents = recents(player);
-        recents.remove(action);
-        recents.add(0, action);
-        while (recents.size() > SLOTS) {
-            recents.remove(recents.size() - 1);
-        }
-        write(player, RECENTS, recents);
-    }
-
-    static void clearRecents(Player player) {
-        write(player, RECENTS, List.of());
     }
 
     private static List<String> read(Player player, NamespacedKey key) {

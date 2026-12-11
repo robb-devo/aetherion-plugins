@@ -2,11 +2,7 @@ package de.aetherion.items.menu.dev;
 
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.FarmAccess;
-import de.aetherion.items.AetherionItems;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.item.CustomItem;
-import de.aetherion.items.skill.AetherSkill;
-import de.aetherion.items.skill.SkillService;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -25,11 +21,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * DEV → Farming Island: the Eldervale Farm Isle hub (teleports, cast, props, events, progression).
- * Separate from {@link DevMenu.Page#FARMING}, which stays the Farming gear shelf.
+ * DEV › World › Farm Isle: teleports, cast, props, events, progress. The Farming gear lives in Items › Skill gear,
+ * skill levels in Player › Skills; nothing of theirs is repeated here.
  *
- * <p>Island-side buttons go through {@link FarmAccess#devAction}; skill / gear buttons run here.
- * Every action is {@code farmisle:<group>:<verb>[:arg]}.
+ * <p>Island-side buttons go through {@link FarmAccess#devAction}. Every action is
+ * {@code farmisle:<group>:<verb>[:arg]}. Replies are HUD notes ({@link DevSay}).
  */
 final class FarmIsleDevPages {
 
@@ -40,14 +36,8 @@ final class FarmIsleDevPages {
             28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43
     };
-    private static final List<AetherSkill> ELDERVALE_SKILLS = List.of(
-            AetherSkill.SOIL_SENSE, AetherSkill.ROW_RHYTHM, AetherSkill.BLUE_RIBBON,
-            AetherSkill.BIRD_LAW, AetherSkill.MARKET_DAY);
 
-    private final CustomItem customItem;
-
-    FarmIsleDevPages(CustomItem customItem) {
-        this.customItem = customItem;
+    FarmIsleDevPages() {
     }
 
     static boolean owns(DevMenu.Page page) {
@@ -71,15 +61,13 @@ final class FarmIsleDevPages {
             default -> {
             }
         }
-        inventory.setItem(45, button(Material.ARROW, "§eBack", page == DevMenu.Page.FARM_ISLE ? "back" : "page:FARM_ISLE"));
-        inventory.setItem(49, button(Material.BARRIER, "§cClose", "close"));
     }
 
     private void drawHub(Inventory inventory) {
         List<String> status = new ArrayList<>(status());
         status.add("");
-        status.add("§8Eldervale lives in the hub world.");
-        status.add("§8Gear shelf: Farming Sets (page 1).");
+        status.add("§8Gear: Items › Skill gear › Farming.");
+        status.add("§8Levels: Player › Skills.");
         inventory.setItem(4, button(Material.HAY_BLOCK, "§a§lFarming Island", "page:FARM_ISLE", status.toArray(String[]::new)));
 
         inventory.setItem(10, button(Material.ENDER_PEARL, "§bTeleport: Landing", PREFIX + "tp:Landing",
@@ -90,13 +78,11 @@ final class FarmIsleDevPages {
                 "§7Warden · Orders · Baker · Granary ·", "§7Beekeeper · three farmhands.",
                 "§7Presets at the real building doors."));
         inventory.setItem(13, button(Material.CARVED_PUMPKIN, "§6Props & Tools", "page:FARM_ISLE_PROPS",
-                "§7Scarecrow · hay wagon · cane tool ·", "§7district signs · millstones · FAWE list."));
+                "§7Cane tool · district signs · millstones ·", "§7FAWE list."));
         inventory.setItem(14, button(Material.CLOCK, "§eEvents", "page:FARM_ISLE_EVENTS",
                 "§7Bee Bloom · Harvest Moon · birds ·", "§7scarecrow wave · featured · prize pop."));
-        inventory.setItem(15, button(Material.GOLDEN_HOE, "§aProgression & Skills", "page:FARM_ISLE_PROGRESS",
-                "§7Farming skill levels · Eldervale loadout ·", "§7hoes · mastery · foods · prizes · resets."));
-        inventory.setItem(16, button(Material.GRINDSTONE, "§6Millstone & Pantry", "page:MILLSTONE",
-                "§7Mill anchors · crop tiers · treats."));
+        inventory.setItem(15, button(Material.GOLDEN_HOE, "§aProgress", "page:FARM_ISLE_PROGRESS",
+                "§7Mastery · prizes · foods · plots ·", "§7orders · your profile."));
 
         inventory.setItem(19, button(Material.REPEATER, "§aReload Farming Config", PREFIX + "config:reload",
                 "§7Re-reads config.yml: plots, presets,", "§7event timers. Player data untouched."));
@@ -107,8 +93,6 @@ final class FarmIsleDevPages {
         inventory.setItem(22, button(Material.SUGAR_CANE, "§aSeed Cane + Fields", PREFIX + "seed:run",
                 "§7Cane banks by water + crops on bare", "§7farmland inside the footprint.",
                 "§eShift-click §7to force a full re-run."));
-        inventory.setItem(23, button(Material.END_PORTAL_FRAME, "§8Legacy Portal Tools", "page:PORTALS",
-                "§7Old aether_farm_island void world.", "§8Retired 2026-09-20 — kept for reference."));
 
         inventory.setItem(28, button(Material.WHEAT, "§aOpen: Field Warden", PREFIX + "open:warden",
                 "§7Test the isle board without walking."));
@@ -163,14 +147,18 @@ final class FarmIsleDevPages {
         inventory.setItem(29, button(Material.EMERALD_BLOCK, "§aPlace Whole Cast at Presets", PREFIX + "npcall:preset",
                 "§7All eight NPCs at their door-front spots.", "§8Presets: config isle-cast.presets"));
         inventory.setItem(33, button(Material.TNT, "§cRemove Whole Cast", PREFIX + "npcall:remove",
-                "§eShift-click §7to confirm."));
+                "§7Every Farm Isle NPC goes.", "§8Asks first."));
     }
 
     private void drawProps(Inventory inventory) {
         inventory.setItem(4, button(Material.CARVED_PUMPKIN, "§6Props & Tools", "page:FARM_ISLE_PROPS",
-                "§7Click to take a tool. Right-click a block to place;", "§7sneak + right-click packs it up."));
+                "§7Click to take a tool. Right-click a block to place;", "§7sneak + right-click packs it up.",
+                "§8Scarecrow and hay wagon: World › Builder › Props."));
         int index = 0;
         for (Map.Entry<String, ItemStack> entry : items("props").entrySet()) {
+            if (entry.getKey().equals("scarecrow") || entry.getKey().equals("hay_wagon")) {
+                continue; // their one home is Builder › Props (the Content Kit reaches them there)
+            }
             inventory.setItem(CONTENT[index++], tagged(entry.getValue().clone(), "item:" + entry.getKey()));
         }
         inventory.setItem(CONTENT[index++], tagged(de.aetherion.items.farm.MillstoneCabinet.createAnchor().clone(), "item:millstone"));
@@ -209,29 +197,9 @@ final class FarmIsleDevPages {
     }
 
     private void drawProgress(Inventory inventory, Player player) {
-        inventory.setItem(4, button(Material.GOLDEN_HOE, "§aProgression & Skills", "page:FARM_ISLE_PROGRESS",
-                "§7Your own Farming data only.", "§8Resets need a shift-click."));
-        int[] levels = {1, 20, 40, 60, 80, 100};
-        for (int i = 0; i < levels.length; i++) {
-            inventory.setItem(10 + i, button(Material.EXPERIENCE_BOTTLE, "§aFarming Skills → Lv. " + levels[i],
-                    PREFIX + "skill:level:" + levels[i], "§7Every Farming skill, you only."));
-        }
-        List<String> loadout = new ArrayList<>();
-        loadout.add("§7Grants all slots, equips:");
-        for (AetherSkill skill : ELDERVALE_SKILLS) {
-            loadout.add("§8• §f" + skill.displayName() + " §8— §7" + skill.details());
-        }
-        inventory.setItem(16, button(Material.NOTE_BLOCK, "§dEquip Eldervale Loadout", PREFIX + "skill:equip",
-                loadout.toArray(String[]::new)));
-
-        for (int tier = 1; tier <= 5; tier++) {
-            ItemStack hoe = customItem.farming().hoe(tier);
-            String id = tier == 1 ? "farming_hoe" : "farming_hoe_" + tier;
-            inventory.setItem(18 + tier, tagged(hoe.clone(), "item:" + id));
-        }
-        inventory.setItem(24, button(Material.LEATHER_CHESTPLATE, "§eFarming Sets I – V", "page:FARMING",
-                "§7The gear shelf (armor + hoe per tier)."));
-        inventory.setItem(25, button(Material.GOLD_NUGGET, "§6All Prize Crops", PREFIX + "give:prizes",
+        inventory.setItem(4, button(Material.GOLDEN_HOE, "§aProgress", "page:FARM_ISLE_PROGRESS",
+                "§7Your own Farming data only.", "§8Profile wipe asks first."));
+        inventory.setItem(10, button(Material.GOLD_NUGGET, "§6All Prize Crops", PREFIX + "give:prizes",
                 "§7One of each crop, hefty weight."));
 
         inventory.setItem(28, button(Material.WRITABLE_BOOK, "§bMastery → 0", PREFIX + "mastery:0"));
@@ -242,8 +210,8 @@ final class FarmIsleDevPages {
         inventory.setItem(32, button(Material.MAP, "§7Reset Plot Discovery", PREFIX + "plots:reset"));
         inventory.setItem(33, button(Material.PAPER, "§6Reset Order Board", PREFIX + "orders:reset",
                 "§7Cooldowns cleared, fresh orders."));
-        inventory.setItem(34, button(Material.TNT, "§cWipe My Eldervale Profile", PREFIX + "profile:reset",
-                "§7Plots, mastery, prizes, orders, food.", "§eShift-click §7to confirm."));
+        inventory.setItem(34, button(Material.TNT, "§cWipe My Farm Isle Profile", PREFIX + "profile:reset",
+                "§7Plots, mastery, prizes, orders, food.", "§8Asks first."));
 
         int index = 0;
         int[] foodSlots = {37, 38, 39, 40, 41};
@@ -264,11 +232,6 @@ final class FarmIsleDevPages {
         boolean shift = click != null && click.isShiftClick();
         boolean right = click != null && click.isRightClick();
 
-        if (body.startsWith("skill:")) {
-            player.sendMessage(skill(player, body.substring("skill:".length())));
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.3f);
-            return current;
-        }
         if (body.equals("give:prizes")) {
             for (ItemStack prize : items("prizes").values()) {
                 give(player, prize.clone());
@@ -294,7 +257,7 @@ final class FarmIsleDevPages {
         }
         if (body.equals("npcall:remove") || body.equals("profile:reset")) {
             if (!shift) {
-                player.sendMessage("§eShift-click to confirm.");
+                DevSay.tell(player, "§eShift-click to confirm.");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.9f, 0.7f);
                 return null;
             }
@@ -314,41 +277,6 @@ final class FarmIsleDevPages {
         return leaves ? null : current;
     }
 
-    private String skill(Player player, String verb) {
-        AetherionItems plugin = AetherionItems.getInstance();
-        SkillService skills = plugin == null ? null : plugin.getSkills();
-        if (skills == null) {
-            return "§cSkills are not loaded.";
-        }
-        if (verb.startsWith("level:")) {
-            int level;
-            try {
-                level = Integer.parseInt(verb.substring("level:".length()));
-            } catch (NumberFormatException ignored) {
-                return "§cBad level.";
-            }
-            for (AetherSkill skill : AetherSkill.values()) {
-                if (skill.category() == AetherSkill.Category.FARMING) {
-                    skills.setLevel(player, skill, level);
-                }
-            }
-            return "§aEvery Farming skill → Lv. " + level + "§a.";
-        }
-        if (verb.equals("equip")) {
-            skills.grantAllSlots(player);
-            List<String> missed = new ArrayList<>();
-            for (AetherSkill skill : ELDERVALE_SKILLS) {
-                if (skills.slotOf(player, skill) < 0 && !skills.equip(player, skill)) {
-                    missed.add(skill.displayName());
-                }
-            }
-            return missed.isEmpty()
-                    ? "§dEldervale loadout equipped §7(Soil Sense, Glint Eye, Blue Ribbon, Bird Law, Market Day)."
-                    : "§eSlots full — could not equip: §f" + String.join(", ", missed) + " §7(/skills to swap).";
-        }
-        return "§cUnknown skill action.";
-    }
-
     private static String dev(Player player, String action) {
         FarmAccess farm = farm();
         if (farm == null) {
@@ -365,9 +293,7 @@ final class FarmIsleDevPages {
         if (message == null || message.isBlank()) {
             return;
         }
-        for (String line : message.split("\n")) {
-            player.sendMessage(line);
-        }
+        DevSay.tell(player, message);
         player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.8f, 1.25f);
     }
 

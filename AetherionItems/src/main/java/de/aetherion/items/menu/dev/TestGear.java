@@ -4,11 +4,12 @@ import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.CustomItem;
 
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** Sandbox-only gear for Test Arena prototypes ΓÇö real Aetherion items. */
+/** Test Arena prototypes and flagships: real Aetherion items, stamped {@code aetherion:test_gear} with their id. */
 public final class TestGear {
 
     private TestGear() {
@@ -57,5 +58,14 @@ public final class TestGear {
         }
         items.add(custom.createTerminus());
         return items;
+    }
+
+    /** The prototype id stamped on a piece of test gear, or null. */
+    public static String idOf(ItemStack gear) {
+        if (gear == null || !gear.hasItemMeta()) {
+            return null;
+        }
+        return gear.getItemMeta().getPersistentDataContainer().get(
+                de.aetherion.core.AetherKeys.namespaced("aetherion", "test_gear"), PersistentDataType.STRING);
     }
 }

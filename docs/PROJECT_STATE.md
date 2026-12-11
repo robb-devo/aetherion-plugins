@@ -4041,8 +4041,8 @@ time of writing. The branch also carries what PR #347 held (the key report, see 
   when hit), throws a stone now and then, and sinks into the rock after `kobold.seconds` (30). Hits shake part of
   the sack out; catching it gives the sack, `kobold.coins` 250 and `kobold.xp` 200 Mining XP. A pickaxe does real
   damage to it (5 + the pick's). Same rig as the troll: an unseen silent baby zombie with its goals removed, six
-  item displays and a lamp. Notes on the HUD, nothing in chat. `kobold.enabled`. Dev menu, Blueprints page:
-  "Spawn Kobold". `OreTrollListener.isOreTroll` is true for both (guards and zones treat them alike),
+  item displays and a lamp. Notes on the HUD, nothing in chat. `kobold.enabled`. Dev menu: World ›
+  Mining Isle › Events, "Spawn Kobold" (next to "Spawn Ore Troll"). `OreTrollListener.isOreTroll` is true for both (guards and zones treat them alike),
   `isTroll` only for the troll.
 - **The hunt on the compass** (Core `api/CompassGoal`, Items `RadarHud`, Mining `LullHunt`): a plugin may give a
   player one goal the compass draws with the quest mark while no quest points somewhere in that world. The daily
@@ -5345,3 +5345,36 @@ gear, strong attacks aimed at the player, not chaotic. BossEngine only, no pack 
   Giant chains swings too, and a fallback picks the closest ready blow when the dice said nothing.
 - **Seraphine**: palm and fist land where you are going; act II 25 % less dead air, act III 50 %; she drags faster.
 - **Nihil**: the spat world's circle leads its target. **Unbroken**: Fury only (his keystone already tracked).
+
+## The DEV menu cleaned up and brought up to date (2026-12-11, cloud session, branch `claude/devmenu-cleanup`)
+
+Robb (2026-12-11): bring the dev menu up to date with everything added lately, nothing twice (Combat entries twice,
+the T2 list twice, the Ashen Katana with a page of its own), logical, clean, a bit nicer, like the rest. Items only
+(`AetherionItems/.../menu/dev/`), no pack, no other plugin. Built and unit-tested, NOT seen in a client.
+- **Map** (`DevTheme`): dashboard, five categories (Items, Player, Bosses, World, Server) and Danger under Server;
+  every page has one parent (Back follows it) and one home. Dashboard: categories on the left page, the five pages
+  used most on the right (Skills, All bosses, Teleports, Test arena, Kits), six pins (F over anything) in row 5.
+- **Items**: Weapons (Starter, Bows, Swords, Mainland, Exile, Dungeon, Movement, Prototypes), Armour (Combat sets,
+  Boss sets, Crafted), Skill gear (5 set grids, a set button gives armour plus its weapon or tool), Tools, Boosters
+  (+ Booster Lab), Charms, Resources, Boss keys (spirits, crypt spirits, Exile vials, Summons, echoes, boss items),
+  Blueprints, Lore; Kits from the dashboard. God Kits (never worked), the Special Weapons page, the legacy farm portal
+  page and the Deep Forge tiles are gone.
+- **Player › Skills**: every skill (`AetherSkill.Category.LEVELED`) by +-1 / +-10 or straight to a milestone
+  (1, 10, 25, 50, 100, 150), all six to 150 or 1. The skill trees plug in through `DevSkillTreeTools.register(...)`
+  (summary, learn all, reset, max): a tree row per skill appears once registered. The old talent tiles
+  (Eldervale loadouts, `skill:level`) on the isle pages are gone.
+- **Bosses**: all 18 bosses as cards (`DevBossPages.BOSSES`): click = test arena, shift = here, right = key,
+  shift-right = drops and set, Q = travel to its home. Test arena, Dungeons (floor or boss only), monster bodies.
+- **World**: Morningbell, Mining Isle (+ Lullveins, Ore Troll, Kobold), Farm Isle, Fishing Isle, Forage and Origin
+  (their own dev pages), Teleports (server hops, camps, Exile sites), Weather, Builder (NPCs, Spawns, Areas, Pet
+  habitats, Props, Boss lairs, Places).
+- **Server**: Status, Ranks, Testbots, HUD samples, Content kit, Danger (player wipe, own skills / tutorial / quests /
+  island). Every reset opens the Confirm page first (`DevMenu.requiresConfirm`).
+- Every reply is a HUD note (`DevSay`), never chat; buttons that run a staff command keep that command's reply.
+- **Look** (`DevLook`, the visual layer for the look pass): every page is a Journal sub-page (`JournalPage.leaf`,
+  category theme, plate "DEV · WEAPONS"); index pages are journal lines (icon + name written beside it), shelves use
+  columns 1-3 and 5-7 (the spine stays free), row 5 is navigation. The isle pages (`Farm/Fish/MineIsleDevPages`)
+  still use their own 7-column layout.
+- **Test** `DevMenuStructureTest` (in the default suite): every page leads back to the dashboard, every hub lists all
+  its pages, nothing is listed twice, every name fits its journal line, every reset asks first.
+

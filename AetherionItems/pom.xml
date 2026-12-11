@@ -67,6 +67,7 @@
             <include>**/ManagerChromeTest.java</include>
             <include>**/BoosterTraceTest.java</include>
             <include>**/BoosterSocketRingTest.java</include>
+            <include>**/DevMenuStructureTest.java</include>
           </includes>
         </configuration>
       </plugin>

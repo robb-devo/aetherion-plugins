@@ -68,8 +68,6 @@ public final class DevBridges {
         items.add(new NamedItem("casino", "§6Lucky Vince", de.aetherion.items.casino.CasinoService.createAnchor()));
         items.add(new NamedItem("slot_machine", "§eSlot Machine", de.aetherion.items.casino.CasinoCabinet.createAnchor()));
         items.add(new NamedItem("roulette_table", "§cRoulette Table", de.aetherion.items.casino.RouletteCabinet.createAnchor()));
-        items.add(new NamedItem("millstone", "§eMillstone", de.aetherion.items.farm.MillstoneCabinet.createAnchor()));
-        items.add(new NamedItem("millstone_v2", "§6Millstone 2.0", de.aetherion.items.farm.MillstoneWindmill.createAnchor()));
         if (de.aetherion.core.api.AetherServices.quests() != null) {
             for (de.aetherion.core.api.QuestNpcInfo npc : de.aetherion.core.api.AetherServices.quests().npcs()) {
                 String id = npc.id();
@@ -143,7 +141,7 @@ public final class DevBridges {
         return switch (id.toLowerCase(java.util.Locale.ROOT)) {
             case "trader", "gear_trader", "fence", "liquidator", "bazaar", "auction", "casino", "slot_machine",
                  "roulette_table", "dungeon_keeper", "veins_foreman", "grove_table" -> NpcBucket.SERVICE;
-            case "quartermaster", "egon", "hunter", "lumberjack", "farmer",
+            case "quartermaster", "hunter", "lumberjack", "farmer",
                  "craftsman", "blacksmith", "collector", "fisher", "fisherman",
                  "merchant", "lark", "vex", "booster_tutor", "rite_keeper", "ledger", "rook",
                  "bar_whisper", "vince" -> NpcBucket.STARTER;
@@ -357,35 +355,6 @@ public final class DevBridges {
         return "§6" + name + " §8· §7" + extra;
     }
 
-    static boolean farmPortalAvailable() {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        return farming != null && farming.available();
-    }
-
-    static String farmPortalEnsure(boolean forceRebuild) {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            return "§cAetherionFarming portal API missing.";
-        }
-        String result = farming.ensureIsland(forceRebuild);
-        return result == null ? "§cNo response." : result;
-    }
-
-    static ItemStack farmPortalTool() {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        return farming == null ? null : farming.hubPortalTool();
-    }
-
-    static ItemStack canePatchTool() {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        return farming == null ? null : farming.canePatchTool();
-    }
-
-    static ItemStack districtMarker(String districtId) {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        return farming == null ? null : farming.districtMarker(districtId);
-    }
-
     static ItemStack scarecrowTool() {
         de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
         if (farming == null) {
@@ -418,51 +387,6 @@ public final class DevBridges {
         } catch (ReflectiveOperationException ignored) {
             return null;
         }
-    }
-
-    static String farmIsleSeed(boolean force) {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            return "§cAetherionFarming offline — seeder unavailable.";
-        }
-        String result = farming.seedFarmIsle(force);
-        return result == null ? "§cNo response." : result;
-    }
-
-    static void farmPortalSetIslandExit(Player player) {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            player.sendMessage("§cAetherionFarming portal API missing.");
-            return;
-        }
-        farming.setIslandExitHere(player);
-    }
-
-    static void farmPortalTeleport(Player player) {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            player.sendMessage("§cAetherionFarming portal API missing.");
-            return;
-        }
-        farming.teleportToIsland(player);
-    }
-
-    static String farmPortalRefreshAmbience() {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            return "§cAetherionFarming portal API missing.";
-        }
-        String result = farming.refreshAmbience();
-        return result == null ? "§cNo response." : result;
-    }
-
-    static String farmPortalStatus() {
-        de.aetherion.core.api.FarmAccess farming = de.aetherion.core.api.AetherServices.farming();
-        if (farming == null) {
-            return "§cAetherionFarming offline";
-        }
-        String result = farming.statusLine();
-        return result == null ? "§7No status." : result;
     }
 
     /** Current forage-isle weather line for DEV header. */
