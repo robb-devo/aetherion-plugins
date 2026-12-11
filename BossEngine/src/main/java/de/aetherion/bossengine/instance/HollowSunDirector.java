@@ -4,6 +4,7 @@ import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.body.BossBlocks;
+import de.aetherion.bossengine.combat.Aim;
 import de.aetherion.bossengine.combat.BossHits;
 import de.aetherion.bossengine.combat.BossTells;
 import de.aetherion.bossengine.combat.Openings;
@@ -837,9 +838,9 @@ final class HollowSunDirector {
 
     private int breathFor(Form form) {
         return switch (form) {
-            case MAIN -> 34;
-            case GIANT -> 28;
-            case COLLAPSE -> 20;
+            case MAIN -> 24;
+            case GIANT -> 16;
+            case COLLAPSE -> 9;
         };
     }
 
@@ -885,7 +886,12 @@ final class HollowSunDirector {
                 }
             }
             case GIANT -> {
-                if (flareCd <= 0 && roll < 35) {
+                Player far = farthest(at, fighters, 40.0);
+                double fd = far == null ? 0.0 : horizontal(far.getLocation(), at);
+                if (foldCd <= 0 && fd > 9.0) {
+                    // the Red Giant does not wait for you to come back: he folds onto whoever keeps away
+                    beginFold(entity, fighters);
+                } else if (flareCd <= 0 && roll < 35) {
                     beginFlare(entity);
                 } else if (crowd >= 2 && coronaCd <= 0) {
                     beginCorona(entity);
@@ -918,6 +924,32 @@ final class HollowSunDirector {
                     beginSwipe(entity, near);
                 }
             }
+        }
+        if (move == Move.NONE) {
+            // nothing came up on the dice: he still never stands about while a blow is ready
+            pressOn(entity, form, fighters, near, nd);
+        }
+    }
+
+    /**
+     * The fallback after the dice: the closest ready blow for the distance. Up close the mace, at middle range the
+     * slam, far away the lance, the stars or (Red Giant, Collapse) the fold. Robb 2026-12-11: he often looked
+     * "zero aggressive", walking while every move was ready but the roll said no.
+     */
+    private void pressOn(LivingEntity entity, Form form, List<Player> fighters, Player near, double nd) {
+        if (near == null) {
+            return;
+        }
+        if (nd <= 3.8 && swipeCd <= 0) {
+            beginSwipe(entity, near);
+        } else if (nd <= 6.2 && slamCd <= 0) {
+            beginSlam(entity, near);
+        } else if (form != Form.MAIN && foldCd <= 0 && nd > 7.0) {
+            beginFold(entity, fighters);
+        } else if (nd > 5.0 && lanceCd <= 0) {
+            beginLance(entity, fighters);
+        } else if (nd > 5.0 && starcallCd <= 0) {
+            beginStarcall(entity, fighters);
         }
     }
 
@@ -1041,6 +1073,19 @@ final class HollowSunDirector {
         };
     }
 
+    /**
+     * Every phase hits harder than the one before (Robb 2026-12-11: "mit jeder Phase deutlich aggressiver, das ist
+     * das Exile, T3-Bosse sollen scheppern"): the Red Giant a fifth harder, the Collapse two fifths. Gear still
+     * decides how many of them you live through ({@link BossHits#fiercer}).
+     */
+    private double fury(double power) {
+        return BossHits.fiercer(power, switch (form()) {
+            case MAIN -> 1.0;
+            case GIANT -> 1.2;
+            case COLLAPSE -> 1.4;
+        });
+    }
+
     private int cd(int main, int giant, int collapse) {
         return switch (form()) {
             case MAIN -> main;
@@ -1089,7 +1134,7 @@ final class HollowSunDirector {
         if (form == Form.GIANT) {
             Location next = pos.clone();
             if (dist > 3.2) {
-                next.add(to.clone().normalize().multiply(Math.min(0.1, dist - 3.2)));
+                next.add(to.clone().normalize().multiply(Math.min(0.15, dist - 3.2)));
             }
             clampToArena(next, 1.0);
             Double floor = floorAt(pos.getWorld(), next.getX(), next.getZ(), floorY + 1.0);
@@ -1105,7 +1150,7 @@ final class HollowSunDirector {
             entity.setRotation(bodyYaw, bodyPitch);
             return;
         }
-        double speed = form == Form.COLLAPSE ? 0.095 : 0.145;
+        double speed = form == Form.COLLAPSE ? 0.2 : 0.17;
         Vector step = to.clone().normalize().multiply(Math.min(speed, dist - 2.2));
         Location next = stepTo(entity, pos, step);
         if (next == null) {
@@ -1215,11 +1260,11 @@ final class HollowSunDirector {
         start(Move.SWIPE, target);
         Form form = form();
         aim = flatDir(entity.getLocation(), target.getLocation(), fwd());
-        windup = form == Form.COLLAPSE ? 9 : 11;
+        windup = form == Form.COLLAPSE ? 9 : form == Form.GIANT ? 10 : 11;
         ThreadLocalRandom r = ThreadLocalRandom.current();
         swingsLeft = switch (form) {
             case MAIN -> r.nextInt(2);
-            case GIANT -> 0;
+            case GIANT -> r.nextInt(2);
             case COLLAPSE -> 1 + r.nextInt(2);
         };
         swingSide = 1;
@@ -1270,7 +1315,7 @@ final class HollowSunDirector {
                         || Math.abs(player.getLocation().getY() - feet.getY()) > 2.8) {
                     continue;
                 }
-                BossHits.hurt(player, entity, power);
+                BossHits.hurt(player, entity, fury(power));
                 blows.wound(player, 1.8);
                 if (Parries.parried(player)) {
                     parried(entity, player);
@@ -1290,14 +1335,14 @@ final class HollowSunDirector {
             chained = true;
             swingSide = -swingSide;
             actionTick = 0;
-            int base = form == Form.COLLAPSE ? 9 : 11;
+            int base = form == Form.COLLAPSE ? 9 : form == Form.GIANT ? 10 : 11;
             windup = ThreadLocalRandom.current().nextInt(3) == 0 ? base + 7 : base;
             tell = tells.parry(overHelm(entity), windup + 1, TELL_SIZE);
             feet.getWorld().playSound(feet, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.8f, 0.95f);
             return;
         }
         endMove();
-        swipeCd = form == Form.COLLAPSE ? 26 : 34;
+        swipeCd = cd(30, 24, 16);
     }
 
     /** Where the "!" / "!!" hangs: over the helm. */
@@ -1390,9 +1435,9 @@ final class HollowSunDirector {
         Form form = form();
         start(Move.LANCE, target);
         windup = switch (form) {
-            case MAIN -> 36;
-            case GIANT -> 32;
-            case COLLAPSE -> 28;
+            case MAIN -> 34;
+            case GIANT -> 28;
+            case COLLAPSE -> 24;
         };
         aim = flatDir(entity.getLocation(), target.getLocation(), fwd());
         tell = tells.roll(overHelm(entity), windup + 3, TELL_SIZE);
@@ -1422,8 +1467,11 @@ final class HollowSunDirector {
         int w = windup;
         if (actionTick <= w) {
             double p = actionTick / (double) w;
-            if (target != null && p < 0.62) {
-                aim = steer(aim, flatDir(feet, target.getLocation(), aim), 0.16);
+            // the lane follows you, then holds still for the last beats (from the Red Giant on a little longer):
+            // that is the moment to step off
+            if (target != null && p < (form == Form.MAIN ? 0.64 : 0.7)) {
+                Location ahead = Aim.lead(target, w - actionTick, form == Form.MAIN ? 0.3 : 0.55);
+                aim = steer(aim, flatDir(feet, ahead, aim), form == Form.MAIN ? 0.18 : 0.26);
             }
             face(entity, aim, 10.0f);
             int remaining = w - actionTick;
@@ -1485,7 +1533,7 @@ final class HollowSunDirector {
         }
         if (actionTick >= w + 14) {
             endMove();
-            lanceCd = cd(150, 130, 120);
+            lanceCd = cd(130, 100, 80);
         }
     }
 
@@ -1525,7 +1573,7 @@ final class HollowSunDirector {
                     continue;
                 }
                 lance.struck.add(player.getUniqueId());
-                BossHits.peril(player, entity, lance.power);
+                BossHits.peril(player, entity, fury(lance.power));
                 blows.wound(player, 2.2);
                 player.setVelocity(lance.dir.clone().multiply(1.0).setY(0.35));
             }
@@ -1559,7 +1607,7 @@ final class HollowSunDirector {
     private void beginSlam(LivingEntity entity, Player target) {
         start(Move.SLAM, target);
         aim = flatDir(entity.getLocation(), target.getLocation(), fwd());
-        windup = form() == Form.COLLAPSE ? 20 : 24;
+        windup = form() == Form.COLLAPSE ? 18 : form() == Form.GIANT ? 21 : 24;
         maceHeld = true;
         tell = tells.roll(overHelm(entity), windup + 1, TELL_SIZE);
         World world = entity.getWorld();
@@ -1576,8 +1624,8 @@ final class HollowSunDirector {
         Player target = target();
         if (actionTick <= w) {
             double p = actionTick / (double) w;
-            if (target != null && actionTick < w - 8) {
-                aim = steer(aim, flatDir(feet, target.getLocation(), aim), 0.2);
+            if (target != null && actionTick < w - 7) {
+                aim = steer(aim, flatDir(feet, Aim.lead(target, w - actionTick, 0.4), aim), 0.26);
             }
             face(entity, aim, 12.0f);
             Vector f = aim.clone();
@@ -1628,7 +1676,7 @@ final class HollowSunDirector {
             return;
         }
         endMove();
-        slamCd = cd(110, 100, 90);
+        slamCd = cd(90, 80, 60);
     }
 
     private void slamImpact(LivingEntity entity, Location feet, Location impact, Vector f, Form form) {
@@ -1661,7 +1709,7 @@ final class HollowSunDirector {
                     || Math.abs(player.getLocation().getY() - feet.getY()) > 3.0) {
                 continue;
             }
-            BossHits.peril(player, entity, power);
+            BossHits.peril(player, entity, fury(power));
             blows.wound(player, 2.0);
             if (!Parries.avoided(player)) {
                 player.setVelocity(f.clone().multiply(0.7).setY(0.62));
@@ -1681,14 +1729,19 @@ final class HollowSunDirector {
         maceHeld = true;
         int count = switch (form) {
             case MAIN -> 3;
-            case GIANT -> 5;
-            case COLLAPSE -> 6;
+            case GIANT -> 6;
+            case COLLAPSE -> 7;
         };
         count += Math.min(3, Math.max(0, fighters.size() - 1));
         int spacing = form == Form.MAIN ? 9 : form == Form.GIANT ? 7 : 5;
-        int fall = form == Form.MAIN ? 36 : form == Form.GIANT ? 32 : 28;
+        int fall = form == Form.MAIN ? 36 : form == Form.GIANT ? 30 : 26;
         for (int i = 0; i < count; i++) {
-            meteors.add(new Meteor(8 + i * spacing, fall, form == Form.COLLAPSE, form == Form.GIANT && i % 2 == 1, i));
+            Meteor meteor = new Meteor(8 + i * spacing, fall, form == Form.COLLAPSE, form == Form.GIANT && i % 2 == 1, i);
+            // the ring follows its player until these last ticks, then holds: leave it now (Robb 2026-12-11: the
+            // meteors often missed, they landed where you stood almost two seconds before)
+            meteor.commit = form == Form.MAIN ? 18 : form == Form.GIANT ? 15 : 13;
+            meteor.share = form == Form.MAIN ? 0.35 : form == Form.GIANT ? 0.6 : 0.75;
+            meteors.add(meteor);
         }
         World world = entity.getWorld();
         world.playSound(entity.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.1f, 0.6f);
@@ -1716,7 +1769,7 @@ final class HollowSunDirector {
         }
         if (actionTick >= 26) {
             endMove();
-            starcallCd = cd(260, 220, 160);
+            starcallCd = cd(220, 170, 120);
         }
     }
 
@@ -1738,6 +1791,11 @@ final class HollowSunDirector {
             World world = m.ground.getWorld();
             double p = m.age / (double) m.fall;
             int remaining = m.fall - m.age;
+            if (remaining > m.commit) {
+                aimMeteor(m, remaining);
+            } else if (remaining == m.commit) {
+                world.playSound(m.ground, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.7f, m.dark ? 0.6f : 0.9f);
+            }
             Color edge = m.dark ? VIOLET : tellColor(form());
             if (m.age % 2 == 0 || remaining <= 6) {
                 Color c = remaining <= 6 && remaining % 2 == 0 ? HOT : edge;
@@ -1796,12 +1854,10 @@ final class HollowSunDirector {
             double r = random.nextDouble(arenaRadius * 0.8);
             spot = center.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r);
         } else {
-            spot = fighters.get(m.index % fighters.size()).getLocation().clone();
-            if (m.scatter) {
-                double a = random.nextDouble(Math.PI * 2);
-                double r = 2.0 + random.nextDouble(1.5);
-                spot.add(Math.cos(a) * r, 0, Math.sin(a) * r);
-            }
+            Player mark = fighters.get(m.index % fighters.size());
+            m.target = mark.getUniqueId();
+            // a scatter star (Red Giant) cuts him off: it leads more than his whole walk
+            spot = Aim.lead(mark, m.fall, m.scatter ? 1.25 : m.share);
         }
         clampToArena(spot, 1.0);
         m.ground = ground(spot);
@@ -1811,11 +1867,24 @@ final class HollowSunDirector {
             out = new Vector(Math.cos(a), 0, Math.sin(a));
         }
         out.normalize();
-        m.sky = m.ground.clone().add(out.multiply(9.0)).add(0, 24.0, 0);
+        m.lift = out.multiply(9.0).add(new Vector(0, 24.0, 0));
+        m.sky = m.ground.clone().add(m.lift);
         m.locked = true;
         m.age = 0;
         m.ground.getWorld().playSound(m.ground, Sound.BLOCK_BEACON_POWER_SELECT, 0.45f, m.dark ? 0.5f : 1.3f);
         return true;
+    }
+
+    /** Moves a meteor's ring to where its player is going, while it still follows him. */
+    private void aimMeteor(Meteor m, int remaining) {
+        Player mark = m.target == null ? null : Bukkit.getPlayer(m.target);
+        if (!vulnerable(mark) || center == null || mark.getWorld() != center.getWorld()) {
+            return;
+        }
+        Location spot = Aim.lead(mark, remaining, m.scatter ? 1.25 : m.share);
+        clampToArena(spot, 1.0);
+        m.ground = ground(spot);
+        m.sky = m.ground.clone().add(m.lift);
     }
 
     private void meteorImpact(LivingEntity entity, Meteor m) {
@@ -1844,7 +1913,7 @@ final class HollowSunDirector {
             if (horizontalSq(pl, m.ground) > r2 || Math.abs(pl.getY() - m.ground.getY()) > 2.5) {
                 continue;
             }
-            BossHits.peril(player, entity, power);
+            BossHits.peril(player, entity, fury(power));
             blows.wound(player, 1.8);
             Vector out = pl.toVector().subtract(m.ground.toVector()).setY(0);
             if (out.lengthSquared() < 0.01) {
@@ -1920,7 +1989,7 @@ final class HollowSunDirector {
                 if (horizontal(pl, feet) > CORONA_R + 0.3 || Math.abs(pl.getY() - feet.getY()) > 3.5) {
                     continue;
                 }
-                BossHits.peril(player, entity, power);
+                BossHits.peril(player, entity, fury(power));
                 blows.wound(player, 1.8);
                 Vector out = pl.toVector().subtract(feet.toVector()).setY(0);
                 if (out.lengthSquared() < 0.01) {
@@ -1937,7 +2006,7 @@ final class HollowSunDirector {
         }
         if (actionTick >= w + 12) {
             endMove();
-            coronaCd = cd(220, 200, 200);
+            coronaCd = cd(200, 160, 140);
         }
     }
 
@@ -2077,7 +2146,7 @@ final class HollowSunDirector {
         world.playSound(entity.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, 1.1f, 0.6f);
         expose(50, 1.25);
         endMove();
-        flareCd = 380;
+        flareCd = 300;
         hoverGoal = 1.2;
     }
 
@@ -2102,7 +2171,7 @@ final class HollowSunDirector {
                 if (!gate("flare", player, 16)) {
                     break;
                 }
-                BossHits.peril(player, entity, 38);
+                BossHits.peril(player, entity, fury(38));
                 blows.wound(player, 2.0);
                 Vector tangent = new Vector(-Math.sin(pa), 0, Math.cos(pa)).multiply(flareSpin * 0.8);
                 player.setVelocity(tangent.setY(0.45));
@@ -2165,7 +2234,7 @@ final class HollowSunDirector {
         coreBoost = 0.2 + 0.12 * Math.sin(actionTick * 0.45);
         if (actionTick >= prominenceCount * 7 + 36) {
             endMove();
-            prominenceCd = 260;
+            prominenceCd = 190;
             hoverGoal = 1.2;
         }
     }
@@ -2188,6 +2257,9 @@ final class HollowSunDirector {
             int total = arc.tell + arc.flight;
             double p = arc.age / (double) total;
             int remaining = total - arc.age;
+            if (remaining > 14) {
+                aimArc(arc, remaining);
+            }
             if (arc.age % 2 == 0 || remaining <= 6) {
                 Color c = remaining <= 6 && remaining % 2 == 0 ? HOT : FLARE;
                 blows.ground(arc.to, arc.radius, FLARE, remaining <= 6);
@@ -2242,8 +2314,9 @@ final class HollowSunDirector {
             double a = random.nextDouble(Math.PI * 2);
             spot = center.clone().add(Math.cos(a) * arenaRadius * 0.5, 0, Math.sin(a) * arenaRadius * 0.5);
         } else {
-            spot = fighters.get(arc.index % fighters.size()).getLocation().clone()
-                    .add(random.nextDouble(-1.0, 1.0), 0, random.nextDouble(-1.0, 1.0));
+            Player mark = fighters.get(arc.index % fighters.size());
+            arc.target = mark.getUniqueId();
+            spot = Aim.lead(mark, arc.tell + arc.flight, 0.5);
         }
         clampToArena(spot, 1.2);
         arc.to = ground(spot);
@@ -2255,6 +2328,17 @@ final class HollowSunDirector {
         arc.age = 0;
         arc.from.getWorld().playSound(arc.from, Sound.BLOCK_LAVA_AMBIENT, 1.4f, 0.8f);
         return true;
+    }
+
+    /** The lava's landing ring follows its player until the throw has 14 ticks left. */
+    private void aimArc(Arc arc, int remaining) {
+        Player mark = arc.target == null ? null : Bukkit.getPlayer(arc.target);
+        if (!vulnerable(mark) || center == null || mark.getWorld() != center.getWorld()) {
+            return;
+        }
+        Location spot = Aim.lead(mark, remaining, 0.5);
+        clampToArena(spot, 1.2);
+        arc.to = ground(spot);
     }
 
     private void arcImpact(LivingEntity entity, Arc arc) {
@@ -2273,7 +2357,7 @@ final class HollowSunDirector {
             if (horizontalSq(pl, arc.to) > r2 || Math.abs(pl.getY() - arc.to.getY()) > 2.5) {
                 continue;
             }
-            BossHits.peril(player, entity, 36);
+            BossHits.peril(player, entity, fury(36));
             blows.wound(player, 1.8);
             player.setFireTicks(Math.max(player.getFireTicks(), 60));
             Vector out = pl.toVector().subtract(arc.to.toVector()).setY(0);
@@ -2326,7 +2410,7 @@ final class HollowSunDirector {
         }
         if (actionTick >= 18) {
             endMove();
-            wellCd = 340;
+            wellCd = 260;
         }
     }
 
@@ -2388,7 +2472,7 @@ final class HollowSunDirector {
                     player.setVelocity(player.getVelocity().multiply(0.93).add(pull));
                 }
                 if (d <= WELL_CORE_R && gate("well", player, 16)) {
-                    BossHits.peril(player, entity, 34);
+                    BossHits.peril(player, entity, fury(34));
                     blows.wound(player, 1.6);
                     de.aetherion.bossengine.fx.ShapeFx.puff(pl.clone().add(0, 1, 0), Particle.SONIC_BOOM, 1, Math.max(0, 0), null);
                 }
@@ -2438,7 +2522,8 @@ final class HollowSunDirector {
         }
         start(Move.FOLD, target);
         foldBase = AttributeUtil.getBase(entity, AttributeUtil.scale(), instance.getTemplate().getAttributes().getScale());
-        foldChain = instance.healthPercent() <= 20.0 ? 1 : 0;
+        // the Collapse folds twice in a row, three times near the end; the Red Giant once, to reach a far player
+        foldChain = form() != Form.COLLAPSE ? 0 : instance.healthPercent() <= 20.0 ? 2 : 1;
         startFold(entity);
         teach(Move.FOLD, "&5FOLD", "&7The violet sigil is where he lands. Leave it.");
     }
@@ -2454,14 +2539,15 @@ final class HollowSunDirector {
 
     /*
      * He shrinks into a point (real entity scale), the sigil tracks the target then plants,
-     * he unfolds on the sigil and slams. Tracking 8 ticks, plant-to-impact 22 ticks.
+     * he unfolds on the sigil and slams. The sigil follows (and leads) its player for 17 ticks, then holds:
+     * 13 ticks to get out. The landing sends a ring out that must be jumped.
      */
     private void tickFold(LivingEntity entity, Form form) {
         actionTick++;
         World world = entity.getWorld();
         Player target = target();
-        if (actionTick <= 8 && target != null) {
-            Location spot = target.getLocation().clone();
+        if (actionTick <= 17 && target != null) {
+            Location spot = Aim.lead(target, 30 - actionTick, form == Form.COLLAPSE ? 0.6 : 0.45);
             clampToArena(spot, 1.5);
             foldSigil = ground(spot);
         }
@@ -2490,7 +2576,7 @@ final class HollowSunDirector {
             if (actionTick % 2 == 0 || hot) {
                 Location base = foldSigil.clone().add(0, 0.12, 0);
                 blows.ground(foldSigil, SIGIL_R, VIOLET, hot);
-                double inner = actionTick <= 8 ? SIGIL_R : Math.max(0.3, SIGIL_R * remaining / 22.0);
+                double inner = actionTick <= 17 ? SIGIL_R : Math.max(0.3, SIGIL_R * remaining / 13.0);
                 ring(world, base, inner, CRIMSON, 0.9f);
                 Particle.DustOptions spoke = new Particle.DustOptions(edge, 0.8f);
                 for (int k = 0; k < 6; k++) {
@@ -2502,9 +2588,9 @@ final class HollowSunDirector {
             }
             fuse(foldSigil, remaining);
             if (actionTick % 4 == 1) {
-                actionBar(actionTick <= 8
+                actionBar(actionTick <= 17
                         ? "&5◈ FOLD &8| &fthe sigil is following you"
-                        : "&5◈ FOLD &8| &fleave the sigil &8| " + meter(remaining, 22, "&5"));
+                        : "&5◈ FOLD &8| &fleave the sigil, then jump the ring &8| " + meter(remaining, 13, "&5"));
             }
         }
         if (actionTick == 22) {
@@ -2539,7 +2625,10 @@ final class HollowSunDirector {
             floorBurst(world, foldSigil, 30, 1.2);
             world.playSound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.8f, 0.9f);
             world.playSound(at, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.3f, 0.6f);
-            waves.add(new Shockwave(foldSigil.clone(), 0.6, 0.9, SIGIL_R + 1.4, VIOLET, 0.0, 0));
+            // the landing throws a ring out past the sigil: stepping just outside is not enough, jump it
+            Shockwave ring = new Shockwave(foldSigil.clone(), SIGIL_R - 0.2, 0.55, SIGIL_R + 4.0, VIOLET, 30.0, 0);
+            waves.add(ring);
+            teachWave();
             crater(foldSigil, 1.6, Material.CRYING_OBSIDIAN, Material.BLACKSTONE, 60);
             maceHeld = true;
             Vector f = fwd();
@@ -2551,7 +2640,8 @@ final class HollowSunDirector {
                 if (horizontalSq(pl, foldSigil) > r2 || Math.abs(pl.getY() - foldSigil.getY()) > 3.0) {
                     continue;
                 }
-                BossHits.peril(player, entity, 46);
+                BossHits.peril(player, entity, fury(46));
+                ring.struck.add(player.getUniqueId());
                 blows.wound(player, 2.2);
                 Vector out = pl.toVector().subtract(foldSigil.toVector()).setY(0);
                 if (out.lengthSquared() < 0.01) {
@@ -2561,7 +2651,7 @@ final class HollowSunDirector {
             }
             return;
         }
-        if (actionTick < 44) {
+        if (actionTick < (foldChain > 0 ? 38 : 40)) {
             return;
         }
         List<Player> fighters = fighters();
@@ -2573,7 +2663,10 @@ final class HollowSunDirector {
             return;
         }
         endMove();
-        foldCd = 150;
+        foldCd = cd(200, 200, 100);
+        // he lands swinging: the mace is up, the first swing comes right away
+        swipeCd = 0;
+        breath = 2;
     }
 
     // ------------------------------------------------------------------ LAST LIGHT (Collapse ≤15%)
@@ -2802,7 +2895,7 @@ final class HollowSunDirector {
                         continue;
                     }
                     wave.struck.add(player.getUniqueId());
-                    BossHits.peril(player, entity, wave.power);
+                    BossHits.peril(player, entity, fury(wave.power));
                     blows.wound(player, 1.6);
                     Vector out = pl.toVector().subtract(wave.center.toVector()).setY(0);
                     if (out.lengthSquared() < 0.01) {
@@ -2991,7 +3084,7 @@ final class HollowSunDirector {
                 if (horizontal(pl, feet) > 6.5 || Math.abs(pl.getY() - ground.getY()) > 4.0) {
                     continue;
                 }
-                BossHits.peril(player, entity, 34);
+                BossHits.peril(player, entity, fury(34));
                 Vector out = pl.toVector().subtract(feet.toVector()).setY(0);
                 if (out.lengthSquared() < 0.01) {
                     out = new Vector(0.01, 0, 0);
@@ -5223,6 +5316,12 @@ final class HollowSunDirector {
         private final boolean scatter;
         private final int index;
         private final double radius = 2.8;
+        /** The last ticks before impact in which the ring no longer follows its player. */
+        private int commit = 18;
+        /** How much of its player's walk the ring leads (0 = where he stands). */
+        private double share = 0.35;
+        private UUID target;
+        private Vector lift = new Vector(0, 24.0, 0);
         private boolean locked;
         private int age;
         private Location ground;
@@ -5246,6 +5345,7 @@ final class HollowSunDirector {
         private final int tell = 26;
         private final int flight = 20;
         private final double radius = 2.3;
+        private UUID target;
         private boolean locked;
         private int age;
         private Location from;

@@ -67,15 +67,49 @@ class BossHitsTest {
 
     @Test
     void theExileBossesAreForCombatThreeAndUp() {
-        double sun = BossDamage.of("hollow_sun");
+        double saint = BossDamage.of("hanging_saint");
         // strength 70 is a plain blow of theirs: no armour one blow, then more with every step
-        assertEquals(1, blows(sun, 70, GEAR[0]));
-        assertEquals(1, blows(sun, 70, GEAR[1]));
-        assertEquals(3, blows(sun, 70, GEAR[4]));
-        assertEquals(5, blows(sun, 70, GEAR[5]));
-        assertEquals(8, blows(sun, 70, GEAR[6]));
-        // the dragon hits harder than the sun: a few blows fewer in the same gear
-        assertTrue(blows(BossDamage.of("dungeon_aetherion"), 70, GEAR[6]) <= blows(sun, 70, GEAR[6]));
+        assertEquals(1, blows(saint, 70, GEAR[0]));
+        assertEquals(1, blows(saint, 70, GEAR[1]));
+        assertEquals(3, blows(saint, 70, GEAR[4]));
+        assertEquals(5, blows(saint, 70, GEAR[5]));
+        assertEquals(8, blows(saint, 70, GEAR[6]));
+        // the dragon hits harder than the saint: a few blows fewer in the same gear
+        assertTrue(blows(BossDamage.of("dungeon_aetherion"), 70, GEAR[6]) <= blows(saint, 70, GEAR[6]));
+    }
+
+    @Test
+    void theHollowSunHitsHardAndHarderEveryPhase() {
+        // Robb 2026-12-11: "das ist das Exile, T3-Bosse sollen scheppern; ohne gute Rüstung ist hier Pustekuchen"
+        double sun = BossDamage.of("hollow_sun");
+        // a plain blow of his is strength 40; the Collapse deals it two fifths harder
+        double collapse = BossHits.fiercer(40, 1.4);
+        assertEquals(1, blows(sun, 40, GEAR[1]));
+        assertEquals(1, blows(sun, 40, GEAR[2]));
+        assertEquals(3, blows(sun, 40, GEAR[4]));
+        assertEquals(4, blows(sun, 40, GEAR[5]));
+        assertEquals(7, blows(sun, 40, GEAR[6]));
+        assertEquals(2, blows(sun, collapse, GEAR[4]));
+        assertEquals(3, blows(sun, collapse, GEAR[5]));
+        assertEquals(5, blows(sun, collapse, GEAR[6]));
+    }
+
+    @Test
+    void aFiercerBlowScalesTheShareNotTheNumber() {
+        assertEquals(40.0, BossHits.fiercer(40, 1.0), 1e-9);
+        double base = BossHits.byGear(100, 40, 0, 1000);
+        assertEquals(base * 1.4, BossHits.byGear(100, BossHits.fiercer(40, 1.4), 0, 1000), 1e-6);
+        assertEquals(base * 1.2, BossHits.byGear(100, BossHits.fiercer(40, 1.2), 0, 1000), 1e-6);
+    }
+
+    @Test
+    void everyPhaseHitsHarderThanTheOneBefore() {
+        assertEquals(1.0, Fury.step(0, 1), 1e-9);
+        assertEquals(1.0, Fury.step(0, 3), 1e-9);
+        assertEquals(1.2, Fury.step(1, 3), 1e-9);
+        assertEquals(1.4, Fury.step(2, 3), 1e-9);
+        assertEquals(1.0, Fury.step(0, 2), 1e-9);
+        assertEquals(1.4, Fury.step(1, 2), 1e-9);
     }
 
     @Test

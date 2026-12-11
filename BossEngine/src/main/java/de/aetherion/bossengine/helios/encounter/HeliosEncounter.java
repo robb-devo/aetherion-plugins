@@ -596,6 +596,8 @@ public final class HeliosEncounter {
         this.iframes.put(k, clock + Math.max(1, iframes));
         BossInstance boss = currentBoss();
         double scaled = boss == null ? power : boss.scaleDamage(power);
+        // every phase hits harder than the one before (Robb 2026-12-11: T3 bosses must hit hard)
+        scaled = de.aetherion.bossengine.combat.Fury.power(boss, scaled);
         scaled *= enrageMultiplier();
         LivingEntity source = boss == null ? null : boss.getEntity();
         // Combat kit: the Herald's blink strikes and blades are strikes you parry; every beam, cage, ring,

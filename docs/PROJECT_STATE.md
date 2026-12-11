@@ -5324,3 +5324,24 @@ could be clicked away, and the red thread must be a help, not a hard gate. Quest
   (`ExileRoad.follow`). A boss felled while its quest was not running sets player flag `exile_killed_<boss>`; when
   nothing else runs, `follow` starts the quest and gives it the kill (then it is READY, arrow to the turn-in).
   Quests are still one at a time, so the credit waits until the running one is done.
+
+### Exile bosses hit harder and aim at the player (2026-12-11, Robb's Hollow Sun test)
+
+Robb (2026-12-11): the Hollow Sun is a great fight but often "zero aggressive": meteors miss, his teleports are weak and
+not aimed, too little damage; every phase must get clearly more aggressive; T3 must hit hard, beatable only in good
+gear, strong attacks aimed at the player, not chaotic. BossEngine only, no pack or Items change. Not seen in a client.
+- **`combat/Aim`** (new): every player's walk sampled each tick and smoothed; `Aim.lead(player, ticks, share)` is where
+  he will be. Thrown things lead a share of the walk, so a player who turns or stops still gets out.
+- **`combat/Fury`** (new): later phases hit harder, first 1.0, last 1.4, the ones between in even steps (3 phases 1.0 /
+  1.2 / 1.4, 2 phases 1.0 / 1.4), via `BossHits.fiercer` (scales the share, not the bare strength). Used in the strike
+  funnel of Seraphine, the Unbroken, Nihil and Helios (Herald + Requiem); the Hollow Sun has the same steps per form.
+- **Hollow Sun** (`HollowSunDirector`): reference health 180 -> 260 (his blows are light, strength 30-52). A plain blow
+  (40): Main Combat III 3, IV 4, V 7; Collapse 2, 3, 5 (`BossHitsTest`). Meteors and the Red Giant's lava follow
+  their player (with lead) until 18 / 15 / 13 ticks before impact (lava 14), then hold; scatter stars cut him off;
+  one more star in Red Giant and Collapse, faster falls. Fold: the sigil follows and leads for 17 ticks (13 to get
+  out), the landing sends a ring that must be jumped, Collapse folds 2x (3x under 20 %), the Red Giant folds onto a
+  player more than 9 blocks away, and after a fold he swings at once. Lance and slam lead the target and steer harder
+  later. Breath between moves 34/28/20 -> 24/16/9 ticks, walk 0.145/0.095 -> 0.17/0.2, shorter cooldowns, the Red
+  Giant chains swings too, and a fallback picks the closest ready blow when the dice said nothing.
+- **Seraphine**: palm and fist land where you are going; act II 25 % less dead air, act III 50 %; she drags faster.
+- **Nihil**: the spat world's circle leads its target. **Unbroken**: Fury only (his keystone already tracked).

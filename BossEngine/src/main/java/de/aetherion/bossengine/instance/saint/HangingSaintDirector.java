@@ -893,7 +893,7 @@ public final class HangingSaintDirector {
             // Dragged across the boards by the threads, toes scraping.
             body.springs();
             body.poseHang(clock);
-            float speed = phase == 1 ? 0.08f : 0.11f;
+            float speed = phase == 1 ? 0.11f : 0.16f;
             if (dist > 4.5f) {
                 Vector3f step = new Vector3f(goal.x - pos.x, 0, goal.z - pos.z).normalize(Math.min(speed, dist - 4.5f));
                 pos.add(step);
@@ -1019,8 +1019,9 @@ public final class HangingSaintDirector {
         }
         lastMove = move;
         move = Move.IDLE;
-        // Act III keeps its stop-motion frame holds, but the dead air between moves is shorter.
-        cooldown = phase == 3 ? Math.max(6, Math.round(cool * 0.6f)) : cool;
+        // Every act leaves less dead air between moves (Robb 2026-12-11: more aggressive with every phase); Act III
+        // keeps its stop-motion frame holds.
+        cooldown = phase == 3 ? Math.max(6, Math.round(cool * 0.5f)) : phase == 2 ? Math.max(8, Math.round(cool * 0.75f)) : cool;
         body.springs();
         body.haloLit(true);
         body.rig.frameStep = phase == 3 ? 2 : 1;
@@ -1481,7 +1482,8 @@ public final class HangingSaintDirector {
     private void palm(int t) {
         if (t == 0) {
             Player p = currentTarget();
-            Vector3f tp = p == null ? new Vector3f() : fx.stage(p.getLocation());
+            // the palm comes down where you are going, not where you stood
+            Vector3f tp = p == null ? new Vector3f() : fx.stage(de.aetherion.bossengine.combat.Aim.lead(p, 34, 0.35));
             clampArena(tp, ARENA);
             mA.set(tp.x, 0, tp.z);
             Vector3f dir = new Vector3f(tp.x - pos.x, 0, tp.z - pos.z);
@@ -2046,7 +2048,8 @@ public final class HangingSaintDirector {
         body.head.target.x = -0.6f;
         if (slam == 0) {
             Player p = currentTarget();
-            Vector3f tp = p == null ? new Vector3f() : fx.stage(p.getLocation());
+            // each fist picks the spot you are walking into
+            Vector3f tp = p == null ? new Vector3f() : fx.stage(de.aetherion.bossengine.combat.Aim.lead(p, 16, 0.6));
             clampArena(tp, ARENA);
             mA.set(tp.x, 0, tp.z);
             props.add(new SaintProps.Telegraph(fx, mA, 4.4f, 16, false));
@@ -3289,6 +3292,8 @@ public final class HangingSaintDirector {
             gate.entrySet().removeIf(e -> clock - e.getValue() > 200);
         }
         if (power > 0) {
+            // every phase hits harder than the one before (Robb 2026-12-11: T3 bosses must hit hard)
+            power = de.aetherion.bossengine.combat.Fury.power(instance, power);
             // Combat kit: the parryable moves are strikes (F on the beat), everything else only a roll escapes.
             if (PARRYABLE.contains(move)) {
                 BossHits.hurt(p, instance.getEntity(), power);

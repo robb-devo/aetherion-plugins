@@ -44,7 +44,10 @@ public final class BossDamage {
         // is Combat III 3, IV 5, V 8. The Herald is the first of them, the dragon the last
         DEFAULTS.put("helios_herald", 150.0);
         DEFAULTS.put("helios_requiem", 180.0);
-        DEFAULTS.put("hollow_sun", 180.0);
+        // the Hollow Sun's own blows are light on the scale (strength 30 to 52), so his reference is higher (Robb
+        // 2026-12-11: "der darf gern mehr Damage machen, T3 soll scheppern"): a plain blow of his at strength 40 is
+        // Combat III 3, IV 4, V 7 in the Main Sequence; in the Collapse (two fifths harder, Fury) 2, 3, 5
+        DEFAULTS.put("hollow_sun", 260.0);
         DEFAULTS.put("hanging_saint", 180.0);
         DEFAULTS.put("world_eater_unbroken", 180.0);
         DEFAULTS.put("world_eater", 190.0);

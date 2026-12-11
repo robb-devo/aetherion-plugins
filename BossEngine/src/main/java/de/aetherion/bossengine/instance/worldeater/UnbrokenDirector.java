@@ -1865,6 +1865,8 @@ public final class UnbrokenDirector {
             gate.entrySet().removeIf(e -> clock - e.getValue() > 200);
         }
         if (power > 0) {
+            // every phase hits harder than the one before (Robb 2026-12-11: T3 bosses must hit hard)
+            power = de.aetherion.bossengine.combat.Fury.power(instance, power);
             // Combat kit: the parryable moves are strikes (F on the beat), everything else only a roll escapes.
             if (PARRYABLE.contains(move)) {
                 BossHits.hurt(p, instance.getEntity(), power);
