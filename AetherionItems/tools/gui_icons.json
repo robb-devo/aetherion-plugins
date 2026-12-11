@@ -179,6 +179,12 @@
       "aetherion:item/gui/close"
     ]
   ],
+  "bell": [
+    [
+      9011,
+      "aetherion:item/weapon/vesper_bell"
+    ]
+  ],
   "black_stained_glass_pane": [
     [
       7729,
@@ -265,6 +271,12 @@
     [
       9100,
       "aetherion:item/boss/empty"
+    ]
+  ],
+  "breeze_rod": [
+    [
+      9014,
+      "aetherion:item/weapon/cyclone_rod"
     ]
   ],
   "brown_stained_glass_pane": [
@@ -465,6 +477,12 @@
       "aetherion:item/hub/ship_fin_r"
     ]
   ],
+  "end_rod": [
+    [
+      9013,
+      "aetherion:item/weapon/cataclysm_rod"
+    ]
+  ],
   "ender_chest": [
     [
       7714,
@@ -618,6 +636,10 @@
     ]
   ],
   "iron_sword": [
+    [
+      9010,
+      "aetherion:item/weapon/seraphine_needle"
+    ],
     [
       9100,
       "aetherion:item/boss/empty"
@@ -791,6 +813,16 @@
     [
       12121,
       "aetherion:item/boss/mob_shot_orb/shot"
+    ]
+  ],
+  "mace": [
+    [
+      9008,
+      "aetherion:item/weapon/meteor_mace"
+    ],
+    [
+      9009,
+      "aetherion:item/weapon/stormcaller_maul"
     ]
   ],
   "magenta_stained_glass_pane": [
@@ -5657,6 +5689,10 @@
     [
       9005,
       "aetherion:item/weapon/parity_gauntlets"
+    ],
+    [
+      9017,
+      "aetherion:item/weapon/world_splitter"
     ]
   ],
   "netherite_pickaxe": [
@@ -5679,6 +5715,18 @@
     [
       9004,
       "aetherion:item/weapon/gravwell_cleaver"
+    ],
+    [
+      9012,
+      "aetherion:item/weapon/helios_solstice"
+    ],
+    [
+      9015,
+      "aetherion:item/weapon/echo_blade"
+    ],
+    [
+      9016,
+      "aetherion:item/weapon/worldbite"
     ],
     [
       9100,

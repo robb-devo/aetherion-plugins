@@ -2,21 +2,19 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherEntities;
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ItemManager;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.damage.DamageSource;
 import org.bukkit.damage.DamageType;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
@@ -33,13 +31,8 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.RayTraceResult;
-import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -51,6 +44,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * above the point you aim at (up to 24 blocks). A thread of light links them; on the beat your light
  * goes in one and falls out of the other as a lance of sunlight, burning everything under it. Players,
  * pets and bosses' minions are never touched; bosses take the hit like any sword swing would.
+ * Drawn in our own display language (WeaponVfx, Vfx): no particle, no block display.
  *
  * <p><b>Dawnbearer, full set: Second Dawn.</b> Dropping below 30 % health with all four pieces, you go
  * supernova: heal 30 %, Absorption II, a ring of light that throws nearby enemies back and burns them.
@@ -67,6 +61,9 @@ public class HeliosGearListener implements Listener {
     private static final Color CYAN = Color.fromRGB(80, 220, 255);
     private static final Color MAGENTA = Color.fromRGB(255, 90, 220);
     private static final Color GOLD = Color.fromRGB(255, 205, 90);
+    private static final Color SUN_CORE = Color.fromRGB(255, 246, 215);
+    private static final Color SCORCH = Color.fromRGB(255, 140, 60);
+    private static final Vector UP = new Vector(0, 1, 0);
     private static final String[] SET = {"helios_crown", "helios_heartplate", "helios_orbit_greaves", "helios_dawn_treads"};
 
     private final JavaPlugin plugin;
@@ -120,92 +117,70 @@ public class HeliosGearListener implements Listener {
         if (ground != null) {
             target = ground.getHitPosition().toLocation(world);
         }
-        Location hand = eye.clone().add(eye.getDirection().multiply(1.2)).add(0, -0.3, 0);
+        Vector look = eye.getDirection();
+        Location hand = eye.clone().add(look.clone().multiply(1.2)).add(0, -0.3, 0);
         Location above = target.clone().add(0, 6.0, 0);
-        List<Display> props = new ArrayList<>();
-        BlockDisplay beam = display(world, above, Material.WHITE_CONCRETE, GOLD);
-        props.add(beam);
+        // the two doors: a cyan ring at the hand facing the way it looks, its magenta twin over the target facing down
+        WeaponVfx.Disc near = WeaponVfx.disc(hand, look, WeaponVfx.Seal.RING, CYAN, 0.1);
+        WeaponVfx.Disc far = WeaponVfx.disc(above, new Vector(0, -1, 0), WeaponVfx.Seal.RING, MAGENTA, 0.1);
+        WeaponVfx.Disc farSwirl = WeaponVfx.disc(above, new Vector(0, -1, 0), WeaponVfx.Seal.SWIRL, MAGENTA, 0.1, 0.03);
         world.playSound(hand, Sound.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.PLAYERS, 1f, 1.2f);
         world.playSound(above, Sound.BLOCK_END_PORTAL_FRAME_FILL, SoundCategory.PLAYERS, 1f, 0.9f);
         final Location fTarget = target;
+        String key = "solstice:" + player.getUniqueId();
         for (int k = 0; k <= 14; k++) {
             final int t = k;
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 if (!player.isOnline()) {
+                    near.end();
+                    far.end();
+                    farSwirl.end();
                     return;
                 }
-                ring(world, hand, CYAN, 0.6, t);
-                ring(world, above, MAGENTA, 1.1, t);
+                double open = Math.min(1.0, (t + 1) / 4.0);
+                near.pose(0.6 * open, t * 0.35, 255, 1);
+                far.pose(1.2 * open, -t * 0.3, 255, 1);
+                farSwirl.pose(0.9 * open, t * 0.45, 230, 1);
                 if (t < 8) {
-                    // The thread: light-points flowing from the hand's portal to its twin.
-                    thread(world, hand, above, t);
+                    // the thread: a line of light between the doors, the light running up it in beads
+                    Vfx.line(key, hand, above, Color.WHITE, 0.07);
+                    if (t % 2 == 0) {
+                        Vfx.orb(hand, above, GOLD, 0.28, 8);
+                    }
                 }
                 if (t == 8) {
                     world.playSound(fTarget, Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1f, 1.8f);
                     world.playSound(fTarget, Sound.ENTITY_WARDEN_SONIC_BOOM, SoundCategory.PLAYERS, 0.5f, 1.6f);
-                    lance(beam, above, fTarget, 0.9f, 1);
+                    // the lance: sunlight falls out of the twin onto the ground
+                    Vfx.beam(above, fTarget, GOLD, 0.9, 7);
+                    Vfx.beam(above, fTarget, SUN_CORE, 0.35, 7);
+                    Vfx.pillar(fTarget, GOLD, LANCE_RADIUS * 0.45, 6.0, 10);
                     strike(player, world, fTarget);
                 }
-                if (t == 12) {
-                    lance(beam, above, fTarget, 0.02f, 3);
+                if (t == 14) {
+                    near.end();
+                    far.end();
+                    farSwirl.end();
                 }
             }, k);
         }
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> props.forEach(Entity::remove), 18L);
     }
 
     private void strike(Player player, World world, Location at) {
-        world.spawnParticle(Particle.EXPLOSION, at.clone().add(0, 0.3, 0), 1, 0, 0, 0, 0, null, true);
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.5, 0), Particle.END_ROD, 40, Math.max(1.2, 1.2), null);
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.2, 0), Particle.DUST, 30, Math.max(1.6, 1.6), new Particle.DustOptions(GOLD, 1.6f));
+        Location floor = at.clone().add(0, 0.05, 0);
+        Vfx.burst(at.clone().add(0, 0.4, 0), SUN_CORE, 2.4, 10);
+        WeaponVfx.shock(floor, UP, GOLD, 0.3, LANCE_RADIUS + 0.6, 10);
+        WeaponVfx.crack(floor, SCORCH, 1.5, 40);
+        WeaponVfx.fling(at.clone().add(0, 0.3, 0), WeaponVfx.Piece.EMBER, GOLD, 8, UP, 0.8, 0.26, 0.04, 0.16, 14);
         world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.7f, 1.4f);
         DamageSource source = DamageSource.builder(DamageType.MAGIC).withCausingEntity(player).withDirectEntity(player).build();
         for (Entity e : world.getNearbyEntities(at, LANCE_RADIUS, 4.0, LANCE_RADIUS)) {
             if (e instanceof LivingEntity living && !e.equals(player) && canHit(living)) {
                 living.damage(LANCE_DAMAGE, source);
                 living.setFireTicks(Math.max(living.getFireTicks(), 60));
+                WeaponVfx.stamp(living.getLocation().add(0, living.getHeight() * 0.6, 0), WeaponVfx.Seal.RING, GOLD, 0.45, 9);
             }
         }
-    }
-
-    private static void ring(World world, Location c, Color color, double r, int t) {
-        for (int i = 0; i < 10; i++) {
-            double a = i * Math.PI * 2 / 10 + t * 0.35;
-            Location p = c.clone().add(Math.cos(a) * r, Math.sin(a) * r * 0.25, Math.sin(a) * r);
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, new Particle.DustOptions(color, 1.0f), true);
-        }
-    }
-
-    private static void thread(World world, Location a, Location b, int t) {
-        Vector d = b.toVector().subtract(a.toVector());
-        for (int i = 0; i < 4; i++) {
-            double f = ((t / 8.0) + i / 4.0) % 1.0;
-            Location p = a.clone().add(d.clone().multiply(f));
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, new Particle.DustOptions(Color.WHITE, 0.9f), true);
-        }
-    }
-
-    private BlockDisplay display(World world, Location at, Material m, Color glow) {
-        return world.spawn(at, BlockDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setBlock(m.createBlockData());
-            d.setBrightness(new Display.Brightness(15, 15));
-            d.setGlowing(true);
-            d.setGlowColorOverride(glow);
-            d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.001f), new Quaternionf()));
-        });
-    }
-
-    /** A vertical lance from {@code top} down to {@code floor}, drawn by the display sitting at {@code top}. */
-    private static void lance(BlockDisplay d, Location top, Location floor, float width, int interp) {
-        if (d == null || !d.isValid()) {
-            return;
-        }
-        float len = (float) Math.max(0.5, top.getY() - floor.getY());
-        d.setInterpolationDelay(0);
-        d.setInterpolationDuration(interp);
-        d.setTransformation(new Transformation(new Vector3f(-width / 2f, -len, -width / 2f), new Quaternionf(),
-                new Vector3f(width, len, width), new Quaternionf()));
     }
 
     /* ================================================================== Dawnbearer: Second Dawn */
@@ -247,18 +222,13 @@ public class HeliosGearListener implements Listener {
         world.playSound(at, Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.PLAYERS, 1f, 1.4f);
         world.playSound(at, Sound.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 0.8f, 1.3f);
         world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.PLAYERS, 0.6f, 1.6f);
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1, 0), Particle.END_ROD, 30, Math.max(0.6, 0.6), null);
+        // a second sunrise: a flare at the heart, two rings of light running out over the ground, embers rising
+        Vfx.burst(at.clone().add(0, 1.0, 0), SUN_CORE, 2.0, 12);
+        WeaponVfx.shock(at.clone().add(0, 0.08, 0), UP, GOLD, 0.6, NOVA_RADIUS, 9);
+        plugin.getServer().getScheduler().runTaskLater(plugin,
+                () -> WeaponVfx.shock(at.clone().add(0, 0.12, 0), UP, SUN_CORE, 0.4, NOVA_RADIUS * 0.8, 8), 3L);
+        WeaponVfx.drift(at.clone().add(0, 0.6, 0), WeaponVfx.Piece.EMBER, GOLD, 6, 0.9, new Vector(0, 0.9, 0), 0.14, 22);
         DamageSource source = DamageSource.builder(DamageType.MAGIC).withCausingEntity(player).withDirectEntity(player).build();
-        for (int k = 0; k < 8; k++) {
-            final double r = 1.0 + k * (NOVA_RADIUS / 8.0);
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                for (int i = 0; i < 24; i++) {
-                    double a = i * Math.PI * 2 / 24;
-                    Location p = at.clone().add(Math.cos(a) * r, 0.3, Math.sin(a) * r);
-                    world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, new Particle.DustOptions(GOLD, 1.4f), true);
-                }
-            }, k);
-        }
         for (Entity e : world.getNearbyEntities(at, NOVA_RADIUS, 3.0, NOVA_RADIUS)) {
             if (e instanceof LivingEntity living && !e.equals(player) && canHit(living)) {
                 living.damage(NOVA_DAMAGE, source);

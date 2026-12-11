@@ -6955,7 +6955,7 @@ public class CustomItem {
                     "§8Its last fang. Still hungry.",
                     "§8Loot of Nihil, the World Eater"
             ), stats));
-            meta.setCustomModelData(4105);
+            meta.setCustomModelData(BossWeaponLook.model("worldbite"));
             meta.setUnbreakable(true);
             hideVanillaAttributes(meta);
             item.setItemMeta(meta);
@@ -7228,7 +7228,7 @@ public class CustomItem {
                     "§8The Herald's fourth blade. It came back.",
                     "§8Loot of Helios, the Dying Star"
             ), stats));
-            meta.setCustomModelData(4205);
+            meta.setCustomModelData(BossWeaponLook.model("helios_solstice"));
             meta.setUnbreakable(true);
             hideVanillaAttributes(meta);
             item.setItemMeta(meta);
@@ -7710,7 +7710,7 @@ public class CustomItem {
                     "",
                     "§8Test Arena prototype"
             ), stats));
-            meta.setCustomModelData(3302);
+            meta.setCustomModelData(BossWeaponLook.model("stormcaller_maul"));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             hideVanillaAttributes(meta);
@@ -8425,7 +8425,7 @@ public class CustomItem {
                     "",
                     "§8Drawn from Seraphine, the Hanging Saint"
             ), false, true, false));
-            meta.setCustomModelData(3340);
+            meta.setCustomModelData(BossWeaponLook.model("seraphine_needle"));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_UNBREAKABLE);
             hideVanillaAttributes(meta);

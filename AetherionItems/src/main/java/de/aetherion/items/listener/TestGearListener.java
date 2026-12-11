@@ -216,7 +216,7 @@ public final class TestGearListener implements Listener {
             player.removePotionEffect(PotionEffectType.SLOWNESS);
             player.removePotionEffect(PotionEffectType.MINING_FATIGUE);
             player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 80, 0, true, true, true));
-            player.sendMessage("§6Writ of Exception §7cleared hindrances.");
+            ActionBarLane.show(player, "§6Writ of Exception §7cleared hindrances.");
             player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.9f, 1.3f);
             return;
         }
@@ -234,7 +234,7 @@ public final class TestGearListener implements Listener {
             double hp = player.getHealth();
             player.setHealth(Math.max(1.0, hp * 0.90));
             player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 160, 1, true, true, true));
-            player.sendMessage("§eBargain sealed. §7−10% HP · Strength II 8s.");
+            ActionBarLane.show(player, "§eBargain sealed. §7−10% HP · Strength II 8s.");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.9f, 1.1f);
             player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 12, 0.4, 0.5, 0.4, 0);
             return;

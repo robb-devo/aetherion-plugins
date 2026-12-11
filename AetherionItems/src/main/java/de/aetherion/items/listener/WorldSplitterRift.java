@@ -1,13 +1,14 @@
 package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.Vfx;
+import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
@@ -34,7 +35,8 @@ import java.util.concurrent.ThreadLocalRandom;
  * World Splitter (world_splitter) — Reality Rift.
  * No blocks are broken. A vertical seam of BlockDisplays tears the world-illusion apart:
  * two terrain walls peel open, a void plane breathes between them, debris falls the wrong way,
- * and reality slams shut. Pure spatial composition — not a nova.
+ * and reality slams shut. Pure spatial composition — not a nova. No particle: what flies round it is our display
+ * language (WeaponVfx, Vfx).
  */
 public final class WorldSplitterRift {
 
@@ -198,7 +200,7 @@ public final class WorldSplitterRift {
         gap = 0.02f;
         targetGap = 0.02f;
 
-        player.sendMessage("§5✦ World Splitter §7— reality holds its breath…");
+        ActionBarLane.show(player, "§5✦ World Splitter §7— reality holds its breath…");
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5§l∥ REALITY STRAIN"));
         world.playSound(focus, Sound.BLOCK_BEACON_DEACTIVATE, 0.7f, 0.4f);
         world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_AMBIENT, 1.0f, 0.5f);
@@ -278,13 +280,11 @@ public final class WorldSplitterRift {
         float crack = 0.04f + (float) u * 0.12f;
         poseSeam(crack, (float) (0.15 + u * 0.55), (float) (Math.sin(phaseTick * 0.7) * 0.08));
 
-        if (phaseTick % 2 == 0) {
-            for (int i = 0; i < 6; i++) {
-                double t = ThreadLocalRandom.current().nextDouble(-0.5, 0.5);
-                Location at = focus.clone().add(up.clone().multiply(t * WALL_H * CELL * 0.9));
-                world.spawnParticle(Particle.DUST, at, 1, 0.02, 0.15, 0.02, 0, new Particle.DustOptions(EDGE, 0.9f));
-                world.spawnParticle(Particle.REVERSE_PORTAL, at, 1, 0.02, 0.1, 0.02, 0.01);
-            }
+        if (phaseTick % 4 == 0) {
+            // motes of the world flake off the seam as it strains
+            double t = ThreadLocalRandom.current().nextDouble(-0.4, 0.4);
+            Location at = focus.clone().add(up.clone().multiply(t * WALL_H * CELL * 0.9));
+            WeaponVfx.drift(at, WeaponVfx.Piece.MOTE, EDGE, 2, 0.25, up.clone().multiply(0.4), 0.1, 10);
         }
         if (phaseTick == 1 || phaseTick == 5 || phaseTick == 10) {
             world.playSound(focus, Sound.BLOCK_GLASS_HIT, 0.55f, 1.6f - (float) u * 0.6f);
@@ -403,10 +403,16 @@ public final class WorldSplitterRift {
             world.playSound(focus, Sound.BLOCK_DEEPSLATE_BREAK, 0.35f, 0.6f + (float) u);
             world.playSound(focus, Sound.BLOCK_GRASS_BREAK, 0.25f, 0.5f);
         }
-        if (phaseTick % 2 == 0) {
+        if (phaseTick == 2) {
+            // the floor under the seam cracks along it
             Location floor = floorNear(focus.clone().subtract(0, WALL_H * CELL * 0.4, 0));
-            world.spawnParticle(Particle.BLOCK, floor, 8, 1.5, 0.05, 0.2, 0.02, Material.DIRT.createBlockData());
-            world.spawnParticle(Particle.DUST, focus, 10, 0.1, 2.0, 0.1, 0, new Particle.DustOptions(EDGE, 1.2f));
+            WeaponVfx.crack(floor.clone().add(0, 0.05, 0), EDGE, 2.2, 40);
+        }
+        if (phaseTick % 4 == 0) {
+            Location floor = floorNear(focus.clone().subtract(0, WALL_H * CELL * 0.4, 0));
+            org.bukkit.block.Block under = floor.clone().subtract(0, 0.3, 0).getBlock();
+            Vfx.chips(floor.clone().add(0, 0.1, 0), under.getType().isSolid() ? under.getBlockData()
+                    : Material.DIRT.createBlockData(), 3, 0.6);
         }
         if (phaseTick >= span) {
             phase = Phase.PEEL;
@@ -417,7 +423,7 @@ public final class WorldSplitterRift {
             world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1.2f, 0.4f);
             world.playSound(focus, Sound.ITEM_TRIDENT_THUNDER, 0.9f, 0.45f);
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§5§l∥ WORLD SPLIT"));
-            player.sendMessage("§5✦ §7The world tears.");
+            ActionBarLane.show(player, "§5✦ §7The world tears.");
         }
     }
 
@@ -507,7 +513,9 @@ public final class WorldSplitterRift {
         tickDebris();
 
         if (phaseTick == span - 2) {
-            world.spawnParticle(Particle.FLASH, focus, 6, 0.8, 2.0, 0.3, 0);
+            // reality slams shut: a flash in the seam's plane and a ring thrown off it
+            Vfx.burst(focus, SEAM, 3.2, 8);
+            WeaponVfx.shock(focus, forward, SEAM, 0.5, 4.2, 10);
             world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.1f, 0.4f);
             world.playSound(focus, Sound.BLOCK_ANVIL_LAND, 1.3f, 0.35f);
             world.playSound(focus, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.2f, 0.4f);
@@ -519,7 +527,7 @@ public final class WorldSplitterRift {
             stageSeam();
             phase = Phase.AFTER;
             phaseTick = 0;
-            player.sendMessage("§8…Minecraft remembers itself.");
+            ActionBarLane.show(player, "§8…Minecraft remembers itself.");
         }
     }
 
@@ -529,9 +537,8 @@ public final class WorldSplitterRift {
         double u = phaseTick / (double) span;
         poseSeam(0.1f * (float) (1.0 - u), (float) (1.0 - u * 0.5), 0.02f);
         tickDebris();
-        if (phaseTick % 2 == 0) {
-            world.spawnParticle(Particle.DUST, focus, 4, 0.05, 1.5, 0.05, 0,
-                    new Particle.DustOptions(mix(EDGE, SEAM, u), 0.8f));
+        if (phaseTick == 1 || phaseTick == 6) {
+            WeaponVfx.drift(focus, WeaponVfx.Piece.MOTE, mix(EDGE, SEAM, u), 3, 1.2, up.clone().multiply(0.25), 0.1, 16);
         }
         if (phaseTick == 4) {
             world.playSound(focus, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 0.6f);
@@ -662,37 +669,28 @@ public final class WorldSplitterRift {
 
     // ------------------------------------------------------------------ particles / debris / damage
 
+    /** The rift drinks the world around it: motes drawn in from all round into the seam, more as it opens. */
     private void suckParticles(double strength) {
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        for (int i = 0; i < 10; i++) {
-            double a = random.nextDouble(Math.PI * 2);
-            double r = 1.5 + random.nextDouble(6.0);
-            Location from = focus.clone()
-                    .add(right.clone().multiply(Math.cos(a) * r))
-                    .add(up.clone().multiply((random.nextDouble() - 0.5) * WALL_H * CELL))
-                    .add(forward.clone().multiply(Math.sin(a) * r * 0.35));
-            Vector to = focus.toVector().subtract(from.toVector());
-            if (to.lengthSquared() < 0.01) {
-                continue;
-            }
-            to.normalize().multiply(0.15 * strength);
-            world.spawnParticle(Particle.REVERSE_PORTAL, from, 0, to.getX(), to.getY(), to.getZ(), 1.0);
-            if (i % 3 == 0) {
-                world.spawnParticle(Particle.DUST, from, 1, 0, 0, 0, 0, new Particle.DustOptions(VOID_GLOW, 1.1f));
-            }
-        }
-        world.spawnParticle(Particle.PORTAL, focus, (int) (8 * strength), gap * 0.2, WALL_H * 0.3, 0.15, 0.4);
-    }
-
-    private void wrongSkyHints() {
-        if (phaseTick % 2 != 0) {
+        if (phaseTick % 3 != 0) {
             return;
         }
-        for (int i = 0; i < 5; i++) {
+        int count = (int) Math.round(2 + 3 * strength);
+        WeaponVfx.converge(focus, WeaponVfx.Piece.MOTE, EDGE, count, 5.5, 0.16, 9);
+        if (phaseTick % 6 == 0) {
+            WeaponVfx.converge(focus.clone().add(up.clone().multiply(WALL_H * CELL * 0.3)), WeaponVfx.Piece.MOTE,
+                    VOID_GLOW, Math.max(2, count / 2), 4.0, 0.14, 8);
+        }
+    }
+
+    /** Glints of a sky that is not ours, deep inside the seam. */
+    private void wrongSkyHints() {
+        if (phaseTick % 4 != 0) {
+            return;
+        }
+        for (int i = 0; i < 2; i++) {
             double t = (ThreadLocalRandom.current().nextDouble() - 0.5) * WALL_H * CELL;
             Location at = focus.clone().add(up.clone().multiply(t));
-            world.spawnParticle(Particle.DUST, at, 1, gap * 0.15, 0.2, 0.05, 0, new Particle.DustOptions(WRONG, 1.3f));
-            world.spawnParticle(Particle.END_ROD, at, 1, 0.05, 0.2, 0.05, 0.01);
+            Vfx.spark(at, WRONG, 0.45);
         }
     }
 
