@@ -104,27 +104,31 @@ python AetherionItems/tools/render_title.py build/skt/samples.txt build/skt/rend
 ### In the real client (GitHub Actions, about 10-15 minutes)
 
 Workflow `.github/workflows/ui-probe.yml` (harness `ci/ui-probe/`): Paper 1.21.1 + the vanilla 1.21.1 client under a
-virtual display, the repo's resource pack, every SkillArtTest page opened one after the other; frames where the screen
-changed, a video, the logs. It runs on every push whose **commit message contains `[probe]`**. The output is encrypted
-for the public key in `ci/ui-probe/out-key.pub` and pushed to the hidden ref `refs/ui-out/<first 12 of the sha>`.
+virtual display, the repo's resource pack, every SkillArtTest page opened one after the other. Result: the client's
+own screenshot of every page (`pages/<index>_<name>.png`, 1280 x 720 at GUI scale 3, HUD hidden), a video, the frames
+where the screen changed, the logs. It runs on every push whose **commit message contains `[probe]`** (about 6-8
+minutes). The output is encrypted for the public key in `ci/ui-probe/out-key.pub` and pushed to the hidden ref
+`refs/ui-out/<first 12 of the sha>`.
 
 ```bash
 bash ci/ui-probe/new-key.sh              # once: private key to ~/.uiprobe/key.pem (never commit it),
 git add ci/ui-probe/out-key.pub          #       public key into the repo, then commit with [probe] and push
 git ls-remote origin "refs/ui-out/*"     # which commits have output
-bash ci/ui-probe/fetch-out.sh <sha>      # -> build/ui-probe-out/<sha12>/build/ui-probe/ (frames/, probe.mp4, logs)
+bash ci/ui-probe/fetch-out.sh <sha>      # -> build/ui-probe-out/<sha12>/build/ui-probe/ (pages/, probe.mp4, logs)
 ```
 
-`frames/index.txt` lists every saved frame; the gallery's pages are in `server.log` (`[probe] gallery <i> <name>`).
-`errors.txt` exists only when the run failed. The transition test instead of the gallery: Actions › UI probe › Run
-workflow with `anim` (needs `WITH_ANIM = True`).
+`pages/` is what to look at. `frames/index.txt` lists the saved frames of the recording; `errors.txt` exists only when
+the run failed; `shader-lines.txt` holds shader complaints of the client. The transition test instead of the gallery:
+Actions › UI probe › Run workflow with `anim` (needs `WITH_ANIM = True`; it clicks through the list and two trees and
+judges by `frames/`).
 
 ## Rules for this pass
 
 - Work on your own branch from `claude/skilltree-ui` (e.g. `claude/skilltree-visual`), commit and push after every
   finished step. Never commit to `main`, never merge, never deploy: the live round runs from the cloud session.
 - The clone in `C:\Users\Robbi\IdeaProjects\_deploy\aetherion-plugins` is the deploy clone and must stay on `main`:
-  work in a git worktree beside it.
+  work in a git worktree inside it, `_tmp_skilltree` (ignored by `.gitignore`):
+  `git fetch origin claude/skilltree-ui && git worktree add -b claude/skilltree-visual _tmp_skilltree FETCH_HEAD`.
 - Never commit a private key, a host, a password or a port.
 - Unit tests that must stay green: `mvn -pl AetherionItems test` (includes SkillArtTest, SkillTreesTest,
   DevMenuStructureTest).

@@ -37,7 +37,8 @@ import java.util.List;
  *
  * <p>Two modes. <b>Gallery</b> (default): every page title in {@code plugins/UiProbe/samples.txt} - the real skill
  * pages as {@code SkillArtTest} builds them ({@code -Dskilltree.samples=...}; one line {@code <name> <rows> <layout>\t<JSON>})
- * - opened one after the other in a 6-row chest, so the frames show exactly what the client draws. <b>Transitions</b>
+ * - opened one after the other in a 6-row chest; drive.py takes the client's own screenshot (F2) of each, so the
+ * pictures show exactly what the client draws. <b>Transitions</b>
  * ({@code -Duiprobe.anim=true}, run.sh sets it with {@code UI_ANIM=1}): the first harness test, a page from the journal
  * kit's glyphs coloured with the transition roles of AetherionItems/tools/tree_anim.py and answered clicks, to check
  * the open transition in a real client once gen_carrier.WITH_ANIM is on.
@@ -69,8 +70,15 @@ public final class UiProbe extends JavaPlugin implements Listener {
     };
     private static final String[] SKILLS = {"Mining", "Combat", "Foraging", "Farming", "Fishing"};
 
-    /** Gallery: ticks each page stays open (the frames are cut where the screen settles). */
+    /** Gallery: ticks each page stays open (drive.py takes its screenshot after about a second). */
     private static final long GALLERY_TICKS = 50L;
+    /**
+     * Ticks after the join before anything opens: an offline test server makes the client show its "Chat messages can't
+     * be verified" toast in the top right for several seconds, over the page (run.sh also halves the toast time).
+     */
+    private static final long JOIN_TICKS = 300L;
+    /** Gallery: ticks between "start" and the first page (drive.py hides the HUD and the hand first, F1). */
+    private static final long LEAD_TICKS = 40L;
 
     private record Sample(String name, int rows, Component title) {
     }
@@ -120,12 +128,12 @@ public final class UiProbe extends JavaPlugin implements Listener {
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 getLogger().info("[probe] start");
                 openList(player, -1);
-            }, 60L);
+            }, JOIN_TICKS);
         } else {
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 getLogger().info("[probe] start");
-                gallery(player, 0);
-            }, 60L);
+                Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, 0), LEAD_TICKS);
+            }, JOIN_TICKS);
         }
     }
 

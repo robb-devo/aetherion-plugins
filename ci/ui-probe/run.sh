@@ -1,8 +1,9 @@
 #!/bin/bash
 # CI only (.github/workflows/ui-probe.yml): the skill pages in a real Minecraft 1.21.1 client. Starts a Paper 1.21.1
 # test server with the probe plugin (src/), the vanilla client under a virtual display (software OpenGL) with the
-# repo's resource pack (make_pack.py), joins, lets drive.py move and click the mouse through the pages, records the
-# screen and cuts the frames round every click. Everything lands in build/ui-probe/ (publish-out.sh hands it over).
+# repo's resource pack (make_pack.py), joins and lets drive.py work the client. Gallery: the client's own screenshot of
+# every page, pages/<index>_<name>.png. Both modes: a recording (probe.mp4) and the frames where the screen changed
+# (frames/). Everything lands in build/ui-probe/ (publish-out.sh hands it over).
 #   UI_W, UI_H, UI_SCALE   window size and GUI scale (default 1280 x 720 at 3)
 #   UI_SAMPLES             page titles for the gallery (default build/ui-probe/samples.txt, written by SkillArtTest)
 #   UI_ANIM=1              the transition test instead of the gallery (needs gen_carrier.WITH_ANIM = True)
@@ -94,6 +95,7 @@ joinedFirstServer:true
 skipMultiplayerWarning:true
 tutorialStep:none
 pauseOnLostFocus:false
+notificationDisplayTime:0.5
 narrator:0
 soundCategory_master:0.0
 EOF
@@ -117,7 +119,7 @@ if ! wait_for "$OUT/server.log" '\[probe\] start' 300; then
   fail "the client did not join (or the probe did not start)"
 else
   date +%s.%N > "$OUT/record-start.txt"
-  ffmpeg -y -loglevel error -f x11grab -draw_mouse 1 -framerate 60 -video_size "${W}x${H}" -i :99 \
+  ffmpeg -nostdin -y -loglevel error -f x11grab -draw_mouse 1 -framerate 60 -video_size "${W}x${H}" -i :99 \
     -c:v libx264 -preset ultrafast -qp 0 "$WORK/probe.mkv" > "$OUT/ffmpeg.log" 2>&1 &
   FF=$!
   sleep 1
@@ -131,13 +133,33 @@ kill $GAMEPID 2>/dev/null || true
 sleep 2
 kill $SERVER $XVFB 2>/dev/null || true
 
-# ---------------------------------------------------------------------------------------------------- frames
+# ---------------------------------------------------------------------------------------------------- pages
 cp "$GAME/logs/latest.log" "$OUT/client-latest.log" 2>/dev/null || true
 cp -r "$GAME/crash-reports" "$OUT/" 2>/dev/null || true
+if [ "$MODE" = gallery ]; then
+  # drive.py pressed F2 once per page, in order (shots.txt); the client names its screenshots by the time
+  mkdir -p "$OUT/pages"
+  find "$GAME/screenshots" -maxdepth 1 -name '*.png' 2>/dev/null | sort > "$WORK/shot-files.txt"
+  touch "$OUT/shots.txt"
+  paste -d ' ' "$OUT/shots.txt" "$WORK/shot-files.txt" | while read -r idx name file; do
+    [ -n "${file:-}" ] && [ -n "${name:-}" ] && cp "$file" "$OUT/pages/$(printf '%02d' "$idx")_$name.png"
+  done
+  WANT=$(grep -c $'\t' "$SRV/plugins/UiProbe/samples.txt" 2>/dev/null)
+  WANT=${WANT:-0}
+  GOT=$(find "$OUT/pages" -name '*.png' | wc -l)
+  echo "::notice title=ui-probe::$GOT of $WANT pages as screenshots"
+  [ "$GOT" -eq "$WANT" ] && [ "$WANT" -gt 0 ] || fail "screenshots: $GOT of $WANT pages ($(wc -l < "$WORK/shot-files.txt") files)"
+fi
+
+# ---------------------------------------------------------------------------------------------------- frames
 if [ -f "$WORK/probe.mkv" ]; then
+  ffprobe -v error -count_frames -show_entries stream=nb_read_frames,r_frame_rate,avg_frame_rate,start_time:format=duration \
+    -of default=nw=1 "$WORK/probe.mkv" > "$OUT/mkv-probe.txt" 2>&1 || true
+  # the lossless recording itself while it is small (to check the frame cut against it)
+  [ "$(stat -c %s "$WORK/probe.mkv")" -lt 62914560 ] && cp "$WORK/probe.mkv" "$OUT/"
   python3 "$HERE/cut_frames.py" "$WORK/probe.mkv" "$OUT/record-start.txt" "$OUT/actions.txt" "$OUT/frames" > "$OUT/cut.log" 2>&1 \
     || { tail -20 "$OUT/cut.log"; fail "cutting frames"; }
-  ffmpeg -y -loglevel error -i "$WORK/probe.mkv" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p "$OUT/probe.mp4" || true
+  ffmpeg -nostdin -y -loglevel error -i "$WORK/probe.mkv" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p "$OUT/probe.mp4" || true
 fi
 
 # ---------------------------------------------------------------------------------------------------- verdict

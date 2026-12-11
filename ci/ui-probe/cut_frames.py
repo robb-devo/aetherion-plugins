@@ -7,6 +7,7 @@ The recording runs at a fixed 60 frames a second; a frame that differs from the 
 <seconds since the recording started>.png (cursor moves, tooltips, the transitions), and so is the frame one second
 after each burst of changes (the settled page). index.txt lists them with the nearest action of drive.py.
 """
+import hashlib
 import os
 import subprocess
 import sys
@@ -36,8 +37,8 @@ def main():
             actions.append((float(t) - start, what))
     w, h = size(video)
     frame_bytes = w * h * 3
-    proc = subprocess.Popen(['ffmpeg', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
-                            stdout=subprocess.PIPE)
+    proc = subprocess.Popen(['ffmpeg', '-nostdin', '-v', 'error', '-i', video, '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                             '-'], stdout=subprocess.PIPE)
     prev = None
     saved = []
     quiet_since = None
@@ -50,6 +51,8 @@ def main():
         k += 1
         frame = np.frombuffer(buf, dtype=np.uint8).reshape(h, w, 3)
         t = k / FPS
+        if k % FPS == 0:
+            print('frame %d t %.1f md5 %s' % (k, t, hashlib.md5(buf).hexdigest()[:10]), flush=True)
         changed = prev is None or np.any(frame != prev)
         keep = changed
         if not changed and quiet_since is not None and k - quiet_since == FPS:
