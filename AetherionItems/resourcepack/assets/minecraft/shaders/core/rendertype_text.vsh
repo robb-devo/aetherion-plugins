@@ -380,13 +380,13 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
             wipe = (26.0000 + 174.0000 * ae_ease_io(ae_span(t, 0.16, 0.52)) - rel.x) / 18.0000;
 #endif
         } else if (motion == 4) {
-            alpha = t >= 0.20 ? 0.0 : 1.0;
+            alpha = t >= 0.13 ? 0.0 : 1.0;
 #ifndef AE_ANIM_STILL
-            wipe = (200.0000 - 174.0000 * ae_ease_in(ae_span(t, 0.0, 0.20)) - rel.x) / 18.0000;
+            wipe = (200.0000 - 174.0000 * ae_ease_in(ae_span(t, 0.0, 0.13)) - rel.x) / 18.0000;
 #endif
         } else if (motion == 5) {
 #ifndef AE_ANIM_STILL
-            wipe = (30.0000 + 206.0000 * ae_ease_out(ae_span(t, 0.08, 0.40)) - rel.y) / 20.0000;
+            wipe = (30.0000 + 206.0000 * ae_ease_out(ae_span(t, 0.11, 0.40)) - rel.y) / 20.0000;
 #endif
         } else if (motion == 6) {
 #ifndef AE_ANIM_STILL

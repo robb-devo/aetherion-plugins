@@ -20,8 +20,8 @@ The motions (seconds):
     IN           fades in, 0.02 .. 0.16
     IN_LATE      fades in and settles 2 px, 0.34 .. 0.50      a tree's words, after its lanes
     WIPE_RIGHT   revealed left to right, 0.16 .. 0.52         a tree grows out of its emblem
-    WIPE_LEFT    hidden right to left, 0 .. 0.20              a tree folds back
-    WIPE_DOWN    revealed top to bottom, 0.08 .. 0.40         the list's lines
+    WIPE_LEFT    hidden right to left, 0 .. 0.13              a tree folds back
+    WIPE_DOWN    revealed top to bottom, 0.11 .. 0.40         the list's lines
     PULSE        comes in over 0.46 .. 0.62, then breathes     what can be learned now (a page that only
                  every 1.5 s                                  redraws gives it a start a second ago)
     FROM_ROW_r   starts at list row r's seal and glides to where it is drawn, 0 .. 0.26 (a tree's emblem item)
@@ -141,11 +141,11 @@ def state(role, t):
         elif motion == 'WIPE_RIGHT':
             out['wipe'] = ('x', WIPE_X[0] + (WIPE_X[1] - WIPE_X[0]) * ease_io(span(t, 0.16, 0.52)), WIPE_X[2])
         elif motion == 'WIPE_LEFT':
-            out['wipe'] = ('x', WIPE_X[1] - (WIPE_X[1] - WIPE_X[0]) * ease_in(span(t, 0.0, 0.20)), WIPE_X[2])
-            if t >= 0.20:
+            out['wipe'] = ('x', WIPE_X[1] - (WIPE_X[1] - WIPE_X[0]) * ease_in(span(t, 0.0, 0.13)), WIPE_X[2])
+            if t >= 0.13:
                 out['alpha'] = 0.0
         elif motion == 'WIPE_DOWN':
-            out['wipe'] = ('y', WIPE_Y[0] + (WIPE_Y[1] - WIPE_Y[0]) * ease_out(span(t, 0.08, 0.40)), WIPE_Y[2])
+            out['wipe'] = ('y', WIPE_Y[0] + (WIPE_Y[1] - WIPE_Y[0]) * ease_out(span(t, 0.11, 0.40)), WIPE_Y[2])
         elif motion == 'PULSE':
             out['alpha'] = (0.72 + 0.28 * math.sin(t * 2.0 * math.pi / PULSE_SECONDS)) * span(t, 0.46, 0.62)
     elif role < FROM_EMBLEM:
@@ -278,13 +278,13 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
             wipe = (%(wx0)s + %(wxd)s * ae_ease_io(ae_span(t, 0.16, 0.52)) - rel.x) / %(wxs)s;
 #endif
         } else if (motion == 4) {
-            alpha = t >= 0.20 ? 0.0 : 1.0;
+            alpha = t >= 0.13 ? 0.0 : 1.0;
 #ifndef AE_ANIM_STILL
-            wipe = (%(wx1)s - %(wxd)s * ae_ease_in(ae_span(t, 0.0, 0.20)) - rel.x) / %(wxs)s;
+            wipe = (%(wx1)s - %(wxd)s * ae_ease_in(ae_span(t, 0.0, 0.13)) - rel.x) / %(wxs)s;
 #endif
         } else if (motion == 5) {
 #ifndef AE_ANIM_STILL
-            wipe = (%(wy0)s + %(wyd)s * ae_ease_out(ae_span(t, 0.08, 0.40)) - rel.y) / %(wys)s;
+            wipe = (%(wy0)s + %(wyd)s * ae_ease_out(ae_span(t, 0.11, 0.40)) - rel.y) / %(wys)s;
 #endif
         } else if (motion == 6) {
 #ifndef AE_ANIM_STILL

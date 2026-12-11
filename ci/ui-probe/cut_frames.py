@@ -67,15 +67,17 @@ def main():
                     ms = int(round((t - at) * 1000))
                     file = os.path.join(out, name, '%+05d.png' % ms)
                     Image.fromarray(frame).save(file, compress_level=6)
-                    kept.setdefault(name, []).append((ms, file))
-                    index.write('%s %+d ms\n' % (name, ms))
+                    kept.setdefault(name, []).append((ms, file, share))
+                    index.write('%s %+d ms %.4f\n' % (name, ms, share))
                     break
         prev = frame.copy()
     proc.wait()
     index.close()
     for name, frames in kept.items():
         # the page before, then the transition: the frame before the first real change, then what followed
-        turn = next((i for i, f in enumerate(frames) if i > 0 and f[2] >= JUMP), 1)
+        calm = float(np.median([f[2] for f in frames[1:]])) if len(frames) > 1 else 0.0
+        late = next((i for i, f in enumerate(frames) if i > 0 and f[0] >= -500), 1)
+        turn = next((i for i, f in enumerate(frames) if i > 0 and f[2] >= max(JUMP, 4 * calm)), late)
         picks = frames[max(0, turn - 1):][:SHEET]
         tiles = [Image.open(f[1]).resize((CROP_W // 2, h // 2), Image.NEAREST) for f in picks]
         cols = 6
