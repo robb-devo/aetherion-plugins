@@ -111,7 +111,7 @@ public final class ExileRoad {
             String what = carries ? "§eThrough " + l.doorEn + " · then " + l.siteEn
                     : "§eThrough " + l.doorEn + " · right-click it";
             return new Step(QuestHint.SPOT_PREFIX + l.doorSpot,
-                    LangPack.progress(p, "exile.road.door." + l.boss + (carries ? ".vial" : ""), what),
+                    LangPack.progress(p, (carries ? "exile.road.door_vial." : "exile.road.door.") + l.boss, what),
                     carries ? 0.7 : 0.25, BarColor.YELLOW);
         }
         if (carries) {
