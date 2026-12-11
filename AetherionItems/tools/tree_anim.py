@@ -83,9 +83,12 @@ def decode(rgb):
 
 
 def art_json():
-    """What SkillArt needs to colour a moving glyph."""
+    """What SkillArt needs to colour a moving glyph, and what de.aetherion.core.api.PageMotion needs to let the
+    Journal's own lines fade in: ``tint_colours`` are the tints as the Journal writes them (JournalPage.Ink), not
+    the skill pages' nudged page colours."""
     return {
         'ticks': TICKS, 'reds': list(R_VALUES), 'tint_slots': TINT_SLOTS, 'tints': list(TINTS),
+        'tint_colours': {name: '#%02x%02x%02x' % tuple(art.TEXT_COLOURS[name]) for name in TINTS},
         'motions': {name.lower(): i for i, name in enumerate(MOTIONS)},
         'from_row': FROM_ROW, 'from_emblem': FROM_EMBLEM, 'bloom': BLOOM,
         'pop_s': POP_S, 'pop_l': POP_L, 'ring_s': RING_S, 'ring_l': RING_L,

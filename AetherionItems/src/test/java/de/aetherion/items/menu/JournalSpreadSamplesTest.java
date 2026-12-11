@@ -120,4 +120,66 @@ class JournalSpreadSamplesTest {
                 new JournalPage.Line(3, true, "Auktionshaus", Ink.FADED))));
         Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
     }
+
+    private static final List<JournalPage.Line> TODAY = List.of(
+            new JournalPage.Line(1, false, "Otto's second order", Ink.INK),
+            new JournalPage.Line(2, false, "2 hand-ins ready", Ink.AMBER),
+            new JournalPage.Line(3, false, "Level 14", Ink.INK),
+            new JournalPage.Line(1, true, "Teleports", Ink.INK),
+            new JournalPage.Line(2, true, "Skills", Ink.INK),
+            new JournalPage.Line(3, true, "Storage", Ink.FRESH));
+
+    private static String moving(String name, Component title, Component before) {
+        Component out = de.aetherion.core.api.PageMotion.preview(title, before, 0,
+                de.aetherion.items.skill.tree.SkillArt.pageMotion());
+        return name + " 6 \t" + GsonComponentSerializer.gson().serialize(out);
+    }
+
+    /** Every ink the Journal writes in has a role in the art file, so no line is left out of the fade. */
+    @Test
+    void everyInkOfTheJournalFadesIn() {
+        var table = de.aetherion.items.skill.tree.SkillArt.pageMotion();
+        Component title = JournalPage.title(JournalPage.theme(Chapter.TODAY), "Journal · Today",
+                ribbons(Chapter.TODAY), 9, -1, List.of(
+                        new JournalPage.Line(1, false, "ink", Ink.INK), new JournalPage.Line(2, false, "amber", Ink.AMBER),
+                        new JournalPage.Line(3, false, "faded", Ink.FADED), new JournalPage.Line(4, false, "fresh", Ink.FRESH)));
+        String plain = GsonComponentSerializer.gson().serialize(title);
+        String moved = GsonComponentSerializer.gson().serialize(
+                de.aetherion.core.api.PageMotion.preview(title, null, 0, table));
+        for (String ink : List.of("#3B2A1A", "#A8590A", "#9C8B6E", "#8E2B2B")) {
+            assertTrue(plain.contains(ink), ink);
+            assertFalse(moved.contains(ink), ink + " fades in");
+        }
+    }
+
+    /**
+     * The Journal's pages as they move, with -Djournal.motion=<file> (the client probe): a page that opens, a page
+     * drawn again with one line new, a page with the call ring.
+     */
+    @Test
+    void motionSamples() throws IOException {
+        String out = System.getProperty("journal.motion");
+        if (out == null) {
+            return;
+        }
+        Chapter chapter = Chapter.TODAY;
+        Component today = JournalPage.title(JournalPage.theme(chapter), "Journal · Today", ribbons(chapter), 9, -1, TODAY);
+        List<JournalPage.Line> changed = new ArrayList<>(TODAY);
+        changed.set(1, new JournalPage.Line(2, false, "3 hand-ins ready", Ink.AMBER));
+        Component later = JournalPage.title(JournalPage.theme(chapter), "Journal · Today", ribbons(chapter), 9, -1, changed);
+        Component called = JournalPage.title(JournalPage.theme(chapter), "Journal · Today", ribbons(chapter), 9,
+                JournalPage.slot(2, true), TODAY);
+        Component leaf = JournalPage.leaf(Chapter.CHARACTER, 4, "Character · Stats")
+                .layout("S.S.S.S.S ......... S.S.S.S.S B........")
+                .captions(List.of(new de.aetherion.core.api.BookPage.Caption(0, "1,240", de.aetherion.core.api.BookPage.State.OPEN),
+                        new de.aetherion.core.api.BookPage.Caption(2, "380", de.aetherion.core.api.BookPage.State.OPEN),
+                        new de.aetherion.core.api.BookPage.Caption(4, "12%", de.aetherion.core.api.BookPage.State.NEXT)))
+                .call(22).title();
+        List<String> lines = new ArrayList<>();
+        lines.add(moving("move_journal_opens", today, null));
+        lines.add(moving("move_journal_one_line_new", later, today));
+        lines.add(moving("move_journal_call", called, today));
+        lines.add(moving("move_leaf_opens", leaf, null).replace(" 6 \t", " 4 \t"));
+        Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
+    }
 }

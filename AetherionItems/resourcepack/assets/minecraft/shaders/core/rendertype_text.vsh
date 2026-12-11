@@ -268,6 +268,7 @@ bool aetherion_page(vec4 col) {
     ivec3 c = ivec3(round(col.rgb * 255.0));
     return c == ivec3(59, 42, 27) ||
         c == ivec3(122, 92, 57) ||
+        c == ivec3(142, 43, 42) ||
         c == ivec3(156, 139, 111) ||
         c == ivec3(168, 89, 11) ||
         c == ivec3(180, 164, 133) ||
@@ -303,14 +304,15 @@ int ae_index(int r) {
     return -1;
 }
 
-const vec3 AE_TINT[7] = vec3[](
+const vec3 AE_TINT[8] = vec3[](
     vec3(1.0000, 1.0000, 1.0000),
     vec3(0.2314, 0.1647, 0.1020),
     vec3(0.4784, 0.3608, 0.2196),
     vec3(0.6118, 0.5451, 0.4314),
     vec3(0.7059, 0.6431, 0.5176),
     vec3(0.6588, 0.3490, 0.0392),
-    vec3(0.8627, 0.8157, 0.7216)
+    vec3(0.8627, 0.8157, 0.7216),
+    vec3(0.5569, 0.1686, 0.1686)
 );
 const float AE_ROW[6] = float[](62.0000, 80.0000, 98.0000, 116.0000, 165.0000, 183.0000);
 
@@ -366,7 +368,7 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
     float alpha = 1.0;
     if (role < 56) {
         int motion = role / 8;
-        col.rgb = AE_TINT[min(role - motion * 8, 7 - 1)];
+        col.rgb = AE_TINT[min(role - motion * 8, 8 - 1)];
         if (motion == 0) {
             alpha = 1.0 - ae_ease_in(ae_span(t, 0.0, 0.12));
         } else if (motion == 1) {

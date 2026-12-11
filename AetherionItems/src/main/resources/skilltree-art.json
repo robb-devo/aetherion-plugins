@@ -47,6 +47,16 @@
   "ring_l": 72,
   "ring_s": 71,
   "ticks": 24000,
+  "tint_colours": {
+   "amber": "#a8590a",
+   "art": "#ffffff",
+   "faded": "#9c8b6e",
+   "fresh": "#8e2b2b",
+   "icon_dormant": "#dcd0b8",
+   "ink": "#3b2a1a",
+   "ink_soft": "#7a5c38",
+   "pencil": "#b4a484"
+  },
   "tint_slots": 8,
   "tints": [
    "art",
@@ -55,13 +65,15 @@
    "faded",
    "pencil",
    "amber",
-   "icon_dormant"
+   "icon_dormant",
+   "fresh"
   ]
  },
  "colours": {
   "amber": "#a8590b",
   "art": "#fffffe",
   "faded": "#9c8b6f",
+  "fresh": "#8e2b2a",
   "icon_dormant": "#dcd0b9",
   "ink": "#3b2a1b",
   "ink_soft": "#7a5c39",

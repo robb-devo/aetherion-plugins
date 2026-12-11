@@ -354,6 +354,24 @@ public final class SkillArt {
         return false;
     }
 
+    /**
+     * The text shader's numbers for the Journal's own pages ({@link de.aetherion.core.api.PageMotion}): which role
+     * lets a line in each of the Journal's inks fade in, and which lets the call ring breathe.
+     */
+    public static de.aetherion.core.api.PageMotion.Table pageMotion() {
+        Map<Integer, Integer> fadeIn = new HashMap<>();
+        JsonObject inks = ART.anim.getAsJsonObject("tint_colours");
+        for (Map.Entry<String, Integer> tint : ART.tints.entrySet()) {
+            TextColor ink = TextColor.fromHexString(inks.get(tint.getKey()).getAsString());
+            if (ink == null || "art".equals(tint.getKey())) {
+                continue;
+            }
+            fadeIn.put(ink.value(), ART.motion("in") * ART.tintSlots + tint.getValue());
+        }
+        return new de.aetherion.core.api.PageMotion.Table(ART.reds.clone(), ART.ticks, Map.copyOf(fadeIn),
+                ART.motion("pulse") * ART.tintSlots + ART.tints.get("art"));
+    }
+
     // ------------------------------------------------------------------------------------------------ pages
 
     /** The list page, still: the six skills down the left, each with its level, XP bar and points to spend. */

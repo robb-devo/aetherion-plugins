@@ -89,6 +89,7 @@ TEXT_COLOURS = {
     'art': (0xFF, 0xFF, 0xFF),
     'ink': INK, 'ink_soft': INK_SOFT, 'faded': FADED, 'pencil': PENCIL, 'amber': AMBER,
     'icon_dormant': (0xDC, 0xD0, 0xB8),
+    'fresh': (0x8E, 0x2B, 0x2B),        # JournalPage.Ink.FRESH: the skill pages do not draw it, the Journal's lines do
 }
 
 
