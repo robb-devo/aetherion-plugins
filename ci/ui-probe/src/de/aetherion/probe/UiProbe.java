@@ -44,6 +44,9 @@ import java.util.List;
  * such colour to the tick it opens the page at ({@code plugins/UiProbe/art.json}, a copy of skilltree-art.json, has
  * the numbers). The recording then shows each transition from its first frame (cut_frames.py cuts them out).
  *
+ * <p>Pages named {@code hud_*} are HUD scenes ({@code HudSceneSamplesTest -Dhud.scenes}): no window opens, the title
+ * rides on a BLUE boss bar as the HUD carrier's does, and drive.py switches the HUD on (F1) for the screenshot.
+ *
  * <p>Pages named {@code tip_*} get an item with a tooltip on slot (4, 2); drive.py hovers it for the screenshot.
  *
  * <p>Pages named {@code *wire_*} are sent as their menus send them, unmarked: {@link Wire} switches Core's own
@@ -164,6 +167,18 @@ public final class UiProbe extends JavaPlugin implements Listener {
         }
         Sample sample = samples.get(index);
         int tick = (int) (player.getWorld().getGameTime() % ticks);
+        if (sample.name().startsWith("hud_")) {
+            player.closeInventory();
+            net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(sample.title(), 1.0f,
+                    net.kyori.adventure.bossbar.BossBar.Color.BLUE, net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+            player.showBossBar(bar);
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                player.hideBossBar(bar);
+                gallery(player, index + 1);
+            }, GALLERY_TICKS);
+            return;
+        }
         Page page = new Page();
         // a *wire_* page goes out as its menu sends it; Core's PageMotion marks it on the wire (Wire)
         boolean wired = sample.name().contains("wire_");

@@ -6,7 +6,8 @@
 The probe opens every sample page by itself. The mouse waits in a corner (no tooltip), F1 hides the HUD and the hand
 before the first page, and once a page has settled F2 takes the client's own screenshot of it (shots.txt: one line
 "<index> <name>" per screenshot, in order; run.sh names the files after it). On a page named tip_* the mouse goes to
-slot (4, 2) first, where the probe put an item with a tooltip.
+slot (4, 2) first, where the probe put an item with a tooltip. A page named hud_* is a HUD scene on a boss bar: F1
+shows the HUD for its screenshot and hides it again after.
 
 actions.txt gets one line per action: wall-clock time, what, and the screen position ("saw page <index> <name>" is
 where cut_frames.py starts cutting a move_* page's transition out of the recording).
@@ -69,11 +70,20 @@ def main():
                 x, y = slot(4, 2)
                 xdo('mousemove', x, y)
                 note('move tooltip slot', x, y)
+            hud = name.startswith('hud_')
+            if hud:
+                time.sleep(0.3)
+                xdo('key', 'F1')
+                note('key F1 (HUD on for a HUD scene)')
             time.sleep(SETTLE)
             xdo('key', 'F2')
             note('key F2 page %d %s' % (index, name))
             shots.write('%d %s\n' % (index, name))
             shots.flush()
+            if hud:
+                time.sleep(0.2)
+                xdo('key', 'F1')
+                note('key F1 (HUD off again)')
             if tip:
                 time.sleep(0.3)
                 xdo('mousemove', 2, H - 2)
