@@ -12,7 +12,7 @@ Layout rules mirrored from the client: a bitmap glyph's advance is its last non-
 provider's height) + 1; its top sits at title y + 7 - ascent, the title at GUI (8, 6); container titles have no
 shadow. Items are drawn above the title, so the stand-ins go on last.
 
-The skill pages' moving glyphs (tools/tree_anim.py) are drawn the way the text shader draws them, at 60 s after their
+The skill pages' moving glyphs (tools/tree_anim.py) and the Journal's (tools/journal_anim.py) are drawn the way the text shader draws them, at 60 s after their
 page was sent (everything has settled). With a list of seconds, every title is drawn once per time instead
 (``<name>@<milliseconds>.png``) and all of them side by side (``<name>@strip.png``).
 """
@@ -24,6 +24,7 @@ import zipfile
 
 from PIL import Image
 
+import journal_anim
 import tree_anim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -139,9 +140,10 @@ def tint(img, colour):
 def moving(glyph, colour, x, top, t):
     """A glyph in a moving colour (tree_anim) at t seconds after its page was sent: (image, x, top), or None when
     the colour is not a moving one. x, top: container-relative GUI px."""
-    mark = tree_anim.decode(((colour >> 16) & 255, (colour >> 8) & 255, colour & 255))
+    rgb = ((colour >> 16) & 255, (colour >> 8) & 255, colour & 255)
+    mark = tree_anim.decode(rgb)
     if mark is None:
-        return None
+        return journal_anim.draw(glyph, rgb, x, top, t)     # the Journal's own table, or None
     role, start = mark
     st = tree_anim.state(role, (t * 20.0 - start) % tree_anim.TICKS / 20.0)
     r, g, b = tree_anim.art.TEXT_COLOURS[tree_anim.TINTS[st['tint']]]

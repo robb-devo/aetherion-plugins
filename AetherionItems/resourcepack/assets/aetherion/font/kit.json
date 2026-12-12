@@ -1343,6 +1343,15 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/kit/journal_sheet.png",
+   "ascent": -13,
+   "height": 99,
+   "chars": [
+    "\ue4d0"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/kit/journal_leaf_1.png",
    "ascent": 23,
    "height": 256,
@@ -1448,6 +1457,27 @@
    "chars": [
     "\ue4b0\ue4b1\ue4b2\ue4b3\ue4b4\ue4b5\ue4b6\ue4b7\ue4b8"
    ]
+  },
+  {
+   "type": "space",
+   "advances": {
+    "\ue5e0": 0,
+    "\ue5e1": 0,
+    "\ue5e2": 0,
+    "\ue5e3": 0,
+    "\ue5e4": 0,
+    "\ue5e5": 0,
+    "\ue5e6": 0,
+    "\ue5e7": 0,
+    "\ue5e8": 0,
+    "\ue5e9": 0,
+    "\ue5ea": 0,
+    "\ue5eb": 0,
+    "\ue5ec": 0,
+    "\ue5ed": 0,
+    "\ue5ee": 0,
+    "\ue5ef": 0
+   }
   }
  ]
 }

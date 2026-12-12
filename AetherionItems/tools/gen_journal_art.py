@@ -31,6 +31,10 @@ RIBBON = 0xE410   # + 4 * chapter + look
 HIGHLIGHT = 0xE440  # + row - 1
 CALL = 0xE4C0       # + row 0..5: 28x28, texel (0, 0) = GUI (2 + 18 col, 12 + 18 row), advance 29;
                     # + 6..9: the player's inventory rows and hotbar under a six-row chest
+SHEET = 0xE4D0      # the sheet of paper that turns when a ribbon is clicked (journal_anim.py SHEET_F / SHEET_B):
+                    # 84 px wide from the spine (GUI x 88), as tall as a page; advance 85
+TOKEN = 0xE5E0      # + 0..15: sixteen marks without width or picture. Four of them at the end of a page's glyphs
+                    # name the page for de.aetherion.core.api.PageMotion (JournalPage.token)
 
 # key, silk, sigil. Order = JournalPage.Chapter.
 CHAPTERS = [
@@ -135,6 +139,13 @@ def spread():
     return cv.im
 
 
+def turn_sheet():
+    """The turning sheet: one page of the spread's paper, its gutter at the hinge (left), ruled like the pages."""
+    cv = Canvas()
+    _page(cv, 88, RIGHT[1], False)
+    return cv.im.crop((88 + gc.OX, TOP + gc.OY, 88 + 84 + gc.OX, BOTTOM + 1 + gc.OY))
+
+
 # ----------------------------------------------------------------------------- ribbons
 
 class Ribbon:
@@ -223,7 +234,15 @@ def highlight():
 LEAF = 0xE450      # + rows: the open book for a menu of 1..6 rows (JournalPage.leaf)
 TAIL = 0xE460      # + 16 * (rows - 1) + chapter: the chapter's ribbon hanging out under the book
 LEAF_TOP = 16      # paper top: row 0's pockets and seals sit fully on the page
-TAIL_X = 147       # GUI x of a tail's left edge (under column 7, clear of the divider gem)
+TAIL_X = 158       # GUI x of a tail's left edge (under the last column: the strip left of it carries the way)
+STRIP = 9          # the leather strip under the paper that carries the way ("Workshop › Shop › Boosts"): this many
+                   # px of leather under the cover's seam; the words' top is CRUMB_DY under the paper's bottom
+CRUMB_DY = 3
+
+
+def crumb_top(rows):
+    """GUI y of the top of the words on a sub-page's strip (font aetherion:jrn_crumb_<rows>)."""
+    return leaf_bottom(rows) + CRUMB_DY
 
 
 def leaf_bottom(rows):
@@ -241,10 +260,15 @@ def leaf(rows):
     for y in range(top - 2, bottom + 3):
         for x in range(LEFT[0] - 2, RIGHT[1] + 3):
             cv.put(x, y, gc._paper(LEATHER, x, y, 6))
+    # the strip: the cover runs on under the paper, a seam where the old edge was, the way written on it in gold
+    for y in range(bottom + 3, bottom + 3 + STRIP):
+        for x in range(LEFT[0] - 2, RIGHT[1] + 3):
+            cv.put(x, y, gc._paper(mix(LEATHER, LEATHER_LO, 0.22), x, y, 5))
     for x in range(LEFT[0] - 2, RIGHT[1] + 3):
         cv.put(x, top - 2, LEATHER_HI)
         cv.put(x, bottom + 2, LEATHER_LO)
-    for y in range(top - 2, bottom + 3):
+        cv.put(x, bottom + 2 + STRIP, LEATHER_LO)
+    for y in range(top - 2, bottom + 3 + STRIP):
         cv.put(LEFT[0] - 2, y, LEATHER_HI)
         cv.put(RIGHT[1] + 2, y, LEATHER_LO)
     for y in range(top, bottom + 2):
@@ -416,7 +440,13 @@ def add_glyphs(add):
     # menu can ring the item in the player's pockets it wants (2026-12-04, the booster sockets).
     for r, top in enumerate((139, 157, 175, 197)):
         add('call_inv_%d' % r, call, 13 - (top - 6), 28, [chr(CALL + 6 + r)])
+    add('journal_sheet', turn_sheet(), 13 - TOP, BOTTOM + 1 - TOP, [chr(SHEET)])
     add_leaf_glyphs(add)
+
+
+def token_provider():
+    """The sixteen page-name marks: no picture, no width (a space provider), so they change nothing on the page."""
+    return {'type': 'space', 'advances': {chr(TOKEN + k): 0 for k in range(16)}}
 
 
 def write_line_fonts(root):
@@ -446,6 +476,22 @@ def write_line_fonts(root):
                 providers.append(q)
             with open(os.path.join(font_dir, 'jrn_%s_%d.json' % (name, n)), 'w', encoding='utf-8', newline='\n') as f:
                 json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
+
+
+def write_crumb_fonts(root):
+    """aetherion:jrn_crumb_N: the way on the strip under a sub-page of N rows (JournalPage.CRUMB_FONTS)."""
+    font_dir = os.path.join(root, 'assets/aetherion/font')
+    with open(os.path.join(font_dir, 'mgr_caption_1.json'), encoding='utf-8') as f:
+        caption = json.load(f)
+    for rows in range(1, 7):
+        providers = []
+        for p in caption['providers']:
+            q = dict(p)
+            if q.get('type') == 'bitmap':
+                q['ascent'] = p['ascent'] - (crumb_top(rows) - 37)
+            providers.append(q)
+        with open(os.path.join(font_dir, 'jrn_crumb_%d.json' % rows), 'w', encoding='utf-8', newline=chr(10)) as f:
+            json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
 
 
 # ----------------------------------------------------------------------------- preview

@@ -33,6 +33,7 @@ The motions (seconds):
 import math
 
 import gen_skill_tree_art as art
+import journal_anim
 
 TICKS = 24000
 # Reds no text drawn at pose z 0 uses: not our menus' titles and captions (every colour literal in the repo, scanned
@@ -208,6 +209,8 @@ VSH_BLOCK = '''// aetherion-anim:begin  (tools/tree_anim.py; newer_clients.py co
 // sent, N %% %(ticks)d. It is faded, moved or wiped as its role says (tree_anim.py) at t seconds after that tick.
 // Roles below %(from_row)d are a motion and a tint (role = motion * %(slots)d + tint): the glyph is drawn in that page colour.
 // Container-relative coordinates assume the 6-row chest (176 x 222) the pages are drawn on.
+// A glyph whose red is none of these is handed to the Journal's function (tools/journal_anim.py), which follows.
+%(journal)s
 %(index)s
 
 const vec3 AE_TINT[%(tint_n)d] = vec3[](
@@ -244,7 +247,7 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
     ivec3 c = ivec3(round(col.rgb * 255.0));
     int index = ae_index(c.r);
     if (index < 0) {
-        return false;
+        return aetherion_journal(pos, col, wipe);
     }
     int n = index * 65536 + c.g * 256 + c.b;
     int role = n / %(ticks)d;
@@ -319,7 +322,7 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
 }
 // aetherion-anim:end''' % {
     'reds': ', '.join(str(r) for r in R_VALUES),
-    'index': _glsl_index(),
+    'index': _glsl_index(), 'journal': journal_anim.VSH_BLOCK,
     'ticks': TICKS, 'slots': TINT_SLOTS, 'tint_n': len(TINTS), 'tints': _tints(),
     'rows': ROWS, 'row_ys': ', '.join(_f(y) for y in ROW_YS), 'emblem_y': _f(EMBLEM_Y),
     'role_count': ROLE_COUNT, 'from_row': FROM_ROW, 'from_emblem': FROM_EMBLEM, 'bloom': BLOOM,

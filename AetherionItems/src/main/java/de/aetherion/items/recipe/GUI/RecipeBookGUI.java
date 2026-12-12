@@ -213,7 +213,7 @@ public class RecipeBookGUI {
 
         inventory.setItem(
                 RecipeBookLayout.BACK_SLOT,
-                de.aetherion.items.util.ManagerNav.button()
+                de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.WORKSHOP)
         );
 
         player.openInventory(inventory);
@@ -536,7 +536,7 @@ public class RecipeBookGUI {
                 new RecipeBookHolder(GUIType.RECIPE_DETAIL, recipe.getCategory(), recipe, page, fromReady),
                 RecipeBookLayout.SIZE,
                 de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.RECIPES_CRAFT, null,
-                        "Recipe · " + getDisplayName(recipe.getResult()), null,
+                        "Recipes · " + recipe.getCategory().getDisplayName() + " · " + getDisplayName(recipe.getResult()), null,
                         callCraft ? new int[] {RecipeBookLayout.INFO_SLOT} : null)
         );
 

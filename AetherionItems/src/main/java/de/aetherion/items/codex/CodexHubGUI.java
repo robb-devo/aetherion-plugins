@@ -33,11 +33,11 @@ import java.util.List;
  */
 public final class CodexHubGUI {
 
-    private static final int COLLECTION = 18;
-    private static final int BESTIARY = 20;
-    private static final int SKILLS = 22;
-    private static final int JOURNAL = 24;
-    private static final int MILESTONES = 26;
+    // the four books, side by side in the middle of row 2
+    private static final int COLLECTION = 19;
+    private static final int BESTIARY = 21;
+    private static final int JOURNAL = 23;
+    private static final int MILESTONES = 25;
     private static final int NEXT_UP_LABEL = 36;
     private static final int CLAIM_ALL = 44;
     private static final int[] NEXT_UP = {38, 39, 40, 41, 42};
@@ -91,17 +91,6 @@ public final class CodexHubGUI {
                 captions.add(new BookPage.Caption(slot, "Lv " + summary.level(),
                         summary.claimableTiers() > 0 ? BookPage.State.NEXT : BookPage.State.OPEN));
             }
-            if (skills != null && CodexChrome.gate(player, CodexChrome.Tab.SKILLS) == null) {
-                int total = 0;
-                for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
-                    total += skills.skillLevel(player, skill);
-                }
-                captions.add(new BookPage.Caption(SKILLS, String.format(java.util.Locale.US, "%.1f",
-                        total / (double) AetherSkill.Category.LEVELED.length),
-                        SkillSeals.readyTiers(skills, service, player) > 0 ? BookPage.State.NEXT : BookPage.State.OPEN));
-            } else {
-                captions.add(new BookPage.Caption(SKILLS, german ? "Gesperrt" : "Locked", BookPage.State.LOCKED));
-            }
             if (CodexChrome.gate(player, CodexChrome.Tab.JOURNAL) == null) {
                 int[] slain = slain(service, player);
                 captions.add(new BookPage.Caption(JOURNAL, slain[0] + "/" + slain[1], BookPage.State.OPEN));
@@ -134,14 +123,12 @@ public final class CodexHubGUI {
             SkillService skills = CodexRewards.skills();
             Inventory inv = inventory;
             CodexChrome.frame(inv, player, CodexChrome.Tab.HUB);
-            inv.setItem(CodexChrome.CLOSE, GuiIcons.spacer());
             if (service == null) {
                 return;
             }
             inv.setItem(CodexChrome.HEADER, profile(player, skills));
             inv.setItem(COLLECTION, ledgerTile(service, player, CodexBook.Ledger.COLLECTION));
             inv.setItem(BESTIARY, ledgerTile(service, player, CodexBook.Ledger.BESTIARY));
-            inv.setItem(SKILLS, skillsTile(service, player, skills));
             inv.setItem(JOURNAL, journalTile(service, player));
             inv.setItem(MILESTONES, milestonesTile(service, player));
             inv.setItem(CLAIM_ALL, claimTile(player));
@@ -161,7 +148,8 @@ public final class CodexHubGUI {
             nextUp = keys;
             inv.setItem(NEXT_UP_LABEL, GuiItems.named(Material.COMPASS, "§eNext up §8→",
                     "§7The five entries closest", "§7to their next tier."));
-            inv.setItem(CodexChrome.BACK, de.aetherion.items.util.ManagerNav.button());
+            inv.setItem(CodexChrome.BACK, de.aetherion.items.util.ManagerNav.button(
+                    de.aetherion.core.api.JournalPage.Chapter.JOURNEY));
         }
 
         private ItemStack profile(Player player, SkillService skills) {
@@ -214,63 +202,15 @@ public final class CodexHubGUI {
             return summary.claimableTiers() > 0 ? CodexChrome.glint(item) : item;
         }
 
-        private ItemStack skillsTile(CodexService service, Player player, SkillService skills) {
-            if (skills == null) {
-                return GuiItems.named(Material.BARRIER, "§cSkills are not loaded");
-            }
-            String locked = CodexChrome.gate(player, CodexChrome.Tab.SKILLS);
-            if (locked != null) {
-                return GuiItems.named(Material.GRAY_DYE, "§8Skills §7· Locked", locked);
-            }
-            int total = 0;
-            int mastered = 0;
-            int best = 1;
-            AetherSkill.Category top = null;
-            for (AetherSkill.Category skill : AetherSkill.Category.LEVELED) {
-                int level = skills.skillLevel(player, skill);
-                total += level;
-                if (SkillProgression.isMax(level)) {
-                    mastered++;
-                }
-                if (top == null || level > best) {
-                    top = skill;
-                    best = level;
-                }
-            }
-            int count = AetherSkill.Category.LEVELED.length;
-            int[] reached = SkillSeals.reachedByRarity(skills, player);
-            int ready = SkillSeals.readyTiers(skills, service, player);
-            List<String> lore = new ArrayList<>();
-            lore.add("§8Every skill level and its tree.");
-            lore.add("");
-            lore.add("§7Skill average §f" + String.format(java.util.Locale.US, "%.1f", total / (double) count));
-            lore.add("§7Total levels §f" + CodexText.number(total) + "§8/§7" + CodexText.number((long) count * SkillProgression.MAX_LEVEL));
-            if (top != null && best > 1) {
-                lore.add("§7Best " + top.title() + " §f" + best);
-            }
-            lore.add("§7Mastered §f" + mastered + "§8/§7" + count);
-            lore.add("§7Rarities §aU" + reached[1] + " §bR" + reached[2] + " §5E" + reached[3]
-                    + " §6L" + reached[4] + " §dM" + reached[5]);
-            if (ready > 0) {
-                lore.add("");
-                lore.add("§e✦ " + ready + " rarity seal" + (ready == 1 ? "" : "s") + " to claim");
-            }
-            lore.add("");
-            lore.add("§eClick §7for the loadout · §eRight-click §7for the overview");
-            ItemStack item = GuiItems.named(Material.EXPERIENCE_BOTTLE, "§b§lSkills §r§8· §favg "
-                    + String.format(java.util.Locale.US, "%.1f", total / (double) count), lore);
-            return ready > 0 ? CodexChrome.glint(item) : item;
-        }
-
         private ItemStack journalTile(CodexService service, Player player) {
             String locked = CodexChrome.gate(player, CodexChrome.Tab.JOURNAL);
             if (locked != null) {
-                return GuiItems.named(Material.GRAY_DYE, "§8Boss Journal §7· Locked", locked);
+                return GuiItems.named(Material.GRAY_DYE, "§8Bosses §7· Locked", locked);
             }
             int[] count = slain(service, player);
             int slain = count[0];
             int total = count[1];
-            return GuiItems.named(Material.WRITABLE_BOOK, "§5Boss Journal §8· §f" + slain + "§8/§7" + total,
+            return GuiItems.named(Material.WRITABLE_BOOK, "§5Bosses §8· §f" + slain + "§8/§7" + total,
                     "§8Bosses and what they drop.",
                     "",
                     CodexText.bar(total == 0 ? 0.0d : slain / (double) total, "§5"),
@@ -343,19 +283,13 @@ public final class CodexHubGUI {
             switch (slot) {
                 case CodexChrome.BACK -> {
                     CodexChrome.click(player);
-                    de.aetherion.items.util.ManagerNav.openManager(player);
+                    de.aetherion.items.util.ManagerNav.openManager(player,
+                            de.aetherion.core.api.JournalPage.Chapter.JOURNEY);
                 }
                 case COLLECTION -> CodexMenus.openGated(player, CodexChrome.Tab.COLLECTION);
                 case BESTIARY -> CodexMenus.openGated(player, CodexChrome.Tab.BESTIARY);
                 case JOURNAL -> CodexMenus.openGated(player, CodexChrome.Tab.JOURNAL);
                 case MILESTONES -> CodexMenus.openMilestones(player);
-                case SKILLS -> {
-                    if (CodexChrome.gate(player, CodexChrome.Tab.SKILLS) != null) {
-                        CodexMenus.openGated(player, CodexChrome.Tab.SKILLS);
-                    } else {
-                        CodexMenus.openSkills(player);
-                    }
-                }
                 case CLAIM_ALL -> {
                     if (CodexRewards.claimAll(player) > 0) {
                         open(player);                       // the captions are in the title: open again

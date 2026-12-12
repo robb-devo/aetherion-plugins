@@ -5514,3 +5514,50 @@ then one live round together with the DEV menu (PR #398, which this branch sits 
   DEV › Player › Skills gets a tree row per skill through `TreeDevTools`.
 - **Checks**: `SkillTreesTest` and `SkillArtTest` (default suite), previews with `tools/render_title.py`, the real
   1.21.1 client on GitHub: workflow `ui-probe.yml` (commit message with `[probe]`), see the HANDOFF.
+
+## The Journal sorted and moving (2026-12-12, PC session, branch `claude/journal-motion`, NOT live)
+
+Robb: "einmal das ganze Journal so smooth animieren", "aufräumen, wirklich perfekt aufbauen, dass man sich gar nicht
+nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> new and the five rules:
+`docs/journal/STRUCTURE.md`.
+- **Structure**: one home per thing (Today only points and sets the bookmark on the thing's chapter), Back is the
+  bottom-left corner on every page and goes one level up, its tooltip names where to (`ManagerNav.button(Chapter)`,
+  `ManagerNav.to(page)`, `AetherionManager.back(player, home)`), no Close buttons inside the book, no dead ends
+  (Anvil has Back). The Codex's front page is its contents page (four books as tiles, no tab strip, no Skills
+  tile), the books' tabs are the four books, Back leads book -> contents -> Journey. Handbook lives on Journey,
+  Milestones and Aetherlex only inside Codex and Pets. `ManagerChrome.Page.SKILLS*` are gone.
+- **Where am I**: a sub-page's plate is its own name; the leather strip under the paper carries the whole way
+  ("Workshop › Shop › Boosts", last word lit, fonts `jrn_crumb_<rows>`, at most 147 px: leading crumbs fall to
+  ".." before the parent does). Labels in code are ways from the chapter's spread ("Shop · Boosts"); the chapter's
+  name is put in front. German readers get plate and way in German on the wire (`PageMotion.reader`,
+  `JournalDe.crumb`).
+- **How a page knows what it is**: `core/api/PageMeta` interns every drawn page (`JournalPage.Spread`,
+  `JournalPage.Sub`) and appends a four-character zero-width token to the title (font provider in
+  `gen_journal_art.py`); `PageMotion` finds the page by the token on the wire, compares it with the page the player
+  saw last (`PageMotion.Seen`) and redraws it with the right move (`PageMotion.Change`): the book opens (unfold),
+  another ribbon = a page turn forward or backward (a sheet glyph hinged at the spine, the old words ride its
+  front, the new ones its back, the page that stays keeps ghost lines), deeper = unfold from the spine, Back = fold,
+  siblings (Codex books, shop shelves, storage pages, Aetherlex regions) glide left or right by their order, the
+  same page again = only new lines fade in. Pieces both pages share stand still. A title that goes out as a legacy
+  string (`view.setTitle`) carries art only and gets its words on the wire.
+- **Shader**: `tools/journal_anim.py` (32 reds, 7 tints, 12 motions, roles in `journal-art.json`), block
+  `aetherion_journal` in `rendertype_text.vsh` via `gen_carrier.py`; `tree_anim.py` only got the hook. Items
+  configures it with `JournalArt.pageMotion()`. On a turn the line icons wait behind the sheet
+  (`JournalMenu.stage`, `stage_ticks`). Newer clients (no core shader) see the last frame at once, as on the skill
+  pages.
+- **Kick guard**: `PageMotion` still rewrites OPEN_WINDOW on a `shallowClone()`; `PacketCloneGuardTest` and
+  `PageMotionTest` unchanged and green, `JournalMotionTest` (Core) covers the changes, the token, the way and the
+  lift. Seen in the 1.21.1 client on the real wire (ui-probe run of `f95b1090`, ProtocolLib 5.4.0): the book
+  opens, turns both ways, unfolds, glides, folds, no kick. A page whose token is not known (drawn by another JVM)
+  only gets the old soft fade; the first Journal after a cold start may stand there at once.
+- **Long names**: a line too long for its page breaks at a space, at its own hyphen, at a named break
+  (`JournalPage.breaks`, set by `JournalDe`: Weg-weiser, Boden-pfeile, Haupt-insel) or where a syllable starts
+  (`JournalLineBreakTest`). The talk log is "Dialoge" in German. A sub-page's tail wears the silk of its
+  chapter's ribbon.
+- **Checks**: `mvn -pl AetherionCore test`, `mvn -pl AetherionItems test`; previews as in the HANDOFF with
+  `-Djournal.samples`, `-Djournal.spreads`, `-Djournal.motion` and `render_title.py <file> <dir> <jar> [seconds,...]`
+  (a list of seconds renders the frames of a move); the ui-probe gallery opens every spread (EN/DE), every sub-page
+  (EN/DE) and the pairs `pre_*` / `move_*` of every kind of change, and walks the book once on the real wire
+  (`move_wire_*`: unmarked titles, Core's `PageMotion` with ProtocolLib in the probe server, `ci/ui-probe` `Wire`).
+- **Needs a pack swap** when it goes live (new glyphs, fonts and the text shader), together with Core + Items +
+  AetherMobs + Hub on every backend that loads them.

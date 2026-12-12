@@ -81,7 +81,7 @@ public final class CodexNotices {
                 (card.ledger() == CodexBook.Ledger.COLLECTION ? "§a" : "§6") + card.name() + " §7Tier §6" + CodexTiers.roman(to)
                         + (to >= CodexTiers.MAX_TIER ? " §6(MAX)" : ""),
                 java.util.List.of(de.aetherion.core.exile.Say.t(player, "§7Ready to claim: ", "§7Abholbereit: ") + reward.line()),
-                de.aetherion.core.exile.Say.t(player, "§8Journal › Codex", "§8Journal › Codex"));
+                de.aetherion.core.exile.Say.t(player, "§8Journal › Journey › Codex", "§8Journal › Reise › Codex"));
         if (!shown) {
             player.sendMessage(LEGACY.deserialize(line).append(claim).append(open));
         }

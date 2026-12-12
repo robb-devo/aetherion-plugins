@@ -3,3 +3,4 @@ version: 1.0.0
 main: de.aetherion.probe.UiProbe
 api-version: '1.21'
 description: CI only - opens the skill pages for the test client (ci/ui-probe/run.sh)
+softdepend: [ProtocolLib]

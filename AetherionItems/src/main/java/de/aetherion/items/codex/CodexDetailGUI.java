@@ -58,10 +58,10 @@ public final class CodexDetailGUI {
             }
             if (card.ledger() == CodexBook.Ledger.COLLECTION) {
                 return de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.COLLECTION_ENTRY, null,
-                        "Collection · " + card.name());
+                        "Codex · Collection · " + card.name());
             }
             return card.ledger() == CodexBook.Ledger.BESTIARY
-                    ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.BESTIARY_ENTRY, null, "Bestiary · " + card.name())
+                    ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.BESTIARY_ENTRY, null, "Codex · Bestiary · " + card.name())
                     : de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.CODEX);
         }
 
@@ -97,11 +97,8 @@ public final class CodexDetailGUI {
             inv.setItem(NOTES, notes(state));
             inv.setItem(REWARDS, rewards(state));
 
-            inv.setItem(CodexChrome.BACK, back == null
-                    ? CodexChrome.back("the Codex")
-                    : CodexChrome.back(back instanceof CodexBrowser browser
-                            ? browser.ledger().title() + " · " + CodexCatalog.categoryTitle(browser.category())
-                            : "the previous page"));
+            // one level up is the entry's book, wherever the entry was opened from
+            inv.setItem(CodexChrome.BACK, CodexChrome.back(card.ledger().title()));
             List<String> order = order();
             int index = order.indexOf(key);
             if (index > 0) {
@@ -111,7 +108,7 @@ public final class CodexDetailGUI {
                 inv.setItem(NEXT_ENTRY, neighbour(service, player, order.get(index + 1), "§eNext ►"));
             }
             if (state.claimable() > 0) {
-                inv.setItem(CodexChrome.CLOSE, CodexChrome.glint(GuiItems.named(Material.CHEST_MINECART,
+                inv.setItem(CodexChrome.CLAIM, CodexChrome.glint(GuiItems.named(Material.CHEST_MINECART,
                         "§6§lClaim " + state.claimable() + (state.claimable() == 1 ? " tier" : " tiers"),
                         " " + state.pending().line(), "", "§eClick to claim")));
             }
@@ -243,20 +240,22 @@ public final class CodexDetailGUI {
             }
             if (slot == CodexChrome.BACK) {
                 CodexChrome.click(player);
-                if (back != null) {
-                    back.open(player);
+                if (back instanceof CodexBrowser) {
+                    back.open(player);      // the book, on the shelf and page the entry was picked from
+                } else if (card != null && card.ledger() == CodexBook.Ledger.BESTIARY) {
+                    CodexMenus.openBestiary(player, null);
+                } else if (card != null) {
+                    CodexMenus.openCollection(player, null);
                 } else {
                     CodexMenus.openHub(player);
                 }
                 return;
             }
-            if (slot == CodexChrome.CLOSE) {
+            if (slot == CodexChrome.CLAIM) {
                 CodexService service = CodexRewards.service();
                 if (service != null && card != null && CodexBook.state(service, player, card).claimable() > 0) {
                     CodexRewards.claim(player, key);
                     render(player);
-                } else {
-                    player.closeInventory();
                 }
                 return;
             }

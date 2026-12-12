@@ -1262,7 +1262,7 @@ public final class SkillService implements StatProvider, Listener {
         }
         rows.addAll(extra);
         String next = points > 0 || treeFreeTotal(player) > 0
-                ? t(player, "§8Journal › Skills", "§8Journal › Skills")
+                ? t(player, "§8Journal › Character › Skills", "§8Journal › Charakter › Skills")
                 : nextPointLine(player, skill, beat.to);
         boolean big = rank != LevelBeat.RANK_NONE;
         boolean shown = big

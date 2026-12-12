@@ -1,0 +1,93 @@
+{
+ "motions": {
+  "fold": 3,
+  "ghost_b": 9,
+  "ghost_f": 8,
+  "glide_l": 4,
+  "glide_r": 5,
+  "in": 0,
+  "out": 1,
+  "ride_b": 11,
+  "ride_f": 10,
+  "turn_b": 7,
+  "turn_f": 6,
+  "unfold": 2
+ },
+ "page_colours": {
+  "amber": "#a8590b",
+  "art": "#fffffe",
+  "crumb": "#b4966d",
+  "crumb_here": "#f6e3b5",
+  "faded": "#9c8b6f",
+  "fresh": "#8e2b2a",
+  "ink": "#3b2a1b"
+ },
+ "reds": [
+  145,
+  147,
+  149,
+  151,
+  152,
+  161,
+  163,
+  165,
+  171,
+  172,
+  173,
+  174,
+  177,
+  183,
+  188,
+  189,
+  193,
+  195,
+  202,
+  203,
+  206,
+  209,
+  211,
+  213,
+  218,
+  219,
+  223,
+  227,
+  233,
+  234,
+  239,
+  241
+ ],
+ "roles": 86,
+ "sheet_b": 85,
+ "sheet_f": 84,
+ "stage_ticks": {
+  "backward": [
+   1,
+   5
+  ],
+  "forward": [
+   4,
+   8
+  ]
+ },
+ "ticks": 24000,
+ "tint_colours": {
+  "amber": "#a8590a",
+  "art": "#ffffff",
+  "crumb": "#b4966c",
+  "crumb_here": "#f6e3b4",
+  "faded": "#9c8b6e",
+  "fresh": "#8e2b2b",
+  "ink": "#3b2a1a"
+ },
+ "tint_slots": 7,
+ "tints": [
+  "art",
+  "ink",
+  "amber",
+  "faded",
+  "fresh",
+  "crumb",
+  "crumb_here"
+ ],
+ "turn_ticks": 9
+}

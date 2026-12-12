@@ -19,7 +19,7 @@ import java.util.List;
  *
  * <p>While the Aether Journal is on ({@code journal.enabled}), {@link #title(Page)} draws the same menus as pages of
  * the journal instead ({@link JournalPage#leaf}): the chapter's frame, the journal's leather and paper, the chapter's
- * ribbon, the path on the plate ("CHARACTER · SKILLS"). The marks of each {@link Page} are the old page's pockets and
+ * ribbon, the page's name on the plate ("BOOSTS") and the way to it on the strip under the paper. The marks of each {@link Page} are the old page's pockets and
  * seals, so every slot keeps its place. Off, the old overlay comes back unchanged.
  *
  * <p>Titles are display-only. Route by {@code InventoryHolder}, not title text.
@@ -74,70 +74,65 @@ public final class ManagerChrome {
     public static final char RECIPES_INDEX_GLYPH = '';
 
     /**
-     * Every Manager page: its old glyph, rows, the journal chapter it belongs to, the path on the journal's plate and
-     * its marks, one word per row ({@code P} pocket, {@code S} seal, {@code B} small seal, {@code A} arrow), copied
+     * Every Manager page: its old glyph, rows, the journal chapter it belongs to, the way to it from that chapter's
+     * spread ("Shop · Boosts": the last word is the plate, the whole way stands on the strip under the paper,
+     * docs/journal/STRUCTURE.md) and its marks, one word per row ({@code P} pocket, {@code S} seal, {@code B} small seal, {@code A} arrow), copied
      * from {@code PAGES} in gen_gui_chrome.py.
      */
     public enum Page {
-        SHOP('', 5, Chapter.MARKET, "Market · Shop",
+        SHOP('', 5, Chapter.MARKET, "Shop",
                 "....S.... ......... .S..S..S. ......... B........"),
         SHOP_BOOSTS('', 5, Chapter.MARKET, "Shop · Boosts",
-                "....S.... ......... .S..S..S. ......... B...B...."),
+                "....S.... ......... .S..S..S. ......... B........"),
         SHOP_MATERIALS('', 5, Chapter.MARKET, "Shop · Materials",
-                "....S.... ......... .S.S.S.S. ......... B...B...."),
+                "....S.... ......... .S.S.S.S. ......... B........"),
         SHOP_EXCLUSIVE('', 5, Chapter.MARKET, "Shop · Exclusive",
-                "....S.... ......... .S..S..S. ......... B...B...."),
-        BAZAAR('', 6, Chapter.MARKET, "Market · Bazaar",
+                "....S.... ......... .S..S..S. ......... B........"),
+        BAZAAR('', 6, Chapter.MARKET, "Bazaar",
                 "PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP BBBBBBB.B"),
-        AUCTION('', 6, Chapter.MARKET, "Market · Auction House",
+        AUCTION('', 6, Chapter.MARKET, "Auction House",
                 "PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP BBBBBBB.B"),
-        MARKET_LIST('', 1, Chapter.MARKET, "Market · List item",
+        MARKET_LIST('', 1, Chapter.MARKET, "Auction House · List item",
                 "BBBBBBBBB"),
-        MARKET_CONFIRM('', 3, Chapter.MARKET, "Market · Confirm",
+        MARKET_CONFIRM('', 3, Chapter.MARKET, "Auction House · Confirm",
                 "......... ..B.S.B.. ........."),
-        SKILLS('', 6, Chapter.CHARACTER, "Character · Skills",
-                "BBBBBBBBB .PPPPPPP. .PPPPPPP. .BBBBBBB. .PPPPPPP. BPPPPPPP."),
-        SKILLS_OVERVIEW('', 6, Chapter.CHARACTER, "Skills · Overview",
-                "BBBBBBBBB PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP B.BBBBB.B", 5),
-        SKILLS_PRESETS('', 3, Chapter.CHARACTER, "Skills · Presets",
-                "....B.... .S.S.S.S. B...B...."),
-        RECIPES('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
+        RECIPES('', 6, Chapter.WORKSHOP, "Recipes",
                 "....B.... .PPPPPPP. .PPPPPPP. .PPPPPPP. .PPPPPPP. B...B..BB"),
         /** The Armor category: its shelves (one per skill) are tabs in the top row, round the header. */
-        RECIPES_SHELVES('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
+        RECIPES_SHELVES('', 6, Chapter.WORKSHOP, "Recipes",
                 ".BBBBBBB. .PPPPPPP. .PPPPPPP. .PPPPPPP. .PPPPPPP. B...B..BB"),
-        RECIPES_INDEX('', 6, Chapter.WORKSHOP, "Workshop · Recipes",
+        RECIPES_INDEX('', 6, Chapter.WORKSHOP, "Recipes",
                 "S.S.S.S.S ......... S.S.S.S.S ......... ..S.S.S.. B........"),
         RECIPES_CRAFT('', 6, Chapter.WORKSHOP, "Recipes · Recipe",
                 "....B.... ...PPP... ...PPPAS. ...PPP... ......... B........"),
+        // The Codex's four books: their tabs on the first four slots of row 0. The header in the middle has no seal
+        // of its own, so it does not read as a fifth tab.
         BESTIARY('', 6, Chapter.CODEX, "Codex · Bestiary",
-                "BBBBBBBBB BBBBBBBBB .PPPPPPP. .PPPPPPP. .PPPPPPP. B.BBBBB..", 2),
+                "BBBB...BB BBBBBBBBB .PPPPPPP. .PPPPPPP. .PPPPPPP. B.BB.BB..", 1),
         COLLECTION('', 6, Chapter.CODEX, "Codex · Collection",
-                "BBBBBBBBB BBBBBBBBB .PPPPPPP. .PPPPPPP. .PPPPPPP. B.BBBBB..", 1),
+                "BBBB...BB BBBBBBBBB .PPPPPPP. .PPPPPPP. .PPPPPPP. B.BB.BB..", 0),
         COLLECTION_ENTRY('', 6, Chapter.CODEX, "Codex · Collection",
-                "BBBBBBB.. ......... PPPPPPPPP ..B.B.B.. ....B.... B.B.B.B..", 1),
+                "BBBB..... ......... PPPPPPPPP ..B.B.B.. ....B.... B.B...B..", 0),
         BESTIARY_ENTRY('', 6, Chapter.CODEX, "Codex · Bestiary",
-                "BBBBBBB.. ......... PPPPPPPPP ..B.B.B.. ....B.... B.B.B.B..", 2),
-        CODEX('', 6, Chapter.CODEX, "Journal · Codex",
-                "BBBBBBB.. ......... S.S.S.S.S ......... B.PPPPP.S B........", 0),
+                "BBBB..... ......... PPPPPPPPP ..B.B.B.. ....B.... B.B...B..", 1),
+        CODEX('', 6, Chapter.CODEX, "Codex",
+                "....B.... ......... .S.S.S.S. ......... B.PPPPP.S B........"),
         MILESTONES('', 6, Chapter.CODEX, "Codex · Milestones",
-                "BBBBBBB.. ......... BPPPPPPPB BPPPPPPPB B.PPPPP.B B...B....", 6),
-        JOURNAL('', 6, Chapter.CODEX, "Codex · Boss Journal",
-                "BBBBBBB.B ..B.B.B.. .PPPPPPP. .PPPPPPP. .PPPPPPP. B.B.B.B..", 3),
-        CHRONICLE('', 6, Chapter.CODEX, "Codex · Chronicle",
-                "....B.... ......... .PPPPPPP. .PPPPPPP. .PPPPPPP. B...B...."),
-        JOURNAL_HUB('', 3, Chapter.CODEX, "Codex · Bosses",
-                "......... ..S...S.. B...B...."),
-        STATS('', 6, Chapter.CHARACTER, "Character · Stats",
+                "BBBB..... ......... BPPPPPPPB BPPPPPPPB B.PPPPP.B B........", 3),
+        JOURNAL('', 6, Chapter.CODEX, "Codex · Bosses",
+                "BBBB....B ..B.B.B.. .PPPPPPP. .PPPPPPP. .PPPPPPP. B.B...B..", 2),
+        CHRONICLE('', 6, Chapter.CODEX, "Codex · Bosses · Chronicle",
+                "....B.... ......... .PPPPPPP. .PPPPPPP. .PPPPPPP. B........"),
+        STATS('', 6, Chapter.CHARACTER, "Stats",
                 "S.S.S.S.S ......... S.S.S.S.S ......... ..S.S.S.S B........"),
-        STORAGE('', 6, Chapter.CHARACTER, "Character · Storage",
+        STORAGE('', 6, Chapter.CHARACTER, "Storage",
                 "PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP BB..B.B.B"),
-        LOADOUTS('', 6, Chapter.CHARACTER, "Character · Loadouts",
+        LOADOUTS('', 6, Chapter.CHARACTER, "Loadouts",
                 ".BBB.BBB. .PPP.PPP. .PPP.PPP. .PPP.PPP. .PPP.PPP. BBBB.BBB."),
-        PETS('', 6, Chapter.CHARACTER, "Character · Pets",
+        PETS('', 6, Chapter.CHARACTER, "Pets",
                 "PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP PPPPPPPPP BBBBBBBBB"),
-        ANVIL('', 6, Chapter.WORKSHOP, "Workshop · Anvil",
-                "........B ....S.... .PPPPPPP. .PPPPPPP. ......... ....B....");
+        ANVIL('', 6, Chapter.WORKSHOP, "Anvil",
+                "........B ....S.... .PPPPPPP. .PPPPPPP. ......... B........");
 
         private final char glyph;
         private final int rows;
@@ -185,7 +180,8 @@ public final class ManagerChrome {
     }
 
     /**
-     * With captions and a plate path of its own ({@code label} null = the page's): "Codex · Oak Log". {@code picked}
+     * With captions and a way of its own ({@code label} null = the page's): "Codex · Collection · Oak Log".
+     * {@code picked}
      * slots wear gold on the journal page (the open tab, the shown category); the old overlay has no such mark.
      */
     public static Component title(Page page, List<BookPage.Caption> captions, String label, int... picked) {

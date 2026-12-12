@@ -22,6 +22,7 @@ SAMPLES=${UI_SAMPLES:-$OUT/samples.txt}
 mkdir -p "$OUT" "$SRV/plugins/UiProbe" "$GAME/resourcepacks" "$MAIN"
 [ -f "$SAMPLES" ] && cp "$SAMPLES" "$SRV/plugins/UiProbe/samples.txt"
 cp "$ROOT/AetherionItems/src/main/resources/skilltree-art.json" "$SRV/plugins/UiProbe/art.json"
+cp "$ROOT/AetherionItems/src/main/resources/journal-art.json" "$SRV/plugins/UiProbe/journal-art.json"
 fail() { echo "::error title=ui-probe::$1"; echo "$1" >> "$OUT/errors.txt"; }
 # wait_for <file> <regex> <seconds>
 wait_for() {
@@ -38,6 +39,19 @@ python3 "$HERE/fetch_paper.py" 1.21.1 "$SRV/paper.jar" > "$OUT/paper-fetch.log" 
 (cd "$SRV" && java -Dpaperclip.patchonly=true -jar paper.jar > "$OUT/paperclip.log" 2>&1) || { tail -20 "$OUT/paperclip.log"; fail "paperclip"; exit 1; }
 CP=$(find "$SRV/libraries" "$SRV/versions" -name '*.jar' | tr '\n' ':')
 mkdir -p "$WORK/probe/classes"
+# The real wire for the pages named *wire_* (Wire.java): the classes of the built Core and Items jars go into the
+# probe's jar (their plugins are not loaded).
+for J in "$ROOT"/AetherionCore/target/AetherionCore-*.jar "$ROOT"/AetherionItems/target/AetherionItems-*.jar; do
+  [ -f "$J" ] && (cd "$WORK/probe/classes" && unzip -qo "$J" -x plugin.yml config.yml 'META-INF/*') || true
+done
+# ProtocolLib: the release jar (Maven's artifact lacks the libraries the release shades in), the version of the poms.
+PLIB_VERSION=$(grep -A1 '<artifactId>ProtocolLib</artifactId>' "$ROOT/AetherionCore/pom.xml" | grep -o '[0-9][0-9.]*' | head -1)
+PLIB_URL="https://github.com/dmulloy2/ProtocolLib/releases/download/${PLIB_VERSION:-5.4.0}/ProtocolLib.jar"
+if ! curl -fsSL --retry 3 -o "$SRV/plugins/ProtocolLib.jar" "$PLIB_URL"; then
+  rm -f "$SRV/plugins/ProtocolLib.jar"
+  echo "::warning title=ui-probe::no ProtocolLib jar: the wire pages stay unmarked"
+fi
+CP="$CP$WORK/probe/classes"
 javac --release 21 -nowarn -cp "$CP" -d "$WORK/probe/classes" $(find "$HERE/src" -name '*.java') > "$OUT/javac.log" 2>&1 \
   || { cat "$OUT/javac.log"; fail "probe plugin does not compile"; exit 1; }
 cp "$HERE/plugin.yml" "$WORK/probe/classes/"

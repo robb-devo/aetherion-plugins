@@ -8,6 +8,8 @@ import net.kyori.adventure.text.format.TextColor;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.function.UnaryOperator;
 
 /**
  * The Aether Journal's open book in one inventory title (six rows): the menu frame in a theme's accent, the two-page
@@ -17,6 +19,9 @@ import java.util.Map;
  * <p>Art: {@code AetherionItems/tools/gen_journal_art.py} (glyphs in {@code aetherion:kit}, 0xE400..0xE443) and the
  * fonts {@code aetherion:jrn_line_1..4} (vanilla text moved onto rows 1..4). Codepoints, advances and the
  * {@link Chapter} order are mirrored there; change both together.
+ *
+ * <p>Every page drawn here is also kept as data ({@link PageMeta}) and carries a token, so {@link PageMotion} can
+ * turn, unfold and fold the pages on the wire instead of swapping them.
  *
  * <p>Each line is an icon in column 0 (left page) or 5 (right page) and its text across the three slots beside it;
  * the menu puts the same tooltip on all four slots so the whole line answers the mouse.
@@ -59,6 +64,12 @@ public final class JournalPage {
         };
     }
 
+    /** A chapter's name as the book writes it (English; the reader's language is the caller's or the wire's). */
+    public static String name(Chapter chapter) {
+        String name = chapter.name();
+        return name.charAt(0) + name.substring(1).toLowerCase(java.util.Locale.ROOT);
+    }
+
     /** A ribbon's look; a chapter without one is not drawn (not found yet). */
     public enum Look { OPEN, ACTIVE, NEW, NEXT }
 
@@ -77,17 +88,26 @@ public final class JournalPage {
     public record Line(int row, boolean right, String text, Ink ink) {
     }
 
+    static final TextColor WHITE = NamedTextColor.WHITE;
+    private static final int WHITE_RGB = 0xFFFFFF;
     private static final int SPREAD = 0xE400;
+    /** The turning sheet (gen_journal_art.py SHEET): one page of the spread's paper, hinged at the spine. */
+    private static final int SHEET = 0xE4D0;
+    private static final int SHEET_ADVANCE = 85;
     private static final int RIBBON = 0xE410;
     private static final int HIGHLIGHT = 0xE440;
     private static final int PAGE_ADVANCE = 257;
     private static final int RIBBON_ADVANCE = 21;
     private static final int HIGHLIGHT_ADVANCE = 77;
-    /** Text starts two pixels into the slot beside the icon and stops two short of the page edge (86, 171). */
+    /**
+     * Text starts two pixels into the slot beside the icon and stops four short of the page's edge (86, 171): a
+     * long name does not run into the gutter or the paper's rim (2026-12-12, Robb: "lange Namen, die bis an den
+     * Papierrand reichen").
+     */
     private static final int LEFT_TEXT = 28;
     private static final int RIGHT_TEXT = 118;
-    private static final int LEFT_MAX = 56;
-    private static final int RIGHT_MAX = 51;
+    private static final int LEFT_MAX = 54;
+    private static final int RIGHT_MAX = 49;
     private static final Key[] LINE_FONTS = {
             Key.key("aetherion", "jrn_line_1"),
             Key.key("aetherion", "jrn_line_2"),
@@ -137,59 +157,179 @@ public final class JournalPage {
     /** {@link #title(ChromePage.Theme, String, Map, int, List)} with the call ring round {@code called} (or -1). */
     public static Component title(ChromePage.Theme theme, String label, Map<Chapter, Look> ribbons, int strong,
                                   int called, List<Line> lines) {
-        StringBuilder glyphs = new StringBuilder();
-        int[] cursor = {8};
-        ChromePage.moveTo(glyphs, cursor, -40);
-        glyphs.append(ChromePage.frameGlyph(theme, 6));
-        cursor[0] += PAGE_ADVANCE;
-        ChromePage.moveTo(glyphs, cursor, -40);
-        glyphs.append((char) SPREAD);
-        cursor[0] += PAGE_ADVANCE;
-        for (Chapter chapter : Chapter.values()) {
-            Look look = ribbons == null ? null : ribbons.get(chapter);
-            int column = column(chapter);
-            if (look == null || column < 0) {
-                continue;
-            }
-            ChromePage.moveTo(glyphs, cursor, 6 + 18 * column);
-            glyphs.append((char) (RIBBON + 4 * chapter.ordinal() + look.ordinal()));
-            cursor[0] += RIBBON_ADVANCE;
+        Map<Chapter, Look> looks = new java.util.EnumMap<>(Chapter.class);
+        if (ribbons != null) {
+            ribbons.forEach((chapter, look) -> {
+                if (chapter != null && look != null && column(chapter) >= 0) {
+                    looks.put(chapter, look);
+                }
+            });
         }
-        if (strong >= 9 && strong < 45) {
-            int row = strong / 9;
-            ChromePage.moveTo(glyphs, cursor, strong % 9 >= 5 ? 96 : 6);
-            glyphs.append((char) (HIGHLIGHT + row - 1));
-            cursor[0] += HIGHLIGHT_ADVANCE;
-        }
-        ChromePage.appendCall(glyphs, cursor, called, 6);
-        ChromePage.plate(glyphs, cursor, theme, ChromePage.label(label));
-
-        TextComponent.Builder out = Component.text().append(Component.text(glyphs.toString(), NamedTextColor.WHITE));
+        List<Line> written = new java.util.ArrayList<>();
         if (lines != null) {
             for (Line line : lines) {
-                if (line == null || line.row() < 1 || line.row() > 4 || line.text() == null) {
-                    continue;
-                }
-                int max = line.right() ? RIGHT_MAX : LEFT_MAX;
-                int x = line.right() ? RIGHT_TEXT : LEFT_TEXT;
-                Ink ink = line.ink() == null ? Ink.INK : line.ink();
-                String[] two = twoLines(line.text(), max);
-                String[] parts = two == null ? new String[] {fit(line.text(), max)} : two;
-                for (int i = 0; i < parts.length; i++) {
-                    String text = parts[i];
-                    int width = TextWidth.legacy(text);
-                    if (text.isEmpty() || width == TextWidth.UNKNOWN) {
-                        continue;
-                    }
-                    Key font = parts.length == 1 ? LINE_FONTS[line.row() - 1]
-                            : i == 0 ? HI_FONTS[line.row() - 1] : LO_FONTS[line.row() - 1];
-                    out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
-                    out.append(Component.text(text, ink.colour).font(font));
-                    cursor[0] = x + width;
+                if (line != null && line.row() >= 1 && line.row() <= 4 && line.text() != null) {
+                    written.add(line);
                 }
             }
         }
-        return out.build();
+        return new Spread(theme == null ? ChromePage.Theme.AETHER : theme, label == null ? "" : label,
+                java.util.Collections.unmodifiableMap(looks), strong >= 9 && strong < 45 ? strong : -1, called,
+                List.copyOf(written)).draw(PageMotion.Brush.still(), null);
+    }
+
+    /** A chapter's spread as data ({@link PageMeta}): what {@link #title} draws, and how it turns. */
+    record Spread(ChromePage.Theme theme, String label, Map<Chapter, Look> ribbons, int strong, int called,
+                  List<Line> lines) implements PageMeta.Page {
+
+        /** The chapter whose ribbon is lit, or null. */
+        Chapter chapter() {
+            for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
+                if (ribbon.getValue() == Look.ACTIVE) {
+                    return ribbon.getKey();
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean spread() {
+            return true;
+        }
+
+        @Override
+        public List<String> path() {
+            Chapter chapter = chapter();
+            return List.of(chapter == null ? "#" + label : "#" + chapter.name());
+        }
+
+        @Override
+        public int order() {
+            return column(chapter());
+        }
+
+        @Override
+        public String plateKey(UnaryOperator<String> words) {
+            return "p:" + theme + ':' + ChromePage.label(label);
+        }
+
+        @Override
+        public void plate(PageMeta.Run run, TextColor colour, UnaryOperator<String> words) {
+            if (colour != null) {
+                ChromePage.plate(run.art(colour), run.cursor, theme, ChromePage.label(label));
+            }
+        }
+
+        @Override
+        public Component draw(PageMotion.Brush brush, UnaryOperator<String> words) {
+            PageMeta.Run run = new PageMeta.Run();
+            run.glyph(-40, ChromePage.frameGlyph(theme, 6), PAGE_ADVANCE, WHITE);
+            run.glyph(-40, SPREAD, PAGE_ADVANCE, WHITE);
+            int turn = brush.turn();
+            Spread was = turn != 0 && brush.before() instanceof Spread spread ? spread : null;
+            if (was != null) {
+                turn(run, brush, was, turn < 0);
+            } else {
+                PageMotion.Brush leaving = brush.leaving();
+                if (leaving != null) {
+                    brush.before().content(run, leaving, words);
+                }
+                content(run, brush, words);
+            }
+            if (called >= 0) {
+                ChromePage.appendCall(run.art(brush.ring()), run.cursor, called, 6);
+            }
+            run.raw(PageMeta.token(this));
+            return run.build();
+        }
+
+        @Override
+        public void content(PageMeta.Run run, PageMotion.Brush brush, UnaryOperator<String> words) {
+            for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
+                ribbon(run, ribbon.getKey(), ribbon.getValue(),
+                        brush.art("r:" + ribbon.getKey() + ':' + ribbon.getValue()));
+            }
+            wash(run, brush.art("h:" + strong));
+            plate(run, brush.plate(plateKey(words)), words);
+            written(run, lines, line -> true, brush::ink);
+        }
+
+        /**
+         * The page turns: {@code was} is the spread the sheet leaves. The page that stays ({@code rightStays}: the
+         * right one, on a turn backwards) keeps its old words until the sheet lands on it; the other page's old
+         * words ride the sheet's front, the new ones its back; what the sheet uncovers is written behind its edge.
+         */
+        private void turn(PageMeta.Run run, PageMotion.Brush brush, Spread was, boolean rightStays) {
+            if (was.strong >= 0 && (was.strong % 9 >= 5) == rightStays) {
+                was.wash(run, brush.ghost(WHITE_RGB));
+            }
+            written(run, was.lines, line -> line.right() == rightStays, (rgb, key) -> brush.ghost(rgb));
+            run.glyph(88, SHEET, SHEET_ADVANCE, brush.sheet());
+            if (was.strong >= 0 && (was.strong % 9 >= 5) != rightStays) {
+                was.wash(run, brush.ride(WHITE_RGB));
+            }
+            written(run, was.lines, line -> line.right() != rightStays, (rgb, key) -> brush.ride(rgb));
+
+            for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
+                Look before = was.ribbons.get(ribbon.getKey());
+                if (before == ribbon.getValue()) {
+                    ribbon(run, ribbon.getKey(), before, WHITE);
+                    continue;
+                }
+                if (before != null) {
+                    ribbon(run, ribbon.getKey(), before, brush.ghost(WHITE_RGB));
+                }
+                ribbon(run, ribbon.getKey(), ribbon.getValue(), brush.reveal(WHITE_RGB));
+            }
+            // the page the sheet lands on: its new words come down on the sheet's back; the other is uncovered
+            if (strong >= 0) {
+                wash(run, (strong % 9 >= 5) == rightStays ? brush.ride(WHITE_RGB) : brush.reveal(WHITE_RGB));
+            }
+            was.plate(run, brush.fading(false), null);
+            plate(run, brush.fading(true), null);
+            written(run, lines, line -> line.right() == rightStays, (rgb, key) -> brush.ride(rgb));
+            written(run, lines, line -> line.right() != rightStays, (rgb, key) -> brush.reveal(rgb));
+        }
+
+        private static void ribbon(PageMeta.Run run, Chapter chapter, Look look, TextColor colour) {
+            if (colour != null) {
+                run.glyph(6 + 18 * column(chapter), RIBBON + 4 * chapter.ordinal() + look.ordinal(), RIBBON_ADVANCE,
+                        colour);
+            }
+        }
+
+        /** The gold wash under the strong line. */
+        private void wash(PageMeta.Run run, TextColor colour) {
+            if (strong >= 0 && colour != null) {
+                run.glyph(strong % 9 >= 5 ? 96 : 6, HIGHLIGHT + strong / 9 - 1, HIGHLIGHT_ADVANCE, colour);
+            }
+        }
+    }
+
+    /** The words of a spread's lines, each where it is written; {@code ink} gives a line's colour (null: left out). */
+    private static void written(PageMeta.Run run, List<Line> lines, java.util.function.Predicate<Line> which,
+                              java.util.function.BiFunction<Integer, String, TextColor> ink) {
+        for (Line line : lines) {
+            if (!which.test(line)) {
+                continue;
+            }
+            int max = line.right() ? RIGHT_MAX : LEFT_MAX;
+            int x = line.right() ? RIGHT_TEXT : LEFT_TEXT;
+            Ink colour = line.ink() == null ? Ink.INK : line.ink();
+            String[] two = twoLines(line.text(), max);
+            String[] parts = two == null ? new String[] {fit(line.text(), max)} : two;
+            for (int i = 0; i < parts.length; i++) {
+                String text = parts[i];
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                    continue;
+                }
+                Key font = parts.length == 1 ? LINE_FONTS[line.row() - 1]
+                        : i == 0 ? HI_FONTS[line.row() - 1] : LO_FONTS[line.row() - 1];
+                run.words(x, text, width, ink.apply(colour.colour.value(),
+                        "l:" + font.value() + ':' + x + ':' + colour.colour.value() + ':' + text), font);
+            }
+        }
     }
 
     /* =========================================================
@@ -198,7 +338,7 @@ public final class JournalPage {
 
     private static final int LEAF = 0xE450;
     private static final int TAIL = 0xE460;
-    private static final int TAIL_X = 147;
+    private static final int TAIL_X = 158;
     private static final int TAIL_ADVANCE = 11;
     private static final int MARK = 0xE200;
     private static final int MARK_ADVANCE = 21;
@@ -212,11 +352,11 @@ public final class JournalPage {
             Key.key("aetherion", "mgr_caption_2"),
             Key.key("aetherion", "mgr_caption_3"),
     };
-    /** Leaf lines: text two pixels right of the icon in column 0 or 5, up to the paper's edge (86, 171). */
+    /** Leaf lines: text two pixels right of the icon in column 0 or 5, to three short of the page's edge (86, 171). */
     private static final int LEAF_LEFT_TEXT = 26;
     private static final int LEAF_RIGHT_TEXT = 116;
-    private static final int LEAF_LEFT_MAX = 63;
-    private static final int LEAF_RIGHT_MAX = 56;
+    private static final int LEAF_LEFT_MAX = 57;
+    private static final int LEAF_RIGHT_MAX = 52;
     private static final Key[] LEAF_LINE_FONTS = {
             Key.key("aetherion", "jrn_line_0"),
             Key.key("aetherion", "jrn_line_1"),
@@ -224,9 +364,28 @@ public final class JournalPage {
             Key.key("aetherion", "jrn_line_3"),
             Key.key("aetherion", "jrn_line_4"),
     };
+    /**
+     * The way on the leather strip under a sub-page's paper (gen_journal_art.py write_crumb_fonts): vanilla text
+     * lowered onto the strip of a page of 1..6 rows, from the cover's left edge to short of the ribbon's tail
+     * (which hangs under the last column).
+     */
+    private static final Key[] CRUMB_FONTS = {
+            Key.key("aetherion", "jrn_crumb_1"),
+            Key.key("aetherion", "jrn_crumb_2"),
+            Key.key("aetherion", "jrn_crumb_3"),
+            Key.key("aetherion", "jrn_crumb_4"),
+            Key.key("aetherion", "jrn_crumb_5"),
+            Key.key("aetherion", "jrn_crumb_6"),
+    };
+    private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("\\D+ \\d+");
+    static final int CRUMB = 0xB4966C;
+    static final int CRUMB_HERE = 0xF6E3B4;
+    private static final int CRUMB_X = 8;
+    private static final int CRUMB_MAX = 147;
+    private static final String CRUMB_SEP = " › ";
     /** Captions stay on the paper (inside the leather). */
-    private static final int CAPTION_MIN_X = 6;
-    private static final int CAPTION_MAX_X = 169;
+    private static final int CAPTION_MIN_X = 7;
+    private static final int CAPTION_MAX_X = 168;
 
     /** The menu frame of a chapter's pages (its sub-pages wear the same). */
     public static ChromePage.Theme theme(Chapter chapter) {
@@ -257,13 +416,26 @@ public final class JournalPage {
     /**
      * {@link ChromePage#open} for a menu the journal leads to: while the journal is on ({@link JournalText#enabled})
      * the page is a journal sub-page of {@code chapter} with these marks, else the kit page in {@code fallback}.
-     * Fillers turn invisible and plain navigation buttons get their icons either way. The title carries glyphs only
-     * (no captions): it goes out as a legacy string like ChromePage's.
+     * Fillers turn invisible and plain navigation buttons get their icons either way. {@code label} is the way to
+     * the page from the chapter's spread ("Pets · Details"). The title is set as a legacy string, which carries the
+     * art only; {@link PageMotion} writes the way on the strip on the wire ({@link Leaf#legacy}).
      */
     public static org.bukkit.inventory.InventoryView open(org.bukkit.entity.Player player,
                                                           org.bukkit.inventory.Inventory inventory,
                                                           ChromePage.Theme fallback, Chapter chapter, String label,
                                                           Map<Integer, ChromePage.Mark> marks) {
+        return open(player, inventory, fallback, chapter, label, -1, marks);
+    }
+
+    /**
+     * {@link #open(org.bukkit.entity.Player, org.bukkit.inventory.Inventory, ChromePage.Theme, Chapter, String, Map)}
+     * for a page among neighbours: {@code order} is its place among them ({@link Leaf#order}), so a tab to the
+     * right glides in from the right.
+     */
+    public static org.bukkit.inventory.InventoryView open(org.bukkit.entity.Player player,
+                                                          org.bukkit.inventory.Inventory inventory,
+                                                          ChromePage.Theme fallback, Chapter chapter, String label,
+                                                          int order, Map<Integer, ChromePage.Mark> marks) {
         if (!JournalText.enabled() || inventory == null || inventory.getSize() % 9 != 0
                 || inventory.getType() != org.bukkit.event.inventory.InventoryType.CHEST) {
             return ChromePage.open(player, inventory, fallback, label, marks);
@@ -275,11 +447,10 @@ public final class JournalPage {
         if (view == null || view.getTopInventory() != inventory) {
             return view;
         }
-        Leaf leaf = leaf(chapter, inventory.getSize() / 9, label == null ? view.getTitle() : label);
+        Leaf leaf = leaf(chapter, inventory.getSize() / 9, label == null ? view.getTitle() : label).order(order);
         page.forEach(leaf::mark);
         ChromePage.calls(inventory).forEach(leaf::call);
-        view.setTitle(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                .serialize(leaf.title()));
+        view.setTitle(leaf.legacy());
         return view;
     }
 
@@ -304,6 +475,7 @@ public final class JournalPage {
         private final java.util.SortedSet<Integer> calls = new java.util.TreeSet<>();
         private final List<BookPage.Caption> captions = new java.util.ArrayList<>();
         private final List<Line> lines = new java.util.ArrayList<>();
+        private int order = -1;
 
         private Leaf(ChromePage.Theme theme, int rows, Chapter chapter, String label) {
             this.theme = theme == null ? ChromePage.Theme.AETHER : theme;
@@ -382,36 +554,135 @@ public final class JournalPage {
             return this;
         }
 
+        /**
+         * Where this page lies among its neighbours (a tab's slot, a page number): a neighbour with a higher order
+         * glides in from the right. Left out: the picked slot.
+         */
+        public Leaf order(int position) {
+            this.order = position;
+            return this;
+        }
+
+        private Sub page() {
+            int position = order >= 0 || picked.isEmpty() ? order : java.util.Collections.min(picked);
+            return new Sub(theme, rows, chapter, label == null ? "" : label, Map.copyOf(marks), Set.copyOf(picked),
+                    Set.copyOf(arrows), List.copyOf(calls), List.copyOf(captions), List.copyOf(lines), position);
+        }
+
         public Component title() {
-            StringBuilder glyphs = new StringBuilder();
-            int[] cursor = {8};
-            ChromePage.moveTo(glyphs, cursor, -40);
-            glyphs.append(ChromePage.frameGlyph(theme, rows));
-            cursor[0] += PAGE_ADVANCE;
-            ChromePage.moveTo(glyphs, cursor, -40);
-            glyphs.append((char) (LEAF + rows));
-            cursor[0] += PAGE_ADVANCE;
+            return page().draw(PageMotion.Brush.still(), null);
+        }
+
+        /**
+         * The title as a legacy string (a menu that is opened first and titled after): art only, since a legacy
+         * string carries no fonts. {@link PageMotion} writes the words (the way, captions, lines) on the wire.
+         */
+        public String legacy() {
+            return net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                    .serialize(page().draw(PageMotion.Brush.artOnly(), null));
+        }
+    }
+
+    /** A sub-page as data ({@link PageMeta}): what {@link Leaf#title} draws. */
+    record Sub(ChromePage.Theme theme, int rows, Chapter chapter, String label, Map<Integer, ChromePage.Mark> marks,
+               Set<Integer> picked, Set<Integer> arrows, List<Integer> calls, List<BookPage.Caption> captions,
+               List<Line> lines, int order) implements PageMeta.Page {
+
+        /** The way to this page in the page's own words: the chapter's spread, then the label's parts. */
+        List<String> crumbs() {
+            List<String> out = new java.util.ArrayList<>();
+            for (String part : label.replaceAll("§.", "").split("·")) {
+                if (!part.isBlank()) {
+                    out.add(part.trim());
+                }
+            }
             if (chapter != null) {
-                ChromePage.moveTo(glyphs, cursor, TAIL_X);
-                glyphs.append((char) (TAIL + 16 * (rows - 1) + chapter.ordinal()));
-                cursor[0] += TAIL_ADVANCE;
+                String root = name(JournalPage.spread(chapter));
+                if (out.isEmpty() || !out.get(0).equalsIgnoreCase(root)) {
+                    out.add(0, root);
+                }
+            }
+            if (out.isEmpty()) {
+                out.add("");
+            }
+            return out;
+        }
+
+        @Override
+        public boolean spread() {
+            return false;
+        }
+
+        @Override
+        public List<String> path() {
+            List<String> out = new java.util.ArrayList<>();
+            for (String crumb : crumbs()) {
+                out.add(crumb.toLowerCase(java.util.Locale.ROOT));
+            }
+            if (chapter != null) {
+                out.set(0, "#" + JournalPage.spread(chapter).name());
+            }
+            return out;
+        }
+
+        private String here(UnaryOperator<String> words) {
+            List<String> crumbs = crumbs();
+            String last = crumbs.get(crumbs.size() - 1);
+            String name = words == null ? last : words.apply(last);
+            if (crumbs.size() >= 2 && NUMBERED.matcher(last).matches()) {
+                // "PAGE 2" alone says nothing: a numbered page's plate names what it is a page of
+                String of = crumbs.get(crumbs.size() - 2);
+                name = (words == null ? of : words.apply(of)) + " · " + name;
+            }
+            return ChromePage.label(name);
+        }
+
+        @Override
+        public String plateKey(UnaryOperator<String> words) {
+            return "p:" + theme + ':' + here(words);
+        }
+
+        @Override
+        public void plate(PageMeta.Run run, TextColor colour, UnaryOperator<String> words) {
+            if (colour != null) {
+                ChromePage.plate(run.art(colour), run.cursor, theme, here(words));
+            }
+        }
+
+        @Override
+        public Component draw(PageMotion.Brush brush, UnaryOperator<String> words) {
+            PageMeta.Run run = new PageMeta.Run();
+            run.glyph(-40, ChromePage.frameGlyph(theme, rows), PAGE_ADVANCE, WHITE);
+            run.glyph(-40, LEAF + rows, PAGE_ADVANCE, WHITE);
+            PageMotion.Brush leaving = brush.leaving();
+            if (leaving != null) {
+                brush.before().content(run, leaving, words);
+            }
+            content(run, brush, words);
+            for (int slot : calls) {
+                ChromePage.appendCall(run.art(brush.ring()), run.cursor, slot, rows);
+            }
+            run.raw(PageMeta.token(this));
+            return run.build();
+        }
+
+        @Override
+        public void content(PageMeta.Run run, PageMotion.Brush brush, UnaryOperator<String> words) {
+            if (chapter != null) {
+                TextColor tail = brush.art("t:" + rows + ':' + chapter);
+                if (tail != null) {
+                    run.glyph(TAIL_X, TAIL + 16 * (rows - 1) + JournalPage.spread(chapter).ordinal(), TAIL_ADVANCE, tail);
+                }
             }
             int fold = rows >= 2 ? 9 * (rows - 1) : -1;
             for (int slot = 0; slot < rows * 9; slot++) {
                 int glyph = glyph(slot, fold);
-                if (glyph < 0) {
-                    continue;
+                TextColor colour = glyph < 0 ? null : brush.art("m:" + slot + ':' + glyph);
+                if (colour != null) {
+                    run.glyph(6 + 18 * (slot % 9), MARK + 32 * (slot / 9) + glyph, MARK_ADVANCE, colour);
                 }
-                ChromePage.moveTo(glyphs, cursor, 6 + 18 * (slot % 9));
-                glyphs.append((char) (MARK + 32 * (slot / 9) + glyph));
-                cursor[0] += MARK_ADVANCE;
             }
-            for (int slot : calls) {
-                ChromePage.appendCall(glyphs, cursor, slot, rows);
-            }
-            ChromePage.plate(glyphs, cursor, theme, ChromePage.label(label));
-
-            TextComponent.Builder out = Component.text().append(Component.text(glyphs.toString(), NamedTextColor.WHITE));
+            plate(run, brush.plate(plateKey(words)), words);
             for (BookPage.Caption caption : captions) {
                 int row = caption.slot() / 9;
                 String text = caption.text() == null ? "" : caption.text().replaceAll("§.", "");
@@ -422,23 +693,74 @@ public final class JournalPage {
                 }
                 int centre = 16 + 18 * (caption.slot() % 9);
                 int left = Math.max(CAPTION_MIN_X, Math.min(CAPTION_MAX_X - (width - 1), centre - (width - 1) / 2));
-                out.append(Component.text(BookPage.space(left - cursor[0]), NamedTextColor.WHITE));
-                out.append(Component.text(text, captionInk(caption.state())).font(CAPTION_FONTS[row / 2]));
-                cursor[0] = left + width;
+                int rgb = captionInk(caption.state()).value();
+                run.words(left, text, width, brush.ink(rgb, "c:" + row + ':' + left + ':' + rgb + ':' + text),
+                        CAPTION_FONTS[row / 2]);
             }
             for (Line line : lines) {
-                String text = fit(line.text(), line.right() ? LEAF_RIGHT_MAX : LEAF_LEFT_MAX);
-                int width = TextWidth.legacy(text);
-                if (text.isEmpty() || width == TextWidth.UNKNOWN || line.row() >= rows) {
+                if (line.row() >= rows) {
                     continue;
                 }
+                int max = line.right() ? LEAF_RIGHT_MAX : LEAF_LEFT_MAX;
                 int x = line.right() ? LEAF_RIGHT_TEXT : LEAF_LEFT_TEXT;
-                out.append(Component.text(BookPage.space(x - cursor[0]), NamedTextColor.WHITE));
-                Ink ink = line.ink() == null ? Ink.INK : line.ink();
-                out.append(Component.text(text, ink.colour).font(LEAF_LINE_FONTS[line.row()]));
-                cursor[0] = x + width;
+                int rgb = (line.ink() == null ? Ink.INK : line.ink()).colour.value();
+                // a name too long for the page's edge: in two lines on the rows that have the fonts for it
+                String[] two = line.row() >= 1 ? twoLines(line.text(), max) : null;
+                String[] parts = two == null ? new String[] {fit(line.text(), max)} : two;
+                for (int i = 0; i < parts.length; i++) {
+                    String text = parts[i];
+                    int width = TextWidth.legacy(text);
+                    if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                        continue;
+                    }
+                    Key font = parts.length == 1 ? LEAF_LINE_FONTS[line.row()]
+                            : i == 0 ? HI_FONTS[line.row() - 1] : LO_FONTS[line.row() - 1];
+                    run.words(x, text, width,
+                            brush.ink(rgb, "l:" + font.value() + ':' + x + ':' + rgb + ':' + text), font);
+                }
             }
-            return out.build();
+            way(run, brush, words);
+        }
+
+        /**
+         * The way on the leather strip under the paper: every page from the chapter down to this one, the last
+         * word lit ("Workshop › Shop › Boosts"). Too long for the strip, it loses its first pages (".."), then the
+         * page's own name is cut; the page above always stays.
+         */
+        private void way(PageMeta.Run run, PageMotion.Brush brush, UnaryOperator<String> words) {
+            List<String> crumbs = new java.util.ArrayList<>();
+            for (String crumb : crumbs()) {
+                crumbs.add(words == null ? crumb : words.apply(crumb));
+            }
+            String here = crumbs.remove(crumbs.size() - 1);
+            String way = "";
+            // the page above stays on the strip (Back leads there); a name too long is cut instead
+            for (int from = 0; from < Math.max(1, crumbs.size()); from++) {
+                StringBuilder text = new StringBuilder(from > 0 ? ".." + CRUMB_SEP : "");
+                for (String crumb : crumbs.subList(from, crumbs.size())) {
+                    text.append(crumb).append(CRUMB_SEP);
+                }
+                way = text.toString();
+                int width = TextWidth.legacy(way + here);
+                if (width != TextWidth.UNKNOWN && width <= CRUMB_MAX) {
+                    break;
+                }
+            }
+            int wayWidth = way.isEmpty() ? 0 : TextWidth.legacy(way);
+            if (wayWidth == TextWidth.UNKNOWN) {
+                return;
+            }
+            here = fit(here, CRUMB_MAX - wayWidth);
+            int hereWidth = TextWidth.legacy(here);
+            Key font = CRUMB_FONTS[rows - 1];
+            if (wayWidth > 0) {
+                // the space after the last "›" belongs to the way: the lit word starts right behind it
+                run.words(CRUMB_X, way, wayWidth, brush.ink(CRUMB, "k:" + rows + ':' + way), font);
+            }
+            if (!here.isEmpty() && hereWidth != TextWidth.UNKNOWN) {
+                int x = CRUMB_X + wayWidth;
+                run.words(x, here, hereWidth, brush.ink(CRUMB_HERE, "k:" + rows + ':' + x + ':' + here), font);
+            }
         }
 
         private int glyph(int slot, int fold) {
@@ -499,18 +821,89 @@ public final class JournalPage {
             best = i;
         }
         if (best < 0) {
-            // one long word ("Auktionshaus"): divided with a hyphen, three letters or more on either side
+            // a word that has a hyphen of its own breaks there ("Insel-" / "Menü")
+            for (int i = plain.lastIndexOf('-'); i >= 2; i = plain.lastIndexOf('-', i - 1)) {
+                int w = TextWidth.legacy(plain.substring(0, i + 1));
+                if (i < plain.length() - 2 && w != TextWidth.UNKNOWN && w <= max) {
+                    return new String[] {plain.substring(0, i + 1), fit(plain.substring(i + 1), max)};
+                }
+            }
+            // one long word ("Auktionshaus"): divided with a hyphen. A break a writer named wins ("Boden|pfeile"),
+            // else the last place where a syllable can start; three letters or more on either side.
             int hyphen = TextWidth.legacy("-");
-            for (int i = plain.length() - 3; i >= 3; i--) {
+            String lower = plain.toLowerCase(java.util.Locale.ROOT);
+            for (Map.Entry<String, Integer> named : BREAKS.entrySet()) {
+                int at = lower.indexOf(named.getKey());
+                if (at < 0) {
+                    continue;
+                }
+                int i = at + named.getValue();
                 int w = TextWidth.legacy(plain.substring(0, i));
-                if (w != TextWidth.UNKNOWN && w + hyphen <= max && Character.isLetter(plain.charAt(i - 1))
-                        && Character.isLetter(plain.charAt(i))) {
+                if (w != TextWidth.UNKNOWN && w + hyphen <= max) {
                     return new String[] {plain.substring(0, i) + "-", fit(plain.substring(i), max)};
+                }
+            }
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = plain.length() - 3; i >= 3; i--) {
+                    int w = TextWidth.legacy(plain.substring(0, i));
+                    if (w != TextWidth.UNKNOWN && w + hyphen <= max && Character.isLetter(plain.charAt(i - 1))
+                            && Character.isLetter(plain.charAt(i)) && (pass == 1 || syllable(lower, i))) {
+                        return new String[] {plain.substring(0, i) + "-", fit(plain.substring(i), max)};
+                    }
                 }
             }
             return null;
         }
         return new String[] {plain.substring(0, best), fit(plain.substring(best + 1), max)};
+    }
+
+    /** Words with the place a writer wants them divided at, lower case -> letters before the hyphen. */
+    private static final Map<String, Integer> BREAKS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Names where long words divide when a line is too short for them: {@code "Boden|pfeile"} breaks "Bodenpfeile"
+     * into "Boden-" and "pfeile". Without a named break a word divides where a syllable can start.
+     */
+    public static void breaks(String... words) {
+        for (String word : words) {
+            int at = word.indexOf('|');
+            if (at >= 2 && at < word.length() - 2) {
+                BREAKS.put((word.substring(0, at) + word.substring(at + 1)).toLowerCase(java.util.Locale.ROOT), at);
+            }
+        }
+    }
+
+    private static final String VOWELS = "aeiouyäöü";
+
+    /**
+     * Whether a syllable can start at {@code i}: one consonant (or "ch", "sch", "ck" kept whole) before a vowel, a
+     * vowel before the break's own consonants ("Gesprä-che", "Wegwei-ser", never "Gespräch-e" or "Bodenpfe-ile").
+     */
+    private static boolean syllable(String lower, int i) {
+        if (i + 1 >= lower.length() || VOWELS.indexOf(lower.charAt(i)) >= 0) {
+            return false;
+        }
+        int next = i + 1;
+        if (lower.startsWith("sch", i)) {
+            next = i + 3;
+        } else if (lower.startsWith("ch", i) || lower.startsWith("ck", i)) {
+            next = i + 2;
+        }
+        if (next >= lower.length() || VOWELS.indexOf(lower.charAt(next)) < 0) {
+            return false;
+        }
+        // not inside "sch", "ch", "ck", and not straight after the word's first letters without a vowel
+        char before = lower.charAt(i - 1);
+        if ((before == 'c' && (lower.charAt(i) == 'h' || lower.charAt(i) == 'k'))
+                || (before == 's' && lower.startsWith("ch", i))) {
+            return false;
+        }
+        for (int k = i - 1; k >= 0 && Character.isLetter(lower.charAt(k)); k--) {
+            if (VOWELS.indexOf(lower.charAt(k)) >= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Cuts {@code text} to {@code max} pixels, ending in ".." when it had to cut. Legacy colour codes are dropped. */
