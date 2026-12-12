@@ -146,12 +146,11 @@ def oven_house(w, g):
     c.set(7, 2, d + 1, "lantern[hanging=true]")
     c.set(7, 3, d + 1, "oak_fence")
     # the wheel hangs behind the back wall (local z = -2), its axle through the wall
-    wx, wy, wz = c.at(wd // 2, 1, -2)
-    e = fk.prop(w, "water_wheel", wx + 0.5, wy, wz + 0.5, yaw=fk.YAW["north"], scale=3.0)
-    e["on_floor"] = False
-    w.mark("water_wheel", wx, wy, wz)
-    c.set(wd // 2, 1, 0, fk.log("z"))
-    c.set(wd // 2, 1, -1, fk.log("z"))
+    wx, wy, wz = c.at(wd // 2, 3, -2)
+    fk.prop(w, "water_wheel", wx + 0.5, wy, wz + 0.5, yaw=fk.YAW["north"], scale=3.0, raise_by=0.5 - 0.5 * 3.0)
+    w.mark("water_wheel", wx, wy, wz, radius=4.1)
+    c.set(wd // 2, 3, 0, fk.log("z"))
+    c.set(wd // 2, 3, -1, fk.log("z"))
     person(c, "bram", 6, d + 3, yaw=fk.YAW["west"])
     for x in (2, 3):                                       # bread cooling on a board by the door
         c.set(x, 0, d, "oak_fence")
@@ -294,7 +293,8 @@ def mill(w, g):
     out = 8                                                # the sails turn this far north of the tower's axis
     for dz in range(int(radius(16)), out):
         w.set(cx, hub, cz - dz, fk.log("z", "stripped_oak"))
-    e = fk.prop(w, "mill_sails", cx + 0.5, hub, cz - out + 0.5, yaw=fk.YAW["north"], scale=6.5)
+    e = fk.prop(w, "mill_sails", cx + 0.5, hub, cz - out + 0.5, yaw=fk.YAW["north"], scale=6.5,
+                raise_by=0.5 - 0.5 * 6.5)
     w.mark("mill_sails", cx, hub, cz - out, radius=round(1.45 * e["scale"], 1))
     w.mark("mill", cx, y0, cz)
     w.mark("miller", cx - r0 - 4, y0, cz + 2, yaw=fk.YAW["west"])

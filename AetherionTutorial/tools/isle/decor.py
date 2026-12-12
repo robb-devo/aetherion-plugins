@@ -67,10 +67,13 @@ BOARD_HEIGHTS = tuple(WORLD["_board_heights"])
 # the scale each world prop stands at, when the caller does not say
 SCALE = {"lamp": 1.2, "lamp_twin": 1.2, "lamp_quay": 1.1, "signpost": 1.15, "bell_frame": 1.25,
          # the Mining Isle's pit lamps: drawn to stand on the same spots as the street lamps and reach as far
-         "pit_lamp": 1.2, "pit_lamp_twin": 1.2}
+         "pit_lamp": 1.2, "pit_lamp_twin": 1.2,
+         # the Farming Isle's crook lamp: the same spots and reach again
+         "farm_lamp": 1.2}
 # the hidden chain in a post (the cells a body can bump into): (right, up, front) at the prop's scale
 POSTS = {"lamp": ((0, 0, 0), (0, 1, 0)), "lamp_twin": ((0, 0, 0), (0, 1, 0)), "lamp_quay": ((0, 0, 0), (0, 1, 0)),
          "pit_lamp": ((0, 0, 0), (0, 1, 0)), "pit_lamp_twin": ((0, 0, 0), (0, 1, 0)),
+         "farm_lamp": ((0, 0, 0), (0, 1, 0)),
          "lamp_low": ((0, 0, 0),), "signpost": ((0, 0, 0), (0, 1, 0)),
          # the summit bell's two posts, one block either side of the bell at scale 1.25
          "bell_frame": tuple((r, up, 0) for r in (-1, 1) for up in (0, 1, 2))}
@@ -169,7 +172,8 @@ NEEDS = {
 }
 NEEDS["pit_lamp"] = NEEDS["lamp"]
 NEEDS["pit_lamp_twin"] = NEEDS["lamp_twin"]
-ARMED = ("lamp", "lamp_twin", "pit_lamp", "pit_lamp_twin")      # lamps with an arm: they may turn to find room
+NEEDS["farm_lamp"] = NEEDS["lamp"]
+ARMED = ("lamp", "lamp_twin", "pit_lamp", "pit_lamp_twin", "farm_lamp")      # lamps with an arm: they may turn to find room
 
 
 def lamps(w):
@@ -304,7 +308,8 @@ def listing(w):
 # where one sits on a prop: (right, front) of the model's middle in blocks at scale 1, and the seat's top (px over
 # the prop's foot; gen_world_props.SEAT_TOP). AetherionCore's WorldSeats makes each a seat.
 SEAT_TOP = 8.6
-SEATS = {"mine_bench": ((-0.52, 0.0), (0.16, 0.0)), "mine_chair": ((0.0, 0.0),)}
+SEATS = {"mine_bench": ((-0.52, 0.0), (0.16, 0.0)), "mine_chair": ((0.0, 0.0),),
+         "farm_bench": ((-0.52, 0.0), (0.16, 0.0))}
 
 
 def seat(w, entry):

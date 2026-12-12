@@ -63,8 +63,11 @@ def lamp_prop(w, x, y, z, hanging=False):
     return decor.lamp_stand(w, x, y, z, kind=LAMP_STAND)
 
 
-def lamp_post(w, x, y, z):
-    """A road lamp: a stone foot, an oak post, the lantern on top (it becomes our lamp prop at the end)."""
+def lamp_post(w, x, y, z, toward=(1, 0)):
+    """A road lamp on the cell (x, y, z): the isle's crook lamp, its lantern reaching out `toward` (dx, dz). Before
+    that model existed it was a post of blocks with a lantern on top (which own_lamps turns into a lamp prop)."""
+    if "farm_lamp" in decor.WORLD:
+        return decor.lamp(w, x, y, z, toward=toward, kind="farm_lamp")
     w.set(x, y, z, "cobblestone_wall")
     w.set(x, y + 1, z, "oak_fence")
     w.set(x, y + 2, z, "oak_fence")

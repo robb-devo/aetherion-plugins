@@ -53,7 +53,7 @@ def landing(w, g):
                     if w.name(x, y, z) != "air":
                         w.set(x, y, z, "air")
     for dx in (-6, 6):
-        fk.lamp_post(w, lx + dx, G0 + 1, lz + 9)
+        fk.lamp_post(w, lx + dx, G0 + 1, lz + 9, toward=(-1 if dx > 0 else 1, 0))
     g.take(lx - 15, lz - 16, lx + 15, lz + 11)            # no tree may reach over the stage or into the pad's arc
     w.mark("landing_stage", lx, G0 + 1, lz, radius=8)
 
@@ -86,7 +86,7 @@ def gates(w, g):
         fk.prop(w, "sluice_gate", s["x"] + 0.5, y - 1, s["z"] + 0.5, yaw=0.0, scale=2.0)
         sx, sz = s["stand"]
         w.mark("t%d_sluice" % n, sx, y, sz, terrace=t["id"], level=t["level"], water=[s["x"], y - 1, s["z"]])
-        fk.lamp_post(w, sx - s["side"], y, sz + 2)
+        fk.lamp_post(w, sx - s["side"], y, sz + 2, toward=(s["side"], 0))
 
 
 def well(w, g):
@@ -213,7 +213,7 @@ def road_lamps(w, g):
             if g.use[z - Z0, cx - X0] in (FREE, WAY) and y == g.h(x, z) and w.is_air(cx, y + 1, z):
                 if w.name(cx, y, z) in ("water", "farmland"):
                     continue
-                fk.lamp_post(w, cx, y + 1, z)
+                fk.lamp_post(w, cx, y + 1, z, toward=(-1 if s > 0 else 1, 0))
                 n += 1
                 break
     return n
@@ -240,6 +240,47 @@ def build(w, g):
     fk.prop(w, "farm_bench", px + 3.5, G0 + 1, pz - 2 + 0.5, yaw=fk.YAW["north"])
 
 
+# what stands in the yards: (building, prop, along its front, blocks out from the wall)
+YARDS = (
+    ("harvest_hall", "farm_bench", 1, 1), ("harvest_hall", "hay_bale", 13, 1),
+    ("cottage_low", "farm_trough", 7, 2), ("cottage_low", "hay_bale", 1, 2),
+    ("market_barn", "farm_crates", 5, 2), ("market_barn", "hay_bale", 15, 1), ("market_barn", "hay_bale", 16, 2),
+    ("market_barn", "farm_trough", 12, 5),
+    ("cottage_well", "farm_bench", 7, 1), ("oven_house", "farm_crates", 10, 1), ("oven_house", "farm_bench", 1, 1),
+    ("hive_lodge", "bee_skep", 1, 2), ("hive_lodge", "bee_skep", 7, 2),
+    ("hay_barn", "hay_bale", 11, 1), ("hay_barn", "hay_bale", 12, 3), ("tinker_shed", "hay_bale", 0, 2),
+    ("old_granary", "hand_cart", 12, 2), ("old_granary", "hay_bale", 1, 1),
+)
+
+
+def stand(w, g, kind, x, z, yaw, body=((0, 0, 0),)):
+    """A yard prop on the cell (x, z) if that cell is free ground."""
+    y = g.h(x, z) + 1
+    if not (g.is_land(x, z) and w.is_air(x, y, z) and w.is_air(x, y + 1, z)) or w.name(x, y - 1, z) in (
+            "water", "farmland", "air"):
+        return 0
+    fk.prop(w, kind, x + 0.5, y, z + 0.5, yaw=yaw, body=body)
+    return 1
+
+
+def furnish(w, g):
+    """Benches, bales, troughs and crates in the yards, a bench at every gate's head and two by the spring."""
+    import town
+    n = 0
+    for (name, kind, along, out) in YARDS:
+        x, z = town.front(name, out, along)
+        n += stand(w, g, kind, x, z, fk.YAW[SITES[name][4]], body=() if kind == "farm_bench" else ((0, 0, 0),))
+    for f in g.flights:
+        if f["gate"] is not None:
+            head = f["z0"] + f["run"] + 4
+            n += stand(w, g, "farm_bench", road_x(head) + 3, head, fk.YAW["west"], body=())
+    n += stand(w, g, "farm_bench", SPRING[0] + 10, SPRING[1] - 6, fk.YAW["west"], body=())
+    n += stand(w, g, "farm_bench", SPRING[0] - 10, SPRING[1] - 5, fk.YAW["east"], body=())
+    n += stand(w, g, "farm_crates", SITES["mill"][0] - 8, SITES["mill"][1] - 4, fk.YAW["west"])
+    n += stand(w, g, "farm_trough", WELL[0] - 4, WELL[1], fk.YAW["east"])
+    return n
+
+
 def dress(w, g):
     """The fields' small things: a sign at each field's corner, a scarecrow in every third, ricks on the flank
     meadows, skeps on the bee meadow."""
@@ -255,7 +296,9 @@ def dress(w, g):
                 f["sign"] = [sx, y, sz]
                 break
         if i % 3 == 0 and f["crop"] not in ("cane",):
-            x, z = int(round(f["x"])), int(round(f["z"]))
+            x0, z0 = int(round(f["x"])), int(round(f["z"]))
+            spots = sorted(((dx * dx + dz * dz, x0 + dx, z0 + dz) for dx in range(-3, 4) for dz in range(-3, 4)))
+            x, z = next(((sx, sz) for _, sx, sz in spots if (sx, y, sz) in g.crop_cells), (x0, z0))
             if g.use[z - Z0, x - X0] == FIELD and (x, y, z) in g.crop_cells:
                 g.crop_cells.discard((x, y, z))
                 w.set(x, y, z, "air")
@@ -278,7 +321,7 @@ def dress(w, g):
         if not all(w.name(x + dx, y + dy, z + dz) in ("air", "short_grass", "fern", "dandelion", "poppy")
                    for dx in (-1, 0, 1) for dz in (-1, 0, 1) for dy in (0, 1, 2, 3)):
             continue
-        fk.prop(w, "hay_rick", x + 0.5, y, z + 0.5, yaw=90.0 * rng.int(0, 3), scale=2.0,
+        fk.prop(w, "hay_rick", x + 0.5, y, z + 0.5, yaw=90.0 * rng.int(0, 3), scale=1.2,
                 body=tuple((dx, dy, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) for dy in (0, 1)))
         g.use[zi - 1:zi + 2, xi - 1:xi + 2] = WAY
         ricks += 1
@@ -290,4 +333,4 @@ def dress(w, g):
         if g.use[z - Z0, x - X0] == FREE and w.name(x, y - 1, z) == "grass_block":
             w.set(x, y, z, "air")
             fk.prop(w, "bee_skep", x + 0.5, y, z + 0.5, yaw=math.degrees(a) + 90, body=((0, 0, 0),))
-    print("scarecrows:", n, "ricks:", ricks)
+    print("scarecrows:", n, "ricks:", ricks, "yard things:", furnish(w, g))
