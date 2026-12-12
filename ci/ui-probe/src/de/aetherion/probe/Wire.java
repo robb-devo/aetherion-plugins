@@ -1,6 +1,7 @@
 package de.aetherion.probe;
 
 import de.aetherion.core.api.BookPage;
+import de.aetherion.core.api.InventoryVeil;
 import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.JournalPage.Chapter;
 import de.aetherion.core.api.JournalPage.Ink;
@@ -45,6 +46,7 @@ final class Wire {
         }
         if (!installed) {
             PageMotion.install(plugin);
+            InventoryVeil.install(plugin);
             installed = true;
         }
         JournalText.setEnabled(true);
@@ -66,7 +68,7 @@ final class Wire {
     static Component page(String name, Component fallback) {
         String step = name.substring(name.indexOf("wire_") + 5);
         return switch (step) {
-            case "book_opens", "shut_and_book_opens" -> spread(Chapter.TODAY, "Today", 9,
+            case "book_opens", "shut_and_book_opens" -> spread(Chapter.TODAY, "Today", 1,
                     new String[] {"Otto's second order", "!Turn in 2", "!Mining: Kalle's shaft"},
                     new String[] {"Path 3/9", "Level 14"});
             case "turn_forward", "fold_to_workshop" -> spread(Chapter.WORKSHOP, "Workshop", -1,
@@ -93,7 +95,10 @@ final class Wire {
         };
     }
 
-    /** A chapter's spread; a line starting with "!" is amber, with "~" faded. */
+    /**
+     * A chapter on the Journal's home page (one main page, the bookmarks at the far left); a line starting with "!"
+     * is amber, with "~" faded. {@code strong}: a line of the upper group (1..) or -1.
+     */
     private static Component spread(Chapter chapter, String name, int strong, String[] left, String[] right) {
         Map<Chapter, JournalPage.Look> ribbons = new EnumMap<>(Chapter.class);
         for (Chapter c : Chapter.values()) {
@@ -108,6 +113,35 @@ final class Wire {
                 lines.add(new JournalPage.Line(i + 1, side == 1, ink == Ink.INK ? text : text.substring(1), ink));
             }
         }
-        return JournalPage.title(JournalPage.theme(chapter), "Journal · " + name, ribbons, strong, -1, lines);
+        String[] groups = switch (chapter) {
+            case TODAY -> new String[] {"Now", "Where you stand"};
+            case WORKSHOP -> new String[] {"Making", "Trading"};
+            default -> new String[] {"Who you are", "What you carry"};
+        };
+        return JournalPage.home(JournalPage.theme(chapter), "Journal · " + name, ribbons,
+                strong < 0 ? -1 : JournalPage.homeRow(strong, false), -1, groups[0], groups[1], lines);
+    }
+
+    /** True for the steps of the walk that are the Journal's home (a page over the whole window). */
+    private static boolean home(String name) {
+        String step = name.substring(name.indexOf("wire_") + 5);
+        return switch (step) {
+            case "book_opens", "shut_and_book_opens", "turn_forward", "fold_to_workshop", "turn_backward",
+                 "same_page_again" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Opens a page of the walk the way its menu does: the home through {@link InventoryVeil} (the inventory rows
+     * under it hidden, as live), a sub-page as a plain chest. So the veil's packets and the page motion meet on
+     * this wire exactly as on a live server.
+     */
+    static void open(org.bukkit.entity.Player player, org.bukkit.inventory.Inventory inventory, String name) {
+        if (home(name) && InventoryVeil.available()) {
+            InventoryVeil.open(player, inventory, new org.bukkit.inventory.ItemStack[InventoryVeil.LOWER_SLOTS]);
+        } else {
+            player.openInventory(inventory);
+        }
     }
 }

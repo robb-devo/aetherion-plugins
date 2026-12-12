@@ -333,6 +333,361 @@ public final class JournalPage {
     }
 
     /* =========================================================
+     * The home: one main page, the bookmarks at the far left
+     * ========================================================= */
+
+    // gen_journal_art.py HOME_*: change both together
+    private static final int HOME = 0xE600;
+    private static final int HOME_TAB = 0xE610;
+    private static final int HOME_WASH = 0xE640;
+    private static final int HOME_TAB_X = -22;
+    private static final int HOME_TAB_ADVANCE = 51;
+    private static final int HOME_WASH_X = 24;
+    private static final int HOME_WASH_ADVANCE = 158;
+    private static final int HOME_TEXT_X = 47;
+    private static final int HOME_TEXT_MAX = 128;
+    private static final int HOME_CAPTION_X = 30;
+    private static final int HOME_TEXT_DROP = 4;
+    /** Window rows (0..5 the chest, 6..8 the inventory rows, 9 the hotbar) of the upper and the lower group's lines. */
+    private static final int[][] HOME_ROWS = {{1, 2, 3, 4, 5}, {6, 7, 8, 9}};
+    private static final int[] HOME_CAPTION_TOPS = {24, 127};
+    /** Raw slots of a six-row chest view. */
+    public static final int HOME_SLOTS = 90;
+
+    /**
+     * A bookmark's place down the far left of the home page, 0..6, or -1 for a chapter without one. The six chapters
+     * of the book lie one under the other; Settings lies alone at the foot.
+     */
+    public static int place(Chapter chapter) {
+        int column = column(chapter);
+        return column == 8 ? 6 : column;
+    }
+
+    /** The raw slot of a chapter's bookmark on the home page (column 0), or -1. */
+    public static int tabSlot(Chapter chapter) {
+        int place = place(chapter);
+        return place < 0 ? -1 : homeRaw(place == 6 ? 9 : place, 0);
+    }
+
+    /** The window row of line {@code line} (1..) of the upper or the lower group of the home page, or -1. */
+    public static int homeRow(int line, boolean lower) {
+        int[] rows = HOME_ROWS[lower ? 1 : 0];
+        return line >= 1 && line <= rows.length ? rows[line - 1] : -1;
+    }
+
+    /** The raw slot of that line's icon (column 1; its name lies over the seven slots beside it), or -1. */
+    public static int homeSlot(int line, boolean lower) {
+        int row = homeRow(line, lower);
+        return row < 0 ? -1 : homeRaw(row, 1);
+    }
+
+    private static int homeRaw(int row, int column) {
+        return row < 6 ? 9 * row + column : row < 9 ? 54 + 9 * (row - 6) + column : 81 + column;
+    }
+
+    private static int homeTop(int row) {
+        return row < 6 ? 18 + 18 * row : row < 9 ? 139 + 18 * (row - 6) : 197;
+    }
+
+    /** The themes the home sheet is drawn in (gen_journal_art.py HOME_THEMES); any other wears the Aether's. */
+    private static ChromePage.Theme homeTheme(ChromePage.Theme theme) {
+        return switch (theme) {
+            case AETHER, QUEST, ISLAND, FORGE, TRADE, GUILD, BETA -> theme;
+            default -> ChromePage.Theme.AETHER;
+        };
+    }
+
+    private static Key homeFont(int top) {
+        return Key.key("aetherion", "jrn_y" + top);
+    }
+
+    /** True when {@code text} fits a line of the home page without being cut. */
+    public static boolean fitsHome(String text) {
+        int width = TextWidth.legacy(text == null ? "" : text.replaceAll("§.", ""));
+        return width != TextWidth.UNKNOWN && width <= HOME_TEXT_MAX;
+    }
+
+    /**
+     * The home page of the book (2026-12-12, Robb: "1 Hauptseite ... ganz links die Bookmarks"): one tall page over
+     * the whole window, the chapters as bookmarks down the far left, the open chapter's pages in two groups.
+     *
+     * @param tabs   look per chapter; chapters left out are not drawn
+     * @param strong window row of the line under the gold wash ({@link #homeRow}), or -1
+     * @param called raw slot the call ring is drawn round ({@link #homeSlot}), or -1
+     * @param upper  the upper group's heading, or null
+     * @param lower  the lower group's heading, or null
+     * @param lines  {@link Line#row} counts down its group from 1, {@link Line#right} is the lower group
+     */
+    public static Component home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs, int strong,
+                                 int called, String upper, String lower, List<Line> lines) {
+        Map<Chapter, Look> looks = new java.util.EnumMap<>(Chapter.class);
+        if (tabs != null) {
+            tabs.forEach((chapter, look) -> {
+                if (chapter != null && look != null && place(chapter) >= 0) {
+                    looks.put(chapter, look);
+                }
+            });
+        }
+        List<Line> written = new java.util.ArrayList<>();
+        if (lines != null) {
+            for (Line line : lines) {
+                if (line != null && line.text() != null && homeRow(line.row(), line.right()) >= 0) {
+                    written.add(line);
+                }
+            }
+        }
+        return new Home(theme == null ? ChromePage.Theme.AETHER : theme, label == null ? "" : label,
+                java.util.Collections.unmodifiableMap(looks), strong >= 1 && strong <= 9 ? strong : -1, called,
+                upper == null ? "" : upper, lower == null ? "" : lower, List.copyOf(written))
+                .draw(PageMotion.Brush.still(), null);
+    }
+
+    /** The home page as data ({@link PageMeta}): what {@link #home} draws. */
+    record Home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs, int strong, int called, String upper,
+                String lower, List<Line> lines) implements PageMeta.Page {
+
+        /** The chapter whose bookmark is lit, or null. */
+        Chapter chapter() {
+            for (Map.Entry<Chapter, Look> tab : tabs.entrySet()) {
+                if (tab.getValue() == Look.ACTIVE) {
+                    return tab.getKey();
+                }
+            }
+            return null;
+        }
+
+        @Override
+        public boolean spread() {
+            return true;
+        }
+
+        @Override
+        public boolean window() {
+            return true;
+        }
+
+        @Override
+        public List<String> path() {
+            Chapter chapter = chapter();
+            return List.of(chapter == null ? "#" + label : "#" + chapter.name());
+        }
+
+        @Override
+        public int order() {
+            return place(chapter());
+        }
+
+        @Override
+        public String plateKey(UnaryOperator<String> words) {
+            return "p:" + theme + ':' + ChromePage.label(label);
+        }
+
+        @Override
+        public void plate(PageMeta.Run run, TextColor colour, UnaryOperator<String> words) {
+            if (colour != null) {
+                ChromePage.plate(run.art(colour), run.cursor, theme, ChromePage.label(label));
+            }
+        }
+
+        @Override
+        public Component draw(PageMotion.Brush brush, UnaryOperator<String> words) {
+            PageMeta.Run run = new PageMeta.Run();
+            // the sheet brings its own frame, one size up from a chest's (the art has one per chapter theme)
+            run.glyph(-40, HOME + homeTheme(theme).ordinal(), PAGE_ADVANCE, WHITE);
+            PageMotion.Brush leaving = brush.leaving();
+            if (leaving != null) {
+                brush.before().content(run, leaving, words);
+            }
+            content(run, brush, words);
+            if (called >= 0) {
+                ChromePage.appendCall(run.art(brush.ring()), run.cursor, called, 6);
+            }
+            run.raw(PageMeta.token(this));
+            return run.build();
+        }
+
+        @Override
+        public void content(PageMeta.Run run, PageMotion.Brush brush, UnaryOperator<String> words) {
+            for (Map.Entry<Chapter, Look> tab : tabs.entrySet()) {
+                // a bookmark never moves: it is there, or its old look fades under its new one
+                TextColor colour = brush.plate("b:" + tab.getKey() + ':' + tab.getValue());
+                if (colour != null) {
+                    run.glyph(HOME_TAB_X, HOME_TAB + 4 * tab.getKey().ordinal() + tab.getValue().ordinal(),
+                            HOME_TAB_ADVANCE, colour);
+                }
+            }
+            if (strong >= 0) {
+                TextColor wash = brush.art("w:" + strong);
+                if (wash != null) {
+                    run.glyph(HOME_WASH_X, HOME_WASH + strong, HOME_WASH_ADVANCE, wash);
+                }
+            }
+            plate(run, brush.plate(plateKey(words)), words);
+            String[] captions = {upper, lower};
+            for (int group = 0; group < 2; group++) {
+                String text = fit(captions[group], HOME_TEXT_MAX);
+                int width = TextWidth.legacy(text);
+                if (!text.isEmpty() && width != TextWidth.UNKNOWN) {
+                    int top = HOME_CAPTION_TOPS[group];
+                    run.words(HOME_CAPTION_X, text, width,
+                            brush.ink(Ink.FADED.colour.value(), "g:" + top + ':' + text), homeFont(top));
+                }
+            }
+            for (Line line : lines) {
+                String text = fit(line.text(), HOME_TEXT_MAX);
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                    continue;
+                }
+                int top = homeTop(homeRow(line.row(), line.right())) + HOME_TEXT_DROP;
+                int rgb = (line.ink() == null ? Ink.INK : line.ink()).colour.value();
+                run.words(HOME_TEXT_X, text, width, brush.ink(rgb, "l:" + top + ':' + rgb + ':' + text),
+                        homeFont(top));
+            }
+        }
+    }
+
+    /* =========================================================
+     * A sheet: a sub-page over the whole window, written freely
+     * ========================================================= */
+
+    /** Words on a {@link Sheet}: their left edge (or, {@code right}, their right edge) at GUI x, their top at GUI y. */
+    public record Words(int x, int top, boolean right, String text, Ink ink) {
+    }
+
+    /**
+     * Starts a sub-page over the whole window (the chest's six rows and the inventory rows, hidden by
+     * {@link InventoryVeil}): the pack draws the sheet, frame and all, as one glyph of the kit ({@code art}), this
+     * writes words on it wherever the art leaves room for them. A read-only page: nothing on it is tied to a slot
+     * but what the menu puts there itself (Back). {@code tops} must be ones the pack has a font for
+     * (gen_journal_art.py write_home_fonts: {@code aetherion:jrn_y<top>}).
+     *
+     * @param label the way to the page from its chapter's spread ("Stats")
+     */
+    public static Sheet sheet(Chapter chapter, int art, String label) {
+        return new Sheet(chapter, art, label);
+    }
+
+    /** {@link #sheet} being written. */
+    public static final class Sheet {
+        private final Chapter chapter;
+        private final int art;
+        private final String label;
+        private final List<Words> words = new java.util.ArrayList<>();
+
+        private Sheet(Chapter chapter, int art, String label) {
+            this.chapter = chapter;
+            this.art = art;
+            this.label = label == null ? "" : label;
+        }
+
+        /** Words starting at GUI x. */
+        public Sheet write(int x, int top, String text, Ink ink) {
+            if (text != null && !text.isBlank()) {
+                words.add(new Words(x, top, false, text, ink == null ? Ink.INK : ink));
+            }
+            return this;
+        }
+
+        /** Words ending at GUI x. */
+        public Sheet writeRight(int x, int top, String text, Ink ink) {
+            if (text != null && !text.isBlank()) {
+                words.add(new Words(x, top, true, text, ink == null ? Ink.INK : ink));
+            }
+            return this;
+        }
+
+        public Component title() {
+            return new Written(theme(chapter), chapter, art, label, List.copyOf(words))
+                    .draw(PageMotion.Brush.still(), null);
+        }
+    }
+
+    /** A sheet as data ({@link PageMeta}). */
+    record Written(ChromePage.Theme theme, Chapter chapter, int art, String label, List<Words> words)
+            implements PageMeta.Page {
+
+        private List<String> crumbs() {
+            return new Sub(theme, 6, chapter, label, Map.of(), Set.of(), Set.of(), List.of(), List.of(), List.of(), -1)
+                    .crumbs();
+        }
+
+        @Override
+        public boolean spread() {
+            return false;
+        }
+
+        @Override
+        public boolean window() {
+            return true;
+        }
+
+        @Override
+        public List<String> path() {
+            List<String> out = new java.util.ArrayList<>();
+            for (String crumb : crumbs()) {
+                out.add(crumb.toLowerCase(java.util.Locale.ROOT));
+            }
+            if (chapter != null) {
+                out.set(0, "#" + JournalPage.spread(chapter).name());
+            }
+            return out;
+        }
+
+        @Override
+        public int order() {
+            return -1;
+        }
+
+        private String here(UnaryOperator<String> reader) {
+            List<String> crumbs = crumbs();
+            String last = crumbs.get(crumbs.size() - 1);
+            return ChromePage.label(reader == null ? last : reader.apply(last));
+        }
+
+        @Override
+        public String plateKey(UnaryOperator<String> reader) {
+            return "p:" + theme + ':' + here(reader);
+        }
+
+        @Override
+        public void plate(PageMeta.Run run, TextColor colour, UnaryOperator<String> reader) {
+            if (colour != null) {
+                ChromePage.plate(run.art(colour), run.cursor, theme, here(reader));
+            }
+        }
+
+        @Override
+        public Component draw(PageMotion.Brush brush, UnaryOperator<String> reader) {
+            PageMeta.Run run = new PageMeta.Run();
+            run.glyph(-40, art, PAGE_ADVANCE, WHITE);
+            PageMotion.Brush leaving = brush.leaving();
+            if (leaving != null) {
+                brush.before().content(run, leaving, reader);
+            }
+            content(run, brush, reader);
+            run.raw(PageMeta.token(this));
+            return run.build();
+        }
+
+        @Override
+        public void content(PageMeta.Run run, PageMotion.Brush brush, UnaryOperator<String> reader) {
+            plate(run, brush.plate(plateKey(reader)), reader);
+            for (Words each : words) {
+                String text = each.text().replaceAll("§.", "").trim();
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                    continue;
+                }
+                int x = each.right() ? each.x() - width : each.x();
+                int rgb = each.ink().colour.value();
+                run.words(x, text, width, brush.ink(rgb, "s:" + each.top() + ':' + x + ':' + rgb + ':' + text),
+                        homeFont(each.top()));
+            }
+        }
+    }
+
+    /* =========================================================
      * Sub-pages: the book opened at a menu
      * ========================================================= */
 

@@ -1,6 +1,9 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.core.api.JournalBook;
+import de.aetherion.core.api.JournalPage;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -720,9 +723,16 @@ public final class MineMenus implements Listener {
 
     // ------------------------------------------------------------------ Journal
 
+    /**
+     * The Mining Isle's book in the Atlas (Atlas › Mine Isle, {@code /mineisle}; 2026-12-12 a real journal page):
+     * the left page is the miner (card, streak, mastery, crystals, satchel), the right page where to go on the isle
+     * (Old Wick for the map and the tour, the boards). How things work sits as small notes on the bottom row. Back
+     * leads to the Atlas, Esc closes.
+     */
     public void openJournal(Player player) {
         Holder holder = new Holder();
-        Inventory inventory = create(holder, 54, "§8Mining Journal §7· " + player.getName());
+        boolean german = AetherServices.german(player);
+        JournalBook book = JournalBook.atlas("Mine Isle");
         MineProfiles.Profile profile = isle.profiles().of(player);
         List<String> card = new ArrayList<>();
         card.add("§7Best Mining skill level: §f" + MineSkills.level(player));
@@ -741,12 +751,12 @@ public final class MineMenus implements Listener {
         card.add("§7Critters felled: §f" + profile.felledTotal());
         card.add("");
         card.add("§eClick §7for your Mining skills.");
-        set(holder, 4, Material.PLAYER_HEAD, "§6" + player.getName() + " §7· Miner's Card", card, (viewer, click) -> {
+        bind(holder, book.line(0, false, head(player, tile(Material.PLAYER_HEAD, "§6" + player.getName() + " §7· Miner's Card", card)),
+                german ? "Dein Stand" : "Your card", JournalPage.Ink.INK), (viewer, click) -> {
             viewer.closeInventory();
             viewer.performCommand("skills mining");
         });
-        inventory.setItem(4, head(player, inventory.getItem(4)));
-        set(holder, 19, Material.NOTE_BLOCK, "§6⚒ Strike Rhythm", lines(
+        bind(holder, new int[] {book.button(47, tile(Material.NOTE_BLOCK, "§6⚒ Strike Rhythm", lines(
                 "§7Keep mining without a pause. Rarer ore",
                 "§7adds more. Idling drains it.",
                 "§aSteady Pick §8· §eIn the Seam §8· §6Anvil Chorus",
@@ -755,8 +765,8 @@ public final class MineMenus implements Listener {
                 "§7Same ore back to back builds a §aSeam Chain§7.",
                 "§7Fill it and the seam bursts (extra ore).",
                 "§8Deep bursts can wake a Stonejaw.",
-                "§dWhen the series ends, a crystal can form."), null);
-        set(holder, 20, Material.AMETHYST_CLUSTER, "§d✦ Crystal Finds", lines(
+                "§dWhen the series ends, a crystal can form.")))}, null);
+        bind(holder, book.line(3, false, tile(Material.AMETHYST_CLUSTER, "§d✦ Crystal Finds", lines(
                 "§7On Eldervale a geode forms when your",
                 "§7Strike Rhythm ends. Higher and longer runs",
                 "§7find more often and find better.",
@@ -764,66 +774,77 @@ public final class MineMenus implements Listener {
                 "§7Rough · Flawless · Perfect · §6Heartstone",
                 "",
                 "§7Depth, the Lamp Core, Ember Hour, the moths",
-                "§7and the Mining tree all improve your odds."), null);
-        set(holder, 21, Material.EXPERIENCE_BOTTLE, "§6Ore Mastery", lines(
+                "§7and the Mining tree all improve your odds.")),
+                (german ? "Kristalle " : "Crystals ") + profile.crystals(), JournalPage.Ink.INK), null);
+        bind(holder, book.line(2, false, tile(Material.EXPERIENCE_BOTTLE, "§6Ore Mastery", lines(
                 "§7Every ore family levels on its own, I to VII.",
                 "§7Each tier adds permanent Fortune for that ore.",
                 "§7IV and VII add Mining Power for that ore.",
                 "",
                 "§7Ore mined on Eldervale counts double.",
-                "§eClick §7for the Assay Office ledger."), (viewer, click) -> openAssay(viewer, 0));
-        set(holder, 22, Material.BELL, "§eMine Events", lines(
+                "§eClick §7for the Assay Office ledger.")),
+                german ? "Erzkunde" : "Ore Mastery", JournalPage.Ink.INK), (viewer, click) -> openAssay(viewer, 0));
+        bind(holder, new int[] {book.button(48, tile(Material.BELL, "§eMine Events", lines(
                 isle.events().statusLine(),
                 "",
                 "§eRich Vein §8· §7one district pays double",
                 "§cEmber Hour §8· §7Crystal Finds ×4",
                 "§fTremor §8· §7rubble to clear, shore it up",
-                "§aTroll Run §8· §7Ore Trolls crawl out"), null);
-        set(holder, 23, Material.ANVIL, "§6Brann's Forge", lines(
+                "§aTroll Run §8· §7Ore Trolls crawl out")))}, null);
+        bind(holder, book.line(2, true, tile(Material.ANVIL, "§6Brann's Forge", lines(
                 "§7Blueprint tools up a tier, Forge Marks",
                 "§7that stay on you, Upgrade Stones and flares.",
                 "§7Rank: " + isle.forge().rank(player).colored(),
                 "",
-                "§eClick §7to open Brann's board."), (viewer, click) -> openForge(viewer));
-        set(holder, 24, Material.WRITABLE_BOOK, "§6Contracts", lines(
+                "§eClick §7to open Brann's board.")),
+                german ? "Schmiede" : "Forge", JournalPage.Ink.INK), (viewer, click) -> openForge(viewer));
+        bind(holder, book.line(1, true, tile(Material.WRITABLE_BOOK, "§6Contracts", lines(
                 "§7Three jobs at a time from the Contract Office.",
-                "§eClick §7to open Otto's board."), (viewer, click) -> openContracts(viewer));
-        set(holder, 25, Material.BAKED_POTATO, "§cThe Hearth", lines(
+                "§eClick §7to open Otto's board.")),
+                german ? "Aufträge" : "Contracts", JournalPage.Ink.INK), (viewer, click) -> openContracts(viewer));
+        bind(holder, book.line(3, true, tile(Material.BAKED_POTATO, "§cThe Hearth", lines(
                 "§7Mining-only rations, paid in ore.",
-                "§eClick §7to open Nan's kitchen."), (viewer, click) -> openHearth(viewer));
-        set(holder, 29, Material.RECOVERY_COMPASS, "§3Depth", lines(
+                "§eClick §7to open Nan's kitchen.")),
+                german ? "Küche" : "Hearth", JournalPage.Ink.INK), (viewer, click) -> openHearth(viewer));
+        bind(holder, new int[] {book.button(49, tile(Material.RECOVERY_COMPASS, "§3Depth", lines(
                 "§7Four bands under the isle, each richer:",
                 "§aSurface §8· §eUpper Galleries §8· §6Deep Works §8· §cThe Undercroft",
                 "",
                 "§7Down there: cave-ins (spread your digging),",
-                "§7heat in the Emberseam, the dark in the Undercroft."), (viewer, click) -> openWick(viewer));
-        set(holder, 30, Material.SPIDER_EYE, "§7Critters", lines(
+                "§7heat in the Emberseam, the dark in the Undercroft.")))}, (viewer, click) -> openWick(viewer));
+        bind(holder, new int[] {book.button(50, tile(Material.SPIDER_EYE, "§7Critters", lines(
                 "§6Cinder Mites §8· §bGloam Moths §8· §4Stonejaw",
-                "§8Hollis keeps the tally at the Last Lamp."), (viewer, click) -> openLastLamp(viewer));
-        set(holder, 31, Material.CHAIN, "§d◆ The Lullveins", lines(
+                "§8Hollis keeps the tally at the Last Lamp.")))}, (viewer, click) -> openLastLamp(viewer));
+        bind(holder, book.line(4, true, tile(Material.CHAIN, "§d◆ The Lullveins", lines(
                 "§7Below the isle, from §fMining 30§7:",
                 "§7Kalle's Chain Shaft on Lantern Row's square.",
                 "§7Pillars, the Heart, Lull Splinters and",
                 "§7the one drill Master Gorm builds you.",
-                "§6Diamonds §7only grow down there."), null);
-        set(holder, 32, Material.CLOCK, "§6Shift Streak", lines(
+                "§6Diamonds §7only grow down there.")),
+                "Lullveins", JournalPage.Ink.INK), null);
+        bind(holder, book.line(1, false, tile(Material.CLOCK, "§6Shift Streak", lines(
                 "§7Mine §f" + isle.plugin().getConfig().getInt("mine-isle.shift-blocks", 250) + " §7blocks on the isle in a day",
                 "§7to log a shift. Consecutive days stack",
                 "§7+1 ore Fortune each (max +7).",
                 "",
-                "§7Current: §f" + profile.streak() + " §8· §e+" + isle.streakFortune(player) + " Fortune"), null);
-        set(holder, 33, Material.LANTERN, "§eOld Wick", lines("§7Map, compass and the crew tour."), (viewer, click) -> openWick(viewer));
-        set(holder, 34, Material.BUNDLE, "§dSpecimen Satchel", lines(
+                "§7Current: §f" + profile.streak() + " §8· §e+" + isle.streakFortune(player) + " Fortune")),
+                (german ? "Serie " : "Streak ") + profile.streak(), JournalPage.Ink.INK), null);
+        bind(holder, book.line(0, true, tile(Material.LANTERN, "§eOld Wick", lines("§7Map, compass and the crew tour.")),
+                "Old Wick", JournalPage.Ink.INK), (viewer, click) -> openWick(viewer));
+        bind(holder, book.line(4, false, tile(Material.BUNDLE, "§dSpecimen Satchel", lines(
                 "§7Crystal Finds land here, not in your pockets.",
                 "§7" + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY + " inside §8· §f/satchel",
-                "§eClick §7to open it."), (viewer, click) -> isle.satchel().open(viewer, 0));
-        set(holder, 49, Material.COMPASS, profile.compassOff() ? "§7Compass hints: §cOFF" : "§7Compass hints: §aON",
-                lines("§7First-visit tour hints and depth cards."), (viewer, click) -> {
+                "§eClick §7to open it.")),
+                (german ? "Beutel " : "Satchel ") + isle.satchel().size(player) + "/" + SpecimenSatchel.CAPACITY, JournalPage.Ink.INK), (viewer, click) -> isle.satchel().open(viewer, 0));
+        bind(holder, new int[] {book.button(53, tile(Material.COMPASS, profile.compassOff() ? "§7Compass hints: §cOFF" : "§7Compass hints: §aON", lines("§7First-visit tour hints and depth cards.")))}, (viewer, click) -> {
                     profile.compassOff = !profile.compassOff;
                     isle.profiles().markDirty();
                     openJournal(viewer);
                 });
-        ChromePage.open(player, inventory, ChromePage.Theme.MINE);
+        bind(holder, new int[] {book.back(german, "Atlas")},
+                (viewer, click) -> JournalBook.up(viewer, JournalPage.Chapter.ATLAS));
+        holder.inventory = book.inventory(holder);
+        book.open(player, holder.inventory, ChromePage.Theme.MINE);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -843,8 +864,25 @@ public final class MineMenus implements Listener {
         return inventory;
     }
 
+    private static void bind(Holder holder, int[] slots, BiConsumer<Player, ClickType> action) {
+        if (action != null) {
+            for (int slot : slots) {
+                holder.actions.put(slot, action);
+            }
+        }
+    }
+
     private static ItemStack set(Holder holder, int slot, Material material, String name, List<String> lore,
                                  BiConsumer<Player, ClickType> action) {
+        ItemStack item = tile(material, name, lore);
+        holder.inventory.setItem(slot, item);
+        if (action != null) {
+            holder.actions.put(slot, action);
+        }
+        return item;
+    }
+
+    private static ItemStack tile(Material material, String name, List<String> lore) {
         ItemStack item = new ItemStack(material == null || material.isAir() ? Material.PAPER : material);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
@@ -858,10 +896,6 @@ public final class MineMenus implements Listener {
             meta.setLore(clean);
             meta.addItemFlags(ItemFlag.values());
             item.setItemMeta(meta);
-        }
-        holder.inventory.setItem(slot, item);
-        if (action != null) {
-            holder.actions.put(slot, action);
         }
         return item;
     }

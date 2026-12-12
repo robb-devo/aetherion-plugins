@@ -49,18 +49,22 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The Aether Journal: the Manager as a book ({@code journal.enabled} in config.yml, off = the old Nether Star
- * Manager). Nine chapters behind silk ribbons in row 0; each chapter is one open spread of at most eight lines
- * (rows 1..4, left and right page), drawn into the inventory title by {@link JournalPage}. Chapters appear along
- * the unlock gates the Manager already had, so the book grows with the player; the one that opens next shows as
- * a pale ribbon. The tiles keep their Manager actions and gate hints ({@link AetherionManagerListener#runTile}).
+ * Manager). Since 2026-12-12 its home is one main page over the whole window (Robb: "1 Hauptseite ... ganz links
+ * die Bookmarks"): the seven chapters are silk bookmarks down the far left, the open chapter's pages stand beside
+ * them in two groups of at most four lines, drawn into the inventory title by {@link JournalPage#home}; the
+ * player's own inventory rows are hidden while it is open ({@link de.aetherion.core.api.InventoryVeil}). Chapters
+ * appear along the unlock gates the Manager already had, so the book grows with the player; the one that opens
+ * next shows as a pale bookmark. The tiles keep their Manager actions and gate hints
+ * ({@link AetherionManagerListener#runTile}).
  *
  * <p>Tutorial texts point here through {@link de.aetherion.core.api.JournalText} ("Journal › Character ›
  * Skills"); the chapter of every tile below must match the chapter there.
  */
 public final class JournalMenu {
 
-    private static final int BACK_SLOT = 45;
     private static final int TOOLTIP_WIDTH = 36;
+    /** The slots a line's name lies over, beside its icon: the whole line answers the mouse. */
+    private static final int LINE_SLOTS = 7;
     /**
      * True while a German reader's page is written: {@link #wrap} translates the whole sentence before it breaks it
      * into lines (2026-11-29: the tile texts stayed English, the dictionary knows sentences, not their pieces).
@@ -112,6 +116,23 @@ public final class JournalMenu {
 
     private static ChromePage.Theme theme(Chapter chapter) {
         return JournalPage.theme(chapter);
+    }
+
+    /**
+     * The headings of a chapter's two groups on the home page (docs/journal/STRUCTURE.md, "The book"): upper and
+     * lower, each in English and German.
+     */
+    static String[] groups(Chapter chapter, boolean german) {
+        String[] both = switch (chapter) {
+            case TODAY -> new String[] {"Now", "Jetzt", "Where you stand", "Dein Stand"};
+            case CHARACTER -> new String[] {"Who you are", "Wer du bist", "What you carry", "Was du trägst"};
+            case JOURNEY, CODEX -> new String[] {"Your quests", "Deine Quests", "What you know", "Dein Wissen"};
+            case ATLAS -> new String[] {"Travel", "Reisen", "The isles' books", "Bücher der Inseln"};
+            case WORKSHOP, MARKET -> new String[] {"Making", "Herstellen", "Trading", "Handeln"};
+            case COMPANY -> new String[] {"People", "Leute", "Home", "Zuhause"};
+            case SETTINGS -> new String[] {"Your settings", "Deine Optionen", "To the team", "An das Team"};
+        };
+        return german ? new String[] {both[1], both[3]} : new String[] {both[0], both[2]};
     }
 
     /** Manager tiles by chapter. Labels are the names the tutorial texts use (JournalText's line names). */
@@ -465,35 +486,40 @@ public final class JournalMenu {
         // from our own pack, not only the glint).
         int called = -1;
         boolean german = AetherServices.german(player);
+        boolean[] filled = new boolean[2];
         List<JournalPage.Line> lines = new ArrayList<>();
         for (Entry entry : entries) {
             lines.add(new JournalPage.Line(entry.row(), entry.right(),
                     german ? JournalDe.t(entry.label()) : entry.label(), entry.ink()));
+            filled[entry.right() ? 1 : 0] = true;
             if (entry.strong() && strong < 0) {
-                strong = JournalPage.slot(entry.row(), entry.right());
+                strong = JournalPage.homeRow(entry.row(), entry.right());
             }
             if (entry.pulse() && called < 0) {
-                called = JournalPage.slot(entry.row(), entry.right());
+                called = JournalPage.homeSlot(entry.row(), entry.right());
             }
         }
+        String[] groups = groups(chapter, german);
         Inventory inventory = Bukkit.createInventory(holder, 54,
-                JournalPage.title(theme(chapter), "Journal · " + (german ? JournalDe.t(name(chapter)) : name(chapter)),
-                        ribbons, strong, called, lines));
+                JournalPage.home(theme(chapter), "Journal · " + (german ? JournalDe.t(name(chapter)) : name(chapter)),
+                        ribbons, strong, called, filled[0] ? groups[0] : null, filled[1] ? groups[1] : null, lines));
+        // the whole window is the page: the chest's 54 slots and, under them, the 36 the player's inventory shows in
+        ItemStack[] slots = new ItemStack[JournalPage.HOME_SLOTS];
         ItemStack spacer = GuiIcons.spacer();
-        for (int slot = 0; slot < inventory.getSize(); slot++) {
-            inventory.setItem(slot, spacer.clone());
+        for (int slot = 0; slot < slots.length; slot++) {
+            slots[slot] = spacer.clone();
         }
-        ribbons(read, chapter, ribbons, inventory, holder);
+        ribbons(read, chapter, ribbons, slots, holder);
         int pulse = -1;
         for (Entry entry : entries) {
-            int first = JournalPage.slot(entry.row(), entry.right());
-            inventory.setItem(first, entry.icon());
+            int first = JournalPage.homeSlot(entry.row(), entry.right());
+            slots[first] = entry.icon();
             ItemStack carrier = carrier(entry.icon());
-            for (int i = 1; i <= 3; i++) {
-                inventory.setItem(first + i, carrier.clone());
+            for (int i = 1; i <= LINE_SLOTS; i++) {
+                slots[first + i] = carrier.clone();
             }
             if (entry.action() != null) {
-                for (int i = 0; i <= 3; i++) {
+                for (int i = 0; i <= LINE_SLOTS; i++) {
                     holder.actions.put(first + i, entry.action());
                 }
             }
@@ -501,29 +527,24 @@ public final class JournalMenu {
                 pulse = first;
             }
         }
-        boolean today = chapter == Chapter.TODAY;
-        List<String> backLore = today ? List.<String>of() : List.of("§8Or pick a ribbon along the top.");
-        inventory.setItem(BACK_SLOT, carrier(today ? "§7Close the journal" : "§e‹ Back to Today", backLore));
-        Runnable back = today ? () -> {
-            JournalSounds.close(player);
-            player.closeInventory();
-        } : () -> turn(player, Chapter.TODAY);
-        holder.actions.put(BACK_SLOT, back);
         if (german) {
-            for (ItemStack item : inventory.getContents()) {
+            for (ItemStack item : slots) {
                 JournalDe.localize(item);
+            }
+        }
+        ItemStack[] lower = new ItemStack[de.aetherion.core.api.InventoryVeil.LOWER_SLOTS];
+        for (int slot = 0; slot < slots.length; slot++) {
+            if (slot < inventory.getSize()) {
+                inventory.setItem(slot, slots[slot]);
+            } else {
+                lower[slot - inventory.getSize()] = slots[slot];
             }
         }
 
         stopPulse(player);
-        // Turning a ribbon inside the open book, or taking the book out of the hotbar (or back from a sub-menu).
-        Inventory before = player.getOpenInventory().getTopInventory();
-        boolean turning = before.getHolder() instanceof Holder;
-        if (before.getHolder() instanceof Holder was && was.chapter != chapter
-                && de.aetherion.core.api.PageMotion.active()) {
-            stage(player, inventory, before, JournalPage.column(chapter) >= JournalPage.column(was.chapter));
-        }
-        player.openInventory(inventory);
+        // Another bookmark inside the open book, or taking the book out of the hotbar (or back from a sub-menu).
+        boolean turning = player.getOpenInventory().getTopInventory().getHolder() instanceof Holder;
+        de.aetherion.core.api.InventoryVeil.open(player, inventory, lower);
         bookmarks.put(player.getUniqueId(), new Bookmark(chapter, System.currentTimeMillis()));
         if (fresh) {
             JournalSounds.reveal(player);
@@ -536,6 +557,7 @@ public final class JournalMenu {
             } else {
                 JournalSounds.open(player, coverStage(player));
             }
+            boolean today = chapter == Chapter.TODAY;
             Chapter guided = read.guide == null ? null : JournalPage.spread(read.guide.tile().chapter);
             if (read.guide != null && (today || chapter == guided)) {
                 String glowing = "→ " + name(guided) + " › " + read.guide.tile().label + " is glowing";
@@ -543,61 +565,21 @@ public final class JournalMenu {
                         net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE));
             }
         }
-        if (pulse >= 0) {
+        // the glint blinks on the chest's own slots (a line of the lower group has the call ring alone)
+        if (pulse >= 0 && pulse < inventory.getSize()) {
             startPulse(player, holder, inventory, pulse);
         }
     }
 
-    /**
-     * A ribbon turns the page ({@link de.aetherion.core.api.PageMotion}: a sheet swings over from one page to the
-     * other), and the client draws items over everything a title can draw. So the line icons follow the sheet:
-     * the page it leaves is bare until the sheet has uncovered its icon column, the page it lands on keeps its old
-     * icons (mute: no tooltip) until the sheet lies on it. Ticks: tools/journal_anim.py STAGE_TICKS.
-     */
-    private void stage(Player player, Inventory inventory, Inventory before, boolean forward) {
-        AetherionItems plugin = AetherionItems.getInstance();
-        if (plugin == null || before.getSize() != inventory.getSize()) {
-            return;
-        }
-        int leaves = forward ? 5 : 0;
-        int lands = forward ? 0 : 5;
-        Map<Integer, ItemStack> uncovered = new HashMap<>();
-        Map<Integer, ItemStack> landed = new HashMap<>();
-        ItemStack spacer = GuiIcons.spacer();
-        for (int row = 1; row <= 4; row++) {
-            uncovered.put(9 * row + leaves, inventory.getItem(9 * row + leaves));
-            landed.put(9 * row + lands, inventory.getItem(9 * row + lands));
-            inventory.setItem(9 * row + leaves, spacer.clone());
-            ItemStack old = before.getItem(9 * row + lands);
-            ItemStack mute = old == null ? spacer.clone() : old.clone();
-            ItemMeta meta = mute.getItemMeta();
-            if (meta != null) {
-                meta.setHideTooltip(true);
-                meta.setEnchantmentGlintOverride(false);
-                mute.setItemMeta(meta);
-            }
-            inventory.setItem(9 * row + lands, mute);
-        }
-        int[] ticks = JournalArt.stageTicks(forward);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> place(player, inventory, uncovered), ticks[0]);
-        Bukkit.getScheduler().runTaskLater(plugin, () -> place(player, inventory, landed), ticks[1]);
-    }
-
-    private static void place(Player player, Inventory inventory, Map<Integer, ItemStack> items) {
-        if (player.isOnline() && player.getOpenInventory().getTopInventory() == inventory) {
-            items.forEach(inventory::setItem);
-        }
-    }
-
-    /** A ribbon or Back: flip the page in place. */
+    /** A bookmark: the chapter's page in place. */
     private void turn(Player player, Chapter chapter) {
         open(player, chapter, new Read(player));
     }
 
-    private void ribbons(Read read, Chapter active, Map<Chapter, Look> ribbons, Inventory inventory, Holder holder) {
+    private void ribbons(Read read, Chapter active, Map<Chapter, Look> ribbons, ItemStack[] slots, Holder holder) {
         for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
             Chapter chapter = ribbon.getKey();
-            int slot = JournalPage.column(chapter);
+            int slot = JournalPage.tabSlot(chapter);
             if (slot < 0) {
                 continue;
             }
@@ -616,16 +598,16 @@ public final class JournalMenu {
                     lore.add("");
                     lore.addAll(wrap(read.hint(tile), "§7"));
                 }
-                inventory.setItem(slot, carrier(title, lore));
+                slots[slot] = carrier(title, lore);
                 holder.actions.put(slot, () -> locked(read.player, tile == null ? null : read.hint(tile)));
                 continue;
             }
             lore.addAll(wrap(blurb(chapter), "§7"));
             if (ribbon.getValue() != Look.ACTIVE) {
                 lore.add("");
-                lore.add("§eClick to turn here");
+                lore.add("§eClick to open");
             }
-            inventory.setItem(slot, carrier(title, lore));
+            slots[slot] = carrier(title, lore);
             if (chapter != active) {
                 holder.actions.put(slot, () -> turn(read.player, chapter));
             }
@@ -1141,7 +1123,7 @@ public final class JournalMenu {
      * ========================================================= */
 
     void click(Player player, Holder holder, int rawSlot) {
-        if (player == null || holder == null || rawSlot < 0 || rawSlot >= 54) {
+        if (player == null || holder == null || rawSlot < 0 || rawSlot >= JournalPage.HOME_SLOTS) {
             return;
         }
         Runnable action = holder.actions.get(rawSlot);
@@ -1470,8 +1452,8 @@ public final class JournalMenu {
     }
 
     /**
-     * A quest title as one left-page line: "Lesson: Steel" reads "Steel", a title too wide keeps its last words
-     * ("Your Loadout" reads "Loadout"). The tooltip keeps the whole title.
+     * A quest title as one line: "Lesson: Steel" reads "Steel", a title too wide for the page keeps its last words.
+     * The tooltip keeps the whole title.
      */
     static String shortTitle(String title) {
         if (title == null) {
@@ -1481,13 +1463,13 @@ public final class JournalMenu {
         if (plain.startsWith("Lesson: ")) {
             plain = plain.substring("Lesson: ".length()).trim();
         }
-        if (JournalPage.fits(plain, false)) {
+        if (JournalPage.fitsHome(plain)) {
             return plain;
         }
         String[] words = plain.split("\\s+");
         for (int from = 1; from < words.length; from++) {
             String tail = String.join(" ", java.util.Arrays.copyOfRange(words, from, words.length));
-            if (JournalPage.fits(tail, false)) {
+            if (JournalPage.fitsHome(tail)) {
                 return tail;
             }
         }

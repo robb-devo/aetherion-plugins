@@ -163,6 +163,10 @@ public final class PageMotion implements Listener {
                 return REDRAW;
             }
             if (was.spread() && next.spread()) {
+                if (was.window() || next.window()) {
+                    // one page with the bookmarks beside it: nothing to turn over, the chapter glides in
+                    return next.order() >= was.order() ? GLIDE_L : GLIDE_R;
+                }
                 return next.order() >= was.order() ? TURN_F : TURN_B;
             }
             int common = 0;
@@ -708,16 +712,21 @@ public final class PageMotion implements Listener {
                 synchronized (state) {
                     serial = ++state.serial;
                     Seen before = state.seen;
-                    if (InventoryVeil.veiled(player)) {
-                        state.seen = Seen.DEEP;
-                        return;     // a full-window page (the skill trees) draws and moves itself
-                    }
                     com.comphenix.protocol.wrappers.WrappedChatComponent wrapped =
                             packet.getChatComponents().read(0);
+                    Component title = wrapped == null ? null
+                            : GsonComponentSerializer.gson().deserialize(wrapped.getJson());
+                    if (InventoryVeil.veiled(player)) {
+                        PageMeta.Page own = title == null ? null : PageMeta.find(title);
+                        if (own == null || !own.window()) {
+                            state.seen = Seen.DEEP;
+                            return;     // a full-window page (the skill trees) draws and moves itself
+                        }
+                        // the Journal's home is a full-window page of the book: it moves like every other page
+                    }
                     if (wrapped == null) {
                         return;
                     }
-                    Component title = GsonComponentSerializer.gson().deserialize(wrapped.getJson());
                     UnaryOperator<String> words = german;
                     Marked marked = mark(title, before, player.getWorld().getGameTime(), numbers,
                             words != null && AetherServices.german(player) ? words : null);

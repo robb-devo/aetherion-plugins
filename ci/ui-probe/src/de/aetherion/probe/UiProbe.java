@@ -177,7 +177,11 @@ public final class UiProbe extends JavaPlugin implements Listener {
         if (wired && sample.name().endsWith("book_opens")) {
             player.closeInventory();    // the book was shut: this page opens it (not one page turning into the next)
         }
-        player.openInventory(inv);
+        if (wired && wireOn) {
+            Wire.open(player, inv, sample.name());      // the home goes out veiled, as its menu sends it
+        } else {
+            player.openInventory(inv);
+        }
         getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
         Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
     }

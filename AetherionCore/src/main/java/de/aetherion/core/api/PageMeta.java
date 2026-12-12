@@ -32,6 +32,14 @@ final class PageMeta {
         boolean spread();
 
         /**
+         * A page over the whole window (the Journal's home: the chest's rows and the inventory rows under it,
+         * hidden by {@link InventoryVeil}). Such a page has no second page to turn onto: its neighbours glide.
+         */
+        default boolean window() {
+            return false;
+        }
+
+        /**
          * The way to this page from the book's root, in words that do not depend on the reader's language: a
          * spread is {@code [#CHAPTER]}, a sub-page {@code [#CHAPTER, shop, boosts]}.
          */
