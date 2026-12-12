@@ -616,7 +616,7 @@ def crops(w, g, rnd):
                         break
         r = float(np.max(np.hypot(xs - cxm, zs - czm)))
         g.fields.append(dict(id=fid, terrace=t["id"], crop=crop, x=round(cxm, 1), y=y + 1, z=round(czm, 1),
-                             radius=round(r, 1), plants=put,
+                             radius=round(r, 1), plants=put, circles=cover(xs, zs),
                              box=[int(xs.min()), int(zs.min()), int(xs.max()), int(zs.max())]))
     # cane on the stream's banks of the Canewater terrace
     put = 0
@@ -633,8 +633,23 @@ def crops(w, g, rnd):
             spots.append((wx, wz))
     if spots:
         g.fields.append(dict(id="canewater_banks", terrace="canewater", crop="cane", x=AX, y=BENCH_Y[5] + 1, z=672.0,
-                             radius=40.0, plants=put, box=[min(s[0] for s in spots), min(s[1] for s in spots),
+                             radius=40.0, plants=put, circles=cover([s[0] for s in spots], [s[1] for s in spots], 4),
+                             box=[min(s[0] for s in spots), min(s[1] for s in spots),
                                                            max(s[0] for s in spots), max(s[1] for s in spots)]))
+
+
+def cover(xs, zs, r=6):
+    """Circles (x, z, r) that together cover the cells and little else: the plugin knows a place by circles, and a
+    field here is a curved band, not a round patch. The first circle covers the most cells (the compass points there)."""
+    p = np.stack([np.asarray(xs, dtype=np.float64), np.asarray(zs, dtype=np.float64)], axis=1)
+    near = ((p[:, None, :] - p[None, :, :]) ** 2).sum(axis=2) <= (r - 0.5) ** 2
+    left = np.ones(len(p), dtype=bool)
+    out = []
+    while left.any():
+        i = int(np.argmax((near & left[None, :]).sum(axis=1)))
+        out.append([int(p[i, 0]), int(p[i, 1]), r])
+        left &= ~near[i]
+    return out
 
 
 def field_steps(w, g):
@@ -804,6 +819,17 @@ def path_marks(w, g):
         w.mark("path_%03d" % i, x, g.h(x, z) + 1, z)
 
 
+def terrace_boxes(g):
+    """Per terrace: the box (x1, z1, x2, z2) round all its ground. Terraces are horseshoes, so the boxes overlap;
+    the height band tells them apart."""
+    out = {}
+    for t in TERRACES:
+        m = g.land & ~g.crown & (np.array(BENCH_T)[g.bench] == t["n"])
+        zs, xs = np.nonzero(m)
+        out[t["id"]] = [int(xs.min()) + X0, int(zs.min()) + Z0, int(xs.max()) + X0, int(zs.max()) + Z0]
+    return out
+
+
 def build(export=False):
     g = shape()
     plan_road(g)
@@ -845,7 +871,7 @@ if __name__ == "__main__":
         json.dump({"grid": [X0, Z0, SX, SZ, Y0, SY], "axis": AX, "landing": [LANDING[0], G0 + 1, LANDING[1]],
                    "benches": list(BENCH_Y), "terraces": [dict(t, crops=sorted(set(t["crops"]))) for t in TERRACES],
                    "sites": {k: list(v) for k, v in SITES.items()}, "fields": geo.fields,
-                   "flights": geo.flights, "falls": geo.falls, "places": world.places, "marks": world.marks},
+                   "flights": geo.flights, "falls": geo.falls, "terrace_boxes": terrace_boxes(geo), "places": world.places, "marks": world.marks},
                   fh, indent=1)
     print("dumped", world.blocks.shape, "palette", len(world.palette), "fields", len(geo.fields),
           "plants", sum(f["plants"] for f in geo.fields), "props", len(world.props),

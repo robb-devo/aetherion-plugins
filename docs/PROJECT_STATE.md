@@ -5571,3 +5571,15 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
   function changes, the deploy list and the open points: `docs/uipass/HANDOFF.md`, section "The UI pass, state".
 - Going live needs: merge the branch, jars of Core, Items, Quests, Mining, Foraging, Hub, Guilds and Pit on every
   server that loads them, and a pack swap with `build_served_pack.py` (new COPY entries are listed there).
+
+## Farming Isle "Brightwater Steps": the new isle as a generator (2026-12-12, PC session, branch `claude/farming-isle`, NOT merged, NOT live)
+
+- Our own Farming Isle to replace the bought Eldervale schematic in place: a terraced valley, five terraces up a
+  road with four gates (Farming 5 / 12 / 20 / 30), a stream with sluices, 74 fields, eleven houses, the mill on top.
+  Design, decisions (D1..D9, all option a) and assumptions: `docs/farming/DESIGN.md`; work order: `docs/farming/HANDOFF.md`.
+- Built offline only: the generator and its checks (`AetherionFarming/tools/isle/`, README there), preview pictures
+  (`docs/farming/shots/`), 23 farm props on `turtle_scute` 8481..8503 (`AetherionItems/tools/farm_props.py`, in the
+  pack sources and in `build_served_pack.py` COPY), and the config sections for the plugin
+  (`places.py` -> `out/config/`, not in the jar's config).
+- Not done: no Java (gates, sluices, lesson's new field, wart/pumpkin/melon on the isle, turning sails), no pack
+  swap, no world swap. Nothing of it was seen in the game. Today's live isle and config are untouched.

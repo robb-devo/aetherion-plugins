@@ -68,6 +68,26 @@ says which terrace it grows on.
   ones `miller`, `cellar_keeper`), each with free ground and twelve blocks to the next (check 4).
 - Fall damage is vanilla: a wall hurts, the isle's edge kills. No rails, no fall protection.
 
+## The places (`places.py`)
+
+`<out>/config/farming-config.yml` holds whole top-level sections for `AetherionFarming/config.yml`; `places.md` is
+the same as a table. Nothing is in the jar's config yet (the Java side of the terraces comes first). To put it in:
+`python ../../../AetherionMining/tools/isle/apply_config.py <config.yml> <out>/config/farming-config.yml`.
+
+| Section | What changes |
+| --- | --- |
+| `bird-scare` | the isle's zone moves to the new isle (middle and reach of the footprint); every other key as in the jar |
+| `farm-isle-footprint` | the box round every block of the isle |
+| `farm-island` | only `island-exit`: the landing, facing up the valley (yaw 180) |
+| `farm-isle-plots` | 11 landmarks, 2 waters, 11 fields (one per terrace and crop). The ids `harvest_hall`, `market_barn`, `oven_house`, `hive_lodge`, `old_granary` are kept. A field is a curved band, so it is covered by many circles of 6 (`cover` in `isle.py`); `places.py` runs the plugin's own lookup over every plant and stops if the circles do not fit (today 93 % of the plants stand in their crop's field, 4 % in a landmark's circle, none in no place) |
+| `isle-cast` | the eight presets on their new places, plus `miller` and `cellar_keeper` (no `IsleRole` yet) |
+| `farm-terraces` (new) | per terrace: name, level, crops, `crop-y` and the height band, box, gate, foot, the flight's box, sluice and its water cell, every field with crop, y, box and plants; the lesson's field; the wart cellar's box and stair |
+| `farm-isle-scarecrows` (new) | where a scarecrow prop stands, with its field |
+
+A plot is circles on the map and knows no height: the wart cellar lies under the Old Granary and is part of that
+place. Terraces overlap on the map too (they are horseshoes), so the Java side should tell them apart by `crop-y`
+or the height band, not by the box.
+
 ## Left for the systems round (Opus)
 
 Gates and sluices in Java (marks `tN_gate`, `tN_foot`, `tN_sluice` with the water cell to animate), `FarmAccess`
