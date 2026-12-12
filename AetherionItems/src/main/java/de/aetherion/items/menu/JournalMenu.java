@@ -437,6 +437,7 @@ public final class JournalMenu {
         if (player == null) {
             return;
         }
+        cameBack.put(player.getUniqueId(), System.currentTimeMillis());
         Bookmark mark = bookmarks.get(player.getUniqueId());
         if (mark != null) {
             open(player, mark.chapter());
@@ -444,6 +445,13 @@ public final class JournalMenu {
         }
         open(player);
     }
+
+    /**
+     * When a player last came back from a sub-page. Back sits on the folded corner, the home's last bookmark in the
+     * same slot: the second click of a double click on Back must not turn the book to that chapter.
+     */
+    private final Map<UUID, Long> cameBack = new ConcurrentHashMap<>();
+    private static final long BACK_GUARD_MS = 350L;
 
     /** Lays the bookmark on {@code home}: the next {@link #back} opens that chapter's spread. */
     public void bookmark(Player player, Chapter home) {
@@ -1124,6 +1132,10 @@ public final class JournalMenu {
         if (player == null || holder == null || rawSlot < 0 || rawSlot >= JournalPage.HOME_SLOTS) {
             return;
         }
+        Long back = cameBack.get(player.getUniqueId());
+        if (back != null && System.currentTimeMillis() - back < BACK_GUARD_MS) {
+            return;
+        }
         Runnable action = holder.actions.get(rawSlot);
         if (action != null) {
             action.run();
@@ -1347,6 +1359,7 @@ public final class JournalMenu {
         if (player != null) {
             stopPulse(player);
             bookmarks.remove(player.getUniqueId());
+            cameBack.remove(player.getUniqueId());
         }
     }
 

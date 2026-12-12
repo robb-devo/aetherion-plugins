@@ -17,12 +17,13 @@ made of, the Journal's materials (gen_gui_chrome.py, gen_journal_art.py, the HUD
 
 Sprites the client lays over these screens (progress arrows, scrollers, recipe buttons, horse slots, the recipe
 book's tabs) get the same treatment; a progress fill is brass. The client's own buttons, sliders and text fields
-(sprites/widget: the pause menu, a villager's trade list) are leather with a brass edge under the pointer. The anvil stays as it was (Robb: the anvil screen is
+(sprites/widget: the pause menu, a villager's trade list) are leather with a brass edge under the pointer, and the
+client's toasts (sprites/toast) are leather or parchment plates. The anvil stays as it was (Robb: the anvil screen is
 not touched). Replaces gen_container_skins.py and gen_vanilla_gui.py's recolour (lavender stone), which this pass
 retired; the recipe button is built by gen_vanilla_gui.py.
 
 Tunable: the palette below. Output: resourcepack/assets/minecraft/textures/gui (build_served_pack.py COPY has
-gui/container, gui/sprites/container, gui/sprites/widget, gui/recipe_book.png, gui/sprites/recipe_book,
+gui/container, gui/sprites/container, gui/sprites/widget, gui/sprites/toast, gui/recipe_book.png, gui/sprites/recipe_book,
 gui/book.png).
 """
 import io
@@ -75,6 +76,11 @@ LEATHER_SPRITES = ('inventory/',)
 # pointer is on one; their lettering is white, so they stay dark
 WIDGET_RAMP = ((0, OUT), (44, hx('#1b130e')), (86, WELL), (111, LEATHER), (130, hx('#5a3722')), (170, hx('#8a5a34')),
                (255, hx('#e0b65a')))
+# the client's toasts (top right): the dark ones (advancement, system) are leather with a brass edge, the light ones
+# (recipe, tutorial; their lettering is dark) are parchment
+TOAST_DARK = ((0, OUT), (35, BODY), (86, RIM_MID), (170, GOLD_DEEP), (255, GOLD))
+TOAST_LIGHT = ((0, INK), (170, INK_SOFT), (222, PAGE), (255, PAGE_LIT))
+TOASTS = {'advancement': TOAST_DARK, 'system': TOAST_DARK, 'recipe': TOAST_LIGHT, 'tutorial': TOAST_LIGHT}
 LIT_RAMP = ((0, RIM_LO), (110, RIM_MID), (190, GOLD_DEEP), (255, GOLD))
 RECESS_MIN = 300      # slot-grey texels in one piece: from here on it is an area, below it a mark (an arrow)
 RECESS = mix(PAGE, PAGE_DARK, 0.42)
@@ -378,6 +384,24 @@ def widget(im):
     return res
 
 
+def toast(im, stops):
+    """A toast's plate: every texel by its lightness (the system toast is blue in vanilla), grain on parchment."""
+    im = im.convert('RGBA')
+    src = im.load()
+    res = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out = res.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = src[x, y]
+            if not c[3]:
+                continue
+            col = ramp(stops, lum(c))
+            if stops is TOAST_LIGHT and lum(c) >= 215:
+                col = gc._paper(col, x, y, 4)
+            out[x, y] = col + (c[3],)
+    return res
+
+
 def book(im):
     """The written book's page (book.png): vanilla's own shape as a parchment leaf in a leather cover."""
     im = im.convert('RGBA')
@@ -440,6 +464,8 @@ def main():
             if n + '.mcmeta' in jar.namelist():
                 with open(os.path.join(GUI, *(folder + leaf + '.mcmeta').split('/')), 'wb') as meta:
                     meta.write(jar.read(n + '.mcmeta'))
+    for name, stops in TOASTS.items():
+        save(toast(vanilla('sprites/toast/%s.png' % name), stops), 'sprites', 'toast', name + '.png')
     print('book screens: %d screens, recipe book, written book, %d sprites' % (len(CONTAINERS), count))
     if len(sys.argv) > 2:
         preview(done, sys.argv[2])
