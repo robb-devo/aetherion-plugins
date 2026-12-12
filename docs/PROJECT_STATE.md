@@ -5616,3 +5616,24 @@ Steps 1 to 5 of `docs/fishing/HANDOFF.md` section 5 are on the branch; nothing w
 - Open (Opus): export/graft of the isle, the rule "nothing bites in a water you have not opened" with the pier
   gates (`fish-waters-gates`), strands FI3..FI7, species for the new water `sky_eye`, the boards (step 6: German
   for LakeMenus / LakeText / FishShopService, Angler's Log pages), the Eldermaw's body, minimap tiles.
+
+### The systems round (2026-12-12 night, cloud session, round `fishisle`, same branch)
+
+Everything "Open" above is built in. What a player meets:
+- **Gates.** `fish-waters-gates` (written by `places.py`) holds every water's level: nothing bites below it or before
+  its gate was walked to with the level (`FishGates`, per-player gate bodies 8514/8515, the lock note under the
+  compass). A new `layout` (now `skywater-1`) wipes found waters and strand steps and puts the cast on its presets.
+- **Strand FI3..FI7 on the isle** (`FishStrand` counts, `Strands.fishIsle` cards): reed gate at Fishing 5, Ripple
+  Rod, 1 Compressed Cod to Hesk at the Smoke House; Mirror Reach at 12; every rim water; South Deep at 20 + a Trophy
+  Fish to Hesk + Keelhaul Rod; the Sky Eye at 30 and its legendary, then Maren. The Dock Scaler is not on the road.
+- **The lesson** (`LakeLesson`) points at Lantern Cove, ends with the `fishing_eldervale` teleport unlocked and the
+  reed gate as next step; no encounters in the lesson or under `encounter-min-level` (5).
+- **Cast of six**: + Brannoc Vell (Pier Warden, gates board) and Hesk Tarrow (Smoke House, deliveries), painted skins.
+- **Boards in German and English**: the isle book `/skywater` (alias `fishjournal`, also an Atlas line "Fishing
+  Isle"), the Angler's Log as a species book (18 fish icons, turtle_scute 8530.. known / 8550.. unknown,
+  `AetherionItems/tools/gen_fish_icons.py`), gates, smoke house, bait, trophies, lake watch, fish shop; water
+  blurbs `blurb-de`. Catches, events and ranks are notes under the compass and bursts, never chat or titles.
+- **The Eldermaw** swims as its own body: the pack's `lure_maw` fish (8525) scaled 9 in an item display, no glow.
+- **Minimap** sheet `fish_top` (`gen_minimap.py --fish`), proven by the pad home's slime.
+- **Deploy**: bundle branch `claude/fishisle-deploy` (`deploy/fishisle`, the farmisle pattern: survey, graft, config
+  patch, Hub pads + teleport, pack, jars). Live result below once the round ran.

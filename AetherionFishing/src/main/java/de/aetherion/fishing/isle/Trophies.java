@@ -188,7 +188,9 @@ public final class Trophies implements Listener {
         ItemStack hand = event.getItemInHand();
         if (speciesOf(hand) != null) {
             event.setCancelled(true);
-            LakeText.bar(event.getPlayer(), "§7Trophies go on the wall at the §dTrophy House§7, not on the floor.");
+            LakeText.bar(event.getPlayer(), de.aetherion.fishing.Feed.t(event.getPlayer(),
+                    "§7Trophies go on the wall at the §dTrophy House§7, not on the floor.",
+                    "§7Trophäen gehören an die Wand im §dTrophäenhaus§7, nicht auf den Boden."));
         }
     }
 }

@@ -1733,7 +1733,9 @@ def main():
     icons_path = os.path.join(HERE, 'gui_icons.json')
     with open(icons_path, encoding='utf-8') as f:
         icons = json.load(f)
-    icons[MATERIAL] = [[code, NS + name] for name, code in sorted(CODES.items(), key=lambda kv: kv[1])]
+    # rows of other generators on the same material stay (gen_fish_icons.py: the Angler's Log's fish from 8530)
+    keep = [list(e) for e in icons.get(MATERIAL, []) if not str(e[1]).startswith(NS)]
+    icons[MATERIAL] = sorted(keep + [[code, NS + name] for name, code in CODES.items()], key=lambda e: e[0])
     with open(icons_path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(icons, f, indent=2, sort_keys=True)
         f.write('\n')

@@ -64,7 +64,17 @@ public final class Waters {
      */
     static final Set<String> MAJOR_PLACES = Set.of("wishing_fountain", "mirror_reach", "south_deep", "sky_eye");
 
-    public record Water(String id, String name, Kind kind, String blurb, List<Circle> circles, boolean major) {
+    public record Water(String id, String name, Kind kind, String blurb, String blurbDe, List<Circle> circles,
+                        boolean major) {
+
+        /** The one-line description in the player's language (English when no German line is set). */
+        public String blurb(boolean german) {
+            return german && blurbDe != null && !blurbDe.isBlank() ? blurbDe : blurb;
+        }
+
+        public String blurb(org.bukkit.entity.Player player) {
+            return blurb(player != null && de.aetherion.core.api.AetherServices.german(player));
+        }
 
         public boolean contains(Location at) {
             if (at == null) {
@@ -174,7 +184,7 @@ public final class Waters {
                 }
                 String key = id.toLowerCase(Locale.ROOT);
                 loaded.add(new Water(key, section.getString("name", id), kind,
-                        section.getString("blurb", ""), List.copyOf(circles),
+                        section.getString("blurb", ""), section.getString("blurb-de", ""), List.copyOf(circles),
                         section.getBoolean("major", MAJOR_PLACES.contains(key))));
             }
         }

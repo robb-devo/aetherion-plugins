@@ -129,9 +129,9 @@ public final class LakeCast implements Listener {
                                         "§eTilly§f macht Köder, §dOdile§f führt das Buch, §6Hesk§f in der Räucherei nimmt Kabeljau und Trophäen.",
                                         "§3Old Finn§f wacht vom Westdamm über das Schilf; §9Brannoc§f hütet das Tor zum Langen Steg.")
                 ),
-                "Card…", player -> isle.menus().openHarbour(player),
+                "Isle book…", player -> isle.menus().openJournal(player),
                 "Tight lines, love.")
-                .german("Karte…", "Petri Heil, Schatz.");
+                .german("Inselbuch…", "Petri Heil, Schatz.");
     }
 
     /** Where the NPC actually stands right now (its FancyNpcs body), else its placed spot. */
@@ -479,15 +479,15 @@ public final class LakeCast implements Listener {
         }
         if (role != LakeRole.HARBOURMASTER && isle.lesson().deferring(player)) {
             say(player, role, LakeLesson.t(player,
-                    "Maren's lesson first, love — the bar up top shows the way. Then come see me.",
-                    "Erst Marens Lektion — die Leiste oben zeigt den Weg. Dann komm zu mir."));
+                    "Maren's lesson first, love — the card under the compass shows the way. Then come see me.",
+                    "Erst Marens Lektion — die Karte unter dem Kompass zeigt den Weg. Dann komm zu mir."));
             return;
         }
         // The strand's hand-ins (the Smoker's deliveries, Maren's last word) come before the desk.
         if (isle.strand().onClick(player, role)) {
             return;
         }
-        // Maren talks first (bubble + chips); her angler card sits behind "Card…".
+        // Maren talks first (bubble + chips); the isle's book sits behind "Isle book…".
         if (deskFor(role).click(player)) {
             return;
         }

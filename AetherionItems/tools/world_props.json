@@ -423,6 +423,11 @@
   "foot": 0,
   "lights": []
  },
+ "lure_maw": {
+  "cmd": 8525,
+  "foot": 0,
+  "lights": []
+ },
  "lure_pale": {
   "cmd": 8509,
   "foot": 0,

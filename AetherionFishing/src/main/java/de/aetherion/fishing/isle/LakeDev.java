@@ -68,6 +68,22 @@ public final class LakeDev {
                 isle.line().forget(player.getUniqueId());
                 yield "§eYour Fishing Isle profile was wiped §7(Log, waters, trophies, rank, bait).";
             }
+            case "gates" -> switch (verb) {
+                case "open" -> isle.gates().dev(player, true);
+                case "shut" -> isle.gates().dev(player, false);
+                default -> "§cUnknown gates verb: " + verb + " §7(open, shut)";
+            };
+            case "strand" -> {
+                if (!"reset".equals(verb)) {
+                    yield "§cUnknown strand verb: " + verb + " §7(reset)";
+                }
+                AnglerProfiles.Profile profile = isle.profiles().of(player);
+                // The isle strand's own steps and counts; the gates and the Log stay.
+                profile.steps.removeIf(step -> !step.startsWith(FishGates.GATE));
+                profile.counts.clear();
+                isle.profiles().markDirty();
+                yield "§eIsle strand reset for you §7(steps and counts; gates, Log and waters kept).";
+            }
             case "landing" -> setLanding(player);
             case "lesson" -> {
                 if ("done".equals(verb)) {

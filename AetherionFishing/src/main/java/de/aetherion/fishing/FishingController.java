@@ -241,7 +241,8 @@ public final class FishingController implements Listener {
                     session.school.clear();
                     it.remove();
                     hud.hide(player);
-                    ActionBarLane.show(player, Component.text("Cast into water.", NamedTextColor.GRAY));
+                    ActionBarLane.show(player, Component.text(Feed.t(player, "Cast into water.", "Wirf ins Wasser."),
+                            NamedTextColor.GRAY));
                     if (hook.isValid()) {
                         hook.remove();
                     }

@@ -415,7 +415,7 @@ public final class FishGates implements Listener {
         });
         Feed.note(player, BarChrome.Icon.GATE_OPEN, NamedTextColor.GREEN, 160,
                 Feed.t(player, "§a" + name + " is open", "§a" + name + " ist offen"),
-                water == null || water.blurb().isBlank() ? null : "§f" + water.blurb(),
+                water == null || water.blurb(player).isBlank() ? null : "§f" + water.blurb(player),
                 Feed.t(player, "§7The fish here bite for you now.", "§7Die Fische hier beißen jetzt für dich."));
         isle.strand().gateOpened(player, lock.water());
     }

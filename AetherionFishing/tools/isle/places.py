@@ -20,6 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SPECIES = os.path.normpath(os.path.join(HERE, "..", "..", "src", "main", "java", "de", "aetherion", "fishing", "isle",
                                         "Species.java"))
 WORLD = "world"
+LAYOUT = "skywater-1"                          # fish-waters-gates.layout: bump it when the isle changes
 # the cast: the plugin's preset key -> the isle's mark (the last two are new people)
 CAST = (("harbourmaster", "maren"), ("bait", "tilly"), ("taxidermist", "odile"), ("lakewatcher", "old_finn"),
         ("pier_warden", "pier_warden"), ("smoker", "smoker"))
@@ -71,7 +72,7 @@ def main(out):
             "# Written deepest first: where two circles overlap, the water with the higher level is meant.", "waters:"]
     for t in waters:
         text += ["  %s:" % t["id"], "    name: %s" % t["name"], "    kind: %s" % t["kind"].lower(),
-                 "    blurb: \"%s\"" % t["blurb"].rstrip(".")]
+                 "    blurb: \"%s\"" % t["blurb"].rstrip("."), "    blurb-de: \"%s\"" % t["blurb_de"].rstrip(".")]
         if t["id"] in MAJOR:
             text.append("    major: true")
         text.append("    circles: [%s]" % ", ".join('"%.1f %.1f %d"' % (c[0] + 0.5, c[1] + 0.5, c[2]) for c in t["circles"]))
@@ -100,6 +101,8 @@ eldermaw:
   # "x z radius" swim circles, proven open water at y 85-88 by places.py.
   circuits: [%s]
   swim-y: %s
+  # Its own body (the pack's lure_maw fish); the model is 0.75 blocks long at scale 1.
+  scale: 9.0
 # The isle's six bells (the harbour_bell props; they "ring" before each event).
 bells: [%s]
 """ % (", ".join('"%.1f %.1f %d"' % (c[0] + 0.5, c[1] + 0.5, c[2]) for c in CIRCUITS), SWIM_Y,
@@ -150,7 +153,10 @@ bells: [%s]
             "# stands (shown per player, closed or open; WorldDecor does not draw it). box: \"x1 z1 x2 z2\" of the deck or",
             "# islet behind it, from min-y up; a player below the level who stands there is sent back to front.",
             "# marks: the isle's places for the strand's arrow (FishAccess fishIsleSpot \"mark_<key>\"). Written by places.py.",
-            "fish-waters-gates:", "  world: %s" % WORLD, "  waters:"]
+            "fish-waters-gates:",
+            "  # A new layout wipes the waters players had found and the strand's steps (pre-beta: no migrations), and puts",
+            "  # every NPC on its preset (isle-cast.presets).",
+            "  layout: %s" % LAYOUT, "  world: %s" % WORLD, "  waters:"]
     for t in sorted(isle["waters"], key=lambda t: (t["level"], t["id"])):
         g = marks.get("gate_" + t["id"])
         line = "    %s: {level: %d" % (t["id"], t["level"])

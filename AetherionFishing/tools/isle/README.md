@@ -4,8 +4,8 @@ A crater lake that hangs in the sky. You land in the harbour town on the south r
 front of you and falls through a hole in its middle (the Sky Eye) into a hanging pool under the isle. Design,
 decisions and the waters table: `docs/fishing/DESIGN.md`. Pictures: `docs/fishing/shots/`.
 
-Nothing here touches a server. The generator writes files; the export and the graft into the world are a later,
-separate step (not written yet, see "Open").
+Nothing here touches a server. The generator writes files; `export.py` stages the isle and `graft.py` puts it into
+a world copy or, in a live round, the stopped server's world (deploy bundle `claude/fishisle-deploy`).
 
 ## Run
 
@@ -52,7 +52,14 @@ water body, so no wall closes a water: the reeds and the open lake lie within a 
 the plugin's rule (to be written, see DESIGN.md): **nothing bites in a water you have not opened**, and the gate
 prop stands closed with a body until then.
 
-## Open
+## Into the world (round fishisle)
 
-- `export.py` / graft into the world (the Farming Isle's are the pattern), the minimap's `--fish` tiles.
-- Props without a model are listed when `isle.py` ends; they are drawn in step 4 (`AetherionItems/tools/fish_props.py`).
+```
+python export.py <out>                         # <out>/stage: chunk sections from y 32 up, decor.json, manifest
+python graft_selftest.py <tmp>                 # the graft on a fake world: dry run, apply, rollback
+python ../../../AetherionItems/tools/gen_minimap.py --fish <out>   # the compass sheet fish_top
+```
+
+The live round surveys the real box first (the Farming round's `survey.py`) and cuts where it says: the whole box
+when no mainland lies in it. `places.py` writes the config sections; the round patches them into the live config.
+Props without a model are listed when `isle.py` ends (`AetherionItems/tools/fish_props.py` draws them).

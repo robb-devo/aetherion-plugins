@@ -84,6 +84,19 @@ public enum Species {
             return label;
         }
 
+        public String label(boolean german) {
+            if (!german) {
+                return label;
+            }
+            return switch (this) {
+                case COMMON -> "Gewöhnlich";
+                case UNCOMMON -> "Ungewöhnlich";
+                case RARE -> "Selten";
+                case LEGENDARY -> "Legendär";
+                case RUN -> "Schwarm";
+            };
+        }
+
         public String color() {
             return color;
         }
@@ -175,6 +188,33 @@ public enum Species {
         return line;
     }
 
+    /** The Log's one-liner in the player's language (the name stays: a fish's name is a proper name). */
+    public String line(boolean german) {
+        if (!german) {
+            return line;
+        }
+        return switch (this) {
+            case SILVER_PERCH -> "Das Kleingeld des Sees.";
+            case MUDGILL_CARP -> "Frisst alles. Bereut das meiste.";
+            case BLUEGILL_BREAM -> "Flach, blau und stolz drauf.";
+            case BROOK_TROUT -> "Kaltes Wasser, schlechte Laune.";
+            case REED_PIKE -> "Nur Zähne, keine Manieren.";
+            case LANTERN_EEL -> "Leuchtet, wenn er wütend ist. Er ist immer wütend.";
+            case GLASSWING_DACE -> "Durch ihn kannst du den Seegrund lesen.";
+            case DEEPWATER_GAR -> "Älter als der Steg. Länger auch.";
+            case BELL_SNAPPER -> "Beißt zur vollen Stunde. Jede Stunde.";
+            case CLIFF_GRAYLING -> "Wasserfälle sind für ihn nur Treppen.";
+            case EMBER_KOI -> "Warme Quellen, heißeres Gemüt.";
+            case CLOUDSCALE_CHAR -> "Steigt nur, wenn der Himmel weint.";
+            case MIRRORBACK_STURGEON -> "Trägt den Himmel auf dem Rücken.";
+            case OLD_WHISKERS -> "Ein Wels mit Namen. Er verrät ihn dir nicht.";
+            case WISHING_KOI -> "Jemand hat ihn sich gewünscht. Jemand anderes hat ihn gefangen.";
+            case SILVERRUN_HERRING -> "Die ziehen nur gemeinsam.";
+            case GOLDSCALE_EMPEROR -> "Seeadel. Nimmt bei jedem Biss seinen Zoll.";
+            case PALE_GHOST -> "Von vielen gesehen. Von keinem gefangen. Bis jetzt.";
+        };
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
@@ -219,11 +259,15 @@ public enum Species {
 
     /** Where it lives, for Log hints ("Reedwater · Westwater"). */
     public String haunts(Waters waters) {
+        return haunts(waters, false);
+    }
+
+    public String haunts(Waters waters, boolean german) {
         StringBuilder out = new StringBuilder();
         for (String key : homes.keySet()) {
             String name = switch (key) {
-                case "LAKE" -> "any lake water";
-                case "TARN" -> "the highland tarns";
+                case "LAKE" -> german ? "jedes Seewasser" : "any lake water";
+                case "TARN" -> german ? "die Hochlandseen" : "the highland tarns";
                 default -> {
                     Waters.Water water = waters.byId(key);
                     yield water == null ? key.replace('_', ' ') : water.name();
@@ -239,23 +283,27 @@ public enum Species {
 
     /** Condition hint for the Log ("night", "rain", …) or {@code null}. */
     public String timeHint() {
+        return timeHint(false);
+    }
+
+    public String timeHint(boolean german) {
         if (this == PALE_GHOST) {
-            return "rainy nights only";
+            return german ? "nur in Regennächten" : "rainy nights only";
         }
         if (this == SILVERRUN_HERRING) {
-            return "only during a Silver Run";
+            return german ? "nur während eines Silver Run" : "only during a Silver Run";
         }
         if (this == GOLDSCALE_EMPEROR) {
-            return "a Boiling streak, a shoal or a feast";
+            return german ? "eine kochende Serie, ein Schwarm oder ein Festmahl" : "a Boiling streak, a shoal or a feast";
         }
         if (nightMul >= 2.0d) {
-            return "rises at night";
+            return german ? "steigt nachts" : "rises at night";
         }
         if (dayMul >= 1.5d) {
-            return "likes daylight";
+            return german ? "mag Tageslicht" : "likes daylight";
         }
         if (rainMul >= 2.0d) {
-            return "rises in the rain";
+            return german ? "steigt im Regen" : "rises in the rain";
         }
         return null;
     }

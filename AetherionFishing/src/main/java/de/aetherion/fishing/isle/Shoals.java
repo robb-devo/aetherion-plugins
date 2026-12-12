@@ -146,6 +146,16 @@ public final class Shoals {
         return water == null ? spot.water() : water.name();
     }
 
+    public String statusLine(boolean german) {
+        if (!german) {
+            return statusLine();
+        }
+        if (current == null) {
+            return "§7Gerade kein Schwarm §8(nächster in §f" + LakeText.clock(Math.max(0L, (nextAtMs - System.currentTimeMillis()) / 1000L)) + "§8)";
+        }
+        return "§bSchwarm §8· §f" + waterName() + " §8· §f" + stock + " §7Fische übrig · §f" + LakeText.clock(secondsLeft());
+    }
+
     public String statusLine() {
         if (current == null) {
             return "§7No shoal right now §8(next in §f" + LakeText.clock(Math.max(0L, (nextAtMs - System.currentTimeMillis()) / 1000L)) + "§8)";
@@ -164,12 +174,13 @@ public final class Shoals {
         if (stock == 5) {
             for (Player visitor : LakeWorld.visitors()) {
                 if (visitor.getLocation().distanceSquared(current.at()) < 40.0d * 40.0d) {
-                    LakeText.bar(visitor, "§bThe shoal is thinning out §8· §f5 §7fish left");
+                    LakeText.bar(visitor, de.aetherion.fishing.Feed.t(visitor, "§bThe shoal is thinning out §8· §f5 §7fish left",
+                            "§bDer Schwarm wird dünner §8· §f5 §7Fische übrig"));
                 }
             }
         }
         if (stock <= 0) {
-            scatter("§3The shoal in §f" + waterName() + " §3is fished out. §7It'll gather somewhere else.");
+            scatter(1);
         }
     }
 
@@ -184,9 +195,12 @@ public final class Shoals {
         current = spot;
         stock = startingStock();
         endsAtMs = System.currentTimeMillis() + lifetimeSeconds() * 1000L;
-        String line = "§b≋ A shoal is boiling in §f" + waterName() + "§b. §8Old Finn can point you.";
         for (Player visitor : LakeWorld.visitors()) {
-            visitor.sendMessage(line);
+            de.aetherion.fishing.Feed.note(visitor, de.aetherion.core.api.BarChrome.Icon.FISH,
+                    net.kyori.adventure.text.format.NamedTextColor.AQUA, de.aetherion.fishing.Feed.TICKS,
+                    de.aetherion.fishing.Feed.t(visitor, "§b≋ A shoal is boiling", "§b≋ Ein Schwarm brodelt"),
+                    de.aetherion.fishing.Feed.t(visitor, "§7in §f" + waterName() + "§7. Old Finn can point you.",
+                            "§7in §f" + waterName() + "§7. Old Finn zeigt dir den Weg."));
             visitor.playSound(visitor.getLocation(), Sound.ENTITY_FISH_SWIM, SoundCategory.AMBIENT, 0.6f, 0.8f);
         }
         return "§aShoal raised in §f" + waterName() + " §8(" + spot.at().getBlockX() + " " + spot.at().getBlockZ() + ")";
@@ -213,11 +227,14 @@ public final class Shoals {
         if (current == null) {
             return "§7No shoal running.";
         }
-        scatter("§3The shoal breaks up.");
+        scatter(0);
         return "§eShoal cleared.";
     }
 
-    private void scatter(String line) {
+    /** The shoal goes: 0 broken up (DEV), 1 fished out, 2 drifted apart (its time ran out). */
+    private void scatter(int why) {
+        boolean fishedOut = why == 1;
+        String water = waterName();
         Spot was = current;
         current = null;
         nextAtMs = System.currentTimeMillis() + 20_000L;
@@ -230,7 +247,15 @@ public final class Shoals {
         }
         for (Player visitor : LakeWorld.visitors()) {
             if (visitor.getLocation().distanceSquared(was.at()) < 64.0d * 64.0d) {
-                visitor.sendMessage(line);
+                de.aetherion.fishing.Feed.note(visitor, de.aetherion.core.api.BarChrome.Icon.FISH,
+                        net.kyori.adventure.text.format.NamedTextColor.DARK_AQUA, de.aetherion.fishing.Feed.TICKS,
+                        fishedOut ? de.aetherion.fishing.Feed.t(visitor, "§3The shoal in §f" + water + " §3is fished out",
+                                "§3Der Schwarm in §f" + water + " §3ist leer gefischt")
+                                : why == 2 ? de.aetherion.fishing.Feed.t(visitor, "§3The shoal in §f" + water + " §3drifts apart",
+                                        "§3Der Schwarm in §f" + water + " §3zieht auseinander")
+                                : de.aetherion.fishing.Feed.t(visitor, "§3The shoal breaks up", "§3Der Schwarm löst sich auf"),
+                        fishedOut ? de.aetherion.fishing.Feed.t(visitor, "§7It'll gather somewhere else.",
+                                "§7Er sammelt sich woanders neu.") : "");
             }
         }
     }
@@ -262,7 +287,7 @@ public final class Shoals {
             return;
         }
         if (now >= endsAtMs) {
-            scatter("§3The shoal in §f" + waterName() + " §3drifts apart.");
+            scatter(2);
             return;
         }
         Location at = current.at();
@@ -354,7 +379,8 @@ public final class Shoals {
                 continue;
             }
             tideTips.put(player.getUniqueId(), now);
-            LakeText.bar(player, "§3≋ Shoal Sight §8· §b" + LakeText.arrow(player, spot.at()) + " §fshoal in "
+            LakeText.bar(player, de.aetherion.fishing.Feed.t(player, "§3≋ Shoal Sight", "§3≋ Schwarmblick") + " §8· §b"
+                    + LakeText.arrow(player, spot.at()) + de.aetherion.fishing.Feed.t(player, " §fshoal in ", " §fSchwarm in ")
                     + waterName() + " §8· §7" + (int) Math.round(distance) + "m");
         }
     }

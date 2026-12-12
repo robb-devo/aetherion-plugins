@@ -4,6 +4,9 @@
 # islet behind it, from min-y up; a player below the level who stands there is sent back to front.
 # marks: the isle's places for the strand's arrow (FishAccess fishIsleSpot "mark_<key>"). Written by places.py.
 fish-waters-gates:
+  # A new layout wipes the waters players had found and the strand's steps (pre-beta: no migrations), and puts
+  # every NPC on its preset (isle-cast.presets).
+  layout: skywater-1
   world: world
   waters:
     lantern_cove: {level: 0}

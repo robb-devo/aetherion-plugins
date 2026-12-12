@@ -19,6 +19,8 @@ LURES = {
     'gold': ((186, 116, 22), (255, 228, 122), (255, 250, 200), 'scales'),
     'pale': ((196, 204, 214), (247, 249, 251), (150, 190, 226), 'spots'),
     'silver': ((146, 156, 170), (240, 244, 248), (255, 255, 255), 'line'),
+    # the Eldermaw (Skywater's lake event): the same fish shape, shown many times its size, ancient and dark
+    'maw': ((28, 22, 44), (92, 74, 118), (196, 132, 255), 'spots'),
 }
 CODES = {
     'lure_dace': 8504, 'lure_perch': 8505, 'lure_bream': 8506, 'lure_heavy': 8507, 'lure_gold': 8508,
@@ -26,6 +28,7 @@ CODES = {
     'harbour_lamp': 8511, 'harbour_lamp_hang': 8512, 'harbour_lamp_stand': 8513, 'pier_gate': 8514,
     'pier_gate_open': 8515, 'buoy': 8516, 'net_rack': 8517, 'eel_trap': 8518, 'smoke_rack': 8519,
     'trophy_board': 8520, 'harbour_bench': 8521, 'bait_barrel': 8522, 'harbour_bell': 8523, 'lighthouse_lamp': 8524,
+    'lure_maw': 8525,
 }
 FOOT = {'harbour_lamp': -16}
 

@@ -197,6 +197,20 @@ public final class QuestHint {
             }
             return null;
         }
+        // Spots on the Fishing Isle (Skywater, 2026-12-12) come from Fishing: fish_isle_gate_reedwater,
+        // fish_isle_water_sky_eye, fish_isle_npc_smoker, fish_isle_mark_return_pad, ...
+        if (key.startsWith("fish_isle_")) {
+            try {
+                de.aetherion.core.api.FishAccess fish = de.aetherion.core.api.AetherServices.fishing();
+                Location live = fish == null ? null : fish.fishIsleSpot(key.substring("fish_isle_".length()));
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Fishing
+            }
+            return null;
+        }
         // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
         // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
         // position geschickt?").

@@ -4,13 +4,11 @@ import de.aetherion.core.api.HudStage;
 
 import de.aetherion.fishing.FishingSkills;
 
-import net.kyori.adventure.title.Title;
 
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 
-import java.time.Duration;
 
 /**
  * The Angler's Log: every species you land, how many, and your heaviest. Log points come from new
@@ -24,7 +22,11 @@ public final class AnglerLog {
     static final int[] RANK_POINTS = {0, 3, 8, 15, 24, 35, 48, 63, 80, 100, 120};
     private static final String[] TITLES = {
             "Visitor", "Dock Rat", "Line Tender", "Pier Regular", "Reed Runner", "Lakehand",
-            "Shoal Chaser", "Deepwater Angler", "Trophy Hunter", "Lake Legend", "Master of Eldervale"
+            "Shoal Chaser", "Deepwater Angler", "Trophy Hunter", "Lake Legend", "Master of Skywater"
+    };
+    private static final String[] TITLES_DE = {
+            "Besucher", "Hafenratte", "Leinenwart", "Stegstammgast", "Schilfläufer", "Seehand",
+            "Schwarmjäger", "Tiefwasserangler", "Trophäenjäger", "Seelegende", "Meister von Skywater"
     };
     public static final double CATCH_PER_RANK = 3.0d;
     public static final double SPEED_PER_RANK = 2.0d;
@@ -80,8 +82,16 @@ public final class AnglerLog {
     }
 
     public static String coloredTitle(int rank) {
+        return coloredTitle(rank, false);
+    }
+
+    public static String title(int rank, boolean german) {
+        return (german ? TITLES_DE : TITLES)[Math.max(0, Math.min(MAX_RANK, rank))];
+    }
+
+    public static String coloredTitle(int rank, boolean german) {
         String color = rank >= 9 ? "§6" : rank >= 7 ? "§d" : rank >= 5 ? "§9" : rank >= 3 ? "§a" : "§7";
-        return color + title(rank);
+        return color + title(rank, german);
     }
 
     /** Points still needed for the next rank (0 at max). */
@@ -116,27 +126,31 @@ public final class AnglerLog {
             int xp = 100 * reached;
             FishingSkills.coins(player, coins);
             FishingSkills.bonus(player, xp);
-            player.sendMessage("§b✦ Angler Rank " + LakeText.roman(reached) + " §8· " + coloredTitle(reached)
-                    + " §8· §6+" + LakeText.coins(coins) + " coins §8· §a+" + xp + " Fishing EXP");
-            player.sendMessage("§7On Eldervale you now fish with §a+" + (int) (CATCH_PER_RANK * reached)
-                    + " Fish Catch §7and §a+" + (int) (SPEED_PER_RANK * reached) + " Fish Speed§7 — for good.");
+            boolean ger = de.aetherion.core.api.AetherServices.german(player);
+            de.aetherion.fishing.Feed.note(player, de.aetherion.core.api.BarChrome.Icon.STAR,
+                    net.kyori.adventure.text.format.NamedTextColor.AQUA, de.aetherion.fishing.Feed.LONG_TICKS,
+                    (ger ? "§b✦ Angler-Rang " : "§b✦ Angler Rank ") + LakeText.roman(reached) + " §8· " + coloredTitle(reached, ger),
+                    "§6+" + LakeText.coins(coins) + (ger ? " Münzen" : " coins") + " §8· §a+" + xp + " Fishing EXP",
+                    ger ? "§7Auf Skywater für immer: §a+" + (int) (CATCH_PER_RANK * reached) + " Fish Catch §7und §a+"
+                            + (int) (SPEED_PER_RANK * reached) + " Fish Speed"
+                            : "§7On Skywater for good: §a+" + (int) (CATCH_PER_RANK * reached) + " Fish Catch §7and §a+"
+                            + (int) (SPEED_PER_RANK * reached) + " Fish Speed");
             if (reached >= 6) {
-                String line = "§b✦ §f" + player.getName() + " §7is now " + coloredTitle(reached)
-                        + " §8(Angler Rank " + LakeText.roman(reached) + ")";
                 for (Player visitor : LakeWorld.visitors()) {
                     if (!visitor.equals(player)) {
-                        visitor.sendMessage(line);
+                        boolean vde = de.aetherion.core.api.AetherServices.german(visitor);
+                        de.aetherion.fishing.Feed.note(visitor, de.aetherion.core.api.BarChrome.Icon.STAR,
+                                net.kyori.adventure.text.format.NamedTextColor.AQUA, de.aetherion.fishing.Feed.TICKS,
+                                "§b✦ §f" + player.getName(),
+                                (vde ? "§7ist jetzt " : "§7is now ") + coloredTitle(reached, vde));
                     }
                 }
             }
         }
         profile.rankPaid = rank;
         isle.profiles().markDirty();
-        HudStage.title(player, Title.title(
-                LakeText.legacy("§bAngler Rank " + LakeText.roman(rank)),
-                LakeText.legacy(coloredTitle(rank)),
-                Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(600))
-        ));
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        HudStage.burst(player, (german ? "Angler-Rang " : "Angler Rank ") + LakeText.roman(rank), title(rank, german));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.1f);
     }
 

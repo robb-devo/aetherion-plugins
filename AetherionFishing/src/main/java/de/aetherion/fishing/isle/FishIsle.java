@@ -329,6 +329,18 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         return lesson;
     }
 
+    /** The isle's book in the Atlas ({@code /skywater}). */
+    public void openBook(Player player) {
+        if (menus != null && player != null) {
+            menus.openJournal(player);
+        }
+    }
+
+    /** True while the player walks Maren's lesson (no sea encounters then, F10). */
+    public boolean inLesson(Player player) {
+        return lesson != null && player != null && lesson.deferring(player);
+    }
+
     public FishGates gates() {
         return gates;
     }

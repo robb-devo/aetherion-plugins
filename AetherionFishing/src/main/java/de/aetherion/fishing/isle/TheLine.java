@@ -96,6 +96,19 @@ public final class TheLine {
         return streak >= WARM ? 1 : 0;
     }
 
+    public static String heatName(int heat, boolean german) {
+        if (!german) {
+            return heatName(heat);
+        }
+        return switch (heat) {
+            case 1 -> "§eWarm";
+            case 2 -> "§6Heißes Wasser";
+            case 3 -> "§cKochend";
+            case 4 -> "§dStrudel";
+            default -> "";
+        };
+    }
+
     public static String heatName(int heat) {
         return switch (heat) {
             case 1 -> "§eWarm";
@@ -384,7 +397,8 @@ public final class TheLine {
             return false;
         }
         if (isle.events().forgive(player)) {
-            LakeText.bar(player, "§fThe run forgives one. §7Streak kept.");
+            LakeText.bar(player, de.aetherion.fishing.Feed.t(player, "§fThe run forgives one. §7Streak kept.",
+                    "§fDer Silberzug verzeiht einen. §7Serie bleibt."));
             return true;
         }
         return false;
@@ -590,6 +604,18 @@ public final class TheLine {
         long coins = 3L + ThreadLocalRandom.current().nextInt(10);
         FishingSkills.coins(player, coins);
         return "§eA wished-on coin §6+" + coins;
+    }
+
+    static String weightWord(int tier, boolean german) {
+        if (!german) {
+            return weightWord(tier);
+        }
+        return switch (tier) {
+            case 3 -> "§6Rekordklasse";
+            case 2 -> "§eGoldgewicht";
+            case 1 -> "§fSilbergewicht";
+            default -> "§7Bronzegewicht";
+        };
     }
 
     static String weightWord(int tier) {

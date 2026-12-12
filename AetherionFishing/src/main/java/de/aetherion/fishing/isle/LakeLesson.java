@@ -2,13 +2,13 @@ package de.aetherion.fishing.isle;
 
 import de.aetherion.core.api.Spoken;
 
-import de.aetherion.core.api.HudStage;
-
 import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HubAccess;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.TalkAccess;
+import de.aetherion.fishing.Feed;
 import de.aetherion.fishing.FishingSkills;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.CustomItem;
@@ -16,7 +16,6 @@ import de.aetherion.items.util.InventoryDrops;
 
 import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -28,7 +27,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -38,16 +36,18 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Act VI · the Fishing Eldervale lesson. A first visit is a short spine, not a desk:
+ * Act VI · the Skywater lesson, at the harbour basin (Lantern Cove, the one water open from the first minute).
+ * A first visit is a short spine, not a desk:
  * <pre>
- *   land   ─ card + lesson bar (arrow, metres) to Maren at the Harbourmaster's Hall
+ *   land   ─ a Feed note + the lesson card under the compass (arrow, metres) to Maren at the Harbourmaster's Hall
  *   hook   ─ her bubble: same bar as the harbour, but the water keeps count · "Show me." / "What's the count for?"
- *   do     ─ three isle catches in a row (Warm water) — a lost fish resets the count, never the lesson
+ *   do     ─ three catches in a row in the basin (Warm water) — a lost fish resets the count, never the lesson
  *   find   ─ the next bite is "Something heavy!": a rare with a narrow window, forced again until it's landed
- *   close  ─ back to Maren: the skill in one sentence, coins + XP, Odile's Log / way home chips
+ *   close  ─ back to Maren: the skill in one sentence, coins + XP, the isle's teleport, the first gate as next step
  * </pre>
  * No rod? Maren lends one. The stage lives on the angler profile ({@code lesson}); anglers who already fished
- * the isle skip it. Done sends {@code ISLE_LESSON_FISH} to Quests (the road picker ticks the road off).
+ * the isle skip it. Done sends {@code ISLE_LESSON_FISH} to Quests (the strand's next step is the reed gate).
+ * No title text and no chat: notes go to the Feed, Maren talks in her bubble (caption when she has no body).
  */
 public final class LakeLesson {
 
@@ -64,6 +64,10 @@ public final class LakeLesson {
     private static final int REWARD_XP = 120;
     private static final int WARM_XP = 60;
     private static final String DONE_NOTE = "ISLE_LESSON_FISH";
+    /** The Hub teleport the lesson unlocks (Journal › Atlas › Teleports). */
+    private static final String TELEPORT = "fishing_eldervale";
+    /** Where the lesson is fished: the harbour basin, open at Fishing 0. */
+    private static final String LESSON_WATER = "lantern_cove";
 
     private final FishIsle isle;
     private final Map<UUID, BossBar> bars = new HashMap<>();
@@ -153,15 +157,12 @@ public final class LakeLesson {
             if (!player.isOnline()) {
                 return;
             }
-            HudStage.title(player, Title.title(LakeText.legacy("§b§lFISHING ISLE"),
-                    LakeText.legacy(t(player, "§7Every water keeps its own fish.",
-                            "§7Jedes Gewässer hat eigene Fische.")),
-                    Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
             player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, SoundCategory.PLAYERS, 0.9f, 1.2f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            player.sendMessage(t(player,
-                    "§b✦ §fIsle lesson §8· §bMaren §7waits at the Harbourmaster's Hall — follow the bar up top.",
-                    "§b✦ §fInsel-Lektion §8· §bMaren §7wartet in der Hafenmeisterei — folg der Leiste oben."));
+            Feed.note(player, BarChrome.Icon.QUEST, NamedTextColor.AQUA, Feed.LONG_TICKS,
+                    t(player, "§b✦ Isle lesson", "§b✦ Insel-Lektion"),
+                    t(player, "§bMaren §7waits at the Harbourmaster's Hall.", "§bMaren §7wartet in der Hafenmeisterei."),
+                    t(player, "§7Every water keeps its own fish.", "§7Jedes Gewässer hat eigene Fische."));
         }, 50L);
         if (teacher() == null) {
             Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
@@ -262,12 +263,18 @@ public final class LakeLesson {
         paint(player, profile);
     }
 
-    /** The isle compass on the nearest lake water. */
+    /** The isle compass on the lesson's water (the harbour basin), else the nearest water the player may fish. */
     private void pointWater(Player player) {
+        Waters.Water basin = isle.waters().byId(LESSON_WATER);
+        Location mark = isle.gates().mark("lesson_water");
+        if (basin != null && mark != null && mark.getWorld() == player.getWorld()) {
+            isle.compass().guide(player, basin.colored(), mark);
+            return;
+        }
         Waters.Water best = null;
         double bestD = Double.MAX_VALUE;
         for (Waters.Water water : isle.waters().all()) {
-            if (water.kind() != Waters.Kind.LAKE) {
+            if (water.kind() == Waters.Kind.FOUNTAIN || !isle.gates().open(player, water.id())) {
                 continue;
             }
             Location center = water.center(player.getWorld());
@@ -298,10 +305,17 @@ public final class LakeLesson {
         forget(player.getUniqueId());
         FishingSkills.coins(player, REWARD_COINS);
         FishingSkills.bonus(player, REWARD_XP);
-        HudStage.title(player, Title.title(LakeText.legacy("§b§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT")),
-                LakeText.legacy(t(player, "§7Fishing §8· §6+" + LakeText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
-                        "§7Angeln §8· §6+" + LakeText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP")),
-                Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(3000), Duration.ofMillis(800))));
+        boolean teleport = unlockTeleport(player);
+        Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.AQUA, Feed.LONG_TICKS,
+                t(player, "§b§lLesson done", "§b§lLektion geschafft"),
+                t(player, "§7Fishing §8· §6+" + LakeText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
+                        "§7Angeln §8· §6+" + LakeText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP"));
+        if (teleport) {
+            Feed.note(player, BarChrome.Icon.COMPASS, NamedTextColor.AQUA, Feed.LONG_TICKS,
+                    t(player, "§b✦ Fishing Isle", "§b✦ Angel-Insel"),
+                    t(player, "§7added to your §fTeleports §8(Journal › Atlas)§7.",
+                            "§7zu deinen §fTeleports §7hinzugefügt §8(Journal › Atlas)§7."));
+        }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         QuestProgressAccess quests = AetherServices.quests();
         if (quests != null) {
@@ -312,13 +326,15 @@ public final class LakeLesson {
         List<String> lines = List.of(
                 t(player, "That's fishing here, {player}: patience, then one honest pull. Keep it clean and the water warms.",
                         "So geht Angeln hier, {player}: Geduld, dann ein ehrlicher Zug. Bleib sauber, und das Wasser wird warm."),
-                t(player, "Odile keeps the Angler's Log — every species, every weight. Tilly's bait changes what bites. The pad home's where you landed.",
-                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist, wo du gelandet bist."),
-                t(player, "Keep that Trophy Fish, whatever Odile offers: at Fishing 20 the Dock Scaler at Anker Harbour asks for one.",
-                        "Den Trophy Fish behältst du, egal was Odile bietet: Bei Fishing 20 will der Dock Scaler am Anker Harbour einen."),
-                t(player, "Salmon and cod from these waters make the Ripple Rod, and Odile keeps the Angler's Log. Back on the mainland, the Dock Scaler at Anker Harbour takes Compressed Cod from Fishing 10.",
-                        "Lachs und Kabeljau aus diesen Gewässern ergeben die Ripple Rod, und Odile führt das Anglerbuch. Zurück auf dem Festland nimmt der Dock Scaler am Anker Harbour ab Fishing 10 Komprimierten Kabeljau."));
+                t(player, "Every other water sits behind a pier gate. Brannoc keeps the gates: at Fishing 5 the reed gate opens for you, walk up to it.",
+                        "Jedes andere Gewässer liegt hinter einem Stegtor. Brannoc hütet die Tore: Ab Fishing 5 geht das Schilftor für dich auf, geh einfach hin."),
+                t(player, "Odile keeps the Angler's Log — every species, every weight. Tilly's bait changes what bites. The pad home's at the landing.",
+                        "Odile führt das Anglerbuch — jede Art, jedes Gewicht. Tillys Köder ändern, was beißt. Das Pad nach Hause ist am Anleger."),
+                t(player, "Keep your Trophy Fish, whatever Odile offers: at Fishing 20 Hesk at the Smoke House asks for one.",
+                        "Behalt deine Trophy Fish, egal was Odile bietet: Bei Fishing 20 will Hesk in der Räucherei einen."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
+        chips.add(new TalkAccess.Reply(t(player, "The reed gate", "Das Schilftor"), NamedTextColor.GOLD,
+                () -> pointGate(player, "reedwater"), t(player, "Where's the reed gate?", "Wo ist das Schilftor?")));
         chips.add(new TalkAccess.Reply(t(player, "Odile's Log", "Odiles Buch"), NamedTextColor.LIGHT_PURPLE,
                 () -> pointRole(player, LakeRole.TAXIDERMIST), t(player, "Where's Odile?", "Wo ist Odile?")));
         chips.add(new TalkAccess.Reply(t(player, "Way home?", "Weg nach Hause?"), NamedTextColor.AQUA,
@@ -329,7 +345,26 @@ public final class LakeLesson {
             for (String line : lines) {
                 chat(player, line);
             }
-            pointRole(player, LakeRole.TAXIDERMIST);
+            pointGate(player, "reedwater");
+        }
+    }
+
+    private boolean unlockTeleport(Player player) {
+        try {
+            HubAccess hub = AetherServices.hub();
+            return hub != null && hub.location(TELEPORT) != null && hub.unlockNew(player.getUniqueId(), TELEPORT);
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
+        }
+    }
+
+    private void pointGate(Player player, String water) {
+        Location at = isle.gates().spot("gate_" + water);
+        Waters.Water target = isle.waters().byId(water);
+        if (at != null && target != null) {
+            isle.compass().guide(player, t(player, "§6Gate · ", "§6Tor · ") + target.colored(), at);
+            say(player, t(player, "Arrow's on the gate. Fishing 5 and it swings open.",
+                    "Der Pfeil zeigt aufs Tor. Ab Fishing 5 schwingt es auf."));
         }
     }
 
@@ -374,10 +409,9 @@ public final class LakeLesson {
                 if (!player.isOnline()) {
                     return;
                 }
-                HudStage.title(player, Title.title(LakeText.legacy("§e§l" + t(player, "WARM WATER", "WARMES WASSER")),
-                        LakeText.legacy(t(player, "§7Three clean §8· §fsomething big noticed",
-                                "§7Drei saubere §8· §fetwas Großes merkt es")),
-                        Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2400), Duration.ofMillis(600))));
+                Feed.note(player, BarChrome.Icon.FISH, NamedTextColor.YELLOW, Feed.TICKS,
+                        t(player, "§e§lWarm water", "§e§lWarmes Wasser"),
+                        t(player, "§7Three clean §8· §fsomething big noticed", "§7Drei saubere §8· §fetwas Großes merkt es"));
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 0.6f, 0.7f);
                 paint(player, profile);
             }, 30L);
@@ -387,10 +421,10 @@ public final class LakeLesson {
             quarry.remove(id);
             profile.lesson = RETURN;
             isle.profiles().markDirty();
-            HudStage.title(player, Title.title(LakeText.legacy("§9§l" + t(player, "LANDED IT", "GELANDET")),
-                    LakeText.legacy(species.colored() + t(player, " §8· §7in your Angler's Log §8· §fback to Maren",
-                            " §8· §7im Anglerbuch §8· §fzurück zu Maren")),
-                    Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(2600), Duration.ofMillis(600))));
+            Feed.note(player, BarChrome.Icon.FISH, NamedTextColor.BLUE, Feed.LONG_TICKS,
+                    t(player, "§9§lLanded it", "§9§lGelandet"),
+                    species.colored() + t(player, " §8· §7in your Angler's Log", " §8· §7im Anglerbuch"),
+                    t(player, "§fBack to Maren.", "§fZurück zu Maren."));
             paint(player, profile);
         }
     }
@@ -410,8 +444,10 @@ public final class LakeLesson {
         if (profile.lesson == FIND) {
             // Lost it: it's still circling, and on the next cast it bites again.
             isle.line().force(player, quarry.computeIfAbsent(id, k -> species != null ? species : pickRare(null)));
-            player.sendMessage(t(player, "§7Lost it — §fit's still circling. §7Cast again, watch the narrow green.",
-                    "§7Verloren — §fer kreist noch. §7Wirf nochmal, achte auf das schmale Grün."));
+            Feed.note(player, BarChrome.Icon.FISH, NamedTextColor.GRAY, Feed.TICKS,
+                    t(player, "§7Lost it", "§7Verloren"),
+                    t(player, "§fIt's still circling. §7Cast again, watch the narrow green.",
+                            "§fEr kreist noch. §7Wirf nochmal, achte auf das schmale Grün."));
         }
     }
 

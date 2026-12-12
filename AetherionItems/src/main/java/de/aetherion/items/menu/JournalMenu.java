@@ -647,18 +647,23 @@ public final class JournalMenu {
     private static final String LULLVEINS = "Lullveins";
     private static final NamespacedKey LULL_SEEN = NamespacedKey.fromString("aetherionmining:lull_seen");
 
+    /**
+     * The lower group (Travel) under Teleports. Since the Fishing Isle's book joined (2026-12-12) the Capital's own
+     * book (Origin) sits here, and the plain "Capital" line went: the Capital is a line of Teleports already.
+     */
     private static final List<Cmd> ATLAS_LINES = List.of(
             new Cmd("Dungeons", "dhub", JournalIcon.DUNGEONS, "The dungeon hub, from anywhere."),
             new Cmd("Exile", "exile", JournalIcon.EXILE, "Cross to the exile island, or come back."),
-            new Cmd("Capital", "capital", JournalIcon.CAPITAL, "Back to the Capital, once you have been there."));
+            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."));
     private static final List<Cmd> ISLE_JOURNALS = List.of(
             new Cmd("Grove", "grove", JournalIcon.GROVE, "Foraging Isle: journal, tour and wayfinder."),
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
-            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."),
             new Cmd(LULLVEINS, "lullveins journal", null, Material.AMETHYST_SHARD,
                     "The Lullveins: what to do down there in three steps, your finds and your drill."),
             new Cmd("Farming Isle", "brightwater", null, Material.WHEAT,
-                    "Farming Isle: the terraces up the steps, your fields, mastery and orders."));
+                    "Farming Isle: the terraces up the steps, your fields, mastery and orders."),
+            new Cmd("Fishing Isle", "skywater", null, Material.FISHING_ROD,
+                    "Fishing Isle: the waters ring by ring, your gates, the Angler's Log and the lake's people."));
 
     private static boolean hidden(Player player, Cmd cmd) {
         return LULLVEINS.equals(cmd.label()) && (LULL_SEEN == null
@@ -694,8 +699,8 @@ public final class JournalMenu {
             }
             case JOURNEY -> journey(read, out);
             case ATLAS -> {
-                // the isles' books on the upper group since the Farming Isle's joined (2026-12-12): five books, and
-                // the upper group holds five lines, the lower four (Teleports + three travel lines)
+                // the isles' books on the upper group (2026-12-12: Grove, Mine Isle, Lullveins, Farming, Fishing): the
+                // upper group holds five lines, the lower four (Teleports, Dungeons, Exile, the Capital's Origin book)
                 commands(read, out, false, ISLE_JOURNALS, 1);
                 tile(read, out, 1, true, Tile.TELEPORTS);
                 commands(read, out, true, ATLAS_LINES, 2);

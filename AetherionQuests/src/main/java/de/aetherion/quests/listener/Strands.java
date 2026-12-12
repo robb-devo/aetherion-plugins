@@ -89,6 +89,8 @@ public final class Strands {
     private static final String SEEN_AXE = "strand_seen_forage_axe";
     private static final String SEEN_HOE2 = "strand_seen_farm_hoe2";
     private static final String SEEN_HOE3 = "strand_seen_farm_hoe3";
+    private static final String SEEN_ROD2 = "strand_seen_fish_rod2";
+    private static final String SEEN_ROD3 = "strand_seen_fish_rod3";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
     static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
@@ -108,6 +110,8 @@ public final class Strands {
     static final String FARM_ISLE = QuestHint.SPOT_PREFIX + "farm_isle_";
     private static final String FORAGE_PAD = QuestHint.SPOT_PREFIX + "forage_pad";
     private static final String FISH_PAD = QuestHint.SPOT_PREFIX + "fish_pad";
+    /** Spots on the Fishing Isle (Skywater): QuestHint asks Fishing where its gates, waters and people are. */
+    static final String FISH_ISLE = QuestHint.SPOT_PREFIX + "fish_isle_";
     /** The lift stations' bells on the way down the Mining Isle (QuestHint asks the isle where they hang). */
     private static final String BELL_S2 = QuestHint.SPOT_PREFIX + "mine_bell_s2";
     private static final String BELL_S3 = QuestHint.SPOT_PREFIX + "mine_bell_s3";
@@ -291,7 +295,7 @@ public final class Strands {
             case MINE -> OWNED_MINE.contains(id);
             case FARM -> OWNED_FARM.contains(id) || id.startsWith(FARM_ISLE);
             case FORAGE -> OWNED_FORAGE.contains(id);
-            case FISH -> OWNED_FISH.contains(id);
+            case FISH -> OWNED_FISH.contains(id) || id.startsWith(FISH_ISLE);
             case COMBAT -> OWNED_COMBAT.contains(id);
             case NONE -> false;
         };
@@ -1162,7 +1166,296 @@ public final class Strands {
                             "Next: the Fishing Isle, far out west past the Old Shrine. From Fishing 5, Lake Sense adds +20 Fish Catch there, on that isle only."),
                     LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle"), place, null, null);
         }
-        return null;
+        return fishIsle(player, inv);
+    }
+
+    /** The Ripple Rod's ladder recipe: 2 x 16 salmon and 2 x 16 cod around the Nibble Rod (RecipeRegistry). */
+    private static final int RIPPLE_RAW = 32;
+    /** The Keelhaul's: 2 Compressed Pufferfish and 2 Compressed Salmon around the Ripple Rod. */
+    private static final int KEELHAUL_COMPRESSED = 2;
+    /** One Compressed Cod in the Recipe Book: two stacks of cod. */
+    private static final int COD_PER_COMPRESSED = 128;
+
+    /**
+     * The Fishing strand on the isle (2026-12-12, Skywater): out across the lake ring by ring, never off the isle
+     * (Robb's straight-road rule). Every water past the harbour basin opens at a Fishing level (the isle's
+     * {@code fish-waters-gates} table) when the player walks to its pier gate; nothing bites in a water that is not open.
+     * Between the gates: Into the Reeds + the Ripple Rod + Compressed Cod for Hesk (FI3), the Long Pier (FI4), the Rim's
+     * three crag waters (FI5), the Deep + a Trophy Fish for Hesk + The Keelhaul (FI6), a legendary from the Sky Eye and
+     * a fish from every water, shown to Maren (FI7). A step counts as done when its own condition holds or the next
+     * gate is open, so nobody is sent back.
+     */
+    private static View fishIsle(Player player, Inv inv) {
+        de.aetherion.core.api.FishAccess fish;
+        try {
+            fish = AetherServices.fishing();
+        } catch (LinkageError | RuntimeException ex) {
+            fish = null;
+        }
+        if (fish == null || fishStep(fish, player, "isle_done")) {
+            return null;
+        }
+        boolean onIsle;
+        try {
+            onIsle = fish.onFishIsle(player.getLocation());
+        } catch (LinkageError | RuntimeException ex) {
+            onIsle = false;
+        }
+        String goal = LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle");
+        String isle = LangPack.ui(player, "strand.place.fish_isle", "Fishing Isle");
+        String quick = onIsle ? "" : " " + LangPack.ui(player, "strand.status.quick_fishing", "Quick way there: /fishing.");
+        String away = onIsle ? ANYWHERE : FISH_PAD;
+        String awayPlace = onIsle ? null : isle;
+
+        // FI3 · Into the Reeds
+        View gate = pierGate(player, fish, "FI3", "reedwater", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        boolean pierOpen = fishStep(fish, player, "gate_mirror_reach");
+        if (!fishStep(fish, player, "reeds") && !pierOpen) {
+            int f = fishCount(fish, player, "reeds_fish");
+            int g = fishCount(fish, player, "reeds_gold");
+            int nf = fishAmount(fish, "reeds_fish", 8);
+            int ng = fishAmount(fish, "reeds_gold", 3);
+            String label = LangPack.ui(player, "strand.label.reeds", "Into the Reeds: fish {f}/{n} · gold {g}/{m}")
+                    .replace("{f}", Integer.toString(Math.min(f, nf))).replace("{n}", Integer.toString(nf))
+                    .replace("{g}", Integer.toString(Math.min(g, ng))).replace("{m}", Integer.toString(ng));
+            String status = LangPack.ui(player, "strand.status.fi3",
+                            "Next: {n} fish in Reedwater or Boathouse Reach, {m} of them on a gold strike (reel in on the gold mark).")
+                    .replace("{n}", Integer.toString(nf)).replace("{m}", Integer.toString(ng));
+            return fishView("FI3", onIsle ? FISH_ISLE + "water_reedwater" : FISH_PAD, label, status + quick, goal, isle, null, null);
+        }
+        if (!remember(player, SEEN_ROD2, inv.rodTier >= 2) && !pierOpen) {
+            String status = LangPack.ui(player, "strand.status.fi3_rod",
+                    "Next: the Ripple Rod. Your Nibble Rod, 32 salmon and 32 cod in the Recipe Book; the reeds and the basin give both.");
+            if (inv.salmon >= RIPPLE_RAW && inv.cod >= RIPPLE_RAW && inv.rodTier >= 1) {
+                return fishView("FI3", RECIPES, LangPack.ui(player, "strand.label.ripple_craft", "Craft: Ripple Rod · Recipe Book"),
+                        status, goal, null, "RECIPES", "fishing_rod_2");
+            }
+            String label = LangPack.ui(player, "strand.label.ripple", "Ripple Rod: salmon {s}/{n} · cod {c}/{n}")
+                    .replace("{s}", Integer.toString(Math.min(inv.salmon, RIPPLE_RAW)))
+                    .replace("{c}", Integer.toString(Math.min(inv.cod, RIPPLE_RAW)))
+                    .replace("{n}", Integer.toString(RIPPLE_RAW));
+            return fishView("FI3", away, label, status + quick, goal, awayPlace, null, null);
+        }
+        if (!fishStep(fish, player, "cod_delivery") && !pierOpen) {
+            int need = fishAmount(fish, "cod", 3);
+            int level = fishAmount(fish, "cod_level", 10);
+            int now = skillLevel(player, AetherSkill.Category.FISHING);
+            String status = LangPack.ui(player, "strand.status.fi3_cod",
+                            "Next: {n} Compressed Cod for Hesk at the Smoke House (128 cod each, Recipe Book), from Fishing {level}. He pays coins and Fishing XP.")
+                    .replace("{n}", Integer.toString(need)).replace("{level}", Integer.toString(level));
+            if (now < level) {
+                String label = LangPack.ui(player, "strand.label.cod_level", "Fishing {n}/{goal} · then cod for Hesk")
+                        .replace("{n}", Integer.toString(now)).replace("{goal}", Integer.toString(level));
+                return fishView("FI3", away, label, status + quick, goal, awayPlace, null, null);
+            }
+            if (inv.compCod >= need) {
+                return fishView("FI3", onIsle ? FISH_ISLE + "npc_smoker" : FISH_PAD,
+                        LangPack.ui(player, "strand.label.hesk_cod", "Bring Hesk {n} Compressed Cod · Smoke House").replace("{n}", Integer.toString(need)),
+                        status + quick, goal, isle, null, null);
+            }
+            if (inv.cod >= COD_PER_COMPRESSED) {
+                return fishView("FI3", RECIPES, LangPack.ui(player, "strand.label.comp_cod", "Craft: Compressed Cod {n}/{goal} · Recipe Book")
+                                .replace("{n}", Integer.toString(inv.compCod)).replace("{goal}", Integer.toString(need)),
+                        status, goal, null, "RECIPES", "compressed_cod");
+            }
+            String label = LangPack.ui(player, "strand.label.cod", "Cod for Hesk: Compressed {n}/{goal}")
+                    .replace("{n}", Integer.toString(inv.compCod)).replace("{goal}", Integer.toString(need));
+            return fishView("FI3", away, label, status + quick, goal, awayPlace, null, null);
+        }
+
+        // FI4 · The Long Pier
+        gate = pierGate(player, fish, "FI4", "mirror_reach", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        boolean deepOpen = fishStep(fish, player, "gate_south_deep");
+        if (!fishStep(fish, player, "pier") && !deepOpen) {
+            int f = fishCount(fish, player, "pier_fish");
+            int r = fishCount(fish, player, "pier_rare");
+            int nf = fishAmount(fish, "pier_fish", 12);
+            int nr = fishAmount(fish, "pier_rare", 1);
+            String label = LangPack.ui(player, "strand.label.pier", "The Long Pier: fish {f}/{n} · rare {r}/{m}")
+                    .replace("{f}", Integer.toString(Math.min(f, nf))).replace("{n}", Integer.toString(nf))
+                    .replace("{r}", Integer.toString(Math.min(r, nr))).replace("{m}", Integer.toString(nr));
+            String status = LangPack.ui(player, "strand.status.fi4",
+                    "Next: {n} fish in Mirror Reach or Westwater off the Long Pier, one of them rare.").replace("{n}", Integer.toString(nf));
+            return fishView("FI4", onIsle ? FISH_ISLE + "water_mirror_reach" : FISH_PAD, label, status + quick, goal, isle, null, null);
+        }
+
+        // FI5 · The Rim
+        if (!fishStep(fish, player, "rim") && !deepOpen) {
+            String next = fishNext(fish, player, "rim");
+            if (next != null) {
+                gate = pierGate(player, fish, "FI5", next, onIsle, goal, isle, quick);
+                if (gate != null) {
+                    return gate;
+                }
+                int done = fishCount(fish, player, "rim_done");
+                int all = fishAmount(fish, "rim", 3);
+                String label = LangPack.ui(player, "strand.label.rim", "The Rim: crag waters {d}/{n} · next {water}")
+                        .replace("{d}", Integer.toString(Math.min(done, all))).replace("{n}", Integer.toString(all))
+                        .replace("{water}", waterName(fish, next));
+                String status = LangPack.ui(player, "strand.status.fi5",
+                        "Next: one fish from each crag water up on the rim: Westcliff Pools, Eastridge Tarns and the Tower Pools.");
+                return fishView("FI5", onIsle ? FISH_ISLE + "water_" + next : FISH_PAD, label, status + quick, goal, isle, null, null);
+            }
+        }
+
+        // FI6 · The Deep
+        gate = pierGate(player, fish, "FI6", "south_deep", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        boolean eyeOpen = fishStep(fish, player, "gate_sky_eye");
+        if (!fishStep(fish, player, "deep") && !eyeOpen) {
+            int f = fishCount(fish, player, "deep_fish");
+            int g = fishCount(fish, player, "deep_fights");
+            int nf = fishAmount(fish, "deep_fish", 10);
+            int ng = fishAmount(fish, "deep_fights", 3);
+            String label = LangPack.ui(player, "strand.label.deep", "The Deep: fish {f}/{n} · fights {g}/{m}")
+                    .replace("{f}", Integer.toString(Math.min(f, nf))).replace("{n}", Integer.toString(nf))
+                    .replace("{g}", Integer.toString(Math.min(g, ng))).replace("{m}", Integer.toString(ng));
+            String status = LangPack.ui(player, "strand.status.fi6",
+                            "Next: {n} fish in South Deep or Bellwater Cove, {m} of them fought and held (the rare ones pull).")
+                    .replace("{n}", Integer.toString(nf)).replace("{m}", Integer.toString(ng));
+            return fishView("FI6", onIsle ? FISH_ISLE + "water_south_deep" : FISH_PAD, label, status + quick, goal, isle, null, null);
+        }
+        if (!fishStep(fish, player, "trophy_delivery") && !eyeOpen) {
+            String status = LangPack.ui(player, "strand.status.fi6_trophy",
+                    "Next: a Trophy Fish for Hesk's wall at the Smoke House. Heavy fish and every rare one come home as a trophy; keep one.");
+            if (fishCount(fish, player, "trophies_carried") > 0) {
+                return fishView("FI6", onIsle ? FISH_ISLE + "npc_smoker" : FISH_PAD,
+                        LangPack.ui(player, "strand.label.hesk_trophy", "Show Hesk your Trophy Fish · Smoke House"), status + quick, goal, isle, null, null);
+            }
+            return fishView("FI6", away, LangPack.ui(player, "strand.label.trophy_find", "Land a Trophy Fish · heavy or rare"),
+                    status + quick, goal, awayPlace, null, null);
+        }
+        if (!remember(player, SEEN_ROD3, inv.rodTier >= 3) && !eyeOpen) {
+            String status = LangPack.ui(player, "strand.status.fi6_rod",
+                    "Next: The Keelhaul. Your Ripple Rod, 2 Compressed Pufferfish and 2 Compressed Salmon in the Recipe Book.");
+            if (inv.compPuffer >= KEELHAUL_COMPRESSED && inv.compSalmon >= KEELHAUL_COMPRESSED && inv.rodTier >= 2) {
+                return fishView("FI6", RECIPES, LangPack.ui(player, "strand.label.keelhaul_craft", "Craft: The Keelhaul · Recipe Book"),
+                        status, goal, null, "RECIPES", "fishing_rod_3");
+            }
+            String label = LangPack.ui(player, "strand.label.keelhaul", "The Keelhaul: Compressed Pufferfish {p}/{n} · Salmon {s}/{n}")
+                    .replace("{p}", Integer.toString(Math.min(inv.compPuffer, KEELHAUL_COMPRESSED)))
+                    .replace("{s}", Integer.toString(Math.min(inv.compSalmon, KEELHAUL_COMPRESSED)))
+                    .replace("{n}", Integer.toString(KEELHAUL_COMPRESSED));
+            return fishView("FI6", away, label, status + quick, goal, awayPlace, null, null);
+        }
+
+        // FI7 · The Sky Eye
+        gate = pierGate(player, fish, "FI7", "sky_eye", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!fishStep(fish, player, "eye")) {
+            return fishView("FI7", onIsle ? FISH_ISLE + "water_sky_eye" : FISH_PAD,
+                    LangPack.ui(player, "strand.label.eye", "Land a legendary in the Sky Eye"),
+                    LangPack.ui(player, "strand.status.fi7",
+                            "Next: a legendary out of the Sky Eye, the fall in the middle of the lake. Warm water and perfect strikes bring the big ones up.") + quick,
+                    goal, isle, null, null);
+        }
+        String next = fishNext(fish, player, "waters");
+        if (next != null) {
+            int done = fishCount(fish, player, "waters_caught");
+            int all = fishAmount(fish, "waters", 13);
+            String label = LangPack.ui(player, "strand.label.every_water", "Every water: {d}/{n} · next {water}")
+                    .replace("{d}", Integer.toString(Math.min(done, all))).replace("{n}", Integer.toString(all))
+                    .replace("{water}", waterName(fish, next));
+            return fishView("FI7", onIsle ? FISH_ISLE + "water_" + next : FISH_PAD, label,
+                    LangPack.ui(player, "strand.status.fi7_all",
+                            "Next: one fish from every water on the isle, then show Maren at the Harbourmaster's Hall.") + quick,
+                    goal, isle, null, null);
+        }
+        return fishView("FI7", onIsle ? FISH_ISLE + "npc_harbourmaster" : FISH_PAD,
+                LangPack.ui(player, "strand.label.maren_done", "Show Maren · Harbourmaster's Hall"),
+                LangPack.ui(player, "strand.status.fi7_all",
+                        "Next: one fish from every water on the isle, then show Maren at the Harbourmaster's Hall.") + quick,
+                goal, isle, null, null);
+    }
+
+    /**
+     * One ring on the way out: first Fishing {@code level} in the waters already open, then a walk to its pier gate (it
+     * opens there). Null when the water is open for this player (or the isle has no such water).
+     */
+    private static View pierGate(Player player, de.aetherion.core.api.FishAccess fish, String stage, String water,
+                                 boolean onIsle, String goal, String isle, String quick) {
+        int need;
+        boolean open;
+        try {
+            need = fish.waterLevel(water);
+            open = need <= 0 || fish.waterOpen(player, water);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+        if (open) {
+            return null;
+        }
+        String name = waterName(fish, water); // water names are proper names, the same in every language
+        int now = skillLevel(player, AetherSkill.Category.FISHING);
+        if (now < need) {
+            String label = LangPack.ui(player, "strand.label.fish_level", "Fishing {n}/{goal} · then {water}")
+                    .replace("{n}", Integer.toString(now)).replace("{goal}", Integer.toString(need)).replace("{water}", name);
+            String status = LangPack.ui(player, "strand.status.fish_level",
+                            "Next: Fishing {goal} in the waters you have open; then the {water} gate opens for you. Every catch counts, perfect ones more.")
+                    .replace("{goal}", Integer.toString(need)).replace("{water}", name);
+            return fishView(stage, onIsle ? ANYWHERE : FISH_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+        String label = LangPack.ui(player, "strand.label.pier_gate", "Open the {water} gate · walk up to it").replace("{water}", name);
+        String status = LangPack.ui(player, "strand.status.pier_gate",
+                "Next: walk up to the {water} gate. It swings open for you, and its water bites from then on.").replace("{water}", name);
+        return fishView(stage, onIsle ? FISH_ISLE + "gate_" + water : FISH_PAD, label, status + quick, goal, isle, null, null);
+    }
+
+    private static boolean fishStep(de.aetherion.core.api.FishAccess fish, Player player, String step) {
+        try {
+            return fish.fishIsleStep(player, step);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static int fishAmount(de.aetherion.core.api.FishAccess fish, String key, int fallback) {
+        try {
+            int n = fish.fishIsleAmount(key);
+            return n > 0 ? n : fallback;
+        } catch (LinkageError | RuntimeException ex) {
+            return fallback;
+        }
+    }
+
+    private static int fishCount(de.aetherion.core.api.FishAccess fish, Player player, String key) {
+        try {
+            return Math.max(0, fish.fishIsleCount(player, key));
+        } catch (LinkageError | RuntimeException ex) {
+            return 0;
+        }
+    }
+
+    private static String fishNext(de.aetherion.core.api.FishAccess fish, Player player, String what) {
+        try {
+            return fish.fishIsleNext(player, what);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+    }
+
+    private static String waterName(de.aetherion.core.api.FishAccess fish, String water) {
+        try {
+            String name = fish.waterName(water);
+            return name == null || name.isBlank() ? water : name;
+        } catch (LinkageError | RuntimeException ex) {
+            return water;
+        }
+    }
+
+    private static View fishView(String stage, String target, String label, String status, String goal, String place,
+                                 String tile, String focus) {
+        return new View(Pick.FISH, stage, target, label, status, goal, place, tile, focus);
     }
 
     /** A strand that ran to its end (or is not built further yet): what the isle and the mainland offer now. */
@@ -1175,7 +1468,7 @@ public final class Strands {
             case FORAGE -> LangPack.ui(player, "strand.status.forage_done",
                     "The Canopy Clerk at the Landing takes Compressed oak, birch and spruce from Foraging 5.");
             case FISH -> LangPack.ui(player, "strand.status.fish_done",
-                    "Odile keeps the Angler's Log on the isle; the Dock Scaler at Anker Harbour takes Compressed Cod from Fishing 10.");
+                    "The Fishing Isle is yours. Odile buys your trophies, Tilly's bait and Hesk's smoke house keep paying, and now and then the Eldermaw circles the big lake.");
             case COMBAT -> LangPack.ui(player, "strand.status.combat_done",
                     "The Pathwarden is down and the waste is yours. Every vial calls a boss again, the Crypt pays best, and at Level 75 the ferry to the Exile waits.");
             case NONE -> LangPack.ui(player, "strand.status.none",
@@ -1692,6 +1985,13 @@ public final class Strands {
         int compPotato;
         /** Best Farming hoe carried (0: none, 1: Furrow Ledger, 2: Barnstorm Rake, 3: The Haymaker, ...). */
         int hoeTier;
+        /** Best Fishing rod carried (0: none or a plain rod, 1: Nibble Rod, 2: Ripple Rod, 3: The Keelhaul, ...). */
+        int rodTier;
+        int salmon;
+        int cod;
+        int compCod;
+        int compSalmon;
+        int compPuffer;
         int oak;
         int compCopper;
         int compIron;
@@ -1805,6 +2105,9 @@ public final class Strands {
             String compFleshId = CompressedResource.ROTTEN_FLESH.compressedId();
             String compWheatId = CompressedResource.WHEAT.compressedId();
             String compPotatoId = CompressedResource.POTATO.compressedId();
+            String compCodId = CompressedResource.COD.compressedId();
+            String compSalmonId = CompressedResource.SALMON.compressedId();
+            String compPufferId = CompressedResource.PUFFERFISH.compressedId();
             for (ItemStack item : player.getInventory().getContents()) {
                 if (item == null || item.getType().isAir()) {
                     continue;
@@ -1849,6 +2152,8 @@ public final class Strands {
                             case WHEAT -> inv.wheat += n;
                             case CARROT -> inv.carrots += n;
                             case OAK_LOG -> inv.oak += n;
+                            case SALMON -> inv.salmon += n;
+                            case COD -> inv.cod += n;
                             case FISHING_ROD -> inv.rod = true;
                             default -> {
                             }
@@ -1913,6 +2218,13 @@ public final class Strands {
                     inv.axe = true;
                 } else if (lower.startsWith("fishing_rod")) {
                     inv.rod = true;
+                    inv.rodTier = Math.max(inv.rodTier, tierOf(lower, "fishing_rod"));
+                } else if (lower.equals(compCodId)) {
+                    inv.compCod += n;
+                } else if (lower.equals(compSalmonId)) {
+                    inv.compSalmon += n;
+                } else if (lower.equals(compPufferId)) {
+                    inv.compPuffer += n;
                 } else if (lower.equals(compCopperId)) {
                     inv.compCopper += n;
                 } else if (lower.equals(compIronId)) {
