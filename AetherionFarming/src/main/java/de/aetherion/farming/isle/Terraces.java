@@ -141,6 +141,11 @@ public final class Terraces implements Listener {
                     point(world, t.getString("sluice")), point(world, t.getString("water"))));
         }
         terraces.sort((a, b) -> Integer.compare(a.level(), b.level()));
+        StringBuilder line = new StringBuilder();
+        for (Terrace t : terraces) {
+            line.append(line.length() == 0 ? "" : ", ").append(t.name()).append(' ').append(t.level());
+        }
+        isle.plugin().getLogger().info("Farming Isle terraces: " + terraces.size() + " (" + line + "), " + marks.size() + " marks.");
     }
 
     // ------------------------------------------------------------------ reads
