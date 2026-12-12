@@ -158,13 +158,11 @@ Examples (pattern everywhere):
 - Vanilla `world.playSound` / encounter `score()` for ability telegraphs.
 - **Seraphine `MusicBox`**: note-block theme array drives fight rhythm + post-fight loot music box (`SeraphineMusicBox`).
 - **Helios Requiem**: note-block pad / heartbeat-style scoring in code.
-- **Custom Helios sounds** declared in:
+- **Custom Helios sounds** were planned as a `helios` sound namespace (the unused scaffold
+  `BossEngine/resourcepack-helios/` was removed in the 2026-12 cleanup; it is in git history). The served pack
+  has no `helios` namespace; `plugins/BossEngine/helios.yml` `sounds.overrides` stays `{}`.
 
-```text
-BossEngine/resourcepack-helios/assets/helios/sounds.json
-```
-
-Events: `heartbeat`, `star_hum`, `seismic_whine`, `seismic_boom`, `lance_charge`, `portal_open`, `supernova`, `requiem_pad`.
+Planned events: `heartbeat`, `star_hum`, `seismic_whine`, `seismic_boom`, `lance_charge`, `portal_open`, `supernova`, `requiem_pad`.
 
 **Preserve.** Do not flatten boss identity into one generic boss track. Prefer **per-important-boss motifs** (or shared Ashen/Helios family motifs) built the same way: resourcepack `.ogg` **or** note-block themes where that already works.
 
@@ -411,7 +409,6 @@ If music is missing, the game must still feel fine (it already does via Origin a
 - `AetherionHub/.../OriginAmbience.java`
 - `AetherionQuests/.../HarbourArrival.java`
 - `BossEngine/.../saint/MusicBox.java`
-- `BossEngine/resourcepack-helios/assets/helios/sounds.json`
 
 ---
 
