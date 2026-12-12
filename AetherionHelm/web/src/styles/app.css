@@ -3329,14 +3329,70 @@ button.link-pill:hover {
   margin-top: 8px;
 }
 
+/* the chat pages' title: on the PC just the page name, on the phone both names and a tap switches */
+.chat-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 18px;
+}
+.chat-title button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  padding: 0;
+  background: none;
+  white-space: nowrap;
+}
+@media (min-width: 681px) {
+  .chat-title button:not(.on) {
+    display: none;
+  }
+}
+.chat-tasks .ck-chip .short {
+  display: none;
+}
+.link-pill.linked {
+  gap: 7px;
+}
+.link-pill.linked.red b {
+  color: var(--red);
+}
+.link-pill button svg {
+  width: 13px;
+  height: 13px;
+  opacity: 1;
+}
+.link-pill.linked button {
+  width: 24px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.link-form .link-hint {
+  padding-left: 2px;
+}
+.link-form-row .input::placeholder {
+  font-family: var(--font, inherit);
+  letter-spacing: 0;
+}
+
 @media (max-width: 680px) {
   .chat-page {
-    padding-bottom: calc(88px + var(--safe-bottom));
+    padding-bottom: calc(86px + var(--safe-bottom));
   }
-  /* on the phone the conversation gets the room: title and link in one line, no subtitle */
+  /* the head is one line: KI-Aufgaben | Agent on the left, the PC link on the right; no subtitle */
   .chat-page .page-head {
-    margin-bottom: 10px;
-    flex-wrap: nowrap;
+    margin: 0 0 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .chat-page .page-head > div:first-child {
+    flex: 1 1 auto;
+  }
+  .chat-page .page-head h1 {
+    font-size: 23px;
+    letter-spacing: -0.02em;
   }
   .chat-page .page-head p {
     display: none;
@@ -3345,36 +3401,67 @@ button.link-pill:hover {
     width: auto;
     flex: none;
   }
+  .chat-page .page-head .actions:has(.link-form) {
+    width: 100%;
+  }
+  .chat-title {
+    gap: 16px;
+  }
+  .chat-title button {
+    color: var(--text-3);
+    position: relative;
+    padding-bottom: 5px;
+  }
+  .chat-title button.on {
+    color: var(--text);
+  }
+  .chat-title button.on::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 22px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+  .link-pill {
+    height: 30px;
+  }
+  .link-pill.linked .link-label {
+    display: none;
+  }
+  .link-form {
+    width: 100%;
+  }
+  .link-form-row .input {
+    height: 40px;
+  }
   .chat-new span {
     display: none;
   }
+  /* tool rows: chat picker, then the options in a tidy grid, then the conversation */
   .chat-bar {
-    gap: 8px;
-    padding-bottom: 10px;
+    gap: 10px;
+    padding-bottom: 12px;
   }
   .chat-pick {
     flex-basis: 100%;
   }
+  .chat-pick .select {
+    height: 40px;
+  }
+  .chat-pick .btn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
   .chat-opts {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 8px;
-  }
-  .chat-opt.grow {
-    grid-column: 1 / -1;
-    order: 2;
-  }
-  .chat-tasks {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .chat-tasks::-webkit-scrollbar {
-    display: none;
-  }
-  .chat-tasks .ck-chip {
-    flex: none;
+    gap: 10px 8px;
+    align-items: end;
   }
   .chat-opt .select,
   .chat-opt .input {
@@ -3382,28 +3469,65 @@ button.link-pill:hover {
     min-width: 0;
     height: 38px;
   }
-  .chat-opt.allow-all {
-    grid-column: 2 / -1;
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 8px;
-    height: 38px;
+  .chat-opt.model > span,
+  .ai-opts .chat-opt.grow > span {
+    display: none;
   }
-  .chat-opts:not(:has(.input)) > .chat-opt.allow-all {
+  /* KI-Aufgaben: model | Key löschen, then the three tasks as one segmented row */
+  .ai-opts {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .ai-opts .chat-opt.grow {
     grid-column: 1 / -1;
-  }
-  .chat-opt.allow-all > span {
-    padding: 0;
-    font-size: 11px;
+    order: 2;
   }
   .chat-link {
-    grid-column: 2 / -1;
-    justify-self: end;
-    align-self: end;
+    align-self: center;
     height: 38px;
-    order: 1;
+    margin: 0;
+  }
+  .chat-tasks {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 4px;
+    padding: 3px;
+    border-radius: 13px;
+    background: var(--well);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .chat-tasks .ck-chip {
+    height: 34px;
+    min-width: 0;
+    padding: 0 6px;
+    justify-content: center;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: none;
+  }
+  .chat-tasks .ck-chip[aria-pressed="true"] {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  .chat-tasks .ck-chip .long {
+    display: none;
+  }
+  .chat-tasks .ck-chip .short {
+    display: inline;
+  }
+  /* Agent: model on its own row, then Stufe | Limit | Alles erlauben */
+  .ag-opts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+  .ag-opts .chat-opt.model {
+    grid-column: 1 / -1;
+  }
+  .ag-opts:has(.input) .chat-opt.allow-all {
+    grid-column: 1 / -1;
+  }
+  .chat-opt.allow-all .switch {
+    margin: 7px 0;
   }
   .chat-out {
     padding: 14px 2px;
@@ -3411,7 +3535,20 @@ button.link-pill:hover {
   .ai-user {
     max-width: 88%;
   }
-  .link-pill .link-label {
+  /* the send button is a round icon next to the text */
+  .composer-row {
+    align-items: flex-end;
+    padding: 4px 6px 6px 14px;
+  }
+  .composer-row .send {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 14px;
+    flex: none;
+  }
+  .composer-row .send span {
     display: none;
   }
 }

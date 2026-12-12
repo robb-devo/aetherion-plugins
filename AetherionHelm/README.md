@@ -75,6 +75,11 @@ Bereich auf dem Server (`data/sync/<CODE>/sync-ai.json`, `sync-agent.json`, Befe
 `X-Sync-Session`). Der Hauptprozess der Windows-Bridge fragt mit dem Code nach Befehlen vom Handy (start, answer, stop)
 und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.
 
+Der Abgleich läuft im Hintergrund für beide Listen, egal welche Seite offen ist (`startChatSync()` in `lib/sync.ts`, alle
+8 s, beim Zurückkommen in die App und kurz nach jeder Änderung). Leere "Neuer Chat"-Einträge bleiben auf ihrem Gerät. Der
+Punkt in der Code-Pille sagt den echten Stand: grün = abgeglichen und PC an, gelb = abgeglichen, PC aus, rot = keine
+Verbindung. Am Handy teilen sich KI-Aufgaben und Agent den Tab "KI"; ein Tipp auf den Titel wechselt.
+
 ## Fenster und Popups (Windows-App)
 
 Das Fenster hat keine Windows-Titelleiste (`frame: false`): die Seite zeichnet ihre eigene (`WindowControls.tsx`, die obere

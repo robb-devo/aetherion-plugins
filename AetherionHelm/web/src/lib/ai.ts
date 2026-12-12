@@ -11,6 +11,7 @@ export interface Turn {
 export interface AiTask {
   id: string;
   title: string;
+  short: string; // for the phone, where three tasks share one row
   hint: string;
   kind: "chat" | "text" | "file";
   system: string;
@@ -32,6 +33,7 @@ export const TASKS: AiTask[] = [
   {
     id: "chat",
     title: "Frei fragen",
+    short: "Fragen",
     hint: "Ein ganz normaler Chat mit Claude, mit deinem Key.",
     kind: "chat",
     system: CONTEXT + " Antworte kurz. Wenn etwas unklar ist, nimm die wahrscheinlichste Lesart und sag, welche du genommen hast.",
@@ -39,6 +41,7 @@ export const TASKS: AiTask[] = [
   {
     id: "logs",
     title: "Server-Log prüfen",
+    short: "Server-Log",
     hint: "Log-Datei wählen (latest.log o. ä.). Claude sucht Fehler, Warnungen und Auffälliges.",
     kind: "file",
     system:
@@ -51,6 +54,7 @@ export const TASKS: AiTask[] = [
   {
     id: "feedback",
     title: "Feedback ordnen",
+    short: "Feedback",
     hint: "Deine Testnotizen oder Chat-Zeilen einfügen. Claude macht daraus eine saubere, sortierte Liste.",
     kind: "text",
     system:
