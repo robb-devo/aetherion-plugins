@@ -53,6 +53,18 @@ public final class AnglerProfiles {
         int lesson;
         final Map<Bait, Integer> bait = new EnumMap<>(Bait.class);
         Bait activeBait;
+        /** The isle's strand steps (Skywater, 2026-12-12): {@code gate_<water>}, {@code reeds}, {@code cod_delivery} ... */
+        final Set<String> steps = new LinkedHashSet<>();
+        /** Running tallies of the strand ({@code reeds_fish}, {@code pier_rare} ...). */
+        final Map<String, Integer> counts = new java.util.HashMap<>();
+
+        public boolean did(String step) {
+            return step != null && steps.contains(step);
+        }
+
+        public int count(String key) {
+            return key == null ? 0 : counts.getOrDefault(key, 0);
+        }
 
         public Set<String> waters() {
             return waters;
@@ -119,8 +131,35 @@ public final class AnglerProfiles {
         this.file = new File(plugin.getDataFolder(), "isle-anglers.yml");
         AtomicYaml.recoverTemp(file, plugin.getLogger());
         disk = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
+        newLayout();
         loadRecords();
         saveTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::saveIfDirty, 20L * 120L, 20L * 120L);
+    }
+
+    /**
+     * The isle was rebuilt (a new {@code fish-waters-gates.layout}; Skywater replaced the bought isle on 2026-12-12):
+     * the waters a player had found and the strand's steps were of the old isle, so they go (pre-beta, Robb 2026-12-04:
+     * no migrations, old data is wiped). The Log, trophies, records, rank, bait and the lesson stay: no place in them.
+     */
+    private void newLayout() {
+        String layout = plugin.getConfig().getString("fish-waters-gates.layout", "");
+        if (layout.isBlank() || layout.equals(disk.getString("layout", ""))) {
+            return;
+        }
+        ConfigurationSection players = disk.getConfigurationSection("players");
+        int wiped = 0;
+        if (players != null) {
+            for (String id : players.getKeys(false)) {
+                players.set(id + ".waters", null);
+                players.set(id + ".waterfinder", null);
+                players.set(id + ".steps", null);
+                players.set(id + ".counts", null);
+                wiped++;
+            }
+        }
+        disk.set("layout", layout);
+        dirty = true;
+        plugin.getLogger().info("Fishing Isle layout " + layout + ": found waters of " + wiped + " players wiped.");
     }
 
     public Profile of(Player player) {
@@ -237,6 +276,13 @@ public final class AnglerProfiles {
             }
         }
         profile.activeBait = Bait.byId(section.getString("active-bait"));
+        profile.steps.addAll(section.getStringList("steps"));
+        ConfigurationSection counts = section.getConfigurationSection("counts");
+        if (counts != null) {
+            for (String key : counts.getKeys(false)) {
+                profile.counts.put(key, Math.max(0, counts.getInt(key)));
+            }
+        }
         return profile;
     }
 
@@ -262,6 +308,12 @@ public final class AnglerProfiles {
             }
         });
         section.set("active-bait", profile.activeBait == null ? null : profile.activeBait.id());
+        section.set("steps", profile.steps.isEmpty() ? null : List.copyOf(profile.steps));
+        profile.counts.forEach((key, n) -> {
+            if (n > 0) {
+                section.set("counts." + key, n);
+            }
+        });
     }
 
     private void loadRecords() {

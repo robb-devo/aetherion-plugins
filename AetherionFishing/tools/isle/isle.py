@@ -38,6 +38,7 @@ LAKE_R, LAKE_SQ = 64.0, 1.14                  # the lake's half axis north-south
 WATER = 88                                    # the lake's top water block (config lake-surface-y 89: its surface)
 QUAY = 89                                     # ground block of the town and the shore: you stand on y 90
 LANDING = (-380, -816)                        # where the pad drops the player (unchanged: -380.0 90.0 -815.5, yaw 180)
+RETURN_PAD = (-381, -805, -379, -803)         # the slime pad home (x1, z1, x2, z2) on the grass south of the landing
 BASIN = (-412, -870, -372, -845)              # the harbour basin, cut into the south shore (x1, z1, x2, z2)
 FOUNTAIN = (-380, -831)
 EYE_R, LIP_R, RING_R = 6.0, 9.0, (11.0, 13.6)  # the hole, its white lip, the last pier ring round it
@@ -821,6 +822,23 @@ def water_spots(g):
     return spots, circuits
 
 
+def return_pad(w):
+    """The pad home: 3 x 3 slime in the ground south of the landing (the Hub's pad box reads these blocks), a kerb
+    of polished andesite round it and a path from the cottages' street. Open sky over it, the arc leaves south."""
+    x1, z1, x2, z2 = RETURN_PAD
+    for x in range(x1 - 1, x2 + 2):
+        for z in range(z1 - 1, z2 + 2):
+            inner = x1 <= x <= x2 and z1 <= z <= z2
+            w.set(x, QUAY, z, "slime_block" if inner else "polished_andesite")
+            for y in range(QUAY + 1, QUAY + 4):
+                w.set(x, y, z, "air")
+    cx = (x1 + x2) // 2
+    for z in range(-809, z1 - 1):                       # the path from the street (z -811) down to the kerb
+        w.set(cx, QUAY, z, "dirt_path")
+        w.set(cx, QUAY + 1, z, "air")
+    w.mark("return_pad", cx, QUAY + 1, (z1 + z2) // 2, box=[x1, QUAY, z1, x2, QUAY, z2])
+
+
 def build(export=False):
     g = shape()
     plan(g)
@@ -830,6 +848,7 @@ def build(export=False):
     town(w, g)
     print("trees:", flora(w, g))
     dress(w, g)
+    return_pad(w)
     w.finalize()
     print("lanterns that became our own lamps:", own_lamps(w))
     guard(w)

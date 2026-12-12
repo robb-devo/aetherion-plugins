@@ -12,7 +12,6 @@ import json
 import math
 import os
 import re
-import shutil
 import sys
 
 import numpy as np
@@ -28,6 +27,8 @@ CAST = (("harbourmaster", "maren"), ("bait", "tilly"), ("taxidermist", "odile"),
 CIRCUITS = ((-392, -960, 10), (-366, -948, 10), (-412, -906, 10))
 MAJOR = ("wishing_fountain", "mirror_reach", "south_deep", "sky_eye")      # a big first-visit moment
 SWIM_Y = 85.4
+# pier_gate / pier_gate_open (fish_props.py): drawn per player by the plugin (FishGates), not by WorldDecor
+GATE_CMDS = (8514, 8515)
 
 
 def at(m, dy=0.0):
@@ -112,19 +113,73 @@ bells: [%s]
             key, WORLD, m["x"] + 0.5, float(m["y"]), m["z"] + 0.5, float(m.get("yaw", 0.0))))
     write("isle-cast.yml", "\n".join(text) + "\n")
 
-    text = ["# NEW section. The one table of the waters' levels: nothing bites in a water below its level, and its gate",
-            "# (prop pier_gate, swapped for pier_gate_open) stands closed. temper: see minigame.tempers.",
-            "fish-waters-gates:"]
+    names = [s.replace("minecraft:", "").split("[")[0] for s in meta["palette"]]
+    airy = {"air", "light", "short_grass", "barrier", "fern", "lily_pad"}
+
+    def name_at(x, y, z):
+        return names[blocks[y - y0, z - z0, x - x0]]
+
+    def stands(x, y, z):
+        below = name_at(x, y - 1, z)
+        return below not in airy and not below.startswith("water") and "fence" not in below \
+            and name_at(x, y, z) in airy and name_at(x, y + 1, z) in airy
+
+    def front(m):
+        """Where a player below the level is sent back to: the nearest standing cell 2-4 blocks from the gate, outside
+        its box and away from it (the side the way comes from)."""
+        bx = m["box"]
+        cx, cz = (bx[0] + bx[2] + 1) / 2.0, (bx[1] + bx[3] + 1) / 2.0
+        gd = math.hypot(m["x"] - cx, m["z"] - cz)
+        best = None
+        for dx in range(-4, 5):
+            for dz in range(-4, 5):
+                r = math.hypot(dx, dz)
+                x, z = m["x"] + dx, m["z"] + dz
+                if r < 2 or r > 4.3 or (bx[0] <= x <= bx[2] and bx[1] <= z <= bx[3]) \
+                        or math.hypot(x - cx, z - cz) < gd + 1.5:
+                    continue
+                for y in (m["y"], m["y"] - 1, m["y"] + 1):
+                    if stands(x, y, z):
+                        if best is None or (r, abs(y - m["y"])) < best[0]:
+                            best = ((r, abs(y - m["y"])), x, y, z)
+                        break
+        return best
+
+    text = ["# NEW section (2026-12-12). The one table of the waters' levels: nothing bites in a water below its level or",
+            "# before its gate was opened (the player walks up to it with the level). gate: where the pier_gate prop",
+            "# stands (shown per player, closed or open; WorldDecor does not draw it). box: \"x1 z1 x2 z2\" of the deck or",
+            "# islet behind it, from min-y up; a player below the level who stands there is sent back to front.",
+            "# marks: the isle's places for the strand's arrow (FishAccess fishIsleSpot \"mark_<key>\"). Written by places.py.",
+            "fish-waters-gates:", "  world: %s" % WORLD, "  waters:"]
     for t in sorted(isle["waters"], key=lambda t: (t["level"], t["id"])):
         g = marks.get("gate_" + t["id"])
-        line = "  %s: {level: %d, temper: %s" % (t["id"], t["level"], t["temper"])
+        line = "    %s: {level: %d" % (t["id"], t["level"])
         if g:
-            line += ", gate: \"%s\", yaw: %.1f" % (at(g), g["yaw"])
+            f = front(g)
+            if f is None:
+                print("gate of %s: no standing cell in front of it" % t["id"])
+                fails += 1
+                continue
+            line += ", gate: \"%s\", yaw: %.1f, front: \"%.1f %d %.1f\", box: \"%d %d %d %d\", min-y: %d" % (
+                at(g), g["yaw"], f[1] + 0.5, f[2], f[3] + 0.5, g["box"][0], g["box"][1], g["box"][2], g["box"][3],
+                g["y"] - 1)
         text.append(line + "}")
+    text.append("  marks:")
+    for key in sorted(marks):
+        m = marks[key]
+        if key.startswith(("path_", "gate_")):
+            continue
+        text.append("    %s: \"%s\"" % (key, at(m)))
     write("fish-waters-gates.yml", "\n".join(text) + "\n")
 
-    shutil.copyfile(os.path.join(out, "decor.json"), os.path.join(dest, "decor.json"))
-    print("wrote", os.path.join("out", "config", "decor.json"))
+    decor = json.load(open(os.path.join(out, "decor.json"), encoding="utf-8"))
+    gates = [p for p in decor["props"] if p.get("cmd") in GATE_CMDS]
+    decor["props"] = [p for p in decor["props"] if p.get("cmd") not in GATE_CMDS]
+    with open(os.path.join(dest, "decor.json"), "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(decor, fh, indent=1)
+        fh.write("\n")
+    print("wrote", os.path.join("out", "config", "decor.json"), "(%d props; the %d gates are the plugin's, per player)"
+          % (len(decor["props"]), len(gates)))
 
     # every species' homes against the isle's waters
     level = {t["id"]: t["level"] for t in isle["waters"]}

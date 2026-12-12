@@ -50,6 +50,8 @@ public final class CastSession {
     boolean slipCued;
     /** HUD suffix from the hooks, refreshed while waiting. */
     String hudTag;
+    /** The water is shut for this angler (the isle's gates): the tag to show; nothing bites while it is set. */
+    String shut;
     /** Gold cells in the middle of the window (1 normally). */
     private int perfectWidth = 1;
     /** Marker moves 2 cells every 3 ticks instead of 1 every 2. */

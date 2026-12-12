@@ -1,16 +1,59 @@
-# NEW section. The one table of the waters' levels: nothing bites in a water below its level, and its gate
-# (prop pier_gate, swapped for pier_gate_open) stands closed. temper: see minigame.tempers.
+# NEW section (2026-12-12). The one table of the waters' levels: nothing bites in a water below its level or
+# before its gate was opened (the player walks up to it with the level). gate: where the pier_gate prop
+# stands (shown per player, closed or open; WorldDecor does not draw it). box: "x1 z1 x2 z2" of the deck or
+# islet behind it, from min-y up; a player below the level who stands there is sent back to front.
+# marks: the isle's places for the strand's arrow (FishAccess fishIsleSpot "mark_<key>"). Written by places.py.
 fish-waters-gates:
-  lantern_cove: {level: 0, temper: calm}
-  wishing_fountain: {level: 0, temper: calm}
-  boathouse_reach: {level: 5, temper: nervous, gate: "-333.5 90 -888.5", yaw: -90.0}
-  reedwater: {level: 5, temper: nervous, gate: "-428.5 90 -875.5", yaw: 90.0}
-  eastridge_tarns: {level: 12, temper: plain, gate: "-324.5 91 -962.5", yaw: -90.0}
-  mirror_reach: {level: 12, temper: plain, gate: "-366.5 90 -872.5", yaw: 180.0}
-  tower_pools: {level: 12, temper: plain, gate: "-331.5 92 -841.5", yaw: -90.0}
-  westcliff_pools: {level: 12, temper: plain, gate: "-463.5 92 -955.5", yaw: 90.0}
-  westwater: {level: 12, temper: plain, gate: "-447.5 90 -903.5", yaw: 180.0}
-  bellwater_cove: {level: 20, temper: heavy, gate: "-426.5 90 -929.5", yaw: -90.0}
-  skyfall_tarns: {level: 20, temper: plain, gate: "-356.5 92 -988.5", yaw: 180.0}
-  south_deep: {level: 20, temper: heavy, gate: "-358.5 90 -919.5", yaw: 90.0}
-  sky_eye: {level: 30, temper: wild, gate: "-378.5 90 -921.5", yaw: 90.0}
+  world: world
+  waters:
+    lantern_cove: {level: 0}
+    wishing_fountain: {level: 0}
+    boathouse_reach: {level: 5, gate: "-333.5 90 -888.5", yaw: -90.0, front: "-333.5 90 -884.5", box: "-340 -908 -324 -886", min-y: 89}
+    reedwater: {level: 5, gate: "-428.5 90 -875.5", yaw: 90.0, front: "-427.5 90 -873.5", box: "-458 -904 -434 -878", min-y: 89}
+    eastridge_tarns: {level: 12, gate: "-324.5 91 -962.5", yaw: -90.0, front: "-326.5 91 -962.5", box: "-305 -956 -281 -932", min-y: 90}
+    mirror_reach: {level: 12, gate: "-366.5 90 -872.5", yaw: 180.0, front: "-366.5 90 -870.5", box: "-374 -928 -342 -882", min-y: 89}
+    tower_pools: {level: 12, gate: "-331.5 92 -841.5", yaw: -90.0, front: "-333.5 92 -841.5", box: "-311 -869 -285 -843", min-y: 91}
+    westcliff_pools: {level: 12, gate: "-463.5 92 -955.5", yaw: 90.0, front: "-461.5 92 -955.5", box: "-504 -946 -480 -922", min-y: 91}
+    westwater: {level: 12, gate: "-447.5 90 -903.5", yaw: 180.0, front: "-449.5 90 -902.5", box: "-442 -932 -426 -916", min-y: 89}
+    bellwater_cove: {level: 20, gate: "-426.5 90 -929.5", yaw: -90.0, front: "-428.5 90 -929.5", box: "-417 -948 -405 -936", min-y: 89}
+    skyfall_tarns: {level: 20, gate: "-356.5 92 -988.5", yaw: 180.0, front: "-354.5 92 -988.5", box: "-403 -1023 -381 -1001", min-y: 91}
+    south_deep: {level: 20, gate: "-358.5 90 -919.5", yaw: 90.0, front: "-356.5 90 -919.5", box: "-378 -924 -366 -912", min-y: 89}
+    sky_eye: {level: 30, gate: "-378.5 90 -921.5", yaw: 90.0, front: "-375.5 90 -920.5", box: "-407 -943 -377 -913", min-y: 89}
+  marks:
+    bait_shack: "-425.5 90 -851.5"
+    bell_1: "-417.5 90 -843.5"
+    bell_2: "-367.5 90 -843.5"
+    bell_3: "-452.5 90 -898.5"
+    bell_4: "-334.5 90 -902.5"
+    bell_5: "-350.5 90 -920.5"
+    bell_6: "-434.5 90 -924.5"
+    bell_rock: "-371.5 90 -917.5"
+    boat_shed: "-335.5 90 -873.5"
+    cottage_east: "-352.5 90 -810.5"
+    cottage_west: "-432.5 90 -837.5"
+    grotto_site: "-391.5 52 -918.5"
+    gull_rock: "-349.5 90 -919.5"
+    harbour_hall: "-404.5 90 -828.5"
+    heron_rock: "-433.5 90 -923.5"
+    landing: "-379.5 90 -815.5"
+    lesson_quay: "-391.5 90 -842.5"
+    lesson_water: "-391.5 88 -854.5"
+    lighthouse: "-306.5 102 -849.5"
+    maren: "-396.5 90 -828.5"
+    mole_east: "-368.5 90 -867.5"
+    mole_west: "-414.5 90 -867.5"
+    net_loft: "-406.5 90 -810.5"
+    odile: "-362.5 90 -828.5"
+    old_finn: "-415.5 90 -867.5"
+    old_light: "-410.5 90 -941.5"
+    pier_warden: "-366.5 90 -866.5"
+    reed_stage_east: "-333.5 90 -901.5"
+    reed_stage_west: "-451.5 90 -897.5"
+    return_pad: "-379.5 90 -803.5"
+    sky_eye: "-380.5 90 -922.5"
+    skyfall: "-391.5 89 -999.5"
+    smoke_house: "-357.5 90 -851.5"
+    smoker: "-363.5 90 -851.5"
+    tilly: "-419.5 90 -851.5"
+    trophy_house: "-354.5 90 -828.5"
+    wishing_fountain: "-379.5 90 -824.5"

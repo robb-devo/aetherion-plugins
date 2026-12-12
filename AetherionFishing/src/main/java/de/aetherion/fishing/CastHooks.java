@@ -16,6 +16,14 @@ public interface CastHooks {
     /** The bobber just settled in water. Returns a factor for the owned wait (1 = unchanged). */
     double settle(Player player, CastSession session, Location hook);
 
+    /**
+     * The bobber settled in a water this player has not opened yet (the isle's gates): the HUD tag to show while it
+     * sits, or {@code null} when fish may bite. Nothing bites while it is shut: no nibbles, no wait running out.
+     */
+    default String closed(Player player, Location hook) {
+        return null;
+    }
+
     /** Extra decorative lure fish for this cast (0 = none). */
     int extraLures(Player player, CastSession session, Location hook);
 

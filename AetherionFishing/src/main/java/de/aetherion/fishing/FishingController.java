@@ -263,6 +263,12 @@ public final class FishingController implements Listener {
             if (session.phase == CastSession.Phase.WAIT && session.ticks == 8) {
                 spawnSchool(session, player, hook);
             }
+            if (session.phase == CastSession.Phase.WAIT && session.shut != null) {
+                // nothing bites in a water this angler has not opened: the float only rocks
+                suppressVanillaWait(hook, HARD_WAIT_TICKS);
+                hud.waiting(player, session.ticks, false, streaks.current(entry.getKey()), session.shut);
+                continue;
+            }
             if (session.phase == CastSession.Phase.WAIT) {
                 if (session.waitLeft > 0) {
                     session.waitLeft--;
@@ -391,6 +397,19 @@ public final class FishingController implements Listener {
         double factor = 1.0d;
         if (place != null && hook != null) {
             try {
+                session.shut = place.closed(player, hook.getLocation());
+            } catch (RuntimeException | LinkageError error) {
+                plugin.getLogger().warning("Cast hook (closed) failed: " + error);
+                session.shut = null;
+            }
+            if (session.shut != null) {
+                // a shut water: the float sits, no nibble, no bite (the isle's gates)
+                session.hudTag = session.shut;
+                session.nibbles = new int[0];
+                session.waitLeft = HARD_WAIT_TICKS;
+                return;
+            }
+            try {
                 session.temper = game.temper(place.waterId(player, hook.getLocation()));
                 factor = place.settle(player, session, hook.getLocation());
                 session.hudTag = place.waitTag(player, session, hook.getLocation(), streaks.current(player.getUniqueId()));
@@ -454,7 +473,7 @@ public final class FishingController implements Listener {
             }
             session.waitingForWater = false;
         }
-        if (session.phase != CastSession.Phase.WAIT) {
+        if (session.phase != CastSession.Phase.WAIT || session.shut != null) {
             return;
         }
         spawnSchool(session, player, hook);

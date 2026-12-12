@@ -74,6 +74,8 @@ public final class LakeCast implements Listener {
     private final Map<UUID, Long> clickCool = new ConcurrentHashMap<>();
     private final TalkDesk harbourDesk;
     private final Map<LakeRole, TalkDesk> desks = new EnumMap<>(LakeRole.class);
+    /** The isle layout the saved spots belong to ({@code fish-waters-gates.layout}); a new one puts everyone on their preset. */
+    private String layout = "";
     private boolean routed;
     private boolean warnedNoFancy;
     private BukkitTask task;
@@ -100,11 +102,11 @@ public final class LakeCast implements Listener {
                 List.of(
                         TalkDesk.Topic.of("The waters?", net.kyori.adventure.text.format.NamedTextColor.AQUA,
                                 "Where do I fish?",
-                                "Twelve named waters — the lake, the high tarns, even the plaza fountain.",
-                                "Walk up to one and it goes on your card. Find all twelve and I pay for it.")
+                                "Thirteen named waters: the cove, the reeds, the piers' water, the crag pools, the Deep and the Eye.",
+                                "Each opens at a Fishing level, at its gate. Below that, nothing bites there for you.")
                                 .de("Die Gewässer?", "Wo angle ich?",
-                                        "Zwölf benannte Gewässer — der See, die Bergseen, sogar der Brunnen am Platz.",
-                                        "Geh zu einem hin, dann steht es auf deiner Karte. Findest du alle zwölf, zahl ich."),
+                                        "Dreizehn benannte Gewässer: die Bucht, das Schilf, das Wasser an den Stegen, die Felsbecken, die Tiefe und das Auge.",
+                                        "Jedes öffnet bei einem Fishing-Level, an seinem Tor. Vorher beißt dort nichts für dich."),
                         TalkDesk.Topic.of("Heat & streaks?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "What's this heat?",
                                 "Clean catches warm the water: Warm, Hot, Boiling, Whirlpool.",
@@ -121,11 +123,11 @@ public final class LakeCast implements Listener {
                                         "Glocken heißen: ein Silver Run oder der Eldermaw. Beim Eldermaw ziehen alle mit."),
                         TalkDesk.Topic.of("Who's who?", net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
                                 "Who else is here?",
-                                "§eTilly§f at the Bait Shack turns fish into bait. §dOdile§f keeps the Log and buys trophies.",
-                                "§3Old Finn§f watches the lake from the south pier. Ask him about the pale one.")
+                                "§eTilly§f turns fish into bait, §dOdile§f keeps the Log, §6Hesk§f at the Smoke House takes cod and trophies.",
+                                "§3Old Finn§f watches the reeds from the west mole; §9Brannoc§f keeps the Long Pier's gate.")
                                 .de("Wer ist wer?", "Wer ist noch hier?",
-                                        "§eTilly§f in der Köderhütte macht aus Fisch Köder. §dOdile§f führt das Buch und kauft Trophäen.",
-                                        "§3Old Finn§f beobachtet den See vom Südsteg. Frag ihn nach dem Blassen.")
+                                        "§eTilly§f macht Köder, §dOdile§f führt das Buch, §6Hesk§f in der Räucherei nimmt Kabeljau und Trophäen.",
+                                        "§3Old Finn§f wacht vom Westdamm über das Schilf; §9Brannoc§f hütet das Tor zum Langen Steg.")
                 ),
                 "Card…", player -> isle.menus().openHarbour(player),
                 "Tight lines, love.")
@@ -145,6 +147,7 @@ public final class LakeCast implements Listener {
     }
 
     void start() {
+        settle();
         purgeStrays();
         ensureAll();
         task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::tick, 40L, 10L);
@@ -165,6 +168,38 @@ public final class LakeCast implements Listener {
     }
 
     // ------------------------------------------------------------------ placement
+
+    /**
+     * The isle was rebuilt (2026-12-12: Skywater replaced the bought isle): when {@code fish-waters-gates.layout} differs
+     * from the layout the saved spots belong to, every NPC goes to the preset of the new isle (the old spots stood on the
+     * old isle). Someone with a preset and no spot yet (the Pier Warden, the Smoker) is placed there too.
+     */
+    private void settle() {
+        String wanted = isle.plugin().getConfig().getString("fish-waters-gates.layout", "");
+        boolean moved = !wanted.isBlank() && !wanted.equals(layout);
+        if (moved) {
+            for (LakeRole role : LakeRole.values()) {
+                despawn(role);
+            }
+            placed.clear();
+            layout = wanted;
+        }
+        int added = 0;
+        for (LakeRole role : LakeRole.values()) {
+            if (!placed.containsKey(role)) {
+                Location preset = preset(role);
+                if (preset != null) {
+                    placed.put(role, preset);
+                    added++;
+                }
+            }
+        }
+        if (moved || added > 0) {
+            save();
+            isle.plugin().getLogger().info("Fishing Isle cast: " + (moved ? "layout " + wanted + ", everyone on their preset"
+                    : added + " new on their preset") + ".");
+        }
+    }
 
     public boolean isPlaced(LakeRole role) {
         return placed.containsKey(role);
@@ -448,6 +483,10 @@ public final class LakeCast implements Listener {
                     "Erst Marens Lektion — die Leiste oben zeigt den Weg. Dann komm zu mir."));
             return;
         }
+        // The strand's hand-ins (the Smoker's deliveries, Maren's last word) come before the desk.
+        if (isle.strand().onClick(player, role)) {
+            return;
+        }
         // Maren talks first (bubble + chips); her angler card sits behind "Card…".
         if (deskFor(role).click(player)) {
             return;
@@ -476,7 +515,7 @@ public final class LakeCast implements Listener {
         }
         return desks.computeIfAbsent(role, r -> new TalkDesk(isle.plugin(), "fish_isle_" + r.id(), r.display(), r.color(), "isle_hand",
                 () -> liveLocation(r), () -> liveHologram(r),
-                player -> r.barks().get(ThreadLocalRandom.current().nextInt(r.barks().size())),
+                player -> r.barks(player).get(ThreadLocalRandom.current().nextInt(r.barks(player).size())),
                 List.of(), "Board…", (player -> isle.menus().open(player, r)),
                 "See you around.").german("Brett…", "Bis dann."));
     }
@@ -530,7 +569,7 @@ public final class LakeCast implements Listener {
                     Long last = barked.get(key);
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
-                        List<String> barks = entry.getKey().barks();
+                        List<String> barks = entry.getKey().barks(player);
                         if (!isle.lesson().deferring(player)) {
                             // a bubble over their head, never chat
                             deskFor(entry.getKey()).bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
@@ -548,6 +587,7 @@ public final class LakeCast implements Listener {
             return;
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        layout = config.getString("layout", "");
         ConfigurationSection roles = config.getConfigurationSection("roles");
         if (roles == null) {
             return;
@@ -569,6 +609,7 @@ public final class LakeCast implements Listener {
 
     private void save() {
         YamlConfiguration config = new YamlConfiguration();
+        config.set("layout", layout);
         placed.forEach((role, at) -> {
             String path = "roles." + role.id();
             config.set(path + ".world", at.getWorld() == null ? "world" : at.getWorld().getName());

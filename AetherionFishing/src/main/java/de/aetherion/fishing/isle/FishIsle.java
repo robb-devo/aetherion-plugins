@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Fishing Eldervale — the fishing destination. Owns every isle loop and routes one cast through
+ * The Fishing Isle (Skywater since 2026-12-12) — the fishing destination. Owns every isle loop and routes one cast through
  * all of them:
  * <pre>
  *   bobber settles ─ shoal / Silver Run / bait shorten the wait
@@ -51,6 +51,8 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     private final LakeMenus menus;
     private final LakeDev dev;
     private final LakeLesson lesson;
+    private final FishGates gates;
+    private final FishStrand strand;
     private final List<Location> bells = new ArrayList<>();
     private boolean itemsHooked;
 
@@ -70,6 +72,8 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         this.menus = new LakeMenus(this);
         this.dev = new LakeDev(this);
         this.lesson = new LakeLesson(this);
+        this.gates = new FishGates(this);
+        this.strand = new FishStrand(this);
         loadBells();
     }
 
@@ -80,11 +84,13 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         pm.registerEvents(events, plugin);
         pm.registerEvents(cast, plugin);
         pm.registerEvents(menus, plugin);
+        pm.registerEvents(gates, plugin);
         shoals.start();
         events.start();
         compass.start();
         cast.start();
         lesson.start();
+        gates.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -126,6 +132,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         shoals.shutdown();
         compass.shutdown();
         cast.shutdown();
+        gates.shutdown();
         profiles.shutdown();
     }
 
@@ -135,6 +142,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         LakeWorld.refresh(plugin);
         waters.reload();
         shoals.reload();
+        gates.reload();
         loadBells();
         return "§aFishing config reloaded §8· §7" + waters.size() + " waters · " + shoals.spots().size() + " shoal spots";
     }
@@ -162,6 +170,11 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     @Override
     public double settle(Player player, CastSession session, Location hook) {
         return LakeWorld.onIsle(hook) ? line.settle(player, hook) : 1.0d;
+    }
+
+    @Override
+    public String closed(Player player, Location hook) {
+        return LakeWorld.onIsle(hook) ? gates.closed(player, hook) : null;
     }
 
     @Override
@@ -213,6 +226,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         UUID id = event.getPlayer().getUniqueId();
         lesson.forget(id);
         compass.forget(id);
+        strand.forget(id);
         events.onQuit(id);
         profiles.unload(id);
     }
@@ -313,5 +327,13 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
 
     LakeLesson lesson() {
         return lesson;
+    }
+
+    public FishGates gates() {
+        return gates;
+    }
+
+    public FishStrand strand() {
+        return strand;
     }
 }

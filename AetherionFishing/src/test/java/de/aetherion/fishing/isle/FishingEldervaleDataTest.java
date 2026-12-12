@@ -17,9 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Data-layer checks against the shipped config.yml: waters, species homes, shoal spots, presets,
- * Eldermaw circuits, rank curve, trophy values. Coordinates come from Fishing-Eldervale-Island.schem
- * at the live paste (−585 90 −649).
+ * Data-layer checks against the shipped config.yml: waters, levels and gates, species homes, shoal spots, presets,
+ * Eldermaw circuits, rank curve, trophy values. Coordinates come from the isle generator (Skywater, 2026-12-12:
+ * AetherionFishing/tools/isle, places.py writes the sections).
  */
 class FishingEldervaleDataTest {
 
@@ -36,7 +36,13 @@ class FishingEldervaleDataTest {
             assertNotNull(in, "config.yml on the classpath");
             config = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
         }
-        waters = Waters.parse(config.getConfigurationSection("waters"), null);
+        java.util.Map<String, Integer> levels = new java.util.HashMap<>();
+        ConfigurationSection gates = config.getConfigurationSection("fish-waters-gates.waters");
+        assertNotNull(gates, "fish-waters-gates.waters");
+        for (String id : gates.getKeys(false)) {
+            levels.put(id, gates.getInt(id + ".level"));
+        }
+        waters = Waters.parse(config.getConfigurationSection("waters"), null, levels);
         ConfigurationSection box = config.getConfigurationSection("fish-isle.footprint");
         assertNotNull(box);
         minX = box.getDouble("min-x");
@@ -61,16 +67,16 @@ class FishingEldervaleDataTest {
     @Test
     void onlyTheMainWatersGetABigTitle() {
         List<String> majors = waters.stream().filter(Waters.Water::major).map(Waters.Water::id).sorted().toList();
-        assertEquals(List.of("mirror_reach", "south_deep", "wishing_fountain"), majors);
+        assertEquals(List.of("mirror_reach", "sky_eye", "south_deep", "wishing_fountain"), majors);
         for (String id : Waters.MAJOR_PLACES) {
             assertNotNull(water(id), id + " exists in config");
         }
     }
 
     @Test
-    void twelveWatersParse() {
-        assertEquals(12, waters.size());
-        assertEquals(7, waters.stream().filter(w -> w.kind() == Waters.Kind.LAKE).count());
+    void thirteenWatersParse() {
+        assertEquals(13, waters.size());
+        assertEquals(8, waters.stream().filter(w -> w.kind() == Waters.Kind.LAKE).count());
         assertEquals(4, waters.stream().filter(w -> w.kind() == Waters.Kind.TARN).count());
         assertEquals(1, waters.stream().filter(w -> w.kind() == Waters.Kind.FOUNTAIN).count());
         for (Waters.Water water : waters) {
@@ -150,6 +156,72 @@ class FishingEldervaleDataTest {
     }
 
     @Test
+    void everyWaterHasALevelAndEveryGateStandsInFrontOfItsDeck() {
+        ConfigurationSection gates = config.getConfigurationSection("fish-waters-gates.waters");
+        assertNotNull(gates);
+        for (Waters.Water water : waters) {
+            ConfigurationSection lock = gates.getConfigurationSection(water.id());
+            assertNotNull(lock, "level for " + water.id());
+            int level = lock.getInt("level");
+            assertTrue(level == 0 || level == 5 || level == 12 || level == 20 || level == 30, water.id() + " level " + level);
+            if (level == 0) {
+                continue;
+            }
+            double[] gate = LakeText.numbers(lock.getString("gate"), 3);
+            double[] front = LakeText.numbers(lock.getString("front"), 3);
+            double[] box = LakeText.numbers(lock.getString("box"), 4);
+            assertNotNull(gate, water.id() + " gate");
+            assertNotNull(front, water.id() + " front");
+            assertNotNull(box, water.id() + " box");
+            assertTrue(inFootprint(gate[0], gate[2]) && inFootprint(front[0], front[2]), water.id() + " gate in footprint");
+            boolean frontInBox = front[0] >= box[0] && front[0] < box[2] + 1 && front[2] >= box[1] && front[2] < box[3] + 1;
+            assertFalse(frontInBox, water.id() + ": the player is sent back outside the deck");
+        }
+        assertEquals("skywater-1", config.getString("fish-waters-gates.layout"));
+    }
+
+    @Test
+    void theHigherLevelWinsWhereCirclesOverlap() {
+        // the Sky Eye's circle reaches into the South Deep's: a cast there is the Eye's (level 30 over 20)
+        Waters.Water eye = water("sky_eye");
+        Waters.Water deep = water("south_deep");
+        assertNotNull(eye);
+        assertNotNull(deep);
+        assertTrue(waters.indexOf(eye) < waters.indexOf(deep), "the Eye is looked up before the South Deep");
+    }
+
+    @Test
+    void everyWaterHasFishAndTheLegendsLiveInTheEye() {
+        for (Waters.Water water : waters) {
+            boolean any = false;
+            for (Species species : Species.values()) {
+                any |= species.home(water) > 0.0d;
+            }
+            assertTrue(any, water.id() + " has fish");
+        }
+        Waters.Water eye = water("sky_eye");
+        assertTrue(Species.GOLDSCALE_EMPEROR.home(eye) > 1.0d);
+        assertTrue(Species.PALE_GHOST.home(eye) > 1.0d);
+        assertEquals(0.0d, Species.GOLDSCALE_EMPEROR.home(water("lantern_cove")), "no legend in the harbour");
+        assertEquals(0.0d, Species.GOLDSCALE_EMPEROR.home(null), "no legend in the open lake");
+    }
+
+    @Test
+    void theStrandTableNamesRealWaters() {
+        ConfigurationSection strand = config.getConfigurationSection("fish-strand");
+        assertNotNull(strand);
+        for (String step : List.of("reeds", "pier", "rim", "deep")) {
+            for (String id : strand.getStringList(step + ".waters")) {
+                assertNotNull(water(id), "fish-strand." + step + " water " + id);
+            }
+        }
+        assertNotNull(water(strand.getString("eye.water")));
+        for (String step : List.of("reeds", "cod-delivery", "pier", "rim", "deep", "trophy-delivery", "eye", "isle-done")) {
+            assertTrue(strand.getInt(step + ".coins") > 0 && strand.getInt(step + ".xp") > 0, step + " pays");
+        }
+    }
+
+    @Test
     void presetsLandingAndCircuitsInsideFootprint() {
         for (LakeRole role : LakeRole.values()) {
             ConfigurationSection preset = config.getConfigurationSection("isle-cast.presets." + role.id());
@@ -160,7 +232,7 @@ class FishingEldervaleDataTest {
         assertNotNull(landing);
         assertTrue(inFootprint(landing.getDouble("x"), landing.getDouble("z")));
         List<String> circuits = config.getStringList("lake-events.eldermaw.circuits");
-        assertEquals(2, circuits.size());
+        assertEquals(3, circuits.size());
         for (String raw : circuits) {
             double[] v = LakeText.numbers(raw, 3);
             assertNotNull(v);

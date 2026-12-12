@@ -335,6 +335,7 @@ public final class TheLine {
         heatBeat(player, streak);
         isle.log().settleRank(player);
         isle.lesson().onCatch(player, species, isle.waters().at(hook));
+        isle.strand().landed(player, bite.water(), species, perfect, session.pull() != CastSession.Pull.NONE);
 
         StringBuilder out = new StringBuilder(species.colored()).append(" §f").append(LakeText.kg(kg));
         if (first) {

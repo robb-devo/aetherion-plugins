@@ -62,7 +62,7 @@ public final class Waters {
      * short line instead, so the isle doesn't throw a title at every step. A water can override
      * this with {@code major: true|false} in config.
      */
-    static final Set<String> MAJOR_PLACES = Set.of("wishing_fountain", "mirror_reach", "south_deep");
+    static final Set<String> MAJOR_PLACES = Set.of("wishing_fountain", "mirror_reach", "south_deep", "sky_eye");
 
     public record Water(String id, String name, Kind kind, String blurb, List<Circle> circles, boolean major) {
 
@@ -120,7 +120,14 @@ public final class Waters {
     }
 
     public void reload() {
-        List<Water> loaded = parse(plugin.getConfig().getConfigurationSection("waters"), plugin.getLogger());
+        Map<String, Integer> levels = new java.util.HashMap<>();
+        ConfigurationSection gates = plugin.getConfig().getConfigurationSection("fish-waters-gates.waters");
+        if (gates != null) {
+            for (String id : gates.getKeys(false)) {
+                levels.put(id.toLowerCase(Locale.ROOT), gates.getInt(id + ".level", 0));
+            }
+        }
+        List<Water> loaded = parse(plugin.getConfig().getConfigurationSection("waters"), plugin.getLogger(), levels);
         Map<String, Water> index = new LinkedHashMap<>();
         for (Water water : loaded) {
             index.put(water.id(), water);
@@ -131,6 +138,14 @@ public final class Waters {
 
     /** Waters from a {@code waters} section, in lookup order: fountain, tarns, lakes; smaller first. */
     static List<Water> parse(ConfigurationSection root, java.util.logging.Logger log) {
+        return parse(root, log, Map.of());
+    }
+
+    /**
+     * The same, where two circles of one kind overlap the water with the higher level wins (Skywater, 2026-12-12: the
+     * Sky Eye's circle reaches into the South Deep's and Bellwater's, and a cast there is the Eye's).
+     */
+    static List<Water> parse(ConfigurationSection root, java.util.logging.Logger log, Map<String, Integer> levels) {
         List<Water> loaded = new ArrayList<>();
         if (root != null) {
             for (String id : root.getKeys(false)) {
@@ -164,6 +179,7 @@ public final class Waters {
             }
         }
         loaded.sort(Comparator.comparingInt((Water water) -> water.kind().priority)
+                .thenComparingInt((Water water) -> -levels.getOrDefault(water.id(), 0))
                 .thenComparingDouble(Water::smallestRadius));
         return Collections.unmodifiableList(loaded);
     }
