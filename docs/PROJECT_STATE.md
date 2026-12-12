@@ -5591,6 +5591,14 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
 Fable designed and generated the isle (docs/farming/DESIGN.md, `AetherionFarming/tools/isle`); the systems round
 built it into the game (README there, "The systems round"): four terraces gated by Farming 5 / 12 / 20 / 30, the
 Farming strand FA3..FA7 on the isle (no Larder, never off the isle), every farm system on the new fields, the cast
-of ten, the Atlas book `/brightwater` and the compass minimap. Live only after the graft round on mmo-r (backup and
-rollback by `graft.py`); this section says "built" until that round reports.
+of ten, the Atlas book `/brightwater` and the compass minimap.
+
+**LIVE 2026-12-12 19:30-19:35 CET on all seven servers** (round `farmisle`, PR #413 merge 56a40139, bundle branch
+`claude/farmisle-deploy` 646b8d79; served pack 87a5b3f6, was 357e82f9; Core 80b8aa8d all seven, Items 315d08f5 +
+Quests 055fbbab six MMO, Farming 180c05ab on mmo-r + mmo-c). mmo-r: the whole box x -496..-113, z 416..783 replaced
+from the world's bottom (the old Eldervale isle reached from below y 30 up to y 199 and no mainland lies in the box:
+`deploy/farmisle/farm/survey.py`), 5.4 million old blocks gone, config sections patched, places of 8 players wiped
+(layout brightwater-1). Start log: terraces 5, 25 plots, 10 NPCs, 656 props; both farm pads measured their arcs
+(23 over the line, no clash). mmo-c (world `aetherion_exile`) has the jar only. Not seen in-game yet; rollback
+`staging/farmisle/rollback.sh --all` (backup `backups/farmisle`). Not built: turning sails and water wheel.
 

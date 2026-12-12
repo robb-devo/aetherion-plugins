@@ -103,6 +103,14 @@ grid are carried over byte for byte. It grafts everything in memory first and wr
 (there, fully generated, the same data version); every file it changes goes to the backup folder first, and
 `--rollback` puts them back.
 
+**What the live round found (2026-12-12):** there is no mainland under the isle. The box was void around the old
+Eldervale isle, and that isle was one piece from below y 30 up to y 199, so no cut at y 66 could part anything. The
+round's `deploy/farmisle/farm/survey.py` reads the box and tells ground (joined to a block at or below y 40) from free
+pieces. If no block lies on the box's north, south and west edges and no piece besides the largest is bigger than 5000
+blocks, the whole box goes: the cut is the world's bottom (`--cut -256`). Otherwise it looks for a flat cut between
+ground and free pieces. On mmo-r it found the whole box. The rest of this section is Fable's plan from before that
+survey.
+
 The dry run prints how many live blocks lie on each height round the cut. **The mainland's top and the old isle's
 underside must show a gap that holds the cut** (`--cut <y>` moves it down, never above y 66). If the mainland under
 the isle reaches y 66 or higher somewhere, or the old isle hangs lower than that, the cut does not fit: stop and
