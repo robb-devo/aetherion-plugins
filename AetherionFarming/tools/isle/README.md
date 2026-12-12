@@ -11,6 +11,8 @@ crops on the isle, the lesson's new home) is not written; see "Left for the syst
     python check.py <out>       # paths, closed terraces, water for every field, people, the landing (exit 1 if not)
     python views.py <out>       # <out>/shots: oben, anflug, iso, rundgang (needs the client jar and the caster)
     python places.py <out>      # <out>/config: the Farming plugin's config sections, written from the isle
+    python export.py <out>      # <out>/stage: the isle's chunk sections from y 64 up, decor.json, manifest, the tools
+    python graft_selftest.py <out>   # export + a rehearsal of graft.py on a made-up world (exit 1 if not)
 
 `views.py` needs a 1.21.1 client jar (`MC_CLIENT_JAR`; it also looks for `client-1.21.1.jar` beside the clone) and
 the compiled ray caster of the Morningbell toolkit (`gcc -O2 -fopenmp -o cast cast.c -lm` in
@@ -25,6 +27,9 @@ the compiled ray caster of the Morningbell toolkit (`gcc -O2 -fopenmp -o cast ca
 | `check.py` | the checks |
 | `views.py` | the preview pictures in the game's light |
 | `places.py` | the plugin's places, written from the marks |
+| `export.py` | the stage: region files with the isle's sections, `decor.json`, `manifest.json` (cut height, hash) |
+| `graft.py` | puts the stage into a world in place, keeps everything below the cut; backup and rollback (standard library only, uses the Mining Isle's `swap.py`) |
+| `graft_selftest.py` | the rehearsal on a made-up world |
 
 The houses use the Mining kit's `Hall` (`AetherionMining/tools/isle/kit.py`) with the farm's materials; `isle.py`
 puts this folder first on the path, because the Mining Isle has a `town.py` and a `works.py` too.
@@ -88,11 +93,28 @@ A plot is circles on the map and knows no height: the wart cellar lies under the
 place. Terraces overlap on the map too (they are horseshoes), so the Java side should tell them apart by `crop-y`
 or the height band, not by the box.
 
+## The stage and the graft (`export.py`, `graft.py`)
+
+The Mining Isle's `swap.py` replaces whole chunks down to y -256. This isle hangs in the sky over the mainland, so
+`graft.py` works inside each chunk: below the cut height (y 66, the isle's lowest block) the live chunk stays block
+for block, with its block entities, entities, points of interest and props; from the cut up the stage replaces
+everything (the old isle goes, air where the new one has nothing, up to the top of the world). Chunks outside the
+grid are carried over byte for byte. It grafts everything in memory first and writes only if every chunk is safe
+(there, fully generated, the same data version); every file it changes goes to the backup folder first, and
+`--rollback` puts them back.
+
+The dry run prints how many live blocks lie on each height round the cut. **The mainland's top and the old isle's
+underside must show a gap that holds the cut** (`--cut <y>` moves it down, never above y 66). If the mainland under
+the isle reaches y 66 or higher somewhere, or the old isle hangs lower than that, the cut does not fit: stop and
+decide there, do not guess. That survey on the real world is the first step of the live round and has not been
+done: only the made-up world of `graft_selftest.py` has been grafted (552 chunks, every block read back, refusals,
+rollback). Not known from here either: whether the pad's arc from the mainland clears the new isle, and what else
+stands in the sky inside the box x -496..-113, z 416..783 (it would be removed).
+
 ## Left for the systems round (Opus)
 
 Gates and sluices in Java (marks `tN_gate`, `tN_foot`, `tN_sluice` with the water cell to animate), `FarmAccess`
 stage methods and Strands FA3..FA7, the lesson on its new field (mark `lesson_field`), Nether Wart, pumpkin and
 melon on the isle (`IsleCrop.onIsle`, the seeder, orders), turning sails and wheel (marks `mill_sails`,
-`water_wheel`), the Atlas book, the minimap sheet (source: `views.py oben`), `export.py` / `swap.py` for this
-grid (the Mining tools replace whole chunks down to y -256; here only the sections from y 64 up may be replaced),
-and the live swap round.
+`water_wheel`), the Atlas book, the minimap sheet (source: `views.py oben`), and the live swap round (survey with the dry run of
+`graft.py`, the pad's arc, backup, graft, the config from `places.py`, the pack with the farm props).

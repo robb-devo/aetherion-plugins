@@ -137,6 +137,13 @@ Assumptions in it: the field places are named "terrace + crop" (Goldacre Wheat, 
 first-visit title only for Harvest Hall and the Mill; the old place ids that no longer exist (Mirror Pond, the
 hamlet ...) are dropped without a migration (no beta yet).
 
+## The way into the world (step 6, built and rehearsed offline only)
+
+`export.py` writes the stage (the isle's chunk sections from y 64 up, props, manifest); `graft.py` puts it into a
+world in place and keeps everything below y 66 (the mainland under the isle). Rehearsed on a made-up world only
+(`graft_selftest.py`). Assumption: on the live world there is a gap between the mainland's top (about y 65) and
+the old isle's underside that holds y 66; the dry run of `graft.py` shows it and must be read before any swap.
+
 ## Reserved for later (not built)
 
 - The endgame place: `glasshouse_site`, a walled empty plot beside the spring on T4.
