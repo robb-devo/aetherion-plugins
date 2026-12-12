@@ -5,3 +5,4 @@
 SHA256SUMS text eol=lf
 *.bin binary
 expected.sha256 text eol=lf
+*.txt text eol=lf

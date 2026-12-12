@@ -9,7 +9,8 @@ tooltip sprites, and in the 1.21.1 overlay (v1_21_1/) the text shader, its fragm
 the GUI shader. expected.sha256 names the 74 files with the sha256 they have in the merged tree: the new pack must hold
 exactly those bytes. Kept from round skilltrees (they must still be there): overrides.json, the gun's 4 echo_shard
 rows 9018-9021, and sounds_gun.json, its 26 sound events. No file of the live pack may be missing: exit 1
-otherwise. A file that differs although the round does not name it is reported as a note.
+otherwise, apart from the 93 old single skill-tree atlases in gone.txt that the visual pass replaced with sheets.
+A file that differs although the round does not name it is reported as a note.
 """
 import hashlib
 import json
@@ -139,7 +140,15 @@ def main(live_path, new_path, expected_path, overrides_path):
             notes.append("the live %s does not parse" % spath)
     print("this round: %d of %d gun sound events in place" % (len(gun) - len(off), len(gun)))
 
-    missing_live = sorted(p for p in ln if p not in nn)
+    # the skill pages' old single atlases that PR 404 replaced with sheets (gone.txt beside this script): the build
+    # copies the skilltree folder whole, so these leave the pack on purpose; nothing names them any more
+    gone = {l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gone.txt"),
+                                     encoding="ascii") if l.strip()}
+    left_gone = sorted(p for p in gone if p in nn)
+    if left_gone:
+        notes.append("%d of the %d retired skill-tree atlases are still in the new pack, e.g. %s" % (len(left_gone), len(gone), left_gone[0]))
+    missing_live = sorted(p for p in ln if p not in nn and p not in gone)
+    print("retired on purpose: %d of %d old skill-tree atlases left the pack" % (len([p for p in gone if p in ln and p not in nn]), len(gone)))
     if missing_live:
         errors.append("%d files of the live pack are missing, e.g. %s" % (len(missing_live), ", ".join(missing_live[:5])))
     changed_round = [p for p in expected if p in ln and p in nn and ln[p].CRC != nn[p].CRC]
