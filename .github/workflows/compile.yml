@@ -32,8 +32,9 @@ jobs:
       - name: Compile SamuraiBoss
         run: mvn -B -f SamuraiBoss/pom.xml compile
 
-  # Unit tests of the modules whose tests compile. AetherionItems is left out until its test sources
-  # build again (see docs/PROJECT_STATE.md, "Known gaps").
+  # Every unit test of the root reactor (Core, Items, BossEngine, Farming, Fishing; only Items' rank/ tests stay
+  # excluded, see AetherionItems/pom.xml). Then the UI probe plugin (ci/ui-probe/src) is compiled against the Core
+  # and Items just built, so an API change that breaks it shows on every push, not only on a [probe] run.
   test:
     runs-on: ubuntu-latest
     steps:
@@ -43,10 +44,12 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-      - name: Install all modules without tests
-        run: mvn -B -Dmaven.test.skip=true install
-      - name: Test Core, Farming, Fishing
-        run: mvn -B -pl AetherionCore,AetherionFarming,AetherionFishing test
+      - name: Build and test the reactor
+        run: mvn -B verify org.apache.maven.plugins:maven-dependency-plugin:3.8.1:build-classpath -Dmdep.outputFile=target/classpath.txt
+      - name: Compile the UI probe plugin
+        run: |
+          CP="$(cat AetherionItems/target/classpath.txt):AetherionItems/target/classes:AetherionCore/target/classes"
+          javac --release 21 -nowarn -cp "$CP" -d "$RUNNER_TEMP/ui-probe" $(find ci/ui-probe/src -name '*.java')
 
   # German overlay of AetherionQuests: every line the code asks for has its German twin (no Maven needed).
   german:
