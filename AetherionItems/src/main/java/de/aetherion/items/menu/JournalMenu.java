@@ -426,6 +426,13 @@ public final class JournalMenu {
         open(player);
     }
 
+    /** Lays the bookmark on {@code home}: the next {@link #back} opens that chapter's spread. */
+    public void bookmark(Player player, Chapter home) {
+        if (player != null && home != null) {
+            bookmarks.put(player.getUniqueId(), new Bookmark(JournalPage.spread(home), System.currentTimeMillis()));
+        }
+    }
+
     private void open(Player player, Chapter chapter, Read read) {
         // a chapter without a ribbon (Market, Codex) opens the spread it is written on
         chapter = chapter == null ? Chapter.TODAY : JournalPage.spread(chapter);
@@ -510,7 +517,12 @@ public final class JournalMenu {
 
         stopPulse(player);
         // Turning a ribbon inside the open book, or taking the book out of the hotbar (or back from a sub-menu).
-        boolean turning = player.getOpenInventory().getTopInventory().getHolder() instanceof Holder;
+        Inventory before = player.getOpenInventory().getTopInventory();
+        boolean turning = before.getHolder() instanceof Holder;
+        if (before.getHolder() instanceof Holder was && was.chapter != chapter
+                && de.aetherion.core.api.PageMotion.active()) {
+            stage(player, inventory, before, JournalPage.column(chapter) >= JournalPage.column(was.chapter));
+        }
         player.openInventory(inventory);
         bookmarks.put(player.getUniqueId(), new Bookmark(chapter, System.currentTimeMillis()));
         if (fresh) {
@@ -533,6 +545,47 @@ public final class JournalMenu {
         }
         if (pulse >= 0) {
             startPulse(player, holder, inventory, pulse);
+        }
+    }
+
+    /**
+     * A ribbon turns the page ({@link de.aetherion.core.api.PageMotion}: a sheet swings over from one page to the
+     * other), and the client draws items over everything a title can draw. So the line icons follow the sheet:
+     * the page it leaves is bare until the sheet has uncovered its icon column, the page it lands on keeps its old
+     * icons (mute: no tooltip) until the sheet lies on it. Ticks: tools/journal_anim.py STAGE_TICKS.
+     */
+    private void stage(Player player, Inventory inventory, Inventory before, boolean forward) {
+        AetherionItems plugin = AetherionItems.getInstance();
+        if (plugin == null || before.getSize() != inventory.getSize()) {
+            return;
+        }
+        int leaves = forward ? 5 : 0;
+        int lands = forward ? 0 : 5;
+        Map<Integer, ItemStack> uncovered = new HashMap<>();
+        Map<Integer, ItemStack> landed = new HashMap<>();
+        ItemStack spacer = GuiIcons.spacer();
+        for (int row = 1; row <= 4; row++) {
+            uncovered.put(9 * row + leaves, inventory.getItem(9 * row + leaves));
+            landed.put(9 * row + lands, inventory.getItem(9 * row + lands));
+            inventory.setItem(9 * row + leaves, spacer.clone());
+            ItemStack old = before.getItem(9 * row + lands);
+            ItemStack mute = old == null ? spacer.clone() : old.clone();
+            ItemMeta meta = mute.getItemMeta();
+            if (meta != null) {
+                meta.setHideTooltip(true);
+                meta.setEnchantmentGlintOverride(false);
+                mute.setItemMeta(meta);
+            }
+            inventory.setItem(9 * row + lands, mute);
+        }
+        int[] ticks = JournalArt.stageTicks(forward);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> place(player, inventory, uncovered), ticks[0]);
+        Bukkit.getScheduler().runTaskLater(plugin, () -> place(player, inventory, landed), ticks[1]);
+    }
+
+    private static void place(Player player, Inventory inventory, Map<Integer, ItemStack> items) {
+        if (player.isOnline() && player.getOpenInventory().getTopInventory() == inventory) {
+            items.forEach(inventory::setItem);
         }
     }
 

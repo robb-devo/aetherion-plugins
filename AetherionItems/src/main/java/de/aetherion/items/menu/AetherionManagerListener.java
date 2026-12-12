@@ -438,7 +438,7 @@ public class AetherionManagerListener implements Listener {
             event.setCancelled(true);
 
             if (event.getRawSlot() == StatsOverviewGUI.BACK_SLOT) {
-                manager.open(player);
+                manager.back(player, de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
             }
 
             return;

@@ -175,7 +175,7 @@ public class CodexBrowser extends CodexView {
             inv.setItem(31, emptyState());
         }
 
-        inv.setItem(CodexChrome.BACK, CodexChrome.back("the Codex"));
+        inv.setItem(CodexChrome.BACK, CodexChrome.back("Codex"));
         if (page > 1) {
             inv.setItem(CodexChrome.PREV, CodexChrome.prev(page, pages));
         }

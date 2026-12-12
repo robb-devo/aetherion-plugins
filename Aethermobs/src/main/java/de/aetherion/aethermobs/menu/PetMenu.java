@@ -406,13 +406,21 @@ public class PetMenu implements Listener {
         }
 
         // Same page as the collection (ManagerChrome.PETS): 45 pockets, the tab row on small seals.
-        // With the journal on: a Codex page of the journal (the Aetherlex is a Codex line there).
+        // With the journal on: a page under Character › Pets (docs/journal/STRUCTURE.md), its region the last word.
+        String region = switch (lexiconPage) {
+            case 1 -> "Depths";
+            case 2 -> "Sky";
+            case 3 -> "Nether";
+            case 4 -> "Dungeon";
+            default -> "Lands";
+        };
         de.aetherion.core.api.JournalPage.open(
                 player,
                 inventory,
                 ChromePage.Theme.PETS,
-                de.aetherion.core.api.JournalPage.Chapter.CODEX,
-                title,
+                de.aetherion.core.api.JournalPage.Chapter.CHARACTER,
+                de.aetherion.core.api.JournalText.enabled() ? "Pets · Aetherlex · " + region : title,
+                lexiconPage,
                 ChromePage.block(ChromePage.block(new HashMap<>(), 0, 44, ChromePage.Mark.POCKET),
                         45, 53, ChromePage.Mark.BUTTON)
         );
@@ -558,11 +566,7 @@ public class PetMenu implements Listener {
 
         inventory.setItem(
                 BACK_SLOT,
-                de.aetherion.items.util.GuiIcons.icon(createActionItem(
-                        Material.ARROW,
-                        "§e§lBack",
-                        "§7Return to your collection."
-                ), de.aetherion.items.util.GuiIcons.BACK)
+                de.aetherion.items.util.ManagerNav.to("Pets")
         );
 
         // A book page like the collection: the pet on a seal, Equip and Release on seals, Back on a small one.
@@ -1214,9 +1218,12 @@ public class PetMenu implements Listener {
 
         } else {
 
+            // Back goes one level up: from the collection to Character, from the Aetherlex to the collection
             inventory.setItem(
                     MANAGER_BACK_SLOT,
-                    de.aetherion.items.util.ManagerNav.button()
+                    currentPage == StoragePage.COLLECTION
+                            ? de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.CHARACTER)
+                            : de.aetherion.items.util.ManagerNav.to("Pets")
             );
         }
 
@@ -1812,7 +1819,13 @@ public class PetMenu implements Listener {
     ) {
 
         if (slot == MANAGER_BACK_SLOT) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+            if (player.getOpenInventory().getTopInventory().getHolder() instanceof Holder open
+                    && open.kind() == Holder.Kind.AETHERLEX) {
+                open(player);
+            } else {
+                de.aetherion.items.util.ManagerNav.openManager(player,
+                        de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
+            }
             return true;
         }
 

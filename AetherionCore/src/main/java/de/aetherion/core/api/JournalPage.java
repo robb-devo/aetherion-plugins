@@ -416,13 +416,26 @@ public final class JournalPage {
     /**
      * {@link ChromePage#open} for a menu the journal leads to: while the journal is on ({@link JournalText#enabled})
      * the page is a journal sub-page of {@code chapter} with these marks, else the kit page in {@code fallback}.
-     * Fillers turn invisible and plain navigation buttons get their icons either way. The title carries glyphs only
-     * (no captions): it goes out as a legacy string like ChromePage's.
+     * Fillers turn invisible and plain navigation buttons get their icons either way. {@code label} is the way to
+     * the page from the chapter's spread ("Pets · Details"). The title is set as a legacy string, which carries the
+     * art only; {@link PageMotion} writes the way on the strip on the wire ({@link Leaf#legacy}).
      */
     public static org.bukkit.inventory.InventoryView open(org.bukkit.entity.Player player,
                                                           org.bukkit.inventory.Inventory inventory,
                                                           ChromePage.Theme fallback, Chapter chapter, String label,
                                                           Map<Integer, ChromePage.Mark> marks) {
+        return open(player, inventory, fallback, chapter, label, -1, marks);
+    }
+
+    /**
+     * {@link #open(org.bukkit.entity.Player, org.bukkit.inventory.Inventory, ChromePage.Theme, Chapter, String, Map)}
+     * for a page among neighbours: {@code order} is its place among them ({@link Leaf#order}), so a tab to the
+     * right glides in from the right.
+     */
+    public static org.bukkit.inventory.InventoryView open(org.bukkit.entity.Player player,
+                                                          org.bukkit.inventory.Inventory inventory,
+                                                          ChromePage.Theme fallback, Chapter chapter, String label,
+                                                          int order, Map<Integer, ChromePage.Mark> marks) {
         if (!JournalText.enabled() || inventory == null || inventory.getSize() % 9 != 0
                 || inventory.getType() != org.bukkit.event.inventory.InventoryType.CHEST) {
             return ChromePage.open(player, inventory, fallback, label, marks);
@@ -434,7 +447,7 @@ public final class JournalPage {
         if (view == null || view.getTopInventory() != inventory) {
             return view;
         }
-        Leaf leaf = leaf(chapter, inventory.getSize() / 9, label == null ? view.getTitle() : label);
+        Leaf leaf = leaf(chapter, inventory.getSize() / 9, label == null ? view.getTitle() : label).order(order);
         page.forEach(leaf::mark);
         ChromePage.calls(inventory).forEach(leaf::call);
         view.setTitle(leaf.legacy());

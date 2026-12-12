@@ -77,7 +77,7 @@ public class StatsOverviewGUI {
             captions.add(new BookPage.Caption(stat.slot(), amount,
                     Math.abs(value) < 0.005 ? BookPage.State.LOCKED : BookPage.State.OPEN));
         }
-        contents[BACK_SLOT] = de.aetherion.items.util.ManagerNav.button();
+        contents[BACK_SLOT] = de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
 
         Inventory inventory = Bukkit.createInventory(new Holder(), 54, de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.STATS, captions));
         inventory.setContents(contents);

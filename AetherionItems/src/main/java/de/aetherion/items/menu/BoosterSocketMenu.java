@@ -42,7 +42,8 @@ public final class BoosterSocketMenu implements Listener {
     /** A book page (ManagerChrome.ANVIL): the gear on its seal, the sockets as ledger pockets below. */
     public static final int INFO_SLOT = 0;
     public static final int GEAR_SLOT = 13;
-    public static final int CLOSE_SLOT = 49;
+    /** Back, bottom left, to the Workshop's spread (the gear returns to its owner as on Esc). */
+    public static final int BACK_SLOT = de.aetherion.items.util.ManagerNav.SLOT;
     /** Top-right of the chest. Opens the normal Minecraft anvil. */
     public static final int VANILLA_ANVIL_SLOT = 8;
 
@@ -127,8 +128,8 @@ public final class BoosterSocketMenu implements Listener {
             }
             return;
         }
-        if (slot == CLOSE_SLOT) {
-            player.closeInventory();
+        if (slot == BACK_SLOT) {
+            de.aetherion.items.util.ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.WORKSHOP);
             return;
         }
         if (slot == VANILLA_ANVIL_SLOT) {
@@ -692,7 +693,8 @@ public final class BoosterSocketMenu implements Listener {
                         "§7with Titan Bone, Titan Marrow and Heart Embers.",
                         grafts), de.aetherion.items.util.GuiIcons.SPACER));
         inventory.setItem(VANILLA_ANVIL_SLOT, vanillaAnvil(german));
-        inventory.setItem(CLOSE_SLOT, close(german));
+        inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.button(
+                de.aetherion.core.api.JournalPage.Chapter.WORKSHOP));
     }
 
     private void openVanillaAnvil(Player player) {
@@ -903,13 +905,6 @@ public final class BoosterSocketMenu implements Listener {
 
     private ItemStack pane() {
         return de.aetherion.items.util.GuiIcons.spacer();
-    }
-
-    private ItemStack close(boolean german) {
-        return de.aetherion.items.util.GuiIcons.icon(german
-                        ? named(Material.BARRIER, "§cSchließen", "§7Dein Teil kommt zurück zu dir.")
-                        : named(Material.BARRIER, "§cClose", "§7Your item returns to you."),
-                de.aetherion.items.util.GuiIcons.CLOSE);
     }
 
     private ItemStack vanillaAnvil(boolean german) {

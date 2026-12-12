@@ -262,7 +262,7 @@ public final class MarketService implements Listener {
 
     private void handleBrowse(Player player, BrowseHolder holder, int slot, ItemStack clicked) {
         if (slot == BACK_SLOT) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+            de.aetherion.items.util.ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.WORKSHOP);
             return;
         }
         if (slot == PREV_SLOT) {
@@ -762,7 +762,7 @@ public final class MarketService implements Listener {
                 other == MarketChannel.BAZAAR ? "§7Resources by the stack." : "§7Gear and tools, buyout.",
                 "§7Your listings there: §f" + countOwn(me, other) + "/" + MAX_LISTINGS
         ));
-        inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.button());
+        inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.WORKSHOP));
         // Nothing waiting: an empty seal on the page (invisible pane), the tooltip still says what goes here.
         inventory.setItem(COLLECT_SLOT, waiting > 0
                 ? button(Material.HOPPER, "§eCollect returns",

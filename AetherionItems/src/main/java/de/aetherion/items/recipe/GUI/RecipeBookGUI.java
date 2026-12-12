@@ -213,7 +213,7 @@ public class RecipeBookGUI {
 
         inventory.setItem(
                 RecipeBookLayout.BACK_SLOT,
-                de.aetherion.items.util.ManagerNav.button()
+                de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.WORKSHOP)
         );
 
         player.openInventory(inventory);

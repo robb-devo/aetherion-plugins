@@ -120,7 +120,7 @@ public class RecipeBookListener implements Listener {
 
     private void handleCategoryClick(Player player, int slot) {
         if (slot == RecipeBookLayout.BACK_SLOT) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+            de.aetherion.items.util.ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.WORKSHOP);
             return;
         }
         if (slot == RecipeBookGUI.READY_SLOT) {

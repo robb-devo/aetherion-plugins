@@ -95,11 +95,14 @@ class ManagerChromeTest {
     private static Component real(ManagerChrome.Page page) {
         return switch (page) {
             case CODEX -> ManagerChrome.title(page, List.of(
-                    new BookPage.Caption(18, "Lv 12", BookPage.State.OPEN),
-                    new BookPage.Caption(20, "Lv 3", BookPage.State.NEXT),
-                    new BookPage.Caption(22, "4.5", BookPage.State.OPEN),
-                    new BookPage.Caption(24, "3/9", BookPage.State.OPEN),
-                    new BookPage.Caption(26, "Locked", BookPage.State.LOCKED)), null, 0);
+                    new BookPage.Caption(19, "Lv 12", BookPage.State.OPEN),
+                    new BookPage.Caption(21, "Lv 3", BookPage.State.NEXT),
+                    new BookPage.Caption(23, "3/9", BookPage.State.OPEN),
+                    new BookPage.Caption(25, "4 Perks", BookPage.State.OPEN),
+                    new BookPage.Caption(38, "II", BookPage.State.OPEN),
+                    new BookPage.Caption(39, "IV", BookPage.State.OPEN),
+                    new BookPage.Caption(40, "I", BookPage.State.OPEN),
+                    new BookPage.Caption(44, "3 ready", BookPage.State.NEXT)));
             case STATS -> ManagerChrome.title(page, List.of(
                     new BookPage.Caption(0, "1,240", BookPage.State.OPEN),
                     new BookPage.Caption(2, "380", BookPage.State.OPEN),

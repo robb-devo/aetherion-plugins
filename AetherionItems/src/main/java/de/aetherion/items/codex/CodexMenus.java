@@ -29,11 +29,6 @@ public final class CodexMenus implements Listener {
         if (slot < 0 || slot >= event.getView().getTopInventory().getSize()) {
             return;
         }
-        if (slot == CodexChrome.CLOSE && view.size() == 54 && event.getCurrentItem() != null
-                && event.getCurrentItem().getType() == org.bukkit.Material.BARRIER) {
-            player.closeInventory();
-            return;
-        }
         view.click(player, slot, event.getClick());
     }
 
@@ -92,7 +87,6 @@ public final class CodexMenus implements Listener {
             case COLLECTION -> openCollection(player, null);
             case BESTIARY -> openBestiary(player, null);
             case JOURNAL -> openJournal(player);
-            case SKILLS -> openSkills(player);
             case MILESTONES -> openMilestones(player);
         }
     }
@@ -117,10 +111,17 @@ public final class CodexMenus implements Listener {
         new CodexMilestonesGUI.Holder().open(player);
     }
 
+    /**
+     * The skills, from the Milestones page's seal row: a pointer. The skills live under Character, so the bookmark
+     * goes there and Back from the skill pages walks up the real tree.
+     */
     public static void openSkills(Player player) {
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null && plugin.getSkillPages() != null) {
-            plugin.getSkillPages().open(player, de.aetherion.items.skill.tree.SkillPages.Origin.CODEX);
+            if (plugin.getManager() != null) {
+                plugin.getManager().bookmark(player, de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
+            }
+            plugin.getSkillPages().open(player, de.aetherion.items.skill.tree.SkillPages.Origin.JOURNAL);
         }
     }
 
