@@ -1,0 +1,49 @@
+{
+ "isle": "farming",
+ "world": "world",
+ "chunks": {
+  "x": [
+   -31,
+   -8
+  ],
+  "z": [
+   26,
+   48
+  ]
+ },
+ "blocks": {
+  "x": [
+   -496,
+   -113
+  ],
+  "z": [
+   416,
+   783
+  ],
+  "y": [
+   66,
+   168
+  ]
+ },
+ "regions": [
+  "r.-1.0.mca",
+  "r.-1.1.mca"
+ ],
+ "cut": 66,
+ "sections": [
+  4,
+  10
+ ],
+ "needs": {
+  "min_y": -256,
+  "height": 576,
+  "data_version": 3955
+ },
+ "solid_blocks": 2733183,
+ "blocks_sha256": "697622898ef0962ddf82ee4359ac4c169d9ce7d10877f95822d5251eb93f0429",
+ "block_entities": 5,
+ "props": 190,
+ "seats": 12,
+ "fields": 74,
+ "plants": 12521
+}
