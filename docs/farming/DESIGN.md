@@ -128,6 +128,15 @@ No vanilla work blocks as scenery (no composters, barrels, chests, furnaces).
 
 ![props](shots/props.jpg)
 
+## The plugin's places (step 5)
+
+`AetherionFarming/tools/isle/places.py` writes the config sections from the isle's marks into
+`out/config/farming-config.yml` (footprint, landing, plots, cast, bird-scare zone, the new `farm-terraces` and
+`farm-isle-scarecrows`); the README beside it lists what each section holds. Not in the jar's config yet.
+Assumptions in it: the field places are named "terrace + crop" (Goldacre Wheat, Rootsteps Potatoes ...); the big
+first-visit title only for Harvest Hall and the Mill; the old place ids that no longer exist (Mirror Pond, the
+hamlet ...) are dropped without a migration (no beta yet).
+
 ## Reserved for later (not built)
 
 - The endgame place: `glasshouse_site`, a walled empty plot beside the spring on T4.
