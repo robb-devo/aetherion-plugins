@@ -9,6 +9,7 @@ import de.aetherion.core.api.PageMotion;
 import de.aetherion.items.menu.JournalArt;
 import de.aetherion.items.util.ManagerChrome;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -47,15 +48,25 @@ final class Wire {
             installed = true;
         }
         JournalText.setEnabled(true);
-        PageMotion.configure(JournalArt.pageMotion());
+        PageMotion.Table table = JournalArt.pageMotion();
+        PageMotion.configure(table);
         PageMotion.reader(JournalArt::german);
+        // Once through everything the first page needs (fonts' widths, the art's numbers, the JSON codec): on a
+        // cold server the first page left a quarter of a second after its start tick, its unfolding already over
+        // (run 184660d3). A live server is as cold only for the first Journal after a restart.
+        Component today = page("wire_book_opens", Component.empty());
+        Component workshop = page("wire_turn_forward", Component.empty());
+        for (Component warm : new Component[] {PageMotion.preview(today, null, 0, table),
+                PageMotion.preview(workshop, today, 0, table)}) {
+            GsonComponentSerializer.gson().deserialize(GsonComponentSerializer.gson().serialize(warm));
+        }
     }
 
     /** The page of the walk's step {@code name} ("move_wire_turn_forward"), or {@code fallback} for a name not known. */
     static Component page(String name, Component fallback) {
         String step = name.substring(name.indexOf("wire_") + 5);
         return switch (step) {
-            case "book_opens" -> spread(Chapter.TODAY, "Today", 9,
+            case "book_opens", "shut_and_book_opens" -> spread(Chapter.TODAY, "Today", 9,
                     new String[] {"Otto's second order", "!Turn in 2", "!Mining: Kalle's shaft"},
                     new String[] {"Path 3/9", "Level 14"});
             case "turn_forward", "fold_to_workshop" -> spread(Chapter.WORKSHOP, "Workshop", -1,

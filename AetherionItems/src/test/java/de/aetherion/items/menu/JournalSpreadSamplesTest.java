@@ -290,7 +290,7 @@ class JournalSpreadSamplesTest {
                 Object[][] steps = {{"book_opens", 6, today}, {"turn_forward", 6, workshop}, {"unfold_shop", 5, shop},
                         {"unfold_boosts", 5, boosts}, {"glide_to_materials", 5, materials}, {"fold_to_shop", 5, shop},
                         {"fold_to_workshop", 6, workshop}, {"turn_backward", 6, character},
-                        {"same_page_again", 6, character}};
+                        {"same_page_again", 6, character}, {"shut_and_book_opens", 6, today}};
                 for (Object[] step : steps) {
                     walk.add("move_wire_" + step[0] + " " + step[1] + " \t"
                             + GsonComponentSerializer.gson().serialize((Component) step[2]));
