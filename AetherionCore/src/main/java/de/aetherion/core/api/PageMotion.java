@@ -118,6 +118,7 @@ public final class PageMotion implements Listener {
     public static void install(JavaPlugin plugin) {
         Net.install(plugin);
         Bukkit.getPluginManager().registerEvents(new PageMotion(), plugin);
+        plugin.getLogger().info("Page motion on: book pages fade their new lines in (shallow packet clones).");
     }
 
     @EventHandler
