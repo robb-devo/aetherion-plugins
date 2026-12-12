@@ -1,0 +1,2 @@
+assets/aetherion/textures/font/carrier/scroll_3.png
+assets/aetherion/textures/font/carrier/scroll_strip.png
