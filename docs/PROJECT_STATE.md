@@ -5547,7 +5547,13 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
   pages.
 - **Kick guard**: `PageMotion` still rewrites OPEN_WINDOW on a `shallowClone()`; `PacketCloneGuardTest` and
   `PageMotionTest` unchanged and green, `JournalMotionTest` (Core) covers the changes, the token, the way and the
-  lift.
+  lift. Seen in the 1.21.1 client on the real wire (ui-probe run of `f95b1090`, ProtocolLib 5.4.0): the book
+  opens, turns both ways, unfolds, glides, folds, no kick. A page whose token is not known (drawn by another JVM)
+  only gets the old soft fade; the first Journal after a cold start may stand there at once.
+- **Long names**: a line too long for its page breaks at a space, at its own hyphen, at a named break
+  (`JournalPage.breaks`, set by `JournalDe`: Weg-weiser, Boden-pfeile, Haupt-insel) or where a syllable starts
+  (`JournalLineBreakTest`). The talk log is "Dialoge" in German. A sub-page's tail wears the silk of its
+  chapter's ribbon.
 - **Checks**: `mvn -pl AetherionCore test`, `mvn -pl AetherionItems test`; previews as in the HANDOFF with
   `-Djournal.samples`, `-Djournal.spreads`, `-Djournal.motion` and `render_title.py <file> <dir> <jar> [seconds,...]`
   (a list of seconds renders the frames of a move); the ui-probe gallery opens every spread (EN/DE), every sub-page

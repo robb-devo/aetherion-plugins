@@ -97,7 +97,8 @@ at once, complete.
 Every page below was opened in the real 1.21.1 client by the ui-probe (branch `claude/journal-motion`, runs of
 2026-12-12): the seven spreads EN/DE, Shop and its three shelves, Bazaar, Auction House, List item, Confirm, the four
 kinds of Recipes pages, Anvil, Codex, Collection, Bestiary, an entry of each, Bosses, Chronicle, Milestones, Stats,
-Storage, Loadouts, Pets, Aetherlex, a pet's page, Teleports. Not in a client yet: the pages with their real item
+Storage, Loadouts, Pets, Aetherlex, a pet's page, Teleports; every kind of move, and the walk through the book on
+the real wire (Core's `PageMotion` with ProtocolLib, run of `f95b1090`: no kick). Not in a client yet: the pages with their real item
 icons and tooltips, and the icons' staging on a page turn (that needs a server with the plugins loaded).
 
 With `journal.enabled: false` (the old Nether Star Manager) the Codex's new slots no longer match the old overlays;
