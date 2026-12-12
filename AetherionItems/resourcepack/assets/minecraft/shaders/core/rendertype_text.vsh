@@ -263,7 +263,9 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
 // The skill pages (de.aetherion.items.skill.tree) fill the whole window, the player's inventory area included, and
 // vanilla draws its "Inventory" label after the title, over the page. Every glyph of a page has one of these colours
 // (no other text uses them); main() lifts such a glyph of a GUI title (orthographic, pose z 0) one unit towards the
-// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. Other menus keep it.
+// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. The book kit's pages
+// (Journal, its sub-menus, the DEV menu) go out in the same colours (de.aetherion.core.api.PageMotion.lifted) and
+// hide the label behind their frame the same way. Plain menus keep it.
 bool aetherion_page(vec4 col) {
     ivec3 c = ivec3(round(col.rgb * 255.0));
     return c == ivec3(59, 42, 27) ||

@@ -31,7 +31,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * <li>lets the lines and captions that are <b>new</b> on the page fade in (ink that was already on the page the
  * player came from stays as it is, so a page that only redraws, or opens again after a click, does not flicker;
  * after the player closed the book everything is new again), and</li>
- * <li>lets the call ring (what a lesson wants clicked) breathe.</li>
+ * <li>lets the call ring (what a lesson wants clicked) breathe, and</li>
+ * <li>keeps vanilla's "Inventory" label behind the page: every colour of the title becomes its page colour (the same
+ * to the eye, one bit off), which the text shader draws one unit nearer, the way the skill pages do it.</li>
  * </ul>
  * It only recolours: a glyph whose colour carries a role and the game tick is faded by the pack's text shader
  * ({@code AetherionItems/tools/tree_anim.py}, the skill pages' transitions). Advances, fonts and texts stay, so the
@@ -50,8 +52,14 @@ public final class PageMotion implements Listener {
      * @param ticks  the clock's length in game ticks
      * @param fadeIn the role "fades in, drawn in this ink" by the ink's RGB as the Journal writes it
      * @param pulse  the role "breathes, in the art's own colours"
+     * @param lift   the page colour of every colour a kit page is drawn in (white for its art, the inks), by RGB;
+     *               empty: the label stays where vanilla draws it
      */
-    public record Table(int[] reds, int ticks, Map<Integer, Integer> fadeIn, int pulse) {
+    public record Table(int[] reds, int ticks, Map<Integer, Integer> fadeIn, int pulse, Map<Integer, Integer> lift) {
+
+        public Table(int[] reds, int ticks, Map<Integer, Integer> fadeIn, int pulse) {
+            this(reds, ticks, fadeIn, pulse, Map.of());
+        }
 
         /** The colour of a glyph with {@code role} on a page sent at game tick {@code tick}. */
         TextColor mark(int role, long tick) {
@@ -69,8 +77,11 @@ public final class PageMotion implements Listener {
         }
     }
 
-    /** A title as it goes out: what is on the page now, and whether anything on it moves. */
-    record Marked(Component title, Set<String> shown, boolean moved) {
+    /**
+     * A title as it goes out: what is on the page now, whether anything on it moves, and the same page with nothing
+     * moving ({@code still}, sent once the motion is over).
+     */
+    record Marked(Component title, Set<String> shown, boolean moved, Component still) {
     }
 
     /** A page that moved is sent again after this long: the shader's clock wraps after {@link Table#ticks}. */
@@ -79,6 +90,7 @@ public final class PageMotion implements Listener {
     static final long PULSE_HEAD = 20L;
 
     private static final Key SKILL_FONT = Key.key("aetherion", "skilltree");
+    private static final Key DEFAULT_FONT = Key.key("minecraft", "default");
     /** The kit's call rings: six container rows, three inventory rows and the hotbar (gen_journal_art.py CALL). */
     private static final int CALL_FIRST = 0xE4C0;
     private static final int CALL_LAST = 0xE4C9;
@@ -136,14 +148,32 @@ public final class PageMotion implements Listener {
      */
     static Marked mark(Component title, Set<String> shownBefore, long tick, Table numbers) {
         if (title == null || numbers == null) {
-            return new Marked(title, Set.of(), false);
+            return new Marked(title, Set.of(), false, title);
         }
         Pass pass = new Pass(numbers, shownBefore == null ? Set.of() : shownBefore, tick);
         Component out = pass.walk(title, null, null);
         if (pass.foreign) {
-            return new Marked(title, Set.of(), false);
+            return new Marked(title, Set.of(), false, title);
         }
-        return new Marked(pass.moved ? out : title, Set.copyOf(pass.shown), pass.moved);
+        Component still = lifted(title, numbers);
+        if (still == title) {
+            return new Marked(pass.moved ? out : title, Set.copyOf(pass.shown), pass.moved, title);
+        }
+        return new Marked(pass.moved ? lifted(out, numbers) : still, Set.copyOf(pass.shown), pass.moved, still);
+    }
+
+    /**
+     * {@code title} in page colours, so the text shader draws it in front of vanilla's "Inventory" label; the same
+     * instance when it is not a page of the kit or holds a colour without a page colour (then nothing may be lifted:
+     * what stays behind would be covered by what comes forward).
+     */
+    public static Component lifted(Component title, Table numbers) {
+        if (title == null || numbers == null || numbers.lift().isEmpty()) {
+            return title;
+        }
+        Lift lift = new Lift(numbers);
+        Component out = lift.walk(title, null, null);
+        return lift.kit && !lift.foreign ? out : title;
     }
 
     /**
@@ -162,6 +192,47 @@ public final class PageMotion implements Listener {
 
     private static boolean call(char ch) {
         return ch >= CALL_FIRST && ch <= CALL_LAST;
+    }
+
+    /** One walk of {@link #lifted}. */
+    private static final class Lift {
+        final Table numbers;
+        /** The kit's art is on the page: a glyph of the private use area, drawn white in the default font. */
+        boolean kit;
+        /** Something on the page cannot come forward. */
+        boolean foreign;
+
+        Lift(Table numbers) {
+            this.numbers = numbers;
+        }
+
+        Component walk(Component node, TextColor colourAbove, Key fontAbove) {
+            TextColor own = node.color();
+            TextColor colour = own != null ? own : colourAbove;
+            Key font = node.font() != null ? node.font() : fontAbove;
+            boolean moving = colour != null && numbers.marked(colour);     // the shader lifts what it moves
+            Integer page = colour == null ? null : numbers.lift().get(colour.value());
+            if (SKILL_FONT.equals(font)) {
+                foreign = true;
+                return node;
+            }
+            if (node instanceof TextComponent text) {
+                String content = text.content();
+                if (!content.isEmpty()) {
+                    foreign |= !moving && page == null;
+                    kit |= colour != null && colour.value() == WHITE && (font == null || DEFAULT_FONT.equals(font))
+                            && content.chars().anyMatch(ch -> ch >= 0xE000 && ch <= 0xF8FF);
+                }
+            } else {
+                foreign = true;     // a translation, a keybind, a score: not the kit's
+            }
+            List<Component> children = new ArrayList<>(node.children().size());
+            for (Component child : node.children()) {
+                children.add(walk(child, colour, font));
+            }
+            Component out = node.children().isEmpty() ? node : node.children(children);
+            return own != null && !moving && page != null ? out.color(TextColor.color(page)) : out;
+        }
     }
 
     private static final class Pass {
@@ -291,14 +362,19 @@ public final class PageMotion implements Listener {
                         // name and sets its page a moment later): what was shown before still counts
                         state.shown = marked.shown();
                     }
-                    if (!marked.moved()) {
-                        return;
+                    if (marked.title() == title) {
+                        return;     // not a page of the kit, or nothing to do on it
                     }
-                    original = packet.deepClone();
                     com.comphenix.protocol.events.PacketContainer out = packet.deepClone();
                     out.getChatComponents().write(0, com.comphenix.protocol.wrappers.WrappedChatComponent.fromJson(
                             GsonComponentSerializer.gson().serialize(marked.title())));
                     event.setPacket(out);
+                    if (!marked.moved()) {
+                        return;
+                    }
+                    original = packet.deepClone();
+                    original.getChatComponents().write(0, com.comphenix.protocol.wrappers.WrappedChatComponent.fromJson(
+                            GsonComponentSerializer.gson().serialize(marked.still())));
                 }
                 // before the shader's clock comes round: the page once more, now with nothing new on it
                 Bukkit.getScheduler().runTaskLater(plugin, () -> settle(player, state, serial, original),

@@ -49,7 +49,9 @@ class JournalSpreadSamplesTest {
             }
             layout.append(row == 0 ? "" : "/").append(row == 5 ? "B........" : word);
         }
-        return name + " 6 " + layout + "\t" + GsonComponentSerializer.gson().serialize(title);
+        // as it goes out: PageMotion puts every page of the kit into page colours (the label lift)
+        return name + " 6 " + layout + "\t" + GsonComponentSerializer.gson().serialize(
+                de.aetherion.core.api.PageMotion.lifted(title, de.aetherion.items.skill.tree.SkillArt.pageMotion()));
     }
 
     @Test

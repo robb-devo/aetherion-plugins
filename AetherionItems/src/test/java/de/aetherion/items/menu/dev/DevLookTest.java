@@ -25,7 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The DEV menu's look ({@link DevLook}): what sits under a slot, and that a page's written lines reach the client in
  * their row fonts. With -Ddev.samples=&lt;file&gt; the pages are written for tools/render_title.py and the client
- * probe: the slots are those the page classes fill (dashboard, a hub, shelves, the isle pages, the Booster Lab).
+ * probe: every hub with its real lines, and the slots the other page classes fill (shelves, the isle pages, the
+ * Booster Lab, a confirm page).
  */
 class DevLookTest {
 
@@ -125,9 +126,9 @@ class DevLookTest {
     private static String sample(String name, ChromePage.Theme theme, String plate, List<Integer> filled,
                                  DevLook.Sheet sheet) {
         Component title = DevLook.title(theme, plate, DevLook.marks(filled, sheet), sheet);
-        if (name.startsWith("move_")) {
-            title = PageMotion.preview(title, null, 0, SkillArt.pageMotion());
-        }
+        // as it goes out: PageMotion fades in what is new and puts the page into page colours (the label lift)
+        title = name.startsWith("move_") ? PageMotion.preview(title, null, 0, SkillArt.pageMotion())
+                : PageMotion.lifted(title, SkillArt.pageMotion());
         return name + " 6 \t" + GsonComponentSerializer.gson().serialize(title);
     }
 
@@ -139,12 +140,20 @@ class DevLookTest {
         }
         List<String> pages = new ArrayList<>();
         int[] pins = {46, 47, 48};
-        DevLook.Sheet dash = lines("Items", "Player", "Bosses", "World", "Server",
-                "Skills", "All bosses", "Teleports", "Test arena", "Kits");
-        pages.add(sample("dev_dashboard", DevTheme.Cat.DASH.theme, "DEV", lineSlots(dash, NAV, pins), dash));
-        DevLook.Sheet items = lines("Weapons", "Armour", "Skill gear", "Tools", "Boosters",
-                "Charms", "Resources", "Keys & Vials", "Blueprints", "Lore");
-        pages.add(sample("dev_items", DevTheme.Cat.ITEMS.theme, "DEV · ITEMS", lineSlots(items, NAV), items));
+        // every hub as it is: its real lines (DevHubs), so the client shows whether each name sits well on its line
+        DevLook.Sheet dash = null;
+        for (DevMenu.Page hub : DevHubs.HUBS) {
+            DevLook.Sheet sheet = new DevLook.Sheet();
+            for (DevHubs.Line line : DevHubs.lines(hub)) {
+                sheet.line(DevLook.LINES[line.line()], line.label());
+            }
+            boolean root = hub == DevMenu.Page.ROOT;
+            if (root) {
+                dash = sheet;
+            }
+            pages.add(sample("dev_hub_" + hub.name().toLowerCase(java.util.Locale.ROOT), DevTheme.info(hub).cat().theme,
+                    DevTheme.plate(hub, null), lineSlots(sheet, NAV, root ? pins : new int[0]), sheet));
+        }
         DevLook.Sheet shelf = new DevLook.Sheet();
         shelf.pockets = true;
         pages.add(sample("dev_shelf_long", DevTheme.Cat.ITEMS.theme, "DEV · SWORDS",
@@ -152,9 +161,6 @@ class DevLookTest {
         int[] few = {DevLook.SHELF[0], DevLook.SHELF[1], DevLook.SHELF[2], DevLook.SHELF[3], DevLook.SHELF[4]};
         pages.add(sample("dev_shelf_short", DevTheme.Cat.DASH.theme, "DEV · KITS", slots(few, NAV),
                 new DevLook.Sheet()));
-        DevLook.Sheet arena = lines("Go to arena", "Leave", "Rebuild pad", "Test mobs", null,
-                "All bosses", "Prototypes", "Kill bosses", "Clear mobs");
-        pages.add(sample("dev_test_arena", DevTheme.Cat.BOSSES.theme, "DEV · TEST ARENA", lineSlots(arena, NAV), arena));
         pages.add(sample("dev_mine_isle", DevTheme.Cat.WORLD.theme, "DEV · MINING ISLE",
                 slots(new int[]{4}, range(10, 16), range(19, 24), range(28, 34), NAV), new DevLook.Sheet()));
         pages.add(sample("dev_mine_events", DevTheme.Cat.WORLD.theme, "DEV · MINE EVENTS",

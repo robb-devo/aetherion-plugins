@@ -5373,8 +5373,11 @@ the T2 list twice, the Ashen Katana with a page of its own), logical, clean, a b
 - Every reply is a HUD note (`DevSay`), never chat; buttons that run a staff command keep that command's reply.
 - **Look** (`DevLook`, the visual layer for the look pass): every page is a Journal sub-page (`JournalPage.leaf`,
   category theme, plate "DEV · WEAPONS"); index pages are journal lines (icon + name written beside it), shelves use
-  columns 1-3 and 5-7 (the spine stays free), row 5 is navigation. The isle pages (`Farm/Fish/MineIsleDevPages`)
-  still use their own 7-column layout.
+  columns 1-3 and 5-7 (the spine stays free), row 5 is navigation. Visual pass 2026-12-12 (branch
+  `claude/skilltree-visual`, seen in the real client): the title goes out as a component (as a legacy string the
+  written lines lost their fonts), the isle pages (`Farm/Fish/MineIsleDevPages`) are ledgers like the Journal's
+  Codex pages (head seal, one block of pockets), the Booster Lab has its well on a seal and no glass. What sits
+  under a slot is decided in `DevLook.marks` (`DevLookTest`).
 - **Test** `DevMenuStructureTest` (in the default suite): every page leads back to the dashboard, every hub lists all
   its pages, nothing is listed twice, every name fits its journal line, every reset asks first.
 
@@ -5419,7 +5422,11 @@ then one live round together with the DEV menu (PR #398, which this branch sits 
   in, list -> tree, tree -> list, node learned); newer clients see the last frame at once. Tooltips everywhere are
   ink + brass (`tools/gen_tooltip.py`: block `aetherion-tooltip` in `rendertype_gui.vsh` for 1.21.1, sprites
   `gui/sprites/tooltip/` for newer clients, copied by `build_served_pack.py`). A lesson's target row or node wears
-  the Journal's call ring. Details and what the client taught: `docs/skilltree/HANDOFF.md`, "The visual pass, state".
+  the Journal's call ring. The Journal and its sub-menus wear the same seals (`gen_gui_chrome.draw_seal`), and
+  `de.aetherion.core.api.PageMotion` (ProtocolLib, configured by Items with `SkillArt.pageMotion()`) lets new
+  lines of any kit page fade in and the call ring breathe, and hides vanilla's "Inventory" label behind every kit
+  page (page colours, as on the skill pages). Details, open points and what the client taught:
+  `docs/skilltree/HANDOFF.md`, "The visual pass, state".
 - **Gone**: talent slots and presets, `SkillMenu`, `SkillOverviewGUI`, `SkillPresetsGUI`, `SkillFlavor`,
   `TalentUnlocks`, the old talent effects (Steady Line, Tall Tales, Tide Reader, ...). Old talent data drops out of
   `skills.yml` on the next save (pre-beta: no migration).

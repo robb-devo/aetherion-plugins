@@ -180,6 +180,49 @@ class PageMotionTest {
         assertFalse(PageMotion.mark(page("x", -1), Set.of(), 5, null).moved());
     }
 
+    private static final PageMotion.Table LIFTING = new PageMotion.Table(TABLE.reds(), TABLE.ticks(), TABLE.fadeIn(),
+            TABLE.pulse(), Map.of(0xFFFFFF, 0xFFFFFE, INK, INK ^ 1, AMBER, AMBER ^ 1));
+
+    @Test
+    void aKitPageComesForwardInPageColours() {
+        Component title = page("2 hand-ins ready", 14);
+        Component still = PageMotion.lifted(title, LIFTING);
+        assertEquals(plain(title), plain(still), "only colours change");
+        for (Piece piece : pieces(still)) {
+            assertTrue(Set.of(0xFFFFFE, INK ^ 1, AMBER ^ 1).contains(piece.colour().value()),
+                    piece.text() + " in " + piece.colour());
+        }
+        // a page that moves: what moves keeps its marker (the shader lifts that itself), the rest is lifted
+        PageMotion.Marked marked = PageMotion.mark(title, Set.of(), 100, LIFTING);
+        assertTrue(marked.moved());
+        assertEquals(still, marked.still());
+        for (Piece piece : pieces(marked.title())) {
+            assertTrue(decode(piece.colour()) != null || LIFTING.lift().containsValue(piece.colour().value()),
+                    piece.text() + " in " + piece.colour());
+        }
+        // and one that does not move goes out lifted all the same
+        PageMotion.Marked again = PageMotion.mark(title, marked.shown(), 140, LIFTING);
+        assertEquals(PageMotion.lifted(page("2 hand-ins ready", -1), LIFTING),
+                PageMotion.mark(page("2 hand-ins ready", -1), marked.shown(), 140, LIFTING).title());
+        assertTrue(again.moved(), "the call ring breathes");
+    }
+
+    @Test
+    void nothingIsLiftedWhereSomethingWouldStayBehind() {
+        Component chest = Component.text("Large Chest", NamedTextColor.DARK_GRAY);
+        assertSame(chest, PageMotion.lifted(chest, LIFTING));
+        Component white = Component.text("Shop", NamedTextColor.WHITE);     // no art of the kit on it
+        assertSame(white, PageMotion.lifted(white, LIFTING));
+        Component mixed = page("x", -1).append(Component.text("12 coins", NamedTextColor.GOLD));
+        assertSame(mixed, PageMotion.lifted(mixed, LIFTING), "gold has no page colour: it would vanish behind the page");
+        Component bare = page("x", -1).append(Component.text("12 coins"));
+        assertSame(bare, PageMotion.lifted(bare, LIFTING), "vanilla's own title colour has none either");
+        assertSame(mixed, PageMotion.mark(mixed, Set.of(), 5, LIFTING).still());
+        assertSame(page("x", -1).getClass(), PageMotion.lifted(page("x", -1), TABLE).getClass());
+        Component kit = page("x", -1);
+        assertSame(kit, PageMotion.lifted(kit, TABLE), "a table without page colours lifts nothing");
+    }
+
     @Test
     void wordsUnderAnInkedParentKeepTheirOwnFate() {
         Key font = Key.key("aetherion", "mgr_caption_1");

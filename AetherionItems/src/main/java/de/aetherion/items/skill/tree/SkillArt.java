@@ -356,20 +356,28 @@ public final class SkillArt {
 
     /**
      * The text shader's numbers for the Journal's own pages ({@link de.aetherion.core.api.PageMotion}): which role
-     * lets a line in each of the Journal's inks fade in, and which lets the call ring breathe.
+     * lets a line in each of the Journal's inks fade in, which lets the call ring breathe, and the page colour of
+     * each colour a kit page is drawn in (the label lift).
      */
     public static de.aetherion.core.api.PageMotion.Table pageMotion() {
         Map<Integer, Integer> fadeIn = new HashMap<>();
+        Map<Integer, Integer> lift = new HashMap<>();
         JsonObject inks = ART.anim.getAsJsonObject("tint_colours");
         for (Map.Entry<String, Integer> tint : ART.tints.entrySet()) {
             TextColor ink = TextColor.fromHexString(inks.get(tint.getKey()).getAsString());
-            if (ink == null || "art".equals(tint.getKey())) {
+            if (ink == null) {
                 continue;
             }
-            fadeIn.put(ink.value(), ART.motion("in") * ART.tintSlots + tint.getValue());
+            TextColor page = ART.colours.get(tint.getKey());
+            if (page != null) {
+                lift.put(ink.value(), page.value());
+            }
+            if (!"art".equals(tint.getKey())) {
+                fadeIn.put(ink.value(), ART.motion("in") * ART.tintSlots + tint.getValue());
+            }
         }
         return new de.aetherion.core.api.PageMotion.Table(ART.reds.clone(), ART.ticks, Map.copyOf(fadeIn),
-                ART.motion("pulse") * ART.tintSlots + ART.tints.get("art"));
+                ART.motion("pulse") * ART.tintSlots + ART.tints.get("art"), Map.copyOf(lift));
     }
 
     // ------------------------------------------------------------------------------------------------ pages
