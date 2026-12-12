@@ -404,11 +404,17 @@ public final class MarketService implements Listener {
         openPrice(player, target, listed);
     }
 
+    /** The market page a channel's sub-pages hang under (the way on the strip: "Workshop › Bazaar › Confirm"). */
+    private static String home(MarketChannel channel) {
+        return channel == MarketChannel.BAZAAR ? "Bazaar" : "Auction House";
+    }
+
     private void openPrice(Player player, MarketChannel channel, ItemStack listed) {
         Inventory inventory = Bukkit.createInventory(
                 new PriceHolder(channel, listed),
                 9,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.MARKET_LIST)
+                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.MARKET_LIST, null,
+                        home(channel) + " · List item")
         );
         long base = values.valueOf(listed);
         String what = "§f" + listed.getAmount() + "× " + displayName(listed);
@@ -509,7 +515,8 @@ public final class MarketService implements Listener {
     private void openConfirm(Player player, MarketChannel channel, int page, boolean mine, MarketListing listing,
                              boolean reclaim) {
         Inventory inventory = Bukkit.createInventory(new ConfirmHolder(channel, page, mine, listing.id(), reclaim), 27,
-                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.MARKET_CONFIRM));
+                de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.MARKET_CONFIRM, null,
+                        home(channel) + " · Confirm"));
         ItemStack pane = GuiIcons.spacer();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, pane.clone());

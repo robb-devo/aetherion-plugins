@@ -275,7 +275,9 @@ bool aetherion_page(vec4 col) {
         c == ivec3(168, 89, 11) ||
         c == ivec3(180, 164, 133) ||
         c == ivec3(220, 208, 185) ||
-        c == ivec3(255, 255, 254);
+        c == ivec3(255, 255, 254) ||
+        c == ivec3(180, 150, 109) ||
+        c == ivec3(246, 227, 181);
 }
 // aetherion-pages:end
 
@@ -287,6 +289,149 @@ bool aetherion_page(vec4 col) {
 // sent, N % 24000. It is faded, moved or wiped as its role says (tree_anim.py) at t seconds after that tick.
 // Roles below 56 are a motion and a tint (role = motion * 8 + tint): the glyph is drawn in that page colour.
 // Container-relative coordinates assume the 6-row chest (176 x 222) the pages are drawn on.
+// A glyph whose red is none of these is handed to the Journal's function (tools/journal_anim.py), which follows.
+// The Journal's page motion (tools/journal_anim.py): the book's spreads and every sub-page of the kit. Same idea as
+// the skill pages' transitions below, with its own reds
+// 145, 147, 149, 151, 152, 161, 163, 165, 171, 172, 173, 174, 177, 183, 188, 189, 193, 195, 202, 203, 206, 209, 211, 213, 218, 219, 223, 227, 233, 234, 239, 241
+// role = N / 24000; roles below 84 are a motion and a tint (role = motion * 7 + tint).
+// Motions: 0 fades in, 1 fades out, 2 unfolds from the spine, 3 shows from the outer edges inwards, 4 / 5 glide in
+// from the right / the left, 6 / 7 are written where the turning sheet has passed (forward / backward), 8 / 9 stay
+// until it lands on them, 10 / 11 ride the sheet; roles 84 / 85 are the sheet itself, hinged at the spine.
+int aj_index(int r) {
+    if (r == 145) return 0;
+    if (r == 147) return 1;
+    if (r == 149) return 2;
+    if (r >= 151 && r <= 152) return r - 148;
+    if (r == 161) return 5;
+    if (r == 163) return 6;
+    if (r == 165) return 7;
+    if (r >= 171 && r <= 174) return r - 163;
+    if (r == 177) return 12;
+    if (r == 183) return 13;
+    if (r >= 188 && r <= 189) return r - 174;
+    if (r == 193) return 16;
+    if (r == 195) return 17;
+    if (r >= 202 && r <= 203) return r - 184;
+    if (r == 206) return 20;
+    if (r == 209) return 21;
+    if (r == 211) return 22;
+    if (r == 213) return 23;
+    if (r >= 218 && r <= 219) return r - 194;
+    if (r == 223) return 26;
+    if (r == 227) return 27;
+    if (r >= 233 && r <= 234) return r - 205;
+    if (r == 239) return 30;
+    if (r == 241) return 31;
+    return -1;
+}
+
+const vec3 AJ_TINT[7] = vec3[](
+    vec3(1.0000, 1.0000, 1.0000),
+    vec3(0.2314, 0.1647, 0.1020),
+    vec3(0.6588, 0.3490, 0.0392),
+    vec3(0.6118, 0.5451, 0.4314),
+    vec3(0.5569, 0.1686, 0.1686),
+    vec3(0.7059, 0.5882, 0.4235),
+    vec3(0.9647, 0.8902, 0.7059)
+);
+
+float aj_span(float t, float a, float b) {
+    return clamp((t - a) / (b - a), 0.0, 1.0);
+}
+
+float aj_ease_out(float x) {
+    return 1.0 - pow(1.0 - clamp(x, 0.0, 1.0), 3.0);
+}
+
+float aj_ease_io(float x) {
+    x = clamp(x, 0.0, 1.0);
+    return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) * 0.5;
+}
+
+// Called by aetherion_anim for a GUI title glyph (orthographic, pose z 0) whose red is not a skill red. wipe as there.
+bool aetherion_journal(inout vec3 pos, inout vec4 col, inout float wipe) {
+    ivec3 c = ivec3(round(col.rgb * 255.0));
+    int index = aj_index(c.r);
+    if (index < 0) {
+        return false;
+    }
+    int n = index * 65536 + c.g * 256 + c.b;
+    int role = n / 24000;
+    if (role >= 86) {
+        return false;
+    }
+#ifdef AE_ANIM_STILL
+    float t = 60.0;
+#else
+    float start = float(n - role * 24000);
+    float elapsed = mod(GameTime * 24000.0 - start + 24000.0, 24000.0);
+    float t = elapsed > 24000.0 - 40.0 ? 0.0 : elapsed / 20.0;
+    pos.z += 1.0;
+#endif
+    float guiW = floor(2.0 / ProjMat[0][0] + 0.5);
+    float left = floor((guiW - 176.0) * 0.5);
+    float x = pos.x - left;
+    int corner = gl_VertexID % 4;
+    float alpha = 1.0;
+    if (role < 84) {
+        int motion = role / 7;
+        col.rgb = AJ_TINT[min(role - motion * 7, 7 - 1)];
+        if (motion == 0) {
+            alpha = aj_ease_out(aj_span(t, 0.0200, 0.1600));
+        } else if (motion == 1) {
+            alpha = 1.0 - aj_ease_out(aj_span(t, 0.0000, 0.1200));
+        } else if (motion >= 10) {
+            float cs = cos(3.14159265 * aj_ease_io(aj_span(t, 0.0200, 0.4000)));
+            if (((x > 88.0000) == (motion == 10)) != (cs >= 0.0)) {
+                alpha = 0.0;                                           // the sheet shows its other side
+            } else {
+                pos.x = left + 88.0000 + (x - 88.0000) * abs(cs);
+            }
+        } else if (motion == 2) {
+#ifndef AE_ANIM_STILL
+            wipe = (-12.0000 + 116.0000 * aj_ease_out(aj_span(t, 0.0200, 0.2600)) - abs(x - 88.0000)) / 12.0000;
+#endif
+        } else if (motion == 3) {
+#ifndef AE_ANIM_STILL
+            wipe = (abs(x - 88.0000) - 104.0000 + 116.0000 * aj_ease_out(aj_span(t, 0.0200, 0.2400))) / 12.0000;
+#endif
+        } else if (motion == 4 || motion == 5) {
+            float e = aj_ease_out(aj_span(t, 0.0200, 0.2000));
+            alpha = e;
+            pos.x += (motion == 4 ? 12.0000 : -12.0000) * (1.0 - e);
+        } else {
+            bool forward = motion == 6 || motion == 8;
+            bool fresh = motion <= 7;
+            if (!fresh && t >= 0.4000) {
+                alpha = 0.0;
+            }
+#ifndef AE_ANIM_STILL
+            float cs = cos(3.14159265 * aj_ease_io(aj_span(t, 0.0200, 0.4000)));
+            float edge = forward ? 88.0000 + 86.0000 * cs : 88.0000 - 86.0000 * cs;
+            wipe = (fresh == forward ? x - edge : edge - x) / 5.0000 + 3.0000 * aj_span(t, 0.4000 - 0.04, 0.4000);
+#endif
+        }
+    } else {
+        // the turning sheet: its quad is drawn between the spine and its free edge; corners 0, 1 are its left edge
+        float cs = cos(3.14159265 * aj_ease_io(aj_span(t, 0.0200, 0.4000)));
+        float sn = sqrt(max(0.0, 1.0 - cs * cs));
+        bool rightCorner = corner >= 2;
+        bool lowCorner = corner == 1 || corner == 2;
+        bool onRight = (role == 84) == (cs >= 0.0);          // which page it stands over
+        float reach = 84.0000 * abs(cs);
+        float xl = onRight ? 88.0000 : 88.0000 - reach;
+        float xr = onRight ? 88.0000 + reach : 88.0000;
+        pos.x = left + (rightCorner ? xr : xl);
+        if (rightCorner == onRight) {
+            pos.y += (lowCorner ? 3.0000 : -3.0000) * sn;          // the free edge stands nearer: it is taller
+        }
+        col.rgb *= 1.0 - 0.2000 * sn;
+        alpha = 1.0 - aj_span(t, 0.3700, 0.4300);
+    }
+    col.a *= alpha;
+    return alpha <= 0.0;
+}
+
 int ae_index(int r) {
     if (r >= 65 && r <= 68) return r - 65;
     if (r == 71) return 4;
@@ -347,7 +492,7 @@ bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
     ivec3 c = ivec3(round(col.rgb * 255.0));
     int index = ae_index(c.r);
     if (index < 0) {
-        return false;
+        return aetherion_journal(pos, col, wipe);
     }
     int n = index * 65536 + c.g * 256 + c.b;
     int role = n / 24000;

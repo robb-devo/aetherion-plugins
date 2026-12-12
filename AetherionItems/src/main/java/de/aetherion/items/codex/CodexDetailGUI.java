@@ -58,10 +58,10 @@ public final class CodexDetailGUI {
             }
             if (card.ledger() == CodexBook.Ledger.COLLECTION) {
                 return de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.COLLECTION_ENTRY, null,
-                        "Collection · " + card.name());
+                        "Codex · Collection · " + card.name());
             }
             return card.ledger() == CodexBook.Ledger.BESTIARY
-                    ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.BESTIARY_ENTRY, null, "Bestiary · " + card.name())
+                    ? de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.BESTIARY_ENTRY, null, "Codex · Bestiary · " + card.name())
                     : de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.CODEX);
         }
 

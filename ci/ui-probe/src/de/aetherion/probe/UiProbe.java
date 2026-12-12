@@ -71,10 +71,13 @@ public final class UiProbe extends JavaPlugin implements Listener {
     }
 
     private final List<Sample> samples = new ArrayList<>();
-    // tree_anim.py, read from art.json: the reds of moving glyphs, the ticks a start counts in, the last role
-    private int[] reds = new int[0];
+    /** A table of moving colours: the reds of moving glyphs, the ticks a start counts in, the number of roles. */
+    private record Table(int[] reds, int ticks, int roles) {
+    }
+
+    // tree_anim.py (art.json, the skill pages) and journal_anim.py (journal-art.json, the Journal's pages)
+    private final List<Table> tables = new ArrayList<>();
     private int ticks = 24000;
-    private int roles;
 
     @Override
     public void onEnable() {
@@ -87,27 +90,32 @@ public final class UiProbe extends JavaPlugin implements Listener {
             world.setStorm(false);
             world.setThundering(false);
         }
-        loadArt(new File(getDataFolder(), "art.json"));
+        loadArt(new File(getDataFolder(), "art.json"), "anim", "ring_l", 1);
+        loadArt(new File(getDataFolder(), "journal-art.json"), null, "roles", 0);
         loadSamples(new File(getDataFolder(), "samples.txt"));
-        getLogger().info("[probe] ready gallery of " + samples.size() + ", " + reds.length + " moving reds");
+        getLogger().info("[probe] ready gallery of " + samples.size() + ", " + tables.size() + " tables of moving reds");
     }
 
-    private void loadArt(File file) {
+    /** One art file: its table under {@code key} (null: the file itself), its role count in {@code rolesKey}. */
+    private void loadArt(File file, String key, String rolesKey, int rolesPlus) {
         if (!file.isFile()) {
             return;
         }
         try {
             JsonObject anim = JsonParser.parseString(Files.readString(file.toPath(), StandardCharsets.UTF_8))
-                    .getAsJsonObject().getAsJsonObject("anim");
+                    .getAsJsonObject();
+            if (key != null) {
+                anim = anim.getAsJsonObject(key);
+            }
             JsonArray list = anim.getAsJsonArray("reds");
-            reds = new int[list.size()];
+            int[] reds = new int[list.size()];
             for (int i = 0; i < reds.length; i++) {
                 reds[i] = list.get(i).getAsInt();
             }
             ticks = anim.get("ticks").getAsInt();
-            roles = anim.get("ring_l").getAsInt() + 1;
+            tables.add(new Table(reds, ticks, anim.get(rolesKey).getAsInt() + rolesPlus));
         } catch (IOException | RuntimeException error) {
-            getLogger().warning("[probe] art.json unreadable: " + error);
+            getLogger().warning("[probe] " + file.getName() + " unreadable: " + error);
         }
     }
 
@@ -181,17 +189,20 @@ public final class UiProbe extends JavaPlugin implements Listener {
     }
 
     private TextColor shift(TextColor colour, int now) {
-        for (int i = 0; i < reds.length; i++) {
-            if (reds[i] != colour.red()) {
-                continue;
+        for (Table table : tables) {
+            int[] reds = table.reds();
+            for (int i = 0; i < reds.length; i++) {
+                if (reds[i] != colour.red()) {
+                    continue;
+                }
+                int n = i * 65536 + colour.green() * 256 + colour.blue();
+                int role = n / table.ticks();
+                if (role >= table.roles()) {
+                    return colour;
+                }
+                int moved = role * table.ticks() + (n % table.ticks() + now) % table.ticks();
+                return TextColor.color(reds[moved >> 16], (moved >> 8) & 255, moved & 255);
             }
-            int n = i * 65536 + colour.green() * 256 + colour.blue();
-            int role = n / ticks;
-            if (role >= roles) {
-                return colour;
-            }
-            int moved = role * ticks + (n % ticks + now) % ticks;
-            return TextColor.color(reds[moved >> 16], (moved >> 8) & 255, moved & 255);
         }
         return colour;
     }

@@ -22,6 +22,7 @@ SAMPLES=${UI_SAMPLES:-$OUT/samples.txt}
 mkdir -p "$OUT" "$SRV/plugins/UiProbe" "$GAME/resourcepacks" "$MAIN"
 [ -f "$SAMPLES" ] && cp "$SAMPLES" "$SRV/plugins/UiProbe/samples.txt"
 cp "$ROOT/AetherionItems/src/main/resources/skilltree-art.json" "$SRV/plugins/UiProbe/art.json"
+cp "$ROOT/AetherionItems/src/main/resources/journal-art.json" "$SRV/plugins/UiProbe/journal-art.json"
 fail() { echo "::error title=ui-probe::$1"; echo "$1" >> "$OUT/errors.txt"; }
 # wait_for <file> <regex> <seconds>
 wait_for() {

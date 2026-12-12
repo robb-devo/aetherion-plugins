@@ -10,7 +10,6 @@ import de.aetherion.core.api.JournalPage.Look;
 import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.items.AetherionItems;
-import de.aetherion.items.codex.CodexMenus;
 import de.aetherion.items.codex.CodexRewards;
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.guide.GuideAdvice;
@@ -99,15 +98,15 @@ public final class JournalMenu {
 
     private static String blurb(Chapter chapter) {
         return switch (chapter) {
-            case TODAY -> "Your goal, what opens next, the essentials.";
+            case TODAY -> "What to do now, what waits for you, where you stand.";
             case CHARACTER -> "Stats, skills, pets, storage, loadouts.";
-            case JOURNEY -> "Your quests, the Codex and the talk log.";
+            case JOURNEY -> "Your quests; the Codex, the Handbook, the guide and the talk log.";
             case ATLAS -> "Teleports, dungeons and the isles' journals.";
             case WORKSHOP -> "Crafting, recipes and the anvil; Shop, Bazaar and Auction House.";
             case MARKET -> "Shop, Bazaar and Auction House.";
             case CODEX -> "Collection, Bestiary, bosses and milestones.";
             case COMPANY -> "Party, friends, island and guild.";
-            case SETTINGS -> "Language, talk mode, reports, the Handbook.";
+            case SETTINGS -> "Language, talk mode, ground arrows; reports.";
         };
     }
 
@@ -122,7 +121,7 @@ public final class JournalMenu {
         SKILLS(AetherionManagerGUI.SKILLS_SLOT, "Skills", Material.NETHERITE_SCRAP, Chapter.CHARACTER,
                 "Your skills and their trees. Levels give points; spend them on nodes."),
         PETS(AetherionManagerGUI.PETS_SLOT, "Pets", Material.LEAD, Chapter.CHARACTER,
-                "Your caught pets. Equip one: they add stats, quietly."),
+                "Your caught pets and the Aetherlex, their encyclopedia. Equip one: they add stats, quietly."),
         STORAGE(AetherionManagerGUI.STORAGE_SLOT, "Storage", Material.ENDER_CHEST, Chapter.CHARACTER,
                 "Your personal storage. Extra pages for the pack rat."),
         LOADOUTS(AetherionManagerGUI.LOADOUT_SLOT, "Loadouts", Material.ARMOR_STAND, Chapter.CHARACTER,
@@ -136,7 +135,7 @@ public final class JournalMenu {
         TELEPORTS(AetherionManagerGUI.SPAWN_SLOT, "Teleports", Material.COMPASS, Chapter.ATLAS,
                 "Every camp you have walked into, one click away. Boss quests unlock more."),
         CODEX(AetherionManagerGUI.CODEX_SLOT, "Codex", Material.WRITABLE_BOOK, Chapter.CODEX,
-                "Collection, Bestiary, Boss Journal and milestones in one book."),
+                "Collection, Bestiary, bosses and milestones in one book."),
         CRAFTING(AetherionManagerGUI.CRAFT_SLOT, "Crafting", Material.CRAFTING_TABLE, Chapter.WORKSHOP,
                 "A portable workbench."),
         RECIPES(AetherionManagerGUI.RECIPE_SLOT, "Recipes", Material.KNOWLEDGE_BOOK, Chapter.WORKSHOP,
@@ -634,7 +633,7 @@ public final class JournalMenu {
     }
 
     /** The Handbook (a written book): how every system works, and the player's path. */
-    private static final Cmd HANDBOOK = new Cmd("Handbook", "handbook", JournalIcon.GUIDE,
+    private static final Cmd HANDBOOK = new Cmd("Handbook", "handbook", null, Material.BOOK,
             "How everything works, and your path.");
 
     private List<Entry> entries(Read read, Chapter chapter) {
@@ -642,14 +641,13 @@ public final class JournalMenu {
         switch (chapter) {
             case TODAY -> today(read, out);
             case CHARACTER -> {
-                // left: who you are; right: what you carry, and the pets' book
+                // left: who you are and who walks with you; right: what you carry. The Aetherlex is a tab of Pets
+                // (docs/journal/STRUCTURE.md: one home per thing).
                 tile(read, out, 1, false, Tile.STATS);
                 tile(read, out, 2, false, Tile.SKILLS);
                 tile(read, out, 3, false, Tile.PETS);
                 tile(read, out, 1, true, Tile.STORAGE);
                 tile(read, out, 2, true, Tile.LOADOUTS);
-                commands(read, out, true, List.of(
-                        new Cmd("Aetherlex", "aetherlex", JournalIcon.AETHERLEX, "The pet encyclopedia.")), 3);
             }
             case JOURNEY -> journey(read, out);
             case ATLAS -> {
@@ -679,14 +677,15 @@ public final class JournalMenu {
                 tile(read, out, 3, true, Tile.GUILD);
             }
             case SETTINGS -> {
+                // left: what you set; right: what you send to the team, and the staff's doors
                 commands(read, out, false, List.of(
                         new Cmd("Language", "language", JournalIcon.LANGUAGE, "Quest and hint language."),
                         new Cmd("Talk mode", "npctalk", JournalIcon.TALK_MODE, "Bubbles and reply chips, or classic chat."),
-                        new Cmd("Report", "report", JournalIcon.REPORT, "Send a bug report to the team."),
-                        new Cmd("Checklist", "checklist", JournalIcon.CHECKLIST, "The beta checklist."), HANDBOOK), 1);
-                commands(read, out, true, List.of(
                         new Cmd("Ground arrows", "arrows", null, Material.MAGENTA_DYE,
-                                "The magenta arrows on the way to your hint: on or off."),
+                                "The magenta arrows on the way to your hint: on or off.")), 1);
+                commands(read, out, true, List.of(
+                        new Cmd("Report", "report", JournalIcon.REPORT, "Send a bug report to the team."),
+                        new Cmd("Checklist", "checklist", JournalIcon.CHECKLIST, "The beta checklist."),
                         new Cmd("Dev menu", "devmenu", null, Material.COMMAND_BLOCK, "Staff: the Aetherion DEV chest."),
                         new Cmd("Raid ban", "raidban", JournalIcon.RAID_BAN, "Staff: the anti bot-raid menu.")), 1);
             }
@@ -749,22 +748,14 @@ public final class JournalMenu {
                         glow(JournalIcon.CLAIM.item("§6" + claims + (claims == 1 ? " reward" : " rewards") + " to claim",
                                 withClick(wrap("Collection, Bestiary and skill seals have tiers waiting for you.",
                                         "§7"), "§eClick to open the Codex"))),
-                        () -> AetherionManagerListener.runTile(player, AetherionManagerGUI.CODEX_SLOT), false, false));
+                        () -> point(player, Chapter.JOURNEY, AetherionManagerGUI.CODEX_SLOT), false, false));
             } else if (focus != null && island != null) {
                 out.add(islandLine(player, 2, island, false));
             }
         }
 
-        AetherionItems plugin = AetherionItems.getInstance();
-        int level = plugin == null || plugin.getSkills() == null ? 0 : plugin.getSkills().accountLevel(player);
-        List<String> profile = new ArrayList<>(List.of(AetherionManagerGUI.profileLines(player)));
-        profile.add("");
-        profile.add("§eClick §7for your active stats");
-        out.add(new Entry(3, false, level > 0 ? "Level " + level : "Stats", Ink.INK,
-                icon(Material.EXPERIENCE_BOTTLE, "§b" + player.getName(), profile, true),
-                () -> AetherionManagerListener.runTile(player, AetherionManagerGUI.STATS_SLOT), false, false));
-
-        // After Ledger's stamp the road (skill strand) takes row 4: its name, its step, and a click to switch it.
+        // After Ledger's stamp the road (skill strand) takes the third line: its name, its step, and a click to
+        // switch it. Before it, what opens next stands there.
         QuestProgressAccess.StrandTile strand = strandTile(player);
         Tile nextTile = read.next == null ? null : Tile.bySlot(read.next.slot());
         if (strand != null) {
@@ -777,7 +768,7 @@ public final class JournalMenu {
                     lore.addAll(wrap(line, colour));
                 }
             }
-            out.add(new Entry(4, false, org.bukkit.ChatColor.stripColor(strand.label()), Ink.AMBER,
+            out.add(new Entry(3, false, org.bukkit.ChatColor.stripColor(strand.label()), Ink.AMBER,
                     icon(Material.COMPASS, "§6" + strand.label(), lore, true),
                     () -> {
                         player.closeInventory();
@@ -793,13 +784,15 @@ public final class JournalMenu {
             next.addAll(wrap(read.hint(nextTile), "§7"));
             next.add("");
             next.add("§8Lives in " + name(nextTile.chapter) + " › " + nextTile.label);
-            out.add(new Entry(4, false, nextTile.label, Ink.AMBER,
+            out.add(new Entry(3, false, nextTile.label, Ink.AMBER,
                     ManagerIcons.next(GuiItems.named(Material.LIME_DYE, "§e" + nextTile.label + " §8· next",
                             next), nextTile.icon),
                     () -> locked(player, read.hint(nextTile)), false, false));
         }
 
-        // Right page: the path (GRUNDLAGEN §7) first, then the essentials that are open, most used first.
+        // Right page: where you stand. The path (GRUNDLAGEN §7), then your level. Nothing lives here: both lines
+        // point at their homes (the Handbook under Journey, Stats under Character), and the shortcuts that stood
+        // here until 2026-12-12 are gone (docs/journal/STRUCTURE.md: one home per thing).
         int row = 1;
         if (strand == null && available(player, "handbook")) {
             boolean german = AetherServices.german(player);
@@ -827,16 +820,29 @@ public final class JournalMenu {
             lore.add(german ? "§eKlicken §7öffnet das Handbuch" : "§eClick §7to open the Handbook");
             out.add(new Entry(row++, true, "Path " + done + "/" + steps.size(), Ink.AMBER,
                     JournalIcon.GUIDE.item(german ? "§6Dein Weg" : "§6Your path", lore),
-                    () -> openHandbook(player), false, false));
+                    () -> {
+                        bookmarks.put(player.getUniqueId(), new Bookmark(Chapter.JOURNEY, System.currentTimeMillis()));
+                        openHandbook(player);
+                    }, false, false));
         }
-        for (Tile tile : new Tile[] {Tile.TELEPORTS, Tile.SKILLS, Tile.RECIPES, Tile.STORAGE, Tile.LOADOUTS, Tile.SHOP}) {
-            if (row > 4) {
-                break;
-            }
-            if (read.state(tile) == State.OPEN && (read.guide == null || read.guide.tile() != tile)) {
-                tile(read, out, row++, true, tile);
-            }
-        }
+        AetherionItems plugin = AetherionItems.getInstance();
+        int level = plugin == null || plugin.getSkills() == null ? 0 : plugin.getSkills().accountLevel(player);
+        List<String> profile = new ArrayList<>(List.of(AetherionManagerGUI.profileLines(player)));
+        profile.add("");
+        profile.add("§8Lives in " + name(Chapter.CHARACTER) + " › " + Tile.STATS.label);
+        profile.add("§eClick §7for your active stats");
+        out.add(new Entry(row, true, level > 0 ? "Level " + level : "Stats", Ink.INK,
+                icon(Material.EXPERIENCE_BOTTLE, "§b" + player.getName(), profile, true),
+                () -> point(player, Chapter.CHARACTER, AetherionManagerGUI.STATS_SLOT), false, false));
+    }
+
+    /**
+     * A pointer on Today: opens a tile that lives in {@code home} and lays the bookmark there, so the sub-page's
+     * Back walks up the real tree (to its chapter) instead of coming back to Today.
+     */
+    private void point(Player player, Chapter home, int tileSlot) {
+        bookmarks.put(player.getUniqueId(), new Bookmark(JournalPage.spread(home), System.currentTimeMillis()));
+        AetherionManagerListener.runTile(player, tileSlot);
     }
 
     /**
@@ -940,31 +946,31 @@ public final class JournalMenu {
                             List.of("§7Talk to the people around you.", "§7Some of them have work.")),
                     null, false, false));
         }
-        // Right page: what you have gathered and beaten (the Codex is one book now, with the Collection, the Bestiary
-        // and the bosses inside it), what it still owes you, then the talk log and the guide.
+        // Right page: what you know. The Codex (one book: Collection, Bestiary, bosses, milestones; its line turns
+        // amber while it owes you rewards), the Handbook, the guide and the talk log.
         int right = 1;
-        tile(read, out, right++, true, Tile.CODEX);
-        if (AetherionManagerGUI.codexOpen(player, read.progress)) {
-            int claims = CodexRewards.claimableTotal(player);
-            List<String> lore = new ArrayList<>(wrap("What the Codex pays out, and what is still to claim.", "§7"));
-            if (claims > 0) {
-                lore.add("");
-                lore.add("§6✦ " + claims + (claims == 1 ? " reward" : " rewards") + " to claim");
-            }
-            ItemStack icon = JournalIcon.MILESTONES.item("§6Milestones", withClick(lore, "§eClick to open"));
-            out.add(new Entry(right++, true, "Milestones", claims > 0 ? Ink.AMBER : Ink.INK, claims > 0 ? glow(icon) : icon,
-                    () -> CodexMenus.openMilestones(player), false, false));
+        int claims = AetherionManagerGUI.codexOpen(player, read.progress) ? CodexRewards.claimableTotal(player) : 0;
+        if (claims > 0 && read.state(Tile.CODEX) == State.OPEN) {
+            List<String> lore = new ArrayList<>(wrap(Tile.CODEX.about, "§7"));
+            lore.add("");
+            lore.add("§6✦ " + claims + (claims == 1 ? " reward" : " rewards") + " to claim");
+            lore.add("");
+            lore.add("§eClick to open");
+            out.add(new Entry(right++, true, Tile.CODEX.label, Ink.AMBER,
+                    glow(icon(Tile.CODEX.icon, "§6" + Tile.CODEX.label, lore, true)),
+                    () -> AetherionManagerListener.runTile(player, Tile.CODEX.slot), false, false));
+        } else {
+            tile(read, out, right++, true, Tile.CODEX);
         }
+        commands(read, out, true, List.of(HANDBOOK,
+                new Cmd("Guide", "guide", JournalIcon.GUIDE, "Next steps, and where to find a recipe.")), right);
         // The talk log answers /aetalk from a chat listener (no command-map entry), so it goes out as chat.
-        boolean talkLog = Bukkit.getPluginManager().isPluginEnabled("AetherionQuests");
-        if (talkLog) {
-            out.add(new Entry(right++, true, "Talk log", Ink.INK,
+        if (Bukkit.getPluginManager().isPluginEnabled("AetherionQuests")) {
+            out.add(new Entry(4, true, "Talk log", Ink.INK,
                     JournalIcon.TALK_LOG.item("§fTalk log", withClick(wrap("Your recent conversations, as a book.",
                             "§7"), "§eClick §8· /aetalk log")),
                     () -> chat(player, "/aetalk log"), false, false));
         }
-        commands(read, out, true, List.of(
-                new Cmd("Guide", "guide", JournalIcon.GUIDE, "Next steps, and where to find a recipe.")), right);
     }
 
     /** A Manager tile as a line: open, opens next, locked or far off. */

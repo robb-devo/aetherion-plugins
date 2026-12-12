@@ -42,6 +42,7 @@ from gen_bars import ICONS5, ICONS7, ICONS9  # noqa: E402  the boss-bar family i
 from gen_bars import icon as bar_icon  # noqa: E402
 from px_art import AMBER, CRIMSON, EMERALD, GOLD, ROSE, SKY, STEEL, TEAL, VIOLET, WHITE, Px, hx, mix, shrink  # noqa: E402
 import tree_anim  # noqa: E402  the skill pages' transitions (groundwork, see WITH_ANIM)
+import journal_anim  # noqa: E402  the Journal's page motion (its block rides in tree_anim.VSH_BLOCK)
 
 # The skill pages' transitions (tools/tree_anim.py): GameTime, the aetherion-anim block and a fragment shader with the
 # wipes. Off until de.aetherion.items.skill.tree draws its pages with tree_anim's marker colours (nothing does yet).
@@ -1198,6 +1199,10 @@ def pages_block():
             for value in sorted(set(json.load(f)['colours'].values())):
                 v = int(value.lstrip('#'), 16)
                 colours.append((v >> 16 & 255, v >> 8 & 255, v & 255))
+    # the Journal's own inks (tools/journal_anim.py): the way on the strip under a sub-page is written in two more
+    for rgb in sorted(journal_anim.page_colour(c) for c in journal_anim.TINTS.values()):
+        if rgb not in colours:
+            colours.append(rgb)
     tests = ' ||\n        '.join('c == ivec3(%d, %d, %d)' % rgb for rgb in colours) or 'false'
     return '''// aetherion-pages:begin  (gen_carrier.py; the colours are skilltree-art.json's, gen_skill_tree_art.py)
 // The skill pages (de.aetherion.items.skill.tree) fill the whole window, the player's inventory area included, and
