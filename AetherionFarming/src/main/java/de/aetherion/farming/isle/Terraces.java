@@ -310,6 +310,7 @@ public final class Terraces implements Listener {
                 continue;
             }
             Location here = player.getLocation();
+            boolean told = false;
             for (Terrace t : terraces) {
                 if (!t.gated()) {
                     continue;
@@ -325,6 +326,8 @@ public final class Terraces implements Listener {
                 if (!opened(player, t)) {
                     if (near(here, t.gate(), OPEN_REACH) || near(here, t.sluice(), OPEN_REACH)) {
                         open(player, t);
+                    } else if (told) {
+                        continue;
                     } else if (toldReady.add(player.getUniqueId() + ":" + t.id())) {
                         IsleText.note(player, BarChrome.Icon.GATE_OPEN, "§6" + t.name() + " §7· Farming " + t.level(),
                                 NamedTextColor.GOLD, 140,
@@ -332,6 +335,8 @@ public final class Terraces implements Listener {
                                 FieldLesson.t(player, "§7Take the steps by the stream; the sluice at the top opens for you.",
                                         "§7Nimm die Treppe am Bach; die Schleuse oben öffnet sich für dich."));
                     }
+                    // one "you may climb" at a time: the lowest shut terrace first
+                    told = true;
                 }
             }
         }

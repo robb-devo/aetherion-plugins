@@ -111,10 +111,18 @@ done: only the made-up world of `graft_selftest.py` has been grafted (552 chunks
 rollback). Not known from here either: whether the pad's arc from the mainland clears the new isle, and what else
 stands in the sky inside the box x -496..-113, z 416..783 (it would be removed).
 
-## Left for the systems round (Opus)
+## The systems round (Opus, 2026-12-12)
 
-Gates and sluices in Java (marks `tN_gate`, `tN_foot`, `tN_sluice` with the water cell to animate), `FarmAccess`
-stage methods and Strands FA3..FA7, the lesson on its new field (mark `lesson_field`), Nether Wart, pumpkin and
-melon on the isle (`IsleCrop.onIsle`, the seeder, orders), turning sails and wheel (marks `mill_sails`,
-`water_wheel`), the Atlas book, the minimap sheet (source: `views.py oben`), and the live swap round (survey with the dry run of
-`graft.py`, the pad's arc, backup, graft, the config from `places.py`, the pack with the farm props).
+Done in Java: the four terrace gates (`isle/Terraces.java`: a Farming level per terrace, the sluice opens when the
+player walks to it, a step `gate_<terrace>` in the profile; below the level the flight sends you back to its foot),
+`FarmAccess` stage methods (`farmIsleSpot`, `terraceLevel`, `terraceOpen`, `farmIsleStep`, `farmIsleAmount`,
+`prizeCropsCarried`), Strands FA3..FA7 (Quests `Strands.farmIsle`: Goldacre, Barnstorm Rake, Rootsteps, three
+Compressed Wheat for Bram, Canewater, a Prize Crop for Gus, Springhead, The Haymaker; amounts and pay in
+`farm-strand`), the lesson on its new field (mark `lesson_field`), Nether Wart, pumpkin and melon on the isle, orders
+only from terraces the player has opened, the miller and the cellar keeper with painted skins, a quiet-particle zone
+over the footprint, the Atlas book (`/brightwater`, Atlas › Farming Isle) and the minimap sheet `farm_top`
+(`AetherionItems/tools/gen_minimap.py --farm <isle.py output>`). A new `farm-terraces.layout` wipes old plot and
+step data and moves every NPC to its preset once (no migrations before the beta).
+
+Not done: turning sails and wheel (marks `mill_sails`, `water_wheel`). The live swap round: survey with the dry run
+of `graft.py`, the pad's arc, backup, graft, the config from `places.py`, the pack with the farm props.

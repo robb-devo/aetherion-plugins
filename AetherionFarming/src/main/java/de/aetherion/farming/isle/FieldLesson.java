@@ -251,6 +251,13 @@ public final class FieldLesson {
     }
 
     private void pointField(Player player) {
+        // Brightwater Steps: the generator marks the lesson's own field beside the landing road
+        Location lesson = isle.terraces().spot("mark_lesson_field");
+        if (lesson != null && lesson.getWorld() != null && lesson.getWorld().equals(player.getWorld())) {
+            IslePlots.Plot plot = isle.plots().at(lesson);
+            isle.compass().guide(player, plot == null ? t(player, "the lesson field", "das Lehrfeld") : plot.colored(), lesson);
+            return;
+        }
         IslePlots.Plot best = null;
         double bestD = Double.MAX_VALUE;
         for (IslePlots.Plot plot : isle.plots().fields()) {

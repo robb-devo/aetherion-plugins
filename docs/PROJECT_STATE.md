@@ -5585,3 +5585,12 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
   rehearsed on a made-up world with `graft_selftest.py`, never run against a server.
 - Not done: no Java (gates, sluices, lesson's new field, wart/pumpkin/melon on the isle, turning sails), no pack
   swap, no world swap. Nothing of it was seen in the game. Today's live isle and config are untouched.
+
+## The Farming Isle Brightwater Steps (2026-12-12)
+
+Fable designed and generated the isle (docs/farming/DESIGN.md, `AetherionFarming/tools/isle`); the systems round
+built it into the game (README there, "The systems round"): four terraces gated by Farming 5 / 12 / 20 / 30, the
+Farming strand FA3..FA7 on the isle (no Larder, never off the isle), every farm system on the new fields, the cast
+of ten, the Atlas book `/brightwater` and the compass minimap. Live only after the graft round on mmo-r (backup and
+rollback by `graft.py`); this section says "built" until that round reports.
+
