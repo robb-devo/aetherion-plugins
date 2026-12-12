@@ -132,5 +132,6 @@ over the footprint, the Atlas book (`/brightwater`, Atlas › Farming Isle) and 
 (`AetherionItems/tools/gen_minimap.py --farm <isle.py output>`). A new `farm-terraces.layout` wipes old plot and
 step data and moves every NPC to its preset once (no migrations before the beta).
 
-Not done: turning sails and wheel (marks `mill_sails`, `water_wheel`). The live swap round: survey with the dry run
+The sails and the wheel turn since 2026-12-12 (Core `WorldDecor` + `PropSpin`, keyed on cmd 8484 / 8485, config
+`decor.spin`). The live swap round: survey with the dry run
 of `graft.py`, the pad's arc, backup, graft, the config from `places.py`, the pack with the farm props.

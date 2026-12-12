@@ -10,9 +10,11 @@ import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -23,6 +25,7 @@ import org.bukkit.event.world.WorldUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -55,6 +59,10 @@ import java.util.Map;
  * blocks (0.5 for a model whose foot is at its y = 0), {@code scale} grows it about its centre.
  *
  * <p>A second list, {@code "ropes"}, hangs lines between two points (a ship's mooring lines): see {@link #rope}.
+ *
+ * <p>Some props turn (2026-12-12: the mill's sails and the water wheel of Brightwater Steps): the model's cmd is in
+ * {@link PropSpin#DEFAULTS} or in config {@code decor.spin}, and the display turns about the model's front axis in
+ * long glides while a player is near. See {@link PropSpin}.
  */
 public final class WorldDecor implements Listener {
 
@@ -66,9 +74,42 @@ public final class WorldDecor implements Listener {
      *              {@code scale} and {@code lift} are not used), else null
      * @param size  a length of rope: its thickness (x, y) and its length (z)
      */
-    private record Prop(ItemStack item, double x, double y, double z, float yaw, float scale, float lift,
+    private record Prop(ItemStack item, int cmd, double x, double y, double z, float yaw, float scale, float lift,
                         float viewRange, Quaternionf turn, Vector3f size) {
     }
+
+    /** A prop that turns: its display, the fixed part of its pose, its speed and when its next step is due. */
+    private static final class Spinner {
+        final ItemDisplay display;
+        final Vector3f lift;
+        final Quaternionf face;
+        final Vector3f scale;
+        final double degPerSecond;
+        final int glide;
+        /** the step whose glide was sent last, -1 = none yet (the display holds a pose without a glide) */
+        long sent = -1;
+
+        Spinner(ItemDisplay display, Vector3f lift, Quaternionf face, Vector3f scale, double degPerSecond, int glide) {
+            this.display = display;
+            this.lift = lift;
+            this.face = face;
+            this.scale = scale;
+            this.degPerSecond = degPerSecond;
+            this.glide = glide;
+        }
+
+        Transformation pose(long step) {
+            return new Transformation(new Vector3f(lift), new Quaternionf(face), new Vector3f(scale),
+                    PropSpin.right(PropSpin.angle(step), degPerSecond));
+        }
+    }
+
+    /** The turning props are looked at this often (ticks); a pose is only sent when a step begins. */
+    private static final long SPIN_PERIOD = 5L;
+    /** Nobody within this many blocks: the prop is left alone, no packets. */
+    private static final double SPIN_NEAR = 128.0;
+    /** Turning props are big landmarks: seen from about 160 blocks. */
+    private static final float SPIN_VIEW = 2.5f;
 
     /** A rope is laid in lengths of about this many blocks, each a straight piece of its curve. */
     private static final double ROPE_PIECE = 0.8;
@@ -78,6 +119,10 @@ public final class WorldDecor implements Listener {
     private final Map<String, Map<Long, List<Prop>>> props = new HashMap<>();
     /** world name -> chunk key -> the displays shown there now */
     private final Map<String, Map<Long, List<ItemDisplay>>> shown = new HashMap<>();
+    /** cmd -> degrees per second, for the props that turn */
+    private final Map<Integer, Double> spin = new HashMap<>();
+    private final List<Spinner> spinners = new ArrayList<>();
+    private BukkitTask spinTask;
 
     public WorldDecor(Plugin plugin) {
         this.plugin = plugin;
@@ -86,6 +131,19 @@ public final class WorldDecor implements Listener {
     /** Reads every loaded world's decor file and shows what stands in loaded chunks. */
     public void start() {
         Bukkit.getPluginManager().registerEvents(this, plugin);
+        spin.clear();
+        spin.putAll(PropSpin.DEFAULTS);
+        ConfigurationSection speeds = plugin.getConfig().getConfigurationSection("decor.spin");
+        if (speeds != null) {
+            for (String key : speeds.getKeys(false)) {
+                try {
+                    spin.put(Integer.parseInt(key.trim()), speeds.getDouble(key));
+                } catch (NumberFormatException e) {
+                    plugin.getLogger().warning("WorldDecor: decor.spin key '" + key + "' is not a cmd number");
+                }
+            }
+        }
+        spinTask = Bukkit.getScheduler().runTaskTimer(plugin, this::turn, SPIN_PERIOD, SPIN_PERIOD);
         for (World world : Bukkit.getWorlds()) {
             sweep(world);
             load(world);
@@ -93,6 +151,11 @@ public final class WorldDecor implements Listener {
     }
 
     public void stop() {
+        if (spinTask != null) {
+            spinTask.cancel();
+            spinTask = null;
+        }
+        spinners.clear();
         for (Map<Long, List<ItemDisplay>> byChunk : shown.values()) {
             for (List<ItemDisplay> list : byChunk.values()) {
                 list.forEach(Entity::remove);
@@ -156,7 +219,7 @@ public final class WorldDecor implements Listener {
             meta.setCustomModelData(o.get("cmd").getAsInt());
             item.setItemMeta(meta);
         }
-        return new Prop(item, num(o, "x", 0), num(o, "y", 64), num(o, "z", 0), (float) num(o, "yaw", 0),
+        return new Prop(item, o.get("cmd").getAsInt(), num(o, "x", 0), num(o, "y", 64), num(o, "z", 0), (float) num(o, "yaw", 0),
                 (float) num(o, "scale", 1), (float) num(o, "lift", 0.5), (float) num(o, "view", 1.5), null, null);
     }
 
@@ -193,7 +256,7 @@ public final class WorldDecor implements Listener {
                 Quaternionf turn = new Quaternionf().rotationTo(0f, 0f, 1f, (float) (dx / len), (float) (dy / len),
                         (float) (dz / len));
                 // a hair longer than the piece, so two lengths never show a gap at a bend
-                out.add(new Prop(base.item, (px + qx) / 2.0, (py + qy) / 2.0, (pz + qz) / 2.0, 0f, 1f, 0f,
+                out.add(new Prop(base.item, base.cmd, (px + qx) / 2.0, (py + qy) / 2.0, (pz + qz) / 2.0, 0f, 1f, 0f,
                         base.viewRange, turn, new Vector3f(thick, thick, (float) (len * 1.04))));
             }
             px = qx;
@@ -220,23 +283,95 @@ public final class WorldDecor implements Listener {
             Quaternionf face = new Quaternionf().rotateY((float) Math.toRadians(-prop.yaw));
             // item displays draw their item turned half way round: the right rotation turns it back
             Quaternionf flip = new Quaternionf().rotateY((float) Math.PI);
-            out.add(world.spawn(at, ItemDisplay.class, d -> {
+            // a prop that turns starts in the pose of the step it is in; turn() sends the glides
+            Double speed = prop.turn == null ? spin.get(prop.cmd) : null;
+            int glide = speed == null ? 0 : PropSpin.glideTicks(speed);
+            Spinner spinner = glide <= 0 ? null : new Spinner(null, new Vector3f(0f, prop.lift, 0f), face,
+                    new Vector3f(prop.scale, prop.scale, prop.scale), speed, glide);
+            Transformation first = spinner == null ? null
+                    : spinner.pose(PropSpin.stepAt(Bukkit.getCurrentTick(), glide));
+            ItemDisplay display = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(TAG);
                 d.setItemStack(prop.item);
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
-                d.setViewRange(prop.viewRange);
+                d.setViewRange(first == null ? prop.viewRange : Math.max(prop.viewRange, SPIN_VIEW));
                 d.setShadowRadius(0f);
                 d.setBillboard(Display.Billboard.FIXED);
-                if (prop.turn != null) {
+                if (first != null) {
+                    d.setTransformation(first);
+                } else if (prop.turn != null) {
                     d.setTransformation(new Transformation(new Vector3f(), prop.turn, prop.size, new Quaternionf()));
                 } else {
                     d.setTransformation(new Transformation(new Vector3f(0f, prop.lift, 0f), face,
                             new Vector3f(prop.scale, prop.scale, prop.scale), flip));
                 }
-            }));
+            });
+            out.add(display);
+            if (spinner != null) {
+                spinners.add(new Spinner(display, spinner.lift, spinner.face, spinner.scale, speed, glide));
+            }
         }
         shown.computeIfAbsent(world.getName(), k -> new HashMap<>()).put(key, out);
+    }
+
+    /**
+     * Sends the next step of every turning prop whose step has begun, while a player is near. A pose is never sent
+     * twice and never while its glide runs: the 1.21.1 client would replay the glide from its start.
+     */
+    private void turn() {
+        if (spinners.isEmpty()) {
+            return;
+        }
+        long now = Bukkit.getCurrentTick();
+        Map<World, List<Location>> players = new HashMap<>();
+        for (Iterator<Spinner> it = spinners.iterator(); it.hasNext(); ) {
+            Spinner s = it.next();
+            if (!s.display.isValid()) {
+                it.remove();
+                continue;
+            }
+            long step = PropSpin.stepAt(now, s.glide);
+            if (s.sent == step) {
+                continue;   // this step's glide is running
+            }
+            World world = s.display.getWorld();
+            List<Location> near = players.computeIfAbsent(world, w -> {
+                List<Location> list = new ArrayList<>();
+                for (Player p : w.getPlayers()) {
+                    list.add(p.getLocation());
+                }
+                return list;
+            });
+            Location at = s.display.getLocation();
+            boolean seen = false;
+            for (Location p : near) {
+                if (p.distanceSquared(at) <= SPIN_NEAR * SPIN_NEAR) {
+                    seen = true;
+                    break;
+                }
+            }
+            if (!seen) {
+                continue;
+            }
+            if (s.sent != step - 1 && s.sent != -1) {
+                // steps were skipped while nobody was near: stand in this step's pose first, glide from the next look
+                s.sent = -1;
+                s.display.setInterpolationDelay(0);
+                s.display.setInterpolationDuration(0);
+                s.display.setTransformation(s.pose(step));
+                continue;
+            }
+            // from this step's pose to the next one's, over what is left of the step
+            long left = (step + 1) * s.glide - now;
+            if (s.sent == -1 && left < SPIN_PERIOD) {
+                continue;   // the step is nearly over: wait for the next one rather than snap
+            }
+            s.sent = step;
+            s.display.setInterpolationDelay(0);
+            s.display.setInterpolationDuration((int) Math.max(1L, left));
+            s.display.setTransformation(s.pose(step + 1));
+        }
     }
 
     private void hide(World world, long key) {
@@ -244,6 +379,7 @@ public final class WorldDecor implements Listener {
         List<ItemDisplay> list = byChunk == null ? null : byChunk.remove(key);
         if (list != null) {
             list.forEach(Entity::remove);
+            spinners.removeIf(s -> list.contains(s.display));
         }
     }
 
@@ -280,6 +416,7 @@ public final class WorldDecor implements Listener {
         Map<Long, List<ItemDisplay>> byChunk = shown.remove(name);
         if (byChunk != null) {
             byChunk.values().forEach(list -> list.forEach(Entity::remove));
+            spinners.removeIf(s -> !s.display.isValid() || s.display.getWorld().getName().equals(name));
         }
         props.remove(name);
     }
