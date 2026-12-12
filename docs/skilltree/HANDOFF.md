@@ -145,8 +145,9 @@ The gallery is the skill pages (SkillArtTest), the Journal's seven spreads and i
 them out), every kind of page change as a pair `pre_*` / `move_*`, and the DEV menu (DevLookTest: every hub with its
 real lines, a page of each other kind), about 150 pages.
 
-The last pages, `move_wire_*`, are the Journal's walk **on the real wire** (2026-12-12): the titles go out unmarked,
-as the menus send them, and Core's own `PageMotion` rewrites them through ProtocolLib exactly as live (`Wire.java`;
+The last pages, `move_wire_*`, are the Journal's walk **on the real wire** (2026-12-12): the probe's server draws
+each page itself, unmarked, as the menus do (a page's token, `PageMeta`, only means something in the JVM that drew
+it), and Core's own `PageMotion` rewrites them through ProtocolLib exactly as live (`Wire.java`;
 run.sh puts the classes of the built Core and Items jars into the probe's jar and ProtocolLib's release jar into
 `plugins/`). A wrong packet would kick the client right there, so this is the client-side proof next to
 `PacketCloneGuardTest`; `server.log` says `[probe] wire on`. If the frames of a `move_wire_*` page show no move and

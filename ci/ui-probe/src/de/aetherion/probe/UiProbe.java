@@ -169,7 +169,7 @@ public final class UiProbe extends JavaPlugin implements Listener {
         boolean wired = sample.name().contains("wire_");
         wire(wired);
         Inventory inv = Bukkit.createInventory(page, sample.rows() * 9,
-                wired ? sample.title() : retime(sample.title(), tick));
+                wired ? drawn(sample) : retime(sample.title(), tick));
         page.inventory = inv;
         if (sample.name().startsWith("tip_")) {
             inv.setItem(2 * 9 + 4, tooltip());
@@ -177,6 +177,18 @@ public final class UiProbe extends JavaPlugin implements Listener {
         player.openInventory(inv);
         getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
         Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+    }
+
+    /** A page of the wire walk, drawn in this server as its menu draws it (the sample's own title if that fails). */
+    private Component drawn(Sample sample) {
+        if (wireOn) {
+            try {
+                return Wire.page(sample.name(), sample.title());
+            } catch (RuntimeException | LinkageError error) {
+                getLogger().warning("[probe] wire page " + sample.name() + ": " + error);
+            }
+        }
+        return sample.title();
     }
 
     private boolean wireOn;

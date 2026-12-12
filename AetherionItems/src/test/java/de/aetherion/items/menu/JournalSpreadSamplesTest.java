@@ -277,10 +277,11 @@ class JournalSpreadSamplesTest {
             change(lines, "unfold_shop_de", 6, werkstatt, 5, shop, german);
             Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
 
-            // The same walk as the menus send it, nothing marked: the client probe runs Core's PageMotion with
-            // ProtocolLib on these (ci/ui-probe, pages named *wire_*), so the wire itself is seen in a client -
-            // the packet rewritten on a shallow clone, the page found by its token, the move chosen from the
-            // page before.
+            // The same walk on the real wire: the client probe runs Core's PageMotion with ProtocolLib on the pages
+            // named *wire_* (ci/ui-probe Wire.java), so the wire itself is seen in a client - the packet rewritten
+            // on a shallow clone, the page found by its token, the move chosen from the page before. This file
+            // gives the walk's steps and rows; the probe's server draws each page itself (a page's token only
+            // means something in the JVM that drew it), these titles are what it falls back to.
             String wire = System.getProperty("journal.wire");
             if (wire != null) {
                 Component materials = de.aetherion.items.util.ManagerChrome.title(
