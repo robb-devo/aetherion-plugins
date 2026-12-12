@@ -149,7 +149,7 @@ public final class WorldMapService {
             spawned.setPersistent(true);
             spawned.setGravity(false);
             spawned.setInvulnerable(true);
-            spawned.setBackgroundColor(Color.fromARGB(180, 8, 10, 14));
+            spawned.setBackgroundColor(Color.fromARGB(180, 30, 22, 16));
             spawned.setRotation(yaw, 0f);
             spawned.setTransformation(new Transformation(
                     new Vector3f(),
@@ -170,7 +170,7 @@ public final class WorldMapService {
             spawned.setBillboard(Display.Billboard.CENTER);
             spawned.setSeeThrough(false);
             spawned.setPersistent(true);
-            spawned.setBackgroundColor(Color.fromARGB(120, 12, 10, 8));
+            spawned.setBackgroundColor(Color.fromARGB(120, 30, 22, 16));
             spawned.getPersistentDataContainer().set(
                     ItemKeys.worldMapDisplay(),
                     PersistentDataType.STRING,

@@ -5561,3 +5561,13 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
   (`move_wire_*`: unmarked titles, Core's `PageMotion` with ProtocolLib in the probe server, `ci/ui-probe` `Wire`).
 - **Needs a pack swap** when it goes live (new glyphs, fonts and the text shader), together with Core + Items +
   AetherMobs + Hub on every backend that loads them.
+
+## The UI pass: everything a player sees in the Journal's look (2026-12-12, PC session, branch `claude/ui-pass`, NOT merged, NOT live)
+
+- The third visual pass after the skill pages and the Journal: HUD, popup scroll, NPC talk panels, every kit menu
+  (`ChromePage` draws the Journal's leaf once for all of them), Back on the folded corner (`ChromeBack`), the
+  vanilla screens, written books, client buttons, hotbar, toasts, tab list and world label plates.
+- What was built, what the real 1.21.1 client showed (ui-probe runs with their shas), what is only built, the small
+  function changes, the deploy list and the open points: `docs/uipass/HANDOFF.md`, section "The UI pass, state".
+- Going live needs: merge the branch, jars of Core, Items, Quests, Mining, Foraging, Hub, Guilds and Pit on every
+  server that loads them, and a pack swap with `build_served_pack.py` (new COPY entries are listed there).

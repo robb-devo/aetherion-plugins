@@ -67,7 +67,8 @@ public final class TabFrame implements Listener, PluginMessageListener {
     static final int NAME_MAX = 15;
 
     static final TextColor GOLD = TextColor.color(0xF2C94C);
-    static final TextColor LAVENDER = TextColor.color(0xCFC7E6);
+    /** The soft light of the labels: warm paper since the UI pass (2026-12-12), once lavender (hence the name). */
+    static final TextColor LAVENDER = TextColor.color(0xF6E3B4);
     static final TextColor WHITE = NamedTextColor.WHITE;
     static final TextColor PING_GOOD = TextColor.color(0x62D977);
     static final TextColor PING_FAIR = TextColor.color(0xF2C94C);

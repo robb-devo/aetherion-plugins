@@ -16,7 +16,7 @@ Cards and the focus element mix carrier glyphs with plain vanilla-font text (any
 The shader also scales the HUD to a fixed share of the screen (``eff`` px per art px) whatever the GUI scale
 is, in whole screen pixels.
 
-Art is drawn 1:1 (one texel = one HUD pixel) in the chest-menu chrome palette (gen_gui_chrome.py).
+Art is drawn 1:1 (one texel = one HUD pixel) in the Journal's ink and brass (the palette under the imports).
 
 Writes into AetherionItems/resourcepack:
   assets/aetherion/font/carrier.json + textures/font/carrier/*.png
@@ -54,11 +54,30 @@ PACK = os.path.join(HERE, '..', 'resourcepack')
 JAVA = os.path.join(HERE, '..', 'src', 'main', 'java', 'de', 'aetherion', 'items', 'hud', 'PanelPalette.java')
 
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821
-LILAC = hx('#9d86cf')
-LAV = mix(LILAC, (255, 255, 255), 0.25)
-LAV_DIM = mix(BODY, LILAC, 0.42)
-LAV_FAINT = mix(BODY, LILAC, 0.22)
-INK = hx('#0a090e')
+# 2026-12-12 (UI pass, step 1): the HUD wears the Journal's ink and brass. The frames used the menus' old stone
+# (gen_gui_chrome: blue-black body, lilac rims); now warm ink bodies, a brass rim and brass ornaments, the same
+# family as the book's leather and gold. One place: every piece below draws with these names.
+OUT = hx('#0b0806')              # outline
+BEV_HI = hx('#4b3a28')           # bevel light
+BEV_LO = hx('#120d09')           # bevel shadow
+BODY = hx('#241a13')             # plate body: ink
+TRAY = hx('#16100b')             # sunk fields
+WELL_SH = hx('#18120d')
+RIM_HI = hx('#c79a3a')           # brass rim: light, body, shadow
+RIM_MID = hx('#7d5524')
+RIM_LO = hx('#2a170e')
+BRASS = hx('#d9a441')
+BRASS_HI = hx('#f4d27a')
+BRASS_DIM = mix(BODY, BRASS, 0.46)
+BRASS_FAINT = mix(BODY, BRASS, 0.24)
+
+
+def ink(cool):
+    """A shade of the old blue-black stone as warm ink: the same lightness, the body's brown."""
+    r, g, b = hx(cool)
+    m = (r + g + b) / 3.0
+    return (min(255, round(m * 1.30)), min(255, round(m * 0.97)), min(255, round(m * 0.73)))
+INK = hx('#0b0806')
 BODY_A = 236                     # frame body opacity: the world shows through a hair
 
 # ----------------------------------------------------------------------------- layout (mirrored in Java)
@@ -209,19 +228,19 @@ def plate(rows):
     frame_rect(p, 0, 0, FRAME_W, h)
     # the inner line, a hair inside the lip
     for x in range(4, FRAME_W - 4):
-        p.at(x, 2, LAV_FAINT)
-        p.at(x, h - 3, mix(BODY, LILAC, 0.12))
+        p.at(x, 2, BRASS_FAINT)
+        p.at(x, h - 3, mix(BODY, BRASS, 0.12))
     for y in range(4, h - 4):
-        p.at(2, y, LAV_FAINT)
-        p.at(FRAME_W - 3, y, mix(BODY, LILAC, 0.12))
+        p.at(2, y, BRASS_FAINT)
+        p.at(FRAME_W - 3, y, mix(BODY, BRASS, 0.12))
     # lilac corner brackets, like the menu frames, with a gilded stud in each
     for cx, cy, sx, sy in ((3, 3, 1, 1), (FRAME_W - 4, 3, -1, 1), (3, h - 4, 1, -1), (FRAME_W - 4, h - 4, -1, -1)):
         for k in range(4):
-            p.at(cx + sx * k, cy - sy, LAV_DIM)
-            p.at(cx - sx, cy + sy * k, LAV_DIM)
+            p.at(cx + sx * k, cy - sy, BRASS_DIM)
+            p.at(cx - sx, cy + sy * k, BRASS_DIM)
         p.at(cx - sx, cy - sy, GOLD[3])
-        p.at(cx, cy - sy, LAV)
-        p.at(cx - sx, cy, LAV)
+        p.at(cx, cy - sy, BRASS_HI)
+        p.at(cx - sx, cy, BRASS_HI)
     # a gilded cartouche in the top lip, over the bars: a short line that thins out, a gem in its middle
     mid = BAR_X + BAR_W // 2
     for k in range(0, 26):
@@ -233,12 +252,12 @@ def plate(rows):
     # the sunk fields of the info row
     for x0, w in INFO_WELLS:
         y0, y1 = INFO_Y - 1, INFO_Y + 7
-        fill(p, x0, y0, x0 + w - 1, y1, hx('#14121b'))
+        fill(p, x0, y0, x0 + w - 1, y1, ink('#14121b'))
         for x in range(x0, x0 + w):
-            p.at(x, y0, hx('#0b0a10'))
+            p.at(x, y0, ink('#0b0a10'))
             p.at(x, y1, mix(BODY, (255, 255, 255), 0.10))
         for y in range(y0, y1 + 1):
-            p.at(x0, y, hx('#0b0a10'))
+            p.at(x0, y, ink('#0b0a10'))
             p.at(x0 + w - 1, y, mix(BODY, (255, 255, 255), 0.07))
         for cx, cy in ((x0, y0), (x0 + w - 1, y0), (x0, y1), (x0 + w - 1, y1)):
             p.at(cx, cy, mix(top, foot, 0.6), BODY_A)
@@ -246,9 +265,9 @@ def plate(rows):
         # divider between the vitals and the cooldown rows: a hairline with a centred stud
         y = CD_Y0 - 3
         for x in range(8, FRAME_W - 8):
-            p.at(x, y, LAV_FAINT)
+            p.at(x, y, BRASS_FAINT)
         for x in (7, FRAME_W - 8):
-            p.at(x, y, LAV_DIM)
+            p.at(x, y, BRASS_DIM)
         diamond(p, FRAME_W // 2, y, 1, GOLD[1], GOLD[3])
     pin(p)
     return p.image()
@@ -268,7 +287,7 @@ def crest():
             return False
         return lx + ly >= c and (ww - 1 - lx) + ly >= c and lx + (hh - 1 - ly) >= c and (ww - 1 - lx) + (hh - 1 - ly) >= c
 
-    face_top, face_low = hx('#2a2338'), hx('#120f19')
+    face_top, face_low = ink('#2a2338'), ink('#120f19')
     for y in range(y0, y0 + h):
         for x in range(x0, x0 + w):
             if not inside(x, y, 0):
@@ -282,14 +301,14 @@ def crest():
                 lit = (x - x0) + (y - y0) < (w + h) * 0.5
                 p.at(x, y, GOLD[1] if lit else GOLD[0])
             elif not inside(x, y, 4):
-                p.at(x, y, hx('#0c0a11'))
+                p.at(x, y, ink('#0c0a11'))
             else:
                 # the face: lit from above, a soft lilac bloom behind the number
                 t = (y - y0 - 4) / max(1.0, h - 9.0)
                 c = mix(face_top, face_low, min(1.0, max(0.0, t)))
                 dx, dy = (x - x0 - (w - 1) / 2.0) / (w / 2.0), (y - y0 - (h - 1) / 2.0) / (h / 2.0)
                 bloom = max(0.0, 1.0 - (dx * dx + dy * dy) * 1.6)
-                p.at(x, y, mix(c, LILAC, 0.16 * bloom))
+                p.at(x, y, mix(c, BRASS, 0.16 * bloom))
     # the gem on the brow and a stud at the foot
     diamond(p, x0 + w // 2, y0 + 1, 1, GOLD[3], hx('#fff6cf'))
     p.at(x0 + w // 2, y0, GOLD[2])
@@ -301,16 +320,16 @@ def bar_frame(kind):
     w = CD_W if kind.startswith('cd') else BAR_W
     h = {'hp': HP_H, 'stamina': ST_H, 'xp': XP_H}.get(kind, CD_H)
     p = canvas(w, h)
-    well = hx('#121018')
+    well = ink('#121018')
     fill(p, 1, 1, w - 2, h - 2, well)
     for x in range(1, w - 1):
-        p.at(x, 1, hx('#0c0b10'))
+        p.at(x, 1, ink('#0c0b10'))
     if kind in SOCKETED:
         # icon socket on the left: a raised stone face, then a divider
-        fill(p, 1, 1, SOCKET - 1, h - 2, hx('#262331'))
+        fill(p, 1, 1, SOCKET - 1, h - 2, ink('#262331'))
         for x in range(1, SOCKET):
-            p.at(x, 1, hx('#3a3648'))
-            p.at(x, h - 2, hx('#1a1822'))
+            p.at(x, 1, ink('#3a3648'))
+            p.at(x, h - 2, ink('#1a1822'))
         for y in range(1, h - 1):
             p.at(SOCKET, y, OUT)
     frame_rect(p, 0, 0, w, h)
@@ -445,13 +464,13 @@ def radar():
     d = g.dist(c, c)
     ang = g.angle(c, c)
     inner = d <= MAP_R + 1.4
-    p.put(inner, hx('#14121b'), 222)
-    p.put(inner & (d < 12.5), hx('#17151f'), 222)
-    p.put(inner & (d < 5.5), hx('#1a1823'), 222)
+    p.put(inner, ink('#14121b'), 222)
+    p.put(inner & (d < 12.5), ink('#17151f'), 222)
+    p.put(inner & (d < 5.5), ink('#1a1823'), 222)
     for r, dashes in ((7.0, 12), (14.0, 24)):
         band = inner & (np.abs(d - r) < 0.5)
         on = np.mod(ang / (2 * math.pi) * dashes, 1.0) < 0.5
-        p.put(band & on, hx('#2a2638'), 236)
+        p.put(band & on, ink('#2a2638'), 236)
     for k in range(4):
         a = math.radians(k * 90)
         for r in np.arange(5.0, MAP_R - 1.0, 1.0):
@@ -461,7 +480,7 @@ def radar():
             if k == 3:
                 y -= 1
             if int(r) % 2 == 0:
-                p.at(x, y, hx('#24212f'), 236)
+                p.at(x, y, ink('#24212f'), 236)
     pin(p)
     return p.image()
 
@@ -483,20 +502,20 @@ def radar_ring():
     window = d <= MAP_R
     rim = disc & ~face
     band = face & ~window
-    p.put(band, hx('#100e16'))
-    p.put(band & (d > 23.0), hx('#0d0b12'))
+    p.put(band, ink('#100e16'))
+    p.put(band & (d > 23.0), ink('#0d0b12'))
     p.put(rim, RIM_MID)
     p.put(rim & (t > 0.35), RIM_HI)
     p.put(rim & (t < -0.45), RIM_LO)
-    p.put(rim & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, LILAC, 0.35))
+    p.put(rim & (np.abs(d - 29.5) < 0.6) & (t > -0.2), mix(RIM_MID, BRASS, 0.35))
     p.put(disc & ~shrink(disc), OUT)
     p.put(face & ~shrink(face), OUT)
     # the window's edge: ink, then a lilac hairline lit from the top left
     edge = band & (d <= MAP_R + 1.0)
     p.put(edge, OUT)
     line = band & (d > MAP_R + 1.0) & (d <= MAP_R + 2.0)
-    p.put(line, LAV_FAINT)
-    p.put(line & (t > 0.3), LAV_DIM)
+    p.put(line, BRASS_FAINT)
+    p.put(line & (t > 0.3), BRASS_DIM)
     # fine ticks in the band every 30 degrees, longer at the quarters
     for k in range(12):
         a = math.radians(k * 30)
@@ -504,15 +523,15 @@ def radar_ring():
         for r in np.arange(24.0 if quarter else 25.0, 27.0, 0.5):
             x, y = int(c + math.cos(a) * r), int(c + math.sin(a) * r)
             if 0 <= x < n and 0 <= y < n and band[y, x]:
-                p.at(x, y, hx('#2f2a40') if quarter else hx('#231f30'))
+                p.at(x, y, ink('#2f2a40') if quarter else ink('#231f30'))
     # four lilac studs on the diagonals, a forward notch at the top
     for k in range(4):
         a = math.radians(45 + 90 * k)
         sx, sy = int(round(c - 0.5 + math.cos(a) * 29.5)), int(round(c - 0.5 + math.sin(a) * 29.5))
-        diamond(p, sx, sy, 1, LAV_DIM, LAV)
+        diamond(p, sx, sy, 1, BRASS_DIM, BRASS_HI)
     for y, half in ((0, 0), (1, 1), (2, 2), (3, 1), (4, 0)):
         for x in range(32 - 1 - half, 32 + half):
-            p.at(x, y, LAV if y < 3 else LAV_DIM)
+            p.at(x, y, BRASS_HI if y < 3 else BRASS_DIM)
         p.at(32 - 2 - half, y, OUT)
         p.at(32 + half, y, OUT)
     # player arrow, forward is up
@@ -523,7 +542,7 @@ def radar_ring():
              'ohhhllo',
              'ohooolo',
              'oo...oo']
-    pal = {'o': OUT, 'h': (255, 255, 255), 'l': hx('#c9c1e0')}
+    pal = {'o': OUT, 'h': (255, 255, 255), 'l': hx('#f6e3b4')}
     p.sprite(arrow, pal, 29, 28)
     pin(p)
     return p.image()
@@ -549,10 +568,10 @@ def marker(name):
     pal = {'o': mix(rmp[0], INK, 0.3), 'y': mix(rmp[0], INK, 0.3), 'd': rmp[2], 'm': rmp[3], 'l': rmp[4], 'h': rmp[5],
            '.': None}
     if name == 'north':
-        pal = {'o': OUT, 'h': LAV, 'd': LAV_DIM}
+        pal = {'o': OUT, 'h': BRASS_HI, 'd': BRASS_DIM}
         # dark disc behind the letter
         p = canvas(7, 7)
-        fill(p, 1, 1, 5, 5, hx('#1b1824'))
+        fill(p, 1, 1, 5, 5, ink('#1b1824'))
         p.sprite(art, pal)
         pin(p)
         return p.image()
@@ -564,7 +583,7 @@ def marker(name):
 
 def loc_cap(right):
     p = canvas(8, LOC_H)
-    body = hx('#1b1823')
+    body = ink('#1b1823')
     for y in range(LOC_H):
         for x in range(8):
             edge_x = 7 - x if right else x
@@ -575,23 +594,23 @@ def loc_cap(right):
                 if edge_x == 1:
                     p.at(x, y, OUT)
                 elif edge_x >= 2:
-                    p.at(x, y, LAV_DIM)
+                    p.at(x, y, BRASS_DIM)
             else:
                 if edge_x == 0:
                     p.at(x, y, OUT)
                 elif edge_x == 1:
-                    p.at(x, y, LAV_DIM)
+                    p.at(x, y, BRASS_DIM)
                 else:
                     p.at(x, y, body, BODY_A)
-    diamond(p, 3 if not right else 4, LOC_H // 2, 2, LAV_DIM)
-    diamond(p, 3 if not right else 4, LOC_H // 2, 1, LAV, (255, 255, 255))
+    diamond(p, 3 if not right else 4, LOC_H // 2, 2, BRASS_DIM)
+    diamond(p, 3 if not right else 4, LOC_H // 2, 1, BRASS_HI, (255, 255, 255))
     pin(p)
     return p.image()
 
 
 def chip_cap(right):
     p = canvas(4, CHIP_H)
-    body = hx('#1b1823')
+    body = ink('#1b1823')
     for y in range(CHIP_H):
         for x in range(4):
             e = 3 - x if right else x
@@ -601,7 +620,7 @@ def chip_cap(right):
             elif e == 0:
                 p.at(x, y, OUT)
             elif y in (1, CHIP_H - 2) or e == 1:
-                p.at(x, y, LAV_FAINT)
+                p.at(x, y, BRASS_FAINT)
             else:
                 p.at(x, y, body, BODY_A)
     pin(p)
@@ -610,34 +629,34 @@ def chip_cap(right):
 
 def chip_mid(width):
     p = canvas(64, CHIP_H)
-    body = hx('#1b1823')
+    body = ink('#1b1823')
     for x in range(width):
         p.at(x, 0, OUT)
-        p.at(x, 1, LAV_FAINT)
+        p.at(x, 1, BRASS_FAINT)
         for y in range(2, CHIP_H - 2):
             p.at(x, y, body, BODY_A)
-        p.at(x, CHIP_H - 2, LAV_FAINT)
+        p.at(x, CHIP_H - 2, BRASS_FAINT)
         p.at(x, CHIP_H - 1, OUT)
     return p.image()
 
 
 def loc_mid(width):
     p = canvas(64, LOC_H)
-    body = hx('#1b1823')
+    body = ink('#1b1823')
     for x in range(width):
         p.at(x, 0, OUT)
-        p.at(x, 1, LAV_DIM)
+        p.at(x, 1, BRASS_DIM)
         for y in range(2, LOC_H - 2):
             p.at(x, y, body, BODY_A)
-        p.at(x, LOC_H - 2, LAV_DIM)
+        p.at(x, LOC_H - 2, BRASS_DIM)
         p.at(x, LOC_H - 1, OUT)
     return p.image()
 
 
 # ----------------------------------------------------------------------------- cards under the radar
 
-CARD_BODY = hx('#1b1823')
-CARD_WELL = hx('#0f0d15')
+CARD_BODY = ink('#1b1823')
+CARD_WELL = ink('#0f0d15')
 
 
 def card_cap(lines, right):
@@ -653,7 +672,7 @@ def card_cap(lines, right):
             elif e == 0:
                 p.at(x, y, OUT)
             elif y == 1 or e == 1:
-                p.at(x, y, LAV_FAINT)
+                p.at(x, y, BRASS_FAINT)
             elif y >= h - 3:
                 p.at(x, y, CARD_WELL, 240)
             else:
@@ -667,7 +686,7 @@ def card_mid(lines, width):
     p = canvas(64, h)
     for x in range(width):
         p.at(x, 0, OUT)
-        p.at(x, 1, LAV_FAINT)
+        p.at(x, 1, BRASS_FAINT)
         for y in range(2, h - 3):
             p.at(x, y, CARD_BODY, BODY_A)
         for y in (h - 3, h - 2):
@@ -705,22 +724,22 @@ def focus_frame():
     """The focus element: a raised icon socket, a divider and a recessed well, in the HUD frame's materials."""
     w, h = FOCUS_W, FOCUS_H
     p = canvas(w, h)
-    well = hx('#121018')
+    well = ink('#121018')
     fill(p, 1, 1, w - 2, h - 2, well, 244)
     for x in range(FOCUS_SOCKET + 1, w - 1):
-        p.at(x, 1, hx('#0c0b10'))
+        p.at(x, 1, ink('#0c0b10'))
     # socket: raised stone face, light top edge, dark bottom edge
-    fill(p, 1, 1, FOCUS_SOCKET - 1, h - 2, hx('#262331'))
+    fill(p, 1, 1, FOCUS_SOCKET - 1, h - 2, ink('#262331'))
     for x in range(1, FOCUS_SOCKET):
-        p.at(x, 1, hx('#3a3648'))
-        p.at(x, h - 2, hx('#1a1822'))
+        p.at(x, 1, ink('#3a3648'))
+        p.at(x, h - 2, ink('#1a1822'))
     for y in range(1, h - 1):
         p.at(FOCUS_SOCKET, y, OUT)
     frame_rect(p, 0, 0, w, h)
     # lilac studs at both ends of the rails, like the status frame's corner brackets
     for x in (FOCUS_SOCKET + 2, w - 3):
-        p.at(x, 0, LAV_DIM)
-        p.at(x, h - 1, LAV_DIM)
+        p.at(x, 0, BRASS_DIM)
+        p.at(x, h - 1, BRASS_DIM)
     pin(p)
     return p.image()
 
@@ -958,10 +977,10 @@ def frame_corner():
         for x in range(n):
             d = abs(x - 4) + abs(y - 4)
             if d <= 3:
-                p.at(x, y, gold if d == 3 else LILAC)
+                p.at(x, y, gold if d == 3 else BRASS)
             elif d == 4 and p.px[y, x, 3] < 255:
                 p.at(x, y, ink)
-    p.at(4, 4, LAV)
+    p.at(4, 4, BRASS_HI)
     p.at(3, 3, (255, 255, 255))
     return p.image()
 
@@ -1002,8 +1021,8 @@ def frame_pendant():
         for x in range(w):
             d = abs(x - c) + abs(y - 3)
             if d <= 3 and y >= 0:
-                p.at(x, y, gold if d == 3 else LILAC)
-    p.at(c, 3, LAV)
+                p.at(x, y, gold if d == 3 else BRASS)
+    p.at(c, 3, BRASS_HI)
     p.at(c - 1, 2, (255, 255, 255))
     for y, half in ((8, 0), (9, 1), (10, 0)):
         for x in range(c - half, c + half + 1):
@@ -1069,8 +1088,8 @@ def banner_gem():
         for x in range(9):
             d = abs(x - 4) + abs(y - 3)
             if d <= 3:
-                p.at(x, y, FILI[2] if d == 3 else LILAC)
-    p.at(4, 3, LAV)
+                p.at(x, y, FILI[2] if d == 3 else BRASS)
+    p.at(4, 3, BRASS_HI)
     p.at(3, 2, (255, 255, 255))
     p.at(0, 3, FILI[2])
     p.at(8, 3, FILI[2])
@@ -1134,6 +1153,86 @@ def burst_rays():
     return p.image()
 
 
+# The scroll (2026-12-12, UI pass step 2; Robb: the big card as "a pack-drawn scroll with a small countdown"). A
+# sheet of the Journal's paper between two rods, in the banner's place under the top bar (shader modes 10 and 12, so
+# it never scales with the GUI scale and no wall covers it). It unrolls downwards from the top rod in SCROLL_OPEN
+# steps; the words are text on it (Items ScreenArt.scroll mirrors the rows), the time strip under them runs down.
+SCROLL_W = 200                   # rod to rod
+SCROLL_PAPER = (9, 190)          # the paper's first and last column
+SCROLL_ROD = 7                   # a rod's height
+SCROLL_OPEN = (0, 22, 44, 64)    # paper px between the rods per frame; the last is the open scroll
+SCROLL_RULE_Y = 32               # the dotted rule under the title, px under the scroll's top
+SCROLL_STRIP_Y = 63              # the time strip
+SCROLL_STRIP_W = 38              # its bar in the 64 px strip: mode 12 stretches it to 230 / 64 at full time
+SCROLL_PAGE = hx('#e3d1a4')
+SCROLL_PAGE_DARK = hx('#cdb787')
+SCROLL_INK_SOFT = hx('#7a5c38')
+SCROLL_WOOD = (hx('#2a170e'), hx('#4a2c1c'), hx('#6b4129'), hx('#8a5a3a'))   # edge, body, light, glint
+
+
+def _scroll_rod(p, y0):
+    """A rod over the whole width: dark wood, lit from above, a brass cap with a knob at both ends."""
+    edge, body, light, glint = SCROLL_WOOD
+    for x in range(3, SCROLL_W - 3):
+        p.at(x, y0, edge)
+        p.at(x, y0 + 1, light)
+        p.at(x, y0 + 2, glint if (x * 7) % 23 < 9 else light)
+        p.at(x, y0 + 3, body)
+        p.at(x, y0 + 4, body)
+        p.at(x, y0 + 5, edge)
+        p.at(x, y0 + 6, OUT)
+    for side in (0, 1):
+        for i in range(6):
+            x = i if side == 0 else SCROLL_W - 1 - i
+            for y in range(SCROLL_ROD):
+                rim = i in (0, 5) or y in (0, 6)
+                if i == 0 and y in (0, 6):
+                    continue
+                p.at(x, y0 + y, OUT if rim else (BRASS_HI if y == 1 else BRASS if y < 4 else RIM_MID))
+
+
+def scroll(open_h):
+    """The scroll with ``open_h`` px of paper showing between its rods (0: rolled up)."""
+    h = 2 * SCROLL_ROD + SCROLL_OPEN[-1]
+    p = canvas(SCROLL_W, h)
+    x0, x1 = SCROLL_PAPER
+    top = SCROLL_ROD
+    for y in range(top, top + open_h):
+        for x in range(x0, x1 + 1):
+            e = min(x - x0, x1 - x)
+            c = SCROLL_PAGE
+            if e == 0:
+                c = SCROLL_INK_SOFT
+            elif e == 1:
+                c = SCROLL_PAGE_DARK
+            elif (x * 5 + y * 3) % 37 == 0:
+                c = mix(SCROLL_PAGE, SCROLL_PAGE_DARK, 0.5)      # the paper's grain
+            d = y - top
+            if d < 3:                                            # the upper rod's shadow on the paper
+                c = mix(c, SCROLL_INK_SOFT, (0.45, 0.25, 0.10)[d])
+            b = top + open_h - 1 - y
+            if b < 2:                                            # the curl into the lower rod
+                c = mix(c, SCROLL_INK_SOFT, (0.30, 0.12)[b])
+            p.at(x, y, c)
+    if open_h >= SCROLL_OPEN[-1]:
+        for x in range(x0 + 14, x1 - 13, 2):
+            p.at(x, SCROLL_RULE_Y, SCROLL_INK_SOFT, 150)
+    _scroll_rod(p, 0)
+    _scroll_rod(p, top + open_h)
+    pin(p)
+    return p.image()
+
+
+def scroll_strip():
+    """The time strip: a bar of SCROLL_STRIP_W px in a 64 px strip (the shader's mode 12 stretches it)."""
+    p = canvas(EDGE, 2)
+    a = (EDGE - SCROLL_STRIP_W) // 2
+    for x in range(a, a + SCROLL_STRIP_W):
+        p.at(x, 0, hx('#a8590a'))
+        p.at(x, 1, hx('#7a3e0a'))
+    return _pinned(p.image())
+
+
 def screen_art():
     """(name, image, ascent) in code point order from CP_SCREEN."""
     corner, pendant, shade, line = frame_corner(), frame_pendant(), letterbox_shade(), banner_line()
@@ -1161,7 +1260,10 @@ def screen_art():
         ('caption_line_top', line, 3),
         ('caption_line_low', line, 0),
         ('caption_gem', banner_gem(), 2),
-        ('caption_shade', banner_shade(), 8)]
+        ('caption_shade', banner_shade(), 8)] + [
+        # 25..28 the scroll's frames (rolled up to open), 29 its time strip
+        ('scroll_%d' % i, scroll(h), 0) for i, h in enumerate(SCROLL_OPEN)] + [
+        ('scroll_strip', scroll_strip(), -SCROLL_STRIP_Y)]
 
 
 # ----------------------------------------------------------------------------- shader

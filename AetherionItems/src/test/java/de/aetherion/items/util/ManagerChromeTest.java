@@ -177,6 +177,54 @@ class ManagerChromeTest {
                     de.aetherion.core.api.PageMotion.preview(drawn[i], drawn[i], 0, table,
                             de.aetherion.items.menu.JournalArt::german)));
         }
+        // the kit gallery (UI pass step 3): menus of the other plugins as ChromePage.open draws them since they are
+        // leaves of the book, one or two per theme, from their layout picture and title
+        String[][] kit = {
+                {"mine_wick", "MINE", "Old Wick · The Lay of the Rock", "....S..../.PPPPPPP./.PPPPPPP./........./........./BBBBBB.B."},
+                {"mine_contracts", "MINE", "Contract Office · Otto", "....S..../........./..S.S.S../........./........./B........"},
+                {"trade_trader", "TRADE", "General Trader", "........./.PPPPPPP./.PPPPPPP./.PPPPPPP./........./B...S...B"},
+                {"forge_heartforge", "FORGE", "Heartforge", "........./..S.S.S../B........"},
+                {"guild_bank", "GUILD", "Guild Bank", "....S..../........./.S.S.S.S./........./........./B........"},
+                {"island_menu", "ISLAND", "Your Island", "....S..../........./.S.S.S.S./........./.S.S.S.S./B........"},
+                {"farm_orders", "FARM", "Harvest Orders", "....S..../........./..S.S.S../........./B........"},
+                {"fish_harbour", "FISH", "Harbourmaster", "........./.S.S.S.S./........./B........"},
+                {"forage_board", "FORAGE", "Lumber Board · Pell", "........./..S.S.S../B........"},
+                {"dungeon_menu", "DUNGEON", "Dungeons", "....S..../........./.PPPPPPP./.PPPPPPP./........./B...S...."},
+                {"quest_accept", "QUEST", "Miss Ledger · Open Roads", "........./..S...S../........."},
+                {"storage_stash", "STORAGE", "Overflow Stash", "PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/B..B.B..B"},
+                {"beta_checklist", "BETA", "Beta Journal", "....S..../.PPPPPPP./.PPPPPPP./.PPPPPPP./........./B.......B"},
+                {"aether_language", "AETHER", "Language", "........./..S...S../........."},
+                // the main path (step 4): Back sits on the folded corner (ChromePage.backToCorner), Close is gone
+                {"forge_booster_shelf", "FORGE", "Ansel's Shelf", "........./..BB.BB../..BB.BB../..BB.BB../........."},
+                {"forge_booster_pick", "FORGE", "Your First Boosters", "........./.PPPP..P./PPPPPPPP./........."},
+                {"aether_player_card", "AETHER", "Robb", "....S..../..BBBBBB./...B.B..."},
+                {"mine_satchel", "MINE", "Specimen Satchel · 17/54", "PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/B.B.B...B"},
+                {"forge_core_forge", "FORGE", "Core Forge", "....S..../........./..S.S.S../...S.S.../........./B...S...."},
+                {"quest_briefing", "QUEST", "Miss Ledger · Briefing", "....S..../BBBBBBBBB/........."},
+                {"quest_briefing_topic", "QUEST", "Briefing · Topic", "....S..../........./B........"}};
+        for (String[] menu : kit) {
+            String[] rows = menu[3].split("/");
+            java.util.Map<Integer, de.aetherion.core.api.ChromePage.Mark> marks = new java.util.HashMap<>();
+            for (int row = 0; row < rows.length; row++) {
+                for (int col = 0; col < 9; col++) {
+                    switch (rows[row].charAt(col)) {
+                        case 'P' -> marks.put(9 * row + col, de.aetherion.core.api.ChromePage.Mark.POCKET);
+                        case 'S' -> marks.put(9 * row + col, de.aetherion.core.api.ChromePage.Mark.SEAL);
+                        case 'B' -> marks.put(9 * row + col, de.aetherion.core.api.ChromePage.Mark.BUTTON);
+                        default -> {
+                        }
+                    }
+                }
+            }
+            Component drawnKit = de.aetherion.core.api.ChromePage.leaf(
+                    de.aetherion.core.api.ChromePage.Theme.valueOf(menu[1]), rows.length, menu[2], marks, null).title();
+            String head = "kit_" + menu[0] + "%s " + rows.length + " " + menu[3] + "	";
+            lines.add(String.format(head, "") + GsonComponentSerializer.gson().serialize(
+                    de.aetherion.core.api.PageMotion.preview(drawnKit, drawnKit, 0, table)));
+            lines.add(String.format(head, "_de") + GsonComponentSerializer.gson().serialize(
+                    de.aetherion.core.api.PageMotion.preview(drawnKit, drawnKit, 0, table,
+                            de.aetherion.items.menu.JournalArt::german)));
+        }
         Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
     }
 

@@ -1634,6 +1634,51 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_0.png",
+   "ascent": 0,
+   "height": 78,
+   "chars": [
+    "\ue9e9"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_1.png",
+   "ascent": 0,
+   "height": 78,
+   "chars": [
+    "\ue9ea"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_2.png",
+   "ascent": 0,
+   "height": 78,
+   "chars": [
+    "\ue9eb"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_3.png",
+   "ascent": 0,
+   "height": 78,
+   "chars": [
+    "\ue9ec"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_strip.png",
+   "ascent": -63,
+   "height": 2,
+   "chars": [
+    "\ue9ed"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/carrier/gun_hip.png",
    "ascent": 0,
    "height": 30,

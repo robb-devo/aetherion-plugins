@@ -406,6 +406,9 @@ def main(root, preview=None):
         add('marks_%d' % r, row, -3 - 18 * r, 20, [''.join(chr(MARK + 32 * r + k) for k in range(row.width // 20))])
     add('letters', letters_sheet(), 15, 16, [''.join(chr(LETTER + i) for i in range(len(LETTERS)))])
     gen_journal_art.add_glyphs(add)   # the Aether Journal: spread, chapter ribbons, the strong line (0xE400..)
+    kit_themes = [(key, theme(key, accent, sigil)) for key, accent, sigil in THEMES]
+    gen_journal_art.add_home_glyphs(add, kit_themes)
+    gen_journal_art.add_stats_glyphs(add, kit_themes)
     providers.append(gen_journal_art.token_provider())
     font_dir = os.path.join(root, 'assets/aetherion/font')
     os.makedirs(font_dir, exist_ok=True)
@@ -414,6 +417,7 @@ def main(root, preview=None):
         f.write('\n')
     gen_journal_art.write_line_fonts(root)
     gen_journal_art.write_crumb_fonts(root)
+    gen_journal_art.write_home_fonts(root)
     letter_w = ''.join(str(len(GLYPHS[ch][0])) for ch in LETTERS)
     print('kit: %d themes, %d providers' % (len(THEMES), len(providers)))
     print('ChromePage.LETTERS = "%s"' % LETTERS.encode('unicode_escape').decode())

@@ -217,6 +217,14 @@ public final class ProgressAccessImpl implements ProgressAccess {
     }
 
     @Override
+    public void openManager(Player player, de.aetherion.core.api.JournalPage.Chapter home) {
+        if (plugin == null || plugin.getManager() == null || player == null) {
+            return;
+        }
+        plugin.getManager().back(player, home);
+    }
+
+    @Override
     public void syncAccountLevel(Player player) {
         if (player == null || plugin == null || plugin.getSkills() == null) {
             return;

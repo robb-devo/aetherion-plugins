@@ -36,10 +36,11 @@ from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from gen_gui_chrome import BEV_HI, BEV_LO, BODY, OUT, RIM_HI, RIM_LO, RIM_MID, TRAY, WELL_SH  # noqa: E402
+# ink and brass, the HUD's palette (UI pass 2026-12-12: the tab list is of the Journal's family, no lilac stone)
+from gen_carrier import BEV_HI, BEV_LO, BODY, OUT, RIM_HI, RIM_LO, RIM_MID, TRAY, WELL_SH  # noqa: E402
 from gen_gui_chrome import FONT as BIG  # noqa: E402  5x7 caps of the menu titles
 from gen_carrier import BIG_EXTRA  # noqa: E402  digits and marks for the 5x7 lettering
-from px_art import GOLD, VIOLET, Px, hx, mix, mc_advance, shrink  # noqa: E402
+from px_art import AMBER, GOLD, Px, hx, mix, mc_advance, shrink  # noqa: E402
 
 PACK = os.path.join(HERE, '..', 'resourcepack')
 TEX = ('assets', 'aetherion', 'textures', 'font', 'tab')
@@ -75,7 +76,7 @@ CP_ROW_ICON = 0xE020             # + index in TAB_ICONS
 CP_ROW_RULE = 0xE03F
 RULE_W = 44
 
-LAV = mix(hx('#9d86cf'), (255, 255, 255), 0.25)
+LAV = mix(hx('#d9a441'), (255, 255, 255), 0.25)     # the light of the lettering's ornaments: brass, once lavender
 BODY_A = 236
 
 
@@ -144,7 +145,7 @@ def plaque(p, x0, y0, w, h):
     p.put(well, TRAY, 255)
     p.put(well & ~shrink(well), OUT)
     inner = shrink(shrink(well))
-    p.put(inner, mix(TRAY, VIOLET[1], 0.25))
+    p.put(inner, mix(TRAY, AMBER[1], 0.25))
     p.put(inner & (g.y < y0 + 3), WELL_SH)
     p.put(inner & (g.y >= y0 + h - 3), mix(TRAY, RIM_MID, 0.5))
     # gold caps: a small lozenge at each end
@@ -155,7 +156,7 @@ def plaque(p, x0, y0, w, h):
             for dx in range(-span, span + 1):
                 c = GOLD[4] if dy < 0 else GOLD[3] if dy == 0 else GOLD[2]
                 p.at(cx + dx, cy + dy, c)
-        p.at(cx, cy, VIOLET[4])
+        p.at(cx, cy, AMBER[4])
     # thin gold rules running out from the plaque to the plate's edges
     for x in list(range(10, x0 - 3)) + list(range(x0 + w + 3, p.w - 10)):
         p.at(x, y0 + h // 2, GOLD[3])
@@ -164,7 +165,7 @@ def plaque(p, x0, y0, w, h):
 
 def head_plate():
     p = panel(HEAD_W, HEAD_H)
-    glow(p, HEAD_W / 2, WORD_TOP + WORD_H * 0.5, WORD_W * 0.66, WORD_H * 0.72, VIOLET[2], 0.5)
+    glow(p, HEAD_W / 2, WORD_TOP + WORD_H * 0.5, WORD_W * 0.66, WORD_H * 0.72, AMBER[2], 0.5)
     corner = Image.open(os.path.join(CARRIER_TEX, 'screen_corner_tl.png')).convert('RGBA')
     stamp(p, corner, 2, 2)
     stamp(p, mirror(corner, x=True), HEAD_W - 2 - corner.width, 2)
@@ -186,13 +187,13 @@ def foot_plate():
             span = 2 - abs(dy)
             for dx in range(-span, span + 1):
                 p.at(cx + dx, cy + dy, GOLD[4] if dy < 0 else GOLD[3] if dy == 0 else GOLD[2])
-        p.at(cx, cy, VIOLET[4])
+        p.at(cx, cy, AMBER[4])
     for x in range(9, 40):
         for y in (5, FOOT_H - 6):
             p.at(x, y, GOLD[3] if (x - 9) % 2 == 0 or x < 30 else mix(GOLD[2], BODY, 0.5))
             p.at(FOOT_W - 1 - x, y, GOLD[3] if (x - 9) % 2 == 0 or x < 30 else mix(GOLD[2], BODY, 0.5))
     well = g.rect(44, 4, FOOT_W - 44, FOOT_H - 4)
-    p.put(well, mix(TRAY, VIOLET[1], 0.18))
+    p.put(well, mix(TRAY, AMBER[1], 0.18))
     p.put(well & ~shrink(well), OUT)
     p.put(shrink(well) & (g.y < 6), WELL_SH)
     p.pin_advance()
@@ -258,7 +259,7 @@ def gem():
     for y, r in enumerate(rows):
         for x, ch in enumerate(r):
             if ch == '#':
-                p.at(x, y, VIOLET[4] if y < 3 else VIOLET[3])
+                p.at(x, y, AMBER[4] if y < 3 else AMBER[3])
     p.at(2, 3, (255, 255, 255))
     return p.image()
 

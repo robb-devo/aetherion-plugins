@@ -187,10 +187,13 @@ def render(fonts, rows, layout, title_json, scale=3, t=60.0):
                     im.alpha_composite(layer)
             x += advance
     # stand-in items where the layout puts something (the client draws items over the title)
-    for r, word in enumerate(layout.split('/')[:rows]):
+    # (a six-row page may name ten rows: the three inventory rows and the hotbar under the chest, for the pages
+    # that use the whole window)
+    for r, word in enumerate(layout.split('/')[:10 if rows == 6 else rows]):
         for c, letter in enumerate(word[:9]):
             if letter in 'PSB':
-                ix, iy = 8 + 18 * c + MARGIN, 18 + 18 * r + MARGIN
+                top = 18 + 18 * r if r < 6 else 139 + 18 * (r - 6) if r < 9 else 197
+                ix, iy = 8 + 18 * c + MARGIN, top + MARGIN
                 for yy in range(4, 12):
                     for xx in range(4, 12):
                         if abs(xx - 7.5) + abs(yy - 7.5) <= 4.5:

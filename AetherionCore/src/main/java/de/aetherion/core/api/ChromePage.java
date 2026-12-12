@@ -66,6 +66,9 @@ public final class ChromePage {
     private static final org.bukkit.NamespacedKey CALL_KEY = java.util.Objects.requireNonNull(
             org.bukkit.NamespacedKey.fromString("aetherion:call"));
     /** Frame and page glyphs measure 256 (pinned last column): advance 257. Marks measure 20. */
+    private static final org.bukkit.NamespacedKey BACK_KEY = java.util.Objects.requireNonNull(
+            org.bukkit.NamespacedKey.fromString("aetherion:back_from"));
+
     private static final int PAGE_ADVANCE = 257;
     private static final int MARK_ADVANCE = 21;
     /** Plate end widths per wing level (none, short, long, full) and the fills, as the generator prints them. */
@@ -76,7 +79,7 @@ public final class ChromePage {
     /** Label start from the plate's left border; plate width = label + 36; wings stay inside GUI x 8..167. */
     private static final int LABEL_DX = 19;
     private static final int PLATE_EXTRA = 36;
-    private static final int MAX_LABEL = 124;
+    static final int MAX_LABEL = 124;
     private static final String LETTERS = "!#%&'()*+,-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ·";
     private static final String LETTER_WIDTHS = "1555122552315535555555515555555553555555555555555553";
     private static final int SPACE_W = 3;
@@ -112,16 +115,79 @@ public final class ChromePage {
             return null;
         }
         Map<Integer, Mark> page = marks == null ? marks(inventory) : marks;
+        // the book has no Close buttons (Esc closes it): a plain one turns into an unseen spacer, its click stays.
+        // After the marks are read: the spacer must not make the page look laid out with fillers.
+        java.util.Set<Integer> closed = JournalText.enabled() && chest(inventory) ? hideClose(inventory)
+                : java.util.Set.of();
+        if (!closed.isEmpty()) {
+            page = new HashMap<>(page);
+            page.keySet().removeAll(closed);
+        }
         if (hideFillers) {
             hideFillers(inventory);
         }
         dressNav(inventory);
+        // the menu's own Back goes where the book has it: on the folded corner (the click is passed on, ChromeBack)
+        int[] moved = JournalText.enabled() && chest(inventory) ? backToCorner(inventory, page) : null;
+        if (moved != null) {
+            page = new HashMap<>(page);
+            page.remove(moved[0]);
+            page.put(moved[1], Mark.BUTTON);
+        }
         InventoryView view = player.openInventory(inventory);
         if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
             return view;
         }
-        view.setTitle(title(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page,
+        view.setTitle(page(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page,
                 calls(inventory)));
+        return view;
+    }
+
+    /**
+     * The title of a kit menu's page. While the journal is on ({@link JournalText#enabled}) every kit menu is a leaf
+     * of the book in its theme's frame (2026-12-12, UI pass step 3: "every chest menu at once"): the Journal's
+     * leather, paper and folded corner, the plate with the page's name, the way on the strip ("Old Wick › Map" for
+     * a title "Old Wick · Map"), and the page motion of the book, since the leaf carries its token. With the journal
+     * off, the old kit page.
+     */
+    static String page(Theme theme, int rows, String label, Map<Integer, Mark> marks,
+                       java.util.Collection<Integer> calls) {
+        if (!JournalText.enabled()) {
+            return title(theme, rows, label, marks, calls);
+        }
+        return leaf(theme, rows, label, marks, calls).legacy();
+    }
+
+    /** A kit menu's page as a leaf of the book ({@link #page}); samples draw it with {@link JournalPage.Leaf#title}. */
+    public static JournalPage.Leaf leaf(Theme theme, int rows, String label, Map<Integer, Mark> marks,
+                                        java.util.Collection<Integer> calls) {
+        // the strip is written in the game's lettering: ornaments of the old titles ("✦", "❦", "«") stay out of it
+        String way = label == null ? "" : label.replaceAll("§.", "")
+                .replaceAll("[^\\p{L}\\p{N} .,'’:!?&()+/·-]", " ").replaceAll(" {2,}", " ").trim();
+        JournalPage.Leaf leaf = JournalPage.leaf(theme, rows, null, way);
+        if (marks != null) {
+            marks.forEach(leaf::mark);
+        }
+        if (calls != null) {
+            calls.forEach(leaf::call);
+        }
+        return leaf;
+    }
+
+    /**
+     * Opens a page that holds the player's own things (a sack, a loot chest): a pocket under every slot and nothing
+     * in it touched: no filler is hidden, no arrow gets a button's icon. With the journal off it gets the kit page.
+     */
+    public static InventoryView openStore(Player player, Inventory inventory, Theme theme, String label) {
+        if (inventory == null) {
+            return null;
+        }
+        InventoryView view = player.openInventory(inventory);
+        if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
+            return view;
+        }
+        Map<Integer, Mark> pockets = block(new HashMap<>(), 0, inventory.getSize() - 1, Mark.POCKET);
+        view.setTitle(page(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, pockets, null));
         return view;
     }
 
@@ -133,7 +199,11 @@ public final class ChromePage {
             return;
         }
         hideFillers(top);
-        view.setTitle(title(theme, top.getSize() / 9, label, marks(top), calls(top)));
+        if (JournalText.enabled()) {
+            dressNav(top);
+            backToCorner(top, null);
+        }
+        view.setTitle(page(theme, top.getSize() / 9, label, marks(top), calls(top)));
     }
 
     // ------------------------------------------------------------------------------------------------ the call
@@ -305,6 +375,114 @@ public final class ChromePage {
                 inventory.setItem(slot, icon(item.clone(), icon));
             }
         }
+    }
+
+    /**
+     * Takes the plain Close buttons off a page (a barrier named Close / Schließen, no model of its own): each one
+     * becomes an invisible spacer without a tooltip. The menu's own click on that slot keeps working; nobody needs
+     * it, Esc closes every page. "Leave", "Cancel" and the like stay: they do something. Returns the slots.
+     */
+    public static java.util.Set<Integer> hideClose(Inventory inventory) {
+        java.util.Set<Integer> slots = new java.util.HashSet<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || item.getType() != Material.BARRIER || navIcon(item) != CLOSE) {
+                continue;
+            }
+            ItemMeta meta = item.getItemMeta();
+            String name = meta == null ? "" : meta.getDisplayName().replaceAll("§.", "").trim()
+                    .toLowerCase(Locale.ROOT);
+            if (!name.equals("close") && !name.equals("schließen") && !name.equals("schliessen")) {
+                continue;
+            }
+            inventory.setItem(slot, spacer());
+            slots.add(slot);
+        }
+        return slots;
+    }
+
+    /**
+     * Moves the menu's one Back button (a single arrow named Back / Zurück) to the book's folded corner, the
+     * bottom-left slot, when that slot is free (a filler, or empty and not a pocket). The arrow there remembers the
+     * slot it came from ({@link #backFrom}); {@code ChromeBack} passes a click on the corner on to that slot, so
+     * the menu's own click logic never learns of the move. Returns {old slot, corner}, or null when nothing moved.
+     */
+    public static int[] backToCorner(Inventory inventory, Map<Integer, Mark> marks) {
+        int corner = inventory.getSize() - 9;
+        int from = -1;
+        boolean fillers = false;
+        ItemStack there = inventory.getItem(corner);
+        int cameFrom = backFrom(there);
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (isFiller(item)) {
+                fillers = true;
+                continue;
+            }
+            if (slot == corner && cameFrom >= 0 || !isBack(item)) {
+                continue;
+            }
+            if (from >= 0) {
+                return null;                 // two Back buttons: the menu means something by that
+            }
+            from = slot;
+        }
+        if (cameFrom >= 0) {
+            // the corner has it already; a menu that filled itself again in place put a second one at the old slot
+            if (from != cameFrom) {
+                return null;
+            }
+            inventory.setItem(from, fillers ? spacer() : null);
+            return new int[]{from, corner};
+        }
+        if (from < 0 || from == corner) {
+            return null;
+        }
+        boolean free = there == null || there.getType().isAir()
+                ? marks == null || marks.get(corner) != Mark.POCKET
+                : isFiller(there);
+        if (!free) {
+            return null;
+        }
+        ItemStack back = inventory.getItem(from).clone();
+        ItemMeta meta = back.getItemMeta();
+        meta.getPersistentDataContainer().set(BACK_KEY, org.bukkit.persistence.PersistentDataType.INTEGER, from);
+        back.setItemMeta(meta);
+        inventory.setItem(corner, back);
+        // a page without fillers stays one: an unseen pane there would turn its empty slots into pockets
+        inventory.setItem(from, fillers ? spacer() : null);
+        return new int[]{from, corner};
+    }
+
+    /** The slot a Back button on the folded corner came from ({@link #backToCorner}), or -1. */
+    public static int backFrom(ItemStack item) {
+        if (item == null || item.getType() != Material.ARROW || !item.hasItemMeta()) {
+            return -1;
+        }
+        Integer from = item.getItemMeta().getPersistentDataContainer()
+                .get(BACK_KEY, org.bukkit.persistence.PersistentDataType.INTEGER);
+        return from == null ? -1 : from;
+    }
+
+    /** {@code item} without the corner's memory: the Back button as the menu made it (with its pack icon). */
+    public static ItemStack backHome(ItemStack item) {
+        ItemStack home = item.clone();
+        ItemMeta meta = home.getItemMeta();
+        meta.getPersistentDataContainer().remove(BACK_KEY);
+        home.setItemMeta(meta);
+        return home;
+    }
+
+    private static boolean isBack(ItemStack item) {
+        if (item == null || item.getType() != Material.ARROW || item.getAmount() != 1 || !item.hasItemMeta()) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (!meta.hasDisplayName() || meta.hasCustomModelData() && meta.getCustomModelData() != BACK) {
+            return false;
+        }
+        String name = meta.getDisplayName().replaceAll("§.", "").toLowerCase(Locale.ROOT);
+        return name.matches("(.*[^a-zäöü])?(back|zurück|zurueck)([^a-zäöü].*)?");
     }
 
     /** Turns every filler of {@code inventory} invisible (same item, the spacer model). */

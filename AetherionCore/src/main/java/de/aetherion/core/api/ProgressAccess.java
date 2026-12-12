@@ -38,6 +38,14 @@ public interface ProgressAccess {
     void openManager(Player player);
 
     /**
+     * Opens the journal on {@code home}'s spread: one level up from a page that hangs under that chapter (an Atlas
+     * book's Back). Default: the journal as it was.
+     */
+    default void openManager(Player player, JournalPage.Chapter home) {
+        openManager(player);
+    }
+
+    /**
      * After a snapshot import that included skills YAML, re-apply the Aetherion
      * account level bar from Skills. Default no-op if Skills is offline.
      */

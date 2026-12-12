@@ -420,6 +420,397 @@ def extra_marks(chosen_seal):
     return [chosen_pocket(), chosen_seal, arrow_mark()]
 
 
+# ----------------------------------------------------------------------------- home (one main page, 2026-12-12)
+#
+# Robb after the live test: "minimal umbauen, dass es quasi 1 Hauptseite gibt; mittig bzw. links die Kategorien bzw.
+# Seiten, ganz links die Bookmarks". The book's home is one tall page over the whole window (the chest's six rows,
+# the three inventory rows and the hotbar, hidden by InventoryVeil): the chapters are silk bookmarks down the
+# leather at the far left (column 0), the open chapter's pages are written in two groups beside them (icon in
+# column 1, the name across columns 2..8). JournalPage.Home lays it out (the numbers below are mirrored there);
+# rows are counted 0..9 down the window.
+
+HOME = 0xE600        # + theme (gen_gui_kit.THEMES order = ChromePage.Theme): the sheet in that theme's frame, the
+                     # leather, the bookmark strip, one page of paper; advance 257 like the spread
+HOME_THEMES = ('aether', 'quest', 'island', 'forge', 'trade', 'guild', 'beta')   # JournalPage.theme(chapter)
+HOME_FRAME = (-14, -2, 189, 225)     # the frame's outer box: wider than a chest, as the skill pages' sheet
+HOME_TAB = 0xE610    # + 4 * chapter + look: a chapter's bookmark at its own row (HOME_TAB_ROWS)
+HOME_WASH = 0xE640   # + row 1..9: the gold wash under the page's one strong line
+HOME_PAPER = (22, 16, 182, 216)      # the paper, GUI px (inclusive); the strip runs from HOME_STRIP_X0 to its left
+HOME_STRIP_X0 = -7
+HOME_TAB_X = -22                     # GUI x of a bookmark glyph's texel 0
+HOME_TAB_W, HOME_TAB_H = 50, 18
+HOME_TAB_ROWS = {'today': 0, 'character': 1, 'journey': 2, 'atlas': 3, 'workshop': 4, 'company': 5, 'settings': 9}
+HOME_WASH_X, HOME_WASH_W = 24, 157
+HOME_ICON_COL = 1
+HOME_TEXT_X = 47                     # a line's name: three px right of its icon
+HOME_TEXT_MAX = 128                  # ... to six short of the paper's edge
+HOME_CAPTION_X = 30
+HOME_GROUP_ROWS = ((1, 2, 3, 4, 5), (6, 7, 8, 9))   # where a group's lines stand; row 9 is the page's foot
+HOME_CAPTION_TOPS = (24, 127)        # a group's heading: over row 1, and in the band between the chest and the rows
+HOME_TEXT_DROP = 4                   # a line's words: this far under its slot's top
+
+
+def home_slot_y(r):
+    """Item top of window row r: 0..5 the chest, 6..8 the inventory rows, 9 the hotbar (a six-row chest screen)."""
+    if r < 6:
+        return 18 + 18 * r
+    if r < 9:
+        return 139 + 18 * (r - 6)
+    return 197
+
+
+def home_text_tops():
+    """Every GUI y a line of words starts at on the home page: font aetherion:jrn_y<top> for each."""
+    tops = set(HOME_CAPTION_TOPS)
+    for group in HOME_GROUP_ROWS:
+        for r in group:
+            tops.add(home_slot_y(r) + HOME_TEXT_DROP)
+    return sorted(tops)
+
+
+def wide_frame(cv, th):
+    """The menu frame in a theme's accent round the whole window, one size up from a chest's (the skill pages' sheet
+    wears the same, gen_skill_tree_art.sheet): the home page is a book of its own, not a chest."""
+    x0, y0, x1, y1 = HOME_FRAME
+    cv.rect(x0, y0, x1, y1, th.t(gc.OUT))
+    rim_hi = mix(th.t(gc.RIM_HI), th.acc, 0.45)
+    rim_mid = mix(th.t(gc.RIM_MID), th.acc, 0.22)
+    cv.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, rim_mid)
+    cv.hline(x0 + 1, x1 - 1, y0 + 1, rim_hi)
+    cv.vline(x0 + 1, y0 + 1, y1 - 1, rim_hi)
+    cv.hline(x0 + 1, x1 - 1, y1 - 1, th.t(gc.RIM_LO))
+    cv.vline(x1 - 1, y0 + 1, y1 - 1, th.t(gc.RIM_LO))
+    cv.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, th.t(gc.BEV_LO))
+    body = th.t(gc.BODY)
+    cv.rect(x0 + 3, y0 + 3, x1 - 3, y1 - 3, body)
+    for k, t in ((0, 0.24), (1, 0.12), (2, 0.05)):
+        cv.hline(x0 + 3, x1 - 3, y0 + 3 + k, mix(body, th.t(gc.BEV_HI), t))
+    for y in range(2, 14):
+        t = (y - 2) / 11.0
+        cv.hline(x0 + 4, x1 - 4, y, mix(mix(body, th.acc, 0.16), body, t))
+    for (cx, cy, dx, dy) in ((x0, y0, 1, 1), (x1, y0, -1, 1), (x0, y1, 1, -1), (x1, y1, -1, -1)):
+        cv.put(cx, cy, (0, 0, 0), 0)
+        cv.put(cx + dx, cy, (0, 0, 0), 0)
+        cv.put(cx, cy + dy, (0, 0, 0), 0)
+        cv.put(cx + dx, cy + dy, th.t(gc.OUT))
+    rx0, ry0, rx1, ry1 = x0 + 2, y0 + 3, x1 - 2, y1 - 2
+    ring = mix(th.acc_faint, th.acc_dim, 0.5)
+    cv.hline(rx0, rx1, ry0, ring)
+    cv.hline(rx0, rx1, ry1, ring)
+    cv.vline(rx0, ry0, ry1, ring)
+    cv.vline(rx1, ry0, ry1, ring)
+    gc.draw_corner(cv, th, rx0, ry0, 1, 1)
+    gc.draw_corner(cv, th, rx1, ry0, -1, 1)
+    gc.draw_corner(cv, th, rx0, ry1, 1, -1)
+    gc.draw_corner(cv, th, rx1, ry1, -1, -1)
+
+
+def home(th):
+    """The home sheet: a theme's frame, the leather cover over the whole window, the strip the bookmarks lie on at the
+    left, and one page of the Journal's paper, ruled where the lines stand."""
+    px0, py0, px1, py1 = HOME_PAPER
+    sx0 = HOME_STRIP_X0
+    cv = Canvas()
+    wide_frame(cv, th)
+    for y in range(py0 - 2, py1 + 3):
+        for x in range(sx0 - 2, px1 + 3):
+            cv.put(x, y, gc._paper(LEATHER, x, y, 6))
+    # the strip: the cover's inside, a shade darker, a stitched seam down its outer edge
+    for y in range(py0, py1 + 1):
+        for x in range(sx0, px0 - 1):
+            cv.put(x, y, gc._paper(mix(LEATHER, LEATHER_LO, 0.30), x, y, 5))
+        if (y - py0) % 4 < 2:
+            cv.put(sx0 + 2, y, mix(LEATHER_HI, GOLD_DEEP, 0.25))
+    for x in range(sx0 - 2, px1 + 3):
+        cv.put(x, py0 - 2, LEATHER_HI)
+        cv.put(x, py1 + 2, LEATHER_LO)
+    for y in range(py0 - 2, py1 + 3):
+        cv.put(sx0 - 2, y, LEATHER_HI)
+        cv.put(px1 + 2, y, LEATHER_LO)
+    # stacked page edges, then the paper: it falls into the binding at the left like a page into its spine
+    for y in range(py0, py1 + 2):
+        cv.put(px1 + 1, y, PAPER_EDGE)
+    for x in range(px0, px1 + 2):
+        cv.put(x, py1 + 1, PAPER_EDGE)
+    for y in range(py0, py1 + 1):
+        for x in range(px0, px1 + 1):
+            edge = min(px1 - x, y - py0, py1 - y)
+            t = 0.0 if edge >= 8 else (8 - edge) / 8.0 * 0.42
+            t += max(0.0, (7 - (x - px0)) / 7.0) * 0.50
+            cv.put(x, y, gc._paper(mix(PAGE, PAGE_DARK, min(1.0, t)), x, y))
+    for y in range(py0 - 1, py1 + 2):
+        cv.put(px0 - 1, y, LEATHER_LO)
+    gc.draw_diamond(cv, px0 - 1, py0 - 1, 1, GOLD, GOLD_DEEP)
+    # ruled like the spread: a line under every row a name can stand on; the last rule of the lower block is
+    # dotted, the page's foot (row 9) stands under it
+    solid = [r for r in HOME_GROUP_ROWS[0][:4]] + [6, 7]
+    for r in solid + [8]:
+        y = home_slot_y(r) + 17
+        for x in range(px0 + 5, px1 - 4):
+            if r == 8 and x % 3 != 0:
+                continue
+            if r != 8 and x - px0 < 12 and x % 2:
+                continue
+            cv.put(x, y, RULE)
+    for (cx, cy, dx, dy) in ((px1 - 3, py0 + 3, -1, 1), (px1 - 3, py1 - 3, -1, -1)):
+        for k in range(4):
+            cv.put(cx + dx * k, cy, INK_SOFT)
+            cv.put(cx, cy + dy * k, INK_SOFT)
+    cv.put(255 - gc.OX, 120, INK, 1)
+    return cv.im
+
+
+def home_tab(silk, sigil, look):
+    """A chapter's bookmark: silk laid across the strip, its tail (notched) reaching out over the window's left rim,
+    the chapter's sigil on the slot of column 0. Looks as the ribbons had them: 0 open (tucked under the page),
+    1 the chapter you are in (longer, gold thread, its head pointing into the page), 2 new (sparks), 3 next to
+    unlock (pale, short). Texel (0, 0) = GUI (HOME_TAB_X, slot top - 1)."""
+    im = Image.new('RGBA', (HOME_TAB_W, HOME_TAB_H), (0, 0, 0, 0))
+    px = im.load()
+    base = hx(silk)
+    if look == 3:
+        base = mix(base, hx('#8d8474'), 0.62)
+    alpha = 165 if look == 3 else 255
+    # GUI x of the tail's tip and of the head's end
+    g0, g1 = {0: (-17, 21), 1: (-21, 25), 2: (-17, 21), 3: (-10, 21)}[look]
+    x0, x1 = g0 - HOME_TAB_X, g1 - HOME_TAB_X
+    top, bottom = 2, 15
+    mid = (top + bottom) / 2.0
+    for y in range(top, bottom + 1):
+        for x in range(x0, x1 + 1):
+            if x - x0 < 4 and abs(y - mid) < (4 - (x - x0)):     # the notch at the tail
+                continue
+            if look == 1 and x1 - x < 5 and abs(y - mid) > (x1 - x) + 2.5:   # the head: a point into the page
+                continue
+            c = base
+            if y == top or y == bottom:
+                c = mix(base, INK, 0.40)
+            elif y == top + 2:
+                c = mix(base, (255, 255, 255), 0.26)
+            elif y >= bottom - 2:
+                c = mix(base, INK, 0.12)
+            if look != 1 and x1 - x < 3:
+                c = mix(c, INK, 0.45 - 0.12 * (x1 - x))          # it goes under the page
+            px[x, y] = (c[0], c[1], c[2], alpha)
+    if look == 1:
+        for x in range(x0 + 4, x1 - 4):
+            px[x, top + 1] = GOLD + (255,)
+            px[x, bottom - 1] = GOLD + (255,)
+    glyph = SIGILS[sigil]
+    ink = hx('#fff4dc') if look != 3 else mix(hx('#fff4dc'), base, 0.5)
+    shadow = mix(base, INK, 0.55)
+    sx, sy = 13 - HOME_TAB_X, 5
+    for j, row in enumerate(glyph):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                px[sx + i, sy + j + 1] = shadow + (alpha,)
+    for j, row in enumerate(glyph):
+        for i, ch in enumerate(row):
+            if ch == '#':
+                px[sx + i, sy + j] = ink + (alpha,)
+    if look == 2:
+        for (x, y) in ((-3, 0), (-2, 1), (-3, 2), (-4, 1), (9, 14), (10, 15), (9, 16), (8, 15)):
+            px[x - HOME_TAB_X, y] = GOLD + (255,)
+        px[-3 - HOME_TAB_X, 1] = (255, 255, 255, 255)
+        px[9 - HOME_TAB_X, 15] = (255, 255, 255, 255)
+    if px[HOME_TAB_W - 1, HOME_TAB_H - 1][3] == 0:
+        px[HOME_TAB_W - 1, HOME_TAB_H - 1] = (INK[0], INK[1], INK[2], 1)   # every bookmark measures the same
+    return im
+
+
+def home_wash():
+    """The gold wash under the home page's one strong line: its icon and its name. Texel (0, 0) = GUI
+    (HOME_WASH_X, slot top - 1)."""
+    w = HOME_WASH_W
+    im = Image.new('RGBA', (w, 18), (0, 0, 0, 0))
+    px = im.load()
+    wash = mix(PAGE, hx('#f2cf6b'), 0.55)
+    edge = mix(GOLD_DEEP, INK, 0.15)
+    for y in range(0, 18):
+        for x in range(0, w - 1):
+            if x in (0, w - 2) and y in (0, 17):
+                continue
+            border = x in (0, w - 2) or y in (0, 17)
+            c = edge if border else mix(wash, PAGE, 0.25 * (y / 17.0))
+            px[x, y] = (c[0], c[1], c[2], 255 if border else 215)
+    px[w - 1, 17] = (INK[0], INK[1], INK[2], 1)
+    return im
+
+
+def add_home_glyphs(add, themes):
+    """``themes``: gen_gui_kit's (key, gc.Theme) in ChromePage.Theme order."""
+    for t, (key, th) in enumerate(themes):
+        if key in HOME_THEMES:
+            add('journal_home_%s' % key, home(th), 23, 256, [chr(HOME + t)])
+    for n, (key, silk, sigil) in enumerate(CHAPTERS):
+        if key not in HOME_TAB_ROWS:
+            continue
+        sheet = Image.new('RGBA', (HOME_TAB_W * 4, HOME_TAB_H), (0, 0, 0, 0))
+        for look in range(4):
+            sheet.alpha_composite(home_tab(silk, sigil, look), (HOME_TAB_W * look, 0))
+        top = home_slot_y(HOME_TAB_ROWS[key]) - 1
+        add('journal_home_tab_%s' % key, sheet, 13 - top, HOME_TAB_H,
+            [''.join(chr(HOME_TAB + 4 * n + k) for k in range(4))])
+    wash = home_wash()
+    for r in range(1, 10):
+        add('journal_home_wash_%d' % r, wash, 13 - (home_slot_y(r) - 1), 18, [chr(HOME_WASH + r)])
+
+
+def write_home_fonts(root):
+    """aetherion:jrn_y<top>: vanilla text with its top at GUI y <top>, one font for every line of the home page and
+    of the stats ledger."""
+    font_dir = os.path.join(root, 'assets/aetherion/font')
+    with open(os.path.join(font_dir, 'mgr_caption_1.json'), encoding='utf-8') as f:
+        caption = json.load(f)
+    for name in os.listdir(font_dir):
+        if name.startswith('jrn_y') and name.endswith('.json'):
+            os.remove(os.path.join(font_dir, name))
+    for top in sorted(set(home_text_tops()) | set(stats_tops())):
+        providers = []
+        for p in caption['providers']:
+            q = dict(p)
+            if q.get('type') == 'bitmap':
+                q['ascent'] = p['ascent'] - (top - 37)
+            providers.append(q)
+        with open(os.path.join(font_dir, 'jrn_y%d.json' % top), 'w', encoding='utf-8', newline=chr(10)) as f:
+            json.dump({'providers': providers}, f, ensure_ascii=True, separators=(',', ':'))
+
+
+# ----------------------------------------------------------------------------- stats ledger (Character › Stats)
+#
+# Robb after the live test (2026-12-12): the captions under the seals ran into each other, the spine ran under a
+# seal, the vanilla items did not say which stat they were. The page is a ledger over the whole window now, like
+# the skill pages (InventoryVeil hides the inventory rows): two columns of seven stats, each a small ink pictogram
+# (drawn here, into the sheet), its name and under it its value. StatsOverviewGUI writes the words
+# (JournalPage.Sheet); STATS_* below are mirrored there.
+
+STATS_SHEET = 0xE660
+STATS_PAPER = (-7, 16, 182, 216)
+STATS_COLS = (-3, 95)                # GUI x of a column's pictogram
+STATS_FOLD_X = 91                    # the dotted fold between the columns
+STATS_TEXT_DX = 15                   # a stat's words: this far right of its pictogram's left edge
+STATS_HEAD_TOP = 23                  # the two headings
+STATS_FIRST, STATS_PITCH = 36, 23    # a stat's block: its name's top, and the next block's
+STATS_VALUE_DY = 10                  # the value under the name
+STATS_FOOT_TOP = 201                 # the foot note beside Back (the hotbar's row)
+STATS_ICONS = {
+    'health': [".##...##.", "####.####", "#########", "#########", ".#######.", "..#####..", "...###...", "....#....",
+               "........."],
+    'defense': ["#########", "#.......#", "#..###..#", "#..###..#", ".#..#..#.", ".#.....#.", "..#...#..", "...#.#...",
+                "....#...."],
+    'damage': [".......##", "......###", ".....###.", "....###..", "#..###...", ".####....", "..##.....", ".#.##....",
+               "#...#...."],
+    'crit_chance': ["....#....", "....#....", "...###...", "..#####..", "#########", "..#####..", "...###...",
+                    "....#....", "....#...."],
+    'crit_damage': ["#...#...#", ".#..#..#.", "..#.#.#..", "...###...", "#########", "...###...", "..#.#.#..",
+                    ".#..#..#.", "#...#...#"],
+    'speed': ["#...#....", ".#...#...", "..#...#..", "...#...#.", "....#...#", "...#...#.", "..#...#..", ".#...#...",
+              "#...#...."],
+    'attack_spread': ["#...#...#", "#...#...#", ".#..#..#.", ".#..#..#.", "..#.#.#..", "..#.#.#..", "...###...",
+                      "...###...", "....#...."],
+    'mining_power': [".#####...", "#....##..", "......##.", ".....####", "....##.##", "...##...#", "..##.....",
+                     ".##......", "##......."],
+    'fortune': [".##...##.", "####.####", "####.####", ".#######.", "...###...", ".#######.", "####.####", "####.####",
+                ".##.#.##."],
+    'spread': ["##.##.##.", "##.##.##.", ".........", "##.##.##.", "##.##.##.", ".........", "##.##.##.", "##.##.##.",
+               "........."],
+    'harvest': ["....#....", "...#.#...", "..#.#.#..", "...#.#...", "..#.#.#..", "...#.#...", "....#....", "....#....",
+                "....#...."],
+    'catch_rate': [".##...##.", ".##...##.", ".........", "#..###..#", "#.#####.#", "..#####..", ".#######.",
+                   ".#######.", "..##.##.."],
+    'fish_speed': ["....##...", "....#.#..", "....##...", "....#....", "....#....", "#...#....", "#...#....",
+                   ".#..#....", "..##....."],
+    'fish_catch': [".........", "..###...#", ".#####.##", "###.#####", "#########", ".#####.##", "..###...#",
+                   ".........", "........."],
+}
+# top to bottom, the left column then the right (StatsOverviewGUI.STATS in the same order)
+STATS_ORDER = ('health', 'defense', 'damage', 'crit_chance', 'crit_damage', 'speed', 'attack_spread',
+               'mining_power', 'fortune', 'spread', 'harvest', 'catch_rate', 'fish_speed', 'fish_catch')
+
+
+def stats_tops():
+    """Every GUI y the stats page writes words at (fonts aetherion:jrn_y<top>)."""
+    tops = {STATS_HEAD_TOP, STATS_FOOT_TOP}
+    for i in range(7):
+        tops.add(STATS_FIRST + STATS_PITCH * i)
+        tops.add(STATS_FIRST + STATS_PITCH * i + STATS_VALUE_DY)
+    return sorted(tops)
+
+
+def paper_sheet(cv, box):
+    """Leather and one tall leaf of paper over the whole window (the skill pages' sheet), ink brackets in its
+    corners."""
+    px0, py0, px1, py1 = box
+    for y in range(py0 - 2, py1 + 3):
+        for x in range(px0 - 2, px1 + 3):
+            cv.put(x, y, gc._paper(LEATHER, x, y, 6))
+    for x in range(px0 - 2, px1 + 3):
+        cv.put(x, py0 - 2, LEATHER_HI)
+        cv.put(x, py1 + 2, LEATHER_LO)
+    for y in range(py0 - 2, py1 + 3):
+        cv.put(px0 - 2, y, LEATHER_HI)
+        cv.put(px1 + 2, y, LEATHER_LO)
+    for y in range(py0, py1 + 2):
+        cv.put(px0 - 1, y, PAPER_EDGE)
+        cv.put(px1 + 1, y, PAPER_EDGE)
+    for x in range(px0 - 1, px1 + 2):
+        cv.put(x, py1 + 1, PAPER_EDGE)
+    for y in range(py0, py1 + 1):
+        for x in range(px0, px1 + 1):
+            edge = min(x - px0, px1 - x, y - py0, py1 - y)
+            t = 0.0 if edge >= 8 else (8 - edge) / 8.0 * 0.42
+            cv.put(x, y, gc._paper(mix(PAGE, PAGE_DARK, min(1.0, t)), x, y))
+    for (cx, cy, dx, dy) in ((px0 + 3, py0 + 3, 1, 1), (px1 - 3, py0 + 3, -1, 1),
+                             (px0 + 3, py1 - 3, 1, -1), (px1 - 3, py1 - 3, -1, -1)):
+        for k in range(4):
+            cv.put(cx + dx * k, cy, INK_SOFT)
+            cv.put(cx, cy + dy * k, INK_SOFT)
+    gc.draw_diamond(cv, 87, py0 - 1, 1, GOLD, GOLD_DEEP)
+
+
+def stats_sheet(th):
+    cv = Canvas()
+    wide_frame(cv, th)
+    paper_sheet(cv, STATS_PAPER)
+    px0, py0, px1, py1 = STATS_PAPER
+    # a rule under each heading, a dotted fold between the columns, a dotted rule over the foot
+    for col_x in STATS_COLS:
+        for x in range(col_x - 1, col_x + 84):
+            cv.put(x, STATS_HEAD_TOP + 10, RULE)
+    last = STATS_FIRST + STATS_PITCH * 6 + STATS_VALUE_DY + 8
+    for y in range(STATS_HEAD_TOP, last + 1):
+        if y % 3 == 0:
+            cv.put(STATS_FOLD_X, y, RULE)
+    for x in range(px0 + 5, px1 - 4):
+        if x % 3 == 0:
+            cv.put(x, 194, RULE)
+    # the pictograms: ink on a small pressed tablet
+    tablet = mix(PAGE, PAGE_DARK, 0.55)
+    for n, key in enumerate(STATS_ORDER):
+        x0 = STATS_COLS[n // 7] - 1
+        y0 = STATS_FIRST + STATS_PITCH * (n % 7) + 1
+        for y in range(13):
+            for x in range(13):
+                if (x in (0, 12)) and (y in (0, 12)):
+                    continue
+                edge = x in (0, 12) or y in (0, 12)
+                cv.put(x0 + x, y0 + y, mix(tablet, INK_SOFT, 0.35) if edge else gc._paper(tablet, x0 + x, y0 + y, 3))
+        for j, row in enumerate(STATS_ICONS[key]):
+            for i, ch in enumerate(row):
+                if ch == '#':
+                    cv.put(x0 + 2 + i, y0 + 2 + j, INK)
+    # Back: a small seal on the hotbar's first slot, bottom left
+    gc.draw_seal(cv, (197 + 7.5 - 25.5) / 18.0, 0, gc.BUTTON_R)
+    cv.put(255 - gc.OX, 120, INK, 1)
+    return cv.im
+
+
+def add_stats_glyphs(add, themes):
+    for key, th in themes:
+        if key == 'aether':
+            add('journal_stats', stats_sheet(th), 23, 256, [chr(STATS_SHEET)])
+
+
 # ----------------------------------------------------------------------------- kit hook + fonts
 
 def add_glyphs(add):

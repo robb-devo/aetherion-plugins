@@ -1,6 +1,9 @@
 package de.aetherion.hub.origin;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.core.api.JournalBook;
+import de.aetherion.core.api.JournalPage;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
 
@@ -131,13 +134,13 @@ public final class OriginMenus implements Listener {
 
     private static void pager(Holder holder, String page, int current, int pages) {
         if (current > 0) {
-            put(holder, 45, item(Material.ARROW, "§7← Page " + current, List.of(), false), "page:" + page + ":" + (current - 1));
+            put(holder, 52, item(Material.ARROW, "§7← Page " + current, List.of(), false), "page:" + page + ":" + (current - 1));
         }
         if (current + 1 < pages) {
             put(holder, 53, item(Material.ARROW, "§7Page " + (current + 2) + " →", List.of(), false), "page:" + page + ":" + (current + 1));
         }
         if (pages > 1) {
-            put(holder, 47, item(Material.PAPER, "§7Page §f" + (current + 1) + "§8/§f" + pages, List.of(), false), null);
+            put(holder, 49, item(Material.PAPER, "§7Page §f" + (current + 1) + "§8/§f" + pages, List.of(), false), null);
         }
     }
 
@@ -163,8 +166,22 @@ public final class OriginMenus implements Listener {
         }
     }
 
-    private static void back(Holder holder, int slot) {
-        put(holder, slot, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
+    /**
+     * Shows a page that lies under the Origin book (Atlas › Origin › {@code name}): Back on the folded corner, always
+     * bottom left, one level up to the book's front page.
+     */
+    private void under(Player player, Holder h, String name) {
+        int corner = h.inventory.getSize() - 9;
+        put(h, corner, item(Material.ARROW, "§eBack", List.of("§7To: §fOrigin"), false), "page:journal");
+        fill(h, 0, h.inventory.getSize() - 1);
+        JournalPage.open(player, h.inventory, ChromePage.Theme.QUEST, JournalPage.Chapter.ATLAS,
+                "Atlas · Origin · " + name, null);
+    }
+
+    private static void bind(Holder h, int[] slots, String action) {
+        for (int slot : slots) {
+            h.actions.put(slot, action);
+        }
     }
 
     private String where(Player player, double[] at) {
@@ -181,10 +198,17 @@ public final class OriginMenus implements Listener {
 
     // ------------------------------------------------------------------ journal
 
+    /**
+     * The Origin book in the Atlas (Atlas › Origin, {@code /origin}; 2026-12-12 a real journal page): one line per
+     * thing to find with how far the player is, the tour on top (amber until it is walked). A line opens its list,
+     * where a click points the way. Back leads to the Atlas, Esc closes.
+     */
     public void openJournal(Player player) {
         OriginProfile p = isle.profiles().get(player);
         OriginConfig c = isle.config();
-        Holder h = holder("journal", 54, "§6✦ Origin Journal");
+        boolean german = AetherServices.german(player);
+        Holder h = new Holder("journal");
+        JournalBook book = JournalBook.atlas("Origin");
 
         List<String> head = new ArrayList<>();
         head.add("§7Districts §f" + count(c.districts().keySet(), p.districts) + "§8/§f" + c.districts().size());
@@ -210,8 +234,69 @@ public final class OriginMenus implements Listener {
         }
         String district = isle.compass().districtOf(player);
         OriginConfig.District here = c.district(district);
-        put(h, 4, item(Material.WRITABLE_BOOK, "§6§lOrigin Journal" + (here == null ? "" : " §8· " + here.colored()), head, titles > 0), null);
+        book.button(49, item(Material.WRITABLE_BOOK, "§6§lOrigin Journal" + (here == null ? "" : " §8· " + here.colored()), head, titles > 0));
 
+        // left page: the way round the island
+        boolean touring = isle.compass().touring(player);
+        boolean toured = p.flag("tour_done");
+        ItemStack tour = touring
+                ? item(Material.COMPASS, "§6§lTour §8(" + (p.tourStep + 1) + "/" + OriginCompass.TOUR.size() + ")",
+                List.of(OriginCompass.TOUR.get(p.tourStep).line(), "", "§e▸ Click §7to point the way again", "§8Right-click: stop the tour"), true)
+                : item(Material.COMPASS, "§6§lThe Origin Tour",
+                List.of(toured ? "§a✔ Done — take it again any time." : "§7Eight stops, the cast and the sky.", "", "§e▸ Click §7to start"), false);
+        bind(h, book.line(0, false, tour, touring ? "Tour " + (p.tourStep + 1) + "/" + OriginCompass.TOUR.size()
+                        : toured ? (german ? "Neue Tour" : "Tour again") : (german ? "Tour gehen" : "Start tour"),
+                toured && !touring ? JournalPage.Ink.INK : JournalPage.Ink.AMBER), "tour:start");
+        long districts = count(c.districts().keySet(), p.districts);
+        bind(h, book.line(1, false, item(Material.FILLED_MAP, "§6§lDistricts", List.of("§7" + districts + "/" + c.districts().size() + " walked",
+                        "§8Pick one and the wayfinder points there.", "§e▸ Open"), false),
+                (german ? "Viertel " : "Districts ") + districts + "/" + c.districts().size(), JournalPage.Ink.INK), "page:districts");
+        bind(h, book.line(2, false, item(Material.MAP, "§e§lLandmarks", List.of("§7" + count(c.landmarks().keySet(), p.landmarks) + "/" + c.landmarks().size() + " found", "§e▸ Open"), false),
+                (german ? "Orte " : "Landmarks ") + count(c.landmarks().keySet(), p.landmarks) + "/" + c.landmarks().size(), JournalPage.Ink.INK), "page:landmarks");
+        bind(h, book.line(3, false, item(Material.SHROOMLIGHT, "§9§lGlowcaps", List.of("§7" + count(c.waystones().keySet(), p.waystones) + "/" + c.waystones().size() + " attuned", "§e▸ Open"), false),
+                "Glowcaps " + count(c.waystones().keySet(), p.waystones) + "/" + c.waystones().size(), JournalPage.Ink.INK), "page:waystones");
+        bind(h, book.line(4, false, item(Material.CHEST, "§6§lTales", List.of("§7" + isle.tales().found(p) + "/" + isle.tales().all().size() + " opened",
+                        "§8Dressed chests with a story inside.", "§e▸ Open"), false),
+                (german ? "Sagen " : "Tales ") + isle.tales().found(p) + "/" + isle.tales().all().size(), JournalPage.Ink.INK), "page:tales");
+
+        // right page: who lives here and what there is to do
+        bind(h, book.line(0, true, item(Material.PLAYER_HEAD, "§6§lTownsfolk", List.of("§7" + count(roleIds(), p.met) + "/" + OriginRole.values().length + " met", "§e▸ Open"), false),
+                german ? "Leute" : "Townsfolk", JournalPage.Ink.INK), "page:cast");
+        bind(h, book.line(1, true, item(Material.BELL, "§e§lThe Seven Bells", List.of("§7" + count(c.bells().keySet(), p.bells) + "/" + c.bells().size() + " rung", "§e▸ Open"), false),
+                (german ? "Glocken " : "Bells ") + count(c.bells().keySet(), p.bells) + "/" + c.bells().size(), JournalPage.Ink.INK), "page:bells");
+        bind(h, book.line(2, true, item(Material.SPYGLASS, "§d§lVistas", List.of("§7" + count(c.vistas().keySet(), p.vistas) + "/" + c.vistas().size() + " seen", "§e▸ Open"), false),
+                (german ? "Aussichten " : "Vistas ") + count(c.vistas().keySet(), p.vistas) + "/" + c.vistas().size(), JournalPage.Ink.INK), "page:vistas");
+        bind(h, book.line(3, true, item(Material.FEATHER, "§b§lSkyways", List.of("§7" + isle.pads().ridden(p) + "/" + isle.pads().allRides().size() + " ridden", "§e▸ Open"), false),
+                "Skyways " + isle.pads().ridden(p) + "/" + isle.pads().allRides().size(), JournalPage.Ink.INK), "page:rides");
+        int curioFound = isle.curiosities().found(p);
+        bind(h, book.line(4, true, item(Material.AMETHYST_SHARD, "§d§lCuriosities", List.of("§7" + curioFound + "/" + isle.curiosities().all().size() + " found",
+                        "§8Small hidden things. Look up, look", "§8down, listen, touch.", "§e▸ Open"), curioFound > 0),
+                (german ? "Kurioses " : "Curios ") + curioFound + "/" + isle.curiosities().all().size(), JournalPage.Ink.INK), "page:curios");
+
+        // the bottom row: the island's moment, the settings, the wayfinder's off switch
+        OriginEvents.Kind moment = isle.events().active();
+        if (moment != null) {
+            book.button(47, item(Material.FIREWORK_STAR, moment.title(), List.of(moment.line(), "§7" + isle.events().secondsLeft() + "s left"), true));
+        } else {
+            int next = isle.events().minutesToNext();
+            book.button(47, item(Material.CLOCK, "§7Island moments", List.of("§7Lanterns, aurora, starfall, fog…",
+                    next >= 0 ? "§7Next in about §f" + Math.max(1, next) + " min" : "§7Soon."), false));
+        }
+        bind(h, new int[] {book.button(51, item(Material.COMPARATOR, "§7Settings", List.of("§7Ambience " + (p.ambience ? "§aon" : "§coff"),
+                "§7Particles " + (p.particles ? "§aon" : "§coff"), "§e▸ Open"), false))}, "page:settings");
+        if (isle.compass().pointing(player)) {
+            bind(h, new int[] {book.button(53, item(Material.BARRIER, "§cStop pointing", List.of("§7Now: §f" + isle.compass().targetName(player)), false))}, "stop");
+        }
+        bind(h, new int[] {book.back(german, "Atlas")}, "up");
+        h.inventory = book.inventory(h);
+        book.open(player, h.inventory, ChromePage.Theme.QUEST);
+    }
+
+    /** The districts: a click points the way to one that is known, an unknown one gives a hint. */
+    private void openDistricts(Player player) {
+        OriginProfile p = isle.profiles().get(player);
+        OriginConfig c = isle.config();
+        Holder h = holder("districts", 36, "§6✦ Districts");
         int i = 0;
         for (OriginConfig.District d : c.districts().values()) {
             if (i >= DISTRICT_SLOTS.length) {
@@ -241,44 +326,10 @@ public final class OriginMenus implements Listener {
                 if (d.anchor() != null) {
                     lore.add("§7Somewhere " + where(player, d.anchor()).substring(2) + " §7of you.");
                 }
-                put(h, slot, item(Material.GRAY_STAINED_GLASS_PANE, "§8???", lore, false), "hint:" + d.id());
+                put(h, slot, item(Material.GRAY_DYE, "§8???", lore, false), "hint:" + d.id());
             }
         }
-
-        put(h, 36, item(Material.MAP, "§e§lLandmarks", List.of("§7" + count(c.landmarks().keySet(), p.landmarks) + "/" + c.landmarks().size() + " found", "§e▸ Open"), false), "page:landmarks");
-        int curioFound = isle.curiosities().found(p);
-        put(h, 37, item(Material.AMETHYST_SHARD, "§d§lCuriosities", List.of("§7" + curioFound + "/" + isle.curiosities().all().size() + " found",
-                "§8Small hidden things. Look up, look", "§8down, listen, touch.", "§e▸ Open"), curioFound > 0), "page:curios");
-        put(h, 44, item(Material.CHEST, "§6§lTales", List.of("§7" + isle.tales().found(p) + "/" + isle.tales().all().size() + " opened",
-                "§8Dressed chests with a story inside.", "§e▸ Open"), false), "page:tales");
-        put(h, 38, item(Material.SHROOMLIGHT, "§9§lGlowcaps", List.of("§7" + count(c.waystones().keySet(), p.waystones) + "/" + c.waystones().size() + " attuned", "§e▸ Open"), false), "page:waystones");
-        put(h, 39, item(Material.BELL, "§e§lThe Seven Bells", List.of("§7" + count(c.bells().keySet(), p.bells) + "/" + c.bells().size() + " rung", "§e▸ Open"), false), "page:bells");
-        put(h, 40, item(Material.SPYGLASS, "§d§lVistas", List.of("§7" + count(c.vistas().keySet(), p.vistas) + "/" + c.vistas().size() + " seen", "§e▸ Open"), false), "page:vistas");
-        put(h, 41, item(Material.FEATHER, "§b§lSkyways", List.of("§7" + isle.pads().ridden(p) + "/" + isle.pads().allRides().size() + " ridden", "§e▸ Open"), false), "page:rides");
-        put(h, 42, item(Material.PLAYER_HEAD, "§6§lTownsfolk", List.of("§7" + count(roleIds(), p.met) + "/" + OriginRole.values().length + " met", "§e▸ Open"), false), "page:cast");
-        if (isle.compass().touring(player)) {
-            put(h, 43, item(Material.COMPASS, "§6§lTour §8(" + (p.tourStep + 1) + "/" + OriginCompass.TOUR.size() + ")",
-                    List.of(OriginCompass.TOUR.get(p.tourStep).line(), "", "§e▸ Click §7to point the way again", "§8Right-click: stop the tour"), true), "tour:start");
-        } else {
-            put(h, 43, item(Material.COMPASS, "§6§lThe Origin Tour",
-                    List.of(p.flag("tour_done") ? "§a✔ Done — take it again any time." : "§7Eight stops, the cast and the sky.", "", "§e▸ Click §7to start"), false), "tour:start");
-        }
-        OriginEvents.Kind moment = isle.events().active();
-        if (moment != null) {
-            put(h, 47, item(Material.FIREWORK_STAR, moment.title(), List.of(moment.line(), "§7" + isle.events().secondsLeft() + "s left"), true), null);
-        } else {
-            int next = isle.events().minutesToNext();
-            put(h, 47, item(Material.CLOCK, "§7Island moments", List.of("§7Lanterns, aurora, starfall, fog…",
-                    next >= 0 ? "§7Next in about §f" + Math.max(1, next) + " min" : "§7Soon."), false), null);
-        }
-        put(h, 45, item(Material.COMPARATOR, "§7Settings", List.of("§7Ambience " + (p.ambience ? "§aon" : "§coff"),
-                "§7Particles " + (p.particles ? "§aon" : "§coff"), "§e▸ Open"), false), "page:settings");
-        if (isle.compass().pointing(player)) {
-            put(h, 53, item(Material.BARRIER, "§cStop pointing", List.of("§7Now: §f" + isle.compass().targetName(player)), false), "stop");
-        }
-        put(h, 49, item(Material.OAK_DOOR, "§7Close", List.of(), false), "close");
-        fill(h, 0, 53);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Districts");
     }
 
     private static java.util.Set<String> roleIds() {
@@ -316,9 +367,7 @@ public final class OriginMenus implements Listener {
             slot++;
         }
         pager(h, "landmarks", current, pages);
-        back(h, 49);
-        fill(h, 45, 53);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, pages > 1 ? "Landmarks · Page " + (current + 1) : "Landmarks");
     }
 
     private void openCurios(Player player, int page) {
@@ -382,11 +431,9 @@ public final class OriginMenus implements Listener {
             titles.add("");
             titles.add("§7Next: " + next.title() + " §7in §f" + Math.max(0, need - found));
         }
-        put(h, 51, item(Material.AMETHYST_CLUSTER, "§dTitles", titles, next == null && !titles.isEmpty()), null);
+        put(h, 47, item(Material.AMETHYST_CLUSTER, "§dTitles", titles, next == null && !titles.isEmpty()), null);
         pager(h, "curios", current, pages);
-        back(h, 49);
-        fill(h, 45, 53);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, pages > 1 ? "Curiosities · Page " + (current + 1) : "Curiosities");
     }
 
     private void openTales(Player player) {
@@ -421,9 +468,7 @@ public final class OriginMenus implements Listener {
             }
             slot++;
         }
-        back(h, 49);
-        fill(h, 45, 53);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Tales");
     }
 
     /** Glowcap travel. {@code fromId} = the glowcap you clicked (null when opened from the journal / the Tender). */
@@ -455,13 +500,7 @@ public final class OriginMenus implements Listener {
                         d == null ? "" : d.colored(), where(player, w.stand()), "", "§e▸ Click §7to point the way"), false), "go:waystone:" + w.id());
             }
         }
-        if (fromId == null) {
-            put(h, 31, item(Material.ARROW, "§7← Journal", List.of("§8Right-click a glowcap in the world to travel."), false), "page:journal");
-        } else {
-            put(h, 31, item(Material.WRITABLE_BOOK, "§6Origin Journal", List.of(), false), "page:journal");
-        }
-        fill(h, 0, 35);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Glowcaps");
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.6f, 1.2f);
     }
 
@@ -484,9 +523,7 @@ public final class OriginMenus implements Listener {
         } else {
             put(h, 22, item(Material.NOTE_BLOCK, "§7The old hymn", List.of("§7Ring all seven bells to hear it whole."), false), null);
         }
-        put(h, 31, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
-        fill(h, 0, 35);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Bells");
     }
 
     private void openVistas(Player player, boolean board) {
@@ -510,9 +547,7 @@ public final class OriginMenus implements Listener {
             int next = isle.events().minutesToNext();
             put(h, 24, item(Material.CLOCK, "§7The sky tonight", List.of(next >= 0 ? "§7Something in about §f" + Math.max(1, next) + " min" : "§7Keep looking up."), false), null);
         }
-        put(h, 31, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
-        fill(h, 0, 35);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Vistas");
     }
 
     private void openRides(Player player, boolean board) {
@@ -539,9 +574,7 @@ public final class OriginMenus implements Listener {
                     "ride:" + key);
             slot++;
         }
-        put(h, 40, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
-        fill(h, 0, 44);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Skyways");
     }
 
     private void openCast(Player player) {
@@ -557,9 +590,7 @@ public final class OriginMenus implements Listener {
                     met ? "§a✔ Met" : "§7Not met yet", w, "", "§e▸ Click §7to point the way"), false), "go:cast:" + role.id());
             slot++;
         }
-        put(h, 22, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
-        fill(h, 0, 26);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Townsfolk");
     }
 
     private void openSettings(Player player) {
@@ -570,9 +601,7 @@ public final class OriginMenus implements Listener {
         put(h, 13, item(p.particles ? Material.GLOWSTONE_DUST : Material.GUNPOWDER, "§fParticles " + (p.particles ? "§aon" : "§coff"),
                 List.of("§7Pad columns, fireflies, the aurora,", "§7falling stars and fog.", "", "§e▸ Click §7to toggle"), p.particles), "toggle:particles");
         put(h, 15, item(Material.BARRIER, "§cStop pointing", List.of("§7Clears the wayfinder arrow."), false), "stop");
-        put(h, 22, item(Material.ARROW, "§7← Journal", List.of(), false), "page:journal");
-        fill(h, 0, 26);
-        ChromePage.open(player, h.inventory, ChromePage.Theme.QUEST);
+        under(player, h, "Settings");
     }
 
     // ------------------------------------------------------------------ townsfolk boards
@@ -818,6 +847,7 @@ public final class OriginMenus implements Listener {
         String arg = colon < 0 ? "" : action.substring(colon + 1);
         switch (verb) {
             case "close" -> player.closeInventory();
+            case "up" -> JournalBook.up(player, JournalPage.Chapter.ATLAS);
             case "page" -> openPage(player, arg);
             case "go" -> {
                 player.closeInventory();
@@ -969,6 +999,7 @@ public final class OriginMenus implements Listener {
         }
         switch (base) {
             case "journal" -> openJournal(player);
+            case "districts" -> openDistricts(player);
             case "landmarks" -> openLandmarks(player, number);
             case "curios", "curiosities" -> openCurios(player, number);
             case "tales" -> openTales(player);

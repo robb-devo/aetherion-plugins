@@ -70,7 +70,8 @@ public final class SackInventory {
         if (contents != null) {
             inventory.setContents(trim(contents));
         }
-        player.openInventory(inventory);
+        // a page of the book in the storage frame, a pocket under every slot (2026-12-12: it was a plain chest)
+        de.aetherion.core.api.ChromePage.openStore(player, inventory, de.aetherion.core.api.ChromePage.Theme.STORAGE, null);
     }
 
     public void save(Holder holder) {

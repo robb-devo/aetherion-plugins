@@ -123,7 +123,7 @@ export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_GL_VERSION_OVERRIDE=4.5
 export MESA_GLSL_VERSION_OVERRIDE=450
 glxinfo -B > "$OUT/glxinfo.txt" 2>&1 || true
-timeout 900 portablemc --main-dir "$MAIN" --work-dir "$GAME" start 1.21.1 -u Probe --resolution "${W}x${H}" \
+timeout 1500 portablemc --main-dir "$MAIN" --work-dir "$GAME" start 1.21.1 -u Probe --resolution "${W}x${H}" \
   -s 127.0.0.1 -p 25565 --jvm "$JAVA_HOME/bin/java" --jvm-args "-Xms1G -Xmx2G" > "$OUT/game-stdout.log" 2>&1 &
 GAMEPID=$!
 
