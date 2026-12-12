@@ -10,6 +10,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -27,8 +28,9 @@ import java.util.concurrent.ConcurrentHashMap;
  * wirken"). Every page of the book kit (Journal, its sub-menus, the DEV menu) is one inventory title; on its way to
  * the client this
  * <ul>
- * <li>lets the lines and captions that are <b>new</b> on the page fade in (ink that was already there in the same
- * window stays as it is, so a page that only redraws does not flicker), and</li>
+ * <li>lets the lines and captions that are <b>new</b> on the page fade in (ink that was already on the page the
+ * player came from stays as it is, so a page that only redraws, or opens again after a click, does not flicker;
+ * after the player closed the book everything is new again), and</li>
  * <li>lets the call ring (what a lesson wants clicked) breathe.</li>
  * </ul>
  * It only recolours: a glyph whose colour carries a role and the game tick is faded by the pack's text shader
@@ -87,7 +89,7 @@ public final class PageMotion implements Listener {
 
     /** One player's last page. */
     private static final class State {
-        int window = -1;
+        /** The words on the page the player looks at; empty once the player closed it. */
         Set<String> shown = Set.of();
         int serial;
     }
@@ -111,10 +113,25 @@ public final class PageMotion implements Listener {
         STATES.remove(event.getPlayer().getUniqueId());
     }
 
+    /** The book shut (not one page turning into the next): the next page opens with everything new. */
+    @EventHandler
+    public void onClose(InventoryCloseEvent event) {
+        if (event.getReason() == InventoryCloseEvent.Reason.OPEN_NEW) {
+            return;
+        }
+        State state = STATES.get(event.getPlayer().getUniqueId());
+        if (state != null) {
+            synchronized (state) {
+                state.shown = Set.of();
+                state.serial++;
+            }
+        }
+    }
+
     /**
      * {@code title} with what is new on it marked to fade in and its call rings marked to breathe.
      *
-     * @param shownBefore what the same window showed before ({@link Marked#shown}); empty for a new window
+     * @param shownBefore what the page before showed ({@link Marked#shown}); empty when the book was shut
      * @param tick        the game tick of the player's world
      */
     static Marked mark(Component title, Set<String> shownBefore, long tick, Table numbers) {
@@ -252,16 +269,14 @@ public final class PageMotion implements Listener {
             Player player = event.getPlayer();
             try {
                 com.comphenix.protocol.events.PacketContainer packet = event.getPacket();
-                int window = packet.getIntegers().read(0);
                 State state = STATES.computeIfAbsent(player.getUniqueId(), id -> new State());
                 com.comphenix.protocol.events.PacketContainer original;
                 int serial;
                 synchronized (state) {
                     serial = ++state.serial;
-                    Set<String> before = window == state.window ? state.shown : Set.of();
-                    state.window = window;
-                    state.shown = Set.of();
+                    Set<String> before = state.shown;
                     if (InventoryVeil.veiled(player)) {
+                        state.shown = Set.of();
                         return;     // a full-window page (the skill trees) draws and moves itself
                     }
                     com.comphenix.protocol.wrappers.WrappedChatComponent wrapped =
@@ -271,7 +286,11 @@ public final class PageMotion implements Listener {
                     }
                     Component title = GsonComponentSerializer.gson().deserialize(wrapped.getJson());
                     Marked marked = mark(title, before, player.getWorld().getGameTime(), numbers);
-                    state.shown = marked.shown();
+                    if (!marked.shown().isEmpty() || marked.moved()) {
+                        // a title without a word of the kit's is a page on its way (a menu opens under a plain
+                        // name and sets its page a moment later): what was shown before still counts
+                        state.shown = marked.shown();
+                    }
                     if (!marked.moved()) {
                         return;
                     }

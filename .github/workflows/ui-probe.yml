@@ -41,15 +41,16 @@ jobs:
         run: |
           mkdir -p build/ui-probe
           mvn -B -q -Dmaven.test.skip=true -pl AetherionCore,AetherionItems -am install
-          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest \
+          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest,DevLookTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dskilltree.samples=$GITHUB_WORKSPACE/build/ui-probe/still.txt" \
             "-Dskilltree.motion=$GITHUB_WORKSPACE/build/ui-probe/motion.txt" \
             "-Djournal.samples=$GITHUB_WORKSPACE/build/ui-probe/journal.txt" \
             "-Djournal.spreads=$GITHUB_WORKSPACE/build/ui-probe/spreads.txt" \
-            "-Djournal.motion=$GITHUB_WORKSPACE/build/ui-probe/journal-motion.txt"
-          # the skill pages, the Journal's spreads and sub-pages, then everything that moves
-          (cd build/ui-probe && cat still.txt spreads.txt journal.txt motion.txt journal-motion.txt > samples.txt)
+            "-Djournal.motion=$GITHUB_WORKSPACE/build/ui-probe/journal-motion.txt" \
+            "-Ddev.samples=$GITHUB_WORKSPACE/build/ui-probe/dev.txt"
+          # the skill pages, the Journal's spreads and sub-pages, everything that moves, then the DEV menu
+          (cd build/ui-probe && cat still.txt spreads.txt journal.txt motion.txt journal-motion.txt dev.txt > samples.txt)
           echo "::notice title=samples::$(wc -l < build/ui-probe/samples.txt) pages"
       - name: Client run
         run: bash ci/ui-probe/run.sh

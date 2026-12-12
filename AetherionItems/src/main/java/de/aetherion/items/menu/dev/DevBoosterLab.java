@@ -40,6 +40,12 @@ final class DevBoosterLab {
         buttons(inventory, gear);
     }
 
+    /** The lab on the book: the well is a seal whether a piece lies on it or not, the boosters sit in pockets. */
+    static void look(DevLook.Sheet sheet) {
+        sheet.seal(WELL);
+        sheet.pockets = true;
+    }
+
     /** True for the lab's own actions; they only work inside the lab's click path ({@link #click}). */
     boolean handles(String action) {
         return action.startsWith("lab-apply:");
@@ -196,9 +202,10 @@ final class DevBoosterLab {
         };
     }
 
+    /** The empty well: nothing to see but its seal on the page (no glass), a tooltip that says what goes there. */
     private static ItemStack placeholder() {
-        return DevItems.button(Material.LIGHT_GRAY_STAINED_GLASS_PANE, "§7The well", "lab-well",
-                "§7Click a piece of Aetherion gear", "§7in your inventory.");
+        return DevLook.carrier(DevItems.button(Material.PAPER, "§7The well", "lab-well",
+                "§7Click a piece of Aetherion gear", "§7in your inventory."));
     }
 
     private ItemStack gear(Inventory inventory) {
