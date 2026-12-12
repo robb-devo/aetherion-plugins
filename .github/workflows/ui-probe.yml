@@ -56,7 +56,7 @@ jobs:
           (cd build/ui-probe && touch hud-scenes.txt && sed 's/^/hud_/' hud-scenes.txt > hud.txt)
           # vanilla screens (the probe: pages named screen_*): the pack's book screens in the real client
           (cd build/ui-probe && for s in inventory workbench furnace chest large_chest enchanting brewing hopper dispenser stonecutter loom grindstone smithing cartography villager book pause; do printf 'screen_%s 3\t{"text":""}\n' "$s"; done > screens.txt)
-          (cd build/ui-probe && cat still.txt spreads.txt journal.txt motion.txt journal-motion.txt dev.txt journal-wire.txt hud.txt screens.txt > samples.txt)
+          (cd build/ui-probe && cat still.txt spreads.txt journal.txt hud.txt screens.txt motion.txt journal-motion.txt dev.txt journal-wire.txt > samples.txt)
           echo "::notice title=samples::$(wc -l < build/ui-probe/samples.txt) pages"
       - name: Client run
         run: bash ci/ui-probe/run.sh

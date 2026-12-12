@@ -57,7 +57,7 @@ def main():
     note('key F1 (no HUD, no hand)')
     shots = open(os.path.join(OUT, 'shots.txt'), 'w', encoding='utf-8')
     done = set()
-    end = time.time() + 420.0
+    end = time.time() + 1100.0   # 2.5 s a page: room for some 400 pages
     while time.time() < end:
         with open(SERVER_LOG, encoding='utf-8', errors='replace') as f:
             text = f.read()
