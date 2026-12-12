@@ -1,0 +1,262 @@
+{
+  "gun.blast": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "gun.blast_crack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.large_blast",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.72
+      }
+    ]
+  },
+  "gun.blast_metal": {
+    "sounds": [
+      {
+        "name": "minecraft:block.anvil.land",
+        "type": "event",
+        "volume": 0.3,
+        "pitch": 0.55
+      }
+    ]
+  },
+  "gun.blast_tail": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "volume": 0.28,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "gun.crack": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.blast",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.6
+      }
+    ]
+  },
+  "gun.crack_snap": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.impact",
+        "type": "event",
+        "volume": 0.55,
+        "pitch": 1.75
+      }
+    ]
+  },
+  "gun.crack_body": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.9
+      }
+    ]
+  },
+  "gun.crack_tail": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "volume": 0.4,
+        "pitch": 1.95
+      }
+    ]
+  },
+  "gun.dry": {
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.fail",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "gun.pump_back": {
+    "sounds": [
+      {
+        "name": "minecraft:block.piston.contract",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.75
+      }
+    ]
+  },
+  "gun.pump_home": {
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.45
+      }
+    ]
+  },
+  "gun.bolt_open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_door.open",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.8
+      }
+    ]
+  },
+  "gun.bolt_home": {
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_end",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.8
+      }
+    ]
+  },
+  "gun.open": {
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.25
+      }
+    ]
+  },
+  "gun.casings": {
+    "sounds": [
+      {
+        "name": "minecraft:block.chain.hit",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "gun.round": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.0
+      }
+    ]
+  },
+  "gun.charge": {
+    "sounds": [
+      {
+        "name": "minecraft:block.respawn_anchor.charge",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.close": {
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.close",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.spin": {
+    "sounds": [
+      {
+        "name": "minecraft:item.crossbow.loading_middle",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.5
+      }
+    ]
+  },
+  "gun.aim": {
+    "sounds": [
+      {
+        "name": "minecraft:item.spyglass.use",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.aim_off": {
+    "sounds": [
+      {
+        "name": "minecraft:item.spyglass.stop_using",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.15
+      }
+    ]
+  },
+  "gun.steady": {
+    "sounds": [
+      {
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.7
+      }
+    ]
+  },
+  "gun.hit": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.arrow.hit_player",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.35
+      }
+    ]
+  },
+  "gun.hit_crit": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.arrow.hit_player",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.85
+      }
+    ]
+  },
+  "gun.hit_kill": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.arrow.hit_player",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.75
+      }
+    ]
+  },
+  "gun.impact": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.zombie.attack_iron_door",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.6
+      }
+    ]
+  }
+}
