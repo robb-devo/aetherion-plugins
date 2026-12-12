@@ -74,7 +74,7 @@ SITES = {
     "cottage_low": (-314, 545, 9, 7, "east", 1),
     "market_barn": (-286, 574, 17, 11, "west", 2),
     "cottage_well": (-275, 600, 9, 7, "west", 3),
-    "oven_house": (-288, 631, 13, 9, "west", 4),
+    "oven_house": (-286, 631, 13, 9, "west", 4),
     "hive_lodge": (-248, 626, 9, 7, "west", 4),
     "hay_barn": (-272, 656, 13, 9, "west", 5),
     "tinker_shed": (-336, 657, 7, 5, "east", 5),
@@ -838,6 +838,9 @@ if __name__ == "__main__":
         farmkit.standins(world)                # the props, as blocks the preview can draw
         world.finalize()
     world.dump(os.path.join(out, "dump"))
+    import decor
+    with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as fh:      # what WorldDecor shows in the world
+        json.dump(decor.listing(world), fh, indent=1)
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"grid": [X0, Z0, SX, SZ, Y0, SY], "axis": AX, "landing": [LANDING[0], G0 + 1, LANDING[1]],
                    "benches": list(BENCH_Y), "terraces": [dict(t, crops=sorted(set(t["crops"]))) for t in TERRACES],
@@ -845,4 +848,5 @@ if __name__ == "__main__":
                    "flights": geo.flights, "falls": geo.falls, "places": world.places, "marks": world.marks},
                   fh, indent=1)
     print("dumped", world.blocks.shape, "palette", len(world.palette), "fields", len(geo.fields),
-          "plants", sum(f["plants"] for f in geo.fields), "props", len(world.props))
+          "plants", sum(f["plants"] for f in geo.fields), "props", len(world.props),
+          "props without a model yet:", sorted({p["kind"] for p in getattr(world, "ghosts", ())}))

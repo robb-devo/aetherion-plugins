@@ -114,11 +114,19 @@ by `places.py`), not in code. Farming 30 is about 8,600 XP, about 2,150 ripe cro
 
 ## Props (our own models, `gen_world_props.py`, codes from 8481)
 
-Lamps: `farm_lamp` (a crook post with a horn lantern), `farm_lamp_wall`, `farm_lamp_hang`: no vanilla lantern on
-the isle. Work and scenery: `mill_sails` (the mill's four sails; turning is the plugin's job), `water_wheel`,
-`sluice_gate` (one per terrace), `scarecrow`, `hay_bale`, `hay_rick`, `farm_crates`, `farm_trough`, `bee_skep`,
-`hand_cart`, `field_sign_<crop>` (one per crop, at every field's corner), `farm_bench` and `farm_table` (seats).
+Built (step 4; shapes and textures in `AetherionItems/tools/farm_props.py`, codes 8481..8503 on
+`minecraft:turtle_scute`, drawn by `prop_preview.py`: `shots/props.jpg`):
+
+- Lamps: `farm_lamp` (a crook post on a fieldstone foot, the lantern hanging from its tip), `farm_lamp_hang`,
+  `farm_lamp_stand`: no vanilla lantern stands on the isle.
+- Work: `mill_sails` (four sails as one wheel; the plugin turns the display), `water_wheel`, `sluice_gate` and
+  `sluice_gate_open` (one per terrace; the plugin swaps the model when the terrace opens).
+- Fields and yards: `scarecrow`, `hay_bale`, `hay_rick`, `farm_crates`, `farm_trough`, `bee_skep`, `hand_cart`,
+  `field_sign_<crop>` (eight crops, at a corner of every field), `farm_bench` (two seats, `WorldSeats`).
+
 No vanilla work blocks as scenery (no composters, barrels, chests, furnaces).
+
+![props](shots/props.jpg)
 
 ## Reserved for later (not built)
 

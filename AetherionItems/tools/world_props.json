@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "bee_skep": {
+  "cmd": 8493,
+  "foot": 0,
+  "lights": []
+ },
  "bell_frame": {
   "cmd": 8445,
   "foot": -16,
@@ -120,8 +125,111 @@
   "foot": 0,
   "lights": []
  },
+ "farm_bench": {
+  "cmd": 8495,
+  "foot": 0,
+  "lights": []
+ },
+ "farm_crates": {
+  "cmd": 8491,
+  "foot": 0,
+  "lights": []
+ },
+ "farm_lamp": {
+  "cmd": 8481,
+  "foot": -16,
+  "lights": [
+   [
+    19.8,
+    18.2,
+    8.0
+   ]
+  ]
+ },
+ "farm_lamp_hang": {
+  "cmd": 8482,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    6.8,
+    8.0
+   ]
+  ]
+ },
+ "farm_lamp_stand": {
+  "cmd": 8483,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    3.4,
+    8.0
+   ]
+  ]
+ },
+ "farm_trough": {
+  "cmd": 8492,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_beetroot": {
+  "cmd": 8499,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_cane": {
+  "cmd": 8500,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_carrot": {
+  "cmd": 8497,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_melon": {
+  "cmd": 8502,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_potato": {
+  "cmd": 8498,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_pumpkin": {
+  "cmd": 8501,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_wart": {
+  "cmd": 8503,
+  "foot": 0,
+  "lights": []
+ },
+ "field_sign_wheat": {
+  "cmd": 8496,
+  "foot": 0,
+  "lights": []
+ },
  "fish_rack": {
   "cmd": 8436,
+  "foot": 0,
+  "lights": []
+ },
+ "hand_cart": {
+  "cmd": 8494,
+  "foot": 0,
+  "lights": []
+ },
+ "hay_bale": {
+  "cmd": 8489,
+  "foot": 0,
+  "lights": []
+ },
+ "hay_rick": {
+  "cmd": 8490,
   "foot": 0,
   "lights": []
  },
@@ -223,6 +331,11 @@
  },
  "lost_tin": {
   "cmd": 8478,
+  "foot": 0,
+  "lights": []
+ },
+ "mill_sails": {
+  "cmd": 8484,
   "foot": 0,
   "lights": []
  },
@@ -352,6 +465,11 @@
   "foot": 0,
   "lights": []
  },
+ "scarecrow": {
+  "cmd": 8488,
+  "foot": -16,
+  "lights": []
+ },
  "sheave_wheel": {
   "cmd": 8457,
   "foot": 0,
@@ -360,6 +478,16 @@
  "signpost": {
   "cmd": 8420,
   "foot": -16,
+  "lights": []
+ },
+ "sluice_gate": {
+  "cmd": 8486,
+  "foot": 0,
+  "lights": []
+ },
+ "sluice_gate_open": {
+  "cmd": 8487,
+  "foot": 0,
   "lights": []
  },
  "station_bell": {
@@ -387,6 +515,11 @@
     5.4
    ]
   ]
+ },
+ "water_wheel": {
+  "cmd": 8485,
+  "foot": 0,
+  "lights": []
  },
  "weapon_rack": {
   "cmd": 8440,
