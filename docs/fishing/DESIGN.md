@@ -113,3 +113,108 @@ eyes are; what happened goes to the **Feed** on the left; nothing goes to chat o
 Only built, to be seen on the server: how the tug feels with ping, the fish models under water (size, facing), the
 display shapes on the water, the sounds' mix. Still old (for Opus): chat lines in `AnglerLog`, `Shoals`,
 `LakeEvents`, `LakeLesson`; the lesson's boss bar; the leaping shoal fish are still player heads (`Shoals`).
+
+---
+
+# Part 2: the isle (Skywater)
+
+Built by `AetherionFishing/tools/isle/isle.py`, checked by `check.py` (green), pictures in `docs/fishing/shots/`
+(`isle_oben.jpg`, `isle_anflug.jpg`, `isle_iso.jpg`, `isle_rundgang.jpg`). Nothing is in the world yet.
+
+## The idea
+
+One strong picture instead of scattered ponds: **a crater lake hanging in the sky, with a hole in its middle**.
+The pad brings you in from the south over the harbour roofs; the whole lake lies in front of you, the lighthouse
+stands on its crag to the right, and far out the water runs white over a lip and falls through the isle (the Sky
+Eye) into a hanging pool underneath. Progress is a walk out over the water: quay, reed boardwalks, the Long Pier to
+the first rock, bridges to the rocks of the deep, the last ring round the Eye. The further out, the darker the
+water, the bigger the fish, the wilder the bite (the tempers of Part 1).
+
+```
+                         N
+              . - ~ Skyfall Tarn (20) ~ - .
+          .      crags, spruce   |fall        .
+       .        _____________________           .
+   Westcliff   /   Bellwater (20)    \     Eastridge
+   Pools (12) |  Old Light o          |    Tarns (12)
+      .       |  Heron  o   (EYE 30)  o Gull Rock
+      .       |  Rock       o Bell Rock  Mirror Reach (12)
+       .      | Westwater(12) South Deep(20) |
+        .     |~reeds (5)~         ~reeds (5)~|    . Lighthouse
+          .    \__ mole |Lantern Cove (0)| mole __/   Tower Pools (12)
+            .   Bait Shack [ basin ] Smoke House  Boat Shed
+              .  Harbourmaster's  (fountain)  Trophy House
+                 '  -  .  cottages  LANDING  cottages  . - '
+                                     ^ pad
+```
+
+Size: the swap box is 368 x 352 blocks (x -576..-209, z -1056..-705), the isle about 300 x 250, the lake about
+145 x 130. Quay and shore at y 90 (stand), water surface y 89, crags up to y 105, the hanging pool at y 47-51.
+The landing did not move (-380 90 -816).
+
+## The waters (one table: `isle.py` WATERS, written to the config by `places.py`)
+
+| Water | Level | Temper | Where | How you get there |
+| --- | --- | --- | --- | --- |
+| Lantern Cove | 0 | calm | the harbour basin | the quay; the lesson is fished here |
+| Wishing Fountain | 0 | calm | the plaza | at the landing |
+| Reedwater | 5 | nervous | west reed belt | boardwalk from the west quay, gate |
+| Boathouse Reach | 5 | nervous | east reed belt | boardwalk below the boat shed, gate |
+| Mirror Reach | 12 | plain | open water, east | the Long Pier to Gull Rock, gate |
+| Westwater | 12 | plain | open water, west | pier from the reed stage to Heron Rock, gate |
+| Westcliff Pools | 12 | plain | west crag | crag path from the shore way, gate |
+| Eastridge Tarns | 12 | plain | east ridge | crag path, gate |
+| Tower Pools | 12 | plain | lighthouse crag | the lighthouse path, gate |
+| South Deep | 20 | heavy | dark water | bridge Gull Rock to Bell Rock, gate |
+| Bellwater | 20 | heavy | dark water | bridge Heron Rock to the Old Light, gate |
+| Skyfall Tarn | 20 | plain | the high tarn, north | crag path, gate; its water falls back into the lake |
+| The Sky Eye | 30 | wild | the lip of the fall | pier from Bell Rock to the ring, gate |
+
+The ids are the old ones (species homes keep working); the levels are a proposal and live in one place.
+Where two circles overlap, the water with the higher level wins (`places.py` writes them deepest first).
+
+**The lock.** The lake is one body of water; reeds and open lake are within a cast of the open shore, and a player
+can swim. So the lock is not a wall. It is a rule, to be written in the plugin (Opus): *nothing bites in a water
+you have not opened* (the bobber sits, a Feed note says which level opens it), and the gate prop stands closed with
+a body until then. The gates are marks `gate_<water>` with the level.
+
+## The strand, as a proposal (FI3 .. FI7; texts and Java are Opus's)
+
+| Step | Opens at | Task (amounts are a proposal) | Reward idea |
+| --- | --- | --- | --- |
+| FI3 Into the Reeds | fishing 5 | talk to Old Finn on the west mole; catch 8 fish in Reedwater or Boathouse Reach; strike 3 bites in the gold window | reed lure, the reed gates |
+| FI4 The Long Pier | 12 | talk to the Pier Warden; catch 12 fish from Gull Rock or Heron Rock; land 1 rare | the Long Pier's gates, bait pouch slot |
+| FI5 The Rim | 12 | fish each of the three crag waters once (Westcliff, Eastridge, Tower Pools) | a trophy board slot at Odile's |
+| FI6 The Deep | 20 | win 3 fights; catch 10 fish in South Deep or Bellwater; ring the bell on Bell Rock in a lake event | heavy line, the deep's gates |
+| FI7 The Sky Eye | 30 | win a legendary fight at the Eye; bring Maren a fish of every water | the title of the isle, the grotto under the Eye stays for the endgame (mark `grotto_site`) |
+
+## The cast and their places
+
+| Who | Where | Mark |
+| --- | --- | --- |
+| Maren, harbourmaster (lesson, strand) | in front of the Harbourmaster's Hall, west of the plaza | `maren` |
+| Odile (Angler's Log, trophies) | Trophy House, east of the plaza | `odile` |
+| Tilly (Bait Shack) | the shack on the west quay | `tilly` |
+| the smoker (fish shop / selling) | smoke house on the east quay | `smoker` |
+| Old Finn, new (reeds, FI3) | head of the west mole | `old_finn` |
+| the Pier Warden, new (piers, FI4 and FI6) | head of the east mole, at the Long Pier | `pier_warden` |
+
+All stand on a way, twelve blocks apart or more, a lamp within twelve blocks (check 3). Other marks: `landing`,
+`lesson_quay` / `lesson_water` (the lesson's spot on the basin), `reed_stage_west/east`, the four islets,
+`lighthouse`, `skyfall`, `sky_eye`, `wishing_fountain`, `bell_1..6` (lake events), `path_000..` (the strand's
+arrow from the landing to the Eye), `mole_west/east`, the eight buildings.
+
+## Props (step 4 draws them; until then blocks stand in for them in the previews only)
+
+Lamps: `harbour_lamp` (post), `harbour_lamp_stand` (deck), `harbour_lamp_hang` (eaves). Harbour: `pier_gate`,
+`pier_gate_open`, `buoy`, `net_rack`, `eel_trap`, `smoke_rack`, `trophy_board`, `harbour_bench` (seat),
+`bait_barrel`, `harbour_bell`, `lighthouse_lamp`. Already there and reused: `rowboat`, `bollard`, `fish_rack`,
+`creels`, `sacks`.
+
+## Assumptions (isle)
+
+- The isle's box may grow from the old footprint to x -576..-209, z -1056..-705, y 46..175; nothing else stands there.
+- Water ids stay; levels, tempers and circles are mine. `sky_eye` was a tarn-like water and is now the lake's middle.
+- The smoker is the existing fish buyer moved to a smoke house; if the buyer is Maren today, the mark is just a free place.
+- The Eldermaw swims two circuits (`isle.json` circuits: open lake, the deep); its body is not built.
+- Chimney smoke, the fall's spray and the lighthouse beam are Core `Vfx` work for the plugin, not blocks.
