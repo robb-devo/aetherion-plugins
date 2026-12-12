@@ -671,7 +671,7 @@ public final class JournalPage {
             if (chapter != null) {
                 TextColor tail = brush.art("t:" + rows + ':' + chapter);
                 if (tail != null) {
-                    run.glyph(TAIL_X, TAIL + 16 * (rows - 1) + chapter.ordinal(), TAIL_ADVANCE, tail);
+                    run.glyph(TAIL_X, TAIL + 16 * (rows - 1) + JournalPage.spread(chapter).ordinal(), TAIL_ADVANCE, tail);
                 }
             }
             int fold = rows >= 2 ? 9 * (rows - 1) : -1;
@@ -828,18 +828,82 @@ public final class JournalPage {
                     return new String[] {plain.substring(0, i + 1), fit(plain.substring(i + 1), max)};
                 }
             }
-            // one long word ("Auktionshaus"): divided with a hyphen, three letters or more on either side
+            // one long word ("Auktionshaus"): divided with a hyphen. A break a writer named wins ("Boden|pfeile"),
+            // else the last place where a syllable can start; three letters or more on either side.
             int hyphen = TextWidth.legacy("-");
-            for (int i = plain.length() - 3; i >= 3; i--) {
+            String lower = plain.toLowerCase(java.util.Locale.ROOT);
+            for (Map.Entry<String, Integer> named : BREAKS.entrySet()) {
+                int at = lower.indexOf(named.getKey());
+                if (at < 0) {
+                    continue;
+                }
+                int i = at + named.getValue();
                 int w = TextWidth.legacy(plain.substring(0, i));
-                if (w != TextWidth.UNKNOWN && w + hyphen <= max && Character.isLetter(plain.charAt(i - 1))
-                        && Character.isLetter(plain.charAt(i))) {
+                if (w != TextWidth.UNKNOWN && w + hyphen <= max) {
                     return new String[] {plain.substring(0, i) + "-", fit(plain.substring(i), max)};
+                }
+            }
+            for (int pass = 0; pass < 2; pass++) {
+                for (int i = plain.length() - 3; i >= 3; i--) {
+                    int w = TextWidth.legacy(plain.substring(0, i));
+                    if (w != TextWidth.UNKNOWN && w + hyphen <= max && Character.isLetter(plain.charAt(i - 1))
+                            && Character.isLetter(plain.charAt(i)) && (pass == 1 || syllable(lower, i))) {
+                        return new String[] {plain.substring(0, i) + "-", fit(plain.substring(i), max)};
+                    }
                 }
             }
             return null;
         }
         return new String[] {plain.substring(0, best), fit(plain.substring(best + 1), max)};
+    }
+
+    /** Words with the place a writer wants them divided at, lower case -> letters before the hyphen. */
+    private static final Map<String, Integer> BREAKS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Names where long words divide when a line is too short for them: {@code "Boden|pfeile"} breaks "Bodenpfeile"
+     * into "Boden-" and "pfeile". Without a named break a word divides where a syllable can start.
+     */
+    public static void breaks(String... words) {
+        for (String word : words) {
+            int at = word.indexOf('|');
+            if (at >= 2 && at < word.length() - 2) {
+                BREAKS.put((word.substring(0, at) + word.substring(at + 1)).toLowerCase(java.util.Locale.ROOT), at);
+            }
+        }
+    }
+
+    private static final String VOWELS = "aeiouyäöü";
+
+    /**
+     * Whether a syllable can start at {@code i}: one consonant (or "ch", "sch", "ck" kept whole) before a vowel, a
+     * vowel before the break's own consonants ("Gesprä-che", "Wegwei-ser", never "Gespräch-e" or "Bodenpfe-ile").
+     */
+    private static boolean syllable(String lower, int i) {
+        if (i + 1 >= lower.length() || VOWELS.indexOf(lower.charAt(i)) >= 0) {
+            return false;
+        }
+        int next = i + 1;
+        if (lower.startsWith("sch", i)) {
+            next = i + 3;
+        } else if (lower.startsWith("ch", i) || lower.startsWith("ck", i)) {
+            next = i + 2;
+        }
+        if (next >= lower.length() || VOWELS.indexOf(lower.charAt(next)) < 0) {
+            return false;
+        }
+        // not inside "sch", "ch", "ck", and not straight after the word's first letters without a vowel
+        char before = lower.charAt(i - 1);
+        if ((before == 'c' && (lower.charAt(i) == 'h' || lower.charAt(i) == 'k'))
+                || (before == 's' && lower.startsWith("ch", i))) {
+            return false;
+        }
+        for (int k = i - 1; k >= 0 && Character.isLetter(lower.charAt(k)); k--) {
+            if (VOWELS.indexOf(lower.charAt(k)) >= 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Cuts {@code text} to {@code max} pixels, ending in ".." when it had to cut. Legacy colour codes are dropped. */

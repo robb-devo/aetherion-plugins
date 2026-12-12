@@ -24,7 +24,7 @@ trees are not touched.
 |---|---|---|
 | Today (Heute) | now: the quest's step · what waits (a lesson's call, a new chapter, hand-ins, Codex rewards) · your road or what opens next | where you stand: Path n/9 · Level |
 | Character (Charakter) | Stats (Werte) · Skills · Pets | Storage (Lager) · Loadouts |
-| Journey (Reise) | your quests, up to four | Codex · Handbook (Handbuch) · Guide (Wegweiser) · Talk log (Gespräche) |
+| Journey (Reise) | your quests, up to four | Codex · Handbook (Handbuch) · Guide (Wegweiser) · Talk log (Dialoge) |
 | Atlas | Teleports · Dungeons · Exile · Capital | the isles' books: Grove · Mine Isle · Origin · Lullveins |
 | Workshop (Werkstatt) | making: Crafting (Werkbank) · Recipes (Rezepte) · Anvil (Amboss) | trading: Shop · Bazaar (Basar) · Auction House (Auktionshaus) |
 | Company (Gemeinschaft) | Party · Friends (Freunde) | Island (Insel) · Isle menu (Insel-Menü) · Guild (Gilde) |

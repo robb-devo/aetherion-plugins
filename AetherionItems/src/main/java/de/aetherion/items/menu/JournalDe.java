@@ -30,7 +30,7 @@ final class JournalDe {
             {"What to do now, what waits for you, where you stand.", "Was jetzt zu tun ist, was auf dich wartet, wo du stehst."},
             {"Stats, skills, pets, storage, loadouts.", "Werte, Skills, Pets, Lager, Loadouts."},
             {"Your quests; the Codex, the Handbook, the guide and the talk log.",
-                    "Deine Quests; der Codex, das Handbuch, der Wegweiser und die Gespräche."},
+                    "Deine Quests; der Codex, das Handbuch, der Wegweiser und die Dialoge."},
             {"Teleports, dungeons and the isles' journals.", "Teleports, Dungeons und die Bücher der Inseln."},
             {"Crafting, recipes and the anvil; Shop, Bazaar and Auction House.",
                     "Werkbank, Rezepte und Amboss; Shop, Basar und Auktionshaus."},
@@ -111,7 +111,7 @@ final class JournalDe {
             {"Next step", "Nächster Schritt"}, {"for every tip in chat", "für alle Tipps im Chat"},
             {"No quest right now", "Gerade keine Quest"}, {"No quest", "Keine Quest"},
             {"Talk to the people around you.", "Sprich mit den Leuten um dich herum."},
-            {"Some of them have work.", "Manche haben Arbeit für dich."}, {"Talk log", "Gespräche"},
+            {"Some of them have work.", "Manche haben Arbeit für dich."}, {"Talk log", "Dialoge"},
             {"this page", "diese Seite"}, {"not written yet", "noch nicht geschrieben"},
             {"The next chapter to open.", "Das nächste Kapitel."}, {"Or pick a ribbon along the top.", "Oder oben ein Band wählen."},
             {"Close the journal", "Journal schließen"}, {"Back to Today", "Zurück zu Heute"},
@@ -138,6 +138,9 @@ final class JournalDe {
     private static final Map<String, String> CACHE = new ConcurrentHashMap<>();
 
     static {
+        // where the Journal's long German words divide when a line is too short for them
+        de.aetherion.core.api.JournalPage.breaks("Weg|weiser", "Boden|pfeile", "Haupt|insel", "Haupt|stadt", "Auktions|haus", "Check|liste",
+                "Gemein|schaft", "Werk|statt", "Meilen|steine", "Samm|lungen", "Hand|buch", "Werk|bank");
         List<String[]> sorted = new ArrayList<>(List.of(PHRASES));
         sorted.sort(Comparator.comparingInt((String[] p) -> p[0].length()).reversed());
         for (String[] phrase : sorted) {

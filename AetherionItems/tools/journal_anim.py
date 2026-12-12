@@ -381,7 +381,7 @@ bool aetherion_journal(inout vec3 pos, inout vec4 col, inout float wipe) {
         if (rightCorner == onRight) {
             pos.y += (lowCorner ? %(lift)s : -%(lift)s) * sn;          // the free edge stands nearer: it is taller
         }
-        col.rgb *= 1.0 - %(shade)s * sn;
+        col.rgb = vec3(1.0 - %(shade)s * sn);                          // the paper's own colours, in its own shadow
         alpha = 1.0 - aj_span(t, %(gone0)s, %(gone1)s);
     }
     col.a *= alpha;

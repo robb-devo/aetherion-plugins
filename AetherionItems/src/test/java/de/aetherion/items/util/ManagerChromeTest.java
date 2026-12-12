@@ -1,6 +1,7 @@
 package de.aetherion.items.util;
 
 import de.aetherion.core.api.BookPage;
+import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.JournalText;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -142,6 +143,38 @@ class ManagerChromeTest {
                     de.aetherion.core.api.PageMotion.preview(title, title, 0, table)));
             lines.add(String.format(head, "_de") + GsonComponentSerializer.gson().serialize(
                     de.aetherion.core.api.PageMotion.preview(title, title, 0, table,
+                            de.aetherion.items.menu.JournalArt::german)));
+        }
+        // pages other plugins lay out with JournalPage (Hub: Atlas > Teleports; AetherMobs: Aetherlex, a pet's page),
+        // drawn here the way SpawnMenu and PetMenu draw them
+        String teleports = "B....B... B....B... B....B... B....B... B....B... B...S....";
+        JournalPage.Leaf places = JournalPage.leaf(JournalPage.Chapter.ATLAS, 6, "Atlas · Teleports").layout(teleports)
+                .pick(9)
+                .line(0, false, "Origin", JournalPage.Ink.INK).line(1, false, "Lullvane Capital", JournalPage.Ink.AMBER)
+                .line(2, false, "Grove", JournalPage.Ink.INK).line(3, false, "Mine Isle", JournalPage.Ink.INK)
+                .line(0, true, "Exile", JournalPage.Ink.INK).line(1, true, "Harbour", JournalPage.Ink.FADED)
+                .line(2, true, "Fishing Pier", JournalPage.Ink.FADED);
+        java.util.Map<Integer, de.aetherion.core.api.ChromePage.Mark> lexicon = de.aetherion.core.api.ChromePage.block(
+                de.aetherion.core.api.ChromePage.block(new java.util.HashMap<>(), 0, 44,
+                        de.aetherion.core.api.ChromePage.Mark.POCKET), 45, 53, de.aetherion.core.api.ChromePage.Mark.BUTTON);
+        JournalPage.Leaf aetherlex = JournalPage.leaf(de.aetherion.core.api.ChromePage.Theme.PETS, 6,
+                JournalPage.Chapter.CHARACTER, "Pets · Aetherlex · Depths").order(1);
+        lexicon.forEach(aetherlex::mark);
+        JournalPage.Leaf pet = JournalPage.leaf(de.aetherion.core.api.ChromePage.Theme.PETS, 6,
+                JournalPage.Chapter.CHARACTER, "Pets · Ember Fox")
+                .mark(13, de.aetherion.core.api.ChromePage.Mark.SEAL).mark(29, de.aetherion.core.api.ChromePage.Mark.SEAL)
+                .mark(33, de.aetherion.core.api.ChromePage.Mark.SEAL).mark(45, de.aetherion.core.api.ChromePage.Mark.BUTTON);
+        String[][] others = {
+                {"teleports", teleports.replace(' ', '/')},
+                {"aetherlex", "PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/BBBBBBBBB"},
+                {"pet_details", "........./....S..../........./..S...S../........./B........"}};
+        Component[] drawn = {places.title(), aetherlex.title(), pet.title()};
+        for (int i = 0; i < others.length; i++) {
+            String head = others[i][0] + "%s 6 " + others[i][1] + "\t";
+            lines.add(String.format(head, "") + GsonComponentSerializer.gson().serialize(
+                    de.aetherion.core.api.PageMotion.preview(drawn[i], drawn[i], 0, table)));
+            lines.add(String.format(head, "_de") + GsonComponentSerializer.gson().serialize(
+                    de.aetherion.core.api.PageMotion.preview(drawn[i], drawn[i], 0, table,
                             de.aetherion.items.menu.JournalArt::german)));
         }
         Files.write(Path.of(out), lines, StandardCharsets.UTF_8);

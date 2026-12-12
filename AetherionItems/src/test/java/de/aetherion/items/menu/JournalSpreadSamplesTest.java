@@ -88,45 +88,45 @@ class JournalSpreadSamplesTest {
                 lines(left, right));
     }
 
-    /** The book as docs/journal/STRUCTURE.md lays it out, in German and in English. */
+    /** A page's lines in the reader's language, as JournalMenu writes them: every label through JournalDe. */
+    private static String[] in(boolean german, String... texts) {
+        String[] out = texts.clone();
+        for (int i = 0; german && i < out.length; i++) {
+            String text = out[i];
+            String mark = text.startsWith("!") || text.startsWith("~") || text.startsWith("+") ? text.substring(0, 1) : "";
+            out[i] = mark + JournalDe.t(text.substring(mark.length()));
+        }
+        return out;
+    }
+
+    /**
+     * The book as docs/journal/STRUCTURE.md lays it out, with the labels JournalMenu writes, in German and in
+     * English. Quest names come from the Quests plugin in the reader's language, so both are given here.
+     */
     private static Component book(Chapter chapter, boolean german) {
+        String name = german ? JournalDe.t(JournalPage.name(chapter)) : JournalPage.name(chapter);
         return switch (chapter) {
             case TODAY -> german
-                    ? spread(chapter, "Heute", 9, -1, new String[] {"Ottos zweiter Auftrag", "!Abgeben: 2",
-                            "!Bergbau: Kalles Schacht"}, new String[] {"Pfad 3/9", "Level 14"})
-                    : spread(chapter, "Today", 9, -1, new String[] {"Otto's second order", "!Turn in 2",
+                    ? spread(chapter, name, 9, -1, new String[] {"Ottos zweiter Auftrag", "!Abgeben: 2",
+                            "!Bergbau: Kalles Schacht"}, in(true, "Path 3/9", "Level 14"))
+                    : spread(chapter, name, 9, -1, new String[] {"Otto's second order", "!Turn in 2",
                             "!Mining: Kalle's shaft"}, new String[] {"Path 3/9", "Level 14"});
-            case CHARACTER -> german
-                    ? spread(chapter, "Charakter", -1, -1, new String[] {"Werte", "Skills", "Pets"},
-                            new String[] {"Lager", "Loadouts"})
-                    : spread(chapter, "Character", -1, -1, new String[] {"Stats", "Skills", "Pets"},
-                            new String[] {"Storage", "Loadouts"});
-            case JOURNEY -> german
-                    ? spread(chapter, "Reise", 9, -1, new String[] {"Ottos zweiter Auftrag", "Das Erbe der Tiefe",
-                            "!Kalles Schacht", "~Die Hauptstadt"},
-                            new String[] {"!✦ 3 abzuholen", "Handbuch", "Wegweiser", "Gespräche"})
-                    : spread(chapter, "Journey", 9, -1, new String[] {"Otto's second order", "Legacy of the Deep",
-                            "!Kalle's shaft", "~The capital"}, new String[] {"Codex", "Handbook", "Guide", "Talk log"});
-            case ATLAS -> german
-                    ? spread(chapter, "Atlas", -1, -1, new String[] {"Teleports", "Dungeons", "Exil", "~Hauptstadt"},
-                            new String[] {"Hain", "Mineninsel", "Ursprung", "+Lullveins"})
-                    : spread(chapter, "Atlas", -1, -1, new String[] {"Teleports", "Dungeons", "Exile", "~Capital"},
-                            new String[] {"Grove", "Mine Isle", "Origin", "+Lullveins"});
-            case WORKSHOP -> german
-                    ? spread(chapter, "Werkstatt", -1, -1, new String[] {"Werkbank", "Rezepte", "!Amboss"},
-                            new String[] {"Shop", "Basar", "~Auktionshaus"})
-                    : spread(chapter, "Workshop", -1, -1, new String[] {"Crafting", "Recipes", "!Anvil"},
-                            new String[] {"Shop", "Bazaar", "~Auction House"});
-            case COMPANY -> german
-                    ? spread(chapter, "Gemeinschaft", -1, -1, new String[] {"Party", "Freunde"},
-                            new String[] {"Insel", "Insel-Menü", "~Gilde"})
-                    : spread(chapter, "Company", -1, -1, new String[] {"Party", "Friends"},
-                            new String[] {"Island", "Isle menu", "~Guild"});
-            default -> german
-                    ? spread(chapter, "Optionen", -1, -1, new String[] {"Sprache: Deutsch", "Gespräche: Ruhig",
-                            "Bodenpfeile: An"}, new String[] {"Melden", "Checklist"})
-                    : spread(chapter, "Settings", -1, -1, new String[] {"Language: English", "Talk mode: Calm",
-                            "Ground arrows: On"}, new String[] {"Report", "Checklist"});
+            case CHARACTER -> spread(chapter, name, -1, -1, in(german, "Stats", "Skills", "Pets"),
+                    in(german, "Storage", "Loadouts"));
+            case JOURNEY -> spread(chapter, name, 9, -1, german
+                            ? new String[] {"Ottos zweiter Auftrag", "Das Erbe der Tiefe", "!Kalles Schacht",
+                                    "~Die Hauptstadt"}
+                            : new String[] {"Otto's second order", "Legacy of the Deep", "!Kalle's shaft",
+                                    "~The capital"},
+                    in(german, "!Codex", "Handbook", "Guide", "Talk log"));
+            case ATLAS -> spread(chapter, name, -1, -1, in(german, "Teleports", "Dungeons", "Exile", "~Capital"),
+                    in(german, "Grove", "Mine Isle", "Origin", "+Lullveins"));
+            case WORKSHOP -> spread(chapter, name, -1, -1, in(german, "Crafting", "Recipes", "!Anvil"),
+                    in(german, "Shop", "Bazaar", "~Auction House"));
+            case COMPANY -> spread(chapter, name, -1, -1, in(german, "Party", "Friends"),
+                    in(german, "Island", "Isle menu", "~Guild"));
+            default -> spread(chapter, name, -1, -1, in(german, "Language", "Talk mode", "Ground arrows"),
+                    in(german, "Report", "Checklist", "~Dev menu", "~Raid ban"));
         };
     }
 

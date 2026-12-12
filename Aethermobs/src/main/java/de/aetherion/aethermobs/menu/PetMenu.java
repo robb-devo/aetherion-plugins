@@ -580,7 +580,9 @@ public class PetMenu implements Listener {
                 inventory,
                 ChromePage.Theme.PETS,
                 de.aetherion.core.api.JournalPage.Chapter.CHARACTER,
-                de.aetherion.core.api.JournalText.enabled() ? "Pets · Details" : DETAILS_TITLE,
+                // the page is the pet: its name is the last word of the way (docs/journal/STRUCTURE.md)
+                de.aetherion.core.api.JournalText.enabled()
+                        ? "Pets · " + pet.getDefinition().getDisplayName().replaceAll("§.", "") : DETAILS_TITLE,
                 marks
         );
     }
