@@ -183,6 +183,20 @@ public final class QuestHint {
             org.bukkit.World w = Bukkit.getWorld(de.aetherion.core.api.ExilePlaces.EXILE_WORLD);
             return w == null ? null : new Location(w, exile[0], exile[1], exile[2]);
         }
+        // Spots on the Farming Isle (Brightwater Steps, 2026-12-12) come from Farming: farm_isle_sluice_goldacre,
+        // farm_isle_npc_baker, farm_isle_mark_landing, ...
+        if (key.startsWith("farm_isle_")) {
+            try {
+                de.aetherion.core.api.FarmAccess farm = de.aetherion.core.api.AetherServices.farming();
+                Location live = farm == null ? null : farm.farmIsleSpot(key.substring("farm_isle_".length()));
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Farming
+            }
+            return null;
+        }
         // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
         // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
         // position geschickt?").

@@ -125,7 +125,7 @@ public final class JournalMenu {
             case TODAY -> new String[] {"Now", "Jetzt", "Where you stand", "Dein Stand"};
             case CHARACTER -> new String[] {"Who you are", "Wer du bist", "What you carry", "Was du trägst"};
             case JOURNEY, CODEX -> new String[] {"Your quests", "Deine Quests", "What you know", "Dein Wissen"};
-            case ATLAS -> new String[] {"Travel", "Reisen", "The isles' books", "Bücher der Inseln"};
+            case ATLAS -> new String[] {"The isles' books", "Bücher der Inseln", "Travel", "Reisen"};
             case WORKSHOP, MARKET -> new String[] {"Making", "Herstellen", "Trading", "Handeln"};
             case COMPANY -> new String[] {"People", "Leute", "Home", "Zuhause"};
             case SETTINGS -> new String[] {"Your settings", "Deine Optionen", "To the team", "An das Team"};
@@ -656,7 +656,9 @@ public final class JournalMenu {
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
             new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."),
             new Cmd(LULLVEINS, "lullveins journal", null, Material.AMETHYST_SHARD,
-                    "The Lullveins: what to do down there in three steps, your finds and your drill."));
+                    "The Lullveins: what to do down there in three steps, your finds and your drill."),
+            new Cmd("Farming Isle", "brightwater", null, Material.WHEAT,
+                    "Farming Isle: the terraces up the steps, your fields, mastery and orders."));
 
     private static boolean hidden(Player player, Cmd cmd) {
         return LULLVEINS.equals(cmd.label()) && (LULL_SEEN == null
@@ -692,9 +694,11 @@ public final class JournalMenu {
             }
             case JOURNEY -> journey(read, out);
             case ATLAS -> {
-                tile(read, out, 1, false, Tile.TELEPORTS);
-                commands(read, out, false, ATLAS_LINES, 2);
-                commands(read, out, true, ISLE_JOURNALS, 1);
+                // the isles' books on the upper group since the Farming Isle's joined (2026-12-12): five books, and
+                // the upper group holds five lines, the lower four (Teleports + three travel lines)
+                commands(read, out, false, ISLE_JOURNALS, 1);
+                tile(read, out, 1, true, Tile.TELEPORTS);
+                commands(read, out, true, ATLAS_LINES, 2);
             }
             case WORKSHOP, MARKET -> {
                 // one spread since 2026-12-09: making on the left page, trading on the right
@@ -1077,7 +1081,8 @@ public final class JournalMenu {
     private void commands(Read read, List<Entry> out, boolean right, List<Cmd> cmds, int row) {
         Player player = read.player;
         for (Cmd cmd : cmds) {
-            if (row > 4) {
+            // the upper group holds five lines, the lower four (JournalPage HOME_ROWS)
+            if (row > (right ? 4 : 5)) {
                 return;
             }
             if (!available(player, cmd.command()) || hidden(player, cmd)) {

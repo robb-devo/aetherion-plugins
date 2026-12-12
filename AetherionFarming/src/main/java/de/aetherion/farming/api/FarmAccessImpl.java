@@ -190,6 +190,12 @@ public final class FarmAccessImpl implements FarmAccess {
     }
 
     @Override
+    public int farmIsleAmount(String step) {
+        FarmIsle isle = isle();
+        return isle == null || !de.aetherion.farming.isle.IsleDeliveries.WHEAT.equals(step) ? 0 : isle.deliveries().wheatWanted();
+    }
+
+    @Override
     public int terraceLevel(String terrace) {
         FarmIsle isle = isle();
         return isle == null ? 0 : isle.terraces().levelOf(terrace);

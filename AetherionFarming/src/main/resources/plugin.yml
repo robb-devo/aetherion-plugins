@@ -13,4 +13,10 @@ softdepend:
   - WorldEdit
   - AetherMobs
 
-description: Crop harvest, regen, bird scare, and the Eldervale Farm Isle (ripe glint, prize crops, mastery, orders, bakehouse, cast)
+description: Crop harvest, regen, bird scare, and the Farming Isle Brightwater Steps (terraces, ripe glint, prize crops, mastery, orders, bakehouse, cast)
+
+commands:
+  brightwater:
+    description: The Farming Isle's book (Journal, Atlas)
+    aliases: [farmjournal]
+    usage: /brightwater

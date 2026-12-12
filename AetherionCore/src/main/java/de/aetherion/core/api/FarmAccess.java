@@ -127,6 +127,11 @@ public interface FarmAccess {
         return true;
     }
 
+    /** How many items an isle delivery step wants ({@code wheat_delivery}: Compressed Wheat for Bram), 0 when unknown. */
+    default int farmIsleAmount(String step) {
+        return 0;
+    }
+
     /** Prize Crops the player carries (Gus's hand-in), 0 when unknown. */
     default int prizeCropsCarried(Player player) {
         return 0;

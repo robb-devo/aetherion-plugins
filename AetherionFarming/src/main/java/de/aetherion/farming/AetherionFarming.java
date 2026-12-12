@@ -115,6 +115,21 @@ public class AetherionFarming extends JavaPlugin {
         }
         farmAccess = new de.aetherion.farming.api.FarmAccessImpl();
         de.aetherion.core.api.AetherServices.registerFarming(farmAccess);
+        // /brightwater: the Farming Isle's book in the Atlas (Journal › Atlas › Farming Isle)
+        org.bukkit.command.PluginCommand book = getCommand("brightwater");
+        if (book != null) {
+            book.setExecutor((sender, command, label, args) -> {
+                if (!(sender instanceof org.bukkit.entity.Player player)) {
+                    sender.sendMessage("Players only.");
+                    return true;
+                }
+                if (farmIsle == null) {
+                    return true;
+                }
+                farmIsle.menus().openJournal(player);
+                return true;
+            });
+        }
     }
 
     @Override
