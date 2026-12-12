@@ -193,7 +193,15 @@ class ManagerChromeTest {
                 {"quest_accept", "QUEST", "Miss Ledger · Open Roads", "........./..S...S../........."},
                 {"storage_stash", "STORAGE", "Overflow Stash", "PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/B..B.B..B"},
                 {"beta_checklist", "BETA", "Beta Journal", "....S..../.PPPPPPP./.PPPPPPP./.PPPPPPP./........./B.......B"},
-                {"aether_language", "AETHER", "Language", "........./..S...S../........."}};
+                {"aether_language", "AETHER", "Language", "........./..S...S../........."},
+                // the main path (step 4): Back sits on the folded corner (ChromePage.backToCorner), Close is gone
+                {"forge_booster_shelf", "FORGE", "Ansel's Shelf", "........./..BB.BB../..BB.BB../..BB.BB../........."},
+                {"forge_booster_pick", "FORGE", "Your First Boosters", "........./.PPPP..P./PPPPPPPP./........."},
+                {"aether_player_card", "AETHER", "Robb", "....S..../..BBBBBB./...B.B..."},
+                {"mine_satchel", "MINE", "Specimen Satchel · 17/54", "PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/PPPPPPPPP/B.B.B...B"},
+                {"forge_core_forge", "FORGE", "Core Forge", "....S..../........./..S.S.S../...S.S.../........./B...S...."},
+                {"quest_briefing", "QUEST", "Miss Ledger · Briefing", "....S..../BBBBBBBBB/........."},
+                {"quest_briefing_topic", "QUEST", "Briefing · Topic", "....S..../........./B........"}};
         for (String[] menu : kit) {
             String[] rows = menu[3].split("/");
             java.util.Map<Integer, de.aetherion.core.api.ChromePage.Mark> marks = new java.util.HashMap<>();

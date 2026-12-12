@@ -66,6 +66,9 @@ public final class ChromePage {
     private static final org.bukkit.NamespacedKey CALL_KEY = java.util.Objects.requireNonNull(
             org.bukkit.NamespacedKey.fromString("aetherion:call"));
     /** Frame and page glyphs measure 256 (pinned last column): advance 257. Marks measure 20. */
+    private static final org.bukkit.NamespacedKey BACK_KEY = java.util.Objects.requireNonNull(
+            org.bukkit.NamespacedKey.fromString("aetherion:back_from"));
+
     private static final int PAGE_ADVANCE = 257;
     private static final int MARK_ADVANCE = 21;
     /** Plate end widths per wing level (none, short, long, full) and the fills, as the generator prints them. */
@@ -76,7 +79,7 @@ public final class ChromePage {
     /** Label start from the plate's left border; plate width = label + 36; wings stay inside GUI x 8..167. */
     private static final int LABEL_DX = 19;
     private static final int PLATE_EXTRA = 36;
-    private static final int MAX_LABEL = 124;
+    static final int MAX_LABEL = 124;
     private static final String LETTERS = "!#%&'()*+,-./0123456789:?ABCDEFGHIJKLMNOPQRSTUVWXYZ·";
     private static final String LETTER_WIDTHS = "1555122552315535555555515555555553555555555555555553";
     private static final int SPACE_W = 3;
@@ -124,6 +127,13 @@ public final class ChromePage {
             hideFillers(inventory);
         }
         dressNav(inventory);
+        // the menu's own Back goes where the book has it: on the folded corner (the click is passed on, ChromeBack)
+        int[] moved = JournalText.enabled() && chest(inventory) ? backToCorner(inventory, page) : null;
+        if (moved != null) {
+            page = new HashMap<>(page);
+            page.remove(moved[0]);
+            page.put(moved[1], Mark.BUTTON);
+        }
         InventoryView view = player.openInventory(inventory);
         if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
             return view;
@@ -189,6 +199,10 @@ public final class ChromePage {
             return;
         }
         hideFillers(top);
+        if (JournalText.enabled()) {
+            dressNav(top);
+            backToCorner(top, null);
+        }
         view.setTitle(page(theme, top.getSize() / 9, label, marks(top), calls(top)));
     }
 
@@ -385,6 +399,90 @@ public final class ChromePage {
             slots.add(slot);
         }
         return slots;
+    }
+
+    /**
+     * Moves the menu's one Back button (a single arrow named Back / Zurück) to the book's folded corner, the
+     * bottom-left slot, when that slot is free (a filler, or empty and not a pocket). The arrow there remembers the
+     * slot it came from ({@link #backFrom}); {@code ChromeBack} passes a click on the corner on to that slot, so
+     * the menu's own click logic never learns of the move. Returns {old slot, corner}, or null when nothing moved.
+     */
+    public static int[] backToCorner(Inventory inventory, Map<Integer, Mark> marks) {
+        int corner = inventory.getSize() - 9;
+        int from = -1;
+        boolean fillers = false;
+        ItemStack there = inventory.getItem(corner);
+        int cameFrom = backFrom(there);
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (isFiller(item)) {
+                fillers = true;
+                continue;
+            }
+            if (slot == corner && cameFrom >= 0 || !isBack(item)) {
+                continue;
+            }
+            if (from >= 0) {
+                return null;                 // two Back buttons: the menu means something by that
+            }
+            from = slot;
+        }
+        if (cameFrom >= 0) {
+            // the corner has it already; a menu that filled itself again in place put a second one at the old slot
+            if (from != cameFrom) {
+                return null;
+            }
+            inventory.setItem(from, fillers ? spacer() : null);
+            return new int[]{from, corner};
+        }
+        if (from < 0 || from == corner) {
+            return null;
+        }
+        boolean free = there == null || there.getType().isAir()
+                ? marks == null || marks.get(corner) != Mark.POCKET
+                : isFiller(there);
+        if (!free) {
+            return null;
+        }
+        ItemStack back = inventory.getItem(from).clone();
+        ItemMeta meta = back.getItemMeta();
+        meta.getPersistentDataContainer().set(BACK_KEY, org.bukkit.persistence.PersistentDataType.INTEGER, from);
+        back.setItemMeta(meta);
+        inventory.setItem(corner, back);
+        // a page without fillers stays one: an unseen pane there would turn its empty slots into pockets
+        inventory.setItem(from, fillers ? spacer() : null);
+        return new int[]{from, corner};
+    }
+
+    /** The slot a Back button on the folded corner came from ({@link #backToCorner}), or -1. */
+    public static int backFrom(ItemStack item) {
+        if (item == null || item.getType() != Material.ARROW || !item.hasItemMeta()) {
+            return -1;
+        }
+        Integer from = item.getItemMeta().getPersistentDataContainer()
+                .get(BACK_KEY, org.bukkit.persistence.PersistentDataType.INTEGER);
+        return from == null ? -1 : from;
+    }
+
+    /** {@code item} without the corner's memory: the Back button as the menu made it (with its pack icon). */
+    public static ItemStack backHome(ItemStack item) {
+        ItemStack home = item.clone();
+        ItemMeta meta = home.getItemMeta();
+        meta.getPersistentDataContainer().remove(BACK_KEY);
+        home.setItemMeta(meta);
+        return home;
+    }
+
+    private static boolean isBack(ItemStack item) {
+        if (item == null || item.getType() != Material.ARROW || item.getAmount() != 1 || !item.hasItemMeta()) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        if (!meta.hasDisplayName() || meta.hasCustomModelData() && meta.getCustomModelData() != BACK) {
+            return false;
+        }
+        String name = meta.getDisplayName().replaceAll("§.", "").toLowerCase(Locale.ROOT);
+        return name.matches("(.*[^a-zäöü])?(back|zurück|zurueck)([^a-zäöü].*)?");
     }
 
     /** Turns every filler of {@code inventory} invisible (same item, the spacer model). */

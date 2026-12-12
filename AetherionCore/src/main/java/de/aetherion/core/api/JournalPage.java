@@ -732,7 +732,7 @@ public final class JournalPage {
             Key.key("aetherion", "jrn_crumb_5"),
             Key.key("aetherion", "jrn_crumb_6"),
     };
-    private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("\\D+ \\d+");
+    private static final java.util.regex.Pattern NUMBERED = java.util.regex.Pattern.compile("\\D+ \\d+|[^\\p{L}]+");
     static final int CRUMB = 0xB4966C;
     static final int CRUMB_HERE = 0xF6E3B4;
     private static final int CRUMB_X = 8;
@@ -987,7 +987,12 @@ public final class JournalPage {
             if (crumbs.size() >= 2 && NUMBERED.matcher(last).matches()) {
                 // "PAGE 2" alone says nothing: a numbered page's plate names what it is a page of
                 String of = crumbs.get(crumbs.size() - 2);
-                name = (words == null ? of : words.apply(of)) + " · " + name;
+                String whole = (words == null ? of : words.apply(of)) + " · " + name;
+                // a count alone ("17/54") never names a page: when both do not fit the plate, the count stays on
+                // the strip and the plate says what is counted
+                name = last.chars().noneMatch(Character::isLetter)
+                        && ChromePage.width(ChromePage.label(whole)) > ChromePage.MAX_LABEL
+                        ? (words == null ? of : words.apply(of)) : whole;
             }
             return ChromePage.label(name);
         }
