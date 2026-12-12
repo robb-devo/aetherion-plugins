@@ -85,6 +85,9 @@ hud-cards:
   summary-in-chat: false      # the one summary line in chat after a big card (off: chat is for people)
   big-stay: true              # a big card stays until the player closes it (a mining click never does)
   big-stay-close: sneak       # how: sneak
+  scroll: true                # a big card is the pack-drawn scroll where the HUD draws (false: the floating card)
+  scroll-seconds: 8           # its reading time (the countdown), 3..60
+  scroll-extra-seconds: 2     # more time for every line of words over three (the paper grows up to five), 0..10
   depth: 2.0                  # blocks in front of the eye (pulled closer by itself in front of walls / NPCs)
   big-y: 0.30                 # big card height above the middle of the view
   toast-y: 0.98               # toast height above the middle of the view

@@ -61,8 +61,9 @@ public final class HudStage {
     /**
      * A scroll (2026-12-12, the big card as pack art): a sheet of paper under the top bar that unrolls, is read and
      * rolls up again by itself. {@code header} is the small line on top ("QUEST COMPLETE"), {@code title} the big
-     * one, {@code rows} up to two lines under the rule, {@code hint} a faded last line (how to close it early; may
-     * be empty). {@code since} the tick it was raised, {@code ticks} its whole life: {@link #SCROLL_IN_TICKS} to
+     * one, {@code rows} the lines under the rule (any length: the HUD wraps them to {@link #SCROLL_TEXT_PX} and the
+     * paper grows to {@link #SCROLL_MAX_LINES} lines), {@code hint} a faded last line (how to close it early; may
+     * be empty, and goes first if the paper has no room). {@code since} the tick it was raised, {@code ticks} its whole life: {@link #SCROLL_IN_TICKS} to
      * unroll, the time to read (the countdown), {@link #SCROLL_OUT_TICKS} to roll up.
      */
     public record Scroll(String header, String title, java.util.List<String> rows, String hint, int since, int ticks) {
@@ -80,6 +81,14 @@ public final class HudStage {
 
     public static final int SCROLL_IN_TICKS = 8;
     public static final int SCROLL_OUT_TICKS = 8;
+    /**
+     * The widest line the scroll's paper holds, px in the game's lettering. One number for everybody: the card that
+     * packs its rewards into lines (Quests HudCards) and the HUD that draws them (Items ScreenArt, art in
+     * gen_carrier.py: SCROLL_W 256, the paper's margins 9) read it here.
+     */
+    public static final int SCROLL_TEXT_PX = 220;
+    /** The most lines of words under the rule (the scroll grows with them; the hint takes the last if it is free). */
+    public static final int SCROLL_MAX_LINES = 5;
 
     private static final Map<UUID, Integer> FILM_SINCE = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> FILM_GONE = new ConcurrentHashMap<>();
@@ -367,7 +376,7 @@ public final class HudStage {
         if (rows != null) {
             for (String row : rows) {
                 String line = row == null ? "" : plain(row);
-                if (!line.isEmpty() && lines.size() < 2) {
+                if (!line.isEmpty() && lines.size() < 2 * SCROLL_MAX_LINES) {
                     lines.add(line);
                 }
             }

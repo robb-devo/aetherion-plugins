@@ -1636,7 +1636,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/scroll_0.png",
    "ascent": 0,
-   "height": 78,
+   "height": 14,
    "chars": [
     "\ue9e9"
    ]
@@ -1645,7 +1645,7 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/scroll_1.png",
    "ascent": 0,
-   "height": 78,
+   "height": 36,
    "chars": [
     "\ue9ea"
    ]
@@ -1654,27 +1654,117 @@
    "type": "bitmap",
    "file": "aetherion:font/carrier/scroll_2.png",
    "ascent": 0,
-   "height": 78,
+   "height": 58,
    "chars": [
     "\ue9eb"
    ]
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_3.png",
+   "file": "aetherion:font/carrier/scroll_top.png",
    "ascent": 0,
-   "height": 78,
+   "height": 34,
    "chars": [
     "\ue9ec"
    ]
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_strip.png",
-   "ascent": -63,
-   "height": 2,
+   "file": "aetherion:font/carrier/scroll_slice.png",
+   "ascent": 0,
+   "height": 12,
    "chars": [
     "\ue9ed"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_foot.png",
+   "ascent": 0,
+   "height": 19,
+   "chars": [
+    "\ue9ee"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_rule.png",
+   "ascent": 0,
+   "height": 1,
+   "chars": [
+    "\ue9ef"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_1.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_2.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f1"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_4.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f2"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_8.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f3"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_16.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f4"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_32.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f5"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_64.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_128.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f7"
    ]
   },
   {

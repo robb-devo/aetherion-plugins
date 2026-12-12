@@ -28,6 +28,8 @@
 //   mode 15     the banner's shade: a 256 px strip drawn round x = 0, stretched like mode 12
 //   mode 13, 14 the letterbox shade at the top / bottom (a 256 px strip drawn round x = 0), over the whole width,
 //               slid in by p / 15
+// or (83, y, 64 * fade + palette): the scroll's pieces and words, centred, y px under BANNER_TOP (y is the glyph's
+//   own top; vanilla text sits 7 px higher than its y, as in the banner), fade as for the screen art.
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
 // accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
@@ -141,7 +143,7 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
     if ((c.r == 19 || c.r == 20) && c.g < 64) {
         return true;
     }
-    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 83)) {
         return false;
     }
     int code = c.g >> 2;
@@ -171,7 +173,7 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
         pos.y = cardTop + (local.y + float(c.b)) * k;
         return false;
     }
-    if (c.r >= 80) {
+    if (c.r >= 80 && c.r <= 82) {
         // a minimap tile: placed in the radar block, then turned about the compass's middle
         int mapState = c.r - 80;
         float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
@@ -194,6 +196,16 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
         float midY = floor(guiH * gui / eff * 0.5 + 0.001);
         pos.x = (midX + local.x) * k;
         pos.y = (midY + local.y + float(c.b) - 128.0) * k;
+        return false;
+    }
+    if (c.r == 83) {
+        // the scroll (the big card): pieces and words at their own y, centred, under the banner's top
+        int scrollFade = c.b / 64;
+        col.rgb = PALETTE[min(c.b - scrollFade * 64, PAL_N - 1)];
+        col.a *= 1.0 - 0.25 * float(scrollFade);
+        float scrollMid = floor(floor(guiW * gui / eff + 0.001) * 0.5);
+        pos.x = (scrollMid + local.x) * k;
+        pos.y = BANNER_TOP + (float(c.g) + local.y) * k;
         return false;
     }
     if (c.r == 79) {
