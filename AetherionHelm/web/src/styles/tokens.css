@@ -25,17 +25,18 @@
   /* glass */
   /* glass: a clear body, a specular rim that catches light on two opposite corners, an inner glow along the
      bottom like light travelling through a thick pane. --lq is the refraction filter from lib/liquid.ts. */
-  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+  /* calm (2026-12-12): panels read as quiet areas of one canvas, not as separate panes; the rim and shadow are faint */
+  --glass: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.022));
   --glass-solid: rgba(18, 20, 32, 0.74);
   --glass-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
   --glass-tint: rgba(12, 14, 26, 0.34);
   --glass-chrome: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035)), rgba(14, 16, 28, 0.5);
   --glass-blur: blur(26px) saturate(185%);
   --glass-blur-clear: blur(14px) saturate(210%) brightness(1.05);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.16) 16%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.1) 82%, rgba(255, 255, 255, 0.34));
-  --glass-sheen: radial-gradient(140% 70% at 6% -10%, rgba(255, 255, 255, 0.1), transparent 52%);
-  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.14), inset 0 -1px 1px rgba(255, 255, 255, 0.04), inset 0 16px 30px -26px rgba(255, 255, 255, 0.22), inset 0 -22px 36px -30px rgba(150, 165, 255, 0.2), 0 24px 60px -24px rgba(0, 0, 0, 0.65), 0 2px 6px -2px rgba(0, 0, 0, 0.35);
+  --glass-border: rgba(255, 255, 255, 0.045);
+  --glass-rim: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035) 30%, rgba(255, 255, 255, 0.015) 60%, rgba(255, 255, 255, 0.045));
+  --glass-sheen: radial-gradient(140% 70% at 6% -10%, rgba(255, 255, 255, 0.045), transparent 52%);
+  --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 40px -28px rgba(0, 0, 0, 0.6);
   --bubble: linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.06));
   --bubble-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(255, 255, 255, 0.07), 0 6px 18px -8px rgba(0, 0, 0, 0.6);
   --well: rgba(255, 255, 255, 0.045);

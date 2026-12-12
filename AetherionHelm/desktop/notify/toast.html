@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'" />
+    <title>Lullvane Bridge</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; }
+      body { font: 13px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; color: rgba(247, 248, 255, 0.96); -webkit-font-smoothing: antialiased; }
+      #stack { display: flex; flex-direction: column; gap: 10px; padding: 2px 8px 24px 2px; }
+      .t {
+        position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 11px; align-items: start;
+        padding: 12px 14px 12px 12px; border-radius: 16px; cursor: pointer;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)), rgba(14, 15, 26, 0.94);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 34px -12px rgba(0, 0, 0, 0.7), 0 2px 6px rgba(0, 0, 0, 0.35);
+        animation: in 380ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both; overflow: hidden;
+      }
+      .t.out { animation: out 240ms cubic-bezier(0.4, 0, 1, 1) both; }
+      .t:hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 16px 38px -12px rgba(0, 0, 0, 0.75), 0 2px 6px rgba(0, 0, 0, 0.35); }
+      @keyframes in { from { opacity: 0; transform: translateX(-22px) scale(0.98); } to { opacity: 1; transform: none; } }
+      @keyframes out { to { opacity: 0; transform: translateX(-14px); } }
+      .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; color: #fff; }
+      .ic svg { width: 18px; height: 18px; }
+      .done .ic { background: linear-gradient(140deg, #3ddc84, #1fae6b); }
+      .error .ic { background: linear-gradient(140deg, #ff6b5f, #e5281d); }
+      .ask .ic { background: linear-gradient(140deg, #ffb340, #ff8a00); }
+      .info .ic, .update .ic { background: linear-gradient(135deg, #a18bff, #7c6bff 50%, #46c8ff); }
+      .head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+      .title { font-weight: 650; font-size: 13.5px; letter-spacing: -0.005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .when { margin-left: auto; flex: none; font-size: 11px; color: rgba(235, 238, 255, 0.38); }
+      .text { margin-top: 2px; color: rgba(235, 238, 255, 0.66); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
+      .text.code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 11.5px; color: rgba(235, 238, 255, 0.78); }
+      .acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+      .acts button { height: 28px; padding: 0 11px; border: 0; border-radius: 9px; font: 600 12px/1 inherit; color: rgba(247, 248, 255, 0.92); background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); cursor: pointer; }
+      .acts button:hover { background: rgba(255, 255, 255, 0.14); }
+      .acts button.primary { background: linear-gradient(135deg, #a18bff, #7c6bff 45%, #46c8ff); box-shadow: none; color: #fff; }
+      .bar { position: absolute; left: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #a18bff, #46c8ff); opacity: 0.55; transform-origin: left; }
+      .x { position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: rgba(235, 238, 255, 0.4); display: none; place-items: center; cursor: pointer; }
+      .t:hover .x { display: grid; }
+      .t:hover .when { visibility: hidden; }
+      .x:hover { background: rgba(255, 255, 255, 0.1); color: #fff; }
+      .x svg { width: 12px; height: 12px; }
+      @media (prefers-reduced-motion: reduce) { .t, .t.out { animation-duration: 1ms; } }
+    </style>
+  </head>
+  <body>
+    <div id="stack"></div>
+    <script>
+      var ICON = {
+        done: '<path d="M20 6 9 17l-5-5"/>',
+        error: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        ask: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+        info: '<path d="M9.94 14.06A2 2 0 0 0 8.5 12.62L2.37 11.04a.5.5 0 0 1 0-.96L8.5 8.5A2 2 0 0 0 9.94 7.06l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13A2 2 0 0 0 15.5 8.5l6.13 1.58a.5.5 0 0 1 0 .96L15.5 12.62a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>',
+        update: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+      };
+      var svg = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; };
+      var stack = document.getElementById("stack");
+      var live = {}; // id -> {el, timer, left, started}
+      var hovered = 0;
+
+      function esc(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+
+      function drop(id) {
+        var t = live[id];
+        if (!t) return;
+        delete live[id];
+        clearTimeout(t.timer);
+        if (t.el.matches(":hover")) { hovered = Math.max(0, hovered - 1); if (!hovered) toastHost.hover(false); }
+        t.el.classList.add("out");
+        setTimeout(function () { t.el.remove(); toastHost.gone(id); }, 240);
+      }
+      function arm(t) {
+        if (!t.ttl) return;
+        t.started = Date.now();
+        t.timer = setTimeout(function () { drop(t.id); }, t.left);
+        if (t.bar) { t.bar.style.transition = "none"; t.bar.style.transform = "scaleX(" + t.left / t.ttl + ")"; t.bar.offsetWidth; t.bar.style.transition = "transform " + t.left + "ms linear"; t.bar.style.transform = "scaleX(0)"; }
+      }
+      function pause(t) {
+        if (!t.ttl || !t.started) return;
+        clearTimeout(t.timer);
+        t.left = Math.max(1200, t.left - (Date.now() - t.started));
+        t.started = 0;
+        if (t.bar) { var s = getComputedStyle(t.bar).transform; t.bar.style.transition = "none"; t.bar.style.transform = s; }
+      }
+
+      toastHost.onShow(function (m) {
+        var old = live[m.id];
+        if (old) { clearTimeout(old.timer); old.el.remove(); delete live[m.id]; }
+        var kind = ICON[m.kind] ? m.kind : "info";
+        var el = document.createElement("div");
+        el.className = "t " + kind;
+        var acts = (m.actions || []).map(function (a) { return '<button data-a="' + esc(a.id) + '"' + (a.primary ? ' class="primary"' : "") + ">" + esc(a.label) + "</button>"; }).join("");
+        el.innerHTML =
+          '<div class="ic">' + svg(ICON[kind]) + "</div>" +
+          '<div style="min-width:0"><div class="head"><span class="title">' + esc(m.title) + '</span><span class="when">jetzt</span></div>' +
+          (m.text ? '<div class="text' + (m.code ? " code" : "") + '">' + esc(m.text) + "</div>" : "") +
+          (acts ? '<div class="acts">' + acts + "</div>" : "") + "</div>" +
+          '<button class="x" title="Schließen">' + svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>') + "</button>" +
+          (m.ttl ? '<div class="bar"></div>' : "");
+        var t = { id: m.id, el: el, ttl: m.ttl || 0, left: m.ttl || 0, bar: el.querySelector(".bar") };
+        live[m.id] = t;
+        el.addEventListener("click", function (e) {
+          var b = e.target.closest("button");
+          if (b && b.classList.contains("x")) return drop(m.id);
+          toastHost.action(m.id, b ? b.getAttribute("data-a") : "open", m.data);
+          drop(m.id);
+        });
+        el.addEventListener("mouseenter", function () { hovered++; toastHost.hover(true); pause(t); });
+        el.addEventListener("mouseleave", function () { hovered = Math.max(0, hovered - 1); if (!hovered) toastHost.hover(false); if (live[m.id]) arm(t); });
+        stack.prepend(el);
+        // at most three on screen: the oldest goes
+        var ids = Object.keys(live);
+        if (ids.length > 3) drop(ids[0]);
+        arm(t);
+      });
+      toastHost.onRemove(drop);
+    </script>
+  </body>
+</html>

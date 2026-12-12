@@ -161,6 +161,8 @@ jobs:
         run: |
           d=AetherionHelm/deploy
           cp $d/install.sh $d/helm-ctl $d/aetherion-helm.service $d/deploy-helm.ps1 dl/
+          # fingerprint of the Windows app's own code: an installed app compares it and offers the new installer
+          node AetherionHelm/desktop/shell-hash.mjs > dl/bridge-shell.txt
           if [ "$(cat dl/signing.txt)" = permanent ]; then
             sig="Signiert mit dem festen App-Schlüssel."
           else
@@ -191,4 +193,4 @@ jobs:
           gh release create aetherion-helm --target "$GITHUB_SHA" --title "Lullvane Bridge · Build $BUILD" \
             --notes-file notes.md --latest=false \
             dl/helm-gateway.jar dl/AetherionHelm.jar dl/AetherionHelmProxy.jar dl/helm-web.zip \
-            dl/lullvane-bridge.apk dl/Lullvane-Bridge-Setup.exe dl/install.sh dl/helm-ctl dl/aetherion-helm.service dl/deploy-helm.ps1
+            dl/lullvane-bridge.apk dl/Lullvane-Bridge-Setup.exe dl/install.sh dl/helm-ctl dl/aetherion-helm.service dl/deploy-helm.ps1 dl/bridge-shell.txt

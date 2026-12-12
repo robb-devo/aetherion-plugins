@@ -1,22 +1,47 @@
-import { Link2 } from "lucide-react";
+import { Check, Copy, Smartphone } from "lucide-react";
 import { useState } from "react";
-import { setLogin, tryLogin, useLogin } from "../lib/sync";
-import { Button, Card } from "./ui";
+import { isPcHost, linkWithCode, setCode, useCode } from "../lib/sync";
+import { Button } from "./ui";
 
-/** One-time login so chats (and the PC agent) are the same on PC and phone. Shown as a small card on the AI pages. */
-export function SyncLogin({ what }: { what: string }) {
-  const login = useLogin();
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
+/**
+ * PC <-> phone link. On the PC (Windows app) it just shows the PC's code; on the phone (or a browser) the code is typed once.
+ * No name, no password: the code is all it takes. Chats are then the same everywhere and the phone steers the PC's Agent.
+ */
+export function PhoneLink({ compact }: { compact?: boolean }) {
+  const code = useCode();
+  const [input, setInput] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
-  if (login)
+  const [copied, setCopied] = useState(false);
+
+  if (isPcHost) {
+    if (!code) return null;
+    const copy = async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1400);
+      } catch {
+        /* nothing to do */
+      }
+    };
     return (
-      <span className="sync-pill" title={("Chats sind auf PC und Handy gleich. " + what).trim()}>
+      <button type="button" className="link-pill" onClick={copy} title="Diesen Code einmal am Handy eintippen (Seite Agent). Dann sind die Chats gleich und das Handy steuert den Agent hier.">
+        <Smartphone />
+        <span className="link-label">Handy-Code</span>
+        <b className="mono">{code}</b>
+        {copied ? <Check className="green" /> : <Copy />}
+      </button>
+    );
+  }
+  if (code)
+    return (
+      <span className="link-pill" title="Chats sind auf PC und Handy gleich; der Agent läuft auf dem PC.">
         <i className="dot green" />
-        Sync an · {login.user}
-        <button type="button" onClick={() => setLogin(null)}>
-          Abmelden
+        <span className="link-label">Mit PC verbunden</span>
+        <b className="mono">{code}</b>
+        <button type="button" onClick={() => setCode(null)}>
+          Trennen
         </button>
       </span>
     );
@@ -24,31 +49,33 @@ export function SyncLogin({ what }: { what: string }) {
     setBusy(true);
     setErr("");
     try {
-      await tryLogin(user, pass);
+      await linkWithCode(input);
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Fehler");
     }
     setBusy(false);
   };
   return (
-    <Card className="sync-card">
-      <div className="sync-card-head">
-        <span className="icon-tile sm accent">
-          <Link2 />
-        </span>
-        <div>
-          <b>Sync-Login</b>
-          <span className="muted">Damit sind die Chats auf PC und Handy gleich. {what}</span>
-        </div>
-      </div>
-      <div className="sync-card-form">
-        <input className="input" placeholder="Name" value={user} onChange={(e) => setUser(e.target.value)} autoCapitalize="none" autoComplete="username" />
-        <input className="input" placeholder="Passwort" type="password" value={pass} onChange={(e) => setPass(e.target.value)} onKeyDown={(e) => e.key === "Enter" && user && pass && go()} autoComplete="current-password" />
-        <Button variant="primary" onClick={go} disabled={busy || !user || !pass}>
+    <div className={compact ? "link-form compact" : "link-form"}>
+      <div className="link-form-row">
+        <Smartphone />
+        <input
+          className="input mono"
+          placeholder="Code vom PC"
+          value={input}
+          onChange={(e) => setInput(e.target.value.toUpperCase())}
+          onKeyDown={(e) => e.key === "Enter" && input.trim() && go()}
+          autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
+          maxLength={11}
+          aria-label="Code vom PC"
+        />
+        <Button variant="primary" onClick={go} disabled={busy || input.replace(/[\s-]/g, "").length < 8}>
           Verbinden
         </Button>
       </div>
-      {err && <div className="ai-err" style={{ marginTop: 8 }}>{err}</div>}
-    </Card>
+      <span className={err ? "link-hint bad" : "link-hint"}>{err || "Der Code (z. B. K7M2-QX9A) steht in der Bridge auf deinem PC, oben auf der Seite Agent. Einmal eintippen, fertig."}</span>
+    </div>
   );
 }

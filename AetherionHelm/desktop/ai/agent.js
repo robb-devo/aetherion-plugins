@@ -39,7 +39,7 @@ const RISKY = [
 const APPEND =
   "Du läufst in der Lullvane Bridge auf Robbs PC, mit seinem eigenen API-Key. Robb spricht Deutsch und ist kein Programmierer: " +
   "Berichte kurz in einfachem Deutsch, zuerst das Ergebnis. Frag nicht nach, wenn der nächste Schritt klar ist, mach ihn. " +
-  "Die Bridge fragt Robb selbst, bevor etwas Riskantes passiert (Deploy, Neustart, Löschen, Force-Push, Merge). " +
+  "Die Bridge fragt Robb selbst, bevor etwas Riskantes passiert (Deploy, Neustart, Löschen, Force-Push, Merge), außer er hat für diesen Chat alles erlaubt. " +
   "Das Repo robb-devo/aetherion-plugins liegt in C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins (nicht direkt in IdeaProjects). Mach dort zuerst git pull --ff-only; die Regeln stehen in CLAUDE.md und docs/PROJECT_STATE.md.";
 
 function summarize(name, input) {
@@ -47,6 +47,8 @@ function summarize(name, input) {
   const s = i.command || i.file_path || i.path || i.pattern || i.url || i.query || i.description || "";
   return String(s || JSON.stringify(i)).slice(0, 300);
 }
+
+const listeners = new Set();
 
 function register(panelOrigin) {
   const ok = (e) => {
@@ -56,7 +58,7 @@ function register(panelOrigin) {
       return false;
     }
   };
-  let current = null; // {ac, asks: Map}
+  let current = null; // {ac, asks: Map, chat, allowAll}
 
   // One run at a time. Runs start from the panel page on this PC or from the phone (through the server relay); every event goes
   // to the window here and to the relay, so both screens show the same thing.
@@ -66,6 +68,13 @@ function register(panelOrigin) {
     const full = { ...ev, chat, eid: stamp + "-" + ++evN };
     for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send("agent:event", full);
     sync.relay(full, !!current);
+    for (const f of listeners) {
+      try {
+        f(full, current);
+      } catch {
+        /* a popup must never stop the run */
+      }
+    }
   };
   const startRun = async (req) => {
     if (current) return { ok: false, error: "Es läuft schon eine Aufgabe." };
@@ -84,7 +93,9 @@ function register(panelOrigin) {
     const send = (ev) => emit(chat, ev);
     const ac = new AbortController();
     const asks = new Map();
-    current = { ac, asks, chat };
+    const title = typeof req.title === "string" ? req.title.slice(0, 80) : "";
+    current = { ac, asks, chat, title, allowAll: req.allowAll === true };
+    const run = current;
     let seq = 0;
     send({ k: "begin" });
     send({ k: "user", text: req.prompt });
@@ -107,7 +118,8 @@ function register(panelOrigin) {
           ...(req.sessionId ? { resume: req.sessionId } : {}),
           canUseTool: async (tool, input) => {
             const text = summarize(tool, input);
-            if (!(tool === "Bash" || tool === "PowerShell") || !RISKY.some((r) => r.test(text))) return { behavior: "allow", updatedInput: input };
+            // "Alles erlauben" for this chat: nothing is asked any more
+            if (run.allowAll || !(tool === "Bash" || tool === "PowerShell") || !RISKY.some((r) => r.test(text))) return { behavior: "allow", updatedInput: input };
             const id = String(++seq);
             send({ k: "ask", id, tool, text });
             const allowed = await new Promise((res) => {
@@ -148,8 +160,20 @@ function register(panelOrigin) {
     })();
     return { ok: true };
   };
-  const answer = (id, allow) => {
-    const f = current?.asks.get(String(id));
+  // always = "Immer erlauben": this answer and everything else in this run (the page also turns the chat's switch on).
+  // The chat's switch flipped during a run comes here too, without an id.
+  const answer = (id, allow, always) => {
+    if (!current) return;
+    if (allow && always) {
+      current.allowAll = true;
+      for (const [k, f] of [...current.asks]) {
+        f(true);
+        emit(current.chat, { k: "answered", id: k });
+      }
+      emit(current.chat, { k: "allowall" });
+      return;
+    }
+    const f = current.asks.get(String(id));
     if (!f) return;
     f(!!allow);
     emit(current.chat, { k: "answered", id: String(id) });
@@ -157,10 +181,10 @@ function register(panelOrigin) {
   const stop = () => current?.ac.abort();
 
   ipcMain.handle("agent:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Nicht erlaubt." }));
-  ipcMain.on("agent:answer", (e, id, allow) => ok(e) && answer(id, allow));
+  ipcMain.on("agent:answer", (e, id, allow, always) => ok(e) && answer(id, allow, always));
   ipcMain.on("agent:stop", (e) => ok(e) && stop());
-  // the page hands over the sync login so this PC can take commands from the phone; null disconnects
-  ipcMain.on("agent:sync", (e, c) => ok(e) && sync.setCreds(c));
+  // this PC's session code: the page uses it for the chat sync and shows it, so the phone can be linked once
+  ipcMain.handle("agent:session", (e) => (ok(e) ? sync.code() : null));
   sync.init(panelOrigin, async (c) => {
     if (!c || typeof c !== "object") return;
     if (c.type === "start") {
@@ -170,9 +194,14 @@ function register(panelOrigin) {
         emit(chat, { k: "error", text: r.error });
         emit(chat, { k: "end" });
       }
-    } else if (c.type === "answer") answer(c.id, c.allow);
+    } else if (c.type === "answer") answer(c.id, c.allow, c.always);
     else if (c.type === "stop") stop();
   });
+  return { answer };
 }
 
-module.exports = { register };
+module.exports = {
+  register,
+  /** fn(event, run) for every event of every run (the screen popups listen here). */
+  onEvent: (fn) => listeners.add(fn),
+};

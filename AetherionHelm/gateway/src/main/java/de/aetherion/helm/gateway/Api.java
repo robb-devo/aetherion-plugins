@@ -71,8 +71,9 @@ public final class Api {
         if (!Roles.has(sess(ctx).user().role(), perm)) throw new Fail(403, "Dafür fehlt deiner Rolle die Berechtigung.");
     }
 
-    private void syncAuth(Context ctx) {
-        h.sync.check(ctx.header("X-Sync-User"), ctx.header("X-Sync-Pass"), ip(ctx));
+    /** The sync space of the session code the page or the PC sends (no login, see Sync.java). */
+    private Sync.Space syncSpace(Context ctx) {
+        return h.sync.space(ctx.header("X-Sync-Session"));
     }
 
     private static JsonNode body(Context ctx) {
@@ -416,47 +417,43 @@ public final class Api {
             ctx.json(await(agent(s).request("entities", Json.obj(), 20000)));
         });
 
-        // ---- Sync of AI chats and phone control of the PC agent (own login in sync-login.txt, see Sync.java)
-        app.get("/api/sync/ping", ctx -> {
-            syncAuth(ctx);
-            ctx.json(h.sync.state());
-        });
+        // ---- Sync of AI chats and phone control of the PC agent (one session code per PC, see Sync.java)
+        app.get("/api/sync/ping", ctx -> ctx.json(syncSpace(ctx).state()));
         app.get("/api/sync/chats/{kind}", ctx -> {
-            syncAuth(ctx);
-            ctx.contentType("application/json; charset=utf-8").result(h.sync.chats(ctx.pathParam("kind")));
+            Sync.Space sp = syncSpace(ctx);
+            ctx.contentType("application/json; charset=utf-8").result(sp.chats(ctx.pathParam("kind")));
         });
         app.put("/api/sync/chats/{kind}", ctx -> {
-            syncAuth(ctx);
-            h.sync.putChats(ctx.pathParam("kind"), ctx.body());
+            syncSpace(ctx).putChats(ctx.pathParam("kind"), ctx.body());
             ctx.json(Map.of("ok", true));
         });
         app.post("/api/sync/cmd", ctx -> {
-            syncAuth(ctx);
+            Sync.Space sp = syncSpace(ctx);
             JsonNode b = body(ctx);
             String t = Json.text(b, "type", "");
             if (!t.equals("start") && !t.equals("answer") && !t.equals("stop")) throw new Fail(400, "Unbekannter Befehl.");
-            h.sync.pushCmd(Json.write(b));
+            sp.pushCmd(Json.write(b));
             ctx.json(Map.of("ok", true));
         });
         app.get("/api/sync/cmd", ctx -> {
-            syncAuth(ctx);
+            Sync.Space sp = syncSpace(ctx);
             int w = (int) Math.max(0, Math.min(25, ctx.queryParamAsClass("wait", Integer.class).getOrDefault(0)));
             var out = Json.arr();
-            for (String c : h.sync.takeCmds(w)) out.add(Json.read(c));
+            for (String c : sp.takeCmds(w)) out.add(Json.read(c));
             ctx.json(Map.of("cmds", out));
         });
         app.post("/api/sync/events", ctx -> {
-            syncAuth(ctx);
+            Sync.Space sp = syncSpace(ctx);
             JsonNode b = body(ctx);
             JsonNode ev = b.path("events");
-            h.sync.pushEvents(ev.isArray() ? (com.fasterxml.jackson.databind.node.ArrayNode) ev : Json.arr(), b.path("busy").asBoolean(false));
+            sp.pushEvents(ev.isArray() ? (com.fasterxml.jackson.databind.node.ArrayNode) ev : Json.arr(), b.path("busy").asBoolean(false));
             ctx.json(Map.of("ok", true));
         });
         app.get("/api/sync/events", ctx -> {
-            syncAuth(ctx);
+            Sync.Space sp = syncSpace(ctx);
             int w = (int) Math.max(0, Math.min(25, ctx.queryParamAsClass("wait", Integer.class).getOrDefault(0)));
             long after = ctx.queryParamAsClass("after", Long.class).getOrDefault(0L);
-            ctx.json(h.sync.readEvents(after, w));
+            ctx.json(sp.readEvents(after, w));
         });
 
         app.get("/api/cockpit/lists", ctx -> {

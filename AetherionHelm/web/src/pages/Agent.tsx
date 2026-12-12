@@ -1,9 +1,9 @@
-import { Bot, Check, Folder, Plus, Send, Square, Trash2, X } from "lucide-react";
+import { Bot, Check, CheckCheck, Folder, Plus, Send, Square, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { MODELS } from "../lib/ai";
-import { Button, Empty, PageHead } from "../components/ui";
-import { SyncLogin } from "../components/SyncLogin";
-import { remoteAgent, useChatSync, useLogin, type RemoteEv } from "../lib/sync";
+import { Button, Empty, PageHead, Switch } from "../components/ui";
+import { PhoneLink } from "../components/SyncLogin";
+import { remoteAgent, useChatSync, useCode, type RemoteEv } from "../lib/sync";
 import { cx } from "../components/ui";
 
 type Ev =
@@ -16,8 +16,8 @@ type Ev =
   | { k: "error"; text: string }
   | { k: "end" };
 interface AgentBridge {
-  start(req: { prompt: string; model: string; budget: number; effort: string; cwd?: string; sessionId?: string | null; chatId?: string }): Promise<{ ok: boolean; error?: string }>;
-  answer(id: string, allow: boolean): void;
+  start(req: { prompt: string; model: string; budget: number; effort: string; cwd?: string; sessionId?: string | null; chatId?: string; title?: string; allowAll?: boolean }): Promise<{ ok: boolean; error?: string }>;
+  answer(id: string | null, allow: boolean, always?: boolean): void;
   stop(): void;
   onEvent(fn: (e: Ev) => void): () => void;
 }
@@ -35,6 +35,8 @@ interface Chat {
   session: string | null;
   lines: Line[];
   deleted?: boolean;
+  /** "Alles erlauben": the Agent asks nothing in this chat */
+  allowAll?: boolean;
 }
 const money = (v: number) => "$" + v.toFixed(v < 1 ? 3 : 2);
 const PRESETS = [2, 5, 10, 25, 50, 100, 250, 500];
@@ -58,6 +60,7 @@ const newChat = (from?: Chat, id?: string): Chat => ({
   model: from?.model || "claude-opus-5-5",
   budget: from?.budget || 5,
   effort: from?.effort || "high",
+  allowAll: false, // per chat: a new chat asks again
   session: null,
   lines: [],
 });
@@ -83,8 +86,8 @@ function saveChats(chats: Chat[]) {
 export function Agent() {
   const local = useRef(agent()).current;
   const remote = useRef(remoteAgent()).current;
-  const login = useLogin();
-  const bridge: AgentBridge | undefined = local || (login ? (remote as unknown as AgentBridge) : undefined);
+  const code = useCode();
+  const bridge: AgentBridge | undefined = local || (code ? (remote as unknown as AgentBridge) : undefined);
   const [chats, setChats] = useState<Chat[]>(loadChats);
   const [activeId, setActiveId] = useState(() => {
     const id = localStorage.getItem(ACTIVE);
@@ -105,6 +108,14 @@ export function Agent() {
   const set = (p: Partial<Chat>) => patch(chat.id, (c) => ({ ...c, ...p }));
 
   useEffect(() => saveChats(chats), [chats]);
+  // A fresh empty chat never hides real work: when chats arrive from the other device (e.g. right after linking the phone),
+  // the newest chat with content opens, until a chat was picked or made here by hand.
+  const picked = useRef(false);
+  useEffect(() => {
+    if (picked.current || chat.lines.length) return;
+    const best = visible.filter((c) => c.lines.length).sort((a, b) => b.updated - a.updated)[0];
+    if (best) setActiveId(best.id);
+  }, [chats]);
   useEffect(() => localStorage.setItem(ACTIVE, chat.id), [chat.id]);
   useEffect(() => {
     if (!visible.length) setChats((all) => [newChat(), ...all]);
@@ -119,6 +130,7 @@ export function Agent() {
       const id = e.chat || runChat.current;
       if (!id) return;
       if (e.k === "answered") return patch(id, (c) => ({ ...c, lines: c.lines.map((x) => (x.k === "ask" && x.id === e.id ? { ...x, answered: true } : x)) }));
+      if (e.k === "allowall") return patch(id, (c) => ({ ...c, allowAll: true, updated: Date.now(), lines: c.lines.map((x) => (x.k === "ask" ? { ...x, answered: true } : x)) }));
       const ev = e as unknown as Ev;
       setChats((all) => {
         let list = all;
@@ -134,12 +146,12 @@ export function Agent() {
       });
     };
     if (local) return local.onEvent(handle as unknown as (e: Ev) => void);
-    if (login)
+    if (code)
       return remote.onEvent(handle, (s) => {
         setHostOnline(s.hostOnline);
         setBusy((prev) => (s.busy ? true : Date.now() - startedAt.current < 8000 ? prev : false));
       });
-  }, [!!local, !!login]);
+  }, [!!local, code]);
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight });
   }, [lines]);
@@ -148,8 +160,10 @@ export function Agent() {
     return (
       <div className="page">
         <PageHead title="Agent" sub="Claude arbeitet für dich, mit deinem Key" />
-        <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Melde dich mit deinem Sync-Login an, dann steuerst du ihn von hier aus. Auf dem PC muss die Bridge offen und ebenfalls angemeldet sein." />
-        <SyncLogin what="Der Agent läuft auf dem PC." />
+        <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Tipp einmal den Code von deinem PC ein, dann steuerst du ihn von hier aus und siehst die Chats." />
+        <div className="link-solo">
+          <PhoneLink />
+        </div>
       </div>
     );
   }
@@ -163,17 +177,23 @@ export function Agent() {
     runChat.current = chat.id;
     // keep the chat as it is now on the PC too: make sure it exists in the synced list before the run starts
     patch(chat.id, (c) => ({ ...c, updated: Date.now() }));
-    const r = await bridge.start({ prompt, model: chat.model, budget: chat.budget, effort: chat.effort, cwd: chat.cwd, sessionId: chat.session, chatId: chat.id });
+    const r = await bridge.start({ prompt, model: chat.model, budget: chat.budget, effort: chat.effort, cwd: chat.cwd, sessionId: chat.session, chatId: chat.id, title: chat.lines.some((l) => l.k === "user") ? chat.title : prompt.slice(0, 40), allowAll: !!chat.allowAll });
     if (!r.ok) {
       setBusy(false);
       patch(chat.id, (c) => ({ ...c, lines: [...c.lines, { k: "error", text: r.error || "Fehler", n: ++n.current }] }));
     }
   };
-  const answer = (id: string, allow: boolean) => {
-    bridge.answer(id, allow);
-    patch(chat.id, (c) => ({ ...c, lines: c.lines.map((x) => (x.k === "ask" && x.id === id ? { ...x, answered: true } : x)) }));
+  const answer = (id: string, allow: boolean, always?: boolean) => {
+    bridge.answer(id, allow, always);
+    patch(chat.id, (c) => ({ ...c, ...(always ? { allowAll: true, updated: Date.now() } : {}), lines: c.lines.map((x) => (x.k === "ask" && (always || x.id === id) ? { ...x, answered: true } : x)) }));
+  };
+  // the switch also reaches a run that is already going (turning it off counts from the next task on)
+  const setAllowAll = (on: boolean) => {
+    set({ allowAll: on, updated: Date.now() });
+    if (on && busy && runChat.current === chat.id) bridge.answer(null, true, true);
   };
   const addChat = () => {
+    picked.current = true;
     const c = newChat(chat);
     setChats((all) => [c, ...all]);
     setActiveId(c.id);
@@ -185,17 +205,24 @@ export function Agent() {
     setActiveId((fresh || left[0]).id);
   };
   const preset = PRESETS.includes(chat.budget);
-  const syncWhat = local ? "Der Agent auf diesem PC nimmt jetzt auch Aufgaben vom Handy an." : "Aufgaben laufen auf deinem PC.";
 
   return (
     <div className="page chat-page">
-      <PageHead title="Agent" sub="Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push." actions={login ? <SyncLogin what={syncWhat} /> : undefined} />
+      <PageHead title="Agent" sub={chat.allowAll ? "Claude Code auf deinem PC, mit deinem API-Key. In diesem Chat ist alles erlaubt: er fragt nichts." : "Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push."} actions={<PhoneLink compact />} />
       <div className="chat">
-        {!login && <SyncLogin what={syncWhat} />}
-        {!local && !hostOnline && <div className="chat-alert">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen und angemeldet sein.</div>}
+        {!local && !hostOnline && <div className="chat-alert">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen sein.</div>}
         <div className="chat-bar">
           <div className="chat-pick">
-            <select className="select" value={chat.id} onChange={(e) => setActiveId(e.target.value)} disabled={busy} aria-label="Chat">
+            <select
+              className="select"
+              value={chat.id}
+              onChange={(e) => {
+                picked.current = true;
+                setActiveId(e.target.value);
+              }}
+              disabled={busy}
+              aria-label="Chat"
+            >
               {[...visible]
                 .sort((a, b) => b.updated - a.updated)
                 .map((c) => (
@@ -247,6 +274,10 @@ export function Agent() {
                 <input className="input" type="number" min={1} max={5000} step={1} value={chat.budget} onChange={(e) => set({ budget: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })} disabled={busy} aria-label="Limit in Dollar" />
               </label>
             )}
+            <div className={cx("chat-opt allow-all", chat.allowAll && "on")} title="Der Agent fragt in diesem Chat nie nach, auch nicht vor Deploy, Neustart, Löschen oder Force-Push.">
+              <span>Alles erlauben</span>
+              <Switch on={!!chat.allowAll} onChange={setAllowAll} label="Alles erlauben in diesem Chat" />
+            </div>
           </div>
         </div>
         <div className="chat-out ag-out" ref={box}>
@@ -276,12 +307,15 @@ export function Agent() {
                   {l.answered ? (
                     <span className="muted">beantwortet</span>
                   ) : (
-                    <div className="ai-row" style={{ marginTop: 8 }}>
+                    <div className="ai-row">
                       <Button variant="primary" icon={<Check />} onClick={() => answer(l.id, true)}>
                         Erlauben
                       </Button>
                       <Button icon={<X />} onClick={() => answer(l.id, false)}>
                         Ablehnen
+                      </Button>
+                      <Button variant="ghost" icon={<CheckCheck />} onClick={() => answer(l.id, true, true)} title="Ab jetzt fragt der Agent in diesem Chat nichts mehr">
+                        Alles erlauben
                       </Button>
                     </div>
                   )}

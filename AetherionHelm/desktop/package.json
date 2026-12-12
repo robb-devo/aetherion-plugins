@@ -2,7 +2,7 @@
   "name": "lullvane-bridge-desktop",
   "productName": "Lullvane Bridge",
   "version": "1.0.0",
-  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own window. Keeps the Anthropic key for the panel's KI-Aufgaben page.",
+  "description": "Lullvane Bridge for Windows: opens the live panel (cockpit and staff console) in its own frameless window, keeps the Anthropic key, runs the Agent and shows popups in the corner of the screen.",
   "private": true,
   "main": "main.js",
   "author": "Lullvane",
@@ -26,6 +26,7 @@
     "files": [
       "main.js",
       "ai/**",
+      "notify/**",
       "offline.html",
       "config.json",
       "build/icon.png"
