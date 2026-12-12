@@ -5603,7 +5603,7 @@ from the world's bottom (the old Eldervale isle reached from below y 30 up to y 
 `staging/farmisle/rollback.sh --all` (backup `backups/farmisle`). Not built: turning sails and water wheel.
 
 
-## Fishing overhaul (2026-12-12, PC session, branch `claude/fishing-overhaul`, NOT merged, NOT live)
+## Fishing overhaul (2026-12-12, PC session + cloud systems round, PR #416 merged 0136c409, LIVE round `fishisle`)
 
 Steps 1 to 5 of `docs/fishing/HANDOFF.md` section 5 are on the branch; nothing was deployed and no server touched.
 - The cast (Java, built and tested, seen in the client through ui-probe run `3574d0657e17`): nibbles before the
@@ -5636,4 +5636,17 @@ Everything "Open" above is built in. What a player meets:
 - **The Eldermaw** swims as its own body: the pack's `lure_maw` fish (8525) scaled 9 in an item display, no glow.
 - **Minimap** sheet `fish_top` (`gen_minimap.py --fish`), proven by the pad home's slime.
 - **Deploy**: bundle branch `claude/fishisle-deploy` (`deploy/fishisle`, the farmisle pattern: survey, graft, config
-  patch, Hub pads + teleport, pack, jars). Live result below once the round ran.
+  patch, Hub pads + teleport, pack, jars).
+
+**LIVE 2026-12-12 22:34-22:39 CET on all seven servers** (round `fishisle`, PR #416 merge 0136c409, bundle branch
+`claude/fishisle-deploy` 10ec06ed; served pack d943cb42, was 87a5b3f6; Core 885e629d all seven, Items 4d71f18c +
+Quests e3804225 six MMO, Fishing 91457f15 on mmo-r + mmo-c). mmo-r: the survey found all four box edges empty and
+one piece (the old isle, 4.9 million blocks), so the whole box x -576..-209, z -1056..-705 was replaced from the
+world's bottom (cut y -256; regions r.-1.-2, r.-1.-3, r.-2.-2, r.-2.-3, 506 chunks; old entities and POI in the box
+removed; 64 new props, 720 in all). Config: 10 Fishing sections patched on mmo-r + mmo-c. Hub: `fishing_to_origin`
+now sits on the isle's slime pad (-381..-379, 89, -805..-803), `spawns.fishing_eldervale` is the Skywater landing.
+Start log mmo-r: layout skywater-1, 13 waters with a level, 11 gates, 24 shoal spots, 6 NPCs; Hub loads 8 isle pads
+(origin_to_fishing lands at -380 90 -815.5, the way back reaches the origin pad). Farming's return pad had lost its
+slime with the farmisle graft; it was refilled (10 blocks) in the same round. mmo-c (world `aetherion_exile`) has
+jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
+(backup `backups/fishisle`, 66 MB).
