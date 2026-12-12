@@ -103,6 +103,8 @@ COPY = (
     'assets/aetherion/font/jrn_lo_3.json',
     'assets/aetherion/font/jrn_hi_4.json',
     'assets/aetherion/font/jrn_lo_4.json',
+    # The breadcrumb strip under every sub-page (gen_journal_art.write_crumb_fonts, 2026-12-12): jrn_crumb_<rows>.json,
+    # added below with every other jrn_*.json the generator wrote.
     # Hub lobby glyphs (gen_hub_glyphs.py): emblem, station icons, drawn by AetherionPit on the hub.
     'assets/aetherion/font/hub.json',
     'assets/aetherion/textures/font/hub',
@@ -190,6 +192,11 @@ COPY += ('assets/aetherion/font/skilltree.json', 'assets/aetherion/textures/font
 COPY += tuple(sorted('assets/aetherion/font/' + name
                      for name in os.listdir(os.path.join(REPO_PACK, 'assets', 'aetherion', 'font'))
                      if name.startswith('skt_') and name.endswith('.json')))
+# Every Journal font the generator wrote (jrn_line_*, jrn_hi_*, jrn_lo_*, jrn_crumb_*): a new one must never be left
+# out of the served pack (the breadcrumb fonts were, until 2026-12-12).
+COPY += tuple(sorted(set('assets/aetherion/font/' + name
+                         for name in os.listdir(os.path.join(REPO_PACK, 'assets', 'aetherion', 'font'))
+                         if name.startswith('jrn_') and name.endswith('.json')) - set(COPY)))
 # The pages' transitions need their own fragment shader (gen_carrier.WITH_ANIM, off for now).
 if os.path.exists(os.path.join(REPO_PACK, 'assets', 'minecraft', 'shaders', 'core', 'rendertype_text.fsh')):
     COPY += ('assets/minecraft/shaders/core/rendertype_text.fsh',)
