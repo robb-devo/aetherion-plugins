@@ -55,8 +55,12 @@ ACC = {
     'bestiary': accent('#cc5c66'), 'collection': accent('#62c08a'), 'journal': accent('#c9ad7e'),
     'stats': accent('#52baa9'), 'storage': accent('#d48a52'), 'loadouts': accent('#93a7bf'),
     'spawns': accent('#a9c46c'), 'pets': accent('#e083b3'), 'guild': accent('#e0b24c'),
-    'island': accent('#6cc070'), 'dev': accent('#cc5c66'), 'nav': accent('#b8a8e0'),
+    'island': accent('#6cc070'), 'dev': accent('#cc5c66'),
+    # Back and the page arrows lie on parchment: worn brass with an ink outline, not the old lavender
+    'nav': tuple(hx(c) for c in ('#1a0f08', '#2a170e', '#4a2c1c', '#5e3d1c', '#8a5d24', '#d9a441')),
 }
+# an arrow that leads nowhere: a faint print in the paper
+NAV_OFF = tuple(hx(c) for c in ('#9a8258', '#a08a62', '#ab946a', '#b39c70', '#bfa87c', '#cdb88e'))
 
 
 # ----------------------------------------------------------------------------- drawing kit
@@ -461,7 +465,7 @@ def i_back():
 
 def i_prev(off=False):
     p = Icon()
-    a = ACC['nav'] if not off else STONE
+    a = ACC['nav'] if not off else NAV_OFF
     for dx in (0, 5):
         chev = poly(p, [(6.5 + dx, 2), (9 + dx, 2), (4.5 + dx, 8), (9 + dx, 14), (6.5 + dx, 14), (2 + dx, 8)])
         p.put(chev, a[4] if dx == 0 else a[3])

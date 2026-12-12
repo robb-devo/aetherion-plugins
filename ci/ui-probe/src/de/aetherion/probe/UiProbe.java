@@ -248,6 +248,7 @@ public final class UiProbe extends JavaPlugin implements Listener {
             case "brewing" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.BREWING);
             case "hopper" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.HOPPER);
             case "dispenser" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.DISPENSER);
+            case "shulker" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.SHULKER_BOX);
             case "villager" -> {
                 org.bukkit.inventory.Merchant merchant = Bukkit.createMerchant(Component.text("Trader"));
                 org.bukkit.inventory.MerchantRecipe trade = new org.bukkit.inventory.MerchantRecipe(

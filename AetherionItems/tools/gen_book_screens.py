@@ -95,6 +95,13 @@ RECESS_MIN = 300      # slot-grey texels in one piece: from here on it is an are
 RECESS = mix(PAGE, PAGE_DARK, 0.42)
 
 PAPER_RAMP = ((0, TRAY), (55, INK), (85, mix(INK, INK_SOFT, 0.5)), (139, INK_SOFT), (198, PAGE), (255, PAGE_LIT))
+# vanilla's own olive brown under a list (stonecutter, loom, an enchantment out of reach) is not a grey and would
+# pass as it is: here it is warm umber, like the leather
+V_BED = (81, 73, 58)
+BED = hx('#55402c')
+# and its grey tan on the buttons that lie on that bed (a recipe, a pattern, an enchantment): old paper
+V_TAN = (160, 145, 114)
+TAN = mix(PAGE_DARK, INK_SOFT, 0.22)
 LEATHER_RAMP = ((0, OUT), (55, WELL_SH), (85, BEV_LO), (139, WELL), (198, BODY), (255, BEV_HI))
 GOLD_RAMP = ((0, RIM_LO), (104, RIM_MID), (255, GOLD_DEEP))
 
@@ -300,6 +307,10 @@ def screen(im, leather_only=False):
                         col = mix(RIM_HI, RIM_MID, 0.5)
                 else:
                     col = BEV_LO
+            elif c[:3] == V_BED:
+                col = gc._paper(BED, x, y, 3)
+            elif c[:3] == V_TAN:
+                col = TAN
             elif not grey(c):
                 col = c[:3]
             elif leather:
@@ -343,7 +354,11 @@ def sprite(im, name):
             c = src[x, y]
             if not c[3]:
                 continue
-            if not grey(c):
+            if c[:3] == V_BED and not lit:
+                col = gc._paper(BED, x, y, 3)
+            elif c[:3] == V_TAN and not lit:
+                col = TAN
+            elif not grey(c):
                 # vanilla marks "under the pointer" and "picked" in lilac and blue: here that is brass
                 col = ramp(LIT_RAMP, lum(c)) if lit else c[:3]
             elif c[:3] == V_BODY:
