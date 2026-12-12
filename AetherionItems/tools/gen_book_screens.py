@@ -18,7 +18,8 @@ made of, the Journal's materials (gen_gui_chrome.py, gen_journal_art.py, the HUD
 Sprites the client lays over these screens (progress arrows, scrollers, recipe buttons, horse slots, the recipe
 book's tabs) get the same treatment; a progress fill is brass. The client's own buttons, sliders and text fields
 (sprites/widget: the pause menu, a villager's trade list) are leather with a brass edge under the pointer, and the
-client's toasts (sprites/toast) are leather or parchment plates. The anvil stays as it was (Robb: the anvil screen is
+client's toasts (sprites/toast) are leather or parchment plates. The hotbar (sprites/hud/hotbar*) is brass over
+leather with ink slots. The anvil stays as it was (Robb: the anvil screen is
 not touched). Replaces gen_container_skins.py and gen_vanilla_gui.py's recolour (lavender stone), which this pass
 retired; the recipe button is built by gen_vanilla_gui.py.
 
@@ -81,6 +82,14 @@ WIDGET_RAMP = ((0, OUT), (44, hx('#1b130e')), (86, WELL), (111, LEATHER), (130, 
 TOAST_DARK = ((0, OUT), (35, BODY), (86, RIM_MID), (170, GOLD_DEEP), (255, GOLD))
 TOAST_LIGHT = ((0, INK), (170, INK_SOFT), (222, PAGE), (255, PAGE_LIT))
 TOASTS = {'advancement': TOAST_DARK, 'system': TOAST_DARK, 'recipe': TOAST_LIGHT, 'tutorial': TOAST_LIGHT}
+# the hotbar (always on screen, under our HUD): the frame in brass over leather, the slots sunk in ink; the frame
+# round the held slot is bright brass
+HOTBAR_RAMP = ((0, OUT), (93, hx('#3a2a1c')), (126, hx('#5a4026')), (147, RIM_MID), (171, hx('#a47a30')), (206, RIM_HI),
+               (255, GOLD))
+SELECT_RAMP = ((0, OUT), (100, RIM_MID), (170, GOLD_DEEP), (225, GOLD), (255, hx('#fff0c0')))
+HOTBAR = {'hotbar': HOTBAR_RAMP, 'hotbar_offhand_left': HOTBAR_RAMP, 'hotbar_offhand_right': HOTBAR_RAMP,
+          'hotbar_selection': SELECT_RAMP}
+HOTBAR_GLASS = 205    # alpha of the sunk slots (vanilla: 186)
 LIT_RAMP = ((0, RIM_LO), (110, RIM_MID), (190, GOLD_DEEP), (255, GOLD))
 RECESS_MIN = 300      # slot-grey texels in one piece: from here on it is an area, below it a mark (an arrow)
 RECESS = mix(PAGE, PAGE_DARK, 0.42)
@@ -402,6 +411,24 @@ def toast(im, stops):
     return res
 
 
+def hotbar(im, stops):
+    """A hotbar piece: opaque texels by their lightness, the see-through slot floor as ink."""
+    im = im.convert('RGBA')
+    src = im.load()
+    res = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out = res.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = src[x, y]
+            if not c[3]:
+                continue
+            if c[3] < 255:
+                out[x, y] = (OUT if lum(c) < 15 else TRAY) + (max(c[3], HOTBAR_GLASS) if stops is HOTBAR_RAMP else c[3],)
+            else:
+                out[x, y] = ramp(stops, lum(c)) + (255,)
+    return res
+
+
 def book(im):
     """The written book's page (book.png): vanilla's own shape as a parchment leaf in a leather cover."""
     im = im.convert('RGBA')
@@ -466,6 +493,8 @@ def main():
                     meta.write(jar.read(n + '.mcmeta'))
     for name, stops in TOASTS.items():
         save(toast(vanilla('sprites/toast/%s.png' % name), stops), 'sprites', 'toast', name + '.png')
+    for name, stops in HOTBAR.items():
+        save(hotbar(vanilla('sprites/hud/%s.png' % name), stops), 'sprites', 'hud', name + '.png')
     print('book screens: %d screens, recipe book, written book, %d sprites' % (len(CONTAINERS), count))
     if len(sys.argv) > 2:
         preview(done, sys.argv[2])
