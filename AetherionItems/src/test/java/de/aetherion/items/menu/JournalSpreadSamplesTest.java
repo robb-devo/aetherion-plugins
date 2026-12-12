@@ -53,6 +53,42 @@ class JournalSpreadSamplesTest {
         }
         assertEquals(7, ribbons);
         assertEquals(8, JournalPage.column(Chapter.SETTINGS), "Settings hangs alone at the right end");
+        // the home page: the same seven as bookmarks down column 0, Settings alone at the foot (the hotbar's row)
+        Set<Integer> slots = new HashSet<>();
+        for (Chapter chapter : Chapter.values()) {
+            int slot = JournalPage.tabSlot(chapter);
+            assertEquals(JournalPage.column(chapter) >= 0, slot >= 0, chapter.name());
+            if (slot >= 0) {
+                assertTrue(slots.add(slot), "one bookmark per slot");
+                assertTrue(slot == 81 || (slot < 54 && slot % 9 == 0), "column 0: " + slot);
+            }
+        }
+        assertEquals(81, JournalPage.tabSlot(Chapter.SETTINGS));
+    }
+
+    /** No name the Journal writes on its home page is cut, in either language; a line's slots stay on its row. */
+    @Test
+    void homeLinesFit() {
+        for (Chapter chapter : Chapter.values()) {
+            if (JournalPage.column(chapter) < 0) {
+                continue;
+            }
+            for (boolean german : new boolean[] {false, true}) {
+                String json = GsonComponentSerializer.gson().serialize(book(chapter, german));
+                assertFalse(json.contains("..\""), chapter + (german ? " de" : " en") + " cuts a name: " + json);
+                for (String heading : JournalMenu.groups(chapter, german)) {
+                    assertTrue(JournalPage.fitsHome(heading), heading);
+                }
+            }
+        }
+        for (boolean lower : new boolean[] {false, true}) {
+            for (int line = 1; line <= 4; line++) {
+                int slot = JournalPage.homeSlot(line, lower);
+                assertTrue(slot >= 0 && slot < JournalPage.HOME_SLOTS, "line " + line);
+                assertEquals(1, slot < 81 ? slot % 9 : slot - 81, "the icon stands in column 1");
+            }
+        }
+        assertEquals(-1, JournalPage.homeSlot(5, true), "the lower group holds four lines");
     }
 
     @Test
@@ -82,11 +118,21 @@ class JournalSpreadSamplesTest {
         return out;
     }
 
+    /**
+     * A chapter on the home page (since 2026-12-12 one main page, the bookmarks at the far left): {@code strong} is
+     * the line of the upper group under the gold wash (1..) or -1, {@code called} a raw slot or -1.
+     */
     private static Component spread(Chapter chapter, String name, int strong, int called, String[] left,
                                     String[] right) {
-        return JournalPage.title(JournalPage.theme(chapter), "Journal · " + name, ribbons(chapter), strong, called,
-                lines(left, right));
+        boolean german = !name.equals(JournalPage.name(chapter)) || GERMAN.get();
+        String[] groups = JournalMenu.groups(chapter, german);
+        return JournalPage.home(JournalPage.theme(chapter), "Journal · " + name, ribbons(chapter),
+                strong < 0 ? -1 : JournalPage.homeRow(strong, false), called,
+                left.length == 0 ? null : groups[0], right.length == 0 ? null : groups[1], lines(left, right));
     }
+
+    /** True while {@link #book} lays out a German reader's page (Atlas reads the same in both languages). */
+    private static final ThreadLocal<Boolean> GERMAN = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     /** A page's lines in the reader's language, as JournalMenu writes them: every label through JournalDe. */
     private static String[] in(boolean german, String... texts) {
@@ -104,16 +150,25 @@ class JournalSpreadSamplesTest {
      * English. Quest names come from the Quests plugin in the reader's language, so both are given here.
      */
     private static Component book(Chapter chapter, boolean german) {
+        GERMAN.set(german);
+        try {
+            return page(chapter, german);
+        } finally {
+            GERMAN.set(Boolean.FALSE);
+        }
+    }
+
+    private static Component page(Chapter chapter, boolean german) {
         String name = german ? JournalDe.t(JournalPage.name(chapter)) : JournalPage.name(chapter);
         return switch (chapter) {
             case TODAY -> german
-                    ? spread(chapter, name, 9, -1, new String[] {"Ottos zweiter Auftrag", "!Abgeben: 2",
+                    ? spread(chapter, name, 1, -1, new String[] {"Ottos zweiter Auftrag", "!Abgeben: 2",
                             "!Bergbau: Kalles Schacht"}, in(true, "Path 3/9", "Level 14"))
-                    : spread(chapter, name, 9, -1, new String[] {"Otto's second order", "!Turn in 2",
+                    : spread(chapter, name, 1, -1, new String[] {"Otto's second order", "!Turn in 2",
                             "!Mining: Kalle's shaft"}, new String[] {"Path 3/9", "Level 14"});
             case CHARACTER -> spread(chapter, name, -1, -1, in(german, "Stats", "Skills", "Pets"),
                     in(german, "Storage", "Loadouts"));
-            case JOURNEY -> spread(chapter, name, 9, -1, german
+            case JOURNEY -> spread(chapter, name, 1, -1, german
                             ? new String[] {"Ottos zweiter Auftrag", "Das Erbe der Tiefe", "!Kalles Schacht",
                                     "~Die Hauptstadt"}
                             : new String[] {"Otto's second order", "Legacy of the Deep", "!Kalle's shaft",
@@ -131,18 +186,17 @@ class JournalSpreadSamplesTest {
     }
 
     private static String layout(Component title) {
-        // an icon where a line starts (render_title.py draws a stand-in there): read off the page's own lines
+        // an icon where a line starts (render_title.py draws a stand-in there): read off the page's own lines.
+        // Ten rows: the chest's six, the three inventory rows and the hotbar.
         String json = GsonComponentSerializer.gson().serialize(title);
         StringBuilder layout = new StringBuilder();
-        for (int row = 0; row < 6; row++) {
+        for (int row = 0; row < 10; row++) {
             StringBuilder word = new StringBuilder(".........");
-            if (row >= 1 && row <= 4) {
-                if (json.contains("jrn_line_" + row) || json.contains("jrn_hi_" + row)) {
-                    word.setCharAt(0, 'P');
-                    word.setCharAt(5, 'P');
-                }
+            int top = (row < 6 ? 18 + 18 * row : row < 9 ? 139 + 18 * (row - 6) : 197) + 4;
+            if (row >= 1 && json.contains("jrn_y" + top + "\"")) {
+                word.setCharAt(1, 'P');
             }
-            layout.append(row == 0 ? "" : "/").append(row == 5 ? "B........" : word);
+            layout.append(row == 0 ? "" : "/").append(word);
         }
         return layout.toString();
     }
@@ -169,7 +223,117 @@ class JournalSpreadSamplesTest {
             lines.add(still("book_" + name + "_de", book(chapter, true)));
             lines.add(still("book_" + name + "_en", book(chapter, false)));
         }
+        for (boolean german : new boolean[] {false, true}) {
+            // a sheet's words stand free of the slots: no stand-in icons; the plate in the reader's language
+            Component stats = StatsOverviewGUI.title(STAT_VALUES, german);
+            lines.add("stats_" + (german ? "de" : "en") + " 6 	" + GsonComponentSerializer.gson().serialize(
+                    de.aetherion.core.api.PageMotion.preview(stats, stats, 0, TABLE, german ? JournalArt::german : null)));
+        }
+        for (boolean german : new boolean[] {false, true}) {
+            for (Map.Entry<String, de.aetherion.core.api.JournalBook> book : atlasBooks(german).entrySet()) {
+                Component title = book.getValue().title();
+                lines.add(book.getKey() + (german ? "_de" : "_en") + " 6 " + book.getValue().layout() + "\t"
+                        + GsonComponentSerializer.gson().serialize(de.aetherion.core.api.PageMotion.preview(
+                        title, title, 0, TABLE, german ? JournalArt::german : null)));
+            }
+        }
         Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
+    }
+
+    /**
+     * The four books of the Atlas as their plugins write them (LullJournal, ForageMenus, MineMenus, OriginMenus):
+     * the same lines with a player's numbers, the seals where the buttons lie.
+     */
+    private static Map<String, de.aetherion.core.api.JournalBook> atlasBooks(boolean g) {
+        Map<String, de.aetherion.core.api.JournalBook> out = new java.util.LinkedHashMap<>();
+        JournalPage.Ink ink = JournalPage.Ink.INK;
+        JournalPage.Ink amber = JournalPage.Ink.AMBER;
+        out.put("atlas_lullveins", de.aetherion.core.api.JournalBook.atlas("Lullveins")
+                .write(1, false, g ? "Säulen 3/6" : "Pillars 3/6", amber)
+                .write(2, false, g ? "Herz läuten" : "Ring the Heart", ink)
+                .write(3, false, g ? "Splitter zu Gorm" : "Splinters to Gorm", ink)
+                .write(1, true, g ? "Funde 5/16" : "Finds 5/16", ink)
+                .write(2, true, g ? "Das Erz" : "The ore", ink)
+                .write(3, true, g ? "Wege" : "Ways", ink)
+                .seal(45));
+        out.put("atlas_grove", de.aetherion.core.api.JournalBook.atlas("Grove")
+                .write(0, false, g ? "Dein Stand" : "Standing", ink)
+                .write(1, false, "Tour 2/4", amber)
+                .write(2, false, g ? "Wälder 4/9" : "Forests 4/9", ink)
+                .write(3, false, g ? "Orte 11/24" : "Places 11/24", ink)
+                .write(4, false, g ? "Aufträge" : "Board orders", ink)
+                .write(0, true, g ? "Aktiv" : "Active now", ink)
+                .write(1, true, g ? "Meisterschaft" : "Mastery", ink)
+                .write(2, true, g ? "Marken" : "Marks", ink)
+                .write(3, true, g ? "Vitrine 12/28" : "Cabinet 12/28", ink)
+                .write(4, true, g ? "Rekorde" : "Records", ink)
+                .seal(45).seal(53));
+        out.put("atlas_mine_isle", de.aetherion.core.api.JournalBook.atlas("Mine Isle")
+                .write(0, false, g ? "Dein Stand" : "Your card", ink)
+                .write(1, false, g ? "Serie 12" : "Streak 12", ink)
+                .write(2, false, g ? "Erzkunde" : "Ore Mastery", ink)
+                .write(3, false, g ? "Kristalle 148" : "Crystals 148", ink)
+                .write(4, false, g ? "Beutel 17/54" : "Satchel 17/54", ink)
+                .write(0, true, "Old Wick", ink)
+                .write(1, true, g ? "Aufträge" : "Contracts", ink)
+                .write(2, true, g ? "Schmiede" : "Forge", ink)
+                .write(3, true, g ? "Küche" : "Hearth", ink)
+                .write(4, true, "Lullveins", ink)
+                .seal(45).seal(47).seal(48).seal(49).seal(50).seal(53));
+        out.put("atlas_origin", de.aetherion.core.api.JournalBook.atlas("Origin")
+                .write(0, false, "Tour 3/8", amber)
+                .write(1, false, g ? "Viertel 9/14" : "Districts 9/14", ink)
+                .write(2, false, g ? "Orte 23/41" : "Landmarks 23/41", ink)
+                .write(3, false, "Glowcaps 6/11", ink)
+                .write(4, false, g ? "Sagen 4/12" : "Tales 4/12", ink)
+                .write(0, true, g ? "Leute" : "Townsfolk", ink)
+                .write(1, true, g ? "Glocken 5/7" : "Bells 5/7", ink)
+                .write(2, true, g ? "Aussichten 3/6" : "Vistas 3/6", ink)
+                .write(3, true, "Skyways 10/19", ink)
+                .write(4, true, g ? "Kurioses 18/45" : "Curios 18/45", ink)
+                .seal(45).seal(47).seal(49).seal(51).seal(53));
+        return out;
+    }
+
+    /** The books' fixed words fit their line (one line on row 0, two from row 1 on), in both languages. */
+    @Test
+    void atlasBooksFit() {
+        for (boolean german : new boolean[] {false, true}) {
+            for (Map.Entry<String, de.aetherion.core.api.JournalBook> book : atlasBooks(german).entrySet()) {
+                String json = GsonComponentSerializer.gson().serialize(book.getValue().title());
+                assertTrue(!json.contains(".."), book.getKey() + (german ? " (de)" : " (en)") + " cuts a line: " + json);
+            }
+        }
+    }
+
+    private static final double[] STAT_VALUES = {1240, 380, 150, 37.12, 264.48, 12, 3, 12, 40, 2.5, 0, 5, 0, 0};
+
+    /** Character › Stats: no name and no value is wider than its column, in either language; values are short. */
+    @Test
+    void statsFitTheirColumns() {
+        assertEquals(14, StatsOverviewGUI.STATS.size());
+        assertEquals("37%", StatsOverviewGUI.amount(37.12, true, false));
+        assertEquals("264%", StatsOverviewGUI.amount(264.48, true, false));
+        assertEquals("1,240", StatsOverviewGUI.amount(1240.4, false, false));
+        assertEquals("1.240", StatsOverviewGUI.amount(1240.4, false, true));
+        assertEquals("2.5", StatsOverviewGUI.amount(2.5, false, false));
+        assertEquals("3", StatsOverviewGUI.amount(3.0, false, false));
+        for (boolean german : new boolean[] {false, true}) {
+            for (int i = 0; i < StatsOverviewGUI.STATS.size(); i++) {
+                int room = StatsOverviewGUI.room(i / 7);
+                StatsOverviewGUI.Stat stat = StatsOverviewGUI.STATS.get(i);
+                String name = german ? stat.de() : stat.en();
+                assertTrue(de.aetherion.core.api.TextWidth.legacy(name) <= room, name + " is wider than " + room);
+                String most = StatsOverviewGUI.amount(1_234_567, stat.percent(), german);
+                assertTrue(de.aetherion.core.api.TextWidth.legacy(most) <= room, most);
+            }
+            for (int column = 0; column < 2; column++) {
+                assertTrue(de.aetherion.core.api.TextWidth.legacy(StatsOverviewGUI.heading(column, german))
+                        <= StatsOverviewGUI.room(column));
+            }
+            assertTrue(de.aetherion.core.api.TextWidth.legacy(StatsOverviewGUI.foot(german)) <= 152,
+                    StatsOverviewGUI.foot(german));
+        }
     }
 
     /** Every ink the Journal writes in has a role in the art file, so no line is left out of the fade. */
@@ -255,17 +419,17 @@ class JournalSpreadSamplesTest {
                     new de.aetherion.core.api.BookPage.Caption(25, "900", de.aetherion.core.api.BookPage.State.NEXT)));
             Component collection = de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.COLLECTION);
             Component bestiary = de.aetherion.items.util.ManagerChrome.title(de.aetherion.items.util.ManagerChrome.Page.BESTIARY);
-            Component later = spread(Chapter.TODAY, "Today", 9, -1, new String[] {"Otto's second order", "!Turn in 3",
+            Component later = spread(Chapter.TODAY, "Today", 1, -1, new String[] {"Otto's second order", "!Turn in 3",
                     "!Mining: Kalle's shaft"}, new String[] {"Path 3/9", "Level 15"});
-            Component called = spread(Chapter.TODAY, "Today", 9, JournalPage.slot(2, true),
+            Component called = spread(Chapter.TODAY, "Today", 1, JournalPage.homeSlot(2, true),
                     new String[] {"Otto's second order", "!Turn in 2", "!Mining: Kalle's shaft"},
                     new String[] {"Path 3/9", "Level 14"});
             java.util.function.UnaryOperator<String> german = JournalArt::german;
 
             List<String> lines = new ArrayList<>();
             lines.add(moving("move_book_opens", 6, today, null, null));
-            change(lines, "turn_forward", 6, today, 6, workshop, null);
-            change(lines, "turn_backward", 6, workshop, 6, character, null);
+            change(lines, "chapter_forward", 6, today, 6, workshop, null);
+            change(lines, "chapter_backward", 6, workshop, 6, character, null);
             change(lines, "unfold_shop", 6, workshop, 5, shop, null);
             change(lines, "unfold_boosts", 5, shop, 5, boosts, null);
             change(lines, "fold_to_shop", 5, boosts, 5, shop, null);

@@ -573,7 +573,7 @@ public final class OriginCast implements Listener {
             text.setShadowed(true);
             text.setSeeThrough(false);
             text.setDefaultBackground(false);
-            text.setBackgroundColor(Color.fromARGB(160, 12, 14, 22));
+            text.setBackgroundColor(Color.fromARGB(160, 30, 22, 16));
             text.setBrightness(new Display.Brightness(15, 15));
             text.setViewRange(0.4f);
             text.text(OriginText.legacy(wrapped));

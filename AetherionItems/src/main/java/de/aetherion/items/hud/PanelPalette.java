@@ -18,19 +18,21 @@ public final class PanelPalette {
 
     // palette:start
     static final int[] PALETTE = {
-            0xFFFFFF, 0xE0404E, 0x6DBB3A, 0x6A6474, 0x86CDEE, 0xF2D9CF, 0xB5A9BC, 0xFFC9CC,
+            0xFFFFFF, 0xE0404E, 0x6DBB3A, 0x6A6474, 0x86CDEE, 0xF2D9CF, 0xC9B79A, 0xFFC9CC,
             0xF2C94C, 0xF2C14E, 0xE0703A, 0xBFD9EC, 0xFFD86B, 0xFF5A4A, 0x8A1E16, 0xB08A3A,
-            0xFFF3DA, 0xFFC0BA, 0xA77BEA, 0xFFE08A, 0xF5C542, 0x9EE6FF, 0x8FE3D2, 0xCFC7E6,
-            0x8F86A0, 0x7FD3FF, 0xD9A441, 0x62D977, 0x4FA862, 0xFFF1DA,
+            0xFFF3DA, 0xFFC0BA, 0xA77BEA, 0xFFE08A, 0xF5C542, 0x9EE6FF, 0x8FE3D2, 0xF6E3B4,
+            0xB4966C, 0x7FD3FF, 0xD9A441, 0x62D977, 0x4FA862, 0xFFF1DA,
             // 30..44: the chat colours 0..e (f is WHITE), lifted where the vanilla one vanishes on a dark plate
-            0x5A5466, 0x5560E0, 0x3FA34D, 0x2FB5B5, 0xC83A3A, 0xA24FD0, 0xFFAA00, 0xAAAAAA,
-            0x7D7690, 0x6F7BFF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55,
+            0x6B5A48, 0x5560E0, 0x3FA34D, 0x2FB5B5, 0xC83A3A, 0xA24FD0, 0xFFAA00, 0xAAAAAA,
+            0x9C8B6E, 0x6F7BFF, 0x55FF55, 0x55FFFF, 0xFF5555, 0xFF55FF, 0xFFFF55,
             // 45..51: boss bar colours (pink, blue, red, green, yellow, purple, white), as gen_bars.py draws them
             0xD9C79A, 0x3B92D8, 0xC9372E, 0x4BB352, 0xE0AC3A, 0x9256D0, 0xD4D0DC,
             // 52..57: bar family accents (boss, quest, event, gather, island, ritual)
             0xE2B13C, 0xC08A4A, 0xF08A2C, 0x45C2B0, 0x7CC46A, 0xB07AE8,
             // 58..62: focus idle, focus hot, the window on a track, notches, the time strip's track
-            0x9AA3AD, 0xFFE27A, 0x2E7A3C, 0x0C0B10, 0x2A2633
+            0x9AA3AD, 0xFFE27A, 0x2E7A3C, 0x0B0806, 0x2E2219,
+            // 63: the Journal's ink, for words on paper (the scroll). The last one: a tint has six bits.
+            0x3B2A1A
     };
     // palette:end
 
@@ -84,6 +86,10 @@ public final class PanelPalette {
     public static final int FOCUS_ZONE = 60;
     public static final int NOTCH = 61;
     public static final int STRIP_TRACK = 62;
+    /** Ink on paper (the scroll's words); red ink is {@link #DENY_DIM}, faded ink {@code CHAT + 8}. */
+    public static final int INK = 63;
+    public static final int INK_RED = DENY_DIM;
+    public static final int INK_FADED = CHAT + 8;
 
     private static final int MARK = 76;
     private static final int CARD = 77;

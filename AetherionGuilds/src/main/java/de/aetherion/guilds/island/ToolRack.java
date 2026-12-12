@@ -282,7 +282,7 @@ public final class ToolRack implements Listener {
             d.setBillboard(Display.Billboard.CENTER);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);
             d.setDefaultBackground(false);
-            d.setBackgroundColor(Color.fromARGB(150, 16, 13, 22));
+            d.setBackgroundColor(Color.fromARGB(150, 30, 22, 16));
             d.setShadowed(false);
             d.setSeeThrough(false);
             d.setBrightness(new Display.Brightness(15, 15));

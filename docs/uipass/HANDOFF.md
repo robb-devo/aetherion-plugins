@@ -354,3 +354,94 @@ From Robb (standing, repeated, several of them said in anger) and from the repo:
 - Whether the live served zip carries a written-book texture or newer copies of the files not in COPY.
 - How the kit pages outside the Journal look in a real client today (never in the probe).
 - Whether `ci/ui-probe/out-key.pub` matches the key on Robb's PC.
+
+
+## The UI pass, state
+
+State 2026-12-12, branch `claude/ui-pass` (not merged, nothing live, nothing deployed). Built on Robb's PC in the
+worktree `_tmp_uipass`; every step is its own commit. Full reactor build with all unit tests green after each step
+(`PacketCloneGuardTest` included; no `deepClone()`, no new packet rewrites).
+
+### Report
+
+"Seen" = the page in the real 1.21.1 client of the ui-probe (run, sha of the output ref). "Only built" = compiled,
+unit-tested and drawn offline where a tool exists, but not seen in a client: Robb checks it live.
+
+| Surface | What changed | Seen in the real 1.21.1 client (probe run, sha) | Only built |
+|---|---|---|---|
+| Journal home (0c) | One main page for all seven chapters, the silk bookmarks at the far left of the window, the open chapter's lines beside them | run 48977330394, `be7d54a57ed0`: `book_*_en/_de`, `move_wire_*` | lower slots without ProtocolLib |
+| Stats (0a) | A clean ledger: two columns (Fighting, Gathering), pictogram, name and value per line, one footer line | run 48977330394, `be7d54a57ed0`: `stats_en`, `stats_de` | |
+| Atlas books (0b): Grove, Mine Isle, Origin, Lullveins | Real Atlas sub-pages (`JournalBook`): lines that say where you stand and what is next (amber = do this now), the same Back on the folded corner; grids moved one level down (Grove › Forests, Origin › Districts) | run 48977330394, `be7d54a57ed0`: `atlas_*_en/_de` (titles; the seals are empty there, live they hold the icons) | clicks, item icons, tooltips |
+| HUD (1) | One palette with the Journal: ink plates, brass rims, warm paper light for labels (status tile, compass, place plate, goal bar, side cards, notes, focus, place card, caption, banner) | run 48978279751, `a99088c07cb8`: `hud_isle_town`, `hud_isle_town_north`, `hud_isle_station2`, `hud_no_map` | motion as before (notes glide and dim already) |
+| Big card / popup (2) | A pack-drawn scroll in the banner zone: unrolls, header in red ink, title, rewards, a small countdown top right and a time strip; `hud-cards.scroll`, `hud-cards.scroll-seconds` (8) | run 48978279751, `a99088c07cb8`: `hud_scroll_en`, `hud_scroll_de` | queueing, sneak to close, sounds |
+| Toast (objective done) | Already a HUD note under the compass: takes the HUD's new palette | with the HUD scenes (notes) | |
+| NPC talk (2): bubble, reply chips, quest card, Ledger's desk, hub panels, island labels | Warm ink panels and paper-white lettering instead of blue-black | | all of it (display entities) |
+| Every kit menu (3): about 60 menus in 12 plugins | `ChromePage.open/retitle` draw the Journal's leaf in the menu's theme frame: leather, paper, folded corner, plate, the way on the strip, the book's page motion. Plain Close buttons are hidden (Esc closes) | run 48979588703, `b569aec0979a`: `kit_*` (21 menus as their layout pictures, EN + DE) | real items on them |
+| Other sacks, Titan relic chests, custom-NPC choice screen (3) | Were plain chests, are book pages now (`ChromePage.openStore`: pockets, the player's things untouched) | | all three |
+| Back in kit menus (4) | Moves to the folded corner bottom left (`ChromePage.backToCorner`); Core `ChromeBack` hands the click on to the menu's old slot | run 48982732580, `71407a0c0533`: `click_wire_kit_menu` (Back on the corner, Close gone), `click_wire_kit_back` (a real left click on the corner opened the menu's "Back worked" page; server log: click raw 45, handed on as raw 49) | each plugin's own menus: one probe menu was clicked, not theirs |
+| Main-path menus (4): Ansel's shelf, first boosters, language pickers, Mining boards, lift, Satchel, Surveyor, Core Forge, friends, player card, trade, stash, sacks, Ledger briefing | Through the kit (leaf, corner, no Close); a title ending in a count keeps its name on the plate | run 48979588703, `b569aec0979a`: `kit_forge_booster_shelf`, `kit_forge_booster_pick`, `kit_aether_player_card`, `kit_mine_satchel`, `kit_forge_core_forge`, `kit_quest_briefing`, `kit_quest_briefing_topic`, `kit_aether_language`, `kit_mine_*`, `kit_storage_stash` | each menu with live data |
+| Other isles, traders, dungeons, Titan (5) | Through the kit | run 48979588703, `b569aec0979a`: `kit_trade_trader`, `kit_forge_heartforge`, `kit_farm_orders`, `kit_fish_harbour`, `kit_forage_board`, `kit_dungeon_menu`, `kit_beta_checklist` | each menu with live data; the casino keeps its own cabinet art |
+| Island and guild (6) | Through the kit | run 48979588703, `b569aec0979a`: `kit_island_menu`, `kit_guild_bank` | each menu with live data |
+| Vanilla screens (7): inventory, crafting table, furnaces, chests, hopper, dispenser, enchanting, brewing, stonecutter, loom, grindstone, smithing, cartography, villager, beacon, horse, crafter, shulker | Redrawn from vanilla's own textures (`gen_book_screens.py`): leather frame with a brass rim, one sheet of parchment, the Journal's pockets, ink arrows, the player's rows as wells in the leather; 91 overlay sprites (brass progress fills) | run 48982732580, `71407a0c0533`: `screen_*` (17 screens); the warm list beds and the shulker box: run 48985983322, `f56195bb412e` | beacon, horse, crafter (not in the probe) |
+| Recipe book | Panel and sprites in the same materials, leather recipe button with a brass rim | | yes |
+| Written books | The book screen's page (`book.png`) as a parchment leaf in a leather cover | run 48982732580, `71407a0c0533`: `screen_book` | the books' text colours are as they were |
+| Client buttons, sliders, text fields | Leather, a brass edge under the pointer (pause menu, a villager's trades) | run 48982732580, `71407a0c0533`: `screen_pause`, `screen_villager` | |
+| Hotbar | Brass over leather, ink slots, bright brass round the held slot | run 48982732580, `71407a0c0533`: the `hud_*` scenes | |
+| Client toasts | Leather (advancement, system) and parchment (recipe, tutorial) plates | | yes |
+| Tab list | Header and footer plates in ink and brass, label colour warm paper | | yes (offline preview only) |
+| World label plates | Warm ink behind island gates, tool rack, ghost view, Origin cast, world map, crystal finds, wildlife | | yes |
+| Back, previous page, next page (icons) | Worn brass with an ink outline instead of lavender, on the Journal's pages too; arrows that lead nowhere are a faint print | run 48985983322, `f56195bb412e`: `click_wire_kit_menu` | previous / next (no probe page holds them) |
+| Journal: show the way | Ground arrows on a walking route instead of vanilla particles; the "locked" hint is a HUD note, not a chat line; a double click on Back no longer turns the chapter | | yes |
+
+### Function changes (all small, each named in its commit)
+
+- Kit menus: plain Close buttons hidden; Back moved to the corner with the click handed on (`ChromeBack`, MONITOR).
+  Only while `journal.enabled` is on; with it off every kit menu is the old kit page.
+- `SackInventory`, `TitanRelics`, `DialogueRuntime.ChoiceScreen`: opened through the kit.
+- Isle books: Grove, Mine Isle, Origin and Lullveins open as Atlas sub-pages; some grids are one click deeper.
+- `HudCards`: a BIG card is the scroll where the HUD draws (`hud-cards.scroll: true` is the default even where the
+  live YAML has no such key; set `false` there to get the floating card back). Public API unchanged.
+- `JournalMenu.showWay`: arrows instead of the comet; no arrows when a quest trail already leads the player.
+
+### For the deploy (when Robb says go)
+
+- Jars: AetherionCore, AetherionItems, AetherionQuests, AetherionMining, AetherionForaging, AetherionHub,
+  AetherionGuilds, AetherionPit (every server that loads them, one jar per plugin).
+- Pack: `build_served_pack.py` from the live zip. New in COPY: `gui/sprites/container`, `gui/sprites/widget`,
+  `gui/sprites/toast`, `gui/book.png`, four `gui/sprites/hud/hotbar*` files. If the live zip carries a hotbar or a
+  written-book page of its own, these replace them (the repo had none).
+- Live YAML: nothing must be added; optional keys `hud-cards.scroll`, `hud-cards.scroll-seconds` (Quests).
+
+### Open points
+
+- **Back on the corner**: the click works in the real client on the probe's own kit menu (ChromeBack hands it on
+  to the menu's old slot). Still click through a few menus of each plugin before it goes out. Known edge
+  cases: a menu with two Back arrows or something of its own on the bottom-left slot keeps its old Back (Core Forge:
+  its help book sits on the corner); a menu that fills itself again in place without `ChromePage.retitle` shows Back
+  at its old slot again until the next retitle.
+- The anvil: the Dungeon Core anvil and the vanilla anvil screen are untouched as ordered. `anvil.png` and
+  `sprites/container/anvil` are still the old lavender recolour; no generator writes them any more
+  (`gen_container_skins.py` is gone, `gen_vanilla_gui.py` only builds the recipe button).
+- No one-page variant of the leaf: a kit menu with slots in the middle column has them on the spine (seals and
+  pockets cover it; not seen as a problem in the gallery).
+- Hidden Close slots still close when clicked blindly.
+- Isle book tooltips (Mine Isle, Grove, Origin) are English; only the line labels are bilingual. Many kit menus are
+  English only, as before (no German was added to menus that had none).
+- Chat: menus still call `sendMessage` in about 2000 places; Core's `ChatGate` turns those lines into quiet HUD
+  notes. Not moved at their source in this pass.
+- Not touched: boss bar frames and combat glyphs (their art is not in COPY), hearts / food / armour sprites, the
+  lane over the hotbar, gun sights, swing ring, damage numbers, NPC badge art (grey, tinted by the NPC's accent by
+  design), the casino's cabinets, staff menus (Raid, Beta admin, hub DEV, prop wand, quest editor), the creative
+  inventory, bundle tooltips.
+- HUD motion is as it was: notes already glide in and dim out; side cards and the goal bar got no new motion.
+- Written books: only the page changed; their text colours (grey and gold legacy codes) were not reworked.
+- `ManagerChromeTest`'s STATS sample still draws the old leaf Stats page (test only).
+- Probe: the workflow keeps one pending run, so a newer `[probe]` push replaces an older pending one. Steps 1 and 3
+  (a3398faf, a2f8dae2) never ran on their own; their pages are in the runs of a99088c0 and b569aec0. The run of
+  b569aec0 shot 168 of 202 pages (the gallery timed out after 420 s; the `kit_*` pages were among the 168); the
+  timeout is 1100 s now and the run of 71407a0c shot all 221. The pushes between them (1729b96c to 13256fdf) were
+  replaced while pending or cut off the same way; their pages are in the run of 71407a0c. The probe now
+  also knows `hud_*` (HUD scenes on a boss bar), `screen_*` (vanilla screens, the pause menu) and `click_wire_kit_*`
+  (a kit menu of its own and a real mouse click on its folded corner) pages.
+- Found on the way, not visual: `LumberjackHintParticles` (vanilla particles) and the other items of "Found on the
+  way" above are unchanged.

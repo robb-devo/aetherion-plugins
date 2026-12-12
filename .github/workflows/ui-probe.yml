@@ -41,7 +41,7 @@ jobs:
         run: |
           mkdir -p build/ui-probe
           mvn -B -q -Dmaven.test.skip=true -pl AetherionCore,AetherionItems -am install
-          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest,DevLookTest \
+          mvn -B -pl AetherionItems test -Dtest=SkillArtTest,ManagerChromeTest,JournalSpreadSamplesTest,DevLookTest,HudSceneSamplesTest \
             -Dsurefire.failIfNoSpecifiedTests=false \
             "-Dskilltree.samples=$GITHUB_WORKSPACE/build/ui-probe/still.txt" \
             "-Dskilltree.motion=$GITHUB_WORKSPACE/build/ui-probe/motion.txt" \
@@ -49,10 +49,16 @@ jobs:
             "-Djournal.spreads=$GITHUB_WORKSPACE/build/ui-probe/spreads.txt" \
             "-Djournal.motion=$GITHUB_WORKSPACE/build/ui-probe/journal-motion.txt" \
             "-Djournal.wire=$GITHUB_WORKSPACE/build/ui-probe/journal-wire.txt" \
-            "-Ddev.samples=$GITHUB_WORKSPACE/build/ui-probe/dev.txt"
+            "-Ddev.samples=$GITHUB_WORKSPACE/build/ui-probe/dev.txt"             "-Dhud.scenes=$GITHUB_WORKSPACE/build/ui-probe/hud-scenes.txt"
           # the skill pages, the Journal's spreads and sub-pages, everything that moves, the DEV menu, and last the
           # Journal's walk on the real wire (unmarked titles: Core's PageMotion and ProtocolLib mark them, Wire.java)
-          (cd build/ui-probe && cat still.txt spreads.txt journal.txt motion.txt journal-motion.txt dev.txt journal-wire.txt > samples.txt)
+          # HUD scenes: the carrier's titles, shown as the BLUE boss bar they ride on (the probe: pages named hud_*)
+          (cd build/ui-probe && touch hud-scenes.txt && sed 's/^/hud_/' hud-scenes.txt > hud.txt)
+          # vanilla screens (the probe: pages named screen_*): the pack's book screens in the real client
+          (cd build/ui-probe && for s in inventory workbench furnace chest large_chest enchanting brewing hopper dispenser shulker stonecutter loom grindstone smithing cartography villager book pause; do printf 'screen_%s 3\t{"text":""}\n' "$s"; done > screens.txt)
+          # a real kit menu on the wire (Wire.kit): its page, then a click on the folded corner (ChromeBack)
+          (cd build/ui-probe && for s in menu back; do printf 'click_wire_kit_%s 6\t{"text":""}\n' "$s"; done > kit-click.txt)
+          (cd build/ui-probe && cat still.txt spreads.txt journal.txt hud.txt screens.txt motion.txt journal-motion.txt dev.txt journal-wire.txt kit-click.txt > samples.txt)
           echo "::notice title=samples::$(wc -l < build/ui-probe/samples.txt) pages"
       - name: Client run
         run: bash ci/ui-probe/run.sh

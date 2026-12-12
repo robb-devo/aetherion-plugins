@@ -13,13 +13,20 @@ trees are not touched.
    the page ("BOOSTS"), the leather strip under the paper carries the whole way ("Werkstatt › Shop › Boosts", the
    last word lit), the ribbon's tail hangs out in the chapter's colour. All of it in the reader's language.
 4. **Back is the folded corner, bottom left, on every page, and it always goes one level up.** Its tooltip names
-   where to ("‹ Back to Workshop"; the sub-menus' item texts are English, as before). No Close buttons inside the
-   book: Esc closes it. Tabs switch between pages of the same level and never replace Back. On a chapter's spread
-   the corner leads to Today; on Today it shuts the book.
+   where to ("Back · To: Atlas"; the sub-menus' item texts are English, as before). No Close buttons inside the
+   book: Esc closes it. Tabs switch between pages of the same level and never replace Back. The home (below) is
+   the top level: it has no Back, Esc shuts the book, Today is the first bookmark.
 5. **No dead ends.** A page the Journal opens has Back. A line that leaves the book (a command, a written book, a
    teleport) says so in its tooltip.
 
 ## The book
+
+**The home is one main page (2026-12-12, Robb: "home as one main page with the bookmarks at the far left").** One
+sheet over the whole window (the chest's six rows, the inventory's three and the hotbar; `InventoryVeil` hides the
+player's items): the seven bookmarks hang down the far left edge, one per slot row (Settings alone at the foot), the
+open chapter's bookmark is pulled out. The page lists the chapter's lines in two groups under small captions (the
+table's left page is the upper group, its right page the lower one). Changing the chapter glides the page, the
+bookmarks only fade. `JournalPage.home`, art `gen_journal_art.py` (`HOME_*`), menu `JournalMenu`.
 
 | Chapter (DE) | Left page | Right page |
 |---|---|---|
@@ -34,7 +41,7 @@ trees are not touched.
 Sub-pages and where their Back leads:
 
 ```
-Character › Stats                                   -> Character
+Character › Stats   (a ledger over the whole window: Fighting | Gathering, name and value written) -> Character
 Character › Skills › <tree>                         (the skill pages: untouched)
 Character › Pets › Aetherlex › <region> (tabs)      -> Pets -> Character
 Character › Pets › <pet>                            -> Pets
@@ -45,11 +52,21 @@ Journey › Codex › Collection | Bestiary | Bosses | Milestones   (tabs betwee
 Journey › Codex › Collection › <entry>              -> Collection      (Bestiary the same)
 Journey › Codex › Bosses › Chronicle                -> Bosses
 Atlas › Teleports                                   -> Atlas
+Atlas › Grove | Mine Isle | Origin | Lullveins      (the isles' books: line pages, `JournalBook`) -> Atlas
+Atlas › Grove › Forests | Places | Mastery | Cabinet                 -> Grove
+Atlas › Origin › Districts | Landmarks | Glowcaps | Tales | Townsfolk | Bells | Vistas | Skyways | Curiosities | Settings -> Origin
+Atlas › Mine Isle › (Old Wick, the boards: NPC pages with their own way back)
 Workshop › Recipes › <category> › <recipe>          -> one up each
 Workshop › Anvil                                    -> Workshop
 Workshop › Shop › Boosts | Materials | Exclusive    -> Shop -> Workshop
 Workshop › Bazaar, Workshop › Auction House (› List item, › Confirm)  -> one up each
 ```
+
+**The isles' books (2026-12-12).** Each book's front page is written like the journal's own pages
+(`de.aetherion.core.api.JournalBook`): one thing per line with where the player stands ("Districts 9/14"), the next
+thing to do in amber (the tour, the due step in the Lullveins), small notes and switches on the bottom row, Back on
+the corner to the Atlas (also when the book was opened by its command or an NPC). The grids of things to find moved
+one level down (Grove › Forests, Origin › Districts); a click there still points the wayfinder.
 
 ## Old -> new
 

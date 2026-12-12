@@ -198,6 +198,8 @@ public final class HudCards implements Listener {
     private int toastHold;
     /** Big cards wait for the player (left-click or sneak) instead of running on a timer. */
     private boolean bigStay;
+    private boolean scroll;
+    private int scrollTicks;
     /** Stay mode: only the sneak key closes a big card (clicks belong to whatever the player is doing). */
     private boolean staySneakOnly;
     /** Stay mode: how long a card that has fully come in stays before anything may close it. */
@@ -307,6 +309,11 @@ public final class HudCards implements Listener {
         float rideZ;
         float ridePitch;
 
+        /**
+         * This big card is the pack-drawn scroll (Core HudStage.scroll, drawn by the HUD): no display pieces at all.
+         */
+        boolean scroll;
+
         Shown(Card card, UUID owner) {
             this.card = card;
             this.owner = owner;
@@ -356,6 +363,11 @@ public final class HudCards implements Listener {
         staySneakOnly = bigStay && "sneak".equalsIgnoreCase(cfg.getString("hud-cards.big-stay-close", "sneak"));
         stayRead = (int) clamp(cfg.getInt("hud-cards.big-stay-read-ticks", 40), 6, 200);
         stayCalm = (int) clamp(cfg.getInt("hud-cards.big-stay-calm-ticks", 20), 0, 100);
+        // 2026-12-12 (Robb: the big card as "a pack-drawn scroll with a small countdown"): where the pack draws the
+        // HUD, a big card is a scroll under the top bar that rolls up by itself after scroll-seconds (sneak still
+        // closes it early). Elsewhere, and with scroll: false, the floating card as before.
+        scroll = cfg.getBoolean("hud-cards.scroll", true);
+        scrollTicks = 20 * (int) clamp(cfg.getInt("hud-cards.scroll-seconds", 8), 3, 60);
         plugin.getLogger().info("Screen cards " + (enabled ? "on" : "off")
                 + (bigStay ? ", big cards stay until closed" + (staySneakOnly ? " (sneak)" : "") : "") + ".");
     }
@@ -598,8 +610,10 @@ public final class HudCards implements Listener {
                 continue;
             }
             try {
-                follow(player, sh);
-                probe(player, sh);
+                if (!sh.scroll) {
+                    follow(player, sh);
+                    probe(player, sh);
+                }
                 step(player, sh);
             } catch (RuntimeException ex) {
                 plugin.getLogger().warning("Card error: " + ex.getMessage());
@@ -854,6 +868,9 @@ public final class HudCards implements Listener {
             close(player, sh);
             return;
         }
+        if (sh.scroll) {
+            return;     // the HUD draws it
+        }
         if (sh.card.kind() == Kind.BIG) {
             stepBig(player, sh, t);
         } else {
@@ -1047,6 +1064,63 @@ public final class HudCards implements Listener {
         }
     }
 
+    /** The widest line the scroll's paper holds, px in the game's lettering (Items ScreenArt.SCROLL_TEXT_MAX). */
+    private static final int SCROLL_LINE = 164;
+
+    /**
+     * The big card as the scroll: header, title, the rewards packed into the two rows ("+250 Coins  ·  +120 XP"),
+     * a footer line ("Next: ...") or the close hint where a row is free. False where the pack does not draw the HUD
+     * for this player.
+     */
+    private boolean openScroll(Player player, Shown sh) {
+        Card c = sh.card;
+        List<String> rows = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (Row row : c.rows() == null ? List.<Row>of() : c.rows()) {
+            String text = row == null || row.text() == null ? "" : TalkText.strip(row.text()).trim();
+            if (text.isEmpty()) {
+                continue;
+            }
+            String tried = line.length() == 0 ? text : line + "  ·  " + text;
+            if (line.length() > 0 && de.aetherion.core.api.TextWidth.legacy(tried) > SCROLL_LINE) {
+                rows.add(line.toString());
+                line.setLength(0);
+                line.append(text);
+            } else {
+                line.setLength(0);
+                line.append(tried);
+            }
+        }
+        if (line.length() > 0) {
+            rows.add(line.toString());
+        }
+        // the footer: its last line is the close hint (withCloseHint), the ones before it are the card's own
+        String[] footer = footerLines(c);
+        String hint = bigStay && footer.length > 0 ? TalkText.strip(footer[footer.length - 1]) : "";
+        for (int i = 0; i < footer.length - (hint.isEmpty() ? 0 : 1) && rows.size() < 2; i++) {
+            String text = TalkText.strip(footer[i]).trim();
+            if (!text.isEmpty()) {
+                rows.add(text);
+            }
+        }
+        boolean shown;
+        try {
+            shown = de.aetherion.core.api.HudStage.scroll(player, TalkText.strip(c.header() == null ? "" : c.header()),
+                    TalkText.strip(c.title() == null ? "" : c.title()), rows, hint, scrollTicks);
+        } catch (LinkageError ex) {
+            shown = false;
+        }
+        if (!shown) {
+            return false;
+        }
+        sh.scroll = true;
+        sh.revealEnd = de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + 6L;
+        sh.endAt = tick + de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + scrollTicks;
+        player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.MASTER, 0.9f, 1.0f);
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.75f, 1.05f);
+        return true;
+    }
+
     /* =====================================================================
      * Build
      * ===================================================================== */
@@ -1058,6 +1132,9 @@ public final class HudCards implements Listener {
         sh.scale = big ? bigScale : toastScale;
         sh.centerY = big ? bigY : toastY;
         sh.lift = big ? -0.05f : 0.08f;
+        if (big && scroll && openScroll(player, sh)) {
+            return sh;
+        }
         Location eye = player.getEyeLocation();
         if (big) {
             buildBig(sh, eye);
@@ -1659,6 +1736,10 @@ public final class HudCards implements Listener {
     }
 
     private void close(Player player, Shown sh) {
+        if (sh.scroll) {
+            // rolls up by itself when its time is over; closed early (sneak), it is told to
+            de.aetherion.core.api.HudStage.scrollEnds(player);
+        }
         sh.closeAt = tick;
         sh.pop = COLLAPSED;
         sh.lift = sh.card.kind() == Kind.BIG ? 0.07f : 0.09f;
@@ -1757,6 +1838,12 @@ public final class HudCards implements Listener {
      * ===================================================================== */
 
     private void kill(Shown sh) {
+        if (sh.scroll) {
+            Player owner = Bukkit.getPlayer(sh.owner);
+            if (owner != null) {
+                de.aetherion.core.api.HudStage.scrollEnds(owner);
+            }
+        }
         for (Piece p : sh.pieces) {
             killQuiet(p.display);
         }

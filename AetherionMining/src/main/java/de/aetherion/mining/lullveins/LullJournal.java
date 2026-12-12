@@ -1,6 +1,8 @@
 package de.aetherion.mining.lullveins;
 
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.core.api.JournalBook;
+import de.aetherion.core.api.JournalPage;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
@@ -26,17 +28,13 @@ import java.util.List;
 /**
  * The Lullveins page of the Journal (Atlas › Lullveins, {@code /lullveins journal}): what to do down here in three
  * steps, with where the player stands on each, and under them the finds, what the ore is for and the way around. It
- * says the same as Kalle on the first arrival ({@link LullCast#welcome}); nothing on it is clickable but Close.
+ * says the same as Kalle on the first arrival ({@link LullCast#welcome}).
+ *
+ * <p>2026-12-12: a real page of the Atlas ({@link JournalBook}). The left page is the three steps in order, each
+ * with where the player stands (the one that is due in amber), the right page what else is down here. Every line
+ * carries its full text as the tooltip; Back on the folded corner leads to the Atlas, Esc closes.
  */
 final class LullJournal implements Listener {
-
-    private static final int SLOT_STEP1 = 11;
-    private static final int SLOT_STEP2 = 13;
-    private static final int SLOT_STEP3 = 15;
-    private static final int SLOT_FINDS = 29;
-    private static final int SLOT_ORE = 31;
-    private static final int SLOT_WAYS = 33;
-    private static final int SLOT_CLOSE = 49;
 
     private final Lullveins lv;
 
@@ -56,12 +54,7 @@ final class LullJournal implements Listener {
     void open(Player player) {
         boolean german = LullText.de(player);
         Holder holder = new Holder();
-        Inventory inv = Bukkit.createInventory(holder, 54, LullText.c("§8Lullveins"));
-        holder.inventory = inv;
-        ItemStack pane = ChromePage.spacer();
-        for (int i = 0; i < inv.getSize(); i++) {
-            inv.setItem(i, pane);
-        }
+        JournalBook book = JournalBook.atlas("Lullveins");
         LullRun run = lv.run();
         int need = run.perPillar();
         int runs = run.done(player);
@@ -92,8 +85,12 @@ final class LullJournal implements Listener {
         } else {
             one.add(german ? "§8Kein Lauf aktiv." : "§8No run active.");
         }
-        inv.setItem(SLOT_STEP1, icon(Material.AMETHYST_CLUSTER,
-                german ? "§d§l1 §8· §dSäulen zum Klingen bringen" : "§d§l1 §8· §dMake the pillars sing", one, run.active(player) && !run.complete(player)));
+        boolean ringing = run.complete(player);
+        String pillars = ringing ? "6/6" : run.active(player) ? Integer.bitCount(run.pillars(player) & 0b111111) + "/6" : null;
+        book.line(1, false, icon(Material.AMETHYST_CLUSTER,
+                german ? "§d§l1 §8· §dSäulen zum Klingen bringen" : "§d§l1 §8· §dMake the pillars sing", one, run.active(player) && !ringing),
+                pillars == null ? (german ? "Lauf starten" : "Start a run") : (german ? "Säulen " : "Pillars ") + pillars,
+                ringing ? JournalPage.Ink.INK : JournalPage.Ink.AMBER);
 
         // 2 · the Heart
         int min = Math.max(1, lv.cfg().getInt("run.splinters-min", 8));
@@ -111,8 +108,9 @@ final class LullJournal implements Listener {
                 "§7a drill module."));
         two.add("");
         two.add((german ? "§fGeläutet: §d" : "§fRung: §d") + runs + (german ? "§7-mal" : (runs == 1 ? " §7time" : " §7times")));
-        inv.setItem(SLOT_STEP2, icon(Material.BELL,
-                german ? "§d§l2 §8· §dDas Herz läuten" : "§d§l2 §8· §dRing the Heart", two, run.complete(player)));
+        book.line(2, false, icon(Material.BELL,
+                german ? "§d§l2 §8· §dDas Herz läuten" : "§d§l2 §8· §dRing the Heart", two, ringing),
+                german ? "Herz läuten" : "Ring the Heart", ringing ? JournalPage.Ink.AMBER : JournalPage.Ink.INK);
 
         // 3 · splinters to Gorm
         int splinters = LullItems.count(player, lv.items()::isSplinter);
@@ -142,8 +140,9 @@ final class LullJournal implements Listener {
                     + " §7Motor §b" + (drill.motor() > 0 ? LullItems.ROMAN[drill.motor()] : "–")
                     + " §7Tank §b" + (drill.tank() > 0 ? LullItems.ROMAN[drill.tank()] : "–"));
         }
-        inv.setItem(SLOT_STEP3, LullItems.drillLook(icon(Material.NETHERITE_PICKAXE,
-                german ? "§d§l3 §8· §dSplitter zu Gorm" : "§d§l3 §8· §dSplinters to Gorm", three, false)));
+        book.line(3, false, LullItems.drillLook(icon(Material.NETHERITE_PICKAXE,
+                german ? "§d§l3 §8· §dSplitter zu Gorm" : "§d§l3 §8· §dSplinters to Gorm", three, false)),
+                german ? "Splitter zu Gorm" : "Splinters to Gorm", JournalPage.Ink.INK);
 
         // finds
         int mask = lv.finds().mask(player);
@@ -170,11 +169,13 @@ final class LullJournal implements Listener {
                 "§7a §fdrill module§7."));
         finds.add("");
         finds.add((german ? "§bHimmel §f" : "§bHeaven §f") + up + "/8  " + (german ? "§6Hölle §f" : "§6Hell §f") + down + "/8");
-        inv.setItem(SLOT_FINDS, icon(Material.LANTERN,
-                (german ? "§eFundstücke §f" : "§eFinds §f") + (up + down) + "§8/§f" + LullFinds.COUNT, finds, false));
+        book.line(1, true, icon(Material.LANTERN,
+                (german ? "§eFundstücke §f" : "§eFinds §f") + (up + down) + "§8/§f" + LullFinds.COUNT, finds, false),
+                (german ? "Funde " : "Finds ") + (up + down) + "/" + LullFinds.COUNT,
+                up + down >= LullFinds.COUNT ? JournalPage.Ink.FADED : JournalPage.Ink.INK);
 
         // what the ore is for
-        inv.setItem(SLOT_ORE, icon(Material.DIAMOND, german ? "§bWofür das Erz gut ist" : "§bWhat the ore is for", german
+        book.line(2, true, icon(Material.DIAMOND, german ? "§bWofür das Erz gut ist" : "§bWhat the ore is for", german
                 ? List.of("§bHimmel: §7Lapis, Diamant, Smaragd,",
                 "§7tief unten Diamantblöcke.",
                 "§6Hölle: §7Gold, Quarz, Netherit,",
@@ -192,10 +193,10 @@ final class LullJournal implements Listener {
                 "§7Gorm takes exactly these, together",
                 "§7with splinters, for every drill stage.",
                 "§7The rarer the ore, the more often a",
-                "§7voice jumps out during a run."), false));
+                "§7voice jumps out during a run."), false), german ? "Das Erz" : "The ore", JournalPage.Ink.INK);
 
         // getting around
-        inv.setItem(SLOT_WAYS, icon(Material.CHAIN, german ? "§eWege" : "§eGetting around", german
+        book.line(3, true, icon(Material.CHAIN, german ? "§eWege" : "§eGetting around", german
                 ? List.of("§eKurbel-Kalles §7Aufzug fährt zwischen",
                 "§7Kernring, Himmel und Hölle: Tafel am",
                 "§7Geländer anklicken.",
@@ -211,10 +212,11 @@ final class LullJournal implements Listener {
                 "§7mines, three levels deep.",
                 "",
                 "§7There is no fall damage down here.",
-                "§d/lullveins leave §7takes you back up."), false));
+                "§d/lullveins leave §7takes you back up."), false), german ? "Wege" : "Ways", JournalPage.Ink.INK);
 
-        inv.setItem(SLOT_CLOSE, icon(Material.BARRIER, german ? "§cSchließen" : "§cClose", List.of(), false));
-        ChromePage.open(player, inv, ChromePage.Theme.MINE, "LULLVEINS");
+        book.back(german, "Atlas");
+        holder.inventory = book.inventory(holder);
+        book.open(player, holder.inventory, ChromePage.Theme.MINE);
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.7f, 1.0f);
     }
 
@@ -248,8 +250,9 @@ final class LullJournal implements Listener {
         }
         event.setCancelled(true);
         if (event.getWhoClicked() instanceof Player player && event.getClickedInventory() == event.getView().getTopInventory()
-                && event.getRawSlot() == SLOT_CLOSE) {
-            player.closeInventory();
+                && event.getRawSlot() == JournalBook.BACK_SLOT) {
+            player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.7f, 1.0f);
+            Bukkit.getScheduler().runTask(lv.plugin(), () -> JournalBook.up(player, JournalPage.Chapter.ATLAS));
         }
     }
 

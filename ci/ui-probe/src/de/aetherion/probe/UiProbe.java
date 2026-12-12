@@ -44,6 +44,9 @@ import java.util.List;
  * such colour to the tick it opens the page at ({@code plugins/UiProbe/art.json}, a copy of skilltree-art.json, has
  * the numbers). The recording then shows each transition from its first frame (cut_frames.py cuts them out).
  *
+ * <p>Pages named {@code hud_*} are HUD scenes ({@code HudSceneSamplesTest -Dhud.scenes}): no window opens, the title
+ * rides on a BLUE boss bar as the HUD carrier's does, and drive.py switches the HUD on (F1) for the screenshot.
+ *
  * <p>Pages named {@code tip_*} get an item with a tooltip on slot (4, 2); drive.py hovers it for the screenshot.
  *
  * <p>Pages named {@code *wire_*} are sent as their menus send them, unmarked: {@link Wire} switches Core's own
@@ -164,10 +167,49 @@ public final class UiProbe extends JavaPlugin implements Listener {
         }
         Sample sample = samples.get(index);
         int tick = (int) (player.getWorld().getGameTime() % ticks);
+        if (sample.name().startsWith("hud_")) {
+            player.closeInventory();
+            net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(sample.title(), 0f,
+                    net.kyori.adventure.bossbar.BossBar.Color.BLUE, net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
+            player.showBossBar(bar);
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                player.hideBossBar(bar);
+                gallery(player, index + 1);
+            }, GALLERY_TICKS);
+            return;
+        }
+        if (sample.name().startsWith("screen_")) {
+            // a vanilla screen (the pack's book screens): the server opens it; the player's own inventory and the
+            // way out of the written book are the client's (drive.py: E, Escape)
+            player.closeInventory();
+            try {
+                screen(player, sample.name().substring("screen_".length()));
+            } catch (RuntimeException | LinkageError error) {
+                getLogger().warning("[probe] screen " + sample.name() + ": " + error);
+            }
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+            return;
+        }
         Page page = new Page();
         // a *wire_* page goes out as its menu sends it; Core's PageMotion marks it on the wire (Wire)
         boolean wired = sample.name().contains("wire_");
         wire(wired);
+        if (sample.name().startsWith("click_wire_kit")) {
+            // a real kit menu of the probe's own (Wire.kit): "_menu" opens it through ChromePage.open, "_back" leaves
+            // it open while drive.py clicks the folded corner; the menu answers a click on its Back's own slot
+            if (wireOn && sample.name().endsWith("_menu")) {
+                try {
+                    Wire.kit(this, player);
+                } catch (RuntimeException | LinkageError error) {
+                    getLogger().warning("[probe] kit menu: " + error);
+                }
+            }
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+            return;
+        }
         Inventory inv = Bukkit.createInventory(page, sample.rows() * 9,
                 wired ? drawn(sample) : retime(sample.title(), tick));
         page.inventory = inv;
@@ -177,9 +219,57 @@ public final class UiProbe extends JavaPlugin implements Listener {
         if (wired && sample.name().endsWith("book_opens")) {
             player.closeInventory();    // the book was shut: this page opens it (not one page turning into the next)
         }
-        player.openInventory(inv);
+        if (wired && wireOn) {
+            Wire.open(player, inv, sample.name());      // the home goes out veiled, as its menu sends it
+        } else {
+            player.openInventory(inv);
+        }
         getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
         Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+    }
+
+    /** Opens vanilla screen {@code kind} with a few things in it. */
+    private void screen(Player player, String kind) {
+        org.bukkit.inventory.ItemStack ore = new org.bukkit.inventory.ItemStack(org.bukkit.Material.RAW_IRON, 12);
+        org.bukkit.inventory.ItemStack coal = new org.bukkit.inventory.ItemStack(org.bukkit.Material.COAL, 8);
+        Page page = new Page();
+        Inventory inv = null;
+        switch (kind) {
+            case "workbench" -> player.openWorkbench(null, true);
+            case "enchanting" -> player.openEnchanting(null, true);
+            case "stonecutter" -> player.openStonecutter(null, true);
+            case "loom" -> player.openLoom(null, true);
+            case "grindstone" -> player.openGrindstone(null, true);
+            case "smithing" -> player.openSmithingTable(null, true);
+            case "cartography" -> player.openCartographyTable(null, true);
+            case "chest" -> inv = Bukkit.createInventory(page, 27, Component.text("Chest"));
+            case "large_chest" -> inv = Bukkit.createInventory(page, 54, Component.text("Large Chest"));
+            case "furnace" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.FURNACE);
+            case "brewing" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.BREWING);
+            case "hopper" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.HOPPER);
+            case "dispenser" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.DISPENSER);
+            case "shulker" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.SHULKER_BOX);
+            case "villager" -> {
+                org.bukkit.inventory.Merchant merchant = Bukkit.createMerchant(Component.text("Trader"));
+                org.bukkit.inventory.MerchantRecipe trade = new org.bukkit.inventory.MerchantRecipe(
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 3), 12);
+                trade.addIngredient(new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD, 2));
+                merchant.setRecipes(List.of(trade, trade));
+                player.openMerchant(merchant, true);
+            }
+            case "book" -> player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Probe"),
+                    Component.text("probe"), Component.text("A written book, as the client shows it.\n\n"
+                            + "The page is the pack's: parchment in a leather cover, like the Journal.")));
+            default -> {
+                // "inventory": the player's own, opened by the client
+            }
+        }
+        if (inv != null) {
+            page.inventory = inv;
+            inv.setItem(0, ore);
+            inv.setItem(1, coal);
+            player.openInventory(inv);
+        }
     }
 
     /** A page of the wire walk, drawn in this server as its menu draws it (the sample's own title if that fails). */

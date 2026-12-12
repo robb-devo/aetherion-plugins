@@ -1,6 +1,9 @@
 package de.aetherion.foraging.isle;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.ChromePage;
+import de.aetherion.core.api.JournalBook;
+import de.aetherion.core.api.JournalPage;
 import de.aetherion.foraging.isle.ForageItems.Find;
 import de.aetherion.foraging.isle.ForageItems.Grade;
 import de.aetherion.foraging.isle.ForageItems.Tonic;
@@ -103,9 +106,16 @@ public final class ForageMenus implements Listener {
 
     // ------------------------------------------------------------------ the journal
 
+    /**
+     * The Grove's book in the Atlas (Atlas › Grove, {@code /grove}; 2026-12-12 a real journal page): the left page
+     * is where the player stands and where to go next (the tour in amber until it is walked), the right page what
+     * they have earned. Every line opens its page or points the way; Back leads to the Atlas, Esc closes.
+     */
     public void openJournal(Player player) {
         ForageProfile profile = isle.profiles().get(player);
-        Menu menu = menu(6, "§2❦ Grove Journal");
+        boolean german = AetherServices.german(player);
+        Menu menu = new Menu();
+        JournalBook book = JournalBook.atlas("Grove");
         ItemStack head = new ItemStack(Material.PLAYER_HEAD);
         if (head.getItemMeta() instanceof SkullMeta skull) {
             skull.setOwningPlayer(player);
@@ -123,10 +133,74 @@ public final class ForageMenus implements Listener {
                     "§7Isle event §8· " + isle.events().status()));
             head.setItemMeta(skull);
         }
-        set(menu, 4, head, null);
-        int slot = 10;
+        bind(menu, book.line(0, false, head, german ? "Dein Stand" : "Standing", JournalPage.Ink.INK), null);
+        boolean walked = profile.tourStep >= 4;
+        bind(menu, book.line(1, false, button(Material.COMPASS, "§aTour",
+                walked ? "§7Done. Click to walk it again." : "§7Step " + (profile.tourStep + 1) + "/4.",
+                "§eClick to point the way."),
+                walked ? (german ? "Tour nochmal" : "Tour again") : "Tour " + (profile.tourStep + 1) + "/4",
+                walked ? JournalPage.Ink.INK : JournalPage.Ink.AMBER), click -> {
+            player.closeInventory();
+            isle.compass().startTour(player, profile);
+        });
+        bind(menu, book.line(2, false, button(Material.OAK_SAPLING, "§2Forests",
+                "§7Nine forests, each with its own wood.", "§eClick to pick one and be pointed there."),
+                (german ? "Wälder " : "Forests ") + profile.groves.size() + "/" + Grove.values().length,
+                JournalPage.Ink.INK), click -> openForests(player));
+        bind(menu, book.line(3, false, button(Material.FILLED_MAP, "§fPlaces & Updrafts", "§7Every named place and wind shaft.",
+                "§eClick to pick a destination."),
+                (german ? "Orte " : "Places ") + countPlaces(profile) + "/" + isle.config().landmarks().size(),
+                JournalPage.Ink.INK), click -> openPlaces(player));
+        bind(menu, book.line(4, false, ordersSummary(profile), german ? "Aufträge" : "Board orders", JournalPage.Ink.INK), click -> {
+            Location at = isle.compass().resolve(ForageCast.BOARD_CLERK, isle.isleWorld());
+            if (at != null) {
+                player.closeInventory();
+                isle.compass().point(player, "Pell · Lumber Board", at);
+            }
+        });
+        bind(menu, book.line(0, true, charmsItem(player, profile), german ? "Aktiv" : "Active now", JournalPage.Ink.INK), null);
+        bind(menu, book.line(1, true, button(Material.GOLDEN_AXE, "§6Grove Mastery", "§7Nine woods, seven tiers each.", "§eClick to open."),
+                german ? "Meisterschaft" : "Mastery", JournalPage.Ink.INK), click -> openMastery(player));
+        bind(menu, book.line(2, true, marksSummary(profile), german ? "Marken" : "Marks", JournalPage.Ink.INK), null);
+        bind(menu, book.line(3, true, button(Material.CHISELED_BOOKSHELF, "§dFind Cabinet",
+                "§7" + profile.cabinet.size() + "/28 slots filled.", "§eClick to look."),
+                (german ? "Vitrine " : "Cabinet ") + profile.cabinet.size() + "/28", JournalPage.Ink.INK),
+                click -> openCabinet(player, false));
+        bind(menu, book.line(4, true, recordsItem(), german ? "Rekorde" : "Records", JournalPage.Ink.INK), null);
+        if (isle.compass().pointing(player)) {
+            bind(menu, new int[] {book.button(53, button(Material.BARRIER, "§cStop pointing"))}, click -> {
+                isle.compass().stop(player);
+                openJournal(player);
+            });
+        }
+        bind(menu, new int[] {book.back(german, "Atlas")}, click -> JournalBook.up(player, JournalPage.Chapter.ATLAS));
+        menu.inventory = book.inventory(menu);
+        book.open(player, menu.inventory, ChromePage.Theme.FORAGE);
+    }
+
+    private static void bind(Menu menu, int[] slots, Consumer<ClickType> action) {
+        if (action != null) {
+            for (int slot : slots) {
+                menu.actions.put(slot, action);
+            }
+        }
+    }
+
+    /** A page under the Grove's book: Back sits on the folded corner and the strip names the way. */
+    private void openUnder(Player player, Menu menu, String name) {
+        int corner = menu.inventory.getSize() - 9;
+        set(menu, corner, button(Material.ARROW, "§eBack", "§7To: §fGrove"), click -> openJournal(player));
+        JournalPage.open(player, menu.inventory, ChromePage.Theme.FORAGE, JournalPage.Chapter.ATLAS,
+                "Atlas · Grove · " + name, null);
+    }
+
+    /** The nine forests: a click points the way (the wayfinder). */
+    public void openForests(Player player) {
+        ForageProfile profile = isle.profiles().get(player);
+        Menu menu = menu(4, "§2❦ Forests");
+        int i = 0;
         for (Grove grove : Grove.values()) {
-            set(menu, slot++, groveTile(player, profile, grove), click -> {
+            set(menu, INNER[i++], groveTile(player, profile, grove), click -> {
                 Location at = isle.compass().resolve(grove.id(), isle.isleWorld());
                 if (at != null) {
                     player.closeInventory();
@@ -134,30 +208,7 @@ public final class ForageMenus implements Listener {
                 }
             });
         }
-        set(menu, 28, button(Material.GOLDEN_AXE, "§6Grove Mastery", "§7Nine woods, seven tiers each.", "§eClick to open."),
-                click -> openMastery(player));
-        set(menu, 29, marksSummary(profile), null);
-        set(menu, 30, button(Material.CHISELED_BOOKSHELF, "§dFind Cabinet",
-                "§7" + profile.cabinet.size() + "/28 slots filled.", "§eClick to look."), click -> openCabinet(player, false));
-        set(menu, 31, ordersSummary(profile), click -> {
-            Location at = isle.compass().resolve(ForageCast.BOARD_CLERK, isle.isleWorld());
-            if (at != null) {
-                player.closeInventory();
-                isle.compass().point(player, "Pell · Lumber Board", at);
-            }
-        });
-        set(menu, 32, recordsItem(), null);
-        set(menu, 33, button(Material.FILLED_MAP, "§fPlaces & Updrafts", "§7Every named place and wind shaft.",
-                "§eClick to pick a destination."), click -> openPlaces(player));
-        set(menu, 34, button(Material.COMPASS, "§aTour",
-                profile.tourStep >= 4 ? "§7Done. Click to walk it again." : "§7Step " + (profile.tourStep + 1) + "/4.",
-                "§eClick to point the way."), click -> {
-            player.closeInventory();
-            isle.compass().startTour(player, profile);
-        });
-        set(menu, 40, charmsItem(player, profile), null);
-        set(menu, 49, button(Material.BARRIER, "§cClose"), click -> player.closeInventory());
-        ChromePage.open(player, menu.inventory, ChromePage.Theme.FORAGE);
+        openUnder(player, menu, "Forests");
     }
 
     private int countPlaces(ForageProfile profile) {
@@ -289,8 +340,7 @@ public final class ForageMenus implements Listener {
             }
             set(menu, INNER[i++], tile, null);
         }
-        set(menu, 40, button(Material.ARROW, "§eBack"), click -> openJournal(player));
-        ChromePage.open(player, menu.inventory, ChromePage.Theme.FORAGE);
+        openUnder(player, menu, "Mastery");
     }
 
     // ------------------------------------------------------------------ places
@@ -324,12 +374,11 @@ public final class ForageMenus implements Listener {
                 isle.compass().point(player, draft.display(), new Location(isle.isleWorld(), draft.fx(), draft.fy(), draft.fz()));
             });
         }
-        set(menu, 49, button(Material.ARROW, "§eBack"), click -> openJournal(player));
-        set(menu, 50, button(Material.BARRIER, "§cStop pointing"), click -> {
+        set(menu, 53, button(Material.BARRIER, "§cStop pointing"), click -> {
             isle.compass().stop(player);
             player.closeInventory();
         });
-        ChromePage.open(player, menu.inventory, ChromePage.Theme.FORAGE);
+        openUnder(player, menu, "Places");
     }
 
     // ------------------------------------------------------------------ Pell: the Lumber Board
@@ -544,13 +593,11 @@ public final class ForageMenus implements Listener {
                 openCabinet(player, true);
             } : null);
         }
-        set(menu, 49, button(Material.ARROW, "§eBack"), click -> {
-            if (atArchivist) {
-                openLedger(player);
-            } else {
-                openJournal(player);
-            }
-        });
+        if (!atArchivist) {
+            openUnder(player, menu, "Cabinet");
+            return;
+        }
+        set(menu, 45, button(Material.ARROW, "§eBack"), click -> openLedger(player));
         ChromePage.open(player, menu.inventory, ChromePage.Theme.FORAGE);
     }
 

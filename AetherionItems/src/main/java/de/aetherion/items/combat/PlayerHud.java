@@ -59,7 +59,7 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
     private static final TextColor HP_FROZEN = TextColor.color(0x86CDEE);
     private static final TextColor HP_GHOST = TextColor.color(0xF2D9CF);
     private static final TextColor HP_TEXT = TextColor.color(0xFFFFFF);
-    private static final TextColor HP_SLASH = TextColor.color(0xB5A9BC);
+    private static final TextColor HP_SLASH = TextColor.color(0xC9B79A);
     private static final TextColor HP_MAX = TextColor.color(0xFFC9CC);
     private static final TextColor ABSORB = TextColor.color(0xF2C94C);
     private static final TextColor DEF_TEXT = TextColor.color(0xCFF5EF);

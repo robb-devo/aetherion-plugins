@@ -360,7 +360,7 @@ public final class CrystalFinds implements Listener {
             spawned.setShadowed(true);
             spawned.setSeeThrough(false);
             spawned.setDefaultBackground(false);
-            spawned.setBackgroundColor(Color.fromARGB(110, 12, 10, 18));
+            spawned.setBackgroundColor(Color.fromARGB(110, 30, 22, 16));
             spawned.setPersistent(false);
             spawned.getPersistentDataContainer().set(partKey, PersistentDataType.BYTE, (byte) 1);
         });

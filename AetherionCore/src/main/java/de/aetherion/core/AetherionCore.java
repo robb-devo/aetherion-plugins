@@ -212,6 +212,8 @@ public final class AetherionCore extends JavaPlugin {
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {
             Bukkit.getPluginManager().registerEvents(new de.aetherion.core.api.FilmQuietChat(), this);
         }
+        // kit menus have their Back on the book's folded corner; the click is handed on to the menu's own slot
+        de.aetherion.core.api.ChromeBack.install(this);
         // a film holds its viewer on the lens: sneak does not drop the camera (all films, not only the Exile's)
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.CineCamGuard(), this);
         Bukkit.getPluginManager().registerEvents(new ShutdownCountdown(this), this);

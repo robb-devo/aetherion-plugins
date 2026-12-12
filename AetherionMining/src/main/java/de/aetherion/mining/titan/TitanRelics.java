@@ -96,7 +96,9 @@ public final class TitanRelics implements Listener {
         if (wallet != null) {
             wallet.add(player, coins);
         }
-        player.openInventory(view);
+        // a page of the book (it was a plain chest); the loot is the player's to take out, the inventory stays
+        de.aetherion.core.api.ChromePage.openStore(player, view, de.aetherion.core.api.ChromePage.Theme.DUNGEON,
+                "Relic Chest · " + name);
         player.playSound(block.getLocation(), Sound.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 1f, 0.7f);
         player.playSound(block.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.6f, 1.4f);
         player.sendMessage("§6Relic Chest §8· §f" + name + (wallet != null ? " §7· §e+" + coins + " coins" : ""));

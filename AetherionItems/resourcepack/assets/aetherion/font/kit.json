@@ -1459,6 +1459,222 @@
    ]
   },
   {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_aether.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue600"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_guild.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue604"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_island.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue605"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_trade.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue606"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_quest.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue608"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_forge.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue60d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_beta.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue60e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_today.png",
+   "ascent": -4,
+   "height": 18,
+   "chars": [
+    "\ue610\ue611\ue612\ue613"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_character.png",
+   "ascent": -22,
+   "height": 18,
+   "chars": [
+    "\ue614\ue615\ue616\ue617"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_journey.png",
+   "ascent": -40,
+   "height": 18,
+   "chars": [
+    "\ue618\ue619\ue61a\ue61b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_atlas.png",
+   "ascent": -58,
+   "height": 18,
+   "chars": [
+    "\ue61c\ue61d\ue61e\ue61f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_workshop.png",
+   "ascent": -76,
+   "height": 18,
+   "chars": [
+    "\ue620\ue621\ue622\ue623"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_company.png",
+   "ascent": -94,
+   "height": 18,
+   "chars": [
+    "\ue62c\ue62d\ue62e\ue62f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_tab_settings.png",
+   "ascent": -183,
+   "height": 18,
+   "chars": [
+    "\ue630\ue631\ue632\ue633"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_1.png",
+   "ascent": -22,
+   "height": 18,
+   "chars": [
+    "\ue641"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_2.png",
+   "ascent": -40,
+   "height": 18,
+   "chars": [
+    "\ue642"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_3.png",
+   "ascent": -58,
+   "height": 18,
+   "chars": [
+    "\ue643"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_4.png",
+   "ascent": -76,
+   "height": 18,
+   "chars": [
+    "\ue644"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_5.png",
+   "ascent": -94,
+   "height": 18,
+   "chars": [
+    "\ue645"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_6.png",
+   "ascent": -125,
+   "height": 18,
+   "chars": [
+    "\ue646"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_7.png",
+   "ascent": -143,
+   "height": 18,
+   "chars": [
+    "\ue647"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_8.png",
+   "ascent": -161,
+   "height": 18,
+   "chars": [
+    "\ue648"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_home_wash_9.png",
+   "ascent": -183,
+   "height": 18,
+   "chars": [
+    "\ue649"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/kit/journal_stats.png",
+   "ascent": 23,
+   "height": 256,
+   "chars": [
+    "\ue660"
+   ]
+  },
+  {
    "type": "space",
    "advances": {
     "\ue5e0": 0,

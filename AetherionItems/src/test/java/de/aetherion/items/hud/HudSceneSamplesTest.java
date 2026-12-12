@@ -170,6 +170,20 @@ class HudSceneSamplesTest {
             Scene none = paint("no_map", panel, carrier, bare);
             scenes.add(none);
 
+            // 5, 6: the scroll (a quest done), open with a few seconds left, in both languages
+            Player reader = player(other, 10.5, 60.0, 10.5, 90f);
+            assertTrue(de.aetherion.core.api.HudStage.scroll(reader, "Quest complete", "Otto's First Order",
+                    List.of("+250 Coins  ·  +120 Mining XP", "Next: Brann at the Deep Forge"), "Sneak to close", 160));
+            Scene scroll = paint("scroll_en", panel, carrier, reader);
+            scenes.add(scroll);
+            assertTrue(GsonComponentSerializer.gson().serialize(scroll.title()).contains("Otto's First Order"),
+                    "the scroll's title is written on it");
+            Player leser = player(other, 10.5, 60.0, 10.5, 90f);
+            de.aetherion.core.api.HudStage.scroll(leser, "Quest abgeschlossen", "Ottos erster Auftrag",
+                    List.of("+250 Münzen  ·  +120 Bergbau-EXP", "Weiter: Brann in der Tiefenschmiede"),
+                    "Schleichen: schließen", 160);
+            scenes.add(paint("scroll_de", panel, carrier, leser));
+
             String withMap = GsonComponentSerializer.gson().serialize(scenes.get(0).title());
             assertTrue(withMap.contains("aetherion:map"), "the minimap's tiles are in the title on the isle");
             assertFalse(GsonComponentSerializer.gson().serialize(none.title()).contains("aetherion:map"),
