@@ -46,6 +46,20 @@ public final class AetherionFishing extends JavaPlugin {
                     isle.wipe(id);
                 }
             });
+            // /skywater: the Fishing Isle's book in the Atlas (Journal › Atlas › Fishing Isle)
+            org.bukkit.command.PluginCommand book = getCommand("skywater");
+            if (book != null) {
+                book.setExecutor((sender, command, label, args) -> {
+                    if (!(sender instanceof org.bukkit.entity.Player player)) {
+                        sender.sendMessage("Players only.");
+                        return true;
+                    }
+                    if (isle != null) {
+                        isle.openBook(player);
+                    }
+                    return true;
+                });
+            }
         } catch (RuntimeException | LinkageError error) {
             getLogger().severe("Fishing Isle failed to start (harbour fishing unaffected): " + error);
             if (isle != null) {

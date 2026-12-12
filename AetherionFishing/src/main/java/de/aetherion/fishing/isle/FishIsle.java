@@ -4,6 +4,7 @@ import de.aetherion.fishing.AetherionFishing;
 import de.aetherion.fishing.CastHooks;
 import de.aetherion.fishing.CastSession;
 import de.aetherion.fishing.FishingStats;
+import de.aetherion.fishing.LureLook;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
@@ -21,7 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * Fishing Eldervale — the fishing destination. Owns every isle loop and routes one cast through
+ * The Fishing Isle (Skywater since 2026-12-12) — the fishing destination. Owns every isle loop and routes one cast through
  * all of them:
  * <pre>
  *   bobber settles ─ shoal / Silver Run / bait shorten the wait
@@ -50,6 +51,8 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     private final LakeMenus menus;
     private final LakeDev dev;
     private final LakeLesson lesson;
+    private final FishGates gates;
+    private final FishStrand strand;
     private final List<Location> bells = new ArrayList<>();
     private boolean itemsHooked;
 
@@ -69,6 +72,8 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         this.menus = new LakeMenus(this);
         this.dev = new LakeDev(this);
         this.lesson = new LakeLesson(this);
+        this.gates = new FishGates(this);
+        this.strand = new FishStrand(this);
         loadBells();
     }
 
@@ -79,11 +84,13 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         pm.registerEvents(events, plugin);
         pm.registerEvents(cast, plugin);
         pm.registerEvents(menus, plugin);
+        pm.registerEvents(gates, plugin);
         shoals.start();
         events.start();
         compass.start();
         cast.start();
         lesson.start();
+        gates.start();
         try {
             ActiveEquipmentStats.registerProvider(this);
             itemsHooked = true;
@@ -125,6 +132,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         shoals.shutdown();
         compass.shutdown();
         cast.shutdown();
+        gates.shutdown();
         profiles.shutdown();
     }
 
@@ -134,6 +142,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         LakeWorld.refresh(plugin);
         waters.reload();
         shoals.reload();
+        gates.reload();
         loadBells();
         return "§aFishing config reloaded §8· §7" + waters.size() + " waters · " + shoals.spots().size() + " shoal spots";
     }
@@ -164,6 +173,11 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     }
 
     @Override
+    public String closed(Player player, Location hook) {
+        return LakeWorld.onIsle(hook) ? gates.closed(player, hook) : null;
+    }
+
+    @Override
     public int extraLures(Player player, CastSession session, Location hook) {
         return LakeWorld.onIsle(hook) ? line.extraLures(hook) : 0;
     }
@@ -189,6 +203,20 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     }
 
     @Override
+    public LureLook biter(Player player, CastSession session, Location hook, int streak) {
+        return LakeWorld.onIsle(hook) ? line.biter(player, session, hook, streak) : null;
+    }
+
+    @Override
+    public String waterId(Player player, Location hook) {
+        if (!LakeWorld.onIsle(hook)) {
+            return null;
+        }
+        Waters.Water water = waters().at(hook);
+        return water == null ? null : water.id();
+    }
+
+    @Override
     public void forget(UUID playerId) {
         line.forget(playerId);
     }
@@ -198,6 +226,7 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
         UUID id = event.getPlayer().getUniqueId();
         lesson.forget(id);
         compass.forget(id);
+        strand.forget(id);
         events.onQuit(id);
         profiles.unload(id);
     }
@@ -298,5 +327,25 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
 
     LakeLesson lesson() {
         return lesson;
+    }
+
+    /** The isle's book in the Atlas ({@code /skywater}). */
+    public void openBook(Player player) {
+        if (menus != null && player != null) {
+            menus.openJournal(player);
+        }
+    }
+
+    /** True while the player walks Maren's lesson (no sea encounters then, F10). */
+    public boolean inLesson(Player player) {
+        return lesson != null && player != null && lesson.deferring(player);
+    }
+
+    public FishGates gates() {
+        return gates;
+    }
+
+    public FishStrand strand() {
+        return strand;
     }
 }

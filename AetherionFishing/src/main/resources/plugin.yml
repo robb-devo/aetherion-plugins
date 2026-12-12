@@ -10,4 +10,10 @@ depend:
 softdepend:
   - AetherionItems
 
-description: Fishing minigame, lure fish, hook animations, and Fishing Eldervale (waters, species log, shoals, lake events, bait, trophies, cast)
+description: Fishing minigame, lure fish, hook animations, and the Fishing Isle Skywater (waters and pier gates, species log, shoals, lake events, bait, trophies, cast, strand)
+
+commands:
+  skywater:
+    description: The Fishing Isle's book (Journal, Atlas)
+    aliases: [fishjournal]
+    usage: /skywater

@@ -93,6 +93,21 @@ public enum Bait {
         return effect;
     }
 
+    public List<String> effect(boolean german) {
+        if (!german) {
+            return effect;
+        }
+        return switch (this) {
+            case BREADCRUMB -> List.of("§7Bisse kommen §f20% §7schneller.");
+            case GLOW_GRUBS -> List.of("§7Nachtarten beißen §f2× §7so oft.", "§7Nach Einbruch der Nacht: seltene Bisse §f+30%§7.");
+            case SILVER_SPINNER -> List.of("§7Seltene Bisse §f+50%§7.", "§7Trophäen tauchen §f25% §7öfter auf.");
+            case HEAVY_SINKER -> List.of("§7Jeder Fisch würfelt sein Gewicht §fein weiteres Mal§7.",
+                    "§7Tiefe Arten (§fGar§7, §fSturgeon§7, §fWhiskers§7) §f1,6×§7.");
+            case EMPERORS_FEAST -> List.of("§6Legendäre §7Bisse §f3×§7.", "§7Der §6Goldscale Emperor §7schaut dich an,",
+                    "§7auch ohne kochende Serie.");
+        };
+    }
+
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }

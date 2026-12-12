@@ -61,6 +61,8 @@ public final class FishingEncounterListener implements Listener {
     private final NamespacedKey surfaceYKey;
     private final double baseChance;
     private final double chanceCap;
+    /** No sea encounters below this Fishing level, nor during the isle lesson (F10: a newbie meets no mob). */
+    private final int minLevel;
     private final Map<UUID, UUID> liveByPlayer = new ConcurrentHashMap<>();
     private final Map<UUID, Long> aloneSince = new ConcurrentHashMap<>();
     private final java.util.Set<UUID> liveEncounters = ConcurrentHashMap.newKeySet();
@@ -78,6 +80,7 @@ public final class FishingEncounterListener implements Listener {
         this.surfaceYKey = new NamespacedKey(plugin, "encounter_surface_y");
         this.baseChance = Math.max(0.02d, Math.min(0.25d, plugin.getConfig().getDouble("encounter-chance", 0.12d)));
         this.chanceCap = Math.max(baseChance, Math.min(0.3d, plugin.getConfig().getDouble("encounter-chance-cap", 0.18d)));
+        this.minLevel = Math.max(0, plugin.getConfig().getInt("encounter-min-level", 5));
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickEncounters, 10L, 10L);
     }
 
@@ -94,6 +97,13 @@ public final class FishingEncounterListener implements Listener {
             return;
         }
         if (hasLive(player.getUniqueId()) || surfacing.contains(player.getUniqueId())) {
+            return;
+        }
+        if (FishingSkills.level(player) < minLevel) {
+            return;
+        }
+        de.aetherion.fishing.isle.FishIsle isle = plugin.isle();
+        if (isle != null && isle.inLesson(player)) {
             return;
         }
         double catchStat = catchStat(player);
@@ -117,7 +127,8 @@ public final class FishingEncounterListener implements Listener {
         UUID id = player.getUniqueId();
         surfacing.add(id);
         player.playSound(spot, Sound.ENTITY_DROWNED_AMBIENT_WATER, 0.8f, 0.7f);
-        ActionBarLane.show(player, "§3The line's still pulling… §8something heavier is coming up.");
+        ActionBarLane.show(player, Feed.t(player, "§3The line's still pulling… §8something heavier is coming up.",
+                "§3Die Leine zieht noch … §8etwas Schwereres kommt hoch."));
         for (long delay = 0L; delay < SURFACE_DELAY_TICKS; delay += 6L) {
             long at = delay;
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
@@ -181,7 +192,8 @@ public final class FishingEncounterListener implements Listener {
         killer.playSound(killer.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 1.5f);
         String credit = FishingSkills.credit(killer);
         ActionBarLane.show(killer, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
-                .deserialize("§b" + tier.displayName() + " sank. §7Something useful floated up."
+                .deserialize(Feed.t(killer, "§b" + tier.displayName() + " sank. §7Something useful floated up.",
+                        "§b" + tier.displayName() + " ist versunken. §7Etwas Nützliches treibt oben.")
                         + (credit == null ? "" : "  §8│  " + credit)));
     }
 
@@ -265,7 +277,8 @@ public final class FishingEncounterListener implements Listener {
         liveByPlayer.put(player.getUniqueId(), entity.getUniqueId());
         liveEncounters.add(entity.getUniqueId());
         aloneSince.remove(entity.getUniqueId());
-        ActionBarLane.show(player, "§bSomething angry took the bait. " + tier.coloredName() + "§b.");
+        ActionBarLane.show(player, Feed.t(player, "§bSomething angry took the bait. ", "§bEtwas Wütendes hat angebissen. ")
+                + tier.coloredName() + "§b.");
         player.playSound(player.getLocation(), Sound.ENTITY_DROWNED_AMBIENT, 0.7f, 0.85f);
         de.aetherion.core.api.Vfx.puff(spot.clone().add(0, 0.4, 0), Particle.SPLASH, 24, Math.max(0.35, 0.35), null);
         de.aetherion.core.api.Vfx.puff(spot, Particle.BUBBLE, 16, Math.max(0.25, 0.25), null);
@@ -324,7 +337,8 @@ public final class FishingEncounterListener implements Listener {
                 ItemStack diving = items.getCustomItem().fishing().randomDivingPiece();
                 if (diving != null) {
                     give(player, diving);
-                    ActionBarLane.show(player, "§bThe deep coughed up diving gear.");
+                    ActionBarLane.show(player, Feed.t(player, "§bThe deep coughed up diving gear.",
+                            "§bDie Tiefe hat Tauchausrüstung ausgespuckt."));
                 }
             }
         }

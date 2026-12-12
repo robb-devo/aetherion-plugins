@@ -5,11 +5,12 @@ import de.aetherion.core.api.HudStage;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudTop;
+import de.aetherion.fishing.Feed;
 import de.aetherion.fishing.FishingSkills;
 import de.aetherion.items.util.InventoryDrops;
 
 import net.kyori.adventure.bossbar.BossBar;
-import net.kyori.adventure.title.Title;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -18,21 +19,25 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.attribute.Attribute;
-import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.Material;
+import org.bukkit.entity.Display;
 import org.bukkit.entity.ElderGuardian;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
+import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -60,18 +65,22 @@ public final class LakeEvents implements Listener {
     private static final int RUN_TICKS = 20 * 120;
     private static final int MAW_TICKS = 20 * 180;
     public static final double RUN_WAIT = 0.35d;
+    /** turtle_scute model data of the Eldermaw's body ({@code lure_maw}, fish_props.py). */
+    static final int MAW_MODEL = 8525;
     private static final int RUN_XP = 2;
     private static final long RUN_COINS = 8L;
 
     public enum Kind {
-        SILVER_RUN("Silver Run", BossBar.Color.WHITE),
-        ELDERMAW("The Eldermaw", BossBar.Color.PURPLE);
+        SILVER_RUN("Silver Run", "Silberzug", BossBar.Color.WHITE),
+        ELDERMAW("The Eldermaw", "Der Eldermaw", BossBar.Color.PURPLE);
 
         final String display;
+        final String german;
         final BossBar.Color color;
 
-        Kind(String display, BossBar.Color color) {
+        Kind(String display, String german, BossBar.Color color) {
             this.display = display;
+            this.german = german;
             this.color = color;
         }
 
@@ -165,6 +174,22 @@ public final class LakeEvents implements Listener {
         return Math.max(0L, (nextAtMs - System.currentTimeMillis()) / 1000L);
     }
 
+    public String statusLine(boolean german) {
+        if (!german) {
+            return statusLine();
+        }
+        if (phase == Phase.IDLE) {
+            return "§7Nächstes Seeereignis in §f" + LakeText.clock(secondsUntilNext());
+        }
+        if (phase == Phase.TELEGRAPH) {
+            return "§e" + kind.display + " §8· §7die Glocken läuten…";
+        }
+        String left = LakeText.clock((total() - activeTicks) / 20L);
+        return kind == Kind.SILVER_RUN
+                ? "§fSilver Run §8· §b" + lakeTally + " §7gefangen §8· §fnoch " + left
+                : "§5The Eldermaw §8· §f" + mawWater + " §8· §d" + Math.max(0, hp) + "§7/§d" + hpMax + " §8· §fnoch " + left;
+    }
+
     public String statusLine() {
         if (phase == Phase.IDLE) {
             return "§7Next lake event in §f" + LakeText.clock(secondsUntilNext());
@@ -198,7 +223,7 @@ public final class LakeEvents implements Listener {
             tally.merge(player.getUniqueId(), 1, Integer::sum);
             FishingSkills.bonus(player, RUN_XP);
             FishingSkills.coins(player, RUN_COINS);
-            return "§fSilver Run §7+" + RUN_COINS;
+            return Feed.t(player, "§fSilver Run §7+" + RUN_COINS, "§fSilberzug §7+" + RUN_COINS);
         }
         if (breachTicks >= 0) {
             return null;
@@ -214,7 +239,8 @@ public final class LakeEvents implements Listener {
             if (hp > 0 && (hp * 4 / Math.max(1, hpMax)) != ((hp + heave) * 4 / Math.max(1, hpMax))) {
                 world.playSound(entity.getLocation(), Sound.ENTITY_ELDER_GUARDIAN_HURT, SoundCategory.HOSTILE, 2.5f, 0.6f);
                 for (Player visitor : LakeWorld.visitors()) {
-                    LakeText.bar(visitor, "§5The Eldermaw thrashes! §7Keep hauling.");
+                    LakeText.bar(visitor, Feed.t(visitor, "§5The Eldermaw thrashes! §7Keep hauling.",
+                            "§5Der Eldermaw tobt! §7Weiter ziehen."));
                 }
             }
         }
@@ -222,7 +248,7 @@ public final class LakeEvents implements Listener {
         if (hp <= 0) {
             breach();
         }
-        return "§5Heave §d+" + heave;
+        return Feed.t(player, "§5Heave §d+" + heave, "§5Zug §d+" + heave);
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -258,11 +284,17 @@ public final class LakeEvents implements Listener {
         breachTicks = -1;
         tally.clear();
         forgiven.clear();
-        String tease = next == Kind.SILVER_RUN
-                ? "§fThe water's going silver… §7a run is coming in."
-                : "§5The bells toll. §7Something vast is moving under §f" + mawWater + "§7…";
         for (Player visitor : LakeWorld.visitors()) {
-            visitor.sendMessage(tease);
+            if (next == Kind.SILVER_RUN) {
+                Feed.note(visitor, BarChrome.Icon.FISH, NamedTextColor.WHITE, Feed.TICKS,
+                        Feed.t(visitor, "§fThe water's going silver…", "§fDas Wasser wird silbern …"),
+                        Feed.t(visitor, "§7A run is coming in.", "§7Ein Schwarm zieht heran."));
+            } else {
+                Feed.note(visitor, BarChrome.Icon.WARN, NamedTextColor.LIGHT_PURPLE, Feed.TICKS,
+                        Feed.t(visitor, "§5The bells toll.", "§5Die Glocken läuten."),
+                        Feed.t(visitor, "§7Something vast is moving under §f" + mawWater + "§7…",
+                                "§7Etwas Riesiges bewegt sich unter §f" + mawWater + "§7 …"));
+            }
         }
         return "§a" + next.display + " §7starting.";
     }
@@ -287,14 +319,20 @@ public final class LakeEvents implements Listener {
             if (was == Kind.SILVER_RUN) {
                 for (Player visitor : LakeWorld.visitors()) {
                     Integer count = tally.get(visitor.getUniqueId());
-                    visitor.sendMessage("§fThe run has passed. §7The lake landed §b" + lakeTally + " §7fish"
-                            + (count == null ? "." : " — §f" + count + " §7of them yours."));
+                    Feed.note(visitor, BarChrome.Icon.FISH, NamedTextColor.WHITE, Feed.TICKS,
+                            Feed.t(visitor, "§fThe run has passed", "§fDer Silberzug ist vorbei"),
+                            Feed.t(visitor, "§7The lake landed §b" + lakeTally + " §7fish"
+                                            + (count == null ? "." : ", §f" + count + " §7of them yours."),
+                                    "§7Der See hat §b" + lakeTally + " §7Fische gelandet"
+                                            + (count == null ? "." : ", §f" + count + " §7davon deine.")));
                 }
             } else if (!hauled) {
                 for (Player visitor : LakeWorld.visitors()) {
                     Integer pulled = tally.get(visitor.getUniqueId());
-                    visitor.sendMessage("§5The Eldermaw dives. §7It'll be back." + (pulled == null ? ""
-                            : " §8(You heaved §f" + pulled + "§8.)"));
+                    Feed.note(visitor, BarChrome.Icon.FISH, NamedTextColor.LIGHT_PURPLE, Feed.TICKS,
+                            Feed.t(visitor, "§5The Eldermaw dives", "§5Der Eldermaw taucht ab"),
+                            Feed.t(visitor, "§7It'll be back." + (pulled == null ? "" : " §8You heaved §f" + pulled + "§8."),
+                                    "§7Er kommt wieder." + (pulled == null ? "" : " §8Du hast §f" + pulled + "§8 gezogen.")));
                     if (pulled != null) {
                         FishingSkills.bonus(visitor, 10);
                     }
@@ -353,7 +391,8 @@ public final class LakeEvents implements Listener {
         }
         if (kind == Kind.SILVER_RUN && activeTicks % 10 == 0) {
             for (Player visitor : visitors) {
-                visitor.spawnParticle(Particle.END_ROD, visitor.getLocation().add(0, 5, 0), 2, 7.0, 1.0, 7.0, 0.0);
+                de.aetherion.core.api.Vfx.motes(visitor.getLocation().add(0, 5, 0), de.aetherion.core.api.Vfx.PALE, 2, 7.0,
+                        new Vector(0.0d, -0.03d, 0.0d), 20);
             }
         }
     }
@@ -384,24 +423,22 @@ public final class LakeEvents implements Listener {
     private void activate() {
         phase = Phase.ACTIVE;
         activeTicks = 0;
-        String sub;
         if (kind == Kind.ELDERMAW) {
             int anglers = Math.max(1, LakeWorld.anglers().size());
             hpMax = Math.min(90, 10 + 8 * anglers);
             hp = hpMax;
             spawnMaw();
-            sub = "§7Every catch on the isle heaves its line §8· §fperfect ×2 §8· §fin " + mawWater + " +1";
-        } else {
-            sub = "§7Lake bites ×3 faster §8· §fone miss forgiven §8· §7+" + RUN_COINS + " coins a fish";
         }
         bar = BossBar.bossBar(LakeText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.FISH,
                 barTitle())), 1.0f, kind.color, BossBar.Overlay.NOTCHED_10);
         for (Player visitor : LakeWorld.visitors()) {
-            HudStage.title(visitor, Title.title(
-                    LakeText.legacy((kind == Kind.ELDERMAW ? "§5§l" : "§f§l") + kind.display),
-                    LakeText.legacy(sub),
-                    Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(2800), Duration.ofMillis(600))
-            ));
+            boolean german = de.aetherion.core.api.AetherServices.german(visitor);
+            String sub = kind == Kind.ELDERMAW
+                    ? (german ? "§7Jeder Fang auf der Insel zieht an seiner Leine §8· §fperfekt ×2 §8· §fin " + mawWater + " +1"
+                            : "§7Every catch on the isle heaves its line §8· §fperfect ×2 §8· §fin " + mawWater + " +1")
+                    : (german ? "§7Bisse ×3 schneller §8· §fein Fehler verziehen §8· §7+" + RUN_COINS + " Münzen je Fisch"
+                            : "§7Lake bites ×3 faster §8· §fone miss forgiven §8· §7+" + RUN_COINS + " coins a fish");
+            HudStage.burst(visitor, (kind == Kind.ELDERMAW ? "§5§l" : "§f§l") + (german ? kind.german : kind.display), sub);
             visitor.playSound(visitor.getLocation(), kind == Kind.ELDERMAW ? Sound.ENTITY_ELDER_GUARDIAN_CURSE
                     : Sound.ENTITY_DOLPHIN_PLAY, SoundCategory.AMBIENT, 0.8f, kind == Kind.ELDERMAW ? 0.7f : 1.2f);
         }
@@ -411,7 +448,7 @@ public final class LakeEvents implements Listener {
     private String barTitle() {
         long left = Math.max(0L, (total() - activeTicks) / 20L);
         if (kind == Kind.SILVER_RUN) {
-            return "§fSilver Run §8· §b" + lakeTally + " §7caught §8· §fbites ×3 §8· §7" + LakeText.clock(left);
+            return "§fSilver Run §8· §b" + lakeTally + " §8· §f×3 §8· §7" + LakeText.clock(left);
         }
         return "§5The Eldermaw §8· §f" + mawWater + " §8· §dhaul " + Math.max(0, hpMax - hp) + "§7/§d" + hpMax
                 + " §8· §7" + LakeText.clock(left);
@@ -474,11 +511,22 @@ public final class LakeEvents implements Listener {
         Location center = circuit.center();
         Location at = center.clone().add(Math.cos(theta) * circuit.radius(), 0.0d, Math.sin(theta) * circuit.radius());
         at.setY(swimY());
-        // Face along the circle: heading (−sin θ, cos θ) is yaw θ in Minecraft's convention.
-        at.setYaw((float) Math.toDegrees(theta));
+        // Swim along the circle: heading (−sin θ, cos θ) is yaw θ in Minecraft's convention; the body's model
+        // looks the other way inside an item display, hence +180.
+        at.setYaw((float) Math.toDegrees(theta) + 180.0f);
         return at;
     }
 
+    /** The body's scale: the lure fish model is three quarters of a block long. */
+    private float mawScale() {
+        return (float) Math.max(2.0d, isle.plugin().getConfig().getDouble("lake-events.eldermaw.scale", 9.0d));
+    }
+
+    /**
+     * Its own body: the pack's {@code lure_maw} fish (TURTLE_SCUTE, model data {@link #MAW_MODEL}) as one big item
+     * display, no glow, no mob. The fish model's nose is +z and an item display turns its model half round, so the
+     * entity's yaw is the heading plus 180.
+     */
     private void spawnMaw() {
         World world = circuit.center().getWorld();
         Location center = circuit.center();
@@ -487,27 +535,30 @@ public final class LakeEvents implements Listener {
         }
         angle = ThreadLocalRandom.current().nextDouble(Math.PI * 2.0d);
         Location at = mawAt(angle);
-        ElderGuardian guardian = world.spawn(at, ElderGuardian.class, CreatureSpawnEvent.SpawnReason.CUSTOM, spawned -> {
+        ItemStack body = new ItemStack(Material.TURTLE_SCUTE);
+        ItemMeta meta = body.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(MAW_MODEL);
+            body.setItemMeta(meta);
+        }
+        float scale = mawScale();
+        ItemDisplay display = world.spawn(at, ItemDisplay.class, spawned -> {
             spawned.setPersistent(false);
-            spawned.setRemoveWhenFarAway(false);
-            spawned.setAI(false);
             spawned.setInvulnerable(true);
             spawned.setGravity(false);
-            spawned.setGlowing(true);
-            spawned.setCollidable(false);
-            spawned.customName(LakeText.legacy("§5§lThe Eldermaw"));
-            spawned.setCustomNameVisible(false);
+            spawned.setSilent(true);
+            spawned.setGlowing(false);
+            spawned.setItemStack(body);
+            spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
+            spawned.setBillboard(Display.Billboard.FIXED);
+            spawned.setTeleportDuration(2);
+            spawned.setViewRange(3.0f);
+            spawned.setTransformation(new Transformation(new Vector3f(0f, 0f, 0f), new AxisAngle4f(0f, 0f, 1f, 0f),
+                    new Vector3f(scale, scale, scale), new AxisAngle4f(0f, 0f, 1f, 0f)));
             spawned.getPersistentDataContainer().set(mawKey, PersistentDataType.BYTE, (byte) 1);
             spawned.getPersistentDataContainer().set(AetherKeys.FISHING_ENCOUNTER, PersistentDataType.BYTE, (byte) 1);
-            try {
-                AttributeInstance scale = spawned.getAttribute(Attribute.GENERIC_SCALE);
-                if (scale != null) {
-                    scale.setBaseValue(1.6d);
-                }
-            } catch (NoSuchFieldError | IllegalArgumentException ignored) {
-            }
         });
-        maw = guardian.getUniqueId();
+        maw = display.getUniqueId();
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 3, 0), Particle.SPLASH, 60, Math.max(2.5, 2.5), null);
         world.playSound(at, Sound.ENTITY_ELDER_GUARDIAN_AMBIENT, SoundCategory.HOSTILE, 3.0f, 0.5f);
     }
@@ -529,6 +580,8 @@ public final class LakeEvents implements Listener {
         }
         if (breachTicks >= 0) {
             Location up = entity.getLocation().add(0, breachTicks < 12 ? 0.45 : -0.35, 0);
+            // Nose up while it rises, down as it falls back in (the turned-round model takes the pitch the other way).
+            up.setPitch(breachTicks < 12 ? Math.min(35.0f, breachTicks * 4.0f) : -Math.min(25.0f, (breachTicks - 12) * 3.0f));
             entity.teleport(up);
             if (breachTicks == 10) {
                 World world = entity.getWorld();
@@ -542,7 +595,8 @@ public final class LakeEvents implements Listener {
         Location next = mawAt(angle);
         double bob = Math.sin(activeTicks / 30.0d);
         if (bob > 0.85d) {
-            next.add(0, 1.4d * (bob - 0.85d) / 0.15d, 0);
+            // The back breaks the surface for a moment.
+            next.add(0, 2.4d * (bob - 0.85d) / 0.15d, 0);
             if (activeTicks % 8 == 0) {
                 de.aetherion.core.api.Vfx.puff(next.clone().add(0, 2.4, 0), Particle.SPLASH, 20, Math.max(1.4, 1.4), null);
             }
@@ -559,7 +613,7 @@ public final class LakeEvents implements Listener {
         if (bar != null) {
             bar.progress(0.0f);
             bar.name(LakeText.legacy(BarChrome.legacy(BarChrome.Family.EVENT, BarChrome.Icon.FISH,
-                    "§5§lThe Eldermaw breaches!")));
+                    "§5§lThe Eldermaw §8· §d" + hpMax + "§7/§d" + hpMax)));
         }
         List<Map.Entry<UUID, Integer>> pulls = new ArrayList<>(tally.entrySet());
         pulls.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
@@ -581,18 +635,24 @@ public final class LakeEvents implements Listener {
             if (best) {
                 InventoryDrops.give(player, isle.trophies().scale());
             }
-            player.sendMessage("§5✦ The Eldermaw is hauled up! §7You heaved §f" + pulled + "§7 · §6+" + LakeText.coins(coins)
-                    + " coins §8· §a+" + xp + " Fishing EXP" + (best ? " §8· §5Eldermaw Scale §7(strongest arm)" : ""));
+            boolean german = de.aetherion.core.api.AetherServices.german(player);
+            Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.LIGHT_PURPLE, Feed.LONG_TICKS,
+                    german ? "§5✦ Der Eldermaw ist oben!" : "§5✦ The Eldermaw is hauled up!",
+                    (german ? "§7Du hast §f" + pulled + "§7 gezogen §8· §6+" + LakeText.coins(coins) + " Münzen"
+                            : "§7You heaved §f" + pulled + " §8· §6+" + LakeText.coins(coins) + " coins")
+                            + " §8· §a+" + xp + " Fishing EXP",
+                    best ? (german ? "§5Eldermaw-Schuppe §7(stärkster Arm)" : "§5Eldermaw Scale §7(strongest arm)") : "");
         }
         for (Player visitor : LakeWorld.visitors()) {
-            HudStage.title(visitor, Title.title(
-                    LakeText.legacy("§5§lHAULED"),
-                    LakeText.legacy("§7The whole lake pulled the Eldermaw up"),
-                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(2400), Duration.ofMillis(700))
-            ));
+            boolean german = de.aetherion.core.api.AetherServices.german(visitor);
+            HudStage.burst(visitor, german ? "§5§lGEZOGEN" : "§5§lHAULED",
+                    german ? "§7Der ganze See hat den Eldermaw hochgezogen" : "§7The whole lake pulled the Eldermaw up");
             visitor.playSound(visitor.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.9f, 0.8f);
             if (!tally.containsKey(visitor.getUniqueId())) {
-                visitor.sendMessage("§7The Eldermaw was hauled up. §8Land a fish during the next one to share the haul.");
+                Feed.note(visitor, BarChrome.Icon.FISH, NamedTextColor.LIGHT_PURPLE, Feed.TICKS,
+                        german ? "§5Der Eldermaw ist oben" : "§5The Eldermaw was hauled up",
+                        german ? "§7Fang beim nächsten Mal einen Fisch, dann teilst du die Beute."
+                                : "§7Land a fish during the next one to share the haul.");
             }
         }
     }
@@ -612,7 +672,8 @@ public final class LakeEvents implements Listener {
 
     private void purgeMaw() {
         for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : world.getEntitiesByClass(ElderGuardian.class)) {
+            // Older builds swam a vanilla Elder Guardian: clear both kinds.
+            for (Entity entity : world.getEntitiesByClasses(ItemDisplay.class, ElderGuardian.class)) {
                 if (entity.getPersistentDataContainer().has(mawKey, PersistentDataType.BYTE)) {
                     entity.remove();
                 }
@@ -627,13 +688,6 @@ public final class LakeEvents implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onDamage(EntityDamageEvent event) {
-        if (isMaw(event.getEntity())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST)
-    public void onTarget(EntityTargetEvent event) {
         if (isMaw(event.getEntity())) {
             event.setCancelled(true);
         }

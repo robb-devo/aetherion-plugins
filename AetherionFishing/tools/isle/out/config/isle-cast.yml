@@ -1,0 +1,9 @@
+# NPC presets: each stands on a way, twelve blocks or more from the next (check.py).
+isle-cast:
+  presets:
+    harbourmaster: {world: world, x: -396.5, y: 90.0, z: -828.5, yaw: -90.0}
+    bait: {world: world, x: -419.5, y: 90.0, z: -851.5, yaw: -90.0}
+    taxidermist: {world: world, x: -362.5, y: 90.0, z: -828.5, yaw: 90.0}
+    lakewatcher: {world: world, x: -415.5, y: 90.0, z: -867.5, yaw: 180.0}
+    pier_warden: {world: world, x: -366.5, y: 90.0, z: -866.5, yaw: 180.0}
+    smoker: {world: world, x: -363.5, y: 90.0, z: -851.5, yaw: 90.0}

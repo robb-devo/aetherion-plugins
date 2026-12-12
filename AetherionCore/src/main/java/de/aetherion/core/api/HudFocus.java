@@ -75,15 +75,16 @@ public final class HudFocus {
      * @param cells    a timing track of this many cells (0 = a plain bar)
      * @param marker   the moving marker's cell on a track, negative for none
      * @param time     0..1 time left, drawn as a thin strip under the bar; negative for none
+     * @param markerIcon a small icon drawn as the marker (null = the lit tick)
      */
     public record Focus(String owner, int priority, BarChrome.Icon icon, String label, float fill, Tint tint,
                         int notches, int cells, int zoneFrom, int zoneSize, int bestFrom, int bestSize, int marker,
-                        Tint markerTint, float time, Tint timeTint) {
+                        Tint markerTint, float time, Tint timeTint, BarChrome.Icon markerIcon) {
 
         /** A filling bar ({@code fill} 0..1). */
         public static Focus bar(String owner, BarChrome.Icon icon, String label, double fill, Tint tint) {
             return new Focus(owner, 0, icon, label, clamp(fill), tint == null ? Tint.CALM : tint, 0, 0, 0, 0, 0, 0,
-                    -1, null, -1f, null);
+                    -1, null, -1f, null, null);
         }
 
         /** A timing track: {@code cells} cells, a window of {@code zoneSize} from {@code zoneFrom}, a marker. */
@@ -91,35 +92,41 @@ public final class HudFocus {
                                   int marker, Tint tint) {
             int n = Math.max(1, cells);
             return new Focus(owner, 0, icon, label, -1f, tint == null ? Tint.CALM : tint, 0, n,
-                    Math.max(0, Math.min(n, zoneFrom)), Math.max(0, zoneSize), 0, 0, marker, null, -1f, null);
+                    Math.max(0, Math.min(n, zoneFrom)), Math.max(0, zoneSize), 0, 0, marker, null, -1f, null, null);
         }
 
         /** The sweet spot inside the window (brighter). */
         public Focus best(int from, int size) {
             return new Focus(owner, priority, icon, label, fill, tint, notches, cells, zoneFrom, zoneSize,
-                    Math.max(0, from), Math.max(0, size), marker, markerTint, time, timeTint);
+                    Math.max(0, from), Math.max(0, size), marker, markerTint, time, timeTint, markerIcon);
         }
 
         /** Time left, 0..1, as a thin strip under the bar. */
         public Focus time(double left, Tint tint) {
             return new Focus(owner, priority, icon, label, fill, this.tint, notches, cells, zoneFrom, zoneSize, bestFrom,
-                    bestSize, marker, markerTint, clamp(left), tint == null ? this.tint : tint);
+                    bestSize, marker, markerTint, clamp(left), tint == null ? this.tint : tint, markerIcon);
         }
 
         public Focus notches(int count) {
             return new Focus(owner, priority, icon, label, fill, tint, Math.max(0, Math.min(40, count)), cells, zoneFrom,
-                    zoneSize, bestFrom, bestSize, marker, markerTint, time, timeTint);
+                    zoneSize, bestFrom, bestSize, marker, markerTint, time, timeTint, markerIcon);
         }
 
         /** The marker's own colour (default: white, or the tint while it is in the window). */
         public Focus marker(Tint tint) {
             return new Focus(owner, priority, icon, label, fill, this.tint, notches, cells, zoneFrom, zoneSize, bestFrom,
-                    bestSize, marker, tint, time, timeTint);
+                    bestSize, marker, tint, time, timeTint, markerIcon);
+        }
+
+        /** Draw the marker as this small icon riding the track (the fish on the line) instead of the lit tick. */
+        public Focus markerIcon(BarChrome.Icon icon) {
+            return new Focus(owner, priority, this.icon, label, fill, tint, notches, cells,
+                    zoneFrom, zoneSize, bestFrom, bestSize, marker, markerTint, time, timeTint, icon);
         }
 
         public Focus priority(int value) {
             return new Focus(owner, value, icon, label, fill, tint, notches, cells, zoneFrom, zoneSize, bestFrom,
-                    bestSize, marker, markerTint, time, timeTint);
+                    bestSize, marker, markerTint, time, timeTint, markerIcon);
         }
 
         public boolean track() {

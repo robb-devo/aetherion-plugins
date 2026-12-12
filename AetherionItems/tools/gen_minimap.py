@@ -8,6 +8,7 @@ player's view like the compass did. The compass ring is drawn over the tiles and
 
     python gen_minimap.py --isle <dir>      <dir> = the output of AetherionMining/tools/isle/pillar.py (dump/, isle.json)
     python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
+    python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
@@ -336,6 +337,42 @@ def farm_sheets(farm_dir):
              'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
 
 
+def fish_sheets(fish_dir):
+    """The Fishing Isle (Skywater, AetherionFishing/tools/isle/isle.py): one sheet from above for the whole crater,
+    the lake a touch darker than the harbour town on its rim. Proven by the slime of the pad home, the landing's
+    ground and the Wishing Fountain."""
+    dump = Dump(os.path.join(fish_dir, 'dump'))
+    isle = json.load(open(os.path.join(fish_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.sx % BLOCKS == 0 and dump.sz % BLOCKS == 0, 'the dump must be whole tiles'
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    marks = dump.meta['marks']
+    probes = []
+    pad = marks.get('return_pad')
+    if pad and 'box' in pad:
+        x1, y1, z1, x2, y2, z2 = pad['box']
+        state = dump.block((x1 + x2) // 2, y1, (z1 + z2) // 2).split('[')[0]
+        if state == 'minecraft:slime_block':
+            probes.append({'x': (x1 + x2) // 2, 'y': y1, 'z': (z1 + z2) // 2, 'block': state})
+    for name in ('landing', 'wishing_fountain'):
+        if name in marks:
+            m = marks[name]
+            for dy in (1, 2, 3):
+                state = dump.block(m['x'], m['y'] - dy, m['z'])
+                short = state.split('[')[0]
+                if short.replace('minecraft:', '') not in AIRY | THIN:
+                    probes.append({'x': m['x'], 'y': m['y'] - dy, 'z': m['z'], 'block': short})
+                    break
+    rim = isle['landing'][1] + 6
+    rgb, alpha = sheet_top(dump, isle['min_y'] - 6, rim)
+    col, on = downscale(rgb, alpha)
+    col = ink_edges(col, on)
+    px = to_image(col, on)
+    mask = pin_tiles(px)
+    # from under the hanging pool up: nothing else lies in the isle's box after the graft
+    return [{'id': 'fish_top', 'world': 'world', 'x0': dump.x0, 'z0': dump.z0, 'yMin': isle['min_y'] - 16, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -392,12 +429,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--isle')
     ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
+    ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--preview')
     args = ap.parse_args()
     if args.isle:
         write(isle_sheets(args.isle), 'mine_', args.preview)
     if args.farm:
         write(farm_sheets(args.farm), 'farm_', args.preview)
+    if args.fish:
+        write(fish_sheets(args.fish), 'fish_', args.preview)
 
 
 if __name__ == '__main__':

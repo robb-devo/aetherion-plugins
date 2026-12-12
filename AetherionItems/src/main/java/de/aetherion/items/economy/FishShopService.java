@@ -50,14 +50,11 @@ public final class FishShopService implements Listener {
         if (player == null) {
             return;
         }
-        Inventory inventory = Bukkit.createInventory(new Holder(), 27, TITLE);
+        Inventory inventory = Bukkit.createInventory(new Holder(), 27, t(player, TITLE, "§8Fischhändler"));
         fill(inventory);
-        stock(inventory);
-        inventory.setItem(INFO_SLOT, button(Material.LEATHER_CHESTPLATE, "§bDock Stock",
-                "§7T1 fishing kit — rod and armor.",
-                "§7No fish. Catch your own.",
-                "§7Balance: §e" + format(coins.get(player)) + " coins"));
-        inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, "§cClose"));
+        stock(inventory, player);
+        inventory.setItem(INFO_SLOT, info(player));
+        inventory.setItem(CLOSE_SLOT, button(Material.BARRIER, t(player, "§cClose", "§cSchließen")));
         ChromePage.open(player, inventory, ChromePage.Theme.FISH);
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.55f, 1.15f);
     }
@@ -88,18 +85,28 @@ public final class FishShopService implements Listener {
             return;
         }
         if (!coins.take(player, offer.price)) {
-            player.sendMessage("§cNeed §f" + format(offer.price) + " coins§c.");
+            de.aetherion.core.api.ActionBarLane.show(player, t(player, "§cNeed §f" + format(offer.price) + " coins§c.",
+                    "§cDu brauchst §f" + format(offer.price) + " Münzen§c."));
             return;
         }
         ItemStack bought = offer.create.get();
         de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(bought).values());
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.7f, 1.2f);
-        Spoken.line(player, "§bFishmonger §8» §7" + offer.label + " §8· §c-" + format(offer.price) + " coins");
-        stock(top);
-        top.setItem(INFO_SLOT, button(Material.LEATHER_CHESTPLATE, "§bDock Stock",
-                "§7T1 fishing kit — rod and armor.",
-                "§7No fish. Catch your own.",
-                "§7Balance: §e" + format(coins.get(player)) + " coins"));
+        Spoken.line(player, t(player, "§bFishmonger", "§bFischhändler") + " §8» §7" + offer.label + " §8· §c-" + format(offer.price)
+                + t(player, " coins", " Münzen"));
+        stock(top, player);
+        top.setItem(INFO_SLOT, info(player));
+    }
+
+    private ItemStack info(Player player) {
+        return button(Material.LEATHER_CHESTPLATE, t(player, "§bDock Stock", "§bHafenstand"),
+                t(player, "§7T1 fishing kit: rod and armour.", "§7T1-Angelausrüstung: Angel und Rüstung."),
+                t(player, "§7No fish. Catch your own.", "§7Keine Fische. Fang deine eigenen."),
+                t(player, "§7Balance: §e", "§7Guthaben: §e") + format(coins.get(player)) + t(player, " coins", " Münzen"));
+    }
+
+    private static String t(Player player, String en, String german) {
+        return de.aetherion.core.api.AetherServices.german(player) ? german : en;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -109,13 +116,13 @@ public final class FishShopService implements Listener {
         }
     }
 
-    private void stock(Inventory inventory) {
+    private void stock(Inventory inventory, Player player) {
         Offer[] offers = offers();
         for (int i = 0; i < BUY_SLOTS.length; i++) {
             if (i >= offers.length) {
                 break;
             }
-            inventory.setItem(BUY_SLOTS[i], shopIcon(offers[i]));
+            inventory.setItem(BUY_SLOTS[i], shopIcon(offers[i], player));
         }
     }
 
@@ -139,14 +146,14 @@ public final class FishShopService implements Listener {
         return null;
     }
 
-    private ItemStack shopIcon(Offer offer) {
+    private ItemStack shopIcon(Offer offer, Player player) {
         ItemStack item = offer.create.get();
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
             List<String> lore = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
             lore.add("");
-            lore.add("§eBuy §8· §6" + format(offer.price) + " coins");
-            lore.add("§8Dock stall · T1 fishing kit.");
+            lore.add(t(player, "§eBuy §8· §6" + format(offer.price) + " coins", "§eKaufen §8· §6" + format(offer.price) + " Münzen"));
+            lore.add(t(player, "§8Dock stall · T1 fishing kit.", "§8Hafenstand · T1-Angelausrüstung."));
             meta.setLore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
             meta.getPersistentDataContainer().set(ItemKeys.fishShop(), PersistentDataType.STRING, offer.id);
@@ -194,7 +201,7 @@ public final class FishShopService implements Listener {
     public static void openFor(Player player) {
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin == null || plugin.getFishShop() == null) {
-            player.sendMessage("§cFish shop is offline.");
+            de.aetherion.core.api.ActionBarLane.show(player, t(player, "§cFish shop is offline.", "§cDer Fischstand ist gerade zu."));
             return;
         }
         plugin.getFishShop().open(player);

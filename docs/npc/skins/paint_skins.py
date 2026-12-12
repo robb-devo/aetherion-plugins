@@ -1409,6 +1409,20 @@ CAST = {
                       torso=dict(shirt="5a6a5a", over="coat", over_color="4a5a4a", coat_tail=5, scarf="8a7a5a",
                                  strap="4a3a2a", coat_cuff="3a4a3a"),
                       legs=dict(pants="3a3a32", boots="2a2a22", boot_h=6)),
+    # Brannoc Vell, Pier Warden: navy cap, full brown beard, navy coat with pale buttons, a rope coil on a strap.
+    "lake_warden": dict(skin="warm", eyes="blue", hair="5a3a22", hair_style="short", beard="full",
+                        beard_color="5a3a22", frown=True, mouth="flat",
+                        hat=dict(kind="cap", color="2a3a5a", rows=2),
+                        torso=dict(shirt="d8d0c0", over="coat", over_color="2a3a6a", buttons="c8c8d0",
+                                   belt="3a2a1e", belt_row=8, strap="8a7a4a", coat_cuff="1e2a4a"),
+                        legs=dict(pants="2a2a32", boots="1a1a1e", boot_h=6)),
+    # Hesk Tarrow, Smoke House: rust kerchief, stubble, rolled sleeves, sooty leather apron, smoke-dark gloves.
+    "lake_smoker": dict(skin="tan", eyes="brown", hair="1e1612", hair_style="crop", beard="stubble",
+                        beard_color="2a1e16", mouth="grin",
+                        hat=dict(kind="bandana", color="a84a22", rows=2, dot="e0b070"),
+                        torso=dict(shirt="c8b89a", sleeve="c8b89a", sleeve_len=5, over="apron", over_color="3a2e26",
+                                   apron_top=3, stains="1a1612", gloves="4a3a2e"),
+                        legs=dict(pants="4a3a2a", boots="2a1e16", boot_h=4)),
 
     # Dungeons (AetherionDungeons)
     # Dungeon Scribe: grey crop, spectacles, quill, ink-stained long coat, satchel strap.
@@ -1501,6 +1515,7 @@ MODULE_OUT = {
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "farm_miller": _FARMING, "farm_cellar": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
+    "lake_warden": _FISHING, "lake_smoker": _FISHING,
     "dungeon_scribe": _DUNGEONS, "dungeon_keeper": _DUNGEONS, "dungeon_gate_warden": _DUNGEONS,
     "beta_courier": _BETA,
     "hub_modpack": _PIT, "hub_shop": _PIT,

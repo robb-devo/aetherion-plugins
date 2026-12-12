@@ -718,7 +718,24 @@ final class HudSlots {
             int markerTint = focus.markerTint() != null ? tint(focus.markerTint())
                     : focus.tint() == HudFocus.Tint.HOT ? PanelPalette.FOCUS_HOT
                     : focus.tint() == HudFocus.Tint.GOOD ? PanelPalette.CD_READY : PanelPalette.WHITE;
-            pen.at(mx).marker(PanelPalette.focus(y - 1, markerTint));
+            BarChrome.Icon rider = markerIcon(focus);
+            if (rider != null) {
+                // the fish on the line: the lit tick says where exactly, the small icon rides on it
+                int s = rider.size();
+                int tint = focus.markerTint() != null ? markerTint : PanelPalette.WHITE;
+                pen.at(mx).marker(PanelPalette.focus(y - 1, markerTint));
+                pen.at((left + right) / 2 - s / 2).tiny(rider, PanelPalette.focus(y + 1 + (9 - s) / 2, tint));
+            } else {
+                pen.at(mx).marker(PanelPalette.focus(y - 1, markerTint));
+            }
+        }
+    }
+
+    private static BarChrome.Icon markerIcon(HudFocus.Focus focus) {
+        try {
+            return focus.markerIcon();
+        } catch (LinkageError older) {
+            return null;
         }
     }
 
