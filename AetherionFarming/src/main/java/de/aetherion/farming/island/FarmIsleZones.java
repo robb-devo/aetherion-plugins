@@ -102,8 +102,10 @@ public final class FarmIsleZones {
             double maxZ = sec.getDouble("max-z");
             double x = at.getX();
             double z = at.getZ();
+            // min-y (Brightwater Steps): the mainland under the isle is not on it
             return x >= Math.min(minX, maxX) && x <= Math.max(minX, maxX)
-                    && z >= Math.min(minZ, maxZ) && z <= Math.max(minZ, maxZ);
+                    && z >= Math.min(minZ, maxZ) && z <= Math.max(minZ, maxZ)
+                    && at.getY() >= sec.getDouble("min-y", -4096.0d);
         }
         double x = sec.getDouble("x", -300.0d);
         double z = sec.getDouble("z", 500.0d);
