@@ -12779,6 +12779,62 @@
     [
       8510,
       "aetherion:item/world/lure_silver"
+    ],
+    [
+      8511,
+      "aetherion:item/world/harbour_lamp"
+    ],
+    [
+      8512,
+      "aetherion:item/world/harbour_lamp_hang"
+    ],
+    [
+      8513,
+      "aetherion:item/world/harbour_lamp_stand"
+    ],
+    [
+      8514,
+      "aetherion:item/world/pier_gate"
+    ],
+    [
+      8515,
+      "aetherion:item/world/pier_gate_open"
+    ],
+    [
+      8516,
+      "aetherion:item/world/buoy"
+    ],
+    [
+      8517,
+      "aetherion:item/world/net_rack"
+    ],
+    [
+      8518,
+      "aetherion:item/world/eel_trap"
+    ],
+    [
+      8519,
+      "aetherion:item/world/smoke_rack"
+    ],
+    [
+      8520,
+      "aetherion:item/world/trophy_board"
+    ],
+    [
+      8521,
+      "aetherion:item/world/harbour_bench"
+    ],
+    [
+      8522,
+      "aetherion:item/world/bait_barrel"
+    ],
+    [
+      8523,
+      "aetherion:item/world/harbour_bell"
+    ],
+    [
+      8524,
+      "aetherion:item/world/lighthouse_lamp"
     ]
   ],
   "white_stained_glass_pane": [

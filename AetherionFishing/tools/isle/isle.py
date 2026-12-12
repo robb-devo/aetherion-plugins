@@ -475,7 +475,7 @@ def gate(w, g, water, at, toward, box):
     dx, dz = toward
     yaw = fk.YAW["south" if dz > 0 else "north"] if abs(dz) >= abs(dx) else fk.YAW["east" if dx > 0 else "west"]
     y = QUAY + 1 if at in g.deck else g.h(x, z) + 1
-    fk.prop(w, "pier_gate", x + 0.5, y, z + 0.5, yaw=yaw)
+    fk.prop(w, "pier_gate", x + 0.5, y, z + 0.5, yaw=yaw, scale=1.5)
     wt = next(t for t in WATERS if t["id"] == water)
     w.mark("gate_" + water, x, y, z, water=water, level=wt["level"], yaw=yaw, box=[int(v) for v in box])
     g.gates.append(dict(water=water, x=x, z=z, y=y, level=wt["level"], across=[int(abs(dz) >= abs(dx)), int(abs(dz) < abs(dx))]))
@@ -635,7 +635,7 @@ def town(w, g):
     for y in (base, base + 1):
         w.set(lx - 3, y, lz, "air")
     w.set(lx, base + 24, lz, "dark_prismarine")
-    fk.prop(w, "lighthouse_lamp", lx + 0.5, base + 21, lz + 0.5, light=15)
+    fk.prop(w, "lighthouse_lamp", lx + 0.5, base + 20, lz + 0.5, scale=2.0, light=15)
     w.mark("lighthouse", lx - 5, base, lz)
     g.use[lz - 6 - Z0:lz + 7 - Z0, lx - 6 - X0:lx + 7 - X0] = SITE
     # people: the four of the lake and the two new ones, each on free ground on a way

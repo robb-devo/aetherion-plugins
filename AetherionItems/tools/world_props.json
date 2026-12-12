@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "bait_barrel": {
+  "cmd": 8522,
+  "foot": 0,
+  "lights": []
+ },
  "bee_skep": {
   "cmd": 8493,
   "foot": 0,
@@ -100,6 +105,11 @@
    11.0
   ]
  },
+ "buoy": {
+  "cmd": 8516,
+  "foot": 0,
+  "lights": []
+ },
  "cart": {
   "cmd": 8412,
   "foot": 0,
@@ -122,6 +132,11 @@
  },
  "creels": {
   "cmd": 8437,
+  "foot": 0,
+  "lights": []
+ },
+ "eel_trap": {
+  "cmd": 8518,
   "foot": 0,
   "lights": []
  },
@@ -223,6 +238,49 @@
   "foot": 0,
   "lights": []
  },
+ "harbour_bell": {
+  "cmd": 8523,
+  "foot": 0,
+  "lights": []
+ },
+ "harbour_bench": {
+  "cmd": 8521,
+  "foot": 0,
+  "lights": []
+ },
+ "harbour_lamp": {
+  "cmd": 8511,
+  "foot": -16,
+  "lights": [
+   [
+    19.8,
+    17.4,
+    8.0
+   ]
+  ]
+ },
+ "harbour_lamp_hang": {
+  "cmd": 8512,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    6.8,
+    8.0
+   ]
+  ]
+ },
+ "harbour_lamp_stand": {
+  "cmd": 8513,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    3.4,
+    8.0
+   ]
+  ]
+ },
  "hay_bale": {
   "cmd": 8489,
   "foot": 0,
@@ -314,6 +372,17 @@
   "foot": 0,
   "lights": []
  },
+ "lighthouse_lamp": {
+  "cmd": 8524,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    10.0,
+    8.0
+   ]
+  ]
+ },
  "lost_helmet": {
   "cmd": 8480,
   "foot": 0,
@@ -399,8 +468,23 @@
   "foot": -16,
   "lights": []
  },
+ "net_rack": {
+  "cmd": 8517,
+  "foot": 0,
+  "lights": []
+ },
  "ore_bin": {
   "cmd": 8414,
+  "foot": 0,
+  "lights": []
+ },
+ "pier_gate": {
+  "cmd": 8514,
+  "foot": 0,
+  "lights": []
+ },
+ "pier_gate_open": {
+  "cmd": 8515,
   "foot": 0,
   "lights": []
  },
@@ -525,6 +609,11 @@
   "foot": 0,
   "lights": []
  },
+ "smoke_rack": {
+  "cmd": 8519,
+  "foot": 0,
+  "lights": []
+ },
  "station_bell": {
   "cmd": 8453,
   "foot": 0,
@@ -550,6 +639,11 @@
     5.4
    ]
   ]
+ },
+ "trophy_board": {
+  "cmd": 8520,
+  "foot": 0,
+  "lights": []
  },
  "water_wheel": {
   "cmd": 8485,

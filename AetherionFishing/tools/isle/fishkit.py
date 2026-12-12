@@ -146,3 +146,12 @@ def standins(w):
         elif kind == "signpost":
             put(x, y, z, "spruce_fence")
             put(x, y + 1, z, "spruce_fence")
+
+
+decor.SEATS.setdefault("harbour_bench", decor.SEATS["mine_bench"])     # two sit on the quay's bench
+# the harbour lamp has the farm lamp's size and reach: it takes that lamp's entries in the toolkit's tables
+for _table in list(vars(decor).values()):
+    if isinstance(_table, dict) and "farm_lamp" in _table and "harbour_lamp" not in _table:
+        _table["harbour_lamp"] = _table["farm_lamp"]
+if "harbour_lamp" not in decor.ARMED:
+    decor.ARMED = tuple(decor.ARMED) + ("harbour_lamp",)
