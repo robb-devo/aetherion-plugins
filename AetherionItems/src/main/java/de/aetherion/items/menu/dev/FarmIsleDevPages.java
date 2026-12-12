@@ -103,7 +103,7 @@ final class FarmIsleDevPages {
     }
 
     private void drawSpots(Inventory inventory) {
-        inventory.setItem(4, button(Material.COMPASS, "§eEldervale Teleports", "page:FARM_ISLE_SPOTS",
+        inventory.setItem(4, button(Material.COMPASS, "§eFarming Isle Teleports", "page:FARM_ISLE_SPOTS",
                 "§7NPC spots use the placed NPC, else its preset.", "§7Plots land on the surface at the centre."));
         Map<String, Location> spots = spots();
         int index = 0;
@@ -122,7 +122,7 @@ final class FarmIsleDevPages {
     }
 
     private void drawNpcs(Inventory inventory) {
-        inventory.setItem(4, button(Material.VILLAGER_SPAWN_EGG, "§dEldervale Cast", "page:FARM_ISLE_NPCS",
+        inventory.setItem(4, button(Material.VILLAGER_SPAWN_EGG, "§dFarming Isle Cast", "page:FARM_ISLE_NPCS",
                 "§eLeft §7give anchor  §eRight §7place at preset",
                 "§eShift-left §7teleport there  §eShift-right §7remove",
                 "§8Villagers respawn with their chunk — no dupes."));
@@ -201,6 +201,10 @@ final class FarmIsleDevPages {
                 "§7Your own Farming data only.", "§8Profile wipe asks first."));
         inventory.setItem(10, button(Material.GOLD_NUGGET, "§6All Prize Crops", PREFIX + "give:prizes",
                 "§7One of each crop, hefty weight."));
+        inventory.setItem(12, button(Material.OAK_FENCE_GATE, "§aOpen All Terrace Sluices", PREFIX + "terraces:open",
+                "§7Brightwater Steps: every sluice open for you.", "§8Farming levels still count."));
+        inventory.setItem(13, button(Material.IRON_BARS, "§7Shut All Terrace Sluices", PREFIX + "terraces:shut",
+                "§7Walk the gates again from the start."));
 
         inventory.setItem(28, button(Material.WRITABLE_BOOK, "§bMastery → 0", PREFIX + "mastery:0"));
         inventory.setItem(29, button(Material.WRITABLE_BOOK, "§bMastery → III", PREFIX + "mastery:3"));

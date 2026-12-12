@@ -12,11 +12,11 @@ bird-scare:
       x: -211.5
       z: 183.5
       radius: 90
-    # Eldervale Farming Island (pasted into world — landing ~-303/483)
+    # the Farming Isle (Brightwater Steps), the whole isle
     - world: world
-      x: -300.0
-      z: 500.0
-      radius: 220
+      x: -300.5
+      z: 617.5
+      radius: 158
   farm-zone:
     enabled: true
     world: world
@@ -29,14 +29,16 @@ bird-scare:
   farm-island:
     enabled: true
 
-# Soft footprint for featured crop toasts + wind bees (matches Hub paste footprint).
+# Everything of the isle lies inside this box (Isle Harvest, featured crop, ambience, the seeder).
 farm-isle-footprint:
   enabled: true
   world: world
-  min-x: -481
-  max-x: -107
-  min-z: 420
-  max-z: 782
+  min-x: -432
+  max-x: -169
+  min-z: 471
+  max-z: 764
+  # the isle hangs over the mainland: below its lowest rock is not the isle
+  min-y: 66
 
 featured-crop:
   enabled: true
@@ -52,9 +54,9 @@ farm-isle-ambience:
 # Sugar cane banks on sand next to water inside farm-isle-footprint.
 # Additive only — existing cane rows are never rebuilt.
 farm-isle-cane:
-  auto-seed: true
+  auto-seed: false
   # Flipped to true after the first pass. Dev → Millstone → "Seed Farm Isle" forces a re-run.
-  seeded: false
+  seeded: true
   height-min: 3
   height-max: 4
   max-plants-per-run: 1500
@@ -65,7 +67,7 @@ farm-isle-cane:
 # Mature crop mix on farmland inside the footprint that has nothing growing on it.
 # Never touches farmland that already carries a crop.
 farm-isle-fields:
-  auto-seed: true
+  auto-seed: false
   max-plants-per-run: 600
   mix:
     wheat: 40
@@ -102,15 +104,11 @@ farm-island:
   ambience-ready: true
   island-exit:
     world: world
-    x: -303.5
-    y: 66.0
+    x: -302.5
+    y: 107.0
     z: 485.5
     yaw: 180.0
     pitch: 0.0
-
-# ---------------------------------------------------------------------------
-# Eldervale expansion — every loop below only runs inside farm-isle-footprint.
-# ---------------------------------------------------------------------------
 
 # Ripe Glint (A-51): while you harvest, a ripe crop near you shines gold for a moment.
 # Harvest it in the shine for an extra crop + XP; the glint streak's tiers pay crop-only
@@ -135,100 +133,381 @@ isle-events:
   first-delay-ticks: 6000
   bloom-bees: 8
 
-# Named areas (discovery, Bee Bloom fields, wayfinder). Circles are "x z radius" in world
-# coordinates, measured from Farming-Eldervale-Island.schem at the live paste
-# (world = -481 + x, y - 92, 420 + z). Landmarks win over water, water over fields.
-# major: true|false (optional) = big screen title on first visit; default only harvest_hall,
-# mirror_pond and southfield_hamlet. Every other plot shows a short action-bar line.
+# The isle's places, for the place plate and plot discovery. Fields are grouped by terrace and crop.
 farm-isle-plots:
   enabled: true
   plots:
     harvest_hall:
       name: Harvest Hall
       kind: landmark
-      blurb: Arrivals · Field Warden
-      # Second circle covers the jump-pad landing so the first step on the isle is a discovery.
-      circles: ["-302 501 16", "-303 485 8"]
+      blurb: Arrivals · Elsie, Field Warden
+      ground: 107
+      major: true
+      circles: ["-292 502 13", "-303 485 9"]
+    market_barn:
+      name: Market Barn
+      kind: landmark
+      blurb: Hattie · Harvest Orders · Seed Stall
+      ground: 116
+      circles: ["-286 574 13"]
     oven_house:
       name: Oven House
       kind: landmark
-      blurb: Bram bakes farming food
-      circles: ["-327 530 13"]
+      blurb: Bram bakes farming food · the water wheel
+      ground: 125
+      circles: ["-286 631 12"]
     hive_lodge:
       name: Hive Lodge
       kind: landmark
       blurb: Old Wren · isle events
-      circles: ["-271 547 12"]
-    market_barn:
-      name: Market Barn
-      kind: landmark
-      blurb: Hattie · Harvest Orders
-      circles: ["-380 559 12"]
+      ground: 125
+      circles: ["-248 626 12"]
     old_granary:
       name: Old Granary
       kind: landmark
-      blurb: Gus · Crop Mastery
-      circles: ["-388 631 13"]
-    southfield_hamlet:
-      name: Southfield Hamlet
+      blurb: Gus · Crop Mastery · the wart cellar
+      ground: 134
+      circles: ["-287 685 13"]
+    the_mill:
+      name: The Mill
       kind: landmark
-      blurb: Where the farmhands live
-      circles: ["-278 699 20"]
-    mirror_pond:
-      name: Mirror Pond
+      blurb: The top of the valley
+      ground: 141
+      major: true
+      circles: ["-284 718 13"]
+    tinkers_shed:
+      name: Tinker's Shed
+      kind: landmark
+      blurb: Tobias and his scarecrows
+      ground: 132
+      circles: ["-336 657 9"]
+    the_well:
+      name: The Well
+      kind: landmark
+      blurb: Marta draws water
+      ground: 123
+      circles: ["-287 597 8"]
+    blossom_row:
+      name: Blossom Row
+      kind: landmark
+      blurb: The cherry orchard on the west flank
+      ground: 132
+      circles: ["-412 600 26"]
+    bee_meadow:
+      name: Bee Meadow
+      kind: landmark
+      blurb: Flowers and skeps
+      ground: 125
+      circles: ["-224 612 15"]
+    glasshouse_plot:
+      name: The Walled Plot
+      kind: landmark
+      blurb: Kept for later
+      ground: 141
+      circles: ["-341 716 10"]
+    the_spring:
+      name: The Spring
       kind: water
-      blurb: The still heart of the isle
-      circles: ["-303 616 16"]
-    dew_pond:
-      name: Dew Pond
+      blurb: Where the Brightwater rises
+      ground: 141
+      circles: ["-310 722 12"]
+    landing_pool:
+      name: Landing Pool
       kind: water
-      blurb: Beet-side water
-      circles: ["-246 567 15"]
-    heron_lake:
-      name: Heron Lake
-      kind: water
-      blurb: East shore, quiet water
-      circles: ["-166 642 26", "-180 671 16"]
-    beet_terraces:
-      name: Beet Terraces
+      blurb: The stream's last rest before the edge
+      ground: 107
+      circles: ["-258 491 9"]
+    landing_wheat:
+      name: Landing Wheat
       kind: field
-      blurb: Beetroot · the north slopes
-      circles: ["-294 467 17", "-270 489 18", "-267 534 25", "-307 566 26"]
-    market_beds:
-      name: Market Beds
+      blurb: Wheat · Landing
+      ground: 107
+      circles: ["-324 511 6", "-312 515 6", "-280 511 6", "-293 517 6", "-319 513 6", "-287 516 6", "-308 516 6", "-330 503 6", "-298 517 6", "-277 505 6", "-329 509 6", "-283 512 6", "-324 524 6", "-313 527 6", "-292 528 6", "-284 523 6", "-307 528 6", "-319 526 6", "-329 517 6", "-297 528 6", "-275 527 6", "-279 519 6", "-288 524 6", "-350 511 6", "-340 517 6", "-334 521 6", "-355 503 6", "-346 513 6", "-338 513 6", "-347 515 6", "-255 514 6", "-264 518 6", "-270 521 6", "-251 511 6", "-260 516 6", "-252 512 6", "-341 502 6", "-335 506 6", "-347 498 6", "-334 507 6", "-242 507 6", "-238 504 6", "-242 512 6", "-257 504 6", "-273 503 6", "-262 506 6", "-256 499 6", "-360 504 6", "-360 506 6", "-361 498 6"]
+    goldacre_wheat:
+      name: Goldacre Wheat
       kind: field
-      blurb: Beetroot · by the barn
-      circles: ["-370 545 34"]
-    windward_wheat:
-      name: Windward Wheat
+      blurb: Wheat · Goldacre
+      ground: 114
+      circles: ["-375 539 6", "-366 546 6", "-358 551 6", "-380 531 6", "-371 542 6", "-362 548 6", "-357 552 6", "-230 542 6", "-239 549 6", "-224 535 6", "-235 546 6", "-243 552 6", "-226 538 6", "-222 529 6", "-279 539 6", "-323 539 6", "-287 544 6", "-312 538 6", "-323 534 6", "-275 537 6", "-306 539 6", "-297 538 6", "-279 540 6", "-322 539 6", "-290 544 6", "-349 528 6", "-339 533 6", "-333 536 6", "-354 521 6", "-345 530 6", "-339 528 6", "-340 534 6", "-332 537 6", "-255 529 6", "-266 534 6", "-251 527 6", "-261 531 6", "-271 536 6", "-261 532 6", "-249 521 6", "-253 557 6", "-264 561 6", "-248 554 6", "-258 559 6", "-268 563 6", "-247 548 6", "-250 555 6", "-262 560 6", "-312 580 6", "-274 577 6", "-305 580 6", "-318 575 6", "-278 578 6", "-294 583 6", "-272 572 6", "-325 582 6", "-256 543 6", "-265 547 6", "-250 540 6", "-270 549 6", "-261 545 6", "-250 535 6", "-369 515 6", "-361 520 6", "-374 512 6", "-365 517 6", "-359 523 6", "-371 509 6", "-388 529 6", "-385 534 6", "-390 520 6", "-331 576 6", "-335 574 6", "-330 576 6"]
+    goldacre_carrot:
+      name: Goldacre Carrots
       kind: field
-      blurb: Wheat · the west arc
-      circles: ["-397 614 46"]
-    sunwheat_rise:
-      name: Sunwheat Rise
+      blurb: Carrots · Goldacre
+      ground: 114
+      circles: ["-281 552 6", "-291 553 6", "-319 552 6", "-275 551 6", "-324 551 6", "-304 555 6", "-286 552 6", "-296 553 6", "-317 552 6", "-273 545 6", "-347 556 6", "-336 561 6", "-331 563 6", "-343 558 6", "-353 549 6", "-337 555 6", "-353 554 6", "-343 559 6", "-330 564 6", "-230 515 6", "-240 522 6", "-235 519 6", "-226 511 6", "-244 524 6", "-237 520 6", "-246 525 6", "-310 568 6", "-276 565 6", "-325 564 6", "-305 569 6", "-316 568 6", "-277 561 6", "-281 562 6", "-276 567 6", "-295 565 6", "-255 571 6", "-264 575 6", "-248 568 6", "-259 572 6", "-268 575 6", "-248 563 6", "-252 569 6", "-214 528 6", "-219 533 6", "-211 524 6"]
+    rootsteps_potato:
+      name: Rootsteps Potatoes
       kind: field
-      blurb: Wheat · the east arc
-      circles: ["-229 517 32", "-193 572 33", "-223 598 24"]
-    carrot_belt:
-      name: Carrot Belt
+      blurb: Potatoes · Rootsteps
+      ground: 123
+      circles: ["-319 623 6", "-308 624 6", "-274 620 6", "-291 620 6", "-303 623 6", "-314 623 6", "-324 621 6", "-272 620 6", "-319 606 6", "-286 606 6", "-309 607 6", "-275 608 6", "-304 606 6", "-293 602 6", "-324 605 6", "-316 605 6", "-283 605 6", "-371 568 6", "-361 574 6", "-356 578 6", "-377 564 6", "-367 570 6", "-360 570 6", "-378 566 6", "-369 571 6", "-356 579 6", "-346 583 6", "-335 589 6", "-330 592 6", "-341 586 6", "-351 575 6", "-348 584 6", "-335 584 6", "-342 587 6", "-329 592 6", "-250 613 6", "-262 618 6", "-257 616 6", "-246 610 6", "-267 619 6", "-253 614 6", "-247 611 6", "-260 617 6", "-342 629 6", "-332 632 6", "-349 626 6", "-338 631 6", "-330 632 6", "-347 627 6", "-258 601 6", "-250 598 6", "-265 604 6", "-251 593 6", "-249 601 6", "-262 602 6", "-387 558 6", "-383 562 6", "-392 550 6", "-382 564 6", "-212 581 6", "-210 572 6", "-216 586 6", "-223 590 6", "-231 594 6", "-219 582 6", "-239 601 6", "-220 589 6", "-356 623 6", "-355 624 6", "-357 617 6"]
+    rootsteps_beetroot:
+      name: Rootsteps Beetroot
       kind: field
-      blurb: Carrots · the west belt
-      circles: ["-390 563 29", "-349 592 27", "-343 636 24", "-377 675 25"]
-    potato_hollows:
-      name: Potato Hollows
+      blurb: Beetroot · Rootsteps
+      ground: 123
+      circles: ["-230 571 6", "-238 578 6", "-223 563 6", "-225 567 6", "-234 574 6", "-242 581 6", "-221 555 6", "-371 598 6", "-363 605 6", "-356 609 6", "-376 590 6", "-368 601 6", "-357 613 6", "-361 600 6", "-319 634 6", "-308 635 6", "-273 633 6", "-304 634 6", "-314 634 6", "-324 633 6", "-294 638 6", "-271 628 6", "-274 633 6", "-345 598 6", "-334 603 6", "-329 604 6", "-340 600 6", "-350 590 6", "-341 601 6", "-344 615 6", "-333 619 6", "-349 612 6", "-339 617 6", "-329 621 6", "-337 618 6", "-350 613 6", "-254 586 6", "-263 590 6", "-247 582 6", "-259 588 6", "-267 591 6", "-251 589 6", "-320 595 6", "-275 591 6", "-290 595 6", "-304 593 6", "-284 594 6", "-324 589 6", "-316 596 6", "-272 588 6", "-303 593 6", "-360 589 6", "-366 585 6", "-355 593 6", "-367 579 6", "-355 594 6", "-387 585 6", "-382 591 6", "-392 577 6", "-384 582 6", "-381 592 6", "-213 553 6", "-210 545 6", "-217 559 6"]
+    canewater_pumpkin:
+      name: Canewater Pumpkins
       kind: field
-      blurb: Potatoes · the low middle
-      circles: ["-339 677 26", "-312 644 31", "-270 599 30", "-248 643 34"]
+      blurb: Pumpkins · Canewater
+      ground: 132
+      circles: ["-226 654 6", "-235 662 6", "-241 667 6", "-221 647 6", "-231 658 6", "-240 670 6", "-222 650 6", "-239 659 6", "-219 641 6", "-252 671 6", "-264 675 6", "-258 673 6", "-270 677 6", "-248 669 6", "-252 672 6", "-262 674 6", "-368 630 6", "-359 636 6", "-374 623 6", "-359 641 6", "-364 633 6", "-373 626 6", "-376 616 6", "-356 639 6", "-345 643 6", "-334 646 6", "-350 641 6", "-340 645 6", "-331 648 6", "-351 635 6", "-346 638 6", "-252 654 6", "-261 658 6", "-247 652 6", "-256 655 6", "-265 658 6", "-265 662 6", "-387 611 6", "-382 618 6", "-392 603 6", "-381 621 6", "-384 614 6", "-212 641 6", "-210 632 6", "-216 646 6"]
+    canewater_cane:
+      name: Canewater Sugar Cane
+      kind: field
+      blurb: Sugar Cane · Canewater
+      ground: 132
+      circles: ["-320 651 6", "-309 652 6", "-276 646 6", "-285 652 6", "-305 651 6", "-315 651 6", "-325 649 6", "-272 643 6", "-294 649 6", "-319 663 6", "-285 665 6", "-293 664 6", "-312 661 6", "-325 662 6", "-277 665 6", "-284 659 6", "-304 667 6", "-318 663 6", "-312 691 6", "-277 690 6", "-293 695 6", "-327 689 6", "-308 691 6", "-285 695 6", "-318 690 6", "-310 680 6", "-276 678 6", "-325 677 6", "-307 680 6", "-315 679 6", "-278 674 6", "-296 677 6", "-284 675 6", "-279 678 6", "-336 686 6", "-346 683 6", "-336 691 6", "-352 680 6", "-343 684 6", "-353 674 6", "-324 682 4", "-320 685 4", "-291 649 4", "-306 661 4", "-311 666 4", "-319 692 4", "-284 647 4", "-291 654 4", "-314 674 4", "-325 686 4", "-295 652 4", "-316 671 4", "-307 667 4", "-318 695 4", "-303 659 4", "-301 662 4", "-315 675 4", "-322 697 4"]
+    canewater_melon:
+      name: Canewater Melons
+      kind: field
+      blurb: Melons · Canewater
+      ground: 132
+      circles: ["-372 654 6", "-363 660 6", "-358 663 6", "-377 650 6", "-368 657 6", "-363 655 6", "-358 664 6", "-377 651 6", "-255 642 6", "-263 645 6", "-248 640 6", "-260 644 6", "-253 636 6", "-267 646 6", "-347 669 6", "-336 674 6", "-342 671 6", "-351 666 6", "-332 675 6", "-343 672 6", "-342 666 6", "-236 636 6", "-234 630 6", "-240 640 6", "-230 629 6", "-387 642 6", "-382 647 6", "-392 634 6", "-383 648 6", "-385 638 6", "-266 688 6", "-259 686 6", "-270 689 6", "-258 689 6", "-334 663 6", "-343 657 6"]
+    springhead_potato:
+      name: Springhead Potatoes
+      kind: field
+      blurb: Potatoes · Springhead
+      ground: 141
+      circles: ["-348 697 6", "-337 701 6", "-353 694 6", "-343 699 6", "-334 702 6", "-355 695 6", "-343 700 6", "-387 668 6", "-384 674 6", "-392 660 6"]
+    springhead_wheat:
+      name: Springhead Wheat
+      kind: field
+      blurb: Wheat · Springhead
+      ground: 141
+      circles: ["-374 680 6", "-365 687 6", "-360 691 6", "-379 672 6", "-369 684 6", "-360 692 6", "-379 676 6"]
+    springhead_beetroot:
+      name: Springhead Beetroot
+      kind: field
+      blurb: Beetroot · Springhead
+      ground: 141
+      circles: ["-280 705 6", "-293 705 6", "-325 704 6", "-308 704 6", "-287 705 6", "-320 704 6", "-277 703 6", "-298 704 6", "-329 698 6", "-230 685 6", "-240 692 6", "-224 678 6", "-235 689 6", "-245 695 6", "-226 681 6", "-221 671 6", "-241 687 6", "-237 690 6"]
+    springhead_carrot:
+      name: Springhead Carrots
+      kind: field
+      blurb: Carrots · Springhead
+      ground: 141
+      circles: ["-255 699 6", "-266 702 6", "-250 696 6", "-260 701 6", "-271 703 6", "-251 697 6", "-213 669 6", "-217 677 6", "-210 661 6"]
 
-# Eldervale cast preset spots (door fronts measured from the schematic).
-# DEV → Farming Island → NPCs places them here; anchors can put them anywhere.
+# Where each of the cast stands (door fronts and work places, from the isle's marks).
 isle-cast:
+  layout: brightwater-1
   presets:
-    warden: {world: world, x: -302.5, y: 109.0, z: 486.5, yaw: 180.0}
-    clerk: {world: world, x: -378.5, y: 91.0, z: 572.5, yaw: 0.0}
-    baker: {world: world, x: -340.5, y: 107.0, z: 528.5, yaw: 90.0}
-    granary: {world: world, x: -374.5, y: 107.0, z: 632.5, yaw: -90.0}
-    beekeeper: {world: world, x: -269.5, y: 93.0, z: 555.5, yaw: 0.0}
-    pip: {world: world, x: -277.5, y: 125.0, z: 689.5, yaw: 180.0}
-    marta: {world: world, x: -276.5, y: 124.0, z: 715.5, yaw: 0.0}
-    tobias: {world: world, x: -388.5, y: 110.0, z: 612.5, yaw: 180.0}
+    warden: {world: world, x: -299.5, y: 107.0, z: 491.5, yaw: 160.0}
+    clerk: {world: world, x: -294.5, y: 116.0, z: 575.5, yaw: 90.0}
+    baker: {world: world, x: -293.5, y: 125.0, z: 631.5, yaw: 90.0}
+    granary: {world: world, x: -295.5, y: 134.0, z: 689.5, yaw: 90.0}
+    beekeeper: {world: world, x: -253.5, y: 125.0, z: 626.5, yaw: 90.0}
+    pip: {world: world, x: -267.5, y: 107.0, z: 498.5, yaw: -120.0}
+    marta: {world: world, x: -283.5, y: 123.0, z: 598.5, yaw: 90.0}
+    tobias: {world: world, x: -330.5, y: 132.0, z: 657.5, yaw: -90.0}
+    # the two new people: the miller at the top, the keeper of the wart cellar
+    miller: {world: world, x: -293.5, y: 141.0, z: 720.5, yaw: 90.0}
+    cellar_keeper: {world: world, x: -297.5, y: 134.0, z: 675.5, yaw: -90.0}
+
+# New. The terraces, bottom to top. A terrace is a height band: a crop's y says which terrace it grows on
+# (crop-y). gate: the head of the road's flight; flight: the box of that flight (hold it and the terrace is
+# closed, check.py proves it); sluice: where the player stands to open it, water: the cell the gate stands in.
+# level, crops and every number here are proposals, tuned in this one table.
+farm-terraces:
+  world: world
+  layout: brightwater-1
+  marks:
+    landing: "-303 107 485"
+    lesson_field: "-307 107 526"
+    featured_board: "-300 107 505"
+    seed_stall: "-295 116 568"
+    mill_sails: "-284 157 710"
+    water_wheel: "-280 128 631"
+    spring: "-310 141 722"
+    bee_meadow: "-224 125 612"
+    glasshouse_site: "-341 141 716"
+    cellar_stair: "-296 134 676"
+    well: "-287 123 597"
+  lesson: {field: landing_wheat_3, x: -307, y: 107, z: 526, radius: 33.3}
+  cellar: {terrace: canewater, crop: nether_wart, box: "-290 128 681 -284 130 689", stair: "-296 134 676"}
+  terraces:
+    landing:
+      name: The Landing
+      level: 0
+      crops: [wheat]
+      crop-y: [107]
+      min-y: 107
+      max-y: 111
+      box: "-372 471 -227 535"
+      plants: 1622
+      fields:
+        landing_wheat_1: {crop: wheat, y: 107, box: "-362 498 -358 511", plants: 40}
+        landing_wheat_2: {crop: wheat, y: 107, box: "-356 501 -332 526", plants: 255}
+        landing_wheat_3: {crop: wheat, y: 107, box: "-329 517 -274 533", plants: 352}
+        landing_wheat_4: {crop: wheat, y: 107, box: "-272 506 -249 526", plants: 215}
+        landing_wheat_5: {crop: wheat, y: 107, box: "-247 499 -236 515", plants: 112}
+        landing_wheat_6: {crop: wheat, y: 107, box: "-349 493 -332 512", plants: 172}
+        landing_wheat_7: {crop: wheat, y: 107, box: "-330 503 -275 522", plants: 394}
+        landing_wheat_8: {crop: wheat, y: 107, box: "-273 499 -252 510", plants: 82}
+    goldacre:
+      name: Goldacre
+      level: 5
+      crops: [carrot, wheat]
+      crop-y: [114, 116]
+      min-y: 114
+      max-y: 120
+      box: "-405 504 -200 588"
+      plants: 3487
+      gate: "-300 114 550"
+      foot: "-301 107 534"
+      flight: "-303 107 536 -299 117 549"
+      sluice: "-289 114 536"
+      water: "-285 113 535"
+      fields:
+        goldacre_wheat_1: {crop: wheat, y: 114, box: "-378 509 -357 528", plants: 181}
+        goldacre_wheat_2: {crop: wheat, y: 114, box: "-355 518 -330 542", plants: 250}
+        goldacre_wheat_3: {crop: wheat, y: 114, box: "-328 532 -273 546", plants: 251}
+        goldacre_wheat_4: {crop: wheat, y: 114, box: "-271 521 -248 541", plants: 229}
+        goldacre_carrot_1: {crop: carrot, y: 114, box: "-246 507 -223 530", plants: 231}
+        goldacre_carrot_2: {crop: carrot, y: 114, box: "-327 545 -273 557", plants: 241}
+        goldacre_wheat_5: {crop: wheat, y: 114, box: "-270 535 -247 554", plants: 192}
+        goldacre_wheat_6: {crop: wheat, y: 116, box: "-392 520 -383 539", plants: 109}
+        goldacre_wheat_7: {crop: wheat, y: 116, box: "-380 529 -355 557", plants: 272}
+        goldacre_carrot_3: {crop: carrot, y: 116, box: "-353 548 -328 569", plants: 240}
+        goldacre_carrot_4: {crop: carrot, y: 116, box: "-326 559 -271 573", plants: 228}
+        goldacre_wheat_8: {crop: wheat, y: 116, box: "-269 548 -246 568", plants: 229}
+        goldacre_wheat_9: {crop: wheat, y: 116, box: "-244 529 -222 557", plants: 252}
+        goldacre_carrot_5: {crop: carrot, y: 116, box: "-219 521 -208 538", plants: 107}
+        goldacre_wheat_10: {crop: wheat, y: 116, box: "-337 570 -328 581", plants: 57}
+        goldacre_wheat_11: {crop: wheat, y: 116, box: "-325 572 -271 584", plants: 208}
+        goldacre_carrot_6: {crop: carrot, y: 116, box: "-268 562 -245 580", plants: 210}
+    rootsteps:
+      name: Rootsteps
+      level: 12
+      crops: [beetroot, potato]
+      crop-y: [123, 125]
+      min-y: 123
+      max-y: 129
+      box: "-421 530 -183 646"
+      plants: 4221
+      gate: "-297 123 603"
+      foot: "-298 116 587"
+      flight: "-299 116 589 -295 126 602"
+      sluice: "-314 123 590"
+      water: "-318 122 589"
+      fields:
+        rootsteps_potato_1: {crop: potato, y: 123, box: "-392 547 -380 569", plants: 135}
+        rootsteps_potato_2: {crop: potato, y: 123, box: "-378 559 -354 584", plants: 256}
+        rootsteps_potato_3: {crop: potato, y: 123, box: "-351 575 -327 597", plants: 250}
+        rootsteps_beetroot_1: {crop: beetroot, y: 123, box: "-324 588 -270 599", plants: 215}
+        rootsteps_beetroot_2: {crop: beetroot, y: 123, box: "-268 577 -245 596", plants: 224}
+        rootsteps_beetroot_3: {crop: beetroot, y: 123, box: "-242 555 -220 586", plants: 267}
+        rootsteps_beetroot_4: {crop: beetroot, y: 123, box: "-218 542 -208 564", plants: 123}
+        rootsteps_beetroot_5: {crop: beetroot, y: 123, box: "-371 579 -353 599", plants: 169}
+        rootsteps_beetroot_6: {crop: beetroot, y: 123, box: "-350 590 -327 609", plants: 232}
+        rootsteps_potato_4: {crop: potato, y: 123, box: "-324 601 -270 610", plants: 266}
+        rootsteps_potato_5: {crop: potato, y: 123, box: "-267 592 -244 609", plants: 196}
+        rootsteps_beetroot_7: {crop: beetroot, y: 125, box: "-392 575 -379 597", plants: 152}
+        rootsteps_beetroot_8: {crop: beetroot, y: 125, box: "-377 587 -353 616", plants: 263}
+        rootsteps_beetroot_9: {crop: beetroot, y: 125, box: "-350 607 -327 626", plants: 230}
+        rootsteps_potato_6: {crop: potato, y: 125, box: "-324 616 -270 628", plants: 293}
+        rootsteps_potato_7: {crop: potato, y: 125, box: "-267 605 -244 624", plants: 230}
+        rootsteps_potato_8: {crop: potato, y: 125, box: "-241 582 -218 606", plants: 97}
+        rootsteps_potato_9: {crop: potato, y: 125, box: "-216 569 -208 591", plants: 114}
+        rootsteps_potato_10: {crop: potato, y: 125, box: "-361 617 -353 629", plants: 46}
+        rootsteps_potato_11: {crop: potato, y: 125, box: "-350 621 -327 637", plants: 215}
+        rootsteps_beetroot_10: {crop: beetroot, y: 125, box: "-325 628 -270 639", plants: 248}
+    canewater:
+      name: Canewater
+      level: 20
+      crops: [melon, pumpkin, sugar_cane]
+      crop-y: [132, 134]
+      min-y: 132
+      max-y: 138
+      box: "-432 561 -172 698"
+      plants: 1567
+      gate: "-299 132 661"
+      foot: "-298 125 645"
+      flight: "-300 125 647 -296 135 660"
+      sluice: "-288 132 647"
+      water: "-284 131 646"
+      fields:
+        canewater_pumpkin_1: {crop: pumpkin, y: 132, box: "-392 600 -379 626", plants: 52}
+        canewater_pumpkin_2: {crop: pumpkin, y: 132, box: "-376 616 -354 644", plants: 75}
+        canewater_pumpkin_3: {crop: pumpkin, y: 132, box: "-351 635 -328 653", plants: 69}
+        canewater_cane_1: {crop: sugar_cane, y: 132, box: "-326 643 -271 656", plants: 164}
+        canewater_melon_1: {crop: melon, y: 132, box: "-268 636 -245 651", plants: 63}
+        canewater_melon_2: {crop: melon, y: 132, box: "-242 626 -225 644", plants: 46}
+        canewater_melon_3: {crop: melon, y: 132, box: "-345 652 -329 665", plants: 16}
+        canewater_cane_2: {crop: sugar_cane, y: 132, box: "-326 659 -272 668", plants: 164}
+        canewater_pumpkin_4: {crop: pumpkin, y: 132, box: "-269 647 -245 665", plants: 61}
+        canewater_melon_4: {crop: melon, y: 134, box: "-392 630 -380 653", plants: 40}
+        canewater_melon_5: {crop: melon, y: 134, box: "-378 645 -355 669", plants: 75}
+        canewater_melon_6: {crop: melon, y: 134, box: "-353 661 -330 680", plants: 62}
+        canewater_cane_3: {crop: sugar_cane, y: 134, box: "-328 672 -273 685", plants: 133}
+        canewater_pumpkin_5: {crop: pumpkin, y: 134, box: "-271 664 -246 682", plants: 82}
+        canewater_pumpkin_6: {crop: pumpkin, y: 134, box: "-244 641 -219 673", plants: 97}
+        canewater_pumpkin_7: {crop: pumpkin, y: 134, box: "-216 630 -208 651", plants: 28}
+        canewater_cane_4: {crop: sugar_cane, y: 134, box: "-354 674 -331 693", plants: 100}
+        canewater_cane_5: {crop: sugar_cane, y: 134, box: "-328 684 -274 696", plants: 148}
+        canewater_melon_7: {crop: melon, y: 134, box: "-271 681 -254 694", plants: 28}
+        canewater_banks: {crop: sugar_cane, y: 132, box: "-325 646 -283 697", plants: 64}
+    springhead:
+      name: Springhead
+      level: 30
+      crops: [beetroot, carrot, potato, wheat]
+      crop-y: [141]
+      min-y: 141
+      max-y: 180
+      box: "-432 599 -169 739"
+      plants: 1570
+      gate: "-303 141 713"
+      foot: "-302 134 697"
+      flight: "-304 134 699 -300 144 712"
+      sluice: "-315 141 700"
+      water: "-319 140 699"
+      fields:
+        springhead_potato_1: {crop: potato, y: 141, box: "-392 657 -382 679", plants: 129}
+        springhead_wheat_1: {crop: wheat, y: 141, box: "-380 669 -357 697", plants: 251}
+        springhead_potato_2: {crop: potato, y: 141, box: "-355 689 -332 707", plants: 224}
+        springhead_beetroot_1: {crop: beetroot, y: 141, box: "-329 698 -275 709", plants: 328}
+        springhead_carrot_1: {crop: carrot, y: 141, box: "-272 691 -248 708", plants: 226}
+        springhead_beetroot_2: {crop: beetroot, y: 141, box: "-246 671 -221 700", plants: 272}
+        springhead_carrot_2: {crop: carrot, y: 141, box: "-219 657 -208 682", plants: 140}
+
+# New. Where a scarecrow prop stands (the scarecrow minigame used DEV anchors before).
+farm-isle-scarecrows:
+  spots:
+    - {x: -361, y: 107, z: 505, field: landing_wheat_1}
+    - {x: -260, y: 107, z: 515, field: landing_wheat_4}
+    - {x: -306, y: 107, z: 513, field: landing_wheat_7}
+    - {x: -343, y: 114, z: 530, field: goldacre_wheat_2}
+    - {x: -235, y: 114, z: 518, field: goldacre_carrot_1}
+    - {x: -387, y: 116, z: 528, field: goldacre_wheat_6}
+    - {x: -303, y: 116, z: 567, field: goldacre_carrot_4}
+    - {x: -215, y: 116, z: 530, field: goldacre_carrot_5}
+    - {x: -257, y: 116, z: 571, field: goldacre_carrot_6}
+    - {x: -339, y: 123, z: 586, field: rootsteps_potato_3}
+    - {x: -231, y: 123, z: 571, field: rootsteps_beetroot_3}
+    - {x: -339, y: 123, z: 600, field: rootsteps_beetroot_6}
+    - {x: -386, y: 125, z: 585, field: rootsteps_beetroot_7}
+    - {x: -302, y: 125, z: 622, field: rootsteps_potato_6}
+    - {x: -213, y: 125, z: 580, field: rootsteps_potato_9}
+    - {x: -305, y: 125, z: 634, field: rootsteps_beetroot_10}
+    - {x: -340, y: 132, z: 643, field: canewater_pumpkin_3}
+    - {x: -236, y: 132, z: 635, field: canewater_melon_2}
+    - {x: -255, y: 132, z: 654, field: canewater_pumpkin_4}
+    - {x: -342, y: 134, z: 672, field: canewater_melon_6}
+    - {x: -232, y: 134, z: 658, field: canewater_pumpkin_6}
+    - {x: -368, y: 141, z: 684, field: springhead_wheat_1}
+    - {x: -260, y: 141, z: 700, field: springhead_carrot_1}
+
+# The Farming strand's hand-ins on the isle (FA4, FA5; were the Larder's in the capital): which terrace has to be
+# open first, what is asked and what it pays. One table, rough balance (2026-12-12).
+farm-strand:
+  wheat-delivery:
+    terrace: rootsteps
+    amount: 3
+    coins: 400
+    xp: 150
+  prize-shown:
+    terrace: canewater
+    coins: 1200
+    xp: 400

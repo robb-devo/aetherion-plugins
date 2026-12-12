@@ -27,7 +27,13 @@ JAR_CONFIG = os.path.normpath(os.path.join(HERE, "..", "..", "src", "main", "res
 # role in the plugin (IsleRole, isle-cast.presets) -> mark of the isle
 CAST = {"warden": "elsie", "clerk": "hattie", "baker": "bram", "granary": "gus", "beekeeper": "old_wren",
         "pip": "pip", "marta": "marta", "tobias": "tobias"}
-NEW_CAST = {"miller": "miller", "cellar_keeper": "cellar_keeper"}      # no IsleRole yet
+NEW_CAST = {"miller": "miller", "cellar_keeper": "cellar_keeper"}      # IsleRole MILLER, CELLAR_KEEPER
+# Stamp of this isle's layout. The plugin puts the cast on their presets again and forgets discovered places when the
+# stamp it saved differs (pre-beta: no migration of old places, Robb 2026-12-04).
+LAYOUT = "brightwater-1"
+# Marks the plugin may point at (FarmAccess.farmIsleSpot "mark_<id>"): x y z of each.
+SPOT_MARKS = ("landing", "lesson_field", "featured_board", "seed_stall", "mill_sails", "water_wheel", "spring",
+              "bee_meadow", "glasshouse_site", "cellar_stair", "well")
 # plots: id, name, blurb, mark, radius. The ids the code and saved discoveries name are kept.
 MAJOR = ("harvest_hall", "the_mill")              # the big title on a first visit; every other place a short line
 LANDMARKS = [
@@ -82,7 +88,7 @@ def build(out):
     w("")
     # bird-scare: the hub farm's zone stays, the isle's zone moves to the new isle
     bs = section(jar, "bird-scare")
-    i = next(k for k, ln in enumerate(bs) if "Eldervale" in ln)
+    i = next(k for k, ln in enumerate(bs) if "Eldervale" in ln or "Brightwater" in ln)
     bs[i] = "    # the Farming Isle (Brightwater Steps), the whole isle"
     bs[i + 2] = "      x: %.1f" % mid[0]
     bs[i + 3] = "      z: %.1f" % mid[1]
@@ -95,6 +101,8 @@ def build(out):
     w("  world: world")
     for k, v in zip(("min-x", "max-x", "min-z", "max-z"), foot):
         w("  %s: %d" % (k, v))
+    w("  # the isle hangs over the mainland: below its lowest rock is not the isle")
+    w("  min-y: %d" % 66)
     w("")
     fi = section(jar, "farm-island")
     i = next(k for k, ln in enumerate(fi) if ln.strip() == "island-exit:")
@@ -108,12 +116,15 @@ def build(out):
     rows = []
     plots = []
 
-    def plot(pid, name, kind, blurb, circles):
+    def plot(pid, name, kind, blurb, circles, ground):
         plots.append((pid, kind, circles))
         w("    %s:" % pid)
         w("      name: %s" % name)
         w("      kind: %s" % kind)
         w("      blurb: %s" % blurb)
+        # where one stands in it: the terraces overlap on the map, so a place holds from a little below this
+        # height to a storey above it (IslePlots), never a terrace higher up
+        w("      ground: %d" % ground)
         if pid in MAJOR:
             w("      major: true")
         w("      circles: [%s]" % ", ".join('"%d %d %d"' % c for c in circles))
@@ -125,9 +136,9 @@ def build(out):
         circles = [(m["x"], m["z"], r)]
         if pid == "harvest_hall":
             circles.append((lx, lz, 9))             # the landing: the first step on the isle is a discovery
-        plot(pid, name, "landmark", blurb, circles)
+        plot(pid, name, "landmark", blurb, circles, m["y"])
     for (pid, name, blurb, mark, r) in WATERS:
-        plot(pid, name, "water", blurb, [(marks[mark]["x"], marks[mark]["z"], r)])
+        plot(pid, name, "water", blurb, [(marks[mark]["x"], marks[mark]["z"], r)], marks[mark]["y"])
     tname = {t["id"]: t["name"].replace("The ", "") for t in isle["terraces"]}
     groups = {}
     for f in isle["fields"]:
@@ -138,15 +149,17 @@ def build(out):
             #                 is part of the granary's place; farm-terraces.cellar has its box
         fs = sorted(fs, key=lambda f: -f["plants"])
         plot("%s_%s" % (tid, crop), "%s %s" % (tname[tid], CROP_NAME[crop]), "field",
-             "%s · %s" % (CROP_NAME[crop], tname[tid]), [tuple(c) for f in fs for c in f["circles"]])
+             "%s · %s" % (CROP_NAME[crop], tname[tid]), [tuple(c) for f in fs for c in f["circles"]],
+             min(f["y"] for f in fs))
     w("")
     w("# Where each of the cast stands (door fronts and work places, from the isle's marks).")
     w("isle-cast:")
+    w("  layout: %s" % LAYOUT)
     w("  presets:")
     for role, mark in list(CAST.items()) + list(NEW_CAST.items()):
         m = marks[mark]
         if role == "miller":
-            w("    # new people, no IsleRole yet: the miller at the top, the keeper of the wart cellar")
+            w("    # the two new people: the miller at the top, the keeper of the wart cellar")
         w("    %s: {world: world, x: %.1f, y: %.1f, z: %.1f, yaw: %.1f}" % (
             role, m["x"] + 0.5, m["y"], m["z"] + 0.5, m.get("yaw", 0.0)))
         rows.append((role, "cast", "%d %d %d" % (m["x"], m["y"], m["z"])))
@@ -157,6 +170,11 @@ def build(out):
     w("# level, crops and every number here are proposals, tuned in this one table.")
     w("farm-terraces:")
     w("  world: world")
+    w("  layout: %s" % LAYOUT)
+    w("  marks:")
+    for k in SPOT_MARKS:
+        m = marks[k]
+        w("    %s: \"%d %d %d\"" % (k, m["x"], m["y"], m["z"]))
     lesson = marks["lesson_field"]
     w("  lesson: {field: %s, x: %d, y: %d, z: %d, radius: %.1f}" % (
         lesson["field"], lesson["x"], lesson["y"], lesson["z"], lesson["radius"]))
@@ -202,6 +220,12 @@ def build(out):
     for k in sorted((k for k in marks if k.startswith("scarecrow_")), key=lambda k: int(k.split("_")[1])):
         m = marks[k]
         w("    - {x: %d, y: %d, z: %d, field: %s}" % (m["x"], m["y"], m["z"], m["field"]))
+    # The isle comes planted from the generator: the seeder of the bought isle must not plant cane on every sand bank
+    # or a random crop mix into the terraces' fields (it would mix the crops the gates are about).
+    for key in ("farm-isle-cane", "farm-isle-fields"):
+        w("")
+        for ln in section(jar, key):
+            w(ln.replace("auto-seed: true", "auto-seed: false").replace("seeded: false", "seeded: true"))
     cfg = os.path.join(out, "config")
     os.makedirs(cfg, exist_ok=True)
     with open(os.path.join(cfg, "farming-config.yml"), "w", encoding="utf-8", newline="\n") as fh:

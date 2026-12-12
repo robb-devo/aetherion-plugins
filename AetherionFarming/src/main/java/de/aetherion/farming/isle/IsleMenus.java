@@ -69,7 +69,7 @@ public final class IsleMenus implements Listener {
 
     public void openWarden(Player player) {
         Holder holder = new Holder();
-        Inventory inventory = create(holder, 54, "§8Field Warden §7· Eldervale");
+        Inventory inventory = create(holder, 54, "§8Field Warden §7· Farming Isle");
         IsleProfiles.Profile profile = isle.profiles().of(player);
 
         List<String> you = new ArrayList<>();
@@ -80,7 +80,7 @@ public final class IsleMenus implements Listener {
         you.add("§7Orders delivered: §6" + profile.ordersDone());
         you.add("");
         you.add("§eClick §7for your Farming skills.");
-        inventory.setItem(4, head(player, "§a" + player.getName() + " §7on Eldervale", you));
+        inventory.setItem(4, head(player, "§a" + player.getName() + " §7on the Farming Isle", you));
         holder.actions.put(4, viewer -> {
             viewer.closeInventory();
             viewer.performCommand("skills farming");
@@ -140,7 +140,7 @@ public final class IsleMenus implements Listener {
         if (featured != null && featured.featured() != null) {
             set(holder, 14, featured.featured(), "§eFeatured Crop: §6" + featured.prettyName(), lines(
                     "§7Harvesting it pays a little extra",
-                    "§7on Eldervale this hour.",
+                    "§7on the isle this hour.",
                     "",
                     "§7Rotates in §f" + IsleText.clock(featured.secondsLeft())
             ), null);
@@ -215,7 +215,7 @@ public final class IsleMenus implements Listener {
         List<String> out = new ArrayList<>();
         out.add("§7Lifetime harvests per crop pay");
         out.add("§7permanent crop-only Fortune.");
-        out.add("§7Eldervale harvests count double.");
+        out.add("§7Isle harvests count double.");
         out.add("");
         for (IsleCrop crop : IsleCrop.values()) {
             if (!crop.onIsle()) {
@@ -348,7 +348,7 @@ public final class IsleMenus implements Listener {
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Oven House §7· Bram");
         set(holder, 4, Material.SMOKER, "§6The Oven House", lines(
-                "§7Bram bakes Eldervale crops into food",
+                "§7Bram bakes isle crops into food",
                 "§7that makes you a better farmer.",
                 "§7One food buff at a time — eat to start.",
                 "",
@@ -408,10 +408,11 @@ public final class IsleMenus implements Listener {
                 "§7Tiers I–VI pay coins, Farming EXP and",
                 "§7permanent Fortune for that crop only.",
                 "",
-                "§6Eldervale harvests count double."
+                "§6Isle harvests count double."
         ), null);
-        int[] isleSlots = {20, 21, 22, 23, 24};
-        int[] otherSlots = {29, 30, 32, 33};
+        // eight crops grow on the isle since Brightwater Steps (pumpkin, melon, Nether Wart joined); cocoa does not
+        int[] isleSlots = {19, 20, 21, 22, 23, 24, 25, 31};
+        int[] otherSlots = {33, 34, 35, 29};
         int isleIndex = 0;
         int otherIndex = 0;
         for (IsleCrop crop : IsleCrop.values()) {
@@ -459,7 +460,7 @@ public final class IsleMenus implements Listener {
                 isle.events().statusLine(),
                 "",
                 "§7Events only roll while someone",
-                "§7is farming on Eldervale."
+                "§7is farming on the isle."
         ), null);
         set(holder, 15, Material.END_ROD, "§bHarvest Moon", lines(
                 "§7Two minutes of silver sky.",

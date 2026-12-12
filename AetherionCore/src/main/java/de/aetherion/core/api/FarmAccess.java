@@ -71,7 +71,7 @@ public interface FarmAccess {
 
     // ------------------------------------------------------------------ Eldervale expansion
 
-    /** True inside the Eldervale Farm Isle footprint (isle-only skills and loops). */
+    /** True inside the Farming Isle's footprint (isle-only skills and loops). */
     default boolean onFarmIsle(Location at) {
         return false;
     }
@@ -96,6 +96,40 @@ public interface FarmAccess {
     default String harvestBonusLabel(Player player, Location at) {
         String featured = featuredCropName();
         return featured == null ? null : "Featured " + featured;
+    }
+
+    // ------------------------------------------------------------------ the Farming Isle's terraces (2026-12-12)
+
+    /**
+     * A named spot of the Farming Isle for the strand's arrow: {@code gate_<terrace>} (the head of its flight),
+     * {@code foot_<terrace>}, {@code sluice_<terrace>}, {@code npc_<role>} (where that person stands, e.g.
+     * {@code npc_baker}), {@code mark_<mark>} (a mark of the isle, e.g. {@code mark_landing}). Null when unknown.
+     */
+    default Location farmIsleSpot(String key) {
+        return null;
+    }
+
+    /** The Farming level a terrace of the isle opens at ({@code goldacre}, {@code rootsteps} ...); 0 when unknown. */
+    default int terraceLevel(String terrace) {
+        return 0;
+    }
+
+    /** The player climbed to this terrace and opened its sluice. True when unknown (an older Farming: no detour). */
+    default boolean terraceOpen(Player player, String terrace) {
+        return true;
+    }
+
+    /**
+     * A one-time step of the Farming strand done on the isle: {@code wheat_delivery} (three Compressed Wheat to Bram),
+     * {@code prize_shown} (a Prize Crop to Gus). True when unknown (an older Farming: no detour).
+     */
+    default boolean farmIsleStep(Player player, String step) {
+        return true;
+    }
+
+    /** Prize Crops the player carries (Gus's hand-in), 0 when unknown. */
+    default int prizeCropsCarried(Player player) {
+        return 0;
     }
 
     /** DEV menu: run a Farming Island action ({@code group:verb[:arg]}); returns the chat reply. */

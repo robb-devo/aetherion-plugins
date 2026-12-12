@@ -118,12 +118,12 @@ public final class CropMastery {
                 IsleText.legacy("§e" + perk + " §8· §6+" + IsleText.coins(coins) + " coins"),
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))
         ));
-        player.sendMessage("§6✦ " + crop.display() + " Mastery " + IsleText.roman(tier) + " §8· §7" + perk
-                + " (crop-only, permanent) §8· §6+" + IsleText.coins(coins) + " coins §8· §a+" + xp + " Farming EXP");
-        if (tier < MAX_TIER) {
-            player.sendMessage("§8Next tier at " + IsleText.coins(THRESHOLDS[tier + 1]) + " "
-                    + crop.display().toLowerCase() + ". Eldervale harvests count double.");
-        }
+        // a note under the compass, never the chat (Robb 2026-12-05)
+        IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.WHEAT, "§6" + crop.display() + " Mastery " + IsleText.roman(tier), net.kyori.adventure.text.format.NamedTextColor.GOLD, 160,
+                "§f" + perk + " §7(crop-only, permanent)",
+                "§6+" + IsleText.coins(coins) + " coins §8· §a+" + xp + " Farming EXP",
+                tier < MAX_TIER ? "§7Next tier at " + IsleText.coins(THRESHOLDS[tier + 1]) + " "
+                        + crop.display().toLowerCase() + "." : null);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.2f);
         player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 24, 0.6, 0.6, 0.6, 0.02);
         player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.4, 0), 16, 0.4, 0.4, 0.4, 0.05);

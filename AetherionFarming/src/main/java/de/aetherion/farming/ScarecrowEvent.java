@@ -448,7 +448,6 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
 
     private void grantBoostFeedback(Player player, int seconds, boolean helper) {
         String boost = "+" + (int) FORTUNE_BONUS + " Fortune · +" + (int) HARVEST_BONUS + " Harvest";
-        player.sendMessage("§6Golden Hour! §7" + boost + " for §f" + seconds + "s§7.");
         HudStage.title(player, net.kyori.adventure.title.Title.title(
                 Component.text("Golden Hour", NamedTextColor.GOLD),
                 LEGACY.deserialize("§e" + boost + " §8· §f" + seconds + "s"),

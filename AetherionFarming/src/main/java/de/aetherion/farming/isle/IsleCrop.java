@@ -75,9 +75,12 @@ public enum IsleCrop {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    /** Crops that actually grow on Eldervale — orders and the bakehouse only ask for these. */
+    /**
+     * Crops that grow on the Farming Isle (Brightwater Steps since 2026-12-12: the five field crops, pumpkin and melon on
+     * Canewater, Nether Wart in the Granary's cellar). Orders and the bakehouse only ask for these; cocoa is not one.
+     */
     public boolean onIsle() {
-        return this == WHEAT || this == CARROT || this == POTATO || this == BEETROOT || this == SUGAR_CANE;
+        return this != COCOA;
     }
 
     public static IsleCrop fromBlock(Material material) {

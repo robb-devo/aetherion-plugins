@@ -51,6 +51,8 @@ public final class FarmIsle implements Listener, StatProvider {
     private final IsleMenus menus;
     private final IsleDev dev;
     private final FieldLesson lesson;
+    private final Terraces terraces;
+    private final IsleDeliveries deliveries;
     private boolean itemsHooked;
 
     public FarmIsle(AetherionFarming plugin) {
@@ -68,6 +70,8 @@ public final class FarmIsle implements Listener, StatProvider {
         this.menus = new IsleMenus(this);
         this.dev = new IsleDev(this);
         this.lesson = new FieldLesson(this);
+        this.terraces = new Terraces(this);
+        this.deliveries = new IsleDeliveries(this);
     }
 
     public void start() {
@@ -77,6 +81,9 @@ public final class FarmIsle implements Listener, StatProvider {
         pm.registerEvents(bakehouse, plugin);
         pm.registerEvents(cast, plugin);
         pm.registerEvents(menus, plugin);
+        pm.registerEvents(terraces, plugin);
+        terraces.start();
+        quietSky(true);
         glint.start();
         events.start();
         compass.start();
@@ -89,7 +96,7 @@ public final class FarmIsle implements Listener, StatProvider {
             plugin.getLogger().warning("Eldervale: AetherionItems stat hook unavailable — Harvest bonuses off.");
         }
         nameplaces(true);
-        plugin.getLogger().info("Eldervale Farming Isle: " + plots.size() + " plots, " + cast.placedCount() + " NPCs placed.");
+        plugin.getLogger().info("Farming Isle (Brightwater Steps): " + plots.size() + " plots, " + cast.placedCount() + " NPCs placed.");
     }
 
     /**
@@ -98,15 +105,34 @@ public final class FarmIsle implements Listener, StatProvider {
      */
     private void nameplaces(boolean on) {
         try {
-            de.aetherion.items.world.AreaService.placeNamer("farming",
-                    on ? at -> IsleWorld.onIsle(plugin, at) ? "Farming Isle" : null : null);
+            de.aetherion.items.world.AreaService.placeNamer("farming", on ? this::placeName : null);
         } catch (LinkageError | RuntimeException ex) {
             // an older Items jar: the plate keeps the Area Tool names
         }
     }
 
+    /**
+     * The plate's name for a spot of the isle (2026-12-12, Brightwater Steps): a landmark or water when one is there
+     * (Harvest Hall, the Mill, the Spring ...), else the terrace by its height (Goldacre, Rootsteps ...), else the
+     * isle. Fields are named by their terrace: the terraces overlap on the map, a field's circle knows no height.
+     */
+    private String placeName(Location at) {
+        if (!IsleWorld.onIsle(plugin, at)) {
+            return null;
+        }
+        IslePlots.Plot plot = plots.at(at);
+        if (plot != null && plot.kind() != IslePlots.Kind.FIELD) {
+            return plot.name();
+        }
+        Terraces.Terrace terrace = terraces.at(at);
+        return terrace != null ? terrace.name() : "Farming Isle";
+    }
+
     public void shutdown() {
         HandlerList.unregisterAll(this);
+        HandlerList.unregisterAll(terraces);
+        terraces.shutdown();
+        quietSky(false);
         nameplaces(false);
         if (itemsHooked) {
             ActiveEquipmentStats.unregisterProvider(this);
@@ -126,6 +152,8 @@ public final class FarmIsle implements Listener, StatProvider {
         plugin.reloadConfig();
         IsleWorld.refresh(plugin);
         plots.reload();
+        terraces.reload();
+        quietSky(true);
         return "§aFarming config reloaded §8· §7" + plots.size() + " plots";
     }
 
@@ -170,6 +198,7 @@ public final class FarmIsle implements Listener, StatProvider {
         glint.clear(id);
         compass.forget(id);
         events.onQuit(id);
+        deliveries.forget(id);
         profiles.unload(id);
     }
 
@@ -288,5 +317,32 @@ public final class FarmIsle implements Listener, StatProvider {
 
     public FieldLesson lesson() {
         return lesson;
+    }
+
+    public Terraces terraces() {
+        return terraces;
+    }
+
+    public IsleDeliveries deliveries() {
+        return deliveries;
+    }
+
+    /**
+     * No vanilla particle reaches a player over the isle (Robb's rule: our effects are display entities). The isle's
+     * own effects (the Ripe Glint, the sluices) are drawn with Core's displays; this is the net under everything
+     * else (crop breaks, bone meal, mobs). The footprint box, whole columns.
+     */
+    private void quietSky(boolean on) {
+        try {
+            var section = plugin.getConfig().getConfigurationSection("farm-isle-footprint");
+            if (!on || section == null || !section.contains("min-x")) {
+                de.aetherion.core.api.ParticleDiet.loud("farming isle");
+                return;
+            }
+            de.aetherion.core.api.ParticleDiet.quiet("farming isle", section.getString("world", "world"),
+                    section.getInt("min-x"), section.getInt("min-z"), section.getInt("max-x"), section.getInt("max-z"));
+        } catch (LinkageError | RuntimeException older) {
+            // an older Core: no quiet zone
+        }
     }
 }

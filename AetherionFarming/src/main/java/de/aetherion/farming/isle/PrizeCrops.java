@@ -224,8 +224,8 @@ public final class PrizeCrops implements Listener {
         world.playSound(at, Sound.BLOCK_ROOTED_DIRT_BREAK, SoundCategory.PLAYERS, 1.0f, 0.7f);
         de.aetherion.core.api.Vfx.puff(at, Particle.TOTEM_OF_UNDYING, 40, Math.max(0.4, 0.4), null);
         de.aetherion.core.api.Vfx.puff(at, Particle.BLOCK, 30, Math.max(0.4, 0.4), Material.ROOTED_DIRT.createBlockData());
-        finder.sendMessage("§6✦ Prize find! §fA " + crop.prizeName() + " §7(" + IsleText.kg(kg)
-                + ") burst out of the soil. §eClick it before it wilts.");
+        IsleText.note(finder, de.aetherion.core.api.BarChrome.Icon.STAR, "§6✦ Prize find!", net.kyori.adventure.text.format.NamedTextColor.GOLD, 120,
+                "§fA " + crop.prizeName() + " §7(" + IsleText.kg(kg) + ") burst out of the soil.", "§eClick it before it wilts.");
         IsleText.bar(finder, "§6§l✦ " + crop.prizeName() + " §e" + IsleText.kg(kg) + " §7— grab it!");
 
         pop.task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), () -> tickPop(pop), 1L, 2L);
@@ -360,20 +360,22 @@ public final class PrizeCrops implements Listener {
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 1.4f);
         String steal = finder ? "" : " §8(snatched!)";
-        player.sendMessage("§6✦ " + pop.crop.prizeName() + " §7(" + IsleText.kg(pop.kg) + ")" + steal
-                + " §8· §7worth ~§6" + IsleText.coins(value(pop.crop, pop.kg)) + " coins §7at the Market Barn.");
+        IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.STAR, "§6✦ " + pop.crop.prizeName() + steal, net.kyori.adventure.text.format.NamedTextColor.GOLD, 140,
+                "§7" + IsleText.kg(pop.kg) + " §8· §7worth ~§6" + IsleText.coins(value(pop.crop, pop.kg)) + " coins",
+                "§7Hattie buys it at the Market Barn; Gus wants one for his ledger.");
         if (!finder) {
             Player original = Bukkit.getPlayer(pop.finder);
             if (original != null) {
-                original.sendMessage("§7" + player.getName() + " grabbed your " + pop.crop.prizeName() + ". §8Farming is a contact sport.");
+                IsleText.note(original, de.aetherion.core.api.BarChrome.Icon.STAR, "§7Snatched", net.kyori.adventure.text.format.NamedTextColor.GRAY, 100,
+                        "§7" + player.getName() + " grabbed your " + pop.crop.prizeName() + ".", "§8Farming is a contact sport.");
             }
             isle.lesson().onWilt(pop.finder);
         }
         if (isle.profiles().offerRecord(pop.crop, player, pop.kg)) {
             String line = "§6✦ Isle record! §f" + player.getName() + " §7grabbed a §6" + IsleText.kg(pop.kg)
-                    + " " + pop.crop.prizeName() + "§7 — the heaviest on Eldervale.";
+                    + " " + pop.crop.prizeName() + "§7 — the heaviest on the isle.";
             for (Player visitor : IsleWorld.visitors(isle.plugin())) {
-                visitor.sendMessage(line);
+                IsleText.note(visitor, de.aetherion.core.api.BarChrome.Icon.CROWN, "§6✦ Isle record!", net.kyori.adventure.text.format.NamedTextColor.GOLD, 140, line.substring(line.indexOf("§f")));
             }
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.8f, 0.9f);
         }
@@ -391,7 +393,7 @@ public final class PrizeCrops implements Listener {
         double rounded = Math.round(kg * 100.0d) / 100.0d;
         meta.setDisplayName("§6✦ " + crop.prizeName());
         meta.setLore(List.of(
-                "§7Blue-ribbon produce from Eldervale.",
+                "§7Blue-ribbon produce from Brightwater Steps.",
                 "§7Weight: §f" + IsleText.kg(rounded) + " §8(" + band(crop, rounded) + ")",
                 "",
                 "§7Sells for §6" + IsleText.coins(value(crop, rounded)) + " coins §7at the §eMarket Barn§7.",

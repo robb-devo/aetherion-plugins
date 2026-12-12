@@ -173,4 +173,47 @@ public final class FarmAccessImpl implements FarmAccess {
                 : AetherionFarming.getInstance().featuredCrop();
         return featured == null ? null : featured.prettyName();
     }
+
+    // ------------------------------------------------------------------ the terraces (2026-12-12)
+
+    @Override
+    public Location farmIsleSpot(String key) {
+        FarmIsle isle = isle();
+        if (isle == null || key == null) {
+            return null;
+        }
+        if (key.startsWith("npc_")) {
+            de.aetherion.farming.isle.IsleRole role = de.aetherion.farming.isle.IsleRole.byId(key.substring(4));
+            return role == null ? null : isle.cast().whereabouts(role);
+        }
+        return isle.terraces().spot(key);
+    }
+
+    @Override
+    public int terraceLevel(String terrace) {
+        FarmIsle isle = isle();
+        return isle == null ? 0 : isle.terraces().levelOf(terrace);
+    }
+
+    @Override
+    public boolean terraceOpen(Player player, String terrace) {
+        FarmIsle isle = isle();
+        if (isle == null || player == null) {
+            return true;
+        }
+        var t = isle.terraces().byId(terrace);
+        return t == null || isle.terraces().opened(player, t);
+    }
+
+    @Override
+    public boolean farmIsleStep(Player player, String step) {
+        FarmIsle isle = isle();
+        return isle == null || player == null || isle.profiles().of(player).did(step);
+    }
+
+    @Override
+    public int prizeCropsCarried(Player player) {
+        FarmIsle isle = isle();
+        return isle == null || player == null ? 0 : isle.deliveries().prizesCarried(player);
+    }
 }

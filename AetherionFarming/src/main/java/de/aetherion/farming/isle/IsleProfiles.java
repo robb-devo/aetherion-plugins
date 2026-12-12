@@ -43,6 +43,15 @@ public final class IsleProfiles {
         long foodUntil;
         /** Isle lesson stage ({@link FieldLesson}): 0 new … 5 done. */
         int lesson;
+        /**
+         * One-time steps on the isle (2026-12-12, the terraces): {@code gate_<terrace>} (climbed up and opened its
+         * sluice), {@code wheat_delivery} (Bram), {@code prize_shown} (Gus).
+         */
+        final Set<String> steps = new LinkedHashSet<>();
+
+        public boolean did(String step) {
+            return step != null && steps.contains(step);
+        }
 
         public Set<String> plots() {
             return plots;
@@ -90,8 +99,34 @@ public final class IsleProfiles {
         this.file = new File(plugin.getDataFolder(), "isle-players.yml");
         AtomicYaml.recoverTemp(file, plugin.getLogger());
         disk = file.exists() ? YamlConfiguration.loadConfiguration(file) : new YamlConfiguration();
+        newLayout();
         loadRecords();
         saveTask = plugin.getServer().getScheduler().runTaskTimer(plugin, this::saveIfDirty, 20L * 120L, 20L * 120L);
+    }
+
+    /**
+     * The isle was rebuilt (a new {@code farm-terraces.layout}): the places a player had found were places of the old
+     * isle, so they go (pre-beta, Robb 2026-12-04: no migrations, old data is wiped). Crops, mastery, prizes and the
+     * lesson stay: they are not tied to a place.
+     */
+    private void newLayout() {
+        String layout = plugin.getConfig().getString("farm-terraces.layout", "");
+        if (layout.isBlank() || layout.equals(disk.getString("layout", ""))) {
+            return;
+        }
+        ConfigurationSection players = disk.getConfigurationSection("players");
+        int wiped = 0;
+        if (players != null) {
+            for (String id : players.getKeys(false)) {
+                players.set(id + ".plots", null);
+                players.set(id + ".cartographer", null);
+                players.set(id + ".steps", null);
+                wiped++;
+            }
+        }
+        disk.set("layout", layout);
+        dirty = true;
+        plugin.getLogger().info("Farming Isle layout " + layout + ": found places of " + wiped + " players wiped.");
     }
 
     public Profile of(Player player) {
@@ -209,6 +244,7 @@ public final class IsleProfiles {
         profile.food = section.getString("food");
         profile.foodUntil = section.getLong("food-until", 0L);
         profile.lesson = section.getInt("lesson", 0);
+        profile.steps.addAll(section.getStringList("steps"));
         return profile;
     }
 
@@ -237,6 +273,7 @@ public final class IsleProfiles {
         section.set("food", profile.food);
         section.set("food-until", profile.foodUntil);
         section.set("lesson", profile.lesson);
+        section.set("steps", java.util.List.copyOf(profile.steps));
     }
 
     private void loadRecords() {

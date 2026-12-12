@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Oven House — Bram bakes Eldervale crops into food that makes you a better farmer for a while.
+ * The Oven House — Bram bakes isle crops into food that makes you a better farmer for a while.
  * One food buff at a time; eating another replaces it. Everything it grants is farming-only
  * (crop Fortune, Harvest, Ripe Glint, Prize chance), so a loaf never leaks into mining.
  */
@@ -252,7 +252,7 @@ public final class Bakehouse implements Listener {
         lore.add("§7Lasts §f" + food.minutes + " min§7. One food buff at a time.");
         lore.add("");
         lore.add("§eEat to start the buff.");
-        lore.add("§8Oven House · Eldervale");
+        lore.add("§8Oven House · Brightwater Steps");
         meta.setLore(lore);
         try {
             var component = meta.getFood();
@@ -292,8 +292,8 @@ public final class Bakehouse implements Listener {
         profile.foodUntil = System.currentTimeMillis() + food.minutes * 60_000L;
         isle.profiles().markDirty();
         String replaced = before != null && before != food ? " §8(replaces " + before.display + ")" : "";
-        player.sendMessage("§6" + food.display + " §7— " + String.join("§7, ", food.effectLines()) + " §7for §f"
-                + food.minutes + " min§7." + replaced);
+        IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.MILL, "§6" + food.display, net.kyori.adventure.text.format.NamedTextColor.GOLD, 140,
+                "§7" + String.join("§7, ", food.effectLines()), "§7for §f" + food.minutes + " min§7." + replaced);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.6f, 1.2f);
         player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.8, 0), 10, 0.3, 0.2, 0.3, 0.0);
         FarmingSkills.bonus(player, 5);

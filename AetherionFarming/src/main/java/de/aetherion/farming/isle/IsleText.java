@@ -29,6 +29,32 @@ public final class IsleText {
         }
     }
 
+    /**
+     * A short note under the compass (Core {@link de.aetherion.core.api.HudNotes}): a title in {@code accent} and a few
+     * rows, never the chat (Robb 2026-12-05). Without the pack-drawn HUD the title and first row go to the action bar.
+     */
+    public static void note(Player player, de.aetherion.core.api.BarChrome.Icon icon, String title,
+                            net.kyori.adventure.text.format.TextColor accent, int ticks, String... rows) {
+        if (player == null || title == null) {
+            return;
+        }
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        for (String row : rows) {
+            if (row != null && !row.isBlank()) {
+                lines.add(legacy(row));
+            }
+        }
+        boolean shown;
+        try {
+            shown = de.aetherion.core.api.HudNotes.show(player, icon, legacy(title), accent, lines, Math.max(40, ticks));
+        } catch (LinkageError | RuntimeException older) {
+            shown = false;
+        }
+        if (!shown) {
+            bar(player, title + (rows.length > 0 && rows[0] != null ? " §8· §7" + rows[0] : ""));
+        }
+    }
+
     public static String coins(long amount) {
         return String.format(Locale.US, "%,d", amount);
     }
