@@ -15,7 +15,10 @@ It prints the counts per height, where the ground ends and where the floating bl
 (one character per 8 x 8 columns), the commonest blocks near the cut, the new isle's own underside against the
 ground, and one verdict line:
 
-  CUT: FIT y <c>       one flat cut fits: everything below it is ground, everything floating and the new isle lie
+  CUT: FIT y <bottom>  the whole box goes: no block lies on its north, south or west edge (the mainland is outside
+                       the box, a piece of it inside would cross an edge; east borders the Mining Isle's own grid) and
+                       besides the largest piece (the old isle) no piece is bigger than 5000 blocks
+  CUT: FIT y <c>       else one flat cut: everything below it is ground, everything floating and the new isle lie
                        at or above it (c = the lowest floating block, at most the new isle's lowest)
   CUT: NO FIT ...       no flat cut keeps the ground and takes every floating block
 Standard library only (uses the stage's graft.py and swap.py). Exit 0 always; 2 for a broken call.
@@ -26,8 +29,9 @@ import json
 import os
 import sys
 
-Y0, Y1 = -64, 319          # the heights read
+Y0, Y1 = -64, 319          # the heights read (Y0 becomes the world's bottom from the stage's manifest)
 H = Y1 - Y0 + 1
+OTHER_MAX = 5000           # besides the largest piece (the old isle) no piece may be bigger than this for a whole-box cut
 GROUND_MAX = 40            # a piece with any block at or below this height is ground (a doubt keeps it: never cut)
 GROUND_SHARE = 0.5         # at least this share of the box's columns must show ground, or the reading is not trusted
 CHARS = "0123456789abcdefghijklmnopqrstuvwxyz"
@@ -44,10 +48,13 @@ def ch(y):
 
 
 def main(world, stage):
+    global Y0, H
     sys.path.insert(0, stage)
     import graft as G  # noqa: E402
     import swap  # noqa: E402
     m = json.load(open(os.path.join(stage, "manifest.json"), encoding="utf-8"))
+    Y0 = int(m.get("needs", {}).get("min_y", Y0))
+    H = Y1 - Y0 + 1
     (cx1, cx2), (cz1, cz2) = m["chunks"]["x"], m["chunks"]["z"]
     mine = {(cx, cz) for cx in range(cx1, cx2 + 1) for cz in range(cz1, cz2 + 1)}
     W, D = (cx2 - cx1 + 1) * 16, (cz2 - cz1 + 1) * 16
@@ -149,6 +156,21 @@ def main(world, stage):
                 fsize[find(k)] += re_[k] - rs[k]
             if g:
                 gap_of[xz] = fbot[xz] - gtop[xz] - 1
+    psize = collections.Counter()
+    for k in range(len(rs)):
+        psize[find(k)] += re_[k] - rs[k]
+    big = [v for _, v in psize.most_common(2)]
+    edge = {"north": 0, "south": 0, "west": 0, "east": 0}
+    xw, xe, zn, zs = cx1 * 16, cx2 * 16 + 15, cz1 * 16, cz2 * 16 + 15
+    for (x, z), col in cols.items():
+        n = len(col) - col.count(0)
+        if n:
+            for side, hit in (("north", z == zn), ("south", z == zs), ("west", x == xw), ("east", x == xe)):
+                if hit:
+                    edge[side] += n
+    print("survey: blocks on the box's edges: " + ", ".join("%s %d" % kv for kv in edge.items())
+          + " (the mainland lies outside the box: a piece of it inside would cross an edge; east is the Mining Isle's grid)")
+    print("survey: pieces by size: largest %s, next %s blocks" % (big[0] if big else 0, big[1] if len(big) > 1 else 0))
     print("survey: %d runs in %d pieces; ground pieces %d; floating pieces %d (largest: %s blocks)" % (
         len(rs), len({find(k) for k in range(len(rs))}), len(roots), len(fsize),
         ", ".join(str(v) for _, v in fsize.most_common(5)) or "-"))
@@ -237,7 +259,12 @@ def main(world, stage):
 
     low = m["blocks"]["y"][0]                     # the new isle's lowest block: a cut never lies above it
     top = low if fmin is None else min(fmin, low)  # the highest cut that still takes every floating block
-    if len(gtop) < GROUND_SHARE * W * D:
+    old_blocks = sum(psize.values())
+    if edge["north"] == 0 and edge["south"] == 0 and edge["west"] == 0 and (len(big) < 2 or big[1] <= OTHER_MAX):
+        # nothing in the box reaches out to the mainland: everything in it is the old isle and its crumbs
+        print("CUT: FIT y %d (the whole box: no block on its north, south and west edges, nothing but the old isle "
+              "and pieces under %d blocks; %d old blocks go)" % (Y0, OTHER_MAX + 1, old_blocks))
+    elif len(gtop) < GROUND_SHARE * W * D:
         print("CUT: NO FIT (ground found under only %d of %d columns - read by hand)" % (len(gtop), W * D))
     elif gmax is not None and gmax >= top:
         print("CUT: NO FIT (ground reaches y %d, floating starts at y %s, the new isle at y %d)" % (gmax, fmin, low))

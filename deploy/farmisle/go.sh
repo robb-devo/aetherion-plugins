@@ -6,9 +6,10 @@
 #           textures, CustomModelData 8481-8503 on turtle_scute) and the minimap sheet (font/map.json, farm_top.png).
 #           The gun's 4 echo_shard rows and 26 sound events must still be there. pack.path names the served zip, the
 #           proxy's url must serve exactly that file, live.sha1 is the sha1 of the zip the PC built from. It goes first.
-#   world:  mmo-r's main world gets the isle from y 66 up inside its 552 chunks (farm/stage, graft.py; the mainland
-#           below, the Mining Isle and everything outside stay byte for byte). farm/gap.py first proves the cut lies
-#           in an empty layer. mmo-c's world only if it holds a copy of the old isle and the cut fits there too.
+#   world:  mmo-r's main world gets the isle inside its 552 chunks (farm/stage, graft.py; the mainland below the cut,
+#           the Mining Isle and everything outside stay byte for byte). farm/survey.py first tells the mainland (joined
+#           to the ground) from the old isle (hanging free) and finds the cut between them, in the dry run and again
+#           with the server stopped. mmo-c loads Farming but its world never held the isle: jars only.
 #   config: the isle's sections of AetherionFarming's config.yml (farm/sections.yml = the merged jar's own, patched
 #           in with apply_config.py; farm-island and every other section stay) where the world was grafted.
 #   jars:   AetherionCore (every server), AetherionItems, AetherionQuests, AetherionFarming, each on the servers that
@@ -96,7 +97,7 @@ for name in ("InventoryVeil", "PageMotion"):
 PY2
 # the round's own files
 FS="$ST/farm/stage"
-python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/pack_check.py" "$ST/farm/gap.py" \
+python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/pack_check.py" "$ST/farm/survey.py" \
   "$ST/farm/apply_config.py" "$FS/graft.py" "$FS/swap.py" || need "a bundle script is broken"
 python3 -c 'import json,sys; sys.exit(0 if len(json.load(open(sys.argv[1]))) == 27 else 1)' "$ST/overrides.json" || need "overrides.json does not name 27 rows"
 [ "$(python3 -c 'import json,sys; m=json.load(open(sys.argv[1])); print(m.get("isle"), m.get("cut"), len(m["regions"]), m["props"])' "$FS/manifest.json" 2>/dev/null)" = "farming 66 2 190" ] \
@@ -146,8 +147,19 @@ for a in $ORDER; do
     [ "$(short "$d/plugins/$js")" = "${NEW[$pl]:-}" ] || TODO[$a]=1
   done
 done
-# the world: mmo-r's takes the isle (the cut must lie in an empty layer); mmo-c's only if it holds the old isle too
-declare -A GRAFT CFGP
+# the world: mmo-r's takes the isle. farm/survey.py reads the isle's 552 chunks and tells the mainland (every block
+# joined to the ground) from the old isle (every piece hanging free); the graft cuts at the lowest free block (at
+# most y 66, the new isle's lowest), so the mainland stays block for block and every free piece goes. It runs again
+# with the server stopped right before the graft. mmo-c loads Farming too but its world never held the isle: jars only.
+declare -A GRAFT CFGP CUTY
+survey_cut() { # survey_cut <alias> <world> <tag>: runs survey.py into survey-<alias>-<tag>.txt, prints the cut or nothing
+  local f="$ST/survey-$1-$3.txt"
+  python3 -I "$ST/farm/survey.py" "$2" "$FS" > "$f" 2>&1
+  grep -E '^CUT: FIT y -?[0-9]+ ' "$f" | tail -1 | grep -oE 'y -?[0-9]+' | head -1 | cut -c3-
+}
+survey_lines() { # the survey's summary lines (no per-height rows, no maps)
+  grep -E '^survey: [0-9]+ (of|runs)|^survey: blocks on the box|^survey: pieces by size|^survey: ground highest|^survey: new isle|^survey: commonest|^CUT:' "$1" | san | cut -c1-240
+}
 for a in mmor mmoc; do
   GRAFT[$a]=0; CFGP[$a]=0
   if [[ " ${PLS[$a]:-} " != *" AetherionFarming "* ]]; then
@@ -156,28 +168,27 @@ for a in mmor mmoc; do
   fi
   d=$(dir_of "$a"); CFG="$d/plugins/AetherionFarming/config.yml"
   W="$d/$(world_name "$d")"
-  if [ ! -f "$W/level.dat" ]; then
-    [ "$a" = mmor ] && { need "mmor: no level.dat in its world folder"; continue; }
-    echo "  note $a: no world folder with a level.dat ($(world_name "$d")) - only its jars change"; continue
+  if [ "$a" = mmoc ]; then
+    echo "  note mmoc: its world ($(world_name "$d")) never held the Farming Isle - only its jars change"; continue
   fi
+  [ -f "$W/level.dat" ] || { need "mmor: no level.dat in its world folder"; continue; }
   if [ -e "$W/.farmisle-grafted" ]; then
-    echo "  $a: world grafted in an earlier run of this round (.farmisle-grafted) - no graft again"; CFGP[$a]=1
+    echo "  mmor: world grafted in an earlier run of this round (.farmisle-grafted) - no graft again"; CFGP[$a]=1
   else
-    python3 -I "$ST/farm/gap.py" "$W" "$FS" > "$ST/gap-$a.txt" 2>&1
-    v=$(grep '^GAP:' "$ST/gap-$a.txt" | tail -1)
-    old=$(grep -oE 'old isle: [0-9]+' "$ST/gap-$a.txt" | grep -oE '[0-9]+' | head -1)
-    grep -v '^GAP:' "$ST/gap-$a.txt" | san | cut -c1-240 | sed "s/^/  $a /"
-    echo "  $a: ${v:-GAP: no answer (gap.py failed)}"
-    if [ "$a" = mmor ]; then
-      case "$v" in "GAP: FIT"*) GRAFT[$a]=1; CFGP[$a]=1 ;; *) need "mmor: the isle's cut does not fit mmo-r's world - nothing is grafted" ;; esac
-      [ "${old:-0}" -gt 10000 ] || echo "  note mmor: little stands above the cut (${old:-0} blocks) - the old isle gone?"
-    elif [ "${old:-0}" -gt 10000 ]; then
-      case "$v" in
-        "GAP: FIT"*) GRAFT[$a]=1; CFGP[$a]=1; echo "  note $a: its world holds a copy of the old isle (${old} blocks) - it is grafted too" ;;
-        *) echo "  note $a: something stands over the cut in its world (${old} blocks) but the cut does not fit - only its jars change" ;;
-      esac
+    c=$(survey_cut mmor "$W" dry)
+    survey_lines "$ST/survey-mmor-dry.txt" | sed "s/^/  mmor /"
+    if [ -n "$c" ]; then
+      # the graft's own dry run on the live files (reads only): every chunk must be safe to graft
+      python3 -I "$FS/graft.py" --world "$W" --stage "$FS" --backup "$ST/graft-dry-backup" --cut "$c" > "$ST/graft-dry-mmor.txt" 2>&1
+      grep -E '^region/|^decor.json' "$ST/graft-dry-mmor.txt" | san | cut -c1-200 | sed 's/^/  mmor graft (dry): /'
+      if grep -q '^dry run: nothing was changed' "$ST/graft-dry-mmor.txt"; then
+        GRAFT[$a]=1; CFGP[$a]=1; CUTY[$a]=$c
+        echo "  mmor: the graft cuts at y $c (the survey runs again with the server stopped)"
+      else
+        need "mmor: the graft's dry run refuses: $(tail -1 "$ST/graft-dry-mmor.txt" | san | cut -c1-200)"
+      fi
     else
-      echo "  note $a: no copy of the isle in its world - only its jars change"
+      need "mmor: no flat cut parts the mainland from the old isle - nothing is grafted (all of it: survey-mmor-dry.txt)"
     fi
   fi
   if [ "${CFGP[$a]}" = 1 ]; then
@@ -188,7 +199,7 @@ for a in mmor mmoc; do
   fi
   [ "${GRAFT[$a]}" = 1 ] && [ -e "$BK/graft-$a" ] && need "$BK/graft-$a exists already (the graft ran before?)"
 done
-busy=$(ps -eo pid,args | grep -E "ae-(stop|start|deploy)|go\.sh|world\.sh|rollback\.sh|restart\.sh|swap\.(sh|py)|graft\.py|gap\.py|apply_config\.py|wipe\.sh" | grep -v grep \
+busy=$(ps -eo pid,args | grep -E "ae-(stop|start|deploy)|go\.sh|world\.sh|rollback\.sh|restart\.sh|swap\.(sh|py)|graft\.py|survey\.py|apply_config\.py|wipe\.sh" | grep -v grep \
   | while read -r pid rest; do [ "$(readlink -f /proc/$pid/cwd 2>/dev/null)" = "$(readlink -f "$ST")" ] || [ "$pid" = "$$" ] || echo "$pid $rest"; done)
 [ -n "$busy" ] && { echo "!! another deploy or wipe is running:"; echo "$busy" | san; fail=1; }
 [ "$fail" = 0 ] || { echo "!! preflight failed - nothing touched"; exit 1; }
@@ -261,8 +272,12 @@ world_in() {
   local a=$1 d W CFG rc
   d=$(dir_of "$a"); W="$d/$(world_name "$d")"; CFG="$d/plugins/AetherionFarming/config.yml"
   if [ "${GRAFT[$a]:-0}" = 1 ]; then
-    echo "  graft: the Farming Isle into $a's world $(date +%T)"
-    python3 -I "$FS/graft.py" --world "$W" --stage "$FS" --backup "$BK/graft-$a" --apply > "$BK/graft-$a.log" 2>&1
+    echo "  graft: survey again, server stopped $(date +%T)"
+    c=$(survey_cut "$a" "$W" stopped)
+    survey_lines "$ST/survey-$a-stopped.txt" | sed 's/^/    /'
+    [ -n "$c" ] || { echo "!! $a: with the server stopped the survey finds no flat cut - nothing grafted"; return 1; }
+    echo "  graft: the Farming Isle into $a's world, cut y $c $(date +%T)"
+    python3 -I "$FS/graft.py" --world "$W" --stage "$FS" --backup "$BK/graft-$a" --cut "$c" --apply > "$BK/graft-$a.log" 2>&1
     rc=$?
     san < "$BK/graft-$a.log" | cut -c1-200 | tail -n 14 | sed 's/^/    /'
     if [ "$rc" != 0 ] || ! grep -q '^APPLIED:' "$BK/graft-$a.log"; then
@@ -342,6 +357,13 @@ for a in $ORDER; do
   done
   echo "--- $a:$line | ${ERRS[$a]:-not restarted}"
 done
+# the pads to and from the isle measure their arcs once the worlds stand (Hub IslandLaunchPads): their lines on mmo-r
+if [ "${GRAFT[mmor]:-0}" = 1 ]; then
+  L="$(dir_of mmor)/logs/latest.log"
+  echo "=== the farm pads on mmor (arcs against the new isle)"
+  grep -aiE "pad [a-z_]*farm[a-z_]*|Return slime pad|no arc clears|Island launch pads loaded" "$L" 2>/dev/null \
+    | sed -E 's/^\[[0-9:]+ [A-Z]+\]: //' | san | cut -c1-200 | tail -n 12 | sed 's/^/  /'
+fi
 echo "=== summary $(date +%T)"
 echo "  pack: $PACK_RESULT"
 for a in $ORDER; do echo "  $a: ${RESULT[$a]:-?}"; done
