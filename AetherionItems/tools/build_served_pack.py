@@ -160,10 +160,14 @@ COPY = (
     # instead of the vanilla wall of fire; the game draws it from this strip of block/fire_1.
     'assets/minecraft/textures/block/fire_1.png',
     'assets/minecraft/textures/block/fire_1.png.mcmeta',
-    # Vanilla screens in Aetherion stone and our recipe-book button (gen_vanilla_gui.py).
+    # Vanilla screens as pages of the book: parchment, pockets, leather wells (gen_book_screens.py, UI pass
+    # 2026-12-12), the sprites the client lays over them, the written book's page, and our recipe-book button
+    # (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
+    'assets/minecraft/textures/gui/sprites/container',
     'assets/minecraft/textures/gui/recipe_book.png',
     'assets/minecraft/textures/gui/sprites/recipe_book',
+    'assets/minecraft/textures/gui/book.png',
     # The live Oak (Crit Damage) Booster texture is fully transparent; this is the repo's art without its frame.
     'assets/minecraft/textures/item/oak_booster.png',
     # The Canopy Cleaver's blueprint drew the axe itself (its model pointed at canopy_cleaver.png); now a parchment

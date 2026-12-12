@@ -179,6 +179,19 @@ public final class UiProbe extends JavaPlugin implements Listener {
             }, GALLERY_TICKS);
             return;
         }
+        if (sample.name().startsWith("screen_")) {
+            // a vanilla screen (the pack's book screens): the server opens it; the player's own inventory and the
+            // way out of the written book are the client's (drive.py: E, Escape)
+            player.closeInventory();
+            try {
+                screen(player, sample.name().substring("screen_".length()));
+            } catch (RuntimeException | LinkageError error) {
+                getLogger().warning("[probe] screen " + sample.name() + ": " + error);
+            }
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+            return;
+        }
         Page page = new Page();
         // a *wire_* page goes out as its menu sends it; Core's PageMotion marks it on the wire (Wire)
         boolean wired = sample.name().contains("wire_");
@@ -199,6 +212,49 @@ public final class UiProbe extends JavaPlugin implements Listener {
         }
         getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
         Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+    }
+
+    /** Opens vanilla screen {@code kind} with a few things in it. */
+    private void screen(Player player, String kind) {
+        org.bukkit.inventory.ItemStack ore = new org.bukkit.inventory.ItemStack(org.bukkit.Material.RAW_IRON, 12);
+        org.bukkit.inventory.ItemStack coal = new org.bukkit.inventory.ItemStack(org.bukkit.Material.COAL, 8);
+        Page page = new Page();
+        Inventory inv = null;
+        switch (kind) {
+            case "workbench" -> player.openWorkbench(null, true);
+            case "enchanting" -> player.openEnchanting(null, true);
+            case "stonecutter" -> player.openStonecutter(null, true);
+            case "loom" -> player.openLoom(null, true);
+            case "grindstone" -> player.openGrindstone(null, true);
+            case "smithing" -> player.openSmithingTable(null, true);
+            case "cartography" -> player.openCartographyTable(null, true);
+            case "chest" -> inv = Bukkit.createInventory(page, 27, Component.text("Chest"));
+            case "large_chest" -> inv = Bukkit.createInventory(page, 54, Component.text("Large Chest"));
+            case "furnace" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.FURNACE);
+            case "brewing" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.BREWING);
+            case "hopper" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.HOPPER);
+            case "dispenser" -> inv = Bukkit.createInventory(page, org.bukkit.event.inventory.InventoryType.DISPENSER);
+            case "villager" -> {
+                org.bukkit.inventory.Merchant merchant = Bukkit.createMerchant(Component.text("Trader"));
+                org.bukkit.inventory.MerchantRecipe trade = new org.bukkit.inventory.MerchantRecipe(
+                        new org.bukkit.inventory.ItemStack(org.bukkit.Material.BREAD, 3), 12);
+                trade.addIngredient(new org.bukkit.inventory.ItemStack(org.bukkit.Material.EMERALD, 2));
+                merchant.setRecipes(List.of(trade, trade));
+                player.openMerchant(merchant, true);
+            }
+            case "book" -> player.openBook(net.kyori.adventure.inventory.Book.book(Component.text("Probe"),
+                    Component.text("probe"), Component.text("A written book, as the client shows it.\n\n"
+                            + "The page is the pack's: parchment in a leather cover, like the Journal.")));
+            default -> {
+                // "inventory": the player's own, opened by the client
+            }
+        }
+        if (inv != null) {
+            page.inventory = inv;
+            inv.setItem(0, ore);
+            inv.setItem(1, coal);
+            player.openInventory(inv);
+        }
     }
 
     /** A page of the wire walk, drawn in this server as its menu draws it (the sample's own title if that fails). */

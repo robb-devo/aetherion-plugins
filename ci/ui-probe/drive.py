@@ -7,7 +7,8 @@ The probe opens every sample page by itself. The mouse waits in a corner (no too
 before the first page, and once a page has settled F2 takes the client's own screenshot of it (shots.txt: one line
 "<index> <name>" per screenshot, in order; run.sh names the files after it). On a page named tip_* the mouse goes to
 slot (4, 2) first, where the probe put an item with a tooltip. A page named hud_* is a HUD scene on a boss bar: F1
-shows the HUD for its screenshot and hides it again after.
+shows the HUD for its screenshot and hides it again after. A page named screen_* is a vanilla screen: the probe
+opens it, but screen_inventory (the player's own, key E) and the way out of screen_book (Escape) are the client's.
 
 actions.txt gets one line per action: wall-clock time, what, and the screen position ("saw page <index> <name>" is
 where cut_frames.py starts cutting a move_* page's transition out of the recording).
@@ -75,6 +76,11 @@ def main():
                 time.sleep(0.3)
                 xdo('key', 'F1')
                 note('key F1 (HUD on for a HUD scene)')
+            own = name == 'screen_inventory'
+            if own:
+                time.sleep(0.3)
+                xdo('key', 'e')
+                note('key e (the own inventory)')
             time.sleep(SETTLE)
             xdo('key', 'F2')
             note('key F2 page %d %s' % (index, name))
@@ -84,6 +90,10 @@ def main():
                 time.sleep(0.2)
                 xdo('key', 'F1')
                 note('key F1 (HUD off again)')
+            if own or name == 'screen_book':
+                time.sleep(0.2)
+                xdo('key', 'Escape')
+                note('key Escape (a screen only the client closes)')
             if tip:
                 time.sleep(0.3)
                 xdo('mousemove', 2, H - 2)

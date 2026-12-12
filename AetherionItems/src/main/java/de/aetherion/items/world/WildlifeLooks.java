@@ -1611,7 +1611,7 @@ public final class WildlifeLooks implements Listener {
             display.setSeeThrough(false);
             display.setShadowed(true);
             display.setAlignment(TextDisplay.TextAlignment.CENTER);
-            display.setBackgroundColor(Color.fromARGB(90, 12, 10, 8));
+            display.setBackgroundColor(Color.fromARGB(90, 30, 22, 16));
             display.setPersistent(false);
             display.setGravity(false);
             display.setViewRange(0.35f); // ~56 blocks — stop far clients rendering hundreds of plates

@@ -528,7 +528,7 @@ public final class StarterGates {
             d.setBillboard(Display.Billboard.FIXED);
             d.setAlignment(TextDisplay.TextAlignment.CENTER);
             d.setDefaultBackground(false);
-            d.setBackgroundColor(Color.fromARGB(190, 16, 13, 22));
+            d.setBackgroundColor(Color.fromARGB(190, 30, 22, 16));
             d.setLineWidth(300);
             d.setShadowed(false);
             d.setBrightness(new Display.Brightness(15, 15));
