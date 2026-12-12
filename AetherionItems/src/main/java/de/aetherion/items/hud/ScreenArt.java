@@ -39,18 +39,33 @@ final class ScreenArt {
     private static final int CAPTION_GEM = 23;
     private static final int CAPTION_SHADE = 24;
 
-    /** The scroll's frames (rolled up .. open) and its time strip (gen_carrier.py: SCROLL_*). */
+    /**
+     * The scroll (gen_carrier.py: SCROLL_*): its first frames (rolled up, a little open), then the open one laid from
+     * a top, as many slices of paper as the words need and a foot, and the time bar's pieces of 1, 2, 4 .. 128 px.
+     * Every piece is drawn at its own y ({@link PanelPalette#scroll}).
+     */
     private static final int SCROLL = 25;
     private static final int SCROLL_FRAMES = 4;
-    private static final int SCROLL_STRIP = 29;
-    private static final int SCROLL_W = 200;
-    /** Rows of the scroll in the banner's 4 px steps; vanilla text sits HudPen.TEXT_RISE higher than its row. */
-    private static final int SCROLL_HEAD_ROW = 4;
-    private static final int SCROLL_TITLE_ROW = 7;
-    private static final int[] SCROLL_ROWS = {11, 14};
+    private static final int SCROLL_TOP = 28;
+    private static final int SCROLL_SLICE = 29;
+    private static final int SCROLL_FOOT = 30;
+    private static final int SCROLL_BAR = 31;
+    private static final int SCROLL_BAR_BITS = 8;
+    private static final int SCROLL_W = 256;
+    private static final int SCROLL_TOP_H = 34;
+    private static final int SCROLL_SLICE_H = 12;
+    /** Rows of the scroll, px under its top; vanilla text sits HudPen.TEXT_RISE higher than its row. */
+    private static final int SCROLL_HEAD_Y = 16;
+    private static final int SCROLL_TITLE_Y = 28;
+    private static final int SCROLL_LINE_Y = 44;
+    /** The time bar runs along the foot: this many px under the last line's row, and this wide at full time. */
+    private static final int SCROLL_BAR_GAP = 7;
+    private static final int SCROLL_BAR_PX = 160;
+    /** The paper holds at least this many lines (it never gets smaller than the two it was drawn for). */
+    private static final int SCROLL_MIN_LINES = 2;
     /** The widest line on the paper, and where the countdown ends (px right of the middle). */
-    static final int SCROLL_TEXT_MAX = 164;
-    private static final int SCROLL_COUNT_X = 84;
+    static final int SCROLL_TEXT_MAX = HudStage.SCROLL_TEXT_PX;
+    private static final int SCROLL_COUNT_X = SCROLL_TEXT_MAX / 2;
 
     private static final int CORNER = 32;
     private static final int STRIP = 64;
@@ -270,23 +285,34 @@ final class ScreenArt {
     /**
      * The scroll at {@code age} ticks (2026-12-12; Robb: the big card as "a pack-drawn scroll with a small
      * countdown"): it unrolls from its upper rod in a few ticks, then the words stand on the paper in ink: the small
-     * header in red, the title, up to two rows under the rule (a free one takes the faded hint). Top right the seconds that are left,
-     * along the foot a strip that runs down with them. In its last ticks the words go and it rolls up again. True
-     * while it unrolls or rolls up (the caller repaints every tick then).
+     * header in red, the title, the lines under the rule (every line wrapped to the paper, the paper grows with
+     * them, a free line at the end takes the faded hint). Top right the seconds that are left, along the foot a bar
+     * that runs down with them. In its last ticks the words go and it rolls up again. True while it unrolls or rolls
+     * up (the caller repaints every tick then).
      */
     static boolean scroll(HudPen pen, HudStage.Scroll scroll, int age) {
         if (scroll == null || age < 0 || age >= scroll.ticks()) {
             return false;
         }
+        ScrollLines written = scrollLines(scroll);
+        java.util.List<String> lines = written.lines();
+        int hintLine = written.hint();
+        int slices = Math.max(SCROLL_MIN_LINES, lines.size());
         int left = scroll.ticks() - age;
         boolean leaving = left <= HudStage.SCROLL_OUT_TICKS;
         int frame = leaving ? Math.max(0, Math.min(SCROLL_FRAMES - 1, (left - 1) / 2))
                 : Math.min(SCROLL_FRAMES - 1, age / 2);
         int fade = leaving ? (left <= 2 ? 2 : 0) : age < 1 ? 2 : 0;
-        pen.at(-SCROLL_W / 2).screen(SCROLL + frame, SCROLL_W, PanelPalette.screen(PanelPalette.BANNER, 0, fade, W));
         if (frame < SCROLL_FRAMES - 1) {
+            pen.at(-SCROLL_W / 2).screen(SCROLL + frame, SCROLL_W, PanelPalette.scroll(0, fade, W));
             return true;
         }
+        pen.at(-SCROLL_W / 2).screen(SCROLL_TOP, SCROLL_W, PanelPalette.scroll(0, fade, W));
+        for (int i = 0; i < slices; i++) {
+            pen.at(-SCROLL_W / 2).screen(SCROLL_SLICE, SCROLL_W, PanelPalette.scroll(SCROLL_TOP_H + i * SCROLL_SLICE_H, fade, W));
+        }
+        pen.at(-SCROLL_W / 2).screen(SCROLL_FOOT, SCROLL_W,
+                PanelPalette.scroll(SCROLL_TOP_H + slices * SCROLL_SLICE_H, fade, W));
         // the words come up once the paper is open, and go before it rolls up
         int since = age - HudStage.SCROLL_IN_TICKS;
         if (leaving || since < 0) {
@@ -298,31 +324,108 @@ final class ScreenArt {
         String header = cut(scroll.header(), SCROLL_TEXT_MAX - 2 * (HudPen.textWidth(count, false) + 6), false);
         if (!header.isEmpty()) {
             pen.at(-HudPen.textWidth(header, false) / 2).text(header,
-                    PanelPalette.screen(PanelPalette.BANNER, SCROLL_HEAD_ROW, ink, PanelPalette.INK_RED), false);
+                    PanelPalette.scroll(SCROLL_HEAD_Y, ink, PanelPalette.INK_RED), false);
         }
         pen.at(SCROLL_COUNT_X - HudPen.textWidth(count, false)).text(count,
-                PanelPalette.screen(PanelPalette.BANNER, SCROLL_HEAD_ROW, ink, PanelPalette.INK_FADED), false);
-        String title = cut(scroll.title(), SCROLL_TEXT_MAX, true);
-        pen.at(-HudPen.textWidth(title, true) / 2).text(title,
-                PanelPalette.screen(PanelPalette.BANNER, SCROLL_TITLE_ROW, ink, PanelPalette.INK), true);
-        // the rows, then the hint on the next free row in faded ink
-        java.util.List<String> rows = new java.util.ArrayList<>(scroll.rows());
-        int hintRow = scroll.hint().isEmpty() || rows.size() >= SCROLL_ROWS.length ? -1 : rows.size();
-        if (hintRow >= 0) {
-            rows.add(scroll.hint());
-        }
-        for (int i = 0; i < rows.size() && i < SCROLL_ROWS.length; i++) {
+                PanelPalette.scroll(SCROLL_HEAD_Y, ink, PanelPalette.INK_FADED), false);
+        // a title that is too wide for the paper in bold is written plain before it is cut
+        boolean bold = HudPen.textWidth(scroll.title(), true) <= SCROLL_TEXT_MAX;
+        String title = cut(scroll.title(), SCROLL_TEXT_MAX, bold);
+        pen.at(-HudPen.textWidth(title, bold) / 2).text(title,
+                PanelPalette.scroll(SCROLL_TITLE_Y, ink, PanelPalette.INK), bold);
+        for (int i = 0; i < lines.size(); i++) {
             int rowInk = 3 - (since - 3 - 3 * i);
             if (rowInk > 3) {
                 continue;
             }
-            String row = cut(rows.get(i), SCROLL_TEXT_MAX, false);
-            pen.at(-HudPen.textWidth(row, false) / 2).text(row, PanelPalette.screen(PanelPalette.BANNER, SCROLL_ROWS[i],
-                    Math.max(0, rowInk), i == hintRow ? PanelPalette.INK_FADED : PanelPalette.INK), false);
+            String row = lines.get(i);
+            pen.at(-HudPen.textWidth(row, false) / 2).text(row, PanelPalette.scroll(SCROLL_LINE_Y + i * SCROLL_SLICE_H,
+                    Math.max(0, rowInk), i == hintLine ? PanelPalette.INK_FADED : PanelPalette.INK), false);
         }
-        int wide = (int) Math.round(scroll.timeLeft(age) * 15);
-        pen.at(-STRIP / 2).screen(SCROLL_STRIP, STRIP, PanelPalette.screen(PanelPalette.BANNER_WIDE, wide, 0, W));
+        int bar = (int) Math.round(scroll.timeLeft(age) * SCROLL_BAR_PX);
+        if (bar > 0) {
+            int y = SCROLL_LINE_Y + (slices - 1) * SCROLL_SLICE_H + SCROLL_BAR_GAP + SCROLL_SLICE_H;
+            pen.at(-bar / 2);
+            int rest = bar;
+            for (int bit = SCROLL_BAR_BITS - 1; bit >= 0; bit--) {
+                int step = 1 << bit;
+                if (rest >= step) {
+                    int from = pen.x();
+                    pen.screen(SCROLL_BAR + bit, step, PanelPalette.scroll(y, 0, W));
+                    pen.at(from + step);
+                    rest -= step;
+                }
+            }
+        }
         return since < 14;
+    }
+
+    /**
+     * Every line the scroll writes under the rule: the rows wrapped to the paper, then the hint if a line is free.
+     * More than {@link HudStage#SCROLL_MAX_LINES} lines: the hint goes, then what is left is cut on "..". Never
+     * empty and never wider than {@link #SCROLL_TEXT_MAX}.
+     */
+    static ScrollLines scrollLines(HudStage.Scroll scroll) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        int hint = -1;
+        for (String row : scroll.rows()) {
+            lines.addAll(wrap(row, SCROLL_TEXT_MAX));
+        }
+        if (lines.size() > HudStage.SCROLL_MAX_LINES) {
+            String last = String.join(" ", lines.subList(HudStage.SCROLL_MAX_LINES - 1, lines.size()));
+            lines = new java.util.ArrayList<>(lines.subList(0, HudStage.SCROLL_MAX_LINES - 1));
+            lines.add(cut(last, SCROLL_TEXT_MAX, false));
+        } else if (!scroll.hint().isEmpty() && lines.size() < HudStage.SCROLL_MAX_LINES) {
+            hint = lines.size();
+            lines.add(cut(scroll.hint(), SCROLL_TEXT_MAX, false));
+        }
+        return new ScrollLines(java.util.List.copyOf(lines), hint);
+    }
+
+    /** What the scroll writes under the rule, and which of the lines (or -1) is the faded hint. */
+    record ScrollLines(java.util.List<String> lines, int hint) {
+    }
+
+    /** {@code text} broken on spaces into lines of at most {@code px} (a word wider than that is broken where it must). */
+    static java.util.List<String> wrap(String text, int px) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String rest = text == null ? "" : text.strip();
+        if (rest.isEmpty()) {
+            return out;
+        }
+        if (HudPen.textWidth(rest, false) <= px) {
+            out.add(rest);
+            return out;
+        }
+        StringBuilder line = new StringBuilder();
+        for (String word : rest.split("\\s+")) {
+            while (HudPen.textWidth(word, false) > px) {
+                // a word wider than the paper (a long compound): fill the line with its beginning
+                if (line.length() > 0) {
+                    out.add(line.toString());
+                    line.setLength(0);
+                }
+                int n = 1;
+                while (n < word.length() && HudPen.textWidth(word.substring(0, n + 1), false) <= px) {
+                    n++;
+                }
+                out.add(word.substring(0, n));
+                word = word.substring(n);
+            }
+            String tried = line.length() == 0 ? word : line + " " + word;
+            if (line.length() > 0 && HudPen.textWidth(tried, false) > px) {
+                out.add(line.toString());
+                line.setLength(0);
+                line.append(word);
+            } else {
+                line.setLength(0);
+                line.append(tried);
+            }
+        }
+        if (line.length() > 0) {
+            out.add(line.toString());
+        }
+        return out;
     }
 
     /** {@code text} cut on ".." to {@code px} in the game's lettering. */

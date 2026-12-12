@@ -11,7 +11,8 @@ that title is coloured and the text shader below moves it:
                                  state 3: the left column under the status tile (the notes);
   (78, palette, y + 128)  the focus element (HudFocus), y px from the middle of the screen;
   (79, 16 * mode + p, 64 * fade + palette)  the screen art (2026-12-05): the film frame round the whole screen
-                          and the place banner under the top bar, see ``shader`` for the modes.
+                          and the place banner under the top bar, see ``shader`` for the modes;
+  (83, y, 64 * fade + palette)  the scroll (2026-12-12): centred, y px under the banner's top, any y 0..255.
 Cards and the focus element mix carrier glyphs with plain vanilla-font text (any language, any symbol).
 The shader also scales the HUD to a fixed share of the screen (``eff`` px per art px) whatever the GUI scale
 is, in whole screen pixels.
@@ -1154,16 +1155,21 @@ def burst_rays():
 
 
 # The scroll (2026-12-12, UI pass step 2; Robb: the big card as "a pack-drawn scroll with a small countdown"). A
-# sheet of the Journal's paper between two rods, in the banner's place under the top bar (shader modes 10 and 12, so
-# it never scales with the GUI scale and no wall covers it). It unrolls downwards from the top rod in SCROLL_OPEN
-# steps; the words are text on it (Items ScreenArt.scroll mirrors the rows), the time strip under them runs down.
-SCROLL_W = 200                   # rod to rod
-SCROLL_PAPER = (9, 190)          # the paper's first and last column
+# sheet of the Journal's paper between two rods, in the banner's place under the top bar (shader codes 83 and 84, so
+# it never scales with the GUI scale and no wall covers it). It unrolls downwards from the top rod; the words are
+# text on it (Items ScreenArt.scroll mirrors the rows), the time strip under them runs down.
+# 2026-12-12 (Robb: "die neuen Hinweise sind nicht an die neue Groesse angepasst, alle abgeschnitten"): the open scroll
+# is wider (256, text 220 px) and grows with its words: a top piece, any number of 12 px slices, a foot. Every piece
+# is drawn at its own y (the shader's code 83 takes the y in px, not in the banner's 4 px steps), so no glyph is taller
+# than the 90 px the shader looks at.
+SCROLL_W = 256                   # rod to rod
+SCROLL_PAPER = (9, 246)          # the paper's first and last column
 SCROLL_ROD = 7                   # a rod's height
-SCROLL_OPEN = (0, 22, 44, 64)    # paper px between the rods per frame; the last is the open scroll
+SCROLL_OPEN = (0, 22, 44)        # paper px between the rods in the first frames (rolled up .. a bit open)
+SCROLL_TOP_H = 34                # the open scroll's top piece: upper rod and paper down to the rule
+SCROLL_SLICE = 12                # one slice of plain paper, the height of a line of words
+SCROLL_FOOT_H = 19               # paper curling into the lower rod, and the rod
 SCROLL_RULE_Y = 32               # the dotted rule under the title, px under the scroll's top
-SCROLL_STRIP_Y = 63              # the time strip
-SCROLL_STRIP_W = 38              # its bar in the 64 px strip: mode 12 stretches it to 230 / 64 at full time
 SCROLL_PAGE = hx('#e3d1a4')
 SCROLL_PAGE_DARK = hx('#cdb787')
 SCROLL_INK_SOFT = hx('#7a5c38')
@@ -1191,13 +1197,11 @@ def _scroll_rod(p, y0):
                 p.at(x, y0 + y, OUT if rim else (BRASS_HI if y == 1 else BRASS if y < 4 else RIM_MID))
 
 
-def scroll(open_h):
-    """The scroll with ``open_h`` px of paper showing between its rods (0: rolled up)."""
-    h = 2 * SCROLL_ROD + SCROLL_OPEN[-1]
-    p = canvas(SCROLL_W, h)
+def _scroll_paper(p, y_from, y_to, top, shadow_from, curl_to):
+    """Paper rows y_from..y_to-1 of ``p``: a soft edge left and right, a little grain; ``shadow_from`` the row where the
+    upper rod's shadow starts (None: none), ``curl_to`` the row the paper ends on, curling into the lower rod."""
     x0, x1 = SCROLL_PAPER
-    top = SCROLL_ROD
-    for y in range(top, top + open_h):
+    for y in range(y_from, y_to):
         for x in range(x0, x1 + 1):
             e = min(x - x0, x1 - x)
             c = SCROLL_PAGE
@@ -1205,29 +1209,66 @@ def scroll(open_h):
                 c = SCROLL_INK_SOFT
             elif e == 1:
                 c = SCROLL_PAGE_DARK
-            elif (x * 5 + y * 3) % 37 == 0:
+            elif (x * 5 + (y + top) * 3) % 37 == 0:
                 c = mix(SCROLL_PAGE, SCROLL_PAGE_DARK, 0.5)      # the paper's grain
-            d = y - top
-            if d < 3:                                            # the upper rod's shadow on the paper
-                c = mix(c, SCROLL_INK_SOFT, (0.45, 0.25, 0.10)[d])
-            b = top + open_h - 1 - y
-            if b < 2:                                            # the curl into the lower rod
-                c = mix(c, SCROLL_INK_SOFT, (0.30, 0.12)[b])
+            if shadow_from is not None:
+                d = y - shadow_from
+                if 0 <= d < 3:                                   # the upper rod's shadow on the paper
+                    c = mix(c, SCROLL_INK_SOFT, (0.45, 0.25, 0.10)[d])
+            if curl_to is not None:
+                b = curl_to - 1 - y
+                if 0 <= b < 2:                                   # the curl into the lower rod
+                    c = mix(c, SCROLL_INK_SOFT, (0.30, 0.12)[b])
             p.at(x, y, c)
-    if open_h >= SCROLL_OPEN[-1]:
-        for x in range(x0 + 14, x1 - 13, 2):
-            p.at(x, SCROLL_RULE_Y, SCROLL_INK_SOFT, 150)
+
+
+def scroll(open_h):
+    """The scroll with ``open_h`` px of paper showing between its rods (0: rolled up): the first frames of it unrolling."""
+    h = 2 * SCROLL_ROD + open_h
+    p = canvas(SCROLL_W, max(h, 2 * SCROLL_ROD))
+    _scroll_paper(p, SCROLL_ROD, SCROLL_ROD + open_h, 0, SCROLL_ROD, SCROLL_ROD + open_h)
     _scroll_rod(p, 0)
-    _scroll_rod(p, top + open_h)
+    _scroll_rod(p, SCROLL_ROD + open_h)
     pin(p)
     return p.image()
 
 
-def scroll_strip():
-    """The time strip: a bar of SCROLL_STRIP_W px in a 64 px strip (the shader's mode 12 stretches it)."""
-    p = canvas(EDGE, 2)
-    a = (EDGE - SCROLL_STRIP_W) // 2
-    for x in range(a, a + SCROLL_STRIP_W):
+def scroll_top():
+    """The open scroll's top: the upper rod, its shadow, paper down to the dotted rule under the title."""
+    p = canvas(SCROLL_W, SCROLL_TOP_H)
+    _scroll_paper(p, SCROLL_ROD, SCROLL_TOP_H, 0, SCROLL_ROD, None)
+    x0, x1 = SCROLL_PAPER
+    for x in range(x0 + 14, x1 - 13, 2):
+        p.at(x, SCROLL_RULE_Y, SCROLL_INK_SOFT, 150)
+    _scroll_rod(p, 0)
+    pin(p)
+    return p.image()
+
+
+def scroll_slice():
+    """A slice of plain paper; as many as the words need are laid under the top."""
+    p = canvas(SCROLL_W, SCROLL_SLICE)
+    _scroll_paper(p, 0, SCROLL_SLICE, SCROLL_TOP_H, None, None)
+    pin(p)
+    return p.image()
+
+
+def scroll_foot():
+    """The open scroll's foot: the last paper curling into the lower rod."""
+    p = canvas(SCROLL_W, SCROLL_FOOT_H)
+    _scroll_paper(p, 0, SCROLL_FOOT_H - SCROLL_ROD, SCROLL_TOP_H, None, SCROLL_FOOT_H - SCROLL_ROD)
+    _scroll_rod(p, SCROLL_FOOT_H - SCROLL_ROD)
+    pin(p)
+    return p.image()
+
+
+SCROLL_BAR_MAX = 7               # the time bar is laid from bars of 1, 2, 4 .. 2 ** SCROLL_BAR_MAX px
+
+
+def scroll_bar(width):
+    """A piece of the time bar, ``width`` px wide and two rows high; the Java side lays the bar from these."""
+    p = canvas(width, 2)
+    for x in range(width):
         p.at(x, 0, hx('#a8590a'))
         p.at(x, 1, hx('#7a3e0a'))
     return _pinned(p.image())
@@ -1261,9 +1302,13 @@ def screen_art():
         ('caption_line_low', line, 0),
         ('caption_gem', banner_gem(), 2),
         ('caption_shade', banner_shade(), 8)] + [
-        # 25..28 the scroll's frames (rolled up to open), 29 its time strip
+        # 25..27 the scroll's first frames (rolled up .. a bit open), 28 its top, 29 a slice of paper, 30 its foot,
+        # 31..38 the time bar's pieces of 1, 2, 4 .. 128 px (all at ascent 0: the shader's code 83 takes the y in px)
         ('scroll_%d' % i, scroll(h), 0) for i, h in enumerate(SCROLL_OPEN)] + [
-        ('scroll_strip', scroll_strip(), -SCROLL_STRIP_Y)]
+        ('scroll_top', scroll_top(), 0),
+        ('scroll_slice', scroll_slice(), 0),
+        ('scroll_foot', scroll_foot(), 0)] + [
+        ('scroll_bar_%d' % (1 << k), scroll_bar(1 << k), 0) for k in range(SCROLL_BAR_MAX + 1)]
 
 
 # ----------------------------------------------------------------------------- shader
@@ -1353,6 +1398,8 @@ def shader(pal):
 //   mode 15     the banner's shade: a 256 px strip drawn round x = 0, stretched like mode 12
 //   mode 13, 14 the letterbox shade at the top / bottom (a 256 px strip drawn round x = 0), over the whole width,
 //               slid in by p / 15
+// or (83, y, 64 * fade + palette): the scroll's pieces and words, centred, y px under BANNER_TOP (y is the glyph's
+//   own top; vanilla text sits 7 px higher than its y, as in the banner), fade as for the screen art.
 // Cards, the focus element and the banner also carry vanilla-font text (its glyph tops sit at GUI y 3, those of
 // accented letters such as the German umlauts at y 0).
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
@@ -1402,7 +1449,7 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
     if ((c.r == 19 || c.r == 20) && c.g < 64) {{
         return true;
     }}
-    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 82)) {{
+    if ((c.r != 76 || (c.g & 3) != 0) && (c.r < 77 || c.r > 83)) {{
         return false;
     }}
     int code = c.g >> 2;
@@ -1432,7 +1479,7 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         pos.y = cardTop + (local.y + float(c.b)) * k;
         return false;
     }}
-    if (c.r >= 80) {{
+    if (c.r >= 80 && c.r <= 82) {{
         // a minimap tile: placed in the radar block, then turned about the compass's middle
         int mapState = c.r - 80;
         float mapTop = mapState == 0 ? 3.0 : (mapState == 1 ? 27.0 : 52.0);
@@ -1455,6 +1502,16 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {{
         float midY = floor(guiH * gui / eff * 0.5 + 0.001);
         pos.x = (midX + local.x) * k;
         pos.y = (midY + local.y + float(c.b) - 128.0) * k;
+        return false;
+    }}
+    if (c.r == 83) {{
+        // the scroll (the big card): pieces and words at their own y, centred, under the banner's top
+        int scrollFade = c.b / 64;
+        col.rgb = PALETTE[min(c.b - scrollFade * 64, PAL_N - 1)];
+        col.a *= 1.0 - 0.25 * float(scrollFade);
+        float scrollMid = floor(floor(guiW * gui / eff + 0.001) * 0.5);
+        pos.x = (scrollMid + local.x) * k;
+        pos.y = BANNER_TOP + (float(c.g) + local.y) * k;
         return false;
     }}
     if (c.r == 79) {{

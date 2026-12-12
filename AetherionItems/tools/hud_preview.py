@@ -91,7 +91,7 @@ def place(scr, pal, x, y, colour):
         return x, y, rgb, 1.0
     if r in (19, 20) and g < 64:
         return None
-    if (r != 76 or (g & 3) != 0) and (r < 77 or r > 82):
+    if (r != 76 or (g & 3) != 0) and (r < 77 or r > 83):
         return x, y, rgb, 1.0
     code = g >> 2
     k, gui, eff = scr.k, scr.gui, scr.eff
@@ -111,7 +111,7 @@ def place(scr, pal, x, y, colour):
         top = 3.0 if state == 0 else (27.0 if state == 1 else 52.0)
         left = art_w - MARGIN - RADAR
         return (left + lx) * k, top + (ly + b) * k, rgb, 1.0
-    if r >= 80:
+    if 80 <= r <= 82:
         state = r - 80
         top = 3.0 if state == 0 else (27.0 if state == 1 else 52.0)
         left = art_w - MARGIN - RADAR
@@ -124,6 +124,10 @@ def place(scr, pal, x, y, colour):
         mid_x = math.floor(scr.gui_w * gui / eff * 0.5 + 0.001)
         mid_y = math.floor(scr.gui_h * gui / eff * 0.5 + 0.001)
         return (mid_x + lx) * k, (mid_y + ly + b - 128.0) * k, pal_rgb(g), 1.0
+    if r == 83:
+        fade = b // 64
+        mid_x = math.floor(art_w * 0.5)
+        return (mid_x + lx) * k, BANNER_TOP + (g + ly) * k, pal_rgb(b - fade * 64), 1.0 - 0.25 * fade
     if r == 79:
         mode = g // 16
         p = float(g - mode * 16)

@@ -1064,12 +1064,17 @@ public final class HudCards implements Listener {
         }
     }
 
-    /** The widest line the scroll's paper holds, px in the game's lettering (Items ScreenArt.SCROLL_TEXT_MAX). */
-    private static final int SCROLL_LINE = 164;
+    /** The widest line the scroll's paper holds, px in the game's lettering (one number, Core's HudStage). */
+    private static final int SCROLL_LINE = de.aetherion.core.api.HudStage.SCROLL_TEXT_PX;
+
+    private static boolean endsSentence(CharSequence line) {
+        return line.length() > 0 && ".!?".indexOf(line.charAt(line.length() - 1)) >= 0;
+    }
 
     /**
-     * The big card as the scroll: header, title, the rewards packed into the two rows ("+250 Coins  ·  +120 XP"),
-     * a footer line ("Next: ...") or the close hint where a row is free. False where the pack does not draw the HUD
+     * The big card as the scroll: header, title, the rewards packed into rows ("+250 Coins  ·  +120 XP"), the
+     * footer ("Next: ...") as one more row, the close hint where a line is free. The HUD wraps every row to the paper
+     * and the paper grows with them (Items ScreenArt), so nothing is cut. False where the pack does not draw the HUD
      * for this player.
      */
     private boolean openScroll(Player player, Shown sh) {
@@ -1081,8 +1086,11 @@ public final class HudCards implements Listener {
             if (text.isEmpty()) {
                 continue;
             }
+            // a sentence ("Sneak lets go.") keeps a line of its own, short rewards ("+250 Coins") share one
+            boolean sentence = text.endsWith(".") || text.endsWith("!") || text.endsWith("?");
             String tried = line.length() == 0 ? text : line + "  ·  " + text;
-            if (line.length() > 0 && de.aetherion.core.api.TextWidth.legacy(tried) > SCROLL_LINE) {
+            if (line.length() > 0 && (sentence || endsSentence(line)
+                    || de.aetherion.core.api.TextWidth.legacy(tried) > SCROLL_LINE)) {
                 rows.add(line.toString());
                 line.setLength(0);
                 line.append(text);
@@ -1097,11 +1105,16 @@ public final class HudCards implements Listener {
         // the footer: its last line is the close hint (withCloseHint), the ones before it are the card's own
         String[] footer = footerLines(c);
         String hint = bigStay && footer.length > 0 ? TalkText.strip(footer[footer.length - 1]) : "";
-        for (int i = 0; i < footer.length - (hint.isEmpty() ? 0 : 1) && rows.size() < 2; i++) {
+        // the card's own footer lines were wrapped for the floating card: they are one sentence again here
+        StringBuilder note = new StringBuilder();
+        for (int i = 0; i < footer.length - (hint.isEmpty() ? 0 : 1); i++) {
             String text = TalkText.strip(footer[i]).trim();
             if (!text.isEmpty()) {
-                rows.add(text);
+                note.append(note.length() == 0 ? "" : " ").append(text);
             }
+        }
+        if (note.length() > 0) {
+            rows.add(note.toString());
         }
         boolean shown;
         try {

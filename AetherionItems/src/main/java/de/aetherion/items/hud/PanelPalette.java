@@ -96,6 +96,8 @@ public final class PanelPalette {
     private static final int FOCUS = 78;
     private static final int SCREEN = 79;
     private static final int MAP = 80;
+    /** The scroll's pieces and words (the carrier's code 83; the minimap tiles are 80..82). */
+    private static final int SCROLL = 83;
     /** Steps of a full turn the minimap knows (the shader takes 256ths; every second one is used). */
     static final int MAP_TURNS = 128;
     /** Modes of the screen art (the shader's comment has the list). */
@@ -165,6 +167,15 @@ public final class PanelPalette {
      */
     static TextColor screen(int mode, int p, int fade, int tint) {
         return TextColor.color(SCREEN, 16 * Math.max(0, Math.min(15, mode)) + Math.max(0, Math.min(15, p)),
+                64 * Math.max(0, Math.min(3, fade)) + Math.max(0, Math.min(63, tint)));
+    }
+
+    /**
+     * Scroll glyph (the big card, 2026-12-12): centred, its own top {@code y} px under the banner's top (any 0..255;
+     * the carrier's code 83), {@code fade} 0..3 draws it at 100 / 75 / 50 / 25 %.
+     */
+    static TextColor scroll(int y, int fade, int tint) {
+        return TextColor.color(SCROLL, Math.max(0, Math.min(255, y)),
                 64 * Math.max(0, Math.min(3, fade)) + Math.max(0, Math.min(63, tint)));
     }
 
