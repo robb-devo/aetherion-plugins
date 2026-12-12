@@ -13,7 +13,7 @@ thing into another zone).
 
 | Done | Where |
 |---|---|
-| Journal: seven spreads, every sub-page (Stats, Skills, Pets, Aetherlex, a pet's page, Storage, Loadouts, Codex + its four books + entries, Chronicle page, Handbook line, Teleports, Recipes, Crafting, Anvil, Shop + shelves, Bazaar, Auction House, List item, Confirm) | `JournalMenu`, `JournalPage`, `ManagerChrome`, `PageMotion`, `docs/journal/STRUCTURE.md` |
+| Journal (live 2026-12-12, Robb tested it: the reference; his follow-ups are section 0): seven spreads, every sub-page (Stats, Skills, Pets, Aetherlex, a pet's page, Storage, Loadouts, Codex + its four books + entries, Chronicle page, Handbook line, Teleports, Recipes, Crafting, Anvil, Shop + shelves, Bazaar, Auction House, List item, Confirm) | `JournalMenu`, `JournalPage`, `ManagerChrome`, `PageMotion`, `docs/journal/STRUCTURE.md` |
 | Skill list + six trees, transitions, lesson focus ring | `SkillPages`, `SkillArt`, `tree_anim.py` |
 | Tooltips everywhere (ink box, brass line) | `gen_tooltip.py` (1.21.1: `rendertype_gui.vsh`; newer: tooltip sprites) |
 | DEV menu | `DevLook`, `DevTheme` (staff only) |
@@ -43,6 +43,68 @@ vanilla screens have none of the new look.
 Priority = how often a player sees it: **A** every minute or every NPC, **B** every session on the main path, **C**
 some sessions, **D** rare or late game. "EN only" = the file has no German today (the Journal's rule 3: plate and way
 in the reader's language).
+
+### 0. Journal follow-ups from Robb's live test - do these first
+
+Robb tested the new Journal live on 2026-12-12 ("wirklich insane", "sehr schön aufgeräumt"). It stays the reference.
+He found four things; the first three belong to this pass, before the HUD, because every later step copies the
+Journal's look.
+
+**0a. Stats page** (Character › Stats). Code: Items `menu/StatsOverviewGUI` (14 stats in `STATS`), title
+`ManagerChrome.title(Page.STATS, captions)`, art `gen_gui_chrome.py` `PAGES['stats']` (`STATS_TILES`). Today: a
+seal in every other column of rows 0, 2 and 4, the value as a caption under it. What is wrong (his screenshot): the
+captions are wider than the 36 px between two seals and run into each other ("37.12%264.48%" = Crit Chance and Crit
+Damage at slots 6 and 8), the spine runs through column 4 under a seal, and the vanilla icons (glistering melon,
+shield, ghast tear, blaze powder, sugar, redstone, rabbit foot, emerald, golden hoe, lead, fishing rod, cod) do not
+say which stat they are. Robb: cleaner, maybe a short label, own icons. Suggestion: write the stats as the spreads
+write their lines (icon, name, value on one ruled line; body and combat on the left page, gathering, pets and fishing
+on the right), own stat icons (`gen_gui_icons.py`), values short (whole numbers where the decimals say nothing) and a
+test that no caption is wider than its room in both languages. The 14 capabilities, the values and the tooltip stay.
+
+**0b. Atlas pages.** The Atlas spread's lines open Teleports (Hub `menu/SpawnMenu`, already a Journal sub-page),
+Dungeons / Exile / Capital (commands) and the isles' books: Grove (Foraging `isle/ForageMenus`, `/grove`), Mine Isle
+(Mining `isle/MineMenus`, `/mineisle`), Origin (Hub `origin/OriginMenus`, `/origin`), Lullveins (Mining
+`lullveins/LullJournal`, `/lullveins journal`). Those four are kit pages of their own plugins with their own exits:
+Origin's is an `OAK_DOOR` "Close" in slot 49 (the door at the bottom middle Robb saw), Grove has a `BARRIER` Close or
+an `ARROW` Back in 49 (26, 44 on its smaller pages), the Lullveins page a `BARRIER` Close in 49. Robb: they look old,
+feel random rather than helpful, and there is no common Back. Do:
+- Open each as a Journal sub-page of ATLAS, the way `SpawnMenu` does Teleports (`JournalPage.open(player, inv,
+  theme, Chapter.ATLAS, "Atlas · Origin", order, marks)`), also when opened by its command, so the strip reads
+  "Atlas › Origin" and their own sub-pages one level deeper.
+- Back on the folded corner (slot 45 on six rows), one level up; from a book's front page to the Atlas spread
+  (Mining and Foraging depend on Items: `ManagerNav.openManager(player, Chapter.ATLAS)`; Hub has no Items
+  dependency, copy `SpawnMenu.openManager`). Remove the door and every Close button: Esc closes (STRUCTURE rule 4).
+- Make the content help: what this place is, where the player stands on it, what to do next there, how to get
+  somewhere (the wayfinder lines). Fewer, clearer lines in the Journal's line style instead of a grid of seals.
+  The functions behind the buttons (wayfinder targets, tours, claims, compass on/off) stay.
+- Hub's and Mining's isle books are also reached in the world (NPCs, boards); those entries keep working and land on
+  the same pages.
+
+**0c. The Journal's home: one main page, bookmarks at the far left.** Robb: "minimal umbauen, dass es quasi 1
+Hauptseite gibt; mittig bzw. links die Kategorien bzw. Seiten, ganz links die Bookmarks". Checked in the code: it
+fits the blocks we have. How it is today: the seven ribbons are glyphs in **row 0**, one per column
+(`JournalPage.column(chapter)`: Today 0 ... Company 5, Settings 8), their clicks in `JournalMenu.ribbons`, the art
+`gen_journal_art.py` (`RIBBON` 0xE410, ribbons hanging down, 20 px wide), the chapter's lines on two pages in rows
+1..4 (`JournalPage.slot(row, right)`), the page turn's direction from the ribbons' columns (`JournalMenu.stage`,
+`journal_anim.py`). What the change needs:
+- Seven bookmarks top to bottom in **column 0** need seven rows: open the chapter pages full-window like the skill
+  pages (`InventoryVeil.open(player, inventory, lower)`, raw slots 54..89 hold blank tooltip items and answer clicks;
+  see `SkillPages.put` and its click handler). New art: tabs that stick out of the book's left edge (a title may
+  draw left of GUI x 8), in the four looks (open, current, new, next).
+- `JournalPage.column(chapter)` becomes the bookmark's slot; the turn direction uses the chapters' order instead of
+  a column.
+- The page: the chapter's entries in the middle and left, one main page instead of today's two-page spread. My
+  reading of "1 Hauptseite": the book opens on one page with the bookmarks at the left and the open chapter's
+  pages listed beside them; Today stays the first bookmark. If you read it differently, build the reading you think
+  he means and show it in the report with a probe picture.
+- Keep the seven chapters and what lives where (STRUCTURE rules 1, 2, 4, 5 hold). Sub-pages where the player moves
+  items (Anvil, Storage, Loadouts, Crafting, Bazaar listing) keep the inventory; only the chapter pages hide it.
+  Retitle in place only through `InventoryVeil.retitle` / `PageMotion` (kick guard). Update
+  `docs/journal/STRUCTURE.md`.
+
+**0d. Not in this pass:** the second anvil, the vanilla anvil block used to infuse Dungeon Cores (Items
+`listener/AnvilBoosterListener.tryDungeonCoreInfuse`, the vanilla anvil screen recoloured by `gen_vanilla_gui.py`).
+Robb is thinking about a different solution; leave it and its screen as they are, list it under open points.
 
 ### 1. HUD (always on screen) - priority A
 
@@ -138,8 +200,8 @@ file to the `ui-probe.yml` test list and the `cat` line). Real item icons only s
 | Overflow stash (`/stash`) | full bag | Items `stash/OverflowStash` | STORAGE, 54 | EN+DE |
 | Booster sack, skill sacks | sack items | Items `storage/BoosterSackMenu`, `storage/SkillSackMenu` (STORAGE) | | EN only |
 | **Other sacks** | sack items that are not booster sacks | Items `storage/SackInventory` | **plain chest**, `type.displayName()` | EN only |
-| Origin Journal (`/origin`, Atlas › Origin): landmarks, glowcaps, bells, vistas, skyways, townsfolk, settings, glowcap travel, townsfolk boards | Origin (hub-side) | Hub `origin/OriginMenus` (994 lines) | QUEST | EN only |
-| Grove Journal (`/grove`, Atlas › Grove) + boards | Foraging Isle | Foraging `isle/ForageMenus` | FORAGE | EN only |
+| (Done in 0b as Atlas sub-pages; the boards behind them here) Origin Journal (`/origin`, Atlas › Origin): landmarks, glowcaps, bells, vistas, skyways, townsfolk, settings, glowcap travel, townsfolk boards | Origin (hub-side) | Hub `origin/OriginMenus` (994 lines) | QUEST | EN only |
+| (Front page done in 0b) Grove Journal (`/grove`, Atlas › Grove) + boards | Foraging Isle | Foraging `isle/ForageMenus` | FORAGE | EN only |
 
 ### 5. The other isles, traders, dungeons, Titan - priority C
 
@@ -175,7 +237,7 @@ cards via `IslandUi` -> `HudCards`.
 | Surface | Where | Art / code | State |
 |---|---|---|---|
 | Player inventory (E), crafting table | always | `gen_container_skins.py` (2026-12-02, "in the Journal's look", older palette); `textures/gui/container/inventory.png`, `crafting_table.png` | first Journal attempt, before seals and ink + brass |
-| Every other block screen (furnace, anvil, smithing, enchanting, grindstone, stonecutter, loom, brewing, beacon, hopper, dispenser, shulker, horse, villager, chests `generic_54`) | world blocks, real chests | `gen_vanilla_gui.py` (greys -> lavender stone) | recolour only |
+| Every other block screen (furnace, smithing, enchanting, grindstone, stonecutter, loom, brewing, beacon, hopper, dispenser, shulker, horse, villager, chests `generic_54`) | world blocks, real chests | `gen_vanilla_gui.py` (greys -> lavender stone) | recolour only; leave the anvil screen as it is (0d) |
 | Recipe book | inventory | `textures/gui/recipe_book.png`, `sprites/recipe_book` | |
 | **Written books** (vanilla book screen): Handbook, Chronicle, Origin tale notes, hub guide, a talk's long text | Journal lines, Origin chests, hub | Items `menu/HandbookBook`, `codex/ChronicleGUI`, Hub `origin/OriginTales`, Pit `hub/HubGuide`, Quests `talk/TalkUx` (`openBook`) | the repo pack has no `textures/gui/book.png`; whether the live zip has one is not verified |
 | Tab list header/footer | Tab key | Core `tab/TabFrame`, `gen_tab_art.py` (fonts `tab*`) | pack art since 2026-12-06 |
@@ -190,6 +252,8 @@ Hub `prop/PropWandListener`, Foraging `isle/ForageDev`, Quests `editor/gui/*` (q
 
 ## Step order (push after every step)
 
+0. **Journal follow-ups** (section 0): Stats page, the Atlas books as Atlas sub-pages, the home with the bookmarks
+   at the far left. Not the Dungeon Core anvil.
 1. **HUD** (section 1): one palette and motion language with the Journal, in place. Probe: see "Checking".
 2. **Talk and screen cards** (section 2): badge, talk field, chips, quest card, desk, hub copies; the big card as the
    pack-drawn scroll with the countdown; the toast; place card, caption, film frame, place banner in the same family.
