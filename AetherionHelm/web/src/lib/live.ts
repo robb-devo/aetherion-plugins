@@ -3,6 +3,7 @@ import type { Alert, AuditRow, ConsoleLine, HelmEvent, Snapshot } from "./types"
 import { demoLive } from "./demo";
 import { toast } from "./toast";
 import { t } from "./i18n";
+import { screenPopup } from "./updates";
 
 export type Conn = "connecting" | "live" | "offline";
 
@@ -82,7 +83,12 @@ function onSnap(s: Snapshot) {
     seriesT.push(s.ts);
     // alerts that just appeared get a toast
     const before = new Set((st.snap?.alerts ?? []).map((a) => a.key));
-    if (st.snap) for (const a of s.alerts) if (!before.has(a.key) && a.level === "crit") toast(t(a.title), "err");
+    if (st.snap)
+      for (const a of s.alerts)
+        if (!before.has(a.key) && a.level === "crit") {
+          toast(t(a.title), "err");
+          screenPopup({ id: "alert-" + a.key, kind: "error", title: t(a.title), text: a.detail ? t(a.detail) : a.server, page: "alerts" });
+        }
     return { ...st, snap: s, series, seriesT };
   });
 }

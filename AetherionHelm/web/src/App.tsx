@@ -13,6 +13,8 @@ import { HelmMark } from "./components/Logo";
 import { NAV, navLabel, openPalette, ui } from "./components/nav";
 import { Sheet, Toasts } from "./components/overlay";
 import { Palette } from "./components/Palette";
+import { WindowControls } from "./components/WindowControls";
+import { useBridgeUpdates } from "./lib/updates";
 import { Avatar, Dot, IconButton, cx } from "./components/ui";
 import { Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
@@ -60,10 +62,12 @@ export function App() {
   useEffect(() => {
     refreshMe();
   }, []);
+  useBridgeUpdates();
   return (
     <>
       <Backdrop />
       {phase === "loading" ? <Splash /> : phase === "ready" ? <Shell /> : <Login />}
+      <WindowControls strip={phase !== "ready"} />
       <Toasts />
     </>
   );
@@ -138,8 +142,9 @@ function Shell() {
     <div className="shell">
       <Sidebar />
       <main className="main">
+        {/* the bar stays put; only the page below it scrolls (on chat pages only the conversation) */}
+        <Topbar scrolled={scrolled} />
         <div className="scroller" ref={scroller} onScroll={(e) => setScrolled((e.target as HTMLElement).scrollTop > 6)}>
-          <Topbar scrolled={scrolled} />
           <Page key={route.page + "/" + (route.parts[0] ?? "")} />
         </div>
       </main>
@@ -163,7 +168,7 @@ function Sidebar() {
   const badges = useBadges();
   const conn = useStore(live, (s) => s.conn);
   return (
-    <aside className="glass sidebar">
+    <aside className="sidebar">
       <a className="brand" href={href("beta")}>
         <span className="brand-mark">
           <HelmMark />

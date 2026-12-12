@@ -1,47 +1,62 @@
 // Sync of the AI chats between this device and the others (PC, phone), and phone control of the PC agent.
-// The login is the one set up on the server (sync-login.txt). It is kept in this device's own storage.
+// No login: the Windows app makes up one session code (e.g. K7M2-QX9A) and uses it by itself; the phone types it once.
+// The code is kept in this device's own storage.
 import { useCallback, useEffect, useRef, useState } from "react";
 
-export interface SyncLogin {
-  user: string;
-  pass: string;
-}
-const LOGIN = "lullvane-sync-login";
+const CODE = "lullvane-sync-session";
+const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-export const getLogin = (): SyncLogin | null => {
+/** "k7m2 qx9a" -> "K7M2-QX9A"; null if it is not a code. */
+export function cleanCode(s: string): string | null {
+  const c = s.toUpperCase().replace(/[\s-]/g, "");
+  if (c.length !== 8 || [...c].some((ch) => !ALPHABET.includes(ch))) return null;
+  return c.slice(0, 4) + "-" + c.slice(4);
+}
+
+export const getCode = (): string | null => {
   try {
-    const v = JSON.parse(localStorage.getItem(LOGIN) || "null");
-    return v && v.user && v.pass ? v : null;
+    return cleanCode(localStorage.getItem(CODE) || "");
   } catch {
     return null;
   }
 };
 const listeners = new Set<() => void>();
-export function setLogin(l: SyncLogin | null) {
-  if (l) localStorage.setItem(LOGIN, JSON.stringify(l));
-  else localStorage.removeItem(LOGIN);
-  // the Windows app also hands the login to its main process so the PC agent can take commands from the phone
-  (window as unknown as { lullvaneAI?: { agent?: { sync?: (c: SyncLogin | null) => void } } }).lullvaneAI?.agent?.sync?.(l);
+export function setCode(c: string | null) {
+  if (c) localStorage.setItem(CODE, c);
+  else localStorage.removeItem(CODE);
+  localStorage.removeItem("lullvane-sync-login"); // the old name + password login
   listeners.forEach((f) => f());
 }
-export function useLogin() {
-  const [l, setL] = useState(getLogin());
+export function useCode() {
+  const [c, setC] = useState(getCode());
   useEffect(() => {
-    const f = () => setL(getLogin());
+    const f = () => setC(getCode());
     listeners.add(f);
     return () => void listeners.delete(f);
   }, []);
-  return l;
+  return c;
 }
 
-export async function syncFetch<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
-  const l = getLogin();
-  if (!l) throw new Error("Nicht angemeldet.");
+/** In the Windows app the code comes from the app itself: this PC is the one the phone links to. */
+type Win = { lullvaneAI?: { agent?: { session?: () => Promise<string | null> } } };
+export const pcSession = (window as unknown as Win).lullvaneAI?.agent?.session;
+export const isPcHost = !!pcSession;
+if (pcSession)
+  void pcSession()
+    .then((c) => {
+      const code = c && cleanCode(c);
+      if (code && code !== getCode()) setCode(code);
+    })
+    .catch(() => undefined);
+
+export async function syncFetch<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; code?: string } = {}): Promise<T> {
+  const code = init.code || getCode();
+  if (!code) throw new Error("Nicht verbunden.");
   const post = init.method && init.method !== "GET";
   const r = await fetch(path, {
     method: init.method || "GET",
     signal: init.signal,
-    headers: { "X-Sync-User": l.user, "X-Sync-Pass": l.pass, ...(post ? { "X-Helm": "1", "Content-Type": "application/json" } : {}) },
+    headers: { "X-Sync-Session": code, ...(post ? { "X-Helm": "1", "Content-Type": "application/json" } : {}) },
     body: init.body === undefined ? undefined : JSON.stringify(init.body),
   });
   const text = await r.text();
@@ -55,18 +70,13 @@ export async function syncFetch<T>(path: string, init: { method?: string; body?:
   return j as T;
 }
 
-export async function tryLogin(user: string, pass: string): Promise<void> {
-  const r = await fetch("/api/sync/ping", { headers: { "X-Sync-User": user.trim(), "X-Sync-Pass": pass } });
-  if (!r.ok) {
-    let msg = `Fehler ${r.status}`;
-    try {
-      msg = (await r.json()).error || msg;
-    } catch {
-      /* keep */
-    }
-    throw new Error(msg);
-  }
-  setLogin({ user: user.trim(), pass });
+/** Links this device (phone, browser) to the PC with the code the PC shows. Tells whether that PC is online right now. */
+export async function linkWithCode(raw: string): Promise<{ hostOnline: boolean }> {
+  const code = cleanCode(raw);
+  if (!code) throw new Error("Der Code hat 8 Zeichen, z. B. K7M2-QX9A.");
+  const st = await syncFetch<{ hostOnline: boolean }>("/api/sync/ping", { code });
+  setCode(code);
+  return st;
 }
 
 interface Syncable {
@@ -86,16 +96,16 @@ export function mergeChats<T extends Syncable>(a: T[], b: T[]): T[] {
   return [...m.values()].filter((c) => !(c.deleted && now - c.updated > 30 * DAY)).sort((x, y) => y.updated - x.updated);
 }
 
-/** Keeps `chats` the same on all devices while logged in: pulls every 15 s and a moment after each change. */
+/** Keeps `chats` the same on all devices while linked: pulls every 10 s and a moment after each change. */
 export function useChatSync<T extends Syncable>(kind: "ai" | "agent", chats: T[], setChats: (f: (all: T[]) => T[]) => void) {
-  const login = useLogin();
+  const code = useCode();
   const latest = useRef(chats);
   latest.current = chats;
   const [status, setStatus] = useState<"off" | "ok" | "error">("off");
   const running = useRef(false);
 
   const run = useCallback(async () => {
-    if (running.current || !getLogin()) return;
+    if (running.current || !getCode()) return;
     running.current = true;
     try {
       const remote = await syncFetch<T[]>(`/api/sync/chats/${kind}`);
@@ -111,17 +121,22 @@ export function useChatSync<T extends Syncable>(kind: "ai" | "agent", chats: T[]
   }, [kind, setChats]);
 
   useEffect(() => {
-    if (!login) return setStatus("off");
+    if (!code) return setStatus("off");
     void run();
-    const t = setInterval(() => void run(), 15000);
-    return () => clearInterval(t);
-  }, [login, run]);
+    const t = setInterval(() => void run(), 10000);
+    const back = () => document.visibilityState === "visible" && void run();
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", back);
+    };
+  }, [code, run]);
   useEffect(() => {
-    if (!login) return;
-    const t = setTimeout(() => void run(), 2500);
+    if (!code) return;
+    const t = setTimeout(() => void run(), 1500);
     return () => clearTimeout(t);
-  }, [chats, login, run]);
-  return { login, status };
+  }, [chats, code, run]);
+  return { code, status };
 }
 
 // ---- phone control of the PC agent: same interface as the Windows bridge, but through the server ----
@@ -136,7 +151,7 @@ export function remoteAgent() {
     async start(req: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
       try {
         const st = await syncFetch<{ hostOnline: boolean; busy: boolean }>("/api/sync/ping");
-        if (!st.hostOnline) return { ok: false, error: "Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen und der Sync-Login eingerichtet sein." };
+        if (!st.hostOnline) return { ok: false, error: "Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen sein." };
         if (st.busy) return { ok: false, error: "Es läuft schon eine Aufgabe." };
         await syncFetch("/api/sync/cmd", { method: "POST", body: { type: "start", ...req } });
         return { ok: true };
@@ -144,8 +159,8 @@ export function remoteAgent() {
         return { ok: false, error: e instanceof Error ? e.message : "Fehler" };
       }
     },
-    answer(id: string, allow: boolean) {
-      void syncFetch("/api/sync/cmd", { method: "POST", body: { type: "answer", id, allow } }).catch(() => undefined);
+    answer(id: string | null, allow: boolean, always?: boolean) {
+      void syncFetch("/api/sync/cmd", { method: "POST", body: { type: "answer", id, allow, always: !!always } }).catch(() => undefined);
     },
     stop() {
       void syncFetch("/api/sync/cmd", { method: "POST", body: { type: "stop" } }).catch(() => undefined);
@@ -158,14 +173,14 @@ export function remoteAgent() {
           try {
             const r = await syncFetch<{ events: { s: number; e: RemoteEv }[]; seq: number; hostOnline: boolean; busy: boolean }>(`/api/sync/events?after=${Math.max(after, 0)}&wait=${after < 0 ? 0 : 20}`, { signal: ac.signal });
             onState?.({ hostOnline: r.hostOnline, busy: r.busy });
-            if (after < 0) after = r.seq; // first answer only tells where we are; older events are in the synced chats already
+            if (after < 0 || r.seq < after) after = r.seq; // first answer (or a restarted server) only tells where we are; older events are in the synced chats
             else {
               for (const x of r.events) fn(x.e);
               after = r.seq;
             }
           } catch {
             if (ac.signal.aborted) return;
-            await new Promise((res) => setTimeout(res, 4000));
+            await new Promise((res) => setTimeout(res, 3000));
           }
         }
       })();

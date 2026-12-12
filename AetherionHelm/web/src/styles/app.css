@@ -181,8 +181,7 @@ a {
   isolation: isolate;
 }
 /* the rim: a gradient hairline that catches light on the upper-left and lower-right edges */
-.glass::before,
-.topbar.scrolled::before {
+.glass::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -229,13 +228,16 @@ a {
   height: 100%;
 }
 
+/* One surface: the sidebar is the same canvas as the page, set off by a hairline, not a floating tile. */
 .sidebar {
-  margin: 12px 0 12px 12px;
+  position: relative;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  border-radius: var(--r-xl);
-  padding: 14px 10px 10px;
+  padding: 14px 12px 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  box-shadow: inset -1px 0 0 var(--line);
 }
 .brand {
   display: flex;
@@ -383,6 +385,9 @@ a {
   display: flex;
   flex-direction: column;
 }
+.main > .topbar {
+  flex: none;
+}
 .scroller {
   flex: 1;
   min-height: 0;
@@ -392,47 +397,19 @@ a {
   -webkit-overflow-scrolling: touch;
 }
 
+/* The bar never moves: the page scrolls below it. Once something has scrolled away a hairline marks the edge. */
 .topbar {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 20;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: calc(14px + var(--safe-top)) 28px 12px;
-  min-height: 64px;
-  transition: background var(--t), box-shadow var(--t), -webkit-backdrop-filter var(--t), backdrop-filter var(--t);
+  padding: calc(10px + var(--safe-top)) 28px 10px;
+  min-height: 60px;
+  transition: box-shadow var(--t);
 }
 .topbar.scrolled {
-  background: var(--glass-chrome);
-  -webkit-backdrop-filter: var(--glass-blur-clear);
-  backdrop-filter: var(--lq,) var(--glass-blur-clear);
-  box-shadow: var(--glass-shadow);
-}
-/* on wide screens the bar floats as a capsule once content scrolls under it; content passing above the capsule
-   softens into a blur instead of showing through the gap */
-@media (min-width: 681px) {
-  .main::before {
-    content: "";
-    position: absolute;
-    z-index: 5;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 30px;
-    pointer-events: none;
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    -webkit-mask-image: linear-gradient(#000 35%, transparent);
-    mask-image: linear-gradient(#000 35%, transparent);
-  }
-  .topbar {
-    top: 10px;
-    margin: 10px 14px 0;
-    padding: 10px 14px;
-    min-height: 56px;
-    border-radius: 20px;
-  }
+  box-shadow: inset 0 -1px 0 var(--line);
 }
 .topbar .crumbs {
   display: flex;
@@ -2816,10 +2793,6 @@ button.list-item {
 /* ------------------------------------------------------------------ calm shell
    One quiet canvas, one sidebar, one bar. Nothing floats over text it does not belong to. */
 
-.sidebar {
-  background: var(--glass-sheen), var(--glass), var(--bar-solid);
-  padding: 12px 10px 10px;
-}
 .brand {
   padding: 6px 10px 14px;
 }
@@ -2844,7 +2817,12 @@ button.list-item {
 }
 .me-card {
   margin-top: 4px;
-  border: 1px solid var(--line);
+  background: transparent;
+  box-shadow: inset 0 1px 0 var(--line);
+  border-radius: 0 0 12px 12px;
+}
+.me-card:hover {
+  background: var(--hover);
 }
 .page-head {
   align-items: center;
@@ -2932,45 +2910,54 @@ button.list-item {
 }
 
 /* ------------------------------------------------------------------ KI-Aufgaben and Agent
-   One column: chat bar, conversation, composer. The conversation takes the height that is left, so the
-   composer always sits at the bottom edge (above the tab bar on the phone). */
+   One column on one surface: a quiet tool row, the conversation, one composer field. The page itself never scrolls:
+   the conversation takes the height that is left and is the only thing that scrolls, so the composer always sits at
+   the bottom edge (above the tab bar on the phone). */
 .scroller:has(> .chat-page) {
   display: flex;
   flex-direction: column;
-}
-.scroller:has(> .chat-page) > .topbar {
-  flex: none;
+  overflow: hidden;
 }
 .chat-page {
   flex: 1 1 0;
   width: 100%;
-  min-height: 560px;
+  max-width: 1320px;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  padding-bottom: 22px;
+  padding-bottom: 18px;
 }
 .chat-page .page-head {
-  margin-bottom: 16px;
+  flex: none;
+  margin-bottom: 14px;
+}
+.chat-page .page-head p {
+  max-width: 96ch;
 }
 .chat {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 0;
+}
+.chat > * {
+  flex: none;
 }
 .chat-bar {
-  display: grid;
-  gap: 10px;
-  padding: 12px;
-  border-radius: var(--r-md);
-  background: var(--panel);
-  border: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 18px;
+  padding: 0 0 14px;
+  box-shadow: inset 0 -1px 0 var(--line);
 }
 .chat-pick {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
+  flex: 1 1 320px;
+  min-width: 0;
 }
 .chat-pick .select {
   flex: 1;
@@ -2981,7 +2968,7 @@ button.list-item {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 10px 14px;
+  gap: 10px 12px;
 }
 .chat-opt {
   display: grid;
@@ -2992,9 +2979,9 @@ button.list-item {
   flex: 1;
 }
 .chat-opt > span {
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.07em;
   text-transform: uppercase;
   color: var(--text-3);
   padding-left: 2px;
@@ -3002,10 +2989,23 @@ button.list-item {
 .chat-opt .select,
 .chat-opt .input {
   height: 34px;
-  min-width: 130px;
+  min-width: 120px;
 }
 .chat-opt .input {
-  width: 110px;
+  width: 96px;
+  min-width: 0;
+}
+.chat-opt.allow-all {
+  justify-items: start;
+}
+.chat-opt.allow-all .switch {
+  margin: 4px 0;
+}
+.chat-opt.allow-all.on > span {
+  color: var(--orange);
+}
+.chat-opt.allow-all .switch.on {
+  background: var(--orange);
 }
 .chat-tasks {
   display: flex;
@@ -3027,6 +3027,7 @@ button.list-item {
   color: var(--red);
 }
 .chat-alert {
+  margin-bottom: 10px;
   padding: 10px 14px;
   border-radius: var(--r-sm);
   background: var(--red-soft);
@@ -3034,19 +3035,23 @@ button.list-item {
   font-size: 13.5px;
   font-weight: 500;
 }
+/* the conversation sits right on the canvas: no box, a soft fade where it runs under the tool row and the composer */
 .chat-out {
-  flex: 1;
-  min-height: 180px;
+  flex: 1 1 0;
+  min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-  border-radius: var(--r-md);
-  background: var(--panel);
-  border: 1px solid var(--line);
+  gap: 12px;
+  padding: 20px 6px 20px 2px;
   word-break: break-word;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.chat-out > * {
+  flex: none;
 }
 .chat-empty {
   margin: auto;
@@ -3074,16 +3079,17 @@ button.list-item {
 }
 .ai-user {
   align-self: flex-end;
-  max-width: min(78%, 640px);
-  padding: 9px 13px;
-  border-radius: 16px 16px 4px 16px;
+  max-width: min(78%, 680px);
+  padding: 9px 14px;
+  border-radius: 18px 18px 6px 18px;
   background: var(--accent-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
   white-space: pre-wrap;
 }
 .ai-bot {
-  max-width: 820px;
+  max-width: 860px;
   white-space: pre-wrap;
+  color: var(--text);
 }
 .ai-bot code {
   background: var(--well-2);
@@ -3119,14 +3125,13 @@ button.list-item {
 .ai-key p {
   margin: 0;
 }
+/* what the Agent runs: one quiet line with a thin accent rule, its output in a fainter line under it */
 .ag-tool {
   display: flex;
   gap: 8px;
   align-items: baseline;
-  padding: 7px 10px;
-  border-radius: 10px 10px 0 0;
-  background: var(--well);
-  border: 1px solid var(--line);
+  padding: 1px 0 1px 12px;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
   font-family: var(--mono);
   font-size: 12.5px;
   color: var(--text-2);
@@ -3134,20 +3139,24 @@ button.list-item {
 }
 .ag-tool b {
   flex: none;
+  font-weight: 600;
   color: var(--accent);
 }
 .ag-res {
   margin-top: -10px;
-  padding: 7px 10px;
-  border-radius: 0 0 10px 10px;
-  border: 1px solid var(--line);
-  border-top: 0;
+  padding: 3px 0 1px 12px;
+  box-shadow: inset 2px 0 0 var(--line-2);
   font-family: var(--mono);
   font-size: 12px;
   color: var(--text-3);
   white-space: pre-wrap;
-  max-height: 6.4em;
+  max-height: 5.2em;
   overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 60%, transparent);
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+.ag-res.ai-err {
+  color: color-mix(in srgb, var(--red) 80%, var(--text-3));
 }
 .ag-ask {
   display: grid;
@@ -3155,7 +3164,7 @@ button.list-item {
   padding: 12px 14px;
   border-radius: 14px;
   background: var(--orange-soft);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 35%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orange) 30%, transparent);
 }
 .ag-ask code {
   display: block;
@@ -3166,6 +3175,7 @@ button.list-item {
 }
 .ag-ask .ai-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .ag-out .ai-note {
@@ -3174,28 +3184,28 @@ button.list-item {
   border-radius: 999px;
   background: var(--well);
 }
+/* the one field on the page */
 .composer {
-  border-radius: var(--r-md);
-  background: var(--panel);
-  border: 1px solid var(--line-2);
-  transition: border-color var(--t-fast), box-shadow var(--t-fast);
+  border-radius: 18px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: box-shadow var(--t-fast), background var(--t-fast);
 }
 .composer:focus-within {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--well-2);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent), 0 0 0 4px var(--accent-soft);
 }
 .composer-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  border-bottom: 1px solid var(--line);
+  padding: 8px 14px 0;
   color: var(--text-3);
-  font-size: 12.5px;
+  font-size: 12px;
 }
 .composer-line svg {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex: none;
 }
 .composer-line input:not([type="file"]) {
@@ -3204,9 +3214,12 @@ button.list-item {
   background: none;
   border: 0;
   outline: none;
-  color: var(--text-2);
+  color: var(--text-3);
   font-family: var(--mono);
-  font-size: 12.5px;
+  font-size: 12px;
+}
+.composer-line input:focus {
+  color: var(--text-2);
 }
 .composer-file {
   cursor: pointer;
@@ -3218,7 +3231,7 @@ button.list-item {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 8px 8px 8px 14px;
+  padding: 4px 8px 8px 14px;
 }
 .composer-row textarea {
   flex: 1;
@@ -3237,22 +3250,40 @@ button.list-item {
   color: var(--text-3);
 }
 
-.sync-pill {
+/* PC <-> phone: the PC shows its code, the phone types it once */
+.link-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   height: 32px;
-  padding: 0 6px 0 12px;
+  padding: 0 10px 0 11px;
   border-radius: 999px;
   background: var(--well);
-  border: 1px solid var(--line);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--text-2);
   white-space: nowrap;
+  transition: background var(--t-fast);
 }
-.sync-pill button {
+button.link-pill:hover {
+  background: var(--well-2);
+  color: var(--text);
+}
+.link-pill svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.8;
+}
+.link-pill b {
+  color: var(--text);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.link-pill button {
   height: 24px;
+  margin-right: -4px;
   padding: 0 9px;
   border-radius: 999px;
   font-size: 12px;
@@ -3260,46 +3291,74 @@ button.list-item {
   color: var(--text-3);
   background: var(--well-2);
 }
-.sync-pill button:hover {
+.link-pill button:hover {
   color: var(--text);
 }
-.sync-card-head {
+.link-form {
+  display: grid;
+  gap: 6px;
+  width: min(460px, 100%);
+}
+.link-form-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-.sync-card-head > div {
-  display: grid;
-  gap: 2px;
-  font-size: 13.5px;
-}
-.sync-card-form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 8px;
+}
+.link-form-row > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: var(--text-3);
+}
+.link-form-row .input {
+  flex: 1;
+  min-width: 0;
+  letter-spacing: 0.06em;
+}
+.link-hint {
+  font-size: 12px;
+  color: var(--text-3);
+  padding-left: 26px;
+}
+.link-hint.bad {
+  color: var(--red);
+}
+.link-solo {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
 }
 
 @media (max-width: 680px) {
   .chat-page {
-    min-height: 600px;
-    padding-bottom: calc(92px + var(--safe-bottom));
+    padding-bottom: calc(88px + var(--safe-bottom));
   }
+  /* on the phone the conversation gets the room: title and link in one line, no subtitle */
   .chat-page .page-head {
-    margin-bottom: 12px;
+    margin-bottom: 10px;
+    flex-wrap: nowrap;
   }
   .chat-page .page-head p {
-    font-size: 13px;
+    display: none;
+  }
+  .chat-page .page-head .actions {
+    width: auto;
+    flex: none;
   }
   .chat-new span {
     display: none;
   }
   .chat-bar {
-    padding: 10px;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+  .chat-pick {
+    flex-basis: 100%;
   }
   .chat-opts {
+    width: 100%;
     display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr);
     gap: 8px;
   }
   .chat-opt.grow {
@@ -3323,6 +3382,22 @@ button.list-item {
     min-width: 0;
     height: 38px;
   }
+  .chat-opt.allow-all {
+    grid-column: 2 / -1;
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+  }
+  .chat-opts:not(:has(.input)) > .chat-opt.allow-all {
+    grid-column: 1 / -1;
+  }
+  .chat-opt.allow-all > span {
+    padding: 0;
+    font-size: 11px;
+  }
   .chat-link {
     grid-column: 2 / -1;
     justify-self: end;
@@ -3331,12 +3406,62 @@ button.list-item {
     order: 1;
   }
   .chat-out {
-    padding: 14px;
+    padding: 14px 2px;
   }
   .ai-user {
     max-width: 88%;
   }
-  .sync-card-form {
-    grid-template-columns: 1fr;
+  .link-pill .link-label {
+    display: none;
   }
+}
+
+/* ------------------------------------------------------------------ the Windows app's own title bar
+   No Windows bar: the top bar of the page is where the window is dragged (double click maximises), the three
+   buttons sit in the top-right corner. */
+.frameless .topbar {
+  -webkit-app-region: drag;
+  padding-right: 156px;
+}
+.frameless .topbar :is(a, button, input, select, .live-pill, .demo-pill, .crumbs b) {
+  -webkit-app-region: no-drag;
+}
+.frameless .brand {
+  -webkit-app-region: drag;
+}
+.winctl {
+  position: fixed;
+  z-index: 300;
+  top: 0;
+  right: 0;
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+.winctl button {
+  width: 46px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  color: var(--text-2);
+  transition: background var(--t-fast), color var(--t-fast);
+}
+.winctl button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.winctl button:active {
+  background: var(--press);
+}
+.winctl button.close:hover {
+  background: #e81123;
+  color: #fff;
+}
+.drag-strip {
+  position: fixed;
+  z-index: 299;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 38px;
+  -webkit-app-region: drag;
 }

@@ -61,14 +61,25 @@ The gateway CSP allows `connect-src https://api.anthropic.com` for the Android c
 Claude Code (Agent SDK, `desktop/ai/agent.js`) runs in the Windows app's main process with Robb's own API key (passed to the child process as
 `ANTHROPIC_API_KEY`, never to the page). It works in a folder of his PC (default `IdeaProjects`), reads CLAUDE.md of that repo, can edit files,
 run commands (git, builds, ssh to the server) and open pull requests. The page `web/src/pages/Agent.tsx` shows the live feed. Commands that
-deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Erlauben; everything else runs. A spend limit per run
+deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Erlauben; everything else runs. The switch
+"Alles erlauben" (per chat, also the button "Alles erlauben" in a question) turns the questions off for that chat. A spend limit per run
 (`maxBudgetUsd`, $2 to $50) stops it. The platform binary (`@anthropic-ai/claude-agent-sdk-win32-x64`, about 380 MB unpacked) is unpacked from
 the asar and started from there; on other systems the page stays off.
 
 ## Sync und Handy-Steuerung (Agent)
 
-Chats der Seiten "KI-Aufgaben" und "Agent" sind auf PC und Handy gleich. Dafür gibt es einen eigenen Sync-Login:
-auf dem Server liegt eine Zeile `Name:Passwort` in `/opt/aetherion-helm/data/sync-login.txt` (nie im Repo). Jedes Gerät
-meldet sich einmal auf der Seite an. Die Chats liegen als JSON im Datenordner des Servers (`sync-ai.json`, `sync-agent.json`).
-Die Windows-Bridge gibt den Login an den Hauptprozess weiter (verschlüsselt mit safeStorage); der fragt den Server nach
-Befehlen vom Handy (start, answer, stop) und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.
+Chats der Seiten "KI-Aufgaben" und "Agent" sind auf PC und Handy gleich. Kein Login: die Windows-Bridge denkt sich beim
+ersten Start einen Code aus (8 Zeichen, z. B. `K7M2-QX9A`, Datei `sync-session.txt` im App-Datenordner) und zeigt ihn oben
+auf der Seite Agent ("Handy-Code"). Am Handy (oder in einem Browser) tippt man ihn einmal ein. Jeder Code ist ein eigener
+Bereich auf dem Server (`data/sync/<CODE>/sync-ai.json`, `sync-agent.json`, Befehls- und Ereignis-Puffer; Header
+`X-Sync-Session`). Der Hauptprozess der Windows-Bridge fragt mit dem Code nach Befehlen vom Handy (start, answer, stop)
+und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.
+
+## Fenster und Popups (Windows-App)
+
+Das Fenster hat keine Windows-Titelleiste (`frame: false`): die Seite zeichnet ihre eigene (`WindowControls.tsx`, die obere
+Leiste ist der Zieh-Bereich, Doppelklick maximiert). Seiten ohne eigene Leiste (Offline-Seite, ältere Panels) bekommen nach
+ein paar Sekunden eine schlichte aus `ai/preload.js`. Popups oben links auf dem Bildschirm, über jedem anderen Programm, kommen
+aus `desktop/notify/` (ein durchsichtiges Fenster ohne Fokus, Klicks gehen daneben durch): Agent fragt (mit Erlauben/Ablehnen/
+Alles erlauben), Agent fertig oder gestoppt, alle Minute die letzte Zeile eines laufenden Agents, kritische Server-Warnungen,
+neues Panel ("Neu laden") und neue Windows-App (Fingerabdruck `bridge-shell.txt` im Release, `shell-hash.mjs`).

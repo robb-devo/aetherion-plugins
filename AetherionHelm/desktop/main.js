@@ -1,11 +1,14 @@
 // Lullvane Bridge for Windows: a window around the live panel. The UI always comes from the server, so a panel deploy
 // updates this app as well; the installer only changes when this shell does. If the panel cannot be reached, the bundled
 // offline page shows instead and retries.
-const { app, BrowserWindow, Menu, shell, nativeTheme } = require("electron");
+// The window has no Windows title bar: the page draws its own (drag area + three buttons), see preload.js.
+// Popups in the top-left corner of the screen come from notify/ (Agent done, Agent asks, updates).
+const { app, BrowserWindow, Menu, shell, nativeTheme, ipcMain, net } = require("electron");
 const path = require("node:path");
 const fs = require("node:fs");
 const aiVault = require("./ai/ipc");
 const aiAgent = require("./ai/agent");
+const notify = require("./notify");
 
 const cfg = (() => {
   try {
@@ -20,28 +23,36 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   let win = null;
-  app.on("second-instance", () => {
-    if (win) {
-      if (win.isMinimized()) win.restore();
-      win.focus();
-    }
-  });
+  let agent = null;
 
-  function create() {
+  const bringUp = (page) => {
+    if (!win) return create(page);
+    if (win.isMinimized()) win.restore();
+    win.show();
+    // Windows does not let a background app take the focus; a short always-on-top makes the window come forward.
+    win.setAlwaysOnTop(true);
+    win.focus();
+    win.setAlwaysOnTop(false);
+    if (page && win.webContents.getURL().startsWith(origin)) win.webContents.executeJavaScript(`location.hash = ${JSON.stringify("#/" + page)}`).catch(() => {});
+  };
+
+  app.on("second-instance", () => bringUp());
+
+  function create(page) {
     nativeTheme.themeSource = "dark";
     win = new BrowserWindow({
       width: 1360,
       height: 880,
       minWidth: 420,
       minHeight: 560,
+      frame: false,
       backgroundColor: "#04050a",
       title: "Lullvane Bridge",
-      autoHideMenuBar: true,
       icon: path.join(__dirname, "build", "icon.png"),
       webPreferences: { preload: path.join(__dirname, "ai", "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true },
     });
     Menu.setApplicationMenu(null);
-    win.loadURL(cfg.url);
+    win.loadURL(cfg.url + (page ? "#/" + page : ""));
 
     // Only the panel itself stays in this window; every other link opens in the normal browser.
     const external = (u) => {
@@ -85,13 +96,117 @@ if (!app.requestSingleInstanceLock()) {
         { label: "Alles auswählen", role: "selectAll" },
       ]).popup({ window: win });
     });
-    win.on("closed", () => (win = null));
+    const state = () => win && !win.isDestroyed() && win.webContents.send("win:state", { max: win.isMaximized(), full: win.isFullScreen() });
+    win.on("maximize", state);
+    win.on("unmaximize", state);
+    win.on("enter-full-screen", state);
+    win.on("leave-full-screen", state);
+    // the popup window is a window too: closing the Bridge window ends the app
+    win.on("closed", () => {
+      win = null;
+      app.quit();
+    });
   }
+
+  // the page's own title bar: minimise, maximise/restore, close (from the panel or the offline page in this window only)
+  const mine = (e) => win && e.sender === win.webContents;
+  ipcMain.on("win:min", (e) => mine(e) && win.minimize());
+  ipcMain.on("win:max", (e) => mine(e) && (win.isMaximized() ? win.unmaximize() : win.maximize()));
+  ipcMain.on("win:close", (e) => mine(e) && win.close());
+  ipcMain.handle("win:state", (e) => (mine(e) ? { max: win.isMaximized(), full: win.isFullScreen() } : null));
+
+  // ---------------------------------------------------------------- popups
+
+  notify.init((id, action, data) => {
+    const d = data && typeof data === "object" ? data : {};
+    if (action === "allow" || action === "deny" || action === "always") return agent?.answer(d.id, action !== "deny", action === "always");
+    if (action === "reload") {
+      bringUp();
+      return win?.webContents.reloadIgnoringCache();
+    }
+    if (action === "download" && typeof d.url === "string" && /^https:\/\/github\.com\//.test(d.url)) return shell.openExternal(d.url);
+    bringUp(typeof d.page === "string" && /^[a-z]{2,20}$/.test(d.page) ? d.page : undefined);
+  });
+
+  // What the Agent does, as popups: needs a yes, is done, failed; while it works, now and then its latest line.
+  const runs = new Map(); // chat -> { last, shownAt, asks: Set }
+  const firstLines = (s, n) => String(s || "").replace(/[`*_#>]/g, "").split(/\n+/).map((l) => l.trim()).filter(Boolean).slice(0, n).join(" · ").slice(0, 220);
+  aiAgent.onEvent((ev, run) => {
+    const chat = ev.chat || "";
+    let r = runs.get(chat);
+    if (!r || ev.k === "begin") runs.set(chat, (r = { last: "", shownAt: Date.now(), asks: new Set() }));
+    const name = run?.title || "Agent";
+    if (ev.k === "ask") {
+      const id = `ask-${chat}-${ev.id}`;
+      r.asks.add(id);
+      notify.show({ id, kind: "ask", title: `Darf ich das? · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Erlauben", primary: true }, { id: "deny", label: "Ablehnen" }, { id: "always", label: "Alles erlauben (dieser Chat)" }], data: { id: ev.id, page: "agent" } });
+    } else if (ev.k === "answered") {
+      notify.remove(`ask-${chat}-${ev.id}`);
+      r.asks.delete(`ask-${chat}-${ev.id}`);
+    } else if (ev.k === "allowall") {
+      r.asks.forEach((id) => notify.remove(id));
+      r.asks.clear();
+    } else if (ev.k === "text") {
+      r.last = ev.text;
+      // a progress line at most once a minute, so a long run does not flood the screen
+      if (Date.now() - r.shownAt > 60_000) {
+        r.shownAt = Date.now();
+        notify.show({ id: `run-${chat}`, kind: "info", title: name, text: firstLines(ev.text, 2), ttl: 6000, data: { page: "agent" } });
+      }
+    } else if (ev.k === "done") {
+      notify.remove(`run-${chat}`);
+      const cost = typeof ev.cost === "number" ? ` · $${ev.cost.toFixed(2)}` : "";
+      notify.show({ id: `done-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Fertig · " : "Gestoppt · ") + name, text: (firstLines(r.last, 3) || (ev.ok ? "Erledigt." : ev.why || "Abgebrochen.")) + cost, ttl: 12000, data: { page: "agent" } });
+    } else if (ev.k === "error") {
+      notify.show({ id: `err-${chat}`, kind: "error", title: `Fehler · ${name}`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "agent" } });
+    } else if (ev.k === "end") {
+      r.asks.forEach((id) => notify.remove(id));
+      runs.delete(chat);
+    }
+  });
+
+  // the page can raise a popup too (alerts, "Bridge updated")
+  ipcMain.on("notify:show", (e, n) => {
+    try {
+      if (new URL(e.senderFrame.url).origin !== origin || !n || typeof n !== "object") return;
+    } catch {
+      return;
+    }
+    const kinds = ["done", "error", "ask", "info", "update"];
+    notify.show({
+      id: typeof n.id === "string" ? "page-" + n.id.slice(0, 60) : undefined,
+      kind: kinds.includes(n.kind) ? n.kind : "info",
+      title: String(n.title || "Lullvane Bridge").slice(0, 120),
+      text: String(n.text || "").slice(0, 300),
+      ttl: n.sticky ? 0 : 8000,
+      actions: n.action === "reload" ? [{ id: "reload", label: "Neu laden", primary: true }] : undefined,
+      data: { page: typeof n.page === "string" ? n.page : undefined },
+    });
+  });
+
+  // A new version of this app (the shell around the panel) is on GitHub: one popup per version, a click downloads it.
+  let toldShell = "";
+  const checkShell = async () => {
+    if (!cfg.shell || !cfg.release) return;
+    try {
+      const r = await net.fetch(cfg.release + "/bridge-shell.txt", { cache: "no-store" });
+      if (!r.ok) return;
+      const latest = (await r.text()).trim();
+      if (/^[0-9a-f]{12,64}$/.test(latest) && latest !== cfg.shell && latest !== toldShell) {
+        toldShell = latest;
+        notify.show({ id: "shell-update", kind: "update", title: "Neue Bridge-App", text: "Klick lädt den Installer. Erst installieren, wenn kein Agent mehr läuft.", ttl: 0, actions: [{ id: "download", label: "Herunterladen", primary: true }], data: { url: cfg.release + "/Lullvane-Bridge-Setup.exe" } });
+      }
+    } catch {
+      /* offline: next time */
+    }
+  };
 
   app.whenReady().then(() => {
     aiVault.register(origin); // key vault for the panel's KI-Aufgaben page
-    aiAgent.register(origin); // Claude Code agent (Agent page)
+    agent = aiAgent.register(origin); // Claude Code agent (Agent page)
     create();
+    setTimeout(checkShell, 60_000);
+    setInterval(checkShell, 30 * 60_000);
   });
   app.on("window-all-closed", () => app.quit());
 }

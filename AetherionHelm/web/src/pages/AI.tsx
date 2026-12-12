@@ -2,8 +2,8 @@ import { KeyRound, Paperclip, Plus, Send, Square, Sparkles, Trash2 } from "lucid
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { addSpent, friendlyError, getBackend, MODELS, spent, TASKS, type AiTask, type Turn } from "../lib/ai";
 import { Button, Card, Empty, PageHead } from "../components/ui";
-import { SyncLogin } from "../components/SyncLogin";
-import { useChatSync, useLogin } from "../lib/sync";
+import { PhoneLink } from "../components/SyncLogin";
+import { useChatSync } from "../lib/sync";
 import { cx } from "../components/ui";
 
 /** **bold** and `code`, nothing else. Model text is only ever rendered as text nodes. */
@@ -123,7 +123,6 @@ export function AI() {
   const [total, setTotal] = useState(spent());
   const abort = useRef<AbortController | null>(null);
   const out = useRef<HTMLDivElement>(null);
-  const login = useLogin();
 
   const refresh = () => backend?.hint().then(setHint, () => setHint(null));
   useEffect(() => void refresh(), []);
@@ -215,13 +214,12 @@ export function AI() {
       <PageHead
         title="KI-Aufgaben"
         sub={hint ? `Key ${hint} · bisher ca. ${money(total)} (Schätzung, dein eigenes API-Guthaben)` : "Eigene Aufgaben mit deinem Anthropic-Key"}
-        actions={hint && login ? <SyncLogin what="" /> : undefined}
+        actions={hint ? <PhoneLink compact /> : undefined}
       />
       {hint === undefined ? null : !hint ? (
         <KeyForm backend={backend} onSaved={refresh} />
       ) : (
         <div className="chat">
-          {!login && <SyncLogin what="" />}
           <div className="chat-bar">
             <div className="chat-pick">
               <select className="select" value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
