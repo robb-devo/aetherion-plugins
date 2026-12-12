@@ -221,5 +221,5 @@ Lamps: `harbour_lamp` (post), `harbour_lamp_stand` (deck), `harbour_lamp_hang` (
   `lakewatcher` = Old Finn's place on the west mole; `pier_warden` and `smoker` are new keys.
 - The Eldermaw's three swim circles lie in the deep ring between the Eye and the rocks (`places.py` proves them).
 - The smoker is the existing fish buyer moved to a smoke house; if the buyer is Maren today, the mark is just a free place.
-- The Eldermaw swims two circuits (`isle.json` circuits: open lake, the deep); its body is not built.
+- The Eldermaw's body is not built; `isle.json` also lists two wide point rings (open lake, the deep) for a later swim path.
 - Chimney smoke, the fall's spray and the lighthouse beam are Core `Vfx` work for the plugin, not blocks.
