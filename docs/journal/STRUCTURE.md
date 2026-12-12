@@ -13,8 +13,9 @@ trees are not touched.
    the page ("BOOSTS"), the leather strip under the paper carries the whole way ("Werkstatt › Shop › Boosts", the
    last word lit), the ribbon's tail hangs out in the chapter's colour. All of it in the reader's language.
 4. **Back is the folded corner, bottom left, on every page, and it always goes one level up.** Its tooltip names
-   where to ("Zurück zu Werkstatt"). No Close buttons inside the book: Esc closes it. Tabs switch between pages of
-   the same level and never replace Back.
+   where to ("‹ Back to Workshop"; the sub-menus' item texts are English, as before). No Close buttons inside the
+   book: Esc closes it. Tabs switch between pages of the same level and never replace Back. On a chapter's spread
+   the corner leads to Today; on Today it shuts the book.
 5. **No dead ends.** A page the Journal opens has Back. A line that leaves the book (a command, a written book, a
    teleport) says so in its tooltip.
 
@@ -35,7 +36,8 @@ Sub-pages and where their Back leads:
 ```
 Character › Stats                                   -> Character
 Character › Skills › <tree>                         (the skill pages: untouched)
-Character › Pets › Aetherlex / <pet>                -> Pets -> Character
+Character › Pets › Aetherlex › <region> (tabs)      -> Pets -> Character
+Character › Pets › <pet>                            -> Pets
 Character › Storage (› Page n)                      -> Character
 Character › Loadouts                                -> Character
 Journey › Codex                (the book's contents: four books, next up, claim all)   -> Journey
@@ -73,6 +75,33 @@ Workshop › Bazaar, Workshop › Auction House (› List item, › Confirm)  ->
 Texts that name a way (`JournalText.TILES`, `JournalDe`, the Handbook, Codex notices) follow the table above. Ways
 that tutorial and quest texts already use (Character › Skills / Pets / Loadouts / Storage, Workshop › Recipes /
 Crafting / Anvil, Atlas › Teleports, Company › Island) did not move.
+
+## How the pages move
+
+One picture language, the kind of move says where you went (`core/api/PageMotion`, `tools/journal_anim.py`):
+
+| You do | The page |
+|---|---|
+| open the book | unfolds from the spine outwards |
+| click another ribbon | a sheet turns over: forward (a ribbon further right) from the right page to the left, backward the other way; the words ride the sheet |
+| open a sub-page (one level down) | unfolds from the spine |
+| Back (one level up) | closes in from the outer edges |
+| a tab, a shelf, the next storage page (same level) | glides in from the side it lies on |
+| the same page again (a click that changes a line) | only what is new fades in |
+
+What both pages share (pockets, seals, the strip) stands still. Newer clients without the core shader see the page
+at once, complete.
+
+## Checked in the client
+
+Every page below was opened in the real 1.21.1 client by the ui-probe (branch `claude/journal-motion`, runs of
+2026-12-12): the seven spreads EN/DE, Shop and its three shelves, Bazaar, Auction House, List item, Confirm, the four
+kinds of Recipes pages, Anvil, Codex, Collection, Bestiary, an entry of each, Bosses, Chronicle, Milestones, Stats,
+Storage, Loadouts, Pets, Aetherlex, a pet's page, Teleports. Not in a client yet: the pages with their real item
+icons and tooltips, and the icons' staging on a page turn (that needs a server with the plugins loaded).
+
+With `journal.enabled: false` (the old Nether Star Manager) the Codex's new slots no longer match the old overlays;
+the Journal has been on network-wide since 2026-11-24.
 
 Not part of the Journal (own books, unchanged): the isles' journals, island and guild menus, the beta checklist, the
 DEV menu, traders.

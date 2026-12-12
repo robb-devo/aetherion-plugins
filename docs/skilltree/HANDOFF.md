@@ -147,8 +147,8 @@ real lines, a page of each other kind), about 150 pages.
 
 The last pages, `move_wire_*`, are the Journal's walk **on the real wire** (2026-12-12): the titles go out unmarked,
 as the menus send them, and Core's own `PageMotion` rewrites them through ProtocolLib exactly as live (`Wire.java`;
-run.sh puts the classes of the built Core and Items jars into the probe's jar and ProtocolLib from Maven's cache
-into `plugins/`). A wrong packet would kick the client right there, so this is the client-side proof next to
+run.sh puts the classes of the built Core and Items jars into the probe's jar and ProtocolLib's release jar into
+`plugins/`). A wrong packet would kick the client right there, so this is the client-side proof next to
 `PacketCloneGuardTest`; `server.log` says `[probe] wire on`. If the frames of a `move_wire_*` page show no move and
 vanilla's "Inventory" label, the wire did not rewrite the page.
 
