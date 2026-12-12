@@ -112,6 +112,14 @@ public final class ChromePage {
             return null;
         }
         Map<Integer, Mark> page = marks == null ? marks(inventory) : marks;
+        // the book has no Close buttons (Esc closes it): a plain one turns into an unseen spacer, its click stays.
+        // After the marks are read: the spacer must not make the page look laid out with fillers.
+        java.util.Set<Integer> closed = JournalText.enabled() && chest(inventory) ? hideClose(inventory)
+                : java.util.Set.of();
+        if (!closed.isEmpty()) {
+            page = new HashMap<>(page);
+            page.keySet().removeAll(closed);
+        }
         if (hideFillers) {
             hideFillers(inventory);
         }
@@ -120,8 +128,56 @@ public final class ChromePage {
         if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
             return view;
         }
-        view.setTitle(title(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page,
+        view.setTitle(page(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, page,
                 calls(inventory)));
+        return view;
+    }
+
+    /**
+     * The title of a kit menu's page. While the journal is on ({@link JournalText#enabled}) every kit menu is a leaf
+     * of the book in its theme's frame (2026-12-12, UI pass step 3: "every chest menu at once"): the Journal's
+     * leather, paper and folded corner, the plate with the page's name, the way on the strip ("Old Wick › Map" for
+     * a title "Old Wick · Map"), and the page motion of the book, since the leaf carries its token. With the journal
+     * off, the old kit page.
+     */
+    static String page(Theme theme, int rows, String label, Map<Integer, Mark> marks,
+                       java.util.Collection<Integer> calls) {
+        if (!JournalText.enabled()) {
+            return title(theme, rows, label, marks, calls);
+        }
+        return leaf(theme, rows, label, marks, calls).legacy();
+    }
+
+    /** A kit menu's page as a leaf of the book ({@link #page}); samples draw it with {@link JournalPage.Leaf#title}. */
+    public static JournalPage.Leaf leaf(Theme theme, int rows, String label, Map<Integer, Mark> marks,
+                                        java.util.Collection<Integer> calls) {
+        // the strip is written in the game's lettering: ornaments of the old titles ("✦", "❦", "«") stay out of it
+        String way = label == null ? "" : label.replaceAll("§.", "")
+                .replaceAll("[^\\p{L}\\p{N} .,'’:!?&()+/·-]", " ").replaceAll(" {2,}", " ").trim();
+        JournalPage.Leaf leaf = JournalPage.leaf(theme, rows, null, way);
+        if (marks != null) {
+            marks.forEach(leaf::mark);
+        }
+        if (calls != null) {
+            calls.forEach(leaf::call);
+        }
+        return leaf;
+    }
+
+    /**
+     * Opens a page that holds the player's own things (a sack, a loot chest): a pocket under every slot and nothing
+     * in it touched: no filler is hidden, no arrow gets a button's icon. With the journal off it gets the kit page.
+     */
+    public static InventoryView openStore(Player player, Inventory inventory, Theme theme, String label) {
+        if (inventory == null) {
+            return null;
+        }
+        InventoryView view = player.openInventory(inventory);
+        if (view == null || view.getTopInventory() != inventory || !chest(inventory)) {
+            return view;
+        }
+        Map<Integer, Mark> pockets = block(new HashMap<>(), 0, inventory.getSize() - 1, Mark.POCKET);
+        view.setTitle(page(theme, inventory.getSize() / 9, label == null ? view.getTitle() : label, pockets, null));
         return view;
     }
 
@@ -133,7 +189,7 @@ public final class ChromePage {
             return;
         }
         hideFillers(top);
-        view.setTitle(title(theme, top.getSize() / 9, label, marks(top), calls(top)));
+        view.setTitle(page(theme, top.getSize() / 9, label, marks(top), calls(top)));
     }
 
     // ------------------------------------------------------------------------------------------------ the call
@@ -305,6 +361,30 @@ public final class ChromePage {
                 inventory.setItem(slot, icon(item.clone(), icon));
             }
         }
+    }
+
+    /**
+     * Takes the plain Close buttons off a page (a barrier named Close / Schließen, no model of its own): each one
+     * becomes an invisible spacer without a tooltip. The menu's own click on that slot keeps working; nobody needs
+     * it, Esc closes every page. "Leave", "Cancel" and the like stay: they do something. Returns the slots.
+     */
+    public static java.util.Set<Integer> hideClose(Inventory inventory) {
+        java.util.Set<Integer> slots = new java.util.HashSet<>();
+        for (int slot = 0; slot < inventory.getSize(); slot++) {
+            ItemStack item = inventory.getItem(slot);
+            if (item == null || item.getType() != Material.BARRIER || navIcon(item) != CLOSE) {
+                continue;
+            }
+            ItemMeta meta = item.getItemMeta();
+            String name = meta == null ? "" : meta.getDisplayName().replaceAll("§.", "").trim()
+                    .toLowerCase(Locale.ROOT);
+            if (!name.equals("close") && !name.equals("schließen") && !name.equals("schliessen")) {
+                continue;
+            }
+            inventory.setItem(slot, spacer());
+            slots.add(slot);
+        }
+        return slots;
     }
 
     /** Turns every filler of {@code inventory} invisible (same item, the spacer model). */

@@ -1087,6 +1087,11 @@ public final class JournalPage {
             for (String crumb : crumbs()) {
                 crumbs.add(words == null ? crumb : words.apply(crumb));
             }
+            if (chapter == null && crumbs.size() == 1) {
+                // a menu that stands alone (a kit page, ChromePage.page): the plate says its name, the strip
+                // would only repeat it
+                return;
+            }
             String here = crumbs.remove(crumbs.size() - 1);
             String way = "";
             // the page above stays on the strip (Back leads there); a name too long is cut instead

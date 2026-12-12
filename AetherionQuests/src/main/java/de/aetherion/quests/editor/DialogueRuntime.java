@@ -555,7 +555,9 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
                         .lore("§8Replies are only described —", "§8nothing runs for real.")
                         .build());
             }
-            player.openInventory(inventory);
+            // a page of the book in the quest frame (2026-12-12: it was a plain chest with glass)
+            de.aetherion.core.api.ChromePage.open(player, inventory, de.aetherion.core.api.ChromePage.Theme.QUEST,
+                    npc.getName());
         }
 
         static final class Holder implements InventoryHolder {
