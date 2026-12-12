@@ -5602,3 +5602,17 @@ from the world's bottom (the old Eldervale isle reached from below y 30 up to y 
 (23 over the line, no clash). mmo-c (world `aetherion_exile`) has the jar only. Not seen in-game yet; rollback
 `staging/farmisle/rollback.sh --all` (backup `backups/farmisle`). Not built: turning sails and water wheel.
 
+
+## Fishing overhaul (2026-12-12, PC session, branch `claude/fishing-overhaul`, NOT merged, NOT live)
+
+Steps 1 to 5 of `docs/fishing/HANDOFF.md` section 5 are on the branch; nothing was deployed and no server touched.
+- The cast (Java, built and tested, seen in the client through ui-probe run `3574d0657e17`): nibbles before the
+  bite, the fish icon riding the Focus track, a tug played by turning the view for rare and legendary fish, lure
+  fish models (codes 8504..8510), all numbers under `minigame.*`. `docs/fishing/DESIGN.md` part 1.
+- The new isle "Skywater" exists as a generator only (`AetherionFishing/tools/isle/`, README there): `isle.py`,
+  `check.py` (green), `views.py`, `places.py`. Pictures in `docs/fishing/shots/`. The world still holds the old isle.
+- Harbour props (codes 8511..8524) are in the pack sources and in COPY's folders; not in the served zip yet.
+- Config sections for the new isle wait in `AetherionFishing/tools/isle/out/config/` (patch, never overwrite).
+- Open (Opus): export/graft of the isle, the rule "nothing bites in a water you have not opened" with the pier
+  gates (`fish-waters-gates`), strands FI3..FI7, species for the new water `sky_eye`, the boards (step 6: German
+  for LakeMenus / LakeText / FishShopService, Angler's Log pages), the Eldermaw's body, minimap tiles.
