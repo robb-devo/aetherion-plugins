@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Renders inventory titles the way the 1.21.1 client lays them out, for checking menu art without a game client.
 
-    python render_title.py <samples.txt> <out_dir> [vanilla 1.21.1 client jar]
+    python render_title.py <samples.txt> <out_dir> [vanilla 1.21.1 client jar] [seconds,seconds,...]
 
 samples.txt: one title per line, ``<name> <rows> <layout>\\t<adventure JSON>`` (ManagerChromeTest.samples writes it
 with -Djournal.samples=<file>); <layout> is one word per row joined by '/', letters as in JournalPage.Leaf.layout,
@@ -11,6 +11,10 @@ the vanilla jar; minecraft:default gets the kit reference the served pack adds (
 Layout rules mirrored from the client: a bitmap glyph's advance is its last non-empty column + 1 (scaled to the
 provider's height) + 1; its top sits at title y + 7 - ascent, the title at GUI (8, 6); container titles have no
 shadow. Items are drawn above the title, so the stand-ins go on last.
+
+The skill pages' moving glyphs (tools/tree_anim.py) are drawn the way the text shader draws them, at 60 s after their
+page was sent (everything has settled). With a list of seconds, every title is drawn once per time instead
+(``<name>@<milliseconds>.png``) and all of them side by side (``<name>@strip.png``).
 """
 import io
 import json
@@ -19,6 +23,8 @@ import sys
 import zipfile
 
 from PIL import Image
+
+import tree_anim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.normpath(os.path.join(HERE, '..', 'resourcepack'))
@@ -87,6 +93,9 @@ class Fonts:
                     cw, chh = tex.width // len(row), tex.height // len(rows)
                     cell = tex.crop((i * cw, j * chh, (i + 1) * cw, (j + 1) * chh))
                     height = p.get('height', 8)
+                    if p.get('ascent', 7) > height:
+                        # the client refuses the whole font then, and every glyph of it shows as a box
+                        raise SystemExit('%s: ascent %d over height %d (%s)' % (font_id, p['ascent'], height, p['file']))
                     scale = height / chh
                     bbox = cell.getchannel('A').getbbox()
                     width = 0 if bbox is None else bbox[2]
@@ -127,7 +136,38 @@ def tint(img, colour):
     return px
 
 
-def render(fonts, rows, layout, title_json, scale=3):
+def moving(glyph, colour, x, top, t):
+    """A glyph in a moving colour (tree_anim) at t seconds after its page was sent: (image, x, top), or None when
+    the colour is not a moving one. x, top: container-relative GUI px."""
+    mark = tree_anim.decode(((colour >> 16) & 255, (colour >> 8) & 255, colour & 255))
+    if mark is None:
+        return None
+    role, start = mark
+    st = tree_anim.state(role, (t * 20.0 - start) % tree_anim.TICKS / 20.0)
+    r, g, b = tree_anim.art.TEXT_COLOURS[tree_anim.TINTS[st['tint']]]
+    img = tint(glyph, (r << 16) | (g << 8) | b)
+    fx, fy = float(x), float(top)
+    if st['scale'] != 1.0:
+        w, h = max(1, round(img.width * st['scale'])), max(1, round(img.height * st['scale']))
+        fx -= (w - img.width) / 2.0
+        fy -= (h - img.height) / 2.0
+        img = img.resize((w, h), Image.NEAREST)
+    fx += st['move'][0]
+    fy += st['move'][1]
+    px, py = int(round(fx)), int(round(fy))
+    alpha = img.getchannel('A').point(lambda a: int(a * st['alpha']))
+    if st['wipe'] is not None:
+        axis, edge, soft = st['wipe']
+        data = alpha.load()
+        for yy in range(img.height):
+            for xx in range(img.width):
+                c = (px + xx) if axis == 'x' else (py + yy)
+                data[xx, yy] = int(data[xx, yy] * min(1.0, max(0.0, (edge - c) / soft)))
+    img.putalpha(alpha.point(lambda a: 0 if a < 26 else a))
+    return img, px, py
+
+
+def render(fonts, rows, layout, title_json, scale=3, t=60.0):
     h = 114 + 18 * rows
     im = Image.new('RGBA', (176 + 2 * MARGIN, h + 2 * MARGIN), (30, 31, 34, 255))
     x = 8
@@ -136,7 +176,13 @@ def render(fonts, rows, layout, title_json, scale=3):
             advance, glyph, ascent = fonts.glyph(font, ch)
             if glyph is not None:
                 top = 6 + 7 - ascent
-                im.alpha_composite(tint(glyph, colour), (x + MARGIN, top + MARGIN))
+                moved = moving(glyph, colour, x, top, t)
+                if moved is None:
+                    im.alpha_composite(tint(glyph, colour), (x + MARGIN, top + MARGIN))
+                else:
+                    layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+                    layer.paste(moved[0], (moved[1] + MARGIN, moved[2] + MARGIN))
+                    im.alpha_composite(layer)
             x += advance
     # stand-in items where the layout puts something (the client draws items over the title)
     for r, word in enumerate(layout.split('/')[:rows]):
@@ -151,7 +197,7 @@ def render(fonts, rows, layout, title_json, scale=3):
     return im.resize((im.width * scale, im.height * scale), Image.NEAREST)
 
 
-def main(samples, out_dir, jar):
+def main(samples, out_dir, jar, times=None):
     fonts = Fonts(jar)
     os.makedirs(out_dir, exist_ok=True)
     names = []
@@ -164,10 +210,22 @@ def main(samples, out_dir, jar):
             parts = head.split(' ')
             name, rows = parts[0], int(parts[1])
             layout = parts[2] if len(parts) > 2 else ''
-            render(fonts, rows, layout, title).save(os.path.join(out_dir, name + '.png'))
+            if not times:
+                render(fonts, rows, layout, title).save(os.path.join(out_dir, name + '.png'))
+            else:
+                frames = [render(fonts, rows, layout, title, scale=2, t=t) for t in times]
+                for t, frame in zip(times, frames):
+                    frame.save(os.path.join(out_dir, '%s@%04d.png' % (name, round(t * 1000))))
+                strip = Image.new('RGBA', (sum(f.width for f in frames), frames[0].height))
+                at = 0
+                for frame in frames:
+                    strip.paste(frame, (at, 0))
+                    at += frame.width
+                strip.save(os.path.join(out_dir, name + '@strip.png'))
             names.append(name)
     print('rendered %d titles into %s' % (len(names), out_dir))
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else DEFAULT_JAR)
+    main(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else DEFAULT_JAR,
+         [float(v) for v in sys.argv[4].split(',')] if len(sys.argv) > 4 else None)

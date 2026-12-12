@@ -177,9 +177,9 @@ def pocket(mask):
     return mark_pin(cv)
 
 
-def seal(inner, ring, outer):
+def seal(radius, picked=False):
     cv = Local()
-    gc.draw_seal(cv, 0, 0, inner, ring, outer)
+    gc.draw_seal(cv, 0, 0, radius, picked)
     return mark_pin(cv)
 
 
@@ -192,8 +192,9 @@ def mark_pin(cv):
 
 
 def marks_row():
-    looks = [pocket(m) for m in range(16)] + [seal(8.2, 9.1, 9.9), seal(7.4, 8.2, 8.95)]
-    looks += gen_journal_art.extra_marks()   # 18 picked pocket, 19 picked seal, 20 arrow (JournalPage.leaf)
+    looks = [pocket(m) for m in range(16)] + [seal(gc.SEAL_R), seal(gc.BUTTON_R)]
+    # 18 picked pocket, 19 picked seal, 20 arrow (JournalPage.leaf)
+    looks += gen_journal_art.extra_marks(seal(gc.SEAL_R, picked=True))
     out = Image.new('RGBA', (20 * len(looks), 20), (0, 0, 0, 0))
     for i, im in enumerate(looks):
         out.alpha_composite(im, (20 * i, 0))

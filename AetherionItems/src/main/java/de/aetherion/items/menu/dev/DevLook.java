@@ -6,13 +6,13 @@ import de.aetherion.core.api.JournalPage;
 import de.aetherion.core.api.JournalText;
 import de.aetherion.items.util.GuiIcons;
 
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import net.kyori.adventure.text.Component;
 
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
@@ -36,9 +36,17 @@ import java.util.Set;
  *   tooltip and click ({@link #carrier}).</li>
  *   <li><b>Shelf</b> (items, NPC anchors, bosses): rows 0..4, columns 1..3 and 5..7 ({@link #SHELF}), never on the
  *   book's spine (column 4); a long list sits in pockets, a short one on seals.</li>
- *   <li><b>Tool page</b> (skills, ranks, testbots, the isles): laid out by its page; marks read off the slots.</li>
+ *   <li><b>Tool page</b> (skills, ranks, testbots): laid out by its page; marks read off the slots.</li>
+ *   <li><b>Ledger</b> (the isle pages): the page's own seal at the head of the book (row 0, on the spine) and its
+ *   buttons in a block of pockets across both pages (columns 1..7 of rows 1..4), the way the Journal's Codex pages
+ *   are laid out. The Booster Lab is one too: the well on a seal under the page's seal, the boosters in pockets.</li>
  * </ul>
  * Row 5: Back 45, previous page 47, give the whole page 48, Close 49, page help 50, next page 51, Search 53.
+ *
+ * <p>What sits under a slot ({@link #marks}): a row-5 button and a line's icon on a small seal; a list (more than
+ * twelve things, or a shelf that says so) in pockets, where a thing with no neighbour gets a seal of its own (a
+ * pocket alone reads as a hole in the page); few things on seals, small ones where they touch. What stands in the
+ * top row with nothing beside it is the page's head and gets a seal (a small one above a seal the page asked for).
  */
 final class DevLook {
 
@@ -64,8 +72,6 @@ final class DevLook {
     /** Shelf slots: rows 0..4 of {@link #COLUMNS}. */
     static final int[] SHELF = shelf();
 
-    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
-
     private DevLook() {
     }
 
@@ -85,6 +91,8 @@ final class DevLook {
         final Map<Integer, String> lines = new HashMap<>();
         final List<BookPage.Caption> captions = new ArrayList<>();
         final Set<Integer> picks = new HashSet<>();
+        /** Slots that wear a seal whatever lies on them, even nothing (the Booster Lab's well). */
+        final Set<Integer> seals = new HashSet<>();
         /** Shelf pages: pockets under every content slot that holds something, whatever their count. */
         boolean pockets;
 
@@ -105,6 +113,11 @@ final class DevLook {
 
         Sheet pick(int slot) {
             picks.add(slot);
+            return this;
+        }
+
+        Sheet seal(int slot) {
+            seals.add(slot);
             return this;
         }
     }
@@ -150,11 +163,22 @@ final class DevLook {
 
     /** Marks off the page: carriers and empty slots bare, row 5 on small seals, a list in pockets. */
     static Map<Integer, ChromePage.Mark> marks(Inventory inventory, Sheet sheet) {
-        Map<Integer, ChromePage.Mark> marks = new HashMap<>();
-        List<Integer> content = new ArrayList<>();
+        List<Integer> filled = new ArrayList<>();
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (item == null || item.getType().isAir() || isCarrier(item) || ChromePage.isFiller(item)) {
+            if (item != null && !item.getType().isAir() && !isCarrier(item) && !ChromePage.isFiller(item)) {
+                filled.add(slot);
+            }
+        }
+        return marks(filled, sheet);
+    }
+
+    /** {@link #marks(Inventory, Sheet)} for the slots that hold something to see. */
+    static Map<Integer, ChromePage.Mark> marks(List<Integer> filled, Sheet sheet) {
+        Map<Integer, ChromePage.Mark> marks = new HashMap<>();
+        List<Integer> content = new ArrayList<>();
+        for (int slot : filled) {
+            if (sheet.seals.contains(slot)) {
                 continue;
             }
             if (slot >= 45 || sheet.lines.containsKey(slot)) {
@@ -163,22 +187,52 @@ final class DevLook {
                 content.add(slot);
             }
         }
+        // a page's head: what stands in the top row with nothing beside it (the isle pages' header)
+        List<Integer> heads = new ArrayList<>();
+        for (int slot : content) {
+            if (slot < 9 && !content.contains(slot - 1) && !content.contains(slot + 1)) {
+                heads.add(slot);
+            }
+        }
+        content.removeAll(heads);
+        // small where a seal of the page stands right below it (the Booster Lab's well): two full seals would touch
+        heads.forEach(slot -> marks.put(slot,
+                sheet.seals.contains(slot + 9) ? ChromePage.Mark.BUTTON : ChromePage.Mark.SEAL));
         boolean list = sheet.pockets || content.size() > 12;
         for (int slot : content) {
-            if (list) {
-                marks.put(slot, ChromePage.Mark.POCKET);
-                continue;
-            }
             boolean touches = false;
             for (int other : new int[]{slot - 9, slot + 9, slot % 9 > 0 ? slot - 1 : -1, slot % 9 < 8 ? slot + 1 : -1}) {
                 touches |= other >= 0 && other < 45 && content.contains(other);
             }
-            marks.put(slot, touches ? ChromePage.Mark.BUTTON : ChromePage.Mark.SEAL);
+            marks.put(slot, !touches ? ChromePage.Mark.SEAL : list ? ChromePage.Mark.POCKET : ChromePage.Mark.BUTTON);
+        }
+        for (int slot : sheet.seals) {
+            marks.put(slot, ChromePage.Mark.SEAL);
         }
         return marks;
     }
 
-    /** Opens the page: Journal sub-page while the journal is on, the kit page of the same theme otherwise. */
+    /**
+     * The page as one title: the category's frame, the leaf, what {@code marks} puts under the slots, the plate and
+     * what the sheet writes on the paper.
+     */
+    static Component title(ChromePage.Theme theme, String plate, Map<Integer, ChromePage.Mark> marks, Sheet sheet) {
+        JournalPage.Leaf leaf = JournalPage.leaf(theme, ROWS, null, plate);
+        marks.forEach(leaf::mark);
+        sheet.picks.forEach(leaf::pick);
+        sheet.lines.forEach((slot, text) -> leaf.line(slot / 9, slot % 9 >= 5, text, JournalPage.Ink.INK));
+        leaf.captions(sheet.captions);
+        return leaf.title();
+    }
+
+    /**
+     * Opens the page: Journal sub-page while the journal is on, the kit page of the same theme otherwise.
+     *
+     * <p>The written lines and captions are text in the pack's row fonts, and a title set afterwards as a legacy
+     * string loses its fonts (every line would land in the title row). So the page that opens is a new inventory
+     * made with the title as a component, same holder, same contents; {@code inventory} is only what the page classes
+     * drew into.
+     */
     static void show(Player player, Inventory inventory, ChromePage.Theme theme, String plate, Sheet sheet) {
         Map<Integer, ChromePage.Mark> marks = marks(inventory, sheet);
         ChromePage.dressNav(inventory);
@@ -187,16 +241,10 @@ final class DevLook {
             return;
         }
         ChromePage.hideFillers(inventory);
-        InventoryView view = player.openInventory(inventory);
-        if (view == null || view.getTopInventory() != inventory) {
-            return;
-        }
-        JournalPage.Leaf leaf = JournalPage.leaf(theme, ROWS, null, plate);
-        marks.forEach(leaf::mark);
-        sheet.picks.forEach(leaf::pick);
-        sheet.lines.forEach((slot, text) -> leaf.line(slot / 9, slot % 9 >= 5, text, JournalPage.Ink.INK));
-        leaf.captions(sheet.captions);
-        view.setTitle(LEGACY.serialize(leaf.title()));
+        Inventory page = Bukkit.createInventory(inventory.getHolder(), inventory.getSize(),
+                title(theme, plate, marks, sheet));
+        page.setContents(inventory.getContents());
+        player.openInventory(page);
     }
 
     /** Page-change sound: hubs chime, Danger hums, pages turn. */

@@ -330,28 +330,6 @@ def chosen_pocket():
     return im
 
 
-def chosen_seal():
-    """Mark 19: a seal rung in gold, for the picked button of a row (tab, category)."""
-    im = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
-    px = im.load()
-    inner = mix(PAGE, hx('#f2cf6b'), 0.6)
-    ring = GOLD_DEEP
-    cx, cy = 9.5, 9.5
-    for y in range(20):
-        for x in range(20):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= 7.6:
-                c = mix(inner, PAGE, max(0.0, (y - cy) / 14.0))
-            elif d <= 8.6:
-                c = ring
-            elif d <= 9.5:
-                c = mix(GOLD_DEEP, INK, 0.35) if (x + y) % 5 else INK
-            else:
-                continue
-            px[x, y] = (c[0], c[1], c[2], 255)
-    return im
-
-
 def arrow_mark():
     """Mark 20: an inked arrow across the slot, pointing right (craft grid to result)."""
     im = Image.new('RGBA', (20, 20), (0, 0, 0, 0))
@@ -411,9 +389,11 @@ def call_ring():
     return im
 
 
-def extra_marks():
-    """Kit marks 18..20, appended to every marks row after the 16 pocket masks, the seal and the small seal."""
-    return [chosen_pocket(), chosen_seal(), arrow_mark()]
+def extra_marks(chosen_seal):
+    """Kit marks 18..20, appended to every marks row after the 16 pocket masks, the seal and the small seal.
+    ``chosen_seal`` is mark 19, the picked button of a row (tab, category): gen_gui_chrome.draw_seal in gold, drawn
+    by gen_gui_kit like its other seals."""
+    return [chosen_pocket(), chosen_seal, arrow_mark()]
 
 
 # ----------------------------------------------------------------------------- kit hook + fonts

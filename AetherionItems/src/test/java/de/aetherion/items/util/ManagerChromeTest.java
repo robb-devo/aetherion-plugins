@@ -88,7 +88,10 @@ class ManagerChromeTest {
                 default -> title = ManagerChrome.title(page);
             }
             lines.add(page.name().toLowerCase() + " " + page.rows() + " "
-                    + page.layoutPicture() + "\t" + GsonComponentSerializer.gson().serialize(title));
+                    + page.layoutPicture() + "\t" + GsonComponentSerializer.gson().serialize(
+                            // as it goes out: PageMotion puts every page of the kit into page colours
+                            de.aetherion.core.api.PageMotion.lifted(title,
+                                    de.aetherion.items.skill.tree.SkillArt.pageMotion())));
         }
         Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
     }

@@ -639,21 +639,39 @@ def draw_cells(cv, cells):
             cv.vline(x + 18, y - 1, y + 18, INK_SOFT)
 
 
-def draw_seal(cv, r, c, inner, ring, outer):
-    """An ink seal round slot (r, c): a pressed disc, a ring, and a rough ink edge."""
-    seal = mix(PAGE_DARK, INK_SOFT, 0.18)
-    seal_in = mix(PAGE, PAGE_DARK, 0.65)
+SEAL_R = 9.0        # a seal fills its slot's 18 px: seals side by side touch, they do not run into each other
+BUTTON_R = 8.0
+GOLD = hx('#f4d27a')
+GOLD_DEEP = hx('#c79a3a')
+
+
+def draw_seal(cv, r, c, radius, picked=False):
+    """An ink seal round slot (r, c), the seal a skill tree's node wears (gen_skill_tree_art.seal_cell) without the
+    ranks: a clean line of ink, a pale ring pressed into the page, the middle with the ring's shadow on it.
+    ``picked``: the ring in gold and a gold wash inside (a node with all its ranks)."""
+    groove = mix(PAGE, PAGE_DARK, 0.80)
+    face = mix(PAGE, PAGE_DARK, 0.65)
+    wash = mix(PAGE, hx('#f2cf6b'), 0.60)
+    rim = mix(GOLD_DEEP, INK, 0.45) if picked else INK_SOFT
     cx, cy = 15.5 + 18 * c, 25.5 + 18 * r
-    reach = int(outer) + 2
+    reach = int(radius) + 2
     for y in range(int(cy) - reach, int(cy) + reach + 1):
         for x in range(int(cx) - reach, int(cx) + reach + 1):
-            d = ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
-            if d <= inner:
-                cv.put(x, y, mix(seal_in, PAGE_DARK, max(0.0, (y - cy) / (inner + 4))))
-            elif d <= ring:
-                cv.put(x, y, seal)
-            elif d <= outer:
-                cv.put(x, y, INK_SOFT if (x + y) % 7 else INK)
+            d = radius - ((x - cx) ** 2 + (y - cy) ** 2) ** 0.5
+            if d < 0.0:
+                continue
+            if d < 1.0:
+                colour = rim
+            elif d < 2.0:
+                colour = GOLD_DEEP if picked else groove
+            else:
+                if picked:
+                    colour = mix(wash, PAGE, max(0.0, (y - cy) / (radius + 2.0)))
+                else:
+                    colour = mix(face, PAGE_DARK, max(0.0, (y - cy) / (radius + 4.0)))
+                if d < 3.0:
+                    colour = mix(colour, GOLD if picked else INK_SOFT, 0.55 if picked else 0.30)
+            cv.put(x, y, colour)
 
 
 def draw_bands(cv, captions, x0, x1):
@@ -701,9 +719,9 @@ def draw_book(cv, th, g, spec):
     draw_cells(cv, spec.get('cells', ()))
     draw_bands(cv, spec.get('captions', ()), x0, x1)
     for r, c in spec.get('seals', ()):
-        draw_seal(cv, r, c, 8.2, 9.1, 9.9)
+        draw_seal(cv, r, c, SEAL_R)
     for r, c in spec.get('buttons', ()):
-        draw_seal(cv, r, c, 7.4, 8.2, 8.95)
+        draw_seal(cv, r, c, BUTTON_R)
     if spec.get('arrow'):
         draw_arrow(cv, *spec['arrow'])
     if spec.get('ribbon') is not None:

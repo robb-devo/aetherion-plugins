@@ -25,7 +25,7 @@ trap 'rm -rf "$WORK"' EXIT
 git archive "$LOCAL" | tar -x -C "$WORK"
 openssl pkeyutl -decrypt -inkey "$KEY" -pkeyopt rsa_padding_mode:oaep -in "$WORK/key.enc" -out "$WORK/key.txt"
 cat "$WORK"/out.tgz.enc.part-* > "$WORK/out.tgz.enc"
-openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in "$WORK/out.tgz.enc" -out "$WORK/out.tgz" -pass "file:$WORK/key.txt"
+openssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in "$WORK/out.tgz.enc" -out "$WORK/out.tgz" -kfile "$WORK/key.txt"
 mkdir -p "$OUT"
 tar -xzf "$WORK/out.tgz" -C "$OUT"
 echo "run: $(cat "$WORK/RUN")"
