@@ -445,3 +445,23 @@ unit-tested and drawn offline where a tool exists, but not seen in a client: Rob
   (a kit menu of its own and a real mouse click on its folded corner) pages.
 - Found on the way, not visual: `LumberjackHintParticles` (vanilla particles) and the other items of "Found on the
   way" above are unchanged.
+
+
+## The scroll fits its words (2026-12-12, round scrollfit)
+
+Robb: the new hint cards were cut off ("nicht an die neue Größe angepasst"). Cause: the scroll's paper held two rows of
+164 px and cut everything else on "..". Now (`ScreenArt.scroll`, `HudCards.openScroll`, art in `gen_carrier.py`):
+
+- Paper 256 px wide, text 220 px (`HudStage.SCROLL_TEXT_PX`, one number for Quests and Items). Every row wraps to it
+  (`ScreenArt.wrapLines`); the paper grows with the lines, up to `HudStage.SCROLL_MAX_LINES` (5) under the rule. The
+  hint ("Sneak to close") goes first when the words need the room; what still does not fit is cut once on a word's end.
+- A title wider than the paper takes a second line (bold, else plain). Rewards pack into one line each, a sentence
+  (ending on . ! ?) keeps a line of its own, the card's "Next: ..." footer is one row again (it was wrapped for the old card).
+- More lines, more time: `hud-cards.scroll-extra-seconds` (2) per line over three; `scroll-seconds` (8) stays the base.
+- The scroll is laid from pieces (top, slices of 12 px, foot, dotted rule, time bar of 1..128 px pieces), each drawn at
+  its own y by a new shader code: `(83, y, 64 * fade + palette)`, centred, y px under `BANNER_TOP`. The old modes
+  (4 px steps, p <= 15) could not reach a taller scroll. Shader and `hud_preview.py` mirror it; the minimap tiles stay 80..82.
+  The old scroll_3 / scroll_strip textures are gone (deploy/scrollfit/gone.txt).
+- Seen in the real 1.21.1 client (ui-probe runs 370ed8bd4d2a, 56afeddc9167): `hud_scroll_*` pages, EN + DE, incl. the
+  grappling-hook card (three sentences + Next + hint) and a stress text (two-line title, five lines). A five-line scroll
+  reaches over the crosshair for its eight seconds; that is rare.
