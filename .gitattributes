@@ -15,3 +15,14 @@ AetherionHelm/deploy/helm-ctl text eol=lf
 *.jpg binary
 *.jar binary
 *.zip binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.mp3 binary
+*.woff2 binary
+# *.bin: Core's font/advances-1.21.1.bin has its first NUL byte after byte 8000, so Git guesses "text"; with autocrlf a
+# Windows checkout turns its 182 LF bytes into CRLF, the table is no longer 65536 bytes and TextWidth drops it.
+*.bin binary
+
+# Gradle wrapper script runs on Linux (the Helm workflow), same reason as *.sh above.
+gradlew text eol=lf
