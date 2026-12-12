@@ -144,6 +144,8 @@ public class AetherionItems extends JavaPlugin {
         skills = new de.aetherion.items.skill.SkillService(this, coins);
         xpBarSync = new de.aetherion.items.skill.AetherionXpBarSync(this, skills);
         skillPages = new de.aetherion.items.skill.tree.SkillPages(this, skills);
+        // the Journal's pages move with the same shader as the skill pages: its numbers come from the art file
+        de.aetherion.core.api.PageMotion.configure(de.aetherion.items.skill.tree.SkillArt.pageMotion());
         skillPages.setBackTargets(de.aetherion.items.util.ManagerNav::openManager,
                 de.aetherion.items.codex.CodexMenus::openHub);
         airLane = new de.aetherion.items.skill.tree.AirLane(this, skills);

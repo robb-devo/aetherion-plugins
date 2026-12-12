@@ -205,6 +205,8 @@ public final class AetherionCore extends JavaPlugin {
                 de.aetherion.core.api.SoundVeilNet.install(this);
                 // full-window pages (the skill trees, 2026-12-11): the inventory rows under them show the page
                 de.aetherion.core.api.InventoryVeil.install(this);
+                // the Journal's pages come in softly: new lines fade in, the call ring breathes (2026-12-12)
+                de.aetherion.core.api.PageMotion.install(this);
             }
         });
         if (getConfig().getBoolean("hud.film-quiet-chat", true)) {

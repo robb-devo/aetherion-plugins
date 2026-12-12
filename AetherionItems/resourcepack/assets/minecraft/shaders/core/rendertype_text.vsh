@@ -33,7 +33,7 @@
 // The HUD is drawn at eff screen px per art px: the GUI scale, capped by the screen size, so a huge GUI
 // scale does not blow it up. Their drop shadows (19 or 20, code, b / 4) are dropped. Only vertices at GUI y -1.5..100
 // are looked at: the title's glyphs reach from y 0 (an accented letter) to y 93 (the tallest frame plate). Everything
-// else is vanilla, apart from the skill pages (the aetherion-pages block).
+// else is vanilla, apart from the skill pages (the aetherion-pages block, and their transitions in the aetherion-anim block, tools/tree_anim.py).
 
 in vec3 Position;
 in vec4 Color;
@@ -46,10 +46,12 @@ uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 uniform int FogShape;
 uniform vec2 ScreenSize;
+uniform float GameTime;
 
 out float vertexDistance;
 out vec4 vertexColor;
 out vec2 texCoord0;
+out float aeWipe;
 
 // aetherion-hud:begin  (newer_clients.py copies this block into the shaders of newer clients)
 const int PAL_N = 63;
@@ -261,18 +263,164 @@ bool aetherion_hud(inout vec3 pos, inout vec4 col) {
 // The skill pages (de.aetherion.items.skill.tree) fill the whole window, the player's inventory area included, and
 // vanilla draws its "Inventory" label after the title, over the page. Every glyph of a page has one of these colours
 // (no other text uses them); main() lifts such a glyph of a GUI title (orthographic, pose z 0) one unit towards the
-// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. Other menus keep it.
+// viewer, so the label, drawn later at z 0, fails the depth test behind the page's opaque art. The book kit's pages
+// (Journal, its sub-menus, the DEV menu) go out in the same colours (de.aetherion.core.api.PageMotion.lifted) and
+// hide the label behind their frame the same way. Plain menus keep it.
 bool aetherion_page(vec4 col) {
     ivec3 c = ivec3(round(col.rgb * 255.0));
     return c == ivec3(59, 42, 27) ||
         c == ivec3(122, 92, 57) ||
+        c == ivec3(142, 43, 42) ||
         c == ivec3(156, 139, 111) ||
+        c == ivec3(168, 89, 11) ||
         c == ivec3(180, 164, 133) ||
-        c == ivec3(194, 106, 17) ||
-        c == ivec3(228, 217, 195) ||
+        c == ivec3(220, 208, 185) ||
         c == ivec3(255, 255, 254);
 }
 // aetherion-pages:end
+
+// aetherion-anim:begin  (tools/tree_anim.py; newer_clients.py copies this block into the newer clients' shaders
+// with AE_ANIM_STILL defined: no game time there, so every page shows its last frame at once)
+// The skill pages' transitions. A glyph of an inventory title (orthographic, pose z 0) whose red is one of
+// 65, 66, 67, 68, 71, 73, 83, 86, 87, 89, 93, 99, 101, 102, 103, 105, 113, 114, 115, 116, 117, 119, 121, 131, 135, 136, 137
+// carries N = index(red) * 65536 + green * 256 + blue: role N / 24000 and the game tick (mod 24000) its page was
+// sent, N % 24000. It is faded, moved or wiped as its role says (tree_anim.py) at t seconds after that tick.
+// Roles below 56 are a motion and a tint (role = motion * 8 + tint): the glyph is drawn in that page colour.
+// Container-relative coordinates assume the 6-row chest (176 x 222) the pages are drawn on.
+int ae_index(int r) {
+    if (r >= 65 && r <= 68) return r - 65;
+    if (r == 71) return 4;
+    if (r == 73) return 5;
+    if (r == 83) return 6;
+    if (r >= 86 && r <= 87) return r - 79;
+    if (r == 89) return 9;
+    if (r == 93) return 10;
+    if (r == 99) return 11;
+    if (r >= 101 && r <= 103) return r - 89;
+    if (r == 105) return 15;
+    if (r >= 113 && r <= 117) return r - 97;
+    if (r == 119) return 21;
+    if (r == 121) return 22;
+    if (r == 131) return 23;
+    if (r >= 135 && r <= 137) return r - 111;
+    return -1;
+}
+
+const vec3 AE_TINT[8] = vec3[](
+    vec3(1.0000, 1.0000, 1.0000),
+    vec3(0.2314, 0.1647, 0.1020),
+    vec3(0.4784, 0.3608, 0.2196),
+    vec3(0.6118, 0.5451, 0.4314),
+    vec3(0.7059, 0.6431, 0.5176),
+    vec3(0.6588, 0.3490, 0.0392),
+    vec3(0.8627, 0.8157, 0.7216),
+    vec3(0.5569, 0.1686, 0.1686)
+);
+const float AE_ROW[6] = float[](62.0000, 80.0000, 98.0000, 116.0000, 165.0000, 183.0000);
+
+float ae_span(float t, float a, float b) {
+    return clamp((t - a) / (b - a), 0.0, 1.0);
+}
+
+float ae_ease_out(float x) {
+    return 1.0 - pow(1.0 - clamp(x, 0.0, 1.0), 3.0);
+}
+
+float ae_ease_in(float x) {
+    x = clamp(x, 0.0, 1.0);
+    return x * x * x;
+}
+
+float ae_ease_io(float x) {
+    x = clamp(x, 0.0, 1.0);
+    return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) * 0.5;
+}
+
+// Moves and recolours one vertex of a transition glyph (pos and col start as Position and Color). wipe is the share
+// of its alpha the fragment shader keeps, clamped there (64 = all of it). Returns true when the vertex is not drawn.
+// On 1.21.1 the glyph is lifted like the pages' still glyphs (aetherion-pages), over vanilla's "Inventory" label.
+bool aetherion_anim(inout vec3 pos, inout vec4 col, out float wipe) {
+    wipe = 64.0;
+    if (ProjMat[3][3] != 1.0 || ProjMat[2][3] != 0.0 || abs(pos.z) > 0.01) {
+        return false;
+    }
+    ivec3 c = ivec3(round(col.rgb * 255.0));
+    int index = ae_index(c.r);
+    if (index < 0) {
+        return false;
+    }
+    int n = index * 65536 + c.g * 256 + c.b;
+    int role = n / 24000;
+    if (role >= 73) {
+        return false;
+    }
+#ifdef AE_ANIM_STILL
+    float t = 60.0;
+#else
+    float start = float(n - role * 24000);
+    float elapsed = mod(GameTime * 24000.0 - start + 24000.0, 24000.0);
+    float t = elapsed > 24000.0 - 40.0 ? 0.0 : elapsed / 20.0;
+    pos.z += 1.0;
+#endif
+    float guiW = floor(2.0 / ProjMat[0][0] + 0.5);
+    float guiH = floor(-2.0 / ProjMat[1][1] + 0.5);
+    vec2 rel = pos.xy - vec2(floor((guiW - 176.0000) * 0.5), floor((guiH - 222.0000) * 0.5));
+    int corner = gl_VertexID % 4;
+    vec2 sgn = vec2(corner >= 2 ? 1.0 : -1.0, (corner == 1 || corner == 2) ? 1.0 : -1.0);
+    float alpha = 1.0;
+    if (role < 56) {
+        int motion = role / 8;
+        col.rgb = AE_TINT[min(role - motion * 8, 8 - 1)];
+        if (motion == 0) {
+            alpha = 1.0 - ae_ease_in(ae_span(t, 0.0, 0.12));
+        } else if (motion == 1) {
+            alpha = ae_ease_out(ae_span(t, 0.02, 0.16));
+        } else if (motion == 2) {
+            float e = ae_ease_out(ae_span(t, 0.34, 0.50));
+            alpha = e;
+            pos.y += 2.0 * (1.0 - e);
+        } else if (motion == 3) {
+#ifndef AE_ANIM_STILL
+            wipe = (26.0000 + 174.0000 * ae_ease_io(ae_span(t, 0.16, 0.52)) - rel.x) / 18.0000;
+#endif
+        } else if (motion == 4) {
+            alpha = t >= 0.13 ? 0.0 : 1.0;
+#ifndef AE_ANIM_STILL
+            wipe = (200.0000 - 174.0000 * ae_ease_in(ae_span(t, 0.0, 0.13)) - rel.x) / 18.0000;
+#endif
+        } else if (motion == 5) {
+#ifndef AE_ANIM_STILL
+            wipe = (30.0000 + 206.0000 * ae_ease_out(ae_span(t, 0.11, 0.40)) - rel.y) / 20.0000;
+#endif
+        } else if (motion == 6) {
+#ifndef AE_ANIM_STILL
+            alpha = (0.72 + 0.28 * sin(GameTime * 24000.0 / 20.0 * 4.1888)) * ae_span(t, 0.46, 0.62);
+#endif
+        }
+    } else {
+        col.rgb = vec3(1.0);
+        if (role < 62) {
+            pos.y += (AE_ROW[role - 56] - 120.0000) * (1.0 - ae_ease_io(ae_span(t, 0.0, 0.26)));
+        } else if (role < 68) {
+            pos.y += (120.0000 - AE_ROW[role - 62]) * (1.0 - ae_ease_io(ae_span(t, 0.02, 0.26)));
+        } else if (role == 68) {
+            float e = ae_ease_out(ae_span(t, 0.10, 0.26));
+            alpha = e;
+            pos.xy += sgn * (20.0000 * (0.4 * e - 0.4));
+        } else if (role == 69 || role == 70) {
+            float p = ae_span(t, 0.0, 0.28);
+            float s = p < 1.0 ? 0.18 * (1.0 - (2.0 * p - 1.0) * (2.0 * p - 1.0)) : 0.0;
+            pos.xy += sgn * ((role == 69 ? 16.0000 : 20.0000) * s);
+        } else {
+            float p = ae_span(t, 0.0, 0.50);
+            pos.xy += sgn * ((role == 71 ? 16.0000 : 20.0000) * 0.7 * ae_ease_out(p));
+            alpha = 1.0 - p;
+        }
+    }
+    col.a *= alpha;
+    return alpha <= 0.0;
+}
+// aetherion-anim:end
 
 void main() {
     vec3 pos = Position;
@@ -281,9 +429,12 @@ void main() {
     if (ProjMat[3][3] == 1.0 && ProjMat[2][3] == 0.0 && abs(pos.z) < 0.01 && aetherion_page(Color)) {
         pos.z += 1.0;
     }
+    float wipe;
+    drop = aetherion_anim(pos, col, wipe) || drop;
     gl_Position = drop ? vec4(2.0, 2.0, 2.0, 1.0) : ProjMat * ModelViewMat * vec4(pos, 1.0);
 
     vertexDistance = fog_distance(pos, FogShape);
     vertexColor = col * texelFetch(Sampler2, UV2 / 16, 0);
     texCoord0 = UV0;
+    aeWipe = wipe;
 }

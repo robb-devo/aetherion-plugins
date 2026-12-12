@@ -334,7 +334,10 @@ public class DevMenu {
             case CONFIRM -> DevHubs.confirm(inventory, sheet, spec);
             case STATUS -> DevHubs.status(inventory, sheet, player);
             case KITS -> DevHubs.kits(this, inventory, sheet);
-            case BOOSTER_LAB -> lab.draw(inventory, null);
+            case BOOSTER_LAB -> {
+                lab.draw(inventory, null);
+                DevBoosterLab.look(sheet);
+            }
             case SKILLS -> playerPages.drawSkills(inventory, sheet, player);
             case QUESTS -> playerPages.drawQuests(inventory, sheet, player, index);
             case UNLOCKS -> playerPages.drawUnlocks(inventory, sheet, player);

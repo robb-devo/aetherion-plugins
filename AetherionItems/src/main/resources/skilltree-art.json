@@ -1,984 +1,554 @@
 {
  "about": "Written by AetherionItems/tools/gen_skill_tree_art.py: change the look there, not here.",
+ "anim": {
+  "bloom": 68,
+  "from_emblem": 62,
+  "from_row": 56,
+  "motions": {
+   "in": 1,
+   "in_late": 2,
+   "out": 0,
+   "pulse": 6,
+   "wipe_down": 5,
+   "wipe_left": 4,
+   "wipe_right": 3
+  },
+  "pop_l": 70,
+  "pop_s": 69,
+  "reds": [
+   65,
+   66,
+   67,
+   68,
+   71,
+   73,
+   83,
+   86,
+   87,
+   89,
+   93,
+   99,
+   101,
+   102,
+   103,
+   105,
+   113,
+   114,
+   115,
+   116,
+   117,
+   119,
+   121,
+   131,
+   135,
+   136,
+   137
+  ],
+  "ring_l": 72,
+  "ring_s": 71,
+  "ticks": 24000,
+  "tint_colours": {
+   "amber": "#a8590a",
+   "art": "#ffffff",
+   "faded": "#9c8b6e",
+   "fresh": "#8e2b2b",
+   "icon_dormant": "#dcd0b8",
+   "ink": "#3b2a1a",
+   "ink_soft": "#7a5c38",
+   "pencil": "#b4a484"
+  },
+  "tint_slots": 8,
+  "tints": [
+   "art",
+   "ink",
+   "ink_soft",
+   "faded",
+   "pencil",
+   "amber",
+   "icon_dormant",
+   "fresh"
+  ]
+ },
  "colours": {
-  "amber": "#c26a11",
+  "amber": "#a8590b",
   "art": "#fffffe",
   "faded": "#9c8b6f",
-  "icon_dormant": "#e4d9c3",
+  "fresh": "#8e2b2a",
+  "icon_dormant": "#dcd0b9",
   "ink": "#3b2a1b",
   "ink_soft": "#7a5c39",
   "pencil": "#b4a485"
  },
  "font": "aetherion:skilltree",
  "glyphs": {
-  "chain.0.dim": {
-   "adv": 20,
-   "cp": 57604,
-   "dx": 16
+  "button.back": {
+   "adv": 21,
+   "cp": 57357,
+   "dx": -10
   },
-  "chain.0.lit": {
-   "adv": 20,
-   "cp": 57603,
-   "dx": 16
+  "button.reset": {
+   "adv": 21,
+   "cp": 57358,
+   "dx": -10
   },
-  "chain.1.dim": {
-   "adv": 20,
-   "cp": 57606,
-   "dx": 16
-  },
-  "chain.1.lit": {
-   "adv": 20,
-   "cp": 57605,
-   "dx": 16
-  },
-  "chain.2.dim": {
-   "adv": 20,
-   "cp": 57608,
-   "dx": 16
-  },
-  "chain.2.lit": {
-   "adv": 20,
-   "cp": 57607,
-   "dx": 16
-  },
-  "chain.4.dim": {
-   "adv": 20,
-   "cp": 57610,
-   "dx": 16
-  },
-  "chain.4.lit": {
-   "adv": 20,
-   "cp": 57609,
-   "dx": 16
-  },
-  "emblem.dormant": {
-   "adv": 41,
-   "cp": 57523,
-   "dx": -20
-  },
-  "emblem.locked": {
-   "adv": 41,
-   "cp": 57522,
-   "dx": -20
-  },
-  "emblem.maxed": {
-   "adv": 41,
-   "cp": 57529,
-   "dx": -20
-  },
-  "emblem.owned_1": {
-   "adv": 41,
-   "cp": 57527,
-   "dx": -20
-  },
-  "emblem.owned_2": {
-   "adv": 41,
-   "cp": 57528,
-   "dx": -20
-  },
-  "emblem.ready_0": {
-   "adv": 41,
-   "cp": 57524,
-   "dx": -20
-  },
-  "emblem.ready_1": {
-   "adv": 41,
-   "cp": 57525,
-   "dx": -20
-  },
-  "emblem.ready_2": {
-   "adv": 41,
-   "cp": 57526,
-   "dx": -20
-  },
-  "fill.0.1": {
-   "adv": 2,
-   "cp": 57542,
-   "dx": 0
-  },
-  "fill.0.16": {
-   "adv": 17,
-   "cp": 57538,
-   "dx": 0
-  },
-  "fill.0.2": {
-   "adv": 3,
-   "cp": 57541,
-   "dx": 0
-  },
-  "fill.0.32": {
-   "adv": 33,
-   "cp": 57537,
-   "dx": 0
-  },
-  "fill.0.4": {
-   "adv": 5,
-   "cp": 57540,
-   "dx": 0
-  },
-  "fill.0.64": {
-   "adv": 65,
-   "cp": 57536,
-   "dx": 0
-  },
-  "fill.0.8": {
-   "adv": 9,
-   "cp": 57539,
-   "dx": 0
-  },
-  "fill.1.1": {
-   "adv": 2,
-   "cp": 57554,
-   "dx": 0
-  },
-  "fill.1.16": {
-   "adv": 17,
-   "cp": 57550,
-   "dx": 0
-  },
-  "fill.1.2": {
-   "adv": 3,
-   "cp": 57553,
-   "dx": 0
-  },
-  "fill.1.32": {
-   "adv": 33,
-   "cp": 57549,
-   "dx": 0
-  },
-  "fill.1.4": {
-   "adv": 5,
-   "cp": 57552,
-   "dx": 0
-  },
-  "fill.1.64": {
-   "adv": 65,
-   "cp": 57548,
-   "dx": 0
-  },
-  "fill.1.8": {
-   "adv": 9,
-   "cp": 57551,
-   "dx": 0
-  },
-  "fill.2.1": {
-   "adv": 2,
-   "cp": 57566,
-   "dx": 0
-  },
-  "fill.2.16": {
-   "adv": 17,
-   "cp": 57562,
-   "dx": 0
-  },
-  "fill.2.2": {
-   "adv": 3,
-   "cp": 57565,
-   "dx": 0
-  },
-  "fill.2.32": {
-   "adv": 33,
-   "cp": 57561,
-   "dx": 0
-  },
-  "fill.2.4": {
-   "adv": 5,
-   "cp": 57564,
-   "dx": 0
-  },
-  "fill.2.64": {
-   "adv": 65,
-   "cp": 57560,
-   "dx": 0
-  },
-  "fill.2.8": {
-   "adv": 9,
-   "cp": 57563,
-   "dx": 0
-  },
-  "fill.3.1": {
-   "adv": 2,
-   "cp": 57578,
-   "dx": 0
-  },
-  "fill.3.16": {
-   "adv": 17,
-   "cp": 57574,
-   "dx": 0
-  },
-  "fill.3.2": {
-   "adv": 3,
-   "cp": 57577,
-   "dx": 0
-  },
-  "fill.3.32": {
-   "adv": 33,
-   "cp": 57573,
-   "dx": 0
-  },
-  "fill.3.4": {
-   "adv": 5,
-   "cp": 57576,
-   "dx": 0
-  },
-  "fill.3.64": {
-   "adv": 65,
-   "cp": 57572,
-   "dx": 0
-  },
-  "fill.3.8": {
-   "adv": 9,
-   "cp": 57575,
-   "dx": 0
-  },
-  "fill.4.1": {
-   "adv": 2,
-   "cp": 57590,
-   "dx": 0
-  },
-  "fill.4.16": {
-   "adv": 17,
-   "cp": 57586,
-   "dx": 0
-  },
-  "fill.4.2": {
-   "adv": 3,
-   "cp": 57589,
-   "dx": 0
-  },
-  "fill.4.32": {
-   "adv": 33,
-   "cp": 57585,
-   "dx": 0
-  },
-  "fill.4.4": {
-   "adv": 5,
-   "cp": 57588,
-   "dx": 0
-  },
-  "fill.4.64": {
-   "adv": 65,
-   "cp": 57584,
-   "dx": 0
-  },
-  "fill.4.8": {
-   "adv": 9,
-   "cp": 57587,
-   "dx": 0
-  },
-  "fill.5.1": {
-   "adv": 2,
-   "cp": 57602,
-   "dx": 0
-  },
-  "fill.5.16": {
-   "adv": 17,
-   "cp": 57598,
-   "dx": 0
-  },
-  "fill.5.2": {
-   "adv": 3,
-   "cp": 57601,
-   "dx": 0
-  },
-  "fill.5.32": {
-   "adv": 33,
-   "cp": 57597,
-   "dx": 0
-  },
-  "fill.5.4": {
-   "adv": 5,
-   "cp": 57600,
-   "dx": 0
-  },
-  "fill.5.64": {
-   "adv": 65,
-   "cp": 57596,
-   "dx": 0
-  },
-  "fill.5.8": {
-   "adv": 9,
-   "cp": 57599,
-   "dx": 0
-  },
-  "frame.0.circle.dormant": {
-   "adv": 33,
-   "cp": 57361,
-   "dx": -16
-  },
-  "frame.0.circle.locked": {
-   "adv": 33,
+  "button.reset_armed": {
+   "adv": 21,
    "cp": 57360,
-   "dx": -16
+   "dx": -10
   },
-  "frame.0.circle.maxed": {
-   "adv": 33,
-   "cp": 57367,
-   "dx": -16
+  "button.reset_off": {
+   "adv": 21,
+   "cp": 57359,
+   "dx": -10
   },
-  "frame.0.circle.owned_1": {
-   "adv": 33,
-   "cp": 57365,
-   "dx": -16
-  },
-  "frame.0.circle.owned_2": {
-   "adv": 33,
-   "cp": 57366,
-   "dx": -16
-  },
-  "frame.0.circle.ready_0": {
-   "adv": 33,
-   "cp": 57362,
-   "dx": -16
-  },
-  "frame.0.circle.ready_1": {
-   "adv": 33,
-   "cp": 57363,
-   "dx": -16
-  },
-  "frame.0.circle.ready_2": {
-   "adv": 33,
-   "cp": 57364,
-   "dx": -16
-  },
-  "frame.0.circle_end.dormant": {
-   "adv": 33,
-   "cp": 57377,
-   "dx": -16
-  },
-  "frame.0.circle_end.locked": {
-   "adv": 33,
-   "cp": 57376,
-   "dx": -16
-  },
-  "frame.0.circle_end.maxed": {
-   "adv": 33,
-   "cp": 57383,
-   "dx": -16
-  },
-  "frame.0.circle_end.owned_1": {
-   "adv": 33,
-   "cp": 57381,
-   "dx": -16
-  },
-  "frame.0.circle_end.owned_2": {
-   "adv": 33,
-   "cp": 57382,
-   "dx": -16
-  },
-  "frame.0.circle_end.ready_0": {
-   "adv": 33,
-   "cp": 57378,
-   "dx": -16
-  },
-  "frame.0.circle_end.ready_1": {
-   "adv": 33,
-   "cp": 57379,
-   "dx": -16
-  },
-  "frame.0.circle_end.ready_2": {
-   "adv": 33,
-   "cp": 57380,
-   "dx": -16
-  },
-  "frame.0.diamond.dormant": {
-   "adv": 33,
-   "cp": 57369,
-   "dx": -16
-  },
-  "frame.0.diamond.locked": {
-   "adv": 33,
-   "cp": 57368,
-   "dx": -16
-  },
-  "frame.0.diamond.maxed": {
-   "adv": 33,
-   "cp": 57375,
-   "dx": -16
-  },
-  "frame.0.diamond.owned_1": {
-   "adv": 33,
-   "cp": 57373,
-   "dx": -16
-  },
-  "frame.0.diamond.owned_2": {
-   "adv": 33,
-   "cp": 57374,
-   "dx": -16
-  },
-  "frame.0.diamond.ready_0": {
-   "adv": 33,
-   "cp": 57370,
-   "dx": -16
-  },
-  "frame.0.diamond.ready_1": {
-   "adv": 33,
-   "cp": 57371,
-   "dx": -16
-  },
-  "frame.0.diamond.ready_2": {
-   "adv": 33,
-   "cp": 57372,
-   "dx": -16
-  },
-  "frame.0.diamond_end.dormant": {
-   "adv": 33,
-   "cp": 57385,
-   "dx": -16
-  },
-  "frame.0.diamond_end.locked": {
-   "adv": 33,
-   "cp": 57384,
-   "dx": -16
-  },
-  "frame.0.diamond_end.maxed": {
+  "call.0.circle": {
    "adv": 33,
    "cp": 57391,
    "dx": -16
   },
-  "frame.0.diamond_end.owned_1": {
-   "adv": 33,
-   "cp": 57389,
-   "dx": -16
-  },
-  "frame.0.diamond_end.owned_2": {
-   "adv": 33,
-   "cp": 57390,
-   "dx": -16
-  },
-  "frame.0.diamond_end.ready_0": {
-   "adv": 33,
-   "cp": 57386,
-   "dx": -16
-  },
-  "frame.0.diamond_end.ready_1": {
-   "adv": 33,
-   "cp": 57387,
-   "dx": -16
-  },
-  "frame.0.diamond_end.ready_2": {
-   "adv": 33,
-   "cp": 57388,
-   "dx": -16
-  },
-  "frame.1.circle.dormant": {
-   "adv": 33,
-   "cp": 57401,
-   "dx": -16
-  },
-  "frame.1.circle.locked": {
-   "adv": 33,
-   "cp": 57400,
-   "dx": -16
-  },
-  "frame.1.circle.maxed": {
-   "adv": 33,
-   "cp": 57407,
-   "dx": -16
-  },
-  "frame.1.circle.owned_1": {
-   "adv": 33,
-   "cp": 57405,
-   "dx": -16
-  },
-  "frame.1.circle.owned_2": {
-   "adv": 33,
-   "cp": 57406,
-   "dx": -16
-  },
-  "frame.1.circle.ready_0": {
-   "adv": 33,
-   "cp": 57402,
-   "dx": -16
-  },
-  "frame.1.circle.ready_1": {
-   "adv": 33,
-   "cp": 57403,
-   "dx": -16
-  },
-  "frame.1.circle.ready_2": {
-   "adv": 33,
-   "cp": 57404,
-   "dx": -16
-  },
-  "frame.1.circle_end.dormant": {
-   "adv": 33,
-   "cp": 57417,
-   "dx": -16
-  },
-  "frame.1.circle_end.locked": {
-   "adv": 33,
-   "cp": 57416,
-   "dx": -16
-  },
-  "frame.1.circle_end.maxed": {
-   "adv": 33,
-   "cp": 57423,
-   "dx": -16
-  },
-  "frame.1.circle_end.owned_1": {
-   "adv": 33,
-   "cp": 57421,
-   "dx": -16
-  },
-  "frame.1.circle_end.owned_2": {
-   "adv": 33,
-   "cp": 57422,
-   "dx": -16
-  },
-  "frame.1.circle_end.ready_0": {
-   "adv": 33,
-   "cp": 57418,
-   "dx": -16
-  },
-  "frame.1.circle_end.ready_1": {
-   "adv": 33,
-   "cp": 57419,
-   "dx": -16
-  },
-  "frame.1.circle_end.ready_2": {
-   "adv": 33,
-   "cp": 57420,
-   "dx": -16
-  },
-  "frame.1.diamond.dormant": {
-   "adv": 33,
-   "cp": 57409,
-   "dx": -16
-  },
-  "frame.1.diamond.locked": {
-   "adv": 33,
-   "cp": 57408,
-   "dx": -16
-  },
-  "frame.1.diamond.maxed": {
-   "adv": 33,
-   "cp": 57415,
-   "dx": -16
-  },
-  "frame.1.diamond.owned_1": {
-   "adv": 33,
-   "cp": 57413,
-   "dx": -16
-  },
-  "frame.1.diamond.owned_2": {
-   "adv": 33,
-   "cp": 57414,
-   "dx": -16
-  },
-  "frame.1.diamond.ready_0": {
-   "adv": 33,
-   "cp": 57410,
-   "dx": -16
-  },
-  "frame.1.diamond.ready_1": {
-   "adv": 33,
-   "cp": 57411,
-   "dx": -16
-  },
-  "frame.1.diamond.ready_2": {
-   "adv": 33,
-   "cp": 57412,
-   "dx": -16
-  },
-  "frame.1.diamond_end.dormant": {
-   "adv": 33,
-   "cp": 57425,
-   "dx": -16
-  },
-  "frame.1.diamond_end.locked": {
-   "adv": 33,
-   "cp": 57424,
-   "dx": -16
-  },
-  "frame.1.diamond_end.maxed": {
-   "adv": 33,
-   "cp": 57431,
-   "dx": -16
-  },
-  "frame.1.diamond_end.owned_1": {
-   "adv": 33,
-   "cp": 57429,
-   "dx": -16
-  },
-  "frame.1.diamond_end.owned_2": {
-   "adv": 33,
-   "cp": 57430,
-   "dx": -16
-  },
-  "frame.1.diamond_end.ready_0": {
-   "adv": 33,
-   "cp": 57426,
-   "dx": -16
-  },
-  "frame.1.diamond_end.ready_1": {
-   "adv": 33,
-   "cp": 57427,
-   "dx": -16
-  },
-  "frame.1.diamond_end.ready_2": {
-   "adv": 33,
-   "cp": 57428,
-   "dx": -16
-  },
-  "frame.2.circle.dormant": {
-   "adv": 33,
-   "cp": 57441,
-   "dx": -16
-  },
-  "frame.2.circle.locked": {
-   "adv": 33,
-   "cp": 57440,
-   "dx": -16
-  },
-  "frame.2.circle.maxed": {
-   "adv": 33,
-   "cp": 57447,
-   "dx": -16
-  },
-  "frame.2.circle.owned_1": {
-   "adv": 33,
-   "cp": 57445,
-   "dx": -16
-  },
-  "frame.2.circle.owned_2": {
-   "adv": 33,
-   "cp": 57446,
-   "dx": -16
-  },
-  "frame.2.circle.ready_0": {
-   "adv": 33,
-   "cp": 57442,
-   "dx": -16
-  },
-  "frame.2.circle.ready_1": {
-   "adv": 33,
-   "cp": 57443,
-   "dx": -16
-  },
-  "frame.2.circle.ready_2": {
-   "adv": 33,
-   "cp": 57444,
-   "dx": -16
-  },
-  "frame.2.circle_end.dormant": {
-   "adv": 33,
-   "cp": 57457,
-   "dx": -16
-  },
-  "frame.2.circle_end.locked": {
-   "adv": 33,
-   "cp": 57456,
-   "dx": -16
-  },
-  "frame.2.circle_end.maxed": {
-   "adv": 33,
-   "cp": 57463,
-   "dx": -16
-  },
-  "frame.2.circle_end.owned_1": {
-   "adv": 33,
-   "cp": 57461,
-   "dx": -16
-  },
-  "frame.2.circle_end.owned_2": {
-   "adv": 33,
-   "cp": 57462,
-   "dx": -16
-  },
-  "frame.2.circle_end.ready_0": {
-   "adv": 33,
-   "cp": 57458,
-   "dx": -16
-  },
-  "frame.2.circle_end.ready_1": {
-   "adv": 33,
-   "cp": 57459,
-   "dx": -16
-  },
-  "frame.2.circle_end.ready_2": {
-   "adv": 33,
-   "cp": 57460,
-   "dx": -16
-  },
-  "frame.2.diamond.dormant": {
-   "adv": 33,
-   "cp": 57449,
-   "dx": -16
-  },
-  "frame.2.diamond.locked": {
-   "adv": 33,
-   "cp": 57448,
-   "dx": -16
-  },
-  "frame.2.diamond.maxed": {
-   "adv": 33,
-   "cp": 57455,
-   "dx": -16
-  },
-  "frame.2.diamond.owned_1": {
-   "adv": 33,
-   "cp": 57453,
-   "dx": -16
-  },
-  "frame.2.diamond.owned_2": {
-   "adv": 33,
-   "cp": 57454,
-   "dx": -16
-  },
-  "frame.2.diamond.ready_0": {
-   "adv": 33,
-   "cp": 57450,
-   "dx": -16
-  },
-  "frame.2.diamond.ready_1": {
-   "adv": 33,
-   "cp": 57451,
-   "dx": -16
-  },
-  "frame.2.diamond.ready_2": {
-   "adv": 33,
-   "cp": 57452,
-   "dx": -16
-  },
-  "frame.2.diamond_end.dormant": {
-   "adv": 33,
-   "cp": 57465,
-   "dx": -16
-  },
-  "frame.2.diamond_end.locked": {
-   "adv": 33,
-   "cp": 57464,
-   "dx": -16
-  },
-  "frame.2.diamond_end.maxed": {
-   "adv": 33,
-   "cp": 57471,
-   "dx": -16
-  },
-  "frame.2.diamond_end.owned_1": {
-   "adv": 33,
-   "cp": 57469,
-   "dx": -16
-  },
-  "frame.2.diamond_end.owned_2": {
-   "adv": 33,
-   "cp": 57470,
-   "dx": -16
-  },
-  "frame.2.diamond_end.ready_0": {
-   "adv": 33,
-   "cp": 57466,
-   "dx": -16
-  },
-  "frame.2.diamond_end.ready_1": {
-   "adv": 33,
-   "cp": 57467,
-   "dx": -16
-  },
-  "frame.2.diamond_end.ready_2": {
-   "adv": 33,
-   "cp": 57468,
-   "dx": -16
-  },
-  "frame.3.circle.dormant": {
-   "adv": 33,
-   "cp": 57481,
-   "dx": -16
-  },
-  "frame.3.circle.locked": {
-   "adv": 33,
-   "cp": 57480,
-   "dx": -16
-  },
-  "frame.3.circle.maxed": {
-   "adv": 33,
-   "cp": 57487,
-   "dx": -16
-  },
-  "frame.3.circle.owned_1": {
-   "adv": 33,
-   "cp": 57485,
-   "dx": -16
-  },
-  "frame.3.circle.owned_2": {
-   "adv": 33,
-   "cp": 57486,
-   "dx": -16
-  },
-  "frame.3.circle.ready_0": {
-   "adv": 33,
-   "cp": 57482,
-   "dx": -16
-  },
-  "frame.3.circle.ready_1": {
-   "adv": 33,
-   "cp": 57483,
-   "dx": -16
-  },
-  "frame.3.circle.ready_2": {
-   "adv": 33,
-   "cp": 57484,
-   "dx": -16
-  },
-  "frame.3.circle_end.dormant": {
-   "adv": 33,
-   "cp": 57497,
-   "dx": -16
-  },
-  "frame.3.circle_end.locked": {
-   "adv": 33,
-   "cp": 57496,
-   "dx": -16
-  },
-  "frame.3.circle_end.maxed": {
-   "adv": 33,
-   "cp": 57503,
-   "dx": -16
-  },
-  "frame.3.circle_end.owned_1": {
-   "adv": 33,
-   "cp": 57501,
-   "dx": -16
-  },
-  "frame.3.circle_end.owned_2": {
-   "adv": 33,
-   "cp": 57502,
-   "dx": -16
-  },
-  "frame.3.circle_end.ready_0": {
-   "adv": 33,
-   "cp": 57498,
-   "dx": -16
-  },
-  "frame.3.circle_end.ready_1": {
-   "adv": 33,
-   "cp": 57499,
-   "dx": -16
-  },
-  "frame.3.circle_end.ready_2": {
-   "adv": 33,
-   "cp": 57500,
-   "dx": -16
-  },
-  "frame.3.diamond.dormant": {
-   "adv": 33,
-   "cp": 57489,
-   "dx": -16
-  },
-  "frame.3.diamond.locked": {
-   "adv": 33,
-   "cp": 57488,
-   "dx": -16
-  },
-  "frame.3.diamond.maxed": {
-   "adv": 33,
-   "cp": 57495,
-   "dx": -16
-  },
-  "frame.3.diamond.owned_1": {
-   "adv": 33,
-   "cp": 57493,
-   "dx": -16
-  },
-  "frame.3.diamond.owned_2": {
-   "adv": 33,
-   "cp": 57494,
-   "dx": -16
-  },
-  "frame.3.diamond.ready_0": {
-   "adv": 33,
-   "cp": 57490,
-   "dx": -16
-  },
-  "frame.3.diamond.ready_1": {
-   "adv": 33,
-   "cp": 57491,
-   "dx": -16
-  },
-  "frame.3.diamond.ready_2": {
-   "adv": 33,
-   "cp": 57492,
-   "dx": -16
-  },
-  "frame.3.diamond_end.dormant": {
-   "adv": 33,
-   "cp": 57505,
-   "dx": -16
-  },
-  "frame.3.diamond_end.locked": {
-   "adv": 33,
-   "cp": 57504,
-   "dx": -16
-  },
-  "frame.3.diamond_end.maxed": {
-   "adv": 33,
-   "cp": 57511,
-   "dx": -16
-  },
-  "frame.3.diamond_end.owned_1": {
-   "adv": 33,
-   "cp": 57509,
-   "dx": -16
-  },
-  "frame.3.diamond_end.owned_2": {
-   "adv": 33,
-   "cp": 57510,
-   "dx": -16
-  },
-  "frame.3.diamond_end.ready_0": {
-   "adv": 33,
-   "cp": 57506,
-   "dx": -16
-  },
-  "frame.3.diamond_end.ready_1": {
-   "adv": 33,
-   "cp": 57507,
-   "dx": -16
-  },
-  "frame.3.diamond_end.ready_2": {
-   "adv": 33,
-   "cp": 57508,
-   "dx": -16
-  },
-  "haze.0.circle": {
-   "adv": 33,
-   "cp": 57392,
-   "dx": -16
-  },
-  "haze.0.diamond": {
+  "call.0.circle_end": {
    "adv": 33,
    "cp": 57393,
    "dx": -16
   },
-  "haze.1.circle": {
+  "call.0.hex": {
    "adv": 33,
-   "cp": 57432,
+   "cp": 57392,
    "dx": -16
   },
-  "haze.1.diamond": {
+  "call.0.hex_end": {
+   "adv": 33,
+   "cp": 57394,
+   "dx": -16
+  },
+  "call.1.circle": {
+   "adv": 33,
+   "cp": 57431,
+   "dx": -16
+  },
+  "call.1.circle_end": {
    "adv": 33,
    "cp": 57433,
    "dx": -16
   },
-  "haze.2.circle": {
+  "call.1.hex": {
    "adv": 33,
-   "cp": 57472,
+   "cp": 57432,
    "dx": -16
   },
-  "haze.2.diamond": {
+  "call.1.hex_end": {
+   "adv": 33,
+   "cp": 57434,
+   "dx": -16
+  },
+  "call.2.circle": {
+   "adv": 33,
+   "cp": 57471,
+   "dx": -16
+  },
+  "call.2.circle_end": {
    "adv": 33,
    "cp": 57473,
    "dx": -16
   },
-  "haze.3.circle": {
+  "call.2.hex": {
+   "adv": 33,
+   "cp": 57472,
+   "dx": -16
+  },
+  "call.2.hex_end": {
+   "adv": 33,
+   "cp": 57474,
+   "dx": -16
+  },
+  "call.3.circle": {
+   "adv": 33,
+   "cp": 57511,
+   "dx": -16
+  },
+  "call.3.circle_end": {
+   "adv": 33,
+   "cp": 57513,
+   "dx": -16
+  },
+  "call.3.hex": {
    "adv": 33,
    "cp": 57512,
    "dx": -16
   },
-  "haze.3.diamond": {
+  "call.3.hex_end": {
    "adv": 33,
-   "cp": 57513,
+   "cp": 57514,
+   "dx": -16
+  },
+  "call.emblem": {
+   "adv": 41,
+   "cp": 57531,
+   "dx": -20
+  },
+  "emblem.dormant": {
+   "adv": 41,
+   "cp": 57524,
+   "dx": -20
+  },
+  "emblem.locked": {
+   "adv": 41,
+   "cp": 57523,
+   "dx": -20
+  },
+  "emblem.rank_0": {
+   "adv": 41,
+   "cp": 57525,
+   "dx": -20
+  },
+  "emblem.rank_1": {
+   "adv": 41,
+   "cp": 57526,
+   "dx": -20
+  },
+  "emblem.rank_2": {
+   "adv": 41,
+   "cp": 57527,
+   "dx": -20
+  },
+  "emblem.rank_3": {
+   "adv": 41,
+   "cp": 57528,
+   "dx": -20
+  },
+  "fill.0.1": {
+   "adv": 2,
+   "cp": 57544,
+   "dx": 0
+  },
+  "fill.0.16": {
+   "adv": 17,
+   "cp": 57540,
+   "dx": 0
+  },
+  "fill.0.2": {
+   "adv": 3,
+   "cp": 57543,
+   "dx": 0
+  },
+  "fill.0.32": {
+   "adv": 33,
+   "cp": 57539,
+   "dx": 0
+  },
+  "fill.0.4": {
+   "adv": 5,
+   "cp": 57542,
+   "dx": 0
+  },
+  "fill.0.64": {
+   "adv": 65,
+   "cp": 57538,
+   "dx": 0
+  },
+  "fill.0.8": {
+   "adv": 9,
+   "cp": 57541,
+   "dx": 0
+  },
+  "fill.1.1": {
+   "adv": 2,
+   "cp": 57557,
+   "dx": 0
+  },
+  "fill.1.16": {
+   "adv": 17,
+   "cp": 57553,
+   "dx": 0
+  },
+  "fill.1.2": {
+   "adv": 3,
+   "cp": 57556,
+   "dx": 0
+  },
+  "fill.1.32": {
+   "adv": 33,
+   "cp": 57552,
+   "dx": 0
+  },
+  "fill.1.4": {
+   "adv": 5,
+   "cp": 57555,
+   "dx": 0
+  },
+  "fill.1.64": {
+   "adv": 65,
+   "cp": 57551,
+   "dx": 0
+  },
+  "fill.1.8": {
+   "adv": 9,
+   "cp": 57554,
+   "dx": 0
+  },
+  "fill.2.1": {
+   "adv": 2,
+   "cp": 57570,
+   "dx": 0
+  },
+  "fill.2.16": {
+   "adv": 17,
+   "cp": 57566,
+   "dx": 0
+  },
+  "fill.2.2": {
+   "adv": 3,
+   "cp": 57569,
+   "dx": 0
+  },
+  "fill.2.32": {
+   "adv": 33,
+   "cp": 57565,
+   "dx": 0
+  },
+  "fill.2.4": {
+   "adv": 5,
+   "cp": 57568,
+   "dx": 0
+  },
+  "fill.2.64": {
+   "adv": 65,
+   "cp": 57564,
+   "dx": 0
+  },
+  "fill.2.8": {
+   "adv": 9,
+   "cp": 57567,
+   "dx": 0
+  },
+  "fill.3.1": {
+   "adv": 2,
+   "cp": 57583,
+   "dx": 0
+  },
+  "fill.3.16": {
+   "adv": 17,
+   "cp": 57579,
+   "dx": 0
+  },
+  "fill.3.2": {
+   "adv": 3,
+   "cp": 57582,
+   "dx": 0
+  },
+  "fill.3.32": {
+   "adv": 33,
+   "cp": 57578,
+   "dx": 0
+  },
+  "fill.3.4": {
+   "adv": 5,
+   "cp": 57581,
+   "dx": 0
+  },
+  "fill.3.64": {
+   "adv": 65,
+   "cp": 57577,
+   "dx": 0
+  },
+  "fill.3.8": {
+   "adv": 9,
+   "cp": 57580,
+   "dx": 0
+  },
+  "fill.4.1": {
+   "adv": 2,
+   "cp": 57596,
+   "dx": 0
+  },
+  "fill.4.16": {
+   "adv": 17,
+   "cp": 57592,
+   "dx": 0
+  },
+  "fill.4.2": {
+   "adv": 3,
+   "cp": 57595,
+   "dx": 0
+  },
+  "fill.4.32": {
+   "adv": 33,
+   "cp": 57591,
+   "dx": 0
+  },
+  "fill.4.4": {
+   "adv": 5,
+   "cp": 57594,
+   "dx": 0
+  },
+  "fill.4.64": {
+   "adv": 65,
+   "cp": 57590,
+   "dx": 0
+  },
+  "fill.4.8": {
+   "adv": 9,
+   "cp": 57593,
+   "dx": 0
+  },
+  "fill.5.1": {
+   "adv": 2,
+   "cp": 57609,
+   "dx": 0
+  },
+  "fill.5.16": {
+   "adv": 17,
+   "cp": 57605,
+   "dx": 0
+  },
+  "fill.5.2": {
+   "adv": 3,
+   "cp": 57608,
+   "dx": 0
+  },
+  "fill.5.32": {
+   "adv": 33,
+   "cp": 57604,
+   "dx": 0
+  },
+  "fill.5.4": {
+   "adv": 5,
+   "cp": 57607,
+   "dx": 0
+  },
+  "fill.5.64": {
+   "adv": 65,
+   "cp": 57603,
+   "dx": 0
+  },
+  "fill.5.8": {
+   "adv": 9,
+   "cp": 57606,
+   "dx": 0
+  },
+  "halo.0.circle": {
+   "adv": 33,
+   "cp": 57385,
+   "dx": -16
+  },
+  "halo.0.circle_end": {
+   "adv": 33,
+   "cp": 57387,
+   "dx": -16
+  },
+  "halo.0.hex": {
+   "adv": 33,
+   "cp": 57386,
+   "dx": -16
+  },
+  "halo.0.hex_end": {
+   "adv": 33,
+   "cp": 57388,
+   "dx": -16
+  },
+  "halo.1.circle": {
+   "adv": 33,
+   "cp": 57425,
+   "dx": -16
+  },
+  "halo.1.circle_end": {
+   "adv": 33,
+   "cp": 57427,
+   "dx": -16
+  },
+  "halo.1.hex": {
+   "adv": 33,
+   "cp": 57426,
+   "dx": -16
+  },
+  "halo.1.hex_end": {
+   "adv": 33,
+   "cp": 57428,
+   "dx": -16
+  },
+  "halo.2.circle": {
+   "adv": 33,
+   "cp": 57465,
+   "dx": -16
+  },
+  "halo.2.circle_end": {
+   "adv": 33,
+   "cp": 57467,
+   "dx": -16
+  },
+  "halo.2.hex": {
+   "adv": 33,
+   "cp": 57466,
+   "dx": -16
+  },
+  "halo.2.hex_end": {
+   "adv": 33,
+   "cp": 57468,
+   "dx": -16
+  },
+  "halo.3.circle": {
+   "adv": 33,
+   "cp": 57505,
+   "dx": -16
+  },
+  "halo.3.circle_end": {
+   "adv": 33,
+   "cp": 57507,
+   "dx": -16
+  },
+  "halo.3.hex": {
+   "adv": 33,
+   "cp": 57506,
+   "dx": -16
+  },
+  "halo.3.hex_end": {
+   "adv": 33,
+   "cp": 57508,
+   "dx": -16
+  },
+  "halo.emblem": {
+   "adv": 41,
+   "cp": 57529,
+   "dx": -20
+  },
+  "haze.0.circle": {
+   "adv": 33,
+   "cp": 57389,
+   "dx": -16
+  },
+  "haze.0.hex": {
+   "adv": 33,
+   "cp": 57390,
+   "dx": -16
+  },
+  "haze.1.circle": {
+   "adv": 33,
+   "cp": 57429,
+   "dx": -16
+  },
+  "haze.1.hex": {
+   "adv": 33,
+   "cp": 57430,
+   "dx": -16
+  },
+  "haze.2.circle": {
+   "adv": 33,
+   "cp": 57469,
+   "dx": -16
+  },
+  "haze.2.hex": {
+   "adv": 33,
+   "cp": 57470,
+   "dx": -16
+  },
+  "haze.3.circle": {
+   "adv": 33,
+   "cp": 57509,
+   "dx": -16
+  },
+  "haze.3.hex": {
+   "adv": 33,
+   "cp": 57510,
    "dx": -16
   },
   "haze.emblem": {
@@ -988,919 +558,1414 @@
   },
   "icon.combat_attack_spread": {
    "adv": 16,
-   "cp": 57639,
+   "cp": 57638,
    "dx": -8
   },
   "icon.combat_boss_damage": {
    "adv": 17,
-   "cp": 57641,
+   "cp": 57640,
    "dx": -8
   },
   "icon.combat_crit_chance": {
    "adv": 16,
-   "cp": 57630,
+   "cp": 57629,
    "dx": -8
   },
   "icon.combat_crit_damage": {
    "adv": 15,
-   "cp": 57631,
+   "cp": 57630,
    "dx": -8
   },
   "icon.combat_damage": {
    "adv": 17,
-   "cp": 57629,
+   "cp": 57628,
    "dx": -8
   },
   "icon.combat_defense": {
    "adv": 16,
-   "cp": 57634,
+   "cp": 57633,
    "dx": -8
   },
   "icon.combat_dodge_recharge": {
    "adv": 16,
-   "cp": 57638,
+   "cp": 57637,
    "dx": -8
   },
   "icon.combat_double_loot": {
    "adv": 17,
-   "cp": 57644,
+   "cp": 57643,
    "dx": -8
   },
   "icon.combat_double_strike": {
    "adv": 17,
-   "cp": 57632,
+   "cp": 57631,
    "dx": -8
   },
   "icon.combat_health": {
    "adv": 15,
-   "cp": 57633,
+   "cp": 57632,
    "dx": -8
   },
   "icon.combat_lifesteal": {
    "adv": 12,
-   "cp": 57642,
+   "cp": 57641,
    "dx": -8
   },
   "icon.combat_longer_dodge": {
-   "adv": 33,
-   "cp": 57628,
-   "dx": -16
+   "adv": 17,
+   "cp": 57627,
+   "dx": -8
   },
   "icon.combat_no_cooldown": {
    "adv": 16,
-   "cp": 57640,
+   "cp": 57639,
    "dx": -8
   },
   "icon.combat_recharge": {
    "adv": 16,
-   "cp": 57637,
+   "cp": 57636,
    "dx": -8
   },
   "icon.combat_regen": {
    "adv": 16,
-   "cp": 57635,
+   "cp": 57634,
    "dx": -8
   },
   "icon.combat_second_chance": {
    "adv": 16,
-   "cp": 57636,
+   "cp": 57635,
    "dx": -8
   },
   "icon.combat_spirit_essence": {
    "adv": 14,
-   "cp": 57643,
+   "cp": 57642,
    "dx": -8
   },
   "icon.dungeon_boss_loot": {
    "adv": 14,
-   "cp": 57712,
+   "cp": 57711,
    "dx": -8
   },
   "icon.dungeon_boss_slayer": {
    "adv": 17,
-   "cp": 57699,
+   "cp": 57698,
    "dx": -8
   },
   "icon.dungeon_chest_sight": {
-   "adv": 25,
-   "cp": 57696,
-   "dx": -16
+   "adv": 13,
+   "cp": 57695,
+   "dx": -8
   },
   "icon.dungeon_crit_chance": {
    "adv": 16,
-   "cp": 57698,
+   "cp": 57697,
    "dx": -8
   },
   "icon.dungeon_damage": {
    "adv": 17,
-   "cp": 57697,
+   "cp": 57696,
    "dx": -8
   },
   "icon.dungeon_defense": {
    "adv": 16,
-   "cp": 57702,
+   "cp": 57701,
    "dx": -8
   },
   "icon.dungeon_double_chest": {
    "adv": 16,
-   "cp": 57708,
+   "cp": 57707,
    "dx": -8
   },
   "icon.dungeon_extra_loot": {
    "adv": 14,
-   "cp": 57705,
+   "cp": 57704,
    "dx": -8
   },
   "icon.dungeon_finisher": {
    "adv": 15,
-   "cp": 57700,
+   "cp": 57699,
    "dx": -8
   },
   "icon.dungeon_gear_xp": {
    "adv": 16,
-   "cp": 57707,
+   "cp": 57706,
    "dx": -8
   },
   "icon.dungeon_health": {
    "adv": 15,
-   "cp": 57701,
+   "cp": 57700,
    "dx": -8
   },
   "icon.dungeon_lifesteal": {
    "adv": 12,
-   "cp": 57711,
+   "cp": 57710,
    "dx": -8
   },
   "icon.dungeon_rare_finds": {
    "adv": 15,
-   "cp": 57706,
+   "cp": 57705,
    "dx": -8
   },
   "icon.dungeon_recharge": {
    "adv": 16,
-   "cp": 57710,
+   "cp": 57709,
    "dx": -8
   },
   "icon.dungeon_regen": {
    "adv": 16,
-   "cp": 57703,
+   "cp": 57702,
    "dx": -8
   },
   "icon.dungeon_thorns": {
    "adv": 16,
-   "cp": 57704,
+   "cp": 57703,
    "dx": -8
   },
   "icon.dungeon_xp": {
    "adv": 15,
-   "cp": 57709,
+   "cp": 57708,
    "dx": -8
   },
   "icon.farming_compact": {
    "adv": 17,
-   "cp": 57674,
+   "cp": 57673,
    "dx": -8
   },
   "icon.farming_double_crops": {
-   "adv": 29,
-   "cp": 57662,
-   "dx": -16
+   "adv": 15,
+   "cp": 57661,
+   "dx": -8
   },
   "icon.farming_fortune": {
    "adv": 17,
-   "cp": 57667,
+   "cp": 57666,
    "dx": -8
   },
   "icon.farming_fortune_high": {
    "adv": 17,
-   "cp": 57669,
+   "cp": 57668,
    "dx": -8
   },
   "icon.farming_golden_hour": {
    "adv": 14,
-   "cp": 57677,
+   "cp": 57676,
    "dx": -8
   },
   "icon.farming_harvest": {
    "adv": 17,
-   "cp": 57663,
+   "cp": 57662,
    "dx": -8
   },
   "icon.farming_harvest_burst": {
    "adv": 16,
-   "cp": 57665,
+   "cp": 57664,
    "dx": -8
   },
   "icon.farming_harvest_high": {
    "adv": 15,
-   "cp": 57668,
+   "cp": 57667,
    "dx": -8
   },
   "icon.farming_heavier_prize": {
    "adv": 15,
-   "cp": 57673,
+   "cp": 57672,
    "dx": -8
   },
   "icon.farming_instant_regrowth": {
    "adv": 15,
-   "cp": 57666,
+   "cp": 57665,
    "dx": -8
   },
   "icon.farming_isle_harvest": {
    "adv": 15,
-   "cp": 57678,
+   "cp": 57677,
    "dx": -8
   },
   "icon.farming_longer_shine": {
    "adv": 15,
-   "cp": 57671,
+   "cp": 57670,
    "dx": -8
   },
   "icon.farming_more_prize": {
    "adv": 16,
-   "cp": 57672,
+   "cp": 57671,
    "dx": -8
   },
   "icon.farming_order_pay": {
    "adv": 17,
-   "cp": 57676,
+   "cp": 57675,
    "dx": -8
   },
   "icon.farming_regrowth": {
    "adv": 16,
-   "cp": 57664,
+   "cp": 57663,
    "dx": -8
   },
   "icon.farming_triple_crops": {
    "adv": 14,
-   "cp": 57670,
+   "cp": 57669,
    "dx": -8
   },
   "icon.farming_xp": {
    "adv": 15,
-   "cp": 57675,
+   "cp": 57674,
    "dx": -8
   },
   "icon.fishing_burst": {
    "adv": 16,
-   "cp": 57686,
+   "cp": 57685,
    "dx": -8
   },
   "icon.fishing_catch": {
    "adv": 16,
-   "cp": 57680,
+   "cp": 57679,
    "dx": -8
   },
   "icon.fishing_catch_high": {
    "adv": 16,
-   "cp": 57682,
+   "cp": 57681,
    "dx": -8
   },
   "icon.fishing_compact": {
    "adv": 17,
-   "cp": 57693,
+   "cp": 57692,
    "dx": -8
   },
   "icon.fishing_double_catch": {
    "adv": 16,
-   "cp": 57683,
+   "cp": 57682,
    "dx": -8
   },
   "icon.fishing_easier_reeling": {
    "adv": 16,
-   "cp": 57684,
+   "cp": 57683,
    "dx": -8
   },
   "icon.fishing_easy_catch": {
    "adv": 17,
-   "cp": 57687,
+   "cp": 57686,
    "dx": -8
   },
   "icon.fishing_faster_bites": {
-   "adv": 31,
-   "cp": 57679,
-   "dx": -16
+   "adv": 16,
+   "cp": 57678,
+   "dx": -8
   },
   "icon.fishing_heavier": {
    "adv": 17,
-   "cp": 57689,
+   "cp": 57688,
    "dx": -8
   },
   "icon.fishing_isle_catch": {
    "adv": 16,
-   "cp": 57695,
+   "cp": 57694,
    "dx": -8
   },
   "icon.fishing_legendary_bites": {
    "adv": 16,
-   "cp": 57691,
+   "cp": 57690,
    "dx": -8
   },
   "icon.fishing_rare_bites": {
    "adv": 16,
-   "cp": 57690,
+   "cp": 57689,
    "dx": -8
   },
   "icon.fishing_shoal_sight": {
    "adv": 16,
-   "cp": 57688,
+   "cp": 57687,
    "dx": -8
   },
   "icon.fishing_speed": {
    "adv": 16,
-   "cp": 57681,
+   "cp": 57680,
    "dx": -8
   },
   "icon.fishing_streak_saver": {
    "adv": 15,
-   "cp": 57685,
+   "cp": 57684,
    "dx": -8
   },
   "icon.fishing_trophy_pay": {
    "adv": 12,
-   "cp": 57694,
+   "cp": 57693,
    "dx": -8
   },
   "icon.fishing_xp": {
    "adv": 15,
-   "cp": 57692,
+   "cp": 57691,
    "dx": -8
   },
   "icon.foraging_board_pay": {
    "adv": 17,
-   "cp": 57659,
+   "cp": 57658,
    "dx": -8
   },
   "icon.foraging_chop_burst": {
    "adv": 16,
-   "cp": 57648,
+   "cp": 57647,
    "dx": -8
   },
   "icon.foraging_compact": {
    "adv": 17,
-   "cp": 57661,
+   "cp": 57660,
    "dx": -8
   },
   "icon.foraging_crown_finds": {
    "adv": 15,
-   "cp": 57651,
-   "dx": -8
-  },
-  "icon.foraging_double_chop": {
-   "adv": 29,
-   "cp": 57645,
-   "dx": -16
-  },
-  "icon.foraging_double_jump": {
-   "adv": 15,
-   "cp": 57654,
-   "dx": -8
-  },
-  "icon.foraging_fortune": {
-   "adv": 16,
    "cp": 57650,
    "dx": -8
   },
-  "icon.foraging_fortune_high": {
+  "icon.foraging_double_chop": {
    "adv": 15,
-   "cp": 57652,
+   "cp": 57644,
    "dx": -8
   },
-  "icon.foraging_gold_spot": {
-   "adv": 15,
-   "cp": 57646,
-   "dx": -8
-  },
-  "icon.foraging_heartwood": {
+  "icon.foraging_double_jump": {
    "adv": 15,
    "cp": 57653,
    "dx": -8
   },
+  "icon.foraging_fortune": {
+   "adv": 16,
+   "cp": 57649,
+   "dx": -8
+  },
+  "icon.foraging_fortune_high": {
+   "adv": 15,
+   "cp": 57651,
+   "dx": -8
+  },
+  "icon.foraging_gold_spot": {
+   "adv": 15,
+   "cp": 57645,
+   "dx": -8
+  },
+  "icon.foraging_heartwood": {
+   "adv": 15,
+   "cp": 57652,
+   "dx": -8
+  },
   "icon.foraging_higher_jump": {
    "adv": 17,
-   "cp": 57655,
+   "cp": 57654,
    "dx": -8
   },
   "icon.foraging_more_gold": {
    "adv": 15,
-   "cp": 57647,
+   "cp": 57646,
    "dx": -8
   },
   "icon.foraging_more_wood": {
    "adv": 16,
-   "cp": 57660,
+   "cp": 57659,
    "dx": -8
   },
   "icon.foraging_one_hit": {
    "adv": 15,
-   "cp": 57649,
+   "cp": 57648,
    "dx": -8
   },
   "icon.foraging_speed": {
    "adv": 15,
-   "cp": 57656,
+   "cp": 57655,
    "dx": -8
   },
   "icon.foraging_triple_jump": {
    "adv": 15,
-   "cp": 57657,
+   "cp": 57656,
    "dx": -8
   },
   "icon.foraging_xp": {
    "adv": 15,
-   "cp": 57658,
+   "cp": 57657,
    "dx": -8
   },
   "icon.mining_burst": {
    "adv": 16,
-   "cp": 57614,
+   "cp": 57613,
    "dx": -8
   },
   "icon.mining_cave_power": {
    "adv": 12,
-   "cp": 57626,
+   "cp": 57625,
    "dx": -8
   },
   "icon.mining_compact": {
    "adv": 17,
-   "cp": 57622,
+   "cp": 57621,
    "dx": -8
   },
   "icon.mining_contract_pay": {
    "adv": 12,
-   "cp": 57625,
+   "cp": 57624,
    "dx": -8
   },
   "icon.mining_crystal_finds": {
    "adv": 15,
-   "cp": 57621,
+   "cp": 57620,
    "dx": -8
   },
   "icon.mining_deep_fortune": {
    "adv": 15,
-   "cp": 57627,
+   "cp": 57626,
    "dx": -8
   },
   "icon.mining_double_ore": {
    "adv": 17,
-   "cp": 57619,
+   "cp": 57618,
    "dx": -8
   },
   "icon.mining_faster": {
-   "adv": 31,
-   "cp": 57611,
-   "dx": -16
+   "adv": 16,
+   "cp": 57610,
+   "dx": -8
   },
   "icon.mining_fortune": {
    "adv": 17,
-   "cp": 57616,
+   "cp": 57615,
    "dx": -8
   },
   "icon.mining_fortune_high": {
    "adv": 17,
-   "cp": 57618,
+   "cp": 57617,
    "dx": -8
   },
   "icon.mining_heavy_crystals": {
    "adv": 16,
-   "cp": 57623,
+   "cp": 57622,
    "dx": -8
   },
   "icon.mining_ore_sight": {
    "adv": 16,
-   "cp": 57620,
+   "cp": 57619,
    "dx": -8
   },
   "icon.mining_power": {
    "adv": 16,
-   "cp": 57612,
+   "cp": 57611,
    "dx": -8
   },
   "icon.mining_spread": {
    "adv": 15,
-   "cp": 57617,
+   "cp": 57616,
    "dx": -8
   },
   "icon.mining_stone_breaker": {
    "adv": 16,
-   "cp": 57613,
+   "cp": 57612,
    "dx": -8
   },
   "icon.mining_vein": {
    "adv": 15,
-   "cp": 57615,
+   "cp": 57614,
    "dx": -8
   },
   "icon.mining_xp": {
    "adv": 15,
-   "cp": 57624,
+   "cp": 57623,
    "dx": -8
   },
   "link.0.lit": {
    "adv": 37,
-   "cp": 57394,
+   "cp": 57395,
    "dx": -36
   },
   "link.0.locked": {
    "adv": 37,
-   "cp": 57396,
+   "cp": 57397,
    "dx": -36
   },
   "link.0.open": {
    "adv": 37,
-   "cp": 57395,
+   "cp": 57396,
    "dx": -36
   },
   "link.1.lit": {
    "adv": 37,
-   "cp": 57434,
+   "cp": 57435,
    "dx": -36
   },
   "link.1.locked": {
    "adv": 37,
-   "cp": 57436,
+   "cp": 57437,
    "dx": -36
   },
   "link.1.open": {
    "adv": 37,
-   "cp": 57435,
+   "cp": 57436,
    "dx": -36
   },
   "link.2.lit": {
    "adv": 37,
-   "cp": 57474,
+   "cp": 57475,
    "dx": -36
   },
   "link.2.locked": {
    "adv": 37,
-   "cp": 57476,
+   "cp": 57477,
    "dx": -36
   },
   "link.2.open": {
    "adv": 37,
-   "cp": 57475,
+   "cp": 57476,
    "dx": -36
   },
   "link.3.lit": {
    "adv": 37,
-   "cp": 57514,
+   "cp": 57515,
    "dx": -36
   },
   "link.3.locked": {
    "adv": 37,
-   "cp": 57516,
+   "cp": 57517,
    "dx": -36
   },
   "link.3.open": {
    "adv": 37,
-   "cp": 57515,
+   "cp": 57516,
    "dx": -36
   },
+  "list_call.0": {
+   "adv": 33,
+   "cp": 57535,
+   "dx": -16
+  },
+  "list_call.1": {
+   "adv": 33,
+   "cp": 57548,
+   "dx": -16
+  },
+  "list_call.2": {
+   "adv": 33,
+   "cp": 57561,
+   "dx": -16
+  },
+  "list_call.3": {
+   "adv": 33,
+   "cp": 57574,
+   "dx": -16
+  },
+  "list_call.4": {
+   "adv": 33,
+   "cp": 57587,
+   "dx": -16
+  },
+  "list_call.5": {
+   "adv": 33,
+   "cp": 57600,
+   "dx": -16
+  },
   "list_haze.0": {
-   "adv": 25,
-   "cp": 57533,
-   "dx": -12
+   "adv": 21,
+   "cp": 57534,
+   "dx": -10
   },
   "list_haze.1": {
-   "adv": 25,
-   "cp": 57545,
-   "dx": -12
+   "adv": 21,
+   "cp": 57547,
+   "dx": -10
   },
   "list_haze.2": {
-   "adv": 25,
-   "cp": 57557,
-   "dx": -12
+   "adv": 21,
+   "cp": 57560,
+   "dx": -10
   },
   "list_haze.3": {
-   "adv": 25,
-   "cp": 57569,
-   "dx": -12
+   "adv": 21,
+   "cp": 57573,
+   "dx": -10
   },
   "list_haze.4": {
-   "adv": 25,
-   "cp": 57581,
-   "dx": -12
+   "adv": 21,
+   "cp": 57586,
+   "dx": -10
   },
   "list_haze.5": {
-   "adv": 25,
-   "cp": 57593,
-   "dx": -12
+   "adv": 21,
+   "cp": 57599,
+   "dx": -10
   },
   "list_icon.0": {
    "adv": 16,
-   "cp": 57713,
+   "cp": 57712,
    "dx": -8
   },
   "list_icon.1": {
    "adv": 15,
-   "cp": 57714,
+   "cp": 57713,
    "dx": -8
   },
   "list_icon.2": {
    "adv": 15,
-   "cp": 57715,
+   "cp": 57714,
    "dx": -8
   },
   "list_icon.3": {
    "adv": 16,
-   "cp": 57716,
+   "cp": 57715,
    "dx": -8
   },
   "list_icon.4": {
    "adv": 17,
-   "cp": 57717,
+   "cp": 57716,
    "dx": -8
   },
   "list_icon.5": {
    "adv": 13,
-   "cp": 57718,
+   "cp": 57717,
    "dx": -8
   },
-  "medallion.0.dim": {
-   "adv": 25,
+  "list_seal.0.closed": {
+   "adv": 21,
+   "cp": 57533,
+   "dx": -10
+  },
+  "list_seal.0.open": {
+   "adv": 21,
    "cp": 57532,
-   "dx": -12
+   "dx": -10
   },
-  "medallion.0.lit": {
-   "adv": 25,
-   "cp": 57531,
-   "dx": -12
-  },
-  "medallion.1.dim": {
-   "adv": 25,
-   "cp": 57544,
-   "dx": -12
-  },
-  "medallion.1.lit": {
-   "adv": 25,
-   "cp": 57543,
-   "dx": -12
-  },
-  "medallion.2.dim": {
-   "adv": 25,
-   "cp": 57556,
-   "dx": -12
-  },
-  "medallion.2.lit": {
-   "adv": 25,
-   "cp": 57555,
-   "dx": -12
-  },
-  "medallion.3.dim": {
-   "adv": 25,
-   "cp": 57568,
-   "dx": -12
-  },
-  "medallion.3.lit": {
-   "adv": 25,
-   "cp": 57567,
-   "dx": -12
-  },
-  "medallion.4.dim": {
-   "adv": 25,
-   "cp": 57580,
-   "dx": -12
-  },
-  "medallion.4.lit": {
-   "adv": 25,
-   "cp": 57579,
-   "dx": -12
-  },
-  "medallion.5.dim": {
-   "adv": 25,
-   "cp": 57592,
-   "dx": -12
-  },
-  "medallion.5.lit": {
-   "adv": 25,
-   "cp": 57591,
-   "dx": -12
-  },
-  "seal.back": {
+  "list_seal.1.closed": {
    "adv": 21,
+   "cp": 57546,
+   "dx": -10
+  },
+  "list_seal.1.open": {
+   "adv": 21,
+   "cp": 57545,
+   "dx": -10
+  },
+  "list_seal.2.closed": {
+   "adv": 21,
+   "cp": 57559,
+   "dx": -10
+  },
+  "list_seal.2.open": {
+   "adv": 21,
+   "cp": 57558,
+   "dx": -10
+  },
+  "list_seal.3.closed": {
+   "adv": 21,
+   "cp": 57572,
+   "dx": -10
+  },
+  "list_seal.3.open": {
+   "adv": 21,
+   "cp": 57571,
+   "dx": -10
+  },
+  "list_seal.4.closed": {
+   "adv": 21,
+   "cp": 57585,
+   "dx": -10
+  },
+  "list_seal.4.open": {
+   "adv": 21,
+   "cp": 57584,
+   "dx": -10
+  },
+  "list_seal.5.closed": {
+   "adv": 21,
+   "cp": 57598,
+   "dx": -10
+  },
+  "list_seal.5.open": {
+   "adv": 21,
+   "cp": 57597,
+   "dx": -10
+  },
+  "plate.combat.de": {
+   "adv": 185,
    "cp": 57356,
-   "dx": -10
+   "dx": -4
   },
-  "seal.reset": {
-   "adv": 21,
-   "cp": 57357,
-   "dx": -10
-  },
-  "seal.reset_armed": {
-   "adv": 21,
-   "cp": 57359,
-   "dx": -10
-  },
-  "seal.reset_off": {
-   "adv": 21,
-   "cp": 57358,
-   "dx": -10
-  },
-  "sheet.combat.de": {
-   "adv": 257,
-   "cp": 57355,
-   "dx": -40
-  },
-  "sheet.combat.en": {
-   "adv": 257,
-   "cp": 57349,
-   "dx": -40
-  },
-  "sheet.dungeon.de": {
-   "adv": 257,
+  "plate.combat.en": {
+   "adv": 185,
    "cp": 57350,
-   "dx": -40
+   "dx": -4
   },
-  "sheet.dungeon.en": {
-   "adv": 257,
-   "cp": 57350,
-   "dx": -40
-  },
-  "sheet.farming.de": {
-   "adv": 257,
-   "cp": 57353,
-   "dx": -40
-  },
-  "sheet.farming.en": {
-   "adv": 257,
-   "cp": 57347,
-   "dx": -40
-  },
-  "sheet.fishing.de": {
-   "adv": 257,
-   "cp": 57354,
-   "dx": -40
-  },
-  "sheet.fishing.en": {
-   "adv": 257,
-   "cp": 57348,
-   "dx": -40
-  },
-  "sheet.foraging.de": {
-   "adv": 257,
-   "cp": 57352,
-   "dx": -40
-  },
-  "sheet.foraging.en": {
-   "adv": 257,
-   "cp": 57346,
-   "dx": -40
-  },
-  "sheet.list.de": {
-   "adv": 257,
-   "cp": 57344,
-   "dx": -40
-  },
-  "sheet.list.en": {
-   "adv": 257,
-   "cp": 57344,
-   "dx": -40
-  },
-  "sheet.mining.de": {
-   "adv": 257,
+  "plate.dungeon.de": {
+   "adv": 185,
    "cp": 57351,
-   "dx": -40
+   "dx": -4
   },
-  "sheet.mining.en": {
-   "adv": 257,
+  "plate.dungeon.en": {
+   "adv": 185,
+   "cp": 57351,
+   "dx": -4
+  },
+  "plate.farming.de": {
+   "adv": 185,
+   "cp": 57354,
+   "dx": -4
+  },
+  "plate.farming.en": {
+   "adv": 185,
+   "cp": 57348,
+   "dx": -4
+  },
+  "plate.fishing.de": {
+   "adv": 185,
+   "cp": 57355,
+   "dx": -4
+  },
+  "plate.fishing.en": {
+   "adv": 185,
+   "cp": 57349,
+   "dx": -4
+  },
+  "plate.foraging.de": {
+   "adv": 185,
+   "cp": 57353,
+   "dx": -4
+  },
+  "plate.foraging.en": {
+   "adv": 185,
+   "cp": 57347,
+   "dx": -4
+  },
+  "plate.list.de": {
+   "adv": 185,
    "cp": 57345,
+   "dx": -4
+  },
+  "plate.list.en": {
+   "adv": 185,
+   "cp": 57345,
+   "dx": -4
+  },
+  "plate.mining.de": {
+   "adv": 185,
+   "cp": 57352,
+   "dx": -4
+  },
+  "plate.mining.en": {
+   "adv": 185,
+   "cp": 57346,
+   "dx": -4
+  },
+  "seal.0.circle.dormant": {
+   "adv": 33,
+   "cp": 57362,
+   "dx": -16
+  },
+  "seal.0.circle.locked": {
+   "adv": 33,
+   "cp": 57361,
+   "dx": -16
+  },
+  "seal.0.circle.rank_0": {
+   "adv": 33,
+   "cp": 57363,
+   "dx": -16
+  },
+  "seal.0.circle.rank_1": {
+   "adv": 33,
+   "cp": 57364,
+   "dx": -16
+  },
+  "seal.0.circle.rank_2": {
+   "adv": 33,
+   "cp": 57365,
+   "dx": -16
+  },
+  "seal.0.circle.rank_3": {
+   "adv": 33,
+   "cp": 57366,
+   "dx": -16
+  },
+  "seal.0.circle_end.dormant": {
+   "adv": 33,
+   "cp": 57374,
+   "dx": -16
+  },
+  "seal.0.circle_end.locked": {
+   "adv": 33,
+   "cp": 57373,
+   "dx": -16
+  },
+  "seal.0.circle_end.rank_0": {
+   "adv": 33,
+   "cp": 57375,
+   "dx": -16
+  },
+  "seal.0.circle_end.rank_1": {
+   "adv": 33,
+   "cp": 57376,
+   "dx": -16
+  },
+  "seal.0.circle_end.rank_2": {
+   "adv": 33,
+   "cp": 57377,
+   "dx": -16
+  },
+  "seal.0.circle_end.rank_3": {
+   "adv": 33,
+   "cp": 57378,
+   "dx": -16
+  },
+  "seal.0.hex.dormant": {
+   "adv": 33,
+   "cp": 57368,
+   "dx": -16
+  },
+  "seal.0.hex.locked": {
+   "adv": 33,
+   "cp": 57367,
+   "dx": -16
+  },
+  "seal.0.hex.rank_0": {
+   "adv": 33,
+   "cp": 57369,
+   "dx": -16
+  },
+  "seal.0.hex.rank_1": {
+   "adv": 33,
+   "cp": 57370,
+   "dx": -16
+  },
+  "seal.0.hex.rank_2": {
+   "adv": 33,
+   "cp": 57371,
+   "dx": -16
+  },
+  "seal.0.hex.rank_3": {
+   "adv": 33,
+   "cp": 57372,
+   "dx": -16
+  },
+  "seal.0.hex_end.dormant": {
+   "adv": 33,
+   "cp": 57380,
+   "dx": -16
+  },
+  "seal.0.hex_end.locked": {
+   "adv": 33,
+   "cp": 57379,
+   "dx": -16
+  },
+  "seal.0.hex_end.rank_0": {
+   "adv": 33,
+   "cp": 57381,
+   "dx": -16
+  },
+  "seal.0.hex_end.rank_1": {
+   "adv": 33,
+   "cp": 57382,
+   "dx": -16
+  },
+  "seal.0.hex_end.rank_2": {
+   "adv": 33,
+   "cp": 57383,
+   "dx": -16
+  },
+  "seal.0.hex_end.rank_3": {
+   "adv": 33,
+   "cp": 57384,
+   "dx": -16
+  },
+  "seal.1.circle.dormant": {
+   "adv": 33,
+   "cp": 57402,
+   "dx": -16
+  },
+  "seal.1.circle.locked": {
+   "adv": 33,
+   "cp": 57401,
+   "dx": -16
+  },
+  "seal.1.circle.rank_0": {
+   "adv": 33,
+   "cp": 57403,
+   "dx": -16
+  },
+  "seal.1.circle.rank_1": {
+   "adv": 33,
+   "cp": 57404,
+   "dx": -16
+  },
+  "seal.1.circle.rank_2": {
+   "adv": 33,
+   "cp": 57405,
+   "dx": -16
+  },
+  "seal.1.circle.rank_3": {
+   "adv": 33,
+   "cp": 57406,
+   "dx": -16
+  },
+  "seal.1.circle_end.dormant": {
+   "adv": 33,
+   "cp": 57414,
+   "dx": -16
+  },
+  "seal.1.circle_end.locked": {
+   "adv": 33,
+   "cp": 57413,
+   "dx": -16
+  },
+  "seal.1.circle_end.rank_0": {
+   "adv": 33,
+   "cp": 57415,
+   "dx": -16
+  },
+  "seal.1.circle_end.rank_1": {
+   "adv": 33,
+   "cp": 57416,
+   "dx": -16
+  },
+  "seal.1.circle_end.rank_2": {
+   "adv": 33,
+   "cp": 57417,
+   "dx": -16
+  },
+  "seal.1.circle_end.rank_3": {
+   "adv": 33,
+   "cp": 57418,
+   "dx": -16
+  },
+  "seal.1.hex.dormant": {
+   "adv": 33,
+   "cp": 57408,
+   "dx": -16
+  },
+  "seal.1.hex.locked": {
+   "adv": 33,
+   "cp": 57407,
+   "dx": -16
+  },
+  "seal.1.hex.rank_0": {
+   "adv": 33,
+   "cp": 57409,
+   "dx": -16
+  },
+  "seal.1.hex.rank_1": {
+   "adv": 33,
+   "cp": 57410,
+   "dx": -16
+  },
+  "seal.1.hex.rank_2": {
+   "adv": 33,
+   "cp": 57411,
+   "dx": -16
+  },
+  "seal.1.hex.rank_3": {
+   "adv": 33,
+   "cp": 57412,
+   "dx": -16
+  },
+  "seal.1.hex_end.dormant": {
+   "adv": 33,
+   "cp": 57420,
+   "dx": -16
+  },
+  "seal.1.hex_end.locked": {
+   "adv": 33,
+   "cp": 57419,
+   "dx": -16
+  },
+  "seal.1.hex_end.rank_0": {
+   "adv": 33,
+   "cp": 57421,
+   "dx": -16
+  },
+  "seal.1.hex_end.rank_1": {
+   "adv": 33,
+   "cp": 57422,
+   "dx": -16
+  },
+  "seal.1.hex_end.rank_2": {
+   "adv": 33,
+   "cp": 57423,
+   "dx": -16
+  },
+  "seal.1.hex_end.rank_3": {
+   "adv": 33,
+   "cp": 57424,
+   "dx": -16
+  },
+  "seal.2.circle.dormant": {
+   "adv": 33,
+   "cp": 57442,
+   "dx": -16
+  },
+  "seal.2.circle.locked": {
+   "adv": 33,
+   "cp": 57441,
+   "dx": -16
+  },
+  "seal.2.circle.rank_0": {
+   "adv": 33,
+   "cp": 57443,
+   "dx": -16
+  },
+  "seal.2.circle.rank_1": {
+   "adv": 33,
+   "cp": 57444,
+   "dx": -16
+  },
+  "seal.2.circle.rank_2": {
+   "adv": 33,
+   "cp": 57445,
+   "dx": -16
+  },
+  "seal.2.circle.rank_3": {
+   "adv": 33,
+   "cp": 57446,
+   "dx": -16
+  },
+  "seal.2.circle_end.dormant": {
+   "adv": 33,
+   "cp": 57454,
+   "dx": -16
+  },
+  "seal.2.circle_end.locked": {
+   "adv": 33,
+   "cp": 57453,
+   "dx": -16
+  },
+  "seal.2.circle_end.rank_0": {
+   "adv": 33,
+   "cp": 57455,
+   "dx": -16
+  },
+  "seal.2.circle_end.rank_1": {
+   "adv": 33,
+   "cp": 57456,
+   "dx": -16
+  },
+  "seal.2.circle_end.rank_2": {
+   "adv": 33,
+   "cp": 57457,
+   "dx": -16
+  },
+  "seal.2.circle_end.rank_3": {
+   "adv": 33,
+   "cp": 57458,
+   "dx": -16
+  },
+  "seal.2.hex.dormant": {
+   "adv": 33,
+   "cp": 57448,
+   "dx": -16
+  },
+  "seal.2.hex.locked": {
+   "adv": 33,
+   "cp": 57447,
+   "dx": -16
+  },
+  "seal.2.hex.rank_0": {
+   "adv": 33,
+   "cp": 57449,
+   "dx": -16
+  },
+  "seal.2.hex.rank_1": {
+   "adv": 33,
+   "cp": 57450,
+   "dx": -16
+  },
+  "seal.2.hex.rank_2": {
+   "adv": 33,
+   "cp": 57451,
+   "dx": -16
+  },
+  "seal.2.hex.rank_3": {
+   "adv": 33,
+   "cp": 57452,
+   "dx": -16
+  },
+  "seal.2.hex_end.dormant": {
+   "adv": 33,
+   "cp": 57460,
+   "dx": -16
+  },
+  "seal.2.hex_end.locked": {
+   "adv": 33,
+   "cp": 57459,
+   "dx": -16
+  },
+  "seal.2.hex_end.rank_0": {
+   "adv": 33,
+   "cp": 57461,
+   "dx": -16
+  },
+  "seal.2.hex_end.rank_1": {
+   "adv": 33,
+   "cp": 57462,
+   "dx": -16
+  },
+  "seal.2.hex_end.rank_2": {
+   "adv": 33,
+   "cp": 57463,
+   "dx": -16
+  },
+  "seal.2.hex_end.rank_3": {
+   "adv": 33,
+   "cp": 57464,
+   "dx": -16
+  },
+  "seal.3.circle.dormant": {
+   "adv": 33,
+   "cp": 57482,
+   "dx": -16
+  },
+  "seal.3.circle.locked": {
+   "adv": 33,
+   "cp": 57481,
+   "dx": -16
+  },
+  "seal.3.circle.rank_0": {
+   "adv": 33,
+   "cp": 57483,
+   "dx": -16
+  },
+  "seal.3.circle.rank_1": {
+   "adv": 33,
+   "cp": 57484,
+   "dx": -16
+  },
+  "seal.3.circle.rank_2": {
+   "adv": 33,
+   "cp": 57485,
+   "dx": -16
+  },
+  "seal.3.circle.rank_3": {
+   "adv": 33,
+   "cp": 57486,
+   "dx": -16
+  },
+  "seal.3.circle_end.dormant": {
+   "adv": 33,
+   "cp": 57494,
+   "dx": -16
+  },
+  "seal.3.circle_end.locked": {
+   "adv": 33,
+   "cp": 57493,
+   "dx": -16
+  },
+  "seal.3.circle_end.rank_0": {
+   "adv": 33,
+   "cp": 57495,
+   "dx": -16
+  },
+  "seal.3.circle_end.rank_1": {
+   "adv": 33,
+   "cp": 57496,
+   "dx": -16
+  },
+  "seal.3.circle_end.rank_2": {
+   "adv": 33,
+   "cp": 57497,
+   "dx": -16
+  },
+  "seal.3.circle_end.rank_3": {
+   "adv": 33,
+   "cp": 57498,
+   "dx": -16
+  },
+  "seal.3.hex.dormant": {
+   "adv": 33,
+   "cp": 57488,
+   "dx": -16
+  },
+  "seal.3.hex.locked": {
+   "adv": 33,
+   "cp": 57487,
+   "dx": -16
+  },
+  "seal.3.hex.rank_0": {
+   "adv": 33,
+   "cp": 57489,
+   "dx": -16
+  },
+  "seal.3.hex.rank_1": {
+   "adv": 33,
+   "cp": 57490,
+   "dx": -16
+  },
+  "seal.3.hex.rank_2": {
+   "adv": 33,
+   "cp": 57491,
+   "dx": -16
+  },
+  "seal.3.hex.rank_3": {
+   "adv": 33,
+   "cp": 57492,
+   "dx": -16
+  },
+  "seal.3.hex_end.dormant": {
+   "adv": 33,
+   "cp": 57500,
+   "dx": -16
+  },
+  "seal.3.hex_end.locked": {
+   "adv": 33,
+   "cp": 57499,
+   "dx": -16
+  },
+  "seal.3.hex_end.rank_0": {
+   "adv": 33,
+   "cp": 57501,
+   "dx": -16
+  },
+  "seal.3.hex_end.rank_1": {
+   "adv": 33,
+   "cp": 57502,
+   "dx": -16
+  },
+  "seal.3.hex_end.rank_2": {
+   "adv": 33,
+   "cp": 57503,
+   "dx": -16
+  },
+  "seal.3.hex_end.rank_3": {
+   "adv": 33,
+   "cp": 57504,
+   "dx": -16
+  },
+  "sheet": {
+   "adv": 257,
+   "cp": 57344,
    "dx": -40
   },
   "stub.0.lit": {
-   "adv": 18,
-   "cp": 57397,
-   "dx": -17
+   "adv": 16,
+   "cp": 57398,
+   "dx": -15
   },
   "stub.0.locked": {
-   "adv": 18,
-   "cp": 57399,
-   "dx": -17
+   "adv": 16,
+   "cp": 57400,
+   "dx": -15
   },
   "stub.0.open": {
-   "adv": 18,
-   "cp": 57398,
-   "dx": -17
+   "adv": 16,
+   "cp": 57399,
+   "dx": -15
   },
   "stub.1.lit": {
-   "adv": 18,
-   "cp": 57437,
-   "dx": -17
+   "adv": 16,
+   "cp": 57438,
+   "dx": -15
   },
   "stub.1.locked": {
-   "adv": 18,
-   "cp": 57439,
-   "dx": -17
+   "adv": 16,
+   "cp": 57440,
+   "dx": -15
   },
   "stub.1.open": {
-   "adv": 18,
-   "cp": 57438,
-   "dx": -17
+   "adv": 16,
+   "cp": 57439,
+   "dx": -15
   },
   "stub.2.lit": {
-   "adv": 18,
-   "cp": 57477,
-   "dx": -17
+   "adv": 16,
+   "cp": 57478,
+   "dx": -15
   },
   "stub.2.locked": {
-   "adv": 18,
-   "cp": 57479,
-   "dx": -17
+   "adv": 16,
+   "cp": 57480,
+   "dx": -15
   },
   "stub.2.open": {
-   "adv": 18,
-   "cp": 57478,
-   "dx": -17
+   "adv": 16,
+   "cp": 57479,
+   "dx": -15
   },
   "stub.3.lit": {
-   "adv": 18,
-   "cp": 57517,
-   "dx": -17
+   "adv": 16,
+   "cp": 57518,
+   "dx": -15
   },
   "stub.3.locked": {
-   "adv": 18,
-   "cp": 57519,
-   "dx": -17
+   "adv": 16,
+   "cp": 57520,
+   "dx": -15
   },
   "stub.3.open": {
-   "adv": 18,
-   "cp": 57518,
-   "dx": -17
+   "adv": 16,
+   "cp": 57519,
+   "dx": -15
   },
   "track.0.closed": {
-   "adv": 122,
-   "cp": 57535,
+   "adv": 148,
+   "cp": 57537,
    "dx": 0
   },
   "track.0.open": {
-   "adv": 122,
-   "cp": 57534,
+   "adv": 148,
+   "cp": 57536,
    "dx": 0
   },
   "track.1.closed": {
-   "adv": 122,
-   "cp": 57547,
+   "adv": 148,
+   "cp": 57550,
    "dx": 0
   },
   "track.1.open": {
-   "adv": 122,
-   "cp": 57546,
+   "adv": 148,
+   "cp": 57549,
    "dx": 0
   },
   "track.2.closed": {
-   "adv": 122,
-   "cp": 57559,
+   "adv": 148,
+   "cp": 57563,
    "dx": 0
   },
   "track.2.open": {
-   "adv": 122,
-   "cp": 57558,
+   "adv": 148,
+   "cp": 57562,
    "dx": 0
   },
   "track.3.closed": {
-   "adv": 122,
-   "cp": 57571,
+   "adv": 148,
+   "cp": 57576,
    "dx": 0
   },
   "track.3.open": {
-   "adv": 122,
-   "cp": 57570,
+   "adv": 148,
+   "cp": 57575,
    "dx": 0
   },
   "track.4.closed": {
-   "adv": 122,
-   "cp": 57583,
+   "adv": 148,
+   "cp": 57589,
    "dx": 0
   },
   "track.4.open": {
-   "adv": 122,
-   "cp": 57582,
+   "adv": 148,
+   "cp": 57588,
    "dx": 0
   },
   "track.5.closed": {
-   "adv": 122,
-   "cp": 57595,
+   "adv": 148,
+   "cp": 57602,
    "dx": 0
   },
   "track.5.open": {
-   "adv": 122,
-   "cp": 57594,
+   "adv": 148,
+   "cp": 57601,
    "dx": 0
   },
   "trunk.lit": {
-   "adv": 5,
-   "cp": 57520,
+   "adv": 7,
+   "cp": 57521,
    "dx": 31
   },
   "trunk.open": {
-   "adv": 5,
-   "cp": 57521,
+   "adv": 7,
+   "cp": 57522,
    "dx": 31
   }
  },
  "layout": {
   "back_slot": 0,
-  "bar_x0": 52,
-  "bar_x1": 172,
+  "bar_x0": 30,
+  "bar_x1": 176,
   "emblem_slot": 45,
   "fills": [
    64,
@@ -1913,7 +1978,7 @@
   ],
   "footer_x": 88,
   "header_left_x": 30,
-  "header_right_x": 148,
+  "header_right_x": 147,
   "lane_label_x": 40,
   "lane_rows": [
    2,
@@ -1921,26 +1986,22 @@
    6,
    8
   ],
-  "list_break": 3,
-  "list_cols": [
-   0,
-   1,
-   0,
-   1,
-   0,
-   1
-  ],
+  "list_col": 0,
   "list_rows": [
    2,
    3,
    4,
    5,
-   6,
-   7
+   7,
+   8
   ],
-  "name_x": 52,
+  "name_x": 30,
   "reset_slot": 8,
-  "right_x": 172,
+  "right_x": 176,
+  "section_rows": [
+   1,
+   6
+  ],
   "section_x": 8,
   "tier_cols": [
    2,
@@ -1951,64 +2012,64 @@
  },
  "text": {
   "footer": {
-   "font": "aetherion:skt_205",
-   "top": 205
+   "font": "aetherion:skt_203",
+   "top": 203
   },
   "header": {
    "font": "aetherion:skt_22",
    "top": 22
   },
   "lane.0": {
-   "font": "aetherion:skt_43",
-   "top": 43
+   "font": "aetherion:skt_37",
+   "top": 37
   },
   "lane.1": {
-   "font": "aetherion:skt_79",
-   "top": 79
-  },
-  "lane.2": {
-   "font": "aetherion:skt_128",
-   "top": 128
-  },
-  "lane.3": {
-   "font": "aetherion:skt_164",
-   "top": 164
-  },
-  "list_row.0": {
-   "font": "aetherion:skt_55",
-   "top": 55
-  },
-  "list_row.1": {
    "font": "aetherion:skt_73",
    "top": 73
   },
+  "lane.2": {
+   "font": "aetherion:skt_123",
+   "top": 123
+  },
+  "lane.3": {
+   "font": "aetherion:skt_159",
+   "top": 159
+  },
+  "list_row.0": {
+   "font": "aetherion:skt_58",
+   "top": 58
+  },
+  "list_row.1": {
+   "font": "aetherion:skt_76",
+   "top": 76
+  },
   "list_row.2": {
-   "font": "aetherion:skt_91",
-   "top": 91
+   "font": "aetherion:skt_94",
+   "top": 94
   },
   "list_row.3": {
-   "font": "aetherion:skt_109",
-   "top": 109
+   "font": "aetherion:skt_112",
+   "top": 112
   },
   "list_row.4": {
-   "font": "aetherion:skt_140",
-   "top": 140
+   "font": "aetherion:skt_161",
+   "top": 161
   },
   "list_row.5": {
-   "font": "aetherion:skt_158",
-   "top": 158
+   "font": "aetherion:skt_179",
+   "top": 179
   },
   "ruler": {
-   "font": "aetherion:skt_205",
-   "top": 205
+   "font": "aetherion:skt_201",
+   "top": 201
   },
   "section.0": {
-   "font": "aetherion:skt_43",
-   "top": 43
+   "font": "aetherion:skt_42",
+   "top": 42
   },
   "section.1": {
-   "font": "aetherion:skt_128",
-   "top": 128
+   "font": "aetherion:skt_145",
+   "top": 145
   }
  }
 }

@@ -17,13 +17,37 @@ const vec4 TAB_FRAME = vec4(0.0, 0.0, 0.0, 128.0 / 255.0);
 const vec4 TAB_ROW = vec4(1.0, 1.0, 1.0, 32.0 / 255.0);
 const vec4 ROW_GLASS = vec4(24.0 / 255.0, 19.0 / 255.0, 36.0 / 255.0, 150.0 / 255.0);
 
+// aetherion-tooltip:begin  (tools/gen_tooltip.py)
+// Tooltips in the Journal's make. 1.21.1 fills a tooltip's box with 0xF0100010 and draws its frame from 0x505000FF
+// down to 0x5028007F; those three colours, wherever they are filled, become dark ink and a brass line.
+const vec4 TIP_BOX = vec4(16.0, 0.0, 16.0, 240.0) / 255.0;
+const vec4 TIP_FRAME_TOP = vec4(80.0, 0.0, 255.0, 80.0) / 255.0;
+const vec4 TIP_FRAME_LOW = vec4(40.0, 0.0, 127.0, 80.0) / 255.0;
+const vec4 TIP_INK = vec4(24.0 / 255.0, 19.0 / 255.0, 16.0 / 255.0, 246.0 / 255.0);
+const vec4 TIP_BRASS_TOP = vec4(217.0 / 255.0, 174.0 / 255.0, 82.0 / 255.0, 255.0 / 255.0);
+const vec4 TIP_BRASS_LOW = vec4(142.0 / 255.0, 105.0 / 255.0, 42.0 / 255.0, 255.0 / 255.0);
+
+vec4 aetherion_tooltip(vec4 c) {
+    if (all(lessThan(abs(c - TIP_BOX), vec4(0.002)))) {
+        return TIP_INK;
+    }
+    if (all(lessThan(abs(c - TIP_FRAME_TOP), vec4(0.002)))) {
+        return TIP_BRASS_TOP;
+    }
+    if (all(lessThan(abs(c - TIP_FRAME_LOW), vec4(0.002)))) {
+        return TIP_BRASS_LOW;
+    }
+    return c;
+}
+// aetherion-tooltip:end
+
 bool isColor(vec4 c, vec4 want) {
     return all(lessThan(abs(c - want), vec4(0.002)));
 }
 
 void main() {
     vec3 pos = Position;
-    vertexColor = Color;
+    vertexColor = aetherion_tooltip(Color);
     if (Position.z > 100.0) {
         if (isColor(Color, TAB_FRAME)) {
             vertexColor = vec4(0.0);

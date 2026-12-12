@@ -33,29 +33,37 @@ class SkillArtTest {
     @Test
     void everyGlyphThePagesAskForIsInTheArt() {
         List<String> missing = new ArrayList<>();
+        need(missing, "sheet");
         for (String lang : List.of("en", "de")) {
-            need(missing, "sheet.list." + lang);
+            need(missing, "plate.list." + lang);
             for (Category skill : SkillTrees.ORDER) {
-                need(missing, "sheet." + skill.key() + "." + lang);
+                need(missing, "plate." + skill.key() + "." + lang);
             }
         }
-        for (String seal : List.of("back", "reset", "reset_off", "reset_armed")) {
-            need(missing, "seal." + seal);
+        for (String button : List.of("back", "reset", "reset_off", "reset_armed")) {
+            need(missing, "button." + button);
         }
         need(missing, "trunk.lit");
         need(missing, "trunk.open");
-        need(missing, "haze.emblem");
-        for (SkillArt.Look look : SkillArt.Look.values()) {
-            need(missing, "emblem." + look.key());
+        for (String round : List.of("haze", "halo", "call")) {
+            need(missing, round + ".emblem");
+        }
+        List<String> looks = List.of("locked", "dormant", "rank_0", "rank_1", "rank_2", "rank_3");
+        for (String look : looks) {
+            need(missing, "emblem." + look);
             for (int lane = 0; lane < 4; lane++) {
-                for (String shape : List.of("circle", "diamond", "circle_end", "diamond_end")) {
-                    need(missing, "frame." + lane + "." + shape + "." + look.key());
+                for (String shape : List.of("circle", "hex", "circle_end", "hex_end")) {
+                    need(missing, "seal." + lane + "." + shape + "." + look);
                 }
             }
         }
         for (int lane = 0; lane < 4; lane++) {
             need(missing, "haze." + lane + ".circle");
-            need(missing, "haze." + lane + ".diamond");
+            need(missing, "haze." + lane + ".hex");
+            for (String shape : List.of("circle", "hex", "circle_end", "hex_end")) {
+                need(missing, "halo." + lane + "." + shape);
+                need(missing, "call." + lane + "." + shape);
+            }
             for (SkillArt.Line line : SkillArt.Line.values()) {
                 need(missing, "link." + lane + "." + line.key());
                 need(missing, "stub." + lane + "." + line.key());
@@ -65,20 +73,16 @@ class SkillArtTest {
             need(missing, "icon." + node.id());
         }
         for (int i = 0; i < SkillTrees.ORDER.size(); i++) {
-            for (String key : List.of("medallion." + i + ".lit", "medallion." + i + ".dim", "list_icon." + i,
-                    "list_haze." + i, "track." + i + ".open", "track." + i + ".closed")) {
+            for (String key : List.of("list_seal." + i + ".open", "list_seal." + i + ".closed", "list_icon." + i,
+                    "list_haze." + i, "list_call." + i, "track." + i + ".open", "track." + i + ".closed")) {
                 need(missing, key);
             }
             for (int piece : new int[] {64, 32, 16, 8, 4, 2, 1}) {
                 need(missing, "fill." + i + "." + piece);
             }
-            if (i + 1 < SkillTrees.ORDER.size() && i != 3) {
-                need(missing, "chain." + i + ".lit");
-                need(missing, "chain." + i + ".dim");
-            }
         }
         for (String text : List.of("header", "footer", "ruler", "section.0", "section.1", "lane.0", "lane.1", "lane.2",
-                "lane.3", "list_row.0", "list_row.5")) {
+                "lane.3", "list_row.0", "list_row.1", "list_row.2", "list_row.3", "list_row.4", "list_row.5")) {
             if (!SkillArt.hasText(text)) {
                 missing.add("text " + text);
             }
@@ -133,36 +137,89 @@ class SkillArtTest {
         for (boolean german : new boolean[] {false, true}) {
             Component list = SkillArt.list(listView(german));
             assertNotNull(list);
-            samples.add("skills_list_" + (german ? "de" : "en") + " 6 \t" + GsonComponentSerializer.gson().serialize(list));
+            samples.add(sample("skills_list_" + (german ? "de" : "en"), list));
             for (Category skill : SkillTrees.ORDER) {
                 Component tree = SkillArt.tree(treeView(skill, german, skill == Category.MINING ? 55 : 24));
                 assertNotNull(tree);
                 if (!german || skill == Category.MINING) {
-                    samples.add("tree_" + skill.key() + "_" + (german ? "de" : "en") + " 6 \t"
-                            + GsonComponentSerializer.gson().serialize(tree));
+                    samples.add(sample("tree_" + skill.key() + "_" + (german ? "de" : "en"), tree));
                 }
             }
         }
-        String out = System.getProperty("skilltree.samples");
-        // only page colours (the text shader lifts exactly those over vanilla's "Inventory" label; a glyph in any
-        // other colour, the title's default grey included, would sit behind the page's own sheet)
+        // a new player's tree (nothing learned, the lesson calls for the emblem) and the list with the lesson's call
+        samples.add(sample("skills_list_call", SkillArt.list(listView(false), SkillArt.Motion.STILL, 4)));
+        SkillArt.TreeView fresh = freshTree(Category.COMBAT);
+        samples.add(sample("tree_combat_fresh", SkillArt.tree(fresh, SkillArt.Motion.STILL, TreeNode.emblemOf(Category.COMBAT))));
+        // the ui-probe puts an item with a tooltip on a page named tip_* and hovers it
+        samples.add(sample("tip_tree_mining", SkillArt.tree(treeView(Category.MINING, false, 55))));
+        checkColours(samples);
+        write("skilltree.samples", samples);
+    }
+
+    /**
+     * The pages in motion, each sent at tick 0 (tools/render_title.py draws them at any time after that; the ui-probe
+     * moves the tick to the moment it opens them).
+     */
+    @Test
+    void pagesMove() throws IOException {
+        List<String> samples = new ArrayList<>();
+        SkillArt.ListView list = listView(false);
+        SkillArt.TreeView mining = treeView(Category.MINING, false, 55);
+        SkillArt.TreeView combat = treeView(Category.COMBAT, false, 24);
+        samples.add(sample("move_list_opens", SkillArt.list(list, SkillArt.Motion.listOpens(0L), -1)));
+        samples.add(sample("move_list_to_mining", SkillArt.tree(mining, SkillArt.Motion.listToTree(0, list, 0L), null)));
+        samples.add(sample("move_mining_to_list", SkillArt.list(list, SkillArt.Motion.treeToList(0, mining, 0L), -1)));
+        samples.add(sample("move_list_to_combat", SkillArt.tree(combat, SkillArt.Motion.listToTree(4, list, 0L), null)));
+        samples.add(sample("move_combat_to_list", SkillArt.list(list, SkillArt.Motion.treeToList(4, combat, 0L), -1)));
+        samples.add(sample("move_tree_grows", SkillArt.tree(mining, SkillArt.Motion.treeGrows(0L), null)));
+        samples.add(sample("move_learned_node", SkillArt.tree(mining,
+                SkillArt.Motion.learned(TreeNode.at(Category.MINING, 0, 3), 0L), null)));
+        samples.add(sample("move_learned_emblem", SkillArt.tree(mining,
+                SkillArt.Motion.learned(TreeNode.emblemOf(Category.MINING), 0L), null)));
+        checkColours(samples);
+        write("skilltree.motion", samples);
+    }
+
+    private static String sample(String name, Component page) {
+        return name + " 6 \t" + GsonComponentSerializer.gson().serialize(page);
+    }
+
+    private static void write(String property, List<String> samples) throws IOException {
+        String out = System.getProperty(property);
+        if (out != null && !out.isBlank()) {
+            Files.write(Path.of(out), samples, StandardCharsets.UTF_8);
+        }
+    }
+
+    /**
+     * Only page colours and the colours of moving glyphs: the text shader lifts exactly those over vanilla's
+     * "Inventory" label; a glyph in any other colour, the title's default grey included, would sit behind the page's
+     * own sheet.
+     */
+    private static void checkColours(List<String> samples) {
         Set<TextColor> allowed = new HashSet<>(SkillArt.colours());
         for (String sample : samples) {
             Component page = GsonComponentSerializer.gson().deserialize(sample.substring(sample.indexOf('\t') + 1));
             checkColours(page, allowed, sample.substring(0, sample.indexOf(' ')));
-        }
-        if (out != null && !out.isBlank()) {
-            Files.write(Path.of(out), samples, StandardCharsets.UTF_8);
         }
     }
 
     private static void checkColours(Component component, Set<TextColor> allowed, String page) {
         if (component instanceof TextComponent text && !text.content().isEmpty()) {
             assertNotNull(text.color(), page + ": text without a colour: " + text.content());
-            assertTrue(allowed.contains(text.color()), page + ": colour " + text.color().asHexString() + " is no page colour");
+            assertTrue(allowed.contains(text.color()) || SkillArt.moving(text.color()),
+                    page + ": colour " + text.color().asHexString() + " is no page colour");
         }
         for (Component child : component.children()) {
             checkColours(child, allowed, page);
+        }
+    }
+
+    /** No colour a still page draws in may read as a moving glyph. */
+    @Test
+    void pageColoursDoNotMove() {
+        for (TextColor colour : SkillArt.colours()) {
+            assertFalse(SkillArt.moving(colour), colour.asHexString() + " is a page colour and a moving one");
         }
     }
 
@@ -194,6 +251,27 @@ class SkillArtTest {
         }
         return new SkillArt.ListView(german, List.of(german ? "Sammeln" : "Gathering", german ? "Kämpfen" : "Fighting"),
                 german ? "Alle 3 Level ein Punkt" : "A point every 3 levels", rows);
+    }
+
+    /** A tree nobody has put a point in yet, with a point to spend. */
+    private static SkillArt.TreeView freshTree(Category skill) {
+        Map<TreeNode, Integer> ranks = new EnumMap<>(TreeNode.class);
+        int level = 4;
+        List<SkillArt.NodeView> nodes = new ArrayList<>();
+        for (TreeNode node : TreeNode.of(skill)) {
+            SkillTrees.Check check = SkillTrees.check(node, level, ranks, true);
+            nodes.add(new SkillArt.NodeView(node, SkillArt.Look.of(0, check),
+                    level >= SkillTrees.tierLevel(node.tier()) ? SkillArt.Line.OPEN : SkillArt.Line.LOCKED));
+        }
+        List<String> tiers = new ArrayList<>();
+        List<Boolean> open = new ArrayList<>();
+        for (int tier = 2; tier <= 5; tier++) {
+            tiers.add("Lv " + SkillTrees.tierLevel(tier));
+            open.add(level >= SkillTrees.tierLevel(tier));
+        }
+        int free = SkillTrees.free(skill, level, ranks);
+        return new SkillArt.TreeView(skill, false, "Level " + level, free + (free == 1 ? " point" : " points"), free > 0,
+                nodes, false, SkillTrees.lanes(skill, false), tiers, open, SkillArt.Reset.OFF);
     }
 
     /** A tree as a player at {@code level} might have it: the emblem maxed, the top lane learned along. */
