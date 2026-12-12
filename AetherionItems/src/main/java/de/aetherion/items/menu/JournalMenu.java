@@ -19,11 +19,9 @@ import de.aetherion.items.util.GuiItems;
 import de.aetherion.items.util.QuestProgressHook;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.command.Command;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.entity.Player;
@@ -1162,7 +1160,14 @@ public final class JournalMenu {
 
     private static void locked(Player player, String hint) {
         JournalSounds.locked(player);
-        if (hint != null && !hint.isBlank()) {
+        if (hint == null || hint.isBlank()) {
+            return;
+        }
+        // said as a note under the compass (no system lines in the chat); the chat only where the HUD cannot draw
+        String plain = hint.replaceAll("§.", "").trim();
+        if (!de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.WARN,
+                net.kyori.adventure.text.Component.text(plain), net.kyori.adventure.text.format.TextColor.color(0xD9A441),
+                java.util.List.of(), 80)) {
             player.sendMessage(hint);
         }
     }
@@ -1171,8 +1176,10 @@ public final class JournalMenu {
      * Showing the way
      * ========================================================= */
 
-    /** Beyond this the light stops short; the compass carries the rest. */
+    /** A target nearer than this answers with a chime from where it stands. */
     private static final double WAY_REACH = 24.0;
+    /** How long the arrows lie on the ground: this many redraws, one every four ticks (about six seconds). */
+    private static final int WAY_PULSES = 30;
 
     /** True when {@code target} is in the player's world and further than a step away. */
     private static boolean canShowWay(Player player, Location target) {
@@ -1181,8 +1188,8 @@ public final class JournalMenu {
     }
 
     /**
-     * Closes the book and points the way: a comet of light runs out from the player's eyes toward {@code target}
-     * (only they see it), with a chime and the distance on the action bar. Close targets get a ring where they stand.
+     * Closes the book and points the way: the ground arrows lead a few steps toward {@code target} (only the player
+     * sees them), with a chime and the distance on the lane over the hotbar.
      */
     private static void showWay(Player player, Location target, String name) {
         player.closeInventory();
@@ -1193,8 +1200,6 @@ public final class JournalMenu {
         Location eye = player.getEyeLocation();
         Vector to = target.clone().add(0, 1.2, 0).toVector().subtract(eye.toVector());
         double length = to.length();
-        Vector dir = to.clone().normalize();
-        double reach = Math.min(length - 0.8, WAY_REACH);
         Location feet = player.getLocation();
         double dx = target.getX() - feet.getX();
         double dz = target.getZ() - feet.getZ();
@@ -1204,43 +1209,37 @@ public final class JournalMenu {
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 "➜ " + (plain.isEmpty() ? "" : plain + " · ") + metres + " m " + compassWord(dx, dz),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD));
-        Particle.DustOptions tail = new Particle.DustOptions(Color.fromRGB(255, 206, 96), 0.9f);
+        // the network's own arrows on the ground (GroundArrows along a walking route), for a few seconds; no vanilla
+        // particles (hard rule since 2026-12-09). A trail that already leads this player (a quest hint) stays.
+        de.aetherion.core.api.WayFinder.Way way = de.aetherion.core.api.WayFinder.find(feet, target);
+        if (way == null || way.points().size() < 2 || de.aetherion.core.api.GroundArrows.current(player) != null) {
+            return;
+        }
+        String key = "journal:way:" + System.nanoTime();
+        boolean near = length <= WAY_REACH + 1.0;
         new BukkitRunnable() {
-            private int tick;
+            private int pulse;
 
             @Override
             public void run() {
-                if (!player.isOnline() || !eye.getWorld().equals(player.getWorld()) || tick > 20) {
-                    cancel();
-                    return;
-                }
-                double head = 1.6 + tick * 1.2;
-                for (int k = 0; k < 4; k++) {
-                    double d = head - k * 0.5;
-                    if (d < 1.2 || d > reach) {
-                        continue;
-                    }
-                    Location at = eye.clone().add(dir.clone().multiply(d)).subtract(0, 0.3, 0);
-                    if (k == 0) {
-                        player.spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0);
-                    } else {
-                        player.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, tail);
-                    }
-                }
-                if (head - 1.5 > reach && length <= WAY_REACH + 1.0) {
-                    // the comet arrived: a quiet ring where the target stands and a chime from there, then done
-                    JournalSounds.arrive(player, target);
-                    for (int i = 0; i < 12; i++) {
-                        double angle = Math.PI * 2 * i / 12;
-                        player.spawnParticle(Particle.END_ROD, target.clone().add(Math.cos(angle) * 0.8, 0.2,
-                                Math.sin(angle) * 0.8), 1, 0, 0, 0, 0);
+                String now = de.aetherion.core.api.GroundArrows.current(player);
+                boolean ours = pulse == 0 ? now == null : key.equals(now);
+                if (!player.isOnline() || !eye.getWorld().equals(player.getWorld()) || !ours || pulse > WAY_PULSES) {
+                    if (key.equals(now)) {
+                        de.aetherion.core.api.GroundArrows.clear(player);
                     }
                     cancel();
                     return;
                 }
-                tick++;
+                Location at = player.getLocation();
+                de.aetherion.core.api.GroundArrows.lead(plugin, player, key, way.points(),
+                        way.along(at.getX(), at.getZ()), pulse);
+                if (near && pulse == 4) {
+                    JournalSounds.arrive(player, target);   // a chime from where a close target stands
+                }
+                pulse++;
             }
-        }.runTaskTimer(plugin, 2L, 1L);
+        }.runTaskTimer(plugin, 2L, 4L);
     }
 
     /** "Where: Corin · 42 m north-east" for a tooltip, or null when the quest names no place. */

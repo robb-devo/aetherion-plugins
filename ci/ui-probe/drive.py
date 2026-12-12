@@ -81,6 +81,11 @@ def main():
                 time.sleep(0.3)
                 xdo('key', 'e')
                 note('key e (the own inventory)')
+            pause = name == 'screen_pause'
+            if pause:
+                time.sleep(0.3)
+                xdo('key', 'Escape')
+                note('key Escape (the game menu: the client buttons)')
             time.sleep(SETTLE)
             xdo('key', 'F2')
             note('key F2 page %d %s' % (index, name))
@@ -90,7 +95,7 @@ def main():
                 time.sleep(0.2)
                 xdo('key', 'F1')
                 note('key F1 (HUD off again)')
-            if own or name == 'screen_book':
+            if own or pause or name == 'screen_book':
                 time.sleep(0.2)
                 xdo('key', 'Escape')
                 note('key Escape (a screen only the client closes)')

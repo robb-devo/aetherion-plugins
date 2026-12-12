@@ -169,7 +169,7 @@ public final class UiProbe extends JavaPlugin implements Listener {
         int tick = (int) (player.getWorld().getGameTime() % ticks);
         if (sample.name().startsWith("hud_")) {
             player.closeInventory();
-            net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(sample.title(), 1.0f,
+            net.kyori.adventure.bossbar.BossBar bar = net.kyori.adventure.bossbar.BossBar.bossBar(sample.title(), 0f,
                     net.kyori.adventure.bossbar.BossBar.Color.BLUE, net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS);
             player.showBossBar(bar);
             getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);

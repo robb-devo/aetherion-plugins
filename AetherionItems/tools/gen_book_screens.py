@@ -16,12 +16,14 @@ made of, the Journal's materials (gen_gui_chrome.py, gen_journal_art.py, the HUD
 - the player's rows and the hotbar are dark wells in the leather, as under every page of the Journal.
 
 Sprites the client lays over these screens (progress arrows, scrollers, recipe buttons, horse slots, the recipe
-book's tabs) get the same treatment; a progress fill is brass. The anvil stays as it was (Robb: the anvil screen is
+book's tabs) get the same treatment; a progress fill is brass. The client's own buttons, sliders and text fields
+(sprites/widget: the pause menu, a villager's trade list) are leather with a brass edge under the pointer. The anvil stays as it was (Robb: the anvil screen is
 not touched). Replaces gen_container_skins.py and gen_vanilla_gui.py's recolour (lavender stone), which this pass
 retired; the recipe button is built by gen_vanilla_gui.py.
 
 Tunable: the palette below. Output: resourcepack/assets/minecraft/textures/gui (build_served_pack.py COPY has
-gui/container, gui/sprites/container, gui/recipe_book.png, gui/sprites/recipe_book, gui/book.png).
+gui/container, gui/sprites/container, gui/sprites/widget, gui/recipe_book.png, gui/sprites/recipe_book,
+gui/book.png).
 """
 import io
 import os
@@ -69,6 +71,10 @@ SPRITE_SKIP = ('anvil/', 'creative_inventory/', 'bundle/')
 PROGRESS = ('burn_progress', 'brew_progress', 'bubbles')
 LEATHER_SPRITES = ('inventory/',)
 
+# the client's own buttons, sliders and text fields (pause menu, a villager's trades): leather, a brass edge when the
+# pointer is on one; their lettering is white, so they stay dark
+WIDGET_RAMP = ((0, OUT), (44, hx('#1b130e')), (86, WELL), (111, LEATHER), (130, hx('#5a3722')), (170, hx('#8a5a34')),
+               (255, hx('#e0b65a')))
 LIT_RAMP = ((0, RIM_LO), (110, RIM_MID), (190, GOLD_DEEP), (255, GOLD))
 RECESS_MIN = 300      # slot-grey texels in one piece: from here on it is an area, below it a mark (an arrow)
 RECESS = mix(PAGE, PAGE_DARK, 0.42)
@@ -358,6 +364,20 @@ def sprite(im, name):
     return res
 
 
+def widget(im):
+    """A button, slider or text field: vanilla's greys as leather, white (the pointer's outline) as brass."""
+    im = im.convert('RGBA')
+    src = im.load()
+    res = Image.new('RGBA', im.size, (0, 0, 0, 0))
+    out = res.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            c = src[x, y]
+            if c[3]:
+                out[x, y] = (ramp(WIDGET_RAMP, lum(c)) if grey(c) else c[:3]) + (c[3],)
+    return res
+
+
 def book(im):
     """The written book's page (book.png): vanilla's own shape as a parchment leaf in a leather cover."""
     im = im.convert('RGBA')
@@ -405,7 +425,7 @@ def main():
     save(screen(vanilla('recipe_book.png')), 'recipe_book.png')
     save(book(vanilla('book.png')), 'book.png')
     count = 0
-    for folder in ('sprites/container/', 'sprites/recipe_book/'):
+    for folder in ('sprites/container/', 'sprites/recipe_book/', 'sprites/widget/'):
         for n in sorted(jar.namelist()):
             if not n.startswith(base + folder) or not n.endswith('.png'):
                 continue
@@ -413,7 +433,8 @@ def main():
             if any(leaf.startswith(p) for p in SPRITE_SKIP) or (folder.endswith('recipe_book/')
                                                                and leaf.startswith('button')):
                 continue
-            save(sprite(vanilla(folder + leaf), leaf), *(folder + leaf).split('/'))
+            draw = widget(vanilla(folder + leaf)) if folder.endswith('widget/') else sprite(vanilla(folder + leaf), leaf)
+            save(draw, *(folder + leaf).split('/'))
             count += 1
             # the client reads a sprite's nine-slice .mcmeta from the pack that serves the png: it travels along
             if n + '.mcmeta' in jar.namelist():

@@ -165,6 +165,7 @@ COPY = (
     # (gen_vanilla_gui.py).
     'assets/minecraft/textures/gui/container',
     'assets/minecraft/textures/gui/sprites/container',
+    'assets/minecraft/textures/gui/sprites/widget',
     'assets/minecraft/textures/gui/recipe_book.png',
     'assets/minecraft/textures/gui/sprites/recipe_book',
     'assets/minecraft/textures/gui/book.png',
