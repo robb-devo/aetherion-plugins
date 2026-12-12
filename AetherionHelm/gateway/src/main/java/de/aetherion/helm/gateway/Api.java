@@ -168,6 +168,7 @@ public final class Api {
             ctx.header("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
             ctx.header("Content-Security-Policy", "default-src 'self'; img-src 'self' data: blob: https://mc-heads.net https://crafatar.com; "
                     + "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss: ws: https://api.anthropic.com; font-src 'self' data:; "
+                    + (h.cfg.mapUrl.isEmpty() ? "" : "frame-src " + h.cfg.mapUrl.replaceAll("[;\\s]", "") + "; ")
                     + "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'; worker-src 'self'");
         });
 
@@ -212,6 +213,7 @@ public final class Api {
     // ---------------------------------------------------------------- auth
 
     private void authRoutes() {
+        app.get("/api/map", ctx -> ctx.json(Map.of("url", h.cfg.mapUrl)));
         app.get("/api/health", ctx -> ctx.json(Map.of("ok", true, "version", Helm.VERSION)));
 
         app.post("/api/auth/login", ctx -> {

@@ -1,4 +1,4 @@
-import { BellRing, Bot, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { BellRing, Bot, Compass, Cpu, Flag, Gavel, Lightbulb, Map as MapIcon, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { createStore } from "../lib/store";
 
@@ -34,6 +34,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { id: "overview", label: t("Overview"), icon: LayoutGrid, hint: t("The network at a glance") },
       { id: "servers", label: t("Servers"), icon: Server, hint: t("TPS, console, controls") },
+      { id: "karte", label: "Karte", icon: MapIcon, hint: "Live-Karte vom Überlebensserver" },
       { id: "host", label: "Hetzner", icon: Cpu, perm: "host.view", hint: t("CPU, RAM, disks, network") },
     ],
   },
