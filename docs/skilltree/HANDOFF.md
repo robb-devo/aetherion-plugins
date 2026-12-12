@@ -75,6 +75,9 @@ every packet it rewrites. Never `deepClone()` a packet that carries a registry o
 keep retitling through `InventoryVeil.retitle` instead of your own packet code. The GitHub ui-probe does NOT catch this:
 its server has no ProtocolLib, so the veil is off there and every page opens as a fresh window. Check a page change
 (list -> tree -> list, reset) on a live MMO backend before calling a pass done.
+The visual pass's `PageMotion` (Core, 2026-12-12) had made the same mistake again (two `deepClone()` of OPEN_WINDOW,
+which would have kicked on every Journal/DEV page); fixed to `shallowClone()` while merging, and
+`PacketCloneGuardTest` (Core) now fails the build on any `.deepClone()` in Core's sources.
 
 ## Not yours (function: keep the behaviour)
 

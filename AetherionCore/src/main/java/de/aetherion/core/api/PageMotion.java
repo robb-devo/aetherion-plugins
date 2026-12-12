@@ -365,14 +365,17 @@ public final class PageMotion implements Listener {
                     if (marked.title() == title) {
                         return;     // not a page of the kit, or nothing to do on it
                     }
-                    com.comphenix.protocol.events.PacketContainer out = packet.deepClone();
+                    // shallow, never deepClone: a deep clone copies the MenuType into an object that is not the
+                    // registry's entry, and the encoder kicks the player ("Can't find id for MenuType", live bug
+                    // 2026-12-11, see InventoryVeil)
+                    com.comphenix.protocol.events.PacketContainer out = packet.shallowClone();
                     out.getChatComponents().write(0, com.comphenix.protocol.wrappers.WrappedChatComponent.fromJson(
                             GsonComponentSerializer.gson().serialize(marked.title())));
                     event.setPacket(out);
                     if (!marked.moved()) {
                         return;
                     }
-                    original = packet.deepClone();
+                    original = packet.shallowClone();
                     original.getChatComponents().write(0, com.comphenix.protocol.wrappers.WrappedChatComponent.fromJson(
                             GsonComponentSerializer.gson().serialize(marked.still())));
                 }
