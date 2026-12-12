@@ -30,7 +30,9 @@ public final class PanelPalette {
             // 52..57: bar family accents (boss, quest, event, gather, island, ritual)
             0xE2B13C, 0xC08A4A, 0xF08A2C, 0x45C2B0, 0x7CC46A, 0xB07AE8,
             // 58..62: focus idle, focus hot, the window on a track, notches, the time strip's track
-            0x9AA3AD, 0xFFE27A, 0x2E7A3C, 0x0B0806, 0x2E2219
+            0x9AA3AD, 0xFFE27A, 0x2E7A3C, 0x0B0806, 0x2E2219,
+            // 63: the Journal's ink, for words on paper (the scroll). The last one: a tint has six bits.
+            0x3B2A1A
     };
     // palette:end
 
@@ -84,6 +86,10 @@ public final class PanelPalette {
     public static final int FOCUS_ZONE = 60;
     public static final int NOTCH = 61;
     public static final int STRIP_TRACK = 62;
+    /** Ink on paper (the scroll's words); red ink is {@link #DENY_DIM}, faded ink {@code CHAT + 8}. */
+    public static final int INK = 63;
+    public static final int INK_RED = DENY_DIM;
+    public static final int INK_FADED = CHAT + 8;
 
     private static final int MARK = 76;
     private static final int CARD = 77;

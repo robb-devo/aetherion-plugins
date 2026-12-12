@@ -1153,6 +1153,86 @@ def burst_rays():
     return p.image()
 
 
+# The scroll (2026-12-12, UI pass step 2; Robb: the big card as "a pack-drawn scroll with a small countdown"). A
+# sheet of the Journal's paper between two rods, in the banner's place under the top bar (shader modes 10 and 12, so
+# it never scales with the GUI scale and no wall covers it). It unrolls downwards from the top rod in SCROLL_OPEN
+# steps; the words are text on it (Items ScreenArt.scroll mirrors the rows), the time strip under them runs down.
+SCROLL_W = 200                   # rod to rod
+SCROLL_PAPER = (9, 190)          # the paper's first and last column
+SCROLL_ROD = 7                   # a rod's height
+SCROLL_OPEN = (0, 22, 44, 64)    # paper px between the rods per frame; the last is the open scroll
+SCROLL_RULE_Y = 32               # the dotted rule under the title, px under the scroll's top
+SCROLL_STRIP_Y = 63              # the time strip
+SCROLL_STRIP_W = 38              # its bar in the 64 px strip: mode 12 stretches it to 230 / 64 at full time
+SCROLL_PAGE = hx('#e3d1a4')
+SCROLL_PAGE_DARK = hx('#cdb787')
+SCROLL_INK_SOFT = hx('#7a5c38')
+SCROLL_WOOD = (hx('#2a170e'), hx('#4a2c1c'), hx('#6b4129'), hx('#8a5a3a'))   # edge, body, light, glint
+
+
+def _scroll_rod(p, y0):
+    """A rod over the whole width: dark wood, lit from above, a brass cap with a knob at both ends."""
+    edge, body, light, glint = SCROLL_WOOD
+    for x in range(3, SCROLL_W - 3):
+        p.at(x, y0, edge)
+        p.at(x, y0 + 1, light)
+        p.at(x, y0 + 2, glint if (x * 7) % 23 < 9 else light)
+        p.at(x, y0 + 3, body)
+        p.at(x, y0 + 4, body)
+        p.at(x, y0 + 5, edge)
+        p.at(x, y0 + 6, OUT)
+    for side in (0, 1):
+        for i in range(6):
+            x = i if side == 0 else SCROLL_W - 1 - i
+            for y in range(SCROLL_ROD):
+                rim = i in (0, 5) or y in (0, 6)
+                if i == 0 and y in (0, 6):
+                    continue
+                p.at(x, y0 + y, OUT if rim else (BRASS_HI if y == 1 else BRASS if y < 4 else RIM_MID))
+
+
+def scroll(open_h):
+    """The scroll with ``open_h`` px of paper showing between its rods (0: rolled up)."""
+    h = 2 * SCROLL_ROD + SCROLL_OPEN[-1]
+    p = canvas(SCROLL_W, h)
+    x0, x1 = SCROLL_PAPER
+    top = SCROLL_ROD
+    for y in range(top, top + open_h):
+        for x in range(x0, x1 + 1):
+            e = min(x - x0, x1 - x)
+            c = SCROLL_PAGE
+            if e == 0:
+                c = SCROLL_INK_SOFT
+            elif e == 1:
+                c = SCROLL_PAGE_DARK
+            elif (x * 5 + y * 3) % 37 == 0:
+                c = mix(SCROLL_PAGE, SCROLL_PAGE_DARK, 0.5)      # the paper's grain
+            d = y - top
+            if d < 3:                                            # the upper rod's shadow on the paper
+                c = mix(c, SCROLL_INK_SOFT, (0.45, 0.25, 0.10)[d])
+            b = top + open_h - 1 - y
+            if b < 2:                                            # the curl into the lower rod
+                c = mix(c, SCROLL_INK_SOFT, (0.30, 0.12)[b])
+            p.at(x, y, c)
+    if open_h >= SCROLL_OPEN[-1]:
+        for x in range(x0 + 14, x1 - 13, 2):
+            p.at(x, SCROLL_RULE_Y, SCROLL_INK_SOFT, 150)
+    _scroll_rod(p, 0)
+    _scroll_rod(p, top + open_h)
+    pin(p)
+    return p.image()
+
+
+def scroll_strip():
+    """The time strip: a bar of SCROLL_STRIP_W px in a 64 px strip (the shader's mode 12 stretches it)."""
+    p = canvas(EDGE, 2)
+    a = (EDGE - SCROLL_STRIP_W) // 2
+    for x in range(a, a + SCROLL_STRIP_W):
+        p.at(x, 0, hx('#a8590a'))
+        p.at(x, 1, hx('#7a3e0a'))
+    return _pinned(p.image())
+
+
 def screen_art():
     """(name, image, ascent) in code point order from CP_SCREEN."""
     corner, pendant, shade, line = frame_corner(), frame_pendant(), letterbox_shade(), banner_line()
@@ -1180,7 +1260,10 @@ def screen_art():
         ('caption_line_top', line, 3),
         ('caption_line_low', line, 0),
         ('caption_gem', banner_gem(), 2),
-        ('caption_shade', banner_shade(), 8)]
+        ('caption_shade', banner_shade(), 8)] + [
+        # 25..28 the scroll's frames (rolled up to open), 29 its time strip
+        ('scroll_%d' % i, scroll(h), 0) for i, h in enumerate(SCROLL_OPEN)] + [
+        ('scroll_strip', scroll_strip(), -SCROLL_STRIP_Y)]
 
 
 # ----------------------------------------------------------------------------- shader

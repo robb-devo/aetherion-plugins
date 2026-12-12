@@ -53,7 +53,7 @@ final class HubField {
     private static final int[] POP_TICKS = {2, 2, 2, 3};
     private static final int RESIZE = 3;
 
-    private static final int INK_R = 16, INK_G = 16, INK_B = 24;
+    private static final int INK_R = 30, INK_G = 22, INK_B = 16;
     static final TextColor INK = TextColor.color(INK_R, INK_G, INK_B);
 
     private final Plugin plugin;

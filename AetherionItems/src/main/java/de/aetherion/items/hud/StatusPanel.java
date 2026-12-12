@@ -115,7 +115,12 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         }
         // over the whole picture: the place banner, and a film's frame on its way out
         watchPlace(player, tick);
-        HudStage.Banner banner = HudStage.banner(player);
+        // the scroll (a quest done, a milestone) has the banner's place: while it is up, a place's name waits
+        HudStage.Scroll scroll = HudStage.scroll(player);
+        if (scroll != null && ScreenArt.scroll(pen, scroll, (int) (tick - scroll.since()))) {
+            moving = true;
+        }
+        HudStage.Banner banner = scroll != null ? null : HudStage.banner(player);
         if (banner != null && ScreenArt.banner(pen, banner.title(), banner.subtitle(),
                 (int) (tick - banner.since()), banner.burst())) {
             moving = true;

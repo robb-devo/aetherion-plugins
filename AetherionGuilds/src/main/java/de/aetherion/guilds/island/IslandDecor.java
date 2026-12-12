@@ -924,7 +924,7 @@ public final class IslandDecor implements Listener {
             d.setBillboard(Display.Billboard.CENTER);
             d.text(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
                     .deserialize("§e" + kind.name() + "\n" + priceLine));
-            d.setBackgroundColor(org.bukkit.Color.fromARGB(150, 16, 16, 24));
+            d.setBackgroundColor(org.bukkit.Color.fromARGB(150, 30, 22, 16));
         });
         shown.add(label);
         for (Entity entity : shown) {

@@ -58,10 +58,34 @@ public final class HudStage {
     /** Ticks a caption takes to leave; part of its life. */
     public static final int CAPTION_OUT_TICKS = 10;
 
+    /**
+     * A scroll (2026-12-12, the big card as pack art): a sheet of paper under the top bar that unrolls, is read and
+     * rolls up again by itself. {@code header} is the small line on top ("QUEST COMPLETE"), {@code title} the big
+     * one, {@code rows} up to two lines under the rule, {@code hint} a faded last line (how to close it early; may
+     * be empty). {@code since} the tick it was raised, {@code ticks} its whole life: {@link #SCROLL_IN_TICKS} to
+     * unroll, the time to read (the countdown), {@link #SCROLL_OUT_TICKS} to roll up.
+     */
+    public record Scroll(String header, String title, java.util.List<String> rows, String hint, int since, int ticks) {
+        /** Seconds left to read at {@code age} ticks (the countdown), 0 once it rolls up. */
+        public int secondsLeft(int age) {
+            return Math.max(0, (ticks - SCROLL_OUT_TICKS - age + 19) / 20);
+        }
+
+        /** The share of the reading time that is left at {@code age}, 0..1. */
+        public double timeLeft(int age) {
+            int read = Math.max(1, ticks - SCROLL_IN_TICKS - SCROLL_OUT_TICKS);
+            return Math.max(0.0, Math.min(1.0, (ticks - SCROLL_OUT_TICKS - age) / (double) read));
+        }
+    }
+
+    public static final int SCROLL_IN_TICKS = 8;
+    public static final int SCROLL_OUT_TICKS = 8;
+
     private static final Map<UUID, Integer> FILM_SINCE = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> FILM_GONE = new ConcurrentHashMap<>();
     private static final Map<UUID, Banner> BANNERS = new ConcurrentHashMap<>();
     private static final Map<UUID, Caption> CAPTIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Scroll> SCROLLS = new ConcurrentHashMap<>();
 
     private HudStage() {
     }
@@ -330,6 +354,60 @@ public final class HudStage {
         }
     }
 
+    /**
+     * Unrolls a scroll for {@code readTicks} of reading time. False where the pack does not draw the HUD for this
+     * player (the caller shows its moment the old way). Colour codes are dropped: the scroll is written in ink.
+     */
+    public static boolean scroll(Player player, String header, String title, java.util.List<String> rows, String hint,
+                                 int readTicks) {
+        if (player == null || title == null || !HudCanvas.draws(player)) {
+            return false;
+        }
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        if (rows != null) {
+            for (String row : rows) {
+                String line = row == null ? "" : plain(row);
+                if (!line.isEmpty() && lines.size() < 2) {
+                    lines.add(line);
+                }
+            }
+        }
+        player.clearTitle();
+        SCROLLS.put(player.getUniqueId(), new Scroll(header == null ? "" : plain(header), plain(title),
+                java.util.List.copyOf(lines), hint == null ? "" : plain(hint), Bukkit.getCurrentTick(),
+                SCROLL_IN_TICKS + Math.max(40, readTicks) + SCROLL_OUT_TICKS));
+        HudCanvas.repaint(player);
+        return true;
+    }
+
+    /** The scroll this player should see now, or null. */
+    public static Scroll scroll(Player player) {
+        Scroll scroll = player == null ? null : SCROLLS.get(player.getUniqueId());
+        if (scroll == null) {
+            return null;
+        }
+        int age = Bukkit.getCurrentTick() - scroll.since();
+        if (age < 0 || age >= scroll.ticks()) {
+            SCROLLS.remove(player.getUniqueId());
+            return null;
+        }
+        return scroll;
+    }
+
+    /** Rolls a scroll up now (the player closed it early). */
+    public static void scrollEnds(Player player) {
+        Scroll scroll = scroll(player);
+        if (scroll == null) {
+            return;
+        }
+        int age = Bukkit.getCurrentTick() - scroll.since();
+        if (age < scroll.ticks() - SCROLL_OUT_TICKS) {
+            SCROLLS.put(player.getUniqueId(), new Scroll(scroll.header(), scroll.title(), scroll.rows(), scroll.hint(),
+                    scroll.since(), age + SCROLL_OUT_TICKS));
+            HudCanvas.repaint(player);
+        }
+    }
+
     private static String plain(String raw) {
         StringBuilder out = new StringBuilder(raw.length());
         for (int i = 0; i < raw.length(); i++) {
@@ -350,6 +428,7 @@ public final class HudStage {
             FILM_GONE.remove(playerId);
             BANNERS.remove(playerId);
             CAPTIONS.remove(playerId);
+            SCROLLS.remove(playerId);
         }
     }
 }

@@ -54,7 +54,7 @@ out vec2 texCoord0;
 out float aeWipe;
 
 // aetherion-hud:begin  (newer_clients.py copies this block into the shaders of newer clients)
-const int PAL_N = 63;
+const int PAL_N = 64;
 const vec3 PALETTE[PAL_N] = vec3[](
     vec3(1.0000, 1.0000, 1.0000),
     vec3(0.8784, 0.2510, 0.3059),
@@ -118,7 +118,8 @@ const vec3 PALETTE[PAL_N] = vec3[](
     vec3(1.0000, 0.8863, 0.4784),
     vec3(0.1804, 0.4784, 0.2353),
     vec3(0.0431, 0.0314, 0.0235),
-    vec3(0.1804, 0.1333, 0.0980)
+    vec3(0.1804, 0.1333, 0.0980),
+    vec3(0.2314, 0.1647, 0.1020)
 );
 
 const float MARGIN = 3.0;

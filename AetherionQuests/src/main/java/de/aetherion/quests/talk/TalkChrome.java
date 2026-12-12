@@ -16,7 +16,7 @@ import org.joml.Vector3f;
  * One visual language for everything that floats over a living NPC — badge, quest coin,
  * talk field, reply chips, quest card, ambient lines.
  * <p>
- * Ink panels (one dark blue-black at different strengths), the NPC's own name colour as the
+ * Ink panels (one warm ink, the Journal's and the HUD's since 2026-12-12, at different strengths), the NPC's own name colour as the
  * only colour thread (refined from the 16 legacy colours), small-caps for secondary labels,
  * and one vertical rhythm: the badge right over the head, the talk field growing out of it.
  */
@@ -29,23 +29,23 @@ public final class TalkChrome {
      * Palette
      * ===================================================================== */
 
-    public static final int INK_R = 16;
-    public static final int INK_G = 16;
-    public static final int INK_B = 24;
+    public static final int INK_R = 30;
+    public static final int INK_G = 22;
+    public static final int INK_B = 16;
     public static final TextColor INK = TextColor.color(INK_R, INK_G, INK_B);
 
     /** Body copy. */
-    public static final TextColor TEXT = TextColor.color(0xF2F2F7);
+    public static final TextColor TEXT = TextColor.color(0xF6EEDD);
     /** Secondary labels (subtitles, descriptions). */
-    public static final TextColor MUTED = TextColor.color(0xA4A7B7);
+    public static final TextColor MUTED = TextColor.color(0xBBAD94);
     /** Tertiary (previous line, keys, bullets). */
-    public static final TextColor FAINT = TextColor.color(0x6B6E80);
+    public static final TextColor FAINT = TextColor.color(0x7F715E);
     /** Quests: offers, titles, the "!" mark. */
     public static final TextColor QUEST = TextColor.color(0xF5C451);
     /** Ready to hand in. */
     public static final TextColor READY = TextColor.color(0x7CE8A0);
     /** In progress — quiet. */
-    public static final TextColor PENDING = TextColor.color(0x8E92A6);
+    public static final TextColor PENDING = TextColor.color(0x9C8B6E);
     public static final TextColor WARN = TextColor.color(0xF08C78);
     /** "Sure? Click again." */
     public static final TextColor AMBER = TextColor.color(0xF5B44A);

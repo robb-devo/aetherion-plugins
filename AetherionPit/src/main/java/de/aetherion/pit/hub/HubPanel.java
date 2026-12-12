@@ -25,13 +25,13 @@ import java.util.List;
 public final class HubPanel {
 
     public static final String TAG = "ae_hub_panel";
-    public static final TextColor TEXT = TextColor.color(0xF2F2F7);
-    public static final TextColor MUTED = TextColor.color(0xA4A7B7);
-    public static final TextColor FAINT = TextColor.color(0x6B6E80);
+    public static final TextColor TEXT = TextColor.color(0xF6EEDD);
+    public static final TextColor MUTED = TextColor.color(0xBBAD94);
+    public static final TextColor FAINT = TextColor.color(0x7F715E);
     public static final TextColor GOLD = TextColor.color(0xF5C451);
     public static final TextColor READY = TextColor.color(0x7CE8A0);
     public static final TextColor WARN = TextColor.color(0xF08C78);
-    private static final int INK_R = 16, INK_G = 16, INK_B = 24;
+    private static final int INK_R = 30, INK_G = 22, INK_B = 16;
     private static final int BODY_ALPHA = 222;
     private static final int RIM_ALPHA = 130;
     private static final float PX = 0.025f;
