@@ -1,0 +1,822 @@
+{
+ "props": [
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -463.5,
+   "y": 92,
+   "z": -955.5,
+   "yaw": 90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8517,
+   "x": -454.5,
+   "y": 90,
+   "z": -895.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -452.5,
+   "y": 90,
+   "z": -898.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8518,
+   "x": -449.5,
+   "y": 90,
+   "z": -899.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -448.5,
+   "y": 90,
+   "z": -895.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -447.5,
+   "y": 90,
+   "z": -903.5,
+   "yaw": -180.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -445.5,
+   "y": 90,
+   "z": -909.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -444.5,
+   "y": 90,
+   "z": -887.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -435.5,
+   "y": 90,
+   "z": -879.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -434.5,
+   "y": 90,
+   "z": -924.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -433.5,
+   "y": 90,
+   "z": -921.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -428.5,
+   "y": 90,
+   "z": -875.5,
+   "yaw": 90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -426.5,
+   "y": 90,
+   "z": -929.5,
+   "yaw": -90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -424.5,
+   "y": 90,
+   "z": -872.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -423.5,
+   "y": 89,
+   "z": -949.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -423.5,
+   "y": 90,
+   "z": -933.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -419.5,
+   "y": 89,
+   "z": -905.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8522,
+   "x": -419.5,
+   "y": 90,
+   "z": -862.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8517,
+   "x": -418.5,
+   "y": 90,
+   "z": -865.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8437,
+   "x": -418.5,
+   "y": 90,
+   "z": -845.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -417.5,
+   "y": 90,
+   "z": -860.5,
+   "yaw": 0.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -417.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -417.5,
+   "y": 90,
+   "z": -840.5,
+   "yaw": 0.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -410.5,
+   "y": 90,
+   "z": -939.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8435,
+   "x": -407.5,
+   "y": 89,
+   "z": -847.0,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.15
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8460,
+   "x": -407.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -405.5,
+   "y": 90,
+   "z": -929.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -400.5,
+   "y": 90,
+   "z": -917.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -398.5,
+   "y": 90,
+   "z": -939.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8460,
+   "x": -398.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8438,
+   "x": -398.5,
+   "y": 90,
+   "z": -836.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -397.5,
+   "y": 89,
+   "z": -895.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -391.5,
+   "y": 89,
+   "z": -903.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8460,
+   "x": -389.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -388.5,
+   "y": 90,
+   "z": -917.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -388.5,
+   "y": 90,
+   "z": -837.5,
+   "yaw": 0.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -388.5,
+   "y": 90,
+   "z": -822.5,
+   "yaw": 0.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8521,
+   "x": -387.5,
+   "y": 90,
+   "z": -827.5,
+   "yaw": -90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -386.5,
+   "y": 90,
+   "z": -939.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -384.5,
+   "y": 90,
+   "z": -820.5,
+   "yaw": 0.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -380.5,
+   "y": 90,
+   "z": -928.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8460,
+   "x": -380.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -378.5,
+   "y": 90,
+   "z": -921.5,
+   "yaw": 90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8435,
+   "x": -377.5,
+   "y": 89,
+   "z": -851.0,
+   "yaw": -90.0,
+   "scale": 1.0,
+   "lift": 0.15
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -374.5,
+   "y": 90,
+   "z": -820.5,
+   "yaw": -180.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8521,
+   "x": -373.5,
+   "y": 90,
+   "z": -815.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -371.5,
+   "y": 90,
+   "z": -915.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -371.5,
+   "y": 89,
+   "z": -895.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8521,
+   "x": -371.5,
+   "y": 90,
+   "z": -827.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -370.5,
+   "y": 90,
+   "z": -837.5,
+   "yaw": -180.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -370.5,
+   "y": 90,
+   "z": -822.5,
+   "yaw": -180.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -368.5,
+   "y": 90,
+   "z": -868.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -367.5,
+   "y": 90,
+   "z": -890.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -367.5,
+   "y": 90,
+   "z": -843.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -366.5,
+   "y": 90,
+   "z": -872.5,
+   "yaw": -180.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -365.5,
+   "y": 90,
+   "z": -860.5,
+   "yaw": -180.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8511,
+   "x": -365.5,
+   "y": 90,
+   "z": -840.5,
+   "yaw": -180.0,
+   "scale": 1.2,
+   "lift": 1.8
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8519,
+   "x": -364.5,
+   "y": 90,
+   "z": -862.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8436,
+   "x": -364.5,
+   "y": 90,
+   "z": -844.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8520,
+   "x": -362.5,
+   "y": 90,
+   "z": -836.5,
+   "yaw": 90.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8516,
+   "x": -361.5,
+   "y": 89,
+   "z": -939.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.2
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -361.5,
+   "y": 90,
+   "z": -901.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -358.5,
+   "y": 90,
+   "z": -919.5,
+   "yaw": 90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -356.5,
+   "y": 92,
+   "z": -988.5,
+   "yaw": -180.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -350.5,
+   "y": 90,
+   "z": -920.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -349.5,
+   "y": 90,
+   "z": -917.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -337.5,
+   "y": 90,
+   "z": -885.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8517,
+   "x": -336.5,
+   "y": 90,
+   "z": -899.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8523,
+   "x": -334.5,
+   "y": 90,
+   "z": -902.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -333.5,
+   "y": 90,
+   "z": -888.5,
+   "yaw": -90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8518,
+   "x": -331.5,
+   "y": 90,
+   "z": -903.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -331.5,
+   "y": 92,
+   "z": -841.5,
+   "yaw": -90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8513,
+   "x": -330.5,
+   "y": 90,
+   "z": -899.5,
+   "yaw": 0.0,
+   "scale": 1.0,
+   "lift": 0.5
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8514,
+   "x": -324.5,
+   "y": 91,
+   "z": -962.5,
+   "yaw": -90.0,
+   "scale": 1.5,
+   "lift": 0.75
+  },
+  {
+   "item": "minecraft:turtle_scute",
+   "cmd": 8524,
+   "x": -301.5,
+   "y": 122,
+   "z": -849.5,
+   "yaw": 0.0,
+   "scale": 2.0,
+   "lift": 1.0
+  }
+ ],
+ "seats": [
+  {
+   "x": -387.5,
+   "y": 90.537,
+   "z": -827.66,
+   "yaw": -90.0,
+   "out": [
+    -386.55,
+    90,
+    -827.66
+   ]
+  },
+  {
+   "x": -387.5,
+   "y": 90.537,
+   "z": -826.98,
+   "yaw": -90.0,
+   "out": [
+    -386.55,
+    90,
+    -826.98
+   ]
+  },
+  {
+   "x": -373.5,
+   "y": 90.537,
+   "z": -816.02,
+   "yaw": 90.0,
+   "out": [
+    -374.45,
+    90,
+    -816.02
+   ]
+  },
+  {
+   "x": -373.5,
+   "y": 90.537,
+   "z": -815.34,
+   "yaw": 90.0,
+   "out": [
+    -374.45,
+    90,
+    -815.34
+   ]
+  },
+  {
+   "x": -371.5,
+   "y": 90.537,
+   "z": -828.02,
+   "yaw": 90.0,
+   "out": [
+    -372.45,
+    90,
+    -828.02
+   ]
+  },
+  {
+   "x": -371.5,
+   "y": 90.537,
+   "z": -827.34,
+   "yaw": 90.0,
+   "out": [
+    -372.45,
+    90,
+    -827.34
+   ]
+  }
+ ]
+}

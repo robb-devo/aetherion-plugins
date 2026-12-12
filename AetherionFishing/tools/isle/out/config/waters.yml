@@ -1,0 +1,72 @@
+# Named waters. circles: "x z radius" (world). kind: lake (lake level only), tarn (above it), fountain.
+# Written deepest first: where two circles overlap, the water with the higher level is meant.
+waters:
+  sky_eye:
+    name: The Sky Eye
+    kind: lake
+    blurb: "White water at the lip of the fall"
+    major: true
+    circles: ["-391.5 -927.5 17"]
+  south_deep:
+    name: South Deep
+    kind: lake
+    blurb: "Dark water under Bell Rock"
+    major: true
+    circles: ["-371.5 -917.5 13"]
+  bellwater_cove:
+    name: Bellwater
+    kind: lake
+    blurb: "The deep off the Old Light"
+    circles: ["-410.5 -941.5 13"]
+  skyfall_tarns:
+    name: Skyfall Tarn
+    kind: tarn
+    blurb: "The high tarn. Its water falls back into the lake"
+    circles: ["-391.5 -1011.5 6"]
+  mirror_reach:
+    name: Mirror Reach
+    kind: lake
+    blurb: "Open water east of the Long Pier. The sky lies on it"
+    major: true
+    circles: ["-349.5 -919.5 17"]
+  westwater:
+    name: Westwater
+    kind: lake
+    blurb: "Open water round Heron Rock"
+    circles: ["-433.5 -923.5 17"]
+  westcliff_pools:
+    name: Westcliff Pools
+    kind: tarn
+    blurb: "Two rock pools on the west crag"
+    circles: ["-494.5 -937.5 5", "-487.5 -929.5 5"]
+  eastridge_tarns:
+    name: Eastridge Tarns
+    kind: tarn
+    blurb: "Cold tarns on the east ridge"
+    circles: ["-289.5 -947.5 5", "-295.5 -939.5 5"]
+  tower_pools:
+    name: Tower Pools
+    kind: tarn
+    blurb: "A pool in the lighthouse's shadow"
+    circles: ["-291.5 -863.5 5"]
+  reedwater:
+    name: Reedwater
+    kind: lake
+    blurb: "The west reed belt. Pike wait between the stalks"
+    circles: ["-449.5 -897.5 19"]
+  boathouse_reach:
+    name: Boathouse Reach
+    kind: lake
+    blurb: "The east reeds below the boat shed"
+    circles: ["-333.5 -897.5 19"]
+  lantern_cove:
+    name: Lantern Cove
+    kind: lake
+    blurb: "The harbour basin. Calm water under the quay lamps"
+    circles: ["-391.5 -856.5 20"]
+  wishing_fountain:
+    name: Wishing Fountain
+    kind: fountain
+    blurb: "A coin in, a wish out"
+    major: true
+    circles: ["-379.5 -830.5 4"]

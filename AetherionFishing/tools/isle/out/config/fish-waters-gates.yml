@@ -1,0 +1,16 @@
+# NEW section. The one table of the waters' levels: nothing bites in a water below its level, and its gate
+# (prop pier_gate, swapped for pier_gate_open) stands closed. temper: see minigame.tempers.
+fish-waters-gates:
+  lantern_cove: {level: 0, temper: calm}
+  wishing_fountain: {level: 0, temper: calm}
+  boathouse_reach: {level: 5, temper: nervous, gate: "-333.5 90 -888.5", yaw: -90.0}
+  reedwater: {level: 5, temper: nervous, gate: "-428.5 90 -875.5", yaw: 90.0}
+  eastridge_tarns: {level: 12, temper: plain, gate: "-324.5 91 -962.5", yaw: -90.0}
+  mirror_reach: {level: 12, temper: plain, gate: "-366.5 90 -872.5", yaw: 180.0}
+  tower_pools: {level: 12, temper: plain, gate: "-331.5 92 -841.5", yaw: -90.0}
+  westcliff_pools: {level: 12, temper: plain, gate: "-463.5 92 -955.5", yaw: 90.0}
+  westwater: {level: 12, temper: plain, gate: "-447.5 90 -903.5", yaw: 180.0}
+  bellwater_cove: {level: 20, temper: heavy, gate: "-426.5 90 -929.5", yaw: -90.0}
+  skyfall_tarns: {level: 20, temper: plain, gate: "-356.5 92 -988.5", yaw: 180.0}
+  south_deep: {level: 20, temper: heavy, gate: "-358.5 90 -919.5", yaw: 90.0}
+  sky_eye: {level: 30, temper: wild, gate: "-378.5 90 -921.5", yaw: 90.0}

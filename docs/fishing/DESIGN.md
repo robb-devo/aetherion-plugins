@@ -214,7 +214,12 @@ Lamps: `harbour_lamp` (post), `harbour_lamp_stand` (deck), `harbour_lamp_hang` (
 ## Assumptions (isle)
 
 - The isle's box may grow from the old footprint to x -576..-209, z -1056..-705, y 46..175; nothing else stands there.
-- Water ids stay; levels, tempers and circles are mine. `sky_eye` was a tarn-like water and is now the lake's middle.
+- The twelve water ids stay (every species home of `Species.java` still exists: `out/config/species-homes.md`);
+  levels, tempers and circles are mine. `sky_eye` is a new, thirteenth water: no species calls it home yet, the
+  legendaries should move there (Opus, with the fish tables).
+- Cast presets keep the plugin's keys: `harbourmaster` = Maren, `bait` = Tilly, `taxidermist` = Odile,
+  `lakewatcher` = Old Finn's place on the west mole; `pier_warden` and `smoker` are new keys.
+- The Eldermaw's three swim circles lie in the deep ring between the Eye and the rocks (`places.py` proves them).
 - The smoker is the existing fish buyer moved to a smoke house; if the buyer is Maren today, the mark is just a free place.
 - The Eldermaw swims two circuits (`isle.json` circuits: open lake, the deep); its body is not built.
 - Chimney smoke, the fall's spray and the lighthouse beam are Core `Vfx` work for the plugin, not blocks.

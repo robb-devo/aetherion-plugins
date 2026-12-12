@@ -1,0 +1,11 @@
+fish-isle:
+  enabled: true
+  footprint:
+    world: world
+    min-x: -576
+    max-x: -209
+    min-z: -1056
+    max-z: -705
+  # The plaza south of the Wishing Fountain (unchanged). The hub pad's spawn points here.
+  landing: {world: world, x: -380.0, y: 90.0, z: -815.5, yaw: 180.0}
+  lake-surface-y: 89

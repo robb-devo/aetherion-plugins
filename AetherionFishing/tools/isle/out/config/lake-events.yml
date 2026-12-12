@@ -1,0 +1,7 @@
+# Under lake-events: in the config (the timings stay as they are).
+eldermaw:
+  # "x z radius" swim circles, proven open water at y 85-88 by places.py.
+  circuits: ["-391.5 -959.5 10", "-365.5 -947.5 10", "-411.5 -905.5 10"]
+  swim-y: 85.4
+# The isle's six bells (the harbour_bell props; they "ring" before each event).
+bells: ["-417.5 91 -843.5", "-367.5 91 -843.5", "-452.5 91 -898.5", "-334.5 91 -902.5", "-350.5 91 -920.5", "-434.5 91 -924.5"]
