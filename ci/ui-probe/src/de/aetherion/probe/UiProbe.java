@@ -45,6 +45,10 @@ import java.util.List;
  * the numbers). The recording then shows each transition from its first frame (cut_frames.py cuts them out).
  *
  * <p>Pages named {@code tip_*} get an item with a tooltip on slot (4, 2); drive.py hovers it for the screenshot.
+ *
+ * <p>Pages named {@code *wire_*} are sent as their menus send them, unmarked: {@link Wire} switches Core's own
+ * PageMotion on for them, with ProtocolLib as on a live server, so the recording shows what the wire does to a page
+ * (and the client would be kicked here first if a rewritten packet were wrong).
  */
 public final class UiProbe extends JavaPlugin implements Listener {
 
@@ -161,7 +165,11 @@ public final class UiProbe extends JavaPlugin implements Listener {
         Sample sample = samples.get(index);
         int tick = (int) (player.getWorld().getGameTime() % ticks);
         Page page = new Page();
-        Inventory inv = Bukkit.createInventory(page, sample.rows() * 9, retime(sample.title(), tick));
+        // a *wire_* page goes out as its menu sends it; Core's PageMotion marks it on the wire (Wire)
+        boolean wired = sample.name().contains("wire_");
+        wire(wired);
+        Inventory inv = Bukkit.createInventory(page, sample.rows() * 9,
+                wired ? sample.title() : retime(sample.title(), tick));
         page.inventory = inv;
         if (sample.name().startsWith("tip_")) {
             inv.setItem(2 * 9 + 4, tooltip());
@@ -169,6 +177,24 @@ public final class UiProbe extends JavaPlugin implements Listener {
         player.openInventory(inv);
         getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
         Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+    }
+
+    private boolean wireOn;
+    private boolean wireBroken;
+
+    /** Switches the real page motion on for the *wire_* pages and off for the gallery (its pages are marked already). */
+    private void wire(boolean on) {
+        if (on == wireOn || wireBroken) {
+            return;
+        }
+        try {
+            Wire.set(this, on);
+            wireOn = on;
+            getLogger().info("[probe] wire " + (on ? "on" : "off"));
+        } catch (RuntimeException | LinkageError error) {
+            wireBroken = true;
+            getLogger().warning("[probe] wire unavailable: " + error);
+        }
     }
 
     /** {@code title} with every moving glyph's start moved by {@code now} ticks (the samples are built for tick 0). */

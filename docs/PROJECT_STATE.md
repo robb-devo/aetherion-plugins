@@ -5551,6 +5551,7 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
 - **Checks**: `mvn -pl AetherionCore test`, `mvn -pl AetherionItems test`; previews as in the HANDOFF with
   `-Djournal.samples`, `-Djournal.spreads`, `-Djournal.motion` and `render_title.py <file> <dir> <jar> [seconds,...]`
   (a list of seconds renders the frames of a move); the ui-probe gallery opens every spread (EN/DE), every sub-page
-  (EN/DE) and the pairs `pre_*` / `move_*` of every kind of change.
+  (EN/DE) and the pairs `pre_*` / `move_*` of every kind of change, and walks the book once on the real wire
+  (`move_wire_*`: unmarked titles, Core's `PageMotion` with ProtocolLib in the probe server, `ci/ui-probe` `Wire`).
 - **Needs a pack swap** when it goes live (new glyphs, fonts and the text shader), together with Core + Items +
   AetherMobs + Hub on every backend that loads them.

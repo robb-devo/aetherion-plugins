@@ -276,6 +276,26 @@ class JournalSpreadSamplesTest {
             change(lines, "call_ring", 6, today, 6, called, null);
             change(lines, "unfold_shop_de", 6, werkstatt, 5, shop, german);
             Files.write(Path.of(out), lines, StandardCharsets.UTF_8);
+
+            // The same walk as the menus send it, nothing marked: the client probe runs Core's PageMotion with
+            // ProtocolLib on these (ci/ui-probe, pages named *wire_*), so the wire itself is seen in a client -
+            // the packet rewritten on a shallow clone, the page found by its token, the move chosen from the
+            // page before.
+            String wire = System.getProperty("journal.wire");
+            if (wire != null) {
+                Component materials = de.aetherion.items.util.ManagerChrome.title(
+                        de.aetherion.items.util.ManagerChrome.Page.SHOP_MATERIALS);
+                List<String> walk = new ArrayList<>();
+                Object[][] steps = {{"book_opens", 6, today}, {"turn_forward", 6, workshop}, {"unfold_shop", 5, shop},
+                        {"unfold_boosts", 5, boosts}, {"glide_to_materials", 5, materials}, {"fold_to_shop", 5, shop},
+                        {"fold_to_workshop", 6, workshop}, {"turn_backward", 6, character},
+                        {"same_page_again", 6, character}};
+                for (Object[] step : steps) {
+                    walk.add("move_wire_" + step[0] + " " + step[1] + " \t"
+                            + GsonComponentSerializer.gson().serialize((Component) step[2]));
+                }
+                Files.write(Path.of(wire), walk, StandardCharsets.UTF_8);
+            }
         } finally {
             de.aetherion.core.api.JournalText.setEnabled(false);
         }

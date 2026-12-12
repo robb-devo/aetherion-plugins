@@ -39,6 +39,14 @@ python3 "$HERE/fetch_paper.py" 1.21.1 "$SRV/paper.jar" > "$OUT/paper-fetch.log" 
 (cd "$SRV" && java -Dpaperclip.patchonly=true -jar paper.jar > "$OUT/paperclip.log" 2>&1) || { tail -20 "$OUT/paperclip.log"; fail "paperclip"; exit 1; }
 CP=$(find "$SRV/libraries" "$SRV/versions" -name '*.jar' | tr '\n' ':')
 mkdir -p "$WORK/probe/classes"
+# The real wire for the pages named *wire_* (Wire.java): the classes of the built Core and Items jars go into the
+# probe's jar (their plugins are not loaded), ProtocolLib comes from Maven's cache (the build depends on it).
+for J in "$ROOT"/AetherionCore/target/AetherionCore-*.jar "$ROOT"/AetherionItems/target/AetherionItems-*.jar; do
+  [ -f "$J" ] && (cd "$WORK/probe/classes" && unzip -qo "$J" -x plugin.yml config.yml 'META-INF/*') || true
+done
+PLIB=$(find "$HOME/.m2/repository" -name 'ProtocolLib-*.jar' 2>/dev/null | sort | tail -1)
+if [ -n "$PLIB" ]; then cp "$PLIB" "$SRV/plugins/ProtocolLib.jar"; else echo "::warning title=ui-probe::no ProtocolLib jar: the wire pages stay unmarked"; fi
+CP="$CP$WORK/probe/classes"
 javac --release 21 -nowarn -cp "$CP" -d "$WORK/probe/classes" $(find "$HERE/src" -name '*.java') > "$OUT/javac.log" 2>&1 \
   || { cat "$OUT/javac.log"; fail "probe plugin does not compile"; exit 1; }
 cp "$HERE/plugin.yml" "$WORK/probe/classes/"
