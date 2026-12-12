@@ -479,6 +479,11 @@ final class ScreenArt {
         while (!out.isEmpty() && HudPen.textWidth(out + "..", bold) > px) {
             out = out.substring(0, out.length() - 1).stripTrailing();
         }
+        // on a word's end where there is one close by ("Compressed.." rather than "Compr..")
+        int space = out.lastIndexOf(' ');
+        if (space > 0 && space >= out.length() - 12) {
+            out = out.substring(0, space).stripTrailing();
+        }
         return out + "..";
     }
 

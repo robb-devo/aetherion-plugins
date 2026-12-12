@@ -200,6 +200,7 @@ public final class HudCards implements Listener {
     private boolean bigStay;
     private boolean scroll;
     private int scrollTicks;
+    private int scrollExtraTicks;
     /** Stay mode: only the sneak key closes a big card (clicks belong to whatever the player is doing). */
     private boolean staySneakOnly;
     /** Stay mode: how long a card that has fully come in stays before anything may close it. */
@@ -368,6 +369,7 @@ public final class HudCards implements Listener {
         // closes it early). Elsewhere, and with scroll: false, the floating card as before.
         scroll = cfg.getBoolean("hud-cards.scroll", true);
         scrollTicks = 20 * (int) clamp(cfg.getInt("hud-cards.scroll-seconds", 8), 3, 60);
+        scrollExtraTicks = 20 * (int) clamp(cfg.getInt("hud-cards.scroll-extra-seconds", 2), 0, 10);
         plugin.getLogger().info("Screen cards " + (enabled ? "on" : "off")
                 + (bigStay ? ", big cards stay until closed" + (staySneakOnly ? " (sneak)" : "") : "") + ".");
     }
@@ -1116,10 +1118,16 @@ public final class HudCards implements Listener {
         if (note.length() > 0) {
             rows.add(note.toString());
         }
+        // more words, more time: scroll-extra-seconds for every line over three (they wrap to the paper's width)
+        int written = 0;
+        for (String row : rows) {
+            written += Math.max(1, (int) Math.ceil(de.aetherion.core.api.TextWidth.legacy(row) / (double) SCROLL_LINE));
+        }
+        int read = scrollTicks + scrollExtraTicks * Math.max(0, Math.min(written, de.aetherion.core.api.HudStage.SCROLL_MAX_LINES) - 3);
         boolean shown;
         try {
             shown = de.aetherion.core.api.HudStage.scroll(player, TalkText.strip(c.header() == null ? "" : c.header()),
-                    TalkText.strip(c.title() == null ? "" : c.title()), rows, hint, scrollTicks);
+                    TalkText.strip(c.title() == null ? "" : c.title()), rows, hint, read);
         } catch (LinkageError ex) {
             shown = false;
         }
@@ -1128,7 +1136,7 @@ public final class HudCards implements Listener {
         }
         sh.scroll = true;
         sh.revealEnd = de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + 6L;
-        sh.endAt = tick + de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + scrollTicks;
+        sh.endAt = tick + de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + read;
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.MASTER, 0.9f, 1.0f);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.75f, 1.05f);
         return true;
