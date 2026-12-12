@@ -110,7 +110,7 @@ public final class DungeonJournalGUI {
             });
 
             inv.setItem(CodexChrome.HEADER, GuiItems.named(Material.WRITABLE_BOOK,
-                    "§5Boss Journal §8· §f" + slain + "§8/§7" + total,
+                    "§5Bosses §8· §f" + slain + "§8/§7" + total,
                     "§8Every boss BossEngine knows.",
                     "",
                     "§7Bosses slain §f" + slain + "§8/§7" + total,
@@ -139,7 +139,7 @@ public final class DungeonJournalGUI {
                 inv.setItem(31, GuiItems.named(Material.BARRIER, "§cNo bosses loaded",
                         "§7BossEngine is missing", "§7or has no templates."));
             }
-            inv.setItem(CodexChrome.BACK, CodexChrome.back("the Codex"));
+            inv.setItem(CodexChrome.BACK, CodexChrome.back("Codex"));
             if (page > 1) {
                 inv.setItem(CodexChrome.PREV, CodexChrome.prev(page, pages));
             }

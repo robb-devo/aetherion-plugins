@@ -433,7 +433,7 @@ public class StorageListener implements Listener {
          */
 
         if (slot == 45) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+            de.aetherion.items.util.ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
             return;
         }
 

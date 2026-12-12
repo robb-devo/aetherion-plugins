@@ -447,8 +447,14 @@ public final class ChromePage {
         if (width(text) > MAX_LABEL && text.contains("·")) {
             text = text.substring(text.lastIndexOf('·') + 1).trim();
         }
+        boolean cut = false;
         while (width(text) > MAX_LABEL && text.contains(" ")) {
             text = text.substring(0, text.lastIndexOf(' ')).trim();
+            cut = true;
+        }
+        if (cut) {
+            // a name cut after "OF THE" reads like a mistake: end it on its last real word
+            text = text.replaceAll("( (OF|THE|AND|A|AN|IN|DER|DIE|DAS|DES|DEM|DEN|VON|UND|IM))+$", "");
         }
         while (!text.isEmpty() && width(text) > MAX_LABEL) {
             text = text.substring(0, text.length() - 1).trim();

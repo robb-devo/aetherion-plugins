@@ -132,7 +132,7 @@ public class LoadoutListener implements Listener {
             }
             inventory.setItem(column[4], button(player, set, worn, empty, loose));
         }
-        inventory.setItem(ManagerNav.SLOT, ManagerNav.button());
+        inventory.setItem(ManagerNav.SLOT, ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.CHARACTER));
     }
 
     /**
@@ -247,7 +247,7 @@ public class LoadoutListener implements Listener {
         }
         event.setCancelled(true);
         if (raw == ManagerNav.SLOT) {
-            ManagerNav.openManager(player);
+            ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
             return;
         }
         for (int set = 1; set <= SETS; set++) {

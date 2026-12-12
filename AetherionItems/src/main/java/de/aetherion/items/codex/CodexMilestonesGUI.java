@@ -72,7 +72,7 @@ public final class CodexMilestonesGUI {
             if (skills != null) {
                 seals(inv, player, service, skills);
             }
-            inv.setItem(CodexChrome.BACK, CodexChrome.back("the Codex"));
+            inv.setItem(CodexChrome.BACK, CodexChrome.back("Codex"));
         }
 
         private void road(Inventory inv, int row, CodexBook.Summary summary, CodexBook.Ledger ledger) {
@@ -130,7 +130,7 @@ public final class CodexMilestonesGUI {
                     "§7Every skill earns a seal the first",
                     "§7time it reaches each rarity.",
                     "",
-                    "§eClick §7for the skill overview"));
+                    "§eClick §7for your skills §8(Character › Skills)"));
             String[] names = {"", "Uncommon", "Rare", "Epic", "Legendary", "Mythic"};
             String[] colors = {"", "§a", "§b", "§5", "§6", "§d"};
             Material[] panes = {null, Material.LIME_DYE, Material.LIGHT_BLUE_DYE, Material.PURPLE_DYE,
@@ -172,10 +172,12 @@ public final class CodexMilestonesGUI {
                 return;
             }
             if (slot == SEAL_ROW * 9) {
-                if (CodexChrome.gate(player, CodexChrome.Tab.SKILLS) == null) {
+                String locked = CodexChrome.skillsGate(player);
+                if (locked == null) {
                     CodexMenus.openSkills(player);
                 } else {
-                    CodexMenus.openGated(player, CodexChrome.Tab.SKILLS);
+                    player.sendMessage(locked);
+                    CodexChrome.deny(player);
                 }
                 return;
             }

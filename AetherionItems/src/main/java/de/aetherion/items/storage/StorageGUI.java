@@ -182,7 +182,7 @@ public class StorageGUI {
          * =====================================================
          */
 
-        inventory.setItem(45, de.aetherion.items.util.ManagerNav.button());
+        inventory.setItem(45, de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.CHARACTER));
 
 
         /*

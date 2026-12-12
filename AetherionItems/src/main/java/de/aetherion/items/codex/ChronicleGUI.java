@@ -85,9 +85,7 @@ public final class ChronicleGUI {
                         ? page(lore)
                         : GuiItems.named(Material.GRAY_DYE, "§8???", "§7Not found yet."));
             }
-            inventory.setItem(CodexChrome.BACK, CodexChrome.back("the Boss Journal"));
-            inventory.setItem(CodexChrome.CLOSE, de.aetherion.items.util.GuiIcons.icon(
-                    GuiItems.named(Material.BARRIER, "§cClose", "§8Esc works too."), de.aetherion.items.util.GuiIcons.CLOSE));
+            inventory.setItem(CodexChrome.BACK, CodexChrome.back("Bosses"));
         }
 
         private static ItemStack page(StoryLore lore) {

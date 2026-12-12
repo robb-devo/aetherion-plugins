@@ -18,24 +18,25 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Shared page chrome for the Codex (Collection, Bestiary, Journal, Milestones, hub) and the
- * skill overview. Same tab strip on top, same nav row at the bottom, so every page is one click
- * from every other.
+ * Shared page chrome for the Codex. The Codex's front page is its contents page (the four books as tiles, no
+ * tabs); the four books (Collection, Bestiary, Bosses, Milestones) share one tab strip, so each is one click from
+ * the others, and Back, bottom left, leads one level up: from a book to the contents page, from there to the
+ * Journal (docs/journal/STRUCTURE.md). No Close button: Esc closes.
  *
  * <pre>
- * row 0  [Codex][Collection][Bestiary][Journal][ HEADER ][Skills][Milestones][tool][tool]
- * row 5  [Back][ ][Prev][Sort][Close][Filter][Next][ ][ ]
+ * row 0  [Collection][Bestiary][Bosses][Milestones][ HEADER ][ ][ ][tool][tool]
+ * row 5  [Back][ ][Prev][Sort][ ][Filter][Next][ ][ ]
  * </pre>
  */
 public final class CodexChrome {
 
     public enum Tab {
-        HUB(0),
-        COLLECTION(1),
-        BESTIARY(2),
-        JOURNAL(3),
-        SKILLS(5),
-        MILESTONES(6);
+        /** The contents page: not a tab (Back leads there). */
+        HUB(-1),
+        COLLECTION(0),
+        BESTIARY(1),
+        JOURNAL(2),
+        MILESTONES(3);
 
         private final int slot;
 
@@ -54,7 +55,8 @@ public final class CodexChrome {
     public static final int BACK = de.aetherion.items.util.ManagerNav.SLOT;
     public static final int PREV = 47;
     public static final int SORT = 48;
-    public static final int CLOSE = 49;
+    /** The middle of the bottom row: an entry's Claim button. (There is no Close: Esc closes.) */
+    public static final int CLAIM = 49;
     public static final int FILTER = 50;
     public static final int NEXT = 51;
 
@@ -77,10 +79,14 @@ public final class CodexChrome {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             inventory.setItem(slot, (slot < 9 || slot >= inventory.getSize() - 9 ? header : body).clone());
         }
-        for (Tab tab : Tab.values()) {
-            inventory.setItem(tab.slot(), tabItem(player, tab, tab == active));
+        if (active == Tab.HUB) {
+            return;     // the contents page shows the books as tiles
         }
-        inventory.setItem(CLOSE, GuiIcons.icon(GuiItems.named(Material.BARRIER, "§cClose", "§8Esc works too."), GuiIcons.CLOSE));
+        for (Tab tab : Tab.values()) {
+            if (tab.slot() >= 0) {
+                inventory.setItem(tab.slot(), tabItem(player, tab, tab == active));
+            }
+        }
     }
 
     /** Tints the side columns of the body in a category's pane color. */
@@ -104,7 +110,7 @@ public final class CodexChrome {
     }
 
     public static ItemStack back(String to) {
-        return GuiIcons.icon(GuiItems.named(Material.ARROW, "§eBack", "§7To " + to + "."), GuiIcons.BACK);
+        return de.aetherion.items.util.ManagerNav.to(to);
     }
 
     public static ItemStack prev(int page, int pages) {
@@ -141,8 +147,7 @@ public final class CodexChrome {
             case HUB -> "Aetherion Codex";
             case COLLECTION -> "Collection";
             case BESTIARY -> "Bestiary";
-            case JOURNAL -> "Boss Journal";
-            case SKILLS -> "Skills";
+            case JOURNAL -> "Bosses";
             case MILESTONES -> "Milestones";
         };
     }
@@ -153,7 +158,6 @@ public final class CodexChrome {
             case COLLECTION -> "§a";
             case BESTIARY -> "§6";
             case JOURNAL -> "§5";
-            case SKILLS -> "§b";
             case MILESTONES -> "§e";
         };
     }
@@ -164,7 +168,6 @@ public final class CodexChrome {
             case COLLECTION -> Material.IRON_PICKAXE;
             case BESTIARY -> Material.BONE;
             case JOURNAL -> Material.WRITABLE_BOOK;
-            case SKILLS -> Material.EXPERIENCE_BOTTLE;
             case MILESTONES -> Material.BEACON;
         };
     }
@@ -175,7 +178,6 @@ public final class CodexChrome {
             case COLLECTION -> "Everything you gathered, tiered.";
             case BESTIARY -> "Everything you fought, tiered.";
             case JOURNAL -> "Bosses and what they drop.";
-            case SKILLS -> "Your loadout and every skill level.";
             case MILESTONES -> "Permanent perks from the ledgers.";
         };
     }
@@ -216,13 +218,25 @@ public final class CodexChrome {
             case COLLECTION -> progress.collection(player) ? null : progress.collectionHint();
             case BESTIARY -> progress.bestiary(player) ? null : progress.bestiaryHint();
             case JOURNAL -> progress.journal(player) || !ChronicleGUI.pages(player).isEmpty() ? null : progress.journalHint();
-            case SKILLS -> progress.skills(player) ? null : progress.hint(player, ProgressionService.Flag.SKILLS);
             default -> null;
         };
     }
 
+    /** Hint while the skills are still locked, or {@code null}: the Milestones page links to them. */
+    public static String skillsGate(Player player) {
+        AetherionItems plugin = AetherionItems.getInstance();
+        ProgressionService progress = plugin == null ? null : plugin.progress();
+        if (progress == null || player == null) {
+            return null;
+        }
+        return progress.skills(player) ? null : progress.hint(player, ProgressionService.Flag.SKILLS);
+    }
+
     /** Handles a click on the tab strip. Returns true when {@code slot} was a tab. */
     public static boolean clickTab(Player player, int slot, Tab active) {
+        if (active == Tab.HUB) {
+            return false;
+        }
         for (Tab tab : Tab.values()) {
             if (tab.slot() != slot) {
                 continue;

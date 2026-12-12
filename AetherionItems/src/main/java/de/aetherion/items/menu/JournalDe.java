@@ -27,21 +27,23 @@ final class JournalDe {
             {"Today", "Heute"}, {"Character", "Charakter"}, {"Journey", "Reise"}, {"Workshop", "Werkstatt"},
             {"Market", "Markt"}, {"Company", "Gemeinschaft"}, {"Settings", "Optionen"},
             // Chapter blurbs
-            {"Your goal, what opens next, the essentials.", "Dein Ziel, was als Nächstes kommt, das Wichtigste."},
+            {"What to do now, what waits for you, where you stand.", "Was jetzt zu tun ist, was auf dich wartet, wo du stehst."},
             {"Stats, skills, pets, storage, loadouts.", "Werte, Skills, Pets, Lager, Loadouts."},
-            {"Your quests, the Codex and the talk log.", "Deine Quests, der Codex und die Gespräche."},
+            {"Your quests; the Codex, the Handbook, the guide and the talk log.",
+                    "Deine Quests; der Codex, das Handbuch, der Wegweiser und die Dialoge."},
             {"Teleports, dungeons and the isles' journals.", "Teleports, Dungeons und die Bücher der Inseln."},
             {"Crafting, recipes and the anvil; Shop, Bazaar and Auction House.",
                     "Werkbank, Rezepte und Amboss; Shop, Basar und Auktionshaus."},
             {"Shop, Bazaar and Auction House.", "Shop, Basar und Auktionshaus."},
             {"Collection, Bestiary, bosses and milestones.", "Sammlungen, Bestiarium, Bosse und Meilensteine."},
             {"Party, friends, island and guild.", "Party, Freunde, Insel und Gilde."},
-            {"Language, talk mode, reports, the Handbook.", "Sprache, Gespräche, Meldungen, das Handbuch."},
+            {"Language, talk mode, ground arrows; reports.", "Sprache, Gespräche, Bodenpfeile; Meldungen."},
             // Tile texts
             {"Your level, gear and active stats.", "Dein Level, deine Ausrüstung und aktive Werte."},
             {"Your skills and their trees. Levels give points; spend them on nodes.",
                     "Deine Skills und ihre Bäume. Level bringen Punkte; gib sie für Knoten aus."},
-            {"Your caught pets. Equip one: they add stats, quietly.", "Deine gefangenen Pets. Rüste eins aus: Es gibt dir Werte, ganz leise."},
+            {"Your caught pets and the Aetherlex, their encyclopedia. Equip one: they add stats, quietly.",
+                    "Deine gefangenen Pets und das Aetherlex, ihr Lexikon. Rüste eins aus: Es gibt dir Werte, ganz leise."},
             {"Your personal storage. Extra pages for the pack rat.", "Dein persönliches Lager. Extra Seiten für Sammler."},
             {"Save and swap armour sets.", "Rüstungs-Sets speichern und wechseln."},
             {"Spend Aether Crystals. Always open.", "Aether Crystals ausgeben. Immer offen."},
@@ -49,7 +51,7 @@ final class JournalDe {
             {"Auction House: gear and tools, buyout listings.", "Auktionshaus: Ausrüstung und Werkzeug zum Sofortkauf."},
             {"Every camp you have walked into, one click away. Boss quests unlock more.",
                     "Jedes Lager, in das du gelaufen bist, einen Klick entfernt. Boss-Quests schalten mehr frei."},
-            {"Collection, Bestiary, Boss Journal and milestones in one book.", "Sammlungen, Bestiarium, Bosse und Meilensteine in einem Buch."},
+            {"Collection, Bestiary, bosses and milestones in one book.", "Sammlungen, Bestiarium, Bosse und Meilensteine in einem Buch."},
             {"A portable workbench.", "Eine Werkbank zum Mitnehmen."},
             {"The Recipe Book: every Aetherion recipe.", "Das Rezeptbuch: jedes Aetherion-Rezept."},
             {"Socket boosters into your gear: item on top, boosters below. Swap any time.",
@@ -109,7 +111,7 @@ final class JournalDe {
             {"Next step", "Nächster Schritt"}, {"for every tip in chat", "für alle Tipps im Chat"},
             {"No quest right now", "Gerade keine Quest"}, {"No quest", "Keine Quest"},
             {"Talk to the people around you.", "Sprich mit den Leuten um dich herum."},
-            {"Some of them have work.", "Manche haben Arbeit für dich."}, {"Talk log", "Gespräche"},
+            {"Some of them have work.", "Manche haben Arbeit für dich."}, {"Talk log", "Dialoge"},
             {"this page", "diese Seite"}, {"not written yet", "noch nicht geschrieben"},
             {"The next chapter to open.", "Das nächste Kapitel."}, {"Or pick a ribbon along the top.", "Oder oben ein Band wählen."},
             {"Close the journal", "Journal schließen"}, {"Back to Today", "Zurück zu Heute"},
@@ -136,6 +138,9 @@ final class JournalDe {
     private static final Map<String, String> CACHE = new ConcurrentHashMap<>();
 
     static {
+        // where the Journal's long German words divide when a line is too short for them
+        de.aetherion.core.api.JournalPage.breaks("Weg|weiser", "Boden|pfeile", "Haupt|insel", "Haupt|stadt", "Auktions|haus", "Check|liste",
+                "Gemein|schaft", "Werk|statt", "Meilen|steine", "Samm|lungen", "Hand|buch", "Werk|bank");
         List<String[]> sorted = new ArrayList<>(List.of(PHRASES));
         sorted.sort(Comparator.comparingInt((String[] p) -> p[0].length()).reversed());
         for (String[] phrase : sorted) {
@@ -143,6 +148,25 @@ final class JournalDe {
             Pattern pattern = Pattern.compile("(?<!(?<!§)[\\p{L}])" + Pattern.quote(phrase[0]) + "(?![\\p{L}])");
             RULES.add(Map.entry(pattern, Matcher.quoteReplacement(phrase[1])));
         }
+    }
+
+    /** Names of sub-pages that only stand on a plate or on the way under the paper ("Werkstatt › Shop › Booster"). */
+    private static final Map<String, String> CRUMBS = Map.of(
+            "Boosts", "Booster", "Materials", "Materialien", "Exclusive", "Exklusiv", "Chronicle", "Chronik",
+            "List item", "Einstellen", "Confirm", "Bestätigen", "Ready to craft", "Herstellbar", "Recipe", "Rezept");
+    private static final Pattern PAGE = Pattern.compile("Page (\\d+)");
+
+    /** One page's name on a sub-page's plate or way, in German. */
+    static String crumb(String word) {
+        if (word == null) {
+            return null;
+        }
+        String known = CRUMBS.get(word);
+        if (known != null) {
+            return known;
+        }
+        Matcher page = PAGE.matcher(word);
+        return page.matches() ? "Seite " + page.group(1) : t(word);
     }
 
     /** {@code text} in German (unknown words stay as they are). */

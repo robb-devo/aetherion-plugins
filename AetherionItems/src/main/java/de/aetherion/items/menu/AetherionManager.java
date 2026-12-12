@@ -69,6 +69,21 @@ public class AetherionManager {
         noteManagerOpened(player);
     }
 
+    /** {@link #back(Player)} to the spread of {@code home}: the page above a menu that hangs under that chapter. */
+    public void back(Player player, de.aetherion.core.api.JournalPage.Chapter home) {
+        if (player != null && de.aetherion.core.api.JournalText.enabled()) {
+            journal.bookmark(player, home);
+        }
+        back(player);
+    }
+
+    /** Lays the journal's bookmark on {@code home}: a pointer opens a page whose Back leads to its home chapter. */
+    public void bookmark(Player player, de.aetherion.core.api.JournalPage.Chapter home) {
+        if (player != null && de.aetherion.core.api.JournalText.enabled()) {
+            journal.bookmark(player, home);
+        }
+    }
+
     private static void noteManagerOpened(Player player) {
         de.aetherion.items.util.QuestProgressHook.noteUsed(player, "AETHERION_MANAGER");
     }

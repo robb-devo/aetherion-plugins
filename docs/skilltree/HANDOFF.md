@@ -140,9 +140,18 @@ git ls-remote origin "refs/ui-out/*"     # which commits have output
 bash ci/ui-probe/fetch-out.sh <sha>      # -> build/ui-probe-out/<sha12>/build/ui-probe/ (pages/, probe.mp4, logs)
 ```
 
-The gallery is the skill pages (SkillArtTest), the Journal's four spreads and 29 sub-pages (ManagerChromeTest,
-JournalSpreadSamplesTest) and the DEV menu (DevLookTest: every hub with its real lines, a page of each other kind),
-about 80 pages.
+The gallery is the skill pages (SkillArtTest), the Journal's seven spreads and its sub-pages in English and German
+(ManagerChromeTest, JournalSpreadSamplesTest; Teleports, Aetherlex and a pet's page drawn as Hub and AetherMobs lay
+them out), every kind of page change as a pair `pre_*` / `move_*`, and the DEV menu (DevLookTest: every hub with its
+real lines, a page of each other kind), about 150 pages.
+
+The last pages, `move_wire_*`, are the Journal's walk **on the real wire** (2026-12-12): the probe's server draws
+each page itself, unmarked, as the menus do (a page's token, `PageMeta`, only means something in the JVM that drew
+it), and Core's own `PageMotion` rewrites them through ProtocolLib exactly as live (`Wire.java`;
+run.sh puts the classes of the built Core and Items jars into the probe's jar and ProtocolLib's release jar into
+`plugins/`). A wrong packet would kick the client right there, so this is the client-side proof next to
+`PacketCloneGuardTest`; `server.log` says `[probe] wire on`. If the frames of a `move_wire_*` page show no move and
+vanilla's "Inventory" label, the wire did not rewrite the page.
 
 `pages/` is what to look at. `errors.txt` exists only when the run failed; `shader-lines.txt` holds shader complaints
 of the client. Since the visual pass there is one mode: the gallery also opens the pages named `move_*`

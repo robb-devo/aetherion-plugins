@@ -573,7 +573,7 @@ public class LoadoutGUI {
 
 
     private ItemStack createBackButton() {
-        return de.aetherion.items.util.ManagerNav.button();
+        return de.aetherion.items.util.ManagerNav.button(de.aetherion.core.api.JournalPage.Chapter.CHARACTER);
     }
 
 

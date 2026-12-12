@@ -202,8 +202,8 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(quick == null
                 ? "§b✦ §f" + name + " §7· teleport unlocked"
-                : german ? "§b✦ §fZurück jederzeit: §e" + quick + " §7oder Journal › Teleports"
-                : "§b✦ §fBack any time: §e" + quick + " §7or Journal › Teleports"
+                : german ? "§b✦ §fZurück jederzeit: §e" + quick + " §7oder Journal › Atlas › Teleports"
+                : "§b✦ §fBack any time: §e" + quick + " §7or Journal › Atlas › Teleports"
         ), 120);
         // Robb 2026-12-04: no chat lines on arrival; title + action bar say it once.
         de.aetherion.core.api.ProgressAccess progress = de.aetherion.core.api.AetherServices.progress();

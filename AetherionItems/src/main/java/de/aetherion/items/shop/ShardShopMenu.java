@@ -41,8 +41,8 @@ public final class ShardShopMenu implements Listener {
      * under them (BookPage captions), the way back on the last row (tools/gen_gui_chrome.py PAGES['shop*']).
      */
     public static final int BALANCE_SLOT = 4;
-    public static final int CLOSE_SLOT = de.aetherion.items.util.ManagerNav.SLOT_45;
-    public static final int BACK_SLOT = 40;
+    /** Back, bottom left: from the Shop to the Workshop's spread, from a shelf to the Shop. */
+    public static final int BACK_SLOT = de.aetherion.items.util.ManagerNav.SLOT_45;
     private static final int BOOSTS_SLOT = 19;
     private static final int MATERIALS_SLOT = 22;
     private static final int EXCLUSIVE_SLOT = 25;
@@ -92,7 +92,8 @@ public final class ShardShopMenu implements Listener {
                 "§eClick to browse."
         ));
 
-        inventory.setItem(CLOSE_SLOT, de.aetherion.items.util.ManagerNav.button());
+        inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.button(
+                de.aetherion.core.api.JournalPage.Chapter.WORKSHOP));
         player.openInventory(inventory);
     }
 
@@ -135,8 +136,7 @@ public final class ShardShopMenu implements Listener {
             ));
         }
 
-        inventory.setItem(BACK_SLOT, GuiIcons.icon(named(Material.ARROW, "§eBack", "§7To the Aether Shop."), GuiIcons.BACK));
-        inventory.setItem(CLOSE_SLOT, de.aetherion.items.util.ManagerNav.button());
+        inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.to("Shop"));
         player.openInventory(inventory);
     }
 
@@ -155,8 +155,13 @@ public final class ShardShopMenu implements Listener {
         }
 
         int slot = event.getRawSlot();
-        if (slot == CLOSE_SLOT) {
-            de.aetherion.items.util.ManagerNav.openManager(player);
+        if (slot == BACK_SLOT) {
+            if (holder.view == View.ROOT) {
+                de.aetherion.items.util.ManagerNav.openManager(player,
+                        de.aetherion.core.api.JournalPage.Chapter.WORKSHOP);
+            } else {
+                open(player);
+            }
             return;
         }
 
@@ -168,11 +173,6 @@ public final class ShardShopMenu implements Listener {
             } else if (slot == EXCLUSIVE_SLOT) {
                 openExclusive(player);
             }
-            return;
-        }
-
-        if (slot == BACK_SLOT) {
-            open(player);
             return;
         }
 

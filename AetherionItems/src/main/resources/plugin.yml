@@ -129,7 +129,7 @@ commands:
       - aetherskill
 
   codex:
-    description: Open the Aetherion Codex (Collection, Bestiary, Journal, Milestones)
+    description: Open the Aetherion Codex (Collection, Bestiary, Bosses, Milestones)
     aliases:
       - aecodex
       - aethercodex

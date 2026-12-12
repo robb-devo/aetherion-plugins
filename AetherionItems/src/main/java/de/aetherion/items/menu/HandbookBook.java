@@ -24,7 +24,7 @@ import java.util.Map;
  * The Handbook (GRUNDLAGEN rule 4, "the Journal explains, NPCs point there"), 2026-11-27: a real written book, so
  * it reads like one. First the player's path (nine milestones, hover for what each needs and brings), then the
  * next three goals, the contents (click a line to turn there) and one short chapter per system, English or
- * German by the reader's language. Opened from Journal › Today ("Path"), Journal › Settings and {@code /handbook}.
+ * German by the reader's language. Its home is Journal › Journey; Journal › Today ("Path") points to it, and so does {@code /handbook}.
  */
 public final class HandbookBook implements TabExecutor {
 
@@ -113,12 +113,12 @@ public final class HandbookBook implements TabExecutor {
             }),
             new Topic("codex", "Codex", "Codex", new String[] {
                     "The Codex counts every block you break and every mob and boss you beat.",
-                    "Every count has tiers. A new tier pays coins: claim them in Codex › Milestones.",
-                    "Bosses keep their kill count and loot table in the Boss Journal."
+                    "Every count has tiers. A new tier pays coins: claim them in Journal › Journey › Codex.",
+                    "Bosses keep their kill count and loot table under Codex › Bosses."
             }, new String[] {
                     "Der Codex zählt jeden Block, den du abbaust, und jedes Monster und jeden Boss, den du besiegst.",
-                    "Jede Zählung hat Stufen. Eine neue Stufe zahlt Coins: abholen unter Codex › Meilensteine.",
-                    "Bosse führen Kills und Beute im Boss-Teil des Codex."
+                    "Jede Zählung hat Stufen. Eine neue Stufe zahlt Coins: abholen unter Journal › Reise › Codex.",
+                    "Bosse führen Kills und Beute unter Codex › Bosse."
             }),
             new Topic("travel", "Getting around", "Unterwegs", new String[] {
                     "Walk into a camp once and it becomes a teleport: Journal › Atlas › Teleports.",
