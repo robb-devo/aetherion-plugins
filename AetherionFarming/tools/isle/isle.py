@@ -329,6 +329,7 @@ STRATA = ("terracotta", "terracotta", "brown_terracotta", "granite", "terracotta
           "light_gray_terracotta", "terracotta", "dripstone_block", "tuff", "brown_terracotta")
 WALLING = (("cobblestone", 38), ("andesite", 22), ("mossy_cobblestone", 17), ("stone_bricks", 12),
            ("mossy_stone_bricks", 7), ("tuff", 4))
+PLINTH = (("mossy_cobblestone", 40), ("cobblestone", 30), ("tuff", 18), ("mossy_stone_bricks", 12))
 COPING = (("stone_bricks", 5), ("polished_andesite", 3), ("mossy_stone_bricks", 2), ("andesite", 2))
 
 
@@ -385,7 +386,8 @@ def ground(g):
         z1, x1 = zz[sel], xx[sel]
         y1 = H[z1, x1] - k
         r = noise.value(XI[z1, x1] * 1.0 + y1 * 0.4, ZI[z1, x1] * 1.0 - y1 * 0.7, 2.3, SEED + 10)
-        b[y1 - Y0, z1, x1] = pick(w, COPING if k == 0 else WALLING, r)
+        foot = (drop[z1, x1] >= 5) & (drop[z1, x1] - k <= 2)           # a big wall stands on a darker, mossy foot
+        b[y1 - Y0, z1, x1] = pick(w, COPING, r) if k == 0 else np.where(foot, pick(w, PLINTH, r), pick(w, WALLING, r))
     g.use[(drop >= 2) & (g.use == FREE)] = WALL
     # under the isle: roots and stone teeth
     r = np.random.default_rng(SEED + 11).random(land.shape)

@@ -21,20 +21,20 @@ Mining Isle goes **down** a pit, ring by ring; this isle goes **up** with the wa
         .'   First Furrow (lesson)    Pip    \  |
        /   ================ step 1 ===========\ |      T0  The Landing        y 107   wheat
       |  w   Market Barn (Hattie)      w  c    ||
-      |  w  c  c   GOLDACRE    w  w    c  c    ||      T1  Goldacre           y 112/114  wheat, carrot
+      |  w  c  c   GOLDACRE    w  w    c  c    ||      T1  Goldacre           y 114/116  wheat, carrot
       | ================== step 2 ============ ||
  west |  p  b   Oven House (Bram)  Marta  p  b  | east
- rim  |  p  b   ROOTSTEPS   water wheel   Wren  |      T2  Rootsteps          y 119/121  potato, beetroot
+ rim  |  p  b   ROOTSTEPS   water wheel   Wren  |      T2  Rootsteps          y 123/125  potato, beetroot
  woods| ================== step 3 ============= |
       |  cane  Granary (Gus) + wart cellar      |
-       \ cane   CANEWATER   pumpkin melon Tobias/      T3  Canewater          y 126/128  cane, pumpkin, melon
+       \ cane   CANEWATER   pumpkin melon Tobias/      T3  Canewater          y 132/134  cane, pumpkin, melon
         \ ================ step 4 ============ /                                         (+ Nether Wart, cellar)
-         '.    the Mill (miller)   glasshouse .'       T4  Springhead         y 134      the mill, the spring
+         '.    the Mill (miller)   glasshouse .'       T4  Springhead         y 141      the mill, the spring
            ' .      ( the SPRING )         . '
-               ' - . _ The Crown _ . - '               rim woods and crags up to y ~150
+               ' - . _ The Crown _ . - '               rim woods and crags up to y ~158
                          |
                          S
-   === step: a dry-stone scarp five blocks high; the road climbs it by one flight; a sluice stands at its head
+   === step: a dry-stone wall seven blocks high; the road climbs it by one flight; a sluice stands at its head
    ~~~ the stream; it falls over every step beside the road
 ```
 
@@ -75,10 +75,10 @@ Assumptions made on top of that (Robb was not asked; say no to any of them):
 | Terrace | Stand y | Opens at | Crops | Colour from afar | Buildings and people | Strand stage (proposal) |
 |---|---|---|---|---|---|---|
 | T0 The Landing | 107 | at once | wheat | gold beside the grey stage | Landing stage, Harvest Hall, the lesson field First Furrow; **Elsie** (warden, lesson), **Pip** | FA2: Elsie's lesson (Ripe Glint, a Prize Crop), as today |
-| T1 Goldacre | 112, 114 | Farming 5 | wheat, carrot | gold and orange | Market Barn; **Hattie** (Harvest Orders) | FA3: open the Goldacre sluice; Barnstorm Rake + set at Hattie (T2 gear) |
-| T2 Rootsteps | 119, 121 | Farming 12 | potato, beetroot | green and dark red | Oven House with the water wheel, Hive Lodge on the east meadow; **Bram**, **Marta**, **Old Wren** | FA4: open the Rootsteps sluice; 3 Compressed Wheat to Bram (was the Larder) |
-| T3 Canewater | 126, 128 | Farming 20 | cane on the stream's banks, pumpkin, melon; Nether Wart in the cellar | tall green, orange dots | Old Granary with the wart cellar under it; **Gus**, **Tobias** (pumpkin patch), the cellar keeper | FA5: open the Canewater sluice; one Prize Crop to Gus (was the Larder) |
-| T4 Springhead | 134 | Farming 30 | a show field of every crop | the mill's sails over everything | the Mill, the spring pond, the reserved glasshouse plot; the miller | FA7: open the Springhead sluice; The Haymaker (T3 gear); outlook: T4 gear needs a Trophy Fish |
+| T1 Goldacre | 114, 116 | Farming 5 | wheat, carrot | gold and orange | Market Barn; **Hattie** (Harvest Orders) | FA3: open the Goldacre sluice; Barnstorm Rake + set at Hattie (T2 gear) |
+| T2 Rootsteps | 123, 125 | Farming 12 | potato, beetroot | green and dark red | Oven House with the water wheel, Hive Lodge on the east meadow; **Bram**, **Marta**, **Old Wren** | FA4: open the Rootsteps sluice; 3 Compressed Wheat to Bram (was the Larder) |
+| T3 Canewater | 132, 134 | Farming 20 | cane on the stream's banks, pumpkin, melon; Nether Wart in the cellar | tall green, orange dots | Old Granary with the wart cellar under it; **Gus**, **Tobias** (pumpkin patch), the cellar keeper | FA5: open the Canewater sluice; one Prize Crop to Gus (was the Larder) |
+| T4 Springhead | 141 | Farming 30 | a show field of every crop | the mill's sails over everything | the Mill, the spring pond, the reserved glasshouse plot; the miller | FA7: open the Springhead sluice; The Haymaker (T3 gear); outlook: T4 gear needs a Trophy Fish |
 
 Levels and amounts are proposals; they stand in one table (`TERRACES` in `isle.py`, written to `farm-terraces`
 by `places.py`), not in code. Farming 30 is about 8,600 XP, about 2,150 ripe crops without bonuses.
@@ -95,7 +95,7 @@ by `places.py`), not in code. Farming 30 is about 8,600 XP, about 2,150 ripe cro
   the mill's race, falls over step 4, runs between cane banks, falls over step 3, turns the Oven House's wheel,
   falls twice more and leaves the isle east of the landing (the fall you see from the pad). Ditches one block
   wide branch off along every field band, so **every farmland block is within four blocks of water** (checked).
-- Fall damage is vanilla: the scarps are five blocks (a hurt, no death), the isle's edge kills.
+- Fall damage is vanilla: the walls between terraces are seven blocks (a hurt, no death), the isle's edge kills.
 
 ## Where today's systems live
 
@@ -128,4 +128,12 @@ No vanilla work blocks as scenery (no composters, barrels, chests, furnaces).
 
 ## Pictures
 
-Added by step 3 (`docs/farming/shots/`).
+From the generator's dump, drawn by the Morningbell ray caster in the game's light (`views.py`). Props are item
+displays the caster cannot draw: blocks stand in for them (lamp posts, scarecrows, the mill's sails, the sluices).
+
+| Picture | What it shows |
+|---|---|
+| ![approach](shots/anflug.jpg) | `shots/anflug.jpg`: flying in from the pad: the landing stage, the Harvest Hall, the terraces rising to the mill, the edge fall |
+| ![iso](shots/iso.jpg) | `shots/iso.jpg`: the whole isle as a model, from the north-east |
+| ![top](shots/oben.jpg) | `shots/oben.jpg`: from above with the places named (the source for a minimap sheet) |
+| ![walk](shots/rundgang.jpg) | `shots/rundgang.jpg`: the walk from the landing to the spring, sixteen stops |

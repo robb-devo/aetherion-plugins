@@ -226,6 +226,13 @@ def build(w, g):
     spring(w, g)
     cellar(w, g)
     print("road lamps:", road_lamps(w, g))
+    # the lesson: the wheat field of the landing nearest to Elsie, west of the road
+    e = w.marks["elsie"]
+    first = min((f for f in g.fields if f["terrace"] == "landing" and f["x"] < road_x(int(f["z"])) - 4),
+                key=lambda f: math.hypot(f["x"] - e["x"], f["z"] - e["z"]))
+    first["lesson"] = True
+    w.mark("lesson_field", int(round(first["x"])), first["y"], int(round(first["z"])), radius=first["radius"],
+           field=first["id"])
     px, pz = g.pool_way_end
     w.mark("pip", px, G0 + 1, pz + 1, yaw=-120)
     w.mark("landing_pool", POOL[0], G0 + 1, POOL[1], radius=7)
