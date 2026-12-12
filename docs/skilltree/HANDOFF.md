@@ -151,7 +151,8 @@ each changed in `frames/index.txt`). `tip_*` pages are shot with the mouse on a 
 ## The visual pass, state (2026-12-12)
 
 Done and seen in the real 1.21.1 client (ui-probe runs of 77879f66, c8c6ce92, efe116ba for the skill pages,
-9a966d29 for the Journal, cb950d2c for the DEV menu; pictures in `client/`, previews in `built/`):
+9a966d29 and a60d5f20 for the Journal, cb950d2c and a60d5f20 for the DEV menu; pictures in `client/`, previews in
+`built/`):
 
 1. **Skills page and the six trees.** One page of Journal parchment in the Journal's frame, nothing boxed. The list:
    two groups (Gathering, Fighting), each skill's item in a tall rounded tablet at the left, name beside it, points
@@ -169,7 +170,7 @@ Done and seen in the real 1.21.1 client (ui-probe runs of 77879f66, c8c6ce92, ef
 4. **Lesson focus**: the row or node a lesson sends to wears the Journal's call ring (white-hot, violet glow,
    breathing): `SkillPages.called`.
 
-5. **Journal and all its sub-menus** (seen in the client: run of 9a966d29, `client/journal_pages.png`). Every round
+5. **Journal and all its sub-menus** (seen in the client: runs of 9a966d29 and a60d5f20, `client/journal_pages.png`). Every round
    thing on a page of the kit is now the skill pages' seal (`gen_gui_chrome.draw_seal`: ink rim, a groove, a face
    that falls off to the edge; gold when picked), in two sizes (a slot's seal 18 px, a button's 16 px), in the kit
    font and in the 30 fallback sheets alike. `PageMotion` (Core) makes the pages move the way the skill pages do: a
@@ -180,7 +181,7 @@ Done and seen in the real 1.21.1 client (ui-probe runs of 77879f66, c8c6ce92, ef
    ink one bit off), so the text shader draws the page in front of the label as it does for the skill pages. A
    title with a colour that has no page colour is left as it is (what stayed behind would be covered). The
    Journal's layout itself did not change: it was already the reference for the trees.
-6. **Dev menu** (seen in the client: run of cb950d2c, `client/dev_pages.png`). `DevLook.show` sends the title as a
+6. **Dev menu** (seen in the client: runs of cb950d2c and a60d5f20, `client/dev_pages.png`). `DevLook.show` sends the title as a
    component (as a legacy string the written lines lost their fonts; the menu had never been seen in a client).
    Index pages are Journal lines, shelves are pocket blocks left and right of the spine, the isle pages
    (`Farm/Fish/MineIsleDevPages`) are **ledgers** like the Journal's Codex pages: the page's seal at the head of the
@@ -189,6 +190,9 @@ Done and seen in the real 1.21.1 client (ui-probe runs of 77879f66, c8c6ce92, ef
 
 Open (not done in this pass, Robb decides):
 - No hover glow on the skill pages (see "How the pages draw").
+- DEV hubs: the longest names ("Prototypes", "NPC studio", "Content kit", "Test arena", "HUD samples",
+  "Pet habitats", "Forage Isle") run up to the paper's edge or the spine; they fit their line (56 / 63 px,
+  DevMenuStructureTest) but leave no margin. Shorter names would fix it; names are function, so not changed here.
 - Newer clients (ViaVersion) see no motion: every page in its last frame at once.
 
 What the client taught (keep in mind):
