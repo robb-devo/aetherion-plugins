@@ -5600,7 +5600,13 @@ from the world's bottom (the old Eldervale isle reached from below y 30 up to y 
 `deploy/farmisle/farm/survey.py`), 5.4 million old blocks gone, config sections patched, places of 8 players wiped
 (layout brightwater-1). Start log: terraces 5, 25 plots, 10 NPCs, 656 props; both farm pads measured their arcs
 (23 over the line, no clash). mmo-c (world `aetherion_exile`) has the jar only. Not seen in-game yet; rollback
-`staging/farmisle/rollback.sh --all` (backup `backups/farmisle`). Not built: turning sails and water wheel.
+`staging/farmisle/rollback.sh --all` (backup `backups/farmisle`).
+
+**Turning sails and water wheel (2026-12-12, built, NOT live, not seen in-game):** Core only. `WorldDecor` turns every
+prop whose cmd is in `PropSpin.DEFAULTS` / config `decor.spin` (8484 mill sails 18 deg/s, 8485 water wheel 36 deg/s,
+both clockwise seen from the north) about the model's front axis: 45 degree steps as long glides (50 / 25 ticks), a
+pose is sent once per step and only while a player is within 128 blocks, phase from the server tick, view range 2.5.
+No pack, world or `decor.json` change. Deploy = Core jar on all seven + restart.
 
 
 ## Fishing overhaul (2026-12-12, PC session + cloud systems round, PR #416 merged 0136c409, LIVE round `fishisle`)

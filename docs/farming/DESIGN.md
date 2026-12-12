@@ -147,7 +147,7 @@ the old isle's underside that holds y 66; the dry run of `graft.py` shows it and
 ## Reserved for later (not built)
 
 - The endgame place: `glasshouse_site`, a walled empty plot beside the spring on T4.
-- Turning sails and wheel, farmhands at work, carts on the road, the daily golden-field hunt (marks are there).
+- Farmhands at work, carts on the road, the daily golden-field hunt (marks are there).
 - The Atlas book, the minimap sheet (the generator's top view is the source), German texts.
 
 ## Pictures
