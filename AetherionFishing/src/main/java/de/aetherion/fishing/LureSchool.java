@@ -47,6 +47,11 @@ final class LureSchool {
     }
 
     void spawn(Location hook, int count) {
+        spawn(hook, count, null);
+    }
+
+    /** {@code first}: the look of the first fish (the one that will bite), null = a plain one. */
+    void spawn(Location hook, int count, LureLook first) {
         if (!lures.isEmpty()) {
             return;
         }
@@ -60,7 +65,8 @@ final class LureSchool {
             if (at == null) {
                 continue;
             }
-            ItemStack head = LureHead.random();
+            LureLook look = i == 0 && first != null ? first : LureLook.plain();
+            ItemStack head = look.item();
             ItemDisplay display = world.spawn(at, ItemDisplay.class, spawned -> {
                 spawned.setPersistent(false);
                 spawned.setInvulnerable(true);
@@ -73,9 +79,11 @@ final class LureSchool {
                 spawned.setTeleportDuration(3);
                 spawned.setViewRange(0.7f);
                 spawned.getPersistentDataContainer().set(key, PersistentDataType.BYTE, (byte) 1);
-                applyFacing(spawned, ThreadLocalRandom.current().nextDouble() * Math.PI * 2.0d);
+                applyFacing(spawned, ThreadLocalRandom.current().nextDouble() * Math.PI * 2.0d, look.scale());
             });
-            lures.add(new Lure(display.getUniqueId(), i * 2.1d, at, hook));
+            Lure lure = new Lure(display.getUniqueId(), i * 2.1d, at, hook);
+            lure.scale = look.scale();
+            lures.add(lure);
         }
     }
 
@@ -127,6 +135,18 @@ final class LureSchool {
             }
         }
         return arrived;
+    }
+
+    /** The biter shows what is coming: its model and size change to {@code look} (null = stays as it is). */
+    void dressBiter(Location hook, LureLook look) {
+        Lure lure = biter();
+        ItemDisplay fish = lure == null || look == null ? null : alive(hook, lure);
+        if (fish == null) {
+            return;
+        }
+        lure.scale = look.scale();
+        fish.setItemStack(look.item());
+        applyFacing(fish, lure.heading, lure.scale);
     }
 
     /**
@@ -282,17 +302,17 @@ final class LureSchool {
         fish.setInterpolationDelay(0);
         fish.setTeleportDuration(3);
         fish.teleport(dest);
-        applyFacing(fish, heading);
+        applyFacing(fish, heading, lure.scale);
         lure.heading = heading;
     }
 
-    private static void applyFacing(ItemDisplay fish, double heading) {
-        // Player-head fish art faces +Z; yaw so the fish points along swim heading.
+    private static void applyFacing(ItemDisplay fish, double heading, float scale) {
+        // The fish models face +Z; yaw so the fish points along swim heading.
         float yaw = (float) heading + (float) (Math.PI * 0.5d);
         fish.setTransformation(new Transformation(
                 new Vector3f(0f, 0f, 0f),
                 new AxisAngle4f(yaw, 0f, 1f, 0f),
-                new Vector3f(SCALE, SCALE, SCALE),
+                new Vector3f(scale, scale, scale),
                 new AxisAngle4f(0f, 0f, 1f, 0f)
         ));
     }
@@ -361,6 +381,7 @@ final class LureSchool {
         private final UUID id;
         private final double phase;
         private boolean biter;
+        private float scale = SCALE;
         private double heading;
         private double speed;
         private final double cruise;

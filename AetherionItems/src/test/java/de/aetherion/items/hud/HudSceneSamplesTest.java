@@ -12,6 +12,7 @@ import static org.mockito.Mockito.when;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudCanvas;
+import de.aetherion.core.api.HudFocus;
 import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.items.AetherionItems;
@@ -218,6 +219,41 @@ class HudSceneSamplesTest {
                     "Schleichen: schließen", 160);
             tick += 50;      // all its lines have come up, the bar has run down a little
             scenes.add(paint("scroll_wordy_de", panel, carrier, wortreich));
+
+            // the cast (Fishing, FishingHud): the quiet wait, a nibble, the bite with the last catch in the Feed,
+            // the reel on gold, the tug of a heavy fish in both languages. The shapes are FishingHud's.
+            when(areas.nameAt(any())).thenReturn("Lantern Cove");
+            Player angler = player(other, 10.5, 60.0, 10.5, 90f);
+            HudFocus.show(angler, HudFocus.Focus.bar("fishing", BarChrome.Icon.BOBBER,
+                    "§bFishing §8• §3waiting  §e✦3  §8· §fLantern Cove", 0.09, HudFocus.Tint.IDLE));
+            scenes.add(paint("fish_wait", panel, carrier, angler));
+            Player nibbled = player(other, 10.5, 60.0, 10.5, 90f);
+            HudFocus.show(nibbled, HudFocus.Focus.bar("fishing", BarChrome.Icon.BOBBER,
+                    "§bAngeln §8• §enur ein Zupfer… §7warten  §e✦3", 0.3, HudFocus.Tint.READY));
+            scenes.add(paint("fish_nibble_de", panel, carrier, nibbled));
+            Player bitten = player(other, 10.5, 60.0, 10.5, 90f);
+            HudNotes.tally(bitten, "fishing.catch", BarChrome.Icon.FISH, Component.text("Silver Perch ", NamedTextColor.WHITE)
+                            .append(Component.text("0.8 kg", NamedTextColor.WHITE)), NamedTextColor.GOLD,
+                    List.of(Component.text("Perfect reel  ✦3", NamedTextColor.GOLD),
+                            Component.text("Fishing 7", NamedTextColor.GREEN)), 100);
+            HudFocus.show(bitten, HudFocus.Focus.track("fishing", BarChrome.Icon.BOBBER, "§bBite!  §7reel on green  §e✦3",
+                    21, 9, 4, 2, HudFocus.Tint.READY).best(11, 1).markerIcon(BarChrome.Icon.FISH).priority(10));
+            scenes.add(paint("fish_bite", panel, carrier, bitten));
+            Player reeling = player(other, 10.5, 60.0, 10.5, 90f);
+            HudFocus.show(reeling, HudFocus.Focus.track("fishing", BarChrome.Icon.BOBBER, "§bBite!  §6NOW  §6✦5",
+                    21, 9, 5, 11, HudFocus.Tint.HOT).best(11, 1).markerIcon(BarChrome.Icon.FISH).priority(10));
+            scenes.add(paint("fish_strike", panel, carrier, reeling));
+            Player tugging = player(other, 10.5, 60.0, 10.5, 90f);
+            HudFocus.show(tugging, HudFocus.Focus.track("fishing", BarChrome.Icon.BOBBER,
+                            "§9Something heavy!  §cfollow it with your eyes", 21, 6, 6, 15, HudFocus.Tint.READY)
+                    .markerIcon(BarChrome.Icon.FISH).time(0.42, HudFocus.Tint.WARN).priority(10));
+            scenes.add(paint("fish_fight", panel, carrier, tugging));
+            Player ziehend = player(other, 10.5, 60.0, 10.5, 90f);
+            HudFocus.show(ziehend, HudFocus.Focus.track("fishing", BarChrome.Icon.BOBBER,
+                            "§6Etwas Riesiges!  §ahält · dranbleiben  §6✦5", 21, 11, 5, 13, HudFocus.Tint.GOOD)
+                    .markerIcon(BarChrome.Icon.FISH).time(0.78, HudFocus.Tint.GOOD).priority(10));
+            scenes.add(paint("fish_fight_de", panel, carrier, ziehend));
+            when(areas.nameAt(any())).thenReturn("Lullveins");
 
             String withMap = GsonComponentSerializer.gson().serialize(scenes.get(0).title());
             assertTrue(withMap.contains("aetherion:map"), "the minimap's tiles are in the title on the isle");

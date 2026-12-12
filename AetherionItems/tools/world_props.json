@@ -334,6 +334,41 @@
   "foot": 0,
   "lights": []
  },
+ "lure_bream": {
+  "cmd": 8506,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_dace": {
+  "cmd": 8504,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_gold": {
+  "cmd": 8508,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_heavy": {
+  "cmd": 8507,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_pale": {
+  "cmd": 8509,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_perch": {
+  "cmd": 8505,
+  "foot": 0,
+  "lights": []
+ },
+ "lure_silver": {
+  "cmd": 8510,
+  "foot": 0,
+  "lights": []
+ },
  "mill_sails": {
   "cmd": 8484,
   "foot": 0,

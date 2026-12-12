@@ -1,22 +1,25 @@
 package de.aetherion.fishing.isle;
 
+import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudStage;
+import de.aetherion.core.api.Vfx;
 
 import de.aetherion.fishing.CastHooks;
 import de.aetherion.fishing.CastSession;
+import de.aetherion.fishing.Feed;
 import de.aetherion.fishing.FishingSkills;
+import de.aetherion.fishing.LureHead;
+import de.aetherion.fishing.LureLook;
 import de.aetherion.items.util.InventoryDrops;
 
-import net.kyori.adventure.title.Title;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Location;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -163,6 +166,35 @@ public final class TheLine {
         return tag.toString();
     }
 
+    /** What swims in was rolled before the bite, so the fish under the float can show it. */
+    private record Coming(Species species) {
+    }
+
+    /**
+     * A fish starts to swim in: roll it now and say how it looks. The bite takes this fish (unless a forced bite or
+     * a returning one takes its place).
+     */
+    LureLook biter(Player player, CastSession session, Location hook, int streak) {
+        Species species = forced.get(player.getUniqueId());
+        if (species == null) {
+            AnglerProfiles.Profile profile = isle.profiles().of(player);
+            species = roll(player, isle.waters().at(hook), hook, isle.shoals().inShoal(hook), profile.activeBait(),
+                    heat(streak));
+            session.tag(new Coming(species));
+        }
+        return look(species);
+    }
+
+    static LureLook look(Species species) {
+        return switch (species.rarity()) {
+            case LEGENDARY -> species == Species.PALE_GHOST ? LureLook.PALE : LureLook.GOLD;
+            case RARE -> LureLook.HEAVY;
+            case RUN -> LureLook.SILVER;
+            case UNCOMMON -> species.look() == LureHead.Look.TROPICAL ? LureLook.BREAM : LureLook.PERCH;
+            default -> species.look() == LureHead.Look.SALMON ? LureLook.PERCH : LureLook.DACE;
+        };
+    }
+
     CastHooks.BiteCue bite(Player player, CastSession session, Location hook, int streak) {
         UUID id = player.getUniqueId();
         Waters.Water water = isle.waters().at(hook);
@@ -187,6 +219,9 @@ public final class TheLine {
                 }
             }
         }
+        if (species == null && session.tag() instanceof Coming coming) {
+            species = coming.species();
+        }
         if (species == null) {
             species = roll(player, water, hook, shoal, bait, heat);
         }
@@ -198,14 +233,16 @@ public final class TheLine {
         Species.Rarity rarity = species.rarity();
         if (rarity == Species.Rarity.RARE) {
             session.resizeZone(-1);
+            session.pull(CastSession.Pull.HEAVY);
         } else if (rarity == Species.Rarity.LEGENDARY) {
             session.resizeZone(-1);
             session.fastMarker(true);
+            session.pull(CastSession.Pull.GIANT);
         }
 
         String hint = profile.catches() < TUTORIAL_CATCHES ? "§7reel on green §8· §6gold is perfect" : null;
         if (returning) {
-            return new CastHooks.BiteCue("§5It's back!", "§7The " + species.colored() + " §7took it again",
+            return new CastHooks.BiteCue(Feed.t(player, "§5It's back!", "§5Er ist zurück!"), "§7The " + species.colored() + " §7took it again",
                     Sound.BLOCK_BELL_RESONATE, 1.2f);
         }
         return switch (rarity) {
@@ -213,13 +250,13 @@ public final class TheLine {
                 if (player.getWorld() != null) {
                     player.getWorld().playSound(hook, Sound.BLOCK_BELL_RESONATE, SoundCategory.PLAYERS, 1.0f, 0.5f);
                 }
-                yield new CastHooks.BiteCue("§6§l! ! !", "§eThe water goes still… §8· §ffast line", Sound.BLOCK_BEACON_POWER_SELECT, 0.6f);
+                yield new CastHooks.BiteCue(Feed.t(player, "§6Something enormous!", "§6Etwas Riesiges!"), "§eThe water goes still… §8· §ffast line", Sound.BLOCK_BEACON_POWER_SELECT, 0.6f);
             }
-            case RARE -> new CastHooks.BiteCue("§9Something heavy!", "§7It's pulling hard §8· §fnarrow window",
+            case RARE -> new CastHooks.BiteCue(Feed.t(player, "§9Something heavy!", "§9Etwas Schweres!"), "§7It's pulling hard §8· §fnarrow window",
                     Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.8f);
-            case RUN -> new CastHooks.BiteCue("§fSilver!", hint != null ? hint : "§7Herring on the line",
+            case RUN -> new CastHooks.BiteCue(Feed.t(player, "§fSilver!", "§fSilber!"), hint != null ? hint : "§7Herring on the line",
                     Sound.BLOCK_NOTE_BLOCK_CHIME, 1.8f);
-            default -> new CastHooks.BiteCue("§bBite!", hint != null ? hint : species.colored() + " §8· §7on the line",
+            default -> new CastHooks.BiteCue(Feed.t(player, "§bBite!", "§bBiss!"), hint != null ? hint : species.colored() + " §8· §7on the line",
                     Sound.BLOCK_NOTE_BLOCK_CHIME, 1.6f);
         };
     }
@@ -269,8 +306,9 @@ public final class TheLine {
             trophyBeat(player, species, kg);
         }
         if (pb && Trophies.tier(species, kg) > tierBefore && Trophies.tier(species, kg) >= 1) {
-            player.sendMessage("§a▲ New best " + species.colored() + " §f" + LakeText.kg(kg) + " §8— "
-                    + weightWord(Trophies.tier(species, kg)) + " §8(+Log points)");
+            Feed.note(player, BarChrome.Icon.FISH, NamedTextColor.GREEN, Feed.TICKS,
+                    Feed.t(player, "§a▲ New best ", "§a▲ Neue Bestmarke ") + species.colored() + " §f" + LakeText.kg(kg),
+                    weightWord(Trophies.tier(species, kg)) + Feed.t(player, " §8· more Log points", " §8· mehr Log-Punkte"));
         }
         // Only brag about records worth hearing: every rare / legendary, heavy uncommons, very heavy commons.
         boolean notable = switch (species.rarity()) {
@@ -279,10 +317,11 @@ public final class TheLine {
             default -> species.share(kg) >= 0.75d;
         };
         if (isle.profiles().offerRecord(species, player, kg) && notable) {
-            String line = "§6✦ Isle record! §f" + player.getName() + " §7landed a §f" + LakeText.kg(kg) + " "
-                    + species.colored() + "§7 — the heaviest on Eldervale.";
             for (Player visitor : LakeWorld.visitors()) {
-                visitor.sendMessage(line);
+                Feed.note(visitor, BarChrome.Icon.CROWN, NamedTextColor.GOLD, Feed.LONG_TICKS,
+                        Feed.t(visitor, "§6Isle record", "§6Inselrekord") + " §8· §f" + player.getName(),
+                        species.colored() + " §f" + LakeText.kg(kg),
+                        Feed.t(visitor, "§7The heaviest on the isle", "§7Der schwerste der Insel"));
             }
         }
         if (species.rarity() == Species.Rarity.LEGENDARY) {
@@ -329,9 +368,14 @@ public final class TheLine {
                 if (bite.water() != null) {
                     chances.put(id, new Chance(species, bite.water(), System.currentTimeMillis() + SECOND_CHANCE_MS));
                 }
-                String what = species.rarity() == Species.Rarity.LEGENDARY ? "§6something enormous" : "§9something heavy";
-                player.sendMessage("§7You lost " + what + "§7. " + (bite.water() == null ? "§8Gone."
-                        : "§5It's still circling — §fcast here again within 40s§5."));
+                boolean giant = species.rarity() == Species.Rarity.LEGENDARY;
+                Feed.note(player, BarChrome.Icon.FISH, NamedTextColor.LIGHT_PURPLE, Feed.LONG_TICKS,
+                        giant ? Feed.t(player, "§6Something enormous got away", "§6Etwas Riesiges ist entkommen")
+                                : Feed.t(player, "§9Something heavy got away", "§9Etwas Schweres ist entkommen"),
+                        bite.water() == null ? Feed.t(player, "§8Gone.", "§8Weg.")
+                                : Feed.t(player, "§5It is still circling", "§5Er kreist noch hier"),
+                        bite.water() == null ? null
+                                : Feed.t(player, "§fCast here again within 40 s", "§fWirf hier in 40 s noch einmal aus"));
                 player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, SoundCategory.PLAYERS, 1.0f, 0.5f);
             }
         }
@@ -461,7 +505,9 @@ public final class TheLine {
         isle.profiles().markDirty();
         if (left == 0) {
             profile.activeBait = null;
-            player.sendMessage("§7That was your last §f" + bait.display() + "§7. §8Tilly at the Bait Shack makes more.");
+            Feed.note(player, BarChrome.Icon.BOBBER, NamedTextColor.GRAY, Feed.TICKS,
+                    Feed.t(player, "§7Last §f", "§7Letzter Köder: §f") + bait.display() + Feed.t(player, " §7used", ""),
+                    Feed.t(player, "§8Tilly at the Bait Shack makes more", "§8Tilly in der Köderhütte macht neue"));
         }
     }
 
@@ -471,13 +517,10 @@ public final class TheLine {
         int xp = species.rarity().firstXp();
         FishingSkills.bonus(player, xp);
         int known = profile.speciesCount();
-        HudStage.title(player, Title.title(
-                LakeText.legacy("§bNew species!"),
-                LakeText.legacy(species.colored() + " §8· §f" + LakeText.kg(kg) + " §8· §7Log " + known + "/" + Species.values().length),
-                Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(500))
-        ));
-        player.sendMessage("§b✦ Angler's Log §8· " + species.colored() + " §8(" + species.rarity().label() + ") §7— \""
-                + species.line() + "\" §a+" + xp + " Fishing EXP");
+        Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.AQUA, Feed.LONG_TICKS,
+                Feed.t(player, "§bNew species: ", "§bNeue Art: ") + species.colored(),
+                "§f" + LakeText.kg(kg) + " §8· §7" + species.rarity().label() + " §8· §7Log " + known + "/" + Species.values().length,
+                "§a+" + xp + Feed.t(player, " Fishing EXP", " Angel-EP"));
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 1.0f, 1.2f);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.4f, 1.6f);
         if (Trophies.isTrophy(species, kg)) {
@@ -486,47 +529,51 @@ public final class TheLine {
     }
 
     private void trophyBeat(Player player, Species species, double kg) {
-        player.sendMessage("§6✦ Trophy §8· " + species.colored() + " §f" + LakeText.kg(kg) + " §8· §7worth ~§6"
-                + LakeText.coins(Trophies.value(species, kg)) + " coins §7at the §dTrophy House§7.");
+        Feed.note(player, BarChrome.Icon.CROWN, NamedTextColor.GOLD, Feed.LONG_TICKS,
+                Feed.t(player, "§6Trophy: ", "§6Trophäe: ") + species.colored() + " §f" + LakeText.kg(kg),
+                Feed.t(player, "§7Worth about §6", "§7Etwa §6") + LakeText.coins(Trophies.value(species, kg))
+                        + Feed.t(player, " coins §7at the Trophy House", " Münzen §7im Trophäenhaus"));
         player.playSound(player.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, SoundCategory.PLAYERS, 0.6f, 1.3f);
         Location at = player.getLocation().add(0, 1.2, 0);
-        de.aetherion.core.api.Vfx.puff(at, Particle.WAX_ON, 10, Math.max(0.4, 0.4), null);
+        Vfx.burst(at, Vfx.GOLD, 0.8d, 12);
     }
 
     private void legendary(Player player, Species species, double kg) {
-        String line = "§6§l✦ LEGENDARY §8· §f" + player.getName() + " §7landed " + species.colored() + " §f" + LakeText.kg(kg) + "§7!";
         for (Player visitor : LakeWorld.visitors()) {
-            visitor.sendMessage(line);
+            if (!visitor.equals(player)) {
+                Feed.note(visitor, BarChrome.Icon.CROWN, NamedTextColor.GOLD, Feed.LONG_TICKS,
+                        Feed.t(visitor, "§6Legendary catch", "§6Legendärer Fang") + " §8· §f" + player.getName(),
+                        species.colored() + " §f" + LakeText.kg(kg));
+            }
             visitor.playSound(visitor.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 0.7f);
         }
-        HudStage.title(player, Title.title(
-                LakeText.legacy("§6§l" + species.display().toUpperCase(java.util.Locale.ROOT)),
-                LakeText.legacy("§f" + LakeText.kg(kg) + " §8· §7the lake will talk about this"),
-                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(3500), Duration.ofMillis(900))
-        ));
-        World world = player.getWorld();
-        de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.5, 0), Particle.FIREWORK, 60, Math.max(0.6, 0.6), null);
-        de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.0, 0), Particle.END_ROD, 30, Math.max(0.5, 0.5), null);
+        // the one big moment of the lake: the banner with the ring, and light over the angler
+        HudStage.burst(player, species.display(), LakeText.kg(kg) + Feed.t(player, " · the lake will talk about this",
+                " · davon spricht der ganze See"));
+        Location feet = player.getLocation();
+        Vfx.pillar(feet, Vfx.GOLD, 0.9d, 6.0d, 50);
+        Vfx.wave(feet.clone().add(0, 0.1, 0), Vfx.GOLD, 4.0d, 24);
+        Vfx.burst(feet.clone().add(0, 1.6, 0), Vfx.SPARK, 1.4d, 16);
     }
 
-    /** Heat steps get a card; a Whirlpool is news for the whole isle. */
+    /** Heat steps are news for the Feed; a Whirlpool is news for the whole isle. */
     private void heatBeat(Player player, int streak) {
         if (streak == BOILING) {
-            HudStage.title(player, Title.title(LakeText.legacy("§cBoiling"),
-                    LakeText.legacy("§7Ten clean · rare fish are paying attention"),
-                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1400), Duration.ofMillis(400))));
+            Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.RED, Feed.LONG_TICKS,
+                    Feed.t(player, "§cBoiling ✦10", "§cKochend ✦10"),
+                    Feed.t(player, "§7Ten clean in a row", "§7Zehn sauber in Folge"),
+                    Feed.t(player, "§7Rare fish are paying attention", "§7Seltene Fische werden aufmerksam"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.2f);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.8f, 1.5f);
         } else if (streak == WHIRLPOOL) {
-            HudStage.title(player, Title.title(LakeText.legacy("§d§lWhirlpool"),
-                    LakeText.legacy("§7Twenty clean §8· §fthe royalty listens"),
-                    Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(1800), Duration.ofMillis(500))));
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.0f, 1.0f);
-            String line = "§d≋ §f" + player.getName() + " §7is in a §dWhirlpool §7streak §8(20 clean)";
             for (Player visitor : LakeWorld.visitors()) {
-                if (!visitor.equals(player)) {
-                    visitor.sendMessage(line);
-                }
+                boolean self = visitor.equals(player);
+                Feed.note(visitor, BarChrome.Icon.STAR, NamedTextColor.LIGHT_PURPLE, Feed.LONG_TICKS,
+                        self ? Feed.t(visitor, "§dWhirlpool ✦20", "§dStrudel ✦20")
+                                : "§f" + player.getName() + Feed.t(visitor, " §7is in a §dWhirlpool", " §7ist im §dStrudel"),
+                        Feed.t(visitor, "§7Twenty clean in a row", "§7Zwanzig sauber in Folge"),
+                        self ? Feed.t(visitor, "§7The royalty of the lake listens", "§7Die Könige des Sees hören zu") : null);
             }
         }
     }

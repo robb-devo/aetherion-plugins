@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/lure_fish",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -1.267,
+    0.447,
+    -1.204
+   ],
+   "scale": [
+    0.7165,
+    0.7165,
+    0.7165
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.594,
+    1.899,
+    0.594
+   ],
+   "scale": [
+    0.3358,
+    0.3358,
+    0.3358
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.594,
+    1.899,
+    0.594
+   ],
+   "scale": [
+    0.3358,
+    0.3358,
+    0.3358
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.534,
+    1.96,
+    0.051
+   ],
+   "scale": [
+    0.3022,
+    0.3022,
+    0.3022
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.534,
+    1.96,
+    0.051
+   ],
+   "scale": [
+    0.3022,
+    0.3022,
+    0.3022
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.917,
+    0.691
+   ],
+   "scale": [
+    0.2765,
+    0.2765,
+    0.2765
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    12.741,
+    4.84
+   ],
+   "scale": [
+    0.8642,
+    0.8642,
+    0.8642
+   ]
+  }
+ },
+ "textures": {
+  "b": "aetherion:item/world/lure_perch"
+ }
+}

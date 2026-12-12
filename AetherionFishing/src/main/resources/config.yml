@@ -1,7 +1,65 @@
 # Strike window after a bite. Fishing Speed stretches this a little.
 strike-ticks: 70
-# How long a lure fish may take to swim in and bite.
-approach-ticks: 28
+# How long a lure fish may take to swim in and bite (32 to 56).
+approach-ticks: 32
+
+# ---------------------------------------------------------------------------
+# One cast, every number (docs/fishing/DESIGN.md, "The minigame"). Read on boot.
+# ---------------------------------------------------------------------------
+minigame:
+  wait:
+    # Seconds until the bite with a plain rod. Fish Speed takes per-fish-speed seconds off per point,
+    # Faster Bites (skill tree) its share; each cast is up to `jitter` shorter or longer by chance.
+    base-seconds: 7.0
+    per-fish-speed: 0.05
+    min-seconds: 1.5
+    max-seconds: 9.0
+    jitter: 0.2
+  nibbles:
+    # The float dips without a bite, up to `max` times per wait, each with `chance`.
+    max: 2
+    chance: 0.55
+    # A reel this many ticks after a nibble is "too early": the cast is over.
+    trap-ticks: 14
+    # false: falling for a nibble costs the cast, not the streak.
+    break-streak: false
+  strike:
+    # The fish on the track moves this many cells per tick (21 cells); a thrashing fish times fast-factor.
+    marker-cells-per-tick: 0.5
+    fast-factor: 1.34
+    # Fishing XP on top of the catch: a reel on gold, and +1 per two clean catches up to the cap.
+    perfect-xp: 4
+    streak-xp-cap: 3
+  fight:
+    # Rare and legendary fish pull before the reel. The window follows the angler's eyes:
+    # turning the head this many degrees sweeps the whole track.
+    view-degrees: 44
+    # A tired fish gives this many more green cells for the reel.
+    tired-cells: 1
+    # true: a reel during the tug loses the fish. false: the reel does nothing until the fish is tired
+    # (needs a live check that a cancelled reel leaves the float out).
+    reel-ends-it: true
+    # hold-cells: the window; speed: cells per tick the fish runs; grip-start: 0..1; win-ticks: ticks on the
+    # fish to tire it from empty; drain-ticks: ticks off the fish to lose it from full; max-ticks: it tears
+    # free after this long; rest-ticks: its pause between runs.
+    rare: {hold-cells: 6, speed: 0.34, grip-start: 0.40, win-ticks: 50, drain-ticks: 45, max-ticks: 200, rest-ticks: 8}
+    legendary: {hold-cells: 5, speed: 0.50, grip-start: 0.35, win-ticks: 70, drain-ticks: 36, max-ticks: 260, rest-ticks: 4}
+  # How a water feels. wait: factor on the wait; nibbles: more or fewer; marker: factor on the fish's pace
+  # on the track; zone: green cells more or fewer.
+  tempers:
+    calm: {wait: 1.0, nibbles: -1, marker: 0.9, zone: 1}
+    nervous: {wait: 0.85, nibbles: 1, marker: 1.15, zone: 0}
+    heavy: {wait: 1.2, nibbles: 0, marker: 0.85, zone: -1}
+    wild: {wait: 0.9, nibbles: 1, marker: 1.3, zone: 0}
+  # Water id -> temper. A water without an entry is plain.
+  water-tempers:
+    lantern_cove: calm
+    wishing_fountain: calm
+    reedwater: nervous
+    boathouse_reach: nervous
+    south_deep: heavy
+    bellwater_cove: heavy
+    sky_eye: wild
 
 # Chance to yank a fishing-skill encounter mob on a successful catch.
 # Scales mildly with Fish Catch up to encounter-chance-cap.

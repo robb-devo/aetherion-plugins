@@ -12751,6 +12751,34 @@
     [
       8503,
       "aetherion:item/world/field_sign_wart"
+    ],
+    [
+      8504,
+      "aetherion:item/world/lure_dace"
+    ],
+    [
+      8505,
+      "aetherion:item/world/lure_perch"
+    ],
+    [
+      8506,
+      "aetherion:item/world/lure_bream"
+    ],
+    [
+      8507,
+      "aetherion:item/world/lure_heavy"
+    ],
+    [
+      8508,
+      "aetherion:item/world/lure_gold"
+    ],
+    [
+      8509,
+      "aetherion:item/world/lure_pale"
+    ],
+    [
+      8510,
+      "aetherion:item/world/lure_silver"
     ]
   ],
   "white_stained_glass_pane": [

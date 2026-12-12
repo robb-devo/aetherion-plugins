@@ -38,11 +38,27 @@ public interface CastHooks {
     /** The fish got away. Return {@code true} to keep the streak (a forgiven miss). */
     boolean missed(Player player, CastSession session, Location hook, boolean timeout, int streak);
 
+    /**
+     * A fish starts to swim in. The place may already know what it is and say how it looks; {@code null} = one of
+     * the plain fish.
+     */
+    default LureLook biter(Player player, CastSession session, Location hook, int streak) {
+        return null;
+    }
+
+    /** The id of the water the float lies in (the key of {@code minigame.water-tempers}), or {@code null}. */
+    default String waterId(Player player, Location hook) {
+        return null;
+    }
+
     /** Player left or the plugin is going down. */
     default void forget(UUID playerId) {
     }
 
-    /** Title + subtitle (legacy colour strings) and a sting for the bite. */
+    /**
+     * The bite's words (legacy colour strings) and a sting. They show in the focus element under the crosshair:
+     * {@code title} for the first moments of the strike, {@code subtitle} is kept for a fight's hint.
+     */
     record BiteCue(String title, String subtitle, Sound sound, float pitch) {
     }
 }

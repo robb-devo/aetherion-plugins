@@ -1,11 +1,8 @@
 package de.aetherion.fishing;
 
-import java.util.Locale;
-
 /**
- * Strike bar vocabulary — shared shape with the Fell bar in AetherionForaging:
- * {@code Label  [──██▓██──]  WORD}. Green is the window, the gold cell in the middle
- * is the perfect spot, ◆/◇ is the marker. A {@code ✦N} tag shows the running streak.
+ * The reel track's rules: {@link #SIZE} cells, a green window, the gold spot in its middle, the streak's {@code ✦N}
+ * tag. The focus element draws it (FishingHud); the words live there, in both languages.
  */
 final class StrikeBar {
 
@@ -56,66 +53,6 @@ final class StrikeBar {
     static boolean onPerfect(int marker, int zoneStart, int zoneSize, int width) {
         int start = perfectStart(zoneStart, zoneSize, width);
         return marker >= start && marker < start + Math.max(1, Math.min(width, zoneSize));
-    }
-
-    static String waitTitle(int remainingTicks, int streak) {
-        return waitTitle(remainingTicks, streak, null);
-    }
-
-    /** {@code tag} is a place suffix from the cast hooks (water name, shoal, heat) or null. */
-    static String waitTitle(int remainingTicks, int streak, String tag) {
-        String body = remainingTicks < 0
-                ? "§3waiting"
-                : "§f" + String.format(Locale.US, "%.1fs", remainingTicks / 20.0d);
-        return "§bFishing §8• " + body + streakTag(streak) + (tag == null || tag.isBlank() ? "" : "  §8· " + tag);
-    }
-
-    static String approachTitle(boolean ready, int streak) {
-        return "§bFishing §8• " + (ready ? "§eready…" : "§3something's circling") + streakTag(streak);
-    }
-
-    static String strikeTitle(int marker, int zoneStart, int zoneSize, boolean hot, int streak) {
-        return strikeTitle(marker, zoneStart, zoneSize, 1, hot, streak);
-    }
-
-    static String strikeTitle(int marker, int zoneStart, int zoneSize, int perfectWidth, boolean hot, int streak) {
-        return strikeTitle(marker, zoneStart, zoneSize, perfectWidth, hot, false, streak);
-    }
-
-    /** {@code slipping}: last stretch of the window — the idle word turns into a warning. */
-    static String strikeTitle(int marker, int zoneStart, int zoneSize, int perfectWidth, boolean hot,
-                              boolean slipping, int streak) {
-        StringBuilder out = new StringBuilder("§bFishing  §8[");
-        int zoneEnd = zoneStart + zoneSize;
-        int perfectFrom = perfectStart(zoneStart, zoneSize, perfectWidth);
-        int perfectTo = perfectFrom + Math.max(1, Math.min(perfectWidth, zoneSize));
-        boolean onPerfect = marker >= perfectFrom && marker < perfectTo;
-        for (int i = 0; i < SIZE; i++) {
-            if (i == marker) {
-                out.append(onPerfect ? "§6◆" : hot ? "§f◆" : "§e◇");
-            } else if (i >= perfectFrom && i < perfectTo) {
-                out.append(hot ? "§6█" : "§e█");
-            } else if (i >= zoneStart && i < zoneEnd) {
-                out.append(hot ? "§a█" : "§2█");
-            } else {
-                out.append("§8─");
-            }
-        }
-        out.append("§8]  ");
-        out.append(onPerfect ? "§6NOW" : hot ? "§eREEL" : slipping ? "§cslipping" : "§7hit green");
-        out.append(streakTag(streak));
-        return out.toString();
-    }
-
-    /**
-     * The strike's words for the focus element under the crosshair, whose track draws the window, the gold spot and
-     * the marker itself: {@code Fishing  NOW  ✦5}.
-     */
-    static String strikeLine(int marker, int zoneStart, int zoneSize, int perfectWidth, boolean hot, boolean slipping,
-                             int streak) {
-        boolean onPerfect = onPerfect(marker, zoneStart, zoneSize, perfectWidth);
-        return "§bFishing  " + (onPerfect ? "§6NOW" : hot ? "§eREEL" : slipping ? "§cslipping" : "§7hit green")
-                + streakTag(streak);
     }
 
     static String streakTag(int streak) {

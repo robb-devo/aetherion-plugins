@@ -4,6 +4,7 @@ import de.aetherion.fishing.AetherionFishing;
 import de.aetherion.fishing.CastHooks;
 import de.aetherion.fishing.CastSession;
 import de.aetherion.fishing.FishingStats;
+import de.aetherion.fishing.LureLook;
 import de.aetherion.items.manager.ActiveEquipmentStats;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
@@ -186,6 +187,20 @@ public final class FishIsle implements CastHooks, Listener, StatProvider {
     @Override
     public boolean missed(Player player, CastSession session, Location hook, boolean timeout, int streak) {
         return LakeWorld.onIsle(hook) && line.missed(player, session, hook, timeout, streak);
+    }
+
+    @Override
+    public LureLook biter(Player player, CastSession session, Location hook, int streak) {
+        return LakeWorld.onIsle(hook) ? line.biter(player, session, hook, streak) : null;
+    }
+
+    @Override
+    public String waterId(Player player, Location hook) {
+        if (!LakeWorld.onIsle(hook)) {
+            return null;
+        }
+        Waters.Water water = waters().at(hook);
+        return water == null ? null : water.id();
     }
 
     @Override

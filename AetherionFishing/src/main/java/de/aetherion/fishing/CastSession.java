@@ -12,7 +12,16 @@ public final class CastSession {
     enum Phase {
         WAIT,
         APPROACH,
+        /** A rare or legendary fish pulls: the angler follows it with the eyes until it tires. */
+        FIGHT,
         STRIKE
+    }
+
+    /** How hard the fish on the line pulls: none (one clean reel), a heavy fish, a giant. */
+    public enum Pull {
+        NONE,
+        HEAVY,
+        GIANT
     }
 
     final UUID hookId;
@@ -46,6 +55,21 @@ public final class CastSession {
     /** Marker moves 2 cells every 3 ticks instead of 1 every 2. */
     private boolean fastMarker;
     private Object tag;
+    /** The float dips without a bite when the wait has this many ticks left (latest first). */
+    int[] nibbles = new int[0];
+    int nibbleIndex;
+    /** Ticks since the last nibble (large when there was none). */
+    int sinceNibble = 10_000;
+    private double markerAcc;
+    /** The tug before the reel, while {@link Phase#FIGHT} runs. */
+    Fight fight;
+    float yawAtBite;
+    /** The bite's own words (the isle's cue), shown in the focus element for the first moments of the strike. */
+    String biteWord;
+    Minigame.Temper temper = Minigame.Temper.PLAIN;
+    private Pull pull = Pull.NONE;
+    private boolean whole;
+    private LureLook look;
 
     CastSession(UUID hookId, LureSchool school) {
         this.hookId = hookId;
@@ -78,9 +102,34 @@ public final class CastSession {
         return phase == Phase.STRIKE && strikeLimit > 0 && strikeTicks >= strikeLimit * StrikeBar.SLIP_SHARE;
     }
 
-    /** True on the ticks the marker should step. */
-    boolean markerDue() {
-        return fastMarker ? strikeTicks % 3 != 2 : strikeTicks % 2 == 0;
+    /**
+     * Moves the marker by {@code cellsPerTick} (a part of a cell is carried to the next tick), a third faster for a
+     * thrashing fish. Returns how many cells it stepped.
+     */
+    int advanceMarker(double cellsPerTick, double fastFactor) {
+        markerAcc += Math.max(0.0d, cellsPerTick) * (fastMarker ? fastFactor : 1.0d);
+        int steps = 0;
+        while (markerAcc >= 1.0d) {
+            markerAcc -= 1.0d;
+            pulseMarker();
+            steps++;
+        }
+        return steps;
+    }
+
+    /** The fight is won: the tired fish gives a slightly bigger window, and the strike starts fresh. */
+    void beginReelAfterFight(int tiredCells) {
+        fight = null;
+        phase = Phase.STRIKE;
+        strikeTicks = 0;
+        marker = 0;
+        direction = 1;
+        markerAcc = 0.0d;
+        enteredZone = false;
+        slipCued = false;
+        if (tiredCells > 0 && !whole) {
+            resizeZone(tiredCells);
+        }
     }
 
     void pulseMarker() {
@@ -116,7 +165,7 @@ public final class CastSession {
     /** Grow ({@code +}) or shrink ({@code -}) the green window; it stays at least two cells and on the bar. */
     public void resizeZone(int delta) {
         int size = Math.max(2, Math.min(StrikeBar.SIZE - 3, zoneSize + delta));
-        if (size == zoneSize) {
+        if (whole || size == zoneSize) {
             return;
         }
         zoneSize = size;
@@ -128,6 +177,7 @@ public final class CastSession {
     public void wholeBar() {
         zoneStart = 0;
         zoneSize = StrikeBar.SIZE;
+        whole = true;
         perfectWidth = Math.min(perfectWidth, zoneSize);
     }
 
@@ -143,6 +193,29 @@ public final class CastSession {
 
     public boolean fastMarker() {
         return fastMarker;
+    }
+
+    /** True once Easy Catch made the whole bar green: no fight, any reel lands it. */
+    public boolean whole() {
+        return whole;
+    }
+
+    /** The fish on the line pulls before it can be reeled (rare: HEAVY, legendary: GIANT). Set at the bite. */
+    public void pull(Pull value) {
+        this.pull = value == null ? Pull.NONE : value;
+    }
+
+    public Pull pull() {
+        return pull;
+    }
+
+    /** What the fish under the float looks like (set when it starts to swim in). */
+    public void look(LureLook value) {
+        this.look = value;
+    }
+
+    public LureLook look() {
+        return look;
     }
 
     /** Hook-owned data for this cast (e.g. what is on the line). */

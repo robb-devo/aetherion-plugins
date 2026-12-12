@@ -32,6 +32,7 @@ import sys
 from PIL import Image
 
 import farm_props
+import fish_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -127,6 +128,8 @@ CODES = {
 
 # the farm family (2026-12-12, the Farming Isle): shapes and textures in farm_props.py, codes 8481..8503
 CODES.update(farm_props.CODES)
+# the fishing family (2026-12-12, the cast's lure fish and the Fishing Isle): fish_props.py, codes from 8504
+CODES.update(fish_props.CODES)
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -154,6 +157,7 @@ LIGHT_RING = NS + 'light_ring'
 # ----------------------------------------------------------------------------- textures
 
 FOOT.update(farm_props.FOOT)
+FOOT.update(fish_props.FOOT)
 
 
 def _save(img, name):
@@ -1711,6 +1715,10 @@ def main():
     lights.update(farm_lights)
     bases = {'board': board()}
     bases.update(farm_bases)
+    fish, fish_lights, fish_bases = fish_props.build(sys.modules[__name__])
+    built.update(fish)
+    lights.update(fish_lights)
+    bases.update(fish_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

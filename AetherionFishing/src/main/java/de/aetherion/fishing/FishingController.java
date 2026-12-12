@@ -1,20 +1,18 @@
 package de.aetherion.fishing;
 
-import de.aetherion.core.api.HudStage;
-
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.Vfx;
 import de.aetherion.core.api.ActionBarLane;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
@@ -33,7 +31,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Vector;
 
 import java.lang.reflect.Field;
-import java.time.Duration;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
@@ -42,24 +39,20 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public final class FishingController implements Listener {
 
-    private static final Title.Times BITE_TIMES = Title.Times.times(
-            Duration.ofMillis(40),
-            Duration.ofMillis(650),
-            Duration.ofMillis(120)
-    );
-
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
     private static final int HARD_WAIT_TICKS = 20 * 14;
     /** Owned wait while Fishing Burst runs: the fish bite at once. */
     private static final int BURST_WAIT_TICKS = 16;
-    /** Bonus Fishing XP for reeling on the gold cell (base catch is 8, paid by Items). */
-    private static final int PERFECT_BONUS_XP = 4;
-    /** Streak bonus: +1 per two clean catches, capped — engagement, not a printer. */
-    private static final int STREAK_BONUS_CAP = 3;
+    /** How long the focus element shows a nibble. */
+    private static final int NIBBLE_SHOW_TICKS = 10;
+    /** How long the bite's own words stand in the focus element before the plain hint takes over. */
+    private static final int BITE_WORD_TICKS = 30;
     /** Bobber must hit water within this window or the cast is discarded. */
     private static final int WATER_SETTLE_TICKS = 36;
     private final AetherionFishing plugin;
     private final FishingStats stats;
+    /** Every number of a cast (config {@code minigame.*}). */
+    private final Minigame game;
     private final FishingHud hud = new FishingHud();
     private final NamespacedKey lureKey;
     private final Map<UUID, CastSession> sessions = new ConcurrentHashMap<>();
@@ -75,6 +68,7 @@ public final class FishingController implements Listener {
     FishingController(AetherionFishing plugin) {
         this.plugin = plugin;
         this.stats = new FishingStats();
+        this.game = new Minigame(plugin.getConfig());
         this.lureKey = new NamespacedKey(plugin, "lure_fish");
         this.baseStrikeTicks = Math.max(40, plugin.getConfig().getInt("strike-ticks", 70));
         this.approachTicks = Math.max(32, Math.min(56, plugin.getConfig().getInt("approach-ticks", 44)));
@@ -100,7 +94,11 @@ public final class FishingController implements Listener {
                 }
                 abort(player, false);
             }
-            case REEL_IN, IN_GROUND -> abort(player, false);
+            case REEL_IN -> {
+                nibbleTrap(player);
+                abort(player, false);
+            }
+            case IN_GROUND -> abort(player, false);
             default -> abort(player, false);
         }
     }
@@ -116,6 +114,11 @@ public final class FishingController implements Listener {
         }
         CastSession session = sessions.get(player.getUniqueId());
         if (session == null || session.resolved) {
+            return;
+        }
+        if (session.phase == CastSession.Phase.FIGHT && !game.reelEndsFight) {
+            // the line holds: the reel does nothing until the fish is tired
+            event.setCancelled(true);
             return;
         }
         if (session.phase != CastSession.Phase.STRIKE || !session.inZone()) {
@@ -261,21 +264,27 @@ public final class FishingController implements Listener {
                 spawnSchool(session, player, hook);
             }
             if (session.phase == CastSession.Phase.WAIT) {
-                session.school.tick(hook.getLocation(), LureSchool.Swim.WANDER);
                 if (session.waitLeft > 0) {
                     session.waitLeft--;
                 }
+                session.sinceNibble++;
+                if (session.nibbleIndex < session.nibbles.length
+                        && session.waitLeft <= session.nibbles[session.nibbleIndex]) {
+                    session.nibbleIndex++;
+                    nibble(player, session, hook);
+                }
+                boolean nibbling = session.sinceNibble < NIBBLE_SHOW_TICKS;
+                session.school.tick(hook.getLocation(), LureSchool.Swim.WANDER);
                 suppressVanillaWait(hook, session.waitLeft);
-                int remaining = Math.max(0, Math.min(HARD_WAIT_TICKS, session.waitLeft));
-                double progress = session.waitTotal <= 0 ? 0.0d : 1.0d - (remaining / (double) session.waitTotal);
                 int streakNow = streaks.current(entry.getKey());
                 CastHooks place = hooks;
                 if (place != null && session.ticks % 10 == 1) {
                     session.hudTag = place.waitTag(player, session, hook.getLocation(), streakNow);
                 }
-                hud.waiting(player, progress, session.waitTotal <= 0 ? -1 : remaining, streakNow, session.hudTag);
-                if (session.ticks % 12 == 0) {
-                    bubbles(hook.getLocation(), 6);
+                hud.waiting(player, session.ticks, nibbling, streakNow, session.hudTag);
+                if (session.ticks % 40 == 20) {
+                    // the float rocks: one quiet ring on the water
+                    Vfx.ring(hook.getLocation().add(0, 0.05, 0), Vfx.WATER, 0.3d, 10);
                 }
                 if (session.waitLeft <= 0 && session.ticks > 12) {
                     startApproach(player, hook);
@@ -300,19 +309,24 @@ public final class FishingController implements Listener {
                     session.readyCued = true;
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.5f, 1.4f);
                 }
-                if (session.approachTicks % 4 == 0) {
-                    wake(session.school.biterLocation(hook.getLocation()));
+                if (session.approachTicks % 6 == 0) {
+                    Location wake = session.school.biterLocation(hook.getLocation());
+                    if (wake != null) {
+                        Vfx.ring(wake.clone().add(0, 0.3, 0), Vfx.WATER, 0.22d, 6);
+                    }
                 }
                 hud.approaching(player, session.approachTicks, closeness, ready, streaks.current(entry.getKey()));
                 if (arrived || session.approachTicks >= session.approachLimit || session.school.isEmpty()) {
-                    startStrike(player, session, hook);
+                    startBite(player, session, hook);
                 }
                 continue;
             }
             session.school.tick(hook.getLocation(), LureSchool.Swim.NIBBLE);
-            if (session.markerDue()) {
-                session.pulseMarker();
+            if (session.phase == CastSession.Phase.FIGHT) {
+                fightTick(player, session, hook, streaks.current(entry.getKey()));
+                continue;
             }
+            session.advanceMarker(game.markerSpeed * session.temper.marker(), game.fastFactor);
             session.strikeTicks++;
             boolean hot = session.inZone();
             if (hot && !session.enteredZone) {
@@ -330,8 +344,8 @@ public final class FishingController implements Listener {
                 player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.35f, 0.8f);
             }
             hud.striking(player, session.marker, session.zoneStart, session.zoneSize, session.perfectWidth(), hot,
-                    slipping, streaks.current(entry.getKey()));
-            spark(hook.getLocation(), hot);
+                    slipping, streaks.current(entry.getKey()),
+                    session.strikeTicks <= BITE_WORD_TICKS ? session.biteWord : null);
             if (session.strikeTicks >= session.strikeLimit) {
                 miss(player, session, hook, true);
             }
@@ -360,31 +374,66 @@ public final class FishingController implements Listener {
             return;
         }
         CastSession session = new CastSession(hook.getUniqueId(), new LureSchool(lureKey));
-        session.waitTotal = FishingSkills.burst(player) ? BURST_WAIT_TICKS : stats.waitTicks(player);
+        session.waitTotal = FishingSkills.burst(player) ? BURST_WAIT_TICKS
+                : game.waitTicks(stats.speed(player), FishingSkills.treeShare(player, "fishing_faster_bites"),
+                        ThreadLocalRandom.current().nextDouble());
         session.waitLeft = session.waitTotal;
         sessions.put(player.getUniqueId(), session);
         suppressVanillaWait(hook, session.waitLeft);
     }
 
-    /** Bobber is in the water: let the place scale the owned wait (shoals, runs, bait). */
+    /**
+     * Bobber is in the water: the water's temper and the place scale the owned wait (shoals, runs, bait), then the
+     * nibbles are set along it.
+     */
     private void settle(Player player, CastSession session, FishHook hook) {
         CastHooks place = hooks;
-        if (place == null || hook == null) {
-            return;
-        }
         double factor = 1.0d;
-        try {
-            factor = place.settle(player, session, hook.getLocation());
-            session.hudTag = place.waitTag(player, session, hook.getLocation(), streaks.current(player.getUniqueId()));
-        } catch (RuntimeException | LinkageError error) {
-            plugin.getLogger().warning("Cast hook (settle) failed: " + error);
+        if (place != null && hook != null) {
+            try {
+                session.temper = game.temper(place.waterId(player, hook.getLocation()));
+                factor = place.settle(player, session, hook.getLocation());
+                session.hudTag = place.waitTag(player, session, hook.getLocation(), streaks.current(player.getUniqueId()));
+            } catch (RuntimeException | LinkageError error) {
+                plugin.getLogger().warning("Cast hook (settle) failed: " + error);
+            }
         }
-        if (!(factor > 0.0d) || Math.abs(factor - 1.0d) < 0.001d || FishingSkills.burst(player)) {
+        if (FishingSkills.burst(player)) {
             return;
         }
-        int scaled = (int) Math.round(session.waitTotal * Math.min(2.0d, factor));
-        session.waitTotal = Math.max(16, Math.min(HARD_WAIT_TICKS, scaled));
-        session.waitLeft = session.waitTotal;
+        if (!(factor > 0.0d)) {
+            factor = 1.0d;
+        }
+        factor = Math.min(2.0d, factor * session.temper.waitFactor());
+        if (Math.abs(factor - 1.0d) >= 0.001d) {
+            int scaled = (int) Math.round(session.waitTotal * factor);
+            session.waitTotal = Math.max(16, Math.min(HARD_WAIT_TICKS, scaled));
+            session.waitLeft = session.waitTotal;
+        }
+        session.nibbles = game.nibbles(session.waitTotal, session.temper.nibbles(), ThreadLocalRandom.current());
+    }
+
+    /** The float dips and comes back: a nibble, not the bite. Reeling now is too early. */
+    private void nibble(Player player, CastSession session, FishHook hook) {
+        session.sinceNibble = 0;
+        hook.setVelocity(new Vector(0, -0.14d, 0));
+        player.playSound(hook.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.22f, 1.75f);
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.25f, 1.1f);
+        Vfx.ring(hook.getLocation().add(0, 0.05, 0), Vfx.WATER, 0.45d, 8);
+    }
+
+    /** A reel right after a nibble: the angler fell for it. The cast is over; the streak only if the config says so. */
+    private void nibbleTrap(Player player) {
+        CastSession session = sessions.get(player.getUniqueId());
+        if (session == null || session.phase != CastSession.Phase.WAIT || session.sinceNibble > game.nibbleTrapTicks) {
+            return;
+        }
+        if (game.nibbleBreaksStreak) {
+            streaks.reset(player.getUniqueId());
+        }
+        ActionBarLane.show(player, LEGACY.deserialize(Feed.t(player,
+                "§7Too early. §8That was only a nibble.", "§7Zu früh. §8Das war nur ein Zupfer.")));
+        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.4f, 0.7f);
     }
 
     private void startApproach(Player player, FishHook hook) {
@@ -411,16 +460,29 @@ public final class FishingController implements Listener {
         spawnSchool(session, player, hook);
         session.school.chooseBiter(hook != null ? hook.getLocation() : null);
         session.beginApproach(approachTicks);
+        CastHooks place = hooks;
+        if (place != null && hook != null) {
+            try {
+                LureLook look = place.biter(player, session, hook.getLocation(), streaks.current(player.getUniqueId()));
+                if (look != null) {
+                    session.look(look);
+                    session.school.dressBiter(hook.getLocation(), look);
+                }
+            } catch (RuntimeException | LinkageError error) {
+                plugin.getLogger().warning("Cast hook (biter) failed: " + error);
+            }
+        }
         suppressVanillaWait(hook, 0);
         holdBite(hook);
         player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, 0.7f, 1.2f);
-        if (hook != null) {
-            bubbles(hook.getLocation(), 10);
-        }
     }
 
-    private void startStrike(Player player, CastSession session, FishHook hook) {
-        if (session.phase == CastSession.Phase.STRIKE) {
+    /**
+     * The bite: the float goes under, the track lights up under the crosshair. A plain fish is one reel on green;
+     * a fish that pulls (the place says so) is fought first.
+     */
+    private void startBite(Player player, CastSession session, FishHook hook) {
+        if (session.phase == CastSession.Phase.STRIKE || session.phase == CastSession.Phase.FIGHT) {
             return;
         }
         double speed = stats.speed(player);
@@ -428,6 +490,7 @@ public final class FishingController implements Listener {
         int limit = Math.min(110, baseStrikeTicks + (int) Math.round(speed * 0.28d));
         int streak = streaks.current(player.getUniqueId());
         session.beginStrike(catchStat, limit, streak);
+        session.yawAtBite = player.getLocation().getYaw();
         CastHooks place = hooks;
         CastHooks.BiteCue cue = null;
         if (place != null && hook != null) {
@@ -437,24 +500,56 @@ public final class FishingController implements Listener {
                 plugin.getLogger().warning("Cast hook (bite) failed: " + error);
             }
         }
+        if (session.temper.zone() != 0) {
+            session.resizeZone(session.temper.zone());
+        }
         reelNodes(player, session);
-        if (cue == null) {
-            HudStage.title(player, Title.title(
-                    Component.text("Bite!", NamedTextColor.AQUA),
-                    LEGACY.deserialize("§7Reel on green §8· §6gold is perfect"),
-                    BITE_TIMES
-            ));
+        session.biteWord = cue == null ? null : cue.title();
+        if (cue == null || cue.sound() == null) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.4f, 1.6f);
         } else {
-            HudStage.title(player, Title.title(LEGACY.deserialize(cue.title()), LEGACY.deserialize(cue.subtitle()), BITE_TIMES));
-            if (cue.sound() != null) {
-                player.playSound(player.getLocation(), cue.sound(), 0.6f, cue.pitch());
-            }
+            player.playSound(player.getLocation(), cue.sound(), 0.6f, cue.pitch());
         }
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.7f, 1.25f);
         if (hook != null) {
-            splash(hook.getLocation());
+            splash(hook.getLocation(), false);
         }
+        if (session.pull() != CastSession.Pull.NONE && !session.whole()) {
+            Minigame.FightShape shape = game.shape(session.pull());
+            int extra = (int) Math.round(shape.holdCells() * FishingSkills.treeShare(player, "fishing_easier_reeling"));
+            session.fight = new Fight(shape, StrikeBar.SIZE, extra, ThreadLocalRandom.current());
+            session.phase = CastSession.Phase.FIGHT;
+            session.enteredZone = true;
+        }
+    }
+
+    /** One tick of the tug: the window follows the angler's eyes, the grip decides. */
+    private void fightTick(Player player, CastSession session, FishHook hook, int streak) {
+        Fight fight = session.fight;
+        Fight.State state = fight.tick(Fight.view(session.yawAtBite, player.getLocation().getYaw(), game.viewDegrees));
+        boolean on = fight.on();
+        if (on != session.enteredZone) {
+            session.enteredZone = on;
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, on ? 1.6f : 0.7f);
+        }
+        if (fight.ticks() % 12 == 0) {
+            player.playSound(hook.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.3f, on ? 1.3f : 0.9f);
+            Vfx.ring(hook.getLocation().add(0, 0.05, 0), on ? Vfx.PALE : Vfx.WATER, 0.6d, 8);
+        }
+        if (state == Fight.State.LOST) {
+            miss(player, session, hook, true);
+            return;
+        }
+        if (state == Fight.State.WON) {
+            session.beginReelAfterFight(game.tiredCells);
+            session.biteWord = Feed.t(player, "§aIt's tired!", "§aEr ist müde!");
+            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 1.8f);
+            player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.6f, 1.2f);
+            splash(hook.getLocation(), false);
+            return;
+        }
+        hud.fighting(player, fight.fishCell(), fight.holdFrom(), fight.holdSize(), fight.grip(), on,
+                session.pull() == CastSession.Pull.GIANT, fight.ticks() <= BITE_WORD_TICKS ? session.biteWord : null, streak);
     }
 
     /**
@@ -485,7 +580,6 @@ public final class FishingController implements Listener {
         int streak = streaks.bump(player.getUniqueId());
         Location at = hook != null ? hook.getLocation() : player.getLocation();
         plugin.getServer().getScheduler().runTaskLater(plugin, session.school::clear, 50L);
-        ActionBarLane.show(player, LEGACY.deserialize(resultWord(perfect) + StrikeBar.streakTag(streak)));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.18f, 1.8f);
         player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.7f, 1.35f);
         if (perfect) {
@@ -493,11 +587,7 @@ public final class FishingController implements Listener {
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.45f, 1.35f);
         }
         if (hook != null) {
-            splash(at);
-            de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.2, 0), Particle.HAPPY_VILLAGER, 6, Math.max(0.2, 0.2), null);
-            if (perfect) {
-                de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.35, 0), Particle.WAX_ON, 8, Math.max(0.25, 0.25), null);
-            }
+            splash(at, perfect);
         }
         announceStreak(player, streak);
         UUID id = player.getUniqueId();
@@ -506,13 +596,16 @@ public final class FishingController implements Listener {
         plugin.getServer().getScheduler().runTask(plugin, () -> rewardBeat(id, session, hookAt, perfect, streak));
     }
 
-    /** Reward beat: bonus XP, the place's catch line, then the focus Fishing skill's bar. */
+    /**
+     * Reward beat: bonus XP, then one note in the Feed (the left column): the fish and its weight where the place
+     * knows them, how clean the reel was, the Fishing skill's bar. The same note is rewritten catch after catch.
+     */
     private void rewardBeat(UUID id, CastSession session, Location hookAt, boolean perfect, int streak) {
         Player player = Bukkit.getPlayer(id);
         if (player == null || !player.isOnline()) {
             return;
         }
-        int bonus = (perfect ? PERFECT_BONUS_XP : 0) + Math.min(STREAK_BONUS_CAP, streak / 2);
+        int bonus = (perfect ? game.perfectXp : 0) + Math.min(game.streakXpCap, streak / 2);
         FishingSkills.bonus(player, bonus);
         String placeLine = null;
         CastHooks place = hooks;
@@ -523,27 +616,29 @@ public final class FishingController implements Listener {
                 plugin.getLogger().warning("Cast hook (landed) failed: " + error);
             }
         }
-        String credit = FishingSkills.credit(player);
-        StringBuilder line = new StringBuilder(resultWord(perfect)).append(StrikeBar.streakTag(streak));
-        if (placeLine != null && !placeLine.isBlank()) {
-            line.append("  §8│  ").append(placeLine);
-        }
-        if (credit != null) {
-            line.append("  §8│  ").append(credit);
-        }
-        ActionBarLane.show(player, LEGACY.deserialize(line.toString()));
+        String reel = resultWord(player, perfect) + StrikeBar.streakTag(streak);
+        boolean named = placeLine != null && !placeLine.isBlank();
+        Feed.tally(player, "fishing.catch", BarChrome.Icon.FISH, perfect ? NamedTextColor.GOLD : NamedTextColor.AQUA,
+                Feed.TICKS, named ? placeLine : reel, named ? reel : null, FishingSkills.credit(player));
     }
 
-    private static String resultWord(boolean perfect) {
-        return perfect ? "§6Perfect reel." : "§bOn the line.";
+    private static String resultWord(Player player, boolean perfect) {
+        return perfect ? Feed.t(player, "§6Perfect reel", "§6Perfekt eingeholt")
+                : Feed.t(player, "§bOn the line", "§bAm Haken");
     }
 
+    /** Streak steps are news for the Feed, not for chat. */
     private static void announceStreak(Player player, int streak) {
         if (streak == StrikeBar.HOT_STREAK) {
-            player.sendMessage("§6✦ Hot water. §7Five clean in a row — the window's a cell wider and the fish noticed.");
+            Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.GOLD, Feed.LONG_TICKS,
+                    Feed.t(player, "§6Hot water ✦5", "§6Heißes Wasser ✦5"),
+                    Feed.t(player, "§7Five clean in a row", "§7Fünf sauber in Folge"),
+                    Feed.t(player, "§7The window is one cell wider", "§7Das Fenster ist ein Feld breiter"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.7f, 1.5f);
         } else if (streak > StrikeBar.HOT_STREAK && streak % 10 == 0) {
-            player.sendMessage("§6✦ " + streak + " clean catches. §7The dock is taking bets on you.");
+            Feed.note(player, BarChrome.Icon.STAR, NamedTextColor.GOLD, Feed.LONG_TICKS,
+                    Feed.t(player, "§6" + streak + " clean catches", "§6" + streak + " saubere Fänge"),
+                    Feed.t(player, "§7The dock is taking bets on you", "§7Am Steg wird schon auf dich gewettet"));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.7f, 1.7f);
         }
     }
@@ -568,15 +663,22 @@ public final class FishingController implements Listener {
         int lost = forgiven ? 0 : streaks.reset(player.getUniqueId());
         session.school.scatter(at);
         plugin.getServer().getScheduler().runTaskLater(plugin, session.school::clear, 16L);
-        String line = timeout ? "It let go." : tooSoonOrLate(session);
+        boolean tug = session.phase == CastSession.Phase.FIGHT;
+        String line = timeout
+                ? tug ? Feed.t(player, "It tore free.", "Er hat sich losgerissen.")
+                        : Feed.t(player, "It let go.", "Er hat losgelassen.")
+                : tooSoonOrLate(player, session);
         int kept = forgiven ? streaks.current(player.getUniqueId()) : 0;
-        String lostTag = kept >= 2 ? " §8· §7streak §e✦" + kept + " §akept"
-                : lost >= 2 ? " §8· §7streak §e✦" + lost + " §7lost" : "";
+        String lostTag = kept >= 2
+                ? " §8· §7" + Feed.t(player, "streak", "Serie") + " §e✦" + kept + " §a" + Feed.t(player, "kept", "gehalten")
+                : lost >= 2
+                ? " §8· §7" + Feed.t(player, "streak", "Serie") + " §e✦" + lost + " §7" + Feed.t(player, "lost", "verloren")
+                : "";
         ActionBarLane.show(player, LEGACY.deserialize("§7" + line + lostTag));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, timeout ? 0.6f : 0.45f);
         player.playSound(player.getLocation(), Sound.ENTITY_FISH_SWIM, 0.8f, 1.1f);
         if (hook != null && hook.isValid()) {
-            bubbles(hook.getLocation(), 14);
+            Vfx.ring(hook.getLocation().add(0, 0.05, 0), Vfx.ASH, 0.7d, 10);
             hook.remove();
         }
     }
@@ -687,14 +789,19 @@ public final class FishingController implements Listener {
         nibbleLookupDone = true;
     }
 
-    private static String tooSoonOrLate(CastSession session) {
+    private static String tooSoonOrLate(Player player, CastSession session) {
+        boolean coin = ThreadLocalRandom.current().nextBoolean();
+        if (session.phase == CastSession.Phase.FIGHT) {
+            return Feed.t(player, "Too early. Tire it first.", "Zu früh. Erst müde machen.");
+        }
         if (session.phase != CastSession.Phase.STRIKE) {
-            return ThreadLocalRandom.current().nextBoolean() ? "Too early." : "Not yet.";
+            return coin ? Feed.t(player, "Too early.", "Zu früh.") : Feed.t(player, "Not yet.", "Noch nicht.");
         }
         if (session.marker < session.zoneStart) {
-            return ThreadLocalRandom.current().nextBoolean() ? "Too early." : "It spat the hook.";
+            return coin ? Feed.t(player, "Too early.", "Zu früh.")
+                    : Feed.t(player, "It spat the hook.", "Er hat den Haken ausgespuckt.");
         }
-        return ThreadLocalRandom.current().nextBoolean() ? "Too late." : "Gone.";
+        return coin ? Feed.t(player, "Too late.", "Zu spät.") : Feed.t(player, "Gone.", "Weg.");
     }
 
     private static void suppressVanillaWait(FishHook hook, int ownedLeft) {
@@ -733,21 +840,6 @@ public final class FishingController implements Listener {
         }
     }
 
-    private static int remainingWait(FishHook hook) {
-        if (hook == null) {
-            return 0;
-        }
-        int wait = Math.max(0, hook.getWaitTime());
-        if (wait > 0) {
-            return wait;
-        }
-        try {
-            return Math.max(0, hook.getTimeUntilBite());
-        } catch (RuntimeException ignored) {
-            return 0;
-        }
-    }
-
     private static FishHook resolveHook(UUID id) {
         if (id == null) {
             return null;
@@ -778,38 +870,16 @@ public final class FishingController implements Listener {
         return below == Material.WATER || below == Material.BUBBLE_COLUMN;
     }
 
-    private static void bubbles(Location at, int count) {
+    /** The water breaks: a pale ring and a wave running out from the float; gold when the reel was perfect. */
+    private static void splash(Location at, boolean perfect) {
         if (at == null || at.getWorld() == null) {
             return;
         }
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.1, 0), Particle.BUBBLE, count, Math.max(0.18, 0.18), null);
-        de.aetherion.core.api.Vfx.puff(at, Particle.BUBBLE_POP, Math.max(2, count / 3), Math.max(0.12, 0.12), null);
-    }
-
-    /** Small wake behind the biter while it closes in. */
-    private static void wake(Location at) {
-        if (at == null || at.getWorld() == null) {
-            return;
-        }
-        de.aetherion.core.api.Vfx.puff(at, Particle.BUBBLE, 2, Math.max(0.06, 0.06), null);
-    }
-
-    private static void splash(Location at) {
-        if (at == null || at.getWorld() == null) {
-            return;
-        }
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.15, 0), Particle.SPLASH, 22, Math.max(0.22, 0.22), null);
-        de.aetherion.core.api.Vfx.puff(at, Particle.BUBBLE, 12, Math.max(0.16, 0.16), null);
-    }
-
-    private static void spark(Location at, boolean hot) {
-        if (at == null || at.getWorld() == null) {
-            return;
-        }
-        if (hot) {
-            de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.2, 0), Particle.ELECTRIC_SPARK, 2, Math.max(0.08, 0.08), null);
-        } else if (ThreadLocalRandom.current().nextInt(4) == 0) {
-            de.aetherion.core.api.Vfx.puff(at, Particle.SPLASH, 2, Math.max(0.1, 0.1), null);
+        Location surface = at.clone().add(0, 0.05, 0);
+        Vfx.ring(surface, Vfx.PALE, 0.8d, 9);
+        Vfx.wave(surface, perfect ? Vfx.GOLD : Vfx.WATER, 1.5d, 14);
+        if (perfect) {
+            Vfx.burst(at.clone().add(0, 0.5, 0), Vfx.GOLD, 0.7d, 10);
         }
     }
 }
