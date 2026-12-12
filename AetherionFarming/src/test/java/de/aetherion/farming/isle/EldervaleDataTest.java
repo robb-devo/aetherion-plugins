@@ -35,24 +35,26 @@ class EldervaleDataTest {
     }
 
     @Test
-    void allFifteenPlotsParse() {
-        assertEquals(15, plots.size());
+    void allPlotsOfBrightwaterStepsParse() {
+        // Brightwater Steps (2026-12-12, AetherionFarming/tools/isle/places.py): 11 landmarks, 2 waters, 12 fields
+        assertEquals(25, plots.size());
         long landmarks = plots.stream().filter(p -> p.kind() == IslePlots.Kind.LANDMARK).count();
         long water = plots.stream().filter(p -> p.kind() == IslePlots.Kind.WATER).count();
         long fields = plots.stream().filter(p -> p.kind() == IslePlots.Kind.FIELD).count();
-        assertEquals(6, landmarks);
-        assertEquals(3, water);
-        assertEquals(6, fields);
+        assertEquals(11, landmarks);
+        assertEquals(2, water);
+        assertEquals(12, fields);
         for (IslePlots.Plot plot : plots) {
             assertFalse(plot.circles().isEmpty(), plot.id());
             assertFalse(plot.name().isBlank(), plot.id());
+            assertTrue(plot.ground() > 100, plot.id() + " stands on a terrace");
         }
     }
 
     @Test
     void onlyTheMainPlacesGetABigTitle() {
         List<String> majors = plots.stream().filter(IslePlots.Plot::major).map(IslePlots.Plot::id).sorted().toList();
-        assertEquals(List.of("harvest_hall", "mirror_pond", "southfield_hamlet"), majors);
+        assertEquals(List.of("harvest_hall", "the_mill"), majors);
         for (String id : IslePlots.MAJOR_PLACES) {
             assertTrue(plots.stream().anyMatch(p -> p.id().equals(id)), id + " exists in config");
         }
@@ -70,17 +72,16 @@ class EldervaleDataTest {
 
     @Test
     void knownSpotsLandInTheRightPlot() {
-        // Jump-pad landing (live farm-island.island-exit) → the first step is a discovery.
-        assertEquals("harvest_hall", id(-303.5, 483.5));
-        assertEquals("harvest_hall", id(-301, 502));
-        // Old Granary sits inside Windward Wheat — the landmark wins.
-        assertEquals("old_granary", id(-388, 631));
-        assertEquals("mirror_pond", id(-303, 616));
-        assertEquals("heron_lake", id(-166, 642));
-        assertEquals("sunwheat_rise", id(-193, 572));
-        assertEquals("carrot_belt", id(-377, 675));
-        assertEquals("potato_hollows", id(-270, 599));
-        assertEquals("beet_terraces", id(-294, 467));
+        // Jump-pad landing (live farm-island.island-exit) -> the first step is a discovery.
+        assertEquals("harvest_hall", id(-303.5, 107, 485.5));
+        assertEquals("market_barn", id(-286, 116, 574));
+        assertEquals("oven_house", id(-286, 125, 631));
+        assertEquals("old_granary", id(-287, 134, 685));
+        assertEquals("the_mill", id(-284, 141, 718));
+        assertEquals("the_spring", id(-310, 141, 722));
+        assertEquals("goldacre_carrot", id(-281, 114, 552));
+        // the terraces overlap on the map: the height decides
+        assertNull(id(-287, 107, 685));
         // Hub farm far away: nothing.
         assertNull(IslePlots.first(plots, -211.5, 183.5));
     }
@@ -180,8 +181,8 @@ class EldervaleDataTest {
         assertEquals("III", IsleText.roman(3));
     }
 
-    private static String id(double x, double z) {
-        IslePlots.Plot plot = IslePlots.first(plots, x, z);
+    private static String id(double x, double y, double z) {
+        IslePlots.Plot plot = IslePlots.first(plots, x, y, z);
         return plot == null ? null : plot.id();
     }
 }

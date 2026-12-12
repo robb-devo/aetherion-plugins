@@ -240,9 +240,9 @@ public final class IsleEvents {
         tally.clear();
         String tease = next == Kind.BEE_BLOOM
                 ? "§eThe hives are stirring over the " + plot.colored() + "§e…"
-                : "§bThe sky over Eldervale is turning silver…";
+                : "§bThe sky over Brightwater Steps is turning silver…";
         for (Player visitor : IsleWorld.visitors(isle.plugin())) {
-            visitor.sendMessage(tease);
+            IsleText.note(visitor, de.aetherion.core.api.BarChrome.Icon.STAR, tease, net.kyori.adventure.text.format.NamedTextColor.GOLD, 120);
             visitor.playSound(visitor.getLocation(), next == Kind.BEE_BLOOM ? Sound.BLOCK_BEEHIVE_WORK : Sound.BLOCK_AMETHYST_BLOCK_RESONATE,
                     SoundCategory.AMBIENT, 0.8f, 0.8f);
         }
@@ -270,7 +270,7 @@ public final class IsleEvents {
                 String line = was == Kind.BEE_BLOOM
                         ? "§eThe bloom fades." + (count == null ? "" : " §7You worked §f" + count + " §7pollinated crops.")
                         : "§bThe Harvest Moon sets." + (count == null ? "" : " §7You harvested §f" + count + " §7crops under it.");
-                visitor.sendMessage(line);
+                IsleText.note(visitor, de.aetherion.core.api.BarChrome.Icon.STAR, line, net.kyori.adventure.text.format.NamedTextColor.GOLD, 120);
             }
         }
         tally.clear();

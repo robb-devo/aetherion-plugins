@@ -93,9 +93,28 @@ public final class ScarecrowProp implements Listener {
                 && item.getItemMeta().getPersistentDataContainer().has(toolKey, PersistentDataType.BYTE);
     }
 
-    /** Live copy of every placed scarecrow position. */
+    /**
+     * Every scarecrow position: the ones placed with the DEV tool plus the scarecrow props the isle
+     * generator stood in the fields ({@code farm-isle-scarecrows.spots}, Brightwater Steps).
+     */
     public List<Location> anchors() {
-        return List.copyOf(anchors);
+        List<java.util.Map<?, ?>> spots = plugin.getConfig().getMapList("farm-isle-scarecrows.spots");
+        List<Location> all = new ArrayList<>();
+        for (Location anchor : anchors) {
+            // DEV anchors of the old isle (Eldervale) stood where the new isle's fields lie now: its own scarecrows win
+            if (spots.isEmpty() || !de.aetherion.farming.island.FarmIsleZones.inFarmIsleFootprint(plugin, anchor)) {
+                all.add(anchor);
+            }
+        }
+        org.bukkit.World world = de.aetherion.farming.isle.IsleWorld.world(plugin);
+        if (world != null) {
+            for (java.util.Map<?, ?> spot : spots) {
+                if (spot.get("x") instanceof Number x && spot.get("y") instanceof Number y && spot.get("z") instanceof Number z) {
+                    all.add(new Location(world, x.intValue() + 0.5, y.intValue(), z.intValue() + 0.5));
+                }
+            }
+        }
+        return all;
     }
 
     public boolean isPart(Entity entity) {

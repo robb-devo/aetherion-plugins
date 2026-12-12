@@ -53,11 +53,33 @@ public final class IslePlots {
      * short line instead, so the isle doesn't throw a title at every step. A plot can override
      * this with {@code major: true|false} in config.
      */
-    static final Set<String> MAJOR_PLACES = Set.of("harvest_hall", "mirror_pond", "southfield_hamlet");
+    static final Set<String> MAJOR_PLACES = Set.of("harvest_hall", "the_mill");
 
-    public record Plot(String id, String name, Kind kind, String blurb, List<Circle> circles, boolean major) {
+    /** No {@code ground} in config: the place holds at every height (the old isle). */
+    static final int ANY_HEIGHT = Integer.MIN_VALUE;
+    /** A place holds from this far below its ground ... */
+    static final int BELOW = 3;
+    /** ... to this far above it (a storey and a roof, never the next terrace up, seven blocks a wall). */
+    static final int ABOVE = 6;
+
+    /**
+     * {@code ground}: where one stands in the place ({@link #ANY_HEIGHT} when unknown). Brightwater Steps' terraces
+     * overlap on the map (they are horseshoes), so a place there holds only near its own height.
+     */
+    public record Plot(String id, String name, Kind kind, String blurb, List<Circle> circles, boolean major, int ground) {
+
+        public Plot(String id, String name, Kind kind, String blurb, List<Circle> circles, boolean major) {
+            this(id, name, kind, blurb, circles, major, ANY_HEIGHT);
+        }
+
+        boolean holdsY(double y) {
+            return ground == ANY_HEIGHT || (y >= ground - BELOW && y < ground + ABOVE + 1);
+        }
 
         public boolean contains(Location at) {
+            if (!holdsY(at.getY())) {
+                return false;
+            }
             for (Circle circle : circles) {
                 if (circle.contains(at.getX(), at.getZ())) {
                     return true;
@@ -78,7 +100,7 @@ public final class IslePlots {
             Circle main = circles.get(0);
             int bx = (int) Math.floor(main.x());
             int bz = (int) Math.floor(main.z());
-            int y = world.getHighestBlockYAt(bx, bz) + 1;
+            int y = ground != ANY_HEIGHT ? ground : world.getHighestBlockYAt(bx, bz) + 1;
             return new Location(world, bx + 0.5, y, bz + 0.5);
         }
 
@@ -150,7 +172,8 @@ public final class IslePlots {
                         kind,
                         section.getString("blurb", ""),
                         List.copyOf(circles),
-                        section.getBoolean("major", MAJOR_PLACES.contains(key))
+                        section.getBoolean("major", MAJOR_PLACES.contains(key)),
+                        section.contains("ground") ? section.getInt("ground") : ANY_HEIGHT
                 ));
             }
         }
@@ -160,9 +183,17 @@ public final class IslePlots {
         return Collections.unmodifiableList(loaded);
     }
 
-    /** First plot of {@code plots} containing x/z — the lookup rule without the footprint check. */
+    /** First plot of {@code plots} containing x/z — the lookup rule without the footprint check, at any height. */
     static Plot first(List<Plot> plots, double x, double z) {
+        return first(plots, x, Double.NaN, z);
+    }
+
+    /** The same at height {@code y} (NaN: any height). */
+    static Plot first(List<Plot> plots, double x, double y, double z) {
         for (Plot plot : plots) {
+            if (!Double.isNaN(y) && !plot.holdsY(y)) {
+                continue;
+            }
             for (Circle circle : plot.circles()) {
                 if (circle.contains(x, z)) {
                     return plot;
@@ -177,7 +208,7 @@ public final class IslePlots {
         if (at == null || at.getWorld() == null || !IsleWorld.onIsle(plugin, at)) {
             return null;
         }
-        return first(ordered, at.getX(), at.getZ());
+        return first(ordered, at.getX(), at.getY(), at.getZ());
     }
 
     public Plot byId(String id) {

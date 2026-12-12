@@ -160,7 +160,9 @@ public final class FarmPortalService {
         if (!canUseHubPortal(player)) {
             int need = requiredFarmingLevel();
             int have = farmingLevel(player);
-            player.sendMessage("§cFarm island needs Farming Lv. §f" + need + "§c. You have §f" + have + "§c.");
+            de.aetherion.farming.isle.IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.GATE, "§cFarming Isle",
+                    net.kyori.adventure.text.format.NamedTextColor.RED, 80,
+                    "§7Needs Farming §f" + need + "§7 · you have §f" + have);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 1f, 1f);
             markCooldown(player);
             return true;
@@ -182,7 +184,6 @@ public final class FarmPortalService {
         teleportSafe(player, land);
         mustExitPortal.add(player.getUniqueId());
         unlockFarmIsleHub(player, land);
-        player.sendMessage("§a✦ §fFarm Island");
         player.playSound(player.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.35f, 1.4f);
         return true;
     }
@@ -215,7 +216,6 @@ public final class FarmPortalService {
         markCooldown(player);
         teleportSafe(player, exit);
         mustExitPortal.add(player.getUniqueId());
-        player.sendMessage("§a✦ §fBack at the Farm");
         player.playSound(player.getLocation(), Sound.BLOCK_PORTAL_TRAVEL, 0.35f, 1.2f);
         return true;
     }
@@ -400,8 +400,9 @@ public final class FarmPortalService {
             return;
         }
         hub.unlockNew(player.getUniqueId(), "farm_isle");
-        player.sendMessage("§b✦ §eNew area: §fFarming Isle§e.");
-        player.sendMessage(de.aetherion.core.api.JournalText.t("§7Teleport unlocked — Manager → Teleports."));
+        de.aetherion.farming.isle.IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§eNew area §8· §fFarming Isle",
+                net.kyori.adventure.text.format.NamedTextColor.GOLD, 120,
+                de.aetherion.core.api.JournalText.t("§7Teleport unlocked — Manager → Teleports."));
     }
 
     private static BlockFace yawToCardinal(float yaw) {

@@ -159,8 +159,9 @@ public final class IsleCompass {
                 profile.cartographer = true;
                 FarmingSkills.coins(player, CARTOGRAPHER_COINS);
                 FarmingSkills.bonus(player, CARTOGRAPHER_XP);
-                player.sendMessage("§6✦ Isle Cartographer §8· §7You've walked every corner of Eldervale. §6+"
-                        + IsleText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Farming EXP");
+                IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§6✦ Isle Cartographer", net.kyori.adventure.text.format.NamedTextColor.GOLD, 160,
+                        "§7You've walked every corner of Brightwater Steps.",
+                        "§6+" + IsleText.coins(CARTOGRAPHER_COINS) + " coins §8· §a+" + CARTOGRAPHER_XP + " Farming EXP");
                 player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.0f);
             }
             return;

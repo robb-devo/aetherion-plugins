@@ -7,6 +7,7 @@ text shader (gen_carrier.py, colour 80..82) turns them about the compass's middl
 player's view like the compass did. The compass ring is drawn over the tiles and hides their ragged edge.
 
     python gen_minimap.py --isle <dir>      <dir> = the output of AetherionMining/tools/isle/pillar.py (dump/, isle.json)
+    python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
@@ -306,6 +307,35 @@ def isle_sheets(isle_dir):
     return out
 
 
+def farm_sheets(farm_dir):
+    """The Farming Isle (Brightwater Steps, AetherionFarming/tools/isle/isle.py): one sheet from above for the whole
+    isle; the four terraces climb north with the water, so the lower ones lie a touch darker than the spring."""
+    dump = Dump(os.path.join(farm_dir, 'dump'))
+    isle = json.load(open(os.path.join(farm_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.sx % BLOCKS == 0 and dump.sz % BLOCKS == 0, 'the dump must be whole tiles'
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    marks = dump.meta['marks']
+    probes = []
+    for name in ('landing', 'well', 'spring'):
+        if name in marks:
+            m = marks[name]
+            for dy in (1, 2, 3):
+                state = dump.block(m['x'], m['y'] - dy, m['z'])
+                short = state.split('[')[0]
+                if short.replace('minecraft:', '') not in AIRY | THIN:
+                    probes.append({'x': m['x'], 'y': m['y'] - dy, 'z': m['z'], 'block': short})
+                    break
+    rim = isle['landing'][1] + 13
+    rgb, alpha = sheet_top(dump, dump.y0 + 1, rim)
+    col, on = downscale(rgb, alpha)
+    col = ink_edges(col, on)
+    px = to_image(col, on)
+    mask = pin_tiles(px)
+    # from the isle's underside (farm-isle-footprint min-y) up: the mainland under it keeps no sheet
+    return [{'id': 'farm_top', 'world': 'world', 'x0': dump.x0, 'z0': dump.z0, 'yMin': 66, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -361,10 +391,13 @@ def write(sheets, prefix, preview=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--isle')
+    ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--preview')
     args = ap.parse_args()
     if args.isle:
         write(isle_sheets(args.isle), 'mine_', args.preview)
+    if args.farm:
+        write(farm_sheets(args.farm), 'farm_', args.preview)
 
 
 if __name__ == '__main__':

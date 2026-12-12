@@ -547,11 +547,9 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
     private void grantBoostFeedback(Player player, Location field, int seconds, boolean sweep, boolean helper) {
         // Golden Hour = the bird-scare success boost (name kept from the Farm Isle pass).
         String boost = "+" + (int) FORTUNE_BONUS + " Fortune · +" + (int) HARVEST_BONUS + " Harvest";
-        player.sendMessage((sweep ? "§6Golden Hour · Clean sweep! " : "§6Golden Hour! ")
-                + "§7" + boost + " for §f" + seconds + "s§7."
-                + (sweep ? " §8(+" + CLEAN_SWEEP_BONUS_SECONDS + "s for speed)" : ""));
+        // no chat line (Robb's rule): the HUD stage card below carries the boost
         HudStage.title(player, net.kyori.adventure.title.Title.title(
-                // a title is drawn four times as large: "Clean sweep" lives in the chat line above
+                // a title is drawn four times as large: keep the head short
                 Component.text(sweep ? "Clean Sweep!" : "Golden Hour", NamedTextColor.GOLD),
                 LEGACY.deserialize("§e" + boost + " §8· §f" + seconds + "s"),
                 net.kyori.adventure.title.Title.Times.times(

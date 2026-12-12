@@ -178,6 +178,8 @@ def tint_for(name):
         return SPRUCE_TINT, SPRUCE_TINT
     if name in ("oak_leaves", "jungle_leaves", "acacia_leaves", "dark_oak_leaves", "mangrove_leaves", "vine"):
         return FOLIAGE_TINT, FOLIAGE_TINT
+    if name.endswith(("pumpkin_stem", "melon_stem")):
+        return GRASS_TINT, GRASS_TINT
     if name == "lily_pad":
         return LILY_TINT, LILY_TINT
     if name == "water":
@@ -191,7 +193,8 @@ CROSS = {
     "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "sunflower", "lilac",
     "rose_bush", "peony", "torchflower", "brown_mushroom", "red_mushroom", "sugar_cane", "sweet_berry_bush",
     "wheat", "carrots", "potatoes", "beetroots", "cobweb", "hanging_roots", "bamboo", "cave_vines",
-    "cave_vines_plant", "mangrove_propagule", "nether_wart",
+    "cave_vines_plant", "mangrove_propagule", "nether_wart", "pumpkin_stem", "melon_stem",
+    "attached_pumpkin_stem", "attached_melon_stem",
 }
 EMISSIVE = {"lantern", "soul_lantern", "torch", "wall_torch", "glowstone", "sea_lantern", "shroomlight",
             "campfire", "soul_campfire", "fire", "lava", "jack_o_lantern", "end_rod", "magma_block",

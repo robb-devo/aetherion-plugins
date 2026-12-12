@@ -76,6 +76,8 @@ public final class IsleCast implements Listener {
     private final Map<IsleRole, TalkDesk> desks = new EnumMap<>(IsleRole.class);
     private boolean routed;
     private boolean warnedNoFancy;
+    /** The isle layout the saved spots belong to ({@code isle-cast.layout}); a new one puts everyone on their preset. */
+    private String layout = "";
     private BukkitTask task;
 
     IsleCast(FarmIsle isle) {
@@ -100,11 +102,11 @@ public final class IsleCast implements Listener {
                 List.of(
                         TalkDesk.Topic.of("What is this place?", net.kyori.adventure.text.format.NamedTextColor.GREEN,
                                 "What's on the isle?",
-                                "Fifteen named plots, one big harvest. Find them all — 2,500 coins and a title.",
-                                "Walk into one and it names itself. Arrow's on the nearest you haven't seen.")
+                                "Brightwater Steps: four terraces up the stream, each with its own crops. Farming 5, 12, 20 and 30 open them.",
+                                "Every place names itself when you walk in. Find them all for 2,500 coins and a title. Arrow's on the nearest new one.")
                                 .de("Was ist das hier?", "Was gibt's auf der Insel?",
-                                        "Fünfzehn benannte Felder, eine große Ernte. Finde alle — 2.500 Coins und ein Titel.",
-                                        "Lauf in eins hinein, dann sagt es dir seinen Namen. Der Pfeil zeigt aufs nächste neue.")
+                                        "Brightwater Steps: vier Terrassen den Bach hinauf, jede mit eigener Ernte. Farming 5, 12, 20 und 30 öffnen sie.",
+                                        "Jeder Ort sagt dir seinen Namen, wenn du hineinläufst. Alle gefunden: 2.500 Coins und ein Titel. Der Pfeil zeigt aufs nächste neue.")
                                 .then(this::pointAtUnknownPlot),
                         TalkDesk.Topic.of("Shining crops?", net.kyori.adventure.text.format.NamedTextColor.GOLD,
                                 "Why do some crops shine?",
@@ -154,6 +156,7 @@ public final class IsleCast implements Listener {
 
     void start() {
         purgeStrays();
+        settle();
         ensureAll();
         task = Bukkit.getScheduler().runTaskTimer(isle.plugin(), this::tick, 40L, 10L);
     }
@@ -173,6 +176,35 @@ public final class IsleCast implements Listener {
     }
 
     // ------------------------------------------------------------------ placement
+
+    /**
+     * The isle was rebuilt (2026-12-12: Brightwater Steps replaced Eldervale): when {@code isle-cast.layout} differs
+     * from the layout the saved spots belong to, every NPC goes to the preset of the new isle (the old spots stood on
+     * the old isle). Someone with a preset and no spot yet (the miller, the cellar keeper) is placed there too.
+     */
+    private void settle() {
+        String wanted = isle.plugin().getConfig().getString("isle-cast.layout", "");
+        boolean moved = !wanted.isBlank() && !wanted.equals(layout);
+        if (moved) {
+            placed.clear();
+            layout = wanted;
+        }
+        int added = 0;
+        for (IsleRole role : IsleRole.values()) {
+            if (!placed.containsKey(role)) {
+                Location preset = preset(role);
+                if (preset != null) {
+                    placed.put(role, preset);
+                    added++;
+                }
+            }
+        }
+        if (moved || added > 0) {
+            save();
+            isle.plugin().getLogger().info("Farming Isle cast: " + (moved ? "layout " + wanted + ", everyone on their preset"
+                    : added + " new on their preset") + ".");
+        }
+    }
 
     public boolean isPlaced(IsleRole role) {
         return placed.containsKey(role);
@@ -241,7 +273,7 @@ public final class IsleCast implements Listener {
         if (meta != null) {
             meta.setDisplayName(role.color() + role.display() + " §8(" + role.title() + ")");
             meta.setLore(List.of(
-                    "§7DEV · Eldervale NPC anchor.",
+                    "§7DEV · Farming Isle NPC anchor.",
                     "§7" + role.role(),
                     "",
                     "§eRight-click a block §7to place here.",
@@ -461,7 +493,7 @@ public final class IsleCast implements Listener {
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.NEUTRAL, 0.7f, 1.1f);
         if (role.flavorOnly()) {
             if (!deskFor(role).click(player)) {
-                List<String> barks = role.barks();
+                List<String> barks = role.barks(player);
                 say(player, role, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
             }
             return;
@@ -474,6 +506,10 @@ public final class IsleCast implements Listener {
             say(player, role, FieldLesson.t(player,
                     "Elsie's lesson first — the bar up top shows the way. Then come see me.",
                     "Erst Elsies Lektion — die Leiste oben zeigt den Weg. Dann komm zu mir."));
+            return;
+        }
+        // the strand's hand-ins on the isle (Bram's wheat, Gus's Prize Crop): handed in or asked for first
+        if (isle.deliveries().onClick(player, role)) {
             return;
         }
         // The Warden talks first (bubble + chips); her board sits behind "Board…".
@@ -504,7 +540,7 @@ public final class IsleCast implements Listener {
         }
         return desks.computeIfAbsent(role, r -> new TalkDesk(isle.plugin(), "farm_isle_" + r.id(), r.display(), r.color(), "isle_hand",
                 () -> liveLocation(r), () -> liveHologram(r),
-                player -> r.barks().get(ThreadLocalRandom.current().nextInt(r.barks().size())),
+                player -> r.barks(player).get(ThreadLocalRandom.current().nextInt(r.barks(player).size())),
                 List.of(), (r.flavorOnly() ? null : "Board…"), (r.flavorOnly() ? null : player -> isle.menus().open(player, r)),
                 "See you around.").german("Brett…", "Bis dann."));
     }
@@ -558,7 +594,7 @@ public final class IsleCast implements Listener {
                     Long last = barked.get(key);
                     if (last == null || now - last > BARK_COOLDOWN_MS) {
                         barked.put(key, now);
-                        List<String> barks = entry.getKey().barks();
+                        List<String> barks = entry.getKey().barks(player);
                         if (!isle.lesson().deferring(player)) {
                             // a bubble over their head, never chat
                             deskFor(entry.getKey()).bark(player, barks.get(ThreadLocalRandom.current().nextInt(barks.size())));
@@ -576,6 +612,7 @@ public final class IsleCast implements Listener {
             return;
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
+        layout = config.getString("layout", "");
         ConfigurationSection roles = config.getConfigurationSection("roles");
         if (roles == null) {
             return;
@@ -597,6 +634,7 @@ public final class IsleCast implements Listener {
 
     private void save() {
         YamlConfiguration config = new YamlConfiguration();
+        config.set("layout", layout);
         placed.forEach((role, at) -> {
             String path = "roles." + role.id();
             config.set(path + ".world", at.getWorld() == null ? "world" : at.getWorld().getName());

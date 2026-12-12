@@ -98,6 +98,13 @@ public final class ParticleDiet {
                 columns.clone()));
     }
 
+    /** Takes a quiet place away again (its plugin shuts down). */
+    public static void loud(String name) {
+        if (name != null) {
+            QUIET.removeIf(zone -> zone.name().equals(name));
+        }
+    }
+
     /** True when a particle at this spot would be dropped because of a quiet place. */
     public static boolean quietAt(String world, double x, double z) {
         if (world == null) {

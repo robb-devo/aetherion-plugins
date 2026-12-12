@@ -72,7 +72,7 @@ public final class IsleDev {
             case "profile" -> {
                 isle.glint().clear(player.getUniqueId());
                 isle.profiles().reset(player.getUniqueId());
-                yield "§eYour Eldervale profile was wiped §7(plots, mastery, prizes, orders, food).";
+                yield "§eYour Farming Isle profile was wiped §7(plots, mastery, prizes, orders, food).";
             }
             case "lesson" -> {
                 if ("done".equals(verb)) {
@@ -82,6 +82,7 @@ public final class IsleDev {
                 isle.lesson().replay(player);
                 yield "§aIsle lesson restarted §8(veteran skip off for you).";
             }
+            case "terraces" -> isle.terraces().dev(player, !"shut".equals(verb));
             case "config" -> isle.reload();
             case "seed" -> plugin().seeder() == null ? "§cSeeder offline." : plugin().seeder().start("force".equals(verb));
             default -> "§cUnknown Farming Island action: " + raw;
@@ -122,7 +123,7 @@ public final class IsleDev {
             for (IsleRole role : IsleRole.values()) {
                 isle.cast().remove(role);
             }
-            return "§eWhole Eldervale cast removed.";
+            return "§eWhole Farming Isle cast removed.";
         }
         IsleRole role = IsleRole.byId(arg);
         if (role == null) {

@@ -129,15 +129,10 @@ public final class FeaturedCropService implements Runnable {
     }
 
     private void announce() {
-        String msg = "§aFarming Isle Featured §8· §e" + prettyName()
-                + " §7pays a little extra this hour.";
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (FarmIsleZones.inFarmIsleFootprint(plugin, player.getLocation())) {
-                player.sendMessage(msg);
-                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                        "Featured: " + prettyName(),
-                        net.kyori.adventure.text.format.NamedTextColor.GOLD
-                ));
+                de.aetherion.farming.isle.IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.WHEAT, "§aFeatured §8· §e" + prettyName(), net.kyori.adventure.text.format.NamedTextColor.GREEN, 120,
+                        "§7pays a little extra this hour.");
             }
         }
     }

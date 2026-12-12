@@ -156,9 +156,9 @@ public final class FieldLesson {
                             java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            player.sendMessage(t(player,
-                    "§e✦ §fIsle lesson §8· §aElsie §7waits at the Harvest Hall — follow the bar up top.",
-                    "§e✦ §fInsel-Lektion §8· §aElsie §7wartet in der Erntehalle — folg der Leiste oben."));
+            IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.QUEST, t(player, "§e✦ Isle lesson", "§e✦ Insel-Lektion"), net.kyori.adventure.text.format.NamedTextColor.YELLOW, 140,
+                    t(player, "§aElsie §7waits at the Harvest Hall.", "§aElsie §7wartet in der Erntehalle."),
+                    t(player, "§7Follow the bar up top.", "§7Folg der Leiste oben."));
         }, 50L);
         if (teacher() == null) {
             Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> {
@@ -251,6 +251,13 @@ public final class FieldLesson {
     }
 
     private void pointField(Player player) {
+        // Brightwater Steps: the generator marks the lesson's own field beside the landing road
+        Location lesson = isle.terraces().spot("mark_lesson_field");
+        if (lesson != null && lesson.getWorld() != null && lesson.getWorld().equals(player.getWorld())) {
+            IslePlots.Plot plot = isle.plots().at(lesson);
+            isle.compass().guide(player, plot == null ? t(player, "the lesson field", "das Lehrfeld") : plot.colored(), lesson);
+            return;
+        }
         IslePlots.Plot best = null;
         double bestD = Double.MAX_VALUE;
         for (IslePlots.Plot plot : isle.plots().fields()) {
@@ -292,9 +299,9 @@ public final class FieldLesson {
                         java.time.Duration.ofMillis(3000), java.time.Duration.ofMillis(800))));
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         if (teleport) {
-            player.sendMessage(de.aetherion.core.api.JournalText.t(t(player,
-                    "§e✦ Farming Isle §7added to your §fTeleports §8(Journal › Atlas)§7.",
-                    "§e✦ Farming-Insel §7zu deinen §fTeleports §7hinzugefügt §8(Journal › Atlas)§7.")));
+            IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, t(player, "§e✦ Farming Isle", "§e✦ Farming-Insel"), net.kyori.adventure.text.format.NamedTextColor.YELLOW, 140,
+                    de.aetherion.core.api.JournalText.t(t(player, "§7added to your §fTeleports §8(Journal › Atlas)§7.",
+                            "§7zu deinen §fTeleports §7hinzugefügt §8(Journal › Atlas)§7.")));
         }
         QuestProgressAccess quests = AetherServices.quests();
         if (quests != null) {
@@ -411,8 +418,9 @@ public final class FieldLesson {
             return;
         }
         armed.add(finder);
-        player.sendMessage(t(player, "§7Gone. §fThe next ripe crop pops another — click it this time.",
-                "§7Weg. §fDie nächste reife Pflanze bringt noch eine — diesmal anklicken."));
+        IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.STAR, t(player, "§7Gone", "§7Weg"), net.kyori.adventure.text.format.NamedTextColor.GRAY, 100,
+                t(player, "§fThe next ripe crop pops another. Click it this time.",
+                        "§fDie nächste reife Pflanze bringt noch eine. Diesmal anklicken."));
     }
 
     /** The rest of the cast send lesson players back to Elsie first. */

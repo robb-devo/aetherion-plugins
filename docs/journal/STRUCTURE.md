@@ -33,7 +33,7 @@ bookmarks only fade. `JournalPage.home`, art `gen_journal_art.py` (`HOME_*`), me
 | Today (Heute) | now: the quest's step · what waits (a lesson's call, a new chapter, hand-ins, Codex rewards) · your road or what opens next | where you stand: Path n/9 · Level |
 | Character (Charakter) | Stats (Werte) · Skills · Pets | Storage (Lager) · Loadouts |
 | Journey (Reise) | your quests, up to four | Codex · Handbook (Handbuch) · Guide (Wegweiser) · Talk log (Dialoge) |
-| Atlas | Teleports · Dungeons · Exile · Capital | the isles' books: Grove · Mine Isle · Origin · Lullveins |
+| Atlas | the isles' books: Grove · Mine Isle · Origin · Lullveins · Farming Isle (five lines, since 2026-12-12 on top) | Teleports · Dungeons · Exile · Capital |
 | Workshop (Werkstatt) | making: Crafting (Werkbank) · Recipes (Rezepte) · Anvil (Amboss) | trading: Shop · Bazaar (Basar) · Auction House (Auktionshaus) |
 | Company (Gemeinschaft) | Party · Friends (Freunde) | Island (Insel) · Isle menu (Insel-Menü) · Guild (Gilde) |
 | Settings (Optionen) | Language (Sprache) · Talk mode (Gespräche) · Ground arrows (Bodenpfeile) | Report (Melden) · Checklist · staff: Dev menu, Raid ban |
@@ -52,7 +52,7 @@ Journey › Codex › Collection | Bestiary | Bosses | Milestones   (tabs betwee
 Journey › Codex › Collection › <entry>              -> Collection      (Bestiary the same)
 Journey › Codex › Bosses › Chronicle                -> Bosses
 Atlas › Teleports                                   -> Atlas
-Atlas › Grove | Mine Isle | Origin | Lullveins      (the isles' books: line pages, `JournalBook`) -> Atlas
+Atlas › Grove | Mine Isle | Origin | Lullveins | Farming Isle   (the isles' books: line pages, `JournalBook`) -> Atlas
 Atlas › Grove › Forests | Places | Mastery | Cabinet                 -> Grove
 Atlas › Origin › Districts | Landmarks | Glowcaps | Tales | Townsfolk | Bells | Vistas | Skyways | Curiosities | Settings -> Origin
 Atlas › Mine Isle › (Old Wick, the boards: NPC pages with their own way back)

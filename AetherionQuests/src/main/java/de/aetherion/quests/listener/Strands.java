@@ -87,6 +87,8 @@ public final class Strands {
     private static final String LOADOUT_TOLD = "strand_loadout_told";
     private static final String LOADOUT_SEEN = "strand_loadout_seen";
     private static final String SEEN_AXE = "strand_seen_forage_axe";
+    private static final String SEEN_HOE2 = "strand_seen_farm_hoe2";
+    private static final String SEEN_HOE3 = "strand_seen_farm_hoe3";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
     static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
@@ -102,6 +104,8 @@ public final class Strands {
     private static final String CHAIN_SHAFT = QuestHint.SPOT_PREFIX + "chain_shaft";
     private static final String MINE_PAD = QuestHint.SPOT_PREFIX + "mine_pad";
     private static final String FARM_PAD = QuestHint.SPOT_PREFIX + "farm_pad";
+    /** Spots on the Farming Isle (Brightwater Steps): QuestHint asks Farming where its sluices and people are. */
+    static final String FARM_ISLE = QuestHint.SPOT_PREFIX + "farm_isle_";
     private static final String FORAGE_PAD = QuestHint.SPOT_PREFIX + "forage_pad";
     private static final String FISH_PAD = QuestHint.SPOT_PREFIX + "fish_pad";
     /** The lift stations' bells on the way down the Mining Isle (QuestHint asks the isle where they hang). */
@@ -285,7 +289,7 @@ public final class Strands {
         }
         return switch (pick(player)) {
             case MINE -> OWNED_MINE.contains(id);
-            case FARM -> OWNED_FARM.contains(id);
+            case FARM -> OWNED_FARM.contains(id) || id.startsWith(FARM_ISLE);
             case FORAGE -> OWNED_FORAGE.contains(id);
             case FISH -> OWNED_FISH.contains(id);
             case COMBAT -> OWNED_COMBAT.contains(id);
@@ -942,7 +946,174 @@ public final class Strands {
                             "Next: the Farming Isle; Harlow at the far end of the barn knows the pad. From Farming 5, Soil Sense adds +18 Fortune and +12 Harvest there, on that isle only."),
                     LangPack.say(player, "strand.goal.farm_isle", "the Farming Isle"), place, null, null);
         }
+        return farmIsle(player, inv);
+    }
+
+    /** The Barnstorm Rake's ladder recipe: 2 x 16 carrots and 2 x 16 wheat around the Furrow Ledger (RecipeRegistry). */
+    private static final int RAKE_RAW = 32;
+    /** The Haymaker's: 2 Compressed Potato and 2 Compressed Wheat around the Barnstorm Rake. */
+    private static final int HAYMAKER_COMPRESSED = 2;
+    /** One Compressed Wheat in the Recipe Book: two stacks of wheat. */
+    private static final int WHEAT_PER_COMPRESSED = 128;
+
+    /**
+     * The Farming strand on the isle (2026-12-12, Brightwater Steps): straight up the four terraces, never off the isle
+     * (Robb's straight-road rule). Each terrace opens at a Farming level (the isle's {@code farm-terraces} table) when the
+     * player walks to its sluice; between the sluices: the Barnstorm Rake (FA3), three Compressed Wheat for Bram (FA4,
+     * was the Larder), a Prize Crop for Gus (FA5, was the Larder), The Haymaker (FA7). A step counts as done when its
+     * own condition holds or the next sluice is open, so nobody is sent back down.
+     */
+    private static View farmIsle(Player player, Inv inv) {
+        de.aetherion.core.api.FarmAccess farm;
+        try {
+            farm = AetherServices.farming();
+        } catch (LinkageError | RuntimeException ex) {
+            farm = null;
+        }
+        if (farm == null) {
+            return null;
+        }
+        boolean onIsle;
+        try {
+            onIsle = farm.onFarmIsle(player.getLocation());
+        } catch (LinkageError | RuntimeException ex) {
+            onIsle = false;
+        }
+        String goal = LangPack.say(player, "strand.goal.farm_isle", "the Farming Isle");
+        String isle = LangPack.ui(player, "strand.place.farm_isle", "Farming Isle");
+        String quick = onIsle ? "" : " " + LangPack.ui(player, "strand.status.quick_farming", "Quick way there: /farmisle.");
+
+        View gate = sluice(player, farm, "FA3", "goldacre", "Goldacre", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!remember(player, SEEN_HOE2, inv.hoeTier >= 2) && !stepDone(farm, player, "gate_rootsteps")) {
+            String status = LangPack.ui(player, "strand.status.fa3",
+                    "Next: the Barnstorm Rake. Your Furrow Ledger, 32 carrots and 32 wheat from Goldacre in the Recipe Book; Hattie's orders pay for the rest.");
+            if (inv.carrots >= RAKE_RAW && inv.wheat >= RAKE_RAW) {
+                return farmView("FA3", RECIPES, LangPack.ui(player, "strand.label.rake_craft", "Craft: Barnstorm Rake · Recipe Book"),
+                        status, goal, null, "RECIPES", "farming_hoe_2");
+            }
+            String label = LangPack.ui(player, "strand.label.rake_crops", "Barnstorm Rake: carrots {c}/{n} · wheat {w}/{n}")
+                    .replace("{c}", Integer.toString(Math.min(inv.carrots, RAKE_RAW)))
+                    .replace("{w}", Integer.toString(Math.min(inv.wheat, RAKE_RAW)))
+                    .replace("{n}", Integer.toString(RAKE_RAW));
+            return farmView("FA3", onIsle ? ANYWHERE : FARM_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        gate = sluice(player, farm, "FA4", "rootsteps", "Rootsteps", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!stepDone(farm, player, "wheat_delivery") && !stepDone(farm, player, "gate_canewater")) {
+            int need = Math.max(1, amount(farm, "wheat_delivery", 3));
+            String status = LangPack.ui(player, "strand.status.fa4",
+                    "Next: {n} Compressed Wheat for Bram at the Oven House on Rootsteps (128 wheat each, Recipe Book). He pays coins and Farming XP.")
+                    .replace("{n}", Integer.toString(need));
+            if (inv.compWheat >= need) {
+                return farmView("FA4", onIsle ? FARM_ISLE + "npc_baker" : FARM_PAD,
+                        LangPack.ui(player, "strand.label.bram", "Bring Bram {n} Compressed Wheat · Oven House").replace("{n}", Integer.toString(need)),
+                        status + quick, goal, isle, null, null);
+            }
+            if (inv.wheat >= WHEAT_PER_COMPRESSED) {
+                return farmView("FA4", RECIPES, LangPack.ui(player, "strand.label.comp_wheat", "Craft: Compressed Wheat {n}/{goal} · Recipe Book")
+                                .replace("{n}", Integer.toString(inv.compWheat)).replace("{goal}", Integer.toString(need)),
+                        status, goal, null, "RECIPES", "compressed_wheat");
+            }
+            String label = LangPack.ui(player, "strand.label.bram_wheat", "Wheat for Bram: Compressed {n}/{goal}")
+                    .replace("{n}", Integer.toString(inv.compWheat)).replace("{goal}", Integer.toString(need));
+            return farmView("FA4", onIsle ? ANYWHERE : FARM_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        gate = sluice(player, farm, "FA5", "canewater", "Canewater", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!stepDone(farm, player, "prize_shown") && !stepDone(farm, player, "gate_springhead")) {
+            String status = LangPack.ui(player, "strand.status.fa5",
+                    "Next: a Prize Crop for Gus at the Old Granary on Canewater. Now and then one rises in a ripe field on the isle; grab it before someone else does.");
+            int prizes;
+            try {
+                prizes = farm.prizeCropsCarried(player);
+            } catch (LinkageError | RuntimeException ex) {
+                prizes = 0;
+            }
+            if (prizes > 0) {
+                return farmView("FA5", onIsle ? FARM_ISLE + "npc_granary" : FARM_PAD,
+                        LangPack.ui(player, "strand.label.gus", "Show Gus your Prize Crop · Old Granary"), status + quick, goal, isle, null, null);
+            }
+            return farmView("FA5", onIsle ? ANYWHERE : FARM_PAD, LangPack.ui(player, "strand.label.prize_find", "Find a Prize Crop · the isle's ripe fields"),
+                    status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        gate = sluice(player, farm, "FA7", "springhead", "Springhead", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!remember(player, SEEN_HOE3, inv.hoeTier >= 3)) {
+            String status = LangPack.ui(player, "strand.status.fa7",
+                    "Next: The Haymaker. Your Barnstorm Rake, 2 Compressed Potato and 2 Compressed Wheat in the Recipe Book.");
+            if (inv.compPotato >= HAYMAKER_COMPRESSED && inv.compWheat >= HAYMAKER_COMPRESSED && inv.hoeTier >= 2) {
+                return farmView("FA7", RECIPES, LangPack.ui(player, "strand.label.haymaker_craft", "Craft: The Haymaker · Recipe Book"),
+                        status, goal, null, "RECIPES", "farming_hoe_3");
+            }
+            String label = LangPack.ui(player, "strand.label.haymaker", "The Haymaker: Compressed Potato {p}/{n} · Wheat {w}/{n}")
+                    .replace("{p}", Integer.toString(Math.min(inv.compPotato, HAYMAKER_COMPRESSED)))
+                    .replace("{w}", Integer.toString(Math.min(inv.compWheat, HAYMAKER_COMPRESSED)))
+                    .replace("{n}", Integer.toString(HAYMAKER_COMPRESSED));
+            return farmView("FA7", onIsle ? ANYWHERE : FARM_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
         return null;
+    }
+
+    /**
+     * One terrace on the way up: first Farming {@code level} on the fields below, then a walk to its sluice (it opens
+     * there). Null when the terrace is open for this player (or the isle has no such terrace).
+     */
+    private static View sluice(Player player, de.aetherion.core.api.FarmAccess farm, String stage, String id, String name,
+                               boolean onIsle, String goal, String isle, String quick) {
+        int need;
+        boolean open;
+        try {
+            need = farm.terraceLevel(id);
+            open = need <= 0 || farm.terraceOpen(player, id);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+        if (open) {
+            return null;
+        }
+        String terrace = name; // terrace names are proper names, the same in every language
+        int now = skillLevel(player, AetherSkill.Category.FARMING);
+        if (now < need) {
+            String label = LangPack.ui(player, "strand.label.farm_level", "Farming {n}/{goal} · then {terrace}")
+                    .replace("{n}", Integer.toString(now)).replace("{goal}", Integer.toString(need)).replace("{terrace}", terrace);
+            String status = LangPack.ui(player, "strand.status.farm_level",
+                            "Next: Farming {goal} on the fields you have open; then the {terrace} sluice lets you up. Glints, Hattie's orders and new plots all count.")
+                    .replace("{goal}", Integer.toString(need)).replace("{terrace}", terrace);
+            return farmView(stage, onIsle ? ANYWHERE : FARM_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+        String label = LangPack.ui(player, "strand.label.sluice", "Open the {terrace} sluice · up the steps").replace("{terrace}", terrace);
+        String status = LangPack.ui(player, "strand.status.sluice",
+                "Next: walk up to the {terrace} sluice. It opens for you and its fields are yours.").replace("{terrace}", terrace);
+        return farmView(stage, onIsle ? FARM_ISLE + "sluice_" + id : FARM_PAD, label, status + quick, goal, isle, null, null);
+    }
+
+    private static boolean stepDone(de.aetherion.core.api.FarmAccess farm, Player player, String step) {
+        try {
+            return farm.farmIsleStep(player, step);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static int amount(de.aetherion.core.api.FarmAccess farm, String step, int fallback) {
+        try {
+            int n = farm.farmIsleAmount(step);
+            return n > 0 ? n : fallback;
+        } catch (LinkageError | RuntimeException ex) {
+            return fallback;
+        }
     }
 
     private static View farmView(String stage, String target, String label, String status, String goal, String place,
@@ -1000,7 +1171,7 @@ public final class Strands {
             case MINE -> LangPack.ui(player, "strand.status.mine_done",
                     "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer on Ore Ridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
             case FARM -> LangPack.ui(player, "strand.status.farm_done",
-                    "Hattie's Harvest Orders on the isle pay for crops; Larder in the capital takes Compressed Wheat any time.");
+                    "The Farming Isle is yours. Hattie's Harvest Orders, Bram's Oven House and Gus's Crop Mastery keep paying; the spring at the top waits. Next tier: the Threshlord gear wants a Trophy Fish.");
             case FORAGE -> LangPack.ui(player, "strand.status.forage_done",
                     "The Canopy Clerk at the Landing takes Compressed oak, birch and spruce from Foraging 5.");
             case FISH -> LangPack.ui(player, "strand.status.fish_done",
@@ -1516,6 +1687,11 @@ public final class Strands {
         int coalBlocks;
         int copper;
         int wheat;
+        int carrots;
+        int compWheat;
+        int compPotato;
+        /** Best Farming hoe carried (0: none, 1: Furrow Ledger, 2: Barnstorm Rake, 3: The Haymaker, ...). */
+        int hoeTier;
         int oak;
         int compCopper;
         int compIron;
@@ -1627,6 +1803,8 @@ public final class Strands {
             String compCoalId = CompressedResource.COAL.compressedId();
             String compBoneId = CompressedResource.BONE.compressedId();
             String compFleshId = CompressedResource.ROTTEN_FLESH.compressedId();
+            String compWheatId = CompressedResource.WHEAT.compressedId();
+            String compPotatoId = CompressedResource.POTATO.compressedId();
             for (ItemStack item : player.getInventory().getContents()) {
                 if (item == null || item.getType().isAir()) {
                     continue;
@@ -1669,6 +1847,7 @@ public final class Strands {
                             case COPPER_INGOT -> inv.copper += n;
                             case COPPER_BLOCK -> inv.copper += 9 * n;
                             case WHEAT -> inv.wheat += n;
+                            case CARROT -> inv.carrots += n;
                             case OAK_LOG -> inv.oak += n;
                             case FISHING_ROD -> inv.rod = true;
                             default -> {
@@ -1725,6 +1904,11 @@ public final class Strands {
                     inv.compFlesh += n;
                 } else if (lower.startsWith("farming_hoe")) {
                     inv.hoe = true;
+                    inv.hoeTier = Math.max(inv.hoeTier, tierOf(lower, "farming_hoe"));
+                } else if (lower.equals(compWheatId)) {
+                    inv.compWheat += n;
+                } else if (lower.equals(compPotatoId)) {
+                    inv.compPotato += n;
                 } else if (lower.startsWith("foraging_axe")) {
                     inv.axe = true;
                 } else if (lower.startsWith("fishing_rod")) {

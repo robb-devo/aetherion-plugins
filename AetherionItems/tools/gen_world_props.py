@@ -27,9 +27,11 @@ import json
 import math
 import os
 import random
+import sys
 
 from PIL import Image
 
+import farm_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -123,6 +125,9 @@ CODES = {
     'lost_helmet': 8480,
 }
 
+# the farm family (2026-12-12, the Farming Isle): shapes and textures in farm_props.py, codes 8481..8503
+CODES.update(farm_props.CODES)
+
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
 FOOT = {name: -16 for name in ('lamp', 'lamp_twin', 'lamp_quay', 'signpost', 'bell_frame', 'morning_bell',
@@ -147,6 +152,9 @@ LIGHT_RING = NS + 'light_ring'
 
 
 # ----------------------------------------------------------------------------- textures
+
+FOOT.update(farm_props.FOOT)
+
 
 def _save(img, name):
     os.makedirs(TEX, exist_ok=True)
@@ -1698,7 +1706,11 @@ def main():
         'light_pillar': light_pillar(),
         'lost_note': lost_note(), 'lost_tin': lost_tin(), 'lost_pick': lost_pick(), 'lost_helmet': lost_helmet(),
     })
+    farm, farm_lights, farm_bases = farm_props.build(sys.modules[__name__])
+    built.update(farm)
+    lights.update(farm_lights)
     bases = {'board': board()}
+    bases.update(farm_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

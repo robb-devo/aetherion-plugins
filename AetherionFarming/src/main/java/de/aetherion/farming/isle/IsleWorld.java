@@ -19,12 +19,13 @@ import java.util.List;
  */
 public final class IsleWorld {
 
-    private record Box(boolean enabled, String world, double minX, double maxX, double minZ, double maxZ) {
+    private record Box(boolean enabled, String world, double minX, double maxX, double minZ, double maxZ, double minY) {
         boolean contains(Location at) {
             return enabled
                     && at.getWorld().getName().equalsIgnoreCase(world)
                     && at.getX() >= minX && at.getX() <= maxX
-                    && at.getZ() >= minZ && at.getZ() <= maxZ;
+                    && at.getZ() >= minZ && at.getZ() <= maxZ
+                    && at.getY() >= minY;
         }
     }
 
@@ -39,7 +40,7 @@ public final class IsleWorld {
     public static void refresh(AetherionFarming plugin) {
         ConfigurationSection section = plugin == null ? null : plugin.getConfig().getConfigurationSection("farm-isle-footprint");
         if (section == null) {
-            box = new Box(false, "", 0, 0, 0, 0);
+            box = new Box(false, "", 0, 0, 0, 0, 0);
         } else if (section.contains("min-x")) {
             box = new Box(
                     section.getBoolean("enabled", true),
@@ -47,7 +48,9 @@ public final class IsleWorld {
                     Math.min(section.getDouble("min-x"), section.getDouble("max-x")),
                     Math.max(section.getDouble("min-x"), section.getDouble("max-x")),
                     Math.min(section.getDouble("min-z"), section.getDouble("max-z")),
-                    Math.max(section.getDouble("min-z"), section.getDouble("max-z"))
+                    Math.max(section.getDouble("min-z"), section.getDouble("max-z")),
+                    // the isle hangs over the mainland (Brightwater Steps): under its lowest rock is not the isle
+                    section.getDouble("min-y", -4096.0d)
             );
         } else {
             box = null;

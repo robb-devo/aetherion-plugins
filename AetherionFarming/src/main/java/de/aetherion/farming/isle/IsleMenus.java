@@ -65,11 +65,203 @@ public final class IsleMenus implements Listener {
         }
     }
 
+    // ------------------------------------------------------------------ the Atlas book
+
+    /**
+     * The Farming Isle's book in the Atlas (Atlas › Farming Isle, {@code /brightwater}; 2026-12-12, same kind of page
+     * as the Grove's and the Mine Isle's): the left page is where the player stands and where to go next (the
+     * terraces up the steps, the places, Hattie, the Oven House), the right page what they have earned. Every line
+     * opens its board or points the way; Back leads to the Atlas, Esc closes.
+     */
+    public void openJournal(Player player) {
+        Holder holder = new Holder();
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        de.aetherion.core.api.JournalBook book = de.aetherion.core.api.JournalBook.atlas("Farming Isle");
+        IsleProfiles.Profile profile = isle.profiles().of(player);
+        List<Terraces.Terrace> terraces = isle.terraces().all();
+        int open = 0;
+        Terraces.Terrace next = null;
+        for (Terraces.Terrace t : terraces) {
+            if (isle.terraces().opened(player, t)) {
+                open++;
+            } else if (next == null) {
+                next = t;
+            }
+        }
+        int known = isle.compass().countKnown(profile);
+
+        List<String> card = new ArrayList<>();
+        card.add("§7Best Farming skill: §fLv. " + FarmingSkills.level(player));
+        String credit = FarmingSkills.credit(player);
+        card.add(credit == null ? "§8No Farming skill equipped." : "§7Focus: " + credit);
+        card.add("");
+        card.add("§7Terraces open: §f" + open + "§7/§f" + terraces.size());
+        card.add("§7Places found: §f" + known + "§7/§f" + isle.plots().size() + (profile.cartographer ? " §6✦ Cartographer" : ""));
+        card.add("§7Prize crops found: §6" + profile.prizes());
+        card.add("§7Orders delivered: §6" + profile.ordersDone());
+        card.add("");
+        card.add("§eClick §7for your Farming skills.");
+        bind(holder, book.line(0, false, head(player, "§a" + player.getName() + " §7· Brightwater Steps", card),
+                german ? "Dein Stand" : "Standing", de.aetherion.core.api.JournalPage.Ink.INK), viewer -> {
+            viewer.closeInventory();
+            viewer.performCommand("skills farming");
+        });
+
+        List<String> steps = new ArrayList<>();
+        steps.add("§7Four terraces climb with the water.");
+        steps.add("§7Each opens at a Farming level: walk up");
+        steps.add("§7to its sluice and its fields are yours.");
+        steps.add("");
+        for (Terraces.Terrace t : terraces) {
+            boolean done = isle.terraces().opened(player, t);
+            steps.add((done ? "§a✔ " : "§8✘ ") + "§f" + t.name() + (t.level() > 0 ? " §8· §7Farming " + t.level() : "")
+                    + " §8· §7" + cropList(t.crops()));
+        }
+        final Terraces.Terrace target = next;
+        if (target != null) {
+            steps.add("");
+            steps.add("§eClick §7to be pointed at the " + target.name() + " sluice.");
+        }
+        bind(holder, book.line(1, false, tile(Material.OAK_FENCE_GATE, "§aThe Terraces", steps),
+                (german ? "Terrassen " : "Terraces ") + open + "/" + terraces.size(),
+                target == null ? de.aetherion.core.api.JournalPage.Ink.INK : de.aetherion.core.api.JournalPage.Ink.AMBER),
+                target == null ? null : viewer -> {
+                    Location at = isle.terraces().spot("sluice_" + target.id());
+                    if (at != null) {
+                        viewer.closeInventory();
+                        isle.compass().guide(viewer, "the " + target.name() + " sluice", at);
+                    }
+                });
+
+        IslePlots.Plot nextPlot = nearestUnknown(player, profile);
+        List<String> map = new ArrayList<>();
+        map.add("§7Discovered §f" + known + "§7/§f" + isle.plots().size() + " §7areas.");
+        map.add(profile.cartographer ? "§6✦ Isle Cartographer" : "§7Find them all: §6+2,500 coins");
+        if (nextPlot != null) {
+            map.add("");
+            map.add("§eClick §7to be pointed at the nearest unknown area.");
+        }
+        bind(holder, book.line(2, false, tile(Material.FILLED_MAP, "§eThe Isle", map),
+                (german ? "Orte " : "Places ") + known + "/" + isle.plots().size(), de.aetherion.core.api.JournalPage.Ink.INK),
+                nextPlot == null ? null : viewer -> {
+                    viewer.closeInventory();
+                    isle.compass().guide(viewer, "an undiscovered area", nextPlot.center(viewer.getWorld()));
+                });
+
+        int ready = isle.orders().readyCount(player);
+        bind(holder, book.line(3, false, tile(Material.PAPER, "§6Harvest Orders", lines(
+                "§7Hattie at the Market Barn pays well",
+                "§7above trader prices for crops.",
+                "",
+                ready > 0 ? "§a" + ready + " ready to hand in." : "§7Check the board for new jobs.",
+                "",
+                "§eClick §7to find the Market Barn.")),
+                (german ? "Aufträge" : "Orders") + (ready > 0 ? " · " + ready : ""),
+                ready > 0 ? de.aetherion.core.api.JournalPage.Ink.AMBER : de.aetherion.core.api.JournalPage.Ink.INK),
+                guideTo(IsleRole.CLERK));
+
+        Bakehouse.Food food = isle.bakehouse().active(player);
+        List<String> foodLines = new ArrayList<>();
+        if (food == null) {
+            foodLines.add("§7No farming food active.");
+            foodLines.add("§7Bram bakes crops into buffs.");
+        } else {
+            foodLines.add("§6" + food.display() + " §7· §f" + IsleText.clock(isle.bakehouse().secondsLeft(player)) + " §7left");
+            foodLines.addAll(food.effectLines());
+        }
+        foodLines.add("");
+        foodLines.add("§eClick §7to find the Oven House.");
+        bind(holder, book.line(4, false, tile(Material.BREAD, "§6Oven House", foodLines),
+                german ? "Ofenhaus" : "Oven House", de.aetherion.core.api.JournalPage.Ink.INK), guideTo(IsleRole.BAKER));
+
+        // the right page: what the player has earned
+        RipeGlint.Tier tier = isle.glint().tier(player);
+        List<String> now = new ArrayList<>();
+        now.add("§7Ripe Glint: " + (tier == RipeGlint.Tier.NONE ? "§8no streak" : tier.chat + tier.label()));
+        now.add("§7Food: " + (food == null ? "§8none" : "§6" + food.display()));
+        FeaturedCropService featured = isle.plugin().featuredCrop();
+        if (featured != null && featured.featured() != null) {
+            now.add("§7Featured crop: §6" + featured.prettyName() + " §8(" + IsleText.clock(featured.secondsLeft()) + ")");
+        }
+        now.add("§7Isle event: " + isle.events().statusLine());
+        bind(holder, book.line(0, true, tile(Material.GLOWSTONE_DUST, "§6Active now", now),
+                german ? "Aktiv" : "Active now", de.aetherion.core.api.JournalPage.Ink.INK), null);
+
+        List<String> mastery = new ArrayList<>(masterySummary(player));
+        bind(holder, book.line(1, true, tile(Material.WRITABLE_BOOK, "§bCrop Mastery", mastery),
+                german ? "Meisterschaft" : "Mastery", de.aetherion.core.api.JournalPage.Ink.INK), this::openLedger);
+
+        bind(holder, book.line(2, true, tile(Material.GOLDEN_CARROT, "§6Prize Crops", lines(
+                "§7Found: §6" + profile.prizes(),
+                "§7Heaviest you've grabbed: §6" + (profile.bestCrop() == null ? "—" : IsleText.kg(profile.bestKg())
+                        + " " + profile.bestCrop().display()),
+                "",
+                "§7Now and then a harvest throws out a giant",
+                "§7glowing crop. Click it fast.")),
+                (german ? "Prize Crops " : "Prize Crops ") + profile.prizes(), de.aetherion.core.api.JournalPage.Ink.INK), null);
+
+        List<String> records = new ArrayList<>();
+        records.add("§7Heaviest prize of each crop:");
+        records.add("");
+        for (IsleCrop crop : IsleCrop.values()) {
+            IsleProfiles.PrizeRecord record = isle.profiles().records().get(crop);
+            if (record != null) {
+                records.add(crop.colored() + " §8· §6" + IsleText.kg(record.kg()) + " §7by §f" + record.name());
+            }
+        }
+        if (records.size() == 2) {
+            records.add("§8No records yet. Be the first.");
+        }
+        bind(holder, book.line(3, true, tile(Material.GOLD_BLOCK, "§6Isle Records", records),
+                german ? "Rekorde" : "Records", de.aetherion.core.api.JournalPage.Ink.INK), null);
+
+        bind(holder, book.line(4, true, tile(Material.WHEAT, "§aField Warden", lines(
+                "§7Elsie's board: glints, prizes, events,",
+                "§7the people of the isle and where they are.",
+                "",
+                "§eClick §7to open it.")),
+                german ? "Feldhüterin" : "Field Warden", de.aetherion.core.api.JournalPage.Ink.INK), this::openWarden);
+
+        bind(holder, new int[] {book.back(german, "Atlas")},
+                viewer -> de.aetherion.core.api.JournalBook.up(viewer, de.aetherion.core.api.JournalPage.Chapter.ATLAS));
+        holder.inventory = book.inventory(holder);
+        book.open(player, holder.inventory, ChromePage.Theme.FARM);
+    }
+
+    private static String cropList(List<String> crops) {
+        List<String> out = new ArrayList<>();
+        for (String crop : crops) {
+            String c = crop.replace('_', ' ');
+            out.add(c.isEmpty() ? c : Character.toUpperCase(c.charAt(0)) + c.substring(1));
+        }
+        return String.join(", ", out);
+    }
+
+    private static void bind(Holder holder, int[] slots, Consumer<Player> action) {
+        if (action != null) {
+            for (int slot : slots) {
+                holder.actions.put(slot, action);
+            }
+        }
+    }
+
+    private static ItemStack tile(Material material, String name, List<String> lore) {
+        ItemStack item = new ItemStack(material);
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setDisplayName(name);
+            meta.setLore(new ArrayList<>(lore));
+            meta.addItemFlags(ItemFlag.values());
+            item.setItemMeta(meta);
+        }
+        return item;
+    }
+
     // ------------------------------------------------------------------ Field Warden
 
     public void openWarden(Player player) {
         Holder holder = new Holder();
-        Inventory inventory = create(holder, 54, "§8Field Warden §7· Eldervale");
+        Inventory inventory = create(holder, 54, "§8Field Warden §7· Farming Isle");
         IsleProfiles.Profile profile = isle.profiles().of(player);
 
         List<String> you = new ArrayList<>();
@@ -80,7 +272,7 @@ public final class IsleMenus implements Listener {
         you.add("§7Orders delivered: §6" + profile.ordersDone());
         you.add("");
         you.add("§eClick §7for your Farming skills.");
-        inventory.setItem(4, head(player, "§a" + player.getName() + " §7on Eldervale", you));
+        inventory.setItem(4, head(player, "§a" + player.getName() + " §7on the Farming Isle", you));
         holder.actions.put(4, viewer -> {
             viewer.closeInventory();
             viewer.performCommand("skills farming");
@@ -140,7 +332,7 @@ public final class IsleMenus implements Listener {
         if (featured != null && featured.featured() != null) {
             set(holder, 14, featured.featured(), "§eFeatured Crop: §6" + featured.prettyName(), lines(
                     "§7Harvesting it pays a little extra",
-                    "§7on Eldervale this hour.",
+                    "§7on the isle this hour.",
                     "",
                     "§7Rotates in §f" + IsleText.clock(featured.secondsLeft())
             ), null);
@@ -215,7 +407,7 @@ public final class IsleMenus implements Listener {
         List<String> out = new ArrayList<>();
         out.add("§7Lifetime harvests per crop pay");
         out.add("§7permanent crop-only Fortune.");
-        out.add("§7Eldervale harvests count double.");
+        out.add("§7Isle harvests count double.");
         out.add("");
         for (IsleCrop crop : IsleCrop.values()) {
             if (!crop.onIsle()) {
@@ -348,7 +540,7 @@ public final class IsleMenus implements Listener {
         Holder holder = new Holder();
         Inventory inventory = create(holder, 45, "§8Oven House §7· Bram");
         set(holder, 4, Material.SMOKER, "§6The Oven House", lines(
-                "§7Bram bakes Eldervale crops into food",
+                "§7Bram bakes isle crops into food",
                 "§7that makes you a better farmer.",
                 "§7One food buff at a time — eat to start.",
                 "",
@@ -408,10 +600,11 @@ public final class IsleMenus implements Listener {
                 "§7Tiers I–VI pay coins, Farming EXP and",
                 "§7permanent Fortune for that crop only.",
                 "",
-                "§6Eldervale harvests count double."
+                "§6Isle harvests count double."
         ), null);
-        int[] isleSlots = {20, 21, 22, 23, 24};
-        int[] otherSlots = {29, 30, 32, 33};
+        // eight crops grow on the isle since Brightwater Steps (pumpkin, melon, Nether Wart joined); cocoa does not
+        int[] isleSlots = {19, 20, 21, 22, 23, 24, 25, 31};
+        int[] otherSlots = {33, 34, 35, 29};
         int isleIndex = 0;
         int otherIndex = 0;
         for (IsleCrop crop : IsleCrop.values()) {
@@ -459,7 +652,7 @@ public final class IsleMenus implements Listener {
                 isle.events().statusLine(),
                 "",
                 "§7Events only roll while someone",
-                "§7is farming on Eldervale."
+                "§7is farming on the isle."
         ), null);
         set(holder, 15, Material.END_ROD, "§bHarvest Moon", lines(
                 "§7Two minutes of silver sky.",

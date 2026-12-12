@@ -11,7 +11,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -67,7 +66,6 @@ public final class RipeGlint {
     private static final int RADIUS = 6;
     private static final int HIDE_AFTER_TICKS = 60;
     private static final Color GOLD = Color.fromRGB(255, 205, 64);
-    private static final Particle.DustOptions GOLD_DUST = new Particle.DustOptions(GOLD, 1.0f);
     /** Semitone offsets of a major pentatonic run — each pick climbs one note. */
     private static final int[] SCALE = {0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24};
 
@@ -238,8 +236,8 @@ public final class RipeGlint {
         FarmingSkills.bonus(player, 1 + state.tier.ordinal());
         Location at = glint.center();
         playNote(player, state, at);
-        player.spawnParticle(Particle.WAX_ON, at, 10, 0.3, 0.3, 0.3, 0.0);
-        player.spawnParticle(Particle.DUST, at.clone().add(0, 0.3, 0), 8, 0.25, 0.25, 0.25, 0.0, GOLD_DUST);
+        // display effects only: the isle is a quiet place for vanilla particles (Robb's rule)
+        de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.burst(at.clone().add(0, 0.2, 0), GOLD, 0.6d, 10));
         if (state.tier.ordinal() > before.ordinal()) {
             Tier reached = state.tier;
             // After Items' "+1" line for this pick, so neither line hides the other.
@@ -374,15 +372,9 @@ public final class RipeGlint {
                 changed = true;
                 Location at = glint.center();
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_STEP, SoundCategory.PLAYERS, 0.5f, 0.6f);
-                player.spawnParticle(Particle.SMOKE, at, 3, 0.2, 0.2, 0.2, 0.0);
                 continue;
             }
-            Location at = glint.center();
-            boolean fading = glint.until - now <= 15;
-            player.spawnParticle(Particle.WAX_ON, at, fading ? 1 : 3, 0.3, 0.3, 0.3, 0.0);
-            if (!fading) {
-                player.spawnParticle(Particle.DUST, at.clone().add(0, 0.35, 0), 2, 0.2, 0.2, 0.2, 0.0, GOLD_DUST);
-            }
+            // the gold outline (a block display) is the shine; no vanilla particles over the isle
         }
         return changed;
     }
@@ -400,7 +392,7 @@ public final class RipeGlint {
         Location at = glint.center();
         float pitch = 1.4f + ThreadLocalRandom.current().nextFloat() * 0.35f;
         player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, pitch);
-        player.spawnParticle(Particle.WAX_ON, at, 8, 0.35, 0.35, 0.35, 0.0);
+        de.aetherion.core.api.Vfx.only(player, () -> de.aetherion.core.api.Vfx.spark(at.clone().add(0, 0.3, 0), GOLD, 0.5d));
     }
 
     /** A ripe crop within reach, ahead of the player when there is one. */
@@ -526,10 +518,12 @@ public final class RipeGlint {
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.5f, 1.0f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.45f, 1.26f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.PLAYERS, 0.4f, 1.5f);
-        player.spawnParticle(Particle.WAX_ON, at.clone().add(0, 1.4, 0), 14, 0.5, 0.5, 0.5, 0.0);
-        if (tier == Tier.GLEAM) {
-            player.spawnParticle(Particle.END_ROD, at.clone().add(0, 1.2, 0), 12, 0.5, 0.6, 0.5, 0.02);
-        }
+        de.aetherion.core.api.Vfx.only(player, () -> {
+            de.aetherion.core.api.Vfx.ring(at.clone().add(0, 0.1, 0), GOLD, tier == Tier.GLEAM ? 1.6d : 1.1d, 20);
+            if (tier == Tier.GLEAM) {
+                de.aetherion.core.api.Vfx.burst(at.clone().add(0, 1.2, 0), Color.fromRGB(255, 244, 200), 0.9d, 14);
+            }
+        });
     }
 
     private void paint(Player player, State state) {

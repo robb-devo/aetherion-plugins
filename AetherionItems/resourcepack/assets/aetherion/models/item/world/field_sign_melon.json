@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/field_sign",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.122,
+    -1.276,
+    -0.878
+   ],
+   "scale": [
+    0.5324,
+    0.5324,
+    0.5324
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.057,
+    1.276,
+    0.057
+   ],
+   "scale": [
+    0.2495,
+    0.2495,
+    0.2495
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.057,
+    1.276,
+    0.057
+   ],
+   "scale": [
+    0.2495,
+    0.2495,
+    0.2495
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.052,
+    2.282,
+    -0.616
+   ],
+   "scale": [
+    0.2246,
+    0.2246,
+    0.2246
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.052,
+    2.282,
+    -0.616
+   ],
+   "scale": [
+    0.2246,
+    0.2246,
+    0.2246
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.404,
+    0.067
+   ],
+   "scale": [
+    0.2055,
+    0.2055,
+    0.2055
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    11.138,
+    6.791
+   ],
+   "scale": [
+    0.6422,
+    0.6422,
+    0.6422
+   ]
+  }
+ },
+ "textures": {
+  "icon": "minecraft:block/melon_side"
+ }
+}

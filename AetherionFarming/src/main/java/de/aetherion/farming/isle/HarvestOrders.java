@@ -262,11 +262,16 @@ public final class HarvestOrders {
 
     Order generate(Player player) {
         ThreadLocalRandom rng = ThreadLocalRandom.current();
+        // only crops of the terraces this player has opened: nobody gets an order for pumpkins on the landing
+        java.util.Set<IsleCrop> reachable = isle.terraces().reachable(player);
         List<IsleCrop> pool = new ArrayList<>();
         for (IsleCrop crop : IsleCrop.values()) {
-            if (crop.onIsle()) {
+            if (crop.onIsle() && reachable.contains(crop)) {
                 pool.add(crop);
             }
+        }
+        if (pool.isEmpty()) {
+            pool.add(IsleCrop.WHEAT);
         }
         IsleCrop crop = pool.get(rng.nextInt(pool.size()));
         int level = FarmingSkills.level(player);

@@ -5571,3 +5571,26 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
   function changes, the deploy list and the open points: `docs/uipass/HANDOFF.md`, section "The UI pass, state".
 - Going live needs: merge the branch, jars of Core, Items, Quests, Mining, Foraging, Hub, Guilds and Pit on every
   server that loads them, and a pack swap with `build_served_pack.py` (new COPY entries are listed there).
+
+## Farming Isle "Brightwater Steps": the new isle as a generator (2026-12-12, PC session, branch `claude/farming-isle`, NOT merged, NOT live)
+
+- Our own Farming Isle to replace the bought Eldervale schematic in place: a terraced valley, five terraces up a
+  road with four gates (Farming 5 / 12 / 20 / 30), a stream with sluices, 74 fields, eleven houses, the mill on top.
+  Design, decisions (D1..D9, all option a) and assumptions: `docs/farming/DESIGN.md`; work order: `docs/farming/HANDOFF.md`.
+- Built offline only: the generator and its checks (`AetherionFarming/tools/isle/`, README there), preview pictures
+  (`docs/farming/shots/`), 23 farm props on `turtle_scute` 8481..8503 (`AetherionItems/tools/farm_props.py`, in the
+  pack sources and in `build_served_pack.py` COPY), and the config sections for the plugin
+  (`places.py` -> `out/config/`, not in the jar's config), and the way in: `export.py` (stage) and `graft.py`
+  (replaces only what is above y 66 inside the isle's chunks, keeps the mainland below; backup, rollback),
+  rehearsed on a made-up world with `graft_selftest.py`, never run against a server.
+- Not done: no Java (gates, sluices, lesson's new field, wart/pumpkin/melon on the isle, turning sails), no pack
+  swap, no world swap. Nothing of it was seen in the game. Today's live isle and config are untouched.
+
+## The Farming Isle Brightwater Steps (2026-12-12)
+
+Fable designed and generated the isle (docs/farming/DESIGN.md, `AetherionFarming/tools/isle`); the systems round
+built it into the game (README there, "The systems round"): four terraces gated by Farming 5 / 12 / 20 / 30, the
+Farming strand FA3..FA7 on the isle (no Larder, never off the isle), every farm system on the new fields, the cast
+of ten, the Atlas book `/brightwater` and the compass minimap. Live only after the graft round on mmo-r (backup and
+rollback by `graft.py`); this section says "built" until that round reports.
+

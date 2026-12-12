@@ -1368,6 +1368,19 @@ CAST = {
                                    stains="e0c050", stain_px=((0, 3), (7, 6), (1, 8), (6, 2)), strap="3a2a1a",
                                    gloves="7a5a3a"),
                         legs=dict(pants="5a5a6a", boots="3a2a1c", boot_h=3, patch="8a5a3a")),
+    # Ansel Grist, Miller (Brightwater Steps, 2026-12-12): flour-white cap, grey stubble, dusted blue smock, sacking apron.
+    "farm_miller": dict(skin="warm", eyes="blue", hair="9a8a7a", hair_style="short", beard="stubble",
+                        beard_color="b0a090", wrinkles=True, mouth="flat",
+                        hat=dict(kind="cap", color="ece6d8", rows=2),
+                        torso=dict(shirt="5a7a9a", sleeve="5a7a9a", sleeve_len=7, over="apron", over_color="c8b48a",
+                                   apron_top=4, apron_pocket=True, stains="f2eee4"),
+                        legs=dict(pants="6a5a44", boots="3a2a1c", boot_h=3, patch="8a7a5a")),
+    # Morwen Cask, Cellar Keeper: dark hood, pale face, deep red shawl over a black dress, a brass key on her belt.
+    "farm_cellar": dict(slim=True, skin="light", eyes="amber", hair="2a1e1a", hair_style="long", mouth="smirk",
+                        hat=dict(kind="hood", color="3a2a2e", rows=2),
+                        torso=dict(shirt="2a2228", sleeve="2a2228", over="coat", over_color="7a2a2a",
+                                   coat_cuff="4a1a1a", belt="5a3a22", belt_row=8, belt_overlay=True, badge="d8b050"),
+                        legs=dict(pants="2a2228", boots="1e1612", boot_h=3, dress="3a2a2e", dress_len=9)),
 
     # Fishing Eldervale (AetherionFishing LakeRole)
     # Maren Hollowtide, Harbourmaster: white captain's cap, teal pea coat, red scarf.
@@ -1486,6 +1499,7 @@ MODULE_OUT = {
     "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
+    "farm_miller": _FARMING, "farm_cellar": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
     "dungeon_scribe": _DUNGEONS, "dungeon_keeper": _DUNGEONS, "dungeon_gate_warden": _DUNGEONS,
     "beta_courier": _BETA,
