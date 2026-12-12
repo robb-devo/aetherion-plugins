@@ -5580,6 +5580,8 @@ nicht zurechtfinden kann". The skill pages and trees are untouched. Map old -> n
 - Built offline only: the generator and its checks (`AetherionFarming/tools/isle/`, README there), preview pictures
   (`docs/farming/shots/`), 23 farm props on `turtle_scute` 8481..8503 (`AetherionItems/tools/farm_props.py`, in the
   pack sources and in `build_served_pack.py` COPY), and the config sections for the plugin
-  (`places.py` -> `out/config/`, not in the jar's config).
+  (`places.py` -> `out/config/`, not in the jar's config), and the way in: `export.py` (stage) and `graft.py`
+  (replaces only what is above y 66 inside the isle's chunks, keeps the mainland below; backup, rollback),
+  rehearsed on a made-up world with `graft_selftest.py`, never run against a server.
 - Not done: no Java (gates, sluices, lesson's new field, wart/pumpkin/melon on the isle, turning sails), no pack
   swap, no world swap. Nothing of it was seen in the game. Today's live isle and config are untouched.
