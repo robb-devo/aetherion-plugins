@@ -83,6 +83,30 @@ class ScrollLayoutTest {
     }
 
     @Test
+    void aLongTitleTakesTwoLinesOrWritesPlain() {
+        HudStage.Scroll scroll = new HudStage.Scroll("Quest abgeschlossen", "Die Diamant-Spitzhacke, vollständig geschmiedet",
+                List.of("+250 Münzen"), "", 0, 200);
+        ScreenArt.ScrollLines out = ScreenArt.scrollLines(scroll);
+        assertEquals(2, out.title().size(), out.title().toString());
+        for (String line : out.title()) {
+            assertTrue(HudPen.textWidth(line, out.bold()) <= HudStage.SCROLL_TEXT_PX);
+        }
+        assertEquals("Die Diamant-Spitzhacke, vollständig geschmiedet", String.join(" ", out.title()));
+        ScreenArt.ScrollLines short_ = ScreenArt.scrollLines(new HudStage.Scroll("H", "Otto's First Order", List.of(), "", 0, 200));
+        assertEquals(List.of("Otto's First Order"), short_.title());
+        assertTrue(short_.bold());
+    }
+
+    @Test
+    void aSeparatorNeverEndsALine() {
+        String rewards = "+250 Münzen  ·  +120 Bergbau-EXP  ·  Diamant-Spitzhacke  ·  Kupferbarren  ·  Eisenbarren";
+        for (String line : ScreenArt.wrapLines(rewards, 150, false)) {
+            assertFalse(line.endsWith("·"), line);
+            assertFalse(line.startsWith("·"), line);
+        }
+    }
+
+    @Test
     void germanStrandStatusLinesFit() {
         // the longest "Als Nächstes" a card hands over today
         ScreenArt.ScrollLines out = ScreenArt.scrollLines(scroll(List.of("Als Nächstes: der Rite Warden am Pulver-Altar"),

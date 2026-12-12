@@ -190,12 +190,14 @@ class HudSceneSamplesTest {
             assertTrue(de.aetherion.core.api.HudStage.scroll(hook, "GRAPPLING HOOK", "Tied by Cinder",
                     List.of("Right-click a surface: latch and pull.", "Sneak lets go.", "The Recipe Book makes more.",
                             "Next: the Rite Warden at the powder altar"), "Sneak to close", 160));
+            tick += 50;      // all its lines have come up, the bar has run down a little
             scenes.add(paint("scroll_hook_en", panel, carrier, hook));
             Player haken = player(other, 10.5, 60.0, 10.5, 90f);
             de.aetherion.core.api.HudStage.scroll(haken, "ENTERHAKEN", "Von Cinder geknüpft",
                     List.of("Rechtsklick auf eine Fläche: einhaken, hinziehen.", "Schleichen lässt los.",
                             "Mehr davon macht das Rezeptbuch.", "Als Nächstes: der Rite Warden am Pulver-Altar"),
                     "Schleichen: schließen", 160);
+            tick += 50;      // all its lines have come up, the bar has run down a little
             scenes.add(paint("scroll_hook_de", panel, carrier, haken));
 
             // 9, 10: the longest line of words a card has (a status sentence of a strand step) and a title that is
@@ -206,6 +208,7 @@ class HudSceneSamplesTest {
                             "Next: the Diamond Mining Pickaxe in the Recipe Book: your Mining Pickaxe 2, 2 Compressed"
                                     + " Copper and 2 Compressed Iron. Otto's orders are their own jobs; they pay coins on the way."),
                     "Sneak to close", 160);
+            tick += 50;      // all its lines have come up, the bar has run down a little
             scenes.add(paint("scroll_wordy_en", panel, carrier, wordy));
             Player wortreich = player(other, 10.5, 60.0, 10.5, 90f);
             de.aetherion.core.api.HudStage.scroll(wortreich, "Quest abgeschlossen", "Die Diamant-Spitzhacke, vollständig geschmiedet",
@@ -213,6 +216,7 @@ class HudSceneSamplesTest {
                             "Als Nächstes: die Diamond Mining Pickaxe im Rezeptbuch: deine Mining Pickaxe 2, 2 Compressed"
                                     + " Copper und 2 Compressed Iron. Ottos Aufträge sind eigene Jobs; sie zahlen unterwegs Münzen."),
                     "Schleichen: schließen", 160);
+            tick += 50;      // all its lines have come up, the bar has run down a little
             scenes.add(paint("scroll_wordy_de", panel, carrier, wortreich));
 
             String withMap = GsonComponentSerializer.gson().serialize(scenes.get(0).title());

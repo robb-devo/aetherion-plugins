@@ -1169,7 +1169,7 @@ SCROLL_OPEN = (0, 22, 44)        # paper px between the rods in the first frames
 SCROLL_TOP_H = 34                # the open scroll's top piece: upper rod and paper down to the rule
 SCROLL_SLICE = 12                # one slice of plain paper, the height of a line of words
 SCROLL_FOOT_H = 19               # paper curling into the lower rod, and the rod
-SCROLL_RULE_Y = 32               # the dotted rule under the title, px under the scroll's top
+SCROLL_RULE_Y = 32               # the dotted rule under a one-line title, px under the scroll's top (Items ScreenArt)
 SCROLL_PAGE = hx('#e3d1a4')
 SCROLL_PAGE_DARK = hx('#cdb787')
 SCROLL_INK_SOFT = hx('#7a5c38')
@@ -1234,13 +1234,20 @@ def scroll(open_h):
 
 
 def scroll_top():
-    """The open scroll's top: the upper rod, its shadow, paper down to the dotted rule under the title."""
+    """The open scroll's top: the upper rod, its shadow, the first paper."""
     p = canvas(SCROLL_W, SCROLL_TOP_H)
     _scroll_paper(p, SCROLL_ROD, SCROLL_TOP_H, 0, SCROLL_ROD, None)
+    _scroll_rod(p, 0)
+    pin(p)
+    return p.image()
+
+
+def scroll_rule():
+    """The dotted rule under the title, one row: drawn where the title ends (a long title takes a second line)."""
+    p = canvas(SCROLL_W, 1)
     x0, x1 = SCROLL_PAPER
     for x in range(x0 + 14, x1 - 13, 2):
-        p.at(x, SCROLL_RULE_Y, SCROLL_INK_SOFT, 150)
-    _scroll_rod(p, 0)
+        p.at(x, 0, SCROLL_INK_SOFT, 150)
     pin(p)
     return p.image()
 
@@ -1303,11 +1310,13 @@ def screen_art():
         ('caption_gem', banner_gem(), 2),
         ('caption_shade', banner_shade(), 8)] + [
         # 25..27 the scroll's first frames (rolled up .. a bit open), 28 its top, 29 a slice of paper, 30 its foot,
-        # 31..38 the time bar's pieces of 1, 2, 4 .. 128 px (all at ascent 0: the shader's code 83 takes the y in px)
+        # 31 the dotted rule, 32..39 the time bar's pieces of 1, 2, 4 .. 128 px (all at ascent 0: the shader's code 83
+        # takes the y in px)
         ('scroll_%d' % i, scroll(h), 0) for i, h in enumerate(SCROLL_OPEN)] + [
         ('scroll_top', scroll_top(), 0),
         ('scroll_slice', scroll_slice(), 0),
-        ('scroll_foot', scroll_foot(), 0)] + [
+        ('scroll_foot', scroll_foot(), 0),
+        ('scroll_rule', scroll_rule(), 0)] + [
         ('scroll_bar_%d' % (1 << k), scroll_bar(1 << k), 0) for k in range(SCROLL_BAR_MAX + 1)]
 
 

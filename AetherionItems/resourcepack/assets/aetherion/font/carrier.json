@@ -1688,16 +1688,16 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_1.png",
+   "file": "aetherion:font/carrier/scroll_rule.png",
    "ascent": 0,
-   "height": 2,
+   "height": 1,
    "chars": [
     "\ue9ef"
    ]
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_2.png",
+   "file": "aetherion:font/carrier/scroll_bar_1.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1706,7 +1706,7 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_4.png",
+   "file": "aetherion:font/carrier/scroll_bar_2.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1715,7 +1715,7 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_8.png",
+   "file": "aetherion:font/carrier/scroll_bar_4.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1724,7 +1724,7 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_16.png",
+   "file": "aetherion:font/carrier/scroll_bar_8.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1733,7 +1733,7 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_32.png",
+   "file": "aetherion:font/carrier/scroll_bar_16.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1742,7 +1742,7 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_64.png",
+   "file": "aetherion:font/carrier/scroll_bar_32.png",
    "ascent": 0,
    "height": 2,
    "chars": [
@@ -1751,11 +1751,20 @@
   },
   {
    "type": "bitmap",
-   "file": "aetherion:font/carrier/scroll_bar_128.png",
+   "file": "aetherion:font/carrier/scroll_bar_64.png",
    "ascent": 0,
    "height": 2,
    "chars": [
     "\ue9f6"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/carrier/scroll_bar_128.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\ue9f7"
    ]
   },
   {
