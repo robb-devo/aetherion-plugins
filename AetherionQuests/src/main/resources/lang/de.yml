@@ -365,10 +365,6 @@ ui:
       lumber_camp: "Lumber Camp"
       harbour: "Anker Harbour"
       farm_isle: "Farming-Insel"
-      terrace_goldacre: "Goldacre"
-      terrace_rootsteps: "Rootsteps"
-      terrace_canewater: "Canewater"
-      terrace_springhead: "Springhead"
     status:
       ledger: "Als Nächstes: Miss Ledger in der Hauptstadt. Deine Akte wartet auf ihren Stempel."
       # the combat road (listener/FightRoad.java, 2026-12-09)

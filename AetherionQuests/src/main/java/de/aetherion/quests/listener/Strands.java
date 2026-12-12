@@ -1083,7 +1083,7 @@ public final class Strands {
         if (open) {
             return null;
         }
-        String terrace = LangPack.ui(player, "strand.place.terrace_" + id, name);
+        String terrace = name; // terrace names are proper names, the same in every language
         int now = skillLevel(player, AetherSkill.Category.FARMING);
         if (now < need) {
             String label = LangPack.ui(player, "strand.label.farm_level", "Farming {n}/{goal} · then {terrace}")
