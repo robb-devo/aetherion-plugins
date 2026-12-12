@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { MODELS } from "../lib/ai";
 import { Button, Empty, PageHead, Switch } from "../components/ui";
 import { PhoneLink } from "../components/SyncLogin";
+import { ChatTitle } from "../components/ChatTitle";
 import { remoteAgent, useChatSync, useCode, type RemoteEv } from "../lib/sync";
 import { cx } from "../components/ui";
 
@@ -159,7 +160,7 @@ export function Agent() {
   if (!bridge) {
     return (
       <div className="page">
-        <PageHead title="Agent" sub="Claude arbeitet für dich, mit deinem Key" />
+        <PageHead title={<ChatTitle page="agent" />} sub="Claude arbeitet für dich, mit deinem Key" />
         <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Tipp einmal den Code von deinem PC ein, dann steuerst du ihn von hier aus und siehst die Chats." />
         <div className="link-solo">
           <PhoneLink />
@@ -208,7 +209,7 @@ export function Agent() {
 
   return (
     <div className="page chat-page">
-      <PageHead title="Agent" sub={chat.allowAll ? "Claude Code auf deinem PC, mit deinem API-Key. In diesem Chat ist alles erlaubt: er fragt nichts." : "Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push."} actions={<PhoneLink compact />} />
+      <PageHead title={<ChatTitle page="agent" />} sub={chat.allowAll ? "Claude Code auf deinem PC, mit deinem API-Key. In diesem Chat ist alles erlaubt: er fragt nichts." : "Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push."} actions={<PhoneLink compact />} />
       <div className="chat">
         {!local && !hostOnline && <div className="chat-alert">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen sein.</div>}
         <div className="chat-bar">
@@ -236,8 +237,8 @@ export function Agent() {
             </Button>
             <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
           </div>
-          <div className="chat-opts">
-            <label className="chat-opt">
+          <div className="chat-opts ag-opts">
+            <label className="chat-opt model">
               <span>Modell</span>
               <select className="select" value={chat.model} onChange={(e) => set({ model: e.target.value })} disabled={busy} aria-label="Modell">
                 {AGENT_MODELS.map((m) => (
@@ -351,12 +352,12 @@ export function Agent() {
               }}
             />
             {busy ? (
-              <Button onClick={() => bridge.stop()} icon={<Square />}>
-                Stopp
+              <Button className="send" onClick={() => bridge.stop()} icon={<Square />} aria-label="Stopp">
+                <span>Stopp</span>
               </Button>
             ) : (
-              <Button variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()}>
-                Los
+              <Button className="send" variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()} aria-label="Los">
+                <span>Los</span>
               </Button>
             )}
           </div>

@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { addSpent, friendlyError, getBackend, MODELS, spent, TASKS, type AiTask, type Turn } from "../lib/ai";
 import { Button, Card, Empty, PageHead } from "../components/ui";
 import { PhoneLink } from "../components/SyncLogin";
+import { ChatTitle } from "../components/ChatTitle";
 import { useChatSync } from "../lib/sync";
 import { cx } from "../components/ui";
 
@@ -131,6 +132,14 @@ export function AI() {
     if (!visible.length) setChats((all) => [newChat(), ...all]);
   }, [visible.length]);
   useChatSync("ai", chats, setChats);
+  // An empty fresh chat never hides real ones: when chats arrive from the other device, the newest one with content opens,
+  // until a chat was picked or made here by hand.
+  const picked = useRef(false);
+  useEffect(() => {
+    if (picked.current || chat.turns.length) return;
+    const best = visible.filter((c) => c.turns.length).sort((a, b) => b.updated - a.updated)[0];
+    if (best) setActiveId(best.id);
+  }, [chats]);
   useEffect(() => localStorage.setItem(ACTIVE, chat.id), [chat.id]);
   useEffect(() => {
     out.current?.scrollTo({ top: out.current.scrollHeight });
@@ -139,7 +148,7 @@ export function AI() {
   if (!backend) {
     return (
       <div className="page">
-        <PageHead title="KI-Aufgaben" sub="Eigene Aufgaben mit deinem Anthropic-Key" />
+        <PageHead title={<ChatTitle page="ki" />} sub="Eigene Aufgaben mit deinem Anthropic-Key" />
         <Empty icon={<Sparkles />} title="Nur in der App" text="Den Key kann ich nur in der Windows- oder Android-Bridge sicher speichern. Im normalen Browser ist das hier aus." />
       </div>
     );
@@ -153,6 +162,7 @@ export function AI() {
   };
   const pick = (t: AiTask) => {
     if (busy) return;
+    picked.current = true;
     reset();
     if (!chat.turns.length) return patch(chat.id, (c) => ({ ...c, taskId: t.id }));
     const c = newChat(t.id, chat.model);
@@ -161,6 +171,7 @@ export function AI() {
   };
   const addChat = () => {
     if (busy) return;
+    picked.current = true;
     reset();
     const c = newChat(chat.taskId, chat.model);
     setChats((all) => [c, ...all]);
@@ -212,7 +223,7 @@ export function AI() {
   return (
     <div className="page chat-page">
       <PageHead
-        title="KI-Aufgaben"
+        title={<ChatTitle page="ki" />}
         sub={hint ? `Key ${hint} · bisher ca. ${money(total)} (Schätzung, dein eigenes API-Guthaben)` : "Eigene Aufgaben mit deinem Anthropic-Key"}
         actions={hint ? <PhoneLink compact /> : undefined}
       />
@@ -222,7 +233,7 @@ export function AI() {
         <div className="chat">
           <div className="chat-bar">
             <div className="chat-pick">
-              <select className="select" value={chat.id} onChange={(e) => (reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
+              <select className="select" value={chat.id} onChange={(e) => ((picked.current = true), reset(), setActiveId(e.target.value))} disabled={busy} aria-label="Chat">
                 {[...visible]
                   .sort((a, b) => b.updated - a.updated)
                   .map((c) => (
@@ -236,8 +247,8 @@ export function AI() {
               </Button>
               <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
             </div>
-            <div className="chat-opts">
-              <label className="chat-opt">
+            <div className="chat-opts ai-opts">
+              <label className="chat-opt model">
                 <span>Modell</span>
                 <select className="select" value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} aria-label="Modell">
                   {MODELS.map((m) => (
@@ -251,8 +262,9 @@ export function AI() {
                 <span>Aufgabe</span>
                 <div className="chat-tasks">
                   {TASKS.map((t) => (
-                    <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)}>
-                      {t.title}
+                    <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)} title={t.title}>
+                      <span className="long">{t.title}</span>
+                      <span className="short">{t.short}</span>
                     </button>
                   ))}
                 </div>
@@ -331,12 +343,12 @@ export function AI() {
                 }}
               />
               {busy ? (
-                <Button onClick={() => abort.current?.abort()} icon={<Square />}>
-                  Stopp
+                <Button className="send" onClick={() => abort.current?.abort()} icon={<Square />} aria-label="Stopp">
+                  <span>Stopp</span>
                 </Button>
               ) : (
-                <Button variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()}>
-                  Senden
+                <Button className="send" variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()} aria-label="Senden">
+                  <span>Senden</span>
                 </Button>
               )}
             </div>

@@ -1,7 +1,7 @@
 // Sync of the AI chats between this device and the others (PC, phone), and phone control of the PC agent.
 // No login: the Windows app makes up one session code (e.g. K7M2-QX9A) and uses it by itself; the phone types it once.
 // The code is kept in this device's own storage.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const CODE = "lullvane-sync-session";
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -96,47 +96,132 @@ export function mergeChats<T extends Syncable>(a: T[], b: T[]): T[] {
   return [...m.values()].filter((c) => !(c.deleted && now - c.updated > 30 * DAY)).sort((x, y) => y.updated - x.updated);
 }
 
-/** Keeps `chats` the same on all devices while linked: pulls every 10 s and a moment after each change. */
-export function useChatSync<T extends Syncable>(kind: "ai" | "agent", chats: T[], setChats: (f: (all: T[]) => T[]) => void) {
-  const code = useCode();
-  const latest = useRef(chats);
-  latest.current = chats;
-  const [status, setStatus] = useState<"off" | "ok" | "error">("off");
-  const running = useRef(false);
+// ---- the chat sync itself: runs in the background for both chat lists, whatever page is open ----
+// Each page keeps its chats in localStorage (lullvane-ai-chats, lullvane-agent-chats). The engine reads that copy, merges it
+// with the server's, writes the result back and tells an open page; the page writes its own changes and nudges the engine.
+const STORES = { ai: "lullvane-ai-chats", agent: "lullvane-agent-chats" } as const;
+export type ChatKind = keyof typeof STORES;
+const EVENT = "lullvane-chats";
 
-  const run = useCallback(async () => {
-    if (running.current || !getCode()) return;
-    running.current = true;
-    try {
-      const remote = await syncFetch<T[]>(`/api/sync/chats/${kind}`);
-      const local = latest.current;
-      const merged = mergeChats(local, Array.isArray(remote) ? remote : []);
-      if (JSON.stringify(merged) !== JSON.stringify(local)) setChats(() => merged);
-      if (JSON.stringify(merged) !== JSON.stringify(remote)) await syncFetch(`/api/sync/chats/${kind}`, { method: "PUT", body: merged });
-      setStatus("ok");
-    } catch {
-      setStatus("error");
+export interface SyncState {
+  state: "off" | "ok" | "error";
+  hostOnline: boolean | null; // null = not known yet
+  error?: string;
+  at: number;
+}
+let status: SyncState = { state: "off", hostOnline: null, at: 0 };
+const statusSubs = new Set<() => void>();
+function setStatus(s: Partial<SyncState>) {
+  status = { ...status, ...s };
+  statusSubs.forEach((f) => f());
+}
+export function useSyncStatus(): SyncState {
+  const [s, set] = useState(status);
+  useEffect(() => {
+    const f = () => set(status);
+    statusSubs.add(f);
+    f();
+    return () => void statusSubs.delete(f);
+  }, []);
+  return s;
+}
+
+function readStore<T>(kind: ChatKind): T[] {
+  try {
+    const a = JSON.parse(localStorage.getItem(STORES[kind]) || "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+const worthSharing = (c: Syncable & { turns?: unknown[]; lines?: unknown[] }) => !!c.deleted || (c.turns?.length ?? 0) > 0 || (c.lines?.length ?? 0) > 0;
+const busyKinds = new Set<ChatKind>();
+async function syncKind(kind: ChatKind) {
+  if (busyKinds.has(kind) || !getCode()) return;
+  busyKinds.add(kind);
+  try {
+    const remote = await syncFetch<Syncable[]>(`/api/sync/chats/${kind}`);
+    const local = readStore<Syncable>(kind);
+    const merged = mergeChats(local, Array.isArray(remote) ? remote : []);
+    const m = JSON.stringify(merged);
+    if (m !== JSON.stringify(local)) {
+      try {
+        localStorage.setItem(STORES[kind], m);
+      } catch {
+        /* storage full */
+      }
+      window.dispatchEvent(new CustomEvent(EVENT, { detail: kind }));
     }
-    running.current = false;
-  }, [kind, setChats]);
+    // empty "Neuer Chat" entries stay on their own device, so the lists do not fill up with blanks
+    const shared = merged.filter(worthSharing);
+    if (JSON.stringify(shared) !== JSON.stringify(remote)) await syncFetch(`/api/sync/chats/${kind}`, { method: "PUT", body: shared });
+    setStatus({ state: "ok", error: undefined, at: Date.now() });
+  } catch (e) {
+    setStatus({ state: "error", error: e instanceof Error ? e.message : "Fehler" });
+  } finally {
+    busyKinds.delete(kind);
+  }
+}
+async function syncAll() {
+  if (!getCode()) return setStatus({ state: "off", hostOnline: null });
+  if (!isPcHost) {
+    try {
+      const st = await syncFetch<{ hostOnline: boolean }>("/api/sync/ping");
+      setStatus({ hostOnline: st.hostOnline });
+    } catch (e) {
+      setStatus({ state: "error", error: e instanceof Error ? e.message : "Fehler" });
+    }
+  }
+  await Promise.all([syncKind("ai"), syncKind("agent")]);
+}
+const soon: Partial<Record<ChatKind, number>> = {};
+/** A page changed its chats: send them shortly (changes in a row go out together). */
+export function syncSoon(kind: ChatKind) {
+  if (!getCode()) return;
+  clearTimeout(soon[kind]);
+  soon[kind] = window.setTimeout(() => void syncKind(kind), 1200);
+}
 
+let started = false;
+/** Starts the background sync once for the whole app (called from App). */
+export function startChatSync() {
+  if (started) return;
+  started = true;
+  void syncAll();
+  setInterval(() => void syncAll(), 8000);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && void syncAll());
+  window.addEventListener("online", () => void syncAll());
+  listeners.add(() => {
+    setStatus({ state: "off", hostOnline: null, error: undefined });
+    void syncAll();
+  });
+}
+
+/** Keeps a page's `chats` in step with the synced copy: takes in what the engine brought, nudges it after own changes. */
+export function useChatSync<T extends Syncable>(kind: ChatKind, chats: T[], setChats: (f: (all: T[]) => T[]) => void) {
+  const code = useCode();
+  const first = useRef(true);
   useEffect(() => {
-    if (!code) return setStatus("off");
-    void run();
-    const t = setInterval(() => void run(), 10000);
-    const back = () => document.visibilityState === "visible" && void run();
-    document.addEventListener("visibilitychange", back);
-    return () => {
-      clearInterval(t);
-      document.removeEventListener("visibilitychange", back);
+    const f = (e: Event) => {
+      if ((e as CustomEvent).detail !== kind) return;
+      const stored = readStore<T>(kind);
+      setChats((all) => {
+        const merged = mergeChats(stored, all); // on a tie the page's own copy wins
+        return JSON.stringify(merged) === JSON.stringify(all) ? all : merged;
+      });
     };
-  }, [code, run]);
+    window.addEventListener(EVENT, f);
+    return () => window.removeEventListener(EVENT, f);
+  }, [kind, setChats]);
   useEffect(() => {
-    if (!code) return;
-    const t = setTimeout(() => void run(), 1500);
-    return () => clearTimeout(t);
-  }, [chats, code, run]);
-  return { code, status };
+    if (first.current) {
+      first.current = false;
+      if (code) void syncKind(kind); // fresh look when the page opens
+      return;
+    }
+    syncSoon(kind);
+  }, [chats, code, kind]);
+  return { code };
 }
 
 // ---- phone control of the PC agent: same interface as the Windows bridge, but through the server ----

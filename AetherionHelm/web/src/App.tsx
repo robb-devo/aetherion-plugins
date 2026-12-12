@@ -15,6 +15,7 @@ import { Sheet, Toasts } from "./components/overlay";
 import { Palette } from "./components/Palette";
 import { WindowControls } from "./components/WindowControls";
 import { useBridgeUpdates } from "./lib/updates";
+import { startChatSync } from "./lib/sync";
 import { Avatar, Dot, IconButton, cx } from "./components/ui";
 import { Login } from "./pages/Login";
 import { Overview } from "./pages/Overview";
@@ -61,6 +62,7 @@ export function App() {
   const phase = useStore(session, (s) => s.phase);
   useEffect(() => {
     refreshMe();
+    startChatSync(); // chats stay the same on PC and phone, whatever page is open
   }, []);
   useBridgeUpdates();
   return (
@@ -260,18 +262,19 @@ function Topbar({ scrolled }: { scrolled: boolean }) {
   );
 }
 
-const TABS: { id: string; label: string; icon: LucideIcon; perm?: string }[] = [
+const TABS: { id: string; label: string; icon: LucideIcon; perm?: string; also?: string[] }[] = [
   { id: "beta", label: "Beta", icon: Compass },
   { id: "befehle", label: "Befehle", icon: Terminal },
   { id: "overview", label: t("Live"), icon: LayoutGrid },
-  { id: "ki", label: "KI", icon: Sparkles },
+  { id: "ki", label: "KI", icon: Sparkles, also: ["agent"] }, // KI-Aufgaben and the PC agent share the tab
 ];
 
 function TabBar() {
   const me = useStore(session, (s) => s.me)!;
   const route = useRoute();
   const badges = useBadges();
-  const inTabs = TABS.some((tab) => tab.id === route.page);
+  const isOn = (tab: (typeof TABS)[number]) => tab.id === route.page || !!tab.also?.includes(route.page);
+  const inTabs = TABS.some(isOn);
   const moreCount = (badges.reports ?? 0) + (badges.alerts ?? 0);
   return (
     <nav className="glass tabbar">
@@ -280,7 +283,7 @@ function TabBar() {
         return (
           <button
             key={tab.id}
-            className={route.page === tab.id ? "on" : ""}
+            className={isOn(tab) ? "on" : ""}
             onClick={() => {
               tap("light");
               go(tab.id);
