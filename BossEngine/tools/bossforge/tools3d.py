@@ -263,10 +263,15 @@ def _paint(b, s, mat):
             P.light[(u + v) % 3 == 0] -= 0.15
 
 
+# every id of TIERS -> the function that builds it. A new family (sword, axe, hoe, rod) adds its rows to TIERS
+# and its builder here; build(), write() and the previews then cover it without another change.
+MAKERS = {tier: pickaxe for tier in TIERS}
+
+
 # =================================================================================================== display
 def build(tier):
     """(body, atlas, atlas size, model, display's shift) of one tier, shaded and packed."""
-    body = pickaxe(tier)
+    body = MAKERS[tier](tier)
     forge.shade(body)
     atlas, size = forge.pack(body)
     if size > 128:
@@ -373,7 +378,7 @@ def sheet_of(tier):
     tiles = [render.render(body, yaw=yaw, pitch=pitch, px=9, bg=BG) for yaw, pitch in
              ((-90, 6), (-55, 14), (-10, 10))]
     tiles.append(_slots(body, model, shift))
-    first = gun.first_person(pickaxe(tier), lambda sh: display(body, sh))
+    first = gun.first_person(MAKERS[tier](tier), lambda sh: display(body, sh))
     tiles.append(first.crop((440, 170, 960, 540)))
     return _row(tiles)
 
