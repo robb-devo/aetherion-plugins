@@ -196,6 +196,20 @@ public final class UiProbe extends JavaPlugin implements Listener {
         // a *wire_* page goes out as its menu sends it; Core's PageMotion marks it on the wire (Wire)
         boolean wired = sample.name().contains("wire_");
         wire(wired);
+        if (sample.name().startsWith("click_wire_kit")) {
+            // a real kit menu of the probe's own (Wire.kit): "_menu" opens it through ChromePage.open, "_back" leaves
+            // it open while drive.py clicks the folded corner; the menu answers a click on its Back's own slot
+            if (wireOn && sample.name().endsWith("_menu")) {
+                try {
+                    Wire.kit(this, player);
+                } catch (RuntimeException | LinkageError error) {
+                    getLogger().warning("[probe] kit menu: " + error);
+                }
+            }
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> gallery(player, index + 1), GALLERY_TICKS);
+            return;
+        }
         Inventory inv = Bukkit.createInventory(page, sample.rows() * 9,
                 wired ? drawn(sample) : retime(sample.title(), tick));
         page.inventory = inv;
