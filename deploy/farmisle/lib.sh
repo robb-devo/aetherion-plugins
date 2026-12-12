@@ -180,7 +180,7 @@ FS="$ST/farm/stage"
 # (server down)
 world_back() {
   local a=$1 d W
-  d=$(dir_of "$a"); W="$d/world"
+  d=$(dir_of "$a"); W="$d/$(world_name "$d")"
   if [ -d "$BK/graft-$a" ]; then
     python3 -I "$FS/graft.py" --world "$W" --backup "$BK/graft-$a" --rollback 2>&1 | tail -3 | san | sed 's/^/    /'
     rm -f "$W/.farmisle-grafted"
@@ -189,4 +189,10 @@ world_back() {
   if [ -f "$BK/$a-farming-config.yml" ]; then
     cp -p "$BK/$a-farming-config.yml" "$d/plugins/AetherionFarming/config.yml" && echo "  $a: the Farming config is back"
   fi
+}
+
+# world_name <server dir>: the world folder the server loads (level-name in server.properties, default "world")
+world_name() {
+  local n; n=$(grep -E '^level-name=' "$1/server.properties" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '\r')
+  echo "${n:-world}"
 }

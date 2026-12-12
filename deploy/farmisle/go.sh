@@ -154,8 +154,12 @@ for a in mmor mmoc; do
     [ "$a" = mmor ] && need "mmor loads no AetherionFarming"
     continue
   fi
-  d=$(dir_of "$a"); W="$d/world"; CFG="$d/plugins/AetherionFarming/config.yml"
-  [ -f "$W/level.dat" ] || { need "$a: no world/level.dat"; continue; }
+  d=$(dir_of "$a"); CFG="$d/plugins/AetherionFarming/config.yml"
+  W="$d/$(world_name "$d")"
+  if [ ! -f "$W/level.dat" ]; then
+    [ "$a" = mmor ] && { need "mmor: no level.dat in its world folder"; continue; }
+    echo "  note $a: no world folder with a level.dat ($(world_name "$d")) - only its jars change"; continue
+  fi
   if [ -e "$W/.farmisle-grafted" ]; then
     echo "  $a: world grafted in an earlier run of this round (.farmisle-grafted) - no graft again"; CFGP[$a]=1
   else
@@ -255,7 +259,7 @@ proof() {
 # Returns 1 when the graft did not apply (graft.py writes nothing unless every chunk grafts).
 world_in() {
   local a=$1 d W CFG rc
-  d=$(dir_of "$a"); W="$d/world"; CFG="$d/plugins/AetherionFarming/config.yml"
+  d=$(dir_of "$a"); W="$d/$(world_name "$d")"; CFG="$d/plugins/AetherionFarming/config.yml"
   if [ "${GRAFT[$a]:-0}" = 1 ]; then
     echo "  graft: the Farming Isle into $a's world $(date +%T)"
     python3 -I "$FS/graft.py" --world "$W" --stage "$FS" --backup "$BK/graft-$a" --apply > "$BK/graft-$a.log" 2>&1
