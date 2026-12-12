@@ -134,7 +134,7 @@ public final class BetaWipe {
         removed += deleteChildren(new File(shared, "progress"));
         // the network-wide language choice and the chat badges (2026-11-29): per player, so they go with the rest
         removed += deleteChildren(new File(shared, "lang"));
-        removed += deleteChildren(new File(shared, "badges"));
+        removed += deleteBadgesKeepingSpecialRanks(shared);
         // Explicit nested folders (junction targets under progress/AetherionItems etc.)
         File progress = new File(shared, "progress");
         removed += deleteChildren(new File(progress, "AetherionItems"));
@@ -286,6 +286,33 @@ public final class BetaWipe {
             }
         }
         return worlds;
+    }
+
+    /**
+     * The chat badges go, except those of players with a special rank on record ({@code ranks/<uuid>.txt}, not empty):
+     * the hub reads the rank pill from there and runs without Items, and special ranks survive wipes.
+     */
+    private int deleteBadgesKeepingSpecialRanks(File shared) {
+        File badges = new File(shared, "badges");
+        File[] children = badges.listFiles();
+        if (children == null) {
+            return 0;
+        }
+        int removed = 0;
+        for (File child : children) {
+            String name = child.getName();
+            int dot = name.indexOf('.');
+            File record = new File(new File(shared, "ranks"), (dot < 0 ? name : name.substring(0, dot)) + ".txt");
+            try {
+                if (record.isFile() && !Files.readString(record.toPath()).isBlank()) {
+                    continue;
+                }
+            } catch (IOException ignored) {
+                // unreadable record: treat as none
+            }
+            removed += deleteRecursively(child);
+        }
+        return removed;
     }
 
     private int deleteChildren(File folder) {
