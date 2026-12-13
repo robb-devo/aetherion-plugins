@@ -712,7 +712,7 @@ empty since round `jawout`.
   mmo-r, so a snapshot is WHOLE (`carried-tags-whole`) only when taken on mmo-r or on a backend that got a whole one
   since (PDC `aetherioncore:carried_whole`): whole replaces the arriving backend's copy, partial only adds marks it
   lacks (the first hop from the hub/mmo-t can never wipe a player's Lullveins state; caught before the live round,
-  PR 441). A hop back up asked for while the character still settles waits until it is free (`whenFree`). So
+  PR 442). A hop back up asked for while the character still settles waits until it is free (`whenFree`). So
   Quests M8/M9 and the Journal's Lullveins page see the same marks on mmo-r; the Journal page now opens on every server
   with the Mining jar (`LullJournal`, `LullRun`, `LullFinds` as readers). Mining profile, skills, coins, splinters and
   the drill travel as before (player-data parts, network files, items).
