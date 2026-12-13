@@ -393,30 +393,7 @@ def axe(tier):
     e = AXE_EYE
     top = e + 4 + th
     _haft(w, mat, top)
-
-    # the eye round the haft, a strap over it, the poll behind it
-    w.add("eye", (-2.5, e - 4 - th, -2.5, 2.5, top, 2.5), mat=mat["head_d"], tag="eye")
-    w.add("strap", (-3.1, top - 1, -1.9, 3.1, top, 1.9), mat=mat["head"], tag="strap")
-    w.add("poll", (2.5, e - 2.2, -2.0 - th, 4.4, e + 2.6, 2.0 + th), mat=mat["head"], tag="head")
-    w.add("poll_face", (4.4, e - 1.7, -1.6 - th, 5.0, e + 2.1, 1.6 + th), mat=mat["head_d"], tag="eye")
-    if s["lash"]:
-        # tied on: cord above and below the head and crossed over the eye, a bead in it
-        for i, y in enumerate((e - 4 - th - 1.6, e - 4 - th - 3.2)):
-            w.add("cord%d" % i, (-2.0 + 0.2 * i, y, -2.0 + 0.2 * i, 2.0 - 0.2 * i, y + 1.6, 2.0 - 0.2 * i),
-                  mat=mat["trim"], tag="cord")
-        for i, a in enumerate((45.0, -45.0)):
-            for j, z in enumerate((2.5, -3.0)):
-                w.add("lash%d%d" % (i, j), (-3.4, e - 0.6, z, 3.4, e + 0.6, z + 0.5),
-                      rot=("z", a, (0.0, e, 0.0)), mat=mat["trim"], tag="cord")
-        if s["gem"]:
-            weapons._both_z(w, "gem", (-0.75, e - 0.75, 3.0, 0.75, e + 0.75, 3.5), mat=mat["gem"], tag="gem")
-    else:
-        w.add("collar", (-2.2, e - 5.6 - th, -2.2, 2.2, e - 4 - th, 2.2), mat=mat["trim"], tag="trim")
-        weapons._both_z(w, "langet", (-1, e - 11.6 - th, 1.5, 1, e - 5.6 - th, 1.95), mat=mat["head_d"],
-                        tag="langet")
-        weapons._both_z(w, "cheek", (-1.5, e - 2, 2.5, 1.5, e + 2, 3.0), mat=mat["head"], tag="cheek")
-        if s["gem"]:
-            weapons._both_z(w, "gem", (-1, e - 1, 3.0, 1, e + 1, 3.5), mat=mat["gem"], tag="gem")
+    _eye(w, s, mat, e, th, top)
 
     # the head: a neck as thick as the eye allows, then the blade, thinner, its top rising to the toe and its
     # beard sweeping down at 45 degrees; a cut crystal (diamond, Mythic) makes the whole blade
@@ -440,16 +417,47 @@ def axe(tier):
     w.add("edge_low", (-14.3, e - 8.0, -0.5, -13.0, e - 3.6, 0.5), mat=mat["bit"], tag="bit")
     # the raised spine along the neck (it carries the inlay), on both cheeks
     _both_spine(w, (-6.0 if crystal else -11.0, e + 0.3, bt - 0.2, -2.5, e + 2.3, nt + 0.45), mat["head"])
+    _crest_shards(w, s, mat, top, ((-16.0, e + 5.5), (-15.5, e - 6.0), (7.5, e + 4.0)))
+    _paint(b, s, mat)
+    return b
 
+
+def _eye(w, s, mat, e, th, top):
+    """The eye of a one-sided head (axe, hoe) round the haft at height ``e``: a strap over it, a short poll behind
+    it, and the tier's fixing (cord crossed over it and a bead, or a collar, langets, cheeks and the stone)."""
+    w.add("eye", (-2.5, e - 4 - th, -2.5, 2.5, top, 2.5), mat=mat["head_d"], tag="eye")
+    w.add("strap", (-3.1, top - 1, -1.9, 3.1, top, 1.9), mat=mat["head"], tag="strap")
+    w.add("poll", (2.5, e - 2.2, -2.0 - th, 4.4, e + 2.6, 2.0 + th), mat=mat["head"], tag="head")
+    w.add("poll_face", (4.4, e - 1.7, -1.6 - th, 5.0, e + 2.1, 1.6 + th), mat=mat["head_d"], tag="eye")
+    if s["lash"]:
+        # tied on: cord above and below the head and crossed over the eye, a bead in it
+        for i, y in enumerate((e - 4 - th - 1.6, e - 4 - th - 3.2)):
+            w.add("cord%d" % i, (-2.0 + 0.2 * i, y, -2.0 + 0.2 * i, 2.0 - 0.2 * i, y + 1.6, 2.0 - 0.2 * i),
+                  mat=mat["trim"], tag="cord")
+        for i, a in enumerate((45.0, -45.0)):
+            for j, z in enumerate((2.5, -3.0)):
+                w.add("lash%d%d" % (i, j), (-3.4, e - 0.6, z, 3.4, e + 0.6, z + 0.5),
+                      rot=("z", a, (0.0, e, 0.0)), mat=mat["trim"], tag="cord")
+        if s["gem"]:
+            weapons._both_z(w, "gem", (-0.75, e - 0.75, 3.0, 0.75, e + 0.75, 3.5), mat=mat["gem"], tag="gem")
+    else:
+        w.add("collar", (-2.2, e - 5.6 - th, -2.2, 2.2, e - 4 - th, 2.2), mat=mat["trim"], tag="trim")
+        weapons._both_z(w, "langet", (-1, e - 11.6 - th, 1.5, 1, e - 5.6 - th, 1.95), mat=mat["head_d"],
+                        tag="langet")
+        weapons._both_z(w, "cheek", (-1.5, e - 2, 2.5, 1.5, e + 2, 3.0), mat=mat["head"], tag="cheek")
+        if s["gem"]:
+            weapons._both_z(w, "gem", (-1, e - 1, 3.0, 1, e + 1, 3.5), mat=mat["gem"], tag="gem")
+
+
+def _crest_shards(w, s, mat, top, shards):
+    """The marks over a one-sided head: the crest on the haft's end, the splinters at ``shards`` (x, y)."""
     if s["crest"]:
         w.add("crest_foot", (-1.2, top + 0.8, -1.2, 1.2, top + 2.2, 1.2), mat=mat["trim"], tag="trim")
         w.add("crest", (-0.7, top + 2.2, -0.7, 0.7, top + 2.2 + s["crest"], 0.7), mat=mat["crest_col"], tag="bit")
     if s["shards"]:
-        for i, (x, y) in enumerate(((-16.0, e + 5.5), (-15.5, e - 6.0), (7.5, e + 4.0))):
+        for i, (x, y) in enumerate(shards):
             w.add("shard%d" % i, (x - 0.8, y - 0.8, -0.4, x + 0.8, y + 0.8, 0.4), rot=("z", 45.0, (x, y, 0.0)),
                   mat=mat["tip"], tag="bit")
-    _paint(b, s, mat)
-    return b
 
 
 def _both_spine(w, box, m):
@@ -472,6 +480,58 @@ AXES = {
 TIERS.update(AXES)
 MAKERS.update({tier: axe for tier in AXES})
 FAMILIES["axe"] = axe
+
+
+# ====================================================================================================== hoes
+HOE_EYE = 21.0                 # the middle of a hoe's head above the fist
+HOE_LEAN = 22.5                # how far the blade leans back from hanging straight down, toward the haft
+
+
+def hoe(tier):
+    """The hoe of one tier: the axe's haft, eye and marks; a long neck to -x that carries the raised spine (and
+    the inlay), and at its end a broad blade, wide along z and thin along x, that turns down and leans back toward
+    the haft, its lower edge ground thin and lit. Side on (a slot) it is the game's own hooked hoe; in the hand
+    the face of the blade shows."""
+    s = TIERS[tier]
+    b, w = weapons._weapon(tier)
+    mat = _materials(b, s)
+    th = s["thick"] / 2.0
+    e = HOE_EYE
+    top = e + 4 + th
+    _haft(w, mat, top)
+    _eye(w, s, mat, e, th, top)
+
+    nt = 1.5 + th * 0.6            # the neck's half depth where it leaves the eye
+    st = 1.1 + th * 0.4            # the shank's, further out
+    bw = 3.9 + th                  # half the blade's width
+    # the lower blade in the tier's second material: cut crystal (diamond, Mythic) or charred wood
+    low, low_tag = (mat["tip"], "tip" if s["metal"] else "head") if s["tip"] else (mat["head"], "head")
+    w.add("neck", (-6.5, e - 0.8, -nt, -2.5, e + 3.0, nt), mat=mat["head"], tag="head")
+    w.add("shank", (-11.6, e + 0.2, -st, -6.0, e + 2.8, st), mat=mat["head"], tag="head")
+    lean = ("z", HOE_LEAN, (-11.6, e + 1.5, 0.0))
+    w.add("blade_top", (-12.8, e - 2.4, -bw + 1.2, -11.0, e + 2.8, bw - 1.2), rot=lean, mat=mat["head"],
+          tag="head")
+    w.add("blade", (-12.8, e - 6.4, -bw, -11.0, e - 2.4, bw), rot=lean, mat=low, tag=low_tag)
+    w.add("edge", (-12.5, e - 7.6, -bw + 0.3, -11.3, e - 6.4, bw - 0.3), rot=lean, mat=mat["bit"], tag="bit")
+    _both_spine(w, (-11.6, e + 0.9, st - 0.2, -2.5, e + 2.3, nt + 0.45), mat["head"])
+    _crest_shards(w, s, mat, top, ((-15.6, e - 2.5), (-6.5, e - 13.0), (7.5, e + 4.0)))
+    _paint(b, s, mat)
+    return b
+
+
+# a hoe row is the pickaxe row of its tier (Farming's materials and CustomModelData from FarmingItems.hoe and
+# CustomItem.createSimpleHoe; the names the live pack maps them to)
+HOES = {
+    "simple_hoe": dict(TIERS["simple_pickaxe"], material="wooden_hoe", cmd=1005),
+    "farming_hoe": dict(TIERS["mining_pickaxe"], material="wooden_hoe", cmd=2805),
+    "farming_hoe_2": dict(TIERS["mining_pickaxe_2"], material="iron_hoe", cmd=2810),
+    "farming_hoe_3": dict(TIERS["mining_pickaxe_3"], material="diamond_hoe", cmd=2815),
+    "farming_hoe_4": dict(TIERS["mining_pickaxe_4"], material="netherite_hoe", cmd=2820),
+    "farming_hoe_5": dict(TIERS["mining_pickaxe_5"], material="netherite_hoe", cmd=2825),
+}
+TIERS.update(HOES)
+MAKERS.update({tier: hoe for tier in HOES})
+FAMILIES["hoe"] = hoe
 
 
 # ====================================================================================================== rods

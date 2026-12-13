@@ -3,13 +3,15 @@
 State 2026-12-13, branch `claude/tool3d`, all in `BossEngine/tools/bossforge/tools3d.py`. Built: the pickaxe
 line (seven tiers), the sword line (six: `simple_sword`, `combat_sword`..`_5`; CMDs 1004, 1014, 2121, 2141,
 2161, 2181), the axe line (six: `simple_axe` wooden_axe 1003, `foraging_axe`..`_5` = wooden/iron/diamond/netherite/
-netherite axe 3105, 3110, 3115, 3120, 3125) and the fishing rods (five, keyed by the live model names
-`fishing_rod_t1`..`t5` = `fishing_rod`..`fishing_rod_5`, all fishing_rod 2905..2925). CMDs read from
-`CustomItem.java`, `ForagingItems.java`, `FishingItems.java`; model names from the October pack. Previews in
+netherite axe 3105, 3110, 3115, 3120, 3125), the hoe line (six: `simple_hoe` wooden_hoe 1005, `farming_hoe`..`_5`
+= wooden/iron/diamond/netherite/netherite hoe 2805, 2810, 2815, 2820, 2825) and the fishing rods (five, keyed by
+the live model names `fishing_rod_t1`..`t5` = `fishing_rod`..`fishing_rod_5`, all fishing_rod 2905..2925). CMDs
+read from `CustomItem.java`, `ForagingItems.java`, `FarmingItems.java`, `FishingItems.java`; model names from the
+October pack. Previews in
 `docs/items/shots/`: `tool3d_set.png` (every family under every tier, upright and in a 48 px slot), one
 `tool3d_<family>_tiers.png` each, `tool3d_master_iron.png`, `tool3d_sword_iron.png`, `tool3d_axe_iron.png`,
-`tool3d_rod_iron.png`. **`sword()` and `axe()` are the worked examples: read them first.** **Nothing was seen in a
-client**; the pictures are the tool's own renders.
+`tool3d_hoe_iron.png`, `tool3d_rod_iron.png`. **`sword()`, `axe()` and `hoe()` are the worked examples: read them
+first.** **Nothing was seen in a client**; the pictures are the tool's own renders.
 
 ## Run
 
@@ -19,7 +21,7 @@ client**; the pictures are the tool's own renders.
     python tools3d.py write                    # models, atlases, redirects (an atlas whose texels did not
                                                # change keeps its file, whatever Pillow packs it into)
 
-## Add a family (hoe, gaff; sword and axe are done this way)
+## Add a family (gaff, hammer; sword, axe and hoe are done this way)
 
 1. **Rows**: add the ids to `TIERS`. Take the colours of the matching pickaxe tier so a tier reads the same
    across families: `"combat_sword_2": dict(TIERS["mining_pickaxe_2"], material=..., cmd=...)`. Material and
@@ -39,10 +41,14 @@ client**; the pictures are the tool's own renders.
 
 - **Sword** (built): blade up; edge, flank and a raised ridge (tag `spine`, carries the inlay upright), a
   point turned by 45 degrees. `display()` works as is; the slot fit is automatic.
-- **Axe** (built), **hoe**: one-sided head; the cutting side looks to **-x**, so it faces forward in the hand and
-  up-left in the slot like the vanilla sprites. `_haft()` is the pickaxe's haft block; the axe's eye, collar,
-  langets, cheek and gem are the pickaxe's, its head is a neck, a bearded blade (a cut crystal on diamond and
-  Mythic: the whole blade), an edge bowed out in three steps and a spine along the neck.
+- **Axe** (built), **hoe** (built): one-sided head; the cutting side looks to **-x**, so it faces forward in the
+  hand and up-left in the slot like the vanilla sprites. `_haft()` is the pickaxe's haft block, `_eye()` the eye
+  with strap, poll and the tier's fixing (cord or collar, langets, cheeks, gem), `_crest_shards()` the marks over
+  it; both families share them. The axe's head is a neck, a bearded blade (a cut crystal on diamond and Mythic:
+  the whole blade), an edge bowed out in three steps and a spine along the neck. The hoe's is a neck and shank
+  to -x with the spine, then a blade that turns down and leans back toward the haft (`HOE_LEAN`), wide along z
+  and thin along x, its lower half in the tier's second material, the edge lit: side on (a slot) it is the
+  game's hooked hoe, in the hand the face of the blade shows.
 - **Fishing rod** (built): `rod_display()` holds it in the game's `handheld_rod` pose (turned the other way
   round than a sword) with the fist on the sprite's grip and the tip-top **where the game starts the fishing
   line** (`FishingHookRenderer`: a fixed spot of the screen in the first person, the sprite's tip in the third),
@@ -62,15 +68,16 @@ client**; the pictures are the tool's own renders.
 - CIT Resewn / OptiFine: the October pack names none of these lines in `cit/aetherion_items/`, but it has
   `tool_tide_latch.properties` (fishing_rod named "*Tide Latch*") and `tool_bounty_hoe.properties` (iron_hoe
   "*Bounty Hoe*"); they only matter if those two get models, then they go into `DROP` (catch-sphere way). The
-  live zip may differ: check its two `cit/aetherion_items/` folders for any rule naming a pickaxe, sword, axe or
-  rod before the first build.
+  live zip may differ: check its two `cit/aetherion_items/` folders for any rule naming a pickaxe, sword, axe,
+  hoe or rod before the first build.
 - The live zip itself: model names and the material files were taken from the October snapshot (handoff section
   2 way). If the live `fishing_rod` file maps the codes to other names or has `cast` rows of its own, the
   redirects must follow it. A build of `build_served_pack.py` on the October zip (stand-in) resolves every code
-  of the four lines to its model here, the hook (9007) to its own.
+  of the five lines to its model here, the hook (9007) to its own.
 - Left hand uses the game's mirror of the right-hand pose, like the boss weapons.
 
 Not built: `compressed_stone_pickaxe`, `compacted_iron_pickaxe`, `compacted_diamond_pickaxe` (rows only, they can
 reuse `pickaxe`), `compacted_cobble_hammer` (needs its own head), the blueprint tools `canopy_cleaver` (iron_axe
-3112), `tide_latch` (fishing_rod 3142), `bounty_hoe` (iron_hoe 3122), the gaffs, and the Wooden Rod wand (2601),
-which the live pack shows as `fishing_rod_t1`, so it takes the Nibble Rod's model.
+3112), `tide_latch` (fishing_rod 3142), `bounty_hoe` (iron_hoe 3122), the other items on hoe materials (gaffs
+1022..1024, `obsidian_maul` 2606, `compacted_emerald_scythe` 2714, `resonance_scythe` 3303), and the Wooden Rod
+wand (2601), which the live pack shows as `fishing_rod_t1`, so it takes the Nibble Rod's model.
