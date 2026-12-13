@@ -348,6 +348,17 @@ public final class JournalPage {
     private static final int HOME_TEXT_MAX = 128;
     private static final int HOME_CAPTION_X = 30;
     private static final int HOME_TEXT_DROP = 4;
+    /**
+     * A bookmark's name stands left of its tail, outside the sheet, ending here (2026-12-13, Robb: the hover text of
+     * the categories belongs on the left; the client places an item tooltip itself, so the names are written beside
+     * the bookmarks instead). Colours: the open chapter gold, the others cream, the one not written yet dim. None
+     * of their reds is one of the shader's marker reds (journal-art.json).
+     */
+    private static final int HOME_LABEL_END = -25;
+    private static final int HOME_LABEL_MAX = 60;
+    private static final int HOME_LABEL_ACTIVE = 0xF2CF6B;
+    private static final int HOME_LABEL_OPEN = 0xFFF4DC;
+    private static final int HOME_LABEL_NEXT = 0x9F9684;
     /** Window rows (0..5 the chest, 6..8 the inventory rows, 9 the hotbar) of the upper and the lower group's lines. */
     private static final int[][] HOME_ROWS = {{1, 2, 3, 4, 5}, {6, 7, 8, 9}};
     private static final int[] HOME_CAPTION_TOPS = {24, 127};
@@ -420,6 +431,16 @@ public final class JournalPage {
      */
     public static Component home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs, int strong,
                                  int called, String upper, String lower, List<Line> lines) {
+        return home(theme, label, tabs, null, strong, called, upper, lower, lines);
+    }
+
+    /**
+     * {@link #home(ChromePage.Theme, String, Map, int, int, String, String, List)} with the bookmarks' names:
+     * {@code names} gives each chapter's name in the reader's language, written left of its bookmark.
+     */
+    public static Component home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs,
+                                 Map<Chapter, String> names, int strong, int called, String upper, String lower,
+                                 List<Line> lines) {
         Map<Chapter, Look> looks = new java.util.EnumMap<>(Chapter.class);
         if (tabs != null) {
             tabs.forEach((chapter, look) -> {
@@ -436,15 +457,23 @@ public final class JournalPage {
                 }
             }
         }
+        Map<Chapter, String> named = new java.util.EnumMap<>(Chapter.class);
+        if (names != null) {
+            names.forEach((chapter, name) -> {
+                if (chapter != null && name != null && !name.isBlank() && looks.containsKey(chapter)) {
+                    named.put(chapter, name);
+                }
+            });
+        }
         return new Home(theme == null ? ChromePage.Theme.AETHER : theme, label == null ? "" : label,
-                java.util.Collections.unmodifiableMap(looks), strong >= 1 && strong <= 9 ? strong : -1, called,
+                java.util.Collections.unmodifiableMap(looks), java.util.Collections.unmodifiableMap(named), strong >= 1 && strong <= 9 ? strong : -1, called,
                 upper == null ? "" : upper, lower == null ? "" : lower, List.copyOf(written))
                 .draw(PageMotion.Brush.still(), null);
     }
 
     /** The home page as data ({@link PageMeta}): what {@link #home} draws. */
-    record Home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs, int strong, int called, String upper,
-                String lower, List<Line> lines) implements PageMeta.Page {
+    record Home(ChromePage.Theme theme, String label, Map<Chapter, Look> tabs, Map<Chapter, String> names, int strong,
+                int called, String upper, String lower, List<Line> lines) implements PageMeta.Page {
 
         /** The chapter whose bookmark is lit, or null. */
         Chapter chapter() {
@@ -515,6 +544,26 @@ public final class JournalPage {
                     run.glyph(HOME_TAB_X, HOME_TAB + 4 * tab.getKey().ordinal() + tab.getValue().ordinal(),
                             HOME_TAB_ADVANCE, colour);
                 }
+            }
+            for (Map.Entry<Chapter, Look> tab : tabs.entrySet()) {
+                String name = names.get(tab.getKey());
+                if (name == null) {
+                    continue;
+                }
+                String text = fit(name, HOME_LABEL_MAX);
+                int width = TextWidth.legacy(text);
+                if (text.isEmpty() || width == TextWidth.UNKNOWN) {
+                    continue;
+                }
+                int place = place(tab.getKey());
+                int top = homeTop(place == 6 ? 9 : place) + HOME_TEXT_DROP;
+                int rgb = switch (tab.getValue()) {
+                    case ACTIVE -> HOME_LABEL_ACTIVE;
+                    case NEXT -> HOME_LABEL_NEXT;
+                    default -> HOME_LABEL_OPEN;
+                };
+                run.words(HOME_LABEL_END - width, text, width, brush.ink(rgb, "n:" + top + ':' + rgb + ':' + text),
+                        homeFont(top));
             }
             if (strong >= 0) {
                 TextColor wash = brush.art("w:" + strong);
