@@ -61,7 +61,7 @@ Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, 
 **mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
 **mmo-m** (Titan mine test server, world `jawcamp`), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
-Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is open to players yet.
+Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
 ## Where the truth lives
 
@@ -5658,3 +5658,18 @@ Start log mmo-r: layout skywater-1, 13 waters with a level, 11 gates, 24 shoal s
 slime with the farmisle graft; it was refilled (10 blocks) in the same round. mmo-c (world `aetherion_exile`) has
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
+
+## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430 merged, NOT live)
+
+Robb's ask: take out old junk, no gameplay or mechanics change. Four PRs, each with green CI and a behaviour-neutral
+proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
+- #425: 72 junk files (6.7 MB) out, entry docs fixed (the repo is public), `.gitattributes` keeps Core's font table
+  binary, CI runs every reactor test (270) and compiles the UI probe. Jars unchanged.
+- #428: 1,307 unreachable declarations (9,867 lines) out, list in `docs/cleanup-2026-12/deleted-declarations.tsv`.
+  Core API methods are gone with them.
+- #429: the old copy-model `LoadoutGUI` and dead migration branches in Hub and Guilds (700 lines).
+- #430: helpers copied inside one plugin now exist once (BossHits, ItemManager stats, AetherMobs item key, Foraging
+  HOLD map, Items `DisplayFx`, Farming `PropPieces`, Items `MillstonePieces`).
+- **Live:** one round that deploys ALL plugin jars built from the same main to every server that loads them, then
+  restarts right away (old and new jars mixed could hit `NoSuchMethodError`). `jar-surface-diff` must show exactly the
+  22 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.

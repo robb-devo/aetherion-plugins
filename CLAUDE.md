@@ -1,7 +1,8 @@
 # Aetherion plugins — start here
 
 - Current state (modules, live builds, content, where code lives): `docs/PROJECT_STATE.md`
-- Code health and cleanup plan (what to fix under the hood, in which order): `docs/CODE_AUDIT_2026-11-10.md`
+- Code health, the 2026-12 cleanup and the decisions still open: `docs/CODE_AUDIT_2026-12-12.md` (the 2026-11-10 audit
+  is history)
 - Older beta work list: `docs/BETA_AUDIT_2026-10-19.md`
 - Build and test: `README.md`, section "Build".
 - This repo is **public**. Ops, hosting and access details are private: `aetherion-ops/docs/` on Robb's PC. Never
