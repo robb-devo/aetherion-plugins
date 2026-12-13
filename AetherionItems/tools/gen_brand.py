@@ -13,7 +13,7 @@ variable for previews) says which one the tab list and the other places use:
   c  Carved: LULLVANE in chunky stone block letters with a brass inlay, extruded; the classic server-title make.
 
 BRAND picks the wordmark, ICON the icon (the server list, the hub emblem, the client mod), so the two may mix; the
-default is Claude's recommendation (a + b) until Robb has chosen. wordmark(d) is 1 texel per GUI pixel; callers
+default is Robb's choice of 2026-12-13: a, the pixel title, and its L as the icon. wordmark(d) is 1 texel per GUI pixel; callers
 scale it by whole numbers only.
 """
 import os
@@ -29,7 +29,7 @@ from gen_gui_chrome import FONT as F57  # noqa: E402
 
 BRAND = os.environ.get('LV_BRAND', 'a')
 # the icon (server list, hub emblem, mod icon) may come from another direction than the wordmark
-ICON = os.environ.get('LV_ICON', 'b')
+ICON = os.environ.get('LV_ICON', 'a')
 
 # ----------------------------------------------------------------------------- letters ('#' = the letter)
 

@@ -5,7 +5,7 @@
 
 Writes assets/aetherion/font/hub.json and assets/aetherion/textures/font/hub/*.png under AetherionItems/resourcepack.
 The emblem is a 64 px image; without the argument it is the network's icon from gen_brand.py (since 2026-12-13 the
-hand-set pixel vane, before that an AI-made L with a dragon), the same picture as the proxy's server-icon.png. The station icons reuse the menu icons (item/gui/*.png, gen_gui_icons.py)
+hand-set pixel L of the pixel title, before that an AI-made L with a dragon), the same picture as the proxy's server-icon.png. The station icons reuse the menu icons (item/gui/*.png, gen_gui_icons.py)
 so the hub reads like the menus; only the Discord bubble is drawn here. Codepoints are mirrored in
 de.aetherion.pit.hub.HubGlyphs.
 """
