@@ -14,18 +14,15 @@ import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.world.ChunkLoadEvent;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
@@ -33,16 +30,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Display-entity set pieces on Mining Eldervale. Nothing here is a block, so a paste, a reset or a
  * WorldGuard rule can never eat them. They are rebuilt when their chunk loads.
  * <ul>
- *   <li><b>The Deep Forge</b> at the bottom of the North Pit: a molten crucible that breathes, a
- *       leather bellows that pumps, a six-block chimney that smokes, a quench trough, a rack of
- *       picks from iron to netherite, and a banner. It roars when anyone forges a Mark here or
- *       upgrades a blueprint at the anvil up top. Scenery since Brann moved up (2026-12-04).</li>
+ *   <li><b>The Deep Forge</b> (piece {@code DEEP_FORGE}) at the bottom of the North Pit is retired (2026-12-04) and
+ *       never built. Its config line and the piece name of the dev command stay.</li>
  *   <li><b>Brann's anvil</b> (piece {@code FORGEHAND}, the Forgehand stood here before): four braziers round the
  *       anvil (the drop hammer over it is Items' {@code BlueprintForgeStation}).
  *       They flare for the whole length of a blueprint ritual.</li>
@@ -74,15 +68,12 @@ public final class MineProps implements Listener {
     private final MineIsle isle;
     private final NamespacedKey propKey;
     private final Map<Piece, List<UUID>> live = new EnumMap<>(Piece.class);
-    private BlockDisplay bellows;
-    private BlockDisplay molten;
     private BlockDisplay houseBellows;
     private BlockDisplay houseCoals;
     private boolean houseBreath;
     private TextDisplay records;
     private final List<BlockDisplay> braziers = new ArrayList<>();
     private BukkitTask task;
-    private boolean breathIn;
     private int roarUntil;
     private int ritualUntil;
     private Location ritualAt;
@@ -171,7 +162,6 @@ public final class MineProps implements Listener {
         }
         List<UUID> ids = new ArrayList<>();
         switch (piece) {
-            case DEEP_FORGE -> buildDeepForge(at, ids);
             case FORGEHAND -> buildForgehand(at, ids);
             case FORGE_HOUSE -> buildForgeHouse(at, ids);
             case RECORDS -> buildRecords(at, ids);
@@ -190,10 +180,7 @@ public final class MineProps implements Listener {
                 entity.remove();
             }
         }
-        if (piece == Piece.DEEP_FORGE) {
-            bellows = null;
-            molten = null;
-        } else if (piece == Piece.FORGEHAND) {
+        if (piece == Piece.FORGEHAND) {
             braziers.clear();
         } else if (piece == Piece.FORGE_HOUSE) {
             houseBellows = null;
@@ -201,62 +188,6 @@ public final class MineProps implements Listener {
         } else if (piece == Piece.RECORDS) {
             records = null;
         }
-    }
-
-    private void buildDeepForge(Location base, List<UUID> ids) {
-        World world = base.getWorld();
-        // Crucible: a squat cauldron with a molten top that pulses.
-        block(ids, world, base.clone().add(2.2, 1.0, -3.8), Material.CAULDRON.createBlockData(), 1.25f, 1.1f, 1.25f, false, null);
-        molten = block(ids, world, base.clone().add(2.32, 1.85, -3.68), Material.MAGMA_BLOCK.createBlockData(), 1.0f, 0.12f, 1.0f,
-                true, Color.fromRGB(255, 120, 20));
-        // Bellows: plates and a leather body that breathes.
-        block(ids, world, base.clone().add(3.2, 1.05, -1.6), Material.DARK_OAK_PLANKS.createBlockData(), 0.9f, 0.1f, 1.4f, false, null);
-        bellows = block(ids, world, base.clone().add(3.25, 1.15, -1.55), Material.BROWN_WOOL.createBlockData(), 0.8f, 0.45f, 1.3f, false, null);
-        block(ids, world, base.clone().add(3.2, 1.62, -1.6), Material.DARK_OAK_PLANKS.createBlockData(), 0.9f, 0.1f, 1.4f, false, null);
-        block(ids, world, base.clone().add(2.65, 1.3, -1.0), Material.IRON_BARS.createBlockData(), 0.6f, 0.2f, 0.2f, false, null);
-        // Chimney: six blocks of dark stone rising out of the hut roof.
-        for (int i = 0; i < 6; i++) {
-            block(ids, world, base.clone().add(-0.4, 4.0 + i, -0.4), Material.POLISHED_DEEPSLATE.createBlockData(), 0.8f, 1.0f, 0.8f, false, null);
-        }
-        block(ids, world, base.clone().add(-0.55, 10.0, -0.55), Material.DEEPSLATE_TILE_SLAB.createBlockData(), 1.1f, 0.5f, 1.1f, false, null);
-        // Quench trough.
-        block(ids, world, base.clone().add(-0.5, 1.0, -4.4), Material.SPRUCE_PLANKS.createBlockData(), 1.8f, 0.55f, 0.8f, false, null);
-        block(ids, world, base.clone().add(-0.4, 1.35, -4.3), Material.LIGHT_BLUE_STAINED_GLASS.createBlockData(), 1.6f, 0.15f, 0.6f,
-                false, null);
-        // Pick rack on the hut wall: iron → netherite.
-        Material[] picks = {Material.IRON_PICKAXE, Material.GOLDEN_PICKAXE, Material.DIAMOND_PICKAXE, Material.NETHERITE_PICKAXE};
-        for (int i = 0; i < picks.length; i++) {
-            Location spot = base.clone().add(-3.35, 2.3, -1.4 + i * 0.75);
-            ItemStack stack = new ItemStack(picks[i]);
-            ItemDisplay display = world.spawn(spot, ItemDisplay.class, spawned -> {
-                spawned.setItemStack(stack);
-                spawned.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
-                spawned.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateY((float) Math.toRadians(90)),
-                        new Vector3f(0.7f, 0.7f, 0.7f), new Quaternionf()));
-                tag(spawned);
-            });
-            ids.add(display.getUniqueId());
-        }
-        // Ingot stack on a barrel.
-        Material[] ingots = {Material.GOLD_BLOCK, Material.IRON_BLOCK, Material.COPPER_BLOCK};
-        for (int i = 0; i < ingots.length; i++) {
-            block(ids, world, base.clone().add(-5.3 + 0.05 * i, 3.0 + 0.16 * i, -1.8 + 0.08 * i), ingots[i].createBlockData(),
-                    0.45f, 0.14f, 0.22f, false, null);
-        }
-        // Banner plate.
-        TextDisplay plate = world.spawn(base.clone().add(0.0, 5.0, -3.2), TextDisplay.class, text -> {
-            // the old fires keep burning as scenery; Brann works the one forge up top since 2026-12-04
-            text.text(MineText.legacy("§6§l⚒ THE DEEP FORGE ⚒\n§7The old fires of the North Pit\n§8Brann forges up top now"));
-            text.setBillboard(Display.Billboard.FIXED);
-            text.setRotation(base.getYaw(), 0.0f);
-            text.setAlignment(TextDisplay.TextAlignment.CENTER);
-            text.setShadowed(true);
-            text.setDefaultBackground(false);
-            text.setBackgroundColor(Color.fromARGB(120, 20, 10, 5));
-            text.setViewRange(0.6f);
-            tag(text);
-        });
-        ids.add(plate.getUniqueId());
     }
 
     private void buildForgehand(Location anvil, List<UUID> ids) {
@@ -466,34 +397,7 @@ public final class MineProps implements Listener {
             }
         }
         int now = Bukkit.getCurrentTick();
-        Location forge = live.containsKey(Piece.DEEP_FORGE) ? anchor(Piece.DEEP_FORGE) : null;
         boolean roaring = now < roarUntil;
-        if (forge != null && forge.getWorld() != null && watched(forge)) {
-            World world = forge.getWorld();
-            breathIn = !breathIn;
-            if (bellows != null && bellows.isValid()) {
-                bellows.setInterpolationDelay(0);
-                bellows.setInterpolationDuration(roaring ? 5 : 10);
-                bellows.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(),
-                        new Vector3f(0.8f, breathIn ? 0.45f : 0.2f, 1.3f), new AxisAngle4f()));
-                if (!breathIn) {
-                    world.spawnParticle(Particle.SMOKE, forge.clone().add(2.7, 1.35, -0.9), 3, 0.05, 0.05, 0.05, 0.02);
-                }
-            }
-            if (molten != null && molten.isValid()) {
-                molten.setGlowColorOverride(breathIn ? Color.fromRGB(255, 150, 30) : Color.fromRGB(230, 70, 10));
-            }
-            Location crucible = forge.clone().add(2.8, 2.0, -3.2);
-            world.spawnParticle(Particle.SMALL_FLAME, crucible, roaring ? 8 : 1, 0.25, 0.05, 0.25, 0.005);
-            if (ThreadLocalRandom.current().nextInt(roaring ? 2 : 6) == 0) {
-                world.spawnParticle(Particle.LAVA, crucible, 1, 0.2, 0.05, 0.2, 0.0);
-            }
-            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, forge.clone().add(0.0, 10.7, 0.0), roaring ? 4 : 1, 0.12, 0.2, 0.12, 0.02);
-            world.spawnParticle(Particle.DRIPPING_WATER, forge.clone().add(0.4, 1.6, -4.0), 1, 0.4, 0.0, 0.1, 0.0);
-            if (roaring && now % 20 < 10) {
-                world.playSound(crucible, Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 1.0f, 0.7f);
-            }
-        }
         Location house = live.containsKey(Piece.FORGE_HOUSE) ? anchor(Piece.FORGE_HOUSE) : null;
         if (house != null && house.getWorld() != null && watched(house)) {
             World world = house.getWorld();

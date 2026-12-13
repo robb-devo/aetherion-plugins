@@ -36,7 +36,7 @@ network:
   # main / dungeon: extra labels; the built-in list (all Hub warps, /harbor, /hafen …) always counts.
   routed-commands:
     everywhere: true
-    on: [mmo-c, mmo-i]
+    "on": [mmo-c, mmo-i]
     main: []
     dungeon: []
     # One economy: Bazaar / Auction House live on mmo-r only (one market.yml). These cross even though Items

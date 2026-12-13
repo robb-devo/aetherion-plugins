@@ -1,6 +1,7 @@
 package de.aetherion.items.codex;
 
 import de.aetherion.items.util.GuiItems;
+import de.aetherion.items.util.ManagerNav;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -18,7 +19,7 @@ import java.util.List;
 public final class DungeonJournalGUI {
 
     public static final String TITLE = "§8Boss Journal";
-    public static final int BACK_SLOT = CodexGui.BACK_SLOT;
+    public static final int BACK_SLOT = ManagerNav.SLOT;
 
     private static final int ALL_SLOT = 11;
     private static final int WORLD_SLOT = 13;
