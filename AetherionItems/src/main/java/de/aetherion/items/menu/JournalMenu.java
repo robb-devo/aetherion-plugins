@@ -506,9 +506,14 @@ public final class JournalMenu {
             }
         }
         String[] groups = groups(chapter, german);
+        Map<Chapter, String> names = new java.util.EnumMap<>(Chapter.class);
+        for (Chapter each : ribbons.keySet()) {
+            names.put(each, german ? JournalDe.t(name(each)) : name(each));
+        }
         Inventory inventory = Bukkit.createInventory(holder, 54,
                 JournalPage.home(theme(chapter), "Journal · " + (german ? JournalDe.t(name(chapter)) : name(chapter)),
-                        ribbons, strong, called, filled[0] ? groups[0] : null, filled[1] ? groups[1] : null, lines));
+                        ribbons, names, strong, called, filled[0] ? groups[0] : null, filled[1] ? groups[1] : null,
+                        lines));
         // the whole window is the page: the chest's 54 slots and, under them, the 36 the player's inventory shows in
         ItemStack[] slots = new ItemStack[JournalPage.HOME_SLOTS];
         ItemStack spacer = GuiIcons.spacer();
@@ -608,9 +613,10 @@ public final class JournalMenu {
                 holder.actions.put(slot, () -> locked(read.player, tile == null ? null : read.hint(tile)));
                 continue;
             }
-            lore.addAll(wrap(blurb(chapter), "§7"));
+            // Short on purpose: the client puts an item tooltip right of the cursor, over the open page, and the
+            // server cannot move it. The chapter's name stands left of its bookmark (JournalPage.home); the tooltip
+            // only says what a click does (2026-12-13, Robb).
             if (ribbon.getValue() != Look.ACTIVE) {
-                lore.add("");
                 lore.add("§eClick to open");
             }
             slots[slot] = carrier(title, lore);

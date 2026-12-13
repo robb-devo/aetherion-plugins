@@ -448,6 +448,8 @@ HOME_CAPTION_X = 30
 HOME_GROUP_ROWS = ((1, 2, 3, 4, 5), (6, 7, 8, 9))   # where a group's lines stand; row 9 is the page's foot
 HOME_CAPTION_TOPS = (24, 127)        # a group's heading: over row 1, and in the band between the chest and the rows
 HOME_TEXT_DROP = 4                   # a line's words: this far under its slot's top
+# A bookmark's name stands left of its tail (JournalPage HOME_LABEL_*), at its slot's top + HOME_TEXT_DROP: the
+# fonts of the rows no line stands on (row 0, Today's) are made too.
 
 
 def home_slot_y(r):
@@ -462,6 +464,8 @@ def home_slot_y(r):
 def home_text_tops():
     """Every GUI y a line of words starts at on the home page: font aetherion:jrn_y<top> for each."""
     tops = set(HOME_CAPTION_TOPS)
+    for r in HOME_TAB_ROWS.values():
+        tops.add(home_slot_y(r) + HOME_TEXT_DROP)
     for group in HOME_GROUP_ROWS:
         for r in group:
             tops.add(home_slot_y(r) + HOME_TEXT_DROP)

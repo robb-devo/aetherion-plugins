@@ -21,6 +21,12 @@ trees are not touched.
 
 ## The book
 
+**The bookmarks' names stand on the left (2026-12-13, Robb: the category text belongs left, not over the page).** A
+bookmark's tooltip is a vanilla item tooltip: the client puts it right of the cursor, over the open page, and the
+server cannot move it (and gets no hover). So each bookmark's name is written in our own font left of its tail, outside
+the sheet (`JournalPage.HOME_LABEL_*`, gold for the open chapter, cream, dim for the one not written yet), and the
+tooltip is only "Click to open". Works without any client mod. Row 0 (Today) needed its own font `jrn_y22`.
+
 **The home is one main page (2026-12-12, Robb: "home as one main page with the bookmarks at the far left").** One
 sheet over the whole window (the chest's six rows, the inventory's three and the hotbar; `InventoryVeil` hides the
 player's items): the seven bookmarks hang down the far left edge, one per slot row (Settings alone at the foot), the
