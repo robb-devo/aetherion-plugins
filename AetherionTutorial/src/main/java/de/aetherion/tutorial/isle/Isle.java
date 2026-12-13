@@ -91,6 +91,13 @@ public final class Isle {
         } catch (IOException | RuntimeException ex) {
             plugin.getLogger().warning("Could not read the graveyard's marks: " + ex);
         }
+        try (java.io.InputStream in = plugin.getResource("isle/links.json")) {
+            if (in != null && marks.adoptLinks(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+                plugin.getLogger().info("[Morningbell] the ways that join the trail (the harbour road) come from the plugin.");
+            }
+        } catch (IOException | RuntimeException ex) {
+            plugin.getLogger().warning("Could not read the trail's links: " + ex);
+        }
         Isle isle = new Isle(plugin, world, marks);
         isle.start();
         return isle;

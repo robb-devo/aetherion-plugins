@@ -122,59 +122,67 @@ final class Guide {
     // ------------------------------------------------------------------ the way
 
     /**
-     * The way-finder's arrows on the ground, from where the player stands along the lesson way towards
+     * The way-finder's arrows on the ground, from where the player stands along the island's ways towards
      * {@code target} (only this player sees them): the same painted chevrons that lead along the mainland's
      * harbour. Nobody has to read anything to find the next teacher.
+     *
+     * <p>The way is the shortest one over the trail and its links ({@link Way}). It is worked out once and kept while
+     * the player walks it, so the arrows keep their places; it is worked out anew for a new goal, or when the player
+     * has left it.
      *
      * @return where the bar's arrow should point: the next bend of the way, or the target itself when it is close
      *         or the player has left the way
      */
     static Location lead(Plugin plugin, Player player, Session session, de.aetherion.tutorial.Marks marks, Location target,
                          long tick) {
-        List<double[]> trail = marks.trail();
-        if (target == null || target.getWorld() != player.getWorld() || trail.size() < 2) {
-            GroundArrows.clear(player);
+        if (target == null || target.getWorld() != player.getWorld() || marks.trail().size() < 2) {
+            dropRoute(player, session);
             return target;
         }
         Location at = player.getLocation();
         double toTarget = Math.hypot(at.getX() - target.getX(), at.getZ() - target.getZ());
         if (toTarget < 7.0) {
-            GroundArrows.clear(player);
+            dropRoute(player, session);
             return target;
         }
-        int goal = nearest(trail, target.getX(), target.getZ(), -1, 0.0);
-        // where on the way the player is: of all points about as near as the nearest, the one furthest along
-        int here = nearest(trail, at.getX(), at.getZ(), goal, 4.0);
-        double astray = Math.hypot(trail.get(here)[0] - at.getX(), trail.get(here)[1] - at.getZ());
-        if (here == goal) {
-            GroundArrows.clear(player);
-            return target;
+        Way way = Way.of(marks);
+        int goal = way.nearest(target.getX(), target.getZ());
+        int here = way.nearest(at.getX(), at.getZ());
+        double[] near = way.point(here);
+        if (Math.hypot(near[0] - at.getX(), near[1] - at.getZ()) > 24.0) {
+            // far off the way: no arrows where nobody walks; the bar's arrow and the pillar bring them back
+            dropRoute(player, session);
+            return new Location(player.getWorld(), near[0], at.getY(), near[1]);
         }
-        boolean forward = goal > here;
-        // the whole way to the goal in walking order, so the arrows keep their places while the player walks
-        List<double[]> route = new ArrayList<>();
-        int hereOnRoute;
-        if (forward) {
-            for (int i = 0; i <= goal; i++) {
-                route.add(trail.get(i));
+        boolean keep = session.route != null && session.routeGoal == goal && onRoute(session.routeNodes, here);
+        if (!keep) {
+            int[] nodes = here == goal ? null : way.path(here, goal);
+            if (nodes == null || nodes.length < 2) {
+                dropRoute(player, session);
+                return target;
             }
-            hereOnRoute = here;
-        } else {
-            for (int i = trail.size() - 1; i >= goal; i--) {
-                route.add(trail.get(i));
+            List<double[]> route = new ArrayList<>(nodes.length);
+            for (int node : nodes) {
+                route.add(way.point(node));
             }
-            hereOnRoute = trail.size() - 1 - here;
+            session.route = route;
+            session.routeNodes = nodes;
+            session.routeGoal = goal;
+            session.routeKey = "mb:" + goal + ":" + here;
+            session.routeAlong = 0.0;
         }
+        List<double[]> route = session.route;
         double[] cumulative = new double[route.size()];
         for (int i = 1; i < route.size(); i++) {
             cumulative[i] = cumulative[i - 1] + Math.hypot(route.get(i)[0] - route.get(i - 1)[0], route.get(i)[1] - route.get(i - 1)[1]);
         }
-        // 2026-12-03 (Robb: the arrows went about three blocks before he reached them): the trail point found above
-        // may lie up to four blocks ahead (the slack that keeps the way's double passes apart), so the player's own
-        // spot is read off the segments around it: the arrows now go only once the player stands on them
-        double along = cumulative[Math.min(hereOnRoute, route.size() - 1)];
+        // 2026-12-03 (Robb: the arrows went about three blocks before he reached them): the player's own spot is read
+        // off the segments of the way, so an arrow goes only once the player stands on it. Where the way passes a
+        // place twice, the pass nearest to where the player was a beat ago wins.
+        double along = session.routeAlong;
         double bestD = Double.MAX_VALUE;
-        for (int i = Math.max(0, hereOnRoute - 4); i < Math.min(route.size() - 1, hereOnRoute + 4); i++) {
+        double bestAlong = along;
+        for (int i = 0; i < route.size() - 1; i++) {
             double[] a = route.get(i);
             double[] b = route.get(i + 1);
             double dx = b[0] - a[0];
@@ -183,17 +191,21 @@ final class Guide {
             double u = len2 < 1.0e-9 ? 0.0
                     : Math.max(0.0, Math.min(1.0, ((at.getX() - a[0]) * dx + (at.getZ() - a[1]) * dz) / len2));
             double d = Math.hypot(a[0] + dx * u - at.getX(), a[1] + dz * u - at.getZ());
-            if (d < bestD - 0.01) {
-                bestD = d;
-                along = cumulative[i] + u * Math.sqrt(len2);
+            double s = cumulative[i] + u * Math.sqrt(len2);
+            if (d < bestD - 1.0 || (d < bestD + 1.0 && Math.abs(s - along) < Math.abs(bestAlong - along))) {
+                bestD = Math.min(bestD, d);
+                bestAlong = s;
             }
         }
-        if (astray > 24.0) {
-            // far off the way: no arrows where nobody walks; the bar's arrow and the pillar bring them back
-            GroundArrows.clear(player);
-            return new Location(player.getWorld(), trail.get(here)[0], at.getY(), trail.get(here)[1]);
+        along = bestAlong;
+        session.routeAlong = along;
+        double length = cumulative[route.size() - 1];
+        if (length - along < 2.0) {
+            // at the end of the way: the target's own mark takes over
+            dropRoute(player, session);
+            return target;
         }
-        GroundArrows.lead(plugin, player, "mb:" + goal + (forward ? "+" : "-"), route, along, session.arrowPulse++);
+        GroundArrows.lead(plugin, player, session.routeKey, route, along, session.arrowPulse++);
         // the bar's arrow: a point about nine blocks further along the way
         for (int i = 1; i < route.size(); i++) {
             if (cumulative[i] >= along + 9.0) {
@@ -203,31 +215,24 @@ final class Guide {
         return target;
     }
 
-    /**
-     * The trail point nearest to (x, z). With {@code prefer >= 0}: among all points within {@code slack} blocks of
-     * the nearest, the one closest (along the trail) to the point {@code prefer}; the way passes some places twice.
-     */
-    private static int nearest(List<double[]> trail, double x, double z, int prefer, double slack) {
-        int best = 0;
-        double bestD = Double.MAX_VALUE;
-        for (int i = 0; i < trail.size(); i++) {
-            double d = Math.hypot(trail.get(i)[0] - x, trail.get(i)[1] - z);
-            if (d < bestD) {
-                bestD = d;
-                best = i;
+    /** True when {@code node} is one of the way's own points (the player is still on the way that is shown). */
+    private static boolean onRoute(int[] nodes, int node) {
+        if (nodes == null) {
+            return false;
+        }
+        for (int n : nodes) {
+            if (n == node) {
+                return true;
             }
         }
-        if (prefer < 0) {
-            return best;
-        }
-        int pick = best;
-        for (int i = 0; i < trail.size(); i++) {
-            double d = Math.hypot(trail.get(i)[0] - x, trail.get(i)[1] - z);
-            if (d <= bestD + slack && Math.abs(i - prefer) < Math.abs(pick - prefer)) {
-                pick = i;
-            }
-        }
-        return pick;
+        return false;
+    }
+
+    private static void dropRoute(Player player, Session session) {
+        GroundArrows.clear(player);
+        session.route = null;
+        session.routeNodes = null;
+        session.routeGoal = -1;
     }
 
     // ------------------------------------------------------------------ cards

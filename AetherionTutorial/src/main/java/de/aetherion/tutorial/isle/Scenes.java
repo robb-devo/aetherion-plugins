@@ -205,13 +205,7 @@ final class Scenes {
         f.key(landing.getX(), landing.getY() + 1.62, landing.getZ(),
                 landing.getX() + ahead.getX(), landing.getY() + 1.62 + ahead.getY(), landing.getZ() + ahead.getZ());
         int t = f.ticks;
-        // captions are subtitles: they grow with the client's GUI scale, so each stays short enough for any of them
-        f.cue(t * 6 / 100, () -> caption(player, Txt.t(player, "Nobody sails unprepared.",
-                "Niemand segelt unvorbereitet."), 80));
-        f.cue(t * 42 / 100, () -> caption(player, Txt.t(player, "Every newcomer wakes here.",
-                "Jeder Neue wacht hier auf."), 70));
-        f.cue(t * 74 / 100, () -> caption(player, Txt.t(player, "The hour before sunrise.",
-                "Die Stunde vor Sonnenaufgang."), 55));
+        // no words in a film (Robb's rule: no text during cutscenes; the 2026-12-13 review found three captions here)
         f.cue(2, () -> player.playSound(player.getLocation(), Sound.AMBIENT_UNDERWATER_EXIT, SoundCategory.AMBIENT, 0.35f, 0.6f));
         f.cue(t * 14 / 100, () -> player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, 0.25f, 0.7f));
         start(f);
@@ -308,10 +302,8 @@ final class Scenes {
                 player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 0.75f);
             });
         }
-        // one line, held: the three quick ones from Wim and Oda before it read as spam (Robb 2026-12-04: "kurz
-        // nachrichten von npcs ... wie spam und war voll schnell. das brauch es nicht")
+        // no words while the ferry sails: the bells and the sea say it (Robb's rule: no text during cutscenes)
         f.cue(12, () -> player.playSound(player.getLocation(), Sound.ENTITY_BOAT_PADDLE_WATER, SoundCategory.AMBIENT, 0.8f, 0.7f));
-        f.cue(40, () -> caption(player, Txt.t(player, "§eYou are prepared, {player}.", "§eDu bist vorbereitet, {player}."), 80));
         // the mist closes in, one soft fade (it was five whole sheets, each a visible step)
         f.cue(98, () -> {
             if (f.cam != null) {
@@ -707,11 +699,6 @@ final class Scenes {
     private Location at(String mark, double x, double y, double z) {
         Location spot = isle.marks().at(isle.world(), mark);
         return spot != null ? spot : new Location(isle.world(), x, y, z);
-    }
-
-    /** A film's line: the caption low on the screen, in the place banner's hand (Core {@code HudStage}). */
-    private static void caption(Player player, String text, int stayTicks) {
-        de.aetherion.core.api.HudStage.caption(player, text, stayTicks);
     }
 
     // ------------------------------------------------------------------ leaving early

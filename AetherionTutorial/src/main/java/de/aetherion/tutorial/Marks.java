@@ -30,6 +30,8 @@ public final class Marks {
     private final Map<String, JsonObject> extra = new HashMap<>();
     /** The lesson trail from the Landing to the ferry: {x, z} points about two blocks apart (may be empty). */
     private final java.util.List<double[]> trail = new java.util.ArrayList<>();
+    /** Ways that join the trail where it does not run ({x, z} points; their ends meet the trail). */
+    private final java.util.List<java.util.List<double[]>> links = new java.util.ArrayList<>();
     /** Named lines (the quarry's cart track): {x, y, z} points a quarter block apart, in order. */
     private final Map<String, java.util.List<double[]>> lines = new HashMap<>();
 
@@ -48,6 +50,7 @@ public final class Marks {
                 }
             }
         }
+        marks.readLinks(root);
         if (root.has("lines") && root.get("lines").isJsonObject()) {
             for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("lines").entrySet()) {
                 java.util.List<double[]> points = new java.util.ArrayList<>();
@@ -139,6 +142,44 @@ public final class Marks {
         loop.add(trail.get(at));
         trail.addAll(at + 1, loop);
         return true;
+    }
+
+    private void readLinks(JsonObject root) {
+        if (!root.has("links") || !root.get("links").isJsonArray()) {
+            return;
+        }
+        for (JsonElement way : root.getAsJsonArray("links")) {
+            if (!way.isJsonArray()) {
+                continue;
+            }
+            java.util.List<double[]> points = new java.util.ArrayList<>();
+            for (JsonElement point : way.getAsJsonArray()) {
+                if (point.isJsonArray() && point.getAsJsonArray().size() >= 2) {
+                    points.add(new double[] {point.getAsJsonArray().get(0).getAsDouble(),
+                            point.getAsJsonArray().get(1).getAsDouble()});
+                }
+            }
+            if (points.size() >= 2) {
+                links.add(points);
+            }
+        }
+    }
+
+    /**
+     * The links the plugin carries itself ({@code isle/links.json}), for an island built before its isle.json had
+     * them. False (nothing changes) when the island's own file has links already.
+     */
+    public boolean adoptLinks(java.io.Reader json) {
+        if (!links.isEmpty()) {
+            return false;
+        }
+        readLinks(JsonParser.parseReader(json).getAsJsonObject());
+        return !links.isEmpty();
+    }
+
+    /** The ways that join the trail. Not to be changed. */
+    public java.util.List<java.util.List<double[]>> links() {
+        return links;
     }
 
     /** The lesson trail, in walking order. Not to be changed. */

@@ -80,9 +80,11 @@ public final class Director {
     /** The species of the catching lesson: it hops about on the meadow by the fold. */
     private static final String LESSON_PET = "rabbit";
     private static final String[] ARMOUR = {"combat_helmet", "combat_chestplate", "combat_leggings", "combat_boots"};
+    /** Written on every run begun in the lesson order of 2026-12-13 (Morningbell v2). */
+    private static final String ORDER = "order-v2";
     /** Facts of a run that outlive a relog (the booster is handed over once, a card is shown once). */
     private static final java.util.Set<String> PERSISTENT = java.util.Set.of("boosters", "overlook", "skills-card", "sphere-gift",
-            "treat", "sphere-kit", "bundle", "stamina", "first-pet", "boss-coins", "walked-level");
+            "treat", "sphere-kit", "stamina", "first-pet", "boss-coins", "walked-level", ORDER);
 
     private final TutorialPlugin plugin;
     private final Isle isle;
@@ -118,6 +120,10 @@ public final class Director {
             // the ferry cast off but the crossing never happened: Wim is still waiting
             resume = Step.TALK_WIM;
         }
+        if (resume != null && entry.state == TutorialStore.State.IN_PROGRESS && !entry.flags.contains(ORDER)) {
+            // a run begun in the old lesson order (before 2026-12-13) starts over: no migrations before the beta
+            resume = null;
+        }
         if (resume == null || resume == Step.DONE) {
             resume = Step.ARRIVE;
         } else if (resume == Step.BOSS) {
@@ -145,6 +151,8 @@ public final class Director {
             }
         }
         session.seen.addAll(entry.flags);
+        session.seen.add(ORDER);
+        entry.flags.add(ORDER);
         entry.step = resume.name();
         plugin.store().save(id, entry);
 
@@ -256,6 +264,18 @@ public final class Director {
         return s.step.drill() || s.step == Step.FIGHT_RESTLESS || s.sparring || isle.boss().fighting(player);
     }
 
+    /** A lesson runs for this player (not a free visit, not done yet). */
+    public boolean inLesson(Player player) {
+        Session s = of(player);
+        return s != null && !s.free && s.step != Step.DONE;
+    }
+
+    /** In the middle of Grett's lesson (pit, iron, copper): Dobb does not ask this player to push his cart. */
+    boolean quarryBusy(Player player) {
+        Session s = of(player);
+        return s != null && !s.free && s.step.atLeast(Step.TALK_GRETT) && !s.step.after(Step.BREAK_IRON);
+    }
+
     boolean mayChop(Player player) {
         Session s = of(player);
         return s != null && s.step.ordinal() >= Step.FELL_TREE.ordinal();
@@ -277,12 +297,6 @@ public final class Director {
         Cast.Member teacher = s.step.teacher == null ? null : Cast.ALL.get(s.step.teacher);
         return new QuestProgressAccess.JournalQuest("morningbell", "Morningbell", detail, false, true, step,
                 teacher == null ? null : teacher.name(), targetOf(s));
-    }
-
-    /** The Journal's Pets page should call for attention: the lesson asks to send the first pet out. */
-    boolean guidePets(Player player) {
-        Session s = of(player);
-        return s != null && s.step == Step.EQUIP_PET;
     }
 
     /**
@@ -320,10 +334,6 @@ public final class Director {
                     "Ansel: the Oak Booster is in the Recipe Book too. Nine oak logs, one click.",
                     "Ansel: Der Oak Booster steht auch im Rezeptbuch. Neun Eichenstämme, ein Klick."),
                     FIRST_BOOSTER);
-            case CRAFT_SPHERE -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
-                    "Wren: the Recipe Book knows the Catch Sphere. Coal and planks, one click.",
-                    "Wren: Das Rezeptbuch kennt die Catch Sphere. Kohle und Bretter, ein Klick."),
-                    "catch_sphere_common");
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
                     "Hilde: open Skills, click Combat and learn the glowing node on the left.",
                     "Hilde: Öffne Skills, klick Combat an und lerne den leuchtenden Knoten links."), "COMBAT");
@@ -335,13 +345,6 @@ public final class Director {
                     "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Four ears of wheat, one click.",
                     "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Vier Ähren Weizen, ein Klick."),
                     biscuitRecipe());
-            case EQUIP_PET -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
-                    "Wren: open Pets, click your rabbit, then Equip Pet.",
-                    "Wren: Öffne Pets, klick dein Kaninchen an, dann Equip Pet."));
-            case OPEN_LEX -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
-                    "Wren: open Pets, then the Aetherlex in the bottom row. Your rabbit is its first entry.",
-                    "Wren: Öffne Pets, dann das Aetherlex in der untersten Reihe. Dein Kaninchen ist der erste Eintrag."),
-                    "aetherlex");
             default -> null;
         };
     }
@@ -361,9 +364,6 @@ public final class Director {
 
     private Location targetOf(Session s) {
         Step step = s.step;
-        if (step == Step.TRY_IRON && s.a > 0) {
-            return isle.cast().spot(Cast.GRETT);
-        }
         if (step == Step.MINE_COPPER) {
             return copperSpot();
         }
@@ -429,7 +429,7 @@ public final class Director {
             case ARRIVE -> Txt.t(p, "Look around", "Sieh dich um");
             case RING_BELL -> Txt.t(p, "Ring the bell §7(right-click it)", "Läute die Glocke §7(Rechtsklick drauf)");
             case TALK_ODA -> Txt.t(p, "Talk to §eOda", "Sprich mit §eOda");
-            case OPEN_JOURNAL -> Txt.t(p, "Open your §eJournal §7(right-click the book)", "Öffne dein §eJournal §7(Rechtsklick aufs Buch)");
+            case OPEN_JOURNAL -> Txt.t(p, "Open your §eJournal §7(key 9, then right-click)", "Öffne dein §eJournal §7(Taste 9, dann Rechtsklick)");
             case TALK_BURR -> Txt.t(p, "Follow the arrows down to §6Burr", "Folge den Pfeilen hinab zu §6Burr");
             case FELL_TREE -> Txt.t(p, "Fell an oak with the axe §7", "Fälle eine Eiche mit der Axt §7")
                     + Math.min(s.a, LOGS_GOAL) + "§8/§7" + LOGS_GOAL;
@@ -438,9 +438,7 @@ public final class Director {
             case TALK_GRETT -> Txt.t(p, "Take the path to §7Grett's §fquarry", "Nimm den Weg zu §7Gretts §fSteinbruch");
             case MINE -> Txt.t(p, "Mine stone §7", "Brich Stein §7") + Math.min(s.a, STONE_GOAL) + "§8/§7" + STONE_GOAL
                     + Txt.t(p, " §fand coal §7", " §fund Kohle §7") + Math.min(s.b, COAL_GOAL) + "§8/§7" + COAL_GOAL;
-            case TRY_IRON -> s.a > 0
-                    ? Txt.t(p, "Talk to §7Grett", "Sprich mit §7Grett")
-                    : Txt.t(p, "Try the iron vein", "Versuch dich an der Eisenader");
+            case TRY_IRON -> Txt.t(p, "Try the iron vein", "Versuch dich an der Eisenader");
             case CRAFT_MINING_PICK -> Txt.t(p, "Journal: craft a §eMining Pickaxe §7(8 coal)", "Journal: Bau eine §eBergbau-Spitzhacke §7(8 Kohle)");
             case MINE_COPPER -> Txt.t(p, "Mine copper under the crane §7", "Bau Kupfer unterm Kran ab §7")
                     + Math.min(s.a, COPPER_GOAL) + "§8/§7" + COPPER_GOAL;
@@ -451,25 +449,22 @@ public final class Director {
             case TALK_ANSEL -> Txt.t(p, "Carry the stone to §cAnsel's §fforge", "Bring den Stein zu §cAnsels §fSchmiede");
             case CRAFT_ARMOR -> Txt.t(p, "Craft the stone armour §7", "Bau die Steinrüstung §7")
                     + Integer.bitCount(s.a) + "§8/§74";
-            case WEAR_ARMOR -> Txt.t(p, "Put the armour on", "Zieh die Rüstung an");
+            case WEAR_ARMOR -> Txt.t(p, "Put the stone armour on §7(copper plate off)", "Zieh die Steinrüstung an §7(Kupferplatte raus)");
             case TALK_ANSEL_AGAIN -> Txt.t(p, "Talk to §cAnsel", "Sprich mit §cAnsel");
             case CRAFT_BOOSTER -> Txt.t(p, "Craft an §eOak Booster §7(nine oak logs)", "Bau einen §eOak Booster §7(neun Eichenstämme)");
             case SOCKET -> Txt.t(p, "Set the booster into your sword §7(anvil)", "Setz den Booster in dein Schwert §7(Amboss)");
-            case TALK_HOB -> Txt.t(p, "Take the lane west to §2Hob §fon the Downs", "Nimm den Weg nach Westen zu §2Hob §fauf den Downs");
+            case TALK_HOB -> Txt.t(p, "Go to §2Hob §fon the Downs", "Geh zu §2Hob §fauf die Downs");
             case HARVEST -> Txt.t(p, "Cut ripe wheat with the hoe §7", "Schneide reifen Weizen mit der Hacke §7")
                     + Math.min(s.a, WHEAT_GOAL) + "§8/§7" + WHEAT_GOAL;
             case TRADE_HOB -> Txt.t(p, "Bring §2Hob §fthe wheat", "Bring §2Hob §fden Weizen");
             case BAKE_BISCUIT -> Txt.t(p, "Bake a §ePet Biscuit §7(Journal, Recipe Book)", "Back einen §ePet Biscuit §7(Journal, Rezeptbuch)");
-            case TALK_WREN -> Txt.t(p, "Find §dWren §fat her fold above the village", "Geh zu §dWren §fan ihrem Pferch über dem Dorf");
-            case CRAFT_SPHERE -> Txt.t(p, "Craft a §eCatch Sphere §fat Wren's workbench", "Bau an Wrens Werkbank eine §eCatch Sphere");
+            case TALK_WREN -> Txt.t(p, "Go down to §dWren's §ffold", "Geh hinunter zu §dWrens §fPferch");
             case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
-            case EQUIP_PET -> Txt.t(p, "Journal, then §ePets§f: send your rabbit out", "Journal, dann §ePets§f: Schick dein Kaninchen raus");
             case FEED_PET -> hasTreat(p)
                     ? Txt.t(p, "Feed it the §ePet Biscuit §7(right-click)", "Gib ihm den §ePet Biscuit §7(Rechtsklick)")
                     : Txt.t(p, "Bake a §ePet Biscuit §7(4 wheat, Recipe Book)", "Back einen §ePet Biscuit §7(4 Weizen, Rezeptbuch)");
-            case OPEN_LEX -> Txt.t(p, "Journal, then §ePets§f: open the §eAetherlex", "Journal, dann §ePets§f: Öffne das §eAetherlex");
             case TALK_HILDE -> Txt.t(p, "Climb to §aHilde §fat the Old Watch", "Steig zu §aHilde §fan der Alten Wacht");
-            case TALENT -> Txt.t(p, "Journal, §eSkills§f, Combat: learn a node", "Journal, §eSkills§f, Combat: Lerne einen Knoten");
+            case TALENT -> Txt.t(p, "Learn §eLonger Dodge §7(Journal › Character › Skills)", "Lerne §eLonger Dodge §7(Journal › Charakter › Skills)");
             case DRILL_FINISHER -> !armed(p) ? swordInHand(p)
                     : Txt.t(p, "Hit the dummy: three §efull swings §fin a row", "Triff die Puppe: drei §evolle Schläge §fhintereinander");
             case DRILL_PARRY -> !armed(p) ? swordInHand(p)
@@ -478,11 +473,10 @@ public final class Director {
             case DRILL_ROLL -> !armed(p) ? swordInHand(p)
                     : Txt.t(p, "Roll through the §cred §fslam: §e{sneak} + {jump} §7", "Rolle durch den §croten §fHieb: §e{sneak} + {jump} §7")
                     + Math.min(s.a, ROLL_GOAL) + "§8/§7" + ROLL_GOAL;
-            case DRILL_DASH -> !armed(p) ? swordInHand(p)
-                    : Txt.t(p, "Dash: sprint §7({sprint})§f, then tap §e{sneak}", "Dash: sprinte §7({sprint})§f, dann tipp §e{sneak}");
             case FIGHT_RESTLESS -> Txt.t(p, "Old graveyard: put the restless dead to rest §7", "Alter Friedhof: Bring die Ruhelosen zur Ruhe §7")
                     + Math.min(s.a, Graveyard.GOAL) + "§8/§7" + Graveyard.GOAL;
-            case GO_FLAT -> Txt.t(p, "Go down to the Flat", "Geh hinunter aufs Watt");
+            case TALK_WIM_BELL -> Txt.t(p, "Go to §3Captain Wim §fat the pier", "Geh zu §3Kapitän Wim §fam Steg");
+            case GO_FLAT -> Txt.t(p, "Go to the Flat", "Geh aufs Watt");
             case BOSS -> Txt.t(p, "Get the harbour bell back", "Hol die Hafenglocke zurück");
             case TALK_WIM -> Txt.t(p, "Board the ferry: talk to §3Captain Wim", "An Bord: Sprich mit §3Kapitän Wim");
             case DEPART -> Txt.t(p, "Set sail", "Leinen los");
@@ -501,7 +495,6 @@ public final class Director {
             case DRILL_FINISHER -> 0.05f;
             case DRILL_PARRY -> 0.25f + 0.1f * Math.min(s.a, PARRY_GOAL);
             case DRILL_ROLL -> 0.5f + 0.1f * Math.min(s.a, ROLL_GOAL);
-            case DRILL_DASH -> 0.8f;
             case FIGHT_RESTLESS -> Math.min(1f, s.a / (float) Graveyard.GOAL);
             default -> -1f;
         };
@@ -554,8 +547,8 @@ public final class Director {
             Guide.bar(player, s, s.step.icon, objective(player, s), progress(s), target, aim);
             if (target != null) {
                 // over a person's head, over the golem's, just over a small animal, just over a block
-                double lift = s.step.talk() || (s.step == Step.TRY_IRON && s.a > 0) ? 2.35
-                        : s.step.drill() && s.step != Step.DRILL_DASH ? 3.25
+                double lift = s.step.talk() ? 2.35
+                        : s.step.drill() ? 3.25
                         : s.step == Step.CATCH_PET ? 0.9
                         // the bell's arrow clears its little roof (the bell hangs at eye height under it)
                         : s.step == Step.RING_BELL ? 1.8 : 1.3;
@@ -625,19 +618,7 @@ public final class Director {
                             "§7Nimm §fHobs Hacke §7in die Hand, dann schlag auf den hohen goldenen Weizen"));
                 }
             }
-            case CRAFT_SPHERE -> {
-                if (hasSphere(p)) {
-                    // the sphere is in the pocket whatever the workbench reported
-                    sphereMade(p, s);
-                }
-            }
             case CATCH_PET -> watchCatch(p, s, tick);
-            case EQUIP_PET -> {
-                PetAccess pets = AetherServices.pets();
-                if (pets != null && pets.hasEquipped(p)) {
-                    petOut(p, s);
-                }
-            }
             case FEED_PET -> {
                 PetAccess pets = AetherServices.pets();
                 if (pets != null && !pets.hasEquipped(p) && tick - s.lastCall > 20L * 15L) {
@@ -646,7 +627,7 @@ public final class Director {
                             "§7Dein Kaninchen muss draußen sein: §fJournal§7, dann §fPets"));
                 }
             }
-            case DRILL_PARRY, DRILL_ROLL, DRILL_FINISHER, DRILL_DASH -> {
+            case DRILL_PARRY, DRILL_ROLL, DRILL_FINISHER -> {
                 Location ring = isle.marks().at(isle.world(), "drill_center");
                 if (ring != null && near(p, ring, 16.0) && !hasGolem(p) && tick - s.lastCall > 60L) {
                     s.lastCall = tick;
@@ -745,8 +726,8 @@ public final class Director {
                     "Die Glocke hängt gleich da, {player}. Rechtsklick drauf.");
             case TALK_ODA -> Txt.t(p, "I'm by the bell tower. Come and talk to me (right-click).",
                     "Ich stehe am Glockenturm. Komm und sprich mich an (Rechtsklick).");
-            case OPEN_JOURNAL -> Txt.t(p, "The book in your last slot: take it in your hand and right-click.",
-                    "Das Buch in deinem letzten Platz: Nimm es in die Hand und mach Rechtsklick.");
+            case OPEN_JOURNAL -> Txt.t(p, "Press 9: the book in your last slot. Then right-click.",
+                    "Drück 9: das Buch in deinem letzten Platz. Dann Rechtsklick.");
             case TALK_BURR -> Txt.t(p, "Down the stone steps. The arrows on the ground lead you to me.",
                     "Die Steintreppe hinunter. Die Pfeile am Boden führen dich zu mir.");
             case FELL_TREE -> Txt.t(p, "Axe in your hand, then hit a trunk until it falls. The gold spot is a double hit.",
@@ -758,11 +739,7 @@ public final class Director {
                     "Über die Brücke am Wasserfall, dann die Steintreppe hinab. Die Pfeile kennen den Weg.");
             case MINE -> Txt.t(p, "Pickaxe in hand. Grey stone anywhere in the pit, coal has black spots (north wall).",
                     "Spitzhacke in die Hand. Grauer Stein überall in der Grube, Kohle hat schwarze Flecken (Nordwand).");
-            case TRY_IRON -> s.a > 1
-                    ? Txt.t(p, "Come over here, I'll tell you how that worked.", "Komm her, ich sag dir, warum das geklappt hat.")
-                    : s.a > 0
-                    ? Txt.t(p, "Come over here, I'll tell you why it didn't break.", "Komm her, ich sag dir, warum es nicht gebrochen ist.")
-                    : Txt.t(p, "The brown-spotted stone on the west wall. Just hit it once.",
+            case TRY_IRON -> Txt.t(p, "The brown-spotted stone on the west wall. Just hit it once.",
                     "Der Stein mit den braunen Flecken an der Westwand. Schlag einfach einmal drauf.");
             case CRAFT_MINING_PICK -> Txt.t(p, "Journal, then the Crafting Table or the Recipe Book. Eight coal round your pickaxe.",
                     "Journal, dann die Werkbank oder das Rezeptbuch. Acht Kohle um deine Spitzhacke.");
@@ -777,13 +754,13 @@ public final class Director {
                     "Zieh erst die Brustplatte an (E). Vierzehn und zehn macht vierundzwanzig.");
             case TALK_ANSEL -> Txt.t(p, "The house with the big water wheel. You can see it from the quarry.",
                     "Das Haus mit dem großen Wasserrad. Du siehst es vom Steinbruch aus.");
-            case CRAFT_ARMOR -> Txt.t(p, "My workbench, right-click. Not sure about a shape? Journal, Recipe Book.",
-                    "Meine Werkbank, Rechtsklick. Bei einer Form unsicher? Journal, Rezeptbuch.");
-            case WEAR_ARMOR -> Txt.t(p, "Open your inventory (E) and put all four pieces on.",
-                    "Öffne dein Inventar (E) und zieh alle vier Teile an.");
+            case CRAFT_ARMOR -> Txt.t(p, "The Recipe Book in your Journal: click each of the four pieces.",
+                    "Das Rezeptbuch in deinem Journal: Klick jedes der vier Teile an.");
+            case WEAR_ARMOR -> Txt.t(p, "Inventory (E): the stone chestplate instead of the copper one, then all four pieces on.",
+                    "Inventar (E): die Steinbrustplatte statt der Kupferplatte, dann alle vier Teile an.");
             case TALK_ANSEL_AGAIN -> Txt.t(p, "Come here, I have a blade for you.", "Komm her, ich hab eine Klinge für dich.");
-            case CRAFT_BOOSTER -> Txt.t(p, "My workbench, right-click. Oak logs into all nine fields. Or the Recipe Book in your Journal.",
-                    "Meine Werkbank, Rechtsklick. Eichenstämme in alle neun Felder. Oder das Rezeptbuch in deinem Journal.");
+            case CRAFT_BOOSTER -> Txt.t(p, "The Recipe Book in your Journal: the Oak Booster, nine oak logs, one click.",
+                    "Das Rezeptbuch in deinem Journal: der Oak Booster, neun Eichenstämme, ein Klick.");
             case SOCKET -> Txt.t(p, "Right-click the anvil. Your sword on the seal, the booster into a slot below it.",
                     "Rechtsklick auf den Amboss. Dein Schwert aufs Siegel, den Booster in einen Platz darunter.");
             case TALK_HOB -> Txt.t(p, "Through the village and out the west lane, over the little bridge. I'm at the wheat field.",
@@ -793,37 +770,31 @@ public final class Director {
             case TRADE_HOB -> Txt.t(p, "Bring the ears over here. Just talk to me.", "Bring die Ähren rüber. Sprich mich einfach an.");
             case BAKE_BISCUIT -> Txt.t(p, "Journal (right-click the book), Recipe Book, the AetherMobs shelf. The gold ring shows the way, also the arrow to the next page. Then Insta Craft.",
                     "Journal (Rechtsklick aufs Buch), Rezeptbuch, das Regal AetherMobs. Der goldene Ring zeigt den Weg, auch den Pfeil zur nächsten Seite. Dann Insta Craft.");
-            case TALK_WREN -> Txt.t(p, "I'm at the sheep fold on the hillside above the village, under the old tower. Back along the lane and through the village: the arrows know the way.",
-                    "Ich bin am Schafpferch auf dem Hang über dem Dorf, unter dem alten Turm. Den Weg zurück und durchs Dorf: Die Pfeile kennen ihn.");
-            case CRAFT_SPHERE -> Txt.t(p, "My workbench, right beside me. Coal in the four corners, planks on the four sides, the middle stays empty.",
-                    "Meine Werkbank, gleich neben mir. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer.");
+            case TALK_WREN -> Txt.t(p, "I'm at the sheep fold below the Old Watch. The arrows know the way.",
+                    "Ich bin am Schafpferch unter der Alten Wacht. Die Pfeile kennen den Weg.");
             case CATCH_PET -> Txt.t(p, "Sphere in your hand, look at the rabbit, right-click. When the bar under your crosshair says Now, click once more.",
                     "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Wenn die Leiste unter deinem Fadenkreuz Now sagt, klick noch einmal.");
-            case EQUIP_PET -> Txt.t(p, "Journal (right-click the book), then Pets. Click your rabbit, then Equip Pet.",
-                    "Journal (Rechtsklick aufs Buch), dann Pets. Klick dein Kaninchen an, dann Equip Pet.");
             case FEED_PET -> hasTreat(p)
                     ? Txt.t(p, "The Pet Biscuit: take it in your hand and right-click.",
                     "Der Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick.")
-                    : Txt.t(p, "Hob's four ears, in a square: Journal, Recipe Book, AetherMobs. One click bakes the Pet Biscuit.",
-                    "Hobs vier Ähren, im Quadrat: Journal, Rezeptbuch, AetherMobs. Ein Klick backt den Pet Biscuit.");
-            case OPEN_LEX -> Txt.t(p, "Journal (right-click the book), then Pets. The Aetherlex is in the bottom row.",
-                    "Journal (Rechtsklick aufs Buch), dann Pets. Das Aetherlex ist in der untersten Reihe.");
-            case TALK_HILDE -> Txt.t(p, "The broken tower right above Wren's fold. Back down to the trail, then up the hill.",
-                    "Der zerbrochene Turm gleich über Wrens Pferch. Zurück hinunter auf den Weg, dann den Hügel hinauf.");
-            case TALENT -> Txt.t(p, "Journal (right-click the book), then Character › Skills, then Combat. The node on the far left glows: click it, the point is spent.",
-                    "Journal (Rechtsklick aufs Buch), dann Charakter › Skills, dann Combat. Ganz links leuchtet ein Knoten: Klick ihn an, dann ist der Punkt ausgegeben.");
+                    : Txt.t(p, "The four ears I left you, in a square: Journal, Recipe Book, AetherMobs. One click bakes the Pet Biscuit.",
+                    "Die vier Ähren von mir, im Quadrat: Journal, Rezeptbuch, AetherMobs. Ein Klick backt den Pet Biscuit.");
+            case TALK_HILDE -> Txt.t(p, "The broken tower on the hill east of the village. The arrows lead you up.",
+                    "Der zerbrochene Turm auf dem Hügel östlich vom Dorf. Die Pfeile führen dich hinauf.");
+            case TALENT -> Txt.t(p, "Journal, then Character › Skills, then Combat. The node on the far left glows: Longer Dodge. Click it.",
+                    "Journal, dann Charakter › Skills, dann Combat. Ganz links leuchtet ein Knoten: Longer Dodge. Klick ihn an.");
             case DRILL_FINISHER -> Txt.t(p, "Sword in your hand, not the pickaxe. Don't hammer the button: hit, wait until the ring around your crosshair has closed, hit again. Three times.",
                     "Schwert in die Hand, nicht die Spitzhacke. Nicht auf die Taste hämmern: Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
-            case DRILL_PARRY -> Txt.t(p, "Sword in your hand: parry, roll and dash only work with a weapon. Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
-                    "Schwert in die Hand: Parade, Rolle und Dash gehen nur mit einer Waffe. Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}.");
+            case DRILL_PARRY -> Txt.t(p, "Sword in your hand: parry and roll only work with a weapon. Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",
+                    "Schwert in die Hand: Parade und Rolle gehen nur mit einer Waffe. Stell dich nah an die Puppe. Gelb heißt: mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}.");
             case DRILL_ROLL -> Txt.t(p, "Sword in your hand, close to the dummy. Red means get ready, don't roll yet. When the mark turns green and says NOW, hold {sneak} and press {jump}.",
                     "Schwert in die Hand, nah an die Puppe. Rot heißt: mach dich bereit, noch nicht rollen. Wird das Zeichen grün und sagt JETZT, {sneak} halten und {jump} drücken.");
-            case DRILL_DASH -> Txt.t(p, "Sword in your hand. Run with {sprint} held, then tap {sneak} once. Your stamina (the gold bar top left) must not be empty.",
-                    "Schwert in die Hand. Lauf mit gehaltenem {sprint}, dann tipp einmal {sneak}. Deine Ausdauer (die goldene Leiste oben links) darf nicht leer sein.");
             case FIGHT_RESTLESS -> Txt.t(p, "Out my yard gate, then right, down the lane to the lighthouse. The walled graveyard with the wooden gate lies right beside it.",
                     "Durchs Hoftor raus, dann rechts den Weg zum Leuchtturm hinab. Der ummauerte Friedhof mit dem Holztor liegt direkt daneben.");
-            case GO_FLAT -> Txt.t(p, "Down the path behind the tower, to the sand by the sea.",
-                    "Den Pfad hinter dem Turm hinab, zum Sand am Meer.");
+            case TALK_WIM_BELL -> Txt.t(p, "The pier south of the village. I'm by the gangway.",
+                    "Der Steg südlich vom Dorf. Ich stehe an der Planke.");
+            case GO_FLAT -> Txt.t(p, "East along the shore, to the sand. Something sits out there with my bell.",
+                    "Am Ufer entlang nach Osten, zum Sand. Da draußen hockt etwas mit meiner Glocke.");
             case TALK_WIM -> Txt.t(p, "The pier, where the ship with the red bell lies. I'm waiting by the gangway.",
                     "Der Steg, wo das Schiff mit der roten Glocke liegt. Ich warte an der Planke.");
             default -> null;
@@ -849,8 +820,9 @@ public final class Director {
         enter(p, s, next);
     }
 
+    /** Wren's steps and Hob's biscuit: without pets on the server they are passed by. */
     private static boolean petStep(Step step) {
-        return step.ordinal() >= Step.TALK_WREN.ordinal() && step.ordinal() <= Step.OPEN_LEX.ordinal();
+        return step == Step.TALK_WREN || step == Step.CATCH_PET || step == Step.BAKE_BISCUIT || step == Step.FEED_PET;
     }
 
     /**
@@ -881,13 +853,14 @@ public final class Director {
     /** Moves the player on to {@code step}: counters fresh, the store knows, the bar follows on the next beat. */
     void enter(Player p, Session s, Step wanted) {
         Step step = wanted;
-        if (petStep(step) && AetherServices.pets() == null) {
-            // no pets on this server: Wren has nothing to teach, the way goes on to the Old Watch
-            step = Step.TALK_HILDE;
-        }
         if (step == Step.FIGHT_RESTLESS && !isle.graveyard().open()) {
-            // an island without its graveyard: after the dummy the way goes straight down to the Flat
-            step = Step.GO_FLAT;
+            // an island without its graveyard: after the dummy the way goes on to Wren
+            step = Step.TALK_WREN;
+        }
+        if (petStep(step) && AetherServices.pets() == null) {
+            // no pets on this server: Wren has nothing to teach, the way goes on to Hob (his field without the
+            // biscuit), and after his wheat to Captain Wim
+            step = step == Step.TALK_WREN || step == Step.CATCH_PET ? Step.TALK_HOB : Step.TALK_WIM_BELL;
         }
         Step before = s.step;
         if (before != step && !s.free && before != Step.DONE) {
@@ -923,8 +896,8 @@ public final class Director {
         switch (step) {
             case CRAFT_ARMOR -> s.a = armourOwned(p);
             case CATCH_PET -> spawnLessonPet(p, s);
-            case DRILL_FINISHER, DRILL_PARRY, DRILL_ROLL, DRILL_DASH -> golem(p, step);
-            case FIGHT_RESTLESS -> clearGolem(p);
+            case DRILL_FINISHER, DRILL_PARRY, DRILL_ROLL -> golem(p, step);
+            case TALENT, FIGHT_RESTLESS -> clearGolem(p);
             case GO_FLAT -> {
                 if (before.drill() || before == Step.FIGHT_RESTLESS) {
                     clearGolem(p);
@@ -1020,17 +993,13 @@ public final class Director {
         }
         PetAccess pets = AetherServices.pets();
         if (pets != null) {
-            if (step == Step.CRAFT_SPHERE && !hasSphere(p)) {
-                topUp(p, Material.COAL, 4);
-                topUp(p, Material.OAK_PLANKS, 4);
-            }
             if (step == Step.CATCH_PET && pets.petCount(p) == 0 && !hasSphere(p)) {
                 giveSphere(p);
             }
-            if ((step == Step.EQUIP_PET || step == Step.FEED_PET || step == Step.OPEN_LEX) && pets.petCount(p) == 0) {
-                // staff jumped here: the lesson needs a pet to send out
+            if ((step == Step.BAKE_BISCUIT || step == Step.FEED_PET) && pets.petCount(p) == 0) {
+                // staff jumped here: the biscuit needs a pet that is out (equipDevPet gives one and sends it out)
                 try {
-                    pets.giveDevPet(p, LESSON_PET);
+                    pets.equipDevPet(p, LESSON_PET);
                 } catch (RuntimeException ex) {
                     plugin.getLogger().warning("Could not hand " + p.getName() + " a pet for the lesson: " + ex);
                 }
@@ -1054,7 +1023,8 @@ public final class Director {
             if (step.ordinal() > Step.TALK_WREN.ordinal() && pets != null) {
                 changed |= progress.unlockSilent(p, "PETS");
             }
-            if (step.ordinal() > Step.TALK_HILDE.ordinal()) {
+            if (step.after(Step.DRILL_ROLL)) {
+                // the skill tree comes with Hilde's first skill point, after the roll
                 changed |= progress.unlockSilent(p, "SKILLS");
             }
             if (changed) {
@@ -1121,18 +1091,15 @@ public final class Director {
                 }
                 onCrafted(p, FIRST_BOOSTER, 1);
             }
-            case "lex" -> onLex(p);
             case "finisher" -> onUsed(p, "COMBAT_FINISHER");
             case "parry" -> onUsed(p, "COMBAT_PARRY");
             case "roll" -> onUsed(p, "COMBAT_DODGE");
-            case "dash" -> onUsed(p, "COMBAT_DASH");
             case "restless" -> restlessFell(p);
             case "wheat" -> topUp(p, Material.WHEAT, WHEAT_GOAL);
             case "sphere" -> {
                 if (!hasSphere(p)) {
                     giveSphere(p);
                 }
-                onCrafted(p, "catch_sphere_common", 1);
             }
             case "catch" -> {
                 if (pets != null && pets.petCount(p) == 0) {
@@ -1144,7 +1111,6 @@ public final class Director {
                 if (pets != null && !pets.hasEquipped(p)) {
                     pets.equipDevPet(p, LESSON_PET);
                 }
-                onUsed(p, "AETHER_PET");
             }
             case "feed" -> onUsed(p, "PET_TREAT");
             case "clanger" -> {
@@ -1245,9 +1211,11 @@ public final class Director {
             dropLessonPet(s);
             s.step = Step.ARRIVE;
             s.seen.clear();
+            s.seen.add(ORDER);
             TutorialStore.Entry entry = plugin.store().get(p.getUniqueId());
             entry.step = Step.ARRIVE.name();
             entry.flags.clear();
+            entry.flags.add(ORDER);
             plugin.store().save(p.getUniqueId(), entry);
             arrive(p, s);
             return;
@@ -1429,25 +1397,19 @@ public final class Director {
             say(p, Cast.ODA, List.of(
                     Txt.t(p, "There she rings. Good morning, {player}. I'm Oda, I keep the bell.",
                             "Da läutet sie. Guten Morgen, {player}. Ich bin Oda, ich hüte die Glocke."),
-                    Txt.t(p, "Nobody sails to the mainland unprepared. So the island teaches you first, one thing at a time.",
-                            "Niemand segelt unvorbereitet zum Festland. Darum bringt dir die Insel erst alles bei, eins nach dem anderen."),
-                    Txt.t(p, "Take your time with it. Nothing here runs away.",
-                            "Lass dir Zeit dabei. Hier läuft nichts weg."),
-                    Txt.t(p, "All you learn is written in your Journal. It is the book in your last slot.",
-                            "Alles, was du lernst, steht in deinem Journal. Das ist das Buch in deinem letzten Platz."),
-                    Txt.t(p, "What comes next, every recipe, your skills: it is all in there. Lost? Look in the book.",
-                            "Was als Nächstes kommt, jedes Rezept, deine Skills: Es steht alles drin. Weißt du nicht weiter? Schau ins Buch."),
-                    Txt.t(p, "Open it once: take the book in your hand and right-click.",
-                            "Schlag es einmal auf: Nimm das Buch in die Hand und mach Rechtsklick.")), chips);
+                    Txt.t(p, "Everything you learn here is written in your Journal. Lost? Look inside.",
+                            "Alles, was du hier lernst, steht in deinem Journal. Weißt du nicht weiter, schau hinein."),
+                    Txt.t(p, "It is in slot 9: take it in your hand and right-click.",
+                            "Es liegt in Platz 9: Nimm es in die Hand und mach Rechtsklick.")), chips);
             return;
         }
         if (s.step == Step.OPEN_JOURNAL) {
-            say(p, Cast.ODA, List.of(Txt.t(p, "The book in your last slot, {player}. In your hand, then right-click.",
-                    "Das Buch in deinem letzten Platz, {player}. In die Hand, dann Rechtsklick.")), List.of());
+            say(p, Cast.ODA, List.of(Txt.t(p, "Slot 9, {player}: the book. In your hand, then right-click.",
+                    "Platz 9, {player}: das Buch. In die Hand, dann Rechtsklick.")), List.of());
             return;
         }
-        say(p, Cast.ODA, List.of(Txt.t(p, "The arrows lead you, the bar at the top tells you what is next. Go well.",
-                "Die Pfeile führen dich, die Leiste oben sagt dir, was als Nächstes kommt. Geh gut.")), List.of());
+        say(p, Cast.ODA, List.of(Txt.t(p, "Go well, {player}. The bell will ring for you when you sail.",
+                "Geh gut, {player}. Die Glocke läutet für dich, wenn du ablegst.")), List.of());
     }
 
     private void burr(Player p, Session s) {
@@ -1458,14 +1420,10 @@ public final class Director {
                 say(p, Cast.BURR, List.of(
                         Txt.t(p, "So you're the new one. Burr. I burn charcoal, and for that I need wood.",
                                 "Du bist also neu hier. Burr. Ich brenne Holzkohle, und dafür brauche ich Holz."),
-                        Txt.t(p, "Take my axe. Hold it in your hand and hit a trunk.",
-                                "Nimm meine Axt. Nimm sie in die Hand und schlag auf einen Stamm."),
-                        Txt.t(p, "Keep hitting. Every stroke bites deeper, and then the tree falls away from you.",
-                                "Schlag weiter. Jeder Hieb geht tiefer, und dann fällt der Baum von dir weg."),
-                        Txt.t(p, "When a gold spot shows on the trunk, hit that: it counts double.",
-                                "Zeigt sich am Stamm eine goldene Stelle, triff die: Sie zählt doppelt."),
-                        Txt.t(p, "Fell one of the oaks behind me. Then bring me the wood.",
-                                "Fäll eine der Eichen hinter mir. Dann bring mir das Holz.")), List.of());
+                        Txt.t(p, "Take my axe: in your hand, then hit a trunk until the tree falls.",
+                                "Nimm meine Axt: in die Hand, dann auf einen Stamm schlagen, bis der Baum fällt."),
+                        Txt.t(p, "One of the oaks behind me. Then bring me the wood.",
+                                "Eine der Eichen hinter mir. Dann bring mir das Holz.")), List.of());
             }
             case FELL_TREE -> {
                 ensure(p, "simple_axe");
@@ -1474,28 +1432,17 @@ public final class Director {
             }
             case TRADE_BURR -> {
                 take(p, Material.OAK_LOG, LOGS_GOAL);
-                List<ItemStack> pay = new ArrayList<>(List.of(new ItemStack(Material.STICK, 2), new ItemStack(Material.COAL, 3)));
-                int bundle = BOOSTER_LOGS - count(p, Material.OAK_LOG);
-                if (bundle > 0 && s.seen.add("bundle")) {
-                    // the logs Ansel's booster lesson needs travel with the player from here (nine of one thing)
-                    pay.add(new ItemStack(Material.OAK_LOG, bundle));
-                }
-                present(p, Cast.BURR, pay, Txt.t(p, "✔ Sticks, coal and a bundle of logs", "✔ Stöcke, Kohle und ein Bündel Stämme"));
+                List<ItemStack> pay = List.of(new ItemStack(Material.STICK, 2), new ItemStack(Material.COAL, 3));
+                present(p, Cast.BURR, pay, Txt.t(p, "✔ Sticks and coal", "✔ Stöcke und Kohle"));
                 unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
                 enter(p, s, Step.CRAFT_PICKAXE);
                 say(p, Cast.BURR, List.of(
-                        Txt.t(p, "Good wood. Four logs go into the kiln.",
-                                "Gutes Holz. Vier Stämme kommen in den Meiler."),
-                        Txt.t(p, "You get something better for them: two sticks and three lumps of coal. Together that is a pickaxe.",
-                                "Du bekommst was Besseres dafür: zwei Stöcke und drei Stück Kohle. Zusammen ist das eine Spitzhacke."),
-                        Txt.t(p, "My workbench stands under the roof there. Right-click it.",
-                                "Meine Werkbank steht dort unterm Dach. Rechtsklick drauf."),
-                        Txt.t(p, "Coal across the top row, the sticks below the middle one.",
-                                "Kohle oben quer in die Reihe, die Stöcke unter die mittlere."),
-                        Txt.t(p, "Or let the Recipe Book in your Journal build it. One click, and it is done.",
-                                "Oder lass das Rezeptbuch in deinem Journal sie bauen. Ein Klick, und sie ist fertig."),
-                        Txt.t(p, "And keep the bundle of logs. Ansel at the forge will show you what nine of one thing become.",
-                                "Und heb das Bündel Stämme auf. Ansel in der Schmiede zeigt dir, was aus neun von einer Sache wird.")), List.of());
+                        Txt.t(p, "Good wood. For four logs you get two sticks and three coal: together that is a pickaxe.",
+                                "Gutes Holz. Für vier Stämme kriegst du zwei Stöcke und drei Kohle: Zusammen ist das eine Spitzhacke."),
+                        Txt.t(p, "My workbench under the roof, right-click it: coal across the top row, the sticks below the middle one.",
+                                "Meine Werkbank unterm Dach, Rechtsklick drauf: Kohle oben quer, die Stöcke unter die mittlere."),
+                        Txt.t(p, "Or the Recipe Book in your Journal builds it with one click.",
+                                "Oder das Rezeptbuch in deinem Journal baut sie mit einem Klick.")), List.of());
             }
             case CRAFT_PICKAXE -> {
                 topUp(p, Material.STICK, 2);
@@ -1518,41 +1465,18 @@ public final class Director {
                                 "Eine nagelneue Spitzhacke! Ich bin Grett. Dann geben wir ihr mal Arbeit."),
                         Txt.t(p, "Grey stone breaks anywhere and grows back. The stone with black spots is coal.",
                                 "Grauer Stein bricht überall und wächst nach. Der Stein mit den schwarzen Flecken ist Kohle."),
-                        Txt.t(p, "Twenty-four stone, that is Ansel's armour. And eight coal: I'll show you what for.",
-                                "Vierundzwanzig Stein, daraus wird Ansels Rüstung. Und acht Kohle: Wofür, zeig ich dir.")), List.of());
+                        Txt.t(p, "Twenty-four stone for Ansel's armour, and eight coal.",
+                                "Vierundzwanzig Stein für Ansels Rüstung, und acht Kohle.")), List.of());
             }
             case MINE -> {
                 ensure(p, "simple_pickaxe");
                 say(p, Cast.GRETT, List.of(Txt.t(p, "Twenty-four stone, eight coal. Coal is the black-spotted stone on the north wall.",
                         "Vierundzwanzig Stein, acht Kohle. Kohle ist der Stein mit den schwarzen Flecken an der Nordwand.")), List.of());
             }
-            case TRY_IRON -> {
-                if (s.a == 0) {
-                    say(p, Cast.GRETT, List.of(Txt.t(p, "The brown-spotted stone on the west wall. Give it a go.",
-                            "Der Stein mit den braunen Flecken an der Westwand. Versuch es.")), List.of());
-                    return;
-                }
-                if (s.a > 1) {
-                    // it gave way at once: this player brought the Mining Power along, nothing left to make here
-                    enter(p, s, Step.TALK_ANSEL);
-                    say(p, Cast.GRETT, List.of(
-                            Txt.t(p, "It gave way? Then you know it already: every ore needs Mining Power, and yours is enough for iron.",
-                                    "Es hat nachgegeben? Dann weißt du's schon: Jedes Erz braucht Abbaukraft, und deine reicht für Eisen."),
-                            Txt.t(p, "Carry your stone to Ansel at the forge. He makes armour of it.",
-                                    "Bring deinen Stein zu Ansel in die Schmiede. Der macht Rüstung daraus.")), List.of());
-                    return;
-                }
-                enter(p, s, Step.CRAFT_MINING_PICK);
-                say(p, Cast.GRETT, List.of(
-                        Txt.t(p, "Didn't budge. Every ore needs Mining Power: coal 8, copper 14, iron 24. Your pickaxe has 10, it says so on it.",
-                                "Hat sich nicht gerührt. Jedes Erz braucht Abbaukraft: Kohle 8, Kupfer 14, Eisen 24. Deine Spitzhacke hat 10, das steht drauf."),
-                        Txt.t(p, "So we make it stronger. Your eight coal round the pickaxe: a Mining Pickaxe with 14.",
-                                "Also machen wir sie stärker. Deine acht Kohle um die Spitzhacke: eine Bergbau-Spitzhacke mit 14."),
-                        Txt.t(p, "No workbench down here? Your Journal has one. Or the Recipe Book builds it with one click.",
-                                "Keine Werkbank hier unten? Dein Journal hat eine. Oder das Rezeptbuch baut sie mit einem Klick.")), List.of());
-            }
-            case CRAFT_MINING_PICK -> say(p, Cast.GRETT, List.of(Txt.t(p, "Journal, then the Crafting Table or the Recipe Book. Eight coal round your pickaxe.",
-                    "Journal, dann die Werkbank oder das Rezeptbuch. Acht Kohle um deine Spitzhacke.")), List.of());
+            case TRY_IRON -> say(p, Cast.GRETT, List.of(Txt.t(p, "The brown-spotted stone on the west wall. Give it a go.",
+                    "Der Stein mit den braunen Flecken an der Westwand. Versuch es.")), List.of());
+            case CRAFT_MINING_PICK -> say(p, Cast.GRETT, List.of(Txt.t(p, "Your Journal has a workbench: eight coal round your pickaxe.",
+                    "Dein Journal hat eine Werkbank: acht Kohle um deine Spitzhacke.")), List.of());
             case MINE_COPPER -> {
                 ensure(p, "mining_pickaxe");
                 say(p, Cast.GRETT, List.of(Txt.t(p, "The orange-green stone under the crane is copper. Eight of it.",
@@ -1577,25 +1501,21 @@ public final class Director {
                 unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
                 enter(p, s, Step.CRAFT_ARMOR);
                 say(p, Cast.ANSEL, List.of(
-                        Txt.t(p, "Grett's stone? Good. I'm Ansel. Stone makes the first real armour.",
-                                "Gretts Stein? Gut. Ich bin Ansel. Aus Stein wird die erste richtige Rüstung."),
-                        Txt.t(p, "Helmet, chestplate, leggings, boots. Every piece adds Defense.",
-                                "Helm, Brustplatte, Hose, Stiefel. Jedes Teil bringt Verteidigung."),
-                        Txt.t(p, "My workbench is yours. The shapes are the old ones you may know.",
-                                "Meine Werkbank gehört dir. Die Formen sind die alten, die du vielleicht kennst."),
-                        Txt.t(p, "Forgot a shape? Open your Journal, then the Recipe Book. Click a piece and it is built.",
-                                "Form vergessen? Öffne dein Journal, dann das Rezeptbuch. Klick ein Teil an, und es wird gebaut.")), List.of());
+                        Txt.t(p, "Grett's stone? Good. I'm Ansel. Stone makes your first real armour: every piece adds Defense.",
+                                "Gretts Stein? Gut. Ich bin Ansel. Aus Stein wird deine erste richtige Rüstung: Jedes Teil bringt Verteidigung."),
+                        Txt.t(p, "Helmet, chestplate, leggings, boots. Open the Recipe Book in your Journal and click each piece: it is built from your stone.",
+                                "Helm, Brustplatte, Hose, Stiefel. Öffne das Rezeptbuch in deinem Journal und klick jedes Teil an: Es wird aus deinem Stein gebaut.")), List.of());
             }
             case CRAFT_ARMOR -> {
                 int missing = 4 - Integer.bitCount(armourOwned(p));
                 if (missing > 0) {
                     topUp(p, Material.COBBLESTONE, cobbleStillNeeded(p));
                 }
-                say(p, Cast.ANSEL, List.of(Txt.t(p, "Four pieces at my workbench. The Recipe Book in your Journal shows each shape.",
-                        "Vier Teile an meiner Werkbank. Das Rezeptbuch in deinem Journal zeigt jede Form.")), List.of());
+                say(p, Cast.ANSEL, List.of(Txt.t(p, "Four pieces. The Recipe Book in your Journal builds each one.",
+                        "Vier Teile. Das Rezeptbuch in deinem Journal baut jedes davon.")), List.of());
             }
-            case WEAR_ARMOR -> say(p, Cast.ANSEL, List.of(Txt.t(p, "Don't carry it, wear it! Inventory, then all four pieces on.",
-                    "Nicht tragen, anziehen! Inventar, dann alle vier Teile an.")), List.of());
+            case WEAR_ARMOR -> say(p, Cast.ANSEL, List.of(Txt.t(p, "Don't carry it, wear it! Inventory (E): the copper plate off, all four stone pieces on.",
+                    "Nicht tragen, anziehen! Inventar (E): die Kupferplatte runter, alle vier Steinteile an.")), List.of());
             case TALK_ANSEL_AGAIN -> {
                 handOver(p, "simple_sword", Cast.ANSEL, Txt.t(p, "✔ Simple Sword · from Ansel", "✔ Einfaches Schwert · von Ansel"));
                 unlock(p, "ANVIL", Txt.t(p, "Anvil", "Amboss"), Txt.t(p, "Boosters go into gear here", "Hier kommen Booster in die Ausrüstung"));
@@ -1604,22 +1524,18 @@ public final class Director {
                 say(p, Cast.ANSEL, List.of(
                         Txt.t(p, "Armour on. Now a blade: here, a Simple Sword.",
                                 "Rüstung sitzt. Jetzt eine Klinge: hier, ein Einfaches Schwert."),
-                        Txt.t(p, "And now my best trick: boosters. A booster makes a piece of gear better at what it does.",
-                                "Und jetzt mein bester Kniff: Booster. Ein Booster macht ein Ausrüstungsteil besser in dem, was es kann."),
-                        Txt.t(p, "You press one from nine of the same thing. Nine oak logs make an Oak Booster.",
-                                "Man presst ihn aus neun Stück derselben Sache. Neun Eichenstämme ergeben einen Oak Booster."),
-                        Txt.t(p, "It makes your critical hits hit harder. Burr's bundle is just enough.",
-                                "Mit ihm treffen deine kritischen Treffer härter. Burrs Bündel reicht genau."),
-                        Txt.t(p, "My workbench again: an oak log into every one of the nine fields.",
-                                "Noch mal meine Werkbank: in jedes der neun Felder ein Eichenstamm.")),
+                        Txt.t(p, "And my best trick: boosters. Nine of one thing pressed into one, and it makes gear better. Here, nine oak logs.",
+                                "Und mein bester Kniff: Booster. Neun Stück einer Sache, in eins gepresst, und es macht Ausrüstung besser. Hier, neun Eichenstämme."),
+                        Txt.t(p, "They make an Oak Booster: your critical hits land harder. The Recipe Book in your Journal builds it.",
+                                "Daraus wird ein Oak Booster: Deine kritischen Treffer sitzen härter. Das Rezeptbuch in deinem Journal baut ihn.")),
                         List.of(shelfChip(p, s)));
             }
             case CRAFT_BOOSTER -> {
                 if (!hasBooster(p)) {
                     topUp(p, Material.OAK_LOG, BOOSTER_LOGS);
                 }
-                say(p, Cast.ANSEL, List.of(Txt.t(p, "My workbench: an oak log into every one of the nine fields. Or let the Recipe Book build it.",
-                        "Meine Werkbank: in jedes der neun Felder ein Eichenstamm. Oder lass das Rezeptbuch ihn bauen.")),
+                say(p, Cast.ANSEL, List.of(Txt.t(p, "The Recipe Book in your Journal: the Oak Booster, nine oak logs, one click.",
+                        "Das Rezeptbuch in deinem Journal: der Oak Booster, neun Eichenstämme, ein Klick.")),
                         List.of(shelfChip(p, s)));
             }
             case SOCKET -> {
@@ -1650,16 +1566,18 @@ public final class Director {
         switch (s.step) {
             case TALK_HOB -> {
                 handOver(p, "simple_hoe", Cast.HOB, Txt.t(p, "✔ Hob's hoe · yours now", "✔ Hobs Hacke · gehört jetzt dir"));
+                PetAccess pets = AetherServices.pets();
+                boolean rabbit = pets != null && pets.petCount(p) > 0;
                 enter(p, s, Step.HARVEST);
                 say(p, Cast.HOB, List.of(
-                        Txt.t(p, "Morning! Hob. The Downs feed the whole island, and you look like you can hold a hoe.",
-                                "Morgen! Hob. Die Downs ernähren die ganze Insel, und du siehst aus, als könntest du eine Hacke halten."),
-                        Txt.t(p, "Here, take mine. Ripe wheat stands tall and golden: one swing and it is cut.",
-                                "Hier, nimm meine. Reifer Weizen steht hoch und golden: ein Schlag, und er ist geschnitten."),
-                        Txt.t(p, "It grows back while you watch. The mainland has whole farms that work like this.",
-                                "Er wächst nach, während du zusiehst. Auf dem Festland arbeiten ganze Farmen so."),
-                        Txt.t(p, "Cut me a full stack from the field behind me: sixty-four ears. Pick them up, they count once they are in your pockets.",
-                                "Schneid mir einen ganzen Stack vom Feld hinter mir: vierundsechzig Ähren. Heb sie auf, sie zählen, sobald sie in deinen Taschen sind.")), List.of());
+                        rabbit ? Txt.t(p, "Morning! Hob. The Downs feed the whole island, your rabbit included.",
+                                "Morgen! Hob. Die Downs ernähren die ganze Insel, dein Kaninchen auch.")
+                                : Txt.t(p, "Morning! Hob. The Downs feed the whole island.",
+                                "Morgen! Hob. Die Downs ernähren die ganze Insel."),
+                        Txt.t(p, "Here, my hoe. Ripe wheat stands tall and golden: one swing cuts it, and it grows back while you watch.",
+                                "Hier, meine Hacke. Reifer Weizen steht hoch und golden: Ein Schlag schneidet ihn, und er wächst nach, während du zusiehst."),
+                        Txt.t(p, "Cut me a full stack, sixty-four ears. They count once they are in your pockets.",
+                                "Schneid mir einen ganzen Stack, vierundsechzig Ähren. Sie zählen, sobald sie in deinen Taschen sind.")), List.of());
             }
             case HARVEST -> {
                 ensure(p, "simple_hoe");
@@ -1676,32 +1594,34 @@ public final class Director {
                     return;
                 }
                 take(p, Material.WHEAT, petsHere ? WHEAT_GOAL - BISCUIT_WHEAT : WHEAT_GOAL);
-                enter(p, s, petsHere ? Step.BAKE_BISCUIT : Step.TALK_WREN);
-                boolean pets = s.step == Step.BAKE_BISCUIT;
-                if (pets) {
+                enter(p, s, petsHere ? Step.BAKE_BISCUIT : Step.TALK_WIM_BELL);
+                if (s.step == Step.BAKE_BISCUIT) {
                     say(p, Cast.HOB, List.of(
                             Txt.t(p, "Fine ears. Sixty for Marla's oven, four stay with you.",
                                     "Schöne Ähren. Sechzig für Marlas Ofen, vier bleiben bei dir."),
-                            Txt.t(p, "Pets eat what the fields give. Bake a Pet Biscuit from your four, right here, I talk you through it.",
-                                    "Pets fressen, was die Felder geben. Back aus deinen vier einen Pet Biscuit, gleich hier, ich sag dir wie."),
-                            Txt.t(p, "Open your Journal, then the Recipe Book. A gold ring marks the way: first the shelf AetherMobs.",
-                                    "Öffne dein Journal, dann das Rezeptbuch. Ein goldener Ring zeigt den Weg: zuerst das Regal AetherMobs."),
-                            Txt.t(p, "If the biscuit is not on the first page, the ring sits on the arrow to the next one. Click the biscuit, then Insta Craft.",
-                                    "Steht der Biscuit nicht auf der ersten Seite, sitzt der Ring auf dem Pfeil zur nächsten. Klick den Biscuit an, dann Insta Craft.")),
+                            Txt.t(p, "Your rabbit is hungry: bake it a Pet Biscuit. Journal, Recipe Book, then follow the gold ring.",
+                                    "Dein Kaninchen hat Hunger: Back ihm einen Pet Biscuit. Journal, Rezeptbuch, dann folg dem goldenen Ring.")),
                             List.of());
                 } else {
                     say(p, Cast.HOB, List.of(
-                            Txt.t(p, "Fine ears. Marla bakes with these tonight.", "Schöne Ähren. Daraus backt Marla heute Abend."),
-                            Txt.t(p, "Keep the hoe. The mainland has whole farms waiting for it.",
-                                    "Behalt die Hacke. Auf dem Festland warten ganze Farmen auf sie."),
-                            Txt.t(p, "Hilde at the Old Watch is next: back through the village and up the hill.",
-                                    "Als Nächstes Hilde an der Alten Wacht: zurück durchs Dorf und den Hügel hinauf.")), List.of());
+                            Txt.t(p, "Fine ears. Marla bakes with these tonight. Keep the hoe.",
+                                    "Schöne Ähren. Daraus backt Marla heute Abend. Behalt die Hacke."),
+                            Txt.t(p, "Captain Wim was asking for you. He's at the pier, south of the village.",
+                                    "Kapitän Wim hat nach dir gefragt. Er ist am Steg, südlich vom Dorf.")), List.of());
                 }
             }
             case BAKE_BISCUIT -> {
                 biscuitMakings(p);
                 say(p, Cast.HOB, List.of(Txt.t(p, "Journal, Recipe Book, the shelf AetherMobs. Follow the gold ring, also onto the next page. Then Insta Craft.",
                         "Journal, Rezeptbuch, das Regal AetherMobs. Folge dem goldenen Ring, auch auf die nächste Seite. Dann Insta Craft.")), List.of());
+            }
+            case FEED_PET -> {
+                biscuitMakings(p);
+                say(p, Cast.HOB, List.of(hasTreat(p)
+                        ? Txt.t(p, "The Pet Biscuit: in your hand, then right-click. Your rabbit has to be out for it.",
+                        "Der Pet Biscuit: in die Hand, dann Rechtsklick. Dein Kaninchen muss dafür draußen sein.")
+                        : Txt.t(p, "Bake the Pet Biscuit first: Journal, Recipe Book, AetherMobs. Then in your hand, right-click.",
+                        "Back erst den Pet Biscuit: Journal, Rezeptbuch, AetherMobs. Dann in die Hand, Rechtsklick.")), List.of());
             }
             default -> {
                 if (s.step.ordinal() < Step.TALK_HOB.ordinal()) {
@@ -1718,35 +1638,34 @@ public final class Director {
     private void wren(Player p, Session s) {
         switch (s.step) {
             case TALK_WREN -> {
-                if (s.seen.add("sphere-kit")) {
-                    present(p, Cast.WREN, List.of(new ItemStack(Material.COAL, 4), new ItemStack(Material.OAK_PLANKS, 4)),
-                            Txt.t(p, "✔ Coal and planks · for a Catch Sphere", "✔ Kohle und Bretter · für eine Catch Sphere"));
-                } else {
-                    topUp(p, Material.COAL, 4);
-                    topUp(p, Material.OAK_PLANKS, 4);
+                PetAccess pets = AetherServices.pets();
+                if (s.seen.add("sphere-kit") && pets != null) {
+                    ItemStack sphere = null;
+                    try {
+                        sphere = pets.catchSphere("common");
+                    } catch (RuntimeException ignored) {
+                        // no spheres on this server: the kit puts one in the bag
+                    }
+                    if (sphere != null && !sphere.getType().isAir()) {
+                        sphere.setAmount(1);
+                        present(p, Cast.WREN, List.of(sphere), Txt.t(p, "✔ A Catch Sphere · from Wren", "✔ Eine Catch Sphere · von Wren"));
+                    }
                 }
-                unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
-                unlock(p, "PETS", Txt.t(p, "Pets", "Pets"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
-                enter(p, s, Step.CRAFT_SPHERE);
-                say(p, Cast.WREN, List.of(
-                        Txt.t(p, "Oh, hello! I'm Wren. See the rabbits out in the meadow? They are wild pets.",
-                                "Oh, hallo! Ich bin Wren. Siehst du die Kaninchen draußen auf der Wiese? Das sind wilde Pets."),
-                        Txt.t(p, "Catch one and it walks with you. It helps you, and it levels up with you.",
-                                "Fang eins, und es läuft mit dir. Es hilft dir, und es steigt mit dir im Level."),
-                        Txt.t(p, "You catch them with a Catch Sphere. I have put coal and planks in your pockets.",
-                                "Man fängt sie mit einer Catch Sphere. Ich hab dir Kohle und Bretter eingesteckt."),
-                        Txt.t(p, "At my workbench: coal in the four corners, planks on the four sides, the middle stays empty.",
-                                "An meiner Werkbank: Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte bleibt leer."),
-                        Txt.t(p, "The Recipe Book in your Journal knows the shape too.",
-                                "Das Rezeptbuch in deinem Journal kennt die Form auch.")), List.of());
-            }
-            case CRAFT_SPHERE -> {
                 if (!hasSphere(p)) {
-                    topUp(p, Material.COAL, 4);
-                    topUp(p, Material.OAK_PLANKS, 4);
+                    giveSphere(p);
                 }
-                say(p, Cast.WREN, List.of(Txt.t(p, "My workbench, right here. Coal in the four corners, planks on the four sides, the middle empty.",
-                        "Meine Werkbank, gleich hier. Kohle in die vier Ecken, Bretter an die vier Seiten, die Mitte leer.")), List.of());
+                ProgressAccess progress = AetherServices.progress();
+                if (progress != null && progress.unlockSilent(p, "PETS")) {
+                    progress.refreshManager(p);
+                }
+                enter(p, s, Step.CATCH_PET);
+                say(p, Cast.WREN, List.of(
+                        Txt.t(p, "Oh, hello! I'm Wren. The rabbits on the meadow are wild pets: catch one and it walks with you.",
+                                "Oh, hallo! Ich bin Wren. Die Kaninchen auf der Wiese sind wilde Pets: Fang eins, und es läuft mit dir."),
+                        Txt.t(p, "Here, a Catch Sphere. In your hand, look at the rabbit, right-click: you throw it.",
+                                "Hier, eine Catch Sphere. In die Hand, das Kaninchen anschauen, Rechtsklick: Du wirfst sie."),
+                        Txt.t(p, "Then a bar shows under your crosshair. When it says Now, click once more. Your first one never gets away.",
+                                "Dann erscheint eine Leiste unter deinem Fadenkreuz. Wenn sie Now sagt, klick noch einmal. Dein erstes entwischt nie.")), List.of());
             }
             case CATCH_PET -> {
                 if (!hasSphere(p)) {
@@ -1754,17 +1673,6 @@ public final class Director {
                 }
                 say(p, Cast.WREN, catchLines(p), List.of());
             }
-            case EQUIP_PET -> say(p, Cast.WREN, List.of(Txt.t(p, "Open your Journal, then Pets. Click your rabbit, then Equip Pet: it comes out and walks with you.",
-                    "Öffne dein Journal, dann Pets. Klick dein Kaninchen an, dann Equip Pet: Es kommt raus und läuft mit dir.")), List.of());
-            case FEED_PET -> {
-                biscuitMakings(p);
-                say(p, Cast.WREN, List.of(hasTreat(p)
-                        ? Txt.t(p, "The Pet Biscuit: take it in your hand and right-click. Your rabbit has to be out for it.",
-                        "Der Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick. Dein Kaninchen muss dafür draußen sein.")
-                        : Txt.t(p, "Bake Hob's Pet Biscuit first: four ears in a square, Recipe Book, AetherMobs. Then in your hand, right-click.",
-                        "Back erst Hobs Pet Biscuit: vier Ähren im Quadrat, Rezeptbuch, AetherMobs. Dann in die Hand, Rechtsklick.")), List.of());
-            }
-            case OPEN_LEX -> say(p, Cast.WREN, lexLines(p), List.of());
             default -> {
                 if (s.step.ordinal() < Step.TALK_WREN.ordinal()) {
                     say(p, Cast.WREN, List.of(Txt.t(p, "Hello! Finish with the others first, then come and meet the rabbits.",
@@ -1781,46 +1689,25 @@ public final class Director {
 
     private static List<String> catchLines(Player p) {
         return List.of(
-                Txt.t(p, "Take the sphere in your hand, look at the rabbit and right-click: you throw it.",
-                        "Nimm die Sphere in die Hand, schau das Kaninchen an und mach Rechtsklick: Du wirfst sie."),
-                Txt.t(p, "Then a bar shows under your crosshair. When it says Now, click once more.",
-                        "Dann erscheint eine Leiste unter deinem Fadenkreuz. Wenn sie Now sagt, klick noch einmal."),
-                Txt.t(p, "Your first one cannot get away. It never does.",
-                        "Dein erstes kann nicht entwischen. Das tut es nie."));
-    }
-
-    private static List<String> lexLines(Player p) {
-        return List.of(
-                Txt.t(p, "The Aetherlex is your book of pets: every kind you have seen, every kind you have caught, and where it lives.",
-                        "Das Aetherlex ist dein Buch der Pets: jede Art, die du gesehen hast, jede, die du gefangen hast, und wo sie lebt."),
-                Txt.t(p, "Filling it pays. Every new kind gives EXP, and every third new kind gives you Catch Spheres.",
-                        "Es zu füllen lohnt sich. Jede neue Art bringt EXP, und jede dritte neue Art schenkt dir Catch Spheres."),
-                Txt.t(p, "Thirteen kinds live on this island alone. Squirrels in Burr's wood, a fox at the north wood, an owl on the Old Watch, a turtle on the beach.",
-                        "Allein auf dieser Insel leben dreizehn Arten. Eichhörnchen in Burrs Wald, ein Fuchs am Nordwald, eine Eule auf dem Alten Wachturm, eine Schildkröte am Strand."),
-                Txt.t(p, "Open your Journal, then Pets. The Aetherlex is in the bottom row.",
-                        "Öffne dein Journal, dann Pets. Das Aetherlex ist in der untersten Reihe."));
+                Txt.t(p, "Sphere in your hand, look at the rabbit, right-click: you throw it.",
+                        "Sphere in die Hand, das Kaninchen anschauen, Rechtsklick: Du wirfst sie."),
+                Txt.t(p, "When the bar under your crosshair says Now, click once more.",
+                        "Wenn die Leiste unter deinem Fadenkreuz Now sagt, klick noch einmal."));
     }
 
     private void hilde(Player p, Session s) {
         switch (s.step) {
             case TALK_HILDE -> {
-                unlock(p, "SKILLS", Txt.t(p, "Skills and skill trees", "Skills und Skill-Bäume"), Txt.t(p, "A page in your Journal", "Eine Seite in deinem Journal"));
-                enter(p, s, Step.TALENT);
-                say(p, Cast.HILDE, List.of(
-                        Txt.t(p, "Recruit {player}. Armour on, blade at hand. Good. I'm Hilde.",
-                                "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut. Ich bin Hilde."),
-                        Txt.t(p, "Before we fight: your skill trees. Every skill has one, and levels give you points for it.",
-                                "Bevor wir kämpfen: deine Skill-Bäume. Jeder Skill hat einen, und Level bringen dir Punkte dafür."),
-                        Txt.t(p, "You have one point in Combat already.",
-                                "Einen Punkt in Combat hast du schon."),
-                        Txt.t(p, "Open your Journal and click Skills, it glows. Then Combat.",
-                                "Öffne dein Journal und klick auf Skills, es leuchtet. Dann Combat."),
-                        Txt.t(p, "The node on the far left glows: Longer Dodge. Click it, and it is yours.",
-                                "Ganz links leuchtet ein Knoten: Longer Dodge. Klick ihn an, dann gehört er dir.")), List.of());
+                enter(p, s, Step.DRILL_FINISHER);
+                List<String> lines = new ArrayList<>();
+                lines.add(Txt.t(p, "Recruit {player}. Armour on, blade at hand. Good. I'm Hilde.",
+                        "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut. Ich bin Hilde."));
+                lines.addAll(drillLines(p, Step.DRILL_FINISHER, true));
+                say(p, Cast.HILDE, lines, List.of());
             }
-            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Skills, Combat, then the glowing node on the far left.",
-                    "Journal, Skills, Combat, dann der leuchtende Knoten ganz links.")), List.of());
-            case DRILL_FINISHER, DRILL_PARRY, DRILL_ROLL, DRILL_DASH -> {
+            case TALENT -> say(p, Cast.HILDE, List.of(Txt.t(p, "Journal, Character, Skills, then Combat: the glowing node on the far left.",
+                    "Journal, Charakter, Skills, dann Combat: der leuchtende Knoten ganz links.")), List.of());
+            case DRILL_FINISHER, DRILL_PARRY, DRILL_ROLL -> {
                 if (!hasGolem(p)) {
                     golem(p, s.step);
                 }
@@ -1831,16 +1718,20 @@ public final class Director {
                             "Der alte Friedhof, Rekrut: durchs Tor raus, dann den Weg Richtung Leuchtturm hinab."),
                     Txt.t(p, "Four of the dead back into the ground. Full swings, parry, roll: all of it works on them too.",
                             "Vier Tote zurück in die Erde. Volle Schläge, parieren, rollen: Alles davon wirkt auch bei ihnen.")), List.of());
+            case TALK_WIM_BELL -> say(p, Cast.HILDE, List.of(Txt.t(p, "Captain Wim is looking for you, recruit. The pier, south of the village.",
+                    "Kapitän Wim sucht dich, Rekrut. Der Steg, südlich vom Dorf.")), List.of());
             case GO_FLAT, BOSS -> say(p, Cast.HILDE, List.of(
-                    Txt.t(p, "The Flat, recruit. Down the path behind my tower.",
-                            "Das Watt, Rekrut. Den Pfad hinter meinem Turm hinab."),
-                    Txt.t(p, "He fights the way you trained. His claw: parry it. When he jumps: roll. And hit him while he lies there.",
-                            "Er kämpft so, wie du es geübt hast. Seine Schere: parieren. Wenn er springt: rollen. Und schlag zu, solange er daliegt."),
-                    Txt.t(p, "Bring that bell home.", "Bring die Glocke heim.")), List.of());
+                    Txt.t(p, "Old Clanger fights the way you trained. His claw: parry it. When he jumps: roll.",
+                            "Old Clanger kämpft so, wie du es geübt hast. Seine Schere: parieren. Wenn er springt: rollen."),
+                    Txt.t(p, "And hit him while he lies there. Bring that bell home.",
+                            "Und schlag zu, solange er daliegt. Bring die Glocke heim.")), List.of());
             default -> {
                 if (s.step.ordinal() > Step.BOSS.ordinal()) {
                     say(p, Cast.HILDE, List.of(Txt.t(p, "You brought the bell home, recruit. Dismissed. The ferry is waiting.",
                             "Du hast die Glocke heimgebracht, Rekrut. Wegtreten. Die Fähre wartet.")), List.of());
+                } else if (s.step.after(Step.FIGHT_RESTLESS)) {
+                    say(p, Cast.HILDE, List.of(Txt.t(p, "The ring stays open, recruit. Now off with you, the others are waiting.",
+                            "Der Ring bleibt offen, Rekrut. Und jetzt ab, die anderen warten.")), List.of());
                 } else {
                     say(p, Cast.HILDE, List.of(Txt.t(p, "Not yet, {player}. Come back with armour and a blade.",
                             "Noch nicht, {player}. Komm mit Rüstung und Klinge wieder.")), List.of());
@@ -1858,15 +1749,11 @@ public final class Director {
         switch (step) {
             case DRILL_FINISHER -> {
                 if (intro) {
-                    lines.add(Txt.t(p, "Good pick. Now into the ring: the straw dummy in the middle stands still for now.",
-                            "Gute Wahl. Jetzt in den Ring: Die Strohpuppe in der Mitte hält erst mal still."));
-                    lines.add(Txt.t(p, "First, how you hit. Hammering the button hits weak.",
-                            "Zuerst, wie du zuschlägst. Auf die Taste hämmern trifft schwach."));
+                    lines.add(Txt.t(p, "Into the ring, the straw dummy stands still for now. Hammering the button hits weak.",
+                            "Rein in den Ring, die Strohpuppe hält erst mal still. Auf die Taste hämmern trifft schwach."));
                 }
-                lines.add(Txt.t(p, "Strike, then wait until the ring around your crosshair has closed again. Then strike again.",
-                        "Schlag zu, dann warte, bis sich der Ring um dein Fadenkreuz wieder geschlossen hat. Dann schlag wieder."));
-                lines.add(Txt.t(p, "A gold ring and a bright ping: that swing counted in full. Red means too early.",
-                        "Goldener Ring und ein heller Ton: Der Schlag hat voll gezählt. Rot heißt zu früh."));
+                lines.add(Txt.t(p, "Strike, then wait until the ring around your crosshair has closed. A gold ring and a bright ping: that swing counted in full.",
+                        "Schlag zu, dann warte, bis sich der Ring um dein Fadenkreuz geschlossen hat. Goldener Ring und ein heller Ton: Der Schlag hat voll gezählt."));
                 lines.add(Txt.t(p, "Three full swings in a row, and the third is a finisher.",
                         "Drei volle Schläge hintereinander, und der dritte ist ein Finisher."));
             }
@@ -1875,35 +1762,20 @@ public final class Director {
                     lines.add(Txt.t(p, "That is how you hit here. Now it hits back, so stay close to it.",
                             "So schlägt man hier zu. Jetzt schlägt sie zurück, also bleib nah an ihr dran."));
                 }
-                lines.add(Txt.t(p, "Yellow over the dummy means a jab is coming: get ready. When the mark turns green and says NOW, press {swap}.",
-                        "Gelb über der Puppe heißt: Ein Stoß kommt, mach dich bereit. Wird das Zeichen grün und sagt JETZT, drück {swap}."));
-                lines.add(Txt.t(p, "It is the key that swaps your hands, the mark over the dummy shows yours. A parry turns the blow aside, and your next hit lands harder.",
-                        "Das ist die Taste zum Händetauschen, das Zeichen über der Puppe zeigt deine. Eine Parade lenkt den Schlag ab, und dein nächster Treffer sitzt härter."));
-                lines.add(Txt.t(p, "Parry two jabs.", "Pariere zwei Stöße."));
+                lines.add(Txt.t(p, "Yellow over the dummy: a jab is coming. When the mark turns green and says NOW, press {swap}.",
+                        "Gelb über der Puppe: Ein Stoß kommt. Wird das Zeichen grün und sagt JETZT, drück {swap}."));
+                lines.add(Txt.t(p, "A parry turns the blow aside, and your next hit lands harder. Parry two jabs.",
+                        "Eine Parade lenkt den Schlag ab, und dein nächster Treffer sitzt härter. Pariere zwei Stöße."));
             }
             case DRILL_ROLL -> {
                 if (intro) {
-                    lines.add(Txt.t(p, "Clean! Now the red '!!'. No parrying that one.",
-                            "Sauber! Jetzt das rote '!!'. Das parierst du nicht."));
+                    lines.add(Txt.t(p, "Clean! Now the red '!!'. No parrying that one: the red ring on the ground shows where it lands.",
+                            "Sauber! Jetzt das rote '!!'. Das parierst du nicht: Der rote Ring am Boden zeigt, wo es einschlägt."));
                 }
-                lines.add(Txt.t(p, "The red ring on the ground shows where it lands.",
-                        "Der rote Ring am Boden zeigt, wo es einschlägt."));
-                lines.add(Txt.t(p, "When the mark turns green and says NOW: hold {sneak} and press {jump}. You roll.",
-                        "Wird das Zeichen grün und sagt JETZT: {sneak} halten und {jump} drücken. Du rollst."));
-                lines.add(Txt.t(p, "Nothing hits you while you roll. Roll through two of them.",
-                        "Beim Rollen trifft dich nichts. Rolle durch zwei davon."));
-            }
-            case DRILL_DASH -> {
-                if (intro) {
-                    lines.add(Txt.t(p, "Through! One more move: the dash.", "Durch! Noch eine Bewegung: der Dash."));
-                }
-                lines.add(Txt.t(p, "{sprint}, then tap {sneak}. It carries you a few steps in a blink.",
-                        "{sprint}, dann kurz {sneak}. Er trägt dich im Nu ein paar Schritte weit."));
-                lines.add(Txt.t(p, "Parry, roll and dash all cost stamina. That is the gold bar under your health, top left.",
-                        "Parieren, Rollen und Dash kosten Ausdauer. Das ist die goldene Leiste unter deinem Leben, oben links."));
-                lines.add(Txt.t(p, "It fills again by itself. Run it empty and you stand there winded for a moment.",
-                        "Sie füllt sich von selbst wieder. Ist sie leer, stehst du einen Moment außer Atem da."));
-                lines.add(Txt.t(p, "Dash once across the ring.", "Mach einen Dash quer durch den Ring."));
+                lines.add(Txt.t(p, "When the mark turns green and says NOW: hold {sneak} and press {jump}. You roll, and nothing hits you.",
+                        "Wird das Zeichen grün und sagt JETZT: {sneak} halten und {jump} drücken. Du rollst, und nichts trifft dich."));
+                lines.add(Txt.t(p, "Parry and roll cost stamina, the gold bar under your health. Roll through two of them.",
+                        "Parieren und Rollen kosten Ausdauer, die goldene Leiste unter deinem Leben. Rolle durch zwei davon."));
             }
             default -> {
             }
@@ -1913,9 +1785,23 @@ public final class Director {
     }
 
     private void wim(Player p, Session s) {
+        if (s.step == Step.TALK_WIM_BELL) {
+            enter(p, s, Step.GO_FLAT);
+            say(p, Cast.WIM, List.of(
+                    Txt.t(p, "You're new here? Captain Wim. Bad news first: no ship leaves without its bell, and ours is gone.",
+                            "Du bist also neu hier? Kapitän Wim. Erst die schlechte Nachricht: Ohne Glocke legt kein Schiff ab, und unsere ist weg."),
+                    Txt.t(p, "Something down on the Flat is wearing it. Hilde showed you what you need for that.",
+                            "Unten im Watt trägt sie jemand spazieren. Was du dafür brauchst, hat Hilde dir gezeigt.")), List.of());
+            return;
+        }
+        if (s.step == Step.GO_FLAT || s.step == Step.BOSS) {
+            say(p, Cast.WIM, List.of(Txt.t(p, "East along the shore, to the sand. Bring my bell back.",
+                    "Am Ufer entlang nach Osten, zum Sand. Bring meine Glocke zurück.")), List.of());
+            return;
+        }
         if (s.step != Step.TALK_WIM) {
-            say(p, Cast.WIM, List.of(Txt.t(p, "We sail when you're ready, and not a lesson sooner. Nobody sails to the mainland unprepared.",
-                    "Wir segeln, wenn du so weit bist, und keine Lektion früher. Niemand segelt unvorbereitet zum Festland.")), List.of());
+            say(p, Cast.WIM, List.of(Txt.t(p, "We sail when you're ready, and not a lesson sooner.",
+                    "Wir segeln, wenn du so weit bist, und keine Lektion früher.")), List.of());
             return;
         }
         ensure(p, "simple_hoe");
@@ -1924,17 +1810,14 @@ public final class Director {
         String go = Txt.t(p, "Cast off!", "Leinen los!");
         String stay = Txt.t(p, "One more look around.", "Ich schau mich noch um.");
         say(p, Cast.WIM, List.of(
-                Txt.t(p, "So you're the one who got my bell back! Captain Wim.",
-                        "Du hast also meine Glocke zurückgeholt! Kapitän Wim."),
+                Txt.t(p, "You got my bell back! Now we can sail.",
+                        "Du hast meine Glocke zurückgeholt! Jetzt können wir segeln."),
                 pet ? Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, your first tree node, a pet at your heel, and you can fight.",
                         "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, dein erster Baum-Knoten, ein Pet an deiner Seite, und kämpfen kannst du auch.")
                         : Txt.t(p, "Journal, axe, pickaxe, hoe, armour, a booster you made yourself, your first tree node, and you can fight.",
                         "Journal, Axt, Spitzhacke, Hacke, Rüstung, ein selbst gebauter Booster, dein erster Baum-Knoten, und kämpfen kannst du auch."),
-                Txt.t(p, "That is what I call prepared.", "Das nenne ich vorbereitet."),
-                Txt.t(p, "The mainland has work for every bit of it. And the island stays where it is: you are welcome back any day.",
-                        "Auf dem Festland gibt es für alles davon Arbeit. Und die Insel bleibt, wo sie ist: Du bist jeden Tag wieder willkommen."),
-                Txt.t(p, "Ready? Once we cast off, the next stop is Anker Harbour.",
-                        "Bereit? Wenn wir ablegen, ist der nächste Halt Anker Harbour.")),
+                Txt.t(p, "That is what I call prepared. Ready? Next stop: Anker Harbour.",
+                        "Das nenne ich vorbereitet. Bereit? Nächster Halt: Anker Harbour.")),
                 List.of(new TalkAccess.Reply(go, NamedTextColor.GREEN, () -> {
                     if (of(p) == s && s.step == Step.TALK_WIM) {
                         enter(p, s, Step.DEPART);
@@ -2131,46 +2014,38 @@ public final class Director {
                 if (s.step == Step.OPEN_JOURNAL) {
                     s.progress(now());
                     s.seen.add("journal");
+                    // no card here: the bar at the top already says where the way goes when the book is closed
                     taskDone(p, s, Step.TALK_BURR);
-                    Guide.toast(p, Txt.t(p, "Journal", "Journal"),
-                            Txt.t(p, "§7Everything you learn is in here.", "§7Hier steht alles, was du lernst."),
-                            Txt.t(p, "Close it and follow the arrows down to Burr", "Schließ es und folge den Pfeilen hinab zu Burr"));
                 }
             }
             case "APPLY_BOOSTER" -> {
                 if (s.step == Step.SOCKET) {
                     s.progress(now());
                     s.seen.add("boosters");
-                    taskDone(p, s, Step.TALK_HOB);
-                    react(p, Cast.ANSEL, Txt.t(p, "Now that has a bite. Next the Downs: through the village and out the west lane. Hob has a hoe for you.",
-                            "Jetzt hat das Biss. Als Nächstes die Downs: durchs Dorf und den Weg nach Westen raus. Hob hat eine Hacke für dich."));
+                    taskDone(p, s, Step.TALK_HILDE);
+                    react(p, Cast.ANSEL, Txt.t(p, "Now that has a bite. Hilde at the Old Watch will want to see it.",
+                            "Jetzt hat das Biss. Hilde an der Alten Wacht will das sehen."));
                     Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Boosters", "Booster"),
                             List.of(Txt.t(p, "§7Nine of one material, pressed at a workbench: a booster.", "§7Neun Stück eines Materials, an der Werkbank gepresst: ein Booster."),
                                     Txt.t(p, "§7At an anvil: gear on the seal, booster into a slot.", "§7Am Amboss: Teil aufs Siegel, Booster in einen Platz."),
                                     Txt.t(p, "§7They come out again with one click.", "§7Mit einem Klick kommen sie wieder raus.")),
-                            null, Txt.t(p, "Next: Hob on the Downs", "Als Nächstes: Hob auf den Downs"), "§c");
+                            null, Txt.t(p, "Next: Hilde at the Old Watch", "Als Nächstes: Hilde an der Alten Wacht"), "§c");
                 }
             }
             case "PET_CATCH" -> {
-                if (s.step == Step.CATCH_PET || s.step == Step.CRAFT_SPHERE) {
+                if (s.step == Step.CATCH_PET) {
                     caught(p, s);
                 }
             }
-            case "AETHER_PET" -> {
-                if (s.step == Step.EQUIP_PET) {
-                    petOut(p, s);
-                }
-            }
             case "PET_TREAT" -> {
-                if (s.step == Step.FEED_PET || s.step == Step.EQUIP_PET) {
+                if (s.step == Step.FEED_PET) {
                     fed(p, s);
                 }
             }
             case "AETHER_SKILL" -> {
                 if (s.step == Step.TALENT) {
                     s.progress(now());
-                    taskDone(p, s, Step.DRILL_FINISHER);
-                    drillBegins(p, s);
+                    skilled(p, s);
                 }
             }
             case "COMBAT_PARRY" -> {
@@ -2192,8 +2067,7 @@ public final class Director {
                     if (++s.a < ROLL_GOAL) {
                         react(p, Cast.HILDE, Txt.t(p, "That is the roll! Once more.", "Das ist die Rolle! Noch einmal."));
                     } else {
-                        taskDone(p, s, Step.DRILL_DASH);
-                        drillBegins(p, s);
+                        rolled(p, s);
                     }
                 } else if (s.sparring || s.step == Step.FIGHT_RESTLESS) {
                     Txt.actionBar(p, Txt.t(p, "§a✔ Rolled through", "§a✔ Durchgerollt"));
@@ -2209,28 +2083,44 @@ public final class Director {
                     Txt.actionBar(p, Txt.t(p, "§a✔ Three full swings", "§a✔ Drei volle Schläge"));
                 }
             }
-            case "COMBAT_DASH" -> {
-                if (s.step == Step.DRILL_DASH) {
-                    s.progress(now());
-                    clearGolem(p);
-                    if (isle.graveyard().open()) {
-                        taskDone(p, s, Step.FIGHT_RESTLESS);
-                        react(p, Cast.HILDE, Txt.t(p, "Good. But straw forgives. The old graveyard, down the lane to the lighthouse: the dead there don't rest. Put four of them back, recruit.",
-                                "Gut. Aber Stroh verzeiht alles. Der alte Friedhof, den Weg zum Leuchtturm hinab: Die Toten dort ruhen nicht. Bring vier von ihnen zur Ruhe, Rekrut."));
-                        Guide.note(p, Txt.t(p, "Real monsters", "Echte Monster"),
-                                List.of(Txt.t(p, "§7Everything the dummy taught works on them too.", "§7Alles von der Puppe wirkt auch bei ihnen."),
-                                        Txt.t(p, "§7They give no sign: §fparry §7just before the blow lands.", "§7Sie zeigen kein Zeichen: §fparier§7, kurz bevor der Schlag sitzt.")),
-                                Txt.t(p, "Next: the old graveyard", "Als Nächstes: der alte Friedhof"));
-                    } else {
-                        taskDone(p, s, Step.GO_FLAT);
-                        trained(p, Txt.t(p, "That is how you fight here. One thing left, recruit: the harbour bell is gone. Something on the Flat is wearing it.",
-                                "So kämpft man hier. Eins noch, Rekrut: Die Hafenglocke ist weg. Unten im Watt trägt sie jemand spazieren."));
-                    }
-                }
-            }
             default -> {
             }
         }
+    }
+
+    /**
+     * Two clean rolls: the drills are done. Hilde's first skill point comes right after the roll it lengthens
+     * (Longer Dodge), the skill tree opens with it.
+     */
+    private void rolled(Player p, Session s) {
+        taskDone(p, s, Step.TALENT);
+        ProgressAccess progress = AetherServices.progress();
+        if (progress != null && progress.unlockSilent(p, "SKILLS")) {
+            progress.refreshManager(p);
+        }
+        say(p, Cast.HILDE, List.of(
+                Txt.t(p, "Through, both times! Now make that roll longer: your first skill point.",
+                        "Beide Male durch! Jetzt mach die Rolle länger: dein erster Skillpunkt."),
+                Txt.t(p, "Every skill has a tree, and levels give points for it. You have one in Combat.",
+                        "Jeder Skill hat einen Baum, und Level bringen Punkte dafür. Einen hast du in Combat."),
+                Txt.t(p, "Journal, Character, Skills, then Combat: the glowing node on the far left, Longer Dodge.",
+                        "Journal, Charakter, Skills, dann Combat: der leuchtende Knoten ganz links, Longer Dodge.")), List.of());
+    }
+
+    /** The first node is learnt: from the straw to the real dead (or, without the graveyard, on to Wren). */
+    private void skilled(Player p, Session s) {
+        if (isle.graveyard().open()) {
+            taskDone(p, s, Step.FIGHT_RESTLESS);
+            react(p, Cast.HILDE, Txt.t(p, "Good. But straw forgives. The old graveyard down the lane to the lighthouse: put four of the dead back to rest.",
+                    "Gut. Aber Stroh verzeiht alles. Der alte Friedhof, den Weg zum Leuchtturm hinab: Bring vier der Toten zur Ruhe."));
+            Guide.note(p, Txt.t(p, "Real monsters", "Echte Monster"),
+                    List.of(Txt.t(p, "§7Everything the dummy taught works on them too.", "§7Alles von der Puppe wirkt auch bei ihnen."),
+                            Txt.t(p, "§7They give no sign: §fparry §7just before the blow lands.", "§7Sie zeigen kein Zeichen: §fparier§7, kurz bevor der Schlag sitzt.")),
+                    null);
+            return;
+        }
+        taskDone(p, s, Step.TALK_WREN);
+        trained(p, Txt.t(p, "That is how you fight here, recruit. Dismissed.", "So kämpft man hier, Rekrut. Wegtreten."));
     }
 
     /** One of the graveyard's dead fell to this player (see {@link Graveyard}). */
@@ -2245,20 +2135,19 @@ public final class Director {
             return;
         }
         isle.graveyard().clear(p);
-        taskDone(p, s, Step.GO_FLAT);
-        trained(p, Txt.t(p, "Now you are ready. One thing left, recruit: the harbour bell is gone. Something on the Flat is wearing it.",
-                "Jetzt bist du so weit. Eins noch, Rekrut: Die Hafenglocke ist weg. Unten im Watt trägt sie jemand spazieren."));
+        taskDone(p, s, Step.TALK_WREN);
+        trained(p, Txt.t(p, "That is how you fight here, recruit. Dismissed.", "So kämpft man hier, Rekrut. Wegtreten."));
     }
 
-    /** The fighting lessons are over: what Hilde says about the bell, and the card that sums up how one fights here. */
+    /** The fighting lessons are over: Hilde's last word, and the card that sums up how one fights here. */
     private void trained(Player p, String line) {
         react(p, Cast.HILDE, line);
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "How you fight here", "So kämpfst du hier"),
                 List.of(Txt.t(p, "§fFull swings §7hit hard. Three in a row: a finisher.", "§fVolle Schläge §7treffen hart. Drei hintereinander: ein Finisher."),
                         Txt.plainKeys(p, Txt.t(p, "§eYellow !§7: parry with §f{swap}", "§eGelbes !§7: parieren mit §f{swap}")),
                         Txt.plainKeys(p, Txt.t(p, "§cRed !!§7: roll with §f{sneak} §7+ §f{jump}", "§cRotes !!§7: rollen mit §f{sneak} §7+ §f{jump}")),
-                        Txt.plainKeys(p, Txt.t(p, "§7Dash: §f{sprint}§7, then §f{sneak}§7. All of it costs §6stamina§7.", "§7Dash: §f{sprint}§7, dann §f{sneak}§7. Alles kostet §6Ausdauer§7."))),
-                null, Txt.t(p, "Next: down to the Flat", "Als Nächstes: hinunter aufs Watt"), "§a");
+                        Txt.t(p, "§7Parry and roll cost §6stamina§7.", "§7Parieren und Rollen kosten §6Ausdauer§7.")),
+                null, Txt.t(p, "Next: Wren at her fold", "Als Nächstes: Wren an ihrem Pferch"), "§a");
     }
 
     void onCrafted(Player p, String target, int amount) {
@@ -2272,10 +2161,9 @@ public final class Director {
             taskDone(p, s, Step.TALK_GRETT);
             react(p, Cast.BURR, Txt.t(p, "Not bad for a first one! Grett at the quarry will put it to work: over the bridge by the waterfall, down the stair.",
                     "Nicht schlecht fürs erste Mal! Grett im Steinbruch gibt ihr Arbeit: über die Brücke am Wasserfall, die Treppe hinab."));
-            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Crafting", "Bauen"),
-                    List.of(Txt.t(p, "§7Any workbench opens the crafting grid.", "§7Jede Werkbank öffnet das Baufeld."),
-                            Txt.t(p, "§7The Recipe Book in your Journal knows every shape.", "§7Das Rezeptbuch im Journal kennt jede Form.")),
-                    null, Txt.t(p, "Next: Grett at the quarry", "Als Nächstes: Grett im Steinbruch"), "§6");
+            Guide.note(p, Txt.t(p, "Crafting", "Bauen"),
+                    List.of(Txt.t(p, "§7The Recipe Book in your Journal knows every shape.", "§7Das Rezeptbuch im Journal kennt jede Form.")),
+                    null);
             return;
         }
         if (s.step == Step.CRAFT_MINING_PICK && id.equals("mining_pickaxe")) {
@@ -2283,11 +2171,6 @@ public final class Director {
             taskDone(p, s, Step.MINE_COPPER);
             react(p, Cast.GRETT, Txt.t(p, "Fourteen! That takes copper: the orange-green stone under the crane.",
                     "Vierzehn! Die schafft Kupfer: der orange-grüne Stein unterm Kran."));
-            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining Power", "Abbaukraft"),
-                    List.of(Txt.t(p, "§7Every ore needs it: coal §f8§7, copper §f14§7, iron §f24§7.", "§7Jedes Erz braucht sie: Kohle §f8§7, Kupfer §f14§7, Eisen §f24§7."),
-                            Txt.t(p, "§7Your pickaxe and your Mining Armour add up.", "§7Spitzhacke und Bergbau-Rüstung zählen zusammen."),
-                            Txt.t(p, "§7The Journal has a workbench of its own.", "§7Das Journal hat eine eigene Werkbank.")),
-                    null, Txt.t(p, "Next: copper under the crane", "Als Nächstes: Kupfer unterm Kran"), "§7");
             return;
         }
         if (s.step == Step.CRAFT_MINING_CHEST && id.equals("mining_chestplate")) {
@@ -2295,10 +2178,6 @@ public final class Director {
             taskDone(p, s, Step.BREAK_IRON);
             react(p, Cast.GRETT, Txt.t(p, "Put it on, then back to the iron. Fourteen and ten make twenty-four.",
                     "Zieh sie an, dann zurück ans Eisen. Vierzehn und zehn macht vierundzwanzig."));
-            return;
-        }
-        if (s.step == Step.CRAFT_SPHERE && id.startsWith("catch_sphere")) {
-            sphereMade(p, s);
             return;
         }
         if (s.step == Step.BAKE_BISCUIT && id.equalsIgnoreCase(biscuitRecipe())) {
@@ -2333,15 +2212,13 @@ public final class Director {
         String name = material.name();
         if (name.endsWith("_LOG") || name.endsWith("_WOOD")) {
             if (s.seen.add("skills-card")) {
-                // the first skill XP of this character: say what just happened
+                // the first skill XP of this character: one small line, the skill tree comes with Hilde
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (p.isOnline() && of(p) == s) {
-                        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Skills", "Skills"),
-                                List.of(Txt.t(p, "§7Everything you do trains its own skill:", "§7Alles, was du tust, trainiert seinen eigenen Skill:"),
-                                        Txt.t(p, "§fwood §7→ Foraging, §fstone §7→ Mining, §ffights §7→ Combat.", "§fHolz §7→ Holzsammeln, §fStein §7→ Bergbau, §fKämpfe §7→ Kampf."),
-                                        Txt.t(p, "§7Levels make you stronger and give points for your skill trees.", "§7Level machen dich stärker und bringen Punkte für deine Skill-Bäume."),
-                                        Txt.t(p, "§7Your Journal's Skills page shows them all.", "§7Die Skills-Seite im Journal zeigt sie alle.")),
-                                null, null, "§2");
+                        Guide.note(p, Txt.t(p, "Skills", "Skills"),
+                                List.of(Txt.t(p, "§7Everything you do trains its skill: wood trains §fForaging§7.",
+                                        "§7Alles, was du tust, trainiert seinen Skill: Holz trainiert §fHolzsammeln§7.")),
+                                null);
                     }
                 }, 50L);
             }
@@ -2374,10 +2251,7 @@ public final class Director {
             taskDone(p, s, Step.TALK_ANSEL);
             react(p, Cast.GRETT, Txt.t(p, "There it goes! Better ore, better gear: that is mining, here and on the mainland. Now your stone to Ansel.",
                     "Da bricht es! Besseres Erz, bessere Ausrüstung: So geht Bergbau, hier und auf dem Festland. Jetzt deinen Stein zu Ansel."));
-            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining", "Bergbau"),
-                    List.of(Txt.t(p, "§7Coal → Mining Pickaxe → copper → Mining Armour → iron.", "§7Kohle → Bergbau-Spitzhacke → Kupfer → Bergbau-Rüstung → Eisen."),
-                            Txt.t(p, "§7Every better ore makes the gear for the next one.", "§7Jedes bessere Erz macht die Ausrüstung fürs nächste.")),
-                    null, Txt.t(p, "Next: Ansel at the forge", "Als Nächstes: Ansel in der Schmiede"), "§7");
+            miningCard(p);
             return;
         }
         if (s.step == Step.MINE_COPPER || s.step == Step.MINE) {
@@ -2448,11 +2322,10 @@ public final class Director {
     private void harvestDone(Player p, Session s) {
         taskDone(p, s, Step.TRADE_HOB);
         react(p, Cast.HOB, Txt.t(p, "That will do! Bring them over.", "Das reicht! Bring sie rüber."));
-        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Farming", "Ackerbau"),
-                List.of(Txt.t(p, "§7Ripe crops are cut with a hoe, and they grow back.", "§7Reife Pflanzen schneidest du mit der Hacke, und sie wachsen nach."),
-                        Txt.t(p, "§7The mainland has whole farms: wheat, carrots, potatoes and more.",
-                                "§7Auf dem Festland gibt es ganze Farmen: Weizen, Karotten, Kartoffeln und mehr.")),
-                null, Txt.t(p, "Next: bring Hob the wheat", "Als Nächstes: Bring Hob den Weizen"), "§2");
+        Guide.note(p, Txt.t(p, "Farming", "Ackerbau"),
+                List.of(Txt.t(p, "§7The mainland has whole farms: wheat, carrots, potatoes and more.",
+                        "§7Auf dem Festland gibt es ganze Farmen: Weizen, Karotten, Kartoffeln und mehr.")),
+                null);
     }
 
     /** May this player cut the lesson field right now? (The house rules ask.) */
@@ -2461,11 +2334,21 @@ public final class Director {
         return s != null && (s.free || s.step.ordinal() >= Step.HARVEST.ordinal());
     }
 
+    /** The card that sums up the quarry (shown once the iron breaks, whichever way it came to that). */
+    private static void miningCard(Player p) {
+        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining", "Bergbau"),
+                List.of(Txt.t(p, "§7Every ore needs §fMining Power§7: coal §f8§7, copper §f14§7, iron §f24§7.",
+                                "§7Jedes Erz braucht §fAbbaukraft§7: Kohle §f8§7, Kupfer §f14§7, Eisen §f24§7."),
+                        Txt.t(p, "§7Your pickaxe and your Mining Armour add up.", "§7Spitzhacke und Bergbau-Rüstung zählen zusammen."),
+                        Txt.t(p, "§7Every better ore makes the gear for the next one.", "§7Jedes bessere Erz macht die Ausrüstung fürs nächste.")),
+                null, Txt.t(p, "Next: Ansel at the forge", "Als Nächstes: Ansel in der Schmiede"), "§7");
+    }
+
     /**
      * The player tried the iron. The first pickaxe is too weak for it: that is the lesson ({@code bites} false, a
-     * refused swing, {@code s.a} 1). Whoever already has the Mining Power (the Mining Pickaxe and copper armour, made
-     * on the island before this step) breaks it ({@code bites} true, from {@link #onBroken}, {@code s.a} 2), and
-     * Grett says how that worked.
+     * refused swing), and Grett explains it right there, at the iron (in her bubble when close, on the caption plate
+     * otherwise): nobody walks back to her for it. Whoever already has the Mining Power breaks it ({@code bites}
+     * true, from {@link #onBroken}) and goes straight on to Ansel.
      */
     void onIron(Player p, boolean bites) {
         Session s = of(p);
@@ -2476,19 +2359,25 @@ public final class Director {
                     : Txt.t(p, "§7Put the §fMining Chestplate §7on first: 14 + 10 = 24", "§7Zieh erst die §fBergbau-Brustplatte §7an: 14 + 10 = 24"));
             return;
         }
-        if (s == null || s.step != Step.TRY_IRON || s.a > 0) {
+        if (s == null || s.step != Step.TRY_IRON) {
             return;
         }
-        s.a = bites ? 2 : 1;
         s.progress(now());
         if (bites) {
-            react(p, Cast.GRETT, Txt.t(p, "Well, look at that! It gave way. Come here a moment.",
-                    "Na sieh mal an! Es hat nachgegeben. Komm mal kurz her."));
+            taskDone(p, s, Step.TALK_ANSEL);
+            say(p, Cast.GRETT, List.of(Txt.t(p, "It gave way? Then your Mining Power is enough for iron already. Carry your stone to Ansel.",
+                    "Es hat nachgegeben? Dann reicht deine Abbaukraft schon für Eisen. Bring deinen Stein zu Ansel.")), List.of());
+            miningCard(p);
             return;
         }
         p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.4f, 0.7f);
-        react(p, Cast.GRETT, Txt.t(p, "Ha! Didn't budge, did it? Come here, I'll tell you why.",
-                "Ha! Hat sich nicht gerührt, was? Komm her, ich sag dir, warum."));
+        taskDone(p, s, Step.CRAFT_MINING_PICK);
+        say(p, Cast.GRETT, List.of(
+                Txt.t(p, "Ha, didn't budge! Every ore needs Mining Power: coal 8, copper 14, iron 24. Your pickaxe has 10.",
+                        "Ha, hat sich nicht gerührt! Jedes Erz braucht Abbaukraft: Kohle 8, Kupfer 14, Eisen 24. Deine Spitzhacke hat 10."),
+                Txt.t(p, "So we make it stronger: your eight coal round the pickaxe make a Mining Pickaxe with 14. Your Journal has a workbench.",
+                        "Also machen wir sie stärker: Deine acht Kohle um die Spitzhacke ergeben eine Bergbau-Spitzhacke mit 14. Dein Journal hat eine Werkbank.")),
+                List.of());
     }
 
     /** The boss is beaten (or was stood in for): on to the ferry. A visitor simply had their rematch. */
@@ -2581,9 +2470,6 @@ public final class Director {
         taskDone(p, s, Step.SOCKET);
         react(p, Cast.ANSEL, Txt.t(p, "That is a booster! Now it goes into your sword. The anvil behind me: right-click it.",
                 "Das ist ein Booster! Jetzt kommt er in dein Schwert. Der Amboss hinter mir: Rechtsklick drauf."));
-        Guide.toast(p, Txt.t(p, "Oak Booster", "Oak Booster"),
-                Txt.t(p, "§7Nine of one thing make a booster.", "§7Neun von einer Sache ergeben einen Booster."),
-                Txt.t(p, "The anvil: sword on the seal, booster below", "Der Amboss: Schwert aufs Siegel, Booster darunter"));
     }
 
     /**
@@ -2617,30 +2503,15 @@ public final class Director {
 
     // ------------------------------------------------------------------ the first pet
 
-    /** The Catch Sphere is made: a rabbit comes out on the meadow, and it is this player's to catch. */
-    /** The Pet Biscuit is in the pockets: Hob sends the player on to Wren. */
+    /** The Pet Biscuit is in the pockets: now the rabbit gets it. */
     private void biscuitBaked(Player p, Session s) {
         if (s.step != Step.BAKE_BISCUIT) {
             return;
         }
         s.progress(now());
-        taskDone(p, s, Step.TALK_WREN);
-        react(p, Cast.HOB, Txt.t(p, "There, a Pet Biscuit! Keep it for your first pet. Wren has the sheep on the hillside above the village: back along the lane, the arrows lead you.",
-                "Da, ein Pet Biscuit! Heb ihn für dein erstes Pet auf. Wren hütet die Schafe auf dem Hang über dem Dorf: den Weg zurück, die Pfeile führen dich."));
-    }
-
-    private void sphereMade(Player p, Session s) {
-        if (s.step != Step.CRAFT_SPHERE) {
-            return;
-        }
-        s.progress(now());
-        taskDone(p, s, Step.CATCH_PET);
-        if (s.step != Step.CATCH_PET) {
-            return;
-        }
-        react(p, Cast.WREN, Txt.t(p, "That is a sphere! Now look: a rabbit, over there in the meadow west of my fold.",
-                "Das ist eine Sphere! Jetzt schau: ein Kaninchen, da drüben auf der Wiese westlich von meinem Pferch."));
-        say(p, Cast.WREN, catchLines(p), List.of());
+        taskDone(p, s, Step.FEED_PET);
+        react(p, Cast.HOB, Txt.t(p, "There it is. Now feed it: the biscuit in your hand, right-click.",
+                "Da ist er. Jetzt füttere es: den Biscuit in die Hand, Rechtsklick."));
     }
 
     private void spawnLessonPet(Player p, Session s) {
@@ -2713,63 +2584,45 @@ public final class Director {
         }
     }
 
-    /** The first pet is caught: now it has to come out of the Journal. */
+    /**
+     * The first pet is caught. It comes out by itself (the pet plugin sends a first pet out, nobody has to find the
+     * Pets page for it), and it is hungry: on to Hob.
+     */
     private void caught(Player p, Session s) {
-        if (s.step != Step.CATCH_PET && s.step != Step.CRAFT_SPHERE) {
+        if (s.step != Step.CATCH_PET) {
             return;
         }
         s.progress(now());
         s.seen.add("first-pet");
         saveFacts(p, s);
-        taskDone(p, s, Step.EQUIP_PET);
-        react(p, Cast.WREN, Txt.t(p, "Caught! It is yours now. Open your Journal, then Pets: click it, then Equip Pet, and it walks with you.",
-                "Gefangen! Jetzt gehört es dir. Öffne dein Journal, dann Pets: Klick es an, dann Equip Pet, und es läuft mit dir."));
-    }
-
-    /** The pet walks beside the player: one treat, and the lesson is done. */
-    private void petOut(Player p, Session s) {
-        if (s.step != Step.EQUIP_PET) {
-            return;
-        }
-        s.progress(now());
-        biscuitMakings(p);
-        taskDone(p, s, Step.FEED_PET);
-        react(p, Cast.WREN, hasTreat(p)
-                ? Txt.t(p, "There it is! Now give it the Pet Biscuit: take it in your hand and right-click.",
-                "Da ist es! Jetzt gib ihm den Pet Biscuit: Nimm ihn in die Hand und mach Rechtsklick.")
-                : Txt.t(p, "There it is! Now bake it a Pet Biscuit from Hob's four ears: Recipe Book, AetherMobs.",
-                "Da ist es! Jetzt back ihm einen Pet Biscuit aus Hobs vier Ähren: Rezeptbuch, AetherMobs."));
-    }
-
-    private void fed(Player p, Session s) {
-        if (s.step != Step.FEED_PET && s.step != Step.EQUIP_PET) {
-            return;
-        }
-        s.progress(now());
-        taskDone(p, s, Step.OPEN_LEX);
-        react(p, Cast.WREN, Txt.t(p, "Look at that, it likes you! One last thing: your Aetherlex.",
-                "Sieh mal an, es mag dich! Eins noch: dein Aetherlex."));
-        say(p, Cast.WREN, lexLines(p), List.of());
-    }
-
-    /** The player opened the Aetherlex (the house rules saw the page open). */
-    void onLex(Player p) {
-        Session s = of(p);
-        if (s == null || s.step != Step.OPEN_LEX) {
-            return;
-        }
-        s.progress(now());
-        taskDone(p, s, Step.TALK_HILDE);
-        react(p, Cast.WREN, Txt.t(p, "There: your rabbit, the first entry. The mainland has dozens more. Hilde at the Old Watch is next, your friend comes along.",
-                "Da: dein Kaninchen, der erste Eintrag. Auf dem Festland gibt es Dutzende mehr. Als Nächstes Hilde an der Alten Wacht, dein Freund kommt mit."));
+        taskDone(p, s, Step.TALK_HOB);
+        react(p, Cast.WREN, Txt.t(p, "It's yours! And it's hungry: Hob on the Downs grows what pets eat.",
+                "Es gehört dir! Und es hat Hunger: Hob auf den Downs baut an, was Pets fressen."));
         giftSpheres(p, s);
-        Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Pets", "Pets"),
-                List.of(Txt.t(p, "§7Wild pets are caught with a Catch Sphere.", "§7Wilde Pets fängst du mit einer Catch Sphere."),
-                        Txt.t(p, "§7Your pet walks with you, helps you and levels up. Treats speed that up.",
-                                "§7Dein Pet läuft mit dir, hilft dir und steigt im Level. Leckerlis beschleunigen das."),
-                        Txt.t(p, "§7The Aetherlex lists every kind and where it lives.", "§7Das Aetherlex führt jede Art auf und wo sie lebt."),
-                        Txt.t(p, "§7More spheres: coal and planks at any workbench.", "§7Mehr Spheren: Kohle und Bretter an jeder Werkbank.")),
-                null, Txt.t(p, "Next: Hilde at the Old Watch", "Als Nächstes: Hilde an der Alten Wacht"), "§d");
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!p.isOnline() || of(p) != s) {
+                return;
+            }
+            Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Pets", "Pets"),
+                    List.of(Txt.t(p, "§7Wild pets are caught with a Catch Sphere. A miss rolls back to you.",
+                                    "§7Wilde Pets fängst du mit einer Catch Sphere. Ein Fehlwurf rollt zu dir zurück."),
+                            Txt.t(p, "§7Your pet walks with you, helps you and levels up.", "§7Dein Pet läuft mit dir, hilft dir und steigt im Level."),
+                            Txt.t(p, "§7Journal › Character › Pets: your pets and the §fAetherlex§7, every kind and where it lives.",
+                                    "§7Journal › Charakter › Pets: deine Pets und das §fAetherlex§7, jede Art und wo sie lebt."),
+                            Txt.t(p, "§7More spheres: coal and planks at any workbench.", "§7Mehr Spheren: Kohle und Bretter an jeder Werkbank.")),
+                    null, Txt.t(p, "Next: Hob on the Downs", "Als Nächstes: Hob auf den Downs"), "§d");
+        }, 60L);
+    }
+
+    /** The rabbit ate the biscuit: the island's last errand is Captain Wim's. */
+    private void fed(Player p, Session s) {
+        if (s.step != Step.FEED_PET) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.TALK_WIM_BELL);
+        react(p, Cast.HOB, Txt.t(p, "Look at it eat! It likes you. Captain Wim was asking for you, down at the pier.",
+                "Schau, wie es frisst! Es mag dich. Kapitän Wim hat nach dir gefragt, unten am Steg."));
     }
 
     private static boolean hasSphere(Player p) {
@@ -3266,8 +3119,6 @@ public final class Director {
             spheres.setAmount(count);
             present(p, Cast.WREN, List.of(spheres), Txt.t(p, "✔ " + count + " Catch Spheres · from Wren",
                     "✔ " + count + " Catch Spheres · von Wren"));
-            react(p, Cast.WREN, Txt.t(p, "Take these for the Downs, there are more pets out there. A sphere that catches nothing rolls back to you.",
-                    "Nimm die für die Downs mit, da draußen gibt es noch mehr Pets. Eine Sphere, die nichts fängt, rollt zu dir zurück."));
         } catch (RuntimeException ignored) {
             // no spheres on this server
         }
@@ -3442,12 +3293,11 @@ public final class Director {
             return List.of();
         }
         return switch (s.step) {
-            case CRAFT_PICKAXE, CRAFT_ARMOR, CRAFT_BOOSTER, CRAFT_SPHERE ->
+            case CRAFT_PICKAXE, CRAFT_ARMOR, CRAFT_BOOSTER ->
                     blocksNear(target, 1, 1, java.util.EnumSet.of(Material.CRAFTING_TABLE), 1);
             case SOCKET -> blocksNear(target, 1, 1,
                     java.util.EnumSet.of(Material.ANVIL, Material.CHIPPED_ANVIL, Material.DAMAGED_ANVIL), 1);
-            case TRY_IRON, BREAK_IRON -> s.step == Step.TRY_IRON && s.a > 0 ? List.of()
-                    : blocksNear(target, 3, 3, java.util.EnumSet.of(Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE), 16);
+            case TRY_IRON, BREAK_IRON -> blocksNear(target, 3, 3, java.util.EnumSet.of(Material.IRON_ORE, Material.DEEPSLATE_IRON_ORE), 16);
             case MINE_COPPER -> blocksNear(target, 5, 3,
                     java.util.EnumSet.of(Material.COPPER_ORE, Material.DEEPSLATE_COPPER_ORE), 16);
             default -> List.of();

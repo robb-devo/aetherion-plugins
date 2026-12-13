@@ -54,6 +54,7 @@ public final class TutorialPlugin extends JavaPlugin {
                 isle = Isle.open(this, world);
                 if (isle != null) {
                     role = "isle";
+                    hushLevels(true);
                     sandbox = new Sandbox(this);
                     Bukkit.getPluginManager().registerEvents(sandbox, this);
                     armGuestPass();
@@ -83,8 +84,23 @@ public final class TutorialPlugin extends JavaPlugin {
             ferry.shutdown();
         }
         if (isle != null) {
+            hushLevels(false);
             isle.close();
             isle = null;
+        }
+    }
+
+    /**
+     * While a lesson runs on the island, levels and skill levels are only their banner and sound (Morningbell v2,
+     * 2026-12-13; Robb: far too many popups). The mainland's welcome card tells what they opened.
+     */
+    private void hushLevels(boolean on) {
+        try {
+            de.aetherion.items.skill.SkillService.quiet = on
+                    ? player -> isle != null && isle.director().inLesson(player)
+                    : player -> false;
+        } catch (LinkageError ignored) {
+            // no Items here: nothing to hush
         }
     }
 

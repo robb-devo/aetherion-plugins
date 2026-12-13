@@ -68,12 +68,12 @@ def build(stage=99):
     return w, t
 
 
-def trail():
+def trail(parts=None):
     """The lesson trail as points about two blocks apart: [[x, z], ...] (see layout.TRAIL)."""
     import paths
     ways = {name: pts for name, _kind, pts in L.PATHS}
     line = []
-    for part in L.TRAIL:
+    for part in (L.TRAIL if parts is None else parts):
         if isinstance(part, str):
             # the way as it was really cut (corners rounded), not its control points
             pts = paths.centre_line(ways[part.lstrip("-")])
@@ -86,6 +86,18 @@ def trail():
         if not out or (round(x, 1), round(z, 1)) != tuple(out[-1]):
             out.append([round(x, 1), round(z, 1)])
     return out
+
+
+def links():
+    """The ways that join the trail (layout.LINKS), each as points about two blocks apart."""
+    return [trail(parts) for parts in L.LINKS]
+
+
+def links_resource(path):
+    """Writes the links for the plugin's own copy (src/main/resources/isle/links.json): an island built before them
+    gets them from the jar."""
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump({"links": links()}, f)
 
 
 def datapack(folder):
@@ -126,7 +138,8 @@ if __name__ == "__main__":
                              "(--force writes it anyway)" % len(bad))
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as f:
-        json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail(), "lines": getattr(w, "lines", {})}, f, indent=1)
+        json.dump({"marks": w.marks, "sea": L.SEA, "trail": trail(), "links": links(),
+                   "lines": getattr(w, "lines", {})}, f, indent=1)
     # the model props (lamps, stalls): AetherionCore's WorldDecor shows them from the world folder's decor.json
     import decor
     with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as f:

@@ -282,6 +282,7 @@ public final class MainArrival implements Listener {
             lines.add(Txt.t(player, "§dTeleports: §f", "§dTeleports: §f") + String.join("§7, §f", opened));
             icons.add(new ItemStack(Material.ENDER_PEARL));
         }
+        islandLevels(player, lines);
         lines.add(Txt.t(player, "§7Everything you learnt on the island works here too.",
                 "§7Alles, was du auf der Insel gelernt hast, gilt auch hier."));
         icons.add(new ItemStack(Material.WRITABLE_BOOK));
@@ -309,6 +310,37 @@ public final class MainArrival implements Listener {
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.35f, 1.2f);
         plugin.getLogger().info("[Morningbell] " + player.getName() + " arrived from the island (" + (entry.seconds / 60L)
                 + " min, " + (entry.skipped ? "short way" : "all lessons") + ").");
+    }
+
+    /**
+     * What the island's levels opened, said once here (Morningbell v2, 2026-12-13): on the island a level is only its
+     * banner and sound, no card (see SkillService.quiet), so the welcome names the level and what came with it.
+     */
+    private static void islandLevels(Player player, List<String> lines) {
+        try {
+            de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
+            if (items == null || items.getSkills() == null) {
+                return;
+            }
+            int level = items.getSkills().accountLevel(player);
+            if (level <= 1) {
+                return;
+            }
+            lines.add(Txt.t(player, "§6Level " + level + " §7from the island", "§6Level " + level + " §7von der Insel"));
+            if (level >= 3) {
+                lines.add(Txt.t(player, "§b✚ World pace: you walk faster", "§b✚ Weltschritt: Du läufst schneller"));
+            }
+            if (level >= de.aetherion.items.listener.AutoPickupListener.UNLOCK_LEVEL) {
+                lines.add(Txt.t(player, "§b✚ Auto pickup: drops fly to you", "§b✚ Auto-Pickup: Drops fliegen zu dir"));
+            }
+            int bonus = de.aetherion.items.skill.AetherionLevel.milestoneStatBonus(level);
+            if (bonus > 0) {
+                lines.add(Txt.t(player, "§a+" + bonus + " Damage §8· §c+" + bonus + " Health",
+                        "§a+" + bonus + " Schaden §8· §c+" + bonus + " Leben"));
+            }
+        } catch (LinkageError | RuntimeException ignored) {
+            // Items is not here: the card says the rest
+        }
     }
 
     private static String pretty(String id) {

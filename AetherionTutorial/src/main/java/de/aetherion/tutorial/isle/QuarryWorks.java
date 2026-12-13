@@ -253,7 +253,7 @@ final class QuarryWorks implements Listener {
         double before = at;
         if (out && phase == Phase.PUSH && !stuckThisRound && before < stickAt && before + speed >= stickAt
                 && loops % Math.max(1, plugin.getConfig().getInt("isle.dobb-stick-every", STICK_EVERY)) == 0
-                && somebodyNear(tub.getLocation(), 12.0)) {
+                && somebodyFreeNear(tub.getLocation(), 12.0)) {
             at = stickAt;
             stuckThisRound = true;
             phase = Phase.STUCK;
@@ -445,9 +445,13 @@ final class QuarryWorks implements Listener {
         }
     }
 
-    private boolean somebodyNear(Location at, double reach) {
+    /**
+     * Somebody close who has a hand free for the cart: a newcomer in the middle of Grett's lesson is not asked (the
+     * stuck cart pulled the eye away from the pit and the iron; the review of 2026-12-13, V16).
+     */
+    private boolean somebodyFreeNear(Location at, double reach) {
         for (Player player : isle.world().getPlayers()) {
-            if (player.getLocation().distanceSquared(at) <= reach * reach) {
+            if (player.getLocation().distanceSquared(at) <= reach * reach && !isle.director().quarryBusy(player)) {
                 return true;
             }
         }
