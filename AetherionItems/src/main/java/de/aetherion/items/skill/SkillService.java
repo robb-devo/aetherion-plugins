@@ -163,6 +163,22 @@ public final class SkillService implements StatProvider, Listener {
         return data.bonusXp + AetherionLevel.fromSkillXp(Math.max(0L, data.legacyPool) + data.pool);
     }
 
+    /**
+     * Set by the tutorial island (Morningbell v2, 2026-12-13; Robb: far too many popups there): while it holds for a
+     * player, a level is a short moment only (the banner, its sound, the gold ring) and a skill level only its sound.
+     * No cards, no notes, no "+N" beside the EXP bar; what the levels opened is told once on the mainland, on the
+     * card that welcomes the newcomer. The rewards themselves are paid as always.
+     */
+    public static volatile java.util.function.Predicate<Player> quiet = player -> false;
+
+    private static boolean hushed(Player player) {
+        try {
+            return player != null && quiet.test(player);
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
     public void addBonusXp(Player player, long amount) {
         if (player == null || amount <= 0L) {
             return;
@@ -172,7 +188,9 @@ public final class SkillService implements StatProvider, Listener {
         of(player).bonusXp += gained;
         dirty = true;
         // told in one fixed place, beside the EXP bar top left (callers no longer write their own "+N EXP" line)
-        de.aetherion.items.hud.StatusPanel.gained(player, gained);
+        if (!hushed(player)) {
+            de.aetherion.items.hud.StatusPanel.gained(player, gained);
+        }
         announceAccountLevel(player, before);
     }
 
@@ -1096,7 +1114,9 @@ public final class SkillService implements StatProvider, Listener {
             // selbst levelt gar nich"): every skill level pays Aetherion EXP outright, on top of the slow share the
             // skill's own XP feeds into the pool. The level card says how much.
             data.bonusXp += (long) SKILL_LEVEL_EXP * (level - startLevel);
-            de.aetherion.items.hud.StatusPanel.gained(player, (long) SKILL_LEVEL_EXP * (level - startLevel));
+            if (!hushed(player)) {
+                de.aetherion.items.hud.StatusPanel.gained(player, (long) SKILL_LEVEL_EXP * (level - startLevel));
+            }
             queueLevelBeat(player, category, startLevel, level);
         }
         announceAccountLevel(player, accountBefore);
@@ -1219,6 +1239,10 @@ public final class SkillService implements StatProvider, Listener {
             SkillSeals.claimQuiet(player, skill, rows);
         }
         rows.addAll(extra);
+        if (hushed(player)) {
+            // the island: the sound above is the whole beat
+            return;
+        }
         String next = points > 0 || treeFreeTotal(player) > 0
                 ? t(player, "§8Journal › Character › Skills", "§8Journal › Charakter › Skills")
                 : nextPointLine(player, skill, beat.to);
@@ -1375,9 +1399,12 @@ public final class SkillService implements StatProvider, Listener {
         // World pace (faster walk, a slightly higher jump) kicks in at Lv.3. It used to arrive without a word
         // (2026-12-03, David's playtest: "manchmal bekommt man irgendwie einfach moving speed, das ist ominös"):
         // the card now says so.
+        boolean hush = hushed(player);
         if (previous < 3 && current >= 3) {
             refresh(player);
-            worldPaceNote(player);
+            if (!hush) {
+                worldPaceNote(player);
+            }
         }
         claimLevelShards(player, rows);
         String title = "§6Level " + AetherionLevel.coloredLevel(current);
@@ -1404,7 +1431,10 @@ public final class SkillService implements StatProvider, Listener {
             // an older Core: the card below says it alone
         }
         boolean shown;
-        if (big) {
+        if (hush) {
+            // the island: banner, ring and sound only (the welcome card on the mainland tells what opened)
+            shown = true;
+        } else if (big) {
             shown = de.aetherion.items.util.CardsBridge.big(player, t(player, "Level up", "Level-Up"), title, rows, null, next, "§6", null);
         } else if (moment && rows.isEmpty()) {
             // the banner is the whole moment: no second popup for a plain level

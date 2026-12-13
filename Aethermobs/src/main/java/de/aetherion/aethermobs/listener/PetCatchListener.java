@@ -702,13 +702,9 @@ public class PetCatchListener implements Listener {
         }
 
         if (collection.getSize() == 1) {
-            Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (player.isOnline()) {
-                    ActionBarLane.show(player, legacy(de.aetherion.core.exile.Say.t(player,
-                            "§7Open your §dJournal§7, then §dPets§7, to send it out",
-                            "§7Öffne dein §dJournal§7, dann §dPets§7, um es rauszuschicken")));
-                }
-            }, 50L);
+            // the very first pet comes out by itself (Morningbell v2, 2026-12-13: Robb found the pet lesson had too
+            // many steps; "Journal, Pets, click it, Equip Pet" was one of them). Later catches wait in the Journal.
+            Bukkit.getScheduler().runTaskLater(plugin, () -> sendOutFirst(player, collection, petInstance), 40L);
         }
 
         // Catches were only saved on quit before — a crash lost them.
@@ -724,6 +720,33 @@ public class PetCatchListener implements Listener {
             } catch (RuntimeException ignored) {
                 // a quest hook must never undo a catch
             }
+        }
+    }
+
+    /** The first pet of a collection walks out beside its owner, unless something else is out already. */
+    private void sendOutFirst(Player player, PlayerPetCollection collection, PetInstance pet) {
+        if (!player.isOnline() || collection.getEquippedPet() != null || collection.getSize() != 1) {
+            return;
+        }
+        try {
+            if (!collection.equipPet(pet)) {
+                return;
+            }
+            if (plugin.getPetDataManager() != null) {
+                plugin.getPetDataManager().save(collection);
+            }
+            if (plugin.getActivePetManager() != null) {
+                plugin.getActivePetManager().summon(player, pet);
+            }
+            ActionBarLane.show(player, legacy("§a✦ " + getRarityColor(pet.getRarity()) + pet.getDefinition().getDisplayName()
+                    + de.aetherion.core.exile.Say.t(player, " §7walks with you now", " §7läuft jetzt mit dir")));
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            if (quests != null) {
+                quests.noteUsed(player, "AETHER_PET");
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            // the pet stays in the Journal: the Pets page sends it out as before
+            plugin.getLogger().warning("Could not send out " + player.getName() + "'s first pet: " + ex);
         }
     }
 

@@ -139,6 +139,13 @@ TRAIL = [
     (26, 77), (26, 84), (26, 91),                       # the harbour, the pier, the gangway
 ]
 
+# Ways that join the trail where it does not run (2026-12-13, Morningbell v2: the lessons are no longer walked in
+# trail order, so the arrows find the shortest way over the trail and these links). Each: points and way names as
+# in TRAIL; its ends meet the trail. The village square straight down the harbour road to the pier.
+LINKS = [
+    [(35, 43), (32, 46), (32, 50), "village_harbour"],
+]
+
 # The island's own biome (a data pack inside the world folder): its colours are the mood of the place. One
 # biome for land and sea, so the stream and the bay share one clear water. No rain, no natural spawns.
 BIOME = "morningbell:isle"

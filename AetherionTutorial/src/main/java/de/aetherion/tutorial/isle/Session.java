@@ -54,6 +54,13 @@ final class Session {
 
     /** Counts the way-finder's pulse along the ground arrows. */
     int arrowPulse;
+    /** The way the ground arrows show now (see Guide.lead): its points, its nodes on the net, its goal and key. */
+    java.util.List<double[]> route;
+    int[] routeNodes;
+    int routeGoal = -1;
+    String routeKey;
+    /** How far along that way the player stood on the last beat, in blocks. */
+    double routeAlong;
     /**
      * A free visit: this player came with their own character and no lesson runs for them. The island is simply
      * open: the house rules hold, the people talk, the bar at the top stays away.

@@ -763,33 +763,6 @@ final class IsleRules implements Listener {
                 "§e✦ §7Das geht auf dem Festland. §fErst die Insel§7: Die Leiste oben zeigt deinen nächsten Schritt."));
     }
 
-    /**
-     * The Aetherlex was opened (Wren's last beat). The pet plugin's page is known by its holder; read by name, so the
-     * island needs no pet plugin to compile or to run.
-     */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onMenuOpened(org.bukkit.event.inventory.InventoryOpenEvent event) {
-        if (!(event.getPlayer() instanceof Player player) || player.getWorld() != isle.world()) {
-            return;
-        }
-        org.bukkit.inventory.InventoryHolder holder = event.getInventory().getHolder(false);
-        if (holder == null || !holder.getClass().getName().endsWith("PetMenu$Holder")) {
-            return;
-        }
-        try {
-            Object kind = holder.getClass().getMethod("kind").invoke(holder);
-            if (kind != null && "AETHERLEX".equals(kind.toString())) {
-                Bukkit.getScheduler().runTask(plugin, () -> {
-                    if (player.isOnline()) {
-                        isle.director().onLex(player);
-                    }
-                });
-            }
-        } catch (ReflectiveOperationException | RuntimeException ignored) {
-            // another build of the pet plugin: the lesson's own hint still says where the book is
-        }
-    }
-
     @EventHandler(priority = EventPriority.MONITOR)
     public void onMenuClosed(InventoryCloseEvent event) {
         if (event.getPlayer() instanceof Player player && player.getWorld() == isle.world()) {
