@@ -157,8 +157,8 @@ public final class OreMastery {
         }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.1f);
         player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.3f, 1.5f);
-        player.spawnParticle(Particle.ELECTRIC_SPARK, player.getLocation().add(0, 1.0, 0), 24, 0.6, 0.6, 0.6, 0.05);
-        player.spawnParticle(Particle.DUST, player.getLocation().add(0, 1.4, 0), 20, 0.5, 0.5, 0.5, 0.0,
+        de.aetherion.core.api.Vfx.particle(player, Particle.ELECTRIC_SPARK, player.getLocation().add(0, 1.0, 0), 24, 0.6, 0.6, 0.6, 0.05);
+        de.aetherion.core.api.Vfx.particle(player, Particle.DUST, player.getLocation().add(0, 1.4, 0), 20, 0.5, 0.5, 0.5, 0.0,
                 new Particle.DustOptions(ore.glow(), 1.4f));
     }
 }

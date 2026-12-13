@@ -95,7 +95,7 @@ public final class T2UniqueListener implements Listener, Runnable {
         Double pooled = player.getPersistentDataContainer().get(POOL, PersistentDataType.DOUBLE);
         player.getPersistentDataContainer().set(POOL, PersistentDataType.DOUBLE, (pooled == null ? 0.0 : pooled) + bank);
         event.setDamage(Math.max(0.2, leftover));
-        player.getWorld().spawnParticle(Particle.ENCHANT, player.getLocation().add(0, 1.1, 0), 8, 0.25, 0.3, 0.25, 0.2);
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.ENCHANT, player.getLocation().add(0, 1.1, 0), 8, 0.25, 0.3, 0.25, 0.2);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -210,7 +210,7 @@ public final class T2UniqueListener implements Listener, Runnable {
                 "§5Dumped §f" + (int) Math.round(dumpDamage) + " §5into the complaint."
         ));
         player.playSound(player.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 0.9f, 1.15f);
-        hit.getWorld().spawnParticle(Particle.WITCH, hit.getLocation().add(0, 1, 0), 28, 0.4, 0.6, 0.4, 0.05);
+        de.aetherion.core.api.Vfx.particle(hit.getWorld(), Particle.WITCH, hit.getLocation().add(0, 1, 0), 28, 0.4, 0.6, 0.4, 0.05);
     }
 
     private static boolean charmsDown(Player player) {

@@ -197,8 +197,8 @@ public final class FishingListener implements Listener {
             return;
         }
         Location at = hook.getLocation().add(0, 0.12, 0);
-        hook.getWorld().spawnParticle(Particle.SPLASH, at, 18, 0.18, 0.08, 0.18, 0.05);
-        hook.getWorld().spawnParticle(Particle.BUBBLE, at, 10, 0.12, 0.08, 0.12, 0.02);
+        de.aetherion.core.api.Vfx.particle(hook.getWorld(), Particle.SPLASH, at, 18, 0.18, 0.08, 0.18, 0.05);
+        de.aetherion.core.api.Vfx.particle(hook.getWorld(), Particle.BUBBLE, at, 10, 0.12, 0.08, 0.12, 0.02);
         hook.getWorld().playSound(at, Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.5f, 1.15f);
     }
 

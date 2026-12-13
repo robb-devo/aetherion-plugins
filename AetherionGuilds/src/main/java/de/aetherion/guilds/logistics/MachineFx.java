@@ -773,10 +773,10 @@ final class MachineFx {
             }
             case FORGE -> {
                 int[] chimney = de.aetherion.guilds.template.StateRotator.rotateXZ(-1, -1, s.rot());
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, s.x() + chimney[0] * 0.85 + 0.5, s.y() + 4.8,
+                de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, s.x() + chimney[0] * 0.85 + 0.5, s.y() + 4.8,
                         s.z() + chimney[1] * 0.85 + 0.5, 1, 0.08, 0.1, 0.08, 0.01);
                 int[] mouth = de.aetherion.guilds.template.StateRotator.rotateXZ(0, 1, s.rot());
-                world.spawnParticle(Particle.FLAME, s.x() + 0.5 + mouth[0] * 0.45, s.y() + 1.6, s.z() + 0.5 + mouth[1] * 0.45,
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, s.x() + 0.5 + mouth[0] * 0.45, s.y() + 1.6, s.z() + 0.5 + mouth[1] * 0.45,
                         s.level() >= 2 ? 6 : 3, 0.18, 0.15, 0.18, 0.01);
             }
             case QUARRY_HOUSING -> {
@@ -816,13 +816,13 @@ final class MachineFx {
                     s.level() >= 2 ? 10 : 6, Math.max(0.35, 0.35), null);
             case FORGE -> {
                 Location stack = local(world, s, -1.0, 4.25, -0.1);
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, stack, 1, 0.08, 0.1, 0.08, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, stack, 1, 0.08, 0.1, 0.08, 0.01);
                 if (s.level() >= 2) {
-                    world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, local(world, s, 0.0, 3.55, -0.2), 1, 0.06, 0.1, 0.06, 0.01);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, local(world, s, 0.0, 3.55, -0.2), 1, 0.06, 0.1, 0.06, 0.01);
                 }
-                world.spawnParticle(Particle.FLAME, local(world, s, 0.0, 1.32, 0.56), s.level() >= 2 ? 4 : 2,
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, local(world, s, 0.0, 1.32, 0.56), s.level() >= 2 ? 4 : 2,
                         0.16, 0.12, 0.02, 0.004);
-                world.spawnParticle(Particle.SMOKE, local(world, s, -1.0, 1.0, 0.25), 2, 0.12, 0.1, 0.1, 0.005);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, local(world, s, -1.0, 1.0, 0.25), 2, 0.12, 0.1, 0.1, 0.005);
             }
             case WORKSHOP -> {
                 // the gem in the turret hums; the Grand Hub sends a light up its spire
@@ -849,7 +849,7 @@ final class MachineFx {
                 de.aetherion.core.api.Vfx.puff(local(world, s, -0.88, 0.25, 0.95), Particle.SPLASH, 6, Math.max(0.25, 0.25), null);
                 de.aetherion.core.api.Vfx.puff(local(world, s, -1.0, 0.2, 1.1), Particle.BUBBLE_POP, 2, Math.max(0.3, 0.3), null);
                 // the smoker in the hut
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, local(world, s, -1.3, 2.2, -0.3), 1, 0.04, 0.06, 0.04, 0.006);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, local(world, s, -1.3, 2.2, -0.3), 1, 0.04, 0.06, 0.04, 0.006);
             }
             case COMBAT -> {
                 de.aetherion.core.api.Vfx.puff(local(world, s, -1.0, 0.75, 0.15), Particle.SOUL, 1, Math.max(0.15, 0.15), null);
@@ -857,7 +857,7 @@ final class MachineFx {
                 de.aetherion.core.api.Vfx.puff(local(world, s, 0.0, 1.2, 0.0), Particle.CRIT, 2, Math.max(0.25, 0.25), null);
             }
             default -> {
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, local(world, s, -1.25, 2.75, -0.27), 1, 0.05, 0.08, 0.05, 0.008);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, local(world, s, -1.25, 2.75, -0.27), 1, 0.05, 0.08, 0.05, 0.008);
                 if (tier >= 2) {
                     de.aetherion.core.api.Vfx.puff(local(world, s, 0.0, 0.9, 0.0), Particle.ELECTRIC_SPARK, 2 + tier,
                             Math.max(0.2, 0.2), null);
@@ -905,7 +905,7 @@ final class MachineFx {
                 if (thunk.big()) {
                     world.playSound(thunk.at(), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.BLOCKS, 0.5f, 1.4f);
                 }
-                world.spawnParticle(Particle.BLOCK, thunk.at().clone().add(0, -1.3, 0), 24, 1.0, 0.05, 1.0, 0.0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, thunk.at().clone().add(0, -1.3, 0), 24, 1.0, 0.05, 1.0, 0.0,
                         org.bukkit.Material.OAK_PLANKS.createBlockData());
             }
         }

@@ -128,7 +128,7 @@ public final class IsleCompass {
         if (Bukkit.getCurrentTick() % 40 < 10) {
             Location from = player.getLocation().add(0, 1.2, 0);
             var step = guide.target().toVector().subtract(from.toVector()).normalize().multiply(2.2);
-            player.spawnParticle(Particle.WAX_ON, from.add(step), 2, 0.05, 0.05, 0.05, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, from.add(step), 2, 0.05, 0.05, 0.05, 0.0);
         }
     }
 

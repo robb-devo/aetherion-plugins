@@ -55,7 +55,7 @@ final class SandboxFx {
         for (int i = 0; i < points; i++) {
             double a = (Math.PI * 2 * i) / points;
             Location p = center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
-            world.spawnParticle(particle, p, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, particle, p, 1, 0, 0, 0, 0);
         }
     }
 
@@ -67,7 +67,7 @@ final class SandboxFx {
         for (int i = 0; i < points; i++) {
             double a = (Math.PI * 2 * i) / points;
             Location p = center.clone().add(Math.cos(a) * radius, 0.05, Math.sin(a) * radius);
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0, 0, 0, 0, dust);
         }
     }
 
@@ -83,7 +83,7 @@ final class SandboxFx {
         int n = Math.min(60, (int) (len / 0.4));
         for (int i = 0; i < n; i++) {
             c.add(step);
-            world.spawnParticle(Particle.DUST, c, 1, 0, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, c, 1, 0, 0, 0, 0, dust);
         }
     }
 
@@ -130,11 +130,11 @@ final class SandboxFx {
     ) {
         for (int i = 0; i < 20; i++) {
             double a = (Math.PI * 2 * i) / 20.0;
-            world.spawnParticle(telegraph, mark.clone().add(Math.cos(a) * radius, 0.08, Math.sin(a) * radius), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, telegraph, mark.clone().add(Math.cos(a) * radius, 0.08, Math.sin(a) * radius), 1, 0, 0, 0, 0);
         }
         world.playSound(mark, Sound.BLOCK_NOTE_BLOCK_PLING, 0.5f, 0.6f);
         later(instance, telegraphTicks, () -> {
-            world.spawnParticle(Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 2, 0.3, 0.2, 0.3, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 2, 0.3, 0.2, 0.3, 0);
             world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.9f, 0.75f);
             if (onImpact != null) {
                 onImpact.accept(mark);

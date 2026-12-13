@@ -190,7 +190,7 @@ public final class GroveEvents implements Listener {
                 // every other second (6 a second piled up and dropped frames when the storm began).
                 if (tick % 2 == 0) {
                     for (Player player : onIsle) {
-                        player.spawnParticle(Particle.CHERRY_LEAVES, player.getLocation().add(0, 3, 0), 3, 4, 1.5, 4, 0.0);
+                        de.aetherion.core.api.Vfx.particle(player, Particle.CHERRY_LEAVES, player.getLocation().add(0, 3, 0), 3, 4, 1.5, 4, 0.0);
                     }
                 }
             }

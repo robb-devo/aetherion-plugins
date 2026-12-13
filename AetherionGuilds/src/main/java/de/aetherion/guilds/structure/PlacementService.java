@@ -2381,7 +2381,7 @@ public final class PlacementService {
                 if (shown++ >= 10) {
                     break;
                 }
-                player.spawnParticle(Particle.DUST, cell[0] + 0.5, cell[1] + 0.5, cell[2] + 0.5, 1, 0.15, 0.15, 0.15, 0, bad);
+                de.aetherion.core.api.Vfx.particle(player, Particle.DUST, cell[0] + 0.5, cell[1] + 0.5, cell[2] + 0.5, 1, 0.15, 0.15, 0.15, 0, bad);
             }
         }
         String cost = bill.isEmpty() ? "" : " §8· " + costLine(player, session.host, bill);

@@ -33,8 +33,8 @@ final class ForagingFx {
         start(player);
         if (fellAt != null && fellAt.getWorld() != null) {
             Location center = fellAt.clone().add(0.5, 0.35, 0.5);
-            player.spawnParticle(Particle.HAPPY_VILLAGER, center, 5, 0.22, 0.25, 0.22, 0.0);
-            player.spawnParticle(Particle.COMPOSTER, center, 3, 0.18, 0.2, 0.18, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, center, 5, 0.22, 0.25, 0.22, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.COMPOSTER, center, 3, 0.18, 0.2, 0.18, 0.0);
         }
     }
 

@@ -168,7 +168,7 @@ public final class IsleEvents {
             FarmingSkills.bonus(player, BLOOM_XP);
             int count = tally.merge(player.getUniqueId(), 1, Integer::sum);
             if (count % 12 == 0) {
-                player.spawnParticle(Particle.FALLING_NECTAR, at.clone().add(0.5, 1.2, 0.5), 6, 0.4, 0.2, 0.4, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.FALLING_NECTAR, at.clone().add(0.5, 1.2, 0.5), 6, 0.4, 0.2, 0.4, 0.0);
                 player.playSound(at, Sound.BLOCK_BEEHIVE_WORK, SoundCategory.PLAYERS, 0.5f, 1.3f);
             }
             return;
@@ -306,7 +306,7 @@ public final class IsleEvents {
             }
         } else if (kind == Kind.HARVEST_MOON) {
             for (Player visitor : visitors) {
-                visitor.spawnParticle(Particle.END_ROD, visitor.getLocation().add(0, 6, 0), 3, 8.0, 2.0, 8.0, 0.0);
+                de.aetherion.core.api.Vfx.particle(visitor, Particle.END_ROD, visitor.getLocation().add(0, 6, 0), 3, 8.0, 2.0, 8.0, 0.0);
                 if (activeTicks % 100 == 0) {
                     visitor.playSound(visitor.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.AMBIENT, 0.35f, 0.6f);
                 }
@@ -384,8 +384,8 @@ public final class IsleEvents {
             if (!field.contains(at)) {
                 continue;
             }
-            visitor.spawnParticle(Particle.FALLING_NECTAR, at.clone().add(0, 3, 0), puffs, 5.0, 1.5, 5.0, 0.0);
-            visitor.spawnParticle(Particle.WAX_ON, at.clone().add(0, 1.5, 0), Math.max(1, puffs / 2), 4.0, 1.0, 4.0, 0.0);
+            de.aetherion.core.api.Vfx.particle(visitor, Particle.FALLING_NECTAR, at.clone().add(0, 3, 0), puffs, 5.0, 1.5, 5.0, 0.0);
+            de.aetherion.core.api.Vfx.particle(visitor, Particle.WAX_ON, at.clone().add(0, 1.5, 0), Math.max(1, puffs / 2), 4.0, 1.0, 4.0, 0.0);
         }
     }
 

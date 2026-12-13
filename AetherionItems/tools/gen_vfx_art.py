@@ -29,6 +29,9 @@ Glyphs (char: what it is, image size):
     E516 leaf       a pointed leaf                                                      32x32
     E517 butterfly  wings open       E518 butterfly, wings half shut (flap = swap)      32x32
     E519 star       a five-point star                                                   32x32
+    E51A smoke      a soft puff of smoke, three lobes (chimneys, campfires, dust)      32x32
+    E51B drop       a water droplet with a glint (splashes, drips, a fish biting)       32x32
+    E51C bubble     a hollow bubble with a glint (under water, fizz)                     32x32
     E520..E52C      the boss weapons' effect art: see gen_weapon_fx_art.py
 
 No glyph may be larger than 256 x 256 texels: that is one page of the client's glyph atlas (1.21.1), a larger glyph
@@ -371,6 +374,70 @@ def butterfly(shut):
 
 
 
+def _pin(im):
+    # width pin: bitmap glyphs are trimmed to their last filled column; this keeps every sprite centred
+    im.putpixel((im.width - 1, im.height - 1), (255, 255, 255, 3))
+    return im
+
+
+def smoke():
+    # three soft lobes over a flat-ish foot: the same flat alpha bands as the other sprites, a brighter crown
+    im = canvas(32, 32)
+    lobes = ((16.0, 20.5, 11.0), (8.5, 17.0, 7.5), (23.5, 16.5, 7.5), (11.5, 10.5, 7.5), (20.0, 9.5, 8.0))
+    for y in range(32):
+        for x in range(32):
+            best = 0.0
+            for cx, cy, r in lobes:
+                d = math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r
+                if d < 1.0:
+                    best = max(best, 1.0 - d)
+            if best <= 0.0:
+                continue
+            a = 200 if best > 0.42 else (140 if best > 0.22 else (80 if best > 0.08 else 36))
+            # light from above: the upper half of the puff one step brighter, the foot one step darker
+            if a == 200 and y < 14:
+                a = 255
+            elif a == 200 and y > 24:
+                a = 140
+            put(im, x, y, a)
+    return _pin(im)
+
+
+def drop():
+    im = canvas(32, 32)
+    pts = []
+    for i in range(60):
+        t = i / 59.0
+        a = math.pi * 2 * t
+        # a round belly at the bottom, pulled to a point at the top
+        r = 0.27
+        x = 0.5 + r * math.sin(a) * (0.35 + 0.65 * (1 - math.cos(a)) / 2) ** 0.9
+        y = 0.62 - 0.52 * math.cos(a) * (1.0 if math.cos(a) > 0 else 0.52)
+        pts.append((x, y))
+    im = _poly(32, [pts])
+    # shade the right flank one step: the light comes from the upper left like on every other sprite
+    for y in range(32):
+        for x in range(17, 32):
+            r, g, bl, al = im.getpixel((x, y))
+            if al == 255 and (x >= 32 - 1 or im.getpixel((x + 1, y))[3] < 255 or x > 19 and y > 18):
+                im.putpixel((x, y), (255, 255, 255, 200))
+    return im
+
+
+def bubble():
+    im = canvas(32, 32)
+    for y in range(32):
+        for x in range(32):
+            d = math.hypot(x + 0.5 - 16, y + 0.5 - 16)
+            if d <= 13.5:
+                if d >= 11.0:
+                    put(im, x, y, 200 if 11.6 <= d <= 13.0 else 140)
+                else:
+                    put(im, x, y, 36)
+    radial(im, 11.5, 11.0, 3.2, core=0.5)
+    return _pin(im)
+
+
 NEW = [
     ('', 'streak', streak),
     ('', 'burst', burst),
@@ -393,6 +460,9 @@ NEW = [
     ('', 'butterfly', lambda: butterfly(False)),
     ('', 'butterfly_shut', lambda: butterfly(True)),
     ('', 'star', star),
+    ('', 'smoke', smoke),
+    ('', 'drop', drop),
+    ('', 'bubble', bubble),
 ]
 OLD = [('', 'slash'), ('', 'ring'), ('', 'rune'), ('', 'tele_edge'), ('', 'tele_fill')]
 

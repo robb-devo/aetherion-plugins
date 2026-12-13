@@ -393,7 +393,7 @@ public final class OriginTales implements Listener {
         Sound sound = block.getType() == Material.BARREL ? Sound.BLOCK_BARREL_OPEN : Sound.BLOCK_CHEST_OPEN;
         player.playSound(block.getLocation().add(0.5, 0.5, 0.5), sound, SoundCategory.BLOCKS, 0.6f, 1.0f);
         if (first && isle.profiles().get(player).particles) {
-            player.spawnParticle(Particle.WAX_ON, block.getLocation().add(0.5, 1.0, 0.5), 8, 0.3, 0.2, 0.3, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, block.getLocation().add(0.5, 1.0, 0.5), 8, 0.3, 0.2, 0.3, 0.0);
         }
     }
 
@@ -528,7 +528,7 @@ public final class OriginTales implements Listener {
             if (dx * dx + dz * dz + dy * dy > glintRadius * glintRadius) {
                 continue;
             }
-            player.spawnParticle(Particle.WAX_ON, new Location(player.getWorld(), tale.at()[0] + 0.5d, tale.at()[1] + 1.05d, tale.at()[2] + 0.5d),
+            de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, new Location(player.getWorld(), tale.at()[0] + 0.5d, tale.at()[1] + 1.05d, tale.at()[2] + 0.5d),
                     2, 0.25, 0.08, 0.25, 0.0);
             return;
         }

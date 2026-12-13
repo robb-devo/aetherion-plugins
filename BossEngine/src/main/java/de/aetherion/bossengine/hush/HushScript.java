@@ -418,8 +418,8 @@ final class HushScript implements BossScript {
         if (t > 84 + 4 * 24 && t < 236 && t % 2 == 0) {
             double a = t * 0.35;
             double r = 3.2 - (t - 180) * 0.04;
-            world.spawnParticle(Particle.LARGE_SMOKE, arena.at(Math.cos(a) * r, 0.3 + (t - 180) * 0.06, Math.sin(a) * r), 2, 0.1, 0.1, 0.1, 0.0);
-            world.spawnParticle(Particle.SQUID_INK, arena.at(-Math.cos(a) * r, 0.2, -Math.sin(a) * r), 1, 0.1, 0.1, 0.1, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, arena.at(Math.cos(a) * r, 0.3 + (t - 180) * 0.06, Math.sin(a) * r), 2, 0.1, 0.1, 0.1, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, arena.at(-Math.cos(a) * r, 0.2, -Math.sin(a) * r), 1, 0.1, 0.1, 0.1, 0.0);
         }
         if (t == 196) {
             HushText.say(enc.audience(), HushText.SAY_FOUR);
@@ -442,7 +442,7 @@ final class HushScript implements BossScript {
         world.playSound(at, Sound.BLOCK_BELL_RESONATE, SoundCategory.RECORDS, 4f, 0.6f * pitchScale);
         world.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.RECORDS, 4f, 0.5f);
         for (double[] p : HushArena.ring(2.0, 16, clock * 0.1)) {
-            world.spawnParticle(Particle.DUST, arena.at(p[0], 8.5, p[1]), 1, 0, 0, 0, 0, GOLD);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(p[0], 8.5, p[1]), 1, 0, 0, 0, 0, GOLD);
         }
     }
 
@@ -722,7 +722,7 @@ final class HushScript implements BossScript {
         if (k >= 4) {
             Location mouth = arena.bellMouth(bellOfNote[k]);
             world.playSound(mouth, Sound.BLOCK_SCULK_SPREAD, SoundCategory.RECORDS, 3f, 0.5f);
-            world.spawnParticle(Particle.SQUID_INK, mouth, 30, 0.5, 0.6, 0.5, 0.02, null, true);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, mouth, 30, 0.5, 0.6, 0.5, 0.02, null, true);
             return;
         }
         chime(bellOfNote[k], k, 3.5f);
@@ -733,18 +733,18 @@ final class HushScript implements BossScript {
         world.playSound(mouth, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.RECORDS, volume, HYMN[note]);
         world.playSound(mouth, Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.RECORDS, volume, HYMN[note]);
         // Forced: a bell on the far side of the floor is further away than particles normally travel.
-        world.spawnParticle(Particle.NOTE, mouth.clone().add(0, 0.9, 0), 3, 0.3, 0.2, 0.3, 1.0, null, true);
+        de.aetherion.core.api.Vfx.particle(world, Particle.NOTE, mouth.clone().add(0, 0.9, 0), 3, 0.3, 0.2, 0.3, 1.0, null, true);
         for (int i = 0; i < 14; i++) {
-            world.spawnParticle(Particle.END_ROD, mouth.clone().add(0, 0.4 + i * 0.6, 0), 1, 0.05, 0.05, 0.05, 0.0, null, true);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, mouth.clone().add(0, 0.4 + i * 0.6, 0), 1, 0.05, 0.05, 0.05, 0.0, null, true);
         }
-        world.spawnParticle(Particle.DUST, mouth, 16, 0.6, 0.6, 0.6, 0, GOLD, true);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mouth, 16, 0.6, 0.6, 0.6, 0, GOLD, true);
     }
 
     private void shadowBell(int bell) {
         Location mouth = arena.bellMouth(bell);
-        world.spawnParticle(Particle.LARGE_SMOKE, mouth, 3, 0.45, 0.5, 0.45, 0.005, null, true);
-        world.spawnParticle(Particle.LARGE_SMOKE, mouth.clone().add(0, 1.6, 0), 2, 0.3, 0.6, 0.3, 0.005, null, true);
-        world.spawnParticle(Particle.DUST, mouth.clone().add(0, 0.8, 0), 3, 0.4, 0.5, 0.4, 0, PITCH, true);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, mouth, 3, 0.45, 0.5, 0.45, 0.005, null, true);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, mouth.clone().add(0, 1.6, 0), 2, 0.3, 0.6, 0.3, 0.005, null, true);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mouth.clone().add(0, 0.8, 0), 3, 0.4, 0.5, 0.4, 0, PITCH, true);
     }
 
     /** A participant struck bell {@code bell}. */
@@ -758,7 +758,7 @@ final class HushScript implements BossScript {
         if (mode != Mode.LULLABY || !answering || note == lullabyProgress - 1) {
             Location mouth = arena.bellMouth(bell);
             world.playSound(mouth, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.RECORDS, 1.2f, HYMN[note]);
-            world.spawnParticle(Particle.NOTE, mouth.clone().add(0, 0.9, 0), 1, 0.2, 0.1, 0.2, 1.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.NOTE, mouth.clone().add(0, 0.9, 0), 1, 0.2, 0.1, 0.2, 1.0);
             return;
         }
         if (note == lullabyProgress) {
@@ -781,7 +781,7 @@ final class HushScript implements BossScript {
         Location mouth = arena.bellMouth(bell);
         world.playSound(mouth, Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.RECORDS, 3f, 0.5f);
         world.playSound(mouth, Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.RECORDS, 3f, 0.53f);
-        world.spawnParticle(Particle.SQUID_INK, mouth, 24, 0.5, 0.6, 0.5, 0.03);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, mouth, 24, 0.5, 0.6, 0.5, 0.03);
         for (int lamp : songLamps) {
             enc.snuff(lamp, false);
         }
@@ -827,7 +827,7 @@ final class HushScript implements BossScript {
         world.playSound(arena.at(0, 2, 0), Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.RECORDS, 3f, 1.4f);
         world.playSound(arena.at(0, 2, 0), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.RECORDS, 3f, 0.8f);
         for (double[] p : HushArena.ring(HushArena.LAMP_RING, 60, 0)) {
-            world.spawnParticle(Particle.DUST, arena.at(p[0], 0.6, p[1]), 2, 0.1, 0.3, 0.1, 0, GOLD);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(p[0], 0.6, p[1]), 2, 0.1, 0.3, 0.1, 0, GOLD);
         }
     }
 
@@ -860,7 +860,7 @@ final class HushScript implements BossScript {
         z += (0 - z) * 0.15;
         y += (HOVER - y) * 0.2;
         if (clock % 6 == 0) {
-            world.spawnParticle(Particle.NOTE, arena.at(x + rnd(1.5), y + 3 + rnd(1.5), z + rnd(1.5)), 1, 0, 0, 0, 1.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.NOTE, arena.at(x + rnd(1.5), y + 3 + rnd(1.5), z + rnd(1.5)), 1, 0, 0, 0, 1.0);
         }
         if (modeTick >= lulledTicks() || checkPhase()) {
             if (mode == Mode.LULLED) {
@@ -913,9 +913,9 @@ final class HushScript implements BossScript {
             lightRing();
             body.grow(0f, 16);
             Location chest = body.chest();
-            world.spawnParticle(Particle.END_ROD, chest, 120, 1.4, 2.2, 1.4, 0.12);
-            world.spawnParticle(Particle.WHITE_ASH, chest, 200, 3.0, 3.0, 3.0, 0.02);
-            world.spawnParticle(Particle.FLASH, chest, 2, 0.2, 0.2, 0.2, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, chest, 120, 1.4, 2.2, 1.4, 0.12);
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, chest, 200, 3.0, 3.0, 3.0, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, chest, 2, 0.2, 0.2, 0.2, 0.0);
             world.playSound(chest, Sound.BLOCK_BEACON_ACTIVATE, SoundCategory.RECORDS, 3f, 1.6f);
             HushText.title(enc.audience(), HushText.FIVE, HushText.FIVE_SUB, 10, 80, 30);
             for (Player p : enc.audience()) {
@@ -925,7 +925,7 @@ final class HushScript implements BossScript {
         }
         if (t == fifth + 40) {
             arena.nightLight(true);
-            world.spawnParticle(Particle.SMALL_FLAME, arena.at(0, 0.5, 0), 6, 0.05, 0.1, 0.05, 0.005);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, arena.at(0, 0.5, 0), 6, 0.05, 0.1, 0.05, 0.005);
             world.playSound(arena.at(0, 0.5, 0), Sound.ITEM_FIRECHARGE_USE, SoundCategory.RECORDS, 0.6f, 1.8f);
             HushText.send(enc.audience(), HushText.NIGHT_LIGHT);
         }
@@ -1099,8 +1099,8 @@ final class HushScript implements BossScript {
             if (w % 3 == 0) {
                 Location flame = arena.lampFlame(lamp);
                 Vector pull = arena.at(x, y + 2.6, z).toVector().subtract(flame.toVector()).normalize().multiply(0.12);
-                world.spawnParticle(Particle.SMALL_FLAME, flame, 0, pull.getX(), pull.getY(), pull.getZ(), 1.0);
-                world.spawnParticle(Particle.SMOKE, flame, 1, 0.05, 0.05, 0.05, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, flame, 0, pull.getX(), pull.getY(), pull.getZ(), 1.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, flame, 1, 0.05, 0.05, 0.05, 0.01);
             }
             if (w % 10 == 0) {
                 world.playSound(arena.lampFlame(lamp), Sound.BLOCK_CANDLE_AMBIENT, SoundCategory.HOSTILE, 2f, 0.5f + w * 0.01f);
@@ -1112,7 +1112,7 @@ final class HushScript implements BossScript {
                 snuffReadyAt = clock + cfg.i("moves.snuff.cooldown-ticks", 240);
                 HushText.bar(enc.fighters(), HushText.STAGGERED);
                 world.playSound(body.chest(), Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.HOSTILE, 3f, 0.6f);
-                world.spawnParticle(Particle.END_ROD, body.chest(), 30, 0.8, 1.4, 0.8, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, body.chest(), 30, 0.8, 1.4, 0.8, 0.05);
                 return true;
             }
             if (w >= windup) {
@@ -1131,7 +1131,7 @@ final class HushScript implements BossScript {
             double r = 0.8 + w * 0.55;
             double max = cfg.d("moves.snuff.wave-radius", 9.0);
             for (double[] p : HushArena.ring(r, (int) Math.min(64, 10 + r * 5), w * 0.2)) {
-                world.spawnParticle(Particle.SQUID_INK, arena.at(lx + p[0], 0.25, lz + p[1]), 1, 0.05, 0.05, 0.05, 0.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, arena.at(lx + p[0], 0.25, lz + p[1]), 1, 0.05, 0.05, 0.05, 0.0);
             }
             for (Player f : enc.fighters()) {
                 double px = arena.localX(f.getLocation());
@@ -1185,9 +1185,9 @@ final class HushScript implements BossScript {
                 if (t % 2 == 0) {
                     for (double s = 1.5; s <= length; s += 1.1) {
                         double[] c = HushArena.clamp(x + dirX * s, z + dirZ * s, REACH + 1);
-                        world.spawnParticle(Particle.SMOKE, arena.at(c[0], 0.2, c[1]), 1, 0.25, 0.02, 0.25, 0.0);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, arena.at(c[0], 0.2, c[1]), 1, 0.25, 0.02, 0.25, 0.0);
                         if (t > telegraph - 8) {
-                            world.spawnParticle(Particle.DUST, arena.at(c[0], 0.3, c[1]), 1, 0.2, 0.02, 0.2, 0, PITCH);
+                            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(c[0], 0.3, c[1]), 1, 0.2, 0.02, 0.2, 0, PITCH);
                         }
                     }
                 }
@@ -1201,7 +1201,7 @@ final class HushScript implements BossScript {
             double fromZ = z;
             moveBy(dirX * speed, dirZ * speed);
             travelled += speed;
-            world.spawnParticle(Particle.LARGE_SMOKE, arena.at(x, y + 1.5, z), 6, 0.8, 1.2, 0.8, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, arena.at(x, y + 1.5, z), 6, 0.8, 1.2, 0.8, 0.01);
             Vector side = new Vector(-dirZ, 0.25, dirX).multiply(0.6);
             for (Player f : enc.fighters()) {
                 double px = arena.localX(f.getLocation());
@@ -1267,7 +1267,7 @@ final class HushScript implements BossScript {
                         double r = 5 + ThreadLocalRandom.current().nextDouble(9);
                         Location from = arena.at(x + Math.cos(a) * r, 0.4 + ThreadLocalRandom.current().nextDouble(3), z + Math.sin(a) * r);
                         Vector pull = body.chest().toVector().subtract(from.toVector()).normalize().multiply(0.35);
-                        world.spawnParticle(Particle.SCULK_SOUL, from, 0, pull.getX(), pull.getY(), pull.getZ(), 1.0);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, from, 0, pull.getX(), pull.getY(), pull.getZ(), 1.0);
                     }
                 }
                 if (t % 20 == 10) {
@@ -1286,7 +1286,7 @@ final class HushScript implements BossScript {
                 for (double r = 2; r <= HushArena.RADIUS; r += 2.5) {
                     for (double[] p : HushArena.ring(r, (int) (8 + r * 3), r)) {
                         if (!arena.inLight(x + p[0], z + p[1])) {
-                            world.spawnParticle(Particle.DUST, arena.at(x + p[0], 0.4, z + p[1]), 1, 0.3, 0.3, 0.3, 0, PITCH);
+                            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(x + p[0], 0.4, z + p[1]), 1, 0.3, 0.3, 0.3, 0, PITCH);
                         }
                     }
                 }
@@ -1346,9 +1346,9 @@ final class HushScript implements BossScript {
                 if (t % 3 == 0) {
                     for (double[] s : spots) {
                         for (double[] p : HushArena.ring(radius, 14, t * 0.15)) {
-                            world.spawnParticle(Particle.DUST, arena.at(s[0] + p[0], 0.15, s[1] + p[1]), 1, 0, 0, 0, 0, PITCH);
+                            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(s[0] + p[0], 0.15, s[1] + p[1]), 1, 0, 0, 0, 0, PITCH);
                         }
-                        world.spawnParticle(Particle.SMOKE, arena.at(s[0], 0.15, s[1]), 2, radius * 0.4, 0.02, radius * 0.4, 0.0);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, arena.at(s[0], 0.15, s[1]), 2, radius * 0.4, 0.02, radius * 0.4, 0.0);
                     }
                 }
                 return false;
@@ -1453,7 +1453,7 @@ final class HushScript implements BossScript {
                 if (t % 4 == 0) {
                     for (int bell : bells) {
                         Location mouth = arena.bellMouth(bell);
-                        world.spawnParticle(Particle.DUST, mouth, 8, 0.5, 0.5, 0.5, 0, ASHEN);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mouth, 8, 0.5, 0.5, 0.5, 0, ASHEN);
                         world.playSound(mouth, Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 1.5f, 0.5f + t * 0.02f);
                     }
                 }
@@ -1475,7 +1475,7 @@ final class HushScript implements BossScript {
                     double wx = bx + p[0];
                     double wz = bz + p[1];
                     if (wx * wx + wz * wz <= HushArena.RADIUS * HushArena.RADIUS) {
-                        world.spawnParticle(Particle.DUST, arena.at(wx, 0.3, wz), 1, 0, 0.05, 0, 0, ASHEN);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(wx, 0.3, wz), 1, 0, 0.05, 0, 0, ASHEN);
                     }
                 }
                 for (Player f : enc.fighters()) {
@@ -1504,7 +1504,7 @@ final class HushScript implements BossScript {
         boolean step() {
             double r = t * 0.9;
             for (double[] p : HushArena.ring(r, (int) Math.min(90, 12 + r * 4), t * 0.07)) {
-                world.spawnParticle(Particle.DUST, arena.at(p[0], 0.35, p[1]), 1, 0, 0.05, 0, 0, GOLD);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(p[0], 0.35, p[1]), 1, 0, 0.05, 0, 0, GOLD);
             }
             return r >= HushArena.RADIUS;
         }
@@ -1557,7 +1557,7 @@ final class HushScript implements BossScript {
             if (clock % 26 == index * 9) {
                 Location chest = shell.chest();
                 world.playSound(chest, Sound.BLOCK_NOTE_BLOCK_FLUTE, SoundCategory.HOSTILE, 0.9f, HYMN[hum % 4] * 0.5f);
-                world.spawnParticle(Particle.NOTE, chest.clone().add(0, 2.2, 0), 1, 0.3, 0.2, 0.3, 1.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.NOTE, chest.clone().add(0, 2.2, 0), 1, 0.3, 0.2, 0.3, 1.0);
                 hum++;
             }
             if (clock % 10 == 0 && mode == Mode.FIGHT) {
@@ -1590,7 +1590,7 @@ final class HushScript implements BossScript {
                 i.setPersistent(false);
                 i.addScoreboardTag(HushModule.TAG);
             });
-            world.spawnParticle(Particle.LARGE_SMOKE, shell.chest(), 20, 0.8, 1.5, 0.8, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, shell.chest(), 20, 0.8, 1.5, 0.8, 0.01);
         }
 
         boolean owns(Entity e) {
@@ -1602,7 +1602,7 @@ final class HushScript implements BossScript {
                 return;
             }
             Location chest = shell.chest();
-            world.spawnParticle(Particle.SQUID_INK, chest, 40, 0.9, 1.6, 0.9, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, chest, 40, 0.9, 1.6, 0.9, 0.05);
             world.playSound(chest, Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, SoundCategory.HOSTILE, 2f, 0.6f);
             if (by != null) {
                 enc.addDread(by, cfg.d("fight.echo-burst-dread", 18.0));

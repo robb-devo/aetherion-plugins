@@ -361,7 +361,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             ActionBarLane.show(nearby, LEGACY.deserialize("§aBirds on the scarecrow. §fClick them."));
             nearby.playSound(center, Sound.ENTITY_PARROT_AMBIENT, 0.7f, 1.2f);
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.6f, 1.3f);
-            nearby.spawnParticle(Particle.CLOUD, center.clone().add(0, 0.6, 0), 12, 1.2, 0.4, 1.2, 0.02);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, center.clone().add(0, 0.6, 0), 12, 1.2, 0.4, 1.2, 0.02);
         }
         updateBars();
     }
@@ -402,7 +402,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         Location at = entity.getLocation();
         entity.remove();
         for (Player nearby : nearbyNow) {
-            nearby.spawnParticle(Particle.CLOUD, at, 8, 0.15, 0.15, 0.15, 0.02);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, at, 8, 0.15, 0.15, 0.15, 0.02);
             nearby.playSound(at, Sound.ENTITY_PARROT_FLY, 0.55f, 1.35f);
         }
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.25f, 1.6f);
@@ -438,8 +438,8 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         }
         if (pulse != null && pulse.getWorld() != null) {
             for (Player nearby : nearbyNow) {
-                nearby.spawnParticle(Particle.HAPPY_VILLAGER, pulse, 28, 0.9, 0.6, 0.9, 0.02);
-                nearby.spawnParticle(Particle.FIREWORK, pulse.clone().add(0, 0.4, 0), 16, 0.55, 0.35, 0.55, 0.02);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.HAPPY_VILLAGER, pulse, 28, 0.9, 0.6, 0.9, 0.02);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.FIREWORK, pulse.clone().add(0, 0.4, 0), 16, 0.55, 0.35, 0.55, 0.02);
                 nearby.playSound(pulse, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.35f);
             }
         }
@@ -459,7 +459,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
         ));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.3f, 1.65f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.55f, 1.4f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.45, 0.35, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.45, 0.35, 0.02);
         if (helper) {
             FarmingSkills.bonus(player, HELPER_XP);
         }
@@ -503,7 +503,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
                         + " §7still on the scarecrow. Crops are fine."));
                 nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.5f, 0.7f);
                 for (Location at : leaving) {
-                    nearby.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.4, 0), 4, 0.1, 0.3, 0.1, 0.03);
+                    de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, at.clone().add(0, 0.4, 0), 4, 0.1, 0.3, 0.1, 0.03);
                 }
             }
         }
@@ -529,7 +529,7 @@ public final class ScarecrowEvent implements Listener, StatProvider, Runnable {
             for (int i = 0; i < 3; i++) {
                 double angle = spin + (Math.PI * 2.0d * i) / 3.0d;
                 Location wisp = center.clone().add(Math.cos(angle) * 2.2d, height, Math.sin(angle) * 2.2d);
-                nearby.spawnParticle(Particle.CLOUD, wisp, 1, 0.05, 0.05, 0.05, 0.0);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, wisp, 1, 0.05, 0.05, 0.05, 0.0);
             }
             if (phaseTicks % 12 == 0) {
                 nearby.playSound(center.clone().add(0, height, 0), Sound.ENTITY_PARROT_FLY, 0.45f, 0.9f);

@@ -75,7 +75,7 @@ public final class CrossbowListener implements Listener {
         arrow.getPersistentDataContainer().set(ItemKeys.damage(), PersistentDataType.DOUBLE, damage);
 
         player.getWorld().playSound(player.getEyeLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1.0f, 0.95f);
-        player.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), 
                 Particle.CRIT,
                 player.getEyeLocation().add(player.getEyeLocation().getDirection()),
                 6,

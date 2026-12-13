@@ -105,7 +105,7 @@ public final class WorldMapService {
         placed.put(map.id(), map);
         save();
         if (player != null) {
-            player.spawnParticle(Particle.HAPPY_VILLAGER, origin.clone().add(0, 0.4, 0), 12, 0.4, 0.3, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, origin.clone().add(0, 0.4, 0), 12, 0.4, 0.3, 0.4, 0);
             player.playSound(origin, Sound.ITEM_BOOK_PAGE_TURN, 0.9f, 1.15f);
             player.sendMessage("§aPlaced spawn atlas. §7Sneak-click with the tool to remove.");
         }

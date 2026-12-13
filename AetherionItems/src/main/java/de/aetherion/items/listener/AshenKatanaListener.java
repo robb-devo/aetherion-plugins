@@ -246,7 +246,7 @@ public final class AshenKatanaListener implements Listener {
         world.playSound(at, Sound.ITEM_TRIDENT_THUNDER, 0.55f, 1.55f);
         world.playSound(at, Sound.BLOCK_CHERRY_LEAVES_BREAK, 1.0f, 0.5f);
         world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.7f, 0.6f);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 0.3, 0), 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 0.3, 0), 1, 0, 0, 0, 0);
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.4, 0), Particle.CHERRY_LEAVES, 28, Math.max(1.1, 1.1), null);
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.15, 0), Particle.BLOCK, 36, Math.max(1.6, 1.6), cherryLeaves());
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 0.8, 0), Particle.ASH, 40, Math.max(1.8, 1.8), null);
@@ -278,7 +278,7 @@ public final class AshenKatanaListener implements Listener {
             already.add(entity.getUniqueId());
             LivingEntity living = (LivingEntity) entity;
             ScriptedHits.run(() -> living.damage(damage, player));
-            living.getWorld().spawnParticle(Particle.SWEEP_ATTACK, living.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(living.getWorld(), Particle.SWEEP_ATTACK, living.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
         }
     }
 
@@ -316,18 +316,18 @@ public final class AshenKatanaListener implements Listener {
         Particle.DustTransition ribbon = new Particle.DustTransition(BLOSSOM, ASHEN, 1.1f);
         for (int i = 0; i < 4; i++) {
             Location back = at.clone().subtract(dir.clone().multiply(0.35 * i));
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                     back.clone().add(side.clone().multiply(0.3)).add(0, 0.12, 0), 1, 0, 0, 0, 0, ribbon);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                     back.clone().subtract(side.clone().multiply(0.3)).subtract(0, 0.22, 0), 1, 0, 0, 0, 0, ribbon);
         }
         Location tip = at.clone().add(dir.clone().multiply(1.1));
-        world.spawnParticle(Particle.DUST, tip, 1, 0, 0, 0, 0, new Particle.DustOptions(GLINT, 0.8f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, tip, 1, 0, 0, 0, 0, new Particle.DustOptions(GLINT, 0.8f));
         if (tick == 1 || tick == 4 || tick == 8) {
-            world.spawnParticle(Particle.SWEEP_ATTACK, tip, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, tip, 1, 0, 0, 0, 0);
         }
         if (tick % 2 == 0) {
-            world.spawnParticle(Particle.CHERRY_LEAVES, at.clone().subtract(dir.clone().multiply(0.6)), 1, 0.12, 0.12, 0.12, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, at.clone().subtract(dir.clone().multiply(0.6)), 1, 0.12, 0.12, 0.12, 0);
         }
     }
 
@@ -339,9 +339,9 @@ public final class AshenKatanaListener implements Listener {
         for (int h = 0; h < 2; h++) {
             double a = ang + h * Math.PI;
             Location point = feet.clone().add(Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, point, 1, 0, 0, 0, 0, h == 0 ? pink : ash);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, point, 1, 0, 0, 0, 0, h == 0 ? pink : ash);
         }
-        world.spawnParticle(Particle.CHERRY_LEAVES, feet.clone().add(0, 0.4, 0), 2, 0.25, 0.2, 0.25, 0.02);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, feet.clone().add(0, 0.4, 0), 2, 0.25, 0.2, 0.25, 0.02);
     }
 
     /**
@@ -409,8 +409,8 @@ public final class AshenKatanaListener implements Listener {
     /** Hover dressing: ash drifting down, a sakura sigil under the feet, rising chimes while it gathers. */
     private static void hoverFx(World world, Location focus, int tick, double gather) {
         if (tick % 2 == 0) {
-            world.spawnParticle(Particle.ASH, focus.clone().add(0, 2.2, 0), 3, 1.2, 0.4, 1.2, 0.0);
-            world.spawnParticle(Particle.CHERRY_LEAVES, focus.clone().add(0, 2.6, 0), 1, 0.9, 0.2, 0.9, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.ASH, focus.clone().add(0, 2.2, 0), 3, 1.2, 0.4, 1.2, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, focus.clone().add(0, 2.6, 0), 1, 0.9, 0.2, 0.9, 0.0);
         }
         if (tick % 4 == 0) {
             crest(world, focus.clone().subtract(0, 0.35, 0), 1.35, (float) (tick * 0.08),
@@ -444,7 +444,7 @@ public final class AshenKatanaListener implements Listener {
         }
         Particle.DustOptions streak = new Particle.DustOptions(GLINT, 0.7f);
         for (int k = 1; k <= 3; k++) {
-            world.spawnParticle(Particle.DUST, focus.clone().add(0, 1.0 + k * 0.6, 0), 1, 0.08, 0.1, 0.08, 0, streak);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus.clone().add(0, 1.0 + k * 0.6, 0), 1, 0.08, 0.1, 0.08, 0, streak);
         }
     }
 
@@ -484,15 +484,15 @@ public final class AshenKatanaListener implements Listener {
             int points = Math.max(12, (int) (radius * 5));
             for (int i = 0; i < points; i++) {
                 double ang = Math.PI * 2 * i / points;
-                world.spawnParticle(Particle.DUST, focus.clone().add(Math.cos(ang) * radius, 0.2, Math.sin(ang) * radius),
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus.clone().add(Math.cos(ang) * radius, 0.2, Math.sin(ang) * radius),
                         1, 0, 0, 0, 0, lead);
                 if (wave % 2 == 0 && radius > 0.8) {
                     double back = radius - 0.45;
-                    world.spawnParticle(Particle.DUST, focus.clone().add(Math.cos(ang) * back, 0.15, Math.sin(ang) * back),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus.clone().add(Math.cos(ang) * back, 0.15, Math.sin(ang) * back),
                             1, 0, 0, 0, 0, trail);
                 }
                 if (i % 6 == 0) {
-                    world.spawnParticle(Particle.CHERRY_LEAVES, focus.clone().add(Math.cos(ang) * radius, 0.3, Math.sin(ang) * radius),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, focus.clone().add(Math.cos(ang) * radius, 0.3, Math.sin(ang) * radius),
                             1, 0.04, 0.05, 0.04, 0.01);
                 }
             }
@@ -510,7 +510,7 @@ public final class AshenKatanaListener implements Listener {
             double theta = Math.PI * 2 * i / points;
             double r = radius * blossom(theta);
             double ang = theta + turn;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(ang) * r, 0.12, Math.sin(ang) * r), 1, 0, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.clone().add(Math.cos(ang) * r, 0.12, Math.sin(ang) * r), 1, 0, 0, 0, 0, dust);
         }
     }
 

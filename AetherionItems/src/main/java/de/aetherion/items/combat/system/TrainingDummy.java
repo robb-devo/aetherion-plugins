@@ -597,7 +597,7 @@ final class TrainingDummy {
                 for (int i = 0; i < 12; i++) {
                     double angle = Math.PI * 2 * i / 12.0;
                     Location at = base.clone().add(Math.cos(angle) * cfg.dummyReach, 0.15, Math.sin(angle) * cfg.dummyReach);
-                    world.spawnParticle(Particle.BLOCK, at, 2, 0.15, 0.1, 0.15, 0.0, ground);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at, 2, 0.15, 0.1, 0.15, 0.0, ground);
                 }
             }
         } else {
@@ -842,7 +842,7 @@ final class TrainingDummy {
         for (int i = 0; i < points; i++) {
             double angle = Math.PI * 2 * i / points;
             Location at = centre.clone().add(Math.cos(angle) * radius, 0.1, Math.sin(angle) * radius);
-            world.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0, 0, 0, 0, dust);
         }
     }
 

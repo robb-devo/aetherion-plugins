@@ -279,7 +279,7 @@ public final class DungeonGearListener implements Listener, StatProvider, Runnab
             return;
         }
         player.setHealth(Math.min(max, current + amount));
-        player.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), 
                 Particle.HAPPY_VILLAGER,
                 player.getLocation().add(0, 1, 0),
                 5,
@@ -295,7 +295,7 @@ public final class DungeonGearListener implements Listener, StatProvider, Runnab
             return;
         }
         player.setAbsorptionAmount(Math.min(8.0, player.getAbsorptionAmount() + amount));
-        player.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), 
                 Particle.ENCHANT,
                 player.getLocation().add(0, 1, 0),
                 8,

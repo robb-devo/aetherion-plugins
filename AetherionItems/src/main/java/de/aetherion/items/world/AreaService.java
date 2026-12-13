@@ -180,7 +180,7 @@ public final class AreaService {
         zones.put(zone.getId(), zone);
         save();
         if (player != null && player.isOnline()) {
-            player.spawnParticle(Particle.HAPPY_VILLAGER, location.clone().add(0, 1.2, 0), 18, 0.6, 0.4, 0.6, 0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, location.clone().add(0, 1.2, 0), 18, 0.6, 0.4, 0.6, 0);
         }
         if (player != null) {
             player.playSound(location, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.8f, 1.2f);

@@ -265,7 +265,7 @@ public final class IsleDev {
                     int points = (int) Math.max(24, circle.radius() * 3);
                     for (int i = 0; i < points; i++) {
                         double angle = Math.PI * 2 * i / points;
-                        player.spawnParticle(particle, new Location(world, circle.x() + Math.cos(angle) * circle.radius(), y,
+                        de.aetherion.core.api.Vfx.particle(player, particle, new Location(world, circle.x() + Math.cos(angle) * circle.radius(), y,
                                 circle.z() + Math.sin(angle) * circle.radius()), 1, 0, 0, 0, 0);
                     }
                 }

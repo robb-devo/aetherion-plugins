@@ -5,8 +5,9 @@
     python gen_hub_sounds.py duck       # only the duck's two sounds (and the events)
     python gen_hub_sounds.py music      # only the hub music (and the events)
 
-Synthesized here, original audio, mono 44.1 kHz Ogg Vorbis (mono so the game places them in the world). The duck
-is the exception: Robb's own rubber-duck recording (sounds_src/rubber_duck.mp3, 2026-11-29), cut and levelled.
+Only recordings (Robb's sound rule, 2026-12-09/13: never synthesize): the duck is Robb's own rubber-duck recording
+(sounds_src/rubber_duck.mp3, 2026-11-29), cut and levelled, mono 44.1 kHz Ogg Vorbis. The bell, the chime and the
+horn were synthesized here until 2026-12-13; their events now name the game's own recorded sounds (no files).
 The hub music is Robb's track "Hall of Realms" (sounds_src/hall_of_realms.mp3, 2026-12-01), stereo like all music.
 Writes ../resourcepack/assets/aetherion/sounds/hub/*.ogg and ../resourcepack/assets/aetherion/sounds_hub.json
 (the events; build_served_pack.py merges them into the pack's sounds.json). Deterministic input, but the Vorbis
@@ -178,54 +179,6 @@ def rubber_duck():
     return one, double
 
 
-def bell(base=1046.5, dur=2.6, seed=3):
-    """a small bright bell: inharmonic partials, the high ones die first, a soft second strike of the wind"""
-    rng = np.random.default_rng(seed)
-    n = int(dur * SR)
-    t = np.arange(n) / SR
-    partials = [(0.5, 0.25, 2.2), (1.0, 1.0, 1.9), (1.183, 0.5, 1.5), (1.506, 0.42, 1.2), (2.0, 0.6, 1.0),
-                (2.514, 0.3, 0.7), (2.662, 0.22, 0.6), (3.011, 0.25, 0.5), (4.166, 0.16, 0.32), (5.433, 0.1, 0.22)]
-    y = np.zeros(n)
-    for ratio, amp, decay in partials:
-        f = base * ratio * (1 + 0.0007 * rng.standard_normal())
-        y += amp * np.sin(2 * math.pi * f * t + rng.uniform(0, 6.28)) * np.exp(-t / (decay * 0.55))
-    strike = np.exp(-t / 0.004) * rng.standard_normal(n) * 0.5
-    y = y + resonator(strike, np.full(n, base * 2.7), 900)
-    y *= np.clip(t / 0.002, 0, 1)
-    y *= np.clip((dur - t) / 0.3, 0, 1)
-    return y / np.abs(y).max() * 0.9
-
-
-def chime(notes=(1568.0, 2093.0, 2637.0), gap=0.07, dur=1.1):
-    n = int((dur + gap * len(notes)) * SR)
-    y = np.zeros(n)
-    for i, f in enumerate(notes):
-        m = int(dur * SR)
-        t = np.arange(m) / SR
-        v = (np.sin(2 * math.pi * f * t) + 0.35 * np.sin(2 * math.pi * f * 2.76 * t) * np.exp(-t / 0.08)
-             + 0.2 * np.sin(2 * math.pi * f * 5.4 * t) * np.exp(-t / 0.04)) * np.exp(-t / 0.28)
-        v *= np.clip(t / 0.003, 0, 1)
-        s = int(i * gap * SR)
-        y[s:s + m] += v * (0.9 - 0.12 * i)
-    return y / np.abs(y).max() * 0.8
-
-
-def horn(f=146.8, dur=3.4):
-    """a far ship's horn: two reeds a fifth apart, slow swell, soft top"""
-    n = int(dur * SR)
-    t = np.arange(n) / SR
-    y = np.zeros(n)
-    for base, amp in ((f, 1.0), (f * 1.4983, 0.55)):
-        vib = 1 + 0.004 * np.sin(2 * math.pi * 4.6 * t)
-        ph = 2 * math.pi * np.cumsum(np.full(n, base) * vib) / SR
-        for k in range(1, 9):
-            y += amp * (1.0 / k ** 1.5) * np.sin(k * ph + 0.3 * k)
-    swell = np.clip(t / 0.5, 0, 1) ** 1.5 * np.clip((dur - t) / 1.1, 0, 1) ** 1.3
-    y = resonator(y, np.full(n, 520.0), 900) + 0.35 * y
-    y *= swell
-    return y / np.abs(y).max() * 0.85
-
-
 MUSIC_FILE = 'hall_of_realms'
 # The file is mastered loud (-10.9 LUFS integrated, true peak -0.2 dBFS). 3 dB down gives the Vorbis encoder
 # headroom (no clipped overs when the client decodes it); the event's volume below sets the level in game.
@@ -274,18 +227,18 @@ def main(only=None):
         squeeze, double = rubber_duck()
         made['squeeze'] = write('squeeze', squeeze, level=False)
         made['squeeze_double'] = write('squeeze_double', double, level=False)
-    if only is None:
-        made['bell'] = write('bell', bell())
-        made['chime'] = write('chime', chime())
-        made['horn'] = write('horn', horn())
     if only in (None, 'music'):
         made[MUSIC_FILE] = music()
     events = {
         'hub.quack': {'sounds': [{'name': 'aetherion:hub/squeeze'}]},
         'hub.quack2': {'sounds': [{'name': 'aetherion:hub/squeeze_double'}]},
-        'hub.bell': {'sounds': [{'name': 'aetherion:hub/bell'}]},
-        'hub.chime': {'sounds': [{'name': 'aetherion:hub/chime'}]},
-        'hub.horn': {'sounds': [{'name': 'aetherion:hub/horn', 'attenuation_distance': 160}]},
+        # Robb's sound rule (never synthesize): the bell, the chime and the horn are the game's own recordings
+        # (2026-12-13; they were synthesized here before). HubEvents.cueAt plays far cues 10 blocks away.
+        'hub.bell': {'sounds': [{'name': 'minecraft:block.bell.use', 'type': 'event', 'volume': 0.8, 'pitch': 1.3}]},
+        'hub.chime': {'sounds': [{'name': 'minecraft:block.amethyst_block.chime', 'type': 'event', 'volume': 1.0,
+                                  'pitch': 1.2}]},
+        'hub.horn': {'sounds': [{'name': 'minecraft:item.goat_horn.sound.0', 'type': 'event', 'volume': 1.0,
+                                 'pitch': 0.55}]},
         # streamed: 90 seconds of stereo are 16 MB once decoded, the game reads it in pieces instead
         'hub.music': {'sounds': [{'name': 'aetherion:hub/' + MUSIC_FILE, 'stream': True, 'volume': MUSIC_VOLUME}]},
     }

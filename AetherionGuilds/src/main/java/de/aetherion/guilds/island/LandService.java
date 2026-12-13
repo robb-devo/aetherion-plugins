@@ -416,7 +416,7 @@ public final class LandService {
                 if (layer < 0) {
                     decorate(world, columns, y0, land, rng);
                     world.playSound(new Location(world, x1 + 8, y0 + 1, z1 + 8), Sound.BLOCK_ROOTED_DIRT_PLACE, 1f, 0.7f);
-                    world.spawnParticle(Particle.HAPPY_VILLAGER, x1 + 8, y0 + 1.5, z1 + 8, 40, 5, 0.4, 5, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.HAPPY_VILLAGER, x1 + 8, y0 + 1.5, z1 + 8, 40, 5, 0.4, 5, 0);
                     if (viewer != null && viewer.isOnline()) {
                         flashParcel(viewer, host, px, pz, Color.fromRGB(120, 230, 120));
                     }
@@ -515,10 +515,10 @@ public final class LandService {
                 Particle.DustOptions dust = new Particle.DustOptions(color, 1.4f);
                 double y = HostService.SURFACE_Y + 1.2;
                 for (int i = 0; i <= SIZE; i += 1) {
-                    viewer.spawnParticle(Particle.DUST, ox + i, y, oz, 1, 0, 0, 0, 0, dust);
-                    viewer.spawnParticle(Particle.DUST, ox + i, y, oz + SIZE, 1, 0, 0, 0, 0, dust);
-                    viewer.spawnParticle(Particle.DUST, ox, y, oz + i, 1, 0, 0, 0, 0, dust);
-                    viewer.spawnParticle(Particle.DUST, ox + SIZE, y, oz + i, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(viewer, Particle.DUST, ox + i, y, oz, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(viewer, Particle.DUST, ox + i, y, oz + SIZE, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(viewer, Particle.DUST, ox, y, oz + i, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(viewer, Particle.DUST, ox + SIZE, y, oz + i, 1, 0, 0, 0, 0, dust);
                 }
             }
         }.runTaskTimer(plugin, 0L, 10L);
@@ -553,7 +553,7 @@ public final class LandService {
                                 || !inZone(0, 0, radius, parcels, rx, rz + 2)
                                 || !inZone(0, 0, radius, parcels, rx, rz - 2);
                         if (edge) {
-                            viewer.spawnParticle(Particle.DUST, ox + rx + 0.5, y, oz + rz + 0.5, 1, 0, 0, 0, 0, dust);
+                            de.aetherion.core.api.Vfx.particle(viewer, Particle.DUST, ox + rx + 0.5, y, oz + rz + 0.5, 1, 0, 0, 0, 0, dust);
                         }
                     }
                 }

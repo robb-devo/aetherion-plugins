@@ -125,7 +125,7 @@ public final class CropMastery {
                 tier < MAX_TIER ? "§7Next tier at " + IsleText.coins(THRESHOLDS[tier + 1]) + " "
                         + crop.display().toLowerCase() + "." : null);
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.2f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 24, 0.6, 0.6, 0.6, 0.02);
-        player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.4, 0), 16, 0.4, 0.4, 0.4, 0.05);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 24, 0.6, 0.6, 0.6, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.FIREWORK, player.getLocation().add(0, 1.4, 0), 16, 0.4, 0.4, 0.4, 0.05);
     }
 }

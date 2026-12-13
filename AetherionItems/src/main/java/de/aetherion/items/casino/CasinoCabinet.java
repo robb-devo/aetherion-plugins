@@ -382,8 +382,8 @@ public final class CasinoCabinet implements Listener {
                 machine.set(Mode.JACKPOT, 120);
                 machine.light(15);
                 de.aetherion.core.api.Vfx.puff(top, Particle.TOTEM_OF_UNDYING, 50, Math.max(0.35, 0.35), null);
-                world.spawnParticle(Particle.ITEM, tray, 40, 0.12, 0.08, 0.12, 0.16, new ItemStack(Material.GOLD_NUGGET));
-                world.spawnParticle(Particle.ITEM, tray, 16, 0.12, 0.08, 0.12, 0.14, new ItemStack(Material.GOLD_INGOT));
+                de.aetherion.core.api.Vfx.particle(world, Particle.ITEM, tray, 40, 0.12, 0.08, 0.12, 0.16, new ItemStack(Material.GOLD_NUGGET));
+                de.aetherion.core.api.Vfx.particle(world, Particle.ITEM, tray, 16, 0.12, 0.08, 0.12, 0.14, new ItemStack(Material.GOLD_INGOT));
                 for (Player other : near) {
                     other.playSound(top, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.1f);
                     other.playSound(top, Sound.BLOCK_BELL_USE, 0.8f, 1.2f);
@@ -393,7 +393,7 @@ public final class CasinoCabinet implements Listener {
                 machine.set(Mode.BIG, 80);
                 machine.light(14);
                 de.aetherion.core.api.Vfx.puff(top, Particle.WAX_ON, 30, Math.max(0.35, 0.35), null);
-                world.spawnParticle(Particle.ITEM, tray, 24, 0.12, 0.08, 0.12, 0.14, new ItemStack(Material.GOLD_NUGGET));
+                de.aetherion.core.api.Vfx.particle(world, Particle.ITEM, tray, 24, 0.12, 0.08, 0.12, 0.14, new ItemStack(Material.GOLD_NUGGET));
                 for (Player other : near) {
                     other.playSound(top, Sound.BLOCK_BELL_USE, 0.6f, 1.45f);
                     other.playSound(top, Sound.ENTITY_PLAYER_LEVELUP, 0.35f, 1.3f);
@@ -411,7 +411,7 @@ public final class CasinoCabinet implements Listener {
             case TIER_WIN -> {
                 machine.set(Mode.WIN, 50);
                 machine.light(13);
-                world.spawnParticle(Particle.ITEM, tray, 10, 0.1, 0.06, 0.1, 0.11, new ItemStack(Material.GOLD_NUGGET));
+                de.aetherion.core.api.Vfx.particle(world, Particle.ITEM, tray, 10, 0.1, 0.06, 0.1, 0.11, new ItemStack(Material.GOLD_NUGGET));
                 de.aetherion.core.api.Vfx.puff(top, Particle.WAX_ON, 10, Math.max(0.3, 0.3), null);
                 for (Player other : near) {
                     other.playSound(top, Sound.BLOCK_NOTE_BLOCK_BELL, 0.45f, 1.6f);

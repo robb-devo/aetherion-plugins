@@ -242,7 +242,7 @@ public final class EggquelizerDirector {
                     }
                     EggFx.kill(egg);
                     if (puff.getWorld() != null) {
-                        puff.getWorld().spawnParticle(Particle.CLOUD, puff, 30, 1.2, 1.2, 1.2, 0.02);
+                        de.aetherion.core.api.Vfx.particle(puff.getWorld(), Particle.CLOUD, puff, 30, 1.2, 1.2, 1.2, 0.02);
                         puff.getWorld().playSound(puff, Sound.BLOCK_FIRE_EXTINGUISH, 0.8f, 1.2f);
                     }
                 }, 100L);

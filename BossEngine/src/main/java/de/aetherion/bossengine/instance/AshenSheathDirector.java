@@ -522,7 +522,7 @@ final class AshenSheathDirector {
                 lastCutFrom = iaidoFrom.clone().add(0, 1.15, 0);
                 lastCutTo = land.clone().add(0, 1.15, 0);
             }
-            world.spawnParticle(Particle.FLASH, land.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, land.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0);
             return;
         }
         if (actionTick < IAIDO_WINDUP + 16) {
@@ -635,7 +635,7 @@ final class AshenSheathDirector {
             ringArc(feet, PARRY_REACH, facing, 0.0, 1.0, new Particle.DustOptions(HOT, 1.6f), 0.15);
             for (int i = 0; i < 8; i++) {
                 double ang = facing + Math.PI * 2 * i / 8.0;
-                world.spawnParticle(Particle.SWEEP_ATTACK, feet.clone().add(Math.cos(ang) * 2.6, 1.1, Math.sin(ang) * 2.6), 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, feet.clone().add(Math.cos(ang) * 2.6, 1.1, Math.sin(ang) * 2.6), 1, 0, 0, 0, 0);
             }
             world.playSound(at, Sound.ITEM_TRIDENT_THROW, 0.9f, 1.55f);
             Player near = nearest(entity, PARRY_REACH);
@@ -656,7 +656,7 @@ final class AshenSheathDirector {
         if (actionTick > PARRY_CLOSE + 1 && actionTick < PARRY_CLOSE + PARRY_RECOVER) {
             if ((actionTick - PARRY_CLOSE) % 3 == 2) {
                 ringArc(feet, 1.1, facing, 0.0, 1.0, new Particle.DustOptions(OPENING, 1.1f), 0.12);
-                world.spawnParticle(Particle.HAPPY_VILLAGER, at, 3, 0.35, 0.35, 0.35, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.HAPPY_VILLAGER, at, 3, 0.35, 0.35, 0.35, 0);
                 actionBarNear(entity, 22, "&a⚔ STRIKE NOW &8| "
                         + meter(PARRY_CLOSE + PARRY_RECOVER - actionTick, PARRY_RECOVER, "&a"));
             }
@@ -697,8 +697,8 @@ final class AshenSheathDirector {
             spot.setDirection(target.getLocation().toVector().subtract(spot.toVector()));
             afterimages.add(new Afterimage(spot, spawnGhostKatana(spot), spawnGhostSheath(spot), spawnGhostHead(spot), 36 + i * 16));
             if (spot.getWorld() != null) {
-                spot.getWorld().spawnParticle(Particle.CHERRY_LEAVES, spot.clone().add(0, 1.3, 0), 10, 0.3, 0.7, 0.3, 0.02);
-                spot.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, spot.clone().add(0, 1.3, 0), 8, 0.25, 0.6, 0.25, 0,
+                de.aetherion.core.api.Vfx.particle(spot.getWorld(), Particle.CHERRY_LEAVES, spot.clone().add(0, 1.3, 0), 10, 0.3, 0.7, 0.3, 0.02);
+                de.aetherion.core.api.Vfx.particle(spot.getWorld(), Particle.DUST_COLOR_TRANSITION, spot.clone().add(0, 1.3, 0), 8, 0.25, 0.6, 0.25, 0,
                         new Particle.DustTransition(PETAL, ASH, 1.2f));
             }
         }
@@ -718,7 +718,7 @@ final class AshenSheathDirector {
                     entity.teleport(land);
                 }
             });
-            entity.getWorld().spawnParticle(Particle.FLASH, land.clone().add(0, 1.1, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(entity.getWorld(), Particle.FLASH, land.clone().add(0, 1.1, 0), 1, 0, 0, 0, 0);
         }
         if (actionTick >= 80 && afterimages.isEmpty()) {
             endAction(entity);
@@ -797,7 +797,7 @@ final class AshenSheathDirector {
                 }
                 if (ghost.origin.getWorld() != null) {
                     ghost.origin.getWorld().playSound(ghost.origin, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.25f);
-                    ghost.origin.getWorld().spawnParticle(Particle.DUST_COLOR_TRANSITION, ghost.origin.clone().add(0, 1.3, 0), 14, 0.3, 0.7, 0.3, 0,
+                    de.aetherion.core.api.Vfx.particle(ghost.origin.getWorld(), Particle.DUST_COLOR_TRANSITION, ghost.origin.clone().add(0, 1.3, 0), 14, 0.3, 0.7, 0.3, 0,
                             new Particle.DustTransition(PETAL, ASH, 1.3f));
                 }
                 dropProp(ghost.head);
@@ -1003,7 +1003,7 @@ final class AshenSheathDirector {
             world.playSound(honorCenter, Sound.BLOCK_BELL_USE, 0.6f, 1.1f);
             for (BlockDisplay leaf : honorLeaves) {
                 if (leaf != null && leaf.isValid()) {
-                    world.spawnParticle(Particle.CHERRY_LEAVES, leaf.getLocation().add(0, 0.3, 0), 3, 0.2, 0.3, 0.2, 0.03);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, leaf.getLocation().add(0, 0.3, 0), 3, 0.2, 0.3, 0.2, 0.03);
                 }
             }
             clearHonorRing();
@@ -1099,7 +1099,7 @@ final class AshenSheathDirector {
             hitLine(entity, iaidoFrom, land, 1.55, 62.0);
             lastCutFrom = iaidoFrom.clone().add(0, 1.2, 0);
             lastCutTo = land.clone().add(0, 1.2, 0);
-            entity.getWorld().spawnParticle(Particle.FLASH, land.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(entity.getWorld(), Particle.FLASH, land.clone().add(0, 1.2, 0), 1, 0, 0, 0, 0);
             entity.getWorld().playSound(land, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.05f, 0.4f);
             entity.getWorld().playSound(land, Sound.ITEM_TRIDENT_THROW, 0.85f, 1.75f);
             frenzyAimed = false;
@@ -1239,7 +1239,7 @@ final class AshenSheathDirector {
             }
             spinLeaves(deathFocus, deathTicks, 1.4 + t * 2.8, 0.18);
             if (deathTicks % 10 == 0) {
-                world.spawnParticle(Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 1.2, 0), 3, 0.35, 0.45, 0.35, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 1.2, 0), 3, 0.35, 0.45, 0.35, 0.01);
             }
             if (deathTicks == 40) {
                 world.playSound(deathFocus, Sound.ITEM_TRIDENT_RETURN, 1.15f, 0.45f);
@@ -1254,7 +1254,7 @@ final class AshenSheathDirector {
                 Location bladeAt = deathFocus.clone().add(shake, 1.55, shake * 0.6);
                 deathBlade.teleport(bladeAt);
                 if (deathTicks % 6 == 0) {
-                    world.spawnParticle(Particle.DUST, bladeAt, 1, 0.04, 0.15, 0.04, 0, new Particle.DustOptions(PETAL, 1.0f));
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, bladeAt, 1, 0.04, 0.15, 0.04, 0, new Particle.DustOptions(PETAL, 1.0f));
                 }
             }
             if (leaves.isEmpty()) {
@@ -1273,7 +1273,7 @@ final class AshenSheathDirector {
                 Vector across = new Vector(Math.cos(yaw), 0, Math.sin(yaw));
                 cutLine(core.clone().subtract(across.clone().multiply(2.8)).add(0, 0.45, 0),
                         core.clone().add(across.clone().multiply(2.8)).subtract(0, 0.45, 0), PETAL);
-                world.spawnParticle(Particle.FLASH, core, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, core, 1, 0, 0, 0, 0);
                 world.playSound(deathFocus, Sound.ITEM_TRIDENT_THROW, 1.1f, 1.8f);
                 world.playSound(deathFocus, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.0f, 0.5f);
             }
@@ -1282,8 +1282,8 @@ final class AshenSheathDirector {
                 world.playSound(deathFocus, Sound.BLOCK_CHERRY_LEAVES_BREAK, 1.2f, 0.45f);
                 world.playSound(deathFocus, Sound.ITEM_TRIDENT_THUNDER, 0.9f, 1.8f);
                 world.playSound(deathFocus, Sound.BLOCK_BELL_USE, 1.0f, 0.5f);
-                world.spawnParticle(Particle.FLASH, deathFocus.clone().add(0, 1.4, 0), 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 1.4, 0), 22, 1.1, 0.7, 1.1, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, deathFocus.clone().add(0, 1.4, 0), 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 1.4, 0), 22, 1.1, 0.7, 1.1, 0.05);
                 petalBurst(deathFocus.clone().add(0, 1.4, 0), 14);
                 petalCrest(deathFocus, 3.8, deathFocus.getYaw(), new Particle.DustOptions(PETAL, 1.3f));
                 scatterLeaves(deathFocus);
@@ -1300,7 +1300,7 @@ final class AshenSheathDirector {
                 petalCrest(deathFocus, 3.8, deathFocus.getYaw(), new Particle.DustOptions(PETAL, fade));
             }
             if (deathTicks % 4 == 0) {
-                world.spawnParticle(Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 4.5, 0), 4, 2.4, 0.3, 2.4, 0.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, deathFocus.clone().add(0, 4.5, 0), 4, 2.4, 0.3, 2.4, 0.0);
             }
             return false;
         }
@@ -1849,9 +1849,9 @@ final class AshenSheathDirector {
         World world = entity.getWorld();
         Location at = entity.getLocation().add(0, 1.15, 0);
         int count = pct <= 66.0 && pct > 33.0 ? 2 : 1;
-        world.spawnParticle(Particle.CHERRY_LEAVES, at, count, 0.22, 0.3, 0.22, 0.004);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, at, count, 0.22, 0.3, 0.22, 0.004);
         if (pct <= 33.0) {
-            world.spawnParticle(Particle.DUST, at, 1, 0.1, 0.16, 0.1, 0, new Particle.DustOptions(BLOOD, 0.7f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0.1, 0.16, 0.1, 0, new Particle.DustOptions(BLOOD, 0.7f));
         }
     }
 
@@ -1859,8 +1859,8 @@ final class AshenSheathDirector {
         if (at == null || at.getWorld() == null) {
             return;
         }
-        at.getWorld().spawnParticle(Particle.CHERRY_LEAVES, at, Math.min(count, 36), 0.5, 0.4, 0.5, 0.03);
-        at.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(at.getWorld(), Particle.CHERRY_LEAVES, at, Math.min(count, 36), 0.5, 0.4, 0.5, 0.03);
+        de.aetherion.core.api.Vfx.particle(at.getWorld(), 
                 Particle.DUST,
                 at,
                 Math.max(3, count / 4),
@@ -1944,9 +1944,9 @@ final class AshenSheathDirector {
                 }
             }
             if (crescent.age % 4 == 0) {
-                world.spawnParticle(Particle.SWEEP_ATTACK, tip.clone().add(0, 0.45, 0), 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, tip.clone().add(0, 0.45, 0), 1, 0, 0, 0, 0);
             }
-            world.spawnParticle(Particle.CHERRY_LEAVES, tip.clone().subtract(dir.clone().multiply(0.8)).add(0, 0.4, 0),
+            de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, tip.clone().subtract(dir.clone().multiply(0.8)).add(0, 0.4, 0),
                     1, 0.5, 0.15, 0.5, 0.01);
         }
         if (crescent.edge != null && crescent.edge.isValid()) {
@@ -2035,10 +2035,10 @@ final class AshenSheathDirector {
                 spawnDust(world, point.clone().subtract(side.clone().multiply(0.12)), core);
             }
             if (i % 4 == 0) {
-                world.spawnParticle(Particle.SWEEP_ATTACK, point, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, point, 1, 0, 0, 0, 0);
             }
             if (i % 5 == 0) {
-                world.spawnParticle(Particle.CHERRY_LEAVES, point, 1, 0.04, 0.05, 0.04, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, point, 1, 0.04, 0.05, 0.04, 0.01);
             }
         }
     }
@@ -2066,7 +2066,7 @@ final class AshenSheathDirector {
             }
         }
         for (double d = 0.9; d < len; d += 2.2) {
-            world.spawnParticle(Particle.SWEEP_ATTACK, from.clone().add(unit.clone().multiply(d)), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, from.clone().add(unit.clone().multiply(d)), 1, 0, 0, 0, 0);
         }
         world.playSound(from, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.9f, 1.35f);
     }
@@ -2086,8 +2086,8 @@ final class AshenSheathDirector {
         Particle.DustTransition fade = new Particle.DustTransition(PETAL, ASH, 1.1f);
         for (double d = 0.4; d <= len; d += 0.9) {
             Location point = from.clone().add(unit.clone().multiply(d));
-            world.spawnParticle(Particle.CHERRY_LEAVES, point, 2, 0.18, 0.14, 0.18, 0.02);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, point, 2, 0.12, 0.1, 0.12, 0, fade);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, point, 2, 0.18, 0.14, 0.18, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, point, 2, 0.12, 0.1, 0.12, 0, fade);
         }
         world.playSound(to, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.9f, 1.7f);
         world.playSound(to, Sound.BLOCK_CHERRY_LEAVES_BREAK, 0.8f, 1.25f);
@@ -2181,7 +2181,7 @@ final class AshenSheathDirector {
         };
         for (double[] joint : joints) {
             Location at = origin.clone().add(side.clone().multiply(joint[0])).add(0, joint[1], 0);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, at, 1, 0.03, 0.05, 0.03, 0, ash);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, at, 1, 0.03, 0.05, 0.03, 0, ash);
         }
     }
 
@@ -2244,7 +2244,7 @@ final class AshenSheathDirector {
     }
 
     private static void spawnDust(World world, Location at, Particle.DustOptions dust) {
-        world.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, dust);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0, 0, 0, 0, dust);
     }
 
     private static String meter(int left, int total, String color) {
@@ -2280,10 +2280,10 @@ final class AshenSheathDirector {
             double rad = Math.toRadians(deg);
             Vector offset = dir.clone().multiply(Math.cos(rad) * 2.5).add(side.clone().multiply(Math.sin(rad) * 2.5));
             Location point = from.clone().add(offset);
-            world.spawnParticle(Particle.DUST, point, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(color, 1.15f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, point, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(color, 1.15f));
             if (deg % 20 == 0) {
-                world.spawnParticle(Particle.SWEEP_ATTACK, point, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.CHERRY_LEAVES, point, 1, 0.03, 0.04, 0.03, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, point, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CHERRY_LEAVES, point, 1, 0.03, 0.04, 0.03, 0.01);
             }
         }
     }

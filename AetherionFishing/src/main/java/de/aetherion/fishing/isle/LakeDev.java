@@ -339,13 +339,13 @@ public final class LakeDev {
                     int points = (int) Math.max(24, circle.radius() * 3);
                     for (int i = 0; i < points; i++) {
                         double angle = Math.PI * 2 * i / points;
-                        player.spawnParticle(particle, new Location(world, circle.x() + Math.cos(angle) * circle.radius(), y,
+                        de.aetherion.core.api.Vfx.particle(player, particle, new Location(world, circle.x() + Math.cos(angle) * circle.radius(), y,
                                 circle.z() + Math.sin(angle) * circle.radius()), 1, 0, 0, 0, 0);
                     }
                 }
             }
             for (Shoals.Spot spot : isle.shoals().spots()) {
-                player.spawnParticle(Particle.FLAME, spot.at().clone().add(0, 1.0, 0), 3, 0.1, 0.4, 0.1, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.FLAME, spot.at().clone().add(0, 1.0, 0), 3, 0.1, 0.4, 0.1, 0.0);
             }
         }, 0L, 10L);
         return "§aShowing water outlines for 20s §8(splash lake · green tarn · wax fountain · flame shoal spot).";

@@ -389,10 +389,10 @@ public final class DeepsongLeviathan {
             if (t % 3 == 0) {
                 ThreadLocalRandom random = ThreadLocalRandom.current();
                 Location at = abs(center).add(0, 0.3, 0);
-                world.spawnParticle(Particle.BUBBLE_POP, at, 6, 2.2, 0.1, 2.2, 0.02);
-                world.spawnParticle(Particle.DUST, at.clone().add(random.nextDouble(-3, 3), 0, random.nextDouble(-3, 3)),
+                de.aetherion.core.api.Vfx.particle(world, Particle.BUBBLE_POP, at, 6, 2.2, 0.1, 2.2, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(random.nextDouble(-3, 3), 0, random.nextDouble(-3, 3)),
                         2, 0.3, 0.05, 0.3, 0, new Particle.DustOptions(BIOLUME, 1.0f));
-                world.spawnParticle(Particle.GLOW, at, 2, 3.0, 0.1, 3.0, 0.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.GLOW, at, 2, 3.0, 0.1, 3.0, 0.0);
             }
             if (t % 14 == 0) {
                 Location at = abs(center);
@@ -471,7 +471,7 @@ public final class DeepsongLeviathan {
         disk(origin, 3.8, amp);
         if (t % 3 == 0) {
             world.playSound(origin, Sound.BLOCK_ROOTED_DIRT_BREAK, 0.7f + (float) k * 0.5f, 0.5f);
-            world.spawnParticle(Particle.BUBBLE_POP, origin.clone().add(0, 0.4, 0), 8, 1.8, 0.1, 1.8, 0.03);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BUBBLE_POP, origin.clone().add(0, 0.4, 0), 8, 1.8, 0.1, 1.8, 0.03);
         }
         if (t % 4 == 0 && t < T_SILENCE) {
             world.playSound(origin, Sound.BLOCK_BUBBLE_COLUMN_UPWARDS_INSIDE, 0.8f, 0.5f + (float) k * 0.3f);
@@ -592,8 +592,8 @@ public final class DeepsongLeviathan {
         if (apexHushed && !glinted && lookWeight > 0.8f) {
             glinted = true;
             Location eye = abs(eyeWorld(1));
-            world.spawnParticle(Particle.FLASH, eye, 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.END_ROD, eye, 8, 0.1, 0.1, 0.1, 0.04);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, eye, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, eye, 8, 0.1, 0.1, 0.1, 0.04);
             world.playSound(eye, Sound.AMBIENT_UNDERWATER_LOOP_ADDITIONS_ULTRA_RARE, 3.0f, 0.85f);
             world.playSound(eye, Sound.ITEM_GOAT_HORN_SOUND_7, 1.6f, 0.5f);
             world.playSound(eye, Sound.BLOCK_CONDUIT_AMBIENT, 1.2f, 0.5f);
@@ -878,11 +878,11 @@ public final class DeepsongLeviathan {
                 float r = radius(j / (float) (NJ - 1));
                 Location at = abs(new Vector3f(p.x, floorRelAlong(p), p.z)).add(0, 0.2, 0);
                 BlockData data = surfaceData(at);
-                world.spawnParticle(Particle.SPLASH, at, (int) (10 + r * 8), r * 0.5, 0.2, r * 0.5, 0.2);
-                world.spawnParticle(Particle.BLOCK, at, (int) (4 + r * 3), r * 0.5, 0.2, r * 0.5, 0.1, data);
-                world.spawnParticle(Particle.FALLING_WATER, at.clone().add(0, 1.0, 0), 4, r * 0.4, 0.5, r * 0.4, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, at, (int) (10 + r * 8), r * 0.5, 0.2, r * 0.5, 0.2);
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at, (int) (4 + r * 3), r * 0.5, 0.2, r * 0.5, 0.1, data);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, at.clone().add(0, 1.0, 0), 4, r * 0.4, 0.5, r * 0.4, 0);
                 if (j % 3 == 0) {
-                    world.spawnParticle(Particle.CLOUD, at, 2, r * 0.3, 0.1, r * 0.3, 0.02);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, at, 2, r * 0.3, 0.1, r * 0.3, 0.02);
                 }
                 if (t - lastSplash >= 2) {
                     lastSplash = t;
@@ -1031,7 +1031,7 @@ public final class DeepsongLeviathan {
             world.playSound(diveAt, Sound.BLOCK_NOTE_BLOCK_BASS, 1.0f * strength, 0.5f);
             world.playSound(diveAt, Sound.BLOCK_ROOTED_DIRT_BREAK, 1.0f * strength, 0.5f);
             ripples.add(new Ripple(diveAt.getX(), diveAt.getZ(), surfaceY(diveAt), t, 0.8, 0.35 * strength, 9.0, 1.4));
-            world.spawnParticle(Particle.BUBBLE_POP, diveAt.clone().add(0, 0.3, 0), 20, 2.0, 0.1, 2.0, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BUBBLE_POP, diveAt.clone().add(0, 0.3, 0), 20, 2.0, 0.1, 2.0, 0.05);
         }
         if (age >= 1 && age <= THUMP) {
             disk(diveAt, 3.2, 0.25 + 0.35 * Math.max(0, Math.sin(age * Math.PI / 5.0)) + (age > 5 ? 0.3 : 0));
@@ -1147,9 +1147,9 @@ public final class DeepsongLeviathan {
         }
         if (age < 18 && age % 2 == 0) {
             Location crown = abs(new Vector3f(base.x, top, base.z));
-            world.spawnParticle(Particle.CLOUD, crown, 12, 2.0, 1.0, 2.0, 0.08);
-            world.spawnParticle(Particle.SPLASH, crown, 40, 3.0, 1.5, 3.0, 0.4);
-            world.spawnParticle(Particle.CLOUD, abs(base).add(0, 0.5, 0), 6, 1.4, 0.2, 1.4, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, crown, 12, 2.0, 1.0, 2.0, 0.08);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, crown, 40, 3.0, 1.5, 3.0, 0.4);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, abs(base).add(0, 0.5, 0), 6, 1.4, 0.2, 1.4, 0.05);
         }
         if (age > 6 && age < 32 && age % 2 == 0) {
             ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -1157,9 +1157,9 @@ public final class DeepsongLeviathan {
                 double a = random.nextDouble(Math.PI * 2);
                 double r = random.nextDouble(2.0, 9.0);
                 Location drop = abs(base).add(Math.cos(a) * r, random.nextDouble(4.0, 20.0), Math.sin(a) * r);
-                world.spawnParticle(Particle.FALLING_WATER, drop, 3, 0.5, 0.5, 0.5, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, drop, 3, 0.5, 0.5, 0.5, 0);
             }
-            world.spawnParticle(Particle.SNOWFLAKE, abs(base).add(0, 10, 0), 8, 6.0, 5.0, 6.0, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SNOWFLAKE, abs(base).add(0, 10, 0), 8, 6.0, 5.0, 6.0, 0.01);
         }
         if (age == 12) {
             world.playSound(diveAt, Sound.ITEM_GOAT_HORN_SOUND_7, 0.8f, 0.6f);
@@ -1397,11 +1397,11 @@ public final class DeepsongLeviathan {
     private void splashBurst(Location at, double scale) {
         Location up = at.clone().add(0, 0.4, 0);
         BlockData data = surfaceData(at);
-        world.spawnParticle(Particle.SPLASH, up, (int) (220 * scale), 2.4 * scale, 0.6, 2.4 * scale, 0.5);
-        world.spawnParticle(Particle.FALLING_WATER, up.clone().add(0, 3, 0), (int) (50 * scale), 2.5 * scale, 2.0, 2.5 * scale, 0);
-        world.spawnParticle(Particle.CLOUD, up, (int) (30 * scale), 2.0 * scale, 0.5, 2.0 * scale, 0.08);
-        world.spawnParticle(Particle.BLOCK, up, (int) (70 * scale), 2.4 * scale, 0.5, 2.4 * scale, 0.3, data);
-        world.spawnParticle(Particle.BUBBLE_POP, up, (int) (30 * scale), 2.0 * scale, 0.5, 2.0 * scale, 0.1);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, up, (int) (220 * scale), 2.4 * scale, 0.6, 2.4 * scale, 0.5);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, up.clone().add(0, 3, 0), (int) (50 * scale), 2.5 * scale, 2.0, 2.5 * scale, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, up, (int) (30 * scale), 2.0 * scale, 0.5, 2.0 * scale, 0.08);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, up, (int) (70 * scale), 2.4 * scale, 0.5, 2.4 * scale, 0.3, data);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BUBBLE_POP, up, (int) (30 * scale), 2.0 * scale, 0.5, 2.0 * scale, 0.1);
     }
 
     private void launchTerrain(Location center, int count, double hMin, double hMax, double vMin, double vMax) {
@@ -1777,7 +1777,7 @@ public final class DeepsongLeviathan {
             vel.setY(vel.getY() - gravity);
             vel.multiply(0.985);
             if (vel.getY() < 0 && at.getY() < floor - 0.25) {
-                world.spawnParticle(Particle.SPLASH, at.clone().add(0, 0.4, 0), 6, 0.2, 0.05, 0.2, 0.1);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, at.clone().add(0, 0.4, 0), 6, 0.2, 0.05, 0.2, 0.1);
                 return false;
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.4f);

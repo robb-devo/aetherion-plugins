@@ -172,9 +172,9 @@ final class TreeFall {
         double cos = Math.cos(Math.toRadians(end));
         for (double d = 1.5d; d < reach; d += 1.5d) {
             Location at = pivot.clone().add(dir.getX() * d * sin, 0.3d + d * cos, dir.getZ() * d * sin);
-            world.spawnParticle(Particle.BLOCK, at, 6, 0.35, 0.2, 0.35, 0.0, wood);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at, 6, 0.35, 0.2, 0.35, 0.0, wood);
             if (end >= FellLane.REST_ANGLE) {
-                world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, at, 1, 0.3, 0.05, 0.3, 0.005);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, at, 1, 0.3, 0.05, 0.3, 0.005);
             }
         }
         world.playSound(pivot, Sound.ENTITY_GENERIC_EXPLODE, SoundCategory.BLOCKS, 0.35f, 0.55f);
@@ -195,7 +195,7 @@ final class TreeFall {
         for (double d = reach * 0.5d; d < reach; d += 1.0d) {
             Location at = pivot.clone().add(dir.getX() * d * sin, 0.6d + d * cos, dir.getZ() * d * sin);
             if (leaf != null) {
-                world.spawnParticle(Particle.BLOCK, at, 5, 0.8, 0.4, 0.8, 0.0, leaf);
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at, 5, 0.8, 0.4, 0.8, 0.0, leaf);
             }
         }
         world.playSound(pivot, Sound.BLOCK_AZALEA_LEAVES_BREAK, SoundCategory.BLOCKS, 0.8f, 0.8f);

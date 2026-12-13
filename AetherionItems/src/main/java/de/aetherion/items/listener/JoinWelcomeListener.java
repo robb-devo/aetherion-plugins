@@ -56,7 +56,7 @@ public final class JoinWelcomeListener implements Listener {
         ));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.35f, 0.95f);
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, 0.25f, 1.15f);
-        player.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), 
                 Particle.END_ROD,
                 player.getLocation().add(0, 1.1, 0),
                 12,

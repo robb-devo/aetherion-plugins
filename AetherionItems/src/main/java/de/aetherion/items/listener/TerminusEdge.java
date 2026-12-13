@@ -409,7 +409,7 @@ public final class TerminusEdge {
         world.playSound(anchor, Sound.BLOCK_HEAVY_CORE_PLACE, 2.2f, 0.6f);
         world.playSound(anchor, Sound.BLOCK_COPPER_PLACE, 1.6f, 0.5f);
         world.playSound(anchor, Sound.BLOCK_ANVIL_LAND, 0.4f, 1.7f);
-        world.spawnParticle(Particle.BLOCK, anchor.clone().add(0, 0.1, 0), 18, 0.45, 0.05, 0.45, 0.0, floorData);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, anchor.clone().add(0, 0.1, 0), 18, 0.45, 0.05, 0.45, 0.0, floorData);
         decal(anchor, 0.55f, 2.2f, 7);
         for (int i = 0; i < LINES; i++) {
             Transformation none = box(0f, LINE_Y, 0f, 0.001f, 0.001f, 0.001f);
@@ -478,8 +478,8 @@ public final class TerminusEdge {
                 double x = wall < 2 ? along : (wall == 2 ? half : -half);
                 double z = wall < 2 ? (wall == 0 ? half : -half) : along;
                 Location at = anchor.clone().add(x, 0.12, z);
-                world.spawnParticle(Particle.BLOCK, at, 2, 0.12, 0.04, 0.12, 0.0, floorData);
-                world.spawnParticle(Particle.DUST, at, 1, 0.05, 0.1, 0.05, 0.0, red);
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at, 2, 0.12, 0.04, 0.12, 0.0, floorData);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0.05, 0.1, 0.05, 0.0, red);
             }
         }
     }
@@ -586,7 +586,7 @@ public final class TerminusEdge {
         world.playSound(anchor, Sound.BLOCK_HEAVY_CORE_PLACE, 3.0f, 0.5f);
         world.playSound(anchor, Sound.BLOCK_PISTON_EXTEND, 3.0f, 0.5f);
         world.playSound(anchor, Sound.BLOCK_GRINDSTONE_USE, 2.0f, 0.5f);
-        world.spawnParticle(Particle.BLOCK, anchor.clone().add(0, 0.3, 0), 40, 0.5, 0.2, 0.5, 0.0, floorData);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, anchor.clone().add(0, 0.3, 0), 40, 0.5, 0.2, 0.5, 0.0, floorData);
         shake(40.0);
 
         List<Captive> crushed = new ArrayList<>();
@@ -652,7 +652,7 @@ public final class TerminusEdge {
             }
         }
         if (k < 0.7) {
-            world.spawnParticle(Particle.BLOCK, anchor.clone().add(0, 0.2, 0), 6, 0.35, 0.1, 0.35, 0.0, floorData);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, anchor.clone().add(0, 0.2, 0), 6, 0.35, 0.1, 0.35, 0.0, floorData);
         }
     }
 
@@ -667,7 +667,7 @@ public final class TerminusEdge {
         score(Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 0.6f);
         score(Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.8f);
         world.playSound(anchor, Sound.BLOCK_PISTON_CONTRACT, 3.0f, 0.5f);
-        world.spawnParticle(Particle.BLOCK, anchor.clone().add(0, 0.3, 0), 30, 0.4, 0.2, 0.4, 0.0, floorData);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, anchor.clone().add(0, 0.3, 0), 30, 0.4, 0.2, 0.4, 0.0, floorData);
         shake(AUDIENCE);
 
         for (int i = 0; i < CORE; i++) {
@@ -727,7 +727,7 @@ public final class TerminusEdge {
             world.playSound(anchor, Sound.BLOCK_HEAVY_CORE_PLACE, 3.0f, 0.5f);
             world.playSound(anchor, Sound.ENTITY_GENERIC_BIG_FALL, 2.0f, 0.6f);
             world.playSound(anchor, Sound.BLOCK_ANVIL_LAND, 0.8f, 1.5f);
-            world.spawnParticle(Particle.BLOCK, anchor.clone().add(0, 0.2, 0), 30, 0.8, 0.1, 0.8, 0.0, floorData);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, anchor.clone().add(0, 0.2, 0), 30, 0.8, 0.1, 0.8, 0.0, floorData);
             glow(plate, null);
             decal(anchor, 0.7f, 7.5f, 12);
             shake(24.0);
@@ -790,7 +790,7 @@ public final class TerminusEdge {
         world.playSound(at, Sound.BLOCK_HEAVY_CORE_STEP, 1.8f, 0.7f);
         Block below = world.getBlockAt(at.getBlockX(), (int) Math.floor(at.getY() - 0.2), at.getBlockZ());
         BlockData dust = below.getType().isSolid() ? below.getBlockData() : floorData;
-        world.spawnParticle(Particle.BLOCK, at.clone().add(0, 0.15, 0), 16, 0.4, 0.05, 0.4, 0.0, dust);
+        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, at.clone().add(0, 0.15, 0), 16, 0.4, 0.05, 0.4, 0.0, dust);
         decal(at, 0.45f, 3.0f, 9);
     }
 

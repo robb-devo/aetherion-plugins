@@ -47,7 +47,7 @@ public final class HubRitual {
             later(t, () -> {
                 double height = Math.min(24.0, step * 0.45);
                 for (double y = 0; y < height; y += 0.6) {
-                    world.spawnParticle(Particle.END_ROD, top.getX(), top.getY() + y, top.getZ(), 1, 0.04, 0.0, 0.04, 0.0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, top.getX(), top.getY() + y, top.getZ(), 1, 0.04, 0.0, 0.04, 0.0);
                 }
                 if (step % 10 == 0) {
                     ring(world, base, 3.5 + step / 20.0);
@@ -100,7 +100,7 @@ public final class HubRitual {
     private static void ring(World world, Location center, double radius) {
         for (int i = 0; i < 28; i++) {
             double a = i * Math.PI * 2 / 28;
-            world.spawnParticle(Particle.WAX_OFF, center.getX() + Math.cos(a) * radius, center.getY() + 0.2,
+            de.aetherion.core.api.Vfx.particle(world, Particle.WAX_OFF, center.getX() + Math.cos(a) * radius, center.getY() + 0.2,
                     center.getZ() + Math.sin(a) * radius, 1, 0, 0.05, 0, 0.0);
         }
     }

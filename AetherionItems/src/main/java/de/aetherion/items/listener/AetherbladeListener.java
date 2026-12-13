@@ -168,7 +168,7 @@ public class AetherbladeListener implements Listener {
         Location blade = base.clone().add(right.multiply(0.45)).add(look.multiply(0.3));
         Particle.DustTransition line = new Particle.DustTransition(HOT, CORE, 0.7f);
         for (double y = 0.5; y <= 1.9; y += 0.12) {
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, blade.clone().add(0, y, 0), 1, 0, 0, 0, 0, line);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, blade.clone().add(0, y, 0), 1, 0, 0, 0, 0, line);
         }
         de.aetherion.core.api.Vfx.puff(blade.clone().add(0, 1.2, 0), Particle.ELECTRIC_SPARK, 6, Math.max(0.05, 0.05), null);
         world.playSound(blade, Sound.BLOCK_BEACON_POWER_SELECT, 0.35f, 1.9f);
@@ -332,8 +332,8 @@ public class AetherbladeListener implements Listener {
                 de.aetherion.items.combat.DamageNumbers.markCrit(player);
                 if (at != null) {
                     Location eye = target.getEyeLocation();
-                    at.spawnParticle(Particle.CRIT, eye, 14, 0.22, 0.22, 0.22, 0.25);
-                    at.spawnParticle(Particle.DUST, eye, 8, 0.18, 0.22, 0.18, 0,
+                    de.aetherion.core.api.Vfx.particle(at, Particle.CRIT, eye, 14, 0.22, 0.22, 0.22, 0.25);
+                    de.aetherion.core.api.Vfx.particle(at, Particle.DUST, eye, 8, 0.18, 0.22, 0.18, 0,
                             new Particle.DustOptions(HOT, 1.05f));
                     at.playSound(eye, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.55f, 1.35f);
                 }
@@ -386,15 +386,15 @@ public class AetherbladeListener implements Listener {
             Location inner = center.clone()
                     .add(across.clone().multiply(Math.sin(a) * radius))
                     .add(along.clone().multiply(c * radius * 0.45 - radius * 0.2));
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, inner, 1, 0, 0, 0, 0,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, inner, 1, 0, 0, 0, 0,
                     new Particle.DustTransition(last ? HOT : CORE, CORE, size));
             Location outer = center.clone()
                     .add(across.clone().multiply(Math.sin(a) * radius * 1.08))
                     .add(along.clone().multiply(c * radius * 0.5 - radius * 0.2));
-            world.spawnParticle(Particle.DUST, outer, 1, 0, 0, 0, 0, rim);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, outer, 1, 0, 0, 0, 0, rim);
         }
-        world.spawnParticle(Particle.SWEEP_ATTACK, center, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, center, last ? 14 : 7, 0.25, 0.3, 0.25, 0.05);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, center, 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, center, last ? 14 : 7, 0.25, 0.3, 0.25, 0.05);
         if (last) {
             de.aetherion.core.api.Vfx.puff(center, Particle.END_ROD, 6, Math.max(0.1, 0.1), null);
         }
@@ -481,7 +481,7 @@ public class AetherbladeListener implements Listener {
                     Location tip = end.clone();
                     de.aetherion.core.api.Vfx.puff(tip, Particle.DUST_COLOR_TRANSITION, 8, Math.max(0.12, 0.12), new Particle.DustTransition(HOT, EDGE, 0.9f));
                     de.aetherion.core.api.Vfx.puff(tip, Particle.ELECTRIC_SPARK, 6, Math.max(0.1, 0.1), null);
-                    world.spawnParticle(Particle.END_ROD, tip, 2, 0.05, 0.05, 0.05, 0.03);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, tip, 2, 0.05, 0.05, 0.05, 0.03);
                     world.playSound(tip, Sound.BLOCK_END_PORTAL_FRAME_FILL, 0.45f, 1.6f);
                     remove();
                 }
@@ -493,7 +493,7 @@ public class AetherbladeListener implements Listener {
                 Particle.DustTransition fray = new Particle.DustTransition(CORE, EDGE, 0.8f);
                 for (int i = 0; i <= 6; i++) {
                     Location at = anchor.clone().add(dirVector().multiply(length * i / 6.0));
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION, at, 1, 0.04, 0.04, 0.04, 0, fray);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, at, 1, 0.04, 0.04, 0.04, 0, fray);
                 }
             } else if (age == 4) {
                 pose(rift, shape(0f, 1f, SEAM_REST, RIFT_THICK), 6);
@@ -501,7 +501,7 @@ public class AetherbladeListener implements Listener {
             } else if (age > 4 && age % 5 == 0) {
                 double s = ThreadLocalRandom.current().nextDouble(0.1, 0.9);
                 Location at = anchor.clone().add(dirVector().multiply(length * s));
-                world.spawnParticle(Particle.ELECTRIC_SPARK, at, 1, 0.02, 0.02, 0.02, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, at, 1, 0.02, 0.02, 0.02, 0.02);
             }
         }
 
@@ -588,8 +588,8 @@ public class AetherbladeListener implements Listener {
         void fizzle() {
             if (gem != null && gem.isValid()) {
                 World world = gem.getWorld();
-                world.spawnParticle(Particle.SMOKE, gem.getLocation(), 3, 0.05, 0.05, 0.05, 0.01);
-                world.spawnParticle(Particle.DUST, gem.getLocation(), 3, 0.08, 0.08, 0.08, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, gem.getLocation(), 3, 0.05, 0.05, 0.05, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, gem.getLocation(), 3, 0.08, 0.08, 0.08, 0,
                         new Particle.DustOptions(EDGE, 0.6f));
             }
             remove();

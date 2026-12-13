@@ -162,7 +162,7 @@ public final class TestGearListener implements Listener {
         }
         plateReflectCd.put(player.getUniqueId(), tick + 30L);
         de.aetherion.items.combat.ScriptedHits.run(() -> attacker.damage(8.0, player));
-        player.getWorld().spawnParticle(Particle.DAMAGE_INDICATOR, attacker.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0);
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.DAMAGE_INDICATOR, attacker.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0);
         player.playSound(player.getLocation(), Sound.ITEM_SHIELD_BLOCK, 0.7f, 1.4f);
     }
 
@@ -236,7 +236,7 @@ public final class TestGearListener implements Listener {
             player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 160, 1, true, true, true));
             ActionBarLane.show(player, "§eBargain sealed. §7−10% HP · Strength II 8s.");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_YES, 0.9f, 1.1f);
-            player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 12, 0.4, 0.5, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1, 0), 12, 0.4, 0.5, 0.4, 0);
             return;
         }
 
@@ -603,7 +603,7 @@ public final class TestGearListener implements Listener {
         nullstepCd.put(player.getUniqueId(), tick + 120L);
         player.setVelocity(player.getVelocity().multiply(0.2).setY(0.08));
         player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 45, 0, true, false, true));
-        player.getWorld().spawnParticle(Particle.REVERSE_PORTAL, player.getLocation(), 16, 0.3, 0.2, 0.3, 0.02);
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.REVERSE_PORTAL, player.getLocation(), 16, 0.3, 0.2, 0.3, 0.02);
         player.playSound(player.getLocation(), Sound.ENTITY_ENDERMAN_TELEPORT, 0.5f, 1.6f);
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3Void Tread"));
     }
@@ -643,7 +643,7 @@ public final class TestGearListener implements Listener {
                 0.8f, onBeat ? 1.6f : 0.6f);
         if (onBeat) {
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§lON BEAT"));
-            player.getWorld().spawnParticle(Particle.NOTE, player.getEyeLocation(), 4, 0.2, 0.2, 0.2, 0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.NOTE, player.getEyeLocation(), 4, 0.2, 0.2, 0.2, 0);
         } else {
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8off-beat"));
         }

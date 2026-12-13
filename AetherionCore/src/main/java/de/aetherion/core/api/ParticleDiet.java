@@ -33,6 +33,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * happens there is drawn by our own displays; the filter is the net under it for everything that was missed
  * (vanilla mobs, hit sparks, old weapon code). {@code particles.none-servers} does the same for a whole server.
  *
+ * <p>Since 2026-12-13 the whole network is such a place (Robb: vanilla particles "müssen natürlich weg ... was
+ * Custom Eigenes passt besser"): every plugin draws through Core's {@link Vfx#particle}, which never spawns a vanilla
+ * particle, so with {@code particles.vanilla} false (the default, also when the key is missing) every server-sent
+ * particle is dropped on every server, and so are the entity events that make the client spray its own vanilla
+ * particles for a mob (the death puff, the spawn puff, love and taming hearts, teleport swirls) and other players'
+ * critical-hit stars. {@code particles.vanilla: true} brings back the old behaviour (quiet places, none-servers, diet).
+ *
  * <p>Needs ProtocolLib; the only class that touches it, so Core runs without it.
  */
 public final class ParticleDiet {
@@ -140,6 +147,17 @@ public final class ParticleDiet {
     }
 
     /** Registers the filter (heart cap always, the diet only when {@code diet}). Call once ProtocolLib is enabled. */
+    /**
+     * Entity events after which the client sprays vanilla particles of its own: 6/7 taming smoke and hearts, 12-14
+     * villager hearts and clouds, 15 witch magic, 18 love hearts, 20 a mob's spawn puff, 42 villager sweat,
+     * 46 teleport swirls, 60 the death puff. Their sounds (if any) are separate packets and stay.
+     */
+    static final java.util.Set<Byte> PARTICLE_EVENTS = java.util.Set.of(
+            (byte) 6, (byte) 7, (byte) 12, (byte) 13, (byte) 14, (byte) 15, (byte) 18, (byte) 20, (byte) 42,
+            (byte) 46, (byte) 60);
+    /** Animate actions that are only particles: 4 a critical hit's stars, 5 the enchanted-hit stars. */
+    static final java.util.Set<Integer> PARTICLE_ANIMATIONS = java.util.Set.of(4, 5);
+
     public static void install(JavaPlugin plugin, ConfigurationSection cfg, boolean diet) {
         // Robb 2026-12-09: no vanilla particles in the Borderlands. That place is named by AetherionItems through
         // quiet(); a whole server can be listed in particles.none-servers (default: none, because elsewhere fire,
@@ -154,6 +172,11 @@ public final class ParticleDiet {
                 none = true;
             }
         }
+        boolean vanilla = cfg != null && cfg.getBoolean("vanilla", false);
+        if (!vanilla) {
+            none = true;
+            installEventNet(plugin);
+        }
         ParticleDiet filter = new ParticleDiet(cfg, diet, none);
         ProtocolLibrary.getProtocolManager().addPacketListener(new PacketAdapter(plugin, ListenerPriority.HIGH,
                 PacketType.Play.Server.WORLD_PARTICLES) {
@@ -163,7 +186,10 @@ public final class ParticleDiet {
             }
         });
         plugin.getLogger().info("Damage hearts capped at " + filter.heartCap + " a hit.");
-        if (none) {
+        if (!vanilla) {
+            plugin.getLogger().info("[Proof] Vanilla particles OFF network-wide on " + here + ": every server-sent "
+                    + "particle and particle entity event is dropped; our effects come from Vfx (own pack art).");
+        } else if (none) {
             plugin.getLogger().info("[Proof] Vanilla particles OFF on " + here + ": every server-sent particle is dropped.");
         } else if (QUIET.isEmpty()) {
             plugin.getLogger().info("[Proof] Vanilla particles: no quiet place on this server (" + here + ").");
@@ -177,6 +203,32 @@ public final class ParticleDiet {
             plugin.getLogger().info("Particle diet on: x" + filter.scale + ", max " + filter.maxPerBurst + " a burst, "
                     + filter.budget + " a tick per player" + (filter.longRange ? "" : ", 32-block range"));
         }
+    }
+
+    /** Drops the entity events and animate actions that only make the client spray vanilla particles. */
+    private static void installEventNet(JavaPlugin plugin) {
+        ProtocolLibrary.getProtocolManager().addPacketListener(new PacketAdapter(plugin, ListenerPriority.HIGH,
+                PacketType.Play.Server.ENTITY_STATUS, PacketType.Play.Server.ANIMATION) {
+            @Override
+            public void onPacketSending(PacketEvent event) {
+                try {
+                    PacketContainer packet = event.getPacket();
+                    if (event.getPacketType() == PacketType.Play.Server.ENTITY_STATUS) {
+                        Byte status = packet.getBytes().readSafely(0);
+                        if (status != null && PARTICLE_EVENTS.contains(status)) {
+                            event.setCancelled(true);
+                        }
+                    } else {
+                        Integer action = packet.getIntegers().readSafely(1);
+                        if (action != null && PARTICLE_ANIMATIONS.contains(action)) {
+                            event.setCancelled(true);
+                        }
+                    }
+                } catch (RuntimeException | LinkageError ignored) {
+                    // a layout we do not know: let the packet through
+                }
+            }
+        });
     }
 
     private void filter(PacketEvent event) {

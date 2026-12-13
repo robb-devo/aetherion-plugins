@@ -360,8 +360,8 @@ final class TestPrototypeAbilities implements Listener {
                 Location now = player.getLocation().add(0, 0.9, 0);
                 if (!de.aetherion.core.api.Vfx.streak(last, now, tick % 2 == 0 ? DASH_SILVER : DASH_CYAN, 0.42, 7)) {
                     Location at = player.getLocation().add(0, 0.4, 0);
-                    world.spawnParticle(Particle.CLOUD, at, 6, 0.15, 0.1, 0.15, 0.01);
-                    world.spawnParticle(Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, at, 6, 0.15, 0.1, 0.15, 0.01);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, at, 1, 0, 0, 0, 0);
                 }
                 last = now;
                 tick++;
@@ -453,7 +453,7 @@ final class TestPrototypeAbilities implements Listener {
                     boolean drawn = de.aetherion.core.api.Vfx.streak(ta, la, PRISM_LIME, 0.3 + progress * 0.25, 6);
                     de.aetherion.core.api.Vfx.streak(tb, lb, PRISM_MAGENTA, 0.3 + progress * 0.25, 6);
                     if (!drawn && tick % 6 == 0) {
-                        world.spawnParticle(Particle.END_ROD, pivot.clone().add(0, 0.8, 0), 4, 0.4, 0.3, 0.4, 0.01);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, pivot.clone().add(0, 0.8, 0), 4, 0.4, 0.3, 0.4, 0.01);
                     }
                 }
                 if (tick == duration - 10) {
@@ -472,12 +472,12 @@ final class TestPrototypeAbilities implements Listener {
                     de.aetherion.core.api.Vfx.wave(pivot.clone().add(0, 0.1, 0), PRISM_LIME, 8.0, 12);
                     de.aetherion.core.api.Vfx.wave(pivot.clone().add(0, 0.4, 0), PRISM_MAGENTA, 6.5, 14);
                     de.aetherion.core.api.Vfx.pillar(pivot, Color.WHITE, 1.2, 6.0, 10);
-                    world.spawnParticle(Particle.FLASH, bang, 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, bang, 1, 0, 0, 0, 0);
                 } else {
-                    world.spawnParticle(Particle.FLASH, bang, 8, 0.8, 0.5, 0.8, 0);
-                    world.spawnParticle(Particle.EXPLOSION_EMITTER, bang, 4, 0.9, 0.4, 0.9, 0);
-                    world.spawnParticle(Particle.END_ROD, bang, 50, 1.2, 0.8, 1.2, 0.08);
-                    world.spawnParticle(Particle.DUST, bang, 60, 1.5, 0.8, 1.5, 0,
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, bang, 8, 0.8, 0.5, 0.8, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, bang, 4, 0.9, 0.4, 0.9, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, bang, 50, 1.2, 0.8, 1.2, 0.08);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, bang, 60, 1.5, 0.8, 1.5, 0,
                             new Particle.DustOptions(Color.fromRGB(255, 255, 255), 2.2f));
                 }
                 world.playSound(bang, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 1.2f, 0.6f);

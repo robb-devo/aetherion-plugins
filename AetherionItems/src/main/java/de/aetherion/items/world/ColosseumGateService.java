@@ -115,11 +115,11 @@ public final class ColosseumGateService implements Listener, Runnable {
             for (int i = 0; i < 5; i++) {
                 double ang = spin + (Math.PI * 2.0 * i / 5.0);
                 Location rim = pad.clone().add(Math.cos(ang) * 0.48, 0.02, Math.sin(ang) * 0.48);
-                player.spawnParticle(Particle.DUST, rim, 1, 0, 0, 0, 0, PAD_RING, true);
+                de.aetherion.core.api.Vfx.particle(player, Particle.DUST, rim, 1, 0, 0, 0, 0, PAD_RING, true);
             }
-            player.spawnParticle(Particle.DUST, pad, 1, 0.12, 0.04, 0.12, 0, PAD_GLOW, true);
+            de.aetherion.core.api.Vfx.particle(player, Particle.DUST, pad, 1, 0.12, 0.04, 0.12, 0, PAD_GLOW, true);
             if (System.currentTimeMillis() % 1600L < 80L) {
-                player.spawnParticle(Particle.SOUL_FIRE_FLAME, pad, 1, 0.15, 0.06, 0.15, 0.002, null, true);
+                de.aetherion.core.api.Vfx.particle(player, Particle.SOUL_FIRE_FLAME, pad, 1, 0.15, 0.06, 0.15, 0.002, null, true);
             }
         }
     }

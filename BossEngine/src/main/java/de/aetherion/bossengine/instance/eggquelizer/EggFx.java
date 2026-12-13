@@ -326,11 +326,11 @@ final class EggFx {
     }
 
     void particle(Particle particle, Vector3f at, int count, double spread, double speed) {
-        world.spawnParticle(particle, at(at), count, spread, spread, spread, speed);
+        de.aetherion.core.api.Vfx.particle(world, particle, at(at), count, spread, spread, spread, speed);
     }
 
     void dust(Vector3f at, Color color, float size, int count, double spread) {
-        world.spawnParticle(Particle.DUST, at(at), count, spread, spread, spread, 0,
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(at), count, spread, spread, spread, 0,
                 new Particle.DustOptions(color, size));
     }
 

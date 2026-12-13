@@ -148,8 +148,8 @@ public final class LumberjackHintParticles {
                 continue;
             }
             for (Player viewer : viewers) {
-                viewer.spawnParticle(Particle.HAPPY_VILLAGER, at, 4, 0.22, 0.28, 0.22, 0.0);
-                viewer.spawnParticle(Particle.COMPOSTER, at, 2, 0.16, 0.22, 0.16, 0.0);
+                de.aetherion.core.api.Vfx.particle(viewer, Particle.HAPPY_VILLAGER, at, 4, 0.22, 0.28, 0.22, 0.0);
+                de.aetherion.core.api.Vfx.particle(viewer, Particle.COMPOSTER, at, 2, 0.16, 0.22, 0.16, 0.0);
             }
         }
     }

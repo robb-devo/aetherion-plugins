@@ -2239,8 +2239,7 @@ public class PetSkillManager implements Listener {
                                             )
                             );
 
-            start.getWorld()
-                    .spawnParticle(
+            de.aetherion.core.api.Vfx.particle(start.getWorld(), 
                             Particle.DUST,
                             point,
                             1,
@@ -2253,8 +2252,7 @@ public class PetSkillManager implements Listener {
 
             if (step % 0.84 < 0.28) {
 
-                start.getWorld()
-                        .spawnParticle(
+                de.aetherion.core.api.Vfx.particle(start.getWorld(), 
                                 Particle.BUBBLE_POP,
                                 point,
                                 1,
@@ -2275,8 +2273,7 @@ public class PetSkillManager implements Listener {
                                         )
                         );
 
-        start.getWorld()
-                .spawnParticle(
+        de.aetherion.core.api.Vfx.particle(start.getWorld(), 
                         Particle.ELECTRIC_SPARK,
                         tip,
                         3,

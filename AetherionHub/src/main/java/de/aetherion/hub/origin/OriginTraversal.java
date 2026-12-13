@@ -227,9 +227,9 @@ public final class OriginTraversal implements Listener {
             Location vent = new Location(world, d.floor()[0], d.floor()[1], d.floor()[2]);
             for (Player player : onIsle) {
                 if (player.getLocation().distanceSquared(vent) < 28 * 28) {
-                    player.spawnParticle(Particle.CLOUD, vent.clone().add(0, 0.2, 0), 4, 0.35, 0.05, 0.35, 0.02);
-                    player.spawnParticle(Particle.CLOUD, vent.clone().add(0, 1.8, 0), 2, 0.2, 0.7, 0.2, 0.05);
-                    player.spawnParticle(Particle.END_ROD, vent.clone().add(0, 2.5, 0), 1, 0.2, 1.2, 0.2, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, vent.clone().add(0, 0.2, 0), 4, 0.35, 0.05, 0.35, 0.02);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, vent.clone().add(0, 1.8, 0), 2, 0.2, 0.7, 0.2, 0.05);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, vent.clone().add(0, 2.5, 0), 1, 0.2, 1.2, 0.2, 0.0);
                 }
             }
         }

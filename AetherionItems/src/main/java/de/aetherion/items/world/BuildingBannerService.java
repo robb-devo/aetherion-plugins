@@ -190,8 +190,8 @@ public final class BuildingBannerService {
         save();
         if (player != null) {
             Location fx = air.getLocation().add(0.5, 0.5, 0.5);
-            player.spawnParticle(Particle.WITCH, fx, 28, 2.4, 0.35, 0.35, 0.01);
-            player.spawnParticle(Particle.ENCHANT, fx, 40, 2.6, 0.4, 0.4, 0.4);
+            de.aetherion.core.api.Vfx.particle(player, Particle.WITCH, fx, 28, 2.4, 0.35, 0.35, 0.01);
+            de.aetherion.core.api.Vfx.particle(player, Particle.ENCHANT, fx, 40, 2.6, 0.4, 0.4, 0.4);
             player.playSound(fx, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.35f);
             player.sendMessage("§5Placed §d" + kind.title() + " §5banner §8(1×7)§5. §7Sneak-click to remove.");
         }

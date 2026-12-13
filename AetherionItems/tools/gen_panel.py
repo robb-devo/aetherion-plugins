@@ -1,16 +1,15 @@
-"""World VFX glyphs + generated sounds. The HUD (frame, radar, its shaders) is gen_carrier.py.
+"""World VFX glyphs + the ui/combat/boss sound events. The HUD (frame, radar, its shaders) is gen_carrier.py.
 
-Usage: python gen_panel.py [art]   ("art" skips the ffmpeg sounds, which re-encode to new bytes every run)
+Usage: python gen_panel.py [art]   ("art" skips the sounds.json)
 
 Writes into AetherionItems/resourcepack:
   assets/aetherion/font/vfx.json, textures/font/vfx/*
-  assets/aetherion/sounds.json + sounds/*.ogg          (synthesized with ffmpeg, original audio)
+  assets/aetherion/sounds.json                         (events naming the game's own recorded sounds; no files)
 """
 import json
 import math
 import os
 import re
-import subprocess
 import sys
 
 from PIL import Image
@@ -94,57 +93,37 @@ def vfx(kind, n=128):
     return im
 
 
-# ----------------------------------------------------------------------------- sounds (ffmpeg lavfi synthesis)
+# ----------------------------------------------------------------------------- sounds (recorded, never synthesized)
 
-SOUNDS = {
-    # key: (lavfi graph, seconds)
-    'ui/click': ("sine=f=1800:d=0.05,afade=t=out:st=0.005:d=0.045,volume=0.6", 0.05),
-    'ui/open': ("sine=f=520:d=0.22,asetrate=44100*1.0,afade=t=in:d=0.02,afade=t=out:st=0.06:d=0.16,"
-                "aecho=0.6:0.5:40:0.35,volume=0.7", 0.3),
-    'ui/confirm': ("sine=f=880:d=0.09[a];sine=f=1320:d=0.14[b];[a][b]concat=n=2:v=0:a=1,"
-                   "afade=t=out:st=0.12:d=0.11,aecho=0.6:0.4:30:0.3,volume=0.6", 0.25),
-    'ui/deny': ("sine=f=220:d=0.16,vibrato=f=28:d=0.6,afade=t=out:st=0.04:d=0.12,volume=0.7", 0.16),
-    'ui/quest_ping': ("sine=f=1046:d=0.5,afade=t=out:st=0.02:d=0.48,aecho=0.7:0.6:90|180:0.4|0.25,volume=0.55", 0.7),
-    'ui/levelup': ("sine=f=523:d=0.12[a];sine=f=659:d=0.12[b];sine=f=784:d=0.12[c];sine=f=1046:d=0.5[d];"
-                   "[a][b][c][d]concat=n=4:v=0:a=1,afade=t=out:st=0.5:d=0.36,aecho=0.7:0.6:60|120:0.4|0.3,volume=0.6", 0.95),
-    'combat/slash': ("anoisesrc=d=0.22:c=pink:a=0.8,highpass=f=1400,lowpass=f=7000,"
-                     "afade=t=in:d=0.03,afade=t=out:st=0.05:d=0.17,volume=1.4", 0.22),
-    'combat/heavy': ("anoisesrc=d=0.35:c=brown:a=0.9,lowpass=f=900,afade=t=out:st=0.02:d=0.33[n];"
-                     "sine=f=70:d=0.35,afade=t=out:st=0.02:d=0.33[s];[n][s]amix=inputs=2:weights=1 1.2,volume=2.0", 0.35),
-    'combat/ring': ("sine=f=1568:d=0.6,afade=t=out:st=0.0:d=0.6[a];sine=f=2349:d=0.6,afade=t=out:st=0:d=0.45[b];"
-                    "[a][b]amix=inputs=2,aecho=0.7:0.5:50:0.4,volume=1.2", 0.7),
-    'boss/telegraph': ("sine=f=110:d=0.9,vibrato=f=6:d=0.3,afade=t=in:d=0.6,afade=t=out:st=0.75:d=0.15[a];"
-                       "anoisesrc=d=0.9:c=pink:a=0.3,highpass=f=2500,afade=t=in:d=0.85[b];[a][b]amix=inputs=2,volume=1.6", 0.9),
-    'boss/impact': ("anoisesrc=d=0.8:c=brown:a=1.0,lowpass=f=500,afade=t=out:st=0.03:d=0.77[n];"
-                    "sine=f=45:d=0.8,afade=t=out:st=0.02:d=0.78[s];[n][s]amix=inputs=2:weights=1 1.5,volume=2.4", 0.8),
-    'boss/rune': ("sine=f=196:d=1.6[a];sine=f=294:d=1.6[b];[a][b]amix=inputs=2,tremolo=f=5:d=0.4,"
-                  "afade=t=in:d=0.4,afade=t=out:st=1.0:d=0.6,aecho=0.8:0.7:120:0.4,volume=1.0", 1.8),
-    'boss/appear': ("sine=f=98:d=1.4[a];sine=f=147:d=1.4[b];sine=f=196:d=1.4[c];[a][b][c]amix=inputs=3,"
-                    "afade=t=in:d=0.08,afade=t=out:st=0.4:d=1.0,aecho=0.8:0.8:200|400:0.5|0.3,volume=1.3", 1.6),
-}
-
-# Reworked vanilla: sounds.json points at vanilla files with new pitch/volume (no vanilla audio is copied).
-VANILLA = {
-    'combat/slash': [{'name': 'entity/player/attack/sweep1', 'pitch': 1.25, 'volume': 0.45, 'weight': 1}],
-    'combat/heavy': [{'name': 'entity/player/attack/strong1', 'pitch': 0.7, 'volume': 0.6}],
-    'boss/impact': [{'name': 'random/explode1', 'pitch': 0.6, 'volume': 0.5}],
+# Robb's sound rule (2026-12-09, again 2026-12-13): never synthesize sounds. Until our own recorded files exist
+# (the ElevenLabs list, /mnt/project-files/sounds/), every event names a sound the game itself recorded, with its own
+# pitch and volume ("type": "event": the game's sound with its own range). No audio of the game is copied.
+RECORDED = {
+    # menus: the journal and the book screens are paper and wood
+    'ui.click': ('block.wooden_button.click_on', 0.35, 1.8),
+    'ui.open': ('item.book.page_turn', 0.9, 1.0),
+    'ui.confirm': ('entity.experience_orb.pickup', 0.45, 1.4),
+    'ui.deny': ('block.note_block.bass', 0.7, 0.6),
+    'ui.quest_ping': ('block.note_block.bell', 0.6, 1.2),
+    'ui.levelup': ('entity.player.levelup', 0.7, 1.0),
+    # combat: the sword's own sweep and heavy strike, the parry's high ring
+    'combat.slash': ('entity.player.attack.sweep', 0.5, 1.25),
+    'combat.heavy': ('entity.player.attack.strong', 0.7, 0.7),
+    'combat.ring': ('block.note_block.chime', 0.8, 1.7),
+    # bosses: a charge before a big attack, its landing, a rune circle, the arrival
+    'boss.telegraph': ('entity.warden.sonic_charge', 0.7, 1.2),
+    'boss.impact': ('entity.generic.explode', 0.6, 0.6),
+    'boss.rune': ('block.enchantment_table.use', 0.9, 0.7),
+    'boss.appear': ('block.respawn_anchor.set_spawn', 0.8, 0.7),
 }
 
 
 def sounds():
-    defs = {}
-    for key, (graph, _) in SOUNDS.items():
-        path = out('assets', 'aetherion', 'sounds', key + '.ogg')
-        cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-filter_complex', graph + ',aformat=channel_layouts=mono',
-               '-ar', '44100', '-c:a', 'libvorbis', '-q:a', '4', path]
-        subprocess.run(cmd, check=True)
-        event = key.replace('/', '.')
-        entry = [{'name': 'aetherion:' + key}]
-        for v in VANILLA.get(key, []):
-            entry.append({'name': 'minecraft:' + v['name'], 'pitch': v['pitch'], 'volume': v['volume']})
-        defs[event] = {'sounds': entry}
+    defs = {event: {'sounds': [{'name': 'minecraft:' + name, 'type': 'event', 'volume': volume, 'pitch': pitch}]}
+            for event, (name, volume, pitch) in RECORDED.items()}
     with open(out('assets', 'aetherion', 'sounds.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump(defs, f, indent=2)
+        f.write('\n')
 
 
 # ----------------------------------------------------------------------------- write
@@ -163,7 +142,7 @@ def main():
         print('vfx art written (sounds skipped)')
         return
     sounds()
-    print('vfx art and %d sounds written' % len(SOUNDS))
+    print('vfx art and %d sound events written' % len(RECORDED))
 
 
 if __name__ == '__main__':

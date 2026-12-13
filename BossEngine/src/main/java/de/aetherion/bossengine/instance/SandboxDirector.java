@@ -313,12 +313,12 @@ public final class SandboxDirector {
                     tagProp(s);
                 });
                 props.add(stand);
-                world.spawnParticle(Particle.SOUL, ghost, 16, 0.35, 0.7, 0.35, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SOUL, ghost, 16, 0.35, 0.7, 0.35, 0.01);
                 SandboxFx.later(instance, 14L + ThreadLocalRandom.current().nextInt(10), () -> {
                     if (!stand.isValid()) {
                         return;
                     }
-                    world.spawnParticle(Particle.SONIC_BOOM, stand.getLocation(), 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SONIC_BOOM, stand.getLocation(), 1, 0, 0, 0, 0);
                     world.playSound(stand.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.5f, 1.55f);
                     for (Player victim : nearby(stand.getLocation(), 2.6)) {
                         victim.damage(22, body);
@@ -336,7 +336,7 @@ public final class SandboxDirector {
     private void echoRewindSnap(World world, Location at, LivingEntity body) {
         shout("&d&lREWIND");
         world.playSound(at, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 1.0f, 0.7f);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.5, 0), 4, 0.5, 0.4, 0.5, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 1.5, 0), 4, 0.5, 0.4, 0.5, 0);
         for (Player player : nearby(at, 28)) {
             List<Snapshot> tape = echoTape.get(player.getUniqueId());
             if (tape == null || tape.size() < 20) {
@@ -349,7 +349,7 @@ public final class SandboxDirector {
             player.teleport(dest);
             player.damage(12, body);
             player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 40, 1, true, false, true));
-            world.spawnParticle(Particle.PORTAL, dest, 25, 0.4, 0.6, 0.4, 0.15);
+            de.aetherion.core.api.Vfx.particle(world, Particle.PORTAL, dest, 25, 0.4, 0.6, 0.4, 0.15);
             player.playSound(dest, Sound.ENTITY_ENDERMAN_TELEPORT, 0.8f, 0.7f);
         }
     }
@@ -395,13 +395,13 @@ public final class SandboxDirector {
                         if (to.lengthSquared() > 0.2) {
                             clone.teleport(clone.getLocation().add(to.normalize().multiply(0.55)));
                         }
-                        world.spawnParticle(Particle.WITCH, clone.getLocation().add(0, 1, 0), 3, 0.1, 0.2, 0.1, 0);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.WITCH, clone.getLocation().add(0, 1, 0), 3, 0.1, 0.2, 0.1, 0);
                         if (chase.getLocation().distanceSquared(clone.getLocation()) < 2.2) {
                             chase.damage(14, body);
                         }
                     }
                     if (step == 17) {
-                        world.spawnParticle(Particle.EXPLOSION, clone.getLocation(), 1, 0.2, 0.2, 0.2, 0);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, clone.getLocation(), 1, 0.2, 0.2, 0.2, 0);
                         clone.remove();
                     }
                 });
@@ -442,8 +442,8 @@ public final class SandboxDirector {
             double orbit = SandboxFx.enraged(body) ? 5.8 : 4.5;
             Location want = at.clone().add(Math.sin(ticks * 0.1) * orbit, 0.35, Math.cos(ticks * 0.1) * orbit);
             parityTwin.setVelocity(want.toVector().subtract(parityTwin.getLocation().toVector()).multiply(0.22));
-            world.spawnParticle(Particle.END_ROD, parityTwin.getLocation().add(0, 0.6, 0), 4, 0.15, 0.2, 0.15, 0);
-            world.spawnParticle(Particle.END_ROD, at.clone().add(0, 0.6, 0), 4, 0.15, 0.2, 0.15, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, parityTwin.getLocation().add(0, 0.6, 0), 4, 0.15, 0.2, 0.15, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at.clone().add(0, 0.6, 0), 4, 0.15, 0.2, 0.15, 0);
             if (ticks % 3 == 0) {
                 SandboxFx.dustBeam(world, at.clone().add(0, 0.9, 0), parityTwin.getLocation().add(0, 0.9, 0),
                         Color.fromRGB(80, 220, 255), 1.2f);
@@ -500,7 +500,7 @@ public final class SandboxDirector {
             ring(player.getWorld(), player.getLocation().add(0, 1, 0), Particle.TOTEM_OF_UNDYING, 1.4, 28);
             player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.85f, 1.8f);
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§b§lPARITY SYNC ×1.6"));
-            player.getWorld().spawnParticle(Particle.FLASH, player.getLocation().add(0, 1, 0), 2, 0.2, 0.2, 0.2, 0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.FLASH, player.getLocation().add(0, 1, 0), 2, 0.2, 0.2, 0.2, 0);
             return damage * 1.6;
         }
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Hit the §btwin §7within §f1.0s§7…"));
@@ -513,7 +513,7 @@ public final class SandboxDirector {
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§bTwin tagged — strike the main body!"));
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.9f, 1.55f);
         if (parityTwin != null && parityTwin.isValid()) {
-            parityTwin.getWorld().spawnParticle(Particle.FLASH, parityTwin.getLocation().add(0, 0.8, 0), 2, 0.2, 0.2, 0.2, 0);
+            de.aetherion.core.api.Vfx.particle(parityTwin.getWorld(), Particle.FLASH, parityTwin.getLocation().add(0, 0.8, 0), 2, 0.2, 0.2, 0.2, 0);
         }
     }
 
@@ -575,7 +575,7 @@ public final class SandboxDirector {
         if (ticks % 8 == 0) {
             for (Player player : nearby(at, 28)) {
                 if (hasCharm(player, "rulebreaker_charm")) {
-                    world.spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.2, 0), 2, 0.2, 0.2, 0.2, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.2, 0), 2, 0.2, 0.2, 0.2, 0);
                     continue;
                 }
                 boolean breakRule = switch (curatorRule) {
@@ -594,7 +594,7 @@ public final class SandboxDirector {
                     player.damage(9, body);
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 50, 2, true, false, true));
                     player.addPotionEffect(new PotionEffect(PotionEffectType.MINING_FATIGUE, 40, 1, true, false, true));
-                    world.spawnParticle(Particle.ANGRY_VILLAGER, player.getLocation().add(0, 1.8, 0), 6, 0.25, 0.2, 0.25, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.ANGRY_VILLAGER, player.getLocation().add(0, 1.8, 0), 6, 0.25, 0.2, 0.25, 0);
                     player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.85f, 1.35f);
                     ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§cRule broken: §f" + curatorRuleLabel()));
                 }
@@ -612,7 +612,7 @@ public final class SandboxDirector {
             mark.setY(at.getY());
             SandboxFx.markedSlam(instance, world, mark, body, 3.4, 32, 22L, Particle.ENCHANTED_HIT, m -> {
                 SandboxFx.visualDebris(instance, props, world, m, Material.BOOKSHELF, 10);
-                world.spawnParticle(Particle.FLASH, m.clone().add(0, 1, 0), 3, 0.4, 0.3, 0.4, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, m.clone().add(0, 1, 0), 3, 0.4, 0.3, 0.4, 0);
             });
             // Safe gold ring
             SandboxFx.dustRing(world, at.clone().add(0, 0.1, 0), Color.fromRGB(255, 215, 60), 4.5, 40, 1.5f);
@@ -635,7 +635,7 @@ public final class SandboxDirector {
         LivingEntity body = instance.getEntity();
         if (ticks % 6 == 0) {
             SandboxFx.dustRing(world, at.clone().add(0, 1.3, 0), Color.fromRGB(90, 20, 140), 1.8, 24, 1.2f);
-            world.spawnParticle(Particle.REVERSE_PORTAL, at.clone().add(0, 1.5, 0), 10, 0.5, 0.6, 0.5, 0.08);
+            de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, at.clone().add(0, 1.5, 0), 10, 0.5, 0.6, 0.5, 0.08);
         }
         if (ticks % 65 == 0) {
             shout("&5&lVOID WELLS");
@@ -658,8 +658,8 @@ public final class SandboxDirector {
                 holeBlock.setType(Material.AIR, false);
                 nullHoles.add(holeBlock);
                 Location fx = holeBlock.getLocation().add(0.5, 1, 0.5);
-                world.spawnParticle(Particle.PORTAL, fx, 40, 0.4, 0.5, 0.4, 0.25);
-                world.spawnParticle(Particle.SQUID_INK, fx, 12, 0.3, 0.3, 0.3, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.PORTAL, fx, 40, 0.4, 0.5, 0.4, 0.25);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, fx, 12, 0.3, 0.3, 0.3, 0.02);
                 // Visual void plate so it still reads as a hole without permanent mess
                 org.bukkit.entity.BlockDisplay voidPlate = world.spawn(
                         holeBlock.getLocation(),
@@ -694,7 +694,7 @@ public final class SandboxDirector {
             if (under.getType().isAir() && player.getLocation().getY() < at.getY() + 2) {
                 player.setVelocity(player.getVelocity().add(new Vector(0, -0.22, 0)));
                 if (ticks % 5 == 0) {
-                    world.spawnParticle(Particle.REVERSE_PORTAL, player.getLocation(), 6, 0.2, 0.2, 0.2, 0.02);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, player.getLocation(), 6, 0.2, 0.2, 0.2, 0.02);
                 }
             }
         }
@@ -711,7 +711,7 @@ public final class SandboxDirector {
                         Color.fromRGB(120, 0, 180), 2.0f);
                 target.damage(28, body);
                 target.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 30, 0, true, false, true));
-                world.spawnParticle(Particle.FLASH, target.getEyeLocation(), 2, 0.2, 0.2, 0.2, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, target.getEyeLocation(), 2, 0.2, 0.2, 0.2, 0);
             }
             if (body instanceof org.bukkit.entity.Enderman enderman) {
                 Location blink = at.clone().add(
@@ -829,13 +829,13 @@ public final class SandboxDirector {
 
             pillars.add(base.clone().add(0.5, 4.5, 0.5));
             pillarSites.add(site);
-            world.spawnParticle(Particle.END_ROD, base.clone().add(0.5, 2.5, 0.5), 24, 0.35, 1.2, 0.35, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, base.clone().add(0.5, 2.5, 0.5), 24, 0.35, 1.2, 0.35, 0.02);
             world.playSound(base, Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 0.6f + i * 0.1f);
         }
         shout("&7&lLOAD-BEARING &8— &fRight-click &7the &e4 pillars &7(&f3× &7each).");
         shout("&8Mining does nothing. The core is sealed until the load fails.");
         world.playSound(at, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.55f, 0.45f);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 2, 0), 3, 0.4, 0.4, 0.4, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 2, 0), 3, 0.4, 0.4, 0.4, 0);
     }
 
     private void tickLoadBearing(World world, Location at) {
@@ -879,7 +879,7 @@ public final class SandboxDirector {
             for (int i = 0; i < 18; i++) {
                 double a = spin + (Math.PI * 2 * i) / 18.0;
                 Location p = at.clone().add(Math.cos(a) * 3.4, 1.1, Math.sin(a) * 3.4);
-                world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0, 0, 0, 0,
                         new Particle.DustOptions(org.bukkit.Color.fromRGB(120, 140, 160), 1.2f));
             }
         }
@@ -902,7 +902,7 @@ public final class SandboxDirector {
                     continue;
                 }
                 Location tip = site.base.clone().add(0.5, 5.0, 0.5);
-                world.spawnParticle(Particle.ELECTRIC_SPARK, tip, 12, 0.35, 0.35, 0.35, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, tip, 12, 0.35, 0.35, 0.35, 0.02);
                 for (Player player : nearby(tip, 3.2)) {
                     player.damage(6, body);
                     player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.5f);
@@ -914,8 +914,8 @@ public final class SandboxDirector {
     private void tickLoadAwaken(World world, Location at, LivingEntity body) {
         loadAwakenTicks++;
         double t = loadAwakenTicks / 60.0;
-        world.spawnParticle(Particle.EXPLOSION, at.clone().add(0, 1.2, 0), 1, 0.6, 0.4, 0.6, 0);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.5, 0), 1, 0.2, 0.2, 0.2, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, at.clone().add(0, 1.2, 0), 1, 0.6, 0.4, 0.6, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 1.5, 0), 1, 0.2, 0.2, 0.2, 0);
         ring(world, at.clone().add(0, 0.2, 0), Particle.SOUL_FIRE_FLAME, 1.5 + t * 6.0, 40);
         if (loadAwakenTicks % 8 == 0) {
             world.playSound(at, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.1f, 0.5f + (float) t * 0.6f);
@@ -937,7 +937,7 @@ public final class SandboxDirector {
             shout("&c&lSTRUCTURE FAILED &8— &fLoad-Bearing &cgoes critical.");
             world.playSound(at, Sound.ENTITY_WITHER_SPAWN, 0.85f, 0.7f);
             world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.5f);
-            world.spawnParticle(Particle.EXPLOSION_EMITTER, at.clone().add(0, 1, 0), 3, 1.0, 0.5, 1.0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, at.clone().add(0, 1, 0), 3, 1.0, 0.5, 1.0, 0);
             if (body instanceof Mob mob) {
                 mob.setAI(true);
                 mob.setAware(true);
@@ -955,8 +955,8 @@ public final class SandboxDirector {
         }
         // Ambient overload
         if (ticks % 6 == 0) {
-            world.spawnParticle(Particle.LAVA, at.clone().add(0, 1.2, 0), 4, 0.6, 0.5, 0.6, 0);
-            world.spawnParticle(Particle.DUST, at.clone().add(0, 2.0, 0), 10, 1.2, 0.8, 1.2, 0,
+            de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, at.clone().add(0, 1.2, 0), 4, 0.6, 0.5, 0.6, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(0, 2.0, 0), 10, 1.2, 0.8, 1.2, 0,
                     new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 80, 40), 1.5f));
         }
         double hpFrac = 1.0;
@@ -1032,8 +1032,8 @@ public final class SandboxDirector {
                     Location c = origin.clone().add(0, 4, 0);
                     Vector dir = aim.toVector().subtract(c.toVector()).normalize();
                     Location p = c.add(dir.multiply(step * 0.55));
-                    world.spawnParticle(Particle.END_ROD, p, 2, 0.05, 0.05, 0.05, 0);
-                    world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0,
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, p, 2, 0.05, 0.05, 0.05, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0, 0, 0, 0,
                             new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 60, 40), 1.4f));
                     for (Player player : nearby(p, 1.3)) {
                         player.damage(22, body);
@@ -1052,7 +1052,7 @@ public final class SandboxDirector {
         mark.setY(at.getY());
         for (int i = 0; i < 20; i++) {
             double a = (Math.PI * 2 * i) / 20.0;
-            world.spawnParticle(Particle.DUST, mark.clone().add(Math.cos(a) * 2.2, 0.1, Math.sin(a) * 2.2),
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mark.clone().add(Math.cos(a) * 2.2, 0.1, Math.sin(a) * 2.2),
                     1, 0, 0, 0, 0, new Particle.DustOptions(org.bukkit.Color.fromRGB(255, 200, 40), 1.3f));
         }
         world.playSound(mark, Sound.BLOCK_ANVIL_PLACE, 0.8f, 0.5f);
@@ -1060,8 +1060,8 @@ public final class SandboxDirector {
             if (!active()) {
                 return;
             }
-            world.spawnParticle(Particle.EXPLOSION_EMITTER, mark.clone().add(0, 0.5, 0), 2, 0.4, 0.2, 0.4, 0);
-            world.spawnParticle(Particle.CLOUD, mark.clone().add(0, 0.5, 0), 30, 1.2, 0.4, 1.2, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, mark.clone().add(0, 0.5, 0), 2, 0.4, 0.2, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, mark.clone().add(0, 0.5, 0), 30, 1.2, 0.4, 1.2, 0.05);
             world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 1.15f, 0.65f);
             world.playSound(mark, Sound.BLOCK_ANVIL_LAND, 1.0f, 0.55f);
             spawnVisualDebris(world, mark, Material.POLISHED_DEEPSLATE, 14);
@@ -1081,7 +1081,7 @@ public final class SandboxDirector {
                 if (!active()) {
                     return;
                 }
-                world.spawnParticle(Particle.REVERSE_PORTAL, at.clone().add(0, 1.2, 0), 18, 1.5, 1.0, 1.5, 0.15);
+                de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, at.clone().add(0, 1.2, 0), 18, 1.5, 1.0, 1.5, 0.15);
                 for (Player player : nearby(at, 16)) {
                     Vector to = at.toVector().subtract(player.getLocation().toVector());
                     if (to.lengthSquared() > 0.4) {
@@ -1089,8 +1089,8 @@ public final class SandboxDirector {
                     }
                 }
                 if (step == 18) {
-                    world.spawnParticle(Particle.EXPLOSION_EMITTER, at.clone().add(0, 1, 0), 4, 1.0, 0.5, 1.0, 0);
-                    world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.4, 0), 5, 0.6, 0.4, 0.6, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, at.clone().add(0, 1, 0), 4, 1.0, 0.5, 1.0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 1.4, 0), 5, 0.6, 0.4, 0.6, 0);
                     world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.35f, 0.45f);
                     world.playSound(at, Sound.ENTITY_WITHER_BREAK_BLOCK, 0.8f, 0.6f);
                     spawnVisualDebris(world, at.clone().add(0, 1, 0), Material.OBSIDIAN, 20);
@@ -1121,8 +1121,8 @@ public final class SandboxDirector {
                     double a = ticks * 0.2 + b * (Math.PI * 2 / 3.0) + tick * 0.28;
                     double r = 3.0 + (tick % 8) * 0.35;
                     Location p = at.clone().add(Math.cos(a) * r, 1.0, Math.sin(a) * r);
-                    world.spawnParticle(Particle.SWEEP_ATTACK, p, 1, 0, 0, 0, 0);
-                    world.spawnParticle(Particle.CRIT, p, 4, 0.1, 0.1, 0.1, 0.01);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, p, 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, p, 4, 0.1, 0.1, 0.1, 0.01);
                     for (Player player : nearby(p, 1.35)) {
                         player.damage(14, body);
                     }
@@ -1146,12 +1146,12 @@ public final class SandboxDirector {
                         : at.clone().add(ThreadLocalRandom.current().nextDouble(-8, 8), 0,
                         ThreadLocalRandom.current().nextDouble(-8, 8));
                 mark.setY(at.getY());
-                world.spawnParticle(Particle.FLAME, mark.clone().add(0, 8, 0), 10, 0.2, 0.2, 0.2, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, mark.clone().add(0, 8, 0), 10, 0.2, 0.2, 0.2, 0.01);
                 Bukkit.getScheduler().runTaskLater(instance.getPlugin(), () -> {
                     if (!active()) {
                         return;
                     }
-                    world.spawnParticle(Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 2, 0.3, 0.2, 0.3, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 2, 0.3, 0.2, 0.3, 0);
                     world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.75f, 0.9f);
                     spawnVisualDebris(world, mark, Material.MAGMA_BLOCK, 8);
                     for (Player player : nearby(mark, 2.8)) {
@@ -1203,7 +1203,7 @@ public final class SandboxDirector {
         int n = Math.min(40, (int) (len / 0.55));
         for (int i = 0; i < n; i++) {
             c.add(step);
-            world.spawnParticle(particle, c, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, particle, c, 1, 0, 0, 0, 0);
         }
     }
 
@@ -1254,8 +1254,8 @@ public final class SandboxDirector {
         if (world != null) {
             world.playSound(tip, Sound.BLOCK_ANVIL_PLACE, 0.85f, 0.7f + site.clicks * 0.15f);
             world.playSound(tip, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.7f, 1.1f);
-            world.spawnParticle(Particle.CRIT, tip, 20, 0.4, 0.5, 0.4, 0.05);
-            world.spawnParticle(Particle.FLASH, tip, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, tip, 20, 0.4, 0.5, 0.4, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, tip, 1, 0, 0, 0, 0);
         }
         int left = site.need - site.clicks;
         if (site.label != null && site.label.isValid()) {
@@ -1285,8 +1285,8 @@ public final class SandboxDirector {
             world.playSound(tip, Sound.ENTITY_IRON_GOLEM_DAMAGE, 1.3f, 0.55f);
             world.playSound(tip, Sound.ENTITY_GENERIC_EXPLODE, 0.95f, 0.7f);
             world.playSound(tip, Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 0.6f);
-            world.spawnParticle(Particle.EXPLOSION_EMITTER, tip, 2, 0.4, 0.6, 0.4, 0);
-            world.spawnParticle(Particle.CLOUD, tip, 40, 0.8, 1.2, 0.8, 0.04);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, tip, 2, 0.4, 0.6, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, tip, 40, 0.8, 1.2, 0.8, 0.04);
             spawnVisualDebris(world, tip, Material.POLISHED_DEEPSLATE, 16);
             for (Player player : nearby(tip, 5.0)) {
                 player.damage(20, instance.getEntity());
@@ -1330,7 +1330,7 @@ public final class SandboxDirector {
         LivingEntity body = instance.getEntity();
         if (ticks % 10 == 0) {
             SandboxFx.dustRing(world, at.clone().add(0, 1.2, 0), Color.fromRGB(220, 40, 80), 1.5, 18, 1.2f);
-            world.spawnParticle(Particle.DRAGON_BREATH, at.clone().add(0, 1.4, 0), 8, 0.5, 0.5, 0.5, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DRAGON_BREATH, at.clone().add(0, 1.4, 0), 8, 0.5, 0.5, 0.5, 0.01);
         }
         if (ticks % 110 == 0) {
             shout("&c&lHOTBAR SEAL");
@@ -1343,7 +1343,7 @@ public final class SandboxDirector {
                     softSlots.put(player.getUniqueId(), slot);
                     ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§c§lSEALED §fslot " + (slot + 1) + " §7(6s)"));
-                    world.spawnParticle(Particle.DRAGON_BREATH, player.getLocation().add(0, 1, 0), 22, 0.4, 0.5, 0.4, 0.02);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DRAGON_BREATH, player.getLocation().add(0, 1, 0), 22, 0.4, 0.5, 0.4, 0.02);
                     TextDisplay lockFx = world.spawn(player.getLocation().add(0, 2.2, 0), TextDisplay.class, d -> {
                         d.text(net.kyori.adventure.text.Component.text("§c§lSEAL " + (slot + 1)));
                         d.setBillboard(Display.Billboard.CENTER);
@@ -1373,7 +1373,7 @@ public final class SandboxDirector {
                 player.getInventory().setHeldItemSlot(next);
                 player.damage(5, body);
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.85f, 0.45f);
-                world.spawnParticle(Particle.CRIT, player.getLocation().add(0, 1, 0), 8, 0.2, 0.3, 0.2, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, player.getLocation().add(0, 1, 0), 8, 0.2, 0.3, 0.2, 0.05);
             }
         }
         if (softBurstCd > 0) {
@@ -1419,7 +1419,7 @@ public final class SandboxDirector {
             });
         }
         SandboxFx.later(instance, 18L, () -> {
-            world.spawnParticle(Particle.EXPLOSION, center.clone().add(0, 1, 0), 2, 0.4, 0.3, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, center.clone().add(0, 1, 0), 2, 0.4, 0.3, 0.4, 0);
             world.playSound(center, Sound.ENTITY_GENERIC_EXPLODE, 0.85f, 1.15f);
             for (Player player : nearby(center, 3.4)) {
                 player.damage(24, body);
@@ -1441,7 +1441,7 @@ public final class SandboxDirector {
                 }
                 Location tip = target.getEyeLocation();
                 SandboxFx.dustBeam(world, at.clone().add(0, 1.5, 0), tip, Color.fromRGB(180, 40, 220), 1.6f);
-                world.spawnParticle(Particle.END_ROD, tip, 6, 0.15, 0.15, 0.15, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, tip, 6, 0.15, 0.15, 0.15, 0.02);
                 target.damage(12, body);
                 if (shot % 3 == 0) {
                     target.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 25, 0, true, false, true));
@@ -1494,8 +1494,8 @@ public final class SandboxDirector {
         }
 
         if (window && ticks % 3 == 0) {
-            world.spawnParticle(Particle.HEART, at.clone().add(0, 1.8, 0), 4, 0.5, 0.4, 0.5, 0);
-            world.spawnParticle(Particle.DAMAGE_INDICATOR, at.clone().add(0, 1.2, 0), 2, 0.3, 0.2, 0.3, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.HEART, at.clone().add(0, 1.8, 0), 4, 0.5, 0.4, 0.5, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DAMAGE_INDICATOR, at.clone().add(0, 1.2, 0), 2, 0.3, 0.2, 0.3, 0);
         }
 
         if (showCd > 0) {
@@ -1542,7 +1542,7 @@ public final class SandboxDirector {
         boolean metro = hasCharm(player, "metronome_bow") || hasItemName(player, "Metronome");
         if (window || metro) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 1.85f);
-            player.getWorld().spawnParticle(Particle.HEART, player.getLocation().add(0, 1.5, 0), 4, 0.2, 0.2, 0.2, 0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.HEART, player.getLocation().add(0, 1.5, 0), 4, 0.2, 0.2, 0.2, 0);
             return damage * (window ? 1.75 : 1.2);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.45f);
@@ -1556,7 +1556,7 @@ public final class SandboxDirector {
         LivingEntity body = instance.getEntity();
         if (ticks % 10 == 0) {
             SandboxFx.dustRing(world, at.clone().add(0, 1, 0), Color.fromRGB(255, 200, 40), 1.4, 16, 1.15f);
-            world.spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0, 1.2, 0), 4, 0.4, 0.4, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.HAPPY_VILLAGER, at.clone().add(0, 1.2, 0), 4, 0.4, 0.4, 0.4, 0);
         }
         if (!brokerOpen && ticks > 40 && ticks % 140 == 0) {
             brokerOpen = true;
@@ -1616,14 +1616,14 @@ public final class SandboxDirector {
             mark.setY(at.getY());
             SandboxFx.markedSlam(instance, world, mark, body, 3.2, 28, 20L, Particle.HAPPY_VILLAGER, m -> {
                 SandboxFx.visualDebris(instance, props, world, m, Material.GOLD_BLOCK, 8);
-                world.spawnParticle(Particle.FLASH, m.clone().add(0, 1, 0), 2, 0.3, 0.2, 0.3, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, m.clone().add(0, 1, 0), 2, 0.3, 0.2, 0.3, 0);
             });
             for (int i = 0; i < 12; i++) {
                 Location coin = at.clone().add(
                         ThreadLocalRandom.current().nextDouble(-5, 5),
                         3 + ThreadLocalRandom.current().nextDouble(2),
                         ThreadLocalRandom.current().nextDouble(-5, 5));
-                world.spawnParticle(Particle.BLOCK, coin, 4, 0.1, 0.1, 0.1, 0.02, Material.GOLD_BLOCK.createBlockData());
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, coin, 4, 0.1, 0.1, 0.1, 0.02, Material.GOLD_BLOCK.createBlockData());
             }
         }
     }
@@ -1661,8 +1661,8 @@ public final class SandboxDirector {
             }
         }
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.85f, 1.35f);
-        player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 28, 0.45, 0.7, 0.45, 0.12);
-        player.getWorld().spawnParticle(Particle.FLASH, player.getLocation().add(0, 1.2, 0), 2, 0.2, 0.2, 0.2, 0);
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1, 0), 28, 0.45, 0.7, 0.45, 0.12);
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.FLASH, player.getLocation().add(0, 1.2, 0), 2, 0.2, 0.2, 0.2, 0);
     }
 
     // ── Afterimage ────────────────────────────────────────────
@@ -1727,8 +1727,8 @@ public final class SandboxDirector {
             double r = SandboxFx.enraged(body) ? 5.2 : 4.0;
             Location orbit = at.clone().add(Math.cos(a) * r, 1.0 + Math.sin(ticks * 0.08 + i) * 0.4, Math.sin(a) * r);
             fake.teleport(orbit);
-            world.spawnParticle(Particle.SMOKE, orbit, 3, 0.15, 0.15, 0.15, 0.01);
-            world.spawnParticle(Particle.SCULK_SOUL, orbit, 1, 0.1, 0.1, 0.1, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, orbit, 3, 0.15, 0.15, 0.15, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, orbit, 1, 0.1, 0.1, 0.1, 0);
         }
         if (ticks % 8 == 0 && !afterReveal) {
             SandboxFx.dustRing(world, at.clone().add(0, 0.3, 0), Color.fromRGB(40, 40, 50), 1.2, 14, 0.9f);
@@ -1759,7 +1759,7 @@ public final class SandboxDirector {
         world.playSound(at, Sound.ENTITY_PHANTOM_FLAP, 1.3f, 0.65f);
         world.playSound(at, Sound.BLOCK_BELL_USE, 0.6f, 1.5f);
         SandboxFx.dustRing(world, at.clone().add(0, 1, 0), Color.fromRGB(220, 220, 255), 2.2, 36, 1.5f);
-        world.spawnParticle(Particle.END_ROD, at.clone().add(0, 1.5, 0), 30, 0.6, 0.8, 0.6, 0.05);
+        de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at.clone().add(0, 1.5, 0), 30, 0.6, 0.8, 0.6, 0.05);
         SandboxFx.later(instance, SandboxFx.enraged(body) ? 45L : 38L, () -> {
             afterReveal = false;
             LivingEntity b = instance.getEntity();
@@ -1784,7 +1784,7 @@ public final class SandboxDirector {
                     Color.fromRGB(80, 80, 100), 1.3f);
             player.teleport(dest);
             player.damage(10, body);
-            world.spawnParticle(Particle.PORTAL, dest, 20, 0.3, 0.5, 0.3, 0.2);
+            de.aetherion.core.api.Vfx.particle(world, Particle.PORTAL, dest, 20, 0.3, 0.5, 0.3, 0.2);
         }
         spawnAfterimage(at);
     }
@@ -1803,7 +1803,7 @@ public final class SandboxDirector {
             Location mark = target.getLocation().clone();
             mark.setY(at.getY());
             SandboxFx.markedSlam(instance, world, mark, body, 2.6, 22, 16L, Particle.SMOKE, m -> {
-                world.spawnParticle(Particle.SCULK_SOUL, m, 16, 0.4, 0.3, 0.4, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, m, 16, 0.4, 0.3, 0.4, 0.02);
             });
         }
     }
@@ -1811,7 +1811,7 @@ public final class SandboxDirector {
     private void afterSmokeBomb(World world, Location at, LivingEntity body) {
         shout("&8&lSMOKE BOMB");
         world.playSound(at, Sound.ENTITY_WITCH_THROW, 0.9f, 0.6f);
-        world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, at.clone().add(0, 1, 0), 60, 2.5, 1.2, 2.5, 0.02);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, at.clone().add(0, 1, 0), 60, 2.5, 1.2, 2.5, 0.02);
         for (Player player : nearby(at, 14)) {
             player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 35, 0, true, false, true));
             player.damage(8, body);
@@ -1829,7 +1829,7 @@ public final class SandboxDirector {
 
     private double afterimageDamage(Player player, double damage) {
         if (afterReveal) {
-            player.getWorld().spawnParticle(Particle.FLASH, player.getLocation().add(0, 1, 0), 1, 0.1, 0.1, 0.1, 0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.FLASH, player.getLocation().add(0, 1, 0), 1, 0.1, 0.1, 0.1, 0);
             return damage * 1.15;
         }
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§8Afterimage — wait for the true form"));
@@ -1843,7 +1843,7 @@ public final class SandboxDirector {
         LivingEntity body = instance.getEntity();
         if (ticks % 8 == 0) {
             SandboxFx.dustRing(world, at.clone().add(0, 1.1, 0), Color.fromRGB(60, 140, 220), 1.6, 20, 1.2f);
-            world.spawnParticle(Particle.REVERSE_PORTAL, at.clone().add(0, 1.5, 0), 8, 0.5, 0.6, 0.5, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, at.clone().add(0, 1.5, 0), 8, 0.5, 0.6, 0.5, 0.05);
         }
         if (ticks % 90 == 0) {
             gravityMode = (gravityMode + 1) % 4;
@@ -1878,12 +1878,12 @@ public final class SandboxDirector {
         } else if (force != null) {
             for (Player player : nearby(at, 20)) {
                 if (hasCharm(player, "nullstep_boots")) {
-                    world.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 0.2, 0), 2, 0.1, 0.1, 0.1, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, player.getLocation().add(0, 0.2, 0), 2, 0.1, 0.1, 0.1, 0);
                     continue;
                 }
                 player.setVelocity(player.getVelocity().multiply(0.55).add(force));
                 if (ticks % 4 == 0) {
-                    world.spawnParticle(Particle.REVERSE_PORTAL, player.getLocation(), 4, 0.12, 0.12, 0.12, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, player.getLocation(), 4, 0.12, 0.12, 0.12, 0);
                 }
             }
         }
@@ -1898,7 +1898,7 @@ public final class SandboxDirector {
                 world.playSound(at, Sound.BLOCK_END_PORTAL_SPAWN, 0.55f, 1.6f);
                 SandboxFx.pullIn(at, nearby(at, 22), 0.55);
                 SandboxFx.later(instance, 18L, () -> {
-                    world.spawnParticle(Particle.EXPLOSION, at.clone().add(0, 1, 0), 3, 0.5, 0.4, 0.5, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, at.clone().add(0, 1, 0), 3, 0.5, 0.4, 0.5, 0);
                     world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.0f, 0.7f);
                     SandboxFx.flingOut(at, nearby(at, 14), 1.45, 0.85);
                     for (Player player : nearby(at, 10)) {
@@ -1937,8 +1937,8 @@ public final class SandboxDirector {
             body.setSilent(true);
         }
         if (ticks % 8 == 0) {
-            world.spawnParticle(Particle.MYCELIUM, at.clone().add(0, 0.08, 0), 10, 2.0, 0.04, 2.0, 0);
-            world.spawnParticle(Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 2, 0.8, 0.1, 0.8, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.MYCELIUM, at.clone().add(0, 0.08, 0), 10, 2.0, 0.04, 2.0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_CHARGE_POP, at.clone().add(0, 0.2, 0), 2, 0.8, 0.1, 0.8, 0);
         }
         if (ticks % 40 == 0) {
             for (Player player : nearby(at, 18)) {
@@ -1968,11 +1968,11 @@ public final class SandboxDirector {
         for (int i = 0; i < 28; i++) {
             double a = (Math.PI * 2 * i) / 28.0;
             Location p = mark.clone().add(Math.cos(a) * 2.6, 0.05, Math.sin(a) * 2.6);
-            world.spawnParticle(Particle.SCULK_SOUL, p, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, p, 1, 0, 0, 0, 0);
         }
         SandboxFx.later(instance, 28L, () -> {
-            world.spawnParticle(Particle.SONIC_BOOM, mark, 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.SCULK_SOUL, mark.clone().add(0, 0.5, 0), 24, 0.8, 0.3, 0.8, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SONIC_BOOM, mark, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, mark.clone().add(0, 0.5, 0), 24, 0.8, 0.3, 0.8, 0.02);
             for (Player player : nearby(mark, 3.0)) {
                 player.damage(28, body);
                 player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 50, 0, true, false, true));
@@ -1986,7 +1986,7 @@ public final class SandboxDirector {
             double base = blade * (Math.PI / 3.0) + ticks * 0.04;
             for (int r = 1; r <= 10; r++) {
                 Location p = at.clone().add(Math.cos(base) * r * 0.85, 0.15, Math.sin(base) * r * 0.85);
-                world.spawnParticle(Particle.SCULK_CHARGE_POP, p, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_CHARGE_POP, p, 1, 0, 0, 0, 0);
             }
             Location tip = at.clone().add(Math.cos(base) * 9, 0.2, Math.sin(base) * 9);
             for (Player player : nearby(tip, 1.3)) {
@@ -2002,7 +2002,7 @@ public final class SandboxDirector {
             quietMarks.put(player.getUniqueId(), mark);
             for (int i = 0; i < 16; i++) {
                 double a = (Math.PI * 2 * i) / 16.0;
-                world.spawnParticle(Particle.MYCELIUM, mark.clone().add(Math.cos(a) * 1.8, 0.05, Math.sin(a) * 1.8),
+                de.aetherion.core.api.Vfx.particle(world, Particle.MYCELIUM, mark.clone().add(Math.cos(a) * 1.8, 0.05, Math.sin(a) * 1.8),
                         1, 0, 0, 0, 0);
             }
             SandboxFx.later(instance, 22L, () -> {
@@ -2010,7 +2010,7 @@ public final class SandboxDirector {
                 if (hit == null) {
                     return;
                 }
-                world.spawnParticle(Particle.SONIC_BOOM, hit, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SONIC_BOOM, hit, 1, 0, 0, 0, 0);
                 if (player.isValid() && player.getLocation().distanceSquared(hit) < 3.2 * 3.2) {
                     player.damage(24, body);
                     player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 30, 0, true, false, true));
@@ -2026,7 +2026,7 @@ public final class SandboxDirector {
                 double r = w * 2.2;
                 for (int i = 0; i < 36; i++) {
                     double a = (Math.PI * 2 * i) / 36.0;
-                    world.spawnParticle(Particle.SCULK_SOUL, at.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, at.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r),
                             1, 0, 0, 0, 0);
                 }
                 for (Player player : nearby(at, r + 0.8)) {
@@ -2045,7 +2045,7 @@ public final class SandboxDirector {
         LivingEntity body = instance.getEntity();
         if (ticks % 10 == 0) {
             SandboxFx.dustRing(world, at.clone().add(0, 0.9, 0), Color.fromRGB(255, 120, 200), 1.5, 18, 1.15f);
-            world.spawnParticle(Particle.NOTE, at.clone().add(0, 1.4, 0), 4, 0.6, 0.4, 0.6, 0.2);
+            de.aetherion.core.api.Vfx.particle(world, Particle.NOTE, at.clone().add(0, 1.4, 0), 4, 0.6, 0.4, 0.6, 0.2);
         }
         if (petJuryArmed && ticks == 30) {
             shout("&d&lPET JURY &7is in session.");
@@ -2058,12 +2058,12 @@ public final class SandboxDirector {
                 if (hasPet) {
                     ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§d§lGUILTY — companion present (you deal less)"));
-                    world.spawnParticle(Particle.ANGRY_VILLAGER, at.clone().add(0, 1.6, 0), 8, 0.5, 0.5, 0.5, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.ANGRY_VILLAGER, at.clone().add(0, 1.6, 0), 8, 0.5, 0.5, 0.5, 0);
                     player.damage(6, body);
                 } else {
                     ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                             "§a§lINNOCENT — no pet (+damage)"));
-                    world.spawnParticle(Particle.HEART, player.getLocation().add(0, 1.5, 0), 4, 0.25, 0.25, 0.25, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.HEART, player.getLocation().add(0, 1.5, 0), 4, 0.25, 0.25, 0.25, 0);
                 }
             }
         }
@@ -2146,7 +2146,7 @@ public final class SandboxDirector {
                 SandboxFx.dustBeam(world, at.clone().add(0, 1.5, 0), target.getEyeLocation(),
                         Color.fromRGB(255, 100, 180), 1.5f);
                 target.damage(nearbyPet(target) ? 18 : 11, body);
-                world.spawnParticle(Particle.CRIT, target.getLocation().add(0, 1, 0), 10, 0.2, 0.3, 0.2, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, target.getLocation().add(0, 1, 0), 10, 0.2, 0.3, 0.2, 0.05);
             });
         }
     }
@@ -2154,7 +2154,7 @@ public final class SandboxDirector {
     private void juryContempt(World world, Location at, LivingEntity body) {
         shout("&d&lCONTEMPT OF COURT");
         world.playSound(at, Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.7f, 1.2f);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.5, 0), 3, 0.4, 0.3, 0.4, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 1.5, 0), 3, 0.4, 0.3, 0.4, 0);
         for (Player player : nearby(at, 20)) {
             player.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 80, 0, true, false, true));
             player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1, true, false, true));
@@ -2208,7 +2208,7 @@ public final class SandboxDirector {
         for (int i = 0; i < points; i++) {
             double a = (Math.PI * 2 * i) / points;
             Location p = center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius);
-            world.spawnParticle(particle, p, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, particle, p, 1, 0, 0, 0, 0);
         }
     }
 

@@ -354,10 +354,10 @@ final class AshesEliteDirector {
         }
         if (caught) {
             world.playSound(castAt, Sound.BLOCK_ANVIL_LAND, 0.8f, 0.5f);
-            world.spawnParticle(Particle.BLOCK, castAt.clone().add(0, 0.2, 0), 30, 0.6, 0.1, 0.6, 0.1, Material.CHAIN.createBlockData());
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, castAt.clone().add(0, 0.2, 0), 30, 0.6, 0.1, 0.6, 0.1, Material.CHAIN.createBlockData());
         } else {
             world.playSound(castAt, Sound.BLOCK_CHAIN_FALL, 1.1f, 0.7f);
-            world.spawnParticle(Particle.SMOKE, castAt.clone().add(0, 0.2, 0), 14, 0.5, 0.05, 0.5, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, castAt.clone().add(0, 0.2, 0), 14, 0.5, 0.05, 0.5, 0.01);
         }
         finishCast(enraged ? 60 : 85);
     }
@@ -396,11 +396,11 @@ final class AshesEliteDirector {
             for (Location corner : new Location[]{
                     castAt.clone().add(d, 0.2, -LOCKDOWN_HALF), castAt.clone().add(d, 0.2, LOCKDOWN_HALF),
                     castAt.clone().add(-LOCKDOWN_HALF, 0.2, d), castAt.clone().add(LOCKDOWN_HALF, 0.2, d)}) {
-                world.spawnParticle(Particle.BLOCK, corner, 4, 0.15, 0.1, 0.15, 0.08, Material.BLACKSTONE.createBlockData());
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, corner, 4, 0.15, 0.1, 0.15, 0.08, Material.BLACKSTONE.createBlockData());
             }
         }
-        world.spawnParticle(Particle.EXPLOSION, castAt.clone().add(0, 0.5, 0), 2, 1.5, 0.2, 1.5, 0);
-        world.spawnParticle(Particle.WHITE_ASH, castAt.clone().add(0, 1.0, 0), 80, LOCKDOWN_HALF * 0.6, 1.0, LOCKDOWN_HALF * 0.6, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, castAt.clone().add(0, 0.5, 0), 2, 1.5, 0.2, 1.5, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, castAt.clone().add(0, 1.0, 0), 80, LOCKDOWN_HALF * 0.6, 1.0, LOCKDOWN_HALF * 0.6, 0);
         world.playSound(castAt, Sound.BLOCK_ANVIL_LAND, 1.1f, 0.5f);
         world.playSound(castAt, Sound.BLOCK_IRON_DOOR_CLOSE, 1.3f, 0.45f);
         world.playSound(castAt, Sound.BLOCK_CHAIN_BREAK, 1.2f, 0.5f);
@@ -436,8 +436,8 @@ final class AshesEliteDirector {
         }
         for (int i = -6; i <= 6; i++) {
             Vector dir = rotate(castDir, i * 15.0);
-            world.spawnParticle(Particle.SWEEP_ATTACK, castAt.clone().add(dir.multiply(4.0)).add(0, 1.0, 0), 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.ITEM, castAt.clone().add(rotate(castDir, i * 15.0).multiply(5.5)).add(0, 0.8, 0),
+            de.aetherion.core.api.Vfx.particle(world, Particle.SWEEP_ATTACK, castAt.clone().add(dir.multiply(4.0)).add(0, 1.0, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.ITEM, castAt.clone().add(rotate(castDir, i * 15.0).multiply(5.5)).add(0, 0.8, 0),
                     1, 0.1, 0.1, 0.1, 0.05, new ItemStack(Material.CHAIN));
         }
         world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.3f, 0.5f);
@@ -452,10 +452,10 @@ final class AshesEliteDirector {
         }
         World world = entity.getWorld();
         Location feet = entity.getLocation();
-        world.spawnParticle(Particle.DUST, feet.clone().add(0, 0.15, 0), 3, 0.5, 0.05, 0.5, new Particle.DustOptions(ASH, 1.4f));
-        world.spawnParticle(Particle.SMALL_FLAME, feet.clone().add(0, entity.getHeight() * 0.55, 0), 1, 0.35, 0.3, 0.35, 0.005);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, feet.clone().add(0, 0.15, 0), 3, 0.5, 0.05, 0.5, new Particle.DustOptions(ASH, 1.4f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, feet.clone().add(0, entity.getHeight() * 0.55, 0), 1, 0.35, 0.3, 0.35, 0.005);
         if (enraged) {
-            world.spawnParticle(Particle.DUST, feet.clone().add(0, entity.getHeight() * 0.8, 0), 2, 0.3, 0.3, 0.3,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, feet.clone().add(0, entity.getHeight() * 0.8, 0), 2, 0.3, 0.3, 0.3,
                     new Particle.DustOptions(CRIMSON, 1.2f));
         }
         if (t % 60 == 0) {
@@ -545,7 +545,7 @@ final class AshesEliteDirector {
             }
         }
         if (deathTicks < 30) {
-            world.spawnParticle(Particle.DUST, core, 6, 0.6, 0.6, 0.6, new Particle.DustOptions(IRON, 1.3f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, core, 6, 0.6, 0.6, 0.6, new Particle.DustOptions(IRON, 1.3f));
             if (deathTicks % 6 == 0) {
                 world.playSound(core, Sound.BLOCK_CHAIN_PLACE, 1.0f, 0.5f + deathTicks * 0.03f);
             }
@@ -554,13 +554,13 @@ final class AshesEliteDirector {
             world.playSound(core, Sound.BLOCK_CHAIN_BREAK, 1.5f, 0.45f);
             world.playSound(core, Sound.BLOCK_ANVIL_BREAK, 1.0f, 0.6f);
             world.playSound(core, Sound.ENTITY_WITHER_SKELETON_DEATH, 1.0f, 0.45f);
-            world.spawnParticle(Particle.FLASH, core, 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.BLOCK, core, 60, 0.6, 0.8, 0.6, 0.2, Material.CHAIN.createBlockData());
-            world.spawnParticle(Particle.WHITE_ASH, core, 90, 1.2, 1.2, 1.2, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, core, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, core, 60, 0.6, 0.8, 0.6, 0.2, Material.CHAIN.createBlockData());
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, core, 90, 1.2, 1.2, 1.2, 0.02);
             ring(ground(deathFocus), 4.0, EMBER, 36, 1.6f);
         }
         if (deathTicks > 30 && deathTicks < 52) {
-            world.spawnParticle(Particle.WHITE_ASH, core.clone().add(0, 1.5, 0), 20, 2.0, 0.5, 2.0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, core.clone().add(0, 1.5, 0), 20, 2.0, 0.5, 2.0, 0);
         }
         Entity keyProp = fx.size() > 6 ? fx.get(6) : null;
         if (keyProp instanceof ItemDisplay key && key.isValid()) {
@@ -576,7 +576,7 @@ final class AshesEliteDirector {
                 if (deathTicks == 42) {
                     world.playSound(floor, Sound.BLOCK_BELL_USE, 1.2f, 1.6f);
                     world.playSound(floor, Sound.BLOCK_CHAIN_FALL, 1.0f, 1.2f);
-                    world.spawnParticle(Particle.DUST, floor, 20, 0.3, 0.05, 0.3, new Particle.DustOptions(GOLD, 1.2f));
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, floor, 20, 0.3, 0.05, 0.3, new Particle.DustOptions(GOLD, 1.2f));
                     shout("&8&o…the keys fall into the ash. &7The cells stand open.");
                 }
             }
@@ -656,8 +656,8 @@ final class AshesEliteDirector {
         if (castTick < BOLT_WIND) {
             return;
         }
-        world.spawnParticle(Particle.FLAME, castAt.clone().add(0, 0.3, 0), 18, 0.5, 0.2, 0.5, 0.04);
-        world.spawnParticle(Particle.LAVA, castAt.clone().add(0, 0.3, 0), 3, 0.3, 0.1, 0.3, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, castAt.clone().add(0, 0.3, 0), 18, 0.5, 0.2, 0.5, 0.04);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, castAt.clone().add(0, 0.3, 0), 3, 0.3, 0.1, 0.3, 0);
         world.playSound(castAt, Sound.ITEM_FIRECHARGE_USE, 0.9f, 0.9f);
         hitCircle(entity, castAt, 1.6, 22, false);
         cast = Cast.IDLE;
@@ -701,15 +701,15 @@ final class AshesEliteDirector {
                 boolean strobe = RAIN_WIND - local < 6;
                 ring(mark, RAIN_RADIUS, strobe && local % 2 == 0 ? WHITE : EMBER, 20, 1.3f);
                 double drop = (1.0 - local / (double) RAIN_WIND) * 11.0;
-                world.spawnParticle(Particle.FLAME, mark.clone().add(0, drop, 0), 3, 0.15, 0.2, 0.15, 0.0);
-                world.spawnParticle(Particle.DUST, mark.clone().add(0, drop + 0.6, 0), 2, 0.1, 0.3, 0.1,
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, mark.clone().add(0, drop, 0), 3, 0.15, 0.2, 0.15, 0.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mark.clone().add(0, drop + 0.6, 0), 2, 0.1, 0.3, 0.1,
                         new Particle.DustOptions(CINDER, 1.6f));
                 continue;
             }
-            world.spawnParticle(Particle.FLAME, mark.clone().add(0, 0.3, 0), 30, 0.9, 0.2, 0.9, 0.05);
-            world.spawnParticle(Particle.LAVA, mark.clone().add(0, 0.3, 0), 6, 0.6, 0.1, 0.6, 0);
-            world.spawnParticle(Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.BLOCK, mark.clone().add(0, 0.2, 0), 14, 0.7, 0.1, 0.7, 0.08, Material.MAGMA_BLOCK.createBlockData());
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, mark.clone().add(0, 0.3, 0), 30, 0.9, 0.2, 0.9, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, mark.clone().add(0, 0.3, 0), 6, 0.6, 0.1, 0.6, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, mark.clone().add(0, 0.4, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, mark.clone().add(0, 0.2, 0), 14, 0.7, 0.1, 0.7, 0.08, Material.MAGMA_BLOCK.createBlockData());
             world.playSound(mark, Sound.ENTITY_GENERIC_EXPLODE, 0.55f, 1.25f);
             world.playSound(mark, Sound.BLOCK_LAVA_POP, 1.0f, 0.6f);
             hitCircle(entity, mark, RAIN_RADIUS, 40, true);
@@ -751,17 +751,17 @@ final class AshesEliteDirector {
             ring(castAt, SKY_RADIUS, strobe && castTick % 4 == 0 ? WHITE : CRIMSON, 64, 1.5f);
         }
         if (castTick % 3 == 0) {
-            world.spawnParticle(Particle.DUST, castAt.clone().add(0, 0.12, 0), 40, SKY_RADIUS * 0.5, 0.02, SKY_RADIUS * 0.5,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, castAt.clone().add(0, 0.12, 0), 40, SKY_RADIUS * 0.5, 0.02, SKY_RADIUS * 0.5,
                     new Particle.DustOptions(CINDER, 1.3f));
-            world.spawnParticle(Particle.WHITE_ASH, castAt.clone().add(0, 9.0, 0), (int) (30 + t * 60), SKY_RADIUS * 0.55, 1.0,
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, castAt.clone().add(0, 9.0, 0), (int) (30 + t * 60), SKY_RADIUS * 0.55, 1.0,
                     SKY_RADIUS * 0.55, 0);
         }
         for (Location ward : wards) {
             ring(ward, WARD_RADIUS, SOUL, 22, 1.4f);
             if (castTick % 3 == 0) {
-                world.spawnParticle(Particle.SOUL_FIRE_FLAME, ward.clone().add(0, 0.2, 0), 4, WARD_RADIUS * 0.4, 0.05, WARD_RADIUS * 0.4, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, ward.clone().add(0, 0.2, 0), 4, WARD_RADIUS * 0.4, 0.05, WARD_RADIUS * 0.4, 0.01);
                 for (double y = 0; y < 5.0; y += 0.6) {
-                    world.spawnParticle(Particle.DUST, ward.clone().add(0, y, 0), 1, 0.05, 0.05, 0.05, new Particle.DustOptions(SOUL, 1.1f));
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, ward.clone().add(0, y, 0), 1, 0.05, 0.05, 0.05, new Particle.DustOptions(SOUL, 1.1f));
                 }
             }
         }
@@ -791,20 +791,20 @@ final class AshesEliteDirector {
                 }
             }
             if (warded) {
-                world.spawnParticle(Particle.SOUL, p.clone().add(0, 1.0, 0), 12, 0.3, 0.5, 0.3, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SOUL, p.clone().add(0, 1.0, 0), 12, 0.3, 0.5, 0.3, 0.02);
                 player.playSound(p, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 1.4f);
                 continue;
             }
             BossHits.hurt(player, entity, 70);
             player.setFireTicks(Math.max(player.getFireTicks(), 40));
-            world.spawnParticle(Particle.FLAME, p.clone().add(0, 1.0, 0), 20, 0.3, 0.6, 0.3, 0.03);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, p.clone().add(0, 1.0, 0), 20, 0.3, 0.6, 0.3, 0.03);
         }
-        world.spawnParticle(Particle.FLASH, castAt.clone().add(0, 6.0, 0), 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, castAt.clone().add(0, 6.0, 0), 1, 0, 0, 0, 0);
         for (int i = 0; i < 40; i++) {
             double angle = Math.PI * 2 * i / 40.0;
             double r = SKY_RADIUS * (0.3 + ThreadLocalRandom.current().nextDouble() * 0.7);
             Location at = castAt.clone().add(Math.cos(angle) * r, 0.3, Math.sin(angle) * r);
-            world.spawnParticle(Particle.FLAME, at, 4, 0.2, 0.4, 0.2, 0.03);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, at, 4, 0.2, 0.4, 0.2, 0.03);
         }
         world.playSound(castAt, Sound.ENTITY_GENERIC_EXPLODE, 1.3f, 0.6f);
         world.playSound(castAt, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 0.7f);
@@ -839,9 +839,9 @@ final class AshesEliteDirector {
         }
         for (double d = 0; d <= LANCE_LENGTH; d += 0.5) {
             Location p = castAt.clone().add(castDir.clone().multiply(d)).add(0, 0.8, 0);
-            world.spawnParticle(Particle.FLAME, p, 3, 0.15, 0.15, 0.15, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, p, 3, 0.15, 0.15, 0.15, 0.02);
             if (d % 2 == 0) {
-                world.spawnParticle(Particle.LAVA, p, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, p, 1, 0, 0, 0, 0);
             }
         }
         for (Player player : world.getPlayers()) {
@@ -917,13 +917,13 @@ final class AshesEliteDirector {
         if (t % 3 == 0) {
             for (int i = 0; i < 4; i++) {
                 double angle = t * 0.15 + i * Math.PI / 2;
-                world.spawnParticle(enraged ? Particle.SOUL_FIRE_FLAME : Particle.FLAME,
+                de.aetherion.core.api.Vfx.particle(world, enraged ? Particle.SOUL_FIRE_FLAME : Particle.FLAME,
                         core.clone().add(Math.cos(angle) * 1.3, Math.sin(t * 0.1 + i) * 0.4, Math.sin(angle) * 1.3), 1, 0, 0, 0, 0);
             }
         }
         if (t % 5 == 0) {
-            world.spawnParticle(Particle.WHITE_ASH, core, 6, 0.8, 0.8, 0.8, 0);
-            world.spawnParticle(Particle.DUST, core.clone().add(0, -1.4, 0), 2, 0.3, 0.3, 0.3, new Particle.DustOptions(EMBER, 1.2f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, core, 6, 0.8, 0.8, 0.8, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, core.clone().add(0, -1.4, 0), 2, 0.3, 0.3, 0.3, new Particle.DustOptions(EMBER, 1.2f));
         }
         if (t % 40 == 0) {
             world.playSound(core, Sound.ENTITY_BLAZE_BURN, 0.7f, 0.6f);
@@ -948,8 +948,8 @@ final class AshesEliteDirector {
         Location core = body.clone().add(0, entity != null && entity.isValid() ? entity.getHeight() * 0.5 : 1.2, 0);
         if (deathTicks < 30) {
             if (deathTicks % 3 == 0) {
-                world.spawnParticle(Particle.SMOKE, core, 10, 0.5, 0.6, 0.5, 0.02);
-                world.spawnParticle(Particle.FLAME, core, Math.max(1, 8 - deathTicks / 4), 0.6, 0.6, 0.6, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, core, 10, 0.5, 0.6, 0.5, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, core, Math.max(1, 8 - deathTicks / 4), 0.6, 0.6, 0.6, 0.01);
             }
             if (deathTicks % 8 == 0) {
                 world.playSound(core, Sound.BLOCK_FIRE_EXTINGUISH, 0.9f, 0.5f + deathTicks * 0.02f);
@@ -958,8 +958,8 @@ final class AshesEliteDirector {
         }
         if (deathTicks == 30) {
             world.playSound(core, Sound.ENTITY_BLAZE_DEATH, 1.2f, 0.5f);
-            world.spawnParticle(Particle.WHITE_ASH, core, 120, 1.2, 1.2, 1.2, 0.02);
-            world.spawnParticle(Particle.SMOKE, core, 40, 0.8, 0.8, 0.8, 0.04);
+            de.aetherion.core.api.Vfx.particle(world, Particle.WHITE_ASH, core, 120, 1.2, 1.2, 1.2, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, core, 40, 0.8, 0.8, 0.8, 0.04);
             world.playSound(core, Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, 1.5f);
         }
         if (deathTicks > 30 && mote != null) {
@@ -971,9 +971,9 @@ final class AshesEliteDirector {
                 step.setY(step.getY() + Math.max(0, 0.6 - (deathTicks - 30) * 0.03));
                 mote.add(step);
             }
-            world.spawnParticle(Particle.DUST, mote, 4, 0.05, 0.05, 0.05, new Particle.DustOptions(EMBER, 1.8f));
-            world.spawnParticle(Particle.FLAME, mote, 2, 0.04, 0.04, 0.04, 0.005);
-            world.spawnParticle(Particle.END_ROD, mote, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mote, 4, 0.05, 0.05, 0.05, new Particle.DustOptions(EMBER, 1.8f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, mote, 2, 0.04, 0.04, 0.04, 0.005);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, mote, 1, 0, 0, 0, 0);
             if (deathTicks % 6 == 0) {
                 world.playSound(mote, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 0.6f + (deathTicks - 30) * 0.02f);
             }
@@ -984,8 +984,8 @@ final class AshesEliteDirector {
         }
         if (deathTicks >= HERALD_DEATH) {
             if (mote != null) {
-                world.spawnParticle(Particle.FLASH, mote, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.FLAME, mote, 20, 0.3, 0.3, 0.3, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, mote, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, mote, 20, 0.3, 0.3, 0.3, 0.05);
             }
             mote = null;
             return true;
@@ -1108,7 +1108,7 @@ final class AshesEliteDirector {
         Particle.DustOptions dust = new Particle.DustOptions(color, size);
         for (int i = 0; i < points; i++) {
             double angle = Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.getX() + Math.cos(angle) * radius, center.getY() + 0.12,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + Math.cos(angle) * radius, center.getY() + 0.12,
                     center.getZ() + Math.sin(angle) * radius, 1, 0, 0, 0, dust);
         }
     }
@@ -1120,10 +1120,10 @@ final class AshesEliteDirector {
         }
         Particle.DustOptions dust = new Particle.DustOptions(color, 1.4f);
         for (double d = -half; d <= half + 0.001; d += step) {
-            world.spawnParticle(Particle.DUST, center.getX() + d, center.getY() + y, center.getZ() - half, 1, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, center.getX() + d, center.getY() + y, center.getZ() + half, 1, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, center.getX() - half, center.getY() + y, center.getZ() + d, 1, 0, 0, 0, dust);
-            world.spawnParticle(Particle.DUST, center.getX() + half, center.getY() + y, center.getZ() + d, 1, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + d, center.getY() + y, center.getZ() - half, 1, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + d, center.getY() + y, center.getZ() + half, 1, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() - half, center.getY() + y, center.getZ() + d, 1, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + half, center.getY() + y, center.getZ() + d, 1, 0, 0, 0, dust);
         }
     }
 
@@ -1139,7 +1139,7 @@ final class AshesEliteDirector {
             double[][] posts = {{d, -half}, {d, half}, {-half, d}, {half, d}};
             for (double[] post : posts) {
                 for (double y = bottom; y <= top; y += 0.6) {
-                    world.spawnParticle(Particle.DUST, center.getX() + post[0], center.getY() + y, center.getZ() + post[1],
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + post[0], center.getY() + y, center.getZ() + post[1],
                             1, 0, 0, 0, dust);
                 }
             }
@@ -1155,14 +1155,14 @@ final class AshesEliteDirector {
         for (double r = 2.0; r <= radius + 0.01; r += 2.5) {
             for (int deg = -90; deg <= 90; deg += 10) {
                 Vector v = rotate(dir, deg).multiply(r);
-                world.spawnParticle(Particle.DUST, center.getX() + v.getX(), center.getY() + 0.12, center.getZ() + v.getZ(),
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + v.getX(), center.getY() + 0.12, center.getZ() + v.getZ(),
                         1, 0, 0, 0, dust);
             }
         }
         for (int edge : new int[]{-90, 90}) {
             for (double r = 0.5; r <= radius; r += 0.6) {
                 Vector v = rotate(dir, edge).multiply(r);
-                world.spawnParticle(Particle.DUST, center.getX() + v.getX(), center.getY() + 0.12, center.getZ() + v.getZ(),
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + v.getX(), center.getY() + 0.12, center.getZ() + v.getZ(),
                         1, 0, 0, 0, dust);
             }
         }
@@ -1186,7 +1186,7 @@ final class AshesEliteDirector {
         Particle.DustOptions dust = new Particle.DustOptions(color, size);
         for (int i = 0; i <= steps; i++) {
             Location p = from.clone().add(delta.clone().multiply(i / (double) steps));
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0, 0, 0, dust);
         }
     }
 

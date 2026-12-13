@@ -362,7 +362,7 @@ public final class VeinSiphonListener implements Listener {
             double turn = t * 0.08;
             for (int i = 0; i < points; i++) {
                 double a = turn + Math.PI * 2 * i / points;
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                         mid.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), 1, 0, 0, 0, 0, edge);
             }
         }
@@ -440,7 +440,7 @@ public final class VeinSiphonListener implements Listener {
             Vector seg = at.toVector().subtract(pull.last.toVector());
             Particle.DustTransition wisp = new Particle.DustTransition(pull.color, PALE, 0.75f);
             for (int i = 1; i <= 2; i++) {
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                         pull.last.clone().add(seg.clone().multiply(i / 2.0)), 1, 0.02, 0.02, 0.02, 0, wisp);
             }
             pull.last = at;
@@ -471,7 +471,7 @@ public final class VeinSiphonListener implements Listener {
             Particle.DustTransition dust = new Particle.DustTransition(INTAKE, PALE, 0.55f);
             for (int i = 0; i < 8; i++) {
                 double ang = t * 0.5 + Math.PI * 2 * i / 8;
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                         mouth.clone().add(a.clone().multiply(Math.cos(ang) * r)).add(b.clone().multiply(Math.sin(ang) * r)),
                         1, 0, 0, 0, 0, dust);
             }
@@ -488,7 +488,7 @@ public final class VeinSiphonListener implements Listener {
                 Particle.DustTransition burst = new Particle.DustTransition(tone, PALE, 0.9f);
                 for (int i = 0; i < 16; i++) {
                     double a = Math.PI * 2 * i / 16;
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION, mouth, 0, Math.cos(a), 0.4, Math.sin(a), 0.08, burst);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, mouth, 0, Math.cos(a), 0.4, Math.sin(a), 0.08, burst);
                 }
                 de.aetherion.core.api.Vfx.puff(mouth, Particle.WAX_OFF, 8, Math.max(0.25, 0.25), null);
                 world.playSound(mouth, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.6f, 1.5f);
@@ -516,7 +516,7 @@ public final class VeinSiphonListener implements Listener {
             dropped++;
             pull.stage = Stage.DONE;
             if (pull.ghost != null) {
-                world.spawnParticle(Particle.SMOKE, pull.from, 3, 0.25, 0.25, 0.25, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, pull.from, 3, 0.25, 0.25, 0.25, 0.01);
                 discard(pull.ghost);
                 pull.ghost = null;
             }

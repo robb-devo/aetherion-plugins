@@ -624,21 +624,21 @@ public final class DungeonLootFx {
         }
         switch (kind) {
             case COMPACTED, RELIC, MYTH -> {
-                world.spawnParticle(Particle.TOTEM_OF_UNDYING, at, 18, 0.25, 0.35, 0.25, 0.15);
-                world.spawnParticle(Particle.END_ROD, at, 10, 0.2, 0.3, 0.2, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.TOTEM_OF_UNDYING, at, 18, 0.25, 0.35, 0.25, 0.15);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at, 10, 0.2, 0.3, 0.2, 0.02);
                 player.playSound(at, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.55f, 1.35f);
             }
             case VESTIGE, SCHEMATIC, CORE -> {
-                world.spawnParticle(Particle.HAPPY_VILLAGER, at, 10, 0.3, 0.3, 0.3, 0);
-                world.spawnParticle(Particle.CRIT, at, 8, 0.2, 0.2, 0.2, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.HAPPY_VILLAGER, at, 10, 0.3, 0.3, 0.3, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, at, 8, 0.2, 0.2, 0.2, 0.05);
                 player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
             }
             case BOOSTER -> {
-                world.spawnParticle(Particle.WAX_ON, at, 8, 0.25, 0.25, 0.25, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.WAX_ON, at, 8, 0.25, 0.25, 0.25, 0);
                 player.playSound(at, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.3f);
             }
             default -> {
-                world.spawnParticle(Particle.CLOUD, at, 6, 0.2, 0.15, 0.2, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, at, 6, 0.2, 0.15, 0.2, 0.01);
                 player.playSound(at, Sound.ENTITY_ITEM_PICKUP, 0.7f, 0.9f);
             }
         }

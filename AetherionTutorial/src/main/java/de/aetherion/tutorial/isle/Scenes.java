@@ -260,7 +260,7 @@ final class Scenes {
             } else {
                 for (int i = 0; i < 40; i++) {
                     double a = (Math.PI * 2.0 * i) / 40;
-                    player.spawnParticle(Particle.DUST, ground.getX() + Math.cos(a) * 3.0, ground.getY() + 0.1,
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, ground.getX() + Math.cos(a) * 3.0, ground.getY() + 0.1,
                             ground.getZ() + Math.sin(a) * 3.0, 1, 0.0, 0.05, 0.0, 0.0, BELL_GOLD);
                 }
             }

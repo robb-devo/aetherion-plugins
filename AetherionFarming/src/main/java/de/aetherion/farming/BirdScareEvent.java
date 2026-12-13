@@ -410,7 +410,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             ActionBarLane.show(nearby, LEGACY.deserialize("§aBirds on the crops. §fClick them." + hint));
             nearby.playSound(center, Sound.ENTITY_PARROT_AMBIENT, 0.7f, 1.2f);
             nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.6f, 1.3f);
-            nearby.spawnParticle(Particle.CLOUD, center.clone().add(0, 0.9, 0), 14, 1.0, 0.3, 1.0, 0.02);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, center.clone().add(0, 0.9, 0), 14, 1.0, 0.3, 1.0, 0.02);
         }
         updateBars();
     }
@@ -476,7 +476,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         Location at = entity.getLocation();
         entity.remove();
         for (Player nearby : nearbyNow) {
-            nearby.spawnParticle(Particle.CLOUD, at, 8, 0.15, 0.15, 0.15, 0.02);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, at, 8, 0.15, 0.15, 0.15, 0.02);
             nearby.playSound(at, Sound.ENTITY_PARROT_FLY, 0.55f, 1.35f);
         }
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.25f, 1.6f);
@@ -504,7 +504,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         hop.setYaw(from.getYaw() + 180f);
         crow.teleport(hop);
         for (Player nearby : nearbyNow) {
-            nearby.spawnParticle(Particle.CLOUD, from, 6, 0.12, 0.12, 0.12, 0.02);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, from, 6, 0.12, 0.12, 0.12, 0.02);
             nearby.playSound(from, Sound.ENTITY_PARROT_AMBIENT, 0.6f, 0.6f);
         }
         ActionBarLane.show(player, LEGACY.deserialize("§7The crow disagrees. §8Once more."));
@@ -536,8 +536,8 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         }
         if (field != null && field.getWorld() != null) {
             for (Player nearby : nearbyNow) {
-                nearby.spawnParticle(Particle.HAPPY_VILLAGER, field.clone().add(0, 0.6, 0), 28, 0.9, 0.45, 0.9, 0.02);
-                nearby.spawnParticle(Particle.FIREWORK, field.clone().add(0, 0.8, 0), sweep ? 26 : 18, 0.55, 0.35, 0.55, 0.02);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.HAPPY_VILLAGER, field.clone().add(0, 0.6, 0), 28, 0.9, 0.45, 0.9, 0.02);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.FIREWORK, field.clone().add(0, 0.8, 0), sweep ? 26 : 18, 0.55, 0.35, 0.55, 0.02);
                 nearby.playSound(field, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, sweep ? 1.6f : 1.35f);
             }
         }
@@ -560,9 +560,9 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         ));
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.3f, 1.65f);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.55f, 1.4f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.45, 0.35, 0.02);
-        player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 1.1, 0), 8, 0.25, 0.35, 0.25, 0.01);
-        player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.2, 0), 10, 0.4, 0.4, 0.4, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.0, 0), 14, 0.35, 0.45, 0.35, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, player.getLocation().add(0, 1.1, 0), 8, 0.25, 0.35, 0.25, 0.01);
+        de.aetherion.core.api.Vfx.particle(player, Particle.FIREWORK, player.getLocation().add(0, 1.2, 0), 10, 0.4, 0.4, 0.4, 0.02);
         if (helper) {
             FarmingSkills.bonus(player, HELPER_XP + (sweep ? SWEEP_XP : 0));
         }
@@ -610,7 +610,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
                         + " §7still pecking on the way out. Crops are fine."));
                 nearby.playSound(center, Sound.ENTITY_PARROT_FLY, 0.5f, 0.7f);
                 for (Location at : leaving) {
-                    nearby.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.4, 0), 4, 0.1, 0.3, 0.1, 0.03);
+                    de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, at.clone().add(0, 0.4, 0), 4, 0.1, 0.3, 0.1, 0.03);
                 }
             }
         }
@@ -639,7 +639,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
             for (int i = 0; i < 3; i++) {
                 double angle = spin + (Math.PI * 2.0d * i) / 3.0d;
                 Location wisp = center.clone().add(Math.cos(angle) * 2.4d, height, Math.sin(angle) * 2.4d);
-                nearby.spawnParticle(Particle.CLOUD, wisp, 1, 0.05, 0.05, 0.05, 0.0);
+                de.aetherion.core.api.Vfx.particle(nearby, Particle.CLOUD, wisp, 1, 0.05, 0.05, 0.05, 0.0);
             }
             if (phaseTicks % 12 == 0) {
                 nearby.playSound(center.clone().add(0, height, 0), Sound.ENTITY_PARROT_FLY, 0.45f, 0.9f);
@@ -684,8 +684,8 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         }
         Location at = center.clone().add(0, 0.4, 0);
         for (Player nearby : nearbyNow) {
-            nearby.spawnParticle(Particle.CRIT, at, 6, 0.9, 0.25, 0.9, 0.01);
-            nearby.spawnParticle(Particle.HAPPY_VILLAGER, center, 3, 0.7, 0.2, 0.7, 0.0);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.CRIT, at, 6, 0.9, 0.25, 0.9, 0.01);
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.HAPPY_VILLAGER, center, 3, 0.7, 0.2, 0.7, 0.0);
         }
     }
 
@@ -702,7 +702,7 @@ public final class BirdScareEvent implements Listener, StatProvider, Runnable {
         Block below = at.clone().add(0, -0.6, 0).getBlock();
         Block crop = Crops.isCrop(below.getType()) ? below : center.getBlock();
         for (Player nearby : nearbyNow) {
-            nearby.spawnParticle(Particle.BLOCK, at.clone().add(0, -0.3, 0), 5, 0.08, 0.05, 0.08, 0.0,
+            de.aetherion.core.api.Vfx.particle(nearby, Particle.BLOCK, at.clone().add(0, -0.3, 0), 5, 0.08, 0.05, 0.08, 0.0,
                     crop.getBlockData());
             nearby.playSound(at, Sound.BLOCK_CROP_BREAK, 0.25f, 1.4f);
         }

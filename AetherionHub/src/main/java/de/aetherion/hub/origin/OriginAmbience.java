@@ -168,15 +168,15 @@ public final class OriginAmbience {
             if ((night || phase == OriginIsle.Phase.DUSK) && palette.fireflies()) {
                 for (int i = 0; i < 3; i++) {
                     Location f = around(feet, 3.0d, 9.0d, rng).add(0, 0.6 + rng.nextDouble() * 1.6, 0);
-                    player.spawnParticle(Particle.DUST, f, 1, 0.1, 0.1, 0.1, 0.0,
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, f, 1, 0.1, 0.1, 0.1, 0.0,
                             new Particle.DustOptions(Color.fromRGB(215, 255, 120), 0.6f));
                 }
             }
             if (!night && palette.petals()) {
-                player.spawnParticle(Particle.CHERRY_LEAVES, feet.clone().add(0, 6, 0), 2, 6.0, 1.5, 6.0, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.CHERRY_LEAVES, feet.clone().add(0, 6, 0), 2, 6.0, 1.5, 6.0, 0.0);
             }
             if (palette.motes()) {
-                player.spawnParticle(Particle.WHITE_ASH, feet.clone().add(0, 2, 0), 5, 7.0, 3.0, 7.0, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.WHITE_ASH, feet.clone().add(0, 2, 0), 5, 7.0, 3.0, 7.0, 0.0);
             }
         }
     }
@@ -246,8 +246,8 @@ public final class OriginAmbience {
         switch (e.kind()) {
             case "forge" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.LAVA, at, 1, 0.2, 0.1, 0.2, 0.0);
-                    player.spawnParticle(Particle.LARGE_SMOKE, at.clone().add(0, 0.8, 0), 2, 0.2, 0.3, 0.2, 0.01);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.LAVA, at, 1, 0.2, 0.1, 0.2, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.LARGE_SMOKE, at.clone().add(0, 0.8, 0), 2, 0.2, 0.3, 0.2, 0.01);
                 }
                 if (sound && rng.nextDouble() < 0.4d) {
                     player.playSound(at, Sound.BLOCK_ANVIL_USE, SoundCategory.AMBIENT, 0.25f, 0.9f + rng.nextFloat() * 0.3f);
@@ -258,7 +258,7 @@ public final class OriginAmbience {
             }
             case "kitchen" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, at.clone().add(0, 1.0, 0), 1, 0.1, 0.1, 0.1, 0.01);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.CAMPFIRE_COSY_SMOKE, at.clone().add(0, 1.0, 0), 1, 0.1, 0.1, 0.1, 0.01);
                 }
                 if (sound && rng.nextDouble() < 0.35d) {
                     player.playSound(at, Sound.BLOCK_SMOKER_SMOKE, SoundCategory.AMBIENT, 0.5f, 1.0f);
@@ -266,8 +266,8 @@ public final class OriginAmbience {
             }
             case "alchemy" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.WITCH, at.clone().add(0, 0.6, 0), 3, 0.15, 0.2, 0.15, 0.0);
-                    player.spawnParticle(Particle.BUBBLE_POP, at.clone().add(0, 0.8, 0), 2, 0.1, 0.1, 0.1, 0.01);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.WITCH, at.clone().add(0, 0.6, 0), 3, 0.15, 0.2, 0.15, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.BUBBLE_POP, at.clone().add(0, 0.8, 0), 2, 0.1, 0.1, 0.1, 0.01);
                 }
                 if (sound && rng.nextDouble() < 0.25d) {
                     player.playSound(at, Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.AMBIENT, 0.35f, 1.0f + rng.nextFloat() * 0.3f);
@@ -275,14 +275,14 @@ public final class OriginAmbience {
             }
             case "mastlight" -> {
                 if (fx) {
-                    new ParticleBuilder(Particle.DUST).location(at).count(2).offset(0.1, 0.1, 0.1)
-                            .data(new Particle.DustOptions(Color.fromRGB(255, 214, 120), 1.4f)).receivers(player).force(true).spawn();
+                    de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST).location(at).count(2).offset(0.1, 0.1, 0.1)
+                            .data(new Particle.DustOptions(Color.fromRGB(255, 214, 120), 1.4f)).receivers(player).force(true));
                 }
             }
             case "fountain" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.SPLASH, at.clone().add(0, 1.0, 0), 6, 1.0, 0.2, 1.0, 0.1);
-                    player.spawnParticle(Particle.FALLING_WATER, at.clone().add(0, 2.2, 0), 3, 0.6, 0.2, 0.6, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.SPLASH, at.clone().add(0, 1.0, 0), 6, 1.0, 0.2, 1.0, 0.1);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.FALLING_WATER, at.clone().add(0, 2.2, 0), 3, 0.6, 0.2, 0.6, 0.0);
                 }
                 if (sound && rng.nextDouble() < 0.6d) {
                     player.playSound(at, Sound.BLOCK_WATER_AMBIENT, SoundCategory.AMBIENT, 0.55f, 1.1f);
@@ -296,7 +296,7 @@ public final class OriginAmbience {
             }
             case "surf" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.SPLASH, around(at, 0.0d, 6.0d, rng), 5, 1.5, 0.1, 1.5, 0.05);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.SPLASH, around(at, 0.0d, 6.0d, rng), 5, 1.5, 0.1, 1.5, 0.05);
                 }
                 if (sound && rng.nextDouble() < 0.4d) {
                     player.playSound(at, Sound.BLOCK_WATER_AMBIENT, SoundCategory.AMBIENT, 0.6f, 0.7f);
@@ -304,7 +304,7 @@ public final class OriginAmbience {
             }
             case "starbell" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.DUST_COLOR_TRANSITION, at.clone().add(0, 2, 0), 2, 2.0, 1.5, 2.0, 0.0,
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST_COLOR_TRANSITION, at.clone().add(0, 2, 0), 2, 2.0, 1.5, 2.0, 0.0,
                             new Particle.DustTransition(Color.fromRGB(190, 110, 255), Color.fromRGB(110, 255, 220), 1.0f));
                 }
                 if (sound && rng.nextDouble() < 0.3d) {
@@ -313,8 +313,8 @@ public final class OriginAmbience {
             }
             case "glowcap" -> {
                 if (fx) {
-                    new ParticleBuilder(Particle.DUST).location(at.clone().add(0, -2, 0)).count(2).offset(3.0, 2.0, 3.0)
-                            .data(new Particle.DustOptions(Color.fromRGB(90, 200, 255), 0.9f)).receivers(player).force(true).spawn();
+                    de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST).location(at.clone().add(0, -2, 0)).count(2).offset(3.0, 2.0, 3.0)
+                            .data(new Particle.DustOptions(Color.fromRGB(90, 200, 255), 0.9f)).receivers(player).force(true));
                 }
             }
             case "market" -> {
@@ -328,7 +328,7 @@ public final class OriginAmbience {
             }
             case "mill" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.CLOUD, at, 2, 3.0, 2.0, 3.0, 0.02);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, at, 2, 3.0, 2.0, 3.0, 0.02);
                 }
                 if (sound && rng.nextDouble() < 0.3d) {
                     player.playSound(at, Sound.BLOCK_WOOD_STEP, SoundCategory.AMBIENT, 0.5f, 0.5f);
@@ -340,7 +340,7 @@ public final class OriginAmbience {
                             0.6f, 0.8f + rng.nextFloat() * 0.9f);
                 }
                 if (fx) {
-                    player.spawnParticle(Particle.WHITE_ASH, at, 4, 6.0, 3.0, 6.0, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.WHITE_ASH, at, 4, 6.0, 3.0, 6.0, 0.0);
                 }
             }
             case "bones" -> {
@@ -348,7 +348,7 @@ public final class OriginAmbience {
                     player.playSound(around(at, 2.0d, 10.0d, rng), Sound.BLOCK_BONE_BLOCK_STEP, SoundCategory.AMBIENT, 0.6f, 0.5f);
                 }
                 if (fx) {
-                    player.spawnParticle(Particle.ASH, at, 5, 8.0, 3.0, 8.0, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.ASH, at, 5, 8.0, 3.0, 8.0, 0.0);
                 }
             }
             case "farm" -> {
@@ -363,13 +363,13 @@ public final class OriginAmbience {
             }
             case "brazier" -> {
                 if (fx) {
-                    new ParticleBuilder(Particle.SMALL_FLAME).location(at.clone().add(0, 0.5, 0)).count(2).offset(1.0, 0.3, 1.0).extra(0.02)
-                            .receivers(player).force(true).spawn();
+                    de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.SMALL_FLAME).location(at.clone().add(0, 0.5, 0)).count(2).offset(1.0, 0.3, 1.0).extra(0.02)
+                            .receivers(player).force(true));
                 }
             }
             case "pages" -> {
                 if (fx) {
-                    player.spawnParticle(Particle.ENCHANT, at.clone().add(0, 1.5, 0), 4, 1.5, 1.0, 1.5, 0.4);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.ENCHANT, at.clone().add(0, 1.5, 0), 4, 1.5, 1.0, 1.5, 0.4);
                 }
                 if (sound && rng.nextDouble() < 0.3d) {
                     player.playSound(at, Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.AMBIENT, 0.5f, 0.9f + rng.nextFloat() * 0.2f);
@@ -380,7 +380,7 @@ public final class OriginAmbience {
                     player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.AMBIENT, 0.3f, 1.8f);
                 }
                 if (fx && rng.nextDouble() < 0.4d) {
-                    player.spawnParticle(Particle.WAX_ON, at.clone().add(0, 1, 0), 3, 0.8, 0.4, 0.8, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, at.clone().add(0, 1, 0), 3, 0.8, 0.4, 0.8, 0.0);
                 }
             }
             default -> {

@@ -133,6 +133,9 @@ bars:
 # particles a tick (the rest is dropped), and none are forced past 32 blocks unless `long-range`.
 # Off: the effects are being rebuilt as shapes (Vfx) instead of thinned.
 particles:
+  # false (also when missing): no vanilla particle reaches a player anywhere (Robb 2026-12-13). Every plugin draws its
+  # effects with our own pack art (Core Vfx); this drops what is left (vanilla mob puffs, hearts, hit stars).
+  vanilla: false
   diet: false
   scale: 0.35
   max-per-burst: 10

@@ -224,7 +224,7 @@ public final class MineEvents implements Listener {
                 MineSkills.bonus(player, RICH_XP);
                 int count = tally.merge(player.getUniqueId(), 1, Integer::sum);
                 if (count % 10 == 0) {
-                    player.spawnParticle(Particle.DUST, at.clone().add(0.5, 0.6, 0.5), 8, 0.4, 0.3, 0.4, 0.0,
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, at.clone().add(0.5, 0.6, 0.5), 8, 0.4, 0.3, 0.4, 0.0,
                             new Particle.DustOptions(Color.fromRGB(255, 200, 40), 1.4f));
                     player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.5f, 1.6f);
                 }
@@ -468,7 +468,7 @@ public final class MineEvents implements Listener {
             if (kind == Kind.TREMOR && phaseTicks % 20 == 0) {
                 for (Player visitor : MineWorld.visitors(isle.plugin())) {
                     visitor.playSound(visitor.getLocation(), Sound.BLOCK_BASALT_BREAK, SoundCategory.AMBIENT, 0.7f, 0.5f);
-                    visitor.spawnParticle(Particle.FALLING_DUST, visitor.getLocation().add(0, 3, 0), 6, 3.0, 0.5, 3.0, 0.0,
+                    de.aetherion.core.api.Vfx.particle(visitor, Particle.FALLING_DUST, visitor.getLocation().add(0, 3, 0), 6, 3.0, 0.5, 3.0, 0.0,
                             Material.GRAVEL.createBlockData());
                 }
             }
@@ -493,7 +493,7 @@ public final class MineEvents implements Listener {
                 if (activeTicks % 20 == 0 && district != null) {
                     for (Player visitor : visitors) {
                         if (district.contains(visitor.getLocation())) {
-                            visitor.spawnParticle(Particle.DUST, visitor.getLocation().add(0, 1.5, 0), 4, 4.0, 1.5, 4.0, 0.0,
+                            de.aetherion.core.api.Vfx.particle(visitor, Particle.DUST, visitor.getLocation().add(0, 1.5, 0), 4, 4.0, 1.5, 4.0, 0.0,
                                     new Particle.DustOptions(Color.fromRGB(255, 200, 40), 1.2f));
                         }
                     }
@@ -502,7 +502,7 @@ public final class MineEvents implements Listener {
             case EMBER_HOUR -> {
                 if (activeTicks % 20 == 0) {
                     for (Player visitor : visitors) {
-                        visitor.spawnParticle(Particle.LAVA, visitor.getLocation().add(0, 2.5, 0), 1, 5.0, 1.0, 5.0, 0.0);
+                        de.aetherion.core.api.Vfx.particle(visitor, Particle.LAVA, visitor.getLocation().add(0, 2.5, 0), 1, 5.0, 1.0, 5.0, 0.0);
                         if (activeTicks % 100 == 0) {
                             visitor.playSound(visitor.getLocation(), Sound.BLOCK_ANVIL_LAND, SoundCategory.AMBIENT, 0.12f, 0.6f);
                         }
