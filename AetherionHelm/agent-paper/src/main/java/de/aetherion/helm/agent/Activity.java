@@ -33,8 +33,8 @@ final class Activity implements Listener {
     }
 
     static Component banScreen(ModState.Entry e) {
-        return legacy("§c§lDu bist vom Aetherion-Netzwerk gebannt\n\n§7Grund: §f" + (e.reason() == null ? "Kein Grund angegeben" : e.reason())
-                + "\n§7Dauer: §f" + ModState.until(e) + "\n\n§8Einspruch? Melde dich im Discord.");
+        return legacy("§c§lYou are banned from the Lullvane network\n\n§7Reason: §f" + (e.reason() == null ? "No reason given" : e.reason())
+                + "\n§7Duration: §f" + ModState.until(e) + "\n\n§8Appeal? Contact us on Discord.");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -52,7 +52,7 @@ final class Activity implements Listener {
     }
 
     static Component muteNotice(ModState.Entry m) {
-        return Component.text("Du bist gemutet ", NamedTextColor.RED)
+        return Component.text("You are muted ", NamedTextColor.RED)
                 .append(Component.text("(" + ModState.until(m) + ")", NamedTextColor.GRAY))
                 .append(m.reason() == null ? Component.empty() : Component.text(" · " + m.reason(), NamedTextColor.GRAY));
     }
@@ -97,14 +97,14 @@ final class Activity implements Listener {
     public void onDeath(PlayerDeathEvent e) {
         Component msg = e.deathMessage();
         JsonObject o = base("death", e.getPlayer());
-        o.addProperty("text", msg == null ? e.getPlayer().getName() + " ist gestorben" : PlainTextComponentSerializer.plainText().serialize(msg));
+        o.addProperty("text", msg == null ? e.getPlayer().getName() + " died" : PlainTextComponentSerializer.plainText().serialize(msg));
         agent.event(o);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent e) {
         JsonObject o = base("join", e.getPlayer());
-        o.addProperty("text", e.getPlayer().getName() + " ist beigetreten");
+        o.addProperty("text", e.getPlayer().getName() + " joined");
         agent.event(o);
         agent.pushPlayersSoon();
     }

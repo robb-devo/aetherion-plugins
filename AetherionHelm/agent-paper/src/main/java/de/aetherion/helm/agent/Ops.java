@@ -68,7 +68,7 @@ final class Ops {
 
     private static Player player(JsonObject args) {
         Player p = Bukkit.getPlayer(UUID.fromString(args.get("uuid").getAsString()));
-        if (p == null) throw new IllegalStateException("Spieler ist nicht (mehr) auf diesem Server");
+        if (p == null) throw new IllegalStateException("Player is no longer on this server");
         return p;
     }
 

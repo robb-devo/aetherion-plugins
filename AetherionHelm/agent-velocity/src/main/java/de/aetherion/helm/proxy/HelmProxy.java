@@ -359,7 +359,7 @@ public final class HelmProxy {
         Player p = e.getPlayer();
         joined.add(p.getUniqueId());
         JsonObject o = base("join", p);
-        o.addProperty("text", p.getUsername() + " hat das Netzwerk betreten");
+        o.addProperty("text", p.getUsername() + " joined the network");
         o.addProperty("client", p.getProtocolVersion().getMostRecentSupportedVersion());
         event(o);
         playersDirty = true;
@@ -385,7 +385,7 @@ public final class HelmProxy {
         if (!joined.remove(p.getUniqueId())) return;
         JsonObject o = base("quit", p);
         p.getCurrentServer().ifPresent(s -> o.addProperty("server", id(s.getServerInfo().getName())));
-        o.addProperty("text", p.getUsername() + " hat das Netzwerk verlassen");
+        o.addProperty("text", p.getUsername() + " left the network");
         event(o);
         playersDirty = true;
     }
@@ -404,8 +404,8 @@ public final class HelmProxy {
     }
 
     static Component banScreen(ModState.Entry e) {
-        return LEGACY.deserialize("§c§lDu bist vom Aetherion-Netzwerk gebannt\n\n§7Grund: §f" + (e.reason() == null ? "Kein Grund angegeben" : e.reason())
-                + "\n§7Dauer: §f" + ModState.until(e) + "\n\n§8Einspruch? Melde dich im Discord.");
+        return LEGACY.deserialize("§c§lYou are banned from the Lullvane network\n\n§7Reason: §f" + (e.reason() == null ? "No reason given" : e.reason())
+                + "\n§7Duration: §f" + ModState.until(e) + "\n\n§8Appeal? Contact us on Discord.");
     }
 
     // ---------------------------------------------------------------- requests
@@ -426,8 +426,8 @@ public final class HelmProxy {
                     case "send" -> send(args);
                     case "command" -> command(args);
                     case "complete" -> complete(args);
-                    case "inventory" -> throw new IllegalStateException("Das Inventar liefert der Spielserver, nicht der Proxy.");
-                    case "entities" -> throw new IllegalStateException("Auf dem Proxy gibt es keine Welten.");
+                    case "inventory" -> throw new IllegalStateException("The game server provides the inventory, not the proxy.");
+                    case "entities" -> throw new IllegalStateException("The proxy has no worlds.");
                     default -> throw new IllegalArgumentException("unknown op " + op);
                 };
                 res.addProperty("ok", true);
@@ -443,11 +443,11 @@ public final class HelmProxy {
 
     private Player player(JsonObject args) {
         return proxy.getPlayer(UUID.fromString(args.get("uuid").getAsString()))
-                .orElseThrow(() -> new IllegalStateException("Der Spieler ist nicht (mehr) online."));
+                .orElseThrow(() -> new IllegalStateException("The player is no longer online."));
     }
 
     private JsonElement kick(JsonObject args) {
-        player(args).disconnect(LEGACY.deserialize(args.has("reason") ? args.get("reason").getAsString() : "§cDu wurdest gekickt."));
+        player(args).disconnect(LEGACY.deserialize(args.has("reason") ? args.get("reason").getAsString() : "§cYou were kicked."));
         return null;
     }
 
@@ -482,15 +482,15 @@ public final class HelmProxy {
     private JsonElement send(JsonObject args) throws Exception {
         Player p = player(args);
         RegisteredServer rs = byId(args.get("server").getAsString());
-        if (rs == null) throw new IllegalStateException("Der Proxy kennt diesen Server nicht.");
+        if (rs == null) throw new IllegalStateException("The proxy does not know this server.");
         var result = p.createConnectionRequest(rs).connect().get(10, TimeUnit.SECONDS);
         JsonObject o = new JsonObject();
         o.addProperty("status", result.getStatus().name().toLowerCase());
         if (!result.isSuccessful()) {
             String why = result.getReasonComponent().map(c -> PlainTextComponentSerializer.plainText().serialize(c)).orElse(null);
             throw new IllegalStateException(switch (result.getStatus()) {
-                case ALREADY_CONNECTED -> "Der Spieler ist schon auf diesem Server.";
-                case CONNECTION_IN_PROGRESS -> "Der Spieler wechselt gerade schon den Server.";
+                case ALREADY_CONNECTED -> "The player is already on this server.";
+                case CONNECTION_IN_PROGRESS -> "The player is already switching servers.";
                 default -> "Verbinden fehlgeschlagen" + (why == null || why.isBlank() ? "." : ": " + why);
             });
         }
@@ -521,7 +521,7 @@ public final class HelmProxy {
         public void execute(Invocation inv) {
             boolean up = link != null && link.connected();
             inv.source().sendMessage(Component.text("Aetherion Helm " + VERSION + " · Gateway ", NamedTextColor.GRAY)
-                    .append(Component.text(link == null ? "nicht konfiguriert" : up ? "verbunden" : "nicht erreichbar",
+                    .append(Component.text(link == null ? "not configured" : up ? "connected" : "unreachable",
                             up ? NamedTextColor.GREEN : NamedTextColor.RED)));
         }
 
