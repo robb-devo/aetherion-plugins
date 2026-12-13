@@ -120,22 +120,6 @@ public class AetherionManager {
         return recipeBookGUI;
     }
 
-    public StorageInventory getStorageInventory() {
-        return storageInventory;
-    }
-
-    public BestiaryGUI getBestiaryGUI() {
-        return bestiaryGUI;
-    }
-
-    public CollectionGUI getCollectionGUI() {
-        return collectionGUI;
-    }
-
-    public DungeonJournalGUI getJournalGUI() {
-        return journalGUI;
-    }
-
     public void setPetMenuOpener(Consumer<Player> petMenuOpener) {
         this.petMenuOpener = petMenuOpener;
     }

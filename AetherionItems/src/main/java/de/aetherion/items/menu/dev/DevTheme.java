@@ -183,20 +183,6 @@ final class DevTheme {
         return name.toUpperCase(Locale.ROOT);
     }
 
-    /** The category hub of a category. */
-    static Page hub(Cat cat) {
-        return switch (cat) {
-            case ITEMS -> Page.CAT_ITEMS;
-            case PLAYER -> Page.CAT_PLAYER;
-            case BOSSES -> Page.CAT_BOSSES;
-            case WORLD -> Page.CAT_WORLD;
-            case SERVER -> Page.CAT_SERVER;
-            case DANGER -> Page.CAT_DANGER;
-            case KIT -> Page.CONTENT_KIT;
-            case DASH -> Page.ROOT;
-        };
-    }
-
     static List<String> controls() {
         return List.of(
                 "§8▸ §7Click §8· §fgive or open",

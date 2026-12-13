@@ -227,30 +227,6 @@ public final class PetHabitatZoneService implements Runnable, Listener {
         return true;
     }
 
-    public PetHabitatKind habitatAt(Location location) {
-        PetHabitatZone zone = zoneAt(location);
-        return zone == null ? null : zone.getHabitat();
-    }
-
-    public PetHabitatZone zoneAt(Location location) {
-        if (location == null || location.getWorld() == null) {
-            return null;
-        }
-        PetHabitatZone best = null;
-        int bestRadius = Integer.MAX_VALUE;
-        for (PetHabitatZone zone : zones.values()) {
-            if (!zone.containsHorizontal(location)) {
-                continue;
-            }
-            // Smaller disk wins on overlap — more precise paint.
-            if (zone.getRadius() < bestRadius) {
-                bestRadius = zone.getRadius();
-                best = zone;
-            }
-        }
-        return best;
-    }
-
     public java.util.Collection<PetHabitatZone> zones() {
         return List.copyOf(zones.values());
     }

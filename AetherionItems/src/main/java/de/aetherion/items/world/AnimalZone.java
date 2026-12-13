@@ -46,10 +46,6 @@ public final class AnimalZone {
         return profile;
     }
 
-    public void setProfile(String profile) {
-        this.profile = profile;
-    }
-
     public UUID getMarkerId() {
         return markerId;
     }

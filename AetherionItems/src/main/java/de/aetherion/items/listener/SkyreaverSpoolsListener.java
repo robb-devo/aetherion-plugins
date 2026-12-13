@@ -813,7 +813,6 @@ public final class SkyreaverSpoolsListener implements Listener {
         int groundTicks;
         int floatTicks;
         int stall;
-        long gasReadyAt;
         long graceUntil;
         long lastClick;
 

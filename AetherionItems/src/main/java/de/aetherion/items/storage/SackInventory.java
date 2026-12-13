@@ -136,10 +136,6 @@ public final class SackInventory {
             this.inventory = inventory;
         }
 
-        public UUID sackId() {
-            return sackId;
-        }
-
         public SackType type() {
             return type;
         }

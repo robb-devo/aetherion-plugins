@@ -294,10 +294,6 @@ public class StorageInventory {
     }
 
 
-    public boolean hasHubAccess(Player player) {
-        return player != null;
-    }
-
 
     public void grantHubAccess(Player player) {
         if (player == null) {

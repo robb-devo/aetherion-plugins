@@ -16,10 +16,6 @@ import java.util.List;
 
 public class LoadoutGUI {
 
-    /** Legacy title — menu uses {@link ManagerChrome#LOADOUTS}. */
-    public static final String LOADOUT_TITLE =
-            "Aetherion Loadouts";
-
 
     /*
      * =========================================================

@@ -176,24 +176,4 @@ public final class SkillSeals {
         }
         return paid;
     }
-
-    /** One-line pip strip for lore: claimed seals green, ready gold, locked dark. */
-    public static String pips(SkillService skills, CodexService codex, Player player, AetherSkill.Category skill) {
-        int reached = reached(skills, player, skill);
-        int claimed = claimed(skills, codex, player, skill);
-        StringBuilder out = new StringBuilder("§7Seals ");
-        String[] names = {"", "U", "R", "E", "L", "M"};
-        String[] colors = {"", "§a", "§b", "§5", "§6", "§d"};
-        for (int tier = 1; tier <= MAX_SEALS; tier++) {
-            if (tier <= claimed) {
-                out.append(colors[tier]).append("◆");
-            } else if (tier <= reached) {
-                out.append("§e§l✦§r");
-            } else {
-                out.append("§8◇");
-            }
-            out.append(tier <= reached ? colors[tier] : "§8").append(names[tier]).append(' ');
-        }
-        return out.toString().trim();
-    }
 }

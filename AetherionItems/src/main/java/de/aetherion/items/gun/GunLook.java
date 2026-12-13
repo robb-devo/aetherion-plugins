@@ -55,11 +55,6 @@ public final class GunLook {
         return stack != null && stack.getType() == MATERIAL && items != null && ID.equalsIgnoreCase(items.getItemId(stack));
     }
 
-    /** True for the gun's id (the combat system leaves it alone: it has no melee swing). */
-    public static boolean isGun(String itemId) {
-        return ID.equalsIgnoreCase(itemId);
-    }
-
     /**
      * The attack-speed modifier of a look: what must be added to the bare hand's 4 swings a second so that the swing
      * recharges in the pump's time at the hip and at once otherwise. The hidden Haste makes every swing half again

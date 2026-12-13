@@ -61,10 +61,6 @@ public final class ItemLore {
             return label;
         }
 
-        public boolean percent() {
-            return percent;
-        }
-
         public ItemCapability capability() {
             return capability;
         }

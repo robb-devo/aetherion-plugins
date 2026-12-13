@@ -468,11 +468,6 @@ public final class CodexCatalog {
                 .toList();
     }
 
-    /** True for ids that resolve but never get their own Bestiary card. */
-    public static boolean hidden(String id) {
-        return HIDDEN.contains(id);
-    }
-
     public static List<Entry> blocks(String category) {
         return BLOCKS.values().stream().filter(entry -> entry.category().equals(category)).toList();
     }
@@ -538,14 +533,6 @@ public final class CodexCatalog {
         };
     }
 
-    public static List<Entry> allMobs() {
-        return new ArrayList<>(MOBS.values());
-    }
-
-    public static List<Entry> allBlocks() {
-        return new ArrayList<>(BLOCKS.values());
-    }
-
     /** Ladder + hint for an id. Unknown ids get a sensible default from their prefix. */
     public static Info info(String id) {
         Info info = id == null ? null : INFO.get(id);
@@ -561,10 +548,6 @@ public final class CodexCatalog {
         return new Info(CodexTiers.Scale.MOB_COMMON, null);
     }
 
-    public static CodexTiers.Scale scale(String id) {
-        return info(id).scale();
-    }
-
     public static String categoryOf(String id) {
         Entry entry = BLOCKS.get(id);
         if (entry == null) {
@@ -577,11 +560,6 @@ public final class CodexCatalog {
 
     /** A boss as the Bestiary shows it. {@code templateId} is the BossEngine id kills are filed under. */
     public record Boss(String templateId, String name, Material icon, boolean dungeon) {
-
-        /** Entry id used for claims: {@code boss:<templateId>}. */
-        public String entryId() {
-            return "boss:" + templateId;
-        }
     }
 
     /** Active bosses only: the ones retired 10-28 (Sparky, Squidward, ...) are gone from BossEngine too. */

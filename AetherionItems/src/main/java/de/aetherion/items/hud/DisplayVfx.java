@@ -339,7 +339,6 @@ public final class DisplayVfx implements Vfx.Renderer {
     private static final char WAVE = '';
     private static final char BEAM = '';
     private static final char ARC = '';
-    private static final float W_ARC = 1.6f;
     /** Glyph widths in blocks at scale 1 (every glyph is 0.8 tall; width follows the image). */
     private static final float W_STREAK = 6.4f;
     private static final float W_BOLT = 6.4f;

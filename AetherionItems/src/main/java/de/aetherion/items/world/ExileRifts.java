@@ -153,14 +153,6 @@ public final class ExileRifts implements Listener, Runnable {
             return TextColor.color(rgb);
         }
 
-        public String boss() {
-            return boss;
-        }
-
-        public String where(boolean german) {
-            return german ? whereDe : whereEn;
-        }
-
         public String name(boolean german) {
             return german ? nameDe : nameEn;
         }
@@ -1002,18 +994,6 @@ public final class ExileRifts implements Listener, Runnable {
         for (District d : District.values()) {
             clear(d, circles.get(d));
         }
-    }
-
-    /** A staff look at the four circles. */
-    public List<String> status() {
-        List<String> out = new ArrayList<>();
-        long now = System.currentTimeMillis();
-        for (District d : District.values()) {
-            Circle c = circles.get(d);
-            out.add(d.name() + ": " + c.shades.size() + " shades, core in " + Math.max(0, num("core-every", 12) - c.killsSinceCore)
-                    + " kills, next rise " + Math.max(0, c.nextRise - now) / 1000L + " s" + (bossAwake(d) ? " (boss awake)" : ""));
-        }
-        return out;
     }
 
     public static ExileRifts get() {

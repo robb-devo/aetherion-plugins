@@ -1,7 +1,6 @@
 package de.aetherion.items.skill.tree;
 
 import de.aetherion.core.api.FlightLease;
-import de.aetherion.items.AetherionItems;
 import de.aetherion.items.skill.SkillService;
 
 import org.bukkit.GameMode;
@@ -295,12 +294,5 @@ public final class AirLane implements Listener {
         for (Player player : org.bukkit.Bukkit.getOnlinePlayers()) {
             revoke(player);
         }
-    }
-
-    /** For the stress bots and dev pages: is the lane live for this player now. */
-    public static boolean live(Player player) {
-        AetherionItems items = AetherionItems.getInstance();
-        return items != null && items.getSkills() != null
-                && items.getSkills().treeRank(player, TreeNode.FORAGING_DOUBLE_JUMP) > 0 && open(player);
     }
 }

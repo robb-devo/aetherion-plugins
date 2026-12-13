@@ -2,7 +2,6 @@ package de.aetherion.items.lore;
 
 import de.aetherion.items.core.ItemKeys;
 import de.aetherion.items.item.ItemPresentation;
-import de.aetherion.items.item.LoreLocale;
 import de.aetherion.items.model.Rarity;
 
 import org.bukkit.Material;
@@ -166,19 +165,6 @@ public enum StoryLore {
         return foundAt;
     }
 
-    /** Chronicle text in the requested language (English when a line has no German twin). */
-    public List<String> chronicle(boolean german) {
-        List<String> out = new ArrayList<>(chronicle.size());
-        for (String line : chronicle) {
-            out.add(LoreLocale.translateLine(line, german));
-        }
-        return out;
-    }
-
-    public String foundAt(boolean german) {
-        return LoreLocale.translateLine(foundAt, german);
-    }
-
     public boolean readable() {
         return material == Material.WRITTEN_BOOK;
     }
@@ -244,17 +230,5 @@ public enum StoryLore {
     public static ItemStack create(String id) {
         StoryLore lore = byId(id);
         return lore == null ? null : lore.create();
-    }
-
-    /** Find id carried by a stack, or null. */
-    public static String findIdOf(ItemStack stack) {
-        if (stack == null || stack.getType().isAir() || !stack.hasItemMeta()) {
-            return null;
-        }
-        return stack.getItemMeta().getPersistentDataContainer().get(FIND_ID, PersistentDataType.STRING);
-    }
-
-    public static boolean isLoreFind(ItemStack stack) {
-        return findIdOf(stack) != null;
     }
 }

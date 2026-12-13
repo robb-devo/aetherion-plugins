@@ -25,16 +25,11 @@ import org.bukkit.Sound;
 import org.bukkit.Tag;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
-import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -249,11 +244,6 @@ public final class SkillService implements StatProvider, Listener {
         return treeValue(player, node) / 100.0d;
     }
 
-    /** {@link #treeFraction(Player, TreeNode)} by stored id. */
-    public double treeFraction(Player player, String nodeId) {
-        return treeFraction(player, TreeNode.byId(nodeId));
-    }
-
     /**
      * Is a skill's tree open? Every tree is, except Dungeon before the player's first fight on a floor (the skills
      * page shows only when it opens, plan v3).
@@ -267,11 +257,6 @@ public final class SkillService implements StatProvider, Listener {
         }
         PlayerSkills skills = of(player);
         return skills.skillLevel(skill) > 1 || skills.skillXp(skill) > 0 || SkillTrees.spent(skill, skills.ranks) > 0;
-    }
-
-    /** Points the skill's level gives. */
-    public int treePoints(Player player, AetherSkill.Category skill) {
-        return SkillTrees.pointsAt(skillLevel(player, skill));
     }
 
     /** Points spent in a tree. */
@@ -907,10 +892,6 @@ public final class SkillService implements StatProvider, Listener {
         grant(player, AetherSkill.Category.FARMING, amount);
     }
 
-    public void grantFromKill(LivingEntity victim, boolean boss) {
-        grantFromKill(resolveKiller(victim), victim, boss);
-    }
-
     public void grantFromKill(Player player, LivingEntity victim, boolean boss) {
         if (!canEarnXp(player) || victim == null) {
             return;
@@ -1059,29 +1040,6 @@ public final class SkillService implements StatProvider, Listener {
                     .invoke(mobs, player, amount);
         } catch (ReflectiveOperationException ignored) {
         }
-    }
-
-    private static Player resolveKiller(LivingEntity victim) {
-        if (victim == null) {
-            return null;
-        }
-        Player killer = victim.getKiller();
-        if (killer != null) {
-            return killer;
-        }
-        EntityDamageEvent cause = victim.getLastDamageCause();
-        if (!(cause instanceof EntityDamageByEntityEvent damage)) {
-            return null;
-        }
-        Entity damager = damage.getDamager();
-        if (damager instanceof Player player) {
-            return player;
-        }
-        if (damager instanceof Projectile projectile
-                && projectile.getShooter() instanceof Player player) {
-            return player;
-        }
-        return null;
     }
 
     /**
@@ -1603,10 +1561,6 @@ public final class SkillService implements StatProvider, Listener {
         }
     }
 
-    public void reloadFromDisk() {
-        load();
-    }
-
     public void overlayPlayerFromDisk(UUID playerId) {
         if (playerId == null || !file.isFile()) {
             return;
@@ -1795,15 +1749,6 @@ public final class SkillService implements StatProvider, Listener {
             return Math.max(0, skillXp.getOrDefault(category, 0));
         }
 
-        /** Ranks per node, read-only. */
-        public Map<TreeNode, Integer> ranks() {
-            return java.util.Collections.unmodifiableMap(ranks);
-        }
-
-        long carried() {
-            return legacyPool;
-        }
-
         /** Back to a fresh start: levels, pool, trees. */
         void wipe() {
             skillLevels.clear();
@@ -1812,20 +1757,6 @@ public final class SkillService implements StatProvider, Listener {
             legacyPool = 0L;
             ranks.clear();
             resets.clear();
-        }
-
-        /** Test hook: set a level straight. */
-        void level(AetherSkill.Category category, int level) {
-            skillLevels.put(category, SkillProgression.clampLevel(level));
-        }
-
-        /** Test hook: set a rank straight. */
-        void rank(TreeNode node, int rank) {
-            if (rank <= 0) {
-                ranks.remove(node);
-            } else {
-                ranks.put(node, Math.min(TreeNode.RANKS, rank));
-            }
         }
     }
 
@@ -1852,10 +1783,5 @@ public final class SkillService implements StatProvider, Listener {
             plugin.getLogger().warning("Could not wipe skills for " + playerId + ": " + exception.getMessage());
             dirty = true;
         }
-    }
-
-    /** The main-hand item's skill for the tool rule, for callers outside the trees. */
-    public static AetherSkill.Category toolSkill(ItemStack item) {
-        return TreeHooks.toolSkill(item);
     }
 }

@@ -23,7 +23,6 @@ import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -265,16 +264,6 @@ final class CasinoProps {
         display.setInvulnerable(true);
         display.setViewRange(48f);
         display.setRotation(yaw, 0f);
-    }
-
-    static ItemStack shiny(Material material) {
-        ItemStack stack = new ItemStack(material);
-        ItemMeta meta = stack.getItemMeta();
-        if (meta != null) {
-            meta.setEnchantmentGlintOverride(true);
-            stack.setItemMeta(meta);
-        }
-        return stack;
     }
 
     // ── real light (one invisible block, never anything else) ───────────────

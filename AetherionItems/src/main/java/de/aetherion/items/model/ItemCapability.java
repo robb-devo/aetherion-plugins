@@ -33,25 +33,6 @@ public enum ItemCapability {
     FISHING_SPEED,
     FISHING_CATCH;
 
-    public boolean isPetBonusStat() {
-        return this == MINING_POWER
-                || this == FORTUNE
-                || this == DAMAGE
-                || this == DEFENSE
-                || this == HEALTH
-                || this == SPREAD
-                || this == ATTACK_SPREAD
-                || this == SPEED
-                || this == PET_CATCH_RATE
-                || this == CRIT_CHANCE
-                || this == CRIT_DAMAGE
-                || this == UNDEAD_DAMAGE
-                || this == UNDEAD_RESIST
-                || this == HARVEST_SPREAD
-                || this == FISHING_SPEED
-                || this == FISHING_CATCH;
-    }
-
     public static ItemCapability[] petBonusStats() {
         return new ItemCapability[] {
                 MINING_POWER,

@@ -62,10 +62,6 @@ public final class MillstoneCabinet implements Listener {
         Bukkit.getScheduler().runTaskTimer(plugin, MillstoneCabinet::blinkLabels, 10L, 10L);
     }
 
-    public MillstoneRitual ritual() {
-        return ritual;
-    }
-
     public static ItemStack createAnchor() {
         ItemStack item = new ItemStack(Material.GRINDSTONE);
         ItemMeta meta = item.getItemMeta();

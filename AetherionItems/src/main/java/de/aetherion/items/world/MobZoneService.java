@@ -962,10 +962,6 @@ public class MobZoneService implements Runnable {
         return count;
     }
 
-    private EntityType pickType(AnimalZone zone, World world) {
-        return pickType(zone, world, false);
-    }
-
     private EntityType pickType(AnimalZone zone, World world, boolean cryptBand) {
         Map<EntityType, Integer> mix = mixFor(zone);
         int mixTotal = 0;
@@ -1475,10 +1471,6 @@ public class MobZoneService implements Runnable {
         }
     }
 
-    private Location findSpot(AnimalZone zone, World world) {
-        return findSpot(zone, world, false);
-    }
-
     private Location findSpot(AnimalZone zone, World world, boolean preferCrypt) {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         Location center = zone.center(world);
@@ -1646,11 +1638,6 @@ public class MobZoneService implements Runnable {
         return count;
     }
 
-    /** Surface stand — open sky only. Never prefer dark caves / underhangs. */
-    private Location standOnSurface(World world, int x, int z) {
-        return standOnSurface(world, x, z, true);
-    }
-
     private Location standOnSurface(World world, int x, int z, boolean requireBrightSky) {
         int top = world.getHighestBlockYAt(x, z, org.bukkit.HeightMap.MOTION_BLOCKING_NO_LEAVES);
         if (top <= CRYPT_CEILING_Y || top > SURFACE_MAX_Y) {
@@ -1781,10 +1768,6 @@ public class MobZoneService implements Runnable {
             }
         }
         return null;
-    }
-
-    private boolean playerTooClose(World world, Location ground) {
-        return playerTooClose(world, ground, 36.0);
     }
 
     private boolean playerTooClose(World world, Location ground, double clearSq) {

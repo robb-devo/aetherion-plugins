@@ -22,13 +22,6 @@ public final class QuestProgressHook {
         }
     }
 
-    public static void noteBroken(Player player, Material material, int amount) {
-        QuestProgressAccess quests = AetherServices.quests();
-        if (quests != null) {
-            quests.noteBroken(player, material, amount);
-        }
-    }
-
     public static void noteUsed(Player player, String target) {
         QuestProgressAccess quests = AetherServices.quests();
         if (quests != null) {

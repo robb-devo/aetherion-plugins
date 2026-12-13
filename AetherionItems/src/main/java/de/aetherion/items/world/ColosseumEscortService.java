@@ -122,35 +122,6 @@ public final class ColosseumEscortService implements Listener {
         beginSpillSequence(player, bossId, false);
     }
 
-    /**
-     * Fallback if an old Quests jar still calls this.
-     */
-    public boolean startEscort(Player player, ItemStack vial) {
-        if (player == null || vial == null || !BorderlandsRiteService.isCryptSpirit(vial)) {
-            return false;
-        }
-        String bossId = BorderlandsRiteService.spiritBossId(vial);
-        if (bossId == null || bossId.isBlank()) {
-            bossId = "pathwarden";
-        }
-        ColosseumGateService gate = ColosseumGateService.get();
-        if (gate != null) {
-            gate.unlock(player);
-        }
-        if (fightRuns(bossId)) {
-            // the ring opens for the Proctor's first look, but the vial is not spent on a fight that already runs
-            if (gate != null) {
-                gate.markTaught(player);
-            }
-            say(player, "It already stands in the ring. Keep your vial and join the fight.",
-                    "Er steht schon im Ring. Behalt deine Phiole und kämpf mit.");
-            return true;
-        }
-        vial.setAmount(vial.getAmount() - 1);
-        spillAtPad(player, bossId);
-        return true;
-    }
-
     private void beginSpillSequence(Player player, String bossId, boolean fromProctorDemo) {
         World world = Bukkit.getWorld(ColosseumArena.WORLD);
         if (world == null) {

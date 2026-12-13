@@ -50,16 +50,6 @@ public abstract class CodexView implements InventoryHolder {
         player.openInventory(inventory);
     }
 
-    /** Re-draws in place when this page is still the one open, else opens it. */
-    public void refresh(Player player) {
-        if (player != null && inventory != null
-                && player.getOpenInventory().getTopInventory().getHolder() == this) {
-            render(player);
-            return;
-        }
-        open(player);
-    }
-
     @Override
     public Inventory getInventory() {
         return inventory;

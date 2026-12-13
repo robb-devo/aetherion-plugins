@@ -403,10 +403,6 @@ public final class CombatSystem {
         return items;
     }
 
-    ActiveEquipmentStats stats() {
-        return stats;
-    }
-
     HitFeedback feedback() {
         return feedback;
     }
@@ -643,10 +639,6 @@ public final class CombatSystem {
 
     static boolean german(Player player) {
         return player != null && AetherServices.german(player);
-    }
-
-    static String lower(String raw) {
-        return raw == null ? "" : raw.toLowerCase(Locale.ROOT);
     }
 
     /* =========================================================

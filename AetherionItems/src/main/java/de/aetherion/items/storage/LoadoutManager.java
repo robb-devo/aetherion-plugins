@@ -337,57 +337,12 @@ public class LoadoutManager {
      * =========================================================
      */
 
-    public void clearLoadout(
-            Player player,
-            int page,
-            int loadout
-    ) {
-
-        saveLoadout(
-                player,
-                page,
-                loadout,
-                null
-        );
-    }
-
 
     /*
      * =========================================================
      * HAS LOADOUT
      * =========================================================
      */
-
-    public boolean hasLoadout(
-            Player player,
-            int page,
-            int loadout
-    ) {
-
-        ItemStack[] armor =
-                getLoadout(
-                        player,
-                        page,
-                        loadout
-                );
-
-
-        for (
-                ItemStack item : armor
-        ) {
-
-            if (
-                    item != null
-                            && !item.getType().isAir()
-            ) {
-
-                return true;
-            }
-        }
-
-
-        return false;
-    }
 
 
     public boolean canCaptureWornSet(Player player) {
@@ -410,23 +365,6 @@ public class LoadoutManager {
         return true;
     }
 
-
-    public void markWornCaptureUsed(Player player) {
-        File file = getPlayerFile(player);
-        File parent = file.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs()) {
-            plugin.getLogger().warning("Could not create loadout directory.");
-            return;
-        }
-        YamlConfiguration config = file.exists()
-                ? YamlConfiguration.loadConfiguration(file)
-                : new YamlConfiguration();
-        if (config.getBoolean("worn-capture-used", false)) {
-            return;
-        }
-        config.set("worn-capture-used", true);
-        saveConfig(config, file);
-    }
 
 
     /** Data model of this player's file: 0/1 = the old copy model, 2 = the wardrobe (one home per piece). */

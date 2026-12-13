@@ -37,10 +37,6 @@ public final class CatcherGaffProgress {
         return isGaff(item);
     }
 
-    public static boolean hasProgress(ItemStack item) {
-        return canLevel(item) && (level(item) > 1 || xp(item) > 0);
-    }
-
     public static int maxLevel(ItemStack item) {
         return SkillToolCaps.maxLevel(itemId(item));
     }
@@ -74,13 +70,6 @@ public final class CatcherGaffProgress {
             return 0;
         }
         return xpFrom(item.getItemMeta());
-    }
-
-    public static int extraLevels(ItemMeta meta) {
-        if (meta == null) {
-            return 0;
-        }
-        return Math.max(0, levelFrom(meta, 100) - 1);
     }
 
     public static int xpForCatch(Rarity rarity) {
@@ -179,16 +168,6 @@ public final class CatcherGaffProgress {
             writeBack.accept(item);
         }
         return gained > 0 ? 1 : 0;
-    }
-
-    public static void refreshLore(ItemStack item) {
-        if (!canLevel(item) || !item.hasItemMeta()) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        int cap = maxLevel(item);
-        de.aetherion.items.item.LoreLocale.writeLore(meta, withProgress(de.aetherion.items.item.LoreLocale.canonicalLore(meta), level(item), xp(item), cap));
-        item.setItemMeta(meta);
     }
 
     public static int xpToNext(int level, int maxLevel) {

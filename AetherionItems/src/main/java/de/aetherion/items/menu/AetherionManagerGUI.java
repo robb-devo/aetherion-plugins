@@ -53,7 +53,6 @@ public class AetherionManagerGUI {
     /** Ops only, between the bottom captions. */
 
     public static final String SKILLS_QUEST_ID = "lesson_manager";
-    private static final String PETS_QUEST_ID = "pocket_zoo";
     static final String CRAFT_QUEST_ID = "a_simple_craft";
     private static final Map<UUID, BukkitTask> skillsBlinkTasks = new ConcurrentHashMap<>();
     private static final Map<UUID, BukkitTask> spawnsBlinkTasks = new ConcurrentHashMap<>();
@@ -356,16 +355,6 @@ public class AetherionManagerGUI {
         }
     }
 
-    /** True for slots the hub actually reacts to — everything else is filler glass. */
-    public static boolean isActionSlot(int slot) {
-        for (int tab : TAB_SLOTS) {
-            if (tab == slot) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static void stopSkillsBlink(Player player) {
         if (player == null) {
             return;
@@ -470,14 +459,6 @@ public class AetherionManagerGUI {
         if (task != null) {
             task.cancel();
         }
-    }
-
-    /** Cancel every hub blink for this player — call on close and on quit. */
-    public static void stopAllBlinks(Player player) {
-        stopSkillsBlink(player);
-        stopPetsBlink(player);
-        stopCraftBlink(player);
-        stopSpawnsBlink(player);
     }
 
     private void startPetsBlink(Player player) {

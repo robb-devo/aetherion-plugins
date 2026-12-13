@@ -452,10 +452,6 @@ public final class BlueprintForgeStation {
         }
     }
 
-    public void moveHammer(BlockDisplay hammer, BlockDisplay chain, Location hammerAt) {
-        moveHammer(hammer, chain, null, hammerAt);
-    }
-
     private void load() {
         File file = new File(plugin.getDataFolder(), FILE);
         if (!file.exists()) {

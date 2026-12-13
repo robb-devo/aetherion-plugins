@@ -3,8 +3,6 @@ package de.aetherion.items.api;
 import de.aetherion.core.api.HarvestAccess;
 import de.aetherion.items.listener.HarvestListener;
 
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**

@@ -92,7 +92,6 @@ public final class WildlifeLooks implements Listener {
     /** T4 Crypt (750–1000 HP, deep names). */
     public static final byte TIER_CRYPT = 3;
 
-    private static final byte STURDY = TIER_STURDY;
     private static final double STURDY_CHANCE = 0.16;
 
     /** Borderlands compressed / compacted drop chances by tier. */
@@ -220,14 +219,6 @@ public final class WildlifeLooks implements Listener {
 
     public static boolean isSturdy(Entity entity) {
         return tierOf(entity) == TIER_STURDY;
-    }
-
-    public static boolean isBrute(Entity entity) {
-        return tierOf(entity) == TIER_BRUTE;
-    }
-
-    public static boolean isCrypt(Entity entity) {
-        return tierOf(entity) == TIER_CRYPT;
     }
 
     /**
@@ -1334,16 +1325,6 @@ public final class WildlifeLooks implements Listener {
         entity.getPersistentDataContainer().set(ItemKeys.wildlifeTitle(), PersistentDataType.STRING, title);
     }
 
-    private static void bumpHealth(LivingEntity entity, double multiplier, double floor) {
-        AttributeInstance health = entity.getAttribute(Attribute.GENERIC_MAX_HEALTH);
-        if (health == null) {
-            return;
-        }
-        double next = Math.max(floor, health.getBaseValue() * multiplier);
-        health.setBaseValue(next);
-        entity.setHealth(Math.min(next, entity.getMaxHealth()));
-    }
-
     private static void setHealth(LivingEntity entity, double amount) {
         AttributeInstance health = entity.getAttribute(Attribute.GENERIC_MAX_HEALTH);
         if (health == null) {
@@ -1352,14 +1333,6 @@ public final class WildlifeLooks implements Listener {
         double next = Math.max(1.0, amount);
         health.setBaseValue(next);
         entity.setHealth(Math.min(next, entity.getMaxHealth()));
-    }
-
-    private static void bumpAttack(LivingEntity entity, double multiplier, double floor) {
-        AttributeInstance attack = entity.getAttribute(Attribute.GENERIC_ATTACK_DAMAGE);
-        if (attack == null) {
-            return;
-        }
-        attack.setBaseValue(Math.max(floor, attack.getBaseValue() * multiplier));
     }
 
     private static void setAttack(LivingEntity entity, double amount) {
@@ -1441,10 +1414,6 @@ public final class WildlifeLooks implements Listener {
             item.setItemMeta(meta);
         }
         return item;
-    }
-
-    private void scale(LivingEntity entity, double value) {
-        scaleEntity(entity, value);
     }
 
     private void rememberTitle(LivingEntity entity) {

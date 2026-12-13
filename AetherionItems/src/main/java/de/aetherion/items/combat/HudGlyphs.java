@@ -48,7 +48,6 @@ public final class HudGlyphs {
         HEART, HEART_POISON, HEART_WITHER, HEART_FROZEN, HEART_GOLD, HOURGLASS, CHECK, CROSS, SHIELD, STAR
     }
 
-    public static final int FRAME_W = 81;
     /** Fill steps 1..WELL px; the well is 7 px tall (frame rows 2..8). */
     public static final int WELL = 67;
     /** Socket interior offset inside a frame. */
@@ -225,16 +224,6 @@ public final class HudGlyphs {
                 at(x - 2);
             }
             return this;
-        }
-
-        /** One glyph from another font, coloured exactly (that font must carry the same space chars). */
-        public Pen raw(Key font, int codepoint, int advance, TextColor exact) {
-            return glyph(font, codepoint, advance, exact);
-        }
-
-        /** A glyph from another font on an anchored row, tinted like the HUD glyphs. */
-        public Pen art(Key font, int row, int codepoint, int advance, TextColor tint) {
-            return glyph(font, codepoint, advance, tint(row, tint));
         }
 
         public int x() {

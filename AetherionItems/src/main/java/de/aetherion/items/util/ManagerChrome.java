@@ -65,14 +65,6 @@ public final class ManagerChrome {
     public static final Component BESTIARY_ENTRY = overlay('');
     public static final Component ANVIL = overlay('');
 
-    /** Book pages with captions under their tiles go through {@code BookPage.title(glyph, captions)}. */
-    public static final char SHOP_GLYPH = '';
-    public static final char SHOP_BOOSTS_GLYPH = '';
-    public static final char SHOP_MATERIALS_GLYPH = '';
-    public static final char SHOP_EXCLUSIVE_GLYPH = '';
-    public static final char CODEX_GLYPH = '';
-    public static final char RECIPES_INDEX_GLYPH = '';
-
     /**
      * Every Manager page: its old glyph, rows, the journal chapter it belongs to, the way to it from that chapter's
      * spread ("Shop · Boosts": the last word is the plate, the whole way stands on the strip under the paper,

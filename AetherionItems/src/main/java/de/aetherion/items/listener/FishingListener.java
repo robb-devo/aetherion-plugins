@@ -625,7 +625,6 @@ public final class FishingListener implements Listener {
 
     private static final class Cast {
         private final UUID hookId;
-        private boolean waitInWater;
         private boolean biting;
         private int ownedWait = -1;
         private boolean lureForced;

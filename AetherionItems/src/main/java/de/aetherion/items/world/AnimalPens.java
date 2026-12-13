@@ -189,11 +189,6 @@ public final class AnimalPens implements Listener, Runnable, CommandExecutor {
         return true;
     }
 
-    /** True for animals a pen keeps (they carry the pen's id). */
-    public boolean isPenAnimal(Entity entity) {
-        return entity != null && entity.getPersistentDataContainer().has(tag, PersistentDataType.STRING);
-    }
-
     private static int parse(String raw, int fallback) {
         try {
             return Integer.parseInt(raw.trim());

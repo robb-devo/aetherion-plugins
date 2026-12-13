@@ -46,10 +46,6 @@ public final class CodexDetailGUI {
             this.back = back;
         }
 
-        public String key() {
-            return key;
-        }
-
         @Override
         protected net.kyori.adventure.text.Component chrome() {
             CodexBook.Card card = CodexBook.card(key);

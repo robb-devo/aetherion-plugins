@@ -36,7 +36,6 @@ import org.bukkit.event.entity.EntityChangeBlockEvent;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
@@ -552,46 +551,6 @@ final class TestPrototypeAbilities implements Listener {
         ));
     }
 
-    private static LivingEntity nearestCascade(Player player, Location from, Set<UUID> hit, double range) {
-        LivingEntity best = null;
-        double bestDist = range * range;
-        World world = from.getWorld();
-        if (world == null) {
-            return null;
-        }
-        for (Entity entity : world.getNearbyEntities(from, range, range, range)) {
-            if (!isCombatTarget(entity) || hit.contains(entity.getUniqueId())) {
-                continue;
-            }
-            double d = entity.getLocation().distanceSquared(from);
-            if (d < bestDist) {
-                bestDist = d;
-                best = (LivingEntity) entity;
-            }
-        }
-        return best;
-    }
-
-    private static void drawCascadeTrail(World world, Location from, Location to, int hop) {
-        Vector delta = to.toVector().subtract(from.toVector());
-        double len = delta.length();
-        if (len < 0.1) {
-            return;
-        }
-        Vector step = delta.normalize().multiply(0.55);
-        Location cursor = from.clone();
-        int steps = Math.min(40, (int) (len / 0.55));
-        Color color = hop % 2 == 0 ? Color.fromRGB(255, 170, 40) : Color.fromRGB(255, 80, 40);
-        Particle.DustOptions dust = new Particle.DustOptions(color, 1.8f);
-        for (int i = 0; i < steps; i++) {
-            cursor.add(step);
-            world.spawnParticle(Particle.DUST, cursor, 1, 0, 0, 0, 0, dust);
-            if (i % 2 == 0) {
-                world.spawnParticle(Particle.FLAME, cursor, 1, 0.02, 0.02, 0.02, 0);
-            }
-        }
-    }
-
     static boolean isCombatTarget(Entity entity) {
         if (!(entity instanceof LivingEntity) || entity instanceof Player || entity instanceof ArmorStand) {
             return false;
@@ -625,30 +584,6 @@ final class TestPrototypeAbilities implements Listener {
         return aim;
     }
 
-    private static Location rayAim(Player player, double max) {
-        World world = player.getWorld();
-        Location eye = player.getEyeLocation();
-        RayTraceResult hit = world.rayTraceBlocks(eye, eye.getDirection(), max);
-        if (hit != null && hit.getHitPosition() != null) {
-            return hit.getHitPosition().toLocation(world).add(0, 0.2, 0);
-        }
-        return eye.clone().add(eye.getDirection().normalize().multiply(max));
-    }
-
-    private static Location lerp(Location from, Location to, double t) {
-        if (from == null) {
-            return to.clone();
-        }
-        if (to == null || from.getWorld() != to.getWorld()) {
-            return from.clone();
-        }
-        return from.clone().add(
-                (to.getX() - from.getX()) * t,
-                (to.getY() - from.getY()) * t,
-                (to.getZ() - from.getZ()) * t
-        );
-    }
-
     private static Color mix(Color a, Color b, double t) {
         t = Math.max(0, Math.min(1, t));
         return Color.fromRGB(
@@ -656,53 +591,6 @@ final class TestPrototypeAbilities implements Listener {
                 (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
                 (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
         );
-    }
-
-    private static void drawBeam(World world, Location from, Location to, Color color, float size) {
-        Vector delta = to.toVector().subtract(from.toVector());
-        double len = delta.length();
-        if (len < 0.1) {
-            return;
-        }
-        Vector step = delta.normalize().multiply(0.45);
-        Location cursor = from.clone();
-        int steps = Math.min(80, (int) (len / 0.45));
-        Particle.DustOptions dust = new Particle.DustOptions(color, size);
-        for (int i = 0; i < steps; i++) {
-            cursor.add(step);
-            world.spawnParticle(Particle.DUST, cursor, 1, 0, 0, 0, 0, dust);
-            if (i % 3 == 0) {
-                world.spawnParticle(Particle.END_ROD, cursor, 1, 0.02, 0.02, 0.02, 0);
-            }
-        }
-    }
-
-    private static void drawZone(World world, Location at, Color color, boolean pulse) {
-        double r = pulse ? 2.6 : 2.2;
-        Particle.DustOptions dust = new Particle.DustOptions(color, pulse ? 1.6f : 1.1f);
-        for (int i = 0; i < 18; i++) {
-            double a = (Math.PI * 2 * i) / 18.0;
-            Location p = at.clone().add(Math.cos(a) * r, 0.05, Math.sin(a) * r);
-            world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, dust);
-        }
-    }
-
-    private static void drawTornado(World world, Location center, double radius, double angle, int tick) {
-        for (int layer = 0; layer < 5; layer++) {
-            double y = layer * 0.7;
-            double r = radius * (0.35 + layer * 0.14);
-            for (int i = 0; i < 8; i++) {
-                double a = angle + i * (Math.PI / 4) + layer * 0.4;
-                Location p = center.clone().add(Math.cos(a) * r, y, Math.sin(a) * r);
-                world.spawnParticle(Particle.CLOUD, p, 1, 0.05, 0.05, 0.05, 0.01);
-                if (i % 2 == 0) {
-                    world.spawnParticle(Particle.WHITE_SMOKE, p, 1, 0.05, 0.05, 0.05, 0.01);
-                }
-            }
-        }
-        if (tick % 5 == 0) {
-            world.spawnParticle(Particle.SWEEP_ATTACK, center.clone().add(0, 1.5, 0), 2, 0.8, 0.6, 0.8, 0);
-        }
     }
 
     private void latchAndPull(Player caster, Location focus, Set<UUID> latched, double radius, double strength) {
@@ -806,18 +694,6 @@ final class TestPrototypeAbilities implements Listener {
         debris.clear();
     }
 
-    private static void drawRing(World world, Location core, double radius, int tick) {
-        int points = 26;
-        for (int i = 0; i < points; i++) {
-            double angle = (Math.PI * 2 * i) / points + tick * 0.14;
-            Location p = core.clone().add(Math.cos(angle) * radius, Math.sin(tick * 0.08) * 0.35, Math.sin(angle) * radius);
-            world.spawnParticle(Particle.SQUID_INK, p, 1, 0, 0, 0, 0);
-            if (i % 2 == 0) {
-                world.spawnParticle(Particle.REVERSE_PORTAL, p, 1, 0, 0, 0, 0);
-            }
-        }
-    }
-
     static LivingEntity pickStormTarget(Player player, double range) {
         LivingEntity best = null;
         double bestDist = range * range;
@@ -841,17 +717,6 @@ final class TestPrototypeAbilities implements Listener {
             }
         }
         return best;
-    }
-
-    private static void strikeQuiet(World world, LivingEntity target, Player caster, double damage) {
-        Location at = target.getLocation().add(0, 0.2, 0);
-        world.strikeLightningEffect(at);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, at.clone().add(0, 1, 0), 28, 0.35, 1.1, 0.35, 0.08);
-        world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.4, 0), 1, 0, 0, 0, 0);
-        world.playSound(at, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.28f, 1.4f);
-        world.playSound(at, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.18f, 1.65f);
-        abilityDamage(target, damage, caster);
-        target.setFireTicks(0);
     }
 
     /** Marks the hit as scripted so BossEngine does not treat it as spam melee. */
@@ -942,7 +807,6 @@ final class TestPrototypeAbilities implements Listener {
 
     private static final class HorizonFx {
         private static final int INNER = 10;
-        private static final int OUTER = 18;
         private static final Color STREAM_OUT = Color.fromRGB(70, (int)20, (int)130);
         private static final Color STREAM_IN = Color.fromRGB(235, (int)200, (int)255);
         private static final Color VOID_EDGE = Color.fromRGB(35, (int)5, (int)60);
@@ -1151,10 +1015,6 @@ final class TestPrototypeAbilities implements Listener {
             for (int i = 0; i < ring.size(); ++i) {
                 HorizonFx.apply(ring.get(i), this.segment(spin + Math.PI * 2 * (double)i / (double)count, radius, length, 0.3f, thick), 5);
             }
-        }
-
-        private Location onDisk(double angle, double radius) {
-            return this.core.clone().add(this.u.clone().multiply(Math.cos(angle) * radius)).add(this.v.clone().multiply(Math.sin(angle) * radius));
         }
 
         private Transformation shellTransform(int index, float scale) {

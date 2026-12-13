@@ -12,14 +12,6 @@ public final class ScriptedHits {
         de.aetherion.core.combat.ScriptedHits.run(action);
     }
 
-    public static void begin() {
-        de.aetherion.core.combat.ScriptedHits.begin();
-    }
-
-    public static void end() {
-        de.aetherion.core.combat.ScriptedHits.end();
-    }
-
     public static boolean isActive() {
         return de.aetherion.core.combat.ScriptedHits.isActive();
     }

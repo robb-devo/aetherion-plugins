@@ -147,16 +147,6 @@ final class ScreenArt {
     }
 
     /**
-     * The place banner at {@code age} ticks: a soft dark cloud and two gilded lines grow out of the middle, the
-     * name is written between them letter by letter at twice the HUD's lettering, a gem sets itself on the lower
-     * line, the line under it follows; in its last ticks all of it fades and the lines draw back. True while
-     * something of it still moves (the caller repaints every tick then).
-     */
-    static boolean banner(HudPen pen, String title, String subtitle, int age) {
-        return banner(pen, title, subtitle, age, false);
-    }
-
-    /**
      * The banner; {@code burst} (a level up) adds the flare behind the name: a gold ring that flares out from it in
      * a few ticks and fades, then rays that stay round the name while the banner stands.
      */

@@ -78,20 +78,8 @@ public final class ProgressionService {
         return has(player, Flag.SKILLS);
     }
 
-    public boolean storage(Player player) {
-        return true;
-    }
-
     public boolean pets(Player player) {
         return has(player, Flag.PETS);
-    }
-
-    public boolean stats(Player player) {
-        return true;
-    }
-
-    public boolean loadouts(Player player) {
-        return true;
     }
 
     public boolean shop(Player player) {
@@ -152,10 +140,6 @@ public final class ProgressionService {
 
     public boolean spawns(Player player) {
         return has(player, Flag.SPAWN_UNLOCKER) || hubHasBonusSpawn(player);
-    }
-
-    public String hint(Flag flag) {
-        return hint(null, flag);
     }
 
     /**
@@ -273,10 +257,6 @@ public final class ProgressionService {
         if (dirty) {
             save();
         }
-    }
-
-    public void reloadFromDisk() {
-        load();
     }
 
     public void overlayPlayerFromDisk(UUID playerId) {

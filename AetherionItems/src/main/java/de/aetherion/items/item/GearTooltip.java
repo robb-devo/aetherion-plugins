@@ -217,35 +217,6 @@ public final class GearTooltip implements Listener {
         return LoreLayout.normalize(kept, itemId, items.getRarity(item));
     }
 
-    private static List<String> spaced(List<String> lore) {
-        List<String> out = new ArrayList<>();
-        String lastKind = "";
-        for (String line : lore) {
-            if (line == null) {
-                continue;
-            }
-            if (line.isBlank()) {
-                if (!out.isEmpty() && !out.get(out.size() - 1).isBlank()) {
-                    out.add("");
-                }
-                lastKind = "blank";
-                continue;
-            }
-            String kind = blockKind(line);
-            if (!out.isEmpty() && !lastKind.isBlank() && !lastKind.equals("blank") && !kind.equals(lastKind)) {
-                if (!out.get(out.size() - 1).isBlank()) {
-                    out.add("");
-                }
-            }
-            out.add(line);
-            lastKind = kind;
-        }
-        while (!out.isEmpty() && out.get(out.size() - 1).isBlank()) {
-            out.remove(out.size() - 1);
-        }
-        return out;
-    }
-
     private static boolean isDungeonStatPreview(String line) {
         return DungeonArmor.isStandaloneDungeonStatPreview(line);
     }
@@ -265,72 +236,6 @@ public final class GearTooltip implements Listener {
         String lower = ChatColor.stripColor(line).toLowerCase(Locale.ROOT);
         return LoreLayout.isDungeonLine(line)
                 || lower.contains("level bonus");
-    }
-
-    private static String blockKind(String line) {
-        if (isStatLine(line) && !isZeroBooster(line)) {
-            return "stat";
-        }
-        if (isAbilityLine(line)) {
-            return "ability";
-        }
-        if (isJokeLine(line) || isFlavor(line)) {
-            return "joke";
-        }
-        String plain = ChatColor.stripColor(line).toLowerCase(Locale.ROOT);
-        if (plain.startsWith("(+") && plain.endsWith(")")) {
-            return "dungeon";
-        }
-        if (plain.startsWith("dungeon:")
-                || plain.startsWith("lv ")
-                || plain.startsWith("infused:")
-                || plain.startsWith("dungeon core")
-                || plain.startsWith("dungeonized")
-                || plain.contains("level bonus")
-                || plain.contains("rarity bonus")
-                || plain.contains("level cap")
-                || plain.contains("dungeon-bound")
-                || (plain.contains("anvil +") && plain.contains("core"))) {
-            return "dungeon";
-        }
-        if (plain.contains("hold shift") || plain.contains("sneak")) {
-            return "hint";
-        }
-        if (plain.contains("booster") || isZeroBooster(line)) {
-            return "booster";
-        }
-        return "other";
-    }
-
-    private static boolean isStatLine(String line) {
-        String plain = ChatColor.stripColor(line).toLowerCase(Locale.ROOT);
-        return plain.contains("damage:")
-                || plain.contains("tempo:")
-                || plain.contains("defense:")
-                || plain.contains("health:")
-                || plain.contains("spread:")
-                || plain.contains("fortune:")
-                || plain.contains("mining power:")
-                || plain.contains("crit chance:")
-                || plain.contains("crit damage:")
-                || plain.contains("undead")
-                || plain.contains("harvest:")
-                || plain.contains("fish speed:")
-                || plain.contains("fish catch:")
-                || plain.contains("catch rate:")
-                || plain.contains("fire rate:")
-                || plain.contains("draw:")
-                || (plain.contains("speed:") && !plain.contains("glowstone") && !plain.contains("fish"));
-    }
-
-    private static boolean isAbilityLine(String line) {
-        String plain = ChatColor.stripColor(line).toLowerCase(Locale.ROOT);
-        return plain.contains("right-click")
-                || plain.contains("hold right")
-                || plain.startsWith("forward.")
-                || plain.contains("no arrows required")
-                || plain.contains("warp step")
-                || plain.contains("blink");
     }
 
     private static boolean isZeroBooster(String line) {
@@ -357,35 +262,6 @@ public final class GearTooltip implements Listener {
                 || plain.endsWith(": +0%")
                 || plain.equals("special boosters:")
                 || (plain.startsWith("total:") && (plain.endsWith("/0") || plain.contains(" 0/")));
-    }
-
-    private static boolean isJokeLine(String line) {
-        if (line == null || isAbilityLine(line) || isStatLine(line) || isHintLine(line) || isDungeonStatPreview(line)) {
-            return false;
-        }
-        String plain = ChatColor.stripColor(line).trim();
-        if (plain.length() < 8 || plain.contains(":")) {
-            return false;
-        }
-        String lower = plain.toLowerCase(Locale.ROOT);
-        if (lower.startsWith("dungeon")
-                || lower.startsWith("infused")
-                || lower.startsWith("lv ")
-                || lower.contains("level bonus")
-                || lower.contains("anvil +")
-                || lower.startsWith("dungeonized")) {
-            return false;
-        }
-        String raw = line.trim();
-        return raw.startsWith("§7") || raw.startsWith("§5") || raw.startsWith("§d") || raw.startsWith("§6") || raw.startsWith("§8");
-    }
-
-    private static boolean isFlavor(String line) {
-        if (line == null || !line.trim().startsWith("§7")) {
-            return false;
-        }
-        String plain = ChatColor.stripColor(line).trim();
-        return plain.length() >= 12 && !plain.contains(":");
     }
 
     private static void store(ItemMeta meta, List<String> lore) {

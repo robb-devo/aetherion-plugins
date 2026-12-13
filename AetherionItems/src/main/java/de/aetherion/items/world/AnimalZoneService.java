@@ -246,25 +246,6 @@ public class AnimalZoneService implements Runnable {
         }
     }
 
-    private EntityType pickType(AnimalZone zone, World world) {
-        List<EntityType> open = new ArrayList<>();
-        for (Map.Entry<EntityType, Integer> entry : MIX.entrySet()) {
-            int have = 0;
-            for (LivingEntity entity : tagged(zone, world)) {
-                if (entity.getType() == entry.getKey()) {
-                    have++;
-                }
-            }
-            if (have < entry.getValue()) {
-                open.add(entry.getKey());
-            }
-        }
-        if (open.isEmpty()) {
-            return null;
-        }
-        return open.get(ThreadLocalRandom.current().nextInt(open.size()));
-    }
-
     private int count(AnimalZone zone, World world) {
         return tagged(zone, world).size();
     }
