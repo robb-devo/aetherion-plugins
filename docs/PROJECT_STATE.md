@@ -5826,3 +5826,27 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
   `aether_veins` (mmo-c) stay on disk, no Multiverse or bukkit.yml entry loads them. Deleting them or switching mmo-m
   off is Robb's call. Rollback only on Robb's word: `staging/jawout/rollback.sh --server <alias> | --all` (backup
   `backups/jawout`, 65 MB). Not seen in-game.
+- **#448 + #449, the dead content (Robb 2026-12-13: "wir brauchen und wollen keinen alten Müll"; only Samurai and
+  Gnomon stay as test bosses).** #448: The Hush (module, `/hush`), the Bloodstone arena (`/bloodstonearena`, hub spawn
+  id `bloodstone`), the effects and Codex rows of the eight bosses without a template since 10-28 and the seven quest
+  NPCs that only pointed at them, `ShabbyMinePrep` (`/hubadmin shabbymine`), Pit aliases `lobby`/`spawn`, Deep Forge
+  in the Mining Isle spawn text. #449: AetherionStressBots (module, Core `TestBots*` API, dev menu pages). Audit doc
+  parts 8 and 9.
+- **LIVE 2026-12-13, round `deadcontent` 15:51-15:57 CET (#448, main `669fba36`) and round `stressbotsout`
+  16:01-16:08 CET (#449, main `108b942c`), all seven OK** (only the known Essentials line). Round 1's jars still
+  carried stale resources (`hush.yml`, Jawcamp skins) from an unclean `target/`; round 2's are a clean build: build
+  deploy jars with `mvn clean install`. While each backend was down, the round's `clean.py` patched the live YAMLs
+  (Mining `titan`, `amethyst-mine`, `veins`, `mine` (world aether_veins), `crystal-finds.veins-multiplier`, district
+  `deep_forge`; Hub `aether-paste.amethyst`, `spawns.bloodstone`; the FancyNpcs NPC in the missing world
+  `aether_farm_island` on mmo-r) and deleted `hush.yml`, `bosses/the_hush.yml`, `bloodstone-arena.yml`; copies in
+  `backups/deadcontent/<alias>/files`. Rollback only on Robb's word: `staging/<round>/rollback.sh`.
+- **Host sweep 2026-12-13 (no restart):** ~30 GB of junk deleted: heap dumps on mmo-r (12 GB), deploy staging and
+  backups older than 12-10, Crafty remains (archive, backups, crafty-4 copies of live servers, marker files, token,
+  installer; the three Theo servers in crafty-4 stay), 154 jar backups and data folders of plugins that do not run
+  there, 28 old world copies (`aether_veins`, `swallowed_isles`, `jawcamp` included), ~1,580 WorldGuard/FAWE folders
+  of worlds that no longer exist, Mining `veins.yml`/`npcs.yml`/`titan.yml`/dig snapshot, the warps `ashenvoid` and
+  `bloodstone` on mmo-r, the Multiverse entry `world_fathers_trees` on mmo-d, bukkit.yml world entries without a
+  world, the StressBots runner and services, the test-server copies (tut-stage, isle-stage, hud-stage, hub5,
+  hubtest4, playtest proxy; also out of the Bridge's server list), the website work folders on the host, the old
+  Lullveins world on mmo-r, parked DiscordSRV on hub and mmo-d. Kept: `aetherion-control` (lullvane.com `/api/web`
+  still runs on it) and the folder name `crafty/servers` (Core reads that layout).
