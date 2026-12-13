@@ -6,11 +6,9 @@ import de.aetherion.mining.MiningListener;
 import de.aetherion.mining.MiningRespawnTimes;
 import de.aetherion.mining.isle.MineIsle;
 import de.aetherion.mining.isle.MineWorld;
-import de.aetherion.mining.veins.VeinsNpcs;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -20,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Core {@link MiningAccess}: The Veins bridge (unchanged) plus the Mining Eldervale hooks the Items
+ * Core {@link MiningAccess}: ore seal/regen plus the Mining Eldervale hooks the Items
  * harvest listener and the DEV "Mining Island" hub call. Every isle call is a no-op while the isle
  * router is missing (disabled in config, or still starting).
  */
@@ -29,38 +27,6 @@ public final class MiningAccessImpl implements MiningAccess {
     private MineIsle isle() {
         AetherionMining plugin = AetherionMining.getInstance();
         return plugin == null ? null : plugin.getIsle();
-    }
-
-    @Override
-    public ItemStack veinsForemanAnchor() {
-        return VeinsNpcs.anchor();
-    }
-
-    @Override
-    public String veinsWorldName() {
-        AetherionMining plugin = AetherionMining.getInstance();
-        if (plugin == null) {
-            return "aether_veins";
-        }
-        return plugin.getConfig().getString("veins.world", "aether_veins");
-    }
-
-    @Override
-    public boolean isVeinsWorld(World world) {
-        if (world == null) {
-            return false;
-        }
-        String name = veinsWorldName();
-        return name != null && world.getName().equalsIgnoreCase(name);
-    }
-
-    @Override
-    public boolean enterAmethystMine(Player player) {
-        AetherionMining plugin = AetherionMining.getInstance();
-        if (plugin == null || plugin.getVeins() == null || player == null) {
-            return false;
-        }
-        return plugin.getVeins().enter(player);
     }
 
     @Override

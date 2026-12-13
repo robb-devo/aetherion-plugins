@@ -3,8 +3,7 @@ package de.aetherion.mining.isle;
 import java.util.Locale;
 
 /**
- * Crystal Find grades. Heartstones only grow in The Veins — the endgame annex has the one thing
- * the island can't give you.
+ * Crystal Find grades. Heartstones only grow in the Undercroft.
  */
 public enum Grade {
 
@@ -39,7 +38,7 @@ public enum Grade {
         return color + display;
     }
 
-    /** Island roll weight (Heartstone is Veins-only and rolled separately). */
+    /** Island roll weight (Heartstone is Undercroft-only and rolled separately). */
     public double weight() {
         return weight;
     }

@@ -278,21 +278,13 @@ public class EmeraldSpreadListener implements Listener {
                         getBaseRespawnTime(
                                 sourceMaterial
                         );
-                boolean openMine = HarvestRules.openMine(target.getWorld());
-                if (!openMine && baseRespawnSeconds < 0) {
+                if (baseRespawnSeconds < 0) {
                     continue;
                 }
 
-                if (openMine) {
-                    target.setType(Material.AIR, false);
-                    if (player.isOnline()) {
-                        player.sendBlockChange(target.getLocation(), Material.AIR.createBlockData());
-                    }
-                } else {
-                    target.setType(Material.BEDROCK, false);
-                    if (player.isOnline()) {
-                        player.sendBlockChange(target.getLocation(), Material.BEDROCK.createBlockData());
-                    }
+                target.setType(Material.BEDROCK, false);
+                if (player.isOnline()) {
+                    player.sendBlockChange(target.getLocation(), Material.BEDROCK.createBlockData());
                 }
 
                 for (ItemStack drop : drops) {
@@ -325,10 +317,6 @@ public class EmeraldSpreadListener implements Listener {
                     InventoryDrops.give(player, drop);
                 }
 
-
-                if (openMine) {
-                    continue;
-                }
 
                 long spreadRespawnSeconds =
                         Math.round(

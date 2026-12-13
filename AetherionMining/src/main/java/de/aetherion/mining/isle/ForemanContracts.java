@@ -18,8 +18,8 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Foreman Contracts at the Contract Office — three rotating jobs per miner, paid well above
  * trader value plus Mining XP. Two kinds are hand-ins (raw ore, compressed ore, a specimen);
- * two are <b>shifts</b> that fill while you work: a Deep shift (mine below the Deep Works line on
- * the isle) and a Veins shift (mine in The Veins — the annex pays the island's bills).
+ * the other is a <b>shift</b> that fills while you work: a Deep shift (mine below the Deep Works line on
+ * the isle).
  * A finished slot restocks after a short break; the board rerolls free every half hour.
  * Contract Pay (Mining tree) raises the coin payout.
  */
@@ -29,11 +29,10 @@ public final class ForemanContracts {
         RAW,
         COMPRESSED,
         SPECIMEN,
-        DEEP,
-        VEINS;
+        DEEP;
 
         boolean shift() {
-            return this == DEEP || this == VEINS;
+            return this == DEEP;
         }
     }
 
@@ -45,7 +44,6 @@ public final class ForemanContracts {
                 case COMPRESSED -> amount + " Compressed " + ore.display();
                 case SPECIMEN -> "1 " + ore.crystalName() + " §8(any grade)";
                 case DEEP -> "Mine " + amount + " " + ore.display() + " below the Deep Works line";
-                case VEINS -> "Mine " + amount + " ore in The Veins";
             };
         }
 
@@ -53,7 +51,6 @@ public final class ForemanContracts {
             return switch (form) {
                 case SPECIMEN -> ore.showcase();
                 case DEEP -> Material.LANTERN;
-                case VEINS -> Material.CHAIN;
                 default -> ore.resource();
             };
         }
@@ -76,10 +73,10 @@ public final class ForemanContracts {
             try {
                 form = Form.valueOf(section.getString("form", "RAW").toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException ignored) {
-                return null;
+                return null; // also an old VEINS shift (that form is gone): the slot restocks with a job that can be done
             }
-            if (ore == null || form == Form.VEINS || ore == IsleOre.AMETHYST) {
-                return null; // Amethyst Mine leftovers: the slot restocks with a job that can be done
+            if (ore == null || ore == IsleOre.AMETHYST) {
+                return null; // old amethyst jobs: the slot restocks with a job that can be done
             }
             return new Contract(ore, form, Math.max(1, section.getInt("amount", 1)), Math.max(0L, section.getLong("coins")),
                     Math.max(0, section.getInt("xp")), section.getString("client", "The Foreman"));
@@ -274,7 +271,6 @@ public final class ForemanContracts {
             case SPECIMEN -> MineLesson.t(player, "Bring me 1 " + contract.ore().crystalName(), "Bring mir 1 " + contract.ore().crystalName());
             case DEEP -> MineLesson.t(player, "Mine " + n + " " + ore + " from the Deep Works down",
                     "Bau " + n + " " + ore + " ab den Deep Works abwärts ab");
-            case VEINS -> contract.want();
         };
     }
 
@@ -349,7 +345,7 @@ public final class ForemanContracts {
     }
 
     /** A block was mined somewhere — shifts count it. */
-    void onMined(Player player, IsleOre ore, boolean veins, MineDistricts.Band band) {
+    void onMined(Player player, IsleOre ore, MineDistricts.Band band) {
         if (ore == null || ore == IsleOre.STONE) {
             return;
         }
@@ -359,9 +355,7 @@ public final class ForemanContracts {
             if (contract == null || !contract.form().shift() || profile.progress[slot] >= contract.amount()) {
                 continue;
             }
-            boolean counts = contract.form() == Form.VEINS
-                    ? veins
-                    : !veins && band.deep() && contract.ore() == ore;
+            boolean counts = band.deep() && contract.ore() == ore;
             if (!counts) {
                 continue;
             }
@@ -549,7 +543,6 @@ public final class ForemanContracts {
         if (roll < 0.10d && level >= 15) {
             form = Form.SPECIMEN;
         } else if (roll < 0.40d) {
-            // no Veins shifts: the Amethyst Mine is gone (Robb 2026-12-04)
             form = Form.DEEP;
         } else if (roll < 0.63d && compressedId(ore) != null) {
             form = Form.COMPRESSED;
@@ -581,11 +574,6 @@ public final class ForemanContracts {
                 int amount = Math.max(ore.rare() ? 8 : 40, (int) Math.round(base * scale / 5.0d) * 5);
                 long coins = Math.round(amount * Math.max(2L, unit) * (2.8d + rng.nextDouble() * 0.6d));
                 yield new Contract(ore, form, amount, coins, amount * 2, client);
-            }
-            case VEINS -> {
-                int amount = Math.max(80, (int) Math.round((100 + rng.nextInt(151)) * scale / 10.0d) * 10);
-                long coins = Math.round(amount * (6.0d + rng.nextDouble() * 2.0d));
-                yield new Contract(ore, form, amount, coins, amount * 2, "The Veins Foreman");
             }
         };
     }

@@ -5,7 +5,7 @@ import java.util.UUID;
 /**
  * Per-player state a gameplay plugin keeps in its own files (outside the Items files the transfer already knows),
  * carried with the character between backends (transfer v6). Mining's isle profile is the first one: mastery,
- * ledger, forge rep and the Amethyst Mine tallies must follow the player onto the mine server and back.
+ * ledger and forge rep must follow the player from backend to backend.
  *
  * <p>A backend that does not run the plugin carries the text along untouched, so a detour (mine server → isles →
  * main world) loses nothing.

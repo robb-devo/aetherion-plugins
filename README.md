@@ -24,7 +24,7 @@ Root reactor (`pom.xml`, 17 modules, one Paper plugin each):
 | [AetherionDungeons](AetherionDungeons/) | Dungeon gate (mmo-r) + instances (mmo-d) |
 | [AetherionPit](AetherionPit/) | Hub safe zone + Pit PvP |
 | [AetherionGuilds](AetherionGuilds/) | Guilds, private / guild islands, quarry minions |
-| [AetherionMining](AetherionMining/) | Mining isle / veins |
+| [AetherionMining](AetherionMining/) | Mining isle / Lullveins |
 | [AetherionFarming](AetherionFarming/) | Farming isle |
 | [AetherionForaging](AetherionForaging/) | Foraging isle / groves |
 | [AetherionFishing](AetherionFishing/) | Fishing isle |
@@ -56,7 +56,7 @@ backend mmo-m):
 | **mmo-d** | Dungeons ONLY (dungeon hub + instances). |
 | **mmo-c** | Exile (`aetherion_exile`) — story / ferry. Gameplay stack minus Dungeons. |
 | **mmo-i** | Private + guild islands ONLY (AetherionGuilds runs here, nowhere else). |
-| **mmo-m** | Titan mine test server (`jawcamp`). |
+| **mmo-m** | Mine server; hosts no place since the 2026-12 cleanup (Mining sends whoever lands there on to the main world). |
 
 Players move between them with their whole character (transfer v6: AetherionDungeons on mmo-r / mmo-d, Core's
 `CharacterHost` on mmo-c / mmo-i) and the command they typed finishes on arrival (`/island` on mmo-r lands on your

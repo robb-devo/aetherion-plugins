@@ -1,7 +1,5 @@
 package de.aetherion.mining;
 
-import de.aetherion.mining.veins.VeinsWorld;
-
 import com.sk89q.worldguard.bukkit.event.block.BreakBlockEvent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -31,10 +29,6 @@ public class MiningListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onWorldGuardBreak(BreakBlockEvent event) {
-        if (veinsEvent(event)) {
-            event.setResult(ALLOW);
-            return;
-        }
         if (allowsMining(event.getCause().getFirstBlock())) {
             event.setResult(ALLOW);
             return;
@@ -68,7 +62,7 @@ public class MiningListener implements Listener {
             return;
         }
         // Personal/guild islands: normal break, no seal-regen.
-        if (isBuildWorld(block) || isDungeon(block) || veins(block) || !allowsMining(block)) {
+        if (isBuildWorld(block) || isDungeon(block) || !allowsMining(block)) {
             return;
         }
         event.setCancelled(false);
@@ -84,7 +78,7 @@ public class MiningListener implements Listener {
         if (!MiningBlocks.allows(block)) {
             return;
         }
-        if (veins(block) || block.hasMetadata("aetherion_spread_break")) {
+        if (block.hasMetadata("aetherion_spread_break")) {
             return;
         }
         // Seal cancels the break for regen — notify quests explicitly so First Shift still counts.
@@ -160,28 +154,6 @@ public class MiningListener implements Listener {
         if (player != null && lull != null) {
             lull.siphoned(player, block, original.getMaterial());
         }
-    }
-
-    private static boolean veinsEvent(BreakBlockEvent event) {
-        if (veins(event.getCause().getFirstBlock())) {
-            return true;
-        }
-        for (Block block : event.getBlocks()) {
-            if (veins(block)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static boolean veins(Block block) {
-        if (block == null) {
-            return false;
-        }
-        AetherionMining plugin = AetherionMining.getInstance();
-        VeinsWorld veins = plugin == null ? null : plugin.getVeins();
-        return veins != null && veins.isVeins(block.getWorld())
-                || de.aetherion.mining.titan.TitanWorld.isTitanWorld(block.getWorld());
     }
 
     private static boolean allowsMining(Block block) {

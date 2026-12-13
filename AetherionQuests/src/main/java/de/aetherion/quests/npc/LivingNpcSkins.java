@@ -47,7 +47,7 @@ public final class LivingNpcSkins {
             "egon", "lumberjack", "quartermaster", "craftsman", "foreman", "booster_tutor", "ledger",
             "farmer", "lark", "fisher", "fishmonger", "vex", "ash_scout", "rite_keeper", "arena_proctor",
             "farm_isle_guide", "surveyor", "vince", "bar_whisper", "eldervale_welcome", "eldervale_upgrade",
-            "merchant", "isle_clerk", "forage_pad_guide", "liquidator", "amethyst_mines_guide", "canopy_clerk", "root_cellar",
+            "merchant", "isle_clerk", "forage_pad_guide", "liquidator", "canopy_clerk", "root_cellar",
             // Items service desks (were villagers)
             "trader", "gear_trader", "fence", "bazaar", "auction_house",
             // Corin, the isle hand of the private islands (AetherionGuilds puts him up)

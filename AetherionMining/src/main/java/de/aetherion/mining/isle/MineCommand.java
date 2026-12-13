@@ -127,7 +127,7 @@ public final class MineCommand implements TabExecutor {
         if (args.length == 2 && args[0].equalsIgnoreCase("dev") && admin(sender)) {
             for (String option : List.of("event:rich", "event:ember", "event:tremor", "event:troll", "event:stop", "rhythm:max",
                     "find:diamond:perfect", "find:amethyst:heartstone", "critter:stonejaw", "critter:cinder_mite",
-                    "critter:gloam_moth", "critter:shardling", "hazard:cavein", "forge:rep:1000", "forge:max", "forge:reset",
+                    "critter:gloam_moth", "hazard:cavein", "forge:rep:1000", "forge:max", "forge:reset",
                     "forge:tool:flare", "forge:burst", "mastery:4", "cabinet:fill", "contracts:reset", "contracts:fill",
                     "districts:all", "depth:all", "streak:1", "npc:preset-all", "props:rebuild", "prop:records", "prop:deep_forge", "prop:forge_house",
                     "landing:set", "scene:status", "scene:reload", "scene:kip:here", "scene:bors:here", "scene:edda:here",

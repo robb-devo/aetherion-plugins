@@ -2112,13 +2112,6 @@ public class DialogManager implements Listener {
             return new String[] {"Auction House. Gear and tools, buyout only."};
         }
 
-        if (dialogId.equalsIgnoreCase("amethyst_mines_guide_intro")) {
-            return new String[] {
-                    "Crystal Guide. The Amethyst Mine is through me — geodes, Resonance, Heartstones.",
-                    "Ready? I'll drop you at the violet hub. /amethyst works the same."
-            };
-        }
-
 
 
         /*

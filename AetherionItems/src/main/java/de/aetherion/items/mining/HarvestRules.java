@@ -1,11 +1,8 @@
 package de.aetherion.items.mining;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.World;
-import org.bukkit.plugin.Plugin;
-import org.bukkit.plugin.java.JavaPlugin;
 
 public final class HarvestRules {
 
@@ -27,22 +24,6 @@ public final class HarvestRules {
                 || name.startsWith("aether_guild")
                 || name.equals("aether_test") || name.startsWith("aether_test_")
                 || name.equals("isles_lobby");
-    }
-
-    public static boolean openMine(World world) {
-        if (world == null) {
-            return false;
-        }
-        de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
-        if (mining != null) {
-            return mining.isVeinsWorld(world);
-        }
-        Plugin plugin = Bukkit.getPluginManager().getPlugin("AetherionMining");
-        if (plugin instanceof JavaPlugin javaPlugin && plugin.isEnabled()) {
-            String name = javaPlugin.getConfig().getString("veins.world", "aether_veins");
-            return world.getName().equalsIgnoreCase(name);
-        }
-        return "aether_veins".equalsIgnoreCase(world.getName());
     }
 
     public static boolean tracked(Material material) {

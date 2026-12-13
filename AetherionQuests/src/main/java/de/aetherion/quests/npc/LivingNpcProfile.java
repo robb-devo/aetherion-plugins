@@ -247,6 +247,7 @@ public final class LivingNpcProfile {
         put(p("auction_house", "Auction House", NamedTextColor.YELLOW, "§e")
                 .hand(Material.GOLDEN_HELMET).leather(Color.fromRGB(110, 34, 44)).chest().legs().boots()
                 .skinFile("scholar.png"));
+        // retired (RetiredNpcs): the profile stays so the start-up sweep still takes away a living body
         put(p("amethyst_mines_guide", "Amethyst Mines", NamedTextColor.LIGHT_PURPLE, "§d")
                 .hand(Material.AMETHYST_CLUSTER).leather(Color.fromRGB(90, 40, 140))
                 .fullLeather().slim().skinFile("mystic.png"));

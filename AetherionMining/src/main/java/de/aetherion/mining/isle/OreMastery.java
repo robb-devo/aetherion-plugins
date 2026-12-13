@@ -17,8 +17,8 @@ import java.time.Duration;
  * <b>ore-specific Mining Power</b> — it only ever helps the ore you've already mastered, so it
  * speeds you up without opening a gate early.
  *
- * <p>Mining Eldervale and The Veins both count double, so the island and its deep annex are
- * where mastery actually moves. Rarer families need far fewer breaks per tier.
+ * <p>Mining Eldervale counts double, so the island is where mastery actually moves. Rarer families
+ * need far fewer breaks per tier.
  */
 public final class OreMastery {
 

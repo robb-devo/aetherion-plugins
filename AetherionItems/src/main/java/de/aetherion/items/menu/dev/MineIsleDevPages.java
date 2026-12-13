@@ -81,7 +81,7 @@ final class MineIsleDevPages {
         inventory.setItem(12, button(Material.VILLAGER_SPAWN_EGG, "§dNPC Cast", "page:MINE_ISLE_NPCS",
                 "§7Old Wick · Otto · Nan · Ilse ·", "§7Brann · Hollis. Presets from the schem."));
         inventory.setItem(13, button(Material.BELL, "§eEvents · Critters · Hazards", "page:MINE_ISLE_EVENTS",
-                "§7Rich Vein · Ember Hour · Tremor · Troll Run ·", "§7Stonejaw · Shardlings · cave-ins · finds."));
+                "§7Rich Vein · Ember Hour · Tremor · Troll Run ·", "§7Stonejaw · cave-ins · finds."));
         inventory.setItem(14, button(Material.EXPERIENCE_BOTTLE, "§aProgress", "page:MINE_ISLE_PROGRESS",
                 "§7Rations · tools · mastery · cabinet ·", "§7forge · places · your profile."));
         inventory.setItem(15, button(Material.LODESTONE, "§6Set Landing Here", PREFIX + "landing:set",
@@ -184,7 +184,6 @@ final class MineIsleDevPages {
                 "§7Ore guardian: slams, 16 hits, drops a geode."));
         inventory.setItem(20, button(Material.MAGMA_BLOCK, "§6Spawn Cinder Mite", PREFIX + "critter:cinder_mite"));
         inventory.setItem(21, button(Material.GLOW_BERRIES, "§bSpawn Gloam Moth", PREFIX + "critter:gloam_moth"));
-        inventory.setItem(22, button(Material.AMETHYST_CLUSTER, "§dSpawn Shardling", PREFIX + "critter:shardling"));
         inventory.setItem(23, button(Material.BLAST_FURNACE, "§6Forge Roar", PREFIX + "forge:burst",
                 "§7Brann's hearth roars for ten seconds."));
         inventory.setItem(24, button(Material.MOSSY_COBBLESTONE, "§2Spawn Ore Troll", "spawn:ore-troll",
@@ -196,13 +195,12 @@ final class MineIsleDevPages {
         inventory.setItem(29, button(Material.EMERALD, "§aFind: Flawless Verdant Eye", PREFIX + "find:emerald:flawless"));
         inventory.setItem(30, button(Material.GOLD_INGOT, "§eFind: Rough Sun Nugget", PREFIX + "find:gold:rough"));
         inventory.setItem(31, button(Material.AMETHYST_SHARD, "§6Find: Heartstone Violet Crown", PREFIX + "find:amethyst:heartstone",
-                "§7The Amethyst Mine-only grade."));
+                "§7The Undercroft-only grade."));
         inventory.setItem(34, button(Material.PAPER, "§7How to test", "noop",
                 "§71. Rhythm → Chorus, mine an ore family 8×.",
                 "§72. Seam Burst below the Deep Works line",
                 "§7   can wake a Stonejaw (12%).",
-                "§73. Hammer one spot deep → cave-in.",
-                "§74. /amethyst, break crystal → Resonance."));
+                "§73. Hammer one spot deep → cave-in."));
     }
 
     private void drawProgress(Inventory inventory) {

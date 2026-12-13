@@ -50,7 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * (shorter Seam Chain) and Heat Ward (hazards).
  *
  * <p>Every mark is paid in compressed ore, coins and, higher up, specimens. The top Assay Plate
- * wants a Heartstone, which only grows in the Amethyst Mine. There is no second currency.
+ * wants a Heartstone, which only grows in the Undercroft. There is no second currency.
  * <b>Forge Reputation</b> is earned by forging here, by blueprint upgrades at his anvil, by contracts
  * and by Stonejaw jaws. It gates the higher tiers.
  *
@@ -111,7 +111,7 @@ public final class ForgeWorks implements Listener {
         ASSAY_PLATE("Assay Plate", Material.GOLD_INGOT, "§6", "ore Fortune on the Mining Isle", 5),
         LAMP_CORE("Lamp Core", Material.REDSTONE_LAMP, "§c", "Crystal Find chance", 3),
         SEAM_HOOK("Seam Hook", Material.CHAIN, "§a", "shorter Seam Chain (bursts sooner)", 3),
-        HEAT_WARD("Heat Ward", Material.MAGMA_CREAM, "§e", "less hazard damage: heat, cave-ins, Shardling zaps", 3);
+        HEAT_WARD("Heat Ward", Material.MAGMA_CREAM, "§e", "less hazard damage: heat, cave-ins", 3);
 
         final String display;
         final Material icon;
@@ -744,9 +744,8 @@ public final class ForgeWorks implements Listener {
 
     private boolean flare(Player player) {
         Location center = player.getLocation();
-        boolean veins = isle.plugin().getVeins() != null && isle.plugin().getVeins().isVeins(center.getWorld());
         boolean lull = isle.plugin().getLullveins() != null && isle.plugin().getLullveins().isLull(center.getWorld());
-        if (!veins && !lull && !MineWorld.onIsle(isle.plugin(), center)) {
+        if (!lull && !MineWorld.onIsle(isle.plugin(), center)) {
             MineText.bar(player, "§7The flare fizzles. §8Only works on the Mining Isle and in the Lullveins.");
             return false;
         }
@@ -769,7 +768,7 @@ public final class ForgeWorks implements Listener {
                     Block block = world.getBlockAt(center.getBlockX() + dx, center.getBlockY() + dy, center.getBlockZ() + dz);
                     IsleOre ore = IsleOre.fromBlock(block.getType());
                     if (ore == null) {
-                        ore = AmethystMine.oreOf(block.getType());
+                        ore = IsleOre.oreOf(block.getType());
                     }
                     if (ore == null || ore == IsleOre.STONE) {
                         continue;

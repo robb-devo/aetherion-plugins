@@ -186,4 +186,16 @@ public enum IsleOre {
     public static IsleOre[] crystals() {
         return java.util.Arrays.stream(values()).filter(IsleOre::hasCrystal).toArray(IsleOre[]::new);
     }
+
+    private static final Set<Material> CRYSTAL = EnumSet.of(Material.AMETHYST_BLOCK, Material.BUDDING_AMETHYST,
+            Material.AMETHYST_CLUSTER, Material.LARGE_AMETHYST_BUD, Material.MEDIUM_AMETHYST_BUD, Material.SMALL_AMETHYST_BUD);
+
+    static boolean counts(Material material) {
+        return material != null && CRYSTAL.contains(material);
+    }
+
+    /** Amethyst family for crystal blocks the ore enum doesn't list (blocks, buds). */
+    static IsleOre oreOf(Material material) {
+        return counts(material) ? IsleOre.AMETHYST : null;
+    }
 }

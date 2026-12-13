@@ -533,16 +533,6 @@ public final class CastBook {
                 "Every helmet here has a story. Most of them end badly."
         };
 
-        v = voice("amethyst_mines_guide");
-        v.greetNew = new String[] {"I'm the crystal guide. Talk to me or use §e/amethyst§f to get to the Amethyst Mine."};
-        v.greet = new String[] {"Welcome back, {player}! The Amethyst Mine is ready. Click me or use §e/amethyst§f."};
-        v.idle = new String[] {
-                "The geodes hum when you get close. Listen, and they'll show you the way.",
-                "Take your time in the mines. Crystals don't like to be rushed.",
-                "A purple glow ahead means amethyst. A purple glow behind you means run."
-        };
-        v.farewell = new String[] {"Have fun in the mines, and don't wander too deep on your own."};
-
         v = voice("canopy_clerk");
         v.accept = "Samples coming.";
         v.decline = "Not now.";

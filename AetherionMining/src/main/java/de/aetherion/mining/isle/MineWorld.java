@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * "Is this on Mining Eldervale?" and "who is down the mine?" — one place for every isle loop.
  * The footprint box ({@code mine-isle-footprint}) is cached: isle checks run per strike, per tick
- * and inside stat lookups. The Veins are a separate world and never count as the isle.
+ * and inside stat lookups.
  */
 public final class MineWorld {
 

@@ -235,12 +235,6 @@ public class NpcListener implements Listener {
             return;
         }
 
-        // Crystal Guide — Amethyst Mine entrance on Mining Eldervale.
-        if ("amethyst_mines_guide".equalsIgnoreCase(npc.getId())) {
-            handleAmethystGuideVisit(player, npc);
-            return;
-        }
-
         if (npc.getType() == NPCType.QUEST) {
 
             handleQuestNPC(
@@ -701,33 +695,6 @@ public class NpcListener implements Listener {
                 }
             }, de.aetherion.quests.dialog.DialogPace.untilReplies(player));
         }
-    }
-
-    private void handleAmethystGuideVisit(Player player, QuestNPC npc) {
-        if (dialogManager.isSpeakingWith(player, npc)) {
-            return;
-        }
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "amethyst_guide.hello",
-                        "Crystal Guide. The Amethyst Mine is through me — geodes, Resonance, Heartstones."));
-        LivingNpcProfile.say(player, npc,
-                de.aetherion.quests.lang.LangPack.say(player, "amethyst_guide.send",
-                        "Ready? I'll drop you at the violet hub. §e/amethyst§f works the same."));
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        Runnable send = () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
-            if (mining == null || !mining.enterAmethystMine(player)) {
-                player.sendMessage("§cAmethyst Mine is offline right now.");
-            }
-        };
-        if (plugin == null) {
-            send.run();
-            return;
-        }
-        plugin.getServer().getScheduler().runTaskLater(plugin, send, 55L);
     }
 
     /**

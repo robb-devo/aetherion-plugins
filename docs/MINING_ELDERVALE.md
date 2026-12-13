@@ -1,5 +1,9 @@
 # Mining Eldervale: the mining destination
 
+> **Since the 2026-12 cleanup (audit R3)** the Amethyst Mine is gone, and Jawcamp/Titan with it: `/amethyst`,
+> `/deepmines`, The Veins world, Resonance, Shardlings, Geode Hearts and the Amethyst shifts of the Foreman.
+> Heartstones still grow in the Undercroft (Crystal Finds). Whatever this page says about them below is history.
+
 Mining Eldervale is Aetherion's flagship gather isle. On top of every strike it stacks a work song, geodes you crack open by hand, per-ore mastery, contracts, depth, events, critters and hazards. The Deep Forge turns ore into permanent **Forge Marks**. Under all of it sits the **Amethyst Mine** (`/amethyst`, the daily-reset dig world known as The Veins), which is the prestige layer: Resonance, Shardlings, Geode Hearts and Heartstones.
 
 It follows the same pattern as Farming Eldervale (`AetherionFarming` `isle/*`) and Fishing Eldervale (`AetherionFishing` `isle/*`): a single router, profiles, events, menus, compass, cast and DEV pages.

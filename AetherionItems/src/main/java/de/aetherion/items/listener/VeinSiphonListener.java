@@ -148,7 +148,6 @@ public final class VeinSiphonListener implements Listener {
             power = new de.aetherion.items.manager.ActiveEquipmentStats(itemManager)
                     .getStat(player, de.aetherion.items.model.ItemCapability.MINING_POWER);
         }
-        boolean open = HarvestRules.openMine(center.getWorld());
         int r2 = radius * radius;
         for (int x = cx - radius; x <= cx + radius; x++) {
             for (int y = cy - radius; y <= cy + radius; y++) {
@@ -161,7 +160,7 @@ public final class VeinSiphonListener implements Listener {
                     if (!HarvestRules.ore(type)) {
                         continue;
                     }
-                    if (!open && !HarvestRules.canHarvest(type, power)) {
+                    if (!HarvestRules.canHarvest(type, power)) {
                         continue;
                     }
                     found.add(block);

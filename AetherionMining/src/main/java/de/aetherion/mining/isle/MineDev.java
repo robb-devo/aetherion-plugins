@@ -210,7 +210,7 @@ public final class MineDev {
         Location front = player.getEyeLocation().add(flatFacing(player).multiply(2.0));
         double carats = Math.round((ore.minCarat() + ore.maxCarat()) / 2.0d * 100.0d) / 100.0d;
         isle.crystals().spawn(player, ore, grade, carats, front.getBlock().getLocation(),
-                grade == Grade.HEARTSTONE || (plugin().getVeins() != null && plugin().getVeins().isVeins(player.getWorld())));
+                grade == Grade.HEARTSTONE);
         return "§dCrystal Find spawned: " + grade.colored() + " " + ore.color() + ore.crystalName();
     }
 
@@ -345,11 +345,6 @@ public final class MineDev {
         lines.add("§7Districts: §f" + isle.districts().size() + " §8· §7Cast placed: §f" + isle.cast().placedCount() + "§7/6");
         lines.add(isle.events().statusLine());
         lines.add("§7Critters alive: §f" + isle.critters().count());
-        var veins = plugin().getVeins();
-        if (veins != null) {
-            lines.add("§dAmethyst Mine §8· §7generation §f" + veins.generation() + " §8· §7reset in §f"
-                    + MineText.clock(Math.max(0L, (veins.nextResetAt() - System.currentTimeMillis()) / 1000L)));
-        }
         return lines;
     }
 
