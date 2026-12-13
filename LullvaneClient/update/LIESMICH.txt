@@ -1,4 +1,4 @@
-﻿Lullvane Mod Update 1.3.0
+﻿Lullvane Mod Update 1.3.1
 =========================
 
 So geht's (dauert zehn Sekunden):
@@ -14,8 +14,12 @@ die Server-Liste bleiben, wie sie sind. Du musst nichts neu installieren.
 
 Von Hand, falls du der Update.bat nicht traust:
 In der Modrinth App das Lullvane-Profil anklicken, oben auf das Ordner-Symbol,
-dort in den Ordner "mods". Die alte Datei "lullvane-client-1.2.0.jar" (oder älter) löschen
-und "lullvane-client-1.3.0.jar" aus dieser ZIP hineinlegen.
+dort in den Ordner "mods". Die alte Datei "lullvane-client-1.3.0.jar" (oder älter) löschen
+und "lullvane-client-1.3.1.jar" aus dieser ZIP hineinlegen.
+
+Neu in 1.3.1:
+- Die Journal-Lesezeichen bleiben auf ihrer ganzen farbigen Fläche klickbar und
+  leuchten unter der Maus, auch nachdem die Seite umgeblättert hat.
 
 Neu in 1.3.0:
 - Neuer Look: der Lullvane-Schriftzug in Pixel-Lettern, Minecrafts eigene

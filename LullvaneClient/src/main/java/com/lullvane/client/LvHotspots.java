@@ -29,6 +29,8 @@ import java.util.List;
  * (version 1): a version byte, a count byte, then per spot eleven shorts: the slot a click goes to, the hit area
  * (x, y, width, height) and the glow (x, y, width, height), all in GUI px from the window's top left corner, and two
  * spare shorts (0). It belongs to the window that was open when it came, or to the next one opened within a second.
+ * When the server sends the same window again (same container id: the Journal's page motion does that a few ticks
+ * after every page, and a retitle does it too), the client builds a new screen for it; the spots go over to it.
  */
 public final class LvHotspots {
     private static final int VERSION = 1;
@@ -41,7 +43,11 @@ public final class LvHotspots {
     private static List<Spot> spots = List.of();
     private static List<Spot> pending;
     private static long pendingAt;
+    /** The spots of the window that was just removed, for the screen that comes for the same window. */
+    private static int carryId = -1;
+    private static List<Spot> carry = List.of();
     private static boolean swallowRelease;
+    private static boolean logged;
 
     private LvHotspots() {
     }
@@ -99,8 +105,15 @@ public final class LvHotspots {
             if (pending != null && screen != target && Util.getMillis() - pendingAt <= PENDING_MS) {
                 target = screen;
                 spots = pending;
+            } else if (screen != target && !carry.isEmpty() && screen instanceof AbstractContainerScreen<?> window
+                && window.getMenu().containerId == carryId) {
+                // the same window sent again (page motion settles, a retitle): a new screen, the same spots
+                target = screen;
+                spots = carry;
             }
             pending = null;
+            carryId = -1;
+            carry = List.of();
             // Fabric makes a screen's own events anew on every init (a resize too): hook them each time
             ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> glow(s, graphics, mouseX, mouseY));
             ScreenMouseEvents.allowMouseClick(screen).register((s, mouseX, mouseY, button) -> !click(s, mouseX, mouseY, button));
@@ -113,6 +126,10 @@ public final class LvHotspots {
             });
             ScreenEvents.remove(screen).register(s -> {
                 if (s == target) {
+                    if (s instanceof AbstractContainerScreen<?> window && !spots.isEmpty()) {
+                        carryId = window.getMenu().containerId;
+                        carry = spots;
+                    }
                     target = null;
                     spots = List.of();
                 }
@@ -122,6 +139,10 @@ public final class LvHotspots {
 
     private static void take(List<Spot> list) {
         Minecraft mc = Minecraft.getInstance();
+        if (!logged) {
+            logged = true;
+            LullvaneClient.LOG.info("Lullvane hot spots: the server sends them ({} on this window)", list.size());
+        }
         if (mc.screen instanceof AbstractContainerScreen<?> screen) {
             target = screen;
             spots = list;
