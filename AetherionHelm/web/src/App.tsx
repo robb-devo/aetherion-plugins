@@ -267,9 +267,9 @@ function Topbar({ scrolled }: { scrolled: boolean }) {
 
 const TABS: { id: string; label: string; icon: LucideIcon; perm?: string; also?: string[] }[] = [
   { id: "beta", label: "Beta", icon: Compass },
-  { id: "befehle", label: "Befehle", icon: Terminal },
+  { id: "befehle", label: "Commands", icon: Terminal },
   { id: "overview", label: t("Live"), icon: LayoutGrid },
-  { id: "ki", label: "KI", icon: Sparkles, also: ["agent"] }, // KI-Aufgaben and the PC agent share the tab
+  { id: "ki", label: "AI", icon: Sparkles, also: ["agent"] }, // KI-Aufgaben and the PC agent share the tab
 ];
 
 function TabBar() {

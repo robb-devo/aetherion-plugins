@@ -6,6 +6,7 @@ import { PhoneLink } from "../components/SyncLogin";
 import { ChatTitle } from "../components/ChatTitle";
 import { remoteAgent, useChatSync, useCode, type RemoteEv } from "../lib/sync";
 import { cx } from "../components/ui";
+import { locale } from "../lib/i18n";
 
 type Ev =
   | { k: "user"; text: string }
@@ -36,17 +37,17 @@ interface Chat {
   session: string | null;
   lines: Line[];
   deleted?: boolean;
-  /** "Alles erlauben": the Agent asks nothing in this chat */
+  /** "Allow everything": the Agent asks nothing in this chat */
   allowAll?: boolean;
 }
 const money = (v: number) => "$" + v.toFixed(v < 1 ? 3 : 2);
 const PRESETS = [2, 5, 10, 25, 50, 100, 250, 500];
 const EFFORTS: [string, string][] = [
-  ["low", "niedrig"],
-  ["medium", "mittel"],
-  ["high", "hoch"],
-  ["xhigh", "sehr hoch"],
-  ["max", "maximal"],
+  ["low", "Low"],
+  ["medium", "Medium"],
+  ["high", "High"],
+  ["xhigh", "Very high"],
+  ["max", "Max"],
 ];
 const AGENT_MODELS = MODELS.filter((m) => m.id !== "claude-haiku-5-5");
 const STORE = "lullvane-agent-chats";
@@ -55,7 +56,7 @@ const DEFAULT_CWD = "C:\\Users\\Robbi\\IdeaProjects";
 
 const newChat = (from?: Chat, id?: string): Chat => ({
   id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-  title: "Neuer Chat",
+  title: "New chat",
   updated: Date.now(),
   cwd: from?.cwd || DEFAULT_CWD,
   model: from?.model || "claude-opus-5-5",
@@ -160,8 +161,8 @@ export function Agent() {
   if (!bridge) {
     return (
       <div className="page">
-        <PageHead title={<ChatTitle page="agent" />} sub="Claude arbeitet für dich, mit deinem Key" />
-        <Empty icon={<Bot />} title="Der Agent läuft auf deinem PC" text="Tipp einmal den Code von deinem PC ein, dann steuerst du ihn von hier aus und siehst die Chats." />
+        <PageHead title={<ChatTitle page="agent" />} sub="Claude works for you, with your key" />
+        <Empty icon={<Bot />} title="The Agent runs on your PC" text="Type the code from your PC once, then you can steer it from here and see the chats." />
         <div className="link-solo">
           <PhoneLink />
         </div>
@@ -181,7 +182,7 @@ export function Agent() {
     const r = await bridge.start({ prompt, model: chat.model, budget: chat.budget, effort: chat.effort, cwd: chat.cwd, sessionId: chat.session, chatId: chat.id, title: chat.lines.some((l) => l.k === "user") ? chat.title : prompt.slice(0, 40), allowAll: !!chat.allowAll });
     if (!r.ok) {
       setBusy(false);
-      patch(chat.id, (c) => ({ ...c, lines: [...c.lines, { k: "error", text: r.error || "Fehler", n: ++n.current }] }));
+      patch(chat.id, (c) => ({ ...c, lines: [...c.lines, { k: "error", text: r.error || "Error", n: ++n.current }] }));
     }
   };
   const answer = (id: string, allow: boolean, always?: boolean) => {
@@ -209,9 +210,9 @@ export function Agent() {
 
   return (
     <div className="page chat-page">
-      <PageHead title={<ChatTitle page="agent" />} sub={chat.allowAll ? "Claude Code auf deinem PC, mit deinem API-Key. In diesem Chat ist alles erlaubt: er fragt nichts." : "Claude Code auf deinem PC, mit deinem API-Key. Fragt nur vor Deploy, Neustart, Löschen und Force-Push."} actions={<PhoneLink compact />} />
+      <PageHead title={<ChatTitle page="agent" />} sub={chat.allowAll ? "Claude Code on your PC, with your API key. In this chat everything is allowed: it asks nothing." : "Claude Code on your PC, with your API key. Only asks before deploys, restarts, deletes and force-pushes."} actions={<PhoneLink compact />} />
       <div className="chat">
-        {!local && !hostOnline && <div className="chat-alert">Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen sein.</div>}
+        {!local && !hostOnline && <div className="chat-alert">Your PC is not reachable right now. The Bridge must be open there.</div>}
         <div className="chat-bar">
           <div className="chat-pick">
             <select
@@ -228,19 +229,19 @@ export function Agent() {
                 .sort((a, b) => b.updated - a.updated)
                 .map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
+                    {c.title} · {new Date(c.updated).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })}
                   </option>
                 ))}
             </select>
-            <Button icon={<Plus />} onClick={addChat} disabled={busy} title="Neuer Chat" className="chat-new">
-              <span>Neuer Chat</span>
+            <Button icon={<Plus />} onClick={addChat} disabled={busy} title="New chat" className="chat-new">
+              <span>New chat</span>
             </Button>
-            <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
+            <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Delete chat" title="Delete chat" />
           </div>
           <div className="chat-opts ag-opts">
             <label className="chat-opt model">
-              <span>Modell</span>
-              <select className="select" value={chat.model} onChange={(e) => set({ model: e.target.value })} disabled={busy} aria-label="Modell">
+              <span>Model</span>
+              <select className="select" value={chat.model} onChange={(e) => set({ model: e.target.value })} disabled={busy} aria-label="Model">
                 {AGENT_MODELS.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.label}
@@ -249,8 +250,8 @@ export function Agent() {
               </select>
             </label>
             <label className="chat-opt">
-              <span>Stufe</span>
-              <select className="select" value={chat.effort} onChange={(e) => set({ effort: e.target.value })} disabled={busy} aria-label="Stufe">
+              <span>Effort</span>
+              <select className="select" value={chat.effort} onChange={(e) => set({ effort: e.target.value })} disabled={busy} aria-label="Effort">
                 {EFFORTS.map(([v, l]) => (
                   <option key={v} value={v}>
                     {l}
@@ -266,18 +267,18 @@ export function Agent() {
                     ${b}
                   </option>
                 ))}
-                <option value="own">eigener Betrag</option>
+                <option value="own">custom amount</option>
               </select>
             </label>
             {!preset && (
               <label className="chat-opt">
-                <span>Betrag in $</span>
-                <input className="input" type="number" min={1} max={5000} step={1} value={chat.budget} onChange={(e) => set({ budget: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })} disabled={busy} aria-label="Limit in Dollar" />
+                <span>Amount in $</span>
+                <input className="input" type="number" min={1} max={5000} step={1} value={chat.budget} onChange={(e) => set({ budget: Math.max(1, Math.min(5000, Number(e.target.value) || 1)) })} disabled={busy} aria-label="Limit in dollars" />
               </label>
             )}
-            <div className={cx("chat-opt allow-all", chat.allowAll && "on")} title="Der Agent fragt in diesem Chat nie nach, auch nicht vor Deploy, Neustart, Löschen oder Force-Push.">
-              <span>Alles erlauben</span>
-              <Switch on={!!chat.allowAll} onChange={setAllowAll} label="Alles erlauben in diesem Chat" />
+            <div className={cx("chat-opt allow-all", chat.allowAll && "on")} title="In this chat the Agent never asks, not even before a deploy, restart, delete or force-push.">
+              <span>Allow everything</span>
+              <Switch on={!!chat.allowAll} onChange={setAllowAll} label="Allow everything in this chat" />
             </div>
           </div>
         </div>
@@ -285,8 +286,8 @@ export function Agent() {
           {!lines.length && (
             <div className="chat-empty">
               <Bot />
-              <b>Beschreib die Aufgabe</b>
-              <span>Zum Beispiel: "Polier die Bosse" oder "Prüf die letzten Server-Logs auf Hetzner".</span>
+              <b>Describe the task</b>
+              <span>For example: "Polish the bosses" or "Check the latest server logs on Hetzner".</span>
             </div>
           )}
           {lines.map((l) => {
@@ -303,20 +304,20 @@ export function Agent() {
               return (
                 <div key={l.n} className="ag-ask">
                   <div>
-                    <b>Darf ich das?</b> <code>{l.text}</code>
+                    <b>May I do this?</b> <code>{l.text}</code>
                   </div>
                   {l.answered ? (
-                    <span className="muted">beantwortet</span>
+                    <span className="muted">answered</span>
                   ) : (
                     <div className="ai-row">
                       <Button variant="primary" icon={<Check />} onClick={() => answer(l.id, true)}>
-                        Erlauben
+                        Allow
                       </Button>
                       <Button icon={<X />} onClick={() => answer(l.id, false)}>
-                        Ablehnen
+                        Deny
                       </Button>
-                      <Button variant="ghost" icon={<CheckCheck />} onClick={() => answer(l.id, true, true)} title="Ab jetzt fragt der Agent in diesem Chat nichts mehr">
-                        Alles erlauben
+                      <Button variant="ghost" icon={<CheckCheck />} onClick={() => answer(l.id, true, true)} title="From now on the Agent asks nothing in this chat">
+                        Allow everything
                       </Button>
                     </div>
                   )}
@@ -325,24 +326,24 @@ export function Agent() {
             if (l.k === "done")
               return (
                 <div key={l.n} className={cx("ai-note", !l.ok && "ai-err")}>
-                  {l.ok ? "Fertig" : "Abgebrochen (" + (l.why || "Fehler") + ")"} · {l.turns ?? 0} Schritte · ca. {money(l.cost ?? 0)}
+                  {l.ok ? "Done" : "Stopped (" + (l.why || "error") + ")"} · {l.turns ?? 0} steps · about {money(l.cost ?? 0)}
                 </div>
               );
             if (l.k === "error") return <div key={l.n} className="ai-err">{l.text}</div>;
             return null;
           })}
-          {busy && <span className="chat-wait">Claude arbeitet…</span>}
+          {busy && <span className="chat-wait">Claude is working…</span>}
         </div>
         <div className="composer">
-          <label className="composer-line" title="Arbeitsordner auf dem PC">
+          <label className="composer-line" title="Working folder on the PC">
             <Folder />
-            <input value={chat.cwd} onChange={(e) => set({ cwd: e.target.value })} disabled={busy || !!chat.session} aria-label="Ordner" spellCheck={false} />
+            <input value={chat.cwd} onChange={(e) => set({ cwd: e.target.value })} disabled={busy || !!chat.session} aria-label="Folder" spellCheck={false} />
           </label>
           <div className="composer-row">
             <textarea
               rows={2}
               value={input}
-              placeholder={chat.session ? "Weiter im selben Gespräch…" : "Aufgabe…"}
+              placeholder={chat.session ? "Continue the same conversation…" : "Task…"}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
@@ -352,12 +353,12 @@ export function Agent() {
               }}
             />
             {busy ? (
-              <Button className="send" onClick={() => bridge.stop()} icon={<Square />} aria-label="Stopp">
-                <span>Stopp</span>
+              <Button className="send" onClick={() => bridge.stop()} icon={<Square />} aria-label="Stop">
+                <span>Stop</span>
               </Button>
             ) : (
-              <Button className="send" variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()} aria-label="Los">
-                <span>Los</span>
+              <Button className="send" variant="primary" onClick={start} icon={<Send />} disabled={!input.trim()} aria-label="Go">
+                <span>Go</span>
               </Button>
             )}
           </div>

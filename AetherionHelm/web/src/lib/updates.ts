@@ -29,7 +29,7 @@ export function screenPopup(n: ScreenPopup): boolean {
 
 const mainScript = (html: string) => /<script[^>]+src="([^"]*\/assets\/index-[^"]+\.js)"/.exec(html)?.[1] ?? null;
 
-/** Looks every few minutes whether the server has a newer panel. PC: a popup with "Neu laden". Phone: reloads by itself the next time the app comes back to the front. */
+/** Looks every few minutes whether the server has a newer panel. PC: a popup with "Reload". Phone: reloads by itself the next time the app comes back to the front. */
 export function useBridgeUpdates() {
   useEffect(() => {
     if (__DEMO__) return;
@@ -44,7 +44,7 @@ export function useBridgeUpdates() {
         const now = r.ok ? mainScript(await r.text()) : null;
         if (!now || now === mine) return;
         told = true;
-        if (!screenPopup({ id: "panel-update", kind: "update", title: "Bridge aktualisiert", text: "Eine neue Version ist da. Ein Klick lädt sie, laufende Agent-Aufgaben laufen weiter.", action: "reload", sticky: true })) pending = true;
+        if (!screenPopup({ id: "panel-update", kind: "update", title: "Bridge updated", text: "A new version is available. One click loads it; running Agent tasks keep going.", action: "reload", sticky: true })) pending = true;
       } catch {
         /* offline: next time */
       }

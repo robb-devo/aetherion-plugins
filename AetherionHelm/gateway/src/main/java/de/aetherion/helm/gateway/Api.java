@@ -68,7 +68,7 @@ public final class Api {
     }
 
     private static void need(Context ctx, String perm) {
-        if (!Roles.has(sess(ctx).user().role(), perm)) throw new Fail(403, "Dafür fehlt deiner Rolle die Berechtigung.");
+        if (!Roles.has(sess(ctx).user().role(), perm)) throw new Fail(403, "Your role does not have permission for this.");
     }
 
     /** The sync space of the session code the page or the PC sends (no login, see Sync.java). */
@@ -101,13 +101,13 @@ public final class Api {
 
     private Network.Srv server(Context ctx) {
         Network.Srv s = h.net.srv(ctx.pathParam("id"));
-        if (s == null) throw new Fail(404, "Diesen Server gibt es nicht.");
+        if (s == null) throw new Fail(404, "This server does not exist.");
         return s;
     }
 
     private static AgentConn agent(Network.Srv s) {
         AgentConn a = s.agent;
-        if (a == null) throw new Fail(409, s.def.name() + " ist gerade nicht verbunden.");
+        if (a == null) throw new Fail(409, s.def.name() + " is not connected right now.");
         return a;
     }
 
@@ -116,10 +116,10 @@ public final class Api {
             return f.get(20, TimeUnit.SECONDS);
         } catch (java.util.concurrent.ExecutionException e) {
             Throwable c = e.getCause();
-            if (c instanceof java.util.concurrent.TimeoutException) throw new Fail(504, "Der Server hat nicht rechtzeitig geantwortet.");
-            throw new Fail(502, c == null ? "Fehler auf dem Server" : c.getMessage());
+            if (c instanceof java.util.concurrent.TimeoutException) throw new Fail(504, "The server did not answer in time.");
+            throw new Fail(502, c == null ? "Error on the server" : c.getMessage());
         } catch (Exception e) {
-            throw new Fail(504, "Der Server hat nicht rechtzeitig geantwortet.");
+            throw new Fail(504, "The server did not answer in time.");
         }
     }
 
@@ -139,7 +139,7 @@ public final class Api {
 
     private static String uuid(Context ctx) {
         String u = ctx.pathParam("uuid").toLowerCase(Locale.ROOT);
-        if (!u.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) throw new Fail(400, "Ungültige UUID");
+        if (!u.matches("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) throw new Fail(400, "Invalid UUID");
         return u;
     }
 
@@ -186,14 +186,14 @@ public final class Api {
             String path = ctx.path();
             if (OPEN.contains(path)) return;
             if (s == null) throw new Fail(401, "Bitte melde dich an.");
-            if (s.enrolling() && !ENROLL_OK.contains(path)) throw new Fail(403, "Richte zuerst die Zwei-Faktor-Anmeldung ein.");
+            if (s.enrolling() && !ENROLL_OK.contains(path)) throw new Fail(403, "Set up two-factor sign-in first.");
         });
 
         app.exception(Fail.class, (e, ctx) -> ctx.status(e.status).json(Map.of("error", e.getMessage())));
         app.exception(IllegalArgumentException.class, (e, ctx) -> ctx.status(400).json(Map.of("error", e.getMessage())));
         app.exception(Exception.class, (e, ctx) -> {
             org.slf4j.LoggerFactory.getLogger("helm.api").warn("{} {} failed", ctx.method(), ctx.path(), e);
-            ctx.status(500).json(Map.of("error", "Interner Fehler. Details stehen im Gateway-Log."));
+            ctx.status(500).json(Map.of("error", "Internal error. Details are in the gateway log."));
         });
 
         app.ws("/api/live", h.live::routes);
@@ -280,7 +280,7 @@ public final class Api {
 
         app.post("/api/auth/enroll/start", ctx -> {
             Auth.Session s = sess(ctx);
-            if (s.user().totp() && !s.enrolling()) throw new Fail(409, "Zwei-Faktor ist schon eingerichtet.");
+            if (s.user().totp() && !s.enrolling()) throw new Fail(409, "Two-factor is already set up.");
             String secret = h.auth.enrollStart(s.user().id());
             String label = URLEncoder.encode("Aetherion Helm:" + s.user().username(), StandardCharsets.UTF_8).replace("+", "%20");
             ctx.json(Map.of("secret", secret,
@@ -290,7 +290,7 @@ public final class Api {
         app.post("/api/auth/enroll/finish", ctx -> {
             Auth.Session s = sess(ctx);
             List<String> codes = h.auth.enrollFinish(s, Json.text(body(ctx), "code", ""));
-            if (codes == null) throw new Fail(400, "Der Code stimmt nicht. Prüfe die Uhrzeit auf dem Handy und versuch den nächsten.");
+            if (codes == null) throw new Fail(400, "The code is wrong. Check the time on your phone and try the next one.");
             h.audit.log(s.user().display(), ip(ctx), "2fa.enabled", null, null);
             ctx.json(Map.of("codes", codes));
         });
@@ -306,7 +306,7 @@ public final class Api {
             JsonNode b = body(ctx);
             Auth.Session s = sess(ctx);
             if (!h.auth.changePassword(s.user().id(), Json.text(b, "current", ""), Json.text(b, "next", ""))) {
-                throw new Fail(400, "Das aktuelle Passwort stimmt nicht.");
+                throw new Fail(400, "The current password is wrong.");
             }
             h.auth.revokeOthers(s.user().id(), s.id());
             audit(ctx, "password.changed", null, null);
@@ -363,11 +363,11 @@ public final class Api {
         app.post("/api/servers/{id}/command", ctx -> {
             need(ctx, "console.command");
             Network.Srv s = server(ctx);
-            if (s.hostOnly()) throw new Fail(409, "Konsole-Befehle sind für diesen Server nicht verfügbar (kein Helm-Plugin).");
+            if (s.hostOnly()) throw new Fail(409, "Console commands are not available for this server (no Bridge plugin).");
             String cmd = str(body(ctx), "command", 1000, true).replaceFirst("^/", "");
             String head = cmd.split("\\s+")[0].toLowerCase(Locale.ROOT);
             if (BLOCKED_COMMANDS.contains(head)) {
-                throw new Fail(400, "„" + head + "“ bitte über die Schaltflächen oben: dort läuft der Countdown, und der Watchdog weiß Bescheid.");
+                throw new Fail(400, "“" + head + "” please use the buttons at the top: they run the countdown, and the watchdog knows about it.");
             }
             ObjectNode a = Json.obj();
             a.put("command", cmd);
@@ -403,7 +403,7 @@ public final class Api {
         app.post("/api/servers/{id}/save", ctx -> {
             need(ctx, "console.command");
             Network.Srv s = server(ctx);
-            if (s.hostOnly()) throw new Fail(409, "Dieser Server hat kein Helm-Plugin.");
+            if (s.hostOnly()) throw new Fail(409, "This server has no Bridge plugin.");
             ObjectNode a = Json.obj();
             a.put("command", s.def.kind().equals("velocity") ? "velocity reload" : "save-all");
             a.put("by", sess(ctx).user().display());
@@ -414,8 +414,8 @@ public final class Api {
 
         app.get("/api/servers/{id}/entities", ctx -> {
             Network.Srv s = server(ctx);
-            if (s.def.kind().equals("velocity")) throw new Fail(400, "Der Proxy hat keine Welten.");
-            if (s.hostOnly()) throw new Fail(400, "Für diesen Server gibt es kein Lag-Radar.");
+            if (s.def.kind().equals("velocity")) throw new Fail(400, "The proxy has no worlds.");
+            if (s.hostOnly()) throw new Fail(400, "There is no lag radar for this server.");
             ctx.json(await(agent(s).request("entities", Json.obj(), 20000)));
         });
 
@@ -461,7 +461,7 @@ public final class Api {
         app.get("/api/cockpit/lists", ctx -> {
             need(ctx, "team.manage"); // owner only: personal list and friends' feedback
             String body = h.cockpit.lists();
-            if (body == null) throw new Fail(404, h.cockpit.configured() ? "Die Listen sind noch nicht veröffentlicht oder konnten nicht geladen werden." : "Die Listen sind auf dem Server noch nicht eingerichtet.");
+            if (body == null) throw new Fail(404, h.cockpit.configured() ? "The lists are not published yet or could not be loaded." : "The lists are not set up on the server yet.");
             ctx.contentType("application/json; charset=utf-8").result(body);
         });
 
@@ -511,7 +511,7 @@ public final class Api {
             ObjectNode o = Json.obj();
             Map<String, Object> row = h.players.row(uuid);
             ObjectNode live = h.net.findOnline(uuid);
-            if (row == null && live == null) throw new Fail(404, "Dieser Spieler war noch nie auf dem Netzwerk.");
+            if (row == null && live == null) throw new Fail(404, "This player has never been on the network.");
             o.put("uuid", uuid);
             o.put("name", row != null ? (String) row.get("name") : live.path("name").asText());
             if (row != null) o.set("record", Json.M.valueToTree(row));
@@ -530,9 +530,9 @@ public final class Api {
             need(ctx, "players.inventory");
             String uuid = uuid(ctx);
             ObjectNode p = h.net.findOnline(uuid);
-            if (p == null) throw new Fail(409, "Inventare sind live: der Spieler muss online sein.");
+            if (p == null) throw new Fail(409, "Inventories are live: the player has to be online.");
             Network.Srv s = h.net.srv(p.path("server").asText());
-            if (s == null || s.agent == null) throw new Fail(409, "Der Server des Spielers ist nicht verbunden.");
+            if (s == null || s.agent == null) throw new Fail(409, "The player's server is not connected.");
             ObjectNode a = Json.obj();
             a.put("uuid", uuid);
             JsonNode inv = await(s.agent.request("inventory", a, 8000));
@@ -545,7 +545,7 @@ public final class Api {
             String uuid = uuid(ctx);
             String reason = str(body(ctx), "reason", 300, false);
             String by = sess(ctx).user().display();
-            if (!h.mod.kick(uuid, kickText(reason, by))) throw new Fail(409, "Der Spieler ist nicht online.");
+            if (!h.mod.kick(uuid, kickText(reason, by))) throw new Fail(409, "The player is not online.");
             h.mod.punish("kick", new Moderation.Target(uuid, nameOf(uuid)), reason, null, by);
             audit(ctx, "player.kick", nameOf(uuid), reason);
             ctx.json(Map.of("ok", true));
@@ -558,7 +558,7 @@ public final class Api {
             String reason = str(b, "reason", 300, false);
             Long dur = b.path("duration").isNumber() ? b.path("duration").asLong() : null;
             h.mod.punish("ban", new Moderation.Target(uuid, nameOf(uuid)), reason, dur, sess(ctx).user().display());
-            audit(ctx, "player.ban", nameOf(uuid), (dur == null ? "dauerhaft" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
+            audit(ctx, "player.ban", nameOf(uuid), (dur == null ? "permanent" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
             ctx.json(Map.of("ok", true));
         });
 
@@ -577,7 +577,7 @@ public final class Api {
             String reason = str(b, "reason", 300, false);
             Long dur = b.path("duration").isNumber() ? b.path("duration").asLong() : null;
             h.mod.punish("mute", new Moderation.Target(uuid, nameOf(uuid)), reason, dur, sess(ctx).user().display());
-            audit(ctx, "player.mute", nameOf(uuid), (dur == null ? "dauerhaft" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
+            audit(ctx, "player.mute", nameOf(uuid), (dur == null ? "permanent" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
             ctx.json(Map.of("ok", true));
         });
 
@@ -606,7 +606,7 @@ public final class Api {
             a.put("uuid", uuid);
             a.put("from", sess(ctx).user().display());
             a.put("text", text);
-            if (!h.mod.sendToPlayer(uuid, "message", a)) throw new Fail(409, "Der Spieler ist nicht online.");
+            if (!h.mod.sendToPlayer(uuid, "message", a)) throw new Fail(409, "The player is not online.");
             h.events.add("staffmsg", null, uuid, nameOf(uuid), sess(ctx).user().display() + " → " + text);
             audit(ctx, "player.message", nameOf(uuid), text);
             ctx.json(Map.of("ok", true));
@@ -618,7 +618,7 @@ public final class Api {
             String target = str(body(ctx), "server", 32, true);
             if (h.cfg.server(target) == null) throw new Fail(400, "Unbekannter Server");
             AgentConn px = h.net.proxy();
-            if (px == null) throw new Fail(409, "Dafür muss das Helm-Plugin auf dem Proxy laufen.");
+            if (px == null) throw new Fail(409, "The Bridge plugin has to be running on the proxy for this.");
             ObjectNode a = Json.obj();
             a.put("uuid", uuid);
             a.put("server", target);
@@ -643,11 +643,11 @@ public final class Api {
             need(ctx, "ban".equals(type) ? "players.ban" : "players.mute");
             if (!type.equals("ban") && !type.equals("mute")) throw new Fail(400, "Typ muss ban oder mute sein");
             Moderation.Target t = h.mod.resolve(str(b, "target", 40, true));
-            if (t == null) throw new Fail(404, "Diesen Minecraft-Namen gibt es nicht.");
+            if (t == null) throw new Fail(404, "This Minecraft name does not exist.");
             String reason = str(b, "reason", 300, false);
             Long dur = b.path("duration").isNumber() ? b.path("duration").asLong() : null;
             h.mod.punish(type, t, reason, dur, sess(ctx).user().display());
-            audit(ctx, "player." + type, t.name(), (dur == null ? "dauerhaft" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
+            audit(ctx, "player." + type, t.name(), (dur == null ? "permanent" : Fmt.duration(dur)) + (reason == null ? "" : " · " + reason));
             ctx.json(Map.of("ok", true, "uuid", t.uuid(), "name", t.name()));
         });
 
@@ -700,7 +700,7 @@ public final class Api {
             need(ctx, "reports.manage");
             long id = Long.parseLong(ctx.pathParam("rid"));
             String res = str(body(ctx), "resolution", 300, false);
-            if (!h.reports.resolve(id, sess(ctx).user().display(), res)) throw new Fail(409, "Der Report ist schon erledigt.");
+            if (!h.reports.resolve(id, sess(ctx).user().display(), res)) throw new Fail(409, "The report is already resolved.");
             audit(ctx, "report.resolved", "#" + id, res);
             ctx.json(Map.of("ok", true));
         });
@@ -728,7 +728,7 @@ public final class Api {
 
         app.post("/api/alerts/{key}/ack", ctx -> {
             String key = ctx.pathParam("key");
-            if (!h.alerts.ack(key, sess(ctx).user().display())) throw new Fail(404, "Diese Meldung ist schon weg.");
+            if (!h.alerts.ack(key, sess(ctx).user().display())) throw new Fail(404, "This alert is already gone.");
             audit(ctx, "alert.ack", key, null);
             ctx.json(Map.of("ok", true));
         });
@@ -778,7 +778,7 @@ public final class Api {
             long id = Long.parseLong(ctx.pathParam("uid"));
             JsonNode b = body(ctx);
             String role = str(b, "role", 16, false);
-            if (id == sess(ctx).user().id() && role != null && !role.equals(sess(ctx).user().role())) throw new Fail(400, "Deine eigene Rolle kannst du nicht ändern.");
+            if (id == sess(ctx).user().id() && role != null && !role.equals(sess(ctx).user().role())) throw new Fail(400, "You cannot change your own role.");
             if ("owner".equals(role)) throw new Fail(400, "Es gibt nur einen Owner.");
             h.auth.update(id, str(b, "display", 32, false), role, str(b, "mcName", 16, false));
             audit(ctx, "team.updated", String.valueOf(id), role);
@@ -788,7 +788,7 @@ public final class Api {
         app.delete("/api/team/{uid}", ctx -> {
             need(ctx, "team.manage");
             long id = Long.parseLong(ctx.pathParam("uid"));
-            if (id == sess(ctx).user().id()) throw new Fail(400, "Dich selbst kannst du nicht entfernen.");
+            if (id == sess(ctx).user().id()) throw new Fail(400, "You cannot remove yourself.");
             Auth.User u = h.auth.userById(id);
             h.auth.disable(id);
             h.live.kickUser(id);
@@ -835,7 +835,7 @@ public final class Api {
             if (b.has("discordWebhook")) {
                 String hook = b.path("discordWebhook").asText("").trim();
                 if (!hook.isEmpty() && !hook.matches("https://(discord|discordapp)\\.com/api/webhooks/\\d+/[\\w-]+")) {
-                    throw new Fail(400, "Das ist keine Discord-Webhook-Adresse.");
+                    throw new Fail(400, "That is not a Discord webhook address.");
                 }
                 h.db.putSetting("discordWebhook", hook);
             }
@@ -850,7 +850,7 @@ public final class Api {
 
         app.post("/api/settings/discord-test", ctx -> {
             need(ctx, "settings.manage");
-            h.alerts.notify("info", "Testnachricht aus Aetherion Helm", "Gesendet von " + sess(ctx).user().display() + ". Alerts landen ab jetzt hier.");
+            h.alerts.notify("info", "Test message from Lullvane Bridge", "Sent by " + sess(ctx).user().display() + ". Alerts will land here from now on.");
             ctx.json(Map.of("ok", true));
         });
 
@@ -907,7 +907,7 @@ public final class Api {
             }
             f = root.resolve("index.html");
             if (!Files.isRegularFile(f)) {
-                ctx.status(503).html("<h1>Aetherion Helm</h1><p>Die Web-App ist noch nicht installiert.</p>");
+                ctx.status(503).html("<h1>Lullvane Bridge</h1><p>The web app is not installed yet.</p>");
                 return;
             }
         }

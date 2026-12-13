@@ -39,7 +39,7 @@ public final class ServerControl {
             });
             if (!p.waitFor(timeoutSec, TimeUnit.SECONDS)) {
                 p.destroyForcibly();
-                return new Result(124, "Zeitüberschreitung nach " + timeoutSec + " s");
+                return new Result(124, "Timed out after " + timeoutSec + " s");
             }
             pump.join(2000);
             return new Result(p.exitValue(), out.toString().trim());
@@ -110,18 +110,18 @@ public final class ServerControl {
     /** start · stop · restart · kill. Runs in the background; the server tile shows the progress. */
     public String power(String id, String action, String by) {
         Network.Srv s = h.net.srv(id);
-        if (s == null) return "Unbekannter Server";
-        if (s.hostOnly()) return s.def.name() + " läuft ohne Helm-Agent — Start/Stop nicht über das Panel.";
-        if (!List.of("start", "stop", "restart", "kill").contains(action)) return "Unbekannte Aktion";
-        if (s.powerOp != null && System.currentTimeMillis() - s.powerSince < 3 * 60_000) return "Auf " + s.def.name() + " läuft schon: " + s.powerOp;
+        if (s == null) return "Unknown server";
+        if (s.hostOnly()) return s.def.name() + " runs without the Bridge agent — start/stop is not available from the panel.";
+        if (!List.of("start", "stop", "restart", "kill").contains(action)) return "Unknown action";
+        if (s.powerOp != null && System.currentTimeMillis() - s.powerSince < 3 * 60_000) return s.def.name() + " is already busy: " + s.powerOp;
         s.powerOp = action;
         s.powerSince = System.currentTimeMillis();
         s.powerBy = by;
         String label = switch (action) {
-            case "start" -> "startet";
-            case "stop" -> "wird gestoppt (Countdown)";
-            case "restart" -> "startet neu (Countdown)";
-            default -> "wird sofort gestoppt";
+            case "start" -> "is starting";
+            case "stop" -> "is being stopped (countdown)";
+            case "restart" -> "is restarting (countdown)";
+            default -> "is being stopped now";
         };
         h.events.add("server", id, null, by, s.def.name() + " " + label);
         Thread.ofVirtual().name("power-" + id).start(() -> {
@@ -129,11 +129,11 @@ public final class ServerControl {
             LOG.info("{} {} -> exit {}: {}", action, id, r.code(), r.out().replace('\n', ' '));
             if (r.code() != 0) {
                 s.powerOp = null;
-                h.events.add("server", id, null, by, s.def.name() + ": " + action + " fehlgeschlagen (" + lastLine(r.out()) + ")");
-                h.alerts.notify("warning", s.def.name() + ": " + action + " fehlgeschlagen", lastLine(r.out()));
+                h.events.add("server", id, null, by, s.def.name() + ": " + action + " failed (" + lastLine(r.out()) + ")");
+                h.alerts.notify("warning", s.def.name() + ": " + action + " failed", lastLine(r.out()));
             } else if ("stop".equals(action) || "kill".equals(action)) {
                 s.powerOp = null;
-                h.events.add("server", id, null, by, s.def.name() + " ist gestoppt");
+                h.events.add("server", id, null, by, s.def.name() + " is stopped");
             }
             // start/restart clear when the agent says hello again (or after five minutes)
             poll();

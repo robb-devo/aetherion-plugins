@@ -37,10 +37,10 @@ const RISKY = [
 ];
 
 const APPEND =
-  "Du läufst in der Lullvane Bridge auf Robbs PC, mit seinem eigenen API-Key. Robb spricht Deutsch und ist kein Programmierer: " +
-  "Berichte kurz in einfachem Deutsch, zuerst das Ergebnis. Frag nicht nach, wenn der nächste Schritt klar ist, mach ihn. " +
-  "Die Bridge fragt Robb selbst, bevor etwas Riskantes passiert (Deploy, Neustart, Löschen, Force-Push, Merge), außer er hat für diesen Chat alles erlaubt. " +
-  "Das Repo robb-devo/aetherion-plugins liegt in C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins (nicht direkt in IdeaProjects). Mach dort zuerst git pull --ff-only; die Regeln stehen in CLAUDE.md und docs/PROJECT_STATE.md.";
+  "You run inside the Lullvane Bridge on Robb's PC, with his own API key. Robb is not a programmer: " +
+  "report briefly in plain language, result first, and reply in the language the user writes in (English by default). Do not ask when the next step is clear, just do it. " +
+  "The Bridge itself asks Robb before anything risky happens (deploy, restart, delete, force-push, merge), unless he allowed everything for this chat. " +
+  "The repo robb-devo/aetherion-plugins is at C:\\Users\\Robbi\\IdeaProjects\\_deploy\\aetherion-plugins (not directly in IdeaProjects). Run git pull --ff-only there first; the rules are in CLAUDE.md and docs/PROJECT_STATE.md.";
 
 function summarize(name, input) {
   const i = input || {};
@@ -77,13 +77,13 @@ function register(panelOrigin) {
     }
   };
   const startRun = async (req) => {
-    if (current) return { ok: false, error: "Es läuft schon eine Aufgabe." };
+    if (current) return { ok: false, error: "A task is already running." };
     const chat = typeof req?.chatId === "string" ? req.chatId.slice(0, 40) : "";
     stamp = Date.now().toString(36);
     evN = 0;
     const apiKey = key.get();
-    if (!apiKey) return { ok: false, error: "Kein Key hinterlegt (Seite KI-Aufgaben)." };
-    if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Leere Aufgabe." };
+    if (!apiKey) return { ok: false, error: "No key saved (page AI Tasks)." };
+    if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Empty task." };
     const model = MODELS.has(req.model) ? req.model : "claude-opus-5-5";
     const b = Number(req.budget);
     const budget = Number.isFinite(b) && b >= 0.5 && b <= 5000 ? b : 5;
@@ -127,7 +127,7 @@ function register(panelOrigin) {
               ac.signal.addEventListener("abort", () => res(false), { once: true });
             });
             asks.delete(id);
-            return allowed ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "Robb hat das abgelehnt." };
+            return allowed ? { behavior: "allow", updatedInput: input } : { behavior: "deny", message: "Robb declined this." };
           },
         };
         const exe = findClaudeExe();
@@ -180,7 +180,7 @@ function register(panelOrigin) {
   };
   const stop = () => current?.ac.abort();
 
-  ipcMain.handle("agent:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Nicht erlaubt." }));
+  ipcMain.handle("agent:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Not allowed." }));
   ipcMain.on("agent:answer", (e, id, allow, always) => ok(e) && answer(id, allow, always));
   ipcMain.on("agent:stop", (e) => ok(e) && stop());
   // this PC's session code: the page uses it for the chat sync and shows it, so the phone can be linked once

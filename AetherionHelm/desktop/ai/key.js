@@ -21,8 +21,8 @@ function get() {
 
 function set(key) {
   key = String(key || "").trim();
-  if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) throw new Error("Das sieht nicht wie ein Anthropic-Key aus (sk-ant-...).");
-  if (!safeStorage.isEncryptionAvailable()) throw new Error("Windows kann den Key gerade nicht verschlüsseln, deshalb speichere ich ihn nicht.");
+  if (!/^sk-ant-[A-Za-z0-9_-]{20,}$/.test(key)) throw new Error("That does not look like an Anthropic key (sk-ant-...).");
+  if (!safeStorage.isEncryptionAvailable()) throw new Error("Windows cannot encrypt the key right now, so it is not being saved.");
   fs.writeFileSync(file(), safeStorage.encryptString(key), { mode: 0o600 });
 }
 

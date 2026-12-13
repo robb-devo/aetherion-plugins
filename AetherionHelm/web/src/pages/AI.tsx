@@ -6,6 +6,10 @@ import { PhoneLink } from "../components/SyncLogin";
 import { ChatTitle } from "../components/ChatTitle";
 import { useChatSync } from "../lib/sync";
 import { cx } from "../components/ui";
+import { locale } from "../lib/i18n";
+
+/** Chats made before the English switch carry the German default title. */
+const isNewTitle = (s: string) => s === "New chat" || s === "Neuer Chat";
 
 /** **bold** and `code`, nothing else. Model text is only ever rendered as text nodes. */
 function inline(text: string): ReactNode[] {
@@ -42,7 +46,7 @@ interface Chat {
 }
 const STORE = "lullvane-ai-chats";
 const ACTIVE = "lullvane-ai-active";
-const newChat = (taskId = TASKS[0].id, model = "claude-opus-5-5"): Chat => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: "Neuer Chat", updated: Date.now(), taskId, model, turns: [] });
+const newChat = (taskId = TASKS[0].id, model = "claude-opus-5-5"): Chat => ({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), title: "New chat", updated: Date.now(), taskId, model, turns: [] });
 function loadChats(): Chat[] {
   try {
     const a = JSON.parse(localStorage.getItem(STORE) || "[]");
@@ -81,17 +85,17 @@ function KeyForm({ onSaved, backend }: { onSaved: () => void; backend: NonNullab
   return (
     <Card>
       <div className="ai-key">
-        <h3>Anthropic-Key eintragen</h3>
+        <h3>Enter your Anthropic key</h3>
         <p className="muted">
           {backend.kind === "windows"
-            ? "Der Key wird nur auf diesem PC gespeichert, von Windows verschlüsselt, und nur von der App selbst gelesen."
-            : "Der Key wird nur auf diesem Handy gespeichert, im privaten Speicher der App."}{" "}
-          Er geht nie an den Panel-Server und nie nach GitHub. Beim Speichern wird er einmal kostenlos getestet. Einen Key gibt es in console.anthropic.com unter API Keys.
+            ? "The key is stored only on this PC, encrypted by Windows, and only the app itself reads it."
+            : "The key is stored only on this phone, in the app's private storage."}{" "}
+          It never goes to the panel server or to GitHub. When you save it, it is tested once, free of charge. You can get a key at console.anthropic.com under API Keys.
         </p>
         <input className="input" type="password" autoComplete="off" spellCheck={false} placeholder="sk-ant-api…" value={key} onChange={(e) => setKey(e.target.value)} onKeyDown={(e) => e.key === "Enter" && key && save()} />
         {err && <div className="ai-err">{err}</div>}
         <Button variant="primary" busy={busy} disabled={!key} onClick={save} icon={<KeyRound />}>
-          Speichern und testen
+          Save and test
         </Button>
       </div>
     </Card>
@@ -115,7 +119,7 @@ export function AI() {
   const patch = (id: string, f: (c: Chat) => Chat) => setChats((all) => all.map((c) => (c.id === id ? f(c) : c)));
   const setModel = (m: string) => patch(chat.id, (c) => ({ ...c, model: m }));
   const setTurns = (t: Turn[], id = chat.id) =>
-    patch(id, (c) => ({ ...c, turns: t, updated: Date.now(), title: c.title === "Neuer Chat" && t[0] ? t[0].text.slice(0, 40) : c.title }));
+    patch(id, (c) => ({ ...c, turns: t, updated: Date.now(), title: isNewTitle(c.title) && t[0] ? t[0].text.slice(0, 40) : c.title }));
   const [live, setLive] = useState("");
   const [note, setNote] = useState<{ err?: boolean; text: string } | null>(null);
   const [input, setInput] = useState("");
@@ -148,8 +152,8 @@ export function AI() {
   if (!backend) {
     return (
       <div className="page">
-        <PageHead title={<ChatTitle page="ki" />} sub="Eigene Aufgaben mit deinem Anthropic-Key" />
-        <Empty icon={<Sparkles />} title="Nur in der App" text="Den Key kann ich nur in der Windows- oder Android-Bridge sicher speichern. Im normalen Browser ist das hier aus." />
+        <PageHead title={<ChatTitle page="ki" />} sub="Your own tasks, run with your Anthropic key" />
+        <Empty icon={<Sparkles />} title="App only" text="The key can only be stored safely in the Windows or Android Bridge. In a normal browser this page is switched off." />
       </div>
     );
   }
@@ -190,7 +194,7 @@ export function AI() {
     let text = input.trim();
     if (task.kind === "file") {
       if (!file) return;
-      text = text || "Prüfe diese Datei.";
+      text = text || "Check this file.";
     } else if (!text) return;
     if (busy) return;
     const cid = chat.id;
@@ -209,12 +213,12 @@ export function AI() {
       setLive("");
       addSpent(r.costUsd);
       setTotal(spent());
-      setNote({ text: `Diese Anfrage: ca. ${money(r.costUsd)}${r.truncated ? ". Die Antwort wurde am Limit abgeschnitten." : ""}`, err: r.truncated });
+      setNote({ text: `This request: about ${money(r.costUsd)}${r.truncated ? ". The answer was cut off at the limit." : ""}`, err: r.truncated });
     } catch (e) {
       setTurns(next.slice(0, -1), cid); // let the user fix and resend
       setInput(text);
       setLive("");
-      setNote({ err: true, text: ac.signal.aborted ? "Abgebrochen." : friendlyError(e) });
+      setNote({ err: true, text: ac.signal.aborted ? "Cancelled." : friendlyError(e) });
     }
     abort.current = null;
     setBusy(false);
@@ -224,7 +228,7 @@ export function AI() {
     <div className="page chat-page">
       <PageHead
         title={<ChatTitle page="ki" />}
-        sub={hint ? `Key ${hint} · bisher ca. ${money(total)} (Schätzung, dein eigenes API-Guthaben)` : "Eigene Aufgaben mit deinem Anthropic-Key"}
+        sub={hint ? `Key ${hint} · about ${money(total)} so far (estimate, your own API credit)` : "Your own tasks, run with your Anthropic key"}
         actions={hint ? <PhoneLink compact /> : undefined}
       />
       {hint === undefined ? null : !hint ? (
@@ -238,19 +242,19 @@ export function AI() {
                   .sort((a, b) => b.updated - a.updated)
                   .map((c) => (
                     <option key={c.id} value={c.id}>
-                      {c.title} · {new Date(c.updated).toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" })}
+                      {c.title} · {new Date(c.updated).toLocaleDateString(locale, { day: "2-digit", month: "2-digit" })}
                     </option>
                   ))}
               </select>
-              <Button icon={<Plus />} onClick={addChat} disabled={busy} title="Neuer Chat" className="chat-new">
-                <span>Neuer Chat</span>
+              <Button icon={<Plus />} onClick={addChat} disabled={busy} title="New chat" className="chat-new">
+                <span>New chat</span>
               </Button>
-              <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Chat löschen" title="Chat löschen" />
+              <Button icon={<Trash2 />} onClick={removeChat} disabled={busy} aria-label="Delete chat" title="Delete chat" />
             </div>
             <div className="chat-opts ai-opts">
               <label className="chat-opt model">
-                <span>Modell</span>
-                <select className="select" value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} aria-label="Modell">
+                <span>Model</span>
+                <select className="select" value={model} onChange={(e) => setModel(e.target.value)} disabled={busy} aria-label="Model">
                   {MODELS.map((m) => (
                     <option key={m.id} value={m.id}>
                       {m.label}
@@ -259,7 +263,7 @@ export function AI() {
                 </select>
               </label>
               <div className="chat-opt grow">
-                <span>Aufgabe</span>
+                <span>Task</span>
                 <div className="chat-tasks">
                   {TASKS.map((t) => (
                     <button key={t.id} type="button" className="ck-chip" aria-pressed={t.id === task.id} onClick={() => pick(t)} title={t.title}>
@@ -274,12 +278,12 @@ export function AI() {
                 className="chat-link"
                 disabled={busy}
                 onClick={async () => {
-                  if (!window.confirm("Gespeicherten Key löschen?")) return;
+                  if (!window.confirm("Delete the saved key?")) return;
                   await backend.clearKey();
                   setHint(null);
                 }}
               >
-                Key löschen
+                Delete key
               </button>
             </div>
           </div>
@@ -294,7 +298,7 @@ export function AI() {
             {turns.map((t, i) =>
               t.role === "user" ? (
                 <div key={i} className="ai-user">
-                  {t.text.length > 600 ? t.text.slice(0, 600) + `… (${t.text.length} Zeichen)` : t.text}
+                  {t.text.length > 600 ? t.text.slice(0, 600) + `… (${t.text.length} characters)` : t.text}
                 </div>
               ) : (
                 <div key={i} className="ai-bot">
@@ -307,14 +311,14 @@ export function AI() {
                 <Md text={live} />
               </div>
             )}
-            {busy && !live && <span className="chat-wait">Claude denkt nach…</span>}
+            {busy && !live && <span className="chat-wait">Claude is thinking…</span>}
           </div>
           {note && <div className={cx("ai-note", note.err && "ai-err")}>{note.text}</div>}
           <div className="composer">
             {task.kind === "file" && (
               <label className="composer-line composer-file">
                 <Paperclip />
-                <span>{file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB), andere wählen` : "Datei wählen…"}</span>
+                <span>{file ? `${file.name} (${Math.max(1, Math.round(file.size / 1024))} KB), choose another` : "Choose a file…"}</span>
                 <input
                   type="file"
                   hidden
@@ -323,7 +327,7 @@ export function AI() {
                     const f = e.target.files?.[0];
                     e.target.value = "";
                     if (!f) return;
-                    if (f.size > 60 * 1024 * 1024) return setNote({ err: true, text: "Die Datei ist über 60 MB. Nimm den neueren Teil." });
+                    if (f.size > 60 * 1024 * 1024) return setNote({ err: true, text: "The file is over 60 MB. Use the newer part." });
                     setFile({ name: f.name, size: f.size, text: await f.text() });
                   }}
                 />
@@ -333,7 +337,7 @@ export function AI() {
               <textarea
                 rows={2}
                 value={input}
-                placeholder={task.kind === "text" ? "Text einfügen…" : task.kind === "file" ? "Optional: worauf soll Claude achten?" : "Frage…"}
+                placeholder={task.kind === "text" ? "Paste text…" : task.kind === "file" ? "Optional: what should Claude look for?" : "Question…"}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && (e.ctrlKey || e.metaKey || (!e.shiftKey && task.kind === "chat"))) {
@@ -343,12 +347,12 @@ export function AI() {
                 }}
               />
               {busy ? (
-                <Button className="send" onClick={() => abort.current?.abort()} icon={<Square />} aria-label="Stopp">
-                  <span>Stopp</span>
+                <Button className="send" onClick={() => abort.current?.abort()} icon={<Square />} aria-label="Stop">
+                  <span>Stop</span>
                 </Button>
               ) : (
-                <Button className="send" variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()} aria-label="Senden">
-                  <span>Senden</span>
+                <Button className="send" variant="primary" onClick={send} icon={<Send />} disabled={task.kind === "file" ? !file : !input.trim()} aria-label="Send">
+                  <span>Send</span>
                 </Button>
               )}
             </div>

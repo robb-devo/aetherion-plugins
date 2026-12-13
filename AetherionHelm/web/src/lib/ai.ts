@@ -1,4 +1,4 @@
-// "KI-Aufgaben": single tasks run with Robb's own Anthropic key. The key never touches the panel server.
+// "AI Tasks": single tasks run with Robb's own Anthropic key. The key never touches the panel server.
 //  - Windows app: the key lives in the app's main process (encrypted by Windows) and the call is made there (window.lullvaneAI).
 //  - Android app: the key lives in the app's private storage and the call is made from the app itself.
 //  - Plain browser: unavailable, because there is no safe place to keep the key.
@@ -25,51 +25,51 @@ export interface AiModel {
 }
 
 const CONTEXT =
-  "Kontext: Lullvane ist Robbs Minecraft-MMO-Netzwerk (Paper 1.21.1 plus Velocity-Proxy, Plugins in Java, Server auf Hetzner). " +
-  "Robb spricht Deutsch, ist kein Programmierer und will kurze, klare Antworten in einfachem Deutsch. Keine Floskeln, kein Lob, keine Vorreden.";
+  "Context: Lullvane is Robb's Minecraft MMO network (Paper 1.21.1 plus a Velocity proxy, plugins in Java, servers on Hetzner). " +
+  "Robb is not a programmer and wants short, clear answers in plain language. Reply in the language the user writes in (English by default). No filler, no praise, no preamble.";
 
 // Add a task = add an entry here. The prompt lives in the panel, so a panel deploy updates it on every device.
 export const TASKS: AiTask[] = [
   {
     id: "chat",
-    title: "Frei fragen",
-    short: "Fragen",
-    hint: "Ein ganz normaler Chat mit Claude, mit deinem Key.",
+    title: "Ask anything",
+    short: "Ask",
+    hint: "A plain chat with Claude, using your key.",
     kind: "chat",
-    system: CONTEXT + " Antworte kurz. Wenn etwas unklar ist, nimm die wahrscheinlichste Lesart und sag, welche du genommen hast.",
+    system: CONTEXT + " Keep answers short. If something is unclear, take the most likely reading and say which one you took.",
   },
   {
     id: "logs",
-    title: "Server-Log prüfen",
-    short: "Server-Log",
-    hint: "Log-Datei wählen (latest.log o. ä.). Claude sucht Fehler, Warnungen und Auffälliges.",
+    title: "Check a server log",
+    short: "Server log",
+    hint: "Choose a log file (latest.log or similar). Claude looks for errors, warnings and anything unusual.",
     kind: "file",
     system:
       CONTEXT +
-      " Du bekommst den Ausschnitt einer Server-Logdatei (bei langen Dateien das Ende). Finde echte Probleme: Exceptions, Plugin-Fehler, " +
-      "Lags (Can't keep up), fehlende Dateien/Texturen, wiederholte Warnungen. Gruppiere gleiche Meldungen. " +
-      "Format: 1) ein Satz Gesamtbild, 2) Liste der Probleme nach Schwere (Schwer / Mittel / Egal), je mit Plugin/Klasse, Zeile als Beleg und was wahrscheinlich die Ursache ist. " +
-      "Erfinde nichts: was du im Log nicht siehst, sagst du nicht. Normale Start-Meldungen ignorierst du.",
+      " You get an excerpt of a server log file (the end, for long files). Find real problems: exceptions, plugin errors, " +
+      "lag (Can't keep up), missing files/textures, repeated warnings. Group identical messages. " +
+      "Format: 1) one sentence of overall picture, 2) a list of problems by severity (Severe / Medium / Minor), each with plugin/class, the line as evidence and the likely cause. " +
+      "Invent nothing: what you do not see in the log, you do not say. Ignore normal startup messages.",
   },
   {
     id: "feedback",
-    title: "Feedback ordnen",
+    title: "Sort feedback",
     short: "Feedback",
-    hint: "Deine Testnotizen oder Chat-Zeilen einfügen. Claude macht daraus eine saubere, sortierte Liste.",
+    hint: "Paste your test notes or chat lines. Claude turns them into a clean, sorted list.",
     kind: "text",
     system:
       CONTEXT +
-      " Du bekommst rohe Testnotizen. Mach daraus eine nummerierte Liste: pro Punkt eine Zeile 'Was ist kaputt oder gewünscht', danach Typ (Bug / Wunsch / Frage), " +
-      "Dringlichkeit (hoch / mittel / niedrig) und, wenn aus dem Text erkennbar, wo (Ort, NPC, Befehl). Gleiche Punkte zusammenfassen. " +
-      "Nichts dazuerfinden, Robbs Wörter behalten. Am Ende: ein Satz, was zuerst drankommen sollte.",
+      " You get raw test notes. Turn them into a numbered list: one line per item saying what is broken or wanted, then the type (bug / wish / question), " +
+      "urgency (high / medium / low) and, if the text shows it, where (place, NPC, command). Merge duplicate items. " +
+      "Add nothing of your own and keep Robb's own words. At the end: one sentence on what to tackle first.",
   },
 ];
 
 export const MODELS: AiModel[] = [
-  { id: "claude-fable-5-2", label: "Fable 5.2 (am stärksten, teurer)", inUsd: 8, outUsd: 40, fallback: true },
-  { id: "claude-opus-5-5", label: "Opus 5.5 (stark, Standard)", inUsd: 4, outUsd: 20, fallback: true },
-  { id: "claude-sonnet-5-5", label: "Sonnet 5.5 (schneller, billiger)", inUsd: 2, outUsd: 10, fallback: true },
-  { id: "claude-haiku-5-5", label: "Haiku 5.5 (sehr billig, einfach)", inUsd: 0.1, outUsd: 0.5, fallback: false },
+  { id: "claude-fable-5-2", label: "Fable 5.2 (strongest, pricier)", inUsd: 8, outUsd: 40, fallback: true },
+  { id: "claude-opus-5-5", label: "Opus 5.5 (strong, default)", inUsd: 4, outUsd: 20, fallback: true },
+  { id: "claude-sonnet-5-5", label: "Sonnet 5.5 (faster, cheaper)", inUsd: 2, outUsd: 10, fallback: true },
+  { id: "claude-haiku-5-5", label: "Haiku 5.5 (very cheap, simple)", inUsd: 0.1, outUsd: 0.5, fallback: false },
 ];
 
 const MAX_INPUT_CHARS = 600_000; // about 150k tokens; longer files are cut from the front (the end of a log matters most)
@@ -92,11 +92,11 @@ export interface RunRes {
 export function buildParams(req: RunReq) {
   const m = MODELS.find((x) => x.id === req.model) ?? MODELS[0];
   const messages = req.turns.map((t) => ({ role: t.role, content: t.text }));
-  if (!messages.length || messages[messages.length - 1].role !== "user") throw new Error("Nichts zu tun.");
+  if (!messages.length || messages[messages.length - 1].role !== "user") throw new Error("Nothing to do.");
   if (req.attachment) {
     const a = req.attachment;
-    const body = a.text.length > MAX_INPUT_CHARS ? "[… Anfang gekürzt …]\n" + a.text.slice(-MAX_INPUT_CHARS) : a.text;
-    messages[0] = { role: "user", content: `Datei "${a.name}":\n\`\`\`\n${body}\n\`\`\`\n\n${messages[0].content}` };
+    const body = a.text.length > MAX_INPUT_CHARS ? "[… beginning cut …]\n" + a.text.slice(-MAX_INPUT_CHARS) : a.text;
+    messages[0] = { role: "user", content: `File "${a.name}":\n\`\`\`\n${body}\n\`\`\`\n\n${messages[0].content}` };
   }
   const params: Record<string, unknown> = {
     model: m.id,
@@ -120,25 +120,25 @@ function cost(modelId: string, u: { input_tokens?: number; output_tokens?: numbe
 
 export function friendlyError(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
-  if (/abort/i.test(m)) return "Abgebrochen.";
-  if (/credit balance|billing/i.test(m)) return "Das API-Guthaben ist leer oder nicht freigeschaltet.";
-  if (/429|rate/i.test(m)) return "Zu viele Anfragen gerade (Rate-Limit). Kurz warten und nochmal.";
-  if (/401|authentication|invalid x-api-key/i.test(m)) return "Der Key wird nicht akzeptiert. Unter 'Key' neu eintragen.";
-  if (/ENOTFOUND|ECONNREFUSED|fetch failed|network|Failed to fetch/i.test(m)) return "Keine Verbindung zu Anthropic.";
+  if (/abort/i.test(m)) return "Cancelled.";
+  if (/credit balance|billing/i.test(m)) return "The API credit is empty or not enabled.";
+  if (/429|rate/i.test(m)) return "Too many requests right now (rate limit). Wait a moment and try again.";
+  if (/401|authentication|invalid x-api-key/i.test(m)) return "The key is not accepted. Enter it again under 'Key'.";
+  if (/ENOTFOUND|ECONNREFUSED|fetch failed|network|Failed to fetch/i.test(m)) return "No connection to Anthropic.";
   return m;
 }
 
 export interface Backend {
   kind: "windows" | "android";
   hint(): Promise<string | null>; // "…abcd" or null when no key is stored
-  setKey(key: string): Promise<void>; // validates, throws a German message
+  setKey(key: string): Promise<void>; // validates, throws a readable message
   clearKey(): Promise<void>;
   run(req: RunReq): Promise<RunRes>;
 }
 
 const KEY_RE = /^sk-ant-[A-Za-z0-9_-]{20,}$/;
 const checkShape = (k: string) => {
-  if (!KEY_RE.test(k)) throw new Error("Das sieht nicht wie ein Anthropic-Key aus (sk-ant-api…). Einen Key gibt es in console.anthropic.com unter API Keys.");
+  if (!KEY_RE.test(k)) throw new Error("That does not look like an Anthropic key (sk-ant-api…). You can get a key at console.anthropic.com under API Keys.");
 };
 
 // ---- Windows: everything happens in the Electron main process ----
@@ -159,7 +159,7 @@ function windowsBackend(b: Bridge): Backend {
     async setKey(k) {
       checkShape(k.trim());
       const r = await b.setKey(k.trim());
-      if (!r.ok) throw new Error(r.error || "Key konnte nicht gespeichert werden.");
+      if (!r.ok) throw new Error(r.error || "The key could not be saved.");
     },
     clearKey: () => b.clearKey(),
     async run(req) {
@@ -170,7 +170,7 @@ function windowsBackend(b: Bridge): Backend {
       req.signal?.addEventListener("abort", onAbort);
       try {
         const r = await b.run(id, params);
-        if (!r.ok) throw new Error(r.error || "Fehler");
+        if (!r.ok) throw new Error(r.error || "Error");
         return { text: r.text ?? "", costUsd: cost(r.model ?? req.model, r.usage), truncated: r.stop === "max_tokens" };
       } finally {
         off();
@@ -211,13 +211,13 @@ function androidBackend(): Backend {
     },
     async run(req) {
       const key = get();
-      if (!key) throw new Error("Kein Key hinterlegt.");
+      if (!key) throw new Error("No key saved.");
       const params = buildParams(req);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const stream = (await client(key)).beta.messages.stream(params as any, { signal: req.signal });
       stream.on("text", (t: string) => req.onText(t));
       const final = await stream.finalMessage();
-      if (final.stop_reason === "refusal") throw new Error("Claude hat diese Anfrage abgelehnt.");
+      if (final.stop_reason === "refusal") throw new Error("Claude declined this request.");
       const text = final.content.filter((b) => b.type === "text").map((b) => ("text" in b ? b.text : "")).join("");
       return { text, costUsd: cost(final.model || req.model, final.usage), truncated: final.stop_reason === "max_tokens" };
     },

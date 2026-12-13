@@ -1,20 +1,21 @@
 import { Check, Copy, ExternalLink, Search, Star, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { go, href } from "../lib/router";
-import { AREA_ORDER, STATUS_ORDER, SERVERS, statusSlug, isOpen, useCockpit, type Cmd, type Cockpit, type ListItem, type ListKey } from "../lib/cockpit";
+import { AREA_ORDER, STATUS_ORDER, SERVERS, statusSlug, isOpen, show, whatOf, notesOf, whereOf, serverNoteOf, useCockpit, type Cmd, type Cockpit, type ListItem, type ListKey } from "../lib/cockpit";
 import { marks, tokens, norm } from "../lib/search";
 import { Badge, Empty, PageHead, Segmented, Skeleton, useDebounced } from "../components/ui";
 import { cx } from "../components/ui";
+import { lang } from "../lib/i18n";
 
 export type CockpitTab = "beta" | "befehle" | ListKey;
 
 const PLACEHOLDER: Record<CockpitTab, string> = {
-  befehle: "Suchen: morningbell, wipe, kamera, boss, pit event, npc …",
-  beta: "Suchen im Weg zur Beta …",
-  robb: "Suchen in deiner Liste …",
-  feedback: "Suchen im Feedback …",
-  befunde: "Suchen in den Befunden …",
-  ideen: "Suchen in den Ideen …",
+  befehle: "Search: morningbell, wipe, camera, boss, pit event, npc …",
+  beta: "Search the road to beta …",
+  robb: "Search your list …",
+  feedback: "Search the feedback …",
+  befunde: "Search the findings …",
+  ideen: "Search the ideas …",
 };
 const REPO = "https://github.com/robb-devo/aetherion-plugins/blob/";
 
@@ -54,7 +55,7 @@ function CopyBtn({ text, label }: { text: string; label: string }) {
       }}
     >
       {ok ? <Check size={14} /> : <Copy size={14} />}
-      {ok ? "Kopiert" : "Kopieren"}
+      {ok ? "Copied" : "Copy"}
     </button>
   );
 }
@@ -68,12 +69,12 @@ function whoTone(w: string) {
 
 function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: boolean; commit?: string; query: string }) {
   const meta: [string, React.ReactNode][] = [];
-  if (r.aliases) meta.push(["Aliase", r.aliases]);
+  if (r.aliases) meta.push(["Aliases", r.aliases]);
   if (r.plugin) meta.push(["Plugin", r.plugin]);
-  if (r.permission) meta.push(["Recht", r.permission]);
-  if (r.where) meta.push(["Wo", <Hl text={r.where} ts={ts} />]);
-  if (r.server_note) meta.push(["Server", r.server_note]);
-  if (r.notes_de) meta.push(["Hinweise", <Hl text={r.notes_de} ts={ts} />]);
+  if (r.permission) meta.push(["Permission", r.permission]);
+  if (whereOf(r)) meta.push(["Where", <Hl text={whereOf(r)} ts={ts} />]);
+  if (serverNoteOf(r)) meta.push(["Server", serverNoteOf(r)]);
+  if (notesOf(r)) meta.push(["Notes", <Hl text={notesOf(r)} ts={ts} />]);
   if (r.source) {
     const m = String(r.source).match(/^([^:\s]+?)(?::(\d+))?(?:[-–,].*)?$/);
     meta.push([
@@ -88,8 +89,8 @@ function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: bo
     ]);
   }
   const qt = tokens(query);
-  const vis = norm(`${r.syntax} ${r.what_de} ${r.example}`);
-  const autoOpen = flat && !!r.notes_de && qt.some((t) => t.length > 2 && !vis.includes(t) && norm(r.notes_de).includes(t));
+  const vis = norm(`${r.syntax} ${whatOf(r)} ${r.example}`);
+  const autoOpen = flat && !!notesOf(r) && qt.some((t) => t.length > 2 && !vis.includes(t) && norm(notesOf(r)).includes(t));
   return (
     <div className={cx("ck-row", r.kind !== "Befehl" && "sub")}>
       <div className="ck-cmd">
@@ -97,7 +98,7 @@ function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: bo
           <code>
             <Hl text={r.syntax} ts={ts} />
           </code>
-          <CopyBtn text={r.copy || r.syntax} label="Befehl kopieren" />
+          <CopyBtn text={r.copy || r.syntax} label="Copy command" />
         </div>
         <div className="ck-badges">
           {r.test_shortcut && (
@@ -106,10 +107,10 @@ function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: bo
             </Badge>
           )}
           <Badge tone={whoTone(r.who)} outline={!whoTone(r.who)}>
-            {r.who === "Intern (vom System benutzt)" ? "Intern" : r.who}
+            {r.who === "Intern (vom System benutzt)" ? show("Intern") : show(r.who)}
           </Badge>
-          {r.kind !== "Befehl" && <Badge outline>{r.kind}</Badge>}
-          {flat && <Badge outline>{r.area}</Badge>}
+          {r.kind !== "Befehl" && <Badge outline>{show(r.kind)}</Badge>}
+          {flat && <Badge outline>{show(r.area)}</Badge>}
           {(r.servers || []).map((s) => (
             <span key={s} className="ck-srv">
               {s}
@@ -119,15 +120,15 @@ function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: bo
       </div>
       <div className="ck-info">
         <p className="ck-what">
-          <Hl text={r.what_de} ts={ts} />
+          <Hl text={whatOf(r)} ts={ts} />
         </p>
         {r.example && (
           <div className="ck-ex">
-            <span className="eyebrow">Beispiel</span>
+            <span className="eyebrow">Example</span>
             <code>
               <Hl text={r.example} ts={ts} />
             </code>
-            <CopyBtn text={r.example} label="Beispiel kopieren" />
+            <CopyBtn text={r.example} label="Copy example" />
           </div>
         )}
         {meta.length > 0 && (
@@ -149,10 +150,10 @@ function CmdRow({ r, ts, flat, commit, query }: { r: Cmd; ts: string[]; flat: bo
 }
 
 const WHO = [
-  { value: "", label: "Alle" },
-  { value: "Spieler", label: "Spieler" },
+  { value: "", label: "All" },
+  { value: "Spieler", label: "Players" },
   { value: "OP/Admin", label: "OP/Admin" },
-  { value: "Nur Konsole", label: "Konsole" },
+  { value: "Nur Konsole", label: "Console" },
 ];
 
 function Commands({ ck, q }: { ck: Cockpit; q: string }) {
@@ -189,13 +190,13 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
       <div className="ck-filters">
         <Segmented size="sm" value={who} options={WHO} onChange={setWho} />
         <select className="input ck-select" value={srv} onChange={(e) => setSrv(e.target.value)} aria-label="Server">
-          <option value="">Alle Server</option>
+          <option value="">All servers</option>
           {SERVERS.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
         <button type="button" className="ck-chip" aria-pressed={test} onClick={() => setTest(!test)}>
-          <Star size={12} /> Test-Abkürzungen
+          <Star size={12} /> Test shortcuts
         </button>
         {filtered && (
           <button
@@ -208,7 +209,7 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
               setAreas(new Set());
             }}
           >
-            <X size={12} /> Filter löschen
+            <X size={12} /> Clear filters
           </button>
         )}
       </div>
@@ -225,33 +226,33 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
               setAreas(n);
             }}
           >
-            {a}
+            {show(a)}
             <span className="n">{counts[a]}</span>
           </button>
         ))}
       </div>
       <div className="ck-count tiny faint">
-        {hits.length} von {data.rows.length} Befehlen · Code-Stand {(data.commit || "").slice(0, 7)}
+        {hits.length} of {data.rows.length} commands · code version {(data.commit || "").slice(0, 7)}
       </div>
       {!filtered && (data.quick || []).length > 0 && (
         <div className="ck-quick">
-          <div className="eyebrow">Die wichtigsten Test-Abkürzungen</div>
+          <div className="eyebrow">The most useful test shortcuts</div>
           <ul>
             {data.quick!.map((x) => (
               <li key={x.cmd}>
                 <code>{x.cmd}</code>
-                <CopyBtn text={x.cmd} label="Kopieren" />
-                <span className="muted small">{x.what}</span>
+                <CopyBtn text={x.cmd} label="Copy" />
+                <span className="muted small">{lang === "de" ? x.what : x.what_en ?? x.what}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
-      {!hits.length && <Empty icon={<Search />} title="Nichts gefunden" text="Versuch ein anderes Wort oder setz die Filter zurück." />}
+      {!hits.length && <Empty icon={<Search />} title="Nothing found" text="Try another word or reset the filters." />}
       {res && hits.length > 0 && (
         <section className="ck-group">
           <h2>
-            {res.loose ? "Keine exakten Treffer, ähnliche Einträge" : "Beste Treffer zuerst"} <span className="n">{hits.length}</span>
+            {res.loose ? "No exact matches, similar entries" : "Best matches first"} <span className="n">{hits.length}</span>
           </h2>
           <div className="ck-list">
             {hits.map((r, i) => (
@@ -263,7 +264,7 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
       {groups?.map(([a, rows]) => (
         <section className="ck-group" key={a}>
           <h2>
-            {a} <span className="n">{rows.length}</span>
+            {show(a)} <span className="n">{rows.length}</span>
           </h2>
           <div className="ck-list">
             {rows.map((r, i) => (
@@ -278,13 +279,13 @@ function Commands({ ck, q }: { ck: Cockpit; q: string }) {
 
 function Item({ it, ts, road }: { it: ListItem; ts: string[]; road: boolean }) {
   const cls = road ? (it.status === "erledigt" ? "done" : it.status === "als Nächstes" || it.status === "läuft" ? "now" : "") : "";
-  const metas = [it.area, it.who, it.date ? "Stand " + it.date : "", it.source].filter(Boolean) as string[];
+  const metas = [it.area, it.who, it.date ? "As of " + it.date : "", it.source].filter(Boolean) as string[];
   // long notes start folded so the list stays scannable; a search opens them, because the hit may be further down
   const long = (it.detail?.length ?? 0) > 280 && !ts.length;
   const [open, setOpen] = useState(false);
   return (
     <div className={cx("ck-item", cls, !road && "flat")}>
-      <span className={cx("ck-st", "s-" + statusSlug(it.status))}>{it.status}</span>
+      <span className={cx("ck-st", "s-" + statusSlug(it.status))}>{show(it.status)}</span>
       <div>
         <h3>
           <Hl text={it.title} ts={ts} />
@@ -296,7 +297,7 @@ function Item({ it, ts, road }: { it: ListItem; ts: string[]; road: boolean }) {
         )}
         {long && (
           <button type="button" className="ck-more" onClick={() => setOpen(!open)}>
-            {open ? "Weniger" : "Mehr anzeigen"}
+            {open ? "Show less" : "Show more"}
           </button>
         )}
         {metas.length > 0 && (
@@ -341,16 +342,16 @@ function ListView({ ck, tab, q }: { ck: Cockpit; tab: ListKey; q: string }) {
               setSt(n);
             }}
           >
-            {s}
+            {show(s)}
             <span className="n">{counts[s]}</span>
           </button>
         ))}
       </div>
       <div className="ck-count tiny faint">
-        {hits.length} von {sec.items.length} Punkten · Stand {ck.lists!.updated}
+        {hits.length} of {sec.items.length} items · as of {ck.lists!.updated}
       </div>
       {!hits.length ? (
-        <Empty icon={<Search />} title="Nichts gefunden" />
+        <Empty icon={<Search />} title="Nothing found" />
       ) : tab === "beta" ? (
         <div className="ck-items road">
           {hits.map((it, i) => (
@@ -361,7 +362,7 @@ function ListView({ ck, tab, q }: { ck: Cockpit; tab: ListKey; q: string }) {
         order.map((s) => (
           <div className="ck-sub" key={s}>
             <h3 className="ck-gh">
-              <span className={cx("ck-st", "s-" + statusSlug(s))}>{s}</span>
+              <span className={cx("ck-st", "s-" + statusSlug(s))}>{show(s)}</span>
               <span className="n">{by.get(s)!.length}</span>
               {ck.lists!.statuses[s] ? <small>{ck.lists!.statuses[s]}</small> : null}
             </h3>
@@ -377,7 +378,7 @@ function ListView({ ck, tab, q }: { ck: Cockpit; tab: ListKey; q: string }) {
   );
 }
 
-/** What needs Robb right now, across all lists: the overview strip on top of "Weg zur Beta". */
+/** What needs Robb right now, across all lists: the overview strip on top of "Road to Beta". */
 function Pulse({ ck }: { ck: Cockpit }) {
   const sections = ck.lists!.sections;
   const waiting = Object.values(sections).flatMap((s) => s.items).filter((it) => it.status === "wartet auf dich");
@@ -389,21 +390,21 @@ function Pulse({ ck }: { ck: Cockpit }) {
     <div className="ck-pulse">
       <div className="ck-tile" onClick={() => go("robb")} role="link" tabIndex={0}>
         <b className={waiting.length ? "hot" : ""}>{waiting.length}</b>
-        <span>warten auf dich</span>
+        <span>waiting on you</span>
       </div>
       <div className="ck-tile">
         <b>{running.length}</b>
-        <span>laufen gerade</span>
+        <span>running now</span>
       </div>
       <div className="ck-tile">
         <b>{next.length}</b>
-        <span>kommen als Nächstes</span>
+        <span>up next</span>
       </div>
       <div className="ck-tile wide">
         <b>
           {done}/{total}
         </b>
-        <span>Beta-Schritte fertig</span>
+        <span>beta steps done</span>
         <div className="ck-bar">
           <i style={{ width: `${total ? (done / total) * 100 : 0}%` }} />
         </div>
@@ -413,12 +414,12 @@ function Pulse({ ck }: { ck: Cockpit }) {
 }
 
 const TITLES: Record<CockpitTab, string> = {
-  beta: "Weg zur Beta",
-  befehle: "Befehle",
-  robb: "Robbs Liste",
-  feedback: "Feedback von anderen",
-  befunde: "Claudes Befunde",
-  ideen: "Ideen-Parkplatz",
+  beta: "Road to Beta",
+  befehle: "Commands",
+  robb: "Robb's List",
+  feedback: "Feedback from others",
+  befunde: "Claude's Findings",
+  ideen: "Idea Parking Lot",
 };
 
 export function Cockpit({ tab }: { tab: CockpitTab }) {
@@ -444,7 +445,7 @@ export function Cockpit({ tab }: { tab: CockpitTab }) {
   const sec = !isCmd && ck?.lists?.sections[tab];
   return (
     <div className="page ck">
-      <PageHead title={TITLES[tab]} sub={isCmd ? "Alle Befehle des Netzwerks, geprüft gegen den Code. Tippfehler sind okay, Deutsch und Englisch auch." : sec ? sec.intro : undefined} />
+      <PageHead title={TITLES[tab]} sub={isCmd ? "Every command of the network, checked against the code. Typos are fine, English and German both work." : sec ? sec.intro : undefined} />
       <div className="ck-search input-icon">
         <Search />
         <input
@@ -457,7 +458,7 @@ export function Cockpit({ tab }: { tab: CockpitTab }) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          aria-label="Suche"
+          aria-label="Search"
         />
         <kbd className="ck-kbd">/</kbd>
       </div>
@@ -471,7 +472,7 @@ export function Cockpit({ tab }: { tab: CockpitTab }) {
         ck.cmds ? (
           <Commands ck={ck} q={q} />
         ) : (
-          <Empty title="Befehle nicht gefunden" text="commands.json fehlt im App-Build." />
+          <Empty title="Commands not found" text="commands.json is missing from the app build." />
         )
       ) : ck.lists && ck.lists.sections[tab] ? (
         <>
@@ -479,7 +480,7 @@ export function Cockpit({ tab }: { tab: CockpitTab }) {
           <ListView ck={ck} tab={tab} q={q} />
         </>
       ) : (
-        <Empty title="Listen nicht verfügbar" text={`${ck.listsError ?? "Die Listen fehlen."} Die Befehle gehen trotzdem.`} action={<a className="btn sm" href={href("befehle")}>Zu den Befehlen</a>} />
+        <Empty title="Lists not available" text={`${ck.listsError ?? "The lists are missing."} The commands still work.`} action={<a className="btn sm" href={href("befehle")}>Go to the commands</a>} />
       )}
     </div>
   );

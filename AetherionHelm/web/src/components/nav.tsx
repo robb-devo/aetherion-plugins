@@ -14,24 +14,24 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   {
     group: "Lullvane",
     items: [
-      { id: "beta", label: "Weg zur Beta", icon: Compass, hint: "Wo wir stehen, was als Nächstes kommt" },
-      { id: "befehle", label: "Befehle", icon: Terminal, hint: "Alle Befehle, schnell gefunden" },
-      { id: "robb", label: "Robbs Liste", icon: ListChecks, hint: "Deine Punkte, nach Status sortiert" },
-      { id: "feedback", label: "Feedback", icon: MessageSquareQuote, hint: "Was andere gesagt haben" },
-      { id: "befunde", label: "Claudes Befunde", icon: Wrench, hint: "Was beim Prüfen aufgefallen ist" },
-      { id: "ideen", label: "Ideen-Parkplatz", icon: Lightbulb, hint: "Ideen, die warten" },
+      { id: "beta", label: "Road to Beta", icon: Compass, hint: "Where we are and what comes next" },
+      { id: "befehle", label: "Commands", icon: Terminal, hint: "Every command, found fast" },
+      { id: "robb", label: "Robb's List", icon: ListChecks, hint: "Your items, sorted by status" },
+      { id: "feedback", label: "Feedback", icon: MessageSquareQuote, hint: "What others have said" },
+      { id: "befunde", label: "Claude's Findings", icon: Wrench, hint: "What stood out during checks" },
+      { id: "ideen", label: "Idea Parking Lot", icon: Lightbulb, hint: "Ideas that are waiting" },
     ],
   },
   {
-    group: "KI",
+    group: "AI",
     items: [
-      { id: "ki", label: "KI-Aufgaben", icon: Sparkles, hint: "Aufgaben mit deinem eigenen Anthropic-Key" },
-      { id: "agent", label: "Agent", icon: Bot, hint: "Claude arbeitet auf deinem PC (Repo, Server)" },
-      { id: "lokal", label: "Lokal · Lull", icon: Brain, hint: "Deine eigene KI auf deiner Grafikkarte: Plugins, Testserver, Training" },
+      { id: "ki", label: "AI Tasks", icon: Sparkles, hint: "Tasks run with your own Anthropic key" },
+      { id: "agent", label: "Agent", icon: Bot, hint: "Claude works on your PC (repo, servers)" },
+      { id: "lokal", label: "Local · Lull", icon: Brain, hint: "Your own AI on your graphics card: plugins, test servers, training" },
     ],
   },
   {
-    group: "Netzwerk",
+    group: "Network",
     items: [
       { id: "overview", label: t("Overview"), icon: LayoutGrid, hint: t("The network at a glance") },
       { id: "servers", label: t("Servers"), icon: Server, hint: t("TPS, console, controls") },

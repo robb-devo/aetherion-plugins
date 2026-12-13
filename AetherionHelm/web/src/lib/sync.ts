@@ -51,7 +51,7 @@ if (pcSession)
 
 export async function syncFetch<T>(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal; code?: string } = {}): Promise<T> {
   const code = init.code || getCode();
-  if (!code) throw new Error("Nicht verbunden.");
+  if (!code) throw new Error("Not connected.");
   const post = init.method && init.method !== "GET";
   const r = await fetch(path, {
     method: init.method || "GET",
@@ -66,15 +66,15 @@ export async function syncFetch<T>(path: string, init: { method?: string; body?:
   } catch {
     /* not JSON */
   }
-  if (r.status === 413) throw new Error("Die Chats sind zu groß für den Abgleich. Lösch alte Agent-Chats.");
-  if (!r.ok) throw new Error((j as { error?: string } | null)?.error || `Fehler ${r.status}`);
+  if (r.status === 413) throw new Error("The chats are too large to sync. Delete old Agent chats.");
+  if (!r.ok) throw new Error((j as { error?: string } | null)?.error || `Error ${r.status}`);
   return j as T;
 }
 
 /** Links this device (phone, browser) to the PC with the code the PC shows. Tells whether that PC is online right now. */
 export async function linkWithCode(raw: string): Promise<{ hostOnline: boolean }> {
   const code = cleanCode(raw);
-  if (!code) throw new Error("Der Code hat 8 Zeichen, z. B. K7M2-QX9A.");
+  if (!code) throw new Error("The code has 8 characters, e.g. K7M2-QX9A.");
   const st = await syncFetch<{ hostOnline: boolean }>("/api/sync/ping", { code });
   setCode(code);
   return st;
@@ -168,12 +168,12 @@ async function syncKind(kind: ChatKind) {
       }
       window.dispatchEvent(new CustomEvent(EVENT, { detail: kind }));
     }
-    // empty "Neuer Chat" entries stay on their own device, so the lists do not fill up with blanks
+    // empty "New chat" entries stay on their own device, so the lists do not fill up with blanks
     const shared = slimForSync(merged.filter(worthSharing));
     if (JSON.stringify(shared) !== JSON.stringify(remote)) await syncFetch(`/api/sync/chats/${kind}`, { method: "PUT", body: shared });
     setStatus({ state: "ok", error: undefined, at: Date.now() });
   } catch (e) {
-    setStatus({ state: "error", error: e instanceof Error ? e.message : "Fehler" });
+    setStatus({ state: "error", error: e instanceof Error ? e.message : "Error" });
   } finally {
     busyKinds.delete(kind);
   }
@@ -185,7 +185,7 @@ async function syncAll() {
       const st = await syncFetch<{ hostOnline: boolean }>("/api/sync/ping");
       setStatus({ hostOnline: st.hostOnline });
     } catch (e) {
-      setStatus({ state: "error", error: e instanceof Error ? e.message : "Fehler" });
+      setStatus({ state: "error", error: e instanceof Error ? e.message : "Error" });
     }
   }
   await Promise.all([syncKind("ai"), syncKind("agent")]);
@@ -252,12 +252,12 @@ export function remoteAgent() {
     async start(req: Record<string, unknown>): Promise<{ ok: boolean; error?: string }> {
       try {
         const st = await syncFetch<{ hostOnline: boolean; busy: boolean }>("/api/sync/ping");
-        if (!st.hostOnline) return { ok: false, error: "Dein PC ist gerade nicht erreichbar. Die Bridge muss dort offen sein." };
-        if (st.busy) return { ok: false, error: "Es läuft schon eine Aufgabe." };
+        if (!st.hostOnline) return { ok: false, error: "Your PC is not reachable right now. The Bridge must be open there." };
+        if (st.busy) return { ok: false, error: "A task is already running." };
         await syncFetch("/api/sync/cmd", { method: "POST", body: { type: "start", ...req } });
         return { ok: true };
       } catch (e) {
-        return { ok: false, error: e instanceof Error ? e.message : "Fehler" };
+        return { ok: false, error: e instanceof Error ? e.message : "Error" };
       }
     },
     answer(id: string | null, allow: boolean, always?: boolean) {

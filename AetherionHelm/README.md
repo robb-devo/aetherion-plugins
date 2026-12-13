@@ -10,7 +10,7 @@ One app for the Lullvane network: the **cockpit** (roadmap "Weg zur Beta", Robb'
 # Helm (staff console)
 
 Staff panel for the network: live state of every server and the host, players with inventory and ender chest,
-console, punishments, reports, chat, audit log. Web app (PWA) plus an Android app; German UI.
+console, punishments, reports, chat, audit log. Web app (PWA) plus an Android app; English UI by default, German via the switch in Settings (covers the older panel pages only; the Lullvane pages are English only).
 
 | Part | What it is | Build |
 |---|---|---|

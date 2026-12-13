@@ -95,7 +95,7 @@
           '<div style="min-width:0"><div class="head"><span class="title">' + esc(m.title) + '</span><span class="when">jetzt</span></div>' +
           (m.text ? '<div class="text' + (m.code ? " code" : "") + '">' + esc(m.text) + "</div>" : "") +
           (acts ? '<div class="acts">' + acts + "</div>" : "") + "</div>" +
-          '<button class="x" title="Schließen">' + svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>') + "</button>" +
+          '<button class="x" title="Close">' + svg('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>') + "</button>" +
           (m.ttl ? '<div class="bar"></div>' : "");
         var t = { id: m.id, el: el, ttl: m.ttl || 0, left: m.ttl || 0, bar: el.querySelector(".bar") };
         live[m.id] = t;
