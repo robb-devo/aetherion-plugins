@@ -263,6 +263,9 @@ public final class LvText {
     }
 
     private static float mcWidth(Face face, int px, String s) {
+        if (!LvPixelFont.mcReady()) {
+            return LvPixelFont.width(s, bold(face)) * mcScale(px); // start-up: the game's font is not loaded yet
+        }
         // measured as drawn: in Arabic and Persian drawString shapes the text first, which changes the letters' widths
         Font font = Minecraft.getInstance().font;
         if (bold(face)) {
@@ -277,6 +280,11 @@ public final class LvText {
             return; // Minecraft's font draws an alpha below 4 as fully opaque
         }
         float sc = mcScale(px);
+        if (!LvPixelFont.mcReady()) {
+            // start-up: the game's font would draw every letter as a box until it is loaded
+            LvPixelFont.draw(g, s, Math.round(x), Math.round(y + ascent(face, px) - 7f * sc), sc, bold(face), argb);
+            return;
+        }
         Font font = Minecraft.getInstance().font;
         g.flush();
         g.pose().pushPose();

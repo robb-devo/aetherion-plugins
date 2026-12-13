@@ -258,7 +258,7 @@ def sprites(out):
             dx, dy = (x - W / 2) / (W / 2), (y - H / 2) / (H / 2)
             r = (dx * dx * 0.9 + dy * dy * 1.1) ** 0.5
             px[x, y] = int(max(0, min(255, (r - 0.55) / 0.6 * 255)))
-    vig = Image.new("RGBA", (W, H), (6, 8, 24, 0))
+    vig = Image.new("RGBA", (W, H), (11, 8, 6, 0))  # the ink of the brand (gen_carrier OUT)
     vig.putalpha(v.filter(ImageFilter.GaussianBlur(8)))
     vig.save(os.path.join(out, "vignette.png"), optimize=True)
 
@@ -271,7 +271,7 @@ if __name__ == "__main__":
         sys.path.insert(0, brand)
         import gen_brand
         gen_brand.wordmark("a").save(os.path.join(out, "wordmark.png"), optimize=True)
-        gen_brand.up(gen_brand.icon("b"), 4).save(
+        gen_brand.up(gen_brand.icon(), 4).save(
             os.path.join(os.path.dirname(os.path.dirname(out)), "icon.png"), optimize=True)
         print("wordmark + icon from gen_brand.py")
     else:

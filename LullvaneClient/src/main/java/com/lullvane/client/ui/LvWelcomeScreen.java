@@ -85,9 +85,9 @@ public class LvWelcomeScreen extends LvScreen {
         List<Float> rowH = new ArrayList<>();
         float cardsY = y;
         for (LvProfile p : LvProfile.values()) {
-            rows.add(new LvChoiceRow(p.displayName(), p.description(), p == recommended ? L.t("profile.recommended") : null,
-                () -> profile == p, () -> profile = p));
-            float rh = Math.round(LvChoiceRow.heightFor(p.description(), w));
+            String note = p == recommended ? L.t("profile.recommended") : null;
+            rows.add(new LvChoiceRow(p.displayName(), p.description(), note, () -> profile == p, () -> profile = p));
+            float rh = Math.round(LvChoiceRow.heightFor(p.description(), null, note, w));
             rowH.add(rh);
             y += rh;
         }
