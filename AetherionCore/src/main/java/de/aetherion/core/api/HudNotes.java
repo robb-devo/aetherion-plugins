@@ -43,6 +43,13 @@ public final class HudNotes {
     public static final int MAX = 2;
     /** At most this many waiting; a new one beyond that drops the oldest waiting one. */
     public static final int WAITING = 4;
+    /**
+     * The text width of a note, px in the game's lettering (the status tile's width less its caps; the HUD that
+     * draws it, Items HudSlots, reads it here).
+     */
+    public static final int TEXT_PX = 113;
+    /** Lines of a note's body under a one-line title; more turn over as pages while it stays (Items HudSlots). */
+    public static final int BODY_LINES = 3;
 
     /** One note as the HUD draws it. {@code icon} may be null; {@code rows} are body lines (colours inside). */
     public record Note(BarChrome.Icon icon, Component title, TextColor accent, List<Component> rows, long born,
@@ -171,8 +178,11 @@ public final class HudNotes {
         if (player == null || title == null || !HudCanvas.draws(player)) {
             return false;
         }
-        Waiting note = new Waiting(icon, title, accent, rows == null ? List.of() : List.copyOf(rows),
-                Math.max(20, ticks), quiet);
+        List<Component> body = rows == null ? List.of() : List.copyOf(rows);
+        // a body longer than the plate turns its pages while it stays: each page gets the whole time (Robb
+        // 2026-12-13: the popups "zeigen nicht alles an")
+        int pages = Math.max(1, (bodyLines(body) + BODY_LINES - 1) / BODY_LINES);
+        Waiting note = new Waiting(icon, title, accent, body, Math.max(20, ticks) * Math.min(3, pages), quiet);
         Line line = NOTES.computeIfAbsent(player.getUniqueId(), id -> new Line());
         synchronized (line) {
             if (quiet && line.waiting.size() >= WAITING) {
@@ -187,6 +197,38 @@ public final class HudNotes {
         }
         HudCanvas.repaint(player);
         return true;
+    }
+
+    /** About how many lines the rows take at {@link #TEXT_PX} (each row from its own line, wrapped on spaces). */
+    static int bodyLines(List<Component> rows) {
+        int lines = 0;
+        int space = Math.max(1, TextWidth.advance(' '));
+        for (Component row : rows) {
+            String text = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                    .serialize(row).strip();
+            if (text.isEmpty()) {
+                continue;
+            }
+            int line = 0;
+            lines++;
+            for (String word : text.split("\\s+")) {
+                int w = 0;
+                for (int i = 0; i < word.length(); ) {
+                    int cp = word.codePointAt(i);
+                    i += Character.charCount(cp);
+                    int advance = TextWidth.advance(cp);
+                    w += advance == TextWidth.UNKNOWN ? 0 : advance;
+                }
+                int tried = line == 0 ? w : line + space + w;
+                if (line > 0 && tried > TEXT_PX) {
+                    lines++;
+                    line = w;
+                } else {
+                    line = tried;
+                }
+            }
+        }
+        return lines;
     }
 
     /** The notes up for this player, newest first (the painter draws what fits, then tells {@link #room}). */

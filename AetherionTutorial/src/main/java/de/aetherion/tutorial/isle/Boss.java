@@ -438,7 +438,7 @@ final class Boss implements Listener {
         plugin.store().save(player.getUniqueId(), entry);
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.HOSTILE, 0.8f, 0.6f);
         Guide.toast(player, Txt.t(player, "Catch your breath", "Atme durch"),
-                Txt.t(player, "§7He waits in his bell. Nobody loses on Morningbell.", "§7Er wartet in seiner Glocke. Auf Morningbell verliert niemand."),
+                Txt.t(player, "§7He waits in his bell.", "§7Er wartet in der Glocke."),
                 Txt.plainKeys(player, Txt.t(player, "Yellow ! = {swap}   ·   Red !! = {sneak} + {jump}", "Gelbes ! = {swap}   ·   Rotes !! = {sneak} + {jump}")));
     }
 

@@ -1123,20 +1123,21 @@ public final class HudCards implements Listener {
         for (String row : rows) {
             written += Math.max(1, (int) Math.ceil(de.aetherion.core.api.TextWidth.legacy(row) / (double) SCROLL_LINE));
         }
-        int read = scrollTicks + scrollExtraTicks * Math.max(0, Math.min(written, de.aetherion.core.api.HudStage.SCROLL_MAX_LINES) - 3);
-        boolean shown;
+        // every line counts: a scroll with more lines than its paper holds turns its pages (HudStage#scrollPaged)
+        int read = scrollTicks + scrollExtraTicks * Math.max(0, written - 3);
+        int until;
         try {
-            shown = de.aetherion.core.api.HudStage.scroll(player, TalkText.strip(c.header() == null ? "" : c.header()),
+            until = de.aetherion.core.api.HudStage.scrollPaged(player, TalkText.strip(c.header() == null ? "" : c.header()),
                     TalkText.strip(c.title() == null ? "" : c.title()), rows, hint, read);
         } catch (LinkageError ex) {
-            shown = false;
+            until = 0;
         }
-        if (!shown) {
+        if (until <= 0) {
             return false;
         }
         sh.scroll = true;
         sh.revealEnd = de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + 6L;
-        sh.endAt = tick + de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + read;
+        sh.endAt = tick + until;
         de.aetherion.core.api.Vfx.own(player, "ui.scroll_open", 0.9f, 1.0f);
         return true;
     }

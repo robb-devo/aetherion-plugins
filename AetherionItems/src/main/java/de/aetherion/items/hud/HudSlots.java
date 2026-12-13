@@ -62,7 +62,7 @@ final class HudSlots {
      */
     static final int NOTE_W = HudPen.PLATE_W;
     /** Text width of a note (vanilla font px): the plate less its caps. */
-    static final int NOTE_TEXT = NOTE_W - 6 - 5;
+    static final int NOTE_TEXT = de.aetherion.core.api.HudNotes.TEXT_PX;
     /** A note is one plate: its title (one or two lines) and its body under it, four lines in all at most. */
     private static final int NOTE_LINES = 4;
     /** Status plate heights by cooldown rows (gen_carrier.py PLATE_H): the notes start under the plate. */
@@ -120,7 +120,8 @@ final class HudSlots {
             List<HudText.Run> title = tinted(HudText.runs(note.title()), glow, true);
             List<List<HudText.Run>> head = HudText.balanced(title, NOTE_TEXT - iconW, 2);
             int hn = Math.max(1, Math.min(2, head.size()));
-            List<List<HudText.Run>> body = noteBody(note.rows(), fading, NOTE_LINES - hn);
+            double read = 1.0 - note.left(tick);
+            List<List<HudText.Run>> body = noteBody(note.rows(), fading, NOTE_LINES - hn, read);
             int bn = Math.min(NOTE_LINES - hn, body.size());
             if (HudPen.CARD_H[hn + bn - 1] > room) {
                 if (drawn > 0) {
@@ -141,7 +142,7 @@ final class HudSlots {
                     head = HudText.balanced(title, NOTE_TEXT - iconW, 1);
                     hn = 1;
                 }
-                body = noteBody(note.rows(), fading, fit - hn);
+                body = noteBody(note.rows(), fading, fit - hn, read);
                 bn = Math.min(fit - hn, body.size());
             }
             int n = hn + bn;
@@ -201,9 +202,11 @@ final class HudSlots {
     /**
      * A note's rows in at most {@code max} lines: each row on its own line (evened out when it wraps); if that takes
      * too many, all of them flowed together; then without the last row ("Next: ...", the bar at the top says that
-     * too), stacked or flowed; and last all of it flowed and cut on an ellipsis.
+     * too), stacked or flowed. Still too long: nothing is cut (Robb 2026-12-13: the popups "zeigen nicht alles an"),
+     * the text turns over in pages of {@code max} lines while the note stays ({@code read}: 0 when it came, 1 when
+     * it goes; Core's HudNotes gives such a note more time).
      */
-    private static List<List<HudText.Run>> noteBody(List<Component> rows, boolean fading, int max) {
+    private static List<List<HudText.Run>> noteBody(List<Component> rows, boolean fading, int max, double read) {
         List<List<HudText.Run>> parts = new ArrayList<>();
         for (Component row : rows) {
             List<HudText.Run> runs = HudText.runs(row);
@@ -222,6 +225,7 @@ final class HudSlots {
         if (out.size() <= max) {
             return out;
         }
+        List<List<HudText.Run>> kept = parts;
         if (parts.size() >= 2) {
             List<List<HudText.Run>> fewer = parts.subList(0, parts.size() - 1);
             out = stacked(fewer, fewer.size());
@@ -232,16 +236,26 @@ final class HudSlots {
             if (out.size() <= max) {
                 return out;
             }
-            return flowed(fewer, max);
+            kept = fewer;
         }
-        return flowed(parts, max);
+        return page(flowed(kept, Integer.MAX_VALUE), max, read);
     }
 
-    /** The first {@code keep} parts, each from its own line (a part longer than three lines is cut). */
+    /** The page of {@code lines} ({@code max} lines each) that is up at {@code read} (0..1 of the note's time). */
+    static <T> List<T> page(List<T> lines, int max, double read) {
+        if (lines.size() <= max || max <= 0) {
+            return lines;
+        }
+        int pages = (lines.size() + max - 1) / max;
+        int at = Math.max(0, Math.min(pages - 1, (int) Math.floor(Math.max(0.0, read) * pages)));
+        return lines.subList(at * max, Math.min(lines.size(), (at + 1) * max));
+    }
+
+    /** The first {@code keep} parts, each from its own line, whole (the caller pages what does not fit). */
     private static List<List<HudText.Run>> stacked(List<List<HudText.Run>> parts, int keep) {
         List<List<HudText.Run>> out = new ArrayList<>();
         for (int i = 0; i < keep; i++) {
-            out.addAll(HudText.balanced(parts.get(i), NOTE_TEXT, NOTE_LINES - 1));
+            out.addAll(HudText.balanced(parts.get(i), NOTE_TEXT, Integer.MAX_VALUE));
         }
         return out;
     }

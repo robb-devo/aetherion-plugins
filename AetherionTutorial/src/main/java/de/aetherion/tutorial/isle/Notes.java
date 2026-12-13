@@ -132,7 +132,7 @@ final class Notes implements QuestProgressAccess {
 
     @Override
     public boolean shouldGuidePetsEquip(Player player) {
-        return inner.shouldGuidePetsEquip(player);
+        return director.guidePets(player) || inner.shouldGuidePetsEquip(player);
     }
 
     @Override
