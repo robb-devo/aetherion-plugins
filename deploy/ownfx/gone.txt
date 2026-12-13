@@ -1,0 +1,16 @@
+assets/aetherion/sounds/boss/appear.ogg
+assets/aetherion/sounds/boss/impact.ogg
+assets/aetherion/sounds/boss/rune.ogg
+assets/aetherion/sounds/boss/telegraph.ogg
+assets/aetherion/sounds/combat/heavy.ogg
+assets/aetherion/sounds/combat/ring.ogg
+assets/aetherion/sounds/combat/slash.ogg
+assets/aetherion/sounds/hub/bell.ogg
+assets/aetherion/sounds/hub/chime.ogg
+assets/aetherion/sounds/hub/horn.ogg
+assets/aetherion/sounds/ui/click.ogg
+assets/aetherion/sounds/ui/confirm.ogg
+assets/aetherion/sounds/ui/deny.ogg
+assets/aetherion/sounds/ui/levelup.ogg
+assets/aetherion/sounds/ui/open.ogg
+assets/aetherion/sounds/ui/quest_ping.ogg
