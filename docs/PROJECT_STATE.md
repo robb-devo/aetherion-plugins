@@ -5681,7 +5681,7 @@ slime with the farmisle graft; it was refilled (10 blocks) in the same round. mm
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
 
-## Code cleanup 2026-12 (2026-12-13, cloud session; #425-#435 LIVE since 04:52 CET as round `codeclean`, #436 merged, NOT live)
+## Code cleanup 2026-12 (2026-12-13, cloud session; LIVE: #425-#435 since 04:52 CET (round `codeclean`), #436 since 12:50 CET (round `jawout`))
 
 Robb's ask: take out old junk, no gameplay or mechanics change. Seven PRs, each with green CI and a behaviour-neutral
 proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
@@ -5730,7 +5730,19 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
   restarts it must write its files first, mark the log before the stop and accept the loop's restart; a start
   command after the stop only says "already running". The round's go step missed this and put the server-list icon
   and the new MOTD line back (the proxy runs with everything else). `deploy/codeclean/brand.sh` in the bundle does that
-  step alone, rehearsed on a fake network with the same loop. **Server-list icon and MOTD: NOT live yet.**
-- **Next round (#436):** all jars from the same main again (#436 removes Core API methods). `jar-surface-diff` must
-  show exactly the 58 MISSING lines of #436, all in the Mining jar, none in any other jar (counted against jars from
-  `3f21e74`). On mmo-m the start log says "Mine server: no place is hosted here; joiners go on to the main world."
+  step alone, rehearsed on a fake network with the same loop. **Server-list icon and the brass MOTD line LIVE since
+  2026-12-13 12:41 CET** (brand.sh after Robb's typed Go at 12:39: the proxy was gone 55 s and came back on its own;
+  the status ping shows the new icon and the brass first line; the old files are in `backups/codeclean/proxy/files`,
+  `brand.sh --back` puts them back).
+- **LIVE 2026-12-13 12:44-12:50 CET, round `jawout`** (#436; bundle branch `claude/jawout-deploy`, never merged; Robb's
+  typed Go 12:39): all 17 plugin jars from `main` `afe3d3c2` on every server that loads them, one after the other,
+  mmo-r first, the hub last; the proxy, the pack and every config stayed. Core `0e89ff51` on all seven; Items
+  `4093e0ca`, Quests `145fd149`, AetherMobs `95174c46`; BossEngine `b490e9c0`, Mining `221acd89`, Foraging `0c331fe0`,
+  Farming `6cfbfc26`, Fishing `2f47b2e1`, Dungeons `92279a3b`, Beta `960223c2`, Hub `7c1d9ffc`, Pit `51c5933f`, Guilds
+  `63e59507`, Tutorial `2287fb66`, SamuraiBoss `f556df7d`, Gnomon `2382fc7f`. Before anything was touched every live
+  jar was still round codeclean's, and the Mining jar missed exactly the 58 lines of #436, no other jar anything. At
+  start only the known Essentials line; mmo-m says "Mine server: no place is hosted here; joiners go on to the main
+  world." mmo-m's default world is still `jawcamp`; the folders `aether_veins` and `swallowed_isles` (mmo-m) and
+  `aether_veins` (mmo-c) stay on disk, no Multiverse or bukkit.yml entry loads them. Deleting them or switching mmo-m
+  off is Robb's call. Rollback only on Robb's word: `staging/jawout/rollback.sh --server <alias> | --all` (backup
+  `backups/jawout`, 65 MB). Not seen in-game.
