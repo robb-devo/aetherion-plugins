@@ -46,7 +46,10 @@ plugname() {
   python3 -c '
 import sys, zipfile, re
 try:
-    t = zipfile.ZipFile(sys.argv[1]).read("plugin.yml").decode("utf-8", "replace")
+    z = zipfile.ZipFile(sys.argv[1])
+    names = z.namelist()
+    f = "plugin.yml" if "plugin.yml" in names else "paper-plugin.yml"
+    t = z.read(f).decode("utf-8", "replace")
     m = re.search(r"^name:\s*[\x27\x22]?([^\x27\x22\s]+)", t, re.M)
     print(m.group(1) if m else "")
 except Exception:

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Round lullmove goes live (2026-12-13, PR 440: the Lullveins move to mmo-m; Robb's typed go needed).
+# Round lullmove goes live (2026-12-13, PR 440 + PR 442: the Lullveins move to mmo-m; Robb's typed go needed).
 #   jars:  every plugin jar of the reactor built from one main (PR 440 + PR 437). Each server gets exactly those it
 #          already loads. Before anything is touched: every live jar must still be one that round playtestfix1 or
 #          jawout deployed (nothing changed since) and, held against its new one, may miss nothing at all.
@@ -75,6 +75,9 @@ names "$(J AetherionCore)" 'de/aetherion/core/network/CharacterStore.class' 'car
 names "$(J AetherionMining)" 'de/aetherion/mining/lullveins/Lullveins.class' 'lullveins arrive' || need "the Mining jar's Lullveins do not hand over (older than PR 440)"
 names "$(J AetherionMining)" 'de/aetherion/mining/lullveins/LullShaft.class' 'The chain is stuck down there' || need "the Mining jar's shaft does not hand over (older than PR 440)"
 names "$(J AetherionMining)" 'lullveins.yml' 'auto = the mine server' || need "the Mining jar's lullveins.yml is older than PR 440"
+# PR 442: a partial snapshot never wipes the Lullveins state; the way back up waits until the character is free
+names "$(J AetherionCore)" 'de/aetherion/core/network/CarriedTags.class' 'carried-tags-whole' || need "the Core jar's CarriedTags has no whole/partial rule (older than PR 442)"
+names "$(J AetherionCore)" 'de/aetherion/core/network/CarriedTags.class' 'aetherioncore:carried_whole' || need "the Core jar's CarriedTags has no whole marker (older than PR 442)"
 # the round's own files
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/surface.py" "$ST/spigot_display.py" || need "a bundle script is broken"
 [ "$(grep -c . "$ST/expected_missing.txt")" = "$N_EXPECTED" ] || need "expected_missing.txt does not name $N_EXPECTED lines"
