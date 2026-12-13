@@ -29,8 +29,11 @@ bookmarks carry no tooltip at all (2026-12-13, Robb's follow-up: the names are o
 client mod. Row 0 (Today) needed its own font `jrn_y22`. Limits of a server-only Journal: a click only reaches a real
 slot (the bookmark's slot in column 0, GUI x 7..25); the tail and the name left of the window get no click (the
 client sends an "outside" click without a position). No hover glow either: the server sees no hover, and vanilla's
-slot highlight is drawn before the title, so the page art covers it (docs/skilltree/HANDOFF.md). Both would need
-the client mod.
+slot highlight is drawn before the title, so the page art covers it (docs/skilltree/HANDOFF.md). **With the Lullvane
+client (1.2.0+) both work** (2026-12-13): the home sends the bookmarks' hot spots on `lullvane:hotspots`
+(`ClientHotspots`, `JournalPage.homeSpots`, only to clients listening on it); the mod sends a click anywhere on the
+bookmark or its name as a click on the bookmark's slot and draws a soft glow over the silk under the mouse. Vanilla
+clients get nothing and keep the behaviour above.
 
 **The home is one main page (2026-12-12, Robb: "home as one main page with the bookmarks at the far left").** One
 sheet over the whole window (the chest's six rows, the inventory's three and the hotbar; `InventoryVeil` hides the
