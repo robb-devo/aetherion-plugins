@@ -5850,3 +5850,29 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
   hubtest4, playtest proxy; also out of the Bridge's server list), the website work folders on the host, the old
   Lullveins world on mmo-r, parked DiscordSRV on hub and mmo-d. Kept: `aetherion-control` (lullvane.com `/api/web`
   still runs on it) and the folder name `crafty/servers` (Core reads that layout).
+
+## Morningbell v2 (2026-12-13, cloud session, PR #451 merged 6c2f1fe1, LIVE round `mbv2`)
+
+Robb's review feedback (2026-12-13): far too many bubbles and popups, only meaningful dialogue, combat after ~20 min
+is weird, farm and pets in an odd order. Plan and decisions: the review doc's section "Neuer Ablauf (Version 2)".
+- **New order** (`isle/Step.java`, 39 steps): Bell/Oda, Journal, Burr, Grett (quarry, iron refused at the iron
+  itself), Ansel (copper gear, sword, booster), then straight to **Hilde** (finisher, parry, roll, then the skill node
+  Longer Dodge, graveyard), **Wren** (gives one Catch Sphere, catch, the first pet comes out by itself), **Hob**
+  (harvest, biscuit from the Recipe Book because the rabbit is hungry, feed), **Wim** (the bell is gone), Old Clanger
+  on the Flat as the finale, Wim, depart. Gone: CRAFT_SPHERE, EQUIP_PET, OPEN_LEX, DRILL_DASH (dash is not taught).
+  A run that started before v2 (no `order-v2` flag) starts again at ARRIVE.
+- **Fewer words**: every teacher at most 3 bubbles (4 for new UI), no repeats of bar/arrow hints, no forward refs;
+  learned cards 9 -> 5; no captions in the arrival or depart film (`Scenes`).
+- **Arrows on a net**: `isle/Way.java` joins the trail with `isle/links.json` (harbour road square -> village_harbour,
+  from `tools/isle/layout.py` LINKS) and routes with Dijkstra per goal; `Guide.lead` caches the route per goal so the
+  ground arrows keep their grid. `WayTest` (5 tests, fixture `trail-2026-12-13.json`).
+- **Quiet levels on the island**: Items `SkillService.quiet` (set by Tutorial on the isle role) keeps levels to banner +
+  sound while a lesson runs (no +EXP lines, no skill-level notes, no world pace or level cards). The mainland welcome
+  card (`MainArrival.islandLevels`) names the level and what it opened (world pace, auto pickup, stat bonus).
+- AetherMobs `PetCatchListener.sendOutFirst`: the first caught pet walks out by itself.
+- Not in this round: fishing on Morningbell (E6, after Robb tested fishing himself).
+- **LIVE 2026-12-13 19:40-19:46 CET, round `mbv2`, all seven OK** (jars only, all 17 from `6c2f1fe1`; Tutorial
+  `6eafe455`, Items `513df72b`, AetherMobs `102fd0a8`, Core `dd7e0b50`), MISSING 0 on every jar, nobody online, only
+  the known Essentials line. Bundle `deploy/mbv2` on branch `claude/mbv2-deploy`; the dry run now accepts a live jar
+  of any recent round (`PREVS`). Rollback only on Robb's word: `staging/mbv2/rollback.sh --server <alias> | --all`.
+  Not seen in-game.
