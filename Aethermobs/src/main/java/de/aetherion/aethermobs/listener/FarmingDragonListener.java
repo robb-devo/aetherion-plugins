@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
@@ -36,7 +37,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class FarmingDragonListener implements Listener {
 
-    private static final NamespacedKey ITEM_KEY = new NamespacedKey("aetherion", "item");
+    private static final NamespacedKey ITEM_KEY = AetherKeys.ITEM_ID;
 
     private final AetherMobs plugin;
 
