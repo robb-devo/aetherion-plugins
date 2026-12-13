@@ -1,7 +1,7 @@
 # Code-Audit 2026-12-12: Aufräumen in sieben Teilen und was offen bleibt
 
-Stand: 13.12.2026, nach den Aufräum-PRs #425, #428, #429, #430, #433, #435 und #436. Live seit 13.12. 04:52 (Runde
-`codeclean`): alle Aufräum-PRs bis #435. #436 kommt mit der nächsten Runde.
+Stand: 13.12.2026, nach den Aufräum-PRs #425, #428, #429, #430, #433, #435 und #436. Alles live: bis #435 seit 13.12.
+04:52 (Runde `codeclean`), #436 seit 13.12. 12:50 (Runde `jawout`).
 Die Inventur lief über `main` @ `7d18b51` (12.12.); die Fundstellen in Abschnitt 4 und 5
 sind am Code von `3b1391f` nachgelesen, nur zwei Handoff-Dokus und ein Journal-Fix später. Dieses Dokument ersetzt
 `docs/CODE_AUDIT_2026-11-10.md` als Einstieg. Das alte bleibt als Verlauf liegen; was aus seinen Punkten wurde, steht
@@ -37,8 +37,9 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
 - **Robb entscheidet (Abschnitt 4).** Alt-Daten-Wege vor dem Beta-Wipe, 61 offene PRs und 532 Branches. The Hush ist
   nach Robbs Wahl nur ausgeschaltet (live seit 13.12.), der Code bleibt.
 - **Live (Abschnitt 3).** Runde `codeclean` am 13.12., 04:43 bis 04:52: alle 17 Jars aus `3f21e74` auf allen sieben
-  Servern, nur erwartete oder erklärte MISSING-Zeilen, kein Link-Fehler beim Start. Die nächste Runde bringt #436: wieder
-  alle Jars aus demselben `main`, genau die 58 MISSING-Zeilen, alle im Mining-Jar.
+  Servern, nur erwartete oder erklärte MISSING-Zeilen, kein Link-Fehler beim Start. Runde `jawout` am 13.12., 12:44
+  bis 12:50: alle 17 Jars aus `afe3d3c2` (#436), genau die 58 MISSING-Zeilen im Mining-Jar und sonst keine, kein
+  Link-Fehler beim Start.
 - **Performance, ohne Profil.** Item-Kopien pro Spieler und Tick, Boss-Scans jede Sekunde, gemeinsame Spielerdateien
   bei jedem Logout. Erst Spark, dann umbauen.
 
@@ -217,21 +218,22 @@ der Insel, die Meisterschaft und die Booster-Mechanik spielen wie vorher.
 - Nach dem Deploy tot (live patchen, nie überschreiben; stehen lassen schadet nicht): Mining-Config `veins.*`,
   `titan.*`, `amethyst-mine.*`, `crystal-finds.veins-multiplier`; Mining-Daten `veins.yml`, `npcs.yml` (der
   Veins-Eingang), `veins-dig-snapshot.bin.gz`, `titan.yml`, `titan-relics.yml`; die Welten `aether_veins` und
-  `swallowed_isles` (lädt Multiverse sie noch, dort austragen). Titan-Runen und Titan-Items wirken nicht mehr; der
-  Beta-Wipe nimmt sie mit.
+  `swallowed_isles` (live geprüft: kein Multiverse- oder bukkit.yml-Eintrag lädt sie). Titan-Runen und Titan-Items
+  wirken nicht mehr; der Beta-Wipe nimmt sie mit.
 
 ## 3. Live-Runden
 
-**Runde `codeclean`, live seit 13.12.2026 04:52.** #425, #428, #429, #430, #433 und #435 aus `main` @ `3f21e74`:
-alle 17 Jars auf jeden Server, der sie lädt (Gnomon aus demselben `main`), alle sieben sofort neu gestartet. Vorher
-je Jar der Abgleich mit dem Live-Jar: jede MISSING-Zeile war eine der 41 aus #428 bis #435 (Tabelle unten), schon
-früher aus `main` entfernt (die Live-Jars waren älter) oder eine nummerierte innere Klasse. Die Schrift-Tabelle im Core-Jar hatte 65.536 Bytes.
-Beim Start kein `NoSuchMethodError`, `NoClassDefFoundError` oder `AbstractMethodError`, nur die bekannte
+**Runde `codeclean`, live seit 13.12.2026 04:52.** #425, #428, #429, #430, #433 und #435 aus `main` @ `3f21e74`: alle
+17 Jars auf jeden Server, der sie lädt (Gnomon aus demselben `main`), alle sieben sofort neu gestartet. Vorher je Jar
+der Abgleich mit dem Live-Jar: jede MISSING-Zeile war eine der 41 aus #428 bis #435 (Tabelle unten), schon früher aus
+`main` entfernt (die Live-Jars waren älter) oder eine nummerierte innere Klasse. Die Schrift-Tabelle im Core-Jar hatte
+65.536 Bytes. Beim Start kein `NoSuchMethodError`, `NoClassDefFoundError` oder `AbstractMethodError`, nur die bekannte
 Essentials-Zeile.
 
-**Nächste Runde: #436 (gemergt, nicht live).** Kein Spielverhalten ändert sich außer durch R3 (Robbs Wahl,
+**Runde `jawout` (#436), live seit 13.12.2026 12:50.** Kein Spielverhalten ändert sich außer durch R3 (Robbs Wahl,
 Abschnitt 2.7). #436 nimmt aber Methoden aus der Core-API (`MiningAccess`, `ItemFactoryAccess`). Ein altes Jar neben
-einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb:
+einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb lief die
+Runde so:
 
 1. **Einmal bauen**, aus dem sauberen Deploy-Klon von `main` (CLAUDE.md): `mvn -B install` und
    `mvn -B -f SamuraiBoss/pom.xml package`. AetherionProxy ändert sich nicht; bei AetherionHelm nur die Befehlsliste
@@ -248,6 +250,12 @@ einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethod
    Auf mmo-m steht nach dem Start `Mine server: no place is hosted here; joiners go on to the main world.`
 6. **Tote Reste** (Abschnitt 2.7, letzter Punkt): Config-Blöcke nur per Patch aus den Live-YAMLs nehmen, nie
    überschreiben; stehen lassen schadet nicht.
+
+Ergebnis: alle sieben Server OK, mmo-r zuerst, der hub zuletzt, der Proxy lief durch. Vorher war jedes Live-Jar noch
+das aus `codeclean`; das Mining-Jar vermisste genau die 58 Zeilen, kein anderes Jar eine. Beim Start nur die bekannte
+Essentials-Zeile, auf mmo-m die Zeile `Mine server: ...`. Die Weltordner bleiben liegen (mmo-m: Standardwelt
+`jawcamp`, dazu `aether_veins` und `swallowed_isles`; mmo-c: `aether_veins`); kein Multiverse- oder bukkit.yml-Eintrag
+nennt die beiden alten Minenwelten, also lädt sie niemand. Löschen oder mmo-m abschalten entscheidet Robb.
 
 | Jar | Server (laut PROJECT_STATE; vor der Runde mit den Plugin-Ordnern abgleichen) |
 |---|---|
@@ -266,7 +274,8 @@ einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethod
 | StressBots | nirgends |
 
 MISSING-Zeilen (Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`). Runde `codeclean`: die 41 aus #428 bis
-#435, alle Zeilen außer Mining, geprüft und live. Nächste Runde: nur die 58 aus #436 in der Zeile Mining.
+#435, alle Zeilen außer Mining, geprüft und live. Runde `jawout`: die 58 aus #436 in der Zeile Mining, geprüft und
+live.
 
 | Jar | MISSING |
 |---|---|
