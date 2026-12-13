@@ -28,7 +28,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,7 +55,6 @@ public final class StructureService {
     private final HostService hosts;
     private final TemplateLibrary templates;
     private final PasteService paste;
-    private final File file;
     private final Map<String, Map<UUID, PlacedStructure>> byHost = new HashMap<>();
     private final Map<UUID, PlacedStructure> byId = new HashMap<>();
     private final Map<UUID, PlacedStructure> byMinion = new HashMap<>();
@@ -81,7 +79,6 @@ public final class StructureService {
         this.hosts = hosts;
         this.templates = templates;
         this.paste = paste;
-        this.file = new File(plugin.getDataFolder(), "island_structures.yml");
     }
 
     /**

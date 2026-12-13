@@ -331,42 +331,6 @@ public class LoadoutManager {
     }
 
 
-    /*
-     * =========================================================
-     * CLEAR LOADOUT
-     * =========================================================
-     */
-
-
-    /*
-     * =========================================================
-     * HAS LOADOUT
-     * =========================================================
-     */
-
-
-    public boolean canCaptureWornSet(Player player) {
-        File file = getPlayerFile(player);
-        if (!file.exists()) {
-            return true;
-        }
-        YamlConfiguration config = YamlConfiguration.loadConfiguration(file);
-        if (config.getBoolean("worn-capture-used", false)) {
-            return false;
-        }
-        for (int loadout = 1; loadout <= LOADOUTS_PER_PAGE; loadout++) {
-            for (int slot = 0; slot < ARMOR_SLOTS; slot++) {
-                ItemStack item = readItem(config, getPath(1, loadout, slot));
-                if (item != null && !item.getType().isAir()) {
-                    return false;
-                }
-            }
-        }
-        return true;
-    }
-
-
-
     /** Data model of this player's file: 0/1 = the old copy model, 2 = the wardrobe (one home per piece). */
     public int getModel(Player player) {
         File file = getPlayerFile(player);
