@@ -241,11 +241,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§aGave a Homestead Marker (" + spawnId + ") to §f" + target.getName() + "§a.");
     }
 
-    private static boolean isGerman(Player player) {
-        de.aetherion.core.api.LangAccess lang = de.aetherion.core.api.AetherServices.lang();
-        return lang != null && lang.german(player);
-    }
-
     /**
      * /hubadmin softlight [radius|mines] [minLight] [step]
      * Default: radius 450, place where light ≤ 7, grid every 5 blocks.

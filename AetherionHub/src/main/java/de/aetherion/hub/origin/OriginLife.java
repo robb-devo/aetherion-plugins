@@ -118,10 +118,6 @@ public final class OriginLife {
         };
     }
 
-    public Map<Kind, Integer> counts() {
-        return counts;
-    }
-
     public String status() {
         StringBuilder out = new StringBuilder("§6Life §8· " + (enabled ? "§aon" : "§coff") + " §8· §7budget " + budget + "/s/player, near "
                 + (int) near + ", far " + (int) far + " §8· §7emitted last second §f" + emittedLastSecond + "\n§7");

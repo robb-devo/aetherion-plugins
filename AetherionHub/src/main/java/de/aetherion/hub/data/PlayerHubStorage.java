@@ -23,10 +23,6 @@ public final class PlayerHubStorage {
     private final Map<UUID, PlayerHubData> cache = new ConcurrentHashMap<>();
     private final Set<UUID> dirty = ConcurrentHashMap.newKeySet();
 
-    public PlayerHubStorage(File dataFolder) {
-        this(null, dataFolder);
-    }
-
     public PlayerHubStorage(JavaPlugin plugin, File dataFolder) {
         this.plugin = plugin;
         if (!dataFolder.exists()) {
