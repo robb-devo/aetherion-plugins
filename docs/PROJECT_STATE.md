@@ -60,7 +60,8 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 
 Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, market),
 **mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
-**mmo-m** (Titan mine test server, world `jawcamp`), and since 2026-11-28 **mmo-t** (the tutorial isle, world
+**mmo-m** (the mine server; since the 2026-12 cleanup it hosts no place, Mining sends whoever lands there on to the
+main world), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
@@ -1575,9 +1576,10 @@ the progress bar) somewhere smarter; network-wide, "brutalst polishen, höchst p
   Colosseum escort. EVENT: isle events (farm, lake, grove, mine), scarecrow and bird raids, dungeon clearance (Ashes,
   Endless), the Sky Path run, the NPC editor's input bar (staff, weight 50). PROGRESS: Morningbell guide (20), dungeon
   floor (15), island tour / next goal / line problem (12-13), isle lessons (10), quest bar (0). Focus: fell (`fell`),
-  cast and strike (`fishing`, priority 10), pet catch window (`pet-catch`, 20), strike rhythm, amethyst resonance,
-  ripe glint (meters, 60 s posts cleared by their owners), millstone and blueprint-forge rites. QuestBars leases stay
-  only where the quest bar should vanish entirely (tutorial isle, islands, dungeons, Helios / Hush / World Eater).
+  cast and strike (`fishing`, priority 10), pet catch window (`pet-catch`, 20), strike rhythm, amethyst resonance
+  (gone with the Amethyst Mine in the 2026-12 cleanup), ripe glint (meters, 60 s posts cleared by their owners),
+  millstone and blueprint-forge rites. QuestBars leases stay only where the quest bar should vanish entirely
+  (tutorial isle, islands, dungeons, Helios / Hush / World Eater).
 - **Drawing** (Items, `hud/HudSlots`, `HudText`, `HudPen`): cards = a quiet plate per bar (1..3 lines, wrapped to
   even lines at up to 168 px, ellipsis only past three lines), the bar family's accent on the left, its icon, a thin
   strip in the bar colour for its progress (none for hints); at most 2 cards (the scoreboard sidebar sits below).
@@ -2099,11 +2101,12 @@ combat system (guard, cadence, mobility, stamina HUD), SamuraiBoss.
 Known gaps:
 - AetherMobs: the status check of 11-02 found every backend on the `main` build (the 10-04 build on mmo-c/mmo-i is gone).
 - 18 newer Quests lines lack German (`validate_de_overlay.py`: `ui.roads.*`,
-  `dialogs.amethyst_mines_guide_intro`).
+  `dialogs.amethyst_mines_guide_intro`; that dialog is gone with the Amethyst Mine, 2026-12 cleanup).
 - Veins reset fixed 10-20 (PR #71): the schematic is pasted in place on FAWE's async queue (~1 s, no
-  main-thread stall). mmo-c has `veins.daily-reset: false`. The Eldervale and Forage isle pastes moved to
-  the same queue (PR #73, Mining `d55c57f6` / Foraging `8d58797b` on mmo-r and mmo-c). Exile, Hub, Pit and
-  Guilds already paste async; Dungeons endless stays synchronous until mmo-d has FAWE.
+  main-thread stall). mmo-c has `veins.daily-reset: false` (dead config since The Veins went in the 2026-12
+  cleanup). The Eldervale and Forage isle pastes moved to the same queue (PR #73, Mining `d55c57f6` / Foraging
+  `8d58797b` on mmo-r and mmo-c). Exile, Hub, Pit and Guilds already paste async; Dungeons endless stays synchronous
+  until mmo-d has FAWE.
 - ServerWaypoint 2.8.4 on mmo-r fails to enable (its data file has the wrong format); third-party.
 - ~~`AetherionItems` test sources do not compile~~ Fixed in the 2026-12 cleanup: all 117 Items tests compile and run in CI
   (only `rank/**` stays excluded: `CelestialDyeTest` tests a rank change that never shipped).
@@ -2650,8 +2653,9 @@ First playable version, compiled but **never run on a server** (cloud sessions c
   past the power gate, bone meal, Items resetting the world's rules, ...), all fixed on the branch; a second check of
   the fixes found nothing new. Still compiled only, never run.
 - **Open / not done**: no entry from the Mining Isle or the capital yet (only the command); no forge merge yet
-  (Deep Forge marks + Heartforge stay as they are); balance untested; the Heart needs the display tracking range
-  (spigot.yml `entity-tracking-range.display`, default 128) to be seen from both districts.
+  (Deep Forge marks stay as they are; the Heartforge went with Jawcamp in the 2026-12 cleanup); balance untested; the
+  Heart needs the display tracking range (spigot.yml `entity-tracking-range.display`, default 128) to be seen from
+  both districts.
 
 ## Lullveins 1.1: the Stollen, mines to walk through (2026-12-03, cloud session, branch `claude/lullveins-mines`, NOT live)
 
@@ -3142,7 +3146,8 @@ Robb's in-game run of the Mining strand (2026-12-04 17:07 CET, long list with fo
   (`mine-cast.yml` `wick-landing: true`; `npc/LandingMerge`). Wick calls new arrivals from there in his bubble.
 - **Amethyst leftovers**: the Amethyst Mines guide NPC is retired (`npc/RetiredNpcs`), Prospector's Flare and the
   Assay Plate name the Mining Isle and the Lullveins, no amethyst contracts or menu lines, `/amethyst` for players
-  says the shaft is Kalle's now, Heartstones come from the Undercroft.
+  says the shaft is Kalle's now, Heartstones come from the Undercroft. (`/amethyst` itself is gone since the 2026-12
+  cleanup.)
 - **Strand hint (top right)**: on the isle it first points to Otto until the player talked to him, then shows what
   the Diamond Mining Pickaxe needs (the contracts are named as separate jobs); M1D says "anywhere" on the isle; a new
   last step M8 points to Kalle's Chain Shaft on Lantern Row after Mining 30 (spot `chain_shaft`; done once the
@@ -5660,7 +5665,7 @@ slime with the farmisle graft; it was refilled (10 blocks) in the same round. mm
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
 
-## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433, #435 merged, NOT live)
+## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433, #435 and the R3 PR merged, NOT live)
 
 Robb's ask: take out old junk, no gameplay or mechanics change. Five PRs, each with green CI and a behaviour-neutral
 proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
@@ -5678,6 +5683,22 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
   subcommands (paste, quayundo, clearsaint, restoremap, cleararena, repairquay, turnquay, tidy, gatecut, causeway,
   placequay). mmo-c no longer cuts the Iron Ring gate at start. `/exile` keeps go, return, replay, stop, where,
   landing, setquay, vial.
+- R3 PR (branch `claude/remove-jawcamp`, Robb's choice: "Jawcamp/Titan and the Amethyst Mine go, incl. the Booster
+  texts that point to them"): Mining `titan/`, `veins/` and `isle/AmethystMine` (8,199 lines) are gone with
+  `/amethyst` (`/veins`), `/deepmines`, `/jawcamp` (`/camp`) and `/titan`, the Titan runes and items, the Heartforge,
+  the Veins Foreman, the Jawcamp cast, Resonance, Shardlings and Geode Hearts. Core `MiningAccess` loses
+  `veinsForemanAnchor`, `veinsWorldName`, `isVeinsWorld`, `enterAmethystMine`; `ItemFactoryAccess` loses
+  `boneGrafts`/`addBoneGraft`. The isle, the Lullveins, Crystal Finds, Heartstones (Undercroft), contracts (an old
+  saved Veins shift restocks as before) and mastery play as before. The Anvil shows the four Bonegraft sockets and
+  their note only on a piece that already has grafts, without Heartforge words; the graft mechanic stays.
+  **mmo-m hosts no place any more:** Mining (`MinesPassThrough`) sends every joiner on to the main world, 2 s after
+  the join and again every 10 s while the player is still there; the start log says "Mine server: no place is hosted
+  here; joiners go on to the main world." The Veins Foreman's saved name label is removed when its world loads
+  (`mining/RetiredNpcs`, log line "Retired NPC removed: veins_foreman ..."). Dead after the deploy (patch out of the
+  live YAMLs, never overwrite; harmless if left): Mining config `veins.*`, `titan.*`, `amethyst-mine.*`,
+  `crystal-finds.veins-multiplier`; Mining data `veins.yml`, `npcs.yml` (the Veins entrance),
+  `veins-dig-snapshot.bin.gz`, `titan.yml`, `titan-relics.yml`; the worlds `aether_veins` and `swallowed_isles`.
+  Titan runes on gear and Titan items in bags do nothing any more (the beta wipe takes them).
 - **Live:** one round that deploys ALL plugin jars built from the same main to every server that loads them, then
   restarts right away (old and new jars mixed could hit `NoSuchMethodError`). `jar-surface-diff` must show exactly the
-  41 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.
+  99 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.

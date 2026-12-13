@@ -9,10 +9,8 @@
 
 | Concern | Owner | Notes |
 |---------|-------|-------|
-| The Veins world, `/mines`, reset timer, exit locations | **AetherionMining** | Persist exits; flush on disable |
 | Ore seal / regen / WorldGuard mining allow | **AetherionMining** `MiningListener` | Sole class named `MiningListener`. Respawn table: `MiningRespawnTimes` via `MiningAccess` |
-| Ore/log “is this a tracked block?” helpers used by Items combat/codex | **AetherionItems** `HarvestRules` (helpers) | `openMine` delegates to `AetherServices.mining()` |
-| `openMine(world)` / veins world name | **AetherionMining** (source of truth) | `MiningAccess.isVeinsWorld` / `veinsWorldName` |
+| Ore/log “is this a tracked block?” helpers used by Items combat/codex | **AetherionItems** `HarvestRules` (helpers) | Material and world-name rules; no Mining lookup |
 | Fortune / skill XP / break-speed / tool gates on harvest | **AetherionItems** `HarvestListener` | Exposed as `AetherServices.harvest()` (`HarvestAccess`) |
 | Pickaxe/armor/hoe item definitions | **AetherionItems** | `CustomItem` / `FarmingItems` / mining gear factories |
 | Crop regen, bird scare | **AetherionFarming** | `FarmingListener` + `BirdScareEvent` |
@@ -25,12 +23,12 @@
 ## Mining (done checklist)
 
 - [x] Ownership documented here + Mining README  
-- [x] Veins exit locations persisted  
-- [x] Mining `onDisable` flushes veins metadata  
+- [x] Veins exit locations persisted (gone with The Veins in the 2026-12 cleanup)  
+- [x] Mining `onDisable` flushes veins metadata (gone with The Veins in the 2026-12 cleanup)  
 - [x] Items keeps item factories; Mining keeps world loop  
 - [x] Two `MiningListener` classes resolved: Mining owns world/WG/regen; Items harvest renamed to `HarvestListener`  
 - [x] Vacuum seal + respawn seconds go through `MiningAccess` (no Items reflection into Mining)  
-- [ ] Ore Troll + Shabby Mine area guard stay in Items (blueprint drops / hub `AreaService`, not The Veins world)  
+- [ ] Ore Troll + Shabby Mine area guard stay in Items (blueprint drops / hub `AreaService`)  
 - [ ] Vein Siphon / Emerald Spread stay in Items (item abilities); they call Mining for seal/respawn  
 
 ## Farming / Fishing (this cut)
