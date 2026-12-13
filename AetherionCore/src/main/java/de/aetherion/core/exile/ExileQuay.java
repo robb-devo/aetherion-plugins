@@ -1139,7 +1139,8 @@ public final class ExileQuay implements Listener {
         if (g == null) {
             return;
         }
-        boolean causeway = ExileCauseway.laid(plugin);
+        String causewayAt = plugin.getConfig().getString("exile.quay.causeway", "");
+        boolean causeway = causewayAt != null && !causewayAt.isBlank();
         // Turned, both the landing and the causeway lie west of the gangway; as authored the causeway leaves the
         // pier head (west) and the landing is east.
         g.setYaw(turned || causeway ? 90f : -90f);
