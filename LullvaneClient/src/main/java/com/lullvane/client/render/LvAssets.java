@@ -43,32 +43,42 @@ public final class LvAssets {
 
     public static float wordmarkAspect() {
         loadWordmarkSource();
-        return wordmarkW > 0 ? (float) wordmarkH / wordmarkW : 371f / 2048f;
+        return wordmarkW > 0 ? (float) wordmarkH / wordmarkW : 20f / 109f;
     }
 
-    /** The LULLVANE wordmark resampled to exactly {@code width} pixels, so it is drawn 1:1. */
+    /**
+     * The LULLVANE wordmark: hand-set pixel art (AetherionItems/tools/gen_brand.py), so it is never resampled, only
+     * drawn at whole multiples of its texels with nearest filtering ({@link #wordmarkScale}). {@code width} is kept
+     * for the callers; there is one texture.
+     */
     public static ResourceLocation wordmark(int width) {
-        width = Math.max(16, Math.min(width, 2048));
-        ResourceLocation loc = WORDMARKS.get(width);
+        ResourceLocation loc = WORDMARKS.get(0);
         if (loc != null) {
             return loc;
         }
         if (!loadWordmarkSource()) {
             return null;
         }
-        int h = Math.max(1, Math.round(width * (float) wordmarkH / wordmarkW));
-        int[] px = width >= wordmarkW ? wordmarkSrc : LvTex.resample(wordmarkSrc, wordmarkW, wordmarkH, width, h);
-        int w = width >= wordmarkW ? wordmarkW : width;
-        h = width >= wordmarkW ? wordmarkH : h;
-        loc = LullvaneClient.id("lv/wordmark_" + width);
-        LvTex.upload(loc, LvTex.image(px, w, h), true);
-        WORDMARKS.put(width, loc);
-        while (WORDMARKS.size() > 4) {
-            Map.Entry<Integer, ResourceLocation> eldest = WORDMARKS.entrySet().iterator().next();
-            WORDMARKS.remove(eldest.getKey());
-            LvTex.release(eldest.getValue());
-        }
+        loc = LullvaneClient.id("lv/wordmark");
+        LvTex.upload(loc, LvTex.image(wordmarkSrc, wordmarkW, wordmarkH), false);
+        WORDMARKS.put(0, loc);
         return loc;
+    }
+
+    /** The largest whole number of physical pixels per texel at which the wordmark fits {@code width} (at least 1). */
+    public static int wordmarkScale(int width) {
+        loadWordmarkSource();
+        return wordmarkW > 0 ? Math.max(1, width / wordmarkW) : 1;
+    }
+
+    public static int wordmarkWidth() {
+        loadWordmarkSource();
+        return wordmarkW;
+    }
+
+    public static int wordmarkHeight() {
+        loadWordmarkSource();
+        return wordmarkH;
     }
 
     private static boolean loadWordmarkSource() {

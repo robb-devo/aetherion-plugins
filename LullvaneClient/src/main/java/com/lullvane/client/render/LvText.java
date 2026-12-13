@@ -2,9 +2,12 @@ package com.lullvane.client.render;
 
 import com.lullvane.client.LullvaneClient;
 import com.mojang.blaze3d.platform.NativeImage;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import org.lwjgl.stb.STBTTFontinfo;
 import org.lwjgl.stb.STBTruetype;
@@ -21,11 +24,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Text rendered with stb_truetype at the exact pixel size it is shown at, so it stays sharp at every window size and
- * GUI scale (Minecraft's own font is a pixel font that only scales in whole steps). Each string becomes a small texture
- * that is cached; colours are applied when drawing. Render thread only.
+ * The screens' text. Since 2026-12-13 ({@link #PIXEL}, Robb: the menus looked AI-made) every face is Minecraft's own
+ * pixel font at a whole number of pixels per texel, as the game's HUD and menus are: REGULAR plain, BOLD and DISPLAY
+ * bold. The stb_truetype path (Alegreya Sans, Cinzel) stays for PIXEL = false: text rendered at the exact pixel size
+ * it is shown at, each string a small cached texture, colours applied when drawing. Render thread only.
  */
 public final class LvText {
+    /** Minecraft's pixel font for every face, in whole steps (true), or the TTF faces (false). */
+    public static final boolean PIXEL = true;
+
     public enum Face {
         REGULAR("alegreya_sans_medium.ttf"),
         BOLD("alegreya_sans_bold.ttf"),
@@ -117,16 +124,25 @@ public final class LvText {
 
     /** Distance from the top of a line to the baseline, in pixels. */
     public static int ascent(Face face, int px) {
+        if (PIXEL) {
+            return Math.round(7f * mcScale(px));
+        }
         FontData f = font(face);
         return (int) Math.ceil(f.ascent * scale(f, px));
     }
 
     /** Height of capital letters, for centring text on a line. */
     public static float capHeight(Face face, int px) {
+        if (PIXEL) {
+            return 7f * mcScale(px);
+        }
         return px * (face == Face.DISPLAY ? 0.70f : 0.64f);
     }
 
     public static int lineHeight(Face face, int px) {
+        if (PIXEL) {
+            return Math.round(10f * mcScale(px));
+        }
         FontData f = font(face);
         return (int) Math.ceil((f.ascent - f.descent + f.lineGap) * scale(f, px));
     }
@@ -142,7 +158,7 @@ public final class LvText {
             return e.width;
         }
         if (!covered(face, s)) {
-            return mcWidth(px, s);
+            return mcWidth(face, px, s);
         }
         Float known = WIDTHS.get(key);
         if (known != null) {
@@ -169,6 +185,9 @@ public final class LvText {
      * and drawing always agree.
      */
     private static boolean covered(Face face, String s) {
+        if (PIXEL) {
+            return false;
+        }
         String key = face.ordinal() + ":" + s;
         Boolean known = COVERED.get(key);
         if (known != null) {
@@ -226,14 +245,29 @@ public final class LvText {
 
     // ------------------------------------------------------------------ Minecraft's font, for scripts ours lack
 
-    /** Minecraft's font is 9 units per line; this makes its line as tall as ours. */
+    /**
+     * Minecraft's font is 9 units per line; this makes its line as tall as ours. With {@link #PIXEL} a whole number
+     * (a pixel font scaled by a fraction smears), so a size is the nearest whole step.
+     */
     private static float mcScale(int px) {
-        return px / 9f;
+        return PIXEL ? Math.max(1, Math.round(px / 9f)) : px / 9f;
     }
 
-    private static float mcWidth(int px, String s) {
+    private static boolean bold(Face face) {
+        return PIXEL && face != Face.REGULAR;
+    }
+
+    private static Component mcText(Face face, String s) {
+        MutableComponent c = Component.literal(s);
+        return bold(face) ? c.withStyle(ChatFormatting.BOLD) : c;
+    }
+
+    private static float mcWidth(Face face, int px, String s) {
         // measured as drawn: in Arabic and Persian drawString shapes the text first, which changes the letters' widths
         Font font = Minecraft.getInstance().font;
+        if (bold(face)) {
+            return font.width(mcText(face, s)) * mcScale(px);
+        }
         return font.width(font.isBidirectional() ? font.bidirectionalShaping(s) : s) * mcScale(px);
     }
 
@@ -248,7 +282,11 @@ public final class LvText {
         g.pose().pushPose();
         g.pose().translate(Math.round(x), Math.round(y + ascent(face, px) - 7f * sc), 0f);
         g.pose().scale(sc, sc, 1f);
-        g.drawString(font, s, 0, 0, argb, false);
+        if (bold(face)) {
+            g.drawString(font, mcText(face, s), 0, 0, argb, false);
+        } else {
+            g.drawString(font, s, 0, 0, argb, false);
+        }
         g.flush();
         g.pose().popPose();
     }
@@ -397,7 +435,7 @@ public final class LvText {
         }
         if (!covered(face, s)) {
             mcDraw(g, face, px, s, x, y, argb);
-            return mcWidth(px, s);
+            return mcWidth(face, px, s);
         }
         Entry e = entry(face, px, s, false);
         float dx = Math.round(x) - e.pad;

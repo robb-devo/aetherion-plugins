@@ -86,11 +86,21 @@ public final class LvLoading {
         if (handover) {
             LvTitleScreen.Layout l = LvTitleScreen.Layout.of(w, h);
             float t = LvUi.easeInOut(LvUi.clamp(out - 1f, 0f, 1f));
-            float x = wmX + (l.wmX - wmX) * t;
-            float y = wmY + (l.wmY - wmY) * t;
-            float dw = wmW + (l.wmW - wmW) * t;
+            // from where the loading screen draws it (centred, whole pixels per texel) to where the menu does (flush
+            // left in its box): the drawn rectangles, not the boxes, so the pixels do not jump at either end
+            int sw = LvAssets.wordmarkWidth();
+            int sh = LvAssets.wordmarkHeight();
+            int k0 = LvAssets.wordmarkScale(wmW);
+            int k1 = LvAssets.wordmarkScale(l.wmW);
+            float x0 = Math.round(wmX + (wmW - sw * k0) / 2f);
+            float y0 = Math.round(wmY + (Math.round(wmH) - sh * k0) / 2f);
+            float x1 = l.wmX;
+            float y1 = Math.round(l.wmY + (Math.round(l.wmW * LvAssets.wordmarkAspect()) - sh * k1) / 2f);
+            float x = x0 + (x1 - x0) * t;
+            float y = y0 + (y1 - y0) * t;
+            float dw = sw * k0 + (sw * k1 - sw * k0) * t;
             if (t >= 0.999f) {
-                LvDraw.wordmark(g, l.wmX, l.wmY, l.wmW, 1f);
+                LvDraw.wordmark(g, l.wmX, l.wmY, l.wmW, 1f, false);
             } else {
                 LvDraw.wordmarkScaled(g, x, y, dw, Math.max(wmW, l.wmW), 1f);
             }
