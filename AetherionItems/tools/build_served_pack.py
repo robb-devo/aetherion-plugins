@@ -195,6 +195,47 @@ COPY = (
     'assets/minecraft/textures/gui/sprites/hud/crosshair_attack_indicator_full.png',
     'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_background.png',
     'assets/minecraft/textures/gui/sprites/hud/hotbar_attack_indicator_progress.png',
+    # The 3D tools (BossEngine/tools/bossforge/tools3d.py): their models and atlases, and the old model names
+    # of the seven pickaxe tiers, which only point at them now (the live material files keep their
+    # CustomModelData rows). Check the live cit folders for a pickaxe rule before the first build (DROP it).
+    'assets/aetherion/models/item/tool',
+    'assets/aetherion/textures/item/tool',
+    'assets/minecraft/models/item/beginner_pickaxe.json',
+    'assets/minecraft/models/item/simple_pickaxe.json',
+    'assets/minecraft/models/item/mining_pickaxe.json',
+    'assets/minecraft/models/item/mining_pickaxe_2.json',
+    'assets/minecraft/models/item/mining_pickaxe_3.json',
+    'assets/minecraft/models/item/mining_pickaxe_4.json',
+    'assets/minecraft/models/item/mining_pickaxe_5.json',
+    # the six swords of the same line (same generator, same rule)
+    'assets/minecraft/models/item/simple_sword.json',
+    'assets/minecraft/models/item/combat_sword.json',
+    'assets/minecraft/models/item/combat_sword_2.json',
+    'assets/minecraft/models/item/combat_sword_3.json',
+    'assets/minecraft/models/item/combat_sword_4.json',
+    'assets/minecraft/models/item/combat_sword_5.json',
+    # the six axes of the same line
+    'assets/minecraft/models/item/simple_axe.json',
+    'assets/minecraft/models/item/foraging_axe.json',
+    'assets/minecraft/models/item/foraging_axe_2.json',
+    'assets/minecraft/models/item/foraging_axe_3.json',
+    'assets/minecraft/models/item/foraging_axe_4.json',
+    'assets/minecraft/models/item/foraging_axe_5.json',
+    # the six hoes, shown as scythes (the gaffs, the Bounty Hoe, the maul and the other scythes on hoe materials
+    # keep their own models)
+    'assets/minecraft/models/item/simple_hoe.json',
+    'assets/minecraft/models/item/farming_hoe.json',
+    'assets/minecraft/models/item/farming_hoe_2.json',
+    'assets/minecraft/models/item/farming_hoe_3.json',
+    'assets/minecraft/models/item/farming_hoe_4.json',
+    'assets/minecraft/models/item/farming_hoe_5.json',
+    # the five fishing rods: the names the live fishing_rod file maps CustomModelData 2905..2925 to (2601, the
+    # Wooden Rod wand, shows t1 as well). The grappling hook (9007) keeps its own model.
+    'assets/minecraft/models/item/fishing_rod_t1.json',
+    'assets/minecraft/models/item/fishing_rod_t2.json',
+    'assets/minecraft/models/item/fishing_rod_t3.json',
+    'assets/minecraft/models/item/fishing_rod_t4.json',
+    'assets/minecraft/models/item/fishing_rod_t5.json',
 )
 # The skill pages (gen_skill_tree_art.py, 2026-12-11): the art font and its atlases, and the vanilla text moved to
 # the pages' rows (skt_<y>.json, one per row height the generator uses).
