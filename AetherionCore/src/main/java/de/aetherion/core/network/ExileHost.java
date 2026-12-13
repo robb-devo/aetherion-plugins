@@ -83,10 +83,6 @@ public final class ExileHost implements Listener {
         return arrival;
     }
 
-    public ExileLink link() {
-        return link;
-    }
-
     /** Gates, boss rituals and the sealed castle (mmo-c only, null elsewhere). */
     public de.aetherion.core.exile.ExileDoors doors() {
         return doors;

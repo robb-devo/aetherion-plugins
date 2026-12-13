@@ -50,8 +50,7 @@ public final class ExileLink {
     }
 
     /**
-     * Snapshot + Connect to exile. Inventory stays on the player until they leave
-     * (same safety model as {@link MainWorldLink#handoff}).
+     * Snapshot + Connect to exile. Inventory stays on the player until they leave.
      *
      * @return true when this call owns the transfer (caller should not teleport locally)
      */

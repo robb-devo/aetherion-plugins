@@ -1,7 +1,5 @@
 package de.aetherion.core.api;
 
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**

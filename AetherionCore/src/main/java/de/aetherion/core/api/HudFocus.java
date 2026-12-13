@@ -112,12 +112,6 @@ public final class HudFocus {
                     zoneSize, bestFrom, bestSize, marker, markerTint, time, timeTint, markerIcon);
         }
 
-        /** The marker's own colour (default: white, or the tint while it is in the window). */
-        public Focus marker(Tint tint) {
-            return new Focus(owner, priority, icon, label, fill, this.tint, notches, cells, zoneFrom, zoneSize, bestFrom,
-                    bestSize, marker, tint, time, timeTint, markerIcon);
-        }
-
         /** Draw the marker as this small icon riding the track (the fish on the line) instead of the lit tick. */
         public Focus markerIcon(BarChrome.Icon icon) {
             return new Focus(owner, priority, this.icon, label, fill, tint, notches, cells,
@@ -223,16 +217,6 @@ public final class HudFocus {
         if (mine != null) {
             mine.remove(owner);
         }
-    }
-
-    /** True while {@code owner} has a live element for this player (shown or waiting behind another). */
-    public static boolean showing(Player player, String owner) {
-        if (player == null || owner == null) {
-            return false;
-        }
-        Map<String, Entry> mine = ENTRIES.get(player.getUniqueId());
-        Entry entry = mine == null ? null : mine.get(owner);
-        return entry != null && entry.until() > Bukkit.getCurrentTick();
     }
 
     /**

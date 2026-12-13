@@ -204,15 +204,6 @@ public final class ExileDoors implements Listener {
         return false;
     }
 
-    /** The gate boxes (x1 y1 z1 x2 y2 z2) by id, for the modelled gates. */
-    public static java.util.Map<String, int[]> gateBoxes() {
-        java.util.Map<String, int[]> out = new java.util.LinkedHashMap<>();
-        for (Gate g : GATES) {
-            out.put(g.id(), g.box().clone());
-        }
-        return out;
-    }
-
     public ExileDoors(AetherionCore plugin) {
         current = this;
         this.plugin = plugin;

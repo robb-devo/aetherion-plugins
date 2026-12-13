@@ -131,12 +131,6 @@ public final class JournalPage {
     private JournalPage() {
     }
 
-    /** True when {@code text} fits a line of the left or right page without being cut. */
-    public static boolean fits(String text, boolean right) {
-        int width = TextWidth.legacy(text == null ? "" : text.replaceAll("§.", ""));
-        return width != TextWidth.UNKNOWN && width <= (right ? RIGHT_MAX : LEFT_MAX);
-    }
-
     /** First slot of a line: column 0 or 5 of its row. */
     public static int slot(int row, boolean right) {
         return 9 * row + (right ? 5 : 0);
@@ -670,14 +664,6 @@ public final class JournalPage {
         public Sheet write(int x, int top, String text, Ink ink) {
             if (text != null && !text.isBlank()) {
                 words.add(new Words(x, top, false, text, ink == null ? Ink.INK : ink));
-            }
-            return this;
-        }
-
-        /** Words ending at GUI x. */
-        public Sheet writeRight(int x, int top, String text, Ink ink) {
-            if (text != null && !text.isBlank()) {
-                words.add(new Words(x, top, true, text, ink == null ? Ink.INK : ink));
             }
             return this;
         }

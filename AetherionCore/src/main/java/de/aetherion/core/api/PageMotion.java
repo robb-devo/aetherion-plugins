@@ -439,12 +439,6 @@ public final class PageMotion implements Listener {
         german = germanWords;
     }
 
-    /** True when pages really move for the players: the numbers are set and the wire is listened to. */
-    public static boolean active() {
-        Table numbers = table;
-        return installed && numbers != null && numbers.journal() != null;
-    }
-
     /** Call once ProtocolLib is enabled. */
     public static void install(JavaPlugin plugin) {
         Net.install(plugin);

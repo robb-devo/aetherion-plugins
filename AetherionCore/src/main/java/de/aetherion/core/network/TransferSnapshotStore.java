@@ -41,23 +41,6 @@ public final class TransferSnapshotStore {
         ensureDir();
     }
 
-    /** Point both backends at the same Crafty shared folder. */
-    public void relocate(File newDir) {
-        if (newDir == null) {
-            return;
-        }
-        this.dir = newDir;
-        ensureDir();
-    }
-
-    public boolean hasSnapshot(java.util.UUID id) {
-        if (id == null || dir == null) {
-            return false;
-        }
-        return new File(dir, id.toString() + ".yml").isFile()
-                || new File(dir, id.toString() + ".claimed.yml").isFile();
-    }
-
     private void ensureDir() {
         if (dir == null) {
             return;
@@ -225,26 +208,6 @@ public final class TransferSnapshotStore {
         public static ApplyResult none() {
             return new ApplyResult(false, 0, false, null);
         }
-    }
-
-    public boolean applyIfPresent(Player player) {
-        return applyDetailed(player).applied();
-    }
-
-    /** True when a snapshot on disk is meant for this backend (or is legacy and unaddressed). */
-    public boolean isAddressedHere(UUID id) {
-        File peek = peekFile(id);
-        if (peek == null) {
-            return false;
-        }
-        String to = YamlConfiguration.loadConfiguration(peek).getString("to-server");
-        String here = currentServerName();
-        if (to == null || to.isBlank()
-                || here == null || here.isBlank()
-                || "unknown".equalsIgnoreCase(here)) {
-            return true;
-        }
-        return to.equalsIgnoreCase(here);
     }
 
     public ApplyResult applyDetailed(Player player) {
@@ -561,18 +524,6 @@ public final class TransferSnapshotStore {
         if (!file.delete()) {
             plugin.getLogger().warning("Could not discard transfer snapshot: " + file.getAbsolutePath());
         }
-    }
-
-    private File peekFile(UUID id) {
-        if (id == null || dir == null) {
-            return null;
-        }
-        File live = fileFor(id);
-        if (live.isFile()) {
-            return live;
-        }
-        File claimed = claimedFileFor(id);
-        return claimed.isFile() ? claimed : null;
     }
 
     private File fileFor(UUID id) {

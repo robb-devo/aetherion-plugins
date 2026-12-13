@@ -14,19 +14,6 @@ public final class TransferProgressGuard {
     }
 
     /**
-     * @return true when the snapshot's vanilla level may be written onto the player.
-     *         False means leave the bar alone, or sync it from skills instead.
-     */
-    public static boolean applySnapshotLevel(
-            int snapshotLevel,
-            int liveLevel,
-            boolean skillsImported,
-            boolean sharedProfileIsRich
-    ) {
-        return applySnapshotLevel(snapshotLevel, liveLevel, skillsImported, sharedProfileIsRich, true);
-    }
-
-    /**
      * {@code levelTrusted} is false when the vanilla bar was still the default
      * (level 1) while shared or exported skills were already richer. That is the
      * LimePuppet / A3therion {@code level=1 skills=false} snapshot.
@@ -67,15 +54,6 @@ public final class TransferProgressGuard {
             return false;
         }
         return snapshotOccupied > 0 || liveOccupied <= 0;
-    }
-
-    public static boolean isFreshProfile(long bonusXp, int claimedShardLevel, int bonusSlots, boolean anySkillProgress) {
-        return bonusXp <= 0L && claimedShardLevel <= 0 && bonusSlots <= 0 && !anySkillProgress;
-    }
-
-    /** Fresh in-memory profile must not replace a shared skills section that already has progress. */
-    public static boolean refuseFreshSkillOverwrite(boolean memoryFresh, boolean diskHasProgress) {
-        return memoryFresh && diskHasProgress;
     }
 
     @SuppressWarnings("unchecked")

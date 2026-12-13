@@ -1159,10 +1159,6 @@ public final class ExileQuay implements Listener {
         ActionBarLane.show(p, Component.text(home, NamedTextColor.GRAY));
     }
 
-    public boolean isDeparting(Player p) {
-        return p != null && departing.containsKey(p.getUniqueId());
-    }
-
     public void shutdown() {
         for (Walk w : List.copyOf(walks.values())) {
             endWalk(w, false);

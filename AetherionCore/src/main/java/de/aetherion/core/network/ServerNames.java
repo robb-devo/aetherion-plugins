@@ -39,7 +39,6 @@ public final class ServerNames {
     public static final int PORT_EXILE = 25569;
     public static final int PORT_ISLANDS = 25570;
     public static final int PORT_MINES = 25572;
-    public static final int PORT_COLOSSEUM = PORT_EXILE;
 
     /** Backends that carry a character between each other (transfer v6). Hub is join + pit only. */
     public static final List<String> CHARACTER_BACKENDS = List.of(MAIN, DUNGEON, EXILE, ISLANDS, MINES, TUTORIAL);

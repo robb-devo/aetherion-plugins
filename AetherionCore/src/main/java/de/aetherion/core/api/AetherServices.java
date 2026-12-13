@@ -44,12 +44,6 @@ public final class AetherServices {
         }
     }
 
-    public static void clearPlayerData(PlayerDataPart part) {
-        if (part != null && part.id() != null) {
-            PLAYER_DATA.remove(part.id(), part);
-        }
-    }
-
     public static java.util.Map<String, PlayerDataPart> playerData() {
         return java.util.Map.copyOf(PLAYER_DATA);
     }

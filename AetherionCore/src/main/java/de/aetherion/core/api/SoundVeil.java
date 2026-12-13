@@ -69,13 +69,6 @@ public final class SoundVeil {
         VEILS.put(viewer.getUniqueId(), veil);
     }
 
-    /** Takes a viewer's veil down: they hear everybody again. */
-    public static void lift(Player viewer) {
-        if (viewer != null) {
-            VEILS.remove(viewer.getUniqueId());
-        }
-    }
-
     public static void lift(UUID viewer) {
         if (viewer != null) {
             VEILS.remove(viewer);

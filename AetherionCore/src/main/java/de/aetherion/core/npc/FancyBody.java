@@ -95,10 +95,6 @@ public final class FancyBody {
             return wear("MAINHAND", item);
         }
 
-        public Spec offHand(ItemStack item) {
-            return wear("OFFHAND", item);
-        }
-
         /** Slot is a FancyNpcs equipment slot name: MAINHAND, OFFHAND, HEAD, CHEST, LEGS, FEET. */
         public Spec wear(String slot, ItemStack item) {
             if (slot != null && item != null) {
@@ -118,17 +114,6 @@ public final class FancyBody {
             return this;
         }
 
-        public Spec glowing(boolean glowing) {
-            this.glowing = glowing;
-            return this;
-        }
-
-        /** True keeps the body in FancyNpcs' npcs.yml across restarts (default false: the owner places it). */
-        public Spec saveToFile(boolean save) {
-            this.saveToFile = save;
-            return this;
-        }
-
         public Spec interactionCooldown(float seconds) {
             this.interactionCooldown = Math.max(0f, seconds);
             return this;
@@ -136,10 +121,6 @@ public final class FancyBody {
 
         public String name() {
             return name;
-        }
-
-        public Location location() {
-            return at == null ? null : at.clone();
         }
     }
 
