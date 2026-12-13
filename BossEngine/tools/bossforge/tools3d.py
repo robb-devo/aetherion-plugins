@@ -401,16 +401,17 @@ def axe(tier):
     bt = 1.1 + th * 0.4
     crystal = s["tip"] and s["metal"]
     blade, blade_tag = (mat["tip"], "tip") if crystal else (mat["head"], "head")
-    w.add("neck", (-6.0, e - 2.0, -nt, -2.5, e + 3.0, nt), mat=mat["head"], tag="head")
+    # (pieces that overlap differ a hair in depth, so no two faces lie in one plane: they would flicker)
+    w.add("neck", (-5.6, e - 2.0, -nt, -2.5, e + 3.0, nt), mat=mat["head"], tag="head")
     w.add("core", (-13.0, e - 2.4, -bt, -5.6, e + 3.0, bt), mat=blade, tag=blade_tag)
-    w.add("toe", (-13.6, e + 0.6, -bt, -5.6, e + 3.0, bt), rot=("z", -22.5, (-5.6, e + 3.0, 0.0)),
+    w.add("toe", (-13.6, e + 0.6, -bt + 0.05, -5.6, e + 3.0, bt - 0.05), rot=("z", -22.5, (-5.6, e + 3.0, 0.0)),
           mat=blade, tag=blade_tag)
-    w.add("beard", (-14.1, e - 2.0, -bt, -5.6, e + 0.8, bt), rot=("z", 45.0, (-5.6, e - 2.0, 0.0)),
+    w.add("beard", (-14.1, e - 2.0, -bt + 0.1, -5.6, e + 0.8, bt - 0.1), rot=("z", 45.0, (-5.6, e - 2.0, 0.0)),
           mat=blade, tag=blade_tag)
-    w.add("heel", (-13.0, e - 6.6, -bt, -9.4, e - 2.4, bt), mat=blade, tag=blade_tag)
+    w.add("heel", (-13.0, e - 6.6, -bt + 0.05, -9.4, e - 2.4, bt - 0.05), mat=blade, tag=blade_tag)
     if s["tip"] and not crystal:
         # carved wood: the outer band charred hard
-        w.add("band_out", (-13.0, e - 7.6, -bt - 0.1, -11.4, e + 5.4, bt + 0.1), mat=mat["tip"], tag="head")
+        w.add("band_out", (-13.05, e - 7.6, -bt - 0.1, -11.4, e + 5.4, bt + 0.1), mat=mat["tip"], tag="head")
     # the edge, ground thin and lit, bowed out in three steps
     w.add("edge", (-14.6, e - 3.6, -0.5, -13.0, e + 2.8, 0.5), mat=mat["bit"], tag="bit")
     w.add("edge_top", (-14.3, e + 2.8, -0.5, -13.0, e + 6.0, 0.5), mat=mat["bit"], tag="bit")
@@ -426,7 +427,7 @@ def _eye(w, s, mat, e, th, top):
     """The eye of a one-sided head (axe, hoe) round the haft at height ``e``: a strap over it, a short poll behind
     it, and the tier's fixing (cord crossed over it and a bead, or a collar, langets, cheeks and the stone)."""
     w.add("eye", (-2.5, e - 4 - th, -2.5, 2.5, top, 2.5), mat=mat["head_d"], tag="eye")
-    w.add("strap", (-3.1, top - 1, -1.9, 3.1, top, 1.9), mat=mat["head"], tag="strap")
+    w.add("strap", (-3.1, top - 0.6, -1.9, 3.1, top + 0.4, 1.9), mat=mat["head"], tag="strap")
     w.add("poll", (2.5, e - 2.2, -2.0 - th, 4.4, e + 2.6, 2.0 + th), mat=mat["head"], tag="head")
     w.add("poll_face", (4.4, e - 1.7, -1.6 - th, 5.0, e + 2.1, 1.6 + th), mat=mat["head_d"], tag="eye")
     if s["lash"]:
@@ -436,10 +437,11 @@ def _eye(w, s, mat, e, th, top):
                   mat=mat["trim"], tag="cord")
         for i, a in enumerate((45.0, -45.0)):
             for j, z in enumerate((2.5, -3.0)):
-                w.add("lash%d%d" % (i, j), (-3.4, e - 0.6, z, 3.4, e + 0.6, z + 0.5),
+                out = 0.06 * i                   # where the two cross, the second lies a hair further out
+                w.add("lash%d%d" % (i, j), (-3.4, e - 0.6, z - out * j, 3.4, e + 0.6, z + 0.5 + out * (1 - j)),
                       rot=("z", a, (0.0, e, 0.0)), mat=mat["trim"], tag="cord")
         if s["gem"]:
-            weapons._both_z(w, "gem", (-0.75, e - 0.75, 3.0, 0.75, e + 0.75, 3.5), mat=mat["gem"], tag="gem")
+            weapons._both_z(w, "gem", (-0.75, e - 0.75, 3.06, 0.75, e + 0.75, 3.5), mat=mat["gem"], tag="gem")
     else:
         w.add("collar", (-2.2, e - 5.6 - th, -2.2, 2.2, e - 4 - th, 2.2), mat=mat["trim"], tag="trim")
         weapons._both_z(w, "langet", (-1, e - 11.6 - th, 1.5, 1, e - 5.6 - th, 1.95), mat=mat["head_d"],
@@ -482,45 +484,69 @@ MAKERS.update({tier: axe for tier in AXES})
 FAMILIES["axe"] = axe
 
 
-# ====================================================================================================== hoes
-HOE_EYE = 21.0                 # the middle of a hoe's head above the fist
-HOE_LEAN = 22.5                # how far the blade leans back from hanging straight down, toward the haft
+# ================================================================================================== scythes
+SCYTHE_EYE = 23.0              # the middle of a scythe's eye above the fist (a longer snath than an axe's haft)
+# the blade from the eye outward, piece by piece: (direction in degrees, length along the back, width under the
+# back, half depth). It sweeps out to -x and bends down in steps of 22.5 degrees, narrowing to the point; each
+# piece is a hair thinner than the last, so the faces where two pieces overlap never lie in one plane.
+SCYTHE_BLADE = ((157.5, 3.6, 3.9, 0.80), (180.0, 5.6, 3.5, 0.72), (202.5, 5.2, 3.0, 0.64), (225.0, 4.4, 2.5, 0.56),
+                (247.5, 3.4, 1.9, 0.48))
+SCYTHE_POINT = ((247.5, 2.2, 1.2, 0.40), (247.5, 1.6, 0.6, 0.32))
+SCYTHE_EDGE = 0.9              # how wide the lit edge is along the inside of the bend
+SCYTHE_SPINE = 1.3             # how wide the raised back is
 
 
-def hoe(tier):
-    """The hoe of one tier: the axe's haft, eye and marks; a long neck to -x that carries the raised spine (and
-    the inlay), and at its end a broad blade, wide along z and thin along x, that turns down and leans back toward
-    the haft, its lower edge ground thin and lit. Side on (a slot) it is the game's own hooked hoe; in the hand
-    the face of the blade shows."""
+def _strip(w, name, p, deg, length, in0, in1, t, mat, tag):
+    """A cuboid that runs from point ``p`` along direction ``deg`` (a multiple of 22.5 degrees) for ``length``,
+    and from ``in0`` to ``in1`` to the left of that direction (the inside of a bend that turns left), ``t``
+    either side of z = 0. It turns about its own middle by what is left of ``deg`` after whole quarter turns."""
+    d = np.array([math.cos(math.radians(deg)), math.sin(math.radians(deg))])
+    n = np.array([-d[1], d[0]])
+    c = p + d * length / 2.0 + n * (in0 + in1) / 2.0
+    quarter = int(math.floor(deg / 90.0 + 0.5))
+    turn = deg - quarter * 90.0
+    lx, ly = (length, in1 - in0) if quarter % 2 == 0 else (in1 - in0, length)
+    w.add(name, (c[0] - lx / 2.0, c[1] - ly / 2.0, -t, c[0] + lx / 2.0, c[1] + ly / 2.0, t),
+          rot=("z", turn, (c[0], c[1], 0.0)) if turn else None, mat=mat, tag=tag)
+    return p + d * length
+
+
+def scythe(tier):
+    """The farming tool of one tier, as a scythe: the axe's haft (longer) and eye with the tier's marks, and out of
+    the eye a long blade that sweeps to -x and bends down to its point in four pieces. Each piece has a raised back
+    (lit, it carries the inlay), the blade under it and the edge, ground thin and lit, along the inside of the
+    bend. The outer half of the blade is the tier's second material (cut crystal, or charred wood); the point is
+    the tier's bit, like the pickaxe's points."""
     s = TIERS[tier]
     b, w = weapons._weapon(tier)
     mat = _materials(b, s)
     th = s["thick"] / 2.0
-    e = HOE_EYE
+    e = SCYTHE_EYE
     top = e + 4 + th
     _haft(w, mat, top)
     _eye(w, s, mat, e, th, top)
 
-    nt = 1.5 + th * 0.6            # the neck's half depth where it leaves the eye
-    st = 1.1 + th * 0.4            # the shank's, further out
-    bw = 3.9 + th                  # half the blade's width
-    # the lower blade in the tier's second material: cut crystal (diamond, Mythic) or charred wood
-    low, low_tag = (mat["tip"], "tip" if s["metal"] else "head") if s["tip"] else (mat["head"], "head")
-    w.add("neck", (-6.5, e - 0.8, -nt, -2.5, e + 3.0, nt), mat=mat["head"], tag="head")
-    w.add("shank", (-11.6, e + 0.2, -st, -6.0, e + 2.8, st), mat=mat["head"], tag="head")
-    lean = ("z", HOE_LEAN, (-11.6, e + 1.5, 0.0))
-    w.add("blade_top", (-12.8, e - 2.4, -bw + 1.2, -11.0, e + 2.8, bw - 1.2), rot=lean, mat=mat["head"],
-          tag="head")
-    w.add("blade", (-12.8, e - 6.4, -bw, -11.0, e - 2.4, bw), rot=lean, mat=low, tag=low_tag)
-    w.add("edge", (-12.5, e - 7.6, -bw + 0.3, -11.3, e - 6.4, bw - 0.3), rot=lean, mat=mat["bit"], tag="bit")
-    _both_spine(w, (-11.6, e + 0.9, st - 0.2, -2.5, e + 2.3, nt + 0.45), mat["head"])
-    _crest_shards(w, s, mat, top, ((-15.6, e - 2.5), (-6.5, e - 13.0), (7.5, e + 4.0)))
+    p = np.array([-2.0, top - 0.4])
+    for i, (deg, length, width, t) in enumerate(SCYTHE_BLADE):
+        outer = s["tip"] and i >= 2
+        m = mat["tip"] if outer else mat["head"]
+        tag = "tip" if outer and s["metal"] else "head"
+        width += th if i < 2 else 0.0
+        _strip(w, "blade%d" % i, p, deg, length, SCYTHE_SPINE, width, t, m, tag)
+        _strip(w, "back%d" % i, p, deg, length, 0.0, SCYTHE_SPINE, t + 0.35, m,
+               "tipspine" if tag == "tip" else "spine")
+        p = _strip(w, "edge%d" % i, p, deg, length, width, width + SCYTHE_EDGE, max(0.22, t - 0.3), mat["bit"],
+                   "bit")
+    for i, (deg, length, width, t) in enumerate(SCYTHE_POINT):
+        p = _strip(w, "point%d" % i, p, deg, length, 0.0, width, t, mat["bit"], "bit")
+    _crest_shards(w, s, mat, top, ((-12.0, top + 2.5), (-23.0, top - 13.0), (7.5, e + 4.0)))
     _paint(b, s, mat)
     return b
 
 
-# a hoe row is the pickaxe row of its tier (Farming's materials and CustomModelData from FarmingItems.hoe and
-# CustomItem.createSimpleHoe; the names the live pack maps them to)
+# a scythe row is the pickaxe row of its tier. The items are Farming's hoes (materials and CustomModelData from
+# FarmingItems.hoe and CustomItem.createSimpleHoe, the names the live pack maps them to); Robb wants them to read
+# as scythes (2026-12-13).
 HOES = {
     "simple_hoe": dict(TIERS["simple_pickaxe"], material="wooden_hoe", cmd=1005),
     "farming_hoe": dict(TIERS["mining_pickaxe"], material="wooden_hoe", cmd=2805),
@@ -530,8 +556,8 @@ HOES = {
     "farming_hoe_5": dict(TIERS["mining_pickaxe_5"], material="netherite_hoe", cmd=2825),
 }
 TIERS.update(HOES)
-MAKERS.update({tier: hoe for tier in HOES})
-FAMILIES["hoe"] = hoe
+MAKERS.update({tier: scythe for tier in HOES})
+FAMILIES["scythe"] = scythe
 
 
 # ====================================================================================================== rods

@@ -221,7 +221,8 @@ COPY = (
     'assets/minecraft/models/item/foraging_axe_3.json',
     'assets/minecraft/models/item/foraging_axe_4.json',
     'assets/minecraft/models/item/foraging_axe_5.json',
-    # the six hoes (the gaffs, the Bounty Hoe and the scythes on the hoe materials keep their own models)
+    # the six hoes, shown as scythes (the gaffs, the Bounty Hoe, the maul and the other scythes on hoe materials
+    # keep their own models)
     'assets/minecraft/models/item/simple_hoe.json',
     'assets/minecraft/models/item/farming_hoe.json',
     'assets/minecraft/models/item/farming_hoe_2.json',
