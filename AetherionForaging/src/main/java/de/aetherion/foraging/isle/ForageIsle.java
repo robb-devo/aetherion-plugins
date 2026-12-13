@@ -595,7 +595,6 @@ public final class ForageIsle implements Listener {
         critters.forget(id);
         cast.forget(id);
         woodwright.forget(id);
-        ForageText.forget(id);
         profiles.saveAsync(false);
     }
 }

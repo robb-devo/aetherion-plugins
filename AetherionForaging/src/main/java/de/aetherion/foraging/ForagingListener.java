@@ -1102,7 +1102,6 @@ public class ForagingListener implements Listener {
                 line.append("  §8│  ").append(credit);
             }
             ForagingFx.tally(player, line.toString());
-            ForageText.hold(player, 3000L);
             ForageIsle isle = ForageIsle.get();
             String mastery = isle == null ? null : isle.masteryLine(player, job.family, job.baseLocation());
             if (mastery != null) {

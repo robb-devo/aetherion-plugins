@@ -27,25 +27,11 @@ public final class ForageText {
         return LEGACY.deserialize(text == null ? "" : text);
     }
 
-    private static final java.util.Map<java.util.UUID, Long> HOLD = new java.util.concurrent.ConcurrentHashMap<>();
-
-    /** Action bar that the wayfinder leaves alone for a couple of seconds. */
+    /** Action bar in legacy colour codes. */
     public static void bar(Player player, String text) {
         if (player != null) {
             ActionBarLane.show(player, legacy(text));
-            hold(player, 2500L);
         }
-    }
-
-    /** Keep low-priority action bars (the wayfinder) off this player's screen for {@code ms}. */
-    public static void hold(Player player, long ms) {
-        if (player != null) {
-            HOLD.put(player.getUniqueId(), System.currentTimeMillis() + ms);
-        }
-    }
-
-    public static void forget(java.util.UUID id) {
-        HOLD.remove(id);
     }
 
     /** Short card: fade in 8 ticks, hold {@code holdTicks}, fade out 16 ticks. */
