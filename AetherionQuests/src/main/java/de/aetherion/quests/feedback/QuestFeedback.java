@@ -227,19 +227,8 @@ public class QuestFeedback implements Listener {
                 ? de.aetherion.quests.lang.LangPack.ui(player, "tutorial_name", "Tutorial")
                 : localizedTitle;
 
-        player.playSound(
-                player.getLocation(),
-                Sound.UI_TOAST_CHALLENGE_COMPLETE,
-                1.0f,
-                1.0f
-        );
+        de.aetherion.core.api.Vfx.own(player, "ui.quest_done", 1.0f, 1.0f);
 
-        player.playSound(
-                player.getLocation(),
-                Sound.ENTITY_FIREWORK_ROCKET_LAUNCH,
-                0.35f,
-                1.35f
-        );
 
         HudStage.title(player, Title.title(
                 Component.text(
@@ -294,6 +283,7 @@ public class QuestFeedback implements Listener {
                 LangPack.ui(player, "card.quest_complete", "Quest complete"), title, TalkChrome.QUEST, rows, null,
                 summary.toString(), new ItemStack(Material.NETHER_STAR)));
         if (shown) {
+            de.aetherion.core.api.Vfx.own(player, "ui.quest_done", 1.0f, 1.0f);
             spawnRewardFirework(player);
         }
         return shown;

@@ -362,7 +362,7 @@ public final class SeraphineMusicBox {
         lidAngle = LID_OPEN;
         pushParts(EnumSet.of(Group.LID), 14);
         Location top = boxTop();
-        world.playSound(top, Sound.BLOCK_CHEST_OPEN, SoundCategory.BLOCKS, 0.9f, 1.3f);
+        de.aetherion.core.api.Vfx.own(top, "boss.loot", 1.2f, 1.0f);
         world.playSound(top, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 0.8f, 1.7f);
         de.aetherion.core.api.Vfx.puff(top, Particle.END_ROD, 24, Math.max(0.7, 0.5), null);
         de.aetherion.core.api.Vfx.puff(top, Particle.DUST, 20, Math.max(0.8, 0.6), new Particle.DustOptions(DUST_GOLD, 1.0f));

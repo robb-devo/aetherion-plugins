@@ -237,11 +237,10 @@ final class Scenes {
         Location from = bell != null ? bell : player.getLocation();
         if (t == 0 || t == 44 || t == 88) {
             float pitch = t == 0 ? 0.9f : t == 44 ? 0.8f : 0.7f;
-            player.playSound(from, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 2.2f, pitch);
-            player.playSound(from, Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 1.0f, pitch);
+            player.playSound(from, "aetherion:tut.bell_toll", SoundCategory.BLOCKS, 2.2f, pitch);
             if (big != null) {
                 // the great bell in the tower answers
-                player.playSound(big, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.5f);
+                player.playSound(big, "aetherion:tut.bell_toll", SoundCategory.BLOCKS, 4.0f, 0.75f);
             }
             // a ring of light runs out from the bell over the ground with every toll, and a glint where it hangs
             Location ground = from.clone().add(0.0, -1.55, 0.0);
@@ -298,8 +297,7 @@ final class Scenes {
         Location toll = post != null ? post : pier;
         for (int at : new int[] {4, 34, 64}) {
             f.cue(at, () -> {
-                player.playSound(toll, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.75f);
-                player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.5f, 0.75f);
+                player.playSound(toll, "aetherion:tut.bell_toll", SoundCategory.BLOCKS, 4.0f, 1.0f);
             });
         }
         // no words while the ferry sails: the bells and the sea say it (Robb's rule: no text during cutscenes)

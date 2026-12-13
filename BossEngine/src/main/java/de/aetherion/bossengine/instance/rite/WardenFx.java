@@ -498,6 +498,7 @@ public final class WardenFx {
     private int cycloneAge;
 
     public void cycloneBegin(Location feet) {
+        de.aetherion.core.api.Vfx.own(feet, "boss.warden.cyclone", 2.5f, 1.0f);
         lastAzure = null;
         lastCrimson = null;
         cycloneAge = 0;
@@ -598,6 +599,7 @@ public final class WardenFx {
      * director). It stands a moment, and the ground takes it.
      */
     public void verdict(Location spot, double radius, int tell, Runnable onLand) {
+        de.aetherion.core.api.Vfx.own(spot, "boss.warden.verdict", 2.5f, 1.0f);
         Location floor = Stage.level(Stage.ground(spot));
         Fx.Zone zone = Fx.zone(floor.clone().add(0, 0.05, 0), radius, CRIMSON);
         int bars = 8;
@@ -680,6 +682,7 @@ public final class WardenFx {
      * ring of the blow runs out from him to its reach.
      */
     public void smash(Location at, double radius, Location tip) {
+        de.aetherion.core.api.Vfx.own(at, "boss.warden.smash", 2.5f, 1.0f);
         Location floor = Stage.ground(at);
         Location low = floor.clone().add(0, 0.1, 0);
         Location struck = Stage.ground(tip.clone().add(0, 1.0, 0)).add(0, 0.05, 0);
@@ -801,6 +804,7 @@ public final class WardenFx {
 
     /** The judgment lands: the ground breaks under the blade and its light runs out to the edge of the zone. */
     public void judgment(Location focus, double radius) {
+        de.aetherion.core.api.Vfx.own(focus, "boss.warden.judgment", 3.0f, 1.0f);
         Location floor = Stage.ground(focus);
         Location low = floor.clone().add(0, 0.12, 0);
         Fx.shock(low, CRIMSON, 0.6, radius, 8);

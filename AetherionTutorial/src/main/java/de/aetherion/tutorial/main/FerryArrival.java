@@ -507,8 +507,7 @@ public final class FerryArrival implements Listener {
                         Txt.t(player, "the mainland of Lullvane", "das Festland von Lullvane"));
             }
             if (f == 50) {
-                player.playSound(harbour, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 4.0f, 0.82f);
-                player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.4f, 0.82f);
+                player.playSound(harbour, "aetherion:tut.bell_toll", SoundCategory.BLOCKS, 4.0f, 1.0f);
             }
             // the white takes the harbour in one soft fade, then the camera is over the capital
             if (f == boatTicks - 30) {

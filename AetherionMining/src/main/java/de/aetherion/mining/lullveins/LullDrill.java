@@ -179,7 +179,7 @@ final class LullDrill implements Listener {
         }
         setResonance(player, now);
         if (before < d.burstCost() && now >= d.burstCost()) {
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.8f, 1.6f);
+            de.aetherion.core.api.Vfx.own(player, "mine.drill_loop", 0.8f, 1.0f);
             ActionBarLane.show(player, LullText.c(LullText.t(player,
                     "§dVein Burst ready §8· §7sneak + right-click an ore",
                     "§dAderstoß bereit §8· §7schleichen + Rechtsklick auf Erz")), 60);
@@ -244,8 +244,7 @@ final class LullDrill implements Listener {
         setResonance(player, have - cost);
         burstCooldown.put(id, now + 1500L);
         bursting.put(id, burst);
-        player.playSound(target.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 1.4f, 0.7f);
-        player.playSound(target.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.6f, 1.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.lull_resonate", 0.9f, 1.15f);
         for (int i = 0; i < vein.size(); i++) {
             Block block = vein.get(i);
             float pitch = 0.7f + 0.08f * i;

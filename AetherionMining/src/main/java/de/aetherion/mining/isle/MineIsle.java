@@ -258,6 +258,9 @@ public final class MineIsle implements Listener, StatProvider {
             return;
         }
         // Crystals on Eldervale form when the Strike Rhythm series ends (StrikeRhythm -> CrystalFinds.seriesEnd).
+        if (ore != IsleOre.STONE) {
+            de.aetherion.core.api.Vfx.own(at.clone().add(0.5, 0.5, 0.5), ore.rare() ? "mine.ore_rich" : "mine.ore_break", 0.8f, 1.0f);
+        }
         rhythm.onStrike(player, ore, at);
         lesson.onStrike(player, ore, at);
         critters.onMined(player, ore, at, band);

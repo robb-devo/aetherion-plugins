@@ -379,7 +379,7 @@ public class BetaSphereManager implements Listener {
             consumeSphere(player, hand);
         }
 
-        player.playSound(player.getLocation(), Sound.ENTITY_SNOWBALL_THROW, 0.8f, 1.15f);
+        de.aetherion.core.api.Vfx.own(player, "pet.sphere_throw", 0.9f, 1.0f);
         setCooldown(player);
     }
 

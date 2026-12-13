@@ -692,8 +692,11 @@ public final class ExileRifts implements Listener, Runnable {
         }
         Vfx.burst(at.clone().add(0, 1, 0), d.color(), core ? 1.6 : 1.0, 14);
         Vfx.wave(at.clone().add(0, 0.1, 0), d.color(), core ? 3.0 : 1.6, 12);
-        world.playSound(at, core ? Sound.ENTITY_WARDEN_EMERGE : Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.HOSTILE,
-                core ? 0.6f : 0.35f, core ? 0.8f : 1.3f);
+        if (core) {
+            Vfx.own(at, "exile.rift_open", 2.0f, 1.0f);
+        } else {
+            world.playSound(at, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, SoundCategory.HOSTILE, 0.35f, 1.3f);
+        }
         if (core) {
             for (Player p : world.getPlayers()) {
                 if (p.getLocation().distanceSquared(at) < 32 * 32) {
@@ -809,32 +812,13 @@ public final class ExileRifts implements Listener, Runnable {
         } catch (RuntimeException ex) {
             return;
         }
-        switch (d) {
-            case CRATER -> {
-                world.playSound(at, death ? Sound.ENTITY_BLAZE_DEATH : Sound.ENTITY_BLAZE_HURT, SoundCategory.HOSTILE, death ? 0.7f : 0.5f, 0.7f);
-                if (death) {
-                    world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.HOSTILE, 0.5f, 0.8f);
-                }
-            }
-            case THEATRE -> {
-                world.playSound(at, death ? Sound.ENTITY_ALLAY_DEATH : Sound.ENTITY_VEX_HURT, SoundCategory.HOSTILE, death ? 0.8f : 0.5f, 0.7f);
-                if (death) {
-                    world.playSound(at, Sound.BLOCK_WOOL_BREAK, SoundCategory.HOSTILE, 0.8f, 0.7f);
-                }
-            }
-            case OBSERVATORY -> {
-                world.playSound(at, death ? Sound.BLOCK_GLASS_BREAK : Sound.BLOCK_AMETHYST_BLOCK_HIT, SoundCategory.HOSTILE, death ? 0.8f : 0.9f, death ? 0.7f : 0.8f);
-                if (death) {
-                    world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.HOSTILE, 0.8f, 0.6f);
-                }
-            }
-            case GARDEN -> {
-                world.playSound(at, death ? Sound.BLOCK_WOOD_BREAK : Sound.BLOCK_ROOTS_HIT, SoundCategory.HOSTILE, death ? 0.9f : 0.9f, death ? 0.6f : 0.7f);
-                if (death) {
-                    world.playSound(at, Sound.BLOCK_AZALEA_LEAVES_BREAK, SoundCategory.HOSTILE, 0.8f, 0.7f);
-                }
-            }
-        }
+        float pitch = switch (d) {
+            case CRATER -> 0.9f;
+            case THEATRE -> 1.1f;
+            case OBSERVATORY -> 1.2f;
+            case GARDEN -> 0.8f;
+        };
+        Vfx.own(at, death ? "exile.shade_death" : "exile.shade_hit", death ? 1.2f : 0.9f, pitch);
     }
 
     /** The game takes no health above 2048: a core (2200 and a roll up to +10%) went over it and never formed. */
@@ -901,8 +885,7 @@ public final class ExileRifts implements Listener, Runnable {
         if (!HudNotes.show(p, BarChrome.Icon.SIGIL, title, d.text(), List.of(row), 160)) {
             ActionBarLane.show(p, title, 80, 5);
         }
-        p.playSound(p.getLocation(), Sound.BLOCK_BREWING_STAND_BREW, SoundCategory.PLAYERS, 0.8f, 0.9f);
-        p.playSound(p.getLocation(), Sound.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.PLAYERS, 0.8f, 0.8f);
+        Vfx.own(p, "exile.vial_form", 1.0f, 1.0f);
     }
 
     // ------------------------------------------------------------------ the shades' rules
@@ -963,7 +946,7 @@ public final class ExileRifts implements Listener, Runnable {
                             HudStage.caption(p, AetherServices.german(p) ? line[1] : line[0], 110);
                         }
                     }
-                    dead.getWorld().playSound(at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.AMBIENT, 1.0f, 0.6f);
+                    Vfx.own(at, "exile.rift_close", 2.0f, 1.0f);
                 }
             }
         }

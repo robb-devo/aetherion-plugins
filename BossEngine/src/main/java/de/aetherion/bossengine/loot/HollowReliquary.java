@@ -841,7 +841,7 @@ public final class HollowReliquary {
             }
             if (age == 110 && !busy()) {
                 setLid(-0.5, 0.12);
-                world.playSound(at(0, 0.93, 0), Sound.BLOCK_VAULT_OPEN_SHUTTER, 0.9f, 0.85f);
+                de.aetherion.core.api.Vfx.own(at(0, 0.93, 0), "boss.loot", 1.3f, 1.0f);
                 de.aetherion.bossengine.fx.ShapeFx.puff(at(0, 1.1, 0), Particle.DUST, 14, Math.max(0.4, 0.35), new Particle.DustOptions(GOLD, 1.0f));
             }
             if (age == 122 && !busy()) {
@@ -1022,7 +1022,7 @@ public final class HollowReliquary {
             spinTick = 0;
             spinTotal = 22 + ThreadLocalRandom.current().nextInt(6);
             setLid(-0.42, 0.1);
-            world.playSound(seam, Sound.BLOCK_VAULT_OPEN_SHUTTER, 0.9f, 0.8f);
+            de.aetherion.core.api.Vfx.own(seam, "boss.loot", 1.3f, 1.0f);
             de.aetherion.bossengine.fx.ShapeFx.puff(seam, Particle.DUST, 10, Math.max(0.4, 0.35), new Particle.DustOptions(GOLD, 0.9f));
             setLabel(TextUtil.component("&7..."));
         }

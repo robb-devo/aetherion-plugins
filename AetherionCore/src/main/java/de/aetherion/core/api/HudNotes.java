@@ -239,8 +239,7 @@ public final class HudNotes {
             }
         }
         if (chimes > 0) {
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.45f, 1.55f);
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.5f, 1.3f);
+            de.aetherion.core.api.Vfx.own(player, "ui.hud_note", 0.7f, 1.0f);
         }
         if (changed) {
             HudCanvas.repaint(player);

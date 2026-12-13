@@ -110,6 +110,7 @@ public class AetherionMining extends JavaPlugin {
             lull.setTabCompleter(lullveins);
         }
         lullveins.start();
+        getServer().getScheduler().runTaskTimer(this, this::ambienceBeds, 60L, 20L);
         if (mineServer) {
             getLogger().info(lullveins.hostedHere()
                     ? "Mine server: the Lullveins are hosted here; joiners come into the sphere."
@@ -165,5 +166,18 @@ public class AetherionMining extends JavaPlugin {
 
     public de.aetherion.mining.isle.MineIsle getIsle() {
         return isle;
+    }
+
+    /** The Mining Isle (surface and deep) and the Lullveins have their own ambience (amb.* recordings). */
+    private void ambienceBeds() {
+        for (org.bukkit.entity.Player player : getServer().getOnlinePlayers()) {
+            String bed = null;
+            if (lullveins != null && lullveins.isLull(player.getWorld())) {
+                bed = "amb.lullveins";
+            } else if (isle != null && de.aetherion.mining.isle.MineWorld.onIsle(this, player)) {
+                bed = isle.districts().band(player.getLocation()).deep() ? "amb.mining_deep" : "amb.mining_isle";
+            }
+            de.aetherion.core.api.AmbienceBed.tick("mining", player, bed);
+        }
     }
 }

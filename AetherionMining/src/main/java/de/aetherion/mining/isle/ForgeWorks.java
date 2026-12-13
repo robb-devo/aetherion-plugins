@@ -397,9 +397,7 @@ public final class ForgeWorks implements Listener {
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(150),
                         java.time.Duration.ofMillis(2400), java.time.Duration.ofMillis(500))));
         Location at = player.getLocation();
-        player.playSound(at, Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.9f, 0.8f);
-        player.playSound(at, Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, SoundCategory.PLAYERS, 1.0f, 0.9f);
-        player.playSound(at, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5f, 0.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.forge_done", 1.0f, 1.0f);
         de.aetherion.core.api.Vfx.particle(player, Particle.LAVA, at.clone().add(0, 1.2, 0), 10, 0.4, 0.3, 0.4, 0.0);
         de.aetherion.core.api.Vfx.particle(player, Particle.FLAME, at.clone().add(0, 1.0, 0), 30, 0.5, 0.5, 0.5, 0.03);
         isle.props().forgeBurst(level >= 4);
@@ -551,7 +549,7 @@ public final class ForgeWorks implements Listener {
             if (ritual == null || !ritual.start(player, result)) {
                 // no anvil scene on this server: the raised tool comes straight back, nothing is lost
                 MineSkills.give(player, result);
-                player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.8f, 1.1f);
+                de.aetherion.core.api.Vfx.own(player, "mine.forge_hammer", 0.9f, 1.0f);
                 onForged(player, tier + 1);
             }
             return Upgrade.STARTED;
@@ -622,8 +620,7 @@ public final class ForgeWorks implements Listener {
             MineItems.takeSpecimensAtLeast(inventory, isle.crystals(), cost.specimen(), cost.specimens());
         }
         MineSkills.give(player, stone);
-        player.playSound(player.getLocation(), Sound.BLOCK_SMITHING_TABLE_USE, SoundCategory.PLAYERS, 0.8f, 0.9f);
-        player.playSound(player.getLocation(), Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.6f, 1.2f);
+        de.aetherion.core.api.Vfx.own(player, "mine.forge_hammer", 1.0f, 0.95f);
         addRep(player, 10L * tier, "Upgrade Stone " + MineText.roman(tier));
         return true;
     }

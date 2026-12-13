@@ -439,6 +439,25 @@ public final class Vfx {
         }
     }
 
+    /*
+     * Our own recorded sounds (assets/aetherion/sounds_lullvane.json, ids of the 2026-12-13 sound list). Never
+     * AMBIENT for anything that has to be heard: many players have that slider low or off.
+     */
+
+    /** One of our own sounds for this player only. */
+    public static void own(Player player, String id, float volume, float pitch) {
+        if (player != null && id != null && volume > 0f) {
+            player.playSound(player.getLocation(), "aetherion:" + id, SoundCategory.PLAYERS, volume, pitch);
+        }
+    }
+
+    /** One of our own sounds at a spot, for everyone near it (volume above 1 carries further). */
+    public static void own(Location at, String id, float volume, float pitch) {
+        if (volume > 0f) {
+            sound(at, "aetherion:" + id, SoundCategory.NEUTRAL, volume, pitch);
+        }
+    }
+
     /* ------------------------------------------------------------------ the particle-to-shape translator */
 
     /*

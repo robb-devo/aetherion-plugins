@@ -208,6 +208,7 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.items.world.PetHabitatZoneService petHabitats =
                 new de.aetherion.items.world.PetHabitatZoneService(this);
         areas = new de.aetherion.items.world.AreaService(this);
+        getServer().getScheduler().runTaskTimer(this, this::ambienceBeds, 60L, 20L);
         de.aetherion.items.world.ColosseumArena.ensureArea(this, areas);
         if (getCommand("place") != null) {
             de.aetherion.items.command.PlaceCommand placeCommand = new de.aetherion.items.command.PlaceCommand(areas);
@@ -1064,6 +1065,21 @@ public class AetherionItems extends JavaPlugin {
 
     public de.aetherion.items.economy.MarketService getMarket() {
         return market;
+    }
+
+    /** The Exile's and the Borderlands' own ambience (amb.* recordings). */
+    private void ambienceBeds() {
+        for (org.bukkit.entity.Player player : getServer().getOnlinePlayers()) {
+            String bed = null;
+            if (player.getWorld().getName().equals("aetherion_exile")) {
+                bed = "amb.exile";
+            } else if (areas != null
+                    && areas.typeAt(player.getLocation()) == de.aetherion.items.world.AreaType.BORDERLANDS
+                    && player.getLocation().getY() > de.aetherion.items.world.MobZoneService.CRYPT_CEILING_Y) {
+                bed = "amb.borderlands";
+            }
+            de.aetherion.core.api.AmbienceBed.tick("items", player, bed);
+        }
     }
 
     public de.aetherion.items.world.AreaService getAreas() {

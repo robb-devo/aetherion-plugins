@@ -125,6 +125,16 @@ public final class Score {
         }
     }
 
+    /** One of our own recorded sounds (sounds_lullvane.json), at every listener's ear. */
+    public void own(String id, float volume, float pitch) {
+        if (muted()) {
+            return;
+        }
+        for (Player p : stage.audience()) {
+            p.playSound(p.getLocation(), "aetherion:" + id, SoundCategory.MASTER, volume * master, pitch(p, pitch));
+        }
+    }
+
     /** Several pitches of one sound at once. */
     public void chord(Sound sound, float volume, float... pitches) {
         for (float pitch : pitches) {
@@ -198,6 +208,9 @@ public final class Score {
     private String key(Sound sound) {
         String vanilla = sound.getKey().getKey();
         String custom = overrides.get(vanilla);
+        if (custom == null && sound == Sound.ENTITY_WARDEN_HEARTBEAT) {
+            return "aetherion:helios.heartbeat";
+        }
         return custom == null || custom.isBlank() ? sound.getKey().toString() : custom;
     }
 

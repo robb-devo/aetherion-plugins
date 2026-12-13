@@ -1,0 +1,1106 @@
+{
+  "amb.borderlands": {
+    "sounds": [
+      {
+        "name": "aetherion:amb/borderlands",
+        "stream": true
+      }
+    ]
+  },
+  "amb.exile": {
+    "sounds": [
+      {
+        "name": "aetherion:amb/exile",
+        "stream": true
+      }
+    ]
+  },
+  "amb.lullveins": {
+    "sounds": [
+      {
+        "name": "aetherion:amb/lullveins",
+        "stream": true
+      }
+    ]
+  },
+  "amb.mining_deep": {
+    "sounds": [
+      {
+        "name": "aetherion:amb/mining_deep",
+        "stream": true
+      }
+    ]
+  },
+  "amb.mining_isle": {
+    "sounds": [
+      {
+        "name": "aetherion:amb/mining_isle",
+        "stream": true
+      }
+    ]
+  },
+  "boss.appear": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/appear"
+      }
+    ]
+  },
+  "boss.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/death"
+      }
+    ]
+  },
+  "boss.impact": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/impact"
+      }
+    ]
+  },
+  "boss.loot": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/loot"
+      }
+    ]
+  },
+  "boss.lurker.arrive": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/lurker/arrive"
+      }
+    ]
+  },
+  "boss.lurker.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/lurker/death"
+      }
+    ]
+  },
+  "boss.lurker.frenzy": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/lurker/frenzy"
+      }
+    ]
+  },
+  "boss.lurker.maw": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/lurker/maw"
+      }
+    ]
+  },
+  "boss.lurker.teeth": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/lurker/teeth"
+      }
+    ]
+  },
+  "boss.nugget.arrive": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/arrive"
+      }
+    ]
+  },
+  "boss.nugget.cluck": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/cluck"
+      }
+    ]
+  },
+  "boss.nugget.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/death"
+      }
+    ]
+  },
+  "boss.nugget.egg_shot": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/egg_shot"
+      }
+    ]
+  },
+  "boss.nugget.egg_splat": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/egg_splat"
+      }
+    ]
+  },
+  "boss.nugget.panic": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/nugget/panic"
+      }
+    ]
+  },
+  "boss.phase_turn": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/phase_turn"
+      }
+    ]
+  },
+  "boss.skull.arrive": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/skull/arrive"
+      }
+    ]
+  },
+  "boss.skull.arrow_rain": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/skull/arrow_rain"
+      }
+    ]
+  },
+  "boss.skull.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/skull/death"
+      }
+    ]
+  },
+  "boss.skull.draw": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/skull/draw"
+      }
+    ]
+  },
+  "boss.skull.inferno": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/skull/inferno"
+      }
+    ]
+  },
+  "boss.telegraph": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/telegraph"
+      }
+    ]
+  },
+  "boss.troll.arrive": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/troll/arrive"
+      }
+    ]
+  },
+  "boss.troll.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/troll/death"
+      }
+    ]
+  },
+  "boss.troll.gold": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/troll/gold"
+      }
+    ]
+  },
+  "boss.troll.stomp": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/troll/stomp"
+      }
+    ]
+  },
+  "boss.troll.storm": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/troll/storm"
+      }
+    ]
+  },
+  "boss.warden.cyclone": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/cyclone"
+      }
+    ]
+  },
+  "boss.warden.death": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/death"
+      }
+    ]
+  },
+  "boss.warden.judgment": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/judgment"
+      }
+    ]
+  },
+  "boss.warden.smash": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/smash"
+      }
+    ]
+  },
+  "boss.warden.swords": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/swords"
+      }
+    ]
+  },
+  "boss.warden.verdict": {
+    "sounds": [
+      {
+        "name": "aetherion:boss/warden/verdict"
+      }
+    ]
+  },
+  "combat.crit": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/crit"
+      }
+    ]
+  },
+  "combat.dash": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/dash"
+      }
+    ]
+  },
+  "combat.heavy": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/heavy"
+      }
+    ]
+  },
+  "combat.hit": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/hit"
+      }
+    ]
+  },
+  "combat.parry": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/parry"
+      }
+    ]
+  },
+  "combat.perfect_parry": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/perfect_parry"
+      }
+    ]
+  },
+  "combat.player_hurt": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/player_hurt"
+      }
+    ]
+  },
+  "combat.ring": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/ring"
+      }
+    ]
+  },
+  "combat.roll": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/roll"
+      }
+    ]
+  },
+  "combat.slash": {
+    "sounds": [
+      {
+        "name": "aetherion:combat/slash"
+      }
+    ]
+  },
+  "exile.aetherion.bell": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/aetherion/bell"
+      }
+    ]
+  },
+  "exile.aetherion.breath": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/aetherion/breath"
+      }
+    ]
+  },
+  "exile.aetherion.death": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/aetherion/death"
+      }
+    ]
+  },
+  "exile.aetherion.wing": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/aetherion/wing"
+      }
+    ]
+  },
+  "exile.nihil.breath": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/nihil/breath"
+      }
+    ]
+  },
+  "exile.nihil.inhale": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/nihil/inhale"
+      }
+    ]
+  },
+  "exile.nihil.lunge": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/nihil/lunge"
+      }
+    ]
+  },
+  "exile.rift_close": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/rift_close"
+      }
+    ]
+  },
+  "exile.rift_open": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/rift_open"
+      }
+    ]
+  },
+  "exile.saint.death": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/saint/death"
+      }
+    ]
+  },
+  "exile.saint.rite": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/saint/rite"
+      }
+    ]
+  },
+  "exile.saint.shatter": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/saint/shatter"
+      }
+    ]
+  },
+  "exile.saint.thread": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/saint/thread"
+      }
+    ]
+  },
+  "exile.shade_death": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/shade_death"
+      }
+    ]
+  },
+  "exile.shade_hit": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/shade_hit"
+      }
+    ]
+  },
+  "exile.sun.death": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/sun/death"
+      }
+    ]
+  },
+  "exile.sun.nova": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/sun/nova"
+      }
+    ]
+  },
+  "exile.sun.rite": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/sun/rite"
+      }
+    ]
+  },
+  "exile.sun.slam": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/sun/slam"
+      }
+    ]
+  },
+  "exile.unbroken.fault": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/unbroken/fault"
+      }
+    ]
+  },
+  "exile.unbroken.hammer": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/unbroken/hammer"
+      }
+    ]
+  },
+  "exile.vial_form": {
+    "sounds": [
+      {
+        "name": "aetherion:exile/vial_form"
+      }
+    ]
+  },
+  "fish.bite": {
+    "sounds": [
+      {
+        "name": "aetherion:fish/bite"
+      }
+    ]
+  },
+  "fish.land": {
+    "sounds": [
+      {
+        "name": "aetherion:fish/land"
+      }
+    ]
+  },
+  "fish.nibble": {
+    "sounds": [
+      {
+        "name": "aetherion:fish/nibble"
+      }
+    ]
+  },
+  "fishing.cast": {
+    "sounds": [
+      {
+        "name": "aetherion:fishing/cast"
+      }
+    ]
+  },
+  "helios.heartbeat": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/heartbeat"
+      }
+    ]
+  },
+  "helios.lance_charge": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/lance_charge"
+      }
+    ]
+  },
+  "helios.portal_open": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/portal_open"
+      }
+    ]
+  },
+  "helios.requiem_pad": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/requiem_pad",
+        "stream": true
+      }
+    ]
+  },
+  "helios.seismic_boom": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/seismic_boom"
+      }
+    ]
+  },
+  "helios.seismic_whine": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/seismic_whine"
+      }
+    ]
+  },
+  "helios.star_hum": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/star_hum"
+      }
+    ]
+  },
+  "helios.supernova": {
+    "sounds": [
+      {
+        "name": "aetherion:helios/supernova"
+      }
+    ]
+  },
+  "hook.bite": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/bite"
+      }
+    ]
+  },
+  "hook.grab": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/grab"
+      }
+    ]
+  },
+  "hook.lift": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/lift"
+      }
+    ]
+  },
+  "hook.miss": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/miss"
+      }
+    ]
+  },
+  "hook.pull": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/pull"
+      }
+    ]
+  },
+  "hook.shoot": {
+    "sounds": [
+      {
+        "name": "aetherion:hook/shoot"
+      }
+    ]
+  },
+  "hub.bell": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/bell"
+      }
+    ]
+  },
+  "hub.chime": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/chime"
+      }
+    ]
+  },
+  "hub.horn": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/horn"
+      }
+    ]
+  },
+  "hub.moon_gate": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/moon_gate"
+      }
+    ]
+  },
+  "hub.pad_launch": {
+    "sounds": [
+      {
+        "name": "aetherion:hub/pad_launch"
+      }
+    ]
+  },
+  "mine.cave_rumble": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/cave_rumble"
+      }
+    ]
+  },
+  "mine.drill_loop": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/drill_loop"
+      }
+    ]
+  },
+  "mine.forge_done": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/forge_done"
+      }
+    ]
+  },
+  "mine.forge_hammer": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/forge_hammer"
+      }
+    ]
+  },
+  "mine.lift_arrive": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lift_arrive"
+      }
+    ]
+  },
+  "mine.lift_loop": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lift_loop"
+      }
+    ]
+  },
+  "mine.lift_start": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lift_start"
+      }
+    ]
+  },
+  "mine.lull_glide": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lull_glide"
+      }
+    ]
+  },
+  "mine.lull_hunt_find": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lull_hunt_find"
+      }
+    ]
+  },
+  "mine.lull_resonate": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/lull_resonate"
+      }
+    ]
+  },
+  "mine.ore_break": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/ore_break"
+      }
+    ]
+  },
+  "mine.ore_rich": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/ore_rich"
+      }
+    ]
+  },
+  "mine.satchel": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/satchel"
+      }
+    ]
+  },
+  "mine.shaft_gate": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/shaft_gate"
+      }
+    ]
+  },
+  "mine.strike_good": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/strike_good"
+      }
+    ]
+  },
+  "mine.strike_miss": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/strike_miss"
+      }
+    ]
+  },
+  "mine.strike_perfect": {
+    "sounds": [
+      {
+        "name": "aetherion:mine/strike_perfect"
+      }
+    ]
+  },
+  "mob.ore_troll.step": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/ore_troll/step"
+      }
+    ]
+  },
+  "mob.troll.death": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/ore_troll/death"
+      }
+    ]
+  },
+  "mob.troll.hurt": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/ore_troll/hurt_1"
+      },
+      {
+        "name": "aetherion:mob/ore_troll/hurt_2"
+      }
+    ]
+  },
+  "mob.troll.idle": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/ore_troll/idle_1"
+      },
+      {
+        "name": "aetherion:mob/ore_troll/idle_2"
+      }
+    ]
+  },
+  "mob.troll.spawn": {
+    "sounds": [
+      {
+        "name": "aetherion:mob/ore_troll/appear"
+      }
+    ]
+  },
+  "npc.talk.page": {
+    "sounds": [
+      {
+        "name": "aetherion:npc/talk_page"
+      }
+    ]
+  },
+  "npc.talk_bright": {
+    "sounds": [
+      {
+        "name": "aetherion:npc/talk_bright"
+      }
+    ]
+  },
+  "npc.talk_gruff": {
+    "sounds": [
+      {
+        "name": "aetherion:npc/talk_gruff"
+      }
+    ]
+  },
+  "npc.talk_old": {
+    "sounds": [
+      {
+        "name": "aetherion:npc/talk_old"
+      }
+    ]
+  },
+  "npc.talk_warm": {
+    "sounds": [
+      {
+        "name": "aetherion:npc/talk_warm"
+      }
+    ]
+  },
+  "pet.catch_fail": {
+    "sounds": [
+      {
+        "name": "aetherion:pet/catch_fail"
+      }
+    ]
+  },
+  "pet.catch_success": {
+    "sounds": [
+      {
+        "name": "aetherion:pet/catch_success"
+      }
+    ]
+  },
+  "pet.sphere_throw": {
+    "sounds": [
+      {
+        "name": "aetherion:pet/sphere_throw"
+      }
+    ]
+  },
+  "tut.bell_toll": {
+    "sounds": [
+      {
+        "name": "aetherion:tut/bell_toll"
+      }
+    ]
+  },
+  "ui.card_in": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/card_in"
+      }
+    ]
+  },
+  "ui.click": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/click"
+      }
+    ]
+  },
+  "ui.compass_ping": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/compass_ping"
+      }
+    ]
+  },
+  "ui.confirm": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/confirm"
+      }
+    ]
+  },
+  "ui.deny": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/deny"
+      }
+    ]
+  },
+  "ui.hud_note": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/hud_note"
+      }
+    ]
+  },
+  "ui.journal_close": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/journal_close"
+      }
+    ]
+  },
+  "ui.journal_page": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/journal_page"
+      }
+    ]
+  },
+  "ui.level_up": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/level_up"
+      }
+    ]
+  },
+  "ui.level_up_big": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/level_up_big"
+      }
+    ]
+  },
+  "ui.open": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/open"
+      }
+    ]
+  },
+  "ui.place_card": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/place_card"
+      }
+    ]
+  },
+  "ui.quest_done": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/quest_done"
+      }
+    ]
+  },
+  "ui.quest_ping": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/quest_ping"
+      }
+    ]
+  },
+  "ui.reward": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/reward"
+      }
+    ]
+  },
+  "ui.scroll_open": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/scroll_open"
+      }
+    ]
+  },
+  "ui.skill_node": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/skill_node"
+      }
+    ]
+  },
+  "ui.skill_up": {
+    "sounds": [
+      {
+        "name": "aetherion:ui/skill_up"
+      }
+    ]
+  },
+  "weapon.axe_lodge": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/axe_lodge"
+      }
+    ]
+  },
+  "weapon.axe_throw": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/axe_throw"
+      }
+    ]
+  },
+  "weapon.axe_toll": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/axe_toll"
+      }
+    ]
+  },
+  "weapon.bow_cinder": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/bow_cinder"
+      }
+    ]
+  },
+  "weapon.bow_crit": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/bow_crit"
+      }
+    ]
+  },
+  "weapon.gravwell_blast": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/gravwell_blast"
+      }
+    ]
+  },
+  "weapon.gravwell_pull": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/gravwell_pull"
+      }
+    ]
+  },
+  "weapon.judgment_beam": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/judgment_beam"
+      }
+    ]
+  },
+  "weapon.judgment_toll": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/judgment_toll"
+      }
+    ]
+  },
+  "weapon.judgment_verdict": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/judgment_verdict"
+      }
+    ]
+  },
+  "weapon.parity_sync": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/parity_sync"
+      }
+    ]
+  },
+  "weapon.parity_tag": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/parity_tag"
+      }
+    ]
+  },
+  "weapon.warped_pods": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/warped_pods"
+      }
+    ]
+  },
+  "weapon.warped_step": {
+    "sounds": [
+      {
+        "name": "aetherion:weapon/warped_step"
+      }
+    ]
+  }
+}

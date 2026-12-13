@@ -133,7 +133,8 @@ final class SunLance extends Attack {
             star.pulse(0.1f);
             star.scale(0.8f, 0.01f);
             blows.gather(stage.at(PERCH), 6.0, charge);
-            enc.score().sweep(PERCH, Sound.ENTITY_GUARDIAN_ATTACK, 1f, 1.2f, 0.5f, 2f, charge, 4);
+            enc.score().own("helios.lance_charge", 1f, 1f);
+            enc.score().sweep(PERCH, Sound.ENTITY_GUARDIAN_ATTACK, 0.5f, 0.6f, 0.5f, 2f, charge, 4);
             enc.score().sweep(null, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.6f, 1f, 0.8f, 1.6f, charge, enc.tempo().ticks(1));
         }
         if (t >= rise && t < fire) {

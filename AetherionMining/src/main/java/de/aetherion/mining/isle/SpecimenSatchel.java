@@ -253,6 +253,6 @@ public final class SpecimenSatchel implements Listener {
     }
 
     private static void ding(Player player, float pitch) {
-        player.playSound(player.getLocation(), Sound.ITEM_BUNDLE_INSERT, SoundCategory.PLAYERS, 0.7f, pitch);
+        de.aetherion.core.api.Vfx.own(player, "mine.satchel", 0.8f, pitch);
     }
 }

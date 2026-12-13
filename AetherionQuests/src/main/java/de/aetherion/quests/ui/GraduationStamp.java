@@ -249,7 +249,7 @@ public final class GraduationStamp implements Listener {
     /** Two bells from "down at the harbour" — quiet, low, a beat apart. */
     private static void harbourBell(Player player, float pitch) {
         Location far = player.getLocation().add(player.getLocation().getDirection().setY(0).multiply(-6.0));
-        player.playSound(far, Sound.BLOCK_BELL_USE, SoundCategory.AMBIENT, 0.32f, pitch);
+        player.playSound(far, "aetherion:tut.bell_toll", SoundCategory.PLAYERS, 0.32f, pitch);
     }
 
     /* =========================================================

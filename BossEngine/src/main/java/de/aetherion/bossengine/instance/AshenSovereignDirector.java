@@ -379,6 +379,9 @@ final class AshenSovereignDirector {
             return false;
         }
         LivingEntity entity = instance.getEntity();
+        if (entity != null) {
+            de.aetherion.core.api.Vfx.own(entity.getLocation(), "exile.aetherion.death", 4.0f, 1.0f);
+        }
         if (center == null) {
             measureArena();
         }
@@ -1054,6 +1057,14 @@ final class AshenSovereignDirector {
     }
 
     private void start(Move next, Player target) {
+        if (next != null && instance.getEntity() != null) {
+            switch (next) {
+                case BREATH, ERUPTION, METEOR -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.aetherion.breath", 3.0f, 1.0f);
+                case TAKEOFF, SWEEP, LANDED -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.aetherion.wing", 3.0f, 1.0f);
+                default -> {
+                }
+            }
+        }
         move = next;
         actionTick = 0;
         moveTarget = target == null ? null : target.getUniqueId();

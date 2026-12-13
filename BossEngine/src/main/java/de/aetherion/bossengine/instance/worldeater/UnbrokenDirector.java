@@ -777,6 +777,14 @@ public final class UnbrokenDirector {
     }
 
     private void begin(Move m) {
+        if (m != null && instance.getEntity() != null) {
+            switch (m) {
+                case HAMMER, WEIGHT -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.unbroken.hammer", 3.0f, 1.0f);
+                case FAULT, STRATA -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.unbroken.fault", 3.0f, 1.0f);
+                default -> {
+                }
+            }
+        }
         move = m;
         moveTick = 0;
         mI = 0;

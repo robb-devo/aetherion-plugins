@@ -20,8 +20,7 @@ final class JournalSounds {
     /** Taken from the hotbar: the cover, the first page, and from the Bound cover on a hint of what is inside. */
     static void open(Player player, int stage) {
         Location at = player.getLocation();
-        player.playSound(at, Sound.ITEM_BOOK_PUT, 0.55f, 0.85f);
-        player.playSound(at, Sound.ITEM_BOOK_PAGE_TURN, 0.8f, 0.95f);
+        de.aetherion.core.api.Vfx.own(player, "ui.open", 0.9f, 1.0f);
         if (stage >= 1) {
             player.playSound(at, Sound.BLOCK_CHISELED_BOOKSHELF_PICKUP_ENCHANTED, 0.35f, 1.3f);
         }
@@ -32,13 +31,13 @@ final class JournalSounds {
 
     /** A ribbon: one page turn, each chapter a shade higher than the one before, so the book has a little scale. */
     static void turn(Player player, int chapter) {
-        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.9f, 0.9f + 0.035f * chapter);
+        de.aetherion.core.api.Vfx.own(player, "ui.journal_page", 0.9f, 0.95f + 0.02f * chapter);
     }
 
     /** A chapter opened for the first time: the page turns, the ink writes itself, two notes answer. */
     static void reveal(Player player) {
         Location at = player.getLocation();
-        player.playSound(at, Sound.ITEM_BOOK_PAGE_TURN, 0.9f, 1.0f);
+        de.aetherion.core.api.Vfx.own(player, "ui.journal_page", 0.9f, 1.0f);
         player.playSound(at, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.55f, 1.35f);
         player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.2f);
         later(player, 4L, () -> player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.5f, 1.19f));
@@ -67,7 +66,7 @@ final class JournalSounds {
 
     /** Shut by the player (Escape or the close corner). */
     static void close(Player player) {
-        player.playSound(player.getLocation(), Sound.ITEM_BOOK_PUT, 0.45f, 1.1f);
+        de.aetherion.core.api.Vfx.own(player, "ui.journal_close", 0.8f, 1.0f);
     }
 
     private static void later(Player player, long ticks, Runnable sound) {

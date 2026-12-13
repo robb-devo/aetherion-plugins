@@ -207,6 +207,7 @@ public final class JudgmentVerdict {
             }
         }
         if (tick == SEEK) {
+            de.aetherion.core.api.Vfx.own(focus, "weapon.judgment_beam", 1.3f, 1.0f);
             pillarOuter = spawnPillar(Material.YELLOW_STAINED_GLASS.createBlockData(), null, 2.6f);
             pillarCore = spawnPillar(WHITE_TILE, GOLD, 0.9f);
         }
@@ -214,9 +215,9 @@ public final class JudgmentVerdict {
 
     private void toll(int index) {
         float pitch = 0.62f + index * 0.09f;
-        world.playSound(focus, Sound.BLOCK_BELL_USE, 1.0f, pitch);
+        de.aetherion.core.api.Vfx.own(focus, "weapon.judgment_toll", 1.2f, pitch + 0.38f);
         if (player.getLocation().distanceSquared(focus) > 100.0) {
-            world.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, 0.5f, pitch);
+            de.aetherion.core.api.Vfx.own(player, "weapon.judgment_toll", 0.5f, pitch + 0.38f);
         }
         if (index == TOLLS.length - 1) {
             world.playSound(focus, Sound.BLOCK_BELL_RESONATE, 0.7f, 0.9f);
@@ -335,10 +336,7 @@ public final class JudgmentVerdict {
         WeaponVfx.fling(c, WeaponVfx.Piece.SHARD, GOLD, 12, up, 0.7, 0.5, 0.05, 0.22, 14);
         WeaponVfx.fling(c, WeaponVfx.Piece.SPARK, RADIANT, 8, up, 0.6, 0.62, 0.035, 0.34, 12);
 
-        world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.05f, 0.5f);
-        world.playSound(focus, Sound.BLOCK_ANVIL_LAND, 1.0f, 0.5f);
-        world.playSound(focus, Sound.BLOCK_BELL_USE, 1.3f, 0.5f);
-        world.playSound(focus, Sound.BLOCK_BEACON_POWER_SELECT, 0.9f, 0.6f);
+        de.aetherion.core.api.Vfx.own(focus, "weapon.judgment_verdict", 1.8f, 1.0f);
         world.playSound(from, Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 0.7f);
 
         for (Entity entity : world.getNearbyEntities(focus, 5.5, 4.5, 5.5)) {

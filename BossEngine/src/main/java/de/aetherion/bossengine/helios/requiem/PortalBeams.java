@@ -485,7 +485,8 @@ final class PortalBeams extends Attack {
         if (t == constellation) {
             h.rig().heartSize(1.5f);
             blows.gather(stage.at(heart), 6.0, Math.max(6, charge - constellation));
-            enc.score().sweep(heart, Sound.ENTITY_GUARDIAN_ATTACK, 1f, 1.3f, 0.6f, 2f, charge - constellation, 3);
+            enc.score().own("helios.portal_open", 1f, 1f);
+            enc.score().sweep(heart, Sound.ENTITY_GUARDIAN_ATTACK, 0.5f, 0.65f, 0.6f, 2f, charge - constellation, 3);
             enc.score().play(Sound.BLOCK_BEACON_ACTIVATE, 1f, 0.8f);
         }
         if (t >= constellation && t < charge) {

@@ -509,8 +509,7 @@ final class LullHunt implements Listener {
         }
         int xp = Math.max(0, lv.cfg().getInt("hunt.xp", 300));
         MineSkills.bonus(player, xp);
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 1.0f, 0.8f);
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.6f, 1.3f);
+        de.aetherion.core.api.Vfx.own(player, "mine.lull_hunt_find", 1.0f, 1.0f);
         String row = "§d+" + splinters + (german ? " Lullsplitter" : " Lull Splinters")
                 + (coins > 0 ? " §8· §6+" + coins + (german ? " Münzen" : " coins") : "")
                 + (first ? (german ? " §8· §eals Erster heute" : " §8· §efirst today") : "");

@@ -93,19 +93,30 @@ public final class NpcPresence {
                 : player.getLocation();
         float wobble = (float) ThreadLocalRandom.current().nextDouble(-0.09, 0.09);
         player.playSound(from, event(voice.sound()), org.bukkit.SoundCategory.MASTER,
-                Math.min(voice.volume(), volume), clampPitch(voice.pitch() + wobble));
+                Math.min(voice.volume(), volume) * 2.0f, clampPitch(recorded(voice.pitch()) + wobble));
     }
 
     /**
-     * The pack's own sound event for a voice ({@code aetherion:npc.talk.<instrument>}, sounds_ui.json). Each one
-     * points at the note it always was until a recorded voice is put behind it (Robb 2026-12-06: NPC dialogue
-     * sounds from ElevenLabs): that is then a pack swap, no new jar.
+     * The recorded voice behind an NPC's note (2026-12-13, the ElevenLabs blips of sounds_lullvane.json): four
+     * voices, picked by the instrument the NPC used to speak with, so deep talkers stay deep.
      */
     private static String event(Sound sound) {
         String key = sound.getKey().getKey();
-        int at = key.indexOf("note_block.");
-        String name = at >= 0 ? key.substring(at + "note_block.".length()) : key.contains("amethyst") ? "amethyst" : "hat";
-        return "aetherion:npc.talk." + name;
+        if (key.contains("cow_bell") || key.contains("chime")) {
+            return "aetherion:npc.talk_old";
+        }
+        if (key.contains("bass") || key.contains("didgeridoo") || key.contains("snare")) {
+            return "aetherion:npc.talk_gruff";
+        }
+        if (key.contains("flute") || key.contains("bell") || key.contains("pling") || key.contains("xylophone")) {
+            return "aetherion:npc.talk_bright";
+        }
+        return "aetherion:npc.talk_warm";
+    }
+
+    /** The NPC's own note pitch, pulled towards 1: a recorded voice does not bear the range a note block does. */
+    private static float recorded(float pitch) {
+        return 1.0f + (pitch - 1.0f) * 0.35f;
     }
 
     private NpcPresence() {
@@ -127,8 +138,8 @@ public final class NpcPresence {
         // Tiny pitch drift so a run of lines sounds like speech, not a metronome.
         float drift = (float) ThreadLocalRandom.current().nextDouble(-0.04, 0.04);
         Location from = near ? at.clone().add(0.0, 1.6, 0.0) : player.getLocation();
-        player.playSound(from, event(voice.sound()), org.bukkit.SoundCategory.MASTER, voice.volume(),
-                clampPitch(voice.pitch() + drift));
+        player.playSound(from, event(voice.sound()), org.bukkit.SoundCategory.MASTER, voice.volume() * 2.0f,
+                clampPitch(recorded(voice.pitch()) + drift));
 
         if (at == null
                 || at.getWorld() == null

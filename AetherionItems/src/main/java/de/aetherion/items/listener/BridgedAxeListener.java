@@ -298,10 +298,7 @@ public class BridgedAxeListener implements Listener {
             WeaponVfx.fling(release, WeaponVfx.Piece.SHARD, TOLL_GOLD, 5, look, 0.35, 0.32, 0.02, 0.16, 8);
         }, 3L);
 
-        player.getWorld().playSound(eye, Sound.ITEM_TRIDENT_THROW, 1.05f, 0.75f);
-        player.getWorld().playSound(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.7f, 0.8f);
-        player.getWorld().playSound(eye, Sound.ENTITY_PLAYER_ATTACK_STRONG, 0.8f, 0.7f);
-        player.getWorld().playSound(eye, Sound.BLOCK_CHAIN_PLACE, 0.6f, 0.6f);
+        de.aetherion.core.api.Vfx.own(eye, "weapon.axe_throw", 1.0f, 1.0f);
     }
 
     /** The axe bites a foe: splinters, a gold slash across the body and, when the toll is taken, coins spill. */
@@ -336,6 +333,7 @@ public class BridgedAxeListener implements Listener {
             WeaponVfx.home(chest, () -> player.isOnline() ? player.getLocation().add(0, 1.1, 0) : null,
                     WeaponVfx.Piece.COIN, TOLL_GOLD, 7, 0.24, 17);
             WeaponVfx.fling(chest, WeaponVfx.Piece.MOTE, BLOOD, 5, new Vector(0, 1, 0), 0.7, 0.16, 0.04, 0.16, 10);
+            de.aetherion.core.api.Vfx.own(chest, "weapon.axe_toll", 1.0f, 1.0f);
         }
     }
 
@@ -353,9 +351,7 @@ public class BridgedAxeListener implements Listener {
         WeaponVfx.shock(lip, out, TOLL_PALE, 0.2, 1.1, 7);
         Vfx.burst(lip, TOLL_GOLD, 0.8, 6);
         WeaponVfx.fling(lip, WeaponVfx.Piece.SHARD, TOLL_GOLD, 5, out, 0.55, 0.3, 0.05, 0.14, 10);
-        world.playSound(at, Sound.BLOCK_ANVIL_PLACE, 0.7f, 1.4f);
-        world.playSound(at, Sound.ITEM_TRIDENT_HIT_GROUND, 0.8f, 0.8f);
-        world.playSound(at, Sound.ITEM_AXE_STRIP, 0.6f, 1.0f);
+        de.aetherion.core.api.Vfx.own(at, "weapon.axe_lodge", 1.0f, 1.0f);
     }
 
     /** A soft chain clink when the throw is back, so the thrower hears it without watching the hotbar. */

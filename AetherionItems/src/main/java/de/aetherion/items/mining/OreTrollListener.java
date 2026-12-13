@@ -79,6 +79,7 @@ public final class OreTrollListener implements Listener {
         this.tag = ItemKeys.key("ore_troll");
         this.look = new BipedBody(plugin, BipedBody.TROLL);
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickKeepAlive, 40L, 40L);
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::tickSteps, 9L, 9L);
     }
 
     public static boolean canSpawnFrom(Material material, Location at) {
@@ -600,6 +601,17 @@ public final class OreTrollListener implements Listener {
                     : "§b✦ §fBlueprint: " + kind.display() + " §7· take it to the §eSurveyor§7.");
         }
         killer.playSound(killer.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.75f, 1.35f);
+    }
+
+    /** A walking troll's footfalls (the mob itself is silent since it wears its own body). */
+    private void tickSteps() {
+        for (UUID id : liveTrolls.keySet()) {
+            Entity troll = Bukkit.getEntity(id);
+            if (troll instanceof Mob mob && mob.isValid() && !mob.isDead() && mob.isOnGround()
+                    && mob.getPathfinder().hasPath()) {
+                de.aetherion.core.api.Vfx.own(mob.getLocation(), "mob.ore_troll.step", 0.5f, 1.0f);
+            }
+        }
     }
 
     private void tickKeepAlive() {

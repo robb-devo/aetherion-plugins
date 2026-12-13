@@ -320,6 +320,9 @@ public final class HeliosScript extends ActScript {
         }
         glideTo(station, 0.025f);
         rig.center.y += 0.02f * (float) Math.sin(clock * 0.07f);
+        if (clock % 120 == 0) {
+            enc.score().own("helios.star_hum", 0.45f, 1f);
+        }
         lookAtParty(0.08f);
     }
 

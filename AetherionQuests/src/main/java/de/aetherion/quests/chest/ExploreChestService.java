@@ -610,7 +610,7 @@ public final class ExploreChestService {
         boolean german = de.aetherion.core.api.AetherServices.german(player);
         ActionBarLane.show(player, kind.chat() + (german ? kind.displayDe() + " §7gibt: " : kind.display() + " §7pays out: ")
                 + ExploreChestLoot.nameOf(reward), 80);
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.35f);
+        de.aetherion.core.api.Vfx.own(player, "ui.reward", 0.9f, 1.0f);
         if (kind == ExploreChestKind.MYTHIC) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.45f, 1.2f);
         }

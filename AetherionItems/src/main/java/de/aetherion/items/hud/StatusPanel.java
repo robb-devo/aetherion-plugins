@@ -233,6 +233,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
             return;
         }
         watch.raised.put(name, tick);
+        de.aetherion.core.api.Vfx.own(player, "ui.place_card", 0.7f, 1.0f);
         HudStage.banner(player, name, null);
     }
 

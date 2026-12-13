@@ -214,8 +214,7 @@ public final class GrapplingHookListener implements Listener {
         }
         casts.put(id, cast);
         cast.start(player);
-        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_THROW, 0.7f, 1.35f);
-        player.playSound(player.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 0.45f, 1.5f);
+        de.aetherion.core.api.Vfx.own(player, "hook.shoot", 0.8f, 1.0f);
     }
 
     /**
@@ -368,7 +367,7 @@ public final class GrapplingHookListener implements Listener {
                         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                                 german ? "Kein Halt in Reichweite." : "Nothing to latch.",
                                 net.kyori.adventure.text.format.NamedTextColor.GRAY));
-                        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.4f, 0.55f);
+                        de.aetherion.core.api.Vfx.own(player, "hook.miss", 0.7f, 1.0f);
                     }
                 } else {
                     headAt.add(left.normalize().multiply(SHOT_SPEED));
@@ -403,17 +402,16 @@ public final class GrapplingHookListener implements Listener {
             if (prey != null) {
                 arrive = Math.max(ARRIVE_DIST, prey.getWidth() * 0.5 + 1.0);
                 Vfx.spark(headAt, LINE, 0.9);
-                player.playSound(headAt, Sound.ITEM_TRIDENT_HIT, 0.6f, 1.5f);
+                de.aetherion.core.api.Vfx.own(headAt, "hook.grab", 0.8f, 1.0f);
             } else {
                 BlockData data = bitten == null ? null : bitten.getBlockData();
                 if (data != null && !data.getMaterial().isAir()) {
                     Vfx.chips(headAt, data, 8, 0.45);
                 }
                 Vfx.spark(headAt, LINE, 0.7);
-                headAt.getWorld().playSound(headAt, Sound.BLOCK_IRON_TRAPDOOR_CLOSE, 0.55f, 1.6f);
-                headAt.getWorld().playSound(headAt, Sound.BLOCK_CHAIN_PLACE, 0.6f, 1.3f);
+                de.aetherion.core.api.Vfx.own(headAt, "hook.bite", 0.8f, 1.0f);
             }
-            player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.5f, 0.8f);
+            de.aetherion.core.api.Vfx.own(player, "hook.pull", 0.6f, 1.0f);
         }
 
         private void pull(Player player) {
@@ -457,8 +455,12 @@ public final class GrapplingHookListener implements Listener {
                 player.setVelocity(on.setY(Math.max(on.getY(), 0.46)));
             }
             player.setFallDistance(0f);
-            player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 1.6f);
-            player.playSound(headAt, Sound.BLOCK_CHAIN_PLACE, 0.55f, 1.4f);
+            if (lift > 0 && face != null) {
+                de.aetherion.core.api.Vfx.own(player, "hook.lift", 0.7f, 1.0f);
+            } else {
+                player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 1.6f);
+                player.playSound(headAt, Sound.BLOCK_CHAIN_PLACE, 0.55f, 1.4f);
+            }
         }
 
         /**
