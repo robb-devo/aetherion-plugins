@@ -67,7 +67,6 @@ public final class NpcPresence {
             Map.entry("fence", new Voice(Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, 0.80f, 0.26f)),
             Map.entry("bazaar", new Voice(Sound.BLOCK_NOTE_BLOCK_BANJO, 1.05f, 0.26f)),
             Map.entry("auction_house", new Voice(Sound.BLOCK_NOTE_BLOCK_COW_BELL, 1.00f, 0.20f)),
-            Map.entry("amethyst_mines_guide", new Voice(Sound.BLOCK_AMETHYST_BLOCK_CHIME, 1.0f, 0.35f)),
             Map.entry("canopy_clerk", new Voice(Sound.BLOCK_NOTE_BLOCK_XYLOPHONE, 1.1f, 0.26f)),
             Map.entry("root_cellar", new Voice(Sound.BLOCK_NOTE_BLOCK_BANJO, 1.25f, 0.24f)),
             Map.entry("town_crier", new Voice(Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 0.30f)),

@@ -825,9 +825,6 @@ dialogs:
     - "Schleim-Pad → Foraging-Insel. Springen. Nicht nachdenken."
     - "Dasselbe Fällen wie hier — die Insel hat nur größere Bäume, und die zählen mit."
     - "§aMiss Canopy§f bringt dir die Insel bei. Folg dem Pfeil, {player}."
-  amethyst_mines_guide_intro:
-    - "Kristall-Guide. Die Amethyst-Mine geht nur über mich — Geoden, Resonanz, Heartstones."
-    - "Bereit? Ich setz dich am violetten Hub ab. /amethyst funktioniert genauso."
   eldervale_welcome_intro:
     - "Willkommen auf Eldervale, {player}."
     - "Bergbauinsel. Tiefes Gestein, dünne Luft."
@@ -1556,9 +1553,6 @@ talk:
     talent_first: "Moment, {player}. Grün geht mir keiner in den Schacht. Gib erst deinen ersten Punkt im Mining-Baum aus."
     talent_where: "Journal, Charakter, Skills, dann Mining. Lern Faster Mining, dann sprich mich wieder an und die Schicht gehört dir."
     talent_again: "Erst der Mining-Baum: Journal, Charakter, Skills. Dann die Schicht."
-  amethyst_guide:
-    hello: "Kristall-Guide. Die Amethyst Mine geht durch mich — Geoden, Resonance, Heartstones."
-    send: "Bereit? Ich setz dich am violetten Hub ab. §e/amethyst§f macht dasselbe."
   booster_tutor:
     next_vex: "Als Nächstes: §cSergeant Vex§f, Tor zu den Borderlands, östlich von hier. Der Minen-Teleport gehört dir auch."
     next_lark: "Als Nächstes: §dLark§f am Feldzaun. Er gibt dir Fangkugeln, du bringst ein Pet zurück."
@@ -3143,11 +3137,6 @@ cast:
     topics:
       - label: "Was ist hier passiert?"
         lines: ["Prüfungen, Monster und Papierkram, in dieser Reihenfolge.", "Heute ist es leider hauptsächlich Papierkram."]
-  amethyst_mines_guide:
-    greet_new: ["Ich bin der Kristallführer. Sprich mich an oder nutz §e/amethyst§f, um zur Amethystmine zu kommen."]
-    greet: ["Willkommen zurück, {player}! Die Amethystmine ist bereit. Klick mich an oder nutz §e/amethyst§f."]
-    idle: ["Die Geoden summen, wenn du nah dran bist. Hör hin, dann zeigen sie dir den Weg.", "Nimm dir Zeit in den Minen. Kristalle mögen keine Eile.", "Lila Leuchten vor dir heißt Amethyst. Lila Leuchten hinter dir heißt: lauf."]
-    farewell: ["Viel Spaß in den Minen, und geh nicht allein zu tief rein."]
   dock_whisper:
     greet_new: ["Psst, hör mal. Hörst du, wie die Flut kippt, {player}?"]
     greet: ["Hallo nochmal, {player}. Das Wasser ist heute ruhig."]
