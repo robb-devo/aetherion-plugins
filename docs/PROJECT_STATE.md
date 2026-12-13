@@ -691,7 +691,14 @@ Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 ## Own particles and recorded sounds (2026-12-13, cloud session, round `ownfx`)
 
 Robb 2026-12-13 after the critical playtest: vanilla particles "müssen natürlich weg ... was Custom Eigenes passt
-besser"; and his sound rule (never synthesize). Built, not seen in a client.
+besser"; and his sound rule (never synthesize).
+
+**LIVE 2026-12-13 14:31-14:37 CET on all seven** (PR #441, built from main b291ffb2 = #441 + #442), nobody online, not
+seen in a client. SERVED PACK 300825c0 -> 9063805f (27 round files, 16 synthesized sounds gone, 16 events on recorded
+sounds, sounds.json the only other change, nothing lost). Every backend logs "Vanilla particles OFF network-wide".
+Core 3e0ed30a, Items 35c5794c, Mining b5bfd7bb, Quests c7c71e5c, BossEngine 3793e63c, Hub b36dd803, Pit f618b8b7.
+0 stack lines of ours; only the known Essentials "unsupported server version" line. Backup `backups/ownfx` 74 MB,
+rollback `staging/ownfx/rollback.sh --server <alias> | --pack | --all`.
 
 - **Every particle call is ours.** All ~710 `spawnParticle` / `ParticleBuilder.spawn()` calls of every plugin now call
   Core `Vfx.particle(receiver, ...)` (same arguments; a Player receiver draws for that player only). It hands them to
