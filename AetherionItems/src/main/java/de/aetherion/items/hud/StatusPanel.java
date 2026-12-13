@@ -82,7 +82,7 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         HudText.viewer(player);
         HudPen pen = new HudPen();
         int cds = Math.min(MAX_CDS, hud.cooldowns().size());
-        pen.at(0).glyph(HudPen.PLATE + cds, HudPen.PLATE_W + 1, PanelPalette.frame(0, PanelPalette.WHITE));
+        pen.at(HudPen.PLATE_X).glyph(HudPen.PLATE + cds, HudPen.PLATE_ADVANCE, PanelPalette.frame(0, PanelPalette.WHITE));
         level(pen, player);
         health(pen, hud);
         stamina(pen, hud.stamina());

@@ -102,8 +102,13 @@ class HudSceneSamplesTest {
     }
 
     private static Scene paint(String name, StatusPanel panel, HudCarrier carrier, Player player) {
+        return paint(name, panel, carrier, player, List.of());
+    }
+
+    private static Scene paint(String name, StatusPanel panel, HudCarrier carrier, Player player,
+                               List<de.aetherion.items.combat.AbilityCooldownHud.Row> cooldowns) {
         PlayerHud.Snapshot snapshot = new PlayerHud.Snapshot(86, 100, 0, PlayerHud.Tone.values()[0], 0, 34,
-                List.of(), new StaminaHud.Bar(1.0, StaminaHud.State.NORMAL, ""));
+                cooldowns, new StaminaHud.Bar(1.0, StaminaHud.State.NORMAL, ""));
         // twice, a second apart: what glides in (the notes) has arrived in the second picture
         panel.paint(player, snapshot, tick);
         tick += 20;
@@ -153,6 +158,16 @@ class HudSceneSamplesTest {
             HudNotes.show(town, BarChrome.Icon.CRYSTAL, Component.text("+3 Kupfererz"), NamedTextColor.AQUA, List.of(), 100);
             tick += 30;
             scenes.add(paint("isle_town", panel, carrier, town));
+
+            // 1b: the tallest status tile (three cooldown rows) with the notes under it: the corner frame's leg and
+            // the Feed must not touch
+            scenes.add(paint("isle_town_cds", panel, carrier, town, List.of(
+                    new de.aetherion.items.combat.AbilityCooldownHud.Row("Dash", 0.4, 60,
+                            de.aetherion.items.combat.AbilityCooldownHud.State.COOLING, false),
+                    new de.aetherion.items.combat.AbilityCooldownHud.Row("Parry", 1.0, 0,
+                            de.aetherion.items.combat.AbilityCooldownHud.State.READY, false),
+                    new de.aetherion.items.combat.AbilityCooldownHud.Row("Roll", 0.7, 20,
+                            de.aetherion.items.combat.AbilityCooldownHud.State.DENIED, false))));
 
             // 2: the same place, looking north: the map has turned
             Player north = player(isle, 46.5, 90.0, 520.5, 180f);
