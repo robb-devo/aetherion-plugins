@@ -82,7 +82,7 @@ public final class MineCompass {
             return;
         }
         guides.put(player.getUniqueId(), new Guide(label, target.clone(), System.currentTimeMillis() + GUIDE_MS));
-        player.playSound(player.getLocation(), Sound.ITEM_LODESTONE_COMPASS_LOCK, SoundCategory.PLAYERS, 0.8f, 1.2f);
+        de.aetherion.core.api.Vfx.own(player, "ui.compass_ping", 0.9f, 1.0f);
         MineText.bar(player, MineLesson.t(player, "§e⚑ Compass set §8· §f", "§e⚑ Kompass gesetzt §8· §f") + label);
     }
 
@@ -230,7 +230,7 @@ public final class MineCompass {
                                 + (blurb.isBlank() ? "" : " §8· §7" + blurb)),
                         Title.Times.times(Duration.ofMillis(200), Duration.ofMillis(1800), Duration.ofMillis(400))
                 ));
-                player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.9f, 0.9f);
+                de.aetherion.core.api.Vfx.own(player, "ui.card_in", 0.9f, 1.0f);
             } else {
                 // Small places: one short line, no screen title.
                 MineText.bar(player, "§e✦ " + district.colored()

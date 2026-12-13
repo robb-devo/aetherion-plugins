@@ -575,8 +575,7 @@ final class LullShaft implements Listener {
                 lower(RIDE_DROP, DOWN);
             }
             Location here = at.clone().add(0, 1.0, 0);
-            at.getWorld().playSound(here, Sound.BLOCK_CHAIN_PLACE, SoundCategory.BLOCKS, 1.0f, 0.6f);
-            at.getWorld().playSound(here, Sound.BLOCK_WOODEN_TRAPDOOR_OPEN, SoundCategory.BLOCKS, 0.8f, 0.6f);
+            de.aetherion.core.api.Vfx.own(here, "mine.shaft_gate", 1.0f, 1.0f);
             ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + LullText.t(player, "Hold on. The chain's running.",
                     "Festhalten. Die Kette läuft.")), 50);
             return;

@@ -264,8 +264,7 @@ public final class StrikeRhythm {
         de.aetherion.core.api.Vfx.particle(player, Particle.DUST, spot, 18, 0.35, 0.35, 0.35, 0.0,
                 new Particle.DustOptions(ore.glow(), 1.3f));
         de.aetherion.core.api.Vfx.particle(player, Particle.ELECTRIC_SPARK, spot, 10, 0.3, 0.3, 0.3, 0.05);
-        player.playSound(spot, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.4f);
-        player.playSound(spot, Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.18f, 1.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.strike_perfect", 1.0f, 1.0f);
         MineText.bar(player, ore.color() + "⛏ Seam Burst! §f+" + extra + " " + ore.display()
                 + " §8· §7+4 rhythm · +6 Mining EXP");
         isle.events().onSeamBurst(player);
@@ -303,7 +302,7 @@ public final class StrikeRhythm {
                 state.hideAt = now + HIDE_AFTER_TICKS;
                 state.seam = 0;
                 if (before != Tier.NONE) {
-                    player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.35f, 0.5f);
+                    de.aetherion.core.api.Vfx.own(player, "mine.strike_miss", 0.6f, 1.0f);
                 }
                 // The series is over: this is when a crystal can form (A-50).
                 Series ended = state.snapshot();
@@ -322,7 +321,7 @@ public final class StrikeRhythm {
         }
         Location ear = at == null ? player.getLocation() : at.clone().add(0.5, 0.5, 0.5);
         if (state.beat % 4 == 1) {
-            player.playSound(ear, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.PLAYERS, 0.45f, 0.7f);
+            de.aetherion.core.api.Vfx.own(player, "mine.strike_good", 0.8f, 0.85f);
             if (state.tier.ordinal() >= Tier.SEAM.ordinal()) {
                 player.playSound(ear, Sound.BLOCK_ANVIL_PLACE, SoundCategory.PLAYERS, 0.08f, 1.6f);
             }
@@ -333,13 +332,7 @@ public final class StrikeRhythm {
             state.direction = -state.direction;
             state.noteStep = Math.max(0, Math.min(SCALE.length - 1, state.noteStep));
         }
-        float pitch = (float) Math.pow(2.0d, (SCALE[state.noteStep] - 12) / 12.0d);
-        Sound sound = switch (state.tier) {
-            case CHORUS -> Sound.BLOCK_NOTE_BLOCK_BELL;
-            case SEAM -> Sound.BLOCK_NOTE_BLOCK_IRON_XYLOPHONE;
-            default -> Sound.BLOCK_NOTE_BLOCK_XYLOPHONE;
-        };
-        player.playSound(ear, sound, SoundCategory.PLAYERS, state.tier == Tier.CHORUS ? 0.4f : 0.3f, pitch);
+        de.aetherion.core.api.Vfx.own(player, "mine.strike_good", state.tier == Tier.CHORUS ? 0.7f : 0.55f, 0.9f + state.noteStep * 0.03f);
         if (state.tier.ordinal() >= Tier.SEAM.ordinal()) {
             de.aetherion.core.api.Vfx.particle(player, Particle.WAX_OFF, ear.clone().add(0, 0.4, 0), 1, 0.15, 0.15, 0.15, 0.0);
         }

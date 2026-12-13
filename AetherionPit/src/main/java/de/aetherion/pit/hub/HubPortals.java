@@ -391,8 +391,7 @@ public final class HubPortals implements Listener {
         if (plugin.gateFx() != null) {
             plugin.gateFx().flash();
         }
-        player.playSound(player.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.5f);
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 0.7f);
+        Vfx.own(player, "hub.moon_gate", 1.0f, 1.0f);
         HudStage.title(player, Title.title(
                 Component.text("LULLVANE", PURPLE, TextDecoration.BOLD),
                 Component.text(de ? "Das Mondtor öffnet sich ..." : "The moon gate opens ...", PINK),

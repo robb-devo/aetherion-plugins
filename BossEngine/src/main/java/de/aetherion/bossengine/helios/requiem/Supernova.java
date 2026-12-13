@@ -416,6 +416,7 @@ final class Supernova {
         }
         if (t == 258) {
             // A roar from somewhere that is not here.
+            score.own("helios.supernova", 1f, 1f);
             score.play(Sound.ENTITY_WITHER_SPAWN, 1.3f, 0.5f, true);
             score.play(Sound.ENTITY_ENDER_DRAGON_GROWL, 1.6f, 0.5f, true);
             score.play(Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.6f, 0.6f, true);

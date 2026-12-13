@@ -322,6 +322,7 @@ final class PathwardenDirector {
         if (t == LANDED - 2) {
             // his swords come down after the box, out of the sky, into the path either side of it
             introAzure = fx.sword(true, floor);
+            de.aetherion.core.api.Vfx.own(floor, "boss.warden.swords", 3.0f, 1.0f);
             fx.swordFall(introAzure, before(floor, -7.5, 7.5), 46.0, 6, null);
         }
         if (t == LANDED + 3) {
@@ -1628,6 +1629,7 @@ final class PathwardenDirector {
                                 toward(strike, sideCrimson).add(new Vector(0, 0.8, 0)).normalize(), k), 1);
             }
             if (deathTicks == 107) {
+                de.aetherion.core.api.Vfx.own(deathFocus, "boss.warden.death", 3.0f, 1.0f);
                 fx.swordPlant(deathAzure, before(deathFocus, -6.5, 1.5), 9.0, 5, 3, null);
                 fx.swordPlant(deathCrimson, before(deathFocus, 6.5, 1.5), 9.0, 5, 3, null);
             }

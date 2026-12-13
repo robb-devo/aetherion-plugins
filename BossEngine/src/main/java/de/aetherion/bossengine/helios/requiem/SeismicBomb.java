@@ -103,7 +103,8 @@ final class SeismicBomb extends Attack {
             fissures.add(HMath.hash(i, (int) (pos.x * 7)) * HMath.TAU);
         }
         // The long falling whine as it sinks out of Helios.
-        enc.score().sweep(from, Sound.BLOCK_BEACON_AMBIENT, 1f, 1.2f, 1.2f, 0.5f, drop, 3);
+        enc.score().own("helios.seismic_whine", 1f, 1f);
+        enc.score().sweep(from, Sound.BLOCK_BEACON_AMBIENT, 0.5f, 0.6f, 1.2f, 0.5f, drop, 3);
         enc.score().at(from, Sound.ENTITY_WARDEN_SONIC_CHARGE, 1f, 0.5f);
     }
 
@@ -190,6 +191,7 @@ final class SeismicBomb extends Attack {
         blows.blast(stage.at(new Vector3f(pos).add(0f, 0.7f, 0f)), 4.0);
         blows.landing(stage.at(pos), 5.0);
         blows.pulse(stage.at(pos), 0.5, radius, Math.max(6, Math.round(radius / WAVE_SPEED)));
+        enc.score().own("helios.seismic_boom", 1f, 1f);
         enc.score().at(pos, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.5f);
         enc.score().at(pos, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.5f, 0.5f);
         enc.score().at(pos, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.5f, 0.5f);

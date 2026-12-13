@@ -154,7 +154,7 @@ public final class StarVault {
         tether.hide(at, 0);
         Score score = enc.score();
         score.play(Sound.BLOCK_END_PORTAL_FRAME_FILL, 1.2f, 0.6f, true);
-        score.play(Sound.BLOCK_VAULT_OPEN_SHUTTER, 1.2f, 0.6f, true);
+        score.own("boss.loot", 1f, 1f);
         score.play(Sound.ITEM_TOTEM_USE, 0.6f, 1.3f, true);
         score.chord(Sound.BLOCK_NOTE_BLOCK_BELL, 0.9f, Score.semi(-5), Score.semi(0), Score.semi(4), Score.semi(7));
     }

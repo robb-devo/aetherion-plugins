@@ -195,6 +195,9 @@ public final class ExileRites {
         Display star = r.piece("sun", "star", Material.SHROOMLIGHT, 15);
         // The sword trembles for 24 ticks and climbs for 46 (Core HollowSword): the crown keeps that time.
         return (rite, t) -> {
+            if (t == 24) {
+                de.aetherion.core.api.Vfx.own(rite.spot(0, 2, 0), "exile.sun.rite", 3.0f, 1.0f);
+            }
             float stand = ease(t / 22f);
             float climb = ease((t - 24) / 44f);
             float away = ease((t - (rite.total - 8)) / 8f);
@@ -250,6 +253,9 @@ public final class ExileRites {
             note[i] = r.piece("saint", null, Material.OCHRE_FROGLIGHT, 15);
         }
         return (rite, t) -> {
+            if (t == 2) {
+                de.aetherion.core.api.Vfx.own(rite.spot(0, 2, 0), "exile.saint.rite", 3.0f, 1.0f);
+            }
             float in = ease(t / 10f);
             float out = ease((t - (rite.total - 6)) / 6f);
             // the key stands out of the back of the box and turns a quarter with every beat (a beat is 20 ticks)
@@ -385,7 +391,7 @@ public final class ExileRites {
                     lit[i] = true;
                     BossBlocks.show(seal[i], "sites", "seal", Material.SHROOMLIGHT);
                     Vfx.burst(rite.spot(0.8, 5.2, (i - 2) * 1.5), EMBER, 1.0, 10);
-                    rite.sound(Sound.BLOCK_RESPAWN_ANCHOR_SET_SPAWN, 0.9f, 0.6f + i * 0.12f);
+                    de.aetherion.core.api.Vfx.own(rite.spot(0, 4, 0), "exile.aetherion.bell", 3.0f, 1.0f + i * 0.04f);
                 }
                 float pulse = lit[i] ? 1f + 0.5f * Math.max(0f, 1f - (t - stroke) / 8f) : 1f;
                 float z = (i - 2) * 1.5f * (1f - gather);

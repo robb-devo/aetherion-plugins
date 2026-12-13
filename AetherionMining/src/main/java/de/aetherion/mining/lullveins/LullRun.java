@@ -512,8 +512,7 @@ final class LullRun implements Listener {
         heart.surge(FLASH_AT + landing + 20);
         World world = player.getWorld();
         Location centre = heart.centre(world);
-        player.playSound(centre, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 2.0f, 0.6f);
-        player.playSound(player.getLocation(), Sound.BLOCK_CONDUIT_ACTIVATE, SoundCategory.PLAYERS, 1.0f, 0.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.lull_resonate", 1.0f, 1.0f);
         for (Player other : world.getPlayers()) {
             if (other != player && other.getLocation().distanceSquared(centre) < 90 * 90) {
                 LullText.say(other, "§dThe Lullheart rings §8· §7" + player.getName() + " finished a Resonance Run.",

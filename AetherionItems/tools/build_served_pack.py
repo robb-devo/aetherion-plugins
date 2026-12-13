@@ -257,6 +257,10 @@ COPY += tuple(sorted(set('assets/aetherion/font/' + name
 if os.path.exists(os.path.join(REPO_PACK, 'assets', 'minecraft', 'shaders', 'core', 'rendertype_text.fsh')):
     COPY += ('assets/minecraft/shaders/core/rendertype_text.fsh',)
 # Every menu page of gen_gui_chrome.THEMES: copied, and registered in minecraft:default by add_page_glyphs.
+# Our own recordings (gen_lull_sounds.py, 2026-12-13): every folder under sounds/; the synthesized files the live
+# pack once had are dropped first (DROP), these come back in their place. Events: sounds_lullvane.json.
+COPY += tuple(sorted(set('assets/aetherion/sounds/' + name
+                         for name in os.listdir(os.path.join(REPO_PACK, 'assets', 'aetherion', 'sounds'))) - set(COPY)))
 PAGE_TEXTURES = tuple(
     ('gui_aetherion_manager.png' if key == 'manager' else 'gui_aetherion_%s.png' % key, glyph)
     for key, _label, _accent, _sigil, _rows, glyph in gen_gui_chrome.THEMES)
@@ -450,7 +454,9 @@ def merge_sounds(work):
     sounds_gun.json (2026-12-11) is the Lullbreaker's voice, written the same way: recorded sounds of the game, several
     events to a shot (the plugin plays them together)."""
     ours = {}
-    for name in ('sounds.json', 'sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json', 'sounds_gun.json'):
+    # sounds_lullvane.json last: a recording of ours replaces the stand-in an event had
+    for name in ('sounds.json', 'sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json', 'sounds_gun.json',
+                 'sounds_lullvane.json'):
         src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
         if os.path.exists(src):
             with open(src, encoding='utf-8') as f:

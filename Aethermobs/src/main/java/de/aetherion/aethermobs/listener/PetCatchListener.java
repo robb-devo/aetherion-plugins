@@ -652,9 +652,7 @@ public class PetCatchListener implements Listener {
         World world = at.getWorld();
 
         // The click: sphere seals, then a warm lift for the owner.
-        world.playSound(at, Sound.BLOCK_AMETHYST_CLUSTER_PLACE, 1.0f, 1.2f);
-        world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.8f);
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.55f, 1.45f);
+        de.aetherion.core.api.Vfx.own(at, "pet.catch_success", 1.1f, 1.0f);
 
         sealRing(at, petInstance);
         if (ritual.ball != null) {
@@ -759,7 +757,7 @@ public class PetCatchListener implements Listener {
         Location at = ritual.ballAt();
         World world = at.getWorld();
 
-        world.playSound(at, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, 0.9f, 1.15f);
+        de.aetherion.core.api.Vfx.own(at, "pet.catch_fail", 1.0f, 1.0f);
         de.aetherion.core.api.Vfx.puff(at, Particle.DUST, 8, Math.max(0.25, 0.25), new Particle.DustOptions(rarityDust(petInstance.getRarity()), 1.0f));
 
         pet.registerCatchAttempt();

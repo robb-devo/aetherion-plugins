@@ -159,8 +159,7 @@ public final class MineHazards implements Listener {
         state.collapseAt = Bukkit.getCurrentTick() + COLLAPSE_TELEGRAPH_TICKS;
         state.collapseSpot = player.getLocation().clone();
         World world = at.getWorld();
-        world.playSound(state.collapseSpot, Sound.BLOCK_GRAVEL_BREAK, SoundCategory.BLOCKS, 1.2f, 0.4f);
-        world.playSound(state.collapseSpot, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.BLOCKS, 0.8f, 0.6f);
+        de.aetherion.core.api.Vfx.own(state.collapseSpot, "mine.cave_rumble", 1.3f, 1.0f);
         MineText.bar(player, MineLesson.t(player, "§c§l⚠ CAVE-IN! §7Get out from under the dust!", "§c§l⚠ EINSTURZ! §7Raus unter dem Staub!"));
         HudStage.title(player, net.kyori.adventure.title.Title.title(MineText.legacy("§c⚠"), MineText.legacy("§7The ceiling is coming down"),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ZERO, java.time.Duration.ofMillis(1200),

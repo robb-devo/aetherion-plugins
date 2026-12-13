@@ -113,9 +113,7 @@ public final class SkuldugeryShortbowFx {
         WeaponVfx.fling(tip, WeaponVfx.Piece.EMBER, EMBER, directions.size() >= 2 ? 3 : 2, look, 0.5, 0.14, -0.01, 0.12, 8);
         WeaponVfx.drift(tip, WeaponVfx.Piece.MOTE, ASH, 2, 0.05, new Vector(0, 0.4, 0), 0.16, 12);
 
-        world.playSound(eye, Sound.ENTITY_ARROW_SHOOT, 0.8f, 1.45f);
-        world.playSound(eye, Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.75f);
-        world.playSound(eye, Sound.BLOCK_CANDLE_EXTINGUISH, 0.3f, 1.35f);
+        de.aetherion.core.api.Vfx.own(eye, "weapon.bow_cinder", 0.9f, 1.0f);
         if (directions.size() >= 2) {
             world.playSound(eye, Sound.ITEM_CROSSBOW_LOADING_END, 0.3f, 1.9f);
         }
@@ -156,7 +154,7 @@ public final class SkuldugeryShortbowFx {
             double r = Math.max(0.55, target.getWidth() * 0.9);
             WeaponVfx.seal(chest, new Vector(0, 1, 0), WeaponVfx.Seal.RING, GILT, r * 1.7, r, 8);
             Vfx.spark(chest, GILT, 0.9);
-            world.playSound(chest, Sound.ENTITY_PLAYER_ATTACK_CRIT, 0.55f, 1.25f);
+            de.aetherion.core.api.Vfx.own(chest, "weapon.bow_crit", 0.9f, 1.0f);
         }
 
         Long gate = cardGate.get(target.getUniqueId());

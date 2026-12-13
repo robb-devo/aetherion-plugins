@@ -348,8 +348,9 @@ final class MineLift implements Listener {
                 ride.rope.setTransformation(ropeShape((float) -SEAT_UP, ride.y));
             }
             if (ride.age % 12 == 0) {
-                ride.player.playSound(next, Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
-                        0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+                if (ride.age % 72 == 0) {
+                    de.aetherion.core.api.Vfx.own(ride.player, "mine.lift_loop", 0.7f, 1.0f);
+                }
                 MineText.bar(ride.player, (dir < 0 ? "§7▼ " : "§7▲ ") + "§e" + ride.to.name() + " §8· §f" + (int) Math.ceil(left)
                         + MineLesson.t(ride.player, " §7blocks", " §7Blöcke"));
             }
@@ -761,8 +762,7 @@ final class MineLift implements Listener {
         player.teleport(new Location(world, x, from.y() + 0.05, z, from.exit().getYaw() + 180f, 0f));
         seat.addPassenger(player);
         rides.put(player.getUniqueId(), ride);
-        player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 1.0f, 0.6f);
-        player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.lift_start", 0.9f, 1.0f);
     }
 
     private void end(Ride ride, boolean arrived) {
@@ -777,7 +777,7 @@ final class MineLift implements Listener {
             ride.player.setFallDistance(0f);
             hold.add(ride.player.getUniqueId());
             if (ride.player.isOnline()) {
-                ride.player.playSound(ride.to.exit(), Sound.BLOCK_IRON_DOOR_OPEN, SoundCategory.PLAYERS, 0.7f, 0.9f);
+                de.aetherion.core.api.Vfx.own(ride.player, "mine.lift_arrive", 0.9f, 1.0f);
                 MineText.bar(ride.player, "§e" + ride.to.name());
             }
         }

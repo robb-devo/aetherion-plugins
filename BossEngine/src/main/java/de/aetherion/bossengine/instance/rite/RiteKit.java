@@ -279,6 +279,7 @@ public abstract class RiteKit {
 
     /** The fight turns (the engine's phase change begins): the body shows it, then the kit's own show starts. */
     public final void turn(Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.phase_turn", 2.5f, 1.0f);
         if (!dying) {
             move(turnMove(), turnMoveTicks());
             turnLeft = turnMoveTicks();

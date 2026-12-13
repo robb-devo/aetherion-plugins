@@ -519,11 +519,9 @@ public final class SkillPages implements Listener {
         }
         int rank = skills.treeRank(player, node);
         if (rank >= TreeNode.RANKS) {
-            sound(player, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.9f, 1.3f);
-            sound(player, Sound.ENTITY_PLAYER_LEVELUP, 0.35f, 1.6f);
+            de.aetherion.core.api.Vfx.own(player, "ui.skill_node", 1.0f, 1.2f);
         } else {
-            sound(player, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 0.9f + 0.15f * rank);
-            sound(player, Sound.ITEM_BOOK_PAGE_TURN, 0.4f, 1.4f);
+            de.aetherion.core.api.Vfx.own(player, "ui.skill_node", 0.9f, 0.9f + 0.06f * rank);
         }
         show(player, page, Move.LEARNED, node);
     }

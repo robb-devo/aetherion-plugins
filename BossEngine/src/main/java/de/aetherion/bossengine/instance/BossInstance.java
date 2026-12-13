@@ -680,6 +680,9 @@ public class BossInstance {
                 || signatureDirector.beginDeath()) {
             return true;
         }
+        if (getEntity() != null) {
+            de.aetherion.core.api.Vfx.own(getEntity().getLocation(), "boss.death", 2.5f, 1.0f);
+        }
         return signatureDirector.beginFallbackDeath();
     }
 

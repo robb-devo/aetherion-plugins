@@ -666,8 +666,7 @@ public final class TestGearListener implements Listener {
         if (prev != null && now - prev.timeMs <= 900L && !prev.target.equals(victim.getUniqueId())) {
             event.setDamage(event.getDamage() * 1.55);
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§b§lTWIN SYNC"));
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.5f);
-            player.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.5f, 1.8f);
+            de.aetherion.core.api.Vfx.own(player, "weapon.parity_sync", 1.0f, 1.0f);
             // The show: a bolt snaps from the first mark to the second, both marks flare.
             org.bukkit.entity.Entity first = Bukkit.getEntity(prev.target);
             de.aetherion.core.api.Vfx.burst(chest, PARITY_CYAN, 1.1, 8);
@@ -695,7 +694,7 @@ public final class TestGearListener implements Listener {
         de.aetherion.items.hud.WeaponVfx.mark(victim, victim.getHeight() + 0.55, de.aetherion.items.hud.WeaponVfx.Seal.PARITY,
                 PARITY_CYAN, 0.36, 18);
         de.aetherion.core.api.Vfx.ring(victim.getLocation().add(0, 0.05, 0), PARITY_CYAN, 0.7, 18);
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.6f, 1.6f);
+        de.aetherion.core.api.Vfx.own(player, "weapon.parity_tag", 0.8f, 1.0f);
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§7Tag another target within §f0.9s"));
     }
 

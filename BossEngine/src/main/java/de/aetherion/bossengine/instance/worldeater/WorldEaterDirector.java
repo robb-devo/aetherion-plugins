@@ -997,6 +997,15 @@ public final class WorldEaterDirector {
     }
 
     private void begin(Move m) {
+        if (m != null && instance.getEntity() != null) {
+            switch (m) {
+                case BREATH, SPIT, UNMAKE -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.nihil.breath", 3.0f, 1.0f);
+                case INHALE, DEVOUR -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.nihil.inhale", 3.0f, 1.0f);
+                case LUNGE, SNAP, GNASH -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.nihil.lunge", 3.0f, 1.0f);
+                default -> {
+                }
+            }
+        }
         move = m;
         step = 0;
         stepTick = 0;

@@ -108,18 +108,12 @@ final class HitFeedback {
         Location contact = contact(player, attacker);
         if (k > 0.0) {
             de.aetherion.core.api.Vfx.ring(player.getLocation(), org.bukkit.Color.fromRGB(0xFFD86B), 1.8, 10);
-            de.aetherion.core.api.Vfx.sound(contact, de.aetherion.core.api.Vfx.COMBAT_RING,
-                    org.bukkit.SoundCategory.PLAYERS, (float) (0.7 * k), 1.0f);
+            de.aetherion.core.api.Vfx.own(contact, "combat.perfect_parry", (float) (1.2 * k), 1.0f);
         }
         if (k > 0.0) {
             World world = player.getWorld();
             float v = (float) k;
-            world.playSound(contact, Sound.ITEM_SHIELD_BLOCK, 1.2f * v, 1.5f);
-            world.playSound(contact, Sound.BLOCK_BELL_USE, 0.9f * v, 1.9f);
-            world.playSound(contact, Sound.BLOCK_ANVIL_LAND, 0.45f * v, 1.7f);
-            world.playSound(contact, Sound.ENTITY_ZOMBIE_ATTACK_IRON_DOOR, 0.5f * v, 1.8f);
-            player.playSound(player, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f * v, 1.6f);
-            player.playSound(player, Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f * v, 1.8f);
+            // the clang itself is combat.perfect_parry above
             if (boss) {
                 world.playSound(contact, Sound.ENTITY_GENERIC_EXPLODE, 0.45f * v, 1.6f);
                 world.playSound(contact, Sound.ITEM_TRIDENT_THUNDER, 0.35f * v, 1.9f);
@@ -144,8 +138,7 @@ final class HitFeedback {
         }
         Location contact = contact(player, attacker);
         World world = player.getWorld();
-        world.playSound(contact, Sound.ITEM_SHIELD_BLOCK, (float) (0.9 * k), 0.8f);
-        world.playSound(contact, Sound.BLOCK_GRINDSTONE_USE, (float) (0.6 * k), 1.4f);
+        de.aetherion.core.api.Vfx.own(contact, "combat.parry", (float) (0.9 * k), 1.0f);
         de.aetherion.core.api.Vfx.spark(contact, org.bukkit.Color.fromRGB(0xCFE3F2), 0.8);
         CombatGlyphs.flash(system, player, CombatGlyphs.Glyph.GUARD);
         callout(player, "GUARD ½", "GEBLOCKT ½", STEEL, 18);
@@ -182,7 +175,7 @@ final class HitFeedback {
             return;
         }
         Location feet = player.getLocation().add(0, 0.15, 0);
-        player.getWorld().playSound(feet, Sound.ENTITY_BREEZE_WIND_BURST, (float) (0.45 * k), 1.45f);
+        de.aetherion.core.api.Vfx.own(feet, "combat.dash", (float) (0.7 * k), 1.0f);
         Location from = feet.clone().add(0, 0.75, 0);
         de.aetherion.core.api.Vfx.streak(from, from.clone().add(CombatSystem.facing(player).multiply(3.5)), org.bukkit.Color.fromRGB(0xE8F4FF), 0.35, 5);
     }
@@ -193,8 +186,7 @@ final class HitFeedback {
             return;
         }
         Location feet = player.getLocation().add(0, 0.1, 0);
-        player.getWorld().playSound(feet, Sound.ENTITY_PLAYER_ATTACK_SWEEP, (float) (0.4 * k), fatigued ? 0.8f : 1.55f);
-        player.getWorld().playSound(feet, Sound.ITEM_ARMOR_EQUIP_LEATHER, (float) (0.6 * k), 1.2f);
+        de.aetherion.core.api.Vfx.own(feet, "combat.roll", (float) (0.8 * k), fatigued ? 0.85f : 1.0f);
         de.aetherion.core.api.Vfx.wave(feet, fatigued ? org.bukkit.Color.fromRGB(0x9A8F84) : org.bukkit.Color.fromRGB(0xD9D2C5), 1.1, 8);
         if (fatigued) {
             callout(player, "TIRED ROLL", "MÜDE ROLLE", WARN, 16);
@@ -253,6 +245,7 @@ final class HitFeedback {
         Location at = victim.getLocation().add(0, victim.getHeight() * 0.6, 0);
         if (kind == Strike.NORMAL) {
             if (!BossWeaponStrike.draw(player, victim, at, false)) {
+                de.aetherion.core.api.Vfx.own(player, "combat.hit", (float) (0.6 * k), 1.0f);
                 nick(player, at);
             }
             return;
@@ -261,20 +254,15 @@ final class HitFeedback {
         slashVfx(player, at, kind, k, BossWeaponStrike.draw(player, victim, at, true));
         switch (kind) {
             case HEAVY, DASH -> {
-                player.playSound(at, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, (float) (0.8 * k), 0.85f);
-                player.playSound(at, Sound.ENTITY_PLAYER_ATTACK_STRONG, (float) (0.6 * k), 0.7f);
+                de.aetherion.core.api.Vfx.own(player, "combat.hit", (float) (0.9 * k), 0.85f);
                 de.aetherion.core.api.Vfx.spark(at, org.bukkit.Color.fromRGB(0xF2EEE6), 0.9);
             }
             case AERIAL -> {
-                player.playSound(at, Sound.ITEM_MACE_SMASH_AIR, (float) (0.7 * k), 1.3f);
-                player.playSound(at, Sound.ENTITY_PLAYER_ATTACK_CRIT, (float) (0.8 * k), 0.9f);
+                de.aetherion.core.api.Vfx.own(player, "combat.crit", (float) (0.9 * k), 1.1f);
                 de.aetherion.core.api.Vfx.spark(at, org.bukkit.Color.fromRGB(0x9EE6FF), 1.0);
             }
             case FINISHER -> {
-                world.playSound(at, Sound.ITEM_MACE_SMASH_GROUND, (float) (0.9 * k), 1.2f);
-                world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_STRONG, (float) (1.0 * k), 0.7f);
-                world.playSound(at, Sound.ENTITY_BLAZE_SHOOT, (float) (0.5 * k), 1.4f);
-                world.playSound(at, Sound.BLOCK_ANVIL_LAND, (float) (0.35 * k), 0.9f);
+                de.aetherion.core.api.Vfx.own(at, "combat.crit", (float) (1.1 * k), 0.85f);
                 de.aetherion.core.api.Vfx.burst(at, org.bukkit.Color.fromRGB(0xFF9A3C), 1.6, 9);
                 de.aetherion.core.api.Vfx.wave(victim.getLocation().add(0, 0.05, 0), org.bukkit.Color.fromRGB(0xFF7A3C), 2.2, 10);
                 CombatGlyphs.flash(system, player, CombatGlyphs.Glyph.FINISHER);
@@ -282,10 +270,7 @@ final class HitFeedback {
                 kick(player, victim, 0.35);
             }
             case RIPOSTE -> {
-                world.playSound(at, Sound.ITEM_TRIDENT_HIT, (float) (1.0 * k), 1.4f);
-                world.playSound(at, Sound.BLOCK_BELL_USE, (float) (0.6 * k), 1.5f);
-                world.playSound(at, Sound.ENTITY_EVOKER_CAST_SPELL, (float) (0.5 * k), 1.6f);
-                world.playSound(at, Sound.ENTITY_PLAYER_ATTACK_STRONG, (float) (0.9 * k), 0.8f);
+                de.aetherion.core.api.Vfx.own(at, "combat.crit", (float) (1.1 * k), 1.0f);
                 de.aetherion.core.api.Vfx.burst(at, org.bukkit.Color.fromRGB(0xE58BFF), 1.5, 9);
                 CombatGlyphs.flash(system, player, CombatGlyphs.Glyph.RIPOSTE);
                 callout(player, "» RIPOSTE «", "» KONTER «", RIPOSTE, 24);
@@ -343,8 +328,7 @@ final class HitFeedback {
         if (k <= 0.0 || !system.config().hurtCam || share < 0.2) {
             return;
         }
-        player.playSound(player, Sound.ENTITY_GENERIC_BIG_FALL, (float) (0.8 * k), 0.7f);
-        player.playSound(player, Sound.ENTITY_PLAYER_ATTACK_KNOCKBACK, (float) (0.5 * k), 0.6f);
+        de.aetherion.core.api.Vfx.own(player, "combat.player_hurt", (float) (0.9 * k), 1.0f);
     }
 
     /**

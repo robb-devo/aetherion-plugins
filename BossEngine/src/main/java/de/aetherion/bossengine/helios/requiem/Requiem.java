@@ -154,6 +154,9 @@ final class Requiem {
     /** Kick on every beat, snare on 2 and 4, the bass and the chord on each bar. */
     private void music(int b) {
         Score s = enc.score();
+        if (b % 16 == 0) {
+            s.own("helios.requiem_pad", 0.8f, 1f);
+        }
         int bar = b / 4;
         int chord = bar % 4;
         s.play(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1f, 0.7f);

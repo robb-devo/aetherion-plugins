@@ -323,9 +323,7 @@ public class WarpedBladeListener implements Listener {
             WeaponVfx.converge(leave, WeaponVfx.Piece.MOTE, TEAL, 8, 1.0, 0.2, 5);
             WeaponVfx.converge(leave, WeaponVfx.Piece.SPORE, GLOW, 4, 1.2, 0.14, 6);
             spores(leave, 5, 0.3, 0.9, 22);
-            world.playSound(leave, Sound.ENTITY_ENDERMAN_TELEPORT, 0.45f, 0.6f);
-            world.playSound(leave, Sound.BLOCK_ROOTS_BREAK, 0.8f, 0.5f);
-            world.playSound(leave, Sound.BLOCK_NYLIUM_BREAK, 0.7f, 0.45f);
+            de.aetherion.core.api.Vfx.own(leave, "weapon.warped_step", 1.0f, 1.0f);
             for (BlockDisplay root : grip) {
                 pose(root, plant(new Vector3f(), 0.001f, 0.001f, 0f, 0f, true), 2);
             }
@@ -552,9 +550,7 @@ public class WarpedBladeListener implements Listener {
                 WeaponVfx.seal(top, new Vector(0, 1, 0), WeaponVfx.Seal.SHOCK, TEAL, 0.4, 1.6, 8);
                 WeaponVfx.stamp(top.clone().add(0, 0.3, 0), WeaponVfx.Seal.POP, GLOW, 0.8, 9);
                 spores(top, 8, 0.9, 0.5, 26);
-                world.playSound(top, Sound.BLOCK_WART_BLOCK_PLACE, 0.9f, 0.7f);
-                world.playSound(top, Sound.BLOCK_FUNGUS_PLACE, 0.8f, 1.1f);
-                world.playSound(top, Sound.BLOCK_SHROOMLIGHT_PLACE, 0.6f, 1.2f);
+                de.aetherion.core.api.Vfx.own(top, "weapon.warped_pods", 1.0f, 1.0f);
             }
             if (since >= CAP_OPEN) {
                 for (int i = 0; i < lights.size(); i++) {

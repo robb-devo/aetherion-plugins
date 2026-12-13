@@ -995,6 +995,14 @@ public final class HangingSaintDirector {
     }
 
     private void begin(Move m) {
+        if (m != null && instance.getEntity() != null) {
+            switch (m) {
+                case NEEDLEWORK, PENDULUM, GRASP -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.saint.thread", 3.0f, 1.0f);
+                case PLUMMET, FIST -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.saint.shatter", 3.0f, 1.0f);
+                default -> {
+                }
+            }
+        }
         move = m;
         moveTick = 0;
         mI = 0;
@@ -3141,6 +3149,9 @@ public final class HangingSaintDirector {
     }
 
     private void deathShatter() {
+        if (instance.getEntity() != null) {
+            de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.saint.death", 3.0f, 1.0f);
+        }
         body.rig.solve();
         body.rig.freeAll();
         freezeBody = true;

@@ -28,6 +28,22 @@ class RecordedSoundsTest {
     private static final Set<String> OWN_RECORDINGS = Set.of(
             "aetherion:hub/squeeze", "aetherion:hub/squeeze_double", "aetherion:hub/hall_of_realms");
 
+    /** The files of sounds_lullvane.json: the ElevenLabs recordings (gen_lull_sounds.py, Robb 2026-12-13). */
+    private static Set<String> elevenLabs() throws IOException {
+        JsonObject events = JsonParser.parseString(
+                Files.readString(PACK.resolve("sounds_lullvane.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        Set<String> names = new java.util.HashSet<>();
+        for (String event : events.keySet()) {
+            for (JsonElement sound : events.getAsJsonObject(event).getAsJsonArray("sounds")) {
+                String name = sound.getAsJsonObject().get("name").getAsString();
+                assertTrue(Files.exists(PACK.resolve("sounds").resolve(name.substring("aetherion:".length()) + ".ogg")),
+                        event + " names a file the pack does not have: " + name);
+                names.add(name);
+            }
+        }
+        return names;
+    }
+
     @Test
     void everyEventIsARecording() throws IOException {
         List<String> bad = new ArrayList<>();
@@ -40,7 +56,7 @@ class RecordedSoundsTest {
                     JsonObject entry = sound.getAsJsonObject();
                     String file = entry.get("name").getAsString();
                     boolean game = file.startsWith("minecraft:");
-                    if (!game && !OWN_RECORDINGS.contains(file)) {
+                    if (!game && !OWN_RECORDINGS.contains(file) && !elevenLabs().contains(file)) {
                         bad.add(name + " " + event + " -> " + file);
                     }
                 }
@@ -57,6 +73,7 @@ class RecordedSoundsTest {
                     "aetherion:" + PACK.resolve("sounds").relativize(p).toString().replace('\\', '/').replace(".ogg", "")));
         }
         files.removeAll(OWN_RECORDINGS);
+        files.removeAll(elevenLabs());
         assertTrue(files.isEmpty(), "sound files that are not one of our recordings: " + files);
     }
 }

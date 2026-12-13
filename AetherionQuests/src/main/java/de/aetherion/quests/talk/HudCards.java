@@ -1137,8 +1137,7 @@ public final class HudCards implements Listener {
         sh.scroll = true;
         sh.revealEnd = de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + 6L;
         sh.endAt = tick + de.aetherion.core.api.HudStage.SCROLL_IN_TICKS + read;
-        player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.MASTER, 0.9f, 1.0f);
-        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.75f, 1.05f);
+        de.aetherion.core.api.Vfx.own(player, "ui.scroll_open", 0.9f, 1.0f);
         return true;
     }
 
@@ -1194,15 +1193,13 @@ public final class HudCards implements Listener {
         if (big) {
             sh.revealEnd = 12L + sh.tiles.size() * 5L + sh.rows * 4L + 4L;
             sh.endAt = tick + sh.revealEnd + (bigStay ? STAY_CAP : bigHold);
-            player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.MASTER, 0.9f, 1.0f);
-            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.MASTER, 0.75f, 1.05f);
+            de.aetherion.core.api.Vfx.own(player, "ui.card_in", 1.0f, 0.9f);
         } else {
             // a toast with more to read stays a little longer
             int extra = 14 * Math.max(0, card.rows().size() + footerLines(card).length - 1);
             sh.revealEnd = 6L;
             sh.endAt = tick + sh.revealEnd + toastHold + extra;
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, SoundCategory.MASTER, 0.55f, 1.55f);
-            player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.6f, 1.3f);
+            de.aetherion.core.api.Vfx.own(player, "ui.card_in", 0.8f, 1.0f);
         }
         return sh;
     }

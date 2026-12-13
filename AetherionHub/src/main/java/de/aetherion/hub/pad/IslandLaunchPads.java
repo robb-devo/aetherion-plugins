@@ -681,8 +681,7 @@ public final class IslandLaunchPads implements Listener {
         player.setFallDistance(0f);
         beginFlightLock(player);
         player.setVelocity(impulse);
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_SLIME_JUMP_SMALL, 1f, 0.55f);
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.45f, 1.15f);
+        de.aetherion.core.api.Vfx.own(player, "hub.pad_launch", 1.0f, 1.0f);
         grantNoFall(player, Math.max(8000L, (pad.boostTicks + 80L) * 50L));
 
         final double holdX = impulse.getX();
@@ -897,8 +896,7 @@ public final class IslandLaunchPads implements Listener {
             seat.remove();
             return false;
         }
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_SLIME_JUMP_SMALL, 1f, 0.55f);
-        player.playSound(player.getLocation(), org.bukkit.Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 0.45f, 1.15f);
+        de.aetherion.core.api.Vfx.own(player, "hub.pad_launch", 1.0f, 1.0f);
         grantNoFall(player, (ticks + 100L) * 50L);
 
         Ride ride = new Ride(pad, seat, to);

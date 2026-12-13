@@ -223,8 +223,7 @@ final class LullGlide implements Listener {
         }
         rides.put(player.getUniqueId(), new Ride(seat, from, to, exit, ticks));
         if (spot.heaven()) {
-            world.playSound(from, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.7f, exit != null ? 1.5f : 1.1f);
-            world.playSound(from, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, exit != null ? 1.6f : 1.0f);
+            de.aetherion.core.api.Vfx.own(from, "mine.lull_glide", 0.9f, exit != null ? 1.15f : 1.0f);
         } else {
             world.playSound(from, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.25f, exit != null ? 1.4f : 0.7f);
             world.playSound(from, Sound.BLOCK_SOUL_SAND_BREAK, SoundCategory.PLAYERS, 0.6f, 0.8f);

@@ -371,6 +371,7 @@ final class NuggetKit extends RiteKit {
 
     /** The shell goes in two: the cap flies off behind him, the cup stays under him, shards everywhere. */
     private void hatch(Location floor) {
+        de.aetherion.core.api.Vfx.own(floor, "boss.nugget.arrive", 2.5f, 1.0f);
         stage.remove(egg);
         egg = null;
         cup = stage.prop(floor, "nugget/shell_bottom",
@@ -426,6 +427,9 @@ final class NuggetKit extends RiteKit {
 
     @Override
     protected int begin(LivingEntity boss, List<Player> near, boolean late) {
+        if (java.util.concurrent.ThreadLocalRandom.current().nextInt(3) == 0) {
+            de.aetherion.core.api.Vfx.own(boss.getLocation(), "boss.nugget.cluck", 1.8f, 1.0f);
+        }
         Location at = boss.getLocation();
         cancelMove();
         List<Player> far = new ArrayList<>(near);
@@ -550,6 +554,7 @@ final class NuggetKit extends RiteKit {
      * in it, and stays a moment before it draws back. {@code width} is how wide the splash lies, in blocks.
      */
     private void splat(Location at, boolean golden, float width) {
+        de.aetherion.core.api.Vfx.own(at, "boss.nugget.egg_splat", 1.5f, 1.0f);
         Location low = at.clone().add(0, 0.3, 0);
         double yaw = rnd(0, Math.PI);
         ItemDisplay yolk = stage.prop(at, "nugget/yolk", Stage.prop("nugget/yolk", Stage.v(0, 0.02, 0), Stage.yaw(yaw), 0.2f), 15);
@@ -613,6 +618,7 @@ final class NuggetKit extends RiteKit {
     }
 
     private void spit(LivingEntity boss, LivingEntity target, double power, double knockback, double speed) {
+        de.aetherion.core.api.Vfx.own(boss.getLocation(), "boss.nugget.egg_shot", 1.8f, 1.0f);
         Location from = modelPoint(boss, "mouth", 0.8);
         Vector dir = target.getEyeLocation().toVector().subtract(from.toVector());
         if (dir.lengthSquared() < 0.01) {
@@ -701,6 +707,7 @@ final class NuggetKit extends RiteKit {
 
     @Override
     public void transitionStart(Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.nugget.panic", 2.5f, 1.0f);
         Location floor = Stage.ground(at);
         clearPanic();
         Stage.sound(floor, Sound.ENTITY_PARROT_IMITATE_RAVAGER, 1.6f, 0.9f);
@@ -913,6 +920,7 @@ final class NuggetKit extends RiteKit {
 
     @Override
     protected void deathStart(Location core, LivingEntity body) {
+        de.aetherion.core.api.Vfx.own(core, "boss.nugget.death", 2.5f, 1.0f);
         deathAt = Stage.ground(body != null ? body.getLocation() : core);
         Stage.sound(deathAt, Sound.ENTITY_CHICKEN_HURT, 1.6f, 0.5f);
     }

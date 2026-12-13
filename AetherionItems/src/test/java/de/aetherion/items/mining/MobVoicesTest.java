@@ -40,8 +40,18 @@ class MobVoicesTest {
                 assertTrue(entry.get("name").getAsString().startsWith("minecraft:"), event + " must name a game sound");
             }
         }
-        assertFalse(Files.exists(Path.of("resourcepack", "assets", "aetherion", "sounds", "mob")),
-                "no sound files of our own for mobs");
+        // files of our own are only the ElevenLabs recordings (Robb 2026-12-13), each named by sounds_lullvane.json
+        Path own = Path.of("resourcepack", "assets", "aetherion", "sounds", "mob");
+        if (Files.exists(own)) {
+            String listed = Files.readString(Path.of("resourcepack", "assets", "aetherion", "sounds_lullvane.json"),
+                    StandardCharsets.UTF_8);
+            try (java.util.stream.Stream<Path> files = Files.walk(own)) {
+                files.filter(Files::isRegularFile).forEach(file -> {
+                    String name = "aetherion:mob/" + own.relativize(file).toString().replace('\\', '/').replace(".ogg", "");
+                    assertTrue(listed.contains('"' + name + '"'), name + " is not a listed recording");
+                });
+            }
+        }
     }
 
     @Test

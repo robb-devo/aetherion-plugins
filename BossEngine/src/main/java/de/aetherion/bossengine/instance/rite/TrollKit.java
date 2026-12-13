@@ -487,6 +487,7 @@ final class TrollKit extends RiteKit {
      */
     @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.troll.arrive", 2.5f, 1.0f);
         boolean staged = RitePrelude.take(at);
         place(boss, at.clone().add(0, 26, 0));
         // he hangs far over the bridge until he drops: nobody sees him wait up there
@@ -877,6 +878,7 @@ final class TrollKit extends RiteKit {
     }
 
     private void sweep(LivingEntity boss) {
+        de.aetherion.core.api.Vfx.own(boss.getLocation(), "boss.troll.gold", 2.0f, 1.0f);
         Location at = boss.getLocation();
         Location floor = Stage.ground(at);
         ThreadLocalRandom rng = ThreadLocalRandom.current();
@@ -927,6 +929,9 @@ final class TrollKit extends RiteKit {
 
     /** Gold Rush: the full circle, then a second swing a beat later. */
     private void spin(LivingEntity boss, boolean first) {
+        if (first) {
+            de.aetherion.core.api.Vfx.own(boss.getLocation(), "boss.troll.storm", 2.5f, 1.0f);
+        }
         Location at = boss.getLocation();
         Location floor = Stage.ground(at);
         clearTells();
@@ -1217,6 +1222,7 @@ final class TrollKit extends RiteKit {
 
     @Override
     public void leapOff(Location feet) {
+        de.aetherion.core.api.Vfx.own(feet, "boss.troll.stomp", 1.5f, 1.2f);
         Location floor = Stage.ground(feet);
         Vfx.chips(floor.clone().add(0, 0.2, 0), Stage.floor(floor), 12, 0.8);
         Fx.shock(floor.clone().add(0, 0.08, 0), AMBER, 0.5, 2.6, 7);
@@ -1237,6 +1243,7 @@ final class TrollKit extends RiteKit {
     /** He comes down: the ring goes, the ground breaks, gold flies, and he needs a breath to get the axe back out. */
     @Override
     public void slam(Location centre, double radius) {
+        de.aetherion.core.api.Vfx.own(centre, "boss.troll.stomp", 2.5f, 1.0f);
         Location floor = Stage.ground(centre);
         if (slamRing != null) {
             slamRing.dead = true;
@@ -1572,6 +1579,7 @@ final class TrollKit extends RiteKit {
 
     @Override
     protected void deathStart(Location core, LivingEntity body) {
+        de.aetherion.core.api.Vfx.own(core, "boss.troll.death", 2.5f, 1.0f);
         deathAt = Stage.ground(body != null ? body.getLocation() : core);
         clearTells();
         if (under != null) {

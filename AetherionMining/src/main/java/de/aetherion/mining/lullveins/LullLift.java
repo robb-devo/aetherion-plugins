@@ -356,8 +356,9 @@ final class LullLift implements Listener {
         }
         if (live && cage.age % 14 == 0) {
             for (Rider rider : cage.riders.values()) {
-                rider.player.playSound(rider.player.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.6f,
-                        0.6f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+                if (cage.age % 70 == 14) {
+                    de.aetherion.core.api.Vfx.own(rider.player, "mine.lift_loop", 0.7f, 1.0f);
+                }
             }
         }
         if (Math.abs(target - cage.y) > 0.001) {
@@ -367,7 +368,9 @@ final class LullLift implements Listener {
             Stop here = cage.stops()[cage.next];
             cage.dwell = DWELL;
             if (live) {
-                sound(cage, world, Sound.BLOCK_IRON_DOOR_OPEN, 0.7f, 0.9f);
+                for (Rider rider : cage.riders.values()) {
+                    de.aetherion.core.api.Vfx.own(rider.player, "mine.lift_arrive", 0.9f, 1.0f);
+                }
             }
             for (Rider rider : List.copyOf(cage.riders.values())) {
                 boolean de = LullText.de(rider.player);
@@ -535,7 +538,7 @@ final class LullLift implements Listener {
         seat.addPassenger(player);
         cage.riders.put(player.getUniqueId(), rider);
         riding.put(player.getUniqueId(), cage);
-        player.playSound(at, Sound.BLOCK_IRON_DOOR_CLOSE, SoundCategory.PLAYERS, 0.7f, 0.8f);
+        de.aetherion.core.api.Vfx.own(player, "mine.lift_start", 0.9f, 1.0f);
     }
 
     /** Takes the rider off the cage; with a stop they stand on its landing, without one they stay where they are. */

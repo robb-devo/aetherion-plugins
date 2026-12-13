@@ -412,7 +412,7 @@ public final class MerchantChestService {
             return;
         }
         player.sendMessage((questSample ? "§6Sample §7pays out: " : "§6Sample §7refreshes: ") + nameOf(reward));
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.45f, 1.35f);
+        de.aetherion.core.api.Vfx.own(player, "ui.reward", 0.9f, 1.0f);
     }
 
     private void deny(Player player, String message) {

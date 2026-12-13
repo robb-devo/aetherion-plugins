@@ -263,8 +263,7 @@ final class MorningBell implements Listener {
             if (quiet.contains(player.getUniqueId()) || player.getLocation().distanceSquared(at) > 48.0 * 48.0) {
                 continue;
             }
-            player.playSound(at, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.8f, pitch);
-            player.playSound(at, Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 0.8f, pitch);
+            player.playSound(at, "aetherion:tut.bell_toll", SoundCategory.BLOCKS, 1.8f, pitch);
         }
     }
 

@@ -242,6 +242,7 @@ final class LurkerKit extends RiteKit {
      */
     @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.lurker.arrive", 2.5f, 1.0f);
         boolean staged = RitePrelude.take(at);
         if (modelled()) {
             bodySink(-DEPTH);
@@ -420,6 +421,9 @@ final class LurkerKit extends RiteKit {
 
     @Override
     protected void strike(LivingEntity boss, boolean late) {
+        if (!maws.isEmpty()) {
+            de.aetherion.core.api.Vfx.own(maws.get(0).centre, "boss.lurker.maw", 2.5f, 1.0f);
+        }
         for (Maw maw : maws) {
             maw.snap();
             for (Player p : hitCircle(boss, maw.centre, MAW, late ? 24 : 20, 0.0)) {
@@ -594,6 +598,9 @@ final class LurkerKit extends RiteKit {
 
     @Override
     public void ringWave(Location centre, double radius, int index, boolean last) {
+        if (index == 0) {
+            de.aetherion.core.api.Vfx.own(centre, "boss.lurker.teeth", 2.5f, 1.0f);
+        }
         Location floor = Stage.ground(centre);
         Fx.shock(floor.clone().add(0, 0.08, 0), PALE, Math.max(0.2, radius - 1.0), radius + 0.6, 5);
         // a row of small fangs breaks the floor along the ring and is gone again
@@ -668,6 +675,7 @@ final class LurkerKit extends RiteKit {
 
     @Override
     public void transitionStart(Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.lurker.frenzy", 2.5f, 1.0f);
         Location floor = Stage.ground(at);
         LivingEntity boss = instance.getEntity();
         if (boss != null) {
@@ -772,6 +780,7 @@ final class LurkerKit extends RiteKit {
      */
     @Override
     protected void deathStart(Location core, LivingEntity body) {
+        de.aetherion.core.api.Vfx.own(core, "boss.lurker.death", 2.5f, 1.0f);
         deathAt = Stage.ground(body != null ? body.getLocation() : core);
         pool = null;        // the pool he carried went with everything else he wore; the one that takes him opens here
         deathPool = new Pool(stage, deathAt, 1.4, 9999);

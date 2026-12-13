@@ -192,8 +192,7 @@ final class TestPrototypeAbilities implements Listener {
             return;
         }
 
-        world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 0.85f, 0.55f);
-        world.playSound(focus, Sound.BLOCK_PORTAL_TRIGGER, 0.55f, 0.7f);
+        de.aetherion.core.api.Vfx.own(focus, "weapon.gravwell_pull", 1.2f, 1.0f);
 
         List<FallingBlock> debris = new ArrayList<>();
         Set<UUID> latched = new HashSet<>();
@@ -240,10 +239,7 @@ final class TestPrototypeAbilities implements Listener {
                 clearDebris(debris);
                 spitDebris(world, focus, VOID_DEBRIS);
                 horizon.detonate();
-                world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 1.15f, 0.55f);
-                world.playSound(focus, Sound.ENTITY_WITHER_BREAK_BLOCK, 0.55f, 0.7f);
-                world.playSound(focus, Sound.BLOCK_RESPAWN_ANCHOR_DEPLETE, 0.9f, 0.45f);
-                world.playSound(focus, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.6f, 0.7f);
+                de.aetherion.core.api.Vfx.own(focus, "weapon.gravwell_blast", 1.5f, 1.0f);
 
                 new BukkitRunnable() {
                     int after = 0;

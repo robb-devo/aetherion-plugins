@@ -380,6 +380,7 @@ public final class FishingController implements Listener {
         if (hook == null) {
             return;
         }
+        de.aetherion.core.api.Vfx.own(player, "fishing.cast", 0.8f, 1.0f);
         CastSession session = new CastSession(hook.getUniqueId(), new LureSchool(lureKey));
         session.waitTotal = FishingSkills.burst(player) ? BURST_WAIT_TICKS
                 : game.waitTicks(stats.speed(player), FishingSkills.treeShare(player, "fishing_faster_bites"),
@@ -437,8 +438,7 @@ public final class FishingController implements Listener {
     private void nibble(Player player, CastSession session, FishHook hook) {
         session.sinceNibble = 0;
         hook.setVelocity(new Vector(0, -0.14d, 0));
-        player.playSound(hook.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.22f, 1.75f);
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.25f, 1.1f);
+        de.aetherion.core.api.Vfx.own(player, "fish.nibble", 0.8f, 1.0f);
         Vfx.ring(hook.getLocation().add(0, 0.05, 0), Vfx.WATER, 0.45d, 8);
     }
 
@@ -526,11 +526,14 @@ public final class FishingController implements Listener {
         reelNodes(player, session);
         session.biteWord = cue == null ? null : cue.title();
         if (cue == null || cue.sound() == null) {
-            player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.4f, 1.6f);
+            de.aetherion.core.api.Vfx.own(player, "fish.bite", 1.0f, 1.0f);
         } else {
             player.playSound(player.getLocation(), cue.sound(), 0.6f, cue.pitch());
         }
-        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.7f, 1.25f);
+        if (cue != null && cue.sound() != null) {
+            de.aetherion.core.api.Vfx.own(player, "fish.bite", 0.8f, 1.0f);
+        }
+        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_SPLASH, 0.4f, 1.25f);
         if (hook != null) {
             splash(hook.getLocation(), false);
         }
@@ -600,8 +603,7 @@ public final class FishingController implements Listener {
         int streak = streaks.bump(player.getUniqueId());
         Location at = hook != null ? hook.getLocation() : player.getLocation();
         plugin.getServer().getScheduler().runTaskLater(plugin, session.school::clear, 50L);
-        player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.18f, 1.8f);
-        player.playSound(player.getLocation(), Sound.ENTITY_FISHING_BOBBER_RETRIEVE, 0.7f, 1.35f);
+        de.aetherion.core.api.Vfx.own(player, "fish.land", 1.0f, 1.0f);
         if (perfect) {
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.6f, 2.0f);
             player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.45f, 1.35f);

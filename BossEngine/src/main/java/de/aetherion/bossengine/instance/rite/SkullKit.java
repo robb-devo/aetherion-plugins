@@ -420,6 +420,7 @@ final class SkullKit extends RiteKit {
 
     /** The arrow leaves the bow: aimed at where the target stands now, a touch high for the way it will drop. */
     private void loose(LivingEntity shooter, Location from, LivingEntity target, float size, double power, double speed) {
+        de.aetherion.core.api.Vfx.own(from, "boss.skull.draw", 1.4f, 1.0f);
         Vector aim = target.getLocation().add(0, target.getHeight() * 0.55, 0).toVector().subtract(from.toVector());
         double distance = aim.length();
         if (distance < 0.3) {
@@ -855,6 +856,7 @@ final class SkullKit extends RiteKit {
      */
     @Override
     protected void arrivalStart(LivingEntity boss, Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.skull.arrive", 2.5f, 1.0f);
         boolean staged = RitePrelude.take(at);
         for (String bone : BONES) {
             bodyHide(bone, true);
@@ -1151,6 +1153,9 @@ final class SkullKit extends RiteKit {
 
     @Override
     protected void strike(LivingEntity boss, boolean late) {
+        if (raining) {
+            de.aetherion.core.api.Vfx.own(boss.getLocation(), "boss.skull.arrow_rain", 2.5f, 1.0f);
+        }
         raining = false;
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         for (int i = 0; i < marks.size(); i++) {
@@ -1233,6 +1238,7 @@ final class SkullKit extends RiteKit {
 
     @Override
     public void transitionStart(Location at) {
+        de.aetherion.core.api.Vfx.own(at, "boss.skull.inferno", 2.5f, 1.0f);
         clearRing();
         clearRain();
         turning = true;
@@ -1624,6 +1630,7 @@ final class SkullKit extends RiteKit {
      */
     @Override
     protected void deathStart(Location core, LivingEntity body) {
+        de.aetherion.core.api.Vfx.own(core, "boss.skull.death", 2.5f, 1.0f);
         dead = true;
         clearRain();
         clearRing();

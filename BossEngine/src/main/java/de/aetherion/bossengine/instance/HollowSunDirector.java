@@ -374,6 +374,9 @@ final class HollowSunDirector {
             return false;
         }
         LivingEntity entity = instance.getEntity();
+        if (entity != null) {
+            de.aetherion.core.api.Vfx.own(entity.getLocation(), "exile.sun.death", 4.0f, 1.0f);
+        }
         Location at = entity != null && entity.isValid()
                 ? entity.getLocation().clone()
                 : (center != null ? center.clone() : instance.getSpawnLocation());
@@ -974,6 +977,14 @@ final class HollowSunDirector {
     }
 
     private void start(Move next, Player target) {
+        if (next != null && instance.getEntity() != null) {
+            switch (next) {
+                case NOVA, STARCALL -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.sun.nova", 3.0f, 1.0f);
+                case SWIPE, SLAM -> de.aetherion.core.api.Vfx.own(instance.getEntity().getLocation(), "exile.sun.slam", 3.0f, 1.0f);
+                default -> {
+                }
+            }
+        }
         move = next;
         actionTick = 0;
         moveTarget = target == null ? null : target.getUniqueId();
