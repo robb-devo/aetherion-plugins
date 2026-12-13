@@ -1,4 +1,4 @@
-﻿# Build
+# Build
 **/target/
 **/build/
 !.mvn/wrapper/maven-wrapper.jar
@@ -35,10 +35,11 @@ DiscordSRV*.jar
 **/secrets*
 **/credentials*
 AetherionStressBots/runner/config.json
-AetherionStressBots/runner/node_modules/
 
-# Kotlin
+# Kotlin / Gradle / npm
 .kotlin/
+.gradle/
+node_modules/
 
 # Local junk / backups (never ship)
 *.bak

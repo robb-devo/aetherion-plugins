@@ -36,9 +36,9 @@ the private `aetherion-ops/` folder on Robb's PC (`docs/OPUS_SESSION_BIBLE.md`,
 
 Minecraft MMORPG network "Lullvane" (called "Aetherion" until 2026-11-29; the code, the plugins and the lore keep that name) on Paper 1.21.1 behind a Velocity proxy.
 17 Maven modules in the root reactor (one plugin each), SamuraiBoss and the Velocity plugin AetherionProxy with their
-own poms, and AetherionHelm (staff panel, own builds): ~608k lines of Java in 1,826 files (2026-12-09), 17 unit test files.
-CI (`.github/workflows/compile.yml`) compiles the reactor, AetherionProxy and SamuraiBoss and runs the Core, Farming and
-Fishing tests. The AetherionItems tests do not compile yet (see "Known gaps").
+own poms, and AetherionHelm (staff panel, own builds): ~608k lines of Java in 1,826 files (2026-12-09), 55 unit test
+classes (2026-12-13). CI (`.github/workflows/compile.yml`) compiles the reactor, AetherionProxy and SamuraiBoss, runs
+every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 2026-12 cleanup).
 
 | Module | Role | Java LOC |
 |---|---|---|
@@ -72,7 +72,8 @@ Helm agent and lacked the `aetherion-armor` datapack the other backends carry; n
 - Helm (staff panel, `AetherionHelm/`) is on `main` since PR #98; its jars come from the `aetherion-helm` release.
 - The `IdeaProjects/` root checkout (branch `claude/polish-pets`) is **stale (09-28)** with
   ~6000 dirty files. Do not build or commit from it.
-- Agent prompts and briefs live in `docs/prompts/`; they are history, not specs.
+- The old agent prompts and briefs in `docs/prompts/` were removed in the 2026-12 cleanup (git history keeps them);
+  `docs/prompts/texturepack_briefing/` (the October live-pack snapshot) stays.
 - **Handoff folder** (since 2026-11-21): `Desktop\Aetherion-Handoff` on Robb's PC is the shared interface between all
   sessions (cloud and PC). Its `HANDOFF.md` is a log, newest on top: every session adds 3 to 5 lines after its work
   (date, what was done, where it lives, what is open) and puts copies of what it produced (plans, lists, reports)
@@ -2103,7 +2104,8 @@ Known gaps:
   the same queue (PR #73, Mining `d55c57f6` / Foraging `8d58797b` on mmo-r and mmo-c). Exile, Hub, Pit and
   Guilds already paste async; Dungeons endless stays synchronous until mmo-d has FAWE.
 - ServerWaypoint 2.8.4 on mmo-r fails to enable (its data file has the wrong format); third-party.
-- `AetherionItems` test sources do not compile, so local builds need `-Dmaven.test.skip=true`.
+- ~~`AetherionItems` test sources do not compile~~ Fixed in the 2026-12 cleanup: all 117 Items tests compile and run in CI
+  (only `rank/**` stays excluded: `CelestialDyeTest` tests a rank change that never shipped).
   `CelestialDyeTest` asserts an unshipped rank change (Monkey/Citrus/Beta/MVP++ no longer LuckPerms
   parents, which would drop Monkey's content kit); see closed PR #74. Needs a product decision.
 - Quests on `main` drops two unused `de.yml` keys (PR #72); live Quests still carries them until the

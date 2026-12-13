@@ -15,6 +15,12 @@
 | **AetherionGuilds** | Guilds, friends, personal islands, quarry minions | Hub spawns |
 | **Mining / Farming / Foraging / Fishing** | World rules, zones, regen, minigames | Item stats / recipes (live in Items) |
 | **AetherionStressBots** | Mineflayer QA/stress bots, kits/TP, `/botreport` | Economy, quests |
+| **AetherionPit** | Hub safe zone, Pit PvP, the hub's NPCs and `/aetherion` / `/tutorial` transfers (hub only) | MMO items and economy (Items does not run on the hub) |
+| **AetherionTutorial** | Morningbell tutorial isle: lessons, its world generator (role isle on mmo-t, role main on mmo-r) | The systems it teaches (soft-depends on Items, Quests, AetherMobs, BossEngine, Mining, Foraging) |
+| **AetherionBeta** | Beta checklist, feedback GUI, spawn guide NPC, `/beta` admin tools | Game systems |
+| **SamuraiBoss** | Standalone display-entity boss fight and its dojo arena (own pom, outside the reactor) | Shared boss framework (does not use BossEngine) |
+| **AetherionProxy** | Velocity plugin: the resource-pack offer (re-reads the served hash every minute) | Anything on the backends |
+| **AetherionHelm** | Lullvane Bridge staff panel: gateway, Paper and Velocity agents, web / Android / Windows apps (own builds) | Game logic |
 
 ## Cross-plugin rules
 

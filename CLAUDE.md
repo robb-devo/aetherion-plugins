@@ -3,8 +3,9 @@
 - Current state (modules, live builds, content, where code lives): `docs/PROJECT_STATE.md`
 - Code health and cleanup plan (what to fix under the hood, in which order): `docs/CODE_AUDIT_2026-11-10.md`
 - Older beta work list: `docs/BETA_AUDIT_2026-10-19.md`
-- Ops, hosting and access details are private: `aetherion-ops/docs/` on Robb's PC. Never commit
-  hosts, keys, passwords, ports or server ids here, even though the repo is private.
+- Build and test: `README.md`, section "Build".
+- This repo is **public**. Ops, hosting and access details are private: `aetherion-ops/docs/` on Robb's PC. Never
+  commit hosts, IPs, keys, tokens, passwords, ports, server ids or personal paths here.
 
 Rules that keep breaking things when ignored:
 - `main` equals live. Merge the PR first, then build and deploy from the clean clone of `main`
@@ -15,4 +16,5 @@ Rules that keep breaking things when ignored:
   served zip. Nothing else: the proxy (AetherionProxy) re-reads the hash every minute and sends it; backends
   advertise no pack, keep their `resource-pack=` empty.
 - Read `docs/PROJECT_STATE.md` before rescanning the repo or the servers; update it when state changes.
-- Agent prompts live in `docs/prompts/` and are history, not specs.
+- Agent prompts are history, not specs. The old ones in `docs/prompts/` were removed in the 2026-12 cleanup (git
+  history keeps them); only `docs/prompts/texturepack_briefing/` stays, the October live-pack snapshot handoffs use.
