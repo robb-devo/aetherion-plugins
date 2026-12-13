@@ -1,6 +1,6 @@
-# Code-Audit 2026-12-12: Aufräumen in vier Teilen und was offen bleibt
+# Code-Audit 2026-12-12: Aufräumen in fünf Teilen und was offen bleibt
 
-Stand: 13.12.2026, nach den vier Aufräum-PRs #425, #428, #429 und #430. Die Inventur lief über `main` @ `7d18b51`
+Stand: 13.12.2026, nach den fünf Aufräum-PRs #425, #428, #429, #430 und #433. Die Inventur lief über `main` @ `7d18b51`
 (12.12.); die Fundstellen in Abschnitt 4 und 5 sind am Code von `3b1391f` nachgelesen, nur zwei Handoff-Dokus und ein
 Journal-Fix später. Dieses Dokument ersetzt `docs/CODE_AUDIT_2026-11-10.md` als Einstieg. Das alte bleibt als Verlauf
 liegen; was aus seinen Punkten wurde, steht in Abschnitt 7.
@@ -22,15 +22,17 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
 
 - **Raus, ohne Änderung im Spiel.** #425 entfernt 72 Dateien (6,7 MB), die nichts baut, ausliefert oder liest.
   #428 löscht 1.307 nie aufgerufene Deklarationen (572 Dateien, 9.867 Zeilen). #429 nimmt Alt-Daten-Code heraus, der
-  nie laufen kann (700 Zeilen), #430 legt doppelte Helfer in je einem Plugin zusammen (netto −271 Zeilen).
+  nie laufen kann (700 Zeilen), #430 legt doppelte Helfer in je einem Plugin zusammen (netto −271 Zeilen). #433
+  nimmt fünf kleine Reste ohne Leser heraus (R7, R24, R26, R29, R30; −249 Zeilen).
 - **Bewiesen.** #425: alle 17 Jars aus `main` und Branch sind in jeder Klasse und Ressource gleich. #428: ProGuard
   über das ganze Netz, jede Reflexions- und Textstelle extra geprüft, Handler und Befehle vorher wie nachher.
-  #429/#430: jede Bedingung und jede Kopie einzeln nachgewiesen. Alle 270 Tests grün, jede PR mit grüner CI.
+  #429/#430: jede Bedingung und jede Kopie einzeln nachgewiesen. #433: Jars Eintrag für Eintrag verglichen, die
+  geänderten Klassen per `javap`. Alle 270 Tests grün, jede PR mit grüner CI.
 - **Robb entscheidet (Abschnitt 4).** Exile-Einmalwerkzeuge (GateCut kann den neuen Iron-Ring-Hof beschädigen, beim
   Start von mmo-c schon, wenn eine Marker-Datei fehlt), The Hush, Jawcamp/Titan/Amethyst (8.308 Zeilen),
   Alt-Daten-Wege vor dem Beta-Wipe, 61 offene PRs und 532 Branches.
 - **Live-Runde (Abschnitt 3).** Alle Jars aus demselben `main` auf jeden Server, der sie lädt, sofort neu starten.
-  Genau die 22 erwarteten MISSING-Zeilen. `font/advances-1.21.1.bin` im Core-Jar muss 65.536 Bytes haben.
+  Genau die 23 erwarteten MISSING-Zeilen. `font/advances-1.21.1.bin` im Core-Jar muss 65.536 Bytes haben.
 - **Performance, ohne Profil.** Item-Kopien pro Spieler und Tick, Boss-Scans jede Sekunde, gemeinsame Spielerdateien
   bei jedem Logout. Erst Spark, dann umbauen.
 
@@ -130,12 +132,31 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
   Switch-Hilfsklassen von javac wandern mit: MISSING `farming.dev.HayWagonProp$1`, `farming.dev.ScarecrowProp$1`,
   `items.farm.MillstoneCabinet$1`, `items.farm.MillstoneWindmill$1`.
 
+### 2.5 #433, Teil 5: kleine Reste ohne Leser
+
+- Items `CodexGui` (R30, 133 Zeilen): einziger Nutzer war `DungeonJournalGUI.BACK_SLOT = CodexGui.BACK_SLOT`, also
+  `ManagerNav.SLOT` (45). Die Zeile liest jetzt `ManagerNav.SLOT`, die Klasse ist weg.
+- Quests `StoryState` (R29): lädt `story-flags.yml` nicht mehr; seit Teil 2 las das niemand. Die Datei bleibt liegen.
+- Quests `lang/de.yml` (R26): die 12 Schlüssel ohne Leser aus 4.4.
+- Mining `MineProps` (R7): Bau, Tick-Block und drei Felder der Deep Forge, die seit 04.12. nie liefen
+  (`ensure()` kehrt vorher zurück, `live` enthält `DEEP_FORGE` nie). Das Stück `DEEP_FORGE` selbst bleibt
+  (Dev-Befehl `prop:deep_forge`, Config-Zeile `forge-prop.deep`); Filter und Texte bleiben offen.
+- Core `config.yml` (R24): `"on":` gequotet. Der Wert gleicht dem eingebauten Standard, und bei `everywhere: true`
+  zählt die Liste nicht. Live-Server behalten ihre eigene `config.yml`; kein Patch nötig.
+- Zahlen: 6 Dateien, +7/−249.
+- Wie bewiesen: jeder Name in allen Modulen, Configs und Tools gesucht; für die Texte jeder LangPack-Aufruf mit
+  berechnetem Schlüssel aufgelistet (nur `tip.*`, `talk_ux.*`, `tip.vex_armour`, `boss.*`). Alle 17 Jars aus
+  `49a221b` und Branch Eintrag für Eintrag verglichen: 13 gleich; Core nur `config.yml`, Quests nur `StoryState` und
+  `de.yml`; `DungeonJournalGUI` und `MineProps$Piece` mit gleichen Befehlen (`javap -c`, nur Zeilennummern anders);
+  in `MineProps` fehlen genau die Deep-Forge-Teile. Build mit 270 Tests grün, UI-Probe kompiliert, Deutsch-Check OK.
+- Zusätzliche MISSING-Zeile: `items.codex.CodexGui`.
+
 ## 3. Was die nächste Live-Runde braucht
 
 Kein Spielverhalten ändert sich. #428 nimmt aber Methoden aus der Core-API und aus den Plugins. Ein altes Jar
 neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb:
 
-1. **Einmal bauen.** #425, #428, #429 und #430 sind gemergt, jeder mit grüner CI. Danach einmal
+1. **Einmal bauen.** #425, #428, #429, #430 und #433 sind gemergt, jeder mit grüner CI. Danach einmal
    bauen, aus dem sauberen Deploy-Klon von `main` (CLAUDE.md): `mvn -B install` und
    `mvn -B -f SamuraiBoss/pom.xml package`. AetherionProxy und AetherionHelm ändern sich nicht.
 2. **Schrift-Tabelle.** Wurde der Deploy-Klon vor #425 ausgecheckt: `font/advances-1.21.1.bin` unter
@@ -143,8 +164,8 @@ neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `Abstract
    `unzip -l <gebautes Core-Jar> font/advances-1.21.1.bin` muss 65.536 Bytes zeigen. Dasselbe einmal lesend am
    heutigen Live-Core-Jar: weicht es ab, waren die Textbreiten live bisher UNKNOWN.
 3. **Jedes Jar auf jeden Server, der es lädt** (Tabelle unten), genau ein Jar pro Plugin und Server.
-4. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 22
-   MISSING-Zeilen unten (17 aus #428, 1 aus #429, 4 aus #430). Das Skript endet bei jedem MISSING mit Exit-Code 1, es
+4. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 23
+   MISSING-Zeilen unten (17 aus #428, 1 aus #429, 4 aus #430, 1 aus #433). Das Skript endet bei jedem MISSING mit Exit-Code 1, es
    zählt also der Abgleich mit dieser Liste. Jede andere MISSING-Zeile stoppt die Runde. Die Liste gilt gegen Jars aus
    dem `main` direkt vor dem Aufräumen; weicht ein Live-Jar davon ab, kommen dessen Unterschiede dazu und müssen erst
    geklärt werden.
@@ -170,14 +191,14 @@ neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `Abstract
 | Tutorial | mmo-t (das Jar liegt auch auf mmo-r) |
 | StressBots | nirgends |
 
-Erwartete MISSING-Zeilen (22; Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`):
+Erwartete MISSING-Zeilen (23; Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`):
 
 | Jar | MISSING |
 |---|---|
 | Farming | `farming.portal.FarmPortalAPI`; aus #430: `farming.dev.HayWagonProp$1`, `farming.dev.ScarecrowProp$1` |
 | Foraging | `foraging.ForagerChopDemo$1` |
 | Guilds | `guilds.menu.BuildMenu$Away`, `guilds.menu.IslandMenu$Holder` |
-| Items | `items.listener.PortalGunPortals$Aim`, `items.recipe.BlueprintUnlockRequirement`, `items.skill.SkillProgression$1`, `items.skill.SkillProgression$Stage`; aus #429: `items.storage.LoadoutGUI`; aus #430: `items.farm.MillstoneCabinet$1`, `items.farm.MillstoneWindmill$1` |
+| Items | `items.listener.PortalGunPortals$Aim`, `items.recipe.BlueprintUnlockRequirement`, `items.skill.SkillProgression$1`, `items.skill.SkillProgression$Stage`; aus #429: `items.storage.LoadoutGUI`; aus #430: `items.farm.MillstoneCabinet$1`, `items.farm.MillstoneWindmill$1`; aus #433: `items.codex.CodexGui` |
 | Pit | `pit.data.PitDataStore$Ranked` |
 | Quests | `quests.item.DockShopPass`, `quests.util.OpenRoads`, `quests.util.OpenRoads$Road` |
 | BossEngine | `bossengine.helios.core.Lang`, `bossengine.instance.rite.Fx$Tail`, `bossengine.instance.saint.SaintProps$Shard`, `bossengine.instance.worldeater.WeProps$Beam` |
@@ -200,7 +221,7 @@ Jede Zeile: was, Größe, Risiko, Empfehlung. Nichts davon ist umgesetzt. Die Li
 | R4 | StressBots: eigenes Modul, `testbots.enabled: false` (`config.yml:49-50`) | 3.619 Zeilen | keins: läuft laut PROJECT_STATE auf keinem Server | behalten oder löschen; beim Löschen auch PR #153 und die Testbots-Seiten im DevMenu | (geprüft; live vermutet) |
 | R5 | Bloodstone-Arena: `BloodstoneArena` (140) und `BloodstoneArenaCommand` (80), nur Staff. Schreibt bei jedem Start `bloodstone-arena.yml` (`BloodstoneArena.java:35-41`, `:135`). Die Welt `bloodstone` steht in Core `exile.retire-worlds` (`config.yml:79`) | 220 Zeilen | gering | raus, wenn die Welt auf mmo-r nicht mehr gebraucht wird (alte F4) | (geprüft) |
 | R6 | `ShabbyMinePrep`: Einmal-Vorbereitung der Shabby Mine, per `Class.forName` aus Hub `HubAdminCommand.java:304` geladen; die Mine selbst ist live | 403 Zeilen | gering (Staff) | raus mit dem Hub-Aufruf, wenn Robb sie nicht mehr braucht | (geprüft) |
-| R7 | Deep Forge (seit 04.12. weg): Bau und Tick in `MineProps` sind unerreichbar (`:168-171` kehrt früh zurück). Noch aktiv: Distrikt-Filter `MineDistricts.RETIRED` (`:123`), `forge-prop.deep` in `CastIdle`, Dev-Befehl `prop:deep_forge` | ~80 unerreichbar | keins für den unerreichbaren Teil | unerreichbaren Teil löschen (neutral); den Filter erst, nachdem der Distrikt aus der Live-Config gepatcht ist (er steht dort vermutlich noch); Texte: R20 | (geprüft) |
+| R7 | Deep Forge (seit 04.12. weg): Bau und Tick in `MineProps` sind unerreichbar (`:168-171` kehrt früh zurück). Noch aktiv: Distrikt-Filter `MineDistricts.RETIRED` (`:123`), `forge-prop.deep` in `CastIdle`, Dev-Befehl `prop:deep_forge` | ~80 unerreichbar | keins für den unerreichbaren Teil | unerreichbaren Teil löschen (neutral); den Filter erst, nachdem der Distrikt aus der Live-Config gepatcht ist (er steht dort vermutlich noch); Texte: R20 | unerreichbarer Teil erledigt in #433; Filter und Texte offen |
 | R8 | Pit-Kampfreste auf dem hub: die toten Teile gingen mit Teil 2. Es bleiben die Gold- und XP-Knöpfe im `HubDevMenu`, die `%pit_*%`-Platzhalter und `PitZoneListener.stripPitStarter` (`:58`, `:73`) | klein | gering; die Platzhalter könnten in Live-Configs stehen (vermutet) | nach einem Blick in die Live-Configs (4.8) raus | (geprüft) |
 | R9 | Quest `dock_pass` (alter Hafen-Zugang zum Angeln): Pass-Item und Übergabe gingen mit Teil 2. Die Quest ist noch registriert (`QuestRegistry.java:432`), der Fischer schließt eine hängende still ab (`NpcListener.java:405-415`), dazu Kompass-, XP- und Sprach-Einträge | ~120 Zeilen | gering | raus, wenn live kein NPC sie anbietet und keine Spielerdatei sie aktiv hat (4.8) | (geprüft) |
 | R10 | Alte Farm-Insel: `FarmIslandService` ist ein Stub; `FarmPortalService` (431), `FarmPortalListener` (62) und `FarmPortalToolListener` (54) sind registriert (`AetherionFarming.java:56-59`) und handeln nur bei `farm-island.enabled: true`. Code-Standard ist true (`FarmPortalService.java:46`), die mitgelieferte Config sagt false (`config.yml:96-97`) | ~550 Zeilen | steht live noch true, behandelt der Portal-Code `world` als Insel-Welt (vermutet) | Live-Wert prüfen, dann Portal-Code raus; die Tier-Regel aus `FarmIslandAmbience` vorher erhalten (Abschnitt 5) | (geprüft; live vermutet) |
@@ -256,14 +277,14 @@ bleibt bis zum Beta-Wipe. Fundstellen (geprüft):
 | R21 | Rechte, die niemand prüft: `aetherion.exile` (Core `plugin.yml:62`), `aetherion.guild.use` (Guilds `plugin.yml:32`), `aetherion.pit.use` (Pit `plugin.yml:42`), alle default true | 3 Einträge | keins | streichen oder an den Befehl hängen; `aetherion.exile` zusammen mit R13 | (geprüft) |
 | R22 | `aetherion.items.dev` (`ColosseumGateService.java:140`, Staff-Umgehung des Colosseum-Tors) ist nirgends deklariert. Wer nur `aetherion.dev` hat, kommt nicht durch; OPs schon (Bukkit-Standard für unbekannte Rechte) | 1 Zeile | gering | auf `aetherion.dev` ändern; Tippfehler vermutet | (geprüft; Absicht vermutet) |
 | R23 | ~45 Standard-Config-Schlüssel in 13 Dateien, die kein Code liest, z. B. Foraging `hotspots.interval-seconds` und `hotspots.duration-seconds`, Guilds `max-quarry-level` und `guide.factory-belt-tiles`, BossEngine `prefix`, `announce-death` und `defaults:`, Mining `mine:` (`config.yml:4-19`, "Cleared 2026-09-11"), Items `manager.hotbar-enabled`, `skills.persist`, `skills.sync-from`, Pit `pit-entrance.*` und `pit-board.*`, Hub `messages.teleported`, `.selected`, `.locked` | ~45 Schlüssel | keins: nur die mitgelieferten Standards ändern sich, Live-YAMLs nicht | in einem PR aus den Standard-Dateien löschen; `ranks.*` (gesperrt), Tutorial und Gnomon nicht anfassen. jar-surface-diff meldet entfernte Top-Level-Schlüssel (`mine`, `prefix`, `defaults`, `announce-death`) als MISSING | (Stichproben geprüft, Rest laut Inventur) |
-| R24 | Core `config.yml:39`: `on: [mmo-c, mmo-i]` unter `network.routed-commands`. YAML 1.1 macht aus dem Schlüssel `on` den Boolean `true` (mit SnakeYAML 2.2 nachgestellt). `NetworkRouter.java:55-58` findet ihn nie und nimmt den gleichen eingebauten Standard (Exile, Inseln). Die Liste zählt nur bei `everywhere: false` (heute true) | 1 Zeile | heute keins; eine Änderung an der Liste wirkt nicht | Schlüssel quoten (`"on":`), im Repo und live gepatcht | (geprüft) |
+| R24 | Core `config.yml:39`: `on: [mmo-c, mmo-i]` unter `network.routed-commands`. YAML 1.1 macht aus dem Schlüssel `on` den Boolean `true` (mit SnakeYAML 2.2 nachgestellt). `NetworkRouter.java:55-58` findet ihn nie und nimmt den gleichen eingebauten Standard (Exile, Inseln). Die Liste zählt nur bei `everywhere: false` (heute true) | 1 Zeile | heute keins; eine Änderung an der Liste wirkt nicht | Schlüssel quoten (`"on":`), im Repo und live gepatcht | erledigt in #433 (Repo; live gleich, kein Patch nötig) |
 
 ### 4.4 Ressourcen und Resource-Pack
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
 | R25 | Tote Ressourcen: Farming `structures/tiny-farming-island.schem` (224.949 Bytes; nur die Konstante `FarmIslandService.RESOURCE_PATH` `:16`, nie gelesen), Farming `structures/oak.schem` (3.321 Bytes, keine Referenz), Dungeons `structures/lerfing/sao_brick_dungeon1..8.nbt` (zusammen 220.729 Bytes; `LerfingTestBuilder` baut nur die Stile `prison` und `ice`) | 449 KB | keins im Spiel; jar-surface-diff meldet jede Datei als MISSING | löschen, mit diesen MISSING-Zeilen als erwartet | (geprüft) |
-| R26 | 12 Schlüssel in Quests `lang/de.yml` ohne Leser: `ui.decline_chat`, `quest_complete_banner`, `objectives_complete`, `npc_list`, `npc_appear`, `npc_dialogue`, `npc_confirm`, `npc_help`, `roads_open_subtitle` (Zeilen 39 bis 67), `msg.tutorial_blocked`, `language_saved_de`, `language_saved_en` (545 bis 547). Berechnete Schlüssel gibt es nur mit `talk_ux.` (`TalkUx.java:1311`) und `tip.` (`StoryFlow.java:439`) | 12 Zeilen | keins | löschen; `progress.exile.road.*` bleibt (Abschnitt 5) | (geprüft) |
+| R26 | 12 Schlüssel in Quests `lang/de.yml` ohne Leser: `ui.decline_chat`, `quest_complete_banner`, `objectives_complete`, `npc_list`, `npc_appear`, `npc_dialogue`, `npc_confirm`, `npc_help`, `roads_open_subtitle` (Zeilen 39 bis 67), `msg.tutorial_blocked`, `language_saved_de`, `language_saved_en` (545 bis 547). Berechnete Schlüssel gibt es nur mit `talk_ux.` (`TalkUx.java:1311`) und `tip.` (`StoryFlow.java:439`) | 12 Zeilen | keins | löschen; `progress.exile.road.*` bleibt (Abschnitt 5) | erledigt in #433 |
 | R27 | CMDs unter 5000 ohne sichtbares Modell: 20 im Code benutzte Werte (z. B. 1008 in `CustomItem.java:1426`, 3013 in `BoosterItems.java:89`, 3100 in `AccessoryItems.java:250`, 3200 in `BlueprintUpgrade.java:134`) stehen weder in `gui_icons.json` noch im Pack-Schnappschuss vom Oktober. Umgekehrt gibt es 21 CMDs nur im Schnappschuss, ohne Code | 20 und 21 Werte | keins, solange niemand "repariert" | einmal gegen das Live-Zip prüfen; die Modelle liegen wohl nur dort | (vermutet) |
 | R28 | Das Live-Pack-Zip ist die einzige Quelle der Item-Modelle unter CMD 5000 (Booster, Rüstung, Werkzeuge, Charms, Sphären): `build_served_pack.py` nimmt es als Basis und legt das Repo nur darüber | eine Datei | geht das Zip verloren, sind diese Modelle weg | Live-Zip versioniert und privat sichern (wie alte D5) | (geprüft am Build-Skript) |
 
@@ -271,8 +292,8 @@ bleibt bis zum Beta-Wipe. Fundstellen (geprüft):
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
-| R29 | Quests `StoryState` lädt beim Start `story-flags.yml` (`StoryState.java:76-77`). Mit Teil 2 gehen `flag()` und `setFlag()` (`:121-137`, ohne Aufrufer) und `StoryAccess.flag`/`setFlag`/`stage` aus der Core-API; das Laden bleibt ohne Leser | wenige Zeilen | keins | Laden und Feld streichen (neutral) | (geprüft) |
-| R30 | Items `CodexGui` lebt nur für `DungeonJournalGUI.java:21` (`BACK_SLOT = CodexGui.BACK_SLOT`, gleich `ManagerNav.SLOT`) | 133 Zeilen | keins | die Zeile auf `ManagerNav.SLOT` umstellen, Klasse löschen (neutral) | (geprüft) |
+| R29 | Quests `StoryState` lädt beim Start `story-flags.yml` (`StoryState.java:76-77`). Mit Teil 2 gehen `flag()` und `setFlag()` (`:121-137`, ohne Aufrufer) und `StoryAccess.flag`/`setFlag`/`stage` aus der Core-API; das Laden bleibt ohne Leser | wenige Zeilen | keins | Laden und Feld streichen (neutral) | erledigt in #433 |
+| R30 | Items `CodexGui` lebt nur für `DungeonJournalGUI.java:21` (`BACK_SLOT = CodexGui.BACK_SLOT`, gleich `ManagerNav.SLOT`) | 133 Zeilen | keins | die Zeile auf `ManagerNav.SLOT` umstellen, Klasse löschen (neutral) | erledigt in #433 |
 | R31 | Quests `EditorQuestHook` steht nur als `implements` an `DialogueRuntime.java:42`; laut Javadoc ein Haken für einen späteren visuellen Quest-Editor | 19 Zeilen | keins | Robb: kommt der Editor? Sonst weg | (geprüft) |
 | R32 | Items `MillstoneGUI` wird nie geöffnet: `open(Player, MillstoneRitual, UUID)` (`:43`) hat keinen Aufrufer, die reflektiven `getMethod("open", Player.class)`-Aufrufe passen nicht zu dieser Signatur. `MillstoneListener` (registriert `AetherionItems.java:474`) behandelt nur dieses Menü | 144 + 105 Zeilen | keins | beide raus, wenn die DEV-Mühle so bleibt; sonst verdrahten | (geprüft) |
 | R33 | Gesperrte Bereiche: `rank.TabScoreboardRebind` ist nicht verdrahtet, nur `TabScoreboardRebindTest` nutzt es. `CelestialDyeTest` testet eine Rang-Änderung, die nie kam (9 Compile-Fehler, per `rank/**` aus dem Build genommen). `core.BoosterLimits` ist nicht tot: 10 Dateien lesen seine Konstanten; javac setzt sie beim Bauen ein, deshalb sah ProGuard die Klasse als tot | 210 Zeilen + Test | keins | Ränge: unfertiger Fix oder weg, Test reparieren oder löschen; `BoosterLimits` bleibt | (geprüft) |
@@ -290,7 +311,7 @@ bleibt bis zum Beta-Wipe. Fundstellen (geprüft):
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
-| R38 | 61 offene PRs (Stand 13.12., 41 Entwürfe); 49 davon sind #4 bis #67 aus September und Anfang Oktober | 61 | keins | die Aufräum-PRs #425, #428, #429, #430 sind gemergt. Robb entscheidet: #224 (Lullvane-Client-Mod, zuletzt 09.12.), #340 (Bridge: Karte-Seite), #332 (Rang-Pille durch den Wipe; Ränge gesperrt). Live-Notizen erst in PROJECT_STATE übernehmen, dann schließen: #249, #256, #260 (Strang 1 und Lullveins live; `PROJECT_STATE.md:2575`, `:2609`, `:2653` sagen noch "NOT live") und #397 (monsterlook live). Schließen: #4 bis #67, #114 und #116 (Website, Oktober), #145 (Exile, 02.11.; die Exile wurde am 10.12. neu gebaut), #153 (StressBots, mit R4) | (geprüft; "überholt" bei #114, #116, #145 vermutet) |
+| R38 | 61 offene PRs (Stand 13.12., 41 Entwürfe); 49 davon sind #4 bis #67 aus September und Anfang Oktober | 61 | keins | die Aufräum-PRs #425, #428, #429, #430, #433 sind gemergt. Robb entscheidet: #224 (Lullvane-Client-Mod, zuletzt 09.12.), #340 (Bridge: Karte-Seite), #332 (Rang-Pille durch den Wipe; Ränge gesperrt). Live-Notizen erst in PROJECT_STATE übernehmen, dann schließen: #249, #256, #260 (Strang 1 und Lullveins live; `PROJECT_STATE.md:2575`, `:2609`, `:2653` sagen noch "NOT live") und #397 (monsterlook live). Schließen: #4 bis #67, #114 und #116 (Website, Oktober), #145 (Exile, 02.11.; die Exile wurde am 10.12. neu gebaut), #153 (StressBots, mit R4) | (geprüft; "überholt" bei #114, #116, #145 vermutet) |
 | R39 | 532 Branches: 429 `claude/*`, 63 `cursor/*`, 25 `backup/*`, wenige andere | 532 | keins | alle ohne offenen PR löschen, nach Robbs Go (alte A6) | (geprüft) |
 | R40 | `docs/PROJECT_STATE.md`: 5.658 Zeilen, 542 KB, 117 `##`-Abschnitte, fast alles datierte Runden-Logs; CLAUDE.md sagt "zuerst lesen". Die Cleanup-Runden 1 bis 4 heißen noch "not deployed yet" (`:937` bis `:1013`), obwohl ihr Code auf `main` steht | 542 KB | Sitzungen lesen Veraltetes oder gar nicht | kurze Stand-Seite (unter 300 Zeilen), Themen-Seiten, Archiv des Runden-Logs; CLAUDE.md zeigt dann auf die kurze Seite | (geprüft) |
 | R41 | Gnomon `tools/stalemate.wav` und `tools/transcribe_stalemate.py` (5 Zeilen, nur `sys.exit`): nichts liest sie | 7,4 MB | keins | nur auf Robbs Wort (Gnomon bekommt keine Arbeit) | (geprüft) |
