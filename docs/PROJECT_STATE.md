@@ -60,8 +60,8 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 
 Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, market),
 **mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
-**mmo-m** (the mine server; since the 2026-12 cleanup it hosts no place, Mining sends whoever lands there on to the
-main world), and since 2026-11-28 **mmo-t** (the tutorial isle, world
+**mmo-m** (the mine server; since the 2026-12 cleanup Jawcamp and the old mines are gone, and since 2026-12-13 it
+hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
@@ -687,6 +687,33 @@ The bold cell is drift on purpose: a newer Hub would switch on Origin systems (p
 lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanup-*`, data folders kept);
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
+
+## The Lullveins move to mmo-m (2026-12-13, cloud session, round `lullmove`)
+
+Robb (2026-12-13): "dafür haben wir das velocity Netzwerk", the sphere takes its load off the main world. mmo-m was
+empty since round `jawout`.
+- **Host**: `lullveins.yml` `host: auto` now means the mine server (Core `network.mines-server`, mmo-m); `host: main`
+  puts it back on the main world (a rollback without jars), `here` / a server name / `'off'` as before. The world
+  `lullveins` is generated on mmo-m at its first start (from `LullShape.VERSION`); mmo-r's old `lullveins` folder is no
+  longer loaded and stays on disk. `MinesPassThrough` stands aside while the sphere is hosted on mmo-m.
+- **Way down**: Kalle's chain shaft stays on the Mining Isle (mmo-r; its default spot counts on the main server now).
+  At the bottom of the long ride the rider stays seated in the dark while Core packs the character, and the route
+  `lullveins arrive` lands them in the cage over the Kernring on mmo-m (the spawn is set straight into the cage,
+  `PlayerSpawnLocationEvent`; the greeting comes once the character is in place). `/lullveins` on any other server
+  with the Mining jar does the same. A hop that never starts lets the rider off at the headframe after 20 s.
+- **Way up**: `/lullveins leave` or Kalle's "Back to the surface" on mmo-m: dark, chain, the route `lullveins landing`
+  puts them two steps out of the cage at the headframe on mmo-r. The landing only works with the `lull_up` ticket the
+  sphere's server wrote right before the hop (5 minutes), so it is no free teleport to the foot of the shaft. Whoever
+  joins mmo-m without a route comes into the sphere (where they logged out, or the Kernring); not allowed in = back to
+  their place in the main world (never the shaft's foot).
+- **State across servers**: Core `network/CarriedTags`: the player's PDC marks `aetherionmining:lull_*` (been there,
+  run, finds, crew, Ysolde, intro, drill made, resonance, hunt of the day, the tickets) travel in the v6 snapshot
+  (`carried-tags`) and replace the arriving backend's copy; an older snapshot without the list leaves them alone. So
+  Quests M8/M9 and the Journal's Lullveins page see the same marks on mmo-r; the Journal page now opens on every server
+  with the Mining jar (`LullJournal`, `LullRun`, `LullFinds` as readers). Mining profile, skills, coins, splinters and
+  the drill travel as before (player-data parts, network files, items).
+- **Admin**: `/lullveins admin tp <where>` on a server without the sphere hops to the host and lands there.
+- Deploy: Core (all seven) + Mining (mmo-t/r/c/m); mmo-m restarts first so the host is up before the senders.
 
 ## Playtest numbers and old texts (2026-12-13, cloud session, round `playtestfix1`)
 

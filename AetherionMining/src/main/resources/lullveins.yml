@@ -1,7 +1,10 @@
 # Lullveins: the mining endgame. A hollow sphere with Heaven above, Hell below and the Lullheart in the middle.
 # Players: /lullveins (and /lullveins leave). Admins: /lullveins admin status|open|close|tp|drill|splinters|fill|...
 enabled: true
-# auto = only on the main server; here = this server; 'off' = nowhere (write it in quotes: plain off is read as false)
+# Which server hosts the sphere. auto = the mine server (Core's network.mines-server, mmo-m; since 2026-12-13, Robb:
+# spread the load over the network); main = the main server (where it lived before); here = this server; another
+# word = that server's name; 'off' = nowhere (write it in quotes: plain off is read as false). Every other server
+# with the Mining jar sends players there (/lullveins, Kalle's chain shaft) and takes them back at the shaft.
 host: auto
 world: lullveins
 # false = only admins (aetherion.mines.admin) may go in. /lullveins admin open|close switches it. Open for players
@@ -10,8 +13,8 @@ open: true
 min-mining-level: 30
 # Kalle's chain shaft, the way down from the Mining Isle: "x y z yaw" in the isle's world (yaw = the way out of the
 # cage, 180 = north). The default stands on the floor of the isle's cavern, twenty blocks from where the lift
-# lands (written by tools/isle/places.py). It counts only on the server that hosts the Lullveins and carries the
-# isle. /lullveins admin shaft moves it (that writes a shaft: section, which wins); /lullveins admin shaft remove
+# lands (written by tools/isle/places.py). It counts only on the main server, which carries the isle; the ride ends
+# with the hop to the server that hosts the Lullveins. /lullveins admin shaft moves it (that writes a shaft: section, which wins); /lullveins admin shaft remove
 # empties this line.
 shaft-isle: "53.5 -210 560.5 180"
 

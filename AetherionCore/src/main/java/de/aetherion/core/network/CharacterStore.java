@@ -243,6 +243,8 @@ public final class CharacterStore {
                     + ";" + effect.hasIcon());
         }
         yaml.set("effects", effects);
+        // marks on the player that belong to the character (the Lullveins' state): see CarriedTags
+        yaml.set(CarriedTags.SNAPSHOT_KEY, CarriedTags.export(player));
 
         File file = charFile(id);
         parkUnappliedCharacter(id, "superseded-by-" + snapshotId);
@@ -574,6 +576,9 @@ public final class CharacterStore {
                 } else {
                     plugin.getLogger().warning("[Transfer] Snapshot " + snapshotId + " for " + player.getName()
                             + " had no network-data (pets/skills/level may stay local).");
+                }
+                if (yaml.isList(CarriedTags.SNAPSHOT_KEY)) {
+                    CarriedTags.apply(player, yaml.getStringList(CarriedTags.SNAPSHOT_KEY));
                 }
             }
             networkData.resetLoadoutRuntime(player);
