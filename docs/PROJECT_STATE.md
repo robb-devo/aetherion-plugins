@@ -708,7 +708,11 @@ empty since round `jawout`.
   their place in the main world (never the shaft's foot).
 - **State across servers**: Core `network/CarriedTags`: the player's PDC marks `aetherionmining:lull_*` (been there,
   run, finds, crew, Ysolde, intro, drill made, resonance, hunt of the day, the tickets) travel in the v6 snapshot
-  (`carried-tags`) and replace the arriving backend's copy; an older snapshot without the list leaves them alone. So
+  (`carried-tags`); an older snapshot without the list leaves them alone. Before the move the marks lived only on
+  mmo-r, so a snapshot is WHOLE (`carried-tags-whole`) only when taken on mmo-r or on a backend that got a whole one
+  since (PDC `aetherioncore:carried_whole`): whole replaces the arriving backend's copy, partial only adds marks it
+  lacks (the first hop from the hub/mmo-t can never wipe a player's Lullveins state; caught before the live round,
+  PR 441). A hop back up asked for while the character still settles waits until it is free (`whenFree`). So
   Quests M8/M9 and the Journal's Lullveins page see the same marks on mmo-r; the Journal page now opens on every server
   with the Mining jar (`LullJournal`, `LullRun`, `LullFinds` as readers). Mining profile, skills, coins, splinters and
   the drill travel as before (player-data parts, network files, items).

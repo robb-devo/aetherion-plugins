@@ -40,4 +40,17 @@ class CarriedTagsTest {
         assertNull(CarriedTags.parse("|B|1"));
         assertNull(CarriedTags.parse(null));
     }
+
+    @Test
+    void aPartialSnapshotNeverOverwritesWhatIsHere() {
+        assertTrue(CarriedTags.takes(true, true));
+        assertTrue(CarriedTags.takes(true, false));
+        assertTrue(CarriedTags.takes(false, false));
+        assertFalse(CarriedTags.takes(false, true));
+    }
+
+    @Test
+    void theMarkerIsNotCarriedItself() {
+        assertFalse(CarriedTags.carried(CarriedTags.MARKER.asString()));
+    }
 }

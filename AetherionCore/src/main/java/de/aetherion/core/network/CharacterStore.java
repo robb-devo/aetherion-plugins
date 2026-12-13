@@ -245,6 +245,7 @@ public final class CharacterStore {
         yaml.set("effects", effects);
         // marks on the player that belong to the character (the Lullveins' state): see CarriedTags
         yaml.set(CarriedTags.SNAPSHOT_KEY, CarriedTags.export(player));
+        yaml.set(CarriedTags.WHOLE_KEY, CarriedTags.whole(player, ServerNames.isMain(here)));
 
         File file = charFile(id);
         parkUnappliedCharacter(id, "superseded-by-" + snapshotId);
@@ -578,7 +579,8 @@ public final class CharacterStore {
                             + " had no network-data (pets/skills/level may stay local).");
                 }
                 if (yaml.isList(CarriedTags.SNAPSHOT_KEY)) {
-                    CarriedTags.apply(player, yaml.getStringList(CarriedTags.SNAPSHOT_KEY));
+                    CarriedTags.apply(player, yaml.getStringList(CarriedTags.SNAPSHOT_KEY),
+                            yaml.getBoolean(CarriedTags.WHOLE_KEY, false));
                 }
             }
             networkData.resetLoadoutRuntime(player);

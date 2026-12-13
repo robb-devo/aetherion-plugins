@@ -20,13 +20,26 @@ import java.util.Locale;
  *
  * <p>Snapshot format: a list of lines {@code namespace:key|T|value} (T = B byte, I int, L long, D double, S string;
  * a string may hold '|', the line is split at the first two). A snapshot without the list (an older jar) leaves the
- * player's marks alone; with the list, the carried marks replace this backend's copy of them (a mark the arriving
- * character no longer has is removed here too).
+ * player's marks alone.
+ *
+ * <p>Whole or partial: before this class, the marks lived only on the main server (mmo-r), each backend kept its own
+ * copy. So a snapshot is WHOLE ({@link #WHOLE_KEY}) only when it was taken on the main server or on a backend that
+ * itself got a whole snapshot since ({@link #MARKER} on the player there). A whole snapshot replaces this backend's
+ * copy (a mark the character no longer has is removed here too) and makes this backend whole as well; a partial one
+ * (taken on the hub, mmo-t, ... before the player ever came from the main server) only adds marks this backend does
+ * not have yet, so the first hop from such a backend can never wipe the Lullveins state (2026-12-13, caught before
+ * the live round).
  */
 public final class CarriedTags {
 
     /** Snapshot key. */
     public static final String SNAPSHOT_KEY = "carried-tags";
+
+    /** Snapshot key: true when the list is the character's whole state (see the class note). */
+    public static final String WHOLE_KEY = "carried-tags-whole";
+
+    /** On the player: this backend holds the character's whole state (not carried itself). */
+    static final NamespacedKey MARKER = NamespacedKey.fromString("aetherioncore:carried_whole");
 
     /** {@code namespace:key} prefixes that travel. */
     static final List<String> PREFIXES = List.of("aetherionmining:lull_");
@@ -108,25 +121,50 @@ public final class CarriedTags {
     }
 
     /**
-     * The arriving character's marks replace this backend's copy of them.
+     * Whether a snapshot taken now on this backend holds the character's whole state: always on the main server
+     * (where the marks have always lived; it is marked here too), else only after a whole snapshot arrived here.
+     */
+    public static boolean whole(Player player, boolean mainServer) {
+        if (player == null) {
+            return false;
+        }
+        PersistentDataContainer pdc = player.getPersistentDataContainer();
+        if (mainServer) {
+            pdc.set(MARKER, PersistentDataType.BYTE, (byte) 1);
+            return true;
+        }
+        return pdc.has(MARKER, PersistentDataType.BYTE);
+    }
+
+    /** Pure rule: may an arriving mark be written over what this backend has? */
+    static boolean takes(boolean whole, boolean hereHasIt) {
+        return whole || !hereHasIt;
+    }
+
+    /**
+     * The arriving character's marks: a whole snapshot replaces this backend's copy, a partial one only adds the
+     * marks this backend does not have.
      *
      * @return how many marks were set
      */
-    public static int apply(Player player, List<String> lines) {
+    public static int apply(Player player, List<String> lines, boolean whole) {
         if (player == null || lines == null) {
             return 0;
         }
         PersistentDataContainer pdc = player.getPersistentDataContainer();
-        for (NamespacedKey key : List.copyOf(pdc.getKeys())) {
-            if (carried(key.asString())) {
-                pdc.remove(key);
+        if (whole) {
+            for (NamespacedKey key : List.copyOf(pdc.getKeys())) {
+                if (carried(key.asString())) {
+                    pdc.remove(key);
+                }
             }
+            pdc.set(MARKER, PersistentDataType.BYTE, (byte) 1);
         }
         int set = 0;
         for (String raw : lines) {
             Mark mark = parse(raw);
             NamespacedKey key = mark == null ? null : NamespacedKey.fromString(mark.key());
-            if (key == null) {
+            if (key == null || !takes(whole, pdc.getKeys().contains(key))) {
                 continue;
             }
             try {
