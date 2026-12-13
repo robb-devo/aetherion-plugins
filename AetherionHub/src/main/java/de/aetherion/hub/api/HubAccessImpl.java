@@ -42,11 +42,6 @@ public final class HubAccessImpl implements HubAccess {
     }
 
     @Override
-    public int unlockAll(UUID uuid) {
-        return AetherionHubAPI.unlockAll(uuid);
-    }
-
-    @Override
     public int unlockAll(Player player) {
         return AetherionHubAPI.unlockAll(player);
     }
@@ -68,11 +63,6 @@ public final class HubAccessImpl implements HubAccess {
     }
 
     @Override
-    public boolean openMenu(Player player) {
-        return AetherionHubAPI.openMenu(player);
-    }
-
-    @Override
     public ItemStack createAnchor(String spawnId) {
         return AetherionHubAPI.createAnchor(spawnId);
     }
@@ -85,11 +75,6 @@ public final class HubAccessImpl implements HubAccess {
     @Override
     public boolean giveUnlockItem(Player player, String spawnId) {
         return AetherionHubAPI.giveUnlockItem(player, spawnId);
-    }
-
-    @Override
-    public void blinkUnlockItem(Player player, int seconds) {
-        AetherionHubAPI.blinkUnlockItem(player, seconds);
     }
 
     @Override

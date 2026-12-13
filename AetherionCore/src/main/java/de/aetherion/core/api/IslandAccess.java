@@ -17,8 +17,6 @@ public interface IslandAccess {
     /** The player's guild island spawn when the guild exists and its island is built, else null. */
     Location guildHome(UUID member);
 
-    boolean hasIsland(UUID owner);
-
     /** True when the location is inside a personal or guild island world. */
     default boolean isIslandWorld(Location location) {
         return false;

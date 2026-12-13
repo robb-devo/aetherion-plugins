@@ -20,8 +20,6 @@ public interface HubAccess {
 
     Location location(String spawnId);
 
-    int unlockAll(UUID uuid);
-
     int unlockAll(Player player);
 
     boolean isUnlocked(UUID uuid, String spawnId);
@@ -30,15 +28,11 @@ public interface HubAccess {
 
     boolean hasBonusSpawn(UUID uuid);
 
-    boolean openMenu(Player player);
-
     ItemStack createAnchor(String spawnId);
 
     ItemStack createUnlockItem(String spawnId);
 
     boolean giveUnlockItem(Player player, String spawnId);
-
-    void blinkUnlockItem(Player player, int seconds);
 
     boolean hasUnlockItem(Player player);
 

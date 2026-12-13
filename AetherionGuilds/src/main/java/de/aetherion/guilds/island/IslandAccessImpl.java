@@ -84,11 +84,6 @@ public final class IslandAccessImpl implements IslandAccess {
     }
 
     @Override
-    public boolean hasIsland(UUID owner) {
-        return personal != null && personal.byOwner(owner) != null;
-    }
-
-    @Override
     public boolean isIslandWorld(Location location) {
         if (location == null || location.getWorld() == null) {
             return false;

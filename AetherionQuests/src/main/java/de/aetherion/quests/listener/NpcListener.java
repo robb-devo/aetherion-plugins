@@ -1201,13 +1201,6 @@ public class NpcListener implements Listener {
     }
 
 
-    private static void blinkHomesteadMarker(Player player) {
-        de.aetherion.core.api.HubAccess hub = de.aetherion.core.api.AetherServices.hub();
-        if (hub != null) {
-            hub.blinkUnlockItem(player, 10);
-        }
-    }
-
 
     /** Shift done after orientation: the mining road goes on to the Surveyor's first blueprint, then the pad. */
     /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */

@@ -2165,23 +2165,6 @@ public class ForagingListener implements Listener {
         }
     }
 
-    private static boolean payWood(Player player, Material material) {
-        try {
-            de.aetherion.core.api.HarvestAccess harvest = de.aetherion.core.api.AetherServices.harvest();
-            if (harvest != null) {
-                harvest.payWood(player, material);
-                return true;
-            }
-            AetherionItems items = AetherionItems.getInstance();
-            if (items != null && items.getHarvestListener() != null) {
-                items.getHarvestListener().payWood(player, material);
-                return true;
-            }
-        } catch (NoClassDefFoundError ignored) {
-        }
-        return false;
-    }
-
     private static void grantAxe(Player player) {
         try {
             AetherionItems items = AetherionItems.getInstance();

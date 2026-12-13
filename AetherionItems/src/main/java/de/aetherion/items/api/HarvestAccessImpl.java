@@ -24,20 +24,6 @@ public final class HarvestAccessImpl implements HarvestAccess {
     }
 
     @Override
-    public void payWood(Player player, Material material) {
-        if (harvest != null) {
-            harvest.payWood(player, material);
-        }
-    }
-
-    @Override
-    public void vacuumHarvest(Player player, Block block) {
-        if (harvest != null) {
-            harvest.vacuumHarvest(player, block);
-        }
-    }
-
-    @Override
     public void refreshMiningPower(Player player) {
         if (harvest != null) {
             harvest.refreshMiningPower(player);

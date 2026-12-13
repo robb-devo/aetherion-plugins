@@ -12,8 +12,6 @@ public interface ForageAccess {
 
     boolean isChopDemoRunning(Player player);
 
-    void playChopDemo(Player player, Location nearForager);
-
     ItemStack isleGuideAnchor();
 
     ItemStack groveAnchor();

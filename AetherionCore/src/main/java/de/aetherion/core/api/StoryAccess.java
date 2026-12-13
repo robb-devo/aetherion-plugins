@@ -12,17 +12,6 @@ import java.util.Set;
  */
 public interface StoryAccess {
 
-    /**
-     * Coarse story stage for this player. 0 = nothing heard yet (or tutorial not done),
-     * 1 = legend heard … 7 = the Silent Road is done (Veil Quay open). Quests documents the exact mapping.
-     */
-    int stage(Player player);
-
-    /** Server-wide story flag, e.g. {@code first_lullaby_finale}. */
-    boolean flag(String key);
-
-    void setFlag(String key, boolean value);
-
     /** Per-player story flag, e.g. {@code veil_quay_unlocked}. */
     default boolean playerFlag(Player player, String key) {
         return false;

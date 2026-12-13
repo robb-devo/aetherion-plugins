@@ -13,9 +13,5 @@ public interface HarvestAccess {
 
     double fortuneOf(Player player);
 
-    void payWood(Player player, Material material);
-
-    void vacuumHarvest(Player player, Block block);
-
     void refreshMiningPower(Player player);
 }

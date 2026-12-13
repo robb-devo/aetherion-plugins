@@ -11,9 +11,4 @@ public interface LangAccess {
 
     /** True when this player chose German. */
     boolean german(Player player);
-
-    /** Language code of the player ("en" / "de"). */
-    default String code(Player player) {
-        return german(player) ? "de" : "en";
-    }
 }
