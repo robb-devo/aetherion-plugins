@@ -1,5 +1,9 @@
 // German for the pages, keyed by the English text.
 export default {
+  " · permanent": " · dauerhaft",
+  " on ": " auf ",
+  "Bridge app": "Bridge-App",
+  "Players get the countdown in the game.": "Spieler bekommen den Countdown im Spiel.",
   " · still active": " · läuft noch",
   "or": "oder",
   " · {p} busy": " · {p} ausgelastet",

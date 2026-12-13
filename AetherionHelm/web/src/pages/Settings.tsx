@@ -23,8 +23,8 @@ interface SessionRow {
 function device(ua?: string) {
   if (!ua) return t("Unknown device");
   const os = /Android/i.test(ua) ? "Android" : /iPhone|iPad/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" : /Mac OS/i.test(ua) ? "macOS" : /Linux/i.test(ua) ? "Linux" : "";
-  const app = /wv\)|AetherionHelm/i.test(ua) ? "Helm-App" : /Edg\//.test(ua) ? "Edge" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Browser";
-  return [app, os].filter(Boolean).join(" auf ");
+  const app = /wv\)|AetherionHelm/i.test(ua) ? t("Bridge app") : /Edg\//.test(ua) ? "Edge" : /Firefox/.test(ua) ? "Firefox" : /Chrome/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Browser";
+  return [app, os].filter(Boolean).join(t(" on "));
 }
 
 export function Settings() {

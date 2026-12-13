@@ -32,9 +32,9 @@ const JDK21 = "C:\\Program Files\\Eclipse Adoptium";
 
 /** The three ways to run. Only profiles whose model is installed are offered. */
 const PROFILES = [
-  { id: "stark", label: "Stark", model: "qwen3.8:27b", ctx: 24576, hint: "Qwen3.8 27B: das klügste Modell auf deiner Karte, ca. 20–25 Wörter/s" },
-  { id: "schnell", label: "Schnell", model: "qwen3-coder:30b", ctx: 32768, hint: "Qwen3-Coder 30B: aufs Coden trainiert, viel Kontext, flott" },
-  { id: "klein", label: "Klein", model: "qwen3.5:9b", ctx: 32768, hint: "Qwen3.5 9B: sehr schnell, für einfache Sachen" },
+  { id: "stark", label: "Strong", model: "qwen3.8:27b", ctx: 24576, hint: "Qwen3.8 27B: the smartest model on your card, about 20–25 words/s" },
+  { id: "schnell", label: "Fast", model: "qwen3-coder:30b", ctx: 32768, hint: "Qwen3-Coder 30B: trained for coding, lots of context, quick" },
+  { id: "klein", label: "Small", model: "qwen3.5:9b", ctx: 32768, hint: "Qwen3.5 9B: very fast, for simple things" },
 ];
 const CTX_CHOICES = [8192, 16384, 24576, 32768, 65536];
 const MAX_STEPS = 40;
@@ -112,7 +112,7 @@ const slug = (s) =>
     .slice(0, 40) || "projekt";
 
 function resolvePath(p, base) {
-  if (typeof p !== "string" || !p.trim()) throw new Error("Pfad fehlt.");
+  if (typeof p !== "string" || !p.trim()) throw new Error("Path missing.");
   let s = p.trim().replace(/^~(?=[\\/]|$)/, HOME).replace(/%USERPROFILE%/gi, HOME).replace(/%APPDATA%/gi, ROAMING).replace(/%LOCALAPPDATA%/gi, LOCALAPP);
   if (!path.isAbsolute(s)) s = path.join(base || W.projekte, s);
   return path.resolve(s);
@@ -149,7 +149,7 @@ async function ensureOllama() {
   if (await ollamaUp()) return (ollamaState = "an");
   if (!fs.existsSync(OLLAMA_EXE)) {
     ollamaState = "fehlt";
-    throw new Error("Ollama ist nicht installiert (erwartet: " + OLLAMA_EXE + ").");
+    throw new Error("Ollama is not installed (expected: " + OLLAMA_EXE + ").");
   }
   ollamaState = "startet";
   ollamaChild = spawn(OLLAMA_EXE, ["serve"], {
@@ -170,7 +170,7 @@ async function ensureOllama() {
     if (await ollamaUp()) return (ollamaState = "an");
   }
   ollamaState = "aus";
-  throw new Error("Ollama startet nicht.");
+  throw new Error("Ollama does not start.");
 }
 
 async function models() {
@@ -435,12 +435,12 @@ public final class ${cls} extends JavaPlugin implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-        event.getPlayer().sendMessage(Component.text("Willkommen! ${cls} läuft.", NamedTextColor.GOLD));
+        event.getPlayer().sendMessage(Component.text("Welcome! ${cls} is running.", NamedTextColor.GOLD));
     }
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        sender.sendMessage(Component.text("${cls} " + getPluginMeta().getVersion() + " läuft.", NamedTextColor.GREEN));
+        sender.sendMessage(Component.text("${cls} " + getPluginMeta().getVersion() + " is running.", NamedTextColor.GREEN));
         return true;
     }
 }
@@ -461,7 +461,7 @@ function datapack(dir, name, desc, mc) {
   // pack_format: 1.21.1 = 48; the model can change it for other versions
   const files = {
     "pack.mcmeta": JSON.stringify({ pack: { pack_format: 48, description: desc } }, null, 2) + "\n",
-    [`data/${ns}/function/load.mcfunction`]: `tellraw @a {"text":"${name} ist geladen","color":"gold"}\n`,
+    [`data/${ns}/function/load.mcfunction`]: `tellraw @a {"text":"${name} is loaded","color":"gold"}\n`,
     [`data/${ns}/function/tick.mcfunction`]: "# läuft jeden Tick\n",
     "data/minecraft/tags/function/load.json": JSON.stringify({ values: [`${ns}:load`] }, null, 2) + "\n",
     "data/minecraft/tags/function/tick.json": JSON.stringify({ values: [`${ns}:tick`] }, null, 2) + "\n",
@@ -597,17 +597,17 @@ let dwStarting = null;
 async function dwEnsure({ start = true } = {}) {
   const a = dwConn();
   if (a && (await dwAlive(a))) return a;
-  if (!start) throw new Error("Donnerwerk ist aus.");
+  if (!start) throw new Error("Donnerwerk is off.");
   if (dwStarting) return dwStarting;
   dwStarting = (async () => {
-    if (!fs.existsSync(DONNERWERK_EXE)) throw new Error("Donnerwerk ist nicht installiert.");
+    if (!fs.existsSync(DONNERWERK_EXE)) throw new Error("Donnerwerk is not installed.");
     spawn(DONNERWERK_EXE, [], { detached: true, stdio: "ignore", windowsHide: false }).unref();
     for (let i = 0; i < 40; i++) {
       await sleep(750);
       const b = dwConn();
       if (b && (await dwAlive(b))) return b;
     }
-    throw new Error("Donnerwerk startet nicht.");
+    throw new Error("Donnerwerk does not start.");
   })().finally(() => setTimeout(() => (dwStarting = null), 5000));
   return dwStarting;
 }async function dw(method, p, body, { raw, headers, timeout = 30000, start = true } = {}) {
@@ -627,22 +627,22 @@ async function dwFind(nameOrId) {
   const all = await dwServers();
   const q = String(nameOrId || "").toLowerCase();
   const s = all.find((x) => String(x.id).toLowerCase() === q) || all.find((x) => String(x.name || "").toLowerCase() === q) || all.find((x) => String(x.name || "").toLowerCase().includes(q));
-  if (!s) throw new Error(`Kein Server "${nameOrId}". Da sind: ${all.map((x) => x.name).join(", ") || "keine"}`);
+  if (!s) throw new Error(`No server "${nameOrId}". Available: ${all.map((x) => x.name).join(", ") || "none"}`);
   return s;
 }
 async function dwWaitTask(tk, signal) {
   const id = tk?.id || tk?.taskId;
   if (!id) return tk;
   for (let i = 0; i < 600; i++) {
-    if (signal?.aborted) throw new Error("Abgebrochen.");
+    if (signal?.aborted) throw new Error("Cancelled.");
     await sleep(1500);
     const list = await dw("GET", "/tasks");
     const t = (Array.isArray(list) ? list : list?.tasks || []).find((x) => x.id === id);
     if (!t) return tk;
     if (t.state === "done" || t.status === "done") return t;
-    if (t.state === "error" || t.status === "error" || t.error) throw new Error(t.error?.message || t.error || t.message || "Aufgabe fehlgeschlagen.");
+    if (t.state === "error" || t.status === "error" || t.error) throw new Error(t.error?.message || t.error || t.message || "Task failed.");
   }
-  throw new Error("Donnerwerk braucht zu lange.");
+  throw new Error("Donnerwerk takes too long.");
 }
 // servers the Werkstatt made itself: those it may start/stop without asking
 const OWN = () => path.join(WERKSTATT, "testserver.json");
@@ -700,17 +700,17 @@ async function ensureSandbox(ask, signal) {
   if (sandboxReady) return true;
   const chk = await sshRun(`head -3 ${SANDBOX_SH} 2>/dev/null`, { timeoutSec: 20, signal });
   if (chk.code === 0 && chk.out.includes(SANDBOX_VER)) return (sandboxReady = true);
-  if (!(await ask("Hetzner: Lulls Testserver-Sandkasten einrichten (Ordner /opt/lull-tests, Ports 25600-25619 in der Firewall öffnen). Die Live-Server bleiben unberührt."))) throw new Error("Robb hat das abgelehnt.");
+  if (!(await ask("Hetzner: set up Lull's test-server sandbox (folder /opt/lull-tests, open ports 25600-25619 in the firewall). The live servers stay untouched."))) throw new Error("Robb declined this.");
   const script = fs.readFileSync(path.join(__dirname, "lull-test.sh"), "utf8").replace(/\r/g, "");
   const r = await sshRun(`mkdir -p /opt/lull-tests && cat > ${SANDBOX_SH}.new && chmod 700 ${SANDBOX_SH}.new && mv ${SANDBOX_SH}.new ${SANDBOX_SH} && bash ${SANDBOX_SH} setup`, { input: script, timeoutSec: 60, signal });
-  if (r.code !== 0) throw new Error("Einrichten ging nicht: " + r.out.trim().slice(-400));
+  if (r.code !== 0) throw new Error("Setup failed: " + r.out.trim().slice(-400));
   sandboxReady = true;
   return true;
 }
 async function sandbox(args, { ask, signal, input, timeoutSec = 180 } = {}) {
   await ensureSandbox(ask || (async () => false), signal);
   const r = await sshRun(`bash ${SANDBOX_SH} ${args.map(shq).join(" ")}`, { input, timeoutSec, signal });
-  return { ok: r.code === 0, text: r.out.trim() || "(keine Ausgabe)" };
+  return { ok: r.code === 0, text: r.out.trim() || "(no output)" };
 }
 // remote commands that only look: run without asking. Everything else asks (unless "Alles erlauben").
 const HZ_READONLY = /^\s*(ls|cat|tail|head|grep|df|free|uptime|uname|whoami|ps|ss|top -bn1|du|wc|find|stat|systemctl\s+(status|is-active|list-units)|journalctl|bash\s+\/root\/aetherion-ops\/ae-status\.sh)\b[^;&|<>`$]*$/;
@@ -806,7 +806,7 @@ function resolveProject(p) {
   if (fs.existsSync(direct)) return direct;
   const hit = projects().find((x) => x.name.toLowerCase() === String(p).toLowerCase() || x.name.toLowerCase().includes(String(p).toLowerCase()));
   if (hit) return hit.dir;
-  throw new Error(`Kein Projekt "${p}". Da sind: ${projects().map((x) => x.name).join(", ") || "keine"}`);
+  throw new Error(`No project "${p}". Available: ${projects().map((x) => x.name).join(", ") || "none"}`);
 }
 
 async function buildProject(dir, signal) {
@@ -814,8 +814,8 @@ async function buildProject(dir, signal) {
   let cmd;
   if (kind === "maven") cmd = "mvn -B -q -DskipTests package";
   else if (kind === "gradle") cmd = fs.existsSync(path.join(dir, "gradlew.bat")) ? ".\\gradlew.bat build --console=plain -q" : "gradle build --console=plain -q";
-  else if (kind === "datapack") return { ok: true, text: "Ein Datapack muss nicht gebaut werden. Ordner in world/datapacks kopieren und /reload." };
-  else throw new Error("Weder pom.xml noch build.gradle gefunden.");
+  else if (kind === "datapack") return { ok: true, text: "A datapack does not need building. Copy the folder to world/datapacks and run /reload." };
+  else throw new Error("Neither pom.xml nor build.gradle found.");
   const jdk = /JavaLanguageVersion\.of\(25\)|<maven\.compiler\.release>25|release\s*=\s*25/.test(readSafe(path.join(dir, "pom.xml")) + readSafe(path.join(dir, "build.gradle.kts")) + readSafe(path.join(dir, "build.gradle"))) ? 25 : 21;
   const started = Date.now();
   const r = await runShell(cmd, { cwd: dir, timeoutSec: 900, signal, jdk });
@@ -836,11 +836,11 @@ async function installJar(serverName, jarArg) {
   if (!/\.jar$/i.test(String(jar))) {
     const dir = resolveProject(jar);
     jar = newestJars(dir)[0]?.path;
-    if (!jar) throw new Error("Das Projekt hat noch keine gebaute Jar. Erst build.");
+    if (!jar) throw new Error("The project has no built jar yet. Build it first.");
   }
   jar = resolvePath(jar, W.projekte);
-  if (isSecret(jar)) throw new Error("Gesperrt.");
-  if (!fs.existsSync(jar)) throw new Error("Jar nicht gefunden: " + jar);
+  if (isSecret(jar)) throw new Error("Blocked.");
+  if (!fs.existsSync(jar)) throw new Error("Jar not found: " + jar);
   const s = await dwFind(serverName);
   const data = await fsp.readFile(jar);
   await dw("POST", `/servers/${encodeURIComponent(s.id)}/addons/upload`, data, { raw: true, headers: { "Content-Type": "application/java-archive", "X-Filename": encodeURIComponent(path.basename(jar)) }, timeout: 60000 });
@@ -876,7 +876,7 @@ async function runTool(name, a, { ask, signal }) {
     case "edit_file": {
       const p = resolvePath(a.path);
       if (isSecret(p)) return "Gesperrt (Geheimnisse).";
-      if (!writeOk(p) && !(await ask(`${name === "write_file" ? "Datei schreiben" : "Datei ändern"} außerhalb der Werkstatt: ${p}`))) return "Robb hat das abgelehnt.";
+      if (!writeOk(p) && !(await ask(`${name === "write_file" ? "Datei schreiben" : "Datei ändern"} außerhalb der Werkstatt: ${p}`))) return "Robb declined this.";
       if (name === "write_file") {
         if (typeof a.content !== "string") return "content fehlt.";
         await fsp.mkdir(path.dirname(p), { recursive: true });
@@ -899,7 +899,7 @@ async function runTool(name, a, { ask, signal }) {
         re = new RegExp(String(a.pattern).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");
       }
       const root = a.path ? resolvePath(a.path) : W.projekte;
-      if (isSecret(root)) return "Gesperrt.";
+      if (isSecret(root)) return "Blocked.";
       const out = [];
       await grep(root, re, a.glob ? (a.glob.startsWith(".") ? a.glob : "." + a.glob.replace(/^\*\.?/, "")) : "", out);
       return out.length ? out.join("\n") : "Nichts gefunden.";
@@ -908,10 +908,10 @@ async function runTool(name, a, { ask, signal }) {
       const cmd = String(a.command || "").trim();
       if (!cmd) return "Kein Befehl.";
       if (SECRET_IN_CMD.some((r) => r.test(cmd))) return "Gesperrt: der Befehl berührt Geheimnisse (Schlüssel, Zugänge). Das darfst du nicht.";
-      if (RISKY.some((r) => r.test(cmd)) && !(await ask(cmd))) return "Robb hat das abgelehnt.";
+      if (RISKY.some((r) => r.test(cmd)) && !(await ask(cmd))) return "Robb declined this.";
       const cwd = a.cwd ? resolvePath(a.cwd) : W.projekte;
       const r = await runShell(cmd, { cwd: fs.existsSync(cwd) ? cwd : W.projekte, timeoutSec: Math.max(5, Math.min(900, a.timeout || 180)), signal, jdk: a.jdk === 25 ? 25 : 21 });
-      return `Exit ${r.code}\n` + clip(r.out.trim() || "(keine Ausgabe)");
+      return `Exit ${r.code}\n` + clip(r.out.trim() || "(no output)");
     }
     case "new_project": {
       const name = String(a.name || "").trim();
@@ -961,7 +961,7 @@ async function runTool(name, a, { ask, signal }) {
     case "server_action": {
       const s = await dwFind(a.server);
       const act = ["start", "stop", "restart"].includes(a.action) ? a.action : "start";
-      if (act !== "start" && !ownServers().has(String(s.id)) && !(await ask(`Server "${s.name}" ${act === "stop" ? "stoppen" : "neu starten"} (nicht von der Werkstatt angelegt, evtl. sind Freunde online)`))) return "Robb hat das abgelehnt.";
+      if (act !== "start" && !ownServers().has(String(s.id)) && !(await ask(`${act === "stop" ? "Stop" : "Restart"} server "${s.name}" (not created by the workshop, friends might be online)`))) return "Robb declined this.";
       await dw("POST", `/servers/${encodeURIComponent(s.id)}/${act}`, {});
       if (act === "stop") return `"${s.name}" wird gestoppt.`;
       // wait until it is up (or crashed), then show the tail of the log
@@ -981,7 +981,7 @@ async function runTool(name, a, { ask, signal }) {
     case "server_command": {
       const s = await dwFind(a.server);
       const c = String(a.command || "").replace(/^\//, "");
-      if (/^(stop|op |deop |ban|pardon|whitelist (off|remove))/i.test(c) && !ownServers().has(String(s.id)) && !(await ask(`Befehl auf "${s.name}": ${c}`))) return "Robb hat das abgelehnt.";
+      if (/^(stop|op |deop |ban|pardon|whitelist (off|remove))/i.test(c) && !ownServers().has(String(s.id)) && !(await ask(`Befehl auf "${s.name}": ${c}`))) return "Robb declined this.";
       await dw("POST", `/servers/${encodeURIComponent(s.id)}/command`, { command: c });
       await sleep(1500);
       const log = await dw("GET", `/servers/${encodeURIComponent(s.id)}/console?lines=12`).catch(() => null);
@@ -1001,7 +1001,7 @@ async function runTool(name, a, { ask, signal }) {
       const act = String(a.action || "list");
       const nm = String(a.name || "").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 31);
       if (act !== "list" && !nm) return "Name fehlt.";
-      if (act === "delete" && !(await ask(`Hetzner-Testserver "${nm}" löschen (Welt und Dateien weg)`))) return "Robb hat das abgelehnt.";
+      if (act === "delete" && !(await ask(`Hetzner-Testserver "${nm}" löschen (Welt und Dateien weg)`))) return "Robb declined this.";
       let r;
       if (act === "list") r = await sandbox(["list"], { ask, signal });
       else if (act === "create") r = await sandbox(["create", nm, a.type === "vanilla" ? "vanilla" : "paper", String(a.mc || "1.21.1"), String(Math.max(1024, Math.min(8192, a.memoryMb || 3072)))], { ask, signal, timeoutSec: 300 });
@@ -1022,19 +1022,19 @@ async function runTool(name, a, { ask, signal }) {
         if (!/\.jar$/i.test(jar)) jar = newestJars(resolveProject(jar))[0]?.path || "";
         if (!jar) return "Keine gebaute Jar gefunden. Erst build.";
         jar = resolvePath(jar, W.projekte);
-        if (isSecret(jar) || !fs.existsSync(jar)) return "Jar nicht gefunden: " + jar;
+        if (isSecret(jar) || !fs.existsSync(jar)) return "Jar not found: " + jar;
         r = await sandbox(["install", nm, path.basename(jar).replace(/[^A-Za-z0-9._-]/g, "-")], { ask, signal, input: fs.readFileSync(jar), timeoutSec: 120 });
       } else if (act === "delete") r = await sandbox(["delete", nm], { ask, signal });
-      else return "Unbekannte Aktion.";
+      else return "Unknown action.";
       return clip(r.text);
     }
     case "hetzner_run": {
       const c = String(a.command || "").trim();
       if (!c) return "Kein Befehl.";
       if (HZ_SECRET.some((x) => x.test(c))) return "Gesperrt: der Befehl berührt Geheimnisse oder Zugangsdaten auf dem Server.";
-      if (!HZ_READONLY.test(c) && !(await ask(`Hetzner (root): ${c}`))) return "Robb hat das abgelehnt.";
+      if (!HZ_READONLY.test(c) && !(await ask(`Hetzner (root): ${c}`))) return "Robb declined this.";
       const r = await sshRun(c, { timeoutSec: Math.max(5, Math.min(600, a.timeout || 60)), signal });
-      return `Exit ${r.code}\n` + clip(r.out.trim() || "(keine Ausgabe)");
+      return `Exit ${r.code}\n` + clip(r.out.trim() || "(no output)");
     }
     case "repo_search":
       return repo.searchText(REF, String(a.query || ""), { module: a.module ? String(a.module) : undefined });
@@ -1173,16 +1173,16 @@ function register(panelOrigin) {
     for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send("local:job", { kind: job.kind, line: job.lines[job.lines.length - 1], running: job.running });
   };
   const runJob = (kind, fn) => {
-    if (job?.running) throw new Error("Es läuft schon: " + job.kind);
+    if (job?.running) throw new Error("Already running: " + job.kind);
     job = { kind, lines: [], running: true, ok: false, ac: new AbortController() };
     const me = job;
     (async () => {
       try {
         await fn(me.ac.signal);
         me.ok = true;
-        jobLine("Fertig.");
+        jobLine("Done.");
       } catch (e) {
-        jobLine("Fehler: " + (e.message || e));
+        jobLine("Error: " + (e.message || e));
       } finally {
         me.running = false;
         jobLine(me.ok ? "✓" : "✗");
@@ -1251,10 +1251,10 @@ function register(panelOrigin) {
   };
 
   const startRun = async (req) => {
-    if (current) return { ok: false, error: "Lull arbeitet schon an einer Aufgabe." };
-    if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Leere Aufgabe." };
+    if (current) return { ok: false, error: "Lull is already working on a task." };
+    if (!req || typeof req.prompt !== "string" || !req.prompt.trim()) return { ok: false, error: "Empty task." };
     const chat = typeof req.chatId === "string" ? req.chatId.replace(/[^a-z0-9]/gi, "").slice(0, 40) : "";
-    if (!chat) return { ok: false, error: "Kein Chat." };
+    if (!chat) return { ok: false, error: "No chat." };
     try {
       await ensureOllama();
     } catch (e) {
@@ -1263,7 +1263,7 @@ function register(panelOrigin) {
     const installed = (await models().catch(() => [])).map((m) => m.name);
     const prof = PROFILES.find((p) => p.id === req.profile);
     let model = typeof req.model === "string" && installed.includes(req.model) ? req.model : prof && installed.includes(prof.model) ? prof.model : PROFILES.map((p) => p.model).find((m) => installed.includes(m)) || installed[0];
-    if (!model) return { ok: false, error: "Kein Modell in Ollama installiert." };
+    if (!model) return { ok: false, error: "No model installed in Ollama." };
     const ctx = CTX_CHOICES.includes(Number(req.ctx)) ? Number(req.ctx) : prof?.ctx || 16384;
     stamp = Date.now().toString(36);
     evN = 0;
@@ -1304,7 +1304,7 @@ function register(panelOrigin) {
       history.push({ role: "user", content: req.prompt });
       try {
         for (; turns < MAX_STEPS; turns++) {
-          if (ac.signal.aborted) throw new Error("Abgebrochen.");
+          if (ac.signal.aborted) throw new Error("Cancelled.");
           const sys = systemPrompt(ctx, req.prompt);
           const msgs = [{ role: "system", content: sys }, ...fit(history, Math.max(6000, ctx * 3 - sys.length - 4000))];
           let r;
@@ -1315,7 +1315,7 @@ function register(panelOrigin) {
             if (think !== undefined && /think/i.test(e.message)) {
               think = undefined;
               r = await chatOnce({ model, messages: msgs, tools: TOOLS, ctx, signal: ac.signal, onDelta: (kind, t) => send({ k: "delta", kind, text: t }) });
-            } else if (/tools?/i.test(e.message) && /support/i.test(e.message)) throw new Error(`Das Modell ${model} kann keine Werkzeuge benutzen. Nimm Stark oder Schnell.`);
+            } else if (/tools?/i.test(e.message) && /support/i.test(e.message)) throw new Error(`The model ${model} cannot use tools. Pick Strong or Fast.`);
             else throw e;
           }
           tokens += r.stats.evalCount || 0;
@@ -1333,7 +1333,7 @@ function register(panelOrigin) {
             // a scaffold and not one line of her own code: that is not done, whatever she says. Back to work, once.
             if (scaffolded && !wrote && !nudged) {
               nudged = true;
-              send({ k: "result", bad: true, text: "Bridge: Lull hat nur das Gerüst angelegt und noch keinen eigenen Code geschrieben. Sie macht weiter." });
+              send({ k: "result", bad: true, text: "Bridge: Lull only created the scaffold and has not written any code of her own yet. She keeps going." });
               history.push({ role: "user", content: "Stopp: Du hast nur das Projekt-Gerüst angelegt und keine einzige Datei selbst geschrieben oder geändert. Die Aufgabe ist NICHT erledigt. Lies die Hauptklasse und plugin.yml, schreib die verlangte Funktion mit write_file/edit_file, bau neu und melde erst dann." });
               continue;
             }
@@ -1384,7 +1384,7 @@ function register(panelOrigin) {
         if (!okEnd && !ac.signal.aborted) why = `nach ${MAX_STEPS} Schritten angehalten`;
       } catch (err) {
         why = ac.signal.aborted ? "gestoppt" : String(err.message || err).slice(0, 400);
-        if (!ac.signal.aborted) send({ k: "error", text: /ECONNREFUSED|fetch failed/i.test(why) ? "Ollama antwortet nicht mehr." : why });
+        if (!ac.signal.aborted) send({ k: "error", text: /ECONNREFUSED|fetch failed/i.test(why) ? "Ollama has stopped responding." : why });
       } finally {
         saveConv(chat, history);
         const tps = evalMs > 0 ? Math.round((tokens / evalMs) * 10000) / 10 : 0;
@@ -1449,7 +1449,7 @@ function register(panelOrigin) {
           } catch (e) {
             dwError = e.message;
           }
-        else dwError = "Donnerwerk ist aus.";
+        else dwError = "Donnerwerk is off.";
         const wissen = fs
           .readdirSync(W.wissen)
           .filter((f) => /\.(md|txt)$/i.test(f))
@@ -1474,7 +1474,7 @@ function register(panelOrigin) {
       }
       case "server": {
         const { id, act } = arg || {};
-        if (!["start", "stop", "restart"].includes(act)) throw new Error("Unbekannt.");
+        if (!["start", "stop", "restart"].includes(act)) throw new Error("Unknown.");
         await dw("POST", `/servers/${encodeURIComponent(id)}/${act}`, {}, { start: false });
         return { ok: true };
       }
@@ -1489,7 +1489,7 @@ function register(panelOrigin) {
       case "read": {
         // knowledge, notes and protocols of the Werkstatt only
         const p = path.resolve(WERKSTATT, String(arg || ""));
-        if (!inside(p, WERKSTATT) || isSecret(p)) throw new Error("Nicht erlaubt.");
+        if (!inside(p, WERKSTATT) || isSecret(p)) throw new Error("Not allowed.");
         return { text: clip(await fsp.readFile(p, "utf8"), 200000) };
       }
       case "save": {
@@ -1501,7 +1501,7 @@ function register(panelOrigin) {
       }
       case "open": {
         const p = path.resolve(WERKSTATT, String(arg || "."));
-        if (p !== WERKSTATT && !inside(p, WERKSTATT)) throw new Error("Nicht erlaubt.");
+        if (p !== WERKSTATT && !inside(p, WERKSTATT)) throw new Error("Not allowed.");
         await shell.openPath(p);
         return { ok: true };
       }
@@ -1524,7 +1524,7 @@ function register(panelOrigin) {
       }
       case "hz": {
         const { name, act } = arg || {};
-        if (!["start", "stop"].includes(act)) throw new Error("Unbekannt.");
+        if (!["start", "stop"].includes(act)) throw new Error("Unknown.");
         const r = await sandbox([act, String(name)], { ask: async () => false, timeoutSec: 90 });
         return { ok: r.ok, text: r.text };
       }
@@ -1537,10 +1537,10 @@ function register(panelOrigin) {
       case "repo-refresh":
         return runJob("Repo holen", async () => {
           const head = await repo.refresh(REF, jobLine);
-          jobLine("Stand: " + head);
-          jobLine("Baue die Code-Suche…");
+          jobLine("Version: " + head);
+          jobLine("Building the code search…");
           const ix = await repo.ensureIndex(REF);
-          jobLine(`Code-Suche bereit: ${ix.files} Dateien, ${ix.chunks.length} Abschnitte.`);
+          jobLine(`Code search ready: ${ix.files} files, ${ix.chunks.length} sections.`);
         });
       case "study": {
         const withAi = !!arg?.ai;
@@ -1554,12 +1554,12 @@ function register(panelOrigin) {
             await ensureOllama();
             const names = (await models()).map((m) => m.name);
             const model = names.includes(prof.model) ? prof.model : PROFILES.map((p) => p.model).find((m) => names.includes(m));
-            if (!model) throw new Error("Kein Modell installiert.");
-            jobLine(`Lull liest mit ${model}. Das dauert ein paar Minuten, die Grafikkarte ist dabei voll beschäftigt.`);
+            if (!model) throw new Error("No model installed.");
+            jobLine(`Lull is reading with ${model}. This takes a few minutes; the graphics card is fully busy meanwhile.`);
             summarize = summarizeWith(model, 16384, signal);
           }
           const r = await repo.study(REF, REPO_WISSEN, { summarize, onLine: jobLine, signal });
-          jobLine(`${r.modules} Steckbriefe geschrieben nach ${REPO_WISSEN}.`);
+          jobLine(`${r.modules} module profiles written to ${REPO_WISSEN}.`);
           await repo.ensureIndex(REF);
         });
       }
@@ -1574,7 +1574,7 @@ function register(panelOrigin) {
         // 👍 = this run becomes an example; 👎 + what was wrong = a lesson she gets with every task
         const { chat, good, note } = arg || {};
         const r = lastRuns.get(String(chat || "").replace(/[^a-z0-9]/gi, ""));
-        if (!r) throw new Error("Zu diesem Chat gibt es keine fertige Runde (nach einem Neustart der Bridge sind sie weg).");
+        if (!r) throw new Error("There is no finished round for this chat (they are gone after the Bridge restarts).");
         if (good) {
           fs.appendFileSync(EX_FILE(), JSON.stringify({ at: new Date().toISOString(), model: r.model, prompt: r.prompt, steps: r.steps, answer: r.answer, note: note || "" }) + "\n");
           return { ok: true, text: "Als gutes Beispiel gespeichert." };
@@ -1588,7 +1588,7 @@ function register(panelOrigin) {
       case "example-delete": {
         const all = examples();
         const i = Number(arg);
-        if (!(i >= 0 && i < all.length)) throw new Error("Gibt es nicht.");
+        if (!(i >= 0 && i < all.length)) throw new Error("Does not exist.");
         all.splice(i, 1);
         fs.writeFileSync(EX_FILE(), all.map((e) => JSON.stringify(e)).join("\n") + (all.length ? "\n" : ""));
         return { ok: true };
@@ -1597,16 +1597,16 @@ function register(panelOrigin) {
         await ensureOllama();
         return { ok: true };
       default:
-        throw new Error("Unbekannte Aktion.");
+        throw new Error("Unknown action.");
     }
   };
 
   ipcMain.handle("local:status", async (e) => (ok(e) ? status() : null));
-  ipcMain.handle("local:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Nicht erlaubt." }));
+  ipcMain.handle("local:start", async (e, req) => (ok(e) ? startRun(req) : { ok: false, error: "Not allowed." }));
   ipcMain.on("local:answer", (e, id, allow, always) => ok(e) && answer(id, allow, always));
   ipcMain.on("local:stop", (e) => ok(e) && stop());
   ipcMain.handle("local:workshop", async (e, action, arg) => {
-    if (!ok(e)) return { error: "Nicht erlaubt." };
+    if (!ok(e)) return { error: "Not allowed." };
     try {
       return await workshop(String(action), arg);
     } catch (err) {

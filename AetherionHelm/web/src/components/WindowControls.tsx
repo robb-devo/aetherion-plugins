@@ -30,13 +30,13 @@ export function WindowControls({ strip }: { strip?: boolean }) {
     <>
       {strip && <div className="drag-strip" />}
     <div className="winctl" data-win-controls>
-      <button type="button" onClick={() => winApi.minimize()} aria-label="Minimieren" title="Minimieren">
+      <button type="button" onClick={() => winApi.minimize()} aria-label="Minimise" title="Minimise">
         <Glyph d="M0.5 5h9" />
       </button>
-      <button type="button" onClick={() => winApi.toggleMaximize()} aria-label={max ? "Verkleinern" : "Maximieren"} title={max ? "Verkleinern" : "Maximieren"}>
+      <button type="button" onClick={() => winApi.toggleMaximize()} aria-label={max ? "Restore" : "Maximise"} title={max ? "Restore" : "Maximise"}>
         {max ? <Glyph d="M2.5 2.5V0.5h7v7h-2M0.5 2.5h7v7h-7z" /> : <Glyph d="M0.5 0.5h9v9h-9z" />}
       </button>
-      <button type="button" className="close" onClick={() => winApi.close()} aria-label="Schließen" title="Schließen">
+      <button type="button" className="close" onClick={() => winApi.close()} aria-label="Close" title="Close">
         <Glyph d="M0.5 0.5l9 9M9.5 0.5l-9 9" />
       </button>
     </div>

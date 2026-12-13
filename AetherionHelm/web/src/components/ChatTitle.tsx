@@ -3,7 +3,7 @@ import { tap } from "../lib/native";
 
 /**
  * Title of the two chat pages. On the PC it is just the page's name; on the phone both names stand side by side and a
- * tap switches between KI-Aufgaben and the PC agent (both live behind the one "KI" tab).
+ * tap switches between AI Tasks and the PC agent (both live behind the one "KI" tab).
  */
 export function ChatTitle({ page }: { page: "ki" | "agent" }) {
   const item = (id: "ki" | "agent", label: string) => (
@@ -22,7 +22,7 @@ export function ChatTitle({ page }: { page: "ki" | "agent" }) {
   );
   return (
     <span className="chat-title">
-      {item("ki", "KI-Aufgaben")}
+      {item("ki", "AI Tasks")}
       {item("agent", "Agent")}
     </span>
   );

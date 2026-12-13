@@ -85,47 +85,47 @@ public final class Alerts {
             String id = s.def.id(), name = s.def.name();
             String st = s.state();
             if ("offline".equals(st)) {
-                cond(seen, "down:" + id, "critical", name + " ist offline", "Der Server läuft nicht und wurde nicht vom Team gestoppt.", id, 15_000);
+                cond(seen, "down:" + id, "critical", name + " is offline", "The server is not running and was not stopped by the team.", id, 15_000);
             }
             if ("degraded".equals(st)) {
-                cond(seen, "agent:" + id, "warning", name + ": Helm-Plugin antwortet nicht",
-                        "Der Server läuft, aber das Helm-Plugin ist nicht verbunden. Live-Daten fehlen.", id, 60_000);
+                cond(seen, "agent:" + id, "warning", name + ": Bridge plugin not responding",
+                        "The server is running, but the Bridge plugin is not connected. Live data is missing.", id, 60_000);
             }
             if (!s.live() || s.stats == null || s.agent == null || s.agent.isProxy()) continue;
             double tps = s.stats.path("tps").path(0).asDouble(20);
             if (tps < t.path("tpsCrit").asDouble()) {
-                cond(seen, "tps:" + id, "critical", name + ": TPS bei " + String.format(java.util.Locale.GERMANY, "%.1f", tps),
-                        "Der Server kommt nicht hinterher. Schau in die Analyse (Lag-Radar).", id, 20_000);
+                cond(seen, "tps:" + id, "critical", name + ": TPS at " + String.format(java.util.Locale.ROOT, "%.1f", tps),
+                        "The server cannot keep up. Check the analysis (lag radar).", id, 20_000);
             } else if (tps < t.path("tpsWarn").asDouble()) {
-                cond(seen, "tps:" + id, "warning", name + ": TPS bei " + String.format(java.util.Locale.GERMANY, "%.1f", tps),
-                        "Leichter Lag seit über 30 Sekunden.", id, 30_000);
+                cond(seen, "tps:" + id, "warning", name + ": TPS at " + String.format(java.util.Locale.ROOT, "%.1f", tps),
+                        "Slight lag for over 30 seconds.", id, 30_000);
             }
             long used = s.stats.path("heapUsed").asLong(), max = s.stats.path("heapMax").asLong(1);
             if (max > 0 && (double) used / max > t.path("heapWarn").asDouble()) {
-                cond(seen, "heap:" + id, "warning", name + ": Arbeitsspeicher fast voll",
-                        Fmt.bytes(used) + " von " + Fmt.bytes(max) + " belegt.", id, 90_000);
+                cond(seen, "heap:" + id, "warning", name + ": memory almost full",
+                        Fmt.bytes(used) + " of " + Fmt.bytes(max) + " used.", id, 90_000);
             }
         }
         JsonNode host = h.host.summary();
         if (host.has("cpu") && host.path("cpu").asDouble() > t.path("cpuWarn").asDouble()) {
-            cond(seen, "host:cpu", "warning", "Hetzner: CPU-Last über " + Math.round(t.path("cpuWarn").asDouble() * 100) + " %",
-                    "Die Maschine ist seit über einer Minute fast voll ausgelastet.", null, 60_000);
+            cond(seen, "host:cpu", "warning", "Hetzner: CPU load above " + Math.round(t.path("cpuWarn").asDouble() * 100) + " %",
+                    "The machine has been almost fully loaded for over a minute.", null, 60_000);
         }
         long memT = host.path("memTotal").asLong(), memU = host.path("memUsed").asLong();
         if (memT > 0 && (double) memU / memT > t.path("memWarn").asDouble()) {
-            cond(seen, "host:mem", "warning", "Hetzner: RAM fast voll", Fmt.bytes(memU) + " von " + Fmt.bytes(memT) + " belegt.", null, 60_000);
+            cond(seen, "host:mem", "warning", "Hetzner: RAM almost full", Fmt.bytes(memU) + " of " + Fmt.bytes(memT) + " used.", null, 60_000);
         }
         for (JsonNode fs : h.host.detail().path("filesystems")) {
             long tot = fs.path("total").asLong(), u = fs.path("used").asLong();
             if (tot > 0 && (double) u / tot > t.path("diskWarn").asDouble()) {
-                cond(seen, "disk:" + fs.path("mount").asText(), "warning", "Speicherplatz knapp auf " + fs.path("mount").asText(),
-                        Fmt.bytes(tot - u) + " frei.", null, 0);
+                cond(seen, "disk:" + fs.path("mount").asText(), "warning", "Disk space low on " + fs.path("mount").asText(),
+                        Fmt.bytes(tot - u) + " free.", null, 0);
             }
         }
         for (JsonNode r : h.host.detail().path("static").path("raid")) {
             if (r.path("degraded").asBoolean()) {
-                cond(seen, "raid:" + r.path("name").asText(), "critical", "RAID " + r.path("name").asText() + " ist degradiert",
-                        "Eine Platte fehlt im Verbund (" + r.path("map").asText() + "). Hetzner-Support kontaktieren.", null, 0);
+                cond(seen, "raid:" + r.path("name").asText(), "critical", "RAID " + r.path("name").asText() + " is degraded",
+                        "A disk is missing from the array (" + r.path("map").asText() + "). Contact Hetzner support.", null, 0);
             }
         }
         // resolve what is gone

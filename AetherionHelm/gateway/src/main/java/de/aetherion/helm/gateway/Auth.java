@@ -63,7 +63,7 @@ public final class Auth {
     }
 
     public static void checkStrength(String pw) {
-        if (pw == null || pw.length() < 10) throw new IllegalArgumentException("Das Passwort braucht mindestens 10 Zeichen.");
+        if (pw == null || pw.length() < 10) throw new IllegalArgumentException("The password needs at least 10 characters.");
     }
 
     // ---------------------------------------------------------------- throttling
@@ -97,11 +97,11 @@ public final class Auth {
         if (row == null) {
             Crypto.dummyCheck();
             fail(uKey); fail(iKey);
-            return new Login("error", null, null, "Benutzername oder Passwort stimmt nicht.");
+            return new Login("error", null, null, "Username or password is wrong.");
         }
         if (!Crypto.checkPassword(password, row.hash())) {
             fail(uKey); fail(iKey);
-            return new Login("error", null, null, "Benutzername oder Passwort stimmt nicht.");
+            return new Login("error", null, null, "Username or password is wrong.");
         }
         if (row.totp() == null) {
             // First login: the session can only set up the authenticator until that is done.
@@ -117,7 +117,7 @@ public final class Auth {
         Ticket t = ticket == null ? null : tickets.get(ticket);
         if (t == null || t.expires() < System.currentTimeMillis()) {
             if (ticket != null) tickets.remove(ticket);
-            return new Login("expired", null, null, "Die Anmeldung ist abgelaufen. Bitte melde dich neu an.");
+            return new Login("expired", null, null, "The sign-in has expired. Please sign in again.");
         }
         String uKey = "t:" + t.userId();
         if (throttled(uKey) || throttled("i:" + ip)) {
@@ -126,13 +126,13 @@ public final class Auth {
         record Row(String secret, long last, String recovery) {}
         Row row = db.one("SELECT totp_secret,totp_last_step,recovery FROM users WHERE id=?",
                 rs -> new Row(rs.getString(1), rs.getLong(2), rs.getString(3)), t.userId());
-        if (row == null) return new Login("expired", null, null, "Konto nicht gefunden.");
+        if (row == null) return new Login("expired", null, null, "Account not found.");
         long step = Crypto.verifyTotp(row.secret(), code, row.last());
         if (step > 0) {
             db.exec("UPDATE users SET totp_last_step=? WHERE id=?", step, t.userId());
         } else if (!useRecovery(t.userId(), row.recovery(), code)) {
             fail(uKey); fail("i:" + ip);
-            return new Login("error", ticket, null, "Der Code stimmt nicht.");
+            return new Login("error", ticket, null, "The code is wrong.");
         }
         tickets.remove(ticket);
         return new Login("ok", null, newSession(t.userId(), "ok", t.remember(), ip, ua), null);

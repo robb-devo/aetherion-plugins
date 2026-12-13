@@ -112,7 +112,7 @@ export function ServerPage({ id, tab: rawTab }: { id: string; tab?: string }) {
         <div className="mb">
           <Banner tone="accent" icon={<RefreshCw className="spin" />}>
             <b>{srv.power.op === "restart" ? t("Restart") : srv.power.op === "start" ? "Start" : srv.power.op === "kill" ? "Kill" : t("Stop")}</b> {t("in progress, started by")}{" "}{srv.power.by} {ago(srv.power.since)}.
-            {srv.power.op !== "kill" && " Spieler bekommen den Countdown im Spiel."}
+            {srv.power.op !== "kill" && " " + t("Players get the countdown in the game.")}
           </Banner>
         </div>
       )}

@@ -947,6 +947,10 @@ subdomain; Paper agent `AetherionHelm` on every backend and Velocity agent `Aeth
 over loopback. React PWA in liquid-glass style; the Android app is a Capacitor shell that opens the live panel.
 `.github/workflows/aetherion-helm.yml` publishes everything as the release `aetherion-helm`; `deploy-helm.ps1` installs
 it from Robb's PC. Accounts: Robb (Owner) and Shuminite (Co-Owner, everything except managing staff accounts).
+Language (2026-12-13): the Bridge is English by default everywhere (web, Windows app popups, gateway messages, command list
+`commands.json` has `what_en`/`notes_en`/`where_en` next to the German originals). Settings still offers a German switch
+(`helm.lang`), which only covers the older `t()` pages. Sealed private lists, Lull's own prompts and the in-game ban/kick/
+warn screens (agent jars) stay German.
 
 ## Exile, ferry, islands, routing (2026-10-22, cloud session, PR #99)
 

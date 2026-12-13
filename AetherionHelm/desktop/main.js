@@ -96,11 +96,11 @@ if (!app.requestSingleInstanceLock()) {
     win.webContents.on("context-menu", (_e, p) => {
       if (!p.isEditable && !p.selectionText) return;
       Menu.buildFromTemplate([
-        { label: "Ausschneiden", role: "cut", enabled: p.editFlags.canCut },
-        { label: "Kopieren", role: "copy", enabled: p.editFlags.canCopy },
-        { label: "Einfügen", role: "paste", enabled: p.editFlags.canPaste },
+        { label: "Cut", role: "cut", enabled: p.editFlags.canCut },
+        { label: "Copy", role: "copy", enabled: p.editFlags.canCopy },
+        { label: "Paste", role: "paste", enabled: p.editFlags.canPaste },
         { type: "separator" },
-        { label: "Alles auswählen", role: "selectAll" },
+        { label: "Select all", role: "selectAll" },
       ]).popup({ window: win });
     });
     const state = () => win && !win.isDestroyed() && win.webContents.send("win:state", { max: win.isMaximized(), full: win.isFullScreen() });
@@ -146,7 +146,7 @@ if (!app.requestSingleInstanceLock()) {
     if (ev.k === "ask") {
       const id = `ask-${chat}-${ev.id}`;
       r.asks.add(id);
-      notify.show({ id, kind: "ask", title: `Darf ich das? · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Erlauben", primary: true }, { id: "deny", label: "Ablehnen" }, { id: "always", label: "Alles erlauben (dieser Chat)" }], data: { id: ev.id, page: "agent" } });
+      notify.show({ id, kind: "ask", title: `May I do this? · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Allow", primary: true }, { id: "deny", label: "Deny" }, { id: "always", label: "Allow everything (this chat)" }], data: { id: ev.id, page: "agent" } });
     } else if (ev.k === "answered") {
       notify.remove(`ask-${chat}-${ev.id}`);
       r.asks.delete(`ask-${chat}-${ev.id}`);
@@ -163,9 +163,9 @@ if (!app.requestSingleInstanceLock()) {
     } else if (ev.k === "done") {
       notify.remove(`run-${chat}`);
       const cost = typeof ev.cost === "number" ? ` · $${ev.cost.toFixed(2)}` : "";
-      notify.show({ id: `done-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Fertig · " : "Gestoppt · ") + name, text: (firstLines(r.last, 3) || (ev.ok ? "Erledigt." : ev.why || "Abgebrochen.")) + cost, ttl: 12000, data: { page: "agent" } });
+      notify.show({ id: `done-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Done · " : "Stopped · ") + name, text: (firstLines(r.last, 3) || (ev.ok ? "Finished." : ev.why || "Cancelled.")) + cost, ttl: 12000, data: { page: "agent" } });
     } else if (ev.k === "error") {
-      notify.show({ id: `err-${chat}`, kind: "error", title: `Fehler · ${name}`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "agent" } });
+      notify.show({ id: `err-${chat}`, kind: "error", title: `Error · ${name}`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "agent" } });
     } else if (ev.k === "end") {
       r.asks.forEach((id) => notify.remove(id));
       runs.delete(chat);
@@ -176,10 +176,10 @@ if (!app.requestSingleInstanceLock()) {
   aiLocal.onEvent((ev, run) => {
     const chat = ev.chat || "";
     const name = run?.title || "Lull";
-    if (ev.k === "ask") notify.show({ id: `lask-${chat}-${ev.id}`, kind: "ask", title: `Lull fragt · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Erlauben", primary: true }, { id: "deny", label: "Ablehnen" }, { id: "always", label: "Alles erlauben (dieser Chat)" }], data: { id: ev.id, src: "local", page: "lokal" } });
+    if (ev.k === "ask") notify.show({ id: `lask-${chat}-${ev.id}`, kind: "ask", title: `Lull asks · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Allow", primary: true }, { id: "deny", label: "Deny" }, { id: "always", label: "Allow everything (this chat)" }], data: { id: ev.id, src: "local", page: "lokal" } });
     else if (ev.k === "answered") notify.remove(`lask-${chat}-${ev.id}`);
-    else if (ev.k === "done" && !win?.isFocused()) notify.show({ id: `ldone-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Lull ist fertig · " : "Lull hat aufgehört · ") + name, text: `${ev.turns} Schritte · ${ev.tps || "?"} Tokens/s${ev.why ? " · " + ev.why : ""}`, ttl: 9000, data: { page: "lokal" } });
-    else if (ev.k === "error") notify.show({ id: `lerr-${chat}`, kind: "error", title: `Lull · Fehler`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "lokal" } });
+    else if (ev.k === "done" && !win?.isFocused()) notify.show({ id: `ldone-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Lull is done · " : "Lull stopped · ") + name, text: `${ev.turns} steps · ${ev.tps || "?"} tokens/s${ev.why ? " · " + ev.why : ""}`, ttl: 9000, data: { page: "lokal" } });
+    else if (ev.k === "error") notify.show({ id: `lerr-${chat}`, kind: "error", title: `Lull · Error`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "lokal" } });
   });
 
   // the page can raise a popup too (alerts, "Bridge updated")
@@ -196,7 +196,7 @@ if (!app.requestSingleInstanceLock()) {
       title: String(n.title || "Lullvane Bridge").slice(0, 120),
       text: String(n.text || "").slice(0, 300),
       ttl: n.sticky ? 0 : 8000,
-      actions: n.action === "reload" ? [{ id: "reload", label: "Neu laden", primary: true }] : undefined,
+      actions: n.action === "reload" ? [{ id: "reload", label: "Reload", primary: true }] : undefined,
       data: { page: typeof n.page === "string" ? n.page : undefined },
     });
   });
@@ -211,7 +211,7 @@ if (!app.requestSingleInstanceLock()) {
       const latest = (await r.text()).trim();
       if (/^[0-9a-f]{12,64}$/.test(latest) && latest !== cfg.shell && latest !== toldShell) {
         toldShell = latest;
-        notify.show({ id: "shell-update", kind: "update", title: "Neue Bridge-App", text: "Klick lädt den Installer. Erst installieren, wenn kein Agent mehr läuft.", ttl: 0, actions: [{ id: "download", label: "Herunterladen", primary: true }], data: { url: cfg.release + "/Lullvane-Bridge-Setup.exe" } });
+        notify.show({ id: "shell-update", kind: "update", title: "New Bridge app", text: "Click to download the installer. Only install it once no Agent is running.", ttl: 0, actions: [{ id: "download", label: "Download", primary: true }], data: { url: cfg.release + "/Lullvane-Bridge-Setup.exe" } });
       }
     } catch {
       /* offline: next time */

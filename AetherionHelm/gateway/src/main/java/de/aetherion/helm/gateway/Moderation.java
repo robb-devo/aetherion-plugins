@@ -68,18 +68,18 @@ public final class Moderation {
         if ("ban".equals(type) || "mute".equals(type)) {
             // one active entry per type: a new one replaces the old
             h.db.exec("UPDATE punishments SET revoked_by=?, revoked_at=? WHERE uuid=? AND type=? AND revoked_at IS NULL AND (expires IS NULL OR expires>?)",
-                    by + " (ersetzt)", now, t.uuid(), type, now);
+                    by + " (replaced)", now, t.uuid(), type, now);
         }
         long id = h.db.insert("INSERT INTO punishments(uuid,name,type,reason,by_user,created,expires) VALUES(?,?,?,?,?,?,?)",
                 t.uuid(), t.name(), type, reason, by, now, expires);
         if ("ban".equals(type) || "mute".equals(type)) pushAll();
         String what = switch (type) {
-            case "ban" -> expires == null ? "gebannt" : "gebannt (" + Fmt.duration(durationMs) + ")";
-            case "mute" -> expires == null ? "gemutet" : "gemutet (" + Fmt.duration(durationMs) + ")";
-            case "kick" -> "gekickt";
-            default -> "verwarnt";
+            case "ban" -> expires == null ? "banned" : "banned (" + Fmt.duration(durationMs) + ")";
+            case "mute" -> expires == null ? "muted" : "muted (" + Fmt.duration(durationMs) + ")";
+            case "kick" -> "kicked";
+            default -> "warned";
         };
-        h.events.add("mod", null, t.uuid(), t.name(), what + " von " + by + (reason == null || reason.isBlank() ? "" : ": " + reason));
+        h.events.add("mod", null, t.uuid(), t.name(), what + " by " + by + (reason == null || reason.isBlank() ? "" : ": " + reason));
         if ("warn".equals(type)) {
             ObjectNode a = Json.obj();
             a.put("uuid", t.uuid());
@@ -97,7 +97,7 @@ public final class Moderation {
             pushAll();
             Map<String, Object> r = h.players.row(uuid);
             h.events.add("mod", null, uuid, r == null ? uuid : (String) r.get("name"),
-                    ("ban".equals(type) ? "entbannt" : "entmutet") + " von " + by);
+                    ("ban".equals(type) ? "unbanned" : "unmuted") + " by " + by);
         }
         return n > 0;
     }

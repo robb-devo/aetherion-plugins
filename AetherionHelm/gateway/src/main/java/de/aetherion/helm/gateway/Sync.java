@@ -56,7 +56,7 @@ public final class Sync {
     /** The space for this session code; throws Fail when there is no code or it has the wrong shape. */
     public Space space(String code) {
         String c = normalize(code);
-        if (c == null) throw new Api.Fail(401, "Kein gültiger Code. Den Code zeigt die Bridge auf deinem PC (Seite Agent).");
+        if (c == null) throw new Api.Fail(401, "Not a valid code. The Bridge on your PC shows the code (page Agent).");
         synchronized (spaces) {
             return spaces.computeIfAbsent(c, k -> new Space(dir.resolve(k)));
         }
@@ -100,7 +100,7 @@ public final class Sync {
 
         public synchronized void putChats(String k, String json) {
             kind(k);
-            if (json.length() > MAX_BLOB) throw new Api.Fail(413, "Zu viele Chats auf einmal.");
+            if (json.length() > MAX_BLOB) throw new Api.Fail(413, "Too many chats at once.");
             JsonNode n = Json.read(json);
             if (n == null || !n.isArray()) throw new Api.Fail(400, "Erwarte eine Liste.");
             blobs.put(k, json);

@@ -29,9 +29,9 @@ export function PhoneLink({ compact }: { compact?: boolean }) {
     // the PC shows the truth too: a failing sync used to stay invisible here (only the phone turned red)
     const bad = st.state === "error";
     return (
-      <button type="button" className={cx("link-pill", bad && "linked red")} onClick={copy} title={bad ? `Abgleich klappt gerade nicht: ${st.error || "Fehler"}` : "Diesen Code einmal am Handy eintippen. Dann sind die Chats gleich und das Handy steuert den Agent hier."}>
+      <button type="button" className={cx("link-pill", bad && "linked red")} onClick={copy} title={bad ? `Sync is not working right now: ${st.error || "Error"}` : "Type this code into your phone once. Then the chats are the same everywhere and the phone steers the Agent here."}>
         {bad ? <i className="dot red" /> : <Smartphone />}
-        <span className="link-label">Handy-Code</span>
+        <span className="link-label">Phone code</span>
         <b className="mono">{code}</b>
         {copied ? <Check className="green" /> : <Copy />}
       </button>
@@ -39,13 +39,13 @@ export function PhoneLink({ compact }: { compact?: boolean }) {
   }
   if (code) {
     const tone = st.state === "error" ? "red" : st.state === "ok" && st.hostOnline === false ? "yellow" : st.state === "ok" ? "green" : "dim";
-    const say = st.state === "error" ? `Keine Verbindung: ${st.error || "Fehler"}` : st.hostOnline === false ? "Verbunden, dein PC ist gerade aus" : st.state === "ok" ? "Mit PC verbunden, Chats sind gleich" : "Verbinde…";
+    const say = st.state === "error" ? `No connection: ${st.error || "Error"}` : st.hostOnline === false ? "Connected, your PC is off right now" : st.state === "ok" ? "Linked to your PC, chats are the same" : "Connecting…";
     return (
       <span className={cx("link-pill linked", tone)} title={say}>
         <i className={cx("dot", tone)} />
-        <span className="link-label">{st.hostOnline === false ? "PC aus" : st.state === "error" ? "Keine Verbindung" : "PC"}</span>
+        <span className="link-label">{st.hostOnline === false ? "PC off" : st.state === "error" ? "No connection" : "PC"}</span>
         <b className="mono">{code}</b>
-        <button type="button" onClick={() => setCode(null)} aria-label="Vom PC trennen" title="Vom PC trennen">
+        <button type="button" onClick={() => setCode(null)} aria-label="Unlink from PC" title="Unlink from PC">
           <X />
         </button>
       </span>
@@ -53,9 +53,9 @@ export function PhoneLink({ compact }: { compact?: boolean }) {
   }
   if (compact && !open)
     return (
-      <button type="button" className="link-pill" onClick={() => setOpen(true)} title="Einmal den Code vom PC eintippen, dann sind die Chats überall gleich.">
+      <button type="button" className="link-pill" onClick={() => setOpen(true)} title="Type the code from your PC once, then the chats are the same everywhere.">
         <Link2 />
-        <span>Mit PC verbinden</span>
+        <span>Link to PC</span>
       </button>
     );
   return <LinkForm compact={compact} onDone={() => setOpen(false)} />;
@@ -72,7 +72,7 @@ function LinkForm({ compact, onDone }: { compact?: boolean; onDone: () => void }
       await linkWithCode(input);
       onDone();
     } catch (e) {
-      setErr(e instanceof Error ? e.message : "Fehler");
+      setErr(e instanceof Error ? e.message : "Error");
     }
     setBusy(false);
   };
@@ -81,7 +81,7 @@ function LinkForm({ compact, onDone }: { compact?: boolean; onDone: () => void }
       <div className="link-form-row">
         <input
           className="input mono"
-          placeholder="Code vom PC"
+          placeholder="Code from PC"
           value={input}
           onChange={(e) => setInput(e.target.value.toUpperCase())}
           onKeyDown={(e) => e.key === "Enter" && input.trim() && go()}
@@ -91,14 +91,14 @@ function LinkForm({ compact, onDone }: { compact?: boolean; onDone: () => void }
           spellCheck={false}
           maxLength={11}
           autoFocus={compact}
-          aria-label="Code vom PC"
+          aria-label="Code from PC"
         />
         <Button variant="primary" onClick={go} busy={busy} disabled={busy || input.replace(/[\s-]/g, "").length < 8}>
-          Verbinden
+          Link
         </Button>
-        {compact && <Button onClick={onDone} icon={<X />} aria-label="Abbrechen" />}
+        {compact && <Button onClick={onDone} icon={<X />} aria-label="Cancel" />}
       </div>
-      <span className={err ? "link-hint bad" : "link-hint"}>{err || "Steht am PC in der Bridge, Seite Agent oben."}</span>
+      <span className={err ? "link-hint bad" : "link-hint"}>{err || "It is shown on your PC in the Bridge, on the Agent page at the top."}</span>
     </div>
   );
 }

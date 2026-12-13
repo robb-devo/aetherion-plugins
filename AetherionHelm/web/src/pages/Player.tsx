@@ -244,7 +244,7 @@ function Record({ data, reload }: { data: PlayerDetail; reload: () => void }) {
                     <div className="small" style={{ marginTop: 2 }}>{p.reason || <span className="faint">{t("no reason given")}</span>}</div>
                     <div className="sub">
                       {stamp(p.created)} {t("· by")}{" "}{p.byUser}
-                      {p.expires ? t(" · until {d}", { d: stamp(p.expires) }) : p.type === "ban" || p.type === "mute" ? " · dauerhaft" : ""}
+                      {p.expires ? t(" · until {d}", { d: stamp(p.expires) }) : p.type === "ban" || p.type === "mute" ? t(" · permanent") : ""}
                     </div>
                   </div>
                 </div>

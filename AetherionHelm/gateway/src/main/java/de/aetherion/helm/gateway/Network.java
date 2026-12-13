@@ -113,7 +113,7 @@ public final class Network {
         s.agent = c;
         if (old != null && old != c) old.close();
         if ("start".equals(s.powerOp) || "restart".equals(s.powerOp)) {
-            h.events.add("server", c.server, null, null, s.def.name() + " ist wieder online");
+            h.events.add("server", c.server, null, null, s.def.name() + " is back online");
             s.powerOp = null;
         }
         h.mod.pushTo(c);

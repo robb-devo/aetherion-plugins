@@ -1,4 +1,4 @@
-// UI language. German is the default (the Lullvane pages are German only), English is a choice in the settings; German comes from the dictionaries in src/i18n/de, keyed by the English text.
+// UI language. English is the default and the main language everywhere; German is an optional switch in the settings and comes from the dictionaries in src/i18n/de, keyed by the English text.
 // Switching language reloads the app, so t() can stay a plain function and formatters are built once per load.
 import { de } from "../i18n/de";
 
@@ -12,7 +12,7 @@ function read(): Lang {
   } catch {
     // storage blocked
   }
-  return "de";
+  return "en";
 }
 
 export const lang: Lang = read();

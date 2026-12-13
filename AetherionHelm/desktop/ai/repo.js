@@ -118,7 +118,7 @@ async function build(root) {
 }
 
 async function ensureIndex(root) {
-  if (!fs.existsSync(root)) throw new Error("Lull hat noch keine Kopie des Repos. In der Bridge: Lokal → Training → Repo holen.");
+  if (!fs.existsSync(root)) throw new Error("Lull has no copy of the repo yet. In the Bridge: Local → Training → Get repo.");
   if (index && index.root === root) return index;
   if (!building) building = build(root).then((i) => ((index = i), (building = null), i));
   return building;
