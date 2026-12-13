@@ -1,4 +1,4 @@
-﻿Lullvane Mod Update 1.1.0
+﻿Lullvane Mod Update 1.2.0
 =========================
 
 So geht's (dauert zehn Sekunden):
@@ -14,8 +14,12 @@ die Server-Liste bleiben, wie sie sind. Du musst nichts neu installieren.
 
 Von Hand, falls du der Update.bat nicht traust:
 In der Modrinth App das Lullvane-Profil anklicken, oben auf das Ordner-Symbol,
-dort in den Ordner "mods". Die alte Datei "lullvane-client-1.0.0.jar" löschen
-und "lullvane-client-1.1.0.jar" aus dieser ZIP hineinlegen.
+dort in den Ordner "mods". Die alte Datei "lullvane-client-1.1.0.jar" löschen
+und "lullvane-client-1.2.0.jar" aus dieser ZIP hineinlegen.
+
+Neu in 1.2.0:
+- Im Journal leuchtet das Lesezeichen auf, über dem die Maus steht, und das ganze
+  farbige Lesezeichen samt Namen ist klickbar (ohne Mod nur der Teil über dem Slot).
 
 Neu in 1.1.0:
 - Der Bildschirm beim Verbinden und der Bildschirm nach einem Verbindungsabbruch

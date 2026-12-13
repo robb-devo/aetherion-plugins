@@ -12,7 +12,8 @@ import org.slf4j.LoggerFactory;
  * The Lullvane client: the network's own main menu (hub panorama, "Join Lullvane" with the live player count), loading
  * screen, connecting screens and a quick settings screen for graphics, shaders and display. Client only; it changes
  * nothing about how the game plays. The one thing it tells a server is which keys the player uses ({@link LvKeys}), so
- * the server's hints name the right key.
+ * the server's hints name the right key. A server may mark hot spots on a menu it opens ({@link LvHotspots}): the
+ * Journal's bookmarks then answer the mouse over their whole length and glow under it.
  */
 public final class LullvaneClient implements ClientModInitializer {
     public static final String MOD_ID = "lullvane";
@@ -30,6 +31,7 @@ public final class LullvaneClient implements ClientModInitializer {
             LvPanorama.preload();
         }
         LvKeys.register();
+        LvHotspots.register();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             LvServer.tick();
             LvKeys.tick(mc);
