@@ -46,6 +46,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * mäßig"): within {@code wardrobe.near} blocks its pose is sent every other tick, out to {@code wardrobe.far}
  * every fourth, and beyond that not at all (it still walks with its mob and keeps its last pose). Its parts are
  * seen to {@code wardrobe.view-range} times 64 blocks. {@link #stats} is the staff's view of what that costs.
+ * Since 2026-12-13 near is 32 and far 48 (was 24 and 40): at every fourth tick the legs swung choppy, and between
+ * 40 blocks and the 48 a part is seen to, bodies slid along with a frozen pose.
  */
 public final class Wardrobe implements Listener {
 
@@ -71,8 +73,8 @@ public final class Wardrobe implements Listener {
     private static final double REACH = 3.2;
     private static volatile Plugin owner;
     private static volatile float viewRange = 0.75f;
-    private static volatile double nearSq = 24.0 * 24.0;
-    private static volatile double farSq = 40.0 * 40.0;
+    private static volatile double nearSq = 32.0 * 32.0;
+    private static volatile double farSq = 48.0 * 48.0;
 
     /* the staff's numbers: what one tick of the wardrobe costs, eased, and its peak over the last five seconds */
     private static volatile double averageMicros;
@@ -93,8 +95,8 @@ public final class Wardrobe implements Listener {
         owner = plugin;
         WORN.clear();
         viewRange = (float) Math.max(0.2, plugin.getConfig().getDouble("wardrobe.view-range", 0.75));
-        double nearBlocks = Math.max(4.0, plugin.getConfig().getDouble("wardrobe.near", 24.0));
-        double farBlocks = Math.max(nearBlocks, plugin.getConfig().getDouble("wardrobe.far", 40.0));
+        double nearBlocks = Math.max(4.0, plugin.getConfig().getDouble("wardrobe.near", 32.0));
+        double farBlocks = Math.max(nearBlocks, plugin.getConfig().getDouble("wardrobe.far", 48.0));
         nearSq = nearBlocks * nearBlocks;
         farSq = farBlocks * farBlocks;
         Bukkit.getPluginManager().registerEvents(new Wardrobe(), plugin);
