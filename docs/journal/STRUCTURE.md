@@ -25,7 +25,12 @@ trees are not touched.
 bookmark's tooltip is a vanilla item tooltip: the client puts it right of the cursor, over the open page, and the
 server cannot move it (and gets no hover). So each bookmark's name is written in our own font left of its tail, outside
 the sheet (`JournalPage.HOME_LABEL_*`, gold for the open chapter, cream, dim for the one not written yet), and the
-tooltip is only "Click to open". Works without any client mod. Row 0 (Today) needed its own font `jrn_y22`.
+bookmarks carry no tooltip at all (2026-12-13, Robb's follow-up: the names are on the left now). Works without any
+client mod. Row 0 (Today) needed its own font `jrn_y22`. Limits of a server-only Journal: a click only reaches a real
+slot (the bookmark's slot in column 0, GUI x 7..25); the tail and the name left of the window get no click (the
+client sends an "outside" click without a position). No hover glow either: the server sees no hover, and vanilla's
+slot highlight is drawn before the title, so the page art covers it (docs/skilltree/HANDOFF.md). Both would need
+the client mod.
 
 **The home is one main page (2026-12-12, Robb: "home as one main page with the bookmarks at the far left").** One
 sheet over the whole window (the chest's six rows, the inventory's three and the hotbar; `InventoryVeil` hides the

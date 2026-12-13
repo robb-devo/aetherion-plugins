@@ -588,38 +588,21 @@ public final class JournalMenu {
     }
 
     private void ribbons(Read read, Chapter active, Map<Chapter, Look> ribbons, ItemStack[] slots, Holder holder) {
+        // No tooltip on a bookmark at all (2026-12-13, Robb: the names stand on the left now, JournalPage.home): the
+        // client would put the tooltip right of the cursor, over the open page. A click still turns there; the
+        // chapter not written yet says why on its click (locked).
         for (Map.Entry<Chapter, Look> ribbon : ribbons.entrySet()) {
             Chapter chapter = ribbon.getKey();
             int slot = JournalPage.tabSlot(chapter);
             if (slot < 0) {
                 continue;
             }
-            List<String> lore = new ArrayList<>();
-            String title;
-            switch (ribbon.getValue()) {
-                case ACTIVE -> title = "§6" + name(chapter) + " §8· this page";
-                case NEW -> title = "§6" + name(chapter) + (read.isNew(chapter) ? " §c✦ new" : " §d✦ glowing");
-                case NEXT -> title = "§8" + name(chapter) + " · not written yet";
-                default -> title = "§6" + name(chapter);
-            }
+            slots[slot] = GuiIcons.spacer();
             if (ribbon.getValue() == Look.NEXT) {
                 Tile tile = read.next == null ? null : Tile.bySlot(read.next.slot());
-                lore.add("§7The next chapter to open.");
-                if (tile != null) {
-                    lore.add("");
-                    lore.addAll(wrap(read.hint(tile), "§7"));
-                }
-                slots[slot] = carrier(title, lore);
                 holder.actions.put(slot, () -> locked(read.player, tile == null ? null : read.hint(tile)));
                 continue;
             }
-            // Short on purpose: the client puts an item tooltip right of the cursor, over the open page, and the
-            // server cannot move it. The chapter's name stands left of its bookmark (JournalPage.home); the tooltip
-            // only says what a click does (2026-12-13, Robb).
-            if (ribbon.getValue() != Look.ACTIVE) {
-                lore.add("§eClick to open");
-            }
-            slots[slot] = carrier(title, lore);
             if (chapter != active) {
                 holder.actions.put(slot, () -> turn(read.player, chapter));
             }
