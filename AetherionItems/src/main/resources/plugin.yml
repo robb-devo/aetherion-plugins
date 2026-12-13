@@ -158,14 +158,8 @@ commands:
       - craftingtable
       - aethercraft
 
-  bloodstonearena:
-    description: Teleport to the Hollow Sun / Bloodstone arena
-    aliases:
-      - bloodstone
-      - hollowsunarena
-      - hsarena
   ashenvoid:
-    description: Teleport to the Ashen Void preview arena (End remap of Bloodstone)
+    description: Teleport to the Ashen Void arena (the finale world on mmo-c)
     aliases:
       - ashen_void
       - endarena

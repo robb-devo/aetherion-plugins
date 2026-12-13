@@ -108,9 +108,7 @@ final class DevBossPages {
             new Boss("ashen_chainwarden", "§7The Chainwarden", Material.CHAIN, "mmo-d",
                     "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null),
             new Boss("cinder_herald", "§6Cinder Herald", Material.BLAZE_POWDER, "mmo-d",
-                    "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null),
-            new Boss("the_hush", "§8The Hush", Material.ECHO_SHARD, "any",
-                    "Staff only, no place in any world (/hush)", null, null, List.of("vesper_bell"), null, null, null)
+                    "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null)
     );
 
     private final DevMenu menu;

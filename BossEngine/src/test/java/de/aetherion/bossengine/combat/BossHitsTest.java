@@ -30,7 +30,7 @@ class BossHitsTest {
                 "world_eater_unbroken", "world_eater", "dungeon_aetherion"}) {
             assertTrue(BossDamage.of(id) > 0, "Exile boss " + id);
         }
-        assertEquals(0.0, BossDamage.of("the_hush"), "bosses without a number keep the old rule");
+        assertEquals(0.0, BossDamage.of("no_such_boss"), "bosses without a number keep the old rule");
         assertEquals(0.0, BossDamage.of(null));
     }
 

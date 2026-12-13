@@ -127,15 +127,7 @@ public final class CodexCatalog {
         legacyBoss("boss:hollow_lurker", "Hollow Lurker", Material.ENDER_EYE);
         legacyBoss("boss:pathwarden", "Pathwarden", Material.NETHERITE_SWORD);
         legacyBoss("boss:bridge_troll", "Bridge Troll", Material.IRON_AXE);
-        legacyBoss("boss:squidward", "Squidward", Material.INK_SAC);
         legacyBoss("boss:skuldugery", "Skuldugery", Material.BOW);
-        legacyBoss("boss:aetherion", "Aetherion", Material.NETHER_STAR);
-        legacyBoss("boss:aether_colossus", "Aether Colossus", Material.END_CRYSTAL);
-        legacyBoss("boss:sir_balthazar", "Sir Balthazar", Material.TOTEM_OF_UNDYING);
-        legacyBoss("boss:lobby_cleaner", "The Lobby Cleaner", Material.HOPPER);
-        legacyBoss("boss:sparky", "Sparky", Material.MAGMA_CREAM);
-        legacyBoss("boss:baron_von_wurm", "Baron von Wurm", Material.STONE);
-        legacyBoss("boss:insolvent_wither", "The Insolvent Wither", Material.NETHER_STAR);
 
         String dungeon = "Dungeon floors. Queue at the gate and bring friends.";
         mob("dungeon:dungeon_zombie", "Dungeon Walker", Material.ZOMBIE_HEAD, MOB_DUNGEON, C, dungeon);
@@ -628,16 +620,9 @@ public final class CodexCatalog {
         return null;
     }
 
-    /**
-     * Bosses players cannot reach stay out of the Codex: The Hush is staff-only while it stays hidden (Beta E5,
-     * work list A-19). Take an id out here once its door opens for players.
-     */
-    private static final java.util.Set<String> UNREACHABLE_BOSSES = java.util.Set.of("the_hush");
-
-    /** BossEngine test rigs and unreachable bosses never show up in the Bestiary. */
+    /** BossEngine test rigs never show up in the Bestiary. */
     public static boolean hiddenBoss(String templateId) {
-        return templateId == null || templateId.startsWith("test_") || templateId.startsWith("dev_")
-                || UNREACHABLE_BOSSES.contains(templateId);
+        return templateId == null || templateId.startsWith("test_") || templateId.startsWith("dev_");
     }
 
     private static Material fallbackIcon(String id, Material live) {

@@ -77,7 +77,7 @@ spawns:
 
   eldervale:
     display-name: "Mining Eldervale"
-    description: "Quarries, shafts, the Deep Forge. Past the slime jump pad. Unlocks with the pad / stamp."
+    description: "Quarries, shafts and Brann's forge. Past the slime jump pad. Unlocks with the pad / stamp."
     icon: DEEPSLATE_DIAMOND_ORE
     slot: 20
     unlocked-by-default: false

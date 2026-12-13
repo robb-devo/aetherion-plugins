@@ -136,9 +136,7 @@ public final class DevBridges {
                  "craftsman", "blacksmith", "collector", "fisher", "fisherman",
                  "merchant", "lark", "vex", "booster_tutor", "rite_keeper", "ledger", "rook",
                  "bar_whisper", "vince" -> NpcBucket.STARTER;
-            case "miner", "chicken_keeper", "tollkeeper", "dockhand", "ash_scout",
-                 "colossus_scholar", "veil_priest", "patch_intern", "void_janitor",
-                 "fuse", "claims_adjuster", "repo_agent", "arena_proctor" -> NpcBucket.BOSS;
+            case "miner", "chicken_keeper", "tollkeeper", "dockhand", "ash_scout", "arena_proctor" -> NpcBucket.BOSS;
             case "foreman", "surveyor", "ore_ledger", "eldervale_welcome", "eldervale_upgrade",
                  "farm_isle_guide", "forage_pad_guide", "canopy_clerk", "isle_clerk", "dungeon_gate",
                  "miss_canopy", "field_warden", "root_cellar", "farm_market" -> NpcBucket.WORLD;
@@ -238,8 +236,7 @@ public final class DevBridges {
             "borderlands",
             "colosseum",
             "eldervale",
-            "fishing",
-            "bloodstone"
+            "fishing"
     );
 
     static List<NamedItem> spawnMarkers() {
@@ -303,13 +300,6 @@ public final class DevBridges {
             case "tollkeeper" -> "Bridge Troll";
             case "dockhand" -> "Squidward";
             case "ash_scout" -> "Skuldugery";
-            case "colossus_scholar" -> "Aether Colossus";
-            case "veil_priest" -> "Aetherion";
-            case "patch_intern" -> "Sir Balthazar";
-            case "void_janitor" -> "The Lobby Cleaner";
-            case "fuse" -> "Sparky";
-            case "claims_adjuster" -> "Baron von Wurm";
-            case "repo_agent" -> "The Insolvent Wither";
             default -> null;
         };
     }
@@ -327,7 +317,6 @@ public final class DevBridges {
             case "eldervale" -> "Mining island · slime jump";
             case "farm_isle" -> "Shared fields · Millstone pantry";
             case "fishing" -> "Fishing Isle · north pad";
-            case "bloodstone" -> "Hollow Sun arena";
             default -> null;
         };
         if (extra == null) {

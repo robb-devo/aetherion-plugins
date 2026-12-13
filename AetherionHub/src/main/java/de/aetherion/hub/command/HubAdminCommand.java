@@ -28,7 +28,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
 
     private static final List<String> SUBS = List.of(
             "set", "list", "unlock", "lock", "name", "icon", "slot", "default", "give",
-            "softlight", "shabbymine", "reload", "reloadpads"
+            "softlight", "reload", "reloadpads"
     );
 
     private final AetherionHub plugin;
@@ -64,7 +64,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
             case "default" -> defaultUnlock(sender, args);
             case "give" -> give(sender, args);
             case "softlight" -> softlight(sender, args);
-            case "shabbymine" -> shabbymine(sender);
             case "reload" -> {
                 hub.reload();
                 if (plugin.getLaunchPads() != null) {
@@ -242,16 +241,12 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
     }
 
     /**
-     * /hubadmin softlight [radius|mines] [minLight] [step]
+     * /hubadmin softlight [radius] [minLight] [step]
      * Default: radius 450, place where light ≤ 7, grid every 5 blocks.
      */
     private void softlight(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage("§cRun in-game from the hub (centers on you).");
-            return;
-        }
-        if (args.length >= 2 && args[1].equalsIgnoreCase("mines")) {
-            shabbymine(sender);
             return;
         }
         int radius = 450;
@@ -261,7 +256,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
             try {
                 radius = Integer.parseInt(args[1]);
             } catch (NumberFormatException e) {
-                sender.sendMessage("§cUsage: /hubadmin softlight [radius|mines] [minLight] [step]");
+                sender.sendMessage("§cUsage: /hubadmin softlight [radius] [minLight] [step]");
                 return;
             }
         }
@@ -269,7 +264,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
             try {
                 minLight = Integer.parseInt(args[2]);
             } catch (NumberFormatException e) {
-                sender.sendMessage("§cUsage: /hubadmin softlight [radius|mines] [minLight] [step]");
+                sender.sendMessage("§cUsage: /hubadmin softlight [radius] [minLight] [step]");
                 return;
             }
         }
@@ -277,7 +272,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
             try {
                 step = Integer.parseInt(args[3]);
             } catch (NumberFormatException e) {
-                sender.sendMessage("§cUsage: /hubadmin softlight [radius|mines] [minLight] [step]");
+                sender.sendMessage("§cUsage: /hubadmin softlight [radius] [minLight] [step]");
                 return;
             }
         }
@@ -294,16 +289,6 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         );
     }
 
-    private void shabbymine(CommandSender sender) {
-        try {
-            Class.forName("de.aetherion.items.world.ShabbyMinePrep")
-                    .getMethod("run", CommandSender.class)
-                    .invoke(null, sender);
-        } catch (ReflectiveOperationException | NoClassDefFoundError e) {
-            sender.sendMessage("§cShabby Mine prep needs AetherionItems loaded.");
-        }
-    }
-
     private void help(CommandSender sender) {
         sender.sendMessage("§6AetherionHub admin");
         sender.sendMessage("§7/hubadmin set <id> §8- save your location as a spawn");
@@ -315,8 +300,7 @@ public final class HubAdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage("§7/hubadmin slot <id> <0-26>");
         sender.sendMessage("§7/hubadmin default <id> true|false");
         sender.sendMessage("§7/hubadmin give [player] [spawnId]");
-        sender.sendMessage("§7/hubadmin softlight [radius|mines] …");
-        sender.sendMessage("§7/hubadmin shabbymine §8- dense lights + sponge→ores in Shabby Mine");
+        sender.sendMessage("§7/hubadmin softlight [radius] …");
         sender.sendMessage("§7/hubadmin reload");
         sender.sendMessage("§7/hubadmin reloadpads §8- reload island jump pads");
     }

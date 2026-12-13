@@ -89,27 +89,6 @@ public final class LivingNpcProfile {
         put(p("ash_scout", "Ash Range", NamedTextColor.RED, "§c")
                 .hand(Material.BOW).leather(Color.fromRGB(90, 45, 35)).fullLeather()
                 .skinFile("rogue.png"));
-        put(p("colossus_scholar", "Stone Theory", NamedTextColor.WHITE, "§f")
-                .hand(Material.BOOK).leather(Color.fromRGB(200, 200, 210)).chest().boots()
-                .skinFile("scholar.png"));
-        put(p("veil_priest", "Veil Rites", NamedTextColor.DARK_PURPLE, "§5")
-                .hand(Material.ENDER_PEARL).leather(Color.fromRGB(40, 20, 55))
-                .fullLeather().slim().skinFile("mystic.png"));
-        put(p("patch_intern", "Ticket Desk", NamedTextColor.AQUA, "§b")
-                .hand(Material.WRITTEN_BOOK).leather(Color.fromRGB(80, 100, 120)).chest().boots()
-                .skinFile("worker.png"));
-        put(p("void_janitor", "Lost & Found", NamedTextColor.GRAY, "§7")
-                .hand(Material.BRUSH).leather(Color.fromRGB(90, 95, 100)).boots()
-                .skinFile("testskin.png"));
-        put(p("fuse", "Overtime", NamedTextColor.GOLD, "§6")
-                .hand(Material.FLINT_AND_STEEL).leather(Color.fromRGB(150, 70, 30)).chest().boots()
-                .skinFile("miner.png"));
-        put(p("claims_adjuster", "Denied Desk", NamedTextColor.YELLOW, "§e")
-                .hand(Material.IRON_PICKAXE).leather(Color.fromRGB(130, 110, 70)).chest().legs().boots()
-                .skinFile("scholar.png"));
-        put(p("repo_agent", "Collections", NamedTextColor.DARK_GRAY, "§8")
-                .hand(Material.BOOK).leather(Color.fromRGB(40, 40, 48)).fullLeather()
-                .skinFile("guard.png"));
 
         // Teaching cast
         put(p("vex", "Drill Sergeant", NamedTextColor.RED, "§c")

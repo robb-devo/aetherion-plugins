@@ -3,7 +3,7 @@ version: 1.0.0
 main: de.aetherion.pit.AetherionPit
 api-version: 1.21
 author: Aetherion
-description: Hub spawn safe-zone + Hypixel-Pit-lite combat outside the red line
+description: The hub (sky isle) - spawn, Sky Path, outfitter and the way into Lullvane
 depend:
   - AetherionCore
 softdepend: [WorldEdit, FastAsyncWorldEdit, FancyNpcs, PlaceholderAPI, DiscordSRV]
@@ -11,7 +11,7 @@ softdepend: [WorldEdit, FastAsyncWorldEdit, FancyNpcs, PlaceholderAPI, DiscordSR
 commands:
   pit:
     description: Pit help / spawn / shop / play
-    usage: /pit [spawn|enter|shop|play|stats|top|modpack|discord|setsafebox|placenpc]
+    usage: /pit [spawn|enter|shop|play|top|modpack|discord|setsafebox|placenpc]
   aetherion:
     description: Transfer to Lullvane (mmo-r)
     aliases: [play, mmor, lullvane]
@@ -21,7 +21,6 @@ commands:
     usage: /tutorial [replay]
   hub:
     description: Teleport to hub spawn (0, 64, 0)
-    aliases: [lobby, spawn]
     usage: /hub
   language:
     description: Language for the whole network / Sprache für das ganze Netzwerk

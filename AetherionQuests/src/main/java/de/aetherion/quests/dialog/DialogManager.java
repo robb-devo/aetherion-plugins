@@ -1663,62 +1663,6 @@ public class DialogManager implements Listener {
             };
         }
 
-        if (dialogId.equalsIgnoreCase("colossus_scholar_intro")) {
-            return new String[] {
-                    "It walks. That's the whole thesis.",
-                    "The Aether Colossus is not a metaphor. Sadly.",
-                    "Knock it over. I'll write you down as a primary source."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("veil_priest_intro")) {
-            return new String[] {
-                    "Aetherion is bored. That is a weather report.",
-                    "It asked for a challenger. You look... available.",
-                    "Win, and I'll pay you like you meant to survive. Lose, and it gets a story."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("patch_intern_intro")) {
-            return new String[] {
-                    "Welcome to Support. Your estimated wait time is Sir Balthazar.",
-                    "He froze the last three people who asked for a status update. Politely.",
-                    "Close the ticket. Permanently. I'll pay you in diamond blocks so you stop emailing."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("void_janitor_intro")) {
-            return new String[] {
-                    "The lobby is a crime scene. The crime is trash.",
-                    "The Lobby Cleaner vacuumed three interns and a rumor. Do not ask which was louder.",
-                    "Unplug it. Two compacted diamond blocks. I found them in Lost and Found. Obviously."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("fuse_intro")) {
-            return new String[] {
-                    "Sparky is employee of the month. Nobody voted. The clipboard melted.",
-                    "It clocks in as lightning and clocks out as a hole in the guild quarry.",
-                    "Turn it off. Two compacted diamond blocks. HR already signed. In soot."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("claims_adjuster_intro")) {
-            return new String[] {
-                    "Baron von Wurm ate a quarry. Then billed us for the chew marks.",
-                    "The form has a box for 'swallowed whole.' We checked. Twice.",
-                    "Kill the worm. Compacted diamond blocks. That's the settlement. Don't appeal."
-            };
-        }
-
-        if (dialogId.equalsIgnoreCase("repo_agent_intro")) {
-            return new String[] {
-                    "The Insolvent Wither declared bankruptcy. On other people's skulls.",
-                    "Collections sent me. I sent you. This is called delegation. Also cowardice.",
-                    "Foreclose the wither. Two compacted diamond blocks. If anyone asks, we never met."
-            };
-        }
-
         if (dialogId.equalsIgnoreCase("vex_intro")) {
             return new String[] {
                     "Sergeant Vex. Ten hostiles past the §cBorderlands§f gate, any kind.",
@@ -2357,34 +2301,6 @@ public class DialogManager implements Listener {
             case "ash_scout" -> new String[] {
                     "Ash filed. Arrows accounted for. Skuldugery's someone else's headache now.",
                     "Don't poke embers for fun. That's my job. Allegedly."
-            };
-            case "colossus_scholar" -> new String[] {
-                    "Walking mountain: noted. Thesis: overdue. You: free.",
-                    "If it stands up again, I was never here."
-            };
-            case "veil_priest" -> new String[] {
-                    "The veil holds. Your curiosity does not. Restrain it.",
-                    "Nyx keeps secrets. You keep walking."
-            };
-            case "patch_intern" -> new String[] {
-                    "Ticket closed. Sir Balthazar patched. Intern still unpaid.",
-                    "Please rate this interaction: one star, two sighs."
-            };
-            case "void_janitor" -> new String[] {
-                    "Lost and found is empty. Lobby is judgmental. Mop is holy.",
-                    "Don't track void on the tile. I just waxed existential dread."
-            };
-            case "fuse" -> new String[] {
-                    "Overtime logged. Sparky's quiet. My shift isn't.",
-                    "If something sparks, walk away. Dramatically."
-            };
-            case "claims_adjuster" -> new String[] {
-                    "Claim denied. Then un-denied. Bureaucracy is an extreme sport.",
-                    "Wormsworth stamps. You leave. Beautiful system."
-            };
-            case "repo_agent" -> new String[] {
-                    "Check bounced. Then bounced back. Audit's done smirking.",
-                    "Bring fewer IOUs next time. Bring more dignity."
             };
             case "vex" -> new String[] {
                     "Lesson steel: passed. Form: questionable. Acceptable.",
