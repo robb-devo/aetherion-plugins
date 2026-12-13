@@ -58,7 +58,7 @@ public final class JournalBook {
 
     /**
      * A line: {@code icon} in column 0 or 5 of {@code row} 0..4 and {@code text} beside it (two short lines from row
-     * 1 on, see {@link JournalPage#fits}). Returns the line's slots, the icon's first: bind the click to all of them.
+     * 1 on). Returns the line's slots, the icon's first: bind the click to all of them.
      */
     public int[] line(int row, boolean right, ItemStack icon, String text, JournalPage.Ink ink) {
         if (row < 0 || row >= ROWS || icon == null) {
@@ -117,16 +117,6 @@ public final class JournalBook {
         return slot;
     }
 
-    /** An item in a pocket (a list page's entries). Returns the slot. */
-    public int pocket(int slot, ItemStack icon) {
-        if (slot < 0 || slot >= SIZE || icon == null) {
-            return -1;
-        }
-        items[slot] = icon;
-        marks.put(slot, ChromePage.Mark.POCKET);
-        return slot;
-    }
-
     /** Back on the folded corner: {@code above} is the page it leads to, in the player's language ("Atlas"). */
     public int back(boolean german, String above) {
         ItemStack item = new ItemStack(Material.ARROW);
@@ -139,18 +129,6 @@ public final class JournalBook {
         items[BACK_SLOT] = ChromePage.icon(item, ChromePage.BACK);
         marks.put(BACK_SLOT, ChromePage.Mark.BUTTON);
         return BACK_SLOT;
-    }
-
-    /** Gold under the slot that is chosen. */
-    public JournalBook pick(int slot) {
-        picked.add(slot);
-        return this;
-    }
-
-    /** The call ring round the slot to click now (the step that is due). */
-    public JournalBook call(int slot) {
-        calls.add(slot);
-        return this;
     }
 
     /** The page's place among its neighbours (a page number): a higher one glides in from the right. */

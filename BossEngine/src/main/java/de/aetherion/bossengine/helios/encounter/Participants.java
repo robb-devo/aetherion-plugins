@@ -57,18 +57,6 @@ public final class Participants {
         public String name() {
             return name;
         }
-
-        public boolean echo() {
-            return echo;
-        }
-
-        public boolean gone() {
-            return gone;
-        }
-
-        public Vector3f lastGround() {
-            return lastGround;
-        }
     }
 
     public static NamespacedKey KEY_RETURN;
@@ -108,10 +96,6 @@ public final class Participants {
 
     public Collection<Member> all() {
         return members.values();
-    }
-
-    public List<UUID> ids() {
-        return new ArrayList<>(members.keySet());
     }
 
     /** Online members still in the fight (echoes included). */

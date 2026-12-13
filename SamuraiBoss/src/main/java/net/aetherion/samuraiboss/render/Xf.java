@@ -23,32 +23,11 @@ public final class Xf {
     public Xf() {
     }
 
-    public Xf(Vector3f t, Quaternionf q, float s) {
-        this.t.set(t);
-        this.q.set(q);
-        this.s = s;
-    }
-
-    public static Xf identity() {
-        return new Xf();
-    }
-
     public Xf set(Xf o) {
         t.set(o.t);
         q.set(o.q);
         s = o.s;
         return this;
-    }
-
-    public Xf identitySelf() {
-        t.zero();
-        q.identity();
-        s = 1f;
-        return this;
-    }
-
-    public Xf copy() {
-        return new Xf().set(this);
     }
 
     /**
@@ -67,12 +46,6 @@ public final class Xf {
     public Vector3f apply(Vector3f p, Vector3f dest) {
         q.transform(p, dest);
         return dest.mul(s).add(t);
-    }
-
-    /** Wendet nur Drehung + Skalierung an (für Richtungen/Größen). */
-    public Vector3f applyDir(Vector3f d, Vector3f dest) {
-        q.transform(d, dest);
-        return dest.mul(s);
     }
 
     @Override

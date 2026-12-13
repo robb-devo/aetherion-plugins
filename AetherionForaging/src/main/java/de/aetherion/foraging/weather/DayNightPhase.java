@@ -27,17 +27,6 @@ public enum DayNightPhase {
         return NIGHT;
     }
 
-    public static DayNightPhase parse(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return DAY;
-        }
-        try {
-            return DayNightPhase.valueOf(raw.trim().toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ignored) {
-            return DAY;
-        }
-    }
-
     public String configKey() {
         return name().toLowerCase(Locale.ROOT);
     }

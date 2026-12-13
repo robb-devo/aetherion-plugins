@@ -88,15 +88,6 @@ public final class GhostBlade extends BaseFx {
         return new Vector3f(pos);
     }
 
-    public Quaternionf rotation() {
-        return new Quaternionf(rot);
-    }
-
-    /** Spitze der Klinge (relativ). */
-    public Vector3f tip() {
-        return rot.transform(new Vector3f(0, 0, 1.2f * scale)).add(pos);
-    }
-
     /** Löst die Klinge in "dt" Ticks auf und beendet den Effekt. */
     public void dissolve(int dt) {
         if (dead) return;

@@ -36,10 +36,6 @@ public class BossDespawnEvent extends Event {
         return reason;
     }
 
-    public LeashAction getLeashAction() {
-        return leashAction;
-    }
-
     @Override
     public HandlerList getHandlers() {
         return HANDLERS;

@@ -30,10 +30,6 @@ public final class FarmingHoeProgress {
         return id != null && id.toLowerCase(Locale.ROOT).startsWith("farming_hoe");
     }
 
-    public static boolean hasProgress(ItemStack item) {
-        return isHoe(item) && (level(item) > 1 || xp(item) > 0);
-    }
-
     public static int maxLevel(ItemStack item) {
         return SkillToolCaps.maxLevel(itemId(item));
     }
@@ -148,16 +144,6 @@ public final class FarmingHoeProgress {
             String hoeName = meta.hasDisplayName() ? meta.getDisplayName() : "§aYour hoe";
             player.sendMessage(hoeName + " §aclocked in. §fHoe Lv. " + level + "§8/§7" + cap + "§a.");
         }
-    }
-
-    public static void refreshLore(ItemStack item) {
-        if (!isHoe(item) || !item.hasItemMeta()) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        int cap = maxLevel(item);
-        de.aetherion.items.item.LoreLocale.writeLore(meta, withProgress(de.aetherion.items.item.LoreLocale.canonicalLore(meta), level(item), xp(item), cap));
-        item.setItemMeta(meta);
     }
 
     private static List<String> withProgress(List<String> lore, int level, int xp, int maxLevel) {

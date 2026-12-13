@@ -23,10 +23,6 @@ public final class VoidChunkGenerator extends ChunkGenerator {
         this(0.5, 65.0, 0.5, 0f, 0f);
     }
 
-    public VoidChunkGenerator(double spawnX, double spawnY, double spawnZ) {
-        this(spawnX, spawnY, spawnZ, 0f, 0f);
-    }
-
     public VoidChunkGenerator(double spawnX, double spawnY, double spawnZ, float yaw, float pitch) {
         this.spawnX = spawnX;
         this.spawnY = spawnY;

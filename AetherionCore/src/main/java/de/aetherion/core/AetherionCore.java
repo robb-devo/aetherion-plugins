@@ -131,6 +131,7 @@ public final class AetherionCore extends JavaPlugin {
         tabFrame = de.aetherion.core.tab.TabFrame.install(this, link::serverName);
         // the Lullvane client says which keys the player uses, so hints name the right one (2026-12-09)
         de.aetherion.core.api.ClientKeys.install(this);
+        de.aetherion.core.api.ClientHotspots.install(this);
         islandLink = new IslandLink(this, router);
         if (ServerNames.isIslands(here)) {
             islandsHost = new IslandsHost(this, router);

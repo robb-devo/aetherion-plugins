@@ -66,13 +66,6 @@ public final class CharacterLedger {
         return here != null && read(id).getStringList("adopted").contains(here.toLowerCase(Locale.ROOT));
     }
 
-    public void markAdopted(UUID id, String here) {
-        if (here == null || here.isBlank()) {
-            return;
-        }
-        update(id, yaml -> addAdopted(yaml, here));
-    }
-
     private static void addAdopted(YamlConfiguration yaml, String here) {
         List<String> adopted = new ArrayList<>(yaml.getStringList("adopted"));
         String key = here.toLowerCase(Locale.ROOT);

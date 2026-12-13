@@ -38,9 +38,4 @@ public final class RoamRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.ROAM));
     }
-
-    @Override
-    public String description() {
-        return "Local hops on Origin slime pads with jump/look/swing. Mixed combat kit; plugin pad-hops; flees hostiles.";
-    }
 }

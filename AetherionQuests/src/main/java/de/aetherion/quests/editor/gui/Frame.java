@@ -28,11 +28,8 @@ final class Frame {
 
     static final int BACK = 45;
     static final int LEFT = 46;
-    static final int UNDO = 47;
     static final int CLOSE = 49;
     static final int RIGHT = 51;
-    static final int RIGHT_2 = 52;
-    static final int HELP = 53;
 
     enum Tab {
         OVERVIEW(1, "Overview"),

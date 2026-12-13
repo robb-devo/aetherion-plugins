@@ -223,17 +223,6 @@ public final class QuestProgressBridge {
         return player != null;
     }
 
-    /** Called when the Forager chop demo finishes (or cannot play). */
-    public static void unlockForagerChop(Player player) {
-        if (player == null) {
-            return;
-        }
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin != null && plugin.getPlayerQuestStorage() != null) {
-            plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), "forager_chop_unlocked");
-        }
-    }
-
     private static Quest find(QuestManager manager, String questId) {
         for (Quest candidate : manager.getQuests()) {
             if (candidate != null && questId.equalsIgnoreCase(candidate.getId())) {

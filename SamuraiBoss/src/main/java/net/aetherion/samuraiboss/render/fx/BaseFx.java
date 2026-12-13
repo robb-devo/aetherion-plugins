@@ -2,7 +2,6 @@ package net.aetherion.samuraiboss.render.fx;
 
 import net.aetherion.samuraiboss.render.DisplayFactory;
 import net.aetherion.samuraiboss.render.DisplayPool;
-import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
@@ -100,10 +99,6 @@ public abstract class BaseFx implements Fx {
         return stopped;
     }
 
-    public int age() {
-        return age;
-    }
-
     // ------------------------------------------------------------- Displays leihen
 
     protected BlockDisplay block(Location loc, BlockData data) {
@@ -127,10 +122,6 @@ public abstract class BaseFx implements Fx {
     /** Gibt ein einzelnes Display vorzeitig zurück. */
     protected void free(Display d) {
         if (d != null && owned.remove(d)) pool.release(d);
-    }
-
-    protected List<Display> owned() {
-        return owned;
     }
 
     // ------------------------------------------------------------- Zeitplan
@@ -159,19 +150,8 @@ public abstract class BaseFx implements Fx {
         at(when, d, this::free);
     }
 
-    protected void glowAt(int when, Display d, Color c) {
-        at(when, d, x -> {
-            x.setGlowColorOverride(c);
-            x.setGlowing(c != null);
-        });
-    }
-
     protected void blockAt(int when, BlockDisplay d, BlockData data) {
         if (d == null) return;
         at(when, d, x -> ((BlockDisplay) x).setBlock(data));
-    }
-
-    protected static void fullBright(Display d) {
-        if (d != null) d.setBrightness(new Display.Brightness(15, 15));
     }
 }

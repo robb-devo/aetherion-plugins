@@ -154,22 +154,6 @@ public class DialogManager implements Listener {
     }
 
     /**
-     * Dialog / chat first, short pause, then an action (menu open, etc.).
-     * Never fire dialog and GUI in the same tick.
-     */
-    public void afterDialog(Player player, long delayTicks, Runnable action) {
-        if (player == null || action == null) {
-            return;
-        }
-        long delay = Math.max(1L, delayTicks);
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (player.isOnline()) {
-                action.run();
-            }
-        }, delay);
-    }
-
-    /**
      * Follow-up once whatever was just said has typed out and been read (speech clock; with paged talk, once the
      * player has clicked through the bubble).
      */
@@ -222,10 +206,6 @@ public class DialogManager implements Listener {
         if (quest != null) {
             declineQuest(player, quest);
         }
-    }
-
-    public boolean hasPendingChoice(Player player) {
-        return player != null && pendingQuestChoices.containsKey(player.getUniqueId());
     }
 
     /** Re-print Accept/Decline without replaying speech. */
@@ -518,14 +498,6 @@ public class DialogManager implements Listener {
         return new String[] {lines[0], task};
     }
 
-    private void playDialog(
-            Player player,
-            QuestNPC npc,
-            String[] lines
-    ) {
-        playDialog(player, npc, lines, true);
-    }
-
 
     private void playDialog(
             Player player,
@@ -652,14 +624,6 @@ public class DialogManager implements Listener {
             // Last line: the offer / topics land as it finishes typing; otherwise the full beat.
             schedule(index >= lines.length ? DialogPace.untilReplies(player) : DialogPace.beat(line));
         }
-    }
-
-    private static String formatNpcLine(QuestNPC npc, String line) {
-        LivingNpcProfile profile = LivingNpcProfile.of(npc.getId());
-        if (profile != null) {
-            return profile.formatChatLine(npc.getName(), line);
-        }
-        return "§6" + npc.getName() + " §8» §f" + line;
     }
 
     private static void playLivingChatCue(Player player, QuestNPC npc) {
@@ -1484,29 +1448,6 @@ public class DialogManager implements Listener {
      * NPC QUEST LADEN
      * =========================================================
      */
-
-    private Quest getNPCQuest(
-            QuestNPC npc
-    ) {
-
-
-        String questId =
-                npc.getQuestId();
-
-
-        if (questId == null
-                || questId.isEmpty()) {
-
-            return null;
-
-        }
-
-
-        return findQuest(
-                questId
-        );
-
-    }
 
 
 

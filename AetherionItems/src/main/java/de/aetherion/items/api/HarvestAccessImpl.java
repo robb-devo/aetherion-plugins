@@ -3,8 +3,6 @@ package de.aetherion.items.api;
 import de.aetherion.core.api.HarvestAccess;
 import de.aetherion.items.listener.HarvestListener;
 
-import org.bukkit.Material;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**
@@ -21,20 +19,6 @@ public final class HarvestAccessImpl implements HarvestAccess {
     @Override
     public double fortuneOf(Player player) {
         return harvest == null ? 0.0d : harvest.fortuneOf(player);
-    }
-
-    @Override
-    public void payWood(Player player, Material material) {
-        if (harvest != null) {
-            harvest.payWood(player, material);
-        }
-    }
-
-    @Override
-    public void vacuumHarvest(Player player, Block block) {
-        if (harvest != null) {
-            harvest.vacuumHarvest(player, block);
-        }
     }
 
     @Override

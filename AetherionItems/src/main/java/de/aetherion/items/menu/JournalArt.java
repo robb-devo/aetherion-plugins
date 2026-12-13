@@ -72,15 +72,6 @@ public final class JournalArt {
                 journal);
     }
 
-    /**
-     * Server ticks after a page turn was sent at which the icons of the page the sheet leaves, then of the page it
-     * lands on, change ({@code forward}: a ribbon further right).
-     */
-    public static int[] stageTicks(boolean forward) {
-        JsonArray ticks = ART.getAsJsonObject("stage_ticks").getAsJsonArray(forward ? "forward" : "backward");
-        return new int[] {ticks.get(0).getAsInt(), ticks.get(1).getAsInt()};
-    }
-
     /** The reader's words for a sub-page's plate and way ({@link PageMotion#reader}). */
     public static String german(String word) {
         return JournalDe.crumb(word);

@@ -21,7 +21,6 @@ import de.aetherion.quests.npc.QuestNpcAppearance;
 import de.aetherion.quests.service.QuestNPCSpawnService;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,7 +30,6 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
-import org.bukkit.inventory.ItemStack;
 
 
 import java.util.HashMap;
@@ -630,20 +628,6 @@ public class NpcListener implements Listener {
     }
 
 
-    private static org.bukkit.Location resolveNpcLocation(QuestNPC npc) {
-        if (npc.getEntityId() != null) {
-            org.bukkit.entity.Entity entity = org.bukkit.Bukkit.getEntity(npc.getEntityId());
-            if (entity != null) {
-                return entity.getLocation();
-            }
-        }
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin != null && plugin.getNpcDataStorage() != null) {
-            return plugin.getNpcDataStorage().getSavedLocation(npc.getId());
-        }
-        return null;
-    }
-
 
     /*
      * =========================================================
@@ -694,31 +678,6 @@ public class NpcListener implements Listener {
 
     }
 
-
-    private void handoffTackleDockPass(Player player, QuestNPC npc) {
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin == null) {
-            return;
-        }
-
-        if (de.aetherion.quests.item.DockShopPass.count(player, plugin) >= 1) {
-            npcSay(player, npc,
-                    de.aetherion.quests.lang.LangPack.say(player, "fisher.pass_have", "You already have the pass. Give it to the Fishmonger — one slip only."));
-            return;
-        }
-
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.pass_give", "Fishmonger sent you. Here's one dock pass."));
-        player.getInventory().addItem(de.aetherion.quests.item.DockShopPass.create(plugin));
-        questManager.syncDeliverProgress(player);
-
-        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) {
-                return;
-            }
-            npcSay(player, npc,
-                    de.aetherion.quests.lang.LangPack.say(player, "fisher.pass_next", "Hand him the paper. Buy a rod there if you need one, then come back for the reel lesson."));
-        }, 45L);
-    }
 
 
     private void handleVinceVisit(Player player, QuestNPC npc) {
@@ -1078,24 +1037,6 @@ public class NpcListener implements Listener {
     }
 
 
-    private static boolean isSurveyorDeskReady(Player player) {
-        try {
-            Object unlocks = Class.forName("de.aetherion.items.AetherionItems")
-                    .getMethod("getInstance").invoke(null);
-            if (unlocks == null) {
-                return false;
-            }
-            Object service = unlocks.getClass().getMethod("blueprintUnlocks").invoke(unlocks);
-            if (service == null) {
-                return false;
-            }
-            Object ready = service.getClass().getMethod("isDeskReady", Player.class).invoke(service, player);
-            return ready instanceof Boolean && (Boolean) ready;
-        } catch (ReflectiveOperationException | NoClassDefFoundError ignored) {
-            return false;
-        }
-    }
-
 
     private static boolean markSurveyorDeskReady(Player player) {
         try {
@@ -1201,13 +1142,6 @@ public class NpcListener implements Listener {
     }
 
 
-    private static void blinkHomesteadMarker(Player player) {
-        de.aetherion.core.api.HubAccess hub = de.aetherion.core.api.AetherServices.hub();
-        if (hub != null) {
-            hub.blinkUnlockItem(player, 10);
-        }
-    }
-
 
     /** Shift done after orientation: the mining road goes on to the Surveyor's first blueprint, then the pad. */
     /** First shift after orientation: the pay is iron, and the Craftsman turns it into a pick that mines iron. */
@@ -1219,16 +1153,6 @@ public class NpcListener implements Listener {
                 "Then the bars make your Mining Pickaxe 2, and a booster goes into it. Kitted like that, the ore trolls come out for you."));
         // the thread's own arrow takes over (the horse first if it is still open, then the Mining Pickaxe 2)
         de.aetherion.quests.ui.QuestHint.clearPending(player);
-    }
-
-    private void briefSurveyorNext(Player player, QuestNPC npc) {
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.shift_done_surveyor",
-                "Good shift, {player}. Deeper in sits the §bSurveyor§f."));
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "foreman.troll_pages",
-                "Ore trolls drop his pages. Your first blueprint tool opens the §6Mining pad§f."));
-        de.aetherion.quests.ui.QuestHint.clearPending(player);
-        de.aetherion.quests.ui.QuestHint.show(player, "surveyor",
-                de.aetherion.quests.lang.LangPack.ui(player, "hint_label.surveyor", "Surveyor · blueprints"));
     }
 
     private void escortToCapital(Player player, QuestNPC npc) {
@@ -2291,44 +2215,6 @@ public class NpcListener implements Listener {
      * =========================================================
      */
 
-    private int countItems(
-            Player player,
-            Material material
-    ) {
-
-
-        int amount =
-                0;
-
-
-        for (ItemStack item :
-                player.getInventory().getContents()) {
-
-
-            if (item == null) {
-
-                continue;
-
-            }
-
-
-            if (item.getType() != material) {
-
-                continue;
-
-            }
-
-
-            amount +=
-                    item.getAmount();
-
-        }
-
-
-        return amount;
-
-    }
-
 
 
     /*
@@ -2337,86 +2223,6 @@ public class NpcListener implements Listener {
      * =========================================================
      */
 
-    private void removeItems(
-            Player player,
-            Material material,
-            int amount
-    ) {
-
-
-        int remaining =
-                amount;
-
-
-        ItemStack[] contents =
-                player.getInventory().getContents();
-
-
-        for (int slot = 0;
-             slot < contents.length;
-             slot++) {
-
-
-            if (remaining <= 0) {
-
-                break;
-
-            }
-
-
-            ItemStack item =
-                    contents[slot];
-
-
-            if (item == null) {
-
-                continue;
-
-            }
-
-
-            if (item.getType() != material) {
-
-                continue;
-
-            }
-
-
-            int remove =
-                    Math.min(
-                            item.getAmount(),
-                            remaining
-                    );
-
-
-            int newAmount =
-                    item.getAmount()
-                            - remove;
-
-
-            if (newAmount <= 0) {
-
-                player.getInventory().setItem(
-                        slot,
-                        null
-                );
-
-            } else {
-
-                item.setAmount(
-                        newAmount
-                );
-
-            }
-
-
-            remaining -=
-                    remove;
-
-        }
-
-    }
-
 
 
     /*
@@ -2424,31 +2230,6 @@ public class NpcListener implements Listener {
      * SERVICE QUEST STARTEN
      * =========================================================
      */
-
-    private void startServiceQuest(
-            Player player,
-            QuestNPC npc,
-            Quest quest
-    ) {
-
-
-        npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "any.to_work", "Let's get to work."));
-
-
-        if (!questManager.startQuest(
-                player,
-                quest
-        )) {
-            return;
-        }
-
-
-        showQuestProgress(
-                player,
-                quest
-        );
-
-    }
 
 
 

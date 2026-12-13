@@ -4,12 +4,10 @@ import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Objective;
 import de.aetherion.quests.model.Quest;
-import de.aetherion.quests.model.QuestState;
 import de.aetherion.quests.reward.Reward;
 import de.aetherion.quests.util.QuestStoryGate;
 
 import org.bukkit.ChatColor;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -112,16 +110,6 @@ public final class QuestCatalog {
         return title.isBlank() ? quest.getId() : title;
     }
 
-    /** Where the player stands with a quest; null when the quest doesn't exist. */
-    public QuestState stateOf(Player player, String questId) {
-        QuestManager quests = manager();
-        Quest quest = get(questId);
-        if (quests == null || quest == null || player == null) {
-            return null;
-        }
-        return quests.getQuestState(player, quest);
-    }
-
     /** Tooltip lines: description, objectives, rewards, requirements. */
     public List<String> describe(Quest quest, int width) {
         List<String> lore = new ArrayList<>();
@@ -198,17 +186,6 @@ public final class QuestCatalog {
         }
         String stripped = ChatColor.stripColor(text);
         return stripped == null ? "" : stripped.trim();
-    }
-
-    private static String pretty(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return "Reward";
-        }
-        String clean = strip(raw).replace('_', ' ').trim();
-        if (clean.isEmpty()) {
-            return "Reward";
-        }
-        return Character.toUpperCase(clean.charAt(0)) + clean.substring(1);
     }
 
     static List<String> wrap(String text, int width) {

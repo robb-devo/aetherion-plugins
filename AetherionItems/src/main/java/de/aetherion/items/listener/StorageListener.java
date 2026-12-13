@@ -2,8 +2,6 @@ package de.aetherion.items.listener;
 
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.storage.AetherionStorage;
-import de.aetherion.items.storage.LoadoutGUI;
-import de.aetherion.items.storage.LoadoutManager;
 import de.aetherion.items.storage.StorageGUI;
 import de.aetherion.items.storage.StorageHolder;
 import de.aetherion.items.storage.StorageInventory;
@@ -32,10 +30,6 @@ public class StorageListener implements Listener {
 
     private final StorageInventory storageInventory;
 
-    private final LoadoutGUI loadoutGUI;
-
-    private final LoadoutManager loadoutManager;
-
 
     /*
      * =========================================================
@@ -56,14 +50,6 @@ public class StorageListener implements Listener {
 
         this.storageInventory =
                 storageInventory;
-
-        this.loadoutGUI =
-                new LoadoutGUI();
-
-        this.loadoutManager =
-                new LoadoutManager(
-                        AetherionItems.getInstance()
-                );
     }
 
 
@@ -278,11 +264,6 @@ public class StorageListener implements Listener {
 
                 if (loadoutListener != null) {
                     loadoutListener.openLoadoutMenu(player);
-                } else {
-                    loadoutGUI.openLoadouts(
-                            player,
-                            loadoutManager
-                    );
                 }
 
                 break;

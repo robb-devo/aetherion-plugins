@@ -322,12 +322,6 @@ public final class PlayerHud implements ActionBarLane.Painter, HudCanvas.Painter
                 AbilityCooldownHud.rows(player, source.heldItemId(player)), StaminaHud.bar(player));
     }
 
-    /** The whole glyph HUD from plain values (net advance 0). */
-    static Component layout(double current, double max, double absorb, Tone tone, int ghostPx, double defense,
-                            List<AbilityCooldownHud.Row> rows) {
-        return layout(current, max, absorb, tone, ghostPx, defense, rows, null);
-    }
-
     /** The whole glyph HUD plus the combat-kit stamina row (left column, above DEF / HP). */
     static Component layout(double current, double max, double absorb, Tone tone, int ghostPx, double defense,
                             List<AbilityCooldownHud.Row> rows, StaminaHud.Bar stamina) {

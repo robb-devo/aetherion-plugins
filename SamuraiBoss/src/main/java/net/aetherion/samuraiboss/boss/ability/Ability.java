@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
 /**
  * Grundlage aller Fähigkeiten. Eine Fähigkeit ist eine Choreografie ({@link Sequence}):
@@ -83,10 +82,6 @@ public abstract class Ability {
     protected void onCancel() {
     }
 
-    public boolean isDone() {
-        return done;
-    }
-
     // ================================================================== Helfer: Ziele
 
     protected List<LivingEntity> targets() {
@@ -138,10 +133,6 @@ public abstract class Ability {
         List<LivingEntity> out = new ArrayList<>();
         for (LivingEntity e : targets()) if (Hits.inCone(e, o, yaw, half, r, -0.5, 3.2)) out.add(e);
         return out;
-    }
-
-    protected boolean alreadyHit(String group, UUID id) {
-        return hitKeys.contains(group + ":" + id);
     }
 
     // ================================================================== Helfer: Raum

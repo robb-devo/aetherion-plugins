@@ -62,14 +62,6 @@ public enum IsleHeartwood {
         return order;
     }
 
-    public String displayName() {
-        return display;
-    }
-
-    public String color() {
-        return color;
-    }
-
     public String coloredName() {
         return color + display;
     }

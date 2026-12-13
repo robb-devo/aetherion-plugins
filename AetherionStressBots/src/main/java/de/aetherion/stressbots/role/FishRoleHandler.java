@@ -38,9 +38,4 @@ public final class FishRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.FISH));
     }
-
-    @Override
-    public String description() {
-        return "Cast a mixed-tier Nibble–Keelhaul rod at water near a safe pad and complete the strike/reel minigame.";
-    }
 }

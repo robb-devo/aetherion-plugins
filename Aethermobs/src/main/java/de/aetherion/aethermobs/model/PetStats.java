@@ -57,20 +57,6 @@ public class PetStats {
         return bonusStats;
     }
 
-    public double getTotalStat(
-            ItemCapability capability
-    ) {
-        double total = 0.0;
-
-        if (coreStat == capability) {
-            total += coreValue;
-        }
-
-        total += getBonusStat(capability);
-
-        return total;
-    }
-
     /** The roll is soft-capped first, then grows with level, so every pet still roughly doubles from L1 to L100. */
     public double getScaledCoreValue(
             int level

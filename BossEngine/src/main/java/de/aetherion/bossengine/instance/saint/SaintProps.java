@@ -63,16 +63,6 @@ final class SaintProps {
         props.clear();
     }
 
-    <T extends Prop> List<T> all(Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (Prop p : props) {
-            if (type.isInstance(p)) {
-                out.add(type.cast(p));
-            }
-        }
-        return out;
-    }
-
     /* ------------------------------------------------------------------ telegraph */
 
     /** Ground circle: a fixed rim plus a disc that fills to the rim exactly when it lands. */
@@ -304,11 +294,6 @@ final class SaintProps {
             SaintFx.push(eye, new Matrix4f(root).translate(0, height + 1.2f, 0).scale(0.46f, 0.9f, 0.1f).translate(-0.5f, 0, -0.5f), interp);
         }
 
-        /** Top of the needle (where a rope threads through). */
-        Vector3f eyePoint() {
-            return new Vector3f(base.x, height - 0.2f, base.z);
-        }
-
         @Override
         public boolean tick() {
             age++;
@@ -365,10 +350,6 @@ final class SaintProps {
             line.sag = 0f;
             line.sagTarget = 0f;
             line.update(new Vector3f(this.a).add(0, 0.05f, 0), new Vector3f(this.b).add(0, 0.05f, 0), 0);
-        }
-
-        boolean plucking() {
-            return age >= pluckAt && age < pluckAt + 3;
         }
 
         @Override
@@ -494,50 +475,4 @@ final class SaintProps {
     }
 
     /* ------------------------------------------------------------------ shard */
-
-    /** A porcelain fragment on a two-leg arc (up, then down to the boards), then lies still. */
-    static final class Shard implements Prop {
-        private final Display d;
-        private final Vector3f from;
-        private final Vector3f peak;
-        private final Vector3f land;
-        private final int up;
-        private final int down;
-        private final int rest;
-        private final float size;
-        private int age;
-
-        Shard(SaintFx fx, Material material, Vector3f from, Vector3f velocity, int up, int down, int rest, float size) {
-            this.from = new Vector3f(from);
-            this.peak = new Vector3f(from).fma(up, velocity).add(0, up * 0.25f, 0);
-            this.land = new Vector3f(peak.x + velocity.x * down, 0.04f + size * 0.5f, peak.z + velocity.z * down);
-            this.up = up;
-            this.down = down;
-            this.rest = rest;
-            this.size = size;
-            d = fx.block(material, null, 15);
-            SaintFx.push(d, cube(this.from, 0), 0);
-        }
-
-        private Matrix4f cube(Vector3f at, float spin) {
-            return new Matrix4f().translation(at).rotateXYZ(spin, spin * 1.3f, spin * 0.7f)
-                    .scale(size).translate(-0.5f, -0.5f, -0.5f);
-        }
-
-        @Override
-        public boolean tick() {
-            age++;
-            if (age == 1) {
-                SaintFx.push(d, cube(peak, 2.5f), up);
-            } else if (age == up + 1) {
-                SaintFx.push(d, cube(land, 5.2f), down);
-            }
-            return age < up + down + rest;
-        }
-
-        @Override
-        public void remove() {
-            SaintFx.kill(d);
-        }
-    }
 }

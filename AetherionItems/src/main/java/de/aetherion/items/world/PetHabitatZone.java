@@ -75,18 +75,6 @@ public final class PetHabitatZone {
         return new Location(world, x, y, z);
     }
 
-    public boolean containsHorizontal(Location location) {
-        if (location == null || location.getWorld() == null) {
-            return false;
-        }
-        if (!worldName.equals(location.getWorld().getName())) {
-            return false;
-        }
-        double dx = x - location.getX();
-        double dz = z - location.getZ();
-        return dx * dx + dz * dz <= (double) radius * radius;
-    }
-
     public World world() {
         return Bukkit.getWorld(worldName);
     }

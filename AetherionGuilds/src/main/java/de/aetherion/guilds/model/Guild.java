@@ -43,10 +43,6 @@ public final class Guild {
         return name;
     }
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
     public int plot() {
         return plot;
     }
@@ -117,15 +113,6 @@ public final class Guild {
 
     public GuildRank rank(UUID playerId) {
         return members.get(playerId);
-    }
-
-    public UUID leaderId() {
-        for (Map.Entry<UUID, GuildRank> entry : members.entrySet()) {
-            if (entry.getValue() == GuildRank.LEADER) {
-                return entry.getKey();
-            }
-        }
-        return null;
     }
 
     public int onlineMembers() {

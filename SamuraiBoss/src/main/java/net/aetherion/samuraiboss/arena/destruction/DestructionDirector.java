@@ -4,7 +4,6 @@ import net.aetherion.samuraiboss.Settings;
 import net.aetherion.samuraiboss.arena.Arena;
 import net.aetherion.samuraiboss.arena.DecoManager;
 import net.aetherion.samuraiboss.arena.dojo.BuildPlan;
-import net.aetherion.samuraiboss.arena.dojo.DojoBlueprint;
 import net.aetherion.samuraiboss.arena.dojo.El;
 import net.aetherion.samuraiboss.audio.Sfx;
 import net.aetherion.samuraiboss.render.DisplayFactory;
@@ -110,10 +109,6 @@ public final class DestructionDirector {
     private int floorAt(int rx, int rz) {
         Integer f = floor.get(col(rx, rz));
         return f == null ? 0 : f;
-    }
-
-    public int stage() {
-        return stage;
     }
 
     // =================================================================== Budget
@@ -660,17 +655,5 @@ public final class DestructionDirector {
         static Quaternionf random() {
             return new Quaternionf().rotateXYZ(Rand.f() * 6.28f, Rand.f() * 6.28f, Rand.f() * 6.28f);
         }
-    }
-
-    /** Für Tests/Statistik: Anzahl zerstörbarer Blöcke pro Bauteil. */
-    public Map<El, Integer> counts() {
-        Map<El, Integer> m = new EnumMap<>(El.class);
-        for (Map.Entry<El, List<Long>> e : byEl.entrySet()) m.put(e.getKey(), e.getValue().size());
-        return m;
-    }
-
-    @SuppressWarnings("unused")
-    private static int wallSouth() {
-        return DojoBlueprint.WALL_S;
     }
 }

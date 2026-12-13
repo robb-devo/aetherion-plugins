@@ -45,15 +45,6 @@ final class MineIsleDevPages {
         return page != null && page.name().startsWith(HUB);
     }
 
-    /** The page constant by name, or {@code null} when this DevMenu doesn't carry it. */
-    static DevMenu.Page page(String name) {
-        try {
-            return DevMenu.Page.valueOf(name);
-        } catch (IllegalArgumentException missing) {
-            return null;
-        }
-    }
-
     private static MiningAccess mining() {
         try {
             return AetherServices.mining();

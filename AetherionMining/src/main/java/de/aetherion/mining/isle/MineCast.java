@@ -10,7 +10,6 @@ import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
@@ -767,15 +766,6 @@ public final class MineCast implements Listener {
         } else {
             player.sendMessage(text);
         }
-    }
-
-    /** Little flourish at an NPC (forge sparks, hearth smoke) for menu moments. */
-    void flourish(MineRole role, Particle particle, int count) {
-        Location at = location(role);
-        if (at == null || at.getWorld() == null) {
-            return;
-        }
-        de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1.2, 0), particle, count, Math.max(0.3, 0.3), null);
     }
 
     private void tick() {

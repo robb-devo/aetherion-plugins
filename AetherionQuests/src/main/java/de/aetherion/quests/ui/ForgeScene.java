@@ -32,13 +32,9 @@ public final class ForgeScene {
     /**
      * @param anvil  the anvil block's location (block corner)
      * @param result what the iron turns into (shown on the anvil, then handed over by {@code done})
+     * @param strike runs on each of the four blows
      * @param done   runs at the end (give the item, speak, point onwards); also runs if the player left
      */
-    public static void play(Plugin plugin, Player player, Location anvil, ItemStack result, Runnable done) {
-        play(plugin, player, anvil, result, null, done);
-    }
-
-    /** {@link #play(Plugin, Player, Location, ItemStack, Runnable)} with {@code strike} run on each of the four blows. */
     public static void play(Plugin plugin, Player player, Location anvil, ItemStack result, Runnable strike,
                             Runnable done) {
         Location top = anvil.clone().add(0.5, 1.02, 0.5);

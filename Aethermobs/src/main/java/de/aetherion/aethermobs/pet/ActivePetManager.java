@@ -373,19 +373,6 @@ public class ActivePetManager implements Listener {
         );
     }
 
-    public boolean hasActivePet(
-            Player player
-    ) {
-
-        PetEntity pet =
-                getActivePet(
-                        player
-                );
-
-        return pet != null
-                && pet.isSpawned();
-    }
-
     private Location getPetSpawnLocation(
             Player player
     ) {

@@ -2120,15 +2120,6 @@ final class PathwardenDirector {
         );
     }
 
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
-    }
-
     private static PotionEffectType slowness() {
         PotionEffectType type = PotionEffectType.getByName("SLOWNESS");
         return type != null ? type : PotionEffectType.getByName("SLOW");

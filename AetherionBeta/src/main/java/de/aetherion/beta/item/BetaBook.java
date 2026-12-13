@@ -23,10 +23,6 @@ public final class BetaBook {
         this.key = new NamespacedKey(plugin, "beta_book");
     }
 
-    public NamespacedKey key() {
-        return key;
-    }
-
     public boolean isBook(ItemStack item) {
         if (item == null || !item.hasItemMeta()) {
             return false;

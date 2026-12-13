@@ -2,7 +2,6 @@ package de.aetherion.aethermobs.pet;
 
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.block.Biome;
 import org.bukkit.block.Block;
 
 import java.util.concurrent.ThreadLocalRandom;
@@ -84,13 +83,6 @@ public enum PetHabitat {
     public String getDisplayName() {
 
         return displayName;
-    }
-
-    public boolean matches(
-            Location location
-    ) {
-
-        return presentAt(location);
     }
 
     /**
@@ -194,17 +186,6 @@ public enum PetHabitat {
             default ->
                     false;
         };
-    }
-
-    /**
-     * Same as {@link #presentAt} — soft reach removed; habitats stay hard.
-     */
-    public boolean presentNear(
-            Location location,
-            int radius
-    ) {
-
-        return presentAt(location);
     }
 
     /**
@@ -548,15 +529,6 @@ public enum PetHabitat {
     }
 
     /**
-     * Legacy exclusive snow/desert — prefer {@link #dominantAt}.
-     */
-    public boolean isExclusive() {
-
-        return this == SNOW
-                || this == DESERT;
-    }
-
-    /**
      * Dominant exclusive habitat at a location, priority order.
      */
     public static PetHabitat exclusiveAt(
@@ -619,123 +591,6 @@ public enum PetHabitat {
                 && countNearby(location, 10, name -> name.equals("WATER"), 2) < 2;
     }
 
-    public boolean matches(
-            Biome biome
-    ) {
-
-        if (this == ANY) {
-            return true;
-        }
-
-        if (biome == null) {
-            return false;
-        }
-
-        String id =
-                biomeKey(
-                        biome
-                );
-
-        return switch (this) {
-
-            case JUNGLE ->
-                    id.contains("jungle");
-
-            case SHORE ->
-                    id.contains("beach")
-                            || id.contains("shore")
-                            || id.equals("river");
-
-            case MOUNTAIN ->
-                    id.contains("peak")
-                            || id.contains("slope")
-                            || id.equals("meadow")
-                            || id.equals("grove")
-                            || id.equals("cherry_grove")
-                            || id.contains("windswept_hills")
-                            || id.contains("windswept_gravelly")
-                            || id.contains("windswept_forest");
-
-            case SNOW ->
-                    id.contains("snow")
-                            || id.contains("frozen")
-                            || id.equals("ice_spikes")
-                            || id.equals("grove");
-
-            case DESERT ->
-                    id.contains("desert")
-                            || id.contains("badlands")
-                            || id.contains("savanna");
-
-            case DARK ->
-                    id.contains("dark_forest")
-                            || id.equals("pale_garden");
-
-            case FARM ->
-                    id.contains("plains")
-                            || id.contains("meadow")
-                            || id.contains("sunflower")
-                            || id.contains("flower_forest")
-                            || id.contains("birch")
-                            || id.contains("cherry")
-                            || id.equals("river")
-                            || id.contains("savanna")
-                            || (id.contains("forest")
-                            && !id.contains("dark")
-                            && !id.contains("pale"))
-                            || (id.contains("taiga")
-                            && !id.contains("snow"));
-
-            case SWAMP ->
-                    id.contains("swamp")
-                            || id.contains("mangrove");
-
-            case FOREST ->
-                    (id.contains("forest")
-                            && !id.contains("dark")
-                            && !id.contains("pale")
-                            && !id.contains("jungle")
-                            && !id.contains("flower"))
-                            || id.contains("birch")
-                            || (id.contains("taiga")
-                            && !id.contains("snow"));
-
-            case FLOWER ->
-                    id.contains("flower")
-                            || id.contains("meadow")
-                            || id.contains("sunflower")
-                            || id.contains("cherry");
-
-            case MUSHROOM ->
-                    id.contains("mushroom");
-
-            case VILLAGE ->
-                    id.contains("plains")
-                            || id.contains("savanna")
-                            || id.contains("desert")
-                            || id.contains("taiga")
-                            || id.contains("snow")
-                            || id.contains("meadow");
-
-            case LUSH ->
-                    id.contains("lush")
-                            || id.contains("dripstone")
-                            || id.equals("cherry_grove");
-
-            case ELDERVALE ->
-                    false;
-
-            default ->
-                    true;
-        };
-    }
-
-    private static boolean isDesertBlock(String name) {
-        return isDesertSignatureBlock(name)
-                || name.equals("RED_SAND")
-                || name.equals("DEAD_BUSH");
-    }
-
     private static boolean isJungleBlock(String name) {
         return name.contains("JUNGLE")
                 || name.contains("BAMBOO")
@@ -780,12 +635,6 @@ public enum PetHabitat {
                 || name.equals("SLIME_BLOCK")
                 || name.equals("SUGAR_CANE")
                 || name.contains("MANGROVE_ROOTS");
-    }
-
-    private static boolean isForestBlock(String name) {
-        return isForestWoodBlock(name)
-                || name.equals("PODZOL")
-                || name.equals("COARSE_DIRT");
     }
 
     /** Real woods only — coarse dirt is everywhere on Origin and is not forest. */
@@ -876,15 +725,6 @@ public enum PetHabitat {
                 || name.equals("WARPED_HYPHAE");
     }
 
-    private static boolean isLushBlock(String name) {
-        return isStrongLushBlock(name)
-                || name.contains("MOSS")
-                || name.equals("ROOTED_DIRT")
-                || name.equals("HANGING_ROOTS")
-                || name.equals("MOSSY_COBBLESTONE")
-                || name.equals("MOSSY_STONE_BRICKS");
-    }
-
     /** Azalea / dripleaf / vines — not moss carpet decoration. */
     private static boolean isStrongLushBlock(String name) {
         return name.contains("AZALEA")
@@ -898,12 +738,6 @@ public enum PetHabitat {
                 || name.equals("MOSS_CARPET")
                 || name.equals("FLOWERING_AZALEA")
                 || name.equals("FLOWERING_AZALEA_LEAVES");
-    }
-
-    private static boolean isDesertSignatureBlock(String name) {
-        return isStrongDesertBlock(name)
-                || isSandstoneBlock(name)
-                || isLooseDesertSand(name);
     }
 
     /**
@@ -1036,20 +870,6 @@ public enum PetHabitat {
     private static int countNearby(
             Location location,
             int radius,
-            Predicate<String> match
-    ) {
-
-        return countNearby(
-                location,
-                radius,
-                match,
-                0
-        );
-    }
-
-    private static int countNearby(
-            Location location,
-            int radius,
             Predicate<String> match,
             int stopAt
     ) {
@@ -1118,36 +938,5 @@ public enum PetHabitat {
         }
 
         return hits;
-    }
-
-    private static boolean nearby(
-            Location location,
-            int radius,
-            Predicate<String> match
-    ) {
-
-        return countNearby(
-                location,
-                radius,
-                match
-        )
-                > 0;
-    }
-
-    private static String biomeKey(
-            Biome biome
-    ) {
-
-        try {
-
-            return biome.getKey()
-                    .getKey()
-                    .toLowerCase();
-
-        } catch (Throwable ignored) {
-
-            return biome.name()
-                    .toLowerCase();
-        }
     }
 }

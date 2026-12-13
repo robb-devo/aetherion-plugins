@@ -1,34 +1,10 @@
 package de.aetherion.items.item;
 
-import org.bukkit.ChatColor;
-
-import java.util.List;
 import java.util.Locale;
 
 public final class ItemFlavor {
 
     private ItemFlavor() {
-    }
-
-    public static void inject(List<String> lore, String itemId) {
-        if (lore == null || lore.isEmpty()) {
-            return;
-        }
-        String joke = jokeFor(itemId);
-        if (joke == null || containsLine(lore, joke)) {
-            return;
-        }
-        int footer = findFooter(lore, itemId);
-        if (footer < 0) {
-            footer = dungeonIndex(lore);
-        }
-        if (footer < 0) {
-            footer = lore.size();
-        }
-        lore.add(footer, joke);
-        if (footer > 0 && lore.get(footer - 1) != null && !lore.get(footer - 1).isBlank()) {
-            lore.add(footer, "");
-        }
     }
 
     /** Curated flavor first, then the generic set/tier line. */
@@ -261,101 +237,5 @@ public final class ItemFlavor {
             return 2;
         }
         return 1;
-    }
-
-    private static int findFooter(List<String> lore, String itemId) {
-        String[] markers = markersFor(itemId);
-        for (String marker : markers) {
-            for (int i = 0; i < lore.size(); i++) {
-                if (lore.get(i).contains(marker)) {
-                    return i;
-                }
-            }
-        }
-        return -1;
-    }
-
-    private static String[] markersFor(String itemId) {
-        String id = itemId == null ? "" : itemId.toLowerCase(Locale.ROOT);
-        if (id.startsWith("combat_")) {
-            return new String[] {"Aetherion Combat Set"};
-        }
-        if (id.startsWith("mining_")) {
-            return new String[] {"Aetherion Mining Set"};
-        }
-        if (id.startsWith("farming_")) {
-            return new String[] {"Aetherion Farming Set"};
-        }
-        if (id.startsWith("foraging_")) {
-            return new String[] {"Aetherion Foraging Set"};
-        }
-        if (id.startsWith("fishing_")) {
-            return new String[] {"Aetherion Fishing Set"};
-        }
-        if (id.startsWith("diving_")) {
-            return new String[] {"Aetherion Diving Set"};
-        }
-        if (id.startsWith("charm_")) {
-            return new String[] {"Aetherion Charm"};
-        }
-        if (id.startsWith("catcher_")) {
-            return new String[] {"Aetherion Catcher Set"};
-        }
-        if (id.startsWith("god2_")) {
-            return new String[] {"GOD Kit 2 Test"};
-        }
-        if (id.contains("longbow")) {
-            return new String[] {"Starter hunting bow", "Hollow Lurker"};
-        }
-        if (id.contains("shortbow")) {
-            return new String[] {"Starter shortbow", "Skuldugery", "personal bow"};
-        }
-        if (id.contains("warped")) {
-            return new String[] {"Hollow Lurker", "What the"};
-        }
-        if (id.contains("aetherblade")) {
-            return new String[] {"Forged from the last dragon"};
-        }
-        if (id.contains("bridged") || id.contains("void")) {
-            return new String[] {"Torn from", "Bridge Troll", "Aetherion's leftover"};
-        }
-        if (id.startsWith("compressed_") || id.startsWith("compacted_")) {
-            return new String[] {"Trade value"};
-        }
-        return new String[] {
-                "Starter Tool",
-                "Basic Aetherion Tool",
-                "Basic Aetherion Weapon",
-                "Basic Armor",
-                "Torn from",
-                "personal bow",
-                "Hollow Lurker"
-        };
-    }
-
-    private static int dungeonIndex(List<String> lore) {
-        for (int i = 0; i < lore.size(); i++) {
-            String plain = ChatColor.stripColor(lore.get(i) == null ? "" : lore.get(i)).toLowerCase(Locale.ROOT);
-            if (plain.startsWith("dungeon:")
-                    || plain.startsWith("infused:")
-                    || plain.contains("dungeon-bound")
-                    || plain.startsWith("lv ")
-                    || plain.startsWith("dungeon core")
-                    || plain.startsWith("dungeonized")
-                    || (plain.contains("anvil +") && plain.contains("core"))) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
-    private static boolean containsLine(List<String> lore, String joke) {
-        String needle = ChatColor.stripColor(joke);
-        for (String line : lore) {
-            if (needle.equals(ChatColor.stripColor(line))) {
-                return true;
-            }
-        }
-        return false;
     }
 }

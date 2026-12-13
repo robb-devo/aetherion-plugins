@@ -52,10 +52,6 @@ public enum Grove {
         this.woods = woods;
     }
 
-    public int code() {
-        return code;
-    }
-
     public String id() {
         return id;
     }
@@ -82,10 +78,6 @@ public enum Grove {
 
     public String tagline() {
         return tagline;
-    }
-
-    public List<Material> woods() {
-        return woods;
     }
 
     /** First wood — what hand-in orders ask for. */

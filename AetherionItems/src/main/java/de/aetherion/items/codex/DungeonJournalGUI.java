@@ -40,13 +40,6 @@ public final class DungeonJournalGUI {
         }
     }
 
-    /** Legacy entry point: clicks on the page now route through {@link CodexMenus}. */
-    public void handleClick(Player player, int slot) {
-        if (player != null && player.getOpenInventory().getTopInventory().getHolder() instanceof Holder holder) {
-            holder.click(player, slot, ClickType.LEFT);
-        }
-    }
-
     public static final class Holder extends CodexView {
 
         private int page;

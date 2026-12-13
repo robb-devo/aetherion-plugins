@@ -29,11 +29,6 @@ enum JournalIcon {
         return with(GuiItems.named(Material.PAPER, name, lore), OPEN + ordinal());
     }
 
-    /** The same picture in stone grey with a padlock: not open yet. */
-    ItemStack locked(String name, List<String> lore) {
-        return with(GuiItems.named(Material.PAPER, name, lore), LOCKED + ordinal());
-    }
-
     private static ItemStack with(ItemStack item, int cmd) {
         ItemMeta meta = item == null ? null : item.getItemMeta();
         if (meta != null) {

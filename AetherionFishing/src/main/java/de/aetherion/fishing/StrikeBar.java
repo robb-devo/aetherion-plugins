@@ -61,11 +61,4 @@ final class StrikeBar {
         }
         return (streak >= HOT_STREAK ? "  §6✦" : "  §e✦") + streak;
     }
-
-    static double strikeProgress(int marker) {
-        if (SIZE <= 1) {
-            return 0.0d;
-        }
-        return Math.max(0.0d, Math.min(1.0d, marker / (double) (SIZE - 1)));
-    }
 }

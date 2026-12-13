@@ -84,12 +84,6 @@ public final class LullabyQuests {
         return step(questId) != null;
     }
 
-    /** The step before {@code step}, or null for the first one. */
-    public static Step previous(Step step) {
-        int index = STEPS.indexOf(step);
-        return index <= 0 ? null : STEPS.get(index - 1);
-    }
-
     public static Step next(Step step) {
         int index = STEPS.indexOf(step);
         return index < 0 || index + 1 >= STEPS.size() ? null : STEPS.get(index + 1);

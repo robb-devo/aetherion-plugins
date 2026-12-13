@@ -46,16 +46,6 @@ public final class QuestBars {
         }
     }
 
-    public static void unsuppress(UUID playerId) {
-        if (playerId == null || leased(playerId)) {
-            return;
-        }
-        QuestProgressAccess access = AetherServices.quests();
-        if (access != null) {
-            access.unsuppress(playerId);
-        }
-    }
-
     /**
      * Take (or refresh) a named lease on the quest bar. Idempotent per owner.
      * Owners are short stable ids, e.g. {@code "fishing"}, {@code "fell"}, {@code "bird-scare"}.

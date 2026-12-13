@@ -22,7 +22,6 @@ import org.bukkit.block.Sign;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.Levelled;
 import org.bukkit.block.data.Orientable;
-import org.bukkit.block.data.type.Door;
 import org.bukkit.block.data.type.Lantern;
 import org.bukkit.block.data.type.Slab;
 import org.bukkit.block.data.type.Stairs;
@@ -47,7 +46,6 @@ public final class PrototypeDungeonBuilder {
 
     public static final String FLOOR_ID = "prototype_1";
     public static final String FLOOR_2_ID = "prototype_2";
-    public static final String FLOOR_3_ID = "prototype_3";
     /** FancyNpcs name prefix of the Gate Warden bodies (one per instance world). */
     public static final String WARDEN_PREFIX = "ae_dgn_warden_";
     /** Painted cast skin of the Gate Warden ({@code skins/cast/dungeon_gate_warden.png}). */
@@ -70,10 +68,6 @@ public final class PrototypeDungeonBuilder {
     }
 
     private PrototypeDungeonBuilder() {
-    }
-
-    public static void applyPartyScale(int players) {
-        applyPartyScale(players, 1);
     }
 
     public static void applyPartyScale(int players, int floor) {
@@ -314,33 +308,10 @@ public final class PrototypeDungeonBuilder {
                 || entity.getScoreboardTags().contains("dungeon_keeper");
     }
 
-    public static int countCombatMobs(Plugin plugin, World world) {
-        if (world == null || plugin == null) {
-            return 0;
-        }
-        NamespacedKey key = AetherKeys.DUNGEON_MOB;
-        int count = 0;
-        for (LivingEntity entity : world.getLivingEntities()) {
-            String id = entity.getPersistentDataContainer().get(key, PersistentDataType.STRING);
-            if (id != null && !"dungeon_sentinel".equals(id)) {
-                count++;
-            }
-        }
-        return count;
-    }
-
-    public static ChestLoot placeLootChest(World world, DungeonLayout.CombatRoom room) {
-        return placeLootChest(world, room, 1);
-    }
-
     public static ChestLoot placeLootChest(World world, DungeonLayout.CombatRoom room, int floor) {
         Plugin plugin = AetherionDungeons.getInstance();
         DungeonLootFx.placeCombat(plugin, world, room, floor);
         return new ChestLoot(false, false, false, false, false);
-    }
-
-    public static ChestLoot placeVictoryChest(World world, DungeonLayout layout) {
-        return placeVictoryChest(world, layout, 1);
     }
 
     public static ChestLoot placeVictoryChest(World world, DungeonLayout layout, int floor) {
@@ -361,10 +332,6 @@ public final class PrototypeDungeonBuilder {
         public ChestLoot(boolean core, boolean armor) {
             this(core, armor, false, false, false);
         }
-    }
-
-    public static boolean isPortal(Block block) {
-        return block != null && block.getType() == Material.NETHER_PORTAL;
     }
 
     public static NamespacedKey roomKey(Plugin plugin) {
@@ -1709,13 +1676,6 @@ public final class PrototypeDungeonBuilder {
         }
     }
 
-    private static void walls(World world, int x1, int y1, int z1, int x2, int y2, int z2, Material material) {
-        fill(world, x1, y1, z1, x2, y2, z1, material);
-        fill(world, x1, y1, z2, x2, y2, z2, material);
-        fill(world, x1, y1, z1, x1, y2, z2, material);
-        fill(world, x2, y1, z1, x2, y2, z2, material);
-    }
-
     private static void pillar(World world, int x, int y, int z, int height, Material material) {
         fill(world, x, y, z, x, y + height - 1, z, material);
     }
@@ -1822,25 +1782,6 @@ public final class PrototypeDungeonBuilder {
                 side.setLine(i, lines[i]);
             }
             sign.update(true, false);
-        }
-    }
-
-    private static void door(World world, int x, int y, int z, BlockFace facing, boolean open) {
-        Block lower = world.getBlockAt(x, y, z);
-        Block upper = world.getBlockAt(x, y + 1, z);
-        lower.setType(Material.IRON_DOOR, false);
-        upper.setType(Material.IRON_DOOR, false);
-        if (lower.getBlockData() instanceof Door door) {
-            door.setFacing(facing);
-            door.setHalf(Bisected.Half.BOTTOM);
-            door.setOpen(open);
-            lower.setBlockData(door, false);
-        }
-        if (upper.getBlockData() instanceof Door door) {
-            door.setFacing(facing);
-            door.setHalf(Bisected.Half.TOP);
-            door.setOpen(open);
-            upper.setBlockData(door, false);
         }
     }
 }

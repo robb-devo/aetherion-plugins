@@ -55,13 +55,6 @@ public final class NpcMemory {
         return yaml.getInt(key(player, npcId) + ".talks", 0);
     }
 
-    public long lastTalk(UUID player, String npcId) {
-        if (player == null || npcId == null) {
-            return 0L;
-        }
-        return yaml.getLong(key(player, npcId) + ".last", 0L);
-    }
-
     public void noteTalk(UUID player, String npcId) {
         if (player == null || npcId == null) {
             return;

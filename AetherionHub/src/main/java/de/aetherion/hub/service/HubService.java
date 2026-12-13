@@ -40,12 +40,6 @@ public final class HubService {
             "bloodstone"
     );
 
-    private static final String[] RETIRED_SPAWN_IDS = {
-            "veil", "ruins", "spawn", "lurker_camp",
-            "royal_palace", "ticket_hall", "trash_chute",
-            "guild_quarry", "worm_tunnels", "collections"
-    };
-
     private final AetherionHub plugin;
     private final PlayerHubStorage storage;
     private final Map<String, HubSpawn> spawns = new LinkedHashMap<>();
@@ -192,15 +186,6 @@ public final class HubService {
                 changed = true;
             }
         }
-        for (String id : RETIRED_SPAWN_IDS) {
-            if (plugin.getConfig().isConfigurationSection("spawns." + id)
-                    || plugin.getConfig().contains("spawns." + id)
-                    || spawns.containsKey(id)) {
-                plugin.getConfig().set("spawns." + id, null);
-                spawns.remove(id);
-                changed = true;
-            }
-        }
         return changed;
     }
 
@@ -290,19 +275,6 @@ public final class HubService {
         spawns.put(key, created);
         plugin.saveConfig();
         return created;
-    }
-
-    public HubSpawn defaultSpawn() {
-        HubSpawn harbour = spawn("harbour");
-        if (harbour != null && harbour.unlockedByDefault()) {
-            return harbour;
-        }
-        for (HubSpawn spawn : spawns.values()) {
-            if (spawn.unlockedByDefault()) {
-                return spawn;
-            }
-        }
-        return spawns.values().stream().findFirst().orElse(null);
     }
 
     public PlayerHubData data(UUID uuid) {
@@ -572,10 +544,6 @@ public final class HubService {
         }
         data.setHintShown(true);
         storage.save(data);
-    }
-
-    public boolean hintShown(UUID uuid) {
-        return data(uuid).hintShown();
     }
 
     public Location resolveLocation(HubSpawn spawn) {

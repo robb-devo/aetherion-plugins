@@ -159,13 +159,6 @@ final class UnbrokenBody {
         }
     }
 
-    /** Barely holding itself together. */
-    void springsSlack() {
-        for (WeRig.Bone b : rig.bones()) {
-            b.spring(0.05f, 0.1f);
-        }
-    }
-
     /** Near-critically damped: heavy, deliberate, no ringing (its last moments). */
     void springsHeavy() {
         for (WeRig.Bone b : rig.bones()) {
@@ -407,20 +400,6 @@ final class UnbrokenBody {
         }
     }
 
-    void poseFall(float w) {
-        clearPose();
-        spine.aim(-0.4f * w, 0, 0);
-        chest.aim(-0.3f * w, 0, 0);
-        head.aim(0.4f * w, 0, 0);
-        for (int s = 0; s < 2; s++) {
-            float side = s == R ? -1f : 1f;
-            upper[s].aim(-2.4f * w, 0, 0.25f * side);
-            fore[s].aim(-0.4f * w, 0, 0);
-            thigh[s].aim(-0.8f * w, 0, 0.15f * side);
-            shin[s].aim(0.9f * w, 0, 0);
-        }
-    }
-
     /* ------------------------------------------------------------------ damage state */
 
     /** Reveal void cracks up to {@code damage} (0..1). @return true if a new crack opened */
@@ -487,11 +466,6 @@ final class UnbrokenBody {
 
     Vector3f footPoint(int s) {
         return rig.point(foot[s], 0f, -0.7f, 0.35f);
-    }
-
-    /** Local facing as a unit vector. */
-    Vector3f forward() {
-        return new Vector3f((float) Math.sin(rig.yaw), 0f, (float) Math.cos(rig.yaw));
     }
 
     static float facingNorth() {

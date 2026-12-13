@@ -163,14 +163,6 @@ public final class HubSpawn {
         return hasLocation;
     }
 
-    public boolean hasDiscoverRadius() {
-        return hasDiscoverRadius;
-    }
-
-    public double discoverRadius() {
-        return discoverRadius;
-    }
-
     public void setDiscoverRadius(double discoverRadius) {
         this.discoverRadius = discoverRadius;
         this.hasDiscoverRadius = true;

@@ -10,7 +10,6 @@ import org.bukkit.inventory.meta.LeatherArmorMeta;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Presentation for living (FancyNpcs) hosts — gear, nametag, chat, optional skin.
@@ -381,10 +380,6 @@ public final class LivingNpcProfile {
         return npcId != null && BY_ID.containsKey(npcId.toLowerCase(Locale.ROOT).trim());
     }
 
-    public static Set<String> livingIds() {
-        return Set.copyOf(BY_ID.keySet());
-    }
-
     public static LivingNpcProfile of(String npcId) {
         if (npcId == null) {
             return null;
@@ -412,10 +407,6 @@ public final class LivingNpcProfile {
         return slim;
     }
 
-    public String skinFile() {
-        return skinFile;
-    }
-
     /** Explicit Mojang username override (null by default — cast skins are used instead). */
     public String skinUsername() {
         return skinUsername;
@@ -437,11 +428,6 @@ public final class LivingNpcProfile {
      */
     public de.aetherion.quests.talk.NpcBadge.Spec badge(String displayName) {
         return new de.aetherion.quests.talk.NpcBadge.Spec(displayName == null ? id : displayName, accent(), hand);
-    }
-
-    public String formatChatLine(String displayName, String line) {
-        String name = displayName == null ? id : displayName;
-        return chatPrefix + name + " §8⟫ §f" + line;
     }
 
     /** Speak as this living NPC (colored name); falls back to gold for unknown ids. */
@@ -607,11 +593,6 @@ public final class LivingNpcProfile {
 
         private Builder skinFile(String file) {
             this.skinFile = file;
-            return this;
-        }
-
-        private Builder skinUsername(String username) {
-            this.skinUsername = username;
             return this;
         }
 

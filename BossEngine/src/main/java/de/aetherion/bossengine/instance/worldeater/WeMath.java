@@ -28,10 +28,6 @@ public final class WeMath {
         return clamp(v, 0f, 1f);
     }
 
-    public static double clamp(double v, double lo, double hi) {
-        return v < lo ? lo : Math.min(v, hi);
-    }
-
     public static float lerp(float a, float b, float t) {
         return a + (b - a) * t;
     }
@@ -49,19 +45,9 @@ public final class WeMath {
         return t * t * (3f - 2f * t);
     }
 
-    public static float smoother(float t) {
-        t = clamp01(t);
-        return t * t * t * (t * (t * 6f - 15f) + 10f);
-    }
-
     public static float inQuad(float t) {
         t = clamp01(t);
         return t * t;
-    }
-
-    public static float outQuad(float t) {
-        t = clamp01(t);
-        return 1f - (1f - t) * (1f - t);
     }
 
     public static float inCubic(float t) {
@@ -74,44 +60,10 @@ public final class WeMath {
         return t * t * t + 1f;
     }
 
-    public static float inOutCubic(float t) {
-        t = clamp01(t);
-        return t < 0.5f ? 4f * t * t * t : 1f - (float) Math.pow(-2f * t + 2f, 3) / 2f;
-    }
-
-    public static float outBack(float t) {
-        t = clamp01(t);
-        float c1 = 1.70158f;
-        float c3 = c1 + 1f;
-        float u = t - 1f;
-        return 1f + c3 * u * u * u + c1 * u * u;
-    }
-
-    public static float inBack(float t) {
-        t = clamp01(t);
-        float c1 = 1.70158f;
-        float c3 = c1 + 1f;
-        return c3 * t * t * t - c1 * t * t;
-    }
-
-    public static float outElastic(float t) {
-        t = clamp01(t);
-        if (t == 0f || t == 1f) {
-            return t;
-        }
-        return (float) (Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3f)) + 1);
-    }
-
     /** Parabolic hop: 0 at both ends, 1 at the middle. */
     public static float arc(float t) {
         t = clamp01(t);
         return 4f * t * (1f - t);
-    }
-
-    /** Damped shake: 1 at t = 0, decaying oscillation to 0 at t = 1. */
-    public static float shake(float t, float cycles) {
-        t = clamp01(t);
-        return (float) Math.sin(t * cycles * TAU) * (1f - t);
     }
 
     public static float wrap(float angle) {
@@ -167,14 +119,6 @@ public final class WeMath {
         return (float) Math.sqrt(cx * cx + cz * cz);
     }
 
-    /** Parameter (0..1) of the closest point to p on segment ab, XZ plane. */
-    public static float segmentParamXZ(Vector3f p, Vector3f a, Vector3f b) {
-        float abx = b.x - a.x;
-        float abz = b.z - a.z;
-        float len = abx * abx + abz * abz;
-        return len < 1e-6f ? 0f : clamp01(((p.x - a.x) * abx + (p.z - a.z) * abz) / len);
-    }
-
     /** Full 3D distance from p to segment ab. */
     public static float segmentDistance(Vector3f p, Vector3f a, Vector3f b) {
         Vector3f ab = new Vector3f(b).sub(a);
@@ -207,15 +151,6 @@ public final class WeMath {
         Vector3f r = new Vector3f(u).cross(f).normalize();
         Matrix3f m = new Matrix3f(r, u, f);
         return new Quaternionf().setFromNormalized(m).normalize();
-    }
-
-    /** Deterministic 0..99 hash of a lattice point (world generation, dust patterns). */
-    public static int hash(int x, int y, int z) {
-        int h = x * 73856093 ^ y * 19349663 ^ z * 83492791;
-        h ^= h >>> 13;
-        h *= 0x5bd1e995;
-        h ^= h >>> 15;
-        return (h & 0x7fffffff) % 100;
     }
 
     /** Deterministic 0..1 hash. */

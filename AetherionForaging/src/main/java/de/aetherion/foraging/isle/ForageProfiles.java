@@ -12,8 +12,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
-import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -89,19 +87,11 @@ public final class ForageProfiles {
         return profiles.get(id);
     }
 
-    public Collection<ForageProfile> all() {
-        return Collections.unmodifiableCollection(profiles.values());
-    }
-
     public void wipe(UUID id) {
         profiles.remove(id);
         records.entrySet().removeIf(e -> id.equals(e.getValue().holder()));
         recordsDirty = true;
         saveAsync(true);
-    }
-
-    public Map<String, Record> records() {
-        return Collections.unmodifiableMap(records);
     }
 
     public Record record(String key) {

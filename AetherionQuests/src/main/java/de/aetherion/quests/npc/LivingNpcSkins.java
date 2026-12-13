@@ -80,8 +80,6 @@ public final class LivingNpcSkins {
             "alex", "preset_townsfolk"
     );
 
-    public static final String TOKEN_PREFIX = "aetherion:";
-
     private static LivingNpcSkins instance;
 
     private final AetherionQuests plugin;
@@ -113,19 +111,6 @@ public final class LivingNpcSkins {
 
     public static boolean hasCastSkin(String castId) {
         return castId != null && CAST.contains(castId.toLowerCase(Locale.ROOT));
-    }
-
-    /** Editor preset token / legacy creator name → cast id, else null (explicit username). */
-    public static String castIdForEditorSkin(String skin) {
-        if (skin == null || skin.isBlank()) {
-            return null;
-        }
-        String s = skin.trim();
-        if (s.toLowerCase(Locale.ROOT).startsWith(TOKEN_PREFIX)) {
-            String id = s.substring(TOKEN_PREFIX.length()).toLowerCase(Locale.ROOT);
-            return hasCastSkin(id) ? id : null;
-        }
-        return LEGACY_PRESET_SKINS.get(s.toLowerCase(Locale.ROOT));
     }
 
     public static boolean slim(String castId) {

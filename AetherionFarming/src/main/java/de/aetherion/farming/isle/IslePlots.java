@@ -211,10 +211,6 @@ public final class IslePlots {
         return first(ordered, at.getX(), at.getY(), at.getZ());
     }
 
-    public Plot byId(String id) {
-        return id == null ? null : byId.get(id.toLowerCase(Locale.ROOT));
-    }
-
     public List<Plot> all() {
         return ordered;
     }

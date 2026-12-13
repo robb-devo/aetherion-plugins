@@ -5,7 +5,6 @@ import net.aetherion.samuraiboss.arena.BlockSnapshot;
 import net.aetherion.samuraiboss.arena.DecoManager;
 import net.aetherion.samuraiboss.arena.Job;
 import net.aetherion.samuraiboss.arena.RestoreJob;
-import net.aetherion.samuraiboss.render.DisplayFactory;
 import net.aetherion.samuraiboss.util.Rand;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
@@ -116,10 +115,5 @@ public final class RebuildJob implements Job {
 
     public float progress() {
         return fly.progress();
-    }
-
-    /** Hilfsfunktion: Display sofort unsichtbar (falls eine Unterbrechung nötig ist). */
-    static void hide(Display d) {
-        DisplayFactory.snap(d, DisplayFactory.HIDDEN);
     }
 }

@@ -501,10 +501,6 @@ public class DevMenu {
 
     // ------------------------------------------------------------------ clicks
 
-    public void handle(Player player, ItemStack clicked, int slot) {
-        handle(player, clicked, slot, ClickType.LEFT);
-    }
-
     public void handle(Player player, ItemStack clicked, int slot, ClickType click) {
         // items the admin receives are written in the admin's own language
         try (de.aetherion.items.item.LoreLocale.Scope ignored = de.aetherion.items.item.LoreLocale.viewing(player)) {
@@ -1090,10 +1086,6 @@ public class DevMenu {
         private final String query;
         private final String payload;
         private final long armedUntil;
-
-        Holder(Page page, UUID target) {
-            this(page, target, 0);
-        }
 
         Holder(Page page, UUID target, int index) {
             this(page, target, index, null, null, 0L);

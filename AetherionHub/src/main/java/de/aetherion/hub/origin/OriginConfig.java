@@ -98,10 +98,6 @@ public final class OriginConfig {
             return path.get(0);
         }
 
-        public double[] end() {
-            return path.get(path.size() - 1);
-        }
-
         public boolean padContains(int x, int y, int z) {
             return trigger == Trigger.PAD && min != null && max != null
                     && x >= Math.min(min[0], max[0]) && x <= Math.max(min[0], max[0])

@@ -24,14 +24,6 @@ public enum LangCode {
         return id;
     }
 
-    public String display() {
-        return display;
-    }
-
-    public String status() {
-        return status;
-    }
-
     public boolean german() {
         return this == DE;
     }

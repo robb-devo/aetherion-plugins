@@ -608,10 +608,6 @@ final class SaintBody {
         return rig.point(needle[s], 0, 0.1f, 0);
     }
 
-    Vector3f toe(int s) {
-        return rig.point(foot[s], 0, -0.25f, 0.03f);
-    }
-
     Vector3f chestPoint() {
         return rig.point(chest, 0, 0.3f, 0);
     }

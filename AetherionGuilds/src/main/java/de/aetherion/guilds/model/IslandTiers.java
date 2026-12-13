@@ -19,15 +19,6 @@ public final class IslandTiers {
         return Math.max(8, base) + (clamp(level) - 1) * 8;
     }
 
-    public static int bankSlots(int level, int members) {
-        int extra = members >= 8 ? 9 : 0;
-        return Math.min(45, 9 * clamp(level) + extra);
-    }
-
-    public static long coinCap(int level, int members) {
-        return 25_000L * clamp(level) * Math.max(1, members);
-    }
-
     /**
      * Island Tier costs (island highlight pass): coins only, simple numbers. The record keeps its old
      * compacted-cobble / core fields (0 now) so existing menus and checks stay valid.

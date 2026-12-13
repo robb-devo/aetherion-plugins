@@ -2401,29 +2401,6 @@ public class RecipeRegistry {
         registerWrapUpgrade(id, category, result, rarity, center, surround);
     }
 
-    /**
-     * Full checker wrap (4+4). Kept for any leftover 8-mat crafts.
-     * Skill ladders use {@link #registerLadderMix}.
-     */
-    private void registerMixedPlusUpgrade(
-            String id,
-            RecipeCategory category,
-            ItemStack result,
-            Rarity rarity,
-            ItemStack center,
-            ItemStack vertical,
-            ItemStack horizontal
-    ) {
-        registerSimple(
-                id,
-                category,
-                result,
-                rarity,
-                List.of("VHV", "HCH", "VHV"),
-                createMixedIngredients('V', vertical, 'H', horizontal, 'C', center)
-        );
-    }
-
     private void registerWrapUpgrade(
             String id,
             RecipeCategory category,
@@ -2439,29 +2416,6 @@ public class RecipeRegistry {
                 rarity,
                 List.of("XXX", "XCX", "XXX"),
                 createMixedIngredients('X', surround, 'C', center)
-        );
-    }
-
-    /**
-     * Corners + edges (4+4). Kept as a primitive; T5 skill ladders use
-     * {@link #registerLadderPeak} (1 premium + 3 support).
-     */
-    private void registerDualWrapUpgrade(
-            String id,
-            RecipeCategory category,
-            ItemStack result,
-            Rarity rarity,
-            ItemStack center,
-            ItemStack corners,
-            ItemStack edges
-    ) {
-        registerSimple(
-                id,
-                category,
-                result,
-                rarity,
-                List.of("ACA", "ECE", "ACA"),
-                createMixedIngredients('A', corners, 'E', edges, 'C', center)
         );
     }
 
@@ -2550,54 +2504,6 @@ public class RecipeRegistry {
                 rarity,
                 List.of(" V ", "HCH", " V "),
                 createMixedIngredients('V', bulk(vertical), 'H', bulk(horizontal), 'C', center)
-        );
-    }
-
-    /**
-     * Wave 2 T4: exactly 1 previous + 2+2 new mats, diagonal cross. A Compacted slot is eased to 16 Compressed (A-60).
-     * Harder to read than T3 plus — same count, rarer mats, more interesting shape.
-     * Shape: {@code A B /  C  / B A}
-     */
-    private void registerLadderCross(
-            String id,
-            RecipeCategory category,
-            ItemStack result,
-            Rarity rarity,
-            ItemStack center,
-            ItemStack first,
-            ItemStack second
-    ) {
-        registerSimple(
-                id,
-                category,
-                result,
-                rarity,
-                List.of("A B", " C ", "B A"),
-                createMixedIngredients('A', bulk(eased(first)), 'B', bulk(eased(second)), 'C', center)
-        );
-    }
-
-    /**
-     * Wave 2 T5: exactly 1 previous + 1 premium + 3 support slots. A Compacted slot is eased to 16 Compressed (A-60).
-     * Same pattern as the Wave 1 mining pick T5 fix. Never 2–3× the predecessor.
-     * Shape: {@code  S  / SCS /  P }
-     */
-    private void registerLadderPeak(
-            String id,
-            RecipeCategory category,
-            ItemStack result,
-            Rarity rarity,
-            ItemStack center,
-            ItemStack premium,
-            ItemStack support
-    ) {
-        registerSimple(
-                id,
-                category,
-                result,
-                rarity,
-                List.of(" S ", "SCS", " P "),
-                createMixedIngredients('S', bulk(eased(support)), 'C', center, 'P', bulk(eased(premium)))
         );
     }
 

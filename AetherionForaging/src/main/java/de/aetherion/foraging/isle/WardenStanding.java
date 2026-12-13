@@ -34,10 +34,6 @@ public final class WardenStanding {
         return TITLES[Math.max(0, Math.min(TITLES.length - 1, level))];
     }
 
-    public static int pointsFor(int level) {
-        return AT[Math.max(0, Math.min(AT.length - 1, level))];
-    }
-
     public static String line(ForageProfile profile) {
         int level = level(profile.standing);
         if (level >= maxLevel()) {

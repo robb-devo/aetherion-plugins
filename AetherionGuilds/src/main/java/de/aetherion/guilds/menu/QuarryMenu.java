@@ -204,10 +204,6 @@ public final class QuarryMenu {
         ChromePage.open(player, inventory, ChromePage.Theme.MINE);
     }
 
-    public void handle(Player player, Holder holder, int slot) {
-        handle(player, holder, slot, null);
-    }
-
     public void handle(Player player, Holder holder, int slot, org.bukkit.event.inventory.ClickType click) {
         MinionService.QuarryRef ref = find(holder);
         if (ref == null) {
@@ -347,10 +343,6 @@ public final class QuarryMenu {
         }
 
         public UUID ownerId() {
-            return ownerId;
-        }
-
-        public UUID guildId() {
             return ownerId;
         }
 

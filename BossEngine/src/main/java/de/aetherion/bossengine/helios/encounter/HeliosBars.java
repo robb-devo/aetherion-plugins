@@ -136,10 +136,6 @@ public final class HeliosBars {
         flag(main, BossBar.Flag.CREATE_WORLD_FOG, fog);
     }
 
-    public void color(BossBar.Color color) {
-        main.color(color);
-    }
-
     /** The movement bar: phase name and progress through it (or the enrage countdown). */
     public void movement(String title, float progress, BossBar.Color color) {
         if (movement == null) {

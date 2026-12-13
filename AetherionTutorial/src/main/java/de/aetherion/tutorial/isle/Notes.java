@@ -142,16 +142,6 @@ final class Notes implements QuestProgressAccess {
     }
 
     @Override
-    public void unlockForagerChop(Player player) {
-        inner.unlockForagerChop(player);
-    }
-
-    @Override
-    public void npcLine(Player player, String npcId, String displayName, String line) {
-        inner.npcLine(player, npcId, displayName, line);
-    }
-
-    @Override
     public void suppress(Player player) {
         inner.suppress(player);
     }
@@ -174,11 +164,6 @@ final class Notes implements QuestProgressAccess {
     @Override
     public List<QuestNpcInfo> npcs() {
         return inner.npcs();
-    }
-
-    @Override
-    public ItemStack npcAnchor(String npcId) {
-        return inner.npcAnchor(npcId);
     }
 
     @Override

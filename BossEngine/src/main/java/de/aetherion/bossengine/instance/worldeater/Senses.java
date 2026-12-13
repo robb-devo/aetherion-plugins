@@ -89,10 +89,6 @@ public final class Senses {
         applyTime(currentSky());
     }
 
-    public float skyTime() {
-        return time;
-    }
-
     public void skyOff() {
         timeOn = false;
         for (UUID id : new ArrayList<>(timed)) {
@@ -108,10 +104,6 @@ public final class Senses {
     public void weather(WeatherType type) {
         weather = type;
         applyWeather(currentSky(), true);
-    }
-
-    public WeatherType weather() {
-        return weather;
     }
 
     public void weatherOff() {
@@ -184,31 +176,6 @@ public final class Senses {
         double t = (now - borderFrom) / (double) (borderGoalAt - borderFrom);
         borderSize = borderStart + (borderGoal - borderStart) * t;
         return borderSize;
-    }
-
-    public double borderGoal() {
-        return borderGoal;
-    }
-
-    public boolean borderShown() {
-        return borderOn;
-    }
-
-    public double borderX() {
-        return borderX;
-    }
-
-    public double borderZ() {
-        return borderZ;
-    }
-
-    /** True when the location is inside the edge of the world (or no edge is shown). */
-    public boolean inside(Location at) {
-        if (!borderOn) {
-            return true;
-        }
-        double half = borderSize() * 0.5;
-        return Math.abs(at.getX() - borderX) <= half && Math.abs(at.getZ() - borderZ) <= half;
     }
 
     /** How far outside the edge a location is (0 when inside). */

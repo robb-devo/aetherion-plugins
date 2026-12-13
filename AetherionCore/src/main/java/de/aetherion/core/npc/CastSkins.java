@@ -104,22 +104,6 @@ public final class CastSkins {
         }
     }
 
-    /** True when the plugin's jar bundles {@code skins/cast/<castId>.png}. */
-    public static boolean bundled(Plugin owner, String castId) {
-        if (owner == null || castId == null) {
-            return false;
-        }
-        try (InputStream in = owner.getResource("skins/cast/" + castId.toLowerCase(Locale.ROOT) + ".png")) {
-            return in != null;
-        } catch (IOException ex) {
-            return false;
-        }
-    }
-
-    public static boolean isSigned(String castId) {
-        return castId != null && cache().isString("skins." + castId.toLowerCase(Locale.ROOT) + ".value");
-    }
-
     private static String identifier(String castId) {
         return FOLDER + "/" + castId + ".png";
     }

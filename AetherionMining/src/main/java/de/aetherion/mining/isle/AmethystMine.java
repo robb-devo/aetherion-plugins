@@ -95,7 +95,6 @@ public final class AmethystMine implements Listener {
         Stage stage = Stage.QUIET;
         /** The meter is up under the crosshair. */
         boolean shown;
-        int nextDeepHum;
     }
 
     private final MineIsle isle;
@@ -140,11 +139,6 @@ public final class AmethystMine implements Listener {
     /** Amethyst family for crystal blocks the ore enum doesn't list (blocks, buds). */
     static IsleOre oreOf(Material material) {
         return counts(material) ? IsleOre.AMETHYST : null;
-    }
-
-    public double resonance(Player player) {
-        State state = states.get(player.getUniqueId());
-        return state == null ? 0.0d : state.value;
     }
 
     public Stage stage(Player player) {

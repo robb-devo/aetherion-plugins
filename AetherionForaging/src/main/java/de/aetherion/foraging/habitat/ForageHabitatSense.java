@@ -294,9 +294,6 @@ public final class ForageHabitatSense {
     }
 
     public record Rule(String id, String display, int priority, Set<Material> materials) {
-        boolean matches(Material mat) {
-            return materials.contains(mat);
-        }
     }
 
     private record CacheEntry(Rule rule, long atMs) {

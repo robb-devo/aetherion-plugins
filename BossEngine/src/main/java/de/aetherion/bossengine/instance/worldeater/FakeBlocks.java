@@ -71,10 +71,6 @@ public final class FakeBlocks {
         return true;
     }
 
-    public boolean painted(int x, int y, int z) {
-        return fakes.containsKey(SiteLayout.key(x, y, z));
-    }
-
     public int size() {
         return fakes.size();
     }

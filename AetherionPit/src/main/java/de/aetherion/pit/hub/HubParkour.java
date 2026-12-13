@@ -306,14 +306,6 @@ public final class HubParkour implements Listener {
         return enabled() ? new Location(world, start[0] - 1.5, start[1], start[2] + 0.5, -90f, 0f) : null;
     }
 
-    public boolean running(Player player) {
-        return runs.containsKey(player.getUniqueId());
-    }
-
-    public boolean riding(Player player) {
-        return rides.containsKey(player.getUniqueId());
-    }
-
     // ------------------------------------------------------------------ movement
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

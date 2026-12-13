@@ -92,10 +92,6 @@ public final class MerchantChestService {
         }
     }
 
-    public NamespacedKey chestKey() {
-        return chestKey;
-    }
-
     /** Nearest placed sample chest to {@code from}, or null. */
     public Location nearestLocation(Location from) {
         if (from == null || from.getWorld() == null || chests.isEmpty()) {
@@ -192,14 +188,6 @@ public final class MerchantChestService {
             save();
         }
         return first;
-    }
-
-    public boolean isUnlocked(Player player) {
-        if (player == null) {
-            return false;
-        }
-        migrateLegacy(player);
-        return unlocked.contains(player.getUniqueId());
     }
 
     public void tryOpen(Player player, Block block) {

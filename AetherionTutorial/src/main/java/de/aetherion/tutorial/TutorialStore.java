@@ -79,11 +79,6 @@ public final class TutorialStore {
         return new File(dir, id + ".yml");
     }
 
-    /** True when this player has a file at all. */
-    public boolean known(UUID id) {
-        return id != null && (cache.containsKey(id) || file(id).isFile());
-    }
-
     /** The player's entry (a fresh NEW one when there is no file). Always read from disk: other backends write too. */
     public Entry load(UUID id) {
         Entry entry = new Entry();

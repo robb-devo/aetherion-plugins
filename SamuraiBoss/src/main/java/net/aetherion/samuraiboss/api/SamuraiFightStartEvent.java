@@ -19,15 +19,6 @@ public final class SamuraiFightStartEvent extends Event {
         this.players = players;
     }
 
-    public String getArenaId() {
-        return arenaId;
-    }
-
-    /** Spieler, die beim Start im Dojo waren. */
-    public List<Player> getPlayers() {
-        return players;
-    }
-
     @Override
     public @NotNull HandlerList getHandlers() {
         return HANDLERS;

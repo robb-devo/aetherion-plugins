@@ -1,9 +1,6 @@
 package de.aetherion.bossengine.integration;
 
-import de.aetherion.core.AetherEntities;
-
 import org.bukkit.Bukkit;
-import org.bukkit.entity.Entity;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.Plugin;
 
@@ -17,10 +14,6 @@ public class AetherMobsBridge {
 
     public boolean isAvailable() {
         return Bukkit.getPluginManager().isPluginEnabled("AetherMobs");
-    }
-
-    public boolean isPetEntity(Entity entity) {
-        return AetherEntities.isPet(entity);
     }
 
     public double bossDropMultiplier(org.bukkit.entity.Player player) {

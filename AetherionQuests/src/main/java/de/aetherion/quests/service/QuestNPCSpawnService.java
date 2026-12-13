@@ -283,18 +283,6 @@ public class QuestNPCSpawnService {
         // npcs.yml is the source of truth after migrate.
     }
 
-    private void saveIfMissing(NPCDataStorage storage, World world, String id, double x, double y, double z, float yaw) {
-        QuestNPC npc = QuestNPCRegistry.getNPC(id);
-        if (npc == null || storage.hasSavedNPC(id)) {
-            return;
-        }
-        storage.saveNPC(npc, new Location(world, x, y, z, yaw, 0f));
-        AetherionQuests plugin = AetherionQuests.getInstance();
-        if (plugin != null) {
-            plugin.getLogger().info("Seeded spawn position for quest NPC: " + id);
-        }
-    }
-
     private void stripLeftoverVisuals() {
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : List.copyOf(world.getEntities())) {

@@ -556,6 +556,8 @@ public final class JournalMenu {
         // Another bookmark inside the open book, or taking the book out of the hotbar (or back from a sub-menu).
         boolean turning = player.getOpenInventory().getTopInventory().getHolder() instanceof Holder;
         de.aetherion.core.api.InventoryVeil.open(player, inventory, lower);
+        // with the Lullvane client: each bookmark clickable over its whole length and glowing under the mouse
+        de.aetherion.core.api.ClientHotspots.send(player, JournalPage.homeSpots(ribbons, names));
         bookmarks.put(player.getUniqueId(), new Bookmark(chapter, System.currentTimeMillis()));
         if (fresh) {
             JournalSounds.reveal(player);
@@ -1539,10 +1541,6 @@ public final class JournalMenu {
 
         Holder(Chapter chapter) {
             this.chapter = chapter;
-        }
-
-        public Chapter chapter() {
-            return chapter;
         }
 
         @Override

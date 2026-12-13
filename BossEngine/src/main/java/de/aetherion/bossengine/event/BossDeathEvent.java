@@ -66,18 +66,8 @@ public class BossDeathEvent extends Event {
         return lootByPlayer;
     }
 
-    public List<ItemStack> getLoot() {
-        List<ItemStack> all = new ArrayList<>();
-        lootByPlayer.values().forEach(all::addAll);
-        return all;
-    }
-
     public boolean isDropLoot() {
         return dropLoot;
-    }
-
-    public void setDropLoot(boolean dropLoot) {
-        this.dropLoot = dropLoot;
     }
 
     @Override

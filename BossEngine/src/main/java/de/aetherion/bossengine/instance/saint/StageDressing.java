@@ -362,10 +362,6 @@ final class StageDressing {
             }
         }
 
-        Vector3f aimPoint() {
-            return new Vector3f(aim);
-        }
-
         void remove() {
             SaintFx.kill(beam);
             SaintFx.kill(poolA);

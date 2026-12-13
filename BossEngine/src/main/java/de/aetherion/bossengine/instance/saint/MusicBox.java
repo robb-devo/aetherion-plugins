@@ -58,14 +58,6 @@ public final class MusicBox {
         playing = false;
     }
 
-    boolean playing() {
-        return playing;
-    }
-
-    int beat() {
-        return beat;
-    }
-
     void tick() {
         if (!playing) {
             return;

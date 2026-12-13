@@ -155,10 +155,6 @@ public final class FactoryGoals {
         load();
     }
 
-    public List<Goal> all() {
-        return goals;
-    }
-
     /** The first goal not done yet, or null when the ladder is climbed. */
     public Goal next(IslandHost host) {
         for (Goal goal : goals) {
@@ -195,11 +191,6 @@ public final class FactoryGoals {
 
     public void attachGifted(java.util.function.ToIntFunction<IslandHost> gifted) {
         this.gifted = gifted == null ? host -> 0 : gifted;
-    }
-
-    /** Every few seconds for a member on their island: newly done goals get their beat (once per island). */
-    public void check(Player player, IslandHost host) {
-        check(player, host, false);
     }
 
     /**

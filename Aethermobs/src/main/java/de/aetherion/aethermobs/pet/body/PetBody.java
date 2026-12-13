@@ -1,7 +1,6 @@
 package de.aetherion.aethermobs.pet.body;
 
 import de.aetherion.aethermobs.pet.PetInstance;
-import de.aetherion.items.model.Rarity;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -135,20 +134,12 @@ public final class PetBody {
         rig.baseY = y;
     }
 
-    public int partCount() {
-        return rig.partCount();
-    }
-
     public Rig rig() {
         return rig;
     }
 
     public Skeleton skeleton() {
         return rig.skeleton;
-    }
-
-    public boolean isEquipped() {
-        return equipped;
     }
 
     public void attach(Plugin plugin, ItemDisplay anchor) {
@@ -654,17 +645,5 @@ public final class PetBody {
 
     float speed() {
         return speed;
-    }
-
-    int age() {
-        return age;
-    }
-
-    Rarity rarity() {
-        return pet == null || pet.getRarity() == null ? Rarity.COMMON : pet.getRarity();
-    }
-
-    public boolean breathing() {
-        return breathTicks > 0;
     }
 }

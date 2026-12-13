@@ -31,10 +31,6 @@ public final class ForagingAxeProgress {
         return id != null && id.toLowerCase(Locale.ROOT).startsWith("foraging_axe");
     }
 
-    public static boolean hasProgress(ItemStack item) {
-        return isAxe(item) && (level(item) > 1 || xp(item) > 0);
-    }
-
     public static int maxLevel(ItemStack item) {
         return SkillToolCaps.maxLevel(itemId(item));
     }
@@ -151,16 +147,6 @@ public final class ForagingAxeProgress {
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.35f);
             player.sendMessage("§aThe axe took a note. §fAxe Lv. " + level + "§8/§7" + cap + "§a.");
         }
-    }
-
-    public static void refreshLore(ItemStack item) {
-        if (!isAxe(item) || !item.hasItemMeta()) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        int cap = maxLevel(item);
-        de.aetherion.items.item.LoreLocale.writeLore(meta, withProgress(de.aetherion.items.item.LoreLocale.canonicalLore(meta), level(item), xp(item), cap));
-        item.setItemMeta(meta);
     }
 
     private static List<String> withProgress(List<String> lore, int level, int xp, int maxLevel) {

@@ -1,6 +1,5 @@
 package de.aetherion.bossengine.trigger.impl;
 
-import de.aetherion.bossengine.api.SpawnCause;
 import de.aetherion.bossengine.trigger.AbstractSpawnTrigger;
 import de.aetherion.bossengine.trigger.BossSpawner;
 import de.aetherion.bossengine.trigger.SpawnType;
@@ -18,11 +17,6 @@ public class CommandTrigger extends AbstractSpawnTrigger {
     @Override
     public SpawnType getType() {
         return SpawnType.COMMAND;
-    }
-
-    @Override
-    public SpawnCause getCause() {
-        return SpawnCause.COMMAND;
     }
 
     @Override

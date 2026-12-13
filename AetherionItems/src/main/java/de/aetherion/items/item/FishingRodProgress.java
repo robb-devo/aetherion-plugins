@@ -25,12 +25,6 @@ public final class FishingRodProgress {
     public static final double ROD_SPEED_PER_LEVEL = 0.2;
     public static final double ROD_CATCH_PER_LEVEL = 0.5;
     public static final double ROD_FORTUNE_PER_LEVEL = 0.5;
-    public static final double ARMOR_SPEED_PER_LEVEL = 0.1;
-    public static final double ARMOR_CATCH_PER_LEVEL = 0.25;
-    public static final double ARMOR_FORTUNE_PER_LEVEL = 0.25;
-    public static final double CHARM_SPEED_PER_LEVEL = 0.15;
-    public static final double CHARM_CATCH_PER_LEVEL = 0.4;
-    public static final double CHARM_FORTUNE_PER_LEVEL = 0.4;
 
     private enum Kind {
         ROD,
@@ -45,25 +39,8 @@ public final class FishingRodProgress {
         return isRodId(itemId(item));
     }
 
-    public static boolean isArmor(ItemStack item) {
-        return isArmorId(itemId(item));
-    }
-
-    public static boolean isCharm(ItemStack item) {
-        return isCharmId(itemId(item));
-    }
-
-    /** Legacy: armor/charm may still carry frozen progress. Leveling is rod-only. */
-    public static boolean isGear(ItemStack item) {
-        return isRod(item) || isArmor(item) || isCharm(item);
-    }
-
     public static boolean canLevel(ItemStack item) {
         return isRod(item);
-    }
-
-    public static boolean hasProgress(ItemStack item) {
-        return canLevel(item) && (level(item) > 1 || xp(item) > 0);
     }
 
     public static int maxLevel(ItemStack item) {
@@ -114,25 +91,6 @@ public final class FishingRodProgress {
         return xpFrom(item.getItemMeta());
     }
 
-    public static int extraLevels(ItemMeta meta) {
-        if (meta == null) {
-            return 0;
-        }
-        return Math.max(0, levelFrom(meta, 100) - 1);
-    }
-
-    public static double speedPerLevel(boolean rod) {
-        return rod ? ROD_SPEED_PER_LEVEL : ARMOR_SPEED_PER_LEVEL;
-    }
-
-    public static double catchPerLevel(boolean rod) {
-        return rod ? ROD_CATCH_PER_LEVEL : ARMOR_CATCH_PER_LEVEL;
-    }
-
-    public static double fortunePerLevel(boolean rod) {
-        return rod ? ROD_FORTUNE_PER_LEVEL : ARMOR_FORTUNE_PER_LEVEL;
-    }
-
     private static int levelFrom(ItemMeta meta, int cap) {
         if (meta == null) {
             return 1;
@@ -181,12 +139,6 @@ public final class FishingRodProgress {
         }
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.5f, 1.35f);
         player.sendMessage("§bThe brine soaked in. §fRod leveled§b.");
-    }
-
-    public static void grant(Player player, ItemStack item, ItemManager items, int amount) {
-        if (player != null) {
-            grant(player, item, items, amount, player.getInventory()::setItemInMainHand);
-        }
     }
 
     private static int grant(
@@ -243,16 +195,6 @@ public final class FishingRodProgress {
             writeBack.accept(item);
         }
         return gained > 0 ? 1 : 0;
-    }
-
-    public static void refreshLore(ItemStack item) {
-        if (!canLevel(item) || !item.hasItemMeta()) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        int cap = maxLevel(item);
-        de.aetherion.items.item.LoreLocale.writeLore(meta, withProgress(de.aetherion.items.item.LoreLocale.canonicalLore(meta), Kind.ROD, level(item), xp(item), cap));
-        item.setItemMeta(meta);
     }
 
     private static void ensureKeys(ItemMeta meta) {

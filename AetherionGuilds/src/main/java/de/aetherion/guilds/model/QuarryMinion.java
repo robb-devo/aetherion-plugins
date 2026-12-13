@@ -51,24 +51,6 @@ public final class QuarryMinion {
     private Processor processor;
     private UUID visualId;
 
-    public QuarryMinion(UUID id, String type, int x, int y, int z, long lastTick, int stored, int level) {
-        this(id, type, x, y, z, lastTick, stored, level, Processor.NONE, 0, 0);
-    }
-
-    public QuarryMinion(
-            UUID id,
-            String type,
-            int x,
-            int y,
-            int z,
-            long lastTick,
-            int stored,
-            int level,
-            Processor processor
-    ) {
-        this(id, type, x, y, z, lastTick, stored, level, processor, 0, 0);
-    }
-
     public QuarryMinion(
             UUID id,
             String type,

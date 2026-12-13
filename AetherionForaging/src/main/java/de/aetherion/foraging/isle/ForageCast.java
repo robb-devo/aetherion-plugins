@@ -417,14 +417,6 @@ public final class ForageCast implements Listener {
         purgeStrayPlates();
     }
 
-    static boolean isOurs(Entity entity) {
-        if (entity == null) {
-            return false;
-        }
-        return entity.getPersistentDataContainer().has(ForageKeys.castPlate(), PersistentDataType.STRING)
-                || entity.getScoreboardTags().contains(HOLO_TAG);
-    }
-
     // ------------------------------------------------------------------ talking
 
     private void hookClicks() {

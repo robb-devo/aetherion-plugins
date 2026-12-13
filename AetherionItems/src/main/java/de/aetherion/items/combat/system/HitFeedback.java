@@ -443,14 +443,6 @@ final class HitFeedback {
         ActionBarLane.show(player, line, ticks);
     }
 
-    void plain(Player player, String en, String de, int ticks) {
-        ActionBarLane.show(player, Component.text(CombatSystem.t(player, en, de), NamedTextColor.GRAY), ticks);
-    }
-
-    private int count(int base) {
-        return Math.max(1, (int) Math.round(base * intensity()));
-    }
-
     private static Location chest(Player player) {
         return player.getLocation().add(0, player.getHeight() * 0.6, 0);
     }

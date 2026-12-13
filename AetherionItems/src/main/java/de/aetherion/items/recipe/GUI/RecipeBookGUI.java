@@ -29,10 +29,6 @@ import java.util.Map;
 
 public class RecipeBookGUI {
 
-    private static final String CATEGORY_TITLE = "§8Aetherion Recipe Book";
-    private static final String RECIPE_LIST_TITLE = "§8Aetherion Recipes";
-    private static final String RECIPE_DETAIL_TITLE = "§8Recipe Details";
-
     /** Categories page (a captioned book page): ready to craft, the book itself and where recipes come from. */
     public static final int READY_SLOT = 38;
     public static final int INDEX_HEADER_SLOT = 40;
@@ -477,10 +473,6 @@ public class RecipeBookGUI {
         playBookSound(player);
     }
 
-    public RecipeDefinition getArmorRecipe(Player player, int page, int slot) {
-        return getGearRecipe(player, RecipeCategory.ARMOR, page, slot);
-    }
-
     public RecipeDefinition getGearRecipe(Player player, RecipeCategory category, int page, int slot) {
         int column = RecipeBookLayout.armorColumnFromSlot(slot);
         int piece = RecipeBookLayout.armorPieceFromSlot(slot);
@@ -507,10 +499,6 @@ public class RecipeBookGUI {
                 || category == RecipeCategory.FORAGING
                 || category == RecipeCategory.FISHING
                 || category == RecipeCategory.AETHER_MOBS;
-    }
-
-    public void openRecipe(Player player, RecipeDefinition recipe) {
-        openRecipe(player, recipe, 1);
     }
 
     public void openRecipe(Player player, RecipeDefinition recipe, int page) {
@@ -968,10 +956,6 @@ public class RecipeBookGUI {
                 "§7Skill sacks sit after them — I → III.",
                 "§8The armor stands under Armor, on this skill's shelf."
         );
-    }
-
-    private List<List<RecipeDefinition>> groupedArmorSets(Player player) {
-        return groupedGearSets(player, RecipeCategory.ARMOR);
     }
 
     /**

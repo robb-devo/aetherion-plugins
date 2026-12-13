@@ -48,14 +48,6 @@ public final class Shapes {
         public void material(Material m) {
             HeliosStage.material(d, m);
         }
-
-        public void glow(Color c) {
-            HeliosStage.glow(d, c);
-        }
-
-        public Display display() {
-            return d;
-        }
     }
 
     /* ================================================================== beam */
@@ -93,20 +85,8 @@ public final class Shapes {
             stage.push(shell, HeliosStage.gone(b), interp);
         }
 
-        public void shellMaterial(Material m) {
-            HeliosStage.material(shell, m);
-        }
-
-        public Vector3f from() {
-            return a;
-        }
-
         public Vector3f to() {
             return b;
-        }
-
-        public float width() {
-            return width;
         }
     }
 
@@ -200,18 +180,6 @@ public final class Shapes {
             }
         }
 
-        public void glow(Color c) {
-            for (Display d : segs) {
-                HeliosStage.glow(d, c);
-            }
-        }
-
-        public void brightness(int level) {
-            for (Display d : segs) {
-                HeliosStage.brightness(d, level);
-            }
-        }
-
         private static boolean inGap(float ang, float from, float to) {
             float a = HMath.wrap(ang - from);
             float span = HMath.wrap(to - from);
@@ -264,12 +232,6 @@ public final class Shapes {
         public void material(Material m) {
             for (Display d : parts) {
                 HeliosStage.material(d, m);
-            }
-        }
-
-        public void glow(Color c) {
-            for (Display d : parts) {
-                HeliosStage.glow(d, c);
             }
         }
     }

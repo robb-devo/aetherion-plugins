@@ -272,22 +272,6 @@ public final class PetWalkSurface {
         return false;
     }
 
-    /** Swim cell: full water at feet, no half-block clutter in feet/head. */
-    public static boolean isClearFullWaterColumn(World world, int x, int y, int z) {
-        if (world == null) {
-            return false;
-        }
-        Block feet = world.getBlockAt(x, y, z);
-        Block head = world.getBlockAt(x, y + 1, z);
-        if (!isFullWaterBlock(feet)) {
-            return false;
-        }
-        if (isPartialWaterObstacle(feet) || isPartialWaterObstacle(head)) {
-            return false;
-        }
-        return true;
-    }
-
     public static boolean isCanopy(
             Material type
     ) {

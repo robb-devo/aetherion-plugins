@@ -205,13 +205,6 @@ public final class IsleGuideNpc implements Listener {
                 .has(ForageKeys.isleGuideAnchor(), PersistentDataType.BYTE);
     }
 
-    public void setHere(Player player) {
-        if (player == null || player.getLocation().getWorld() == null) {
-            return;
-        }
-        placeAt(player.getLocation(), player);
-    }
-
     public void placeAt(Location at, Player player) {
         if (at == null || at.getWorld() == null) {
             return;

@@ -89,10 +89,6 @@ public final class BetaNpcService {
         return location;
     }
 
-    public void placeAnchor(Location location) {
-        placeAnchor(location, null);
-    }
-
     /**
      * Set the shared anchor. When {@code placer} is set, they always get a personal
      * courier here (even if they already finished MEET_GUIDE) so admins can see it.

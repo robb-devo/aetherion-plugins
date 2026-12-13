@@ -32,9 +32,6 @@ import java.util.function.Supplier;
 public final class ShardShopMenu implements Listener {
 
     public static final String TITLE = "§bAether Shop";
-    public static final String TITLE_BOOSTS = "§bAether Shop §8· §dBoosts";
-    public static final String TITLE_MATERIALS = "§bAether Shop §8· §aMaterials";
-    public static final String TITLE_EXCLUSIVE = "§bAether Shop §8· §5Exclusive";
 
     /*
      * A book page like the Manager's: the balance on top, the shelves on row 2 with their name or price written

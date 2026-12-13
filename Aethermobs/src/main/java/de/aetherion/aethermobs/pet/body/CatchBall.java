@@ -170,17 +170,9 @@ public final class CatchBall {
         LIVE.clear();
     }
 
-    public Location location() {
-        return root.getLocation();
-    }
-
     /** Centre of the sphere in the world. */
     public Location center() {
         return root.getLocation();
-    }
-
-    public Color tint() {
-        return tint;
     }
 
     public boolean isResting() {

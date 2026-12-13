@@ -36,10 +36,6 @@ public final class ExileMapPaste {
     private ExileMapPaste() {
     }
 
-    public static boolean running() {
-        return RUNNING.get();
-    }
-
     public static void start(AetherionCore plugin, CommandSender sender) {
         if (plugin == null) {
             return;

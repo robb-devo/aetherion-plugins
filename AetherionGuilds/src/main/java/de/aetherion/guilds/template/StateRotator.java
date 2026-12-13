@@ -3,7 +3,6 @@ package de.aetherion.guilds.template;
 import org.bukkit.block.BlockFace;
 
 import java.util.LinkedHashMap;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -60,15 +59,6 @@ public final class StateRotator {
             }
         }
         return dir;
-    }
-
-    public static BlockFace cw(BlockFace face, int k) {
-        String rotated = cw(face.name().toLowerCase(Locale.ROOT), k);
-        try {
-            return BlockFace.valueOf(rotated.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException ignored) {
-            return face;
-        }
     }
 
     /** Horizontal index of a yaw: 0 south, 1 west, 2 north, 3 east. */

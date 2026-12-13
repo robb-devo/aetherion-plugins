@@ -104,10 +104,6 @@ final class HiddenChests implements Listener {
         };
     }
 
-    int total() {
-        return cells.size();
-    }
-
     /** A chest of ours was clicked: Quests opens it; the island counts the find. */
     @EventHandler(priority = EventPriority.MONITOR)
     public void onClick(PlayerInteractEvent event) {

@@ -74,18 +74,6 @@ public final class StrikeRhythm {
             }
             return best;
         }
-
-        public String label() {
-            return label;
-        }
-
-        public String chat() {
-            return chat;
-        }
-
-        public double fortune() {
-            return fortune;
-        }
     }
 
     private static final class State {
@@ -217,21 +205,6 @@ public final class StrikeRhythm {
     public double stacks(Player player) {
         State state = player == null ? null : states.get(player.getUniqueId());
         return state == null ? 0.0d : state.stacks;
-    }
-
-    public double best(Player player) {
-        State state = player == null ? null : states.get(player.getUniqueId());
-        return state == null ? 0.0d : state.best;
-    }
-
-    public int seam(Player player) {
-        State state = player == null ? null : states.get(player.getUniqueId());
-        return state == null ? 0 : state.seam;
-    }
-
-    public int bursts(Player player) {
-        State state = player == null ? null : states.get(player.getUniqueId());
-        return state == null ? 0 : state.bursts;
     }
 
     double oreFortune(Player player) {

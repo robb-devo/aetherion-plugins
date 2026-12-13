@@ -179,14 +179,6 @@ public final class EndlessEncounter {
             this.killsNeeded = Math.max(1, killsNeeded);
         }
 
-        public int mobsLeft() {
-            return mobsLeft;
-        }
-
-        public boolean doorOpen() {
-            return doorOpen;
-        }
-
         public double progress() {
             return Math.min(1.0, kills / (double) killsNeeded);
         }

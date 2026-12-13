@@ -14,7 +14,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.logging.Level;
 
@@ -268,9 +267,5 @@ public final class IslandFiles {
         }
         String key = fileName.substring(0, fileName.length() - 4).replaceFirst("_", ":");
         return IslandHost.parse(key) == null ? null : key;
-    }
-
-    public List<String> describe() {
-        return List.of("islands: " + docs.size(), "server: " + server, "version: " + VERSION);
     }
 }

@@ -54,10 +54,6 @@ public final class FarmIsleSeeder implements Runnable {
         this.plugin = plugin;
     }
 
-    public boolean isRunning() {
-        return running;
-    }
-
     /** Called once from onEnable when {@code farm-isle-cane.auto-seed} is on. */
     public void autoSeed() {
         if (!plugin.getConfig().getBoolean("farm-isle-cane.auto-seed", true)) {

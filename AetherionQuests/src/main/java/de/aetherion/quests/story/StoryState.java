@@ -14,7 +14,6 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.io.IOException;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -109,31 +108,6 @@ public final class StoryState implements StoryAccess {
     static boolean completed(QuestManager qm, Player player, String questId) {
         Quest quest = qm.getQuest(questId);
         return quest != null && qm.getQuestState(player, quest) == QuestState.COMPLETED;
-    }
-
-    @Override
-    public int stage(Player player) {
-        return stageOf(player);
-    }
-
-    // ------------------------------------------------------------------ server flags
-
-    @Override
-    public boolean flag(String key) {
-        return key != null && flags.getBoolean("flags." + key.toLowerCase(Locale.ROOT), false);
-    }
-
-    @Override
-    public void setFlag(String key, boolean value) {
-        if (key == null || key.isBlank()) {
-            return;
-        }
-        flags.set("flags." + key.toLowerCase(Locale.ROOT), value ? Boolean.TRUE : null);
-        try {
-            de.aetherion.core.persist.AtomicYaml.save(flags, flagsFile);
-        } catch (IOException ex) {
-            plugin.getLogger().warning("Could not save story-flags.yml: " + ex.getMessage());
-        }
     }
 
     // ------------------------------------------------------------------ player flags + Chronicle

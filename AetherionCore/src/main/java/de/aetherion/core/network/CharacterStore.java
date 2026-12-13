@@ -104,10 +104,6 @@ public final class CharacterStore {
     private final Policy policy;
     private final String here;
 
-    public CharacterStore(Plugin plugin, File dir, String here) {
-        this(plugin, dir, here, Policy.plain());
-    }
-
     public CharacterStore(Plugin plugin, File dir, String here, Policy policy) {
         this.plugin = plugin;
         this.dir = dir;
@@ -145,20 +141,12 @@ public final class CharacterStore {
         return here;
     }
 
-    public Policy policy() {
-        return policy;
-    }
-
     // ------------------------------------------------------------------ save
 
     public record SaveResult(boolean ok, String snapshotId, String error) {
         static SaveResult failed(String error) {
             return new SaveResult(false, "", error);
         }
-    }
-
-    public SaveResult saveCharacter(Player player, String reason, String toServer) {
-        return saveCharacter(player, reason, toServer, 0, false, 0);
     }
 
     /**

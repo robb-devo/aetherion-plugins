@@ -289,14 +289,6 @@ public final class HeraldRig {
         this.visible = on;
     }
 
-    public boolean visible() {
-        return visible;
-    }
-
-    public void scale(float s) {
-        this.scale = s;
-    }
-
     public void coreHeat(float heat) {
         this.coreHeat = HMath.clamp01(heat);
     }
@@ -332,20 +324,8 @@ public final class HeraldRig {
         return new Vector3f(chest.worldCenter);
     }
 
-    public Vector3f corePoint() {
-        return new Vector3f(core.worldCenter);
-    }
-
-    public Vector3f headPoint() {
-        return new Vector3f(head.worldCenter);
-    }
-
     public Vector3f handPoint(int side) {
         return new Vector3f(gauntlet[side].worldCenter);
-    }
-
-    public Vector3f forward() {
-        return new Vector3f((float) Math.sin(face), 0f, (float) Math.cos(face));
     }
 
     /* ================================================================== solve + push */

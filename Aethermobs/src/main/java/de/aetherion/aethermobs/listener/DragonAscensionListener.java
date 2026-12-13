@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.AetherKeys;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.ActivePetManager;
 import de.aetherion.aethermobs.pet.PetEntity;
@@ -24,7 +25,7 @@ import org.bukkit.persistence.PersistentDataType;
  */
 public final class DragonAscensionListener implements Listener {
 
-    private static final NamespacedKey ITEM_KEY = new NamespacedKey("aetherion", "item");
+    private static final NamespacedKey ITEM_KEY = AetherKeys.ITEM_ID;
     public static final String ITEM_ID = "dragon_ascension_vial";
 
     private final AetherMobs plugin;

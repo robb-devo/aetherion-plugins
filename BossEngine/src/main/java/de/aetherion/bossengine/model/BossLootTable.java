@@ -1,6 +1,5 @@
 package de.aetherion.bossengine.model;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -76,15 +75,5 @@ public class BossLootTable {
 
     public List<LootEntry> getRankLoot(int rank) {
         return rankLoot.getOrDefault(rank, List.of());
-    }
-
-    public List<LootEntry> allEntries() {
-        List<LootEntry> all = new ArrayList<>();
-        all.addAll(killerBonus);
-        all.addAll(shared);
-        all.addAll(perDamager);
-        all.addAll(topDamagerLoot);
-        rankLoot.values().forEach(all::addAll);
-        return all;
     }
 }

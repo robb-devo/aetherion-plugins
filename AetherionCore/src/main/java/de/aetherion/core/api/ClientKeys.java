@@ -50,11 +50,6 @@ public final class ClientKeys implements PluginMessageListener, Listener {
         Bukkit.getPluginManager().registerEvents(keys, plugin);
     }
 
-    /** True when this player's client told us its keys (the Lullvane client). */
-    public static boolean known(Player player) {
-        return player != null && KEYS.containsKey(player.getUniqueId());
-    }
-
     /** What the player bound {@code binding} ({@code key.sneak}) to, or null when the client never said. */
     public static Key key(Player player, String binding) {
         if (player == null || binding == null) {

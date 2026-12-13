@@ -68,10 +68,6 @@ public final class NetworkRouter implements Listener {
         return routes;
     }
 
-    public CharacterHost host() {
-        return host;
-    }
-
     public String here() {
         return link.serverName();
     }

@@ -580,30 +580,6 @@ final class DragonDirector {
         de.aetherion.bossengine.fx.ShapeFx.puff(center, Particle.REVERSE_PORTAL, 10, Math.max(0.35, 0.35), null);
     }
 
-    static void drawSilentBolt(Location ground) {
-        World world = ground.getWorld();
-        if (world == null) {
-            return;
-        }
-        if (de.aetherion.core.api.Vfx.bolt(ground.clone().add(0, 9.0, 0), ground, de.aetherion.bossengine.fx.ShapeFx.SPARK, 6)) {
-            world.playSound(ground, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.12f, 1.25f);
-            return;
-        }
-        ThreadLocalRandom random = ThreadLocalRandom.current();
-        double xJitter = 0;
-        double zJitter = 0;
-        for (int y = 0; y < 14; y++) {
-            xJitter += random.nextDouble(-0.35, 0.35);
-            zJitter += random.nextDouble(-0.35, 0.35);
-            Location p = ground.clone().add(xJitter, y * 0.65, zJitter);
-            de.aetherion.bossengine.fx.ShapeFx.puff(p, Particle.ELECTRIC_SPARK, 2, Math.max(0.04, 0.04), null);
-            if (y % 3 == 0) {
-                de.aetherion.bossengine.fx.ShapeFx.puff(p, Particle.END_ROD, 1, Math.max(0, 0), null);
-            }
-        }
-        world.playSound(ground, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 0.12f, 1.25f);
-    }
-
     private int introTicks() {
         return Math.max(20, instance.getTemplate().getOptions().getInvulnerableSpawnTicks());
     }

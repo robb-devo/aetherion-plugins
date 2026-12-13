@@ -32,8 +32,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.trim.ArmorTrim;
 import org.bukkit.inventory.meta.trim.TrimMaterial;
 import org.bukkit.inventory.meta.trim.TrimPattern;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
@@ -160,10 +158,6 @@ final class AshenSheathDirector {
         return isAshen() && (move != Move.NONE || isDying());
     }
 
-    boolean parrying() {
-        return isAshen() && move == Move.PARRY && actionTick >= PARRY_OPEN && actionTick <= PARRY_CLOSE;
-    }
-
     void onBind() {
         if (!isAshen()) {
             return;
@@ -245,76 +239,6 @@ final class AshenSheathDirector {
         plantDeathSphere(deathFocus);
         if (deathFocus.getWorld() != null) {
             ensureLeaves(deathFocus.getWorld(), deathFocus, LEAF_COUNT);
-        }
-        return true;
-    }
-
-    /**
-     * @return true when the striker was actually answered
-     */
-    boolean tryParry(Player striker) {
-        if (!parrying() || striker == null || !striker.isValid() || striker.isDead()) {
-            return false;
-        }
-        if (striker.getGameMode() == GameMode.SPECTATOR) {
-            return false;
-        }
-        LivingEntity entity = instance.getEntity();
-        if (entity == null || !entity.isValid()) {
-            return false;
-        }
-        World world = entity.getWorld();
-        world.playSound(entity.getLocation(), Sound.ITEM_SHIELD_BLOCK, 1.3f, 1.7f);
-        world.playSound(entity.getLocation(), Sound.ENTITY_PLAYER_ATTACK_CRIT, 1.1f, 0.55f);
-        world.playSound(entity.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.6f);
-        world.playSound(entity.getLocation(), Sound.BLOCK_BELL_USE, 0.7f, 1.35f);
-        world.spawnParticle(Particle.FLASH, entity.getEyeLocation(), 1, 0, 0, 0, 0);
-        guardShatter(entity.getLocation());
-        petalBurst(entity.getEyeLocation(), 22);
-        shout("&d&lAshen Sheath&7: &cCountered. &8(never strike the blue stance)");
-        HudStage.title(striker, Title.title(
-                TextUtil.component("&cCOUNTERED"),
-                TextUtil.component("&7Blue stance = hands off. Wait for &agreen&7."),
-                titleTimes()
-        ));
-        Location behind = striker.getLocation().clone().add(striker.getLocation().getDirection().multiply(-1.4));
-        behind.setY(striker.getLocation().getY());
-        Vector look = striker.getLocation().toVector().subtract(behind.toVector());
-        if (look.lengthSquared() > 0.01) {
-            behind.setDirection(look);
-        }
-        drawn = true;
-        clearLeafTornado();
-        instance.runInternalTeleport(() -> {
-            if (entity.isValid()) {
-                entity.teleport(behind);
-            }
-        });
-        syncKatana(entity);
-        slashSweep(behind.clone().add(0, 1.5, 0), striker.getEyeLocation(), BLOOD);
-        if (vulnerable(striker)) {
-            BossHits.crush(striker, entity, 58.0);
-            Vector knock = striker.getLocation().toVector().subtract(entity.getLocation().toVector());
-            if (knock.lengthSquared() < 0.01) {
-                knock = new Vector(0, 0.4, 0);
-            } else {
-                knock.normalize().multiply(1.35).setY(0.48);
-            }
-            striker.setVelocity(knock);
-            striker.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 36, 1, false, true, true));
-        }
-        move = Move.NONE;
-        actionTick = 0;
-        parryCd = PARRY_CD;
-        if (instance.healthPercent() > 66.0) {
-            drawn = false;
-        }
-        breath = breathForPhase();
-        if (entity instanceof Mob mob && !instance.isTransitioning()) {
-            mob.setAI(true);
-        }
-        if (instance.ashenParries() >= 2) {
-            shout("&d&lAshen Sheath&7: &fYou keep offering the same cut.");
         }
         return true;
     }
@@ -2259,15 +2183,6 @@ final class AshenSheathDirector {
             Location at = origin.clone().add(side.clone().multiply(joint[0])).add(0, joint[1], 0);
             world.spawnParticle(Particle.DUST_COLOR_TRANSITION, at, 1, 0.03, 0.05, 0.03, 0, ash);
         }
-    }
-
-    private void guardShatter(Location feet) {
-        World world = feet.getWorld();
-        if (world == null) {
-            return;
-        }
-        ringArc(feet, 1.3, 0.0, 0.0, 1.0, new Particle.DustOptions(GUARD, 1.4f), 1.2);
-        ringArc(feet, 2.0, 0.3, 0.0, 1.0, new Particle.DustOptions(HOT, 0.9f), 0.9);
     }
 
     /** Red section of the honor boundary facing a player who is outside it. */

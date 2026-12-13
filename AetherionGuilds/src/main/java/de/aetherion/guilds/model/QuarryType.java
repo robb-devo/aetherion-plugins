@@ -69,10 +69,6 @@ public enum QuarryType {
         return id;
     }
 
-    public String resourceKey() {
-        return resourceKey;
-    }
-
     public Material product() {
         return product;
     }

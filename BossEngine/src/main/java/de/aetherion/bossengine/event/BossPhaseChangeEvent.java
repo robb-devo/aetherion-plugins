@@ -30,14 +30,6 @@ public class BossPhaseChangeEvent extends Event implements Cancellable {
         return instance;
     }
 
-    public BossPhase getPreviousPhase() {
-        return previousPhase;
-    }
-
-    public BossPhase getNextPhase() {
-        return nextPhase;
-    }
-
     @Override
     public boolean isCancelled() {
         return cancelled;

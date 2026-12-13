@@ -90,26 +90,6 @@ public final class ClipBuilder {
         return this;
     }
 
-    public ClipBuilder pos(float t, float x, float y, float z) {
-        return pos(t, x, y, z, Ease.SMOOTH);
-    }
-
-    public ClipBuilder pos(float t, float x, float y, float z, Ease e) {
-        check();
-        pos.computeIfAbsent(current, k -> new ArrayList<>()).add(new RKey(t, x, y, z, e));
-        return this;
-    }
-
-    public ClipBuilder scale(float t, float s) {
-        return scale(t, s, Ease.SMOOTH);
-    }
-
-    public ClipBuilder scale(float t, float s, Ease e) {
-        check();
-        scl.computeIfAbsent(current, k -> new ArrayList<>()).add(new SKey(t, s, e));
-        return this;
-    }
-
     /**
      * Ganze Schlüsselpose als Keyframe. Alle Knochen, die in IRGENDEINER Pose dieses Clips
      * vorkommen, bekommen hier einen Key (nicht genannte = Ruhe).

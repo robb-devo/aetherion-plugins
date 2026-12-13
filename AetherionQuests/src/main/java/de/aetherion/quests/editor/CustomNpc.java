@@ -63,10 +63,6 @@ public final class CustomNpc {
         return id;
     }
 
-    public void setId(String id) {
-        this.id = id;
-    }
-
     public String getName() {
         return name;
     }
@@ -194,10 +190,6 @@ public final class CustomNpc {
         this.mode = mode == null ? NpcMode.DIALOG : mode;
     }
 
-    public boolean isQuestNpc() {
-        return getMode() == NpcMode.QUEST || hasLinkedQuest();
-    }
-
     public boolean isAutoQuest() {
         return autoQuest;
     }
@@ -249,10 +241,6 @@ public final class CustomNpc {
         } else {
             questPages.put(stage, pageId.toLowerCase(Locale.ROOT));
         }
-    }
-
-    public Map<QuestState, String> questPages() {
-        return Collections.unmodifiableMap(questPages);
     }
 
     /** Where the conversation opens for a player whose main quest is in {@code stage}. */
@@ -315,11 +303,6 @@ public final class CustomNpc {
             return null;
         }
         return pages.get(pageId.toLowerCase(Locale.ROOT));
-    }
-
-    public DialoguePage ensurePage(String pageId) {
-        String key = sanitizePageId(pageId);
-        return pages.computeIfAbsent(key, DialoguePage::empty);
     }
 
     /** Pages in display order: first page, then the rest as stored. */
@@ -460,14 +443,6 @@ public final class CustomNpc {
         return linkedQuestId;
     }
 
-    public int totalLines() {
-        int total = 0;
-        for (DialoguePage page : pages.values()) {
-            total += page.lines().size();
-        }
-        return total;
-    }
-
     public int totalChoices() {
         int total = 0;
         for (DialoguePage page : pages.values()) {
@@ -593,10 +568,6 @@ public final class CustomNpc {
             page.lines.add("Hello there.");
             page.choices.add(new DialogueChoice("Goodbye", DialogueAction.CLOSE, ""));
             return page;
-        }
-
-        public static DialoguePage empty(String id) {
-            return new DialoguePage(id);
         }
 
         public String id() {

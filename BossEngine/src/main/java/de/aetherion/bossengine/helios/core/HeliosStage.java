@@ -73,10 +73,6 @@ public final class HeliosStage {
         return this;
     }
 
-    public Location anchor() {
-        return anchor.clone();
-    }
-
     public World world() {
         return world;
     }
@@ -89,18 +85,9 @@ public final class HeliosStage {
         return owner;
     }
 
-    public Group root() {
-        return root;
-    }
-
     /** Everyone who watches (sounds, sky, titles): participants including echoes. */
     public List<Player> audience() {
         return audience.get();
-    }
-
-    /** Everyone the stage may hurt right now. */
-    public List<Player> fighters() {
-        return fighters.get();
     }
 
     public float timeScale() {
@@ -173,14 +160,6 @@ public final class HeliosStage {
 
         private final List<Display> list = new ArrayList<>();
         private boolean closed;
-
-        public Display block(Material material, Color glow, int brightness, boolean force) {
-            return piece(null, material, null, brightness, force);
-        }
-
-        public Display block(Material material, int brightness) {
-            return piece(null, material, null, brightness, true);
-        }
 
         public Display block(BlockData data, Color glow, int brightness, boolean force) {
             return piece(null, data.getMaterial(), data, brightness, force);
@@ -428,12 +407,6 @@ public final class HeliosStage {
     public void particle(Particle particle, Vector3fc at, int count, double spread, double speed) {
         if (world != null) {
             de.aetherion.core.api.Vfx.puff(at(at), particle, count, spread, null);
-        }
-    }
-
-    public void dust(Vector3fc at, Color color, float size, int count, double spread) {
-        if (world != null) {
-            de.aetherion.core.api.Vfx.puff(at(at), Particle.DUST, count, spread, new Particle.DustOptions(color, size));
         }
     }
 

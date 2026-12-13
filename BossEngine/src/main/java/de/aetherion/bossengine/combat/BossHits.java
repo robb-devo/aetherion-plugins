@@ -1,6 +1,7 @@
 package de.aetherion.bossengine.combat;
 
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.combat.IncomingHits;
 
 import org.bukkit.Bukkit;
 import org.bukkit.NamespacedKey;
@@ -239,14 +240,14 @@ public final class BossHits {
 
     private static void beginRawHit() {
         try {
-            Class.forName("de.aetherion.items.combat.IncomingHits").getMethod("beginRaw").invoke(null);
+            IncomingHits.beginRaw();
         } catch (Throwable ignored) {
         }
     }
 
     private static void endRawHit() {
         try {
-            Class.forName("de.aetherion.items.combat.IncomingHits").getMethod("endRaw").invoke(null);
+            IncomingHits.endRaw();
         } catch (Throwable ignored) {
         }
     }

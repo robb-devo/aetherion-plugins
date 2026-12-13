@@ -2,6 +2,7 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
+import de.aetherion.items.util.DisplayFx;
 
 import io.papermc.paper.entity.TeleportFlag;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -707,17 +708,6 @@ public final class PortalGunPortals implements Listener {
 
     private enum Kind { WALL, FLOOR, CEILING }
 
-    /**
-     * Legacy inner class name from older Hub Items jars. Aim logic now lives in
-     * {@link Frame} / placement helpers — kept so additive jar-surface checks stay green.
-     */
-    @Deprecated
-    @SuppressWarnings("unused")
-    private static final class Aim {
-        private Aim() {
-        }
-    }
-
     private enum Channel {
         AZURE("Azure", "§b", Color.fromRGB(70, 185, 255),
                 Material.LIGHT_BLUE_CONCRETE, Material.LIGHT_BLUE_STAINED_GLASS, Material.BLUE_CONCRETE, 1.6f),
@@ -922,20 +912,20 @@ public final class PortalGunPortals implements Listener {
 
         void pose(float k, int ticks) {
             for (int i = 0; i < rim.size(); i++) {
-                ease(rim.get(i), rimTf(i, k), ticks);
+                DisplayFx.ease(rim.get(i), rimTf(i, k), ticks);
             }
             for (int j = 0; j < fill.size(); j++) {
-                ease(fill.get(j), stripTf(j, FILL_STRIPS, a * 0.97, b * 0.97, FILL_Z0, FILL_Z1, k), ticks);
+                DisplayFx.ease(fill.get(j), stripTf(j, FILL_STRIPS, a * 0.97, b * 0.97, FILL_Z0, FILL_Z1, k), ticks);
             }
             poseDepth(depth ? k : 0.001f, ticks);
         }
 
         void poseDepth(float k, int ticks) {
             for (int j = 0; j < ring.size(); j++) {
-                ease(ring.get(j), stripTf(j, RING_STRIPS, a * 0.97, b * 0.97, RING_Z0, RING_Z1, k), ticks);
+                DisplayFx.ease(ring.get(j), stripTf(j, RING_STRIPS, a * 0.97, b * 0.97, RING_Z0, RING_Z1, k), ticks);
             }
             for (int j = 0; j < core.size(); j++) {
-                ease(core.get(j), stripTf(j, CORE_STRIPS, a * 0.6, b * 0.7, CORE_Z0, CORE_Z1, k), ticks);
+                DisplayFx.ease(core.get(j), stripTf(j, CORE_STRIPS, a * 0.6, b * 0.7, CORE_Z0, CORE_Z1, k), ticks);
             }
         }
 
@@ -1015,10 +1005,10 @@ public final class PortalGunPortals implements Listener {
         void collapse() {
             closeTimer = 5;
             for (int i = 0; i < rim.size(); i++) {
-                ease(rim.get(i), rimTf(i, 0.02f), 4);
+                DisplayFx.ease(rim.get(i), rimTf(i, 0.02f), 4);
             }
             for (int j = 0; j < fill.size(); j++) {
-                ease(fill.get(j), stripTf(j, FILL_STRIPS, a * 0.97, b * 0.97, FILL_Z0, FILL_Z1, 0.02f), 4);
+                DisplayFx.ease(fill.get(j), stripTf(j, FILL_STRIPS, a * 0.97, b * 0.97, FILL_Z0, FILL_Z1, 0.02f), 4);
             }
             poseDepth(0.001f, 3);
         }
@@ -1156,15 +1146,6 @@ public final class PortalGunPortals implements Listener {
         Vector3f centre = basis.transform(new Vector3f(cx, cy, cz));
         Vector3f half = rot.transform(new Vector3f(sx * 0.5f, sy * 0.5f, sz * 0.5f));
         return new Transformation(centre.sub(half), rot, new Vector3f(sx, sy, sz), new Quaternionf());
-    }
-
-    private static void ease(BlockDisplay display, Transformation tf, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(tf);
     }
 
     private static BlockDisplay spawn(Location at, Material material, Color glow, Transformation tf) {

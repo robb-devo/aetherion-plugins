@@ -2,6 +2,7 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
+import de.aetherion.items.util.DisplayFx;
 
 import com.destroystokyo.paper.ParticleBuilder;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
@@ -813,7 +814,6 @@ public final class SkyreaverSpoolsListener implements Listener {
         int groundTicks;
         int floatTicks;
         int stall;
-        long gasReadyAt;
         long graceUntil;
         long lastClick;
 
@@ -926,12 +926,12 @@ public final class SkyreaverSpoolsListener implements Listener {
             for (int i = 0; i < CABLE_SEGS; i++) {
                 double t = (i + 1) / (double) CABLE_SEGS;
                 Vector next = bezier(hand, mid, end, t);
-                ease(seg[i], bar(prev.clone().subtract(latch), next.clone().subtract(latch), th), 1);
+                DisplayFx.ease(seg[i], bar(prev.clone().subtract(latch), next.clone().subtract(latch), th), 1);
                 prev = next;
             }
             if (shot >= 1f && !landed) {
                 landed = true;
-                ease(claw, clawTf(0.17f), 3);
+                DisplayFx.ease(claw, clawTf(0.17f), 3);
                 Location at = anchorLoc.clone();
                 world.spawnParticle(Particle.CRIT, at, 6, 0.05, 0.05, 0.05, 0.18);
                 world.spawnParticle(Particle.DUST, at, 4, 0.08, 0.08, 0.08, 0,
@@ -946,12 +946,12 @@ public final class SkyreaverSpoolsListener implements Listener {
             Vector3f to = new Vector3f((float) handRel.getX(), (float) handRel.getY(), (float) handRel.getZ());
             List<Display> list = new ArrayList<>(CABLE_SEGS + 1);
             for (BlockDisplay d : seg) {
-                ease(d, point(new Vector3f(to)), 3);
+                DisplayFx.ease(d, point(new Vector3f(to)), 3);
                 if (d != null) {
                     list.add(d);
                 }
             }
-            ease(claw, point(new Vector3f()), 3);
+            DisplayFx.ease(claw, point(new Vector3f()), 3);
             if (claw != null) {
                 list.add(claw);
             }
@@ -1002,15 +1002,6 @@ public final class SkyreaverSpoolsListener implements Listener {
 
     private static Transformation point(Vector3f at) {
         return new Transformation(at, new Quaternionf(), new Vector3f(0.001f, 0.001f, 0.001f), new Quaternionf());
-    }
-
-    private static void ease(BlockDisplay display, Transformation tf, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(tf);
     }
 
     private static BlockDisplay spawnDisplay(Location at, Material material, Color glow, Transformation tf) {

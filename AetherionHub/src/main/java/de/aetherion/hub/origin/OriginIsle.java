@@ -352,10 +352,6 @@ public final class OriginIsle implements Listener {
         }
     }
 
-    public Location loc(double[] p) {
-        return config.location(p);
-    }
-
     int seedSpawns() {
         int seeded = 0;
         for (OriginConfig.SpawnSeed seed : config.spawnSeeds().values()) {
@@ -451,10 +447,6 @@ public final class OriginIsle implements Listener {
 
     public OriginBells bells() {
         return bells;
-    }
-
-    public OriginAmbience ambience() {
-        return ambience;
     }
 
     public OriginEvents events() {

@@ -52,13 +52,6 @@ public final class BossGrounds {
     private BossGrounds() {
     }
 
-    /** Another fixed ground (a plugin that builds its own arena registers it at start). */
-    public static void add(String world, double x, double y, double z, double radius, double halfHeight) {
-        if (world != null && !world.isBlank()) {
-            extra.add(new Ground(world, x, y, z, radius, halfHeight));
-        }
-    }
-
     /** BossEngine: the places where a boss stands right now. */
     public static void publishLive(List<Location> bosses) {
         live = bosses == null ? List.of() : List.copyOf(new ArrayList<>(bosses));

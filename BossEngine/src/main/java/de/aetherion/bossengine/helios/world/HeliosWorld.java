@@ -47,10 +47,6 @@ public final class HeliosWorld {
         return world;
     }
 
-    public static boolean isHelios(World world, HeliosConfig config) {
-        return world != null && world.getName().equalsIgnoreCase(config.worldName());
-    }
-
     private static void configure(World w, HeliosConfig config) {
         w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
         w.setGameRule(GameRule.DO_WEATHER_CYCLE, false);

@@ -41,10 +41,4 @@ public class PetRegistry {
     public Collection<PetDefinition> getAll() {
         return definitions.values();
     }
-
-    public boolean exists(
-            String id
-    ) {
-        return definitions.containsKey(id);
-    }
 }

@@ -234,10 +234,4 @@ public final class LangPack {
         ConfigurationSection section = de.getConfigurationSection("dialogs");
         return section == null ? 0 : section.getKeys(false).size();
     }
-
-    public static List<String> missingHint() {
-        List<String> out = new ArrayList<>();
-        out.add("§8German pack is experimental — missing lines stay English.");
-        return out;
-    }
 }

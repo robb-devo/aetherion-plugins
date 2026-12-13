@@ -31,11 +31,6 @@ public class StationaryTrigger extends AbstractSpawnTrigger implements Listener 
     }
 
     @Override
-    public SpawnCause getCause() {
-        return SpawnCause.TIMER;
-    }
-
-    @Override
     public void start(BossSpawner host) {
         stop();
         nextAllowedMs = 0L;

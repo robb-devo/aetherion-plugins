@@ -71,9 +71,4 @@ public final class CatchRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.CATCH));
     }
-
-    @Override
-    public String description() {
-        return "Throw catch spheres from a solid habitat pad, click the timing window, mixed catcher gear + optional follow pet.";
-    }
 }

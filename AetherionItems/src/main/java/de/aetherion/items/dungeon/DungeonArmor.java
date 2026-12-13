@@ -47,10 +47,6 @@ public final class DungeonArmor {
         return itemId != null && itemId.toLowerCase(Locale.ROOT).startsWith("dungeon_vestige_");
     }
 
-    public static boolean isVestige(ItemStack item, ItemManager items) {
-        return items != null && isVestige(items.getItemId(item));
-    }
-
     public static boolean isAttuned(String itemId) {
         if (DungeonCalling.fromItemId(itemId) == null) {
             return false;
@@ -205,22 +201,6 @@ public final class DungeonArmor {
         return true;
     }
 
-    private static void stripWornIf(PlayerInventory inventory, DungeonPiece piece, Predicate<ItemStack> match) {
-        if (inventory == null || match == null) {
-            return;
-        }
-        if (piece == null) {
-            for (DungeonPiece each : DungeonPiece.values()) {
-                stripWornIf(inventory, each, match);
-            }
-            return;
-        }
-        ItemStack worn = piece.worn(inventory);
-        if (worn != null && !worn.getType().isAir() && match.test(worn)) {
-            piece.wear(inventory, null);
-        }
-    }
-
     private static void giveOrDrop(Player player, ItemStack item) {
         if (player == null || item == null || item.getType().isAir()) {
             return;
@@ -283,10 +263,6 @@ public final class DungeonArmor {
         return lore;
     }
 
-    public static List<String> attunedLore(DungeonCalling calling, DungeonPiece piece, ItemStats stats) {
-        return attunedLore(calling, piece, stats, DungeonGearTier.T1);
-    }
-
     public static List<String> attunedLore(
             DungeonCalling calling,
             DungeonPiece piece,
@@ -323,10 +299,6 @@ public final class DungeonArmor {
             lore.addAll(DungeonGearProgress.previewLines(0, 0, 1.0d));
         }
         return lore;
-    }
-
-    public static List<String> weaponLore(DungeonWeaponKind kind, DungeonGearTier tier, ItemStats stats) {
-        return weaponLore(kind, tier, stats, tier == null || tier == DungeonGearTier.T1);
     }
 
     public static List<String> weaponLore(

@@ -69,11 +69,6 @@ public final class HudTop {
             this.rank = rank;
             this.top = top;
         }
-
-        /** False for the tiers that only ever show as a card under the compass. */
-        public boolean takesTop() {
-            return top;
-        }
     }
 
     /** One claim as the HUD draws it under the compass. */
@@ -208,15 +203,6 @@ public final class HudTop {
         }
         Screen screen = SCREENS.get(player.getUniqueId());
         return screen != null && screen.claims.containsKey(bar);
-    }
-
-    /** True while {@code bar} is the one on this player's top. */
-    public static boolean onTop(Player player, Object bar) {
-        if (player == null || bar == null) {
-            return false;
-        }
-        Screen screen = SCREENS.get(player.getUniqueId());
-        return screen != null && screen.top != null && screen.top.bar == bar;
     }
 
     /** True while this player has any bar on top (the slot is taken). */

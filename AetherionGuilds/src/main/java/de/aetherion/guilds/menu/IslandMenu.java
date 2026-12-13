@@ -35,17 +35,6 @@ import java.util.List;
  */
 public final class IslandMenu implements MenuKit.Menu {
 
-    /**
-     * Legacy inventory-holder inner class from older Guilds jars. MenuKit owns holders now —
-     * kept so additive jar-surface checks against MMO-D stay green.
-     */
-    @Deprecated
-    @SuppressWarnings("unused")
-    public static final class Holder {
-        private Holder() {
-        }
-    }
-
     private static final int HEADER = 4;
     private static final int BUILD = 20;
     private static final int PRODUCTION = 22;

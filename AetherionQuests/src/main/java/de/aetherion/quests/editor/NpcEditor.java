@@ -3,7 +3,6 @@ package de.aetherion.quests.editor;
 import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
-import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.editor.gui.DialogueMenu;
 import de.aetherion.quests.editor.gui.EditorItems;
@@ -180,18 +179,6 @@ public final class NpcEditor {
     }
 
     // ------------------------------------------------------------------ navigation
-
-    public void openMain(Player player) {
-        HomeMenu.open(player);
-    }
-
-    public void openEdit(Player player, CustomNpc npc) {
-        if (npc == null) {
-            error(player, "That NPC doesn't exist anymore.");
-            return;
-        }
-        OverviewMenu.open(player, npc.getId());
-    }
 
     /** Reopens where the player left off (chat "Back to the editor" links). */
     public void back(Player player) {
@@ -816,9 +803,5 @@ public final class NpcEditor {
             return;
         }
         runtime.talk(player, npc);
-    }
-
-    public boolean fancyAvailable() {
-        return FancyNpcFacade.isAvailable();
     }
 }

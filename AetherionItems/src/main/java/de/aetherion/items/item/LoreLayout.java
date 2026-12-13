@@ -58,10 +58,6 @@ public final class LoreLayout {
     private LoreLayout() {
     }
 
-    public static List<String> normalize(List<String> lore, String itemId) {
-        return normalize(lore, itemId, null);
-    }
-
     public static List<String> normalize(List<String> lore, String itemId, Rarity rarity) {
         if (lore == null) {
             return null;
@@ -559,18 +555,6 @@ public final class LoreLayout {
                 || lower.contains("level cap"));
     }
 
-    static boolean isHintLine(String line) {
-        if (line == null) {
-            return false;
-        }
-        String lower = plain(line).toLowerCase(Locale.ROOT);
-        return lower.contains("hold shift") || lower.contains("sneak in inventory") || isDungeonLine(line);
-    }
-
-    static boolean isCategoryBanner(String line) {
-        return isTypeLabelLine(line);
-    }
-
     /** Legacy type banners that the type line replaces ("Aetherion Mining Set", "⛏ Mining Tool II", …). */
     static boolean isTypeLabelLine(String line) {
         if (line == null) {
@@ -623,30 +607,5 @@ public final class LoreLayout {
 
     static boolean isDungeonStatPreview(String line) {
         return de.aetherion.items.dungeon.DungeonArmor.isStandaloneDungeonStatPreview(line);
-    }
-
-    static boolean isAbilityLine(String line) {
-        if (line == null) {
-            return false;
-        }
-        String lower = plain(line).toLowerCase(Locale.ROOT);
-        return lower.contains("right-click")
-                || lower.contains("hold right")
-                || lower.contains("no arrows required");
-    }
-
-    static boolean isMechanicalExtra(String line) {
-        if (line == null) {
-            return false;
-        }
-        String plain = plain(line).trim();
-        return plain.contains("+") || plain.contains("%");
-    }
-
-    static boolean isPersonalFlavor(String line) {
-        if (line == null) {
-            return false;
-        }
-        return line.startsWith(FLAVOR);
     }
 }

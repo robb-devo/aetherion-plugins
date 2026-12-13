@@ -58,18 +58,6 @@ public final class SkillSack {
         return item;
     }
 
-    public static boolean isLeatherBag(ItemStack item) {
-        return LEATHER_BAG_ID.equalsIgnoreCase(rawItemId(item));
-    }
-
-    private static String rawItemId(ItemStack item) {
-        if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
-            return null;
-        }
-        ItemMeta meta = item.getItemMeta();
-        return meta == null ? null : meta.getPersistentDataContainer().get(ItemKeys.item(), PersistentDataType.STRING);
-    }
-
     /** Representative raw drop used in the T1 ring / T2–T3 upgrade crafts. */
     public static CompressedResource craftResource(Skill skill) {
         return switch (skill) {
@@ -370,17 +358,6 @@ public final class SkillSack {
             }
         }
         return null;
-    }
-
-    /** All 12 sacks, skill-major — dev shelves. */
-    public static List<ItemStack> all() {
-        List<ItemStack> out = new ArrayList<>();
-        for (Skill skill : Skill.values()) {
-            for (Tier tier : Tier.values()) {
-                out.add(create(skill, tier));
-            }
-        }
-        return out;
     }
 
     private static String rawId(ItemStack item) {

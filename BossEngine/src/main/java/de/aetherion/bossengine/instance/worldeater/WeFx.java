@@ -4,7 +4,6 @@ import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.BossKeys;
-import de.aetherion.bossengine.util.TextUtil;
 
 import net.kyori.adventure.title.Title;
 
@@ -22,7 +21,6 @@ import de.aetherion.bossengine.body.BossBlocks;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -31,7 +29,6 @@ import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -78,11 +75,6 @@ public final class WeFx {
         this.combatRadius = radius;
         this.combatBelow = below;
         this.combatAbove = above;
-        return this;
-    }
-
-    public WeFx combatFilter(Predicate<Player> filter) {
-        this.combatFilter = filter == null ? p -> true : filter;
         return this;
     }
 
@@ -157,27 +149,6 @@ public final class WeFx {
         return display;
     }
 
-    public TextDisplay text(Vector3f at, String text, float viewRange) {
-        if (world == null) {
-            return null;
-        }
-        TextDisplay display = world.spawn(at(at), TextDisplay.class, d -> {
-            d.setPersistent(false);
-            d.setBillboard(Display.Billboard.CENTER);
-            d.setAlignment(TextDisplay.TextAlignment.CENTER);
-            d.setShadowed(true);
-            d.setLineWidth(240);
-            d.setBackgroundColor(Color.fromARGB(90, 0, 0, 0));
-            d.setViewRange(viewRange);
-            d.text(TextUtil.component(text));
-            if (keys != null) {
-                keys.tagBeamFx(d, owner);
-            }
-        });
-        spawned.add(display);
-        return display;
-    }
-
     private void prepare(Display d, Color glow, int brightness) {
         d.setPersistent(false);
         d.setGravity(false);
@@ -236,20 +207,6 @@ public final class WeFx {
         if (d.isValid()) {
             d.remove();
         }
-    }
-
-    /** Drop references to displays that are already gone (chunk unload, external removal). */
-    public void purge() {
-        for (Iterator<Display> it = spawned.iterator(); it.hasNext(); ) {
-            Display d = it.next();
-            if (d == null || !d.isValid()) {
-                it.remove();
-            }
-        }
-    }
-
-    public int count() {
-        return spawned.size();
     }
 
     public void clear() {
@@ -438,12 +395,6 @@ public final class WeFx {
     public void particle(Particle particle, Vector3f at, int count, double spread, double speed) {
         if (world != null) {
             de.aetherion.core.api.Vfx.puff(at(at), particle, count, spread, null);
-        }
-    }
-
-    public void particle(Particle particle, Vector3f at, int count, double sx, double sy, double sz, double speed) {
-        if (world != null) {
-            de.aetherion.core.api.Vfx.puff(at(at), particle, count, Math.max(sx, sz), null);
         }
     }
 

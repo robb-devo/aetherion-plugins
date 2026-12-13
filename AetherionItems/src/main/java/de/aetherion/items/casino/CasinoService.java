@@ -39,7 +39,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class CasinoService implements Listener {
 
-    public static final String NPC_NAME = "§6Lucky Vince";
     public static final String PREFIX = "§6Lucky Vince §8» §f";
 
     static final int LOBBY_SLOTS_SLOT = 11;

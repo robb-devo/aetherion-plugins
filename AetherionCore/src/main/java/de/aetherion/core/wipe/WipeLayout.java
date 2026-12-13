@@ -14,9 +14,6 @@ import java.util.List;
  */
 public final class WipeLayout {
 
-    /** Documented production path; used only when {@code wipe.shared-root} is set to it. */
-    public static final String DEFAULT_PRODUCTION_SHARED_ROOT = "/var/opt/minecraft/crafty/shared";
-
     private final JavaPlugin plugin;
     private final File serverRoot;
     private final String configuredSharedRoot;

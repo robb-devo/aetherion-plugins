@@ -38,9 +38,4 @@ public final class MineRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.MINE));
     }
-
-    @Override
-    public String description() {
-        return "Teleport to Eldervale interior pads and break ores/stone. Mixed T1–T4 pick, mining skills equipped.";
-    }
 }

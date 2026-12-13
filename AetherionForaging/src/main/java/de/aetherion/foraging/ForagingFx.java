@@ -9,7 +9,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.entity.Player;
 
 /**
@@ -22,17 +21,6 @@ final class ForagingFx {
     private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
 
     private ForagingFx() {
-    }
-
-    /** Fell-mark spark while chopping — keep subtle. Teaching sparks live at the lumberjack. */
-    static void spark(Location at) {
-        World world = at.getWorld();
-        if (world == null) {
-            return;
-        }
-        Location center = at.clone().add(0.5, 0.35, 0.5);
-        de.aetherion.core.api.Vfx.puff(center, Particle.HAPPY_VILLAGER, 2, Math.max(0.16, 0.16), null);
-        de.aetherion.core.api.Vfx.puff(center, Particle.COMPOSTER, 1, Math.max(0.12, 0.12), null);
     }
 
     static void start(Player player) {
@@ -48,16 +36,6 @@ final class ForagingFx {
             player.spawnParticle(Particle.HAPPY_VILLAGER, center, 5, 0.22, 0.25, 0.22, 0.0);
             player.spawnParticle(Particle.COMPOSTER, center, 3, 0.18, 0.2, 0.18, 0.0);
         }
-    }
-
-    /** A soft creak (tutorial beats). */
-    static void creak(Player player) {
-        player.playSound(player.getLocation(), Sound.BLOCK_WOOD_HIT, 0.45f, 0.65f);
-    }
-
-    /** Fail telegraph — the aim time is running out. One soft, low knock per fell. */
-    static void slip(Player player) {
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.45f, 0.7f);
     }
 
     static void success(Player player, Location at) {
@@ -104,11 +82,6 @@ final class ForagingFx {
 
     static String word(boolean perfect) {
         return perfect ? "§6Perfect fell." : "§aClean fell.";
-    }
-
-    static void miss(Player player) {
-        ActionBarLane.show(player, Component.text("Missed the fell.", NamedTextColor.RED));
-        player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.55f, 0.55f);
     }
 
     /** Readable fail: why, what it cost, and that other trees are fine. */

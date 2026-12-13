@@ -78,10 +78,6 @@ public final class FancyNpcFacade {
         return api == null ? null : api.getClass().getMethod("getNpcManager").invoke(api);
     }
 
-    public static Object manager(Object api) throws ReflectiveOperationException {
-        return api == null ? null : api.getClass().getMethod("getNpcManager").invoke(api);
-    }
-
     /**
      * {@code true} when FancyNpcs is missing (callers skip the wait) or when
      * {@code isLoaded} is absent / already true.

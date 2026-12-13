@@ -78,10 +78,6 @@ public final class RadarHud {
         return rows;
     }
 
-    void draw(HudPen pen, Player player, long tick, int state) {
-        draw(pen, player, tick, state, true);
-    }
-
     /** {@code withMap} false keeps the bare compass even where a place has a map (config {@code hud.minimap}). */
     void draw(HudPen pen, Player player, long tick, int state, boolean withMap) {
         UUID id = player.getUniqueId();

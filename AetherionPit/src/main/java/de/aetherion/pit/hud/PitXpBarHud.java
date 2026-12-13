@@ -3,7 +3,6 @@ package de.aetherion.pit.hud;
 import de.aetherion.pit.AetherionPit;
 import de.aetherion.pit.data.PitDataStore;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /** Puts Pit level into the vanilla XP bar (level number + progress to next). */
@@ -25,13 +24,5 @@ public final class PitXpBarHud {
         float progress = Math.min(0.999f, Math.max(0f, (float) stats.xp() / (float) need));
         player.setLevel(Math.max(0, stats.level()));
         player.setExp(progress);
-    }
-
-    private void tickAll() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (plugin.safeZone().isPitWorld(player.getWorld())) {
-                sync(player);
-            }
-        }
     }
 }

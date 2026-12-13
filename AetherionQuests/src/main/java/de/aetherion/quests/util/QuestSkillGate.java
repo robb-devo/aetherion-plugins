@@ -19,10 +19,6 @@ public final class QuestSkillGate {
     }
 
 
-    public static boolean meets(Player player, Quest quest) {
-        return failReason(player, quest) == null;
-    }
-
 
     /**
      * @return null if ok, otherwise a short player-facing deny line
@@ -119,15 +115,6 @@ public final class QuestSkillGate {
         return raw.charAt(0) + raw.substring(1).toLowerCase(java.util.Locale.ROOT);
     }
 
-
-    /** Highest level the player has in {@code category}, or -1 while the skill system is offline. */
-    public static int categoryLevel(Player player, AetherSkill.Category category) {
-        SkillService skills = skills();
-        if (skills == null || player == null || category == null) {
-            return -1;
-        }
-        return skills.highestLevel(player, category);
-    }
 
     /** Aetherion (account) level, or -1 when Items is offline. */
     public static int accountLevel(Player player) {

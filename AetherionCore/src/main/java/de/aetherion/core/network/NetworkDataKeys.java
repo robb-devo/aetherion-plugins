@@ -14,7 +14,6 @@ import java.util.Map;
 public final class NetworkDataKeys {
 
     public static final String SKILLS_FILE = "skills.yml";
-    public static final String STORAGE_FILE = "storage";
 
     private NetworkDataKeys() {
     }
@@ -29,10 +28,6 @@ public final class NetworkDataKeys {
 
     public static String skills() {
         return yamlFile(SKILLS_FILE);
-    }
-
-    public static String storage() {
-        return blob(STORAGE_FILE);
     }
 
     public static Object lookupYaml(Map<String, Object> plain, String fileName) {

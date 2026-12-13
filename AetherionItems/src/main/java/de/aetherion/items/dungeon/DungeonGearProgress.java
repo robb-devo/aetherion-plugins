@@ -58,10 +58,6 @@ public final class DungeonGearProgress {
         return stored == null ? 0 : Math.max(0, stored);
     }
 
-    public static int xpToNext(int level) {
-        return xpToNext(level, LEVELS_PER_CORE);
-    }
-
     public static int xpToNext(int level, ItemStack item) {
         return xpToNext(level, maxLevel(item));
     }
@@ -78,10 +74,6 @@ public final class DungeonGearProgress {
 
     public static double dungeonLevelMultiplier(int level) {
         return 1.0d + (0.01d * Math.max(0, level));
-    }
-
-    public static int dungeonLevelPercent(int level) {
-        return (int) Math.round((dungeonLevelMultiplier(level) - 1.0d) * 100.0d);
     }
 
     /**
@@ -102,12 +94,6 @@ public final class DungeonGearProgress {
             mult *= dungeonLevelMultiplier(level);
         }
         return mult;
-    }
-
-    /** @deprecated use {@link #dungeonBonusMultiplier} */
-    @Deprecated
-    public static double dungeonMultiplier(ItemStack item, ItemManager items, int level) {
-        return dungeonBonusMultiplier(item, items, level);
     }
 
     /** Percent stronger in dungeons from cores + gear level (matches combat bonus). */
@@ -253,10 +239,6 @@ public final class DungeonGearProgress {
     public static List<String> previewLines(int level, int currentXp, double baseMultiplier, int cap, Rarity rarity) {
         int percent = (int) Math.round((Math.max(1.0d, baseMultiplier) * dungeonLevelMultiplier(level) - 1.0d) * 100.0d);
         return displayLines(level, currentXp, percent, Math.max(LEVELS_PER_CORE, cap), rarity);
-    }
-
-    public static List<String> levelLines(int level, int currentXp) {
-        return previewLines(level, currentXp, 1.0d);
     }
 
     private static void patchLore(ItemMeta meta, ItemStack item, ItemManager items, int level, int currentXp) {

@@ -28,7 +28,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -56,7 +55,6 @@ public final class StructureService {
     private final HostService hosts;
     private final TemplateLibrary templates;
     private final PasteService paste;
-    private final File file;
     private final Map<String, Map<UUID, PlacedStructure>> byHost = new HashMap<>();
     private final Map<UUID, PlacedStructure> byId = new HashMap<>();
     private final Map<UUID, PlacedStructure> byMinion = new HashMap<>();
@@ -81,7 +79,6 @@ public final class StructureService {
         this.hosts = hosts;
         this.templates = templates;
         this.paste = paste;
-        this.file = new File(plugin.getDataFolder(), "island_structures.yml");
     }
 
     /**
@@ -563,13 +560,6 @@ public final class StructureService {
     // placing
     // ------------------------------------------------------------------------------------------------
 
-    public long priceFor(IslandHost host, StructureType type) {
-        if (type == StructureType.STORAGE_HUT && count(host, StructureType.STORAGE_HUT) == 0) {
-            return 0L;
-        }
-        return type.coins();
-    }
-
     /** Checks limits, workshop and item requirements. Returns null when fine, else the reason. */
     public String blockedReason(Player player, IslandHost host, StructureType type) {
         if (!type.buildable()) {
@@ -868,14 +858,6 @@ public final class StructureService {
             de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
         dirty = true;
-    }
-
-    public static String itemName(String itemId) {
-        return switch (itemId) {
-            case "quarry_compressor" -> "Quarry Mill";
-            case "quarry_compactor" -> "Quarry Forge";
-            default -> itemId;
-        };
     }
 
     /**

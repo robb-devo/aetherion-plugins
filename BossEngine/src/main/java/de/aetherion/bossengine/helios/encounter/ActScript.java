@@ -254,11 +254,6 @@ public abstract class ActScript implements BossScript {
         return 1;
     }
 
-    /** Beats of rest after a flurry of {@link #flurryLength()} moves. */
-    protected int restBeats() {
-        return 4;
-    }
-
     protected int flurryLength() {
         return 3;
     }
@@ -270,12 +265,6 @@ public abstract class ActScript implements BossScript {
         modeTick = 0;
         nextPickAt = clock + enc.tempo().ticksUntil(1);
         enc.cinematic(false);
-    }
-
-    protected void enterInterlude() {
-        endAttacks();
-        mode = Mode.INTERLUDE;
-        modeTick = 0;
     }
 
     /** Delay the next pick (a scripted beat, a stagger). */

@@ -1186,34 +1186,6 @@ public final class IslandLaunchPads implements Listener {
         return null;
     }
 
-    /** Build the return pad south of the Origin pad (floating platform). */
-    public void placeReturnPad(World world) {
-        ConfigurationSection s = plugin.getConfig().getConfigurationSection("island-pads.return-platform");
-        if (s == null) {
-            return;
-        }
-        int minX = s.getInt("min.x");
-        int minY = s.getInt("min.y");
-        int minZ = s.getInt("min.z");
-        int maxX = s.getInt("max.x");
-        int maxY = s.getInt("max.y");
-        int maxZ = s.getInt("max.z");
-        for (int x = minX - 1; x <= maxX + 1; x++) {
-            for (int z = minZ - 1; z <= maxZ + 1; z++) {
-                world.getBlockAt(x, minY - 1, z).setType(Material.STONE, false);
-            }
-        }
-        for (int x = minX; x <= maxX; x++) {
-            for (int z = minZ; z <= maxZ; z++) {
-                for (int y = minY; y <= maxY; y++) {
-                    world.getBlockAt(x, y, z).setType(Material.SLIME_BLOCK, false);
-                }
-            }
-        }
-        plugin.getLogger().info("Return slime pad placed at "
-                + minX + "," + minY + "," + minZ + " -> " + maxX + "," + maxY + "," + maxZ);
-    }
-
     private record Pad(
             String id,
             String world,

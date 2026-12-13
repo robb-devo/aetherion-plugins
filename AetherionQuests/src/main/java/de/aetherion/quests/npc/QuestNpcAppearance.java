@@ -7,7 +7,6 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.List;
 
@@ -23,15 +22,6 @@ public final class QuestNpcAppearance {
 
     public static NamespacedKey npcKey() {
         return AetherKeys.QUEST_NPC;
-    }
-
-    public static NamespacedKey visualKey() {
-        return new NamespacedKey(plugin(), "quest_npc_visual");
-    }
-
-    public static boolean isVisual(Entity entity) {
-        return entity != null
-                && entity.getPersistentDataContainer().has(visualKey(), PersistentDataType.BYTE);
     }
 
     public static String npcId(Entity entity) {
@@ -57,13 +47,6 @@ public final class QuestNpcAppearance {
         }
     }
 
-    public static void tagNpc(Entity entity, String npcId) {
-        if (entity == null || npcId == null || npcId.isBlank()) {
-            return;
-        }
-        entity.getPersistentDataContainer().set(npcKey(), PersistentDataType.STRING, npcId.toLowerCase());
-    }
-
     public static void removeTree(Entity entity) {
         if (entity == null) {
             return;
@@ -76,9 +59,5 @@ public final class QuestNpcAppearance {
             vehicle.removePassenger(entity);
         }
         entity.remove();
-    }
-
-    private static JavaPlugin plugin() {
-        return JavaPlugin.getProvidingPlugin(QuestNpcAppearance.class);
     }
 }

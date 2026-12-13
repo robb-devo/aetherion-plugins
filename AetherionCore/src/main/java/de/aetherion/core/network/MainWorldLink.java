@@ -1,8 +1,6 @@
 package de.aetherion.core.network;
 
 import de.aetherion.core.AetherionCore;
-import de.aetherion.core.api.AetherServices;
-import de.aetherion.core.api.DungeonAccess;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -52,10 +50,6 @@ public final class MainWorldLink implements PluginMessageListener, Listener {
                 + (isMainWorld() ? " (local warps)" : " (warps connect to " + mainServer + ")"));
     }
 
-    public TransferSnapshotStore snapshots() {
-        return snapshots;
-    }
-
     public String mainServer() {
         return mainServer;
     }
@@ -89,59 +83,6 @@ public final class MainWorldLink implements PluginMessageListener, Listener {
         } catch (Exception ex) {
             plugin.getLogger().log(Level.FINE, "GetServer failed for " + player.getName(), ex);
         }
-    }
-
-    /**
-     * @return true when this server is not mmo-r and the caller must not teleport locally
-     */
-    public boolean handoff(Player player, String spawnId) {
-        if (player == null || !player.isOnline()) {
-            return false;
-        }
-        if (isMainWorld()) {
-            return false;
-        }
-        String warp = spawnId == null ? "" : spawnId.trim().toLowerCase(Locale.ROOT);
-        NetworkRouter router = plugin.router();
-        if (router != null && router.canTravel()) {
-            // v6: the character moves (ledger, freeze, rollback); the warp is finished on arrival.
-            if (!router.travel(player, mainServer,
-                    warp.isBlank() ? RouteBook.Kind.NONE : RouteBook.Kind.WARP, warp, NetworkRouter.DEPART_MAIN, "warp")) {
-                player.sendMessage("§cCould not reach Lullvane right now. Nothing moved.");
-            }
-            return true;
-        }
-        DungeonAccess dungeons = AetherServices.dungeons();
-        if (dungeons != null) {
-            dungeons.leaveInstance(player);
-        }
-        long savedAt = snapshots == null ? -1L : snapshots.save(
-                player, 0, false, warp.isBlank() ? null : warp, mainServer);
-        if (savedAt < 0L) {
-            player.sendMessage("§cCould not save your gear for the transfer. Your inventory was not touched.");
-            return true;
-        }
-        // Hub → MMO should use Pit TransferBridge (plain Connect, harbour join).
-        // This path is for non-main backends that need a pending spawn id.
-        player.sendMessage("§5✦ §7Crossing to §fLullvane§7…");
-        boolean sent = connect(player, mainServer);
-        if (!sent) {
-            if (snapshots != null) {
-                snapshots.discardIfUnclaimed(player.getUniqueId(), savedAt);
-            }
-            player.sendMessage("§cCould not reach Lullvane. Your inventory was not touched.");
-            return true;
-        }
-        java.util.UUID id = player.getUniqueId();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            Player still = Bukkit.getPlayer(id);
-            if (still != null && still.isOnline() && snapshots != null) {
-                snapshots.discardIfUnclaimed(id, savedAt);
-                plugin.getLogger().info("Connect to " + mainServer + " did not move " + still.getName()
-                        + " — snapshot discarded, inventory left in place.");
-            }
-        }, 300L);
-        return true;
     }
 
     public boolean connect(Player player, String server) {

@@ -35,11 +35,9 @@ import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -117,10 +115,6 @@ public final class LogisticsService {
             return to == null;
         }
 
-        public long moved() {
-            return moved;
-        }
-
         public Res lastRes() {
             return lastRes;
         }
@@ -154,7 +148,6 @@ public final class LogisticsService {
     private final HostService hosts;
     private final StructureService structures;
     private final MinionService minions;
-    private final File file;
     private final Map<String, Net> nets = new HashMap<>();
     private final Map<String, Map<Long, String>> worldIndex = new HashMap<>();
     private final CargoVisuals cargo = new CargoVisuals();
@@ -225,16 +218,11 @@ public final class LogisticsService {
         this.beltPass = pass;
     }
 
-    public BeltPass beltPass() {
-        return beltPass;
-    }
-
     public LogisticsService(JavaPlugin plugin, HostService hosts, StructureService structures, MinionService minions) {
         this.plugin = plugin;
         this.hosts = hosts;
         this.structures = structures;
         this.minions = minions;
-        this.file = new File(plugin.getDataFolder(), "island_logistics.yml");
         cargo.caps(plugin.getConfig().getInt("logistics.cargo-per-island", 36),
                 plugin.getConfig().getInt("logistics.cargo-global", 240));
         beltVisuals.configure(plugin.getConfig().getBoolean("logistics.conveyor-visuals", true),
@@ -291,12 +279,6 @@ public final class LogisticsService {
         }
         Net net = nets.get(hostKey);
         return net == null ? null : net.belts.get(pos(x, y, z));
-    }
-
-    public IslandHost beltHost(World world, int x, int y, int z) {
-        Map<Long, String> index = world == null ? null : worldIndex.get(world.getName());
-        String key = index == null ? null : index.get(pos(x, y, z));
-        return key == null ? null : IslandHost.parse(key);
     }
 
     public int count(IslandHost host) {
@@ -418,10 +400,6 @@ public final class LogisticsService {
             return "belts need solid ground";
         }
         return null;
-    }
-
-    public boolean lay(Player player, IslandHost host, int[] start, int[] end, BlockFace fallback) {
-        return lay(player, host, start, end, fallback, null, null);
     }
 
     /** Lays exactly the run {@link #plan(int[], int[], BlockFace, Boolean, BlockFace)} previews (ghost = truth). */
@@ -691,21 +669,6 @@ public final class LogisticsService {
             structures.markDirty();
         }
         return add;
-    }
-
-    /** Takes up every belt tile leading away from this structure (the guide's "pull up the old belt"). Tiles refund. */
-    public int pullUp(Player player, IslandHost host, PlacedStructure from) {
-        List<Belt> tiles = new ArrayList<>();
-        for (Route route : exits(from)) {
-            tiles.addAll(route.path);
-        }
-        int removed = 0;
-        for (Belt belt : tiles) {
-            if (remove(player, host, belt.x(), belt.y(), belt.z())) {
-                removed++;
-            }
-        }
-        return removed;
     }
 
     private void refreshAround(World world, Net net, Belt belt) {
@@ -1369,17 +1332,6 @@ public final class LogisticsService {
      */
     private record Flows(Map<UUID, Double> in, Map<UUID, Double> raw, Map<UUID, Double> made,
                          Map<Route, Double> carried, boolean converts) {
-    }
-
-    /**
-     * Goods per minute each machine is fed, following every quarry's dig rate down its line: splitters share it,
-     * overflow gates send it front, sorters by their pick, depots pass it on, and a Mill sends on 1 for every
-     * 128 it gets (a Forge 1 for 128 Compressed), so a hut behind an idle-looking Mill is never promised its raw.
-     * A quarry that is full (its line backed up) feeds nothing, and a machine that takes nothing right now (still
-     * being built, a full hut, a backed-up Mill) gets nothing and sends nothing on: only what really arrives counts.
-     */
-    public Map<UUID, Double> feedPerMinute(IslandHost host) {
-        return flows(host).in();
     }
 
     private Flows flows(IslandHost host) {
@@ -2216,17 +2168,6 @@ public final class LogisticsService {
         return new UUID(id.getMostSignificantBits() ^ 0x5A5A5A5AL, id.getLeastSignificantBits());
     }
 
-    private void spin(ItemDisplay stone, boolean working, int way, float width, float height) {
-        if (stone == null || !working) {
-            return;
-        }
-        float angle = (float) Math.toRadians(way * ((tickCounter / 20L % 4L) * 90.0 + 90.0));
-        stone.setInterpolationDelay(0);
-        stone.setInterpolationDuration(20);
-        stone.setTransformation(new Transformation(new Vector3f(), new AxisAngle4f(angle, 0f, 1f, 0f),
-                new Vector3f(width, height, width), new AxisAngle4f()));
-    }
-
     private ItemDisplay fx(World world, UUID key, Location at, ItemStack item, float width, float height) {
         UUID entityId = fxEntities.get(key);
         Entity existing = entityId == null ? null : Bukkit.getEntity(entityId);
@@ -2571,11 +2512,6 @@ public final class LogisticsService {
         MachineState state = status(housing);
         return (state == MachineState.BACKED_UP ? " §e■ backed up" : " §a●") + " §8→ §7" + route.to().label()
                 + " §8(" + perMinute(digPerMinute(minion)) + ")";
-    }
-
-    public Collection<Belt> belts(IslandHost host) {
-        Net net = nets.get(host.key());
-        return net == null ? List.of() : List.copyOf(net.belts.values());
     }
 
     // ------------------------------------------------------------------------------------------------

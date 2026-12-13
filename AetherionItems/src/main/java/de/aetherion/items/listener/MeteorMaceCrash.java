@@ -3,6 +3,7 @@ package de.aetherion.items.listener;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
 import de.aetherion.items.hud.WeaponVfx;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -393,7 +394,7 @@ public final class MeteorMaceCrash {
             }
         }
 
-        markZone(mix(CRIMSON, EMBER, Math.floor(k * 4) / 4.0), MOLTEN, LAUNCH_RADIUS * (0.55 + 0.45 * k), 0.0);
+        markZone(DisplayFx.mix(CRIMSON, EMBER, Math.floor(k * 4) / 4.0), MOLTEN, LAUNCH_RADIUS * (0.55 + 0.45 * k), 0.0);
         Location well = zone.clone().add(random.nextDouble(-2.5, 2.5), 0.1, random.nextDouble(-2.5, 2.5));
         if (tick % 3 == 0) {
             WeaponVfx.fling(well, WeaponVfx.Piece.EMBER, MOLTEN, 1, UP, 0.25, 0.3, 0.05, 0.16, 12);
@@ -504,7 +505,7 @@ public final class MeteorMaceCrash {
     private void flareRise() {
         int f = tick - SMASH;
         if (flare != null && f == 1) {
-            ease(flare, beam(new Vector(), flareSpan, 0.26f), 4);
+            DisplayFx.ease(flare, beam(new Vector(), flareSpan, 0.26f), 4);
         }
         double reach = Math.min(1.0, f / 4.0);
         Location tip = flareBase.clone().add(flareSpan.clone().multiply(reach));
@@ -519,7 +520,7 @@ public final class MeteorMaceCrash {
 
     private void openSky() {
         if (flare != null) {
-            ease(flare, beam(new Vector(), flareSpan, 0.001f), 3);
+            DisplayFx.ease(flare, beam(new Vector(), flareSpan, 0.001f), 3);
         }
         /* the sky tears open: a hot burst, a ring of fire running out, a crimson rim and smoke round the hole */
         Vfx.burst(sky, WHITE_HOT, 3.0, 8);
@@ -586,7 +587,7 @@ public final class MeteorMaceCrash {
             float s = chunk.size * grow;
             Vector3f center = new Quaternionf(tumble).transform(new Vector3f(chunk.offset).mul(grow));
             Vector3f half = new Quaternionf(rot).transform(new Vector3f(s / 2f, s / 2f, s / 2f));
-            ease(chunk.display, new Transformation(center.sub(half), rot, new Vector3f(s, s, s), new Quaternionf()), 1);
+            DisplayFx.ease(chunk.display, new Transformation(center.sub(half), rot, new Vector3f(s, s, s), new Quaternionf()), 1);
         }
     }
 
@@ -768,7 +769,7 @@ public final class MeteorMaceCrash {
     private void aftermath(int a) {
         if (a == 1) {
             for (int i = 0; i < pool.size(); i++) {
-                ease(pool.get(i), poolTile(i * 45f, 2.8f), 2);
+                DisplayFx.ease(pool.get(i), poolTile(i * 45f, 2.8f), 2);
             }
             for (Slab slab : rim) {
                 slab.pose(1f, 3);
@@ -866,7 +867,7 @@ public final class MeteorMaceCrash {
                 crack.show(0.02f, 1f, 8);
             }
             for (int i = 0; i < pool.size(); i++) {
-                ease(pool.get(i), poolTile(i * 45f, 0.01f), 8);
+                DisplayFx.ease(pool.get(i), poolTile(i * 45f, 0.01f), 8);
             }
             for (Slab slab : rim) {
                 slab.pose(0f, 8);
@@ -988,7 +989,7 @@ public final class MeteorMaceCrash {
         }
 
         void show(float widthScale, float reach, int ticks) {
-            ease(display, strip(span, width * widthScale, 0.03f, reach), ticks);
+            DisplayFx.ease(display, strip(span, width * widthScale, 0.03f, reach), ticks);
         }
 
         Location point(double t) {
@@ -1011,7 +1012,7 @@ public final class MeteorMaceCrash {
         }
 
         void pose(float rise, int ticks) {
-            ease(display, transform(rise), ticks);
+            DisplayFx.ease(display, transform(rise), ticks);
         }
 
         private Transformation transform(float rise) {
@@ -1074,7 +1075,7 @@ public final class MeteorMaceCrash {
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.5f);
             display.teleport(at);
-            ease(display, centered(size, rot), 1);
+            DisplayFx.ease(display, centered(size, rot), 1);
             if (age % 3 == 0) {
                 Vfx.streak(trailFrom, at, molten ? EMBER : SMOKE, molten ? 0.18 : 0.12, 4);
                 trailFrom = at.clone();
@@ -1145,24 +1146,6 @@ public final class MeteorMaceCrash {
     private static Transformation tiny() {
         return new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.001f, 0.001f, 0.001f),
                 new Quaternionf());
-    }
-
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static BlockDisplay spawn(Location at, BlockData data, Display.Brightness light, Color glow,

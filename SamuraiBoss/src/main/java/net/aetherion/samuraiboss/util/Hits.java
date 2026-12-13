@@ -43,16 +43,6 @@ public final class Hits {
         return dx * dx + dz * dz <= r * r;
     }
 
-    /** Ring zwischen r0 und r1 (z. B. Schockwellen). */
-    public static boolean inRing(LivingEntity e, Location c, double r0, double r1, double yMin, double yMax) {
-        BoundingBox box = e.getBoundingBox();
-        if (box.getMaxY() < c.getY() + yMin || box.getMinY() > c.getY() + yMax) return false;
-        double dx = box.getCenterX() - c.getX(), dz = box.getCenterZ() - c.getZ();
-        double d = Math.sqrt(dx * dx + dz * dz);
-        double half = Math.max(box.getWidthX(), box.getWidthZ()) / 2.0;
-        return d + half >= r0 && d - half <= r1;
-    }
-
     /** Kegel/Sektor: Ursprung o, Blickrichtung yaw (Grad), halber Öffnungswinkel, Radius. */
     public static boolean inCone(LivingEntity e, Location o, float yaw, float halfAngleDeg, double radius, double yMin, double yMax) {
         BoundingBox box = e.getBoundingBox();
@@ -67,13 +57,6 @@ public final class Hits {
         // Toleranz durch die Breite der Hitbox
         double tol = Math.toDegrees(Math.atan2(half, dist));
         return diff <= halfAngleDeg + tol;
-    }
-
-    /** Kugel um p. */
-    public static boolean inSphere(LivingEntity e, Location p, double r) {
-        BoundingBox box = e.getBoundingBox();
-        Vector c = closest(box, p.toVector());
-        return c.distanceSquared(p.toVector()) <= r * r;
     }
 
     /** Liegt die Oberkante der Hitbox unter der Höhe y? (Für die Ultimate: "geduckt".) */

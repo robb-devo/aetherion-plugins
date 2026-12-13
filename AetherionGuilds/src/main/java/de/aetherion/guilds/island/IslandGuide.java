@@ -235,7 +235,6 @@ public final class IslandGuide implements Listener {
         boolean badged;
         /** The gold mark over his head while he has something to say (shown to the owner only). */
         TextDisplay mark;
-        boolean markShown;
         long lastSeen;
         boolean spawning;
         /** What he says once the owner comes over to him (his reaction to a task done further away). */
@@ -820,13 +819,6 @@ public final class IslandGuide implements Listener {
         speak(player, hand, lines, List.of(
                 reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN, () -> tip(player, hand)),
                 reply(t(player, "Thanks, " + name(), "Danke, " + name()), NamedTextColor.GRAY, null)));
-    }
-
-    private String label(PlacedStructure structure) {
-        if (structure == null) {
-            return "?";
-        }
-        return structure.type() == StructureType.QUARRY_HOUSING ? "Quarry" : structure.type().display();
     }
 
     /** Mill / Forge step: 0 = still locked, 1 = unlocked but none built, 2 = built (now belt it in). */

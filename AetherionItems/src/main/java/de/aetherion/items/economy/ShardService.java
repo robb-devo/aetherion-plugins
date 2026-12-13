@@ -108,10 +108,6 @@ public final class ShardService {
         }
     }
 
-    public void reloadFromDisk() {
-        load();
-    }
-
     public void overlayPlayerFromDisk(UUID playerId) {
         if (playerId == null) {
             return;

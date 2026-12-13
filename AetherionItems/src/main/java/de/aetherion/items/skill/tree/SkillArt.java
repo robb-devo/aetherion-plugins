@@ -52,10 +52,6 @@ public final class SkillArt {
         OWNED_1, OWNED_2,
         MAXED;
 
-        String key() {
-            return name().toLowerCase(Locale.ROOT);
-        }
-
         /** The look of a node with {@code rank} whose rules say {@code check}. */
         public static Look of(int rank, SkillTrees.Check check) {
             if (rank >= TreeNode.RANKS) {
@@ -304,11 +300,6 @@ public final class SkillArt {
 
     public static int resetSlot() {
         return ART.number("reset_slot");
-    }
-
-    /** The slot of a list entry's seal (the row's first slot). */
-    public static int listSlot(int index) {
-        return rawSlot(ART.numbers("list_rows")[index], ART.number("list_col"));
     }
 
     /** The slot row of list entry {@code index} (its whole row answers the mouse). */

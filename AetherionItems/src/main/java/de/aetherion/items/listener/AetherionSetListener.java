@@ -45,7 +45,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class AetherionSetListener implements Listener, Runnable {
 
-    private static final long SAVE_COOLDOWN_MS = 15L * 60L * 1000L;
     private static final NamespacedKey MINION_KEY = AetherKeys.SET_MINION;
     private static final NamespacedKey OWNER_KEY = AetherKeys.SET_MINION_OWNER;
     private static final NamespacedKey NO_SAVE = AetherKeys.NO_SET_SAVE;

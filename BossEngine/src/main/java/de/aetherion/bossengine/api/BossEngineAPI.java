@@ -37,9 +37,5 @@ public interface BossEngineAPI {
 
     String displayName(String templateId);
 
-    boolean isBoss(Entity entity);
-
-    boolean isMinion(Entity entity);
-
     boolean despawn(UUID instanceId);
 }

@@ -78,26 +78,8 @@ public final class MathUtil {
         return v < lo ? lo : (v > hi ? hi : v);
     }
 
-    public static float lerp(float a, float b, float t) {
-        return a + (b - a) * t;
-    }
-
-    public static double lerp(double a, double b, double t) {
-        return a + (b - a) * t;
-    }
-
-    /** 0..1 Position von v zwischen a und b (geklemmt). */
-    public static float inverseLerp(float a, float b, float v) {
-        if (a == b) return 0f;
-        return clamp((v - a) / (b - a), 0f, 1f);
-    }
-
     public static Vector3f vec(Vector v) {
         return new Vector3f((float) v.getX(), (float) v.getY(), (float) v.getZ());
-    }
-
-    public static Vector vec(Vector3f v) {
-        return new Vector(v.x, v.y, v.z);
     }
 
     /** Vektor von a nach b als JOML-Vektor. */
@@ -129,16 +111,6 @@ public final class MathUtil {
         return new Quaternionf().rotateY(yaw).rotateX(pitch);
     }
 
-    /** Abstand eines Punktes zu einer Strecke (alles in XYZ). */
-    public static double distPointSegment(Vector p, Vector a, Vector b) {
-        Vector ab = b.clone().subtract(a);
-        double len2 = ab.lengthSquared();
-        if (len2 < 1e-9) return p.distance(a);
-        double t = clamp(p.clone().subtract(a).dot(ab) / len2, 0.0, 1.0);
-        Vector proj = a.clone().add(ab.multiply(t));
-        return p.distance(proj);
-    }
-
     /** Abstand eines Punktes zu einer Strecke, nur horizontal (XZ). */
     public static double distPointSegmentXZ(double px, double pz, double ax, double az, double bx, double bz) {
         double abx = bx - ax, abz = bz - az;
@@ -151,11 +123,6 @@ public final class MathUtil {
 
     public static double distXZ(Location a, Location b) {
         double dx = a.getX() - b.getX(), dz = a.getZ() - b.getZ();
-        return Math.sqrt(dx * dx + dz * dz);
-    }
-
-    public static double distXZ(double ax, double az, double bx, double bz) {
-        double dx = ax - bx, dz = az - bz;
         return Math.sqrt(dx * dx + dz * dz);
     }
 }

@@ -83,7 +83,8 @@ sounds:
     block.beacon.ambient: helios:star_hum
 ```
 
-Gerüst: `BossEngine/resourcepack-helios/` (sounds.json mit den vorgesehenen Keys; `.ogg` liefert ihr).
+Gerüst: früher `BossEngine/resourcepack-helios/` (sounds.json mit den vorgesehenen Keys); im Aufräumen 2026-12
+entfernt, weil nichts es baute oder auslieferte. Es steht in der Git-Historie.
 Nicht umgesetzt (braucht ein Pack und ist bewusst offen): Vollbild-Weißblitz per Font-Glyph,
 pixelgenaue Phasenmarker in der Bossbar, eigene Himmelsfarbe.
 

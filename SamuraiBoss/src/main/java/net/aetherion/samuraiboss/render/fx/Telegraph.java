@@ -1,6 +1,5 @@
 package net.aetherion.samuraiboss.render.fx;
 
-import net.aetherion.samuraiboss.render.DisplayFactory;
 import net.aetherion.samuraiboss.render.Tf;
 import net.aetherion.samuraiboss.util.MathUtil;
 import org.bukkit.Location;
@@ -23,8 +22,6 @@ import java.util.List;
  * Beim Einschlag blitzt alles weiß auf und verschwindet.
  */
 public final class Telegraph extends BaseFx {
-
-    public enum Shape {LINE, CIRCLE, CONE}
 
     private final FxContext c;
     private final List<BlockDisplay> base = new ArrayList<>();
@@ -188,10 +185,6 @@ public final class Telegraph extends BaseFx {
         endAt = age;
     }
 
-    public boolean isStruck() {
-        return struck;
-    }
-
     @Override
     protected boolean update(int age) {
         return age < endAt;
@@ -208,10 +201,5 @@ public final class Telegraph extends BaseFx {
     protected void onStop() {
         base.clear();
         fill.clear();
-    }
-
-    /** Für Unterklassen nicht benötigt – Hilfsmethode für sofortiges Entfernen. */
-    static void hide(Display d) {
-        DisplayFactory.snap(d, DisplayFactory.HIDDEN);
     }
 }

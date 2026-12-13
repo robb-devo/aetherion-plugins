@@ -61,10 +61,6 @@ public final class IsleEvents {
             this.display = display;
             this.color = color;
         }
-
-        public String display() {
-            return display;
-        }
     }
 
     private enum Phase {
@@ -121,10 +117,6 @@ public final class IsleEvents {
     }
 
     // ------------------------------------------------------------------ queries
-
-    public boolean active() {
-        return phase == Phase.ACTIVE;
-    }
 
     public Kind kind() {
         return phase == Phase.IDLE ? null : kind;

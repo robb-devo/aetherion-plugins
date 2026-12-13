@@ -291,11 +291,6 @@ public final class OriginTraversal implements Listener {
         return until != null && until > System.currentTimeMillis();
     }
 
-    public Location lastSafe(Player player) {
-        Location at = safe.get(player.getUniqueId());
-        return at == null ? null : at.clone();
-    }
-
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFall(EntityDamageEvent event) {
         if (event.getCause() != EntityDamageEvent.DamageCause.FALL || !(event.getEntity() instanceof Player player)) {

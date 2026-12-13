@@ -112,20 +112,6 @@ public final class PropWand {
         item.setItemMeta(meta);
     }
 
-    public void refreshLore(ItemStack item) {
-        if (!isWand(item)) {
-            return;
-        }
-        ItemMeta meta = item.getItemMeta();
-        if (meta == null) {
-            return;
-        }
-        PropCatalog.Prop prop = selected(item);
-        meta.setLore(lore(prop, rotateOverride(item)));
-        meta.setDisplayName("§6Prop Wand §8· §f" + prop.display());
-        item.setItemMeta(meta);
-    }
-
     private static List<String> lore(PropCatalog.Prop prop, int rotate) {
         String facing = rotate < 0 ? "§aauto (face look)" : "§e" + rotate + "°";
         return List.of(

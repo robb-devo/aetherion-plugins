@@ -4,7 +4,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -55,10 +54,6 @@ public final class SafeZoneService {
         double x = loc.getX();
         double z = loc.getZ();
         return x >= minX && x <= maxX && z >= minZ && z <= maxZ;
-    }
-
-    public boolean isSafe(Player player) {
-        return player != null && isSafe(player.getLocation());
     }
 
     public boolean isPitWorld(World world) {

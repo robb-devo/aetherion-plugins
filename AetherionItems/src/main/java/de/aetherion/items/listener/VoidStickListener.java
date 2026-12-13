@@ -3,6 +3,7 @@ package de.aetherion.items.listener;
 import de.aetherion.core.AetherEntities;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.manager.ItemManager;
+import de.aetherion.items.util.DisplayFx;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -57,7 +58,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class VoidStickListener implements Listener {
 
     private static final double RANGE = 25.0;
-    private static final long PULL_INTERVAL_MS = 180L;
     /** The maw closes this many ticks after the last pull beat (held right-click beats every ~4 ticks). */
     private static final int RELEASE_TICKS = 8;
     private static final int MAX_STRAWS = 5;
@@ -293,12 +293,12 @@ public class VoidStickListener implements Listener {
             if (pupil != null && pupil.isValid()) {
                 pupil.teleport(maw);
                 Quaternionf rot = new Quaternionf().rotateY(age * 0.09f).rotateX(age * 0.05f + phase);
-                ease(pupil, centered(size, rot), 1);
+                DisplayFx.ease(pupil, centered(size, rot), 1);
             }
             if (haze != null && haze.isValid()) {
                 haze.teleport(maw);
                 Quaternionf rot = new Quaternionf().rotateY(-age * 0.06f + phase).rotateZ(age * 0.04f);
-                ease(haze, centered(size * 1.55f, rot), 1);
+                DisplayFx.ease(haze, centered(size * 1.55f, rot), 1);
             }
         }
 
@@ -354,7 +354,7 @@ public class VoidStickListener implements Listener {
                     for (int i = 1; i < n; i++) {
                         double t = i / (double) n;
                         world.spawnParticle(Particle.DUST, strawPoint(from, span, side, t, wobblePhase), 1, 0, 0, 0, 0,
-                                new Particle.DustOptions(mix(INK, ABYSS, t), (float) (1.0 - t * 0.35)));
+                                new Particle.DustOptions(DisplayFx.mix(INK, ABYSS, t), (float) (1.0 - t * 0.35)));
                     }
                 }
                 double bead = (age * 0.11 + s * 0.23) % 1.0;
@@ -440,8 +440,8 @@ public class VoidStickListener implements Listener {
             drinks.remove(player.getUniqueId(), this);
             if (exhale && player.isOnline()) {
                 Location maw = maw();
-                ease(pupil, centered(0.01f, new Quaternionf()), 3);
-                ease(haze, centered(0.5f, new Quaternionf().rotateY(age * 0.06f)), 2);
+                DisplayFx.ease(pupil, centered(0.01f, new Quaternionf()), 3);
+                DisplayFx.ease(haze, centered(0.5f, new Quaternionf().rotateY(age * 0.06f)), 2);
                 for (int i = 0; i < 10; i++) {
                     double a = Math.PI * 2 * i / 10;
                     world.spawnParticle(Particle.GLOW_SQUID_INK, maw, 0, Math.cos(a), 0.2, Math.sin(a), 0.15);
@@ -472,24 +472,6 @@ public class VoidStickListener implements Listener {
     private static Transformation centered(float size, Quaternionf rot) {
         Vector3f half = new Quaternionf(rot).transform(new Vector3f(size / 2f, size / 2f, size / 2f));
         return new Transformation(half.negate(), rot, new Vector3f(size, size, size), new Quaternionf());
-    }
-
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static BlockDisplay spawn(Location at, Material material, Display.Brightness light, Color glow) {

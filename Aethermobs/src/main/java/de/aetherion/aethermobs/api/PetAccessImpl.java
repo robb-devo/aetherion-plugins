@@ -109,11 +109,6 @@ public final class PetAccessImpl implements PetAccess {
     }
 
     @Override
-    public ItemStack petBiscuit() {
-        return PetExpTreat.biscuit();
-    }
-
-    @Override
     public void quietWorld(String worldName) {
         de.aetherion.aethermobs.pet.DungeonWorlds.quiet(worldName);
     }

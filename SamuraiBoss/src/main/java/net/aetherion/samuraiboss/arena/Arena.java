@@ -1,7 +1,6 @@
 package net.aetherion.samuraiboss.arena;
 
 import net.aetherion.samuraiboss.arena.dojo.BuildPlan;
-import net.aetherion.samuraiboss.arena.dojo.El;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -110,21 +109,11 @@ public final class Arena {
         return x >= minX() && x <= maxX() && y >= minY() && y <= maxY() && z >= minZ() && z <= maxZ();
     }
 
-    public boolean inRegion(String world, int x, int y, int z) {
-        return world.equals(worldName) && x >= minX() && x <= maxX() && y >= minY() && y <= maxY() && z >= minZ() && z <= maxZ();
-    }
-
     /** Innerhalb der Mauern (Spielbereich) – Höhe großzügig. */
     public boolean insideWalls(Location l) {
         if (l.getWorld() == null || !l.getWorld().getName().equals(worldName)) return false;
         double rx = l.getX() - ox, ry = l.getY() - oy, rz = l.getZ() - oz;
         return ry > -4 && ry < 40 && plan.insideWalls(rx, rz);
-    }
-
-    /** Bauteil an einer absoluten Blockposition (oder null, wenn nicht Teil des Plans). */
-    public El elementAt(int x, int y, int z) {
-        BuildPlan.Placement p = plan.get(x - ox, y - oy, z - oz);
-        return p == null ? null : p.element();
     }
 
     public Location center() {

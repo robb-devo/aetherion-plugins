@@ -13,12 +13,9 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -38,10 +35,6 @@ public final class FarmPortalService {
         this.island = island;
     }
 
-    public FarmIslandService island() {
-        return island;
-    }
-
     public boolean enabled() {
         return plugin.getConfig().getBoolean("farm-island.enabled", true);
     }
@@ -56,30 +49,6 @@ public final class FarmPortalService {
 
     public double hubRadius() {
         return plugin.getConfig().getDouble("farm-island.hub-portal-radius", 6.0);
-    }
-
-    public ItemStack createHubPortalTool() {
-        ItemStack item = new ItemStack(Material.OBSIDIAN);
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            meta.setDisplayName("§6§lFarm Portal Tool");
-            meta.setLore(List.of(
-                    "§7DEV · place the hub portal",
-                    "§7linked to the shared farm island.",
-                    "",
-                    "§eRight-click a block §7→ build portal",
-                    "§7and save hub entry.",
-                    "§eSneak + right-click §7→ clear hub portal."
-            ));
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            meta.getPersistentDataContainer().set(
-                    plugin.portalToolKey(),
-                    PersistentDataType.BYTE,
-                    (byte) 1
-            );
-            item.setItemMeta(meta);
-        }
-        return item;
     }
 
     public boolean isHubPortalTool(ItemStack item) {
@@ -103,11 +72,6 @@ public final class FarmPortalService {
 
     public void clearHubPortal() {
         plugin.getConfig().set("farm-island.hub-portal", null);
-        plugin.saveConfig();
-    }
-
-    public void setIslandExit(Location location) {
-        writeLocation("farm-island.island-exit", location);
         plugin.saveConfig();
     }
 
@@ -279,17 +243,6 @@ public final class FarmPortalService {
         setHubPortal(stand);
         island.ensureIsland(false);
         return "§aHub farm portal set. Farming Lv. §f" + requiredFarmingLevel() + " §arequired.";
-    }
-
-    public void teleportToIsland(Player player) {
-        String status = island.ensureIsland(false);
-        Location dest = islandExit();
-        if (dest == null || dest.getWorld() == null) {
-            player.sendMessage(status);
-            return;
-        }
-        teleportSafe(player, dest);
-        player.sendMessage("§aTeleported to farm island.");
     }
 
     private boolean standingInPortal(Player player) {

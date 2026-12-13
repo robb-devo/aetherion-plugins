@@ -138,8 +138,4 @@ public final class Widowmaker {
                 + " §7outside the cap.");
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.6f, 1.4f);
     }
-
-    static boolean isOurs(org.bukkit.entity.Entity entity) {
-        return entity.getScoreboardTags().contains(TAG);
-    }
 }

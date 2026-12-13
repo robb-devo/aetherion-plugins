@@ -119,10 +119,6 @@ public final class TheLine {
         };
     }
 
-    int chain(UUID id) {
-        return chains.getOrDefault(id, 0);
-    }
-
     /** DEV: the next bite on the isle is this species. */
     public void force(Player player, Species species) {
         forced.put(player.getUniqueId(), species);

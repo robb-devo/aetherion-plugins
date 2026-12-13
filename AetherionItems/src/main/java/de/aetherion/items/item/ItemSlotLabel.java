@@ -4,8 +4,6 @@ import de.aetherion.items.dungeon.DungeonCalling;
 import de.aetherion.items.dungeon.DungeonPiece;
 import de.aetherion.items.dungeon.DungeonWeaponKind;
 
-import org.bukkit.ChatColor;
-
 import java.util.Locale;
 import java.util.Map;
 
@@ -108,29 +106,6 @@ public final class ItemSlotLabel {
     );
 
     private ItemSlotLabel() {
-    }
-
-    /** Dark-gray type line, or null if unknown. */
-    public static String loreLine(String itemId) {
-        String label = plain(itemId);
-        return label == null || label.isBlank() ? null : "§8" + label;
-    }
-
-    /** Uppercase type fragment (legacy callers). */
-    public static String footerType(String itemId) {
-        String label = plain(itemId);
-        return label == null || label.isBlank() ? "ITEM" : label.toUpperCase(Locale.ROOT);
-    }
-
-    public static String fromBannerLine(String line) {
-        if (line == null || !LoreLayout.isCategoryBanner(line)) {
-            return null;
-        }
-        String plain = ChatColor.stripColor(line).trim()
-                .replaceAll("[^A-Za-z0-9 ]", " ")
-                .replaceAll("\\s+", " ")
-                .trim();
-        return plain.isEmpty() ? null : plain;
     }
 
     public static String plain(String itemId) {

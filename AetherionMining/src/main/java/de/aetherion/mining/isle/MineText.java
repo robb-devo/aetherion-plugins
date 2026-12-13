@@ -100,8 +100,4 @@ public final class MineText {
     public static String num(double value) {
         return value == Math.floor(value) ? String.valueOf((long) value) : String.format(Locale.US, "%.1f", value);
     }
-
-    public static String plural(long amount, String noun) {
-        return amount + " " + noun + (amount == 1 ? "" : "s");
-    }
 }

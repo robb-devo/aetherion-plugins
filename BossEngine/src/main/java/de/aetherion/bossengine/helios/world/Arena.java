@@ -5,7 +5,6 @@ import de.aetherion.bossengine.helios.core.BlockCracks;
 import de.aetherion.bossengine.helios.core.HMath;
 import de.aetherion.bossengine.helios.core.HeliosStage;
 
-import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -104,10 +103,6 @@ public final class Arena {
         return sectors[ring][Math.floorMod(sector, sectors[ring].length)];
     }
 
-    public boolean ringGone(int ring) {
-        return ringGone[ring];
-    }
-
     /** Is there floor under stage point (x, z)? */
     public boolean solidAt(float x, float z) {
         Block b = world.getBlockAt(cx + (int) Math.floor(x), cy - 1, cz + (int) Math.floor(z));
@@ -144,12 +139,6 @@ public final class Arena {
     /** Where players enter: south side of the Corona, facing the star. */
     public static Vector3f spawnPoint() {
         return new Vector3f(0.5f, 0f, 27.5f);
-    }
-
-    public Location toLocation(Vector3fc stagePoint, float yaw) {
-        Location l = stage.at(stagePoint);
-        l.setYaw(yaw);
-        return l;
     }
 
     public List<ArenaLayout.Cell> sectorCells(int ring, int sector, boolean surfaceOnly) {
@@ -304,19 +293,6 @@ public final class Arena {
         return false;
     }
 
-    /** Line of sight between two stage points through the real arena blocks (cover). */
-    public boolean blocked(Vector3fc from, Vector3fc to) {
-        Location a = stage.at(from);
-        Vector3f d = new Vector3f(to).sub(from);
-        float len = d.length();
-        if (len < 0.1f) {
-            return false;
-        }
-        org.bukkit.util.RayTraceResult hit = world.rayTraceBlocks(a, new org.bukkit.util.Vector(d.x / len, d.y / len, d.z / len),
-                len, org.bukkit.FluidCollisionMode.NEVER, true);
-        return hit != null && hit.getHitBlock() != null;
-    }
-
     /* ================================================================== restore */
 
     /** Everything the fight changed: missing layout cells back, temp blocks reverted, cracks gone. */
@@ -437,18 +413,6 @@ public final class Arena {
             }
         }
 
-        /** Every piece on its own: the sector crumbles apart while it falls. */
-        public void scatter(float t, Vector3fc offset, float spread, int interp) {
-            for (int i = 0; i < parts.size(); i++) {
-                Vector3f c = centers.get(i);
-                float h = HMath.hash(i, 77);
-                Vector3f out = new Vector3f(c).sub(pivot).mul(spread * t);
-                Vector3f at = new Vector3f(c).add(out).add(offset).add(0f, -t * t * 6f * h, 0f);
-                Quaternionf rot = new Quaternionf().rotateXYZ(t * (h - 0.5f) * 3f, t * h * 2f, t * (0.5f - h) * 3f);
-                stage.push(parts.get(i), HeliosStage.box(at, new Vector3f(sizes.get(i)).mul(1f - 0.4f * t), rot), interp);
-            }
-        }
-
         public void material(Material m) {
             for (Display d : parts) {
                 HeliosStage.material(d, m);
@@ -458,12 +422,6 @@ public final class Arena {
         public void brightness(int level) {
             for (Display d : parts) {
                 HeliosStage.brightness(d, level);
-            }
-        }
-
-        public void glow(org.bukkit.Color c) {
-            for (Display d : parts) {
-                HeliosStage.glow(d, c);
             }
         }
     }

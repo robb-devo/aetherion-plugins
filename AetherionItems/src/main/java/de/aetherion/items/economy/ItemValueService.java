@@ -397,14 +397,4 @@ public final class ItemValueService {
             items.put(key.toLowerCase(Locale.ROOT), section.getLong(key));
         }
     }
-
-    /** @deprecated use {@link EconomyCurve#compressed(long)} */
-    public static long compressedValue(long unitValue) {
-        return EconomyCurve.compressed(unitValue);
-    }
-
-    /** @deprecated use {@link EconomyCurve#compacted(long)} */
-    public static long compactedValue(long compressedValue) {
-        return EconomyCurve.compacted(compressedValue);
-    }
 }

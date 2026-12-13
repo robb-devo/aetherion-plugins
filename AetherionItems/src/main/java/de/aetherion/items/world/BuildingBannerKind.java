@@ -27,10 +27,6 @@ public enum BuildingBannerKind {
         return title;
     }
 
-    public String subtitle() {
-        return subtitle;
-    }
-
     public Material icon() {
         return icon;
     }

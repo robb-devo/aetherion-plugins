@@ -31,10 +31,6 @@ public final class Tf {
         return new Transformation(new Vector3f(center).sub(half), new Quaternionf(q), new Vector3f(size), new Quaternionf());
     }
 
-    public static Transformation box(float cx, float cy, float cz, Quaternionf q, float sx, float sy, float sz) {
-        return box(new Vector3f(cx, cy, cz), q, new Vector3f(sx, sy, sz));
-    }
-
     /**
      * Balken entlang der lokalen X-Achse: beginnt bei 'start', Länge 'len', Querschnitt w x h,
      * gedreht mit q (q dreht +X in die gewünschte Richtung). Der Querschnitt ist zentriert.

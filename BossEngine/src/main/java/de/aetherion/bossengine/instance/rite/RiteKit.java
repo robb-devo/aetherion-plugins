@@ -586,10 +586,6 @@ public abstract class RiteKit {
         }
     }
 
-    public final void bodyRest() {
-        rest();
-    }
-
     protected abstract void deathStart(Location core, LivingEntity body);
 
     protected abstract void deathTick(Location core, LivingEntity body, int tick, int duration, double startScale);
@@ -814,11 +810,6 @@ public abstract class RiteKit {
             stage.remove(f.display);
         }
         follows.clear();
-    }
-
-    protected final boolean wearing() {
-        follows.removeIf(f -> !Stage.alive(f.display));
-        return !follows.isEmpty();
     }
 
     private void followAll(LivingEntity boss) {

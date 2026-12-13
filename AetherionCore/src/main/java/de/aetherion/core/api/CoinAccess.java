@@ -18,8 +18,6 @@ public interface CoinAccess {
 
     void save();
 
-    void reloadFromDisk();
-
     /**
      * Overlay imported yaml values onto in-memory maps (does not clear other players).
      * Null amounts are skipped.

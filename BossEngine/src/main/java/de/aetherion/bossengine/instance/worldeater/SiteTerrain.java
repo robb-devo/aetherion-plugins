@@ -33,10 +33,6 @@ public final class SiteTerrain {
         return world;
     }
 
-    public SiteLayout layout() {
-        return layout;
-    }
-
     /* ================================================================== single cells */
 
     /** Clears one site cell. @return the material that was there, or null if nothing changed */
@@ -74,41 +70,7 @@ public final class SiteTerrain {
         return false;
     }
 
-    /** Is there a solid, walkable block at the island surface above (x, z)? */
-    public boolean solidAt(int x, int y, int z) {
-        return world != null && world.getBlockAt(x, y, z).getType().isSolid();
-    }
-
     /* ================================================================== eating */
-
-    /**
-     * Eats an entire island chunk column, top to bottom. {@code sink} returns the removed cells so
-     * the caller can throw a few of them as debris.
-     *
-     * @return number of blocks removed
-     */
-    public int eatColumn(int cx, int cz, List<int[]> sink) {
-        if (cx < 0 || cx > 2 || cz < 0 || cz > 2) {
-            return 0;
-        }
-        int removed = 0;
-        int x0 = cx << 4;
-        int z0 = cz << 4;
-        for (int x = x0; x < x0 + 16; x++) {
-            for (int z = z0; z < z0 + 16; z++) {
-                for (int y = SiteLayout.ISLAND.y1(); y >= SiteLayout.ISLAND.y0(); y--) {
-                    Material was = clear(x, y, z);
-                    if (was != null) {
-                        removed++;
-                        if (sink != null && y >= SiteLayout.FLOOR - 1 && (x + z + y) % 7 == 0) {
-                            sink.add(new int[]{x, y, z, was.ordinal()});
-                        }
-                    }
-                }
-            }
-        }
-        return removed;
-    }
 
     /** One horizontal slice of a chunk column (for eating a chunk bottom-up or top-down over ticks). */
     public int eatSlice(int cx, int cz, int y) {
@@ -315,14 +277,6 @@ public final class SiteTerrain {
                 }
             }
             return false;
-        }
-
-        public boolean done() {
-            return done;
-        }
-
-        public int changed() {
-            return changed;
         }
     }
 

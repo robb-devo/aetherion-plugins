@@ -91,11 +91,6 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
         play(player, npc, start, new Mode(true, effective, onEnd));
     }
 
-    /** Kept for older callers — plays one page for real. */
-    public void playPage(Player player, CustomNpc npc, String pageId) {
-        play(player, npc, pageId, Mode.REAL);
-    }
-
     /** The player's stage for the NPC's main quest ({@link QuestState#AVAILABLE} when there is none). */
     public QuestState stageOf(Player player, CustomNpc npc) {
         if (player == null || npc == null || !npc.hasLinkedQuest()) {
@@ -182,10 +177,6 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
         if (mode != null && mode.preview() && mode.onEnd() != null && player.isOnline()) {
             mode.onEnd().accept(player);
         }
-    }
-
-    public void runChoice(Player player, CustomNpc npc, CustomNpc.DialogueChoice choice) {
-        runChoice(player, npc, choice, Mode.REAL);
     }
 
     private void runChoice(Player player, CustomNpc npc, CustomNpc.DialogueChoice choice, Mode mode) {

@@ -7,7 +7,6 @@ import de.aetherion.hub.service.HubService;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Sound;
-import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -22,7 +21,6 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class HomesteadMarker {
 
-    public static final String LURKER_CAMP = "mines";
     public static final String DEFAULT_SPAWN = "harbour";
 
     private final AetherionHub plugin;
@@ -36,10 +34,6 @@ public final class HomesteadMarker {
         this.hub = hub;
         this.key = new NamespacedKey(plugin, "unlock_spawn");
         this.anchorKey = new NamespacedKey(plugin, "spawn_anchor");
-    }
-
-    public NamespacedKey key() {
-        return key;
     }
 
     public ItemStack create(String spawnId) {
@@ -147,92 +141,5 @@ public final class HomesteadMarker {
         player.sendMessage("§aYou unlocked §f" + spawn.displayName() + "§a!");
         player.sendMessage(de.aetherion.core.api.JournalText.t("§7Open the Aetherion Manager → Spawns to make it your /spawn."));
         return true;
-    }
-
-    /**
-     * Pulse-enchant unlock markers in the player's inventory (Miss-Ledger-style tip).
-     */
-    public void blinkUnlockItem(Player player, int seconds) {
-        if (player == null) {
-            return;
-        }
-        stopBlink(player);
-        final boolean[] bright = {true};
-        final int[] ticksLeft = {Math.max(2, seconds) * 20};
-        BukkitTask task = plugin.getServer().getScheduler().runTaskTimer(plugin, () -> {
-            if (!player.isOnline() || ticksLeft[0] <= 0) {
-                clearBlinkVisual(player);
-                stopBlink(player);
-                return;
-            }
-            ticksLeft[0] -= 8;
-            bright[0] = !bright[0];
-            applyBlinkVisual(player, bright[0]);
-            if (bright[0]) {
-                player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.25f, 1.6f);
-            }
-        }, 0L, 8L);
-        blinkTasks.put(player.getUniqueId(), task);
-    }
-
-    public void stopBlink(Player player) {
-        if (player == null) {
-            return;
-        }
-        BukkitTask task = blinkTasks.remove(player.getUniqueId());
-        if (task != null) {
-            task.cancel();
-        }
-    }
-
-    private void applyBlinkVisual(Player player, boolean bright) {
-        ItemStack[] contents = player.getInventory().getContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            ItemStack stack = contents[slot];
-            if (!isMarker(stack) || isAnchor(stack)) {
-                continue;
-            }
-            ItemStack copy = stack.clone();
-            ItemMeta meta = copy.getItemMeta();
-            if (meta == null) {
-                continue;
-            }
-            String base = meta.getDisplayName() == null ? "§6Marker" : meta.getDisplayName()
-                    .replace("§e§l★ ", "")
-                    .replace(" ★", "");
-            if (bright) {
-                meta.setDisplayName("§e§l★ " + base + " ★");
-                meta.addEnchant(Enchantment.UNBREAKING, 1, true);
-            } else {
-                meta.setDisplayName(base);
-                meta.removeEnchant(Enchantment.UNBREAKING);
-            }
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
-            copy.setItemMeta(meta);
-            player.getInventory().setItem(slot, copy);
-        }
-    }
-
-    private void clearBlinkVisual(Player player) {
-        ItemStack[] contents = player.getInventory().getContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            ItemStack stack = contents[slot];
-            if (!isMarker(stack) || isAnchor(stack)) {
-                continue;
-            }
-            ItemStack copy = stack.clone();
-            ItemMeta meta = copy.getItemMeta();
-            if (meta == null) {
-                continue;
-            }
-            String name = meta.getDisplayName();
-            if (name != null) {
-                meta.setDisplayName(name.replace("§e§l★ ", "").replace(" ★", ""));
-            }
-            meta.removeEnchant(Enchantment.UNBREAKING);
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
-            copy.setItemMeta(meta);
-            player.getInventory().setItem(slot, copy);
-        }
     }
 }

@@ -64,10 +64,6 @@ final class LullCity {
     record House(int x0, int z0, int x1, int z1, int floorY, int kind, int h1, int h2, boolean alongX, int roof,
                  long seed, int depth) {
 
-        int lowest() {
-            return floorY - depth;
-        }
-
         /** The part at a cell at or under the floor row, or a negative marker. */
         int part(int x, int y, int z) {
             int u = floorY - y;

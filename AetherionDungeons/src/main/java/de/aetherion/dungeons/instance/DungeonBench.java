@@ -78,10 +78,6 @@ public final class DungeonBench {
         return stopped;
     }
 
-    public boolean isBenchPlayer(Player player) {
-        return player != null && running.containsKey(player.getUniqueId());
-    }
-
     private final class Bench implements Runnable {
         final CommandSender sender;
         final Player player;

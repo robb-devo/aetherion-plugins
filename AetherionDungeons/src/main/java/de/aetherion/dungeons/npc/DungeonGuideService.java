@@ -65,10 +65,6 @@ public final class DungeonGuideService {
         return name != null && name.contains(DISPLAY_NAME);
     }
 
-    public static boolean isFancyGuideName(String fancyName) {
-        return FANCY_NAME.equalsIgnoreCase(fancyName);
-    }
-
     public static ItemStack createAnchor() {
         ItemStack item = new ItemStack(Material.WRITABLE_BOOK);
         ItemMeta meta = item.getItemMeta();
@@ -285,10 +281,6 @@ public final class DungeonGuideService {
         if (file.exists() && !file.delete()) {
             plugin.getLogger().warning("Could not delete dungeon guide save.");
         }
-    }
-
-    private void despawnEntitiesOnly() {
-        despawnEntitiesOnly(true);
     }
 
     private void despawnEntitiesOnly(boolean persistFancyRemoval) {

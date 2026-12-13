@@ -25,10 +25,6 @@ public class PlayerQuestStorage {
     private final Map<UUID, FileConfiguration> cache = new ConcurrentHashMap<>();
     private final Set<UUID> dirty = ConcurrentHashMap.newKeySet();
 
-    public PlayerQuestStorage(File dataFolder) {
-        this(null, dataFolder);
-    }
-
     public PlayerQuestStorage(JavaPlugin plugin, File dataFolder) {
         this.plugin = plugin;
         if (!dataFolder.exists()) {
@@ -113,10 +109,6 @@ public class PlayerQuestStorage {
     public void saveProgress(UUID uuid, String questId, String objective, int amount) {
         config(uuid).set("quests." + questId + ".progress." + objective, amount);
         markDirty(uuid);
-    }
-
-    public int loadProgress(UUID uuid, String questId, String objective) {
-        return config(uuid).getInt("quests." + questId + ".progress." + objective, 0);
     }
 
     public void loadAllProgress(UUID uuid, String questId, PlayerQuestData data) {

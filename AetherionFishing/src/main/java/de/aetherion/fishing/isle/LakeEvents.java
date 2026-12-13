@@ -83,10 +83,6 @@ public final class LakeEvents implements Listener {
             this.german = german;
             this.color = color;
         }
-
-        public String display() {
-            return display;
-        }
     }
 
     private enum Phase {
@@ -161,10 +157,6 @@ public final class LakeEvents implements Listener {
 
     public boolean runActive() {
         return phase == Phase.ACTIVE && kind == Kind.SILVER_RUN;
-    }
-
-    public boolean mawActive() {
-        return phase == Phase.ACTIVE && kind == Kind.ELDERMAW && breachTicks < 0;
     }
 
     public long secondsUntilNext() {

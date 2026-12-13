@@ -102,19 +102,6 @@ public final class BlockSnapshot {
         return contains(x, y, z) ? data(index(x, y, z)) : null;
     }
 
-    public String stringAt(int x, int y, int z) {
-        return contains(x, y, z) ? palette.get(indices[index(x, y, z)]) : null;
-    }
-
-    public boolean isAir(int i) {
-        String s = palette.get(indices[i]);
-        return s.equals("minecraft:air") || s.equals("minecraft:cave_air") || s.equals("minecraft:void_air");
-    }
-
-    public BlockState tileAt(int i) {
-        return tiles.get(i);
-    }
-
     // ------------------------------------------------------------------ Aufnehmen
 
     /**

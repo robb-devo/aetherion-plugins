@@ -14,7 +14,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
@@ -27,7 +26,6 @@ import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
 import java.lang.reflect.Method;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -256,19 +254,6 @@ public final class CustomNpcService {
                 .filter(npc -> npc.location().distanceSquared(here) <= radius * radius)
                 .min(Comparator.comparingDouble(npc -> npc.location().distanceSquared(here)))
                 .orElse(null);
-    }
-
-    public List<CustomNpc> inWorld(World world) {
-        List<CustomNpc> out = new ArrayList<>();
-        if (world == null) {
-            return out;
-        }
-        for (CustomNpc npc : storage.all()) {
-            if (world.getName().equalsIgnoreCase(npc.getWorld())) {
-                out.add(npc);
-            }
-        }
-        return out;
     }
 
     private Object findFancy(String npcId) {

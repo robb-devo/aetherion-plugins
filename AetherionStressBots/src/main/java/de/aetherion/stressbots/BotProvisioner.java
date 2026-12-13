@@ -48,11 +48,6 @@ public final class BotProvisioner {
         }, delay);
     }
 
-    public void setup(Player player, BotRole role) {
-        BotRoleHandler handler = plugin.getRegistry().handler(role);
-        setup(player, handler);
-    }
-
     public void setup(Player player, BotRoleHandler handler) {
         if (player == null || handler == null || !player.isOnline()) {
             return;
@@ -96,15 +91,5 @@ public final class BotProvisioner {
                 + " nick=" + plugin.getNicknames().plain(player, handler.role())
                 + " prefix=" + handler.prefix()
                 + " @ " + BotLocations.format(destination));
-    }
-
-    public String combatPrefix() {
-        BotRoleHandler handler = plugin.getRegistry().handler(BotRole.COMBAT);
-        return handler == null ? "stressc" : handler.prefix();
-    }
-
-    public String miningPrefix() {
-        BotRoleHandler handler = plugin.getRegistry().handler(BotRole.MINING);
-        return handler == null ? "stressm" : handler.prefix();
     }
 }

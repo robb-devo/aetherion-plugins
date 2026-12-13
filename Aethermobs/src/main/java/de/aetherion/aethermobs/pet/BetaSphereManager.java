@@ -157,10 +157,6 @@ public class BetaSphereManager implements Listener {
         return item;
     }
 
-    public ItemStack createBetaSphere() {
-        return createCatchSphere("beta");
-    }
-
     private String sphereName(CatchSphere sphere) {
         return switch (sphere.getId()) {
             case "common" -> "§fCommon Catch Sphere";
@@ -199,53 +195,6 @@ public class BetaSphereManager implements Listener {
         );
     }
 
-    public ItemStack createPetMenuItem() {
-
-        ItemStack item =
-                new ItemStack(
-                        Material.ENDER_CHEST
-                );
-
-        ItemMeta meta =
-                item.getItemMeta();
-
-        if (meta == null) {
-            return item;
-        }
-
-        meta.setDisplayName(
-                "§b§l✦ PET COLLECTION ✦"
-        );
-
-        meta.setLore(
-                List.of(
-                        "§7Open your Pet Collection.",
-                        "",
-                        "§b✦ §fManage your pets",
-                        "§b✦ §fEquip & unequip pets",
-                        "§b✦ §fView pet information",
-                        "",
-                        "§eClick to open"
-                )
-        );
-
-        meta.addItemFlags(
-                ItemFlag.HIDE_ATTRIBUTES
-        );
-
-        meta.getPersistentDataContainer().set(
-                PET_MENU_KEY,
-                PersistentDataType.BYTE,
-                (byte) 1
-        );
-
-        item.setItemMeta(
-                meta
-        );
-
-        return item;
-    }
-
     public boolean isPetMenuItem(
             ItemStack item
     ) {
@@ -264,10 +213,6 @@ public class BetaSphereManager implements Listener {
                         PET_MENU_KEY,
                         PersistentDataType.BYTE
                 );
-    }
-
-    public CatchSphere getBetaSphere() {
-        return sphereRegistry.get("beta");
     }
 
     /**
@@ -345,24 +290,6 @@ public class BetaSphereManager implements Listener {
 
     public boolean isCatchSphere(ItemStack item) {
         return getSphere(item) != null;
-    }
-
-    public boolean isBetaSphere(ItemStack item) {
-        if (item == null || item.getType() != Material.SNOWBALL || !item.hasItemMeta()) {
-            return false;
-        }
-
-        if (item.getItemMeta()
-                .getPersistentDataContainer()
-                .has(BETA_SPHERE_KEY, PersistentDataType.BYTE)) {
-            return true;
-        }
-
-        String id = item.getItemMeta()
-                .getPersistentDataContainer()
-                .get(CATCH_SPHERE_KEY, PersistentDataType.STRING);
-
-        return "beta".equalsIgnoreCase(id);
     }
 
     public boolean isBetaProjectile(Snowball snowball) {
@@ -611,10 +538,6 @@ public class BetaSphereManager implements Listener {
                 player.getUniqueId(),
                 System.currentTimeMillis()
         );
-    }
-
-    public void giveBetaSphere(Player player) {
-        player.getInventory().addItem(createBetaSphere());
     }
 
     public void removePetMenuItems(Player player) {

@@ -96,10 +96,6 @@ public final class CrescentWave extends BaseFx {
         return new Vector3f(dir);
     }
 
-    public float distance() {
-        return dist;
-    }
-
     /** Welle verpuffen lassen (eigener Name – stop() gehört dem Effekt-Manager!). */
     public void vanish() {
         if (done) return;
@@ -125,10 +121,6 @@ public final class CrescentWave extends BaseFx {
 
     public boolean isVanishing() {
         return done;
-    }
-
-    public float height() {
-        return height;
     }
 
     public float yaw() {

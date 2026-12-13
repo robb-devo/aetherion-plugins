@@ -59,15 +59,6 @@ public final class Signatures {
         return itemId != null && STAMPED.contains(itemId.toLowerCase(Locale.ROOT));
     }
 
-    /** True for any Signature id, heartwood included. */
-    public static boolean isSignature(String itemId) {
-        if (itemId == null) {
-            return false;
-        }
-        String id = itemId.toLowerCase(Locale.ROOT);
-        return STAMPED.contains(id) || IsleHeartwood.fromId(id) != null;
-    }
-
     /** Codex collection id for a Signature id, or null. */
     public static String codexId(String itemId) {
         if (itemId == null) {

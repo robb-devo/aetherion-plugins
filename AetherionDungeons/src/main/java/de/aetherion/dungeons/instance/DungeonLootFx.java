@@ -129,20 +129,6 @@ public final class DungeonLootFx {
         }
     }
 
-    /** Wipe victory Reliquaries in a cube around {@code (cx,cy,cz)} (Ashen Void pad scrub). */
-    public static void clearVictoryNear(World world, int cx, int cy, int cz, int radius) {
-        if (world == null || radius < 0) {
-            return;
-        }
-        for (int dx = -radius; dx <= radius; dx++) {
-            for (int dy = -radius; dy <= radius; dy++) {
-                for (int dz = -radius; dz <= radius; dz++) {
-                    clearVictoryAt(world, cx + dx, cy + dy, cz + dz);
-                }
-            }
-        }
-    }
-
     public static void placeGuaranteedVestige(Plugin plugin, World world, int x, int z, int chestId, int floor) {
         place(plugin, world, x, PrototypeDungeonBuilder.FLOOR_Y + 1, z, chestId, floor, false, true, ChestTier.STANDARD);
     }

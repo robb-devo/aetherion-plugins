@@ -139,10 +139,6 @@ public final class Atmosphere {
 
     // ------------------------------------------------------------------ Körper-Effekte
 
-    public void darkness(Collection<Player> players, int ticks) {
-        for (Player p : players) p.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, ticks, 0, true, false, false));
-    }
-
     public void blind(Player p, int ticks) {
         p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, ticks, 0, true, false, false));
     }

@@ -990,26 +990,6 @@ public class PetCatchListener implements Listener {
      * =========================================================
      */
 
-    private String statLine(PetInstance pet) {
-        StringBuilder line = new StringBuilder("§8  ▸ ");
-        if (pet.getDefinition() != null && pet.getDefinition().isPercentBonus()) {
-            line.append("§7Dungeon aura §f+")
-                    .append(formatValue(pet.getStats().getScaledCoreValue(pet.getLevel())))
-                    .append('%');
-        } else {
-            line.append("§7").append(formatCapability(pet.getStats().getCoreStat()))
-                    .append(" §f").append(formatValue(pet.getStats().getCoreValue()));
-        }
-        List<String> bonus = new ArrayList<>();
-        for (var entry : pet.getStats().getBonusStats().entrySet()) {
-            bonus.add("§7" + formatCapability(entry.getKey()) + " §f" + formatValue(entry.getValue()));
-        }
-        if (!bonus.isEmpty()) {
-            line.append(" §8· ").append(String.join(" §8· ", bonus));
-        }
-        return line.toString();
-    }
-
     private static Component legacy(String text) {
         return LegacyComponentSerializer.legacySection().deserialize(text);
     }
@@ -1032,29 +1012,6 @@ public class PetCatchListener implements Listener {
     private String formatRarity(Object rarity) {
         String text = rarity.toString().toLowerCase();
         return Character.toUpperCase(text.charAt(0)) + text.substring(1);
-    }
-
-    private String formatVariant(PetVariant variant) {
-        String text = variant.toString().toLowerCase();
-        return Character.toUpperCase(text.charAt(0)) + text.substring(1);
-    }
-
-    private String formatCapability(ItemCapability capability) {
-        String text = capability.toString().toLowerCase().replace("_", " ");
-        StringBuilder result = new StringBuilder();
-        for (String word : text.split(" ")) {
-            if (word.isEmpty()) {
-                continue;
-            }
-            result.append(Character.toUpperCase(word.charAt(0)))
-                    .append(word.substring(1))
-                    .append(' ');
-        }
-        return result.toString().trim();
-    }
-
-    private String formatValue(double value) {
-        return String.format("%.2f", value);
     }
 
     private String formatChance(double chance) {

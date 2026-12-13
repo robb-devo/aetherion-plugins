@@ -1,7 +1,5 @@
 package de.aetherion.aethermobs.pet;
 
-import org.bukkit.World;
-
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -22,9 +20,5 @@ public final class ForgivingWorlds {
         if (worldName != null && !worldName.isBlank()) {
             WORLDS.add(worldName);
         }
-    }
-
-    public static boolean forgives(World world) {
-        return world != null && WORLDS.contains(world.getName());
     }
 }

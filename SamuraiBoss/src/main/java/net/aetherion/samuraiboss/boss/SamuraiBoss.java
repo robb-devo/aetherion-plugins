@@ -186,11 +186,6 @@ public final class SamuraiBoss {
         return pose;
     }
 
-    /** Tick-Zähler des Bosses. */
-    public int age() {
-        return tick;
-    }
-
     public Location location() {
         return loc.clone();
     }
@@ -220,10 +215,6 @@ public final class SamuraiBoss {
         wind = w;
     }
 
-    public void setTurnSpeed(float degPerTick) {
-        turnSpeed = degPerTick;
-    }
-
     // ================================================================== Aussehen
 
     public void setDrawn(boolean d) {
@@ -236,10 +227,6 @@ public final class SamuraiBoss {
 
     public void setSkin(Skin skin) {
         model.setSkin(skin);
-    }
-
-    public void setAmbient(int block, int sky) {
-        model.setWorldBrightness(block, sky);
     }
 
     public void setHover(float h) {
@@ -291,10 +278,6 @@ public final class SamuraiBoss {
         listener = null;
     }
 
-    public boolean busyAnimating() {
-        return animator.isActionPlaying();
-    }
-
     public Location handLocation() {
         try {
             return model.bonePoint("katana", 0, 0, 6);
@@ -312,10 +295,6 @@ public final class SamuraiBoss {
 
     public void face(Location target) {
         targetYaw = MathUtil.yawTo(loc, target);
-    }
-
-    public void faceYaw(float y) {
-        targetYaw = y;
     }
 
     public void snapYaw(float y) {
@@ -359,10 +338,6 @@ public final class SamuraiBoss {
             hitbox.setGravity(g);
             if (!g) hitbox.setVelocity(new org.bukkit.util.Vector());
         }
-    }
-
-    public float speed() {
-        return speed;
     }
 
     // ================================================================== Tick
@@ -486,10 +461,6 @@ public final class SamuraiBoss {
     public Vector3f forward() {
         double r = Math.toRadians(yaw);
         return new Vector3f((float) -Math.sin(r), 0, (float) Math.cos(r));
-    }
-
-    public boolean isPathing() {
-        return pathing && hitbox != null && hitbox.getPathfinder().hasPath();
     }
 
     /** Hitbox kurz unverwundbar machen (Vanilla-Unverwundbarkeit, z. B. während Teleports). */

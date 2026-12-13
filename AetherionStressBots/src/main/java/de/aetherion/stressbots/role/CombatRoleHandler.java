@@ -65,9 +65,4 @@ public final class CombatRoleHandler implements BotRoleHandler {
         }
         return BotLocations.scatter(BotLocations.readPoint(legacy), legacy.getDouble("scatter-radius", 8), ThreadLocalRandom.current());
     }
-
-    @Override
-    public String description() {
-        return "Wave 2: leash + attack hostiles near the combat pad (QaCombat). Mixed-tier combat kit + combat skills. StressC alias still kits.";
-    }
 }

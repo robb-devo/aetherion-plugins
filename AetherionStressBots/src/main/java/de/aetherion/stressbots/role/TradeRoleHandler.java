@@ -46,9 +46,4 @@ public final class TradeRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.TRADE));
     }
-
-    @Override
-    public String description() {
-        return "Drive Auction House list/buy and Bazaar sell/buy through the real GUIs (TRADER + starter coins).";
-    }
 }

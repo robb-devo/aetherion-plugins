@@ -40,10 +40,6 @@ final class SandboxFx {
         return hpFrac(body) < 0.40;
     }
 
-    static boolean desperate(LivingEntity body) {
-        return hpFrac(body) < 0.20;
-    }
-
     static void later(BossInstance instance, long delay, Runnable run) {
         Bukkit.getScheduler().runTaskLater(instance.getPlugin(), () -> {
             if (instance.isAlive()) {
@@ -72,21 +68,6 @@ final class SandboxFx {
             double a = (Math.PI * 2 * i) / points;
             Location p = center.clone().add(Math.cos(a) * radius, 0.05, Math.sin(a) * radius);
             world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, dust);
-        }
-    }
-
-    static void beam(World world, Location from, Location to, Particle particle) {
-        Vector delta = to.toVector().subtract(from.toVector());
-        double len = delta.length();
-        if (len < 0.15) {
-            return;
-        }
-        Vector step = delta.normalize().multiply(0.45);
-        Location c = from.clone();
-        int n = Math.min(48, (int) (len / 0.45));
-        for (int i = 0; i < n; i++) {
-            c.add(step);
-            world.spawnParticle(particle, c, 1, 0, 0, 0, 0);
         }
     }
 

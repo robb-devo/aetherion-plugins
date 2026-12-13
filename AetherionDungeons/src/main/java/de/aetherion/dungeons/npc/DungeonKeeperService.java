@@ -57,10 +57,6 @@ public final class DungeonKeeperService {
         return name != null && name.contains(DISPLAY_NAME);
     }
 
-    public static boolean isFancyKeeperName(String fancyName) {
-        return FANCY_NAME.equalsIgnoreCase(fancyName);
-    }
-
     public static ItemStack createAnchor() {
         ItemStack item = new ItemStack(Material.LANTERN);
         ItemMeta meta = item.getItemMeta();
@@ -306,20 +302,12 @@ public final class DungeonKeeperService {
         }
     }
 
-    public Location getSaved() {
-        return saved == null ? null : saved.clone();
-    }
-
     public void despawnAll() {
         despawnEntitiesOnly(true);
         saved = null;
         if (file.exists() && !file.delete()) {
             plugin.getLogger().warning("Could not delete dungeon NPC save file.");
         }
-    }
-
-    private void despawnEntitiesOnly() {
-        despawnEntitiesOnly(true);
     }
 
     private void despawnEntitiesOnly(boolean persistFancyRemoval) {
@@ -337,10 +325,6 @@ public final class DungeonKeeperService {
         Location previous = saved != null ? saved : readSaved();
         removeAround(previous);
         removeLoaded();
-    }
-
-    public void removeExisting() {
-        despawnAll();
     }
 
     private Location readSaved() {

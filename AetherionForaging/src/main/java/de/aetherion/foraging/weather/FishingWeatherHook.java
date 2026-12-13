@@ -2,7 +2,6 @@ package de.aetherion.foraging.weather;
 
 import de.aetherion.foraging.AetherionForaging;
 
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
@@ -33,11 +32,6 @@ public final class FishingWeatherHook {
         return plugin.weather().current(player);
     }
 
-    public static boolean isOnIsleWithWeather(Player player) {
-        IsleWeatherService.WeatherState state = state(player);
-        return state != null && !"none".equals(state.habitat());
-    }
-
     /** Convenience for future loot tables. */
     public static boolean preferWetLoot(Player player) {
         WeatherKind kind = kind(player);
@@ -46,13 +40,5 @@ public final class FishingWeatherHook {
 
     public static boolean preferFogLoot(Player player) {
         return kind(player) == WeatherKind.FOG;
-    }
-
-    /** Soft lookup when Items is calling without a compile dep on this class name stability. */
-    public static Object reflectKind(Player player) {
-        if (Bukkit.getPluginManager().getPlugin("AetherionForaging") == null) {
-            return null;
-        }
-        return kind(player);
     }
 }

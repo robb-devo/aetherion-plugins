@@ -45,10 +45,6 @@ public final class CodexService {
 
     // ------------------------------------------------------------------ counting
 
-    public void addKill(Player player, String id) {
-        addKill(player, id, null);
-    }
-
     /** One kill of {@code id}; {@code variant} ({@code sturdy}/{@code brute}/{@code crypt}) is tallied beside it. */
     public void addKill(Player player, String id, String variant) {
         if (player == null || id == null) {
@@ -355,10 +351,6 @@ public final class CodexService {
             return legacy.replaceAll("§.", "").trim();
         }
         return player.getName();
-    }
-
-    public void reloadFromDisk() {
-        load();
     }
 
     public void overlayPlayerFromDisk(UUID playerId) {
