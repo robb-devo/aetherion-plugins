@@ -26,7 +26,8 @@ round 4" under "Private island as its own game" (2026-11-28).
 One page so a new session does not have to rescan the repo. Update the dated sections when they change.
 Open work: the **beta work list** A-01..A-72 (Claude Doc "Aetherion: Beta-Arbeitsliste", copy in the project files
 and in Robb's handoff folder, see "Where the truth lives"). Work it in A-number order, one item at a time.
-Code health and cleanup plan: [CODE_AUDIT_2026-11-10.md](CODE_AUDIT_2026-11-10.md). Older beta list:
+Code health, the 2026-12 cleanup and its open decisions: [CODE_AUDIT_2026-12-12.md](CODE_AUDIT_2026-12-12.md) (the
+2026-11-10 audit stays as history). Older beta list:
 [BETA_AUDIT_2026-10-19.md](BETA_AUDIT_2026-10-19.md).
 Ops, hosting and access details are deliberately **not** in this repo; they live in
 the private `aetherion-ops/` folder on Robb's PC (`docs/OPUS_SESSION_BIBLE.md`,
@@ -5659,9 +5660,9 @@ slime with the farmisle graft; it was refilled (10 blocks) in the same round. mm
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
 
-## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430 merged, NOT live)
+## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433 merged, NOT live)
 
-Robb's ask: take out old junk, no gameplay or mechanics change. Four PRs, each with green CI and a behaviour-neutral
+Robb's ask: take out old junk, no gameplay or mechanics change. Five PRs, each with green CI and a behaviour-neutral
 proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
 - #425: 72 junk files (6.7 MB) out, entry docs fixed (the repo is public), `.gitattributes` keeps Core's font table
   binary, CI runs every reactor test (270) and compiles the UI probe. Jars unchanged.
@@ -5670,6 +5671,9 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
 - #429: the old copy-model `LoadoutGUI` and dead migration branches in Hub and Guilds (700 lines).
 - #430: helpers copied inside one plugin now exist once (BossHits, ItemManager stats, AetherMobs item key, Foraging
   HOLD map, Items `DisplayFx`, Farming `PropPieces`, Items `MillstonePieces`).
+- #433: small leftovers with no reader: Items `CodexGui`, the `story-flags.yml` load in Quests `StoryState`, 12 unused
+  Quests German keys, the Deep Forge builder and tick in Mining `MineProps` (the `DEEP_FORGE` piece stays for the dev
+  command), and Core `config.yml` quotes its `"on":` key (same value as the built-in default).
 - **Live:** one round that deploys ALL plugin jars built from the same main to every server that loads them, then
   restarts right away (old and new jars mixed could hit `NoSuchMethodError`). `jar-surface-diff` must show exactly the
-  22 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.
+  23 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.

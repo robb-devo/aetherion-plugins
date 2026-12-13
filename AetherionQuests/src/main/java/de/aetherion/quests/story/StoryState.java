@@ -10,10 +10,8 @@ import de.aetherion.quests.model.QuestState;
 import de.aetherion.quests.npc.CastBook;
 import de.aetherion.quests.util.QuestStoryGate;
 
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 
-import java.io.File;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -34,7 +32,7 @@ import java.util.Set;
  * </pre>
  * Per-player flags and Chronicle pages live in the player's quest file (starter-kit keys
  * {@code story:flag:<key>} / {@code story:page:<id>}), so wipes and transfers treat them like
- * quest progress. Server-wide flags live in {@code story-flags.yml}.
+ * quest progress.
  */
 public final class StoryState implements StoryAccess {
 
@@ -67,13 +65,9 @@ public final class StoryState implements StoryAccess {
     private static StoryState instance;
 
     private final AetherionQuests plugin;
-    private final File flagsFile;
-    private final YamlConfiguration flags;
 
     public StoryState(AetherionQuests plugin) {
         this.plugin = plugin;
-        this.flagsFile = new File(plugin.getDataFolder(), "story-flags.yml");
-        this.flags = flagsFile.exists() ? YamlConfiguration.loadConfiguration(flagsFile) : new YamlConfiguration();
         instance = this;
     }
 
