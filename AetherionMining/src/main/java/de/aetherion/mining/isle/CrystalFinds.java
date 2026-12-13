@@ -52,13 +52,12 @@ import java.util.concurrent.ThreadLocalRandom;
  * Crystal Finds — the rare find of Mining. On Eldervale a crystal forms when your Strike Rhythm
  * series ends: the higher the meter peaked and the more ore the series held, the likelier the find
  * and the better its grade and weight. A very long series crests every {@link StrikeRhythm#CREST_STRIKES}
- * ore strikes. In the Amethyst Mine and the Swallowed Isles any ore strike can still crack into a hollow.
- * Either way a glowing geode shoulders out of the rock. It isn't free: <b>you have to mine it open</b>, a few
+ * ore strikes. Either way a glowing geode shoulders out of the rock. It isn't free: <b>you have to mine it open</b>, a few
  * pickaxe strikes while it spins and splinters. The finder gets first dibs; after a few seconds
  * anyone may take a swing — whoever lands the last crack keeps the specimen.
  *
- * <p>Specimens carry a family, a grade (Rough → Flawless → Perfect, and the Veins-only
- * Heartstone) and a carat weight. They sell at the Assayer, fill specimen contracts, feed the
+ * <p>Specimens carry a family, a grade (Rough → Flawless → Perfect, and the Heartstone of the
+ * Undercroft) and a carat weight. They sell at the Assayer, fill specimen contracts, feed the
  * Hearth's Geode Broth, fill the Specimen Cabinet, and the heaviest of each family is an isle
  * record on the Assay Hall board.
  */
@@ -150,7 +149,7 @@ public final class CrystalFinds implements Listener {
     }
 
     /** Chance for one hand strike of {@code ore}; Emerald Spread neighbours and vacuum never roll. */
-    public double chance(Player player, IsleOre ore, Location at, boolean veins) {
+    public double chance(Player player, IsleOre ore, Location at) {
         if (ore == null || !ore.hasCrystal()) {
             return 0.0d;
         }
@@ -160,14 +159,8 @@ public final class CrystalFinds implements Listener {
         chance *= isle.hearth().crystalMultiplier(player);
         chance *= 1.0d + 0.05d * isle.mastery().tier(player, ore);
         chance *= isle.ledger().crystalMultiplier(player);
-        if (veins) {
-            chance *= isle.plugin().getConfig().getDouble("crystal-finds.veins-multiplier", 1.25d);
-            chance *= isle.amethyst().crystalMultiplier(player);
-            chance *= isle.forge().crystalMultiplier(player);
-        } else {
-            chance *= isle.events().crystalMultiplier();
-            chance *= isle.depthCrystalMultiplier(player, at);
-        }
+        chance *= isle.events().crystalMultiplier();
+        chance *= isle.depthCrystalMultiplier(player, at);
         return Math.min(0.25d, chance);
     }
 
@@ -201,7 +194,7 @@ public final class CrystalFinds implements Listener {
                 || series.tier().ordinal() < StrikeRhythm.Tier.STEADY.ordinal()) {
             return 0.0d;
         }
-        double perStrike = chance(player, series.bestOre(), series.at(), false);
+        double perStrike = chance(player, series.bestOre(), series.at());
         double strikes = series.oreStrikes() * peakFactor(series.tier());
         double odds = 1.0d - Math.pow(1.0d - perStrike, strikes);
         return Math.min(isle.plugin().getConfig().getDouble("crystal-finds.series-max-odds", 0.9d), odds);
@@ -239,7 +232,7 @@ public final class CrystalFinds implements Listener {
         int extra = (series.tier().ordinal() >= StrikeRhythm.Tier.SEAM.ordinal() ? 1 : 0)
                 + (series.tier() == StrikeRhythm.Tier.CHORUS ? 1 : 0)
                 + Math.min(2, series.oreStrikes() / 150);
-        // Heartstones grow in the Undercroft now (the Amethyst Mine that grew them is gone)
+        // Heartstones grow in the Undercroft
         boolean deep = isle.districts().band(series.at()) == MineDistricts.Band.UNDERCROFT;
         Grade grade = rollGrade(player, deep);
         for (int i = 0; i < extra; i++) {
@@ -256,23 +249,6 @@ public final class CrystalFinds implements Listener {
                 : MineLesson.t(player, "Your series ends", "Deine Serie endet"))
                 + MineLesson.t(player, " §8· §fa crystal forms in the rock!", " §8· §fim Fels entsteht ein Kristall!"));
         spawn(player, series.bestOre(), grade, carats, series.at(), false);
-    }
-
-    /** Amethyst Mine and Swallowed Isles: any ore strike can still crack into a hollow. */
-    void roll(Player player, IsleOre ore, Location block, boolean veins) {
-        if (ore == null || !ore.hasCrystal() || byFinder.containsKey(player.getUniqueId())) {
-            return;
-        }
-        Long last = lastFind.get(player.getUniqueId());
-        if (last != null && System.currentTimeMillis() - last < COOLDOWN_MS) {
-            return;
-        }
-        if (ThreadLocalRandom.current().nextDouble() >= chance(player, ore, block, veins)) {
-            return;
-        }
-        lastFind.put(player.getUniqueId(), System.currentTimeMillis());
-        Grade grade = rollGrade(player, veins);
-        spawn(player, ore, grade, rollCarats(player, ore, grade), block, veins);
     }
 
     /** The isle lesson's guaranteed geode (Flawless). False while this finder already has one up. */

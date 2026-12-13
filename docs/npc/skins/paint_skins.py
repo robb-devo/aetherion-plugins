@@ -1167,7 +1167,7 @@ CAST = {
                                       gloves="6a4a2e", belt="3a2a1c", belt_row=9, belt_overlay=True),
                            legs=dict(pants="4a463a", boots="342820", boot_h=4, patch="5a5648")),
 
-    # Mining Eldervale (AetherionMining MineRole) + Jawcamp + the Amethyst Veins
+    # Mining Eldervale (AetherionMining MineRole)
     # Old Wick, Lampwarden: white beard, brass spectacles, long lamp-black coat, amber scarf.
     "mine_wick": dict(skin="pale", eyes="grey", hair="e0e0d8", hair_style="messy", beard="full", beard_color="e8e8e0",
                       wrinkles=True, face_acc="glasses", glasses_color="8a6a3a", mouth="flat",
@@ -1285,34 +1285,6 @@ CAST = {
                       torso=dict(shirt="c8b890", sleeve="5a4630", sleeve_len=8, over="coat", over_color="5a4630",
                                  belt="2a1e14", belt_row=9, buckle="c8a850"),
                       legs=dict(pants="3a3632", boots="1e1a16", boot_h=4)),
-    # Foreman Brann at Jawcamp: bone-white hardhat with lamp, rust vest, black beard.
-    "jaw_brann": dict(skin="brown", eyes="dark", hair="2a1e14", hair_style="short", beard="full", beard_color="2a1e14",
-                      frown=True, mouth="flat",
-                      hat=dict(kind="hardhat", color="d8d0b8", rows=3, lamp=True),
-                      torso=dict(shirt="6a5a4a", sleeve="6a5a4a", sleeve_len=7, over="vest", over_color="8a3a2a",
-                                 gloves="7a5a3a", belt="2a2016", belt_row=9, stains="3a302a"),
-                      legs=dict(pants="4a4038", boots="2a1e16", boot_h=4, patch="5a5048")),
-    # Gullet Keeper: black hood, crimson coat, bone sash and bracers, a tooth necklace.
-    "jaw_keeper": dict(skin="warm", eyes="amber", hair="1a1414", hair_style="crop", scar=True, frown=True,
-                       eyes_style="narrow", mouth="flat",
-                       hat=dict(kind="hood", color="221e1e", rows=2),
-                       torso=dict(shirt="2a1a1a", over="coat", over_color="6a1a1a", sash="e8e0c8", necklace="e8e0c8",
-                                  pendant="c83a3a", bracers="d8d0b8", gloves="1a1414", coat_cuff="4a1212"),
-                       legs=dict(pants="2a1a1a", boots="141010", boot_h=5)),
-    # The Grafter: wild white hair, ember goggles, bone-white apron with burns, bone grafts on the forearms.
-    "jaw_grafter": dict(skin="light", eyes="amber", hair="e8e0d0", hair_style="messy", beard="goatee",
-                        beard_color="e8e0d0", mouth="grin", soot=True,
-                        hat=dict(kind="visor", color="3a2a2a", band="3a2a2a", rows=2, goggles="e86a2a"),
-                        torso=dict(shirt="5a4a5a", sleeve="5a4a5a", sleeve_len=6, over="apron", over_color="d8d0b8",
-                                   apron_top=3, stains="c84a2a", bracers="e8e0c8", crystals="f08a2a", gloves="3a2a22"),
-                        legs=dict(pants="3a3036", boots="1e1a1c", boot_h=3)),
-    # Foreman of the Amethyst Veins: violet hardhat, violet work vest, amethyst dust on the shoulders.
-    "veins_foreman": dict(skin="warm", eyes="brown", hair="3a2a1e", hair_style="short", beard="stubble",
-                          beard_color="3a2a1e", mouth="smirk",
-                          hat=dict(kind="hardhat", color="7a5aa8", rows=3, lamp=True),
-                          torso=dict(shirt="5a5a62", sleeve="5a5a62", sleeve_len=7, over="vest", over_color="5a3a80",
-                                     crystals="c8a0f0", gloves="6a4a2e", stains="9a5ae0", belt="2a2016", belt_row=9),
-                          legs=dict(pants="3a3a44", boots="2a2016", boot_h=4)),
 
     # Farming Eldervale (AetherionFarming IsleRole)
     # Elsie Thatch, Field Warden: copper braid, straw brim, green warden's coat with a brass badge.
@@ -1507,8 +1479,8 @@ MODULE_OUT = {
     "origin_guide": _HUB, "origin_keeper": _HUB, "origin_bellkeeper": _HUB, "origin_tender": _HUB,
     "origin_stargazer": _HUB, "bay_rower": _HUB, "bay_lighterman": _HUB,
     "mine_wick": _MINING, "mine_otto": _MINING, "mine_nan": _MINING, "mine_ilse": _MINING, "mine_brann": _MINING,
-    "mine_hollis": _MINING, "jaw_brann": _MINING, "jaw_keeper": _MINING, "jaw_grafter": _MINING,
-    "veins_foreman": _MINING, "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
+    "mine_hollis": _MINING,
+    "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
     "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
     "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,

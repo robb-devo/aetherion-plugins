@@ -15,7 +15,7 @@ network:
   exile-server: mmo-c
   # Private + guild islands (Velocity name). Port 25570.
   islands-server: mmo-i
-  # The mines (Amethyst Mine and what grows around it). Port 25572 (25571 is the standalone Vanilla server). Mining sends /amethyst & co. there.
+  # The mines backend (Velocity name). No place is left there: Mining sends whoever lands on it on to the main world.
   mines-server: mmo-m
   dungeon-server: mmo-d
   # Empty = Crafty shared/transfer (same folder AetherionDungeons already uses).

@@ -13,28 +13,9 @@ softdepend:
   - AetherionItems
   - WorldEdit
 
-description: Mining Eldervale, the Amethyst Mine (The Veins) and shared-world ore regen
+description: Mining Eldervale and shared-world ore regen
 
 commands:
-  amethyst:
-    description: Enter the Amethyst Area dig world
-    usage: /amethyst
-    aliases: [veins]
-    permission: aetherion.mines.use
-  deepmines:
-    description: Admin tools for the Amethyst Area dig world (player entry is /amethyst)
-    usage: /deepmines [leave|time|npc|reset|zones|softlight]
-    permission: aetherion.mines.admin
-    permission-message: "Use /amethyst or the Crystal Guide."
-  jawcamp:
-    description: Travel to Jawcamp, the camp in the Isle-Eater's skull
-    usage: /jawcamp
-    aliases: [camp]
-    permission: aetherion.mines.use
-  titan:
-    description: Admin tools for the Swallowed Isles (status, churn, tp, camp)
-    usage: /titan [status|churn|tp|camp]
-    permission: aetherion.mines.admin
   mineisle:
     description: "Mining Eldervale journal, compass and crew tour (admins: reload, dev)"
     usage: "/mineisle [tour|go <place>|stop|map]"

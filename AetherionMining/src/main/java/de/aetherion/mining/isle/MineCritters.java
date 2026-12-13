@@ -25,8 +25,6 @@ import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -54,8 +52,6 @@ import java.util.concurrent.ThreadLocalRandom;
  *   <li><b>Stonejaw</b> (Deep Works and below, after a Seam Burst): a cart-sized ore guardian.
  *       Telegraphed ground slams. When it dies it leaves a guaranteed Flawless-or-better geode, an
  *       ore burst and its jaw (Hollis pays for it).</li>
- *   <li><b>Shardling</b> (Amethyst Mine, high Resonance): a floating crystal that locks on and
- *       zaps. Drops amethyst shards.</li>
  * </ul>
  * Damage scales with max health, so a Hollow Sun tank and a fresh miner feel it the same. Heat Ward
  * and the Canary Cage cut it.
@@ -66,8 +62,7 @@ public final class MineCritters implements Listener {
         // 2026-12-09 (Robb: too many mobs down here, "es ist ne mining area"): two biters at a time, not three/four
         CINDER_MITE("Cinder Mite", "§6", 2, 0.34d, false, 20 * 40, 2),
         GLOAM_MOTH("Gloam Moth", "§b", 1, 0.42d, true, 20 * 20, 2),
-        STONEJAW("Stonejaw", "§4", 16, 0.22d, false, 20 * 120, 1),
-        SHARDLING("Shardling", "§d", 3, 0.3d, true, 20 * 45, 2);
+        STONEJAW("Stonejaw", "§4", 16, 0.22d, false, 20 * 120, 1);
 
         final String display;
         final String color;
@@ -317,18 +312,6 @@ public final class MineCritters implements Listener {
                     critter.parts.add(eye);
                 }
             }
-            case SHARDLING -> {
-                ItemStack cluster = new ItemStack(Material.AMETHYST_CLUSTER);
-                critter.body = world.spawn(at, ItemDisplay.class, spawned -> {
-                    spawned.setItemStack(cluster);
-                    spawned.setGlowing(true);
-                    spawned.setGlowColorOverride(Color.fromRGB(200, 110, 255));
-                    spawned.setBrightness(new Display.Brightness(15, 15));
-                    spawned.setTransformation(scale(0.9f, 0.9f, 0.9f, 0.0f));
-                    spawned.setTeleportDuration(TICK_STEP);
-                    tag(spawned);
-                });
-            }
         }
         critter.parts.add(0, critter.body);
         double labelLift = kind == Kind.STONEJAW ? 2.2d : kind.flies ? 0.9d : 0.7d;
@@ -344,8 +327,8 @@ public final class MineCritters implements Listener {
             tag(text);
         });
         critter.parts.add(critter.label);
-        float width = kind == Kind.STONEJAW ? 1.9f : kind == Kind.SHARDLING ? 0.9f : 0.7f;
-        float height = kind == Kind.STONEJAW ? 1.8f : kind == Kind.SHARDLING ? 0.9f : 0.5f;
+        float width = kind == Kind.STONEJAW ? 1.9f : 0.7f;
+        float height = kind == Kind.STONEJAW ? 1.8f : 0.5f;
         critter.hitbox = world.spawn(at, Interaction.class, spawned -> {
             spawned.setInteractionWidth(width);
             spawned.setInteractionHeight(height);
@@ -366,10 +349,6 @@ public final class MineCritters implements Listener {
             case STONEJAW -> {
                 world.playSound(at, Sound.ENTITY_IRON_GOLEM_REPAIR, SoundCategory.HOSTILE, 1.0f, 0.5f);
                 world.playSound(at, Sound.BLOCK_DEEPSLATE_BREAK, SoundCategory.HOSTILE, 1.2f, 0.5f);
-            }
-            case SHARDLING -> {
-                world.playSound(at, Sound.BLOCK_AMETHYST_CLUSTER_PLACE, SoundCategory.HOSTILE, 1.0f, 0.7f);
-                de.aetherion.core.api.Vfx.puff(at, Particle.END_ROD, 10, Math.max(0.3, 0.3), null);
             }
         }
         return critter;
@@ -457,7 +436,6 @@ public final class MineCritters implements Listener {
             heading = goal.toVector().subtract(from.toVector());
             double distance = heading.length();
             double keep = switch (critter.kind) {
-                case SHARDLING -> 4.5d;
                 case STONEJAW -> 1.6d;
                 case CINDER_MITE -> 0.8d;
                 case GLOAM_MOTH -> 0.0d;
@@ -496,7 +474,7 @@ public final class MineCritters implements Listener {
             next.setYaw(from.getYaw());
         }
         critter.at = next;
-        float spin = critter.kind == Kind.SHARDLING || critter.kind == Kind.GLOAM_MOTH ? (float) (critter.phase * 0.8d) : 0.0f;
+        float spin = critter.kind == Kind.GLOAM_MOTH ? (float) (critter.phase * 0.8d) : 0.0f;
         for (Entity part : critter.parts) {
             if (!part.isValid()) {
                 continue;
@@ -509,7 +487,7 @@ public final class MineCritters implements Listener {
             part.teleport(dest);
         }
         if (spin != 0.0f && critter.body instanceof ItemDisplay item) {
-            float s = critter.kind == Kind.SHARDLING ? 0.9f : 0.55f;
+            float s = 0.55f;
             item.setTransformation(new Transformation(new Vector3f(), new Quaternionf().rotateY(spin), new Vector3f(s, s, s),
                     new Quaternionf()));
         }
@@ -530,33 +508,6 @@ public final class MineCritters implements Listener {
                     hurt(target, 0.05d);
                     target.setFireTicks(Math.max(target.getFireTicks(), (int) Math.round(40 * isle.forge().hazardFactor(target))));
                     target.playSound(target.getLocation(), Sound.ENTITY_SILVERFISH_HURT, SoundCategory.HOSTILE, 0.8f, 0.6f);
-                }
-            }
-            case SHARDLING -> {
-                if (distance > 7.5d) {
-                    critter.telegraphUntil = 0;
-                    return;
-                }
-                if (critter.telegraphUntil == 0 && now >= critter.nextAttack) {
-                    critter.telegraphUntil = now + 16;
-                    target.playSound(critter.at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.HOSTILE, 1.0f, 1.6f);
-                    if (isle.forge().canary(target)) {
-                        MineText.bar(target, "§e♪ The canary chirps §8· §dShardling locking on!");
-                    }
-                }
-                if (critter.telegraphUntil > 0 && now < critter.telegraphUntil) {
-                    beam(critter.at, target.getEyeLocation().add(0, -0.3, 0), Particle.END_ROD);
-                    return;
-                }
-                if (critter.telegraphUntil > 0) {
-                    critter.telegraphUntil = 0;
-                    critter.nextAttack = now + 60;
-                    if (target.hasLineOfSight(critter.hitbox)) {
-                        beam(critter.at, target.getEyeLocation(), Particle.ELECTRIC_SPARK);
-                        hurt(target, 0.07d);
-                        target.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 20, 0, false, false, false));
-                        target.playSound(target.getLocation(), Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.HOSTILE, 1.0f, 1.3f);
-                    }
                 }
             }
             case STONEJAW -> {
@@ -614,20 +565,6 @@ public final class MineCritters implements Listener {
         player.damage(Math.max(0.5d, amount));
     }
 
-    private static void beam(Location from, Location to, Particle particle) {
-        Vector step = to.toVector().subtract(from.toVector());
-        double length = step.length();
-        if (length < 0.1d) {
-            return;
-        }
-        step.normalize().multiply(0.5d);
-        Location cursor = from.clone().add(0, 0.4, 0);
-        for (double walked = 0; walked < length; walked += 0.5d) {
-            de.aetherion.core.api.Vfx.puff(cursor, particle, 1, Math.max(0.0, 0.0), null);
-            cursor.add(step);
-        }
-    }
-
     private static void ring(Location at, double radius, Particle particle) {
         for (int i = 0; i < 20; i++) {
             double a = Math.PI * 2.0d * i / 20.0d;
@@ -674,7 +611,6 @@ public final class MineCritters implements Listener {
             case CINDER_MITE -> Sound.ENTITY_SILVERFISH_HURT;
             case GLOAM_MOTH -> Sound.BLOCK_AMETHYST_BLOCK_HIT;
             case STONEJAW -> Sound.BLOCK_DEEPSLATE_HIT;
-            case SHARDLING -> Sound.BLOCK_AMETHYST_CLUSTER_HIT;
         };
         world.playSound(critter.at, sound, SoundCategory.HOSTILE, 1.0f, critter.kind == Kind.STONEJAW ? 0.6f : 1.2f);
         de.aetherion.core.api.Vfx.puff(critter.at.clone().add(0, 0.5, 0), Particle.CRIT, 6, Math.max(0.2, 0.2), null);
@@ -722,14 +658,6 @@ public final class MineCritters implements Listener {
                 MineSkills.give(killer, new ItemStack(Material.GLOW_BERRIES, 2 + rng.nextInt(3)));
                 MineSkills.bonus(killer, 10);
                 MineText.bar(killer, "§b✧ Gloam-lit! §7Crystal Finds §d×1.5 §7for a minute. §8The moth dust makes the rock whisper.");
-            }
-            case SHARDLING -> {
-                de.aetherion.core.api.Vfx.puff(at, Particle.END_ROD, 16, Math.max(0.3, 0.3), null);
-                world.playSound(at, Sound.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.HOSTILE, 1.0f, 1.0f);
-                int shards = 1 + rng.nextInt(3);
-                profile.shards += shards;
-                MineSkills.give(killer, new ItemStack(Material.AMETHYST_SHARD, shards));
-                MineSkills.bonus(killer, 8);
             }
             case STONEJAW -> stonejawDown(killer, at);
         }

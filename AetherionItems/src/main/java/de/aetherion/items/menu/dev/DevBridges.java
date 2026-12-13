@@ -84,9 +84,7 @@ public final class DevBridges {
                 String boss = linkedBoss(id);
                 String online = entityId == null ? " §8(offline)" : " §a●";
                 String label;
-                if ("amethyst_mines_guide".equalsIgnoreCase(id)) {
-                    label = "§dCrystal Guide §8· §7Amethyst Mines" + online;
-                } else if (flavor) {
+                if (flavor) {
                     label = "§7" + name + " §8· flavor" + online;
                 } else if (boss == null) {
                     label = "§b" + name + online;
@@ -101,13 +99,6 @@ public final class DevBridges {
             ItemStack icon = dungeons.dungeonKeeperAnchor();
             if (icon != null) {
                 items.add(new NamedItem("dungeon_keeper", "§5Dungeon Keeper", icon));
-            }
-        }
-        de.aetherion.core.api.MiningAccess mining = de.aetherion.core.api.AetherServices.mining();
-        if (mining != null) {
-            ItemStack icon = mining.veinsForemanAnchor();
-            if (icon != null) {
-                items.add(new NamedItem("veins_foreman", "§6Foreman §8· §7The Veins", icon));
             }
         }
         de.aetherion.core.api.ForageAccess foraging = de.aetherion.core.api.AetherServices.foraging();
@@ -140,7 +131,7 @@ public final class DevBridges {
         }
         return switch (id.toLowerCase(java.util.Locale.ROOT)) {
             case "trader", "gear_trader", "fence", "liquidator", "bazaar", "auction", "casino", "slot_machine",
-                 "roulette_table", "dungeon_keeper", "veins_foreman", "grove_table" -> NpcBucket.SERVICE;
+                 "roulette_table", "dungeon_keeper", "grove_table" -> NpcBucket.SERVICE;
             case "quartermaster", "hunter", "lumberjack", "farmer",
                  "craftsman", "blacksmith", "collector", "fisher", "fisherman",
                  "merchant", "lark", "vex", "booster_tutor", "rite_keeper", "ledger", "rook",
@@ -150,7 +141,7 @@ public final class DevBridges {
                  "fuse", "claims_adjuster", "repo_agent", "arena_proctor" -> NpcBucket.BOSS;
             case "foreman", "surveyor", "ore_ledger", "eldervale_welcome", "eldervale_upgrade",
                  "farm_isle_guide", "forage_pad_guide", "canopy_clerk", "isle_clerk", "dungeon_gate",
-                 "miss_canopy", "field_warden", "root_cellar", "farm_market", "amethyst_mines_guide" -> NpcBucket.WORLD;
+                 "miss_canopy", "field_warden", "root_cellar", "farm_market" -> NpcBucket.WORLD;
             default -> NpcBucket.WORLD;
         };
     }
@@ -248,8 +239,7 @@ public final class DevBridges {
             "colosseum",
             "eldervale",
             "fishing",
-            "bloodstone",
-            "amethyst"
+            "bloodstone"
     );
 
     static List<NamedItem> spawnMarkers() {
@@ -338,7 +328,6 @@ public final class DevBridges {
             case "farm_isle" -> "Shared fields · Millstone pantry";
             case "fishing" -> "Fishing Isle · north pad";
             case "bloodstone" -> "Hollow Sun arena";
-            case "amethyst" -> "PLACE THIS · Amethyst Area spawn for /amethyst";
             default -> null;
         };
         if (extra == null) {

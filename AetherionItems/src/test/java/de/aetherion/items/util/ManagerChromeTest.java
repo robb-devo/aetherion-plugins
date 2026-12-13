@@ -183,7 +183,6 @@ class ManagerChromeTest {
                 {"mine_wick", "MINE", "Old Wick · The Lay of the Rock", "....S..../.PPPPPPP./.PPPPPPP./........./........./BBBBBB.B."},
                 {"mine_contracts", "MINE", "Contract Office · Otto", "....S..../........./..S.S.S../........./........./B........"},
                 {"trade_trader", "TRADE", "General Trader", "........./.PPPPPPP./.PPPPPPP./.PPPPPPP./........./B...S...B"},
-                {"forge_heartforge", "FORGE", "Heartforge", "........./..S.S.S../B........"},
                 {"guild_bank", "GUILD", "Guild Bank", "....S..../........./.S.S.S.S./........./........./B........"},
                 {"island_menu", "ISLAND", "Your Island", "....S..../........./.S.S.S.S./........./.S.S.S.S./B........"},
                 {"farm_orders", "FARM", "Harvest Orders", "....S..../........./..S.S.S../........./B........"},

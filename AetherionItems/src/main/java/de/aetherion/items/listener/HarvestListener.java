@@ -110,10 +110,6 @@ public class HarvestListener implements Listener {
             }
             return;
         }
-        if (HarvestRules.openMine(block.getWorld())) {
-            applyOpenMineSpeed(player, block);
-            return;
-        }
         if (!HarvestRules.tracked(material)) {
             clearBreakSpeed(player);
             return;
@@ -157,13 +153,12 @@ public class HarvestListener implements Listener {
             }
             return;
         }
-        boolean open = HarvestRules.openMine(block.getWorld());
         if (!HarvestRules.tracked(material)) {
             return;
         }
         double miningPower = equipmentStats.getStat(player, ItemCapability.MINING_POWER)
                 + de.aetherion.items.mining.MineIsleHook.orePower(player, material);
-        if (!open && !HarvestRules.canHarvest(material, miningPower)) {
+        if (!HarvestRules.canHarvest(material, miningPower)) {
             event.setCancelled(true);
             event.setDropItems(false);
             hintPower(player, material, miningPower);
@@ -276,7 +271,7 @@ public class HarvestListener implements Listener {
     }
 
     /**
-     * Vein Siphon vacuum: fortune payout + AIR (open mine) or sealed bedrock + restore.
+     * Vein Siphon vacuum: fortune payout + sealed bedrock + restore.
      */
     public void vacuumHarvest(Player player, Block block) {
         if (player == null || block == null) {
@@ -286,10 +281,9 @@ public class HarvestListener implements Listener {
         if (!HarvestRules.ore(material) || HarvestRules.plainWorld(block.getWorld())) {
             return;
         }
-        boolean open = HarvestRules.openMine(block.getWorld());
         double miningPower = equipmentStats.getStat(player, ItemCapability.MINING_POWER)
                 + de.aetherion.items.mining.MineIsleHook.orePower(player, material);
-        if (!open && !HarvestRules.canHarvest(material, miningPower)) {
+        if (!HarvestRules.canHarvest(material, miningPower)) {
             return;
         }
         org.bukkit.block.data.BlockData original = block.getBlockData().clone();
@@ -317,13 +311,6 @@ public class HarvestListener implements Listener {
             kobold(player, block, material, true);
         } finally {
             InventoryDrops.clearDropAt();
-        }
-        if (open) {
-            block.setType(Material.AIR, false);
-            if (player.isOnline()) {
-                player.sendBlockChange(block.getLocation(), Material.AIR.createBlockData());
-            }
-            return;
         }
         if (!sealViaMining(player, block, original)) {
             // Fallback if AetherionMining is missing — same timing as EmeraldSpread.
@@ -623,27 +610,6 @@ public class HarvestListener implements Listener {
         for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
             online.sendMessage(shout);
         }
-    }
-
-    private void applyOpenMineSpeed(Player player, Block block) {
-        clearBreakSpeed(player);
-        AttributeInstance attribute = player.getAttribute(Attribute.PLAYER_BLOCK_BREAK_SPEED);
-        if (attribute == null) {
-            return;
-        }
-        float vanilla = block.getBreakSpeed(player);
-        if (vanilla <= 0.00001f) {
-            vanilla = 0.00001f;
-        }
-        int vanillaTicks = Math.max(1, (int) Math.ceil(1.0f / vanilla));
-        // the Mining tree's speed (Faster Mining, Stone Breaker, Mining Burst) shortens the open mine's 5 ticks too
-        double desired = Math.max(1.0d, 5.0d / treeSpeed(player, block.getType()));
-        double factor = vanillaTicks / desired;
-        attribute.addModifier(new AttributeModifier(
-                breakSpeedKey,
-                factor - 1.0,
-                AttributeModifier.Operation.ADD_SCALAR
-        ));
     }
 
     private void applyBreakSpeed(Player player, Block block, Material material, double miningPower) {

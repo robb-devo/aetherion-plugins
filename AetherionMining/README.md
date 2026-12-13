@@ -1,6 +1,6 @@
 # AetherionMining
 
-**Zuständig für:** The Veins world, `/mines`, entry/exit, reset timer, WorldGuard hub protection, vein NPCs, ore seal/regen (`MiningListener`, `MiningRespawnTimes`).
+**Zuständig für:** Mining Eldervale (`isle/`), Lullveins (`lullveins/`), ore seal/regen (`MiningListener`, `MiningRespawnTimes`).
 
 **Nicht zuständig für:** Pickaxe/armor stats, recipes, skill XP, fortune payouts (→ AetherionItems `HarvestListener` / `HarvestAccess`).
 

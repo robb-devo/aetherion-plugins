@@ -37,15 +37,13 @@ import java.util.UUID;
  *   strike ─ Strike Rhythm (work song, Seam Chain, Seam Burst)
  *          ─ Crystal Finds (geode pushes out of the rock → crack it → specimen)
  *          ─ Ore Mastery (per family, I–VII, permanent ore-only Fortune / Power)
- *          ─ Foreman Contracts (hand-ins + deep / Amethyst shifts)
+ *          ─ Foreman Contracts (hand-ins + deep shifts)
  *          ─ Mine events (Rich Vein · Ember Hour · Tremor · Troll Run)
  *          ─ Depth (four bands → Fortune, Crystal luck, XP) · Shift streak
  *          ─ Critters (Cinder Mites, Gloam Moths, Stonejaw) · Hazards (strain → cave-in, heat, dark)
  *   payout ─ Items HarvestListener asks back: ore Fortune · ore Power · speed · Rich Vein extras
  * </pre>
- * The Amethyst Mine (/amethyst, The Veins dig world) runs its own layer on top: Resonance,
- * Shardlings, Geode Hearts and Heartstone specimens. Off the isle and outside the Amethyst Mine,
- * only mastery keeps counting (at half weight). Everything else answers with the default.
+ * Off the isle, only mastery keeps counting (at half weight). Everything else answers with the default.
  */
 public final class MineIsle implements Listener, StatProvider {
 
@@ -66,7 +64,6 @@ public final class MineIsle implements Listener, StatProvider {
     private final MineProps props;
     private final MineCritters critters;
     private final MineHazards hazards;
-    private final AmethystMine amethyst;
     private final MineDev dev;
     private final MineLesson lesson;
     private final MineScenes scenes;
@@ -96,7 +93,6 @@ public final class MineIsle implements Listener, StatProvider {
         this.props = new MineProps(this);
         this.critters = new MineCritters(this);
         this.hazards = new MineHazards(this);
-        this.amethyst = new AmethystMine(this);
         this.dev = new MineDev(this);
         this.lesson = new MineLesson(this);
         this.scenes = new MineScenes(this);
@@ -120,7 +116,6 @@ public final class MineIsle implements Listener, StatProvider {
         pm.registerEvents(props, plugin);
         pm.registerEvents(critters, plugin);
         pm.registerEvents(hazards, plugin);
-        pm.registerEvents(amethyst, plugin);
         pm.registerEvents(scenes, plugin);
         pm.registerEvents(satchel, plugin);
         pm.registerEvents(lift, plugin);
@@ -134,7 +129,6 @@ public final class MineIsle implements Listener, StatProvider {
         props.start();
         critters.start();
         hazards.start();
-        amethyst.start();
         lesson.start();
         scenes.start();
         lift.start();
@@ -164,7 +158,6 @@ public final class MineIsle implements Listener, StatProvider {
             }
             itemsHooked = false;
         }
-        amethyst.shutdown();
         hazards.shutdown();
         critters.shutdown();
         props.shutdown();
@@ -192,7 +185,7 @@ public final class MineIsle implements Listener, StatProvider {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent event) {
         Material material = event.getBlockPlaced().getType();
-        if (!MiningBlocks.allows(material) && !AmethystMine.counts(material)) {
+        if (!MiningBlocks.allows(material) && !IsleOre.counts(material)) {
             return;
         }
         java.util.Set<Long> set = placedBlocks.computeIfAbsent(event.getBlockPlaced().getWorld().getUID(),
@@ -208,7 +201,7 @@ public final class MineIsle implements Listener, StatProvider {
         forgetPlaced(event.getWorld());
     }
 
-    /** Drops the placed-block marks of a world whose blocks were replaced (unload, Amethyst Mines reset). */
+    /** Drops the placed-block marks of an unloaded world. */
     public void forgetPlaced(org.bukkit.World world) {
         if (world != null) {
             placedBlocks.remove(world.getUID());
@@ -233,7 +226,7 @@ public final class MineIsle implements Listener, StatProvider {
         }
         Block block = event.getBlock();
         Material material = block.getType();
-        if (!MiningBlocks.allows(block) && !AmethystMine.counts(material)) {
+        if (!MiningBlocks.allows(block) && !IsleOre.counts(material)) {
             return;
         }
         IsleOre ore = IsleOre.fromBlock(material);
@@ -242,37 +235,23 @@ public final class MineIsle implements Listener, StatProvider {
             ore = IsleOre.STONE;
         }
         if (ore == null) {
-            ore = AmethystMine.oreOf(material);
+            ore = IsleOre.oreOf(material);
         }
         if (ore == null || wasPlaced(block) || de.aetherion.mining.SharedWorldGuard.isBuildWorld(block.getWorld())) {
             return;
         }
         Location at = block.getLocation();
         boolean spread = block.hasMetadata("aetherion_spread_break");
-        boolean veins = plugin.getVeins() != null && plugin.getVeins().isVeins(block.getWorld());
-        boolean titan = de.aetherion.mining.titan.TitanWorld.isTitanWorld(block.getWorld());
-        boolean isle = !veins && !titan && MineWorld.onIsle(plugin, at);
+        boolean isle = MineWorld.onIsle(plugin, at);
 
-        if (!isle && !veins && !titan) {
+        if (!isle) {
             mastery.onMined(player, ore, 1);
             return;
         }
         mastery.onMined(player, ore, 2);
-        if (titan) {
-            // The Swallowed Isles: contracts, mastery and crystal finds like the Veins, without the Veins' tallies.
-            contracts.onMined(player, ore, true, MineDistricts.Band.SURFACE);
-            if (!spread && ore != IsleOre.STONE) {
-                crystals.roll(player, ore, at, true);
-            }
-            return;
-        }
-        if (veins) {
-            onVeinsStrike(player, ore, at, spread);
-            return;
-        }
         MineDistricts.Band band = districts.band(at);
         noteDepth(player, at, band);
-        contracts.onMined(player, ore, false, band);
+        contracts.onMined(player, ore, band);
         events.onMined(player, ore, at);
         noteShift(player);
         if (spread) {
@@ -285,27 +264,6 @@ public final class MineIsle implements Listener, StatProvider {
         hazards.onMined(player, ore, at, band);
         if (band.bonusXp() > 0 && ore != IsleOre.STONE) {
             MineSkills.bonus(player, band.bonusXp());
-        }
-    }
-
-    private void onVeinsStrike(Player player, IsleOre ore, Location at, boolean spread) {
-        MineProfiles.Profile profile = profiles.of(player);
-        int generation = plugin.getVeins().generation();
-        if (profile.veinsGeneration != generation) {
-            profile.veinsGeneration = generation;
-            profile.veinsMined = 0L;
-        }
-        if (ore != IsleOre.STONE) {
-            profile.veinsMined++;
-            profiles.markDirty();
-        }
-        contracts.onMined(player, ore, true, MineDistricts.Band.SURFACE);
-        if (spread) {
-            return;
-        }
-        amethyst.onMined(player, ore, at);
-        if (ore != IsleOre.STONE) {
-            crystals.roll(player, ore, at, true);
         }
     }
 
@@ -389,7 +347,6 @@ public final class MineIsle implements Listener, StatProvider {
         events.onQuit(id);
         compass.forget(id);
         hazards.forget(id);
-        amethyst.forget(id);
         crystals.forget(id);
         cast.forget(id);
         forge.forget(id);
@@ -403,22 +360,13 @@ public final class MineIsle implements Listener, StatProvider {
         return MineWorld.onIsle(plugin, at);
     }
 
-    private boolean inVeins(Location at) {
-        return at != null && (plugin.getVeins() != null && plugin.getVeins().isVeins(at.getWorld())
-                || de.aetherion.mining.titan.TitanWorld.isTitanWorld(at.getWorld()));
-    }
-
-    /** Ore-only Fortune from every Mining loop. Isle: everything. Amethyst Mine: mastery, ledger, marks, resonance. */
+    /** Ore-only Fortune from every Mining loop. Isle: everything. */
     public double oreFortune(Player player, Material material, Location at) {
         IsleOre ore = oreFor(material);
         if (player == null || ore == null || ore == IsleOre.STONE) {
             return 0.0d;
         }
         Location where = at != null ? at : player.getLocation();
-        if (inVeins(where)) {
-            return mastery.oreFortune(player, ore) + ledger.oreFortune(player, ore) + forge.oreFortune(player)
-                    + amethyst.oreFortune(player, ore);
-        }
         if (!onIsle(where)) {
             return 0.0d;
         }
@@ -433,14 +381,14 @@ public final class MineIsle implements Listener, StatProvider {
                 + forge.oreFortune(player);
     }
 
-    /** Ore-specific Mining Power (mastery + crowns). Only on the isle and in the Amethyst Mine. */
+    /** Ore-specific Mining Power (mastery + crowns). Only on the isle. */
     public double orePower(Player player, Material material) {
         IsleOre ore = oreFor(material);
         if (player == null || ore == null) {
             return 0.0d;
         }
         Location at = player.getLocation();
-        if (!onIsle(at) && !inVeins(at)) {
+        if (!onIsle(at)) {
             return 0.0d;
         }
         return mastery.orePower(player, ore) + ledger.orePower(player, ore);
@@ -452,9 +400,6 @@ public final class MineIsle implements Listener, StatProvider {
             return 0.0d;
         }
         Location where = at != null ? at : player.getLocation();
-        if (inVeins(where)) {
-            return forge.speedPower(player);
-        }
         if (!onIsle(where)) {
             return 0.0d;
         }
@@ -479,13 +424,10 @@ public final class MineIsle implements Listener, StatProvider {
                 || wasPlaced(at.getBlock()) || de.aetherion.mining.SharedWorldGuard.isBuildWorld(at.getWorld())) {
             return;
         }
-        boolean veins = inVeins(at);
-        boolean isle = !veins && onIsle(at);
-        mastery.onMined(player, ore, veins || isle ? 2 : 1);
+        boolean isle = onIsle(at);
+        mastery.onMined(player, ore, isle ? 2 : 1);
         if (isle) {
-            contracts.onMined(player, ore, false, districts.band(at));
-        } else if (veins) {
-            contracts.onMined(player, ore, true, MineDistricts.Band.SURFACE);
+            contracts.onMined(player, ore, districts.band(at));
         }
     }
 
@@ -504,7 +446,7 @@ public final class MineIsle implements Listener, StatProvider {
         if (ore == null && (material == Material.STONE || material == Material.DEEPSLATE)) {
             return IsleOre.STONE;
         }
-        return ore != null ? ore : AmethystMine.oreOf(material);
+        return ore != null ? ore : IsleOre.oreOf(material);
     }
 
     /** Rhythm + ration Spread, isle only. SPREAD is a mining-only stat, so a global provider is safe. */
@@ -760,10 +702,6 @@ public final class MineIsle implements Listener, StatProvider {
 
     MineHazards hazards() {
         return hazards;
-    }
-
-    AmethystMine amethyst() {
-        return amethyst;
     }
 
     public MineDev dev() {

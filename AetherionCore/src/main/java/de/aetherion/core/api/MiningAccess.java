@@ -2,7 +2,6 @@ package de.aetherion.core.api;
 
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Player;
@@ -12,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The Veins world + ore seal/regen. Implemented by AetherionMining.
+ * Ore seal/regen and the Mining Eldervale hooks. Implemented by AetherionMining.
  * Pickaxe stats and harvest payouts stay in AetherionItems ({@link HarvestAccess}).
  *
  * <p>The Eldervale block below mirrors {@link FarmAccess}: every method has a quiet default so an
@@ -20,21 +19,8 @@ import java.util.Map;
  */
 public interface MiningAccess {
 
-    ItemStack veinsForemanAnchor();
-
-    /** Configured veins world name (default {@code aether_veins}). */
-    String veinsWorldName();
-
-    boolean isVeinsWorld(World world);
-
-    /** Enter the Amethyst Mine dig world ({@code /amethyst}). Quiet no-op if Mining is offline. */
-    default boolean enterAmethystMine(Player player) {
-        return false;
-    }
-
     /**
      * Seal an ore for vacuum/spread harvest without firing {@code BlockBreakEvent}.
-     * Open-mine / veins callers should set AIR themselves instead of calling this.
      */
     void sealForVacuum(Player player, Block block, BlockData original);
 

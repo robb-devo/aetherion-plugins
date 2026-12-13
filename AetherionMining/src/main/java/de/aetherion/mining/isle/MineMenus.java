@@ -651,9 +651,6 @@ public final class MineMenus implements Listener {
         set(holder, 4, Material.SOUL_LANTERN, "§3The Last Lamp", board, null);
         List<String> critters = new ArrayList<>();
         for (MineCritters.Kind kind : MineCritters.Kind.values()) {
-            if ("shardling".equalsIgnoreCase(kind.id())) {
-                continue; // lived in the Amethyst Mine, which is gone
-            }
             critters.add(kind.colored() + " §8· §f" + profile.felled(kind.id()));
         }
         critters.add("");

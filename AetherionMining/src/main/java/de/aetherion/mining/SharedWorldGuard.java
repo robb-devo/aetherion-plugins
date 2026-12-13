@@ -1,7 +1,5 @@
 package de.aetherion.mining;
 
-import de.aetherion.mining.veins.VeinsWorld;
-
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Tag;
@@ -29,33 +27,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Shared worlds: deny break/place by default.
  * Break allowlist = stone/ores, living trees (canopy), crops.
- * Place only on personal/guild/test islands (and Nether / Veins via their own rules).
+ * Place only on personal/guild/test islands (and Nether via its own rules).
  */
 public final class SharedWorldGuard implements Listener {
-
-    private static final Set<Material> SOFT_TERRAIN = Set.of(
-            Material.GRASS_BLOCK,
-            Material.DIRT,
-            Material.COARSE_DIRT,
-            Material.ROOTED_DIRT,
-            Material.PODZOL,
-            Material.MYCELIUM,
-            Material.DIRT_PATH,
-            Material.FARMLAND,
-            Material.MUD,
-            Material.MUDDY_MANGROVE_ROOTS,
-            Material.CLAY,
-            Material.SAND,
-            Material.RED_SAND,
-            Material.SUSPICIOUS_SAND,
-            Material.GRAVEL,
-            Material.SUSPICIOUS_GRAVEL,
-            Material.SNOW,
-            Material.SNOW_BLOCK,
-            Material.POWDER_SNOW,
-            Material.MOSS_BLOCK,
-            Material.MOSS_CARPET
-    );
 
     /** Farm crops — mirrored from AetherionFarming Crops.TYPES (no hard dep). */
     private static final Set<Material> CROPS = Set.of(
@@ -126,10 +100,6 @@ public final class SharedWorldGuard implements Listener {
         if (isDungeonWorld(world)) {
             return true;
         }
-        if (isVeins(world)) {
-            // Open mine — only soft terrain stays put (VeinsListener owns the rest).
-            return isSoftTerrain(block.getType());
-        }
         return !allowsGatherBreak(block);
     }
 
@@ -147,8 +117,8 @@ public final class SharedWorldGuard implements Listener {
         if (isDungeonWorld(world)) {
             return true;
         }
-        // Veins hub protect + Nether place rules stay in their own listeners.
-        if (isVeins(world) || world.getEnvironment() == World.Environment.NETHER) {
+        // Nether place rules stay in their own listeners.
+        if (world.getEnvironment() == World.Environment.NETHER) {
             return false;
         }
         return true;
@@ -167,19 +137,6 @@ public final class SharedWorldGuard implements Listener {
         return isLog(type) && hasConnectedCanopy(block);
     }
 
-    public static boolean isSoftTerrain(Material material) {
-        if (material == null || material.isAir()) {
-            return false;
-        }
-        if (SOFT_TERRAIN.contains(material)) {
-            return true;
-        }
-        String name = material.name();
-        return name.endsWith("_CONCRETE_POWDER")
-                || material == Material.SOUL_SAND
-                || material == Material.SOUL_SOIL;
-    }
-
     /** Islands / test sandboxes — free build, no gather seal-regen. */
     public static boolean isBuildWorld(World world) {
         if (world == null) {
@@ -195,12 +152,6 @@ public final class SharedWorldGuard implements Listener {
     private static boolean isDungeonWorld(World world) {
         String name = world.getName().toLowerCase(Locale.ROOT);
         return name.startsWith("aedun_") || name.startsWith("ae_dun");
-    }
-
-    private static boolean isVeins(World world) {
-        AetherionMining plugin = AetherionMining.getInstance();
-        VeinsWorld veins = plugin == null ? null : plugin.getVeins();
-        return veins != null && veins.isVeins(world) || de.aetherion.mining.titan.TitanWorld.isTitanWorld(world);
     }
 
     private static boolean isLog(Material material) {

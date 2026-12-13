@@ -23,7 +23,10 @@ public final class ServerNames {
     public static final String EXILE = "mmo-c";
     /** Private + guild islands ({@code aether_islands} / {@code aether_guilds}). Never exile, never dungeons. */
     public static final String ISLANDS = "mmo-i";
-    /** The mines ({@code aether_veins} Amethyst Mine and what grows around it). Never islands, never dungeons. */
+    /**
+     * The mines backend: no place is left there, Mining sends whoever lands on it on to the main world. Never islands,
+     * never dungeons.
+     */
     public static final String MINES = "mmo-m";
     /** Morningbell, the tutorial isle ({@code morningbell}). A new character starts here and leaves once, to the main world. */
     public static final String TUTORIAL = "mmo-t";

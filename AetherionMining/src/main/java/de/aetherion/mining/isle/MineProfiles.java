@@ -22,7 +22,7 @@ import java.util.logging.Level;
 /**
  * Mining Eldervale progress per player ({@code mine-isle-players.yml}): discovered districts,
  * ore mastery, Crystal Finds and the specimen cabinet, claimed collection milestones, Foreman
- * contracts, the Hearth ration, this Veins cycle's tally — plus the isle-wide specimen records.
+ * contracts, the Hearth ration — plus the isle-wide specimen records.
  * Saved on a dirty timer, on quit and on disable.
  */
 public final class MineProfiles {
@@ -50,8 +50,6 @@ public final class MineProfiles {
         int contractsDone;
         String ration;
         long rationUntil;
-        int veinsGeneration = -1;
-        long veinsMined;
         long rubbleCleared;
         long trollsFelled;
         /** Lowest block Y ever mined on the isle (Integer.MAX_VALUE = never below the surface). */
@@ -66,9 +64,6 @@ public final class MineProfiles {
         int dayBlocks;
         long blocksDay = -1L;
         final Map<String, Integer> felled = new java.util.LinkedHashMap<>();
-        double resonanceBest;
-        int geodeHearts;
-        long shards;
         String tracking;
         boolean compassOff;
         /** Isle lesson stage ({@link MineLesson}): 0 new … 5 done. */
@@ -135,7 +130,7 @@ public final class MineProfiles {
             return forgeRep;
         }
 
-        /** First time only: sets the mark and returns true (the Swallowed Isles' discoveries use these). */
+        /** First time only: sets the mark and returns true. */
         public boolean claimMark(String id) {
             return marks.putIfAbsent(id, 1) == null;
         }
@@ -375,8 +370,6 @@ public final class MineProfiles {
         profile.contractsDone = section.getInt("contracts-done", 0);
         profile.ration = section.getString("ration");
         profile.rationUntil = section.getLong("ration-until", 0L);
-        profile.veinsGeneration = section.getInt("veins-generation", -1);
-        profile.veinsMined = section.getLong("veins-mined", 0L);
         profile.rubbleCleared = section.getLong("rubble-cleared", 0L);
         profile.trollsFelled = section.getLong("trolls-felled", 0L);
         profile.deepest = section.getInt("deepest", Integer.MAX_VALUE);
@@ -390,9 +383,6 @@ public final class MineProfiles {
         profile.dayBlocks = section.getInt("day-blocks", 0);
         profile.blocksDay = section.getLong("blocks-day", -1L);
         readStringInts(section.getConfigurationSection("felled"), profile.felled);
-        profile.resonanceBest = section.getDouble("resonance-best", 0.0d);
-        profile.geodeHearts = section.getInt("geode-hearts", 0);
-        profile.shards = section.getLong("shards", 0L);
         profile.tracking = section.getString("tracking");
         profile.compassOff = section.getBoolean("compass-off", false);
         profile.lesson = section.getInt("lesson", 0);
@@ -443,8 +433,6 @@ public final class MineProfiles {
         section.set("contracts-done", profile.contractsDone);
         section.set("ration", profile.ration);
         section.set("ration-until", profile.rationUntil);
-        section.set("veins-generation", profile.veinsGeneration);
-        section.set("veins-mined", profile.veinsMined);
         section.set("rubble-cleared", profile.rubbleCleared);
         section.set("trolls-felled", profile.trollsFelled);
         if (profile.deepest != Integer.MAX_VALUE) {
@@ -460,9 +448,6 @@ public final class MineProfiles {
         section.set("day-blocks", profile.dayBlocks);
         section.set("blocks-day", profile.blocksDay);
         profile.felled.forEach((kind, count) -> section.set("felled." + kind, count));
-        section.set("resonance-best", profile.resonanceBest);
-        section.set("geode-hearts", profile.geodeHearts);
-        section.set("shards", profile.shards);
         section.set("tracking", profile.tracking);
         section.set("compass-off", profile.compassOff);
         section.set("lesson", profile.lesson);
