@@ -82,12 +82,6 @@ public final class WeProps {
         props.clear();
     }
 
-    public void removeProp(Prop prop) {
-        if (props.remove(prop)) {
-            prop.remove();
-        }
-    }
-
     public int size() {
         return props.size();
     }
@@ -106,10 +100,6 @@ public final class WeProps {
         /** The ground the blow lands on, in the fights' one effect language (white for the last beat). */
         private final Fx.Zone zone;
         private int age;
-
-        public Circle(WeFx fx, Vector3f center, float radius, int life) {
-            this(fx, center, radius, life, Material.PURPLE_STAINED_GLASS, VOID);
-        }
 
         public Circle(WeFx fx, Vector3f center, float radius, int life, Material fill, Color glow) {
             this.fx = fx;
@@ -202,10 +192,6 @@ public final class WeProps {
         private final org.bukkit.util.Transformation fullL;
         private final org.bukkit.util.Transformation fullR;
         private int age;
-
-        public Lane(WeFx fx, Vector3f a, Vector3f b, float width, int grow, int flashAt, int life) {
-            this(fx, a, b, width, grow, flashAt, life, Material.PURPLE_STAINED_GLASS, VOID);
-        }
 
         public Lane(WeFx fx, Vector3f a, Vector3f b, float width, int grow, int flashAt, int life, Material fill, Color edge) {
             this.fx = fx;
@@ -520,54 +506,6 @@ public final class WeProps {
     }
 
     /* ================================================================== beam */
-
-    /** A thick beam: a dark core inside a glowing shell. Grows from a to b, holds, then thins out. */
-    public static final class Beam implements Prop {
-        private final WeFx fx;
-        private final Display core;
-        private final Display shell;
-        private final Vector3f a;
-        private final Vector3f b;
-        private final float width;
-        private final int grow;
-        private final int hold;
-        private final int fade;
-        private int age;
-
-        public Beam(WeFx fx, Vector3f a, Vector3f b, float width, int grow, int hold, int fade) {
-            this.fx = fx;
-            this.a = new Vector3f(a);
-            this.b = new Vector3f(b);
-            this.width = width;
-            this.grow = Math.max(1, grow);
-            this.hold = hold;
-            this.fade = Math.max(1, fade);
-            core = fx.block(Material.BLACK_CONCRETE, null, 15);
-            shell = fx.block(Material.PURPLE_STAINED_GLASS, VOID, 15);
-            WeFx.push(core, WeFx.beam(a, new Vector3f(a).add(0f, 0.01f, 0f), width * 0.55f), 0);
-            WeFx.push(shell, WeFx.beam(a, new Vector3f(a).add(0f, 0.01f, 0f), width), 0);
-        }
-
-        @Override
-        public boolean tick() {
-            age++;
-            if (age == 2) {
-                WeFx.push(core, WeFx.beam(a, b, width * 0.55f), grow);
-                WeFx.push(shell, WeFx.beam(a, b, width), grow);
-            }
-            if (age == 2 + grow + hold) {
-                WeFx.push(core, WeFx.beam(a, b, 0.01f), fade);
-                WeFx.push(shell, WeFx.beam(a, b, 0.02f), fade);
-            }
-            return age < 2 + grow + hold + fade;
-        }
-
-        @Override
-        public void remove() {
-            fx.kill(core);
-            fx.kill(shell);
-        }
-    }
 
     /* ================================================================== crack */
 

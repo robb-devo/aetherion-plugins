@@ -35,10 +35,6 @@ public final class HMath {
         return v < lo ? lo : Math.min(v, hi);
     }
 
-    public static int clamp(int v, int lo, int hi) {
-        return v < lo ? lo : Math.min(v, hi);
-    }
-
     public static float lerp(float a, float b, float t) {
         return a + (b - a) * t;
     }
@@ -51,29 +47,14 @@ public final class HMath {
         return clamp01((tick - from) / (float) (to - from));
     }
 
-    /** 1 inside [from, to), 0 outside. */
-    public static boolean inside(int tick, int from, int to) {
-        return tick >= from && tick < to;
-    }
-
     public static float smooth(float t) {
         t = clamp01(t);
         return t * t * (3f - 2f * t);
     }
 
-    public static float smoother(float t) {
-        t = clamp01(t);
-        return t * t * t * (t * (t * 6f - 15f) + 10f);
-    }
-
     public static float inQuad(float t) {
         t = clamp01(t);
         return t * t;
-    }
-
-    public static float outQuad(float t) {
-        t = clamp01(t);
-        return 1f - (1f - t) * (1f - t);
     }
 
     public static float inCubic(float t) {
@@ -107,42 +88,6 @@ public final class HMath {
         float c3 = c1 + 1f;
         float u = t - 1f;
         return 1f + c3 * u * u * u + c1 * u * u;
-    }
-
-    public static float inBack(float t) {
-        t = clamp01(t);
-        float c1 = 1.70158f;
-        float c3 = c1 + 1f;
-        return c3 * t * t * t - c1 * t * t;
-    }
-
-    public static float outElastic(float t) {
-        t = clamp01(t);
-        if (t == 0f || t == 1f) {
-            return t;
-        }
-        return (float) (Math.pow(2, -10 * t) * Math.sin((t * 10 - 0.75) * (TAU / 3f)) + 1);
-    }
-
-    /** Parabolic hop: 0 at both ends, 1 at the middle. */
-    public static float arc(float t) {
-        t = clamp01(t);
-        return 4f * t * (1f - t);
-    }
-
-    /** Rises then falls: 0 → 1 over [0, peak], 1 → 0 over [peak, 1]. */
-    public static float tent(float t, float peak) {
-        t = clamp01(t);
-        if (t <= peak) {
-            return peak <= 0f ? 1f : t / peak;
-        }
-        return peak >= 1f ? 1f : 1f - (t - peak) / (1f - peak);
-    }
-
-    /** Damped shake: 1 at t = 0, decaying oscillation to 0 at t = 1. */
-    public static float shake(float t, float cycles) {
-        t = clamp01(t);
-        return (float) Math.sin(t * cycles * TAU) * (1f - t);
     }
 
     /** A heartbeat envelope over one beat: a hard "lub", a softer "dub", then rest. */
@@ -180,14 +125,6 @@ public final class HMath {
     }
 
     /* ------------------------------------------------------------------ vectors */
-
-    public static Vector3f v(float x, float y, float z) {
-        return new Vector3f(x, y, z);
-    }
-
-    public static Vector3f lerp(Vector3fc a, Vector3fc b, float t, Vector3f out) {
-        return out.set(a.x() + (b.x() - a.x()) * t, a.y() + (b.y() - a.y()) * t, a.z() + (b.z() - a.z()) * t);
-    }
 
     /** Point on a horizontal circle of radius r at angle a, height y. */
     public static Vector3f ring(float r, float a, float y) {
@@ -251,16 +188,6 @@ public final class HMath {
         return dx * dx + dy * dy + dz * dz;
     }
 
-    /** Parameter t (0..1) of the point on segment a-b closest to p. */
-    public static float segmentT(Vector3fc p, Vector3fc a, Vector3fc b) {
-        Vector3f ab = new Vector3f(b).sub(a);
-        float len2 = ab.lengthSquared();
-        if (len2 < 1e-8f) {
-            return 0f;
-        }
-        return clamp01(new Vector3f(p).sub(a).dot(ab) / len2);
-    }
-
     /**
      * Distance from a player's body (a vertical capsule from feet to feet + height) to a segment.
      * Sampled at feet, waist and head, which is what a beam can visibly touch.
@@ -273,48 +200,6 @@ public final class HMath {
         p.y = feet.y() + height * 0.9f;
         best = Math.min(best, segmentDistSq(p, a, b));
         return best;
-    }
-
-    /**
-     * Ray-plane intersection. Plane through {@code c} with normal {@code n}.
-     *
-     * @return distance along the (normalized) ray, or -1 when parallel / behind
-     */
-    public static float rayPlane(Vector3fc origin, Vector3fc dir, Vector3fc c, Vector3fc n) {
-        float denom = n.dot(dir);
-        if (Math.abs(denom) < 1e-5f) {
-            return -1f;
-        }
-        float t = new Vector3f(c).sub(origin).dot(n) / denom;
-        return t < 0f ? -1f : t;
-    }
-
-    /** Ray against a disc (center c, normal n, radius r). @return distance or -1 */
-    public static float rayDisc(Vector3fc origin, Vector3fc dir, Vector3fc c, Vector3fc n, float r) {
-        float t = rayPlane(origin, dir, c, n);
-        if (t < 0f) {
-            return -1f;
-        }
-        Vector3f hit = new Vector3f(dir).mul(t).add(origin);
-        return hit.distanceSquared(c) <= r * r ? t : -1f;
-    }
-
-    /** Ray to the horizontal plane y = h. @return distance or -1 */
-    public static float rayFloor(Vector3fc origin, Vector3fc dir, float h) {
-        if (Math.abs(dir.y()) < 1e-5f) {
-            return -1f;
-        }
-        float t = (h - origin.y()) / dir.y();
-        return t < 0f ? -1f : t;
-    }
-
-    /** Reflects {@code d} through a portal: the in-direction relative to the entry is re-expressed at the exit. */
-    public static Vector3f throughPortal(Vector3fc d, Quaternionf entry, Quaternionf exit) {
-        // Enter along -entryNormal means leave along +exitNormal (portals face outward).
-        Vector3f local = new Quaternionf(entry).conjugate().transform(new Vector3f(d));
-        local.z = -local.z;
-        local.x = -local.x;
-        return new Quaternionf(exit).transform(local).normalize();
     }
 
     /* ------------------------------------------------------------------ solids */

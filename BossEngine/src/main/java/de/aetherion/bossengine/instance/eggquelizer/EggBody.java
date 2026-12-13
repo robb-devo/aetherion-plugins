@@ -367,12 +367,6 @@ final class EggBody {
         return bodyMatrix().transformPosition(new Vector3f(0f, LEG_H + FACE_H, FACE_Z + 0.5f));
     }
 
-    /** Unit facing of the speaker (stage space). */
-    Vector3f faceDir() {
-        Vector3f d = bodyMatrix().transformDirection(new Vector3f(0f, 0f, 1f));
-        return d.lengthSquared() < 1e-6f ? new Vector3f(0f, 0f, 1f) : d.normalize();
-    }
-
     Vector3f topPoint() {
         return bodyMatrix().transformPosition(new Vector3f(0f, LEG_H + SHELL_H, 0f));
     }

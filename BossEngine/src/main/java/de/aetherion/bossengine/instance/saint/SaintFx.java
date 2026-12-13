@@ -26,7 +26,6 @@ import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 
 /**
@@ -90,10 +89,6 @@ final class SaintFx {
         return piece(null, material, null, brightness);
     }
 
-    Display block(BlockData data, Color glow, int brightness) {
-        return piece(null, data.getMaterial(), data, brightness);
-    }
-
     /** What used to be a block display: her own model of it, on the same matrices. */
     Display piece(String piece, Material material, BlockData data, int brightness) {
         java.util.function.Consumer<Display> setup = d -> {
@@ -116,13 +111,6 @@ final class SaintFx {
             prepare(d, null, brightness);
             d.setTransformationMatrix(new Matrix4f().scale(0.001f));
         });
-    }
-
-    /** A transient display the fx context removes on clear even if its owner forgets. */
-    Display looseBlock(Material material, Color glow, int brightness) {
-        Display d = block(material, glow, brightness);
-        loose.add(d);
-        return d;
     }
 
     private void prepare(Display d, Color glow, int brightness) {
@@ -188,15 +176,6 @@ final class SaintFx {
 
     static Matrix4f gone(Vector3f at) {
         return new Matrix4f().translation(at).scale(0.001f);
-    }
-
-    void purgeLoose() {
-        for (Iterator<Display> it = loose.iterator(); it.hasNext(); ) {
-            Display d = it.next();
-            if (d == null || !d.isValid()) {
-                it.remove();
-            }
-        }
     }
 
     void clear() {

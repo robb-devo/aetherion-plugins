@@ -68,10 +68,6 @@ public final class SiteLayout {
         public boolean contains(int x, int y, int z) {
             return x >= x0 && x <= x1 && y >= y0 && y <= y1 && z >= z0 && z <= z1;
         }
-
-        public long volume() {
-            return (long) (x1 - x0 + 1) * (y1 - y0 + 1) * (z1 - z0 + 1);
-        }
     }
 
     public static final Box ISLAND = new Box(0, 66, 0, 47, 116, 47);
@@ -181,10 +177,6 @@ public final class SiteLayout {
         return statue.contains(key(x, y, z));
     }
 
-    public boolean isDoor(int x, int y, int z) {
-        return doors.contains(key(x, y, z));
-    }
-
     public List<int[]> statueCells() {
         return cells(statue);
     }
@@ -195,10 +187,6 @@ public final class SiteLayout {
 
     public Map<Long, String[]> signs() {
         return signs;
-    }
-
-    public BlockData air() {
-        return air;
     }
 
     private static List<int[]> cells(Set<Long> keys) {

@@ -2,7 +2,6 @@ package de.aetherion.bossengine.instance.eggquelizer;
 
 import de.aetherion.core.api.HudStage;
 
-import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.instance.BossInstance;
 import de.aetherion.bossengine.util.TextUtil;
 
@@ -330,10 +329,6 @@ final class EggFx {
         world.spawnParticle(particle, at(at), count, spread, spread, spread, speed);
     }
 
-    void particle(Particle particle, Vector3f at, int count, double sx, double sy, double sz, double speed) {
-        world.spawnParticle(particle, at(at), count, sx, sy, sz, speed);
-    }
-
     void dust(Vector3f at, Color color, float size, int count, double spread) {
         world.spawnParticle(Particle.DUST, at(at), count, spread, spread, spread, 0,
                 new Particle.DustOptions(color, size));
@@ -346,12 +341,6 @@ final class EggFx {
                 Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L)));
         for (Player p : audience()) {
             HudStage.title(p, title);
-        }
-    }
-
-    void actionBar(String text) {
-        for (Player p : audience()) {
-            ActionBarLane.show(p, TextUtil.component(text));
         }
     }
 }

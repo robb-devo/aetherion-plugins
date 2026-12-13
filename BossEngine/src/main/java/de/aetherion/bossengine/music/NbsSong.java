@@ -60,14 +60,6 @@ public final class NbsSong {
         return ticksPerSecond;
     }
 
-    public int lengthTicks() {
-        return lengthTicks;
-    }
-
-    public String title() {
-        return title;
-    }
-
     public boolean isEmpty() {
         return notes.isEmpty();
     }

@@ -99,23 +99,12 @@ public final class BossBlocks {
         ground = plain;
     }
 
-    /** For tests: the catalog as read from a stream. */
-    public static void load(Reader reader) {
-        Map<String, Integer> loaded = new HashMap<>();
-        read(JsonParser.parseReader(reader).getAsJsonObject(), loaded);
-        blocks = loaded;
-    }
-
     public static boolean has(String key) {
         return key != null && blocks.containsKey(key);
     }
 
     public static int count() {
         return blocks.size();
-    }
-
-    public static Set<String> keys() {
-        return new TreeSet<>(blocks.keySet());
     }
 
     /** {@code <set>/m_<material>}: the boss's own version of that block. */
@@ -233,10 +222,6 @@ public final class BossBlocks {
         }
     }
 
-    public static Set<String> missed() {
-        return new TreeSet<>(MISSED);
-    }
-
     /** Changes what a display from {@link #spawn} shows; a display of the other kind keeps what it has. */
     public static void show(Display display, String set, String piece, Material block) {
         if (display == null || !display.isValid()) {
@@ -262,10 +247,5 @@ public final class BossBlocks {
 
     public static void show(Display display, String set, Material block) {
         show(display, set, null, block);
-    }
-
-    /** The material a display from {@link #spawn} was last given, for code that asks what a piece is made of. */
-    public static boolean modelled(Display display) {
-        return display instanceof ItemDisplay;
     }
 }

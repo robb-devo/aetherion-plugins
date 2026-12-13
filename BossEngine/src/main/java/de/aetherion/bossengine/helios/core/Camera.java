@@ -2,7 +2,6 @@ package de.aetherion.bossengine.helios.core;
 
 import de.aetherion.core.api.HudStage;
 
-import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.util.TextUtil;
 
 import net.kyori.adventure.title.Title;
@@ -270,12 +269,6 @@ public final class Camera {
                 Title.Times.times(Duration.ofMillis(fadeIn * 50L), Duration.ofMillis(stay * 50L), Duration.ofMillis(fadeOut * 50L)));
         for (Player p : stage.audience()) {
             HudStage.title(p, title);
-        }
-    }
-
-    public void actionBar(String text) {
-        for (Player p : stage.audience()) {
-            ActionBarLane.show(p, de.aetherion.bossengine.util.BossBarsDe.component(p, text));
         }
     }
 

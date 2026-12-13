@@ -97,30 +97,6 @@ public final class FakeDestruction {
         }
     }
 
-    public static void visualImpact(Location at, BossInstance instance, int debrisCount, Material... palette) {
-        if (at == null || instance == null) {
-            return;
-        }
-        World world = at.getWorld();
-        if (world == null) {
-            return;
-        }
-        Material[] used = palette == null || palette.length == 0 ? DEBRIS : palette;
-        world.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 1.25f, 0.7f);
-        world.playSound(at, Sound.BLOCK_STONE_BREAK, 0.9f, 0.55f);
-        if (de.aetherion.core.api.Vfx.burst(at.clone().add(0, 0.5, 0), org.bukkit.Color.fromRGB(0xFFD9A0), 3.2, 11)) {
-            de.aetherion.core.api.Vfx.wave(at.clone().add(0, 0.05, 0), org.bukkit.Color.fromRGB(0xD9D2C5), 3.4, 13);
-        } else {
-            de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.EXPLOSION_EMITTER, 1, Math.max(0, 0), null);
-            de.aetherion.bossengine.fx.ShapeFx.puff(at.clone().add(0, 0.25, 0), Particle.EXPLOSION, 2, Math.max(0.25, 0.25), null);
-            de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.CLOUD, 10, Math.max(0.6, 0.6), null);
-        }
-        blockBurst(world, at, used[0], 18);
-        T2Mechanics.runMeteorBoom(() -> world.createExplosion(at, 2.2f, false, false, instance.getEntity()));
-        spawnDebris(at, instance, Math.max(4, debrisCount), 0.48, 0.82, 32, used);
-        paintCrater(at, instance);
-    }
-
     public static List<FallingBlock> spawnDebris(
             Location at,
             BossInstance instance,

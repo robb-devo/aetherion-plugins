@@ -86,10 +86,6 @@ final class PortalBeams extends Attack {
             stage.push(spark, HeliosStage.gone(c), 0);
         }
 
-        Vector3f normal() {
-            return new Quaternionf(q).transform(new Vector3f(0f, 1f, 0f));
-        }
-
         void pose(int tick, float size, float spinRate, int interp) {
             if (born < 0 || tick < born) {
                 return;

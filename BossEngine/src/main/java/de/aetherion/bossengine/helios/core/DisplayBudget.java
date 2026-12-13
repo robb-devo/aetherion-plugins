@@ -119,29 +119,9 @@ public final class DisplayBudget {
         return Math.max(min, Math.round(count * quality.density));
     }
 
-    public Quality quality() {
-        return quality;
-    }
-
-    public int live() {
-        return live;
-    }
-
-    public int peakLive() {
-        return peakLive;
-    }
-
     public String report() {
         return String.format(java.util.Locale.ROOT,
                 "displays %d (peak %d / cap %d) | spawns/t %d | pushes/t %d | skipped/t %d | %.0f µs/t | quality %s",
                 live, peakLive, liveCap, lastSpawns, lastPushes, lastSkipped, emaMicros, quality);
-    }
-
-    public double micros() {
-        return emaMicros;
-    }
-
-    public int lastPushes() {
-        return lastPushes;
     }
 }

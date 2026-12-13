@@ -2609,12 +2609,6 @@ public final class WorldEaterDirector {
         }
     }
 
-    private static boolean safeSpot(Location l) {
-        Block feet = l.getBlock();
-        return feet.getRelative(0, -1, 0).getType().isSolid() && !feet.getType().isSolid()
-                && !feet.getRelative(0, 1, 0).getType().isSolid();
-    }
-
     private void recordHistory() {
         if (fx == null || act != Act.FIGHT && act != Act.TRANSITION) {
             return;

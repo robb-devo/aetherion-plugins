@@ -55,20 +55,8 @@ public final class BossKeys {
         this.compactHearthsKey = new NamespacedKey(plugin, "compact_hearths");
     }
 
-    public NamespacedKey templateKey() {
-        return templateKey;
-    }
-
-    public NamespacedKey instanceKey() {
-        return instanceKey;
-    }
-
     public NamespacedKey minionKey() {
         return minionKey;
-    }
-
-    public NamespacedKey spawnItemKey() {
-        return spawnItemKey;
     }
 
     public NamespacedKey eggDamageKey() {
@@ -93,10 +81,6 @@ public final class BossKeys {
 
     public NamespacedKey inkPoisonKey() {
         return inkPoisonKey;
-    }
-
-    public NamespacedKey stormBoltKey() {
-        return stormBoltKey;
     }
 
     public NamespacedKey beamFxKey() {
@@ -144,10 +128,6 @@ public final class BossKeys {
     public boolean isDebris(Entity entity) {
         return entity != null
                 && entity.getPersistentDataContainer().has(debrisKey, PersistentDataType.BYTE);
-    }
-
-    public NamespacedKey iceShardKey() {
-        return iceShardKey;
     }
 
     public void tagIceShard(Entity entity, double damage, int slowTicks) {

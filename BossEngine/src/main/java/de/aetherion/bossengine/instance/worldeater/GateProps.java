@@ -52,10 +52,6 @@ final class GateProps {
             return true;
         }
 
-        boolean taut() {
-            return a.distance(b) >= length - 0.2f && extraSlack <= 0.01f;
-        }
-
         float sag() {
             return Math.max(0f, length - a.distance(b)) * 0.45f + extraSlack;
         }
@@ -83,19 +79,6 @@ final class GateProps {
                 Vector3f p1 = point((i + 1) / (float) n);
                 WeFx.push(links[i], WeFx.beam(p0, p1, width), interp);
             }
-        }
-
-        /** The chain parts: both halves fall away. */
-        void snap(float floor, int ticks) {
-            int n = links.length;
-            for (int i = 0; i < n; i++) {
-                Vector3f p0 = point(i / (float) n);
-                Vector3f p1 = point((i + 1) / (float) n);
-                Vector3f q0 = new Vector3f(p0.x, floor + 0.1f, p0.z);
-                Vector3f q1 = new Vector3f(p1.x + 0.4f, floor + 0.1f, p1.z);
-                WeFx.push(links[i], WeFx.beam(q0, q1, width), ticks);
-            }
-            hidden = true;
         }
 
         void remove() {

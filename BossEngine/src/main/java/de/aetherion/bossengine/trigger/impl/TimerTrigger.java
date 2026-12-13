@@ -25,11 +25,6 @@ public class TimerTrigger extends AbstractSpawnTrigger {
     }
 
     @Override
-    public SpawnCause getCause() {
-        return SpawnCause.TIMER;
-    }
-
-    @Override
     public void start(BossSpawner host) {
         stop();
         long interval = Math.max(20L, getDefinition().getIntervalTicks());

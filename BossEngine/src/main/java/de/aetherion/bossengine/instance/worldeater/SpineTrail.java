@@ -46,10 +46,6 @@ public final class SpineTrail {
         return count;
     }
 
-    public boolean empty() {
-        return count == 0;
-    }
-
     public void clear() {
         head = -1;
         count = 0;

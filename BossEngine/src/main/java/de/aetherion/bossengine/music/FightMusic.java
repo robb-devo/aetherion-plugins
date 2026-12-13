@@ -59,10 +59,6 @@ public final class FightMusic {
         }
     }
 
-    public boolean playing() {
-        return playing;
-    }
-
     public int size() {
         return song.notes().size();
     }

@@ -1,6 +1,5 @@
 package de.aetherion.bossengine.trigger;
 
-import de.aetherion.bossengine.model.LeashAction;
 import de.aetherion.bossengine.model.SpawnCondition;
 
 import org.bukkit.Bukkit;
@@ -72,16 +71,8 @@ public class SpawnerDefinition {
         return type;
     }
 
-    public String getWorldName() {
-        return worldName;
-    }
-
     public String getItemId() {
         return itemId;
-    }
-
-    public double getAltarRadius() {
-        return altarRadius;
     }
 
     public long getIntervalTicks() {
@@ -110,9 +101,5 @@ public class SpawnerDefinition {
         }
         double radius = Math.max(1.0, altarRadius);
         return altar.distanceSquared(location) <= radius * radius;
-    }
-
-    public LeashAction getLeashAction() {
-        return conditions.getLeashAction();
     }
 }

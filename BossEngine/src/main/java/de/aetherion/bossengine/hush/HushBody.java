@@ -169,10 +169,6 @@ final class HushBody {
         heart(on ? 0.55f : 0.001f, 6);
     }
 
-    boolean revealed() {
-        return revealed;
-    }
-
     void remove() {
         for (Plate p : plates) {
             if (p.display != null) {

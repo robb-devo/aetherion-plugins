@@ -134,10 +134,6 @@ final class Singularity {
         quiet = on;
     }
 
-    void strength(float s) {
-        strength = s;
-    }
-
     void tick() {
         t++;
         horizon = HMath.lerp(horizon, horizonTarget, 0.03f);

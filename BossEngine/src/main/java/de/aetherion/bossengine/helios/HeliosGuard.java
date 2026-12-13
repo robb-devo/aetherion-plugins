@@ -3,7 +3,6 @@ package de.aetherion.bossengine.helios;
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.bossengine.helios.encounter.HeliosEncounter;
 import de.aetherion.bossengine.helios.encounter.Participants;
-import de.aetherion.bossengine.helios.world.HeliosWorld;
 import de.aetherion.bossengine.util.TextUtil;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
@@ -267,9 +266,5 @@ public final class HeliosGuard implements Listener {
     /** Scripts that react to players hitting non-living props (Interaction hitboxes). */
     public interface PropAware {
         boolean onPropHit(Player player, org.bukkit.entity.Entity prop);
-    }
-
-    static boolean heliosWorld(HeliosModule module, org.bukkit.World w) {
-        return HeliosWorld.isHelios(w, module.config());
     }
 }

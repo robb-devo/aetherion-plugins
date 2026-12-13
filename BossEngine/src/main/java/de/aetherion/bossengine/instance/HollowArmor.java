@@ -146,24 +146,6 @@ final class HollowArmor {
         }
     }
 
-    boolean spawned() {
-        for (Plate p : plates) {
-            if (p.display != null && p.display.isValid()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    boolean intact() {
-        for (Plate p : plates) {
-            if (p.display == null || !p.display.isValid()) {
-                return false;
-            }
-        }
-        return true;
-    }
-
     void remove() {
         for (Plate p : plates) {
             if (p.display != null && p.display.isValid()) {
@@ -182,25 +164,6 @@ final class HollowArmor {
                 p.sent = null;
             }
         }
-    }
-
-    void showAll() {
-        for (Plate p : plates) {
-            p.shown = true;
-        }
-    }
-
-    /** Center of a group's plates right now (sparks, sounds). */
-    Location centerOf(Group group, World world) {
-        Vector sum = new Vector();
-        int n = 0;
-        for (Plate p : plates) {
-            if (p.group == group) {
-                sum.add(p.pos);
-                n++;
-            }
-        }
-        return n == 0 ? null : sum.multiply(1.0 / n).toLocation(world);
     }
 
     /* ------------------------------------------------------------------ looks */

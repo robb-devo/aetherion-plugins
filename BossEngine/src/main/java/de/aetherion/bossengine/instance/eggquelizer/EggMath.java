@@ -37,22 +37,9 @@ final class EggMath {
         return t * t * (3f - 2f * t);
     }
 
-    static float inCubic(float t) {
-        t = clamp01(t);
-        return t * t * t;
-    }
-
     static float outCubic(float t) {
         t = clamp01(t) - 1f;
         return t * t * t + 1f;
-    }
-
-    static float outBack(float t) {
-        t = clamp01(t);
-        float c1 = 1.70158f;
-        float c3 = c1 + 1f;
-        float u = t - 1f;
-        return 1f + c3 * u * u * u + c1 * u * u;
     }
 
     /** Parabolic hop: 0 at both ends, 1 in the middle. */

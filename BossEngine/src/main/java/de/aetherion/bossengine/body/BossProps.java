@@ -36,9 +36,6 @@ public final class BossProps {
 
     /** {@code lo}/{@code hi}: the prop's bounds in blocks at size 1, about its own origin. */
     public record Spec(int cmd, float scale, Vector3f centre, boolean bright, Vector3f lo, Vector3f hi) {
-        public float height() {
-            return hi.y - lo.y;
-        }
     }
 
     private static final Quaternionf HALF_TURN = new Quaternionf().rotateY((float) Math.PI);
@@ -91,16 +88,8 @@ public final class BossProps {
         return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat());
     }
 
-    public static boolean has(String key) {
-        return props.containsKey(key);
-    }
-
     public static Spec spec(String key) {
         return props.get(key);
-    }
-
-    public static int count() {
-        return props.size();
     }
 
     /** The item whose model is this prop; an unknown name gives the empty model, so nothing wrong is ever drawn. */

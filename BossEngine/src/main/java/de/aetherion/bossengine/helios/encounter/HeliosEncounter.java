@@ -206,10 +206,6 @@ public final class HeliosEncounter {
         return party;
     }
 
-    public Act act() {
-        return act;
-    }
-
     public boolean closed() {
         return act == Act.CLOSED;
     }
@@ -235,14 +231,6 @@ public final class HeliosEncounter {
         return l != null && l.getWorld() == world
                 && Math.abs(l.getX() - (cx + 0.5)) <= ArenaLayout.BOX_R + 24
                 && Math.abs(l.getZ() - (cz + 0.5)) <= ArenaLayout.BOX_R + 24;
-    }
-
-    public ActScript heraldScript() {
-        return heraldScript;
-    }
-
-    public ActScript heliosScript() {
-        return heliosScript;
     }
 
     /** The act currently on stage. */

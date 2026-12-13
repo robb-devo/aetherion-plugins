@@ -3,10 +3,8 @@ package de.aetherion.bossengine.instance.worldeater;
 import org.bukkit.entity.Display;
 import org.bukkit.Color;
 import org.bukkit.Material;
-import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Snowable;
-import org.bukkit.block.data.type.PointedDripstone;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -284,15 +282,6 @@ final class Serpent {
         springs();
     }
 
-    private static BlockData fang(BlockFace direction) {
-        BlockData d = Material.POINTED_DRIPSTONE.createBlockData();
-        if (d instanceof PointedDripstone pd) {
-            pd.setVerticalDirection(direction);
-            pd.setThickness(PointedDripstone.Thickness.TIP);
-        }
-        return d;
-    }
-
     void springs() {
         for (WeRig.Bone b : head.bones()) {
             b.spring(0.22f, 0.3f);
@@ -438,10 +427,6 @@ final class Serpent {
         orthoUp();
     }
 
-    float speed() {
-        return speed;
-    }
-
     /** Lets the head look toward a stage point (weight 0..1 of the way from the body line). */
     void look(Vector3f target, float weight, float ease) {
         Vector3f dir = new Vector3f(target).sub(pos);
@@ -549,28 +534,6 @@ final class Serpent {
         return n;
     }
 
-    List<World> worlds() {
-        List<World> out = new ArrayList<>();
-        for (Vertebra v : body) {
-            if (v.world != VOID_NECK) {
-                out.add(v.world);
-            }
-        }
-        return out;
-    }
-
-    Vector3f vertebraCenter(int i) {
-        return new Vector3f(body.get(i).center);
-    }
-
-    float vertebraSize(int i) {
-        return body.get(i).size;
-    }
-
-    boolean vertebraShown(int i) {
-        return !body.get(i).hidden;
-    }
-
     /**
      * Starts moving one eaten world up the body into the throat (a bulge that travels to the
      * mouth); the gap behind it closes. {@link #tickRising()} reports when it reaches the throat.
@@ -638,15 +601,6 @@ final class Serpent {
         return false;
     }
 
-    /** Remove the last {@code n} vertebrae entirely (they are gone). */
-    void dropTail(int n) {
-        for (int k = 0; k < n && body.size() > NECK_SEGMENTS; k++) {
-            Vertebra v = body.remove(body.size() - 1);
-            v.remove();
-        }
-        layoutOffsets(false);
-    }
-
     /**
      * A world it just ate joins the body right behind the neck, starting in the throat and
      * sliding down into place while the rest of the body makes room.
@@ -692,17 +646,6 @@ final class Serpent {
     /* ================================================================== ring (ouroboros) */
 
     /**
-     * Lays the body along a rounded square of side {@code side} around {@code center} (the edge of
-     * the world), head at corner {@code corner}, resting on {@code floor}. The change eases in.
-     */
-    void ring(Vector3f center, float side, float floor, int corner, float blendGoal) {
-        mode = Mode.RING;
-        ringPath.set(center.x, center.z, side, floor, corner);
-        ringBlendGoal = WeMath.clamp01(blendGoal);
-        ringSlot = 0f;
-    }
-
-    /**
      * Lays the whole visible body around the edge of the world, head at {@code corner}, each
      * vertebra stretched to an equal slot so the tail ends exactly in the mouth. From then on the
      * ring's size follows the body: see {@link #ringFit()}.
@@ -730,10 +673,6 @@ final class Serpent {
         return ringSlot;
     }
 
-    Vector3f ringCenter() {
-        return new Vector3f(ringPath.cx, ringPath.floor, ringPath.cz);
-    }
-
     int visibleCount() {
         int n = 0;
         for (Vertebra v : body) {
@@ -742,22 +681,6 @@ final class Serpent {
             }
         }
         return n;
-    }
-
-    void ringSide(float side) {
-        ringPath.side = side;
-    }
-
-    float ringSide() {
-        return ringPath.side;
-    }
-
-    void trailMode() {
-        ringBlendGoal = 0f;
-    }
-
-    float ringBlend() {
-        return ringBlend;
     }
 
     float ringPerimeter() {
@@ -885,26 +808,8 @@ final class Serpent {
         return head.point(skull, 0f, -0.2f, 1.2f);
     }
 
-    Vector3f snout() {
-        return head.point(skull, 0f, 0.3f, 5.3f);
-    }
-
     Vector3f browPoint() {
         return head.point(skull, 0f, 1.72f, 1.95f);
-    }
-
-    /** Does a stage point touch the body (not the head)? */
-    boolean bodyTouches(Vector3f point, float pad) {
-        for (Vertebra v : body) {
-            if (v.hidden) {
-                continue;
-            }
-            float r = v.size * 0.55f + pad;
-            if (v.center.distanceSquared(point) < r * r) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Nearest visible vertebra center to a point, or null. */

@@ -126,10 +126,6 @@ public final class HeraldScript extends ActScript implements HeliosGuard.PropAwa
         fastRender = on;
     }
 
-    boolean mirrorActive() {
-        return mirrorTick >= 0;
-    }
-
     /* ================================================================== lifecycle */
 
     @Override

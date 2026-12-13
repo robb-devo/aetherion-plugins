@@ -9,7 +9,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
-import org.bukkit.metadata.MetadataValue;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -42,15 +41,6 @@ public final class Openings {
                 ActionBarLane.show(player, TextUtil.component("&e&lOpening &7· charged hits deal extra damage"));
             }
         }
-    }
-
-    public static boolean isOpen(Entity boss) {
-        for (MetadataValue value : boss.getMetadata(OPENING)) {
-            if (value.asLong() > Bukkit.getCurrentTick()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Records what this tick's player hit did to the boss's pool. */
