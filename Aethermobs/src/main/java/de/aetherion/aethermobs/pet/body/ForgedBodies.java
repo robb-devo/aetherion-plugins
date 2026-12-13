@@ -103,10 +103,6 @@ public final class ForgedBodies {
         return id != null && species.containsKey(id.toLowerCase(Locale.ROOT));
     }
 
-    public static int count() {
-        return species.size();
-    }
-
     private static Spec read(JsonObject o) {
         Skeleton skeleton = Skeleton.valueOf(o.get("skeleton").getAsString().toUpperCase(Locale.ROOT));
         List<BoneSpec> bones = new ArrayList<>();
