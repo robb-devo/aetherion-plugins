@@ -56,7 +56,7 @@ ui:
   # Miss Ledgers Stempel + die offenen Straßen
   graduation_filed: "✔ Orientierung abgelegt · die Karte gehört dir"
   roads_open_title: "STRASSEN OFFEN"
-  isles_open_subtitle: "§aForage §8· §eFarm §8· §bAngeln §8· §6Bergbau"
+  isles_open_subtitle: "§aForage §8· §eFarm §8· §bAngeln §8· §6Bergbau §8· §cKampf"
   # In-world talk: reply chips, quest card, action-bar hints (TalkUx)
   talk_ux:
     accept_default: "Bin dabei."
@@ -122,11 +122,11 @@ ui:
     ferry:
       harbour: "Keine Fahrgäste, die mit dem Hafen noch nicht fertig sind. Erst das, dann der Nebel."
       both: "Erst zwei Dinge: Level §e75§7, und den §cPathwarden§7 einmal besiegt."
-      warden: "Besieg erst einmal den §cPathwarden§7. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
+      warden: "Besieg erst einmal den §cPathwarden§7. Eine Crypt Spirit, dann der Proctor im Kolosseum."
       # unused since A-52; kept, the overlay is additive
       road: "Die Straße des Rats ist für dich noch versiegelt. Ysolde im Archiv weiß davon."
       warden_down: "§8Fähre §8» §7Der §cPathwarden§7 liegt. Der Fährmann am Schleierkai bringt dich ab Level §e75§7 rüber."
-      level: "Der Nebel ist nicht bereit für dich. Komm mit Level §e75§7 wieder."
+      level: "Der Nebel ist nicht bereit für dich. Komm mit Level §e75§7 wieder. Die Inseln (Foraging, Farming, Fishing, Mining) sind der Weg dorthin."
     exile:
       ferryman: "Runter von der Fähre · sprich mit dem Fährmann"
     mines_foreman: "Hinweis · Minen · Shaft Foreman"
@@ -359,7 +359,7 @@ ui:
       hesk_trophy: "Zeig Hesk deinen Trophy Fish · Räucherei"
       trophy_find: "Fang einen Trophy Fish · schwer oder selten"
       keelhaul_craft: "Herstellen: The Keelhaul · Rezeptbuch"
-      keelhaul: "The Keelhaul: Compressed Pufferfish {p}/{n} · Salmon {s}/{n}"
+      keelhaul: "The Keelhaul: Compressed Pufferfish {p}/{q} · Salmon {s}/{n}"
       eye: "Fang eine Legende im Himmelsauge"
       every_water: "Jedes Gewässer: {d}/{n} · als Nächstes {water}"
       maren_done: "Zeig es Maren · Hafenmeisterei"
@@ -401,9 +401,9 @@ ui:
       k6_field: "Combat III, Klinge und Brustplatte: je zwei Compressed Bone und zwei Compressed Rotten Flesh. Brutes lassen sie fertig fallen; 128 einfache pressen sich im Rezeptbuch zu einem."
       k6_forge: "Als Nächstes: Combat III im Rezeptbuch: das Combat-II-Teil, zwei Compressed Bone und zwei Compressed Rotten Flesh."
       k7_essence: "Die Crypt ist alles unter dem Ödland; das Sinkhole führt hinab. Ihre Toten schlagen am härtesten zu und füllen deinen Fänger mit der tieferen Essenz: zehn für einen Crypt Spirit."
-      k7_proctor: "Als Nächstes: der Proctor am Kolosseum, westlich der Hauptstadt. Für deinen Crypt Spirit öffnet er den Ring. Der Pathwarden ist für drei gebaut: Bring Freunde mit."
-      k7_ring: "Als Nächstes: die leuchtende Marke im Ring des Kolosseums, mit deinem Crypt Spirit in der Hand. Der Pathwarden ist für drei gebaut: Bring Freunde mit."
-      combat_done: "Der Pathwarden liegt, und das Ödland gehört dir. Jede Phiole ruft wieder einen Boss, die Crypt zahlt am besten, und ab Level 75 wartet die Fähre ins Exil."
+      k7_proctor: "Als Nächstes: der Proctor am Kolosseum, westlich der Hauptstadt. Für deinen Crypt Spirit öffnet er den Ring. Der Pathwarden ist solo hart und zu dritt leichter."
+      k7_ring: "Als Nächstes: die leuchtende Marke im Ring des Kolosseums, mit deinem Crypt Spirit in der Hand. Der Pathwarden ist solo hart und zu dritt leichter."
+      combat_done: "Der Pathwarden liegt, und das Ödland gehört dir. Jeder Sieg bringt ein bisschen Level, aber die Fähre ins Exil will Level 75, und der Weg dorthin sind die Inseln: Foraging, Farming, Fishing, Mining."
       m1a_foreman: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt Eisen, danach tragen Erz-Trolle Blaupausen-Seiten."
       m1a_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Sein Stempel öffnet die Mining-Insel, und das Eisen hier unten wird dein Enterhaken."
       m1a_trolls: "Als Nächstes: Erz-Trolle in der Shabby Mine. Ihre Seiten gehen an den Surveyor, und sein Stempel öffnet die Mining-Insel."
@@ -460,12 +460,12 @@ ui:
       b3_altar: "Als Nächstes: der Pulver-Altar. Rechtsklick mit deinem Borderlands Spirit auf das graue Pulver."
       armour_swap: "Zieh erst deine Combat-Rüstung wieder an."
       fa1: "Als Nächstes: ein Furrow Ledger auf den Feldern von Clucksworth. Weizen ernten, dann drei Weizen und zwei Stöcke im Rezeptbuch; kommen die Vögel, verscheuch sie für eine Golden Hour."
-      fa2: "Als Nächstes: die Farming-Insel; Harlow am hinteren Ende der Scheune kennt das Pad. Ab Farming 5 gibt Soil Sense dort +18 Fortune und +12 Harvest, nur auf dieser Insel."
+      fa2: "Als Nächstes: die Farming-Insel; Harlow am hinteren Ende der Scheune kennt das Pad. Der Knoten Isle Harvest in deinem Farming-Baum (Journal › Charakter › Skills) wirkt dort, nur auf dieser Insel."
       fo1: "Als Nächstes: eine Kindling Hatchet im Lumber Camp. Fäll hier Eiche, dann drei Eiche und zwei Stöcke im Rezeptbuch; die Axt wächst mit jedem Baum."
       fo2: "Als Nächstes: die Foraging-Insel; Twig beim Camp zeigt dir das Pad. Birke und Fichte für die nächste Axt wachsen nur dort."
       fi1_rod: "Als Nächstes: deine erste Rute. Der Fishmonger am Fischmarkt verkauft die Nibble Rod; dann will Tackle fünf Fische."
       fi1: "Als Nächstes: fünf Fische für Tackle, aus jedem Gewässer. Halt eine Klinge bereit: Ab und zu beißt etwas Größeres zurück."
-      fi2: "Als Nächstes: die Fishing-Insel, weit draußen im Westen hinter dem Old Shrine. Ab Fishing 5 gibt Lake Sense dort +20 Fish Catch, nur auf dieser Insel."
+      fi2: "Als Nächstes: die Fishing-Insel, weit draußen im Westen hinter dem Old Shrine. Der Knoten Isle Catch in deinem Fishing-Baum (Journal › Charakter › Skills) wirkt dort, nur auf dieser Insel."
       farm_level: "Als Nächstes: Farming {goal} auf den Feldern, die dir offen stehen; dann lässt dich die Schleuse von {terrace} hoch. Glints, Hatties Aufträge und neue Felder zählen alle."
       sluice: "Als Nächstes: geh hoch zur Schleuse von {terrace}. Sie öffnet sich für dich, und ihre Felder gehören dir."
       fa3: "Als Nächstes: die Barnstorm Rake. Dein Furrow Ledger, 32 Karotten und 32 Weizen aus Goldacre im Rezeptbuch; Hatties Aufträge zahlen für den Rest."
@@ -483,7 +483,7 @@ ui:
       fi5: "Als Nächstes: ein Fisch aus jedem Felsgewässer oben am Rand: Westcliff Pools, Eastridge Tarns und die Tower Pools."
       fi6: "Als Nächstes: {n} Fische in South Deep oder Bellwater Cove, {m} davon im Kampf gehalten (die seltenen ziehen)."
       fi6_trophy: "Als Nächstes: ein Trophy Fish für Hesks Wand in der Räucherei. Schwere Fische und jeder seltene kommen als Trophäe heim; behalt einen."
-      fi6_rod: "Als Nächstes: The Keelhaul. Deine Ripple Rod, 2 Compressed Pufferfish und 2 Compressed Salmon im Rezeptbuch."
+      fi6_rod: "Als Nächstes: The Keelhaul. Deine Ripple Rod, 1 Compressed Pufferfish und 2 Compressed Salmon im Rezeptbuch."
       fi7: "Als Nächstes: eine Legende aus dem Himmelsauge, dem Fall mitten im See. Warmes Wasser und perfekte Bisse holen die Großen hoch."
       fi7_all: "Als Nächstes: ein Fisch aus jedem Gewässer der Insel, dann zeig es Maren in der Hafenmeisterei."
       mine_done: "Mining gehört dir. Die tägliche Ader und die Jagd in den Lullveins, Gorms Bohrerteile und Ottos Aufträge zahlen weiter. Nebenbei: Der Assayer auf Ore Ridge nimmt Compressed Coal und ab Mining 20 einen Crystal Find."
@@ -572,7 +572,7 @@ quests:
     description: "Nell sagt, Mütterchen Berit hat vergessen, ihre Lampe anzumachen. Sieh bei Berit in ihrem Häuschen nach."
   lullaby_silent_road:
     title: "Die stille Straße"
-    description: "Besiege den Pathwarden (eine Crypt-Phiole, dann der Proctor im Kolosseum) und bring das Schreiben, das er trägt, zu Ysolde ins Archiv."
+    description: "Besiege den Pathwarden (eine Crypt Spirit, dann der Proctor im Kolosseum) und bring das Schreiben, das er trägt, zu Ysolde ins Archiv."
   lullaby_ferry:
     title: "Hinter den Schleier"
     description: "Geh am Schleierkai an Bord der Königsfähre. Fahr hinüber. Dann sprich drüben mit dem Fährmann."
@@ -1165,14 +1165,14 @@ dialogs:
       - "In den Hafengassen vergessen Leute Dinge. Halt die Ohren offen."
     offer_silent_road:
       - "Berit kennt dich nicht mehr? Dann ist es zurück. Die alte Krankheit: das Verblassen."
-      - "Der alte Wächter des Rats, der §cPathwarden§f, trägt ihr Schreiben. Er schläft in Crypt-Phiolen."
+      - "Der alte Wächter des Rats, der §cPathwarden§f, trägt ihr Schreiben. Er schläft in Crypt Spirits."
       - "Bring eine zum §6Proctor§f ins Kolosseum. Besieg ihn. Bring mir das Schreiben."
     musing_fading:
       - "Leute, die ihre eigene Haustür vergessen. Die alten Bücher hatten ein Wort dafür."
     road_gate:
       - "Werd stärker, {player}. Level §e60§f. Dann öffnen wir die Straße."
     remind_silent_road:
-      - "Der §cPathwarden§f, {player}. Eine Crypt-Phiole, dann der §6Proctor§f im Kolosseum."
+      - "Der §cPathwarden§f, {player}. Eine Crypt Spirit, dann der §6Proctor§f im Kolosseum."
       - "Bring das Schreiben. Brich das Wachs nicht. Das will ich selbst."
     silent_road_done:
       - "'Niemand gehe zu ihm. Niemand gehe von ihm.' Gezeichnet: der Rat."
@@ -1425,7 +1425,7 @@ completed:
     - "Shop ist offen. Sprich mich an, wenn du stöbern willst."
   rite_keeper:
     - "Bring eine Phiole und ruf sie wieder, {player}. Der Altar ist immer offen."
-    - "Mehr gefällig? Crypt-Phiolen aus den Höhlen unten, dann zum §6Proctor§f ins Kolosseum. Vorher bessere Rüstung."
+    - "Mehr gefällig? Crypt Spirits aus den Höhlen unten, dann zum §6Proctor§f ins Kolosseum. Vorher bessere Rüstung."
   vex:
     - "Lektion Stahl: bestanden. Form: fragwürdig. Akzeptabel."
     - "Combat-Set und Booster vor dem härteren Ödland. Dann §cRite Warden§f, wenn du Bosse willst."
@@ -1853,7 +1853,7 @@ talk:
     lesson: "Willst du Tackles Angelstunde? Kauf hier 'ne Rute, dann zurück zu ihm."
   rite_keeper:
     done: "Das ist der Ritus, {player}. Mit einer neuen Phiole rufst du jeden der vier Bosse wieder."
-    done_crypt: "Stärkere warten in der §5Crypt§f, den Höhlen unter den Borderlands. Die Monster dort lassen Crypt-Phiolen fallen. Der §6Proctor§f im Kolosseum zeigt dir, was du damit machst."
+    done_crypt: "Stärkere warten in der §5Crypt§f, den Höhlen unter den Borderlands. Die Monster dort füllen deinen Fänger mit Crypt-Essenz, zehn davon ergeben einen Crypt Spirit. Der §6Proctor§f im Kolosseum zeigt dir, was du damit machst."
     done_gear: "Aber nicht in dieser Ausrüstung. Hol dir erst bessere Rüstung. Die Crypt schlägt viel härter zu."
     done_mine: "Für dich als Nächstes: das Mining-Pad bei der Shabby Mine. Old Wick wartet auf der Mining-Insel."
     done_first: "Ein Ritus gewonnen, {player}. Drei weitere warten da draußen, und jeder kämpft auf seine Art."
@@ -1996,7 +1996,7 @@ talk:
         echo: "Wie komme ich hinüber?"
         intro: "Zwei Dinge, dann lässt dich der Nebel durch."
         level: "Level §e75§7."
-        warden: "Besieg den §cPathwarden§7 einmal. Eine Crypt-Phiole, dann der Proctor im Kolosseum."
+        warden: "Besieg den §cPathwarden§7 einmal. Eine Crypt Spirit, dann der Proctor im Kolosseum."
         then: "Dann frag mich, oder läute die Glocke am Steg."
         # unused since A-52; kept, the overlay is additive
         harbour: "Erst deine Sachen im Hafen. Das Tutorial."

@@ -143,7 +143,7 @@ public final class LullabyQuests {
                 500, 600);
 
         quest(questManager, SILENT_ROAD, "The Silent Road",
-                "Beat the Pathwarden (a Crypt vial, then the Proctor at the Colosseum) and bring the writ he "
+                "Beat the Pathwarden (a Crypt Spirit, then the Proctor at the Colosseum) and bring the writ he "
                         + "carries to Ysolde at the Archive.",
                 List.of(new Objective(ObjectiveType.KILL, "pathwarden", 1),
                         new Objective(ObjectiveType.DELIVER, "lore_sealed_writ_silent_year", 1)),

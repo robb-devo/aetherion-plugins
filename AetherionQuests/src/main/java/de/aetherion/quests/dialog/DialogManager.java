@@ -309,7 +309,7 @@ public class DialogManager implements Listener {
         activeDialogNpc.remove(playerId);
         pendingQuestChoices.remove(playerId);
 
-        // Colosseum Proctor: first Crypt vial → one-time walk. After that → point at the pad.
+        // Colosseum Proctor: first Crypt Spirit → one-time walk. After that → point at the pad.
         if ("arena_proctor".equalsIgnoreCase(npc.getId())) {
             boolean taught = isColosseumTaught(player);
             if (holdsCryptSpirit(player)) {
@@ -344,7 +344,7 @@ public class DialogManager implements Listener {
                         player,
                         "arena_proctor_done",
                         new String[] {
-                                "Ring's open. Crypt vials go on the glowing mark — not in my hand.",
+                                "Ring's open. Crypt Spirits go on the glowing mark — not in my hand.",
                                 "I walked you through it once. That's the curriculum.",
                                 "Bring another when you've got one. Or don't. The Pathwarden isn't picky."
                         }
@@ -1749,7 +1749,7 @@ public class DialogManager implements Listener {
             return new String[] {
                     "Proctor. This ring used to mean something. Then people got careful.",
                     "Borderlands vials are the starter kit. The Crypt brews a stronger strain.",
-                    "Bring me a Crypt vial, {player}. I'll study it. Carefully. Probably."
+                    "Bring me a Crypt Spirit, {player}. I'll study it. Carefully. Probably."
             };
         }
 
@@ -2160,7 +2160,7 @@ public class DialogManager implements Listener {
             Class<?> rite = Class.forName("de.aetherion.items.world.BorderlandsRiteService");
             Object vialObj = rite.getMethod("findCryptSpirit", Player.class).invoke(null, player);
             if (!(vialObj instanceof ItemStack vial) || vial.getAmount() <= 0) {
-                LivingNpcProfile.say(player, "arena_proctor", "Proctor", "Bring the Crypt vial when you're ready.");
+                LivingNpcProfile.say(player, "arena_proctor", "Proctor", "Bring the Crypt Spirit when you're ready.");
                 return;
             }
             String bossId = "pathwarden";
@@ -2336,7 +2336,7 @@ public class DialogManager implements Listener {
             };
             case "rite_keeper" -> new String[] {
                     "Bring a vial and call them again, {player}. The altar is always open.",
-                    "Want more? Crypt vials from the caves below, then the §6Proctor§f at the Colosseum. Better armour first."
+                    "Want more? Crypt Spirits from the caves below, then the §6Proctor§f at the Colosseum. Better armour first."
             };
             case "miner" -> new String[] {
                     "Hollow Lurker's quiet. My nerves aren't. Thanks for that.",

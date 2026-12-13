@@ -688,6 +688,22 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
+## Playtest numbers and old texts (2026-12-13, cloud session, round `playtestfix1`)
+
+From the overnight critical playtest (code walk). Robb's answers: Pufferfish a bit less, Exile ferry stays at Level 75,
+bosses give account XP, no diamonds on the Mining Isle, falls vanilla (no skill perk softens a fall).
+- Fishing T3 (`fishing_*_3`, The Keelhaul): ONE Compressed Pufferfish (128) instead of two (shape ` V `/`HCH`,
+  `registerLadderMixLeanTop`); Strands FI6 text/counter match. Pufferfish drop rate untouched; the full curve comes later.
+- Boss XP: `BossEngine` `loot/BossAccountXp`: first win 250..500 account XP (from the old `experience` value, /60),
+  every later win a fifth (50..100); Codex `bossKills` decides first/repeat; the recap shows the account XP + "(first win)".
+  The vanilla `giveExp` (pets only) is unchanged.
+- No diamonds on the Mining Isle: Stonejaw burst/crystal, cave-in, rubble, Foreman contracts 40+, Hearth Geode Broth (now 8 emerald).
+  ForgeWorks marks keep Compressed Diamond (comes from the Lullveins).
+- Falls: Wind Step lost "half fall damage" and "the canopy always catches you" (now limbs -10..-50%).
+- Texts: Soil/Lake Sense -> the tree nodes, PathLadder Level 20, Crypt Spirit everywhere, five roads on the card, Pathwarden
+  "hard alone, easier with three", combat strand end + ferry level hint point at the islands.
+- Language: English unless the player CHOSE German (IsleRules, HubHolograms, ReportCommand no longer read the client locale).
+
 ## Robb's second full run, round 1 (2026-12-05, cloud session, PR #310, live since 02:27 CET, round 11)
 
 Robb's list from a fresh run through hub, Morningbell, mainland, the new Mining Isle and the Lullveins. Not in here

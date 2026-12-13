@@ -192,7 +192,7 @@ public final class MineHazards implements Listener {
             return;
         }
         IsleOre loose = switch (isle.districts().band(spot)) {
-            case UNDERCROFT -> ThreadLocalRandom.current().nextBoolean() ? IsleOre.DIAMOND : IsleOre.EMERALD;
+            case UNDERCROFT -> ThreadLocalRandom.current().nextBoolean() ? IsleOre.GOLD : IsleOre.EMERALD;
             case DEEP_WORKS -> ThreadLocalRandom.current().nextBoolean() ? IsleOre.GOLD : IsleOre.LAPIS;
             default -> IsleOre.IRON;
         };

@@ -548,7 +548,7 @@ public final class ExileStory implements Listener {
                                     tick(level) + l(p, "ferryman.desk.how.level", "Level §e75§7.")
                                             + (level ? "" : " §8(" + QuestSkillGate.accountLevel(p) + ")"),
                                     tick(warden) + l(p, "ferryman.desk.how.warden",
-                                            "Beat the §cPathwarden§7 once. A Crypt vial, then the Proctor at the Colosseum."),
+                                            "Beat the §cPathwarden§7 once. A Crypt Spirit, then the Proctor at the Colosseum."),
                                     l(p, "ferryman.desk.how.then", "Then ask me, or ring the bell by the gangway.")
                             };
                         })

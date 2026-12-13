@@ -939,7 +939,7 @@ public final class Strands {
         if (!SkillRoads.done(player, SkillRoads.Road.FARM)) {
             return farmView("FA2", FARM_PAD, LangPack.ui(player, "hint_label.farm_pad", "Take the jump pad to the Farming Isle"),
                     LangPack.ui(player, "strand.status.fa2",
-                            "Next: the Farming Isle; Harlow at the far end of the barn knows the pad. From Farming 5, Soil Sense adds +18 Fortune and +12 Harvest there, on that isle only."),
+                            "Next: the Farming Isle; Harlow at the far end of the barn knows the pad. The Isle Harvest node in your Farming tree (Journal › Character › Skills) pays off there, on that isle only."),
                     LangPack.say(player, "strand.goal.farm_isle", "the Farming Isle"), place, null, null);
         }
         return farmIsle(player, inv);
@@ -1155,7 +1155,7 @@ public final class Strands {
         if (!SkillRoads.done(player, SkillRoads.Road.FISH)) {
             return new View(Pick.FISH, "FI2", FISH_PAD, LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"),
                     LangPack.ui(player, "strand.status.fi2",
-                            "Next: the Fishing Isle, far out west past the Old Shrine. From Fishing 5, Lake Sense adds +20 Fish Catch there, on that isle only."),
+                            "Next: the Fishing Isle, far out west past the Old Shrine. The Isle Catch node in your Fishing tree (Journal › Character › Skills) pays off there, on that isle only."),
                     LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle"), place, null, null);
         }
         return fishIsle(player, inv);
@@ -1163,7 +1163,8 @@ public final class Strands {
 
     /** The Ripple Rod's ladder recipe: 2 x 16 salmon and 2 x 16 cod around the Nibble Rod (RecipeRegistry). */
     private static final int RIPPLE_RAW = 32;
-    /** The Keelhaul's: 2 Compressed Pufferfish and 2 Compressed Salmon around the Ripple Rod. */
+    /** The Keelhaul's: 1 Compressed Pufferfish and 2 Compressed Salmon around the Ripple Rod (RecipeRegistry). */
+    private static final int KEELHAUL_PUFFER = 1;
     private static final int KEELHAUL_COMPRESSED = 2;
     /** One Compressed Cod in the Recipe Book: two stacks of cod. */
     private static final int COD_PER_COMPRESSED = 128;
@@ -1327,13 +1328,14 @@ public final class Strands {
         }
         if (!remember(player, SEEN_ROD3, inv.rodTier >= 3) && !eyeOpen) {
             String status = LangPack.ui(player, "strand.status.fi6_rod",
-                    "Next: The Keelhaul. Your Ripple Rod, 2 Compressed Pufferfish and 2 Compressed Salmon in the Recipe Book.");
-            if (inv.compPuffer >= KEELHAUL_COMPRESSED && inv.compSalmon >= KEELHAUL_COMPRESSED && inv.rodTier >= 2) {
+                    "Next: The Keelhaul. Your Ripple Rod, 1 Compressed Pufferfish and 2 Compressed Salmon in the Recipe Book.");
+            if (inv.compPuffer >= KEELHAUL_PUFFER && inv.compSalmon >= KEELHAUL_COMPRESSED && inv.rodTier >= 2) {
                 return fishView("FI6", RECIPES, LangPack.ui(player, "strand.label.keelhaul_craft", "Craft: The Keelhaul · Recipe Book"),
                         status, goal, null, "RECIPES", "fishing_rod_3");
             }
-            String label = LangPack.ui(player, "strand.label.keelhaul", "The Keelhaul: Compressed Pufferfish {p}/{n} · Salmon {s}/{n}")
-                    .replace("{p}", Integer.toString(Math.min(inv.compPuffer, KEELHAUL_COMPRESSED)))
+            String label = LangPack.ui(player, "strand.label.keelhaul", "The Keelhaul: Compressed Pufferfish {p}/{q} · Salmon {s}/{n}")
+                    .replace("{p}", Integer.toString(Math.min(inv.compPuffer, KEELHAUL_PUFFER)))
+                    .replace("{q}", Integer.toString(KEELHAUL_PUFFER))
                     .replace("{s}", Integer.toString(Math.min(inv.compSalmon, KEELHAUL_COMPRESSED)))
                     .replace("{n}", Integer.toString(KEELHAUL_COMPRESSED));
             return fishView("FI6", away, label, status + quick, goal, awayPlace, null, null);
@@ -1462,7 +1464,7 @@ public final class Strands {
             case FISH -> LangPack.ui(player, "strand.status.fish_done",
                     "The Fishing Isle is yours. Odile buys your trophies, Tilly's bait and Hesk's smoke house keep paying, and now and then the Eldermaw circles the big lake.");
             case COMBAT -> LangPack.ui(player, "strand.status.combat_done",
-                    "The Pathwarden is down and the waste is yours. Every vial calls a boss again, the Crypt pays best, and at Level 75 the ferry to the Exile waits.");
+                    "The Pathwarden is down and the waste is yours. Every win adds a little Level, but the ferry to the Exile asks for Level 75, and the way up is the islands: Foraging, Farming, Fishing, Mining.");
             case NONE -> LangPack.ui(player, "strand.status.none",
                     "No arrow. Pick a road at Miss Ledger or in the Journal whenever you like.");
         };
@@ -1675,7 +1677,7 @@ public final class Strands {
             shown = de.aetherion.quests.api.Cards.big(player,
                     LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"),
                     german ? "Deine Akte ist gestempelt" : "Your file is stamped",
-                    List.of(LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining")),
+                    List.of(LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining §8· §cCombat")),
                     List.of(new ItemStack(Material.FILLED_MAP)),
                     goal == null ? null : (german ? "Als Nächstes: " : "Next: ") + goal,
                     "§d",

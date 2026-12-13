@@ -690,8 +690,8 @@ public final class MineEvents implements Listener {
     private static IsleOre rubbleOre(MineDistricts.Band band) {
         double roll = ThreadLocalRandom.current().nextDouble();
         return switch (band) {
-            case UNDERCROFT -> roll < 0.25 ? IsleOre.DIAMOND : roll < 0.40 ? IsleOre.EMERALD : roll < 0.65 ? IsleOre.GOLD : IsleOre.LAPIS;
-            case DEEP_WORKS -> roll < 0.10 ? IsleOre.DIAMOND : roll < 0.40 ? IsleOre.GOLD : roll < 0.70 ? IsleOre.REDSTONE : IsleOre.LAPIS;
+            case UNDERCROFT -> roll < 0.25 ? IsleOre.EMERALD : roll < 0.65 ? IsleOre.GOLD : IsleOre.LAPIS;
+            case DEEP_WORKS -> roll < 0.40 ? IsleOre.GOLD : roll < 0.70 ? IsleOre.REDSTONE : IsleOre.LAPIS;
             case GALLERIES -> roll < 0.35 ? IsleOre.IRON : roll < 0.65 ? IsleOre.COPPER : roll < 0.85 ? IsleOre.REDSTONE : IsleOre.GOLD;
             case SURFACE -> roll < 0.45 ? IsleOre.COAL : roll < 0.80 ? IsleOre.COPPER : IsleOre.IRON;
         };

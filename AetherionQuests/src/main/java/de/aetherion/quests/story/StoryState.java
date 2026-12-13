@@ -289,11 +289,11 @@ public final class StoryState implements StoryAccess {
         }
         if (!warden) {
             return de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.warden",
-                    "Beat the §cPathwarden§7 once first. A Crypt vial, then the Proctor at the Colosseum.");
+                    "Beat the §cPathwarden§7 once first. A Crypt Spirit, then the Proctor at the Colosseum.");
         }
         if (!level) {
             return de.aetherion.quests.lang.LangPack.ui(player, "tip.ferry.level",
-                    "The fog isn't ready for you. Come back at Level §e75§7.");
+                    "The fog isn't ready for you. Come back at Level §e75§7. The islands (Foraging, Farming, Fishing, Mining) are the way up.");
         }
         return null;
     }

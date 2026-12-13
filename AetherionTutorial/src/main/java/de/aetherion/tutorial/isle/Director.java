@@ -810,8 +810,8 @@ public final class Director {
                     "Journal (Rechtsklick aufs Buch), dann Pets. Das Aetherlex ist in der untersten Reihe.");
             case TALK_HILDE -> Txt.t(p, "The broken tower right above Wren's fold. Back down to the trail, then up the hill.",
                     "Der zerbrochene Turm gleich über Wrens Pferch. Zurück hinunter auf den Weg, dann den Hügel hinauf.");
-            case TALENT -> Txt.t(p, "Journal (right-click the book), then Skills, then Combat. The node on the far left glows: click it, the point is spent.",
-                    "Journal (Rechtsklick aufs Buch), dann Skills, dann Combat. Ganz links leuchtet ein Knoten: Klick ihn an, dann ist der Punkt ausgegeben.");
+            case TALENT -> Txt.t(p, "Journal (right-click the book), then Character › Skills, then Combat. The node on the far left glows: click it, the point is spent.",
+                    "Journal (Rechtsklick aufs Buch), dann Charakter › Skills, dann Combat. Ganz links leuchtet ein Knoten: Klick ihn an, dann ist der Punkt ausgegeben.");
             case DRILL_FINISHER -> Txt.t(p, "Sword in your hand, not the pickaxe. Don't hammer the button: hit, wait until the ring around your crosshair has closed, hit again. Three times.",
                     "Schwert in die Hand, nicht die Spitzhacke. Nicht auf die Taste hämmern: Schlag, warte, bis sich der Ring um dein Fadenkreuz geschlossen hat, schlag wieder. Dreimal.");
             case DRILL_PARRY -> Txt.t(p, "Sword in your hand: parry, roll and dash only work with a weapon. Stand close to the dummy. Yellow means get ready. When the mark turns green and says NOW, press {swap}.",

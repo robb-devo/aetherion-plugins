@@ -37,7 +37,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Colosseum spill / Pathwarden spawn.
- * First time: Proctor walk (Quests). After that: right-click the center pad with a Crypt vial.
+ * First time: Proctor walk (Quests). After that: right-click the center pad with a Crypt Spirit.
  */
 public final class ColosseumEscortService implements Listener {
 
@@ -100,7 +100,7 @@ public final class ColosseumEscortService implements Listener {
 
         ColosseumGateService gate = ColosseumGateService.get();
         if (gate == null || !gate.isTaught(player)) {
-            Spoken.line(player, "§6Colosseum §8» §7Let the §6Proctor §7study a Crypt vial with you once first.");
+            Spoken.line(player, "§6Colosseum §8» §7Let the §6Proctor §7study a Crypt Spirit with you once first.");
             return;
         }
         Long busy = ritualBusyUntil.get(player.getUniqueId());
@@ -290,7 +290,7 @@ public final class ColosseumEscortService implements Listener {
             if (fromProctorDemo) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.isOnline()) {
-                        Spoken.line(player, "§6Proctor §8» §fYou saw it. Next Crypt vial: §eright-click the glowing mark §fin the ring yourself. I only walk once.");
+                        Spoken.line(player, "§6Proctor §8» §fYou saw it. Next Crypt Spirit: §eright-click the glowing mark §fin the ring yourself. I only walk once.");
                     }
                 }, 40L);
             }

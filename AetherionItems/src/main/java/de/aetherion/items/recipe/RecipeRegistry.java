@@ -1042,19 +1042,19 @@ public class RecipeRegistry {
         registerLadderMix(
                 "fishing_rod_2", RecipeCategory.FISHING, fishing.rod(2), Rarity.RARE,
                 fishing.rod(1), new ItemStack(Material.SALMON), new ItemStack(Material.COD));
-        registerLadderMix(
+        registerLadderMixLeanTop(
                 "fishing_helmet_3", RecipeCategory.FISHING, fishing.helmet(3), Rarity.EPIC,
                 fishing.helmet(2), CompressedResource.PUFFERFISH.compressed(), CompressedResource.SALMON.compressed());
-        registerLadderMix(
+        registerLadderMixLeanTop(
                 "fishing_chestplate_3", RecipeCategory.FISHING, fishing.chestplate(3), Rarity.EPIC,
                 fishing.chestplate(2), CompressedResource.PUFFERFISH.compressed(), CompressedResource.SALMON.compressed());
-        registerLadderMix(
+        registerLadderMixLeanTop(
                 "fishing_leggings_3", RecipeCategory.FISHING, fishing.leggings(3), Rarity.EPIC,
                 fishing.leggings(2), CompressedResource.PUFFERFISH.compressed(), CompressedResource.SALMON.compressed());
-        registerLadderMix(
+        registerLadderMixLeanTop(
                 "fishing_boots_3", RecipeCategory.FISHING, fishing.boots(3), Rarity.EPIC,
                 fishing.boots(2), CompressedResource.PUFFERFISH.compressed(), CompressedResource.SALMON.compressed());
-        registerLadderMix(
+        registerLadderMixLeanTop(
                 "fishing_rod_3", RecipeCategory.FISHING, fishing.rod(3), Rarity.EPIC,
                 fishing.rod(2), CompressedResource.PUFFERFISH.compressed(), CompressedResource.SALMON.compressed());
         registerLadderCrossSig(
@@ -2503,6 +2503,30 @@ public class RecipeRegistry {
                 result,
                 rarity,
                 List.of(" V ", "HCH", " V "),
+                createMixedIngredients('V', bulk(vertical), 'H', bulk(horizontal), 'C', center)
+        );
+    }
+
+    /**
+     * Fishing T3 (2026-12-13, Robb: a bit less Pufferfish): like {@link #registerLadderMix} but the vertical item
+     * sits only ONCE (no bottom slot), so one Compressed Pufferfish (128) instead of two (256). Shape
+     * {@code  V  / HCH}.
+     */
+    private void registerLadderMixLeanTop(
+            String id,
+            RecipeCategory category,
+            ItemStack result,
+            Rarity rarity,
+            ItemStack center,
+            ItemStack vertical,
+            ItemStack horizontal
+    ) {
+        registerSimple(
+                id,
+                category,
+                result,
+                rarity,
+                List.of(" V ", "HCH"),
                 createMixedIngredients('V', bulk(vertical), 'H', bulk(horizontal), 'C', center)
         );
     }

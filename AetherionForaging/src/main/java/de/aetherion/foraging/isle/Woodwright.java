@@ -31,8 +31,8 @@ import java.util.List;
  *   <li><b>Canopy Eye</b> — Crown Finds +1.2% per tier and better grades.</li>
  *   <li><b>Sure Grip</b> — the miss cooldown shrinks 12% per tier; V keeps your streak through one miss
  *       every three minutes.</li>
- *   <li><b>Wind Step</b> — softer falls on the isle, slow-fall after an updraft (III), the canopy always
- *       catches you (V), and Widowmaker limbs hurt less.</li>
+ *   <li><b>Wind Step</b> — Widowmaker limbs hurt less (10% to 50%) and a slow-fall after an updraft (III).
+ *       Falls themselves stay vanilla (Robb 2026-12-13: fall help only as equipment, never as a skill perk).</li>
  * </ul>
  * Every mark is paid in district wood, heartwood, Crown Finds (top tiers) and coins. Warden Standing
  * gates tiers III–V. The bench also makes three consumables: Sap Lure (the isle's bait), Crown Shaker
@@ -92,8 +92,8 @@ public final class Woodwright implements Listener {
                     new String[] {"Miss cooldown −12%", "−24%", "−36%", "−48%", "−60% · Second Wind"}),
             new Line(WIND_STEP, "Wind Step", Material.FEATHER, "§f",
                     new Wood[] {Wood.CHERRY, Wood.JUNGLE, Wood.MANGROVE, Wood.CHERRY, Wood.JUNGLE},
-                    new String[] {"Half fall damage on the isle", "Limbs hurt 20% less", "Slow-fall after updrafts",
-                            "Limbs hurt 40% less", "The canopy always catches you"})
+                    new String[] {"Limbs hurt 10% less", "Limbs hurt 20% less", "Slow-fall after updrafts",
+                            "Limbs hurt 40% less", "Limbs hurt 50% less"})
     );
 
     private static final int[] LOGS = {64, 96, 128, 192, 256};
@@ -244,21 +244,13 @@ public final class Woodwright implements Listener {
         return true;
     }
 
-    public static double fallFactor(ForageProfile profile) {
-        return profile.mark(WIND_STEP) >= 1 ? 0.5d : 1.0d;
-    }
-
     public static boolean slowFallAfterLift(ForageProfile profile) {
         return profile.mark(WIND_STEP) >= 3;
     }
 
-    public static boolean alwaysCaught(ForageProfile profile) {
-        return profile.mark(WIND_STEP) >= 5;
-    }
-
     public double hazardFactor(ForageProfile profile) {
         int tier = profile.mark(WIND_STEP);
-        return tier >= 4 ? 0.6d : tier >= 2 ? 0.8d : 1.0d;
+        return tier >= 5 ? 0.5d : tier >= 4 ? 0.6d : tier >= 2 ? 0.8d : tier >= 1 ? 0.9d : 1.0d;
     }
 
     void forget(java.util.UUID id) {

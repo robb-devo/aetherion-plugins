@@ -151,7 +151,7 @@ public final class ColosseumGateService implements Listener, Runnable {
         event.setTo(eject);
         UUID id = player.getUniqueId();
         if (ejectCooldown.add(id)) {
-            Spoken.line(player, "§6Colosseum §8» §7The ring stays closed until the §6Proctor §7studies a Crypt vial with you.");
+            Spoken.line(player, "§6Colosseum §8» §7The ring stays closed until the §6Proctor §7studies a Crypt Spirit with you.");
             player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_CLOSE, 0.45f, 0.7f);
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> ejectCooldown.remove(id), 40L);
         }

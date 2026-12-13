@@ -49,8 +49,8 @@ import java.util.UUID;
  *
  * <p>The language menu is opened from here. On the hub Core does not ask by itself ({@code network.language-picker:
  * false}, tools/skyisle/patch_hub_config.py); where it still does, its menu is held back until the pack is in.
- * Whoever closes the menu without a choice is asked once more by Core, then left alone and welcomed in the language
- * of their client.
+ * Whoever closes the menu without a choice is asked once more by Core, then left alone and welcomed in English
+ * (never by the client's locale, Robb 2026-12-10).
  */
 public final class HubArrival implements Listener, PluginMessageListener {
 
