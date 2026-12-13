@@ -156,10 +156,6 @@ public final class VeilFog {
         return this;
     }
 
-    public boolean isEmpty() {
-        return sheets.isEmpty();
-    }
-
     /** True when {@code e} is one of this fog's sheets. */
     public boolean owns(Entity e) {
         for (Sheet s : sheets) {

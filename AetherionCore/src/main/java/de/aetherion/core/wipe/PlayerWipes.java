@@ -84,12 +84,6 @@ public final class PlayerWipes implements Listener {
         }
     }
 
-    public static void unregister(String name) {
-        if (name != null) {
-            HOOKS.remove(name);
-        }
-    }
-
     public static boolean registered(String name) {
         return HOOKS.containsKey(name);
     }

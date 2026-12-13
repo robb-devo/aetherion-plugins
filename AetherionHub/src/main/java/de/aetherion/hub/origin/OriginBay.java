@@ -330,11 +330,6 @@ public final class OriginBay implements Listener {
         };
     }
 
-    /** Short status for the journal / NPC hints: "anchored", "inbound", "away". */
-    public String courierState() {
-        return courier == null ? "away" : courier.publicState();
-    }
-
     // ------------------------------------------------------------------ protection
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -653,15 +648,6 @@ public final class OriginBay implements Listener {
         String state() {
             return state.name().toLowerCase() + (state == CourierState.IDLE && nextArrival >= 0
                     ? " (next in " + Math.max(0, (nextArrival - clock) / 20) + "s)" : "");
-        }
-
-        String publicState() {
-            return switch (state) {
-                case ARRIVING -> "inbound";
-                case HOLDING -> "anchored";
-                case DEPARTING -> "leaving";
-                default -> "away";
-            };
         }
 
         void reset() {

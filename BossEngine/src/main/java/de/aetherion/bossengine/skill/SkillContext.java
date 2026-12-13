@@ -47,10 +47,6 @@ public class SkillContext {
         return relatedPlayer;
     }
 
-    public BossPhase getPhase() {
-        return phase;
-    }
-
     public double getDamage() {
         return damage;
     }

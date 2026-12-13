@@ -508,10 +508,6 @@ public final class SandboxDirector {
         return damage * 0.12;
     }
 
-    boolean isParityTwin(Entity entity) {
-        return parityTwin != null && entity != null && parityTwin.getUniqueId().equals(entity.getUniqueId());
-    }
-
     public void onParityTwinHit(Player player) {
         parityHits.put(player.getUniqueId(), System.currentTimeMillis());
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§bTwin tagged — strike the main body!"));
@@ -1275,27 +1271,6 @@ public final class SandboxDirector {
             return;
         }
         collapsePillar(site);
-    }
-
-    /** @deprecated punch path still routes here */
-    public void onPillarBroken(Location at) {
-        // Legacy: find nearest living pillar and force-complete it
-        PillarSite best = null;
-        double bestDist = 16;
-        for (PillarSite site : pillarSites) {
-            if (site.dead) {
-                continue;
-            }
-            double d = site.base.distanceSquared(at);
-            if (d < bestDist) {
-                bestDist = d;
-                best = site;
-            }
-        }
-        if (best != null) {
-            best.clicks = best.need;
-            collapsePillar(best);
-        }
     }
 
     private void collapsePillar(PillarSite site) {

@@ -16,15 +16,6 @@ public final class SamuraiFightEndEvent extends Event {
         this.victory = victory;
     }
 
-    public String getArenaId() {
-        return arenaId;
-    }
-
-    /** true = der Boss wurde besiegt, false = Niederlage/Abbruch. */
-    public boolean isVictory() {
-        return victory;
-    }
-
     @Override
     public @NotNull HandlerList getHandlers() {
         return HANDLERS;

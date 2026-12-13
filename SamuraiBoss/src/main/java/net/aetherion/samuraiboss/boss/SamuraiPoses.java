@@ -292,18 +292,6 @@ public final class SamuraiPoses {
         PoseIK.oneHand(def, p, grip, dir, v(0, -1, 0), v(-1f, -0.6f, -0.2f));
     }
 
-    /** Klingenspitze am Scheidenmund, Klinge entlang der Scheidenachse (zum Einstecken). */
-    private void bladeTipIntoSaya(PoseSpec p, float fraction) {
-        Quaternionf saya = sayaWorldRot(p);
-        Vector3f dir = saya.transform(new Vector3f(0, 0, -1));
-        Vector3f up = saya.transform(new Vector3f(0, -1, 0));
-        // Klingenlänge (Griffmitte bis Spitze) ~ 17,3 px; Spitze soll am Mund liegen
-        float len = 17.3f * fraction;
-        Vector3f mouth = sayaPoint(p, 0f);
-        Vector3f grip = new Vector3f(mouth).sub(new Vector3f(dir).mul(len));
-        PoseIK.oneHand(def, p, grip, dir, up, v(-1f, -0.2f, -0.3f));
-    }
-
     private void handsOnThighs(PoseSpec p) {
         Vector3f kneeR = PoseIK.pointOnBone(def, p, "shin_r", v(0, 0.5f, 0));
         Vector3f kneeL = PoseIK.pointOnBone(def, p, "shin_l", v(0, 0.5f, 0));

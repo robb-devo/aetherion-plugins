@@ -38,9 +38,4 @@ public final class PadRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.PAD));
     }
-
-    @Override
-    public String description() {
-        return "Walk onto island jump pads, ride the arc, and hop a different pad after landing.";
-    }
 }

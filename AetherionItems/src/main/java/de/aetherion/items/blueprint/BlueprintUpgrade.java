@@ -298,10 +298,6 @@ public final class BlueprintUpgrade {
         return true;
     }
 
-    public static ItemStats tier1Base(String itemId) {
-        return tier1Base(itemId, false);
-    }
-
     /** {@code legacy=true} is the pre-Wave-3 T1 snapshot used to peel extras off live items. */
     public static ItemStats tier1Base(String itemId, boolean legacy) {
         if (itemId == null) {

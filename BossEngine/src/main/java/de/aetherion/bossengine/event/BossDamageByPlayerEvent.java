@@ -39,20 +39,8 @@ public class BossDamageByPlayerEvent extends Event implements Cancellable {
         return instance;
     }
 
-    public Player getDamager() {
-        return damager;
-    }
-
     public double getDamage() {
         return damage;
-    }
-
-    public double getTotalDamage() {
-        return totalDamage;
-    }
-
-    public double getSharePercent() {
-        return sharePercent;
     }
 
     @Override

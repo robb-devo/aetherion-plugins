@@ -6,7 +6,6 @@ import de.aetherion.items.hud.WeaponVfx;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
-import org.bukkit.entity.Entity;
 import org.bukkit.util.Vector;
 
 import java.util.function.Supplier;
@@ -72,12 +71,6 @@ public final class Fx {
         sweep(pivot, forward, left, color, radius, fromDeg, toDeg, ticks);
     }
 
-    /** A swing from overhead down in front of a body (an overhead blow). */
-    public static void sweepDown(Location pivot, double yawRad, Color color, double radius, int ticks) {
-        Vector forward = new Vector(-Math.sin(yawRad), 0, Math.cos(yawRad));
-        sweep(pivot, forward, UP, color, radius, 110, -20, ticks);
-    }
-
     public static void gash(Location at, Color color, double length, float rollDeg, int ticks) {
         if (ready()) {
             Kit.gash(at, color, length, rollDeg, ticks);
@@ -125,45 +118,12 @@ public final class Fx {
         }
     }
 
-    /** A mark that stays over a foe and runs down like a clock. */
-    public static void mark(Entity target, double height, Mark mark, Color color, double radius, int ticks) {
-        if (ready() && target != null) {
-            Kit.mark(target, height, mark, color, radius, ticks);
-        }
-    }
-
     /* ------------------------------------------------------------------ trails and comets */
 
     /** One length of a ribbon behind something that moves. */
     public static void trail(Location from, Location to, Color color, double width, int ticks) {
         if (ready() && from != null && to != null && from.getWorld() == to.getWorld()) {
             Kit.trail(from, to, color, width, ticks);
-        }
-    }
-
-    /** A comet riding an entity; never null. */
-    public static Tail comet(Entity vehicle, Vector heading, Color color, double length, double width) {
-        return new Tail(ready() && vehicle != null ? Kit.comet(vehicle, heading, color, length, width) : null);
-    }
-
-    /** See {@link #comet}. */
-    public static final class Tail {
-        private final Object comet;
-
-        private Tail(Object comet) {
-            this.comet = comet;
-        }
-
-        public void aim(Vector heading) {
-            if (comet != null) {
-                Kit.aim(comet, heading);
-            }
-        }
-
-        public void end() {
-            if (comet != null) {
-                Kit.end(comet);
-            }
         }
     }
 
@@ -236,13 +196,6 @@ public final class Fx {
             }
         }
 
-        /** Sets radius, turn and opacity (30..255) at once. */
-        public void step(double radius, double angle, int opacity) {
-            if (disc != null) {
-                Kit.step(disc, radius, angle, opacity);
-            }
-        }
-
         public void move(Location centre) {
             if (disc != null) {
                 Kit.move(disc, centre);
@@ -310,14 +263,6 @@ public final class Fx {
             fill.pose(radius * 0.98, 0.6 + age * 0.09, 255, 3);
         }
 
-        public Location centre() {
-            return centre.clone();
-        }
-
-        public double radius() {
-            return radius;
-        }
-
         public void end() {
             rim.end();
             fill.end();
@@ -361,20 +306,8 @@ public final class Fx {
             WeaponVfx.stamp(at, WeaponVfx.Seal.valueOf(mark.name()), color, radius, ticks);
         }
 
-        static void mark(Entity target, double height, Mark mark, Color color, double radius, int ticks) {
-            WeaponVfx.mark(target, height, WeaponVfx.Seal.valueOf(mark.name()), color, radius, ticks);
-        }
-
         static void trail(Location from, Location to, Color color, double width, int ticks) {
             WeaponVfx.trail(from, to, color, width, ticks);
-        }
-
-        static Object comet(Entity vehicle, Vector heading, Color color, double length, double width) {
-            return WeaponVfx.comet(vehicle, heading, color, length, width);
-        }
-
-        static void aim(Object comet, Vector heading) {
-            ((WeaponVfx.Comet) comet).aim(heading);
         }
 
         static void end(Object handle) {
@@ -409,10 +342,6 @@ public final class Fx {
 
         static void pose(Object disc, double radius, double angle, int opacity, int ticks) {
             ((WeaponVfx.Disc) disc).pose(radius, angle, opacity, ticks);
-        }
-
-        static void step(Object disc, double radius, double angle, int opacity) {
-            ((WeaponVfx.Disc) disc).step(radius, angle, opacity);
         }
 
         static void move(Object disc, Location centre) {

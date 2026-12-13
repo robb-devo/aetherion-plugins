@@ -124,18 +124,6 @@ final class TreeFall {
         }, LAND_TICKS + 22L);
     }
 
-    /** Remove pictures a hard stop left behind. */
-    static void sweepStrays(World world) {
-        if (world == null) {
-            return;
-        }
-        for (BlockDisplay display : world.getEntitiesByClass(BlockDisplay.class)) {
-            if (display.getScoreboardTags().contains(TAG)) {
-                display.remove();
-            }
-        }
-    }
-
     // ------------------------------------------------------------------ internals
 
     private static List<Piece> thin(List<Piece> pieces) {

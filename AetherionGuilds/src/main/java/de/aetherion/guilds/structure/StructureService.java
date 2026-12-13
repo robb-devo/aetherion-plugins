@@ -563,13 +563,6 @@ public final class StructureService {
     // placing
     // ------------------------------------------------------------------------------------------------
 
-    public long priceFor(IslandHost host, StructureType type) {
-        if (type == StructureType.STORAGE_HUT && count(host, StructureType.STORAGE_HUT) == 0) {
-            return 0L;
-        }
-        return type.coins();
-    }
-
     /** Checks limits, workshop and item requirements. Returns null when fine, else the reason. */
     public String blockedReason(Player player, IslandHost host, StructureType type) {
         if (!type.buildable()) {
@@ -868,14 +861,6 @@ public final class StructureService {
             de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(stack).values());
         }
         dirty = true;
-    }
-
-    public static String itemName(String itemId) {
-        return switch (itemId) {
-            case "quarry_compressor" -> "Quarry Mill";
-            case "quarry_compactor" -> "Quarry Forge";
-            default -> itemId;
-        };
     }
 
     /**

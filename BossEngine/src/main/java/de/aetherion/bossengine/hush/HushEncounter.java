@@ -122,10 +122,6 @@ final class HushEncounter {
         return cfg;
     }
 
-    HushModule module() {
-        return module;
-    }
-
     HushArena arena() {
         return arena;
     }
@@ -152,10 +148,6 @@ final class HushEncounter {
 
     void cinematic(boolean on) {
         this.cinematic = on;
-    }
-
-    BossInstance boss() {
-        return boss;
     }
 
     HushScript script() {

@@ -121,10 +121,6 @@ public final class HubPortals implements Listener {
         return plugin.getConfig().getBoolean("portals.enabled", false);
     }
 
-    public List<Gate> gates() {
-        return gates;
-    }
-
     public Gate gate(String key) {
         for (Gate g : gates) {
             if (g.key().equalsIgnoreCase(key)) {
@@ -134,16 +130,8 @@ public final class HubPortals implements Listener {
         return null;
     }
 
-    public Gate duck() {
-        return duck;
-    }
-
     public long quacks() {
         return quacks;
-    }
-
-    public List<Gate> props() {
-        return props;
     }
 
     private void load() {

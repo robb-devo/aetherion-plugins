@@ -43,7 +43,6 @@ public final class CastSession {
     boolean waitingForWater = true;
     int waitTotal;
     int waitLeft;
-    int lastRemaining;
     /** Approach telegraph fired ("ready…") — plays its cue once. */
     boolean readyCued;
     /** Fail telegraph fired ("slipping") — the fish is about to let go; cue plays once. */
@@ -193,10 +192,6 @@ public final class CastSession {
         this.fastMarker = fast;
     }
 
-    public boolean fastMarker() {
-        return fastMarker;
-    }
-
     /** True once Easy Catch made the whole bar green: no fight, any reel lands it. */
     public boolean whole() {
         return whole;
@@ -214,10 +209,6 @@ public final class CastSession {
     /** What the fish under the float looks like (set when it starts to swim in). */
     public void look(LureLook value) {
         this.look = value;
-    }
-
-    public LureLook look() {
-        return look;
     }
 
     /** Hook-owned data for this cast (e.g. what is on the line). */

@@ -100,10 +100,6 @@ final class LullHeart {
         surge = Math.max(surge, ticks);
     }
 
-    boolean surging() {
-        return surge > 0;
-    }
-
     // ── Spawning ─────────────────────────────────────────────────────────────────────────────────────────────
 
     private void spawnHeart(World world) {

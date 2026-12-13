@@ -289,10 +289,6 @@ final class Cast {
         }
     }
 
-    boolean hasBody(String id) {
-        return bodies.containsKey(id);
-    }
-
     /** A skin was signed after the bodies went up: dress everybody who wears it. */
     void redress(String skin) {
         for (Member member : ALL.values()) {

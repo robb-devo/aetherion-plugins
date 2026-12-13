@@ -65,10 +65,6 @@ public final class DungeonListener implements Listener {
     private final Map<UUID, Long> readyCooldown = new ConcurrentHashMap<>();
     private final Map<UUID, Long> gateCooldown = new ConcurrentHashMap<>();
 
-    public DungeonListener(AetherionDungeons plugin, InstanceManager instances, DungeonKeeperService keeper) {
-        this(plugin, instances, keeper, null);
-    }
-
     public DungeonListener(AetherionDungeons plugin, InstanceManager instances,
                            DungeonKeeperService keeper, DungeonGuideService guide) {
         this.plugin = plugin;

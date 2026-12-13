@@ -22,10 +22,6 @@ public final class GuiIcons {
     public static final int NEXT = 7726;
     public static final int PREV_OFF = 7727;
     public static final int NEXT_OFF = 7728;
-    /** Row labels on the stats page, on a black pane. */
-    public static final int SECTION_COMBAT = 7729;
-    public static final int SECTION_GATHERING = 7730;
-    public static final int SECTION_FISHING = 7731;
 
     private GuiIcons() {
     }

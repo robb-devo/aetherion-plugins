@@ -170,14 +170,6 @@ public final class GroundArrows {
         }
     }
 
-    /** Takes every arrow away (plugin shutdown). */
-    public static void clearAll() {
-        for (Crumbs set : CRUMBS.values()) {
-            set.removeAll();
-        }
-        CRUMBS.clear();
-    }
-
     private static int segmentAt(double[] cumulative, double s) {
         for (int i = 0; i < cumulative.length - 2; i++) {
             if (s <= cumulative[i + 1]) {

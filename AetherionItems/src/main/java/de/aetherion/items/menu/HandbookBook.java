@@ -171,10 +171,6 @@ public final class HandbookBook implements TabExecutor {
         player.openBook(build(player, AetherServices.german(player), topic));
     }
 
-    public static boolean hasTopic(String key) {
-        return key != null && TOPICS.stream().anyMatch(t -> t.key().equalsIgnoreCase(key));
-    }
-
     static Book build(Player player, boolean de, String first) {
         // Sections in reading order; a requested chapter moves to the front.
         Map<String, List<Component>> sections = new LinkedHashMap<>();

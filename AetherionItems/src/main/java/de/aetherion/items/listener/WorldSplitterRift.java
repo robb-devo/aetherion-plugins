@@ -55,7 +55,6 @@ public final class WorldSplitterRift {
     private static final double REACH = 8.0;
     private static final int SEAM_SEGS = 22;
     private static final int VOID_PANELS = 10;
-    private static final int DEBRIS_N = 22;
     private static final int SCAR_N = 14;
     private static final int MAX_LIVE = 300;
     private static final double SPLASH_R = 9.0;

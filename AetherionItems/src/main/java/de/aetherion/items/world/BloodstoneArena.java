@@ -80,10 +80,6 @@ public final class BloodstoneArena {
         return read("player");
     }
 
-    public Location bossSpawn() {
-        return read("boss");
-    }
-
     public void setPlayerSpawn(Location location) {
         write("player", location);
         saveQuiet();

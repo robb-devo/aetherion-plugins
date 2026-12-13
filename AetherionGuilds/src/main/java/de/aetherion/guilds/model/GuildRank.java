@@ -25,10 +25,6 @@ public enum GuildRank {
         return weight;
     }
 
-    public String key() {
-        return name().toLowerCase(Locale.ROOT);
-    }
-
     public boolean canInvite() {
         return weight >= MAYOR.weight;
     }

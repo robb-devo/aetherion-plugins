@@ -356,15 +356,6 @@ public class StorageGUI {
      * =========================================================
      */
 
-    public String getStorageTitle(
-            int page
-    ) {
-
-        return STORAGE_TITLE
-                + " - Page "
-                + page;
-    }
-
 
     /*
      * =========================================================

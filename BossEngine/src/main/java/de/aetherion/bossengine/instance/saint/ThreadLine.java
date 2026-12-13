@@ -45,12 +45,6 @@ final class ThreadLine {
         }
     }
 
-    void setMaterial(Material m) {
-        for (Display d : segs) {
-            SaintFx.show(d, null, m);
-        }
-    }
-
     boolean intact() {
         for (Display d : segs) {
             if (d == null || !d.isValid()) {

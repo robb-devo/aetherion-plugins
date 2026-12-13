@@ -44,11 +44,6 @@ public final class ForageText {
         }
     }
 
-    public static boolean held(Player player) {
-        Long until = player == null ? null : HOLD.get(player.getUniqueId());
-        return until != null && until > System.currentTimeMillis();
-    }
-
     public static void forget(java.util.UUID id) {
         HOLD.remove(id);
     }
@@ -107,11 +102,6 @@ public final class ForageText {
             return "";
         }
         return dy > 0 ? " §a▲" + dy : " §c▼" + (-dy);
-    }
-
-    public static String pct(double fraction) {
-        double value = fraction * 100.0d;
-        return value == Math.floor(value) ? (long) value + "%" : String.format(Locale.US, "%.1f%%", value);
     }
 
     public static String plural(long amount, String noun) {

@@ -484,10 +484,6 @@ public final class SkillSackMenu {
             this.inventory = inventory;
         }
 
-        public UUID sackId() {
-            return sackId;
-        }
-
         @Override
         public Inventory getInventory() {
             return inventory;

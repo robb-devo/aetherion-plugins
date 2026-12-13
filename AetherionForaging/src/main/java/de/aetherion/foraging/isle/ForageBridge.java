@@ -16,8 +16,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
 
 /**
@@ -213,26 +211,6 @@ public final class ForageBridge {
         }
     }
 
-    /** Codex top foragers for a wood: "1. Name — 12,345". Empty when Codex is offline. */
-    public static List<String> codexTop(String codexId, int limit) {
-        CodexService codex = codex();
-        if (codex == null || codexId == null) {
-            return List.of();
-        }
-        try {
-            List<String> out = new ArrayList<>();
-            for (CodexService.Rank rank : codex.topBlocks(codexId)) {
-                if (out.size() >= limit) {
-                    break;
-                }
-                out.add("§e" + rank.place() + ". §f" + rank.name() + " §8— §7" + ForageText.coins(rank.amount()));
-            }
-            return out;
-        } catch (LinkageError ignored) {
-            return List.of();
-        }
-    }
-
     /** Items registry id of a stack ({@code isle_heartwood_oak}, {@code forage_find_frostcone}, …) or null. */
     public static String itemId(ItemStack stack) {
         if (stack == null || !stack.hasItemMeta()) {
@@ -243,11 +221,6 @@ public final class ForageBridge {
         } catch (LinkageError ignored) {
             return null;
         }
-    }
-
-    public static boolean isHeartwood(ItemStack stack) {
-        String id = itemId(stack);
-        return id != null && id.startsWith("isle_heartwood_");
     }
 
     /** A heartwood of the given wood ({@code oak}, {@code cherry}, …), or null when Items can't make one. */
@@ -261,29 +234,6 @@ public final class ForageBridge {
         } catch (LinkageError ignored) {
         }
         return null;
-    }
-
-    /** Heartwood for a log drop (typed wood), or null. */
-    public static ItemStack heartwoodFor(Material drop) {
-        try {
-            IsleHeartwood wood = IsleHeartwood.fromWoodDrop(drop);
-            return wood == null ? null : wood.create();
-        } catch (LinkageError ignored) {
-            return null;
-        }
-    }
-
-    /** Display name for a heartwood id, or the id prettified. */
-    public static String heartwoodName(String woodKey) {
-        try {
-            for (IsleHeartwood wood : IsleHeartwood.values()) {
-                if (wood.woodKey().equalsIgnoreCase(woodKey)) {
-                    return wood.coloredName();
-                }
-            }
-        } catch (LinkageError ignored) {
-        }
-        return "§d" + ForageText.pretty(woodKey) + " Heartwood";
     }
 
     /** Rarity-framed tooltip + Items registry id, same polish as heartwoods. Quietly skipped without Items. */

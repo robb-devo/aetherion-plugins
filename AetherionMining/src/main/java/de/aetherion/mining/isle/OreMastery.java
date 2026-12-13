@@ -46,10 +46,6 @@ public final class OreMastery {
         return player == null || ore == null ? 0 : isle.profiles().of(player).tier(ore);
     }
 
-    public long count(Player player, IsleOre ore) {
-        return player == null || ore == null ? 0L : isle.profiles().of(player).mined(ore);
-    }
-
     /** Ore-only Fortune from mastery of the ore being mined. */
     public double oreFortune(Player player, IsleOre ore) {
         return ore == null || ore == IsleOre.STONE ? 0.0d : fortuneAt(tier(player, ore));

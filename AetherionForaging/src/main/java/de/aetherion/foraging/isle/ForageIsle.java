@@ -451,11 +451,6 @@ public final class ForageIsle implements Listener {
         return Math.min(0.35d, chance);
     }
 
-    /** Every log paid anywhere: the Codex finally hears chopped wood. */
-    public void woodPaid(Player player, Material drop) {
-        ForageBridge.codexWood(player, drop);
-    }
-
     public boolean titan(Location at, int logs) {
         return onIsle(at) && logs >= Math.max(16, config.tuningInt("titan-logs", 40));
     }

@@ -42,14 +42,6 @@ public class BossSpawnEvent extends Event implements Cancellable {
         return location.clone();
     }
 
-    public SpawnCause getCause() {
-        return cause;
-    }
-
-    public Player getInitiator() {
-        return initiator;
-    }
-
     @Override
     public boolean isCancelled() {
         return cancelled;

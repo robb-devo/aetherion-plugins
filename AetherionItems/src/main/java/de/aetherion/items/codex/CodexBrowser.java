@@ -106,10 +106,6 @@ public class CodexBrowser extends CodexView {
         return category;
     }
 
-    public int page() {
-        return page;
-    }
-
     List<String> order() {
         return order;
     }

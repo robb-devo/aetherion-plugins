@@ -23,10 +23,6 @@ public class SkillManager {
         this.registry = registry;
     }
 
-    public SkillRegistry getRegistry() {
-        return registry;
-    }
-
     public void execute(BossInstance instance, SkillTrigger trigger) {
         execute(instance, trigger, null, 0);
     }

@@ -44,7 +44,6 @@ final class EggStage {
     static final float TOWER_R = 16f;
     static final float SUB_R = 9f;
     static final int TOWER_H = 7;
-    static final float PLAY_R = 15.5f;
 
     private static final String MARKER = "egg_stage";
 
@@ -149,10 +148,6 @@ final class EggStage {
 
     Location center() {
         return center.clone();
-    }
-
-    boolean built() {
-        return built;
     }
 
     /* ================================================================== raise / strike */

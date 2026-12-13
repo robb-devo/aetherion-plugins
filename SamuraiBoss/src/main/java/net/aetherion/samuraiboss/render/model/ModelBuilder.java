@@ -197,11 +197,6 @@ public final class ModelBuilder {
             return this;
         }
 
-        public CubeBuilder shadow() {
-            this.textShadow = true;
-            return this;
-        }
-
         CubeDef toDef() {
             int bi = boneIndex.get(bone);
             Vector3f bonePivot = bones.get(bi).pivot;

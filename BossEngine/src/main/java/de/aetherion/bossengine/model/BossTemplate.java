@@ -65,14 +65,6 @@ public class BossTemplate {
         return entityType;
     }
 
-    public String getModelEngineId() {
-        return modelEngineId;
-    }
-
-    public boolean hasModelEngine() {
-        return modelEngineId != null && !modelEngineId.isBlank();
-    }
-
     public BossAttributes getAttributes() {
         return attributes;
     }

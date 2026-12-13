@@ -5026,30 +5026,6 @@ public class PetEntity {
     }
 
 
-    public void teleport(
-            Location location
-    ) {
-
-        if (!isSpawned()
-                || location == null) {
-
-            return;
-        }
-
-        smoothedHoverY =
-                location.getY();
-
-        lookYaw =
-                location.getYaw();
-
-        followAlong = null;
-        lastFollowFrom = null;
-
-        movePet(
-                location
-        );
-    }
-
 
     /*
      * =========================================================

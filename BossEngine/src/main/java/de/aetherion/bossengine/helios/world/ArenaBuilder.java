@@ -47,10 +47,6 @@ public final class ArenaBuilder {
         }
     }
 
-    public boolean idle() {
-        return jobs.isEmpty();
-    }
-
     public int queued() {
         return jobs.size();
     }
@@ -69,11 +65,6 @@ public final class ArenaBuilder {
     /** Places {@code cells} (in list order) around the arena center, then runs {@code done}. */
     public void build(World world, int cx, int cy, int cz, List<ArenaLayout.Cell> cells, boolean onlyIfDifferent, Runnable done) {
         jobs.addLast(new BuildJob(world, cx, cy, cz, new ArrayList<>(cells), onlyIfDifferent, done, null));
-    }
-
-    /** Like {@link #build} but reports progress (placed count) every tick, for animated restores. */
-    public void buildAnimated(World world, int cx, int cy, int cz, List<ArenaLayout.Cell> cells, IntConsumer progress, Runnable done) {
-        jobs.addLast(new BuildJob(world, cx, cy, cz, new ArrayList<>(cells), true, done, progress));
     }
 
     /** Clears every non-air block in the slot box, then runs {@code done}. */

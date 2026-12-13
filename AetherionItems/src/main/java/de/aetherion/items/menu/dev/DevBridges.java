@@ -216,10 +216,6 @@ public final class DevBridges {
         return pets == null ? null : pets.petExpTreat(tier);
     }
 
-    static ItemStack homestead() {
-        return homestead("harbour");
-    }
-
     static ItemStack spawnAnchor(String spawnId) {
         de.aetherion.core.api.HubAccess hub = de.aetherion.core.api.AetherServices.hub();
         String id = spawnId == null || spawnId.isBlank() ? "harbour" : spawnId;
@@ -290,10 +286,6 @@ public final class DevBridges {
             return -1;
         }
         return hub.unlockAll(player);
-    }
-
-    static boolean startDungeon(Player player, boolean bossOnly) {
-        return startDungeon(player, bossOnly, 1);
     }
 
     static boolean startDungeon(Player player, boolean bossOnly, int floor) {
@@ -464,14 +456,6 @@ public final class DevBridges {
     static de.aetherion.core.api.TestBotReport testBotsReport() {
         de.aetherion.core.api.TestBotsAccess access = testBots();
         return access == null ? null : access.report();
-    }
-
-    static String testBotsReportText() {
-        de.aetherion.core.api.TestBotsAccess access = testBots();
-        if (access == null) {
-            return "AetherionStressBots is not loaded.";
-        }
-        return access.reportText();
     }
 
     static de.aetherion.core.api.TestBotView testBot(String name) {

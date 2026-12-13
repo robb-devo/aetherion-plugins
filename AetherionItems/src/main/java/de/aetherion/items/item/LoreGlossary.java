@@ -3,7 +3,6 @@ package de.aetherion.items.item;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -138,17 +137,6 @@ public final class LoreGlossary {
         return out.toString();
     }
 
-    /** Reverse of {@link #slot}: English label for a German one, or null. */
-    public static String slotEnglish(String german, String knownEnglish) {
-        if (german == null) {
-            return null;
-        }
-        if (knownEnglish != null && german.equals(slot(knownEnglish))) {
-            return knownEnglish;
-        }
-        return data.slotRev.get(german);
-    }
-
     /* ---------------------------------------------------------- rarity */
 
     public static String rarity(String english) {
@@ -232,10 +220,5 @@ public final class LoreGlossary {
             }
         }
         return out;
-    }
-
-    /** Snapshot for tests / tooling. */
-    public static Map<String, String> statTable() {
-        return new LinkedHashMap<>(data.stat);
     }
 }

@@ -46,7 +46,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -823,11 +822,6 @@ public final class IslandDecor implements Listener {
         }
     }
 
-    /** How many props stand on this island. */
-    public int count(IslandHost host) {
-        return byHost.getOrDefault(host.key(), List.of()).size();
-    }
-
     // ------------------------------------------------------------------------------------------------
     // the staff test rig (/island admin puppet <player> decor|useprop): what the player's own clicks would do
     // ------------------------------------------------------------------------------------------------
@@ -1017,9 +1011,5 @@ public final class IslandDecor implements Listener {
     /** For the shop: the price line of a prop. */
     public static String price(Kind kind) {
         return kind.exclusive() ? "§6A prize from the broker" : "§b" + kind.price() + " Dock Marks";
-    }
-
-    public static String describe(Kind kind) {
-        return kind.name().toLowerCase(Locale.ROOT);
     }
 }

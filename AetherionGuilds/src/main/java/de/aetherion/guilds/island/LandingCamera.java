@@ -519,10 +519,6 @@ public final class LandingCamera implements Listener {
         player.getPersistentDataContainer().remove(modeKey);
     }
 
-    public boolean flying(Player player) {
-        return shots.containsKey(player.getUniqueId());
-    }
-
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         if (shots.containsKey(event.getPlayer().getUniqueId())) {

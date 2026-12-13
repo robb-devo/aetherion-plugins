@@ -69,10 +69,6 @@ public final class Animator {
         baseTime = 0f;
     }
 
-    public Clip base() {
-        return base;
-    }
-
     /** Spielt eine einmalige Aktion ab. */
     public void play(Clip clip, int blendIn, int blendOut, float speed, Listener listener) {
         startTransition(blendIn);
@@ -84,14 +80,6 @@ public final class Animator {
         actionFinished = false;
         // Ereignisse bei t=0 sofort feuern
         fireEvents(-1f, 0f);
-    }
-
-    public void play(Clip clip, int blendIn, int blendOut) {
-        play(clip, blendIn, blendOut, 1f, null);
-    }
-
-    public void play(Clip clip, Listener listener) {
-        play(clip, 3, 4, 1f, listener);
     }
 
     /** Beendet die aktuelle Aktion (z. B. gehaltene Haltung) mit Überblendung. */
@@ -111,20 +99,8 @@ public final class Animator {
         return action != null;
     }
 
-    public Clip action() {
-        return action;
-    }
-
-    public float actionTime() {
-        return actionTime;
-    }
-
     public void setTimeScale(float s) {
         this.timeScale = Math.max(0f, s);
-    }
-
-    public float timeScale() {
-        return timeScale;
     }
 
     /** Empfohlener Update-Abstand: 1 bei schnellen Clips, sonst 2. */
@@ -231,10 +207,5 @@ public final class Animator {
             }
         }
         last.set(out);
-    }
-
-    /** Die zuletzt ausgegebene Pose (z. B. für Schattenklone). */
-    public Pose lastPose() {
-        return last;
     }
 }

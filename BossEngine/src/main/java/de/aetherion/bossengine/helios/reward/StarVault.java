@@ -163,14 +163,6 @@ public final class StarVault {
         return t >= 0;
     }
 
-    public boolean settled() {
-        return t >= BIRTH + DESCENT;
-    }
-
-    public boolean stairsDone() {
-        return stairsDone;
-    }
-
     /** The chest's center (stage). */
     public Vector3f center() {
         return new Vector3f(center);

@@ -227,10 +227,6 @@ public final class Fight {
         return boss;
     }
 
-    public BossBrain brain() {
-        return brain;
-    }
-
     public Phase phase() {
         return phase;
     }
@@ -265,26 +261,6 @@ public final class Fight {
 
     public PetalField petals() {
         return petals;
-    }
-
-    public double hp() {
-        return hp;
-    }
-
-    public double maxHp() {
-        return maxHp;
-    }
-
-    public int age() {
-        return tick;
-    }
-
-    public DisplayPool pool() {
-        return pool;
-    }
-
-    public FxManager fxManager() {
-        return fxm;
     }
 
     /** Alle Teilnehmer (online), auch tote/zuschauende. */
@@ -586,15 +562,6 @@ public final class Fight {
             String body = s.msg(p, messageKey, s.msg(messageKey, ""));
             if (body == null || body.isEmpty()) continue;
             p.sendMessage(mm(s.msg(p, "prefix", s.msg("prefix", "")) + body));
-        }
-    }
-
-    /** Raw MiniMessage already resolved (victory names, etc.) — English prefix. */
-    void broadcastRaw(String miniMessage) {
-        if (miniMessage == null || miniMessage.isEmpty()) return;
-        Component c = mm(s.msg("prefix", "") + miniMessage);
-        for (Player p : world.getPlayers()) {
-            if (participants.containsKey(p.getUniqueId()) || arena.inRegion(p.getLocation())) p.sendMessage(c);
         }
     }
 
@@ -902,14 +869,6 @@ public final class Fight {
         }
         if (n == 4 && phase == Phase.SANGE && !ultimateDone) hp = s.ultimateAt * maxHp;
         checkThresholds();
-    }
-
-    void setCinematic(Sequence q) {
-        cinematic = q;
-    }
-
-    void setState(State st) {
-        state = st;
     }
 
     public String describe() {

@@ -504,10 +504,6 @@ public final class AreaService {
         }
     }
 
-    public static boolean isStaff(Player player) {
-        return StaffVisibility.isStaff(player);
-    }
-
     private void applyVisibility(Entity entity) {
         StaffVisibility.apply(plugin, entity);
     }
@@ -572,10 +568,6 @@ public final class AreaService {
         } catch (IOException exception) {
             plugin.getLogger().warning("Could not save areas.yml: " + exception.getMessage());
         }
-    }
-
-    public void reloadFromDisk() {
-        load();
     }
 
     private void load() {

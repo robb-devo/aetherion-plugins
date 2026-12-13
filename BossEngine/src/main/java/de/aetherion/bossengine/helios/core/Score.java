@@ -4,7 +4,6 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
-import org.bukkit.util.Vector;
 import org.joml.Vector3fc;
 
 import java.util.ArrayList;
@@ -119,25 +118,6 @@ public final class Score {
         }
     }
 
-    /**
-     * Directional even when the source is huge or far: played on each listener's side of the source,
-     * at most {@code 8} blocks from their ear, so it stays loud and still comes from the right side.
-     */
-    public void from(Vector3fc where, Sound sound, float volume, float pitch) {
-        if (muted()) {
-            return;
-        }
-        String key = key(sound);
-        Location src = stage.at(where);
-        for (Player p : stage.audience()) {
-            Location ear = p.getEyeLocation();
-            Vector to = src.toVector().subtract(ear.toVector());
-            double d = to.length();
-            Location play = d > 8.0 ? ear.clone().add(to.multiply(8.0 / d)) : src;
-            p.playSound(play, key, SoundCategory.MASTER, volume * master, pitch(p, pitch));
-        }
-    }
-
     /** Only one player hears it (their own warnings). */
     public void to(Player p, Sound sound, float volume, float pitch) {
         if (p != null && !muted()) {
@@ -171,10 +151,6 @@ public final class Score {
         return v;
     }
 
-    public Voice sweep(Sound sound, float volume, float p0, float p1, int ticks, int every) {
-        return sweep(null, sound, volume, volume, p0, p1, ticks, every);
-    }
-
     public final class Voice {
         private final Vector3fc where;
         private final Sound sound;
@@ -196,10 +172,6 @@ public final class Score {
             this.p1 = p1;
             this.length = length;
             this.every = every;
-        }
-
-        public void cancel() {
-            cancelled = true;
         }
 
         boolean tick() {

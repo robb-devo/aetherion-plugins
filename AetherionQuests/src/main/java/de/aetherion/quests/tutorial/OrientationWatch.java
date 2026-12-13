@@ -1,7 +1,5 @@
 package de.aetherion.quests.tutorial;
 
-import de.aetherion.core.api.HudStage;
-
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.bridge.QuestProgressBridge;
 import de.aetherion.quests.lang.LangPack;
@@ -12,14 +10,9 @@ import de.aetherion.quests.npc.LivingNpcProfile;
 import de.aetherion.quests.util.QuestSkillGate;
 import de.aetherion.quests.util.QuestStoryGate;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.kyori.adventure.title.Title;
 
 import org.bukkit.Bukkit;
-import org.bukkit.Sound;
-import org.bukkit.SoundCategory;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,7 +20,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.time.Duration;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -159,35 +151,6 @@ public final class OrientationWatch implements Listener {
                         "Now §dSkills§f — the blinking tab. Learn a node."));
             });
         }
-    }
-
-    /**
-     * Title card when an act opens (Act II at Miss Ledger, Act III at Sergeant Vex). Once per player;
-     * Act I is the harbour arrival card.
-     */
-    public static void actCard(Player player, int act) {
-        OrientationWatch watch = instance;
-        if (watch == null || player == null || act < 2 || act > 3 || watch.plugin.getPlayerQuestStorage() == null) {
-            return;
-        }
-        String flag = "act_card_" + act;
-        if (watch.plugin.getPlayerQuestStorage().hasStarterKit(player.getUniqueId(), flag)) {
-            return;
-        }
-        watch.plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), flag);
-        String title = act == 2
-                ? LangPack.ui(player, "act2_title", "ACT II · THE CAPITAL")
-                : LangPack.ui(player, "act3_title", "ACT III · THE ROADS");
-        String subtitle = act == 2
-                ? LangPack.ui(player, "act2_subtitle", "your skill tree · your Codex · boosters")
-                : LangPack.ui(player, "act3_subtitle", "the drill · the stamp · the roads");
-        HudStage.title(player, Title.title(
-                // not bold: a title is drawn four times as large and "ACT II · THE CAPITAL" would run off a small screen
-                Component.text(title, act == 2 ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED),
-                Component.text(subtitle, NamedTextColor.GRAY),
-                Title.Times.times(Duration.ofMillis(300), Duration.ofMillis(1900), Duration.ofMillis(500))));
-        player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.5f, 0.7f);
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.2f);
     }
 
     private void later(Player player, long ticks, Runnable task) {

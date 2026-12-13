@@ -11,9 +11,4 @@ public final class PlayerLangAccess implements LangAccess {
     public boolean german(Player player) {
         return PlayerLang.of(player).german();
     }
-
-    @Override
-    public String code(Player player) {
-        return PlayerLang.of(player).id();
-    }
 }

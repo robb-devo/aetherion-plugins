@@ -53,7 +53,6 @@ public final class SaintStage {
 
     public static final int RADIUS = 16;
     static final float FLOOR_R = 16.5f;
-    static final float TRAP_R = 9f;
     static final int[][] TRAP_SIGNS = {{1, 1}, {-1, 1}, {-1, -1}, {1, -1}};
 
     private static final String MARKER = "saint_stage";

@@ -181,34 +181,6 @@ public class PetSpawnManager {
     }
 
 
-    /**
-     * Drop wild pets that somehow entered a no-wild world from the tracker.
-     * Never scans world entities — pet nameplates also carry PET_ENTITY and must not be deleted.
-     */
-    public void purgeTestArenaWildPets() {
-        ActivePetManager active = plugin.getActivePetManager();
-        activePets.removeIf(pet -> {
-            if (pet == null || !pet.isSpawned() || pet.getEntity() == null) {
-                return true;
-            }
-            if (!DungeonWorlds.blocksWildPets(pet.getEntity().getWorld()) || pet.isScripted()) {
-                return false;
-            }
-            if (active != null) {
-                for (Player online : Bukkit.getOnlinePlayers()) {
-                    if (active.getActivePet(online) == pet) {
-                        return false;
-                    }
-                }
-            }
-            if (pet.getOwner() != null) {
-                return false;
-            }
-            pet.remove();
-            return true;
-        });
-    }
-
     /*
      * =========================================================
      * STOP
@@ -941,135 +913,6 @@ public class PetSpawnManager {
      * - have two blocks of free space
      */
 
-    private Location findSurfaceLocation(
-            Location location
-    ) {
-
-        World world =
-                location.getWorld();
-
-        if (world == null) {
-            return null;
-        }
-
-
-        int x =
-                location.getBlockX();
-
-        int z =
-                location.getBlockZ();
-
-
-        int groundY =
-                PetWalkSurface.groundY(
-                        world,
-                        x,
-                        z
-                );
-
-
-        int feetY =
-                groundY + 1;
-
-        Block ground =
-                world.getBlockAt(
-                        x,
-                        groundY,
-                        z
-                );
-
-        Block feet =
-                world.getBlockAt(
-                        x,
-                        groundY + 1,
-                        z
-                );
-
-        Block head =
-                world.getBlockAt(
-                        x,
-                        groundY + 2,
-                        z
-                );
-
-
-        /*
-         * Ground must actually be solid.
-         */
-
-        if (!ground.getType().isSolid()) {
-            return null;
-        }
-
-        if (PetWalkSurface.isCanopy(ground.getType())) {
-            return null;
-        }
-
-
-        /*
-         * Never spawn surface pets in liquids.
-         */
-
-        if (isLiquid(
-                ground
-        )) {
-
-            return null;
-        }
-
-
-        if (isLiquid(
-                feet
-        )) {
-
-            return null;
-        }
-
-
-        if (isLiquid(
-                head
-        )) {
-
-            return null;
-        }
-
-
-        /*
-         * Feet and head need to be passable.
-         *
-         * isAir() was too strict here because blocks such
-         * as grass and flowers are not air, but are still
-         * perfectly valid free space for an ItemDisplay.
-         */
-
-        if (!feet.isPassable()) {
-            return null;
-        }
-
-
-        if (!head.isPassable()) {
-            return null;
-        }
-
-
-        /*
-         * Reject single-column anomalies: window/hole in a
-         * building, cliff edge, shoreline, etc.
-         */
-
-        if (!isTerrainStable(world, x, z, groundY, 2, 2)) {
-            return null;
-        }
-
-
-        return new Location(
-                world,
-                x + 0.5,
-                feetY,
-                z + 0.5
-        );
-    }
-
 
     /*
      * =========================================================
@@ -1201,12 +1044,6 @@ public class PetSpawnManager {
      * - have a solid floor
      *
      */
-
-    private Location findCaveLocation(
-            Location location
-    ) {
-        return findCaveLocation(location, null);
-    }
 
     private Location findCaveLocation(
             Location location,
@@ -1911,16 +1748,6 @@ public class PetSpawnManager {
      * =========================================================
      */
 
-    private List<PetDefinition> getAvailablePets(
-            World world
-    ) {
-
-        return getAvailablePets(
-                world,
-                null
-        );
-    }
-
 
     private List<PetDefinition> getAvailablePets(
             World world,
@@ -2368,73 +2195,6 @@ public class PetSpawnManager {
         return count;
     }
 
-
-    private boolean isShoreSpot(
-            Location location
-    ) {
-
-        World world =
-                location.getWorld();
-
-        if (world == null) {
-            return false;
-        }
-
-        int originX =
-                location.getBlockX();
-
-        int originZ =
-                location.getBlockZ();
-
-        int originY =
-                world.getHighestBlockYAt(
-                        originX,
-                        originZ,
-                        HeightMap.MOTION_BLOCKING
-                );
-
-        boolean sand =
-                false;
-
-        boolean water =
-                false;
-
-        for (int dx = -6; dx <= 6; dx++) {
-
-            for (int dz = -6; dz <= 6; dz++) {
-
-                for (int dy = -3; dy <= 2; dy++) {
-
-                    Material type =
-                            world.getBlockAt(
-                                    originX + dx,
-                                    originY + dy,
-                                    originZ + dz
-                            )
-                                    .getType();
-
-                    if (type == Material.SAND
-                            || type == Material.RED_SAND
-                            || type == Material.SUSPICIOUS_SAND) {
-
-                        sand = true;
-                    }
-
-                    if (type == Material.WATER
-                            || type == Material.BUBBLE_COLUMN) {
-
-                        water = true;
-                    }
-
-                    if (sand && water) {
-                        return true;
-                    }
-                }
-            }
-        }
-
-        return false;
-    }
 
 
     /*
@@ -3381,9 +3141,4 @@ public class PetSpawnManager {
         );
     }
 
-
-    public int getActivePetCount() {
-
-        return activePets.size();
-    }
 }

@@ -126,11 +126,6 @@ public final class Wardrobe implements Listener {
         return true;
     }
 
-    /** True while this mob wears a body of the wardrobe. */
-    public static boolean dressed(Entity mob) {
-        return mob != null && WORN.containsKey(mob.getUniqueId());
-    }
-
     /** The body bursts into its parts (a lamp creature that blew itself up); the mob stays unseen. */
     public static void burst(LivingEntity mob) {
         if (mob == null) {
@@ -155,11 +150,6 @@ public final class Wardrobe implements Listener {
         if (mob.isValid()) {
             mob.setInvisible(false);
         }
-    }
-
-    /** How many mobs wear a body right now (the staff view). */
-    public static int count() {
-        return WORN.size();
     }
 
     /** One line for the staff: how many, how many parts, how near, what a tick costs. */
@@ -354,9 +344,5 @@ public final class Wardrobe implements Listener {
     /** Server stop: {@link BossBody#removeAll} takes the bodies; this forgets who wore them. */
     public static void clear() {
         WORN.clear();
-    }
-
-    static Plugin owner() {
-        return owner;
     }
 }

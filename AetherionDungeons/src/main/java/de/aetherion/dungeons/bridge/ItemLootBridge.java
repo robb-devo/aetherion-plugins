@@ -22,19 +22,7 @@ public final class ItemLootBridge {
             "dungeon_vestige_boots"
     };
 
-    public static final double BOSS_ITEM_CHANCE = 0.08;
-    public static final double DUNGEON_CORE_CHANCE = 0.10;
-    public static final double VICTORY_CORE_CHANCE = 0.15;
-    public static final double DUNGEON_ARMOR_CHANCE = 0.32;
-    public static final double VICTORY_ARMOR_CHANCE = 0.40;
-    public static final double WEAPON_SCHEMATIC_CHANCE = 0.18;
-    public static final double VICTORY_SCHEMATIC_CHANCE = 0.28;
-
     private ItemLootBridge() {
-    }
-
-    public static ItemStack rollBossItem() {
-        return rollBossItem(BOSS_ITEM_CHANCE);
     }
 
     public static ItemStack rollBossItem(double chance) {
@@ -45,30 +33,11 @@ public final class ItemLootBridge {
         return create(id);
     }
 
-    public static final double AETHERION_VICTORY_CHANCE = 0.028;
-    public static final double AETHERION_CACHE_CHANCE = 0.008;
-    public static final double AETHERION_STICK_CHANCE = 0.009;
-
     public static ItemStack rollAetherionPiece(double chance) {
         if (ThreadLocalRandom.current().nextDouble() >= chance) {
             return null;
         }
         return create("random_aetherion_armor");
-    }
-
-    public static ItemStack rollVoidStick(double chance) {
-        if (ThreadLocalRandom.current().nextDouble() >= chance) {
-            return null;
-        }
-        return create("aetherion_void_stick");
-    }
-
-    public static ItemStack rollDungeonCore() {
-        return rollDungeonCore(1, DUNGEON_CORE_CHANCE);
-    }
-
-    public static ItemStack rollDungeonCore(int floor) {
-        return rollDungeonCore(floor, DUNGEON_CORE_CHANCE);
     }
 
     public static ItemStack rollDungeonCore(int floor, double chance) {
@@ -86,10 +55,6 @@ public final class ItemLootBridge {
     public static ItemStack rollRelic(int tier) {
         int safe = Math.max(2, Math.min(3, tier));
         return create("random_dungeon_relic_t" + safe);
-    }
-
-    public static ItemStack rollDungeonArmor() {
-        return rollDungeonArmor(DUNGEON_ARMOR_CHANCE);
     }
 
     public static ItemStack rollDungeonArmor(double chance) {
@@ -197,14 +162,6 @@ public final class ItemLootBridge {
             }
         }
         return null;
-    }
-
-    public static ItemStack rollWeaponSchematic() {
-        return rollWeaponSchematic(WEAPON_SCHEMATIC_CHANCE, 1);
-    }
-
-    public static ItemStack rollWeaponSchematic(double chance) {
-        return rollWeaponSchematic(chance, 1);
     }
 
     public static ItemStack rollWeaponSchematic(double chance, int floor) {

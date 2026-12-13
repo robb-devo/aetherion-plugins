@@ -40,9 +40,6 @@ public final class StoryProps {
 
     /** {@code lo}/{@code hi}: the prop's bounds in blocks at size 1, about its own origin. */
     public record Spec(int cmd, float scale, Vector3f centre, Vector3f lo, Vector3f hi) {
-        public float height() {
-            return hi.y - lo.y;
-        }
     }
 
     public static final String TAG = "ae_story_prop";
@@ -96,16 +93,8 @@ public final class StoryProps {
         return new Vector3f(a.get(0).getAsFloat(), a.get(1).getAsFloat(), a.get(2).getAsFloat());
     }
 
-    public static boolean has(String key) {
-        return props.containsKey(key);
-    }
-
     public static Spec spec(String key) {
         return props.get(key);
-    }
-
-    public static int count() {
-        return props.size();
     }
 
     /** The item whose model is this prop, or null for a name the catalog does not know. */

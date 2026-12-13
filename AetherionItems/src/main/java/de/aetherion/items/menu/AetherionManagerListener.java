@@ -115,10 +115,6 @@ public class AetherionManagerListener implements Listener {
         }
     }
 
-    public ItemStack createManagerItem() {
-        return createManagerItem(null);
-    }
-
     public ItemStack createManagerItem(Player player) {
         if (de.aetherion.core.api.JournalText.enabled()) {
             return createJournalItem(player);

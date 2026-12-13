@@ -58,10 +58,6 @@ public final class PetHabitatZones {
         return best;
     }
 
-    public static boolean hasAnyLoaded() {
-        return !snapshot().zones().isEmpty();
-    }
-
     /**
      * Strict area (2026-11-27, Robb: pet spawns must stop using random blocks): inside a circle listed under
      * {@code strict-areas} in {@code pet-habitats.yml}, wild pets come only from painted zones. Block counting

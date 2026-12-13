@@ -466,10 +466,6 @@ public enum TreeNode {
         return icon;
     }
 
-    public Unit unit() {
-        return unit;
-    }
-
     /** The stat this node adds, or {@code null} when it is not a plain stat. */
     public ItemCapability stat() {
         return stat;

@@ -127,20 +127,12 @@ public final class DyingStar {
         this.scaleTarget = s;
     }
 
-    public float scale() {
-        return scale;
-    }
-
     public void pulse(float amp) {
         this.pulseAmp = amp;
     }
 
     public void spin(float rate) {
         this.spinRate = rate;
-    }
-
-    public void coronaRadius(float r) {
-        this.coronaRadius = r;
     }
 
     /** 0 = whole, 1 = torn open (shell halves pushed apart). */
@@ -165,47 +157,12 @@ public final class DyingStar {
         this.coronaVisible = on;
     }
 
-    public void interp(int ticks) {
-        this.interp = Math.max(1, ticks);
-    }
-
-    public void heartMaterial(Material m) {
-        for (Display d : heart) {
-            HeliosStage.material(d, m);
-        }
-    }
-
-    public void shellMaterial(Material photoMat, Material chromoMat) {
-        for (Display d : photo) {
-            HeliosStage.material(d, photoMat);
-        }
-        for (Display d : chromo) {
-            HeliosStage.material(d, chromoMat);
-        }
-    }
-
-    public void heartGlow(Color c) {
-        for (Display d : heart) {
-            HeliosStage.glow(d, c);
-        }
-    }
-
     /** How strongly the heart is swelling right now (0..1), for sounds and light synced to it. */
     public float beat() {
         return HMath.heartbeat(tempo.phase());
     }
 
     /* ================================================================== debris hand-out */
-
-    public int debrisLeft() {
-        int n = 0;
-        for (Debris d : debris) {
-            if (!d.taken) {
-                n++;
-            }
-        }
-        return n;
-    }
 
     /**
      * Takes one rock out of the belt: the caller now owns and moves it (meteors, the singularity).

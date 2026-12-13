@@ -376,18 +376,6 @@ final class Supernova {
         // (the sky strobe and the flashes are gone: Robb 2026-12-11, far too many effects at the death)
     }
 
-    /** Huge thin planes through the heart, hidden until the detonation: the sky cracking. */
-    private void spawnFractures() {
-        int n = stage.budget().scaled(7, 4);
-        for (int i = 0; i < n; i++) {
-            Display d = g.block((i % 2 == 0 ? Material.WHITE_STAINED_GLASS : Material.WHITE_CONCRETE).createBlockData(),
-                    i % 2 == 0 ? null : WHITE, 15, true);
-            stage.push(d, HeliosStage.gone(heart), 0);
-            fractures.add(d);
-            fractureRot.add(new Quaternionf().rotateXYZ(HMath.hash(i, 3) * HMath.PI, HMath.hash(i, 5) * HMath.PI, HMath.hash(i, 7) * HMath.PI));
-        }
-    }
-
     private void fracture(int i, float size, int hold) {
         if (i >= fractures.size()) {
             return;

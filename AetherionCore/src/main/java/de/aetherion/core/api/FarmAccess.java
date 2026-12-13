@@ -14,30 +14,6 @@ import java.util.Map;
  */
 public interface FarmAccess {
 
-    boolean available();
-
-    String ensureIsland(boolean forceRebuild);
-
-    ItemStack hubPortalTool();
-
-    void setIslandExitHere(Player player);
-
-    void teleportToIsland(Player player);
-
-    String refreshAmbience();
-
-    String statusLine();
-
-    /** DEV: sugar-cane strip placer. */
-    default ItemStack canePatchTool() {
-        return null;
-    }
-
-    /** DEV: district oak-sign marker. */
-    default ItemStack districtMarker(String districtId) {
-        return null;
-    }
-
     /** DEV: scarecrow prop for the Farm Isle bird minigame. */
     default ItemStack scarecrowTool() {
         return null;
@@ -45,16 +21,6 @@ public interface FarmAccess {
 
     /** DEV: hay wagon ambience prop. */
     default ItemStack hayWagonTool() {
-        return null;
-    }
-
-    /**
-     * Seed sugar cane banks + empty farmland inside the Farm Isle footprint.
-     * Idempotent — existing cane / crops are left alone.
-     *
-     * @param force re-run even when the footprint was already seeded once
-     */
-    default String seedFarmIsle(boolean force) {
         return null;
     }
 

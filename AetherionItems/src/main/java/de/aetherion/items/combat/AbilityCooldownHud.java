@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.function.Predicate;
 
 /**
  * Per-weapon ability cooldown for the shared ActionBar (HP + CD).
@@ -73,10 +72,6 @@ public final class AbilityCooldownHud {
         }
     }
 
-    public static void armMs(Player player, String itemId, String label, long durationMs) {
-        armMs(player, itemId, label, durationMs, null);
-    }
-
     public static void armMs(Player player, String itemId, String label, long durationMs, ItemStack stack) {
         if (durationMs <= 0L) {
             return;
@@ -118,32 +113,7 @@ public final class AbilityCooldownHud {
         }
     }
 
-    public static void clearIf(Player player, Predicate<String> itemIdMatch) {
-        if (player == null || itemIdMatch == null) {
-            return;
-        }
-        Map<String, Gate> byItem = GATES.get(player.getUniqueId());
-        if (byItem == null) {
-            return;
-        }
-        byItem.entrySet().removeIf(entry -> itemIdMatch.test(entry.getKey()));
-        if (byItem.isEmpty()) {
-            GATES.remove(player.getUniqueId(), byItem);
-        }
-    }
-
     /* ------------------------------------------------------------------ hotbar */
-
-    /** Re-apply vanilla hotbar overlay when swapping back onto a cooling weapon. */
-    public static void syncHotbar(Player player, String heldItemId, ItemStack stack) {
-        if (player == null || heldItemId == null || stack == null) {
-            return;
-        }
-        Gate gate = gate(player, heldItemId);
-        if (gate != null && !gate.pinned && Bukkit.getCurrentTick() < gate.readyTick) {
-            applyHotbarCooldown(player, gate.itemId, stack, gate.readyTick);
-        }
-    }
 
     /**
      * Held-slot change. Vanilla cooldowns are per material, so two weapons on
@@ -192,11 +162,6 @@ public final class AbilityCooldownHud {
             }
         }
         return false;
-    }
-
-    /** Appended by {@link PlayerHud}'s text HUD. */
-    public static Component fragment(Player player, String heldItemId) {
-        return fragment(player, heldItemId, true);
     }
 
     /**

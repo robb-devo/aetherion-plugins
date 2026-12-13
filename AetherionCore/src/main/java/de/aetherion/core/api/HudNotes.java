@@ -247,18 +247,6 @@ public final class HudNotes {
         }
     }
 
-    /** True while this player has a note up or waiting. */
-    public static boolean any(Player player) {
-        Line line = player == null ? null : NOTES.get(player.getUniqueId());
-        if (line == null) {
-            return false;
-        }
-        synchronized (line) {
-            settle(line, Bukkit.getCurrentTick());
-            return !line.up.isEmpty() || !line.waiting.isEmpty();
-        }
-    }
-
     /** The player left: nothing of theirs stays. */
     public static void forget(UUID playerId) {
         if (playerId != null) {

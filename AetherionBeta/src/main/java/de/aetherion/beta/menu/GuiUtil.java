@@ -52,15 +52,6 @@ public final class GuiUtil {
         return item;
     }
 
-    public static void fill(org.bukkit.inventory.Inventory inventory) {
-        ItemStack pane = filler();
-        for (int i = 0; i < inventory.getSize(); i++) {
-            if (inventory.getItem(i) == null) {
-                inventory.setItem(i, pane.clone());
-            }
-        }
-    }
-
     /**
      * Aetherion panel frame: purple beta bar on top, dark ring around, calm grey body
      * (same read as the Manager / Dev shelves).

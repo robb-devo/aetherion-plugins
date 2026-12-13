@@ -130,10 +130,6 @@ public final class ExploreChestService {
         save();
     }
 
-    public NamespacedKey kindKey() {
-        return kindKey;
-    }
-
     public ExploreChestKind kindOf(Block block) {
         if (block == null) {
             return null;

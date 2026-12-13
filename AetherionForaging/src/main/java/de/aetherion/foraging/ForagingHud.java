@@ -35,14 +35,6 @@ final class ForagingHud {
                 aim.progress(), glow ? HudFocus.Tint.READY : HudFocus.Tint.GOOD).notches(aim.hitsNeeded));
     }
 
-    /** Tutorial: the Forager cuts a notch — same bar, driven by the demo. */
-    void demo(Player player, int hits, int needed) {
-        boolean german = AetherServices.german(player);
-        post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,
-                ForagingStrike.notchLine(german, hits, needed, false, 0), Math.min(1.0d, hits / (double) needed),
-                HudFocus.Tint.GOOD).notches(needed));
-    }
-
     /** Look preview: an axe on a living trunk, before the first hit. */
     void preview(Player player, int streak) {
         post(player, HudFocus.Focus.bar(OWNER, BarChrome.Icon.AXE,

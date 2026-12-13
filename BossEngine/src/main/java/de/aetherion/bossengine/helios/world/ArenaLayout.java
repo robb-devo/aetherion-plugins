@@ -38,7 +38,6 @@ public final class ArenaLayout {
     public static final int[] RING_IN = {9, 16, 24};
     public static final int[] RING_OUT = {15, 23, 31};
     public static final int[] SECTORS = {8, 12, 16};
-    public static final int PIT = 8;
     /** Region the arena may touch (clears scan it): horizontal half-size, below, above. */
     public static final int BOX_R = 40;
     public static final int BOX_DOWN = 26;

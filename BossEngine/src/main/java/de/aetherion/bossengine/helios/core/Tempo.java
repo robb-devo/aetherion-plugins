@@ -85,10 +85,4 @@ public final class Tempo {
     public int ticks(double beats) {
         return (int) Math.max(1, Math.round(beats * ticksPerBeat()));
     }
-
-    /** Ticks until the start of the next bar. */
-    public int ticksToBar() {
-        int into = beatInBar();
-        return ticksUntil(beatsPerBar - into - 1);
-    }
 }

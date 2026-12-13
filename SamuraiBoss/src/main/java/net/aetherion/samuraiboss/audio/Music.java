@@ -139,10 +139,6 @@ public final class Music {
         gainStep = 1f / ticks;
     }
 
-    public Piece current() {
-        return current;
-    }
-
     public void tick(Collection<Player> listeners) {
         if (current == null || !settings.music) return;
         if (gain != gainTarget) {

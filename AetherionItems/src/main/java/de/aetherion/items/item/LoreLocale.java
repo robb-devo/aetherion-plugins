@@ -461,15 +461,6 @@ public final class LoreLocale {
         return meta.getPersistentDataContainer().get(ItemKeys.item(), PersistentDataType.STRING);
     }
 
-    /** One coloured English line in German (when {@code german} and the table knows it), else unchanged. */
-    public static String translateLine(String coloredEnglish, boolean german) {
-        if (!german || coloredEnglish == null || !ready()) {
-            return coloredEnglish;
-        }
-        Unit unit = tables.byEn.get(key(coloredEnglish));
-        return unit == null ? coloredEnglish : unit.de();
-    }
-
     /** German display name for an English plain name, or null when there is none. */
     public static String germanName(String englishPlain) {
         Tables t = tables;

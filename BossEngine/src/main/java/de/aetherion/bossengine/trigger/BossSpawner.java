@@ -33,10 +33,6 @@ public class BossSpawner {
         return definition;
     }
 
-    public AbstractSpawnTrigger getTrigger() {
-        return trigger;
-    }
-
     public void start() {
         if (definition.isEnabled()) {
             trigger.start(this);

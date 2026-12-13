@@ -104,18 +104,6 @@ final class DevLook {
             return this;
         }
 
-        Sheet caption(int slot, String text) {
-            if (text != null && !text.isBlank()) {
-                captions.add(new BookPage.Caption(slot, text, BookPage.State.OPEN));
-            }
-            return this;
-        }
-
-        Sheet pick(int slot) {
-            picks.add(slot);
-            return this;
-        }
-
         Sheet seal(int slot) {
             seals.add(slot);
             return this;

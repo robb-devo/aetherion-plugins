@@ -82,10 +82,6 @@ final class CatchTimingSession {
         return perfect ? PERFECT_MULT : 1.0d;
     }
 
-    double boostedChance() {
-        return Math.max(0.0d, Math.min(100.0d, baseChance * multiplier()));
-    }
-
     boolean done() {
         return ticks >= DURATION_TICKS;
     }

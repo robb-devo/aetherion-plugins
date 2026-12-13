@@ -308,14 +308,6 @@ public final class Strands {
     }
 
     /**
-     * Always false since 2026-12-03: the Surveyor's first stamp opens the Mining Isle straight away, steel comes
-     * after it. Kept for an older Items jar, whose SurveyorGui still asks by reflection.
-     */
-    public static boolean mineBeforeBoss(Player player) {
-        return false;
-    }
-
-    /**
      * Ore trolls crawl out for this player (asked by Items {@code OreTrollListener}, by reflection). On the Mining
      * road they wait until the player is kitted: the Foreman's shift, the Mining Pickaxe 2, the copper set and a
      * booster in the pick are behind them (Robb 2026-12-03: full gear and a few boosters first, then the trolls).

@@ -4834,11 +4834,6 @@ final class HollowSunDirector {
 
     // ------------------------------------------------------------------ displays
 
-    /** Plain star matter (its plasma, its glass): the boss's own version of that block. */
-    private Display spawnBlock(Location at, BlockData data, Color glow, int teleportTicks) {
-        return spawnBlock(at, null, data, glow, teleportTicks);
-    }
-
     /**
      * One piece of the fight as its own model ({@link BossBlocks}, set {@code sun}). {@code glow} used to be the
      * game's outline; nothing here carries one any more (it shows through the floor), every piece is fully lit.

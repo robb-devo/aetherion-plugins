@@ -139,15 +139,6 @@ public final class Sfx {
         }
     }
 
-    /** Ein einzelner beliebiger Sound (für Musik & Sonderfälle). */
-    public void raw(Player p, String key, SoundCategory cat, float vol, float pitch) {
-        p.playSound(p, key, cat, vol, clampPitch(pitch));
-    }
-
-    public void rawAt(Location l, String key, float vol, float pitch) {
-        if (l.getWorld() != null) l.getWorld().playSound(l, key, SoundCategory.HOSTILE, vol * settings.soundVolume, clampPitch(pitch));
-    }
-
     private static float clampPitch(float p) {
         return Math.max(0.5f, Math.min(2.0f, p));
     }

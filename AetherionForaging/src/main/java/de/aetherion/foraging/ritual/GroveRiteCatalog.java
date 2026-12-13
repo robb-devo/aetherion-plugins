@@ -83,10 +83,6 @@ public final class GroveRiteCatalog {
     private GroveRiteCatalog() {
     }
 
-    public static List<Rite> all() {
-        return ALL;
-    }
-
     /** Three distinct random offers for one player session. */
     public static List<Rite> rollOffers(int count) {
         List<Rite> pool = new ArrayList<>(ALL);

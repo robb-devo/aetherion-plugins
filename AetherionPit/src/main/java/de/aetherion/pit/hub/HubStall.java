@@ -213,10 +213,6 @@ public final class HubStall implements Listener {
         return middle != null;
     }
 
-    public Location middle() {
-        return middle;
-    }
-
     // ------------------------------------------------------------------ looking at the wares
 
     private void tick() {

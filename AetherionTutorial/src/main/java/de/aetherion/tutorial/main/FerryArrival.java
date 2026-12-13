@@ -154,12 +154,6 @@ public final class FerryArrival implements Listener {
         return lens(world, rig(boat), boat);
     }
 
-    /** True while {@code player}'s arrival film runs (it owns where the player is). */
-    public boolean playing(Player player) {
-        Run run = player == null ? null : running.get(player.getUniqueId());
-        return run != null && !run.done;
-    }
-
     /**
      * While the film runs, nobody else moves the player: the Hub puts every joiner on their spawn one tick after the
      * join, and that hop to the capital under the white is exactly the first landing Robb saw. The lens's own moves
@@ -714,10 +708,6 @@ public final class FerryArrival implements Listener {
                 }
             }
         }
-    }
-
-    private static double ease(double x) {
-        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
     }
 
     private static double smooth(double f, double from, double to) {

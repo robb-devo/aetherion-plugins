@@ -245,42 +245,6 @@ public class NPCDataStorage {
      * =============================================================
      */
 
-    public void saveNPC(
-            QuestNPC npc
-    ) {
-
-
-        if (npc == null
-                || npc.getEntityId() == null) {
-
-            return;
-
-        }
-
-
-
-        org.bukkit.entity.Entity entity =
-                org.bukkit.Bukkit.getEntity(
-                        npc.getEntityId()
-                );
-
-
-        if (entity == null
-                || entity.isDead()) {
-
-            return;
-
-        }
-
-
-
-        saveNPC(
-                npc,
-                entity.getLocation()
-        );
-
-    }
-
 
 
     /*

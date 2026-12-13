@@ -4,7 +4,6 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -67,14 +66,6 @@ public final class WeRig {
             stiffness = k;
             damping = d;
         }
-
-        public Vector3f worldPos() {
-            return new Vector3f(wPos);
-        }
-
-        public Quaternionf worldRot() {
-            return new Quaternionf(wRot);
-        }
     }
 
     public static final class Piece {
@@ -105,10 +96,6 @@ public final class WeRig {
             this.rot = rot;
             this.group = group;
             this.item = item;
-        }
-
-        public Display display() {
-            return display;
         }
 
         public Vector3f size() {
@@ -157,16 +144,6 @@ public final class WeRig {
                      float cx, float cy, float cz, float sx, float sy, float sz, Quaternionf rot) {
         Piece p = new Piece(bone, new Vector3f(cx, cy, cz), new Vector3f(sx, sy, sz), rot, group, false);
         p.material = material;
-        p.brightness = 15;
-        pieces.add(p);
-        return p;
-    }
-
-    public Piece box(Bone bone, BlockData data, String group,
-                     float cx, float cy, float cz, float sx, float sy, float sz, Quaternionf rot) {
-        Piece p = new Piece(bone, new Vector3f(cx, cy, cz), new Vector3f(sx, sy, sz), rot, group, false);
-        p.material = data.getMaterial();
-        p.data = data;
         p.brightness = 15;
         pieces.add(p);
         return p;
@@ -266,11 +243,6 @@ public final class WeRig {
             b.vel.mul(1f - d);
             b.angle.add(b.vel);
         }
-    }
-
-    /** Local-space root acceleration (yaw removed): x = side, y = up, z = forward. */
-    public Vector3f localAccel() {
-        return new Vector3f(rootAccel).rotateY(-yaw);
     }
 
     public Quaternionf rootRot() {
@@ -389,24 +361,6 @@ public final class WeRig {
         return b.wRot.transform(new Vector3f(x, y, z).mul(scale)).add(b.wPos);
     }
 
-    /** Stage-space direction of a bone-local axis (after the last solve). */
-    public Vector3f axis(Bone b, float x, float y, float z) {
-        return b.wRot.transform(new Vector3f(x, y, z)).normalize();
-    }
-
-    public void setBlock(Piece p, Material material) {
-        p.material = material;
-        p.data = null;
-        de.aetherion.bossengine.body.BossBlocks.show(p.display, set, prefix + pieces.indexOf(p), material);
-    }
-
-    public void setItem(Piece p, ItemStack stack) {
-        p.stack = stack;
-        if (p.display instanceof ItemDisplay id && id.isValid()) {
-            id.setItemStack(stack);
-        }
-    }
-
     public void setGlow(Piece p, Color color) {
         p.glow = color;
         WeFx.glow(p.display, color);
@@ -433,20 +387,6 @@ public final class WeRig {
         }
     }
 
-    public void setGroupBlock(String group, Material material) {
-        for (Piece p : pieces) {
-            if (group.equals(p.group) && !p.item) {
-                setBlock(p, material);
-            }
-        }
-    }
-
-    public void setAllBrightness(int level) {
-        for (Piece p : pieces) {
-            setBrightness(p, level);
-        }
-    }
-
     /** Cut a piece loose exactly where it currently is. */
     public void free(Piece p) {
         if (p.free) {
@@ -458,26 +398,9 @@ public final class WeRig {
         p.free = true;
     }
 
-    public void freeAll() {
-        solve();
-        for (Piece p : pieces) {
-            free(p);
-        }
-    }
-
-    public void bindAll() {
-        for (Piece p : pieces) {
-            p.free = false;
-        }
-    }
-
     public void snapAll() {
         for (Bone b : bones) {
             b.snap();
         }
-    }
-
-    public int clock() {
-        return clock;
     }
 }

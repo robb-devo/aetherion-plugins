@@ -11,7 +11,6 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -117,10 +116,6 @@ public class BukkitRecipeService {
         if (!unlocked.isEmpty()) {
             player.discoverRecipes(unlocked);
         }
-    }
-
-    public List<NamespacedKey> getRecipeKeys() {
-        return Collections.unmodifiableList(recipeKeys);
     }
 
     public void register(RecipeDefinition definition) {

@@ -72,10 +72,6 @@ public final class SkyControl {
         return fog;
     }
 
-    public float time() {
-        return time;
-    }
-
     /** 1 = sky follows the fight, 0 = frozen for that player. */
     public void freeze(ToDoubleFunction<Player> freeze) {
         this.freeze = freeze == null ? p -> 1.0 : freeze;

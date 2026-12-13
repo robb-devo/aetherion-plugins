@@ -20,10 +20,6 @@ public final class EditorQuestFactory {
     private EditorQuestFactory() {
     }
 
-    public static boolean isEditorQuest(Quest quest) {
-        return quest != null && SERVICE.equalsIgnoreCase(quest.getServiceId());
-    }
-
     public static String slug(String title) {
         if (title == null || title.isBlank()) {
             return "editor_quest";

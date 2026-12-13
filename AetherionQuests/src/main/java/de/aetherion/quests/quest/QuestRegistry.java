@@ -850,27 +850,4 @@ openUp.addReward(
         questManager.registerQuest(quest);
     }
 
-    private static void registerT2BossHunt(
-            QuestManager questManager,
-            String id,
-            String title,
-            String description,
-            String serviceId,
-            String bossId,
-            int xp,
-            int coins,
-            String spawnId
-    ) {
-        Quest quest = new Quest(id, title, description);
-        quest.setServiceId(serviceId);
-        quest.addObjective(new Objective(ObjectiveType.KILL, bossId, 1));
-        quest.addReward(new Reward("Compacted Diamond Block", 2));
-        quest.addReward(new Reward("Coins", coins));
-        quest.addReward(new Reward("XP", xp));
-        if (spawnId != null && !spawnId.isBlank()) {
-            quest.addReward(new Reward("Spawn: " + spawnId, 1));
-        }
-        questManager.registerQuest(quest);
-    }
-
 }

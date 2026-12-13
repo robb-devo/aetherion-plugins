@@ -164,17 +164,6 @@ public final class ForgeWorks implements Listener {
                 case HEAT_WARD -> "§6−" + (20 * level) + "% hazard damage";
             };
         }
-
-        public static Mark byId(String id) {
-            if (id == null) {
-                return null;
-            }
-            try {
-                return valueOf(id.trim().toUpperCase(Locale.ROOT));
-            } catch (IllegalArgumentException ignored) {
-                return null;
-            }
-        }
     }
 
     public enum Tool {

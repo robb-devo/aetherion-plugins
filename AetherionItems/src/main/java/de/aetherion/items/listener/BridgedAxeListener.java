@@ -60,7 +60,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class BridgedAxeListener implements Listener {
 
     private static final int COOLDOWN_TICKS = 300;
-    private static final double THROW_SPEED = 1.7;
     private static final int MAX_FLIGHT_TICKS = 60;
     private static final int LODGE_TICKS = 9;
     private static final int RETURN_TICKS = 9;

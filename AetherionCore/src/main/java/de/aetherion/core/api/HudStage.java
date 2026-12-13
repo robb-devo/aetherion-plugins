@@ -256,11 +256,6 @@ public final class HudStage {
                 Math.max(20, stay));
     }
 
-    /** The legacy two-string call. */
-    public static void title(Player player, String title, String subtitle) {
-        title(player, title, subtitle, 10, 70, 20);
-    }
-
     private static final net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer PLAIN =
             net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
     private static final net.kyori.adventure.key.Key DEFAULT_FONT = net.kyori.adventure.key.Key.key("minecraft", "default");
@@ -348,19 +343,6 @@ public final class HudStage {
             return null;
         }
         return caption;
-    }
-
-    /** Takes a running caption away now (it fades out). */
-    public static void captionEnds(Player player) {
-        Caption caption = caption(player);
-        if (caption == null) {
-            return;
-        }
-        int age = Bukkit.getCurrentTick() - caption.since();
-        if (age < caption.ticks() - CAPTION_OUT_TICKS) {
-            CAPTIONS.put(player.getUniqueId(), new Caption(caption.speaker(), caption.text(), caption.since(),
-                    age + CAPTION_OUT_TICKS));
-        }
     }
 
     /**

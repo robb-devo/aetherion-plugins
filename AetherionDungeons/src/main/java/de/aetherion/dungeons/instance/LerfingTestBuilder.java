@@ -85,14 +85,6 @@ public final class LerfingTestBuilder {
     private LerfingTestBuilder() {
     }
 
-    public static boolean isTemplateEnterCode(int floor) {
-        return floor == 1 || floor == FLOOR_NUMBER;
-    }
-
-    public static TemplateStyle styleForEnterCode(int floor) {
-        return TemplateStyle.PRISON;
-    }
-
     public static void ensureStructures(Plugin plugin) {
         ensureStructures(plugin, TemplateStyle.PRISON);
         ensureStructures(plugin, TemplateStyle.ICE);
@@ -355,17 +347,6 @@ public final class LerfingTestBuilder {
         openMouth(world, y, link.fromWallX(), link.fromWallZ(), link.alongX());
         openMouth(world, y, link.toWallX(), link.toWallZ(), link.alongX());
         clearCorridorAir(world, y, link);
-    }
-
-    /** @deprecated use {@link #openSeam(World, DungeonLayout.Link)} */
-    public static void openSeam(World world, DungeonLayout.Room from, DungeonLayout.Room to) {
-        if (world == null || from == null || to == null) {
-            return;
-        }
-        DungeonLayout.Link fake = new DungeonLayout.Link(
-                0, 1, from.centerX(), from.maxZ(), to.centerX(), to.minZ(), false
-        );
-        openSeam(world, fake);
     }
 
     private static TemplateStyle style() {

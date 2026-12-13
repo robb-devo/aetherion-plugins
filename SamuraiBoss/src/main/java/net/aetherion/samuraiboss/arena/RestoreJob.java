@@ -52,10 +52,6 @@ public final class RestoreJob implements Job {
         }
     }
 
-    public int written() {
-        return written;
-    }
-
     public float progress() {
         return snap.size() == 0 ? 1f : cursor / (float) snap.size();
     }

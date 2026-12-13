@@ -154,21 +154,6 @@ public class PlayerPetCollection {
         );
     }
 
-    public List<PetInstance> getEquippedPets() {
-
-        return Collections.unmodifiableList(
-                equippedPets
-        );
-    }
-
-    public int getEquippedCount() {
-        return equippedPets.size();
-    }
-
-    public int getMaxEquippedPets() {
-        return MAX_EQUIPPED_PETS;
-    }
-
     public PetInstance getEquippedPet() {
 
         if (equippedPets.isEmpty()) {
@@ -271,21 +256,6 @@ public class PlayerPetCollection {
         }
 
         return catchXpClaimed.add(
-                petId.toLowerCase(
-                        Locale.ROOT
-                )
-        );
-    }
-
-    public boolean hasClaimedFirstCatchXp(
-            String petId
-    ) {
-
-        if (petId == null) {
-            return false;
-        }
-
-        return catchXpClaimed.contains(
                 petId.toLowerCase(
                         Locale.ROOT
                 )

@@ -355,10 +355,6 @@ final class TitanShape {
         return x > 220 && polyline(x, y, z, tail) < 4.2 && y > tail[tail.length - 1][1] - 4;
     }
 
-    private boolean inAorta(double x, double y, double z) {
-        return polyline(x, y, z, aorta) < 3.0;
-    }
-
     private boolean inDiaphragm(double x, double y, double z) {
         if (x < -112 || x > -6) {
             return false;

@@ -217,19 +217,6 @@ final class FellAim {
         return glowAt != null && ticks <= glowUntil;
     }
 
-    /** True when the swing just handed to {@link #chop} counted as a hit. */
-    boolean lastCounted() {
-        return counted;
-    }
-
-    boolean lastWasSweet() {
-        return lastSweet;
-    }
-
-    boolean laneClear() {
-        return last.clear();
-    }
-
     FellLane.Result result() {
         return last;
     }
@@ -245,12 +232,6 @@ final class FellAim {
 
     String missReason() {
         return "hung up";
-    }
-
-    /** Where the crown comes to rest along the fall. */
-    Location crownRest() {
-        double along = Math.max(2.0d, reach - 2.0d);
-        return base.clone().add(aim.getX() * along, 1.0d, aim.getZ() * along);
     }
 
     // ------------------------------------------------------------------ internals

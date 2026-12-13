@@ -199,11 +199,6 @@ public final class AetherionLevel {
         return STAT_TAPER_FROM / STAT_EVERY + (clamped - STAT_TAPER_FROM) / STAT_EVERY_LATE;
     }
 
-    /** Levels per milestone step at this account level (5, or 25 past the taper). */
-    public static int statEveryAt(int level) {
-        return level >= STAT_TAPER_FROM ? STAT_EVERY_LATE : STAT_EVERY;
-    }
-
     public static String bar(long xp) {
         int level = of(xp);
         if (level >= MAX_LEVEL) {
@@ -214,20 +209,5 @@ public final class AetherionLevel {
         int filled = needed <= 0L ? 10 : (int) Math.min(10L, (current * 10L) / needed);
         return "§a" + "█".repeat(filled) + "§8" + "█".repeat(10 - filled)
                 + " §7" + current + "§8/§7" + needed;
-    }
-
-    public static int nextMilestone(int level) {
-        int clamped = Math.max(1, Math.min(MAX_LEVEL, level));
-        for (int mark : RANK_MARKS) {
-            if (clamped < mark) {
-                return mark;
-            }
-        }
-        return MAX_LEVEL;
-    }
-
-    /** Rank marks for UI copy (copy-safe). */
-    public static int[] rankMarks() {
-        return RANK_MARKS.clone();
     }
 }

@@ -76,15 +76,6 @@ public final class DojoBlueprint {
         return block + "[axis=" + axis + "]";
     }
 
-    private static String opposite(String f) {
-        return switch (f) {
-            case "north" -> "south";
-            case "south" -> "north";
-            case "east" -> "west";
-            default -> "east";
-        };
-    }
-
     // =====================================================================================
     // Fundament & Boden
 

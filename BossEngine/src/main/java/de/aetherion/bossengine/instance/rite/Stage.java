@@ -7,12 +7,10 @@ import de.aetherion.core.api.Vfx;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.inventory.ItemStack;
@@ -128,23 +126,6 @@ final class Stage {
         return flat;
     }
 
-    BlockDisplay block(Location at, Material material, Matrix4f start, Color glow, int light) {
-        return block(at, material.createBlockData(), start, glow, light);
-    }
-
-    BlockDisplay block(Location at, BlockData data, Matrix4f start, Color glow, int light) {
-        World world = at == null ? null : at.getWorld();
-        if (world == null) {
-            return null;
-        }
-        BlockDisplay display = world.spawn(level(at), BlockDisplay.class, d -> {
-            d.setBlock(data);
-            prepare(d, start, glow, light);
-        });
-        owned.add(display);
-        return display;
-    }
-
     ItemDisplay item(Location at, Material material, Matrix4f start, Color glow, int light) {
         return item(at, new ItemStack(material), start, glow, light);
     }
@@ -205,7 +186,10 @@ final class Stage {
         return de.aetherion.bossengine.body.BossProps.frame(key, at, rot, sx, sy, sz);
     }
 
-    /** Fling a prop: like {@link #toss}, and it comes to rest standing as it was modelled, turned any way round. */
+    /**
+     * Fling a prop: it flies from {@code start} (relative to its spawn point) and falls, and it comes to rest standing
+     * as it was modelled, turned any way round.
+     */
     Toss tossProp(Display d, String key, float size, Vector3f start, Vector3f vel) {
         Toss toss = new Toss(d, false, size, start, vel);
         toss.prop = key;
@@ -216,13 +200,6 @@ final class Stage {
     void remove(Display d) {
         kill(d);
         owned.remove(d);
-    }
-
-    /** Fling a display: it flies from {@code start} (relative to its spawn point), falls, rests and fades. */
-    Toss toss(Display d, boolean block, float size, Vector3f start, Vector3f vel) {
-        Toss toss = new Toss(d, block, size, start, vel);
-        play(toss);
-        return toss;
     }
 
     final class Toss implements Anim {
@@ -346,11 +323,6 @@ final class Stage {
         return new Matrix4f().translation(c).rotate(rot).scale(sx, sy, sz).translate(-0.5f, -0.5f, -0.5f);
     }
 
-    /** Unit block standing on {@code base}: grows up along its own Y. */
-    static Matrix4f post(Vector3f base, Quaternionf rot, float sx, float sy, float sz) {
-        return new Matrix4f().translation(base).rotate(rot).scale(sx, sy, sz).translate(-0.5f, 0f, -0.5f);
-    }
-
     /** Item model centred on {@code c}. */
     static Matrix4f model(Vector3f c, Quaternionf rot, float s) {
         return new Matrix4f().translation(c).rotate(rot).scale(s);
@@ -358,20 +330,6 @@ final class Stage {
 
     static Matrix4f gone(Vector3f at) {
         return new Matrix4f().translation(at).scale(0.001f);
-    }
-
-    /** A thin box stretched from a to b. */
-    static Matrix4f beam(Vector3f a, Vector3f b, float width) {
-        Vector3f dir = new Vector3f(b).sub(a);
-        float len = dir.length();
-        if (len < 1e-4f) {
-            return gone(a);
-        }
-        return new Matrix4f()
-                .translation(a)
-                .rotate(new Quaternionf().rotationTo(0f, 1f, 0f, dir.x / len, dir.y / len, dir.z / len))
-                .scale(width, len, width)
-                .translate(-0.5f, 0f, -0.5f);
     }
 
     static Quaternionf yaw(double radians) {
@@ -407,61 +365,6 @@ final class Stage {
      * back to the game's particles on a server that has no renderer. Vfx.puff thins out bursts that repeat on one
      * spot, so the kits may keep calling these every tick.
      */
-
-    static void fx(Location at, Particle particle, int count, double spread, double speed) {
-        Vfx.puff(at, particle, count, spread, null);
-    }
-
-    static void fx(Location at, Particle particle, int count, double sx, double sy, double sz, double speed) {
-        Vfx.puff(at, particle, count, Math.max(sx, Math.max(sy, sz)), null);
-    }
-
-    static <T> void fx(Location at, Particle particle, int count, double spread, double speed, T data) {
-        Vfx.puff(at, particle, count, spread, data);
-    }
-
-    static <T> void fx(Location at, Particle particle, int count, double sx, double sy, double sz, double speed, T data) {
-        Vfx.puff(at, particle, count, Math.max(sx, Math.max(sy, sz)), data);
-    }
-
-    static void dust(Location at, Color color, float size, int count, double spread) {
-        fx(at, Particle.DUST, count, spread, 0, new Particle.DustOptions(color, size));
-    }
-
-    static void fade(Location at, Color from, Color to, float size, int count, double spread) {
-        fx(at, Particle.DUST, count, spread, 0, new Particle.DustOptions(from, size));
-    }
-
-    /**
-     * A ring on the floor that stays while it is drawn again within a few ticks: one flat display instead of a
-     * circle of particles. {@code data} may be null (dust options give the colour, block data falls back to the
-     * particle's tint).
-     */
-    static void ring(Location centre, double radius, double spacing, Particle particle, Object data, double lift) {
-        World world = centre == null ? null : centre.getWorld();
-        if (world == null || radius <= 0) {
-            return;
-        }
-        Color color = data instanceof Particle.DustOptions dust ? dust.getColor()
-                : particle == Particle.BLOCK || particle == Particle.DUST_PILLAR ? Vfx.ASH : Vfx.tint(particle);
-        if (Vfx.hold(centre.clone().add(0, lift, 0), color, radius)) {
-            return;
-        }
-        int points = Math.max(8, (int) Math.round(Math.PI * 2 * radius / Math.max(0.2, spacing)));
-        for (int i = 0; i < points; i++) {
-            double a = Math.PI * 2 * i / points;
-            Location p = centre.clone().add(Math.cos(a) * radius, lift, Math.sin(a) * radius);
-            if (data == null) {
-                world.spawnParticle(particle, p, 1, 0, 0, 0, 0);
-            } else {
-                world.spawnParticle(particle, p, 1, 0, 0, 0, 0, data);
-            }
-        }
-    }
-
-    static void dustRing(Location centre, double radius, Color color, float size, double spacing) {
-        ring(centre, radius, spacing, Particle.DUST, new Particle.DustOptions(color, size), 0.12);
-    }
 
     static void sound(Location at, Sound sound, float volume, float pitch) {
         World world = at == null ? null : at.getWorld();

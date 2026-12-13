@@ -151,21 +151,6 @@ public final class DecoSpec {
             return this;
         }
 
-        public Builder bg(int argb) {
-            this.textBg = argb;
-            return this;
-        }
-
-        public Builder shadow() {
-            this.textShadow = true;
-            return this;
-        }
-
-        public Builder billboard() {
-            this.centerBillboard = true;
-            return this;
-        }
-
         public Builder bright() {
             this.fullBright = true;
             return this;

@@ -68,11 +68,6 @@ public final class SkillTrees {
         return TIER_LEVELS[Math.max(1, Math.min(5, tier))];
     }
 
-    /** The tier levels of the four lanes' columns, II..V (10, 25, 50, 100). */
-    public static int[] columnLevels() {
-        return new int[] {TIER_LEVELS[2], TIER_LEVELS[3], TIER_LEVELS[4], TIER_LEVELS[5]};
-    }
-
     /** Ranks spent in one tree. */
     public static int spent(Category skill, Map<TreeNode, Integer> ranks) {
         int total = 0;
@@ -172,25 +167,9 @@ public final class SkillTrees {
         };
     }
 
-    /** A lane's name ({@code ""} for the emblem). */
-    public static String lane(TreeNode node) {
-        return lane(node, false);
-    }
-
     /** A lane's name, English or German ({@code ""} for the emblem). */
     public static String lane(TreeNode node, boolean german) {
         return node == null || node.lane() < 0 ? "" : lanes(node.skill(), german).get(node.lane());
-    }
-
-    /** Tier as a roman numeral (the emblem is I). */
-    public static String roman(int tier) {
-        return switch (tier) {
-            case 1 -> "I";
-            case 2 -> "II";
-            case 3 -> "III";
-            case 4 -> "IV";
-            default -> "V";
-        };
     }
 
     /**

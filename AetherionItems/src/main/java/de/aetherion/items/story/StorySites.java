@@ -60,7 +60,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -731,12 +730,5 @@ public final class StorySites implements Listener {
 
     private static boolean round(double x, double z, double cx, double cz, double r) {
         return (x - cx) * (x - cx) + (z - cz) * (z - cz) <= r * r;
-    }
-
-    /** For a status command or a test: what is placed. */
-    public String status() {
-        return String.format(Locale.ROOT, "exile %s: %d chunks shown, %d lanterns turned into lamps since start; "
-                        + "borderlands %s: %d chunks shown", exile.world == null ? "absent" : "here", exile.shown.size(),
-                swapped, border.world == null ? "absent" : "here", border.shown.size());
     }
 }

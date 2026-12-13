@@ -303,28 +303,6 @@ public final class DungeonCore {
         meta.getPersistentDataContainer().set(ItemKeys.rarity(), PersistentDataType.STRING, next.name());
     }
 
-    public static int wornMaxTier(Player player, ItemManager items) {
-        if (player == null || items == null) {
-            return 0;
-        }
-        int max = 0;
-        ItemStack[] slots = {
-                player.getInventory().getItemInMainHand(),
-                player.getInventory().getItemInOffHand(),
-                player.getInventory().getHelmet(),
-                player.getInventory().getChestplate(),
-                player.getInventory().getLeggings(),
-                player.getInventory().getBoots()
-        };
-        for (ItemStack slot : slots) {
-            String id = items.getItemId(slot);
-            if (canInfuse(id)) {
-                max = Math.max(max, tier(slot));
-            }
-        }
-        return max;
-    }
-
     /** Core tier of one worn piece. */
     private static final EquippedGear.Fact<Integer> WORN_TIER = (item, items) -> Integer.valueOf(tier(item));
 
@@ -357,10 +335,6 @@ public final class DungeonCore {
             case 3 -> 1.40d;
             default -> 1.0d;
         };
-    }
-
-    public static int dungeonStatPercent(int tier) {
-        return (int) Math.round((dungeonStatMultiplier(tier) - 1.0d) * 100.0d);
     }
 
     public static double warpedRange(int tier) {

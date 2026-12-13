@@ -382,10 +382,6 @@ public final class ItemKeys {
         return key("catcher_rev");
     }
 
-    public static NamespacedKey namedGearRev() {
-        return key("named_gear_rev");
-    }
-
     public static NamespacedKey catcherGaffLevel() {
         return key("catcher_gaff_level");
     }

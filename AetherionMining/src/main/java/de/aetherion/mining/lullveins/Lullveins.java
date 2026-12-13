@@ -165,16 +165,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         return forge;
     }
 
-    LullLift lift() {
-        return lift;
-    }
-
     LullCast cast() {
         return cast;
-    }
-
-    LullShaft shaft() {
-        return shaft;
     }
 
     YamlConfiguration config() {

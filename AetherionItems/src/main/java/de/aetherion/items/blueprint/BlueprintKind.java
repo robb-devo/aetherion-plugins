@@ -1,6 +1,5 @@
 package de.aetherion.items.blueprint;
 
-import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.CustomItem;
 
 import org.bukkit.Material;
@@ -152,10 +151,5 @@ public enum BlueprintKind {
             return random();
         }
         return missing.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(missing.size()));
-    }
-
-    public static CustomItem customItem() {
-        AetherionItems plugin = AetherionItems.getInstance();
-        return plugin == null ? null : plugin.getCustomItem();
     }
 }

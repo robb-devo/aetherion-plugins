@@ -195,10 +195,6 @@ final class LullLift implements Listener {
         return player != null && riding.containsKey(player.getUniqueId());
     }
 
-    boolean anyRide() {
-        return !riding.isEmpty();
-    }
-
     // ── The round ────────────────────────────────────────────────────────────────────────────────────────────
 
     /** Ticks one cage takes for a whole round (the same sums as {@link #move}, without a cage). */

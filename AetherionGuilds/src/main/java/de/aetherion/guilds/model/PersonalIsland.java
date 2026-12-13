@@ -41,10 +41,6 @@ public final class PersonalIsland {
         return biome == null ? IslandBiome.PLAINS : biome;
     }
 
-    public void setBiome(IslandBiome biome) {
-        this.biome = biome == null ? IslandBiome.PLAINS : biome;
-    }
-
     public boolean islandBuilt() {
         return islandBuilt;
     }

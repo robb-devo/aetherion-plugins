@@ -207,10 +207,6 @@ public enum IsleRole {
         return role;
     }
 
-    public List<String> barks() {
-        return barks;
-    }
-
     /** The lines in the player's language (German only for whoever chose it). */
     public List<String> barks(org.bukkit.entity.Player player) {
         return de.aetherion.core.api.AetherServices.german(player) && barksDe != null ? barksDe : barks;

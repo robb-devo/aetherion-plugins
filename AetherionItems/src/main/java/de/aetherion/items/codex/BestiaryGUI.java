@@ -1,7 +1,6 @@
 package de.aetherion.items.codex;
 
 import org.bukkit.entity.Player;
-import org.bukkit.event.inventory.ClickType;
 
 /**
  * Bestiary — everything fought: Borderlands, Nether, End, wildlife, waters, sea creatures,
@@ -27,13 +26,6 @@ public final class BestiaryGUI {
         }
         CodexBrowser browser = CodexBrowser.forLedger(player, CodexBook.Ledger.BESTIARY, category);
         browser.open(player);
-    }
-
-    /** Legacy entry point: clicks on the page now route through {@link CodexMenus}. */
-    public void handleClick(Player player, int slot) {
-        if (player != null && player.getOpenInventory().getTopInventory().getHolder() instanceof Holder holder) {
-            holder.click(player, slot, ClickType.LEFT);
-        }
     }
 
     public static final class Holder extends CodexBrowser {

@@ -145,11 +145,6 @@ public final class CoinService implements de.aetherion.core.api.CoinAccess {
         }
     }
 
-    @Override
-    public void reloadFromDisk() {
-        load();
-    }
-
     /**
      * Overlay one player from disk without clobbering other online balances.
      */

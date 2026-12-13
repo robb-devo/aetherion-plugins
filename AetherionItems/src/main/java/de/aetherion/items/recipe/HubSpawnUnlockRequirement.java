@@ -13,10 +13,6 @@ public final class HubSpawnUnlockRequirement implements UnlockRequirement {
     private final String spawnId;
     private final String display;
 
-    public HubSpawnUnlockRequirement(String spawnId) {
-        this(spawnId, "Discover " + (spawnId == null ? "area" : spawnId));
-    }
-
     public HubSpawnUnlockRequirement(String spawnId, String display) {
         this.spawnId = spawnId == null ? "" : spawnId.toLowerCase(Locale.ROOT).trim();
         this.display = display == null ? "" : display;

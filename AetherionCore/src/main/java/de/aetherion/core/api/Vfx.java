@@ -21,18 +21,14 @@ import org.bukkit.entity.Player;
 public final class Vfx {
 
     public static final String UI_CLICK = "aetherion:ui.click";
-    public static final String UI_OPEN = "aetherion:ui.open";
     public static final String UI_CONFIRM = "aetherion:ui.confirm";
     public static final String UI_DENY = "aetherion:ui.deny";
     public static final String UI_QUEST_PING = "aetherion:ui.quest_ping";
-    public static final String UI_LEVELUP = "aetherion:ui.levelup";
     public static final String COMBAT_SLASH = "aetherion:combat.slash";
     public static final String COMBAT_HEAVY = "aetherion:combat.heavy";
     public static final String COMBAT_RING = "aetherion:combat.ring";
     public static final String BOSS_TELEGRAPH = "aetherion:boss.telegraph";
     public static final String BOSS_IMPACT = "aetherion:boss.impact";
-    public static final String BOSS_RUNE = "aetherion:boss.rune";
-    public static final String BOSS_APPEAR = "aetherion:boss.appear";
 
     /** Draws the effects. */
     public interface Renderer {

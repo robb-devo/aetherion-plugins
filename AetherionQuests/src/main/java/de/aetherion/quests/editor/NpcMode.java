@@ -13,10 +13,6 @@ public enum NpcMode {
         return name().toLowerCase(Locale.ROOT);
     }
 
-    public String label() {
-        return this == QUEST ? "Gives a quest" : "Just talks";
-    }
-
     public static NpcMode parse(String raw, boolean hasLinkedQuest) {
         if (raw == null || raw.isBlank()) {
             return hasLinkedQuest ? QUEST : DIALOG;

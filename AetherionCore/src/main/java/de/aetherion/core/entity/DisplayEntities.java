@@ -5,7 +5,6 @@ import de.aetherion.core.AetherEntities;
 import org.bukkit.Location;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.TextDisplay;
 
 /**
@@ -63,10 +62,6 @@ public final class DisplayEntities {
     /** In-world TalkUx panels ({@link #TALK_UI_TAG}). */
     public static boolean isTalkUi(Entity entity) {
         return entity != null && entity.getScoreboardTags().contains(TALK_UI_TAG);
-    }
-
-    public static boolean isHologram(Entity entity) {
-        return entity instanceof TextDisplay || entity instanceof ItemDisplay;
     }
 
     public static TextDisplay findTagged(Location at, String tag, double radius) {

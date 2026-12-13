@@ -72,11 +72,6 @@ public final class BlueprintUnlockService {
         return true;
     }
 
-    /** Alias used by recipe gate / craft stamp. */
-    public boolean has(Player player, String blueprintId) {
-        return hasCollected(player, blueprintId);
-    }
-
     public boolean hasCollected(Player player, String blueprintId) {
         if (player == null || blueprintId == null || blueprintId.isBlank()) {
             return false;
@@ -133,18 +128,6 @@ public final class BlueprintUnlockService {
         }
         Set<String> set = stamped.get(player.getUniqueId());
         return set != null && !set.isEmpty();
-    }
-
-    public Set<String> stampedOf(Player player) {
-        if (player == null) {
-            return Collections.emptySet();
-        }
-        Set<String> set = stamped.get(player.getUniqueId());
-        return set == null ? Collections.emptySet() : Set.copyOf(set);
-    }
-
-    public Set<String> unlockedOf(Player player) {
-        return collectedOf(player);
     }
 
     public Set<String> collectedOf(Player player) {
@@ -206,10 +189,6 @@ public final class BlueprintUnlockService {
         } catch (IOException exception) {
             plugin.getLogger().warning("Could not save unlocked_blueprints.yml: " + exception.getMessage());
         }
-    }
-
-    public void reloadFromDisk() {
-        load();
     }
 
     public void overlayPlayerFromDisk(UUID playerId) {

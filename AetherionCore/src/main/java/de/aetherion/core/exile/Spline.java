@@ -23,14 +23,6 @@ public final class Spline {
         }
     }
 
-    public double start() {
-        return t[0];
-    }
-
-    public double end() {
-        return t[t.length - 1];
-    }
-
     public Vector at(double time) {
         int n = t.length;
         if (time <= t[0]) {

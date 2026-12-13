@@ -277,10 +277,6 @@ public final class MinionService {
         return new QuarryMinion.StorageView(raw, compressed, compacted, minion.cap());
     }
 
-    public int projectedStored(QuarryMinion minion) {
-        return preview(minion).rawEquivalent();
-    }
-
     public QuarryMinion place(Player player, Block block) {
         return place(player, block, createQuarryItem());
     }
@@ -759,22 +755,6 @@ public final class MinionService {
         return item;
     }
 
-    public void collect(Player player, Entity stand) {
-        QuarryRef ref = resolve(stand);
-        if (ref == null) {
-            return;
-        }
-        collect(player, ref);
-    }
-
-    public void collect(Player player, Guild guild, QuarryMinion minion) {
-        collect(player, new QuarryRef(guild, null, minion));
-    }
-
-    public void collect(Player player, PersonalIsland island, QuarryMinion minion) {
-        collect(player, new QuarryRef(null, island, minion));
-    }
-
     public void collect(Player player, QuarryRef ref) {
         CollectResult result = collectInto(player, ref);
         if (result == null) {
@@ -906,10 +886,6 @@ public final class MinionService {
         }
         player.sendMessage("§aPicked up §f" + minion.quarryType().display() + "§a. Place it again to keep level, mill and storage.");
         return true;
-    }
-
-    private CollectResult collectInto(Player player, Guild guild, QuarryMinion minion) {
-        return collectInto(player, new QuarryRef(guild, null, minion));
     }
 
     private CollectResult collectInto(Player player, QuarryRef ref) {

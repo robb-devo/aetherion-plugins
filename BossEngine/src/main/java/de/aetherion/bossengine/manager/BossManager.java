@@ -541,22 +541,6 @@ public class BossManager {
                 .anyMatch(instance -> spawnerId.equalsIgnoreCase(instance.getSpawnerId()));
     }
 
-    /**
-     * True when this boss id already owns its max live slots.
-     * Force-loads known home chunks so unloaded bodies still count.
-     */
-    public boolean isTemplateAtCap(String templateId) {
-        if (templateId == null || templateId.isBlank()) {
-            return false;
-        }
-        int max = templates.get(templateId)
-                .map(template -> Math.max(1, template.getConditions().getMaxInstances()))
-                .orElse(1);
-        loadHomesForTemplate(templateId);
-        cullExtras(templateId, max);
-        return countActive(templateId) >= max || countLivingTagged(templateId) >= max;
-    }
-
     private void loadHomesForTemplate(String templateId) {
         for (BossInstance instance : getByTemplate(templateId)) {
             loadRecoveryChunks(instance);
@@ -903,16 +887,6 @@ public class BossManager {
             loadHomesForTemplate(template.getId());
             cullExtras(template.getId(), max);
         }
-    }
-
-    public void forgetRemoved(BossInstance instance) {
-        if (instance == null || instances.get(instance.getInstanceId()) != instance) {
-            return;
-        }
-        instance.abortCinematic();
-        instance.despawnMinions();
-        bossBars.hide(instance);
-        unregister(instance);
     }
 
     private void restoreMissing(BossInstance instance) {

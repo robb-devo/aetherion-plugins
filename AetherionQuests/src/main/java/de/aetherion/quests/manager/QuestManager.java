@@ -1321,10 +1321,6 @@ public class QuestManager {
         giveSpawnUnlock(player, spawnId, true);
     }
 
-    private void giveSpawnUnlockQuiet(Player player, String spawnId) {
-        giveSpawnUnlock(player, spawnId, false);
-    }
-
     private void giveSpawnUnlock(Player player, String spawnId, boolean announce) {
         if (spawnId == null || spawnId.isBlank()) {
             return;
@@ -1490,21 +1486,6 @@ public class QuestManager {
     }
 
 
-    private void giveStarterFishingRod(Player player) {
-        AetherionItems items = AetherionItems.getInstance();
-        ItemStack rod;
-        String name;
-        if (items != null && items.getItemManager() != null) {
-            rod = new CustomItem(items.getItemManager()).fishing().rod(1);
-            name = "Fishing Rod";
-        } else {
-            rod = new ItemStack(Material.FISHING_ROD);
-            name = "Fishing Rod";
-        }
-        de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, rod);
-        player.sendMessage("§bFisher §7handed you a §f" + name + "§7. Try not to drop it in the river.");
-    }
-
     private void giveCatchSpheres(Player player, String sphereId, int amount, boolean reward) {
         org.bukkit.plugin.Plugin plugin = Bukkit.getPluginManager().getPlugin("AetherMobs");
         if (plugin == null || !plugin.isEnabled()) {
@@ -1611,42 +1592,6 @@ public class QuestManager {
                 player.sendMessage("");
             }
         }
-    }
-
-    /**
-     * Admin / Dev Menu: mark orientation complete without walking the harbour loop.
-     * Completes every tutorial quest (quiet), stamps graduation kit, returns how many were newly completed.
-     */
-    public int markTutorialDone(Player player) {
-        if (player == null) {
-            return 0;
-        }
-        int newly = 0;
-        for (String id : QuestStoryGate.tutorialQuestIds()) {
-            Quest quest = getQuest(id);
-            if (quest == null) {
-                continue;
-            }
-            if (getQuestState(player, quest) == QuestState.COMPLETED) {
-                continue;
-            }
-            completeQuest(player, quest, false);
-            newly++;
-        }
-        for (String id : QuestStoryGate.tutorialDoneQuestIds()) {
-            Quest quest = getQuest(id);
-            if (quest == null) {
-                continue;
-            }
-            if (getQuestState(player, quest) != QuestState.COMPLETED) {
-                completeQuest(player, quest, false);
-                newly++;
-            }
-        }
-        if (!storage.hasStarterKit(player.getUniqueId(), "tutorial_graduation")) {
-            storage.markStarterKit(player.getUniqueId(), "tutorial_graduation");
-        }
-        return newly;
     }
 
 

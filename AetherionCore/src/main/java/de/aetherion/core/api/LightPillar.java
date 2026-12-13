@@ -5,7 +5,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -132,10 +131,6 @@ public final class LightPillar {
         }
     }
 
-    public boolean shownTo(Player player) {
-        return viewers.contains(player.getUniqueId());
-    }
-
     public boolean unseen() {
         return viewers.isEmpty();
     }
@@ -145,17 +140,5 @@ public final class LightPillar {
         if (display.isValid()) {
             display.remove();
         }
-    }
-
-    /** Takes away pillars a crashed run left in a world (they are not saved, so this finds none in a clean start). */
-    public static int sweep(World world) {
-        int gone = 0;
-        for (Entity entity : world.getEntitiesByClass(ItemDisplay.class)) {
-            if (entity.getScoreboardTags().contains(TAG)) {
-                entity.remove();
-                gone++;
-            }
-        }
-        return gone;
     }
 }

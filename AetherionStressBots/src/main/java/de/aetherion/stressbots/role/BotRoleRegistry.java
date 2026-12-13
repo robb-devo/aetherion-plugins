@@ -100,13 +100,6 @@ public final class BotRoleRegistry {
         return byWave(2);
     }
 
-    public List<BotRoleHandler> qa() {
-        List<BotRoleHandler> out = new ArrayList<>();
-        out.addAll(wave1());
-        out.addAll(wave2());
-        return out;
-    }
-
     private List<BotRoleHandler> byWave(int wave) {
         List<BotRoleHandler> out = new ArrayList<>();
         for (BotRole role : BotRole.values()) {

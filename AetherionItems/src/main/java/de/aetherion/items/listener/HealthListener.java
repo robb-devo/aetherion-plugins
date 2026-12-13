@@ -289,10 +289,6 @@ public class HealthListener implements Listener {
         }
     }
 
-    private void updateHealth(Player player) {
-        updateHealth(player, ApplyMode.NORMAL);
-    }
-
     private void updateHealth(Player player, ApplyMode mode) {
         AttributeInstance maxHealth = maxHealthOf(player);
 

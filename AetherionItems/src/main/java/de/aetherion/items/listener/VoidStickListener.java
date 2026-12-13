@@ -57,7 +57,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public class VoidStickListener implements Listener {
 
     private static final double RANGE = 25.0;
-    private static final long PULL_INTERVAL_MS = 180L;
     /** The maw closes this many ticks after the last pull beat (held right-click beats every ~4 ticks). */
     private static final int RELEASE_TICKS = 8;
     private static final int MAX_STRAWS = 5;

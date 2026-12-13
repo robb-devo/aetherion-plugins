@@ -30,11 +30,6 @@ public final class ColosseumArena {
         return new Location(world, PAD_X, SPAWN_Y, PAD_Z);
     }
 
-    public static Location bossSpawn() {
-        World world = Bukkit.getWorld(WORLD);
-        return world == null ? null : bossSpawn(world);
-    }
-
     public static boolean contains(Location location) {
         if (location == null || location.getWorld() == null) {
             return false;

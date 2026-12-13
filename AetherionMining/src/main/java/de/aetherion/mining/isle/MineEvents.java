@@ -94,10 +94,6 @@ public final class MineEvents implements Listener {
             this.chat = chat;
         }
 
-        public String display() {
-            return display;
-        }
-
         public String colored() {
             return chat + display;
         }
@@ -167,10 +163,6 @@ public final class MineEvents implements Listener {
     }
 
     // ------------------------------------------------------------------ queries
-
-    public boolean active() {
-        return phase == Phase.ACTIVE;
-    }
 
     public Kind kind() {
         return phase == Phase.IDLE ? null : kind;

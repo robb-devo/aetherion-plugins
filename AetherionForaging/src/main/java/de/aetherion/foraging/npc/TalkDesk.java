@@ -38,10 +38,6 @@ final class TalkDesk {
             return new Topic(label, color, echo, List.of(lines), null, null, null, null);
         }
 
-        Topic then(Consumer<Player> next) {
-            return new Topic(label, color, echo, lines, next, labelDe, echoDe, linesDe);
-        }
-
         /** The same question for German readers (label, echo, answer lines). */
         Topic de(String germanLabel, String germanEcho, String... germanLines) {
             return new Topic(label, color, echo, lines, after, germanLabel, germanEcho, List.of(germanLines));
@@ -222,30 +218,6 @@ final class TalkDesk {
             topic.after().accept(player);
         }
         offer(player);
-    }
-
-    /** One line from this NPC in the bubble (a menu result, a hint). False when there is no bubble: say it in chat. */
-    boolean sayLine(Player player, String line) {
-        TalkAccess talk = AetherServices.talk();
-        if (talk == null || player == null || line == null || !talk.bubbles(player)) {
-            return false;
-        }
-        talk.registerSpeaker(speaker);
-        if (!talk.say(player, speaker.id(), line)) {
-            return false;
-        }
-        hideHologram(player);
-        return true;
-    }
-
-    /** An ambient one-liner over the NPC for this player only (never chat). */
-    void bark(Player player, String line) {
-        TalkAccess talk = AetherServices.talk();
-        if (talk == null || player == null || line == null) {
-            return;
-        }
-        talk.registerSpeaker(speaker);
-        talk.bark(speaker.id(), line.replace("{player}", player.getName()), List.of(player), 70);
     }
 
     /** From the cast tick: the hologram comes back once the bubble has gone. */

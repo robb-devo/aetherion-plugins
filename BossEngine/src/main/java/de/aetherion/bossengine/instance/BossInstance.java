@@ -1900,14 +1900,6 @@ public class BossInstance {
         return STORM_BOLT_SOURCE.get() != null;
     }
 
-    public static BossInstance stormBoltSource() {
-        return STORM_BOLT_SOURCE.get();
-    }
-
-    public static Double stormBoltDamage() {
-        return STORM_BOLT_DAMAGE.get();
-    }
-
     public void strikeStormBolt(Location loc, double damage) {
         if (loc == null || loc.getWorld() == null) {
             return;
@@ -2175,10 +2167,6 @@ public class BossInstance {
                 .replace("{max-health}", max)
                 .replace("{phase}", phaseName)
                 .replace("{percent}", String.valueOf((int) Math.round(healthPercent())));
-    }
-
-    public void applyAttributes(BossAttributes attributes) {
-        applyAttributes(attributes, false);
     }
 
     public void applyAttributes(BossAttributes attributes, boolean resetCombatHealth) {
@@ -2874,22 +2862,6 @@ public class BossInstance {
 
     void resetAshenParries() {
         ashenParries = 0;
-    }
-
-    int ashenParries() {
-        return ashenParries;
-    }
-
-    public boolean ashenAwaitsStrike() {
-        return ashenSheathDirector.parrying();
-    }
-
-    public boolean tryAshenParry(Player striker) {
-        if (!ashenSheathDirector.tryParry(striker)) {
-            return false;
-        }
-        ashenParries++;
-        return true;
     }
 
     public void reflectFrost(Player player, double incoming) {

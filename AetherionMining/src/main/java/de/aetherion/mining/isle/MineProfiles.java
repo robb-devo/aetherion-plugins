@@ -123,18 +123,6 @@ public final class MineProfiles {
             return contractsDone;
         }
 
-        public long veinsMined() {
-            return veinsMined;
-        }
-
-        public long rubbleCleared() {
-            return rubbleCleared;
-        }
-
-        public long trollsFelled() {
-            return trollsFelled;
-        }
-
         public int deepest() {
             return deepest;
         }
@@ -178,22 +166,6 @@ public final class MineProfiles {
                 total += value;
             }
             return total;
-        }
-
-        public double resonanceBest() {
-            return resonanceBest;
-        }
-
-        public int geodeHearts() {
-            return geodeHearts;
-        }
-
-        public long shards() {
-            return shards;
-        }
-
-        public String tracking() {
-            return tracking;
         }
 
         public boolean compassOff() {
@@ -247,26 +219,6 @@ public final class MineProfiles {
 
     public void markDirty() {
         dirty = true;
-    }
-
-    /** Profiles currently in memory (online players and recent visitors). */
-    public Map<UUID, Profile> loaded() {
-        return profiles;
-    }
-
-    /** Every stored player id (for offline leaderboards). */
-    public Set<UUID> known() {
-        Set<UUID> out = new java.util.HashSet<>(profiles.keySet());
-        ConfigurationSection players = disk.getConfigurationSection("players");
-        if (players != null) {
-            for (String key : players.getKeys(false)) {
-                try {
-                    out.add(UUID.fromString(key));
-                } catch (IllegalArgumentException ignored) {
-                }
-            }
-        }
-        return out;
     }
 
     public Map<IsleOre, SpecimenRecord> records() {

@@ -30,11 +30,6 @@ public final class ForageAccessImpl implements ForageAccess {
     }
 
     @Override
-    public void playChopDemo(Player player, Location nearForager) {
-        ForagerChopDemo.play(player, nearForager);
-    }
-
-    @Override
     public ItemStack isleGuideAnchor() {
         return IsleGuideNpc.createAnchor();
     }

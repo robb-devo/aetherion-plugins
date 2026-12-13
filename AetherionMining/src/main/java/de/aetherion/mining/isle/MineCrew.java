@@ -248,14 +248,6 @@ final class MineCrew {
         return a.getWorld() == b.getWorld() && a.distanceSquared(b) < 0.01 && Math.abs(a.getYaw() - b.getYaw()) < 0.5f;
     }
 
-    List<SceneBody> bodies() {
-        List<SceneBody> out = new ArrayList<>();
-        for (Hand hand : hands) {
-            out.add(hand.body);
-        }
-        return out;
-    }
-
     void ensure() {
         for (Hand hand : hands) {
             if (hand.spot != null) {

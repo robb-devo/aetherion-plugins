@@ -9,7 +9,6 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Locale;
-import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 
 /**
@@ -56,10 +55,6 @@ public final class RunnerControlClient {
 
     public Response stopAll() {
         return post("/stop-all", "{}");
-    }
-
-    public CompletableFuture<Response> setDesiredAsync(String role, int count) {
-        return CompletableFuture.supplyAsync(() -> setDesired(role, count));
     }
 
     private Response get(String path) {

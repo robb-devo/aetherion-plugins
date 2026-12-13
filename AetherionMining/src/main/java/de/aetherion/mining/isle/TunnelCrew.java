@@ -85,10 +85,6 @@ final class TunnelCrew {
         this.file = new File(isle.plugin().getDataFolder(), "tunnel-crew.yml");
     }
 
-    List<SceneBody> bodies() {
-        return List.of(driller, timberer, mucker);
-    }
-
     // ------------------------------------------------------------------ load / save
 
     void load() {
@@ -498,13 +494,5 @@ final class TunnelCrew {
         return "§7Tunnel crew: §f" + String.format(java.util.Locale.ROOT, "%.2f", progress) + "§7/" + length + " blocks, mouth "
                 + mx + " " + my + " " + mz + (loaded() ? (mouthStands() ? " §a✔" : " §cno mouth here") : " §8(not loaded)")
                 + " §7bodies " + (driller.up() ? "§a✔" : "§c✘");
-    }
-
-    static void sweep(World world) {
-        for (org.bukkit.entity.Entity entity : world.getEntities()) {
-            if (entity.getScoreboardTags().contains(TAG)) {
-                entity.remove();
-            }
-        }
     }
 }

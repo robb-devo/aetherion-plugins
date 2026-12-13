@@ -134,10 +134,6 @@ public final class PlayerCardMenu {
             this.targetId = targetId;
         }
 
-        public java.util.UUID targetId() {
-            return targetId;
-        }
-
         @Override
         public Inventory getInventory() {
             return null;

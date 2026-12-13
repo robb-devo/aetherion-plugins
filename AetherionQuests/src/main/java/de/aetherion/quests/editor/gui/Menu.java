@@ -32,10 +32,6 @@ public final class Menu {
     }
 
     public record Click(Player player, ClickType type) {
-        public boolean left() {
-            return type == ClickType.LEFT;
-        }
-
         public boolean right() {
             return type == ClickType.RIGHT;
         }
@@ -46,10 +42,6 @@ public final class Menu {
 
         public boolean shiftLeft() {
             return type == ClickType.SHIFT_LEFT;
-        }
-
-        public boolean shiftRight() {
-            return type == ClickType.SHIFT_RIGHT;
         }
 
         public boolean drop() {
@@ -77,10 +69,6 @@ public final class Menu {
 
     public int size() {
         return size;
-    }
-
-    public String title() {
-        return title;
     }
 
     public Menu set(int slot, ItemStack item) {

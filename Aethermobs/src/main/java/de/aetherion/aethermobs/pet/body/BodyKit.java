@@ -33,10 +33,6 @@ final class BodyKit {
         static Pal of(Material primary, Material secondary, Material tertiary, Material accent) {
             return new Pal(primary, secondary, tertiary, accent, Material.BLACK_CONCRETE);
         }
-
-        Pal eyes(Material eye) {
-            return new Pal(primary, secondary, tertiary, accent, eye);
-        }
     }
 
     enum Ears {

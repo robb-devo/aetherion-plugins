@@ -47,10 +47,6 @@ final class DevPrefs {
         return Pin.PINNED;
     }
 
-    static boolean isFavorite(Player player, String action) {
-        return favorites(player).contains(action);
-    }
-
     private static List<String> read(Player player, NamespacedKey key) {
         List<String> values = new ArrayList<>();
         if (player == null) {

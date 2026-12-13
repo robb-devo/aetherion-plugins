@@ -7,7 +7,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.Locale;
 
@@ -56,9 +55,5 @@ public final class UndeadCombat {
 
     public static boolean startsWith(String itemId, String prefix) {
         return itemId != null && itemId.toLowerCase(Locale.ROOT).startsWith(prefix.toLowerCase(Locale.ROOT));
-    }
-
-    public static boolean isPiece(ItemStack item, ItemManager itemManager, String prefix) {
-        return itemManager != null && startsWith(itemManager.getItemId(item), prefix);
     }
 }

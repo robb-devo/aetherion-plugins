@@ -51,11 +51,6 @@ public final class FightSky {
         this.homing = true;
     }
 
-    /** True while this fight has a sky of its own (gliding, holding or on its way home). */
-    public boolean on() {
-        return target >= 0.0 || homing;
-    }
-
     /** Once a tick, with the middle of the fight. */
     public void tick(Location centre) {
         World world = centre == null ? null : centre.getWorld();

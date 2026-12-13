@@ -246,8 +246,4 @@ public final class ForestLedger {
             }
         }
     }
-
-    static boolean isOurs(Entity entity) {
-        return entity != null && entity.getScoreboardTags().contains(BOARD_TAG);
-    }
 }

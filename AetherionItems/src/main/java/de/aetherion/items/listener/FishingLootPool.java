@@ -128,10 +128,6 @@ public final class FishingLootPool {
                 * (0.85d + 0.15d * SkillProgression.effectMultiplier(fishingLevel)));
     }
 
-    public static double compactedCrateChance(double base, double catchStat, int fishingLevel) {
-        return compactedCrateChance(base, catchStat, fishingLevel, 0);
-    }
-
     public static double compactedCrateChance(double base, double catchStat, int fishingLevel, int rodTier) {
         if (!allowsCompacted(rodTier, fishingLevel, catchStat)) {
             return 0.0d;

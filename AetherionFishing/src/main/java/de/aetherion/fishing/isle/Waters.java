@@ -146,11 +146,6 @@ public final class Waters {
         byId = Collections.unmodifiableMap(index);
     }
 
-    /** Waters from a {@code waters} section, in lookup order: fountain, tarns, lakes; smaller first. */
-    static List<Water> parse(ConfigurationSection root, java.util.logging.Logger log) {
-        return parse(root, log, Map.of());
-    }
-
     /**
      * The same, where two circles of one kind overlap the water with the higher level wins (Skywater, 2026-12-12: the
      * Sky Eye's circle reaches into the South Deep's and Bellwater's, and a cast there is the Eye's).

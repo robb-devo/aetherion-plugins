@@ -110,19 +110,6 @@ public class PlayerQuestData {
     }
 
 
-    public Map<String, Map<String, Integer>> getAllProgress() {
-
-        return progress;
-
-    }
-
-
-    public void clearQuest(String questId) {
-
-        quests.remove(questId);
-        progress.remove(questId);
-
-    }
 
 
 }

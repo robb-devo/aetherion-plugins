@@ -117,9 +117,6 @@ public final class FarmIsleZones {
 
     /** Rectangular footprint bounds — radius-style config is converted to its bounding box. */
     public record Footprint(World world, int minX, int maxX, int minZ, int maxZ) {
-        public int blockCount() {
-            return (maxX - minX + 1) * (maxZ - minZ + 1);
-        }
     }
 
     /** Null when the footprint is disabled or its world is not loaded. */

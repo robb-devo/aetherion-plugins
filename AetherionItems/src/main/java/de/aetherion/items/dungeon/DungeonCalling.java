@@ -110,10 +110,6 @@ public enum DungeonCalling {
         return "dungeon_" + tier.key() + "_" + id + "_" + piece.id();
     }
 
-    public String displayName(DungeonPiece piece) {
-        return displayName(DungeonGearTier.T1, piece);
-    }
-
     public String displayName(DungeonGearTier tier, DungeonPiece piece) {
         if (tier == null || tier == DungeonGearTier.T1) {
             // Floor I: the Warden's Prison sets (Turnkey, Escapist, Riot Warden, Chaplain, Sculkbound).
@@ -129,10 +125,6 @@ public enum DungeonCalling {
             case HEALER -> piece.gold();
             case ASSASSIN, SHAMAN -> piece.leather();
         };
-    }
-
-    public int model(DungeonPiece piece) {
-        return model(DungeonGearTier.T1, piece);
     }
 
     public int model(DungeonGearTier tier, DungeonPiece piece) {

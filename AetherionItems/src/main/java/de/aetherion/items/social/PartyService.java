@@ -237,14 +237,6 @@ public final class PartyService implements PartyAccess {
             this.leader = leader;
             this.members.add(leader);
         }
-
-        public UUID leader() {
-            return leader;
-        }
-
-        public Set<UUID> members() {
-            return members;
-        }
     }
 
     private record Invite(UUID leader, long expiresAt) {

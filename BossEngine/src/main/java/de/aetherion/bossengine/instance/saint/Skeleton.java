@@ -295,12 +295,6 @@ final class Skeleton {
         return b.world.transformPosition(new Vector3f(x, y, z));
     }
 
-    void setBlock(Piece p, Material material) {
-        p.material = material;
-        p.data = null;
-        SaintFx.show(p.display, prefix + pieces.indexOf(p), material);
-    }
-
     void setGlow(Piece p, Color color) {
         p.glow = color;
         SaintFx.glow(p.display, color);
@@ -311,10 +305,6 @@ final class Skeleton {
         if (p.display != null && p.display.isValid()) {
             p.display.setBrightness(new org.bukkit.entity.Display.Brightness(level, level));
         }
-    }
-
-    void setHidden(Piece p, boolean hidden) {
-        p.hidden = hidden;
     }
 
     void setGroupHidden(String group, boolean hidden) {
@@ -333,12 +323,6 @@ final class Skeleton {
         }
     }
 
-    void setAllGlow(Color color) {
-        for (Piece p : pieces) {
-            setGlow(p, color);
-        }
-    }
-
     /** Cut every piece loose where it currently is. */
     void freeAll() {
         solve();
@@ -347,13 +331,6 @@ final class Skeleton {
                 p.freeMatrix.set(matrixOf(p));
                 p.free = true;
             }
-        }
-    }
-
-    /** Re-bind every piece to its bone. The next push interpolates them home. */
-    void bindAll() {
-        for (Piece p : pieces) {
-            p.free = false;
         }
     }
 

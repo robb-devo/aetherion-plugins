@@ -86,16 +86,6 @@ public class BossEngineAPIImpl implements BossEngineAPI {
     }
 
     @Override
-    public boolean isBoss(Entity entity) {
-        return keys.isBoss(entity);
-    }
-
-    @Override
-    public boolean isMinion(Entity entity) {
-        return keys.isMinion(entity);
-    }
-
-    @Override
     public boolean despawn(UUID instanceId) {
         Optional<BossInstance> instance = getInstance(instanceId);
         instance.ifPresent(value -> bossManager.despawn(value, BossDespawnEvent.Reason.COMMAND, null));

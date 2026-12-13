@@ -78,15 +78,6 @@ public final class AetherionHubAPI {
         return false;
     }
 
-    public static boolean openMenu(Player player) {
-        AetherionHub plugin = AetherionHub.getInstance();
-        if (plugin == null || plugin.getMenu() == null || player == null) {
-            return false;
-        }
-        plugin.getMenu().open(player);
-        return true;
-    }
-
     public static ItemStack createAnchor(String spawnId) {
         HomesteadMarker marker = marker();
         return marker == null ? null : marker.createAnchor(spawnId);
@@ -104,15 +95,6 @@ public final class AetherionHubAPI {
         }
         player.getInventory().addItem(item);
         return true;
-    }
-
-    /** Pulse-enchant Homestead Markers in inventory for {@code seconds}. */
-    public static void blinkUnlockItem(Player player, int seconds) {
-        HomesteadMarker marker = marker();
-        if (marker == null || player == null) {
-            return;
-        }
-        marker.blinkUnlockItem(player, seconds);
     }
 
     /** True if the player is holding an unused Homestead Marker (not a DEV anchor). */

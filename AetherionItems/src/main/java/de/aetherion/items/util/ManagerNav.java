@@ -17,9 +17,6 @@ public final class ManagerNav {
     /** Bottom-left on a 45-slot inventory. */
     public static final int SLOT_45 = 36;
 
-    /** Bottom-left on a 27-slot inventory. */
-    public static final int SLOT_27 = 18;
-
     private ManagerNav() {
     }
 
@@ -67,35 +64,5 @@ public final class ManagerNav {
             return;
         }
         player.closeInventory();
-    }
-
-    /** Soft open for plugins that may not hard-depend on Items at compile time. */
-    public static void openManagerReflect(Player player) {
-        if (player == null) {
-            return;
-        }
-        try {
-            Class<?> type = Class.forName("de.aetherion.items.AetherionItems");
-            Object plugin = type.getMethod("getInstance").invoke(null);
-            if (plugin == null) {
-                player.closeInventory();
-                return;
-            }
-            Object manager = plugin.getClass().getMethod("getManager").invoke(plugin);
-            if (manager == null) {
-                player.closeInventory();
-                return;
-            }
-            // Back to the chapter the player came from (the journal); older Items builds only know open.
-            java.lang.reflect.Method back;
-            try {
-                back = manager.getClass().getMethod("back", Player.class);
-            } catch (NoSuchMethodException old) {
-                back = manager.getClass().getMethod("open", Player.class);
-            }
-            back.invoke(manager, player);
-        } catch (ReflectiveOperationException | LinkageError ignored) {
-            player.closeInventory();
-        }
     }
 }

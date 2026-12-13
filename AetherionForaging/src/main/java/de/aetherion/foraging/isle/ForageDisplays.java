@@ -78,8 +78,4 @@ public final class ForageDisplays {
             }
         }
     }
-
-    public static int liveCount() {
-        return LIVE.size();
-    }
 }

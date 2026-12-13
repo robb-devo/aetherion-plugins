@@ -281,8 +281,4 @@ public final class PetalField extends BaseFx {
         v.z = MathUtil.clamp(v.z, minZ - 3, maxZ + 3);
         v.y = MathUtil.clamp(v.y, 0.1f, topY + 4);
     }
-
-    public void end() {
-        stopped = true;
-    }
 }

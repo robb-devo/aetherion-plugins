@@ -32,10 +32,6 @@ public final class TitanItems {
             this.lore = lore;
             this.glint = glint;
         }
-
-        public String display() {
-            return name;
-        }
     }
 
     private static NamespacedKey key;

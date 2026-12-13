@@ -538,16 +538,6 @@ public class HarvestListener implements Listener {
         ));
     }
 
-    public void payWood(Player player, Material material) {
-        if (player == null || material == null) {
-            return;
-        }
-        Material drop = asLogDrop(material);
-        double fortune = Math.max(0, equipmentStats.getStat(player, ItemCapability.FORTUNE));
-        giveFortuned(player, new ItemStack(drop, 1), fortune);
-        grantForagingAxe(player);
-    }
-
     /** Exposed for tree-fell wood caps in AetherionForaging. */
     public double fortuneOf(Player player) {
         if (player == null) {
@@ -563,21 +553,6 @@ public class HarvestListener implements Listener {
         ItemStack tool = player.getInventory().getItemInMainHand();
         if (de.aetherion.items.item.ForagingAxeProgress.isAxe(tool)) {
             de.aetherion.items.item.ForagingAxeProgress.grant(player, tool, itemManager, 4);
-        }
-    }
-
-    /** Bark-all-sides wood/hyphae → matching log/stem (one stack in inventory). */
-    private static Material asLogDrop(Material material) {
-        String name = material.name().replace("STRIPPED_", "");
-        if (name.endsWith("_WOOD")) {
-            name = name.substring(0, name.length() - "_WOOD".length()) + "_LOG";
-        } else if (name.endsWith("_HYPHAE")) {
-            name = name.substring(0, name.length() - "_HYPHAE".length()) + "_STEM";
-        }
-        try {
-            return Material.valueOf(name);
-        } catch (IllegalArgumentException ignored) {
-            return material;
         }
     }
 

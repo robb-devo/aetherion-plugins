@@ -292,19 +292,6 @@ public final class HubService {
         return created;
     }
 
-    public HubSpawn defaultSpawn() {
-        HubSpawn harbour = spawn("harbour");
-        if (harbour != null && harbour.unlockedByDefault()) {
-            return harbour;
-        }
-        for (HubSpawn spawn : spawns.values()) {
-            if (spawn.unlockedByDefault()) {
-                return spawn;
-            }
-        }
-        return spawns.values().stream().findFirst().orElse(null);
-    }
-
     public PlayerHubData data(UUID uuid) {
         PlayerHubData data = storage.load(uuid);
         boolean changed = false;
@@ -572,10 +559,6 @@ public final class HubService {
         }
         data.setHintShown(true);
         storage.save(data);
-    }
-
-    public boolean hintShown(UUID uuid) {
-        return data(uuid).hintShown();
     }
 
     public Location resolveLocation(HubSpawn spawn) {

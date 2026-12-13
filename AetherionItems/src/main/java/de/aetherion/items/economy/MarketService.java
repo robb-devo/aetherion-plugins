@@ -254,12 +254,6 @@ public final class MarketService implements Listener {
         }
     }
 
-    public void closeOpenGuisForAll() {
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            closeOpenGuis(player);
-        }
-    }
-
     private void handleBrowse(Player player, BrowseHolder holder, int slot, ItemStack clicked) {
         if (slot == BACK_SLOT) {
             de.aetherion.items.util.ManagerNav.openManager(player, de.aetherion.core.api.JournalPage.Chapter.WORKSHOP);

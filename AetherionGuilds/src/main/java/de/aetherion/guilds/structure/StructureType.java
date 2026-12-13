@@ -162,10 +162,6 @@ public enum StructureType {
         return role;
     }
 
-    public long coins() {
-        return coins;
-    }
-
     /** Aetherion item consumed on build (Quarry Mill / Quarry Forge), or null. */
     public String itemId() {
         return itemId;

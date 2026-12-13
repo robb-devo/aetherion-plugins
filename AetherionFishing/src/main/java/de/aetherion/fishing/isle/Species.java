@@ -257,11 +257,6 @@ public enum Species {
         return homes.keySet();
     }
 
-    /** Where it lives, for Log hints ("Reedwater · Westwater"). */
-    public String haunts(Waters waters) {
-        return haunts(waters, false);
-    }
-
     public String haunts(Waters waters, boolean german) {
         StringBuilder out = new StringBuilder();
         for (String key : homes.keySet()) {
@@ -279,11 +274,6 @@ public enum Species {
             out.append(name);
         }
         return out.toString();
-    }
-
-    /** Condition hint for the Log ("night", "rain", …) or {@code null}. */
-    public String timeHint() {
-        return timeHint(false);
     }
 
     public String timeHint(boolean german) {

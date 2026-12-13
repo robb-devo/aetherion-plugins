@@ -27,16 +27,7 @@ public final class EconomyCurve {
     public static final int RAW_PER_COMPRESSED = STACK_RAW;
     public static final int COMPRESSED_PER_COMPACTED = STACK_RAW;
 
-    public static final double MARGIN_T1 = 1.20d;
-    public static final double MARGIN_T2 = 1.30d;
-    public static final double MARGIN_T3 = 1.45d;
-    public static final double MARGIN_T4 = 1.65d;
-    public static final double MARGIN_T5 = 1.90d;
-    public static final double MARGIN_CHARM_T1 = 1.25d;
-    public static final double MARGIN_CHARM_T2 = 1.45d;
-    public static final double MARGIN_CHARM_T3 = 1.70d;
     public static final double MARGIN_BOOSTER = 1.35d;
-    public static final double MARGIN_MATERIAL = 1.55d;
 
     public static final long DEFAULT_QUARRY = 450L;
     public static final long QUARRY_SHARD = 180L;
@@ -59,30 +50,5 @@ public final class EconomyCurve {
 
     public static long refined(long compactedValue) {
         return Math.max(compactedValue + 1L, Math.round(compactedValue * REFINE_MULT));
-    }
-
-    public static long craft(long ingredientSum, double margin) {
-        if (ingredientSum <= 0L) {
-            return 1L;
-        }
-        return Math.max(1L, Math.round(ingredientSum * margin));
-    }
-
-    public static double skillMargin(int tier) {
-        return switch (Math.max(1, Math.min(5, tier))) {
-            case 1 -> MARGIN_T1;
-            case 2 -> MARGIN_T2;
-            case 3 -> MARGIN_T3;
-            case 4 -> MARGIN_T4;
-            default -> MARGIN_T5;
-        };
-    }
-
-    public static double charmMargin(int tier) {
-        return switch (Math.max(1, Math.min(3, tier))) {
-            case 1 -> MARGIN_CHARM_T1;
-            case 2 -> MARGIN_CHARM_T2;
-            default -> MARGIN_CHARM_T3;
-        };
     }
 }

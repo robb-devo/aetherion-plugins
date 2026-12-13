@@ -1543,10 +1543,6 @@ public final class JournalMenu {
             this.chapter = chapter;
         }
 
-        public Chapter chapter() {
-            return chapter;
-        }
-
         @Override
         public Inventory getInventory() {
             return null;

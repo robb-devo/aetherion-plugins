@@ -44,10 +44,6 @@ public final class BetaWipe {
         return layout;
     }
 
-    public File flagFile() {
-        return flag;
-    }
-
     public void markPending() {
         plugin.getLogger().warning("Wipe layout: " + layout.describe());
         writeFlag(flag);

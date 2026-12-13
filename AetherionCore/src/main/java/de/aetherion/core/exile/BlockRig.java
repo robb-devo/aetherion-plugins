@@ -13,7 +13,6 @@ import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.util.Transformation;
@@ -98,26 +97,8 @@ public final class BlockRig {
         }
     }
 
-    public ItemDisplay root() {
-        return root;
-    }
-
     public Location location() {
         return root.getLocation();
-    }
-
-    public boolean valid() {
-        return root.isValid();
-    }
-
-    /**
-     * Copies every block in the inclusive box that {@code keep} accepts. Translations are block corner minus
-     * the root position, so the copy lines up with the original while the root sits where it was spawned.
-     *
-     * @param standIn true: hide these real blocks for the viewers while the rig exists
-     */
-    public int copy(World world, int x1, int y1, int z1, int x2, int y2, int z2, Predicate<BlockData> keep, boolean standIn) {
-        return copy(world, x1, y1, z1, x2, y2, z2, keep, standIn, root.getLocation());
     }
 
     /** As {@link #copy}, with translations measured from {@code origin} (where the rig will line up). */
@@ -152,17 +133,6 @@ public final class BlockRig {
         BlockDisplay d = root.getWorld().spawn(root.getLocation(), BlockDisplay.class, b -> {
             mark(b, key);
             b.setBlock(data);
-            b.setViewRange(4.0f);
-            b.setTransformation(new Transformation(new Vector3f(translation), new Quaternionf(rotation), new Vector3f(scale), new Quaternionf()));
-        });
-        attach(d, translation, scale, rotation);
-        return d;
-    }
-
-    public ItemDisplay addItem(ItemStack item, Vector3f translation, Vector3f scale, Quaternionf rotation) {
-        ItemDisplay d = root.getWorld().spawn(root.getLocation(), ItemDisplay.class, b -> {
-            mark(b, key);
-            b.setItemStack(item);
             b.setViewRange(4.0f);
             b.setTransformation(new Transformation(new Vector3f(translation), new Quaternionf(rotation), new Vector3f(scale), new Quaternionf()));
         });
@@ -259,10 +229,6 @@ public final class BlockRig {
         for (Location at : stand) {
             viewer.sendBlockChange(at, at.getBlock().getBlockData());
         }
-    }
-
-    public List<Display> parts() {
-        return parts;
     }
 
     public void remove() {

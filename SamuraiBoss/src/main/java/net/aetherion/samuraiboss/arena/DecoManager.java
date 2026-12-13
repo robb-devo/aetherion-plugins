@@ -78,10 +78,6 @@ public final class DecoManager {
         else if (enabled && arena.built) ensure();
     }
 
-    public boolean isAwake() {
-        return awake;
-    }
-
     public boolean isPlayersNear() {
         return playersNear;
     }
@@ -189,14 +185,6 @@ public final class DecoManager {
             }
         }
         return out;
-    }
-
-    public void hide(El el) {
-        for (Piece p : take(el)) if (p.display() != null && p.display().isValid()) p.display().remove();
-    }
-
-    public boolean isHidden(El el) {
-        return hidden.contains(el);
     }
 
     /** Alles wieder sichtbar (nach dem Wiederaufbau). */

@@ -16,7 +16,6 @@ import de.aetherion.items.model.Rarity;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -88,15 +87,6 @@ public final class PetBodies {
             return Skeleton.HAUNT;
         }
         return Skeleton.TROT;
-    }
-
-    /** Readable catalog map (id -> skeleton) in registry order. */
-    public static Map<String, Skeleton> map(Iterable<PetDefinition> definitions) {
-        Map<String, Skeleton> out = new LinkedHashMap<>();
-        for (PetDefinition d : definitions) {
-            out.put(d.getId(), skeletonOf(d));
-        }
-        return out;
     }
 
     /**

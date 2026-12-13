@@ -124,10 +124,6 @@ public final class AccessoryItems {
             this.n3 = n3;
         }
 
-        public String baseId() {
-            return baseId;
-        }
-
         public AetherSkill.Category category() {
             return category;
         }
@@ -507,14 +503,6 @@ public final class AccessoryItems {
             case 3 -> Rarity.EPIC;
             case 2 -> Rarity.RARE;
             default -> Rarity.UNCOMMON;
-        };
-    }
-
-    private static double stat(int tier, double a, double b, double c) {
-        return switch (tier) {
-            case 3 -> c;
-            case 2 -> b;
-            default -> a;
         };
     }
 }

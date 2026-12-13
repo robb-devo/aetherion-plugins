@@ -15,8 +15,6 @@ public final class HubModels {
     public static final int DUCKLING = 8105;
     public static final int CRYSTAL = 8106;
     public static final int SIGN_POST = 8107;
-    public static final int RUNE_RING = 8108;
-    public static final int SCROLL_PAPER_DARK = 8109;
     public static final int OWL_BODY = 8110;
     public static final int OWL_HEAD = 8111;
     public static final int OWL_HEAD_BLINK = 8112;

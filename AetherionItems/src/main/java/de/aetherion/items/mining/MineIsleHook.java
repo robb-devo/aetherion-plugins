@@ -56,20 +56,6 @@ public final class MineIsleHook {
         }
     }
 
-    /** Inside the Mining Eldervale footprint. */
-    public static boolean onIsle(Player player) {
-        MiningAccess mining = mining();
-        if (mining == null || player == null) {
-            return false;
-        }
-        try {
-            return mining.onMineIsle(player.getLocation());
-        } catch (LinkageError error) {
-            off(error);
-            return false;
-        }
-    }
-
     /** Ore-only Fortune from the Mining loops. 0 for anything that is not an ore / mineral block. */
     public static double oreFortune(Player player, Material ore, Location at) {
         MiningAccess mining = mining();

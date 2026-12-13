@@ -86,19 +86,6 @@ public final class FxManager {
         if (active.remove(f) || pending.remove(f)) safeStop(f);
     }
 
-    /** Beendet alle Effekte eines Typs. */
-    public void killAll(Class<? extends Fx> type) {
-        for (Fx f : new ArrayList<>(active)) if (type.isInstance(f)) kill(f);
-        for (Fx f : new ArrayList<>(pending)) if (type.isInstance(f)) kill(f);
-    }
-
-    public <T extends Fx> List<T> find(Class<T> type) {
-        List<T> out = new ArrayList<>();
-        for (Fx f : active) if (type.isInstance(f)) out.add(type.cast(f));
-        for (Fx f : pending) if (type.isInstance(f)) out.add(type.cast(f));
-        return out;
-    }
-
     public int size() {
         return active.size() + pending.size();
     }

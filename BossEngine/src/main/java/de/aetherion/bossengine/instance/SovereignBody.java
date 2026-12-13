@@ -298,8 +298,4 @@ final class SovereignBody {
     Location wingTip(boolean left) {
         return left ? fx.at(rig.point(tipL, 3.0f, 0f, -1.0f)) : fx.at(rig.point(tipR, -3.0f, 0f, -1.0f));
     }
-
-    Location crown() {
-        return fx.at(rig.point(head, 0f, 0.9f, 0.3f));
-    }
 }

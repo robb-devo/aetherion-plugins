@@ -76,11 +76,6 @@ public enum DialogueAction {
         return description;
     }
 
-    /** Kept for older call sites — same as {@link #title()}. */
-    public String label() {
-        return title;
-    }
-
     public boolean isQuest() {
         return kind == Kind.QUEST;
     }

@@ -152,10 +152,6 @@ public final class WardenFx {
             return point.clone().add(hilt.clone().multiply(GRIP * size));
         }
 
-        public Location pommel() {
-            return point.clone().add(hilt.clone().multiply(LENGTH * size));
-        }
-
         public boolean alive() {
             return Stage.alive(display);
         }
@@ -380,35 +376,6 @@ public final class WardenFx {
             Quaternionf q = side(i);
             Vector3f at = q.transform(new Vector3f(0, 0, OUT)).add(0, lift, 0);
             return Stage.prop("warden/slab", at, new Quaternionf(q).rotateX(tilt), SIZE);
-        }
-
-        /** The slabs come up out of the ground round him, one side after the other. */
-        public void raise(int ticks) {
-            for (int i = 0; i < 4; i++) {
-                int side = i;
-                stage.play(t -> {
-                    if (t == 1 + side * 3) {
-                        Stage.push(slabs[side], frame(side, 0f, 0f), ticks);
-                        Stage.sound(floor, Sound.BLOCK_PISTON_EXTEND, 1.6f, 0.5f);
-                        Stage.sound(floor, Sound.BLOCK_GRINDSTONE_USE, 1.2f, 0.4f);
-                    }
-                    if (t == 1 + side * 3 + ticks) {
-                        Location foot = footOf(side);
-                        Vfx.chips(foot, Stage.floor(floor), 14, 0.4);
-                        Fx.shock(foot, IRON, 0.5, 4.0, 8);
-                        Stage.sound(foot, Sound.BLOCK_ANVIL_LAND, 1.2f, 0.5f);
-                        return true;
-                    }
-                    return false;
-                });
-            }
-        }
-
-        /** Stands at once (an entrance that starts with the shrine already shut). */
-        public void stand() {
-            for (int i = 0; i < 4; i++) {
-                Stage.push(slabs[i], frame(i, 0f, 0f), 0);
-            }
         }
 
         private Location footOf(int i) {
@@ -1083,17 +1050,6 @@ public final class WardenFx {
                 fill.end();
             }
         }
-    }
-
-    /** Free ticks for whoever needs a moment on this stage (a one-off beat of the director). */
-    public void later(int ticks, Runnable run) {
-        stage.play(t -> {
-            if (t < ticks) {
-                return false;
-            }
-            run.run();
-            return true;
-        });
     }
 
     /** A burst of gate iron: shards of his helm, or of what he was. */

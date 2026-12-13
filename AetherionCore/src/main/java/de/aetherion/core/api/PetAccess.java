@@ -38,11 +38,6 @@ public interface PetAccess {
 
     ItemStack petExpTreat(int tier);
 
-    /** The Pet Biscuit, baked from four ears of wheat (Hob's lesson has it crafted once). */
-    default ItemStack petBiscuit() {
-        return petExpTreat(1);
-    }
-
     /** Recipe id of the Pet Biscuit in the Recipe Book. */
     default String petBiscuitRecipe() {
         return "pet_biscuit";

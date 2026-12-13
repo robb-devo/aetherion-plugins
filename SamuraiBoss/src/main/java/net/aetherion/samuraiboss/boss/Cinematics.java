@@ -22,7 +22,6 @@ import net.aetherion.samuraiboss.util.MathUtil;
 import net.aetherion.samuraiboss.util.Rand;
 import net.aetherion.samuraiboss.util.Sequence;
 import net.kyori.adventure.bossbar.BossBar;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.WeatherType;
 import org.bukkit.entity.LivingEntity;
@@ -536,10 +535,5 @@ final class Cinematics {
                     if (f.moon != null) f.moon.fadeOut();
                 })
                 .at(100, () -> f.startRebuild(true));
-    }
-
-    @SuppressWarnings("unused")
-    private static Component empty() {
-        return Component.empty();
     }
 }

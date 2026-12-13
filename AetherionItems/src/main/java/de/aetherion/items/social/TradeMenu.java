@@ -377,10 +377,6 @@ public final class TradeMenu {
             this.viewerId = viewerId;
         }
 
-        public UUID viewerId() {
-            return viewerId;
-        }
-
         @Override
         public Inventory getInventory() {
             return null;

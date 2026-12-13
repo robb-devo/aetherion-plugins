@@ -53,11 +53,6 @@ public final class PoseSpec {
         return this;
     }
 
-    public PoseSpec s(String bone, float s) {
-        scale.put(bone, s);
-        return this;
-    }
-
     /** Spiegelt rechts <-> links (für symmetrische Bewegungen). */
     public PoseSpec mirrored() {
         PoseSpec p = new PoseSpec();

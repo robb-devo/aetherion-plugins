@@ -151,40 +151,6 @@ public final class ModelInstance {
         anchor = null;
     }
 
-    public boolean isRemoved() {
-        return removed;
-    }
-
-    /** Prüft, ob Anker/Teile noch existieren (z. B. nach Chunk-Entladung) und baut sie notfalls neu auf. */
-    public void ensureValid() {
-        if (removed || location == null) return;
-        boolean ok = anchor != null && anchor.isValid();
-        if (ok) {
-            for (Part p : parts) {
-                if (p.entity == null || !p.entity.isValid()) {
-                    ok = false;
-                    break;
-                }
-            }
-        }
-        if (ok) return;
-        Location l = location.clone();
-        for (Part p : parts) if (p.entity != null && p.entity.isValid()) p.entity.remove();
-        if (anchor != null && anchor.isValid()) anchor.remove();
-        List<Part> old = new ArrayList<>(parts);
-        parts.clear();
-        anchor = DisplayFactory.anchor(l, "anchor", arenaId, 2);
-        for (Part o : old) {
-            Part p = new Part(o.def);
-            p.detached = o.detached;
-            p.entity = spawnPart(o.def);
-            if (p.entity == null) continue;
-            anchor.addPassenger(p.entity);
-            parts.add(p);
-        }
-        dirtyAll = true;
-    }
-
     // ------------------------------------------------------------------ Platzierung
 
     public Location location() {
@@ -207,19 +173,11 @@ public final class ModelInstance {
         if (anchor != null) anchor.setTeleportDuration(MathUtil.clamp(ticks, 0, 59));
     }
 
-    public float yaw() {
-        return yaw;
-    }
-
     public void setYaw(float mcYaw) {
         if (Math.abs(MathUtil.wrapDeg(mcYaw - yaw)) > 1e-3f) {
             this.yaw = MathUtil.wrapDeg(mcYaw);
             dirtyAll = true;
         }
-    }
-
-    public float scale() {
-        return scale;
     }
 
     public void setScale(float s) {
@@ -244,10 +202,6 @@ public final class ModelInstance {
 
     // ------------------------------------------------------------------ Aussehen
 
-    public Skin skin() {
-        return skin;
-    }
-
     /** Wechselt den Skin: Materialien, Sichtbarkeit, Leuchten. */
     public void setSkin(Skin newSkin) {
         this.skin = newSkin;
@@ -268,10 +222,6 @@ public final class ModelInstance {
     public void setTagHidden(String tag, boolean hidden) {
         boolean changed = hidden ? runtimeHidden.add(tag) : runtimeHidden.remove(tag);
         if (changed) dirtyAll = true;
-    }
-
-    public boolean isTagHidden(String tag) {
-        return runtimeHidden.contains(tag);
     }
 
     /** Licht der Umgebung (wird regelmäßig vom Boss gesetzt). */
@@ -302,10 +252,6 @@ public final class ModelInstance {
             allHidden = hidden;
             dirtyAll = true;
         }
-    }
-
-    public boolean isAllHidden() {
-        return allHidden;
     }
 
     private boolean isHidden(Part p) {
@@ -387,23 +333,11 @@ public final class ModelInstance {
 
     // ------------------------------------------------------------------ Abfragen
 
-    /** Weltlage eines Knochens (relativ zum Anker) nach dem letzten update(). */
-    public Xf boneXf(String bone) {
-        return boneWorld[def.bone(bone)].copy();
-    }
-
     /** Absolute Weltposition eines Punktes im lokalen Raum eines Knochens (Pixel). */
     public Location bonePoint(String bone, float px, float py, float pz) {
         Vector3f v = new Vector3f(px, py, pz).mul(ModelBuilder.PX);
         boneWorld[def.bone(bone)].apply(v, v);
         return location.clone().add(v.x, v.y, v.z);
-    }
-
-    /** Richtung einer lokalen Achse eines Knochens in Weltkoordinaten (normalisiert). */
-    public Vector3f boneDir(String bone, float dx, float dy, float dz) {
-        Vector3f v = new Vector3f(dx, dy, dz);
-        boneWorld[def.bone(bone)].q.transform(v);
-        return v.normalize();
     }
 
     /** Aktueller Weltzustand aller sichtbaren Teile, gefiltert. */
@@ -454,17 +388,5 @@ public final class ModelInstance {
         List<String> ids = new ArrayList<>();
         for (Part p : parts) if (p.def.hasTag(tag)) ids.add(p.def.id);
         return ids;
-    }
-
-    public int partCount() {
-        return parts.size();
-    }
-
-    /** Alle Entities (Anker + Teile) – z. B. für Sichtbarkeits-Tricks. */
-    public List<Display> entities() {
-        List<Display> l = new ArrayList<>();
-        if (anchor != null) l.add(anchor);
-        for (Part p : parts) if (p.entity != null) l.add(p.entity);
-        return l;
     }
 }

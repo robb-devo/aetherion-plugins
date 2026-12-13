@@ -21,7 +21,6 @@ import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -567,10 +566,6 @@ public final class OriginCuriosities implements Listener {
     /** A spot to stand for a curiosity: step/listen = its spot; look/touch = its configured {@code at} (a viewing spot). */
     double[] standFor(Curio c) {
         return c.at();
-    }
-
-    Collection<String> ids() {
-        return curios.keySet();
     }
 
     void forget(UUID id) {

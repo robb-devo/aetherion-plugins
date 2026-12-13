@@ -94,11 +94,6 @@ public final class T2Mechanics {
         }
     }
 
-    public static boolean inverted(Player player) {
-        clearInvert(player);
-        return false;
-    }
-
     public static void clearInvert(Player player) {
         if (player == null) {
             return;
@@ -746,10 +741,6 @@ public final class T2Mechanics {
         } finally {
             METEOR_BOOM.remove();
         }
-    }
-
-    public static void meteorRain(BossInstance instance, int amount, double damage, double scatter) {
-        meteorRain(instance, amount, damage, scatter, "BURST");
     }
 
     public static void meteorRain(BossInstance instance, int amount, double damage, double scatter, String style) {

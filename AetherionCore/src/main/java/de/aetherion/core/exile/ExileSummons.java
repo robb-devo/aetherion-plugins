@@ -61,11 +61,6 @@ public final class ExileSummons implements Listener {
         PAID.put(template.toLowerCase(Locale.ROOT), new Paid(payer.getUniqueId(), key, System.currentTimeMillis()));
     }
 
-    /** Who paid for this boss, or null (nothing recorded, a story wake). */
-    public static Paid payment(String template) {
-        return template == null ? null : PAID.get(template.toLowerCase(Locale.ROOT));
-    }
-
     /** The boss was beaten: the key is spent for good. */
     public static void fell(String template) {
         if (template != null) {

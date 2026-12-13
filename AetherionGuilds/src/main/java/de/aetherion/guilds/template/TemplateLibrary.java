@@ -137,16 +137,6 @@ public final class TemplateLibrary {
         cache.clear();
     }
 
-    public int loadedCount() {
-        int count = 0;
-        for (Optional<Template> template : cache.values()) {
-            if (template.isPresent()) {
-                count++;
-            }
-        }
-        return count;
-    }
-
     private Optional<Template> load(String id) {
         File file = new File(folder, id + ".schem");
         if (file.isFile()) {
