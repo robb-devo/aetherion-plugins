@@ -214,6 +214,20 @@ COPY = (
     'assets/minecraft/models/item/combat_sword_3.json',
     'assets/minecraft/models/item/combat_sword_4.json',
     'assets/minecraft/models/item/combat_sword_5.json',
+    # the six axes of the same line
+    'assets/minecraft/models/item/simple_axe.json',
+    'assets/minecraft/models/item/foraging_axe.json',
+    'assets/minecraft/models/item/foraging_axe_2.json',
+    'assets/minecraft/models/item/foraging_axe_3.json',
+    'assets/minecraft/models/item/foraging_axe_4.json',
+    'assets/minecraft/models/item/foraging_axe_5.json',
+    # the five fishing rods: the names the live fishing_rod file maps CustomModelData 2905..2925 to (2601, the
+    # Wooden Rod wand, shows t1 as well). The grappling hook (9007) keeps its own model.
+    'assets/minecraft/models/item/fishing_rod_t1.json',
+    'assets/minecraft/models/item/fishing_rod_t2.json',
+    'assets/minecraft/models/item/fishing_rod_t3.json',
+    'assets/minecraft/models/item/fishing_rod_t4.json',
+    'assets/minecraft/models/item/fishing_rod_t5.json',
 )
 # The skill pages (gen_skill_tree_art.py, 2026-12-11): the art font and its atlases, and the vanilla text moved to
 # the pages' rows (skt_<y>.json, one per row height the generator uses).
