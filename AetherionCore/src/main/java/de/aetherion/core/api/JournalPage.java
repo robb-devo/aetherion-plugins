@@ -356,6 +356,8 @@ public final class JournalPage {
      */
     private static final int HOME_LABEL_END = -25;
     private static final int HOME_LABEL_MAX = 60;
+    /** Where a bookmark's slot (column 0) stops answering the mouse and column 1's starts. */
+    private static final int HOME_SLOT_EDGE = 25;
     private static final int HOME_LABEL_ACTIVE = 0xF2CF6B;
     private static final int HOME_LABEL_OPEN = 0xFFF4DC;
     private static final int HOME_LABEL_NEXT = 0x9F9684;
@@ -469,6 +471,40 @@ public final class JournalPage {
                 java.util.Collections.unmodifiableMap(looks), java.util.Collections.unmodifiableMap(named), strong >= 1 && strong <= 9 ? strong : -1, called,
                 upper == null ? "" : upper, lower == null ? "" : lower, List.copyOf(written))
                 .draw(PageMotion.Brush.still(), null);
+    }
+
+    /**
+     * The bookmarks' hot spots for the Lullvane client ({@link ClientHotspots}): each bookmark answers the mouse over
+     * its whole length and its name left of it, and its silk glows under the mouse. The open chapter's bookmark gets
+     * none (a click there does nothing). Mirrors {@link Home#content} and gen_journal_art.py home_tab.
+     */
+    public static List<ClientHotspots.Spot> homeSpots(Map<Chapter, Look> tabs, Map<Chapter, String> names) {
+        List<ClientHotspots.Spot> spots = new java.util.ArrayList<>();
+        if (tabs == null) {
+            return spots;
+        }
+        for (Map.Entry<Chapter, Look> tab : tabs.entrySet()) {
+            Chapter chapter = tab.getKey();
+            Look look = tab.getValue();
+            int place = chapter == null || look == null || look == Look.ACTIVE ? -1 : place(chapter);
+            if (place < 0) {
+                continue;
+            }
+            int top = homeTop(place == 6 ? 9 : place);
+            int left = HOME_TAB_X;
+            String name = names == null ? null : names.get(chapter);
+            if (name != null && !name.isBlank()) {
+                int width = TextWidth.legacy(fit(name, HOME_LABEL_MAX));
+                if (width != TextWidth.UNKNOWN) {
+                    left = Math.min(left, HOME_LABEL_END - width - 2);
+                }
+            }
+            // the silk: its tail's tip (look 0/2 at -17, 3 at -10) to its end under the page (21); rows 2..15 of the glyph
+            int tail = look == Look.NEXT ? -10 : -17;
+            spots.add(new ClientHotspots.Spot(tabSlot(chapter), left, top - 1, HOME_SLOT_EDGE - left, 18,
+                    tail, top + 1, 21 - tail + 1, 14));
+        }
+        return spots;
     }
 
     /** The home page as data ({@link PageMeta}): what {@link #home} draws. */
