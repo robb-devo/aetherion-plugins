@@ -1,7 +1,8 @@
 # Code-Audit 2026-12-12: Aufräumen in sieben Teilen und was offen bleibt
 
-Stand: 13.12.2026, nach den Aufräum-PRs #425, #428, #429, #430, #433, #435 und dem R3-PR (Branch
-`claude/remove-jawcamp`). Die Inventur lief über `main` @ `7d18b51` (12.12.); die Fundstellen in Abschnitt 4 und 5
+Stand: 13.12.2026, nach den Aufräum-PRs #425, #428, #429, #430, #433, #435 und #436. Live seit 13.12. 04:52 (Runde
+`codeclean`): alle Aufräum-PRs bis #435. #436 kommt mit der nächsten Runde.
+Die Inventur lief über `main` @ `7d18b51` (12.12.); die Fundstellen in Abschnitt 4 und 5
 sind am Code von `3b1391f` nachgelesen, nur zwei Handoff-Dokus und ein Journal-Fix später. Dieses Dokument ersetzt
 `docs/CODE_AUDIT_2026-11-10.md` als Einstieg. Das alte bleibt als Verlauf liegen; was aus seinen Punkten wurde, steht
 in Abschnitt 7.
@@ -26,16 +27,18 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
   nie laufen kann (700 Zeilen), #430 legt doppelte Helfer in je einem Plugin zusammen (netto −271 Zeilen). #433
   nimmt fünf kleine Reste ohne Leser heraus (R7, R24, R26, R29, R30; −249 Zeilen).
 - **Raus nach Robbs Wahl.** #435 entfernt die zehn Exile-Einmalwerkzeuge mit ihren Staff-Befehlen und den Schnitt
-  beim Start von mmo-c (R1; −2.603 Zeilen). Spieler merken nichts. Der R3-PR nimmt Jawcamp/Titan und die Amethyst
+  beim Start von mmo-c (R1; −2.603 Zeilen). Spieler merken nichts. #436 nimmt Jawcamp/Titan und die Amethyst
   Mine heraus, samt den Booster-Texten, die dorthin zeigen (R3; Mining `titan/`, `veins/`, `isle/AmethystMine`,
   8.199 Zeilen). mmo-m beherbergt nichts mehr und schickt jeden Ankömmling auf die Hauptwelt weiter.
 - **Bewiesen.** #425: alle 17 Jars aus `main` und Branch sind in jeder Klasse und Ressource gleich. #428: ProGuard
   über das ganze Netz, jede Reflexions- und Textstelle extra geprüft, Handler und Befehle vorher wie nachher.
   #429/#430: jede Bedingung und jede Kopie einzeln nachgewiesen. #433: Jars Eintrag für Eintrag verglichen, die
-  geänderten Klassen per `javap`; #435 und der R3-PR genauso. Alle Tests grün (271 seit #432), jede PR mit grüner CI.
-- **Robb entscheidet (Abschnitt 4).** The Hush, Alt-Daten-Wege vor dem Beta-Wipe, 61 offene PRs und 532 Branches.
-- **Live-Runde (Abschnitt 3).** Alle Jars aus demselben `main` auf jeden Server, der sie lädt, sofort neu starten.
-  Genau die 99 erwarteten MISSING-Zeilen. `font/advances-1.21.1.bin` im Core-Jar muss 65.536 Bytes haben.
+  geänderten Klassen per `javap`; #435 und #436 genauso. Alle Tests grün (271 seit #432), jede PR mit grüner CI.
+- **Robb entscheidet (Abschnitt 4).** Alt-Daten-Wege vor dem Beta-Wipe, 61 offene PRs und 532 Branches. The Hush ist
+  nach Robbs Wahl nur ausgeschaltet (live seit 13.12.), der Code bleibt.
+- **Live (Abschnitt 3).** Runde `codeclean` am 13.12., 04:43 bis 04:52: alle 17 Jars aus `3f21e74` auf allen sieben
+  Servern, nur erwartete oder erklärte MISSING-Zeilen, kein Link-Fehler beim Start. Die nächste Runde bringt #436: wieder
+  alle Jars aus demselben `main`, genau die 58 MISSING-Zeilen, alle im Mining-Jar.
 - **Performance, ohne Profil.** Item-Kopien pro Spieler und Tick, Boss-Scans jede Sekunde, gemeinsame Spielerdateien
   bei jedem Logout. Erst Spark, dann umbauen.
 
@@ -172,7 +175,7 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
   `ExileCommand`. Build mit 271 Tests grün.
 - Zusätzliche MISSING-Zeilen: 18, alle in Core (Tabelle in Abschnitt 3).
 
-### 2.7 R3-PR, Teil 7: Jawcamp/Titan und die Amethyst Mine (R3, nach Robbs Wahl)
+### 2.7 #436, Teil 7: Jawcamp/Titan und die Amethyst Mine (R3, nach Robbs Wahl)
 
 Robbs Wahl (Karte): "Jawcamp/Titan and the Amethyst Mine go, incl. the Booster texts that point to them". Sonst ändert
 sich nichts im Spiel: die Mining-Insel, die Lullveins, Crystal Finds und Heartstones (Undercroft), die Aufträge auf
@@ -217,32 +220,34 @@ der Insel, die Meisterschaft und die Booster-Mechanik spielen wie vorher.
   `swallowed_isles` (lädt Multiverse sie noch, dort austragen). Titan-Runen und Titan-Items wirken nicht mehr; der
   Beta-Wipe nimmt sie mit.
 
-## 3. Was die nächste Live-Runde braucht
+## 3. Live-Runden
 
-Kein Spielverhalten ändert sich, außer durch R3 (Robbs Wahl, Abschnitt 2.7). #428 und der R3-PR nehmen aber
-Methoden aus der Core-API und aus den Plugins. Ein altes Jar
-neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb:
+**Runde `codeclean`, live seit 13.12.2026 04:52.** #425, #428, #429, #430, #433 und #435 aus `main` @ `3f21e74`:
+alle 17 Jars auf jeden Server, der sie lädt (Gnomon aus demselben `main`), alle sieben sofort neu gestartet. Vorher
+je Jar der Abgleich mit dem Live-Jar: jede MISSING-Zeile war eine der 41 aus #428 bis #435 (Tabelle unten), schon
+früher aus `main` entfernt (die Live-Jars waren älter) oder eine nummerierte innere Klasse. Die Schrift-Tabelle im Core-Jar hatte 65.536 Bytes.
+Beim Start kein `NoSuchMethodError`, `NoClassDefFoundError` oder `AbstractMethodError`, nur die bekannte
+Essentials-Zeile.
 
-1. **Einmal bauen.** #425, #428, #429, #430, #433, #435 und der R3-PR sind gemergt, jeder mit grüner CI. Danach
-   einmal bauen, aus dem sauberen Deploy-Klon von `main` (CLAUDE.md): `mvn -B install` und
+**Nächste Runde: #436 (gemergt, nicht live).** Kein Spielverhalten ändert sich außer durch R3 (Robbs Wahl,
+Abschnitt 2.7). #436 nimmt aber Methoden aus der Core-API (`MiningAccess`, `ItemFactoryAccess`). Ein altes Jar neben
+einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb:
+
+1. **Einmal bauen**, aus dem sauberen Deploy-Klon von `main` (CLAUDE.md): `mvn -B install` und
    `mvn -B -f SamuraiBoss/pom.xml package`. AetherionProxy ändert sich nicht; bei AetherionHelm nur die Befehlsliste
    der Web-App (`commands.json`).
-2. **Schrift-Tabelle.** Wurde der Deploy-Klon vor #425 ausgecheckt: `font/advances-1.21.1.bin` unter
-   `AetherionCore/src/main/resources/` löschen und mit `git checkout -- <Pfad>` neu holen.
-   `unzip -l <gebautes Core-Jar> font/advances-1.21.1.bin` muss 65.536 Bytes zeigen. Dasselbe einmal lesend am
-   heutigen Live-Core-Jar: weicht es ab, waren die Textbreiten live bisher UNKNOWN.
-3. **Jedes Jar auf jeden Server, der es lädt** (Tabelle unten), genau ein Jar pro Plugin und Server.
-4. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 99
-   MISSING-Zeilen unten (17 aus #428, 1 aus #429, 4 aus #430, 1 aus #433, 18 aus #435, 58 aus dem R3-PR). Das Skript endet bei jedem MISSING mit Exit-Code 1, es
-   zählt also der Abgleich mit dieser Liste. Jede andere MISSING-Zeile stoppt die Runde. Die Liste gilt gegen Jars aus
-   dem `main` direkt vor dem Aufräumen; weicht ein Live-Jar davon ab, kommen dessen Unterschiede dazu und müssen erst
-   geklärt werden.
-5. **Sofort neu starten**, jeden betroffenen Server, mit einer kurzen Ansage im Spiel.
-6. **Danach die Logs** aller Server auf `NoSuchMethodError`, `NoClassDefFoundError` und `AbstractMethodError` prüfen.
+2. **Jedes Jar auf jeden Server, der es lädt** (Tabelle unten), genau ein Jar pro Plugin und Server. Neuen Code haben
+   nur Core, Items, Mining und Quests; die übrigen Jars gehen trotzdem mit, damit alles aus einem `main` stammt.
+3. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 58
+   MISSING-Zeilen aus #436, alle im Mining-Jar (Tabelle unten), in keinem anderen Jar eine. Gegen Jars aus `3f21e74`
+   nachgezählt: Mining 58, alle anderen 0; neu sind nur `MinesPassThrough`, `MinesPassThrough$1` und `RetiredNpcs`.
+   Das Skript endet bei jedem MISSING mit Exit-Code 1, es zählt also der Abgleich mit dieser Liste. Jede andere
+   MISSING-Zeile stoppt die Runde.
+4. **Sofort neu starten**, jeden betroffenen Server, mit einer kurzen Ansage im Spiel.
+5. **Danach die Logs** aller Server auf `NoSuchMethodError`, `NoClassDefFoundError` und `AbstractMethodError` prüfen.
    Auf mmo-m steht nach dem Start `Mine server: no place is hosted here; joiners go on to the main world.`
-7. **Gnomon:** mmo-r behält laut PROJECT_STATE sein eigenes Gnomon-Jar. Der Gnomon-Code im Repo ruft nichts
-   Entferntes auf (ProGuard hatte ihn als Nutzer drin). Für das ältere Live-Jar ist das nur vermutet. Robb wählt:
-   Gnomon aus demselben `main` mitliefern (keine Code-Arbeit) oder nach dem Neustart einmal starten und ins Log schauen.
+6. **Tote Reste** (Abschnitt 2.7, letzter Punkt): Config-Blöcke nur per Patch aus den Live-YAMLs nehmen, nie
+   überschreiben; stehen lassen schadet nicht.
 
 | Jar | Server (laut PROJECT_STATE; vor der Runde mit den Plugin-Ordnern abgleichen) |
 |---|---|
@@ -260,7 +265,8 @@ neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `Abstract
 | Tutorial | mmo-t (das Jar liegt auch auf mmo-r) |
 | StressBots | nirgends |
 
-Erwartete MISSING-Zeilen (99; Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`):
+MISSING-Zeilen (Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`). Runde `codeclean`: die 41 aus #428 bis
+#435, alle Zeilen außer Mining, geprüft und live. Nächste Runde: nur die 58 aus #436 in der Zeile Mining.
 
 | Jar | MISSING |
 |---|---|
@@ -269,7 +275,7 @@ Erwartete MISSING-Zeilen (99; Präfix `de.aetherion.`, bei SamuraiBoss `net.aeth
 | Foraging | `foraging.ForagerChopDemo$1` |
 | Guilds | `guilds.menu.BuildMenu$Away`, `guilds.menu.IslandMenu$Holder` |
 | Items | `items.listener.PortalGunPortals$Aim`, `items.recipe.BlueprintUnlockRequirement`, `items.skill.SkillProgression$1`, `items.skill.SkillProgression$Stage`; aus #429: `items.storage.LoadoutGUI`; aus #430: `items.farm.MillstoneCabinet$1`, `items.farm.MillstoneWindmill$1`; aus #433: `items.codex.CodexGui` |
-| Mining | aus dem R3-PR (58). Klassen (47): `mining.isle.AmethystMine`, `AmethystMine$Stage`, `AmethystMine$State`; in `mining.titan.`: `Heartforge`, `Heartforge$Holder`, `IsleBuilder`, `Jawcamp`, `MineGate`, `TitanCommand`, `TitanGenerator`, `TitanGenerator$1`, `TitanGenerator$2`, `TitanItems`, `TitanItems$Kind`, `TitanListener`, `TitanListener$1`, `TitanRelics`, `TitanRunes`, `TitanRunes$Rune`, `TitanRunes$Slot`, `TitanShape`, `TitanShape$Isle`, `TitanShape$Palette`, `TitanShape$Updraft`, `TitanShape$Zone`, `TitanWorld`; in `mining.veins.`: `AmethystPaste`, `MinesHost`, `VeinsChunkGenerator`, `VeinsChunkGenerator$1`, `VeinsChunkGenerator$Band`, `VeinsChunkGenerator$Shaft`, `VeinsChunkGenerator$VeinStyle`, `VeinsChunkGenerator$VeinsBiomes`, `VeinsCommand`, `VeinsDigSnapshot`, `VeinsDigSnapshot$Entry`, `VeinsDigZones`, `VeinsDigZones$1`, `VeinsDigZones$Style`, `VeinsGuard`, `VeinsHub`, `VeinsListener`, `VeinsListener$1`, `VeinsNpcs`, `VeinsWorld`, `VeinsWorld$1`. Befehle (4): `amethyst`, `deepmines`, `jawcamp`, `titan`. Config-Schlüssel (3): `amethyst-mine`, `titan`, `veins`. Ressourcen (4): `skins/cast/jaw_brann.png`, `skins/cast/jaw_grafter.png`, `skins/cast/jaw_keeper.png`, `skins/cast/veins_foreman.png` |
+| Mining | aus #436 (58). Klassen (47): `mining.isle.AmethystMine`, `AmethystMine$Stage`, `AmethystMine$State`; in `mining.titan.`: `Heartforge`, `Heartforge$Holder`, `IsleBuilder`, `Jawcamp`, `MineGate`, `TitanCommand`, `TitanGenerator`, `TitanGenerator$1`, `TitanGenerator$2`, `TitanItems`, `TitanItems$Kind`, `TitanListener`, `TitanListener$1`, `TitanRelics`, `TitanRunes`, `TitanRunes$Rune`, `TitanRunes$Slot`, `TitanShape`, `TitanShape$Isle`, `TitanShape$Palette`, `TitanShape$Updraft`, `TitanShape$Zone`, `TitanWorld`; in `mining.veins.`: `AmethystPaste`, `MinesHost`, `VeinsChunkGenerator`, `VeinsChunkGenerator$1`, `VeinsChunkGenerator$Band`, `VeinsChunkGenerator$Shaft`, `VeinsChunkGenerator$VeinStyle`, `VeinsChunkGenerator$VeinsBiomes`, `VeinsCommand`, `VeinsDigSnapshot`, `VeinsDigSnapshot$Entry`, `VeinsDigZones`, `VeinsDigZones$1`, `VeinsDigZones$Style`, `VeinsGuard`, `VeinsHub`, `VeinsListener`, `VeinsListener$1`, `VeinsNpcs`, `VeinsWorld`, `VeinsWorld$1`. Befehle (4): `amethyst`, `deepmines`, `jawcamp`, `titan`. Config-Schlüssel (3): `amethyst-mine`, `titan`, `veins`. Ressourcen (4): `skins/cast/jaw_brann.png`, `skins/cast/jaw_grafter.png`, `skins/cast/jaw_keeper.png`, `skins/cast/veins_foreman.png` |
 | Pit | `pit.data.PitDataStore$Ranked` |
 | Quests | `quests.item.DockShopPass`, `quests.util.OpenRoads`, `quests.util.OpenRoads$Road` |
 | BossEngine | `bossengine.helios.core.Lang`, `bossengine.instance.rite.Fx$Tail`, `bossengine.instance.saint.SaintProps$Shard`, `bossengine.instance.worldeater.WeProps$Beam` |
@@ -280,15 +286,16 @@ im Jar standen.
 
 ## 4. Entscheidungen für Robb
 
-Jede Zeile: was, Größe, Risiko, Empfehlung. Nichts davon ist umgesetzt. Die Live-Prüfungen stehen gesammelt in 4.8.
+Jede Zeile: was, Größe, Risiko, Empfehlung. Umgesetzt ist nur, was die Spalte Stand als erledigt oder live nennt.
+Die Live-Prüfungen stehen gesammelt in 4.8.
 
 ### 4.1 Inhalte und Staff-Werkzeuge
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
 | R1 | Exile-Einmalwerkzeuge: 10 Klassen in Core `exile/` (`ExileQuayTurn`, `ExileCauseway`, `ExileMapRestore`, `ExileQuayPaste`, `ExileGateCut`, `ExileMapPaste`, `ExileFaweUndo`, `ExileQuayRepair`, `ExileSaintClear`, `ExileTidy`) mit ihren `/exile`-Unterbefehlen, mit Core auf allen 7 Servern | 2.453 Zeilen | hoch: `/exile gatecut undo` schreibt die alten Blöcke zurück (`ExileGateCut.java:97-135`); sein Kasten (`:30-37`) überdeckt den Hof aus `AetherionCore/tools/exileforge/ironring.py`, und die Gitter-Prüfung (`:39`) greift weiter, weil der Umbau die Gitter behielt. Beim Start von mmo-c schneidet `ExileHost.java:153`, sobald `exile-crater-gate.yml` im Core-Datenordner fehlt. `/exile paste` und `/exile tidy apply` verbietet schon `AetherionCore/tools/exileforge/README.md:125-130` | alle zehn raus, auch der Start-Aufruf; `ExileCauseway.laid()` behalten (`ExileQuay.java:1142` liest es). Sofort, ohne Code: `exile.crater-gate.cut: false` in die Live-Core-Config von mmo-c patchen (Standard true, `ExileGateCut.java:50`) | erledigt in #435 |
-| R2 | The Hush: BossEngine `hush/` (10 Dateien), `hush.yml` (`enabled: true`), `bosses/the_hush.yml`; war nie live | 4.408 Zeilen | gering: kein Spieler sieht den Boss (Codex: UNREACHABLE, `CodexCatalog.java:657`). Kostet auf hub, mmo-t, mmo-r, mmo-d, mmo-c einen 1-Tick-Task (`HushModule.java:81`) und jede Sekunde einen Entity-Scan für die Vorlage (Abschnitt 6, Nr. 2) | raus, mit Codex- und `DevBossPages`-Einträgen; `vesper_bell` bleibt (auch in `hanging_saint.yml`). Sofort: live `hush.yml` auf `enabled: false` patchen, das stoppt den Task (`:75-81`). `the_hush.yml` legt BossEngine bei jedem Start neu an (`BossEngine.java:77`), die geht erst mit dem Code | (geprüft) |
-| R3 | Jawcamp/Titan und Amethyst Mine (Veins): `titan/` 4.352, `veins/` 3.616, `isle/AmethystMine` 340 Zeilen. Runen, Titan-Items, Veins-NPCs und Veins starten auf jedem Mining-Server (`AetherionMining.java:33-37`), der volle Inhalt nur auf dem Minen-Server (`:39-56`) | 8.308 Zeilen | Inhaltsentscheidung. Gesperrte Booster hängen dran: Texte "Heartforge (Jawcamp)" in `BoosterSocketMenu` (`:565-566`, `:687-693`, `:870-873`), `BoosterLimits.MAX_GRAFTS`, dazu `ItemFactoryAccessImpl.java:72`, `ItemKeys.java:316`. Täglicher Weltwechsel auf mmo-m | Robb entscheidet: behalten oder raus. Wenn raus: eigener PR, Booster-Texte nur mit ausdrücklichem OK | erledigt im R3-PR (Branch `claude/remove-jawcamp`) |
+| R2 | The Hush: BossEngine `hush/` (10 Dateien), `hush.yml` (`enabled: true`), `bosses/the_hush.yml`; war nie live | 4.408 Zeilen | gering: kein Spieler sieht den Boss (Codex: UNREACHABLE, `CodexCatalog.java:657`). Kostet auf hub, mmo-t, mmo-r, mmo-d, mmo-c einen 1-Tick-Task (`HushModule.java:81`) und jede Sekunde einen Entity-Scan für die Vorlage (Abschnitt 6, Nr. 2) | raus, mit Codex- und `DevBossPages`-Einträgen; `vesper_bell` bleibt (auch in `hanging_saint.yml`). Sofort: live `hush.yml` auf `enabled: false` patchen, das stoppt den Task (`:75-81`). `the_hush.yml` legt BossEngine bei jedem Start neu an (`BossEngine.java:77`), die geht erst mit dem Code | Robbs Wahl: nur aus. Live `enabled: false` auf hub, mmo-t, mmo-r, mmo-d, mmo-c seit 13.12. 04:52 (Runde `codeclean`); der Code bleibt |
+| R3 | Jawcamp/Titan und Amethyst Mine (Veins): `titan/` 4.352, `veins/` 3.616, `isle/AmethystMine` 340 Zeilen. Runen, Titan-Items, Veins-NPCs und Veins starten auf jedem Mining-Server (`AetherionMining.java:33-37`), der volle Inhalt nur auf dem Minen-Server (`:39-56`) | 8.308 Zeilen | Inhaltsentscheidung. Gesperrte Booster hängen dran: Texte "Heartforge (Jawcamp)" in `BoosterSocketMenu` (`:565-566`, `:687-693`, `:870-873`), `BoosterLimits.MAX_GRAFTS`, dazu `ItemFactoryAccessImpl.java:72`, `ItemKeys.java:316`. Täglicher Weltwechsel auf mmo-m | Robb entscheidet: behalten oder raus. Wenn raus: eigener PR, Booster-Texte nur mit ausdrücklichem OK | erledigt in #436 |
 | R4 | StressBots: eigenes Modul, `testbots.enabled: false` (`config.yml:49-50`) | 3.619 Zeilen | keins: läuft laut PROJECT_STATE auf keinem Server | behalten oder löschen; beim Löschen auch PR #153 und die Testbots-Seiten im DevMenu | (geprüft; live vermutet) |
 | R5 | Bloodstone-Arena: `BloodstoneArena` (140) und `BloodstoneArenaCommand` (80), nur Staff. Schreibt bei jedem Start `bloodstone-arena.yml` (`BloodstoneArena.java:35-41`, `:135`). Die Welt `bloodstone` steht in Core `exile.retire-worlds` (`config.yml:79`) | 220 Zeilen | gering | raus, wenn die Welt auf mmo-r nicht mehr gebraucht wird (alte F4) | (geprüft) |
 | R6 | `ShabbyMinePrep`: Einmal-Vorbereitung der Shabby Mine, per `Class.forName` aus Hub `HubAdminCommand.java:304` geladen; die Mine selbst ist live | 403 Zeilen | gering (Staff) | raus mit dem Hub-Aufruf, wenn Robb sie nicht mehr braucht | (geprüft) |
@@ -458,7 +465,7 @@ Arbeit. "OK" heißt: ändert Timing oder Threads und braucht Robbs OK.
 
 Ohne Profil machbar: Nr. 1 (Estate, Skyreaver), 5 und 9 (Typ zuerst); nach je einem Check Nr. 4 und 7; WeaponTempo
 nach Review. Erst mit Profil und OK: Nr. 2, 3, 6, 8, 10. Messplan: Spark auf mmo-r zur Spitzenzeit, dazu mmo-d und
-hub, je 10 Minuten mit `--thread *`. Titans täglicher Weltwechsel auf mmo-m ist mit R3 weg; der Hush-Task verschwindet mit R2.
+hub, je 10 Minuten mit `--thread *`. Titans täglicher Weltwechsel auf mmo-m ist mit R3 weg; der Hush-Task steht seit 13.12. (R2, live `enabled: false`).
 
 ## 7. Stand des Audits vom 2026-11-10
 

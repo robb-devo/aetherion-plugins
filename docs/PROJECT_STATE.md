@@ -5665,9 +5665,9 @@ slime with the farmisle graft; it was refilled (10 blocks) in the same round. mm
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
 
-## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433, #435 and the R3 PR merged, NOT live)
+## Code cleanup 2026-12 (2026-12-13, cloud session; #425-#435 LIVE since 04:52 CET as round `codeclean`, #436 merged, NOT live)
 
-Robb's ask: take out old junk, no gameplay or mechanics change. Five PRs, each with green CI and a behaviour-neutral
+Robb's ask: take out old junk, no gameplay or mechanics change. Seven PRs, each with green CI and a behaviour-neutral
 proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
 - #425: 72 junk files (6.7 MB) out, entry docs fixed (the repo is public), `.gitattributes` keeps Core's font table
   binary, CI runs every reactor test (270) and compiles the UI probe. Jars unchanged.
@@ -5683,22 +5683,38 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
   subcommands (paste, quayundo, clearsaint, restoremap, cleararena, repairquay, turnquay, tidy, gatecut, causeway,
   placequay). mmo-c no longer cuts the Iron Ring gate at start. `/exile` keeps go, return, replay, stop, where,
   landing, setquay, vial.
-- R3 PR (branch `claude/remove-jawcamp`, Robb's choice: "Jawcamp/Titan and the Amethyst Mine go, incl. the Booster
-  texts that point to them"): Mining `titan/`, `veins/` and `isle/AmethystMine` (8,199 lines) are gone with
-  `/amethyst` (`/veins`), `/deepmines`, `/jawcamp` (`/camp`) and `/titan`, the Titan runes and items, the Heartforge,
-  the Veins Foreman, the Jawcamp cast, Resonance, Shardlings and Geode Hearts. Core `MiningAccess` loses
-  `veinsForemanAnchor`, `veinsWorldName`, `isVeinsWorld`, `enterAmethystMine`; `ItemFactoryAccess` loses
-  `boneGrafts`/`addBoneGraft`. The isle, the Lullveins, Crystal Finds, Heartstones (Undercroft), contracts (an old
-  saved Veins shift restocks as before) and mastery play as before. The Anvil shows the four Bonegraft sockets and
-  their note only on a piece that already has grafts, without Heartforge words; the graft mechanic stays.
-  **mmo-m hosts no place any more:** Mining (`MinesPassThrough`) sends every joiner on to the main world, 2 s after
-  the join and again every 10 s while the player is still there; the start log says "Mine server: no place is hosted
-  here; joiners go on to the main world." The Veins Foreman's saved name label is removed when its world loads
-  (`mining/RetiredNpcs`, log line "Retired NPC removed: veins_foreman ..."). Dead after the deploy (patch out of the
-  live YAMLs, never overwrite; harmless if left): Mining config `veins.*`, `titan.*`, `amethyst-mine.*`,
-  `crystal-finds.veins-multiplier`; Mining data `veins.yml`, `npcs.yml` (the Veins entrance),
-  `veins-dig-snapshot.bin.gz`, `titan.yml`, `titan-relics.yml`; the worlds `aether_veins` and `swallowed_isles`.
-  Titan runes on gear and Titan items in bags do nothing any more (the beta wipe takes them).
-- **Live:** one round that deploys ALL plugin jars built from the same main to every server that loads them, then
-  restarts right away (old and new jars mixed could hit `NoSuchMethodError`). `jar-surface-diff` must show exactly the
-  99 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.
+- #436 (Robb's choice: "Jawcamp/Titan and the Amethyst Mine go, incl. the Booster texts that point to them"): Mining
+  `titan/`, `veins/` and `isle/AmethystMine` (8,199 lines) are gone with `/amethyst` (`/veins`), `/deepmines`,
+  `/jawcamp` (`/camp`) and `/titan`, the Titan runes and items, the Heartforge, the Veins Foreman, the Jawcamp cast,
+  Resonance, Shardlings and Geode Hearts. Core `MiningAccess` loses `veinsForemanAnchor`, `veinsWorldName`,
+  `isVeinsWorld`, `enterAmethystMine`; `ItemFactoryAccess` loses `boneGrafts`/`addBoneGraft`. The isle, the Lullveins,
+  Crystal Finds, Heartstones (Undercroft), contracts (an old saved Veins shift restocks as before) and mastery play as
+  before. The Anvil shows the four Bonegraft sockets and their note only on a piece that already has grafts, without
+  Heartforge words; the graft mechanic stays. **mmo-m hosts no place any more:** Mining (`MinesPassThrough`) sends
+  every joiner on to the main world, 2 s after the join and again every 10 s while the player is still there; the
+  start log says "Mine server: no place is hosted here; joiners go on to the main world." The Veins Foreman's saved
+  name label is removed when its world loads (`mining/RetiredNpcs`, log line "Retired NPC removed: veins_foreman
+  ..."). Dead after the deploy (patch out of the live YAMLs, never overwrite; harmless if left): Mining config
+  `veins.*`, `titan.*`, `amethyst-mine.*`, `crystal-finds.veins-multiplier`; Mining data `veins.yml`, `npcs.yml` (the
+  Veins entrance), `veins-dig-snapshot.bin.gz`, `titan.yml`, `titan-relics.yml`; the worlds `aether_veins` and
+  `swallowed_isles`. Titan runes on gear and Titan items in bags do nothing any more (the beta wipe takes them).
+- **LIVE 2026-12-13 04:43-04:52 CET, round `codeclean`** (bundle branch `claude/codeclean-deploy`, never merged):
+  all 17 plugin jars from `main` `3f21e74` on every server that loads them, all seven restarted right away. Core
+  `45343e9b` on all seven; Items `946271a9`, Quests `ec7730e8`, AetherMobs `389e1c1f`; BossEngine `d4c79969`, Mining
+  `8f6bee9e`, Foraging `380d8518`, Farming `9b3641a7`, Fishing `d46cf7bb`, Dungeons `2e892fdd`, Beta `98671b1d`, Hub
+  `0a91929e`, Tutorial `8fb471b6`, SamuraiBoss `04fb1bb1`, Gnomon `e9c2c637`, Guilds `5163ad54`, Pit `bfa0d1fe`.
+  The surface check against every live jar found only MISSING lines that were expected (the 41 of the audit doc,
+  section 3), removed from main earlier (the live jars were older) or numbered inner classes; the Core font table had
+  65,536 bytes; no linkage error at start, only the known Essentials line. Same round: served pack
+  `383ee658` -> `300825c0` (the tab panel of #432), TAB re-patched to the warm style, The Hush switched off
+  (`hush.yml` `enabled: false` on hub, mmo-t, mmo-r, mmo-d, mmo-c; Robb's choice: off only, the code stays), proxy
+  settings renewed. Rollback only on Robb's word: `staging/codeclean/rollback.sh` (backup `backups/codeclean`, 77 MB).
+  Not seen in-game.
+- **The proxy restarts itself:** on the live host a stopped proxy comes back on its own (a start loop). A step that
+  restarts it must write its files first, mark the log before the stop and accept the loop's restart; a start
+  command after the stop only says "already running". The round's go step missed this and put the server-list icon
+  and the new MOTD line back (the proxy runs with everything else). `deploy/codeclean/brand.sh` in the bundle does that
+  step alone, rehearsed on a fake network with the same loop. **Server-list icon and MOTD: NOT live yet.**
+- **Next round (#436):** all jars from the same main again (#436 removes Core API methods). `jar-surface-diff` must
+  show exactly the 58 MISSING lines of #436, all in the Mining jar, none in any other jar (counted against jars from
+  `3f21e74`). On mmo-m the start log says "Mine server: no place is hosted here; joiners go on to the main world."
