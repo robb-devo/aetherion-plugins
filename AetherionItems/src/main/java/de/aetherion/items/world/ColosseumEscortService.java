@@ -396,9 +396,6 @@ public final class ColosseumEscortService implements Listener {
         if ("pathwarden".equalsIgnoreCase(bossId)) {
             return "Pathwarden";
         }
-        if ("squidward".equalsIgnoreCase(bossId)) {
-            return "Squidward";
-        }
         return bossId;
     }
 }

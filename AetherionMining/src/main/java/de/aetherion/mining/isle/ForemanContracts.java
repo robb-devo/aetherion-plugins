@@ -92,7 +92,7 @@ public final class ForemanContracts {
             "The Assay Office",
             "The Lamplighters",
             "A hub blacksmith",
-            "The Veins Foreman",
+            "The Shaft Foreman",
             "Cart Crew",
             "The Eldervale Mint",
             "Old Wick's lantern works",

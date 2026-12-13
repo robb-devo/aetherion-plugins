@@ -618,42 +618,6 @@ quests:
   pocket_zoo:
     title: "Erster wilder Fang"
     description: "Fang draußen auf der Insel ein wildes Pet (unter Journal › Charakter › Pets steht, wer wo lebt), sprich mit Lark und rüste es aus."
-  those_sounds:
-    title: "Diese Geräusche"
-    description: "Finde die Quelle der Geräusche und erledige den Hollow Lurker."
-  poultry_problem:
-    title: "Geflügelproblem"
-    description: "Finde McNugget und steck das Riesenhuhn zurück in den Eimer."
-  troll_toll:
-    title: "Trollmaut"
-    description: "Überquer die Brücke. Überleb den Troll. Behalt das Wechselgeld."
-  ink_contract:
-    title: "Tintenvertrag"
-    description: "Tauch nach Squidward und komm mit weniger Tentakeln zurück."
-  ash_and_arrows:
-    title: "Asche und Pfeile"
-    description: "Jag Skuldugery, bevor die Feuersalve dich jagt."
-  walking_mountain:
-    title: "Wandelnder Berg"
-    description: "Bring den Aether Colossus zu Fall. Lass dich nicht zertreten."
-  the_veil:
-    title: "Der Schleier"
-    description: "Fordere Aetherion im Dungeon heraus. Unterhalte es — oder werd eine Fußnote."
-  open_ticket:
-    title: "Offenes Ticket"
-    description: "Schließ Sir Balthazar. Endgültig. Der Support tut so, als wär das der Plan gewesen."
-  lost_and_found:
-    title: "Fundbüro"
-    description: "Zieh dem Lobby Cleaner den Stecker, bevor er den Rest des Servers als Müll ablegt."
-  overtime:
-    title: "Überstunden"
-    description: "Stempel Sparky aus. Der Gildensteinbruch hat sein Blitzbudget überzogen."
-  denied_claim:
-    title: "Abgelehnter Antrag"
-    description: "Regel das mit Baron von Wurm. Die Spitzhacken-Versicherung hat schon nein gesagt."
-  bounced_check:
-    title: "Geplatzter Scheck"
-    description: "Pfände den Insolvent Wither. Bring das Hauptbuch zurück, zur Not in Stücken."
   closed_road:
     title: "Gesperrte Straße"
     description: "Der Pathwarden ist die Straßensperre. Beweg ihn. Oder werd ein neues Wahrzeichen."
@@ -934,34 +898,6 @@ dialogs:
     - "Hallo. Ich beobachte hier draußen die Ödnis und behalte die Bogenschützen im Auge."
     - "Skuldugery schießt brennende Pfeile auf jeden, der zu nahe kommt. Er liebt Publikum."
     - "Wenn du da rausgehst, bleib in Bewegung und hinter Deckung. Und zähl deine Pfeile, das mach ich auch immer."
-  colossus_scholar_intro:
-    - "Er läuft. Das ist die ganze These."
-    - "Der Aether Colossus ist keine Metapher. Leider."
-    - "Wirf ihn um. Ich zitiere dich als Primärquelle."
-  veil_priest_intro:
-    - "Aetherion langweilt sich. Das ist ein Wetterbericht."
-    - "Es will einen Herausforderer. Du wirkst… verfügbar."
-    - "Gewinn, und ich zahl dich, als wolltest du überleben. Verlier, und es kriegt eine Geschichte."
-  patch_intern_intro:
-    - "Willkommen beim Support. Ihre geschätzte Wartezeit: Sir Balthazar."
-    - "Er hat die letzten drei eingefroren, die nach dem Status gefragt haben. Höflich."
-    - "Schließ das Ticket. Endgültig. Ich zahl in Diamantblöcken, damit du aufhörst zu mailen."
-  void_janitor_intro:
-    - "Die Lobby ist ein Tatort. Die Tat: Müll."
-    - "Der Lobby Cleaner hat drei Praktikanten und ein Gerücht eingesaugt. Frag nicht, was lauter war."
-    - "Zieh ihm den Stecker. Zwei Compacted Diamond Blocks. Aus dem Fundbüro. Natürlich."
-  fuse_intro:
-    - "Sparky ist Mitarbeiter des Monats. Keiner hat abgestimmt. Das Klemmbrett ist geschmolzen."
-    - "Kommt als Blitz zur Arbeit und geht als Loch im Gildensteinbruch."
-    - "Schalt ihn ab. Zwei Compacted Diamond Blocks. HR hat schon unterschrieben. In Ruß."
-  claims_adjuster_intro:
-    - "Baron von Wurm hat einen Steinbruch gefressen. Und uns die Bissspuren in Rechnung gestellt."
-    - "Das Formular hat ein Kästchen für 'am Stück verschluckt'. Zweimal geprüft."
-    - "Erledig den Wurm. Compacted Diamond Blocks. Das ist der Vergleich. Kein Einspruch."
-  repo_agent_intro:
-    - "Der Insolvent Wither hat Insolvenz angemeldet. Auf fremden Schädeln."
-    - "Das Inkasso hat mich geschickt. Ich schick dich. Nennt sich Delegieren. Auch Feigheit."
-    - "Pfände den Wither. Zwei Compacted Diamond Blocks. Falls wer fragt: Wir kennen uns nicht."
   rook_intro:
     - "Hallo, ich bin Rook. Ich bereite Abenteurer auf die Dungeons unter der Insel vor."
     - "Bevor ich jemanden da runterbringe, brauch ich zehn Knochen. Sieh's als Hausaufgabe: Wer hier oben nicht mit Skeletten klarkommt, schafft es da unten auch nicht."
@@ -1459,27 +1395,6 @@ completed:
   ash_scout:
     - "Asche abgeheftet. Pfeile gezählt. Skuldugery ist jetzt das Problem von jemand anderem."
     - "Stocher nicht zum Spaß in der Glut. Das ist mein Job. Angeblich."
-  colossus_scholar:
-    - "Laufender Berg: notiert. These: überfällig. Du: frei."
-    - "Wenn er wieder aufsteht, war ich nie hier."
-  veil_priest:
-    - "Der Schleier hält. Deine Neugier nicht. Zügle sie."
-    - "Nyx bewahrt Geheimnisse. Du bewahrst Abstand."
-  patch_intern:
-    - "Ticket geschlossen. Sir Balthazar gepatcht. Praktikant immer noch unbezahlt."
-    - "Bitte bewerten Sie dieses Gespräch: ein Stern, zwei Seufzer."
-  void_janitor:
-    - "Fundbüro leer. Lobby urteilt. Mopp ist heilig."
-    - "Tritt kein Void auf die Fliesen. Hab gerade existenzielle Angst gewachst."
-  fuse:
-    - "Überstunden verbucht. Sparky ist still. Meine Schicht nicht."
-    - "Wenn was funkt: weggehen. Dramatisch."
-  claims_adjuster:
-    - "Antrag abgelehnt. Dann doch nicht. Bürokratie ist Extremsport."
-    - "Wormsworth stempelt. Du gehst. Wunderschönes System."
-  repo_agent:
-    - "Scheck geplatzt. Dann zurückgeprallt. Audit hat genug gegrinst."
-    - "Nächstes Mal weniger Schuldscheine. Mehr Würde."
   rook:
     - "Knochen geliefert. Lehrplan zerkaut. Unterricht beendet."
     - "Rook hebt Quittungen auf. Du hältst Abstand."

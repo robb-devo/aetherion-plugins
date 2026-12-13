@@ -607,16 +607,8 @@ public class AetherionItems extends JavaPlugin {
             getCommand("guide").setExecutor(guide);
             getCommand("guide").setTabCompleter(guide);
         }
-        de.aetherion.items.world.BloodstoneArena bloodstoneArena =
-                new de.aetherion.items.world.BloodstoneArena(this);
         de.aetherion.items.world.AshenVoidArena ashenVoidArena =
                 new de.aetherion.items.world.AshenVoidArena(this);
-        if (getCommand("bloodstonearena") != null) {
-            de.aetherion.items.command.BloodstoneArenaCommand bloodstoneCmd =
-                    new de.aetherion.items.command.BloodstoneArenaCommand(bloodstoneArena);
-            getCommand("bloodstonearena").setExecutor(bloodstoneCmd);
-            getCommand("bloodstonearena").setTabCompleter(bloodstoneCmd);
-        }
         if (getCommand("ashenvoid") != null) {
             de.aetherion.items.command.AshenVoidCommand ashenCmd =
                     new de.aetherion.items.command.AshenVoidCommand(ashenVoidArena);

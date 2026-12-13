@@ -35,9 +35,7 @@ public final class HubService {
             "fishing_eldervale",
             // Origin Isle overhaul: organic camps on the main island.
             "summit",
-            "whisperwood",
-            // Recognised so the Bloodstone arena camp (main-checkout lineage) is never purged; not auto-created.
-            "bloodstone"
+            "whisperwood"
     );
 
     private final AetherionHub plugin;
@@ -83,7 +81,7 @@ public final class HubService {
         changed |= ensureSpawn("farm_isle", "Farming Isle", "Eldervale fields and the Harvest Hall. Elsie meets you at the pad.", "WHEAT", 16);
         changed |= ensureSpawn("borderlands", "Borderlands", "Beyond Vex's gate. Hostile wastes.", "COARSE_DIRT", 21);
         changed |= ensureSpawn("colosseum", "Colosseum", "Proctor's ring — Crypt vials, T2 bosses. Unlocks with the Proctor.", "SANDSTONE", 19);
-        changed |= ensureSpawn("eldervale", "Mining Isle", "Quarries, shafts, the Deep Forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20);
+        changed |= ensureSpawn("eldervale", "Mining Isle", "Quarries, shafts and Brann's forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20);
         changed |= ensureSpawn("fishing_eldervale", "Fishing Isle", "Lake isle - The Line, shoals, and the Angler's Log.", "FISHING_ROD", 22);
         changed |= ensureSpawn("summit", "Skyreach Summit", "Above the clouds on Mount Skyreach. Ride the updraft behind the Mountain Gate. Walk in to unlock.", "SPYGLASS", 23);
         changed |= ensureSpawn("whisperwood", "Whisperwood Shrine", "The old shrine in the north-west wilds. Walk in to unlock.", "MOSSY_COBBLESTONE", 24);
@@ -122,7 +120,7 @@ public final class HubService {
         changed |= applyLayout("farm_isle", "Farming Isle", "Eldervale fields and the Harvest Hall. Elsie meets you at the pad.", "WHEAT", 16, false);
         changed |= applyLayout("borderlands", "Borderlands", "Beyond Vex's gate. Hostile wastes. Walk in to unlock.", "COARSE_DIRT", 21, false);
         changed |= applyLayout("colosseum", "Colosseum", "Proctor's ring — Crypt vials, T2 bosses. Unlocks with the Proctor.", "SANDSTONE", 19, false);
-        changed |= applyLayout("eldervale", "Mining Isle", "Quarries, shafts, the Deep Forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20, false);
+        changed |= applyLayout("eldervale", "Mining Isle", "Quarries, shafts and Brann's forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20, false);
         changed |= applyLayout("fishing_eldervale", "Fishing Isle", "Lake isle - The Line, shoals, and the Angler's Log.", "FISHING_ROD", 22, false);
         changed |= applyLayout("summit", "Skyreach Summit", "Above the clouds on Mount Skyreach. Ride the updraft behind the Mountain Gate. Walk in to unlock.", "SPYGLASS", 23, false);
         changed |= applyLayout("whisperwood", "Whisperwood Shrine", "The old shrine in the north-west wilds. Walk in to unlock.", "MOSSY_COBBLESTONE", 24, false);

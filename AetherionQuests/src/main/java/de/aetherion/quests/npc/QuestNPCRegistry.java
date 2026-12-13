@@ -525,69 +525,6 @@ public class QuestNPCRegistry {
                 "ash_scout"
         ));
 
-        registerNPC(new QuestNPC(
-                "colossus_scholar",
-                "Riven",
-                NPCType.FLAVOR,
-                "",
-                "colossus_scholar_intro",
-                "colossus_scholar"
-        ));
-
-        registerNPC(new QuestNPC(
-                "veil_priest",
-                "Nyx",
-                NPCType.FLAVOR,
-                "",
-                "veil_priest_intro",
-                "veil_priest"
-        ));
-
-        registerNPC(new QuestNPC(
-                "patch_intern",
-                "Helpline",
-                NPCType.FLAVOR,
-                "",
-                "patch_intern_intro",
-                "patch_intern"
-        ));
-
-        registerNPC(new QuestNPC(
-                "void_janitor",
-                "Mopsworth",
-                NPCType.FLAVOR,
-                "",
-                "void_janitor_intro",
-                "void_janitor"
-        ));
-
-        registerNPC(new QuestNPC(
-                "fuse",
-                "Fuse",
-                NPCType.FLAVOR,
-                "",
-                "fuse_intro",
-                "fuse"
-        ));
-
-        registerNPC(new QuestNPC(
-                "claims_adjuster",
-                "Wormsworth",
-                NPCType.FLAVOR,
-                "",
-                "claims_adjuster_intro",
-                "claims_adjuster"
-        ));
-
-        registerNPC(new QuestNPC(
-                "repo_agent",
-                "Audit",
-                NPCType.FLAVOR,
-                "",
-                "repo_agent_intro",
-                "repo_agent"
-        ));
-
         // Teaching cast
         registerNPC(new QuestNPC(
                 "vex",
@@ -1023,13 +960,6 @@ public class QuestNPCRegistry {
             case "tollkeeper" -> "Bridge Troll";
             case "dockhand" -> "Squidward";
             case "ash_scout" -> "Skuldugery";
-            case "colossus_scholar" -> "Aether Colossus";
-            case "veil_priest" -> "Aetherion";
-            case "patch_intern" -> "Sir Balthazar";
-            case "void_janitor" -> "The Lobby Cleaner";
-            case "fuse" -> "Sparky";
-            case "claims_adjuster" -> "Baron von Wurm";
-            case "repo_agent" -> "The Insolvent Wither";
             case "gate_warden" -> "Pathwarden";
             default -> null;
         };
