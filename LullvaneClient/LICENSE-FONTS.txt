@@ -1,0 +1,1 @@
+Fonts: Cinzel and Alegreya Sans, SIL Open Font License 1.1 (see assets/lullvane/font/OFL-*.txt).
