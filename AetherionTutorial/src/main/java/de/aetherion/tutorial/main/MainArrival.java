@@ -283,9 +283,6 @@ public final class MainArrival implements Listener {
             icons.add(new ItemStack(Material.ENDER_PEARL));
         }
         islandLevels(player, lines);
-        lines.add(Txt.t(player, "§7Everything you learnt on the island works here too.",
-                "§7Alles, was du auf der Insel gelernt hast, gilt auch hier."));
-        icons.add(new ItemStack(Material.WRITABLE_BOOK));
         // first fifteen minutes (2026-11-29): the film ends in the capital, Miss Ledger stands a few steps ahead
         String next = Txt.t(player, "Next: Miss Ledger, right in front of you",
                 "Als Nächstes: Miss Ledger, gleich vor dir");
@@ -328,10 +325,10 @@ public final class MainArrival implements Listener {
             }
             lines.add(Txt.t(player, "§6Level " + level + " §7from the island", "§6Level " + level + " §7von der Insel"));
             if (level >= 3) {
-                lines.add(Txt.t(player, "§b✚ World pace: you walk faster", "§b✚ Weltschritt: Du läufst schneller"));
+                lines.add(Txt.t(player, "§b✚ Faster walking", "§b✚ Schneller laufen"));
             }
             if (level >= de.aetherion.items.listener.AutoPickupListener.UNLOCK_LEVEL) {
-                lines.add(Txt.t(player, "§b✚ Auto pickup: drops fly to you", "§b✚ Auto-Pickup: Drops fliegen zu dir"));
+                lines.add(Txt.t(player, "§b✚ Auto pickup", "§b✚ Auto-Pickup"));
             }
             int bonus = de.aetherion.items.skill.AetherionLevel.milestoneStatBonus(level);
             if (bonus > 0) {

@@ -159,24 +159,21 @@ final class HiddenChests implements Listener {
                     try {
                         coins.add(player, ALL_BONUS);
                         bonus = Txt.t(player, "§6+" + ALL_BONUS + " coins §7for finding them all.",
-                                "§6+" + ALL_BONUS + " Coins §7fürs Finden aller Verstecke.");
+                                "§6+" + ALL_BONUS + " Coins §7für alle Verstecke.");
                     } catch (RuntimeException ignored) {
                         // no purse on this server
                     }
                 }
                 Guide.note(player, Txt.t(player, "Every hidden chest found", "Alle Verstecke gefunden"),
                         bonus.isEmpty()
-                                ? List.of(Txt.t(player, "§7All " + all + " of Morningbell's hidden chests.",
-                                        "§7Alle " + all + " versteckten Kisten von Morningbell."))
-                                : List.of(Txt.t(player, "§7All " + all + " of Morningbell's hidden chests.",
-                                        "§7Alle " + all + " versteckten Kisten von Morningbell."), bonus),
-                        Txt.t(player, "The mainland hides many more", "Das Festland versteckt noch viel mehr"));
+                                ? List.of(Txt.t(player, "§7The mainland hides many more.", "§7Das Festland versteckt noch viel mehr."))
+                                : List.of(bonus),
+                        null);
             } else {
                 Guide.note(player, Txt.t(player, "Hidden chest", "Versteckte Kiste"),
-                        List.of(Txt.t(player, "§f" + count + " §7of §f" + all + " §7on Morningbell found.",
-                                        "§f" + count + " §7von §f" + all + " §7auf Morningbell gefunden."),
-                                Txt.t(player, "§7It pays to leave the path. A chest fills again after twelve hours.",
-                                        "§7Es lohnt sich, den Weg zu verlassen. Eine Kiste füllt sich nach zwölf Stunden wieder.")),
+                        List.of(Txt.t(player, "§f" + count + " §7of §f" + all + " §7found.",
+                                        "§f" + count + " §7von §f" + all + " §7gefunden."),
+                                Txt.t(player, "§7It fills again after 12 hours.", "§7Füllt sich nach 12 Stunden neu.")),
                         null);
             }
         }, 3L);

@@ -67,9 +67,13 @@ enum Step {
      * monstern testen"): after the straw dummy, the real thing. The dead of the old graveyard under the Old Watch.
      */
     FIGHT_RESTLESS("graveyard", Cast.HILDE, BarChrome.Icon.FLAG),
-    /** Pets: Wren hands over a Catch Sphere, the first catch comes out by itself and walks along. */
+    /**
+     * Pets: Wren hands over a Catch Sphere, the catch, then the player sends it out from the Journal's Pets page
+     * (Robb 2026-12-13: a pet that came out by itself taught nothing about pets).
+     */
     TALK_WREN("shepherd", Cast.WREN, BarChrome.Icon.COMPASS),
     CATCH_PET("pet_meadow", Cast.WREN, BarChrome.Icon.PAW),
+    EQUIP_PET(null, Cast.WREN, BarChrome.Icon.PAW),
     /** The Downs: the hoe and the harvest, and what the fields give the hungry pet. */
     TALK_HOB("farmer", Cast.HOB, BarChrome.Icon.COMPASS),
     HARVEST("wheat_field", Cast.HOB, BarChrome.Icon.WHEAT),

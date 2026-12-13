@@ -95,7 +95,7 @@ final class ScreenArt {
     private static final int W = PanelPalette.WHITE;
 
     /** The caption: its lines wrap at this many px, and it takes this many ticks to come up. */
-    private static final int CAPTION_WRAP = 300;
+    private static final int CAPTION_WRAP = HudStage.CAPTION_TEXT_PX;
     private static final int CAPTION_IN = 8;
     /**
      * Rows of the caption in 6 GUI px steps up from the bottom (the shader's mode 9 with p >= 4: GUI px, so they

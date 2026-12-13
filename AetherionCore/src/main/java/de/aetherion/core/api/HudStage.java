@@ -57,6 +57,12 @@ public final class HudStage {
 
     /** Ticks a caption takes to leave; part of its life. */
     public static final int CAPTION_OUT_TICKS = 10;
+    /**
+     * The widest row of the caption plate, px in the game's lettering; the plate holds two rows (the first one is
+     * shorter by the speaker's name). One number for the HUD that draws it (Items ScreenArt) and for {@link Spoken},
+     * which tells a longer line in pieces that fit.
+     */
+    public static final int CAPTION_TEXT_PX = 300;
 
     /**
      * A scroll (2026-12-12, the big card as pack art): a sheet of paper under the top bar that unrolls, is read and
@@ -95,6 +101,10 @@ public final class HudStage {
     private static final Map<UUID, Banner> BANNERS = new ConcurrentHashMap<>();
     private static final Map<UUID, Caption> CAPTIONS = new ConcurrentHashMap<>();
     private static final Map<UUID, Scroll> SCROLLS = new ConcurrentHashMap<>();
+    /** The pages of a scroll still to come, each with its reading ticks (see {@link #scrollPaged}). */
+    private static final Map<UUID, java.util.ArrayDeque<Scroll>> PAGES = new ConcurrentHashMap<>();
+    /** Pages one scroll may turn at most (more words than that are a text to cut, not a scroll to read). */
+    public static final int SCROLL_MAX_PAGES = 4;
 
     private HudStage() {
     }
@@ -351,24 +361,135 @@ public final class HudStage {
      */
     public static boolean scroll(Player player, String header, String title, java.util.List<String> rows, String hint,
                                  int readTicks) {
+        return scrollPaged(player, header, title, rows, hint, readTicks) > 0;
+    }
+
+    /**
+     * The same, and nothing is ever cut: words that need more than {@link #SCROLL_MAX_LINES} lines are written on
+     * pages, one scroll after the other ("1/2" beside the header), the reading time shared by their lines (Robb
+     * 2026-12-13: the popups "zeigen nicht alles an"). Returns the ticks from now until the last page starts to roll
+     * up (0 = not shown).
+     */
+    public static int scrollPaged(Player player, String header, String title, java.util.List<String> rows, String hint,
+                                  int readTicks) {
         if (player == null || title == null || !HudCanvas.draws(player)) {
-            return false;
+            return 0;
         }
         java.util.List<String> lines = new java.util.ArrayList<>();
         if (rows != null) {
             for (String row : rows) {
                 String line = row == null ? "" : plain(row);
-                if (!line.isEmpty() && lines.size() < 2 * SCROLL_MAX_LINES) {
-                    lines.add(line);
+                if (!line.isEmpty()) {
+                    lines.addAll(scrollWrap(line));
                 }
             }
         }
+        String head = header == null ? "" : plain(header);
+        String name = plain(title);
+        String last = hint == null ? "" : plain(hint);
+        int read = Math.max(40, readTicks);
         player.clearTitle();
-        SCROLLS.put(player.getUniqueId(), new Scroll(header == null ? "" : plain(header), plain(title),
-                java.util.List.copyOf(lines), hint == null ? "" : plain(hint), Bukkit.getCurrentTick(),
-                SCROLL_IN_TICKS + Math.max(40, readTicks) + SCROLL_OUT_TICKS));
+        UUID id = player.getUniqueId();
+        PAGES.remove(id);
+        int now = Bukkit.getCurrentTick();
+        if (lines.size() <= SCROLL_MAX_LINES) {
+            SCROLLS.put(id, new Scroll(head, name, java.util.List.copyOf(lines), last, now,
+                    SCROLL_IN_TICKS + read + SCROLL_OUT_TICKS));
+            HudCanvas.repaint(player);
+            return SCROLL_IN_TICKS + read;
+        }
+        java.util.List<java.util.List<String>> pages = new java.util.ArrayList<>();
+        for (int from = 0; from < lines.size() && pages.size() < SCROLL_MAX_PAGES; from += SCROLL_MAX_LINES) {
+            pages.add(java.util.List.copyOf(lines.subList(from, Math.min(lines.size(), from + SCROLL_MAX_LINES))));
+        }
+        int written = 0;
+        for (java.util.List<String> page : pages) {
+            written += page.size();
+        }
+        java.util.ArrayDeque<Scroll> queue = new java.util.ArrayDeque<>();
+        int total = 0;
+        for (int i = 0; i < pages.size(); i++) {
+            java.util.List<String> page = pages.get(i);
+            int pageRead = Math.max(60, read * page.size() / Math.max(1, written));
+            String mark = (i + 1) + "/" + pages.size();
+            queue.addLast(new Scroll(head.isEmpty() ? mark : head + "  " + mark, name, page,
+                    i == pages.size() - 1 ? last : "", now, SCROLL_IN_TICKS + pageRead + SCROLL_OUT_TICKS));
+            total += SCROLL_IN_TICKS + pageRead + SCROLL_OUT_TICKS;
+        }
+        SCROLLS.put(id, queue.pollFirst());
+        if (!queue.isEmpty()) {
+            PAGES.put(id, queue);
+        }
         HudCanvas.repaint(player);
-        return true;
+        return total - SCROLL_OUT_TICKS;
+    }
+
+    /**
+     * {@code text} broken on spaces into lines the scroll's paper holds ({@link #SCROLL_TEXT_PX}, the game's
+     * lettering, not bold), the way the HUD wraps them (Items ScreenArt#wrapLines): a "·" between two parts never
+     * ends or starts a line, a word wider than the paper is broken where it must.
+     */
+    public static java.util.List<String> scrollWrap(String text) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        String rest = text == null ? "" : text.strip();
+        if (rest.isEmpty()) {
+            return out;
+        }
+        if (inkWidth(rest) <= SCROLL_TEXT_PX) {
+            out.add(rest);
+            return out;
+        }
+        StringBuilder line = new StringBuilder();
+        for (String word : rest.split("\\s+")) {
+            if (word.equals("·") && line.length() > 0) {
+                line.append(" ·");
+                continue;
+            }
+            while (inkWidth(word) > SCROLL_TEXT_PX) {
+                if (line.length() > 0) {
+                    out.add(dropSeparator(line));
+                    line.setLength(0);
+                }
+                int n = 1;
+                while (n < word.length() && inkWidth(word.substring(0, n + 1)) <= SCROLL_TEXT_PX) {
+                    n++;
+                }
+                out.add(word.substring(0, n));
+                word = word.substring(n);
+            }
+            String tried = line.length() == 0 ? word : line + " " + word;
+            if (line.length() > 0 && inkWidth(tried) > SCROLL_TEXT_PX) {
+                out.add(dropSeparator(line));
+                line.setLength(0);
+                line.append(word);
+            } else {
+                line.setLength(0);
+                line.append(tried);
+            }
+        }
+        if (line.length() > 0) {
+            out.add(dropSeparator(line));
+        }
+        return out;
+    }
+
+    private static String dropSeparator(CharSequence line) {
+        String text = line.toString();
+        return text.endsWith(" ·") ? text.substring(0, text.length() - 2) : text;
+    }
+
+    /** px of plain text in the game's lettering; a glyph the table does not know counts nothing (as the HUD's pen). */
+    static int inkWidth(String text) {
+        int px = 0;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            i += Character.charCount(cp);
+            int advance = TextWidth.advance(cp);
+            if (advance != TextWidth.UNKNOWN && advance > 0) {
+                px += advance;
+            }
+        }
+        return px;
     }
 
     /** The scroll this player should see now, or null. */
@@ -380,13 +501,28 @@ public final class HudStage {
         int age = Bukkit.getCurrentTick() - scroll.since();
         if (age < 0 || age >= scroll.ticks()) {
             SCROLLS.remove(player.getUniqueId());
-            return null;
+            java.util.ArrayDeque<Scroll> pages = PAGES.get(player.getUniqueId());
+            Scroll next = pages == null ? null : pages.pollFirst();
+            if (pages != null && pages.isEmpty()) {
+                PAGES.remove(player.getUniqueId());
+            }
+            if (next == null) {
+                return null;
+            }
+            // the next page unrolls now
+            Scroll page = new Scroll(next.header(), next.title(), next.rows(), next.hint(), Bukkit.getCurrentTick(),
+                    next.ticks());
+            SCROLLS.put(player.getUniqueId(), page);
+            return page;
         }
         return scroll;
     }
 
-    /** Rolls a scroll up now (the player closed it early). */
+    /** Rolls a scroll up now (the player closed it early); its pages still to come are closed with it. */
     public static void scrollEnds(Player player) {
+        if (player != null) {
+            PAGES.remove(player.getUniqueId());
+        }
         Scroll scroll = scroll(player);
         if (scroll == null) {
             return;
@@ -420,6 +556,7 @@ public final class HudStage {
             BANNERS.remove(playerId);
             CAPTIONS.remove(playerId);
             SCROLLS.remove(playerId);
+            PAGES.remove(playerId);
         }
     }
 }

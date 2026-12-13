@@ -299,6 +299,12 @@ public final class Director {
                 teacher == null ? null : teacher.name(), targetOf(s));
     }
 
+    /** The Journal's Pets page should call for attention: the lesson asks to send the first pet out. */
+    boolean guidePets(Player player) {
+        Session s = of(player);
+        return s != null && s.step == Step.EQUIP_PET;
+    }
+
     /**
      * The Journal tile the current lesson wants (2026-11-29, Robb: at Hilde, Skills must really stand out in the
      * Journal): it wears the call ring and the teacher's own tip, not the harbour's.
@@ -337,6 +343,9 @@ public final class Director {
             case TALENT -> new QuestProgressAccess.JournalCall("SKILLS", Txt.t(player,
                     "Hilde: open Skills, click Combat and learn the glowing node on the left.",
                     "Hilde: Öffne Skills, klick Combat an und lerne den leuchtenden Knoten links."), "COMBAT");
+            case EQUIP_PET -> new QuestProgressAccess.JournalCall("PETS", Txt.t(player,
+                    "Wren: click your rabbit, then Equip Pet.",
+                    "Wren: Klick dein Kaninchen an, dann Equip Pet."));
             case BAKE_BISCUIT -> new QuestProgressAccess.JournalCall("RECIPES", Txt.t(player,
                     "Hob: the Pet Biscuit is in the Recipe Book, under AetherMobs. Follow the gold ring: the shelf, the arrow to the next page, the biscuit, then Insta Craft.",
                     "Hob: Der Pet Biscuit steht im Rezeptbuch, unter AetherMobs. Folge dem goldenen Ring: das Regal, der Pfeil zur nächsten Seite, der Biscuit, dann Insta Craft."),
@@ -460,6 +469,7 @@ public final class Director {
             case BAKE_BISCUIT -> Txt.t(p, "Bake a §ePet Biscuit §7(Journal, Recipe Book)", "Back einen §ePet Biscuit §7(Journal, Rezeptbuch)");
             case TALK_WREN -> Txt.t(p, "Go down to §dWren's §ffold", "Geh hinunter zu §dWrens §fPferch");
             case CATCH_PET -> Txt.t(p, "Throw the sphere at the rabbit §7(right-click)", "Wirf die Sphere auf das Kaninchen §7(Rechtsklick)");
+            case EQUIP_PET -> Txt.t(p, "Journal, then §ePets§f: send your rabbit out", "Journal, dann §ePets§f: Schick dein Kaninchen raus");
             case FEED_PET -> hasTreat(p)
                     ? Txt.t(p, "Feed it the §ePet Biscuit §7(right-click)", "Gib ihm den §ePet Biscuit §7(Rechtsklick)")
                     : Txt.t(p, "Bake a §ePet Biscuit §7(4 wheat, Recipe Book)", "Back einen §ePet Biscuit §7(4 Weizen, Rezeptbuch)");
@@ -579,11 +589,9 @@ public final class Director {
                     p.playSound(p.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.7f, 1.2f);
                     // a small card at the top: the view is the reward here, nothing may stand in front of it
                     Guide.note(p, Txt.t(p, "The Overlook", "Der Ausblick"),
-                            List.of(Txt.t(p, "§7All of Morningbell: the forge with its wheel, the village, the harbour.",
-                                            "§7Ganz Morningbell: die Schmiede mit dem Rad, das Dorf, der Hafen."),
-                                    Txt.t(p, "§7The sail with the red bell is §fyour ferry§7.",
-                                            "§7Das Segel mit der roten Glocke ist §fdeine Fähre§7.")),
-                            Txt.t(p, "The stair beside you leads down to the quarry", "Die Treppe neben dir führt hinab zum Steinbruch"));
+                            List.of(Txt.t(p, "§7The sail with the red bell is §fyour ferry§7.",
+                                    "§7Das Segel mit der roten Glocke ist §fdeine Fähre§7.")),
+                            null);
                 }
             }
             case WEAR_ARMOR -> {
@@ -619,6 +627,12 @@ public final class Director {
                 }
             }
             case CATCH_PET -> watchCatch(p, s, tick);
+            case EQUIP_PET -> {
+                PetAccess pets = AetherServices.pets();
+                if (pets != null && pets.hasEquipped(p)) {
+                    petOut(p, s);
+                }
+            }
             case FEED_PET -> {
                 PetAccess pets = AetherServices.pets();
                 if (pets != null && !pets.hasEquipped(p) && tick - s.lastCall > 20L * 15L) {
@@ -772,6 +786,8 @@ public final class Director {
                     "Journal (Rechtsklick aufs Buch), Rezeptbuch, das Regal AetherMobs. Der goldene Ring zeigt den Weg, auch den Pfeil zur nächsten Seite. Dann Insta Craft.");
             case TALK_WREN -> Txt.t(p, "I'm at the sheep fold below the Old Watch. The arrows know the way.",
                     "Ich bin am Schafpferch unter der Alten Wacht. Die Pfeile kennen den Weg.");
+            case EQUIP_PET -> Txt.t(p, "Journal (right-click the book), then Pets. Click your rabbit, then Equip Pet.",
+                    "Journal (Rechtsklick aufs Buch), dann Pets. Klick dein Kaninchen an, dann Equip Pet.");
             case CATCH_PET -> Txt.t(p, "Sphere in your hand, look at the rabbit, right-click. When the bar under your crosshair says Now, click once more.",
                     "Sphere in die Hand, schau das Kaninchen an, Rechtsklick. Wenn die Leiste unter deinem Fadenkreuz Now sagt, klick noch einmal.");
             case FEED_PET -> hasTreat(p)
@@ -822,7 +838,8 @@ public final class Director {
 
     /** Wren's steps and Hob's biscuit: without pets on the server they are passed by. */
     private static boolean petStep(Step step) {
-        return step == Step.TALK_WREN || step == Step.CATCH_PET || step == Step.BAKE_BISCUIT || step == Step.FEED_PET;
+        return step == Step.TALK_WREN || step == Step.CATCH_PET || step == Step.EQUIP_PET || step == Step.BAKE_BISCUIT
+                || step == Step.FEED_PET;
     }
 
     /**
@@ -860,7 +877,7 @@ public final class Director {
         if (petStep(step) && AetherServices.pets() == null) {
             // no pets on this server: Wren has nothing to teach, the way goes on to Hob (his field without the
             // biscuit), and after his wheat to Captain Wim
-            step = step == Step.TALK_WREN || step == Step.CATCH_PET ? Step.TALK_HOB : Step.TALK_WIM_BELL;
+            step = step == Step.TALK_WREN || step == Step.CATCH_PET || step == Step.EQUIP_PET ? Step.TALK_HOB : Step.TALK_WIM_BELL;
         }
         Step before = s.step;
         if (before != step && !s.free && before != Step.DONE) {
@@ -996,6 +1013,14 @@ public final class Director {
             if (step == Step.CATCH_PET && pets.petCount(p) == 0 && !hasSphere(p)) {
                 giveSphere(p);
             }
+            if (step == Step.EQUIP_PET && pets.petCount(p) == 0) {
+                // staff jumped here: the lesson needs a caught pet to send out
+                try {
+                    pets.giveDevPet(p, LESSON_PET);
+                } catch (RuntimeException ex) {
+                    plugin.getLogger().warning("Could not hand " + p.getName() + " a pet for the lesson: " + ex);
+                }
+            }
             if ((step == Step.BAKE_BISCUIT || step == Step.FEED_PET) && pets.petCount(p) == 0) {
                 // staff jumped here: the biscuit needs a pet that is out (equipDevPet gives one and sends it out)
                 try {
@@ -1111,6 +1136,7 @@ public final class Director {
                 if (pets != null && !pets.hasEquipped(p)) {
                     pets.equipDevPet(p, LESSON_PET);
                 }
+                onUsed(p, "AETHER_PET");
             }
             case "feed" -> onUsed(p, "PET_TREAT");
             case "clanger" -> {
@@ -1259,10 +1285,8 @@ public final class Director {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline() && of(p) == s && s.step == Step.RING_BELL) {
                 Guide.note(p, Txt.t(p, "Your first morning", "Dein erster Morgen"),
-                        List.of(Txt.t(p, "§fRing the bell §7in front of you: right-click it.",
-                                        "§fLäute die Glocke §7vor dir: Rechtsklick drauf."),
-                                Txt.t(p, "§7The bar at the top always shows your next step.",
-                                        "§7Die Leiste oben zeigt immer deinen nächsten Schritt.")), null);
+                        List.of(Txt.t(p, "§7The bar at the top always shows your next step.",
+                                "§7Die Leiste oben zeigt immer deinen nächsten Schritt.")), null);
             }
         }, 36L);
     }
@@ -1673,6 +1697,8 @@ public final class Director {
                 }
                 say(p, Cast.WREN, catchLines(p), List.of());
             }
+            case EQUIP_PET -> say(p, Cast.WREN, List.of(Txt.t(p, "Open your Journal, then Pets. Click your rabbit, then Equip Pet: it comes out and walks with you.",
+                    "Öffne dein Journal, dann Pets. Klick dein Kaninchen an, dann Equip Pet: Es kommt raus und läuft mit dir.")), List.of());
             default -> {
                 if (s.step.ordinal() < Step.TALK_WREN.ordinal()) {
                     say(p, Cast.WREN, List.of(Txt.t(p, "Hello! Finish with the others first, then come and meet the rabbits.",
@@ -2026,15 +2052,19 @@ public final class Director {
                     react(p, Cast.ANSEL, Txt.t(p, "Now that has a bite. Hilde at the Old Watch will want to see it.",
                             "Jetzt hat das Biss. Hilde an der Alten Wacht will das sehen."));
                     Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Boosters", "Booster"),
-                            List.of(Txt.t(p, "§7Nine of one material, pressed at a workbench: a booster.", "§7Neun Stück eines Materials, an der Werkbank gepresst: ein Booster."),
-                                    Txt.t(p, "§7At an anvil: gear on the seal, booster into a slot.", "§7Am Amboss: Teil aufs Siegel, Booster in einen Platz."),
-                                    Txt.t(p, "§7They come out again with one click.", "§7Mit einem Klick kommen sie wieder raus.")),
+                            List.of(Txt.t(p, "§7Nine of one material at a workbench: a booster.", "§7Neun gleiche Stücke an der Werkbank: ein Booster."),
+                                    Txt.t(p, "§7At an anvil it goes into a slot of your gear.", "§7Am Amboss kommt er in einen Platz deiner Ausrüstung.")),
                             null, Txt.t(p, "Next: Hilde at the Old Watch", "Als Nächstes: Hilde an der Alten Wacht"), "§c");
                 }
             }
             case "PET_CATCH" -> {
                 if (s.step == Step.CATCH_PET) {
                     caught(p, s);
+                }
+            }
+            case "AETHER_PET" -> {
+                if (s.step == Step.EQUIP_PET) {
+                    petOut(p, s);
                 }
             }
             case "PET_TREAT" -> {
@@ -2114,8 +2144,7 @@ public final class Director {
             react(p, Cast.HILDE, Txt.t(p, "Good. But straw forgives. The old graveyard down the lane to the lighthouse: put four of the dead back to rest.",
                     "Gut. Aber Stroh verzeiht alles. Der alte Friedhof, den Weg zum Leuchtturm hinab: Bring vier der Toten zur Ruhe."));
             Guide.note(p, Txt.t(p, "Real monsters", "Echte Monster"),
-                    List.of(Txt.t(p, "§7Everything the dummy taught works on them too.", "§7Alles von der Puppe wirkt auch bei ihnen."),
-                            Txt.t(p, "§7They give no sign: §fparry §7just before the blow lands.", "§7Sie zeigen kein Zeichen: §fparier§7, kurz bevor der Schlag sitzt.")),
+                    List.of(Txt.t(p, "§7They give no sign: §fparry §7just before they hit.", "§7Kein Zeichen: §fparier§7, kurz bevor sie treffen.")),
                     null);
             return;
         }
@@ -2143,10 +2172,9 @@ public final class Director {
     private void trained(Player p, String line) {
         react(p, Cast.HILDE, line);
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "How you fight here", "So kämpfst du hier"),
-                List.of(Txt.t(p, "§fFull swings §7hit hard. Three in a row: a finisher.", "§fVolle Schläge §7treffen hart. Drei hintereinander: ein Finisher."),
+                List.of(Txt.t(p, "§7Three §ffull swings §7in a row: a finisher.", "§7Drei §fvolle Schläge §7in Folge: ein Finisher."),
                         Txt.plainKeys(p, Txt.t(p, "§eYellow !§7: parry with §f{swap}", "§eGelbes !§7: parieren mit §f{swap}")),
-                        Txt.plainKeys(p, Txt.t(p, "§cRed !!§7: roll with §f{sneak} §7+ §f{jump}", "§cRotes !!§7: rollen mit §f{sneak} §7+ §f{jump}")),
-                        Txt.t(p, "§7Parry and roll cost §6stamina§7.", "§7Parieren und Rollen kosten §6Ausdauer§7.")),
+                        Txt.plainKeys(p, Txt.t(p, "§cRed !!§7: roll with §f{sneak} §7+ §f{jump}", "§cRotes !!§7: rollen mit §f{sneak} §7+ §f{jump}"))),
                 null, Txt.t(p, "Next: Wren at her fold", "Als Nächstes: Wren an ihrem Pferch"), "§a");
     }
 
@@ -2216,8 +2244,8 @@ public final class Director {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (p.isOnline() && of(p) == s) {
                         Guide.note(p, Txt.t(p, "Skills", "Skills"),
-                                List.of(Txt.t(p, "§7Everything you do trains its skill: wood trains §fForaging§7.",
-                                        "§7Alles, was du tust, trainiert seinen Skill: Holz trainiert §fHolzsammeln§7.")),
+                                List.of(Txt.t(p, "§7Wood trains §fForaging§7. All you do trains a skill.",
+                                        "§7Holz trainiert §fHolzsammeln§7. Alles trainiert einen Skill.")),
                                 null);
                     }
                 }, 50L);
@@ -2323,8 +2351,8 @@ public final class Director {
         taskDone(p, s, Step.TRADE_HOB);
         react(p, Cast.HOB, Txt.t(p, "That will do! Bring them over.", "Das reicht! Bring sie rüber."));
         Guide.note(p, Txt.t(p, "Farming", "Ackerbau"),
-                List.of(Txt.t(p, "§7The mainland has whole farms: wheat, carrots, potatoes and more.",
-                        "§7Auf dem Festland gibt es ganze Farmen: Weizen, Karotten, Kartoffeln und mehr.")),
+                List.of(Txt.t(p, "§7The mainland has whole farms to work.",
+                        "§7Auf dem Festland gibt es ganze Farmen.")),
                 null);
     }
 
@@ -2337,10 +2365,9 @@ public final class Director {
     /** The card that sums up the quarry (shown once the iron breaks, whichever way it came to that). */
     private static void miningCard(Player p) {
         Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Mining", "Bergbau"),
-                List.of(Txt.t(p, "§7Every ore needs §fMining Power§7: coal §f8§7, copper §f14§7, iron §f24§7.",
-                                "§7Jedes Erz braucht §fAbbaukraft§7: Kohle §f8§7, Kupfer §f14§7, Eisen §f24§7."),
-                        Txt.t(p, "§7Your pickaxe and your Mining Armour add up.", "§7Spitzhacke und Bergbau-Rüstung zählen zusammen."),
-                        Txt.t(p, "§7Every better ore makes the gear for the next one.", "§7Jedes bessere Erz macht die Ausrüstung fürs nächste.")),
+                List.of(Txt.t(p, "§7Ores need §fMining Power§7: coal §f8§7, copper §f14§7, iron §f24§7.",
+                                "§7Erze brauchen §fAbbaukraft§7: Kohle §f8§7, Kupfer §f14§7, Eisen §f24§7."),
+                        Txt.t(p, "§7Pickaxe and Mining Armour add up.", "§7Spitzhacke und Bergbau-Rüstung zählen zusammen.")),
                 null, Txt.t(p, "Next: Ansel at the forge", "Als Nächstes: Ansel in der Schmiede"), "§7");
     }
 
@@ -2584,10 +2611,7 @@ public final class Director {
         }
     }
 
-    /**
-     * The first pet is caught. It comes out by itself (the pet plugin sends a first pet out, nobody has to find the
-     * Pets page for it), and it is hungry: on to Hob.
-     */
+    /** The first pet is caught: now the player sends it out from the Journal's Pets page. */
     private void caught(Player p, Session s) {
         if (s.step != Step.CATCH_PET) {
             return;
@@ -2595,23 +2619,31 @@ public final class Director {
         s.progress(now());
         s.seen.add("first-pet");
         saveFacts(p, s);
-        taskDone(p, s, Step.TALK_HOB);
-        react(p, Cast.WREN, Txt.t(p, "It's yours! And it's hungry: Hob on the Downs grows what pets eat.",
-                "Es gehört dir! Und es hat Hunger: Hob auf den Downs baut an, was Pets fressen."));
+        taskDone(p, s, Step.EQUIP_PET);
+        react(p, Cast.WREN, Txt.t(p, "Caught! Now send it out: Journal, then Pets. Click it, then Equip Pet.",
+                "Gefangen! Jetzt schick es raus: Journal, dann Pets. Klick es an, dann Equip Pet."));
         giftSpheres(p, s);
+    }
+
+    /** The pet walks beside the player: it is hungry, on to Hob. */
+    private void petOut(Player p, Session s) {
+        if (s.step != Step.EQUIP_PET) {
+            return;
+        }
+        s.progress(now());
+        taskDone(p, s, Step.TALK_HOB);
+        react(p, Cast.WREN, Txt.t(p, "There it is! And it's hungry: Hob on the Downs grows what pets eat.",
+                "Da ist es! Und es hat Hunger: Hob auf den Downs baut an, was Pets fressen."));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (!p.isOnline() || of(p) != s) {
                 return;
             }
             Guide.card(p, Txt.t(p, "LEARNT", "GELERNT"), Txt.t(p, "Pets", "Pets"),
-                    List.of(Txt.t(p, "§7Wild pets are caught with a Catch Sphere. A miss rolls back to you.",
-                                    "§7Wilde Pets fängst du mit einer Catch Sphere. Ein Fehlwurf rollt zu dir zurück."),
-                            Txt.t(p, "§7Your pet walks with you, helps you and levels up.", "§7Dein Pet läuft mit dir, hilft dir und steigt im Level."),
-                            Txt.t(p, "§7Journal › Character › Pets: your pets and the §fAetherlex§7, every kind and where it lives.",
-                                    "§7Journal › Charakter › Pets: deine Pets und das §fAetherlex§7, jede Art und wo sie lebt."),
-                            Txt.t(p, "§7More spheres: coal and planks at any workbench.", "§7Mehr Spheren: Kohle und Bretter an jeder Werkbank.")),
+                    List.of(Txt.t(p, "§7Catch wild pets with a Catch Sphere.", "§7Wilde Pets fängst du mit einer Catch Sphere."),
+                            Txt.t(p, "§7Journal › Pets sends them out. They help you and level up.",
+                                    "§7Journal › Pets schickt sie raus. Sie helfen dir und steigen auf.")),
                     null, Txt.t(p, "Next: Hob on the Downs", "Als Nächstes: Hob auf den Downs"), "§d");
-        }, 60L);
+        }, 40L);
     }
 
     /** The rabbit ate the biscuit: the island's last errand is Captain Wim's. */

@@ -540,15 +540,37 @@ public final class CombatSystem {
         if (name.endsWith("_PICKAXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE") || type == Material.FISHING_ROD) {
             return false;
         }
-        if (name.endsWith("_SWORD") || name.endsWith("_AXE") || type == Material.MACE || type == Material.TRIDENT
+        if (name.endsWith("_AXE")) {
+            // an axe is a weapon only when it is made to fight: a felling axe (Burr's, the Foraging axes, a plain
+            // vanilla one) is a tool, and dodge, roll and parry stay with weapons (Robb 2026-12-13: "man kann auch
+            // dodgen mit ner Holzfäller-Axt")
+            return items.isAetherionItem(stack) && !gatheringTool(items.getProfile(stack));
+        }
+        if (name.endsWith("_SWORD") || type == Material.MACE || type == Material.TRIDENT
                 || type == Material.BOW || type == Material.CROSSBOW) {
             return true;
         }
         if (!items.isAetherionItem(stack)) {
             return false;
         }
+        if (gatheringTool(items.getProfile(stack))) {
+            return false;
+        }
         return items.isShortbow(stack) || items.isLongbow(stack) || items.isWand(stack) || items.isCustomCrossbow(stack)
                 || items.getStat(stack, ItemCapability.DAMAGE) > 0.0;
+    }
+
+    /**
+     * A tool for gathering (its profile mines, fells, harvests or fishes and has no Damage): never a weapon, whatever
+     * it is made of. The same reading as the anvil's yellow ring for tools (BoosterSocketMenu#tintFor).
+     */
+    static boolean gatheringTool(de.aetherion.items.model.ItemProfile profile) {
+        if (profile == null || profile.hasCapability(ItemCapability.DAMAGE)) {
+            return false;
+        }
+        return profile.hasCapability(ItemCapability.MINING_POWER) || profile.hasCapability(ItemCapability.FORTUNE)
+                || profile.hasCapability(ItemCapability.HARVEST_SPREAD) || profile.hasCapability(ItemCapability.FISHING_SPEED)
+                || profile.hasCapability(ItemCapability.FISHING_CATCH);
     }
 
     /** Ranged and wand items keep their own fire logic; melee cadence leaves them alone. */
