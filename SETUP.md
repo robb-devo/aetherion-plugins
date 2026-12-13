@@ -6,7 +6,7 @@ Paper orders plugins by their `depend` / `softdepend` lists, not by file name.
 
 - **AetherionCore** loads at `STARTUP`. Every other plugin of the root reactor hard-depends on it, so Core goes on
   every backend, the hub included (Pit `depend`s on it for `FancyNpcFacade`).
-- Other hard depends: AetherionQuests, AetherMobs and AetherionStressBots need **AetherionItems**; AetherionGnomon
+- Other hard depends: AetherionQuests and AetherMobs need **AetherionItems**; AetherionGnomon
   needs **BossEngine**; AetherionMining and AetherionFarming need **WorldGuard**.
 - SamuraiBoss (`load: POSTWORLD`) only soft-depends on Core, Items and Quests.
 
@@ -29,7 +29,6 @@ Paper orders plugins by their `depend` / `softdepend` lists, not by file name.
 | AetherionPit | WorldEdit / FAWE, FancyNpcs, PlaceholderAPI, DiscordSRV |
 | AetherionGnomon | Items, Quests (hard: BossEngine; mmo-r only) |
 | AetherionTutorial | Items, Quests, AetherMobs, BossEngine, Foraging, Mining, FancyNpcs |
-| AetherionStressBots | AetherMobs, Quests, Hub, Beta (hard: Items) |
 
 The `plugin.yml` of each module is the source of truth; update this table when one changes.
 
@@ -49,12 +48,3 @@ AetherionCore `config.yml` → `wipe.*` (`shared-root`, `servers`, `dry-run`). T
 
 See [README.md](README.md), section "Build". Jars land in each module's `target/`.
 
-## Test bots
-
-QA Mineflayer bots (mine / forage / catch / roam / combat / fish / trade / quest / pad) live in **AetherionStressBots**. They only **start from Dev menu / commands** when `plugins/AetherionStressBots/config.yml` has `testbots.enabled: true`.
-
-1. On the host: `cd AetherionStressBots/runner && cp config.example.json config.json` — set `velocitySecret` locally, never commit it. After island-safety updates, merge `testbots.safety` + new role anchors into the live plugin YAML (jar defaults do not overwrite) and matching `anchors` into `runner/config.json`.
-2. `npm start -- --listen` (HTTP control on `127.0.0.1:18765`).
-3. In-game: `/dev` → page 2 → **Testbots**, or `/stressbots start mine 3` / `/botreport`.
-
-Details, role limits, and later-wave gaps: [AetherionStressBots/README.md](AetherionStressBots/README.md).

@@ -54,7 +54,7 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 | SamuraiBoss | Standalone boss | 16k |
 | AetherionMining / Foraging / Farming / Fishing | Gathering isles (Eldervale) | 20k / 16k / 11k / 9k |
 | AetherionGnomon | Adaptive boss encounter. A test boss to check a concept, not part of the story or the game (Robb, 11-10): no work goes into it | 9k |
-| AetherionBeta / Pit / StressBots | Beta tooling, Pit minigame, QA load bots | 3k / 2k / 4k |
+| AetherionBeta / Pit | Beta tooling, the hub (sky isle) | 3k / 2k |
 | AetherionTutorial | Morningbell, the tutorial isle (role isle on mmo-t, role main on mmo-r) + its world generator | 7k (+ 6k Python) |
 | AetherionProxy | Velocity plugin: sends the resource pack once per session (own build, JDK 25) | 0.3k |
 

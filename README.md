@@ -29,7 +29,6 @@ Root reactor (`pom.xml`, 17 modules, one Paper plugin each):
 | [AetherionForaging](AetherionForaging/) | Foraging isle / groves |
 | [AetherionFishing](AetherionFishing/) | Fishing isle |
 | [AetherionBeta](AetherionBeta/) | Beta checklist, feedback, admin tools |
-| [AetherionStressBots](AetherionStressBots/) | QA Mineflayer bots |
 | [AetherionGnomon](AetherionGnomon/) | GNOMON: adaptive test boss on BossEngine (mmo-r); no work goes into it |
 | [AetherionTutorial](AetherionTutorial/) | Morningbell, the tutorial isle (mmo-t) + its world generator |
 
@@ -73,7 +72,6 @@ island, `/capital` on the isles lands in the capital). Runbook + smoke test: `ae
 - [docs/DUPING_CHECKLIST.md](docs/DUPING_CHECKLIST.md) — economy / transfer checks
 - [docs/FORAGING_ELDERVALE.md](docs/FORAGING_ELDERVALE.md) · [docs/MINING_ELDERVALE.md](docs/MINING_ELDERVALE.md) · [docs/CODEX_SKILLS_OVERHAUL.md](docs/CODEX_SKILLS_OVERHAUL.md)
 - [docs/npc/NPC_DIALOGUE_OVERHAUL.md](docs/npc/NPC_DIALOGUE_OVERHAUL.md)
-- [AetherionStressBots/README.md](AetherionStressBots/README.md) — QA/stress bots
 
 ## Build
 
