@@ -1,9 +1,10 @@
 #!/bin/bash
-# Round tool3d goes live (2026-12-13): the tools in the hand are 3D models (PR 423) and the Journal's bookmarks carry
-# their names on the left (PR 421).
+# Round tool3d goes live (2026-12-13): the tools in the hand are 3D models (PR 423), the Journal's bookmarks carry
+# their names on the left (PR 421) and the HUD's status tile grows into the top-left screen corner (PR 424).
 #   pack:   the served pack built on the PC from the live one (served.zip): 30 tool models and their textures under
 #           aetherion:item/tool, the 30 item models the live material files already name for those CustomModelData
-#           (they now only point at the tool models), and the Journal's name font jrn_y22. Every row of the live pack
+#           (they now only point at the tool models), the Journal's name font jrn_y22, the status tile's four plates
+#           and the carrier font (in v1_21_1/ and the ae_hud_* overlays). Every row of the live pack
 #           must still be there (the farm and fish props, the gun's 4 echo_shard rows and 26 sound events), no CIT
 #           rule may cover the tools, no overlay may hide them. pack.path names the served zip, the proxy's url must
 #           serve exactly that file, live.sha1 is the sha1 of the zip the PC built from. It goes first.
@@ -63,6 +64,8 @@ has_class "$(J AetherionCore)" 'de/aetherion/core/world/PropSpin.class' || need 
 # this round (PR 421): the Journal's home page takes the bookmarks' names, and the Items jar hands them over
 names "$(J AetherionCore)" 'de/aetherion/core/api/JournalPage.class' 'Ljava/util/Map;Ljava/util/Map;II' || need "the Core jar's JournalPage takes no bookmark names (not this round's, PR 421)"
 names "$(J AetherionItems)" 'de/aetherion/items/menu/JournalMenu.class' 'Ljava/util/Map;Ljava/util/Map;II' || need "the Items jar's Journal hands over no bookmark names (not this round's, PR 421)"
+# and PR 424: the status tile's plate starts left of the tile and is wider (HudPen.PLATE_X, PLATE_ADVANCE)
+names "$(J AetherionItems)" 'de/aetherion/items/hud/HudPen.class' 'PLATE_ADVANCE' || need "the Items jar's status tile does not reach into the corner (not this round's, PR 424)"
 has_class "$(J AetherionCore)" 'de/aetherion/core/api/PageMotion.class' || need "the Core jar has no PageMotion (PR 404)"
 python3 - "$(J AetherionCore)" <<'PY2' || need "the Core jar still deep-clones packets (InventoryVeil or PageMotion)"
 import sys, zipfile

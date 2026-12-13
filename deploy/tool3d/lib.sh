@@ -1,7 +1,8 @@
 # Round tool3d (2026-12-13): the tools in the hand become 3D models (PR 423: Fable's pickaxes and swords, the axes,
 # the hoes drawn as scythes and the fishing rods; 30 models, the item CustomModelData stay as they are) and the
-# Journal's bookmarks get their names written left of them (PR 421). The served pack, AetherionCore on every server and
-# AetherionItems on the servers that load it. No world patch, no config.
+# Journal's bookmarks get their names written left of them (PR 421), the HUD's status tile grows into the top-left
+# screen corner (PR 424). The served pack, AetherionCore on every server and AetherionItems on the servers that load
+# it. No world patch, no config.
 # What go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share.
 # Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
@@ -18,7 +19,7 @@ ALL_PLUGINS="AetherionCore AetherionItems"
 # what the players read right before their server restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line in the chat)
 # a clickable line: Core's ChatGate keeps clickable lines in the chat (a plain system line becomes a quiet note)
-NOTICE='tellraw @a {"text":"Kurzer Neustart: neue 3D-Werkzeuge und die Journal-Lesezeichen. Gleich wieder da.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Neustart"}}'
+NOTICE='tellraw @a {"text":"Kurzer Neustart: neue 3D-Werkzeuge, Journal-Lesezeichen und die HUD-Ecke. Gleich wieder da.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Neustart"}}'
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }

@@ -3,10 +3,12 @@
 
   python3 pack_check.py <live.zip> <new.zip> <expected.sha256> <overrides.json>
 
-The new pack is built on the PC with build_served_pack.py from the live zip. This round brings the tools in the hand
+The new pack is built on the PC with build_served_pack.py from the live one. This round brings the tools in the hand
 as 3D models (PR 423): 30 models and textures under aetherion:item/tool, and the 30 item models the live material
-files name for the tools' CustomModelData (minecraft:item/<tool>), which now only point at them; and the Journal's
-bookmark-name font jrn_y22 (PR 421). expected.sha256 names those 91 files with the sha256 they have in the merged
+files name for the tools' CustomModelData (minecraft:item/<tool>), which now only point at them; the Journal's
+bookmark-name font jrn_y22 (PR 421); and the status tile that grows into the top-left screen corner (PR 424): its four
+plates (carrier textures) and the carrier font, which the build puts into the 1.21.1 overlay (v1_21_1/) and the six
+HUD overlays (ae_hud_*). expected.sha256 names those 102 files with the sha256 they have in the merged
 tree: the new pack must hold exactly those bytes. overrides.json holds the 31 tool rows (material, CustomModelData,
 model) that must lead there (the Wooden Rod 2601 shows the first rod) and, kept from the rounds before (they must
 still be there), the farm and fish props' 81 turtle_scute rows and the gun's 4 echo_shard rows; sounds_gun.json, the
@@ -23,7 +25,7 @@ import re
 import sys
 import zipfile
 
-N_FILES = 91
+N_FILES = 102
 N_ROWS = 116
 
 # The names the round's tools carry, by material (CustomItem, ForagingItems, FarmingItems, FishingItems): a CIT rule
