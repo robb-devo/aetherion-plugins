@@ -42,6 +42,8 @@ names() { unzip -p "$1" "$2" 2>/dev/null | grep -aqF "$3"; }
 J() { new_jar "$1"; }
 has_class "$(J AetherionCore)" 'de/aetherion/core/network/CarriedTags.class' || need "the Core jar has no CarriedTags (older than PR 440)"
 names "$(J AetherionMining)" 'de/aetherion/mining/lullveins/Lullveins.class' 'lullveins arrive' || need "the Mining jar's Lullveins do not hand over (older than PR 440)"
+# PR 442: the first hop never wipes the Lullveins state (whole/partial carried tags)
+names "$(J AetherionCore)" 'de/aetherion/core/network/CarriedTags.class' 'carried-tags-whole' || need "the Core jar's CarriedTags has no whole/partial marker (older than PR 442)"
 has_class "$(J BossEngine)" 'de/aetherion/bossengine/loot/BossAccountXp.class' || need "the BossEngine jar has no BossAccountXp (older than PR 437)"
 # PR 441: every particle call through Vfx.particle, the network-wide net, the sprites, the new sound events
 has_class "$(J AetherionCore)" 'de/aetherion/core/api/Vfx$Shape.class' || need "the Core jar has no Vfx\$Shape (older than PR 441)"
