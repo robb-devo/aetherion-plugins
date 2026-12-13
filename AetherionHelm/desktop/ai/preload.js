@@ -16,7 +16,8 @@ contextBridge.exposeInMainWorld("lullvaneWin", {
   },
 });
 
-if (location.protocol === "https:") {
+// the panel (https); in a dev run (LULLVANE_DEV) the page comes from the local Vite server
+if (location.protocol === "https:" || location.hostname === "localhost") {
   contextBridge.exposeInMainWorld("lullvaneAI", {
     status: () => ipcRenderer.invoke("ai:status"),
     setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
@@ -35,6 +36,24 @@ if (location.protocol === "https:") {
         const h = (_e, ev) => fn(ev);
         ipcRenderer.on("agent:event", h);
         return () => ipcRenderer.removeListener("agent:event", h);
+      },
+    },
+    /** Lull, the local AI on this PC's graphics card (Ollama), and her Werkstatt */
+    local: {
+      status: () => ipcRenderer.invoke("local:status"),
+      start: (req) => ipcRenderer.invoke("local:start", req),
+      answer: (id, allow, always) => ipcRenderer.send("local:answer", id, allow, !!always),
+      stop: () => ipcRenderer.send("local:stop"),
+      workshop: (action, arg) => ipcRenderer.invoke("local:workshop", action, arg),
+      onEvent: (fn) => {
+        const h = (_e, ev) => fn(ev);
+        ipcRenderer.on("local:event", h);
+        return () => ipcRenderer.removeListener("local:event", h);
+      },
+      onJob: (fn) => {
+        const h = (_e, j) => fn(j);
+        ipcRenderer.on("local:job", h);
+        return () => ipcRenderer.removeListener("local:job", h);
       },
     },
     onDelta: (fn) => {

@@ -26,9 +26,11 @@ export function PhoneLink({ compact }: { compact?: boolean }) {
         /* nothing to do */
       }
     };
+    // the PC shows the truth too: a failing sync used to stay invisible here (only the phone turned red)
+    const bad = st.state === "error";
     return (
-      <button type="button" className="link-pill" onClick={copy} title="Diesen Code einmal am Handy eintippen. Dann sind die Chats gleich und das Handy steuert den Agent hier.">
-        <Smartphone />
+      <button type="button" className={cx("link-pill", bad && "linked red")} onClick={copy} title={bad ? `Abgleich klappt gerade nicht: ${st.error || "Fehler"}` : "Diesen Code einmal am Handy eintippen. Dann sind die Chats gleich und das Handy steuert den Agent hier."}>
+        {bad ? <i className="dot red" /> : <Smartphone />}
         <span className="link-label">Handy-Code</span>
         <b className="mono">{code}</b>
         {copied ? <Check className="green" /> : <Copy />}

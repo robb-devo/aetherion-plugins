@@ -1,4 +1,4 @@
-import { BellRing, Bot, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { BellRing, Bot, Brain, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { createStore } from "../lib/store";
 
@@ -27,6 +27,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { id: "ki", label: "KI-Aufgaben", icon: Sparkles, hint: "Aufgaben mit deinem eigenen Anthropic-Key" },
       { id: "agent", label: "Agent", icon: Bot, hint: "Claude arbeitet auf deinem PC (Repo, Server)" },
+      { id: "lokal", label: "Lokal · Lull", icon: Brain, hint: "Deine eigene KI auf deiner Grafikkarte: Plugins, Testserver, Training" },
     ],
   },
   {

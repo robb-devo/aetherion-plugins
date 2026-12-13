@@ -1,0 +1,288 @@
+/* Lull · Lokale KI (page Lokal). Builds on the chat and card styles of app.css. */
+
+.lull-page > .tabs {
+  margin-bottom: 14px;
+}
+.lull-page.chat-page > .tabs {
+  flex: none;
+}
+
+.lull-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lull-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+.lull-pill svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lull-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.lull-grid > .banner,
+.lull-grid > .lull-quick,
+.lull-grid > .lull-flow-card,
+.lull-grid > .lull-stats,
+.lull-grid > .lull-editor {
+  grid-column: 1 / -1;
+}
+.lull-pad {
+  padding: 0 4px 6px;
+}
+.lull-pad.small,
+.lull-grid .small {
+  font-size: 12px;
+}
+
+.lull-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lull-empty .lull-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  max-width: 560px;
+  width: 100%;
+}
+.lull-suggest button,
+.lull-chips button {
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--well);
+  color: var(--text-2);
+  border-radius: 12px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 160ms, color 160ms, border-color 160ms;
+}
+.lull-suggest button:hover,
+.lull-chips button:hover,
+.lull-chips button.on {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--text);
+}
+.lull-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lull-chips button {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+
+.lull-live {
+  opacity: 0.92;
+}
+.lull-rate {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 2px;
+}
+.lull-rate-form {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+.lull-rate-form .input {
+  flex: 1;
+}
+
+.lull-build,
+.lull-log {
+  margin-top: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--well);
+  padding: 10px 12px;
+}
+.lull-build.ok {
+  border-color: color-mix(in srgb, var(--green) 40%, transparent);
+}
+.lull-build.bad {
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+}
+.lull-build pre,
+.lull-log pre,
+.lull-joblog,
+.lull-read {
+  margin: 8px 0 0;
+  max-height: 340px;
+  overflow: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text-2);
+}
+.lull-joblog {
+  margin: 10px 4px 4px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  max-height: 260px;
+}
+.lull-read {
+  max-height: 60vh;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+}
+.lull-textarea {
+  width: 100%;
+  min-height: 52vh;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.lull-details {
+  margin-top: 10px;
+  padding: 0 4px;
+}
+.lull-details summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.lull-flow {
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  overflow-x: auto;
+  padding: 4px 2px 10px;
+}
+.lull-step {
+  flex: 1 1 0;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--well);
+  border: 1px solid var(--line);
+}
+.lull-step b {
+  font-size: 13px;
+}
+.lull-step span:last-child {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.lull-arrow {
+  flex: none;
+  width: 22px;
+  align-self: center;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+  position: relative;
+}
+.lull-arrow::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -4px;
+  border: 5px solid transparent;
+  border-left-color: var(--accent);
+  border-right: 0;
+}
+
+.lull-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.lull-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lull-bar {
+  display: grid;
+  grid-template-columns: 130px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.lull-bar i {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--accent-grad);
+  min-width: 4px;
+}
+.lull-bar b {
+  text-align: right;
+  color: var(--text);
+}
+
+@media (max-width: 720px) {
+  .lull-grid {
+    grid-template-columns: 1fr;
+  }
+  .lull-flow {
+    flex-direction: column;
+  }
+  .lull-arrow {
+    width: 2px;
+    height: 16px;
+    align-self: center;
+    background: linear-gradient(180deg, transparent, var(--accent));
+  }
+  .lull-arrow::after {
+    display: none;
+  }
+}
+
+.lull-hz {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.lull-hz-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 8px;
+  font-size: 13.5px;
+}
+.lull-hz-head svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}

@@ -8,9 +8,15 @@ const path = require("node:path");
 const fs = require("node:fs");
 const aiVault = require("./ai/ipc");
 const aiAgent = require("./ai/agent");
+const aiLocal = require("./ai/local");
 const notify = require("./notify");
 
+// A dev run (LULLVANE_DEV=http://localhost:5173) shows the local Vite server and keeps its own data folder, so it runs next to
+// the installed Bridge without taking its place.
+const DEV = /^http:\/\/localhost:\d+$/.test(process.env.LULLVANE_DEV || "") ? process.env.LULLVANE_DEV : "";
+if (DEV) app.setPath("userData", path.join(app.getPath("appData"), "Lullvane Bridge Dev"));
 const cfg = (() => {
+  if (DEV) return { url: DEV };
   try {
     return JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
   } catch {
@@ -24,6 +30,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   let win = null;
   let agent = null;
+  let lull = null;
 
   const bringUp = (page) => {
     if (!win) return create(page);
@@ -119,7 +126,7 @@ if (!app.requestSingleInstanceLock()) {
 
   notify.init((id, action, data) => {
     const d = data && typeof data === "object" ? data : {};
-    if (action === "allow" || action === "deny" || action === "always") return agent?.answer(d.id, action !== "deny", action === "always");
+    if (action === "allow" || action === "deny" || action === "always") return (d.src === "local" ? lull : agent)?.answer(d.id, action !== "deny", action === "always");
     if (action === "reload") {
       bringUp();
       return win?.webContents.reloadIgnoringCache();
@@ -165,6 +172,16 @@ if (!app.requestSingleInstanceLock()) {
     }
   });
 
+  // Lull (the local AI): asks, done and errors as popups too, but no progress lines (she is quick and runs often)
+  aiLocal.onEvent((ev, run) => {
+    const chat = ev.chat || "";
+    const name = run?.title || "Lull";
+    if (ev.k === "ask") notify.show({ id: `lask-${chat}-${ev.id}`, kind: "ask", title: `Lull fragt · ${name}`, text: ev.text, code: true, ttl: 0, actions: [{ id: "allow", label: "Erlauben", primary: true }, { id: "deny", label: "Ablehnen" }, { id: "always", label: "Alles erlauben (dieser Chat)" }], data: { id: ev.id, src: "local", page: "lokal" } });
+    else if (ev.k === "answered") notify.remove(`lask-${chat}-${ev.id}`);
+    else if (ev.k === "done" && !win?.isFocused()) notify.show({ id: `ldone-${chat}`, kind: ev.ok ? "done" : "error", title: (ev.ok ? "Lull ist fertig · " : "Lull hat aufgehört · ") + name, text: `${ev.turns} Schritte · ${ev.tps || "?"} Tokens/s${ev.why ? " · " + ev.why : ""}`, ttl: 9000, data: { page: "lokal" } });
+    else if (ev.k === "error") notify.show({ id: `lerr-${chat}`, kind: "error", title: `Lull · Fehler`, text: firstLines(ev.text, 3), ttl: 12000, data: { page: "lokal" } });
+  });
+
   // the page can raise a popup too (alerts, "Bridge updated")
   ipcMain.on("notify:show", (e, n) => {
     try {
@@ -204,6 +221,7 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(() => {
     aiVault.register(origin); // key vault for the panel's KI-Aufgaben page
     agent = aiAgent.register(origin); // Claude Code agent (Agent page)
+    lull = aiLocal.register(origin); // Lull, the local AI (page Lokal)
     create();
     setTimeout(checkShell, 60_000);
     setInterval(checkShell, 30 * 60_000);

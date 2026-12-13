@@ -16,11 +16,17 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
+  // HELM_DEV_TARGET=https://panel.donnernet.de lets `npm run dev` (and a desktop dev run, LULLVANE_DEV) read the live panel
   server: {
     port: 5173,
-    proxy: {
-      "/api/live": { target: "ws://127.0.0.1:18787", ws: true },
-      "/api": { target: "http://127.0.0.1:18787", changeOrigin: false },
-    },
+    proxy: process.env.HELM_DEV_TARGET
+      ? {
+          "/api/live": { target: process.env.HELM_DEV_TARGET.replace(/^http/, "ws"), ws: true, changeOrigin: true, secure: true },
+          "/api": { target: process.env.HELM_DEV_TARGET, changeOrigin: true, secure: true },
+        }
+      : {
+          "/api/live": { target: "ws://127.0.0.1:18787", ws: true },
+          "/api": { target: "http://127.0.0.1:18787", changeOrigin: false },
+        },
   },
 }));
