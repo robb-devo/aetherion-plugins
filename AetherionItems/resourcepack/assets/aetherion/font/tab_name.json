@@ -19,6 +19,24 @@
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/rule_l.png",
+   "ascent": 7,
+   "height": 15,
+   "chars": [
+    "\ue0a0"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/tab/rule_r.png",
+   "ascent": 7,
+   "height": 15,
+   "chars": [
+    "\ue0a1"
+   ]
   }
  ]
 }

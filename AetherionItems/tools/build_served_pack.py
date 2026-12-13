@@ -33,10 +33,12 @@ COPY = (
     'assets/aetherion/textures/font/map',
     'assets/minecraft/shaders/core/rendertype_text.vsh',
     'assets/minecraft/shaders/core/rendertype_text.json',
-    # The tab list's frame and row fills (2026-12-06): no grey box, the rows in the plates' violet glass. And every
-    # tooltip in the Journal's make, dark ink and a brass line (gen_tooltip.py): this shader for 1.21.1, the two
-    # sprites for the clients from 1.21.2 on.
+    # The tab list's frame and row fills (2026-12-13, gen_tab_art.py write_shader): the three frame fills become ONE
+    # panel in ink and brass, drawn per pixel by the fragment shader, the rows draw nothing. And every tooltip in
+    # the Journal's make, dark ink and a brass line (gen_tooltip.py): this shader for 1.21.1, the two sprites for the
+    # clients from 1.21.2 on.
     'assets/minecraft/shaders/core/rendertype_gui.vsh',
+    'assets/minecraft/shaders/core/rendertype_gui.fsh',
     'assets/minecraft/textures/gui/sprites/tooltip',
     # The tab list's info rows carry no ping bars: TAB sends them latency -1 (empty-slot-ping-value), the client
     # draws "unknown" for that, and this draws it as nothing. Real players always have a latency of 0 or more.
@@ -108,7 +110,7 @@ COPY = (
     # Hub lobby glyphs (gen_hub_glyphs.py): emblem, station icons, drawn by AetherionPit on the hub.
     'assets/aetherion/font/hub.json',
     'assets/aetherion/textures/font/hub',
-    # The tab list's header and footer (gen_tab_art.py): plate, wordmark, the server's plaque, online and ping;
+    # The tab list's header and footer (gen_tab_art.py): wordmark, the server's name between rules, online and ping;
     # sent as text in these fonts by Core's TabFrame on every backend.
     'assets/aetherion/font/tab.json',
     'assets/aetherion/font/tab_name.json',

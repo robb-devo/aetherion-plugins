@@ -31,10 +31,12 @@ import java.util.function.Supplier;
 
 /**
  * The tab list's header and footer for the whole network, drawn by the pack (2026-12-06, Robb: "visuell extrem
- * gepolished, nicht einfach nur Text"). Header: a dark plate in the menu chrome with gold filigree, the LULLVANE
- * wordmark of the logo and the server's name on a sunk plaque. Footer: a slim plate with players online on the
- * network and the player's own ping. Art and line grid: {@code AetherionItems/tools/gen_tab_art.py}; every number
- * here is mirrored there.
+ * gepolished, nicht einfach nur Text"). Since 2026-12-13 the whole list is ONE panel in the HUD's ink and brass: the
+ * pack's rendertype_gui shader draws it from the overlay's three frame fills (Robb: every row looked like a strip of
+ * its own), so header and footer only carry what sits on it. Header: the LULLVANE wordmark (gen_brand.py, hand-set
+ * pixels), the server's name between two brass rules, and a last line as wide as the panel's least width with the
+ * gem on the groove. Footer: players online on the network and the player's own ping. Art and line grid:
+ * {@code AetherionItems/tools/gen_tab_art.py}; every number here is mirrored there (it prints them).
  *
  * <p>The client centres every header and footer line on its own (9 px per line), so a picture on one line and the
  * text that sits in it on another share the middle by themselves; the fonts place each glyph's height inside the
@@ -50,20 +52,20 @@ public final class TabFrame implements Listener, PluginMessageListener {
     static final Key NAME = Key.key("aetherion", "tab_name");
     static final Key STAT = Key.key("aetherion", "tab_stat");
 
-    // gen_tab_art.py: CP_HEAD, CP_WORD, CP_FOOT, CP_PEOPLE, CP_PING (+0..3), CP_GEM, NEG_SPACE
+    // gen_tab_art.py: CP_HEAD, CP_WORD, CP_RULE_L, CP_RULE_R, CP_PEOPLE, CP_PING (+0..3), CP_GEM
     static final char HEAD = '';
-    static final char WORD_LEFT = '';
-    static final char WORD_RIGHT = '';
-    static final char FOOT = '';
+    static final char WORD = '';
+    static final char RULE_LEFT = '';
+    static final char RULE_RIGHT = '';
     static final char PEOPLE = '';
     static final char PING = '';
     static final char GEM = '';
-    static final char BACK_ONE = '';
-    /** gen_tab_art.py HEAD_LINES, NAME_LINE, FOOT_LINES, STAT_LINE */
-    static final int HEAD_LINES = 9;
-    static final int NAME_LINE = 6;
-    static final int FOOT_LINES = 3;
-    /** The plaque holds 104 px; the 5x7 lettering advances 6 px a letter, 4 px a space. */
+    /** gen_tab_art.py head_layout() for the wordmark (it prints them), FOOT_LINES; rendertype_gui.fsh's LIST_TOP
+     * is 10 + 9 * HEAD_LINES, so the header must have exactly this many lines. */
+    static final int HEAD_LINES = 8;
+    static final int NAME_LINE = 5;
+    static final int FOOT_LINES = 2;
+    /** The name between its rules stays well inside the panel; the 5x7 lettering advances 6 px a letter. */
     static final int NAME_MAX = 15;
 
     static final TextColor GOLD = TextColor.color(0xF2C94C);
@@ -180,7 +182,7 @@ public final class TabFrame implements Listener, PluginMessageListener {
         return header;
     }
 
-    /** The header's nine lines: the plate, the wordmark, the server's name on line {@link #NAME_LINE}. */
+    /** The header's lines: the wordmark, the name between its rules on {@link #NAME_LINE}, the width glyph last. */
     static Component buildHeader(String name) {
         TextComponent.Builder out = Component.text();
         for (int line = 0; line < HEAD_LINES; line++) {
@@ -188,11 +190,13 @@ public final class TabFrame implements Listener, PluginMessageListener {
                 out.append(Component.newline());
             }
             if (line == 0) {
-                out.append(art(String.valueOf(HEAD)));
-            } else if (line == 1) {
-                out.append(art("" + WORD_LEFT + BACK_ONE + WORD_RIGHT));
+                out.append(art(String.valueOf(WORD)));
             } else if (line == NAME_LINE && !name.isEmpty()) {
-                out.append(Component.text(name, GOLD).font(NAME));
+                out.append(Component.text(RULE_LEFT + " ", WHITE).font(NAME))
+                        .append(Component.text(name, GOLD).font(NAME))
+                        .append(Component.text(" " + RULE_RIGHT, WHITE).font(NAME));
+            } else if (line == HEAD_LINES - 1) {
+                out.append(art(String.valueOf(HEAD)));
             } else {
                 out.append(Component.text(" "));
             }
@@ -200,9 +204,9 @@ public final class TabFrame implements Listener, PluginMessageListener {
         return out.build();
     }
 
-    /** The footer's three lines: the plate, then players online and ping inside it. */
+    /** The footer's lines: players online and ping, then air for the panel's foot. */
     static Component buildFooter(int online, int ping, int bars) {
-        TextComponent.Builder stats = Component.text()
+        TextComponent.Builder out = Component.text()
                 .append(Component.text(PEOPLE + " ", WHITE).font(STAT))
                 .append(Component.text(Integer.toString(Math.max(0, online)), GOLD).font(STAT))
                 .append(Component.text(" ONLINE   ", LAVENDER).font(STAT))
@@ -211,13 +215,10 @@ public final class TabFrame implements Listener, PluginMessageListener {
                         pingColour(bars)).font(STAT))
                 .append(Component.text(Integer.toString(ping), GOLD).font(STAT))
                 .append(Component.text(" MS", LAVENDER).font(STAT));
-        return Component.text()
-                .append(art(String.valueOf(FOOT)))
-                .append(Component.newline())
-                .append(stats.build())
-                .append(Component.newline())
-                .append(Component.text(" "))
-                .build();
+        for (int line = 1; line < FOOT_LINES; line++) {
+            out.append(Component.newline()).append(Component.text(" "));
+        }
+        return out.build();
     }
 
     private static Component footer(int online, int ping, int bars) {
