@@ -1,5 +1,6 @@
 package de.aetherion.aethermobs.listener;
 
+import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.HudStage;
 
 import de.aetherion.core.api.ActionBarLane;
@@ -37,7 +38,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class FishingDragonListener implements Listener {
 
-    private static final NamespacedKey ITEM_KEY = new NamespacedKey("aetherion", "item");
+    private static final NamespacedKey ITEM_KEY = AetherKeys.ITEM_ID;
     private static final String TIDE_LATCH = "tide_latch";
     /** ~12% chance to hook an aquatic pet with Tide Latch. */
     private static final double TIDE_AQUATIC_CHANCE = 0.12d;

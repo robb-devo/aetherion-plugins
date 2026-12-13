@@ -3,6 +3,7 @@ package de.aetherion.items.listener;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -159,7 +160,7 @@ public final class JudgmentVerdict {
             verdict(from);
         } else if (ft <= FIRE) {
             double k = (ft - 1) / (double) (FIRE - 1);
-            drawBeam(from, focus, mix(VERDICT, RADIANT, k), (float) (2.0 - ft * 0.15), false);
+            drawBeam(from, focus, DisplayFx.mix(VERDICT, RADIANT, k), (float) (2.0 - ft * 0.15), false);
         }
         aftermath(ft);
         if (ft >= FIRE) {
@@ -181,7 +182,7 @@ public final class JudgmentVerdict {
         focus = lerp(focus, rayAim(), 0.18);
         double t = tick / (double) SEEK;
         boolean pulsing = tick > SEEK - PULSE;
-        Color color = mix(GOLD, VERDICT, Math.pow(t, 1.35));
+        Color color = DisplayFx.mix(GOLD, VERDICT, Math.pow(t, 1.35));
         if (pulsing && tick % 2 == 0) {
             color = tick % 4 == 0 ? VERDICT : RADIANT;
         }
@@ -247,7 +248,7 @@ public final class JudgmentVerdict {
                 tile.setBlock(want);
             }
             tile.teleport(focus);
-            ease(tile, tile(spin + Math.PI * 2 * i / SEAL, radius, length, 0.2f, 0.04f, 0.06f), 2);
+            DisplayFx.ease(tile, tile(spin + Math.PI * 2 * i / SEAL, radius, length, 0.2f, 0.04f, 0.06f), 2);
         }
         BlockData spokeData = t > 0.85 ? RED_TILE : GOLD_TILE;
         for (int i = 0; i < spokes.size(); i++) {
@@ -259,7 +260,7 @@ public final class JudgmentVerdict {
                 spoke.setBlock(spokeData);
             }
             spoke.teleport(focus);
-            ease(spoke, spoke(-spin * 1.3 + i * Math.PI / 2, radius * 0.82, 0.09f), 2);
+            DisplayFx.ease(spoke, spoke(-spin * 1.3 + i * Math.PI / 2, radius * 0.82, 0.09f), 2);
         }
         double height = 6.2 - 2.6 * t + (pulsing ? 0.15 * Math.sin(tick * 1.3) : 0.0);
         for (int i = 0; i < swords.size(); i++) {
@@ -298,10 +299,10 @@ public final class JudgmentVerdict {
         drawBeam(from, focus, VERDICT, 2.8f, true);
 
         if (pillarOuter != null) {
-            ease(pillarOuter, pillar(2.6f, PILLAR, -0.1f), 2);
+            DisplayFx.ease(pillarOuter, pillar(2.6f, PILLAR, -0.1f), 2);
         }
         if (pillarCore != null) {
-            ease(pillarCore, pillar(0.9f, PILLAR, -0.1f), 2);
+            DisplayFx.ease(pillarCore, pillar(0.9f, PILLAR, -0.1f), 2);
         }
         for (int i = 0; i < swords.size(); i++) {
             double a = -spin * 0.7 + i * Math.PI / 2 + Math.PI / 4;
@@ -316,10 +317,10 @@ public final class JudgmentVerdict {
             tile.setBlock(WHITE_TILE);
             tile.setGlowing(true);
             tile.setGlowColorOverride(GOLD);
-            ease(tile, tile(spin + Math.PI * 2 * i / SEAL, 6.5, length, 0.3f, 0.02f, 0.06f), 5);
+            DisplayFx.ease(tile, tile(spin + Math.PI * 2 * i / SEAL, 6.5, length, 0.3f, 0.02f, 0.06f), 5);
         }
         for (BlockDisplay spoke : spokes) {
-            ease(spoke, spoke(0, 0.001, 0.001f), 2);
+            DisplayFx.ease(spoke, spoke(0, 0.001, 0.001f), 2);
         }
 
         // the gavel falls: the crown goes out, the seal is struck into the floor, the floor breaks, gold flies
@@ -380,16 +381,16 @@ public final class JudgmentVerdict {
         }
         if (ft == 3) {
             if (pillarOuter != null) {
-                ease(pillarOuter, pillar(0.001f, PILLAR, -0.1f), 6);
+                DisplayFx.ease(pillarOuter, pillar(0.001f, PILLAR, -0.1f), 6);
             }
             if (pillarCore != null) {
-                ease(pillarCore, pillar(0.001f, PILLAR, -0.1f), 6);
+                DisplayFx.ease(pillarCore, pillar(0.001f, PILLAR, -0.1f), 6);
             }
         }
         if (ft == 6) {
             float length = (float) (Math.PI * 2 * 7.0 / SEAL * 0.62 * 1.8);
             for (int i = 0; i < seal.size(); i++) {
-                ease(seal.get(i), tile(spin + Math.PI * 2 * i / SEAL, 7.0, length, 0.001f, 0.001f, 0.06f), 3);
+                DisplayFx.ease(seal.get(i), tile(spin + Math.PI * 2 * i / SEAL, 7.0, length, 0.001f, 0.001f, 0.06f), 3);
             }
         }
         if (ft == 10) {
@@ -484,15 +485,6 @@ public final class JudgmentVerdict {
         Vfx.line(lineKey + ":strand2", from.clone().subtract(off.clone().multiply(0.2)), to.clone().subtract(off), RADIANT, 0.04);
     }
 
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
-    }
-
     // ------------------------------------------------------------------ transforms
 
     /** A flat ring tile at {@code angle}, long side along the ring. */
@@ -575,15 +567,6 @@ public final class JudgmentVerdict {
         } catch (Throwable ignored) {
             return null;
         }
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static void easeItem(ItemDisplay display, Transformation transformation, int ticks) {

@@ -2,6 +2,7 @@ package de.aetherion.aethermobs.pet.skill;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherEntities;
+import de.aetherion.core.AetherKeys;
 import de.aetherion.aethermobs.AetherMobs;
 import de.aetherion.aethermobs.pet.ActivePetManager;
 import de.aetherion.aethermobs.pet.PetEntity;
@@ -3781,7 +3782,7 @@ public class PetSkillManager implements Listener {
             return false;
         }
         String id = meta.getPersistentDataContainer().get(
-                new NamespacedKey("aetherion", "item"),
+                AetherKeys.ITEM_ID,
                 PersistentDataType.STRING
         );
         return id != null && id.equalsIgnoreCase("wild_sight");

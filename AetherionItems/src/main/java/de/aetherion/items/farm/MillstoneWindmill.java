@@ -34,7 +34,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
-import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
@@ -111,7 +110,7 @@ public final class MillstoneWindmill implements Listener {
             return;
         }
         Location origin = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation();
-        BlockFace front = look(player).getOppositeFace();
+        BlockFace front = MillstonePieces.look(player).getOppositeFace();
         if (!fits(origin.getBlock())) {
             player.sendMessage("§cNeed clear space (~3×3×6) for Millstone 2.0.");
             return;
@@ -150,15 +149,15 @@ public final class MillstoneWindmill implements Listener {
         if (world == null) {
             return;
         }
-        float yaw = yawOf(front);
+        float yaw = MillstonePieces.yawOf(front);
 
         // Base / mill house
-        cube(world, piece(origin, front, 0, 0.2, 0), yaw, front, Material.STONE_BRICKS, 1.6f, 0.4f, 1.6f);
-        cube(world, piece(origin, front, 0, 0.55, 0), yaw, front, Material.STRIPPED_OAK_LOG, 1.35f, 0.35f, 1.35f);
-        cube(world, piece(origin, front, 0, 0.95, 0), yaw, front, Material.COBBLESTONE, 1.2f, 0.55f, 1.2f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.2, 0), yaw, front, Material.STONE_BRICKS, 1.6f, 0.4f, 1.6f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.55, 0), yaw, front, Material.STRIPPED_OAK_LOG, 1.35f, 0.35f, 1.35f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.95, 0), yaw, front, Material.COBBLESTONE, 1.2f, 0.55f, 1.2f);
 
         // Bottom grind arm (refine animation target)
-        Location armAt = piece(origin, front, 0, 1.25, 0);
+        Location armAt = MillstonePieces.piece(origin, front, 0, 1.25, 0);
         world.spawn(armAt, BlockDisplay.class, spawned -> {
             spawned.setBlock(Material.SMOOTH_STONE.createBlockData());
             style(spawned);
@@ -176,22 +175,22 @@ public final class MillstoneWindmill implements Listener {
         });
 
         // Roof of mill house
-        cube(world, piece(origin, front, 0, 1.65, 0), yaw, front, Material.SPRUCE_PLANKS, 1.25f, 0.22f, 1.25f);
-        cube(world, piece(origin, front, 0.55, 0.85, 0.1), yaw, front, Material.HAY_BLOCK, 0.28f, 0.28f, 0.28f);
-        cube(world, piece(origin, front, -0.55, 0.85, -0.1), yaw, front, Material.HAY_BLOCK, 0.28f, 0.28f, 0.28f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 1.65, 0), yaw, front, Material.SPRUCE_PLANKS, 1.25f, 0.22f, 1.25f);
+        cube(world, MillstonePieces.piece(origin, front, 0.55, 0.85, 0.1), yaw, front, Material.HAY_BLOCK, 0.28f, 0.28f, 0.28f);
+        cube(world, MillstonePieces.piece(origin, front, -0.55, 0.85, -0.1), yaw, front, Material.HAY_BLOCK, 0.28f, 0.28f, 0.28f);
 
         // Tower shaft
-        cube(world, piece(origin, front, 0, 2.15, 0), yaw, front, Material.STRIPPED_OAK_LOG, 0.45f, 0.9f, 0.45f);
-        cube(world, piece(origin, front, 0, 3.05, 0), yaw, front, Material.STRIPPED_OAK_LOG, 0.4f, 0.9f, 0.4f);
-        cube(world, piece(origin, front, 0, 3.9, 0), yaw, front, Material.STRIPPED_SPRUCE_LOG, 0.38f, 0.7f, 0.38f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 2.15, 0), yaw, front, Material.STRIPPED_OAK_LOG, 0.45f, 0.9f, 0.45f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 3.05, 0), yaw, front, Material.STRIPPED_OAK_LOG, 0.4f, 0.9f, 0.4f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 3.9, 0), yaw, front, Material.STRIPPED_SPRUCE_LOG, 0.38f, 0.7f, 0.38f);
 
         // Cap / axle hub
-        Location hub = piece(origin, front, 0, 4.45, 0.15);
+        Location hub = MillstonePieces.piece(origin, front, 0, 4.45, 0.15);
         cube(world, hub, yaw, front, Material.OAK_WOOD, 0.55f, 0.4f, 0.55f);
-        cube(world, piece(origin, front, 0, 4.45, 0.45), yaw, front, Material.STRIPPED_OAK_LOG, 0.22f, 0.22f, 0.55f);
+        cube(world, MillstonePieces.piece(origin, front, 0, 4.45, 0.45), yaw, front, Material.STRIPPED_OAK_LOG, 0.22f, 0.22f, 0.55f);
 
         // Four sails on the hub (idle spin)
-        Location sailHub = piece(origin, front, 0, 4.45, 0.55);
+        Location sailHub = MillstonePieces.piece(origin, front, 0, 4.45, 0.55);
         for (int blade = 0; blade < 4; blade++) {
             int index = blade;
             world.spawn(sailHub.clone(), BlockDisplay.class, spawned -> {
@@ -220,7 +219,7 @@ public final class MillstoneWindmill implements Listener {
             tag(spawned, front, true);
         });
 
-        Location labelAt = piece(origin, front, 0, 2.55, 0.7);
+        Location labelAt = MillstonePieces.piece(origin, front, 0, 2.55, 0.7);
         world.spawn(labelAt, TextDisplay.class, spawned -> {
             spawned.text(labelText(true));
             spawned.setBillboard(Display.Billboard.CENTER);
@@ -365,45 +364,6 @@ public final class MillstoneWindmill implements Listener {
         if (v2) {
             entity.getPersistentDataContainer().set(ItemKeys.millstoneV2Anchor(), PersistentDataType.BYTE, (byte) 1);
         }
-    }
-
-    private static Location piece(Location origin, BlockFace front, double right, double y, double alongFront) {
-        Vector f = front.getDirection().normalize();
-        Vector r = right(front).getDirection().normalize();
-        return origin.clone().add(0.5, y, 0.5).add(r.multiply(right)).add(f.multiply(alongFront));
-    }
-
-    private static BlockFace look(Player player) {
-        float yaw = player.getLocation().getYaw();
-        float rot = (yaw % 360 + 360) % 360;
-        if (rot >= 315 || rot < 45) {
-            return BlockFace.SOUTH;
-        }
-        if (rot < 135) {
-            return BlockFace.WEST;
-        }
-        if (rot < 225) {
-            return BlockFace.NORTH;
-        }
-        return BlockFace.EAST;
-    }
-
-    private static BlockFace right(BlockFace front) {
-        return switch (front) {
-            case NORTH -> BlockFace.EAST;
-            case EAST -> BlockFace.SOUTH;
-            case SOUTH -> BlockFace.WEST;
-            default -> BlockFace.NORTH;
-        };
-    }
-
-    private static float yawOf(BlockFace face) {
-        return switch (face) {
-            case NORTH -> 180f;
-            case EAST -> -90f;
-            case WEST -> 90f;
-            default -> 0f;
-        };
     }
 
     private static boolean fits(Block block) {

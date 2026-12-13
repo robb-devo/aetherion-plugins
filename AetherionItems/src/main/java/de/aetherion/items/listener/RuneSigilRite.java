@@ -2,6 +2,7 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -146,7 +147,7 @@ public final class RuneSigilRite {
             velocity.multiply(0.98);
             rot.rotateY(0.2f);
             display.teleport(at);
-            ease(display, centered(size * Math.max(0.2f, 1f - age / (float) life), rot), 1);
+            DisplayFx.ease(display, centered(size * Math.max(0.2f, 1f - age / (float) life), rot), 1);
             if (age % 2 == 0) {
                 world.spawnParticle(Particle.SOUL_FIRE_FLAME, at, 1, 0.04, 0.04, 0.04, 0.01);
             }
@@ -244,10 +245,10 @@ public final class RuneSigilRite {
         if (seed != null && seed.isValid()) {
             float size = 0.15f + (float) u * 0.55f;
             seed.teleport(level(focus));
-            ease(seed, centered(size, new Quaternionf().rotateY(phaseTick * 0.55f).rotateX(0.4f)), 2);
+            DisplayFx.ease(seed, centered(size, new Quaternionf().rotateY(phaseTick * 0.55f).rotateX(0.4f)), 2);
         }
         if (phaseTick % 2 == 0) {
-            drawRing(focus, 0.6 + 2.2 * u, 32, new Particle.DustOptions(mix(CYAN, AZURE, u), 1.3f), phaseTick * 0.1);
+            drawRing(focus, 0.6 + 2.2 * u, 32, new Particle.DustOptions(DisplayFx.mix(CYAN, AZURE, u), 1.3f), phaseTick * 0.1);
             world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.3, 0), 4, 0.4, 0.2, 0.4, 0.01);
         }
         if (phaseTick == 1 || phaseTick == 5 || phaseTick == 9) {
@@ -313,12 +314,12 @@ public final class RuneSigilRite {
         putFlames(grow, spin);
         if (coreDisc != null && coreDisc.isValid()) {
             coreDisc.teleport(level(focus));
-            ease(coreDisc, centered(0.4f + (float) grow * 1.6f,
+            DisplayFx.ease(coreDisc, centered(0.4f + (float) grow * 1.6f,
                     new Quaternionf().rotateY(spin * 1.4f).rotateX((float) Math.toRadians(90))), 2);
         }
 
         if (phaseTick % 2 == 0) {
-            drawRing(focus, RING_R * grow, 48, new Particle.DustOptions(mix(CYAN, AZURE, u), 1.6f), spin);
+            drawRing(focus, RING_R * grow, 48, new Particle.DustOptions(DisplayFx.mix(CYAN, AZURE, u), 1.6f), spin);
             drawRing(focus.clone().add(0, 0.25, 0), RING_R * 0.72 * grow, 36,
                     new Particle.DustOptions(ICE, 1.2f), -spin);
             for (int i = 0; i < 8; i++) {
@@ -355,7 +356,7 @@ public final class RuneSigilRite {
         if (coreDisc != null && coreDisc.isValid()) {
             float pulse = 1.9f + 0.25f * (float) Math.sin(phaseTick * 0.55);
             coreDisc.teleport(level(focus));
-            ease(coreDisc, centered(pulse, new Quaternionf().rotateY(spin * 2f).rotateX((float) Math.toRadians(90))), 2);
+            DisplayFx.ease(coreDisc, centered(pulse, new Quaternionf().rotateY(spin * 2f).rotateX((float) Math.toRadians(90))), 2);
         }
         if (phaseTick % 2 == 0) {
             world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.4, 0), 18, 2.4, 0.6, 2.4, 0.02);
@@ -531,7 +532,7 @@ public final class RuneSigilRite {
                 coreDisc = null;
             } else {
                 coreDisc.teleport(level(focus));
-                ease(coreDisc, centered(Math.max(0.05f, 1.8f * (1f - (float) k)),
+                DisplayFx.ease(coreDisc, centered(Math.max(0.05f, 1.8f * (1f - (float) k)),
                         new Quaternionf().rotateY(spin).rotateX((float) Math.toRadians(90))), 3);
             }
         }
@@ -565,9 +566,9 @@ public final class RuneSigilRite {
             double ang = tile.angle + (tile.layer == 1 ? -spin : spin * (0.7f + tile.layer * 0.15f));
             float len = (float) (Math.PI * 2 * Math.max(0.35, radius) / segs * 1.1);
             if (grow < 0.03) {
-                ease(tile.display, tiny(), 2);
+                DisplayFx.ease(tile.display, tiny(), 2);
             } else {
-                ease(tile.display, ringSeg(ang, radius, 0.02 + tile.layer * 0.03, len,
+                DisplayFx.ease(tile.display, ringSeg(ang, radius, 0.02 + tile.layer * 0.03, len,
                         Math.max(0.05f, width), 0.1f), 2);
             }
         }
@@ -594,9 +595,9 @@ public final class RuneSigilRite {
             float thick = 0.12f + (i % 3) * 0.04f;
             float wide = 0.55f + (i % 2) * 0.2f;
             if (grow < 0.05) {
-                ease(rune, tiny(), 2);
+                DisplayFx.ease(rune, tiny(), 2);
             } else {
-                ease(rune, centeredBox(wide * (float) grow, h * (float) grow, thick, rot), 2);
+                DisplayFx.ease(rune, centeredBox(wide * (float) grow, h * (float) grow, thick, rot), 2);
             }
         }
     }
@@ -617,9 +618,9 @@ public final class RuneSigilRite {
             Location at = focus.clone().add(Math.cos(a) * r, 0.05, Math.sin(a) * r);
             flame.teleport(level(at));
             if (grow < 0.04) {
-                ease(flame, tiny(), 2);
+                DisplayFx.ease(flame, tiny(), 2);
             } else {
-                ease(flame, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), 0.18f + (i % 3) * 0.04f), 2);
+                DisplayFx.ease(flame, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), 0.18f + (i % 3) * 0.04f), 2);
             }
         }
     }
@@ -634,7 +635,7 @@ public final class RuneSigilRite {
             }
             beam.teleport(level(focus));
             float width = age < 8 ? w[i] : Math.max(0.06f, w[i] - (age - 8) * 0.05f);
-            ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), width), 2);
+            DisplayFx.ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), width), 2);
         }
     }
 
@@ -651,7 +652,7 @@ public final class RuneSigilRite {
                 continue;
             }
             beam.teleport(level(focus));
-            ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), Math.max(0.05f, 0.6f - age * 0.02f)), 3);
+            DisplayFx.ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), Math.max(0.05f, 0.6f - age * 0.02f)), 3);
         }
     }
 
@@ -700,15 +701,6 @@ public final class RuneSigilRite {
         double theta = 2 * Math.PI * u;
         double phi = Math.acos(2 * v - 1);
         return new Vector(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
-    }
-
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
     }
 
     private static double easeOutQuart(double x) {
@@ -762,15 +754,6 @@ public final class RuneSigilRite {
         Quaternionf rot = new Quaternionf(yaw).rotateX((float) Math.toRadians(90));
         Vector3f half = new Quaternionf(rot).transform(new Vector3f(length / 2f, thick / 2f, width / 2f));
         return new Transformation(center.sub(half), rot, new Vector3f(length, thick, width), new Quaternionf());
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static BlockDisplay spawn(Location at, BlockData data, Display.Brightness light, Color glow,

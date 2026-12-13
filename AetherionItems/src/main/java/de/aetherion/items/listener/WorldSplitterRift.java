@@ -4,6 +4,7 @@ import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -158,7 +159,7 @@ public final class WorldSplitterRift {
             rot.rotateXYZ(spinX, spinY, spinX * 0.3f);
             display.teleport(at);
             float s = size * Math.max(0.15f, 1f - age / (float) life * 0.55f);
-            ease(display, centered(s, rot), 1);
+            DisplayFx.ease(display, centered(s, rot), 1);
             return true;
         }
     }
@@ -316,7 +317,7 @@ public final class WorldSplitterRift {
                     .add(right.clone().multiply(j));
             piece.teleport(level(at));
             Quaternionf face = facePlane();
-            ease(piece, box(width, CELL * 0.55f * heightScale / Math.max(0.5f, n / 14f), 0.08f, face), 2);
+            DisplayFx.ease(piece, box(width, CELL * 0.55f * heightScale / Math.max(0.5f, n / 14f), 0.08f, face), 2);
         }
     }
 
@@ -537,7 +538,7 @@ public final class WorldSplitterRift {
         poseSeam(0.1f * (float) (1.0 - u), (float) (1.0 - u * 0.5), 0.02f);
         tickDebris();
         if (phaseTick == 1 || phaseTick == 6) {
-            WeaponVfx.drift(focus, WeaponVfx.Piece.MOTE, mix(EDGE, SEAM, u), 3, 1.2, up.clone().multiply(0.25), 0.1, 16);
+            WeaponVfx.drift(focus, WeaponVfx.Piece.MOTE, DisplayFx.mix(EDGE, SEAM, u), 3, 1.2, up.clone().multiply(0.25), 0.1, 16);
         }
         if (phaseTick == 4) {
             world.playSound(focus, Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 0.6f);
@@ -584,9 +585,9 @@ public final class WorldSplitterRift {
             Location at = cellAt(side, col, row, cols, rows, gapNow);
             cell.teleport(level(at));
             if (scale < 0.08f) {
-                ease(cell, tiny(), 2);
+                DisplayFx.ease(cell, tiny(), 2);
             } else {
-                ease(cell, box(s * 0.98f, s * 0.98f, s * 0.98f, face), 2);
+                DisplayFx.ease(cell, box(s * 0.98f, s * 0.98f, s * 0.98f, face), 2);
             }
         }
     }
@@ -605,9 +606,9 @@ public final class WorldSplitterRift {
             Location at = focus.clone().add(up.clone().multiply(t * WALL_H * CELL * opacityScale));
             panel.teleport(level(at));
             if (opacityScale < 0.06f) {
-                ease(panel, tiny(), 2);
+                DisplayFx.ease(panel, tiny(), 2);
             } else {
-                ease(panel, box(width, tall / Math.max(4, n) * 1.15f, 0.12f, face), 2);
+                DisplayFx.ease(panel, box(width, tall / Math.max(4, n) * 1.15f, 0.12f, face), 2);
             }
         }
     }
@@ -630,7 +631,7 @@ public final class WorldSplitterRift {
                     .add(right.clone().multiply(side * gapNow * 0.5))
                     .add(up.clone().multiply(t * WALL_H * CELL));
             piece.teleport(level(at));
-            ease(piece, box(0.12f, CELL * 0.7f, 0.12f, face), 2);
+            DisplayFx.ease(piece, box(0.12f, CELL * 0.7f, 0.12f, face), 2);
         }
     }
 
@@ -649,9 +650,9 @@ public final class WorldSplitterRift {
             float wide = 0.08f + scale * 0.12f;
             Quaternionf rot = new Quaternionf().rotateY(yawOf(right)).rotateX((float) Math.toRadians(90));
             if (scale < 0.05f) {
-                ease(scar, tiny(), 2);
+                DisplayFx.ease(scar, tiny(), 2);
             } else {
-                ease(scar, box(len, wide, 0.06f, rot), 2);
+                DisplayFx.ease(scar, box(len, wide, 0.06f, rot), 2);
             }
         }
     }
@@ -809,15 +810,6 @@ public final class WorldSplitterRift {
         return out;
     }
 
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
-    }
-
     private static double easeOutQuart(double x) {
         return 1.0 - Math.pow(1.0 - Math.max(0, Math.min(1, x)), 4);
     }
@@ -843,15 +835,6 @@ public final class WorldSplitterRift {
         Vector3f half = new Quaternionf(r).transform(new Vector3f(x / 2f, y / 2f, z / 2f));
         return new Transformation(half.negate(), r,
                 new Vector3f(Math.max(0.001f, x), Math.max(0.001f, y), Math.max(0.001f, z)), new Quaternionf());
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static BlockDisplay spawn(Location at, BlockData data, Display.Brightness light, Color glow,

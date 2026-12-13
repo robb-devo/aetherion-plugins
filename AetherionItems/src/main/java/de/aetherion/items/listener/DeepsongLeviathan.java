@@ -2,6 +2,7 @@ package de.aetherion.items.listener;
 
 import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -1049,7 +1050,7 @@ public final class DeepsongLeviathan {
         for (int k = 0; k < DRUMS; k++) {
             drums[k] = spawnBlock(snow, null, 2.0f);
             if (drums[k] != null) {
-                ease(drums[k], tinyAt(base.x, base.y - 2f, base.z), 0);
+                DisplayFx.ease(drums[k], tinyAt(base.x, base.y - 2f, base.z), 0);
             }
         }
         for (int k = 0; k < (crowded ? 2 : 4); k++) {
@@ -1104,12 +1105,12 @@ public final class DeepsongLeviathan {
             }
             float cy = base.y + (k + 0.5f) * DRUM_H - (full - height);
             if (cy < base.y - DRUM_H * 0.6f) {
-                ease(drum, tinyAt(base.x, base.y - 2f, base.z), 1);
+                DisplayFx.ease(drum, tinyAt(base.x, base.y - 2f, base.z), 1);
                 continue;
             }
             float width = 2.2f + 0.3f * (float) Math.sin(age * 0.9 + k * 0.8) + k * 0.06f;
             Quaternionf spin = new Quaternionf().rotateY(age * 0.28f + k * 0.39f);
-            ease(drum, centered(new Vector3f(base.x, cy, base.z), spin, new Vector3f(width, DRUM_H * 1.04f, width)), 1);
+            DisplayFx.ease(drum, centered(new Vector3f(base.x, cy, base.z), spin, new Vector3f(width, DRUM_H * 1.04f, width)), 1);
         }
 
         double mistAlpha = 58 * rise * Math.max(0.0, 1.0 - Math.max(0, age - 18) / 12.0);
@@ -1319,7 +1320,7 @@ public final class DeepsongLeviathan {
                 tile.idle++;
             }
             if (Math.abs(tile.shown - tile.target) > 0.01f) {
-                ease(tile.display, tileAt(tile.target), 2);
+                DisplayFx.ease(tile.display, tileAt(tile.target), 2);
                 tile.shown = tile.target;
             }
             if (tile.idle >= 3 || tile.display == null || !tile.display.isValid()) {
@@ -1781,7 +1782,7 @@ public final class DeepsongLeviathan {
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.4f);
             display.teleport(at);
-            ease(display, centered(new Vector3f(), rot, new Vector3f(size, size, size)), 1);
+            DisplayFx.ease(display, centered(new Vector3f(), rot, new Vector3f(size, size, size)), 1);
             return true;
         }
     }
@@ -1846,7 +1847,7 @@ public final class DeepsongLeviathan {
 
         Ribbon() {
             for (int i = 0; i < RIBBON_K; i++) {
-                quads[i] = new Quad(i == 0 ? AURORA_A : mix(AURORA_A, AURORA_B, i / (double) (RIBBON_K - 1)));
+                quads[i] = new Quad(i == 0 ? AURORA_A : DisplayFx.mix(AURORA_A, AURORA_B, i / (double) (RIBBON_K - 1)));
             }
         }
 
@@ -1952,8 +1953,8 @@ public final class DeepsongLeviathan {
         }
 
         void pose(Vector3f center, Quaternionf rot, float w, float h, int ticks) {
-            ease(front, quad(center, rot, w, h, false), ticks);
-            ease(back, quad(center, rot, w, h, true), ticks);
+            DisplayFx.ease(front, quad(center, rot, w, h, false), ticks);
+            DisplayFx.ease(back, quad(center, rot, w, h, true), ticks);
         }
 
         void alpha(int value) {
@@ -2025,9 +2026,9 @@ public final class DeepsongLeviathan {
         }
         if (visible) {
             hidden.remove(display);
-            ease(display, shown, 2);
+            DisplayFx.ease(display, shown, 2);
         } else if (hidden.add(display)) {
-            ease(display, tinyAt(center.x, center.y, center.z), 1);
+            DisplayFx.ease(display, tinyAt(center.x, center.y, center.z), 1);
         }
     }
 
@@ -2081,14 +2082,6 @@ public final class DeepsongLeviathan {
                 new Quaternionf());
     }
 
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t));
-    }
-
     private static double smoothstep(double e0, double e1, double x) {
         if (e1 <= e0) {
             return x >= e1 ? 1.0 : 0.0;
@@ -2133,15 +2126,6 @@ public final class DeepsongLeviathan {
         out.setYaw(0);
         out.setPitch(0);
         return out;
-    }
-
-    private static void ease(Display display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private BlockDisplay spawnBlock(BlockData data, Color glow, float viewRange) {
