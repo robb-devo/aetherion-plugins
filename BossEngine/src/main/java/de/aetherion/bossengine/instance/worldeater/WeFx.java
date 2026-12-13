@@ -424,7 +424,7 @@ public final class WeFx {
         }
         if (!de.aetherion.core.api.Vfx.streak(at(from), at(to), de.aetherion.core.api.Vfx.tint(particle), 0.12, 6)) {
             Vector3f d = new Vector3f(to).sub(from);
-            world.spawnParticle(particle, at(from), 0, d.x, d.y, d.z, speed, null, true);
+            de.aetherion.core.api.Vfx.particle(world, particle, at(from), 0, d.x, d.y, d.z, speed, null, true);
         }
     }
 

@@ -295,7 +295,7 @@ public final class Bakehouse implements Listener {
         IsleText.note(player, de.aetherion.core.api.BarChrome.Icon.MILL, "§6" + food.display, net.kyori.adventure.text.format.NamedTextColor.GOLD, 140,
                 "§7" + String.join("§7, ", food.effectLines()), "§7for §f" + food.minutes + " min§7." + replaced);
         player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_BURP, SoundCategory.PLAYERS, 0.6f, 1.2f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.8, 0), 10, 0.3, 0.2, 0.3, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, player.getLocation().add(0, 1.8, 0), 10, 0.3, 0.2, 0.3, 0.0);
         FarmingSkills.bonus(player, 5);
     }
 

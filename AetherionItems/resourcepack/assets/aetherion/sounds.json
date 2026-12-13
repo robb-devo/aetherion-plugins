@@ -2,106 +2,130 @@
   "ui.click": {
     "sounds": [
       {
-        "name": "aetherion:ui/click"
+        "name": "minecraft:block.wooden_button.click_on",
+        "type": "event",
+        "volume": 0.35,
+        "pitch": 1.8
       }
     ]
   },
   "ui.open": {
     "sounds": [
       {
-        "name": "aetherion:ui/open"
+        "name": "minecraft:item.book.page_turn",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 1.0
       }
     ]
   },
   "ui.confirm": {
     "sounds": [
       {
-        "name": "aetherion:ui/confirm"
+        "name": "minecraft:entity.experience_orb.pickup",
+        "type": "event",
+        "volume": 0.45,
+        "pitch": 1.4
       }
     ]
   },
   "ui.deny": {
     "sounds": [
       {
-        "name": "aetherion:ui/deny"
+        "name": "minecraft:block.note_block.bass",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.6
       }
     ]
   },
   "ui.quest_ping": {
     "sounds": [
       {
-        "name": "aetherion:ui/quest_ping"
+        "name": "minecraft:block.note_block.bell",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 1.2
       }
     ]
   },
   "ui.levelup": {
     "sounds": [
       {
-        "name": "aetherion:ui/levelup"
+        "name": "minecraft:entity.player.levelup",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.0
       }
     ]
   },
   "combat.slash": {
     "sounds": [
       {
-        "name": "aetherion:combat/slash"
-      },
-      {
-        "name": "minecraft:entity/player/attack/sweep1",
-        "pitch": 1.25,
-        "volume": 0.45
+        "name": "minecraft:entity.player.attack.sweep",
+        "type": "event",
+        "volume": 0.5,
+        "pitch": 1.25
       }
     ]
   },
   "combat.heavy": {
     "sounds": [
       {
-        "name": "aetherion:combat/heavy"
-      },
-      {
-        "name": "minecraft:entity/player/attack/strong1",
-        "pitch": 0.7,
-        "volume": 0.6
+        "name": "minecraft:entity.player.attack.strong",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 0.7
       }
     ]
   },
   "combat.ring": {
     "sounds": [
       {
-        "name": "aetherion:combat/ring"
+        "name": "minecraft:block.note_block.chime",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.7
       }
     ]
   },
   "boss.telegraph": {
     "sounds": [
       {
-        "name": "aetherion:boss/telegraph"
+        "name": "minecraft:entity.warden.sonic_charge",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.2
       }
     ]
   },
   "boss.impact": {
     "sounds": [
       {
-        "name": "aetherion:boss/impact"
-      },
-      {
-        "name": "minecraft:random/explode1",
-        "pitch": 0.6,
-        "volume": 0.5
+        "name": "minecraft:entity.generic.explode",
+        "type": "event",
+        "volume": 0.6,
+        "pitch": 0.6
       }
     ]
   },
   "boss.rune": {
     "sounds": [
       {
-        "name": "aetherion:boss/rune"
+        "name": "minecraft:block.enchantment_table.use",
+        "type": "event",
+        "volume": 0.9,
+        "pitch": 0.7
       }
     ]
   },
   "boss.appear": {
     "sounds": [
       {
-        "name": "aetherion:boss/appear"
+        "name": "minecraft:block.respawn_anchor.set_spawn",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 0.7
       }
     ]
   }

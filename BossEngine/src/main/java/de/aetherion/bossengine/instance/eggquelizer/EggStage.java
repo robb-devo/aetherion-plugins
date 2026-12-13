@@ -170,7 +170,7 @@ final class EggStage {
         if (last != null) {
             Location l = new Location(world, center.getBlockX() + last.x() + 0.5, center.getBlockY() + last.y() + 1.0, center.getBlockZ() + last.z() + 0.5);
             world.playSound(l, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.BLOCKS, 1.2f, 0.5f + raiseCursor / (float) layout.size());
-            world.spawnParticle(Particle.CLOUD, l, 3, 0.4, 0.2, 0.4, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, l, 3, 0.4, 0.2, 0.4, 0.01);
         }
         if (raiseCursor >= layout.size()) {
             built = true;
@@ -226,7 +226,7 @@ final class EggStage {
             if (lastBlock != null) {
                 Location l = lastBlock.getLocation().add(0.5, 0.5, 0.5);
                 world.playSound(l, Sound.BLOCK_STONE_BREAK, SoundCategory.BLOCKS, 1f, 0.6f);
-                world.spawnParticle(Particle.CLOUD, l, 4, 0.5, 0.3, 0.5, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, l, 4, 0.5, 0.3, 0.5, 0.02);
             }
             if (cursor[0] < 0) {
                 // Struck clean. (A server stop mid-strike keeps the marker: the next claim cleans up.)

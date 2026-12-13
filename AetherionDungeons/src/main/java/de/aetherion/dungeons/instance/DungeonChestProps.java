@@ -236,7 +236,7 @@ public final class DungeonChestProps {
         } else {
             world.playSound(seam, Sound.BLOCK_VAULT_OPEN_SHUTTER, 0.9f, prop.tier == ChestTier.LEGENDARY ? 0.8f : 1.0f);
         }
-        world.spawnParticle(Particle.DUST, seam, 10, prop.halfWidth() * 0.6, 0.05, prop.halfWidth() * 0.5, 0, new Particle.DustOptions(prop.accent(), 0.9f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, seam, 10, prop.halfWidth() * 0.6, 0.05, prop.halfWidth() * 0.5, 0, new Particle.DustOptions(prop.accent(), 0.9f));
     }
 
     static void onSpinStep(Block block, int step) {
@@ -247,10 +247,10 @@ public final class DungeonChestProps {
         prop.spinBoost = 1.0;
         if (prop.tier == ChestTier.LEGENDARY && step % 4 == 0) {
             Location core = prop.at(0, spinnerHeight(prop.tier), 0);
-            block.getWorld().spawnParticle(Particle.ENCHANT, core, 8, 0.6, 0.6, 0.6, 0.6);
+            de.aetherion.core.api.Vfx.particle(block.getWorld(), Particle.ENCHANT, core, 8, 0.6, 0.6, 0.6, 0.6);
         } else if (prop.tier == ChestTier.BOSS && step % 5 == 0) {
             Location core = prop.at(0, spinnerHeight(prop.tier), 0);
-            block.getWorld().spawnParticle(Particle.DUST, core, 4, 0.45, 0.3, 0.45, 0, new Particle.DustOptions(GOLD, 0.8f));
+            de.aetherion.core.api.Vfx.particle(block.getWorld(), Particle.DUST, core, 4, 0.45, 0.3, 0.45, 0, new Particle.DustOptions(GOLD, 0.8f));
         }
     }
 
@@ -267,18 +267,18 @@ public final class DungeonChestProps {
         world.playSound(core, Sound.BLOCK_VAULT_EJECT_ITEM, 0.9f, prop.tier == ChestTier.STANDARD ? 1.3f : 1.0f);
         switch (prop.tier) {
             case STANDARD -> {
-                world.spawnParticle(Particle.DUST, seam, 18, 0.35, 0.2, 0.3, 0, new Particle.DustOptions(AMBER, 1.0f));
-                world.spawnParticle(Particle.CRIT, seam, 8, 0.3, 0.2, 0.3, 0.15);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, seam, 18, 0.35, 0.2, 0.3, 0, new Particle.DustOptions(AMBER, 1.0f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, seam, 8, 0.3, 0.2, 0.3, 0.15);
             }
             case BOSS -> {
-                world.spawnParticle(Particle.DUST, seam, 26, 0.5, 0.25, 0.4, 0, new Particle.DustOptions(GOLD, 1.1f));
-                world.spawnParticle(Particle.DUST, core, 14, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(CRIMSON, 1.0f));
-                world.spawnParticle(Particle.LAVA, seam, 3, 0.3, 0.1, 0.3, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, seam, 26, 0.5, 0.25, 0.4, 0, new Particle.DustOptions(GOLD, 1.1f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, core, 14, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(CRIMSON, 1.0f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, seam, 3, 0.3, 0.1, 0.3, 0);
             }
             case LEGENDARY -> {
                 ringParticles(world, prop.at(0, 0.18, 0), 1.6, ROYAL, 1.2f, 1.0);
-                world.spawnParticle(Particle.END_ROD, core, 26, 0.2, 0.2, 0.2, 0.12);
-                world.spawnParticle(Particle.REVERSE_PORTAL, core, 30, 0.5, 0.5, 0.5, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, core, 26, 0.2, 0.2, 0.2, 0.12);
+                de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, core, 30, 0.5, 0.5, 0.5, 0.05);
                 world.playSound(core, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.0f, 1.2f);
             }
         }
@@ -845,7 +845,7 @@ public final class DungeonChestProps {
                 } else {
                     world.playSound(seam, Sound.BLOCK_VAULT_CLOSE_SHUTTER, 0.9f, tier == ChestTier.LEGENDARY ? 0.7f : 0.9f);
                 }
-                world.spawnParticle(Particle.SMOKE, seam, 6, halfWidth * 0.6, 0.03, halfWidth * 0.5, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, seam, 6, halfWidth * 0.6, 0.03, halfWidth * 0.5, 0.01);
             }
         }
 
@@ -868,13 +868,13 @@ public final class DungeonChestProps {
                 case STANDARD -> {
                     if (age == 1) {
                         world.playSound(base, Sound.BLOCK_VAULT_ACTIVATE, 0.55f, 1.35f);
-                        world.spawnParticle(Particle.BLOCK, base, 18, 0.45, 0.05, 0.45, 0, floorData(world));
-                        world.spawnParticle(Particle.DUST, at(0, 0.6, 0), 10, 0.35, 0.3, 0.35, 0, new Particle.DustOptions(accent, 0.9f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, base, 18, 0.45, 0.05, 0.45, 0, floorData(world));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, 0.6, 0), 10, 0.35, 0.3, 0.35, 0, new Particle.DustOptions(accent, 0.9f));
                     }
                     if (age == 8 && !busy) {
                         setLid(-0.6, 0.22);
                         world.playSound(at(0, seamY, 0), Sound.BLOCK_CHEST_OPEN, 0.5f, 1.3f);
-                        world.spawnParticle(Particle.DUST, at(0, seamY + 0.15, 0), 12, 0.3, 0.1, 0.3, 0, new Particle.DustOptions(accent, 1.0f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, seamY + 0.15, 0), 12, 0.3, 0.1, 0.3, 0, new Particle.DustOptions(accent, 1.0f));
                     }
                     if (age == 15 && !busy) {
                         setLid(0.0, 0.34);
@@ -896,8 +896,8 @@ public final class DungeonChestProps {
                     }
                     if (age == 30) {
                         world.playSound(base, Sound.ITEM_MACE_SMASH_GROUND, 0.7f, 0.7f);
-                        world.spawnParticle(Particle.BLOCK, base, 30, 0.8, 0.05, 0.7, 0, floorData(world));
-                        world.spawnParticle(Particle.DUST, at(0, seamY, 0), 16, 0.5, 0.05, 0.4, 0, new Particle.DustOptions(CRIMSON, 1.0f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, base, 30, 0.8, 0.05, 0.7, 0, floorData(world));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, seamY, 0), 16, 0.5, 0.05, 0.4, 0, new Particle.DustOptions(CRIMSON, 1.0f));
                     }
                     if (age == 32) {
                         world.playSound(base, Sound.BLOCK_NOTE_BLOCK_BELL, 0.8f, 1.2f);
@@ -911,7 +911,7 @@ public final class DungeonChestProps {
                     if (age == 44 && !busy) {
                         setLid(-0.55, 0.18);
                         world.playSound(at(0, seamY, 0), Sound.BLOCK_VAULT_OPEN_SHUTTER, 0.8f, 1.1f);
-                        world.spawnParticle(Particle.DUST, at(0, seamY + 0.2, 0), 16, 0.4, 0.1, 0.35, 0, new Particle.DustOptions(GOLD, 1.0f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, seamY + 0.2, 0), 16, 0.4, 0.1, 0.35, 0, new Particle.DustOptions(GOLD, 1.0f));
                     }
                     if (age == 54 && !busy) {
                         setLid(0.0, 0.3);
@@ -939,9 +939,9 @@ public final class DungeonChestProps {
             }
             if (age == 6) {
                 Location impact = at(0, 0.3, 0);
-                world.spawnParticle(Particle.FLASH, impact, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.END_ROD, impact, 40, 0.3, 0.1, 0.3, 0.25);
-                world.spawnParticle(Particle.BLOCK, impact, 40, 1.2, 0.05, 1.2, 0, floorData(world));
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, impact, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, impact, 40, 0.3, 0.1, 0.3, 0.25);
+                de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, impact, 40, 1.2, 0.05, 1.2, 0, floorData(world));
                 world.playSound(impact, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 0.8f, 1.3f);
                 world.playSound(impact, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1.4f, 0.7f);
             }
@@ -960,7 +960,7 @@ public final class DungeonChestProps {
                 ringParticles(world, at(0, 0.17, 0), 1.55, ROYAL, 1.0f, fill);
                 ringParticles(world, at(0, 0.17, 0), 2.1, GOLD, 0.8f, fill);
                 if (age <= 30) {
-                    world.spawnParticle(Particle.ENCHANT, at(0, 0.6, 0), 12, 1.4, 0.3, 1.4, 0.4);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.ENCHANT, at(0, 0.6, 0), 12, 1.4, 0.3, 1.4, 0.4);
                 }
             }
             int[] layers = {20, 26, 32, 36, 40, 44, 50, 56, 64, 68};
@@ -969,14 +969,14 @@ public final class DungeonChestProps {
                     float pitch = 0.6f + i * 0.13f;
                     world.playSound(base, Sound.BLOCK_NOTE_BLOCK_CHIME, 1.0f, pitch);
                     world.playSound(base, Sound.BLOCK_AMETHYST_BLOCK_PLACE, 0.9f, pitch);
-                    world.spawnParticle(Particle.END_ROD, at(0, 0.3 + i * 0.12, 0), 6, 0.5, 0.1, 0.5, 0.03);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at(0, 0.3 + i * 0.12, 0), 6, 0.5, 0.1, 0.5, 0.03);
                 }
             }
             if (age == 80) {
                 Location star = at(0, spinnerHeight(tier) + 0.85, 0);
-                world.spawnParticle(Particle.FLASH, star, 1, 0, 0, 0, 0);
-                world.spawnParticle(Particle.TOTEM_OF_UNDYING, star, 40, 0.3, 0.3, 0.3, 0.4);
-                world.spawnParticle(Particle.END_ROD, star, 20, 0.1, 0.1, 0.1, 0.15);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, star, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.TOTEM_OF_UNDYING, star, 40, 0.3, 0.3, 0.3, 0.4);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, star, 20, 0.1, 0.1, 0.1, 0.15);
                 world.playSound(star, Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f);
                 world.playSound(star, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.2f);
                 for (Player player : world.getPlayers()) {
@@ -991,7 +991,7 @@ public final class DungeonChestProps {
             if (age == 94 && !busy) {
                 setLid(-0.5, 0.12);
                 world.playSound(at(0, seamY, 0), Sound.BLOCK_VAULT_OPEN_SHUTTER, 0.9f, 0.8f);
-                world.spawnParticle(Particle.END_ROD, at(0, seamY + 0.2, 0), 14, 0.4, 0.1, 0.35, 0.04);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at(0, seamY + 0.2, 0), 14, 0.4, 0.1, 0.35, 0.04);
             }
             if (age == 106 && !busy) {
                 setLid(0.0, 0.25);
@@ -1008,7 +1008,7 @@ public final class DungeonChestProps {
                 case STANDARD -> {
                     if (age % 12 == 0) {
                         Location mote = at(random.nextDouble(-0.4, 0.4), seamY + random.nextDouble(0.0, 0.25), random.nextDouble(-0.4, 0.4));
-                        world.spawnParticle(Particle.DUST, mote, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(accent, 0.7f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mote, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(accent, 0.7f));
                     }
                 }
                 case BOSS -> {
@@ -1018,10 +1018,10 @@ public final class DungeonChestProps {
                     }
                     if (age % 8 == 0) {
                         double h = spinnerHeight(tier) + 0.5 + random.nextDouble(7.0);
-                        world.spawnParticle(Particle.DUST, at(0, h, 0), 1, 0.08, 0.2, 0.08, 0, new Particle.DustOptions(CRIMSON, 0.9f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, h, 0), 1, 0.08, 0.2, 0.08, 0, new Particle.DustOptions(CRIMSON, 0.9f));
                     }
                     if (age % 14 == 0) {
-                        world.spawnParticle(Particle.SMALL_FLAME, at(random.nextBoolean() ? 0.72 : -0.72, 0.4, 0.6), 1, 0.02, 0.02, 0.02, 0.003);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, at(random.nextBoolean() ? 0.72 : -0.72, 0.4, 0.6), 1, 0.02, 0.02, 0.02, 0.003);
                     }
                     if (age % 100 == 0) {
                         world.playSound(at(0, 1, 0), Sound.BLOCK_VAULT_AMBIENT, 0.5f, 0.8f);
@@ -1038,12 +1038,12 @@ public final class DungeonChestProps {
                     if (age % 10 == 0) {
                         int sx = random.nextBoolean() ? 1 : -1;
                         int sz = random.nextBoolean() ? 1 : -1;
-                        world.spawnParticle(Particle.END_ROD, at(sx * 1.02, 1.95, sz * 1.02), 1, 0.02, 0.05, 0.02, 0.01);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at(sx * 1.02, 1.95, sz * 1.02), 1, 0.02, 0.05, 0.02, 0.01);
                     }
                     if (age % 12 == 0) {
-                        world.spawnParticle(Particle.REVERSE_PORTAL, at(0, 0.25, 0), 3, 1.0, 0.05, 1.0, 0.01);
+                        de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, at(0, 0.25, 0), 3, 1.0, 0.05, 1.0, 0.01);
                         double h = spinnerHeight(tier) + 1.2 + random.nextDouble(11.0);
-                        world.spawnParticle(Particle.DUST, at(0, h, 0), 1, 0.1, 0.2, 0.1, 0, new Particle.DustOptions(PEARL, 1.0f));
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at(0, h, 0), 1, 0.1, 0.2, 0.1, 0, new Particle.DustOptions(PEARL, 1.0f));
                     }
                     if (age % 16 == 0) {
                         ringParticles(world, at(0, 0.17, 0), 1.55, ROYAL, 0.7f, 1.0);
@@ -1103,7 +1103,7 @@ public final class DungeonChestProps {
             spent = true;
             Location seam = at(0, seamY, 0);
             world.playSound(seam, Sound.BLOCK_VAULT_DEACTIVATE, 0.9f, tier == ChestTier.LEGENDARY ? 0.7f : 1.0f);
-            world.spawnParticle(Particle.SMOKE, seam, 12, halfWidth * 0.6, 0.05, halfWidth * 0.5, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, seam, 12, halfWidth * 0.6, 0.05, halfWidth * 0.5, 0.01);
             Material dark = tier == ChestTier.LEGENDARY ? Material.GRAY_CONCRETE : Material.COAL_BLOCK;
             Iterator<Part> it = parts.iterator();
             while (it.hasNext()) {
@@ -1133,7 +1133,7 @@ public final class DungeonChestProps {
                 }
             }
             if (tier != ChestTier.STANDARD) {
-                world.spawnParticle(Particle.SMOKE, at(0, spinnerHeight(tier) + 1.0, 0), 10, 0.1, 0.8, 0.1, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, at(0, spinnerHeight(tier) + 1.0, 0), 10, 0.1, 0.8, 0.1, 0.01);
             }
         }
 
@@ -1141,8 +1141,8 @@ public final class DungeonChestProps {
 
         private void flare(World world, boolean myth) {
             Location core = at(0, spinnerHeight(tier), 0);
-            world.spawnParticle(Particle.FLASH, core, 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.TOTEM_OF_UNDYING, core, myth ? 60 : 24, 0.3, 0.4, 0.3, myth ? 0.5 : 0.3);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, core, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.TOTEM_OF_UNDYING, core, myth ? 60 : 24, 0.3, 0.4, 0.3, myth ? 0.5 : 0.3);
             world.playSound(core, Sound.BLOCK_BEACON_POWER_SELECT, 1.0f, myth ? 0.8f : 1.3f);
             if (!myth) {
                 return;
@@ -1320,14 +1320,14 @@ public final class DungeonChestProps {
         int drawn = (int) Math.ceil(points * Math.max(0.0, Math.min(1.0, fill)));
         for (int i = 0; i < drawn; i++) {
             double a = Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius), 1, 0, 0, 0, 0, dust);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius), 1, 0, 0, 0, 0, dust);
         }
     }
 
     private static void ringParticlesBlock(World world, Location center, double radius, BlockData data, int points) {
         for (int i = 0; i < points; i++) {
             double a = Math.PI * 2 * i / points + ThreadLocalRandom.current().nextDouble(0.3);
-            world.spawnParticle(Particle.BLOCK, center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius), 2, 0.1, 0.02, 0.1, 0, data);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius), 2, 0.1, 0.02, 0.1, 0, data);
         }
     }
 

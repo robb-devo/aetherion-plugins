@@ -268,8 +268,8 @@ public final class GroveRitualService implements Listener {
         player.sendMessage("§a✦ " + rite.title() + " §8· §7" + rite.blurb());
         Location fx = grove != null ? grove.clone().add(0, 1.1, 0) : player.getLocation();
         if (fx.getWorld() != null) {
-            fx.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, fx, 28, 0.45, 0.55, 0.45, 0.15);
-            fx.getWorld().spawnParticle(Particle.ENCHANT, fx, 40, 0.6, 0.5, 0.6, 0.5);
+            de.aetherion.core.api.Vfx.particle(fx.getWorld(), Particle.TOTEM_OF_UNDYING, fx, 28, 0.45, 0.55, 0.45, 0.15);
+            de.aetherion.core.api.Vfx.particle(fx.getWorld(), Particle.ENCHANT, fx, 40, 0.6, 0.5, 0.6, 0.5);
         }
     }
 

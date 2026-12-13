@@ -236,7 +236,7 @@ public final class HabitatDiscovery implements Listener, Runnable {
         int points = 14;
         for (int i = 0; i < points; i++) {
             double angle = Math.PI * 2.0 * i / points;
-            player.spawnParticle(
+            de.aetherion.core.api.Vfx.particle(player, 
                     Particle.DUST,
                     feet.clone().add(Math.cos(angle) * 1.1, 0.0, Math.sin(angle) * 1.1),
                     1, 0.0, 0.0, 0.0, 0.0, dust

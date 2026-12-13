@@ -294,7 +294,7 @@ public class AetherionSetListener implements Listener, Runnable {
         minion.teleport(next);
         minion.setRotation(yaw, 8f);
         if (tick % 16 == 0) {
-            minion.getWorld().spawnParticle(Particle.DRAGON_BREATH, next, 1, 0.12, 0.08, 0.12, 0);
+            de.aetherion.core.api.Vfx.particle(minion.getWorld(), Particle.DRAGON_BREATH, next, 1, 0.12, 0.08, 0.12, 0);
         }
     }
 
@@ -364,8 +364,8 @@ public class AetherionSetListener implements Listener, Runnable {
         Location cursor = from.clone();
         for (int i = 0; i < 18; i++) {
             cursor.add(step);
-            minion.getWorld().spawnParticle(Particle.DRAGON_BREATH, cursor, 3, 0.08, 0.08, 0.08, 0.01);
-            minion.getWorld().spawnParticle(Particle.WITCH, cursor, 1, 0.04, 0.04, 0.04, 0);
+            de.aetherion.core.api.Vfx.particle(minion.getWorld(), Particle.DRAGON_BREATH, cursor, 3, 0.08, 0.08, 0.08, 0.01);
+            de.aetherion.core.api.Vfx.particle(minion.getWorld(), Particle.WITCH, cursor, 1, 0.04, 0.04, 0.04, 0);
             Location eye = target.getEyeLocation();
             if (sameWorld(cursor, eye) && cursor.distanceSquared(eye) <= 1.35 * 1.35) {
                 break;

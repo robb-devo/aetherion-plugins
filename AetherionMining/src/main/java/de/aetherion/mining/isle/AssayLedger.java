@@ -244,7 +244,7 @@ public final class AssayLedger {
             MineSkills.bonus(player, 400);
             MineText.bar(player, "§d✦ Every " + grade.colored() + " §dspecimen on the isle is in your cabinet! §6+"
                     + MineText.coins(coins) + " coins §8· §a+400 Mining EXP");
-            player.spawnParticle(Particle.FIREWORK, player.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.1);
+            de.aetherion.core.api.Vfx.particle(player, Particle.FIREWORK, player.getLocation().add(0, 1.5, 0), 40, 0.6, 0.6, 0.6, 0.1);
             if (grade == Grade.PERFECT || grade == Grade.HEARTSTONE) {
                 String line = "§d✦ " + player.getName() + " §7completed the §f" + grade.display()
                         + " §7column of the Specimen Cabinet.";

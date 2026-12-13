@@ -326,7 +326,7 @@ public final class MineIsle implements Listener, StatProvider {
                 "§6⚒ Schicht geschafft! §7Serie §f" + profile.streak + (profile.streak == 1 ? " Tag" : " Tage")
                 + " §8· §e+" + days + " Erz-Glück auf der Insel §8· §6+" + MineText.coins(coins) + " Münzen") + " §8· §a+" + xp + " Mining EXP");
         player.playSound(player.getLocation(), Sound.BLOCK_BELL_USE, SoundCategory.PLAYERS, 0.7f, 1.2f);
-        player.spawnParticle(Particle.WAX_ON, player.getLocation().add(0, 1.6, 0), 12, 0.4, 0.3, 0.4, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, player.getLocation().add(0, 1.6, 0), 12, 0.4, 0.3, 0.4, 0.0);
     }
 
     /** Current streak bonus (0 when the streak lapsed: yesterday is the latest shift that still counts). */

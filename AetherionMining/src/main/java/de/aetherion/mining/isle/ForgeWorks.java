@@ -400,8 +400,8 @@ public final class ForgeWorks implements Listener {
         player.playSound(at, Sound.BLOCK_ANVIL_USE, SoundCategory.PLAYERS, 0.9f, 0.8f);
         player.playSound(at, Sound.BLOCK_BLASTFURNACE_FIRE_CRACKLE, SoundCategory.PLAYERS, 1.0f, 0.9f);
         player.playSound(at, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5f, 0.8f);
-        player.spawnParticle(Particle.LAVA, at.clone().add(0, 1.2, 0), 10, 0.4, 0.3, 0.4, 0.0);
-        player.spawnParticle(Particle.FLAME, at.clone().add(0, 1.0, 0), 30, 0.5, 0.5, 0.5, 0.03);
+        de.aetherion.core.api.Vfx.particle(player, Particle.LAVA, at.clone().add(0, 1.2, 0), 10, 0.4, 0.3, 0.4, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.FLAME, at.clone().add(0, 1.0, 0), 30, 0.5, 0.5, 0.5, 0.03);
         isle.props().forgeBurst(level >= 4);
         isle.cast().say(player, MineRole.FORGEMASTER, switch (level) {
             case 1 -> "There. First mark's always the loudest. Wear it well.";
@@ -793,8 +793,8 @@ public final class ForgeWorks implements Listener {
         }
         player.playSound(center, Sound.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 0.8f, 1.4f);
         player.playSound(center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.0f, 0.8f);
-        player.spawnParticle(Particle.FLASH, center.clone().add(0, 1.5, 0), 1);
-        player.spawnParticle(Particle.END_ROD, center.clone().add(0, 1.2, 0), 40, 3.0, 2.0, 3.0, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.FLASH, center.clone().add(0, 1.5, 0), 1);
+        de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, center.clone().add(0, 1.2, 0), 40, 3.0, 2.0, 3.0, 0.02);
         MineText.bar(player, "§e✦ Flare! §f" + found + " §7ore" + (found == 1 ? "" : "s") + " light up through the rock"
                 + (found >= FLARE_CAP ? " §8(the brightest " + FLARE_CAP + ")" : "") + " §8· 15s");
         Bukkit.getScheduler().runTaskLater(isle.plugin(), () -> glows.forEach(display -> {

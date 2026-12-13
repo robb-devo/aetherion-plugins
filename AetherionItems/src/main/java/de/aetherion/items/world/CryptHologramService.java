@@ -99,7 +99,7 @@ public final class CryptHologramService {
         placed.put(holo.id(), holo);
         save();
         if (player != null) {
-            player.spawnParticle(Particle.SOUL, at, 16, 0.35, 0.4, 0.35, 0.01);
+            de.aetherion.core.api.Vfx.particle(player, Particle.SOUL, at, 16, 0.35, 0.4, 0.35, 0.01);
             player.playSound(at, Sound.BLOCK_SCULK_SHRIEKER_SHRIEK, 0.35f, 1.4f);
             player.sendMessage("§5Crypt hologram placed. §7Sneak-click with the tool to remove.");
         }

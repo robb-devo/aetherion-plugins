@@ -223,7 +223,7 @@ final class QuarryWorks implements Listener {
             World world = isle.world();
             Location face = feet.clone().add(feet.getDirection().multiply(1.1)).add(0, 1.0, 0);
             world.playSound(face, Sound.BLOCK_STONE_HIT, SoundCategory.BLOCKS, 0.7f, 0.75f + (timer % 3) * 0.1f);
-            world.spawnParticle(Particle.BLOCK, face, 10, 0.25, 0.3, 0.1, 0.0, Material.COAL_ORE.createBlockData());
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, face, 10, 0.25, 0.3, 0.1, 0.0, Material.COAL_ORE.createBlockData());
         }
         if (--timer <= 0) {
             phase = Phase.LOAD;
@@ -238,7 +238,7 @@ final class QuarryWorks implements Listener {
             isle.cast().move(Cast.DOBB, place(at - GAP, true), true);
             Location in = tub.getLocation().add(0, 0.9, 0);
             isle.world().playSound(in, Sound.BLOCK_GRAVEL_PLACE, SoundCategory.BLOCKS, 0.6f, 0.7f);
-            isle.world().spawnParticle(Particle.BLOCK, in, 8, 0.25, 0.1, 0.25, 0.0, Material.COAL_BLOCK.createBlockData());
+            de.aetherion.core.api.Vfx.particle(isle.world(), Particle.BLOCK, in, 8, 0.25, 0.1, 0.25, 0.0, Material.COAL_BLOCK.createBlockData());
         }
         if (--timer <= 0) {
             showLoad(true);
@@ -320,8 +320,8 @@ final class QuarryWorks implements Listener {
             World world = isle.world();
             world.playSound(spill, Sound.BLOCK_GRAVEL_BREAK, SoundCategory.BLOCKS, 0.9f, 0.6f);
             world.playSound(spill, Sound.BLOCK_STONE_BREAK, SoundCategory.BLOCKS, 0.6f, 0.7f);
-            world.spawnParticle(Particle.BLOCK, spill, 40, 0.35, 0.25, 0.35, 0.0, Material.COAL_BLOCK.createBlockData());
-            world.spawnParticle(Particle.DUST_PLUME, spill, 6, 0.3, 0.1, 0.3, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, spill, 40, 0.35, 0.25, 0.35, 0.0, Material.COAL_BLOCK.createBlockData());
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_PLUME, spill, 6, 0.3, 0.1, 0.3, 0.01);
         } else if (timer == TIP_TICKS - 22) {
             tilt(0f, 10);
         }

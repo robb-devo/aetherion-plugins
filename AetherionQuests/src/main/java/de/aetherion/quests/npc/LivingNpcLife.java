@@ -798,7 +798,7 @@ public final class LivingNpcLife {
                     }
                     l.sound(c.at(), Sound.BLOCK_NOTE_BLOCK_GUITAR, 0.45f, note);
                     if (k % 3 == 0) {
-                        c.w().spawnParticle(Particle.NOTE, c.at().clone().add(0, 2.3, 0), 1, 0.3, 0.1, 0.3, 0.0);
+                        de.aetherion.core.api.Vfx.particle(c.w(), Particle.NOTE, c.at().clone().add(0, 2.3, 0), 1, 0.3, 0.1, 0.3, 0.0);
                     }
                 });
             }
@@ -841,7 +841,7 @@ public final class LivingNpcLife {
                         l.look(s, c, 0f, 16f, 3);
                         l.step(s, 10, () -> {
                             l.sound(c.at(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.2f, 1.25f);
-                            c.w().spawnParticle(Particle.WAX_OFF, c.hands(), 3, 0.15, 0.1, 0.15, 0.0);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.WAX_OFF, c.hands(), 3, 0.15, 0.1, 0.15, 0.0);
                         });
                         l.lookBack(s, 36);
                         return 40;
@@ -866,7 +866,7 @@ public final class LivingNpcLife {
                     }),
                     beat("edge", 1.5, (l, s, c) -> {
                         l.look(s, c, 0f, 32f, 3);
-                        l.step(s, 14, () -> c.w().spawnParticle(Particle.CRIT, c.hands(), 2, 0.1, 0.05, 0.1, 0.0));
+                        l.step(s, 14, () -> de.aetherion.core.api.Vfx.particle(c.w(), Particle.CRIT, c.hands(), 2, 0.1, 0.05, 0.1, 0.0));
                         l.lookBack(s, 36);
                         return 40;
                     }),
@@ -953,7 +953,7 @@ public final class LivingNpcLife {
                         l.look(s, c, 0f, 38f, 3);
                         l.step(s, 14, () -> {
                             l.sound(c.at(), Sound.BLOCK_GRASS_STEP, 0.22f, 1.2f);
-                            c.w().spawnParticle(Particle.HAPPY_VILLAGER, c.front(0.8, 0.3), 2, 0.2, 0.1, 0.2, 0.0);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.HAPPY_VILLAGER, c.front(0.8, 0.3), 2, 0.2, 0.1, 0.2, 0.0);
                         });
                         l.lookBack(s, 34);
                         return 42;
@@ -1013,7 +1013,7 @@ public final class LivingNpcLife {
                         l.step(s, 10, () -> {
                             l.swingNow(s);
                             l.sound(c.at(), Sound.ITEM_FLINTANDSTEEL_USE, 0.2f, 1.3f);
-                            c.w().spawnParticle(Particle.FLAME, c.front(0.5, 2.5), 3, 0.05, 0.08, 0.05, 0.01);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.FLAME, c.front(0.5, 2.5), 3, 0.05, 0.08, 0.05, 0.01);
                         });
                         l.lookBack(s, 34);
                         return 42;
@@ -1022,7 +1022,7 @@ public final class LivingNpcLife {
                         l.look(s, c, 0f, 24f, 3);
                         l.step(s, 10, () -> {
                             l.sound(c.at(), Sound.ENTITY_SHEEP_SHEAR, 0.14f, 1.6f);
-                            c.w().spawnParticle(Particle.SMOKE, c.hands(), 2, 0.05, 0.05, 0.05, 0.0);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.SMOKE, c.hands(), 2, 0.05, 0.05, 0.05, 0.0);
                         });
                         l.lookBack(s, 30);
                         return 36;
@@ -1039,7 +1039,7 @@ public final class LivingNpcLife {
                             l.step(s, 6 + k * 14, () -> {
                                 l.swingNow(s);
                                 l.sound(c.at(), Sound.BLOCK_ANVIL_USE, 0.1f, 1.5f + k * 0.1f);
-                                c.w().spawnParticle(Particle.CRIT, c.front(0.7, 1.0), 3, 0.12, 0.05, 0.12, 0.05);
+                                de.aetherion.core.api.Vfx.particle(c.w(), Particle.CRIT, c.front(0.7, 1.0), 3, 0.12, 0.05, 0.12, 0.05);
                             });
                         }
                         l.lookBack(s, 34);
@@ -1047,7 +1047,7 @@ public final class LivingNpcLife {
                     }),
                     beat("inspect", 1.5, (l, s, c) -> {
                         l.look(s, c, 0f, 30f, 3);
-                        l.step(s, 10, () -> c.w().spawnParticle(Particle.WAX_OFF, c.hands(), 2, 0.1, 0.05, 0.1, 0.0));
+                        l.step(s, 10, () -> de.aetherion.core.api.Vfx.particle(c.w(), Particle.WAX_OFF, c.hands(), 2, 0.1, 0.05, 0.1, 0.0));
                         l.lookBack(s, 36);
                         return 40;
                     }),
@@ -1060,13 +1060,13 @@ public final class LivingNpcLife {
                         l.step(s, 4, () -> {
                             l.swingNow(s);
                             l.sound(c.at(), Sound.BLOCK_ANVIL_LAND, 0.08f, 1.8f);
-                            c.w().spawnParticle(Particle.ELECTRIC_SPARK, c.hands(), 6, 0.2, 0.1, 0.2, 0.05);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.ELECTRIC_SPARK, c.hands(), 6, 0.2, 0.1, 0.2, 0.05);
                         });
                         l.lookBack(s, 22);
                         return 28;
                     }),
                     beat("flame", 1, (l, s, c) -> {
-                        c.w().spawnParticle(Particle.SMALL_FLAME, c.hands(), 4, 0.12, 0.05, 0.12, 0.01);
+                        de.aetherion.core.api.Vfx.particle(c.w(), Particle.SMALL_FLAME, c.hands(), 4, 0.12, 0.05, 0.12, 0.01);
                         l.step(s, 10, () -> l.sound(c.at(), Sound.BLOCK_FIRE_EXTINGUISH, 0.16f, 1.6f));
                         return 20;
                     }),
@@ -1098,7 +1098,7 @@ public final class LivingNpcLife {
                     beat("incense", 2, (l, s, c) -> {
                         l.look(s, c, 0f, 12f, 3);
                         l.step(s, 4, () -> l.use(s, 30));
-                        c.w().spawnParticle(Particle.SOUL, c.hands(), 3, 0.2, 0.2, 0.2, 0.01);
+                        de.aetherion.core.api.Vfx.particle(c.w(), Particle.SOUL, c.hands(), 3, 0.2, 0.2, 0.2, 0.01);
                         l.lookBack(s, 34);
                         return 38;
                     }),
@@ -1152,7 +1152,7 @@ public final class LivingNpcLife {
             case "bar_whisper" -> new Persona(160, 300, null,
                     beat("enchant", 1, (l, s, c) -> {
                         l.step(s, 2, () -> l.swingNow(s));
-                        c.w().spawnParticle(Particle.ENCHANT, c.hands().clone().add(0, 0.5, 0), 10, 0.3, 0.4, 0.3, 0.5);
+                        de.aetherion.core.api.Vfx.particle(c.w(), Particle.ENCHANT, c.hands().clone().add(0, 0.5, 0), 10, 0.3, 0.4, 0.3, 0.5);
                         return 20;
                     }),
                     idle("lean", 1, gaze(22, 4f, 8f, 50)));
@@ -1170,7 +1170,7 @@ public final class LivingNpcLife {
                             l.step(s, 6 + k * 14, () -> {
                                 l.swingNow(s);
                                 l.sound(c.at(), Sound.BLOCK_ANVIL_USE, 0.12f, 0.8f + k * 0.1f);
-                                c.w().spawnParticle(Particle.LAVA, c.front(0.7, 1.0), 1, 0.1, 0.05, 0.1, 0.0);
+                                de.aetherion.core.api.Vfx.particle(c.w(), Particle.LAVA, c.front(0.7, 1.0), 1, 0.1, 0.05, 0.1, 0.0);
                             });
                         }
                         l.lookBack(s, 34);
@@ -1198,7 +1198,7 @@ public final class LivingNpcLife {
                         l.pose(s, 8);
                         l.step(s, 10, () -> {
                             l.sound(c.at(), Sound.BLOCK_SLIME_BLOCK_STEP, 0.35f, 1.2f);
-                            c.w().spawnParticle(Particle.ITEM_SLIME, c.at().clone().add(0, 0.1, 0), 5, 0.3, 0.05, 0.3, 0.0);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.ITEM_SLIME, c.at().clone().add(0, 0.1, 0), 5, 0.3, 0.05, 0.3, 0.0);
                         });
                         return 24;
                     }),
@@ -1258,7 +1258,7 @@ public final class LivingNpcLife {
                         l.step(s, 4, () -> {
                             l.swingNow(s);
                             l.sound(c.at(), Sound.BLOCK_GRINDSTONE_USE, 0.1f, 1.4f);
-                            c.w().spawnParticle(Particle.WHITE_ASH, c.hands(), 6, 0.3, 0.1, 0.3, 0.0);
+                            de.aetherion.core.api.Vfx.particle(c.w(), Particle.WHITE_ASH, c.hands(), 6, 0.3, 0.1, 0.3, 0.0);
                         });
                         l.lookBack(s, 24);
                         return 30;
@@ -1398,7 +1398,7 @@ public final class LivingNpcLife {
                 l.step(s, 4 + k * 12, () -> {
                     l.swingNow(s);
                     l.sound(c.at(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.2f, 1.15f + k * 0.1f);
-                    c.w().spawnParticle(Particle.SWEEP_ATTACK, c.front(1.0, 1.0), 1, 0.0, 0.0, 0.0, 0.0);
+                    de.aetherion.core.api.Vfx.particle(c.w(), Particle.SWEEP_ATTACK, c.front(1.0, 1.0), 1, 0.0, 0.0, 0.0, 0.0);
                 });
             }
             l.lookBack(s, combo ? 26 : 16);
@@ -2008,7 +2008,7 @@ public final class LivingNpcLife {
         if (at == null || player == null || !at.getWorld().equals(player.getWorld())) {
             return;
         }
-        player.spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0, 1.2, 0), 14, 0.45, 0.6, 0.45, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, at.clone().add(0, 1.2, 0), 14, 0.45, 0.6, 0.45, 0.0);
         swingFor(player, npcId);
     }
 

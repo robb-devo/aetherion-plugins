@@ -245,12 +245,12 @@ final class CascadeTorrent {
         for (int i = -3; i <= 3; i++) {
             Vector d = look.clone().add(right.clone().multiply(i * 0.14)).normalize();
             for (int k = 1; k <= 3; k++) {
-                world.spawnParticle(Particle.DUST_COLOR_TRANSITION, tip.clone().add(d.clone().multiply(k * 0.3)),
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, tip.clone().add(d.clone().multiply(k * 0.3)),
                         1, 0.01, 0.01, 0.01, 0, sheet);
             }
         }
         de.aetherion.core.api.Vfx.puff(tip, Particle.SPLASH, 10, Math.max(0.15, 0.15), null);
-        world.spawnParticle(Particle.FALLING_WATER, tip, 3, 0.2, 0.05, 0.2, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, tip, 3, 0.2, 0.05, 0.2, 0);
         world.playSound(eye, Sound.ENTITY_ARROW_SHOOT, 1.0f, 0.7f);
         world.playSound(eye, Sound.ITEM_BUCKET_EMPTY, 0.6f, 1.3f);
         world.playSound(eye, Sound.ITEM_TRIDENT_RIPTIDE_1, 0.4f, 1.5f);
@@ -277,24 +277,24 @@ final class CascadeTorrent {
         for (int i = 0; i <= steps; i++) {
             double t = i / (double) steps;
             Location at = from.clone().add(span.clone().multiply(t)).add(0, 4.0 * peak * t * (1.0 - t), 0);
-            world.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, body);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, at, 1, 0.07, 0.07, 0.07, 0, foam);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0, 0, 0, 0, body);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, at, 1, 0.07, 0.07, 0.07, 0, foam);
             if (i % 2 == 1) {
-                world.spawnParticle(Particle.DUST, at.clone().add(0, -0.08, 0), 1, 0.03, 0.03, 0.03, 0, deep);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(0, -0.08, 0), 1, 0.03, 0.03, 0.03, 0, deep);
             }
             if (i % 3 == 0) {
-                world.spawnParticle(Particle.DOLPHIN, at, 1, 0.05, 0.05, 0.05, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DOLPHIN, at, 1, 0.05, 0.05, 0.05, 0);
             }
             if (i % 4 == 2 && t > 0.15 && t < 0.9) {
-                world.spawnParticle(Particle.FALLING_WATER, at, 1, 0.04, 0, 0.04, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, at, 1, 0.04, 0, 0.04, 0);
             }
             if (index > 0 && i % 2 == 0 && Math.abs(t - 0.5) < 0.12) {
-                world.spawnParticle(Particle.DUST, at.clone().add(0, 0.1, 0), 1, 0.05, 0.03, 0.05, 0, glint);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(0, 0.1, 0), 1, 0.05, 0.03, 0.05, 0, glint);
             }
         }
         for (int i = 0; i < 3; i++) {
             double t = random.nextDouble(0.2, 0.95);
-            world.spawnParticle(Particle.SPLASH,
+            de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH,
                     from.clone().add(span.clone().multiply(t)).add(0, 4.0 * peak * t * (1.0 - t), 0), 2, 0.1, 0.1, 0.1, 0.05);
         }
         if (index > 0) {
@@ -386,12 +386,12 @@ final class CascadeTorrent {
             }
             double w = Math.max(0.25, body.getWidth() * 0.5);
             for (int i = 0; i < 2; i++) {
-                world.spawnParticle(Particle.FALLING_WATER, body.getLocation().add(
+                de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, body.getLocation().add(
                         random.nextDouble(-w, w), body.getHeight() * random.nextDouble(0.45, 1.0), random.nextDouble(-w, w)),
                         1, 0, 0, 0, 0);
             }
             if (wet.age % 4 == 0) {
-                world.spawnParticle(Particle.SPLASH, body.getLocation().add(0, 0.1, 0), 3, w, 0.05, w, 0.05);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, body.getLocation().add(0, 0.1, 0), 3, w, 0.05, w, 0.05);
             }
         }
     }
@@ -422,7 +422,7 @@ final class CascadeTorrent {
             }
             jet = spawn(base, Material.LIGHT_BLUE_STAINED_GLASS);
             drop = spawn(base, Material.WHITE_CONCRETE);
-            world.spawnParticle(Particle.SPLASH, base.clone().add(0, 0.15, 0), (int) (12 * s), 0.35 * s, 0.05, 0.35 * s, 0.15);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, base.clone().add(0, 0.15, 0), (int) (12 * s), 0.35 * s, 0.05, 0.35 * s, 0.15);
         }
 
         /** @return false once the crown has fallen back and been removed */
@@ -430,7 +430,7 @@ final class CascadeTorrent {
             age++;
             if (age > CROWN_TICKS) {
                 for (int i = 0; i < beads.size(); i += 2) {
-                    world.spawnParticle(Particle.SPLASH, beadAt(i, 1.0), 2, 0.05, 0.02, 0.05, 0.05);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, beadAt(i, 1.0), 2, 0.05, 0.02, 0.05, 0.05);
                 }
                 de.aetherion.core.api.Vfx.puff(base.clone().add(0, 0.1, 0), Particle.SPLASH, 6, Math.max(0.3 * s, 0.3 * s), null);
                 removeAll(petals);
@@ -465,7 +465,7 @@ final class CascadeTorrent {
             }
             if (age == 4) {
                 for (int i = 1; i < count; i += 2) {
-                    world.spawnParticle(Particle.SPLASH, beadAt(i, p), 1, 0.02, 0.02, 0.02, 0.1);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SPLASH, beadAt(i, p), 1, 0.02, 0.02, 0.02, 0.1);
                 }
             }
             return true;
@@ -600,7 +600,7 @@ final class CascadeTorrent {
             Vector look = eye.getDirection().normalize();
             Location tip = eye.clone().add(look.clone().multiply(0.9)).add(0, -0.15, 0);
             de.aetherion.core.api.Vfx.puff(tip, Particle.SPLASH, 4, Math.max(0.08, 0.08), null);
-            world.spawnParticle(Particle.DUST, tip.clone().add(look.clone().multiply(0.3)), 2, 0.03, 0.03, 0.03, 0,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, tip.clone().add(look.clone().multiply(0.3)), 2, 0.03, 0.03, 0.03, 0,
                     new Particle.DustOptions(AQUA, 0.9f));
             world.playSound(eye, Sound.ENTITY_ARROW_SHOOT, 0.85f, 1.45f);
             world.playSound(eye, Sound.ENTITY_FISHING_BOBBER_THROW, 0.35f, 1.7f);
@@ -631,11 +631,11 @@ final class CascadeTorrent {
                 int points = Math.max(1, Math.min(5, (int) Math.ceil(seg.length() / 0.7)));
                 Particle.DustTransition water = new Particle.DustTransition(AQUA, DEEP, 0.75f);
                 for (int i = 1; i <= points; i++) {
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                             wake.last.clone().add(seg.clone().multiply(i / (double) points)), 1, 0.02, 0.02, 0.02, 0, water);
                 }
                 if (wake.age % 3 == 0) {
-                    world.spawnParticle(Particle.FALLING_WATER, now, 1, 0.03, 0, 0.03, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FALLING_WATER, now, 1, 0.03, 0, 0.03, 0);
                 }
                 wake.last = now;
             }

@@ -321,7 +321,7 @@ final class HushEncounter {
             return false;
         }
         Location flame = arena.lampFlame(i);
-        world.spawnParticle(Particle.LARGE_SMOKE, flame, 14, 0.15, 0.2, 0.15, 0.02);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LARGE_SMOKE, flame, 14, 0.15, 0.2, 0.15, 0.02);
         world.playSound(flame, Sound.BLOCK_CANDLE_EXTINGUISH, SoundCategory.HOSTILE, 2.5f, 0.6f);
         world.playSound(flame, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.HOSTILE, 0.8f, 0.5f);
         if (announce) {
@@ -336,8 +336,8 @@ final class HushEncounter {
             return false;
         }
         Location flame = arena.lampFlame(i);
-        world.spawnParticle(Particle.FLAME, flame, 18, 0.2, 0.2, 0.2, 0.03);
-        world.spawnParticle(Particle.DUST, flame, 20, 1.2, 0.4, 1.2, 0, WARM);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, flame, 18, 0.2, 0.2, 0.2, 0.03);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, flame, 20, 1.2, 0.4, 1.2, 0, WARM);
         world.playSound(flame, Sound.ITEM_FIRECHARGE_USE, SoundCategory.PLAYERS, 1.4f, 1.3f);
         world.playSound(flame, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 1.6f, 0.8f);
         if (by != null) {
@@ -383,11 +383,11 @@ final class HushEncounter {
                 // The edge of the lamplight, drawn on the floor so "in the light" is never a guess.
                 double phase = clock * 0.01 + i;
                 for (double[] at : HushArena.ring(HushArena.LIGHT_RADIUS, 18, phase)) {
-                    world.spawnParticle(Particle.DUST, arena.at(HushArena.lampX(i) + at[0], 0.12, HushArena.lampZ(i) + at[1]),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, arena.at(HushArena.lampX(i) + at[0], 0.12, HushArena.lampZ(i) + at[1]),
                             1, 0, 0, 0, 0, WARM);
                 }
             } else if (clock % 40 == 0) {
-                world.spawnParticle(Particle.SMOKE, arena.lampFlame(i), 2, 0.05, 0.1, 0.05, 0.005);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, arena.lampFlame(i), 2, 0.05, 0.1, 0.05, 0.005);
             }
         }
     }
@@ -425,7 +425,7 @@ final class HushEncounter {
                 m.dread = 60.0;
                 ActionBarLane.show(p, TextUtil.component(HushText.FOUND_YOU.of(p)));
                 p.playSound(p.getLocation(), Sound.ENTITY_WARDEN_NEARBY_CLOSER, SoundCategory.HOSTILE, 1f, 0.7f);
-                world.spawnParticle(Particle.SCULK_SOUL, p.getLocation().add(0, 1, 0), 12, 0.4, 0.6, 0.4, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_SOUL, p.getLocation().add(0, 1, 0), 12, 0.4, 0.6, 0.4, 0.02);
                 hit(p, cfg.d("dread.power", 45.0), "dread", 30, null, false);
             }
         }
@@ -713,7 +713,7 @@ final class HushEncounter {
         }
         settle(p);
         grace(p, cfg.respawnGraceTicks());
-        world.spawnParticle(Particle.END_ROD, to.clone().add(0, 1, 0), 20, 0.3, 0.8, 0.3, 0.02);
+        de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, to.clone().add(0, 1, 0), 20, 0.3, 0.8, 0.3, 0.02);
         world.playSound(to, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 1f, 1.5f);
     }
 

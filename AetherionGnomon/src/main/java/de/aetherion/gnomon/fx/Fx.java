@@ -180,20 +180,20 @@ public final class Fx {
 
     public void dust(double x, double y, double z, BlockData floor, int count, double spread) {
         try {
-            world.spawnParticle(Particle.BLOCK, x, y, z, count, spread, 0.15, spread, 0.12, floor);
+            de.aetherion.core.api.Vfx.particle(world, Particle.BLOCK, x, y, z, count, spread, 0.15, spread, 0.12, floor);
         } catch (IllegalArgumentException ignored) {
             // block particle needs block data of a real block; fine to skip
         }
     }
 
     public void particle(Particle particle, double x, double y, double z, int count, double spread, double speed) {
-        world.spawnParticle(particle, x, y, z, count, spread, spread, spread, speed);
+        de.aetherion.core.api.Vfx.particle(world, particle, x, y, z, count, spread, spread, spread, speed);
     }
 
     public void ring(Particle particle, double x, double y, double z, double radius, int points) {
         for (int i = 0; i < points; i++) {
             double a = i * Math.PI * 2 / points;
-            world.spawnParticle(particle, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, particle, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius, 1, 0, 0, 0, 0);
         }
     }
 }

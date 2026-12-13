@@ -163,10 +163,10 @@ public final class ResonanceScytheWave {
         Particle.DustTransition inner = new Particle.DustTransition(TEAL, DEEP, 0.7f);
         for (int i = 0; i < 20; i++) {
             double a = Math.PI * 2 * i / 20 + t * 0.4;
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, ring(center, a, r), 1, 0, 0, 0, 0, outer);
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, ring(center, -a, r * 0.6), 1, 0, 0, 0, 0, inner);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, ring(center, a, r), 1, 0, 0, 0, 0, outer);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, ring(center, -a, r * 0.6), 1, 0, 0, 0, 0, inner);
         }
-        world.spawnParticle(Particle.SCULK_CHARGE_POP, center, 2, 0.08, 0.08, 0.08, 0.01);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SCULK_CHARGE_POP, center, 2, 0.08, 0.08, 0.08, 0.01);
     }
 
     private void release() {
@@ -174,10 +174,10 @@ public final class ResonanceScytheWave {
         world.playSound(muzzle, Sound.ENTITY_WARDEN_SONIC_BOOM, 0.5f, 1.4f);
         world.playSound(muzzle, Sound.BLOCK_BELL_USE, 0.75f, 0.6f);
         world.playSound(muzzle, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 0.7f);
-        world.spawnParticle(Particle.SONIC_BOOM, muzzle, 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SONIC_BOOM, muzzle, 1, 0, 0, 0, 0);
         Particle.DustOptions shock = new Particle.DustOptions(PALE, 1.1f);
         for (int i = 0; i < 36; i++) {
-            world.spawnParticle(Particle.DUST, ring(muzzle, Math.PI * 2 * i / 36, 1.6), 1, 0, 0, 0, 0, shock);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, ring(muzzle, Math.PI * 2 * i / 36, 1.6), 1, 0, 0, 0, 0, shock);
         }
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§3✦ Resonance Wave"));
     }
@@ -235,10 +235,10 @@ public final class ResonanceScytheWave {
             double x = startX + s;
             double amp = 0.42 * Math.sin(Math.PI * 2 * x / WAVELENGTH);
             Location at = from.clone().add(along.clone().multiply(s));
-            world.spawnParticle(Particle.DUST, at.clone().add(u.clone().multiply(amp)), 1, 0, 0, 0, 0, a);
-            world.spawnParticle(Particle.DUST, at.clone().add(u.clone().multiply(-amp)), 1, 0, 0, 0, 0, b);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(u.clone().multiply(amp)), 1, 0, 0, 0, 0, a);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().add(u.clone().multiply(-amp)), 1, 0, 0, 0, 0, b);
         }
-        world.spawnParticle(Particle.DUST, to, 1, 0, 0, 0, 0, new Particle.DustOptions(PALE, 1.1f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, to, 1, 0, 0, 0, 0, new Particle.DustOptions(PALE, 1.1f));
     }
 
     /** Pond ripple at the exact hit width wherever the wave passes low over ground. */
@@ -252,10 +252,10 @@ public final class ResonanceScytheWave {
         Particle.DustOptions inner = new Particle.DustOptions(PALE, 0.8f);
         for (int i = 0; i < 24; i++) {
             double a = Math.PI * 2 * i / 24;
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION,
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION,
                     floor.clone().add(Math.cos(a) * HIT_H, 0, Math.sin(a) * HIT_H), 1, 0, 0, 0, 0, outer);
             if (i % 2 == 0) {
-                world.spawnParticle(Particle.DUST, floor.clone().add(Math.cos(a), 0, Math.sin(a)), 1, 0, 0, 0, 0, inner);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, floor.clone().add(Math.cos(a), 0, Math.sin(a)), 1, 0, 0, 0, 0, inner);
             }
         }
     }
@@ -270,7 +270,7 @@ public final class ResonanceScytheWave {
         try {
             Location home = player.getLocation().add(0, 1.0, 0);
             int arrival = (int) Math.max(6, Math.min(20, chest.distance(home) * 1.2));
-            world.spawnParticle(Particle.VIBRATION, chest, 1, 0, 0, 0, 0,
+            de.aetherion.core.api.Vfx.particle(world, Particle.VIBRATION, chest, 1, 0, 0, 0, 0,
                     new Vibration(new Vibration.Destination.BlockDestination(home), arrival));
         } catch (Throwable ignored) {
         }
@@ -297,7 +297,7 @@ public final class ResonanceScytheWave {
                 double y = body.getHeight() * h;
                 for (int i = 0; i < 10; i++) {
                     double a = Math.PI * 2 * i / 10 + shiver.age * 0.5;
-                    world.spawnParticle(Particle.DUST, feet.clone().add(Math.cos(a) * r, y, Math.sin(a) * r),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, feet.clone().add(Math.cos(a) * r, y, Math.sin(a) * r),
                             1, 0, 0, 0, 0, dust);
                 }
             }
@@ -311,7 +311,7 @@ public final class ResonanceScytheWave {
         poseRing(echo, headAt(STEPS - 3), 0.05, -spin, 0.2f, 0.01f, 0.01f, 3);
         Particle.DustTransition flare = new Particle.DustTransition(PALE, TEAL, 1.2f);
         for (int i = 0; i < 32; i++) {
-            world.spawnParticle(Particle.DUST_COLOR_TRANSITION, ring(end, Math.PI * 2 * i / 32, 2.6), 1, 0, 0, 0, 0, flare);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, ring(end, Math.PI * 2 * i / 32, 2.6), 1, 0, 0, 0, 0, flare);
         }
         de.aetherion.core.api.Vfx.puff(end, Particle.SCULK_CHARGE_POP, 10, Math.max(0.6, 0.6), null);
         world.playSound(end, Sound.BLOCK_BELL_RESONATE, 0.55f, 1.3f);

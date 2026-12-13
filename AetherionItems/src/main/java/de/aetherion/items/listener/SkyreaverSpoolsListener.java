@@ -346,8 +346,8 @@ public final class SkyreaverSpoolsListener implements Listener {
             player.setVelocity(v);
             player.setFallDistance(0f);
             Location puff = player.getLocation().add(0, 0.9, 0).subtract(look.clone().multiply(0.6));
-            world.spawnParticle(Particle.CLOUD, puff, 8, 0.14, 0.1, 0.14, 0.03);
-            world.spawnParticle(Particle.SMALL_GUST, puff, 2, 0.05, 0.05, 0.05, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, puff, 8, 0.14, 0.1, 0.14, 0.03);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_GUST, puff, 2, 0.05, 0.05, 0.05, 0);
             world.playSound(player.getLocation(), Sound.ENTITY_BREEZE_WIND_BURST, SoundCategory.PLAYERS, 0.45f, 1.45f);
             world.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.45f, 1.7f);
             hint(player, "§c✦ Gas");
@@ -367,8 +367,8 @@ public final class SkyreaverSpoolsListener implements Listener {
         player.setFallDistance(0f);
 
         Location puff = player.getLocation().add(0, 0.9, 0).subtract(look.clone().multiply(0.55));
-        world.spawnParticle(Particle.SMALL_GUST, puff, 2, 0.05, 0.05, 0.05, 0);
-        world.spawnParticle(Particle.CLOUD, puff, 10, 0.16, 0.12, 0.16, 0.03);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_GUST, puff, 2, 0.05, 0.05, 0.05, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CLOUD, puff, 10, 0.16, 0.12, 0.16, 0.03);
         world.playSound(player.getLocation(), Sound.ENTITY_BREEZE_WIND_BURST, SoundCategory.PLAYERS, 0.5f, 1.5f);
         world.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.45f, 1.65f);
         hint(player, "§c✦ Gas");
@@ -689,7 +689,7 @@ public final class SkyreaverSpoolsListener implements Listener {
         }
         double dist = at.distance(eye.toVector());
         float size = (float) Math.min(3.2, 0.55 + dist * 0.035);
-        new ParticleBuilder(Particle.DUST)
+        de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST)
                 .location(at.toLocation(world))
                 .count(1)
                 .offset(0, 0, 0)
@@ -697,7 +697,7 @@ public final class SkyreaverSpoolsListener implements Listener {
                 .color(RETICLE, size)
                 .receivers(player)
                 .force(true)
-                .spawn();
+                );
     }
 
     /* ======================================================================
@@ -933,8 +933,8 @@ public final class SkyreaverSpoolsListener implements Listener {
                 landed = true;
                 DisplayFx.ease(claw, clawTf(0.17f), 3);
                 Location at = anchorLoc.clone();
-                world.spawnParticle(Particle.CRIT, at, 6, 0.05, 0.05, 0.05, 0.18);
-                world.spawnParticle(Particle.DUST, at, 4, 0.08, 0.08, 0.08, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, at, 6, 0.05, 0.05, 0.05, 0.18);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 4, 0.08, 0.08, 0.08, 0,
                         new Particle.DustOptions(tint, 0.9f), true);
                 world.playSound(at, Sound.BLOCK_TRIPWIRE_ATTACH, SoundCategory.PLAYERS, 0.9f, 1.25f);
                 world.playSound(at, Sound.ENTITY_ARROW_HIT, SoundCategory.PLAYERS, 0.6f, 1.7f);

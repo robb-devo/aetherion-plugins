@@ -142,7 +142,7 @@ public final class NpcPresence {
                 Color.fromRGB(tone.red(), tone.green(), tone.blue()),
                 0.6f
         );
-        player.spawnParticle(Particle.DUST, at.clone().add(0.0, 2.05, 0.0), 2, 0.14, 0.05, 0.14, 0.0, mote);
+        de.aetherion.core.api.Vfx.particle(player, Particle.DUST, at.clone().add(0.0, 2.05, 0.0), 2, 0.14, 0.05, 0.14, 0.0, mote);
     }
 
     /**

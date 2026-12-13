@@ -497,8 +497,8 @@ public final class LogisticsService {
             Belt b = touched.get(i);
             int step = i;
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                world.spawnParticle(Particle.CRIT, b.x() + 0.5, b.y() + 0.25, b.z() + 0.5, 3, 0.2, 0.04, 0.2, 0.02);
-                world.spawnParticle(Particle.WAX_OFF, b.x() + 0.5, b.y() + 0.3, b.z() + 0.5, 1, 0.15, 0.02, 0.15, 0.0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.CRIT, b.x() + 0.5, b.y() + 0.25, b.z() + 0.5, 3, 0.2, 0.04, 0.2, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.WAX_OFF, b.x() + 0.5, b.y() + 0.3, b.z() + 0.5, 1, 0.15, 0.02, 0.15, 0.0);
                 if (step % 3 == 0) {
                     world.playSound(new Location(world, b.x() + 0.5, b.y(), b.z() + 0.5), Sound.BLOCK_IRON_TRAPDOOR_CLOSE,
                             0.35f, 1.4f + (step % 9) * 0.05f);
@@ -2155,7 +2155,7 @@ public final class LogisticsService {
             case STORAGE_HUT, DEPOT -> {
                 Long received = net.receivedAt.get(structure.id());
                 if (received != null && now - received < 1500L) {
-                    world.spawnParticle(Particle.WAX_ON, structure.centerX(), structure.y() + 1.6, structure.centerZ(),
+                    de.aetherion.core.api.Vfx.particle(world, Particle.WAX_ON, structure.centerX(), structure.y() + 1.6, structure.centerZ(),
                             3, 0.8, 0.4, 0.8, 0);
                 }
             }

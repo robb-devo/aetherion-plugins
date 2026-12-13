@@ -221,9 +221,9 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
         for (int i = 0; i < 20; i++) {
             double a = i * (Math.PI * 2.0 / 20.0);
             // count 0 = the offsets become a velocity: sparks slide outward along the ground.
-            player.spawnParticle(Particle.FIREWORK, feet, 0, Math.cos(a), 0.02, Math.sin(a), 0.18);
+            de.aetherion.core.api.Vfx.particle(player, Particle.FIREWORK, feet, 0, Math.cos(a), 0.02, Math.sin(a), 0.18);
         }
-        player.spawnParticle(Particle.END_ROD, feet.clone().add(0.0, 0.6, 0.0), 10, 0.5, 0.4, 0.5, 0.03);
+        de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, feet.clone().add(0.0, 0.6, 0.0), 10, 0.5, 0.4, 0.5, 0.03);
         player.playSound(feet, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.7f, 1.2f);
     }
 }

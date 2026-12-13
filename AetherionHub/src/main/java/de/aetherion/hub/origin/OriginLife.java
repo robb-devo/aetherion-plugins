@@ -222,11 +222,11 @@ public final class OriginLife {
                     case SMOKE -> {
                         if (d <= smokeRange * smokeRange) {
                             int n = phase == OriginIsle.Phase.DUSK || phase == OriginIsle.Phase.DAWN ? 3 : (night ? 1 : 2);
-                            new ParticleBuilder(Particle.CAMPFIRE_COSY_SMOKE).location(p.clone().add(rng.nextDouble() * 0.4 - 0.2, 0.2, rng.nextDouble() * 0.4 - 0.2))
-                                    .count(0).offset(0.0, 0.07, 0.0).extra(1.0).receivers(player).force(true).spawn();
+                            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.CAMPFIRE_COSY_SMOKE).location(p.clone().add(rng.nextDouble() * 0.4 - 0.2, 0.2, rng.nextDouble() * 0.4 - 0.2))
+                                    .count(0).offset(0.0, 0.07, 0.0).extra(1.0).receivers(player).force(true));
                             if (n > 1) {
-                                new ParticleBuilder(Particle.CAMPFIRE_COSY_SMOKE).location(p.clone().add(rng.nextDouble() * 0.5 - 0.25, 0.4, rng.nextDouble() * 0.5 - 0.25))
-                                        .count(0).offset(0.004, 0.06, 0.0).extra(1.0).receivers(player).force(true).spawn();
+                                de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.CAMPFIRE_COSY_SMOKE).location(p.clone().add(rng.nextDouble() * 0.5 - 0.25, 0.4, rng.nextDouble() * 0.5 - 0.25))
+                                        .count(0).offset(0.004, 0.06, 0.0).extra(1.0).receivers(player).force(true));
                             }
                             spent += Math.min(2, n);
                         }
@@ -236,14 +236,14 @@ public final class OriginLife {
                             spent += bees(player, s, tick, 1);
                         }
                         if (!night && d <= 16.0d * 16.0d && rng.nextDouble() < 0.15d) {
-                            player.spawnParticle(Particle.FALLING_HONEY, p.clone().add(rng.nextDouble() - 0.5, -0.4, rng.nextDouble() - 0.5), 1, 0, 0, 0, 0);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.FALLING_HONEY, p.clone().add(rng.nextDouble() - 0.5, -0.4, rng.nextDouble() - 0.5), 1, 0, 0, 0, 0);
                             spent++;
                         }
                     }
                     case FIREFLIES -> {
                         if (night && inFar && d > near * near * 1.4d) {
-                            new ParticleBuilder(Particle.GLOW).location(p).count(2).offset(s.r() * 0.6, 0.8, s.r() * 0.6).extra(0.0)
-                                    .receivers(player).force(true).spawn();
+                            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.GLOW).location(p).count(2).offset(s.r() * 0.6, 0.8, s.r() * 0.6).extra(0.0)
+                                    .receivers(player).force(true));
                             spent += 2;
                         }
                     }
@@ -252,7 +252,7 @@ public final class OriginLife {
                             for (int i = 0; i < 3; i++) {
                                 double a = rng.nextDouble() * Math.PI * 2.0d;
                                 double r = rng.nextDouble() * s.r();
-                                player.spawnParticle(Particle.CLOUD, p.clone().add(Math.cos(a) * r, 0.25 + rng.nextDouble() * 0.4, Math.sin(a) * r),
+                                de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, p.clone().add(Math.cos(a) * r, 0.25 + rng.nextDouble() * 0.4, Math.sin(a) * r),
                                         0, 0.03, 0.002, 0.01, 1.0);
                             }
                             spent += 3;
@@ -260,31 +260,31 @@ public final class OriginLife {
                     }
                     case SPORES -> {
                         if (inFar) {
-                            player.spawnParticle(Particle.SPORE_BLOSSOM_AIR, p, 4, s.r(), 1.0, s.r(), 0.0);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.SPORE_BLOSSOM_AIR, p, 4, s.r(), 1.0, s.r(), 0.0);
                             spent += 4;
                             if (night) {
-                                new ParticleBuilder(Particle.GLOW).location(p).count(2).offset(s.r(), 0.6, s.r()).extra(0.0).receivers(player).spawn();
+                                de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.GLOW).location(p).count(2).offset(s.r(), 0.6, s.r()).extra(0.0).receivers(player));
                                 spent += 2;
                             }
                         }
                     }
                     case LEAVES -> {
                         if (!night && inFar) {
-                            player.spawnParticle(Particle.FALLING_DUST, p, 2, s.r(), 0.5, s.r(), 0.0, LEAF);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.FALLING_DUST, p, 2, s.r(), 0.5, s.r(), 0.0, LEAF);
                             spent += 2;
                         }
                     }
                     case DRIPS -> {
                         if (d <= 24.0d * 24.0d) {
-                            player.spawnParticle(Particle.DRIPPING_WATER, p, 2, s.r(), 0.1, s.r(), 0.0);
-                            player.spawnParticle(Particle.WHITE_ASH, p.clone().add(0, -1.5, 0), 3, 2.0, 1.0, 2.0, 0.0);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.DRIPPING_WATER, p, 2, s.r(), 0.1, s.r(), 0.0);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.WHITE_ASH, p.clone().add(0, -1.5, 0), 3, 2.0, 1.0, 2.0, 0.0);
                             spent += 5;
                         }
                     }
                     case FALLS -> {
                         if (d <= 40.0d * 40.0d) {
-                            player.spawnParticle(Particle.SPLASH, p, 8, 0.8, 0.2, 0.8, 0.1);
-                            player.spawnParticle(Particle.CLOUD, p.clone().add(0, 0.4, 0), 0, 0.0, 0.03, 0.0, 1.0);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.SPLASH, p, 8, 0.8, 0.2, 0.8, 0.1);
+                            de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, p.clone().add(0, 0.4, 0), 0, 0.0, 0.03, 0.0, 1.0);
                             spent += 9;
                         }
                     }
@@ -337,7 +337,7 @@ public final class OriginLife {
             double r = 1.1d + 0.55d * Math.sin(tick * 0.05d + i + s.seed());
             double y = 0.4d + 0.35d * Math.sin(tick * 0.17d + i * 1.3d);
             Location at = new Location(player.getWorld(), s.x() + Math.cos(a) * r, s.y() + y, s.z() + Math.sin(a * 1.07d) * r);
-            player.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, (i + tick / 4) % 3 == 0 ? BEE_DARK : BEE_GOLD);
+            de.aetherion.core.api.Vfx.particle(player, Particle.DUST, at, 1, 0, 0, 0, 0, (i + tick / 4) % 3 == 0 ? BEE_DARK : BEE_GOLD);
         }
         return n;
     }
@@ -352,7 +352,7 @@ public final class OriginLife {
             double z = s.z() + Math.sin(phase * 1.3d + drift) * s.r() * (0.3d + 0.7d * ((i * 53 + s.seed()) % 10) / 10.0d);
             double y = s.y() + 0.8d + 1.4d * (0.5d + 0.5d * Math.sin(drift * 2.0d + i));
             if (k < 5) {
-                player.spawnParticle(Particle.DUST, x, y, z, 1, 0, 0, 0, 0, k < 3 ? FLY_ON : FLY_DIM);
+                de.aetherion.core.api.Vfx.particle(player, Particle.DUST, x, y, z, 1, 0, 0, 0, 0, k < 3 ? FLY_ON : FLY_DIM);
                 spent++;
             }
         }
@@ -361,7 +361,7 @@ public final class OriginLife {
 
     private static int moths(Player player, Source s, long tick) {
         double a = tick * 0.35d + s.seed();
-        player.spawnParticle(Particle.DUST, s.x() + Math.cos(a) * 0.55d, s.y() + 0.2d * Math.sin(a * 1.7d), s.z() + Math.sin(a) * 0.55d,
+        de.aetherion.core.api.Vfx.particle(player, Particle.DUST, s.x() + Math.cos(a) * 0.55d, s.y() + 0.2d * Math.sin(a * 1.7d), s.z() + Math.sin(a) * 0.55d,
                 1, 0, 0, 0, 0, MOTH);
         return 1;
     }
@@ -373,8 +373,8 @@ public final class OriginLife {
         for (int i = 0; i < n; i++) {
             double a = tick * 0.45d + i * 0.75d;
             double r = 0.35d + i * 0.14d;
-            new ParticleBuilder(Particle.DUST).location(new Location(player.getWorld(), cx + Math.cos(a) * r, s.y() + 0.2d + i * 0.45d, cz + Math.sin(a) * r))
-                    .count(1).offset(0.05, 0.05, 0.05).data(DUST).receivers(player).force(true).spawn();
+            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST).location(new Location(player.getWorld(), cx + Math.cos(a) * r, s.y() + 0.2d + i * 0.45d, cz + Math.sin(a) * r))
+                    .count(1).offset(0.05, 0.05, 0.05).data(DUST).receivers(player).force(true));
         }
         return n;
     }

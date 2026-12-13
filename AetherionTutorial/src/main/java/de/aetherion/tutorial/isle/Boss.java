@@ -1165,7 +1165,7 @@ final class Boss implements Listener {
             for (int i = 0; i < 3; i++) {
                 ring(p, f.slamX, pose.y + 0.15 + i * 0.1, f.slamZ, SLAM_RADIUS - i * 1.2, 36, SLAM_WHITE);
             }
-            p.spawnParticle(Particle.BLOCK, ground.clone().add(0, 0.2, 0), 60, 1.6, 0.2, 1.6, 0.0, Material.SAND.createBlockData());
+            de.aetherion.core.api.Vfx.particle(p, Particle.BLOCK, ground.clone().add(0, 0.2, 0), 60, 1.6, 0.2, 1.6, 0.0, Material.SAND.createBlockData());
         }
         Location at = p.getLocation();
         boolean under = Math.hypot(at.getX() - f.slamX, at.getZ() - f.slamZ) <= SLAM_RADIUS
@@ -1392,8 +1392,8 @@ final class Boss implements Listener {
                     Vfx.spark(glint, C_WHITE, 0.55);
                 });
             } else {
-                player.spawnParticle(Particle.DUST, at, 12, 0.9, 0.7, 0.9, 0.0, SPARK);
-                player.spawnParticle(Particle.CRIT, at, 8, 0.8, 0.6, 0.8, 0.1);
+                de.aetherion.core.api.Vfx.particle(player, Particle.DUST, at, 12, 0.9, 0.7, 0.9, 0.0, SPARK);
+                de.aetherion.core.api.Vfx.particle(player, Particle.CRIT, at, 8, 0.8, 0.6, 0.8, 0.1);
             }
         } else {
             // a dull clonk: the bell took it
@@ -1509,7 +1509,7 @@ final class Boss implements Listener {
                 Vfx.motes(last, C_GOLD, 6, 0.6, new Vector(0.0, 0.9, 0.0), 30);
             });
         } else {
-            p.spawnParticle(Particle.CLOUD, last, 24, 0.8, 0.6, 0.8, 0.02);
+            de.aetherion.core.api.Vfx.particle(p, Particle.CLOUD, last, 24, 0.8, 0.6, 0.8, 0.02);
         }
         f.mode = Mode.GONE;
         fights.remove(p.getUniqueId());
@@ -1658,7 +1658,7 @@ final class Boss implements Listener {
         }
         for (int i = 0; i < points; i++) {
             double a = (Math.PI * 2.0 * i) / points;
-            p.spawnParticle(Particle.DUST, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius, 1, 0.0, 0.0, 0.0, 0.0, dust);
+            de.aetherion.core.api.Vfx.particle(p, Particle.DUST, x + Math.cos(a) * radius, y, z + Math.sin(a) * radius, 1, 0.0, 0.0, 0.0, 0.0, dust);
         }
     }
 

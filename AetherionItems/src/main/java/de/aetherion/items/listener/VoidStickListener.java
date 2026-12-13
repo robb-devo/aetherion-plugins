@@ -160,7 +160,7 @@ public class VoidStickListener implements Listener {
             if (beat % 2 == 0 && smears < MAX_SMEARS) {
                 smears++;
                 Vector toward = feet.toVector().subtract(entity.getLocation().toVector()).normalize();
-                entity.getWorld().spawnParticle(Particle.SQUID_INK, entity.getLocation().add(0, 0.15, 0), 0,
+                de.aetherion.core.api.Vfx.particle(entity.getWorld(), Particle.SQUID_INK, entity.getLocation().add(0, 0.15, 0), 0,
                         toward.getX(), 0.05, toward.getZ(), 0.18);
             }
 
@@ -241,7 +241,7 @@ public class VoidStickListener implements Listener {
             world.playSound(maw, Sound.BLOCK_SCULK_CHARGE, 0.5f, 0.5f);
             for (int i = 0; i < 10; i++) {
                 double a = Math.PI * 2 * i / 10;
-                world.spawnParticle(Particle.GLOW_SQUID_INK, maw, 0, Math.cos(a), Math.sin(a) * 0.4, Math.sin(a), 0.08);
+                de.aetherion.core.api.Vfx.particle(world, Particle.GLOW_SQUID_INK, maw, 0, Math.cos(a), Math.sin(a) * 0.4, Math.sin(a), 0.08);
             }
             runTaskTimer(plugin, 1L, 1L);
         }
@@ -311,7 +311,7 @@ public class VoidStickListener implements Listener {
                 double r = 0.7 + 0.4 * thirst;
                 Location from = maw.clone().add(dir.clone().multiply(r));
                 Particle ink = i == 0 && age % 2 == 0 ? Particle.GLOW_SQUID_INK : Particle.SQUID_INK;
-                world.spawnParticle(ink, from, 0, -dir.getX(), -dir.getY(), -dir.getZ(), 0.09);
+                de.aetherion.core.api.Vfx.particle(world, ink, from, 0, -dir.getX(), -dir.getY(), -dir.getZ(), 0.09);
             }
             Vector look = player.getEyeLocation().getDirection().normalize();
             Vector a = look.getCrossProduct(new Vector(0, 1, 0));
@@ -326,7 +326,7 @@ public class VoidStickListener implements Listener {
                 double r = (0.35 + 0.3 * thirst) * (1.0 - s);
                 double ang = age * 0.5 + k * 2.09 + s * 3.0;
                 Location p = maw.clone().add(a.clone().multiply(Math.cos(ang) * r)).add(b.clone().multiply(Math.sin(ang) * r));
-                world.spawnParticle(Particle.DUST, p, 1, 0, 0, 0, 0, whirl);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0, 0, 0, 0, whirl);
             }
         }
 
@@ -353,16 +353,16 @@ public class VoidStickListener implements Listener {
                     int n = (int) Math.max(6, Math.min(18, len / 0.6));
                     for (int i = 1; i < n; i++) {
                         double t = i / (double) n;
-                        world.spawnParticle(Particle.DUST, strawPoint(from, span, side, t, wobblePhase), 1, 0, 0, 0, 0,
+                        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, strawPoint(from, span, side, t, wobblePhase), 1, 0, 0, 0, 0,
                                 new Particle.DustOptions(DisplayFx.mix(INK, ABYSS, t), (float) (1.0 - t * 0.35)));
                     }
                 }
                 double bead = (age * 0.11 + s * 0.23) % 1.0;
                 Location mote = strawPoint(from, span, side, bead, wobblePhase);
-                world.spawnParticle(Particle.DUST, mote, 1, 0, 0, 0, 0, new Particle.DustOptions(LIFE, 1.2f));
-                world.spawnParticle(Particle.DUST, mote, 1, 0.03, 0.03, 0.03, 0, new Particle.DustOptions(GLOW, 0.45f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mote, 1, 0, 0, 0, 0, new Particle.DustOptions(LIFE, 1.2f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, mote, 1, 0.03, 0.03, 0.03, 0, new Particle.DustOptions(GLOW, 0.45f));
                 if (age % 4 == s % 4) {
-                    world.spawnParticle(Particle.DUST_COLOR_TRANSITION, from, 2, 0.15, 0.2, 0.15, 0,
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST_COLOR_TRANSITION, from, 2, 0.15, 0.2, 0.15, 0,
                             new Particle.DustTransition(LIFE, INK, 0.9f));
                 }
             }
@@ -386,7 +386,7 @@ public class VoidStickListener implements Listener {
                 }
                 Location chest = target.getLocation().add(0, target.getHeight() * 0.55, 0);
                 de.aetherion.core.api.Vfx.puff(chest, Particle.DUST_COLOR_TRANSITION, 6, Math.max(0.25, 0.25), new Particle.DustTransition(LIFE, INK, 1.3f));
-                world.spawnParticle(Particle.SQUID_INK, chest, 3, 0.2, 0.2, 0.2, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, chest, 3, 0.2, 0.2, 0.2, 0.02);
                 if (swallows.size() < MAX_STRAWS * 2) {
                     swallows.add(new Swallow(chest));
                 }
@@ -402,12 +402,12 @@ public class VoidStickListener implements Listener {
                 double t = Math.min(1.0, swallow.age / 5.0);
                 Vector span = maw.toVector().subtract(swallow.from.toVector());
                 Location at = swallow.from.clone().add(span.clone().multiply(t * t));
-                world.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, new Particle.DustOptions(LIFE, 1.6f));
-                world.spawnParticle(Particle.DUST, at.clone().subtract(span.clone().multiply(0.06)), 1, 0, 0, 0, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at, 1, 0, 0, 0, 0, new Particle.DustOptions(LIFE, 1.6f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, at.clone().subtract(span.clone().multiply(0.06)), 1, 0, 0, 0, 0,
                         new Particle.DustOptions(INK, 1.1f));
                 if (t >= 1.0) {
                     swell = Math.min(0.2f, swell + 0.08f);
-                    world.spawnParticle(Particle.GLOW_SQUID_INK, maw, 1, 0.05, 0.05, 0.05, 0.01);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.GLOW_SQUID_INK, maw, 1, 0.05, 0.05, 0.05, 0.01);
                     it.remove();
                 }
             }
@@ -421,7 +421,7 @@ public class VoidStickListener implements Listener {
             ripple++;
             if (ripple > 4) {
                 ripple = -1;
-                world.spawnParticle(Particle.DUST, player.getLocation().add(0, 1.1, 0), 3, 0.15, 0.2, 0.15, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, player.getLocation().add(0, 1.1, 0), 3, 0.15, 0.2, 0.15, 0,
                         new Particle.DustOptions(LIFE, 0.8f));
                 return;
             }
@@ -430,7 +430,7 @@ public class VoidStickListener implements Listener {
             Particle.DustOptions dust = new Particle.DustOptions(ABYSS, 0.8f);
             for (int i = 0; i < 14; i++) {
                 double a = Math.PI * 2 * i / 14 + ripple * 0.3;
-                world.spawnParticle(Particle.DUST, chest.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), 1, 0, 0, 0, 0, dust);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, chest.clone().add(Math.cos(a) * r, 0, Math.sin(a) * r), 1, 0, 0, 0, 0, dust);
             }
         }
 
@@ -444,7 +444,7 @@ public class VoidStickListener implements Listener {
                 DisplayFx.ease(haze, centered(0.5f, new Quaternionf().rotateY(age * 0.06f)), 2);
                 for (int i = 0; i < 10; i++) {
                     double a = Math.PI * 2 * i / 10;
-                    world.spawnParticle(Particle.GLOW_SQUID_INK, maw, 0, Math.cos(a), 0.2, Math.sin(a), 0.15);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.GLOW_SQUID_INK, maw, 0, Math.cos(a), 0.2, Math.sin(a), 0.15);
                 }
                 de.aetherion.core.api.Vfx.puff(maw, Particle.SQUID_INK, 6, Math.max(0.15, 0.15), null);
                 world.playSound(maw, Sound.ENTITY_GLOW_SQUID_SQUIRT, 0.5f, 0.6f);

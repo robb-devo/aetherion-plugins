@@ -446,8 +446,8 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         }
         if (state.primed && clock % 6 == 0) {
             Location chest = player.getLocation().add(0, 1.25, 0);
-            player.getWorld().spawnParticle(Particle.DUST, chest, 2, 0.16, 0.18, 0.16, 0, new Particle.DustOptions(HOT, 1.0f));
-            player.getWorld().spawnParticle(Particle.END_ROD, chest, 1, 0.12, 0.15, 0.12, 0.0);
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.DUST, chest, 2, 0.16, 0.18, 0.16, 0, new Particle.DustOptions(HOT, 1.0f));
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.END_ROD, chest, 1, 0.12, 0.15, 0.12, 0.0);
         }
 
         if (state.redGiantLeft > 0) {
@@ -468,7 +468,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         if (wantSwell != state.swollen) {
             setSwollen(player, state, wantSwell);
         } else if (state.swollen && clock % 10 == 0) {
-            player.getWorld().spawnParticle(Particle.DUST, player.getLocation().add(0, 0.15, 0), 2, 0.3, 0.04, 0.3, 0,
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.DUST, player.getLocation().add(0, 0.15, 0), 2, 0.3, 0.04, 0.3, 0,
                     new Particle.DustOptions(FLARE, 0.9f));
         }
 
@@ -534,7 +534,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         World world = player.getWorld();
         Location chest = player.getLocation().add(0, 1.25, 0);
         world.playSound(chest, Sound.BLOCK_BEACON_POWER_SELECT, 0.45f, 1.7f);
-        world.spawnParticle(Particle.FLASH, chest, 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, chest, 1, 0, 0, 0, 0);
         de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 14, Math.max(0.22, 0.22), new Particle.DustOptions(SOLAR, 1.2f));
     }
 
@@ -547,7 +547,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         }
         world.playSound(center, Sound.BLOCK_BEACON_POWER_SELECT, 0.9f, 1.25f);
         world.playSound(center, Sound.ENTITY_BLAZE_SHOOT, 0.8f, 0.6f);
-        world.spawnParticle(Particle.FLASH, center.clone().add(0, 1.0, 0), 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, center.clone().add(0, 1.0, 0), 1, 0, 0, 0, 0);
         de.aetherion.core.api.Vfx.puff(center.clone().add(0, 1.0, 0), Particle.DUST, 26, Math.max(0.4, 0.4), new Particle.DustOptions(HOT, 1.4f));
         new BukkitRunnable() {
             int t;
@@ -691,7 +691,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
             World world = player.getWorld();
             world.playSound(player.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 0.8f, 0.6f);
             world.playSound(player.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.5f, 0.55f);
-            world.spawnParticle(Particle.FLASH, player.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, player.getLocation().add(0, 1, 0), 1, 0, 0, 0, 0);
         }
 
         @Override
@@ -717,7 +717,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
             player.setVelocity(new Vector(0, -STARFALL_SPEED, 0));
             player.setFallDistance(0f);
             de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1.2, 0), Particle.DUST, 4, Math.max(0.18, 0.18), new Particle.DustOptions(CRIMSON, 1.3f));
-            world.spawnParticle(Particle.END_ROD, at.clone().add(0, 1.8, 0), 1, 0.1, 0.3, 0.1, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at.clone().add(0, 1.8, 0), 1, 0.1, 0.3, 0.1, 0.0);
             double drop = heightAboveGround(at);
             Location floor = at.clone().subtract(0, drop, 0);
             boolean close = drop / STARFALL_SPEED <= STARFALL_TELL_TICKS;
@@ -745,8 +745,8 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         double amount = Math.max(12.0, weaponDamage(player) * STARFALL_WEAPON);
         world.playSound(feet, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 1.0f, 0.75f);
         world.playSound(feet, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.6f);
-        world.spawnParticle(Particle.EXPLOSION, feet.clone().add(0, 0.3, 0), 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.FLASH, feet.clone().add(0, 0.4, 0), 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION, feet.clone().add(0, 0.3, 0), 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, feet.clone().add(0, 0.4, 0), 1, 0, 0, 0, 0);
         Block below = feet.clone().subtract(0, 0.2, 0).getBlock();
         if (below.getType().isSolid()) {
             de.aetherion.core.api.Vfx.puff(feet.clone().add(0, 0.1, 0), Particle.BLOCK, 40, Math.max(1.4, 1.4), below.getBlockData());
@@ -798,14 +798,14 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 }
                 if (t <= 3) {
                     double y = 9.0 * (1.0 - t / 3.0);
-                    world.spawnParticle(Particle.END_ROD, feet.clone().add(0, y + 0.5, 0), 3, 0.05, 0.4, 0.05, 0.0);
-                    world.spawnParticle(Particle.DUST, feet.clone().add(0, y + 0.5, 0), 3, 0.06, 0.4, 0.06, 0, new Particle.DustOptions(GOLD, 1.2f));
+                    de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, feet.clone().add(0, y + 0.5, 0), 3, 0.05, 0.4, 0.05, 0.0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.DUST, feet.clone().add(0, y + 0.5, 0), 3, 0.06, 0.4, 0.06, 0, new Particle.DustOptions(GOLD, 1.2f));
                 }
                 if (t == 4) {
                     if (victim.isValid() && !victim.isDead()) {
                         strike(victim, player, amount);
                     }
-                    world.spawnParticle(Particle.FLASH, impact.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, impact.clone().add(0, 0.5, 0), 1, 0, 0, 0, 0);
                     de.aetherion.core.api.Vfx.puff(impact.clone().add(0, 0.6, 0), Particle.DUST, 20, Math.max(0.3, 0.3), new Particle.DustOptions(SOLAR, 1.3f));
                     ring(impact.clone().add(0, 0.1, 0), 1.3, HOT, 18, 1.3f);
                     world.playSound(impact, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7f, 1.4f);
@@ -858,7 +858,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         Location mid = player.getLocation().add(0, 1.0, 0);
         world.playSound(mid, Sound.BLOCK_RESPAWN_ANCHOR_CHARGE, 1.0f, 0.55f);
         world.playSound(mid, Sound.BLOCK_FIRE_AMBIENT, 1.0f, 0.7f);
-        world.spawnParticle(Particle.FLASH, mid, 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, mid, 1, 0, 0, 0, 0);
         de.aetherion.core.api.Vfx.puff(mid, Particle.DUST, 40, Math.max(0.6, 0.6), new Particle.DustOptions(FLARE, 1.6f));
         de.aetherion.core.api.Vfx.puff(mid, Particle.FLAME, 20, Math.max(0.5, 0.5), null);
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text("§c§lRED GIANT §7— §fI can burn brighter."));
@@ -874,9 +874,9 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
             double dz = Math.sin(angle);
             for (double d = 0.8; d <= RED_GIANT_BEAM; d += 0.45) {
                 Location p = waist.clone().add(dx * d, 0, dz * d);
-                world.spawnParticle(Particle.DUST, p, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(FLARE, 1.05f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p, 1, 0.02, 0.02, 0.02, 0, new Particle.DustOptions(FLARE, 1.05f));
             }
-            world.spawnParticle(Particle.FLAME, waist.clone().add(dx * RED_GIANT_BEAM, 0, dz * RED_GIANT_BEAM), 1, 0.03, 0.03, 0.03, 0.005);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, waist.clone().add(dx * RED_GIANT_BEAM, 0, dz * RED_GIANT_BEAM), 1, 0.03, 0.03, 0.03, 0.005);
         }
         int elapsed = RED_GIANT_TICKS - state.redGiantLeft;
         if (elapsed % 20 == 0) {
@@ -986,11 +986,11 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 dir.normalize();
                 Location from = chest.clone().add(dir.clone().multiply(2.6));
                 Vector in = dir.clone().multiply(-1);
-                world.spawnParticle(Particle.SMOKE, from, 0, in.getX(), in.getY(), in.getZ(), 0.22);
-                world.spawnParticle(Particle.DUST, from, 1, 0.05, 0.05, 0.05, 0, new Particle.DustOptions(VOID, 1.3f));
+                de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, from, 0, in.getX(), in.getY(), in.getZ(), 0.22);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, from, 1, 0.05, 0.05, 0.05, 0, new Particle.DustOptions(VOID, 1.3f));
             }
             de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 4, Math.max(0.18, 0.18), new Particle.DustOptions(VIOLET, 1.1f));
-            world.spawnParticle(Particle.REVERSE_PORTAL, chest, 3, 0.25, 0.25, 0.25, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, chest, 3, 0.25, 0.25, 0.25, 0.02);
         }
 
         private void pull(Location chest) {
@@ -1005,7 +1005,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
 
         private void nova(World world, Location feet, Location chest) {
             removeCore();
-            world.spawnParticle(Particle.FLASH, chest, 3, 0.2, 0.2, 0.2, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, chest, 3, 0.2, 0.2, 0.2, 0);
             de.aetherion.core.api.Vfx.puff(chest, Particle.END_ROD, 40, Math.max(0.3, 0.3), null);
             de.aetherion.core.api.Vfx.puff(chest, Particle.DUST, 40, Math.max(0.6, 0.6), new Particle.DustOptions(PHOTON, 1.6f));
             world.playSound(chest, Sound.ENTITY_WARDEN_SONIC_BOOM, 1.1f, 0.75f);
@@ -1171,8 +1171,8 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
     private void idleMotes(Player player) {
         World world = player.getWorld();
         Location base = player.getLocation();
-        world.spawnParticle(Particle.DUST, base.clone().add(0, 1.2, 0), 1, 0.12, 0.08, 0.12, 0, new Particle.DustOptions(GOLD, 0.8f));
-        world.spawnParticle(Particle.END_ROD, base.clone().add(0, player.getHeight() + 0.1, 0), 1, 0.15, 0.03, 0.15, 0.0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, base.clone().add(0, 1.2, 0), 1, 0.12, 0.08, 0.12, 0, new Particle.DustOptions(GOLD, 0.8f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, base.clone().add(0, player.getHeight() + 0.1, 0), 1, 0.15, 0.03, 0.15, 0.0);
     }
 
     // ------------------------------------------------------------------ helpers
@@ -1266,7 +1266,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
         Particle.DustOptions dust = new Particle.DustOptions(color, size);
         for (int i = 0; i < points; i++) {
             double a = (Math.PI * 2.0 * i) / points;
-            world.spawnParticle(Particle.DUST, center.getX() + Math.cos(a) * radius, center.getY(),
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.getX() + Math.cos(a) * radius, center.getY(),
                     center.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0, dust);
         }
     }

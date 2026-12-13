@@ -143,7 +143,7 @@ public final class LongbowListener implements Listener {
             if (tick - start >= needed && !Boolean.TRUE.equals(charged.get(id))) {
                 charged.put(id, true);
                 player.playSound(player.getLocation(), Sound.ITEM_CROSSBOW_LOADING_END, 0.7f, 0.7f);
-                player.getWorld().spawnParticle(Particle.CRIT, player.getEyeLocation(), 6, 0.15, 0.15, 0.15, 0.02);
+                de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.CRIT, player.getEyeLocation(), 6, 0.15, 0.15, 0.15, 0.02);
             }
         }
     }
@@ -182,7 +182,7 @@ public final class LongbowListener implements Listener {
         arrow.getPersistentDataContainer().set(ItemKeys.damage(), PersistentDataType.DOUBLE, damage);
 
         player.getWorld().playSound(player.getEyeLocation(), Sound.ENTITY_ARROW_SHOOT, 1.0f, 0.75f + (float) force * 0.25f);
-        player.getWorld().spawnParticle(
+        de.aetherion.core.api.Vfx.particle(player.getWorld(), 
                 Particle.CLOUD,
                 player.getEyeLocation().add(player.getEyeLocation().getDirection()),
                 4,

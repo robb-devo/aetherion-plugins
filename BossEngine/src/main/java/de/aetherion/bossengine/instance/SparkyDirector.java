@@ -132,8 +132,8 @@ final class SparkyDirector {
         }
 
         if (deathTicks >= 158) {
-            world.spawnParticle(Particle.EXPLOSION_EMITTER, core, 4, 1.1, 0.6, 1.1, 0);
-            world.spawnParticle(Particle.FLASH, core, 3, 0.4, 0.4, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, core, 4, 1.1, 0.6, 1.1, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, core, 3, 0.4, 0.4, 0.4, 0);
             world.playSound(core, Sound.ENTITY_GENERIC_EXPLODE, 1.8f, 0.45f);
             world.playSound(core, Sound.ENTITY_WITHER_DEATH, 0.7f, 0.55f);
             world.playSound(core, Sound.ENTITY_GHAST_DEATH, 1.1f, 0.5f);
@@ -148,8 +148,8 @@ final class SparkyDirector {
     }
 
     private void charge(World world, Location core) {
-        world.spawnParticle(Particle.LAVA, core, 6, 0.6, 0.5, 0.6, 0);
-        world.spawnParticle(Particle.FLAME, core, 10, 0.7, 0.6, 0.7, 0.02);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, core, 6, 0.6, 0.5, 0.6, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, core, 10, 0.7, 0.6, 0.7, 0.02);
         if (deathTicks % 8 == 0) {
             world.playSound(core, Sound.BLOCK_FURNACE_FIRE_CRACKLE, 1.1f, 0.6f);
             world.playSound(core, Sound.ENTITY_MAGMA_CUBE_JUMP, 0.7f, 0.4f);
@@ -174,16 +174,16 @@ final class SparkyDirector {
             if (dist < 0.7) {
                 falling.remove();
                 iterator.remove();
-                world.spawnParticle(Particle.SQUID_INK, core, 6, 0.2, 0.2, 0.2, 0.02);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, core, 6, 0.2, 0.2, 0.2, 0.02);
                 continue;
             }
             falling.setGravity(false);
             falling.setVelocity(to.normalize().multiply(Math.min(1.15, pull + dist * 0.04)));
         }
-        world.spawnParticle(Particle.SQUID_INK, core, 14, 0.8, 0.8, 0.8, 0.04);
-        world.spawnParticle(Particle.SMOKE, core, 10, 1.1, 1.0, 1.1, 0.01);
-        world.spawnParticle(Particle.REVERSE_PORTAL, core, 12, 0.5, 0.5, 0.5, 0.15);
-        world.spawnParticle(Particle.ASH, core, 8, 1.4, 1.0, 1.4, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, core, 14, 0.8, 0.8, 0.8, 0.04);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, core, 10, 1.1, 1.0, 1.1, 0.01);
+        de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, core, 12, 0.5, 0.5, 0.5, 0.15);
+        de.aetherion.core.api.Vfx.particle(world, Particle.ASH, core, 8, 1.4, 1.0, 1.4, 0);
         drawVoidRing(world, core, 3.2 + (1.0 - progress) * 5.5, progress);
         pullPlayers(core, 0.11);
         if (deathTicks % 10 == 0) {
@@ -197,9 +197,9 @@ final class SparkyDirector {
     private void compress(World world, Location core, LivingEntity entity) {
         double t = (deathTicks - 96) / 16.0;
         AttributeUtil.setBase(entity, AttributeUtil.scale(), Math.max(0.55, startScale * (0.78 - t * 0.55)));
-        world.spawnParticle(Particle.FLASH, core, 1, 0, 0, 0, 0);
-        world.spawnParticle(Particle.SQUID_INK, core, 20, 0.25, 0.25, 0.25, 0.08);
-        world.spawnParticle(Particle.REVERSE_PORTAL, core, 18, 0.2, 0.2, 0.2, 0.4);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, core, 1, 0, 0, 0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, core, 20, 0.25, 0.25, 0.25, 0.08);
+        de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, core, 18, 0.2, 0.2, 0.2, 0.4);
         if (deathTicks == 104) {
             world.playSound(core, Sound.BLOCK_END_PORTAL_SPAWN, 1.15f, 0.55f);
             world.playSound(core, Sound.ENTITY_GENERIC_EXPLODE, 1.1f, 1.4f);
@@ -223,13 +223,13 @@ final class SparkyDirector {
                     ThreadLocalRandom.current().nextDouble(-0.4, 1.6),
                     ThreadLocalRandom.current().nextDouble(-2.4, 2.4)
             );
-            world.spawnParticle(Particle.EXPLOSION_EMITTER, burst, 1, 0, 0, 0, 0);
-            world.spawnParticle(Particle.LAVA, burst, 10, 0.4, 0.3, 0.4, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, burst, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, burst, 10, 0.4, 0.3, 0.4, 0);
             world.playSound(burst, Sound.ENTITY_GENERIC_EXPLODE, 0.85f, 0.7f);
             FakeDestruction.blockBurst(world, burst, Material.MAGMA_BLOCK, 16);
         }
-        world.spawnParticle(Particle.FLAME, core, 16, 1.2, 0.8, 1.2, 0.06);
-        world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, core, 6, 1.0, 0.6, 1.0, 0.01);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, core, 16, 1.2, 0.8, 1.2, 0.06);
+        de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, core, 6, 1.0, 0.6, 1.0, 0.01);
         pushPlayers(core, 0.18);
     }
 
@@ -237,7 +237,7 @@ final class SparkyDirector {
         de.aetherion.bossengine.skill.t2.T2Mechanics.runMeteorBoom(
                 () -> world.createExplosion(core, 3.4f, false, false, entity)
         );
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, core, 3, 0.8, 0.4, 0.8, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, core, 3, 0.8, 0.4, 0.8, 0);
         Location floor = (focus == null ? core : focus).clone();
         FakeDestruction.paintCrater(floor, instance);
     }
@@ -260,9 +260,9 @@ final class SparkyDirector {
         for (int i = 0; i < points; i++) {
             double angle = (Math.PI * 2 * i) / points + deathTicks * 0.12;
             Location p = core.clone().add(Math.cos(angle) * radius, (0.5 - progress) * 1.4, Math.sin(angle) * radius);
-            world.spawnParticle(Particle.SQUID_INK, p, 1, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SQUID_INK, p, 1, 0, 0, 0, 0);
             if (i % 3 == 0) {
-                world.spawnParticle(Particle.REVERSE_PORTAL, p, 1, 0, 0, 0, 0);
+                de.aetherion.core.api.Vfx.particle(world, Particle.REVERSE_PORTAL, p, 1, 0, 0, 0, 0);
             }
         }
     }

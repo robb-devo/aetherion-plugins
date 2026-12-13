@@ -138,7 +138,7 @@ public final class MineHazards implements Listener {
         if (local >= STRAIN_WARN - (canary ? 6 : 0) && !state.warned) {
             state.warned = true;
             player.playSound(at, Sound.BLOCK_POINTED_DRIPSTONE_DRIP_WATER, SoundCategory.BLOCKS, 1.0f, 0.6f);
-            player.spawnParticle(Particle.FALLING_DUST, at.clone().add(0.5, 2.8, 0.5), 10, 1.0, 0.1, 1.0, 0.0,
+            de.aetherion.core.api.Vfx.particle(player, Particle.FALLING_DUST, at.clone().add(0.5, 2.8, 0.5), 10, 1.0, 0.1, 1.0, 0.0,
                     Material.GRAVEL.createBlockData());
             MineText.bar(player, canary ? "§e♪ The canary goes quiet. §7The ceiling's straining. §8Spread your digging out."
                     : "§7Dust trickles from the ceiling. §8Something up there is straining.");
@@ -281,7 +281,7 @@ public final class MineHazards implements Listener {
         if (wet) {
             if (state.heat > 20.0d) {
                 player.playSound(player.getLocation(), Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.6f, 1.2f);
-                player.spawnParticle(Particle.CLOUD, player.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0.02);
+                de.aetherion.core.api.Vfx.particle(player, Particle.CLOUD, player.getLocation().add(0, 1, 0), 10, 0.3, 0.4, 0.3, 0.02);
             }
             state.heat = 0.0d;
             return;

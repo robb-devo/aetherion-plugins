@@ -436,11 +436,11 @@ public final class OriginEvents implements Listener {
             for (int k = 0; k < 3; k++) {
                 Color from = k == 0 ? green : (k == 1 ? teal : green);
                 Color to = k == 2 ? violet : teal;
-                new ParticleBuilder(Particle.DUST_COLOR_TRANSITION)
+                de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST_COLOR_TRANSITION)
                         .location(new Location(base.getWorld(), x, y + k * 3.2d, z))
                         .data(new Particle.DustTransition(from, to, 4.0f - k * 0.6f))
                         .count(1).offset(0.6, 0.8, 0.6).extra(0.0)
-                        .receivers(player).force(true).spawn();
+                        .receivers(player).force(true));
             }
         }
     }
@@ -481,9 +481,9 @@ public final class OriginEvents implements Listener {
         for (int i = 0; i < points; i++) {
             double d = i * 0.75d;
             Location at = new Location(base.getWorld(), sx + dx * d, sy - d * 0.35d, sz + dz * d);
-            new ParticleBuilder(i >= points - 2 ? Particle.FIREWORK : Particle.END_ROD)
+            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(i >= points - 2 ? Particle.FIREWORK : Particle.END_ROD)
                     .location(at).count(1).offset(0.02, 0.02, 0.02).extra(0.0)
-                    .receivers(player).force(true).spawn();
+                    .receivers(player).force(true));
         }
         if (big) {
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.AMBIENT, 0.5f, 1.8f);
@@ -535,7 +535,7 @@ public final class OriginEvents implements Listener {
             }
             // Plain cloud particles: the 14-24 block mist orbs read as flat sand-coloured discs on the water
             // (Robb's screenshot, 2026-10-25), not as fog.
-            world.spawnParticle(org.bukkit.Particle.CLOUD, at, 24, 6.0d, 0.8d, 6.0d, 0.01d);
+            de.aetherion.core.api.Vfx.particle(world, org.bukkit.Particle.CLOUD, at, 24, 6.0d, 0.8d, 6.0d, 0.01d);
         }
     }
 
@@ -596,8 +596,8 @@ public final class OriginEvents implements Listener {
             if (!near) {
                 continue;
             }
-            new ParticleBuilder(Particle.CHERRY_LEAVES).location(at.clone().add(0, 7, 0)).count(14)
-                    .offset(9, 4, 9).extra(0.0).receivers(player).spawn();
+            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.CHERRY_LEAVES).location(at.clone().add(0, 7, 0)).count(14)
+                    .offset(9, 4, 9).extra(0.0).receivers(player));
             if (step % 40 == 0) {
                 player.playSound(at, Sound.BLOCK_CHERRY_LEAVES_PLACE, SoundCategory.AMBIENT, 0.25f, 0.6f);
                 player.playSound(at, Sound.ITEM_ELYTRA_FLYING, SoundCategory.AMBIENT, 0.08f, 1.6f);
@@ -620,10 +620,10 @@ public final class OriginEvents implements Listener {
                 continue;
             }
             int thick = d < radius ? 10 : 4;
-            new ParticleBuilder(Particle.CLOUD).location(at.clone().add(0, 1.5, 0)).count(thick)
-                    .offset(9, 2, 9).extra(0.0).receivers(player).spawn();
-            new ParticleBuilder(Particle.WHITE_ASH).location(at.clone().add(0, 2, 0)).count(thick * 3)
-                    .offset(10, 3, 10).extra(0.0).receivers(player).spawn();
+            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.CLOUD).location(at.clone().add(0, 1.5, 0)).count(thick)
+                    .offset(9, 2, 9).extra(0.0).receivers(player));
+            de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.WHITE_ASH).location(at.clone().add(0, 2, 0)).count(thick * 3)
+                    .offset(10, 3, 10).extra(0.0).receivers(player));
             if (step % 150 == 0) {
                 Location horn = new Location(at.getWorld(), 274.5, 73, -473.5);
                 player.playSound(horn, Sound.BLOCK_NOTE_BLOCK_DIDGERIDOO, SoundCategory.AMBIENT, 2.5f, 0.5f);
@@ -651,8 +651,8 @@ public final class OriginEvents implements Listener {
                 if (y > 318.0d) {
                     continue;
                 }
-                new ParticleBuilder(Particle.DUST).location(new Location(base.getWorld(), cx + Math.cos(a) * r, y, cz))
-                        .data(dust).count(1).offset(0.3, 0.3, 0.3).extra(0.0).receivers(player).force(true).spawn();
+                de.aetherion.core.api.Vfx.particle(new ParticleBuilder(Particle.DUST).location(new Location(base.getWorld(), cx + Math.cos(a) * r, y, cz))
+                        .data(dust).count(1).offset(0.3, 0.3, 0.3).extra(0.0).receivers(player).force(true));
             }
         }
     }
@@ -692,7 +692,7 @@ public final class OriginEvents implements Listener {
         profile.dirty = true;
         long paid = isle.pay(player, "wish", 25L);
         shootingStar(player, true);
-        player.spawnParticle(Particle.END_ROD, player.getLocation().add(0, 2.2, 0), 20, 0.3, 0.6, 0.3, 0.03);
+        de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, player.getLocation().add(0, 2.2, 0), 20, 0.3, 0.6, 0.3, 0.03);
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.8f, 1.6f);
         player.sendMessage("§d✦ You made a wish. §8· §7" + profile.wishes + (profile.wishes == 1 ? " wish" : " wishes")
                 + " on Origin" + (paid > 0 ? " §8· §6+" + paid : ""));

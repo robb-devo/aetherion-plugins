@@ -688,6 +688,36 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
+## Own particles and recorded sounds (2026-12-13, cloud session, round `ownfx`)
+
+Robb 2026-12-13 after the critical playtest: vanilla particles "müssen natürlich weg ... was Custom Eigenes passt
+besser"; and his sound rule (never synthesize). Built, not seen in a client.
+
+- **Every particle call is ours.** All ~710 `spawnParticle` / `ParticleBuilder.spawn()` calls of every plugin now call
+  Core `Vfx.particle(receiver, ...)` (same arguments; a Player receiver draws for that player only). It hands them to
+  `Vfx.puff`, which draws our own pack art through the registered renderer (Items `DisplayVfx`, Pit `HubVfx` on the
+  hub) and never spawns a vanilla particle, also without a renderer. Mapping in `Vfx.Shape`: smoke and campfire
+  smoke = rising puffs that swell, splashes = droplets thrown up plus a ring, bubbles, drips, cherry leaves = petals
+  fluttering down, hearts, notes, growth (HAPPY_VILLAGER, COMPOSTER) = green stars, souls/glints = motes, fire =
+  flame tongues, sparks, star bursts with a shockwave, block crumbs = real chips, single DUST points = dots (lines
+  keep their shape). At most 64 shapes a tick network-wide per server (`Vfx.BUDGET_PER_TICK`), repeats on one spot
+  thinned; DisplayVfx keeps its cap of 480 live displays. `OwnParticlesTest` fails the build on any new
+  `spawnParticle`.
+- **New sprites** (`gen_vfx_art.py`): E51A smoke, E51B drop, E51C bubble; `Vfx.Renderer#sprites(kind, ...)`
+  (DisplayVfx draws smoke, drops, petals/leaves/feathers, stars/hearts/notes/bubbles/motes).
+- **The net under it**: Core `ParticleDiet` with `particles.vanilla` false (the default, also when the key is missing
+  in a live config) drops every server-sent particle on every server, the entity events that make the client spray
+  vanilla particles (death and spawn puffs, love/taming hearts, teleport swirls) and other players' crit stars.
+  `particles.vanilla: true` brings back quiet places / none-servers / diet.
+- **What the client still draws by itself** (no packet): the own crit stars, torch flame/smoke, real campfire
+  smoke. Repainted in the pack (`gen_particle_skins.py`, `assets/minecraft/textures/particle`). Block-break crumbs stay
+  the game's (they are our block textures).
+- **Sounds**: the 16 synthesized files are gone (ui click/open/confirm/deny/quest_ping/levelup, combat
+  slash/heavy/ring, boss telegraph/impact/rune/appear, hub bell/chime/horn). Their events name recorded sounds of
+  the game (`sounds.json` from `gen_panel.py`, `sounds_hub.json`); `build_served_pack.py` merges `sounds.json` too and
+  drops `sounds/ui|combat|boss`. Our own files left: Robb's rubber duck and "Hall of Realms". `RecordedSoundsTest`
+  holds the rule. Real recordings (the ElevenLabs list) can replace any event later without code.
+
 ## The Lullveins move to mmo-m (2026-12-13, cloud session, round `lullmove`)
 
 Robb (2026-12-13): "dafür haben wir das velocity Netzwerk", the sphere takes its load off the main world. mmo-m was

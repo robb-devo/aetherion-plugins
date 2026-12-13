@@ -411,22 +411,22 @@ public final class MineProps implements Listener {
             if (houseCoals != null && houseCoals.isValid()) {
                 houseCoals.setBrightness(new Display.Brightness(houseBreath ? 15 : 11, 15));
             }
-            world.spawnParticle(Particle.SMALL_FLAME, house.clone().add(-2.2, 2.05, -2.5), roaring ? 6 : 1, 0.2, 0.03, 0.3, 0.004);
-            world.spawnParticle(Particle.CAMPFIRE_COSY_SMOKE, house.clone().add(-3.0, 7.5, -2.5), roaring ? 3 : 1, 0.1, 0.15, 0.1, 0.015);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, house.clone().add(-2.2, 2.05, -2.5), roaring ? 6 : 1, 0.2, 0.03, 0.3, 0.004);
+            de.aetherion.core.api.Vfx.particle(world, Particle.CAMPFIRE_COSY_SMOKE, house.clone().add(-3.0, 7.5, -2.5), roaring ? 3 : 1, 0.1, 0.15, 0.1, 0.015);
         }
         if (ritualAt != null && now < ritualUntil && ritualAt.getWorld() != null) {
             World world = ritualAt.getWorld();
             for (BlockDisplay lamp : braziers) {
                 if (lamp.isValid()) {
                     Location flame = lamp.getLocation().add(0.25, 0.6, 0.25);
-                    world.spawnParticle(Particle.FLAME, flame, 3, 0.08, 0.1, 0.08, 0.01);
-                    world.spawnParticle(Particle.SMALL_FLAME, flame, 2, 0.1, 0.2, 0.1, 0.02);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, flame, 3, 0.08, 0.1, 0.08, 0.01);
+                    de.aetherion.core.api.Vfx.particle(world, Particle.SMALL_FLAME, flame, 2, 0.1, 0.2, 0.1, 0.02);
                 }
             }
             double angle = (now % 40) / 40.0d * Math.PI * 2.0d;
             for (int i = 0; i < 3; i++) {
                 double a = angle + i * Math.PI * 2.0d / 3.0d;
-                world.spawnParticle(Particle.ELECTRIC_SPARK, ritualAt.clone().add(Math.cos(a) * 1.3, 0.3, Math.sin(a) * 1.3),
+                de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, ritualAt.clone().add(Math.cos(a) * 1.3, 0.3, Math.sin(a) * 1.3),
                         1, 0.0, 0.0, 0.0, 0.0);
             }
         }
@@ -462,14 +462,14 @@ public final class MineProps implements Listener {
         }
         World world = forge.getWorld();
         Location crucible = forge.clone().add(-2.2, 2.1, -2.5);
-        world.spawnParticle(Particle.LAVA, crucible, big ? 30 : 12, 0.4, 0.3, 0.4, 0.0);
-        world.spawnParticle(Particle.FLAME, crucible, big ? 60 : 25, 0.5, 0.6, 0.5, 0.05);
-        world.spawnParticle(Particle.ELECTRIC_SPARK, crucible, 30, 0.6, 0.6, 0.6, 0.2);
+        de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, crucible, big ? 30 : 12, 0.4, 0.3, 0.4, 0.0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, crucible, big ? 60 : 25, 0.5, 0.6, 0.5, 0.05);
+        de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, crucible, 30, 0.6, 0.6, 0.6, 0.2);
         world.playSound(crucible, Sound.BLOCK_ANVIL_USE, SoundCategory.BLOCKS, 1.0f, 0.7f);
         world.playSound(crucible, Sound.ITEM_FIRECHARGE_USE, SoundCategory.BLOCKS, 1.0f, 0.6f);
         if (big) {
             world.playSound(crucible, Sound.BLOCK_BELL_USE, SoundCategory.BLOCKS, 1.2f, 0.5f);
-            world.spawnParticle(Particle.FLASH, crucible, 1);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, crucible, 1);
         }
     }
 
@@ -500,10 +500,10 @@ public final class MineProps implements Listener {
         Location at = anvil != null ? anvil : ritualAt;
         if (at != null && at.getWorld() != null) {
             World world = at.getWorld();
-            world.spawnParticle(Particle.LAVA, at.clone().add(0, 0.6, 0), 16 + 6 * tier, 0.4, 0.2, 0.4, 0.0);
-            world.spawnParticle(Particle.FLAME, at.clone().add(0, 0.8, 0), 30 + 10 * tier, 0.6, 0.6, 0.6, 0.06);
+            de.aetherion.core.api.Vfx.particle(world, Particle.LAVA, at.clone().add(0, 0.6, 0), 16 + 6 * tier, 0.4, 0.2, 0.4, 0.0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.FLAME, at.clone().add(0, 0.8, 0), 30 + 10 * tier, 0.6, 0.6, 0.6, 0.06);
             if (tier >= 4) {
-                world.spawnParticle(Particle.FLASH, at.clone().add(0, 1.0, 0), 1);
+                de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, at.clone().add(0, 1.0, 0), 1);
                 world.playSound(at, Sound.BLOCK_BELL_RESONATE, SoundCategory.BLOCKS, 1.2f, 0.6f);
             }
         }

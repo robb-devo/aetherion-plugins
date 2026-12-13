@@ -422,8 +422,8 @@ public final class OriginBay implements Listener {
             }
         }
         if (!to.isEmpty()) {
-            new com.destroystokyo.paper.ParticleBuilder(particle).location(at).count(count).offset(spread, spread * 0.4d, spread)
-                    .extra(speed).receivers(to).force(true).spawn();
+            de.aetherion.core.api.Vfx.particle(new com.destroystokyo.paper.ParticleBuilder(particle).location(at).count(count).offset(spread, spread * 0.4d, spread)
+                    .extra(speed).receivers(to).force(true));
         }
     }
 
@@ -1461,9 +1461,9 @@ public final class OriginBay implements Listener {
                 Location glow = new Location(world, at[0], at[1] + 1.4d, at[2]);
                 List<Player> to = near(glow, 64.0d);
                 if (!to.isEmpty()) {
-                    new com.destroystokyo.paper.ParticleBuilder(Particle.DUST).location(glow).count(2).offset(0.08, 0.08, 0.08)
+                    de.aetherion.core.api.Vfx.particle(new com.destroystokyo.paper.ParticleBuilder(Particle.DUST).location(glow).count(2).offset(0.08, 0.08, 0.08)
                             .data(new Particle.DustOptions("green".equals(colour) ? Color.fromRGB(120, 255, 140) : Color.fromRGB(255, 120, 100), 1.2f))
-                            .receivers(to).force(true).spawn();
+                            .receivers(to).force(true));
                 }
             }
         }

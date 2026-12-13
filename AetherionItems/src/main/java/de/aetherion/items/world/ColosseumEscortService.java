@@ -260,7 +260,7 @@ public final class ColosseumEscortService implements Listener {
             de.aetherion.core.api.Vfx.puff(column, Particle.END_ROD, 2, Math.max(0.05, 0.05), null);
             de.aetherion.core.api.Vfx.puff(column, Particle.ELECTRIC_SPARK, 3, Math.max(0.12, 0.12), null);
         }
-        player.spawnParticle(Particle.FIREWORK, spawnAt.clone().add(0, 1.5, 0), 25, 0.3, 0.6, 0.3, 0.05);
+        de.aetherion.core.api.Vfx.particle(player, Particle.FIREWORK, spawnAt.clone().add(0, 1.5, 0), 25, 0.3, 0.6, 0.3, 0.05);
     }
 
     private void spawnBoss(Player player, String bossId, Location at, boolean fromProctorDemo) {

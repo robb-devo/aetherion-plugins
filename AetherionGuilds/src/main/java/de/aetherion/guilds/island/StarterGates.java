@@ -255,10 +255,10 @@ public final class StarterGates {
             StarterLayout starter = starters.get(gate);
             Look look = LOOKS.get(starter.id());
             double[] c = gates.get(gate);
-            world.spawnParticle(Particle.END_ROD, c[0], c[1] + 1.4, c[2], 18, 0.5, 0.9, 0.5, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, c[0], c[1] + 1.4, c[2], 18, 0.5, 0.9, 0.5, 0.02);
             player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
             if (look != null) {
-                world.spawnParticle(Particle.DUST, c[0], c[1] + 1.4, c[2], 24, 0.5, 0.9, 0.3, 0, look.dust());
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, c[0], c[1] + 1.4, c[2], 24, 0.5, 0.9, 0.3, 0, look.dust());
             }
             if (owner) {
                 // every gate leads home once you have an island
@@ -282,11 +282,11 @@ public final class StarterGates {
                 double a = ticks * 0.55 + strand * Math.PI + i;
                 double u = Math.cos(a) * HALF * 0.78;
                 double w = Math.sin(a) * 0.22;
-                world.spawnParticle(Particle.DUST, c[0] + u * right[0] + w * forward[0], c[1] + 0.25 + climb,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, c[0] + u * right[0] + w * forward[0], c[1] + 0.25 + climb,
                         c[2] + u * right[1] + w * forward[1], 1, 0, 0, 0, 0, look.dust());
             }
             if (shimmer && Math.random() < 0.35) {
-                world.spawnParticle(Particle.END_ROD, c[0], c[1] + 0.4 + Math.random() * (top - 0.6), c[2], 1,
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, c[0], c[1] + 0.4 + Math.random() * (top - 0.6), c[2], 1,
                         HALF * 0.5, 0.1, 0.05, 0.004);
             }
         }

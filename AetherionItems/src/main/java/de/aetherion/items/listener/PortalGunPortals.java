@@ -302,7 +302,7 @@ public final class PortalGunPortals implements Listener {
                 gate.channel.pitch + 0.2f);
         if (fizzle) {
             gate.world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.3f, 1.8f);
-            gate.world.spawnParticle(Particle.SMOKE, gate.point(0, 0, 0.1).toLocation(gate.world),
+            de.aetherion.core.api.Vfx.particle(gate.world, Particle.SMOKE, gate.point(0, 0, 0.1).toLocation(gate.world),
                     6, gate.a * 0.4, gate.b * 0.4, 0.05, 0.01);
         }
     }
@@ -648,7 +648,7 @@ public final class PortalGunPortals implements Listener {
     private void deny(Player player, Gate from, Gate to, Track track, long now) {
         Location at = to.center.toLocation(to.world);
         to.world.playSound(at, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.3f, 1.8f);
-        to.world.spawnParticle(Particle.SMOKE, to.point(0, 0, 0.1).toLocation(to.world), 5,
+        de.aetherion.core.api.Vfx.particle(to.world, Particle.SMOKE, to.point(0, 0, 0.1).toLocation(to.world), 5,
                 to.a * 0.3, to.b * 0.3, 0.05, 0.01);
         player.setVelocity(from.normal.clone().multiply(0.22).add(new Vector(0, 0.08, 0)));
         track.lock = from;
@@ -679,14 +679,14 @@ public final class PortalGunPortals implements Listener {
         Particle.DustOptions dust = new Particle.DustOptions(channel.glow, size);
         for (int i = 1; i <= steps; i++) {
             Vector p = from.clone().add(span.clone().multiply(i / (double) steps));
-            world.spawnParticle(Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0, dust, true);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0, dust, true);
         }
     }
 
     private static void fizzle(World world, Vector at, BlockFace face) {
         Vector p = at.clone().add(new Vector(face.getModX(), face.getModY(), face.getModZ()).multiply(0.1));
         Location loc = p.toLocation(world);
-        world.spawnParticle(Particle.SMOKE, loc, 6, 0.12, 0.12, 0.12, 0.01);
+        de.aetherion.core.api.Vfx.particle(world, Particle.SMOKE, loc, 6, 0.12, 0.12, 0.12, 0.01);
         world.playSound(loc, Sound.BLOCK_FIRE_EXTINGUISH, SoundCategory.PLAYERS, 0.3f, 1.9f);
     }
 
@@ -1021,14 +1021,14 @@ public final class PortalGunPortals implements Listener {
             if (age % 5 == 0) {
                 double t = rnd.nextDouble(Math.PI * 2.0);
                 Vector p = point(Math.cos(t) * a, Math.sin(t) * b, 0.08);
-                world.spawnParticle(Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0,
                         new Particle.DustOptions(channel.glow, 0.7f));
             }
             if (depth && age % 13 == 0) {
                 double t = rnd.nextDouble(Math.PI * 2.0);
                 Vector p = point(Math.cos(t) * a * 0.92, Math.sin(t) * b * 0.92, 0.09);
                 Vector in = point(0, 0, 0.09).subtract(p).normalize();
-                world.spawnParticle(Particle.END_ROD, p.toLocation(world), 0,
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, p.toLocation(world), 0,
                         in.getX(), in.getY(), in.getZ(), 0.025);
             }
         }
@@ -1038,7 +1038,7 @@ public final class PortalGunPortals implements Listener {
             for (int i = 0; i < n; i++) {
                 double t = Math.PI * 2.0 * i / n;
                 Vector p = point(Math.cos(t) * a * scale, Math.sin(t) * b * scale, 0.1);
-                world.spawnParticle(Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0, dust, true);
+                de.aetherion.core.api.Vfx.particle(world, Particle.DUST, p.toLocation(world), 1, 0, 0, 0, 0, dust, true);
             }
         }
 

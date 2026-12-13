@@ -246,7 +246,7 @@ public final class WandListener implements Listener {
         int steps = 8;
         for (int i = 1; i <= steps; i++) {
             Location point = from.clone().add(delta.clone().multiply(i / (double) steps));
-            world.spawnParticle(Particle.ELECTRIC_SPARK, point, 1, 0.02, 0.02, 0.02, 0);
+            de.aetherion.core.api.Vfx.particle(world, Particle.ELECTRIC_SPARK, point, 1, 0.02, 0.02, 0.02, 0);
         }
     }
 

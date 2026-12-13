@@ -237,8 +237,8 @@ public final class OriginWaystones implements Listener {
         int total = isle.config().waystones().size();
         long found = isle.config().waystones().keySet().stream().filter(profile.waystones::contains).count();
         Location at = player.getLocation();
-        player.spawnParticle(Particle.GLOW, at.clone().add(0, 1.2, 0), 30, 0.6, 0.8, 0.6, 0.02);
-        player.spawnParticle(Particle.END_ROD, at.clone().add(0, 1.0, 0), 14, 0.4, 0.6, 0.4, 0.05);
+        de.aetherion.core.api.Vfx.particle(player, Particle.GLOW, at.clone().add(0, 1.2, 0), 30, 0.6, 0.8, 0.6, 0.02);
+        de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, at.clone().add(0, 1.0, 0), 14, 0.4, 0.6, 0.4, 0.05);
         player.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.9f, 0.8f);
         player.playSound(at, Sound.BLOCK_BEACON_POWER_SELECT, SoundCategory.PLAYERS, 0.5f, 1.6f);
         if (!isle.quiet(player)) {

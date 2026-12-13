@@ -236,6 +236,33 @@
   },
   {
    "type": "bitmap",
+   "file": "aetherion:font/vfx/smoke.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue51a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/drop.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue51b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/vfx/bubble.png",
+   "ascent": 18,
+   "height": 32,
+   "chars": [
+    "\ue51c"
+   ]
+  },
+  {
+   "type": "bitmap",
    "file": "aetherion:font/vfx/w_cleave.png",
    "ascent": 18,
    "height": 32,

@@ -516,7 +516,7 @@ public final class UnlockService {
         if (world != null) {
             for (int i = 0; i < 24; i++) {
                 double a = i * Math.PI / 12;
-                world.spawnParticle(Particle.FIREWORK, at.getX() + Math.cos(a) * 2.2, at.getY() + 0.3,
+                de.aetherion.core.api.Vfx.particle(world, Particle.FIREWORK, at.getX() + Math.cos(a) * 2.2, at.getY() + 0.3,
                         at.getZ() + Math.sin(a) * 2.2, 1, 0, 0.15, 0, 0.02);
             }
         }
@@ -582,7 +582,7 @@ public final class UnlockService {
                 Location at = player.getLocation();
                 double a = step * 0.6;
                 double y = step * 0.08;
-                player.getWorld().spawnParticle(Particle.END_ROD, at.getX() + Math.cos(a) * 1.1, at.getY() + y,
+                de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.END_ROD, at.getX() + Math.cos(a) * 1.1, at.getY() + y,
                         at.getZ() + Math.sin(a) * 1.1, 1, 0, 0, 0, 0);
             }
         }.runTaskTimer(plugin, 0L, 1L);

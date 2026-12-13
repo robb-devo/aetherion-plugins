@@ -261,9 +261,9 @@ public final class StrikeRhythm {
         state.stacks = Math.min(MAX, state.stacks + 4.0d);
         MineSkills.bonus(player, 6);
         Location spot = at == null ? player.getLocation() : at.clone().add(0.5, 0.5, 0.5);
-        player.spawnParticle(Particle.DUST, spot, 18, 0.35, 0.35, 0.35, 0.0,
+        de.aetherion.core.api.Vfx.particle(player, Particle.DUST, spot, 18, 0.35, 0.35, 0.35, 0.0,
                 new Particle.DustOptions(ore.glow(), 1.3f));
-        player.spawnParticle(Particle.ELECTRIC_SPARK, spot, 10, 0.3, 0.3, 0.3, 0.05);
+        de.aetherion.core.api.Vfx.particle(player, Particle.ELECTRIC_SPARK, spot, 10, 0.3, 0.3, 0.3, 0.05);
         player.playSound(spot, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.4f);
         player.playSound(spot, Sound.BLOCK_ANVIL_LAND, SoundCategory.PLAYERS, 0.18f, 1.8f);
         MineText.bar(player, ore.color() + "⛏ Seam Burst! §f+" + extra + " " + ore.display()
@@ -341,7 +341,7 @@ public final class StrikeRhythm {
         };
         player.playSound(ear, sound, SoundCategory.PLAYERS, state.tier == Tier.CHORUS ? 0.4f : 0.3f, pitch);
         if (state.tier.ordinal() >= Tier.SEAM.ordinal()) {
-            player.spawnParticle(Particle.WAX_OFF, ear.clone().add(0, 0.4, 0), 1, 0.15, 0.15, 0.15, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.WAX_OFF, ear.clone().add(0, 0.4, 0), 1, 0.15, 0.15, 0.15, 0.0);
         }
     }
 
@@ -360,9 +360,9 @@ public final class StrikeRhythm {
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.5f, 0.84f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.45f, 1.0f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.4f, 1.26f);
-        player.spawnParticle(Particle.ELECTRIC_SPARK, at.clone().add(0, 1.6, 0), 14, 0.5, 0.3, 0.5, 0.08);
+        de.aetherion.core.api.Vfx.particle(player, Particle.ELECTRIC_SPARK, at.clone().add(0, 1.6, 0), 14, 0.5, 0.3, 0.5, 0.08);
         if (tier == Tier.CHORUS) {
-            player.spawnParticle(Particle.LAVA, at.clone().add(0, 1.2, 0), 6, 0.4, 0.3, 0.4, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.LAVA, at.clone().add(0, 1.2, 0), 6, 0.4, 0.3, 0.4, 0.0);
         }
     }
 

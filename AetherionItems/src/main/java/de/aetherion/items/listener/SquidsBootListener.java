@@ -59,7 +59,7 @@ public class SquidsBootListener implements Runnable {
                     .withDirectEntity(player)
                     .build();
             living.damage(amount, source);
-            living.getWorld().spawnParticle(
+            de.aetherion.core.api.Vfx.particle(living.getWorld(), 
                     Particle.SQUID_INK,
                     living.getLocation().add(0, living.getHeight() * 0.5, 0),
                     4,

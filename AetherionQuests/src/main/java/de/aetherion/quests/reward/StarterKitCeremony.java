@@ -329,7 +329,7 @@ public final class StarterKitCeremony implements Listener {
             display.setInterpolationDelay(0);
             display.setInterpolationDuration((int) HOLD);
             display.setTransformationMatrix(pose(ICON_SCALE * 1.08f, piece.slot.roll * 0.5f));
-            player.spawnParticle(Particle.WAX_OFF, piece.slot.at, 1, 0.08, 0.08, 0.08, 0.0);
+            de.aetherion.core.api.Vfx.particle(player, Particle.WAX_OFF, piece.slot.at, 1, 0.08, 0.08, 0.08, 0.0);
         }
         player.playSound(run.center, Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.35f, 1.2f);
     }
@@ -368,7 +368,7 @@ public final class StarterKitCeremony implements Listener {
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.35f, 1.0595f);
         player.playSound(at, Sound.BLOCK_NOTE_BLOCK_BELL, SoundCategory.PLAYERS, 0.28f, 1.3348f);
         player.playSound(at, Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.3f, 1.35f);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, at.clone().add(0.0, 1.0, 0.0), 8, 0.4, 0.5, 0.4, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, at.clone().add(0.0, 1.0, 0.0), 8, 0.4, 0.5, 0.4, 0.0);
 
         String line;
         if (run.finale == Finale.CUSTOM) {

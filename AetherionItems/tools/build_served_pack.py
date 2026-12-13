@@ -162,6 +162,9 @@ COPY = (
     # instead of the vanilla wall of fire; the game draws it from this strip of block/fire_1.
     'assets/minecraft/textures/block/fire_1.png',
     'assets/minecraft/textures/block/fire_1.png.mcmeta',
+    # The particles the client still draws by itself (gen_particle_skins.py, 2026-12-13): the own crit stars, torch
+    # flames and smoke, real campfire smoke, painted in our vfx pixel language. Everything the server draws is ours.
+    'assets/minecraft/textures/particle',
     # Vanilla screens as pages of the book: parchment, pockets, leather wells (gen_book_screens.py, UI pass
     # 2026-12-12), the sprites the client lays over them, the written book's page, and our recipe-book button
     # (gen_vanilla_gui.py).
@@ -280,6 +283,11 @@ DROP = (
     # The Tiny Ore Troll's synthesized voice (2026-12-09: Robb heard it and it had to go). The mob events in
     # sounds_mob.json name the game's own recorded sounds now, so no file of ours is left to ship.
     'assets/aetherion/sounds/mob',
+    # The synthesized ui / combat / boss sounds (gen_panel.py's ffmpeg tones, 2026-12-13: Robb's rule is never
+    # synthesize). sounds.json (merged below) points those events at the game's own recorded sounds.
+    'assets/aetherion/sounds/ui',
+    'assets/aetherion/sounds/combat',
+    'assets/aetherion/sounds/boss',
     # The carrier's bar is hidden by a clear BLUE background alone since 2026-12-04; the shader that dropped it
     # at the top slot is gone (it stopped working after a pack push in the middle of a session).
     'assets/minecraft/shaders/core/position_tex.vsh',
@@ -434,14 +442,15 @@ def charms_in_hand(work):
 
 
 def merge_sounds(work):
-    """Add our own sound events (sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's sounds.json; the
-    other events stay as they are. sounds_mob.json is written by hand: every mob voice is an entry of type "event"
+    """Add our own sound events (sounds.json, sounds_hub.json, sounds_mob.json, sounds_ui.json) to the pack's
+    sounds.json; the other events stay as they are. sounds.json (gen_panel.py, 2026-12-13) holds the ui / combat /
+    boss events, every one a recorded sound of the game (their synthesized files are dropped, see DROP). sounds_mob.json is written by hand: every mob voice is an entry of type "event"
     that names a recorded sound of the game with its own pitch and volume (never a synthesized file). sounds_ui.json (2026-12-06) holds the level-up, skill-up and NPC voice events;
     until the recorded files are in the pack they point at the vanilla sounds that played there before.
     sounds_gun.json (2026-12-11) is the Lullbreaker's voice, written the same way: recorded sounds of the game, several
     events to a shot (the plugin plays them together)."""
     ours = {}
-    for name in ('sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json', 'sounds_gun.json'):
+    for name in ('sounds.json', 'sounds_hub.json', 'sounds_mob.json', 'sounds_ui.json', 'sounds_gun.json'):
         src = os.path.join(REPO_PACK, 'assets', 'aetherion', name)
         if os.path.exists(src):
             with open(src, encoding='utf-8') as f:

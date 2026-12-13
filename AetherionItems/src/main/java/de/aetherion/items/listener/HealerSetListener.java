@@ -47,7 +47,7 @@ public final class HealerSetListener implements Runnable {
         double current = player.getHealth();
         if (current < max) {
             player.setHealth(Math.min(max, current + 4.0));
-            player.getWorld().spawnParticle(Particle.HAPPY_VILLAGER,
+            de.aetherion.core.api.Vfx.particle(player.getWorld(), Particle.HAPPY_VILLAGER,
                     player.getLocation().add(0, 1, 0), 6, 0.3, 0.4, 0.3, 0.01);
         }
     }

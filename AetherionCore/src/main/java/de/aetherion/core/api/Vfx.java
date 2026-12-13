@@ -130,6 +130,40 @@ public final class Vfx {
          */
         default void mark(String key, Location centre, Color color, double radius, boolean fill) {
         }
+
+        /**
+         * {@code count} small sprites of one {@link Sprite} kind (smoke puffs, droplets, petals, hearts ...) around
+         * {@code at} within {@code spread}, each {@code size} blocks across, drifting by {@code drift} (null: they
+         * stay) and fading over {@code ticks}. Without its own art a renderer draws glowing motes.
+         */
+        default void sprites(Sprite kind, Location at, Color color, int count, double spread, double size,
+                             org.bukkit.util.Vector drift, int ticks) {
+            motes(at, color, count, spread, drift, ticks);
+        }
+    }
+
+    /** The small sprites of {@link Renderer#sprites}: our own pack art for what a vanilla particle used to show. */
+    public enum Sprite {
+        /** a soft round dot (embers, glints, dots of a drawn line) */
+        MOTE,
+        /** a soft puff of smoke that swells as it rises (chimneys, campfires, dust clouds) */
+        SMOKE,
+        /** a water droplet (splashes, drips, a fish biting) */
+        DROP,
+        /** a hollow bubble (under water, boiling, fizz) */
+        BUBBLE,
+        /** a blossom petal (cherry trees, gardens) */
+        PETAL,
+        /** a pointed leaf (trees, felling) */
+        LEAF,
+        /** a five-point star (growth, a crop that ripens, a found thing) */
+        STAR,
+        /** a heart (pets, animals, friends) */
+        HEART,
+        /** an eighth note (music, bells) */
+        NOTE,
+        /** a small feather */
+        FEATHER
     }
 
     private static volatile Renderer renderer;
@@ -369,6 +403,17 @@ public final class Vfx {
         return true;
     }
 
+    /** {@link Renderer#sprites}: true when a renderer drew them. */
+    public static boolean sprites(Sprite kind, Location at, Color color, int count, double spread, double size,
+                                  org.bukkit.util.Vector drift, int ticks) {
+        Renderer r = renderer;
+        if (r == null || kind == null || !placed(at) || count <= 0) {
+            return false;
+        }
+        r.sprites(kind, at, color, Math.min(12, count), Math.max(0.0, spread), Math.max(0.05, size), drift, ticks);
+        return true;
+    }
+
     private static boolean placed(Location at) {
         return at != null && at.getWorld() != null;
     }
@@ -397,11 +442,12 @@ public final class Vfx {
     /* ------------------------------------------------------------------ the particle-to-shape translator */
 
     /*
-     * One visual language for every plugin: what a particle burst meant, drawn as a shape. Smoke and dust become a
-     * ground wave, fire a few flame tongues, souls, embers and glints rising motes, magic a glowing orb, sparks a
-     * twinkle, explosions a star burst and a shockwave, block crumbs real chips. Without a renderer the particle is
-     * spawned as before. Repeats of the same kind on the same spot within five ticks are skipped (code that redrew a
-     * burst every tick).
+     * One visual language for every plugin (Robb 2026-12-13: "durch irgendwas passendes Eigenes ersetzt ... was Custom
+     * Eigenes passt besser, weil wir alles Custom Eigen haben"): no vanilla particle is ever spawned by our code. What a
+     * particle call meant is drawn with our own pack art: smoke puffs that swell as they rise, droplets, bubbles,
+     * petals, hearts, notes, stars, glowing motes, flame tongues, sparks, star bursts and shockwaves, real block chips.
+     * Every spawnParticle of every plugin goes through particle(...) below (same arguments as World/Player
+     * spawnParticle), which hands it to puff. Without a renderer nothing is drawn at all.
      */
     public static final Color FIRE = Color.fromRGB(0xFF7A2A);
     public static final Color SOUL = Color.fromRGB(0x5FD8E8);
@@ -414,72 +460,197 @@ public final class Vfx {
     public static final Color ASH = Color.fromRGB(0x6A6470);
     public static final Color WATER = Color.fromRGB(0x6FB6FF);
     public static final Color PALE = Color.fromRGB(0xECE8DE);
+    /** chimney and campfire smoke: a warm light grey that reads against sky and stone */
+    public static final Color SMOKE = Color.fromRGB(0xB9B2AA);
+    public static final Color BLOSSOM = Color.fromRGB(0xF6B3CF);
+    public static final Color HEART = Color.fromRGB(0xFF7FA6);
 
+    /** Shapes drawn by the translator in one tick, over all plugins: a boss that sprays hundreds stays readable. */
+    static final int BUDGET_PER_TICK = 64;
     private static final java.util.Map<String, Long> RECENT = new java.util.HashMap<>();
+    private static long budgetTick = -1;
+    private static int budgetUsed;
+
     /**
-     * The burst a particle call stood for, drawn as a shape sized from its spread; the particles themselves when no
-     * renderer runs. {@code data} is the particle's data (block data for crumbs, dust options), may be null.
+     * The burst a particle call stood for, drawn as our own shape sized from its spread. {@code data} is the
+     * particle's data (block data for crumbs, dust options for a colour), may be null. Nothing is drawn without a
+     * renderer: a vanilla particle is never the fallback.
      */
     public static void puff(Location at, Particle particle, int count, double spread, Object data) {
-        if (at == null || at.getWorld() == null || particle == null) {
+        if (at == null || at.getWorld() == null || particle == null || !active()) {
             return;
         }
-        if (!active()) {
-            fallback(at, particle, count, spread, data);
+        if (!org.bukkit.Bukkit.isPrimaryThread()) {
+            // displays are spawned on the main thread only; a call from a worker draws a tick later
+            org.bukkit.plugin.Plugin core = org.bukkit.Bukkit.getPluginManager().getPlugin("AetherionCore");
+            Player only = viewer;
+            if (core != null && core.isEnabled()) {
+                org.bukkit.Bukkit.getScheduler().runTask(core, () -> {
+                    if (only == null) {
+                        puff(at, particle, count, spread, data);
+                    } else if (only.isOnline()) {
+                        only(only, () -> puff(at, particle, count, spread, data));
+                    }
+                });
+            }
             return;
         }
-        // Code that redrew a burst every tick: one shape per kind and spot every few ticks is plenty.
         long now = org.bukkit.Bukkit.getCurrentTick();
-        String key = particle.ordinal() + "|" + (at.getBlockX() >> 1) + "|" + (at.getBlockY() >> 1) + "|" + (at.getBlockZ() >> 1);
-        Long last = RECENT.get(key);
-        // single-particle whispers (ambience that ran every tick) become a rare accent; bursts may repeat sooner
-        if (last != null && now - last < (count <= 2 ? 20 : 5)) {
+        if (!fresh(at, particle, count, now)) {
             return;
         }
-        if (RECENT.size() > 4096) {
-            RECENT.clear();
+        if (budgetTick != now) {
+            budgetTick = now;
+            budgetUsed = 0;
         }
-        RECENT.put(key, now);
-        double size = Math.max(0.5, Math.min(4.0, spread * 2.0 + Math.sqrt(Math.max(1, count)) * 0.15));
-        Color color = data instanceof Particle.DustOptions dust ? dust.getColor() : tint(particle);
-        switch (particle) {
-            case EXPLOSION, EXPLOSION_EMITTER, FLASH, SONIC_BOOM -> {
-                burst(at, particle == Particle.FLASH ? PALE : Color.fromRGB(0xFFC070), size * 1.4, 10);
-                wave(ground(at), particle == Particle.SONIC_BOOM ? SOUL : PALE, size * 1.3, 12);
-            }
-            case FLAME, SMALL_FLAME, SOUL_FIRE_FLAME, LAVA -> {
-                int n = Math.max(1, Math.min(4, count / 6));
-                for (int i = 0; i < n; i++) {
-                    Location f = jitter(at, spread * 0.6);
-                    flame(f, color, 0.5 + size * 0.25, 12 + i * 2);
-                }
-            }
-            case SOUL, SCULK_SOUL, WHITE_ASH, ASH, END_ROD, GLOW, WAX_ON, WAX_OFF, ENCHANT, TOTEM_OF_UNDYING, SNOWFLAKE,
-                 SPORE_BLOSSOM_AIR, FALLING_DUST, MYCELIUM ->
-                    motes(at, color, count <= 2 ? 1 : Math.max(2, Math.min(6, count / 4)), Math.max(0.2, spread * 0.7),
-                            new Vector(0, 1.2 + spread, 0), 22);
-            case PORTAL, REVERSE_PORTAL, WITCH, DRAGON_BREATH, SQUID_INK -> {
-                orb(at, null, color, size * 0.8, 12);
-                motes(at, color, 3, Math.max(0.2, spread * 0.6), new Vector(0, 1.0, 0), 18);
-            }
-            case CRIT, ENCHANTED_HIT, DAMAGE_INDICATOR, ELECTRIC_SPARK, FIREWORK -> spark(at, color, Math.max(0.6, size * 0.6));
-            case CLOUD, POOF, SMOKE, LARGE_SMOKE, CAMPFIRE_COSY_SMOKE, CAMPFIRE_SIGNAL_SMOKE, GUST, SMALL_GUST, SWEEP_ATTACK ->
-                    wave(ground(at), color, size, 10);
-            case SPLASH, BUBBLE, BUBBLE_POP, BUBBLE_COLUMN_UP, FALLING_WATER, DRIPPING_WATER ->
-                    wave(ground(at), WATER, size, 10);
-            case BLOCK, DUST_PILLAR -> {
-                if (data instanceof BlockData block) {
-                    chips(at, block, Math.max(3, Math.min(10, count / 4)), Math.max(0.6, spread * 1.6));
-                }
-            }
-            case DUST, DUST_COLOR_TRANSITION -> spark(at, color, Math.max(0.5, size * 0.5));
-            default -> spark(at, color, Math.max(0.5, size * 0.5));
+        if (++budgetUsed > BUDGET_PER_TICK) {
+            return;
         }
+        draw(Shape.of(particle, count, data), at, particle, count, spread, data);
     }
 
     /** {@link #puff} without particle data. */
     public static void puff(Location at, Particle particle, int count, double spread) {
         puff(at, particle, count, spread, null);
+    }
+
+    /**
+     * Code that redrew a burst every tick: one shape per kind and spot is plenty. Single dots (lines drawn point by
+     * point) keep one per block every half second, other whispers one per two blocks a second, bursts may repeat
+     * after five ticks. Per viewer, so a private effect never eats a public one.
+     */
+    private static boolean fresh(Location at, Particle particle, int count, long now) {
+        Shape shape = Shape.of(particle, count, null);
+        int cell = shape == Shape.DOT ? 0 : 1;
+        String key = particle.ordinal() + "|" + (at.getBlockX() >> cell) + "|" + (at.getBlockY() >> cell) + "|"
+                + (at.getBlockZ() >> cell) + (viewer == null ? "" : "|" + viewer.getUniqueId());
+        Long last = RECENT.get(key);
+        long gap = shape == Shape.DOT ? 10 : count <= 2 ? 20 : 5;
+        if (last != null && now - last < gap) {
+            return false;
+        }
+        if (RECENT.size() > 4096) {
+            RECENT.clear();
+        }
+        RECENT.put(key, now);
+        return true;
+    }
+
+    /** What a vanilla particle becomes. Package-private so the mapping can be checked without a server. */
+    enum Shape {
+        BOOM, FLAME, EMBERS, SMOKE, PUFF, GUST, SPLASH, BUBBLES, DRIPS, PETALS, HEARTS, NOTES, GLINTS, ANGER, MOTES,
+        SNOW, MAGIC, SPARK, CHIPS, DOT;
+
+        static Shape of(Particle particle, int count, Object data) {
+            return switch (particle) {
+                case EXPLOSION, EXPLOSION_EMITTER, FLASH, SONIC_BOOM -> BOOM;
+                case FLAME, SMALL_FLAME, SOUL_FIRE_FLAME -> FLAME;
+                case LAVA, DRIPPING_LAVA, FALLING_LAVA, LANDING_LAVA -> EMBERS;
+                case SMOKE, LARGE_SMOKE, CAMPFIRE_COSY_SMOKE, CAMPFIRE_SIGNAL_SMOKE, SQUID_INK, GLOW_SQUID_INK,
+                     WHITE_SMOKE -> SMOKE;
+                case CLOUD, POOF, DUST_PLUME -> PUFF;
+                case GUST, SMALL_GUST, GUST_EMITTER_LARGE, GUST_EMITTER_SMALL, SWEEP_ATTACK -> GUST;
+                case SPLASH, FISHING, BUBBLE_POP, RAIN -> SPLASH;
+                case BUBBLE, BUBBLE_COLUMN_UP, CURRENT_DOWN -> BUBBLES;
+                case DRIPPING_WATER, FALLING_WATER, DRIPPING_DRIPSTONE_WATER, FALLING_DRIPSTONE_WATER, LANDING_HONEY,
+                     DRIPPING_HONEY, FALLING_HONEY, FALLING_NECTAR, DRIPPING_OBSIDIAN_TEAR, FALLING_OBSIDIAN_TEAR,
+                     LANDING_OBSIDIAN_TEAR, ITEM_SLIME -> DRIPS;
+                case CHERRY_LEAVES, SPORE_BLOSSOM_AIR, FALLING_SPORE_BLOSSOM -> PETALS;
+                case HEART -> HEARTS;
+                case NOTE -> NOTES;
+                case HAPPY_VILLAGER, COMPOSTER, EGG_CRACK -> GLINTS;
+                case ANGRY_VILLAGER -> ANGER;
+                case SOUL, SCULK_SOUL, WHITE_ASH, ASH, END_ROD, GLOW, WAX_ON, WAX_OFF, ENCHANT, TOTEM_OF_UNDYING,
+                     MYCELIUM, FALLING_DUST, CRIMSON_SPORE, WARPED_SPORE -> MOTES;
+                case SNOWFLAKE, ITEM_SNOWBALL -> SNOW;
+                case PORTAL, REVERSE_PORTAL, WITCH, DRAGON_BREATH, EFFECT, INSTANT_EFFECT, ENTITY_EFFECT, NAUTILUS,
+                     VAULT_CONNECTION, TRIAL_OMEN, OMINOUS_SPAWNING -> MAGIC;
+                case BLOCK, DUST_PILLAR, BLOCK_MARKER, ITEM -> CHIPS;
+                case DUST, DUST_COLOR_TRANSITION -> count <= 2 ? DOT : SPARK;
+                default -> SPARK;
+            };
+        }
+    }
+
+    private static void draw(Shape shape, Location at, Particle particle, int count, double spread, Object data) {
+        ThreadLocalRandom rng = ThreadLocalRandom.current();
+        double size = Math.max(0.5, Math.min(4.0, spread * 2.0 + Math.sqrt(Math.max(1, count)) * 0.15));
+        int few = Math.max(1, Math.min(5, (count + 3) / 4));
+        double around = Math.max(0.15, Math.min(2.5, spread * 0.8));
+        Color color = colorOf(particle, data);
+        switch (shape) {
+            case BOOM -> {
+                burst(at, particle == Particle.FLASH ? PALE : Color.fromRGB(0xFFC070), size * 1.4, 10);
+                wave(ground(at), particle == Particle.SONIC_BOOM ? SOUL : PALE, size * 1.3, 12);
+                if (particle != Particle.FLASH) {
+                    sprites(Sprite.SMOKE, at, SMOKE, 4, size * 0.4, 0.9, new Vector(0, 1.6, 0), 26);
+                }
+            }
+            case FLAME -> {
+                int n = Math.max(1, Math.min(4, count / 6));
+                for (int i = 0; i < n; i++) {
+                    // a steady little fire (redrawn about once a second) burns until the next draw instead of blinking
+                    flame(jitter(at, spread * 0.6), color, (count <= 2 ? 0.35 : 0.5) + size * 0.25, count <= 2 ? 24 : 12 + i * 2);
+                }
+            }
+            case EMBERS -> sprites(Sprite.MOTE, at, FIRE, few + 1, around, 0.16, new Vector(0, 1.1, 0), 24);
+            case SMOKE -> {
+                boolean campfire = particle == Particle.CAMPFIRE_COSY_SMOKE || particle == Particle.CAMPFIRE_SIGNAL_SMOKE;
+                boolean dark = particle == Particle.LARGE_SMOKE || particle == Particle.SQUID_INK;
+                Color tone = particle == Particle.GLOW_SQUID_INK ? SOUL : dark ? ASH : campfire ? SMOKE : PALE;
+                double puff = campfire ? 0.7 : dark ? 0.6 : 0.42;
+                double rise = campfire ? 3.2 : 1.4;
+                sprites(Sprite.SMOKE, at, tone, campfire ? Math.min(2, few) : few, around * 0.6, puff,
+                        new Vector(rng.nextDouble(-0.3, 0.3), rise, rng.nextDouble(-0.3, 0.3)), campfire ? 50 : 26);
+            }
+            case PUFF -> sprites(Sprite.SMOKE, at, PALE, Math.max(2, few), around, 0.5, new Vector(0, 0.6, 0), 16);
+            case GUST -> wave(ground(at), color, size, 10);
+            case SPLASH -> {
+                sprites(Sprite.DROP, at, WATER, Math.max(2, few + 1), around * 0.6, 0.22, new Vector(0, 0.9, 0), 12);
+                if (count > 2) {
+                    wave(ground(at), WATER, Math.min(2.0, size * 0.6), 10);
+                }
+            }
+            case BUBBLES -> sprites(Sprite.BUBBLE, at, WATER, few, around, 0.2, new Vector(0, 1.0, 0), 18);
+            case DRIPS -> sprites(Sprite.DROP, at, particle == Particle.ITEM_SLIME ? LIFE : color, Math.min(2, few),
+                    around * 0.5, 0.18, new Vector(0, -0.9, 0), 12);
+            case PETALS -> sprites(Sprite.PETAL, at, BLOSSOM, few, Math.max(0.4, around), 0.26,
+                    new Vector(rng.nextDouble(-0.6, 0.6), -1.1, rng.nextDouble(-0.6, 0.6)), 40);
+            case HEARTS -> sprites(Sprite.HEART, at, HEART, Math.min(3, few), around * 0.6, 0.3, new Vector(0, 0.8, 0), 20);
+            case NOTES -> sprites(Sprite.NOTE, at, GOLD, 1, 0.1, 0.32, new Vector(0, 0.8, 0), 20);
+            case GLINTS -> sprites(Sprite.STAR, at, LIFE, Math.min(3, few), Math.max(0.25, around), 0.2,
+                    new Vector(0, 0.5, 0), 16);
+            case ANGER -> spark(at, BLOOD, 0.6);
+            case MOTES -> sprites(Sprite.MOTE, at, color, count <= 2 ? 1 : Math.max(2, Math.min(6, count / 4)),
+                    Math.max(0.2, spread * 0.7), 0.18, new Vector(0, 1.2 + spread, 0), 22);
+            case SNOW -> sprites(Sprite.MOTE, at, ICE, few, Math.max(0.3, around), 0.14, new Vector(0, -1.0, 0), 30);
+            case MAGIC -> {
+                orb(at, null, color, size * 0.8, 12);
+                motes(at, color, 3, Math.max(0.2, spread * 0.6), new Vector(0, 1.0, 0), 18);
+            }
+            case CHIPS -> {
+                BlockData block = data instanceof BlockData b ? b
+                        : data instanceof org.bukkit.inventory.ItemStack item && item.getType().isBlock()
+                        ? item.getType().createBlockData() : null;
+                if (block != null) {
+                    chips(at, block, Math.max(3, Math.min(10, count / 4)), Math.max(0.6, spread * 1.6));
+                } else {
+                    spark(at, color, Math.max(0.5, size * 0.4));
+                }
+            }
+            case DOT -> sprites(Sprite.MOTE, at, color, 1, 0.0, 0.16, null, 10);
+            case SPARK -> spark(at, color, Math.max(0.5, size * 0.5));
+        }
+    }
+
+    private static Color colorOf(Particle particle, Object data) {
+        if (data instanceof Particle.DustOptions dust) {
+            return dust.getColor();
+        }
+        if (data instanceof Color c) {
+            return c;
+        }
+        return tint(particle);
     }
 
     /** The colour a particle-drawn effect reads as. */
@@ -498,6 +669,9 @@ public final class Vfx {
             case DAMAGE_INDICATOR, ANGRY_VILLAGER -> BLOOD;
             case SMOKE, LARGE_SMOKE, ASH, SQUID_INK, WHITE_ASH -> ASH;
             case SPLASH, BUBBLE, BUBBLE_POP, BUBBLE_COLUMN_UP, FALLING_WATER, DRIPPING_WATER -> WATER;
+            case DRIPPING_HONEY, FALLING_HONEY, LANDING_HONEY, FALLING_NECTAR -> GOLD;
+            case CHERRY_LEAVES -> BLOSSOM;
+            case HEART -> HEART;
             default -> PALE;
         };
     }
@@ -511,16 +685,172 @@ public final class Vfx {
         return at.clone().add(rng.nextGaussian() * spread, 0, rng.nextGaussian() * spread);
     }
 
-    private static void fallback(Location at, Particle particle, int count, double spread, Object data) {
-        World world = at.getWorld();
-        try {
-            if (data != null && particle.getDataType().isInstance(data)) {
-                world.spawnParticle(particle, at, count, spread, spread * 0.6, spread, 0.02, data);
-            } else if (particle.getDataType() == Void.class) {
-                world.spawnParticle(particle, at, count, spread, spread * 0.6, spread, 0.02);
+    /* ------------------------------------------------------------------ spawnParticle, our way */
+
+    /*
+     * The same arguments as World#spawnParticle and Player#spawnParticle, so a call site only changes its receiver:
+     * de.aetherion.core.api.Vfx.particle(world, p, at, 5, 0.3, 0.2, 0.3, 0.02) is Vfx.particle(world, p, at, 5, 0.3, 0.2, 0.3, 0.02).
+     * A Player receiver draws for that player only. The extra (speed) and force arguments have no meaning for a
+     * shape and are ignored; count 0 (offsets are a direction) is one small shape.
+     */
+
+    private static void send(World world, Player only, Particle particle, double x, double y, double z, int count,
+                             double dx, double dy, double dz, Object data) {
+        if (world == null || particle == null) {
+            return;
+        }
+        Location at = new Location(world, x, y, z);
+        int n = count <= 0 ? 1 : count;
+        double spread = count <= 0 ? 0.1 : Math.max(Math.abs(dx), Math.max(Math.abs(dz), Math.abs(dy) * 0.6));
+        if (only == null) {
+            puff(at, particle, n, spread, data);
+        } else {
+            only(only, () -> puff(at, particle, n, spread, data));
+        }
+    }
+
+    public static void particle(World w, Particle p, Location at, int count) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, 0, 0, 0, null);
+    }
+
+    public static void particle(World w, Particle p, double x, double y, double z, int count) {
+        send(w, null, p, x, y, z, count, 0, 0, 0, null);
+    }
+
+    public static <T> void particle(World w, Particle p, Location at, int count, T data) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, 0, 0, 0, data);
+    }
+
+    public static <T> void particle(World w, Particle p, double x, double y, double z, int count, T data) {
+        send(w, null, p, x, y, z, count, 0, 0, 0, data);
+    }
+
+    public static void particle(World w, Particle p, Location at, int count, double dx, double dy, double dz) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, null);
+    }
+
+    public static void particle(World w, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                double dz) {
+        send(w, null, p, x, y, z, count, dx, dy, dz, null);
+    }
+
+    public static <T> void particle(World w, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    T data) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(World w, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                    double dz, T data) {
+        send(w, null, p, x, y, z, count, dx, dy, dz, data);
+    }
+
+    public static void particle(World w, Particle p, Location at, int count, double dx, double dy, double dz,
+                                double extra) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, null);
+    }
+
+    public static void particle(World w, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                double dz, double extra) {
+        send(w, null, p, x, y, z, count, dx, dy, dz, null);
+    }
+
+    public static <T> void particle(World w, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    double extra, T data) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(World w, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                    double dz, double extra, T data) {
+        send(w, null, p, x, y, z, count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(World w, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    double extra, T data, boolean force) {
+        if (at != null) send(w, null, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(World w, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                    double dz, double extra, T data, boolean force) {
+        send(w, null, p, x, y, z, count, dx, dy, dz, data);
+    }
+
+    public static void particle(Player v, Particle p, Location at, int count) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, 0, 0, 0, null);
+    }
+
+    public static void particle(Player v, Particle p, double x, double y, double z, int count) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, 0, 0, 0, null);
+    }
+
+    public static <T> void particle(Player v, Particle p, Location at, int count, T data) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, 0, 0, 0, data);
+    }
+
+    public static <T> void particle(Player v, Particle p, double x, double y, double z, int count, T data) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, 0, 0, 0, data);
+    }
+
+    public static void particle(Player v, Particle p, Location at, int count, double dx, double dy, double dz) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, null);
+    }
+
+    public static void particle(Player v, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                double dz) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, dx, dy, dz, null);
+    }
+
+    public static <T> void particle(Player v, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    T data) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(Player v, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                    double dz, T data) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, dx, dy, dz, data);
+    }
+
+    public static void particle(Player v, Particle p, Location at, int count, double dx, double dy, double dz,
+                                double extra) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, null);
+    }
+
+    public static void particle(Player v, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                double dz, double extra) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, dx, dy, dz, null);
+    }
+
+    public static <T> void particle(Player v, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    double extra, T data) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(Player v, Particle p, double x, double y, double z, int count, double dx, double dy,
+                                    double dz, double extra, T data) {
+        if (v != null) send(v.getWorld(), v, p, x, y, z, count, dx, dy, dz, data);
+    }
+
+    public static <T> void particle(Player v, Particle p, Location at, int count, double dx, double dy, double dz,
+                                    double extra, T data, boolean force) {
+        if (v != null && at != null) send(v.getWorld(), v, p, at.getX(), at.getY(), at.getZ(), count, dx, dy, dz, data);
+    }
+
+    /** A Paper particle builder, drawn our way: for its receivers only when it names them, else for everyone near. */
+    public static void particle(com.destroystokyo.paper.ParticleBuilder b) {
+        if (b == null || b.location() == null) {
+            return;
+        }
+        Location at = b.location();
+        java.util.List<Player> to = b.receivers();
+        if (to == null) {
+            send(at.getWorld(), null, b.particle(), at.getX(), at.getY(), at.getZ(), b.count(), b.offsetX(),
+                    b.offsetY(), b.offsetZ(), b.data());
+            return;
+        }
+        for (Player p : to) {
+            if (p != null && p.getWorld() == at.getWorld()) {
+                send(at.getWorld(), p, b.particle(), at.getX(), at.getY(), at.getZ(), b.count(), b.offsetX(),
+                        b.offsetY(), b.offsetZ(), b.data());
             }
-        } catch (IllegalArgumentException ignored) {
-            // a particle that needs data it was not given: nothing to draw
         }
     }
 }

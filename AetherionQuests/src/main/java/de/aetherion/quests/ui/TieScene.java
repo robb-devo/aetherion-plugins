@@ -74,7 +74,7 @@ public final class TieScene {
                 for (int k = 0; k < 3; k++) {
                     double a = (now * 3 + k) * 0.55;
                     double y = -0.25 + ((now * 3 + k) % 24) / 24.0 * 0.5;
-                    player.spawnParticle(Particle.END_ROD, at.getX() + Math.cos(a) * radius, at.getY() + y,
+                    de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, at.getX() + Math.cos(a) * radius, at.getY() + y,
                             at.getZ() + Math.sin(a) * radius, 1, 0, 0, 0, 0);
                 }
                 if (now % 6 == 0) {

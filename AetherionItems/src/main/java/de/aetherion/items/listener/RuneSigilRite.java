@@ -149,7 +149,7 @@ public final class RuneSigilRite {
             display.teleport(at);
             DisplayFx.ease(display, centered(size * Math.max(0.2f, 1f - age / (float) life), rot), 1);
             if (age % 2 == 0) {
-                world.spawnParticle(Particle.SOUL_FIRE_FLAME, at, 1, 0.04, 0.04, 0.04, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, at, 1, 0.04, 0.04, 0.04, 0.01);
             }
             return true;
         }
@@ -249,7 +249,7 @@ public final class RuneSigilRite {
         }
         if (phaseTick % 2 == 0) {
             drawRing(focus, 0.6 + 2.2 * u, 32, new Particle.DustOptions(DisplayFx.mix(CYAN, AZURE, u), 1.3f), phaseTick * 0.1);
-            world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.3, 0), 4, 0.4, 0.2, 0.4, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.3, 0), 4, 0.4, 0.2, 0.4, 0.01);
         }
         if (phaseTick == 1 || phaseTick == 5 || phaseTick == 9) {
             world.playSound(focus, Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.2f + phaseTick * 0.08f);
@@ -325,8 +325,8 @@ public final class RuneSigilRite {
             for (int i = 0; i < 8; i++) {
                 double a = spin + Math.PI * 2 * i / 8;
                 Location at = focus.clone().add(Math.cos(a) * RING_R * grow, 0.1, Math.sin(a) * RING_R * grow);
-                world.spawnParticle(Particle.SOUL_FIRE_FLAME, at, 2, 0.05, 0.35, 0.05, 0.01);
-                world.spawnParticle(Particle.END_ROD, at.clone().add(0, 0.6 + Math.sin(tick * 0.3 + i) * 0.3, 0),
+                de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, at, 2, 0.05, 0.35, 0.05, 0.01);
+                de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, at.clone().add(0, 0.6 + Math.sin(tick * 0.3 + i) * 0.3, 0),
                         1, 0.02, 0.1, 0.02, 0.01);
             }
         }
@@ -359,8 +359,8 @@ public final class RuneSigilRite {
             DisplayFx.ease(coreDisc, centered(pulse, new Quaternionf().rotateY(spin * 2f).rotateX((float) Math.toRadians(90))), 2);
         }
         if (phaseTick % 2 == 0) {
-            world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.4, 0), 18, 2.4, 0.6, 2.4, 0.02);
-            world.spawnParticle(Particle.DUST, focus, 20, 2.5, 0.4, 2.5, 0, new Particle.DustOptions(AZURE, 1.4f));
+            de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, focus.clone().add(0, 0.4, 0), 18, 2.4, 0.6, 2.4, 0.02);
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus, 20, 2.5, 0.4, 2.5, 0, new Particle.DustOptions(AZURE, 1.4f));
             drawRing(focus, RING_R, 56, new Particle.DustOptions(CYAN, 1.5f), spin);
         }
         if (phaseTick % 4 == 0) {
@@ -387,28 +387,28 @@ public final class RuneSigilRite {
     // ------------------------------------------------------------------ beam / judgment
 
     private void fireJudgment() {
-        world.spawnParticle(Particle.FLASH, focus, 12, 1.8, 0.6, 1.8, 0);
-        world.spawnParticle(Particle.FLASH, focus.clone().add(0, 8, 0), 8, 1.2, 4.0, 1.2, 0);
-        world.spawnParticle(Particle.EXPLOSION_EMITTER, focus, 4, 1.0, 0.4, 1.0, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, focus, 12, 1.8, 0.6, 1.8, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.FLASH, focus.clone().add(0, 8, 0), 8, 1.2, 4.0, 1.2, 0);
+        de.aetherion.core.api.Vfx.particle(world, Particle.EXPLOSION_EMITTER, focus, 4, 1.0, 0.4, 1.0, 0);
         for (int i = 0; i < 18; i++) {
             double a = Math.PI * 2 * i / 18;
-            world.spawnParticle(Particle.SONIC_BOOM,
+            de.aetherion.core.api.Vfx.particle(world, Particle.SONIC_BOOM,
                     focus.clone().add(Math.cos(a) * 2.4, 0.5, Math.sin(a) * 2.4), 1, 0, 0, 0, 0);
         }
         burst(Particle.END_ROD, 180, 1.6);
         burst(Particle.SOUL_FIRE_FLAME, 120, 1.1);
         burst(Particle.FIREWORK, 80, 1.3);
-        world.spawnParticle(Particle.DUST, focus, 100, 3.5, 2.0, 3.5, 0, new Particle.DustOptions(ICE, 2.4f));
-        world.spawnParticle(Particle.DUST, focus, 80, 4.5, 3.0, 4.5, 0, new Particle.DustOptions(CYAN, 2.0f));
-        world.spawnParticle(Particle.DUST, focus, 70, 5.5, 4.0, 5.5, 0, new Particle.DustOptions(AZURE, 1.8f));
-        world.spawnParticle(Particle.DUST, focus, 50, 6.5, 5.0, 6.5, 0, new Particle.DustOptions(ROYAL, 1.6f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus, 100, 3.5, 2.0, 3.5, 0, new Particle.DustOptions(ICE, 2.4f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus, 80, 4.5, 3.0, 4.5, 0, new Particle.DustOptions(CYAN, 2.0f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus, 70, 5.5, 4.0, 5.5, 0, new Particle.DustOptions(AZURE, 1.8f));
+        de.aetherion.core.api.Vfx.particle(world, Particle.DUST, focus, 50, 6.5, 5.0, 6.5, 0, new Particle.DustOptions(ROYAL, 1.6f));
 
         for (Player near : world.getPlayers()) {
             if (near.getWorld() != world || near.getLocation().distanceSquared(focus) > 72 * 72) {
                 continue;
             }
             Location eye = near.getEyeLocation();
-            near.spawnParticle(Particle.FLASH, eye.clone().add(eye.getDirection().multiply(1.1)), 2, 0, 0, 0, 0);
+            de.aetherion.core.api.Vfx.particle(near, Particle.FLASH, eye.clone().add(eye.getDirection().multiply(1.1)), 2, 0, 0, 0, 0);
         }
 
         world.playSound(focus, Sound.ENTITY_GENERIC_EXPLODE, 2.0f, 0.55f);
@@ -483,8 +483,8 @@ public final class RuneSigilRite {
             ally.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 20 * 10, 2, true, true, true));
             ally.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 20 * 12, 2, true, true, true));
             ally.addPotionEffect(new PotionEffect(PotionEffectType.FIRE_RESISTANCE, 20 * 8, 0, true, false, true));
-            ally.getWorld().spawnParticle(Particle.HEART, ally.getLocation().add(0, 1.2, 0), 10, 0.4, 0.5, 0.4, 0.02);
-            ally.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, ally.getLocation().add(0, 1.0, 0), 18, 0.3, 0.6, 0.3, 0.15);
+            de.aetherion.core.api.Vfx.particle(ally.getWorld(), Particle.HEART, ally.getLocation().add(0, 1.2, 0), 10, 0.4, 0.5, 0.4, 0.02);
+            de.aetherion.core.api.Vfx.particle(ally.getWorld(), Particle.TOTEM_OF_UNDYING, ally.getLocation().add(0, 1.0, 0), 18, 0.3, 0.6, 0.3, 0.15);
             ally.playSound(ally.getLocation(), Sound.ITEM_TOTEM_USE, 0.7f, 1.5f);
             ally.playSound(ally.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 0.8f, 1.8f);
             ally.sendMessage("§b✦ Azure Rite §7— fully restored.");
@@ -502,8 +502,8 @@ public final class RuneSigilRite {
         tickSparks();
 
         if (phaseTick <= 10) {
-            world.spawnParticle(Particle.END_ROD, focus.clone().add(0, phaseTick * 2.2, 0), 20, 0.35, 1.2, 0.35, 0.05);
-            world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus.clone().add(0, phaseTick * 1.8, 0), 14, 0.4, 1.0, 0.4, 0.03);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, focus.clone().add(0, phaseTick * 2.2, 0), 20, 0.35, 1.2, 0.35, 0.05);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, focus.clone().add(0, phaseTick * 1.8, 0), 14, 0.4, 1.0, 0.4, 0.03);
         }
         if (phaseTick == 2 || phaseTick == 6) {
             world.playSound(focus, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 1.1f);
@@ -537,8 +537,8 @@ public final class RuneSigilRite {
             }
         }
         if (phaseTick % 2 == 0) {
-            world.spawnParticle(Particle.SOUL_FIRE_FLAME, focus, Math.max(1, 10 - phaseTick / 2), 2.0, 0.4, 2.0, 0.01);
-            world.spawnParticle(Particle.END_ROD, focus.clone().add(0, 1.5, 0), 4, 0.6, 1.5, 0.6, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.SOUL_FIRE_FLAME, focus, Math.max(1, 10 - phaseTick / 2), 2.0, 0.4, 2.0, 0.01);
+            de.aetherion.core.api.Vfx.particle(world, Particle.END_ROD, focus.clone().add(0, 1.5, 0), 4, 0.6, 1.5, 0.6, 0.01);
         }
         if (phaseTick == 6) {
             world.playSound(focus, Sound.BLOCK_BEACON_DEACTIVATE, 0.9f, 1.4f);
@@ -671,7 +671,7 @@ public final class RuneSigilRite {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < count; i++) {
             Vector dir = randomUnit(random);
-            world.spawnParticle(particle, focus, 0, dir.getX(), dir.getY(), dir.getZ(), speed);
+            de.aetherion.core.api.Vfx.particle(world, particle, focus, 0, dir.getX(), dir.getY(), dir.getZ(), speed);
         }
     }
 
@@ -710,7 +710,7 @@ public final class RuneSigilRite {
     private void drawRing(Location center, double radius, int points, Particle.DustOptions dust, double phase) {
         for (int i = 0; i < points; i++) {
             double a = phase + Math.PI * 2 * i / points;
-            world.spawnParticle(Particle.DUST, center.clone().add(Math.cos(a) * radius, 0.12, Math.sin(a) * radius),
+            de.aetherion.core.api.Vfx.particle(world, Particle.DUST, center.clone().add(Math.cos(a) * radius, 0.12, Math.sin(a) * radius),
                     1, 0, 0, 0, 0, dust);
         }
     }

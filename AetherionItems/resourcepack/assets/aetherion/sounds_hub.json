@@ -16,22 +16,30 @@
   "hub.bell": {
     "sounds": [
       {
-        "name": "aetherion:hub/bell"
+        "name": "minecraft:block.bell.use",
+        "type": "event",
+        "volume": 0.8,
+        "pitch": 1.3
       }
     ]
   },
   "hub.chime": {
     "sounds": [
       {
-        "name": "aetherion:hub/chime"
+        "name": "minecraft:block.amethyst_block.chime",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 1.2
       }
     ]
   },
   "hub.horn": {
     "sounds": [
       {
-        "name": "aetherion:hub/horn",
-        "attenuation_distance": 160
+        "name": "minecraft:item.goat_horn.sound.0",
+        "type": "event",
+        "volume": 1.0,
+        "pitch": 0.55
       }
     ]
   },

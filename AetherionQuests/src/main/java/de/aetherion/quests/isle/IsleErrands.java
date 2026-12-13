@@ -693,9 +693,9 @@ public final class IsleErrands implements Listener {
             double[] b = s.beacon() != null ? s.beacon() : new double[]{s.x(), s.y() + (s.kind() == Kind.TOUCH ? 0.6d : 1.2d), s.z()};
             Location shimmer = new Location(world, b[0], b[1], b[2]);
             if (s.night()) {
-                player.spawnParticle(Particle.DUST, shimmer, 6, 0.6, 0.4, 0.6, 0.0, new Particle.DustOptions(Color.fromRGB(120, 200, 255), 1.6f));
+                de.aetherion.core.api.Vfx.particle(player, Particle.DUST, shimmer, 6, 0.6, 0.4, 0.6, 0.0, new Particle.DustOptions(Color.fromRGB(120, 200, 255), 1.6f));
             } else {
-                player.spawnParticle(Particle.WAX_ON, shimmer, 3, 0.3, 0.3, 0.3, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.WAX_ON, shimmer, 3, 0.3, 0.3, 0.3, 0.0);
             }
         }
         switch (s.kind()) {
@@ -761,7 +761,7 @@ public final class IsleErrands implements Listener {
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f + n * 0.1f);
         Location fx = s.beacon() != null ? new Location(player.getWorld(), s.beacon()[0], s.beacon()[1], s.beacon()[2])
                 : player.getLocation().add(0, 1.0, 0);
-        player.spawnParticle(Particle.HAPPY_VILLAGER, fx, 12, 0.6, 0.6, 0.6, 0.0);
+        de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, fx, 12, 0.6, 0.6, 0.6, 0.0);
         if (n >= total) {
             p.state = State.READY;
             String who = npcName(e);
@@ -829,7 +829,7 @@ public final class IsleErrands implements Listener {
                     return;
                 }
                 Location fx = block.getLocation().add(0.5, 0.6, 0.5);
-                player.spawnParticle(Particle.FLAME, fx, 6, 0.15, 0.15, 0.15, 0.01);
+                de.aetherion.core.api.Vfx.particle(player, Particle.FLAME, fx, 6, 0.15, 0.15, 0.15, 0.01);
                 found(player, e, p, s);
                 return;
             }

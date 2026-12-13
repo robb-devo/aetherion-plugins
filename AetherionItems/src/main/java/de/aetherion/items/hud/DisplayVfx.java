@@ -801,6 +801,128 @@ public final class DisplayVfx implements Vfx.Renderer {
                 (int) Math.round(a.getBlue() + (b.getBlue() - a.getBlue()) * t));
     }
 
+    /* ------------------------------------------------------------------ small sprites (what particles used to show) */
+
+    private static char glyph(Vfx.Sprite kind) {
+        return switch (kind) {
+            case MOTE -> MOTE;
+            case SMOKE -> '';
+            case DROP -> '';
+            case BUBBLE -> '';
+            case PETAL -> '';
+            case FEATHER -> '';
+            case NOTE -> '';
+            case HEART -> '';
+            case LEAF -> '';
+            case STAR -> '';
+        };
+    }
+
+    /**
+     * Small sprites of our own art. Smoke swells as it rises and thins out; droplets thrown up fall back; petals,
+     * leaves and feathers flutter down turning; stars, hearts, notes, bubbles and motes pop in, float and fade.
+     */
+    @Override
+    public void sprites(Vfx.Sprite kind, Location at, Color color, int count, double spread, double size,
+                        org.bukkit.util.Vector drift, int ticks) {
+        java.util.concurrent.ThreadLocalRandom rng = java.util.concurrent.ThreadLocalRandom.current();
+        int life = Math.max(6, Math.min(118, ticks));
+        char ch = glyph(kind);
+        for (int i = 0; i < Math.min(12, count); i++) {
+            Location from = at.clone().add(rng.nextGaussian() * spread, rng.nextGaussian() * spread * 0.4,
+                    rng.nextGaussian() * spread);
+            float s = (float) (size * (0.8 + rng.nextDouble() * 0.4)) / GLYPH;
+            float roll = (float) rng.nextDouble(-0.6, 0.6);
+            Vector3f lift = new Vector3f(0, -CENTRE_Y * s, 0);
+            org.bukkit.util.Vector way = drift == null ? null
+                    : drift.clone().multiply(0.75 + rng.nextDouble() * 0.5);
+            switch (kind) {
+                case SMOKE -> {
+                    TextDisplay d = spawn(from, ch, color, Display.Billboard.CENTER,
+                            transform(new Vector3f(0, -CENTRE_Y * s * 0.4f, 0), new Quaternionf().rotateZ(roll), s * 0.4f), 2.0f);
+                    if (d == null) {
+                        return;
+                    }
+                    d.setTextOpacity((byte) 200);
+                    float end = s * 1.9f;
+                    later(1, () -> grow(d, transform(new Vector3f(0, -CENTRE_Y * end, 0),
+                            new Quaternionf().rotateZ(roll + 0.5f), end), life - 1));
+                    legs(d, from, way, life);
+                    fade(d, life / 3, life);
+                }
+                case DROP -> {
+                    TextDisplay d = spawn(from, ch, color, Display.Billboard.VERTICAL, transform(lift, new Quaternionf(), s), 1.0f);
+                    if (d == null) {
+                        return;
+                    }
+                    if (way != null && way.getY() > 0) {
+                        // thrown up: rises, then falls back past its start
+                        int up = Math.max(2, life * 2 / 5);
+                        Location top = from.clone().add(way);
+                        Location down = from.clone().add(way.getX() * 1.6, -way.getY() * 0.5, way.getZ() * 1.6);
+                        later(1, () -> glide(d, top, up));
+                        later(1 + up, () -> glide(d, down, life - up - 1));
+                    } else if (way != null) {
+                        later(1, () -> glide(d, from.clone().add(way), life - 1));
+                    }
+                    later(life - 3, () -> grow(d, transform(new Vector3f(), new Quaternionf(), s * 0.3f), 3));
+                    later(life, () -> kill(d));
+                }
+                case PETAL, LEAF, FEATHER -> {
+                    TextDisplay d = spawn(from, ch, color, Display.Billboard.CENTER,
+                            transform(lift, new Quaternionf().rotateZ(roll * 4), s), 1.5f);
+                    if (d == null) {
+                        return;
+                    }
+                    // flutter: a sway to each side on the way down, turning as it goes
+                    int steps = Math.max(1, life / 10);
+                    for (int k = 0; k < steps; k++) {
+                        float turn = roll * 4 + (k + 1) * (rng.nextBoolean() ? 1.1f : -1.1f);
+                        double f = (k + 1) / (double) steps;
+                        double sway = (k % 2 == 0 ? 0.35 : -0.35);
+                        Location to = way == null ? from.clone()
+                                : from.clone().add(way.getX() * f + sway, way.getY() * f, way.getZ() * f + sway * 0.5);
+                        later(1 + k * 10L, () -> {
+                            glide(d, to, 10);
+                            grow(d, transform(lift, new Quaternionf().rotateZ(turn), s), 10);
+                        });
+                    }
+                    fade(d, life * 2 / 3, life);
+                }
+                default -> {
+                    // STAR, HEART, NOTE, BUBBLE, MOTE: pop in, float, fade
+                    TextDisplay d = spawn(from, ch, color, Display.Billboard.CENTER,
+                            transform(new Vector3f(), new Quaternionf().rotateZ(roll * 0.5f), 0.01f), 1.5f);
+                    if (d == null) {
+                        return;
+                    }
+                    later(1, () -> grow(d, transform(lift, new Quaternionf().rotateZ(roll * 0.5f), s), 3));
+                    legs(d, from, way, life);
+                    if (kind == Vfx.Sprite.BUBBLE) {
+                        // a bubble pops at the end instead of fading
+                        later(life - 2, () -> grow(d, transform(lift, new Quaternionf(), s * 1.4f), 2));
+                        later(life, () -> kill(d));
+                    } else {
+                        fade(d, life / 2, life);
+                    }
+                }
+            }
+        }
+    }
+
+    /** Glides a display by {@code way} over {@code life} ticks in legs a teleport can carry (at most 59 ticks). */
+    private void legs(TextDisplay d, Location from, org.bukkit.util.Vector way, int life) {
+        if (way == null) {
+            return;
+        }
+        int legs = Math.max(1, (life + 58) / 59);
+        int leg = Math.max(1, (life - 1) / legs);
+        for (int k = 0; k < legs; k++) {
+            Location to = from.clone().add(way.clone().multiply((k + 1) / (double) legs));
+            later(1 + (long) k * leg, () -> glide(d, to, leg));
+        }
+    }
+
     /* ------------------------------------------------------------------ plumbing */
 
     private TextDisplay spawn(Location at, char glyph, Color color, Display.Billboard billboard, Transformation start) {

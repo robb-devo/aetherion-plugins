@@ -473,16 +473,16 @@ public final class OriginProps {
                 }
                 int y = Math.max(box.minY(), spot.at()[1]) + 1;
                 for (int x = box.minX(); x <= box.maxX() + 1; x++) {
-                    player.spawnParticle(Particle.DUST, x, y, box.minZ(), 1, 0, 0, 0, 0, dust);
-                    player.spawnParticle(Particle.DUST, x, y, box.maxZ() + 1, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, x, y, box.minZ(), 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, x, y, box.maxZ() + 1, 1, 0, 0, 0, 0, dust);
                 }
                 for (int z = box.minZ(); z <= box.maxZ() + 1; z++) {
-                    player.spawnParticle(Particle.DUST, box.minX(), y, z, 1, 0, 0, 0, 0, dust);
-                    player.spawnParticle(Particle.DUST, box.maxX() + 1, y, z, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, box.minX(), y, z, 1, 0, 0, 0, 0, dust);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.DUST, box.maxX() + 1, y, z, 1, 0, 0, 0, 0, dust);
                 }
-                player.spawnParticle(Particle.END_ROD, spot.at()[0] + 0.5, spot.at()[1] + 1.2, spot.at()[2] + 0.5, 3, 0.1, 0.4, 0.1, 0.0);
+                de.aetherion.core.api.Vfx.particle(player, Particle.END_ROD, spot.at()[0] + 0.5, spot.at()[1] + 1.2, spot.at()[2] + 0.5, 3, 0.1, 0.4, 0.1, 0.0);
                 if (hesperSeat != null && spot.group().equalsIgnoreCase("fallen_anchor")) {
-                    player.spawnParticle(Particle.HAPPY_VILLAGER, hesperSeat[0], hesperSeat[1] + 0.2, hesperSeat[2], 6, 0.2, 0.6, 0.2, 0.0);
+                    de.aetherion.core.api.Vfx.particle(player, Particle.HAPPY_VILLAGER, hesperSeat[0], hesperSeat[1] + 0.2, hesperSeat[2], 6, 0.2, 0.6, 0.2, 0.0);
                 }
             }
         }.runTaskTimer(isle.plugin(), 0L, 20L);

@@ -362,7 +362,7 @@ public final class ProgressionEffects implements Listener, StatProvider {
             long pay = 25L;
             coins.add(player, pay);
         }
-        center.getWorld().spawnParticle(Particle.HAPPY_VILLAGER, center.getLocation().add(0, 1, 0), 18, 0.6, 0.4, 0.6, 0.02);
+        de.aetherion.core.api.Vfx.particle(center.getWorld(), Particle.HAPPY_VILLAGER, center.getLocation().add(0, 1, 0), 18, 0.6, 0.4, 0.6, 0.02);
         center.getWorld().playSound(center.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.4f);
         for (Entity nearby : center.getNearbyEntities(4, 3, 4)) {
             if (nearby instanceof LivingEntity living && !living.getUniqueId().equals(player.getUniqueId())) {
