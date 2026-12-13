@@ -130,10 +130,8 @@ def _arms(w, s, mat):
         p = p + length * np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])
 
 
-def pickaxe(tier):
-    """The pickaxe of one tier (an id of TIERS)."""
-    s = TIERS[tier]
-    b, w = weapons._weapon(tier)
+def _materials(b, s):
+    """The colour ramps of a row, by their key (metal ones with a harder light when the tier is polished)."""
     hard = 1.18 if s["metal"] else 1.0
     mat = {}
     for key in ("haft", "grip", "grip_d", "trim", "pommel", "head", "head_d", "bit", "tip", "gem", "inlay",
@@ -141,6 +139,14 @@ def pickaxe(tier):
         if s.get(key):
             metal = key in ("trim", "head", "head_d", "bit", "tip", "crest_col")
             mat[key] = b.ramp(ramp(s[key], noise=0.03, contrast=hard if metal else 1.0))
+    return mat
+
+
+def pickaxe(tier):
+    """The pickaxe of one tier (an id of TIERS)."""
+    s = TIERS[tier]
+    b, w = weapons._weapon(tier)
+    mat = _materials(b, s)
     th = s["thick"] / 2.0
 
     # the haft: wood right through the eye, a wound grip, a pommel
@@ -202,6 +208,7 @@ def _paint(b, s, mat):
         speckle(b, mat["bit"] if s["material"] == "stone_pickaxe" else mat["head_d"], 0.07, seed + 5,
                 tags=("head", "spine", "eye"))
     glow(b, ("bit",), s["bit_glow"])
+    glow(b, ("edge",), s["bit_glow"] * 0.5)
     glow(b, ("gem",), s["gem_glow"])
 
     @b.paint
@@ -239,12 +246,19 @@ def _paint(b, s, mat):
             P.light -= 0.05
         elif P.tag == "strap":
             P.light += 0.2
-        elif P.tag == "head" and side and s["metal"] and h >= 3:
+        elif P.tag == "head" and side and s["metal"] and h >= 3 and P.cub.name != "blade1":
             P.light[-1, :] -= 0.2                            # the cut under the bevel
         elif P.tag in ("spine", "tipspine") and P.face.dir in ("north", "south"):
             if s["metal"] or P.tag == "tipspine":
                 P.light += 0.2                               # the ridge of the bevel catches the light
-            if s["inlay"] and P.tag == "spine":
+            if s["inlay"] and P.tag == "spine" and h > wd:
+                col = wd // 2                                # an upright ridge (a blade): the line runs up it
+                on = (v[:, col] % 4 != 3) if s["rune"] else np.ones(h, dtype=bool)
+                if s["rune"]:
+                    on &= forge.hash01(v[:, col], col, h, seed) > 0.18
+                P.ramp[on, col] = mat["inlay"]
+                P.light[on, col] += s["inlay_glow"]
+            elif s["inlay"] and P.tag == "spine":
                 row = h // 2
                 on = (u[row] % 4 != 3) if s["rune"] else np.ones(wd, dtype=bool)
                 if s["rune"]:
@@ -266,6 +280,92 @@ def _paint(b, s, mat):
 # every id of TIERS -> the function that builds it. A new family (sword, axe, hoe, rod) adds its rows to TIERS
 # and its builder here; build(), write() and the previews then cover it without another change.
 MAKERS = {tier: pickaxe for tier in TIERS}
+
+
+# ==================================================================================================== swords
+GUARD = 7.5                    # the top of the guard above the fist
+EDGE = 0.6                     # how wide the ground edge of a blade is
+
+
+def sword(tier):
+    """The sword of one tier: the pickaxe's materials and marks on a blade. The blade has depth: a thin lit
+    edge, a flank and a raised ridge (which carries the inlay), in two widths, and a point turned by 45."""
+    s = TIERS[tier]
+    b, w = weapons._weapon(tier)
+    mat = _materials(b, s)
+    g = GUARD
+    hw = 2.0 if s["thick"] else 1.5                       # half the width of the flank at the base
+    w.add("grip", (-1.3, -4.6, -1.3, 1.3, 4.6, 1.3), mat=mat["grip"], tag="grip")
+    w.add("pommel", (-2, -7.2, -1.6, 2, -4.6, 1.6), mat=mat["pommel"], tag="pommel")
+    w.add("pommel_turn", (-1.75, -7.65, -1.2, 1.75, -4.15, 1.2), rot=("z", 45.0, (0.0, -5.9, 0.0)),
+          mat=mat["pommel"], tag="pommel")
+    w.add("knob", (-0.9, -8.9, -0.9, 0.9, -7.2, 0.9), mat=mat["head_d"], tag="knob")
+
+    if s["lash"]:
+        # a crosspiece of wood, tied on
+        w.add("guard", (-2, g - 3, -1.8, 2, g, 1.8), mat=mat["haft"], tag="haft")
+        w.add("bar", (-6, g - 2.5, -1.3, 6, g - 0.5, 1.3), mat=mat["haft"], tag="haft")
+        w.add("cord0", (-1.7, g - 4.2, -1.7, 1.7, g - 3, 1.7), mat=mat["trim"], tag="cord")
+        _mirror(w, "barcord", (4.0, g - 2.8, -1.6, 5.1, g - 0.2, 1.6), mat=mat["trim"], tag="cord")
+        for i, a in enumerate((45.0, -45.0)):
+            for j, z in enumerate((1.8, -2.3)):
+                w.add("lash%d%d" % (i, j), (-2.7, g - 2.0, z, 2.7, g - 1.0, z + 0.5),
+                      rot=("z", a, (0.0, g - 1.5, 0.0)), mat=mat["trim"], tag="cord")
+        if s["gem"]:
+            weapons._both_z(w, "gem", (-0.75, g - 2.25, 2.3, 0.75, g - 0.75, 2.8), mat=mat["gem"], tag="gem")
+    else:
+        # a guard whose arms sweep up to the blade and end in a knob
+        pivot = (4.8, g - 1.5, 0.0)
+        w.add("guard", (-2.4, g - 3, -2.0, 2.4, g, 2.0), mat=mat["trim"], tag="trim")
+        _mirror(w, "quillon", (2.4, g - 2.5, -1.3, 4.8, g - 0.5, 1.3), mat=mat["trim"], tag="trim")
+        _mirror(w, "quillon_out", (4.3, g - 2.4, -1.1, 7.0, g - 0.6, 1.1), rot=("z", 22.5, pivot),
+                mat=mat["trim"], tag="trim")
+        _mirror(w, "finial", (6.6, g - 2.7, -1.5, 8.2, g - 0.3, 1.5), rot=("z", 22.5, pivot),
+                mat=mat["head_d"], tag="knob")
+        if s["crest"]:
+            _mirror(w, "horn", (6.9, g - 0.3, -0.6, 7.9, g - 0.3 + s["crest"] * 0.8, 0.6),
+                    rot=("z", 22.5, pivot), mat=mat["crest_col"], tag="bit")
+        w.add("grip_ring", (-1.55, -0.5, -1.55, 1.55, 0.5, 1.55), mat=mat["trim"], tag="trim")
+        weapons._both_z(w, "cheek", (-1.5, g - 2.8, 2.0, 1.5, g - 0.2, 2.5), mat=mat["head"], tag="cheek")
+        if s["gem"]:
+            weapons._both_z(w, "gem", (-1, g - 2.5, 2.5, 1, g - 0.5, 3.0), mat=mat["gem"], tag="gem")
+
+    # the blade. A cut crystal makes the whole flank; a charred point only the upper part.
+    y1, y2 = g + round(s["blade"] * 0.6), g + s["blade"]
+    low, low_tag = (mat["tip"], "tip") if s["tip"] and s["metal"] else (mat["head"], "head")
+    up, up_tag = (mat["tip"], "tip") if s["tip"] else (mat["head"], "head")
+    ridge_up = mat["tip"] if s["tip"] and not s["metal"] else mat["head"]
+    w.add("ricasso", (-hw - 1, g, -0.9, hw + 1, g + 2, 0.9), mat=mat["head_d"], tag="eye")
+    w.add("blade0", (-hw, g + 2, -0.6, hw, y1, 0.6), mat=low, tag=low_tag)
+    w.add("blade1", (-hw + 0.5, y1, -0.6, hw - 0.5, y2, 0.6), mat=up, tag=up_tag)
+    _mirror(w, "edge0", (hw, g + 2, -0.25, hw + EDGE, y1, 0.25), mat=mat["bit"], tag="edge")
+    _mirror(w, "edge1", (hw - 0.5, y1, -0.25, hw - 0.5 + EDGE, y2, 0.25), mat=mat["bit"], tag="edge")
+    w.add("ridge0", (-0.5, g + 1, -1.0, 0.5, y1, 1.0), mat=mat["head"], tag="spine")
+    w.add("ridge1", (-0.5, y1, -0.9, 0.5, y2 - 0.5, 0.9), mat=ridge_up, tag="spine")
+    for name, half, z, m, tag in (("point", (hw - 0.5 + EDGE) / math.sqrt(2), 0.2, mat["bit"], "edge"),
+                                  ("point_in", (hw - 0.5) / math.sqrt(2), 0.55, up, up_tag)):
+        w.add(name, (-half, y2 - half, -z, half, y2 + half, z), rot=("z", 45.0, (0.0, y2, 0.0)), mat=m, tag=tag)
+    if s["shards"]:
+        for i, (x, y) in enumerate(((hw + 3.2, g + 9.0), (hw + 2.6, g + 17.0))):
+            _mirror(w, "shard%d" % i, (x - 0.8, y - 0.8, -0.4, x + 0.8, y + 0.8, 0.4),
+                    rot=("z", 45.0, (x, y, 0.0)), mat=mat["tip"], tag="bit")
+    _paint(b, s, mat)
+    return b
+
+
+# a sword row is the pickaxe row of its tier (so a tier reads the same in both lines) with its own material,
+# CustomModelData and blade length in texels
+SWORDS = {
+    "simple_sword": dict(TIERS["simple_pickaxe"], material="wooden_sword", cmd=1004, blade=18, bit="#d8b780"),
+    "combat_sword": dict(TIERS["mining_pickaxe"], material="stone_sword", cmd=1014, blade=19),
+    "combat_sword_2": dict(TIERS["mining_pickaxe_2"], material="iron_sword", cmd=2121, blade=22),
+    "combat_sword_3": dict(TIERS["mining_pickaxe_3"], material="diamond_sword", cmd=2141, blade=24),
+    "combat_sword_4": dict(TIERS["mining_pickaxe_4"], material="netherite_sword", cmd=2161, blade=25),
+    "combat_sword_5": dict(TIERS["mining_pickaxe_5"], material="netherite_sword", cmd=2181, blade=26),
+}
+TIERS.update(SWORDS)
+MAKERS.update({tier: sword for tier in SWORDS})
+FAMILIES = {"pickaxe": pickaxe, "sword": sword}
 
 
 # =================================================================================================== display
@@ -383,16 +483,19 @@ def sheet_of(tier):
     return _row(tiles)
 
 
-def tier_sheet():
-    """Every tier side by side: upright, and in a slot."""
+def tier_sheet(maker):
+    """Every tier of one family side by side: upright, and in a slot."""
     tiles = []
     for tier in TIERS:
+        if MAKERS[tier] is not maker:
+            continue
         body, _atlas, _size, model, shift = build(tier)
         up = render.render(body, yaw=-18, pitch=10, px=5, bg=BG)
         slots = _slots(body, model, shift)
-        tile = Image.new("RGBA", (max(up.width, 128), 215 + 8 + slots.height), BG)
-        tile.alpha_composite(up, ((tile.width - up.width) // 2, 215 - up.height))
-        tile.alpha_composite(slots, ((tile.width - 128) // 2, 223))
+        top = max(215, up.height)
+        tile = Image.new("RGBA", (max(up.width, 128), top + 8 + slots.height), BG)
+        tile.alpha_composite(up, ((tile.width - up.width) // 2, top - up.height))
+        tile.alpha_composite(slots, ((tile.width - 128) // 2, top + 8))
         tiles.append(tile)
     return _row(tiles, gap=6)
 
@@ -403,9 +506,9 @@ def preview(out, only=None):
         path = os.path.join(out, "tool_%s.png" % tier)
         sheet_of(tier).save(path)
         print(path)
-    if not only:
-        path = os.path.join(out, "pickaxe_tiers.png")
-        sheet = tier_sheet()
+    for family, maker in ({} if only else FAMILIES).items():
+        path = os.path.join(out, "%s_tiers.png" % family)
+        sheet = tier_sheet(maker)
         sheet.save(path)
         print(path, sheet.size)
 

@@ -207,6 +207,13 @@ COPY = (
     'assets/minecraft/models/item/mining_pickaxe_3.json',
     'assets/minecraft/models/item/mining_pickaxe_4.json',
     'assets/minecraft/models/item/mining_pickaxe_5.json',
+    # the six swords of the same line (same generator, same rule)
+    'assets/minecraft/models/item/simple_sword.json',
+    'assets/minecraft/models/item/combat_sword.json',
+    'assets/minecraft/models/item/combat_sword_2.json',
+    'assets/minecraft/models/item/combat_sword_3.json',
+    'assets/minecraft/models/item/combat_sword_4.json',
+    'assets/minecraft/models/item/combat_sword_5.json',
 )
 # The skill pages (gen_skill_tree_art.py, 2026-12-11): the art font and its atlases, and the vanilla text moved to
 # the pages' rows (skt_<y>.json, one per row height the generator uses).
