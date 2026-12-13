@@ -1,0 +1,207 @@
+# Round jawout (2026-12-13): the last part of the codebase cleanup goes live. Every plugin jar built from one main
+# (PR #436 took Jawcamp/Titan, The Veins and the Amethyst Mine out of Mining, with the Core API methods only they used,
+# so no server may keep an older plugin jar next to the new Core). Nothing else changes: no pack, no config file, no
+# proxy. The mine server (mmo-m) hosts no place any more and sends whoever lands there on to the main world.
+# What go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share. Sourced, never run.
+. /root/aetherion-ops/ae-lib.sh
+ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+NAME=$(basename "$ST")
+BK=/root/aetherion-ops/backups/$NAME
+OPS=/root/aetherion-ops
+# mmo-r first (it loads the most plugins), then mmo-c, the others, the hub last: if the first does not come up right,
+# no other server has its jars swapped.
+ORDER="${ORDER:-mmor mmoc mmot mmod mmoi mmom hub}"
+# every plugin jar of the reactor that runs anywhere (StressBots runs nowhere; the Helm agent and the proxy plugins are
+# not built here and do not use Core). A server gets exactly those it already loads, never a plugin it does not run.
+ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs BossEngine AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionBeta AetherionHub AetherionPit AetherionGuilds AetherionTutorial SamuraiBoss AetherionGnomon"
+# the one chat line every server shows before it restarts (Robb 2026-12-11: restart at once, players or not, after
+# one short line; Core's ChatGate keeps clickable lines in the chat)
+NOTICE='tellraw @a {"text":"Neustart des Netzwerks: Aufräum-Update, Teil 2. In ein paar Minuten wieder da.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Neustart"}}'
+# the round before this one: every live jar must still be one it deployed (its jars.sha256: "<sha256>  <Plugin>.jar")
+PREV=codeclean
+shopt -s nullglob
+
+dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }
+# plugins_of <alias>: the round's plugins this backend already loads
+plugins_of() {
+  local d pl out=""
+  d=$(dir_of "$1"); [ -n "$d" ] || return 0
+  for pl in $ALL_PLUGINS; do
+    [ -n "$(jars_named "$d" "$pl")" ] && out="$out $pl"
+  done
+  echo $out
+}
+# every java process whose working directory is $1
+java_all() {
+  local x
+  for x in $(pgrep -x java); do [ "$(readlink -f /proc/$x/cwd 2>/dev/null)" = "$1" ] && echo "$x"; done
+}
+java_of() { local x; x=$(java_all "$1" | head -1); [ -n "$x" ] && echo "$x"; }
+plugname() {
+  python3 -c '
+import sys, zipfile, re
+try:
+    t = zipfile.ZipFile(sys.argv[1]).read("plugin.yml").decode("utf-8", "replace")
+    m = re.search(r"^name:\s*[\x27\x22]?([^\x27\x22\s]+)", t, re.M)
+    print(m.group(1) if m else "")
+except Exception:
+    print("")' "$1"
+}
+# plugdeps <jar>: the names in its plugin.yml depend / softdepend / loadbefore, one line
+plugdeps() {
+  python3 -c '
+import sys, zipfile, re
+try:
+    t = zipfile.ZipFile(sys.argv[1]).read("plugin.yml").decode("utf-8", "replace")
+except Exception:
+    sys.exit(0)
+out = []
+for key in ("depend", "softdepend", "loadbefore"):
+    m = re.search(r"^%s:\s*\[(.*?)\]" % key, t, re.M | re.S)
+    if m:
+        out += [x.strip(" \x27\x22\r\n\t") for x in m.group(1).split(",")]
+        continue
+    m = re.search(r"^%s:\s*\r?\n((?:\s+-.*\r?\n?)+)" % key, t, re.M)
+    if m:
+        out += [l.strip().lstrip("-").strip(" \x27\x22") for l in m.group(1).splitlines() if l.strip()]
+print(" ".join(x for x in out if x))' "$1"
+}
+# jars_named <server dir> <plugin>: the jars directly in its plugins folder whose plugin.yml has that name
+jars_named() { local j; for j in "$1"/plugins/*.jar; do [ "$(plugname "$j")" = "$2" ] && basename "$j"; done; }
+short() { sha256sum < "$1" | cut -c1-8; }
+full() { sha256sum < "$1" | cut -c1-64; }
+sha1_of() { sha1sum < "$1" | cut -c1-40; }
+rcon() { timeout 15 python3 "$OPS/ae-rcon.py" "$1" "$2" 2>&1 | sed 's/\xc2\xa7.//g; s/§.//g'; }
+players() { rcon "$1" list | head -1 | cut -c1-120; }
+count() { players "$1" | grep -oE '[0-9]+' | head -1; }
+# notice <alias>: the one chat line, always, with what the server answered
+notice() {
+  local n r; n=$(count "$1"); n=${n:-0}
+  r=$(rcon "$1" "$NOTICE" | tr -d '\r' | head -1 | cut -c1-80)
+  echo "  $1: $n online - chat notice sent${r:+ ($r)}"
+  NOTICED=$((NOTICED + n))
+}
+nodir() { sed -E 's#dir=[^ ]+ ?##'; }
+# what may leave the server in a report: no server ids, urls, addresses or ports
+san() {
+  sed -E 's#[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}#<id>#g; s#[a-z]+://[^ ,)]*[^ ,):]#<url>#g;
+          s#[0-9]{1,3}(\.[0-9]{1,3}){3}#<ip>#g; s#:[0-9]{4,5}([^0-9]|$)#:<port>\1#g'
+}
+
+# snap <dir>: "<inode> <lines>" of its latest.log, taken before a start
+snap() { local L="$1/logs/latest.log"; echo "$(stat -c %i "$L" 2>/dev/null || echo 0) $(wc -l < "$L" 2>/dev/null || echo 0)"; }
+# boot_log <dir> <inode> <lines>: what the log got since that snap (all of it when the log was rotated)
+boot_log() {
+  local L="$1/logs/latest.log"
+  [ -f "$L" ] || return 0
+  if [ "$(stat -c %i "$L")" != "$2" ] || [ "$(wc -l < "$L")" -lt "$3" ]; then cat "$L"; else tail -n +"$(( $3 + 1 ))" "$L"; fi
+}
+# wait_boot <dir> <inode> <lines> <seconds>: the boot since that snap logged Done
+wait_boot() {
+  local end=$((SECONDS + $4))
+  while (( SECONDS < end )); do
+    boot_log "$1" "$2" "$3" | grep -q 'Done (' && return 0
+    sleep 1
+  done
+  return 1
+}
+# start_server <alias> <dir>: ae-start.sh, then its java within 20 s (a stale bash wrapper is removed once)
+start_server() {
+  local a=$1 d=$2 i x
+  bash "$OPS/ae-start.sh" "$a" 2>&1 | tail -1 | nodir
+  for i in $(seq 1 20); do java_of "$d" >/dev/null && return 0; sleep 1; done
+  echo "no java for $a after 20 s - removing a stale wrapper, starting again"
+  for x in $(pgrep -f 'java.*(paper|velocity)\.jar'); do
+    [ "$(readlink -f /proc/$x/cwd 2>/dev/null)" = "$d" ] && [ "$(ps -o comm= -p "$x")" != java ] \
+      && { echo "  kill stale $x ($(ps -o comm= -p "$x"))"; kill "$x"; }
+  done
+  sleep 2
+  bash "$OPS/ae-start.sh" "$a" 2>&1 | tail -1 | nodir
+  for i in $(seq 1 20); do java_of "$d" >/dev/null && return 0; sleep 1; done
+  return 1
+}
+# stop_server <alias> <dir>: ae-stop.sh (rcon stop), then no java within 90 s
+stop_server() {
+  local i
+  bash "$OPS/ae-stop.sh" "$1" 2>&1 | tail -1 | nodir
+  for i in $(seq 1 90); do java_of "$2" >/dev/null || return 0; sleep 1; done
+  return 1
+}
+
+# boot_check <alias> <dir> <inode> <lines>: BOOT_OK=1 when this boot came up with every plugin of the round
+boot_check() {
+  local a=$1 d=$2 B pl
+  BOOT_OK=0
+  wait_boot "$d" "$3" "$4" 240 || { echo "!! $a: no Done ( within 240 s"; return 0; }
+  sleep 8
+  B=$(mktemp)
+  boot_log "$d" "$3" "$4" > "$B"
+  grep -E "Done \(|Error occurred while enabling|Could not load" "$B" \
+    | sed 's/^\[[0-9:]* //' | san | cut -c1-160 | head -10
+  BOOT_ERRS="$(grep -cE '(ERROR|SEVERE)\]:' "$B") ERROR/SEVERE, $(grep -cE 'at (de|net)\.aetherion\.' "$B") stack lines at aetherion (this start only)"
+  echo "  $BOOT_ERRS"
+  grep -E '(ERROR|SEVERE)\]:' "$B" | sed 's/^\[[0-9:]* //' | san | cut -c1-200 | head -6
+  grep -E 'at (de|net)\.aetherion\.' "$B" | san | cut -c1-200 | head -4
+  BOOT_OK=1
+  grep -q 'Done (' "$B" || BOOT_OK=0
+  grep -qE "Error occurred while enabling|Could not load '?plugins/" "$B" && { echo "!! $a: a plugin could not load or enable"; BOOT_OK=0; }
+  grep -q "Enabling AetherionCore v" "$B" || { echo "!! $a: AetherionCore was not enabled"; BOOT_OK=0; }
+  grep -qE "NoSuchMethodError|NoSuchFieldError|NoClassDefFoundError|AbstractMethodError|IncompatibleClassChangeError" "$B" \
+    && { echo "!! $a: a linkage error in the boot"; BOOT_OK=0; }
+  for pl in $(plugins_of "$a"); do
+    grep -qE "Enabling $pl v" "$B" || { echo "!! $a: $pl was not enabled"; BOOT_OK=0; }
+    grep -qE "Disabling $pl v" "$B" && { echo "!! $a: $pl disabled itself"; BOOT_OK=0; }
+  done
+  rm -f "$B"
+}
+
+# ---- what a backend keeps from before the round: backups/<round>/<alias>/*.jar, the live jars it replaced
+# restore_server <alias> <dir>: the jars from the backup back in place (server down)
+restore_server() {
+  local a=$1 d=$2 p="$2/plugins" f pl j
+  [ -d "$BK/$a" ] || { echo "!! no backup $BK/$a"; return 1; }
+  for f in "$BK/$a"/*.jar; do
+    pl=$(plugname "$f")
+    [ -n "$pl" ] || { echo "!! $(basename "$f"): no plugin.yml name"; continue; }
+    for j in $(jars_named "$d" "$pl"); do rm -f "$p/$j" "$p/.paper-remapped/$j"; done
+    cp -p "$f" "$p/$(basename "$f")"
+    rm -f "$p/.paper-remapped/$(basename "$f")"
+    echo "  $a/$(basename "$f") back ($(short "$p/$(basename "$f")"))"
+  done
+  return 0
+}
+
+new_jar() { echo "$ST/jars/$1.jar"; }
+
+# prev_sums: round codeclean's jars.sha256 (its staging folder, else the copy in its backup)
+prev_sums() {
+  local f
+  for f in "$OPS/staging/$PREV/jars.sha256" "$OPS/backups/$PREV/jars.sha256"; do [ -s "$f" ] && { echo "$f"; return 0; }; done
+  return 1
+}
+# prev_hash <plugin>: the full sha256 of the jar round codeclean deployed for that plugin
+prev_hash() { local f; f=$(prev_sums) || return 0; tr -d '\r' < "$f" | awk -v n="$1.jar" '$2==n {print tolower($1)}' | head -1; }
+
+# world_look <alias> <dir>: read only, names only. Where the old mine worlds (aether_veins, swallowed_isles) are still
+# named: the server's level-name, bukkit.yml, Multiverse's worlds file, a world folder. #436 took their generator
+# away; a world loaded by name only from now on gets vanilla terrain in chunks nobody has visited (nobody goes there:
+# the mine server sends every joiner on at once).
+world_look() {
+  local a=$1 d=$2 out="" w f lvl gen
+  lvl=$(grep -E '^level-name=' "$d/server.properties" 2>/dev/null | head -1 | cut -d= -f2- | tr -d '\r')
+  out="level-name ${lvl:-?}"
+  for w in aether_veins swallowed_isles; do
+    [ -d "$d/$w" ] && out="$out; folder $w"
+    for f in bukkit.yml plugins/Multiverse-Core/worlds.yml plugins/Multiverse-Core/worlds2.yml; do
+      [ -f "$d/$f" ] || continue
+      grep -qE "^[[:space:]]*['\"]?$w['\"]?:" "$d/$f" || continue
+      gen=$(tr -d '\r' < "$d/$f" | sed "s/['\"]//g" | awk -v w="$w" '
+        !on && $0 ~ "^[[:space:]]*" w ":" { on=1; match($0, /[^ ]/); ind=RSTART; next }
+        on && NF && match($0, /[^ ]/) && RSTART <= ind { on=0 }
+        on && /generator[[:space:]]*:/ { sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' | cut -c1-40)
+      out="$out; $f names $w${gen:+ (generator $gen)}"
+    done
+  done
+  [ "$lvl" = aether_veins ] || [ "$lvl" = swallowed_isles ] && out="$out; NOTE: the default world is an old mine world"
+  echo "  world look $a: $out"
+}

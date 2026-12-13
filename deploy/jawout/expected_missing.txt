@@ -1,0 +1,58 @@
+de.aetherion.mining.isle.AmethystMine
+de.aetherion.mining.isle.AmethystMine$Stage
+de.aetherion.mining.isle.AmethystMine$State
+de.aetherion.mining.titan.Heartforge
+de.aetherion.mining.titan.Heartforge$Holder
+de.aetherion.mining.titan.IsleBuilder
+de.aetherion.mining.titan.Jawcamp
+de.aetherion.mining.titan.MineGate
+de.aetherion.mining.titan.TitanCommand
+de.aetherion.mining.titan.TitanGenerator
+de.aetherion.mining.titan.TitanGenerator$1
+de.aetherion.mining.titan.TitanGenerator$2
+de.aetherion.mining.titan.TitanItems
+de.aetherion.mining.titan.TitanItems$Kind
+de.aetherion.mining.titan.TitanListener
+de.aetherion.mining.titan.TitanListener$1
+de.aetherion.mining.titan.TitanRelics
+de.aetherion.mining.titan.TitanRunes
+de.aetherion.mining.titan.TitanRunes$Rune
+de.aetherion.mining.titan.TitanRunes$Slot
+de.aetherion.mining.titan.TitanShape
+de.aetherion.mining.titan.TitanShape$Isle
+de.aetherion.mining.titan.TitanShape$Palette
+de.aetherion.mining.titan.TitanShape$Updraft
+de.aetherion.mining.titan.TitanShape$Zone
+de.aetherion.mining.titan.TitanWorld
+de.aetherion.mining.veins.AmethystPaste
+de.aetherion.mining.veins.MinesHost
+de.aetherion.mining.veins.VeinsChunkGenerator
+de.aetherion.mining.veins.VeinsChunkGenerator$1
+de.aetherion.mining.veins.VeinsChunkGenerator$Band
+de.aetherion.mining.veins.VeinsChunkGenerator$Shaft
+de.aetherion.mining.veins.VeinsChunkGenerator$VeinStyle
+de.aetherion.mining.veins.VeinsChunkGenerator$VeinsBiomes
+de.aetherion.mining.veins.VeinsCommand
+de.aetherion.mining.veins.VeinsDigSnapshot
+de.aetherion.mining.veins.VeinsDigSnapshot$Entry
+de.aetherion.mining.veins.VeinsDigZones
+de.aetherion.mining.veins.VeinsDigZones$1
+de.aetherion.mining.veins.VeinsDigZones$Style
+de.aetherion.mining.veins.VeinsGuard
+de.aetherion.mining.veins.VeinsHub
+de.aetherion.mining.veins.VeinsListener
+de.aetherion.mining.veins.VeinsListener$1
+de.aetherion.mining.veins.VeinsNpcs
+de.aetherion.mining.veins.VeinsWorld
+de.aetherion.mining.veins.VeinsWorld$1
+command amethyst
+command deepmines
+command jawcamp
+command titan
+config amethyst-mine
+config titan
+config veins
+resource skins/cast/jaw_brann.png
+resource skins/cast/jaw_grafter.png
+resource skins/cast/jaw_keeper.png
+resource skins/cast/veins_foreman.png
