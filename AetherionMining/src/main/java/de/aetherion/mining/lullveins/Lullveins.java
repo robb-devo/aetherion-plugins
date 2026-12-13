@@ -907,14 +907,16 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private void arrive(Player player) {
         spend(player, downKey);
         if (!running || world == null) {
-            if (!sendUp(player)) {
-                LullText.say(player, "§dLullveins §7isn't here right now.", "§dLullveins §7ist gerade nicht da.");
-            }
+            whenFree(player, () -> {
+                if (!sendUp(player)) {
+                    LullText.say(player, "§dLullveins §7isn't here right now.", "§dLullveins §7ist gerade nicht da.");
+                }
+            });
             return;
         }
         if (!mayEnter(player, true)) {
             if (dedicated()) {
-                sendUp(player);
+                whenFree(player, () -> sendUp(player));
             }
             return;
         }
@@ -988,6 +990,32 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 NetworkRouter router = router();
                 var transport = router == null ? null : router.transport();
                 if (transport != null && transport.isArriving(player.getUniqueId()) && waited < 300) {
+                    return;
+                }
+                cancel();
+                then.run();
+            }
+        }.runTaskTimer(plugin, 5L, 5L);
+    }
+
+    /**
+     * Runs {@code then} once the character that just came across is no longer held (arriving or settling, ~2 s at
+     * most after the apply; ~10 s cap): a hop asked for while it is held is swallowed by the transport.
+     */
+    private void whenFree(Player player, Runnable then) {
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int waited;
+
+            @Override
+            public void run() {
+                if (!player.isOnline()) {
+                    cancel();
+                    return;
+                }
+                waited += 5;
+                NetworkRouter router = router();
+                var transport = router == null ? null : router.transport();
+                if (transport != null && transport.isHeld(player.getUniqueId()) && waited < 200) {
                     return;
                 }
                 cancel();
@@ -1118,10 +1146,12 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             if (acrossNetwork) {
                 // not by the shaft (an old ledger, a closed switch): back to wherever they were in the main world,
                 // never to the foot of the shaft they have not reached yet
-                NetworkRouter router = router();
-                if (router != null && router.canTravel()) {
-                    router.travel(player, router.serverFor("main"), RouteBook.Kind.NONE, "", "", "lullveins-closed");
-                }
+                whenFree(player, () -> {
+                    NetworkRouter router = router();
+                    if (router != null && router.canTravel()) {
+                        router.travel(player, router.serverFor("main"), RouteBook.Kind.NONE, "", "", "lullveins-closed");
+                    }
+                });
             } else {
                 World main = Bukkit.getWorlds().get(0);
                 player.teleportAsync(main.getSpawnLocation());
