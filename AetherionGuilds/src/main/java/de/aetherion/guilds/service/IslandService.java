@@ -159,16 +159,6 @@ public final class IslandService {
         guild.setIslandBuilt(false);
     }
 
-    public void clearPlots(int fromInclusive, int toExclusive) {
-        if (world == null) {
-            return;
-        }
-        int gap = spacing();
-        for (int plot = Math.max(0, fromInclusive); plot < Math.max(fromInclusive + 1, toExclusive); plot++) {
-            IslandBuilder.clear(world, plot * gap, 0);
-        }
-    }
-
     public boolean isGuildWorld(World check) {
         return check != null && world != null && check.equals(world);
     }

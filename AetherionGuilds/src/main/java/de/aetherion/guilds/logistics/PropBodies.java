@@ -73,10 +73,6 @@ public final class PropBodies {
         };
     }
 
-    public static List<Part> body(StructureType type, int level, String templateId) {
-        return body(type, level, templateId, null);
-    }
-
     /** What a quarry's prop looks like: mines keep the headframe, the other trades get their own yard. */
     public enum Skin {
         MINING,

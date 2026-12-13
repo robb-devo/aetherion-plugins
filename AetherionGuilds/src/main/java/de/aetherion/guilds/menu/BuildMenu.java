@@ -249,17 +249,4 @@ public final class BuildMenu implements MenuKit.Menu {
         }
         placement.pick(player, host, part);
     }
-
-    /**
-     * Legacy "build at your Hub" redirect menu from older jars. Build Tool replaces that flow —
-     * kept so additive jar-surface checks stay green.
-     */
-    @Deprecated
-    @SuppressWarnings("unused")
-    private final class Away implements MenuKit.Menu {
-        @Override
-        public void click(Player player, MenuKit.Holder holder, int slot, ClickType click) {
-            player.closeInventory();
-        }
-    }
 }

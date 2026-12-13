@@ -34,14 +34,6 @@ final class CompactBodies {
     static final float CX = -0.5f;
     static final float CZ = 0.5f;
 
-    /** Centre of the footprint in machine space (x, z). */
-    static float[] centre(String templateId) {
-        if (Props.DOCK_V2.equals(templateId)) {
-            return new float[]{0f, CZ};
-        }
-        return new float[]{CX, CZ};
-    }
-
     static float height(StructureType type, int level) {
         return switch (type) {
             // above the sails' highest sweep and the spires, so the status tag never sits in them
@@ -54,10 +46,6 @@ final class CompactBodies {
             case QUARRY_HOUSING -> QuarryBodies.height(level);
             default -> 3f;
         };
-    }
-
-    static List<PropBodies.Part> body(StructureType type, int level) {
-        return body(type, level, null);
     }
 
     static List<PropBodies.Part> body(StructureType type, int level, de.aetherion.guilds.model.QuarryType quarry) {

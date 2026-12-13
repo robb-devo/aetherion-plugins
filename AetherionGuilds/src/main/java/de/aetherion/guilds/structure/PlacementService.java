@@ -458,11 +458,6 @@ public final class PlacementService {
         this.notHandedYet = notHandedYet == null ? player -> false : notHandedYet;
     }
 
-    /** Did something other than the player's own Q take the tool out of their hand (it is owed back)? */
-    public boolean owed(Player player) {
-        return player != null && !has(player) && player.getPersistentDataContainer().has(outKey, PersistentDataType.STRING);
-    }
-
     /**
      * Every second: whoever is owed their tool and stands on an island they may build on has it in the hand
      * again, holding the part it held (a rejoin, a death, a trip to a friend's island). And a tool session whose
@@ -1202,20 +1197,6 @@ public final class PlacementService {
         if (session != null) {
             picker.accept(player, session.host);
         }
-    }
-
-    public void startStructure(Player player, IslandHost host, StructureType type) {
-        Part part = Part.of(type);
-        if (part == null) {
-            player.sendMessage("§cThat isn't built with the Build Tool.");
-            return;
-        }
-        openTool(player, host, part);
-    }
-
-    /** Splitter / Overflow Gate / Sorter: the tool targets one cell; on a belt it cuts into the line. */
-    public void startPiece(Player player, IslandHost host, StructureType type) {
-        startStructure(player, host, type);
     }
 
     public void startBelts(Player player, IslandHost host) {

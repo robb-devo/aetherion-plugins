@@ -75,18 +75,6 @@ public final class PasteService {
             this.dataFailed = new boolean[template.palette().length];
         }
 
-        public boolean finished() {
-            return finished;
-        }
-
-        public int placed() {
-            return placed;
-        }
-
-        public Template template() {
-            return template;
-        }
-
         public Location center() {
             return new Location(world, ax + 0.5, ay + 1, az + 0.5);
         }

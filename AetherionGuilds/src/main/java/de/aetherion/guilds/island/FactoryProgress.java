@@ -155,11 +155,6 @@ public final class FactoryProgress {
         }
     }
 
-    public boolean reached(IslandHost host, String step) {
-        Map<String, Long> map = milestones.get(host.key());
-        return map != null && map.containsKey(step);
-    }
-
     /** How many islands reached each step, with the median time to get there. */
     public List<String> report() {
         List<String> out = new ArrayList<>();

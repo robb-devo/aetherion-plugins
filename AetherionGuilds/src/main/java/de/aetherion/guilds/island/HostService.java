@@ -52,10 +52,6 @@ public final class HostService {
         return personal;
     }
 
-    public GuildService guildService() {
-        return guilds;
-    }
-
     public IslandService guildIslands() {
         return islands;
     }
@@ -215,20 +211,6 @@ public final class HostService {
         }
         if (host.isGuild()) {
             return rank(player, host) != null;
-        }
-        return host.id().equals(player.getUniqueId());
-    }
-
-    public boolean canBuild(Player player, IslandHost host) {
-        if (isAdminBypass(player)) {
-            return true;
-        }
-        if (host == null || player == null) {
-            return false;
-        }
-        if (host.isGuild()) {
-            GuildRank rank = rank(player, host);
-            return rank != null && rank.canBuild();
         }
         return host.id().equals(player.getUniqueId());
     }

@@ -268,13 +268,6 @@ public final class DockService implements Listener, LogisticsService.Export {
         }
     }
 
-    /** Told after a stage is reached (the tour closes its last step on it). */
-    public void onStage(BiConsumer<Player, Integer> listener) {
-        if (listener != null) {
-            this.stageListener = listener;
-        }
-    }
-
     // ------------------------------------------------------------------------------------------------
     // the stage
     // ------------------------------------------------------------------------------------------------
