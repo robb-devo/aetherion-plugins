@@ -55,9 +55,10 @@ void main() {
     tabFrame = 0.0;
     if (Position.z > 100.0) {
         if (isColor(Color, TAB_FRAME)) {
-            // fill() writes a quad top-left, bottom-left, bottom-right, top-right
+            // GuiGraphics.fill swaps its corners first (x0 >= x1, y0 >= y1), then writes (x0, y0), (x0, y1), (x1, y1),
+            // (x1, y0): bottom-right, top-right, top-left, bottom-left (seen in the UI probe's real client)
             int corner = gl_VertexID % 4;
-            tabUV = vec2(corner >= 2 ? 1.0 : 0.0, (corner == 1 || corner == 2) ? 1.0 : 0.0);
+            tabUV = vec2(corner <= 1 ? 1.0 : 0.0, (corner == 0 || corner == 3) ? 1.0 : 0.0);
             tabFrame = 1.0;
         } else if (isColor(Color, TAB_ROW)) {
             vertexColor = vec4(0.0);
