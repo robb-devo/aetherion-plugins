@@ -9,4 +9,5 @@ For a new version: set `NEWNAME` in `Update.bat` and the names in `LIESMICH.txt`
 Both files keep CRLF line ends (`.gitattributes`); `Update.bat` is plain ASCII on purpose.
 
 Versions: 1.1.0 = connecting screens in our style + key report; 1.2.0 = hot spots (the Journal's bookmarks answer the
-mouse over their whole length and glow under it, on servers that send `lullvane:hotspots`).
+mouse over their whole length and glow under it, on servers that send `lullvane:hotspots`); 1.3.0 = the
+look Robb chose 2026-12-13 (pixel title, Minecraft's pixel font, ink and brass, the L as icon).
