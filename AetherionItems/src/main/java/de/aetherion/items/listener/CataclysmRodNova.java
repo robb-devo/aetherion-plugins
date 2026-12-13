@@ -4,6 +4,7 @@ import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
 import de.aetherion.items.hud.WeaponVfx;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -293,11 +294,11 @@ public final class CataclysmRodNova {
         Quaternionf spinQ = new Quaternionf().rotateY(tick * 0.45f).rotateX(tick * 0.28f);
         if (boltCore != null && boltCore.isValid()) {
             boltCore.teleport(level(boltAt));
-            ease(boltCore, centered(0.4f + 0.08f * (float) Math.sin(tick * 0.6), spinQ), 1);
+            DisplayFx.ease(boltCore, centered(0.4f + 0.08f * (float) Math.sin(tick * 0.6), spinQ), 1);
         }
         if (boltShell != null && boltShell.isValid()) {
             boltShell.teleport(level(boltAt));
-            ease(boltShell, centered(0.75f + 0.12f * (float) Math.sin(tick * 0.5 + 1), spinQ), 1);
+            DisplayFx.ease(boltShell, centered(0.75f + 0.12f * (float) Math.sin(tick * 0.5 + 1), spinQ), 1);
         }
         Vfx.streak(prev, boltAt, SOLAR, 0.28, 4);
         if (tick % 2 == 0) {
@@ -341,7 +342,7 @@ public final class CataclysmRodNova {
 
         /* the air is breathed in: motes run from all round into the focus (the rings were set at the start) */
         if (phaseTick % 3 == 1) {
-            WeaponVfx.converge(focus, WeaponVfx.Piece.MOTE, mix(SOLAR, CRIMSON, f), 3 + phaseTick / 4,
+            WeaponVfx.converge(focus, WeaponVfx.Piece.MOTE, DisplayFx.mix(SOLAR, CRIMSON, f), 3 + phaseTick / 4,
                     5.0 + 4.0 * (1.0 - f), 0.14, 10);
         }
         if (phaseTick == 1 || phaseTick == 6 || phaseTick == 12 || phaseTick == 17) {
@@ -379,7 +380,7 @@ public final class CataclysmRodNova {
         float size = phaseTick < 3 ? 0.32f : 0.06f;
         if (seed != null && seed.isValid()) {
             seed.teleport(level(at));
-            ease(seed, centered(size, new Quaternionf().rotateY(phaseTick * 0.95f).rotateX(0.7f)), 1);
+            DisplayFx.ease(seed, centered(size, new Quaternionf().rotateY(phaseTick * 0.95f).rotateX(0.7f)), 1);
         }
         if (phaseTick == 3) {
             WeaponVfx.seal(focus, tiltNormal(), WeaponVfx.Seal.RING, PHOTON, 4.2, 3.6, 6);
@@ -638,7 +639,7 @@ public final class CataclysmRodNova {
             Quaternionf rot = i == 0
                     ? new Quaternionf().rotateY(age * 0.22f + spin * 0.15f)
                     : new Quaternionf().rotateY(0.785f - age * 0.22f + spin * 0.1f).rotateX(0.615f).rotateZ(0.785f);
-            ease(flash, centered(Math.max(0.001f, size), rot), 2);
+            DisplayFx.ease(flash, centered(Math.max(0.001f, size), rot), 2);
             if (flash.getWorld() != null) {
                 flash.teleport(level(skyFocus));
             }
@@ -658,7 +659,7 @@ public final class CataclysmRodNova {
                 float grow = age >= ticks ? 1.0f : (float) easeOutQuart((age + 1) / (double) ticks);
                 float r = max * grow * mul;
                 if (r < 0.04f) {
-                    ease(shell, tiny(), 2);
+                    DisplayFx.ease(shell, tiny(), 2);
                     continue;
                 }
                 float turn = age * 0.035f * (layer + 1) + spin * 0.02f * (layer + 1);
@@ -666,7 +667,7 @@ public final class CataclysmRodNova {
                         ? new Quaternionf().rotateY(turn).rotateX(0.615f).rotateZ(0.785f)
                         : new Quaternionf().rotateY(-turn + 0.9f).rotateX(-0.4f).rotateZ(-0.5f);
                 shell.teleport(level(skyFocus));
-                ease(shell, centered(Math.max(0.001f, r), rot), 2);
+                DisplayFx.ease(shell, centered(Math.max(0.001f, r), rot), 2);
             }
         }
     }
@@ -700,9 +701,9 @@ public final class CataclysmRodNova {
                 double ang = spin * (ring == 1 ? -1 : 1) + Math.PI * 2 * s / segs;
                 tile.teleport(level(skyFocus));
                 if (mul < 0.03f || radius < 0.15) {
-                    ease(tile, tiny(), 2);
+                    DisplayFx.ease(tile, tiny(), 2);
                 } else {
-                    ease(tile, ringSeg(ang, radius, lift, len, wide, 0.08f), 2);
+                    DisplayFx.ease(tile, ringSeg(ang, radius, lift, len, wide, 0.08f), 2);
                 }
             }
         }
@@ -720,9 +721,9 @@ public final class CataclysmRodNova {
             Vector3f tip = new Vector3f(rayReach.get(i)).mul(reach);
             ray.teleport(level(skyFocus));
             if (mul < 0.04f) {
-                ease(ray, tiny(), 2);
+                DisplayFx.ease(ray, tiny(), 2);
             } else {
-                ease(ray, rod(new Vector3f(), tip, width), 2);
+                DisplayFx.ease(ray, rod(new Vector3f(), tip, width), 2);
             }
         }
     }
@@ -741,9 +742,9 @@ public final class CataclysmRodNova {
             Vector3f tip = new Vector3f(axis).mul(sign * len);
             beam.teleport(level(skyFocus));
             if (mul < 0.04f) {
-                ease(beam, tiny(), 2);
+                DisplayFx.ease(beam, tiny(), 2);
             } else {
-                ease(beam, rod(new Vector3f(), tip, w), 2);
+                DisplayFx.ease(beam, rod(new Vector3f(), tip, w), 2);
             }
         }
     }
@@ -816,7 +817,7 @@ public final class CataclysmRodNova {
                     ThreadLocalRandom.current().nextDouble(-0.04, 0.04),
                     0,
                     ThreadLocalRandom.current().nextDouble(-0.04, 0.04))));
-            ease(floorSeed, centered(size, new Quaternionf().rotateY(phaseTick * 1.1f).rotateX(0.55f)), 1);
+            DisplayFx.ease(floorSeed, centered(size, new Quaternionf().rotateY(phaseTick * 1.1f).rotateX(0.55f)), 1);
         }
         if (phaseTick == 3) {
             WeaponVfx.seal(floor, UP, WeaponVfx.Seal.RING, PHOTON, 2.0, 1.4, 8);
@@ -1034,7 +1035,7 @@ public final class CataclysmRodNova {
                 double r = random.nextDouble(1.0, 4.5);
                 Vfx.mist(floor.clone().add(Math.cos(a) * r, 0.4, Math.sin(a) * r), SMOKE, 1.4, new Vector(0, 1.0, 0), 20);
             }
-            WeaponVfx.drift(floor.clone().add(0, 0.3, 0), WeaponVfx.Piece.EMBER, mix(CRIMSON, VOID, k), 2, 4.5,
+            WeaponVfx.drift(floor.clone().add(0, 0.3, 0), WeaponVfx.Piece.EMBER, DisplayFx.mix(CRIMSON, VOID, k), 2, 4.5,
                     new Vector(0, 0.8, 0), 0.14, 18);
         }
         tickSeismicPillarFade(phaseTick, span);
@@ -1067,13 +1068,13 @@ public final class CataclysmRodNova {
                 double a = tile.baseAngle + spin * 0.6;
                 double reach = SEISMIC_RADIUS * 0.92 * grow;
                 Vector3f tip = new Vector3f((float) (Math.cos(a) * reach), 0.06f, (float) (Math.sin(a) * reach));
-                ease(tile.display, rod(new Vector3f(0, 0.04f, 0), tip, Math.max(0.04f, width * 0.45f)), 2);
+                DisplayFx.ease(tile.display, rod(new Vector3f(0, 0.04f, 0), tip, Math.max(0.04f, width * 0.45f)), 2);
                 continue;
             }
             double radius = SEISMIC_RADIUS * scales[tile.ring] * grow;
             double ang = tile.baseAngle + (tile.ring == 1 ? -spin : spin * (tile.ring == 0 ? 1f : 0.7f));
             float len = (float) (Math.PI * 2 * Math.max(0.4, radius) / Math.max(8, segsFor(tile.ring)) * 1.1);
-            ease(tile.display, ringSeg(ang, radius, 0.02 + tile.ring * 0.03, len,
+            DisplayFx.ease(tile.display, ringSeg(ang, radius, 0.02 + tile.ring * 0.03, len,
                     Math.max(0.06f, width), 0.1f), 2);
         }
     }
@@ -1097,7 +1098,7 @@ public final class CataclysmRodNova {
             }
             beam.teleport(level(floorFocus));
             float width = age < 6 ? w[i] : Math.max(0.05f, w[i] - (age - 6) * 0.06f);
-            ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), width), 2);
+            DisplayFx.ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), width), 2);
         }
     }
 
@@ -1114,7 +1115,7 @@ public final class CataclysmRodNova {
                 continue;
             }
             beam.teleport(level(floorFocus));
-            ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), Math.max(0.04f, 0.5f - age * 0.02f)), 3);
+            DisplayFx.ease(beam, rod(new Vector3f(0, 0, 0), new Vector3f(0, h, 0), Math.max(0.04f, 0.5f - age * 0.02f)), 3);
         }
     }
 
@@ -1202,7 +1203,7 @@ public final class CataclysmRodNova {
             }
             rot.rotateXYZ(spinX, spinY, spinX * 0.4f);
             display.teleport(at);
-            ease(display, centered(size, rot), 1);
+            DisplayFx.ease(display, centered(size, rot), 1);
             if (age % 3 == 0) {
                 Vfx.streak(trailFrom, at, glow, 0.14, 4);
                 trailFrom = at.clone();
@@ -1235,15 +1236,6 @@ public final class CataclysmRodNova {
         double theta = 2 * Math.PI * u;
         double phi = Math.acos(2 * v - 1);
         return new Vector(Math.sin(phi) * Math.cos(theta), Math.cos(phi), Math.sin(phi) * Math.sin(theta));
-    }
-
-    private static Color mix(Color a, Color b, double t) {
-        t = Math.max(0, Math.min(1, t));
-        return Color.fromRGB(
-                (int) (a.getRed() + (b.getRed() - a.getRed()) * t),
-                (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
-                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t)
-        );
     }
 
     private static double easeOutQuart(double x) {
@@ -1293,15 +1285,6 @@ public final class CataclysmRodNova {
         Quaternionf rot = new Quaternionf(yaw).rotateX((float) Math.toRadians(90));
         Vector3f half = new Quaternionf(rot).transform(new Vector3f(length / 2f, thick / 2f, width / 2f));
         return new Transformation(center.sub(half), rot, new Vector3f(length, thick, width), new Quaternionf());
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static BlockDisplay spawn(Location at, BlockData data, Display.Brightness light, Color glow,

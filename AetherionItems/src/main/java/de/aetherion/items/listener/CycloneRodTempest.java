@@ -4,6 +4,7 @@ import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
@@ -280,7 +281,7 @@ public final class CycloneRodTempest {
             band.length = (float) (TAU * r / TILES * (0.5 + 0.14 * p) * grow);
             band.height = (float) ((0.14 + 0.1 * lt + 0.1 * k) * grow);
             display.teleport(base);
-            ease(display, ribbon(a, r, y, wobX(y), wobZ(y), band.length, band.height, 0.03f,
+            DisplayFx.ease(display, ribbon(a, r, y, wobX(y), wobZ(y), band.length, band.height, 0.03f,
                     (float) Math.toRadians(16.0 + 12.0 * lt)), 2);
         }
     }
@@ -308,7 +309,7 @@ public final class CycloneRodTempest {
                     (float) (Math.sin(a) * r + wobZ(chunk.h)));
             chunk.out = new Vector3f((float) Math.cos(a), 0f, (float) Math.sin(a));
             display.teleport(base);
-            ease(display, cube(chunk.at, chunk.tumble, s), 2);
+            DisplayFx.ease(display, cube(chunk.at, chunk.tumble, s), 2);
         }
     }
 
@@ -509,7 +510,7 @@ public final class CycloneRodTempest {
             double lt = band.layer / (double) (LAYERS - 1);
             double r = band.r * 1.8 + 2.5;
             double y = band.y + 1.2 + lt * 1.5;
-            ease(band.display, ribbon(band.angle + 0.6, r, y, 0, 0, band.length * 1.7f, band.height * 0.6f, 0.03f,
+            DisplayFx.ease(band.display, ribbon(band.angle + 0.6, r, y, 0, 0, band.length * 1.7f, band.height * 0.6f, 0.03f,
                     (float) Math.toRadians(30.0)), 5);
         }
         ThreadLocalRandom random = ThreadLocalRandom.current();
@@ -520,7 +521,7 @@ public final class CycloneRodTempest {
             double reach = random.nextDouble(4.5, 7.0);
             chunk.at = new Vector3f(chunk.at).add(new Vector3f(chunk.out).mul((float) reach)).add(0f, 2.0f, 0f);
             chunk.tumble.rotateAxis(2.5f, chunk.axis);
-            ease(chunk.display, cube(chunk.at, chunk.tumble, (float) chunk.size), 5);
+            DisplayFx.ease(chunk.display, cube(chunk.at, chunk.tumble, (float) chunk.size), 5);
         }
     }
 
@@ -542,12 +543,12 @@ public final class CycloneRodTempest {
                 chunk.at = new Vector3f(chunk.at).add(new Vector3f(chunk.out).mul(1.5f));
                 chunk.at.y = 0.1f;
                 chunk.tumble.rotateAxis((float) random.nextDouble(1.5, 3.0), chunk.axis);
-                ease(chunk.display, cube(chunk.at, chunk.tumble, (float) chunk.size), 7);
+                DisplayFx.ease(chunk.display, cube(chunk.at, chunk.tumble, (float) chunk.size), 7);
             }
         }
         if (t == 6) {
             for (Band band : bands) {
-                ease(band.display, ribbon(band.angle + 0.9, band.r * 1.8 + 3.5, band.y + 2.0, 0, 0,
+                DisplayFx.ease(band.display, ribbon(band.angle + 0.9, band.r * 1.8 + 3.5, band.y + 2.0, 0, 0,
                         0.001f, 0.001f, 0.001f, 0f), 6);
             }
             world.playSound(base, Sound.ENTITY_BREEZE_IDLE_GROUND, 0.3f, 0.5f);
@@ -555,7 +556,7 @@ public final class CycloneRodTempest {
         if (t == 12) {
             for (Chunk chunk : debris) {
                 if (chunk.at != null) {
-                    ease(chunk.display, cube(chunk.at, chunk.tumble, 0.001f), 4);
+                    DisplayFx.ease(chunk.display, cube(chunk.at, chunk.tumble, 0.001f), 4);
                     Vfx.chips(base.clone().add(chunk.at.x, 0.2, chunk.at.z), chunk.display.getBlock(), 2, 0.4);
                 }
             }
@@ -680,15 +681,6 @@ public final class CycloneRodTempest {
         } catch (Throwable ignored) {
             return null;
         }
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private void removeBands() {

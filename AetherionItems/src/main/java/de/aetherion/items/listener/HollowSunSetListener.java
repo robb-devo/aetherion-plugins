@@ -11,6 +11,7 @@ import de.aetherion.items.manager.EquippedGear;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.manager.StatProvider;
 import de.aetherion.items.model.ItemCapability;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -793,7 +794,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 t++;
                 Location impact = victim.isValid() ? victim.getLocation() : feet;
                 if (t == 1 && lance != null && lance.isValid()) {
-                    ease(lance, lanceShape(0.22f, 0f, 9.5f), 3);
+                    DisplayFx.ease(lance, lanceShape(0.22f, 0f, 9.5f), 3);
                 }
                 if (t <= 3) {
                     double y = 9.0 * (1.0 - t / 3.0);
@@ -809,7 +810,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                     ring(impact.clone().add(0, 0.1, 0), 1.3, HOT, 18, 1.3f);
                     world.playSound(impact, Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.7f, 1.4f);
                     if (lance != null && lance.isValid()) {
-                        ease(lance, lanceShape(0.001f, 0f, 9.5f), 5);
+                        DisplayFx.ease(lance, lanceShape(0.001f, 0f, 9.5f), 5);
                     }
                 }
                 if (t >= 10) {
@@ -949,7 +950,7 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 if (core != null && core.isValid()) {
                     core.teleport(chest);
                     if (t == 1) {
-                        ease(core, cube(0.7f), 6);
+                        DisplayFx.ease(core, cube(0.7f), 6);
                     }
                 }
                 if (t == 10) {
@@ -1069,9 +1070,9 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 Vector out = outward[i];
                 float height = plateHeight(i);
                 if (reform == 1) {
-                    ease(plate, plate(new Vector3f((float) out.getX(), height + (float) out.getY(), (float) out.getZ())), 4);
+                    DisplayFx.ease(plate, plate(new Vector3f((float) out.getX(), height + (float) out.getY(), (float) out.getZ())), 4);
                 } else if (reform == 5) {
-                    ease(plate, plate(new Vector3f(0f, height, 0f)), 8);
+                    DisplayFx.ease(plate, plate(new Vector3f(0f, height, 0f)), 8);
                 }
                 if (world != null && reform == 6 + i * 2) {
                     world.playSound(feet, Sound.ITEM_ARMOR_EQUIP_NETHERITE, 0.9f, 0.8f + i * 0.2f);
@@ -1279,15 +1280,6 @@ public final class HollowSunSetListener implements Listener, Runnable, StatProvi
                 de.aetherion.core.api.Vfx.puff(center, Particle.DUST, 12, Math.max(radius * 0.35, radius * 0.35), new Particle.DustOptions(color, 1.1f));
             }
         }
-    }
-
-    private static void ease(Display display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
     }
 
     private static void discard(Display display) {

@@ -3,6 +3,7 @@ package de.aetherion.items.listener;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.combat.ScriptedHits;
 import de.aetherion.items.hud.WeaponVfx;
+import de.aetherion.items.util.DisplayFx;
 
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -316,7 +317,7 @@ public final class EchoBladeAfterimage {
             double step = (CUT_TO - CUT_FROM) / CRESCENT;
             float length = (float) (step * reach * 1.08);
             for (int i = 0; i < crescent.size(); i++) {
-                ease(crescent.get(i), cutTile(CUT_FROM + step * (i + 0.5), reach, length * 1.1f, 0.001f), 5);
+                DisplayFx.ease(crescent.get(i), cutTile(CUT_FROM + step * (i + 0.5), reach, length * 1.1f, 0.001f), 5);
             }
         }
         if (t == 1 || t == 3) {
@@ -457,15 +458,6 @@ public final class EchoBladeAfterimage {
     }
 
     private static void easeItem(ItemDisplay display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
-    }
-
-    private static void ease(BlockDisplay display, Transformation transformation, int ticks) {
         if (display == null || !display.isValid()) {
             return;
         }

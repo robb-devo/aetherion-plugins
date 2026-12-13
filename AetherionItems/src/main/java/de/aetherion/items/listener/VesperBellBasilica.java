@@ -4,6 +4,7 @@ import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.items.hud.WeaponVfx;
 import de.aetherion.items.combat.ScriptedHits;
+import de.aetherion.items.util.DisplayFx;
 
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
@@ -370,9 +371,9 @@ public final class VesperBellBasilica {
         boolean clack = false;
         for (Tile tile : tiles) {
             if (t == tile.start) {
-                ease(tile.display, tile.pose(HALF_PI, 0f, 1f), 2);
+                DisplayFx.ease(tile.display, tile.pose(HALF_PI, 0f, 1f), 2);
             } else if (t == tile.start + 2) {
-                ease(tile.display, tile.pose(0f, 0f, 1f), 5);
+                DisplayFx.ease(tile.display, tile.pose(0f, 0f, 1f), 5);
             } else if (t == tile.start + 7) {
                 clack = true;
             }
@@ -412,7 +413,7 @@ public final class VesperBellBasilica {
                 double d = mid - front;
                 swell += (float) (0.32 * Math.exp(-(d * d) / 0.9) * (1.0 - dt / 17.0));
             }
-            ease(tile.display, tile.pose(0f, swell, 1f), 2);
+            DisplayFx.ease(tile.display, tile.pose(0f, swell, 1f), 2);
         }
     }
 
@@ -1021,7 +1022,7 @@ public final class VesperBellBasilica {
             this.display = spawnBlockAt(at, Material.END_ROD.createBlockData(),
                     new Transformation(new Vector3f(-0.7f, 12f, -0.7f), new Quaternionf(), new Vector3f(1.4f, 7f, 1.4f),
                             new Quaternionf()), WARM);
-            ease(display, new Transformation(new Vector3f(-0.7f, 0f, -0.7f), new Quaternionf(),
+            DisplayFx.ease(display, new Transformation(new Vector3f(-0.7f, 0f, -0.7f), new Quaternionf(),
                     new Vector3f(1.4f, 7f, 1.4f), new Quaternionf()), 3);
             world.playSound(at, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 0.9f, 1.6f);
         }
@@ -1035,7 +1036,7 @@ public final class VesperBellBasilica {
                 Vfx.burst(stake.at.clone().add(0, 0.4, 0), WARM, 1.0, 6);
                 WeaponVfx.crack(stake.at.clone().add(0, 0.05, 0), GOLD, 0.8, 30);
                 world.playSound(stake.at, Sound.ITEM_TRIDENT_HIT_GROUND, 0.9f, 1.4f);
-                ease(stake.display, new Transformation(new Vector3f(-0.1f, 0f, -0.1f), new Quaternionf(),
+                DisplayFx.ease(stake.display, new Transformation(new Vector3f(-0.1f, 0f, -0.1f), new Quaternionf(),
                         new Vector3f(0.2f, 7f, 0.2f), new Quaternionf()), 6);
             }
             if (age >= 10) {
@@ -1101,7 +1102,7 @@ public final class VesperBellBasilica {
                 Vector3f apex = new Vector3f(0, H_APEX - 0.4f + lift, 0);
                 Vector3f body = toLocal(enemy.getLocation()).add(0, (float) (enemy.getHeight() * 0.6), 0);
                 Vector3f tip = new Vector3f(apex).lerp(body, g);
-                ease(tie.thread, rod(apex, tip, new Vector3f(1, 0, 0), 0.07f, 0.07f, 0f), 1);
+                DisplayFx.ease(tie.thread, rod(apex, tip, new Vector3f(1, 0, 0), 0.07f, 0.07f, 0f), 1);
             }
             if (t >= T_RAPTURE && t < T_SHATTER) {
                 double yaw = Math.toRadians(turn);
@@ -1328,7 +1329,7 @@ public final class VesperBellBasilica {
             Location to = up.clone().add(piece.drift.x, piece.drift.y, piece.drift.z);
             piece.display.teleport(to);
             Quaternionf q = new Quaternionf().rotateAxis(piece.spinAngle, piece.spinAxis).mul(piece.shardRot);
-            ease(piece.display, centered(piece.shardCenter, q, new Vector3f(piece.shardSize).mul(shrink)), 2);
+            DisplayFx.ease(piece.display, centered(piece.shardCenter, q, new Vector3f(piece.shardSize).mul(shrink)), 2);
         }
         if (t == T_SHATTER + 6) {
             world.playSound(anchor, Sound.BLOCK_AMETHYST_BLOCK_BREAK, 1.0f, 0.8f);
@@ -1372,9 +1373,9 @@ public final class VesperBellBasilica {
             }
             int lt = t - tile.foldAt;
             if (lt == 0) {
-                ease(tile.display, tile.pose(HALF_PI, 0f, 1f), 4);
+                DisplayFx.ease(tile.display, tile.pose(HALF_PI, 0f, 1f), 4);
             } else if (lt == 4) {
-                ease(tile.display, tile.pose(HALF_PI, 0f, 0.001f), 3);
+                DisplayFx.ease(tile.display, tile.pose(HALF_PI, 0f, 0.001f), 3);
                 if (tile.index % 3 == 0) {
                     world.playSound(anchor, Sound.BLOCK_DEEPSLATE_TILES_BREAK, 0.4f, 0.8f);
                 }
@@ -1403,7 +1404,7 @@ public final class VesperBellBasilica {
         }
         if (t == T_ECHO - 3) {
             for (Piece piece : medallion) {
-                ease(piece.display, tinyAt(0, 0.06f, 0), 3);
+                DisplayFx.ease(piece.display, tinyAt(0, 0.06f, 0), 3);
             }
         }
     }
@@ -1673,8 +1674,8 @@ public final class VesperBellBasilica {
         }
 
         void pose(Vector3f center, Quaternionf rot, float w, float h, int ticks) {
-            ease(front, quad(center, rot, w, h, false), ticks);
-            ease(back, quad(center, rot, w, h, true), ticks);
+            DisplayFx.ease(front, quad(center, rot, w, h, false), ticks);
+            DisplayFx.ease(back, quad(center, rot, w, h, true), ticks);
         }
 
         void alpha(int value) {
@@ -1856,21 +1857,12 @@ public final class VesperBellBasilica {
         return out;
     }
 
-    private static void ease(Display display, Transformation transformation, int ticks) {
-        if (display == null || !display.isValid()) {
-            return;
-        }
-        display.setInterpolationDelay(0);
-        display.setInterpolationDuration(ticks);
-        display.setTransformation(transformation);
-    }
-
     private void pose(Piece piece, Transformation transformation, int ticks) {
         if (piece == null) {
             return;
         }
         piece.set(transformation);
-        ease(piece.display, transformation, ticks);
+        DisplayFx.ease(piece.display, transformation, ticks);
     }
 
     private BlockDisplay spawnBlock(BlockData data, Transformation initial, Color glow) {
