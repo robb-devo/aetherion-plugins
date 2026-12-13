@@ -106,7 +106,7 @@ public final class ExileDoors implements Listener {
     );
 
     // rituals ------------------------------------------------------------------------------------------
-    /** The blade's ground point in the middle of the crater (the old block sword stood here, see ExileTidy). */
+    /** The blade's ground point in the middle of the crater (the old block sword stood here). */
     private static final double[] SWORD = {96.5, 99.0, -111.5};
     /** Crater floor under the sword: the Hollow Sun measures its arena from here. */
     private static final double[] HOLLOW_SUN_SPAWN = {96.5, 99.0, -111.5};

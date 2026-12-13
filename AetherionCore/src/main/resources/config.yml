@@ -88,11 +88,11 @@ exile:
   quay:
     world: ""
     origin: ""
-    # west = pasted as authored (ferry points west); east = turned 180° by /exile turnquay (ferry sails east,
-    # away from the main island). Written by placequay / turnquay.
+    # west = pasted as authored (ferry points west); east = turned 180° (ferry sails east, away from the main
+    # island). The one-shot tools that turned and pasted the quay are gone (2026-12 cleanup); set it by hand.
     facing: west
-    # The walk from the Borderlands cliff to the pier head (air-only, undoable). Written by /exile causeway
-    # (stand on the cliff where it should leave); a quay re-paste lays it again from here.
+    # The walk from the Borderlands cliff to the pier head, if one was laid: not empty = the landing line points
+    # the way home along it.
     causeway: ""
 
 # wipe.* is used by /wipe beta and NetworkWipeWatch (Crafty multi-backend).

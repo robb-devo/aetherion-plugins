@@ -146,7 +146,6 @@ public final class ExileHost implements Listener {
             tuneWorld(world);
             arrival.purgeRigs(world);
             world.setSpawnLocation(spawnLocation());
-            de.aetherion.core.exile.ExileGateCut.ensure(plugin, world);
             doors = new de.aetherion.core.exile.ExileDoors(plugin);
             doors.build(world);
             lift = new de.aetherion.core.exile.ExileLift(plugin);
