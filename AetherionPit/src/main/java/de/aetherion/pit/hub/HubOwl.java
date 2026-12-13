@@ -91,10 +91,6 @@ public final class HubOwl implements Listener {
         return foot != null;
     }
 
-    public Location foot() {
-        return foot;
-    }
-
     // ------------------------------------------------------------------ parts
 
     private Quaternionf face() {

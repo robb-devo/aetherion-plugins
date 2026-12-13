@@ -25,28 +25,6 @@ public final class PitLevelService {
         this.data = data;
     }
 
-    public void rewardKill(Player killer) {
-        if (killer == null) {
-            return;
-        }
-        int xp = plugin.getConfig().getInt("levels.kill-xp", 12);
-        int gold = plugin.getConfig().getInt("economy.kill-gold", 8);
-        addXp(killer, xp);
-        addGold(killer, gold);
-        killer.sendMessage("§c+§f" + xp + " EXP §8· §6+" + gold + "g");
-        plugin.xpHud().sync(killer);
-    }
-
-    public void onDeath(Player victim) {
-        if (victim == null) {
-            return;
-        }
-        int loss = plugin.getConfig().getInt("levels.death-xp-loss", 4);
-        PitDataStore.Mutable m = data.mutable(victim.getUniqueId());
-        m.xp = Math.max(0, m.xp - loss);
-        plugin.xpHud().sync(victim);
-    }
-
     public void addGold(Player player, int amount) {
         if (amount == 0) {
             return;
@@ -54,16 +32,6 @@ public final class PitLevelService {
         PitDataStore.Mutable m = data.mutable(player.getUniqueId());
         m.gold = Math.max(0, m.gold + amount);
         plugin.xpHud().sync(player);
-    }
-
-    public boolean spendGold(Player player, int amount) {
-        PitDataStore.Mutable m = data.mutable(player.getUniqueId());
-        if (m.gold < amount) {
-            return false;
-        }
-        m.gold -= amount;
-        plugin.xpHud().sync(player);
-        return true;
     }
 
     public void addXp(Player player, int amount) {

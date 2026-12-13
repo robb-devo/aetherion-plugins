@@ -4,7 +4,6 @@ import de.aetherion.core.api.TextWidth;
 import de.aetherion.pit.hub.fx.HubFx;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 
@@ -421,10 +420,6 @@ public final class HubScrolls implements Listener {
         plaques.put(id, new Plaque(at, at.getYaw(), nameEn, nameDe, hintEn, hintDe));
     }
 
-    public boolean has(String id) {
-        return scrolls.containsKey(id);
-    }
-
     public void text(String id, Text en, Text de) {
         Scroll s = scrolls.get(id);
         if (s == null || (s.en.equals(en) && s.de.equals(de))) {
@@ -594,15 +589,5 @@ public final class HubScrolls implements Listener {
             best = Math.max(best, w);
         }
         return best;
-    }
-
-    /** All scroll ids, for /dev. */
-    public List<String> ids() {
-        return new ArrayList<>(scrolls.keySet());
-    }
-
-    @SuppressWarnings("unused")
-    private static TextColor unused() {
-        return null;
     }
 }

@@ -9,7 +9,6 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
-import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -387,15 +386,5 @@ public final class HubDecor {
     static double num(Map<?, ?> m, String k, double def) {
         Object v = m.get(k);
         return v instanceof Number n ? n.doubleValue() : def;
-    }
-
-    @SuppressWarnings("unused")
-    private static BlockData data(String s) {
-        return Bukkit.createBlockData(s);
-    }
-
-    @SuppressWarnings("unused")
-    private static Material m(String s) {
-        return Material.matchMaterial(s);
     }
 }

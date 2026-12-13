@@ -113,10 +113,6 @@ public final class HubGuide {
         scrolls.removeAll();
     }
 
-    public HubScrolls scrolls() {
-        return scrolls;
-    }
-
     /** The player chose another language: the hub's signs and scrolls show that copy now, not after a rejoin. */
     public void languageChanged(Player player) {
         if (player != null && player.isOnline()) {
@@ -430,12 +426,6 @@ public final class HubGuide {
         return Component.text("[" + label + "]", GREEN, TextDecoration.UNDERLINED)
                 .clickEvent(ClickEvent.openUrl(url))
                 .hoverEvent(HoverEvent.showText(Component.text(url, NamedTextColor.GRAY)));
-    }
-
-    private static Component button(String label, TextColor color, String command, String hover) {
-        return Component.text("[" + label + "]", color, TextDecoration.BOLD)
-                .clickEvent(ClickEvent.runCommand(command))
-                .hoverEvent(HoverEvent.showText(Component.text(hover, NamedTextColor.GRAY)));
     }
 
     private static Component nl() {
