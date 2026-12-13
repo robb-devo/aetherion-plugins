@@ -46,12 +46,12 @@ export const BOSS_DROPS = ['ashen_katana', 'gravwell_cleaver', 'bridged_axe', 's
 export const WIKI_SECTIONS = [
   { id: 'faq', item: 'diamond_booster', image: 'world/harbour-spawn.jpg', position: '50% 55%' },
   { id: 'skills', item: 'mining_pickaxe_5', image: 'world/eldervale.jpg', position: '50% 40%' },
-  { id: 'world', item: 'fishing_rod_5', image: 'world/amethyst-mines.jpg', position: '45% 50%' },
+  { id: 'world', item: 'fishing_rod_5', image: 'world/eldervale.jpg', position: '50% 40%' },
   { id: 'dungeons', item: 'ashen_katana', image: 'world/throne-of-ashes.jpg', position: '50% 60%' },
   { id: 'island', item: 'quest_book', image: 'world/chart.webp', position: '50% 50%' },
   { id: 'bosses', item: 'gravwell_cleaver', image: 'world/throne-of-ashes.jpg', position: '50% 60%' },
   { id: 'pets', item: 'catch_sphere_legendary', image: 'world/eldervale.jpg', position: '50% 40%' },
-  { id: 'gear', item: 'mining_pickaxe_4', image: 'world/amethyst-mines.jpg', position: '45% 50%' },
+  { id: 'gear', item: 'mining_pickaxe_4', image: 'world/eldervale.jpg', position: '50% 40%' },
   { id: 'rules', item: 'aetherion_helmet', image: 'world/exile-hofstadt.jpg', position: '50% 50%' },
   { id: 'lore', item: 'recipe_book', image: 'world/exile-belltower.jpg', position: '50% 30%' },
 ].map((section) => ({ ...section, to: `/wiki/${section.id}` }))

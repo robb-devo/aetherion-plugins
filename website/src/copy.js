@@ -95,11 +95,6 @@ const en = {
         sub: 'Eldervale and the outer isles',
         body: 'Fields, fishing grounds, Forage Isle and the mining island, linked by slime pads that arc you from shore to shore.',
       },
-      amethyst: {
-        title: 'Amethyst Mines',
-        sub: 'The Veins',
-        body: 'Crystal halls deep under the islands. Compacted ores, boosters and the Veins. Mining is its own adventure here.',
-      },
       quests: {
         title: 'Quests and NPCs',
         sub: 'Egon, Ledger, Vex, Lark and more',
@@ -143,12 +138,6 @@ const en = {
         title: 'Eldervale',
         sub: 'The outer isles',
         caption: 'Farming, fishing, foraging and mining isles past the jump pads. The heart of the skill loop.',
-      },
-      amethyst: {
-        step: 'You dig down',
-        title: 'Amethyst Mines',
-        sub: 'The Veins',
-        caption: 'Crystal halls under the islands. The Veins run deeper than anyone has mapped. Bring a good pickaxe.',
       },
       throne: {
         step: 'You descend',
@@ -642,11 +631,6 @@ const de = {
         sub: 'Eldervale und die äußeren Inseln',
         body: 'Felder, Angelgründe, Forage Isle und die Mining-Insel, verbunden durch Slime-Pads, die dich von Ufer zu Ufer tragen.',
       },
-      amethyst: {
-        title: 'Amethyst-Minen',
-        sub: 'The Veins',
-        body: 'Kristallhallen tief unter den Inseln. Verdichtete Erze, Booster und die Veins. Mining ist hier ein eigenes Abenteuer.',
-      },
       quests: {
         title: 'Quests und NPCs',
         sub: 'Egon, Ledger, Vex, Lark und andere',
@@ -690,12 +674,6 @@ const de = {
         title: 'Eldervale',
         sub: 'Die äußeren Inseln',
         caption: 'Farming-, Fishing-, Foraging- und Mining-Inseln hinter den Jump-Pads. Das Herz des Skill-Loops.',
-      },
-      amethyst: {
-        step: 'Du gräbst dich hinab',
-        title: 'Amethyst-Minen',
-        sub: 'The Veins',
-        caption: 'Kristallhallen unter den Inseln. Die Veins reichen tiefer, als je jemand kartiert hat. Nimm eine gute Spitzhacke mit.',
       },
       throne: {
         step: 'Du steigst hinab',

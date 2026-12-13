@@ -209,7 +209,7 @@ const en = {
         item: 'mining_pickaxe_5',
         blocks: [
           'Mining Eldervale is the flagship gathering isle. Hand-mining builds a work song, the Strike Rhythm, that can chain into extra ore. Geodes push out of the rock for you to crack open. Foreman contracts pay for deep shifts and hand-ins, and the Deep Forge turns ore into permanent Forge Marks.',
-          '**Ore Mastery** tracks every ore family from tier I to VII and adds permanent ore Fortune as you climb. Under the isle lie the Amethyst Mines; their Violet Deep opens at Mining 20.',
+          '**Ore Mastery** tracks every ore family from tier I to VII and adds permanent ore Fortune as you climb. At the bottom of the isle, Kalle’s chain shaft leads down into the Lullveins.',
           { note: 'Skills to look for: Rock Whisper, Cave Sense, Depth Gauge.' },
         ],
       },
@@ -307,12 +307,11 @@ const en = {
         ],
       },
       {
-        id: 'amethyst',
-        title: 'Amethyst Mines',
-        image: '/world/amethyst-mines.jpg',
+        id: 'lullveins',
+        title: 'The Lullveins',
         blocks: [
-          'The Veins: a dig world under the islands that resets every day. Geodes grow more common and bigger the deeper you go. Strike them to fill their Resonance, shatter them, and keep what is inside.',
-          'Shardlings skitter through the tunnels. The Violet Deep opens at Mining 20. Bring a good pickaxe, and something to light the way.',
+          'At the bottom of the Mining Isle, Kalle’s chain shaft takes you down into the Lullveins: a hollow world around a beating Heart, far below the islands. The ride ends in the cage over the Kernring, and `/lullveins leave` hauls you back up to the headframe.',
+          'Down there you dig in runs, collect finds, chase the vein of the day and its hunt. Gorm forges the Lull Drill for it. The way down opens once your road on the isle reaches the shaft.',
         ],
       },
       {
@@ -663,7 +662,7 @@ const de = {
         item: 'mining_pickaxe_5',
         blocks: [
           'Mining Eldervale ist die wichtigste Sammel-Insel. Von Hand abbauen baut einen Arbeitstakt auf, den Strike Rhythm, der sich zu Extra-Erz verketten kann. Geoden drücken sich aus dem Stein, du knackst sie selbst auf. Foreman-Aufträge zahlen für tiefe Schichten und Abgaben, und die Deep Forge macht aus Erz dauerhafte Forge Marks.',
-          '**Ore Mastery** zählt jede Erzfamilie von Stufe I bis VII und gibt dauerhaft Erz-Fortune, je höher du kommst. Unter der Insel liegen die Amethyst-Minen; ihr Violet Deep öffnet sich ab Mining 20.',
+          '**Ore Mastery** zählt jede Erzfamilie von Stufe I bis VII und gibt dauerhaft Erz-Fortune, je höher du kommst. Ganz unten auf der Insel führt Kalles Kettenschacht hinab in die Lullveins.',
           { note: 'Skills, nach denen du suchen solltest: Rock Whisper, Cave Sense, Depth Gauge.' },
         ],
       },
@@ -761,12 +760,11 @@ const de = {
         ],
       },
       {
-        id: 'amethyst',
-        title: 'Amethyst-Minen',
-        image: '/world/amethyst-mines.jpg',
+        id: 'lullveins',
+        title: 'Die Lullveins',
         blocks: [
-          'The Veins: eine Grabwelt unter den Inseln, die sich jeden Tag zurücksetzt. Je tiefer du kommst, desto häufiger und größer werden die Geoden. Schlag sie an, bis ihre Resonanz voll ist, zerbrich sie und behalte, was drin ist.',
-          'Shardlings huschen durch die Gänge. Der Violet Deep öffnet sich ab Mining 20. Nimm eine gute Spitzhacke mit, und etwas, das Licht macht.',
+          'Ganz unten auf der Mining-Insel bringt dich Kalles Kettenschacht in die Lullveins: eine hohle Welt um ein schlagendes Herz, tief unter den Inseln. Die Fahrt endet im Korb über dem Kernring, und `/lullveins leave` zieht dich wieder hoch zum Förderturm.',
+          'Dort unten gräbst du in Runs, sammelst Funde und jagst die Ader des Tages und ihre Jagd. Gorm schmiedet dir dafür den Lull Drill. Der Weg nach unten öffnet sich, sobald dein Weg auf der Insel den Schacht erreicht.',
         ],
       },
       {
