@@ -159,8 +159,8 @@ Examples (pattern everywhere):
 - **Seraphine `MusicBox`**: note-block theme array drives fight rhythm + post-fight loot music box (`SeraphineMusicBox`).
 - **Helios Requiem**: note-block pad / heartbeat-style scoring in code.
 - **Custom Helios sounds** were planned as a `helios` sound namespace (the unused scaffold
-  `BossEngine/resourcepack-helios/` was removed in the 2026-12 cleanup; it is in git history). The served pack
-  has no `helios` namespace; `plugins/BossEngine/helios.yml` `sounds.overrides` stays `{}`.
+  `BossEngine/resourcepack-helios/` was removed in the 2026-12 cleanup; it is in git history). The repo pack has no
+  `helios` namespace, and BossEngine's default `helios.yml` maps no sound to it (`sounds.overrides: {}`).
 
 Planned events: `heartbeat`, `star_hum`, `seismic_whine`, `seismic_boom`, `lance_charge`, `portal_open`, `supernova`, `requiem_pad`.
 

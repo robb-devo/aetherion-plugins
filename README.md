@@ -56,7 +56,7 @@ backend mmo-m):
 | **mmo-d** | Dungeons ONLY (dungeon hub + instances). |
 | **mmo-c** | Exile (`aetherion_exile`) — story / ferry. Gameplay stack minus Dungeons. |
 | **mmo-i** | Private + guild islands ONLY (AetherionGuilds runs here, nowhere else). |
-| **mmo-m** | Titan mine test server (`jawcamp`); not open to players. |
+| **mmo-m** | Titan mine test server (`jawcamp`). |
 
 Players move between them with their whole character (transfer v6: AetherionDungeons on mmo-r / mmo-d, Core's
 `CharacterHost` on mmo-c / mmo-i) and the command they typed finishes on arrival (`/island` on mmo-r lands on your

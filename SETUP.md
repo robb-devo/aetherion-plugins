@@ -14,6 +14,7 @@ Paper orders plugins by their `depend` / `softdepend` lists, not by file name.
 
 | Plugin | Soft-deps |
 |--------|-----------|
+| AetherionCore | ProtocolLib |
 | AetherionItems | PlaceholderAPI, LuckPerms, WorldGuard, Hub, BossEngine, Quests, Dungeons, Guilds, AetherMobs, DiscordSRV |
 | AetherionQuests | PlaceholderAPI, FancyNpcs, BossEngine, Hub, AetherMobs (hard: Items) |
 | AetherMobs | PlaceholderAPI, Quests (hard: Items) |

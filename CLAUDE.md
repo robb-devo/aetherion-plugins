@@ -16,5 +16,5 @@ Rules that keep breaking things when ignored:
   served zip. Nothing else: the proxy (AetherionProxy) re-reads the hash every minute and sends it; backends
   advertise no pack, keep their `resource-pack=` empty.
 - Read `docs/PROJECT_STATE.md` before rescanning the repo or the servers; update it when state changes.
-- Agent prompts are history, not specs. The old ones (`docs/prompts/`) were removed in the 2026-12 cleanup; git
-  history keeps them.
+- Agent prompts are history, not specs. The old ones in `docs/prompts/` were removed in the 2026-12 cleanup (git
+  history keeps them); only `docs/prompts/texturepack_briefing/` stays, the October live-pack snapshot handoffs use.
