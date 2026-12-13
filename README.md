@@ -7,7 +7,7 @@ Paper plugin suite for the Aetherion MMO — **full Java source** for every live
 **Repo (public):** https://github.com/robb-devo/aetherion-plugins  
 Paste that link into another chat when you need plugin context; `main` is the current tree.
 
-**Start here:** [CLAUDE.md](CLAUDE.md) → [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md) (live builds, content, where code lives, open work) and [docs/CODE_AUDIT_2026-11-10.md](docs/CODE_AUDIT_2026-11-10.md) (code health, cleanup plan).
+**Start here:** [CLAUDE.md](CLAUDE.md) → [docs/PROJECT_STATE.md](docs/PROJECT_STATE.md) (live builds, content, where code lives, open work) and [docs/CODE_AUDIT_2026-12-12.md](docs/CODE_AUDIT_2026-12-12.md) (code health, cleanup state, open decisions).
 
 ## Modules (source roots)
 
