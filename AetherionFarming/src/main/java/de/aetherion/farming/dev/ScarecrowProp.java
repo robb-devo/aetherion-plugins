@@ -9,8 +9,6 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
@@ -26,10 +24,6 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
-import org.bukkit.util.Transformation;
-import org.bukkit.util.Vector;
-import org.joml.AxisAngle4f;
-import org.joml.Vector3f;
 
 import java.io.File;
 import java.io.IOException;
@@ -152,7 +146,7 @@ public final class ScarecrowProp implements Listener {
             return;
         }
         Location origin = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation();
-        BlockFace front = look(player).getOppositeFace();
+        BlockFace front = PropPieces.look(player).getOppositeFace();
         build(origin, front);
         anchors.add(center(origin));
         save();
@@ -180,16 +174,16 @@ public final class ScarecrowProp implements Listener {
         if (world == null) {
             return;
         }
-        float yaw = yawOf(front);
+        float yaw = PropPieces.yawOf(front);
 
         // Post, straw body, coat, arms, pumpkin head.
-        cube(world, piece(origin, front, 0, 0.55, 0), yaw, Material.OAK_FENCE, 0.16f, 1.1f, 0.16f);
-        cube(world, piece(origin, front, 0, 1.25, 0), yaw, Material.HAY_BLOCK, 0.55f, 0.7f, 0.42f);
-        cube(world, piece(origin, front, 0, 1.05, 0.22), yaw, Material.BROWN_WOOL, 0.6f, 0.45f, 0.1f);
-        cube(world, piece(origin, front, 0, 1.55, 0), yaw, Material.STRIPPED_OAK_LOG, 1.5f, 0.13f, 0.13f);
-        cube(world, piece(origin, front, 0.78, 1.42, 0), yaw, Material.WHEAT, 0.18f, 0.3f, 0.18f);
-        cube(world, piece(origin, front, -0.78, 1.42, 0), yaw, Material.WHEAT, 0.18f, 0.3f, 0.18f);
-        cube(world, piece(origin, front, 0, 1.85, 0), yaw, Material.CARVED_PUMPKIN, 0.5f, 0.5f, 0.5f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0, 0.55, 0), yaw, Material.OAK_FENCE, 0.16f, 1.1f, 0.16f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0, 1.25, 0), yaw, Material.HAY_BLOCK, 0.55f, 0.7f, 0.42f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0, 1.05, 0.22), yaw, Material.BROWN_WOOL, 0.6f, 0.45f, 0.1f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0, 1.55, 0), yaw, Material.STRIPPED_OAK_LOG, 1.5f, 0.13f, 0.13f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0.78, 1.42, 0), yaw, Material.WHEAT, 0.18f, 0.3f, 0.18f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, -0.78, 1.42, 0), yaw, Material.WHEAT, 0.18f, 0.3f, 0.18f);
+        PropPieces.cube(partKey, world, PropPieces.piece(origin, front, 0, 1.85, 0), yaw, Material.CARVED_PUMPKIN, 0.5f, 0.5f, 0.5f);
 
         Location hitAt = origin.clone().add(0.5, 0, 0.5);
         world.spawn(hitAt, Interaction.class, spawned -> {
@@ -200,7 +194,7 @@ public final class ScarecrowProp implements Listener {
             spawned.setInvulnerable(true);
             spawned.setGravity(false);
             spawned.setCustomNameVisible(false);
-            tag(spawned);
+            PropPieces.tag(partKey, spawned);
         });
     }
 
@@ -293,75 +287,5 @@ public final class ScarecrowProp implements Listener {
 
     private static Location center(Location origin) {
         return origin.clone().add(0.5, 0, 0.5);
-    }
-
-    private void cube(
-            World world,
-            Location at,
-            float yaw,
-            Material material,
-            float width,
-            float height,
-            float depth
-    ) {
-        world.spawn(at, BlockDisplay.class, spawned -> {
-            spawned.setBlock(material.createBlockData());
-            spawned.setBrightness(new Display.Brightness(15, 15));
-            spawned.setShadowRadius(0f);
-            spawned.setPersistent(true);
-            spawned.setGravity(false);
-            spawned.setInvulnerable(true);
-            spawned.setTransformation(new Transformation(
-                    new Vector3f(-width / 2f, -height / 2f, -depth / 2f),
-                    new AxisAngle4f(0f, 0f, 1f, 0f),
-                    new Vector3f(width, height, depth),
-                    new AxisAngle4f(0f, 0f, 1f, 0f)
-            ));
-            spawned.setRotation(yaw, 0f);
-            tag(spawned);
-        });
-    }
-
-    private void tag(Entity entity) {
-        entity.getPersistentDataContainer().set(partKey, PersistentDataType.BYTE, (byte) 1);
-    }
-
-    private static Location piece(Location origin, BlockFace front, double right, double y, double alongFront) {
-        Vector f = front.getDirection().normalize();
-        Vector r = rightOf(front).getDirection().normalize();
-        return origin.clone().add(0.5, y, 0.5).add(r.multiply(right)).add(f.multiply(alongFront));
-    }
-
-    private static BlockFace look(Player player) {
-        float yaw = player.getLocation().getYaw();
-        float rot = (yaw % 360 + 360) % 360;
-        if (rot >= 315 || rot < 45) {
-            return BlockFace.SOUTH;
-        }
-        if (rot < 135) {
-            return BlockFace.WEST;
-        }
-        if (rot < 225) {
-            return BlockFace.NORTH;
-        }
-        return BlockFace.EAST;
-    }
-
-    private static BlockFace rightOf(BlockFace front) {
-        return switch (front) {
-            case NORTH -> BlockFace.EAST;
-            case EAST -> BlockFace.SOUTH;
-            case SOUTH -> BlockFace.WEST;
-            default -> BlockFace.NORTH;
-        };
-    }
-
-    private static float yawOf(BlockFace face) {
-        return switch (face) {
-            case NORTH -> 180f;
-            case EAST -> -90f;
-            case WEST -> 90f;
-            default -> 0f;
-        };
     }
 }
