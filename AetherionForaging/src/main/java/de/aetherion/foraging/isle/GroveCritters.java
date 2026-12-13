@@ -13,7 +13,6 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
@@ -488,9 +487,5 @@ public final class GroveCritters implements Listener {
 
     void forget(UUID player) {
         nextAmbient.remove(player);
-    }
-
-    static boolean isOurs(Entity entity) {
-        return entity.getScoreboardTags().contains(TAG);
     }
 }

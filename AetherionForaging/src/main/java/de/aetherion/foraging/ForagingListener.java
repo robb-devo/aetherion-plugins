@@ -116,88 +116,6 @@ public class ForagingListener implements Listener {
         return hud;
     }
 
-    /** Nearest living stump (bottom log) for the Forager tutorial demo. */
-    Block findDemoTrunk(Location near, int radius) {
-        if (near == null || near.getWorld() == null) {
-            return null;
-        }
-        World world = near.getWorld();
-        Block best = null;
-        double bestDist = Double.MAX_VALUE;
-        int r = Math.max(2, radius);
-        int baseX = near.getBlockX();
-        int baseY = near.getBlockY();
-        int baseZ = near.getBlockZ();
-        for (int x = baseX - r; x <= baseX + r; x++) {
-            for (int y = baseY - 1; y <= baseY + 8; y++) {
-                for (int z = baseZ - r; z <= baseZ + r; z++) {
-                    Block block = world.getBlockAt(x, y, z);
-                    if (!isLog(block.getType())) {
-                        continue;
-                    }
-                    // Prefer real stump row: not a log underneath.
-                    if (isLog(block.getRelative(0, -1, 0).getType())) {
-                        continue;
-                    }
-                    if (!hasConnectedCanopy(block)) {
-                        continue;
-                    }
-                    double dist = block.getLocation().distanceSquared(near);
-                    if (dist < bestDist) {
-                        bestDist = dist;
-                        best = block;
-                    }
-                }
-            }
-        }
-        return best;
-    }
-
-    ForagingListener.TreeJob createJobPublic(Block start, Player player, Block skipMark) {
-        return createJob(start, player, skipMark);
-    }
-
-    void collapsePublic(TreeJob job) {
-        collapse(job);
-    }
-
-    /** Tutorial fall towards {@code dir} — the same animation a player's own fell gets. */
-    void fallPublic(TreeJob job, Vector dir) {
-        fall(job, dir, 90.0d, null);
-    }
-
-    /** A clear direction for the demo tree to fall (the gold mark the Forager shows). */
-    Vector demoDirection(TreeJob job, Location away) {
-        Location base = job.baseLocation();
-        if (base == null) {
-            return new Vector(1, 0, 0);
-        }
-        Vector avoid = away == null ? null : away.toVector().subtract(base.toVector()).setY(0);
-        if (avoid != null && avoid.lengthSquared() > 0.01d) {
-            avoid.normalize();
-        } else {
-            avoid = null;
-        }
-        return FellLane.markDirection(fellBase(job), job.reach(), job.blockKeys(), avoid);
-    }
-
-    /** The player is in a chop of their own (choosing where their tree falls). */
-    boolean chopping(Player player) {
-        return player != null && pulses.containsKey(player.getUniqueId());
-    }
-
-    /** Tutorial fall: no loot, no quest credit; suppress viewer dig/swing. */
-    void markDemo(TreeJob job, Player viewer) {
-        if (job == null) {
-            return;
-        }
-        job.noLoot = true;
-        job.breaker = null;
-        if (viewer != null) {
-            job.suppressSwing = viewer.getUniqueId();
-        }
-    }
-
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onBlockDamage(BlockDamageEvent event) {
         Player player = event.getPlayer();
@@ -920,7 +838,7 @@ public class ForagingListener implements Listener {
     }
 
     /**
-     * Perfect-cone size in steps (see {@link ForagingStrike#tolerance}): {@link #fellZoneFor} plus Foraging
+     * Perfect-cone size in steps: {@link #fellZoneFor} plus Foraging
      * Eldervale's marks, skills, mastery and Frostlit (isle only). A Titan's second cut is one step tighter.
      */
     private int zoneFor(Player player, int streak, Material wood, Location at, boolean titanCut) {
@@ -1976,43 +1894,6 @@ public class ForagingListener implements Listener {
                 || name.contains("JUNGLE") || name.contains("ACACIA") || name.contains("DARK_OAK")
                 || name.contains("MANGROVE") || name.contains("CHERRY") || name.contains("BAMBOO")
                 || name.contains("CRIMSON") || name.contains("WARPED") || name.contains("PALE");
-    }
-
-    private static boolean canopyMatches(String logFamily, Material canopy) {
-        if (logFamily == null || canopy == null) {
-            return false;
-        }
-        if (isLeaf(canopy)) {
-            String leafFamily = family(canopy);
-            if (logFamily.equals(leafFamily)) {
-                return true;
-            }
-            // Azalea grows on oak trunks.
-            return logFamily.equals("OAK")
-                    && (leafFamily.equals("AZALEA") || leafFamily.equals("FLOWERING_AZALEA"));
-        }
-        if (canopy == Material.SHROOMLIGHT) {
-            return logFamily.equals("CRIMSON") || logFamily.equals("WARPED");
-        }
-        if (canopy == Material.NETHER_WART_BLOCK) {
-            return logFamily.equals("CRIMSON");
-        }
-        if (canopy == Material.WARPED_WART_BLOCK) {
-            return logFamily.equals("WARPED");
-        }
-        return false;
-    }
-
-    private static String family(Material material) {
-        return material.name()
-                .replace("STRIPPED_", "")
-                .replace("FLOWERING_", "")
-                .replace("_LOG", "")
-                .replace("_WOOD", "")
-                .replace("_LEAVES", "")
-                .replace("_STEM", "")
-                .replace("_HYPHAE", "")
-                .replace("_WART_BLOCK", "");
     }
 
     /** Wood/hyphae (all-side bark) collapse to the matching log/stem so inv stays one stack. */

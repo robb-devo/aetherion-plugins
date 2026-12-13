@@ -303,10 +303,6 @@ public final class CrownFinds implements Runnable {
         drops.clear();
     }
 
-    static boolean isOurs(org.bukkit.entity.Entity entity) {
-        return entity.getScoreboardTags().contains(TAG);
-    }
-
     private static double groundBelow(World world, int x, int z, int fromY, int toY) {
         for (int y = fromY; y >= toY; y--) {
             Block block = world.getBlockAt(x, y, z);

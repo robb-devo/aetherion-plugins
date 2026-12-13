@@ -16,7 +16,6 @@ import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 import org.bukkit.block.data.Orientable;
 import org.bukkit.entity.BlockDisplay;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -109,10 +108,6 @@ public final class GroveEvents implements Listener {
     }
 
     // ------------------------------------------------------------------ queries used by the loops
-
-    public Kind active() {
-        return active;
-    }
 
     public Grove hotspot() {
         return active == Kind.GOLDEN_SAP ? hotspot : null;
@@ -494,10 +489,6 @@ public final class GroveEvents implements Listener {
         }
         logs.clear();
         logByPart.clear();
-    }
-
-    static boolean isOurs(Entity entity) {
-        return entity.getScoreboardTags().contains(LOG_TAG);
     }
 
     /** A standable spot {@code min}–{@code max} blocks from {@code near}, or null. */

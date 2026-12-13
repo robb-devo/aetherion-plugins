@@ -128,9 +128,4 @@ public final class GroveMap {
         }
         return Grove.byCode(cells[(cy * nz + cz) * nx + cx]);
     }
-
-    /** Is the grid live (loaded and aligned with the current paste)? */
-    public boolean usable() {
-        return usable;
-    }
 }

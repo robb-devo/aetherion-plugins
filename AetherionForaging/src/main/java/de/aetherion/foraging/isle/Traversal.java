@@ -273,12 +273,6 @@ public final class Traversal implements Listener {
         }
     }
 
-    /** Teleport target used by DEV / rescue when nothing is recorded. */
-    public Location lastSafe(Player player) {
-        Location at = safe.get(player.getUniqueId());
-        return at == null ? null : at.clone();
-    }
-
     public int riding() {
         return rides.size();
     }
