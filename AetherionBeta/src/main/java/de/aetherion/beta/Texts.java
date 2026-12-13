@@ -55,12 +55,6 @@ public final class Texts {
         return t(lang, "§7You already carry your journal.", "§7Du hast dein Journal schon dabei.");
     }
 
-    public static String openHint(BetaLang lang) {
-        return t(lang,
-                "§7Right-click the journal or use §f/checklist§7.",
-                "§7Rechtsklick aufs Journal oder §f/checklist§7.");
-    }
-
     /* ------------------------------------------------------------------ titles */
 
     public static String langTitle() {

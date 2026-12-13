@@ -210,12 +210,4 @@ public final class BetaPlayerData {
     public void clearDirty() {
         dirty = false;
     }
-
-    public void markDirty() {
-        dirty = true;
-    }
-
-    public EnumSet<Milestone> doneSnapshot() {
-        return EnumSet.copyOf(done);
-    }
 }
