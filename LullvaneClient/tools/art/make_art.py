@@ -1,5 +1,7 @@
 """Draws the Lullvane client's art from fonts only (no AI artwork, so the mod can ship on Modrinth):
-the LULLVANE wordmark, the mod icon, and the small UI sprites.
+the small UI sprites. The LULLVANE wordmark and the mod icon are the network's hand-set pixel mark since 2026-12-13
+(AetherionItems/tools/gen_brand.py: wordmark direction a at one texel per pixel, the vane icon b at 4x); this copies
+them when that tool is there and keeps the committed files otherwise.
 
     python3 make_art.py <out-dir>      (out-dir = src/main/resources/assets/lullvane/textures/gui)
 
@@ -256,7 +258,7 @@ def sprites(out):
             dx, dy = (x - W / 2) / (W / 2), (y - H / 2) / (H / 2)
             r = (dx * dx * 0.9 + dy * dy * 1.1) ** 0.5
             px[x, y] = int(max(0, min(255, (r - 0.55) / 0.6 * 255)))
-    vig = Image.new("RGBA", (W, H), (6, 8, 24, 0))
+    vig = Image.new("RGBA", (W, H), (11, 8, 6, 0))  # the ink of the brand (gen_carrier OUT)
     vig.putalpha(v.filter(ImageFilter.GaussianBlur(8)))
     vig.save(os.path.join(out, "vignette.png"), optimize=True)
 
@@ -264,8 +266,16 @@ def sprites(out):
 if __name__ == "__main__":
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
-    print("wordmark", wordmark(out))
-    icon(os.path.join(os.path.dirname(os.path.dirname(out)), "icon.png"))
+    brand = os.path.normpath(os.path.join(HERE, "..", "..", "..", "AetherionItems", "tools"))
+    if os.path.isfile(os.path.join(brand, "gen_brand.py")):
+        sys.path.insert(0, brand)
+        import gen_brand
+        gen_brand.wordmark("a").save(os.path.join(out, "wordmark.png"), optimize=True)
+        gen_brand.up(gen_brand.icon(), 4).save(
+            os.path.join(os.path.dirname(os.path.dirname(out)), "icon.png"), optimize=True)
+        print("wordmark + icon from gen_brand.py")
+    else:
+        print("gen_brand.py not here: wordmark.png and icon.png stay as committed")
     sprites(out)
     print("icons", icons(out))
     round_mask(out)

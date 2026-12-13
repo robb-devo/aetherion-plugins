@@ -40,7 +40,12 @@ public final class LvTex {
 
     /** A PNG or JPEG from the jar as an RGBA image. Safe on any thread. */
     public static NativeImage readImage(String path) throws IOException {
-        byte[] bytes = resourceBytes(path);
+        return decode(resourceBytes(path), path);
+    }
+
+    /** A PNG or JPEG file's bytes as an RGBA image; {@code name} only names it in errors. Safe on any thread. */
+    public static NativeImage decode(byte[] bytes, String name) throws IOException {
+        String path = name;
         ByteBuffer buf = MemoryUtil.memAlloc(bytes.length);
         try {
             buf.put(bytes).flip();

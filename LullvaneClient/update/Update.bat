@@ -1,12 +1,12 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-title Lullvane Mod Update 1.2.0
-set "NEWNAME=lullvane-client-1.2.0.jar"
+title Lullvane Mod Update 1.3.1
+set "NEWNAME=lullvane-client-1.3.1.jar"
 set "NEW=%~dp0%NEWNAME%"
 set /a DONE=0
 set /a LOCKED=0
 echo.
-echo  Lullvane Mod Update 1.2.0
+echo  Lullvane Mod Update 1.3.1
 echo  -------------------------
 echo.
 if exist "%NEW%" goto search

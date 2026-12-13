@@ -123,8 +123,9 @@ public class LvSettingsScreen extends LvScreen {
         LvProfile rec = LvProfile.recommended();
         for (LvProfile p : LvProfile.values()) {
             String detail = String.join(" · ", p.specs());
-            float rh = Math.round(LvChoiceRow.heightFor(p.description(), detail, w));
-            addScrolled(new LvChoiceRow(p.displayName(), p.description(), p == rec ? L.t("profile.recommended") : null,
+            String note = p == rec ? L.t("profile.recommended") : null;
+            float rh = Math.round(LvChoiceRow.heightFor(p.description(), detail, note, w));
+            addScrolled(new LvChoiceRow(p.displayName(), p.description(), note,
                 p::isActive, () -> applyProfile(p)).detail(detail).bounds(x, y, w, rh));
             y += rh;
         }

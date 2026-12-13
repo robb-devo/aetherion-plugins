@@ -35,20 +35,40 @@ public class LvChoiceRow extends LvWidget {
         return this;
     }
 
-    public static float heightFor(String desc, String detail, float w) {
-        float extra = 0f;
-        if (detail != null && !detail.isEmpty()) {
-            int dpx = LvUi.fs(14);
-            extra = LvText.wrap(LvText.Face.REGULAR, dpx, detail, w - 200f * LvUi.unit()).size() * LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.96f;
-        }
-        return heightFor(desc, w) + extra;
+    /**
+     * The row height for these texts: the name, the wrapped description and detail with the same room as {@link #draw}
+     * gives them (beside the marker and the note), and the same air above and below.
+     */
+    public static float heightFor(String desc, String detail, String note, float w) {
+        return block(desc, detail, textW(w, note)) + 2f * PAD * LvUi.unit();
     }
 
     public static float heightFor(String desc, float w) {
+        return heightFor(desc, null, null, w);
+    }
+
+    private static final float PAD = 16f;
+
+    /** Room for the name, description and detail: right of the marker, left of the note. */
+    private static float textW(float w, String note) {
         float u = LvUi.unit();
-        int dpx = LvUi.fs(15);
-        int lines = desc == null ? 0 : LvText.wrap(LvText.Face.REGULAR, dpx, desc, w - 200f * u).size();
-        return 22f * u + LvText.lineHeight(LvText.Face.BOLD, LvUi.fs(19)) + lines * LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.94f + 14f * u;
+        float mr = Math.round(8f * u);
+        float noteW = note == null ? 0f : LvText.width(LvText.Face.BOLD, LvUi.fs(15), note) + 20f * u;
+        return w - (20f * u + 2f * mr + 18f * u) - 20f * u - noteW;
+    }
+
+    /** Height of the text block: name, description lines, detail lines, each a whole line (no squeezed pixel rows). */
+    private static float block(String desc, String detail, float textW) {
+        float h = LvText.lineHeight(LvText.Face.BOLD, LvUi.fs(19));
+        if (desc != null && !desc.isEmpty()) {
+            int dpx = LvUi.fs(15);
+            h += LvText.wrap(LvText.Face.REGULAR, dpx, desc, textW).size() * LvText.lineHeight(LvText.Face.REGULAR, dpx);
+        }
+        if (detail != null && !detail.isEmpty()) {
+            int xpx = LvUi.fs(14);
+            h += LvText.wrap(LvText.Face.REGULAR, xpx, detail, textW).size() * LvText.lineHeight(LvText.Face.REGULAR, xpx);
+        }
+        return h;
     }
 
     @Override
@@ -93,29 +113,27 @@ public class LvChoiceRow extends LvWidget {
             LvDraw.rect(g, mx0 - in, my0 - in, mx0 + in, my0 + in, a(LvDraw.alpha(LvUi.GOLD, sel)));
         }
         float tx = mx0 + mr + 18f * u;
-        int npx = LvUi.fs(15);
-        float noteW = note == null ? 0f : LvText.width(LvText.Face.BOLD, npx, note) + 20f * u;
-        float textW = x + w - 20f * u - noteW - tx;
+        float textW = textW(w, note);
         int tpx = LvUi.fs(19);
         int dpx = LvUi.fs(15);
-        float cy = y + 11f * u;
+        float cy = Math.round(y + (h - block(desc, detail, textW)) / 2f);
         LvText.draw(g, LvText.Face.BOLD, tpx, LvText.fit(LvText.Face.BOLD, tpx, title, textW), tx, cy, a(LvDraw.lerp(LvUi.TEXT, 0xFFFFFFFF, sel)));
         cy += LvText.lineHeight(LvText.Face.BOLD, tpx);
-        if (desc != null) {
-            List<String> lines = LvText.wrap(LvText.Face.REGULAR, dpx, desc, textW);
-            for (String line : lines) {
+        if (desc != null && !desc.isEmpty()) {
+            for (String line : LvText.wrap(LvText.Face.REGULAR, dpx, desc, textW)) {
                 LvText.draw(g, LvText.Face.REGULAR, dpx, line, tx, cy, a(LvUi.TEXT_DIM));
-                cy += LvText.lineHeight(LvText.Face.REGULAR, dpx) * 0.94f;
+                cy += LvText.lineHeight(LvText.Face.REGULAR, dpx);
             }
         }
         if (detail != null && !detail.isEmpty()) {
             int xpx = LvUi.fs(14);
             for (String line : LvText.wrap(LvText.Face.REGULAR, xpx, detail, textW)) {
                 LvText.draw(g, LvText.Face.REGULAR, xpx, line, tx, cy, a(LvUi.TEXT_FAINT, 1f));
-                cy += LvText.lineHeight(LvText.Face.REGULAR, xpx) * 0.96f;
+                cy += LvText.lineHeight(LvText.Face.REGULAR, xpx);
             }
         }
         if (note != null) {
+            int npx = LvUi.fs(15);
             float capTop = y + (h - LvText.capHeight(LvText.Face.BOLD, npx)) / 2f;
             LvText.drawRight(g, LvText.Face.BOLD, npx, note, x + w - 20f * u,
                 capTop - (LvText.ascent(LvText.Face.BOLD, npx) - LvText.capHeight(LvText.Face.BOLD, npx)), a(LvUi.TEXT_FAINT, 1f));

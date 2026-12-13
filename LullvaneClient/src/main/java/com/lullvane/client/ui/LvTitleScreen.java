@@ -246,7 +246,7 @@ public class LvTitleScreen extends LvScreen {
 
         if (!wordmarkHandedOver()) {
             float wa = intro ? LvUi.easeOut(LvUi.clamp(time / 0.6f, 0f, 1f)) : 1f;
-            LvDraw.wordmark(g, l.wmX, l.wmY, l.wmW, wa);
+            LvDraw.wordmark(g, l.wmX, l.wmY, l.wmW, wa, false);
         }
         // one hairline between the name and the menu
         float ra = intro ? LvUi.easeOut(LvUi.clamp((time - 0.2f) / 0.6f, 0f, 1f)) : 1f;

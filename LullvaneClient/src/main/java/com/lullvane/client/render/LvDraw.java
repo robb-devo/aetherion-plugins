@@ -174,6 +174,14 @@ public final class LvDraw {
         if ((c >>> 24) == 0 || w <= 0 || h <= 0) {
             return;
         }
+        if (r < 0.5f) {
+            // square, as every plate is since the radius went to 0: four crisp edges, no arcs
+            rect(g, x, y, x + w, y + t, c);
+            rect(g, x, y + h - t, x + w, y + h, c);
+            rect(g, x, y + t, x + t, y + h - t, c);
+            rect(g, x + w - t, y + t, x + w, y + h - t, c);
+            return;
+        }
         r = Math.max(t, Math.min(r, Math.min(w, h) / 2f));
         rect(g, x + r, y, x + w - r, y + t, c);
         rect(g, x + r, y + h - t, x + w - r, y + h, c);
@@ -270,8 +278,8 @@ public final class LvDraw {
     }
 
     /**
-     * The wordmark drawn at any width from the copy resampled to {@code texW} (for movement, where a fresh resample per
-     * frame would be too slow).
+     * The wordmark drawn at any width (for movement only: in between whole steps the pixels are uneven for a moment).
+     * {@code texW} is unused since the wordmark became pixel art.
      */
     public static void wordmarkScaled(GuiGraphics g, float x, float y, float drawW, int texW, float alpha) {
         ResourceLocation loc = LvAssets.wordmark(texW);
@@ -279,11 +287,25 @@ public final class LvDraw {
         tex(g, loc, x, y, x + drawW, y + h, 0f, 0f, 1f, 1f, alpha(0xFFFFFFFF, alpha));
     }
 
-    /** The LULLVANE wordmark, {@code w} pixels wide, its top-left at (x, y). Returns its height. */
+    /**
+     * The LULLVANE wordmark inside a box {@code w} pixels wide (and {@code w} times its aspect high), its top-left at
+     * (x, y): drawn at the largest whole number of pixels per texel that fits, centred in the box. Returns the box's
+     * height, so layouts made for the box keep their places.
+     */
     public static float wordmark(GuiGraphics g, float x, float y, int w, float alpha) {
+        return wordmark(g, x, y, w, alpha, true);
+    }
+
+    /** As {@link #wordmark(GuiGraphics, float, float, int, float)}, flush left in its box unless {@code centre}. */
+    public static float wordmark(GuiGraphics g, float x, float y, int w, float alpha, boolean centre) {
         ResourceLocation loc = LvAssets.wordmark(w);
-        float h = Math.round(w * LvAssets.wordmarkAspect());
-        tex(g, loc, Math.round(x), Math.round(y), Math.round(x) + w, Math.round(y) + h, 0f, 0f, 1f, 1f, alpha(0xFFFFFFFF, alpha));
-        return h;
+        float boxH = Math.round(w * LvAssets.wordmarkAspect());
+        int k = LvAssets.wordmarkScale(w);
+        int dw = LvAssets.wordmarkWidth() * k;
+        int dh = LvAssets.wordmarkHeight() * k;
+        float dx = Math.round(centre ? x + (w - dw) / 2f : x);
+        float dy = Math.round(y + (boxH - dh) / 2f);
+        tex(g, loc, dx, dy, dx + dw, dy + dh, 0f, 0f, 1f, 1f, alpha(0xFFFFFFFF, alpha));
+        return boxH;
     }
 }
