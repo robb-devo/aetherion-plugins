@@ -37,3 +37,11 @@ world-eater:
   world: world_eater
   # Load the world on startup if its folder exists (BossEngine supplies the generator).
   auto-load: true
+
+# Monster bodies (Wardrobe): pose every other tick within near, every fourth out to far, none beyond (the body
+# still follows its mob). Parts are seen to view-range x 64 blocks; keep far at or above that, or bodies slide
+# with a frozen pose where players still see them.
+wardrobe:
+  near: 32
+  far: 48
+  view-range: 0.75

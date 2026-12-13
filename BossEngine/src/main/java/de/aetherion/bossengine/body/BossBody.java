@@ -36,7 +36,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * fight changes) and what it holds is shown as nothing ({@link BossBodies#unseen}).
  *
  * <p>The parts ride one anchor display that is moved to the mob's feet every tick (the client glides it); a part's
- * pose is a matrix sent every other tick with interpolation, so limbs move in curves and not in steps. The body's
+ * pose is a matrix sent every other tick with interpolation, so limbs move in curves and not in steps. Where the
+ * body faces is not in that matrix but the yaw of every part itself: the client turns a yaw on an arc, while a
+ * turn inside the matrix glides every part on a straight line, so on a quick turn the body folded in and snapped
+ * back out (Robb 2026-12-13: "nicht 100% smooth"). The body's
  * size follows the mob's scale attribute, so a boss that hatches small or shrinks as it dies does so in its body.
  *
  * <p>Whoever drives the boss ticks the body ({@link #tick}) and names the moves ({@link #play}); the moves
@@ -208,6 +211,8 @@ public final class BossBody {
     private float presence = 1f;
     private float sink;
     private boolean dirty = true;
+    /** The yaw the parts were last turned to (see {@link #turn}); NaN = not yet. */
+    private float shownHeading = Float.NaN;
     private final double templateScale;
     /** The parts' view range (see {@link #dress(Plugin, LivingEntity, String, float)}); 0 = a boss's own. */
     private float viewRange;
@@ -457,7 +462,7 @@ public final class BossBody {
             // lying flat on the ground a step further out, at the size it had
             Matrix4f lying = new Matrix4f()
                     .translate(at.x + out.x, 0.12f * size(), at.z + out.z)
-                    .rotateY((float) Math.toRadians(-heading) + rng.nextFloat() * 1.2f - 0.6f)
+                    .rotateY(rng.nextFloat() * 1.2f - 0.6f)
                     .rotateX((float) (Math.PI / 2))
                     .scale(p.scale * size());
             d.setInterpolationDelay(0);
@@ -624,13 +629,16 @@ public final class BossBody {
             build();
         }
         follow(at);
+        turn();
         if (every == 0) {
             // nobody near: it goes where its mob goes and holds the pose it had (nothing else is sent)
             return;
         }
         boolean started = moves.pose();
         if (started || dirty || age % every == 0) {
-            apply(started ? 2 : every + 1);
+            // the glide runs two ticks past the next pose (was one): a pose that comes a little late over the
+            // network still finds its part moving instead of stopped (Robb 2026-12-13)
+            apply(started ? 2 : every + 2);
             dirty = false;
         }
     }
@@ -658,6 +666,24 @@ public final class BossBody {
             return;
         }
         anchor.teleport(to, TeleportFlag.EntityState.RETAIN_PASSENGERS);
+    }
+
+    /**
+     * Turns every part to where the body faces. Sent every tick it changed, also for a body nobody is near (a yaw
+     * is a few bytes); the client glides it over the parts' teleport duration.
+     */
+    private void turn() {
+        if (!Float.isNaN(shownHeading) && Math.abs(wrap(heading - shownHeading)) < 0.5f) {
+            return;
+        }
+        float yaw = wrap(heading);
+        for (Part part : parts) {
+            ItemDisplay d = part.entity;
+            if (d != null && d.isValid() && !part.shed) {
+                d.setRotation(yaw, 0f);
+            }
+        }
+        shownHeading = yaw;
     }
 
     private void teardown() {
@@ -700,7 +726,7 @@ public final class BossBody {
                 d.setItemStack(part.item);
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.FIXED);
                 d.setBillboard(Display.Billboard.FIXED);
-                d.setRotation(0f, 0f);
+                d.setRotation(wrap(heading), 0f);
                 d.setInterpolationDelay(0);
                 d.setInterpolationDuration(0);
                 d.setTeleportDuration(2);
@@ -717,6 +743,7 @@ public final class BossBody {
             part.entity = display;
             part.last.set(m);
         }
+        shownHeading = wrap(heading);
     }
 
     /** The mob nobody is meant to see: invisible, bare, its hands shown empty; what its armour did stays. */
@@ -805,11 +832,19 @@ public final class BossBody {
         }
     }
 
+    /** The whole body in the world's directions: where it faces, then its pose (for points in the world). */
     private Matrix4f rootMatrix() {
+        return new Matrix4f().rotateY((float) Math.toRadians(-heading)).mul(poseMatrix());
+    }
+
+    /**
+     * The whole body as its parts carry it: without where it faces, which is each part's own yaw ({@link #turn}).
+     * A turn about y and the lift along y commute, so the world's matrix is {@link #rootMatrix}.
+     */
+    private Matrix4f poseMatrix() {
         float k = size();
         return new Matrix4f()
                 .translate(0f, sink, 0f)
-                .rotateY((float) Math.toRadians(-heading))
                 .rotateX((float) Math.toRadians(-lean))
                 .rotateZ((float) Math.toRadians(tilt))
                 .scale(k)
@@ -820,7 +855,7 @@ public final class BossBody {
         if (part.hidden) {
             return new Matrix4f().translate(0f, 0.5f, 0f).scale(0.0001f);
         }
-        Matrix4f m = rootMatrix();
+        Matrix4f m = poseMatrix();
         m.translate(worldPos[part.bone]).rotate(worldRot[part.bone]);
         m.translate(part.center).rotate(HALF_TURN);
         m.scale(part.scale);
