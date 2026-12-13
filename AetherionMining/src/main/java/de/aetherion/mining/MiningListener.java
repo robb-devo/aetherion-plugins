@@ -144,15 +144,6 @@ public class MiningListener implements Listener {
         );
     }
 
-    /**
-     * External harvest (Vein Siphon vacuum, etc.): seal + schedule restore.
-     * Do not fire {@link org.bukkit.event.block.BlockBreakEvent} (would double-payout).
-     * Open-mine / veins callers should set AIR themselves instead of calling this.
-     */
-    public static void sealForVacuum(Block block, BlockData original) {
-        sealForVacuum(null, block, original);
-    }
-
     public static void sealForVacuum(org.bukkit.entity.Player player, Block block, BlockData original) {
         if (block == null || original == null) {
             return;

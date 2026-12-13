@@ -1,23 +1,15 @@
 package de.aetherion.mining.veins;
 
-import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
-import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
-import org.bukkit.command.CommandSender;
 
 public final class VeinsDigSnapshot {
     private static final int MAGIC = -1367534078;
@@ -49,62 +41,6 @@ public final class VeinsDigSnapshot {
                 out.writeUTF(entry.data.getAsString());
             }
         }
-    }
-
-    /*
-     * Enabled aggressive block sorting
-     * Enabled unnecessary exception pruning
-     * Enabled aggressive exception aggregation
-     */
-    public static int restore(World world, File dataFolder, CommandSender progress) {
-        File target = VeinsDigSnapshot.file(dataFolder);
-        if (world == null) return -1;
-        if (!target.isFile()) {
-            return -1;
-        }
-        int written = 0;
-        try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(new FileInputStream(target))));){
-            int magic = in.readInt();
-            int version = in.readInt();
-            if (magic != -1367534078 || version != 2) {
-                if (progress != null) {
-                    progress.sendMessage("§cDig snapshot version mismatch \u2014 re-paint with §f/deepmines zones force§c.");
-                }
-                int n = -1;
-                return n;
-            }
-            int count = in.readInt();
-            if (progress != null) {
-                progress.sendMessage("§eRestoring dig snapshot (§f" + count + "§e blocks)\u2026");
-            }
-            for (int i = 0; i < count; ++i) {
-                int x = in.readInt();
-                int y = in.readInt();
-                int z = in.readInt();
-                String asString = in.readUTF();
-                BlockData data = Bukkit.createBlockData((String)asString);
-                Block block = world.getBlockAt(x, y, z);
-                if (block.getBlockData().matches(data)) continue;
-                block.setBlockData(data, false);
-                ++written;
-            }
-        }
-        catch (IOException | IllegalArgumentException e) {
-            if (progress == null) return -1;
-            progress.sendMessage("§cDig snapshot restore failed: " + e.getMessage());
-            return -1;
-        }
-        if (progress == null) return written;
-        progress.sendMessage("§aDig snapshot restored (§f" + written + "§a blocks changed). Hub untouched.");
-        return written;
-    }
-
-    public static boolean exists(File dataFolder) {
-        return VeinsDigSnapshot.file(dataFolder).isFile();
-    }
-
-    public static List<Entry> newBuffer() {
-        return new ArrayList<Entry>(8192);
     }
 
     public static final class Entry {

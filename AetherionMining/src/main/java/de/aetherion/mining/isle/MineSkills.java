@@ -11,8 +11,6 @@ import de.aetherion.items.util.InventoryDrops;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.List;
-
 /**
  * Thin bridge to the skill spine, coins, Codex and inventory helpers in AetherionItems.
  * Safe when Items is missing, mid-reload, or an older build without the Eldervale mining
@@ -129,41 +127,7 @@ public final class MineSkills {
         }
     }
 
-    /** Codex top miners for a block family: "1. Name — 12,345". Empty when Codex is offline. */
-    public static List<String> codexTop(String codexId, int limit) {
-        CodexService codex = codex();
-        if (codex == null || codexId == null) {
-            return List.of();
-        }
-        try {
-            List<CodexService.Rank> ranks = codex.topBlocks(codexId);
-            java.util.ArrayList<String> out = new java.util.ArrayList<>();
-            for (CodexService.Rank rank : ranks) {
-                if (out.size() >= limit) {
-                    break;
-                }
-                out.add("§e" + rank.place() + ". §f" + rank.name() + " §8— §7" + MineText.coins(rank.amount()));
-            }
-            return out;
-        } catch (LinkageError ignored) {
-            return List.of();
-        }
-    }
-
-    /** Spawns an Ore Troll through Items (Troll Run). Returns false when Items can't. */
-    public static boolean spawnTroll(Player aggro, org.bukkit.Location at) {
-        try {
-            AetherionItems items = AetherionItems.getInstance();
-            if (items == null || items.getOreTrollListener() == null) {
-                return false;
-            }
-            return items.getOreTrollListener().spawn(at, aggro) != null;
-        } catch (LinkageError ignored) {
-            return false;
-        }
-    }
-
-    /** Same as {@link #spawnTroll} but hands back the troll so callers can track it. */
+    /** Spawns an ore troll at {@code at} that goes for {@code aggro} and hands it back so callers can track it. */
     public static org.bukkit.entity.Entity spawnTrollEntity(Player aggro, org.bukkit.Location at) {
         try {
             AetherionItems items = AetherionItems.getInstance();

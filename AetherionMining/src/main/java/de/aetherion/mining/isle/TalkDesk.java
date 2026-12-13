@@ -38,10 +38,6 @@ final class TalkDesk {
             return new Topic(label, color, echo, List.of(lines), null, null, null, null);
         }
 
-        Topic then(Consumer<Player> next) {
-            return new Topic(label, color, echo, lines, next, labelDe, echoDe, linesDe);
-        }
-
         /** The same question for German readers (label, echo, answer lines). */
         Topic de(String germanLabel, String germanEcho, String... germanLines) {
             return new Topic(label, color, echo, lines, after, germanLabel, germanEcho, List.of(germanLines));

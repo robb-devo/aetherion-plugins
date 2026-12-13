@@ -100,18 +100,6 @@ final class MineItems {
      * Ilse, Otto, Nan and Brann never send a player to empty it first. Pockets go first on equal terms.
      */
 
-    /** First storage slot holding a specimen (of {@code ore}, or any when null); -1 when none. Pockets only. */
-    static int firstSpecimen(PlayerInventory inventory, CrystalFinds crystals, IsleOre ore) {
-        ItemStack[] contents = inventory.getStorageContents();
-        for (int slot = 0; slot < contents.length; slot++) {
-            IsleOre found = crystals.oreOf(contents[slot]);
-            if (found != null && (ore == null || found == ore)) {
-                return slot;
-            }
-        }
-        return -1;
-    }
-
     static int countSpecimens(PlayerInventory inventory, CrystalFinds crystals, IsleOre ore) {
         int total = 0;
         for (ItemStack stack : pool(inventory, crystals)) {

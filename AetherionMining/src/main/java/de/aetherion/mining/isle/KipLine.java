@@ -1185,18 +1185,6 @@ final class KipLine {
         leverHandle = null;
     }
 
-    /** Leftovers of a crash or a reload. */
-    static void sweep(World world) {
-        if (world == null) {
-            return;
-        }
-        for (Entity entity : world.getEntities()) {
-            if (entity.getScoreboardTags().contains(TAG)) {
-                entity.remove();
-            }
-        }
-    }
-
     void forget(UUID id) {
         if (id.equals(rider)) {
             dropRider();

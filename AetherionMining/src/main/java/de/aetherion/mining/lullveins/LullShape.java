@@ -368,11 +368,6 @@ public final class LullShape {
         p[base + LullCity.WALL2] = wall2;
     }
 
-    /** The palette for cells at world height {@code y}: Heaven above the centre, Hell below. */
-    public static String[] paletteAt(int y) {
-        return y >= CY ? HEAVEN : HELL;
-    }
-
     /** Lowest and highest y that can hold anything. */
     public static int minY() {
         return CY - R_OUT;

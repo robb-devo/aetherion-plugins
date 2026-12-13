@@ -173,28 +173,6 @@ final class IsleBuilder {
         }
     }
 
-    /** A gable roof of stairs along x (ridge runs east-west). */
-    private void gableX(int x0, int z0, int x1, int z1, int baseY, String stair, String fill) {
-        int half = (z1 - z0 + 2) / 2;
-        for (int i = 0; i <= half; i++) {
-            int y = baseY + i;
-            int north = z0 - 1 + i;
-            int south = z1 + 1 - i;
-            for (int x = x0 - 1; x <= x1 + 1; x++) {
-                if (north < south) {
-                    set(x, y, north, stair + "[facing=south,half=bottom]");
-                    set(x, y, south, stair + "[facing=north,half=bottom]");
-                } else if (north == south) {
-                    set(x, y, north, fill);
-                }
-            }
-            for (int z = north + 1; z < south; z++) {
-                set(x0, y, z, fill);
-                set(x1, y, z, fill);
-            }
-        }
-    }
-
     private void door(int x, int y, int z, String wood, String facing) {
         set(x, y, z, wood + "_door[facing=" + facing + ",half=lower,hinge=left,open=false]");
         set(x, y + 1, z, wood + "_door[facing=" + facing + ",half=upper,hinge=left,open=false]");

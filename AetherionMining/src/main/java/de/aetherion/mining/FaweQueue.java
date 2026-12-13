@@ -48,13 +48,6 @@ public final class FaweQueue {
         plugin.getServer().getScheduler().runTaskAsynchronously(plugin, task);
     }
 
-    /** Back on the main thread, unless the plugin was disabled meanwhile. */
-    public static void runMain(Plugin plugin, Runnable task) {
-        if (plugin.isEnabled()) {
-            Bukkit.getScheduler().runTask(plugin, task);
-        }
-    }
-
     /** Unrestricted, history-free edit session on FAWE's chunk queue. Close it off the main thread. */
     public static EditSession session(World world) {
         Object builder = WorldEdit.getInstance().newEditSessionBuilder()

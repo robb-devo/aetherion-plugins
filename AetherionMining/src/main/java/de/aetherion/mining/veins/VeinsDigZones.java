@@ -61,11 +61,6 @@ public final class VeinsDigZones {
         new VeinsDigZones(plugin, world, spawnX, spawnY, spawnZ, half, digDepth, digHeight, hubScan, seed, progress, dataFolder).runAsync(onDone);
     }
 
-    @Deprecated
-    public static void paintAsync(JavaPlugin plugin, World world, int spawnX, int spawnY, int spawnZ, int half, int digDepth, int digHeight, long seed, CommandSender progress, File dataFolder, Runnable onDone) {
-        VeinsDigZones.paintAsync(plugin, world, spawnX, spawnY, spawnZ, half, digDepth, digHeight, 120, seed, progress, dataFolder, onDone);
-    }
-
     public static Style styleAt(int x, int z, int spawnX, int spawnZ) {
         boolean south;
         boolean east = x >= spawnX;
@@ -80,10 +75,6 @@ public final class VeinsDigZones {
             return Style.FORGE;
         }
         return Style.CINDER;
-    }
-
-    public static boolean isHubColumn(int x, int z, Set<Long> hubColumns) {
-        return hubColumns.contains(VeinsDigZones.packColumn(x, z));
     }
 
     private void runAsync(Runnable onDone) {

@@ -10,7 +10,6 @@ import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -106,11 +105,6 @@ public final class MineHazards implements Listener {
 
     private boolean enabled() {
         return isle.plugin().getConfig().getBoolean("hazards.enabled", true);
-    }
-
-    public double heat(Player player) {
-        State state = states.get(player.getUniqueId());
-        return state == null ? 0.0d : state.heat;
     }
 
     // ------------------------------------------------------------------ strain
@@ -342,14 +336,5 @@ public final class MineHazards implements Listener {
     void devCollapse(Player player) {
         State state = states.computeIfAbsent(player.getUniqueId(), ignored -> new State());
         telegraph(player, state, player.getLocation());
-    }
-
-    static boolean solidAbove(Block block) {
-        for (int i = 1; i <= 4; i++) {
-            if (block.getRelative(0, i, 0).getType().isSolid()) {
-                return true;
-            }
-        }
-        return false;
     }
 }
