@@ -139,7 +139,7 @@ class DevMenuStructureTest {
             }
         }
         for (String action : List.of("skills:wipe", "tutorial:reset", "quests:reset-all", "island:wipe",
-                "boss:kill-all", "lull:reset", "testbot:stopall", "mineisle:profile:reset", "mineisle:npcall:remove",
+                "boss:kill-all", "lull:reset", "mineisle:profile:reset", "mineisle:npcall:remove",
                 "farmisle:profile:reset", "farmisle:npcall:remove", "fishisle:profile:reset", "fishisle:npcall:remove")) {
             assertTrue(DevMenu.requiresConfirm(action), action + " runs without asking");
             assertFalse(DevHubs.confirmDetails(action).isEmpty(), action + " does not say what it does");

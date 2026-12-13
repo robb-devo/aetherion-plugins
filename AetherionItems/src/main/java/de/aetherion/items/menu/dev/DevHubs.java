@@ -39,7 +39,6 @@ final class DevHubs {
             {"AetherionFarming", "Farm Isle, farm kit"},
             {"AetherionFishing", "Fishing Isle"},
             {"AetherionForaging", "Forage Isle, isle weather"},
-            {"AetherionStressBots", "Testbots"},
             {"FancyNpcs", "NPC bodies"},
             {"LuckPerms", "Rank groups"},
     };
@@ -206,9 +205,7 @@ final class DevHubs {
                     line(0, Cat.SERVER, Material.COMPARATOR, "Status", "page:STATUS",
                             "§7Plugins, TPS, the search index."),
                     line(1, Cat.SERVER, Material.NAME_TAG, "Ranks", "page:RANKS", "§7Give anyone a rank."),
-                    line(2, Cat.SERVER, Material.OBSERVER, "Testbots", "page:TESTBOTS",
-                            "§7Start and stop QA and stress bots."),
-                    line(3, Cat.SERVER, Material.PAINTING, "HUD samples", "cmd:aehud demo boss event progress detail hint",
+                    line(2, Cat.SERVER, Material.PAINTING, "HUD samples", "cmd:aehud demo boss event progress detail hint",
                             "§7Shows every HUD element on your screen.", "§8/aehud clear takes them off."),
                     line(5, Cat.KIT, Material.JUNGLE_SAPLING, "Content kit", "page:CONTENT_KIT",
                             "§7What Monkey and Homie see."),
@@ -450,7 +447,6 @@ final class DevHubs {
             case "tutorial:reset" -> "My tutorial";
             case "quests:reset-all" -> "My quests";
             case "island:wipe" -> "My island";
-            case "testbot:stopall" -> "All testbots";
             case "boss:kill-all" -> "All bosses";
             case "lull:reset" -> "My Lullveins";
             case "farmisle:profile:reset" -> "Farm profile";
@@ -472,7 +468,6 @@ final class DevHubs {
             case "tutorial:reset" -> "Restart my Morningbell";
             case "quests:reset-all" -> "Reset my quests";
             case "island:wipe" -> "Reset my island";
-            case "testbot:stopall" -> "Stop every testbot";
             case "boss:kill-all" -> "Remove every boss";
             case "lull:reset" -> "Reset my Lullveins run";
             case "farmisle:profile:reset" -> "Wipe my Farm Isle profile";
@@ -497,7 +492,6 @@ final class DevHubs {
             case "quests:reset-all" -> List.of("§7Every quest you started resets.", "§7Character and Morningbell stay.");
             case "island:wipe" -> List.of("§7Your private island, its land and tour.",
                     "§7Claim a fresh one with §f/island§7.");
-            case "testbot:stopall" -> List.of("§7Every QA and stress bot of this runner quits.");
             case "boss:kill-all" -> List.of("§7Every boss alive on this server goes,", "§7in every world. No drops.");
             case "lull:reset" -> List.of("§7Your Lullveins run starts over:", "§7depth, drill, splinters, modules.");
             case "farmisle:profile:reset" -> List.of("§7Your plots, mastery, prizes, orders, food.");

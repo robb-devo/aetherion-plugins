@@ -127,8 +127,6 @@ public class DevMenu {
         CAT_SERVER,
         STATUS,
         RANKS,
-        TESTBOTS,
-        TESTBOTS_LIST,
         // Danger
         CAT_DANGER,
         PLAYER_WIPE
@@ -351,8 +349,6 @@ public class DevMenu {
             case RANKS -> adminPages.drawRanks(inventory, spec.target());
             case SHARDS -> adminPages.drawShards(inventory, spec.target());
             case PLAYER_WIPE -> adminPages.drawWipe(inventory, spec.target(), spec.armedUntil());
-            case TESTBOTS -> adminPages.drawTestbots(inventory, index);
-            case TESTBOTS_LIST -> adminPages.drawTestbotList(inventory, index);
             default -> {
                 if (FarmIsleDevPages.owns(page)) {
                     farmIsle.draw(inventory, page, player);
@@ -892,7 +888,7 @@ public class DevMenu {
     /** Destructive actions: wherever their button sits, a click lands on Confirm first. */
     static boolean requiresConfirm(String action) {
         return switch (action) {
-            case "skills:wipe", "tutorial:reset", "quests:reset-all", "island:wipe", "testbot:stopall",
+            case "skills:wipe", "tutorial:reset", "quests:reset-all", "island:wipe",
                  "boss:kill-all",
                  "farmisle:profile:reset", "farmisle:npcall:remove",
                  "fishisle:profile:reset", "fishisle:npcall:remove",
@@ -1063,7 +1059,7 @@ public class DevMenu {
 
     private static boolean indexable(Page page) {
         return switch (page) {
-            case ROOT, SEARCH, CONFIRM, RANKS, SHARDS, PLAYER_WIPE, BOOSTER_LAB, TESTBOTS, TESTBOTS_LIST,
+            case ROOT, SEARCH, CONFIRM, RANKS, SHARDS, PLAYER_WIPE, BOOSTER_LAB,
                  STATUS, CONTENT_KIT -> false;
             default -> true;
         };

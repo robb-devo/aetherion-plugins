@@ -46,13 +46,12 @@ final class DevIndex {
                 || action.equals("confirm-yes") || action.equals("confirm-no")
                 || action.startsWith("pageidx:") || action.startsWith("searchidx:")
                 || action.startsWith("wipe-") || action.startsWith("rank-player:") || action.startsWith("rank-set:")
-                || action.startsWith("shard-player:") || action.startsWith("shard-add:") || action.startsWith("lab-apply:")
-                || action.startsWith("testbot:count:") || action.startsWith("testbot:view:");
+                || action.startsWith("shard-player:") || action.startsWith("shard-add:") || action.startsWith("lab-apply:");
     }
 
     /** Pinnable to the dashboard: anything real that is not a danger-gated action. */
     static boolean isPinnable(String action) {
-        return !isChrome(action) && !action.startsWith("confirm:") && !action.startsWith("testbot:");
+        return !isChrome(action) && !action.startsWith("confirm:");
     }
 
     static void remember(String action, ItemStack item) {

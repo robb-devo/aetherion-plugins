@@ -36,7 +36,7 @@ import java.util.Set;
  *   tooltip and click ({@link #carrier}).</li>
  *   <li><b>Shelf</b> (items, NPC anchors, bosses): rows 0..4, columns 1..3 and 5..7 ({@link #SHELF}), never on the
  *   book's spine (column 4); a long list sits in pockets, a short one on seals.</li>
- *   <li><b>Tool page</b> (skills, ranks, testbots): laid out by its page; marks read off the slots.</li>
+ *   <li><b>Tool page</b> (skills, ranks): laid out by its page; marks read off the slots.</li>
  *   <li><b>Ledger</b> (the isle pages): the page's own seal at the head of the book (row 0, on the spine) and its
  *   buttons in a block of pockets across both pages (columns 1..7 of rows 1..4), the way the Journal's Codex pages
  *   are laid out. The Booster Lab is one too: the well on a seal under the page's seal, the boosters in pockets.</li>

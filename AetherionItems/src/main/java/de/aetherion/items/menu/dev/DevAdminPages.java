@@ -1,8 +1,5 @@
 package de.aetherion.items.menu.dev;
 
-import de.aetherion.core.api.TestBotReport;
-import de.aetherion.core.api.TestBotRoleView;
-import de.aetherion.core.api.TestBotView;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.ShardService;
 import de.aetherion.items.menu.dev.DevMenu.Page;
@@ -20,20 +17,16 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.function.Supplier;
 
 /**
- * DEV › Server and Danger pages that act on other players or on the server: ranks, shards, the full player wipe and
- * the testbots. Each picks a player from the online list first.
+ * DEV › Server and Danger pages that act on other players or on the server: ranks, shards, and the full player wipe.
+ * Each picks a player from the online list first.
  */
 final class DevAdminPages {
 
     private static final long WIPE_ARM_MILLIS = 8_000L;
-    private static final int TESTBOT_PER_PAGE = 4;
 
     private static final String[] PROGRESSION = {
             "adventurer", "veteran", "champion", "legend", "mythwright", "aetherborn", "celestine",
@@ -280,198 +273,6 @@ final class DevAdminPages {
         player.playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.55f, 0.7f);
     }
 
-    // ------------------------------------------------------------------ testbots
-
-    private static String[] roles() {
-        de.aetherion.core.api.TestBotsAccess access = DevBridges.testBots();
-        if (access != null) {
-            List<String> ids = access.startableRoles();
-            if (ids != null && !ids.isEmpty()) {
-                return ids.toArray(String[]::new);
-            }
-        }
-        return new String[]{"mine", "forage", "catch", "roam", "combat", "fish", "trade", "quest", "pad", "general"};
-    }
-
-    void drawTestbots(Inventory inventory, int pageIndex) {
-        TestBotReport report = DevBridges.testBotsReport();
-        if (report == null) {
-            inventory.setItem(22, DevItems.button(Material.GRAY_DYE, "§7Testbots are not on this server", "noop",
-                    "§8AetherionStressBots runs on mmo-r."));
-            return;
-        }
-        String[] roles = roles();
-        int pages = Math.max(1, (roles.length + TESTBOT_PER_PAGE - 1) / TESTBOT_PER_PAGE);
-        int page = Math.max(0, Math.min(pages - 1, pageIndex));
-        Map<String, TestBotRoleView> byId = new HashMap<>();
-        for (TestBotRoleView role : report.roles()) {
-            byId.put(role.id(), role);
-        }
-        for (int i = 0; i < TESTBOT_PER_PAGE; i++) {
-            int roleIndex = page * TESTBOT_PER_PAGE + i;
-            if (roleIndex >= roles.length) {
-                break;
-            }
-            String id = roles[roleIndex];
-            TestBotRoleView role = byId.get(id);
-            int online = role == null ? 0 : role.online();
-            int desired = role == null ? 0 : role.desired();
-            int row = i * 9;
-            inventory.setItem(row + 1, DevItems.button(roleIcon(id), roleLabel(id) + " §8· §f" + online,
-                    "testbot:list:" + id,
-                    "§7Online §f" + online + " §8/ §7wanted §f" + desired + " §8/ §7cap §f"
-                            + (role == null ? 20 : role.cap()),
-                    "§7Doing §f" + (role == null ? "offline" : role.activityHint()),
-                    role != null && !role.lastError().isBlank() ? "§c" + role.lastError() : "§8No error.",
-                    "", "§eClick §7for the bot list"));
-            inventory.setItem(row + 2, DevItems.button(Material.PAPER, "§fWanted §e" + desired, "testbot:count:" + id,
-                    "§eClick §a+1   §eRight-click §c-1", "§eShift §7for five. Then Start."));
-            inventory.setItem(row + 3, DevItems.button(Material.LIME_DYE, "§aStart " + id, "testbot:start:" + id,
-                    "§7Spawns §f" + Math.max(1, desired) + " §7" + id + " bots."));
-            inventory.setItem(row + 5, DevItems.button(Material.RED_DYE, "§cStop " + id, "testbot:stop:" + id,
-                    "§7This role quits."));
-        }
-        inventory.setItem(7, DevItems.button(Material.CLOCK, "§bRunner", "testbot:refresh",
-                "§7Enabled " + (report.enabled() ? "§ayes" : "§cno") + " §8· §7runner "
-                        + (report.runnerReachable() ? "§aup" : "§cdown"),
-                "§8" + report.runnerDetail(),
-                "§7TPS §f" + (report.tps() < 0 ? "n/a" : String.format("%.1f", report.tps()))
-                        + " §8· §7online §f" + report.onlineTotal() + "§7/§f" + report.maxTotal(),
-                "", "§eClick §7to refresh"));
-        inventory.setItem(16, DevItems.button(Material.BARRIER, "§cStop every bot", "testbot:stopall",
-                "§7Every bot this runner owns. Asks first."));
-        inventory.setItem(25, DevItems.button(Material.WRITTEN_BOOK, "§eBot report", "testbot:report",
-                "§7/botreport: the full report as a book."));
-        menu.pager(inventory, Page.TESTBOTS, page, pages);
-    }
-
-    void drawTestbotList(Inventory inventory, int index) {
-        String[] roles = roles();
-        String role = roles[Math.max(0, Math.min(roles.length - 1, index))];
-        TestBotReport report = DevBridges.testBotsReport();
-        int shown = 0;
-        if (report != null) {
-            for (TestBotView bot : report.bots()) {
-                if (!role.equalsIgnoreCase(bot.role()) || shown >= DevLook.SHELF.length) {
-                    continue;
-                }
-                double health = DevRankBridge.botNumber(bot, "health");
-                String profile = DevRankBridge.botText(bot, "profile");
-                inventory.setItem(DevLook.SHELF[shown++], DevItems.button(Material.PLAYER_HEAD, "§e" + bot.displayName(),
-                        "testbot:view:" + bot.name(),
-                        "§8" + bot.name(),
-                        "§7" + bot.world() + String.format(" %.0f %.0f %.0f", bot.x(), bot.y(), bot.z()),
-                        health < 0 ? "§8hp n/a" : "§7hp §f" + String.format("%.0f", health),
-                        "§7Doing §f" + bot.activity() + (profile.isBlank() ? "" : " §8· §b" + profile),
-                        "§7Deaths §f" + bot.deaths(),
-                        "", "§eClick §7for a short report"));
-            }
-        }
-        if (shown == 0) {
-            inventory.setItem(22, DevItems.button(Material.GRAY_DYE, "§7No " + role + " bot online", "page:TESTBOTS",
-                    "§7Start this role on the overview."));
-        }
-    }
-
-    private void testbots(Player player, String spec, ClickType click) {
-        int pageIndex = menu.holderIndex(player);
-        if (spec.equals("refresh")) {
-            menu.open(player, Page.TESTBOTS, null, pageIndex);
-        } else if (spec.equals("stopall")) {
-            runIo(player, DevBridges::testBotsStopAll);
-        } else if (spec.equals("report")) {
-            player.closeInventory();
-            player.performCommand("botreport");
-        } else if (spec.startsWith("start:")) {
-            String role = spec.substring("start:".length());
-            int count = Math.max(1, DevBridges.testBots() == null ? 1 : DevBridges.testBots().desired(role));
-            runIo(player, () -> DevBridges.testBotsStart(role, count));
-        } else if (spec.startsWith("stop:")) {
-            String role = spec.substring("stop:".length());
-            runIo(player, () -> DevBridges.testBotsStop(role));
-        } else if (spec.startsWith("count:")) {
-            String role = spec.substring("count:".length());
-            int delta = (click.isShiftClick() ? 5 : 1) * (click.isRightClick() ? -1 : 1);
-            DevBridges.testBotsAdjust(role, delta);
-            player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, 1.4f);
-            menu.open(player, Page.TESTBOTS, null, pageIndex);
-        } else if (spec.startsWith("list:")) {
-            String role = spec.substring("list:".length());
-            String[] roles = roles();
-            int index = 0;
-            for (int i = 0; i < roles.length; i++) {
-                if (roles[i].equalsIgnoreCase(role)) {
-                    index = i;
-                }
-            }
-            menu.open(player, Page.TESTBOTS_LIST, null, index);
-        } else if (spec.startsWith("view:")) {
-            TestBotView bot = DevBridges.testBot(spec.substring("view:".length()));
-            if (bot == null) {
-                DevSay.tell(player, "§cThat bot is not online.");
-                return;
-            }
-            String state = DevRankBridge.botText(bot, "state");
-            String target = DevRankBridge.botText(bot, "target");
-            DevSay.tell(player, "§6" + bot.displayName() + " §8· §e" + bot.role() + "\n"
-                    + "§7" + bot.activity() + (state.isBlank() ? "" : " §8· §7" + state)
-                    + (target.isBlank() ? "" : " §8· §7target §f" + target) + "\n"
-                    + "§7last §f" + (bot.lastAction().isBlank() ? "-" : bot.lastAction()) + "\n"
-                    + (bot.lastError().isBlank() ? "§8no error" : "§cerror §f" + bot.lastError()));
-        }
-    }
-
-    /** Runner calls leave the main thread; the answer comes back as a note and the page redraws. */
-    private void runIo(Player player, Supplier<String> work) {
-        int pageIndex = menu.holderIndex(player);
-        AetherionItems plugin = AetherionItems.getInstance();
-        if (plugin == null) {
-            DevSay.tell(player, work.get());
-            return;
-        }
-        DevSay.tell(player, "§7Asking the testbot runner...");
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            String message = work.get();
-            Bukkit.getScheduler().runTask(plugin, () -> {
-                if (player.isOnline()) {
-                    DevSay.tell(player, message);
-                    menu.open(player, Page.TESTBOTS, null, pageIndex);
-                }
-            });
-        });
-    }
-
-    private static Material roleIcon(String role) {
-        return switch (role) {
-            case "mine" -> Material.IRON_PICKAXE;
-            case "forage" -> Material.IRON_AXE;
-            case "catch" -> Material.SNOWBALL;
-            case "combat" -> Material.IRON_SWORD;
-            case "fish" -> Material.FISHING_ROD;
-            case "trade" -> Material.GOLD_INGOT;
-            case "quest" -> Material.WRITABLE_BOOK;
-            case "pad" -> Material.SLIME_BLOCK;
-            case "general" -> Material.COMPASS;
-            default -> Material.LEATHER_BOOTS;
-        };
-    }
-
-    private static String roleLabel(String role) {
-        return switch (role) {
-            case "mine" -> "§bMine";
-            case "forage" -> "§2Forage";
-            case "catch" -> "§dCatch";
-            case "roam" -> "§eRoam";
-            case "combat" -> "§cCombat";
-            case "fish" -> "§3Fish";
-            case "trade" -> "§6Trade";
-            case "quest" -> "§dQuest";
-            case "pad" -> "§aPad";
-            case "general" -> "§fGeneral";
-            default -> "§f" + role;
-        };
-    }
-
     // ------------------------------------------------------------------ clicks
 
     boolean handle(Player player, String action, ClickType click) {
@@ -519,10 +320,6 @@ final class DevAdminPages {
         }
         if (action.equals("wipe-cancel")) {
             menu.open(player, Page.PLAYER_WIPE);
-            return true;
-        }
-        if (action.startsWith("testbot:")) {
-            testbots(player, action.substring("testbot:".length()), click);
             return true;
         }
         return false;

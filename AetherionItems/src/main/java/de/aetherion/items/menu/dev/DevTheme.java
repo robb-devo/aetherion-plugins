@@ -147,8 +147,6 @@ final class DevTheme {
             case CAT_SERVER -> new Info(Cat.SERVER, null, Page.ROOT);
             case STATUS -> new Info(Cat.SERVER, "Status", Page.CAT_SERVER);
             case RANKS -> new Info(Cat.SERVER, "Ranks", Page.CAT_SERVER);
-            case TESTBOTS -> new Info(Cat.SERVER, "Testbots", Page.CAT_SERVER);
-            case TESTBOTS_LIST -> new Info(Cat.SERVER, "Bot List", Page.TESTBOTS);
 
             // DANGER
             case CAT_DANGER -> new Info(Cat.DANGER, null, Page.CAT_SERVER);

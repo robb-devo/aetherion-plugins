@@ -28,7 +28,6 @@
         <module>AetherionForaging</module>
         <module>AetherionFishing</module>
         <module>AetherionBeta</module>
-        <module>AetherionStressBots</module>
         <module>AetherionGnomon</module>
         <module>AetherionTutorial</module>
     </modules>
