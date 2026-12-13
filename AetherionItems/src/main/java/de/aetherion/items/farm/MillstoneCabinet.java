@@ -35,7 +35,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
-import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -148,7 +147,7 @@ public final class MillstoneCabinet implements Listener {
             return;
         }
         Location origin = event.getClickedBlock().getRelative(event.getBlockFace()).getLocation();
-        BlockFace front = look(player).getOppositeFace();
+        BlockFace front = MillstonePieces.look(player).getOppositeFace();
         if (!fits(origin.getBlock())) {
             player.sendMessage("§cNeed clear space for the mill.");
             return;
@@ -198,11 +197,11 @@ public final class MillstoneCabinet implements Listener {
         if (world == null) {
             return;
         }
-        float yaw = yawOf(front);
-        cube(world, piece(origin, front, 0, 0.25, 0), yaw, front, Material.STRIPPED_OAK_LOG, 1.1f, 0.45f, 1.1f, false);
-        cube(world, piece(origin, front, 0, 0.55, 0), yaw, front, Material.OAK_PLANKS, 1.0f, 0.18f, 1.0f, false);
-        cube(world, piece(origin, front, 0, 0.85, 0), yaw, front, Material.STONE, 0.95f, 0.35f, 0.95f, false);
-        Location armAt = piece(origin, front, 0, 1.15, 0);
+        float yaw = MillstonePieces.yawOf(front);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.25, 0), yaw, front, Material.STRIPPED_OAK_LOG, 1.1f, 0.45f, 1.1f, false);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.55, 0), yaw, front, Material.OAK_PLANKS, 1.0f, 0.18f, 1.0f, false);
+        cube(world, MillstonePieces.piece(origin, front, 0, 0.85, 0), yaw, front, Material.STONE, 0.95f, 0.35f, 0.95f, false);
+        Location armAt = MillstonePieces.piece(origin, front, 0, 1.15, 0);
         world.spawn(armAt, BlockDisplay.class, spawned -> {
             spawned.setBlock(Material.SMOOTH_STONE.createBlockData());
             spawned.setBrightness(new Display.Brightness(15, 15));
@@ -222,9 +221,9 @@ public final class MillstoneCabinet implements Listener {
             tag(spawned, front);
             spawned.getPersistentDataContainer().set(ItemKeys.millstoneArm(), PersistentDataType.BYTE, (byte) 1);
         });
-        cube(world, piece(origin, front, 0, 1.35, 0), yaw, front, Material.OAK_FENCE, 0.18f, 0.45f, 0.18f, false);
-        cube(world, piece(origin, front, 0.42, 0.7, 0.05), yaw, front, Material.HAY_BLOCK, 0.22f, 0.22f, 0.22f, false);
-        cube(world, piece(origin, front, -0.42, 0.7, -0.05), yaw, front, Material.HAY_BLOCK, 0.22f, 0.22f, 0.22f, false);
+        cube(world, MillstonePieces.piece(origin, front, 0, 1.35, 0), yaw, front, Material.OAK_FENCE, 0.18f, 0.45f, 0.18f, false);
+        cube(world, MillstonePieces.piece(origin, front, 0.42, 0.7, 0.05), yaw, front, Material.HAY_BLOCK, 0.22f, 0.22f, 0.22f, false);
+        cube(world, MillstonePieces.piece(origin, front, -0.42, 0.7, -0.05), yaw, front, Material.HAY_BLOCK, 0.22f, 0.22f, 0.22f, false);
 
         Location hitAt = origin.clone().add(0.5, 0, 0.5);
         world.spawn(hitAt, Interaction.class, spawned -> {
@@ -239,7 +238,7 @@ public final class MillstoneCabinet implements Listener {
             tag(spawned, front);
         });
 
-        Location labelAt = piece(origin, front, 0, 1.85, 0.05);
+        Location labelAt = MillstonePieces.piece(origin, front, 0, 1.85, 0.05);
         world.spawn(labelAt, TextDisplay.class, spawned -> {
             spawned.text(labelText(true));
             spawned.setBillboard(Display.Billboard.CENTER);
@@ -369,45 +368,6 @@ public final class MillstoneCabinet implements Listener {
     private static void tag(Entity entity, BlockFace front) {
         entity.getPersistentDataContainer().set(ItemKeys.millstone(), PersistentDataType.BYTE, (byte) 1);
         entity.getPersistentDataContainer().set(ItemKeys.millstoneFacing(), PersistentDataType.STRING, front.name());
-    }
-
-    private static Location piece(Location origin, BlockFace front, double right, double y, double alongFront) {
-        Vector f = front.getDirection().normalize();
-        Vector r = right(front).getDirection().normalize();
-        return origin.clone().add(0.5, y, 0.5).add(r.multiply(right)).add(f.multiply(alongFront));
-    }
-
-    private static BlockFace look(Player player) {
-        float yaw = player.getLocation().getYaw();
-        float rot = (yaw % 360 + 360) % 360;
-        if (rot >= 315 || rot < 45) {
-            return BlockFace.SOUTH;
-        }
-        if (rot < 135) {
-            return BlockFace.WEST;
-        }
-        if (rot < 225) {
-            return BlockFace.NORTH;
-        }
-        return BlockFace.EAST;
-    }
-
-    private static BlockFace right(BlockFace front) {
-        return switch (front) {
-            case NORTH -> BlockFace.EAST;
-            case EAST -> BlockFace.SOUTH;
-            case SOUTH -> BlockFace.WEST;
-            default -> BlockFace.NORTH;
-        };
-    }
-
-    private static float yawOf(BlockFace face) {
-        return switch (face) {
-            case NORTH -> 180f;
-            case EAST -> -90f;
-            case WEST -> 90f;
-            default -> 0f;
-        };
     }
 
     private static boolean fits(Block block) {
