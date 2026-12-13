@@ -100,26 +100,6 @@ public final class RemoteServerBridge {
         return enabled && isHubRole();
     }
 
-    /** @deprecated use {@link #remoteDungeonsEnabled()} */
-    @Deprecated
-    public boolean remoteFloor2Enabled() {
-        return remoteDungeonsEnabled();
-    }
-
-    public boolean shouldWarmDungeons() {
-        if (dungeonRole) {
-            return true;
-        }
-        // Hub skips warm pools when instances live on mmo-d.
-        return !(enabled && skipWarmOnHub);
-    }
-
-    /** @deprecated use {@link #shouldWarmDungeons()} */
-    @Deprecated
-    public boolean shouldWarmFloor2() {
-        return shouldWarmDungeons();
-    }
-
     public String targetServer() {
         return targetServer;
     }

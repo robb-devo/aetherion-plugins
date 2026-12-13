@@ -157,20 +157,6 @@ public final class DungeonSession {
         this.bossDead = bossDead;
     }
 
-    public int unlockedRoom() {
-        int max = -1;
-        for (int index : unlockedRooms) {
-            max = Math.max(max, index);
-        }
-        return max;
-    }
-
-    public void setUnlockedRoom(int unlockedRoom) {
-        if (unlockedRoom >= 0) {
-            unlockedRooms.add(unlockedRoom);
-        }
-    }
-
     public boolean isUnlocked(int index) {
         return unlockedRooms.contains(index);
     }
@@ -267,10 +253,6 @@ public final class DungeonSession {
         this.closeSecondsLeft = closeSecondsLeft;
     }
 
-    public org.bukkit.scheduler.BukkitTask closeTask() {
-        return closeTask;
-    }
-
     public void setCloseTask(org.bukkit.scheduler.BukkitTask closeTask) {
         this.closeTask = closeTask;
     }
@@ -281,10 +263,6 @@ public final class DungeonSession {
             closeTask = null;
         }
         closeSecondsLeft = 0;
-    }
-
-    public boolean isOwner(Player player) {
-        return player != null && ownerId.equals(player.getUniqueId());
     }
 
     public boolean allReady() {

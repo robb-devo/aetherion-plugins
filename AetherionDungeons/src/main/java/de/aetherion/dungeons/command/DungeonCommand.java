@@ -25,10 +25,6 @@ public final class DungeonCommand implements CommandExecutor, TabCompleter {
     private final RemoteServerBridge remote;
     private DungeonBench bench;
 
-    public DungeonCommand(InstanceManager instances, DungeonKeeperService keeper, RemoteServerBridge remote) {
-        this(instances, keeper, null, remote);
-    }
-
     public DungeonCommand(InstanceManager instances, DungeonKeeperService keeper,
                           DungeonGuideService guide, RemoteServerBridge remote) {
         this.instances = instances;

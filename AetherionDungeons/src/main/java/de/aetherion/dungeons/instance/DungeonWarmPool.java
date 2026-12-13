@@ -415,10 +415,6 @@ final class DungeonWarmPool {
         floorOneBuilding.set(false);
     }
 
-    boolean isReusableEndless(String worldName) {
-        return ENDLESS_BASE.equals(worldName) || claimedEndless.containsKey(worldName);
-    }
-
     World takeVoid() {
         World world = warmVoid;
         warmVoid = null;

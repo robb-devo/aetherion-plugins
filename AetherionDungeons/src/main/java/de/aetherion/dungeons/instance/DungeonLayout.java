@@ -668,15 +668,6 @@ public final class DungeonLayout {
         return combatRooms.get(index);
     }
 
-    public CombatRoom lootRoom() {
-        for (CombatRoom room : combatRooms) {
-            if (room.lootRoom()) {
-                return room;
-            }
-        }
-        return combatRooms.get(Math.min(1, combatRooms.size() - 1));
-    }
-
     public int combatCount() {
         return combatRooms.size();
     }
@@ -687,10 +678,6 @@ public final class DungeonLayout {
 
     public Room exit() {
         return exit;
-    }
-
-    public CombatRoom hall() {
-        return combatRooms.get(0);
     }
 
     public List<Integer> neighbors(int roomIndex) {
@@ -824,10 +811,6 @@ public final class DungeonLayout {
             case 5 -> "V";
             default -> String.valueOf(value);
         };
-    }
-
-    public static String chamberName(int index) {
-        return "Chamber " + roman(index + 1);
     }
 
     public static String shapeLabel(Shape shape) {

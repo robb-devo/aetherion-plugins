@@ -84,14 +84,6 @@ public final class InstanceManager {
         return sessionOf(player) != null;
     }
 
-    public void enterPrototype(Player player) {
-        enterPrototype(player, false, 1);
-    }
-
-    public void enterPrototype(Player player, boolean bossOnly) {
-        enterPrototype(player, bossOnly, 1);
-    }
-
     public void enterPrototype(Player player, boolean bossOnly, int floor) {
         if (player == null || !player.isOnline()) {
             return;
@@ -607,10 +599,6 @@ public final class InstanceManager {
         }
     }
 
-    public void onCombatMobDeath(World world, int roomIndex) {
-        plugin.getServer().getScheduler().runTask(plugin, () -> tryClearRoom(sessionOf(world), roomIndex));
-    }
-
     public void scanCombatRooms(World world) {
         plugin.getServer().getScheduler().runTask(plugin, () -> scanSession(sessionOf(world)));
     }
@@ -828,10 +816,6 @@ public final class InstanceManager {
         } finally {
             PrototypeDungeonBuilder.resetPartyScale();
         }
-    }
-
-    private World createVoidWorld(String name) {
-        return createSlimVoidWorld(name);
     }
 
     /** Shared by live instances and the warm pool. */
@@ -1079,10 +1063,6 @@ public final class InstanceManager {
         return file.delete() && ok;
     }
 
-    private static String coreRoman(int floor) {
-        return floor >= 3 ? "III" : floor >= 2 ? "II" : "I";
-    }
-
     private static String floorId(int floor) {
         if (floor == EndlessSchemBuilder.ENTER_CODE) {
             return EndlessSchemBuilder.FLOOR_ID;
@@ -1127,9 +1107,5 @@ public final class InstanceManager {
             return "§bFrostbound melts";
         }
         return "§5The Sentinel falls";
-    }
-
-    public List<DungeonSession> sessions() {
-        return List.copyOf(byOwner.values());
     }
 }

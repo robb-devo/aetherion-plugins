@@ -22,7 +22,6 @@ public final class BossEngineBridge {
     public static final String SENTINEL = "dungeon_sentinel";
     public static final String FROSTBOUND = "dungeon_frostbound";
     public static final String AETHERION = "dungeon_aetherion";
-    public static final String TEMPLATE = SENTINEL;
     private static final Set<String> DUNGEON_BOSSES = Set.of(SENTINEL, FROSTBOUND, AETHERION);
     /** Floor 3 mid-clear elites. Never floor bosses: killing one must not end the floor. */
     public static final String CHAINWARDEN = "ashen_chainwarden";
@@ -221,10 +220,6 @@ public final class BossEngineBridge {
     public static boolean isAshesElite(Entity entity) {
         String id = templateId(entity);
         return id != null && ASHES_ELITES.contains(id.toLowerCase());
-    }
-
-    public static boolean isMythBoss(Entity entity) {
-        return AETHERION.equalsIgnoreCase(templateId(entity));
     }
 
     public static String templateId(Entity entity) {
