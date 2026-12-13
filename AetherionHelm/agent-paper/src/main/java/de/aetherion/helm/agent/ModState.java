@@ -80,10 +80,10 @@ final class ModState {
     }
 
     static String until(Entry e) {
-        if (e.until() <= 0) return "dauerhaft";
+        if (e.until() <= 0) return "permanent";
         long left = e.until() - System.currentTimeMillis();
         long min = Math.max(1, left / 60_000);
-        String rest = min < 60 ? min + " Min." : min < 2880 ? (min / 60) + " Std." : (min / 1440) + " Tage";
-        return "bis " + new SimpleDateFormat("dd.MM.yyyy HH:mm").format(new Date(e.until())) + " (noch " + rest + ")";
+        String rest = min < 60 ? min + " min" : min < 2880 ? (min / 60) + " h" : (min / 1440) + " days";
+        return "until " + new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(e.until())) + " (" + rest + " left)";
     }
 }

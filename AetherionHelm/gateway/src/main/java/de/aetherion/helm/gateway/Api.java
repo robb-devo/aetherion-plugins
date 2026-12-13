@@ -707,7 +707,7 @@ public final class Api {
     }
 
     private static String kickText(String reason, String by) {
-        return "§c§lDu wurdest gekickt\n\n§7" + (reason == null || reason.isBlank() ? "Kein Grund angegeben" : reason) + "\n\n§8von " + by;
+        return "§c§lYou were kicked\n\n§7" + (reason == null || reason.isBlank() ? "No reason given" : reason) + "\n\n§8by " + by;
     }
 
     // ---------------------------------------------------------------- team, audit, alerts, settings

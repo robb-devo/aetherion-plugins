@@ -83,7 +83,7 @@ public final class Moderation {
         if ("warn".equals(type)) {
             ObjectNode a = Json.obj();
             a.put("uuid", t.uuid());
-            a.put("text", "§c§lVerwarnung§r§7 von " + by + ": §f" + (reason == null ? "" : reason));
+            a.put("text", "§c§lWarning§r§7 from " + by + ": §f" + (reason == null ? "" : reason));
             sendToPlayer(t.uuid(), "message", a);
         }
         return id;

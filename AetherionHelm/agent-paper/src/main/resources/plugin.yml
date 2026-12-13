@@ -6,8 +6,8 @@ description: Live link to the Aetherion Helm staff app (stats, console, inventor
 authors: [Robb]
 commands:
   report:
-    description: Einen Spieler beim Team melden
-    usage: /report <Spieler> <Grund>
+    description: Report a player to the staff
+    usage: /report <player> <reason>
     aliases: [melden]
   helm:
     description: Status der Verbindung zu Aetherion Helm

@@ -180,11 +180,11 @@ public final class HelmAgent extends JavaPlugin {
         if (command.getName().equals("helm")) {
             boolean up = link != null && link.connected();
             sender.sendMessage(Component.text("Aetherion Helm · " + server + " · ", NamedTextColor.GRAY)
-                    .append(Component.text(up ? "verbunden" : "nicht verbunden", up ? NamedTextColor.GREEN : NamedTextColor.RED)));
+                    .append(Component.text(up ? "connected" : "not connected", up ? NamedTextColor.GREEN : NamedTextColor.RED)));
             return true;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("Nur für Spieler.");
+            sender.sendMessage("Players only.");
             return true;
         }
         if (args.length < 2) {
