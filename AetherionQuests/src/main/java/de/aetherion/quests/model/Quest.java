@@ -327,18 +327,6 @@ public class Quest {
      * =========================================================
      */
 
-    public void clearWaypoint() {
-
-        this.targetWorld = null;
-
-        this.targetX = 0;
-
-        this.targetY = 0;
-
-        this.targetZ = 0;
-
-    }
-
 
     /*
      * =========================================================
@@ -417,12 +405,6 @@ public class Quest {
         this.requiredCategoryLevel = Math.max(0, minLevel);
     }
 
-
-    /** {@code skillId} is a skill's key ("mining", "combat"...). */
-    public void requireSkill(String skillId, int minLevel) {
-        this.requiredSkillId = skillId;
-        this.requiredSkillLevel = Math.max(0, minLevel);
-    }
 
 
     public void requireAccountLevel(int minLevel) {

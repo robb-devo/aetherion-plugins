@@ -259,16 +259,6 @@ public final class QuestHint {
         tickPlayer(player);
     }
 
-    /** Remember a soft next-step without forcing the bossbar if a quest is already active. */
-    public static void remember(Player player, String npcId, String label) {
-        if (player == null || npcId == null || npcId.isBlank()) {
-            return;
-        }
-        String name = label == null || label.isBlank() ? pretty(npcId) : label;
-        ARRIVED_AT.remove(player.getUniqueId());
-        PENDING.put(player.getUniqueId(), new Hint(npcId.toLowerCase(Locale.ROOT), name, null));
-    }
-
     /** NPC id of the remembered soft trail (visible or waiting), or null. */
     public static String pendingNpc(Player player) {
         if (player == null) {
@@ -300,25 +290,6 @@ public final class QuestHint {
             PENDING.remove(player.getUniqueId());
             ARRIVED_AT.remove(player.getUniqueId());
         }
-    }
-
-    public static boolean has(Player player) {
-        return player != null && HINTS.containsKey(player.getUniqueId());
-    }
-
-    /** Soft-hint / trail target (NPC), or null. */
-    public static Location targetLocation(Player player) {
-        if (player == null) {
-            return null;
-        }
-        Hint hint = HINTS.get(player.getUniqueId());
-        if (hint == null) {
-            hint = PENDING.get(player.getUniqueId());
-        }
-        if (hint == null) {
-            return null;
-        }
-        return locate(player, hint.npcId());
     }
 
     /** The visible soft hint's target (null while no hint card shows): the radar draws it like a quest's. */

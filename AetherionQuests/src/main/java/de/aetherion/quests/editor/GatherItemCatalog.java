@@ -44,19 +44,6 @@ public final class GatherItemCatalog {
         return out;
     }
 
-    public static boolean containsId(String id) {
-        if (id == null || id.isBlank()) {
-            return false;
-        }
-        String needle = id.trim();
-        for (Material material : VANILLA) {
-            if (material != null && material.name().equalsIgnoreCase(needle)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public static String pretty(String id) {
         if (id == null || id.isBlank()) {
             return "Item";

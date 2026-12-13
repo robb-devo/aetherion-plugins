@@ -31,12 +31,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class DialogPace {
 
-    /**
-     * Nominal beat of one short line (~3.0s). Kept for follow-ups that don't know the text
-     * they're waiting on; anything that does should use {@link #beat(String)} / {@link #untilFree(Player)}.
-     */
-    public static final long LINE_GAP_TICKS = 60L;
-
     /** Bubble wrap width — must match {@code TalkUx.line} so typing time is exact. */
     public static final int WRAP_PX = 168;
 
@@ -104,16 +98,9 @@ public final class DialogPace {
     }
 
     /**
-     * Book the next slot on {@code player}'s clock for {@code line}. Returns the delay in ticks
-     * (0 = say it now) after which the line may start; the clock then stays busy until the line
-     * has typed out and been read.
-     */
-    public static long reserve(Player player, String line) {
-        return reserve(player, null, line);
-    }
-
-    /**
-     * {@link #reserve(Player, String)} for a line of {@code speaker}. A different NPC's lines never make this one wait:
+     * Book the next slot on {@code player}'s clock for {@code line} of {@code speaker}. Returns the delay in ticks
+     * (0 = say it now) after which the line may start; the clock then stays busy until the line has typed out and
+     * been read. A different NPC's lines never make this one wait:
      * the player clicked someone new, so the clock is theirs at once and the old NPC's booked lines are dropped (see
      * {@link #generation}). Robb 2026-12-09: "manche npcs reagieren enorm verzögert, wenn man sie anspricht. man
      * klickt also intuitiv mehrmals bis es dann irgendwann geht" (the opener waited for the last NPC's lines and

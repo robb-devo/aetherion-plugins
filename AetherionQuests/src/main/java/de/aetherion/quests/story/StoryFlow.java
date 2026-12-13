@@ -50,10 +50,6 @@ public final class StoryFlow {
     private StoryFlow() {
     }
 
-    public static boolean isStoryNpc(String npcId) {
-        return npcId != null && STORY_NPCS.contains(npcId.toLowerCase(Locale.ROOT));
-    }
-
     /** @return true when the click was a story beat (the caller stops). */
     public static boolean handle(Player player, QuestNPC npc, QuestManager qm, DialogManager dm) {
         if (player == null || npc == null || qm == null || dm == null || npc.getId() == null) {

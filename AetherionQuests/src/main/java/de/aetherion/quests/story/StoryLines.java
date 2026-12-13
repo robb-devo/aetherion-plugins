@@ -318,18 +318,6 @@ public final class StoryLines {
         return true;
     }
 
-    /** English lines for {@code id} (chained ids concatenated); null when unknown. */
-    public static String[] english(String id) {
-        if (!has(id)) {
-            return null;
-        }
-        List<String> out = new ArrayList<>();
-        for (String part : id.split("\\+")) {
-            out.addAll(List.of(EN.get(part)));
-        }
-        return out.toArray(String[]::new);
-    }
-
     /** Lines in the reader's language (German from {@code dialogs.<id>}, part by part). */
     public static String[] lines(Player player, String id) {
         if (!has(id)) {

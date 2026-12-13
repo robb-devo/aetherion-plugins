@@ -167,21 +167,6 @@ public final class CombatTeach {
      * LINES + FLOW
      * ========================================================= */
 
-    /** Vex's offer: the drill in three lines (dialog {@code vex_combat_drill}), or the stub's kit check. */
-    public static String[] introLines(Player player) {
-        if (drill) {
-            return LangPack.dialogs(player, "vex_combat_drill", new String[] {
-                    "Sergeant Vex. Spam-clicking gets you killed out there. So we drill on my golem.",
-                    "Yellow §e!§f means parry, red §c!!§f means roll. Both only when the mark turns §agreen§f.",
-                    "Then three full swings in a row: a §6finisher§f. Your keys stand over your hotbar. Ready?"
-            });
-        }
-        return LangPack.dialogs(player, "vex_combat_intro", new String[] {
-                "Sergeant Vex. Fighting here isn't hold-click-and-pray.",
-                "Armour on, blade in hand. Then look at me."
-        });
-    }
-
     /** Vex's answer to "Sir, yes sir" (replaces his Borderlands "ten hostiles" bark for this beat). */
     public static String acceptLine(Player player) {
         return drill

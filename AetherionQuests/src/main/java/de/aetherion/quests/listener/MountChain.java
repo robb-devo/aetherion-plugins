@@ -448,15 +448,6 @@ public final class MountChain {
                 && item.getItemMeta().getPersistentDataContainer().has(SHOE_KEY, PersistentDataType.BYTE);
     }
 
-    private static boolean hasShoes(Player player) {
-        for (ItemStack item : player.getInventory().getContents()) {
-            if (isShoes(item)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private static boolean takeShoes(Player player) {
         ItemStack[] contents = player.getInventory().getContents();
         for (int i = 0; i < contents.length; i++) {

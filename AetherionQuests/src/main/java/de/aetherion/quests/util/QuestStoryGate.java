@@ -130,11 +130,6 @@ public final class QuestStoryGate {
         return LESSON_SET.contains(questId.toLowerCase(Locale.ROOT));
     }
 
-    /** Morningbell's lessons (the dev menu and the landing file exactly these). */
-    public static Set<String> tutorialQuestIds() {
-        return LESSON_SET;
-    }
-
     public static String[] tutorialDoneQuestIds() {
         return LESSONS.clone();
     }

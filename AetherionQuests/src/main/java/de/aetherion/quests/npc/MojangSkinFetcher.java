@@ -10,8 +10,6 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
-import java.util.UUID;
 
 /**
  * Direct Mojang profile + session texture fetch.
@@ -104,22 +102,5 @@ public final class MojangSkinFetcher {
             JsonElement el = JsonParser.parseReader(reader);
             return el != null && el.isJsonObject() ? el.getAsJsonObject() : null;
         }
-    }
-
-    static UUID parseUndashed(String id) {
-        if (id == null) {
-            return null;
-        }
-        String raw = id.toLowerCase(Locale.ROOT).replace("-", "");
-        if (raw.length() != 32) {
-            return null;
-        }
-        return UUID.fromString(
-                raw.substring(0, 8) + "-"
-                        + raw.substring(8, 12) + "-"
-                        + raw.substring(12, 16) + "-"
-                        + raw.substring(16, 20) + "-"
-                        + raw.substring(20, 32)
-        );
     }
 }

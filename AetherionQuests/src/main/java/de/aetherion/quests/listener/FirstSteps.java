@@ -154,17 +154,6 @@ public final class FirstSteps {
         }
     }
 
-    /** One line on the action bar: where the thread stands (an NPC with nothing new to say). */
-    static void status(Player player) {
-        String line = switch (step(player)) {
-            case MEET -> LangPack.ui(player, "tip.first_steps_meet", "§7Next: §fMiss Ledger §7· in the capital, she welcomes you");
-            case HORSE -> LangPack.ui(player, "tip.first_steps_horse", "§7Next: §fa horse §7· Temper, forge down south");
-            case LEDGER -> LangPack.ui(player, "tip.first_steps_ledger", "§7Next: §fMiss Ledger §7· the capital");
-            default -> LangPack.ui(player, "tip.first_steps_open", "§7The island is yours. §fMiss Ledger §7sends you anywhere.");
-        };
-        de.aetherion.core.api.ActionBarLane.show(player, net.kyori.adventure.text.Component.text(line), 80, 10);
-    }
-
     private static void say(Player player, String npcId, String key, String english) {
         QuestNPC npc = de.aetherion.quests.npc.QuestNPCRegistry.getNPC(npcId);
         String line = LangPack.say(player, key, english);

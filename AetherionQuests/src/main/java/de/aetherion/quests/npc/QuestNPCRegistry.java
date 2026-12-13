@@ -3,9 +3,6 @@ package de.aetherion.quests.npc;
 
 import de.aetherion.quests.model.Quest;
 
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Entity;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -68,53 +65,7 @@ public class QuestNPCRegistry {
 
 
 
-    public static void removeNPC(
-            String id
-    ) {
 
-        npcs.remove(id);
-
-    }
-
-
-
-    public static void removeNPCEntity(
-            String id
-    ) {
-
-
-        QuestNPC npc =
-                npcs.get(id);
-
-
-        if (npc == null) {
-
-            return;
-
-        }
-
-
-        if (npc.getEntityId() != null) {
-
-
-            Entity entity =
-                    Bukkit.getEntity(
-                            npc.getEntityId()
-                    );
-
-
-            if (entity != null) {
-
-                entity.remove();
-
-            }
-
-        }
-
-
-        npcs.remove(id);
-
-    }
 
 
 

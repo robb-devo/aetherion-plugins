@@ -34,10 +34,6 @@ public class QuestProgressDisplay {
     private static final Set<UUID> suppressed = ConcurrentHashMap.newKeySet();
 
 
-    public static void showQuestCompass(Player player, QuestManager questManager) {
-        showProgress(player, questManager);
-    }
-
 
     public static void suppress(Player player) {
         if (player == null) {
