@@ -24,8 +24,8 @@
   {
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_0.png",
-   "ascent": 0,
-   "height": 46,
+   "ascent": 3,
+   "height": 52,
    "chars": [
     "\ue700"
    ]
@@ -33,8 +33,8 @@
   {
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_1.png",
-   "ascent": 0,
-   "height": 59,
+   "ascent": 3,
+   "height": 65,
    "chars": [
     "\ue701"
    ]
@@ -42,8 +42,8 @@
   {
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_2.png",
-   "ascent": 0,
-   "height": 71,
+   "ascent": 3,
+   "height": 77,
    "chars": [
     "\ue702"
    ]
@@ -51,8 +51,8 @@
   {
    "type": "bitmap",
    "file": "aetherion:font/carrier/plate_3.png",
-   "ascent": 0,
-   "height": 83,
+   "ascent": 3,
+   "height": 89,
    "chars": [
     "\ue703"
    ]

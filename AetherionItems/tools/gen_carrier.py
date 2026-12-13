@@ -95,6 +95,12 @@ CD_X, CD_W = 4, 116
 SOCKET = 9                       # icon socket width inside HP and cooldown frames (divider at x = 9)
 SOCKETED = ('hp', 'cd', 'cd_ready', 'cd_deny')
 PLATE_H = (46, 59, 71, 83)       # by cooldown rows 0..3
+# The corner (2026-12-13): the plate glyph starts CORNER_BLEED px up and left of the tile (= the shader's MARGIN,
+# so it meets the screen edge), its arm runs CORNER_ARM px past the tile along the top, its leg CORNER_LEG px down
+# the left. Mirrored in HudPen (PLATE_X, PLATE_ADVANCE). The tallest glyph, E + 83 + leg = 89 px, keeps every
+# vertex under GUI y 100 (its top sits at GUI 7).
+CORNER_BLEED, CORNER_ARM, CORNER_LEG = 3, 36, 3
+CORNER_R, CORNER_FILLET = 6, 12
 INFO_WELLS = ((5, 36), (43, 40), (85, 35))   # x, width of the three sunk fields under the bars (armour, coins, shards)
 RADAR = 64
 LOC_Y, LOC_H = 68, 13            # place plate under the radar (text row at 70)
@@ -208,51 +214,127 @@ def pin(p):
 # ----------------------------------------------------------------------------- status frame
 
 def plate(rows):
-    """The status plate (2026-12-06, Robb: "diese kachel oben links, nochmal polishen und rausholen was geht"): the
-    body is a touch lighter at the top and darker at the foot, a second, lilac line runs inside the ink outline, the
-    top lip carries a gilded cartouche over the crest's side, the corners wear gilded studs, and the three numbers
-    under the bars sit in sunk fields of their own."""
+    """The status tile grown into the screen's top left corner (2026-12-13, Robb: "iwie cool clean in die ecke
+    eingefuegt ... wie bsp bei diablo oder path of exile"). The glyph starts CORNER_BLEED px left of and above the
+    tile (the shader's MARGIN), so its top and left edge are the screen's own: a brass rail runs along both screen
+    edges and flows on past the tile (a tapering arm along the top, a short one down the left), the tile's free
+    sides wear a three-pixel brass rim with a rounded foot corner and a gem on it, and concave brass fillets sweep
+    the rim into the rails where they meet. Everything inside (bars, info fields, cooldown rows) stays where it was.
+
+    Canvas coordinates are screen art px from the corner; the tile's own (0, 0) is (E, E)."""
+    E = CORNER_BLEED
     h = PLATE_H[rows]
-    p = canvas(FRAME_W, h)
+    W, H = E + FRAME_W + CORNER_ARM, E + h + CORNER_LEG
+    p = canvas(W, H)
+    X1, Y1 = E + FRAME_W - 1, E + h - 1          # the tile's last column / row (its rim's outer edge)
+    R = CORNER_R
+    ccx, ccy = X1 - R, Y1 - R                   # the foot corner's round
+
+    def rim_d(x, y):
+        """Distance from the tile's free outline (right, bottom, round foot corner), or -1 outside the tile."""
+        if x > X1 or y > Y1:
+            return -1
+        if x > ccx and y > ccy:
+            d = R + 0.5 - math.hypot(x - ccx, y - ccy)
+            return -1 if d < 0 else int(d)
+        return min(X1 - x, Y1 - y)
+
     top, foot = mix(BODY, (255, 255, 255), 0.05), mix(BODY, INK, 0.30)
-    for y in range(1, h - 1):
-        c = mix(top, foot, (y - 1) / max(1.0, h - 3.0))
-        for x in range(1, FRAME_W - 1):
-            p.at(x, y, c, BODY_A)
-    # bevel: light on the top/left lip, shadow on the bottom/right one
-    for x in range(2, FRAME_W - 2):
-        p.at(x, 1, BEV_HI)
-        p.at(x, h - 2, BEV_LO)
-    for y in range(2, h - 2):
-        p.at(1, y, BEV_HI)
-        p.at(FRAME_W - 2, y, BEV_LO)
-    frame_rect(p, 0, 0, FRAME_W, h)
-    # the inner line, a hair inside the lip
-    for x in range(4, FRAME_W - 4):
-        p.at(x, 2, BRASS_FAINT)
-        p.at(x, h - 3, mix(BODY, BRASS, 0.12))
-    for y in range(4, h - 4):
-        p.at(2, y, BRASS_FAINT)
-        p.at(FRAME_W - 3, y, mix(BODY, BRASS, 0.12))
-    # lilac corner brackets, like the menu frames, with a gilded stud in each
-    for cx, cy, sx, sy in ((3, 3, 1, 1), (FRAME_W - 4, 3, -1, 1), (3, h - 4, 1, -1), (FRAME_W - 4, h - 4, -1, -1)):
-        for k in range(4):
-            p.at(cx + sx * k, cy - sy, BRASS_DIM)
-            p.at(cx - sx, cy + sy * k, BRASS_DIM)
-        p.at(cx - sx, cy - sy, GOLD[3])
-        p.at(cx, cy - sy, BRASS_HI)
-        p.at(cx - sx, cy, BRASS_HI)
-    # a gilded cartouche in the top lip, over the bars: a short line that thins out, a gem in its middle
-    mid = BAR_X + BAR_W // 2
+    rim = (OUT, RIM_HI, RIM_MID, BEV_LO)        # outer outline, lit brass, brass body, the groove inside
+    for y in range(H):
+        for x in range(W):
+            d = rim_d(x, y)
+            if d < 0:
+                continue
+            if d < len(rim):
+                c = rim[d]
+                if d == 1 and (x > ccx and y > ccy or y == Y1 - 1):
+                    c = RIM_MID if y == Y1 - 1 and x <= ccx else c   # the foot's lit line is a shade lower
+                p.at(x, y, c)
+            else:
+                p.at(x, y, mix(top, foot, max(0.0, y - E) / max(1.0, h - 1.0)), BODY_A)
+
+    # the rails on the screen's edges: brass body, a lit line, a shadow line, and the groove under them
+    def rail_px(i, t):
+        """Colour of the i-th pixel (0 = at the screen edge) of a rail t px thick."""
+        return (RIM_MID, BRASS_HI, RIM_LO)[i] if t == 3 else ((RIM_MID, BRASS)[i] if t == 2 else RIM_HI)
+
+    for x in range(0, X1 + 1):
+        for i in range(3):
+            p.at(x, i, rail_px(i, 3))
+        if rim_d(x, E) >= len(rim) or x < E:
+            p.at(x, E, BEV_LO)
+    for y in range(0, Y1 + 1):
+        for i in range(3):
+            p.at(i, y, rail_px(i, 3))
+        if rim_d(E, y) >= len(rim):
+            p.at(E, y, BEV_LO)
+    # the arms past the tile: along the top they taper 3 -> 2 -> 1 px and end in a stud; down the left, short
+    arm = CORNER_ARM - 4
+    for k in range(arm):
+        x = X1 + 1 + k
+        t = 3 if k < arm * 0.45 else (2 if k < arm * 0.8 else 1)
+        for i in range(t):
+            p.at(x, i, rail_px(i, t))
+        p.at(x, t, OUT)
+    tip = X1 + arm + 1
+    diamond(p, tip, 1, 2, OUT)
+    diamond(p, tip, 1, 1, GOLD[2], GOLD[5])
+    stud = X1 + int(arm * 0.45)
+    diamond(p, stud, 1, 1, GOLD[3], hx('#fff6cf'))
+    for k in range(CORNER_LEG):
+        y = Y1 + 1 + k
+        t = 3 if k < CORNER_LEG - 1 else 2
+        for i in range(t):
+            p.at(i, y, rail_px(i, t))
+        p.at(t, y, OUT)
+    p.at(0, H - 1, RIM_HI)
+    # concave fillets where the rim meets a rail: the corner between them filled with brass on a quarter round,
+    # so the tile's edge sweeps into the screen edge instead of meeting it square
+    for (bx, by, fw, fh) in ((X1 + 1, 3, CORNER_FILLET, CORNER_FILLET), (3, Y1 + 1, CORNER_FILLET, CORNER_LEG)):
+        cx, cy, m = bx + fw, by + fh, (fw + fh) / 2.0
+        for j in range(fh):
+            for i in range(fw):
+                x, y = bx + i, by + j
+                dd = math.hypot((x + 0.5 - cx) / fw, (y + 0.5 - cy) / fh) * m
+                if dd > m + 1.5:
+                    p.at(x, y, RIM_MID)
+                elif dd > m + 0.5:
+                    p.at(x, y, RIM_LO)
+                elif dd > m - 0.6:
+                    p.at(x, y, OUT)
+    # where the fillets meet the tile, the rim's outline opens into them
+    for j in range(3, 3 + CORNER_FILLET - 2):
+        p.at(X1, j, RIM_MID)
+    for i in range(3, 3 + CORNER_FILLET - 2):
+        p.at(i, Y1, RIM_MID)
+    # studs: the two junctions; on the foot corner a clasp: a gem in an outlined lozenge with short guards
+    diamond(p, X1 - 1, 1, 1, GOLD[2], GOLD[4])
+    diamond(p, 1, Y1 - 1, 1, GOLD[2], GOLD[4])
+    gx, gy = X1 - 2, Y1 - 2
+    diamond(p, gx, gy, 4, OUT)
+    diamond(p, gx, gy, 3, GOLD[1])
+    diamond(p, gx, gy, 2, GOLD[3], GOLD[5])
+    p.at(gx - 1, gy - 1, GOLD[4])
+    p.at(gx, gy - 1, GOLD[4])
+    p.at(gx - 1, gy, GOLD[4])
+    # a gilded cartouche on the top rail over the bars: a line that thins out, a gem in its middle
+    mid = E + BAR_X + BAR_W // 2
     for k in range(0, 26):
-        c = mix(GOLD[2], BODY, k / 26.0)
-        p.at(mid - 2 - k, 1, c)
-        p.at(mid + 2 + k, 1, c)
-    diamond(p, mid, 1, 1, GOLD[2], GOLD[4])
-    p.at(mid, 0, GOLD[1])
+        c = mix(GOLD[4], RIM_MID, k / 26.0)
+        p.at(mid - 3 - k, 1, c)
+        p.at(mid + 3 + k, 1, c)
+    diamond(p, mid, 1, 2, GOLD[2], GOLD[4])
+    p.at(mid, 0, hx('#fff6cf'))
+    # a faint inner line a hair inside the tile, along the rails
+    for x in range(E + 3, X1 - 5):
+        p.at(x, E + 2, BRASS_FAINT)
+    for y in range(E + 3, Y1 - 5):
+        p.at(E + 2, y, BRASS_FAINT)
     # the sunk fields of the info row
     for x0, w in INFO_WELLS:
-        y0, y1 = INFO_Y - 1, INFO_Y + 7
+        x0 += E
+        y0, y1 = E + INFO_Y - 1, E + INFO_Y + 7
         fill(p, x0, y0, x0 + w - 1, y1, ink('#14121b'))
         for x in range(x0, x0 + w):
             p.at(x, y0, ink('#0b0a10'))
@@ -264,12 +346,19 @@ def plate(rows):
             p.at(cx, cy, mix(top, foot, 0.6), BODY_A)
     if rows:
         # divider between the vitals and the cooldown rows: a hairline with a centred stud
-        y = CD_Y0 - 3
-        for x in range(8, FRAME_W - 8):
+        y = E + CD_Y0 - 3
+        for x in range(E + 8, E + FRAME_W - 8):
             p.at(x, y, BRASS_FAINT)
-        for x in (7, FRAME_W - 8):
+        for x in (E + 7, E + FRAME_W - 8):
             p.at(x, y, BRASS_DIM)
-        diamond(p, FRAME_W // 2, y, 1, GOLD[1], GOLD[3])
+        diamond(p, E + FRAME_W // 2, y, 1, GOLD[1], GOLD[3])
+    # a soft ink shadow down and right of the frame, so it sits on the world instead of being pasted on it
+    solid = p.px[..., 3] > 0
+    for off, alpha in ((2, 56), (1, 120)):
+        cast = np.zeros_like(solid)
+        cast[off:, off:] = solid[:-off, :-off]
+        p.put(cast & ~solid, INK, alpha)
+        solid = p.px[..., 3] > 0
     pin(p)
     return p.image()
 
@@ -1635,7 +1724,7 @@ def main():
                      'chars': [chr(cp)]})
 
     for rows in range(4):
-        bitmap('plate_%d' % rows, plate(rows), CP_PLATE + rows)
+        bitmap('plate_%d' % rows, plate(rows), CP_PLATE + rows, ascent=CORNER_BLEED)
     bitmap('crest', crest(), CP_CREST)
     for i, kind in enumerate(FRAMES):
         bitmap('frame_' + kind, bar_frame(kind), CP_FRAME + i)

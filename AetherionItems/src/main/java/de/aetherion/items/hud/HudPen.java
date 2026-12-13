@@ -67,6 +67,13 @@ final class HudPen {
     static final int LINE = 9;
 
     static final int PLATE_W = 124;
+    /**
+     * The plate glyph grows into the screen corner (gen_carrier.py CORNER_*): it starts this many px left of (and,
+     * by its ascent, above) the tile, at the screen edge, and runs an arm past the tile's right edge.
+     */
+    static final int PLATE_X = -3;
+    /** The plate glyph's advance: bleed 3 + tile 124 + arm 36, + 1. */
+    static final int PLATE_ADVANCE = 3 + PLATE_W + 36 + 1;
     static final int CREST_W = 26;
     static final int RADAR_W = 64;
     static final int ICON_W = 7;
