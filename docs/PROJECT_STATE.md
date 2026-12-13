@@ -725,7 +725,7 @@ fcb4a10c = PR 440 + PR 442, without PR 441; Core 3bce590a, Mining 67b4e0b0), nob
 Right after, round `oldworlds` (same ssh, bundle `deploy/lullmove/oldworlds/` on branch claude/lullmove-deploy): mmo-m's
 old worlds jawcamp, aether_veins, swallowed_isles deleted (49 MB); mmo-m's default world is now `mines` (void,
 AetherionCore generator, no nether/end; jawcamp's datapacks incl. the armour trims, playerdata, advancements, stats,
-data moved in). mmo-c's unloaded aether_veins deleted too. Known small hole: `/lullveins` from mmo-c/mmo-t before a
+data moved in). mmo-c's old aether_veins (11 MB) only renamed to aether_veins.moved-20261213 until Robb says "weg". Known small hole: `/lullveins` from mmo-c/mmo-t before a
 player's first snapshot from mmo-r shows an empty Lullveins state.
 
 Robb (2026-12-13): "dafür haben wir das velocity Netzwerk", the sphere takes its load off the main world. mmo-m was
