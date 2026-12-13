@@ -13,9 +13,11 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.scheduler.BukkitRunnable;
 
 /**
- * The mine server (mmo-m) hosts no place any more (Robb, 2026-12 cleanup, audit row R3). A character whose ledger
- * still names it lands there once and is sent on to the main world: a short wait after the join (the arrival settles
- * first), then again every few seconds while the player is still here.
+ * The mine server (mmo-m) lost Jawcamp and the old mines in the 2026-12 cleanup (audit row R3). Since 2026-12-13 it
+ * hosts the Lullveins (Robb: the load goes over the network); then this pass-through stands aside and the Lullveins
+ * take everyone who joins. Only when the sphere is not hosted here (lullveins.yml {@code host: main} or off) a
+ * character whose ledger still names it lands there once and is sent on to the main world: a short wait after the
+ * join (the arrival settles first), then again every few seconds while the player is still here.
  */
 final class MinesPassThrough implements Listener {
 
@@ -36,6 +38,12 @@ final class MinesPassThrough implements Listener {
                 && !ServerNames.isMain(router.here());
     }
 
+    /** The Lullveins live on this server: whoever joins is theirs. */
+    private boolean lullveinsHere() {
+        de.aetherion.mining.lullveins.Lullveins lull = plugin.getLullveins();
+        return lull != null && lull.hostedHere();
+    }
+
     private static NetworkRouter router() {
         AetherionCore core = AetherionCore.get();
         return core == null ? null : core.router();
@@ -43,11 +51,18 @@ final class MinesPassThrough implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onJoin(PlayerJoinEvent event) {
+        if (lullveinsHere()) {
+            return;
+        }
         Player player = event.getPlayer();
         new BukkitRunnable() {
             @Override
             public void run() {
                 if (!player.isOnline()) {
+                    cancel();
+                    return;
+                }
+                if (lullveinsHere()) {
                     cancel();
                     return;
                 }

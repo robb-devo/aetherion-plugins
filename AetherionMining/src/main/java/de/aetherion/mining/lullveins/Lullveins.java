@@ -90,8 +90,21 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
     private LullLamps lamps;
     private LullGlide glide;
     private LullJournal journal;
-    /** Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them. */
-    private NamespacedKey seenKey;
+    /**
+     * Set on a player who has stood in Lullveins: the Journal (AetherionItems) lists the Lullveins page for them, and
+     * the strand counts Kalle's shaft as ridden. Read on every server (the mark travels with the character, Core's
+     * CarriedTags), so it is made in the constructor and not only on the host.
+     */
+    private final NamespacedKey seenKey;
+    /**
+     * Tickets for the way across (2026-12-13, the Lullveins on mmo-m): set right before the hop, they travel in the
+     * character (every {@code lull_} mark does) and are spent on arrival. {@code /lullveins landing} on the isle's
+     * server only works with an up ticket (no free teleport to the foot of the shaft); the time in it is when it was
+     * written.
+     */
+    private final NamespacedKey upKey;
+    private final NamespacedKey downKey;
+    private static final long TICKET_MS = 5L * 60L * 1000L;
     /** Set when Master Gorm forged the player's first drill: the first loop of the Lullveins is walked. */
     private final NamespacedKey drillKey;
     private final Map<UUID, Location> exits = new ConcurrentHashMap<>();
@@ -103,6 +116,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "lullveins.yml");
         this.drillKey = new NamespacedKey(plugin, "lull_drill_made");
+        this.seenKey = new NamespacedKey(plugin, "lull_seen");
+        this.upKey = new NamespacedKey(plugin, "lull_up");
+        this.downKey = new NamespacedKey(plugin, "lull_down");
         reload();
     }
 
@@ -196,13 +212,23 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     /** Marks the player as someone who knows the place (the Journal's Atlas then lists the Lullveins page). */
     private void seen(Player player) {
-        if (seenKey != null) {
-            player.getPersistentDataContainer().set(seenKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
-        }
+        player.getPersistentDataContainer().set(seenKey, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
     }
 
     private boolean knows(Player player) {
-        return seenKey != null && player.getPersistentDataContainer().has(seenKey, org.bukkit.persistence.PersistentDataType.BYTE);
+        return player.getPersistentDataContainer().has(seenKey, org.bukkit.persistence.PersistentDataType.BYTE);
+    }
+
+    private void ticket(Player player, NamespacedKey key) {
+        player.getPersistentDataContainer().set(key, org.bukkit.persistence.PersistentDataType.LONG, System.currentTimeMillis());
+    }
+
+    /** Spends the ticket: true when it was there and fresh. */
+    private boolean spend(Player player, NamespacedKey key) {
+        var pdc = player.getPersistentDataContainer();
+        Long at = pdc.get(key, org.bukkit.persistence.PersistentDataType.LONG);
+        pdc.remove(key);
+        return at != null && System.currentTimeMillis() - at <= TICKET_MS;
     }
 
     public String worldName() {
@@ -280,12 +306,17 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
     }
 
-    /** {@code host: auto} = the main server only; {@code here} = this server; {@code off} = nowhere. */
+    /**
+     * {@code host: auto} = the mine server (Core's {@code network.mines-server}, mmo-m; Robb 2026-12-13: "dafür haben
+     * wir das velocity Netzwerk", the sphere takes its load off the main world); {@code main} = the main server (where
+     * it lived until 2026-12-13); another word = that server's Velocity name or role; {@code here} = this server;
+     * {@code off} = nowhere.
+     */
     public boolean hostedHere() {
         if (!cfg.getBoolean("enabled", true)) {
             return false;
         }
-        String host = cfg.getString("host", "auto").toLowerCase(Locale.ROOT);
+        String host = hostSetting();
         // An unquoted off (or no) is a YAML boolean and reads back as "false".
         if (host.equals("off") || host.equals("false") || host.equals("no")) {
             return false;
@@ -294,7 +325,37 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return true;
         }
         NetworkRouter router = router();
+        return router == null || hostServer().equalsIgnoreCase(router.here());
+    }
+
+    private String hostSetting() {
+        String host = cfg.getString("host", "auto");
+        return host == null || host.isBlank() ? "auto" : host.trim().toLowerCase(Locale.ROOT);
+    }
+
+    /** The Velocity name of the server that hosts the sphere ("" when nowhere or no network). */
+    String hostServer() {
+        NetworkRouter router = router();
+        String host = hostSetting();
+        if (router == null || !cfg.getBoolean("enabled", true) || host.equals("off") || host.equals("false") || host.equals("no")) {
+            return "";
+        }
+        return switch (host) {
+            case "here" -> router.here();
+            case "auto", "mines" -> router.serverFor("mines");
+            default -> router.serverFor(host);
+        };
+    }
+
+    /** This server is the main world (the Mining Isle and Kalle's chain shaft are here), or there is no network. */
+    boolean mainHere() {
+        NetworkRouter router = router();
         return router == null || ServerNames.isMain(router.here());
+    }
+
+    /** The sphere is hosted here and this is not the main world: whoever is here is here for the Lullveins. */
+    private boolean dedicated() {
+        return running && !mainHere();
     }
 
     /** Called from onEnable. The command always answers; the world only lives on its host. */
@@ -310,25 +371,27 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         shaft = new LullShaft(this);
         pm.registerEvents(shaft, plugin);
         Bukkit.getScheduler().runTask(plugin, shaft::start);
+        // what the Journal's Lullveins page reads lives on the player (it travels), so the page opens on every server
+        run = new LullRun(this);
+        finds = new LullFinds(this);
+        journal = new LullJournal(this);
+        pm.registerEvents(journal, plugin);
         if (!hostedHere()) {
-            plugin.getLogger().info("Lullveins is hosted on the main server; /lullveins sends players there.");
+            String host = hostServer();
+            plugin.getLogger().info("Lullveins is hosted on " + (host.isBlank() ? "no server" : host)
+                    + "; /lullveins and Kalle's chain shaft send players there.");
             return;
         }
         heart = new LullHeart(this);
-        run = new LullRun(this);
         forge = new LullForge(this);
         lift = new LullLift(this);
         cast = new LullCast(this);
-        finds = new LullFinds(this);
         daily = new LullDaily(this);
         hunt = new LullHunt(this);
         pm.registerEvents(hunt, plugin);
         lamps = new LullLamps(this);
         glide = new LullGlide(this);
-        journal = new LullJournal(this);
-        seenKey = new NamespacedKey(plugin, "lull_seen");
         pm.registerEvents(this, plugin);
-        pm.registerEvents(journal, plugin);
         pm.registerEvents(finds, plugin);
         pm.registerEvents(run, plugin);
         pm.registerEvents(forge, plugin);
@@ -390,9 +453,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         }
         if (forge != null) {
             forge.closeAll();
-            if (journal != null) {
-                journal.closeAll();
-            }
+        }
+        if (journal != null) {
+            journal.closeAll();
         }
         if (world != null) {
             for (Entity e : world.getEntities()) {
@@ -695,17 +758,13 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
      */
     void enter(Player player, Location exit, boolean byShaft) {
         if (!running || world == null) {
-            NetworkRouter router = router();
-            // Only hop to another server: when main is this server, travel() would run /lullveins here again.
-            if (!hostedHere() && router != null && router.canTravel()
-                    && !router.serverFor("main").equalsIgnoreCase(router.here())) {
+            if (!hostedHere()) {
                 // This server cannot see the host's switch: its own lullveins.yml (open, min-mining-level) decides
                 // who is sent over, so nobody is carried across only to be turned away.
                 if (!mayEnter(player, true)) {
                     return;
                 }
-                if (!router.travel(player, router.serverFor("main"), RouteBook.Kind.COMMAND, "lullveins",
-                        "§d✦ §7The Lullheart pulls you down…", "lullveins")) {
+                if (!sendDown(player)) {
                     LullText.say(player, "§7The way down is stuck. Try again in a moment.", "§7Der Weg nach unten klemmt. Versuch es gleich nochmal.");
                 }
                 return;
@@ -731,8 +790,17 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (!mayEnter(player, true)) {
             return;
         }
-        exits.put(player.getUniqueId(), exit != null ? exit.clone() : player.getLocation().clone());
+        comeIn(player, exit, byShaft);
+    }
+
+    /** Into the sphere (the rules are checked): in the cage over the Kernring, or straight onto the ring. */
+    private void comeIn(Player player, Location exit, boolean byShaft) {
+        if (exit != null || !isLull(player.getWorld())) {
+            exits.put(player.getUniqueId(), exit != null ? exit.clone() : player.getLocation().clone());
+        }
         boolean cage = byShaft && lift != null;
+        // already in this world (came across the network onto the Kernring): no world change tells the parts
+        boolean wasHere = isLull(player.getWorld());
         Location to = cage ? lift.arrivalStart(world) : spawnPoint(world);
         player.teleportAsync(to).thenAccept(ok -> {
             if (!ok) {
@@ -741,6 +809,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             player.setFallDistance(0f);
             if (cage) {
                 lift.arrive(player);
+            }
+            if (wasHere) {
+                greet(player, to);
+                return;
             }
             boolean de = LullText.de(player);
             HudStage.title(player, Title.title(LullText.c("§d§lLullveins"),
@@ -753,6 +825,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
 
     public void leave(Player player) {
         if (!isLull(player.getWorld())) {
+            return;
+        }
+        if (dedicated()) {
+            goUp(player);
             return;
         }
         Location back = exits.remove(player.getUniqueId());
@@ -768,6 +844,202 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                         "§7Wieder oben. Das Herz schlägt weiter. Langsamer.");
             }
         });
+    }
+
+    // ── Across the network (the sphere on its own server since 2026-12-13) ──────────────────────────────────────
+
+    /**
+     * Not hosted here: across to the server that hosts the sphere. It lets them in through the cage over the Kernring
+     * ({@code /lullveins arrive} replayed there once the character is in place). No chat line: the ride (or the bar
+     * below) says it.
+     */
+    boolean sendDown(Player player) {
+        NetworkRouter router = router();
+        String host = hostServer();
+        if (router == null || !router.canTravel() || host.isBlank() || host.equalsIgnoreCase(router.here())) {
+            return false;
+        }
+        ticket(player, downKey);
+        boolean sent = router.travel(player, host, RouteBook.Kind.COMMAND, "lullveins arrive", "", "lullveins");
+        if (!sent) {
+            player.getPersistentDataContainer().remove(downKey);
+        }
+        return sent;
+    }
+
+    /** From the sphere's own server back to the main world, to the foot of Kalle's headframe ({@code /lullveins landing}). */
+    boolean sendUp(Player player) {
+        NetworkRouter router = router();
+        if (router == null || !router.canTravel()) {
+            return false;
+        }
+        String main = router.serverFor("main");
+        if (main.isBlank() || main.equalsIgnoreCase(router.here())) {
+            return false;
+        }
+        ticket(player, upKey);
+        boolean sent = router.travel(player, main, RouteBook.Kind.COMMAND, "lullveins landing", "", "lullveins-up");
+        if (!sent) {
+            player.getPersistentDataContainer().remove(upKey);
+        }
+        return sent;
+    }
+
+    /** {@code /lullveins leave} (or Kalle's "back up") on the sphere's own server: the chain hauls them up, across. */
+    private void goUp(Player player) {
+        run.left(player);
+        player.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS, 60, 0, false, false, false));
+        player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 1.0f, 0.6f);
+        player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_STEP, SoundCategory.PLAYERS, 0.8f, 0.8f);
+        de.aetherion.core.api.ActionBarLane.show(player, LullText.c("§eKalle §8» §7" + LullText.t(player,
+                "Hold on. Up you go.", "Festhalten. Es geht nach oben.")), 60);
+        if (!sendUp(player)) {
+            player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
+            LullText.say(player, "§7The chain is stuck. Try again in a moment.", "§7Die Kette klemmt. Versuch es gleich nochmal.");
+        }
+    }
+
+    /**
+     * {@code /lullveins arrive} on the host, replayed by the router once the character has come across: through the
+     * cage over the Kernring. Whoever is riding it already (the join put them in, see {@link #onSpawnPlace}) only gets
+     * the greeting. Turned away here after all (the switch went off meanwhile): back up at once.
+     */
+    private void arrive(Player player) {
+        spend(player, downKey);
+        if (!running || world == null) {
+            if (!sendUp(player)) {
+                LullText.say(player, "§dLullveins §7isn't here right now.", "§dLullveins §7ist gerade nicht da.");
+            }
+            return;
+        }
+        if (!mayEnter(player, true)) {
+            if (dedicated()) {
+                sendUp(player);
+            }
+            return;
+        }
+        if (lift != null && lift.riding(player)) {
+            // the dark of the shaft (it came across with the character) lifts as the cage comes into the light
+            player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
+            greet(player, player.getLocation());
+            return;
+        }
+        comeIn(player, null, true);
+    }
+
+    /** The name card and the Heart's beat on the way in. */
+    private void greet(Player player, Location at) {
+        boolean de = LullText.de(player);
+        HudStage.title(player, Title.title(LullText.c("§d§lLullveins"),
+                LullText.c(de ? "§7Himmel. Hölle. Das Herz dazwischen." : "§7Heaven. Hell. The Heart between."),
+                Title.Times.times(Duration.ofMillis(600), Duration.ofMillis(3200), Duration.ofMillis(900))));
+        player.playSound(at, Sound.BLOCK_BEACON_AMBIENT, SoundCategory.AMBIENT, 1.0f, 0.6f);
+        player.playSound(at, Sound.ENTITY_WARDEN_HEARTBEAT, SoundCategory.AMBIENT, 1.2f, 0.55f);
+        seen(player);
+        run.hud(player);
+        LullChip.show(this, player);
+        cast.welcome(player);
+    }
+
+    /**
+     * {@code /lullveins landing} on the main world, replayed by the router after the way up: out of the cage at the
+     * foot of Kalle's headframe on the Mining Isle. Only with the ticket the sphere's server wrote before the hop.
+     */
+    private void landing(Player player) {
+        if (!spend(player, upKey)) {
+            return;
+        }
+        Location to = shaft == null ? null : shaft.landing();
+        if (to == null) {
+            to = Bukkit.getWorlds().get(0).getSpawnLocation();
+        } else {
+            shaft.cameUp(player);
+        }
+        Location at = to;
+        player.teleportAsync(at).thenAccept(ok -> {
+            if (!ok) {
+                return;
+            }
+            player.setFallDistance(0f);
+            player.playSound(at, Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.9f, 0.7f);
+            player.playSound(at, Sound.BLOCK_WOODEN_TRAPDOOR_CLOSE, SoundCategory.PLAYERS, 0.8f, 0.7f);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline()) {
+                    player.removePotionEffect(org.bukkit.potion.PotionEffectType.BLINDNESS);
+                }
+            }, 8L);
+            LullText.say(player, "§7Back up. The Heart keeps beating without you. Slower.",
+                    "§7Wieder oben. Das Herz schlägt weiter. Langsamer.");
+        });
+    }
+
+    /** Runs {@code then} once the player's character has come across (at most ~15 s), on the main thread. */
+    private void afterArrival(Player player, Runnable then) {
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int waited;
+
+            @Override
+            public void run() {
+                if (!player.isOnline()) {
+                    cancel();
+                    return;
+                }
+                waited += 5;
+                NetworkRouter router = router();
+                var transport = router == null ? null : router.transport();
+                if (transport != null && transport.isArriving(player.getUniqueId()) && waited < 300) {
+                    return;
+                }
+                cancel();
+                then.run();
+            }
+        }.runTaskTimer(plugin, 5L, 5L);
+    }
+
+    /** The router will replay {@code /lullveins …} for this player here (a hop's route is waiting). */
+    private static boolean routedHere(Player player, String sub) {
+        NetworkRouter router = router();
+        if (router == null) {
+            return false;
+        }
+        try {
+            RouteBook.Route route = router.routes().pendingFor(player.getUniqueId(), router.here());
+            return route != null && route.label().equals("lullveins") && route.args().length > 0
+                    && route.args()[0].equalsIgnoreCase(sub);
+        } catch (RuntimeException ex) {
+            return false;
+        }
+    }
+
+    /**
+     * On the sphere's own server nobody stands anywhere else: whoever joins comes into the Lullveins. Over the shaft
+     * (a route says {@code arrive}) they come in the cage over the Kernring, which picks them up a tick after the join;
+     * otherwise where they logged out down here, or on the Kernring.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    @SuppressWarnings("deprecation")
+    public void onSpawnPlace(org.spigotmc.event.player.PlayerSpawnLocationEvent event) {
+        if (!dedicated() || world == null) {
+            return;
+        }
+        Player player = event.getPlayer();
+        if (routedHere(player, "arrive") && lift != null) {
+            event.setSpawnLocation(lift.arrivalStart(world));
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline() || !isLull(player.getWorld())) {
+                    return;
+                }
+                lift.arrive(player);
+                if (!lift.riding(player)) {
+                    player.teleport(spawnPoint(world));
+                }
+            }, 1L);
+            return;
+        }
+        Location at = event.getSpawnLocation();
+        if (at == null || !isLull(at.getWorld())) {
+            event.setSpawnLocation(spawnPoint(world));
+        }
     }
 
     // ── Rules of the place ───────────────────────────────────────────────────────────────────────────────────
@@ -825,24 +1097,48 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
         if (world == null || !isLull(player.getWorld())) {
             return;
         }
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline() || !isLull(player.getWorld())) {
+        if (dedicated()) {
+            // On the sphere's own server the character comes across first (skills, language, the Lullveins' marks);
+            // over the shaft the router's /lullveins arrive does the rest.
+            if (routedHere(player, "arrive") || routedHere(player, "admin")) {
                 return;
             }
-            if (!mayEnter(player, false)) {
+            afterArrival(player, () -> settle(player, true));
+            return;
+        }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> settle(player, false), 10L);
+    }
+
+    /** Someone who logged in down here: allowed, out of rock and the lift shaft, the HUD and Kalle. */
+    private void settle(Player player, boolean acrossNetwork) {
+        if (!player.isOnline() || !isLull(player.getWorld())) {
+            return;
+        }
+        if (!mayEnter(player, false)) {
+            if (acrossNetwork) {
+                // not by the shaft (an old ledger, a closed switch): back to wherever they were in the main world,
+                // never to the foot of the shaft they have not reached yet
+                NetworkRouter router = router();
+                if (router != null && router.canTravel()) {
+                    router.travel(player, router.serverFor("main"), RouteBook.Kind.NONE, "", "", "lullveins-closed");
+                }
+            } else {
                 World main = Bukkit.getWorlds().get(0);
                 player.teleportAsync(main.getSpawnLocation());
-                return;
             }
-            org.bukkit.block.Block feet = player.getLocation().getBlock();
+            return;
+        }
+        org.bukkit.block.Block feet = player.getLocation().getBlock();
+        if (lift == null || !lift.riding(player)) {
             if (LullLift.inShaft(player.getLocation()) || !feet.isPassable() || !feet.getRelative(0, 1, 0).isPassable()) {
                 // In the lift shaft, or in rock (the world was generated anew while they were away).
                 player.teleportAsync(spawnPoint(world));
             }
-            run.hud(player);
-            seen(player);
-            cast.welcome(player);
-        }, 10L);
+        }
+        run.hud(player);
+        seen(player);
+        LullChip.show(this, player);
+        cast.welcome(player);
     }
 
     @EventHandler
@@ -951,9 +1247,22 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             leave(player);
             return true;
         }
+        // the two ends of a hop across the network (replayed by the router, not for typing; see arrive / landing)
+        if (sub.equals("arrive")) {
+            if (hostedHere()) {
+                arrive(player);
+            } else {
+                enter(player);
+            }
+            return true;
+        }
+        if (sub.equals("landing")) {
+            landing(player);
+            return true;
+        }
         if (sub.equals("journal") || sub.equals("page") || sub.equals("seite")) {
-            // The Lullveins page of the Journal (Atlas): for everyone who has been down here.
-            if (!running || journal == null) {
+            // The Lullveins page of the Journal (Atlas): for everyone who has been down here, on every server.
+            if (journal == null) {
                 LullText.say(player, "§dLullveins §7isn't here right now.", "§dLullveins §7ist gerade nicht da.");
             } else if (knows(player) || mayEnter(player, true)) {
                 journal.open(player);
@@ -980,8 +1289,18 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             return;
         }
         if (!running) {
-            // Not the host: only this server's own switch (who /lullveins sends over) can be changed here.
+            // Not the host: only this server's own switch (who /lullveins sends over) can be changed here, and tp
+            // goes across to the host.
             switch (what) {
+                case "tp" -> {
+                    NetworkRouter router = router();
+                    String host = hostServer();
+                    if (player == null || router == null || host.isBlank() || host.equalsIgnoreCase(router.here())
+                            || !router.travel(player, host, RouteBook.Kind.COMMAND,
+                            "lullveins admin tp " + (args.length < 3 ? "ring" : args[2]), "", "lullveins-admin")) {
+                        sender.sendMessage("§dLullveins §7is hosted on §f" + (host.isBlank() ? "no server" : host) + "§7; the hop did not start.");
+                    }
+                }
                 case "open", "close" -> {
                     cfg.set("open", what.equals("open"));
                     saveCfg();
@@ -994,8 +1313,8 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                     }
                     sender.sendMessage("§7lullveins.yml reloaded.");
                 }
-                default -> sender.sendMessage("§dLullveins §7is not hosted on this server (host: " + cfg.getString("host", "auto")
-                        + "). Here only §fopen§7, §fclose §7and §freload §7work; they decide who §f/lullveins §7sends over (now "
+                default -> sender.sendMessage("§dLullveins §7is hosted on §f" + (hostServer().isBlank() ? "no server" : hostServer())
+                        + " §7(host: " + hostSetting() + "). Here only §fopen§7, §fclose§7, §freload §7and §ftp §7work; the switch decides who §f/lullveins §7sends over (now "
                         + (open() ? "§aeveryone" : "§conly admins") + "§7).");
             }
             return;
@@ -1007,7 +1326,7 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 sender.sendMessage("§dLullveins §7is now " + (open() ? "§aopen §7(Mining " + cfg.getInt("min-mining-level", 30) + "+)" : "§cadmins only") + "§7.");
             }
             case "status" -> {
-                sender.sendMessage("§dLullveins §7world §f" + worldName() + " §7· " + (world == null ? "§cnot loaded" : "§aloaded")
+                sender.sendMessage("§dLullveins §7world §f" + worldName() + " §7on §f" + hostServer() + " §7· " + (world == null ? "§cnot loaded" : "§aloaded")
                         + " §7· " + (open() ? "§aopen" : "§cadmins only") + " §7· players §f" + (world == null ? 0 : world.getPlayers().size()));
                 if (shaft != null) {
                     sender.sendMessage(shaft.describe());

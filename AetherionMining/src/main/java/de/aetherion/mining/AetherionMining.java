@@ -22,8 +22,8 @@ public class AetherionMining extends JavaPlugin {
         getConfig().options().copyDefaults(true);
         saveConfig();
 
-        // The mine server (mmo-m) carries mmo-r's config but hosts nothing: the Eldervale isle stays on mmo-r, and
-        // whoever lands on mmo-m goes on to the main world.
+        // The mine server (mmo-m) carries mmo-r's config: the Eldervale isle stays on mmo-r. Since 2026-12-13 mmo-m hosts
+        // the Lullveins (lullveins.yml host: auto); with the sphere elsewhere, whoever lands on mmo-m goes on to main.
         boolean mineServer = MinesPassThrough.mineServer();
         if (mineServer) {
             de.aetherion.mining.isle.MineWorld.isleAway(this, true);
@@ -99,13 +99,10 @@ public class AetherionMining extends JavaPlugin {
             }
             retired.sweep();
         });
-        if (mineServer) {
-            getLogger().info("Mine server: no place is hosted here; joiners go on to the main world.");
-        }
         miningAccess = new de.aetherion.mining.api.MiningAccessImpl();
         de.aetherion.core.api.AetherServices.registerMining(miningAccess);
 
-        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the main server.
+        // Lullveins (mining endgame sphere): its own lullveins.yml, its own world on the mine server (host: auto).
         lullveins = new de.aetherion.mining.lullveins.Lullveins(this);
         PluginCommand lull = getCommand("lullveins");
         if (lull != null) {
@@ -113,6 +110,11 @@ public class AetherionMining extends JavaPlugin {
             lull.setTabCompleter(lullveins);
         }
         lullveins.start();
+        if (mineServer) {
+            getLogger().info(lullveins.hostedHere()
+                    ? "Mine server: the Lullveins are hosted here; joiners come into the sphere."
+                    : "Mine server: no place is hosted here; joiners go on to the main world.");
+        }
         try {
             // the Mining tree's Deep Fortune counts in this world
             de.aetherion.items.skill.tree.TreeHooks.lullveinsWorld(lullveins.worldName());

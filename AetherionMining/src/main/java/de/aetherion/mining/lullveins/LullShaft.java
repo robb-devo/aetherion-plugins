@@ -56,6 +56,11 @@ import java.util.UUID;
  * (world, x, y, z, yaw; the yaw is the way out of the cage) once an admin placed it; until then {@code shaft-isle},
  * the default on Lantern Row's square on the Mining Isle. No spot, or its world is not on this server: no shaft.
  *
+ * <p>Since 2026-12-13 the sphere has a server of its own (mmo-m, Robb: spread the load over the network); the shaft
+ * stays on the isle. At the bottom of the ride the rider is handed across: they stay in the cage in the dark while
+ * Core packs the character and Velocity moves them, and come out in the cage over the Kernring on the other side
+ * ({@link Lullveins#sendDown}). The way up ends here, two steps out of the cage ({@link #cameUp}).
+ *
  * <p>All parts stand on the spot and share its yaw; where a part sits is in its translation (x to the left of
  * someone walking out, z out of the cage).
  */
@@ -136,6 +141,11 @@ final class LullShaft implements Listener {
     private final List<Entity> rideParts = new ArrayList<>();
     private final List<Display> rideChain = new ArrayList<>();
     private int chainShown;
+    /** The rider is at the bottom and being handed across the network: the cage waits with them in the dark. */
+    private boolean handing;
+    private int handAge;
+    /** How long the cage waits for the hop before it lets the rider off at the headframe again (ticks). */
+    private static final int HAND_MAX = 400;
 
     LullShaft(Lullveins lv) {
         this.lv = lv;
@@ -177,7 +187,8 @@ final class LullShaft implements Listener {
         // no fallback argument: with one, Bukkit skips the jar's default and a file that has just been given the
         // key by copyDefaults reads as empty until it is loaded again
         String isle = lv.config().getString("shaft-isle");
-        if (isle == null || isle.isBlank() || !lv.hostedHere() || !(lv.plugin() instanceof AetherionMining mining)) {
+        // the isle is on the main world; the sphere may be hosted elsewhere (the ride hands the rider across)
+        if (isle == null || isle.isBlank() || !lv.mainHere() || !(lv.plugin() instanceof AetherionMining mining)) {
             return null;
         }
         Location onIsle = MineWorld.point(mining, isle);
@@ -188,6 +199,13 @@ final class LullShaft implements Listener {
     Location landing() {
         Location spot = spot();
         return spot == null ? null : local(spot, 0.0, 0.05, HZ + 1.6);
+    }
+
+    /** Came up from the sphere's server: the cage does not take them straight down again before they step off. */
+    void cameUp(Player player) {
+        if (player != null) {
+            hold.add(player.getUniqueId());
+        }
     }
 
     /** Admin: the shaft goes where the player stands; the way out of the cage is the way they look (quarter turns). */
@@ -570,6 +588,23 @@ final class LullShaft implements Listener {
         age += 2;
         Player player = rider == null ? null : Bukkit.getPlayer(rider);
         boolean down = rider != null;
+        if (handing && down) {
+            handAge += 2;
+            if (player != null && player.isOnline() && handAge <= HAND_MAX && handAge % 40 == 0) {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0, false, false, false));
+            }
+            if (player != null && player.isOnline() && handAge > HAND_MAX) {
+                // the hop never happened: off the seat, up at the headframe's foot, the cage back up
+                player.removePotionEffect(PotionEffectType.BLINDNESS);
+                unseat(player);
+                alight(player, false);
+                back();
+                LullText.say(player, "§7The chain is stuck down there. Try again in a moment.",
+                        "§7Die Kette klemmt da unten. Versuch es gleich nochmal.");
+            }
+            // gone (the hop went through): onQuit has let them off and sent the cage back up
+            return;
+        }
         if (age % 4 == 0 && (down && deep > 0 || age <= (down ? DOWN : UP))) {
             turn(down);
             at.getWorld().playSound(at.clone().add(0, WHEEL_Y, 0), Sound.BLOCK_CHAIN_STEP, SoundCategory.BLOCKS, 0.7f, down ? 0.7f : 0.8f);
@@ -600,6 +635,9 @@ final class LullShaft implements Listener {
             }
             if (age >= DOWN) {
                 hold.add(rider);
+                if (across(player)) {
+                    return;
+                }
                 Location exit = landing();
                 unseat(player);
                 back();
@@ -651,6 +689,9 @@ final class LullShaft implements Listener {
         }
         if (depth >= deep) {
             hold.add(rider);
+            if (across(player)) {
+                return;
+            }
             Location exit = landing();
             unseat(player);
             alight(player, true);
@@ -663,6 +704,29 @@ final class LullShaft implements Listener {
                 }
             }, 20L);
         }
+    }
+
+    /**
+     * The sphere is on another server: the rider stays seated in the dark at the bottom and is handed across. True
+     * when the hop is underway (or failed and the rider was let off here); false when the sphere is here.
+     */
+    private boolean across(Player player) {
+        if (lv.hostedHere()) {
+            return false;
+        }
+        // short and renewed while waiting: the effect travels with the character, the dark must not outlast the hop
+        player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0, false, false, false));
+        if (lv.sendDown(player)) {
+            handing = true;
+            handAge = 0;
+            return true;
+        }
+        player.removePotionEffect(PotionEffectType.BLINDNESS);
+        unseat(player);
+        alight(player, false);
+        back();
+        LullText.say(player, "§7The way down is stuck. Try again in a moment.", "§7Der Weg nach unten klemmt. Versuch es gleich nochmal.");
+        return true;
     }
 
     /**
@@ -801,6 +865,8 @@ final class LullShaft implements Listener {
 
     private void back() {
         rider = null;
+        handing = false;
+        handAge = 0;
         age = 0;
         depth = 0.0;
         lower(0f, UP - 4);
