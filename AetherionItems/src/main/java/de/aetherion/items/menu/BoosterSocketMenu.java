@@ -52,7 +52,7 @@ public final class BoosterSocketMenu implements Listener {
             28, 29, 30, 31, 32, 33, 34,
             38, 39, 41, 42
     };
-    /** Between the four Bonegraft sockets: what they are and where they open. */
+    /** Between the four Bonegraft sockets: what they are. Only on a piece that has grafts. */
     private static final int GRAFT_INFO_SLOT = 40;
 
     private static BoosterSocketMenu instance;
@@ -553,6 +553,9 @@ public final class BoosterSocketMenu implements Listener {
 
     private void clickSocket(Player player, Holder holder, int index, ItemStack cursor) {
         ItemStack gear = gear(holder);
+        if (graftHidden(gear, BoosterSockets.read(items, gear), index)) {
+            return;
+        }
         if (gear == null) {
             bar(player, t(player, "§7Put a tool, weapon or armour on the seal first.",
                     "§7Leg zuerst Werkzeug, Waffe oder Rüstung auf das Siegel."));
@@ -562,8 +565,8 @@ public final class BoosterSocketMenu implements Listener {
         BoosterType sitting = index < slots.length ? slots[index] : null;
         BoosterType incoming = cursor == null || cursor.getType().isAir() ? null : items.getBoosterType(cursor);
         if (sitting == null && index >= capacity(gear)) {
-            bar(player, t(player, "§6Bonegraft socket §7· opens with a graft at the §6Heartforge §7(Jawcamp).",
-                    "§6Bonegraft-Platz §7· öffnet mit einem Graft an der §6Heartforge §7(Jawcamp)."));
+            bar(player, t(player, "§6Bonegraft socket §7· not open on this piece.",
+                    "§6Bonegraft-Platz §7· an diesem Teil nicht offen."));
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.4f, 1f);
             return;
         }
@@ -674,24 +677,24 @@ public final class BoosterSocketMenu implements Listener {
         inventory.setItem(GEAR_SLOT, gear == null ? gearHint(german) : gear);
         int open = capacity(gear);
         for (int i = 0; i < SOCKET_SLOTS.length; i++) {
+            if (graftHidden(gear, slots, i)) {
+                continue;
+            }
             BoosterType type = i < slots.length ? slots[i] : null;
             inventory.setItem(SOCKET_SLOTS[i], type != null ? socketIcon(type, i + 1, german)
                     : i < open ? emptySocket(i + 1, german) : graftSocket(i + 1, german));
         }
-        String grafts = gear == null ? (german ? "§8Kein Teil aufgelegt." : "§8No item placed.")
-                : (german ? "§7Dieses Teil: §f" : "§7This item: §f") + (open - BoosterLimits.MAX_TOTAL) + "§8/§f"
-                + BoosterLimits.MAX_GRAFTS + (german ? " §7Grafts." : " §7grafts.");
-        inventory.setItem(GRAFT_INFO_SLOT, de.aetherion.items.util.GuiIcons.icon(german
-                ? named(Material.BONE, "§6Bonegrafts",
-                        "§7Vier Plätze mehr, einer pro Graft.",
-                        "§7Graft an der §6Heartforge §7im Jawcamp",
-                        "§7mit Titan Bone, Titan Marrow und Heart Embers.",
-                        grafts)
-                : named(Material.BONE, "§6Bonegrafts",
-                        "§7Four more sockets, one per graft.",
-                        "§7Graft at the §6Heartforge §7in Jawcamp",
-                        "§7with Titan Bone, Titan Marrow and Heart Embers.",
-                        grafts), de.aetherion.items.util.GuiIcons.SPACER));
+        if (open > BoosterLimits.MAX_TOTAL) {
+            String grafts = (german ? "§7Dieses Teil: §f" : "§7This item: §f") + (open - BoosterLimits.MAX_TOTAL)
+                    + "§8/§f" + BoosterLimits.MAX_GRAFTS + (german ? " §7Grafts." : " §7grafts.");
+            inventory.setItem(GRAFT_INFO_SLOT, de.aetherion.items.util.GuiIcons.icon(german
+                    ? named(Material.BONE, "§6Bonegrafts",
+                            "§7Vier Plätze mehr, einer pro Graft.",
+                            grafts)
+                    : named(Material.BONE, "§6Bonegrafts",
+                            "§7Four more sockets, one per graft.",
+                            grafts), de.aetherion.items.util.GuiIcons.SPACER));
+        }
         inventory.setItem(VANILLA_ANVIL_SLOT, vanillaAnvil(german));
         inventory.setItem(BACK_SLOT, de.aetherion.items.util.ManagerNav.button(
                 de.aetherion.core.api.JournalPage.Chapter.WORKSHOP));
@@ -863,14 +866,24 @@ public final class BoosterSocketMenu implements Listener {
         return gear == null ? BoosterLimits.MAX_TOTAL : items.getItemStats(gear).boosterCapacity();
     }
 
+    /**
+     * The four Bonegraft sockets (and their note between them) only show on a piece that already has grafts. On any
+     * other piece those slots stay the page's plain filler and a click there does nothing; a booster that still sits
+     * in one is always shown, so it can come out.
+     */
+    private boolean graftHidden(ItemStack gear, BoosterType[] slots, int index) {
+        return index >= BoosterLimits.MAX_TOTAL && capacity(gear) <= BoosterLimits.MAX_TOTAL
+                && (index >= slots.length || slots[index] == null);
+    }
+
     private ItemStack graftSocket(int number, boolean german) {
         return de.aetherion.items.util.GuiIcons.icon(german
                 ? named(Material.BLACK_STAINED_GLASS_PANE, "§8Platz " + number,
                         "§6Bonegraft-Platz",
-                        "§7Öffnet mit einem Graft an der Heartforge (Jawcamp).")
+                        "§7An diesem Teil nicht offen.")
                 : named(Material.BLACK_STAINED_GLASS_PANE, "§8Socket " + number,
                         "§6Bonegraft socket",
-                        "§7Opens with a graft at the Heartforge (Jawcamp)."), de.aetherion.items.util.GuiIcons.SPACER);
+                        "§7Not open on this piece."), de.aetherion.items.util.GuiIcons.SPACER);
     }
 
     private ItemStack emptySocket(int number, boolean german) {

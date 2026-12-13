@@ -313,7 +313,7 @@ public final class ItemKeys {
         return key("booster_sockets");
     }
 
-    /** Bonegrafts (Heartforge): extra booster sockets on this item, 0..BoosterLimits.MAX_GRAFTS. */
+    /** Bonegrafts: extra booster sockets on this item, 0..BoosterLimits.MAX_GRAFTS. */
     public static NamespacedKey boneGrafts() {
         return key("bone_grafts");
     }
