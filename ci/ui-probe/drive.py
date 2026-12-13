@@ -9,6 +9,7 @@ before the first page, and once a page has settled F2 takes the client's own scr
 slot (4, 2) first, where the probe put an item with a tooltip. A page named hud_* is a HUD scene on a boss bar: F1
 shows the HUD for its screenshot and hides it again after. A page named screen_* is a vanilla screen: the probe
 opens it, but screen_inventory (the player's own, key E) and the way out of screen_book (Escape) are the client's.
+A page named tab_* is the tab list: F1 shows the HUD and Tab is held down for its screenshot.
 
 actions.txt gets one line per action: wall-clock time, what, and the screen position ("saw page <index> <name>" is
 where cut_frames.py starts cutting a move_* page's transition out of the recording).
@@ -71,7 +72,7 @@ def main():
                 x, y = slot(4, 2)
                 xdo('mousemove', x, y)
                 note('move tooltip slot', x, y)
-            hud = name.startswith('hud_')
+            hud = name.startswith('hud_') or name.startswith('tab_')
             if hud:
                 time.sleep(0.3)
                 xdo('key', 'F1')
@@ -97,9 +98,17 @@ def main():
                 time.sleep(0.3)
                 xdo('mousemove', 2, H - 2)
                 note('move corner', 2, H - 2)
+            held = name.startswith('tab_')
+            if held:
+                xdo('keydown', 'Tab')
+                note('key Tab down (the player list)')
             time.sleep(SETTLE)
             xdo('key', 'F2')
             note('key F2 page %d %s' % (index, name))
+            if held:
+                time.sleep(0.2)
+                xdo('keyup', 'Tab')
+                note('key Tab up')
             shots.write('%d %s\n' % (index, name))
             shots.flush()
             if hud:

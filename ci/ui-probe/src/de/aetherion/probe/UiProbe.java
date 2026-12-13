@@ -47,6 +47,9 @@ import java.util.List;
  * <p>Pages named {@code hud_*} are HUD scenes ({@code HudSceneSamplesTest -Dhud.scenes}): no window opens, the title
  * rides on a BLUE boss bar as the HUD carrier's does, and drive.py switches the HUD on (F1) for the screenshot.
  *
+ * <p>Pages named {@code tab_*} are the tab list ({@code TabFrameTest -Dtab.samples}): the title's first child goes out
+ * as the player list's header, its second as the footer; drive.py shows the HUD and holds Tab for the screenshot.
+ *
  * <p>Pages named {@code tip_*} get an item with a tooltip on slot (4, 2); drive.py hovers it for the screenshot.
  *
  * <p>Pages named {@code *wire_*} are sent as their menus send them, unmarked: {@link Wire} switches Core's own
@@ -175,6 +178,18 @@ public final class UiProbe extends JavaPlugin implements Listener {
             getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
             Bukkit.getScheduler().runTaskLater(this, () -> {
                 player.hideBossBar(bar);
+                gallery(player, index + 1);
+            }, GALLERY_TICKS);
+            return;
+        }
+        if (sample.name().startsWith("tab_")) {
+            player.closeInventory();
+            List<Component> parts = sample.title().children();
+            player.sendPlayerListHeaderAndFooter(parts.isEmpty() ? Component.empty() : parts.get(0),
+                    parts.size() < 2 ? Component.empty() : parts.get(1));
+            getLogger().info("[probe] gallery " + index + " " + sample.name() + " tick " + tick);
+            Bukkit.getScheduler().runTaskLater(this, () -> {
+                player.sendPlayerListHeaderAndFooter(Component.empty(), Component.empty());
                 gallery(player, index + 1);
             }, GALLERY_TICKS);
             return;

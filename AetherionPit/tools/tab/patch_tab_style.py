@@ -18,6 +18,8 @@ TAB/config.yml  header-footer.enabled: false. Header and footer are Core's TabFr
                 plate carries the name). Lines it does not know
                 stay as they are. The layout's info rows get no ping bars (empty-slot-ping-value -1; the pack
                 draws the "unknown" ping as nothing).
+                Round 4 (2026-12-13): the panel is one plate in ink and brass (the pack's rendertype_gui shader);
+                the labels' lavender becomes warm paper and the muted violet dim brass (RECOLOUR).
 TAB/animations.yml  animation LullvaneTab (the name with a light sheen running across, every glyph bold) is
                 added or replaced. Everything else in the file stays.
 Rank prefixes are not touched: groups.yml keeps %aetherion_tab_prefix% (the shared special-rank record).
@@ -126,7 +128,10 @@ CP_ROW_GEM, CP_ROW_ICON, CP_ROW_RULE = 0xE01F, 0xE020, 0xE03F       # gen_tab_ar
 TAB_ICONS = ("damage", "defense", "health", "crit", "crit_damage", "attack_spread", "speed", "mining", "fortune",
              "spread", "harvest", "fish_speed", "fish_catch", "catch", "coins", "shards", "area", "weather", "pet",
              "players", "island", "quarry", "ping")
-LAV, WHITE, HEAD_GOLD, MUTED, SKY = "CFC7E6", "FFFFFF", "F2C94C", "8D7AA8", "8FD3FF"
+LAV, WHITE, HEAD_GOLD, MUTED, SKY = "E9D8B4", "FFFFFF", "F2C94C", "9C8466", "8FD3FF"
+# round 4 (2026-12-13, one panel in ink and brass): the labels' lavender and the muted violet of round 3 become
+# warm paper and dim brass in rows that already carry the row font
+RECOLOUR = {"CFC7E6": LAV, "8D7AA8": MUTED}
 # placeholder -> (icon, label or "", colour of the value)
 STATS = (
     ("aetherion_damage", "damage", "Damage", WHITE),
@@ -175,6 +180,8 @@ def plain(text):
 def restyle_slot(text):
     """One fixed slot's text in the row font, unchanged when it is not one we know, None when it goes."""
     if ROW_FONT in text:
+        for old, new in RECOLOUR.items():
+            text = text.replace("<color:#%s>" % old, "<color:#%s>" % new)
         return text
     bare = plain(text)
     if any(d in text for d in DROP):

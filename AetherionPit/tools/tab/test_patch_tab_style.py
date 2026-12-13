@@ -45,6 +45,14 @@ class Style(unittest.TestCase):
         open(os.path.join(d, "animations.yml"), "w", encoding="utf-8").write(ANI)
         return d
 
+    def test_round3_rows_take_the_warm_colours(self):
+        old = ("<white><font:aetherion:tab_row>\ue027</font></white> <color:#CFC7E6>Mining Power</color> "
+               "<color:#FFFFFF>%aetherion_mining_power%</color>")
+        new = p.restyle_slot(old)
+        self.assertIn("<color:#E9D8B4>Mining Power</color>", new)
+        self.assertNotIn("CFC7E6", new)
+        self.assertEqual(p.restyle_slot(new), new)
+
     def test_patch_and_idempotent(self):
         d = self.folder()
         self.assertEqual(p.run([("mmo-d", d)], "--apply", None), 0)
@@ -53,9 +61,9 @@ class Style(unittest.TestCase):
         self.assertIn("header-footer:\n  enabled: false", cfg)
         self.assertIn("'2|<white><font:aetherion:tab_row>\ue01f</font></white> <color:#F2C94C>"
                       "<font:aetherion:tab_row>PROFILE</font></color>'", cfg)
-        self.assertIn("PLAYERS</font></color> <color:#8D7AA8>%online%</color>'", cfg)
+        self.assertIn("PLAYERS</font></color> <color:#9C8466>%online%</color>'", cfg)
         self.assertIn("\ue03f", cfg)                         # divider and LULLVANE: the ornament
-        self.assertIn("<color:#CFC7E6>Mining Power</color> <color:#FFFFFF>%aetherion_mining_power%</color>", cfg)
+        self.assertIn("<color:#E9D8B4>Mining Power</color> <color:#FFFFFF>%aetherion_mining_power%</color>", cfg)
         self.assertIn("<color:#FFFFFF>%aetherion_crit_chance%%</color>", cfg)
         self.assertNotIn("⛏", cfg)
         self.assertNotIn("%tps%", cfg)

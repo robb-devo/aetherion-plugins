@@ -5,79 +5,85 @@
 
 Core's TabFrame (de.aetherion.core.tab.TabFrame) sends every player the tab list's header and footer as text in
 these fonts; the client centres every line on its own, so a picture and the text over it only have to share a line
-grid (9 GUI px per line) and the middle:
+grid (9 GUI px per line) and the middle. The plate itself is no picture any more (2026-12-13, Robb: every row looked
+like a strip of its own): the pack's rendertype_gui shader turns the overlay's three frame fills into ONE panel in
+the HUD's ink and brass, rows without fills (write_shader below writes it). The text only carries what sits on it:
 
-  header  line 1   the plate (dark panel in the menu chrome, gold filigree corners, the pendant on top, a sunk
-                   plaque at the bottom) hangs down over the next lines
-          line 2   the LULLVANE wordmark from the logo (two halves, 2 texels per GUI px, one -1 space between)
-          line 7   the server's name in the 5x7 menu lettering, inside the plaque
-  footer  line 1   a slim plate of the same kind
-          line 2   players online and ping, icons and 5x7 lettering, inside it
+  header  line 0             the LULLVANE wordmark (gen_brand.py, whole-number scale)
+          line NAME_LINE     the server's name in the 5x7 menu lettering between two brass rules
+          last line          a transparent glyph HEAD_W wide (the panel's least width) with the gem on the groove
+  footer  line 0             players online and ping, icons and 5x7 lettering
+          line 1             air and the panel's foot
 
 Fonts (assets/aetherion/font/):
-  tab.json       the pictures; U+F801.. / U+F821.. the usual power-of-two spaces (as in carrier.json)
-  tab_name.json  ASCII in 5x7 lettering, placed for header line 7 (the server's name)
-  tab_stat.json  ASCII in 5x7 lettering plus the footer icons, placed for footer line 2
+  tab.json       the wordmark and the header's width glyph; U+F801.. / U+F821.. the usual power-of-two spaces
+  tab_name.json  ASCII in 5x7 lettering plus the two rules, placed for header line NAME_LINE (the server's name)
+  tab_stat.json  ASCII in 5x7 lettering plus the footer icons, placed for footer line 0
   tab_row.json   the player list's own rows (2026-12-06, round 3): ASCII in 5x7 lettering for the headings, the
                  7 x 7 stat icons (TAB_ICONS, U+E020..), the heading gem and the section ornament; every glyph
                  sits on the row's text line (top = the row's top)
 A glyph's top is the line's top + 7 - ascent, and Minecraft wants ascent <= height: a glyph is raised with empty
 rows under it and lowered with empty rows over it. Every number here is mirrored in TabFrame.java.
 
-The wordmark comes from tools/tab_wordmark_src.png, cut and keyed (dark background to alpha) from the Lullvane
-logo (branding/lullvane-logo-clean.jpg), the same artwork as the hub emblem and the server icon.
+The wordmark is hand-set pixel work from gen_brand.py (the old one was cut from an AI-made logo).
 """
 import json
 import os
 import sys
 
-import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 # ink and brass, the HUD's palette (UI pass 2026-12-12: the tab list is of the Journal's family, no lilac stone)
-from gen_carrier import BEV_HI, BEV_LO, BODY, OUT, RIM_HI, RIM_LO, RIM_MID, TRAY, WELL_SH  # noqa: E402
+from gen_carrier import BODY, OUT, RIM_HI, RIM_LO, RIM_MID  # noqa: E402
 from gen_gui_chrome import FONT as BIG  # noqa: E402  5x7 caps of the menu titles
 from gen_carrier import BIG_EXTRA  # noqa: E402  digits and marks for the 5x7 lettering
-from px_art import AMBER, GOLD, Px, hx, mix, mc_advance, shrink  # noqa: E402
+from px_art import AMBER, GOLD, Px, mc_advance  # noqa: E402
 
 PACK = os.path.join(HERE, '..', 'resourcepack')
 TEX = ('assets', 'aetherion', 'textures', 'font', 'tab')
 REF = 'aetherion:font/tab/'
-CARRIER_TEX = os.path.join(PACK, 'assets', 'aetherion', 'textures', 'font', 'carrier')
 
 # ----------------------------------------------------------------------------- layout (mirrored in TabFrame.java)
 
 LINE = 9
-HEAD_W, HEAD_H = 232, 76
-HEAD_LINES = 9                   # 81 px: the plate and a little air under it
-WORD_W, WORD_H = 160, 52         # GUI px; the texture holds 2 texels per GUI px
-WORD_TOP = 6
-WORD_LINE = 1                    # 0-based header line the wordmark rides on
-PLAQUE_W, PLAQUE_H, PLAQUE_TOP = 104, 15, 58
-NAME_LINE = 6                    # 0-based header line of the server's name
-NAME_TOP = PLAQUE_TOP + 4        # the 7 px caps sit in the plaque's middle
-FOOT_W, FOOT_H = 232, 21
-FOOT_LINES = 3
-STAT_LINE = 1
-STAT_TOP = 7
+HEAD_W = 252                     # the panel's least width (the list can make it wider)
+WORD_TOP = 7                     # px under the header's first line top (the panel's rim takes the first three)
+NAME_GAP = 6                     # px between the wordmark and the server's name
+NAME_AIR = 8                     # least px between the name and the groove
+RULE_W = 24                      # the brass rules either side of the name
+FOOT_LINES = 2
+STAT_LINE = 0
+STAT_TOP = 5
+OVERLAY_TOP = 10                 # PlayerTabOverlay draws its first header line at GUI y 10, its fill from y 9
+GROOVE_INSET = 6                 # the groove under the header / over the footer stops this far from the sides
 
-CP_HEAD = 0xE000
-CP_WORD = (0xE001, 0xE002)
-CP_FOOT = 0xE003
+CP_HEAD = 0xE000                 # the header's last line: HEAD_W wide, the gem on the groove
+CP_WORD = 0xE001
 CP_PEOPLE = 0xE010
 CP_PING = 0xE011                 # + 0..3: one to four lit bars
 CP_GEM = 0xE015
+CP_RULE_L, CP_RULE_R = 0xE0A0, 0xE0A1    # in tab_name.json
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821
 # tab_row.json (mirrored in AetherionPit/tools/tab/patch_tab_style.py)
 CP_ROW_GEM = 0xE01F
 CP_ROW_ICON = 0xE020             # + index in TAB_ICONS
 CP_ROW_RULE = 0xE03F
-RULE_W = 44
+ROW_RULE_W = 44
 
-LAV = mix(hx('#d9a441'), (255, 255, 255), 0.25)     # the light of the lettering's ornaments: brass, once lavender
-BODY_A = 236
+BODY_A = 236                     # the panel body: the world shows through a hair, as under the HUD
+
+
+def head_layout(word_h):
+    """(name_top, head_lines) for a wordmark ``word_h`` GUI px tall: the name under it, the groove (on the fill's
+    third and second rows from the bottom) at least NAME_AIR under the name."""
+    name_top = WORD_TOP + word_h + NAME_GAP
+    name_bottom = OVERLAY_TOP + name_top + 7          # GUI y of the first row under the name
+    lines = 1
+    while OVERLAY_TOP + lines * LINE - 3 < name_bottom + NAME_AIR:
+        lines += 1
+    return name_top, lines
 
 
 def out(*parts):
@@ -86,138 +92,101 @@ def out(*parts):
     return path
 
 
-# ----------------------------------------------------------------------------- the plates
+# ----------------------------------------------------------------------------- the panel (pack shader)
 
-def mirror(im, x=False, y=False):
-    if x:
-        im = im.transpose(Image.FLIP_LEFT_RIGHT)
-    if y:
-        im = im.transpose(Image.FLIP_TOP_BOTTOM)
-    return im
-
-
-def panel(w, h, cut=3):
-    """Menu-chrome panel: ink outline, bevel lit top-left, a faint inner rim; corners cut by ``cut`` texels."""
-    p = Px(w, h)
-    g = p.g
-    box = g.rect(0, 0, w, h)
-    for y in range(cut):
-        for x in range(cut - y):
-            for (px_, py_) in ((x, y), (w - 1 - x, y), (x, h - 1 - y), (w - 1 - x, h - 1 - y)):
-                box[py_, px_] = False
-    body = shrink(box)
-    p.put(box, OUT)
-    p.put(body, BODY, BODY_A)
-    lit = body & ~shrink(body)
-    p.put(lit & ((g.y < 2) | (g.x < 2)), BEV_HI)
-    p.put(lit & ((g.y > h - 3) | (g.x > w - 3)), BEV_LO)
-    inner = shrink(shrink(shrink(body)))
-    p.put(inner & ~shrink(inner), RIM_LO, 200)
-    return p
+PANEL = {
+    'OUT': OUT, 'RIM_HI': RIM_HI, 'RIM_MID': RIM_MID, 'RIM_LO': RIM_LO, 'BODY': BODY,
+    'GROOVE_DARK': OUT, 'GROOVE_LIT': RIM_MID,
+}
+PANEL_ALPHA = {'BODY': BODY_A}
 
 
-def glow(p, cx, cy, rx, ry, colour, strength):
-    """A soft violet light behind the wordmark: a radial ramp in eight flat steps (bands, not dither)."""
-    g = p.g
-    d = np.sqrt(((g.x - cx) / rx) ** 2 + ((g.y - cy) / ry) ** 2)
-    body = p.px[..., 3] >= BODY_A
-    t = np.clip(1.0 - d, 0.0, 1.0) ** 1.6 * strength
-    t = np.floor(t * 8.0) / 8.0
-    for level in np.unique(t):
-        if level <= 0:
-            continue
-        p.put(body & (t == level), mix(BODY, colour, float(level)), BODY_A)
+def panel_colour(name):
+    c = PANEL[name]
+    return tuple(c) + (PANEL_ALPHA.get(name, 255),)
 
 
-def stamp(p, im, x0, y0):
-    a = np.asarray(im.convert('RGBA'))
-    h, w = a.shape[:2]
-    for y in range(h):
-        for x in range(w):
-            if a[y, x, 3] and 0 <= x0 + x < p.w and 0 <= y0 + y < p.h:
-                p.px[y0 + y, x0 + x] = a[y, x]
+def panel_pixel(lx, ty, w, h, top, head_lines):
+    """The colour (r, g, b, a) the fragment shader gives GUI pixel (lx, ty) of a frame fill w x h whose top is at GUI
+    y ``top``; rendertype_gui.fsh's tabPanel line for line (tab_preview.py draws with this)."""
+    head_top = OVERLAY_TOP - 1
+    list_top = OVERLAY_TOP + head_lines * LINE
+    head = top < head_top + 0.5
+    lst = abs(top - list_top) < 0.5
+    foot = not head and not lst
+    rx, by = w - 1 - lx, h - 1 - ty
+    ex = min(lx, rx)
+    ey = ty if head else (by if foot else 10 ** 4)
+    e = min(ex, ey, ex + ey - 2)
+    if e < 0:
+        return (0, 0, 0, 0)
+    if e < 1:
+        return panel_colour('OUT')
+    if e < 2:
+        lit = head if ey < ex else lx <= rx
+        return panel_colour('RIM_HI' if lit else 'RIM_MID')
+    if e < 3:
+        return panel_colour('RIM_LO')
+    if ex >= GROOVE_INSET:
+        if (head and by == 3) or (foot and ty == 2):
+            return panel_colour('GROOVE_DARK')
+        if (head and by == 2) or (foot and ty == 3):
+            return panel_colour('GROOVE_LIT')
+    return panel_colour('BODY')
 
 
-def plaque(p, x0, y0, w, h):
-    """A sunk well with gold end caps, for the server's name."""
-    g = p.g
-    well = g.rect(x0, y0, x0 + w, y0 + h)
-    p.put(well, TRAY, 255)
-    p.put(well & ~shrink(well), OUT)
-    inner = shrink(shrink(well))
-    p.put(inner, mix(TRAY, AMBER[1], 0.25))
-    p.put(inner & (g.y < y0 + 3), WELL_SH)
-    p.put(inner & (g.y >= y0 + h - 3), mix(TRAY, RIM_MID, 0.5))
-    # gold caps: a small lozenge at each end
-    for cx in (x0 + 1, x0 + w - 2):
-        cy = y0 + h // 2
-        for dy in range(-3, 4):
-            span = 3 - abs(dy)
-            for dx in range(-span, span + 1):
-                c = GOLD[4] if dy < 0 else GOLD[3] if dy == 0 else GOLD[2]
-                p.at(cx + dx, cy + dy, c)
-        p.at(cx, cy, AMBER[4])
-    # thin gold rules running out from the plaque to the plate's edges
-    for x in list(range(10, x0 - 3)) + list(range(x0 + w + 3, p.w - 10)):
-        p.at(x, y0 + h // 2, GOLD[3])
-        p.at(x, y0 + h // 2 + 1, mix(GOLD[1], BODY, 0.4))
+FSH = os.path.join(PACK, 'assets', 'minecraft', 'shaders', 'core', 'rendertype_gui.fsh')
+FSH_TEMPLATE = os.path.join(HERE, 'tab_panel.fsh.txt')
 
 
-def head_plate():
-    p = panel(HEAD_W, HEAD_H)
-    glow(p, HEAD_W / 2, WORD_TOP + WORD_H * 0.5, WORD_W * 0.66, WORD_H * 0.72, AMBER[2], 0.5)
-    corner = Image.open(os.path.join(CARRIER_TEX, 'screen_corner_tl.png')).convert('RGBA')
-    stamp(p, corner, 2, 2)
-    stamp(p, mirror(corner, x=True), HEAD_W - 2 - corner.width, 2)
-    stamp(p, mirror(corner, y=True), 2, HEAD_H - 2 - corner.height)
-    stamp(p, mirror(corner, x=True, y=True), HEAD_W - 2 - corner.width, HEAD_H - 2 - corner.height)
-    pendant = Image.open(os.path.join(CARRIER_TEX, 'screen_pendant_top.png')).convert('RGBA')
-    stamp(p, pendant, (HEAD_W - pendant.width) // 2, 1)
-    plaque(p, (HEAD_W - PLAQUE_W) // 2, PLAQUE_TOP, PLAQUE_W, PLAQUE_H)
+def write_shader(head_lines):
+    def vec(name):
+        r, g, b, a = panel_colour(name)
+        return 'vec4(%d.0, %d.0, %d.0, %d.0) / 255.0' % (r, g, b, a)
+    with open(FSH_TEMPLATE, encoding='utf-8') as f:
+        src = f.read()
+    values = {k: vec(k) for k in PANEL}
+    values.update(HEAD_TOP='%d.0' % (OVERLAY_TOP - 1), LIST_TOP='%d.0' % (OVERLAY_TOP + head_lines * LINE),
+                  HEAD_LINES=str(head_lines), GROOVE_INSET='%d.0' % GROOVE_INSET)
+    with open(FSH, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(src % values)
+
+
+# ----------------------------------------------------------------------------- the header's pictures
+
+def head_glyph(head_lines):
+    """HEAD_W wide and transparent but for the gem, which sits on the groove: the header's last line."""
+    p = Px(HEAD_W, 7)
+    g = gem().load()
+    for y in range(7):
+        for x in range(5):
+            if g[x, y][3]:
+                p.at(HEAD_W // 2 - 2 + x, y, g[x, y][:3])
+    p.at(0, 3, (0, 0, 0), 1)
     p.pin_advance()
     return p.image()
 
 
-def foot_plate():
-    p = panel(FOOT_W, FOOT_H)
-    g = p.g
-    # gold studs and short rails in the corners, the pendant's gem in the middle of the top edge
-    for (cx, cy) in ((5, 5), (FOOT_W - 6, 5), (5, FOOT_H - 6), (FOOT_W - 6, FOOT_H - 6)):
-        for dy in range(-2, 3):
-            span = 2 - abs(dy)
-            for dx in range(-span, span + 1):
-                p.at(cx + dx, cy + dy, GOLD[4] if dy < 0 else GOLD[3] if dy == 0 else GOLD[2])
-        p.at(cx, cy, AMBER[4])
-    for x in range(9, 40):
-        for y in (5, FOOT_H - 6):
-            p.at(x, y, GOLD[3] if (x - 9) % 2 == 0 or x < 30 else mix(GOLD[2], BODY, 0.5))
-            p.at(FOOT_W - 1 - x, y, GOLD[3] if (x - 9) % 2 == 0 or x < 30 else mix(GOLD[2], BODY, 0.5))
-    well = g.rect(44, 4, FOOT_W - 44, FOOT_H - 4)
-    p.put(well, mix(TRAY, AMBER[1], 0.18))
-    p.put(well & ~shrink(well), OUT)
-    p.put(shrink(well) & (g.y < 6), WELL_SH)
-    p.pin_advance()
+def name_rule(left):
+    """A brass hairline with a stud at its outer end, on the caps' middle row."""
+    p = Px(RULE_W, 7)
+    for x in range(RULE_W):
+        p.at(x, 3, RIM_HI)
+    stud = 0 if left else RULE_W - 1
+    for dy in (-1, 0, 1):
+        p.at(stud, 3 + dy, GOLD[4] if dy < 0 else GOLD[3] if dy == 0 else GOLD[2])
     return p.image()
 
-
-# ----------------------------------------------------------------------------- the wordmark
 
 def wordmark():
-    src = Image.open(os.path.join(HERE, 'tab_wordmark_src.png')).convert('RGBA')
-    big = src.resize((WORD_W * 2, WORD_H * 2), Image.LANCZOS)
-    a = np.asarray(big).copy()
-    # the text shader drops alpha < 0.1; a hair of glow under that would only fray the edge
-    a[a[..., 3] < 30, 3] = 0
-    big = Image.fromarray(a, 'RGBA')
-    halves = []
-    for i in range(2):
-        half = big.crop((i * WORD_W, 0, (i + 1) * WORD_W, WORD_H * 2))
-        q = np.asarray(half).copy()
-        if q[:, -1, 3].max() == 0:
-            q[WORD_H, -1] = (0, 0, 0, 1)
-        halves.append(Image.fromarray(q, 'RGBA'))
-    return halves
+    import gen_brand
+    return gen_brand.wordmark()
 
+
+def word_scale():
+    """GUI px per texel of the wordmark (whole numbers only: pixel art)."""
+    import gen_brand
+    return gen_brand.tab_scale()
 
 # ----------------------------------------------------------------------------- icons (7 x 7, drawn white to take a tint)
 
@@ -320,9 +289,9 @@ TAB_ICONS = ('damage', 'defense', 'health', 'crit', 'crit_damage', 'attack_sprea
 
 def rule():
     """The section ornament: a gold hairline fading out to both sides with a violet gem in the middle."""
-    p = Px(RULE_W, 7)
-    mid = RULE_W // 2
-    for x in range(RULE_W):
+    p = Px(ROW_RULE_W, 7)
+    mid = ROW_RULE_W // 2
+    for x in range(ROW_RULE_W):
         t = abs(x - mid + 0.5) / mid
         if abs(x - mid + 0.5) < 4:
             continue
@@ -415,25 +384,28 @@ def letter_font(name, line, top, extra=()):
 
 def main():
     preview = sys.argv[1] if len(sys.argv) > 1 else None
-    head = head_plate()
-    foot = foot_plate()
-    halves = wordmark()
-    prov = [spaces(),
-            bitmap('head', head, CP_HEAD, 7),
-            bitmap('foot', foot, CP_FOOT, 7)]
-    word_ascent = 7 - (WORD_TOP - WORD_LINE * LINE)
-    assert word_ascent <= WORD_H
-    for i, half in enumerate(halves):
-        prov.append(bitmap('word_%d' % i, half, CP_WORD[i], word_ascent, WORD_H))
+    word = wordmark()
+    word_h = word.height * word_scale()
+    name_top, head_lines = head_layout(word_h)
+    prov = [spaces()]
+    # the gem's middle row on the groove's dark row: GUI y OVERLAY_TOP + 9 * head_lines - 4
+    gem_top = 9 * head_lines - 4 - 3                    # px under the header's first line top
+    g_pad_top, g_pad_bottom, g_ascent = place(head_lines - 1, gem_top, 7)
+    head = head_glyph(head_lines)
+    canvas = Image.new('RGBA', (head.width, g_pad_top + 7 + g_pad_bottom), (0, 0, 0, 0))
+    canvas.alpha_composite(head, (0, g_pad_top))
+    prov.append(bitmap('head', canvas, CP_HEAD, g_ascent))
+    w_ascent = 7 - WORD_TOP
+    assert -word_h < w_ascent <= word_h
+    prov.append(bitmap('word', word, CP_WORD, w_ascent, word_h))
     with open(out('assets', 'aetherion', 'font', 'tab.json'), 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'providers': prov}, f, indent=1, ensure_ascii=True)
     # the advances TabFrame.java counts on
-    assert mc_advance(head, head.height) == HEAD_W + 1
-    assert mc_advance(foot, foot.height) == FOOT_W + 1
-    for half in halves:
-        assert mc_advance(half, WORD_H) == WORD_W // 2 + 1, mc_advance(half, WORD_H)
+    assert mc_advance(canvas, canvas.height) == HEAD_W + 1, mc_advance(canvas, canvas.height)
+    write_shader(head_lines)
 
-    letter_font('tab_name', NAME_LINE, NAME_TOP)
+    rules = [('rule_l', name_rule(True), CP_RULE_L), ('rule_r', name_rule(False), CP_RULE_R)]
+    letter_font('tab_name', name_top // LINE, name_top, rules)
     icons = [('icon_people', people(), CP_PEOPLE), ('icon_gem', gem(), CP_GEM)]
     icons += [('icon_ping_%d' % k, ping(k + 1), CP_PING + k) for k in range(4)]
     letter_font('tab_stat', STAT_LINE, STAT_TOP, icons)
@@ -442,7 +414,8 @@ def main():
     extra = [('row_gem', gem(), CP_ROW_GEM), ('row_rule', rule(), CP_ROW_RULE)]
     extra += [('row_' + name, rows[name], CP_ROW_ICON + i) for i, name in enumerate(TAB_ICONS)]
     letter_font('tab_row', 0, 0, extra)
-    print('tab art: head %dx%d, wordmark %dx%d, foot %dx%d' % (HEAD_W, HEAD_H, WORD_W, WORD_H, FOOT_W, FOOT_H))
+    print('tab art: wordmark %dx%d GUI px, header %d lines, name on line %d, panel at least %d wide'
+          % (word.width * word_scale(), word_h, head_lines, name_top // LINE, HEAD_W))
     if preview:
         import tab_preview
         tab_preview.render(preview)
