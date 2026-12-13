@@ -431,10 +431,6 @@ public final class PrizeCrops implements Listener {
         return kg == null ? 0.0d : kg;
     }
 
-    public boolean isPrize(ItemStack item) {
-        return cropOf(item) != null;
-    }
-
     /** 192 – 512 coins by how close the prize sits to its crop's top weight. */
     public static long value(IsleCrop crop, double kg) {
         double span = Math.max(0.01d, crop.maxKg() - crop.minKg());

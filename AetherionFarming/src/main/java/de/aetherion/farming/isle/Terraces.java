@@ -186,17 +186,6 @@ public final class Terraces implements Listener {
         return best;
     }
 
-    /** The highest terrace whose sluice this player has opened (the landing when none). */
-    public Terrace highestOpen(Player player) {
-        Terrace best = terraces.isEmpty() ? null : terraces.get(0);
-        for (Terrace t : terraces) {
-            if (!t.gated() || opened(player, t)) {
-                best = t;
-            }
-        }
-        return best;
-    }
-
     public boolean opened(Player player, Terrace terrace) {
         return terrace != null && (!terrace.gated() || isle.profiles().of(player).did(GATE + terrace.id()));
     }

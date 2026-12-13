@@ -4,7 +4,6 @@ import de.aetherion.farming.AetherionFarming;
 
 import org.bukkit.Bukkit;
 import org.bukkit.World;
-import org.bukkit.plugin.Plugin;
 
 /**
  * Legacy void farm island — DELETED. Eldervale Farm Isle lives in {@code world}.
@@ -37,15 +36,6 @@ public final class FarmIslandService {
             return null;
         }
         return Bukkit.getWorld(name);
-    }
-
-    public boolean worldEditPresent() {
-        Plugin we = Bukkit.getPluginManager().getPlugin("WorldEdit");
-        return we != null && we.isEnabled();
-    }
-
-    public void ensureSchematicOnDisk() {
-        // no-op — legacy schematic path retired
     }
 
     public boolean isPasted() {

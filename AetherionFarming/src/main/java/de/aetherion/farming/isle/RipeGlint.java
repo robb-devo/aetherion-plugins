@@ -274,12 +274,6 @@ public final class RipeGlint {
         return state == null ? 0.0d : state.streak;
     }
 
-    /** Best streak this session. */
-    public double best(Player player) {
-        State state = player == null ? null : states.get(player.getUniqueId());
-        return state == null ? 0.0d : state.best;
-    }
-
     double cropFortune(Player player) {
         return tier(player).fortune;
     }
