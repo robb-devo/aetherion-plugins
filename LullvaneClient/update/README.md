@@ -7,3 +7,6 @@ touched, so settings, shaders and the server list stay. The game must be closed 
 
 For a new version: set `NEWNAME` in `Update.bat` and the names in `LIESMICH.txt`, zip the three files.
 Both files keep CRLF line ends (`.gitattributes`); `Update.bat` is plain ASCII on purpose.
+
+Versions: 1.1.0 = connecting screens in our style + key report; 1.2.0 = hot spots (the Journal's bookmarks answer the
+mouse over their whole length and glow under it, on servers that send `lullvane:hotspots`).
