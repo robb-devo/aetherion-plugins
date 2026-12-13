@@ -671,7 +671,7 @@ public final class MineCritters implements Listener {
         de.aetherion.core.api.Vfx.puff(at.clone().add(0, 1.0, 0), Particle.FIREWORK, 40, Math.max(0.6, 0.6), null);
         MineDistricts.Band band = isle.districts().band(at);
         IsleOre burst = switch (band) {
-            case UNDERCROFT -> IsleOre.DIAMOND;
+            case UNDERCROFT -> IsleOre.EMERALD; // no diamonds on the isle (they grow in the Lullveins)
             case DEEP_WORKS -> IsleOre.GOLD;
             default -> IsleOre.IRON;
         };
@@ -681,7 +681,7 @@ public final class MineCritters implements Listener {
         MineSkills.bonus(killer, 250);
         isle.forge().addRep(killer, 50L, "Stonejaw felled");
         Grade grade = ThreadLocalRandom.current().nextDouble() < 0.3d ? Grade.PERFECT : Grade.FLAWLESS;
-        IsleOre[] families = {IsleOre.DIAMOND, IsleOre.EMERALD, IsleOre.GOLD, IsleOre.LAPIS, IsleOre.REDSTONE};
+        IsleOre[] families = {IsleOre.EMERALD, IsleOre.GOLD, IsleOre.LAPIS, IsleOre.REDSTONE};
         IsleOre crystal = families[ThreadLocalRandom.current().nextInt(families.length)];
         double carats = Math.round((crystal.minCarat() + (crystal.maxCarat() - crystal.minCarat())
                 * ThreadLocalRandom.current().nextDouble(0.4d, 1.0d)) * 1.35d * 100.0d) / 100.0d;

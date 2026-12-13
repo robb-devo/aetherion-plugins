@@ -70,8 +70,8 @@ public class LootService {
             });
         }
 
-        Map<UUID, Integer> xp = grantExperience(event);
-        sendRecap(event, xp, true);
+        grantExperience(event);
+        sendRecap(event, accountXp(event), true);
     }
 
     /**
@@ -84,8 +84,8 @@ public class LootService {
             return Map.of();
         }
         Map<UUID, List<ItemStack>> bundles = event.isDropLoot() ? event.getLootByPlayer() : Map.of();
-        Map<UUID, Integer> xp = grantExperience(event);
-        sendRecap(event, xp, false);
+        grantExperience(event);
+        sendRecap(event, accountXp(event), false);
         return bundles;
     }
 
@@ -173,6 +173,35 @@ public class LootService {
         }
 
         return bundles;
+    }
+
+    /**
+     * Account XP for a boss win (2026-12-13, Robb): the vanilla XP below is zeroed by the XP-bar sync and never
+     * reached the Aetherion Level, so the recap promised numbers that did nothing. Everyone who fought gets the
+     * FIRST-kill amount on their first win of this boss and the small REPEAT amount on every later one. The amounts
+     * come from the boss's old {@code experience} value (see {@link BossAccountXp#firstKill}).
+     *
+     * @return what each player actually got, for the recap
+     */
+    private Map<UUID, Integer> accountXp(BossDeathEvent event) {
+        Map<UUID, Integer> given = new LinkedHashMap<>();
+        String bossId = event.getInstance().getTemplate().getId();
+        int legacy = event.getInstance().getTemplate().getLootTable().getExperience();
+        java.util.Set<UUID> who = new java.util.LinkedHashSet<>(event.getShareMap().keySet());
+        if (who.isEmpty() && event.getKiller() != null) {
+            who.add(event.getKiller().getUniqueId());
+        }
+        for (UUID id : who) {
+            Player player = Bukkit.getPlayer(id);
+            if (player == null || !player.isOnline()) {
+                continue;
+            }
+            int amount = BossAccountXp.award(player, bossId, legacy);
+            if (amount > 0) {
+                given.put(id, amount);
+            }
+        }
+        return given;
     }
 
     private Map<UUID, Integer> grantExperience(BossDeathEvent event) {
@@ -264,7 +293,8 @@ public class LootService {
             double mine = damage.getOrDefault(playerId, 0.0);
             int myXp = xp.getOrDefault(playerId, 0);
             rows.add((de ? "&7Dein Schaden: &f" : "&7Your damage: &f") + formatDamage(mine)
-                    + (myXp > 0 ? "  &8|  &a+" + formatDamage(myXp) + " XP" : ""));
+                    + (myXp > 0 ? "  &8|  &a+" + formatDamage(myXp) + " XP"
+                            + (myXp > BossAccountXp.REPEAT_MAX ? (de ? " &7(erster Sieg)" : " &7(first win)") : "") : ""));
             if (!ranking.isEmpty() && playerId.equals(ranking.getFirst().getKey())) {
                 rows.add(itemsGiven
                         ? (de ? "&7#1-Bonus liegt in deinem Inventar." : "&7#1 bonus is in your inventory.")

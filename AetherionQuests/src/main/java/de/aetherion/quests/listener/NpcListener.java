@@ -1514,8 +1514,9 @@ public class NpcListener implements Listener {
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done",
                             "That's the rite, {player}. With a new vial you can call any of the four bosses again."),
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_crypt",
-                            "Stronger ones wait in the §5Crypt§f, the caves under the Borderlands. Monsters down there drop"
-                                    + " Crypt vials. The §6Proctor§f at the Colosseum shows you what to do with one."),
+                            "Stronger ones wait in the §5Crypt§f, the caves under the Borderlands. Monsters down there fill your"
+                                    + " catcher with Crypt essence, and ten make a Crypt Spirit. The §6Proctor§f at the Colosseum"
+                                    + " shows you what to do with one."),
                     de.aetherion.quests.lang.LangPack.say(player, "rite_keeper.done_gear",
                             "Not in this gear, though. Get better armour first. The Crypt hits a lot harder.")
             };

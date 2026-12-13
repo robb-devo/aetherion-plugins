@@ -308,12 +308,12 @@ final class FightRoad {
             if (!open) {
                 return view(Stage.K7, "arena_proctor", LangPack.ui(player, "strand.label.k7_proctor", "Bring your Crypt Spirit to the Proctor · Colosseum"),
                         LangPack.ui(player, "strand.status.k7_proctor",
-                                "Next: the Proctor at the Colosseum, west of the Capital. He opens the ring for your Crypt Spirit. The Pathwarden is built for three: bring friends."),
+                                "Next: the Proctor at the Colosseum, west of the Capital. He opens the ring for your Crypt Spirit. The Pathwarden is hard alone and easier with three."),
                         goal, ring);
             }
             return view(Stage.K7, "arena_proctor", LangPack.ui(player, "strand.label.k7_ring", "Call the Pathwarden · the mark in the ring"),
                     LangPack.ui(player, "strand.status.k7_ring",
-                            "Next: the glowing mark in the Colosseum ring, with your Crypt Spirit in hand. The Pathwarden is built for three: bring friends."),
+                            "Next: the glowing mark in the Colosseum ring, with your Crypt Spirit in hand. The Pathwarden is hard alone and easier with three."),
                     goal, ring);
         }
         return view(Stage.K7, Strands.SINKHOLE,

@@ -263,16 +263,14 @@ final class IsleRules implements Listener {
         isle.director().join(player);
     }
 
-    /** The lessons speak the player's language from the first line: the client's own, until they pick another. */
+    /** The lessons speak English until the player picks German (never by the client's locale, Robb 2026-12-10). */
     private void speak(Player player) {
         UUID id = player.getUniqueId();
         try {
             boolean picked = de.aetherion.quests.lang.PlayerLang.hasChosen(player);
             if (!picked) {
-                Locale locale = player.locale();
-                boolean german = locale != null && "de".equalsIgnoreCase(locale.getLanguage());
-                de.aetherion.quests.lang.PlayerLang.set(player,
-                        german ? de.aetherion.quests.lang.LangCode.DE : de.aetherion.quests.lang.LangCode.EN);
+                boolean german = false;
+                de.aetherion.quests.lang.PlayerLang.set(player, de.aetherion.quests.lang.LangCode.EN);
                 // told once the arrival film is over, on the caption plate (2026-12-05: it ran through the film's
                 // chat five seconds after the join)
                 languageNote(player, german, 0);

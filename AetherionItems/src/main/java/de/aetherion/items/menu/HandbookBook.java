@@ -149,11 +149,11 @@ public final class HandbookBook implements TabExecutor {
             }),
             new Topic("bosses", "Bosses & Dungeons", "Bosse & Dungeons", new String[] {
                     "Borderlands bosses: hold a Borderlands Spirit vial and right-click the grey powder at the Rite Circle.",
-                    "Crypt vials from the caves below go to the Proctor at the Colosseum.",
+                    "Crypt Spirits from the caves below go to the Proctor at the Colosseum.",
                     "Dungeons have three floors, each with a boss. The final raid: Aetherion, called with the Aetherion Summons at the Veil."
             }, new String[] {
                     "Borderlands-Bosse: Phiole in die Hand und Rechtsklick auf das graue Pulver am Ritus-Kreis.",
-                    "Crypt-Phiolen aus den Höhlen darunter bringst du zum Proctor im Kolosseum.",
+                    "Crypt Spiritn aus den Höhlen darunter bringst du zum Proctor im Kolosseum.",
                     "Dungeons haben drei Ebenen mit je einem Boss. Der letzte Raid: Aetherion, gerufen mit den Aetherion Summons am Veil."
             })
     );

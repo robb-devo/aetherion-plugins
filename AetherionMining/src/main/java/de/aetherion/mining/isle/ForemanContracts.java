@@ -530,9 +530,6 @@ public final class ForemanContracts {
         if (level >= 25) {
             pool.add(IsleOre.GOLD);
         }
-        if (level >= 40) {
-            pool.add(IsleOre.DIAMOND);
-        }
         if (level >= 60) {
             pool.add(IsleOre.EMERALD);
         }

@@ -102,7 +102,7 @@ public final class SkillRoads {
         HudStage.title(player, net.kyori.adventure.title.Title.title(
                 Component.text(LangPack.ui(player, "roads_open_title", "THE ROADS ARE OPEN"), NamedTextColor.LIGHT_PURPLE),
                 net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(
-                        LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining")),
+                        LangPack.ui(player, "isles_open_subtitle", "§aForage §8· §eFarm §8· §bFishing §8· §6Mining §8· §cCombat")),
                 net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(400),
                         java.time.Duration.ofMillis(2600), java.time.Duration.ofMillis(800))));
         org.bukkit.Location at = player.getLocation();

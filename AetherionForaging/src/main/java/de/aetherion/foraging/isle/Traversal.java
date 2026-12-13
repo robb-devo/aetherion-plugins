@@ -29,8 +29,8 @@ import java.util.UUID;
  *   <li><b>Updrafts</b> — measured shafts where the air is clear from a valley floor to the shelf above
  *   ({@code forage-isle.yml → updrafts}). Step onto one: the wind carries you up the column, then glides
  *   you onto the ledge. A puff of cloud marks each vent when someone is near.</li>
- *   <li><b>Falls</b> — vanilla, and deadly when they are long (2026-12-06). Only what a player earned helps: a
- *   recent updraft, Wind Step I (half the damage), Wind Step V (the canopy catches you).</li>
+ *   <li><b>Falls</b> — vanilla, and deadly when they are long (2026-12-06). Only the lift grace after an updraft
+ *   helps; no skill perk softens a fall (Robb 2026-12-13).</li>
  *   <li><b>Edge rescue</b> — drop off the island (below {@code tuning.fall-catch-floor-y} inside the
  *   footprint) and the wind puts you back on your last safe footing.</li>
  * </ul>
@@ -202,17 +202,7 @@ public final class Traversal implements Listener {
             event.setCancelled(true);
             return;
         }
-        ForageProfile profile = isle.profiles().get(player);
-        double damage = event.getDamage() * Woodwright.fallFactor(profile);
-        if (damage >= player.getHealth()) {
-            if (Woodwright.alwaysCaught(profile)) {
-                event.setCancelled(true);
-                ForageText.bar(player, "§a≋ The canopy caught you. §8(Wind Step V)");
-                return;
-            }
-            // no free catch any more: a deadly fall is deadly, as in vanilla (Robb 2026-12-06)
-        }
-        event.setDamage(damage);
+        // a deadly fall is deadly, as in vanilla (Robb 2026-12-06); no perk softens it (2026-12-13)
     }
 
     private void recordSafe(List<Player> onIsle) {

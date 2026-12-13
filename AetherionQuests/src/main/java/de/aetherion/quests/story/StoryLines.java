@@ -139,14 +139,14 @@ public final class StoryLines {
                 "People in the harbour lanes are forgetting things. Keep your ears open.");
         en("story_ysolde.offer_silent_road",
                 "Berit doesn't know you? Then it's back. The old sickness: the Fading.",
-                "The Council's old warden, the §cPathwarden§f, carries their writ. He sleeps in Crypt vials.",
+                "The Council's old warden, the §cPathwarden§f, carries their writ. He sleeps in Crypt Spirits.",
                 "Take one to the §6Proctor§f at the Colosseum. Beat him. Bring me the writ.");
         en("story_ysolde.musing_fading",
                 "People forgetting their own doors. The old books had a word for it.");
         en("story_ysolde.road_gate",
                 "Get stronger, {player}. Level §e60§f. Then we open the road.");
         en("story_ysolde.remind_silent_road",
-                "The §cPathwarden§f, {player}. A Crypt vial, then the §6Proctor§f at the Colosseum.",
+                "The §cPathwarden§f, {player}. A Crypt Spirit, then the §6Proctor§f at the Colosseum.",
                 "Bring the writ. Don't break the wax. I want to.");
         en("story_ysolde.silent_road_done",
                 "'Let no one walk to him. Let no one walk from him.' Signed, the Council.",

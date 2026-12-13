@@ -168,7 +168,7 @@ Pay is well above wood value: coins + coins/8 XP + 1–3 Standing, +8% per Stand
 | Deep Roots | +1 wood cap per tier on every isle tree |
 | Canopy Eye | Crown Finds +1.2% per tier, better grades |
 | Sure Grip | miss cooldown −12% per tier; V = **Second Wind** (one miss every 3 min keeps the streak) |
-| Wind Step | ½ fall damage on the isle · limbs −20% · slow-fall after updrafts · limbs −40% · **the canopy always catches you** |
+| Wind Step | limbs −10% · limbs −20% · slow-fall after updrafts · limbs −40% · limbs −50% (no fall perk any more, Robb 2026-12-13) |
 
 Cost per tier:
 - **Wood:** 64 / 96 / 128 / 192 / 256 plain logs, each line walking you through different forests.

@@ -47,7 +47,7 @@ public final class Hearth implements Listener {
                 recipe(IsleOre.COPPER, 64, IsleOre.GOLD, 16), 5, 0, 6, 1.0, 1.6, 1.0),
         GEODE_BROTH("Geode Broth", Material.RABBIT_STEW, 15,
                 "Simmered around a specimen. Nan won't say which.",
-                recipe(IsleOre.GOLD, 32, IsleOre.DIAMOND, 8), 25, 10, 12, 0.5, 1.25, 1.5);
+                recipe(IsleOre.GOLD, 32, IsleOre.EMERALD, 8), 25, 10, 12, 0.5, 1.25, 1.5);
 
         final String display;
         final Material material;
