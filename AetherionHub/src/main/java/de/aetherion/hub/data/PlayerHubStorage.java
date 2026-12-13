@@ -125,10 +125,6 @@ public final class PlayerHubStorage {
         // Drop retired megamap camps from unlock lists.
         boolean scrubbed = data.unlocked().removeIf(id ->
                 id == null || !de.aetherion.hub.service.HubService.isOriginSpawn(id));
-        if (data.unlocked().remove("ruins")) {
-            data.unlocked().add("mines");
-            scrubbed = true;
-        }
         if (scrubbed) {
             dirty.add(uuid);
         }
@@ -141,10 +137,6 @@ public final class PlayerHubStorage {
                 || (data.selectedId() != null
                 && !de.aetherion.hub.service.HubService.isOriginSpawn(data.selectedId()))) {
             data.setSelectedId("harbour");
-            dirty.add(uuid);
-        }
-        if (data.unlocked().contains("spawn") && !data.unlocked().contains("harbour")) {
-            data.unlocked().add("harbour");
             dirty.add(uuid);
         }
         return data;

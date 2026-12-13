@@ -40,12 +40,6 @@ public final class HubService {
             "bloodstone"
     );
 
-    private static final String[] RETIRED_SPAWN_IDS = {
-            "veil", "ruins", "spawn", "lurker_camp",
-            "royal_palace", "ticket_hall", "trash_chute",
-            "guild_quarry", "worm_tunnels", "collections"
-    };
-
     private final AetherionHub plugin;
     private final PlayerHubStorage storage;
     private final Map<String, HubSpawn> spawns = new LinkedHashMap<>();
@@ -189,15 +183,6 @@ public final class HubService {
                 }
                 plugin.getConfig().set("spawns." + id, null);
                 spawns.remove(key);
-                changed = true;
-            }
-        }
-        for (String id : RETIRED_SPAWN_IDS) {
-            if (plugin.getConfig().isConfigurationSection("spawns." + id)
-                    || plugin.getConfig().contains("spawns." + id)
-                    || spawns.containsKey(id)) {
-                plugin.getConfig().set("spawns." + id, null);
-                spawns.remove(id);
                 changed = true;
             }
         }

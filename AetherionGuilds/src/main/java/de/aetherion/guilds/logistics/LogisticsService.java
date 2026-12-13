@@ -35,7 +35,6 @@ import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -149,7 +148,6 @@ public final class LogisticsService {
     private final HostService hosts;
     private final StructureService structures;
     private final MinionService minions;
-    private final File file;
     private final Map<String, Net> nets = new HashMap<>();
     private final Map<String, Map<Long, String>> worldIndex = new HashMap<>();
     private final CargoVisuals cargo = new CargoVisuals();
@@ -225,7 +223,6 @@ public final class LogisticsService {
         this.hosts = hosts;
         this.structures = structures;
         this.minions = minions;
-        this.file = new File(plugin.getDataFolder(), "island_logistics.yml");
         cargo.caps(plugin.getConfig().getInt("logistics.cargo-per-island", 36),
                 plugin.getConfig().getInt("logistics.cargo-global", 240));
         beltVisuals.configure(plugin.getConfig().getBoolean("logistics.conveyor-visuals", true),
