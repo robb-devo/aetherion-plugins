@@ -156,7 +156,9 @@ public final class Api {
         app = Javalin.create(cfg -> {
             cfg.showJavalinBanner = false;
             cfg.startupWatcherEnabled = false;
-            cfg.http.maxRequestSize = 256 * 1024;
+            // the synced agent chats outgrew 256 KB on 12-12 and every sync PUT failed from then on (phone link "rot");
+            // Sync.MAX_BLOB (6 MB) is the real limit for those, everything else stays tiny anyway
+            cfg.http.maxRequestSize = 8L * 1024 * 1024;
             cfg.useVirtualThreads = true;
             cfg.jetty.modifyWebSocketServletFactory(f -> f.setIdleTimeout(java.time.Duration.ofMinutes(2)));
         });

@@ -66,6 +66,30 @@ deploy, restart, delete or force-push (`RISKY` in `agent.js`) need his tap on Er
 (`maxBudgetUsd`, $2 to $50) stops it. The platform binary (`@anthropic-ai/claude-agent-sdk-win32-x64`, about 380 MB unpacked) is unpacked from
 the asar and started from there; on other systems the page stays off.
 
+## Lokal · Lull (lokale KI, Windows-App)
+
+Seite `web/src/pages/Local.tsx` (Gruppe KI, Route `#/lokal`), Motor `desktop/ai/local.js` + `desktop/ai/repo.js`. Lull ist ein
+Agent auf Robbs eigener Grafikkarte: Ollama (startet bei Bedarf selbst, `OLLAMA_FLASH_ATTENTION=1`, KV-Cache q8_0, gibt die
+GPU 10 min nach der letzten Aufgabe frei) mit Qwen-Modellen als Profile Stark (`qwen3.8:27b`), Schnell (`qwen3-coder:30b`),
+Klein (`qwen3.5:9b`). Kein Key, keine Kosten, nichts verlässt den PC außer Doku-Abrufe (Allowlist) und Hetzner-Befehle.
+
+- **Werkzeuge**: Dateien lesen/schreiben/ändern, Suche, PowerShell (`run`), Projekt-Gerüste (Paper-Plugin, Datapack), Build
+  (Maven/Gradle), lokale Testserver über Donnerwerk (API mit dem Token aus `%APPDATA%\Donnerwerk\api.json`, das Lull nie sieht),
+  Hetzner-Sandkasten (`desktop/ai/lull-test.sh`, beim ersten Gebrauch nach Rückfrage nach `/opt/lull-tests` gespielt: Ports
+  25600-25619, User crafty, RAM-Deckel, max. 4 an), `hetzner_run` (lesen frei, alles andere fragt), Repo-Suche, Doku, `remember`,
+  `note_for_claude`.
+- **Sicherheit**: Geheimnis-Pfade und -Befehle sind hart gesperrt (`SECRET`, `SECRET_IN_CMD`, `HZ_SECRET`), Riskantes (`RISKY`:
+  löschen, ssh, git push, Deploy, Registry, …) und Schreiben außerhalb Werkstatt/IdeaProjects/Donnerwerk fragt per Erlauben
+  (Seite + Popup), außer "Alles erlauben" im Chat. Fremde Donnerwerk-Server stoppt sie nur nach Rückfrage.
+- **Werkstatt** `C:\Users\Robbi\Lullvane-Werkstatt`: `projekte\`, `wissen\` (geht in jeden Prompt, ~⅓ des Kontexts),
+  `wissen\repo\` (Steckbriefe aller Module, auf Abruf), `referenz\aetherion-plugins` (flache Lese-Kopie von main),
+  `protokoll\` (jede Runde als .md + .jsonl, für Claude), `an-claude\`, `training\beispiele.jsonl` (👍-Runden; die zwei
+  passendsten gehen als Muster mit). `CLAUDE.md` dort erklärt Claude, wie es Lull verbessert.
+- **Training**: kein Feintuning der Gewichte (AMD/Windows), sondern Wissen + Repo-Steckbriefe (+ optional von Lull selbst
+  zusammengefasst) + BM25-Code-Suche über das Repo + Lektionen (👎, `remember`) + 👍-Beispiele.
+- Dev-Lauf neben der installierten Bridge: `HELM_DEV_TARGET=https://panel.donnernet.de npx vite` in `web/`, dann
+  `LULLVANE_DEV=http://localhost:5173 electron .` in `desktop/` (eigener Datenordner "Lullvane Bridge Dev").
+
 ## Sync und Handy-Steuerung (Agent)
 
 Chats der Seiten "KI-Aufgaben" und "Agent" sind auf PC und Handy gleich. Kein Login: die Windows-Bridge denkt sich beim
@@ -74,6 +98,10 @@ auf der Seite Agent ("Handy-Code"). Am Handy (oder in einem Browser) tippt man i
 Bereich auf dem Server (`data/sync/<CODE>/sync-ai.json`, `sync-agent.json`, Befehls- und Ereignis-Puffer; Header
 `X-Sync-Session`). Der Hauptprozess der Windows-Bridge fragt mit dem Code nach Befehlen vom Handy (start, answer, stop)
 und schickt die Ereignisse des Agents zurück. Der Agent läuft immer nur auf dem PC.
+
+Über die Leitung geht eine schlanke Kopie (`slimForSync`: je Agent-Chat die letzten 150 Zeilen, Texte bis 1500 Zeichen, höchstens
+60 Chats); jedes Gerät behält seine volle Kopie. Das Gateway nimmt bis 8 MB pro Anfrage (vorher 256 KB: ab dem 12.12. 13:52
+scheiterte jeder Abgleich mit 413 und das Handy blieb rot). Ein Fehler im Abgleich färbt jetzt auch die Code-Pille am PC rot.
 
 Der Abgleich läuft im Hintergrund für beide Listen, egal welche Seite offen ist (`startChatSync()` in `lib/sync.ts`, alle
 8 s, beim Zurückkommen in die App und kurz nach jeder Änderung). Leere "Neuer Chat"-Einträge bleiben auf ihrem Gerät. Der

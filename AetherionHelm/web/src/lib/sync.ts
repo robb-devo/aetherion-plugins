@@ -66,6 +66,7 @@ export async function syncFetch<T>(path: string, init: { method?: string; body?:
   } catch {
     /* not JSON */
   }
+  if (r.status === 413) throw new Error("Die Chats sind zu groß für den Abgleich. Lösch alte Agent-Chats.");
   if (!r.ok) throw new Error((j as { error?: string } | null)?.error || `Fehler ${r.status}`);
   return j as T;
 }
@@ -135,6 +136,21 @@ function readStore<T>(kind: ChatKind): T[] {
   }
 }
 const worthSharing = (c: Syncable & { turns?: unknown[]; lines?: unknown[] }) => !!c.deleted || (c.turns?.length ?? 0) > 0 || (c.lines?.length ?? 0) > 0;
+// What goes over the line stays light for the phone: per Agent chat the last 150 lines, long texts cut, and at most 60 chats.
+// Each device keeps its own full copy; the slim copy only replaces it where it is newer.
+const SYNC_LINES = 150;
+const SYNC_TEXT = 1500;
+const SYNC_CHATS = 60;
+function cut<T>(x: T): T {
+  if (x && typeof x === "object" && "text" in x && typeof (x as { text: unknown }).text === "string") {
+    const t = (x as { text: string }).text;
+    if (t.length > SYNC_TEXT) return { ...x, text: t.slice(0, SYNC_TEXT) + " …" };
+  }
+  return x;
+}
+function slimForSync<T extends Syncable & { lines?: unknown[]; turns?: unknown[] }>(list: T[]): T[] {
+  return list.slice(0, SYNC_CHATS).map((c) => (Array.isArray(c.lines) ? { ...c, lines: c.lines.slice(-SYNC_LINES).map(cut) } : c));
+}
 const busyKinds = new Set<ChatKind>();
 async function syncKind(kind: ChatKind) {
   if (busyKinds.has(kind) || !getCode()) return;
@@ -153,7 +169,7 @@ async function syncKind(kind: ChatKind) {
       window.dispatchEvent(new CustomEvent(EVENT, { detail: kind }));
     }
     // empty "Neuer Chat" entries stay on their own device, so the lists do not fill up with blanks
-    const shared = merged.filter(worthSharing);
+    const shared = slimForSync(merged.filter(worthSharing));
     if (JSON.stringify(shared) !== JSON.stringify(remote)) await syncFetch(`/api/sync/chats/${kind}`, { method: "PUT", body: shared });
     setStatus({ state: "ok", error: undefined, at: Date.now() });
   } catch (e) {
