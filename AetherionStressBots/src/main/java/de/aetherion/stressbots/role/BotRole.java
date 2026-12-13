@@ -36,14 +36,6 @@ public enum BotRole {
         return wave;
     }
 
-    public boolean wave1() {
-        return wave == 1;
-    }
-
-    public boolean wave2() {
-        return wave == 2;
-    }
-
     /** Dev menu / {@code /stressbots start} roles (Wave 1 + later). */
     public boolean startable() {
         return wave >= 1;

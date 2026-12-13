@@ -38,9 +38,4 @@ public final class QuestRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.QUEST));
     }
-
-    @Override
-    public String description() {
-        return "Talk to quest NPCs, click dialogue/accept GUIs, and turn in when possible.";
-    }
 }

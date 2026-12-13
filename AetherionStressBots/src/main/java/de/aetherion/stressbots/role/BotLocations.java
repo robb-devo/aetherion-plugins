@@ -172,10 +172,6 @@ public final class BotLocations {
         return groundedBase;
     }
 
-    public static Location safeStanding(Location location) {
-        return firstSolid(location, 4);
-    }
-
     /**
      * Snap to a two-block-tall air column above a solid, non-liquid floor.
      * If the exact column is void, spiral outward. Last resort: centered original XYZ.

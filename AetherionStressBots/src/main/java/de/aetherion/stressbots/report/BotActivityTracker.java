@@ -343,15 +343,6 @@ public final class BotActivityTracker implements Listener, Runnable {
         runtime.note("recover " + (action == null ? "" : action));
     }
 
-    public void markVoid(Player player, String action) {
-        if (player == null) {
-            return;
-        }
-        Runtime runtime = runtime(player);
-        runtime.activity = VOID;
-        runtime.note(action == null ? "void" : action);
-    }
-
     private static long stuckAfter(BotRole role) {
         if (role == BotRole.FORAGE || role == BotRole.MINE || role == BotRole.FISH) {
             return 24_000;

@@ -39,9 +39,4 @@ public final class LegacyMiningRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, plugin.getConfig().getConfigurationSection("mining"));
     }
-
-    @Override
-    public String description() {
-        return "Legacy stress: Shabby Mine ore/stone dig loop.";
-    }
 }

@@ -38,9 +38,4 @@ public final class ForageRoleHandler implements BotRoleHandler {
     public Location destination(Player player) {
         return BotLocations.pickAnchor(player, BotRoleRegistry.roleSection(plugin, BotRole.FORAGE));
     }
-
-    @Override
-    public String description() {
-        return "Teleport to Forage Isle grove/interior and chop logs. Mixed Kindling–Canopy axe, foraging skills equipped.";
-    }
 }
