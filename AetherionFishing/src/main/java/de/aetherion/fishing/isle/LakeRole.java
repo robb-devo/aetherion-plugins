@@ -151,10 +151,6 @@ public enum LakeRole {
         return role;
     }
 
-    public List<String> barks() {
-        return barks;
-    }
-
     /** The barks in the player's language (English unless they chose German). */
     public List<String> barks(org.bukkit.entity.Player player) {
         return de.aetherion.fishing.Feed.t(player, "en", "de").equals("de") ? barksDe : barks;

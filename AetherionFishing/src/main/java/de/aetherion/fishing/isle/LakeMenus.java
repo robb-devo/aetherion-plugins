@@ -84,11 +84,6 @@ public final class LakeMenus implements Listener {
         }
     }
 
-    /** Maren's old angler card is the isle's book now (F9). */
-    public void openHarbour(Player player) {
-        openJournal(player);
-    }
-
     // ------------------------------------------------------------------ the isle's book in the Atlas
 
     /**
@@ -783,11 +778,6 @@ public final class LakeMenus implements Listener {
         set(holder, 24, Material.GOLD_BLOCK, t(player, "§6Isle Records", "§6Insel-Rekorde"), recordLines(player), null);
         set(holder, 31, Material.BARRIER, t(player, "§cClose", "§cSchließen"), List.of(), (viewer, click) -> viewer.closeInventory());
         ChromePage.open(player, inventory, ChromePage.Theme.FISH);
-    }
-
-    /** Old name, kept for callers: the Trophy House with the Log one click away. */
-    public void openLog(Player player) {
-        openLog(player, 0);
     }
 
     // ------------------------------------------------------------------ Lakewatcher

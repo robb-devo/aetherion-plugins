@@ -74,11 +74,6 @@ public final class AnglerProfiles {
             return log.get(species);
         }
 
-        public boolean caught(Species species) {
-            Entry entry = log.get(species);
-            return entry != null && entry.count > 0;
-        }
-
         public int speciesCount() {
             int n = 0;
             for (Entry entry : log.values()) {

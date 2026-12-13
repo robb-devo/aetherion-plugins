@@ -77,10 +77,6 @@ public final class AnglerLog {
         return rankFor(points(isle.profiles().of(player)));
     }
 
-    public static String title(int rank) {
-        return TITLES[Math.max(0, Math.min(MAX_RANK, rank))];
-    }
-
     public static String coloredTitle(int rank) {
         return coloredTitle(rank, false);
     }

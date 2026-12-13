@@ -112,10 +112,6 @@ public final class Shoals {
         return current;
     }
 
-    public int stock() {
-        return current == null ? 0 : stock;
-    }
-
     public long secondsLeft() {
         return current == null ? 0L : Math.max(0L, (endsAtMs - System.currentTimeMillis()) / 1000L);
     }

@@ -68,10 +68,6 @@ public enum FishingEncounterTier {
         return health;
     }
 
-    public double damage() {
-        return damage;
-    }
-
     public int lootQuality() {
         return lootQuality;
     }

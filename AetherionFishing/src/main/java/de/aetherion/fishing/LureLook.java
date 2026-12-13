@@ -28,10 +28,6 @@ public enum LureLook {
         this.scale = scale;
     }
 
-    public int model() {
-        return model;
-    }
-
     public float scale() {
         return scale;
     }
