@@ -1,0 +1,3 @@
+assets/aetherion/textures/font/tab/foot.png
+assets/aetherion/textures/font/tab/word_0.png
+assets/aetherion/textures/font/tab/word_1.png
