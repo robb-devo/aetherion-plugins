@@ -12,7 +12,9 @@ variable for previews) says which one the tab list and the other places use:
      capitals beside or under it. Icon: the vane on an ink disc.
   c  Carved: LULLVANE in chunky stone block letters with a brass inlay, extruded; the classic server-title make.
 
-wordmark(d) is 1 texel per GUI pixel; callers scale it by whole numbers only.
+BRAND picks the wordmark, ICON the icon (the server list, the hub emblem, the client mod), so the two may mix; the
+default is Claude's recommendation (a + b) until Robb has chosen. wordmark(d) is 1 texel per GUI pixel; callers
+scale it by whole numbers only.
 """
 import os
 import sys
@@ -26,6 +28,8 @@ from px_art import hx  # noqa: E402
 from gen_gui_chrome import FONT as F57  # noqa: E402
 
 BRAND = os.environ.get('LV_BRAND', 'a')
+# the icon (server list, hub emblem, mod icon) may come from another direction than the wordmark
+ICON = os.environ.get('LV_ICON', 'b')
 
 # ----------------------------------------------------------------------------- letters ('#' = the letter)
 
@@ -342,7 +346,7 @@ def wordmark(d=None):
 
 
 def icon(d=None, size=64):
-    return {'a': monogram_a, 'b': icon_b, 'c': icon_c}[d or BRAND](size)
+    return {'a': monogram_a, 'b': icon_b, 'c': icon_c}[d or ICON](size)
 
 
 if __name__ == '__main__':
