@@ -122,11 +122,13 @@ python3 swap.py --world <world> --backup <backup> --rollback
 forge's volume cell for cell; a copy in which the 106 story lamps are already light keeps them and takes the whole
 patch; a second run changes nothing; `--rollback` gives every file back byte for byte.
 
-## Two commands that must not be run on the Exile any more
+## Two commands that must not come back
 
-- **`/exile paste`** (Core `ExileMapPaste`) pastes `exil_gesamt.schem` again. That is the island before this
+Both went with the other Exile one-shot tools in the 2026-12 cleanup (#435). Kept here so nobody rebuilds them for
+this island:
+- **`/exile paste`** (Core `ExileMapPaste`) pasted `exil_gesamt.schem` again. That is the island before this
   round: it would put the old body, the block lamp posts and the empty octagon back over the new one.
-- **`/exile tidy apply`** (Core `ExileTidy`) removes every water block in x -161..-41, y -64..62, z -191..196. The
+- **`/exile tidy apply`** (Core `ExileTidy`) removed every water block in x -161..-41, y -64..62, z -191..196. The
   waterfalls on the west side fall through that box; it would cut them off at y 62.
 
 ## The plugins' side

@@ -838,7 +838,7 @@ server already runs them, AetherMobs on mmo-r only, one restart per backend, bac
 - Guilds: `/insel` warps to an existing island and never claims again (records restored from factory saves).
 - Core: raid menu for moderators (`/raidban`, aliases `raidmenu`, `antiraid`; heads of the whole network in join order,
   click = barrier, confirm = IP ban on every backend with the bot-raid message); Ferryman always answers on the quay and
-  explains what the crossing still needs; `/exile repairquay [apply]`;
+  explains what the crossing still needs; `/exile repairquay [apply]` (removed in the 2026-12 cleanup, #435);
   one-time exile void trim (`plugins/AetherionCore/exile-void-trim.armed` on mmo-c, needs
   `worlds.aetherion_exile.generator: AetherionCore` in bukkit.yml).
 - BossEngine: `/boss stage sweep <world> <x1> <z1> <x2> <z2> [apply]` for Seraphine stage leftovers; Helios returns
@@ -888,7 +888,7 @@ Quests, Guilds on mmo-i; one restart of all five). The tutorial on mmo-r and mmo
 
 Deployed with `deploy-harbour-ferry.ps1` (Core, Quests, Items, BossEngine, Hub; one restart of all five) and
 `deploy-harbour-ferry-2.ps1` (Hub on mmo-r, quay turn, underside fill; one mmo-r restart).
-- Veil Quay: `/exile turnquay [apply]` (ExileQuayTurn) finds the islet by voting on the schematic's rare blocks around the
+- Veil Quay: `/exile turnquay [apply]` (ExileQuayTurn, removed in the 2026-12 cleanup, #435) finds the islet by voting on the schematic's rare blocks around the
   recorded origin, then turns it around the deck's middle. Live: found at 620 51 322 (97 % in place), now origin
   562 51 322, `exile.quay.facing: east`, bell in place, no causeway recorded. The jump pad reaches the quay once the
   gangway is solid at the recorded origin.
@@ -928,7 +928,7 @@ Deployed with `deploy-harbour-ferry.ps1` (Core, Quests, Items, BossEngine, Hub; 
   doubles per player (BossEngine `loot/SetPieceLedger`, round mask `aetherion:set_round_<set>` on the player).
 - Caedmon's sword is a display prop (`exile/HollowSword`): the vial makes it climb into the sky and flare into the
   Hollow Sun's falling star; it comes back down a few seconds after the fight. The old block sword stood on the
-  boss's spawn column (its pommel became the arena floor); `/exile tidy apply` removes it and the water curtain
+  boss's spawn column (its pommel became the arena floor); `/exile tidy apply` (removed in #435) removes it and the water curtain
   the void trim left west of the island (x -160, rows z -190 / 195).
 - Seraphine spawns at -20.5 220 69.5, so her own stage hangs in open air over the Little Theatre (inside the
   hall it never fit and built itself on the roof). People falling from it are lowered back into the hall.
@@ -4963,7 +4963,7 @@ Built from a survey of the live world (branch `claude/exile-survey-data`), check
   (vanilla particle sources).
 - **Never run on the Exile again:** `/exile paste` (pastes the island of before this round over it) and
   `/exile tidy apply` (removes all water in x -161..-41, y -64..62, z -191..196 and would cut the western
-  waterfalls).
+  waterfalls). Both are gone since the 2026-12 cleanup (#435).
 - **Going live** is a world patch on mmo-c plus the Items jar on the six MMO backends: `swap.py` writes only the
   changed cells into the server's own chunks (what the server changed since the survey stays), with a backup and
   `--rollback`. Bundle: branch `claude/exilerebuild-deploy`.
@@ -5660,7 +5660,7 @@ slime with the farmisle graft; it was refilled (10 blocks) in the same round. mm
 jar and config only. No Aetherion errors. Not seen in-game yet; rollback `staging/fishisle/rollback.sh --all`
 (backup `backups/fishisle`, 66 MB).
 
-## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433 merged, NOT live)
+## Code cleanup 2026-12 (2026-12-13, cloud session, PRs #425, #428, #429, #430, #433, #435 merged, NOT live)
 
 Robb's ask: take out old junk, no gameplay or mechanics change. Five PRs, each with green CI and a behaviour-neutral
 proof; full write-up, decisions still open and the performance list: `docs/CODE_AUDIT_2026-12-12.md`.
@@ -5674,6 +5674,10 @@ proof; full write-up, decisions still open and the performance list: `docs/CODE_
 - #433: small leftovers with no reader: Items `CodexGui`, the `story-flags.yml` load in Quests `StoryState`, 12 unused
   Quests German keys, the Deep Forge builder and tick in Mining `MineProps` (the `DEEP_FORGE` piece stays for the dev
   command), and Core `config.yml` quotes its `"on":` key (same value as the built-in default).
+- #435 (Robb's choice on the old content): the ten Exile one-shot tools in Core `exile/` and their `/exile` staff
+  subcommands (paste, quayundo, clearsaint, restoremap, cleararena, repairquay, turnquay, tidy, gatecut, causeway,
+  placequay). mmo-c no longer cuts the Iron Ring gate at start. `/exile` keeps go, return, replay, stop, where,
+  landing, setquay, vial.
 - **Live:** one round that deploys ALL plugin jars built from the same main to every server that loads them, then
   restarts right away (old and new jars mixed could hit `NoSuchMethodError`). `jar-surface-diff` must show exactly the
-  23 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.
+  41 MISSING lines listed in the audit doc, section 3. Check `font/advances-1.21.1.bin` in the Core jar is 65,536 bytes.

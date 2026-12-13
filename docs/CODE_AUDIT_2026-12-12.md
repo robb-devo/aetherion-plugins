@@ -1,6 +1,6 @@
-# Code-Audit 2026-12-12: Aufräumen in fünf Teilen und was offen bleibt
+# Code-Audit 2026-12-12: Aufräumen in sechs Teilen und was offen bleibt
 
-Stand: 13.12.2026, nach den fünf Aufräum-PRs #425, #428, #429, #430 und #433. Die Inventur lief über `main` @ `7d18b51`
+Stand: 13.12.2026, nach den Aufräum-PRs #425, #428, #429, #430, #433 und #435. Die Inventur lief über `main` @ `7d18b51`
 (12.12.); die Fundstellen in Abschnitt 4 und 5 sind am Code von `3b1391f` nachgelesen, nur zwei Handoff-Dokus und ein
 Journal-Fix später. Dieses Dokument ersetzt `docs/CODE_AUDIT_2026-11-10.md` als Einstieg. Das alte bleibt als Verlauf
 liegen; was aus seinen Punkten wurde, steht in Abschnitt 7.
@@ -24,15 +24,16 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
   #428 löscht 1.307 nie aufgerufene Deklarationen (572 Dateien, 9.867 Zeilen). #429 nimmt Alt-Daten-Code heraus, der
   nie laufen kann (700 Zeilen), #430 legt doppelte Helfer in je einem Plugin zusammen (netto −271 Zeilen). #433
   nimmt fünf kleine Reste ohne Leser heraus (R7, R24, R26, R29, R30; −249 Zeilen).
+- **Raus nach Robbs Wahl.** #435 entfernt die zehn Exile-Einmalwerkzeuge mit ihren Staff-Befehlen und den Schnitt
+  beim Start von mmo-c (R1; −2.603 Zeilen). Spieler merken nichts.
 - **Bewiesen.** #425: alle 17 Jars aus `main` und Branch sind in jeder Klasse und Ressource gleich. #428: ProGuard
   über das ganze Netz, jede Reflexions- und Textstelle extra geprüft, Handler und Befehle vorher wie nachher.
   #429/#430: jede Bedingung und jede Kopie einzeln nachgewiesen. #433: Jars Eintrag für Eintrag verglichen, die
-  geänderten Klassen per `javap`. Alle 270 Tests grün, jede PR mit grüner CI.
-- **Robb entscheidet (Abschnitt 4).** Exile-Einmalwerkzeuge (GateCut kann den neuen Iron-Ring-Hof beschädigen, beim
-  Start von mmo-c schon, wenn eine Marker-Datei fehlt), The Hush, Jawcamp/Titan/Amethyst (8.308 Zeilen),
+  geänderten Klassen per `javap`; #435 genauso. Alle Tests grün (271 seit #432), jede PR mit grüner CI.
+- **Robb entscheidet (Abschnitt 4).** The Hush, Jawcamp/Titan/Amethyst (8.308 Zeilen),
   Alt-Daten-Wege vor dem Beta-Wipe, 61 offene PRs und 532 Branches.
 - **Live-Runde (Abschnitt 3).** Alle Jars aus demselben `main` auf jeden Server, der sie lädt, sofort neu starten.
-  Genau die 23 erwarteten MISSING-Zeilen. `font/advances-1.21.1.bin` im Core-Jar muss 65.536 Bytes haben.
+  Genau die 41 erwarteten MISSING-Zeilen. `font/advances-1.21.1.bin` im Core-Jar muss 65.536 Bytes haben.
 - **Performance, ohne Profil.** Item-Kopien pro Spieler und Tick, Boss-Scans jede Sekunde, gemeinsame Spielerdateien
   bei jedem Logout. Erst Spark, dann umbauen.
 
@@ -151,12 +152,30 @@ den Inventur-Berichten. Die liegen nicht im Repo, deshalb steht jede Zeile hier 
   in `MineProps` fehlen genau die Deep-Forge-Teile. Build mit 270 Tests grün, UI-Probe kompiliert, Deutsch-Check OK.
 - Zusätzliche MISSING-Zeile: `items.codex.CodexGui`.
 
+### 2.6 #435, Teil 6: die Exile-Einmalwerkzeuge (R1, nach Robbs Wahl)
+
+- Core `exile/`: `ExileQuayTurn`, `ExileCauseway`, `ExileMapRestore`, `ExileQuayPaste`, `ExileGateCut`,
+  `ExileMapPaste`, `ExileFaweUndo`, `ExileQuayRepair`, `ExileSaintClear`, `ExileTidy` (2.449 Zeilen) mit ihren
+  Staff-Befehlen `/exile paste`, `quayundo`, `clearsaint`, `restoremap`, `cleararena`, `repairquay`, `turnquay`,
+  `tidy`, `gatecut`, `causeway`, `placequay` (samt Aliassen).
+- Der Schnitt beim Start von mmo-c (`ExileHost.bootstrap`) fällt weg; die Config-Zeile `exile.crater-gate.cut` wird
+  damit wirkungslos.
+- `ExileQuay.landHere` liest `exile.quay.causeway` selbst, mit demselben Test wie vorher `ExileCauseway.laid()`.
+- `/exile` behält go, return, replay, stop, where, landing, setquay und vial; Usage, Admin-Hinweis und Tab-Liste
+  zeigen nur noch diese.
+- Zahlen: 15 Dateien, +9/−2.603.
+- Wie bewiesen: kein anderes Plugin, keine Config, kein Tool und kein Skript nennt die Klassen oder Befehle (nur der
+  datierte Bridge-Schnappschuss `commands.json` vom 02.12.). Alle 17 Jars aus `03617a4` und Branch verglichen: nur
+  Core anders; im Bytecode ändern sich nur `ExileHost.bootstrap` (ein Aufruf weniger), `ExileQuay.landHere` und
+  `ExileCommand`. Build mit 271 Tests grün.
+- Zusätzliche MISSING-Zeilen: 18, alle in Core (Tabelle in Abschnitt 3).
+
 ## 3. Was die nächste Live-Runde braucht
 
 Kein Spielverhalten ändert sich. #428 nimmt aber Methoden aus der Core-API und aus den Plugins. Ein altes Jar
 neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `AbstractMethodError` scheitern. Deshalb:
 
-1. **Einmal bauen.** #425, #428, #429, #430 und #433 sind gemergt, jeder mit grüner CI. Danach einmal
+1. **Einmal bauen.** #425, #428, #429, #430, #433 und #435 sind gemergt, jeder mit grüner CI. Danach einmal
    bauen, aus dem sauberen Deploy-Klon von `main` (CLAUDE.md): `mvn -B install` und
    `mvn -B -f SamuraiBoss/pom.xml package`. AetherionProxy und AetherionHelm ändern sich nicht.
 2. **Schrift-Tabelle.** Wurde der Deploy-Klon vor #425 ausgecheckt: `font/advances-1.21.1.bin` unter
@@ -164,8 +183,8 @@ neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `Abstract
    `unzip -l <gebautes Core-Jar> font/advances-1.21.1.bin` muss 65.536 Bytes zeigen. Dasselbe einmal lesend am
    heutigen Live-Core-Jar: weicht es ab, waren die Textbreiten live bisher UNKNOWN.
 3. **Jedes Jar auf jeden Server, der es lädt** (Tabelle unten), genau ein Jar pro Plugin und Server.
-4. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 23
-   MISSING-Zeilen unten (17 aus #428, 1 aus #429, 4 aus #430, 1 aus #433). Das Skript endet bei jedem MISSING mit Exit-Code 1, es
+4. **Vor dem Tausch** je Jar `docs/tools/jar-surface-diff.ps1 -Old <live> -New <neu>`. Erwartet: genau die 41
+   MISSING-Zeilen unten (17 aus #428, 1 aus #429, 4 aus #430, 1 aus #433, 18 aus #435). Das Skript endet bei jedem MISSING mit Exit-Code 1, es
    zählt also der Abgleich mit dieser Liste. Jede andere MISSING-Zeile stoppt die Runde. Die Liste gilt gegen Jars aus
    dem `main` direkt vor dem Aufräumen; weicht ein Live-Jar davon ab, kommen dessen Unterschiede dazu und müssen erst
    geklärt werden.
@@ -191,10 +210,11 @@ neben einem neuen kann beim ersten Aufruf mit `NoSuchMethodError` oder `Abstract
 | Tutorial | mmo-t (das Jar liegt auch auf mmo-r) |
 | StressBots | nirgends |
 
-Erwartete MISSING-Zeilen (23; Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`):
+Erwartete MISSING-Zeilen (41; Präfix `de.aetherion.`, bei SamuraiBoss `net.aetherion.`):
 
 | Jar | MISSING |
 |---|---|
+| Core | aus #435, alle `core.exile.`: `ExileCauseway`, `ExileCauseway$Hit`, `ExileCauseway$Leg`, `ExileCauseway$Plan`, `ExileFaweUndo`, `ExileGateCut`, `ExileGateCut$Change`, `ExileMapPaste`, `ExileMapRestore`, `ExileQuayPaste`, `ExileQuayRepair`, `ExileQuayTurn`, `ExileQuayTurn$Pose`, `ExileQuayTurn$Rel`, `ExileQuayTurn$Scored`, `ExileSaintClear`, `ExileTidy`, `ExileTidy$Cell` |
 | Farming | `farming.portal.FarmPortalAPI`; aus #430: `farming.dev.HayWagonProp$1`, `farming.dev.ScarecrowProp$1` |
 | Foraging | `foraging.ForagerChopDemo$1` |
 | Guilds | `guilds.menu.BuildMenu$Away`, `guilds.menu.IslandMenu$Holder` |
@@ -215,7 +235,7 @@ Jede Zeile: was, Größe, Risiko, Empfehlung. Nichts davon ist umgesetzt. Die Li
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
-| R1 | Exile-Einmalwerkzeuge: 10 Klassen in Core `exile/` (`ExileQuayTurn`, `ExileCauseway`, `ExileMapRestore`, `ExileQuayPaste`, `ExileGateCut`, `ExileMapPaste`, `ExileFaweUndo`, `ExileQuayRepair`, `ExileSaintClear`, `ExileTidy`) mit ihren `/exile`-Unterbefehlen, mit Core auf allen 7 Servern | 2.453 Zeilen | hoch: `/exile gatecut undo` schreibt die alten Blöcke zurück (`ExileGateCut.java:97-135`); sein Kasten (`:30-37`) überdeckt den Hof aus `AetherionCore/tools/exileforge/ironring.py`, und die Gitter-Prüfung (`:39`) greift weiter, weil der Umbau die Gitter behielt. Beim Start von mmo-c schneidet `ExileHost.java:153`, sobald `exile-crater-gate.yml` im Core-Datenordner fehlt. `/exile paste` und `/exile tidy apply` verbietet schon `AetherionCore/tools/exileforge/README.md:125-130` | alle zehn raus, auch der Start-Aufruf; `ExileCauseway.laid()` behalten (`ExileQuay.java:1142` liest es). Sofort, ohne Code: `exile.crater-gate.cut: false` in die Live-Core-Config von mmo-c patchen (Standard true, `ExileGateCut.java:50`) | (geprüft) |
+| R1 | Exile-Einmalwerkzeuge: 10 Klassen in Core `exile/` (`ExileQuayTurn`, `ExileCauseway`, `ExileMapRestore`, `ExileQuayPaste`, `ExileGateCut`, `ExileMapPaste`, `ExileFaweUndo`, `ExileQuayRepair`, `ExileSaintClear`, `ExileTidy`) mit ihren `/exile`-Unterbefehlen, mit Core auf allen 7 Servern | 2.453 Zeilen | hoch: `/exile gatecut undo` schreibt die alten Blöcke zurück (`ExileGateCut.java:97-135`); sein Kasten (`:30-37`) überdeckt den Hof aus `AetherionCore/tools/exileforge/ironring.py`, und die Gitter-Prüfung (`:39`) greift weiter, weil der Umbau die Gitter behielt. Beim Start von mmo-c schneidet `ExileHost.java:153`, sobald `exile-crater-gate.yml` im Core-Datenordner fehlt. `/exile paste` und `/exile tidy apply` verbietet schon `AetherionCore/tools/exileforge/README.md:125-130` | alle zehn raus, auch der Start-Aufruf; `ExileCauseway.laid()` behalten (`ExileQuay.java:1142` liest es). Sofort, ohne Code: `exile.crater-gate.cut: false` in die Live-Core-Config von mmo-c patchen (Standard true, `ExileGateCut.java:50`) | erledigt in #435 |
 | R2 | The Hush: BossEngine `hush/` (10 Dateien), `hush.yml` (`enabled: true`), `bosses/the_hush.yml`; war nie live | 4.408 Zeilen | gering: kein Spieler sieht den Boss (Codex: UNREACHABLE, `CodexCatalog.java:657`). Kostet auf hub, mmo-t, mmo-r, mmo-d, mmo-c einen 1-Tick-Task (`HushModule.java:81`) und jede Sekunde einen Entity-Scan für die Vorlage (Abschnitt 6, Nr. 2) | raus, mit Codex- und `DevBossPages`-Einträgen; `vesper_bell` bleibt (auch in `hanging_saint.yml`). Sofort: live `hush.yml` auf `enabled: false` patchen, das stoppt den Task (`:75-81`). `the_hush.yml` legt BossEngine bei jedem Start neu an (`BossEngine.java:77`), die geht erst mit dem Code | (geprüft) |
 | R3 | Jawcamp/Titan und Amethyst Mine (Veins): `titan/` 4.352, `veins/` 3.616, `isle/AmethystMine` 340 Zeilen. Runen, Titan-Items, Veins-NPCs und Veins starten auf jedem Mining-Server (`AetherionMining.java:33-37`), der volle Inhalt nur auf dem Minen-Server (`:39-56`) | 8.308 Zeilen | Inhaltsentscheidung. Gesperrte Booster hängen dran: Texte "Heartforge (Jawcamp)" in `BoosterSocketMenu` (`:565-566`, `:687-693`, `:870-873`), `BoosterLimits.MAX_GRAFTS`, dazu `ItemFactoryAccessImpl.java:72`, `ItemKeys.java:316`. Täglicher Weltwechsel auf mmo-m | Robb entscheidet: behalten oder raus. Wenn raus: eigener PR, Booster-Texte nur mit ausdrücklichem OK | (geprüft) |
 | R4 | StressBots: eigenes Modul, `testbots.enabled: false` (`config.yml:49-50`) | 3.619 Zeilen | keins: läuft laut PROJECT_STATE auf keinem Server | behalten oder löschen; beim Löschen auch PR #153 und die Testbots-Seiten im DevMenu | (geprüft; live vermutet) |
@@ -311,7 +331,7 @@ bleibt bis zum Beta-Wipe. Fundstellen (geprüft):
 
 | Nr | Was | Größe | Risiko | Empfehlung | Stand |
 |---|---|---|---|---|---|
-| R38 | 61 offene PRs (Stand 13.12., 41 Entwürfe); 49 davon sind #4 bis #67 aus September und Anfang Oktober | 61 | keins | die Aufräum-PRs #425, #428, #429, #430, #433 sind gemergt. Robb entscheidet: #224 (Lullvane-Client-Mod, zuletzt 09.12.), #340 (Bridge: Karte-Seite), #332 (Rang-Pille durch den Wipe; Ränge gesperrt). Live-Notizen erst in PROJECT_STATE übernehmen, dann schließen: #249, #256, #260 (Strang 1 und Lullveins live; `PROJECT_STATE.md:2575`, `:2609`, `:2653` sagen noch "NOT live") und #397 (monsterlook live). Schließen: #4 bis #67, #114 und #116 (Website, Oktober), #145 (Exile, 02.11.; die Exile wurde am 10.12. neu gebaut), #153 (StressBots, mit R4) | (geprüft; "überholt" bei #114, #116, #145 vermutet) |
+| R38 | 61 offene PRs (Stand 13.12., 41 Entwürfe); 49 davon sind #4 bis #67 aus September und Anfang Oktober | 61 | keins | die Aufräum-PRs #425, #428, #429, #430, #433, #435 sind gemergt. Robb entscheidet: #224 (Lullvane-Client-Mod, zuletzt 09.12.), #340 (Bridge: Karte-Seite), #332 (Rang-Pille durch den Wipe; Ränge gesperrt). Live-Notizen erst in PROJECT_STATE übernehmen, dann schließen: #249, #256, #260 (Strang 1 und Lullveins live; `PROJECT_STATE.md:2575`, `:2609`, `:2653` sagen noch "NOT live") und #397 (monsterlook live). Schließen: #4 bis #67, #114 und #116 (Website, Oktober), #145 (Exile, 02.11.; die Exile wurde am 10.12. neu gebaut), #153 (StressBots, mit R4) | (geprüft; "überholt" bei #114, #116, #145 vermutet) |
 | R39 | 532 Branches: 429 `claude/*`, 63 `cursor/*`, 25 `backup/*`, wenige andere | 532 | keins | alle ohne offenen PR löschen, nach Robbs Go (alte A6) | (geprüft) |
 | R40 | `docs/PROJECT_STATE.md`: 5.658 Zeilen, 542 KB, 117 `##`-Abschnitte, fast alles datierte Runden-Logs; CLAUDE.md sagt "zuerst lesen". Die Cleanup-Runden 1 bis 4 heißen noch "not deployed yet" (`:937` bis `:1013`), obwohl ihr Code auf `main` steht | 542 KB | Sitzungen lesen Veraltetes oder gar nicht | kurze Stand-Seite (unter 300 Zeilen), Themen-Seiten, Archiv des Runden-Logs; CLAUDE.md zeigt dann auf die kurze Seite | (geprüft) |
 | R41 | Gnomon `tools/stalemate.wav` und `tools/transcribe_stalemate.py` (5 Zeilen, nur `sys.exit`): nichts liest sie | 7,4 MB | keins | nur auf Robbs Wort (Gnomon bekommt keine Arbeit) | (geprüft) |
@@ -322,7 +342,7 @@ bleibt bis zum Beta-Wipe. Fundstellen (geprüft):
 
 Eine Runde mit Server-Zugang klärt die meisten Punkte oben. Dateinamen gelten im Datenordner des jeweiligen Plugins.
 
-1. mmo-c, Core: `exile-crater-gate.yml` vorhanden (R1).
+1. Entfällt: mmo-c schneidet seit #435 beim Start nicht mehr (R1).
 2. Gemeinsamer Transfer-Ordner mit Outbox und Quarantäne: keine Nicht-v6-Dateien, keine mit `version: 4`,
    `grep -rl "yaml:"` leer (R13, R14). Core-Logs von mmo-r und mmo-d seit 29.11.: keine `[Transfer] ADOPT`-Zeile mit
    einer Zahl über 0 (R14).
@@ -358,7 +378,7 @@ Diese Stellen bitte nicht "aufräumen". Alle (geprüft), wo nicht anders gesagt.
 | Oda und Tolly | Morningbell-Besetzung, Tutorial `Cast.java:75-76`. |
 | Schiffs-Ankunftsfilm | `FerryArrival` (`TutorialPlugin.java:63`), `MainArrival.java:74`. |
 | Portal Gun, `vesper_bell` | `PortalGunPortals` ist registriert (`AetherionItems.java:364`); die Beute steht in der Live-`dungeon_aetherion.yml` auf mmo-c, die Repo-Kopie ist leer (`PROJECT_STATE.md:669-671`). `vesper_bell` ist auch Beute in `hanging_saint.yml`. |
-| `ExileCauseway.laid()` (`:352`) | `ExileQuay.java:1142` liest es; bleibt, auch wenn R1 die Werkzeuge entfernt. |
+| `exile.quay.causeway` (Core-Config) | `ExileQuay.landHere` liest den Wert seit #435 selbst (vorher `ExileCauseway.laid()`); er bestimmt Blickrichtung und Heimweg-Zeile am Kai. |
 | `CodexCatalog.legacyBoss` (`:126-131`) | 5 IDs (`mcnugget`, `hollow_lurker`, `pathwarden`, `bridge_troll`, `skuldugery`) sind echte Boss-Vorlagen und bekommen hier ihre Kategorie. Die 8 anderen sind vermutet tot (Codex-Entscheidung). |
 | 17 Schlüssel `progress.exile.road.*` (Quests `de.yml`) | Werden per Verkettung gebaut, `ExileRoad.java:110-126`. |
 | `chainAnchorY` (`BlueprintForgeStation.java:336-355`) | Der Kommentar spricht vom alten Gerüst, die Methode hängt aber den Hammer der neuen Schmiede auf. |
