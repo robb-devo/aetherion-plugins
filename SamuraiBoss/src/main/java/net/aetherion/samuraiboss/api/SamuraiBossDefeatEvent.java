@@ -23,15 +23,6 @@ public final class SamuraiBossDefeatEvent extends Event {
         this.damage = damage;
     }
 
-    public String getArenaId() {
-        return arenaId;
-    }
-
-    /** Spieler, die beim Sieg noch im Kampf waren. */
-    public List<Player> getPlayers() {
-        return players;
-    }
-
     /** Verursachter Schaden je Spieler (UUID) über den ganzen Kampf. */
     public Map<UUID, Double> getDamage() {
         return damage;

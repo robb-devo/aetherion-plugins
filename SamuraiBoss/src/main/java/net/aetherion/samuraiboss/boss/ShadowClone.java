@@ -52,17 +52,8 @@ public final class ShadowClone {
         model.tick();
     }
 
-    /** Lässt den Klon wieder im Boden versinken (statt zu zerplatzen). */
-    public void sink() {
-        rootTarget = -3.2f;
-    }
-
     public Location location() {
         return model.location();
-    }
-
-    public ModelInstance model() {
-        return model;
     }
 
     public int age() {

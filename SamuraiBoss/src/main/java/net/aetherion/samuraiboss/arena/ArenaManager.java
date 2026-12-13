@@ -278,8 +278,4 @@ public final class ArenaManager {
     public boolean isBusy(Arena a) {
         return jobs.containsKey(a) || a.state != Arena.State.IDLE;
     }
-
-    public static boolean worldExists(String name) {
-        return Bukkit.getWorld(name) != null;
-    }
 }

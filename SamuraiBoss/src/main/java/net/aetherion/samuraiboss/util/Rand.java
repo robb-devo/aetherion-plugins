@@ -23,10 +23,6 @@ public final class Rand {
         return lo + (hi - lo) * r().nextFloat();
     }
 
-    public static double range(double lo, double hi) {
-        return lo + (hi - lo) * r().nextDouble();
-    }
-
     public static int range(int lo, int hiInclusive) {
         return lo + r().nextInt(hiInclusive - lo + 1);
     }
@@ -44,22 +40,12 @@ public final class Rand {
         return list.get(r().nextInt(list.size()));
     }
 
-    @SafeVarargs
-    public static <T> T pick(T... arr) {
-        return arr[r().nextInt(arr.length)];
-    }
-
     /** Zufälliger Einheitsvektor. */
     public static Vector3f unit() {
         double u = r().nextDouble() * 2 - 1;
         double phi = r().nextDouble() * Math.PI * 2;
         double s = Math.sqrt(1 - u * u);
         return new Vector3f((float) (s * Math.cos(phi)), (float) u, (float) (s * Math.sin(phi)));
-    }
-
-    /** Gaussian mit Mittelwert 0. */
-    public static float gauss(float sigma) {
-        return (float) (r().nextGaussian() * sigma);
     }
 
     /** Glatter, deterministischer Pseudo-Noise (1D) für Wind & Schwanken. */

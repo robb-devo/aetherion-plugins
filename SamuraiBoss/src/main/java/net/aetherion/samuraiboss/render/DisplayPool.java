@@ -46,10 +46,6 @@ public final class DisplayPool {
         this.maxFree = maxFree;
     }
 
-    public boolean hasCapacity(int n) {
-        return active.size() + n <= maxActive;
-    }
-
     public int activeCount() {
         return active.size();
     }
@@ -156,11 +152,6 @@ public final class DisplayPool {
             all.remove(d);
             d.remove();
         }
-    }
-
-    /** Übernimmt ein von außen gespawntes Display in die Verwaltung (wird beim Aufräumen entfernt). */
-    public void adopt(Entity e) {
-        all.add(e);
     }
 
     /** Entfernt ALLE Displays dieses Pools aus der Welt. */

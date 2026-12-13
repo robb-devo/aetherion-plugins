@@ -99,11 +99,6 @@ public final class FxContext {
 
     // ------------------------------------------------------------------ Partikel (nur als Würze)
 
-    public void particles(Particle p, Location l, int count, double spread, double speed) {
-        if (!settings.particles) return;
-        world.spawnParticle(p, l, count, spread, spread, spread, speed);
-    }
-
     public void cherry(Location l, int count, double spread) {
         if (!settings.particles) return;
         world.spawnParticle(Particle.CHERRY_LEAVES, l, count, spread, spread * 0.6, spread, 0.0);

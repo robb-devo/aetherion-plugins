@@ -18,18 +18,6 @@ public final class SamuraiPhaseChangeEvent extends Event {
         this.to = to;
     }
 
-    public String getArenaId() {
-        return arenaId;
-    }
-
-    public Phase getFrom() {
-        return from;
-    }
-
-    public Phase getTo() {
-        return to;
-    }
-
     @Override
     public @NotNull HandlerList getHandlers() {
         return HANDLERS;

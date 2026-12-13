@@ -80,10 +80,6 @@ public final class BossBrain {
         abilities.put(a.id, a);
     }
 
-    public Map<String, Ability> abilities() {
-        return abilities;
-    }
-
     public Ability current() {
         return current;
     }
@@ -294,9 +290,5 @@ public final class BossBrain {
             boss.walkTo(f.clampDash(bl, goal), speed * 0.7);
             nextMoveAt = tick + 20 + Rand.range(0, 15);
         }
-    }
-
-    public int readyIn(String id) {
-        return Math.max(0, readyAt.getOrDefault(id, 0) - tick);
     }
 }

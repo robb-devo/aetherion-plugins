@@ -54,26 +54,9 @@ public final class Sequence {
         return this;
     }
 
-    public Sequence onEnd(Runnable r) {
-        this.onEnd = r;
-        return this;
-    }
-
     /** Fügt während des Ablaufs dynamisch Ereignisse hinzu (relativ zu jetzt). */
     public void later(int delay, Runnable r) {
         at(t + Math.max(0, delay), r);
-    }
-
-    public int time() {
-        return t;
-    }
-
-    public int length() {
-        return end;
-    }
-
-    public boolean isDone() {
-        return stopped || t > end;
     }
 
     public void stop() {

@@ -76,13 +76,6 @@ public final class BuildPlan {
         if (p == null || p.block.equals("minecraft:air")) set(x, y, z, block, el);
     }
 
-    public void fill(int x1, int y1, int z1, int x2, int y2, int z2, String block, El el) {
-        for (int x = Math.min(x1, x2); x <= Math.max(x1, x2); x++)
-            for (int y = Math.min(y1, y2); y <= Math.max(y1, y2); y++)
-                for (int z = Math.min(z1, z2); z <= Math.max(z1, z2); z++)
-                    set(x, y, z, block, el);
-    }
-
     public void remove(int x, int y, int z) {
         blocks.remove(key(x, y, z));
     }
@@ -115,10 +108,6 @@ public final class BuildPlan {
     public Vector3f point(String name) {
         Vector3f v = points.get(name);
         return v == null ? new Vector3f() : new Vector3f(v);
-    }
-
-    public Map<String, Vector3f> points() {
-        return Collections.unmodifiableMap(points);
     }
 
     public boolean insideWalls(double x, double z) {

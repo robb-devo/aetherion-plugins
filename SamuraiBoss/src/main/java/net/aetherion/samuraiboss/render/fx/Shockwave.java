@@ -56,10 +56,6 @@ public final class Shockwave extends BaseFx {
         return r0 + (r1 - r0) * u;
     }
 
-    public boolean expanding() {
-        return age <= ticks + 1;
-    }
-
     @Override
     protected boolean update(int age) {
         return age <= end;

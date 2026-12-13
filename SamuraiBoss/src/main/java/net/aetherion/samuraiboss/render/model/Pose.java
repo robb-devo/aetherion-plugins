@@ -49,18 +49,4 @@ public final class Pose {
     public Pose copy() {
         return new Pose(pos.length).set(this);
     }
-
-    /** this = mix(this, o, w) pro Knochen (w=1 -> o). */
-    public void blend(Pose o, int bone, float w) {
-        if (w <= 0f) return;
-        if (w >= 1f) {
-            pos[bone].set(o.pos[bone]);
-            rot[bone].set(o.rot[bone]);
-            scale[bone] = o.scale[bone];
-            return;
-        }
-        pos[bone].lerp(o.pos[bone], w);
-        rot[bone].slerp(o.rot[bone], w);
-        scale[bone] += (o.scale[bone] - scale[bone]) * w;
-    }
 }
