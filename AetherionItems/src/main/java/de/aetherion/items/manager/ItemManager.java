@@ -467,48 +467,7 @@ public class ItemManager {
     }
 
     public ItemStats getItemStats(ItemStack item) {
-        ItemStats stats = new ItemStats();
-        ItemMeta meta = metaOf(item);
-
-        if (meta == null) {
-            return stats;
-        }
-
-        PersistentDataContainer pdc = meta.getPersistentDataContainer();
-
-        stats.setMiningPower(readDouble(pdc, ItemKeys.miningPower()));
-        stats.setFortune(readDouble(pdc, ItemKeys.fortune()));
-        stats.setDamage(readDouble(pdc, ItemKeys.damage()));
-        stats.setDefense(readDouble(pdc, ItemKeys.defense()));
-        stats.setHealth(readDouble(pdc, ItemKeys.health()));
-        stats.setSpread(readDouble(pdc, ItemKeys.spread()));
-        stats.setAttackSpread(readDouble(pdc, ItemKeys.attackSpread()));
-
-        stats.setSpeed(readDouble(pdc, ItemKeys.speed()));
-        stats.setCatchRate(readDouble(pdc, ItemKeys.catchRate()));
-        stats.setCritChance(readDouble(pdc, ItemKeys.critChance()));
-        stats.setCritDamage(readDouble(pdc, ItemKeys.critDamage()));
-        stats.setUndeadDamage(readDouble(pdc, ItemKeys.undeadDamage()));
-        stats.setUndeadResist(readDouble(pdc, ItemKeys.undeadResist()));
-        stats.setHarvestSpread(readDouble(pdc, ItemKeys.harvestSpread()));
-        stats.setFishingSpeed(readDouble(pdc, ItemKeys.fishingSpeed()));
-        stats.setFishingCatch(readDouble(pdc, ItemKeys.fishingCatch()));
-
-        stats.setCoalBoosters(readInt(pdc, ItemKeys.coalBoosters()));
-        stats.setBoneGrafts(readInt(pdc, ItemKeys.boneGrafts()));
-        stats.setIronBoosters(readInt(pdc, ItemKeys.ironBoosters()));
-        stats.setGoldBoosters(readInt(pdc, ItemKeys.goldBoosters()));
-        stats.setDiamondBoosters(readInt(pdc, ItemKeys.diamondBoosters()));
-        stats.setEmeraldBoosters(readInt(pdc, ItemKeys.emeraldBoosters()));
-        stats.setRedstoneBoosters(readInt(pdc, ItemKeys.redstoneBoosters()));
-        stats.setLapisBoosters(readInt(pdc, ItemKeys.lapisBoosters()));
-        stats.setGlowstoneBoosters(readInt(pdc, ItemKeys.glowstoneBoosters()));
-        stats.setWheatBoosters(readInt(pdc, ItemKeys.wheatBoosters()));
-        stats.setCarrotBoosters(readInt(pdc, ItemKeys.carrotBoosters()));
-        stats.setOakBoosters(readInt(pdc, ItemKeys.oakBoosters()));
-        stats.setBirchBoosters(readInt(pdc, ItemKeys.birchBoosters()));
-
-        return stats;
+        return statsFromMeta(metaOf(item));
     }
 
     public void applyItemData(ItemMeta meta, Rarity rarity, ItemStats stats) {
