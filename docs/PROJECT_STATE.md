@@ -5303,7 +5303,11 @@ the game's explosion or broken blocks. Exile shades stay as they were, animals s
 **No vanilla flash:** `MonsterLooks.prepare` makes the mob invisible inside the spawn call (before it is sent to
 anybody), `WildlifeLooks` no longer makes a bodied mob visible a tick later (that was the flash); bosses and dressed
 minions are hidden the same way (Core `BossSpawnAccess`). **Cost:** the Wardrobe draws a body in full only near a
-player (24 blocks, a reduced set to 40, nothing beyond); caps unchanged. `/monsters [status|show <kind|all>|off|on]`
+player (32 blocks, a reduced set to 48, nothing beyond; was 24/40 until round smoothbody); caps unchanged.
+**Smooth motion (PR 455, round smoothbody, LIVE 2026-12-14 00:30-00:33 CET on mmo-r/c/t/d + hub, BossEngine
+beee68b1, not seen in-game):** where a body faces is each part's own yaw (`BossBody.turn`), not part of its pose
+matrix (the client lerps a matrix's translation straight, so quick turns folded the body in); pose glide is
+`every + 2` (one tick of slack for a late packet); `wardrobe.near/far/view-range` in BossEngine's config.yml. `/monsters [status|show <kind|all>|off|on]`
 (aetherion.dev) shows counts and cost, calls one of each up, switches off; `monsters.bodies: false` in the Items
 config brings the old look back. `MonsterLooksTest` holds codes, kinds and places together.
 
