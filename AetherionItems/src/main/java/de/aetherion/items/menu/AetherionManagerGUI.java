@@ -36,6 +36,8 @@ public class AetherionManagerGUI {
     public static final int PETS_SLOT = 2;
     public static final int STATS_SLOT = 4;
     public static final int STORAGE_SLOT = 6;
+    /** The Stash (2026-12-15): a Journal line under Storage; the old overlay page has no tile for it. */
+    public static final int STASH_SLOT = 7;
     public static final int LOADOUT_SLOT = 8;
 
     public static final int SHOP_SLOT = 18;
@@ -729,6 +731,8 @@ public class AetherionManagerGUI {
             gates.add(new Gate(SPAWN_SLOT, progress.spawns(player), "spawns", "Spawns",
                     progress.hint(player, ProgressionService.Flag.SPAWN_UNLOCKER)));
         }
+        gates.add(new Gate(STASH_SLOT, progress.has(player, ProgressionService.Flag.STASH), "stash", "Stash",
+                progress.hint(player, ProgressionService.Flag.STASH)));
         String trader = progress.hint(player, ProgressionService.Flag.TRADER);
         gates.add(new Gate(BAZAAR_SLOT, progress.bazaar(player), "trader", "Bazaar + Auction House", trader));
         gates.add(new Gate(AUCTION_SLOT, progress.auction(player), "trader", "Bazaar + Auction House", trader));

@@ -606,6 +606,16 @@ public class AetherionManagerListener implements Listener {
                     storageListener.openStorage(player);
                 }
             }
+            case AetherionManagerGUI.STASH_SLOT -> {
+                if (progress != null && !progress.has(player, ProgressionService.Flag.STASH)) {
+                    lockedBar(player, progress.hint(player, ProgressionService.Flag.STASH));
+                    return;
+                }
+                de.aetherion.items.stash.StashMenu stashMenu = AetherionItems.getInstance().stashMenu();
+                if (stashMenu != null) {
+                    stashMenu.open(player);
+                }
+            }
             case AetherionManagerGUI.LOADOUT_SLOT -> {
                 LoadoutListener loadoutListener = AetherionItems.getInstance().getLoadoutListener();
 

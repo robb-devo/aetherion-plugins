@@ -15,7 +15,7 @@ import java.util.logging.Level;
 
 /**
  * Full progression sync for network transfers (Hypixel-style on same host).
- * Per-player folders (storage/loadouts/sacks/pets) should also be junctioned;
+ * Per-player folders (storage/loadouts/pets) should also be junctioned;
  * this class still flushes + reloads memory caches so both directions stay hot.
  */
 public final class NetworkPlayerDataSync {
@@ -93,7 +93,6 @@ public final class NetworkPlayerDataSync {
             // Always include per-player files (even if junctions share them ΓÇö keeps non-junction setups working)
             putFile(out, NetworkDataKeys.blob("storage"), new File(folder, "storage/" + key + ".yml"));
             putFile(out, NetworkDataKeys.blob("loadout"), new File(folder, "loadouts/" + key + ".yml"));
-            putFile(out, NetworkDataKeys.blob("sack"), new File(folder, "sacks/" + key + ".yml"));
             exportColosseum(out, id, new File(folder, "colosseum-unlock.yml"));
             exportRecipeFullUnlock(out, id, new File(folder, "recipe_unlocks.yml"));
         }
@@ -153,7 +152,6 @@ public final class NetworkPlayerDataSync {
             }
             importBlob(plain, "storage", new File(folder, "storage/" + key + ".yml"), true);
             importBlob(plain, "loadout", new File(folder, "loadouts/" + key + ".yml"), false);
-            importBlob(plain, "sack", new File(folder, "sacks/" + key + ".yml"), false);
             importColosseum(plain, id, new File(folder, "colosseum-unlock.yml"));
             importRecipeFullUnlock(plain, id, new File(folder, "recipe_unlocks.yml"));
             applyCoinsInMemory(id, plain);

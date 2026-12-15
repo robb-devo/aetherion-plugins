@@ -28,7 +28,7 @@ final class JournalDe {
             {"Market", "Markt"}, {"Company", "Gemeinschaft"}, {"Settings", "Optionen"},
             // Chapter blurbs
             {"What to do now, what waits for you, where you stand.", "Was jetzt zu tun ist, was auf dich wartet, wo du stehst."},
-            {"Stats, skills, pets, storage, loadouts.", "Werte, Skills, Pets, Lager, Loadouts."},
+            {"Stats, skills, pets, storage, stash, loadouts.", "Werte, Skills, Pets, Lager, Vorrat, Loadouts."},
             {"Your quests; the Codex, the Handbook, the guide and the talk log.",
                     "Deine Quests; der Codex, das Handbuch, der Wegweiser und die Dialoge."},
             {"Teleports, dungeons and the isles' journals.", "Teleports, Dungeons und die Bücher der Inseln."},
@@ -46,6 +46,9 @@ final class JournalDe {
                     "Deine gefangenen Pets und das Aetherlex, ihr Lexikon. Rüste eins aus: Es gibt dir Werte, ganz leise."},
             {"Your personal storage. Extra pages for the pack rat.", "Dein persönliches Lager. Extra Seiten für Sammler."},
             {"Save and swap armour sets.", "Rüstungs-Sets speichern und wechseln."},
+            {"Every resource on its own shelf, growing with your skills. A switch per skill: bag first or Stash first.",
+                    "Jede Ressource in ihrem eigenen Fach, das mit deinen Skills wächst. Ein Schalter pro Skill: "
+                            + "Inventar zuerst oder Vorrat zuerst."},
             {"Spend Aether Crystals. Always open.", "Aether Crystals ausgeben. Immer offen."},
             {"Player listings for resources. The trader buys them too.", "Angebote von Spielern für Rohstoffe. Der Händler kauft sie auch."},
             {"Auction House: gear and tools, buyout listings.", "Auktionshaus: Ausrüstung und Werkzeug zum Sofortkauf."},
@@ -120,7 +123,7 @@ final class JournalDe {
             {"Handbook", "Handbuch"}, {"Now:", "Jetzt:"}, {"§7Step §f", "§7Schritt §f"}, {"§7of §f", "§7von §f"},
             {"Click", "Klicken"}, {"§8· next", "§8· als Nächstes"}, {"✦ new", "✦ neu"},
             // Tile and command labels
-            {"Stats", "Werte"}, {"Storage", "Lager"}, {"Bazaar", "Basar"}, {"Auction House", "Auktionshaus"},
+            {"Stats", "Werte"}, {"Storage", "Lager"}, {"Stash", "Vorrat"}, {"Bazaar", "Basar"}, {"Auction House", "Auktionshaus"},
             {"Auction", "Auktion"}, {"Crafting", "Werkbank"}, {"Recipes", "Rezepte"}, {"Anvil", "Amboss"},
             {"Island", "Insel"}, {"Guild", "Gilde"}, {"Exile", "Exil"}, {"Capital", "Hauptstadt"},
             {"Mine Isle", "Mining-Insel"}, {"Origin", "Hauptinsel"}, {"Friends", "Freunde"}, {"Isle menu", "Insel-Menü"},
@@ -151,9 +154,13 @@ final class JournalDe {
     }
 
     /** Names of sub-pages that only stand on a plate or on the way under the paper ("Werkstatt › Shop › Booster"). */
-    private static final Map<String, String> CRUMBS = Map.of(
-            "Boosts", "Booster", "Materials", "Materialien", "Exclusive", "Exklusiv", "Chronicle", "Chronik",
-            "List item", "Einstellen", "Confirm", "Bestätigen", "Ready to craft", "Herstellbar", "Recipe", "Rezept");
+    private static final Map<String, String> CRUMBS = Map.ofEntries(
+            Map.entry("Boosts", "Booster"), Map.entry("Materials", "Materialien"), Map.entry("Exclusive", "Exklusiv"),
+            Map.entry("Chronicle", "Chronik"), Map.entry("List item", "Einstellen"), Map.entry("Confirm", "Bestätigen"),
+            Map.entry("Ready to craft", "Herstellbar"), Map.entry("Recipe", "Rezept"),
+            // the Stash's pages (Charakter › Vorrat › Bergbau) and the skills' names, as the Skills page writes them
+            Map.entry("Waiting", "Wartet"), Map.entry("Mining", "Bergbau"), Map.entry("Foraging", "Holzsammeln"),
+            Map.entry("Farming", "Ackerbau"), Map.entry("Fishing", "Angeln"), Map.entry("Combat", "Kampf"));
     private static final Pattern PAGE = Pattern.compile("Page (\\d+)");
 
     /** One page's name on a sub-page's plate or way, in German. */

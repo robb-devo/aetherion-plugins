@@ -688,6 +688,41 @@ lobby. Hub and Fishing left mmo-d on 10-20 (jars in `plugins.bak-pre-mmod-cleanu
 there Dungeons registers `/spawn` and `/hub` itself and sends players back to the main world. StressBots left mmo-r and mmo-d on 10-19 (jar in the ship backup, data folder kept).
 Old Farming left mmo-d on 10-19 (it piled ~283k ambient mobs into one chunk).
 
+## The Stash replaces the sacks (2026-12-15, cloud session, branch `claude/stash`, NOT live)
+
+Robb 2026-12-15: the backpacks (Hypixel-like sacks) go; in their place a Stash in the Journal under Storage, laid
+out like the skill pages (every category, click one, a page of its resources), led to by the red thread on mmo-r,
+250 of each item at first and doubling every 20 levels of the matching skill, the Recipe Book crafting from it, and
+a switch per category "inventory first" / "Stash first" with pickups going there on their own.
+
+- **Sacks gone, code and data:** the skill sacks, Resource Sack, Booster Sack, Leather Bag, their menus, recipes,
+  prices, dev kits and `SackListener` are deleted. Old sack items are swept from the inventory and the ender chest
+  on join and from Storage pages when they open; the `sacks/` data folder is deleted at start (pre-beta: no
+  migration). The old overflow stash (`OverflowStash`, `/stash` "Ablage") is part of the Stash now: its page
+  "Waiting" holds what a full bag could not take (rewards, crafts, purchases, loot; 270 stacks).
+- **Code:** Items `stash/` (`StashTable` reads `stash.yml` from the jar: categories Mining, Foraging, Farming,
+  Fishing, Combat, their rows of raw, compressed and compacted keys, `capacity.base` 250, `double-every` 20,
+  `max-doublings` 7, so a shelf holds 32,000 from skill level 140; `StashService` keeps the shelves, switches and
+  waiting stacks in `stash/<uuid>.yml` and travels between backends as player-data part `stash`; `StashMenu` draws
+  the overview, the category pages and the waiting pages in the Journal's leaf look with page motion;
+  `StashListener` does pickups, the sweep and join/quit). Core `api/Stash` is the door for other plugins
+  (`give`, `count`, `take`); `InventoryDrops.give`, `AutoPickupListener` and the vanilla pickup go through it.
+- **Use:** Journal › Character › Stash (row under Storage, flag `STASH`, slot 7 in the gates) or `/stash` (aliases
+  `/vorrat`, `/ablage`; `/stash all` takes what waits). Left click a shelf takes a stack, right click one, shift
+  click all; shift click in the bag stores, "Put all in" stores everything that fits. Right click on a category of
+  the overview flips its switch; the category page has the switch too. Pickup with "Stash first" goes into the
+  shelf until it is full; with "inventory first" (default) only what the bag cannot take.
+- **Counts everywhere:** the Recipe Book's crafts take from the bag first, then the Stash; quest hand-ins
+  (`PlayerItems`, `HookChain`, `MountChain`) and the red thread's counters (`Strands.Inv`) count and take Stash
+  items too.
+- **Unlock (Quests):** right after Miss Ledger's stamp and the pick, on every road, the strand first points at the
+  Quartermaster behind the small market (`Strands.stashStep`, stage `STASH`). His first talk hands it over
+  (`StashDesk`: three lines, a big card, flag `STASH`); then "Open your Stash" (stage `STASH_OPEN`, Journal tile
+  STASH) until the page was opened once (`strand_stash_seen`), then the road goes on where it stood. Later talks
+  with him open the Stash. Dev menu "unlock Journal" unlocks it too; player wipe and the Morningbell sandbox clear it.
+- Built and unit-tested in the cloud, not seen in a client. A live round needs Core, Items, Quests, Tutorial and
+  BossEngine on the servers that load them and one restart; no pack change.
+
 ## Own particles and recorded sounds (2026-12-13, cloud session, round `ownfx`)
 
 Robb 2026-12-13 after the critical playtest: vanilla particles "müssen natürlich weg ... was Custom Eigenes passt
@@ -831,6 +866,7 @@ cloud. Needs a pack swap (blue bar, Pet Biscuit, Journal covers).
 - **Overflow stash:** `Stash` (Core) with its keeper in Items (`OverflowStash`, `stash/<uuid>.yml`, 270 stacks).
   What the game hands a player with a full bag (rewards, crafts, purchases, loot; 76 give sites rewritten) waits in
   `/stash` (alias `/ablage`) and a note under the compass says so. Mined blocks with a full bag still drop.
+  (2026-12-15: folded into the Stash as its page "Waiting", section "The Stash replaces the sacks".)
 - **Full bag:** the Journal's hotbar book wears an ember cover with a lit frame round the slot (book CMD
   7920-7922, `gen_journal_cover.fulls`), its name turns red.
 - **Films:** the lens's yaw and pitch reach the client in 1.4 degree steps; with a 3 tick glide slow pans
@@ -3099,8 +3135,8 @@ pages shorter). Items only, nothing tested in-game.
   tab wears gold; the page buttons still turn through all shelves.
 - **The lesson's ring** follows by itself: the index rings Armor when the wanted recipe is an armour piece, and
   inside Armor the tab of its shelf rings until that shelf is open.
-- **The skill pages** keep tools, sacks and specials. Mining and Combat pack them four to a column by tier; Farming,
-  Foraging and Fishing show their set tools in a row with the sacks after them. Their header says where the armour
+- **The skill pages** keep tools and specials (the sacks went 2026-12-15). Mining and Combat pack them four to a
+  column by tier; Farming, Foraging and Fishing show their set tools in a row. Their header says where the armour
   went.
 - **Temper swings** (Quests, same branch; the plan's point "he visibly works the anvil"): `ForgeScene.play` takes a
   `strike` callback, and `MountChain#forge` lets Temper's arm come down on each of the four blows

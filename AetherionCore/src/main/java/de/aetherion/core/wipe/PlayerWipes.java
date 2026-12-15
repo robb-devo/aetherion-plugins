@@ -53,7 +53,7 @@ public final class PlayerWipes implements Listener {
     /** Per-player folders inside each backend (files named {@code <uuid>…}). */
     public static final List<String> SERVER_AREAS = List.of(
             "plugins/AetherionItems/storage", "plugins/AetherionItems/loadouts",
-            "plugins/AetherionItems/sacks", "plugins/AetherionItems/stash",
+            "plugins/AetherionItems/stash",
             "plugins/AetherionQuests/players", "plugins/AetherionQuests/data",
             "plugins/AetherMobs/pets",
             "plugins/AetherionHub/players", "plugins/AetherionHub/origin-players",

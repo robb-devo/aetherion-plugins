@@ -1644,87 +1644,7 @@ public class RecipeRegistry {
                 catcher.gaff(2), CompressedResource.FEATHER.compacted());
 
         registerResourceCompression();
-        registerSacks();
-        registerSkillSacks();
         registerCatchSpheres();
-    }
-
-    /**
-     * Leather bag (Resources) → skill Sack I/II/III in each skill category.
-     * T1 = bag + 8 raw · T2 = T1 + 4 compressed · T3 = T2 + 2 compacted.
-     */
-    private void registerSkillSacks() {
-        Map<Character, ItemStack> bag = new LinkedHashMap<>();
-        bag.put('L', new ItemStack(Material.LEATHER));
-        registerSimple(
-                de.aetherion.items.storage.SkillSack.LEATHER_BAG_ID,
-                RecipeCategory.RESOURCES,
-                de.aetherion.items.storage.SkillSack.createLeatherBag(),
-                Rarity.COMMON,
-                List.of("LLL", "L L", "LLL"),
-                bag
-        );
-
-        for (de.aetherion.items.storage.SkillSack.Skill skill
-                : de.aetherion.items.storage.SkillSack.Skill.values()) {
-            RecipeCategory category = switch (skill) {
-                case MINING -> RecipeCategory.MINING;
-                case FARMING -> RecipeCategory.FARMING;
-                case FORAGING -> RecipeCategory.FORAGING;
-                case FISHING -> RecipeCategory.FISHING;
-            };
-            CompressedResource resource = de.aetherion.items.storage.SkillSack.craftResource(skill);
-            String t1 = de.aetherion.items.storage.SkillSack.itemId(
-                    skill, de.aetherion.items.storage.SkillSack.Tier.T1);
-            String t2 = de.aetherion.items.storage.SkillSack.itemId(
-                    skill, de.aetherion.items.storage.SkillSack.Tier.T2);
-            String t3 = de.aetherion.items.storage.SkillSack.itemId(
-                    skill, de.aetherion.items.storage.SkillSack.Tier.T3);
-
-            Map<Character, ItemStack> raw = new LinkedHashMap<>();
-            raw.put('B', de.aetherion.items.storage.SkillSack.createLeatherBag());
-            raw.put('R', new ItemStack(resource.input()));
-            registerSimple(
-                    t1,
-                    category,
-                    de.aetherion.items.storage.SkillSack.create(
-                            skill, de.aetherion.items.storage.SkillSack.Tier.T1),
-                    Rarity.UNCOMMON,
-                    List.of("RRR", "RBR", "RRR"),
-                    raw,
-                    new CraftedPredecessorRequirement(de.aetherion.items.storage.SkillSack.LEATHER_BAG_ID)
-            );
-
-            Map<Character, ItemStack> compressed = new LinkedHashMap<>();
-            compressed.put('B', de.aetherion.items.storage.SkillSack.create(
-                    skill, de.aetherion.items.storage.SkillSack.Tier.T1));
-            compressed.put('C', resource.compressed());
-            registerSimple(
-                    t2,
-                    category,
-                    de.aetherion.items.storage.SkillSack.create(
-                            skill, de.aetherion.items.storage.SkillSack.Tier.T2),
-                    Rarity.RARE,
-                    List.of(" C ", "CBC", " C "),
-                    compressed,
-                    new CraftedPredecessorRequirement(t1)
-            );
-
-            Map<Character, ItemStack> compacted = new LinkedHashMap<>();
-            compacted.put('B', de.aetherion.items.storage.SkillSack.create(
-                    skill, de.aetherion.items.storage.SkillSack.Tier.T2));
-            compacted.put('M', resource.compacted());
-            registerSimple(
-                    t3,
-                    category,
-                    de.aetherion.items.storage.SkillSack.create(
-                            skill, de.aetherion.items.storage.SkillSack.Tier.T3),
-                    Rarity.EPIC,
-                    List.of(" M ", " B ", " M "),
-                    compacted,
-                    new CraftedPredecessorRequirement(t2)
-            );
-        }
     }
 
     /**
@@ -2016,34 +1936,6 @@ public class RecipeRegistry {
                 List.of("DDD", "DMD", "DDD"),
                 forge,
                 new AllUnlockRequirements(islandLevel, new CraftedPredecessorRequirement(QuarryItems.COMPRESSOR_ID))
-        );
-    }
-
-    private void registerSacks() {
-        Map<Character, ItemStack> resource = new LinkedHashMap<>();
-        resource.put('L', new ItemStack(Material.LEATHER));
-        resource.put('C', new ItemStack(Material.CHEST));
-        resource.put('S', new ItemStack(Material.STRING));
-        registerSimple(
-                "resource_sack",
-                RecipeCategory.RESOURCES,
-                de.aetherion.items.storage.SackItems.create(de.aetherion.items.storage.SackType.RESOURCE),
-                Rarity.UNCOMMON,
-                List.of("LSL", "LCL", "LSL"),
-                resource
-        );
-
-        Map<Character, ItemStack> booster = new LinkedHashMap<>();
-        booster.put('L', new ItemStack(Material.LEATHER));
-        booster.put('C', new ItemStack(Material.CHEST));
-        booster.put('G', new ItemStack(Material.GOLD_INGOT));
-        registerSimple(
-                "booster_sack",
-                RecipeCategory.BOOSTERS,
-                de.aetherion.items.storage.SackItems.create(de.aetherion.items.storage.SackType.BOOSTER),
-                Rarity.UNCOMMON,
-                List.of("LGL", "LCL", "LGL"),
-                booster
         );
     }
 

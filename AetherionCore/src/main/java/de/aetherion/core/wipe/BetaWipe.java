@@ -136,7 +136,7 @@ public final class BetaWipe {
         removed += deleteChildren(new File(progress, "AetherionItems"));
         removed += deleteChildren(new File(progress, "AetherMobs"));
         removed += deleteChildren(new File(progress, "AetherionQuests"));
-        for (String child : List.of("loadouts", "storage", "sacks", "pets", "quests", "coins.yml",
+        for (String child : List.of("loadouts", "storage", "stash", "pets", "quests", "coins.yml",
                 "skills.yml", "progress.yml", "shards.yml")) {
             removed += deleteRecursively(new File(progress, child));
             removed += deleteRecursively(new File(new File(progress, "AetherionItems"), child));
@@ -167,7 +167,7 @@ public final class BetaWipe {
                         "areas.yml", "colosseum-unlock.yml")) {
                     removed += deleteRecursively(new File(items, file));
                 }
-                for (String folder : List.of("storage", "loadouts", "sacks")) {
+                for (String folder : List.of("storage", "loadouts", "stash")) {
                     removed += deleteChildren(new File(items, folder));
                 }
             }
@@ -194,7 +194,7 @@ public final class BetaWipe {
                         "recipe_unlocks.yml", "market.yml",
                         "xp-boosts.yml", "codex.yml", "voided-455.yml",
                         "unlocked_blueprints.yml", "areas.yml", "colosseum-unlock.yml"),
-                List.of("storage", "loadouts", "sacks"));
+                List.of("storage", "loadouts", "stash"));
         removed += wipePlugin("AetherionHub", List.of("players.yml"), List.of("players"));
         removed += wipePlugin("AetherionQuests", List.of("players.yml"), List.of("players", "data"));
         removed += wipePlugin("AetherMobs", List.of(), List.of("pets"));

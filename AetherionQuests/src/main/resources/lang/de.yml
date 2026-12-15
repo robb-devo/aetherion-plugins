@@ -288,6 +288,9 @@ ui:
       m1c_pick: "Bau Eisen {i}/32 und Kohle {c}/32 ab · Erzhalle"
       m1a_talent: "Faster Mining lernen · Journal › Charakter › Skills"
       m1l: "Öffne deine Loadouts · Journal › Charakter › Loadouts"
+      # the Stash on every road (listener/Strands.java#stashStep, 2026-12-15)
+      stash: "Sprich mit dem Quartermaster · dein Vorrat"
+      stash_open: "Öffne deinen Vorrat · Journal › Charakter › Vorrat"
       m1c_socket: "Setz den Booster in deine Spitzhacke · Amboss"
       m1c_booster_craft: "Herstellen: Coal Booster · Rezeptbuch"
       m1c_coal: "Bau Kohle {c}/81 für deinen Booster ab · Erzhalle"
@@ -417,6 +420,8 @@ ui:
       m1a_shift: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt 32 Eisen, das Eisen für deine Mining Pickaxe 2."
       m1a_talent: "Als Nächstes: Gib deinen ersten Mining-Punkt für Faster Mining aus (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
       m1l: "Als Nächstes: Dein Mining-Set hat ein Zuhause in den Loadouts (Journal › Charakter › Loadouts). Ein Klick dort wechselt das ganze Set, dein Kampf-Set wartet so lange in der Garderobe."
+      stash: "Als Nächstes: der Quartermaster hinter dem kleinen Markt in der Hauptstadt. Er hat einen Vorrat für dich: ein Fach für jede Ressource, das mit deinen Skills wächst."
+      stash_open: "Als Nächstes: dein Vorrat im Journal (Charakter › Vorrat). Jeder Skill hat dort seine Fächer, und ein Schalter pro Skill schickt, was du aufhebst, zuerst ins Inventar oder zuerst in den Vorrat."
       m1t_trolls: "Als Nächstes: weiter abbauen in der Shabby Mine. Jetzt kriechen Erz-Trolle aus den Adern, und der erste trägt eine Blaupausen-Seite für den Surveyor."
       m1t_troll: "Ein Erz-Troll ist draußen. Schlag ihn mit der Spitzhacke: Er trägt eine Blaupausen-Seite."
       m1t_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Er stempelt deine Seite zu einem eigenen Werkzeug, und das öffnet die Mining-Insel."
@@ -1450,6 +1455,11 @@ talk:
     coal_logged: "Kohle verbucht. Danke, {player}. Ehrlich."
     mines_tp: "Der Minen-Teleport ist offen — Journal › Atlas › Teleports, oder tipp §e/mines§f."
     next_foreman: "Als Nächstes: §eShaft Foreman§f an den Minen. Der gelbe Pfeil verfolgt ihn. Ich verfolge den Pfeil."
+    # the Stash (listener/StashDesk.java, 2026-12-15)
+    stash_1: "{player}! Du stehst auf meiner Liste. Von mir bekommst du einen Vorrat."
+    stash_2: "Erz, Holz, Ernte, Fisch und Monster-Beute: Jede Sorte kriegt dort ihr eigenes Fach. Erst {base} von jedem, und alle {every} Level im passenden Skill verdoppelt sich das."
+    stash_3: "Er steckt in deinem Journal unter Charakter, direkt unter Lager. Ein Schalter pro Skill: erst dein Inventar oder erst der Vorrat."
+    stash_shelves: "Deine Fächer, {player}. Alles gezählt, zweimal."
   craftsman:
     pick_ok: "Da ist sie — Mining Pickaxe. Gute Arbeit, {player}. Ehrlich."
     iron_ok: "Eisenklasse. Jetzt gehört dir das Eisen im Berg, {player}."
@@ -2324,6 +2334,8 @@ talk:
   strand:
     goal:
       ledger: "Miss Ledger"
+      quartermaster: "der Quartermaster hinter dem kleinen Markt"
+      stash: "dein Vorrat im Journal"
       kit: "deine Combat-Ausrüstung aus Vex' Schutt"
       rites: "die vier Riten der Borderlands"
       far_waste: "das Ödland hinter der Altar-Linie"

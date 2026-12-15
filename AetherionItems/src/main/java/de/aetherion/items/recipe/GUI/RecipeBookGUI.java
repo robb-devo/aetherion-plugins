@@ -898,12 +898,6 @@ public class RecipeBookGUI {
 
     private int armorSlotOrder(RecipeDefinition recipe) {
         String id = recipe != null ? recipe.getId().toLowerCase() : "";
-        if (id.matches("^(mining|farming|foraging|fishing)_sack_t[123]$")) {
-            if (id.endsWith("_t1")) return 0;
-            if (id.endsWith("_t2")) return 1;
-            if (id.endsWith("_t3")) return 2;
-            return 3;
-        }
         if (id.startsWith("catch_sphere_")) {
             if (id.endsWith("_common")) return 0;
             if (id.endsWith("_rare")) return 1;
@@ -938,7 +932,7 @@ public class RecipeBookGUI {
                     "",
                     "§7Top row: the pickaxe ladder, left to right.",
                     "§7Row 2: compressed and compacted tools.",
-                    "§7Row 3: specials · Row 4: sacks and the rest.",
+                    "§7Row 3: specials · Row 4: the rest.",
                     "§8The armor stands under Armor, on the Mining shelf."
             );
         }
@@ -946,14 +940,13 @@ public class RecipeBookGUI {
             return List.of(
                     "",
                     "§7" + (category == RecipeCategory.MINING ? "Pickaxes" : "Weapons") + " by tier, top to bottom, column by column.",
-                    "§7Skill sacks and specials follow.",
+                    "§7Specials follow.",
                     "§8The armor stands under Armor, on this skill's shelf."
             );
         }
         return List.of(
                 "",
                 "§7Set tools by tier, left to right.",
-                "§7Skill sacks sit after them — I → III.",
                 "§8The armor stands under Armor, on this skill's shelf."
         );
     }
@@ -1295,9 +1288,6 @@ public class RecipeBookGUI {
     private String armorSetKey(RecipeDefinition recipe) {
         String id = recipe != null ? recipe.getId().toLowerCase() : "unknown";
         int tier = armorTier(recipe);
-        if (id.matches("^(mining|farming|foraging|fishing)_sack_t[123]$")) {
-            return id.replaceAll("_t[123]$", "_sacks");
-        }
         if (id.startsWith("combat_")) {
             return "combat_" + tier;
         }

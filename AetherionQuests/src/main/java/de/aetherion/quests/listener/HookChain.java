@@ -189,6 +189,7 @@ public final class HookChain {
         return items == null ? null : items.getItemManager();
     }
 
+    // the bag first, then the Stash (2026-12-15: the red thread counts it like the bag)
     private static int countId(Player player, ItemManager items, String itemId) {
         int n = 0;
         for (ItemStack item : player.getInventory().getContents()) {
@@ -196,7 +197,7 @@ public final class HookChain {
                 n += item.getAmount();
             }
         }
-        return n;
+        return n + de.aetherion.core.api.Stash.count(player, itemId);
     }
 
     private static void takeId(Player player, ItemManager items, String itemId, int amount) {
@@ -215,6 +216,9 @@ public final class HookChain {
                 item.setAmount(item.getAmount() - use);
             }
         }
+        if (left > 0) {
+            de.aetherion.core.api.Stash.take(player, itemId, left);
+        }
     }
 
     private static int countPlain(Player player, Material material) {
@@ -225,7 +229,7 @@ public final class HookChain {
                 n += item.getAmount();
             }
         }
-        return n;
+        return n + de.aetherion.core.api.Stash.count(player, material);
     }
 
     private static void takePlain(Player player, Material material, int amount) {
@@ -243,6 +247,9 @@ public final class HookChain {
             } else {
                 item.setAmount(item.getAmount() - use);
             }
+        }
+        if (left > 0) {
+            de.aetherion.core.api.Stash.take(player, material, left);
         }
     }
 

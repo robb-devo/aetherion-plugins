@@ -29,7 +29,9 @@ public final class ProgressionService {
         ANVIL,
         SPAWN_UNLOCKER,
         SKILLS,
-        PETS
+        PETS,
+        /** The Stash (2026-12-15): the Quartermaster in the Capital hands it over, right after Miss Ledger's stamp. */
+        STASH
     }
 
     private final AetherionItems plugin;
@@ -170,6 +172,9 @@ public final class ProgressionService {
             case PETS -> de.aetherion.core.exile.Say.t(player,
                     "§7Lark at the Farm hands you Catch Spheres and opens Pets.",
                     "§7Lark auf der Farm gibt dir Fangkugeln und öffnet Pets.");
+            case STASH -> de.aetherion.core.exile.Say.t(player,
+                    "§7The Quartermaster behind the small market in the Capital hands you your Stash.",
+                    "§7Der Quartermaster hinter dem kleinen Markt der Hauptstadt gibt dir deinen Vorrat.");
         });
     }
 
@@ -198,6 +203,9 @@ public final class ProgressionService {
             case TRADER -> de.aetherion.core.exile.Say.t(player,
                     "§7The market opens on the mainland: the Merchant at Anker Harbour.",
                     "§7Der Markt öffnet auf dem Festland: der Merchant in Anker Harbour.");
+            case STASH -> de.aetherion.core.exile.Say.t(player,
+                    "§7Your Stash waits on the mainland: the Quartermaster in the Capital.",
+                    "§7Dein Vorrat wartet auf dem Festland: der Quartermaster in der Hauptstadt.");
             default -> null;
         };
     }

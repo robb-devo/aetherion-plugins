@@ -774,11 +774,6 @@ public class DevMenu {
         if (meta != null) {
             meta.getPersistentDataContainer().remove(ItemKeys.devAction());
             meta.getPersistentDataContainer().remove(DevItems.VIA);
-            if (de.aetherion.items.storage.SackItems.isSack(give)) {
-                // Each given sack gets its own contents file, not the shelf icon's.
-                meta.getPersistentDataContainer().set(ItemKeys.sackId(), PersistentDataType.STRING,
-                        UUID.randomUUID().toString());
-            }
             give.setItemMeta(meta);
         }
         return give;

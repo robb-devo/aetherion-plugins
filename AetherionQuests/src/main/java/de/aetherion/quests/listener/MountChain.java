@@ -472,7 +472,8 @@ public final class MountChain {
                 n += item.getAmount();
             }
         }
-        return n;
+        // the Stash counts like the bag (2026-12-15)
+        return n + de.aetherion.core.api.Stash.count(player, material);
     }
 
     private static void take(Player player, Material material, int amount) {
@@ -490,6 +491,9 @@ public final class MountChain {
             } else {
                 item.setAmount(item.getAmount() - use);
             }
+        }
+        if (left > 0) {
+            de.aetherion.core.api.Stash.take(player, material, left);
         }
     }
 

@@ -273,6 +273,10 @@ public class NpcListener implements Listener {
             if ("farmer".equalsIgnoreCase(npc.getId()) && MountChain.stable(player, npc)) {
                 return;
             }
+            // The Quartermaster keeps the Stash (2026-12-15): handed over on the first talk, opened on every later one.
+            if ("quartermaster".equalsIgnoreCase(npc.getId()) && StashDesk.visit(player, npc)) {
+                return;
+            }
             // Cinder ties the first Grappling Hook from Borderlands silk, a raider's barb and iron.
             if ("ash_scout".equalsIgnoreCase(npc.getId()) && HookChain.cinder(player, npc)) {
                 return;

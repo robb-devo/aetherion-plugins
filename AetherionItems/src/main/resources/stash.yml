@@ -1,0 +1,89 @@
+# The Stash (Robb 2026-12-15, in place of the old sacks): Journal › Character › Stash.
+#
+# Read from the jar on every start (never copied into the plugin folder): change it here, in the repo.
+#
+# Every category belongs to a skill. Its page shows the rows below: up to ten rows, up to four items a row,
+# the first five rows on the left page, the next five on the right. An item is named by its key:
+#   - a plain vanilla item by its material in lower case (iron_ingot),
+#   - an Aetherion item by its id (compressed_coal, refined_wheat, borderland_silk).
+# A key stands in one category only.
+#
+# Capacity, per item: "base" at the start, doubled every "double-every" levels of the category's skill,
+# at most "max-doublings" times (250 -> 500 at 20 -> 1,000 at 40 ... 32,000 at 140).
+
+capacity:
+  base: 250
+  double-every: 20
+  max-doublings: 7
+
+categories:
+  mining:
+    skill: MINING
+    icon: IRON_PICKAXE
+    name: Mining
+    name-de: Bergbau
+    rows:
+      - [cobblestone, compressed_cobblestone, compacted_cobblestone, cobbled_deepslate]
+      - [coal, compressed_coal, compacted_coal, coal_block]
+      - [iron_ingot, compressed_raw_iron, compacted_raw_iron, iron_block]
+      - [gold_ingot, compressed_raw_gold, compacted_raw_gold, gold_block]
+      - [copper_ingot, compressed_raw_copper, compacted_raw_copper, copper_block]
+      - [redstone, compressed_redstone, compacted_redstone, redstone_block]
+      - [lapis_lazuli, compressed_lapis, compacted_lapis, lapis_block]
+      - [diamond, compressed_diamond, compacted_diamond, diamond_block]
+      - [emerald, compressed_emerald, compacted_emerald, emerald_block]
+      - [andesite, diorite, granite, tuff]
+  foraging:
+    skill: FORAGING
+    icon: IRON_AXE
+    name: Foraging
+    name-de: Holzsammeln
+    rows:
+      - [oak_log, compressed_oak_log, compacted_oak_log]
+      - [birch_log, compressed_birch_log, compacted_birch_log]
+      - [spruce_log, compressed_spruce_log, compacted_spruce_log]
+      - [jungle_log, compressed_jungle_log, compacted_jungle_log]
+      - [acacia_log, compressed_acacia_log, compacted_acacia_log]
+      - [dark_oak_log, compressed_dark_oak_log, compacted_dark_oak_log]
+      - [mangrove_log, compressed_mangrove_log, compacted_mangrove_log]
+      - [cherry_log, compressed_cherry_log, compacted_cherry_log]
+      - [bamboo_block, compressed_bamboo_block, compacted_bamboo_block]
+      - [apple, stick]
+  farming:
+    skill: FARMING
+    icon: GOLDEN_HOE
+    name: Farming
+    name-de: Ackerbau
+    rows:
+      - [wheat, compressed_wheat, compacted_wheat, refined_wheat]
+      - [carrot, compressed_carrot, compacted_carrot, refined_carrot]
+      - [potato, compressed_potato, compacted_potato, refined_potato]
+      - [sugar_cane, compressed_sugar_cane, compacted_sugar_cane]
+      - [nether_wart, compressed_nether_wart, compacted_nether_wart]
+      - [beetroot, melon_slice, pumpkin, cocoa_beans]
+      - [sweet_berries, torchflower, pitcher_plant, wheat_seeds]
+  fishing:
+    skill: FISHING
+    icon: FISHING_ROD
+    name: Fishing
+    name-de: Angeln
+    rows:
+      - [cod, compressed_cod, compacted_cod]
+      - [salmon, compressed_salmon, compacted_salmon]
+      - [pufferfish, compressed_pufferfish, compacted_pufferfish]
+      - [prismarine_shard, compressed_prismarine_shard, compacted_prismarine_shard, prismarine_crystals]
+      - [tropical_fish, ink_sac, nautilus_shell]
+  combat:
+    skill: COMBAT
+    icon: IRON_SWORD
+    name: Combat
+    name-de: Kampf
+    rows:
+      - [rotten_flesh, compressed_rotten_flesh, compacted_rotten_flesh]
+      - [bone, compressed_bone, compacted_bone]
+      - [string, compressed_string, compacted_string, borderland_silk]
+      - [gunpowder, compressed_gunpowder, compacted_gunpowder]
+      - [feather, compressed_feather, compacted_feather]
+      - [leather, compressed_leather, compacted_leather, rabbit_hide]
+      - [spider_eye, slime_ball, phantom_membrane, raider_barb]
+      - [blaze_rod, magma_cream, ghast_tear]

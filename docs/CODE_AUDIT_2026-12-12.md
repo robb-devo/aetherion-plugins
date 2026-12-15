@@ -351,7 +351,7 @@ MMO-Backends passt (G5: Guilds auf mmo-i). Ein PR für alle sechs. Fundstellen (
 |---|---|---|---|
 | I3 | alte YAML-Stacks in Loadouts, `LoadoutManager.java:276`, `:660`, `:688` | ~30 | `grep -rl "==: org.bukkit.inventory.ItemStack" loadouts/` findet nichts |
 | I5 | dasselbe im Lager, `StorageInventory.java:463-498` | ~15 | derselbe Grep in `storage/` findet nichts |
-| I6 | Booster-Sack `contents` → `counts`, `BoosterSackMenu.java:154`, `:265-266`; gehört vermutlich zum gesperrten System Boosters, also nur mit OK | ~16 | keine Sack-Datei mit `contents:` |
+| I6 | ~~Booster-Sack `contents` → `counts`, `BoosterSackMenu.java:154`, `:265-266`~~ erledigt 2026-12-15: alle Säcke samt Daten sind weg, der Stash ersetzt sie (Branch `claude/stash`) | 0 | – |
 | I7 | `SkillService.legacyPool` (`:168`, `:987`, `:1650`, `:1773`) | ~10 | `grep -c "legacyPool: [1-9]" skills.yml` ergibt 0 |
 | I9 | `HarvestListener.stripLegacyEfficiency` (`:54`, `:86`, `:424`, `:720`, `:725`) | ~16 | keiner möglich: kein Code setzt den Modifier, die Spielerdateien wurden am 29.11. gewipt |
 | G5 | `IslandGuide` lädt v<3 und v<4 um (`:4133`, `:4161`; `SAVE_VERSION = 4` `:165`) | ~40 | `grep "^version" island_guide.yml` ergibt 4 |
@@ -504,7 +504,7 @@ hub, je 10 Minuten mit `--thread *`. Titans täglicher Weltwechsel auf mmo-m ist
 |---|---|---|
 | A1 `.gitattributes` | erledigt | Grundliste war da; #425 ergänzt webp, gif, ico, mp3, woff2 und `*.bin` (geprüft) |
 | A2 Void-Trim | erledigt | keine Referenz auf `ExileVoidTrim` mehr (geprüft) |
-| A3 sicheres Speichern | teilweise | `AtomicYaml` in 91 Dateien. Direkt gespeichert werden noch Spielerdaten in Items `OverflowStash.java:411`, Pit `HubParkour.java:1099` und `HubSecrets.java:263`, Mining `LullHunt.java:178`. `StorageInventory.java:651` und `LoadoutManager.java:583` löschen das Ziel vor dem Umbenennen (kurz keine Datei). Vor dem Umstellen live auf Symlinks und geteilte Schreiber prüfen (geprüft) |
+| A3 sicheres Speichern | teilweise | `AtomicYaml` in 91 Dateien. Direkt gespeichert werden noch Spielerdaten in Pit `HubParkour.java:1099` und `HubSecrets.java:263`, Mining `LullHunt.java:178`. `StorageInventory.java:651` und `LoadoutManager.java:583` löschen das Ziel vor dem Umbenennen (kurz keine Datei). Vor dem Umstellen live auf Symlinks und geteilte Schreiber prüfen (geprüft) |
 | A4 ehrliche CI | erledigt mit #425 | alle Reactor-Tests (270 am 13.12.), UI-Probe; den SamuraiBoss-Job gab es schon, `helios-jars.yml` ist weg. Offen: `CelestialDyeTest` (R33) (geprüft) |
 | A5 Doku | teilweise | #425 zieht die Einstiegs-Dokus nach; PROJECT_STATE: R40 |
 | A6 GitHub | offen | 61 offene PRs, 532 Branches (R38, R39) |

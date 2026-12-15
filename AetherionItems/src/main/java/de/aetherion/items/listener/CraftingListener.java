@@ -295,12 +295,6 @@ public class CraftingListener implements Listener {
             }
         }
 
-        // Skill sack upgrade keeps the same sack id so stored counts carry over.
-        ItemStack sack = de.aetherion.items.recipe.UpgradePredecessor.keepSackId(result, previousItem);
-        if (sack != null) {
-            return sack;
-        }
-
         // Stacked crafts still carry boosters when a predecessor is in the grid.
         if (recipe.hasStackedIngredients() && previousItem == null) {
             return result;

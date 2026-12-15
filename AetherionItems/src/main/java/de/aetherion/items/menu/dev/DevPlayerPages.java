@@ -233,7 +233,7 @@ final class DevPlayerPages {
         DevLook.line(inventory, sheet, 2, "Camps", DevItems.button(Material.LODESTONE, "§eEvery camp",
                 "unlock:spawns-all", "§7Every camp of the spawn menu, without", "§7running its boss quest."));
         DevLook.line(inventory, sheet, 3, "Journal", DevItems.button(Material.BOOK, "§dEvery Journal page",
-                "unlock:journal", "§7Workbench, skills, anvil and pets pages", "§7of the Aether Journal."));
+                "unlock:journal", "§7Workbench, skills, anvil, pets and stash", "§7pages of the Aether Journal."));
         DevLook.line(inventory, sheet, 5, "Everything", DevItems.glow(DevItems.button(Material.NETHER_STAR,
                 "§6Unlock everything", "unlock:all", "§7All four at once, plus the Aetherlex", "§7(one of every pet).")));
     }
@@ -267,6 +267,7 @@ final class DevPlayerPages {
         progress.unlock(player, ProgressionService.Flag.SKILLS);
         progress.unlock(player, ProgressionService.Flag.ANVIL);
         progress.unlock(player, ProgressionService.Flag.PETS);
+        progress.unlock(player, ProgressionService.Flag.STASH);
         return true;
     }
 

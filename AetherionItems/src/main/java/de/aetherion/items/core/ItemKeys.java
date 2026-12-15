@@ -318,14 +318,6 @@ public final class ItemKeys {
         return key("bone_grafts");
     }
 
-    public static NamespacedKey sackId() {
-        return key("sack_id");
-    }
-
-    public static NamespacedKey sackType() {
-        return key("sack_type");
-    }
-
     public static NamespacedKey miningPower() {
         return key("mining_power");
     }

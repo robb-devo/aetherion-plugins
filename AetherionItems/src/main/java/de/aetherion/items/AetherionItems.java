@@ -76,7 +76,6 @@ public class AetherionItems extends JavaPlugin {
     private de.aetherion.items.blueprint.SurveyorGui surveyorGui;
     private StorageInventory storageInventory;
     private StorageListener storageListener;
-    private de.aetherion.items.storage.SackInventory sackInventory;
     private LoadoutListener loadoutListener;
     private AetherionManager manager;
     private de.aetherion.items.menu.dev.DevMenu devMenu;
@@ -541,13 +540,17 @@ public class AetherionItems extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new ItemProtectionListener(itemManager), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.CharmQuickSwap(itemManager), this);
-        // the overflow stash: what the game hands a player with a full bag waits in /stash
-        overflowStash = new de.aetherion.items.stash.OverflowStash(this);
-        overflowStash.start();
+        // the Stash (2026-12-15, in place of the sacks): a shelf for every resource, and what a full bag could not
+        // take waits there too (Journal › Character › Stash, /stash)
+        stash = new de.aetherion.items.stash.StashService(this);
+        stash.start();
+        stashMenu = new de.aetherion.items.stash.StashMenu(this, stash);
+        getServer().getPluginManager().registerEvents(stashMenu, this);
+        getServer().getPluginManager().registerEvents(new de.aetherion.items.stash.StashListener(this, stash), this);
         // another backend wiped a player: this server forgets them before their next login here
         de.aetherion.items.menu.dev.PlayerWipeService.arm(this);
         if (getCommand("stash") != null) {
-            getCommand("stash").setExecutor(overflowStash);
+            getCommand("stash").setExecutor(stashMenu);
         }
         getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.ChatFormatListener(this), this);
         getServer().getPluginManager().registerEvents(new de.aetherion.items.social.PlayerSocialListener(this), this);
@@ -561,9 +564,6 @@ public class AetherionItems extends JavaPlugin {
     private void registerStorageAndLoadout(AetherionStorage aetherionStorage) {
         storageListener = new StorageListener(aetherionStorage, storageInventory);
         getServer().getPluginManager().registerEvents(storageListener, this);
-
-        sackInventory = new de.aetherion.items.storage.SackInventory(this);
-        getServer().getPluginManager().registerEvents(new de.aetherion.items.listener.SackListener(this, sackInventory), this);
 
         loadoutListener = new LoadoutListener();
         getServer().getPluginManager().registerEvents(loadoutListener, this);
@@ -706,9 +706,9 @@ public class AetherionItems extends JavaPlugin {
         if (oreTrollListener != null) {
             try { oreTrollListener.shutdown(); } catch (Throwable ignored) { }
         }
-        if (overflowStash != null) {
-            overflowStash.stop();
-            overflowStash = null;
+        if (stash != null) {
+            stash.stop();
+            stash = null;
         }
         if (hudCarrier != null) {
             try { hudCarrier.shutdown(); } catch (Throwable ignored) { }
@@ -749,7 +749,7 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.items.listener.PortalGunPortals.shutdown();
         de.aetherion.items.listener.GrapplingHookListener.shutdown();
         de.aetherion.items.listener.SkyreaverSpoolsListener.shutdown();
-        // Close open GUIs so AH/Bazaar/trade/sack holders return or persist items
+        // Close open GUIs so AH/Bazaar/trade holders return or persist items
         // before YAML flush. Server is stopping; this is not a gameplay change.
         for (org.bukkit.entity.Player player : getServer().getOnlinePlayers()) {
             if (market != null) {
@@ -795,9 +795,6 @@ public class AetherionItems extends JavaPlugin {
         }
         if (storageInventory != null) {
             storageInventory.saveAll();
-        }
-        if (sackInventory != null) {
-            sackInventory.skills().flushAll();
         }
         if (shards != null) {
             shards.save();
@@ -858,10 +855,16 @@ public class AetherionItems extends JavaPlugin {
         return blueprintForgeStation;
     }
 
-    private de.aetherion.items.stash.OverflowStash overflowStash;
+    private de.aetherion.items.stash.StashService stash;
+    private de.aetherion.items.stash.StashMenu stashMenu;
 
-    public de.aetherion.items.stash.OverflowStash overflowStash() {
-        return overflowStash;
+    /** The Stash: shelves, switches and what waits for a full bag (null while the plugin is off). */
+    public de.aetherion.items.stash.StashService stash() {
+        return stash;
+    }
+
+    public de.aetherion.items.stash.StashMenu stashMenu() {
+        return stashMenu;
     }
 
     public ItemManager getItemManager() {
@@ -894,10 +897,6 @@ public class AetherionItems extends JavaPlugin {
 
     public StorageInventory getStorageInventory() {
         return storageInventory;
-    }
-
-    public de.aetherion.items.storage.SackInventory getSackInventory() {
-        return sackInventory;
     }
 
     public StorageListener getStorageListener() {

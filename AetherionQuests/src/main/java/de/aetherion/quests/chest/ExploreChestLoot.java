@@ -3,7 +3,6 @@ package de.aetherion.quests.chest;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.economy.CompressedResource;
 import de.aetherion.items.item.CustomItem;
-import de.aetherion.items.storage.BoosterDelivery;
 
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -124,11 +123,7 @@ final class ExploreChestLoot {
             }
         }
         if (drop.item != null && !drop.item.getType().isAir()) {
-            try {
-                BoosterDelivery.giveQuestReward(player, drop.item.clone());
-            } catch (NoClassDefFoundError | ExceptionInInitializerError ignored) {
-                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(drop.item.clone()).values());
-            }
+            de.aetherion.core.api.Stash.give(player, drop.item.clone());
         }
         // "Letters Signed M": while that story step runs, world chests may hold the next letter.
         de.aetherion.quests.story.LoreFinds.onExploreChest(player);
