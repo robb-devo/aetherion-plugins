@@ -5876,3 +5876,12 @@ is weird, farm and pets in an odd order. Plan and decisions: the review doc's se
   the known Essentials line. Bundle `deploy/mbv2` on branch `claude/mbv2-deploy`; the dry run now accepts a live jar
   of any recent round (`PREVS`). Rollback only on Robb's word: `staging/mbv2/rollback.sh --server <alias> | --all`.
   Not seen in-game.
+
+## Main island overhaul: prepared for Fable (2026-12-15, cloud session, docs only, nothing built)
+
+Robb's plan: one Fable thread right after his weekly reset rebuilds mmo-r's main island (OriginBuilds' bought
+~1000 x 1000 map) as our own island of about 750 x 750, with no budget limit; Opus rewires NPCs, quests and pads
+afterwards. The work order and everything known about today's island: `docs/mainisland/` (`HANDOFF.md`, `TODAY.md`,
+`RESEARCH.md`, `FABLE_PROMPT.md`). A read-only survey kit (`docs/mainisland/survey/`) copies the live world once from
+Robb's PC to an encrypted ref `refs/mainisland/survey-*` for the cloud run (private key in the project's files, never
+in the repository).
