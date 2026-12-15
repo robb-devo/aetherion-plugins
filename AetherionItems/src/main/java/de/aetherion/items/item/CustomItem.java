@@ -213,6 +213,8 @@ public class CustomItem {
                 id = lastItemId;
             }
             StarterSetBalance.ensureBase(id, stats, meta);
+            // Boss pieces take their numbers from BossGearBalance; combat pieces are stamped as on the curve.
+            CombatCurve.ensureBase(id, stats, meta);
             this.lastStats = stats;
         }
         itemManager.applyItemData(meta, rarity, stats);
@@ -6796,12 +6798,12 @@ public class CustomItem {
             meta.setLore(
                     createLore(
                             List.of(
-                                    "§7🛡 Defense: §f+" + formatAetherionStat(defense),
-                                    "§7❤ Health: §f+" + formatAetherionStat(health),
-                                    "§7⚔ Damage: §f+" + formatAetherionStat(damage),
-                                    "§7⚔ Attack Spread: §f+" + formatAetherionStat(attackSpread),
-                                    "§7✧ Crit Chance: §f+" + formatAetherionStat(critChance) + "%",
-                                    "§7✧ Crit Damage: §f+" + formatAetherionStat(critDamage) + "%",
+                                    "§7🛡 Defense: §f+" + formatAetherionStat(stats.getDefense()),
+                                    "§7❤ Health: §f+" + formatAetherionStat(stats.getHealth()),
+                                    "§7⚔ Damage: §f+" + formatAetherionStat(stats.getDamage()),
+                                    "§7⚔ Attack Spread: §f+" + formatAetherionStat(stats.getAttackSpread()),
+                                    "§7✧ Crit Chance: §f+" + formatAetherionStat(stats.getCritChance()) + "%",
+                                    "§7✧ Crit Damage: §f+" + formatAetherionStat(stats.getCritDamage()) + "%",
                                     "§7✦ Speed: §f+" + formatAetherionStat(speed) + "%",
                                     "",
                                     "§5Full Set",
@@ -7113,12 +7115,12 @@ public class CustomItem {
             BossGearBalance.stamp(meta);
             meta.setDisplayName(displayName);
             List<String> lore = new ArrayList<>();
-            lore.add("§7🛡 Defense: §f+" + formatAetherionStat(defense));
-            lore.add("§7❤ Health: §f+" + formatAetherionStat(health));
-            lore.add("§7⚔ Damage: §f+" + formatAetherionStat(damage));
-            lore.add("§7⚔ Attack Spread: §f+" + formatAetherionStat(attackSpread));
-            lore.add("§7✧ Crit Chance: §f+" + formatAetherionStat(critChance) + "%");
-            lore.add("§7✧ Crit Damage: §f+" + formatAetherionStat(critDamage) + "%");
+            lore.add("§7🛡 Defense: §f+" + formatAetherionStat(stats.getDefense()));
+            lore.add("§7❤ Health: §f+" + formatAetherionStat(stats.getHealth()));
+            lore.add("§7⚔ Damage: §f+" + formatAetherionStat(stats.getDamage()));
+            lore.add("§7⚔ Attack Spread: §f+" + formatAetherionStat(stats.getAttackSpread()));
+            lore.add("§7✧ Crit Chance: §f+" + formatAetherionStat(stats.getCritChance()) + "%");
+            lore.add("§7✧ Crit Damage: §f+" + formatAetherionStat(stats.getCritDamage()) + "%");
             lore.add("§7✦ Speed: §f+" + formatAetherionStat(speed) + "%");
             lore.add("");
             lore.addAll(effectLore);

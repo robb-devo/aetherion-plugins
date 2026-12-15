@@ -293,6 +293,11 @@ public final class ItemKeys {
         return key("boss_gear_rev");
     }
 
+    /** {@link de.aetherion.items.item.CombatCurve#REV}: combat stats are base x booster shares since this stamp. */
+    public static NamespacedKey combatCurveRev() {
+        return key("combat_curve_rev");
+    }
+
     public static NamespacedKey netherMined() {
         return key("nether_mined");
     }

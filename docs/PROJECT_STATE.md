@@ -5927,3 +5927,26 @@ in the repository). Second pass the same day: Fable runs at effort xhigh, builds
 `PROGRESS.md` for an Opus takeover, and `HANDOFF.md` section 2b sets the detail standard (NPC talk stages, pet habitat
 map with strict areas, a block audit for anything out of place, the felling rule for trees, props reused or redone);
 tale chests are dropped.
+
+## The combat curve (2026-12-15, cloud session, branch `claude/combat-curve`, NOT merged, NOT live)
+
+Robb after the Dixtroy run: the Hollow Sun's set without boosters made the Hollow Sun easy, yet the cheapest armour
+with a few boosters beat its numbers. The whole curve, its numbers and the calculator: [COMBAT_CURVE.md](COMBAT_CURVE.md).
+- **Boosters** on combat stats add a share of the piece's own base (Diamond 3.6 %, full piece +50 %), no flats any more;
+  upgrades rebuild from the new piece's base. Every combat item is put on it once on its next refresh (PDC
+  `combat_curve_rev`, Items `CombatCurve.restamp`). Mining Power, Fortune and the gathering specials keep their flats.
+- **Boss gear one tier over its boss** (`BossGearBalance`): rite drops at Combat II, the Pathwarden's at Combat IV, the
+  Exile's at Combat V and a little over (Hollow Sun set x1.15 toughness, every number at least Combat V's). Hollow
+  Longbow and the Staff (Fence, rite-tied) 88/72 -> 33/31. Boss pieces hold their born rarity's share, so their
+  tooltips show what they give (`DungeonCore.statMultiplier`); five Exile test uniques are in the table now.
+- **Bosses** (`BossCurve` health, `BossDamage` references): 3 plain blows in the gear of their tier (rites 4); Exile
+  health x0.58 (Hollow Sun 120,000 -> 70,000), Pathwarden 52,000 -> 24,000, the Exile hits harder (Hollow Sun
+  reference 260 -> 350). Six seconds after a boss blow regeneration and lifesteal heal 35 %.
+- Tests: `CombatCurveTest` (Items), `CombatCurveReportTest` + `BossHitsTest` (BossEngine); Core 101, Items 133,
+  BossEngine 32, Tutorial 5 green.
+- A booster only fits where it raises something (Lapis on Simple armour, no Health: refused, not in the tooltip's
+  "Fits" line, not on Ansel's shelf on Morningbell). The tutorial's first Oak booster on the Simple Sword: Crit Damage
+  38 -> 39.4 (was 42.5).
+- **Deploy (on Robb's typed go):** Items on the six MMO backends, BossEngine on hub, mmo-t, mmo-r, mmo-d, mmo-c,
+  Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
+  or `curve.health` lines (they would override the code values).

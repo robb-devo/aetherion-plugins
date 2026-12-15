@@ -216,7 +216,25 @@ public class BoosterStats {
         lore.add("§7Adds to §f" + statLabel(boosterType) + "§7.");
         lore.add("§8Works on: " + appliesTo(boosterType));
         lore.add("");
-        lore.add("§7Per item rarity:");
+        double share = de.aetherion.items.item.CombatCurve.share(boosterType) * 100.0;
+        if (de.aetherion.items.item.CombatCurve.combatOnly(boosterType)) {
+            // Combat stats grow by a share of the piece's own value (the combat curve), not by a flat per rarity.
+            lore.add("§a+" + ItemLore.formatStat(share) + "% §7of the piece's own value per booster.");
+            lore.add("§8Better gear gains more. " + BoosterLimits.MAX_TOTAL + " boosters: +"
+                    + ItemLore.formatStat(share * BoosterLimits.MAX_TOTAL) + "%.");
+            lore.add("");
+            lore.add("§eSocket §7at the Custom Anvil. §8Max " + BoosterLimits.MAX_TOTAL + " per item, "
+                    + BoosterLimits.MAX_SLOTS + " with Bonegrafts.");
+            return lore;
+        }
+        if (core) {
+            lore.add("§7Weapons and armor: §a+" + ItemLore.formatStat(share) + "% §7of the piece's");
+            lore.add("§7own Damage and Defense per booster.");
+            lore.add("");
+            lore.add("§7Mining Power and Fortune, per item rarity:");
+        } else {
+            lore.add("§7Per item rarity:");
+        }
         for (Rarity rarity : Rarity.values()) {
             double value = core
                     ? getCoreFlat(boosterType, rarity)

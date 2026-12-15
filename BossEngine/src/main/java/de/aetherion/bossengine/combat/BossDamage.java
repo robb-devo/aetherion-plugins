@@ -37,21 +37,23 @@ public final class BossDamage {
         DEFAULTS.put("hollow_lurker", 60.0);
         DEFAULTS.put("mcnugget", 60.0);
         DEFAULTS.put("skuldugery", 60.0);
-        // his blows are of a strength near the top of the scale, so his reference is lower: about 62 a blow before
-        // defense, four of them in Combat III
-        DEFAULTS.put("pathwarden", 40.0);
-        // the Exile's bosses (Robb 2026-12-09: gear decides on every boss): about 180, so at a strength of 70 a blow
-        // is Combat III 3, IV 5, V 8. The Herald is the first of them, the dragon the last
-        DEFAULTS.put("helios_herald", 150.0);
-        DEFAULTS.put("helios_requiem", 180.0);
-        // the Hollow Sun's own blows are light on the scale (strength 30 to 52), so his reference is higher (Robb
-        // 2026-12-11: "der darf gern mehr Damage machen, T3 soll scheppern"): a plain blow of his at strength 40 is
-        // Combat III 3, IV 4, V 7 in the Main Sequence; in the Collapse (two fifths harder, Fury) 2, 3, 5
-        DEFAULTS.put("hollow_sun", 260.0);
-        DEFAULTS.put("hanging_saint", 180.0);
-        DEFAULTS.put("world_eater_unbroken", 180.0);
-        DEFAULTS.put("world_eater", 190.0);
-        DEFAULTS.put("dungeon_aetherion", 200.0);
+        // the strand's last gate, built for Combat III (combat curve, BossCurve): his blows are near the top of the
+        // scale (520, counted as 320), so his reference is low: a plain blow is 3 in Combat III, 6 in Combat IV
+        DEFAULTS.put("pathwarden", 50.0);
+        // the Exile's bosses, built for Combat IV (combat curve 2026-12-15, Robb: "die sollen schon reinhauen"): at a
+        // strength of 70 a plain blow is Combat III 2, IV 3, V 5 (was 180: III 3, IV 5, V 8). The Herald is the first
+        // of them and a little lighter (IV 4), the dragon the last
+        DEFAULTS.put("helios_herald", 220.0);
+        DEFAULTS.put("helios_requiem", 260.0);
+        // the Hollow Sun's own blows are light on the scale (strength 30 to 52), so his reference is higher: a plain
+        // blow of his at strength 40 is Combat III 2, IV 3, V 5, his own set 6 in the Main Sequence; in the Collapse
+        // (two fifths harder, Fury) one less (was 260: IV 4, V 7, his set 16)
+        DEFAULTS.put("hollow_sun", 350.0);
+        DEFAULTS.put("hanging_saint", 260.0);
+        DEFAULTS.put("world_eater_unbroken", 260.0);
+        DEFAULTS.put("world_eater", 275.0);
+        // the dungeons' last boss stays a step over the Exile (same factor, 1.45) until the dungeon rebuild sets it
+        DEFAULTS.put("dungeon_aetherion", 290.0);
         reference = Map.copyOf(DEFAULTS);
     }
 

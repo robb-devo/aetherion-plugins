@@ -179,7 +179,15 @@ final class DevBoosterLab {
             boolean percent = !type.isCore() && (type == BoosterType.GLOWSTONE || type == BoosterType.WHEAT
                     || type == BoosterType.OAK || type == BoosterType.BIRCH);
             double value = type.isCore() ? BoosterStats.getCoreFlat(type, rarity) : BoosterStats.getSpecialStat(type, rarity);
-            amount = "§7At this rarity §a+" + de.aetherion.items.item.ItemLore.formatStat(value) + (percent ? "%" : "");
+            double share = de.aetherion.items.item.CombatCurve.share(type) * 100.0;
+            if (de.aetherion.items.item.CombatCurve.combatOnly(type)) {
+                amount = "§7Per booster §a+" + de.aetherion.items.item.ItemLore.formatStat(share) + "% §7of the piece's own";
+            } else if (type.isCore()) {
+                amount = "§7At this rarity §a+" + de.aetherion.items.item.ItemLore.formatStat(value)
+                        + " §7MP/Fortune · §a+" + de.aetherion.items.item.ItemLore.formatStat(share) + "% §7Dmg/Def";
+            } else {
+                amount = "§7At this rarity §a+" + de.aetherion.items.item.ItemLore.formatStat(value) + (percent ? "%" : "");
+            }
         }
         return DevItems.button(icon(type), "§e" + type.name(), "lab-apply:" + type.name(),
                 "§7" + BoosterStats.statLabel(type), amount, "§eClick §7+1   §eShift-click §7+5");

@@ -276,6 +276,21 @@ public final class DungeonCore {
         return (int) Math.round((rarityStatMultiplier(rarity) - 1.0d) * 100.0d);
     }
 
+    /**
+     * What an infusable item's rarity adds to its stats right now. Boss pieces carry the share of the rarity they drop
+     * with in their numbers already ({@link BossGearBalance#bornRarity}), so the tooltip tells the truth: they only
+     * gain what an infusion raises the rarity over that (a Legendary rite drop infused to Mythic: x1.16 / 1.10).
+     */
+    public static double statMultiplier(String itemId, Rarity rarity) {
+        double now = rarityStatMultiplier(rarity);
+        Rarity born = BossGearBalance.bornRarity(itemId);
+        return born == null ? now : Math.max(1.0d, now / rarityStatMultiplier(born));
+    }
+
+    public static int statPercent(String itemId, Rarity rarity) {
+        return (int) Math.round((statMultiplier(itemId, rarity) - 1.0d) * 100.0d);
+    }
+
     public static Rarity rarityForTier(Rarity current, int tier) {
         Rarity floor = Rarity.RARE;
         for (int i = 0; i < Math.max(0, Math.min(MAX_TIER, tier)); i++) {

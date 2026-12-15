@@ -1602,6 +1602,8 @@ text:
   - {en: "§8Right-click to open.", de: "§8Rechtsklick zum Öffnen."}
   - {en: "§8Crafted storage — keeps inventory clean.", de: "§8Gecrafteter Stauraum — hält das Inventar sauber."}
   - {en: "§7Per item rarity:", de: "§7Pro Item-Seltenheit:"}
+  - {en: "§7own Damage and Defense per booster.", de: "§7Schaden und Verteidigungswert des Teils je Booster."}
+  - {en: "§7Mining Power and Fortune, per item rarity:", de: "§7Abbaukraft und Glück, pro Item-Seltenheit:"}
   - {en: "§6MAX. The menagerie filed a cease-and-desist.", de: "§6MAX. Die Menagerie hat dich abgemahnt."}
   - {en: "§8Levels from catches. Rarer pets = more EXP.", de: "§8Steigt durch Fänge auf. Seltenere Tiere = mehr EXP."}
   - {en: "§aYour hoe", de: "§aDeine Hacke"}
@@ -1773,6 +1775,9 @@ patterns:
   - {en: "Millstone-cured {0}.", de: "§7Im Mahlstein gereift: {0}."}
   - {en: "Adds to {0}.", de: "§7Erhöht §f{0}§7."}
   - {en: "Works on: {0}", de: "§8Wirkt auf: {0}"}
+  - {en: "Weapons and armor: +{0}% of the piece's", de: "§7Waffen und Rüstung: §a+{0}% §7vom eigenen"}
+  - {en: "+{0}% of the piece's own value per booster.", de: "§a+{0}% §7vom eigenen Wert des Teils je Booster."}
+  - {en: "Better gear gains more. {0} boosters: +{1}%.", de: "§8Bessere Ausrüstung gewinnt mehr. {0} Booster: +{1}%."}
   - {en: "Socket at the Custom Anvil. Max {0} per item.", de: "§eEinsetzen §7am Custom Anvil. §8Max {0} pro Item."}
   - {en: "{0} · hold in the off hand", de: "§7{0} §8· §7in der Zweithand halten"}
 authors:

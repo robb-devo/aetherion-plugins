@@ -238,7 +238,7 @@ public final class DungeonGearProgress {
 
     public static List<String> previewLines(int level, int currentXp, double baseMultiplier, int cap, Rarity rarity) {
         int percent = (int) Math.round((Math.max(1.0d, baseMultiplier) * dungeonLevelMultiplier(level) - 1.0d) * 100.0d);
-        return displayLines(level, currentXp, percent, Math.max(LEVELS_PER_CORE, cap), rarity);
+        return displayLines(level, currentXp, percent, Math.max(LEVELS_PER_CORE, cap), DungeonCore.rarityStatPercent(rarity));
     }
 
     private static void patchLore(ItemMeta meta, ItemStack item, ItemManager items, int level, int currentXp) {
@@ -253,7 +253,7 @@ public final class DungeonGearProgress {
                             currentXp,
                             combinedDungeonPercent(item, items, level),
                             maxLevel(item),
-                            items == null ? null : items.getRarity(item)
+                            items == null ? 0 : DungeonCore.statPercent(items.getItemId(item), items.getRarity(item))
                     ));
                     wrote = true;
                 }
@@ -268,16 +268,15 @@ public final class DungeonGearProgress {
                     currentXp,
                     combinedDungeonPercent(item, items, level),
                     maxLevel(item),
-                    items == null ? null : items.getRarity(item)
+                    items == null ? 0 : DungeonCore.statPercent(items.getItemId(item), items.getRarity(item))
             ));
         }
         de.aetherion.items.item.LoreLocale.writeLore(meta, next);
     }
 
-    private static List<String> displayLines(int level, int currentXp, int dungeonPercent, int cap, Rarity rarity) {
+    private static List<String> displayLines(int level, int currentXp, int dungeonPercent, int cap, int rarityPercent) {
         int safeCap = Math.max(LEVELS_PER_CORE, Math.min(MAX_LEVEL, cap));
         List<String> lines = new ArrayList<>();
-        int rarityPercent = DungeonCore.rarityStatPercent(rarity);
         lines.add("§5Dungeon: §f+" + Math.max(0, dungeonPercent) + "% stats"
                 + (rarityPercent > 0 ? " §8· rarity §f+" + rarityPercent + "%" : ""));
         lines.add(levelBarLine(level, currentXp, safeCap));

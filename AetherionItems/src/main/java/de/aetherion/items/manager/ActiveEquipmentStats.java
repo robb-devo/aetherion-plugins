@@ -114,7 +114,7 @@ public class ActiveEquipmentStats {
 
         String itemId = itemManager.getItemId(item);
         if (de.aetherion.items.item.DungeonCore.canInfuse(itemId)) {
-            value *= de.aetherion.items.item.DungeonCore.rarityStatMultiplier(itemManager.getRarity(item));
+            value *= de.aetherion.items.item.DungeonCore.statMultiplier(itemId, itemManager.getRarity(item));
         }
         // Dungeon gear stays weaker in the overworld; dungeon power = cores + gear level.
         // Native Floor-I gear x0.38 (unchanged); P3 B2: relic-identified T2 x0.60, T3 x0.70.

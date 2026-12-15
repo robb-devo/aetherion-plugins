@@ -403,17 +403,33 @@ public class ItemManager {
             saveItemStats(meta, stats);
         }
         Integer revision = meta.getPersistentDataContainer().get(ItemKeys.statRev(), PersistentDataType.INTEGER);
-        if (revision != null && revision >= de.aetherion.items.item.ProgressionItems.STAT_REV) {
-            return stats;
+        if (revision == null || revision < de.aetherion.items.item.ProgressionItems.STAT_REV) {
+            de.aetherion.items.item.ProgressionItems.migrateBaseStats(itemId, stats);
+            saveItemStats(meta, stats);
+            meta.getPersistentDataContainer().set(
+                    ItemKeys.statRev(),
+                    PersistentDataType.INTEGER,
+                    de.aetherion.items.item.ProgressionItems.STAT_REV
+            );
         }
-        de.aetherion.items.item.ProgressionItems.migrateBaseStats(itemId, stats);
-        saveItemStats(meta, stats);
-        meta.getPersistentDataContainer().set(
-                ItemKeys.statRev(),
-                PersistentDataType.INTEGER,
-                de.aetherion.items.item.ProgressionItems.STAT_REV
-        );
+        // Last: combat stats onto the curve once (base x booster shares; old flats and upgrade growth gone).
+        if (de.aetherion.items.item.CombatCurve.restamp(itemId, stats, meta, rarityOf(meta),
+                ItemProfile.fromItemId(itemId))) {
+            saveItemStats(meta, stats);
+        }
         return stats;
+    }
+
+    private static Rarity rarityOf(ItemMeta meta) {
+        String raw = meta == null ? null : meta.getPersistentDataContainer().get(ItemKeys.rarity(), PersistentDataType.STRING);
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return Rarity.valueOf(raw.trim().toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     private ItemStats statsFromMeta(ItemMeta meta) {
@@ -577,7 +593,15 @@ public class ItemManager {
         ItemStats oldBase = previousTemplate != null
                 ? getItemStats(previousTemplate)
                 : new ItemStats();
-        ItemStats merged = ItemStats.upgradeFrom(oldActual, oldBase, getItemStats(result));
+        ItemStats resultBase = getItemStats(result);
+        ItemStats merged = ItemStats.upgradeFrom(oldActual, oldBase, resultBase);
+        // Combat stats: the new piece's base x the boosters it carries over (CombatCurve), never the old flats
+        // multiplied by the step (that made early-socketed gear about three times as strong).
+        boolean curve = de.aetherion.items.item.CombatCurve.shapes(getProfile(result));
+        if (curve) {
+            ItemStats exact = de.aetherion.items.item.CombatCurve.exactBase(getItemId(result));
+            de.aetherion.items.item.CombatCurve.applyTo(merged, exact != null ? exact : resultBase);
+        }
 
         ItemMeta meta = result.getItemMeta();
 
@@ -585,6 +609,9 @@ public class ItemManager {
             return result;
         }
 
+        if (curve) {
+            de.aetherion.items.item.CombatCurve.stamp(meta);
+        }
         saveItemStats(meta, merged);
 
         java.util.List<String> lore = meta.hasLore()
