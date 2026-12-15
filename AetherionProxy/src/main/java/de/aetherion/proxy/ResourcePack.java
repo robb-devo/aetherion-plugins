@@ -38,7 +38,7 @@ import java.util.concurrent.TimeUnit;
 final class ResourcePack {
 
     private static final String FILE = "pack.properties";
-    private static final String DEFAULT_URL = "http://play.donnernet.de:8088/Aetherion_texturepack.zip";
+    private static final String DEFAULT_URL = "http://play.lullvane.com:8088/Aetherion_texturepack.zip";
     private static final String DEFAULT_PROMPT =
             "<gold>Aetherion</gold> <gray>needs its resource pack · braucht sein Ressourcenpaket</gray>";
     /** A player who joins while the hash is still being read is retried this often, 2 s apart. */
