@@ -7,7 +7,6 @@ import com.velocitypowered.api.event.proxy.ProxyPingEvent;
 import com.velocitypowered.api.proxy.InboundConnection;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 
 import java.net.InetSocketAddress;
 import java.util.Locale;
@@ -20,10 +19,8 @@ import java.util.Locale;
 final class HostGuard {
 
     private static final String DOMAIN = "lullvane.com";
-    private static final Component WRONG_ADDRESS = MiniMessage.miniMessage().deserialize(
-            "<gradient:#F2C46B:#C99BFF><b>Lullvane</b></gradient>\n\n"
-                    + "<gray>This address is gone. Join with</gray> <white>play.lullvane.com</white>\n"
-                    + "<gray>Diese Adresse gibt es nicht mehr. Komm über</gray> <white>play.lullvane.com</white>");
+    /** Says nothing about where it would go on: a foreign name must not point at us. */
+    private static final Component REFUSED = Component.text("Connection refused");
 
     static boolean allowed(String host) {
         if (host == null) {
@@ -54,7 +51,7 @@ final class HostGuard {
     @Subscribe
     public void onLogin(PreLoginEvent event) {
         if (!allowed(event.getConnection())) {
-            event.setResult(PreLoginEvent.PreLoginComponentResult.denied(WRONG_ADDRESS));
+            event.setResult(PreLoginEvent.PreLoginComponentResult.denied(REFUSED));
         }
     }
 }
