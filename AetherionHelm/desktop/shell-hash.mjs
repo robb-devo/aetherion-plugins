@@ -7,7 +7,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const PARTS = ["main.js", "ai", "notify", "package.json"];
+const PARTS = ["main.js", "ai", "notify", "usage", "package.json"];
 
 function files(p) {
   const full = join(root, p);

@@ -1,4 +1,4 @@
-import { BellRing, Bot, Brain, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
+import { BellRing, Bot, Brain, Clock, Compass, Cpu, Flag, Gavel, Lightbulb, ListChecks, LayoutGrid, MessagesSquare, MessageSquareQuote, ScrollText, Server, Settings, ShieldCheck, Sparkles, Terminal, Users, Wrench, type LucideIcon } from "lucide-react";
 import { t } from "../lib/i18n";
 import { createStore } from "../lib/store";
 
@@ -28,6 +28,7 @@ export const NAV: { group: string; items: NavItem[] }[] = [
       { id: "ki", label: "AI Tasks", icon: Sparkles, hint: "Tasks run with your own Anthropic key" },
       { id: "agent", label: "Agent", icon: Bot, hint: "Claude works on your PC (repo, servers)" },
       { id: "lokal", label: "Local · Lull", icon: Brain, hint: "Your own AI on your graphics card: plugins, test servers, training" },
+      { id: "claude", label: "Claude Time", icon: Clock, hint: "Your hours with Claude on this PC, and the Discord status" },
     ],
   },
   {

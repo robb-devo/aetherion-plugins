@@ -116,3 +116,15 @@ ein paar Sekunden eine schlichte aus `ai/preload.js`. Popups oben links auf dem 
 aus `desktop/notify/` (ein durchsichtiges Fenster ohne Fokus, Klicks gehen daneben durch): Agent fragt (mit Erlauben/Ablehnen/
 Alles erlauben), Agent fertig oder gestoppt, alle Minute die letzte Zeile eines laufenden Agents, kritische Server-Warnungen,
 neues Panel ("Neu laden") und neue Windows-App (Fingerabdruck `bridge-shell.txt` im Release, `shell-hash.mjs`).
+
+## Claude Time und Discord-Status (Windows-App)
+
+Seite "Claude Time" (`web/src/pages/ClaudeTime.tsx`, Daten aus `desktop/usage/`): Stunden mit Claude auf diesem PC.
+`usage/watch.js` fragt Windows alle 15 s direkt (koffi -> user32/kernel32, kein PowerShell, kein Fenster), ob die
+Claude-Desktop-App läuft und vorne ist; "in Benutzung" nur, wenn jemand am PC ist (5 min ohne Eingabe = weg). Zählt ab der
+Installation (`%APPDATA%\Lullvane Bridge\usage\tracked.json`). Rückwirkend schätzt `usage/history.js` aus den
+Zeitstempeln der Claude-App-Logs (`%APPDATA%\Claude\logs`) und getrennt davon Claude-Code-Läufe auf dem PC
+(`~/.claude/projects/*.jsonl`, Remote Control + Agent); gelesen werden nur Zeiten, nie Inhalte. claude.ai im Browser, Handy
+und Cloud-Sitzungen hinterlassen lokal nichts. `usage/discord.js` setzt per Discord-IPC "Working in Claude" mit
+Laufzeit (Standard: öffentliche Discord-App des Open-Source-Projekts claude-rpc, oberste Zeile "Claude Code"; eigene App-ID
+auf der Seite). Bilder: `web/public/presence-claude.png` und `icon-192.png` vom Panel.

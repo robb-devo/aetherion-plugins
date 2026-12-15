@@ -27,6 +27,7 @@
       "main.js",
       "ai/**",
       "notify/**",
+      "usage/**",
       "offline.html",
       "config.json",
       "build/icon.png"
@@ -44,12 +45,14 @@
       "shortcutName": "Lullvane Bridge"
     },
     "asarUnpack": [
+      "node_modules/koffi/**",
       "node_modules/@anthropic-ai/claude-agent-sdk/**",
       "node_modules/@anthropic-ai/claude-agent-sdk-*/**"
     ]
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "^0.3.337",
-    "@anthropic-ai/sdk": "^1.17.0"
+    "@anthropic-ai/sdk": "^1.17.0",
+    "koffi": "^2.16.4"
   }
 }

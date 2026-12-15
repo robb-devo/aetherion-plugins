@@ -136,6 +136,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           npm run dist
+      # Claude Time asks Windows directly (koffi -> user32/kernel32) which window is in front and whether Claude runs.
+      # A wrong signature would only show on Robb's PC, so the calls run once here on a real Windows.
+      - name: Self-check the Claude Time watcher
+        shell: bash
+        run: node -e "const w=require('./usage/watch.js'); const s=w.sampleNow(); console.log(JSON.stringify(s), w.error || 'ok'); if (!s || typeof s.open !== 'boolean') process.exit(1)"
       - uses: actions/upload-artifact@v4
         with:
           name: bridge-windows
