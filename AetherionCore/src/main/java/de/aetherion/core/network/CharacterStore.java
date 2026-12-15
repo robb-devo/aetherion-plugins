@@ -795,6 +795,7 @@ public final class CharacterStore {
             if (q2 instanceof String raw) {
                 writeString(new File(quests.getDataFolder(), "data/" + key + ".yml"), raw);
             }
+            NetworkPlayerDataSync.reloadQuests(plugin, id);
         }
     }
 

@@ -46,6 +46,13 @@ public interface QuestProgressAccess {
     default void flushPlayer(Player player) {
     }
 
+    /**
+     * This player's quest file was just written from outside (the character arrived from another backend): drop what
+     * Quests holds in RAM without saving it, the next read takes the file. Safe off the main thread.
+     */
+    default void reloadPlayer(UUID playerId) {
+    }
+
     List<QuestNpcInfo> npcs();
 
     ItemStack merchantChest();

@@ -42,8 +42,9 @@ public class QuestManager {
             new HashMap<>();
 
 
+    // concurrent: an arriving character drops its entry from the pre-login thread
     private final Map<UUID, PlayerQuestData> playerData =
-            new HashMap<>();
+            new java.util.concurrent.ConcurrentHashMap<>();
 
 
     /*

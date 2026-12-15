@@ -123,6 +123,22 @@ public final class NetworkPlayerDataSync {
         return out;
     }
 
+    /**
+     * The quest file on disk is the arriving character's now. Whatever Quests still holds in RAM for them is older
+     * (the empty sheet a player wipe leaves behind, 2026-12-15: it won over the file and the red thread started
+     * again at Miss Ledger on every backend's first visit after a wipe).
+     */
+    static void reloadQuests(Plugin plugin, UUID id) {
+        try {
+            de.aetherion.core.api.QuestProgressAccess quests = de.aetherion.core.api.AetherServices.quests();
+            if (quests != null) {
+                quests.reloadPlayer(id);
+            }
+        } catch (RuntimeException | LinkageError ex) {
+            plugin.getLogger().log(Level.WARNING, "[Transfer] Quests kept its old state for " + id, ex);
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public void importAll(Player player, Map<?, ?> data) {
         if (player == null || data == null || data.isEmpty()) {
@@ -183,6 +199,7 @@ public final class NetworkPlayerDataSync {
         if (quests != null) {
             importBlob(plain, "quests", new File(quests.getDataFolder(), "players/" + key + ".yml"), false);
             importBlob(plain, "quests2", new File(quests.getDataFolder(), "data/" + key + ".yml"), false);
+            reloadQuests(plugin, id);
         }
 
         PlayerDataParts.importFrom(plain, id);

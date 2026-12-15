@@ -134,6 +134,17 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
     }
 
     @Override
+    public void reloadPlayer(UUID playerId) {
+        if (playerId == null || plugin == null || plugin.getPlayerQuestStorage() == null) {
+            return;
+        }
+        plugin.getPlayerQuestStorage().discard(playerId);
+        if (plugin.getQuestManager() != null) {
+            plugin.getQuestManager().forgetPlayer(playerId);
+        }
+    }
+
+    @Override
     public List<QuestNpcInfo> npcs() {
         List<QuestNpcInfo> out = new ArrayList<>();
         Map<String, QuestNPC> all = QuestNPCRegistry.getAll();
