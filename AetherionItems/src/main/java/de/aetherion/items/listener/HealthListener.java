@@ -183,6 +183,11 @@ public class HealthListener implements Listener {
     public void onDamage(EntityDamageEvent event) {
         if (event.getEntity() instanceof Player player) {
             lastDamageTick.put(player.getUniqueId(), Bukkit.getCurrentTick());
+            // BossEngine marks every boss blow as true damage while it lands: boss pressure (CombatCurve).
+            if (player.getPersistentDataContainer().has(
+                    de.aetherion.core.AetherKeys.TRUE_DAMAGE, org.bukkit.persistence.PersistentDataType.BYTE)) {
+                de.aetherion.items.item.CombatCurve.markBossBlow(player.getUniqueId(), Bukkit.getCurrentTick());
+            }
             storeHealth(player);
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 storeHealth(player);
@@ -227,6 +232,7 @@ public class HealthListener implements Listener {
         Player player = event.getPlayer();
         storeHealth(player);
         lastDamageTick.remove(player.getUniqueId());
+        de.aetherion.items.item.CombatCurve.forget(player.getUniqueId());
         hud.forget(player.getUniqueId());
         ActionBarLane.forget(player.getUniqueId());
         player.setHealthScaled(false);
@@ -415,6 +421,8 @@ public class HealthListener implements Listener {
         if (skills != null) {
             amount *= skills.regenFactor(player);
         }
+        // A boss hit you in the last seconds: regeneration heals only a share (CombatCurve.BOSS_PRESSURE_SUSTAIN).
+        amount *= de.aetherion.items.item.CombatCurve.sustainFactor(player.getUniqueId(), Bukkit.getCurrentTick());
         setPlayerHealth(player, Math.min(max, current + amount));
         player.setExhaustion(player.getExhaustion() + 6.0f);
     }

@@ -415,14 +415,19 @@ public final class ItemLore {
 
     private static List<BoosterType> applicableBoosters(ItemStats stats, ItemProfile profile) {
         List<BoosterType> types = new ArrayList<>();
+        // the anvil's rule (BoosterApplier.fits): allowed, and it raises something on this piece (a booster adds a
+        // share of the piece's own value, so Lapis on armour without Health would add nothing)
         if (profile != null && profile.allowsCoreBoosters()) {
-            types.add(BoosterType.COAL);
-            types.add(BoosterType.IRON);
-            types.add(BoosterType.GOLD);
-            types.add(BoosterType.DIAMOND);
+            for (BoosterType core : new BoosterType[] {BoosterType.COAL, BoosterType.IRON, BoosterType.GOLD,
+                    BoosterType.DIAMOND}) {
+                if (stats == null || de.aetherion.items.model.BoosterApplier.changesSomething(profile, stats, core)) {
+                    types.add(core);
+                }
+            }
         }
         for (BoosterType type : BoosterType.values()) {
-            if (type.isSpecial() && profile != null && profile.allowsSpecialBooster(type)) {
+            if (type.isSpecial() && profile != null && profile.allowsSpecialBooster(type)
+                    && (stats == null || de.aetherion.items.model.BoosterApplier.changesSomething(profile, stats, type))) {
                 types.add(type);
             }
         }

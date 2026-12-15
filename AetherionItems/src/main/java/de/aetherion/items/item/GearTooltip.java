@@ -201,7 +201,7 @@ public final class GearTooltip implements Listener {
             int cap = DungeonGearProgress.maxLevel(item);
             int percent = DungeonGearProgress.combinedDungeonPercent(item, items, level);
             int core = DungeonCore.tier(item);
-            int rarityPercent = DungeonCore.rarityStatPercent(items.getRarity(item));
+            int rarityPercent = DungeonCore.statPercent(itemId, items.getRarity(item));
             kept.add("§5Dungeon: §f+" + Math.max(0, percent) + "% stats"
                     + (rarityPercent > 0 ? " §8· rarity §f+" + rarityPercent + "%" : ""));
             kept.add(DungeonGearProgress.levelBarLine(level, DungeonGearProgress.xp(item), cap));

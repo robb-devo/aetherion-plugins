@@ -313,7 +313,10 @@ public final class ProgressionEffects implements Listener, StatProvider {
         if (dealt <= 0) {
             return;
         }
-        health.heal(attacker, Math.max(0.5, dealt * absorb));
+        // Under boss pressure lifesteal heals only a share (CombatCurve), like natural regeneration.
+        double share = de.aetherion.items.item.CombatCurve.sustainFactor(
+                attacker.getUniqueId(), org.bukkit.Bukkit.getCurrentTick());
+        health.heal(attacker, Math.max(0.5, dealt * absorb * share));
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)

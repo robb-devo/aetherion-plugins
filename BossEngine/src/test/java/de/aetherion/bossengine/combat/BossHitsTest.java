@@ -16,6 +16,9 @@ class BossHitsTest {
     private static final double[][] GEAR = {{20, 0}, {20, 7}, {58, 22}, {88, 38}, {136, 66}, {190, 108}, {242, 172}};
     private static final double RITE = BossDamage.of("bridge_troll");
     private static final double WARDEN = BossDamage.of("pathwarden");
+    /** The Hollow Sun's own set, without boosters, as worn (x1.16, Mythic infusable): {health, defense}. */
+    /** The Remnant of the Hollow Sun as it drops (Items BossGearBalance): 245 Health, 186 Defense. */
+    private static final double[] SUN_SET = {20 + 245, 186};
 
     private static int blows(double reference, double power, double[] gear) {
         return (int) Math.ceil(gear[0] / BossHits.byGear(reference, power, gear[1], gear[0]));
@@ -58,22 +61,24 @@ class BossHitsTest {
 
     @Test
     void thePathwardenIsForCombatThree() {
-        // his blows are of strength 280 to 520 (the scale ends at 320)
+        // his blows are of strength 280 to 520 (the scale ends at 320); combat curve: 3 in his tier, 6 one above
         assertEquals(1, blows(WARDEN, 520, GEAR[1]));
-        assertEquals(2, blows(WARDEN, 520, GEAR[2]));
-        assertEquals(4, blows(WARDEN, 520, GEAR[4]));
+        assertEquals(1, blows(WARDEN, 520, GEAR[2]));
+        assertEquals(2, blows(WARDEN, 520, GEAR[3]));
+        assertEquals(3, blows(WARDEN, 520, GEAR[4]));
+        assertEquals(6, blows(WARDEN, 520, GEAR[5]));
         assertTrue(blows(WARDEN, 520, GEAR[6]) >= 9);
     }
 
     @Test
-    void theExileBossesAreForCombatThreeAndUp() {
+    void theExileBossesAreForCombatFour() {
         double saint = BossDamage.of("hanging_saint");
-        // strength 70 is a plain blow of theirs: no armour one blow, then more with every step
+        // strength 70 is a plain blow of theirs (combat curve 2026-12-15): Combat III 2, IV 3, V 5
         assertEquals(1, blows(saint, 70, GEAR[0]));
         assertEquals(1, blows(saint, 70, GEAR[1]));
-        assertEquals(3, blows(saint, 70, GEAR[4]));
-        assertEquals(5, blows(saint, 70, GEAR[5]));
-        assertEquals(8, blows(saint, 70, GEAR[6]));
+        assertEquals(2, blows(saint, 70, GEAR[4]));
+        assertEquals(3, blows(saint, 70, GEAR[5]));
+        assertEquals(5, blows(saint, 70, GEAR[6]));
         // the dragon hits harder than the saint: a few blows fewer in the same gear
         assertTrue(blows(BossDamage.of("dungeon_aetherion"), 70, GEAR[6]) <= blows(saint, 70, GEAR[6]));
     }
@@ -86,12 +91,15 @@ class BossHitsTest {
         double collapse = BossHits.fiercer(40, 1.4);
         assertEquals(1, blows(sun, 40, GEAR[1]));
         assertEquals(1, blows(sun, 40, GEAR[2]));
-        assertEquals(3, blows(sun, 40, GEAR[4]));
-        assertEquals(4, blows(sun, 40, GEAR[5]));
-        assertEquals(7, blows(sun, 40, GEAR[6]));
+        assertEquals(2, blows(sun, 40, GEAR[4]));
+        assertEquals(3, blows(sun, 40, GEAR[5]));
+        assertEquals(5, blows(sun, 40, GEAR[6]));
         assertEquals(2, blows(sun, collapse, GEAR[4]));
         assertEquals(3, blows(sun, collapse, GEAR[5]));
-        assertEquals(5, blows(sun, collapse, GEAR[6]));
+        assertEquals(4, blows(sun, collapse, GEAR[6]));
+        // his own set (Robb 2026-12-15: "nur weil du die hast, sollst du nicht unsterblich sein"): 6, Collapse 4
+        assertEquals(6, blows(sun, 40, SUN_SET));
+        assertEquals(4, blows(sun, collapse, SUN_SET));
     }
 
     @Test

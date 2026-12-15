@@ -160,7 +160,7 @@ public class BossInstance {
         this.spawnCause = spawnCause;
         this.spawnerId = spawnerId;
         this.conditions = conditions == null ? template.getConditions() : conditions;
-        this.combatMaxHealth = Math.max(1, template.getAttributes().getMaxHealth());
+        this.combatMaxHealth = Math.max(1, curveMaxHealth());
         this.combatHealth = combatMaxHealth;
         this.script = BossScripts.create(this);
     }
@@ -178,7 +178,7 @@ public class BossInstance {
         this.raidPlayers = Math.max(1, players);
         this.raidHealthMul = Math.max(0.05, healthMul);
         this.raidDamageMul = Math.max(0.05, damageMul);
-        this.combatMaxHealth = Math.max(1.0, template.getAttributes().getMaxHealth() * raidHealthMul);
+        this.combatMaxHealth = Math.max(1.0, curveMaxHealth() * raidHealthMul);
         this.combatHealth = combatMaxHealth;
         syncVanillaHealth();
     }
@@ -272,12 +272,21 @@ public class BossInstance {
         return raidPlayers;
     }
 
+    /** The boss file's max-health, or the combat curve's ({@code combat/BossCurve}) where the boss is on it. */
+    private double curveMaxHealth() {
+        return de.aetherion.bossengine.combat.BossCurve.health(template.getId(), template.getAttributes().getMaxHealth());
+    }
+
+    private double curveHealthScale() {
+        return de.aetherion.bossengine.combat.BossCurve.healthScale(template.getId(), template.getAttributes().getMaxHealth());
+    }
+
     public void applyRaidScale(int players) {
         int extra = Math.min(8, Math.max(0, players - 1));
         this.raidPlayers = Math.max(1, extra + 1);
         this.raidHealthMul = 1.0 + (0.35d * extra);
         this.raidDamageMul = 1.0 + (0.10d * extra);
-        this.combatMaxHealth = Math.max(1.0, template.getAttributes().getMaxHealth() * raidHealthMul);
+        this.combatMaxHealth = Math.max(1.0, curveMaxHealth() * raidHealthMul);
         this.combatHealth = combatMaxHealth;
     }
 
@@ -2177,7 +2186,7 @@ public class BossInstance {
             return;
         }
         if (attributes.getMaxHealth() > 0) {
-            combatMaxHealth = attributes.getMaxHealth() * raidHealthMul;
+            combatMaxHealth = attributes.getMaxHealth() * curveHealthScale() * raidHealthMul;
             if (resetCombatHealth || combatHealth <= 0) {
                 combatHealth = combatMaxHealth;
             } else if (combatHealth > combatMaxHealth) {

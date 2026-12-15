@@ -127,12 +127,9 @@ final class BoosterGift implements Listener {
                         || manager.getBoosterType(stack) != null) {
                     continue;
                 }
-                de.aetherion.items.model.ItemProfile profile = manager.getProfile(stack);
-                if (profile == null) {
-                    continue;
-                }
-                boolean takes = type.isCore() ? profile.allowsCoreBoosters() : profile.allowsSpecialBooster(type);
-                if (!takes) {
+                // the anvil's own rule: the piece takes this kind and it raises something there (a Lapis on armour
+                // without Health would add nothing, so the anvil refuses it and the shelf does not name it)
+                if (!de.aetherion.items.model.BoosterApplier.fits(manager, stack, type)) {
                     continue;
                 }
                 names.add(name(stack));

@@ -567,7 +567,7 @@ public final class DungeonArmor {
         double value = base;
         String itemId = items.getItemId(item);
         if (de.aetherion.items.item.DungeonCore.canInfuse(itemId)) {
-            value *= de.aetherion.items.item.DungeonCore.rarityStatMultiplier(items.getRarity(item));
+            value *= de.aetherion.items.item.DungeonCore.statMultiplier(itemId, items.getRarity(item));
         }
         value *= DungeonGearProgress.dungeonBonusMultiplier(
                 item,

@@ -225,7 +225,8 @@ public class BridgedAxeListener implements Listener {
         if (percent <= 0) {
             return;
         }
-        heal(player, event.getFinalDamage() * percent);
+        heal(player, event.getFinalDamage() * percent * de.aetherion.items.item.CombatCurve.sustainFactor(
+                player.getUniqueId(), org.bukkit.Bukkit.getCurrentTick()));
     }
 
     private void throwAxe(Player player, ItemStack item) {
