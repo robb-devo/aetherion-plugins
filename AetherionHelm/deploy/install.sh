@@ -273,8 +273,9 @@ ingress:
     service: http://127.0.0.1:8787
   - service: http_status:404
 EOF
-  # only creates the record for this one subdomain; it refuses if the name is already taken
-  cloudflared tunnel route dns aetherion-helm "$HOST" || echo "warn: DNS-Eintrag für $HOST gibt es schon; prüfe in Cloudflare, dass er auf den Tunnel zeigt"
+  # only creates the record for this one subdomain, and only while the name does not resolve yet: the Cloudflare
+  # login in cert.pem belongs to one zone, and for a host in another zone it would add a wrong record there
+  getent ahosts "$HOST" >/dev/null || cloudflared tunnel route dns aetherion-helm "$HOST" || echo "warn: DNS-Eintrag für $HOST gibt es schon; prüfe in Cloudflare, dass er auf den Tunnel zeigt"
   if [[ -f $OURS ]]; then
     systemctl restart cloudflared
   else
