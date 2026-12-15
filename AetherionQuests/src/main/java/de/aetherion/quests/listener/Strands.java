@@ -407,6 +407,10 @@ public final class Strands {
             return null;
         }
         if (!flag(player, LEDGER_CLOSED)) {
+            View first = StashDesk.running() ? stashStep(player, Pick.MINE) : null;
+            if (first != null) {
+                return first;
+            }
             return new View(Pick.MINE, "LEDGER", "ledger", LangPack.ui(player, "strand.label.ledger", "Talk to Miss Ledger · the roads"),
                     LangPack.ui(player, "strand.status.ledger", "Next: Miss Ledger in the capital. Your file is ready for her stamp."),
                     LangPack.say(player, "strand.goal.ledger", "Miss Ledger"), LangPack.ui(player, "strand.place.capital", "the capital"),
@@ -434,12 +438,22 @@ public final class Strands {
     // ------------------------------------------------------------------ the Stash, on every road
 
     /**
-     * The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
+     * The order since 2026-12-15 (Robb: "Miss Ledger, temper, quartermaster, miss ledger skill strang Wahl"): the
+     * horse, then this step, then Miss Ledger's stamp with the choice of roads. Whoever has her stamp already gets it
+     * on the road, as before.
+     *
+     * <p>The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
      * aber auch auf MMOR"): right after Ledger's stamp and the pick, whatever the road, the arrow goes to the
      * Quartermaster behind the small market. He hands the Stash over ({@link StashDesk}), its Journal page is opened
      * once (like the Loadouts), and the road goes on where it stood. Down in the Lullveins the step stays in the
      * Journal without an arrow, like the Mining steps there.
      */
+    /** With the horse, before Miss Ledger's stamp: the Quartermaster has not handed the Stash over yet. */
+    static boolean stashFirst(Player player) {
+        return enabled() && player != null && MountChain.flag(player, MountChain.MOUNT) && !flag(player, LEDGER_CLOSED)
+                && !flag(player, STASH_SEEN) && StashDesk.running() && !StashDesk.unlocked(player);
+    }
+
     private static View stashStep(Player player, Pick pick) {
         if (flag(player, STASH_SEEN)) {
             return null;
@@ -476,26 +490,6 @@ public final class Strands {
         mark(player, STASH_SEEN);
         CACHE.remove(player.getUniqueId());
         QuestHint.clearPending(player);
-        if (enabled() && flag(player, LEDGER_CLOSED) && !explicitPick(player)) {
-            // Miss Ledger sent them to the Quartermaster first: now the roads, in the chat once the page is closed
-            offerRoadsAfterStash(player, 120);
-        }
-    }
-
-    private static void offerRoadsAfterStash(Player player, int tries) {
-        later(20L, player, () -> {
-            if (explicitPick(player)) {
-                return;
-            }
-            if (tries > 0 && player.getOpenInventory().getType() != org.bukkit.event.inventory.InventoryType.CRAFTING
-                    && player.getOpenInventory().getType() != org.bukkit.event.inventory.InventoryType.CREATIVE) {
-                offerRoadsAfterStash(player, tries - 1);
-                return;
-            }
-            player.sendMessage(LangPack.ui(player, "strand.roads_after_stash",
-                    "§7Your Stash is set up. Now pick your road, §6Mining §7is a good start:"));
-            sendChooser(player, false);
-        });
     }
 
     // ------------------------------------------------------------------ strand 1: ★ Mining
@@ -1583,7 +1577,7 @@ public final class Strands {
             return null;
         }
         Location target = view.target() == null ? null : QuestHint.locate(player, view.target());
-        String title = "LEDGER".equals(view.stage())
+        String title = !flag(player, LEDGER_CLOSED)
                 ? LangPack.ui(player, "strand.title_roads", "The roads")
                 : name(player, view.strand());
         return new QuestProgressAccess.JournalQuest("strand", title, view.status(), false, tracked,
@@ -1628,10 +1622,6 @@ public final class Strands {
      * <p>2026-12-05 (Robb's third run: "sie wiederholt sich, und redet vom shaft foreman, obwohl man noch nix
      * ausgewählt hat"): she says ONE line, everything is open and she would start with Mining, and hands over the
      * choice. The strand's own step (the Shaft Foreman for Mining) is only named once a road is picked.
-     *
-     * <p>2026-12-15 (bbenecraft stood there with no word of the Quartermaster): while the Stash is still to be fetched
-     * she sends the player to him by name and the arrow points there at once; the roads are offered once the Stash has
-     * been opened ({@link #stashOpened}).
      */
     public static void ledgerClosing(Player player, QuestNPC ledger, QuestManager quests) {
         if (player == null || ledger == null) {
@@ -1639,21 +1629,13 @@ public final class Strands {
         }
         mark(player, FirstSteps.LEDGER_HORSE);
         mark(player, LEDGER_CLOSED);
-        boolean stashFirst = !flag(player, STASH_SEEN) && !StashDesk.unlocked(player) && StashDesk.running();
-        if (!stashFirst && !explicitPick(player)) {
+        if (!explicitPick(player)) {
             CHOOSING.put(player.getUniqueId(), Bukkit.getCurrentTick() + CHOOSE_TICKS);
         }
         CACHE.remove(player.getUniqueId());
         QuestHint.clearPending(player);
         Runnable rest = () -> {
             if (!player.isOnline()) {
-                return;
-            }
-            if (stashFirst) {
-                say(player, ledger, LangPack.say(player, "strand.ledger_closing_stash",
-                        "Stamped and filed, {player}. Now go to the Quartermaster, behind the small market. He keeps a Stash for you. After that you pick your road."));
-                later(55L, player, () -> roadsCard(player,
-                        LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster behind the small market")));
                 return;
             }
             say(player, ledger, LangPack.say(player, "strand.ledger_closing_open",
