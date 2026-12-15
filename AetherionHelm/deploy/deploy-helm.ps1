@@ -117,7 +117,7 @@ Write-Host "ok: ssh $Ssh, scp"
 # ------------------------------------------------------------------------------------------------ 2. release files
 Step "2/6  Release '$Tag' from GitHub"
 if ($AssetsDir) {
-    foreach ($f in $Need + @('aetherion-helm.apk')) {
+    foreach ($f in $Need + @('lullvane-bridge.apk')) {
         $p = Join-Path $AssetsDir $f
         if (Test-Path $p) { Copy-Item $p $Files }
     }

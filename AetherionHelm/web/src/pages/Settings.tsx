@@ -184,7 +184,7 @@ function AppCard() {
   const [apk, setApk] = useState<boolean | null>(null);
   useEffect(() => {
     if (__DEMO__) return setApk(true);
-    fetch("/aetherion-helm.apk", { method: "HEAD" }).then((r) => setApk(r.ok), () => setApk(false));
+    fetch("/lullvane-bridge.apk", { method: "HEAD" }).then((r) => setApk(r.ok), () => setApk(false));
   }, []);
   return (
     <Card>
@@ -196,7 +196,7 @@ function AppCard() {
           <div className="small muted">
             <b>Android:</b> {t("install the app. It signs in here and updates itself.")}
           </div>
-          <a className="btn primary" href="/aetherion-helm.apk" style={{ alignSelf: "flex-start", pointerEvents: apk ? undefined : "none", opacity: apk ? 1 : 0.5 }}>
+          <a className="btn primary" href="/lullvane-bridge.apk" style={{ alignSelf: "flex-start", pointerEvents: apk ? undefined : "none", opacity: apk ? 1 : 0.5 }}>
             <Download /> {t("Get the Android app")}
           </a>
           {apk === false && <span className="tiny faint">{t("The APK isn't on the server yet; the deploy puts it here.")}</span>}

@@ -67,12 +67,12 @@ mv "$SUDOERS.tmp" "$SUDOERS"
 
 rm -rf "$APP/web.new"
 python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$HERE/helm-web.zip" "$APP/web.new"
-[[ -f $HERE/aetherion-helm.apk ]] && cp "$HERE/aetherion-helm.apk" "$APP/web.new/aetherion-helm.apk"
+[[ -f $HERE/lullvane-bridge.apk ]] && cp "$HERE/lullvane-bridge.apk" "$APP/web.new/lullvane-bridge.apk"
 chmod -R a+rX "$APP/web.new"
 [[ -d $APP/web ]] && mv "$APP/web" "$APP/web.old"
 mv "$APP/web.new" "$APP/web"
 rm -rf "$APP/web.old"
-echo "ok: Gateway, Web-App$( [[ -f $HERE/aetherion-helm.apk ]] && echo ', APK'), helm-ctl, sudo-Regel"
+echo "ok: Gateway, Web-App$( [[ -f $HERE/lullvane-bridge.apk ]] && echo ', APK'), helm-ctl, sudo-Regel"
 
 # ------------------------------------------------------------------------------------------------ helm.json
 say "Konfiguration"
