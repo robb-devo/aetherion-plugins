@@ -256,6 +256,7 @@ ui:
     title_roads: "Die Wege"
     chooser: "Wege:"
     not_yet: "§7Erst öffnet Miss Ledger die Wege."
+    roads_after_stash: "§7Dein Vorrat steht. Such dir jetzt deinen Weg aus, §6Mining §7ist ein guter Anfang:"
     altar_warn_held: "Hinterm Altar kommen Sturdy- und Brute-Mobs, und die schlagen viel härter zu."
     altar_warn: "Erst der Rite Warden: Der Ritus zählt nur mit seiner Quest. Hinterm Altar schlagen Sturdy- und Brute-Mobs viel härter zu."
     bones_ground: "Knochen bleiben bis Level 5 am Boden liegen."
@@ -2366,6 +2367,7 @@ talk:
       ledger_fallback: "die Shabby Mine"
     ledger_closing: "Gestempelt und abgelegt, {player}. Jetzt ist jeder Weg offen; ich würde hier anfangen: {goal}."
     ledger_closing_open: "Gestempelt und abgelegt, {player}. Jetzt steht dir jeder Weg offen. Ich würde mit Mining anfangen, aber die Wahl liegt bei dir."
+    ledger_closing_stash: "Gestempelt und abgelegt, {player}. Geh jetzt zum Quartermaster hinter dem kleinen Markt. Er hat einen Vorrat für dich. Danach suchst du dir deinen Weg aus."
     ledger_held: "Du hast noch {quest}; der Pfeil bleibt dort, bis du sie abgibst."
     # the combat road: the Rite Warden's catcher and his re-tuning (listener/FightRoad.java, RiteTuning.java)
     warden_catcher: "Halt still. Dieser Knoten ist ein Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole."

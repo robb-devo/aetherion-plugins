@@ -122,7 +122,7 @@ public final class StashDesk {
     }
 
     /** The Stash runs on this server (Items is there with its Stash). */
-    private static boolean running() {
+    static boolean running() {
         try {
             de.aetherion.items.AetherionItems items = de.aetherion.items.AetherionItems.getInstance();
             return items != null && items.stash() != null && items.stashMenu() != null;
