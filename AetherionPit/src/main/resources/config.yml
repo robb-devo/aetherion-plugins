@@ -123,7 +123,7 @@ pit-board:
 
 # Modpack NPC links (empty = shown as "coming soon").
 modpack:
-  github: "https://github.com/robb-devo/aetherion-launcher/releases/latest"
+  github: ""
   modrinth: ""
   curseforge: ""
   shader: ""
