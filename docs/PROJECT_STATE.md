@@ -5887,4 +5887,7 @@ Robb's plan: one Fable thread right after his weekly reset rebuilds mmo-r's main
 afterwards. The work order and everything known about today's island: `docs/mainisland/` (`HANDOFF.md`, `TODAY.md`,
 `RESEARCH.md`, `FABLE_PROMPT.md`). A read-only survey kit (`docs/mainisland/survey/`) copies the live world once from
 Robb's PC to an encrypted ref `refs/mainisland/survey-*` for the cloud run (private key in the project's files, never
-in the repository).
+in the repository). Second pass the same day: Fable runs at effort xhigh, builds in order of importance with a
+`PROGRESS.md` for an Opus takeover, and `HANDOFF.md` section 2b sets the detail standard (NPC talk stages, pet habitat
+map with strict areas, a block audit for anything out of place, the felling rule for trees, props reused or redone);
+tale chests are dropped.

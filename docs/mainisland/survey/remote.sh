@@ -30,7 +30,8 @@ done
 # plugin configs: whole files are fine here (the bundle is encrypted), but keys and hooks are blanked anyway
 UUID='[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}'
 for p in AetherionHub AetherionQuests AetherionItems AetherionCore AetherionMining AetherionFarming AetherionFishing \
-         AetherionForaging AetherionDungeons AetherionTutorial AetherionGuilds BossEngine Aethermobs FancyNpcs; do
+         AetherionForaging AetherionDungeons AetherionTutorial AetherionGuilds BossEngine Aethermobs FancyNpcs \
+         AetherionGnomon SamuraiBoss WorldGuard; do
   [ -d "plugins/$p" ] || continue
   find "plugins/$p" -maxdepth 2 -regextype posix-extended -type f \( -name '*.yml' -o -name '*.yaml' -o -name '*.json' \) -size -20M \
        ! -regex ".*$UUID.*" | while IFS= read -r f; do
@@ -57,6 +58,10 @@ done
       echo "$f mmo-r $a mmo-d $b"
     done
   fi
+  echo "--- plugin jars on this server (who else may own places or protect the world)"
+  ls plugins/*.jar 2>/dev/null | sed 's#.*/##'
+  echo "--- island pad arcs the server picked at its last start"
+  grep -h -E 'pad [A-Za-z0-9_]+: arc' logs/latest.log 2>/dev/null | sed -E 's/^.*(pad [A-Za-z0-9_]+: arc.*)$/\1/' | tail -n 20
 } > "$TMP/info.txt" 2>&1
 
 tar czf - -T "$LIST" -C "$TMP" info.txt $( [ -d "$TMP/cfg/plugins" ] && echo "-C $TMP/cfg plugins" )
