@@ -528,7 +528,7 @@ LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rol
 Domain (13:40): play.lullvane.com is an A record on the server host (Cloudflare, DNS only, no SRV; no forced hosts).
 The website is **https://lullvane.com** since 14:15 (main `1919230b`): name, play.lullvane.com, logo files
 `website/public/brand/lullvane-*`. Since 2026-12-15 (Robb) no address outside Lullvane is used any more: the old
-Aetherion/donnernet names are gone from the repo, the Bridge panel moved to panel.lullvane.com. In-game names on the site stay as the game
+domain is gone from the repo, the Bridge panel moved to panel.lullvane.com. In-game names on the site stay as the game
 shows them (Aetherion Manager, Aetherion level, lore).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
