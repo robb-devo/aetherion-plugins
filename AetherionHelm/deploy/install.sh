@@ -3,7 +3,7 @@
 # deploy-helm.ps1 uploads (release files + this script). Safe to run again: it updates in place and keeps
 # helm.json, the database, accounts and the agent token.
 #
-#   bash install.sh [--host panel.donnernet.de] [--cf-token-file FILE] [--tunnel]
+#   bash install.sh [--host panel.lullvane.com] [--cf-token-file FILE] [--tunnel]
 #
 #   --cf-token-file  token of a tunnel created in the Cloudflare dashboard (service points at http://127.0.0.1:8787)
 #   --tunnel         set the tunnel up from here instead: prints a Cloudflare login link, then creates the tunnel
@@ -16,7 +16,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OPS=/root/aetherion-ops
 APP=/opt/aetherion-helm
-HOST=panel.donnernet.de
+HOST=panel.lullvane.com
 CF_TOKEN_FILE=""
 TUNNEL=0
 IDS=(proxy hub mmot mmor mmod mmoc mmoi mmom)

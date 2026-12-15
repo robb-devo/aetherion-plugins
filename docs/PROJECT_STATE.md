@@ -525,10 +525,10 @@ player's progress was wiped (Robb's too, he asked for it): vanilla player files,
 (both island worlds made new), shared transfer/ledger/tutorial tickets/badges. Ranks stayed (player-ranks.yml,
 LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rollback: `aetherion-ops`
 `staging/lullvane-20261129-1333` and `backups/lullvane-20261129-1333` (`rollback.sh --name | --data | --all`).
-Domain (13:40): play.lullvane.com is an A record on the same host as play.donnernet.de (Cloudflare, DNS only, no SRV);
-both names route the same (no forced hosts). The website is **https://lullvane.com** since 14:15 (main `1919230b`):
-name, play.lullvane.com, logo files `website/public/brand/lullvane-*`; donnernet.de pages redirect there (its
-/api/web, /operator-app, /launcher and the .exe stay served for old clients). In-game names on the site stay as the game
+Domain (13:40): play.lullvane.com is an A record on the server host (Cloudflare, DNS only, no SRV; no forced hosts).
+The website is **https://lullvane.com** since 14:15 (main `1919230b`): name, play.lullvane.com, logo files
+`website/public/brand/lullvane-*`. Since 2026-12-15 (Robb) no address outside Lullvane is used any more: the old
+Aetherion/donnernet names are gone from the repo, the Bridge panel moved to panel.lullvane.com. In-game names on the site stay as the game
 shows them (Aetherion Manager, Aetherion level, lore).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
@@ -2263,7 +2263,7 @@ Known gaps:
 
 ## Website (lullvane.com; rebuilt 2026-12-01 with real screenshots, cloud session)
 
-`website/` is lullvane.com (donnernet.de redirects to it), EN and DE. Start with `website/README.md`.
+`website/` is lullvane.com, EN and DE. Start with `website/README.md`.
 Robb (12-01): the 3D take looked artificial ("nicht echt gerendert"), scrolling was too fast and too busy; he wants a calm
 small site about the server plus the wiki, and a friend missed the older feeling of exploring something. So:
 - **No more 3D.** `src/world/`, `public/world3d/`, `public/posters/` and the bake scripts in `forge/` are gone (they stay in

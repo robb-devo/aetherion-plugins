@@ -12,8 +12,8 @@
        or takes the files from -AssetsDir.
     3. Creates passwords for Robb and Shuminite (only used if the accounts do not exist yet).
     4. Uploads everything to a staging folder and runs install.sh there: panel service, web app, agent plugins
-       on all six servers (one jar each), accounts, and the Cloudflare tunnel for panel.donnernet.de
-       (with -CloudflareToken, or after a yes a browser window opens: pick donnernet.de, Authorize).
+       on all six servers (one jar each), accounts, and the Cloudflare tunnel for panel.lullvane.com
+       (with -CloudflareToken, or after a yes a browser window opens: pick lullvane.com, Authorize).
        The main site is not touched; a tunnel the server already runs is left alone.
     5. Shows the passwords once, or writes them to -PasswordFile (never to the log).  -- asks: restart now? --
     6. One graceful restart of every server so the agents load, the proxy last.
@@ -24,7 +24,7 @@
 param(
     [string]$CloudflareToken = '',
     [string]$AssetsDir = '',
-    [string]$PanelHost = 'panel.donnernet.de',
+    [string]$PanelHost = 'panel.lullvane.com',
     [switch]$NoRestart,
     [switch]$Yes,                 # answer every question with yes (tunnel, restart)
     [string]$PasswordFile = ''    # write new passwords here instead of showing them
@@ -190,11 +190,11 @@ if ($CloudflareToken) {
     $installArgs += " --cf-token-file $Stage/cf.token"
 } else {
     Write-Host ''
-    Write-Host "Cloudflare: the panel needs $PanelHost. Only that one subdomain is created, donnernet.de stays as it is." -ForegroundColor Yellow
+    Write-Host "Cloudflare: the panel needs $PanelHost. Only that one subdomain is created, lullvane.com stays as it is." -ForegroundColor Yellow
     if (Ask 'Set up the Cloudflare tunnel now?') {
         if (-not (Test-Path $certLocal)) {
             $cf = Get-Cloudflared
-            Write-Host 'A browser window opens: log in at Cloudflare, click donnernet.de, then Authorize.' -ForegroundColor Yellow
+            Write-Host 'A browser window opens: log in at Cloudflare, click lullvane.com, then Authorize.' -ForegroundColor Yellow
             NoStderrStop { & $cf tunnel login 2>&1 | Out-Host }
             if (-not (Test-Path $certLocal)) { Die 'the Cloudflare login did not finish (no cert.pem); run the script again' }
         }

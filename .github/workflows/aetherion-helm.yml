@@ -15,14 +15,14 @@ on:
     inputs:
       panel_url:
         description: Address the Android and Windows apps open
-        default: https://panel.donnernet.de
+        default: https://panel.lullvane.com
 
 concurrency:
   group: aetherion-helm-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  HELM_URL: ${{ inputs.panel_url || 'https://panel.donnernet.de' }}
+  HELM_URL: ${{ inputs.panel_url || 'https://panel.lullvane.com' }}
 
 jobs:
   jars:

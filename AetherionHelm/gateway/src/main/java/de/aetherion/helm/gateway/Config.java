@@ -18,7 +18,7 @@ public final class Config {
     public int port = 8787;          // public side, reached only through the Cloudflare tunnel
     public int agentPort = 8788;     // plugins connect here, never routed by the tunnel
     public String agentToken = "";
-    public String publicOrigin = "https://panel.donnernet.de";
+    public String publicOrigin = "https://panel.lullvane.com";
     public String dataDir = "/opt/aetherion-helm/data";
     public String webDir = "/opt/aetherion-helm/web";
     public List<String> ctl = List.of("sudo", "-n", "/opt/aetherion-helm/bin/helm-ctl");

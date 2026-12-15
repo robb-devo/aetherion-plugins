@@ -21,7 +21,7 @@ const cfg = (() => {
   try {
     return JSON.parse(fs.readFileSync(path.join(__dirname, "config.json"), "utf8"));
   } catch {
-    return { url: "https://panel.donnernet.de" };
+    return { url: "https://panel.lullvane.com" };
   }
 })();
 const origin = new URL(cfg.url).origin;
