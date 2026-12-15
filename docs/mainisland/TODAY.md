@@ -38,7 +38,8 @@ the survey wins and this file is corrected.
 Districts with cards and soundscapes, 39 to 54 landmarks, 10 vistas with floating labels, 8 glowcap waystones (fast
 travel), the Seven Bells (real bell blocks), 2 updrafts, 4 scripted skyways and glides, 40 ambient emitters, 6
 island moments (lantern festival, aurora, starfall, petal storm, harbour fog, rainbow), a wishing fountain, the living
-bay, curiosities (`origin-explore.yml`, 20 of them) and tale chests (22), signposts, 5 townsfolk (FancyNpcs, Hub
+bay, curiosities (`origin-explore.yml`, 20 of them) and tale chests (22; **dropped by Robb 2026-12-15**, not carried
+over: he wants his own idea later, not a plain chest), signposts, 5 townsfolk (FancyNpcs, Hub
 boards), softlight (invisible light blocks, recorded for undo), the edge rescue (fall below y -60 inside the
 footprint within 30 s of standing on it puts you back; **this contradicts Robb's vanilla-fall rule** and must go or
 be decided), the first-visit tour, `/origin` journal, `/summit` and `/whisperwood` camps, rewards per discovery.
@@ -105,13 +106,15 @@ longer (the seated ride has no length limit in code, only the terrain search; ch
 | Colosseum | `ColosseumArena` (pad -362.5 66 -110.5), `ColosseumGateService`, `ColosseumEscortService` | the ring |
 | Crypt | `CryptDiscoverListener`, `CryptHologramService`, Crypt mobs | under the Sinkhole |
 | Shabby Mine | `ShabbyMineGuard`, Quests `MineWay` (ore trolls) | the mine's zone |
-| Animal pens, pet habitats (30 painted zones on the island), wildlife looks | `AnimalPens`, `PetHabitatZoneService`, Aethermobs `PetSpawnZones` | painted zones |
+| Animal pens, pet habitats (30 painted zones on the island), wildlife looks | `AnimalPens` (`animal-pens.yml`, Clucksworth Barn = 8 pens), `PetHabitatZoneService` (`pet-habitats.yml`: `strict-areas` + painted disks r 30/50/80/120), Aethermobs `PetHabitat` (block guessing outside strict areas), `PetBorderlands` (nether pets in `areas.yml` zones of type `borderlands`), `PetSpawnZones` (10 blocks pet-free around Ledger, Lark, Vex ...) | painted zones; `world.natural-animals: false` on mmo-r |
 | Place plate (top right) | Items `AreaService`, `PlaceMap` (`places.yml` per server, `/place`), Hub `MainlandNames` (10 fixed circles + pad names) | names |
 | Wall map by the casino | `WorldMapService`, `tools/gen_world_map.py` (from the top-down survey table) | the map picture is checked in; redraw after the swap |
 | Building banners | `BuildingBanner*` | live placements |
 | World props, seats, spin | Core `WorldDecor` (`world/decor.json`), `WorldSeats`, `PropSpin` | props are item displays on `turtle_scute` (codes used up to **8567**; new main-island props from **8600**, check `AetherionItems/tools/gui_icons.json` first) |
 | Ambient birds, boss grounds (no animals in arenas), light pillars | Core `AmbientBirds`, `BossGrounds`, `LightPillar` | per place |
-| Tree felling with notch | Foraging / Items | the whole main world |
+| Tree felling with notch | Foraging `ForagingListener` | the whole main world: a log with any leaves touching it is a tree (fellable once chopping is unlocked, regrows from a snapshot); logs without leaves are build logs and cannot be broken |
+| Talk UI (dialog field, replies, quest card around the NPC) | Quests `talk/TalkUx`, `TalkChrome` | needs open air around every NPC (HANDOFF section 2b) |
+| Test bosses (not part of the game) | AetherionGnomon (`/gnomon setarena`), SamuraiBoss | jars on mmo-r; an arena in the main world would be in their live config (the survey brings it) |
 | Minimap sheets | `gen_minimap.py`, `minimaps.json` | only the isles have sheets; **the main island has none** |
 | Journal Atlas | Origin book among the Atlas books | texts name the old places |
 
@@ -137,5 +140,6 @@ run it on the survey with the main box to get the live list.
 6. The dungeon gate (Rook), the market and traders, the casino, the bank and economy NPCs, Larder, the wall map.
 7. One pad per isle on the rim (Mining, Farming, Fishing, Forage), each arc clear, each pad named.
 8. Camps (fast travel) for the places that matter, places named on the plate, a minimap sheet, an Atlas book.
+   Wild pets in painted habitats across the island (the kinds the island offers today), animal pens in Clucksworth.
 9. Fall damage vanilla; no fall rescue; no villagers; no vanilla particles; no chat or titles for game text.
 10. Nothing of the old map left anywhere (Robb: no old trash; removed things go from code and server alike).

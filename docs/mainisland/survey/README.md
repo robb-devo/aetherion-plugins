@@ -28,7 +28,7 @@ decrypt round trip byte-identical. Not rehearsed: the real ssh call and the push
 
 > Read-only survey for the main island. Opens NO window, starts NO game, changes nothing on any server. Run in Git
 > Bash, ONE ssh call in total (inside pull.sh).
-> 1. `cd C:/Users/Robbi/IdeaProjects/_deploy/aetherion-plugins && git fetch origin main && git checkout main && git pull --ff-only`
+> 1. `cd ~/IdeaProjects/_deploy/aetherion-plugins && git fetch origin main && git checkout main && git pull --ff-only`
 > 2. Look up in `aetherion-ops/docs` (OPUS_SESSION_BIBLE.md / LIVE_STATE) the server folder of mmo-r and of mmo-d
 >    and the ssh alias. Do not print them in the chat.
 > 3. `bash docs/mainisland/survey/pull.sh <mmo-r folder> <mmo-d folder>` (set `LV_SSH=<alias>` if it is not
@@ -41,7 +41,10 @@ decrypt round trip byte-identical. Not rehearsed: the real ssh call and the push
 | Question | How |
 |---|---|
 | Exact live capital spawn, harbour spawn, every camp | in the bundle: Hub `config.yml` `spawns.*.location` |
-| Live pads and arcs | Hub `config.yml` `island-pads`; the arcs the server picked are only in its boot log (`pad <id>: arc N`) |
+| Live pads and arcs | Hub `config.yml` `island-pads`; the arcs the server picked at its last start: `info.txt` (from its boot log, `pad <id>: arc N`) |
+| Which pet habitats the island offers today, strict areas, nether-pet zones | `AetherionItems/pet-habitats.yml`, `AetherionItems/areas.yml` (type `borderlands`), `AetherionItems/animal-pens.yml` |
+| What players may break or use on the main island (world protection) | `info.txt` lists the plugin jars; a `WorldGuard` folder in the bundle if it is installed |
+| Test boss arenas in the main world | `AetherionGnomon/config.yml` `arena`, `SamuraiBoss` config |
 | Where every NPC stands now | `AetherionQuests/npcs.yml`, `island-cast.yml`, `FancyNpcs/data/npcs.yml`, Hub `origin-cast.yml` |
 | Every live YAML line that names a spot on the main island | `python AetherionMining/tools/isle/survey.py`'s `yaml_hits` over the bundle's `plugins/` with the main box |
 | What else stands in the box (test arenas, old builds below the island, floating crumbs) | read the regions as pieces like `deploy/farmisle/farm/survey.py` (branch `claude/farmisle-deploy`) does |
