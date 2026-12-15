@@ -249,6 +249,15 @@ public final class BorderlandsGround implements Listener {
         return ground.code(at.getBlockX(), at.getBlockZ()) >= 2;
     }
 
+    /** On the land: inside the wall or on the wall and the hills that close it. */
+    public static boolean onLand(Location at) {
+        BorderlandsGround ground = instance;
+        if (ground == null || at == null || !active(at.getWorld())) {
+            return false;
+        }
+        return ground.code(at.getBlockX(), at.getBlockZ()) >= 1;
+    }
+
     /** Vex's yard (the clear ground around him) and Cinder's camp: clear ground on the surface. */
     public static boolean inYard(Location at) {
         if (at == null || at.getY() <= WildlifeLooks.CRYPT_CEILING_Y) {

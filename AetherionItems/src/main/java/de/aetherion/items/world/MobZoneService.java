@@ -4,6 +4,7 @@ import de.aetherion.items.core.ItemKeys;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -92,6 +93,13 @@ public class MobZoneService implements Runnable {
     private static final double VEX_TABOO_RADIUS_SQ = VEX_TABOO_RADIUS * VEX_TABOO_RADIUS;
     /** Edge grace: keep hostiles while a player is still on the Borderlands rim. */
     private static final double BORDERLANDS_PRESENCE_GRACE = 12.0;
+    /**
+     * A monster this close to a player (or hunting one) is in sight: the tidy rules (caps, height, dark spots, the
+     * gate band, the disk's edge) leave it alone and only take monsters nobody sees. Robb 2026-12-15: "warum
+     * despawnen einfach manchmal monster vor mir großflächig in den borderlands". Bodies are seen to 48 blocks.
+     */
+    private static final double IN_SIGHT = 64.0;
+    private static final double IN_SIGHT_SQ = IN_SIGHT * IN_SIGHT;
 
     private static final Map<EntityType, Integer> MIX = new EnumMap<>(EntityType.class);
     private static final Map<EntityType, Integer> BORDERLANDS_MIX = new EnumMap<>(EntityType.class);
@@ -111,7 +119,8 @@ public class MobZoneService implements Runnable {
         BORDERLANDS_MIX.put(EntityType.STRAY, 5);
         BORDERLANDS_MIX.put(EntityType.SKELETON, 4);
         BORDERLANDS_MIX.put(EntityType.ZOMBIE, 3);
-        BORDERLANDS_MIX.put(EntityType.SPIDER, 3);
+        // Robb 2026-12-15: "kaum spinnen/krabben. mehr." (was 3; the Wall Crawler is the spider's body)
+        BORDERLANDS_MIX.put(EntityType.SPIDER, 7);
         BORDERLANDS_MIX.put(EntityType.CREEPER, 2);
         BORDERLANDS_MIX.put(EntityType.WITCH, 2);
         BORDERLANDS_MIX.put(EntityType.PILLAGER, 2);
@@ -749,6 +758,32 @@ public class MobZoneService implements Runnable {
             if (distSq <= reachSq) {
                 return true;
             }
+            // Standing on the Borderlands land counts too, wherever the disk's rim lies: the whole zone was wiped
+            // when a player stepped over the rim while the land went on.
+            if (isBorderlands(zone) && BorderlandsGround.onLand(at) && BorderlandsGround.landHere(this)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** See {@link #IN_SIGHT}: a player sees it, or it hunts one. */
+    private static boolean inSight(LivingEntity living) {
+        if (living instanceof Mob mob && mob.getTarget() instanceof Player) {
+            return true;
+        }
+        Location at = living.getLocation();
+        World world = at.getWorld();
+        if (world == null) {
+            return false;
+        }
+        for (Player player : world.getPlayers()) {
+            if (player.getGameMode() == GameMode.SPECTATOR) {
+                continue;
+            }
+            if (player.getLocation().distanceSquared(at) <= IN_SIGHT_SQ) {
+                return true;
+            }
         }
         return false;
     }
@@ -1235,6 +1270,9 @@ public class MobZoneService implements Runnable {
                 }
                 continue;
             }
+            if (borderlands && inSight(living)) {
+                continue;     // past the disk's rim but in a fight: the wall rule and the leash still hold it
+            }
             Location spot = findSpot(zone, world, eldervale || at.getY() <= CRYPT_CEILING_Y);
             living.teleport(spot == null ? center.clone().add(0.5, 1, 0.5) : spot);
         }
@@ -1300,12 +1338,19 @@ public class MobZoneService implements Runnable {
                 b.getLocation().distanceSquared(center),
                 a.getLocation().distanceSquared(center)
         ));
-        while (band.size() > cap) {
-            LivingEntity extra = band.remove(0);
-            members.remove(extra);
-            if (!de.aetherion.core.AetherEntities.isSystemOwned(extra)) {
-                removeHostile(extra);
+        // Over the cap: only monsters nobody sees go; in sight the cap waits until they are out of sight.
+        int over = band.size() - cap;
+        for (LivingEntity extra : List.copyOf(band)) {
+            if (over <= 0) {
+                break;
             }
+            if (de.aetherion.core.AetherEntities.isSystemOwned(extra) || inSight(extra)) {
+                continue;
+            }
+            band.remove(extra);
+            members.remove(extra);
+            removeHostile(extra);
+            over--;
         }
     }
 
@@ -1331,6 +1376,9 @@ public class MobZoneService implements Runnable {
             }
             byte tier = WildlifeLooks.tierOf(living);
             if (tier != WildlifeLooks.TIER_NORMAL) {
+                if (inSight(living)) {
+                    continue;     // it followed a player in: it goes once nobody sees it
+                }
                 members.remove(living);
                 if (!de.aetherion.core.AetherEntities.isSystemOwned(living)) {
                     if (!WildlifeLooks.ejectFromVexRadius(living, WildlifeLooks.VEX_BAND_RADIUS)) {
@@ -1341,7 +1389,11 @@ public class MobZoneService implements Runnable {
             }
             ringT1.add(living);
         }
-        while (ringT1.size() > VEX_BAND_CAP) {
+        // the ones in sight stay where they are; only unseen extras are pushed out
+        int over = ringT1.size() - VEX_BAND_CAP;
+        ringT1.removeIf(MobZoneService::inSight);
+        while (over > 0 && !ringT1.isEmpty()) {
+            over--;
             LivingEntity extra = ringT1.remove(ringT1.size() - 1);
             members.remove(extra);
             if (!de.aetherion.core.AetherEntities.isSystemOwned(extra)) {
@@ -1404,7 +1456,8 @@ public class MobZoneService implements Runnable {
     private void unclumpDarkSurface(List<LivingEntity> members, AnimalZone zone, World world) {
         int moved = 0;
         for (LivingEntity living : List.copyOf(members)) {
-            if (moved >= 8 || !living.isValid() || de.aetherion.core.AetherEntities.isSystemOwned(living)) {
+            if (moved >= 8 || !living.isValid() || de.aetherion.core.AetherEntities.isSystemOwned(living)
+                    || inSight(living)) {
                 continue;
             }
             Location at = living.getLocation();
@@ -1429,8 +1482,8 @@ public class MobZoneService implements Runnable {
     /** Despawn surface hostiles parked above the Borderlands height cap. */
     private void cullAboveSurfaceMax(List<LivingEntity> members) {
         for (LivingEntity living : List.copyOf(members)) {
-            if (!living.isValid() || de.aetherion.core.AetherEntities.isSystemOwned(living)) {
-                continue;
+            if (!living.isValid() || de.aetherion.core.AetherEntities.isSystemOwned(living) || inSight(living)) {
+                continue;     // a spider up a rock next to a player is part of the fight, not a parked mob
             }
             double y = living.getLocation().getY();
             if (y > SURFACE_MAX_Y) {
@@ -1682,9 +1735,11 @@ public class MobZoneService implements Runnable {
                 outer.add(living);
             }
         }
+        // Bleed the gate down to the soft cap with the monsters nobody sees; one in sight is never moved away.
+        int over = atGate.size() - VEX_BAND_CAP;
+        atGate.removeIf(MobZoneService::inSight);
         int moved = 0;
-        // Always bleed the gate down to the soft cap.
-        while (atGate.size() > VEX_BAND_CAP && moved < 24) {
+        while (over > 0 && !atGate.isEmpty() && moved < 48) {
             LivingEntity living = atGate.remove(atGate.size() - 1);
             Location spot = findOuterSurfaceSpot(zone, world);
             if (spot == null) {
@@ -1694,22 +1749,7 @@ public class MobZoneService implements Runnable {
             if (living instanceof Mob mob) {
                 mob.setTarget(null);
             }
-            members.remove(living);
-            members.add(living);
-            outer.add(living);
-            moved++;
-        }
-        // Keep bleeding the gate — never let more than the soft cap camp the entrance.
-        while (atGate.size() > VEX_BAND_CAP && moved < 48) {
-            LivingEntity living = atGate.remove(atGate.size() - 1);
-            Location spot = findOuterSurfaceSpot(zone, world);
-            if (spot == null) {
-                break;
-            }
-            living.teleport(spot);
-            if (living instanceof Mob mob) {
-                mob.setTarget(null);
-            }
+            over--;
             moved++;
         }
     }
