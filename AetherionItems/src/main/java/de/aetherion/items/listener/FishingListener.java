@@ -243,7 +243,7 @@ public final class FishingListener implements Listener {
         if (ThreadLocalRandom.current().nextDouble() < FishingLootPool.boosterChance(BOOSTER_CHANCE, catchStat)) {
             ItemStack booster = plugin.getCustomItem() == null ? null : plugin.getCustomItem().createRandomBooster();
             if (booster != null) {
-                de.aetherion.items.storage.BoosterDelivery.giveReward(player, booster);
+                de.aetherion.items.util.InventoryDrops.give(player, booster);
                 player.sendMessage("§6A booster bit. The ocean has a sense of humor.");
                 player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, 0.5f, 1.4f);
             }

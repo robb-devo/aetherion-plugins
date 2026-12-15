@@ -175,7 +175,7 @@ public final class ChromePage {
     }
 
     /**
-     * Opens a page that holds the player's own things (a sack, a loot chest): a pocket under every slot and nothing
+     * Opens a page that holds the player's own things (a loot chest): a pocket under every slot and nothing
      * in it touched: no filler is hidden, no arrow gets a button's icon. With the journal off it gets the kit page.
      */
     public static InventoryView openStore(Player player, Inventory inventory, Theme theme, String label) {

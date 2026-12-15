@@ -62,26 +62,25 @@ public final class InventoryDrops {
 
         Material type = stack.getType();
         int amount = Math.max(1, stack.getAmount());
-        // Skill sacks (inventory or Aetherion Storage) take matching drops first.
-        int absorbed = de.aetherion.items.storage.SkillSackMenu.tryAbsorb(player, stack);
-        if (absorbed > 0) {
-            de.aetherion.items.storage.SkillSackMenu.noteAbsorbed(player, stack, absorbed);
-            if (absorbed >= amount) {
-                return;
-            }
-            stack = stack.clone();
-            amount -= absorbed;
-            stack.setAmount(amount);
-        }
-        var leftover = player.getInventory().addItem(stack);
-        int kept = amount;
-        for (ItemStack left : leftover.values()) {
-            if (left != null && !left.getType().isAir()) {
-                kept -= left.getAmount();
-                dropOwned(player, left, at);
+        // The Stash first where its switch says so (Journal › Character › Stash), then the bag, then the Stash again
+        // with what the bag could not take; only what is left after that falls at the block.
+        de.aetherion.items.stash.StashService stash = plugin == null ? null : plugin.stash();
+        ItemStack rest = stash == null ? stack : stash.first(player, stack);
+        int dropped = 0;
+        if (rest != null && !rest.getType().isAir() && rest.getAmount() > 0) {
+            for (ItemStack left : player.getInventory().addItem(rest).values()) {
+                if (left == null || left.getType().isAir()) {
+                    continue;
+                }
+                ItemStack after = stash == null ? left : stash.afterBag(player, left);
+                if (after != null && !after.getType().isAir() && after.getAmount() > 0) {
+                    dropped += after.getAmount();
+                    dropOwned(player, after, at);
+                }
             }
         }
-        if (kept < amount) {
+        int kept = amount - dropped;
+        if (dropped > 0) {
             FullBagNote.full(player);
         }
         if (kept > 0) {

@@ -2,6 +2,7 @@ package de.aetherion.quests.util;
 
 
 import de.aetherion.core.AetherKeys;
+import de.aetherion.core.api.Stash;
 
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -10,6 +11,10 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 
+/**
+ * What a player has for a quest or an NPC: the bag, then the Stash (Robb 2026-12-15: quest hand-ins draw from the
+ * Stash too). Counting adds both; taking empties the bag first and takes the rest out of the Stash.
+ */
 public final class PlayerItems {
 
 
@@ -46,7 +51,7 @@ public final class PlayerItems {
             }
         }
 
-        return amount;
+        return amount + Stash.count(player, material);
 
     }
 
@@ -94,6 +99,10 @@ public final class PlayerItems {
 
         }
 
+        if (remaining > 0) {
+            Stash.take(player, material, remaining);
+        }
+
     }
 
 
@@ -104,7 +113,7 @@ public final class PlayerItems {
                 amount += item.getAmount();
             }
         }
-        return amount;
+        return amount + Stash.count(player, itemId);
     }
 
 
@@ -124,6 +133,9 @@ public final class PlayerItems {
                 item.setAmount(left);
             }
             remaining -= take;
+        }
+        if (remaining > 0) {
+            Stash.take(player, itemId, remaining);
         }
     }
 

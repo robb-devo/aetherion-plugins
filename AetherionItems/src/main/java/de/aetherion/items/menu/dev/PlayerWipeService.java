@@ -175,7 +175,7 @@ public final class PlayerWipeService {
             cleared.add("colosseum");
         }
 
-        // 5) Storage pages, armor pads (loadouts), overflow stash
+        // 5) Storage pages, armor pads (loadouts), the Stash (shelves, switches, what waited)
         if (plugin.getStorageInventory() != null && wasOnline) {
             plugin.getStorageInventory().clearStorage(online);
             cleared.add("storage");
@@ -184,8 +184,8 @@ public final class PlayerWipeService {
             new LoadoutManager(plugin).wipePlayer(targetId);
             cleared.add("loadouts");
         }
-        if (plugin.overflowStash() != null) {
-            plugin.overflowStash().wipe(targetId);
+        if (plugin.stash() != null) {
+            plugin.stash().wipe(targetId);
             cleared.add("stash");
         }
 

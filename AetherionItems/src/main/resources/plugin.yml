@@ -24,9 +24,9 @@ softdepend:
 commands:
 
   stash:
-    description: Takes out what did not fit into your bag
+    description: Opens your Stash (Journal › Character › Stash); /stash all takes what waits for a full bag
     usage: /stash [all]
-    aliases: [ablage]
+    aliases: [vorrat, ablage]
 
   place:
     description: Draw the place names shown top right (staff)

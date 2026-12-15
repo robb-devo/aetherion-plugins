@@ -398,12 +398,7 @@ public final class MerchantChestService {
         if (!player.isOnline()) {
             return;
         }
-        try {
-            de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, reward.clone());
-        } catch (NoClassDefFoundError | ExceptionInInitializerError ignored) {
-            HashMap<Integer, ItemStack> leftover = player.getInventory().addItem(reward.clone());
-            de.aetherion.core.api.Stash.overflow(player, leftover.values());
-        }
+        de.aetherion.core.api.Stash.give(player, reward.clone());
         if (isT1BossItem(reward)) {
             player.sendMessage("§5✦ The sample hiccups. Something that does not belong there.");
             player.sendMessage("§6" + nameOf(reward));

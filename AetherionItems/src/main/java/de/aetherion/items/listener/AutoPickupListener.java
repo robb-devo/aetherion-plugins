@@ -138,33 +138,32 @@ public final class AutoPickupListener implements Listener {
         BUSY.set(true);
         try {
             int before = stack.getAmount();
-            int absorbed = de.aetherion.items.storage.SkillSackMenu.tryAbsorb(player, stack);
-            if (absorbed > 0) {
-                de.aetherion.items.storage.SkillSackMenu.noteAbsorbed(player, stack, absorbed);
-                if (absorbed >= before) {
-                    item.remove();
-                    return true;
+            org.bukkit.Material type = stack.getType();
+            ItemStack seen = stack.clone();
+            // The Stash first where its switch says so, then the bag, then the Stash with what the bag could not take.
+            de.aetherion.items.stash.StashService stash = plugin.stash();
+            ItemStack rest = stash == null ? stack : stash.first(player, stack);
+            ItemStack left = null;
+            if (rest != null && rest.getAmount() > 0) {
+                var leftover = player.getInventory().addItem(rest);
+                if (!leftover.isEmpty()) {
+                    ItemStack bagLeft = leftover.values().iterator().next();
+                    left = stash == null ? bagLeft : stash.afterBag(player, bagLeft);
                 }
-                stack = stack.clone();
-                before -= absorbed;
-                stack.setAmount(before);
             }
-            var leftover = player.getInventory().addItem(stack);
-            if (leftover.isEmpty()) {
-                item.remove();
-                de.aetherion.items.util.QuestProgressHook.noteCollected(player, stack.getType(), before);
+            int kept = before - (left == null ? 0 : left.getAmount());
+            if (kept > 0) {
+                de.aetherion.items.util.QuestProgressHook.noteCollected(player, type, kept);
                 AetherionItems items = AetherionItems.getInstance();
                 if (items != null && items.recipeUnlocks() != null) {
-                    items.recipeUnlocks().noteObtained(player, stack);
+                    items.recipeUnlocks().noteObtained(player, seen);
                 }
+            }
+            if (left == null || left.getAmount() <= 0) {
+                item.remove();
                 return true;
             }
-            ItemStack left = leftover.values().iterator().next();
             de.aetherion.items.util.FullBagNote.full(player);
-            int kept = Math.max(0, before - left.getAmount());
-            if (kept > 0) {
-                de.aetherion.items.util.QuestProgressHook.noteCollected(player, stack.getType(), kept);
-            }
             item.setItemStack(left);
             item.setPickupDelay(60);
             item.setThrower(player.getUniqueId());

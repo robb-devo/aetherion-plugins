@@ -14,9 +14,6 @@ import de.aetherion.items.lore.StoryLore;
 import de.aetherion.items.menu.dev.DevMenu.Page;
 import de.aetherion.items.shop.AetherBloodVial;
 import de.aetherion.items.storage.AetherionStorage;
-import de.aetherion.items.storage.SackItems;
-import de.aetherion.items.storage.SackType;
-import de.aetherion.items.storage.SkillSack;
 import de.aetherion.items.world.BorderlandsRiteService;
 
 import org.bukkit.Material;
@@ -206,16 +203,8 @@ final class DevShelves {
         pad(out);
         // what a player carries besides tools
         out.add(DevItems.tag(storage.createStorage(), "item:storage"));
-        out.add(DevItems.tag(SackItems.create(SackType.RESOURCE), "item:resource_sack"));
-        out.add(DevItems.tag(SackItems.create(SackType.BOOSTER), "item:booster_sack"));
         add(out, ci.createRecipeBook());
         out.add(DevItems.tag(AetherBloodVial.create(), "item:" + AetherBloodVial.ID));
-        pad(out);
-        for (SkillSack.Skill skill : SkillSack.Skill.values()) {
-            for (SkillSack.Tier tier : SkillSack.Tier.values()) {
-                out.add(DevItems.tag(SkillSack.create(skill, tier), "item:" + SkillSack.itemId(skill, tier)));
-            }
-        }
     }
 
     private void resources(List<ItemStack> out) {
@@ -517,10 +506,10 @@ final class DevShelves {
                     items.add(ci.createAetherionSummons());
                     return items;
                 }));
-        list.add(new Kit("qol", Material.ENDER_CHEST, "§eStorage and Sacks",
-                "Storage, recipe book, both sacks, blood vial, dragon vial.",
-                () -> List.of(storage.createStorage(), ci.createRecipeBook(), SackItems.create(SackType.RESOURCE),
-                        SackItems.create(SackType.BOOSTER), AetherBloodVial.create(), ci.createDragonAscensionVial())));
+        list.add(new Kit("qol", Material.ENDER_CHEST, "§eStorage and Vials",
+                "Storage, recipe book, blood vial, dragon vial.",
+                () -> List.of(storage.createStorage(), ci.createRecipeBook(), AetherBloodVial.create(),
+                        ci.createDragonAscensionVial())));
         return list;
     }
 
@@ -547,12 +536,6 @@ final class DevShelves {
             case "storage" -> {
                 return storage.createStorage();
             }
-            case "resource_sack" -> {
-                return SackItems.create(SackType.RESOURCE);
-            }
-            case "booster_sack" -> {
-                return SackItems.create(SackType.BOOSTER);
-            }
             case "beginner_pickaxe" -> {
                 return ci.create();
             }
@@ -562,10 +545,7 @@ final class DevShelves {
         if (AetherBloodVial.ID.equals(id)) {
             return AetherBloodVial.create();
         }
-        ItemStack found = SkillSack.fromId(id);
-        if (found == null) {
-            found = StoryLore.create(id);
-        }
+        ItemStack found = StoryLore.create(id);
         if (found == null) {
             found = ci.createById(id);
         }

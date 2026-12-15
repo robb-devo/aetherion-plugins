@@ -140,7 +140,7 @@ final class Wire {
             case "turn_forward", "fold_to_workshop" -> spread(Chapter.WORKSHOP, "Workshop", -1,
                     new String[] {"Crafting", "Recipes", "!Anvil"}, new String[] {"Shop", "Bazaar", "~Auction House"});
             case "turn_backward", "same_page_again" -> spread(Chapter.CHARACTER, "Character", -1,
-                    new String[] {"Stats", "Skills", "Pets"}, new String[] {"Storage", "Loadouts"});
+                    new String[] {"Stats", "Skills", "Pets"}, new String[] {"Storage", "Stash", "Loadouts"});
             case "unfold_shop", "fold_to_shop" -> ManagerChrome.title(ManagerChrome.Page.SHOP, List.of(
                     new BookPage.Caption(4, "1,250", BookPage.State.OPEN),
                     new BookPage.Caption(19, "Boosts", BookPage.State.OPEN),

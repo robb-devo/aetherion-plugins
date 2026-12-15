@@ -28,6 +28,17 @@ class JournalDeTest {
     }
 
     @Test
+    void stashCrumbs() {
+        assertEquals("Vorrat", JournalDe.crumb("Stash"));
+        assertEquals("Bergbau", JournalDe.crumb("Mining"));
+        assertEquals("Kampf", JournalDe.crumb("Combat"));
+        assertEquals("Wartet", JournalDe.crumb("Waiting"));
+        assertEquals("Charakter › Vorrat", JournalDe.t("Character › Stash"));
+        // the crumbs alone: running text keeps its skill names
+        assertEquals("Mining-Insel", JournalDe.t("Mining-Insel"));
+    }
+
+    @Test
     void leavesOtherWordsAlone() {
         assertEquals("Ring of Fire", JournalDe.t("Ring of Fire"));
         assertEquals("Pathwarden", JournalDe.t("Pathwarden"));

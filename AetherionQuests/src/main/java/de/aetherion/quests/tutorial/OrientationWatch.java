@@ -75,6 +75,10 @@ public final class OrientationWatch implements Listener {
                 // the Mining strand's loadout step (after the armour): the page was opened
                 de.aetherion.quests.listener.Strands.loadoutsOpened(player);
             }
+            if (event.getInventory().getHolder(false) instanceof de.aetherion.items.stash.StashHolder) {
+                // the Stash step on every road (after the Quartermaster): the page was opened
+                de.aetherion.quests.listener.Strands.stashOpened(player);
+            }
         } catch (NoClassDefFoundError ignored) {
         }
     }

@@ -88,7 +88,7 @@ public final class PendingRewards {
         }
     }
 
-    /** Hands an item to a player the way the rest of Aetherion does (booster storage first). */
+    /** Hands an item to a player the way the rest of Aetherion does (bag, then the Stash). */
     public static final class Delivery {
         private Delivery() {
         }
@@ -98,8 +98,8 @@ public final class PendingRewards {
                 return;
             }
             try {
-                Class<?> delivery = Class.forName("de.aetherion.items.storage.BoosterDelivery");
-                delivery.getMethod("giveReward", Player.class, ItemStack.class).invoke(null, p, item.clone());
+                Class<?> delivery = Class.forName("de.aetherion.items.util.InventoryDrops");
+                delivery.getMethod("give", Player.class, ItemStack.class).invoke(null, p, item.clone());
                 return;
             } catch (ReflectiveOperationException | NoClassDefFoundError | RuntimeException ignored) {
                 // AetherionItems absent or older: plain inventory below

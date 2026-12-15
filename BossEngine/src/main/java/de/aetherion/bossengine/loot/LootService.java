@@ -366,8 +366,8 @@ public class LootService {
     /** Routes a reward through AetherionItems delivery when it is up, else straight into the inventory. */
     static void giveLootItem(Player player, ItemStack item) {
         try {
-            Class<?> delivery = Class.forName("de.aetherion.items.storage.BoosterDelivery");
-            delivery.getMethod("giveReward", Player.class, ItemStack.class).invoke(null, player, item);
+            Class<?> delivery = Class.forName("de.aetherion.items.util.InventoryDrops");
+            delivery.getMethod("give", Player.class, ItemStack.class).invoke(null, player, item);
         } catch (ReflectiveOperationException | LinkageError ignored) {
             HashMap<Integer, ItemStack> overflow = player.getInventory().addItem(item);
             de.aetherion.core.api.Stash.overflow(player, overflow.values());

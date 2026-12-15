@@ -142,11 +142,7 @@ public final class BoosterPick implements Listener {
 
     private static void giveAll(Player player) {
         for (ItemStack booster : all()) {
-            try {
-                de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, booster);
-            } catch (LinkageError ex) {
-                de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(booster).values());
-            }
+            de.aetherion.core.api.Stash.give(player, booster);
         }
     }
 

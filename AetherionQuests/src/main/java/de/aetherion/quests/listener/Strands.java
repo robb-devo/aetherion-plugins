@@ -91,6 +91,8 @@ public final class Strands {
     private static final String SEEN_HOE3 = "strand_seen_farm_hoe3";
     private static final String SEEN_ROD2 = "strand_seen_fish_rod2";
     private static final String SEEN_ROD3 = "strand_seen_fish_rod3";
+    /** The Stash's Journal page was opened once after the Quartermaster handed it over (2026-12-15). */
+    private static final String STASH_SEEN = "strand_stash_seen";
 
     static final String ANYWHERE = QuestHint.SPOT_PREFIX + "anywhere";
     static final String RECIPES = QuestHint.SPOT_PREFIX + "recipe_book";
@@ -123,7 +125,7 @@ public final class Strands {
      * Arrows each strand may take over (the pad pins, ...). Mining keeps the Borderlands pins in its set although
      * combat is no part of its road any more: a pin left from a visit to Vex never outlasts the way down.
      */
-    private static final Set<String> COMMON = Set.of("ledger", RECIPES, ANYWHERE);
+    private static final Set<String> COMMON = Set.of("ledger", "quartermaster", RECIPES, ANYWHERE);
     private static final Set<String> OWNED_MINE = Set.of("surveyor", "foreman", ORE, TROLL, MINE_PAD, "vex", "ash_scout",
             "rite_keeper", FIELD, ALTAR, OTTO, CHAIN_SHAFT, "ore_ledger", "booster_tutor", "craftsman",
             BELL_S2, BELL_S3, BELL_S4);
@@ -414,6 +416,10 @@ public final class Strands {
         if (pick == Pick.NONE || silentOnIsle(player) || choosing(player)) {
             return null;
         }
+        View stash = stashStep(player, pick);
+        if (stash != null) {
+            return stash;
+        }
         Inv inv = Inv.of(player);
         return switch (pick) {
             case MINE -> mine(player, quests, inv);
@@ -423,6 +429,53 @@ public final class Strands {
             case COMBAT -> FightRoad.view(player, quests, inv);
             case NONE -> null;
         };
+    }
+
+    // ------------------------------------------------------------------ the Stash, on every road
+
+    /**
+     * The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
+     * aber auch auf MMOR"): right after Ledger's stamp and the pick, whatever the road, the arrow goes to the
+     * Quartermaster behind the small market. He hands the Stash over ({@link StashDesk}), its Journal page is opened
+     * once (like the Loadouts), and the road goes on where it stood. Down in the Lullveins the step stays in the
+     * Journal without an arrow, like the Mining steps there.
+     */
+    private static View stashStep(Player player, Pick pick) {
+        if (flag(player, STASH_SEEN)) {
+            return null;
+        }
+        if (!StashDesk.unlocked(player)) {
+            boolean down = inLullveins(player);
+            return new View(pick, "STASH", down ? null : "quartermaster",
+                    LangPack.ui(player, "strand.label.stash", "Talk to the Quartermaster · your Stash"),
+                    LangPack.ui(player, "strand.status.stash",
+                            "Next: the Quartermaster behind the small market in the capital. He keeps a Stash for you: a shelf for every resource, growing with your skills."),
+                    LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster behind the small market"),
+                    down ? null : LangPack.ui(player, "strand.place.capital", "the capital"), null, null);
+        }
+        return new View(pick, "STASH_OPEN", ANYWHERE,
+                LangPack.ui(player, "strand.label.stash_open", "Open your Stash · Journal › Character › Stash"),
+                LangPack.ui(player, "strand.status.stash_open",
+                        "Next: your Stash in the Journal (Character › Stash). Every skill has its shelves there, and a switch per skill sends what you pick up to the bag or to the Stash first."),
+                LangPack.say(player, "strand.goal.stash", "your Stash in the Journal"), null, "STASH", null);
+    }
+
+    /** The Quartermaster handed the Stash over: the arrow moves on at once. */
+    static void stashGiven(Player player) {
+        if (player != null) {
+            CACHE.remove(player.getUniqueId());
+            QuestHint.clearPending(player);
+        }
+    }
+
+    /** The Stash page was opened: the strand's Stash step is done (once the Quartermaster has handed it over). */
+    public static void stashOpened(Player player) {
+        if (player == null || flag(player, STASH_SEEN) || !StashDesk.unlocked(player)) {
+            return;
+        }
+        mark(player, STASH_SEEN);
+        CACHE.remove(player.getUniqueId());
+        QuestHint.clearPending(player);
     }
 
     // ------------------------------------------------------------------ strand 1: ★ Mining
@@ -2242,7 +2295,79 @@ public final class Strands {
                 }
             }
             inv.armourPieces = (inv.helmet ? 1 : 0) + (inv.chest ? 1 : 0) + (inv.legs ? 1 : 0) + (inv.boots ? 1 : 0);
+            stash(player, inv);
             return inv;
+        }
+
+        /**
+         * The Stash counts like the bag (Robb 2026-12-15: the red thread's counters see it): its resources as if they
+         * were carried, plain ones by material, Aetherion ones by id.
+         */
+        private static void stash(Player player, Inv inv) {
+            Map<String, Integer> shelves;
+            try {
+                AetherionItems plugin = AetherionItems.getInstance();
+                de.aetherion.items.stash.StashService service = plugin == null ? null : plugin.stash();
+                if (service == null) {
+                    return;
+                }
+                shelves = service.contents(player);
+            } catch (LinkageError | RuntimeException ignored) {
+                return;
+            }
+            for (Map.Entry<String, Integer> shelf : shelves.entrySet()) {
+                String key = shelf.getKey();
+                int n = shelf.getValue() == null ? 0 : shelf.getValue();
+                if (n <= 0) {
+                    continue;
+                }
+                switch (key) {
+                    case "iron_ingot" -> {
+                        inv.iron += n;
+                        inv.ironPlain += n;
+                    }
+                    case "iron_block" -> inv.iron += 9 * n;
+                    case "bone" -> inv.bones += n;
+                    case "rotten_flesh" -> inv.flesh += n;
+                    case "coal" -> inv.coal += n;
+                    case "coal_block" -> {
+                        inv.coal += 9 * n;
+                        inv.coalBlocks += n;
+                    }
+                    case "copper_ingot" -> inv.copper += n;
+                    case "copper_block" -> inv.copper += 9 * n;
+                    case "wheat" -> inv.wheat += n;
+                    case "carrot" -> inv.carrots += n;
+                    case "oak_log" -> inv.oak += n;
+                    case "salmon" -> inv.salmon += n;
+                    case "cod" -> inv.cod += n;
+                    case "borderland_silk" -> inv.silk += n;
+                    case "raider_barb" -> inv.barb += n;
+                    default -> {
+                        if (key.equals(CompressedResource.BONE.compressedId())) {
+                            inv.compBone += n;
+                        } else if (key.equals(CompressedResource.ROTTEN_FLESH.compressedId())) {
+                            inv.compFlesh += n;
+                        } else if (key.equals(CompressedResource.WHEAT.compressedId())) {
+                            inv.compWheat += n;
+                        } else if (key.equals(CompressedResource.POTATO.compressedId())) {
+                            inv.compPotato += n;
+                        } else if (key.equals(CompressedResource.COD.compressedId())) {
+                            inv.compCod += n;
+                        } else if (key.equals(CompressedResource.SALMON.compressedId())) {
+                            inv.compSalmon += n;
+                        } else if (key.equals(CompressedResource.PUFFERFISH.compressedId())) {
+                            inv.compPuffer += n;
+                        } else if (key.equals(CompressedResource.RAW_COPPER.compressedId())) {
+                            inv.compCopper += n;
+                        } else if (key.equals(CompressedResource.RAW_IRON.compressedId())) {
+                            inv.compIron += n;
+                        } else if (key.equals(CompressedResource.COAL.compressedId())) {
+                            inv.compCoal += n;
+                        }
+                    }
+                }
+            }
         }
     }
 }

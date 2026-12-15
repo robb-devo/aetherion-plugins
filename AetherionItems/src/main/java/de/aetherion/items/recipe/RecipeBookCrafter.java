@@ -7,11 +7,14 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * One-click crafting from the recipe book when the player has all ingredients.
+ * One-click crafting from the recipe book when the player has all ingredients, in the bag or in the Stash (Robb
+ * 2026-12-15: "Das Recipe-Buch soll auch darüber funktionieren, quasi über den Stash"): the bag goes first, the Stash
+ * covers the rest.
  */
 public final class RecipeBookCrafter {
 
@@ -43,9 +46,19 @@ public final class RecipeBookCrafter {
         }
 
         ItemStack[] snapshot = cloneStorage(player.getInventory());
+        Map<String, Integer> stashLeft = new HashMap<>();
         for (ItemStack required : flattenRequirements(recipe)) {
             int need = Math.max(1, required.getAmount());
             int taken = takeFromSnapshot(snapshot, required, need, itemManager);
+            if (taken < need) {
+                String key = stashKey(required, itemManager);
+                if (key != null) {
+                    int left = stashLeft.computeIfAbsent(key, k -> de.aetherion.core.api.Stash.count(player, k));
+                    int more = Math.min(left, need - taken);
+                    stashLeft.put(key, left - more);
+                    taken += more;
+                }
+            }
             if (taken < need) {
                 missing.add(displayName(required) + " §8x" + (need - taken));
             }
@@ -102,18 +115,13 @@ public final class RecipeBookCrafter {
                 previousTaken = true;
                 need--;
             }
-            if (need > 0 && !removeFromStorage(inventory, required, need, itemManager)) {
+            if (need > 0 && !removeWithStash(player, inventory, required, need, itemManager)) {
                 return null;
             }
         }
 
         ItemStack result = recipe.getResult();
         result.setAmount(1);
-        // Skill sack upgrade keeps the same sack id so stored counts carry over (same as the grid).
-        ItemStack sack = UpgradePredecessor.keepSackId(result, previousItem);
-        if (sack != null) {
-            return sack;
-        }
         // Stacked recipes (ladder mats x N) carry boosters too when a previous piece is part of them.
         return itemManager.applyUpgradeProgress(result, previousItem, previousTemplate);
     }
@@ -159,6 +167,45 @@ public final class RecipeBookCrafter {
             clone[i] = stack == null || stack.getType().isAir() ? null : stack.clone();
         }
         return clone;
+    }
+
+    /** Takes {@code amount} of an ingredient: what the bag holds first, the rest out of the Stash. */
+    private static boolean removeWithStash(
+            Player player,
+            PlayerInventory inventory,
+            ItemStack required,
+            int amount,
+            ItemManager itemManager
+    ) {
+        int inBag = 0;
+        for (ItemStack stack : inventory.getStorageContents()) {
+            if (matches(stack, required, itemManager)) {
+                inBag += stack.getAmount();
+            }
+        }
+        int fromBag = Math.min(inBag, amount);
+        if (fromBag > 0 && !removeFromStorage(inventory, required, fromBag, itemManager)) {
+            return false;
+        }
+        int rest = amount - fromBag;
+        if (rest <= 0) {
+            return true;
+        }
+        String key = stashKey(required, itemManager);
+        return key != null && de.aetherion.core.api.Stash.take(player, key, rest) >= rest;
+    }
+
+    /** The Stash's key of an ingredient (its shelf), or null when the Stash has no shelf for it. */
+    private static String stashKey(ItemStack required, ItemManager itemManager) {
+        de.aetherion.items.AetherionItems plugin = de.aetherion.items.AetherionItems.getInstance();
+        de.aetherion.items.stash.StashService stash = plugin == null ? null : plugin.stash();
+        if (stash == null || required == null || required.getType().isAir()) {
+            return null;
+        }
+        boolean custom = itemManager.isAetherionItem(required);
+        String key = custom ? itemManager.getItemId(required) : required.getType().name();
+        de.aetherion.items.stash.StashTable.Entry entry = key == null ? null : stash.table().entry(key);
+        return entry == null || entry.custom() != custom ? null : entry.key();
     }
 
     private static boolean removeFromStorage(

@@ -34,7 +34,7 @@ import java.util.logging.Level;
 final class Sandbox implements Listener {
 
     private static final String[] SHARED_SUSPECTS = {"AetherionItems", "AetherionQuests", "AetherMobs", "AetherionHub"};
-    private static final String[] PLAYER_FOLDERS = {"storage", "loadouts", "sacks", "pets", "players", "data"};
+    private static final String[] PLAYER_FOLDERS = {"storage", "loadouts", "stash", "pets", "players", "data"};
 
     private final TutorialPlugin plugin;
     private final boolean isolated;
@@ -162,7 +162,11 @@ final class Sandbox implements Listener {
                 new de.aetherion.items.storage.LoadoutManager(items).wipePlayer(id);
                 cleared++;
                 delete(new File(items.getDataFolder(), "storage/" + id + ".yml"));
-                delete(new File(items.getDataFolder(), "sacks/" + id + ".yml"));
+                if (items.stash() != null) {
+                    // the Stash (shelves, switches, what waited for a full bag)
+                    items.stash().wipe(id);
+                    cleared++;
+                }
             }
         } catch (LinkageError | RuntimeException ex) {
             plugin.getLogger().log(Level.WARNING, "Sandbox: Items side not cleared for " + id, ex);

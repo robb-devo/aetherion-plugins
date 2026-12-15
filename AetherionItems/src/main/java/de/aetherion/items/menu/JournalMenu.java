@@ -101,7 +101,7 @@ public final class JournalMenu {
     private static String blurb(Chapter chapter) {
         return switch (chapter) {
             case TODAY -> "What to do now, what waits for you, where you stand.";
-            case CHARACTER -> "Stats, skills, pets, storage, loadouts.";
+            case CHARACTER -> "Stats, skills, pets, storage, stash, loadouts.";
             case JOURNEY -> "Your quests; the Codex, the Handbook, the guide and the talk log.";
             case ATLAS -> "Teleports, dungeons and the isles' journals.";
             case WORKSHOP -> "Crafting, recipes and the anvil; Shop, Bazaar and Auction House.";
@@ -143,6 +143,8 @@ public final class JournalMenu {
                 "Your caught pets and the Aetherlex, their encyclopedia. Equip one: they add stats, quietly."),
         STORAGE(AetherionManagerGUI.STORAGE_SLOT, "Storage", Material.ENDER_CHEST, Chapter.CHARACTER,
                 "Your personal storage. Extra pages for the pack rat."),
+        STASH(AetherionManagerGUI.STASH_SLOT, "Stash", Material.BARREL, Chapter.CHARACTER,
+                "Every resource on its own shelf, growing with your skills. A switch per skill: bag first or Stash first."),
         LOADOUTS(AetherionManagerGUI.LOADOUT_SLOT, "Loadouts", Material.ARMOR_STAND, Chapter.CHARACTER,
                 "Save and swap armour sets."),
         SHOP(AetherionManagerGUI.SHOP_SLOT, "Shop", Material.AMETHYST_SHARD, Chapter.MARKET,
@@ -686,7 +688,8 @@ public final class JournalMenu {
                 tile(read, out, 2, false, Tile.SKILLS);
                 tile(read, out, 3, false, Tile.PETS);
                 tile(read, out, 1, true, Tile.STORAGE);
-                tile(read, out, 2, true, Tile.LOADOUTS);
+                tile(read, out, 2, true, Tile.STASH);
+                tile(read, out, 3, true, Tile.LOADOUTS);
             }
             case JOURNEY -> journey(read, out);
             case ATLAS -> {

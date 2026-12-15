@@ -197,9 +197,7 @@ file to the `ui-probe.yml` test list and the `cat` line). Real item icons only s
 | Lullveins page (Atlas › Lullveins) | Lullveins | `mining/lullveins/LullJournal` | MINE, 54 | EN+DE |
 | Friends (`/friend`, Company › Friends) | Journal | Core `social/FriendsPage` | AETHER | EN+DE |
 | Player card (click a player), player trade (`/trade`) | social | Items `social/PlayerCardMenu` (AETHER 27), `social/TradeMenu` (TRADE 54) | | EN only |
-| Overflow stash (`/stash`) | full bag | Items `stash/OverflowStash` | STORAGE, 54 | EN+DE |
-| Booster sack, skill sacks | sack items | Items `storage/BoosterSackMenu`, `storage/SkillSackMenu` (STORAGE) | | EN only |
-| **Other sacks** | sack items that are not booster sacks | Items `storage/SackInventory` | **plain chest**, `type.displayName()` | EN only |
+| Stash (`/stash`, Character › Stash; overview, category pages, Waiting) | Journal, full bag | Items `stash/StashMenu` (2026-12-15; replaced `OverflowStash` and every sack menu) | leaf look, 54 (STORAGE without the Journal) | EN+DE |
 | (Done in 0b as Atlas sub-pages; the boards behind them here) Origin Journal (`/origin`, Atlas › Origin): landmarks, glowcaps, bells, vistas, skyways, townsfolk, settings, glowcap travel, townsfolk boards | Origin (hub-side) | Hub `origin/OriginMenus` (994 lines) | QUEST | EN only |
 | (Front page done in 0b) Grove Journal (`/grove`, Atlas › Grove) + boards | Foraging Isle | Foraging `isle/ForageMenus` | FORAGE | EN only |
 
@@ -259,7 +257,7 @@ Hub `prop/PropWandListener`, Foraging `isle/ForageDev`, Quests `editor/gui/*` (q
    pack-drawn scroll with the countdown; the toast; place card, caption, film frame, place banner in the same family.
    Also the custom-NPC choice chest and the Accept / Ledger pages.
 3. **The kit** (section 3): `ChromePage` to the leaf look for every menu at once, plus the kit gallery samples test.
-4. **Main-path menus** (section 4), page by page; the two plain chests (`SackInventory`) onto the kit.
+4. **Main-path menus** (section 4), page by page. (The two plain sack chests are gone with the sacks, 2026-12-15.)
 5. **Other isles, traders, dungeons, Titan** (section 5); `TitanRelics` onto the kit (it holds loot the player takes
    out: keep the inventory).
 6. **Island and guild** (section 6).
@@ -397,7 +395,7 @@ unit-tested and drawn offline where a tool exists, but not seen in a client: Rob
 
 - Kit menus: plain Close buttons hidden; Back moved to the corner with the click handed on (`ChromeBack`, MONITOR).
   Only while `journal.enabled` is on; with it off every kit menu is the old kit page.
-- `SackInventory`, `TitanRelics`, `DialogueRuntime.ChoiceScreen`: opened through the kit.
+- `TitanRelics`, `DialogueRuntime.ChoiceScreen`: opened through the kit (`SackInventory` is gone since 2026-12-15).
 - Isle books: Grove, Mine Isle, Origin and Lullveins open as Atlas sub-pages; some grids are one click deeper.
 - `HudCards`: a BIG card is the scroll where the HUD draws (`hud-cards.scroll: true` is the default even where the
   live YAML has no such key; set `false` there to get the floating card back). Public API unchanged.

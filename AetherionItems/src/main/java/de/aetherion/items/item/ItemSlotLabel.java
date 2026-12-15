@@ -86,8 +86,6 @@ public final class ItemSlotLabel {
             Map.entry("compressed_coal_ring", "Ring · Off-hand"),
             Map.entry("lapis_pendant", "Pendant · Off-hand"),
             Map.entry("emerald_crown", "Helmet"),
-            Map.entry("resource_sack", "Storage"),
-            Map.entry("booster_sack", "Storage"),
             Map.entry("quarry_core", "Quarry Part"),
             Map.entry("quarry_core_shard", "Quarry Part"),
             Map.entry("quarry_compressor", "Quarry Part"),

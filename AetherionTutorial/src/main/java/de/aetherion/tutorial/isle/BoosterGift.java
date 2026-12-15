@@ -106,11 +106,7 @@ final class BoosterGift implements Listener {
     }
 
     private static void deliver(Player player, ItemStack booster) {
-        try {
-            de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, booster);
-        } catch (LinkageError | RuntimeException ex) {
-            de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(booster).values());
-        }
+        de.aetherion.core.api.Stash.give(player, booster);
     }
 
     /** The names of the gear this player carries (or wears) that takes a booster of this kind. */

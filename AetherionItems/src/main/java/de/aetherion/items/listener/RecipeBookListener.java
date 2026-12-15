@@ -369,7 +369,8 @@ public class RecipeBookListener implements Listener {
             return null;
         }
         ItemStack shown = result.clone();
-        de.aetherion.core.api.Stash.overflow(player, player.getInventory().addItem(result).values());
+        // a resource follows its shelf's switch, like anything gathered; the bag's overflow waits in the Stash
+        de.aetherion.core.api.Stash.give(player, result);
 
         AetherionItems plugin = AetherionItems.getInstance();
         if (plugin != null && plugin.recipeUnlocks() != null) {

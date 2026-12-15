@@ -1618,7 +1618,7 @@ public class QuestManager {
         }
 
 
-        de.aetherion.items.storage.BoosterDelivery.giveQuestReward(player, item);
+        de.aetherion.core.api.Stash.give(player, item);
 
 
         if (cardRow(player, "§f+" + item.getAmount() + " " + displayName, item)) {

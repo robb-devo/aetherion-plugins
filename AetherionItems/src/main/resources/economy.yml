@@ -232,7 +232,6 @@ crafted:
   combat_leggings_3: 1069
   combat_leggings_4: 49815
   combat_leggings_5: 236662
-  combat_sack: 3956
   combat_sword: 4
   combat_sword_2: 16
   combat_sword_3: 1061
@@ -285,7 +284,6 @@ crafted:
   farming_leggings_3: 1061
   farming_leggings_4: 20983
   farming_leggings_5: 67836
-  farming_sack: 3956
   fishing_boots: 5
   fishing_boots_2: 14
   fishing_boots_3: 2619
@@ -311,7 +309,6 @@ crafted:
   fishing_rod_3: 2622
   fishing_rod_4: 42709
   fishing_rod_5: 806951
-  fishing_sack: 3956
   foraging_axe: 6
   foraging_axe_2: 13
   foraging_axe_3: 1057
@@ -337,7 +334,6 @@ crafted:
   foraging_leggings_3: 1061
   foraging_leggings_4: 21313
   foraging_leggings_5: 62641
-  foraging_sack: 3956
   frost_shard: 2094
   glowstone_booster: 24
   gold_booster: 437
@@ -379,7 +375,6 @@ crafted:
   mining_pickaxe_3: 2147
   mining_pickaxe_4: 32639
   mining_pickaxe_5: 787598
-  mining_sack: 4189
   oak_booster: 12
   obsidian_maul: 170125
   redstone_booster: 109
