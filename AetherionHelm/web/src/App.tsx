@@ -35,6 +35,7 @@ import { Cockpit, type CockpitTab } from "./pages/Cockpit";
 import { AI } from "./pages/AI";
 import { Agent } from "./pages/Agent";
 import { Local } from "./pages/Local";
+import { ClaudeTime } from "./pages/ClaudeTime";
 
 /** Detail pages name themselves here, so the top bar can show "Players › Notch". */
 export const crumb = createStore<{ page: string; label: string } | null>(null);
@@ -102,6 +103,8 @@ function Page() {
       return <Agent />;
     case "lokal":
       return <Local />;
+    case "claude":
+      return <ClaudeTime />;
     case "overview":
       return <Overview />;
     case "servers":

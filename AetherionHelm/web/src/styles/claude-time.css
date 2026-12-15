@@ -1,0 +1,91 @@
+/* Claude Time page: live line, day bars (one hue: Claude's terracotta; estimated days hatched and lighter), Discord preview */
+.claude-time {
+  --ct: #d97757;
+  --ct-soft: rgba(217, 119, 87, 0.42);
+}
+.ct-live {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.ct-live .dot { flex: none; }
+
+.ct-chart { position: relative; }
+.ct-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--text-2);
+  margin: 2px 0 14px;
+}
+.ct-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.ct-legend .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.sw.measured, .ct-bar.measured { background: var(--ct); }
+.sw.estimated, .ct-bar.estimated {
+  background: repeating-linear-gradient(135deg, var(--ct-soft) 0 3px, rgba(217, 119, 87, 0.18) 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--ct-soft);
+}
+.ct-plot { display: flex; gap: 10px; height: 220px; }
+.ct-y { position: relative; width: 34px; flex: none; }
+.ct-y span {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+  font-size: 11px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.ct-area { position: relative; flex: 1; min-width: 0; }
+.ct-grid { position: absolute; left: 0; right: 0; height: 1px; background: var(--text-4); opacity: 0.45; }
+.ct-bars { position: absolute; inset: 0; display: flex; align-items: flex-end; gap: 2px; }
+.ct-col { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; border-radius: 4px; }
+.ct-col.hot { background: rgba(255, 255, 255, 0.04); }
+.ct-bar { width: 100%; max-width: 22px; margin: 0 auto; border-radius: 4px 4px 1px 1px; transition: height var(--t-slow, 0.3s) var(--ease, ease); }
+.ct-tip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bar-solid);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 12px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.ct-tip .muted { color: var(--text-2); }
+.ct-x { display: flex; gap: 2px; margin: 8px 0 0 44px; }
+.ct-x span { flex: 1; min-width: 0; font-size: 11px; color: var(--text-3); white-space: nowrap; overflow: visible; }
+
+.ct-discord {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 12px;
+  background: #232428;
+  color: #dbdee1;
+  max-width: 380px;
+  transition: opacity 0.2s;
+}
+.ct-discord.off { opacity: 0.4; }
+.ct-discord img { width: 72px; height: 72px; border-radius: 10px; flex: none; }
+.ct-discord div { display: flex; flex-direction: column; gap: 2px; font-size: 13px; min-width: 0; }
+.ct-discord b { color: #f2f3f5; font-size: 14px; }
+.ct-discord .muted { color: #949ba4; }
+.ct-more { margin-top: 10px; }
+.ct-more summary { cursor: pointer; font-size: 13px; color: var(--text-2); }
+.ct-more[open] summary { margin-bottom: 8px; }
+.ct-how { margin: 0 0 12px; padding-left: 18px; display: flex; flex-direction: column; gap: 9px; color: var(--text-2); font-size: 13.5px; line-height: 1.45; }
+.ct-how b { color: var(--text); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 720px) {
+  .ct-plot { height: 170px; }
+}

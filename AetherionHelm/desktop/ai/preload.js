@@ -56,6 +56,12 @@ if (location.protocol === "https:" || location.hostname === "localhost") {
         return () => ipcRenderer.removeListener("local:job", h);
       },
     },
+    /** Claude Time: hours with Claude on this PC (counted + estimated from local logs) and the Discord status */
+    usage: {
+      stats: () => ipcRenderer.invoke("usage:stats"),
+      rescan: () => ipcRenderer.invoke("usage:rescan"),
+      set: (s) => ipcRenderer.invoke("usage:set", s),
+    },
     onDelta: (fn) => {
       const h = (_e, id, t) => fn(id, t);
       ipcRenderer.on("ai:delta", h);

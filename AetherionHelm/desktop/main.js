@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const aiVault = require("./ai/ipc");
 const aiAgent = require("./ai/agent");
 const aiLocal = require("./ai/local");
+const usage = require("./usage");
 const notify = require("./notify");
 
 // A dev run (LULLVANE_DEV=http://localhost:5173) shows the local Vite server and keeps its own data folder, so it runs next to
@@ -222,6 +223,7 @@ if (!app.requestSingleInstanceLock()) {
     aiVault.register(origin); // key vault for the panel's KI-Aufgaben page
     agent = aiAgent.register(origin); // Claude Code agent (Agent page)
     lull = aiLocal.register(origin); // Lull, the local AI (page Lokal)
+    usage.register(origin); // Claude Time page + Discord status
     create();
     setTimeout(checkShell, 60_000);
     setInterval(checkShell, 30 * 60_000);

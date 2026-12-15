@@ -951,6 +951,9 @@ Language (2026-12-13): the Bridge is English by default everywhere (web, Windows
 `commands.json` has `what_en`/`notes_en`/`where_en` next to the German originals). Settings still offers a German switch
 (`helm.lang`), which only covers the older `t()` pages. Sealed private lists, Lull's own prompts and the in-game ban/kick/
 warn screens (agent jars) stay German.
+Claude Time (2026-12-15): Windows-app page with Robb's hours in the Claude desktop app on this PC (counted by the app from
+install on, estimated before that from the Claude app's local logs) and a Discord Rich Presence "Working in Claude";
+code in `AetherionHelm/desktop/usage/`, see `AetherionHelm/README.md`.
 
 ## Exile, ferry, islands, routing (2026-10-22, cloud session, PR #99)
 
