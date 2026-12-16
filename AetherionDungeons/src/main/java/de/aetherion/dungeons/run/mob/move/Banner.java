@@ -47,8 +47,12 @@ final class Banner implements Move {
                         1.0, self.kind.blows(), 0.0, 1.0, 1.0, "mob_banner", List.of());
                 Monster banner = kit.host.monsters().spawn(kind, at, self.room,
                         Math.max(1.0, self.maxHealth * spec.d("health-share")), true);
-                ItemDisplay cloth = kit.thrown(at.clone().add(0, 1.4, 0),
-                        kit.part(self, "banner", new ItemStack(Material.RED_BANNER)), 2.2f);
+                // the court's banner is a part of the planter's body (never worn, docs/dungeons/BODIES_F3.md): drawn
+                // 16 px to the block with its foot 1.4 blocks under the display; the vanilla stand-in needs 2.2
+                ItemStack modelled = kit.part(self, "banner", null);
+                ItemDisplay cloth = modelled != null
+                        ? kit.thrown(at.clone().add(0, 1.4, 0), modelled, 1.0f)
+                        : kit.thrown(at.clone().add(0, 1.4, 0), new ItemStack(Material.RED_BANNER), 2.2f);
                 banner.notes.put("cloth", cloth);
                 self.notes.put(PLANTED, banner);
                 kit.sounds.at(at, "banner-plant");
