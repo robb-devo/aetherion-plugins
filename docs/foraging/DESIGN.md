@@ -1,0 +1,120 @@
+# The Foraging Isle: masterplan
+
+Status: masterplan and bare landform (2026-12-17). Built by Opus in Fable's way (Robb 2026-12-16: an Opus run that
+learns Fable's tools and method from the main island and tries the Foraging Isle with them). The brief is
+`HANDOFF.md` with every open decision taken as recommended (section 1). Nothing is live; nothing leaves the branch
+`claude/forage-isle` without Robb.
+
+Every number below lives in one file, `AetherionForaging/tools/isle/plan.py`; the ground is `land.py` + `fill.py`;
+pictures come from `views.py` / `planview.py` (status pictures in `/mnt/project-files/foraging/status/`).
+
+## 1. Decisions taken (Robb did not answer them; all as HANDOFF section 0 recommends)
+
+| # | Taken | What it means here |
+|---|---|---|
+| D1 | a) the main island is the bar and the kit | the generator imports `AetherionHub/tools/mainisle/` (flora, kit, bridges, rockwork, dress, props, check) and the Morningbell toolkit; nothing of the old isle's blocks stays |
+| D2 | a) "The Old Heart" (compared with two of my own, section 2) | one mother tree on a summit in the middle; the forests wind round it and climb |
+| D3 | a) in place, compact | inside x 500..1070, z -520..20; 96,400 columns (an equivalent square of 310; the old isle had 176,000); ground y 54..174, the Old Heart's crown to about y 250 |
+| D4 | a) all seven forests, sized by need | the starter forest (oak, birch) is the biggest and at the landing; tier order = walking order |
+| D5 | a) one road in strand order, four gates | Foraging 5 / 12 / 20 / 30 (section 4); levels belong in a central table, Java by Opus |
+| D6 | a) a reserve, nothing built | Heartroot Hollow under the summit, door below Gloamwood's summit cliff |
+| D7 | a) keep the cast, new homes | Miss Canopy, Pell Ardwin, Tamsin Holt, Juniper Quell, the Canopy Clerk renamed **Hollis Frost**, and one new person: **Old Wren, the Heartwarden** |
+| D8 | a) keep every system | updrafts as built vents (three, gated), no edge rescue (falls kill, drop pools are the way down), lamps are props |
+| D9 | a) own kit + the licensed packs | exsilit's trees (filtered to <= 96 logs) and Dannypan's boulders from the project files; own trees for cherry, mangrove, acacia, more dark oak and jungle |
+| D10 | Opus instead of Fable (Robb's try) | same stop rule: done + one strong polish pass, then report |
+
+## 2. Three layouts compared
+
+- **A. The Old Heart (chosen).** A summit in the middle carries the mother tree; two terraced rings wind round it
+  clockwise and climb, the outer ring first, the inner ring above it, the summit last. The road is one spiral, the
+  gates are the steps between forests, the Old Heart is in view from the first step off the pad and grows with every
+  forest. One landmark, one direction (round and up), heartwood has its tree.
+- **B. Five Shelves.** Shelves stacked on a mountain like today's isle, each forest a shelf, updrafts between them.
+  Rejected: the way up depends on updrafts again (today's problem), and the shelves read as separate isles.
+- **C. Rootways.** A flat isle, the Old Heart in the middle, forests as spokes along its great roots. Rejected: every
+  spoke is a dead end, the road cannot follow the strand without walking back, and there is no height to see from.
+
+## 3. The shape
+
+- **Frame**: x 496..1071, z -528..31 (chunk-aligned; the isle's own box x 500..1070, z -520..20). The strips of the
+  frame outside the box (x 496..499, the north strip z -528..-521, the main island's corner x 500..575 z 21..31, x
+  1071) are kept as they are by the export (`plan.ISLE_BOXES`).
+- **The Heart** at (765, -205); the summit's ground y 172. Bearings (phi) are measured round it: 0 north, 90 east.
+- **Outline**: a rough round of about 400 blocks with headlands: the landing's **prow** pointing west at the main
+  island, the **Frost Horn** north-north-east, the Crown's lip east, the **Sun Prow** south. Eight loose rocks off the
+  rim (silhouette only). Coves are kept to coves (no slot inlets, no holes).
+- **Terraces**: the outer ring (r about 110..200, y 89..131), the inner ring (r about 34..100, y 136..165), the summit
+  (r < 34, y 172). Between them **mountainsides**, not walls: each one is computed per half degree round the Heart, as
+  broad as the room between the two terraces' roads, pools and stages allows (about one block out per block down,
+  14..42 wide), with a rock crown at the top, bands of rock with ledges, a talus foot that the outer forest climbs, and
+  spurs and gullies down it. Where water falls over it (Brinefall Falls, Blossom Falls, the Petal Falls, the Heart
+  Rill) and at the Ember Lift it stands sheer, so the falls hang against rock.
+- **The Heart's Spine** (phi 150..195): a rock ridge from the summit down to the Sunscar cliff between Blossom's end
+  and Gloamwood's start; its ledged flanks keep the two forests apart. The Old Heart's roots are to spill over it
+  (step 3).
+- **Borders**: one wobble of the bearing drives the steps between forests, the forests' borders, the spine and the
+  Sunscar Wall, so no border is a ruled line and every border runs along its own step; the wobble is still at the
+  gates, the lift and the gorge, where the road meets its step.
+- **Underside**: an upside-down mountain, deepest under the Old Heart (about 50 blocks more), with hanging teeth;
+  the Old Heart's roots are to hang out of it.
+
+## 4. The walk (the strand road, 1,150 blocks from the pad to the Old Heart)
+
+| Order | Forest (wood, tier) | Ground y | Gate | What is there |
+|---|---|---|---|---|
+| 0 | **The Landing** on the prow | 89..90 | - | the pad drops the player on a free stage (559.5, 90, -208); the return pad aside (555..557, 89, -221..-219, never under the landing); Miss Canopy (FO2 lesson) in sight; the first sign; the Old Heart ahead; the Landing Falls go off the rim south of it into a hanging pool |
+| 1 | **Elderwood Vale** (oak, birch; 1-2) | 89..98 | open | the biggest forest (27,700 columns), the Elderbrook on its inner side, the Sawyers' Clearing with Pell Ardwin's Lumber Board (FO3), Tamsin Holt's yard, the Wayshrine with the rite table and the Heart's sapling; side paths to the Gloam cleft and the Sunscar Draft |
+| 2 | **Frostpine Ridge** (spruce; 2) | 104..118 | **The Ranger's Gate**, Foraging 5 (a gatehouse on a step of 8 blocks, the road climbs in a flight) | snow ground, rock crags on the outer lip, the **Frost Horn** headland with a look-out, the Frostpine Lodge with **Hollis Frost** (FO4 delivery), the Brinefall Falls coming down from the inner ring |
+| 3 | **Canopy Crown** (jungle, bamboo; 3) | 112..118 | **The Let-Down Bridge**, Foraging 12 (a rope drawbridge over the gorge, its winch house on the Frostpine side) | the gorge with its river off the north-east rim, jungle hummocks, a bamboo camp, the Crown Falls off the east rim, the Blossom Falls coming down from the inner ring |
+| 4 | **Sunscar Mesa** (acacia; 3) | 116..124 | same gate as the Crown | banded terracotta buttes, the oasis, the Resin Camp, the Sun Prow arch, the Sunscar Wall standing over the Vale's south end (the Sunscar Draft is the Vale's way up at 12) |
+| 5 | **Gloamwood Hollow** (dark oak; 4) | 130..141 | **The Ember Lift**, Foraging 20 (a lift up the sheer cliff at the Spine's foot) | a dark bowl with the Gloam Mere, the cleft where the Gloam Falls drop into the drop pool (the **Gloam Drop**, the way down: water takes the fall), the Gloam Chimney (updraft, 20), Juniper Quell's Ledger House, the Root Door to the reserve |
+| 6 | **Brinefall** (mangrove; 4) | 141..150 | same gate as Gloamwood | stepped mangrove lakes (150 / 147 / 144 and two side pools), the stilt house, the Brinefall Falls over the north cliff |
+| 7 | **Blossom Shelf** (cherry; 5) | 156..165 | **The Root Arch**, Foraging 30 (an arch of the Old Heart's roots on a step of 6) | the koi pond and the Blossom Falls, the Petal Pool spilling into the gorge's head (the Petal Falls), the Petal Shrine, the Petal Bridge |
+| 8 | **The Old Heart** (summit) | 172 | same gate as Blossom | the mother tree (never fellable: an Opus no-fell box), the Heart Spring and its rill, **Old Wren, the Heartwarden** (FO7), the spring path round the trunk |
+
+Ways down: the road back, the Gloam Drop, and three hanging pools under the rim that take the falls (they are seen
+from the rim; nobody is meant to jump there). Ways up besides the road: the **Sunscar Draft** (Vale -> Sunscar, 12),
+the **Gloam Chimney** (cleft -> Gloamwood, 20), the **Heart Draft** (Gloamwood -> summit, 30): each a built vent,
+gated at its level by Opus.
+
+## 5. Water
+
+Still water everywhere (held by the ground, `land.finish`); every fall is a curtain against rock; every river ends in
+a pool or goes off the rim into a hanging pool (`plan.SHELVES`). From the top: the Heart Spring (170) -> the Heart
+Rill -> Brinefall's lakes (150 / 147 / 144) -> the Brinefall Falls (to 105) -> the Frost Pool -> the Elderbrook (105,
+falls to 95 beside the Ranger's Gate) along the Vale's inner side -> takes the Gloam Falls' water (Gloam Mere 131 ->
+cleft -> drop pool 94) -> the Landing Falls off the west rim. Blossom's koi pond (160) -> the Blossom Falls -> the
+Crown Pool (113) -> the Crown River (meandering) -> the Crown Falls off the east rim. The Petal Pool (157) -> the Petal
+Falls -> the gorge (97 -> 92) -> off the north-east rim. The oasis (118) and the Sawyers' Pond (93) stand alone.
+
+## 6. People and places (stages: 7 x 4 open air, 3..5 blocks of floor in front, 12 blocks between talkers)
+
+| Who | Where | For |
+|---|---|---|
+| Miss Canopy | the landing (574, -200) | the isle lesson (FO2) |
+| Pell Ardwin | the Sawyers' Clearing (653, -275) | the Lumber Board (FO3), skin to paint |
+| Tamsin Holt | the Woodwright's yard (696, -315) | Grove Marks, consumables, skin to paint |
+| Hollis Frost (was the Canopy Clerk) | the Frostpine Lodge (787, -327) | FO4 delivery (renamed: "Canopy" clashed with Miss Canopy) |
+| Juniper Quell | the Ledger House in Gloamwood (711, -190) | Forest Ledger, Find Cabinet, FO5 signature (moves here from the mainland), skin to paint |
+| Old Wren, the Heartwarden | the summit (771, -184) | FO7, the Old Heart (new) |
+| the rite table | the Wayshrine in the Vale (618, -142) | `rituals.grove` |
+| Heartroot Hollow | box (724, 150, -232)..(790, 176, -176), sealed | the endgame reserve (D6): nothing built inside |
+
+## 7. Pet habitats (painted per forest, strict area over the isle)
+
+Vale FOREST, Frostpine SNOW, Crown JUNGLE, Sunscar ANY (the live config has no desert kind: Opus decides), Gloamwood
+DARK, Brinefall SWAMP, Blossom FLOWER; each forest's ground is made of what its habitat claims.
+
+## 8. Rules the ground follows
+
+- Minable on mmo-r: stone, deepslate, ores, metal blocks. The rock is andesite, tuff, calcite, diorite, cobblestone,
+  cobbled deepslate, basalt, blackstone and, on Sunscar, banded terracotta.
+- Every biome warm enough that nothing freezes or snows at its height (old growth pine taiga, the coldest, stays above
+  0.15 at Frostpine's top); Frostpine's snow is snow blocks.
+- A log or wood block touching leaves is a tree: building timber never touches leaves; trees <= 96 logs.
+- Placed leaves are persistent; bamboo is placed at stage 1 (it does not grow); no vines (they grow).
+
+## 9. Not decided yet (later steps)
+
+The Old Heart's build (trunk, crown, roots over the summit cliff and the Spine, roots under the isle), the gate
+buildings, the bridges (the main island's `bridges.py`), the forests' trees and scenes, props (codes 9400..9599).
