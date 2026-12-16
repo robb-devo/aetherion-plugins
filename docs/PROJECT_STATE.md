@@ -4288,7 +4288,7 @@ step with custom models, environmental storytelling, something to grind. Exile i
 compiled and tested offline; **nothing of it was seen in a game client** at the time of writing.
 
 - **Monsters only inside the wall (Items `world/BorderlandsGround`, `MobZoneService`).** The mob zone is a disk, the
-  land is not. `borderlands-ground.bin` (made by `tools/gen_borderlands_ground.py` from the survey of the main world:
+  land is not. `borderlands-ground.bin` (made by `AetherionHub/tools/mainisle/places.py` from the built island; before 2026-12-16 from the survey of the main world:
   a flood of the low ground from Cinder's camp, stopped by wall blocks, hill masses and five seals) says for every
   column whether it is inside (0 outside, 1 wall, 2+ inside with the distance to the edge). Monsters spawn only
   inside, 6 blocks off the wall, never in Vex's yard (28 blocks round him); one that leaves the land or enters the
@@ -5951,7 +5951,7 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
   Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
   or `curve.health` lines (they would override the code values).
 
-## The new main island: built and staged (2026-12-16, cloud session, branch `claude/mainisland`, NOT merged, NOT live)
+## The new main island (2026-12-16; built in the cloud, wired in on the PC, round `mainisle`)
 
 Our own main island for mmo-r's `world`, to replace OriginBuilds' bought map in place. It exists as a generator, as a
 stage of region files and as config drafts; no server has loaded it and nobody has seen it in a client.
@@ -5978,8 +5978,16 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Config**: drafts for Hub, Quests, Items, Dungeons and Tutorial in `AetherionHub/tools/mainisle/out/config/`
   (`places.py`, every spot tested on the built blocks; `places.md` is the table of all coordinates);
   `deep_patch.py` puts a patch into a live YAML leaf by leaf. The wall map and six minimap sheets are painted.
-- **What is left**: everything that makes it live. `docs/mainisland/OPUS.md` is the work order: the Java that
-  holds old coordinates (file by file), the config per plugin, what is retired, the live round in order, and the
-  list of what was never seen in a client (all of it). Decisions taken without Robb's word are listed there too
-  (D1 to D4 and D6 as recommended, no exploration chests, the `ore_ridge` camp retired, the merchant's chest and
-  Temper's anvil as real blocks).
+- **Wired in** (2026-12-16 evening): the Borderlands hold only where `BorderlandsGround`'s table has land
+  (`MobZoneService.containsBorderlands`, `AreaService.typeAt`, the light pass), `ColosseumArena`, the altar, the wrecks,
+  the King's Road memories, `BossGrounds`, the dungeon portal (the Deepgate), seats, rounds, nine errands with new texts
+  (EN and `lang/de.yml`), the road arrows, the Proctor's walk round his wall (`scriptWalk` along several points), the
+  minimap (the sheet he stands deepest inside; the bells as first proof blocks, or Lullvane had no map), the camps
+  (`ore_ridge` gone, `timber_yard` new), the merchant's sample chest sets itself from `merchant-chest.yml`.
+- **The Origin layer is off** (`origin.yml` `enabled: false`, `/origin` says so, its line left the Journal's Atlas): its
+  30 classes are bound to the old map. `out/config/hub-origin.draft.yml` is the material for its rebuild.
+- **The live configs** were patched by the round's `cfg.py` (51 steps on 11 plugins' files; also the pens, the birds over
+  the fields, the Patch Courier, WorldGuard's lumberjack region, the world spawn, the waypoints).
+- **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
+  places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
+  client**: the list in `docs/mainisland/OPUS.md`, section 9.

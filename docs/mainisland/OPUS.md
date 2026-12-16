@@ -1,7 +1,8 @@
 # The new main island: what is built, and what Opus does next
 
 Written 2026-12-16 at the end of the Fable build (thread "Rebuild the mmo-r main island"). Branch `claude/mainisland`.
-**Nothing of this is live.** No server, no config and no jar was touched; nothing was merged.
+**Done 2026-12-16 evening**: sections 3 to 5 are wired in and the round `mainisle` took it to the servers (state in
+`docs/PROJECT_STATE.md`). What follows is the work order as it was written; section 9 is still open.
 
 Read with it: `PROGRESS.md` (the build log and the rules a successor must know), `DESIGN.md` (the island as built),
 `AetherionHub/tools/mainisle/README.md` (the generator), `AetherionHub/tools/mainisle/out/config/places.md`
