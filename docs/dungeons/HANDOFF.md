@@ -1,7 +1,8 @@
 # Dungeons overhauled by Fable: our own hub, floors, monsters, bosses, gear and screens
 
 State 2026-12-16 (cloud session, Opus, read-only scans of `main` 91a44ad and, after Robb widened the scope the same
-afternoon, e7adf7d; nothing built, nothing live). This is the work order for **one Fable thread** that starts only
+afternoon, e7adf7d; Robb's answers to the widened decisions folded in at 15:45 CET as A12-A15; nothing built,
+nothing live). This is the work order for **one Fable thread** that starts only
 when Robb says so, **after the current Fable main-island thread is done**, and **before** the Foraging Isle run
 (Robb: "Foraging kann erstmal warten"). Effort **high** (Robb). Nothing goes live in the Fable run; Opus runs the
 live round afterwards.
@@ -21,6 +22,12 @@ Robb's words, the measure for everything below:
   alles neu und besser machen. Is ja alles echt alt. Ewig nich angefasst. Kern idee, darf bzw soll erhalten werden.
   Fable hat aber auch kreative freigabe. Lassen wir fable, das auf hoch machen. Dann sollte das passen. Foraging,
   kann erstmal warten."
+- 2026-12-16 15:45 CET (his answers to D12-D23): "Bro nein, dungeons is was ganz eigenes. Empfohlen ab so t1-t2 gear.
+  Dungeons haben ihre eigene progression. Daher ja dungeon gear und auch dungeon skills und alles." / "Jo klingt
+  gut." / "Genau, aetherion haben wir auf Exile. Brauch was anderes. Fable darf gern auch so ausrasten, das die Arenen
+  zerstört werden. Er soll uns zeigen, was er kann. Jeder Floor wird größer, schwerer und boss stärker." / "Joa mit
+  Ausrüstung is ok. Er soll da aber nen wirklich gutes Konzept machen bzw das mies verfeinern das es bockt und
+  passt." / "Rest passt so schon grob ja."
 - His standing rules for every Fable build (2026-12-16 01:18 CET): furniture and objects (tables, benches ...) are
   **never** built from blocks, always props; work a lot and cleanly with props, but not so many that the server or
   the clients lag (combine small pieces into one prop, moderate cube and texture size, almost all static).
@@ -59,6 +66,10 @@ Answered by Robb:
 | A9 | Core idea | **keep the core idea** ("Kern idee darf bzw soll erhalten werden"), with **creative freedom** for Fable (D12 says what the core is) |
 | A10 | Effort | Fable on **high** ("Lassen wir fable, das auf hoch machen") |
 | A11 | Order of the Fable runs | main island (running) -> **this dungeon run** -> Foraging later ("Foraging, kann erstmal warten") |
+| A12 | Progression (15:45 CET, **replaces D13**) | "dungeons is was ganz eigenes": the dungeons are a branch of their own with **their own progression** (dungeon gear, the Dungeon skill and its tree, "und alles"), not floors pinned to stages of the overworld curve; **recommended entry with about T1-T2 gear** ("Empfohlen ab so t1-t2 gear"). How the run turns that into a ladder: section 0b |
+| A13 | Bosses (15:45 CET, **D16 taken** with this on top) | Floor 3 needs a boss of its own: "aetherion haben wir auf Exile. Brauch was anderes"; Fable may go all out, **arenas may be destroyed** in the fight ("Fable darf gern auch so ausrasten, das die Arenen zerstört werden. Er soll uns zeigen, was er kann"); **every floor bigger, harder, and its boss stronger** than the one before |
+| A14 | Gear (15:45 CET, **D17 / D18 taken** with this on top) | "Joa mit Ausrüstung is ok", but the gear needs **a really good concept, refined hard until it is fun and fits** ("nen wirklich gutes Konzept machen bzw das mies verfeinern das es bockt und passt"): section 0b |
+| A15 | Everything else | "Jo klingt gut", "Rest passt so schon grob ja": the other recommendations stand (D12, D14, D15, D19-D23; D1-D11 were never answered one by one, so their recommendations stand too); Fable's creative freedom (A9) still applies |
 
 Open (the run takes the recommendation for every point Robb has not answered and **says in its report which**):
 
@@ -76,24 +87,45 @@ Open (the run takes the recommendation for every point Robb has not answered and
 | D10 | **mmo-d's world** | a) the hub is a **new world** that replaces mmo-d's `world` whole (the old one backed up, then gone: no old capital copy, no Borderlands zone, no nether portal); b) graft the hub into today's world | **a)**. Robb's rule "no old trash"; mmo-d hosts dungeons only, so nothing else lives in that world |
 | D11 | **Where and how it runs** | a cloud thread, Fable, effort **high** (A10), no budget cap unless Robb sets one; nothing on Robb's PC (everything is generated, compiled and previewed in the cloud; no survey needed). Order and the code split: D23 | **cloud, Fable high** |
 
-Open since Robb widened the scope (15:12 / 15:14 CET). Same rule: the run takes the recommendation where Robb has not
-answered and names each one in its report. Fable has creative freedom inside A9: where it finds a better answer than
-a recommendation, it may take it, and says why in the masterplan.
+Added when Robb widened the scope (15:12 / 15:14 CET); **Robb answered them at 15:45 CET** (A12-A15): D13 is replaced
+by A12, D16 is taken with A13 on top, D17 and D18 with A14 on top, the rest stands roughly as recommended. The run
+names in its report where it followed a recommendation and where it found a better answer; Fable has creative
+freedom inside A9 and the answers above: where it finds a better answer than a recommendation, it may take it, and
+says why in the masterplan.
 
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | D12 | **What "the core idea" is** (A9) | a) these stay: instanced party runs (1-4, the leader starts at the Keeper, extra players scale the monsters); three floors of rising difficulty with the three identities (D3); rooms shuffled per run and cleared one by one behind gates; the Gate Warden's ready check; a boss at the end of every floor; **Reliquaries** that pay every player their own roll; **Dungeon Cores I / II / III**; the **callings**; the **Dungeon skill** and its tree. Everything else is free: look, monsters, bosses, gear numbers and model, item looks, menus, HUD, sounds, texts; b) a narrower core (only the room system) | **a)**. That is what a player would call "our dungeons" today; each piece has links into the rest of the game (`TODAY.md` section 12) that stay valid |
-| D13 | **Where dungeons sit in the progression** | a) **one floor per stage of the curve** (`docs/COMBAT_CURVE.md`): Floor 1 built for **T3** (after the rite bosses; the mid game), Floor 2 for **T5** (after the Pathwarden), Floor 3 for **T6** (after the Exile, or with its sets); each floor's boss drops gear one tier up (T4, T6, **T7**, the dungeon's own top tier); b) all three at the end (T6 entry, T7 top), as COMBAT_CURVE.md's "Room for the dungeons" sketches | **a)**. Robb's roadmap puts dungeons before the Exile; every T5 gathering tool needs a Dungeon Core I, so Floor 1 must be in reach of the mid game (gatherers too); the menu already calls Floor 1 "Early – Mid". The T6/T7 line in COMBAT_CURVE.md was an Opus placeholder, not Robb's word; Fable rewrites that section and its tests to match |
-| D14 | **Opening the floors** | a) Floor 1 open to everyone who reaches the hub; **Floor 2 after Floor 1 is cleared once, Floor 3 after Floor 2** (every member of the party; the Keeper and the floor's door say who has not); the recommended tier shown at the door and in the menu; no level gate; b) gates by Dungeon level or account level; c) no gates (today) | **a)**. One clear step per floor that every player understands, nothing invented on top; the floor boss stays the real gear check (Robb's damage rule: wrong gear = few blows) |
-| D15 | **Monsters** (A8 "Gegnern") | a) **own bodies for every dungeon monster** (bossforge `monsters.py` + Wardrobe, like the 15 overworld kinds; own thrown models), a **roster per floor** of about five kinds: a melee grunt, a ranged one, a brute, a caster or support, and the room's **Warden** (mini-boss with two or three moves and tells); every kind one readable move; nameplates like the overworld's (tier colour, name, HP, what it does), not HP in the name tag; numbers in one table per floor, set on the curve (trash of Floor 2 no longer stronger than Floor 3's); b) keep vanilla bodies with name tags | **a)**. Robb asked for the enemies explicitly; the overworld already has the look, the dungeons are the last place with vanilla zombies and husks |
-| D16 | **Bosses** (A8 "mit bossen") | a) **three floor bosses with the whole package** each, built like the Exile bosses: own body, an arrival (the Gate Warden's room or the arena's door), at least three attacks with their tells in own models, phases with a turning point, a death, own recorded sounds, an own bar plate, `FightSky` / arena light; numbers on the curve (`BossCurve` entry, `BossDamage` reference, damage by gear, only a few fixed-% attacks); names may stay where they fit (the Sentinel; the Frostbound as a frost creature, **no snowman**); **Floor 3 gets a boss of its own** (the code already calls that fight "the Ashen Sovereign"), so the Exile finale's Aetherion stays unique and untouched; the two Floor 3 elites become room Wardens or go; b) rework today's three (husk, snow golem, the finale's dragon) | **a)**. Robb's own rule for a boss overhaul lists exactly these parts; sharing the finale's boss makes the end of the Exile feel like a dungeon floor and vice versa |
+| D13 | **Where dungeons sit in the progression** | *Answered by Robb (A12): a branch of its own with its own progression, entry from about T1-T2 gear.* The first recommendation (one floor per stage of the overworld curve: Floor 1 for T3, Floor 2 for T5, Floor 3 for T6, drops T4 / T6 / T7) is **void**, and so is the T6-entry / T7-top sketch in `docs/COMBAT_CURVE.md` | **A12**, worked out as the dungeon ladder of section 0b |
+| D14 | **Opening the floors** | a) Floor 1 open to everyone who reaches the hub; **Floor 2 after Floor 1 is cleared once, Floor 3 after Floor 2** (every member of the party; the Keeper and the floor's door say who has not); the recommended gear shown at the door and in the menu (A12: Floor 1 from T1-T2 gear, the later floors by the step of the dungeon ladder, section 0b); no level gate; b) gates by Dungeon level or account level; c) no gates (today) | **a)**. One clear step per floor that every player understands, nothing invented on top; the floor boss stays the real gear check (Robb's damage rule: wrong gear = few blows) |
+| D15 | **Monsters** (A8 "Gegnern") | a) **own bodies for every dungeon monster** (bossforge `monsters.py` + Wardrobe, like the 15 overworld kinds; own thrown models), a **roster per floor** of about five kinds: a melee grunt, a ranged one, a brute, a caster or support, and the room's **Warden** (mini-boss with two or three moves and tells); every kind one readable move; nameplates like the overworld's (tier colour, name, HP, what it does), not HP in the name tag; numbers in one table per floor, set on the dungeon ladder (A12; each floor harder than the one before, A13: trash of Floor 2 no longer stronger than Floor 3's); b) keep vanilla bodies with name tags | **a)**. Robb asked for the enemies explicitly; the overworld already has the look, the dungeons are the last place with vanilla zombies and husks |
+| D16 | **Bosses** (A8 "mit bossen") | a) **three floor bosses with the whole package** each, built like the Exile bosses: own body, an arrival (the Gate Warden's room or the arena's door), at least three attacks with their tells in own models, phases with a turning point, a death, own recorded sounds, an own bar plate, `FightSky` / arena light; numbers on the dungeon ladder (A12, section 0b: a `BossCurve` entry, a `BossDamage` reference set for the ladder's gear, damage by gear, only a few fixed-% attacks); each floor's boss stronger than the last (A13); names may stay where they fit (the Sentinel; the Frostbound as a frost creature, **no snowman**); **Floor 3 gets a boss of its own** (the code already calls that fight "the Ashen Sovereign"), so the Exile finale's Aetherion stays unique and untouched; the two Floor 3 elites become room Wardens or go; b) rework today's three (husk, snow golem, the finale's dragon) | **a), answered by Robb (A13)**: taken; Floor 3 a boss of its own ("aetherion haben wir auf Exile. Brauch was anderes"), and Fable may go all out, arenas that break included. Robb's own rule for a boss overhaul lists exactly these parts |
 | D17 | **Callings** (party roles) | a) keep the **five callings carried by the armour set** (Tank, Assassin, Soldier, Healer, Shaman), each with **one clear job in a party, one active ability a player sees and uses, and a set bonus**, redone with own looks and effects; **every calling on every floor's tier** (today T2 has only three and T3 another three); b) Hypixel style: a calling picked per run in the lobby, independent of the gear; c) drop the callings | **a)**. Part of the core (D12) and of the vestige -> attune loop; "gear decides" is Robb's combat rule. Fable may argue for b) in the masterplan if a) does not play well, but must say why |
-| D18 | **Dungeon gear and its power** | a) keep the idea (dungeon gear is at its strongest inside dungeons, Cores raise it) but as **one rule on the curve**: inside, a floor's gear sits on the tier of D13 (T4 / T6 / T7), Cores step it up; outside, one fixed share per tier; gear levels stay only if they read clearly; all numbers in one table with tests (like `BossGearBalance`, `CombatCurveTest`); b) one power everywhere (dungeon gear = normal gear of its tier) | **a)**. Keeps what makes dungeon gear worth farming while ending today's stack of multipliers (38 / 60 / 70 % outside, x1.08 / 1.22 / 1.40, +1 % a level) that no player can read |
+| D18 | **Dungeon gear and its power** | a) keep the idea (dungeon gear is at its strongest inside dungeons, Cores raise it) but as **one rule**: inside, each floor's gear is the step of the dungeon ladder (A12, section 0b) that the next floor is built for, Cores step it up; outside, one fixed share, placed against the overworld tiers; gear levels stay only if they read clearly; all numbers in one table with tests (like `BossGearBalance`, `CombatCurveTest`); b) one power everywhere (dungeon gear = normal gear of its tier) | **a), answered by Robb (A14)**: taken, with a really good concept refined until it is fun and fits (section 0b). Keeps what makes dungeon gear worth farming while ending today's stack of multipliers (38 / 60 / 70 % outside, x1.08 / 1.22 / 1.40, +1 % a level) that no player can read |
 | D19 | **Where gear is worked on** | a) **one gear station in the hub** (fills D2's alcove; Robb's parked "second anvil" for Dungeon Cores): a modelled workbench or smith where Cores are infused, relics identified, vestiges attuned and schematics read, in the menu kit, both languages; the right-click-on-the-item menus and the vanilla-anvil route go; b) keep right-click menus and the anvil | **a)**. Robb is rethinking the Core anvil anyway (UI pass 0d); one place in the hub is easier to find than right-clicking items, and it gives the hub a reason to come back |
 | D20 | **Loot and how it is shown** (A8 "wie items angezeigt werden") | a) keep the Reliquaries (everyone rolls their own item, nobody takes another's), shown as **modelled chests with their own opening** (no vanilla chest block visible, no vanilla particles or sounds, no chat line: the find is a Feed note), the floor-end chest's quality set by the run's grade (D21); every dungeon item with a **real look**: weapons as 3-D models like the tool families (`tools3d.py`), armour icons and worn trims in the armourpixel style Robb liked, Cores, relics and schematics as own icons; tooltips by `docs/ITEM_TOOLTIP_SPEC.md` with the dungeon value as a clear block of its own instead of `+10 (+32)` suffixes; one clear table per floor in config; b) Hypixel-style paid chests at the end | **a)**. Paying coins for chests would be a sink Robb never asked for; the reveal is the moment a run is remembered by |
 | D21 | **The run around the fight** | a) a short set: a **grade** at the end (time, rooms, secrets, deaths; S to D) that raises the floor-end chest and goes onto the hub's **records wall** (best time and grade per floor and party); **secrets** (a few hidden caches, levers or cracked walls per floor, never needed to finish); **deaths**: no item loss, the fallen player waits as a shade and comes back at the next cleared room (the Healer brings them back sooner); **one shrine per run** that blesses the party until the end; puzzle and trap rooms as marks for later; b) today's mechanics only | **a)**. "Alles neu und besser machen"; each part is small and proven elsewhere (`RESEARCH.md` section 6) and gives a run a story and a reason to play it well |
 | D22 | **Screens, map and menus in a run** | a) by `docs/UI_SYSTEM.md`: the Goal bar says what to do now (rooms left, then the boss), Side cards show the party (name, calling, alive or fallen) and the run clock, the Feed carries finds and loot; the **floor map in the compass** (the run's rooms as minimap tiles, coloured as they clear) instead of the vanilla map in slot 9 and the map menu; Keeper, Scribe and gear station menus on the Journal leaf in both languages; arrival, boss and end as caption plates; nothing in chat; no glowing outlines; b) keep the bar text, the map item and the chest menus | **a)**. These are the rules every other part of the game was brought to in the UI pass; the dungeons are the oldest screens left |
 | D23 | **Who writes the code, and the order** | a) **Fable writes the Java too** (Dungeons, Items' dungeon gear, BossEngine for bosses and monsters, the HUD parts), on its branch, compile and tests green, nothing live; the order is a **vertical slice**: research and masterplan for everything -> kit and checks -> hub -> **Floor 1 complete** (rooms, corridors, gate, monsters, Warden, boss, loot, screens, its gear) -> Floor 2 -> Floor 3 -> gear, items and progression across all floors -> polish; `PROGRESS.md` after every step; Opus does the live round; b) Fable designs and generates, Opus writes all Java afterwards (the split of the first prep) | **a)**. With bosses, monsters and systems in scope, the design lives in the code (Fable built the boss bodies and the Fishing cast in Java before); the slice means that if the weekly budget runs out after Floor 1, players still get one floor that is new from the door to the loot, and Opus continues from `PROGRESS.md` |
+
+## 0b. The dungeon ladder (A12, A13, A14)
+
+Robb's answers make the progression a design task of its own: the dungeons are "was ganz eigenes", entered with about
+T1-T2 gear, climbed with dungeon gear, the Dungeon skill "und alles", and the concept has to be "mies verfeinert"
+until it "bockt und passt". Fable designs it in the masterplan (section 4, step 1) and proves it with numbers before
+it builds the gear. What the concept has to answer, with the starting points this prep found:
+
+| Question | Starting point (Fable decides and says why) |
+|---|---|
+| **Entry** | a party in T1-T2 gear (Simple from Morningbell, Combat I; the boosters a young player has) clears Floor 1 with effort and a few deaths; the door and the Keeper say so. This also keeps the old links true: every T5 gathering tool needs a Dungeon Core I, which a mid-game gatherer can now earn |
+| **The rungs** | Floor 2 is built for a party in Floor 1's dungeon gear, Floor 3 for Floor 2's gear with Cores; each floor bigger (more rooms, larger arenas), harder (monsters) and with a stronger boss (A13). Each floor boss's `BossDamage` reference is set for the ladder's gear, so `BossHits.byGear` judges a player by the step they bring |
+| **Overworld gear inside** | one rule for how much it counts in a run (for example: it counts up to the entry step, so an Exile-geared player still climbs the ladder; or the dungeon gear's inside bonus outgrows it by Floor 2). Either way readable in the tooltip and the Status page |
+| **Dungeon gear outside** | one share, placed in a table against the overworld tiers of `docs/COMBAT_CURVE.md`, so dungeon gear is a path of its own and not a skip of the overworld ladder (or the concept argues otherwise) |
+| **The second rail** | the Dungeon skill and its tree (today +0.2 Defense a level inside and five chest nodes): what a level and a node give must be felt in a run; dungeon levels as a gate only if the concept needs one (D14 recommends none) |
+| **Cores I / II / III** | where each drops on the ladder and what it does, told plainly; Core I in the T5 tools and Core III in the Aetherion Summons stay valid or are re-pointed on purpose |
+| **The callings** (D17) | every calling on every rung; what changes from rung to rung besides numbers (the ability grows, the set bonus deepens, the look changes) |
+| **Proof that it is fun** | a calculator like BossEngine `CombatCurveReportTest`: blows to kill and fight time per floor boss, per party size and per gear step; the bench runs (section 6) for room times. The concept is done when every new piece shows in the fight time, no rung is dead or skippable, and a fresh party feels Floor 1 as a challenge, not a wall |
+| **The combat curve** | its section "Room for the dungeons" (T6 entry, T7 top) is void: rewritten to describe the ladder beside the curve with its entry at T1-T2, plus what T7 is now (today the Aetherion set, which stays with the Exile finale); `CombatCurveTest` and `CombatCurveReportTest` follow |
 
 ## 1. The task in one paragraph
 
@@ -101,8 +133,9 @@ Make Lullvane's dungeons new from the door to the loot, as our own, keeping the 
 mmo-d at the foot of the Deepgate (D1, D2), three floors of hand-crafted rooms that the planner shuffles into a new
 run every time (Floor 1 the Warden's Prison built new, Floors 2 and 3 as new room floors replacing the downloaded
 maps), their corridors and gates; the **monsters** of every floor in own bodies with readable moves (D15); **three
-floor bosses** with the whole boss package (D16); the **callings, the dungeon gear and its numbers** on the combat
-curve with the floors placed in the progression (D13, D14, D17, D18); the **gear station** (D19); the **loot**, its
+floor bosses** with the whole boss package, each floor bigger, harder and its boss stronger (D16, A13); the
+**callings, the dungeon gear and its numbers** as the dungeons' **own progression**, entered with T1-T2 gear and
+refined until it is fun (A12, A14, section 0b; D14, D17, D18); the **gear station** (D19); the **loot**, its
 reveal and **how every dungeon item looks** in the hand, the bag and the tooltip (D20); the **run around the fight**
 (grade, secrets, deaths, shrine, records; D21) and **every screen** of a run (D22). Every room is a set piece that reads
 from its door, plays well for a party of four, works in all four rotations and tells what happened there; lamps and
@@ -130,7 +163,7 @@ Not live.
 
 | | Floor 1 · The Warden's Prison | Floor 2 · Frostbound | Floor 3 · The Throne of Ashes |
 |---|---|---|---|
-| Who (D13) | built for T3, after the rite bosses (mid game); drops T4 and Core I | built for T5, after the Pathwarden; drops T6 and Core II | built for T6, after the Exile; drops T7 and Core III |
+| Who (A12, 0b) | entry with T1-T2 gear (Simple, Combat I); drops the first rung of dungeon gear and Core I | built for a party in Floor 1's dungeon gear; drops the second rung and Core II | built for Floor 2's gear with Cores; drops the top rung and Core III |
 | Identity (D3) | a prison of the old crown: cell blocks, yards, the warden's machinery, chains, damp | a fortress the frost took: ice in the masonry, frozen halls, cold light, snow drifting through cracks | ash and ember under a void sky: a burnt court, slag, obsidian and gold, a throne |
 | Pool (D6) | about 18-20 rooms: 1 lobby, ~8 small, ~5 medium, ~3-4 large, ~2 huge, 1 boss | about 18 | about 18 |
 | Run | 7 rooms, 2 branches (today) | 8 rooms, 2 branches | 9 rooms, 3 branches |
@@ -198,7 +231,7 @@ From `docs/mainisland/HANDOFF.md` section 2b, made for dungeons; `check.py` chec
 | **Roster per floor** | about five kinds each (melee grunt, ranged, brute, caster or support, the room Warden), each fitting its floor's story (prisoners and turnkeys; the frozen garrison; ash-born and void things); every kind one readable move with a tell a player learns in one fight; the Warden two or three |
 | **Bodies** | own models through bossforge `monsters.py` and the Wardrobe (rules learned in round monsterlook: silhouette first, 3-9 parts, less speckle; never drop or rename a part that is live); own thrown models (no vanilla arrows); no vanilla flash at spawn; dungeon worlds are void and never saved, so bodies must survive chunk pinning and the warm pool (`TODAY.md` section 1) |
 | **Nameplates** | the overworld style (tier colour, name, HP, what it does), not HP written into the name tag |
-| **Numbers** | one table per floor (HP, damage, armour, speed, party scale), set on the curve of D13; trash of a later floor never stronger than a later floor's; dungeon monsters keep dropping nothing (the Reliquaries are the loot) unless D21's secrets or shrine say otherwise |
+| **Numbers** | one table per floor (HP, damage, armour, speed, party scale), set on the dungeon ladder (A12, section 0b); every floor's monsters stronger than the floor before (A13; today Floor 2's trash beats Floor 3's); dungeon monsters keep dropping nothing (the Reliquaries are the loot) unless D21's secrets or shrine say otherwise |
 | **Placement** | pads per room class as in 2c; waves on unlock stay; the Warden in its mini-boss rooms; the counts per room class are tuned so a party of four clears a medium room in about a minute (Fable checks with the bench, section 6) |
 
 ### 2f. Bosses (D16)
@@ -207,19 +240,26 @@ Each of the three floor bosses gets, in this order of importance: **body** (own 
 **arrival** (how the fight begins: the arena's door, a rite or a fall from above), **attacks** (at least three, each
 with its tell in own models, `Vfx` / `DisplayVfx` / `WeaponVfx`, never vanilla particles), **phases** with a turning
 point, **death**, **sounds** (recorded only; new ids in `SOUNDS.md`, section 3), **bar plate** (`BarChrome.plate`, its
-own glyph), **arena** (`FightSky`, the arena's light, `BossGrounds` keeps animals and pets out), **numbers** (a
-`BossCurve` entry: tier, health, strength; a `BossDamage` reference; damage by gear, only dodge attacks with
-`BossHits.fixed`; party scaling), **loot** through the Reliquary of D20. Floor 3's boss is new (D16); the Exile
-finale keeps `dungeon_aetherion` as it is. The Sentinel's and the Frostbound's names may stay; their bodies and fights
-do not.
+own glyph), **arena** (`FightSky`, the arena's light, `BossGrounds` keeps animals and pets out), **numbers** on the dungeon
+ladder (section 0b: a `BossCurve` entry: tier, health, strength; a `BossDamage` reference set for the ladder's gear;
+damage by gear, only dodge attacks with `BossHits.fixed`; party scaling), **loot** through the Reliquary of D20.
+Floor 3's boss is new (D16; Robb: "aetherion haben wir auf Exile. Brauch was anderes"); the Exile finale keeps
+`dungeon_aetherion` as it is. The Sentinel's and the Frostbound's names may stay; their bodies and fights do not.
 
-### 2g. Callings, gear and progression (D13, D14, D17, D18, D19)
+Robb's answer (A13) raises the bar: "Fable darf gern auch so ausrasten, das die Arenen zerstört werden. Er soll uns
+zeigen, was er kann." Arenas that change in the fight are welcome (pillars that fall, floors that give way, a phase
+that opens the room to the sky or the void), as long as every blow stays readable and nobody falls out of the fight
+by surprise. Whatever breaks must be whole again for the next run: today `DungeonWarmPool` reuses persistent worlds,
+so destruction is displays and block changes the plugin undoes, or the arena is pasted fresh per run. Each boss is
+stronger than the one before, and each arena bigger (D6).
+
+### 2g. Callings, gear and progression (A12, A14, D14, D17, D18, D19)
 
 | Must | Notes |
 |---|---|
-| **Placement** | the floors on the curve (D13), the floor gates (D14) with the Keeper, the doors in the hub and the Journal saying what is open; `docs/COMBAT_CURVE.md`'s dungeon section and its tests rewritten to match |
+| **Placement** | the dungeons' own ladder (A12, section 0b), entry with T1-T2 gear; the floor gates (D14) with the Keeper, the doors in the hub and the Journal saying what is open and what gear each floor wants; `docs/COMBAT_CURVE.md`'s "Room for the dungeons" (T6 entry, T7 top) rewritten as the ladder beside the curve, and its tests to match |
 | **Callings** | five, each with one job, one ability (own effect, own sound, cooldown in the Status cooldown rows), a set bonus; every calling on every floor's tier (D17) |
-| **Gear** | per floor a full set per calling and the weapons (`DungeonWeaponKind`: sword, bow, wand, maul, staff), names and lines of story per floor; the power rule of D18 in one table with tests; Cores I / II / III kept and their effect told plainly |
+| **Gear** | per floor a full set per calling and the weapons (`DungeonWeaponKind`: sword, bow, wand, maul, staff), names and lines of story per floor; the power rule of D18 in one table with tests, refined until it is fun (A14, section 0b); Cores I / II / III kept and their effect told plainly |
 | **Gear station** | in the hub (D19): infuse, identify, attune, read schematics; menus on the Journal leaf; the vanilla-anvil route and the right-click menus removed |
 | **Dungeon skill** | its level bonus and tree nodes checked against the new loop (chest nodes still meaningful with D20/D21) |
 | **Links** | everything in `TODAY.md` section 12 keeps working or is re-pointed on purpose (Core I in the T5 tools, Core III in the Summons, Rook's lesson, the Boss Journal, the Path ladder) |
@@ -305,7 +345,8 @@ order is a vertical slice (D23): Floor 1 is finished as a whole experience befor
 1. **Masterplan** (`docs/dungeons/DESIGN.md`, rough pictures, then straight on): the decisions taken; the hub's plan;
    per floor the identity (palette, materials, light colour, sound mood, vertical language), the room list with role,
    class and door set, the corridor kit and gate, the monster roster with each kind's move, the boss with its
-   attacks and phases, the arena; the callings with job, ability and set bonus; the gear and power table (D13, D18);
+   attacks and phases, the arena and how it breaks (A13); the callings with job, ability and set bonus; the dungeon
+   ladder and its power table with the calculator's numbers, refined until every rung is felt (A12, A14, section 0b);
    the loot tables; the run systems (D21) and every screen of a run (D22); the pool format v3 (2c); the prop family
    and its budget; the order of work below with what each step delivers.
 2. **The kit and the checks**: NBT writer, kit, `check.py` (block audit, door mouths open and 5 x 4, closed-door look,
@@ -328,7 +369,7 @@ order is a vertical slice (D23): Floor 1 is finished as a whole experience befor
 8. **Config and report**: `AetherionDungeons/tools/dungeon/out/` (pool files, NBTs, props lists, hub world and
    `hub.json`, config drafts: arrival, return box, stages, tables); `docs/dungeons/SOUNDS.md`; a section in
    `docs/PROJECT_STATE.md`; `docs/dungeons/OPUS.md` = the list for the live round (section 5) with file names. List
-   what is only built and never seen in a client. Check the result against Robb's three messages before "done".
+   what is only built and never seen in a client. Check the result against Robb's messages (10:52, 15:12, 15:14, 15:45 CET) before "done".
 
 With budget left: critical passes on the weakest room, monster or screen. Stop when the dungeons are as good as the
 main island and the Exile bosses.
