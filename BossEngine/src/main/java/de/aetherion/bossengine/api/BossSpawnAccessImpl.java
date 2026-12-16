@@ -219,12 +219,4 @@ public final class BossSpawnAccessImpl implements BossSpawnAccess {
         }
         return !plugin.getBossManager().getByTemplate(templateId).isEmpty();
     }
-
-    @Override
-    public void tagCompactHearths(Entity entity) {
-        if (entity == null || plugin.getKeys() == null) {
-            return;
-        }
-        plugin.getKeys().tagCompactHearths(entity);
-    }
 }

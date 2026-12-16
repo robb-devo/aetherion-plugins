@@ -26,8 +26,9 @@ import java.util.List;
  * Encounter layer for the Borderlands rite bosses and the early dungeon floors.
  *
  * <p>The four rite bosses (Hollow Lurker, Bridge Troll, McNugget, Skuldugery) are run entirely by their
- * {@link RiteKit}: arrival, signature move, look. What stays here is the intro card for Pathwarden and the
- * Frostbound, whose own directors run the rest. (The Sentinel has its own script: {@code deep.SentinelScript}.)
+ * {@link RiteKit}: arrival, signature move, look. What stays here is the intro card for Pathwarden, whose own
+ * director runs the rest. (The Deep's floor bosses have their own scripts: {@code deep.SentinelScript},
+ * {@code deep.FrostboundScript}.)
  */
 final class RiteDirector {
 
@@ -35,7 +36,6 @@ final class RiteDirector {
 
     private enum Kind {
         WARDEN("&3&lPathwarden", "Warden of the Path", "Wächter des Pfads", ShapeFx.SOUL),
-        FROST("&b&lThe Frostbound", "Winter With a Grudge", "Ein Winter mit Groll", ShapeFx.ICE),
         NONE("", "", "", WHITE);
 
         final String name;
@@ -53,7 +53,6 @@ final class RiteDirector {
         static Kind of(String id) {
             return switch (id) {
                 case "pathwarden" -> WARDEN;
-                case "dungeon_frostbound" -> FROST;
                 default -> NONE;
             };
         }

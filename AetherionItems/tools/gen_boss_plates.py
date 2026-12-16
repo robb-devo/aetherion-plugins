@@ -22,6 +22,7 @@ x 0..181, so inside that span a plate only touches dy -1; the caps left and righ
 
 Java mirror: de.aetherion.core.api.BarChrome.Plate (codepoints, cap width, window height).
 """
+import math
 import os
 import random
 import sys
@@ -629,7 +630,7 @@ EXILE_HUE = {'sun': GOLD, 'saint': hx('#e83a4a'), 'herald': GOLD, 'helios': HOT,
 # A third sheet (plates_deep.png, from DUNGEON_BASE, right behind the Exile's): one row pair per floor boss of the
 # dungeons. Six code points are kept for the three of them (E979 .. E97E, BarChrome.PLATE_LAST).
 
-DUNGEON = ('sentinel',)
+DUNGEON = ('sentinel', 'frostbound')
 DUNGEON_BASE = 0xE979              # + 2 * boss (under), + 2 * boss + 1 (over)
 
 IRON = hx('#4b4f57')
@@ -703,8 +704,115 @@ def over_sentinel():
     return cv.pinned()
 
 
-DUNGEON_OVER = {'sentinel': over_sentinel}
-DUNGEON_HUE = {'sentinel': TALLOW}
+ICE = hx('#9fd8ff')
+ICE_HI = hx('#e6f7ff')
+ICE_LO = hx('#4f8cc4')
+COLDSTEEL = hx('#6f86a0')
+COLDSTEEL_HI = hx('#c2d4e6')
+COLDSTEEL_LO = hx('#34455c')
+NIGHTICE = hx('#081321')
+
+
+def icicle(cv, x, y0, length, wide=False):
+    """An icicle hanging from y0: pale, lit on its left, a drop of light at the tip."""
+    for i in range(length):
+        y = y0 + i
+        half = 1 if wide and i < length * 0.45 else 0
+        for dx in range(-half, half + 1):
+            cv.put(x + dx, y, ICE_HI if dx < 0 or (half == 0 and i < 2) else ICE)
+        cv.put(x - half - 1, y, INK, 120)
+        cv.put(x + half + 1, y, INK, 120)
+    cv.put(x, y0 + length, WHITE, 170)
+
+
+def over_frostbound():
+    """The Frostbound: old blue steel under rime. The bar is a pane of lake ice with cracks where other plates have
+    cuts; the medallion is the great helm with the cold in its slit, ice grows off it to the left, the glaive lies
+    along the right, and icicles hang off the whole bar (the long ones where the watch's chains were)."""
+    cv = Cv()
+    rnd = random.Random(13)
+    rails(cv, lambda x: WHITE if x % 11 == 4 else (ICE_HI if rnd.random() < 0.55 else COLDSTEEL_HI),
+          lambda x: ICE_LO if x % 11 == 4 else COLDSTEEL_LO)
+    # the pane: a frosted upper edge, and ten cracks that wander a pixel either way
+    cv.hline(0, BAR_W - 1, 0, WHITE, 52)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 70)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        for y in range(WIN_H):
+            dx = (0, 0, 1, 1, 0, -1, 0)[(y + k) % 7]
+            cv.put(x + dx, y, INK, 100)
+            cv.put(x + dx + 1, y, ICE_HI, 70)
+    for x in range(0, BAR_W):
+        if rnd.random() < 0.22:
+            cv.put(x, 1, WHITE, 60)
+        if rnd.random() < 0.10:
+            cv.put(x, 0, WHITE, 140)
+    # the helm: rime on the crown, the visor slit with the cold looking out of it
+    medallion(cv, COLDSTEEL, COLDSTEEL_HI, COLDSTEEL_LO, NIGHTICE)
+    cv.art(-19, -3, ['..rrrrr..', '.rhhhhh#.', 'rh######l', 'h#######l', 'h#######l', 'ssesssess',
+                     'h###s###l', 'h###s###l', '.h##s##l.', '..#####..', '...lll...'],
+           {'r': WHITE, 'h': COLDSTEEL_HI, '#': COLDSTEEL, 'l': COLDSTEEL_LO, 's': NIGHTICE, 'e': ICE_HI})
+    cv.put(-17, 2, WHITE)
+    cv.put(-13, 2, WHITE)
+    # ice grows off the medallion to the left: three spikes from one root, inked so they read on a bright sky
+    spikes = (((-33, -2), (-26, 5)), ((-29, -5), (-25, 4)), ((-34, 6), (-26, 7)))
+    cells = []
+    for tip, root in spikes:
+        steps = max(abs(tip[0] - root[0]), abs(tip[1] - root[1]))
+        for i in range(steps + 1):
+            t = i / float(steps)
+            x = round(root[0] + (tip[0] - root[0]) * t)
+            y = round(root[1] + (tip[1] - root[1]) * t)
+            cells.append((x, y, ICE_HI if t > 0.35 else ICE))
+            if t < 0.6:
+                cells.append((x + 1, y, ICE_LO))
+                cells.append((x, y + 1, ICE))
+        cells.append((tip[0], tip[1], WHITE))
+    painted = {(x, y) for x, y, _ in cells}
+    for x, y, _ in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in painted and x + dx < -24:
+                cv.put(x + dx, y + dy, INK, 150)
+    for x, y, c in cells:
+        cv.put(x, y, c)
+    # right: the glaive, its haft bound in rime, the long single-edged blade sweeping up off the end
+    collar_right(cv, COLDSTEEL, COLDSTEEL_HI, COLDSTEEL_LO)
+    x0 = BAR_W + 6
+    s = BAR_W + 16
+    cv.rect(x0 - 1, 1, s, 5, INK)
+    cv.hline(x0, s - 1, 2, COLDSTEEL_HI)
+    cv.hline(x0, s - 1, 3, COLDSTEEL)
+    cv.hline(x0, s - 1, 4, COLDSTEEL_LO)
+    for x in (x0 + 2, x0 + 6):
+        cv.vline(x, 2, 4, ICE_HI)
+
+    def blade(x, y):
+        t = (x - s) / 16.0
+        if not 0.0 <= t <= 1.0:
+            return False
+        back = 5.5 - 9.0 * t ** 1.6
+        return back - (2.0 + 6.0 * math.sin(math.pi * (0.25 + 0.75 * t))) <= y <= back
+    cv.shape(blade, s - 1, -6, s + 17, 7, ICE, ICE_HI, WHITE, ICE_LO)
+    # the edge catches the light along its whole length
+    for x in range(s + 2, s + 16):
+        top = min(y for y in range(-6, 8) if blade(x, y))
+        cv.put(x, top + 1, WHITE, 210)
+    # the socket, and the hook on the blade's back
+    cv.rect(s - 1, 0, s + 1, 6, INK)
+    cv.vline(s, 1, 5, COLDSTEEL_HI)
+    cv.art(s + 3, 6, ['#c#', '.#c', '..#'], {'#': INK, 'c': COLDSTEEL_HI})
+    # under the bar: icicles all along, long ones at the quarters and in the middle
+    for x in range(3, BAR_W - 3):
+        if x % 4 == 1 and rnd.random() < 0.7:
+            icicle(cv, x, WIN_H + 1, rnd.choice((1, 1, 2, 2, 3)))
+    for q, n in ((1, 6), (2, 8), (3, 6)):
+        x = round(BAR_W * q / 4.0) - 1
+        icicle(cv, x, WIN_H + 1, n, wide=True)
+    return cv.pinned()
+
+
+DUNGEON_OVER = {'sentinel': over_sentinel, 'frostbound': over_frostbound}
+DUNGEON_HUE = {'sentinel': TALLOW, 'frostbound': ICE}
 
 OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
         'warden': over_warden}
@@ -719,7 +827,7 @@ TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugg
         'sun': ('#ffc85a', '#b98aff'), 'saint': ('#f0d9a8', '#e83a4a'), 'herald': ('#ffd070', '#ff8a2a'),
         'helios': ('#ffe9a0', '#9a4dff'), 'unbroken': ('#b98aff', '#e6d4ff'), 'nihil': ('#8d4dff', '#e04dff'),
         'aetherion': ('#ff7a1e', '#ff3b1e'),
-        'sentinel': ('#ffb44a', '#ff5a36')}
+        'sentinel': ('#ffb44a', '#ff5a36'), 'frostbound': ('#9fd8ff', '#4a7dff')}
 
 
 # ----------------------------------------------------------------------------- strips, pip, sheets

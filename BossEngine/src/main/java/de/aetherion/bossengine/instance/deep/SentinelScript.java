@@ -326,6 +326,11 @@ public final class SentinelScript implements BossScript {
     }
 
     @Override
+    public boolean isArriving() {
+        return arriveTick >= 0;
+    }
+
+    @Override
     public void abort() {
         clearFight();
         if (arena != null) {

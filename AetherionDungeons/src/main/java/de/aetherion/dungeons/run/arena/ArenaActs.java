@@ -18,10 +18,22 @@ public final class ArenaActs {
             Map.entry("bars_down", new BarsAct(false)),
             Map.entry("roll_call", new RollCallAct()));
 
+    /** The Anchor Chamber: the tomb of ice breaks, the lake breaks along its seams into floes and heals at the end. */
+    private static final Map<String, ArenaAct> FLOOR_TWO = Map.ofEntries(
+            Map.entry("gate_open", new GateAct(true)),
+            Map.entry("gate_shut", new GateAct(false)),
+            Map.entry("tomb_break", new TombBreakAct()),
+            Map.entry("floe_break", new FloeBreakAct()),
+            Map.entry("floe_mend", new FloeMendAct()));
+
     private ArenaActs() {
     }
 
     public static Map<String, ArenaAct> of(int floor) {
-        return floor == 1 ? FLOOR_ONE : Map.of();
+        return switch (floor) {
+            case 1 -> FLOOR_ONE;
+            case 2 -> FLOOR_TWO;
+            default -> Map.of();
+        };
     }
 }

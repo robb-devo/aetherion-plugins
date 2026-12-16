@@ -161,7 +161,9 @@ public final class BarChrome {
         /** Aetherion: black scales with embers in the seams, the horned head, a wing. */
         AETHERION(11, 0xFF7A1E, 0xFF3B1E),
         /** The Sentinel: a barred window with tallow light behind it, the padlock, the brass key; red at Lockdown. */
-        SENTINEL(12, 0xFFB44A, 0xFF5A36);
+        SENTINEL(12, 0xFFB44A, 0xFF5A36),
+        /** The Frostbound: lake ice with cracks in it, the great helm, the glaive, icicles; deep blue once the rime is off him. */
+        FROSTBOUND(13, 0x9FD8FF, 0x4A7DFF);
 
         final char under;
         final char over;

@@ -1,140 +1,71 @@
+# file-version: 2 (a file with an older version, or none, is backed up to .bak and replaced on start)
 # ============================================================
-# The Frostbound – Floor 2 dungeon boss
-# Giant snowman. Needs real gear, skills, pet, boosters, or dungeon kit.
-# Overworld combat bounces.
+# THE FROSTBOUND - boss of Frostbound, Floor 2 of the Deep
+# The last of the garrison's watch, frozen at his post on the anchored lake
+# since the chains were cut. The whole fight lives in
+#   de.aetherion.bossengine.instance.deep.FrostboundScript
+# (the tomb, Glaive Sweep, Icefall, Frost Breath and its walls, Stomp and
+# its cracks, the Leap, the thaw at 60 %, the floes at 30 %, the end).
+# This file gives the body it walks in, its health gate and its plain blow.
+# Health: combat/BossCurve (14,000 alone, +67 % per further player of the party).
+# Blows: damage by gear, combat/BossDamage (reference 100, rung 1 of the Deep).
+# Loot: none here. The run pays it out of the Reliquaries behind the arena.
 # ============================================================
-
 id: dungeon_frostbound
 display-name: "&b&lThe Frostbound"
-entity-type: SNOW_GOLEM
+entity-type: HUSK
 model-engine-id: ""
-
 attributes:
-  max-health: 90000
+  max-health: 14000
   movement-speed: 0.21
-  attack-damage: 200
-  scale: 2.85
-  follow-range: 34
+  attack-damage: 40
+  # the body mob_f2_frostbound is sized for this scale (about 6 blocks tall): keep it in every phase
+  scale: 2.6
+  follow-range: 56
   knockback-resistance: 1.0
-
 equipment:
-  helmet: CARVED_PUMPKIN
+  helmet: AIR
   chestplate: AIR
   leggings: AIR
   boots: AIR
   main-hand: AIR
   off-hand: AIR
   drop-chance: 0.0
-
 options:
-  glowing: true
-  custom-name-visible: true
-  silent: false
+  glowing: false
+  custom-name-visible: false
+  silent: true
   invulnerable-spawn-ticks: 20
   persistent: true
   remove-when-far-away: false
   prevent-item-pickup: true
-
 conditions:
+  # one per run world; several runs stand side by side on a backend
   max-instances: 48
-  leash-radius: 38
+  leash-radius: 0
   leash-action: TELEPORT
-
 phases:
-  - id: packed
+  - id: watch
     health-percent: 100
     display-name: "&b&lThe Frostbound"
-    skills:
-      - type: SLAM_LEAP
-        trigger: ON_TIMER
-        interval-ticks: 90
-        upward: 1.12
-        range: 22
-        slam-radius: 4.6
-        slam-damage: 140
-
-  - id: blizzard
-    health-percent: 55
-    display-name: "&b&lThe Frostbound &7(&fBlizzard&7)"
-    transition:
-      duration-ticks: 80
-      invulnerable: true
-      freeze-ai: true
-      start-radius: 8.0
-      end-radius: 2.2
-      particle: SNOWFLAKE
-      extra-particle: CLOUD
-      points: 64
-      height: 0.35
+    skills: []
+  - id: thaw
+    health-percent: 60
+    display-name: "&b&lThe Frostbound &7(&3Thaw&7)"
     attributes:
-      movement-speed: 0.26
-      attack-damage: 260
-      scale: 3.25
-    skills:
-      - type: SOUND
-        trigger: ON_PHASE
-        sound: ENTITY_SNOW_GOLEM_HURT
-        volume: 1.4
-        pitch: 0.45
-      - type: SLAM_LEAP
-        trigger: ON_TIMER
-        interval-ticks: 70
-        upward: 1.22
-        range: 24
-        slam-radius: 5.4
-        slam-damage: 180
-
-  - id: hearth
-    health-percent: 22
-    display-name: "&b&lThe Frostbound &7(&cHearths&7)"
-    transition:
-      duration-ticks: 80
-      invulnerable: true
-      freeze-ai: true
-      start-radius: 10.0
-      end-radius: 2.6
-      particle: SNOWFLAKE
-      extra-particle: CLOUD
-      points: 72
-      height: 0.45
+      movement-speed: 0.25
+      attack-damage: 44
+      scale: 2.6
+    skills: []
+  - id: floes
+    health-percent: 30
+    display-name: "&b&lThe Frostbound &7(&9The Floes&7)"
     attributes:
-      movement-speed: 0.05
-      attack-damage: 300
-      scale: 3.55
-    skills:
-      - type: SOUND
-        trigger: ON_PHASE
-        sound: BLOCK_BEACON_DEACTIVATE
-        volume: 1.2
-        pitch: 0.6
-
-skills:
-  - type: SOUND
-    trigger: ON_SPAWN
-    sound: ENTITY_SNOW_GOLEM_AMBIENT
-    volume: 1.5
-    pitch: 0.45
-
-  - type: DIALOG
-    trigger: ON_SPAWN
-    broadcast: false
-    radius: 64
-    message: "&b&lThe Frostbound&7: &fCarrot's decorative. The rest of me is a workplace hazard."
-
-  - type: PARTICLE_AURA
-    trigger: ON_TIMER
-    interval-ticks: 8
-    particle: SNOWFLAKE
-    count: 10
-    radius: 1.1
-    extra: 0.01
-
-  - type: DIALOG
-    trigger: ON_DEATH
-    broadcast: false
-    radius: 64
-    message: "&b&lThe Frostbound&7: &7Puddle filed. Portal's awake."
-
+      movement-speed: 0.25
+      attack-damage: 48
+      scale: 2.6
+    skills: []
+skills: []
 loot:
   damage-based: true
   participation-threshold-percent: 5.0

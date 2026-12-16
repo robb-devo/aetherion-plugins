@@ -41,12 +41,6 @@ public class T2MechanicListener implements Listener {
         if (event.getHand() != EquipmentSlot.HAND) {
             return;
         }
-        for (BossInstance instance : bosses.getOccupying()) {
-            if (instance.clickFrostHearth(event.getPlayer(), event.getRightClicked())) {
-                event.setCancelled(true);
-                return;
-            }
-        }
         if (keys.isBeamFx(event.getRightClicked())) {
             event.setCancelled(true);
             return;
@@ -63,12 +57,6 @@ public class T2MechanicListener implements Listener {
         }
         if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
-        }
-        for (BossInstance instance : bosses.getOccupying()) {
-            if (instance.clickFrostHearth(player, event.getEntity())) {
-                event.setCancelled(true);
-                return;
-            }
         }
         if (keys.isBeamFx(event.getEntity())) {
             event.setCancelled(true);

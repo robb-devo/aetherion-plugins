@@ -62,7 +62,7 @@ public final class BossEngine extends JavaPlugin {
         saveResourceIfMissing("bosses/bridge_troll.yml");
         // rewritten for the Deep (2026-12): the prototype's file on a server is backed up and replaced
         de.aetherion.bossengine.helios.HeliosModule.syncResource(this, "bosses/dungeon_sentinel.yml");
-        saveResourceIfMissing("bosses/dungeon_frostbound.yml");
+        de.aetherion.bossengine.helios.HeliosModule.syncResource(this, "bosses/dungeon_frostbound.yml");
         saveResourceIfMissing("bosses/dungeon_aetherion.yml");
         saveResourceIfMissing("bosses/pathwarden.yml");
         saveResourceIfMissing("melodies/balkan_bump.nbs");
@@ -109,6 +109,8 @@ public final class BossEngine extends JavaPlugin {
 
         de.aetherion.bossengine.instance.BossScripts.register(de.aetherion.bossengine.instance.deep.SentinelScript.ID,
                 de.aetherion.bossengine.instance.deep.SentinelScript::new);
+        de.aetherion.bossengine.instance.BossScripts.register(de.aetherion.bossengine.instance.deep.FrostboundScript.ID,
+                de.aetherion.bossengine.instance.deep.FrostboundScript::new);
         helios = new de.aetherion.bossengine.helios.HeliosModule(this);
         try {
             helios.enable();

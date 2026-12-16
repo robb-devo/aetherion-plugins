@@ -78,6 +78,14 @@ floors:
     warden-name: "The Frost Marshal"
     step-toughness: 150
     gear: {en: "Recommended: Warden's gear (rung 1)", de: "Empfohlen: Wärter-Ausrüstung (Stufe 1)"}
+    # the Anchor Chamber: its inner gate (the prop row with the role arena_gate, else this model nearest the mark),
+    # the tomb of ice that breaks (pieces that fly) and the floes (a broken seam is this many cells of water wide)
+    arena:
+      gate-cmd: 9224
+      gate-ticks: 30
+      debris: 18
+      tomb-debris: 28
+      floe: {width: 3, debris: 6}
     monsters:
       f2_watchman: {name: "Rime Watchman", role: grunt, entity: ZOMBIE, health: 170, blows: 9, speed: 0.23, move: spear_thrust}
       f2_hound:    {name: "Frost Hound", role: pack, entity: WOLF, health: 68, blows: 14, speed: 0.32, move: pack_leap}
