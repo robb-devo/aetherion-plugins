@@ -53,13 +53,16 @@ PAVE = {
     "main": Mix([("stone_bricks", 4), ("andesite", 3), ("cobblestone", 2), ("polished_andesite", 1)], scale=2.4,
                 seed=501),
     "kerb": Mix([("cobblestone", 4), ("andesite", 1.5), ("mossy_cobblestone", 1.0)], scale=2.0, seed=503),
-    "street": Mix([("cobblestone", 4), ("andesite", 2.5), ("gravel", 1.0), ("stone_bricks", 0.8)], scale=2.2,
+    # a quay is set stone from wall to water: no gravel and no bare earth between the houses either
+    "street": Mix([("cobblestone", 4), ("andesite", 2.5), ("stone_bricks", 1.2), ("mossy_cobblestone", 0.6)], scale=2.2,
                   seed=505),
-    "lane": Mix([("cobblestone", 3), ("gravel", 2), ("andesite", 1.5), ("coarse_dirt", 1)], scale=2.0, seed=507),
+    "lane": Mix([("cobblestone", 3), ("andesite", 2), ("mossy_cobblestone", 0.8), ("stone_bricks", 0.5)], scale=2.0,
+                seed=507),
     "square": Mix([("andesite", 4), ("stone_bricks", 3), ("cobblestone", 2.2), ("polished_andesite", 1.2),
                    ("mossy_cobblestone", 0.4)], scale=2.6, seed=509),
     "edge": Mix([("polished_andesite", 2), ("stone_bricks", 3), ("andesite", 1)], scale=2.0, seed=511),
-    "fore": Mix([("cobblestone", 3), ("gravel", 2), ("coarse_dirt", 1.4), ("andesite", 1)], scale=2.0, seed=513),
+    "fore": Mix([("cobblestone", 3), ("andesite", 1.6), ("mossy_cobblestone", 0.7), ("stone_bricks", 0.6)], scale=2.0,
+                seed=513),
     "yard": Mix([("grass_block", 3), ("coarse_dirt", 1.2), ("podzol", 0.4)], scale=3.0, seed=515),
 }
 QUAYWALL = Mix([("stone_bricks", 4), ("cobblestone", 2), ("andesite", 2), ("mossy_stone_bricks", 1.4),
@@ -608,6 +611,63 @@ def lamp_round(w):
             w.marks["lamp_round_" + name] = [best["x"], best["y"], best["z"]]
 
 
+def dressing(w, c0, log=print):
+    """Anker Square and the quay, dressed (all props but the anchor's plinth): the old bower anchor of the first
+    ship set up as the square's monument, the town's standards where the square meets the quay, what was landed
+    today along the quay's edge, and before the houses what a harbour keeps out of doors."""
+    import streetlife
+    ax, az = 40, -291
+    for dx in range(-2, 3):
+        for dz in range(-2, 3):
+            ring = max(abs(dx), abs(dz))
+            x, z = ax + dx, az + dz
+            if ring == 2:                                                 # the lowest step: a ring of slabs
+                w.set(x, Y + 1, z, slab("andesite" if abs(dx) == abs(dz) else "stone_brick"))
+            elif ring == 1:
+                w.set(x, Y + 1, z, "stone_bricks" if (dx + dz) % 2 else "polished_andesite")
+                if dx and dz:
+                    w.set(x, Y + 2, z, slab("stone_brick"))
+                else:
+                    face = ("east" if dx < 0 else "west") if dx else ("south" if dz < 0 else "north")
+                    w.set(x, Y + 2, z, stair("stone_brick", face))
+            else:
+                w.set(x, Y + 1, z, "polished_andesite")
+                w.set(x, Y + 2, z, "polished_andesite")
+                w.set(x, Y + 3, z, "chiseled_stone_bricks")
+    kit.note(c0, "anchor", ax, Y + 4, az, scale=2.6, facing="north")
+    for x in (30, 50):
+        kit.note(c0, "banner_pole", x, Y + 1, -294, text="town", face="north")
+    # the square: the fish market's two stalls and the day's catch on its east side, nets and racks drying along
+    # the west wall, two benches that look past the anchor out to sea
+    for (key, x, z, kw) in (
+            ("stall", 50, -289, dict(facing="west", kind="stall_fish")),
+            ("stall", 50, -284, dict(facing="west", kind="stall_produce")),
+            ("baskets", 51, -292, dict(face="west")), ("cask", 52, -287, dict(face="west")),
+            ("baskets", 51, -286, dict(face="west")), ("barrels", 51, -281, dict(face="north")),
+            ("case", 48, -281, dict(face="north")),
+            ("netrack", 28, -287, dict(face="east")), ("fishrack", 28, -284, dict(face="east")),
+            ("cask", 28, -282, dict(face="east")), ("ropecoil", 29, -281, dict(face="east")),
+            ("bench", 35, -287, dict(face="north")), ("bench", 45, -287, dict(face="north"))):
+        kit.note(c0, key, x, Y + 1, z, optional=True, **kw)
+    # what was landed today, in heaps along the quay's edge (behind the bollards, clear of the houses' side)
+    heaps = ((("crates", 0, 0), ("cask", 3, 0), ("ropecoil", -2, -1)),
+             (("barrels", 0, 0), ("case", 3, -1)),
+             (("netrack", 0, 0), ("cask", 3, 0), ("baskets", -2, 0)),
+             (("sacks", 0, 0), ("sacks", 1, -1), ("case", -2, 0)),
+             (("crates", 0, 0), ("barrels", 3, -1), ("ropecoil", -2, 0)),
+             (("fishrack", 0, 0), ("baskets", 2, -1), ("cask", -2, 0)))
+    k = 0
+    for x in range(QUAY[0] + 6, QUAY[2] - 4, 9):
+        x += int(hash01(x, 3, 7, 9133) * 3) - 1
+        if 32 <= x <= 48:                                                 # the pier's mouth stays open
+            continue
+        for (key, dx, dz) in heaps[k % len(heaps)]:
+            if streetlife.apart(w, x + dx, -300 + dz, 1):
+                kit.note(c0, key, x + dx, Y + 1, -300 + dz, face="north", optional=True)
+        k += 1
+    streetlife.dress(w, BOX, Y, share=0.10, log=log, name="anker", table="harbour", trades=0.3, busy=True)
+
+
 # ------------------------------------------------------------------------------------------------ the build
 def build(w, g, log=print):
     t = T.Town("anker", BOX, Y, seed=91)
@@ -683,7 +743,7 @@ def build(w, g, log=print):
     kit.note(c0, "stage", 70, Y + 1, -298, name="street_sweeper", facing="north")
     kit.note(c0, "stage", 22, Y + 1, -276, name="lamp_lighter", facing="north")
     kit.note(c0, "stage", 40, Y + 1, -332, name="egon", facing="south")
-    kit.note(c0, "anchor", 40, Y + 1, -291)
+    dressing(w, c0, log)
     w.marks["arrival_pier"] = [40.5, Y + 1.0, PIER[1] + 1.5]
     lamp_round(w)
     w.marks["fish_hall"] = [-37.5, Y + 1.0, -296.5]

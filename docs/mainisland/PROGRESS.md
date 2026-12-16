@@ -61,6 +61,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
 | `colosseum.py` | the Colosseum: an eight-sided arena (podium, rows, roofed gallery), the Lists, the Proctor's box, the forecourt |
 | `wilds.py` | the mountain's summit (the High Bell) and the wild places: Tarn toll, the Veil and its grotto, Moss's glade, the Greenwell, the Sedge, the Old Mead House, the mere's jetty, signposts |
+| `streetlife.py` | what a town sets before its houses once they stand: tubs, troughs, casks, benches, trade signs, awnings, stores against blank walls, lines of pennants and washing; all optional notes for `props.py` |
 | `dress.py` | the last pass before the props: water held, loose sand firmed, every lamp mark seated (wall, post, chain), arrival marks set on the real floor |
 | `props.py` | every lamp mark and every note becomes a prop of the pack (lamp families per district, signposts along the roads, seats, light blocks, barriers, posts); nothing may stand in a talk room, on a road or in a block |
 | `propview.py` | pictures with the props in them (the caster's depth picture + the models' faces) |
@@ -250,16 +251,44 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   The ray caster got an optional depth picture (`CAST_DEPTH`, `AetherionTutorial/tools/isle/cast.c`) for
   `propview.py`.
 
+- **The detail pass** (2026-12-16 afternoon, one push). What a visitor sees at street level:
+  - Roofs (`kit.Roofing`): weathering runs along the courses (a few tiles in a row, more over the eaves) instead
+    of blots; board roofs are one wood (`SHINGLE`: a darker board read as a hole, tried twice).
+  - Lullvane's and Anker's paving has no gravel and no earth (`capital.PAVE`, `harbour.PAVE`); the mine's and the
+    farm's yard is a quiet grey (`mine.YARDMIX`), earth only at its ragged rim.
+  - Masonry windows have depth: a sloping sill and a lintel of cut stone (`kit.Building.dress`), ground-storey
+    shutters; `dress.clear_shutters` takes shutters off again over road cells and in talk rooms.
+  - 26 more props (cmd 8755-8780, 181 in the family): 12 trade signs with pictures (`sign_baker` ...), four striped
+    awnings, `bunting`, `laundry` (one model stretched across a street: scale = span / 3), `flower_trough`,
+    `tub_tree`, `tub_bush`, `pots`, `cask`, `case`, `rope_coil`, `banner_pole_town`.
+  - `streetlife.py` reads the built town and leaves **optional** notes: `props.py` sets an optional note only where
+    it breaks no rule and never moves it (`dropped` in `isle.json` carries the reason). Lullvane: 317 notes (57
+    doors dressed, 26 trade signs, 12 awnings, 208 stores, pennants over the High Street, washing over the
+    lanes); the town's standards before the hall, a tall banner on the bell tower, goods behind the market
+    stalls. Anker: the old bower anchor on a stepped plinth as the square's monument, two fish-market stalls,
+    nets and racks, benches, heaps of landed cargo along the quay behind the bollards, the town's standards.
+    Villages (`streetlife.villages`: Gullrest, Clucksworth, Southridge, Eastwood): casks, benches, sacks, pots
+    beside the doors, on grass and shingle as well; `props.weed` cuts what would grow up through a prop.
+    The trades on the signs are invented street scenery: no NPC stands behind them.
+  - Timber bridges (`bridges.timber`): stone abutments, cross beams on piles with knee braces, stringers, tall
+    end posts (two carry the lamps), the name board on the rail. `check.py` checks the bridges from the marks now
+    (`x1`, `x2`, `half` in `marks.bridges`).
+  - Great mushrooms (`flora.cap_cells`): round in plan, red ones a dome with a hanging rim, brown ones a low
+    table with a crown; old ones stand on a swollen foot (not beside the forager: `foot=False`).
+  - `check.py`: 39 checks. New: no barrier or chain in the riding width of Lullvane's streets; optional notes
+    that were left out are listed, not failed; a stage's plane ignores dropped notes (and `props.Stages.beside`
+    keeps optional things out of that plane as the check reads it).
+  - Numbers after this pass: 1,355 props (418 lamps), the fullest chunk holds 20 (limit 48), 62 seats.
+
 ## Next (in this order)
 
 1. Props, what is left: the wall map's picture (`world_map`, cmd 8463) still shows the old world: paint it from
    the new island with `AetherionItems/tools/gen_world_map.py` once the places are final; mooring ropes from the
    bollards to the ships (decor.py has ropes); the inscription at the Last Gate (302 72 236) and the toll board
    (241 71 126) carry the plain bronze `plaque` without words.
-2. Detail pass. Seen in the last pictures and not good enough yet: the great mushrooms' caps are lumps; the board
-   roofs' random patches (shipwright's shed, the timber yard's sheds); the Tarn Bridge and the toll hut are plain;
-   the capital's walls at street level are flat; plus the older list under "Things a successor must know".
-3. `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `README.md`, `BUILDS.md`, `PROJECT_STATE.md`.
+2. `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `README.md`, `BUILDS.md`, `PROJECT_STATE.md`.
+3. Seen and left (small): the mine yard's edges (a wall or fence), single bank blocks beside the mill, the
+   straight east rim of the Borderlands, rim boards crossing red roofs where wings meet.
 
 ## Things a successor must know
 

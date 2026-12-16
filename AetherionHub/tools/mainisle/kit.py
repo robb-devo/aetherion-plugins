@@ -16,6 +16,8 @@ lamps (lamp() leaves a mark, dress.py sets the lamp prop and its light), no cont
 no leaves on or beside the frame timber (a log that touches leaves is a tree the Foraging plugin fells), nothing
 that burns, grows or falls.
 """
+import numpy as np
+
 from build import Mix, mix_set, stair, slab, turn_dir
 from noise import value, hash01, Rng
 
@@ -108,7 +110,7 @@ def bay_posts(n):
 class Roofing:
     """A roof's covering: a main material in patches with one or two others (weathering), and the rim's timber."""
 
-    def __init__(self, main, others=(), trim="dark_oak", ridge=None, seed=0, scale=1.7, eave=False):
+    def __init__(self, main, others=(), trim="dark_oak", ridge=None, seed=0, scale=1.7, eave=False, runs=True):
         self.main = main
         self.others = list(others)              # [(material, share)]
         self.trim = trim
@@ -116,22 +118,49 @@ class Roofing:
         self.seed = seed
         self.scale = scale
         self.eave = eave                        # the lowest course in the rim's timber
+        self.runs = runs                        # False: single tiles only (for coverings of strong contrast)
 
-    def at(self, wx, wy, wz):
-        # small clusters (two or three tiles) rather than blots: half noise, half hash
-        v = 0.55 * float(value(wx + wy * 0.6, wz - wy * 0.4, self.scale, self.seed)) \
-            + 0.45 * float(hash01(wx, wy, wz, self.seed + 3))
+    def at(self, wx, wy, wz, k=None):
+        """The tile of a cell. A roof is laid in courses, so its weathering runs along them: a few tiles in a row
+        that were replaced or have gone dark, a single one here and there, more of them in the two courses over
+        the eaves where the wet stands (k: the course, counted up from the wall's line). No blots."""
+        if not self.others:
+            return self.main
+        if not self.runs:
+            v = float(hash01(wx, wy, wz, self.seed + 3))
+            acc = 0.0
+            for mat, share in self.others:
+                acc += share
+                if v < acc:
+                    return mat
+            return self.main
+        run = float(value(wx + wz, wy * 7.31 + 0.5, self.scale * 1.25, self.seed))
+        v = 0.72 * run + 0.28 * float(hash01(wx, wy, wz, self.seed + 3))
+        q = self._quantiles()
+        boost = 1.9 if (k is not None and k <= 1) else 1.0
         acc = 0.0
         for mat, share in self.others:
-            acc += share
-            if v < 0.2 + acc * 0.6:
+            acc += share * boost
+            if v < float(np.interp(min(acc, 0.95), q[0], q[1])):
                 return mat
         return self.main
+
+    def _quantiles(self):
+        """What value of the weathering noise lies under a given share of the cells (measured once)."""
+        q = getattr(self, "_q", None)
+        if q is None:
+            xs = np.arange(4000)
+            v = np.array([0.72 * float(value(x * 3 + 1, (x % 61) * 7.31 + 0.5, self.scale * 1.25, self.seed))
+                          + 0.28 * float(hash01(x, x % 61, x * 7, self.seed + 3)) for x in xs.tolist()])
+            shares = np.linspace(0.0, 1.0, 41)
+            q = self._q = (shares, np.quantile(v, shares))
+        return q
 
     def but(self, **kw):
         r = Roofing.__new__(Roofing)
         r.__dict__.update(self.__dict__)
         r.__dict__.update(kw)
+        r.__dict__.pop("_q", None)
         return r
 
 
@@ -355,6 +384,7 @@ class Building:
         self.wings, self.doors, self.feats, self.parts = [], [], [], []
         self.lit = lit
         self.open = {}              # (x, y, z) -> state: windows and doors in the walls
+        self.dress = {}             # (x, y, z) -> state: cut stone in the wall around them (sills, heads)
         self.front_set = []         # (x, y, z, state): shutters, sills, pots in front of the walls
         self.reserved = set()       # frame-plane cells taken by them (no brace there)
         self.windows = {}           # (wing index, storey, face) -> list of facade indices with a window
@@ -514,6 +544,15 @@ class Building:
                             for y in range(y0, y0 + tall):
                                 self.open[(wall[i][0], y, wall[i][1])] = s.glass
                         done.extend(idx)
+                        if not framed:
+                            # a window in masonry has depth: its head is chamfered and, at the street, its sill
+                            # slopes outward; both are cut from the quoins' stone and stay inside the wall
+                            cut = s.quoin.replace("_bricks", "_brick")
+                            for i in idx:
+                                if y0 + tall < fy + fh:
+                                    self.dress[(wall[i][0], y0 + tall, wall[i][1])] = stair(cut, OPP[face], top=True)
+                                if f == 0 and y0 - 1 > fy:
+                                    self.dress[(wall[i][0], y0 - 1, wall[i][1])] = stair(cut, OPP[face])
                         # in front of the wall: shutters, a sill, flowers
                         fr = (lambda i: cells[i]) if proud else (lambda i: (cells[i][0] + dx, cells[i][1] + dz))
                         room_l = i0 - 1 >= b0 and (i0 - 1) not in taken
@@ -521,6 +560,10 @@ class Building:
                         shut = framed and room_l and room_r and rng.chance(0.85 if front else 0.6)
                         if not framed and f >= 1 and room_l and room_r:
                             shut = rng.chance(0.5)
+                        if not framed and f == 0 and not proud and room_l and room_r:
+                            # at the street they lie flat on the wall (its own dice: the houses stay as they were)
+                            shut = float(hash01(wall[i0][0] * 3 + 1, y0, wall[i0][1] * 5 + 2, self.seed + 91)) < (
+                                0.55 if front else 0.3)
                         if shut:
                             for i in (i0 - 1, i0 + ww):
                                 x, z = fr(i)
@@ -598,7 +641,7 @@ class Building:
                 else:
                     c.set(x, fy, z, s.quoin)                    # a string course between masonry storeys
                 for y in range(fy + 1, fy + fh):
-                    st = self.open.get((x, y, z))
+                    st = self.open.get((x, y, z)) or self.dress.get((x, y, z))
                     if st:
                         c.set(x, y, z, st)
                     elif framed:
@@ -711,7 +754,7 @@ class Building:
                 if self._dropped(p, x, y, z, H2):
                     continue
                 wx, wy, wz = c.at(x, y, z)
-                mat = m.trim if kind == "rim" or (m.eave and k < 0) else m.at(wx, wy, wz)
+                mat = m.trim if kind == "rim" or (m.eave and k < 0) else m.at(wx, wy, wz, k)
                 thick = kind == "rim" and not p.light
                 hi = y
                 if ridge:
@@ -992,10 +1035,11 @@ DAUB = Mix([("packed_mud", 1)], seed=120)
 BOARDS = Mix([("spruce_planks", 5), ("dark_oak_planks", 1.3)], scale=1.8, seed=121)
 CHIMNEY = Mix([("bricks", 4), ("granite", 1.0), ("cobblestone", 1.5), ("andesite", 1.0)], scale=2.0, seed=123)
 
-SLATE = Roofing("deepslate_tile", [("deepslate_brick", 0.16), ("cobbled_deepslate", 0.08)], trim="dark_oak", seed=201)
-REDTILE = Roofing("brick", [("granite", 0.12), ("mud_brick", 0.06)], trim="dark_oak", seed=203)
-SHINGLE = Roofing("spruce", [("dark_oak", 0.22)], trim="dark_oak", seed=205)
-REDWOOD = Roofing("mangrove", [("crimson", 0.12)], trim="dark_oak", seed=207)
+SLATE = Roofing("deepslate_tile", [("deepslate_brick", 0.14), ("cobbled_deepslate", 0.06)], trim="dark_oak", seed=201)
+REDTILE = Roofing("brick", [("granite", 0.07), ("mud_brick", 0.06)], trim="dark_oak", seed=203)
+# boards are one wood: a darker board here and there reads as a hole from any distance (tried twice)
+SHINGLE = Roofing("spruce", [], trim="dark_oak", seed=205, runs=False)
+REDWOOD = Roofing("mangrove", [("crimson", 0.07)], trim="dark_oak", seed=207)
 TEAL = Roofing("dark_prismarine", [("warped", 0.07)], trim="dark_oak", seed=209)
 
 STYLES = {

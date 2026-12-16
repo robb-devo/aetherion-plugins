@@ -62,13 +62,16 @@ PAVE = {
     "main": Mix([("stone_bricks", 4), ("andesite", 3), ("polished_andesite", 1.2), ("cobblestone", 1.6),
                  ("cracked_stone_bricks", 0.5)], scale=2.4, seed=401),
     "kerb": Mix([("cobblestone", 4), ("andesite", 1.5), ("mossy_cobblestone", 0.8)], scale=2.0, seed=403),
-    "street": Mix([("cobblestone", 3.5), ("andesite", 3), ("stone_bricks", 1.5), ("gravel", 0.8)], scale=2.2,
+    "street": Mix([("cobblestone", 3.5), ("andesite", 3), ("stone_bricks", 1.5), ("mossy_cobblestone", 0.4)], scale=2.2,
                   seed=405),
-    "lane": Mix([("cobblestone", 3), ("andesite", 2), ("gravel", 1.6), ("coarse_dirt", 0.8)], scale=2.0, seed=407),
+    # inside the walls nothing is bare earth: lanes and the strips before the houses are set stone as well
+    "lane": Mix([("cobblestone", 3), ("andesite", 2), ("stone_bricks", 0.7), ("mossy_cobblestone", 0.5)], scale=2.0,
+                seed=407),
     "square": Mix([("stone_bricks", 5), ("polished_andesite", 2.2), ("andesite", 2), ("cracked_stone_bricks", 0.4)],
                   scale=2.8, seed=409),
     "edge": Mix([("polished_andesite", 3), ("stone_bricks", 2)], scale=2.0, seed=411),
-    "fore": Mix([("cobblestone", 3), ("gravel", 2), ("andesite", 1.5), ("coarse_dirt", 1)], scale=2.0, seed=413),
+    "fore": Mix([("cobblestone", 3), ("andesite", 2), ("stone_bricks", 1), ("polished_andesite", 0.5)], scale=2.0,
+                seed=413),
     "yard": Mix([("grass_block", 1)], seed=415),
 }
 
@@ -349,6 +352,31 @@ def yards(w, t, rng, log=print):
     log("lullvane: %d garden trees" % trees)
 
 
+def dressing(w, t):
+    """The squares' own dress (all of it props): the town's standards before the hall, its long banner on the bell
+    tower, clipped trees in tubs where the court's outer ring crosses its diagonals, stores beside the market's
+    stalls."""
+    c = Canvas(w, 0, 0, 0)
+    y = t.y
+    fx, fz = FOUNTAIN
+    for z in (-158, -170):                                              # either side of the hall's steps
+        kit.note(c, "banner_pole", 15, y + 1, z, text="town", face="east")
+    kit.note(c, "banner", 13, y + 10, -147, face="east", text="town", kind="tall")
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            kit.note(c, "tubtree", fx + 11 * sx, y + 1, fz + 11 * sz, face="south", optional=True)
+    mx, mz = MARKET_CROSS
+    goods = ("sacks", "case", "pots", "cask", "crate", "case", "sacks", "pots")
+    for i, (sx, sz) in enumerate([(42, -230), (48, -221), (62, -221), (68, -230), (42, -221), (68, -221),
+                                  (48, -230), (62, -230)]):
+        back = -1 if sz < mz else 1                                     # behind the stall, away from its buyers
+        side = 2 if i % 2 else -2
+        kit.note(c, goods[i], sx + side, y + 1, sz + back, face="south" if sz < mz else "north", optional=True)
+        if i % 3 == 0:
+            kit.note(c, goods[(i + 3) % 8], sx - side, y + 1, sz + back, face="south" if sz < mz else "north",
+                     optional=True)
+
+
 def plan(g):
     """The terrace inside the wall (and a few cells beyond) is level and no wood grows on it."""
     inside = g.capital_sd > -3
@@ -428,6 +456,11 @@ def build(w, g, log=print):
                 if w.inside(wx, wy, wz) and 0 <= g.h2[wz - P.Z0, wx - P.X0] < 2 * Y:
                     continue                                            # the road outside already falls away
                 w.set(wx, wy, wz, PAVE["main"].at(wx, wy, wz))
+    dressing(w, t)
+    # the life of the streets, once everything stands: pennants over the High Street, washing over the lanes
+    import streetlife
+    runs = [("bunting", MAIN[0][1], 12, 6)] + [("laundry", pts, 15, 6) for (_, pts, _) in LANES]
+    streetlife.dress(w, BOX, Y, runs=runs, log=log, name="lullvane")
     out = os.environ.get("MAINISLE_PLANS")
     if out:
         t.picture(os.path.join(out, "lullvane_plan.png"))

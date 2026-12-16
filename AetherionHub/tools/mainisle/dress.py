@@ -119,6 +119,43 @@ def hold_water(w, log=print):
     log("water: %d gaps closed with rock" % shut)
 
 
+def clear_shutters(w, g, log=print):
+    """An open shutter lies flat on its wall and still takes a hand's breadth of the cell before it. Over a road
+    that is head room, beside an NPC it is the talk's own space: there the shutters come off again (the kit hangs
+    them without knowing who will stand where)."""
+    import land
+    import plan as P
+    ids = [i for i, s in enumerate(w.palette) if "_trapdoor" in s and "open=true" in s]
+    if not ids:
+        return
+    yy, zz, xx = np.nonzero(np.isin(w.blocks, ids))
+    stages = [n for n in getattr(w, "notes", []) if n["key"] == "stage"]
+    face = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+    off = 0
+    for iy, iz, ix in zip(yy.tolist(), zz.tolist(), xx.tolist()):
+        x, y, z = ix + w.x0, iy + w.y0, iz + w.z0
+        gx, gz = x - P.X0, z - P.Z0
+        gone = False
+        if 0 <= gz < g.h2.shape[0] and 0 <= gx < g.h2.shape[1] and g.h2[gz, gx] >= 0 \
+                and g.use[gz, gx] != land.BRIDGE:
+            top = int(g.h2[gz, gx]) // 2 + 2                              # the road's own surface: the top block
+            while top > y - 8 and (top >= y or not w.inside(x, top, z) or w.is_air(x, top, z)):
+                top -= 1                                                 # near its height (a town's paving lies
+            gone = 0 < y - top <= 4                                      # a little over the road's line)
+        for s in stages:
+            if gone or abs(x - s["x"]) > 4 or abs(z - s["z"]) > 4:
+                continue
+            fx, fz = face[s.get("facing") or "south"]
+            ox, oy, oz = x - s["x"], y - s["y"], z - s["z"]
+            side, depth = ox * -fz + oz * fx, ox * fx + oz * fz
+            if 0 <= oy < 4 and ((abs(side) <= 3 and depth == 0) or (abs(side) <= 1 and 1 <= depth <= 3)):
+                gone = True
+        if gone:
+            w.set(x, y, z, "air")
+            off += 1
+    log("shutters: %d taken off over roads and in talk rooms" % off)
+
+
 def settle_loose(w, log=print):
     """Sand and gravel lie on something: a cell of them over air or water becomes its firm cousin."""
     firm = {"sand": "sandstone", "red_sand": "red_sandstone", "gravel": "cobblestone"}

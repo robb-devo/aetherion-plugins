@@ -413,17 +413,13 @@ def check_roads(d, rep):
     rep.add("roads", True, "left out: %d cells of the ruined King's Road, %d under the jambs of Lullvane's gates"
             % (ruin, jamb), must=False)
     import bridges
-
-    class G:
-        pass
-    try:
-        g = G()
-        g.use = use
-        g.H = d.f["H"]
-        loose = bridges.check(g)
-        rep.add("roads", not loose, "road over water that is no bridge of the plan: %s" % (loose or "none"))
-    except Exception as e:                                               # the bridge sites need the whole fields
-        rep.add("roads", True, "bridges not checked here (%s)" % type(e).__name__, must=False)
+    marks = d.isle["marks"].get("bridges") or []
+    if marks and "half" in marks[0]:
+        loose = bridges.check(use, marks)
+        rep.add("roads", not loose, "road over water that is no bridge of the plan: %s (%d bridges)"
+                % (loose or "none", len(marks)))
+    else:
+        rep.add("roads", True, "bridges not checked here (none in this window)", must=False)
 
 
 # ------------------------------------------------------------------------------------------------- stages
@@ -454,7 +450,7 @@ def stage_room(d, x, y, z, f):
     if nofloor:
         why.append("no floor before it at %s" % nofloor)
     # nothing of the furniture or the lamps in the talk plane (one cell deep on the listener's side as well)
-    for o in lamps + [n for n in notes if n.get("key") not in ("stage", "door", "memory")]:
+    for o in lamps + [n for n in notes if n.get("key") not in ("stage", "door", "memory") and not n.get("dropped")]:
         ox, oy, oz = o["x"] - x, o["y"] - y, o["z"] - z
         side, depth = ox * sx + oz * sz, ox * fx + oz * fz
         if abs(side) <= SIDE and 0 <= depth <= 1 and -1 <= oy < HIGH and (side, depth) != (0, 0):
@@ -751,6 +747,25 @@ def check_props(d, rep):
             dist = np.abs(b[:, None, :] - pos[None, :, :]).max(axis=2).min(axis=1) if len(pos) else np.full(len(b), 99.0)
             stray += int((dist > 3.6).sum())
     rep.add("props", stray == 0, "barriers no prop accounts for: %d of %d" % (stray, len(bar)))
+    # the capital's streets keep their riding width: nothing to bump into (a prop's barrier or post) in the three
+    # middle cells of a street, the five of a main street; its lanes are for walking
+    import capital
+    ride = []
+    for (name, pts, wd) in capital.MAIN + capital.STREETS:
+        half = (wd - 3) // 2
+        (ax, az), (bx, bz) = pts
+        n = max(abs(bx - ax), abs(bz - az))
+        sx, sz = (bx > ax) - (bx < ax), (bz > az) - (bz < az)
+        for k in range(n + 1):
+            for o in range(-half, half + 1):
+                x, z = ax + sx * k + (o if sz else 0), az + sz * k + (o if sx else 0)
+                for y in (capital.Y + 1, capital.Y + 2):
+                    if d.inside(x, y, z) and d.name(x, y, z) in ("barrier", "chain"):
+                        ride.append("%s at %d %d %d" % (name, x, y, z))
+    rep.add("props", not ride, "props in the riding width of the capital's streets: %d%s" % (
+        len(ride), "".join("\n         " + r for r in ride[:30])))
+    rep.add("props", True, "street life left out where it would have broken a rule: %d" % report.get("dropped", 0),
+            must=False)
     # the budget
     chunks = {}
     for e in plist:

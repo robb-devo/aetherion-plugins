@@ -72,6 +72,15 @@ BOARDS = {
     'mill': 'minecraft:item/bread',
 }
 CLOTHS = ('town', 'watch', 'king', 'mining', 'farming', 'fishing', 'forage', 'arena')
+TRADES = {
+    # the town's trades: more hanging signs (their codes follow the family's first batch, so nothing moves)
+    'baker': 'minecraft:item/bread', 'tailor': 'minecraft:item/shears', 'cobbler': 'minecraft:item/iron_boots',
+    'apothecary': 'minecraft:item/experience_bottle', 'books': 'minecraft:item/book',
+    'chandler': 'minecraft:item/candle', 'butcher': 'minecraft:item/porkchop',
+    'armourer': 'minecraft:item/iron_chestplate', 'jeweller': 'minecraft:item/emerald',
+    'saddler': 'minecraft:item/saddle', 'potter': 'minecraft:item/flower_pot', 'clock': 'minecraft:item/clock_00',
+}
+AWNINGS = {'red': (150, 44, 38), 'green': (58, 104, 62), 'blue': (44, 74, 128), 'ochre': (196, 146, 54)}
 TABLES = ('plain', 'work', 'fish', 'map', 'assay', 'honey', 'hook', 'sort')
 
 # The names the island wears: (lines, style). Stone tablets are let into walls and parapets; the boards hang on chains
@@ -149,10 +158,14 @@ _NAMES = (
        'baskets', 'pack']
     # hoists and the saw pit; the names cut in stone and painted on boards
     + ['hoist_hook', 'sling_load', 'long_saw'] + ['name_' + n for n in NAMES]
+    # the life of the streets: trades' signs, awnings, lines of pennants and of washing, green in tubs, stores
+    + ['sign_' + t for t in TRADES] + ['awning_' + a for a in AWNINGS]
+    + ['bunting', 'laundry', 'flower_trough', 'tub_bush', 'tub_tree', 'pots', 'banner_pole_town', 'cask', 'case',
+       'rope_coil']
 )
 CODES = {name: 8600 + i for i, name in enumerate(_NAMES)}
 FOOT = {'town_lamp': -16, 'dead_lamp': -16, 'statue_warden': -16, 'banner_pole_watch': -16, 'banner_pole_torn': -16,
-        'tarp': -16, 'log_crane': -16}
+        'tarp': -16, 'log_crane': -16, 'banner_pole_town': -16}
 SEAT_TOP = 8.6
 
 
@@ -357,6 +370,18 @@ def sprite_x(z0, y0, z1, y1, x, tex):
     return e
 
 
+def sprite_z(x0, y0, x1, y1, z, tex, uv=None):
+    """A flat picture standing in the x-y plane (it shows to the front and the back) at z."""
+    e = face_box([x0, y0, z - 0.05], [x1, y1, z + 0.05], tex)
+    for f in ('east', 'west', 'up', 'down'):
+        del e['faces'][f]
+    u0, v0, u1, v1 = uv or (0, 0, 16, 16)
+    e['faces']['south']['uv'] = [u0, v0, u1, v1]
+    e['faces']['north']['uv'] = [u1, v0, u0, v1]
+    e['shade'] = False
+    return e
+
+
 def tilt(els, r):
     """The same rotation on every element that has none (a whole part leaning as one)."""
     for e in els:
@@ -437,6 +462,55 @@ def paint(G):
             return fold if (x + y // 4) % 5 == 0 else field
         if name in ('town', 'arena'):
             G._paint('pennant_' + name, 8650 + CLOTHS.index(name), 4, streamer)
+    cream = (226, 214, 190)
+    for i, (name, colour) in enumerate(AWNINGS.items()):
+        def canvas_stripes(x, y, colour=colour):
+            # stripes down the slope; the last four rows are the valance's scallops (one to a stripe)
+            if y == 14 and x % 4 in (0, 3):
+                return None
+            if y == 15 and x % 4 != 1 and x % 4 != 2:
+                return None
+            c = colour if x % 8 < 4 else cream
+            return tuple(int(v * 0.9) for v in c) if y in (11, 12) else c
+        G._paint('awning_' + name, 8760 + i, 3, canvas_stripes)
+
+    def pennants(x, y):
+        # four small flags side by side, each 8 x 12 texels of a 32 px sheet, pointing down
+        if y >= 12:
+            return None
+        k, dx = x // 8, x % 8
+        if abs(dx - 3.5) > 4.0 - y / 3.0:
+            return None
+        c = ((166, 48, 40), cream, (46, 78, 134), (212, 168, 66))[k]
+        return tuple(int(v * 0.86) for v in c) if y == 0 else c
+    G._paint('bunting', 8770, 3, pennants, size=32)
+
+    def washing(x, y):
+        # a sheet, a shirt, a pair of breeches (top row), a striped towel and a smock (bottom row) on a 32 px sheet
+        row, yy = y // 16, y % 16
+        if row == 0:
+            if x < 10:
+                return (232, 226, 210) if (x % 5) else (214, 208, 192)
+            if x < 22:
+                dx = x - 10
+                if yy < 2 and dx in (5, 6):
+                    return None
+                if yy >= 6 and (dx < 2 or dx > 9):
+                    return None
+                return (152, 62, 52) if yy not in (5, 15) else (128, 50, 42)
+            dx = x - 22
+            if yy >= 4 and dx in (4, 5):
+                return None
+            return (72, 88, 122) if yy > 1 else (58, 70, 100)
+        if x < 10:
+            return (58, 104, 100) if yy % 4 < 2 else (226, 220, 204)
+        if x < 22:
+            dx = x - 10
+            if abs(dx - 5.5) > 2.5 + yy * 0.22:
+                return None
+            return (198, 150, 60) if yy not in (0, 15) else (170, 126, 48)
+        return None
+    G._paint('laundry', 8771, 3, washing, size=32)
 
     def slate(x, y):
         if x in (0, 15) or y in (0, 15):
@@ -1002,7 +1076,7 @@ def pennant(G, cloth):
     return G.model({'w': DARK, 'g': G.NS + 'gilt', 'c': G.NS + 'pennant_' + cloth}, els, particle=DARK)
 
 
-def banner_pole(G, torn=False):
+def banner_pole(G, torn=False, cloth='watch'):
     """A standard on its pole: a spear-headed staff (foot at y = -16), a cross bar, the cloth hanging from it. Torn:
     the King's, left where it fell."""
     els = tiled([7.2, -16.0, 7.2], [8.8, 28.0, 8.8], '#w')
@@ -1015,7 +1089,7 @@ def banner_pole(G, torn=False):
         del c['faces'][f]
     els.append(c)
     return G.model({'w': TAR, 'i': IRON, 'g': G.NS + ('bronze' if torn else 'gilt'),
-                    'c': G.NS + ('cloth_king' if torn else 'cloth_watch')}, els, particle=TAR)
+                    'c': G.NS + ('cloth_king' if torn else 'cloth_' + cloth)}, els, particle=TAR)
 
 
 def crest(G, name):
@@ -1833,6 +1907,148 @@ def long_saw(G):
     return G.model({'s': STEEL, 'w': SPRUCE, 'i': IRON}, els, particle=STEEL)
 
 
+# ------------------------------------------------------------------------------------ the life of the streets
+def awning(G):
+    """A shop's awning (the base model; a child per cloth): striped canvas on a rod along the wall (z = 0), sloping
+    out over the window on two iron stays, a scalloped valance at its outer edge. Three blocks wide."""
+    els = tiled([-16.0, 13.2, 0.0], [32.0, 14.4, 1.2], '#w')
+    rot = R(22.5, 'x', 8.0, 13.8, 0.6)
+    for x0 in (-16.0, 0.0, 16.0):
+        c = face_box([x0, 13.6, 0.6], [x0 + 16.0, 14.0, 18.2], '#c', rot=rot)
+        for f in ('up', 'down'):
+            c['faces'][f] = {'texture': '#c', 'uv': [0, 0, 16, 12]}
+        for f in ('north', 'south', 'east', 'west'):
+            c['faces'][f] = {'texture': '#c', 'uv': [0, 0, 16, 0.5] if f in ('north', 'south') else [0, 0, 0.5, 12]}
+        els.append(c)
+        v = sprite_z(x0, 3.9, x0 + 16.0, 7.4, 16.9, '#c', uv=(0, 11, 16, 16))
+        v['shade'] = True
+        els.append(v)
+    for x in (-15.6, 30.9):
+        els += [B(x, 6.6, 0.0, x + 0.7, 7.3, 16.8, '#i'), B(x, 6.6, 0.0, x + 0.7, 13.4, 0.7, '#i')]
+    return G.model({'w': DARK, 'i': IRON, 'c': G.NS + 'awning_red'}, els, particle=DARK)
+
+
+def _line(sag=3.0):
+    """A line hung between two walls, three blocks long along x and sagging in the middle: (rope pieces, y at x)."""
+    def y_at(x):
+        return 14.0 - sag * (1.0 - ((x - 8.0) / 24.0) ** 2)
+    els = []
+    for k in range(8):
+        x0 = -16.0 + k * 6.0
+        y = y_at(x0 + 3.0)
+        els.append(B(x0, y - 0.3, 7.7, x0 + 6.0, y + 0.3, 8.3, '#r'))
+    return els, y_at
+
+
+def bunting(G):
+    """A line of pennants across a street: twelve small flags in the town's four colours. Three blocks long along
+    x; hung between two houses and scaled to the street's width."""
+    els, y_at = _line()
+    for k in range(12):
+        x = -14.0 + k * 4.0
+        y = y_at(x) - 0.3
+        c = k % 4
+        els.append(sprite_z(x - 1.7, y - 5.0, x + 1.7, y, 8.0, '#c', uv=(c * 4, 0, c * 4 + 4, 6)))
+    return G.model({'r': G.ROPE, 'c': G.NS + 'bunting'}, els, particle=G.ROPE)
+
+
+def laundry(G):
+    """A washing line across a lane: a sheet, a shirt, breeches, a towel, a smock. Three blocks long along x."""
+    els, y_at = _line(2.4)
+    for (x0, x1, drop, uv) in ((-14.0, -5.0, 9.5, (0, 0, 5, 8)), (-3.0, 4.0, 7.5, (5, 0, 11, 8)),
+                               (6.0, 12.0, 8.5, (11, 0, 16, 8)), (14.0, 20.5, 7.0, (0, 8, 5, 16)),
+                               (22.5, 30.5, 9.0, (5, 8, 11, 16))):
+        y = min(y_at(x0), y_at(x1)) - 0.2
+        els.append(sprite_z(x0, y - drop, x1, y, 8.0, '#c', uv=uv))
+    return G.model({'r': G.ROPE, 'c': G.NS + 'laundry'}, els, particle=G.ROPE)
+
+
+def _blooms(spots, y, size=6.0):
+    els = []
+    for (x, z, tex) in spots:
+        els += [sprite_z(x - size / 2, y, x + size / 2, y + size, z, tex),
+                sprite_x(z - size / 2, y, z + size / 2, y + size, x, tex)]
+    return els
+
+
+def flower_trough(G):
+    """A stone trough of flowers before a house: cut stone with a rim, earth, a row of blooms and a little green.
+    Two blocks wide."""
+    els = [B(-6.0, 0.0, 3.4, 22.0, 5.0, 12.6, '#s'), B(-6.6, 5.0, 2.8, 22.6, 6.2, 4.2, '#s'),
+           B(-6.6, 5.0, 11.8, 22.6, 6.2, 13.2, '#s'), B(-6.6, 5.0, 4.2, -5.2, 6.2, 11.8, '#s'),
+           B(21.2, 5.0, 4.2, 22.6, 6.2, 11.8, '#s'), B(-5.2, 5.0, 4.2, 21.2, 5.7, 11.8, '#e'),
+           B(-7.0, 0.0, 2.6, -4.6, 1.4, 13.4, '#k'), B(20.6, 0.0, 2.6, 23.0, 1.4, 13.4, '#k')]
+    els += [B(-3.0, 5.7, 5.2, 2.0, 8.2, 10.6, '#l'), B(13.0, 5.7, 5.6, 18.6, 7.8, 10.4, '#l'),
+            B(5.0, 5.7, 5.8, 9.6, 7.2, 10.2, '#l')]
+    els += _blooms(((-3.2, 8.2, '#a'), (1.4, 7.4, '#b'), (5.6, 8.6, '#c'), (10.2, 7.6, '#a'), (14.6, 8.4, '#d'),
+                    (19.0, 7.6, '#b')), 6.4)
+    return G.model({'s': ANDESITE, 'k': STONE, 'e': 'minecraft:block/dirt', 'l': 'minecraft:block/azalea_leaves',
+                    'a': 'minecraft:block/poppy', 'b': 'minecraft:block/cornflower',
+                    'c': 'minecraft:block/oxeye_daisy', 'd': 'minecraft:block/dandelion'}, els, particle=ANDESITE)
+
+
+def _tub(x, z, r=5.4, h=6.4):
+    els = drum(x, z, r, 0.0, h, '#p', '#e')
+    for y in (0.8, h - 1.8):
+        els += octo(B(x - r - 0.3, y, z - r - 0.3, x + r + 0.3, y + 0.9, z + r + 0.3, '#i'), [x, y, z])
+    return els
+
+
+def tub_bush(G):
+    """A wooden tub with a flowering shrub, clipped round."""
+    els = _tub(8.0, 8.0)
+    els += [B(2.6, 6.4, 2.6, 13.4, 13.0, 13.4, '#l'), B(4.2, 13.0, 4.2, 11.8, 16.6, 11.8, '#l'),
+            B(1.4, 8.2, 4.4, 14.6, 11.6, 11.6, '#l'), B(4.4, 8.2, 1.4, 11.6, 11.6, 14.6, '#l')]
+    return G.model({'p': PLANK, 'i': IRON, 'e': 'minecraft:block/dirt',
+                    'l': 'minecraft:block/flowering_azalea_leaves'}, els, particle=PLANK)
+
+
+def tub_tree(G):
+    """A wooden tub with a small clipped tree: a bare stem and a round head. The pride of a doorway."""
+    els = _tub(8.0, 8.0, 5.0, 6.0)
+    els += [B(7.2, 6.0, 7.2, 8.8, 16.0, 8.8, '#t')]
+    els += [B(3.0, 15.0, 3.0, 13.0, 26.0, 13.0, '#l'), B(4.6, 26.0, 4.6, 11.4, 28.6, 11.4, '#l'),
+            B(1.6, 17.4, 4.6, 14.4, 23.6, 11.4, '#l'), B(4.6, 17.4, 1.6, 11.4, 23.6, 14.4, '#l'),
+            B(4.4, 13.6, 4.4, 11.6, 15.0, 11.6, '#l')]
+    return G.model({'p': PLANK, 'i': IRON, 'e': 'minecraft:block/dirt', 't': LOG,
+                    'l': 'minecraft:block/azalea_leaves'}, els, particle=PLANK)
+
+
+def pots(G):
+    """A potter's ware set down: a tall jar, a wide crock with its lid, a small jug."""
+    els = drum(1.0, 8.6, 4.2, 0.0, 9.6, '#a') + drum(1.0, 8.6, 2.4, 9.6, 12.0, '#a') + drum(1.0, 8.6, 3.0, 12.0, 13.0, '#a')
+    els += drum(11.4, 6.0, 4.8, 0.0, 6.6, '#b') + drum(11.4, 6.0, 5.2, 6.6, 7.6, '#c') + [B(10.6, 7.6, 5.2, 12.2, 8.6, 6.8, '#c')]
+    els += drum(9.0, 13.6, 2.6, 0.0, 5.2, '#c') + drum(9.0, 13.6, 1.5, 5.2, 6.8, '#c') + [
+        B(11.2, 2.0, 13.1, 12.6, 5.6, 14.1, '#c')]
+    return G.model({'a': 'minecraft:block/terracotta', 'b': 'minecraft:block/brown_terracotta',
+                    'c': 'minecraft:block/white_terracotta'}, els, particle='minecraft:block/terracotta')
+
+
+def one_cask(G):
+    """One cask standing by a door, its bung in and a dipper on its head."""
+    els = cask(8.0, 8.0, 5.2, 0.0, 13.4)
+    els += [B(6.0, 13.4, 9.0, 11.6, 14.2, 10.2, '#w'), B(10.2, 13.4, 8.4, 12.2, 15.4, 10.8, '#w'),
+            B(7.2, 6.0, 13.0, 8.8, 7.6, 14.6, '#w')]
+    return G.model({'p': PLANK, 'i': IRON, 't': 'minecraft:block/barrel_top', 'w': SPRUCE}, els, particle=PLANK)
+
+
+def one_case(G):
+    """One packing case with a smaller one on it askew and a sack leaning against it."""
+    els = crate(0.0, 0.0, 2.6, 12.0, 10.4, 11.0)
+    els += crate(1.6, 10.6, 4.0, 8.0, 6.4, 7.6, r=R(22.5, 'y', 5.6, 10.6, 7.8))
+    els += [B(12.4, 0.0, 4.6, 17.6, 7.4, 11.4, '#b', r=R(-22.5, 'z', 12.4, 0.0, 8.0)),
+            B(10.9, 7.0, 6.6, 12.9, 8.6, 9.4, '#r')]
+    return G.model({'p': PLANK, 'd': DARK, 'b': G.NS + 'burlap', 'r': G.ROPE}, els, particle=PLANK)
+
+
+def rope_coil(G):
+    """A hawser coiled down on the quay: three turns and its end."""
+    els = ring('y', 8.0, 8.0, 6.6, 4.4, 0.0, 2.2, '#r') + ring('y', 8.0, 8.0, 6.0, 3.8, 2.2, 4.3, '#r')
+    els += ring('y', 8.0, 8.0, 5.4, 3.4, 4.3, 6.2, '#r')
+    els += [B(13.4, 0.0, 9.0, 20.0, 1.8, 10.8, '#r', r=R(22.5, 'y', 13.4, 0.0, 9.9))]
+    return G.model({'r': G.ROPE}, els, particle=G.ROPE)
+
+
 def build(G):
     """(built models, their light centres, base models). Called by gen_world_props.main()."""
     paint(G)
@@ -1879,8 +2095,15 @@ def build(G):
         'offering_bowl': offering_bowl(G), 'baskets': baskets(G), 'pack': pack(G),
     })
     built.update({'hoist_hook': hoist_hook(G), 'sling_load': sling_load(G), 'long_saw': long_saw(G)})
+    built.update({'bunting': bunting(G), 'laundry': laundry(G), 'flower_trough': flower_trough(G), 'tub_bush': tub_bush(G),
+                  'tub_tree': tub_tree(G), 'pots': pots(G), 'banner_pole_town': banner_pole(G, cloth='town'),
+                  'cask': one_cask(G), 'case': one_case(G), 'rope_coil': rope_coil(G)})
     bases = {'shop_sign': shop_sign(G), 'banner': banner(G), 'name_stone': name_plate(G, 'stone'),
-             'name_board': name_plate(G, 'board'), 'name_plank': name_plate(G, 'plank')}
+             'name_board': name_plate(G, 'board'), 'name_plank': name_plate(G, 'plank'), 'awning': awning(G)}
+    for t, icon in TRADES.items():
+        built['sign_' + t] = G.child(bases['shop_sign']['elements'], G.NS + 'shop_sign', {'icon': icon})
+    for a in AWNINGS:
+        built['awning_' + a] = G.child(bases['awning']['elements'], G.NS + 'awning', {'c': G.NS + 'awning_' + a})
     for n, (_, style) in NAMES.items():
         built['name_' + n] = G.child(bases['name_' + style]['elements'], G.NS + 'name_' + style,
                                      {'t': G.NS + 'name_' + n})

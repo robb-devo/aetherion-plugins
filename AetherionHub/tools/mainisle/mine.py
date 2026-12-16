@@ -51,7 +51,9 @@ STAGES = {                                      # NPC id -> (x, z, facing): feet
     "slag_poet": (53, 96, "west"),
 }
 
-YARDMIX = Mix([("coarse_dirt", 4), ("gravel", 3.2), ("cobblestone", 1.3), ("andesite", 0.6)], scale=1.7, seed=701)
+# the yard is beaten grey: gravel with the stone the carts lose, earth only in the odd hollow (and at its ragged rim)
+YARDMIX = Mix([("coarse_dirt", 0.55), ("gravel", 5), ("cobblestone", 2.2), ("andesite", 1.5), ("tuff", 0.7)], scale=1.6,
+              seed=701)
 APRON = Mix([("cobblestone", 4), ("andesite", 2.2), ("gravel", 1.4), ("stone_bricks", 0.8)], scale=1.9, seed=702)
 MINEFLOOR = Mix([("cobblestone", 3), ("gravel", 2), ("andesite", 2), ("coarse_dirt", 1.2), ("tuff", 1)], scale=2.4,
                 seed=703)

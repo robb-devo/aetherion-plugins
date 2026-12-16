@@ -372,35 +372,62 @@ def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
 
 
 # ------------------------------------------------------------------------------------------------- great mushrooms
-def great_cap(w, x, y, z, kind, h, r, lean=None):
+def cap_cells(kind, r):
+    """The cells of a great mushroom's cap round its middle (0, 0, 0 = the cell on the stem's top): a shell one
+    block thick, round in plan. Red: a dome whose rim hangs; brown: a low table with its edge a step down."""
+    cells = set()
+    if r <= 1:
+        cells = {(dx, 0, dz) for dx in (-1, 0, 1) for dz in (-1, 0, 1) if not (dx and dz) or kind == "red"}
+        if kind == "red":
+            cells = {(dx, -1 if dx or dz else 0, dz) for (dx, _, dz) in cells if not (dx and dz)} | {(0, 0, 0)}
+        return cells
+    lim = r + 0.35
+    if kind == "red":
+        hc = 1 if r == 2 else int(round(r * 0.75))
+
+        def top(d):
+            u = d / (r + 0.5)
+            return int(math.floor(hc * math.sqrt(max(0.0, 1.0 - u * u)) + 0.35)) if u < 1 else -9
+        for dx in range(-r - 1, r + 2):
+            for dz in range(-r - 1, r + 2):
+                d = math.hypot(dx, dz)
+                if d > lim:
+                    continue
+                t = top(d)
+                out = top(d + 1.0) if d + 1.0 <= lim else None           # the next ring out, or the rim
+                low = (t - 1 if r >= 3 else t) if out is None else min(t, out + 1)
+                for yy in range(low, t + 1):
+                    cells.add((dx, yy, dz))
+    else:
+        for dx in range(-r - 1, r + 2):
+            for dz in range(-r - 1, r + 2):
+                d = math.hypot(dx, dz)
+                if d > lim:
+                    continue
+                cells.add((dx, 1 if d <= r - 0.5 else 0, dz))
+                if r >= 4 and d > r - 0.65:                              # an old one's edge droops
+                    cells.add((dx, -1, dz))
+    return cells
+
+
+def great_cap(w, x, y, z, kind, h, r, lean=None, foot=True):
     """A great mushroom. (x, y, z): the stem's foot; h: the stem's height; r: the cap's radius (1..4); kind "red"
-    (a dome with a hanging skirt) or "brown" (a flat table); lean: (dx, dz) to bend the stem once on its way up.
-    The cap's skin is outside and on top; underneath and inside it shows its pores. Returns the cap's middle."""
+    (a dome with a hanging rim) or "brown" (a low table); lean: (dx, dz) to bend the stem once on its way up.
+    The cap's skin is outside and on top; underneath and inside it shows its pores. An old one stands on a
+    swollen foot. Returns the cap's middle."""
     tx, tz = x, z
-    for k in range(h):
+    cells = cap_cells(kind, r)
+    crown = max(dy for (dx, dy, dz) in cells if dx == 0 and dz == 0)
+    for k in range(h + crown):
         if lean and h >= 5 and k == (h * 3) // 5:
             w.set(tx, y + k, tz, "mushroom_stem")
             tx, tz = tx + lean[0], tz + lean[1]
         w.set(tx, y + k, tz, "mushroom_stem")
+    if foot and h >= 7 and r >= 3:
+        for (ax, az) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if w.is_air(x + ax, y, z + az) or w.name(x + ax, y, z + az) in ("fern", "short_grass", "tall_grass"):
+                w.set(x + ax, y, z + az, "mushroom_stem")
     top = y + h
-    cells = {}
-    if kind == "red":
-        drop = 1 if r <= 1 else 2 if r == 2 else 3
-        for dx in range(-r, r + 1):
-            for dz in range(-r, r + 1):
-                d = math.hypot(dx, dz)
-                if d <= r - 0.55 or r <= 1 and d < 1.2 and dx * dz == 0:
-                    cells[(dx, 0, dz)] = True
-                elif d <= r + 0.42 and r >= 2:
-                    for k in range(1, drop + 1):
-                        cells[(dx, -k, dz)] = True
-        if r <= 1:
-            cells = {(0, 0, 0): True, (1, -1, 0): True, (-1, -1, 0): True, (0, -1, 1): True, (0, -1, -1): True}
-    else:
-        for dx in range(-r, r + 1):
-            for dz in range(-r, r + 1):
-                if math.hypot(dx, dz) <= r + 0.42 and not (r <= 1 and dx and dz):
-                    cells[(dx, 0, dz)] = True
     name = "red_mushroom_block" if kind == "red" else "brown_mushroom_block"
     for (dx, dy, dz) in cells:
         if not w.inside(tx + dx, top + dy, tz + dz):
@@ -412,7 +439,7 @@ def great_cap(w, x, y, z, kind, h, r, lean=None):
         if w.is_air(tx + dx, top + dy, tz + dz) or cur.endswith("_leaves") or cur in ("fern", "short_grass"):
             w.set(tx + dx, top + dy, tz + dz, "%s[%s]" % (name, ",".join("%s=%s" % (k, "true" if v else "false")
                                                                          for k, v in sorted(out.items()))))
-    return tx, top, tz
+    return tx, top + crown, tz
 
 
 # ------------------------------------------------------------------------------------------------- zones

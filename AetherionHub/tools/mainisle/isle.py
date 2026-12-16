@@ -27,6 +27,8 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
     log("ground %.1fs, palette %d, falls %d" % (time.time() - t, len(w.palette), len(g.falls)))
     if not ground_only:
         districts.build(w, g, only)
+        import streetlife
+        streetlife.villages(w, log)
         log("districts %.1fs" % (time.time() - t))
     if not bare:
         import flora
@@ -45,6 +47,7 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         import dress
         dress.hold_water(w, log)
         dress.settle_loose(w, log)
+        dress.clear_shutters(w, g, log)
         dress.settle_lamps(w, log)
         dress.settle_marks(w)
         import props

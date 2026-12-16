@@ -16,7 +16,7 @@ import fill
 import kit
 import land
 import plan as P
-from build import Canvas, Mix, mix_set, stair
+from build import Canvas, Mix, mix_set, slab, stair
 from noise import hash01
 
 MASONRY = kit.STONE
@@ -189,6 +189,9 @@ def stone(w, s):
 
 
 def timber(w, s):
+    """A timber bridge: plank deck on stringers and cross beams, piles with knee braces under the rails, a fence
+    rail between two-rail posts over the piles, stone under the banks' ends and four tall end posts (two of them
+    carry the lamps)."""
     c = Canvas(w, 0, 0, 0)
     hw, lvl, z0 = s.half, s.level, s.z
     rail = hw + 1
@@ -207,32 +210,52 @@ def timber(w, s):
             for y in (top + 1, top + 2, top + 3):
                 if not w.is_air(x, y, z):
                     w.set(x, y, z, "air")
-            if abs(j) == hw and w.name(x, top - 1, z) in SOFT:
-                w.set(x, top - 1, z, "spruce_log[axis=x]")               # the stringers
+            if not over:
+                _down(w, c, x, top - 1, z, WET, lvl, limit=8)            # the abutment under the deck's end
+            elif w.name(x, top - 1, z) in SOFT:
+                if x in piles:
+                    w.set(x, top - 1, z, "spruce_log[axis=z]")           # the cross beam on its piles
+                elif abs(j) == hw:
+                    w.set(x, top - 1, z, "spruce_log[axis=x]")           # the stringers
         for sj in (-1, 1):
             z = z0 + sj * rail
             if not w.inside(x, top, z):
                 continue
             if w.name(x, top, z) in SOFT:
-                w.set(x, top, z, "dark_oak_log[axis=x]")                 # the outrigger the rail stands on
+                if over:
+                    w.set(x, top, z, "spruce_log[axis=x]")               # the outrigger the rail stands on
+                else:
+                    mix_set(c, x, top, z, WET)                           # the abutment's wing
+                    _down(w, c, x, top - 1, z, WET, lvl, limit=8)
             if over and x in piles:
                 y = top - 1
                 while y > lvl - 8 and w.name(x, y, z) in SOFT:
                     w.set(x, y, z, "dark_oak_log[axis=y]")
                     y -= 1
-            for y in (top + 1, top + 2):
+            elif over and w.name(x, top - 1, z) in SOFT:
+                if x - 1 in piles:                                       # knee braces either side of a pile
+                    w.set(x, top - 1, z, stair("dark_oak", "west", top=True))
+                elif x + 1 in piles:
+                    w.set(x, top - 1, z, stair("dark_oak", "east", top=True))
+            for y in (top + 1, top + 2, top + 3):
                 if not w.is_air(x, y, z):
                     w.set(x, y, z, "air")
             if not over:
-                w.set(x, top + 1, z, "dark_oak_log[axis=y]")             # the posts on the banks
+                w.set(x, top + 1, z, "dark_oak_log[axis=y]")             # the tall posts on the banks
+                w.set(x, top + 2, z, "dark_oak_log[axis=y]")
                 if (x < s.x1) == (sj < 0):
-                    kit.lamp(c, x, top + 2, z, "post")
+                    kit.lamp(c, x, top + 3, z, "post")
+                else:
+                    w.set(x, top + 3, z, slab("spruce"))
             elif x in piles:
                 w.set(x, top + 1, z, "spruce_fence")
                 w.set(x, top + 2, z, "spruce_fence")
             else:
                 w.set(x, top + 1, z, "spruce_fence")
-    kit.note(c, "bridgename", (s.x1 + s.x2) // 2, s.top(s.x1) + 2, z0 + rail, text=s.spec["name"])
+    # the name's board hangs on the rail between two posts
+    ps = sorted(piles)
+    kit.note(c, "bridgename", (ps[0] + ps[1]) // 2 if ps[1] - ps[0] > 1 else ps[0], s.top(s.x1) + 2, z0 + rail,
+             text=s.spec["name"])
 
 
 def plan(g):
@@ -259,20 +282,21 @@ def build(w, g, log=print):
         (stone if spec["kind"] == "stone" else timber)(w, s)
         made.append(spec["name"])
         marks.append(dict(name=spec["name"], road=spec["road"], x=(s.x1 + s.x2) / 2.0, z=s.z,
-                          y=s.top((s.x1 + s.x2) // 2) + 1, water=s.level, kind=spec["kind"]))
+                          y=s.top((s.x1 + s.x2) // 2) + 1, water=s.level, kind=spec["kind"],
+                          x1=s.x1, x2=s.x2, half=s.half))
     w.marks["bridges"] = marks
     log("bridges: %d: %s" % (len(made), ", ".join(made)))
 
 
-def check(g):
-    """Every stretch of road over water must belong to a bridge of the plan."""
+def check(use, marks):
+    """Every stretch of road over water must belong to a bridge of the plan (marks: what build() left in
+    isle.json for each bridge it made)."""
     from scipy import ndimage
-    lab, n = ndimage.label(g.use == land.BRIDGE, structure=np.ones((3, 3)))
+    lab, n = ndimage.label(use == land.BRIDGE, structure=np.ones((3, 3)))
     loose = []
-    sites = [Site(g, spec) for spec in P.BRIDGES]
     for i in range(1, n + 1):
         zs, xs = np.nonzero(lab == i)
         cx, cz = xs.mean() + P.X0, zs.mean() + P.Z0
-        if not any(abs(cz - s.z) <= s.half + 1 and s.x1 - 1 <= cx <= s.x2 + 1 for s in sites):
+        if not any(abs(cz - m["z"]) <= m["half"] + 1 and m["x1"] - 1 <= cx <= m["x2"] + 1 for m in marks):
             loose.append((round(float(cx)), round(float(cz)), len(zs)))
     return loose

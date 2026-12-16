@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/awning",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.188,
+    -0.335,
+    0.024
+   ],
+   "scale": [
+    0.2418,
+    0.2418,
+    0.2418
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.088,
+    1.87,
+    -0.088
+   ],
+   "scale": [
+    0.1133,
+    0.1133,
+    0.1133
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.088,
+    1.87,
+    -0.088
+   ],
+   "scale": [
+    0.1133,
+    0.1133,
+    0.1133
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.079,
+    2.546,
+    -0.134
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.079,
+    2.546,
+    -0.134
+   ],
+   "scale": [
+    0.102,
+    0.102,
+    0.102
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.893,
+    -0.103
+   ],
+   "scale": [
+    0.0933,
+    0.0933,
+    0.0933
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    12.665,
+    7.321
+   ],
+   "scale": [
+    0.2917,
+    0.2917,
+    0.2917
+   ]
+  }
+ },
+ "textures": {
+  "c": "aetherion:item/world/awning_ochre"
+ }
+}

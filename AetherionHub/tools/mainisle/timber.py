@@ -548,7 +548,7 @@ def the_cut(w, g):
 def shroom(w, x, y, z, kind, h):
     """A great mushroom: the stem h high, the cap over it (flora.great_cap)."""
     import flora
-    flora.great_cap(w, x, y, z, kind, h, 2 if h < 6 else 3)
+    flora.great_cap(w, x, y, z, kind, h, 2 if h < 6 else 3, foot=False)      # (the forager talks beside them)
 
 
 def hollow(w, g):

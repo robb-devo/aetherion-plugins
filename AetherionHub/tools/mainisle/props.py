@@ -31,7 +31,7 @@ ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "ro
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
              "tollbar", "wallmap", "kings_tomb"}
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
-             "wallmap"}
+             "wallmap", "awning"}
 
 # notes that are places, not things
 MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate"}
@@ -496,6 +496,7 @@ SIMPLE = {
     "woodpile": ("wood_pile", 1.1, "floor", dict(body=((0, 0, 0),))),
     "tallypost": ("tally_post", 1.3, "floor", dict(post=1)),
     "mushroombaskets": ("baskets", 1.1, "floor", {}),
+    "baskets": ("baskets", 1.0, "floor", {}),
     "foragerpack": ("pack", 1.0, "floor", {}),
     "bookstack": ("book_stack", 1.0, "floor", {}),
     "meadbarrels": ("barrels", 1.3, "floor", dict(body=((0, 0, 0),))),
@@ -528,6 +529,16 @@ SIMPLE = {
     "scarecrow": ("scarecrow", 1.0, "floor", {}),
     "antlers": ("antlers", 1.3, "wall", {}),
     "pickrack": ("tool_rack", 1.0, "wall", dict(glow=12)),
+    # the life of the streets (streetlife.py)
+    "tubtree": ("tub_tree", 1.15, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
+    "tubbush": ("tub_bush", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "trough": ("flower_trough", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "cask": ("cask", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "case": ("case", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "pots": ("pots", 1.0, "floor", {}),
+    "barrels": ("barrels", 1.1, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
+    "crates": ("cargo", 1.05, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
+    "ropecoil": ("rope_coil", 1.1, "floor", {}),
 }
 
 STANDING = {"pickrack": ("road_tools", 1.1)}
@@ -548,6 +559,7 @@ class Placer:
     def __init__(self, w, g, log, rules=None):
         self.w, self.g, self.log, self.rules = w, g, log, rules
         self.moved, self.crowded = [], []
+        self.dropped = 0
         self.count = {}
         self.missed = []                                                 # (key, x, y, z, why)
         self.skipped = []
@@ -619,7 +631,8 @@ class Placer:
     def stall(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
-        kind = {"trader": "stall_produce", "gear_trader": "stall_gear"}.get(n.get("npc")) or STALLS[n["n"] % len(STALLS)]
+        kind = n.get("kind") or {"trader": "stall_produce", "gear_trader": "stall_gear"}.get(n.get("npc")) \
+            or STALLS[n["n"] % len(STALLS)]
         e = decor.add(w, kind, x, y, z, yaw=yaw_of(n["facing"]))
         e["src"] = "stall"
         self.done("stall")
@@ -630,7 +643,10 @@ class Placer:
         if seat is None:
             return self.miss(n, "no room")
         face = n.get("face") or n.get("facing")
-        e = decor.add(w, kind, n["x"], seat[0], n["z"], yaw=yaw_of(face) if face else 0.0)
+        e = decor.add(w, kind, n["x"], seat[0], n["z"], yaw=yaw_of(face) if face else 0.0,
+                      scale=float(n.get("scale", 1.0)))
+        if n.get("scale", 1.0) > 1.5:
+            e["view"] = FAR
         e["src"] = n["key"]
         self.done(n["key"])
 
@@ -638,6 +654,8 @@ class Placer:
         w = self.w
         if n.get("kind") == "long":
             name, s = "banner_arena", 2.0
+        elif n.get("kind") == "tall":
+            name, s = "banner_" + (n.get("text") or "town"), 2.2
         else:
             name, s = "banner_" + (n.get("isle") or n.get("text") or "town"), 1.0
         seat = wall_seat(w, n["x"], n["y"], n["z"], n["face"])
@@ -688,6 +706,38 @@ class Placer:
         e["view"] = FAR
         self.done(n["key"])
 
+    def awning(self, n):
+        """A shop's awning: three cells wide over a window, its rod on the wall."""
+        w = self.w
+        if n.get("hung"):                                                 # from the beam of the storey over it
+            x, y, z, behind = n["x"], n["y"], n["z"], 0.0
+            if not free(w, x, y, z):
+                return self.miss(n, "no room")
+        else:
+            seat = wall_seat(w, n["x"], n["y"], n["z"], n["face"], reach=1)
+            if seat is None:
+                return self.miss(n, "no wall")
+            x, y, z, behind = seat
+        rx, rz = decor.turn(1, 0, yaw_of(n["face"]))
+        if not all(free(w, x + rx * k, y, z + rz * k) for k in (-1, 1)):
+            return self.miss(n, "no room")
+        on_wall(w, "awning_" + n.get("cloth", "red"), x, y, z, n["face"], behind=behind, src="awning")
+        self.done("awning")
+
+    def line(self, n, name):
+        """A line across a street (pennants, washing): one model, stretched to the street's width, its ends on the
+        two walls just under the cell's top."""
+        w = self.w
+        span = n["span"]
+        s = span / 3.0
+        if n["axis"] == "x":
+            fx, fz, yaw = n["x"] + span / 2.0, n["z"] + 0.5, 0.0
+        else:
+            fx, fz, yaw = n["x"] + 0.5, n["z"] + span / 2.0, 90.0
+        e = put(w, name, fx, n["y"], fz, yaw=yaw, scale=s, up=0.84 - 14.0 / 16.0 * s, src=n["key"])
+        e["view"] = 2.0
+        self.done(n["key"])
+
     def banner_pole(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
@@ -695,6 +745,12 @@ class Placer:
         if seat is None:
             return self.miss(n, "no room")
         y, up = seat
+        if n.get("text") == "town":
+            e = put(w, "banner_pole_town", x + 0.5, y, z + 0.5, yaw=yaw_of(n.get("face") or "south"), scale=1.5,
+                    up=up, src="banner_pole")
+            e["view"] = FAR
+            post(w, x, y, z)
+            return self.done("banner_pole")
         if n.get("text") == "watch":
             name = "banner_pole_watch"
             yaw = 90.0 if abs(x - P.WALL_X) < 14 and abs(z - P.WALL_Z) > 14 else 0.0
@@ -1035,6 +1091,22 @@ class Placer:
         note moves with it). What finds no such place stands as noted and is named."""
         if n["key"] in MARKERS:
             return
+        if n.get("optional"):
+            # the life of the streets: what would break a rule where it is noted is left out, never moved
+            dry = Dry(self.w)
+            t = Placer(dry, self.g, self.log)
+            t.place(n)
+            bad = "no room" if not dry.props or t.missed else self.rules.broken(dry)
+            if bad is None and self.rules.stages.beside(n):
+                bad = "beside %s" % self.rules.stages.beside(n)
+            if bad is None:
+                dry.commit()
+                for k, v in t.count.items():
+                    self.count[k] = self.count.get(k, 0) + v
+            else:
+                n["dropped"] = bad
+                self.dropped += 1
+            return
         first = why = None
         wall = n["key"] in WALL_KEYS and bool(n.get("face") or n.get("facing")) and not n.get("hang")
         for c in shifts(n, wall=wall):
@@ -1084,6 +1156,10 @@ class Placer:
             return self.pennant(n)
         if k == "banner_pole":
             return self.banner_pole(n)
+        if k == "awning":
+            return self.awning(n)
+        if k in ("bunting", "laundry"):
+            return self.line(n, k)
         if k == "sign":
             return self.sign(n)
         if k == "signpost":
@@ -1177,6 +1253,7 @@ class Stages:
 
     def __init__(self, notes):
         self.zones = []
+        self.notes = [s for s in notes if s.get("key") == "stage"]
         for s in notes:
             if s.get("key") != "stage":
                 continue
@@ -1191,6 +1268,17 @@ class Stages:
             front = (cx + fx * m - abs(fx) * h - sx * b, cy, cz + fz * m - abs(fz) * h - sz * b,
                      cx + fx * m + abs(fx) * h + sx * b, cy + 3.0, cz + fz * m + abs(fz) * h + sz * b)
             self.zones.append((s.get("name"), cx, cz, plane, front))
+
+    def beside(self, n):
+        """The name of the NPC in whose talk plane (one cell deep on the listener's side as well: check.py's
+        stage_room) the note itself lies, or None."""
+        for s in self.notes:
+            fx, fz = DIRS[s.get("facing") or "south"]
+            ox, oy, oz = n["x"] - s["x"], n["y"] - s["y"], n["z"] - s["z"]
+            side, depth = ox * -fz + oz * fx, ox * fx + oz * fz
+            if abs(side) <= SIDE and 0 <= depth <= 1 and -1 <= oy < HIGH and (side, depth) != (0, 0):
+                return s.get("name")
+        return None
 
     def hit(self, box, e=None):
         """The name of the NPC whose room the box (x1, y1, z1, x2, y2, z2) reaches into, or None."""
@@ -1357,6 +1445,24 @@ def samples(e, shrink=0.25, n=3):
     return out
 
 
+WEEDS = FREE - {"air", "light"}
+
+
+def weed(w, log=print):
+    """Nothing grows up through a thing: the grass and flowers in the cell a prop stands in (and the upper half of
+    tall grass over it) make way."""
+    cut = 0
+    for e in w.props:
+        if e.get("src") == "lamp":
+            continue
+        x, y, z = int(math.floor(e["x"])), int(e["y"]), int(math.floor(e["z"]))
+        for dy in (0, 1):
+            if w.inside(x, y + dy, z) and w.name(x, y + dy, z) in WEEDS:
+                w.set(x, y + dy, z, "air")
+                cut += 1
+    log("props: %d cells of grass and flowers cut where a thing stands" % cut)
+
+
 def dress(w, g, log=print):
     """Lamps first (their light cells are taken), then every note."""
     rules = Rules(w, g)
@@ -1365,6 +1471,7 @@ def dress(w, g, log=print):
     for n in getattr(w, "notes", []):
         if w.inside(n["x"], n["y"], n["z"]):
             p.settle(n)
+    weed(w, log)
     n_props = len(w.props)
     chunks = {}
     for e in w.props:
@@ -1381,6 +1488,8 @@ def dress(w, g, log=print):
         log("  moved: %s from %d %d %d to %d %d %d (%s)" % m)
     for m in p.crowded:
         log("  NO CLEAN PLACE: %s at %d %d %d (%s)" % m)
+    if p.dropped:
+        log("  street life left out where it would break a rule: %d" % p.dropped)
     w.prop_report = {"missed": p.missed, "skipped": p.skipped, "lamps_lost": lost, "count": p.count,
-                     "moved": p.moved, "crowded": p.crowded}
+                     "moved": p.moved, "crowded": p.crowded, "dropped": p.dropped}
     return p

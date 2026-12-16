@@ -9,6 +9,26 @@
   "foot": 0,
   "lights": []
  },
+ "awning_blue": {
+  "cmd": 8769,
+  "foot": 0,
+  "lights": []
+ },
+ "awning_green": {
+  "cmd": 8768,
+  "foot": 0,
+  "lights": []
+ },
+ "awning_ochre": {
+  "cmd": 8770,
+  "foot": 0,
+  "lights": []
+ },
+ "awning_red": {
+  "cmd": 8767,
+  "foot": 0,
+  "lights": []
+ },
  "bait_barrel": {
   "cmd": 8522,
   "foot": 0,
@@ -46,6 +66,11 @@
  },
  "banner_pole_torn": {
   "cmd": 8656,
+  "foot": -16,
+  "lights": []
+ },
+ "banner_pole_town": {
+  "cmd": 8777,
   "foot": -16,
   "lights": []
  },
@@ -336,6 +361,11 @@
   "foot": 0,
   "lights": []
  },
+ "bunting": {
+  "cmd": 8771,
+  "foot": 0,
+  "lights": []
+ },
  "buoy": {
   "cmd": 8516,
   "foot": 0,
@@ -374,6 +404,16 @@
  },
  "cart_tipped": {
   "cmd": 8475,
+  "foot": 0,
+  "lights": []
+ },
+ "case": {
+  "cmd": 8779,
+  "foot": 0,
+  "lights": []
+ },
+ "cask": {
+  "cmd": 8778,
   "foot": 0,
   "lights": []
  },
@@ -560,6 +600,11 @@
   "foot": 0,
   "lights": []
  },
+ "flower_trough": {
+  "cmd": 8773,
+  "foot": 0,
+  "lights": []
+ },
  "gable_hoist": {
   "cmd": 8625,
   "foot": 0,
@@ -733,6 +778,11 @@
     8.0
    ]
   ]
+ },
+ "laundry": {
+  "cmd": 8772,
+  "foot": 0,
+  "lights": []
  },
  "light_pillar": {
   "cmd": 8476,
@@ -1071,6 +1121,11 @@
   "foot": 0,
   "lights": []
  },
+ "pots": {
+  "cmd": 8776,
+  "foot": 0,
+  "lights": []
+ },
  "proctor_seat": {
   "cmd": 8628,
   "foot": 0,
@@ -1098,6 +1153,11 @@
  },
  "roll_stand": {
   "cmd": 8709,
+  "foot": 0,
+  "lights": []
+ },
+ "rope_coil": {
+  "cmd": 8780,
   "foot": 0,
   "lights": []
  },
@@ -1141,13 +1201,53 @@
   "foot": 0,
   "lights": []
  },
+ "sign_apothecary": {
+  "cmd": 8758,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_armourer": {
+  "cmd": 8762,
+  "foot": 0,
+  "lights": []
+ },
  "sign_assay": {
   "cmd": 8635,
   "foot": 0,
   "lights": []
  },
+ "sign_baker": {
+  "cmd": 8755,
+  "foot": 0,
+  "lights": []
+ },
  "sign_barn": {
   "cmd": 8637,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_books": {
+  "cmd": 8759,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_butcher": {
+  "cmd": 8761,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_chandler": {
+  "cmd": 8760,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_clock": {
+  "cmd": 8766,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_cobbler": {
+  "cmd": 8757,
   "foot": 0,
   "lights": []
  },
@@ -1158,6 +1258,11 @@
  },
  "sign_harbour": {
   "cmd": 8630,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_jeweller": {
+  "cmd": 8763,
   "foot": 0,
   "lights": []
  },
@@ -1191,6 +1296,16 @@
   "foot": 0,
   "lights": []
  },
+ "sign_potter": {
+  "cmd": 8765,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_saddler": {
+  "cmd": 8764,
+  "foot": 0,
+  "lights": []
+ },
  "sign_sawmill": {
   "cmd": 8640,
   "foot": 0,
@@ -1203,6 +1318,11 @@
  },
  "sign_survey": {
   "cmd": 8636,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_tailor": {
+  "cmd": 8756,
   "foot": 0,
   "lights": []
  },
@@ -1407,6 +1527,16 @@
  },
  "trophy_board": {
   "cmd": 8520,
+  "foot": 0,
+  "lights": []
+ },
+ "tub_bush": {
+  "cmd": 8774,
+  "foot": 0,
+  "lights": []
+ },
+ "tub_tree": {
+  "cmd": 8775,
   "foot": 0,
   "lights": []
  },
