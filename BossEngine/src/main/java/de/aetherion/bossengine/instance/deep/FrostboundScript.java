@@ -629,11 +629,12 @@ public final class FrostboundScript implements BossScript {
         }
         if (moveTick == windup) {
             Vfx.own(feet, S_SWEEP, 2.2f, 0.8f);
-            beats.cut(floor(feet).add(0, 1.2, 0), facing, SWEEP_RADIUS, SWEEP_HALF, -SWEEP_HALF, SWEEP_SWING, ICE);
+            // a forehand: from his right, where the glaive was cocked, across his front to his left
+            beats.cut(floor(feet).add(0, 1.2, 0), facing, SWEEP_RADIUS, -SWEEP_HALF, SWEEP_HALF, SWEEP_SWING, ICE);
         }
         if (moveTick < windup + SWEEP_SWING) {
             double share = (moveTick - windup) / (double) SWEEP_SWING;
-            double angle = SWEEP_HALF - share * 2 * SWEEP_HALF;
+            double angle = -SWEEP_HALF + share * 2 * SWEEP_HALF;
             double step = 2 * SWEEP_HALF / SWEEP_SWING;
             double power = Fury.power(instance, instance.scaleDamage(SWEEP_POWER));
             for (Player player : arena.fighters()) {
@@ -1125,7 +1126,7 @@ public final class FrostboundScript implements BossScript {
             return;
         }
         face(entity, leapTo);
-        pose("leap", LEAP_CROUCH + LEAP_FLIGHT + 8);
+        pose("glaiveleap", LEAP_CROUCH + LEAP_FLIGHT + 8);
         tell = instance.guard().rollTell(LEAP_CROUCH + LEAP_FLIGHT);
         Vfx.own(leapFrom, S_TELL, 1.6f, 0.7f);
         cue("leap", "&bHe leaps after you &7· out of where he lands",
@@ -1385,7 +1386,7 @@ public final class FrostboundScript implements BossScript {
         Location at = entity != null && entity.isValid() ? entity.getLocation() : deathAt;
         if (t == DEATH_KNEEL) {
             // down on one knee, the glaive across it, and the cold takes him
-            pose("kneel", 120);
+            pose("glaivekneel", 120);
         }
         if (t == DEATH_FREEZE) {
             Vfx.own(at, S_FREEZE, 2.0f, 0.6f);

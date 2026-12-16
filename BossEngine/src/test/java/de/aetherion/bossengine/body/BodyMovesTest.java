@@ -24,6 +24,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Holds what the boss bodies rely on: every move the fights name exists for both families, every bone a move
@@ -155,6 +157,89 @@ class BodyMovesTest {
                 assertEquals(e.getValue()[i], other[i], 1.0e-3f, "ram " + e.getKey());
             }
         }
+    }
+
+    /** The moves the Deep's boss fights call by name (their scripts' pose("...")) are there to be played. */
+    @Test
+    void theDeepBossesCallOnlyMovesThereAre() throws Exception {
+        Path deep = Path.of("src", "main", "java", "de", "aetherion", "bossengine", "instance", "deep");
+        Pattern call = Pattern.compile("pose\\(\"(\\w+)\"");
+        int called = 0;
+        for (String script : List.of("SentinelScript.java", "FrostboundScript.java")) {
+            Matcher m = call.matcher(Files.readString(deep.resolve(script), StandardCharsets.UTF_8));
+            while (m.find()) {
+                String move = m.group(1);
+                boolean there = BodyMoves.HUMANOID.containsKey(move)
+                        || BodyMoves.HUMANOID.containsKey(BodyMoves.KIN.get(move));
+                assertTrue(there, script + " plays " + move);
+                called++;
+            }
+        }
+        assertTrue(called > 10, "the scripts were read");
+    }
+
+    /**
+     * The Frostbound's glaive is seven blocks long and rides on a bone of its own in his right fist, so his moves are
+     * solved against his rig like the Pathwarden's: the sweep carries the blade round his front at a man's chest with
+     * the left fist on the haft, the leap's landing and the impale drive the point into the ice before him, and at
+     * his end the glaive stands on the ice beside him.
+     */
+    @Test
+    void theFrostboundsGlaiveIsWhereHisBlowsAre() throws Exception {
+        JsonObject body = catalog().getAsJsonObject("bodies").getAsJsonObject("mob_f2_frostbound");
+        assertNotNull(body, "mob_f2_frostbound");
+        JsonArray bones = body.getAsJsonArray("bones");
+        float size = body.get("size").getAsFloat();
+        float hip = 0f;
+        for (int i = 0; i < bones.size(); i++) {
+            JsonObject b = bones.get(i).getAsJsonObject();
+            if (b.get("n").getAsString().equals("hips")) {
+                hip = b.get("y").getAsFloat();
+            }
+        }
+        // cocked on his right, before him, swept round to his left: the bearing of the blade, left positive
+        float[][] sweep = {{0.42f, -122f}, {0.7f, 2f}, {0.82f, 127f}};
+        for (float[] s : sweep) {
+            BodyMoves.Key key = at(BodyMoves.HUMANOID.get("sweep"), s[0]);
+            Vector3f tip = glaive(bones, key, 96f, 4f, size, hip);
+            Vector3f along = new Vector3f(tip).sub(glaive(bones, key, -30f, 0f, size, hip));
+            double bearing = Math.toDegrees(Math.atan2(along.x, along.z));
+            double elevation = Math.toDegrees(Math.atan2(along.y, Math.hypot(along.x, along.z)));
+            assertEquals(s[1], bearing, 8.0, "sweep " + s[0] + ": the blade points the way of the cut");
+            assertTrue(elevation > -25 && elevation < -5, "sweep " + s[0] + ": the blade is level (" + elevation + ")");
+            assertTrue(tip.y > 0.6f && tip.y < 2.0f, "sweep " + s[0] + ": the point at chest height (" + tip.y + ")");
+            assertTrue(leftFistOffHaft(bones, key, size, hip) < 0.35f, "sweep " + s[0] + ": the left fist is on it");
+        }
+        Vector3f landed = glaive(bones, at(BodyMoves.HUMANOID.get("glaiveleap"), 0.81f), 96f, 4f, size, hip);
+        assertTrue(landed.y < 0f && landed.y > -1.6f, "leap: the point is " + landed.y + " in the ice");
+        assertTrue(landed.z > 3f, "leap: the point is before him");
+        Vector3f driven = glaive(bones, at(BodyMoves.HUMANOID.get("impale"), 0.43f), 96f, 4f, size, hip);
+        assertTrue(driven.y < -1f && driven.y > -3f, "impale: the point is " + driven.y + " in the ice");
+        assertTrue(driven.z > 1.5f, "impale: the point is before him");
+        Vector3f stood = glaive(bones, at(BodyMoves.HUMANOID.get("glaivekneel"), 0.12f), -30f, 0f, size, hip);
+        assertTrue(stood.y > -0.5f && stood.y < 0.3f, "the end: the butt stands on the ice (" + stood.y + ")");
+    }
+
+    /** A point of the Frostbound's glaive, px along the haft from his fist and px towards the edge, in blocks. */
+    private static Vector3f glaive(JsonArray bones, BodyMoves.Key key, float along, float edge, float size, float hip) {
+        return posed(point(bones, key, "glaive", new Vector3f(0f, along / 32f, edge / 32f)), key, size, hip);
+    }
+
+    /** A point of the body in a key pose with the key's lift, the body's size and the key's lean on it, in blocks. */
+    private static Vector3f posed(Vector3f p, BodyMoves.Key key, float size, float hip) {
+        float lift = Float.isNaN(key.lift) ? 0f : key.lift * hip;
+        float lean = Float.isNaN(key.lean) ? 0f : key.lean;
+        p.add(0f, lift, 0f).mul(size);
+        return p.rotateX((float) Math.toRadians(-lean));
+    }
+
+    /** How far the Frostbound's left fist is from the haft of his glaive, in blocks. */
+    private static float leftFistOffHaft(JsonArray bones, BodyMoves.Key key, float size, float hip) {
+        Vector3f a = glaive(bones, key, -30f, 0f, size, hip);
+        Vector3f ab = glaive(bones, key, 56f, 0f, size, hip).sub(a);
+        Vector3f fist = posed(point(bones, key, "fore_l", new Vector3f(0.3f / 32f, -22f / 32f, 0f)), key, size, hip);
+        float t = Math.max(0f, Math.min(1f, new Vector3f(fist).sub(a).dot(ab) / ab.lengthSquared()));
+        return new Vector3f(a).add(ab.mul(t)).distance(fist);
     }
 
     private static BodyMoves.Key at(BodyMoves.Clip clip, float time) {
