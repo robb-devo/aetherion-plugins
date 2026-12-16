@@ -11,8 +11,8 @@ Read with it: `PROGRESS.md` (the build log and the rules a successor must know),
 
 | What | Where | State |
 |---|---|---|
-| The island as a program | `AetherionHub/tools/mainisle/` (`isle.py`, about 6 minutes) | `check.py`: 41 checks, 41 green |
-| The island as blocks, ready to graft | project files `mainisland/stage/mainisle-stage-7ab7c60a.tar.gz` (12 MB, sha256 `7ab7c60a34c729a53150785f3e9c670337e9fb4a89895bcc07ba323f92241ac2`); beside it `manifest.json`, `rehearsal.txt`, `README.txt` | 4,144 chunks, 51.2 M blocks, 1,359 props, 6 ropes, 73 seats, 6 bells. **Never into the repository** (it holds the licensed trees and ships) |
+| The island as a program | `AetherionHub/tools/mainisle/` (`isle.py`, about 6 minutes) | `check.py`: 42 checks, 42 green |
+| The island as blocks, ready to graft | project files `mainisland/stage/mainisle-stage-3196b14a.tar.gz` (12 MB, sha256 `3196b14a65906b33cede8fd538840bc2678475efd0fe63dd9c6b551cf7b8e025`); beside it `manifest.json`, `rehearsal.txt`, `README.txt` | 4,144 chunks, 51.2 M blocks, 1,363 props, 6 ropes, 73 seats, 6 bells, 1 anvil. **Never into the repository** (it holds the licensed trees and ships) |
 | The graft tool | `graft.py` (in the stage too, with `farmgraft.py` and `swap.py`; standard library only) | dry run by default, `--apply`, `--rollback` |
 | The rehearsal | `rehearse.py` | made-up world: 18 proofs, 0 bad. Copy of the surveyed live world (2026-12-15 23:52 UTC): 19 proofs, 0 bad |
 | Config for every plugin | `AetherionHub/tools/mainisle/out/config/` (22 drafts + `places.md` + `places.png`), written by `places.py` ("0 bad") | drafts; section 4 |
@@ -24,8 +24,8 @@ Read with it: `PROGRESS.md` (the build log and the rules a successor must know),
 What the rehearsal on the real copy proved (`rehearsal.txt`): 4,095 chunks replaced, 49 shared with an isle's box
 (their 443 live blocks on kept columns untouched), 6 chunks of another isle left alone; **21,456 chunks that are not
 ours are the same bytes as before** (Mining 400, Farming 552, Fishing 506, Forage 1,217, Veil Quay 26); the cut box
-read back block for block, 51,194,136 blocks as they must be, 0 differ; `decor.json`: 719 props of other places
-kept, 1 of the old island gone (the old wall map), 1,359 in; the causeway's last course set 30 blocks on the Veil
+read back block for block, 51,194,139 blocks as they must be, 0 differ; `decor.json`: 719 props of other places
+kept, 1 of the old island gone (the old wall map), 1,363 in; the causeway's last course set 30 blocks on the Veil
 Quay's landing and left 2 cells to the islet; **all eight pad arcs clear at arc 30** (ways 203 to 383 blocks,
 `IslandLaunchPads.measure` rebuilt in Python), every landing free with a floor; after `--rollback` every file has
 its old hash. The tool refuses, and writes nothing, on a shared chunk that is half generated, a chunk of another
@@ -51,7 +51,7 @@ map, the pack). So code, pack, config and world go in **one round**; none of it 
 7. The served pack with `AetherionItems/tools/build_served_pack.py` from the live zip, then swap the zip.
 8. Jars, one per plugin, on **every** server that loads a changed plugin; restart those too.
 9. Start mmo-r. In the boot log: `pad <id>: arc 30 blocks over the line` for each of the eight pads (30 in the
-   rehearsal; a pad without a clear arc is a stop), `WorldDecor: 2078 props in 'world'` (719 + 1,359, if nothing
+   rehearsal; a pad without a clear arc is a stop), `WorldDecor: 2082 props in 'world'` (719 + 1,363, if nothing
    else changed), `[Proof] Borderlands ground: 51099 columns inside the wall`, no warning from a class of section 3.
 10. By hand, once: set the merchant's sample chest (section 3, chests), `/gnomon setarena` or clear it (section 5).
 11. Robb walks it. Section 9 lists what nobody has seen in a client yet: all of it.
@@ -97,7 +97,7 @@ Coordinates: `places.md` and the named draft. "Old" numbers are quoted so a sear
 | `hud/MiniMap` (`sheetAt`) | returns the first sheet that covers the player. The main island is six overlapping 512-block sheets; where two cover him it must take the one he stands **deepest inside** (largest distance to the sheet's edge), or the picture jumps at every seam. Sheets of the isles keep winning where they cover (they are listed first) |
 | `world/ShabbyMineGuard.java`, `mining/OreTrollListener.java` | no code change: they wake with the `shabby_mine` zone of the areas draft (a ball, r 26, round adit, galleries and ore hall; all 1,100 ore blocks of the island inside, no Borderlands ground in it) |
 | `menu/dev/DevWorldPages`, `DevBossPages` | their coordinates are Exile sites, not this world: nothing to do |
-| Texts | `menu/HandbookBook.java`, `progress/PathLadder.java`, `ProgressionService.java`, `listener/JoinWelcomeListener.java`, `hud/StatusPanel.java`, `world/AreaType.java` (display names), the Journal Atlas's Origin book: place names as above |
+| Texts | `menu/HandbookBook.java`, `progress/PathLadder.java`, `ProgressionService.java`, `listener/JoinWelcomeListener.java`, `hud/StatusPanel.java`, `world/AreaType.java` (display names), the Journal Atlas's Origin book: place names as above. `ProgressionService.hint` describes spots: "Temper's forge, between the Capital and the Mines" (the forge stands inside Lullvane's wall now, 24 / -94, on the south side), "the Quartermaster behind the small market" (he stands at 18 / -133) |
 
 **AetherionCore**
 
@@ -191,6 +191,13 @@ rock or over the void. Send everyone to the capital camp on their first join aft
   hanging lamps, light blocks at lamps. A tool that "cleans" them breaks the island.
 - **Six real bell blocks** (block entities in the stage): `bell_wharf`, `bell_tower`, `bell_high`, `bell_hall`,
   `bell_summit`, `bell_shrine`. Not seven.
+- **One real anvil** at Temper's forge (25 78 -93, mark `forge_anvil`), at his elbow: one block back and one
+  aside, on the apron before the porch, where the old forge had it. Quests `MountChain.findAnvil` searches 5
+  blocks round `booster_tutor` for an anvil block and plays the shoeing (`ForgeScene`) at it, his arm coming down
+  where he stands; without one the horse is handed over with no scene. Items
+  `ProgressUnlockListener` opens the booster socket menu at a free-standing anvil, so this is also the one place
+  on the island where a click opens it. Nothing to configure: keep Temper where the draft puts him. There is no
+  crafting table anywhere (a click on one would open the workbench; the manager menu and `/ct` open it).
 - **Slime blocks** are only under the four pads. Farmland with grown crops lies at Clucksworth (Farming protects and
   replants it). The Shabby Mine's ore hall is stone and ore on purpose (mined, grows back); everything else that
   looks like rock is andesite, tuff or cobblestone, because stone is minable on mmo-r.
@@ -236,6 +243,9 @@ run on the new bay.
   still places chests by hand if he wants them back.
 - The merchant keeps his sample chest (a real chest block, because the quest is built on one). It is the only
   vanilla container on the island; a prop chest like the exploration chests' would be the cleaner end.
+- Temper's anvil is a real block (section 6): rule 9 says no vanilla work block as scenery, and this one is not
+  scenery, the game's own code looks for it. If Robb would rather have a prop there, `MountChain.findAnvil` and
+  the socket menu's click need a prop to answer to first.
 - The minimap is one top-down picture for all heights: in the Crypt and the mine it shows the surface above.
 - Licences: exsilit's trees ("You may or may not give me credit") name no server use either way; taken as allowed
   and credited (`BUILDS.md`).
@@ -251,9 +261,10 @@ graft into a copy of the world that no server has loaded. Never seen, each worth
 - the arrival film on the new bay;
 - monsters inside the wall and none outside it; pets in the painted zones; the pens' animals;
 - crops, the felling of a pack tree and its regrowth beside a building;
+- Temper's shoeing scene at the new anvil, and the booster socket menu on a click at it;
 - both water wheels and the windmill turning; mooring ropes;
 - the minimap in the compass (six sheets, with the Java change), the wall map on its board in Lullvane;
-- the chunks' light after the graft; server performance with 1,359 props and their light blocks in view distance.
+- the chunks' light after the graft; server performance with 1,363 props and their light blocks in view distance.
 
 ## 10. Seen in the pictures and left
 

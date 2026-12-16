@@ -5950,3 +5950,36 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
 - **Deploy (on Robb's typed go):** Items on the six MMO backends, BossEngine on hub, mmo-t, mmo-r, mmo-d, mmo-c,
   Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
   or `curve.health` lines (they would override the code values).
+
+## The new main island: built and staged (2026-12-16, cloud session, branch `claude/mainisland`, NOT merged, NOT live)
+
+Our own main island for mmo-r's `world`, to replace OriginBuilds' bought map in place. It exists as a generator, as a
+stage of region files and as config drafts; no server has loaded it and nobody has seen it in a client.
+
+- **What it is.** Land of 510,463 columns (the area of a 714 square; the old island: 866,103) in x -447..489,
+  z -524..331, 51.2 million blocks, y -103..222. The capital **Lullvane** stands on a terrace above **Anker
+  Harbour** in the north (spawn 19.5 78 -163.5, 136 blocks from the quay instead of 496); from its gates one road
+  goes to each skill's country and on to that skill's Leap on the rim that faces its isle; Mount Skyreach closes
+  the west; the Borderlands lie behind the Long Watch in the south-east, with the Crypt under the Sinkhole and the
+  King's Causeway to the Veil Quay. The design as built: `docs/mainisland/DESIGN.md`; the old island measured:
+  `ANALYSIS.md`; sources and builds: `REFERENCES.md`, `AetherionHub/tools/mainisle/BUILDS.md`.
+- **The generator**: `AetherionHub/tools/mainisle/` (`README.md` there; `isle.py` builds the island in about six
+  minutes, `check.py` holds the rules: 42 checks, all green). Rules it keeps: no minable block as scenery (stone
+  only in the Shabby Mine's ore hall), building timber never touches leaves, every lamp and every piece of
+  furniture is a prop, every NPC id has a stage with the talk UI's room and twelve blocks to the next, no vanilla
+  container, light or work block (one anvil at Temper's elbow, which Quests `MountChain` looks for).
+- **Props**: 181 new models, cmd 8600..8780 (`AetherionItems/tools/main_props.py`); 1,363 props stand on the
+  island (422 lamps, each a prop with a light block), the fullest chunk holds 20.
+- **The stage** (never in this repository: it holds bought tree and ship builds): project files
+  `mainisland/stage/mainisle-stage-3196b14a.tar.gz`, sha256 `3196b14a65906b33cede8fd538840bc2678475efd0fe63dd9c6b551cf7b8e025`. `graft.py` swaps the island in place (dry run by
+  default, backup, rollback). Rehearsed on a made-up world (18 proofs) and on the copy of the world surveyed
+  2026-12-15 (19 proofs, 0 bad): 21,456 chunks that are not ours stay the same bytes, the cut box is right block for
+  block, all eight pad arcs are clear at the server's arc of 30, the rollback restores every file's hash.
+- **Config**: drafts for Hub, Quests, Items, Dungeons and Tutorial in `AetherionHub/tools/mainisle/out/config/`
+  (`places.py`, every spot tested on the built blocks; `places.md` is the table of all coordinates);
+  `deep_patch.py` puts a patch into a live YAML leaf by leaf. The wall map and six minimap sheets are painted.
+- **What is left**: everything that makes it live. `docs/mainisland/OPUS.md` is the work order: the Java that
+  holds old coordinates (file by file), the config per plugin, what is retired, the live round in order, and the
+  list of what was never seen in a client (all of it). Decisions taken without Robb's word are listed there too
+  (D1 to D4 and D6 as recommended, no exploration chests, the `ore_ridge` camp retired, the merchant's chest and
+  Temper's anvil as real blocks).

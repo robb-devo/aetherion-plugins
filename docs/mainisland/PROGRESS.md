@@ -1,8 +1,9 @@
 # Main island rebuild: progress
 
 Branch `claude/mainisland`. Nothing here is live. This file is kept current after every push so another session can
-take over. The brief is `HANDOFF.md`; the generator is `AetherionHub/tools/mainisle/` (its README is written last;
-until then the module list below is the map).
+take over. The brief is `HANDOFF.md`; the generator is `AetherionHub/tools/mainisle/` (its `README.md` says how to
+run everything, `BUILDS.md` whose builds are in it). **The island is finished and staged; what follows it is in
+`OPUS.md`.** The design as built: `DESIGN.md`; the old island measured: `ANALYSIS.md`; sources: `REFERENCES.md`.
 
 ## How to build and look
 
@@ -19,7 +20,7 @@ python3 isle.py <out> --window 144 -304 335 -161 --only timber,leaps,bridges --b
 python3 isle.py <out> --window -256 -272 -145 -177 --only bridges --bare        # the Tarn, its falls and bridge
 python3 isle.py <out> --window 128 0 575 335 --only border,waste,crypt,lastgate   # the Borderlands, reach, causeway
 python3 demo.py <out>                                      # the building kit's test street
-python3 check.py <out>                                     # the rules, on what isle.py wrote (about 35 s)
+python3 check.py <out>                                     # the rules, on what isle.py wrote (about a minute)
 ```
 
 `isle.py` writes `<out>/dump` (the blocks), `isle.json` (marks, lamps, notes, falls), `fields.npz` (height, road
@@ -280,15 +281,49 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
     keeps optional things out of that plane as the check reads it).
   - Numbers after this pass: 1,355 props (418 lamps), the fullest chunk holds 20 (limit 48), 62 seats.
 
-## Next (in this order)
+- **The handover** (2026-12-16 afternoon, pushes f9bc451 to the last one on the branch). The island as a thing
+  another session can put live:
+  - The Leaps' pad floors are slime (the Hub launches only from slime inside a pad's box). `check.py` got `loose`
+    (no piece hangs in the air unjoined; it found a wayside shrine 16 blocks up, the Ribcage's neck in pieces, the
+    hull's ribs, the High Bell's spire cap) and `dress.sweep` (loose leaf crumbs). Lamps on the landing pier.
+  - `places.py <abs out dir>` writes the config drafts into `out/config/` (21 files + `places.md` + `places.png`),
+    each spot tested on the built blocks; it must end "0 bad" (323 lines). The plate's names share the whole
+    island. Walking rounds for the 18 NPCs that had one (`quests-rounds.json`, every leg walked on the blocks).
+    From the last read of the server's code: the Shabby Mine's area zone (the live `areas.yml` has none), the cell
+    for the merchant's sample chest, the tier line's far landmark, the altar's boss ground, and the arrival film
+    whole (lane, where the cog stops, quay line, the wharf bell, the spiral flown frame by frame against the dump).
+  - `export.py` writes the stage (region files of every chunk of the cut box that is ours in whole or in part,
+    `decor.json` with props, ropes and seats, a manifest). `graft.py` swaps the old island for the new one in
+    place: dry run by default, `--apply` with a backup, `--rollback`; standard library only. `rehearse.py` proves
+    it on a made-up world (18 proofs) and on the copy of the surveyed world (19 proofs). Mooring lines from the
+    bollards to the ships are ropes in `decor.json`.
+  - The wall map is painted from the grafted world (`worldtable.py` -> `AetherionItems/tools/gen_world_map.py`),
+    the minimap has the island as six overlapping sheets (`gen_minimap.py --main`).
+  - `deep_patch.py` puts a `*.patch.yml` draft into a live YAML leaf by leaf and leaves every other line as it
+    was (tried on copies of the five surveyed live files; a second run changes nothing).
+  - **The smith's anvil.** Quests `MountChain.findAnvil` looks for a real anvil block within 5 blocks of Temper
+    for the shoeing scene, and Items opens the booster socket menu at a free-standing anvil. `civic.forge` sets
+    one at his elbow on the apron before the porch (mark `forge_anvil`, 25 78 -93: one back and one aside, where
+    the old forge had it, because the scene swings his arm where he stands) with the quench bucket, grindstone,
+    work table, coal heap and a hitching rail as props. It is the one vanilla work block on the island;
+    `check.py` holds it (exactly that cell, free-standing, at his elbow, behind his talk plane). No crafting table: the
+    Journal opens the workbench.
+  - `OPUS.md` (what is built, the live round in order, the rewiring file by file, what is retired, decisions
+    taken without Robb, what nobody has seen in a client), `README.md` and `BUILDS.md` beside the generator,
+    `DESIGN.md`, `ANALYSIS.md`, `REFERENCES.md` with the research notes in `research/`.
+  - Numbers of the staged build: 510,463 columns of land, 51.2 million blocks, 1,363 props (422 lamp marks),
+    73 seats, 6 ropes, the fullest chunk holds 20 props; `check.py` 42 checks, all green.
 
-1. Props, what is left: the wall map's picture (`world_map`, cmd 8463) still shows the old world: paint it from
-   the new island with `AetherionItems/tools/gen_world_map.py` once the places are final; mooring ropes from the
-   bollards to the ships (decor.py has ropes); the inscription at the Last Gate (302 72 236) and the toll board
-   (241 71 126) carry the plain bronze `plaque` without words.
-2. `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `README.md`, `BUILDS.md`, `PROJECT_STATE.md`.
-3. Seen and left (small): the mine yard's edges (a wall or fence), single bank blocks beside the mill, the
-   straight east rim of the Borderlands, rim boards crossing red roofs where wings meet.
+## Next
+
+Nothing is left for the builder. In this order:
+
+1. Robb looks at the pictures (`mainisland/status/` in the project files) and says what he wants changed.
+2. Opus takes `OPUS.md`: code and config on a branch, then the live round on Robb's typed go.
+3. Seen and left (small, none blocks the round): the mine yard's edges (a wall or fence), single bank blocks beside
+   the mill, the straight east rim of the Borderlands, rim boards crossing red roofs where wings meet; the
+   inscription at the Last Gate (302 72 236) and the toll board (241 71 126) carry the plain bronze `plaque`
+   without words; ordinary houses have floors and light but no furnished rooms.
 
 ## Things a successor must know
 
@@ -309,11 +344,9 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - Roads that end at a town gate are pinned to the terrace height in `land.PINNED`.
 - The ore hall's rock is stone on purpose (mined and grows back on mmo-r); its floor and timber are not minable.
 - The fields are farmland with grown crops (AetherionFarming protects and replants them).
-- Server constants Opus must set to the new Borderlands (they are in code, not config): `MobZoneService.
-  SURFACE_MAX_Y` 67 -> about 72 (the waste's ground reaches y 70); `BorderlandsGround` YARD (Vex at 169.5 / 22.5,
-  radius 28), CAMP (141.5 / 66.5), LAND_PROBE; `PatrolWrecks.SITES`, `story-sites.json` `border.memories`,
-  `QuestHint.SPOT_DEFAULTS` (steel_field, waste_far, sinkhole) from the marks. `places.py` will write the ground
-  table (wall, yard and graveyard = 1, the reach beyond the Last Gate = 0).
+- Server constants that live in code, not config (`MobZoneService`, `BorderlandsGround`, `ColosseumArena`,
+  `PatrolWrecks`, `QuestHint`, `WildlifeLooks`, `BossGrounds` ...): the new values are in
+  `out/config/items-constants.json` and `OPUS.md` section 3; `places.py` writes the Borderlands' ground table.
 - Lamps in the Borderlands: none work (notes `deadlamp`), except the watch's at the gate and yard, the Crypt's, and
   the causeway's (kept by whoever keeps the crossing).
 - Paths behind the wall are trodden earth, not paved (`fill.cover`). Rocks never hang over the rim (`flora.rocks`).
