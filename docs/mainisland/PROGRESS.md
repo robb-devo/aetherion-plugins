@@ -17,6 +17,7 @@ python3 isle.py <out> --window -32 32 143 287 --only mine,leaps --bare          
 python3 isle.py <out> --window -320 32 -113 287 --only farm,leaps,bridges --bare   # Clucksworth
 python3 isle.py <out> --window 144 -304 335 -161 --only timber,leaps,bridges --bare   # the timber yard
 python3 isle.py <out> --window -256 -272 -145 -177 --only bridges --bare        # the Tarn, its falls and bridge
+python3 isle.py <out> --window 128 0 575 335 --only border,waste,crypt,lastgate   # the Borderlands, reach, causeway
 python3 demo.py <out>                                      # the building kit's test street
 ```
 
@@ -45,6 +46,11 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `farm.py` | Clucksworth: barn, stable, stock pens, farmhouse, cottages, Lark's, water mill, windmill, fields |
 | `timber.py` | the timber yard in the Eastwood: sawmill, office, lodge, log decks, sawpit, the Cut, the Forager's hollow |
 | `bridges.py` | the six bridges of `plan.BRIDGES`: humped stone arches for roads, timber bridges for paths |
+| `border.py` | the Borderlands' wall: the Long Watch (two runs, 13 towers), Vex's Gate, the Mustering Yard, Cinder's camp |
+| `waste.py` | the waste along the King's Road: Steel Field, Rite Ring, toll house, Ribcage, Black Teeth, Holdout, King's plinth, shrine, the 16 sites |
+| `crypt.py` | the Sinkhole and the Crypt under it: the Descent, Rotunda, nave with the King's tomb, galleries, bone chapels, Long Rows |
+| `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
+| `rockwork.py` | built rock (outcrops, spires, hewn standing stones, skerries) in strata, for one spot each |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
 
@@ -83,12 +89,45 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   crosses the outflow on the Tarn Bridge above the falls and meets it. The bloom path ends at the Eastbrook
   Footbridge; the way through Bloomfield (`bloomfield_way`) starts at the bridge's far end.
 
+- Step 3, the Borderlands (wall corner x 128 / z 4, ground about y 67-70, savanna biome; commits 33370bf, 1b3f6dd):
+  - The Long Watch: a curtain wall in two runs (north along z 4 from the corner to the east rim, west along x 128
+    to the south rim), 13 towers, merlons towards the waste. Vex's Gate at (162, 4): two hoarded towers, gate five
+    wide and six high. Inside it the Mustering Yard (level y 70, breastwork ring of radius 26.5 round Vex at
+    (169, 22); watch house, Vex's post, well, the watch's graveyard). Cinder's camp under a rock at (141, 66).
+    Stages: `vex`, `ash_scout`. Marks: `vex_gate`, `spawn_borderlands`, `watch_graves`, `cinder_camp`.
+  - The King's Road (a ruined road, `plan.ROADS["kings_road"]`) from the gate south-east to the Last Gate. Along it:
+    the Steel Field (184, 104), the Rite Ring (228, 98: sunken paved floor of radius 11.5 at y 67, rim y 69, the
+    powder altar in a glass ring with `light[level=12]` over it, eight standing stones, a trilithon; stage
+    `rite_keeper` at (210, 93)), the toll house (243, 122), the Ribcage (the road runs under eight pairs of ribs on
+    x 254 from z 160 to 196; skull at (272, 148)), the Black Teeth (190, 198), the Holdout (204, 232), the King's
+    plinth (302, 232), the wayside shrine (330, 246). Marks for all of them, `wreck_0..7` and `memory_0..7`
+    ([x, y, z, yaw]; Opus places the props there), `altar`, `rite_floor`.
+  - The Sinkhole (296, 176, radius 11) and the Crypt under it (floor y 36, nothing above y 52, so the code's
+    CRYPT_CEILING_Y 55 can stay): the Descent (a stair in half steps round the hole from the rim to the west door),
+    the Rotunda (open to the sky through the hole, twelve columns, six tomb niches), the nave east to the King's
+    empty tomb before three barred lancets in the cliff, the galleries north and south with tomb bays, a bone
+    chapel at each end, the Long Rows back to the nave (no dead end). Marks: `sinkhole`, `crypt_gate`, `crypt`,
+    `kings_tomb`, `veil_window`, `crypt_zone` = [x1, z1, x2, z2, ceiling y].
+  - The Last Gate at (352, 256): the same gate as Vex's, in ruin (north tower stands broken, the arch hangs to its
+    keystone, the south tower is a stump in its own rubble); the road keeps four clear cells. Beyond it the ground
+    is heath (`g.heath`), no dead wood, no monsters meant there (ground table: code 0).
+  - The King's Reach: the road falls to y 48; at the tip the moorings (paved quay, five bollard footings with cut
+    chains: notes `bollard` kind great; two broken jetties), two pylons at the causeway's head.
+  - The King's Causeway (`plan.CAUSEWAY` = x 489..557 on z 321, deck block y 48): five arches on four skerries,
+    parapets, a lamp pedestal on every pier, the third crown patched in timber (x 521..526). It ends on the Veil
+    Quay's own landing (west edge x 558, y 48, z 318..324). The islet's box (x 557..) is not ours: the only cells
+    written inside it are the deck's last row at x 557 (mark `causeway_stitch`), and export must write them only
+    where the islet has air. The islet's landing has a one-block slot at x 562 (two deep): tell Robb, or fill it.
+
 ## Next (in this order)
 
-1. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
-2. Borderlands with the Crypt, Colosseum, fishing spoke leftovers, mountain, wild places.
-3. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks).
-4. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
+1. Colosseum (98, 196) with the boss pad and its three NPCs, the postern path to the wall-walk.
+2. Mountain (summit path, vista), wild places (grotto, glade, marsh, hermit, Brimpool cave, Bloomfield with the
+   beekeeper, Mirror Mere), habitat zones, fishing spoke leftovers.
+3. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
+4. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks; `isle.json` now carries
+   `lamps` and `notes`).
+5. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
 
 ## Things a successor must know
 
@@ -106,4 +145,16 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - Roads that end at a town gate are pinned to the terrace height in `land.PINNED`.
 - The ore hall's rock is stone on purpose (mined and grows back on mmo-r); its floor and timber are not minable.
 - The fields are farmland with grown crops (AetherionFarming protects and replants them).
+- Server constants Opus must set to the new Borderlands (they are in code, not config): `MobZoneService.
+  SURFACE_MAX_Y` 67 -> about 72 (the waste's ground reaches y 70); `BorderlandsGround` YARD (Vex at 169.5 / 22.5,
+  radius 28), CAMP (141.5 / 66.5), LAND_PROBE; `PatrolWrecks.SITES`, `story-sites.json` `border.memories`,
+  `QuestHint.SPOT_DEFAULTS` (steel_field, waste_far, sinkhole) from the marks. `places.py` will write the ground
+  table (wall, yard and graveyard = 1, the reach beyond the Last Gate = 0).
+- Lamps in the Borderlands: none work (notes `deadlamp`), except the watch's at the gate and yard, the Crypt's, and
+  the causeway's (kept by whoever keeps the crossing).
+- Paths behind the wall are trodden earth, not paved (`fill.cover`). Rocks never hang over the rim (`flora.rocks`).
+- A cove (`land.shape`, "bite") can run parallel to the rim and cut a rift: a calm point there removes it (the two
+  by the Holdout).
+- For pictures of rooms: put a `light` block at every lamp of `isle.json` in a copy of the dump, then
+  `views.light` (a scratch helper did this; `dress.py` will do it for real).
 - To look at later (detail pass): roads look patchy at close range inside yards (soft edge mix), the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
