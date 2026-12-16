@@ -51,6 +51,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `crypt.py` | the Sinkhole and the Crypt under it: the Descent, Rotunda, nave with the King's tomb, galleries, bone chapels, Long Rows |
 | `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
 | `colosseum.py` | the Colosseum: an eight-sided arena (podium, rows, roofed gallery), the Lists, the Proctor's box, the forecourt |
+| `wilds.py` | the mountain's summit (the High Bell) and the wild places: Tarn toll, the Veil and its grotto, Moss's glade, the Greenwell, the Sedge, the Old Mead House, the mere's jetty, signposts |
 | `rockwork.py` | built rock (outcrops, spires, hewn standing stones, skerries) in strata, for one spot each |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
@@ -136,11 +137,40 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   `check.py` will keep testing it). Opus sets `ColosseumArena` PAD to the mark and RADIUS to 32.5.
   The roads `arena_road` and `postern_path` are gone (the mine road passes the portal; the wall has one gate).
 
+- Step 3, the mountain and the wild places (commit fce2f9e, `wilds.py`). Each is on a path and is the real ground
+  of a pet habitat.
+  - **The High Bell** on Mount Skyreach's summit: `summit_path` winds once round the crag to a walled plinth
+    (y 204 to stand on) with a bell-cote under a slate spire (top y 222, the island's highest point). A real
+    `bell` block hangs in it. Marks `summit`, `vista_summit`, `bell_summit`, `summit_glide`; note `plaque`.
+  - **The Tarn toll**: the keeper's stone hut north of the Tarn Bridge's west end; stage `tollkeeper` (the "Bridge
+    Troll") at (-205, -224); notes `tollbar`, `tollbox`, `trollbones`, `trollprint`; marks `tarn_toll`, `troll_den`.
+  - **The Veil**: the mossy dell at the foot of the Tarn's falls (centre (-175, -246)) and a grotto behind the
+    curtain (floor y 93, entered by a cut along the cliff's foot on the pool's west side, a window to the back of
+    the falling water); note `curio` name `veil_grotto`; marks `veil_dell`, `veil_grotto`.
+  - **Moss's glade** in the Whisperwood, at the end of `hermit_path` (-290, -311): a boards cabin, a fenced herb
+    bed; stage `hermit` ("Moss") in the glade's middle. The islet west of the rim is 60 blocks off and 30 lower:
+    nobody lives there (renamed `wester_rock`).
+  - **The Greenwell** in the jungle hollow (-336, 64): a warm spring's pool under an old mossy well-head, bamboo,
+    orchids; end of `greenwell_path`.
+  - **The Sedge** on the south rim (-203, 227): a marsh of mud, pools and mangroves (made here: stilt roots, lobed
+    crowns), a boardwalk on piles from `sedge_path` to the Heron Stand; marks `heron_stand`, `vista_sedge`.
+  - **The Old Mead House** above Mirror Mere (247..259, -147..-140) with a walled bee garden; stage `beekeeper`
+    (her `IsleCast` group is eastwood), four `hive` notes (one empty: the runaway queen); the mere's jetty at the
+    mere path's end (marks `mere_jetty`, `vista_mere`).
+  - **Signposts** (note `signpost` with its arms) at 12 junctions, a bench at Whisper Cape (`vista_cape`), mark
+    `crossways`.
+  - Land changes that came with it: paths climb in stair blocks (`fill.steps`: wherever a path cell is exactly one
+    higher than the path cell behind it); mountain paths are stone and gravel, not earth; snow keeps off roads;
+    `land.PINNED_AT` pins a path's end to a height (the summit); the plate `tarn_shelf` is a ragged rock shelf in
+    ledges that carries the Tarn's outflow to the falls; banks beside a fall step down raggedly; **water is held**
+    (`land.finish`: every dry cell beside water is raised to at least the water's level, so no source block ever
+    has an open side); trees keep off the very rim (their roots hung down the cliff).
+
 ## Next (in this order)
 
 1. (done, see above)
-2. Mountain (summit path, vista), wild places (grotto, glade, marsh, hermit `hermit` = "Moss", Brimpool cave, Bloomfield with
-   the beekeeper, Mirror Mere, the Bridge Troll `tollkeeper` at a bridge in the Whisperwood: his `IsleCast` group), habitat zones, fishing spoke leftovers.
+2. (done, see above) Left from it: the habitat map (`plan.HABITATS`, 12 kinds, each on real ground; the mushroom
+   ground round the Forager's hollow must grow first), fishing spoke leftovers.
 3. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
 4. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks; `isle.json` now carries
    `lamps` and `notes`).
@@ -175,3 +205,6 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - For pictures of rooms: put a `light` block at every lamp of `isle.json` in a copy of the dump, then
   `views.light` (a scratch helper did this; `dress.py` will do it for real).
 - To look at later (detail pass): roads look patchy at close range inside yards (soft edge mix), the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
+- Habitat zones: the paint service keeps only zones whose key is a UUID (`PetHabitatZoneService`), and inside a
+  strict area everyday pets spawn only in a painted zone: `places.py` must write UUID keys and paint most of the
+  island, not only the special places. Borderlands pets come from `areas.yml` (type `borderlands`), not from zones.
