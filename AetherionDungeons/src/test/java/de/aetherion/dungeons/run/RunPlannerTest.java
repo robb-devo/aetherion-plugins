@@ -209,6 +209,9 @@ class RunPlannerTest {
             } else {
                 assertEquals(to.index - 1, from.index, where + "the spine is a chain");
             }
+            if (to.room.enter != null) {
+                assertEquals(to.room.enter, to.local(to.entry()), where + to.room.id + " is entered by its own door");
+            }
             if (to.role == Role.EXIT) {
                 assertEquals(Role.BOSS, from.role, where);
                 assertEquals(from.entry().opposite(), side, where + "the exit lies straight across the arena");

@@ -19,7 +19,7 @@ import java.util.Set;
  * through door mouths that face each other across the fixed gap; rooms turned in quarter turns so a door meets
  * the corridor; branch rooms on spare doors of spine rooms; two cells of rock between any two templates; the exit
  * straight across the arena. On top of that at most one room with a {@code shrine} mark goes into a run, and only
- * as a branch. The same pool and seed give the same plan (it does not reproduce Python's draws).
+ * as a branch, and a room that names {@code enter} is come into by that door alone. The same pool and seed give the same plan (it does not reproduce Python's draws).
  */
 public final class RunPlanner {
 
@@ -189,7 +189,9 @@ public final class RunPlanner {
             Side want = side.opposite();
             List<Integer> turns = new ArrayList<>();
             for (Side door : room.doors) {
-                turns.add(Turn.turnsFor(door, want));
+                if (room.enter == null || room.enter == door) {
+                    turns.add(Turn.turnsFor(door, want));
+                }
             }
             Collections.shuffle(turns, rng);
             int gap = pool.gap;

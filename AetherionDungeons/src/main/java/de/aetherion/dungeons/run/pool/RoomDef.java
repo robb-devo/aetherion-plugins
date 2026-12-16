@@ -19,6 +19,8 @@ public final class RoomDef {
     public final int base;
     public final int weight;
     public final List<Side> doors;
+    /** The one door a run may come in by (pool key {@code enter}); null when any door will do. */
+    public final Side enter;
     /** The room casket's cell {x, z, dy}, or null. */
     public final int[] loot;
     /** Monster spots {x, z, dy}. */
@@ -30,6 +32,12 @@ public final class RoomDef {
 
     public RoomDef(String id, String file, String title, RoomClass cls, int size, int height, int base, int weight,
                    List<Side> doors, int[] loot, List<int[]> pads, String propsFile, Map<String, List<Mark>> marks) {
+        this(id, file, title, cls, size, height, base, weight, doors, null, loot, pads, propsFile, marks);
+    }
+
+    public RoomDef(String id, String file, String title, RoomClass cls, int size, int height, int base, int weight,
+                   List<Side> doors, Side enter, int[] loot, List<int[]> pads, String propsFile,
+                   Map<String, List<Mark>> marks) {
         this.id = id;
         this.file = file;
         this.title = title == null || title.isBlank() ? id : title;
@@ -39,6 +47,7 @@ public final class RoomDef {
         this.base = base;
         this.weight = Math.max(1, weight);
         this.doors = List.copyOf(doors);
+        this.enter = enter != null && doors.contains(enter) ? enter : null;
         this.loot = loot;
         this.pads = List.copyOf(pads);
         this.propsFile = propsFile;

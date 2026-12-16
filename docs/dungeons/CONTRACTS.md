@@ -71,6 +71,10 @@ BossEngine through `DungeonAccess.arenaMarks(world)`.
 order -> WARDEN -> BOSS -> EXIT, then `branches` rooms of the `branch` classes on spare doors of spine rooms; fixed
 `gap`; 2 cells of rock between any two templates; the exit straight across the arena. The Java planner follows the
 same rules and is deterministic per seed (it need not reproduce Python's draws); a test plans 1,000 seeds per floor.
+Three more rules, the same on both sides: a room with a `shrine` mark goes into a run at most once and only as a
+branch; a room that names `enter: "<SIDE>"` (one of its doors, template-local) is come into by that door alone
+(the arena: the party enters opposite the boss's gate, the exit hangs on the door behind the boss); a room with
+fewer than two doors can only end a chain (branch, exit).
 
 **Pasting.** Rooms are pasted fresh for every run (a boss may break its arena), a slice per tick so a pre-build
 never holds the server; corridors are the pool's CORRIDOR rooms (north-south, turned once for east-west).
@@ -120,6 +124,7 @@ it as scenery (`arena_gate`: the boss arena's inner portcullis; `cage_chain`; mo
 | Tallies, Core shards | counters on the player (a `PlayerDataPart` "deep" in Items), not items |
 | Bosses | `dungeon_sentinel`, `dungeon_frostbound`, `dungeon_sovereign` |
 | Monsters | `f<floor>_<kind>`: `f1_shackled f1_rat f1_chainlasher f1_turnkey f1_wailer f1_head_turnkey`, bodies `mob_<id>` |
+| Boss bodies | `mob_f1_sentinel` (boss `dungeon_sentinel`); thrown and stretched parts `mob_shot_hook`, `mob_f1_chain`. Parts, anchors and clips: `BODIES.md` |
 | Per-player run record | a `PlayerDataPart` "deep_runs" in Dungeons: floors cleared, best time and grade per floor |
 
 ## 4. Numbers
@@ -144,4 +149,6 @@ The run hangs a cage prop (`dgn_cage`) at every `cage` mark when it builds the a
 floor under it (a short fall, a recorded crash, a shake), where it stays with barriers as cover. `pillar_break`
 replaces the pillar's blocks above the first two with falling debris displays and leaves a stump. `lamp_row_off`
 removes the row's light blocks and hides its lamp props' flame (swap to the unlit state when the pack has one, else
-keep the prop); `lamp_row_on` restores them.
+keep the prop); `lamp_row_on` restores them. Lamps of the arena that lie on no `lamp_row` (the end walls) stay lit
+through every act, so the hall is never black. The inner gate is the prop row with `role: "arena_gate"`; the
+exporter writes that role, the run moves that prop and no other for `gate_open` / `gate_shut`.

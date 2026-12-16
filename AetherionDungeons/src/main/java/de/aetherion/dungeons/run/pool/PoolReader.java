@@ -181,9 +181,21 @@ public final class PoolReader {
             marks.put(entry.getKey(), List.copyOf(list));
         }
         RoomClass cls = roomClass(row.getString("class", "SMALL"));
+        Side enter = null;
+        String rawEnter = row.getString("enter");
+        if (rawEnter != null && !rawEnter.isBlank()) {
+            try {
+                enter = Side.valueOf(rawEnter.trim().toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new IOException(id + ": unknown side '" + rawEnter + "' for enter");
+            }
+            if (!doors.contains(enter)) {
+                throw new IOException(id + ": enter names " + enter + ", which is no door of the room");
+            }
+        }
         return new RoomDef(id, row.getString("file", id + ".nbt"), row.getString("title", id), cls,
                 row.getInt("size", 0), row.getInt("height", 0), row.getInt("base", 0), row.getInt("weight", 3),
-                doors, loot, pads, row.getString("props"), marks);
+                doors, enter, loot, pads, row.getString("props"), marks);
     }
 
     /** {x, z} or {x, z, dy} as {x, z, dy}. */
