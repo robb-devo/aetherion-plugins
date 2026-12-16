@@ -1,0 +1,171 @@
+# Dungeons today: what exists and what must keep working
+
+State 2026-12-16 (cloud session, Opus, read-only scan of `main` 91a44ad, the live mmo-r survey of 2026-12-15 and the
+Fable main-island branch `claude/mainisland` at fae441a). Nothing here is changed. Companion of `HANDOFF.md`.
+
+Paths below are relative to `AetherionDungeons/src/main/java/de/aetherion/dungeons/` unless they start with a module.
+
+## 1. Where dungeons live
+
+| What | Where | Notes |
+|---|---|---|
+| Plugin | `AetherionDungeons` (~16k lines Java), loaded on **mmo-r** (`role: hub`, the gate) and **mmo-d** (`role: dungeon`, hub + instances) | `RemoteServerBridge` moves the party mmo-r -> mmo-d and back (Core's character transfer v6) |
+| Gate on mmo-r | `hub-portal` in Dungeons `config.yml`: a radius trigger (live: on, `world` -1 67 -204, radius 12) at an old capital **nether portal**; `/dhub` from anywhere | Rook (Quests `IsleCast` `rook`, quest `lesson_bones`, not enforced) stands at the gate |
+| **New gate (main island, branch `claude/mainisland`)** | the **Deepgate** in the Scholars' Hall's gate tower (`AetherionHub/tools/mainisle/civic.py` `library()`): a tall arch, a vestibule, five deepslate stairs going **down** behind a raised grille into black; marks `stage rook` (in front, facing south) and `deepgate` (the bottom of the stairs) | Fable's docstring: "the Deepgate, the way down to the dungeons, where Rook keeps watch". Opus rewires `hub-portal` onto it after the main-island run |
+| Hub on mmo-d | mmo-d's `world`, arrival `dungeon-hub.arrival` (repo default -1 49 -15); a **return portal** (`return-portal`, radius 8, repo default -1 48 -27) that `hub/DungeonHubService` finds by searching for the **largest obsidian nether-portal frame** nearby and lighting it | Robb 2026-12-16: "nur so eine kleine fliegende Insel, die null passt". The world is **not** a copy of mmo-r's (survey 2026-12-15: different region hashes), it spans regions -2..2 x -5..2 and still carries old capital pieces (`DungeonHubService.cleanupClutter` removes AH / casino / Vince leftovers every two minutes) and a Borderlands zone (the mmo-r TODAY.md noted wrecks reporting 8/8 there) |
+| Hub NPCs | **Dungeon Keeper** (`npc/DungeonKeeperService`, FancyNpcs `ae_dungeon_keeper`, painted skin `skins/cast/dungeon_keeper.png`, spot in `plugins/AetherionDungeons/npcs.yml` `keeper.*`, placed with an admin anchor item) opens `menu/DungeonMenu` (Floor 1/2/3). **Dungeon Scribe** (`npc/DungeonGuideService`, `ae_dungeon_guide`, skin `dungeon_scribe.png`, `guide-npc.yml`) gives a tip and `menu/DungeonGuideGUI` | both placed by hand with anchors; no fixed spots in code |
+| Instances | worlds `aedun_*` on mmo-d: void, never saved, `FLOOR_Y` 64, midnight, no mob spawning, no fire tick, random tick 0, keep inventory, hard | `InstanceManager.createSlimVoidWorld` |
+| Limits | `instances.max-runs` 3 parallel runs; party up to 4 (leader starts); scaling +40 % mob HP and +12 % mob damage per extra player (`PrototypeDungeonBuilder.applyPartyScale`) | |
+
+## 2. Floor 1, the Warden's Prison (the room system)
+
+The only floor built from rooms. `instance/FloorOnePool` plans, `instance/LerfingTestBuilder.pooledSteps` builds,
+`instance/DungeonWarmPool` pre-builds two worlds ahead (`instances.prebuilt-floor1: 2`, **one room template per
+tick**, so no build step holds the server long; the on-the-spot fallback freezes ~1.0-1.6 s, bench 2026-11-27).
+
+### The pool format (`AetherionDungeons/src/main/resources/structures/floor1/pool.yml`, version 2)
+
+```yaml
+templates:
+  f1_armory:
+    file: f1_armory.nbt        # vanilla structure NBT, square, floor at local y = 0
+    title: "Turnkey Armory"    # shown on the HUD and the map
+    class: SMALL               # LOBBY | SMALL | MEDIUM | LARGE | HUGE | BOSS
+    size: 25                   # square side (x = z)
+    height: 13
+    weight: 3                  # pick weight
+    doors: [MINZ, MAXX, MAXZ, MINX]   # wired door mouths (centre of each side); N, E, S, W
+    loot: [12, 12]             # where the room's cache appears (local x, z)
+    pads: [[17, 7], [9, 3], [20, 3, 5]]   # mob spawn pads (x, z) or (x, z, dy above the floor)
+```
+
+A data-folder copy of `structures/floor1/pool.yml` or `<id>.nbt` extends or overrides the jar pool; `disabled: true`
+drops a template. Local coordinates: x east, z south.
+
+### The planner (`FloorOnePool.planWith`, deterministic per seed, the seed is logged)
+
+- Lobby -> a spine of combat rooms (straight, or turning east/west for one chamber with `turn-chance` 0.28) -> boss
+  -> exit alcove behind the boss; plus side branches off the spine (`branches` 2).
+- `rooms-per-run` 7 (4..12), `min-large` 1, `max-huge` 1, no template twice in a run, rotated in quarter turns so its
+  doors face the links. Gap between rooms 7..11 blocks (`GAP_MIN`, `GAP_MAX`).
+- Needs at least 1 LOBBY, 1 BOSS and 4 combat templates, else it falls back to the old fixed layout.
+
+### What the build does around the templates (`LerfingTestBuilder`)
+
+- **Corridors are built at runtime**, not from templates: a plain box 5 wide inside (7 with walls), `HALL_H` 5 high,
+  floor/wall/ceiling from the floor's `TemplateStyle` materials, a light block every 3 blocks.
+- `sealGaps`: every air/barrier/jigsaw hole in a room's rim up to `WALL_H` 6 is filled with the style's wall (unused
+  doors become wall), so a template's unused door mouths must read fine when closed.
+- **Door mouths: 5 wide x 4 high at the centre of a side** (`DungeonGateFx.forEachCell`: x/z +-2, y 1..4 above the
+  floor). Gates are barrier blocks plus **red stained glass block displays**, which turn lime and glow on release.
+- Exit alcove behind the boss room (punched through its south wall), the exit portal, and the **Gate Warden** (ready
+  NPC, FancyNpcs `ae_dgn_warden_*`, skin `dungeon_gate_warden.png`) 2 blocks east of the lobby centre; party spawn
+  at the lobby centre.
+
+### The run (`InstanceManager`)
+
+Everyone clicks the Gate Warden (ready) -> the first chamber unlocks -> its mobs spawn on the pads -> when no mob of
+the room is left it is cleared: the room's **Reliquary** cache appears at the loot anchor (`DungeonLootFx` +
+`DungeonChestProps`: display-built chest around the vanilla CHEST claim block), neighbours unlock (gates open) ->
+all chambers clear -> the boss is released at the **boss room's centre** (BossEngine) -> victory chest -> 60 s, close.
+A map item (slot 9, `map/DungeonFloorMapRenderer`) draws the rooms; `DungeonProgressHud` shows progress.
+
+Mobs (`PrototypeDungeonBuilder`): vanilla bodies with labels: Walker (zombie), Archer (skeleton; stray on F2), Brute
+(husk), Chamber Warden mini-boss (wither skeleton, glowing). Floor 3 walkers are endermen. No own monster bodies yet
+(PROJECT_STATE, monsterforge: "dungeons later").
+
+### The 23 rooms of today (made by an earlier Opus session with `gen2/build2.py`, which is in neither the repo nor the PC's `IdeaProjects`)
+
+| class | rooms (title) |
+|---|---|
+| LOBBY 25 | f1_gatehouse (The Intake Gate) |
+| SMALL 25 | armory (Turnkey Armory), infirmary (Plague Infirmary), interrogation (The Question Room), kitchen (Gruel Kitchen), ossuary (The Ossuary), sculk_breach (The Sculk Breach), shackle_hall (Shackle Gallery), solitary (Solitary Row), watch_post (The Watchtower) |
+| MEDIUM 31 | cell_block (Cell Block D), forge (The Chain Forge), guard_hall (Guard Barracks), mess_hall (Mess Hall), ruined_chapel (Chapel of Silence), warden_archive (The Warden's Archive) |
+| LARGE 41 | chain_vault (The Chain Vault), collapsed_wing (The Collapsed Wing), execution_yard (The Execution Yard), old_cistern (The Drowned Cistern) |
+| HUGE 51 | listening_hall (The Listening Hall), panopticon (The Panopticon) |
+| BOSS 45 | warden_throne (The Warden's Throne), doors north and south only |
+
+Material: stone and deepslate bricks, tuff, blackstone, spruce/dark oak, iron bars, chains. **Against today's rules**
+(block audit of the NBTs, 2026-12-16; Robb's rules in `HANDOFF.md` section 7):
+
+| room | size | beds | vanilla light | fire/lava/magma | containers | work blocks | sculk | water | light blocks |
+|---|---|---|---|---|---|---|---|---|---|
+| f1_armory | 25x13x25 | 0 | 12 | 0 | 19 | 18 | 0 | 0 | 25 |
+| f1_cell_block | 31x15x31 | 32 | 67 | 0 | 0 | 16 | 0 | 0 | 0 |
+| f1_chain_vault | 41x18x41 | 0 | 21 | 30 | 0 | 8 | 0 | 0 | 73 |
+| f1_collapsed_wing | 41x17x41 | 4 | 12 | 1 | 1 | 1 | 0 | 0 | 76 |
+| f1_execution_yard | 41x20x41 | 0 | 65 | 8 | 0 | 0 | 0 | 0 | 106 |
+| f1_forge | 31x15x31 | 0 | 4 | 50 | 6 | 12 | 0 | 0 | 0 |
+| f1_gatehouse | 25x13x25 | 0 | 29 | 4 | 6 | 5 | 16 | 0 | 0 |
+| f1_guard_hall | 31x15x31 | 37 | 20 | 1 | 12 | 1 | 0 | 0 | 49 |
+| f1_infirmary | 25x12x25 | 48 | 34 | 0 | 0 | 7 | 0 | 0 | 25 |
+| f1_interrogation | 25x13x25 | 0 | 25 | 1 | 6 | 5 | 3 | 0 | 25 |
+| f1_kitchen | 25x13x25 | 0 | 13 | 5 | 30 | 14 | 0 | 0 | 0 |
+| f1_listening_hall | 51x21x51 | 0 | 106 | 16 | 0 | 0 | 771 | 0 | 127 |
+| f1_mess_hall | 31x14x31 | 0 | 108 | 0 | 15 | 2 | 0 | 0 | 49 |
+| f1_old_cistern | 41x17x41 | 0 | 56 | 0 | 0 | 0 | 0 | 448 | 81 |
+| f1_ossuary | 25x12x25 | 0 | 53 | 4 | 0 | 0 | 0 | 0 | 25 |
+| f1_panopticon | 51x20x51 | 70 | 157 | 4 | 0 | 38 | 0 | 0 | 0 |
+| f1_ruined_chapel | 31x17x31 | 0 | 150 | 0 | 0 | 0 | 0 | 0 | 49 |
+| f1_sculk_breach | 25x13x25 | 0 | 23 | 0 | 0 | 0 | 153 | 0 | 25 |
+| f1_shackle_hall | 25x14x25 | 0 | 14 | 0 | 0 | 2 | 0 | 0 | 25 |
+| f1_solitary | 25x12x25 | 14 | 22 | 1 | 3 | 2 | 0 | 0 | 25 |
+| f1_warden_archive | 31x16x31 | 0 | 49 | 0 | 0 | 5 | 0 | 0 | 45 |
+| f1_warden_throne | 45x22x45 | 0 | 36 | 10 | 0 | 0 | 344 | 0 | 84 |
+| f1_watch_post | 25x15x25 | 0 | 10 | 5 | 6 | 4 | 0 | 0 | 25 |
+| **all 23** | | **205** | **1086** | **140** | **104** | **140** | **1287** | **448** | **939** |
+
+Vanilla light = lanterns, torches, soul lanterns/torches, sea lanterns, shroomlight, froglights, glowstone, candles.
+Sculk includes 23 shriekers, 19 catalysts and 18 sensors. Containers = barrels, furnaces, blast furnaces, a chest.
+Work blocks = anvils, grindstones, cauldrons, lecterns. Furniture (tables, benches, bunks, shelves) is built from
+blocks (slabs, stairs, fences, trapdoors). No room has a single prop. The script that made this table:
+`python3 -I <script> *.nbt` with the Morningbell toolkit's `nbt.py` (`AetherionTutorial/tools/isle/nbt.py`,
+`nbt.plain(nbt.read(path)[1])` gives `palette`, `blocks`, `size`).
+
+## 3. Floor 2, Frostbound, and Floor 3, Throne of Ashes (not ours, not rooms)
+
+| | Floor 2 · Frostbound | Floor 3 · Throne of Ashes |
+|---|---|---|
+| Map | `structures/endless/dungeon1-endlessxl.schem`, a **downloaded** WorldEdit schematic (226 x 118 x 218, made 2024-09 with FAWE; source and licence unknown), pasted once into the base world `aedun_xl_base` | a whole **downloaded** world `aedun_f3_ashes` that exists only on the server (not in the repo); "Multiverse mark on mmo-c" in the code |
+| Code | `instance/EndlessSchemBuilder`, `instance/EndlessEncounter` | `instance/AshesEncounter` |
+| Flow | spawn 0 64 0 -> kill 75 % of up to 72 trash (boss bar) -> a red glass gate at x 5..7, y 130..138, z -138 -> boss | spawn 0 100 0 -> kill 75 % of up to 64 trash -> a barrier wall at x 194, y 96..102, z -74..-68 drops -> boss in an open arena x 206..288, z -111..-31 |
+| Boss | `dungeon_frostbound`: a **snow golem with a pumpkin**, scale 2.85, 90,000 HP, attack 200, **leash radius 38** (the menu calls him "snowman") | `dungeon_aetherion`: the 79-piece dragon from the boss overhaul (flies: WAKE, TAKEOFF, SWEEP, BREATH ...), 115,000 HP, attack 240, **leash radius 54**, at 266 96 -71; elites `ashen_chainwarden` (16,000 HP) and `cinder_herald` (12,000 HP) mid-clear. **The same template is the Exile finale's boss** (`ashen_void`, mmo-c) |
+| Parallel runs | the base world is copied off-thread as a spare for the next party | same |
+
+Floor 1's boss is `dungeon_sentinel` ("Prototype Sentinel"): a husk in iron armour, scale 1.85, 5,800 HP, **leash
+radius 28**. Only Aetherion has its own model; Sentinel and Frostbound are vanilla bodies.
+
+Also in the repo and retired when the new floors land: `structures/lerfing/` + `lerfing-template/` (Lerfing's
+Patreon dungeon datapack, a third-party pack in a public repository), `instance/LerfingTestBuilder`'s legacy
+non-pooled build and `DungeonLayout.generate`'s old procedural box rooms (`PrototypeDungeonBuilder.build`).
+
+## 4. Loot, progress, items (unchanged by this run)
+
+- Reliquary caches per cleared room, a victory chest after the boss, a Sovereign's Reliquary on Floor 3
+  (`DungeonLootFx`, `DungeonChestProps`); rolls: schematics, vestige armour, boosters, Dungeon Cores I/II/III, relics,
+  boss items (`bridge/ItemLootBridge`). Table: `/mnt/project-files/audit/strang-recherche/07_dungeons_exile_endgame.md`
+  section 2.4 (2026-12-01; boss HP since changed by the combat curve, `docs/COMBAT_CURVE.md`).
+- The Dungeon skill and its tree open with the first dungeon; Codex has a Dungeons page; dungeon gear keeps part of
+  its stats outside (Items `dungeon/`). None of this depends on the map.
+
+## 5. Systems a new hub or new floors touch
+
+| System | Contract |
+|---|---|
+| Transfer | `bridge/RemoteServerBridge` + Core `CharacterHost`: the party leaves mmo-r through the gate, arrives at `dungeon-hub.arrival` on mmo-d; the return trigger sends it back to `return-portal.arrival` on mmo-r. Any new hub only needs an arrival spot and a return trigger box |
+| Keeper menu | `menu/DungeonMenu` (Floor 1/2/3 buttons, recommendations in lore, the leader starts) -> `InstanceManager.enterPrototype(player, bossOnly, floor)`. The menu texts change when F2/F3 change (Opus) |
+| Props | Core `world/WorldDecor` reads `decor.json` from a world's folder when the world loads: `{"props":[{"item":"minecraft:turtle_scute","cmd":9001,"x":..,"y":..,"z":..,"yaw":..,"scale":1.0,"lift":0.5}]}`; light and collision are real blocks the generator places (light block in a lamp, barriers under a counter). Turning props: `PropSpin`. **Instance worlds are made on the fly**, so room props need a small hook (a props list per template, rotated with the room and handed to WorldDecor, or `decor.json` written before the world loads): Opus |
+| Prop codes | item displays on `turtle_scute`; main uses up to **8567**; the main island takes **8600+**, the Foraging handoff **9400-9599**; **dungeons: 9000-9399**. Check `AetherionItems/tools/gui_icons.json` on `main` and on open branches first |
+| Prop pipeline | `AetherionItems/tools/gen_world_props.py` (families in their own modules, e.g. the farm's `farm_props.py`, the fish's `fish_props.py`), served through `AetherionItems/tools/build_served_pack.py` COPY |
+| Talk UI | NPC stages as in `docs/mainisland/HANDOFF.md` section 2b (about 7 wide by 4 high of open air on the player's side, 3-5 blocks of free floor, ceiling at least 4 above the NPC's feet) |
+| Boss arenas | BossEngine leash: Sentinel 28, Frostbound 38, Aetherion 54 (the boss is teleported back beyond it); Aetherion flies, its arena needs open height. `Core BossGrounds` keeps arenas free of wild animals and pets |
+| Measuring | `DungeonRunMetrics` (`/dungeon metrics`, `run-metrics.csv`), `/dungeon bench <player> <1|2|3>` (console bench with a test player). Bench 2026-11-27: Floor 1 pre-built 0 ms, on-the-spot 969-1584 ms, ~300 entities and ~310 chunks at most |
+
+## 6. Rules the current dungeon code still breaks (for the Opus round, not for Fable)
+
+Chat lines for run status (~50 `sendMessage` in `InstanceManager` alone: "cleared", "a cache unseals", "a seal
+turns green", "Another chamber is still open"), glowing outlines on the gate panes and the mini-boss (seen through
+walls), a vanilla nether portal (purple swirl) as the mmo-d return gate and the mmo-r gate, red/lime stained glass as
+the gate look, the menu's "snowman" and "Schematic dungeon" lines. (`Vfx.particle` and `HudStage.title` are already
+our own effects and caption plate, not vanilla.) Listed so the Opus round after Fable fixes them together with the
+new floors.
