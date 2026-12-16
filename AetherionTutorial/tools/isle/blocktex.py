@@ -66,7 +66,7 @@ class Jar:
             if "variants" in bs:
                 keys = list(bs["variants"])
                 if keys and all(k.startswith("age=") for k in keys):
-                    keys.sort(key=lambda k: int(k.split("=")[1]))        # crops: show them ripe
+                    keys.sort(key=lambda k: int(k.split("=")[1].split(",")[0]))        # crops: show them ripe
                     v = bs["variants"][keys[-1]]
                 else:
                     v = next(iter(bs["variants"].values()))
