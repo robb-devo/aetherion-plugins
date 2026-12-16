@@ -52,7 +52,7 @@ def f2_armoury():
     r.carve(r.box(4, 1, 15, 6, 6, 21))                                                    # the stair's well
     r.carve(fk.pointed(r, "x", 19, 21, 7, 1, spring=3, rise=2))                            # the way to its foot
     r.carve(fk.arcade(r, "x", (5, 15), 3, 17, 1, spring=6, rise=3))                        # niches in the east wall
-    r.carve(fk.pointed(r, "x", c - 2, c + 2, S - 3, -6, spring=4, rise=3))                 # in from the doors
+    r.carve(fk.pointed(r, "x", c - 2, c + 2, S - 3, -7, spring=4, rise=3))                 # in from the doors
     r.carve(fk.pointed(r, "z", c - 2, c + 2, S - 3, -1, spring=4, rise=3))
     r.door("MAXZ")
     r.door("MAXX")
