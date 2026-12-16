@@ -625,17 +625,101 @@ EXILE_OVER = {'sun': over_sun, 'saint': over_saint, 'herald': over_herald, 'heli
 EXILE_HUE = {'sun': GOLD, 'saint': hx('#e83a4a'), 'herald': GOLD, 'helios': HOT, 'unbroken': VIOLET, 'nihil': VIOLET,
              'aetherion': EMBER}
 
+# ============================================================================= the Deep's bosses' plates
+# A third sheet (plates_deep.png, from DUNGEON_BASE, right behind the Exile's): one row pair per floor boss of the
+# dungeons. Six code points are kept for the three of them (E979 .. E97E, BarChrome.PLATE_LAST).
+
+DUNGEON = ('sentinel',)
+DUNGEON_BASE = 0xE979              # + 2 * boss (under), + 2 * boss + 1 (over)
+
+IRON = hx('#4b4f57')
+IRON_HI = hx('#8d929c')
+IRON_LO = hx('#2b2d33')
+RUST = hx('#74452c')
+BRASS = hx('#a07c34')
+BRASS_HI = hx('#e0c070')
+BRASS_LO = hx('#5e4619')
+TALLOW = hx('#ffb44a')
+FLAME = hx('#fff0c4')
+CELL = hx('#0f0d10')
+
+
+def over_sentinel():
+    """The Sentinel: the bar is a barred window with tallow light behind it. Riveted iron, the padlock that is its
+    head, the brass key, and what hangs in the Counting Hall: shackles and a cage."""
+    cv = Cv()
+    rnd = random.Random(5)
+    rivet = lambda base, lit: (lambda x: lit if x % 13 == 6 else (RUST if rnd.random() < 0.07 else base))
+    rails(cv, rivet(IRON_HI, WHITE), rivet(IRON_LO, IRON))
+    # the bars of the window: nine of them where other plates only have cuts
+    cv.hline(0, BAR_W - 1, 0, WHITE, 30)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 80)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        cv.vline(x - 1, 0, WIN_H - 1, INK, 110)
+        cv.vline(x, 0, WIN_H - 1, IRON_LO)
+        cv.vline(x + 1, 0, WIN_H - 1, IRON_HI, 235)
+        cv.vline(x + 2, 0, WIN_H - 1, INK, 60)
+    medallion(cv, IRON, IRON_HI, IRON_LO, CELL)
+    # the padlock: shackle, body, and the keyhole it looks out of
+    cv.art(-19, -3, ['..#####..', '.##...##.', '.#.....#.', '.#.....#.', '+++++++++', '+===o===+', '+==ooo==+',
+                     '+===o===+', '+===o===+', '+=======+', '.+++++++.'],
+           {'#': IRON_HI, '+': IRON, '=': mix(IRON, IRON_HI, 0.55), 'o': TALLOW})
+    cv.put(-15, 3, FLAME)
+    # a broken chain runs off to the left, its last link open
+    for i, x in enumerate(range(-33, -25, 3)):
+        cv.art(x, 2, ['.#.', '#.#', '.#.'] if i else ['.#.', '..#', '.#.'], {'#': IRON_HI if i % 2 == 0 else IRON})
+    cv.put(-25, 3, IRON)
+    # right: the key as long as a man, bit at the bar, bow at the far end
+    collar_right(cv, IRON, IRON_HI, IRON_LO)
+    x0 = BAR_W + 6
+    cv.rect(x0 - 1, 2, x0 + 16, 4, INK)
+    cv.hline(x0, x0 + 16, 3, BRASS)
+    cv.hline(x0, x0 + 16, 2, BRASS_HI, 200)
+    cv.art(x0 + 1, 4, ['#####', '#+#+#', '#.#+#', '..#.#'], {'#': BRASS_LO, '+': BRASS})
+    cv.art(x0 + 1, 5, ['.....', '.+.+.', '...+.'], {'+': BRASS_HI})
+    bx = x0 + 21
+    cv.shape(lambda x, y: (x - bx) ** 2 + (y - 3) ** 2 <= 31.0, bx - 6, -3, bx + 6, 9, BRASS, BRASS, BRASS_HI, BRASS_LO)
+    for y in range(0, 7):
+        for x in range(bx - 3, bx + 4):
+            if (x - bx) ** 2 + (y - 3) ** 2 <= 5.0:
+                cv.px[x + CAP, y - TOP] = (INK[0], INK[1], INK[2], 255)
+    for x in (x0 + 8, x0 + 11):
+        cv.vline(x, 2, 4, BRASS_LO)
+    # under the bar: a shackle on a chain at each quarter, a cage in the middle
+    for q in (1, 3):
+        x = round(BAR_W * q / 4.0) - 1
+        chain(cv, x, WIN_H + 1, 2, IRON_HI, IRON)
+        cv.art(x - 2, WIN_H + 5, ['.###.', '#...#', '#...#', '.#.#.'], {'#': IRON_HI})
+        cv.put(x - 2, WIN_H + 6, IRON)
+        cv.put(x + 2, WIN_H + 7, IRON)
+    x = round(BAR_W / 2.0) - 1
+    chain(cv, x, WIN_H + 1, 1, IRON_HI, IRON)
+    cv.art(x - 3, WIN_H + 3, ['..###..', '.#####.', '#.#.#.#', '#.#.#.#', '#.#o#.#', '#######'],
+           {'#': IRON_HI, 'o': TALLOW})
+    for dx in (-3, 3):
+        for dy in (5, 6, 7):
+            cv.put(x + dx, WIN_H + dy, IRON)
+    return cv.pinned()
+
+
+DUNGEON_OVER = {'sentinel': over_sentinel}
+DUNGEON_HUE = {'sentinel': TALLOW}
+
 OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
         'warden': over_warden}
 HUE = {'troll': GOLD, 'lurker': CYAN, 'nugget': YOLK, 'archer': EMBER, 'warden': AZURE}
 OVER.update(EXILE_OVER)
 HUE.update(EXILE_HUE)
+OVER.update(DUNGEON_OVER)
+HUE.update(DUNGEON_HUE)
 # The colours the Java side tints the strips with (BarChrome.Plate): normal, late phase.
 TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugget': ('#ffb01f', '#ff6a2e'),
         'archer': ('#ff8a2a', '#ff3b1e'), 'warden': ('#50b4ff', '#dc2837'),
         'sun': ('#ffc85a', '#b98aff'), 'saint': ('#f0d9a8', '#e83a4a'), 'herald': ('#ffd070', '#ff8a2a'),
         'helios': ('#ffe9a0', '#9a4dff'), 'unbroken': ('#b98aff', '#e6d4ff'), 'nihil': ('#8d4dff', '#e04dff'),
-        'aetherion': ('#ff7a1e', '#ff3b1e')}
+        'aetherion': ('#ff7a1e', '#ff3b1e'),
+        'sentinel': ('#ffb44a', '#ff5a36')}
 
 
 # ----------------------------------------------------------------------------- strips, pip, sheets
@@ -680,6 +764,7 @@ def write(tex_dir):
     """Textures into the pack's font/bar folder; returns the providers for default.json."""
     plate_sheet().save(os.path.join(tex_dir, 'plates.png'), optimize=True)
     plate_sheet(EXILE).save(os.path.join(tex_dir, 'plates_exile.png'), optimize=True)
+    plate_sheet(DUNGEON).save(os.path.join(tex_dir, 'plates_deep.png'), optimize=True)
     fill_sheet().save(os.path.join(tex_dir, 'plate_fill.png'), optimize=True)
     pip().save(os.path.join(tex_dir, 'plate_pip.png'), optimize=True)
     own = 'aetherion:font/bar/'
@@ -688,6 +773,8 @@ def write(tex_dir):
          'chars': [chr(PLATE_BASE + i) for i in range(len(BOSSES) * 2)]},
         {'type': 'bitmap', 'file': own + 'plates_exile.png', 'ascent': ASCENT, 'height': CELL_H,
          'chars': [chr(EXILE_BASE + i) for i in range(len(EXILE) * 2)]},
+        {'type': 'bitmap', 'file': own + 'plates_deep.png', 'ascent': ASCENT, 'height': CELL_H,
+         'chars': [chr(DUNGEON_BASE + i) for i in range(len(DUNGEON) * 2)]},
         # the strips stand in the window: dy 0 is their top row
         {'type': 'bitmap', 'file': own + 'plate_fill.png', 'ascent': -2, 'height': WIN_H,
          'chars': [''.join(chr(FILL_BASE + b) for b in range(8))]},
@@ -696,10 +783,10 @@ def write(tex_dir):
     ]
 
 
-def preview(path, scale=4):
+def preview(path, scale=4, only=None):
     """Each plate at three healths on a dusk sky, with a stand-in for the title."""
     rows = []
-    for boss in BOSSES + EXILE:
+    for boss in (BOSSES + EXILE + DUNGEON if only is None else only):
         for share, lag, late in ((1.0, 1.0, False), (0.62, 0.74, False), (0.21, 0.21, True)):
             rows.append((boss, share, lag, late))
     pad = 14
