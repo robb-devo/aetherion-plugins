@@ -263,7 +263,7 @@ def shape():
     for (name, px, pz, pr, py, ps) in P.PLATES:
         if name in ("harbour", "capital"):
             continue
-        w = (1 - smooth(np.hypot(XI - px, ZI - pz), pr, pr + 18)) * ps
+        w = (1 - smooth(np.hypot(XI - px, ZI - pz), pr, pr + (36 if name == "clucksworth" else 18))) * ps
         H = H * (1 - w) + py * w
     # the leaps: a level head of rock at each pad, a little above the land behind
     for name, (px, pz) in P.PADS.items():
@@ -370,7 +370,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["headframe_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
+    order = ["windmill_path", "mill_lane", "headframe_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
              "south_ring", "bloom_path", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:

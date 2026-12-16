@@ -129,7 +129,7 @@ def cover(w, g):
     # banks of rivers and lakes
     bank = g.land & (g.water < -900) & (g.river_d < 2.2 + n_fine * 1.6) & ~rocky
     bk = bank & (n_fine > 0.42)
-    top[bk] = pick(w, [("gravel", 3), ("coarse_dirt", 3), ("sand", 2), ("mud", 1.2)], p2)[bk]
+    top[bk] = pick(w, [("gravel", 3), ("coarse_dirt", 3.4), ("sand", 0.5), ("mud", 1.4)], p2)[bk]
     g.use[bank & (g.use == FREE)] = BANK
 
     # under water

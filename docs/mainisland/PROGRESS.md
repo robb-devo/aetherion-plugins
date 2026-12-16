@@ -38,6 +38,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `shore.py` | Gullrest (fishers' hamlet) and the Seawatch Light |
 | `mine.py` | Southridge: mine yard, cutting and adit, tunnel, ore hall, shaft and headframe, miners' row |
 | `leaps.py` | the four Leaps: stone piers over the rim with the pads, the guides' shelters |
+| `farm.py` | Clucksworth: barn, stable, stock pens, farmhouse, cottages, Lark's, water mill, windmill, fields |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
 
@@ -57,12 +58,17 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   office (ore_ledger), sorting shed, cart shed, spoil tip (slag_poet), the cutting and the adit, a timbered tunnel
   with a cart track, the gallery over the ore hall (floor y 76, about 1,150 ore blocks in stone walls), the shaft up
   to the headframe on the hill, five cottages. Marks: `mine_mouth`, `ore_hall`, `shabby_mine` (zone), `headframe`.
+- Step 3, Clucksworth (plain y 70 on the Millrace): great barn with the wagon porch, stable (farmer), eight stock
+  pens (`pens` mark: name, animal, count, centre, radius 2.5), farmhouse, five cottages, Lark's house and paddock
+  (lark), water mill (note `waterwheel`: the spinning wheel prop 8485), windmill on the foothill (note `windsails`:
+  prop 8484), Clucksworth Green, eight fields of real crops between ditches and hedges, an orchard. Stages: farmer,
+  lark, pet_scout, chicken_keeper; farm_isle_guide stands at Farmer's Leap.
 - The four Leaps (`leap_<isle>` marks: pad box, landing, target). Miner's Leap has the Surveyor's hut.
 
 ## Next (in this order)
 
 1. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
-2. Clucksworth, Borderlands with the Crypt, Colosseum, timber and fishing spokes, mountain, wild places.
+2. Borderlands with the Crypt, Colosseum, timber and fishing spokes, mountain, wild places.
 3. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks).
 4. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
 
@@ -78,4 +84,5 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   again after a district added timber and before planting.
 - Roads that end at a town gate are pinned to the terrace height in `land.PINNED`.
 - The ore hall's rock is stone on purpose (mined and grows back on mmo-r); its floor and timber are not minable.
-- To look at later (detail pass): the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
+- The fields are farmland with grown crops (AetherionFarming protects and replants them).
+- To look at later (detail pass): roads look patchy at close range inside yards (soft edge mix), the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
