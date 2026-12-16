@@ -135,6 +135,309 @@
   "foot": 0,
   "lights": []
  },
+ "dgn2_banner": {
+  "cmd": 9242,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_bench": {
+  "cmd": 9238,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_brazier_cold": {
+  "cmd": 9222,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    19.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn2_brazier_dead": {
+  "cmd": 9223,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_bunk": {
+  "cmd": 9234,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_bunk_snowed": {
+  "cmd": 9235,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_crates_frost": {
+  "cmd": 9244,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_door": {
+  "cmd": 9225,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn2_frozen_guard": {
+  "cmd": 9227,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn2_frozen_sit": {
+  "cmd": 9228,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_gate": {
+  "cmd": 9224,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn2_gate_raised": {
+  "cmd": 9226,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_ice_spikes": {
+  "cmd": 9233,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_icicle_big": {
+  "cmd": 9232,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_icicles": {
+  "cmd": 9230,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_icicles_wide": {
+  "cmd": 9231,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_lamp_hang": {
+  "cmd": 9220,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    5.23,
+    8.0
+   ]
+  ]
+ },
+ "dgn2_lamp_wall": {
+  "cmd": 9221,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    6.69,
+    8.0
+   ]
+  ]
+ },
+ "dgn2_locker": {
+  "cmd": 9236,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_rack_arms": {
+  "cmd": 9239,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_shields": {
+  "cmd": 9241,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_snowed_man": {
+  "cmd": 9229,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_spear_stand": {
+  "cmd": 9240,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_table": {
+  "cmd": 9237,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_winch": {
+  "cmd": 9243,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_ash_heap": {
+  "cmd": 9314,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_ash_kneel": {
+  "cmd": 9312,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_ash_stand": {
+  "cmd": 9313,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_banner": {
+  "cmd": 9324,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_beam_fallen": {
+  "cmd": 9323,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_bust": {
+  "cmd": 9319,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_chair": {
+  "cmd": 9309,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_chair_ash": {
+  "cmd": 9310,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_chair_fallen": {
+  "cmd": 9311,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_chandelier": {
+  "cmd": 9302,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    14.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn3_chandelier_fallen": {
+  "cmd": 9303,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn3_chips": {
+  "cmd": 9320,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_council_seat": {
+  "cmd": 9321,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_door": {
+  "cmd": 9306,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn3_ember_bowl": {
+  "cmd": 9300,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    14.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn3_ember_seam": {
+  "cmd": 9304,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    1.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn3_footprints": {
+  "cmd": 9315,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_gate": {
+  "cmd": 9305,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn3_lamp_wall": {
+  "cmd": 9301,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    11.0,
+    6.6
+   ]
+  ]
+ },
+ "dgn3_round_table": {
+  "cmd": 9322,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_slag": {
+  "cmd": 9325,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_statue_broken": {
+  "cmd": 9318,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn3_statue_king": {
+  "cmd": 9316,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn3_statue_king_b": {
+  "cmd": 9317,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn3_table_broken": {
+  "cmd": 9308,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_table_long": {
+  "cmd": 9307,
+  "foot": 0,
+  "lights": []
+ },
  "dgn_altar": {
   "cmd": 9105,
   "foot": 0,
