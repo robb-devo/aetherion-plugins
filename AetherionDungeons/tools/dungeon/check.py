@@ -10,7 +10,7 @@ What is checked (HANDOFF 2c, 2d and Robb's rules):
   pads      on walkable floor, 3 of headroom, 6 or more from every mouth, count by class
   light     block light on every pad, and how dark the darkest walkable cell is
   blocks    the audit: nothing that glows, burns, acts, opens or respawns; gravel and sand lie on something
-  props     budget by class, no prop inside a block, every lamp has its light block
+  props     budget by class, no prop inside a block, every lamp has its light block, nothing on a seam
 """
 import importlib
 import json
@@ -259,6 +259,17 @@ def check(room, strict=True):
     for (cell, level, name) in room.lamps:
         if names[cell[1] + D, cell[2], cell[0]] != "light":
             err.append("props: the lamp %s at %s has lost its light block" % (name, cell))
+    # --- seams: a seam breaks into water (floe_break, three cells wide), so nothing may stand on it
+    for m in room.marks.get("seam", []):
+        x1, y1, z1, x2, y2, z2 = m["at"] if isinstance(m, dict) else m
+        along_x = x2 - x1 >= z2 - z1
+        bx1, bx2 = (x1, x2) if along_x else (x1 - 1, x2 + 1)
+        bz1, bz2 = (z1 - 1, z2 + 1) if along_x else (z1, z2)
+        for e in room.props:
+            x, z = int(np.floor(e["x"])), int(np.floor(e["z"]))
+            if bx1 <= x <= bx2 and bz1 <= z <= bz2 and y1 < e["y"] <= y1 + 5:
+                err.append("props: %s at %s stands on the seam %s" % (e["name"], (e["x"], e["y"], e["z"]),
+                                                                       (x1, y1, z1, x2, y2, z2)))
     return err, note
 
 

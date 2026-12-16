@@ -143,7 +143,7 @@ through `DungeonAccess.arenaAct(world, act, index)`; it reads places through `ar
 | Floor | Marks (each a list, in order) | Acts |
 |---|---|---|
 | 1 Counting Hall | `boss` [x,y,z,yaw], `boss_from`, `gate`, `gate_box` (six numbers: where the shut gate's barriers stand), `cage` and `cage_end` (hook under the vault / lowest chain cell, same order), `pillar` (min corner of a 2 x 2 foot), `grate` (middle of a 3 x 3 grate), `lane` (pairs: both ends of a lane), `lamp_row` (six numbers: the line of cells its light blocks lie on) | `gate_open`, `gate_shut`, `lamp_row_off`, `lamp_row_on`, `cage_drop`, `pillar_break`, `grate_open`, `grate_shut`, `bars_up`, `bars_down` (index: the line, two `lane` marks each), `roll_call` (index: the grate) |
-| 2 | written when the arena is built | walls of ice, the floor breaking into floes |
+| 2 Anchor Chamber | `boss` [x,y,z,yaw], `boss_from` (the tomb, where he stands frozen), `gate`, `gate_box`, `tomb_box` (six numbers: the tomb's ice), `seam` (six numbers each: a line of the lake's ice row, one cell wide, in the order they break), `icicle` (spots under the vault the director drops icicles from), `anchor` (the chain's foot) | `gate_open`, `gate_shut`, `tomb_break`, `floe_break` and `floe_mend` (index: the seam) |
 | 3 | written when the arena is built | the floor's outer rings breaking away |
 
 The run hangs a cage prop (`dgn_cage`) at every `cage` mark when it builds the arena; `cage_drop` lets it fall to the
@@ -158,3 +158,12 @@ under it (at most `max-alive` in the arena), shuts the grate and sets whoever is
 the called die with the boss. The director never opens a grate by itself: an open grate is a hole nobody climbs
 out of. The inner gate is the prop row with `role: "arena_gate"`; the
 exporter writes that role, the run moves that prop and no other for `gate_open` / `gate_shut`.
+
+Floor 2: the Frostbound stands in the tomb as the room's own figure (the prop rows with `role: "tomb_figure"`); his
+mob waits concealed at `boss_from`. `tomb_break` clears every ice and snow block in `tomb_box`, flies
+`arena.tomb-debris` pieces out of it and removes the `tomb_figure` props: from then on the body is his. `floe_break`
+widens its seam to `arena.floe.width` cells across, turns the lake's ice in it to water and takes whatever ice or snow
+stood on it (a few slabs tip and sink); `floe_mend` turns that water to packed ice again when he is down (the scar
+stays until the next paste). Props never stand on a seam (the generator's check says so). What the director makes
+itself and takes away itself, never the run: his walls of packed ice after the breath (player blows break them),
+the ice bridges he freezes over the channels in the last stage, and the mound of ice he leaves where he falls.

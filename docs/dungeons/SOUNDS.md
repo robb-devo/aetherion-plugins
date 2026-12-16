@@ -8,7 +8,8 @@ voice unless named, no music).
 Where the stand-in is set:
 - run and arena: `AetherionDungeons/src/main/resources/config.yml`, section `sounds` (one row per event; change the
   id there, no code);
-- the Sentinel: the `S_*` constants at the top of `BossEngine/.../instance/deep/SentinelScript.java`;
+- the Sentinel and the Frostbound: the `S_*` constants at the top of `BossEngine/.../instance/deep/SentinelScript.java`
+  and `FrostboundScript.java`;
 - callings and the Reliquary Bench: `AetherionItems/.../items/dungeon/` (`CallingAbilities`, `DeepStation`).
 
 `SoundsTest` (AetherionDungeons) fails when a configured id is not in the pack's sound list.
@@ -33,6 +34,35 @@ Where the stand-in is set:
 | `boss.sentinel.empty` | 1.5 s | the light behind the bars goes out | `exile.shade_death` | A small flame guttering out in an empty iron room, one hollow breath of air, then silence |
 
 The arena's own events (gate, lamps, cages, pillars, grates, bars) are in section 2.
+
+## 1b. The Frostbound (Floor 2 boss)
+
+| Proposed id | Length | Played when | Stand-in now | Prompt |
+|---|---|---|---|---|
+| `boss.frostbound.step` | 0.8 s | each footfall out of the tomb | `boss.troll.stomp` | One colossal armoured footstep on thick lake ice, deep thud, the ice creaking under it |
+| `boss.frostbound.roar` | 2.8 s | he stands on the lake; the thaw at 60 % | `boss.troll.arrive` | A giant's bellow through a steel helm, hollow and metallic, ending in a frosty hiss, long cavern reverb |
+| `boss.frostbound.crack` | 0.7 s | the tomb cracks from inside (repeats) | `exile.saint.shatter` | Thick ice cracking from within, sharp splitting report with a low groan |
+| `boss.frostbound.tomb` | 2.5 s | the tomb bursts | `helios.seismic_boom` | A wall of ice exploding outward, huge crack, shards raining onto ice |
+| `boss.frostbound.tell` | 0.6 s | the start of Sweep, Icefall, Breath, Stomp and the Leap | `boss.telegraph` | Frost crystallising fast, rising glassy shimmer, warning cue |
+| `boss.frostbound.sweep` | 1.0 s | the glaive sweeps | `boss.warden.cyclone` | A huge polearm swung low in a wide arc, deep whoosh with a ringing steel edge |
+| `boss.frostbound.raise` | 1.2 s | he raises the glaive for Icefall | `helios.seismic_whine` | Ice singing in a cold vault, high rising whine, distant creaks above |
+| `boss.frostbound.icicle` | 0.6 s | each icicle shatters on the ice | `exile.saint.shatter` | A long icicle falling and smashing on ice, bright glassy burst |
+| `boss.frostbound.inhale` | 1.3 s | he draws breath | `exile.nihil.inhale` | A colossal breath drawn in through a helm, air rushing inward, frost crackling |
+| `boss.frostbound.breath` | 1.6 s | the frost breath | `exile.nihil.breath` | A roaring gale of freezing wind, hiss of ice crystals, howling |
+| `boss.frostbound.wall` | 1.2 s | a wall of ice rises; the breath freezes a channel into a bridge | `exile.unbroken.fault` | Ice blocks grinding up out of a frozen lake and locking, deep creak |
+| `boss.frostbound.wall_hit` | 0.5 s | a player strikes a wall; a wall breaks | `exile.saint.shatter` | A sword striking thick packed ice, chips flying |
+| `boss.frostbound.stomp` | 1.2 s | the stomp | `exile.sun.slam` | A giant armoured boot slamming down on ice, huge low boom, the lake cracking |
+| `boss.frostbound.cracks` | 1.0 s | the cracks run out | `exile.unbroken.fault` | Cracks racing across thick lake ice, fast splitting zips |
+| `boss.frostbound.leap` | 0.7 s | he leaps | `combat.dash` | A huge armoured body launching, rush of air, rattling plates |
+| `boss.frostbound.land` | 1.4 s | he lands | `exile.unbroken.hammer` | A colossal weight crashing onto ice, booming impact, ice spraying |
+| `boss.frostbound.turn` | 2.0 s | the thaw at 60 % (he reels) | `boss.phase_turn` | Frozen armour plates cracking free, ice sloughing off steel, a low groan |
+| `boss.frostbound.burst` | 1.0 s | the rime bursts off him | `exile.saint.shatter` | A shell of ice bursting off a giant, shards scattering wide |
+| `boss.frostbound.impale` | 2.5 s | at 30 % he drives the glaive into the lake | `helios.seismic_boom` | A great blade driven into thick ice, a deep boom, then the whole lake splitting |
+| `boss.frostbound.splash` | 0.8 s | somebody falls into a channel | `exile.shade_hit` | A body plunging into freezing black water, a sharp gasp of cold, no voice |
+| `boss.frostbound.freeze` | 2.0 s | he is down and the cold closes over the lake and him | `exile.vial_form` | A whole frozen lake sealing over at once, deep crystalline swell, then still air |
+| `boss.frostbound.death` | 3.0 s | he kneels and is still | `exile.saint.death` | A frozen giant sinking to one knee, armour settling, ice creeping over steel, wind dying |
+
+The arena's events (the tomb, the floes) are in section 2 (`tomb-break`, `floe-break`, `floe-mend`).
 
 ## 2. The run and the arena (`config.yml` `sounds`)
 
@@ -86,6 +116,9 @@ The arena's own events (gate, lamps, cages, pillars, grates, bars) are in sectio
 | `dungeon.lamps_on` | 1.0 s | a lamp row relights | `ui.journal_page` | Row of oil lamps catching fire in sequence |
 | `dungeon.cage_fall` | 1.5 s | a hung cage drops | `exile.unbroken.hammer` | Chain snapping, iron cage crashing onto stone |
 | `dungeon.pillar_break` | 2.5 s | a pillar breaks | `mine.cave_rumble` | Stone pillar cracking and collapsing, rubble |
+| `dungeon.tomb_break` | 2.5 s | the Frostbound's tomb breaks (event `tomb-break`) | `exile.saint.shatter` | A tomb of ice shattering in a stone vault, a heavy burst and shards skittering over a frozen lake |
+| `dungeon.floe_break` | 1.8 s | a seam of the lake breaks (event `floe-break`) | `helios.seismic_boom` | Thick lake ice splitting along a line, a deep crack, black water slopping up |
+| `dungeon.floe_mend` | 1.6 s | a seam freezes over again (event `floe-mend`) | `exile.vial_form` | Water freezing over in a slow rush, crystals singing, the cold settling |
 | `dungeon.grate` | 1.0 s | a floor grate opens or shuts | `mine.shaft_gate` | Iron floor grate sliding, sharp scrape |
 | `dungeon.bars_up` | 1.0 s | Lockdown's bars stand (event `arena-bars`) | `mine.shaft_gate` | Iron bars locking upright in stone sockets, ringing clang |
 | `dungeon.bars_down` | 1.0 s | Lockdown's bars sink (event `arena-bars-down`) | `mine.shaft_gate` | Iron bars sliding back down into the floor, grinding, soft thud |

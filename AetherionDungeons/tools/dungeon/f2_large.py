@@ -653,9 +653,10 @@ def f2_anchor_chamber():
         r.stand("dgn2_winch", x, z, yaw=0.0 if z < c else 180.0, scale=1.4)
     for (x, z, yaw) in ((9, 57, 60.0), (61, 58, 250.0), (7, 8, 30.0), (63, 9, 200.0)):
         r.stand("dgn2_crates_frost", x, z, yaw=yaw, scale=1.3)
-    fk.on_snow(r, "dgn2_snowed_man", 33, 43, yaw=40.0, scale=1.4)
+    fk.on_snow(r, "dgn2_snowed_man", 31, 47, yaw=40.0, scale=1.4)
     fk.on_snow(r, "dgn2_snowed_man", 28, 36, yaw=240.0, scale=1.3)
-    for (x, z, sc) in ((18, 20, 1.3), (52, 24, 1.1), (20, 40, 1.2), (49, 38, 1.4), (24, 49, 1.0), (46, 12, 1.0)):
+    # never on a seam (check.py): what stands there would hang over the water once the lake breaks
+    for (x, z, sc) in ((18, 20, 1.3), (52, 24, 1.1), (20, 40, 1.2), (49, 38, 1.4), (26, 50, 1.0), (44, 11, 1.0)):
         r.stand("dgn2_ice_spikes", x, z, yaw=x * 23.0 + z, scale=sc)
     for z in RIBS:
         r.on_wall("dgn2_banner", 7, 9, z, "west", scale=2.2)
