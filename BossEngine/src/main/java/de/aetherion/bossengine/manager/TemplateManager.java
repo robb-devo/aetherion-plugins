@@ -33,7 +33,7 @@ public class TemplateManager {
         // Active bosses only; the ones retired 10-28 are no longer in the jar (see BossEngine#onEnable).
         String[] bundled = {
                 "hollow_lurker.yml", "skuldugery.yml", "mcnugget.yml", "bridge_troll.yml",
-                "dungeon_sentinel.yml", "dungeon_frostbound.yml", "dungeon_aetherion.yml",
+                "dungeon_sentinel.yml", "dungeon_frostbound.yml", "dungeon_sovereign.yml", "dungeon_aetherion.yml",
                 "pathwarden.yml", "helios_herald.yml", "helios_requiem.yml"
         };
         for (String name : bundled) {

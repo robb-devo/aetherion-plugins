@@ -630,7 +630,7 @@ EXILE_HUE = {'sun': GOLD, 'saint': hx('#e83a4a'), 'herald': GOLD, 'helios': HOT,
 # A third sheet (plates_deep.png, from DUNGEON_BASE, right behind the Exile's): one row pair per floor boss of the
 # dungeons. Six code points are kept for the three of them (E979 .. E97E, BarChrome.PLATE_LAST).
 
-DUNGEON = ('sentinel', 'frostbound')
+DUNGEON = ('sentinel', 'frostbound', 'sovereign')
 DUNGEON_BASE = 0xE979              # + 2 * boss (under), + 2 * boss + 1 (over)
 
 IRON = hx('#4b4f57')
@@ -811,8 +811,99 @@ def over_frostbound():
     return cv.pinned()
 
 
-DUNGEON_OVER = {'sentinel': over_sentinel, 'frostbound': over_frostbound}
-DUNGEON_HUE = {'sentinel': TALLOW, 'frostbound': ICE}
+GILT = hx('#b8913a')
+GILT_HI = hx('#f0d48a')
+GILT_LO = hx('#5e4418')
+CHAR = hx('#16110f')
+ASHEN = hx('#8c847a')
+ASHEN_HI = hx('#cfc7ba')
+VELVET = hx('#8e1c22')
+VELVET_HI = hx('#c4404a')
+CINDER = hx('#ff7a1e')
+CINDER_HI = hx('#ffd27a')
+
+
+def over_sovereign():
+    """The Ashen Sovereign: blackened gilt under ash. The bar is a crust of ash over ember (its cuts are cracks that
+    glow at their foot); the medallion is his crown on its cushion, embers drift up off it to the left, the
+    greatsword of state lies along the right with its fuller burning, and ash heaps under the bar with embers in
+    them."""
+    cv = Cv()
+    rnd = random.Random(17)
+    rails(cv, lambda x: GILT_HI if x % 12 == 5 else (ASHEN if rnd.random() < 0.3 else GILT),
+          lambda x: CINDER if x % 12 == 5 else (CHAR if rnd.random() < 0.3 else GILT_LO))
+    # the crust: ash on the upper lip, ten cracks that wander and glow where they meet the ember
+    cv.hline(0, BAR_W - 1, 0, ASHEN_HI, 48)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 70)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        for y in range(WIN_H - 1):
+            dx = (0, 1, 1, 0, 0, -1, 0)[(y + 2 * k) % 7]
+            cv.put(x + dx, y, INK, 115)
+        cv.put(x, WIN_H - 2, CINDER, 170)
+        cv.put(x, WIN_H - 1, CINDER_HI, 120)
+    for x in range(0, BAR_W):
+        if rnd.random() < 0.12:
+            cv.put(x, 1, ASHEN_HI, 70)
+    # the medallion: blackened gilt; in it the crown on its cushion, its jewels lit
+    medallion(cv, GILT, GILT_HI, GILT_LO, CHAR)
+    cv.art(-19, -3, ['..o.o.o..', '..#.#.#..', '.o#.#.#o.', '.#######.', '.#e#r#e#.', '.#######.',
+                     'ccccccccc', 'cvvvvvvvc', '.ccccccc.', 't.......t'],
+           {'o': GILT_HI, '#': GILT, 'e': CINDER, 'r': VELVET_HI, 'c': VELVET, 'v': VELVET_HI, 't': GILT_LO})
+    cv.put(-17, 0, GILT_HI)
+    cv.put(-13, 0, GILT_LO)
+    # embers drift up off it to the left
+    for x, y, a in ((-27, 4, 255), (-29, 1, 220), (-31, -2, 180), (-28, -4, 150), (-33, 3, 140), (-34, -1, 110),
+                    (-30, 6, 200), (-26, 0, 240)):
+        cv.put(x, y, CINDER_HI if a > 200 else CINDER, a)
+        cv.put(x + 1, y, INK, 90)
+    # right: the greatsword of state, the hilt at the collar, the blade to the end, its fuller burning
+    collar_right(cv, GILT, GILT_HI, GILT_LO)
+    x0 = BAR_W + 6
+    cv.rect(x0 - 1, 2, x0 + 4, 4, INK)
+    cv.hline(x0, x0 + 3, 3, GILT_LO)
+    cv.put(x0, 3, GILT_HI)
+    for x in (x0 + 1, x0 + 3):
+        cv.put(x, 3, CHAR)
+    g = x0 + 5
+    cv.rect(g - 1, -2, g + 1, 8, INK)
+    cv.vline(g, -1, 7, GILT)
+    cv.put(g, -1, GILT_HI)
+    cv.put(g, 7, GILT_LO)
+    cv.put(g, 3, CINDER)
+    b0, b1 = g + 2, BAR_W + 32
+    cv.rect(b0, 1, b1, 5, INK)
+    cv.hline(b0, b1 - 1, 2, ASHEN_HI)
+    cv.hline(b0, b1 - 1, 3, CINDER)
+    cv.hline(b0, b1 - 1, 4, ASHEN)
+    for x in range(b0, b1 - 1):
+        if x % 3 == 0:
+            cv.put(x, 3, CINDER_HI)
+    cv.put(b1, 3, ASHEN_HI)
+    cv.put(b1 + 1, 3, INK)
+    cv.put(b1, 2, INK)
+    cv.put(b1, 4, INK)
+    # under the bar: heaps of ash at the quarters and in the middle, embers in them; ash falling between
+    for q, w in ((1, 4), (2, 6), (3, 4)):
+        x = round(BAR_W * q / 4.0) - 1
+        for i in range(-w, w + 1):
+            h = max(1, round((1.0 - (abs(i) / (w + 0.5)) ** 2) * (3 if w > 4 else 2)))
+            for y in range(h):
+                c = ASHEN_HI if y == h - 1 and i < 0 else ASHEN
+                cv.put(x + i, WIN_H + 1 + y, c)
+            cv.put(x + i, WIN_H + 1 + h, INK, 150)
+        cv.put(x - 1, WIN_H + 2, CINDER)
+        cv.put(x + 2, WIN_H + 1, CINDER_HI)
+    for x in range(4, BAR_W - 4):
+        if x % 9 == 4 and rnd.random() < 0.6:
+            n = rnd.choice((1, 2, 2, 3))
+            for i in range(n):
+                cv.put(x, WIN_H + 1 + 2 * i, ASHEN, 200 - 50 * i)
+    return cv.pinned()
+
+
+DUNGEON_OVER = {'sentinel': over_sentinel, 'frostbound': over_frostbound, 'sovereign': over_sovereign}
+DUNGEON_HUE = {'sentinel': TALLOW, 'frostbound': ICE, 'sovereign': CINDER}
 
 OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
         'warden': over_warden}
@@ -827,7 +918,8 @@ TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugg
         'sun': ('#ffc85a', '#b98aff'), 'saint': ('#f0d9a8', '#e83a4a'), 'herald': ('#ffd070', '#ff8a2a'),
         'helios': ('#ffe9a0', '#9a4dff'), 'unbroken': ('#b98aff', '#e6d4ff'), 'nihil': ('#8d4dff', '#e04dff'),
         'aetherion': ('#ff7a1e', '#ff3b1e'),
-        'sentinel': ('#ffb44a', '#ff5a36'), 'frostbound': ('#9fd8ff', '#4a7dff')}
+        'sentinel': ('#ffb44a', '#ff5a36'), 'frostbound': ('#9fd8ff', '#4a7dff'),
+        'sovereign': ('#e9c46a', '#ff7a1e')}
 
 
 # ----------------------------------------------------------------------------- strips, pip, sheets

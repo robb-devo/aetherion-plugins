@@ -152,7 +152,7 @@ through `DungeonAccess.arenaAct(world, act, index)`; it reads places through `ar
 |---|---|---|
 | 1 Counting Hall | `boss` [x,y,z,yaw], `boss_from`, `gate`, `gate_box` (six numbers: where the shut gate's barriers stand), `cage` and `cage_end` (hook under the vault / lowest chain cell, same order), `pillar` (min corner of a 2 x 2 foot), `grate` (middle of a 3 x 3 grate), `lane` (pairs: both ends of a lane), `lamp_row` (six numbers: the line of cells its light blocks lie on) | `gate_open`, `gate_shut`, `lamp_row_off`, `lamp_row_on`, `cage_drop`, `pillar_break`, `grate_open`, `grate_shut`, `bars_up`, `bars_down` (index: the line, two `lane` marks each), `roll_call` (index: the grate) |
 | 2 Anchor Chamber | `boss` [x,y,z,yaw], `boss_from` (the tomb, where he stands frozen), `gate`, `gate_box`, `tomb_box` (six numbers: the tomb's ice), `seam` (six numbers each: a line of the lake's ice row, one cell wide, in the order they break), `icicle` (spots under the vault the director drops icicles from), `anchor` (the chain's foot) | `gate_open`, `gate_shut`, `tomb_break`, `floe_break` and `floe_mend` (index: the seam) |
-| 3 | written when the arena is built | the floor's outer rings breaking away |
+| 3 Throne of Ashes | `boss` [x,y,z,yaw] (where he stands once he rose), `boss_from` (the seat) and `throne`, `platform` and `causeway` (six numbers: what stands to the end), `ring1` (the outer ring) and `ring2` (the inner), six boxes each (from the template's lowest layer to y 5, the causeways cut out), `lance` (eight lanes from the platform's edge, [x,y,z,yaw]), `decree` (four places on the platform), `gate`, `gate_box` (the vault's gate behind the throne) | `gate_open`, `gate_shut`, `throne_fall`, `ring` (index 1: the outer ring, 2: the inner) |
 
 The run hangs a cage prop (`dgn_cage`) at every `cage` mark when it builds the arena; `cage_drop` lets it fall to the
 floor under it (a short fall, a recorded crash, a shake), where it stays with barriers as cover. `pillar_break`
@@ -175,3 +175,14 @@ stood on it (a few slabs tip and sink); `floe_mend` turns that water to packed i
 stays until the next paste). Props never stand on a seam (the generator's check says so). What the director makes
 itself and takes away itself, never the run: his walls of packed ice after the breath (player blows break them),
 the ice bridges he freezes over the channels in the last stage, and the mound of ice he leaves where he falls.
+
+Floor 3: the Sovereign sits on the throne as his own body (his mob at `boss_from`, the clip "enthroned"); the throne
+is the prop row with `role: "throne"`. `throne_fall` takes that prop away (it sinks into its own ash) and stands the
+heap `arena.throne-ash-cmd` (foot `throne-ash-foot`) at its place, turn and scale. `ring` takes every block of the
+ring's boxes away in waves from the walls in (a cell's width every `arena.ring.wave-ticks`); the props with the role
+`ring1` / `ring2` (the kneeling court, the vigil fires, the seams, the fallen chandeliers) tip and drop with the wave
+under them and are gone, and `arena.ring.debris` blocks of the floor fall as block displays. The rings' floor lies
+over the void and the room is an abyss room: whoever falls, the director sets back on the nearest whole floor for a
+share of the health bar (BossHits.fixed); the run's own set-back at the entry door catches what he misses. What the
+director makes itself and takes away itself: the cinders of the Rain, the falling crown and the kneeling remains (in
+a run they go with the run's world).

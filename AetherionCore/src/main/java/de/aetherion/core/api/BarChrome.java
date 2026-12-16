@@ -163,7 +163,9 @@ public final class BarChrome {
         /** The Sentinel: a barred window with tallow light behind it, the padlock, the brass key; red at Lockdown. */
         SENTINEL(12, 0xFFB44A, 0xFF5A36),
         /** The Frostbound: lake ice with cracks in it, the great helm, the glaive, icicles; deep blue once the rime is off him. */
-        FROSTBOUND(13, 0x9FD8FF, 0x4A7DFF);
+        FROSTBOUND(13, 0x9FD8FF, 0x4A7DFF),
+        /** The Ashen Sovereign: ash and blackened gilt, the crown on its cushion, the greatsword; ember once he burns. */
+        SOVEREIGN(14, 0xE9C46A, 0xFF7A1E);
 
         final char under;
         final char over;

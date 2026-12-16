@@ -26,6 +26,16 @@ public final class ArenaActs {
             Map.entry("floe_break", new FloeBreakAct()),
             Map.entry("floe_mend", new FloeMendAct()));
 
+    /**
+     * The Throne of Ashes: the throne falls to cinders when the Sovereign rises, the outer ring of the hall's floor
+     * breaks away into the void at 66 %, the inner one at 33 %; the vault's gate opens at his end.
+     */
+    private static final Map<String, ArenaAct> FLOOR_THREE = Map.ofEntries(
+            Map.entry("gate_open", new GateAct(true)),
+            Map.entry("gate_shut", new GateAct(false)),
+            Map.entry("throne_fall", new ThroneFallAct()),
+            Map.entry("ring", new RingBreakAct()));
+
     private ArenaActs() {
     }
 
@@ -33,6 +43,7 @@ public final class ArenaActs {
         return switch (floor) {
             case 1 -> FLOOR_ONE;
             case 2 -> FLOOR_TWO;
+            case 3 -> FLOOR_THREE;
             default -> Map.of();
         };
     }

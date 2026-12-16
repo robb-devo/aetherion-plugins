@@ -463,7 +463,7 @@ final class SignatureDirector {
         static Theme of(String id) {
             String key = id == null ? "" : id.toLowerCase(Locale.ROOT);
             return switch (key) {
-                case "aetherion", "dungeon_aetherion", "sparky", "dungeon_frostbound", "pathwarden",
+                case "aetherion", "dungeon_aetherion", "sparky", "dungeon_frostbound", "dungeon_sovereign", "pathwarden",
                         "hollow_sun", "hanging_saint",
                         AshesEliteDirector.CHAINWARDEN, AshesEliteDirector.HERALD -> NONE;
                 case "aether_colossus" -> COLOSSUS;

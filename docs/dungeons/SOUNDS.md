@@ -8,8 +8,8 @@ voice unless named, no music).
 Where the stand-in is set:
 - run and arena: `AetherionDungeons/src/main/resources/config.yml`, section `sounds` (one row per event; change the
   id there, no code);
-- the Sentinel and the Frostbound: the `S_*` constants at the top of `BossEngine/.../instance/deep/SentinelScript.java`
-  and `FrostboundScript.java`;
+- the Sentinel, the Frostbound and the Ashen Sovereign: the `S_*` constants at the top of
+  `BossEngine/.../instance/deep/SentinelScript.java`, `FrostboundScript.java` and `SovereignScript.java`;
 - callings and the Reliquary Bench: `AetherionItems/.../items/dungeon/` (`CallingAbilities`, `DeepStation`).
 
 `SoundsTest` (AetherionDungeons) fails when a configured id is not in the pack's sound list.
@@ -63,6 +63,35 @@ The arena's own events (gate, lamps, cages, pillars, grates, bars) are in sectio
 | `boss.frostbound.death` | 3.0 s | he kneels and is still | `exile.saint.death` | A frozen giant sinking to one knee, armour settling, ice creeping over steel, wind dying |
 
 The arena's events (the tomb, the floes) are in section 2 (`tomb-break`, `floe-break`, `floe-mend`).
+
+## 1c. The Ashen Sovereign (Floor 3 boss)
+
+| Proposed id | Length | Played when | Stand-in now | Prompt |
+|---|---|---|---|---|
+| `boss.sovereign.rise` | 2.0 s | the figure on the throne lifts its head | `exile.sun.rite` | Ash shifting and cracking as a seated giant stirs, embers waking with a low warm hum |
+| `boss.sovereign.throne` | 2.5 s | the throne falls to cinders behind him | `helios.seismic_boom` | A great stone throne collapsing into ash and embers, deep crumbling boom, sparks |
+| `boss.sovereign.step` | 0.8 s | each footfall down the dais | `boss.troll.stomp` | One colossal footstep of a giant in ash-caked plate on stone, a puff of ash, embers crackling |
+| `boss.sovereign.roar` | 2.8 s | he stands before his court; after the outer ring; in the ember | `boss.troll.arrive` | A burnt king's bellow, deep and hoarse, a furnace roaring through a helm, long hall reverb |
+| `boss.sovereign.tell` | 0.6 s | the start of the Arcs, the Claws and the Ash Ring | `boss.telegraph` | A huge blade drawn back with a rising ember hiss, warning cue |
+| `boss.sovereign.arc` | 1.0 s | each greatsword arc | `boss.warden.swords` | A colossal greatsword swung in a wide arc, deep whoosh trailing embers, a ringing edge |
+| `boss.sovereign.decree` | 1.5 s | Decree: he names them | `weapon.judgment_toll` | A deep royal bell struck once in a burnt hall, the air heating |
+| `boss.sovereign.pillar` | 1.2 s | a pillar of embers comes down in a circle | `weapon.judgment_verdict` | A column of fire slamming down from above, roar and crackle |
+| `boss.sovereign.lance_draw` | 1.4 s | the Ember Lances are drawn | `helios.lance_charge` | Lines of embers igniting across stone, a rising hiss |
+| `boss.sovereign.lance` | 1.2 s | the lances burn | `weapon.judgment_beam` | Fire racing along straight lines across a floor, a roaring whoosh |
+| `boss.sovereign.summon` | 1.5 s | the Cinder Rain is called | `boss.skull.inferno` | A greatsword raised to a dark sky, a deep ember rumble gathering overhead |
+| `boss.sovereign.cinder` | 0.8 s | each cinder lands | `exile.sun.slam` | A burning chunk of coal smashing onto stone, sparks bursting |
+| `boss.sovereign.plant` | 1.4 s | the sword is driven into the floor (Ash Ring; the rings break) | `exile.unbroken.hammer` | A huge blade driven into a stone floor, a booming crack, stone grinding |
+| `boss.sovereign.ash_ring` | 1.5 s | a ring of fire closes on him | `exile.sun.nova` | A ring of fire racing inward over stone, a roaring hiss |
+| `boss.sovereign.rumble` | 1.5 s | a ring is about to break (repeats) | `mine.cave_rumble` | Deep stone groaning under strain, grit trickling into a void |
+| `boss.sovereign.ring` | 2.5 s | a ring breaks away | `helios.seismic_boom` | A vast stone floor breaking away into a void, a deep crack, rubble falling far |
+| `boss.sovereign.turn` | 2.0 s | 66 % and 33 % (he reels) | `boss.phase_turn` | A giant of ash staggering, ash cascading off him, a low groan |
+| `boss.sovereign.shed` | 1.0 s | the ash bursts off him | `exile.saint.shatter` | A crust of ash and armour bursting off a burning body |
+| `boss.sovereign.kindle` | 2.5 s | he burns down to his ember core | `helios.supernova` | A furnace igniting with a great whoomph, roaring flame settling to an intense hum |
+| `boss.sovereign.claw` | 0.8 s | Ember Claws strike | `combat.heavy` | Burning claws raking through air, a fiery whoosh with crackle |
+| `boss.sovereign.fall` | 0.8 s | somebody falls into the void and is set back | `exile.shade_hit` | A body dropping into a void, a rush of hot air, a hollow thump |
+| `boss.sovereign.death` | 3.0 s | he is beaten and goes down on one knee | `exile.sun.death` | A burnt king sinking to one knee, ash sliding, embers dimming, a long last breath |
+| `boss.sovereign.crown` | 1.2 s | the crown falls, rolls and comes to rest | `exile.aetherion.bell` | A heavy gold crown striking stone, ringing, rolling to a stop |
+| `boss.sovereign.ash` | 2.0 s | the ember goes out and the ash settles | `exile.vial_form` | Embers dying all at once, ash settling with a soft sigh, then silence |
 
 ## 2. The run and the arena (`config.yml` `sounds`)
 
@@ -119,6 +148,8 @@ The arena's events (the tomb, the floes) are in section 2 (`tomb-break`, `floe-b
 | `dungeon.tomb_break` | 2.5 s | the Frostbound's tomb breaks (event `tomb-break`) | `exile.saint.shatter` | A tomb of ice shattering in a stone vault, a heavy burst and shards skittering over a frozen lake |
 | `dungeon.floe_break` | 1.8 s | a seam of the lake breaks (event `floe-break`) | `helios.seismic_boom` | Thick lake ice splitting along a line, a deep crack, black water slopping up |
 | `dungeon.floe_mend` | 1.6 s | a seam freezes over again (event `floe-mend`) | `exile.vial_form` | Water freezing over in a slow rush, crystals singing, the cold settling |
+| `dungeon.throne_fall` | 2.0 s | the throne of the Floor 3 arena falls to ash (event `throne-fall`) | `exile.saint.shatter` | A stone throne crumbling into ash, a dry collapse and settling cinders |
+| `dungeon.ring_break` | 3.0 s | a ring of the throne hall breaks away (event `ring-break`) | `mine.cave_rumble` | A great floor tearing away from its walls, a long rumble, rubble falling into the dark |
 | `dungeon.grate` | 1.0 s | a floor grate opens or shuts | `mine.shaft_gate` | Iron floor grate sliding, sharp scrape |
 | `dungeon.bars_up` | 1.0 s | Lockdown's bars stand (event `arena-bars`) | `mine.shaft_gate` | Iron bars locking upright in stone sockets, ringing clang |
 | `dungeon.bars_down` | 1.0 s | Lockdown's bars sink (event `arena-bars-down`) | `mine.shaft_gate` | Iron bars sliding back down into the floor, grinding, soft thud |

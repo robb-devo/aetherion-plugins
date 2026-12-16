@@ -106,6 +106,17 @@ floors:
     warden-name: "The Cinder Herald"
     step-toughness: 255
     gear: {en: "Recommended: Frostbound gear (rung 2), Cores", de: "Empfohlen: Frostbann-Ausrüstung (Stufe 2), Kerne"}
+    # the Throne of Ashes: the vault's gate behind the throne (the prop row with the role arena_gate, else this model
+    # nearest the mark); the throne that falls to ash (the heap's model and foot); the rings that break away (a
+    # cell's width every wave-ticks from the walls in; what stood on them drops this far over sink-ticks and is gone)
+    arena:
+      gate-cmd: 9305
+      gate-ticks: 30
+      debris: 18
+      throne-ash-cmd: 9355
+      throne-ash-foot: -16
+      throne-fall-ticks: 14
+      ring: {wave-ticks: 3, debris: 30, sink-ticks: 40, drop: 30}
     monsters:
       f3_courtier:   {name: "Ash Courtier", role: grunt, entity: ZOMBIE, health: 289, blows: 9, speed: 0.25, move: flurry}
       f3_cinderling: {name: "Cinderling", role: pack, entity: SILVERFISH, health: 116, blows: 14, speed: 0.30, move: rush_burst}

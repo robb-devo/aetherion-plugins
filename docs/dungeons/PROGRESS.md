@@ -29,6 +29,46 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-16 night: Floor 3, the Throne of Ashes (Opus)
+
+**Floor 3 is built as code and art and opens like Floors 1 and 2** (its pool is in the jar). Nothing was seen in a
+client.
+
+- **Rooms** (`f3_small.py`, `f3_medium.py`, `f3_large.py` on `f3_kit.py`): the Ash Stair (lobby), the Robing Room,
+  the Chapel of the Crown (the shrine: the oaths are sworn before the empty rest), the Rolls Office, the Great
+  Kitchen, the Petitioners' Wait, the Tally Hall, the Gallery of Kings (medium), the Outer Court, the Long Dance,
+  the Burnt Library, the Banquet, the Council Chamber (large), the Hall of Audience and the Broken Processional
+  (huge), the Herald's Court (the Warden's), the Crown Vault (exit, five Reliquaries, the stair out of the Deep),
+  the Throne of Ashes (the arena, 97 across) and four corridors of 11. A room may have an **abyss** now: its
+  template's lowest row open to the run world's void (`core.Room.abyss`, `check.py` allows it only there); whoever
+  falls is set back at the door he came in by, a monster set back onto a pad takes no fall.
+- **Pool:** `structures/floor3/` (22 templates, 1,338 props), the planner's table `run.FLOORS[3]` (six spine rooms,
+  three branches); tests read the pool, plan it and play 1,000 runs of it.
+- **Bodies:** the Ash Courtier, the Cinderling, the Ember Acolyte, the Cinder Guard, the Herald's Page, the Cinder
+  Herald (the Warden), the cinder the Rain drops and the Ashen Sovereign, 7.5 blocks (`dungeon_f3.py`, codes
+  12299-12396). Sheet: `BODIES_F3.md`.
+- **The Ashen Sovereign's fight:** `BossEngine instance/deep/SovereignScript` (a `BossScript` on `DeepArena`), id
+  `dungeon_sovereign` (Aetherion stays with the Exile). He sits on the throne with his head bowed until somebody
+  comes up the hall, lifts his head, pushes himself up on the throne's arms, the throne falls to cinders behind
+  him (`throne_fall`) and he comes down the dais a tier at a time. The court (100-66 %): Greatsword Arcs (a
+  forehand and a backhand, parry both), Decree (a seal over everybody, the circle follows them, then a pillar of
+  embers), Ember Lances (lines across the platform from its edges), Cinder Rain (shadows, then cinders out of the
+  dark), Ash Ring (a ring of fire closing on him with a gap). At 66 % he drives the sword into the platform and the
+  outer ring of the hall breaks away into the void (`ring` 1: 91 across becomes 65); at 33 % the inner ring (`ring`
+  2: 41 and the two causeways), then the ash bursts off him and he burns down to his ember core: no sword, faster,
+  Ember Claws, more of everything. Whoever falls into the void is set back on the nearest whole floor for 12 % of
+  the health bar. The end: down on one knee, the head bowed until the crown falls; it lands on its side and rolls
+  toward the nearest of them, never over the edge; the ember goes out and the ash kneels where he knelt; the vault's
+  gate opens. 32,000 health (`BossCurve` tier 4, +67 % per further player), blows by gear (`BossDamage` reference
+  210: three kill in Combat III, rung 2 lives through three). Bar plate `BarChrome.Plate.SOVEREIGN` (E97D/E97E: the
+  crown on its cushion, the greatsword, ash heaps). `dungeon_sovereign.yml` is file-version 2.
+- **His moves:** nine clips of his own in `BodyMoves.sovereign()` (enthroned, arise, decree, arcs, summon, plant,
+  kindle, crownfall), solved against his rig with `posekit.py` (`sovereign_moves.py` prints them): on the throne
+  his fists are on its arms and his feet on the top tier; `BodyMovesTest` holds the greatsword where his blows land.
+- **Arena acts** `throne_fall` and `ring` (AetherionDungeons `run/arena`, numbers in `floors.yml` `arena:`), the
+  contract in `CONTRACTS.md` section 5; sounds to record in `SOUNDS.md` section 1c (24 `boss.sovereign.*` ids)
+  and two arena events.
+
 ## 2026-12-16 late evening: Floor 2, the Frostbound (Opus, from where Fable stopped)
 
 **Floor 2 is complete as code and art and opens like Floor 1** (its pool is in the jar). Nothing was seen in a

@@ -105,6 +105,8 @@ final class DevBossPages {
                     "Dungeon floor 1", null, null, List.of("void_vacuum_charm"), null, null, null),
             new Boss("dungeon_frostbound", "§bThe Frostbound", Material.PACKED_ICE, "mmo-d",
                     "Dungeon floor 2", null, null, List.of(), null, null, null),
+            new Boss("dungeon_sovereign", "§6The Ashen Sovereign", Material.BLAZE_POWDER, "mmo-d",
+                    "Dungeon floor 3 (the Throne of Ashes)", null, null, List.of(), null, null, null),
             new Boss("ashen_chainwarden", "§7The Chainwarden", Material.CHAIN, "mmo-d",
                     "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null),
             new Boss("cinder_herald", "§6Cinder Herald", Material.BLAZE_POWDER, "mmo-d",

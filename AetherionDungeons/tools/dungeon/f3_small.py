@@ -159,14 +159,15 @@ PLATFORM, RING2, RING1, CAUSEWAY = 20, 32, 45, 2
 
 
 def _ring_boxes(c, inner, outer, top=5, bottom=-11):
-    """A ring's six boxes [x1, y1, z1, x2, y2, z2] (north and south sides cut by the causeway): everything from the
-    template's lowest layer to `top` over them goes when the ring breaks."""
+    """A ring's six boxes [x1, y1, z1, x2, y2, z2]: every cell `inner` to `outer` cells out from the middle cell
+    (the square rings), the north and south sides cut by the causeway. Everything from the template's lowest layer
+    to `top` over them goes when the ring breaks."""
     a, b = c - outer, c + outer
     i0, i1 = c - inner, c + inner
     w0, w1 = c - CAUSEWAY - 1, c + CAUSEWAY + 1
-    return [(a, bottom, a, w0, top, i0 - 1), (w1, bottom, a, b, top, i0 - 1),          # north, west and east of it
-            (a, bottom, i1 + 1, w0, top, b), (w1, bottom, i1 + 1, b, top, b),          # south
-            (a, bottom, i0, i0 - 1, top, i1), (i1 + 1, bottom, i0, b, top, i1)]        # west, east
+    return [(a, bottom, a, w0, top, i0), (w1, bottom, a, b, top, i0),                  # north, west and east of it
+            (a, bottom, i1, w0, top, b), (w1, bottom, i1, b, top, b),                  # south
+            (a, bottom, i0 + 1, i0, top, i1 - 1), (i1, bottom, i0 + 1, b, top, i1 - 1)]  # west, east
 
 
 @room
@@ -240,8 +241,8 @@ def f3_throne():
     kit.paint(r, top & (dist == PLATFORM), F3["trim"])
     kit.paint(r, top & (dist == PLATFORM) & (((X + Z) % 4) == 0), F3["gilt"])
     kit.paint(r, top & (dist == PLATFORM - 1), "polished_blackstone_bricks")
-    sun_d = np.hypot(X - c, Z - (c + 2))
-    sun_a = (np.degrees(np.arctan2(Z - (c + 2), X - c)) + 360.0) % 360.0
+    sun_d = np.hypot(X - c, Z - (c + 4))
+    sun_a = (np.degrees(np.arctan2(Z - (c + 4), X - c)) + 360.0) % 360.0
     kit.paint(r, top & plat & (np.abs(sun_d - 14.0) < 0.55), F3["gilt"])
     kit.paint(r, top & plat & (np.abs(sun_d - 7.0) < 0.5), F3["trim"])
     kit.paint(r, top & plat & (sun_d > 7.5) & (sun_d < 13.5) & ((sun_a % 22.5) < 2.6), F3["gilt"])
@@ -255,12 +256,15 @@ def f3_throne():
         kit.paint(r, top & rings & (dist == edge), F3["char"], 1.6, 18 + edge)
         kit.paint(r, top & rings & (dist == edge + 1) & (r.noise(1.4, 40 + edge) > 0.6), F3["sear"], 1.6, 19)
     # --- the dais and the throne
-    dz0, dz1 = c - PLATFORM, c - PLATFORM + 8                           # z 28..36
+    dz0, dz1 = c - PLATFORM, c - PLATFORM + 11                          # z 28..39: the top tier 31..36
     k3.dais(r, c - 8, dz0, c + 8, dz1, tiers=4, edge=F3["gilt"])
-    TZ = c - PLATFORM + 4                                               # the seat's cell, z 32
-    r.stand("dgn3_throne", c, TZ, y=5, yaw=0.0, scale=3.0, role="throne")
-    r.mark("throne", c, 5, TZ)
-    r.mark("boss_from", c, 5, TZ)
+    TZ = c - PLATFORM + 5                                               # the seat's cell, z 33
+    # scale 1.9: the seat 1.38 over the dais (his knee), the arms 2.42 (his forearms rest on them), the sunburst of
+    # the crest behind his head; he sits 0.4 forward of the throne's middle, his cape against its back, his feet on
+    # the top tier (sovereign_moves.py "enthroned")
+    r.stand("dgn3_throne", c, TZ, y=5, yaw=0.0, scale=1.9, role="throne")
+    r.mark("throne", c + 0.5, 5, TZ + 0.5, 0.0)
+    r.mark("boss_from", c + 0.5, 5, TZ + 0.9, 0.0)
     # the canopy's two piers on the dais' back edge, the architrave over the throne, the gold boss
     for x in (c - 7, c + 6):
         k3.pier(r, x, dz0, 1, 20, w=2, band=True)
@@ -336,7 +340,7 @@ def f3_throne():
     r.enter = "MAXZ"
     for (x, z) in ((c - 12, c - 6), (c + 12, c - 6), (c - 15, c + 4), (c + 15, c + 4), (c - 6, c + 10),
                    (c + 6, c + 10), (c - 13, c + 15), (c + 13, c + 15), (c - 4, c + 2), (c + 4, c + 2),
-                   (c - 16, c - 12), (c + 16, c - 12)):
+                   (c - 14, c - 9), (c + 14, c - 9)):
         r.pad(x, z)
     # --- light. The platform: great bowls at its corners and sides, two by the throne, two at the dais' foot
     for (x, z) in ((c - 18, c), (c + 18, c), (c - 6, c + 18), (c + 6, c + 18), (c - 10, c + 6), (c + 10, c + 6)):

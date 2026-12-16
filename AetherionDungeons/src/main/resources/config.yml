@@ -262,6 +262,8 @@ sounds:
   tomb-break: [exile.saint.shatter, 2.2, 0.6]
   floe-break: [helios.seismic_boom, 1.8, 1.3]
   floe-mend: [exile.vial_form, 1.6, 0.6]
+  throne-fall: [exile.saint.shatter, 1.8, 0.5]
+  ring-break: [mine.cave_rumble, 2.4, 0.6]
   grate: [mine.shaft_gate, 1.0, 1.5]
   hub-door: [hub.moon_gate, 1.4, 0.8]
   stair-out: [hub.pad_launch, 1.0, 0.9]
