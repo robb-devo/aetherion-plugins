@@ -309,3 +309,195 @@ def f2_frozen_falls():
     r.views = [((8.5, 2.7, 37.0), (22.0, -2.0, 6.0)), ((20.5, A + 2.7, 13.5), (20.0, C + 1.0, 33.0)),
                ((35.5, 2.7, 20.5), (12.0, -2.0, 6.0)), ((20.5, C + 2.7, 34.0), (20.0, 4.0, 4.0))]
     return r.finish()
+
+
+def _ring(r, x, y, z, upright, block="iron_block"):
+    """One link of an anchor chain, three long (along x): a ring lying flat or standing on edge."""
+    for i in (-1, 0, 1):
+        for j in (-1, 0, 1):
+            if i == 0 and j == 0:
+                continue
+            px, py, pz = (x + i, y + j, z) if upright else (x + i, y, z + j)
+            if r.inside(px, py, pz) and (r.is_air(px, py, pz) or py <= 0):
+                r.set(px, py, pz, block)
+
+
+# ---------------------------------------------------------------------------------------------------- HUGE
+@room
+def f2_windlass():
+    """The Windlass: the round capstan hall of the anchor works under a dome. In the middle the great capstan
+    over the chain well, its bars out like the spokes of a wheel; round it the ambulatory, and over that the
+    gallery, reached by two stairs. When the chain was cut its whip tore the south-east quarter of the hall out:
+    sky where the wall was, a drift as high as the gallery, the cut chain across the floor, and the capstan crew
+    still at the bars."""
+    r = fk.new("f2_windlass", 51, 27, depth=3, cls="HUGE", title="The Windlass")
+    S, c = r.S, r.c
+    X, Y, Z = r.X, r.Y, r.Z
+    R, IN, GAL = 21.0, 16.5, 9                                                            # wall, gallery edge, feet
+    d = np.hypot(X - c, Z - c)
+    ang = (np.degrees(np.arctan2(Z - c, X - c)) + 360.0) % 360.0                          # 0 east, 90 south
+    # --- air
+    r.carve(kit.dome(r, c, c, R, spring=12, rise=12))
+    r.air &= ~((d >= IN) & (Y >= GAL - 2) & (Y <= GAL - 1))                               # the gallery's floor
+    r.carve(r.box(17, GAL - 2, 7, 24, GAL - 1, 8) | r.box(26, GAL - 2, 42, 33, GAL - 1, 43))   # the stair wells
+    for (face, b, dep) in (("x", 2, 3), ("x", 48, -3)):
+        r.carve(fk.pointed(r, face, c - 2, c + 2, b, dep, spring=4, rise=2))
+    for (face, b, dep) in (("z", 2, 3), ("z", 48, -3)):
+        r.carve(fk.pointed(r, face, c - 2, c + 2, b, dep, spring=4, rise=2))
+    for a0 in (30, 60, 120, 150, 210, 240, 300, 330):                                      # niches in the gallery wall
+        nx, nz = c + math.cos(math.radians(a0)) * (R + 0.6), c + math.sin(math.radians(a0)) * (R + 0.6)
+        r.carve((np.hypot(X - nx, Z - nz) < 1.6) & (Y >= GAL) & (Y <= GAL + 3))
+    r.door("MINZ")
+    r.door("MAXZ")
+    r.door("MINX")
+    r.door("MAXX")
+    floor, wall, ceil = r.line(F2)
+    fk.frame(r)
+    kit.dado(r, F2, wall & (Y <= 2), 1, 1)
+    kit.band(r, wall, GAL - 1, F2["band"])
+    kit.band(r, wall, 12, F2["band"])
+    for k in range(12):                                                                   # the dome's ribs
+        a = math.radians(k * 30.0 + 15.0)
+        kit.paint(r, ceil & (np.abs((X - c) * math.sin(a) - (Z - c) * math.cos(a)) < 0.6)
+                  & (((X - c) * math.cos(a) + (Z - c) * math.sin(a)) > 0), F2["rib"])
+    kit.paint(r, ceil & (d < 3.5) & (Y >= 21), F2["cap"])
+    kit.paint(r, floor & (Y == 0) & (d >= 3.5) & (d < 8.5), F2["aisle"], 4.0)
+    kit.paint(r, floor & (Y == 0) & (np.abs(d - 8.5) < 0.6), F2["band"])
+    kit.paint(r, floor & (Y == GAL - 1) & (d < IN + 1.0), F2["band"])                      # the gallery's edge
+    # --- piers under the gallery's edge, its breast
+    for k in range(12):
+        a = math.radians(k * 30.0 + 15.0)
+        px, pz = int(round(c + math.cos(a) * (IN + 0.6))), int(round(c + math.sin(a) * (IN + 0.6)))
+        fk.pier(r, px, pz, 1, GAL - 3)
+    torn = lambda a: 10.0 <= a <= 80.0                                                      # noqa: E731
+    for z in range(S):
+        for x in range(S):
+            dd = math.hypot(x - c, z - c)
+            aa = (math.degrees(math.atan2(z - c, x - c)) + 360.0) % 360.0
+            if IN <= dd < IN + 1.0 and not r.is_air(x, GAL - 1, z) and r.is_air(x, GAL, z) and not torn(aa):
+                r.set(x, GAL, z, "stone_bricks" if (x + z) % 4 == 0 else "stone_brick_wall")
+    kit.steps(r, 17, 1, 7, "east", 8, "stone_brick", width=2)
+    kit.steps(r, 33, 1, 43, "west", 8, "stone_brick", width=2)
+    # --- the capstan over the chain well
+    for y in range(1, 8):
+        for z in range(c - 4, c + 5):
+            for x in range(c - 4, c + 5):
+                dd = math.hypot(x - c, z - c)
+                if dd < 3.0 + (0.5 if y in (1, 7) else 0.0):
+                    r.set(x, y, z, "iron_block" if y in (2, 5) else ("polished_deepslate" if y in (1, 7) else
+                                                                    "stripped_spruce_log[axis=y]"))
+                elif dd < 4.2 and y == 1:
+                    r.set(x, y, z, slab("polished_deepslate"))
+    for z in range(c - 3, c + 4):
+        for x in range(c - 3, c + 4):
+            if math.hypot(x - c, z - c) < 2.6:
+                r.set(x, 8, z, F2["cap"] if (x, z) == (c, c) else slab("polished_diorite"))
+    for (gx, gz) in ((c - 8, c - 1), (c + 6, c - 1), (c - 1, c - 8), (c - 1, c + 6)):
+        kit.grate(r, gx, gz, gx + 2, gz + 2, y=0, pit=2)
+    for y in range(9, 21):                                                                # the chain up into the crown
+        r.set(c, y, c, "chain[axis=y,waterlogged=false]")
+    bars = []
+    for k in range(8):
+        a = k * 45.0 + 22.5
+        bx, bz = c + 0.5 + math.cos(math.radians(a)) * 5.6, c + 0.5 + math.sin(math.radians(a)) * 5.6
+        bars.append(r.prop("dgn2_capstan_bar", bx, 1, bz, a % 360.0, 1.6))   # model x = radial
+    for k in (0, 1, 3, 4, 5, 7):                                                          # the crew, pushing round
+        a = math.radians(k * 45.0 + 22.5 - 10.0)                                          # behind his bar
+        px, pz = c + 0.5 + math.cos(a) * 7.0, c + 0.5 + math.sin(a) * 7.0
+        yaw = (math.degrees(a) + 0.0) % 360.0                                             # facing along the turn
+        r.prop("dgn2_frozen_push", px, 1, pz, yaw, 1.12)
+    # --- the cold: the south-east quarter torn out, the drift to the gallery, the chain across the floor
+    fk.breach(r, c + 14.2, 10.0, c + 14.2, rad=(5.2, 6.0, 5.2), out=(1, 0.25, 1), light=15, seed=1, deep=3.0)
+    fk.breach(r, c + 18.2, 14.5, c + 6.0, rad=(3.0, 3.4, 3.2), out=(1, 0.5, 0.25), light=15, seed=2, deep=2.4)
+    fk.breach(r, c + 6.0, 15.0, c + 18.2, rad=(3.0, 3.4, 3.2), out=(0.25, 0.5, 1), light=15, seed=3, deep=2.4)
+    fk.breach(r, c + 9.0, 21.0, c + 9.0, rad=(3.4, 2.6, 3.4), out=(0.6, 1, 0.6), light=15, seed=4, deep=2.2)
+    lanes = lambda x, z: (abs(z - c) <= 3 and x >= 36) or (abs(x - c) <= 3 and z >= 36)  # noqa: E731
+    fk.slope(r, c + 13.0, c + 13.0, GAL - 0.4, 11.0, GAL - 1.2, seed=5, keep_out=lanes, power=1.1)
+    fk.sheathe(r, wall | ceil, [(c + 15, 8, c + 15, 6.0, 1.6), (c - 18, 6, c, 3.0, 2.0)], seed=3)
+    fk.frost(r, wall | ceil, [(c + 14, 12, c + 14, 14.0), (c + 9, 20, c + 9, 8.0)], amount=0.68)
+    fk.frost(r, wall | ceil, amount=0.28, seed=58, snow=False)
+    links = ((c + 3, 1, c + 3), (c + 5, 1, c + 4), (c + 7, 1, c + 6), (c + 9, 1, c + 7), (c + 11, 1, c + 9))
+    for i, (x, y, z) in enumerate(links):
+        _ring(r, x, int(math.ceil(fk.top(r, x, z))) if i > 2 else y, z, upright=(i % 2 == 0))
+    fk.pool(r, c - 9.0, c + 7.0, 3.4, 2.8)
+    fk.pool(r, c - 4.0, c - 10.0, 2.8, 2.0, seed=72)
+    fk.dust(r, ((c + 2, c + 8), (c + 8, c + 2), (c - 3, c + 6), (c + 6, c - 4), (c, c + 12), (c + 12, c)))
+    for (x, z, n_) in ((c + 7, c + 3, 2), (c + 3, c + 9, 2), (c - 6, c + 5, 1), (c + 5, c - 7, 1), (c - 8, c - 6, 1)):
+        fk.fang(r, x, z, n_, y=GAL, scale=1.2)
+    # --- the hall's gear and its men
+    fk.on_snow(r, "dgn2_snowed_man", c + 10, c + 6, yaw=40.0, scale=1.3)
+    fk.on_snow(r, "dgn2_snowed_man", c + 6, c + 11, yaw=210.0, scale=1.25)
+    fk.on_snow(r, "dgn2_frozen_push", c + 12, c + 3, sink=0.4, yaw=300.0, scale=1.1)
+    fk.on_snow(r, "dgn2_anchor_ring", c + 13, c + 10, sink=0.3, yaw=45.0, scale=1.5)
+    for (x, z, yaw) in ((c - 13, c - 9, 30.0), (c - 9, c + 13, 140.0), (c + 9, c - 13, 220.0)):
+        r.stand("dgn2_winch", x, z, yaw=yaw, scale=1.35)
+    for (x, z, yaw) in ((c - 15, c + 5, 80.0), (c + 3, c - 16, 200.0), (c - 5, c - 15, 160.0)):
+        r.stand("dgn2_crates_frost", x, z, yaw=yaw, scale=1.25)
+    for (x, z, yaw) in ((c - 16, c - 3, 90.0), (c - 2, c + 16, 180.0)):
+        r.stand("dgn2_cask", x, z, yaw=yaw, scale=1.3)
+    r.stand("dgn2_anchor_ring", c - 12, c + 10, yaw=120.0, scale=1.3)
+    r.stand("dgn2_frozen_guard", c - 17, c + 3, yaw=90.0, scale=1.12)
+    r.stand("dgn2_frozen_guard", c + 3, c - 17, yaw=0.0, scale=1.12)
+    r.stand("dgn2_brazier_dead", c - 11, c - 2, yaw=0.0, scale=1.2)
+    r.stand("dgn2_spear_stand", c + 13, c - 9, yaw=20.0, scale=1.1)
+    for (x, z) in ((c - 7, c + 9), (c + 9, c - 6), (c - 9, c - 9)):
+        r.stand("dgn2_ice_spikes", x, z, yaw=x * 17.0, scale=1.1)
+    # --- the gallery
+    for k, a0 in enumerate((120, 150, 210, 240, 300, 330)):
+        a = math.radians(a0)
+        gx, gz = int(round(c + math.cos(a) * 19.0)), int(round(c + math.sin(a) * 19.0))
+        name = ("dgn2_frozen_guard", "dgn2_crates_frost", "dgn2_winch", "dgn2_frozen_sit", "dgn2_cask",
+                "dgn2_armour_stand")[k]
+        r.stand(name, gx, gz, y=GAL, yaw=(a0 + 90.0) % 360.0, scale=1.1)
+    for a0 in (30, 60, 120, 150, 210, 240, 300, 330):
+        a = math.radians(a0)
+        wx, wz = r.wall_cell(int(round(c + math.cos(a) * 20.0)), GAL + 3, int(round(c + math.sin(a) * 20.0)),
+                             "east" if math.cos(a) > 0.5 else "west" if math.cos(a) < -0.5 else
+                             "south" if math.sin(a) > 0 else "north")
+        if r.is_air(wx, GAL + 3, wz) and not torn(a0):
+            r.on_wall("dgn2_banner", wx, GAL + 3, wz, "east" if math.cos(a) > 0.5 else "west" if math.cos(a) < -0.5
+                      else "south" if math.sin(a) > 0 else "north", scale=1.5)
+    # --- light
+    r.pendant("dgn2_lamp_hang", c + 4, c + 4, drop=10, scale=2.6, level=15, y=7)
+    r.pendant("dgn2_lamp_hang", c - 4, c - 4, drop=10, scale=2.6, level=15, y=7)
+    r.pendant("dgn2_lamp_hang", c - 4, c + 4, drop=10, scale=2.6, level=15, y=7)
+    r.pendant("dgn2_lamp_hang", c + 4, c - 4, drop=10, scale=2.6, level=15, y=7)
+    for k in range(12):
+        a = math.radians(k * 30.0)
+        if torn(k * 30.0):
+            continue
+        ix, iz = int(round(c + math.cos(a) * 13.0)), int(round(c + math.sin(a) * 13.0))
+        r.lamp("dgn2_brazier_cold", ix + 0.5, _feet(r, ix, iz), iz + 0.5, k * 30.0, 15, 1.15)
+    for a0 in (0, 45, 90, 135, 180, 225, 270, 315):
+        if torn(a0):
+            continue
+        a = math.radians(a0 + 22.5)
+        ox, oz = int(round(c + math.cos(a) * 19.5)), int(round(c + math.sin(a) * 19.5))
+        side = "east" if math.cos(a) > 0.6 else "west" if math.cos(a) < -0.6 else "south" if math.sin(a) > 0 \
+            else "north"
+        wx, wz = r.wall_cell(ox, 3, oz, side)
+        if r.is_air(wx, 3, wz):
+            r.on_wall("dgn2_lamp_wall", wx, 3, wz, side, scale=1.15, level=15, dy=0.2)
+        gx, gz = r.wall_cell(ox, GAL + 2, oz, side)
+        if r.is_air(gx, GAL + 2, gz):
+            r.on_wall("dgn2_lamp_wall", gx, GAL + 2, gz, side, scale=1.15, level=15, dy=0.2)
+    for (x, z) in ((c + 8, c + 8), (c + 12, c + 5), (c + 5, c + 12), (c + 10, c + 13), (c + 13, c + 10)):
+        r.lamp("dgn2_brazier_cold", x + 0.5, fk.top(r, x, z) - 0.1, z + 0.5, 20.0 * x, 15, 1.1, inset=True)
+    for a0 in (135, 225, 315):
+        a = math.radians(a0)
+        gx, gz = int(round(c + math.cos(a) * 18.6)), int(round(c + math.sin(a) * 18.6))
+        r.lamp("dgn2_brazier_cold", gx + 0.5, GAL, gz + 0.5, float(a0), 15, 1.1)
+    for (x, z, side) in ((3, c - 2, "north"), (S - 4, c + 2, "south"), (c + 2, 3, "east"), (c - 2, S - 4, "west")):
+        r.on_wall("dgn2_lamp_wall", x, 2, z, side, scale=1.0, level=15, dy=0.3)
+    r.loot = (c - 19, c - 4, GAL - 1)
+    for p in ((c - 9, c), (c + 9, c - 2), (c, c - 9), (c - 2, c + 9), (c - 7, c - 7), (c + 7, c - 7), (c - 7, c + 7),
+              (c - 14, c + 6), (c - 14, c - 6), (c + 6, c - 14), (c - 6, c - 14), (c + 14, c - 6), (c - 6, c + 14)):
+        _pad(r, *p)
+    for p in ((c + 9, c + 9), (c + 12, c + 6)):
+        _pad(r, *p)
+    for p in ((c - 19, c + 6), (c + 6, c - 19), (c - 6, c + 19)):
+        r.pad(p[0], p[1], GAL - 1)
+    r.views = [((c + 0.5, 2.7, 3.0), (c + 6.0, 6.0, c + 14.0)), ((c - 18.5, GAL + 1.7, c + 0.5), (c + 14.0, 6.0, c + 12.0)),
+               ((c + 14.5, 2.7, c - 10.5), (c - 6.0, 4.0, c + 6.0)), ((c - 9.5, 2.7, c + 9.5), (c + 14.0, 10.0, c + 14.0)),
+               ((c + 0.5, 4.5, c - 11.5), (c + 0.5, 2.0, c + 0.5)), ((c - 9.5, 3.5, c - 13.5), (c + 15.0, 8.0, c + 15.0))]
+    return r.finish()
