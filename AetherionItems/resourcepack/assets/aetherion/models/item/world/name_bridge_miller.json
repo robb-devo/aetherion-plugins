@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/name_plank",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.478,
+    0.853
+   ],
+   "scale": [
+    0.6828,
+    0.6828,
+    0.6828
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.8,
+    0.0
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.8,
+    0.0
+   ],
+   "scale": [
+    0.32,
+    0.32,
+    0.32
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.686,
+    0.695
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.686,
+    0.695
+   ],
+   "scale": [
+    0.288,
+    0.288,
+    0.288
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.659,
+    0.0
+   ],
+   "scale": [
+    0.2635,
+    0.2635,
+    0.2635
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    15.059,
+    7.0
+   ],
+   "scale": [
+    0.8235,
+    0.8235,
+    0.8235
+   ]
+  }
+ },
+ "textures": {
+  "t": "aetherion:item/world/name_bridge_miller"
+ }
+}

@@ -227,7 +227,7 @@ public final class DevBridges {
     /** Origin-map teleports only — no old megamap camps. */
     private static final List<String> ORIGIN_SPAWN_IDS = List.of(
             "harbour",
-            "ore_ridge",
+            "timber_yard",
             "mines",
             "capital",
             "forage_isle",
@@ -307,9 +307,9 @@ public final class DevBridges {
     private static String spawnLabel(String id, String name) {
         String extra = switch (id.toLowerCase(java.util.Locale.ROOT)) {
             case "farm" -> "Clucksworth · McNugget";
-            case "mines" -> "Mine approach · Ore Ridge beyond";
+            case "mines" -> "Southridge · the mine yard";
             case "forage_isle" -> "Chop loops · small wooded island";
-            case "ore_ridge" -> "Surface coal hill near harbour";
+            case "timber_yard" -> "Sawmill in the Eastwood";
             case "harbour" -> "Brine · Squidward";
             case "capital" -> "Cinder · Skuldugery";
             case "colosseum" -> "Proctor · Crypt T2 ring";

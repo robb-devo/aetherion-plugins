@@ -1,0 +1,107 @@
+[
+ {
+  "name": "The High Bell",
+  "x": -268.5,
+  "z": -109.5,
+  "radius": 26,
+  "minY": 180
+ },
+ {
+  "name": "Lullvane",
+  "x": 14,
+  "z": -158,
+  "radius": 90,
+  "minY": -1000
+ },
+ {
+  "name": "Anker Harbour",
+  "x": 40,
+  "z": -282,
+  "radius": 90,
+  "minY": -1000
+ },
+ {
+  "name": "Gullrest",
+  "x": -98,
+  "z": -372,
+  "radius": 45,
+  "minY": -1000
+ },
+ {
+  "name": "Whisperwood",
+  "x": -246,
+  "z": -352,
+  "radius": 90,
+  "minY": -1000
+ },
+ {
+  "name": "Mount Skyreach",
+  "x": -262,
+  "z": -104,
+  "radius": 130,
+  "minY": -1000
+ },
+ {
+  "name": "Clucksworth",
+  "x": -206,
+  "z": 122,
+  "radius": 80,
+  "minY": -1000
+ },
+ {
+  "name": "Southridge",
+  "x": 30,
+  "z": 110,
+  "radius": 70,
+  "minY": -1000
+ },
+ {
+  "name": "The Colosseum",
+  "x": 89,
+  "z": 196,
+  "radius": 40,
+  "minY": -1000
+ },
+ {
+  "name": "The Borderlands",
+  "x": 240,
+  "z": 130,
+  "radius": 130,
+  "minY": -1000
+ },
+ {
+  "name": "King's Reach",
+  "x": 420,
+  "z": 290,
+  "radius": 45,
+  "minY": -1000
+ },
+ {
+  "name": "Eastwood",
+  "x": 240,
+  "z": -200,
+  "radius": 90,
+  "minY": -1000
+ },
+ {
+  "name": "Mirror Mere",
+  "x": 236,
+  "z": -100,
+  "radius": 40,
+  "minY": -1000
+ },
+ {
+  "name": "Bloomfield",
+  "x": 196,
+  "z": -340,
+  "radius": 60,
+  "minY": -1000
+ },
+ {
+  "name": "Seawatch Head",
+  "x": 104,
+  "z": -470,
+  "radius": 30,
+  "minY": -1000
+ }
+]

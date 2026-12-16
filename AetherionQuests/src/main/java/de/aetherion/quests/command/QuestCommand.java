@@ -519,8 +519,7 @@ public class QuestCommand implements CommandExecutor {
 
             de.aetherion.quests.AetherionQuests plugin = de.aetherion.quests.AetherionQuests.getInstance();
             de.aetherion.quests.chest.ExploreChestService chests = plugin == null ? null : plugin.getExploreChests();
-            de.aetherion.quests.chest.ExploreChestScatter scatter = plugin == null ? null : plugin.getExploreScatter();
-            if (chests == null || scatter == null) {
+            if (chests == null) {
                 sender.sendMessage("§cExploration chests are not running.");
                 return true;
             }
@@ -561,11 +560,6 @@ public class QuestCommand implements CommandExecutor {
                         sender.sendMessage("§cBad number or facing.");
                     }
                 }
-                case "scatter" -> {
-                    String result = scatter.run(true);
-                    sender.sendMessage(result == null || result.isBlank() ? "§7Nothing to scatter here." : result);
-                }
-                case "unscatter" -> sender.sendMessage(scatter.undo());
                 default -> {
                     StringBuilder line = new StringBuilder("§bExploration chests§7:");
                     java.util.Map<de.aetherion.quests.chest.ExploreChestKind, Integer> counts = chests.counts();
@@ -577,8 +571,7 @@ public class QuestCommand implements CommandExecutor {
                                 .append(kind.name().substring(1).toLowerCase(java.util.Locale.ROOT)).append(" §f").append(n);
                     }
                     sender.sendMessage(line.append(" §7· total §f").append(total).toString());
-                    sender.sendMessage("§8/aquest chests give <kind> | scatter | unscatter §7("
-                            + de.aetherion.quests.chest.ExploreChestScatter.spotCount() + " authored spots)");
+                    sender.sendMessage("§8/aquest chests give <kind> | move <from> <to>");
                 }
             }
             return true;

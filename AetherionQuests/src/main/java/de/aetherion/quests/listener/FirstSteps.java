@@ -142,7 +142,7 @@ public final class FirstSteps {
             return false;
         }
         say(player, "ledger", "first_steps.ledger_stash_first",
-                "Nice horse, {player}. Now the Quartermaster, behind the small market: he keeps a Stash for you. Then come back and pick your road.");
+                "Nice horse, {player}. Now the Quartermaster, at the storehouse in town: he keeps a Stash for you. Then come back and pick your road.");
         QuestHint.clearPending(player);
         point(player, Step.LEDGER);
         return true;

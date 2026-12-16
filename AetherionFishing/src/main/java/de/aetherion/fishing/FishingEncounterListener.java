@@ -90,7 +90,7 @@ public final class FishingEncounterListener implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (player.getGameMode() != GameMode.SURVIVAL) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         if (isDungeonWorld(player.getWorld())) {

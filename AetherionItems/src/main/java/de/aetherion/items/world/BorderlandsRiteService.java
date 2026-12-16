@@ -65,9 +65,9 @@ public final class BorderlandsRiteService implements Listener {
     public static final int RITUAL_SECONDS = 10;
 
     /** Standing coords reported by player; powder is under / at this spot. */
-    public static final double ALTAR_X = 237.5;
-    public static final double ALTAR_Y = 60.0;
-    public static final double ALTAR_Z = 231.5;
+    public static final double ALTAR_X = 228.5;
+    public static final double ALTAR_Y = 67.0;
+    public static final double ALTAR_Z = 98.5;
     public static final String ALTAR_WORLD = "world";
     public static final double ALTAR_REACH = 3.5;
     public static final double RITE_NPC_SAFE_RADIUS = 20.0;

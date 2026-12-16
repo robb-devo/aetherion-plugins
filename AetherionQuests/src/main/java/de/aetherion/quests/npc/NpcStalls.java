@@ -75,12 +75,11 @@ public final class NpcStalls {
         shown.clear();
     }
 
-    /** The traders with a stall: the config's list, or the gear trader alone when the config says nothing. */
+    /** The traders with a stall: the config's list. None by default: Lullvane's market has built stalls (2026-12-16). */
     private Map<String, String> wanted() {
         Map<String, String> out = new LinkedHashMap<>();
         ConfigurationSection section = plugin.getConfig().getConfigurationSection("npc-stalls");
         if (section == null) {
-            out.put("gear_trader", "gear");
             return out;
         }
         for (String id : section.getKeys(false)) {

@@ -1,0 +1,861 @@
+"""Checks a built main island against the rules of docs/mainisland/HANDOFF.md.
+
+  python check.py <out dir of isle.py> [--only blocks,trees,...] [--list n]
+
+Reads the dump, isle.json, fields.npz and props.json that isle.py wrote. Every check prints one line per finding group and the
+whole run ends with a table; exit code 1 when a check that must be green is not. The checks:
+
+  blocks   nothing in the palette that does not belong on the island (lights, containers, work blocks, ...);
+           minable blocks only in the mine; sand and gravel lie on something; snow keeps away from lamps;
+           slime only as the four pads
+  loose    nothing hangs in the air: every piece that is not joined to the island is a rock of its own off the rim
+  trees    the felling rule (Foraging, ForagingListener.createJob): no timber of a building stands in a cluster of
+           logs that leaves touch, and no wooden fence, stair, slab, trapdoor, sign or ladder touches a tree
+  water    every water cell is held (nothing to flow into) apart from the falls
+  roads    no step between neighbouring road cells, the head room over every road, bridges belong to the plan
+  stages   every NPC of the roster has a stage; floor, air, the room beside and before it; twelve blocks apart
+  lamps    every lamp hangs free and has something to hang on; none stands in an NPC's talk space
+  marks    every mark lies in the world and in the open
+  arena    the Colosseum's sand is flat and free inside the zone's radius
+  pets     every habitat disk lies on the island and holds what it claims; the strict areas cover the island and
+           keep off the other isles' boxes
+  props    every note has its prop and every lamp mark its lamp and a light block; no prop stands in a block, in
+           an NPC's talk room or with its body on a road; every barrier belongs to a prop; props per chunk
+"""
+import json
+import math
+import os
+import sys
+
+import numpy as np
+from scipy import ndimage
+
+import land
+import plan as P
+
+# ------------------------------------------------------------------------------------------------- the roster
+# Every NPC id of the live game that stands on the main island (AetherionQuests npcs.yml; the Veil Quay's
+# ferryman and the other isles' people are not ours).
+ROSTER = """ledger quartermaster vince bookie liquidator isle_clerk trader auction_house bazaar gear_trader fence
+larder bench_cynic dust lost_tourist painter rook booster_tutor
+egon fishmonger fisher merchant town_crier harbourmaster crane_hand lighthouse_keeper shanty_busker lamp_lighter
+street_sweeper dock_scaler fry_gossip rivet dockhand
+foreman quarry_broker ore_ledger slag_poet surveyor
+farmer lark pet_scout chicken_keeper farm_isle_guide beekeeper
+vex ash_scout rite_keeper
+arena_proctor sphere_proctor tollkeeper
+lumberjack timber_clerk mushroom_forager forage_pad_guide hermit""".split()
+
+TALK_APART = 12.0                                # blocks between two talking NPCs
+SIDE, HIGH, FRONT = 3, 4, 3                      # a stage: clear cells to each side, air above the feet, floor before
+
+# ------------------------------------------------------------------------------------------------- block classes
+LIGHTS = {"torch", "wall_torch", "soul_torch", "soul_wall_torch", "redstone_torch", "redstone_wall_torch", "lantern",
+          "soul_lantern", "glowstone", "sea_lantern", "shroomlight", "jack_o_lantern", "redstone_lamp", "end_rod",
+          "campfire", "soul_campfire", "glow_lichen", "ochre_froglight", "verdant_froglight", "pearlescent_froglight",
+          "magma_block", "lava", "fire", "soul_fire", "beacon", "conduit", "crying_obsidian", "respawn_anchor",
+          "sea_pickle", "glow_berries"}
+WORK = {"chest", "trapped_chest", "barrel", "furnace", "blast_furnace", "smoker", "crafting_table", "anvil",
+        "chipped_anvil", "damaged_anvil", "grindstone", "smithing_table", "fletching_table", "cartography_table",
+        "loom", "stonecutter", "brewing_stand", "cauldron", "water_cauldron", "lava_cauldron", "powder_snow_cauldron",
+        "composter", "lectern", "enchanting_table", "hopper", "dropper", "dispenser", "jukebox", "note_block",
+        "beehive", "bee_nest", "spawner", "ender_chest", "chiseled_bookshelf", "decorated_pot", "crafter", "observer",
+        "piston", "sticky_piston", "lever", "tripwire_hook", "daylight_detector", "target", "tnt", "lightning_rod",
+        "armor_stand", "item_frame", "glow_item_frame", "scaffolding", "dragon_egg", "end_portal_frame"}
+ODD = {"vine", "sugar_cane", "sweet_berry_bush", "spore_blossom", "mycelium", "soul_sand", "soul_soil", "cobweb",
+       "structure_void", "structure_block", "command_block", "jigsaw", "ice", "packed_ice", "blue_ice",
+       "frosted_ice", "powder_snow", "cactus", "chorus_plant", "chorus_flower", "nether_wart", "weeping_vines",
+       "twisting_vines", "weeping_vines_plant", "twisting_vines_plant", "kelp", "kelp_plant", "seagrass",
+       "tall_seagrass", "turtle_egg", "sniffer_egg", "frogspawn", "pointed_dripstone", "budding_amethyst",
+       "redstone_wire", "repeater", "comparator", "honey_block", "sponge", "wet_sponge", "cake",
+       "petrified_oak_slab", "bedrock", "obsidian", "netherrack", "end_stone", "moving_piston", "nether_portal",
+       "end_portal", "end_gateway", "reinforced_deepslate", "suspicious_sand", "suspicious_gravel", "hanging_roots"}
+ODD_ENDS = ("_bed", "_sapling", "_propagule", "_shulker_box", "shulker_box", "_candle", "candle", "_banner",
+            "_wall_banner", "_head", "_skull", "_coral", "_coral_fan", "_coral_block", "_coral_wall_fan",
+            "_glazed_terracotta", "_pressure_plate", "_button", "_sign", "_hanging_sign",
+            "_command_block", "_sculk", "_cake", "_rail")
+ODD_STARTS = ("sculk", "infested_", "copper_", "exposed_", "weathered_", "oxidized_", "cut_copper", "raw_")
+MINABLE = {"stone", "deepslate", "coal_block", "copper_block", "iron_block", "gold_block", "redstone_block",
+           "lapis_block", "diamond_block", "emerald_block", "netherite_block", "quartz_block", "raw_iron_block",
+           "raw_copper_block", "raw_gold_block", "ancient_debris", "amethyst_cluster"}
+GRAVITY = {"sand", "red_sand", "gravel"}
+PLANTS = {"short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "pink_petals", "dandelion", "poppy",
+          "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip",
+          "oxeye_daisy", "cornflower", "lily_of_the_valley", "sunflower", "lilac", "rose_bush", "peony",
+          "brown_mushroom", "red_mushroom", "wheat", "carrots", "potatoes", "beetroots", "small_dripleaf",
+          "big_dripleaf", "big_dripleaf_stem", "bamboo", "cave_vines", "cave_vines_plant", "torchflower"}
+OPEN = {"air", "light", "cave_air"} | PLANTS       # nothing to bump into (and what water flows into)
+GROUND = {"grass_block", "dirt", "coarse_dirt", "podzol", "rooted_dirt", "moss_block", "mud", "sand", "gravel",
+          "clay", "farmland", "dirt_path", "packed_mud", "snow_block"}
+CANOPY = {"nether_wart_block", "warped_wart_block", "shroomlight", "azalea", "flowering_azalea", "mangrove_roots",
+          "muddy_mangrove_roots", "vine", "glow_lichen"}
+WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson",
+         "warped", "pale")
+DECOR_ENDS = ("_fence", "_fence_gate", "_slab", "_stairs", "_trapdoor", "_button", "_pressure_plate")
+
+
+def is_log(b):
+    return b.endswith(("_log", "_wood", "_stem", "_hyphae"))
+
+
+def is_canopy(b):
+    return b.endswith("_leaves") or b.endswith("_sapling") or b in CANOPY
+
+
+def is_decor(b):
+    """What the felling takes away with a tree (ForagingListener.isTreeDecor)."""
+    if b == "ladder" or "sign" in b:
+        return True
+    return any(wd in b for wd in WOODS) and b.endswith(DECOR_ENDS)
+
+
+def is_odd(b):
+    if b.endswith("_ore") or b in ("stone_button", "rail"):             # ore: the mine's; buttons: the ships' rivets
+        return False
+    return b in ODD or b.endswith(ODD_ENDS) or b.startswith(ODD_STARTS)
+
+
+# ------------------------------------------------------------------------------------------------- the dump
+class Dump:
+    def __init__(self, out):
+        self.out = out
+        with open(os.path.join(out, "dump", "meta.json"), encoding="utf-8") as fh:
+            m = json.load(fh)
+        self.x0, self.y0, self.z0, self.sx, self.sy, self.sz = (m[k] for k in ("x0", "y0", "z0", "sx", "sy", "sz"))
+        self.bl = np.memmap(os.path.join(out, "dump", "blocks.u16"), dtype=np.uint16, mode="r",
+                            shape=(self.sy, self.sz, self.sx))
+        self.pal = [p.replace("minecraft:", "") for p in m["palette"]]
+        self.base = [p.split("[")[0] for p in self.pal]
+        with open(os.path.join(out, "isle.json"), encoding="utf-8") as fh:
+            self.isle = json.load(fh)
+        f = np.load(os.path.join(out, "fields.npz"))
+        self.f = {k: f[k] for k in f.files}
+        self.window = tuple(self.isle["window"])
+        used = np.zeros(len(self.pal), bool)
+        self.layers = []                                                 # the layers that hold anything
+        air = self.lut(lambda b, s: b == "air")
+        for iy in range(self.sy):
+            u = np.unique(self.bl[iy])
+            used[u] = True
+            if not air[u].all():
+                self.layers.append(iy)
+        self.used = used
+        self.open = self.lut(lambda b, s: b in OPEN or b.endswith("_carpet") or b in ("snow", "rail", "torch"))
+
+    def lut(self, pred):
+        return np.array([bool(pred(b, s)) for b, s in zip(self.base, self.pal)], bool)
+
+    def where(self, lut):
+        """World coordinates (n, 3: x, y, z) of every cell whose block the table marks."""
+        if not (lut & self.used).any():
+            return np.zeros((0, 3), np.int64)
+        out = []
+        for iy in self.layers:
+            zz, xx = np.nonzero(lut[self.bl[iy]])
+            if len(zz):
+                out.append(np.stack([xx + self.x0, np.full(len(xx), iy + self.y0), zz + self.z0], axis=1))
+        return np.concatenate(out) if out else np.zeros((0, 3), np.int64)
+
+    def inside(self, x, y, z):
+        return 0 <= x - self.x0 < self.sx and 0 <= y - self.y0 < self.sy and 0 <= z - self.z0 < self.sz
+
+    def id(self, x, y, z):
+        return int(self.bl[y - self.y0, z - self.z0, x - self.x0])
+
+    def name(self, x, y, z):
+        return self.base[self.id(x, y, z)] if self.inside(x, y, z) else "air"
+
+    def state(self, x, y, z):
+        return self.pal[self.id(x, y, z)] if self.inside(x, y, z) else "air"
+
+    def free(self, x, y, z):
+        return not self.inside(x, y, z) or bool(self.open[self.id(x, y, z)])
+
+    def volume(self, lut, ya, yb):
+        return lut[np.asarray(self.bl[ya:yb])]
+
+
+def groups(cells, tile=16, most=8):
+    """Where a set of cells lies: the fullest tiles, as 'x z (y) n'."""
+    if not len(cells):
+        return ""
+    cells = np.asarray(cells)
+    keys = (cells[:, 0] // tile) * 100003 + (cells[:, 2] // tile)
+    order = np.argsort(keys, kind="stable")
+    uk, first, cnt = np.unique(keys[order], return_index=True, return_counts=True)
+    top = np.argsort(-cnt)[:most]
+    parts = []
+    for i in top:
+        x, y, z = cells[order[first[i]]]
+        parts.append("%d %d %d (%d)" % (x, y, z, cnt[i]))
+    more = len(uk) - len(top)
+    return "; ".join(parts) + (" and %d more places" % more if more > 0 else "")
+
+
+class Report:
+    def __init__(self):
+        self.rows = []
+
+    def add(self, check, ok, text, must=True):
+        self.rows.append((check, ok, text, must))
+        print("  %-4s %s" % ("ok" if ok else ("FAIL" if must else "note"), text))
+
+    def failed(self):
+        return [r for r in self.rows if not r[1] and r[3]]
+
+
+# ------------------------------------------------------------------------------------------------- blocks
+def in_mine(cells):
+    """The Shabby Mine's rock: the ore hall, its tunnel and the rock around them (stone and ore on purpose)."""
+    import mine
+    hx, hz, rx, rz = mine.HALL
+    x, y, z = cells[:, 0], cells[:, 1], cells[:, 2]
+    box = (x >= mine.PORTAL_X - 6) & (x <= hx + rx + 14) & (z >= hz - rz - 14) & (z <= hz + rz + 14)
+    return box & (y <= mine.HEAD_Y + 2) & (y >= mine.FLOOR - 12)
+
+
+def check_blocks(d, rep):
+    seen = sorted(set(b for b, u in zip(d.base, d.used) if u))
+    # one work block stands on purpose: the smith's anvil (mark forge_anvil). The game looks for it beside Temper
+    forge = d.isle["marks"].get("forge_anvil")
+    anvils = [tuple(int(v) for v in c) for c in d.where(d.lut(lambda b, s: b == "anvil"))]
+    if forge is not None or anvils:
+        st = next((n for n in d.isle["notes"] if n["key"] == "stage" and n.get("name") == "booster_tutor"), None)
+        # at his elbow (the scene swings his arm where he stands), on his floor, and behind his talk plane
+        ok = forge is not None and anvils == [tuple(forge)] and st is not None \
+            and max(abs(forge[0] - st["x"]), abs(forge[2] - st["z"])) == 1 and forge[1] == st["y"] \
+            and d.free(forge[0], forge[1] + 1, forge[2]) and d.name(forge[0], forge[1] - 1, forge[2]) != "cauldron"
+        if ok:
+            fx, fz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[st["facing"]]
+            ok = (forge[0] - st["x"]) * fx + (forge[2] - st["z"]) * fz < 0
+        rep.add("blocks", ok, "the smith's anvil: %s; anvil blocks at %s; free-standing, at Temper's elbow and "
+                "behind his talk plane" % (forge, anvils))
+    for label, pred in (("lights", lambda b: b in LIGHTS),
+                        ("containers and work blocks", lambda b: b in WORK and not (b == "anvil" and forge)),
+                        ("blocks that do not belong", is_odd)):
+        bad = [b for b in seen if pred(b)]
+        for b in bad:
+            cells = d.where(d.lut(lambda bb, s, b=b: bb == b))
+            rep.add("blocks", False, "%s: %s x%d at %s" % (label, b, len(cells), groups(cells)))
+        if not bad:
+            rep.add("blocks", True, "%s: none" % label)
+    lit = [s for s, u in zip(d.pal, d.used) if u and "lit=true" in s]
+    rep.add("blocks", not lit, "lit blocks: %s" % (", ".join(lit) or "none"))
+    # slime is the pads' own block (the Hub launches whoever stands on slime inside a pad's box): there and only there
+    slime = d.where(d.lut(lambda b, s: b == "slime_block"))
+    want, x1, z1, x2, z2 = set(), *d.window
+    for k, m in d.isle["marks"].items():
+        if k.startswith("leap_") and isinstance(m, dict):
+            a, y, c, b, _, e = m["pad"]
+            if x1 <= a and b <= x2 and z1 <= c and e <= z2:
+                want |= {(x, y, z) for x in range(a, b + 1) for z in range(c, e + 1)}
+    have = {tuple(int(v) for v in c) for c in slime}
+    capped = [c for c in sorted(want & have) if not (d.free(c[0], c[1] + 1, c[2]) and d.free(c[0], c[1] + 2, c[2]))]
+    rep.add("blocks", have == want and not capped, "slime: %d cells, the pads' %d; elsewhere %d, missing %d, under "
+            "something %d" % (len(have), len(want), len(have - want), len(want - have), len(capped)))
+    # minable blocks only in the mine
+    cells = d.where(d.lut(lambda b, s: b in MINABLE or b.endswith("_ore")))
+    out = cells[~in_mine(cells)] if len(cells) else cells
+    rep.add("blocks", not len(out), "minable blocks outside the mine: %d of %d%s"
+            % (len(out), len(cells), " at " + groups(out) if len(out) else ""))
+    # sand, gravel: something under them
+    cells = d.where(d.lut(lambda b, s: b in GRAVITY or b.endswith("_concrete_powder")))
+    loose = np.zeros(len(cells), bool)
+    hold = ~d.lut(lambda b, s: b in OPEN or b == "water" or b.endswith("_carpet"))
+    for i0 in range(0, len(cells), 2_000_000):
+        c = cells[i0:i0 + 2_000_000]
+        iy = np.clip(c[:, 1] - 1 - d.y0, 0, d.sy - 1)
+        under = d.bl[iy, c[:, 2] - d.z0, c[:, 0] - d.x0]
+        loose[i0:i0 + len(c)] = ~hold[under] & (c[:, 1] - 1 >= d.y0)
+    rep.add("blocks", not loose.any(), "sand and gravel with nothing under them: %d of %d%s"
+            % (int(loose.sum()), len(cells), " at " + groups(cells[loose]) if loose.any() else ""))
+    # leaves: placed ones never decay
+    drift = [s for s, u in zip(d.pal, d.used) if u and s.split("[")[0].endswith("_leaves") and "persistent=true" not in s]
+    rep.add("blocks", not drift, "leaves that could decay: %s" % (", ".join(drift) or "none"))
+    # waterlogged blocks and flowing water are listed, not judged
+    flow = [s for s, u in zip(d.pal, d.used) if u and s.startswith("water[") and "level=0" not in s]
+    rep.add("blocks", True, "flowing water states in use: %d" % len(flow), must=False)
+    # snow melts at block light 12: a lamp (15) reaches that three cells out
+    snow = d.where(d.lut(lambda b, s: b == "snow"))
+    near = 0
+    if len(snow):
+        lamps = np.array([[l["x"], l["y"], l["z"]] for l in d.isle["lamps"]] or [[0, -999, 0]])
+        for l in lamps:
+            near += int((np.abs(snow - l).sum(axis=1) <= 3).sum())
+    rep.add("blocks", near == 0, "snow layers within three cells of a lamp: %d of %d" % (near, len(snow)))
+    farm = d.where(d.lut(lambda b, s: b == "farmland"))
+    rep.add("blocks", True, "farmland: %d cells (the fields of Clucksworth; the server keeps them from trampling)"
+            % len(farm), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- loose pieces
+def check_loose(d, rep):
+    """Everything is one piece with the island (26 neighbours; water joins, air, light and barrier do not), apart
+    from the stacks and skerries off the rim, which are rock. dress.sweep takes the crumbs away; what is left here
+    was built in the air by mistake."""
+    import dress
+    ya, yb = min(d.layers), max(d.layers) + 1
+    lab, loose = dress.pieces(np.asarray(d.bl[ya:yb]), d.base)
+    rocks, bad = 0, []
+    for size, sl, k, rocky in loose:
+        if size >= 600 and rocky > 0.85:
+            rocks += 1
+            continue
+        mine = lab[sl] == k
+        ids, n = np.unique(np.asarray(d.bl[ya:yb][sl])[mine], return_counts=True)
+        what = d.base[int(ids[n.argmax()])]
+        bad.append("%d of %s at %d %d %d" % (size, what, (sl[2].start + sl[2].stop) // 2 + d.x0,
+                                              sl[0].start + ya + d.y0, (sl[1].start + sl[1].stop) // 2 + d.z0))
+    rep.add("loose", not bad, "pieces hanging in the air: %d%s" % (len(bad), ": " + "; ".join(bad[:12]) if bad else ""))
+    rep.add("loose", True, "%d rocks of their own off the rim" % rocks, must=False)
+
+
+# ------------------------------------------------------------------------------------------------- trees
+def check_trees(d, rep):
+    logl, canl, decl = d.lut(lambda b, s: is_log(b)), d.lut(lambda b, s: is_canopy(b)), d.lut(lambda b, s: is_decor(b))
+    ys = [iy for iy in d.layers if (logl | canl)[np.unique(d.bl[iy])].any()]
+    if not ys:
+        rep.add("trees", True, "no wood")
+        return
+    ya, yb = max(min(ys) - 1, 0), min(max(ys) + 2, d.sy)
+    LOG, CAN = d.volume(logl, ya, yb), d.volume(canl, ya, yb)
+    full = np.ones((3, 3, 3), bool)
+    lab, n = ndimage.label(LOG, structure=full)
+    touch = ndimage.binary_dilation(CAN, structure=full) & LOG
+    live = np.zeros(n + 1, bool)
+    live[np.unique(lab[touch])] = True
+    live[0] = False
+    LIVE = live[lab]
+    del touch
+    tree = np.zeros(LOG.shape, bool)
+    t = d.f.get("trees")
+    if t is not None and len(t):
+        ix, iy, iz = t[:, 0] - d.x0, t[:, 1] - d.y0 - ya, t[:, 2] - d.z0
+        ok = (ix >= 0) & (ix < d.sx) & (iz >= 0) & (iz < d.sz) & (iy >= 0) & (iy < yb - ya)
+        tree[iy[ok], iz[ok], ix[ok]] = True
+    bad = LIVE & ~tree
+    ids = np.unique(lab[bad])
+    rep.add("trees", True, "%d clusters of wood, %d of them trees (leaves touch them)" % (n, int(live.sum())), must=False)
+    if len(ids):
+        zz = np.argwhere(bad)
+        cells = np.stack([zz[:, 2] + d.x0, zz[:, 0] + ya + d.y0, zz[:, 1] + d.z0], axis=1)
+        kinds = sorted(set(d.base[int(i)] for i in np.unique(np.asarray(d.bl[ya:yb])[bad])))
+        rep.add("trees", False, "timber that a player could fell (not a tree's wood, in a cluster leaves touch): "
+                "%d cells in %d clusters (%s) at %s" % (len(cells), len(ids), ", ".join(kinds), groups(cells, 8, 14)))
+    else:
+        rep.add("trees", True, "no building's timber stands in a tree")
+    # what a falling tree would take with it: decor beside a tree's wood, or against its crown
+    lc, nc = ndimage.label(CAN)                                          # crowns hang together by faces
+    seed = ndimage.binary_dilation(LIVE, structure=full) & CAN
+    att = np.zeros(nc + 1, bool)
+    att[np.unique(lc[seed])] = True
+    att[0] = False
+    CROWN = att[lc]
+    del lc, seed
+    DEC = d.volume(decl, ya, yb)
+    hit = DEC & ~tree & (ndimage.binary_dilation(LIVE, structure=full) | ndimage.binary_dilation(CROWN))
+    if hit.any():
+        zz = np.argwhere(hit)
+        cells = np.stack([zz[:, 2] + d.x0, zz[:, 0] + ya + d.y0, zz[:, 1] + d.z0], axis=1)
+        kinds = sorted(set(d.base[int(i)] for i in np.unique(np.asarray(d.bl[ya:yb])[hit])))
+        rep.add("trees", False, "wooden parts a falling tree would take along: %d cells (%s) at %s"
+                % (len(cells), ", ".join(kinds), groups(cells, 8, 14)))
+    else:
+        rep.add("trees", True, "no fence, stair, slab, trapdoor, sign or ladder touches a tree")
+
+
+# ------------------------------------------------------------------------------------------------- water
+def check_water(d, rep):
+    src = d.lut(lambda b, s: b == "water" and ("[" not in s or "level=0" in s))
+    wet = d.lut(lambda b, s: b == "water" or "waterlogged=true" in s)
+    runs = d.open & ~wet
+    leak = []
+    total = 0
+    for iy in d.layers:
+        cur = np.asarray(d.bl[iy])
+        m = src[cur]
+        if not m.any():
+            continue
+        total += int(m.sum())
+        op = runs[cur]                                                   # what water would run into
+        side = np.zeros_like(m)
+        side[:, 1:] |= op[:, :-1] & m[:, 1:]
+        side[:, :-1] |= op[:, 1:] & m[:, :-1]
+        side[1:, :] |= op[:-1, :] & m[1:, :]
+        side[:-1, :] |= op[1:, :] & m[:-1, :]
+        if iy > 0:
+            side |= m & runs[np.asarray(d.bl[iy - 1])]
+        if side.any():
+            zz, xx = np.nonzero(side)
+            leak.append(np.stack([xx + d.x0, np.full(len(xx), iy + d.y0), zz + d.z0], axis=1))
+    leak = np.concatenate(leak) if leak else np.zeros((0, 3), np.int64)
+    # the falls' lips and the fountain may run: cells that lie within three of a fall's foot print
+    falls = [(f["x"], f["z"], max(4.0, math.sqrt(f["cells"]) * 1.6)) for f in d.isle.get("falls", [])]
+    wild = np.ones(len(leak), bool)
+    for (fx, fz, r) in falls:
+        wild &= (leak[:, 0] - fx) ** 2 + (leak[:, 2] - fz) ** 2 > r * r
+    rep.add("water", not wild.any(), "water that would run: %d of %d cells (and %d at the falls)%s"
+            % (int(wild.sum()), total, int((~wild).sum()), " at " + groups(leak[wild]) if wild.any() else ""))
+    edge = wet[np.asarray(d.bl[:, :, 0])].any() or wet[np.asarray(d.bl[:, :, -1])].any() \
+        or wet[np.asarray(d.bl[:, 0, :])].any() or wet[np.asarray(d.bl[:, -1, :])].any()
+    rep.add("water", True, "water at the box's edge: %s" % ("yes (the sea runs out of the box, as planned)" if edge
+                                                            else "no"), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- roads
+def check_roads(d, rep):
+    h2, use = d.f["h2"].astype(np.int32), d.f["use"]
+    road = (h2 >= 0) & (use != land.BRIDGE)
+    hard = road & ((use == land.ROAD) | (use == land.STREET))
+    worst = []
+    for axis in (0, 1):
+        a = [slice(None)] * 2
+        b = [slice(None)] * 2
+        a[axis], b[axis] = slice(1, None), slice(None, -1)
+        both = road[tuple(a)] & road[tuple(b)]
+        dh = np.abs(h2[tuple(a)] - h2[tuple(b)])
+        lim = np.where(hard[tuple(a)] & hard[tuple(b)], 1, 2)
+        zz, xx = np.nonzero(both & (dh > lim))
+        for z, x in zip(zz, xx):
+            worst.append((int(x) + P.X0, int(z) + P.Z0, int(dh[z, x])))
+    cells = np.array([[x, 0, z] for (x, z, _) in worst]) if worst else np.zeros((0, 3), int)
+    rep.add("roads", not worst, "steps between neighbouring road cells (half a block on roads and streets, one "
+            "block on paths): %d%s" % (len(worst), " at " + groups(cells) if worst else ""))
+    # head room and the surface itself, read from the dump
+    x1, z1, x2, z2 = d.window
+    low, off, bare = [], [], []
+    ruin = jamb = 0
+    sd = d.f["capital_sd"]
+    solid = ~d.open
+    zs, xs = np.nonzero(road)
+    for z, x in zip(zs, xs):
+        wx, wz = int(x) + P.X0, int(z) + P.Z0
+        if not (x1 <= wx <= x2 and z1 <= wz <= z2):
+            continue
+        y = int(h2[z, x]) // 2
+        col = np.asarray(d.bl[y - 2 - d.y0:y + 8 - d.y0, wz - d.z0, wx - d.x0])
+        s = solid[col]
+        top = None
+        for k in range(4, -1, -1):                                       # the surface: the top block near y
+            if s[k]:
+                top = k
+                break
+        if top is None:
+            bare.append((wx, y, wz))
+            continue
+        if use[z, x] == land.RUINROAD:                                   # the King's Road lies broken, on purpose
+            ruin += 1
+            continue
+        if abs(sd[z, x]) < 3.6 and s[top:top + 4].all() and top >= 2:    # under a gate's jamb: the passage is
+            jamb += 1                                                    # two cells narrower than the road
+            continue
+        if abs(top - 2) > 1:
+            off.append((wx, y, wz))
+        need = 4 if hard[z, x] else 3
+        if s[top + 1:top + 1 + need].any():
+            low.append((wx, y, wz))
+    n = int(road.sum())
+    rep.add("roads", not bare, "road cells without a surface: %d of %d%s" % (len(bare), n, " at " + groups(np.array(bare))
+                                                                           if bare else ""))
+    rep.add("roads", not off, "road cells whose surface is more than a block off its height: %d%s"
+            % (len(off), " at " + groups(np.array(off)) if off else ""))
+    rep.add("roads", not low, "road cells with too little head room (4 on roads and streets, 3 on paths): %d%s"
+            % (len(low), " at " + groups(np.array(low), 8, 14) if low else ""))
+    rep.add("roads", True, "left out: %d cells of the ruined King's Road, %d under the jambs of Lullvane's gates"
+            % (ruin, jamb), must=False)
+    import bridges
+    marks = d.isle["marks"].get("bridges") or []
+    if marks and "half" in marks[0]:
+        loose = bridges.check(use, marks)
+        rep.add("roads", not loose, "road over water that is no bridge of the plan: %s (%d bridges)"
+                % (loose or "none", len(marks)))
+    else:
+        rep.add("roads", True, "bridges not checked here (none in this window)", must=False)
+
+
+# ------------------------------------------------------------------------------------------------- stages
+def stage_room(d, x, y, z, f):
+    """What a stage at (x, y, z: the NPC's feet) lacks, as a list of reasons; empty when it has its room: a floor,
+    HIGH cells of air, SIDE clear cells to each side (the talk UI's reply column and quest card), FRONT cells of
+    floor and air before it, and no lamp or furniture in that space."""
+    notes, lamps = d.isle["notes"], d.isle["lamps"]
+    fx, fz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[f]
+    sx, sz = -fz, fx                                                     # to the NPC's side
+    why = []
+    if d.free(x, y - 1, z):
+        why.append("no floor")
+    blocked = [(k, h) for k in range(-SIDE, SIDE + 1) for h in range(HIGH)
+               if not d.free(x + sx * k, y + h, z + sz * k)]
+    if blocked:
+        why.append("talk plane blocked at side/height %s (%s)" % (
+            ",".join("%d/%d" % b for b in blocked[:6]),
+            d.name(x + sx * blocked[0][0], y + blocked[0][1], z + sz * blocked[0][0])))
+    front = [(j, k, h) for j in range(1, FRONT + 1) for k in (-1, 0, 1) for h in range(3)
+             if not d.free(x + fx * j + sx * k, y + h, z + fz * j + sz * k)]
+    if front:
+        j, k, h = front[0]
+        why.append("no room before it at %d/%d/%d (%s)" % (j, k, h, d.name(x + fx * j + sx * k, y + h,
+                                                                         z + fz * j + sz * k)))
+    nofloor = [j for j in range(1, FRONT + 1)
+               if d.free(x + fx * j, y - 1, z + fz * j) and d.free(x + fx * j, y - 2, z + fz * j)]
+    if nofloor:
+        why.append("no floor before it at %s" % nofloor)
+    # nothing of the furniture or the lamps in the talk plane (one cell deep on the listener's side as well)
+    for o in lamps + [n for n in notes if n.get("key") not in ("stage", "door", "memory") and not n.get("dropped")]:
+        ox, oy, oz = o["x"] - x, o["y"] - y, o["z"] - z
+        side, depth = ox * sx + oz * sz, ox * fx + oz * fz
+        if abs(side) <= SIDE and 0 <= depth <= 1 and -1 <= oy < HIGH and (side, depth) != (0, 0):
+            why.append("%s in the talk plane (side %d, before %d, up %d)" % (o.get("key", "lamp"), side, depth, oy))
+        if (side, depth) == (0, 0) and 0 <= oy < HIGH and o.get("key") not in ("bench", "sit", None):
+            why.append("%s on the NPC's own cell" % o.get("key"))
+    return why
+
+
+def check_stages(d, rep, listing=0):
+    notes, lamps = d.isle["notes"], d.isle["lamps"]
+    stages = [n for n in notes if n.get("key") == "stage"]
+    x1, z1, x2, z2 = d.window
+    whole = (x1, z1, x2, z2) == (P.X0, P.Z0, P.X0 + P.SX - 1, P.Z0 + P.SZ - 1) or (x2 - x1) > 900
+    names = [s["name"] for s in stages]
+    if whole:
+        missing = [n for n in ROSTER if n not in names]
+        rep.add("stages", not missing, "NPCs of the roster without a stage: %s" % (", ".join(missing) or "none"))
+    twice = sorted(set(n for n in names if names.count(n) > 1))
+    rep.add("stages", not twice, "ids with more than one stage: %s" % (", ".join(twice) or "none"))
+    extra = sorted(set(n for n in names if n not in ROSTER))
+    rep.add("stages", True, "stages for ids the live game does not have yet: %s" % (", ".join(extra) or "none"),
+            must=False)
+    close = []
+    for i, a in enumerate(stages):
+        for b in stages[i + 1:]:
+            dist = math.dist((a["x"], a["y"], a["z"]), (b["x"], b["y"], b["z"]))
+            if dist < TALK_APART:
+                close.append("%s-%s %.1f" % (a["name"], b["name"], dist))
+    rep.add("stages", not close, "stages closer than %d blocks: %s" % (TALK_APART, ", ".join(close) or "none"))
+    bad = []
+    for s in stages:
+        x, y, z = s["x"], s["y"], s["z"]
+        if not (x1 <= x <= x2 and z1 <= z <= z2):
+            continue
+        why = stage_room(d, x, y, z, s.get("facing") or "south")
+        if why:
+            bad.append("%s (%d %d %d, %s): %s" % (s["name"], x, y, z, s.get("facing"), "; ".join(why)))
+    rep.add("stages", not bad, "stages with too little room: %d of %d" % (len(bad), len(stages)))
+    for b in bad:
+        print("         " + b)
+    if listing:
+        for s in stages:
+            print("         %-18s %5d %4d %5d %s" % (s["name"], s["x"], s["y"], s["z"], s.get("facing")))
+
+
+# ------------------------------------------------------------------------------------------------- lamps
+def check_lamps(d, rep):
+    lamps = d.isle["lamps"]
+    x1, z1, x2, z2 = d.window
+    stuck, loose = [], []
+    for l in lamps:
+        x, y, z = l["x"], l["y"], l["z"]
+        if not (x1 <= x <= x2 and z1 <= z <= z2) or not d.inside(x, y, z):
+            continue
+        kind = l.get("kind")
+        if not d.free(x, y, z) and not (kind == "post" and d.name(x, y, z) == "chain"):   # a tall lamp's own post
+            stuck.append((x, y, z))
+            continue
+        if kind == "post":
+            held = not d.free(x, y - 1, z)
+        elif kind == "hang":
+            held = not d.free(x, y + 1, z)
+        elif l.get("back"):
+            dx, dz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[l["back"]]
+            held = not d.free(x + dx, y, z + dz)
+        else:
+            held = any(not d.free(x + dx, y, z + dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if not held:
+            loose.append((x, y, z))
+    rep.add("lamps", not stuck, "lamps inside a block: %d of %d%s" % (len(stuck), len(lamps), " at " + groups(
+        np.array(stuck)) if stuck else ""))
+    rep.add("lamps", not loose, "lamps with nothing to stand on or hang from: %d%s" % (len(loose), " at " + groups(
+        np.array(loose)) if loose else ""))
+    if lamps:
+        c = {}
+        for l in lamps:
+            c[(l["x"] >> 4, l["z"] >> 4)] = c.get((l["x"] >> 4, l["z"] >> 4), 0) + 1
+        rep.add("lamps", True, "%d lamps, at most %d in one chunk" % (len(lamps), max(c.values())), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- marks
+def check_marks(d, rep):
+    x1, z1, x2, z2 = d.window
+    out, buried = [], []
+    for k, v in d.isle["marks"].items():
+        if not isinstance(v, (list, tuple)) or len(v) < 3 or not all(isinstance(c, (int, float)) for c in v[:3]):
+            continue
+        x, y, z = int(math.floor(v[0])), int(math.floor(v[1])), int(math.floor(v[2]))
+        if not (x1 <= x <= x2 and z1 <= z <= z2):
+            continue
+        if v[1] != y and d.inside(x, y, z) and d.name(x, y, z).endswith(("_slab", "_stairs")):
+            y += 1                                                       # on a slab: half a block up
+        if not d.inside(x, y, z):
+            out.append(k)
+        elif k.startswith(("spawn_", "vista_")) and (not d.free(x, y, z) or not d.free(x, y + 1, z)
+                                                     or d.free(x, y - 1, z)):
+            buried.append("%s (%d %d %d: %s over %s)" % (k, x, y, z, d.name(x, y, z), d.name(x, y - 1, z)))
+    rep.add("marks", not out, "marks outside the world: %s" % (", ".join(out) or "none"))
+    rep.add("marks", not buried, "arrival points that are not two cells of air over a floor: %s"
+            % (", ".join(buried) or "none"))
+    rep.add("marks", True, "%d marks" % len(d.isle["marks"]), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- arena
+def check_arena(d, rep):
+    m = d.isle["marks"].get("colosseum_pad")
+    if not m:
+        rep.add("arena", True, "no Colosseum in this window", must=False)
+        return
+    import colosseum as C
+    cx, cz = m[0], m[2]
+    sand, ring = [], []
+    R = int(C.APRON) + 2
+    for v in range(-R, R + 1):
+        for u in range(-R, R + 1):
+            x, z = C.CX + u, C.CZ + v
+            a, b = C.BOUNDS[C.I_SAND]
+            if max(abs(u), abs(v)) <= a and abs(u) + abs(v) <= b:
+                if d.free(x, C.F, z) or any(not d.free(x, C.F + h, z) for h in range(1, 10)):
+                    sand.append((x, C.F, z))
+            dist = math.hypot(x + 0.5 - cx, z + 0.5 - cz)
+            if C.RING - 1.0 <= dist <= C.RING + 1.0:
+                if d.free(x, C.G, z) or any(not d.free(x, C.G + h, z) for h in range(1, 4)):
+                    ring.append((x, C.G + 1, z))
+    rep.add("arena", not sand, "the sand (and the mark in its middle): %d cells not level or not free nine high%s"
+            % (len(sand), " at " + groups(np.array(sand), 4) if sand else ""))
+    rep.add("arena", not ring, "the set-back ring (%.1f out, where the server puts back who was not walked in): "
+            "%d cells not level paving with three of air%s" % (C.RING, len(ring), " at " + groups(np.array(ring), 4)
+                                                               if ring else ""))
+    on = []
+    for o in d.isle["lamps"] + d.isle["notes"]:
+        dist = math.hypot(o["x"] + 0.5 - cx, o["z"] + 0.5 - cz)
+        if C.RING - 1.2 <= dist <= C.RING + 1.2 and C.G < o["y"] <= C.G + 3:
+            on.append("%s %d %d %d" % (o.get("key", "lamp"), o["x"], o["y"], o["z"]))
+    rep.add("arena", not on, "things standing on the set-back ring: %s" % (", ".join(on) or "none"))
+
+
+# ------------------------------------------------------------------------------------------------- pets
+WANT = {                                         # habitat: (what must lie in its disk, the least per cell of disk)
+    "farm": (("farmland", "wheat", "carrots", "potatoes", "beetroots", "hay_block"), 0.02),
+    "swamp": (("mud", "mangrove_roots", "mangrove_leaves", "lily_pad"), 0.05),
+    "jungle": (("jungle_log", "jungle_leaves", "jungle_wood", "bamboo"), 0.03),
+    "mushroom": (("red_mushroom_block", "brown_mushroom_block", "mushroom_stem", "podzol"), 0.08),
+    "snow": (("snow", "snow_block", "calcite", "diorite"), 0.02),
+    "lush": (("moss_block", "moss_carpet", "azalea", "flowering_azalea", "big_dripleaf", "small_dripleaf"), 0.10),
+    "shore": (("sand", "water", "gravel"), 0.15),
+    "dark": (("dark_oak_log", "dark_oak_leaves", "spruce_log", "spruce_leaves"), 0.10),
+    "forest": (("oak_log", "oak_leaves", "birch_log", "birch_leaves", "dark_oak_leaves", "spruce_leaves"), 0.10),
+    "mountain": (("andesite", "tuff", "cobblestone", "diorite", "granite", "calcite"), 0.10),
+    "village": (("stone_bricks", "spruce_planks", "oak_planks", "cobblestone", "bricks"), 0.10),
+    "flower": (("dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip",
+                "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "sunflower", "lilac",
+                "rose_bush", "peony", "pink_petals"), 0.03),
+}
+
+
+def check_pets(d, rep):
+    Ld = d.f["land"].astype(bool)
+    x1, z1, x2, z2 = d.window
+    whole = (x2 - x1) > 900
+    XI, ZI = np.meshgrid(np.arange(P.SX) + P.X0, np.arange(P.SZ) + P.Z0)
+    poor = []
+    for (kind, name, x, z, r) in P.HABITATS:
+        if not (x1 <= x - r and x + r <= x2 and z1 <= z - r and z + r <= z2):
+            continue
+        disk = (XI - x) ** 2 + (ZI - z) ** 2 <= r * r
+        share = float((Ld & disk).sum()) / max(1, int(disk.sum()))
+        want, least = WANT.get(kind, ((), 0))
+        lut = d.lut(lambda b, s, want=want: b in want)
+        az, ax = max(z - r, P.Z0) - d.z0, max(x - r, P.X0) - d.x0
+        bz, bx = min(z + r, P.Z0 + P.SZ - 1) - d.z0 + 1, min(x + r, P.X0 + P.SX - 1) - d.x0 + 1
+        sub = disk[az + d.z0 - P.Z0:bz + d.z0 - P.Z0, ax + d.x0 - P.X0:bx + d.x0 - P.X0]
+        n = 0
+        for iy in d.layers:
+            if iy + d.y0 < 40:
+                continue
+            n += int((lut[np.asarray(d.bl[iy, az:bz, ax:bx])] & sub).sum())
+        dens = n / max(1.0, float(disk.sum()))
+        line = "%s %s: %d%% land, %.2f of its kind per cell" % (kind, name, round(share * 100), dens)
+        if (kind != "shore" and share < 0.5) or dens < least:
+            poor.append(line)
+    rep.add("pets", not poor, "habitat disks that do not hold what they claim: %s" % ("; ".join(poor) or "none"))
+    if whole:
+        cov = np.zeros(Ld.shape, bool)
+        for (x, z, r) in P.STRICT:
+            cov |= (XI - x) ** 2 + (ZI - z) ** 2 <= r * r
+        box = np.zeros(Ld.shape, bool)
+        for (bx1, bz1, bx2, bz2) in P.ISLE_BOXES.values():
+            box |= (XI >= bx1) & (XI <= bx2) & (ZI >= bz1) & (ZI <= bz2)
+        left = Ld & ~cov & ~box
+        zz, xx = np.nonzero(left)
+        cells = np.stack([xx + P.X0, np.zeros(len(xx), int), zz + P.Z0], axis=1)
+        rep.add("pets", not left.any(), "land outside every strict area: %d cells%s"
+                % (int(left.sum()), " at " + groups(cells, 32) if len(cells) else ""))
+        near = []
+        for (x, z, r) in P.STRICT:
+            for name, (bx1, bz1, bx2, bz2) in P.ISLE_BOXES.items():
+                if name == "veil_quay":
+                    continue
+                gap = math.hypot(max(bx1 - x, 0, x - bx2), max(bz1 - z, 0, z - bz2)) - r
+                if gap < 12:
+                    near.append("%d %d r%d to %s %.0f" % (x, z, r, name, gap))
+        rep.add("pets", not near, "strict areas closer than 12 to another isle's box: %s" % (", ".join(near) or "none"))
+        painted = np.zeros(Ld.shape, bool)
+        for (kind, name, x, z, r) in P.HABITATS:
+            painted |= (XI - x) ** 2 + (ZI - z) ** 2 <= r * r
+        rep.add("pets", True, "%d habitat disks paint %d%% of the island" % (
+            len(P.HABITATS), round(100.0 * (painted & Ld).sum() / max(1, Ld.sum()))), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- props
+CHUNK_MOST = 48                                  # props in one chunk (Brightwater's fullest holds about as many)
+
+
+def check_props(d, rep):
+    """The props of decor.json (props.py): every note has its thing, every lamp its light, nothing stands in a
+    wall, in an NPC's talk space or in a riding road, and no chunk is crowded."""
+    import props as PR
+    path = os.path.join(d.out, "props.json")
+    if not os.path.isfile(path):
+        rep.add("props", False, "no props.json: the build ran without its props")
+        return
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    plist, report = doc["props"], doc["report"]
+    x1, z1, x2, z2 = d.window
+    notes = [n for n in d.isle["notes"] if d.inside(n["x"], n["y"], n["z"])]
+    things = [n for n in notes if n["key"] not in PR.MARKERS]
+    rep.add("props", not report["missed"], "notes without their prop: %d of %d (%d more are places, not things)%s" % (
+        len(report["missed"]), len(things), len(notes) - len(things),
+        "".join("\n         %s at %d %d %d: %s" % tuple(m) for m in report["missed"])))
+    rep.add("props", True, "notes rightly left out: %s" % (
+        ", ".join("%s at %d %d %d (%s)" % tuple(m) for m in report["skipped"]) or "none"), must=False)
+    rep.add("props", not report["lamps_lost"], "lamp marks without a lamp: %d" % len(report["lamps_lost"]))
+    # every lamp mark is lit
+    dark = []
+    light = d.lut(lambda b, s: b == "light")
+    for l in d.isle["lamps"]:
+        x, y, z = l["x"], l["y"], l["z"]
+        if not d.inside(x, y, z):
+            continue
+        box = d.bl[max(0, y - d.y0):y + 6 - d.y0, max(0, z - 2 - d.z0):z + 3 - d.z0, max(0, x - 2 - d.x0):x + 3 - d.x0]
+        if not light[np.asarray(box)].any():
+            dark.append((x, y, z))
+    rep.add("props", not dark, "lamps without a light block: %d of %d%s" % (
+        len(dark), len(d.isle["lamps"]), " at " + groups(np.array(dark)) if dark else ""))
+    # a prop's body in a block
+    full = d.lut(lambda b, s: not (b in PR.NOT_FULL or b.endswith(PR.THIN_ENDS)))
+    buried = []
+    for e in plist:
+        if e.get("src") in PR.IN_BLOCKS:
+            continue
+        pts = PR.samples(e)
+        hit = 0
+        for (px, py, pz) in pts:
+            c = (int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+            if d.inside(*c) and full[d.id(*c)]:
+                hit += 1
+        if hit * 3 >= len(pts):
+            buried.append("%s (%s) at %.1f %d %.1f: %d of %d points in blocks" % (
+                e["kind"], e.get("src"), e["x"], e["y"], e["z"], hit, len(pts)))
+    rep.add("props", not buried, "props standing in blocks: %d of %d%s" % (
+        len(buried), len(plist), "".join("\n         " + b for b in buried[:40])))
+    # nothing in an NPC's talk space: the plane at the NPC (SIDE cells to each side, HIGH up) and the room to
+    # stand before it (FRONT cells out, three wide)
+    crowd = []
+    boxes = [(e, PR.world_box(e, 0.1)) for e in plist]
+    zones = PR.Stages(notes)
+    for e, box in boxes:
+        who = zones.hit(box, e)
+        if who:
+            crowd.append("%s: %s (%s) at %.1f %d %.1f" % (who, e["kind"], e.get("src"), e["x"], e["y"], e["z"]))
+    rep.add("props", not crowd, "props in an NPC's talk space: %d%s" % (
+        len(crowd), "".join("\n         " + c for c in crowd[:60])))
+    # nothing to ride into: no barrier or post of a prop on a road's cells
+    h2 = d.f["h2"]
+    block = d.where(d.lut(lambda b, s: b in ("barrier", "chain")))
+    onroad = []
+    for (x, y, z) in block.tolist():
+        ix, iz = x - P.X0, z - P.Z0
+        if 0 <= iz < h2.shape[0] and 0 <= ix < h2.shape[1] and h2[iz, ix] >= 0 and 0 < y - int(h2[iz, ix]) // 2 <= 3 \
+                and d.f["use"][iz, ix] != land.BRIDGE:
+            onroad.append((x, y, z))
+    rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
+        len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
+    # every barrier belongs to a prop
+    bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    stray = 0
+    if len(bar):
+        pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))
+        for i0 in range(0, len(bar), 2000):
+            b = bar[i0:i0 + 2000] + 0.5
+            dist = np.abs(b[:, None, :] - pos[None, :, :]).max(axis=2).min(axis=1) if len(pos) else np.full(len(b), 99.0)
+            stray += int((dist > 3.6).sum())
+    rep.add("props", stray == 0, "barriers no prop accounts for: %d of %d" % (stray, len(bar)))
+    # the capital's streets keep their riding width: nothing to bump into (a prop's barrier or post) in the three
+    # middle cells of a street, the five of a main street; its lanes are for walking
+    import capital
+    ride = []
+    for (name, pts, wd) in capital.MAIN + capital.STREETS:
+        half = (wd - 3) // 2
+        (ax, az), (bx, bz) = pts
+        n = max(abs(bx - ax), abs(bz - az))
+        sx, sz = (bx > ax) - (bx < ax), (bz > az) - (bz < az)
+        for k in range(n + 1):
+            for o in range(-half, half + 1):
+                x, z = ax + sx * k + (o if sz else 0), az + sz * k + (o if sx else 0)
+                for y in (capital.Y + 1, capital.Y + 2):
+                    if d.inside(x, y, z) and d.name(x, y, z) in ("barrier", "chain"):
+                        ride.append("%s at %d %d %d" % (name, x, y, z))
+    rep.add("props", not ride, "props in the riding width of the capital's streets: %d%s" % (
+        len(ride), "".join("\n         " + r for r in ride[:30])))
+    rep.add("props", True, "street life left out where it would have broken a rule: %d" % report.get("dropped", 0),
+            must=False)
+    # the budget
+    chunks = {}
+    for e in plist:
+        c = (int(math.floor(e["x"])) >> 4, int(math.floor(e["z"])) >> 4)
+        chunks[c] = chunks.get(c, 0) + 1
+    most = max(chunks.items(), key=lambda t: t[1]) if chunks else ((0, 0), 0)
+    rep.add("props", most[1] <= CHUNK_MOST, "%d props in %d chunks, the fullest (%d, %d) holds %d (limit %d)" % (
+        len(plist), len(chunks), most[0][0], most[0][1], most[1], CHUNK_MOST))
+    seats = [e for e in plist if e.get("src") in ("bench", "stonebench", "treebench", "seat")]
+    rep.add("props", True, "%d seats on %d benches and chairs" % (
+        len(json.load(open(os.path.join(os.path.dirname(path), "decor.json"), encoding="utf-8")).get("seats", [])),
+        len(seats)), must=False)
+
+
+CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
+          ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
+          ("pets", check_pets), ("props", check_props)]
+
+
+def main(argv):
+    out = argv[0]
+    only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
+    d = Dump(out)
+    rep = Report()
+    for name, fn in CHECKS:
+        if only and name not in only:
+            continue
+        print(name)
+        if name == "stages":
+            fn(d, rep, "--list" in argv)
+        else:
+            fn(d, rep)
+    bad = rep.failed()
+    print("\n%d checks, %d green, %d red" % (len([r for r in rep.rows if r[3]]),
+                                             len([r for r in rep.rows if r[3] and r[1]]), len(bad)))
+    with open(os.path.join(out, "check.json"), "w", encoding="utf-8") as fh:
+        json.dump([{"check": c, "ok": ok, "text": t, "must": m} for (c, ok, t, m) in rep.rows], fh, indent=1)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

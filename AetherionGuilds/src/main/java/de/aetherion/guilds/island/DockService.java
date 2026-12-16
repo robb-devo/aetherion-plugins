@@ -554,13 +554,13 @@ public final class DockService implements Listener, LogisticsService.Export {
         QuarryType trade = trade(host);
         return switch (Stages.clamp(stage)) {
             // pressed stone and raw stone, because that's what the tour's Splitter shares the quarry into
-            case 0 -> new Contract(Kind.PHASE, "First Shipment", "Quarry Broker, Southwood",
+            case 0 -> new Contract(Kind.PHASE, "First Shipment", "Quarry Broker, Southridge",
                     List.of(new Need(BuildCosts.COMPRESSED, 1L), new Need(Res.of(QuarryType.COBBLESTONE, Res.Form.RAW), 64L)),
                     2_000L, 5, "kit:" + trade.name());
-            case 1 -> new Contract(Kind.PHASE, "Workyard Order", "Quarry Broker, Southwood",
+            case 1 -> new Contract(Kind.PHASE, "Workyard Order", "Quarry Broker, Southridge",
                     List.of(new Need(BuildCosts.COMPRESSED, 32L), new Need(Res.of(trade, Res.Form.RAW), 128L)),
                     10_000L, 15, "core:1");
-            case 2 -> new Contract(Kind.PHASE, "Foreman's Order", "Quarry Broker, Southwood",
+            case 2 -> new Contract(Kind.PHASE, "Foreman's Order", "Quarry Broker, Southridge",
                     List.of(new Need(Res.of(QuarryType.COBBLESTONE, Res.Form.COMPACTED), 4L),
                             new Need(Res.of(trade, Res.Form.COMPRESSED), 32L)),
                     30_000L, 40, "core:2");
@@ -661,7 +661,7 @@ public final class DockService implements Listener, LogisticsService.Export {
     private static String client(QuarryType type) {
         String id = type.name();
         if (type == QuarryType.COBBLESTONE) {
-            return "Southwood Masons";
+            return "Southridge Masons";
         }
         if (type == QuarryType.COAL || id.startsWith("RAW_")) {
             return "Harbour Smithy";
@@ -673,7 +673,7 @@ public final class DockService implements Listener, LogisticsService.Export {
             return "Fishmonger's Row";
         }
         if (type == QuarryType.WHEAT || type == QuarryType.CARROT || type == QuarryType.POTATO) {
-            return "Southwood Bakery";
+            return "Southridge Bakery";
         }
         return "Mainland Traders";
     }

@@ -34,6 +34,7 @@ from PIL import Image
 import dungeon_props
 import farm_props
 import fish_props
+import main_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -131,6 +132,8 @@ CODES = {
 CODES.update(farm_props.CODES)
 # the fishing family (2026-12-12, the cast's lure fish and the Fishing Isle): fish_props.py, codes from 8504
 CODES.update(fish_props.CODES)
+# the main island's family (2026-12-16, the rebuilt mmo-r main island): main_props.py, codes from 8600
+CODES.update(main_props.CODES)
 # the dungeon family (2026-12-16, the rebuilt dungeons: hub, rooms, gates): dungeon_props.py, codes from 9000
 CODES.update(dungeon_props.CODES)
 
@@ -161,6 +164,7 @@ LIGHT_RING = NS + 'light_ring'
 
 FOOT.update(farm_props.FOOT)
 FOOT.update(fish_props.FOOT)
+FOOT.update(main_props.FOOT)
 FOOT.update(dungeon_props.FOOT)
 
 
@@ -1723,6 +1727,10 @@ def main():
     built.update(fish)
     lights.update(fish_lights)
     bases.update(fish_bases)
+    isle, isle_lights, isle_bases = main_props.build(sys.modules[__name__])
+    built.update(isle)
+    lights.update(isle_lights)
+    bases.update(isle_bases)
     dgn, dgn_lights, dgn_bases = dungeon_props.build(sys.modules[__name__])
     built.update(dgn)
     lights.update(dgn_lights)

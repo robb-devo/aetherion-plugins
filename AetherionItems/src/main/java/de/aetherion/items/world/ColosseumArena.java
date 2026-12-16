@@ -6,18 +6,23 @@ import org.bukkit.World;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * T2 Colosseum arena — center marked in-world; bosses spawn one block below the pad.
+ * T2 Colosseum arena on the main island (rebuilt 2026-12-16): an eight-sided ring between the mine road and the Long
+ * Watch, its mark in the middle of the sand. The numbers are the generator's ({@code AetherionHub/tools/mainisle},
+ * {@code out/config/items-constants.json}).
  */
 public final class ColosseumArena {
 
     public static final String WORLD = "world";
-    /** Player standing pad (reported). */
-    public static final double PAD_X = -362.5;
-    public static final double PAD_Y = 66.0;
-    public static final double PAD_Z = -110.5;
-    /** Boss spawn = one block under the pad. */
-    public static final double SPAWN_Y = 65.0;
-    public static final int RADIUS = 45;
+    /** The mark in the ring (feet height on the sand, level for 24 blocks round it). */
+    public static final double PAD_X = 89.5;
+    public static final double PAD_Y = 83.0;
+    public static final double PAD_Z = 196.5;
+    /** The boss stands up on the mark itself. */
+    public static final double SPAWN_Y = PAD_Y;
+    /** Holds the whole building: its wall stands 32.5 out. */
+    public static final int RADIUS = 33;
+    /** The paving outside the wall, two steps above the sand: where whoever may not enter is set back to. */
+    public static final double APRON_Y = 85.0;
 
     private ColosseumArena() {
     }

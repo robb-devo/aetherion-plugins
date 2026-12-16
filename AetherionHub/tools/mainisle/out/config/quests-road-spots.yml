@@ -1,0 +1,48 @@
+# AetherionQuests config.yml: the section road-spots (new: today the spots are QuestHint.SPOT_DEFAULTS in
+# code). The soft arrows of the strands and MineWay read it. Put in with AetherionMining/tools/isle/apply_config.py.
+road-spots:
+  mine_pad:
+    world: world
+    x: 40.5
+    y: 81.0
+    z: 274.5
+  farm_pad:
+    world: world
+    x: -298.5
+    y: 73.0
+    z: 268.5
+  fish_pad:
+    world: world
+    x: -203.5
+    y: 77.0
+    z: -479.5
+  forage_pad:
+    world: world
+    x: 356.5
+    y: 83.0
+    z: -210.5
+  mine_mouth:
+    world: world
+    x: 61.5
+    y: 81.0
+    z: 112.5
+  ore_hall:
+    world: world
+    x: 89.5
+    y: 77.0
+    z: 118.5
+  steel_field:
+    world: world
+    x: 183.5
+    y: 69.0
+    z: 104.5
+  waste_far:
+    world: world
+    x: 190.5
+    y: 64.0
+    z: 198.5
+  sinkhole:
+    world: world
+    x: 276.5
+    y: 67.0
+    z: 187.5

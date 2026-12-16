@@ -113,7 +113,7 @@ public class QuestCompass {
                 return "Sample Chest";
             }
             if ("forge_coal".equalsIgnoreCase(quest.getId())) {
-                return "Ore Ridge";
+                return "Shabby Mine · coal";
             }
             if ("dock_pass".equalsIgnoreCase(quest.getId())) {
                 return "Tackle";
@@ -233,11 +233,11 @@ public class QuestCompass {
         }
 
         // Activity quests (fish, forage, mine, craft, cows, …) have no pin —
-        // except coal run: point at Ore Ridge once the hub marker is planted.
+        // except coal run: the way into the mine, like First Shift's.
         if ("forge_coal".equalsIgnoreCase(quest.getId())) {
-            Location ridge = hubSpawnLocation("ore_ridge");
-            if (ridge != null) {
-                return ridge;
+            Location ore = de.aetherion.quests.listener.MineWay.target(player);
+            if (ore != null) {
+                return ore;
             }
         }
 

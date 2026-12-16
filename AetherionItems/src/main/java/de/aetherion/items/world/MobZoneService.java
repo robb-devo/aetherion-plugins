@@ -46,7 +46,7 @@ public class MobZoneService implements Runnable {
     /** Y ≤ this inside Borderlands = Crypt (T4 only). */
     public static final int CRYPT_CEILING_Y = WildlifeLooks.CRYPT_CEILING_Y;
     /** Surface hostiles never spawn / linger above this Y in Borderlands. */
-    public static final int SURFACE_MAX_Y = 67;
+    public static final int SURFACE_MAX_Y = 75;
     /** Eldervale deep hostiles only at/below this Y. */
     public static final int ELDERVALE_CEILING_Y = 24;
     public static final int ELDERVALE_DEFAULT_RADIUS = 200;
@@ -544,8 +544,13 @@ public class MobZoneService implements Runnable {
         return false;
     }
 
+    /**
+     * The Borderlands: the zone's disk, and inside it only the land of the ground table (the wall, the yard, the
+     * field, the Crypt below). A disk cannot follow the wall: it reaches over the Colosseum and Southridge, where
+     * nothing of the Borderlands may hold (its light, its sounds, its spawn rules, the name of the Crypt).
+     */
     public boolean containsBorderlands(Location location) {
-        if (location == null || location.getWorld() == null) {
+        if (location == null || location.getWorld() == null || BorderlandsGround.outside(location)) {
             return false;
         }
         for (AnimalZone zone : zones.values()) {

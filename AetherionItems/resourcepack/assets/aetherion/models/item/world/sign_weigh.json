@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/shop_sign",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.105,
+    -0.141,
+    -0.203
+   ],
+   "scale": [
+    0.744,
+    0.744,
+    0.744
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.049,
+    1.895,
+    0.049
+   ],
+   "scale": [
+    0.3487,
+    0.3487,
+    0.3487
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.049,
+    1.895,
+    0.049
+   ],
+   "scale": [
+    0.3487,
+    0.3487,
+    0.3487
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.044,
+    2.433,
+    -0.079
+   ],
+   "scale": [
+    0.3138,
+    0.3138,
+    0.3138
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.044,
+    2.433,
+    -0.079
+   ],
+   "scale": [
+    0.3138,
+    0.3138,
+    0.3138
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.914,
+    0.057
+   ],
+   "scale": [
+    0.2872,
+    0.2872,
+    0.2872
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    12.731,
+    6.821
+   ],
+   "scale": [
+    0.8974,
+    0.8974,
+    0.8974
+   ]
+  }
+ },
+ "textures": {
+  "icon": "minecraft:item/iron_ingot"
+ }
+}

@@ -19,8 +19,7 @@ public final class SpawnGotoCommand implements CommandExecutor {
     /** Command label (lowercase) → spawn id. */
     public static final Map<String, String> COMMAND_TO_SPAWN = Map.ofEntries(
             Map.entry("harbour", "harbour"),
-            Map.entry("oreridge", "ore_ridge"),
-            Map.entry("ore_ridge", "ore_ridge"),
+            Map.entry("timberyard", "timber_yard"),
             Map.entry("mines", "mines"),
             Map.entry("capital", "capital"),
             Map.entry("forage", "forage_isle"),

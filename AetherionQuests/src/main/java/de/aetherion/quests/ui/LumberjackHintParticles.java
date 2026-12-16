@@ -27,9 +27,9 @@ import java.util.Locale;
 public final class LumberjackHintParticles {
 
     private static final String NPC_ID = "lumberjack";
-    private static final double ANCHOR_X = 454.5;
-    private static final double ANCHOR_Y = 46.0;
-    private static final double ANCHOR_Z = 216.5;
+    private static final double ANCHOR_X = 234.5;
+    private static final double ANCHOR_Y = 71.0;
+    private static final double ANCHOR_Z = -195.5;
 
     /** ~30 block teaching circle around the Forager. */
     private static final int RADIUS = 30;

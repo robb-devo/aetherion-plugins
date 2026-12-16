@@ -58,7 +58,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * nicht irgendwo mittendrin auf combat hin ... will man den skill wechseln, kann man die welt erkunden ... oder man
  * geht zu miss ledger"). The old steel chapter (38 iron, Vex, Cinder's hook, the first rite boss) is no longer part
  * of it; Vex, Cinder and the Rite Warden still do their jobs for whoever walks up to them. The Assayer's coal and
- * his signature quest up on Ore Ridge left the road too (Robb: everything on the isle); the done line names them.
+ * his signature quest in Southridge left the road too (Robb: everything on the isle); the done line names them.
  * A stage counts as done when its own condition holds or a later stage is done (nobody is sent back), except: the
  * stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and are not skipped by
  * the stamp. Items a stage needs are remembered once seen.
@@ -444,7 +444,7 @@ public final class Strands {
      *
      * <p>The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
      * aber auch auf MMOR"): right after Ledger's stamp and the pick, whatever the road, the arrow goes to the
-     * Quartermaster behind the small market. He hands the Stash over ({@link StashDesk}), its Journal page is opened
+     * Quartermaster at the storehouse. He hands the Stash over ({@link StashDesk}), its Journal page is opened
      * once (like the Loadouts), and the road goes on where it stood. Down in the Lullveins the step stays in the
      * Journal without an arrow, like the Mining steps there.
      */
@@ -463,8 +463,8 @@ public final class Strands {
             return new View(pick, "STASH", down ? null : "quartermaster",
                     LangPack.ui(player, "strand.label.stash", "Talk to the Quartermaster · your Stash"),
                     LangPack.ui(player, "strand.status.stash",
-                            "Next: the Quartermaster behind the small market in the capital. He keeps a Stash for you: a shelf for every resource, growing with your skills."),
-                    LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster behind the small market"),
+                            "Next: the Quartermaster at the storehouse in Lullvane. He keeps a Stash for you: a shelf for every resource, growing with your skills."),
+                    LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster at the storehouse"),
                     down ? null : LangPack.ui(player, "strand.place.capital", "the capital"), null, null);
         }
         return new View(pick, "STASH_OPEN", ANYWHERE,
@@ -1185,16 +1185,16 @@ public final class Strands {
     }
 
     private static View forage(Player player, QuestManager quests, Inv inv) {
-        String place = LangPack.ui(player, "strand.place.lumber_camp", "Lumber Camp");
+        String place = LangPack.ui(player, "strand.place.lumber_camp", "Timber Yard");
         if (!remember(player, SEEN_AXE, inv.axe) && !SkillRoads.done(player, SkillRoads.Road.FORAGE)) {
             String status = LangPack.ui(player, "strand.status.fo1",
-                    "Next: a Kindling Hatchet at the Lumber Camp. Fell oak here, then three oak and two sticks in the Recipe Book; the hatchet grows with every tree.");
+                    "Next: a Kindling Hatchet at the Timber Yard. Fell oak here, then three oak and two sticks in the Recipe Book; the hatchet grows with every tree.");
             if (inv.oak >= 3) {
                 return new View(Pick.FORAGE, "FO1", RECIPES, LangPack.ui(player, "strand.label.axe_craft", "Craft: Kindling Hatchet · Recipe Book"),
-                        status, LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), null, "RECIPES", "foraging_axe");
+                        status, LangPack.say(player, "strand.goal.forager", "the Forager at the Timber Yard"), null, "RECIPES", "foraging_axe");
             }
-            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Talk to the Forager · Lumber Camp"), status,
-                    LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), place, null, null);
+            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Talk to the Forager · Timber Yard"), status,
+                    LangPack.say(player, "strand.goal.forager", "the Forager at the Timber Yard"), place, null, null);
         }
         if (!SkillRoads.done(player, SkillRoads.Road.FORAGE)) {
             return new View(Pick.FORAGE, "FO2", FORAGE_PAD, LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"),
@@ -1222,7 +1222,7 @@ public final class Strands {
         if (!SkillRoads.done(player, SkillRoads.Road.FISH)) {
             return new View(Pick.FISH, "FI2", FISH_PAD, LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"),
                     LangPack.ui(player, "strand.status.fi2",
-                            "Next: the Fishing Isle, far out west past the Old Shrine. The Isle Catch node in your Fishing tree (Journal › Character › Skills) pays off there, on that isle only."),
+                            "Next: the Fishing Isle, far out north-west, past Angler's Leap. The Isle Catch node in your Fishing tree (Journal › Character › Skills) pays off there, on that isle only."),
                     LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle"), place, null, null);
         }
         return fishIsle(player, inv);
@@ -1523,7 +1523,7 @@ public final class Strands {
     private static String doneLine(Player player, Pick pick) {
         return switch (pick) {
             case MINE -> LangPack.ui(player, "strand.status.mine_done",
-                    "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer on Ore Ridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
+                    "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer in Southridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
             case FARM -> LangPack.ui(player, "strand.status.farm_done",
                     "The Farming Isle is yours. Hattie's Harvest Orders, Bram's Oven House and Gus's Crop Mastery keep paying; the spring at the top waits. Next tier: the Threshlord gear wants a Trophy Fish.");
             case FORAGE -> LangPack.ui(player, "strand.status.forage_done",

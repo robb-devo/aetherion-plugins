@@ -35,7 +35,7 @@ public class QuestRegistry {
          *
          * Emerald Booster + Mines teleport unlock (no Homestead Marker).
          *
-         * Ore Ridge teleport unlocks by walking there (Hub discover),
+         * The coal is in the Shabby Mine in Southridge,
          * not on accept.
          *
          * =========================================================
@@ -45,7 +45,7 @@ public class QuestRegistry {
                 new Quest(
                         "forge_coal",
                         "Forge Coal",
-                        "Bring the Quartermaster 20 Coal from Ore Ridge."
+                        "Bring the Quartermaster 20 Coal from the Shabby Mine."
                 );
 
 

@@ -106,7 +106,7 @@ public final class ColosseumGateService implements Listener, Runnable {
         if (world == null) {
             return;
         }
-        Location pad = ColosseumArena.bossSpawn(world).add(0, 1.05, 0);
+        Location pad = ColosseumArena.pad(world).add(0, 0.05, 0);
         double spin = (System.currentTimeMillis() % 3000L) / 3000.0 * Math.PI * 2.0;
         for (Player player : world.getPlayers()) {
             if (player.getLocation().distanceSquared(pad) > 48 * 48) {
@@ -170,7 +170,7 @@ public final class ColosseumGateService implements Listener, Runnable {
         Location out = inside.clone();
         out.setX(ColosseumArena.PAD_X + dx * scale);
         out.setZ(ColosseumArena.PAD_Z + dz * scale);
-        out.setY(Math.max(inside.getY(), ColosseumArena.PAD_Y));
+        out.setY(Math.max(inside.getY(), ColosseumArena.APRON_Y));
         return out;
     }
 
