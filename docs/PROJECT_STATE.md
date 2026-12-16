@@ -5950,3 +5950,15 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
 - **Deploy (on Robb's typed go):** Items on the six MMO backends, BossEngine on hub, mmo-t, mmo-r, mmo-d, mmo-c,
   Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
   or `curve.health` lines (they would override the code values).
+
+## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
+
+The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
+rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
+AetherionDungeons (`run/*`, `hub/*`), the dungeons' own gear ladder and callings in AetherionItems
+(`items/dungeon`), and the art (props `dgn_*`, bodies `mob_f1_*`, weapons `deep_*`, item pictures `item/deep/*`,
+the Sentinel's bar plate). Floors 2 and 3 have foundations only and stay closed (no pool in the jar).
+Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRACTS.md` (the seams),
+`PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
+`BODIES.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
+describe the old system, which this branch removes.
