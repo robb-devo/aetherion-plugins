@@ -218,7 +218,7 @@
     ],
     [
       10570,
-      "aetherion:item/weapon/deep_staff_1"
+      "aetherion:item/weapon/deep_staff_2"
     ],
     [
       10571,
@@ -230,7 +230,7 @@
     ],
     [
       10573,
-      "aetherion:item/weapon/deep_wand_1"
+      "aetherion:item/weapon/deep_wand_2"
     ],
     [
       10574,
@@ -302,7 +302,7 @@
     ],
     [
       10564,
-      "aetherion:item/weapon/deep_bow_1"
+      "aetherion:item/weapon/deep_bow_2"
     ],
     [
       10565,
@@ -792,7 +792,7 @@
     ],
     [
       10561,
-      "aetherion:item/weapon/deep_maul_1"
+      "aetherion:item/weapon/deep_maul_2"
     ],
     [
       10575,
@@ -886,11 +886,11 @@
     ],
     [
       10567,
-      "aetherion:item/weapon/deep_sword_1"
+      "aetherion:item/weapon/deep_sword_2"
     ],
     [
       10576,
-      "aetherion:item/weapon/deep_sword_1"
+      "aetherion:item/weapon/deep_frostbound_glaive"
     ]
   ],
   "knowledge_book": [
