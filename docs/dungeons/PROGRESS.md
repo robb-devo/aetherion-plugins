@@ -68,6 +68,15 @@ client.
 - **Arena acts** `throne_fall` and `ring` (AetherionDungeons `run/arena`, numbers in `floors.yml` `arena:`), the
   contract in `CONTRACTS.md` section 5; sounds to record in `SOUNDS.md` section 1c (24 `boss.sovereign.*` ids)
   and two arena events.
+- **Rung 3 weapons** as models (`deep_weapons.py`, codes 10562/10565/10568/10571/10574): Throneguard's Brazier
+  Maul (a throne-room brazier still burning, its grate glowing, the court's sun on the strike face), Cinder Knife's
+  Smoke Bow (charcoal limbs glowing in their cracks, a rag of smoke at the grip), Ash Marshal's Court Blade (the
+  sun for a guard, the fuller banked like a coal), Almoner's Thurible (the thurible hung in the court's sun, the
+  alms ribbon with a coin), Pyre Augur's Firebrand (a brand from the Sovereign's pyre, still burning). Every code of
+  the Deep shows its own model now (`ALIASES` is empty; `DungeonLadderTest` holds it). Floor 3's signature stays the
+  **Ashen Katana** (Blossom Blade, its own model and stats, locked by Robb's call): 86 Damage counted in full
+  against the plain rung 3 sword's 81 (by the ladder's signature rule it would be 93), with crit 15 % / +105 % and
+  its ability.
 
 ## 2026-12-16 late evening: Floor 2, the Frostbound (Opus, from where Fable stopped)
 
@@ -124,7 +133,8 @@ helmet would have worn the icon of code 2501). Now every row comes from `gui_ico
 
 - **Weapons drawn:** rung 1 (Turnkey's Cell Maul, Escapist's Shortbow, Riot Warden's Breaker, Chaplain's Censer,
   Whisperer's Rod) and the Sentinel's Key. Rung 2, rung 3 and the Glaive are rows that point at rung 1 of their
-  kind (`deep_weapons.ALIASES`) until their floors are built. (Rung 2 and the Glaive drawn since: entry above.)
+  kind (`deep_weapons.ALIASES`) until their floors are built. (Rung 2, the Glaive and rung 3 drawn since: entries
+  above.)
 - **Armour drawn:** all 60 icons; a calling has its cut, a rung its matter (prison iron, rime, ash and ember).
   Leather pieces carry their picture on the second layer (the game dyes a leather item's first).
 - **Worn armour** is still the vanilla armour of the piece's material with the trim `DeepGear.trimFor` gives it.

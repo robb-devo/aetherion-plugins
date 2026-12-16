@@ -20,9 +20,21 @@ Rung 2 is the Frozen Garrison: blued steel under rime, white cloth and fur, navy
     deep_wand_2             Rimeseer's Icicle Wand        a shard of the lake over the garrison's compass rose
     deep_frostbound_glaive  Frostbound Glaive             his glaive, a man's length, the standard frozen to it
 
+Rung 3 is the Throne of Ashes: blackened gilt, char, ash, embers that never went out, the court's crimson velvet
+and its sun.
+
+    deep_maul_3        Throneguard's Brazier Maul   a throne-room brazier, still burning, with the throne room knocked off
+    deep_bow_3         Cinder Knife's Smoke Bow     charred limbs that glow in their cracks, a rag of smoke at the grip
+    deep_sword_3       Ash Marshal's Court Blade    the sword of state: a sun for a guard, the fuller banked like a coal
+    deep_staff_3       Almoner's Thurible           the thurible hung in the court's sun, the alms ribbon with its coin
+    deep_wand_3        Pyre Augur's Firebrand       a brand pulled from the Sovereign's pyre, still burning
+
+Floor 3's signature is the Ashen Katana, which keeps its own model (BossWeaponLook) and is not drawn here.
+
 The codes are de.aetherion.items.dungeon.DungeonWeaponKind#model (10560 + kind * 3 + rung - 1) and DeepItems'
-signature numbers behind them. ALIASES: a rung whose own weapon is not drawn yet shows its kind's rung 1 (without
-a row of its own it would show whatever other weapon stands below it on its material).
+signature numbers behind them. ALIASES: a code whose own weapon is not drawn yet shows another weapon's model
+(without a row of its own it would show whatever other weapon stands below it on its material). Every rung has
+its own now, so it is empty.
 """
 from bossforge import noise, speckle, edge, glow
 from forge import hx
@@ -53,15 +65,14 @@ WEAPONS = {
     "deep_staff_2": ("blaze_rod", 10570, 1.6),
     "deep_wand_2": ("blaze_rod", 10573, 1.05),
     "deep_frostbound_glaive": ("iron_sword", 10576, 1.75),
+    "deep_maul_3": ("netherite_axe", 10562, 1.5),
+    "deep_bow_3": ("bow", 10565, 1.25),
+    "deep_sword_3": ("netherite_sword", 10568, 1.45),
+    "deep_staff_3": ("blaze_rod", 10571, 1.65),
+    "deep_wand_3": ("blaze_rod", 10574, 1.1),
 }
 # (material, code) -> the model shown until that weapon has its own
-ALIASES = {
-    ("netherite_axe", 10562): "deep_maul_1",
-    ("bow", 10565): "deep_bow_1",
-    ("netherite_sword", 10568): "deep_sword_1",
-    ("blaze_rod", 10571): "deep_staff_1",
-    ("blaze_rod", 10574): "deep_wand_1",
-}
+ALIASES = {}
 
 # rung 2: the Frozen Garrison (dungeon_f2.py's colours)
 F_STEEL, F_STEEL_D, F_STEEL_L = "#6f86a0", "#34455c", "#b4c8dc"
@@ -71,6 +82,16 @@ F_NAVY, F_NAVY_D = "#2f4470", "#1b2844"
 F_FUR, F_FUR_D = "#dfe3dc", "#a7ada4"
 F_LEATHER, F_LEATHER_D = "#5a4634", "#33281e"
 F_ASH, F_ASH_D = "#6c6a66", "#4a4844"
+
+# rung 3: the Throne of Ashes (dungeon_f3.py's colours)
+A_ASH, A_ASH_D, A_ASH_L = "#8f8a84", "#5f5a55", "#c4beb5"
+A_CHAR, A_CHAR_D = "#2f2a27", "#191513"
+A_EMBER, A_EMBER_D, A_EMBER_W = "#ff8a2c", "#b9411a", "#ffdc8a"
+A_GILT, A_GILT_D, A_GILT_L = "#a6863c", "#685024", "#d9b95f"
+A_BLACKGILT = "#2b2620"
+A_CRIMSON, A_CRIMSON_D = "#6d2326", "#3f1416"
+A_BLADE, A_BLADE_L = "#544d47", "#a39a8f"
+A_COAL = "#241e1b"
 
 
 def _rust(b, rust, tags, share=0.10, seed=7):
@@ -490,6 +511,220 @@ def deep_frostbound_glaive():
     return b
 
 
+def _embers(b, tag, ember, share, seed, light=0.35, above=None):
+    """Char that never went out: a share of the tagged texels glows in the cracks (only above a height if given)."""
+
+    def mask(P):
+        m = noise(P, seed, 1.0) > 1.0 - share
+        return m if above is None else m & (P.y > above)
+    return _lit_where(b, tag, mask, ember, light)
+
+
+# ================================================================================================ Throneguard's Brazier Maul
+def deep_maul_3():
+    """A brazier from the throne room on a haft of blackened steel: the bowl of char iron with its grate glowing,
+    the coals heaped in it and still burning, the gilt rim, the claw feet it stood on curled under it; the court's
+    sun beaten into its side for a strike face and a spike on its back. The grip is the court's crimson velvet."""
+    b, w = _weapon("deep_maul_3")
+    char, char_d, blackgilt, gilt, gilt_d, gilt_l, coal, ember, ember_d, flame, flame_w, velvet = ramps(
+        b, A_CHAR, A_CHAR_D, A_BLACKGILT, A_GILT, A_GILT_D, A_GILT_L, A_COAL, A_EMBER, A_EMBER_D, "#ffc06a",
+        A_EMBER_W, A_CRIMSON)
+    w.add("haft", (-1.3, -12.0, -1.3, 1.3, 18.0, 1.3), mat=char, tag="haft")
+    w.add("grip", (-1.7, -9.0, -1.7, 1.7, 3.0, 1.7), mat=velvet, tag="grip")
+    w.add("pommel", (-2.0, -13.4, -2.0, 2.0, -12.0, 2.0), mat=gilt_d, tag="trim")
+    w.add("pommel_stone", (-1.0, -14.6, -1.0, 1.0, -13.4, 1.0), mat=ember, tag="lit")
+    w.add("collar", (-1.9, 14.6, -1.9, 1.9, 16.2, 1.9), mat=gilt, tag="trim")
+    w.add("base", (-6.0, 18.0, -4.4, 6.0, 19.4, 4.4), mat=blackgilt, tag="base")
+    w.add("bowl", (-7.6, 19.4, -5.0, 7.6, 25.4, 5.0), mat=char, tag="bowl")
+    w.add("rim", (-8.2, 25.4, -5.6, 8.2, 26.6, 5.6), mat=gilt, tag="trim")
+    w.add("coals", (-6.6, 26.6, -4.2, 6.6, 27.8, 4.2), mat=coal, tag="coals")
+    w.add("flame_a", (-1.6, 27.8, -1.2, 1.2, 30.6, 1.2), mat=ember, tag="lit")
+    w.add("flame_tip", (-0.8, 30.6, -0.6, 0.6, 31.6, 0.6), mat=flame, tag="lit")
+    w.add("flame_core", (-0.8, 27.8, -1.3, 0.6, 29.6, 1.3), mat=flame_w, tag="lit")    # shows on both faces
+    w.add("flame_b", (-5.4, 27.8, -1.8, -3.0, 29.4, 0.6), mat=ember_d, tag="lit")
+    w.add("flame_bt", (-4.8, 29.4, -1.2, -3.6, 30.2, 0.0), mat=ember, tag="lit")
+    w.add("flame_c", (2.8, 27.8, -0.6, 5.2, 29.8, 1.8), mat=ember, tag="lit")
+    w.add("flame_ct", (3.4, 29.8, 0.0, 4.6, 30.8, 1.2), mat=flame, tag="lit")
+    for sx in (-1, 1):                              # the claw feet it stood on, curled under the bowl
+        x0, x1 = (-5.8, -4.4) if sx < 0 else (4.4, 5.8)
+        f0, f1 = (-7.0, -4.4) if sx < 0 else (4.4, 7.0)
+        side = "w" if sx < 0 else "e"
+        w.add("leg_" + side, (x0, 16.4, -0.9, x1, 18.0, 0.9), mat=gilt_d, tag="claw")
+        w.add("foot_" + side, (f0, 15.4, -1.1, f1, 16.4, 1.1), mat=gilt, tag="claw")
+    w.add("face", (-9.0, 20.0, -2.6, -7.6, 24.8, 2.6), mat=gilt, tag="face")           # the court's sun
+    w.add("face_star", (-9.6, 21.2, -1.2, -9.0, 23.6, 1.2), mat=gilt_l, tag="face", rot=("x", 45, (-9.3, 22.4, 0)))
+    w.add("spike", (7.6, 20.8, -1.4, 9.8, 24.2, 1.4), mat=blackgilt, tag="spike")
+    w.add("spike_tip", (9.8, 21.8, -0.8, 11.4, 23.2, 0.8), mat=gilt_d, tag="spike")
+    _wrap(b, "grip", gilt_d, every=2)                # gilt wire over the velvet
+    _embers(b, "coals", ember, 0.35, 81, 0.4)
+    speckle(b, char_d, 0.18, 83, tags=("bowl", "haft"), cell=1.0)
+    edge(b, gilt_l, ("trim",), rows=1, where="top")
+    glow(b, ("lit",), 0.45)
+
+    @b.paint
+    def _grate(P):                                  # the bowl is a grate: the fire shows between its bars
+        if P.tag != "bowl":
+            return
+        if P.face.dir in ("south", "north"):
+            m = (np.floor(P.x + 7.6) % 3 == 1) & (P.y > 20.4) & (P.y < 24.4)
+        elif P.face.dir == "east":
+            m = (np.floor(P.z + 5.0) % 3 == 1) & (P.y > 20.4) & (P.y < 24.4)
+        else:
+            return
+        P.set(m, ember)
+        P.light[m] += 0.4
+    return b
+
+
+# ================================================================================================ Cinder Knife's Smoke Bow
+def deep_bow_3():
+    """A recurve of wood that went through the fire and came out charcoal: black, glowing in its cracks, the tips
+    capped in blackened gilt; the grip bound in soot-grey cloth with a rag of it trailing like smoke, the string
+    dark with an ember's warmth in it."""
+    b, w = _weapon("deep_bow_3")
+    char, char_d, cloth, cloth_d, smoke, smoke_l, blackgilt, gilt, ember, velvet, string = ramps(
+        b, A_CHAR, A_CHAR_D, "#5c5752", "#3c3834", A_ASH, A_ASH_L, A_BLACKGILT, A_GILT_D, A_EMBER, A_CRIMSON,
+        "#6a3a26")
+    w.add("grip", (-1.8, -4.5, -1.6, 1.8, 4.5, 1.6), mat=cloth, tag="cloth")
+    w.add("rest", (-2.8, 4.5, -0.6, -1.8, 5.6, 0.6), mat=gilt, tag="gilt")
+    limbs = ((-2.6, 0.4, 4.5, 9.0), (-4.0, -1.0, 9.0, 13.0), (-5.2, -2.2, 13.0, 17.0), (-5.8, -3.0, 17.0, 19.8),
+             (-5.4, -2.8, 19.8, 21.4))
+    for sign, tag in ((1, "up"), (-1, "down")):
+        def ys(y0, y1):
+            return (y0, y1) if sign > 0 else (-y1, -y0)
+        for i, (x0, x1, y0, y1) in enumerate(limbs):
+            ya, yb = ys(y0, y1)
+            w.add("limb_%s%d" % (tag, i), (x0, ya, -1.1, x1, yb, 1.1), mat=char, tag="wood")
+        ya, yb = ys(21.4, 23.0)
+        w.add("tip_" + tag, (-4.2, ya, -0.9, -0.8, yb, 0.9), mat=blackgilt, tag="gilt")   # the recurve, capped
+        ya, yb = ys(22.2, 23.0)
+        w.add("tip_edge_" + tag, (-0.8, ya, -0.7, 0.2, yb, 0.7), mat=gilt, tag="gilt")
+        ya, yb = ys(13.6, 15.0)
+        w.add("band_" + tag, (-5.4, ya, -1.3, -1.9, yb, 1.3), mat=velvet, tag="band")
+        ya, yb = ys(8.0, 9.8)
+        w.add("wrap_" + tag, (-4.1, ya, -1.4, -0.6, yb, 1.4), mat=cloth, tag="cloth")
+    w.add("string", (-6.1, -21.4, -0.2, -5.7, 21.4, 0.2), mat=string, tag="string")
+    # the rag of smoke: tied on at the grip's back and trailing down
+    w.add("rag_tie", (1.8, -2.6, -0.5, 2.6, -1.4, 0.5), mat=cloth_d, tag="cloth")
+    w.add("rag_a", (2.0, -6.8, -0.3, 3.0, -2.6, 0.3), mat=smoke, tag="smoke")
+    w.add("rag_b", (2.6, -10.0, -0.3, 3.6, -6.8, 0.3), mat=smoke, tag="smoke")
+    w.add("rag_c", (3.4, -12.2, -0.25, 4.2, -10.0, 0.25), mat=smoke_l, tag="smoke")
+    _wrap(b, "cloth", cloth_d, every=2)
+    _embers(b, "wood", ember, 0.16, 85, 0.35)
+    glow(b, ("string",), 0.15)
+
+    @b.paint
+    def _smoke(P):                                  # the rag thins to smoke at its end
+        if P.tag == "smoke":
+            P.set(noise(P, 87, 1.0) > 0.6, smoke_l)
+    return b
+
+
+# ================================================================================================ Ash Marshal's Court Blade
+def deep_sword_3():
+    """The sword of state of the burnt court: a straight double edge of dark steel dusted with ash, the fuller
+    banked like a coal along it; for a guard the court's sun in gilt, eight rays, the quillons drooping at their
+    ends; crimson velvet under gilt wire; a sun disc for a pommel with an ember in it."""
+    b, w = _weapon("deep_sword_3")
+    blade, blade_l, ash_l, gilt, gilt_d, gilt_l, ember, ember_d, velvet = ramps(
+        b, A_BLADE, A_BLADE_L, A_ASH_L, A_GILT, A_GILT_D, A_GILT_L, A_EMBER, A_EMBER_D, A_CRIMSON)
+    _octagon(w, "pommel", 0, -9.4, 2.2, 0.9, 0.7, gilt, "trim")
+    w.add("pommel_stone", (-1.0, -10.4, -0.8, 1.0, -8.4, 0.8), mat=ember, tag="lit")
+    w.add("grip", (-1.3, -7.2, -1.3, 1.3, 3.4, 1.3), mat=velvet, tag="grip")
+    w.add("guard", (-6.4, 3.4, -1.6, 6.4, 5.2, 1.6), mat=gilt_d, tag="guard")
+    w.add("quillon_w", (-7.6, 1.8, -1.2, -6.4, 5.2, 1.2), mat=gilt, tag="guard")
+    w.add("quillon_e", (6.4, 1.8, -1.2, 7.6, 5.2, 1.2), mat=gilt, tag="guard")
+    w.add("sun", (-2.0, 2.4, -1.9, 2.0, 6.4, 1.9), mat=gilt, tag="sun")                  # eight rays: two squares
+    w.add("sun_turned", (-2.0, 2.4, -1.8, 2.0, 6.4, 1.8), mat=gilt_l, tag="sun", rot=("z", 45, (0, 4.4, 0)))
+    w.add("blade", (-2.6, 5.2, -0.7, 2.6, 29.0, 0.7), mat=blade, tag="blade")
+    w.add("taper", (-2.0, 29.0, -0.6, 2.0, 32.4, 0.6), mat=blade, tag="blade")
+    w.add("point", (-1.2, 32.4, -0.5, 1.2, 34.6, 0.5), mat=blade, tag="blade")
+    w.add("tip", (-0.5, 34.6, -0.4, 0.5, 35.2, 0.4), mat=blade_l, tag="edge")
+    w.add("edge_w", (-3.2, 6.4, -0.35, -2.6, 29.0, 0.35), mat=blade_l, tag="edge")
+    w.add("edge_e", (2.6, 6.4, -0.35, 3.2, 29.0, 0.35), mat=blade_l, tag="edge")
+    w.add("edge_wt", (-2.6, 29.0, -0.3, -2.0, 32.2, 0.3), mat=blade_l, tag="edge")
+    w.add("edge_et", (2.0, 29.0, -0.3, 2.6, 32.2, 0.3), mat=blade_l, tag="edge")
+    _both_z(w, "fuller", (-0.6, 7.0, 0.7, 0.6, 25.0, 0.85), mat=ember_d, tag="fuller")
+    _wrap(b, "grip", gilt_d, every=2)
+    speckle(b, ash_l, 0.05, 89, tags=("blade",), cell=1.0)
+    edge(b, gilt_l, ("guard",), rows=1, where="top")
+    glow(b, ("edge",), 0.12)
+    glow(b, ("lit",), 0.35)
+    _lit_where(b, "fuller", lambda P: noise(P, 91, 1.0) > 0.55, ember, 0.35)          # banked, not burning
+    return b
+
+
+# ================================================================================================ Almoner's Thurible
+def deep_staff_3():
+    """A staff of charred wood under the court's sun, a ring of gilt with a ray on top; in the ring the thurible
+    hangs on its chain, pierced all round, the embers in it showing through and a breath of smoke over the lid.
+    Under the ring the almoner's crimson ribbon, a coin of the court on its tail."""
+    b, w = _weapon("deep_staff_3")
+    wood, wood_d, gilt, gilt_d, gilt_l, ember, velvet, velvet_d, iron, smoke, smoke_l = ramps(
+        b, A_CHAR, A_CHAR_D, A_GILT, A_GILT_D, A_GILT_L, A_EMBER, A_CRIMSON, A_CRIMSON_D, "#4b4644", A_ASH,
+        A_ASH_L)
+    w.add("pole", (-1.1, -13.0, -1.1, 1.1, 20.4, 1.1), mat=wood, tag="pole")
+    w.add("ferrule", (-1.5, -14.4, -1.5, 1.5, -13.0, 1.5), mat=gilt_d, tag="trim")
+    w.add("velvet", (-1.5, -6.0, -1.5, 1.5, 3.0, 1.5), mat=velvet, tag="velvet")
+    w.add("band", (-1.6, 9.0, -1.6, 1.6, 10.4, 1.6), mat=gilt, tag="trim")
+    _octagon(w, "halo", 0, 25.4, 5.6, 1.0, 0.7, gilt, "trim")                          # the court's sun
+    w.add("ray", (-0.6, 31.0, -0.6, 0.6, 32.0, 0.6), mat=gilt_l, tag="trim")
+    w.add("chain", (-0.35, 28.2, -0.35, 0.35, 29.8, 0.35), mat=iron, tag="chain")
+    w.add("lid", (-1.6, 27.4, -1.6, 1.6, 28.2, 1.6), mat=gilt_d, tag="trim")
+    w.add("bowl", (-2.4, 23.0, -2.4, 2.4, 27.4, 2.4), mat=gilt, tag="bowl")
+    w.add("foot", (-1.4, 22.2, -1.4, 1.4, 23.0, 1.4), mat=gilt_d, tag="trim")
+    w.add("ember", (-2.6, 23.6, -2.6, 2.6, 26.8, 2.6), mat=ember, tag="lit")
+    w.add("smoke_a", (1.0, 28.4, -0.5, 2.0, 29.4, 0.5), mat=smoke, tag="smoke")
+    w.add("smoke_b", (1.8, 29.2, -0.4, 2.8, 30.0, 0.4), mat=smoke_l, tag="smoke")
+    w.add("tie", (-1.3, 17.6, -1.3, 1.3, 18.8, 1.3), mat=velvet, tag="ribbon")          # the alms ribbon
+    w.add("tail_a", (1.3, 13.2, -0.3, 2.1, 18.4, 0.3), mat=velvet, tag="ribbon")
+    w.add("tail_b", (-2.1, 14.6, -0.3, -1.3, 18.4, 0.3), mat=velvet, tag="ribbon")
+    w.add("coin", (1.0, 11.6, -0.4, 2.4, 13.2, 0.4), mat=gilt_l, tag="trim")
+    _wrap(b, "velvet", gilt_d, every=2)
+    _wrap(b, "ribbon", velvet_d, every=3)
+    speckle(b, wood_d, 0.2, 93, tags=("pole",), cell=1.0)
+    edge(b, gilt_d, ("bowl",), rows=1, where="both")
+    glow(b, ("lit",), 0.4)
+
+    @b.paint
+    def _pierced(P):                                # the embers show only through the piercings, all round
+        if P.tag != "lit" or P.face.dir in ("up", "down"):
+            return
+        across = P.x if P.face.dir in ("south", "north") else P.z
+        P.set(((np.floor(across + 3.0) + np.floor(P.y)) % 2) == 0, gilt)
+    return b
+
+
+# ================================================================================================ Pyre Augur's Firebrand
+def deep_wand_3():
+    """A brand pulled from the Sovereign's pyre: a length of charred wood thickening to its burning end, its cracks
+    glowing further up the closer they are to the fire, the flame still on it; a gilt band off the pyre's
+    trappings bent round it, and a scrap of crimson velvet for a grip."""
+    b, w = _weapon("deep_wand_3")
+    wood, wood_d, gilt, gilt_d, ember, ember_d, flame, flame_w, velvet, velvet_d = ramps(
+        b, A_CHAR, A_CHAR_D, A_GILT, A_GILT_D, A_EMBER, A_EMBER_D, "#ffc06a", A_EMBER_W, A_CRIMSON, A_CRIMSON_D)
+    w.add("stub", (-1.0, -11.4, -1.0, 1.0, -9.6, 1.0), mat=wood_d, tag="wood")
+    w.add("shaft", (-0.9, -9.6, -0.9, 0.9, 10.0, 0.9), mat=wood, tag="wood")
+    w.add("grip", (-1.2, -6.0, -1.2, 1.2, 2.4, 1.2), mat=velvet, tag="grip")
+    w.add("scrap", (1.2, -3.4, -0.3, 2.0, 1.2, 0.3), mat=velvet_d, tag="grip")
+    w.add("band", (-1.3, 4.6, -1.3, 1.3, 5.8, 1.3), mat=gilt, tag="trim")
+    w.add("band_tine", (0.6, 5.8, 0.9, 1.3, 7.0, 1.3), mat=gilt_d, tag="trim")       # a point of a crown, bent
+    w.add("thick", (-1.4, 10.0, -1.4, 1.4, 17.0, 1.4), mat=wood, tag="wood")
+    w.add("burn", (-1.8, 17.0, -1.8, 1.8, 21.6, 1.8), mat=wood_d, tag="burn")
+    w.add("coal", (-1.4, 21.6, -1.4, 1.4, 22.8, 1.4), mat=ember, tag="lit")
+    w.add("flame", (-1.0, 22.8, -0.8, 1.0, 27.0, 0.8), mat=ember, tag="lit")
+    w.add("flame_core", (-0.5, 22.8, -0.9, 0.5, 25.6, 0.9), mat=flame_w, tag="lit")    # shows on both faces
+    w.add("flame_tip", (-0.5, 27.0, -0.4, 0.4, 29.4, 0.4), mat=flame, tag="lit")
+    w.add("flame_w", (-1.8, 22.8, -0.4, -0.6, 25.0, 1.4), mat=ember_d, tag="lit")
+    w.add("flame_e", (0.6, 22.8, -1.2, 1.6, 25.8, 0.0), mat=ember, tag="lit")
+    _wrap(b, "grip", gilt_d, every=2)
+    _embers(b, "wood", ember_d, 0.22, 95, 0.25, above=6.0)
+    _embers(b, "burn", ember, 0.45, 97, 0.4)
+    glow(b, ("lit",), 0.45)
+    return b
+
+
 def all_deep_weapons():
     return [deep_maul_1(), deep_bow_1(), deep_sword_1(), deep_staff_1(), deep_wand_1(), deep_sentinel_key(),
-            deep_maul_2(), deep_bow_2(), deep_sword_2(), deep_staff_2(), deep_wand_2(), deep_frostbound_glaive()]
+            deep_maul_2(), deep_bow_2(), deep_sword_2(), deep_staff_2(), deep_wand_2(), deep_frostbound_glaive(),
+            deep_maul_3(), deep_bow_3(), deep_sword_3(), deep_staff_3(), deep_wand_3()]

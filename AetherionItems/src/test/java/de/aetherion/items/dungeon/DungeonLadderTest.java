@@ -333,7 +333,21 @@ class DungeonLadderTest {
             assertNotNull(shown, id + " has no row " + model + " on " + material);
             String file = shown.substring("aetherion:".length());
             assertTrue(Files.exists(pack.resolve("models/" + file + ".json")), id + " model " + shown);
+            if (DeepGear.parse(id).weapon() != null) {   // every weapon of every rung is drawn: no borrowed model
+                assertEquals("aetherion:item/weapon/" + id, shown, id + " shows another weapon's model");
+            }
         }
+    }
+
+    /** Floor 3's signature is the Ashen Katana: its own stats, counted in full, a signature's worth on rung 3. */
+    @Test
+    void theAshenKatanaIsWorthFloorThreesSignature() {
+        assertEquals(DeepGear.ASHEN_KATANA, DeepItems.signatureId(3));
+        assertTrue(DungeonLadder.countsInFull(DeepGear.ASHEN_KATANA));
+        double katana = de.aetherion.items.item.BossGearBalance.base(DeepGear.ASHEN_KATANA).getDamage();
+        double plain = DungeonLadder.weapon(DungeonWeaponKind.SWORD, 3).damage();
+        assertTrue(katana >= plain && katana <= plain * 1.3,
+                "the Katana's Damage " + katana + " beside the plain rung 3 sword's " + plain);
     }
 
     @Test
