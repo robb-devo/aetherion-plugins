@@ -501,3 +501,198 @@ def f2_windlass():
                ((c + 14.5, 2.7, c - 10.5), (c - 6.0, 4.0, c + 6.0)), ((c - 9.5, 2.7, c + 9.5), (c + 14.0, 10.0, c + 14.0)),
                ((c + 0.5, 4.5, c - 11.5), (c + 0.5, 2.0, c + 0.5)), ((c - 9.5, 3.5, c - 13.5), (c + 15.0, 8.0, c + 15.0))]
     return r.finish()
+
+
+def _link(r, x, y, z, plane, block="iron_block"):
+    """One link of a hanging chain, standing on end: a ring three wide and five tall in the x-y plane or the z-y
+    plane, its corners cut. Links three apart in turned planes interlock: each one's end sits in the next one's eye."""
+    for (i, j) in ((-1, -1), (-1, 0), (-1, 1), (1, -1), (1, 0), (1, 1), (0, -2), (0, 2)):
+        px, pz = (x + i, z) if plane == "x" else (x, z + i)
+        if r.inside(px, y + j, pz):
+            r.set(px, y + j, pz, block)
+
+
+# ---------------------------------------------------------------------------------------------------- BOSS
+@room
+def f2_anchor_chamber():
+    """The Anchor Chamber: the Frostbound's arena, the keep's heart. Under the highest vault of the keep lies a
+    frozen lake; in its middle the anchorage, a block of masonry the last of the island's chains is made fast to,
+    rising through the open roof into the white. At the far end, on the south quay, a block of ice as high as the
+    vault's springing: inside it, half seen, the colossus who stood guard over the chain when the cold came. The
+    watch stands along both quays, a guard of honour. The party crosses the ice to him; the ice cracks from
+    inside. In the last phase the lake breaks along its seams into floes over black water.
+
+    Director's marks: `boss` (where he stands out of the ice), `boss_from` (inside it), `tomb_box` (the ice block
+    the act `tomb_break` clears), `seam` (boxes of the lake's ice row, y 0, that `floe_break` turns to water, in the
+    order they go), `icicle` (hooks under the vault for Icicle Rain), `anchor` (the top of the anchorage), `gate`
+    and `gate_box` (the inner gate before the exit, as on Floor 1)."""
+    r = fk.new("f2_anchor_chamber", 71, 35, depth=6, cls="BOSS", title="The Anchor Chamber")
+    S, c = r.S, r.c
+    X, Y, Z = r.X, r.Y, r.Z
+    RIBS = (11, 19, 27, 43, 51, 59)
+    LAKE = (11, 9, 59, 52)                                                                # x1, z1, x2, z2
+    TOMB = (30, 54, 40, 60)
+    # --- air: the hall, the lake's basin, the ways in and out
+    r.carve(kit.hall(r, 6, 3, 64, 67, spring=14, rise=15, axis="z", pointed=True, ribs=RIBS))
+    r.carve(r.box(LAKE[0], -3, LAKE[1], LAKE[2], 0, LAKE[3]))
+    r.carve(fk.pointed(r, "z", c - 2, c + 2, 2, 1, spring=4, rise=2))
+    r.carve(fk.pointed(r, "z", c - 2, c + 2, 68, -1, spring=4, rise=2))
+    for x1 in (9, 17, 49, 57):                                                            # blind arcades, end walls
+        r.carve(fk.pointed(r, "z", x1, x1 + 4, 2, 1, spring=6, rise=4))
+        r.carve(fk.pointed(r, "z", x1, x1 + 4, 68, -1, spring=6, rise=4))
+    r.door("MINZ", deep=2)
+    r.door("MAXZ", deep=3)
+    floor, wall, ceil = r.line(F2)
+    fk.frame(r)
+    kit.dado(r, F2, wall & (Y >= 1), 1, 2)
+    kit.band(r, wall & (Y >= 1), 7, F2["band"])
+    kit.band(r, wall & (Y >= 1), 14, F2["band"])
+    fk.ribs(r, wall & (Y >= 1), ceil, RIBS, y1=8)
+    fk.ridge(r, ceil & (Y >= 26))
+    for xr in (20, 50):                                                                   # two ribs the long way
+        kit.paint(r, ceil & (X == xr) & (Y >= 18), F2["rib"])
+    quay = floor & (Y == 0)
+    kit.paint(r, quay & ((X == 8) | (X == 62) | (Z == 6) | (Z == 64)), F2["aisle"], 4.0)
+    kit.paint(r, quay & (np.abs(X - c) <= 2) & ((Z <= 8) | (Z >= 53)), F2["aisle"], 4.0)
+    basin = floor & (Y == -4)
+    r.sub[basin] = core.pick(r.w, [("deepslate_tiles", 4), ("polished_deepslate", 2), ("deepslate", 2)],
+                             r.noise(2.4, 7))[basin]
+    lake = (X >= LAKE[0]) & (X <= LAKE[2]) & (Z >= LAKE[1]) & (Z <= LAKE[3])
+    r.put(lake & (Y >= -3) & (Y <= -1), "water")
+    ice = lake & (Y == 0)
+    r.put_mix(ice, [("packed_ice", 5), ("blue_ice", 1.8), ("ice", 0.0)], 2.6, seed=9)
+    r.sub[ice & (r.noise(1.6, 10) > 0.82)] = r.w.id(core.W.norm("blue_ice"))
+    # the quay's kerb along the lake
+    for z in range(LAKE[1] - 1, LAKE[3] + 2):
+        for x in (LAKE[0] - 1, LAKE[2] + 1):
+            r.set(x, 0, z, F2["trim"])
+    for x in range(LAKE[0] - 1, LAKE[2] + 2):
+        r.set(x, 0, LAKE[1] - 1, F2["trim"])
+        r.set(x, 0, LAKE[3] + 1, F2["trim"])
+    # --- the anchorage: a block in the lake, steps up on two sides, the last chain from it into the white
+    for y in range(-3, 4):
+        for z in range(31, 40):
+            for x in range(31, 40):
+                edge = x in (31, 39) or z in (31, 39)
+                r.set(x, y, z, "polished_deepslate" if y in (-3, 3) and edge else
+                      F2["cap"] if (y == 3 and (x, z) == (35, 35)) else
+                      "deepslate_bricks" if y < 1 else ("stone_bricks" if not edge else "polished_andesite"))
+    kit.steps(r, 34, 1, 28, "south", 3, "stone_brick", width=3)
+    kit.steps(r, 42, 1, 36, "west", 3, "stone_brick", width=3)
+    for (x, z) in ((32, 32), (38, 32), (32, 38), (38, 38)):                               # the shackle posts
+        r.set(x, 4, z, "iron_block")
+        r.set(x, 5, z, "polished_deepslate_wall")
+    for k, y in enumerate(range(6, 31, 3)):
+        _link(r, 35, y, 35, "x" if k % 2 == 0 else "z")
+    fk.breach(r, 35.0, 29.4, 35.0, rad=(4.2, 2.6, 4.2), out=(0, 1, 0), light=15, seed=1, deep=3.0)
+    fk.breach(r, 31.0, 27.4, 40.0, rad=(2.4, 2.0, 2.6), out=(-0.3, 1, 0.4), light=15, seed=2, deep=2.2)
+    r.mark("anchor", 35, 4, 35)
+    # --- the tomb of ice on the south quay, the figure in it
+    t0x, t0z, t1x, t1z = TOMB
+    n = r.noise(1.8, 21)
+    for y in range(1, 14):
+        for z in range(t0z, t1z + 1):
+            for x in range(t0x, t1x + 1):
+                dx, dz = (x - (t0x + t1x) / 2.0) / 5.6, (z - (t0z + t1z) / 2.0) / 3.9
+                taper = 1.0 - max(0, y - 9) * 0.13
+                if dx * dx + dz * dz + (n[y + r.D, z, x] - 0.5) * 0.4 < taper * taper:
+                    r.set(x, y, z, "blue_ice" if (abs(dx) < 0.55 and abs(dz) < 0.6) else "packed_ice")
+    for y in range(1, 10):
+        for z in range(56, 59):
+            for x in range(33, 38):
+                r.clear(x, y, z)
+    for y in range(2, 9):                                    # the face toward the lake is clear ice: he is seen
+        for z in (54, 55):
+            for x in range(33, 38):
+                if r.name(x, y, z) in ("packed_ice", "blue_ice"):
+                    r.set(x, y, z, "ice")
+    r.glow(35, 3, 56, 9)                                     # (below 12: clear ice next to it would melt)
+    r.prop("dgn2_frozen_guard", 35.5, 1.0, 57.5, 180.0, 3.1, role="tomb_figure", inset=True)
+    r.mark("tomb_box", t0x, 1, t0z, t1x, 13, t1z)
+    r.mark("boss_from", 35, 1, 57)
+    r.mark("boss", 35, 1, 50, 180.0)
+    for (x, z) in ((t0x - 1, t0z + 2), (t1x + 1, t0z + 2), (t0x + 2, t0z - 1), (t1x - 2, t0z - 1)):
+        for y in range(1, 3 + int(core.hash01(x, 3, z, r.seed) * 3)):
+            r.soft(x, y, z, "packed_ice")
+    # --- the inner gate before the exit
+    r.prop("dgn2_gate", 35.5, 1, 68.5, 0.0, 5.0 / 3.0, role="arena_gate")
+    r.mark("gate", 35, 1, 68)
+    r.mark("gate_box", 33, 1, 68, 37, 4, 68)
+    r.enter = "MINZ"
+    # --- the seams the lake breaks along (phase 3), in the order they go
+    for (x1, z1, x2, z2) in ((LAKE[0], 22, LAKE[2], 22), (23, LAKE[1], 23, LAKE[3]), (47, LAKE[1], 47, LAKE[3]),
+                             (LAKE[0], 43, LAKE[2], 43), (LAKE[0], 14, 30, 14), (40, 14, LAKE[2], 14)):
+        r.mark("seam", x1, 0, z1, x2, 0, z2)
+    # --- the cold: the roof open round the chain, the snow on the anchorage and the ice, rime everywhere
+    fk.drift(r, 35.0, 35.0, 4.2, 1.4, y0=4, seed=3)
+    fk.drift(r, 35.0, 41.5, 5.0, 1.2, seed=4, keep_out=lambda x, z: 31 <= x <= 39 and 31 <= z <= 39)
+    fk.drift(r, 29.0, 37.0, 3.4, 1.0, seed=5, keep_out=lambda x, z: 31 <= x <= 39 and 31 <= z <= 39)
+    fk.sheathe(r, wall | ceil, [(35, 26, 35, 6.0, 1.4), (6, 8, 35, 4.0, 3.0), (64, 9, 20, 3.6, 3.0),
+                                (35, 10, 67, 5.0, 2.2)], seed=3)
+    fk.frost(r, wall | ceil, [(35, 26, 35, 12.0), (35, 10, 66, 10.0), (35, 10, 3, 8.0)], amount=0.66)
+    fk.frost(r, wall | ceil, amount=0.3, seed=58, snow=False)
+    for (x, z, n_) in ((17, 16, 3), (53, 16, 3), (26, 26, 2), (44, 26, 2), (17, 44, 3), (53, 44, 3), (26, 46, 2),
+                       (44, 46, 2), (14, 30, 2), (56, 30, 2), (35, 18, 3), (35, 47, 2)):
+        fk.fang(r, x, z, n_, y=2, scale=1.5 if n_ == 3 else 1.25)
+    for (x, z) in ((17, 16), (53, 16), (17, 44), (53, 44), (26, 26), (44, 26), (26, 46), (44, 46)):
+        r.mark("icicle", x, r.roof(x, z, 2) - 1, z)
+    fk.dust(r, ((8, 12), (62, 20), (8, 48), (62, 56), (20, 6), (50, 6), (14, 64), (56, 64)))
+    # --- the guard of honour along both quays, facing the lake; the colours by the tomb
+    for z in (13, 21, 29, 37, 45):
+        r.stand("dgn2_frozen_guard", 8, z, yaw=90.0, scale=1.25, dx=0.2)
+        r.stand("dgn2_frozen_guard", 62, z, yaw=270.0, scale=1.25, dx=-0.2)
+    r.stand("dgn2_standard", 28, 57, yaw=90.0, scale=1.8)
+    r.stand("dgn2_standard", 42, 57, yaw=270.0, scale=1.8)
+    r.stand("dgn2_frozen_horn", 25, 62, yaw=180.0, scale=1.2)
+    r.stand("dgn2_frozen_guard", 45, 62, yaw=180.0, scale=1.2)
+    for (x, z, yaw) in ((29, 30, 0.0), (41, 30, 90.0), (29, 40, 200.0), (40, 41, 300.0)):
+        r.prop("dgn2_anchor_ring", x + 0.5, 1, z + 0.5, yaw, 1.6)
+    r.prop("dgn2_anchor_ring", 33.5, 4, 37.0, 30.0, 1.4)
+    r.prop("dgn2_anchor_ring", 37.5, 4, 33.0, 210.0, 1.4)
+    for (x, z) in ((14, 5), (56, 5), (10, 64), (60, 64)):
+        r.stand("dgn2_winch", x, z, yaw=0.0 if z < c else 180.0, scale=1.4)
+    for (x, z, yaw) in ((9, 57, 60.0), (61, 58, 250.0), (7, 8, 30.0), (63, 9, 200.0)):
+        r.stand("dgn2_crates_frost", x, z, yaw=yaw, scale=1.3)
+    fk.on_snow(r, "dgn2_snowed_man", 33, 43, yaw=40.0, scale=1.4)
+    fk.on_snow(r, "dgn2_snowed_man", 28, 36, yaw=240.0, scale=1.3)
+    for (x, z, sc) in ((18, 20, 1.3), (52, 24, 1.1), (20, 40, 1.2), (49, 38, 1.4), (24, 49, 1.0), (46, 12, 1.0)):
+        r.stand("dgn2_ice_spikes", x, z, yaw=x * 23.0 + z, scale=sc)
+    for z in RIBS:
+        r.on_wall("dgn2_banner", 7, 9, z, "west", scale=2.2)
+        r.on_wall("dgn2_banner", 63, 9, z, "east", scale=2.2)
+    for x in (12, 58):
+        r.on_wall("dgn2_shields", x, 4, 3, "north", scale=1.6)
+        r.on_wall("dgn2_shields", x, 4, 67, "south", scale=1.6)
+    # --- light: lanterns on long chains over the ice (their feet at y 9: he passes under them), the ribs' lamps,
+    #     braziers on the quays, and the watch's vigil fires set out on the ice round the anchorage (each a post
+    #     he must walk round; none on a seam, so each rides its floe when the lake breaks)
+    def lantern(x, z, low=9):
+        r.pendant("dgn2_lamp_hang", x, z, drop=r.roof(x, z, 3) - low - 3, scale=2.6, level=15, y=3)
+    for z in (11, 19, 27, 35, 43, 51):
+        lantern(20, z)
+        lantern(50, z)
+    for z in (15, 51):
+        lantern(28, z)
+        lantern(42, z)
+    for (x, z) in ((26, 25), (44, 25), (26, 45), (44, 45), (35, 25), (25, 35), (45, 35), (29, 51), (41, 51),
+                   (16, 16), (54, 16)):
+        r.lamp("dgn2_brazier_cold", x + 0.5, 1, z + 0.5, 30.0 * x + z, 15, 1.3)
+        r.block_prop(x, 1, z)
+    for z in RIBS:
+        r.on_wall("dgn2_lamp_wall", 7, 3, z, "west", scale=1.3, level=15, dy=0.2)
+        r.on_wall("dgn2_lamp_wall", 63, 3, z, "east", scale=1.3, level=15, dy=0.2)
+    for z in (15, 31, 47):
+        r.on_wall("dgn2_lamp_wall", 6, 12, z, "west", scale=1.8, level=15)
+        r.on_wall("dgn2_lamp_wall", 64, 12, z, "east", scale=1.8, level=15)
+    for (x, z) in ((9, 9), (61, 9), (9, 25), (61, 25), (9, 41), (61, 41), (9, 52), (61, 52), (27, 64), (43, 64),
+                   (30, 5), (40, 5), (16, 59), (54, 59)):
+        r.lamp("dgn2_brazier_cold", x + 0.5, 1, z + 0.5, 30.0 * x, 15, 1.3)
+    for (x, z) in ((32, 34), (38, 36)):
+        r.lamp("dgn2_brazier_cold", x + 0.5, fk.top(r, x, z, 4), z + 0.5, 0.0, 15, 1.2, inset=True)
+    for (x, z) in ((35, 20), (35, 46), (22, 33), (48, 33)):
+        r.glow(x, 4, z, 11)
+    r.views = [((35.5, 2.7, 5.5), (35.0, 8.0, 56.0)), ((33.5, 6.2, 38.5), (35.0, 5.0, 57.0)),
+               ((35.5, 2.7, 51.5), (35.0, 6.0, 8.0)), ((9.5, 2.7, 60.5), (40.0, 8.0, 30.0)),
+               ((31.5, 5.7, 38.5), (35.0, 30.0, 35.0)), ((35.5, 3.2, 47.5), (35.0, 5.0, 57.0)),
+               ((21.5, 9.0, 29.5), (35.0, 16.0, 35.0))]
+    return r.finish()
