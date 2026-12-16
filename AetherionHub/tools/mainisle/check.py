@@ -216,7 +216,18 @@ def in_mine(cells):
 
 def check_blocks(d, rep):
     seen = sorted(set(b for b, u in zip(d.base, d.used) if u))
-    for label, pred in (("lights", lambda b: b in LIGHTS), ("containers and work blocks", lambda b: b in WORK),
+    # one work block stands on purpose: the smith's anvil (mark forge_anvil). The game looks for it beside Temper
+    forge = d.isle["marks"].get("forge_anvil")
+    anvils = [tuple(int(v) for v in c) for c in d.where(d.lut(lambda b, s: b == "anvil"))]
+    if forge is not None or anvils:
+        st = next((n for n in d.isle["notes"] if n["key"] == "stage" and n.get("name") == "booster_tutor"), None)
+        ok = forge is not None and anvils == [tuple(forge)] and st is not None \
+            and abs(forge[0] - st["x"]) <= 5 and abs(forge[2] - st["z"]) <= 5 and abs(forge[1] - st["y"]) <= 2 \
+            and d.free(forge[0], forge[1] + 1, forge[2]) and d.name(forge[0], forge[1] - 1, forge[2]) != "cauldron"
+        rep.add("blocks", ok, "the smith's anvil: %s; anvil blocks at %s; free-standing, within 5 of Temper's stage"
+                % (forge, anvils))
+    for label, pred in (("lights", lambda b: b in LIGHTS),
+                        ("containers and work blocks", lambda b: b in WORK and not (b == "anvil" and forge)),
                         ("blocks that do not belong", is_odd)):
         bad = [b for b in seen if pred(b)]
         for b in bad:
