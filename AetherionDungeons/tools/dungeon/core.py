@@ -373,7 +373,7 @@ class Room:
             lift = e.get("lift", (8.0 - m.get("foot", 0)) / 16.0 * e["scale"])
             row = {"item": PROP_ITEM, "cmd": m["cmd"], "x": e["x"], "y": e["y"],
                    "z": e["z"], "yaw": e["yaw"], "scale": e["scale"], "lift": round(lift, 3)}
-            for k in ("view", "spin"):
+            for k in ("view", "spin", "role"):
                 if k in e:
                     row[k] = e[k]
             out.append(row)

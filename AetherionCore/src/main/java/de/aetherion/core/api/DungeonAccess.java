@@ -57,6 +57,18 @@ public interface DungeonAccess {
         return java.util.Map.of();
     }
 
+    /**
+     * A boss's director asks the run to change the arena it stands in: the run owns the arena's props, light
+     * blocks and barriers, the director owns the timing. Acts of Floor 1's Counting Hall: {@code gate_open},
+     * {@code gate_shut} (the inner portcullis), {@code lamp_row_off} / {@code lamp_row_on} (index = row),
+     * {@code cage_drop} (index = cage; it falls and stays as cover), {@code pillar_break} (index = pillar),
+     * {@code grate_open} / {@code grate_shut} (index = grate). Other floors add their own (CONTRACTS.md section 5).
+     * Returns where it happened (the mark's place in the world), or null when the act or the index is unknown.
+     */
+    default org.bukkit.Location arenaAct(org.bukkit.World world, String act, int index) {
+        return null;
+    }
+
     /** A run's boss asks the run to put a fallen player back on whole floor (returns where). */
     default org.bukkit.Location safeFloor(Player player) {
         return null;

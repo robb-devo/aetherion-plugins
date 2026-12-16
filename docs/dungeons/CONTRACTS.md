@@ -95,6 +95,9 @@ The hub's pool also names the three floor doors' gate props: `gates: {1: {cmd, s
 The plugin keeps the hub in its own persistent void world, pastes it once (and again when the template's hash
 changes) and spawns its props on every start (displays are not saved).
 
+**Roles.** A props row may carry `"role": "<name>"`: a prop the run moves or removes by name instead of leaving
+it as scenery (`arena_gate`: the boss arena's inner portcullis; `cage_chain`; more in section 5).
+
 ## 2. Services (AetherionCore `de.aetherion.core.api`)
 
 | Interface | Implemented by | Asked by | For |
@@ -124,3 +127,21 @@ changes) and spawns its props on every start (displays are not saved).
 Every number a player can feel lives in one place: gear and callings in `DungeonLadder` / `Callings` (Items),
 monsters, rooms, grade and loot in the Dungeons plugin's `floors.yml` and `loot.yml`, bosses in their boss file
 and `BossCurve` / `BossDamage`.
+
+## 5. Boss arenas: who does what
+
+The run (AetherionDungeons) owns the arena's blocks, props, light blocks and barriers; it pastes the arena fresh
+for every run. The boss's director (BossEngine) owns the fight and its timing and asks the run to change the arena
+through `DungeonAccess.arenaAct(world, act, index)`; it reads places through `arenaMarks(world)`.
+
+| Floor | Marks (each a list, in order) | Acts |
+|---|---|---|
+| 1 Counting Hall | `boss` [x,y,z,yaw], `boss_from`, `gate`, `gate_box` (six numbers: where the shut gate's barriers stand), `cage` and `cage_end` (hook under the vault / lowest chain cell, same order), `pillar` (min corner of a 2 x 2 foot), `grate` (middle of a 3 x 3 grate), `lane` (pairs: both ends of a lane), `lamp_row` (six numbers: the line of cells its light blocks lie on) | `gate_open`, `gate_shut`, `lamp_row_off`, `lamp_row_on`, `cage_drop`, `pillar_break`, `grate_open`, `grate_shut` |
+| 2 | written when the arena is built | walls of ice, the floor breaking into floes |
+| 3 | written when the arena is built | the floor's outer rings breaking away |
+
+The run hangs a cage prop (`dgn_cage`) at every `cage` mark when it builds the arena; `cage_drop` lets it fall to the
+floor under it (a short fall, a recorded crash, a shake), where it stays with barriers as cover. `pillar_break`
+replaces the pillar's blocks above the first two with falling debris displays and leaves a stump. `lamp_row_off`
+removes the row's light blocks and hides its lamp props' flame (swap to the unlit state when the pack has one, else
+keep the prop); `lamp_row_on` restores them.
