@@ -34,7 +34,7 @@ public final class SpawnMenu {
     private static int displaySlot(HubSpawn spawn) {
         return switch (spawn.id()) {
             case "harbour" -> 0;
-            case "ore_ridge" -> 9;
+            case "timber_yard" -> 9;
             case "mines" -> 18;
             case "farm" -> 27;
             case "borderlands" -> 36;
@@ -51,7 +51,7 @@ public final class SpawnMenu {
     public static String command(String id) {
         return switch (id == null ? "" : id) {
             case "harbour" -> "/harbour";
-            case "ore_ridge" -> "/oreridge";
+            case "timber_yard" -> "/timberyard";
             case "mines" -> "/mines";
             case "farm" -> "/farm";
             case "capital" -> "/capital";
@@ -80,10 +80,10 @@ public final class SpawnMenu {
         return switch (spawn.id()) {
             // Place names follow the place table (GRUNDLAGEN §4): proper names stay, generic words are translated.
             case "harbour" -> "Anker Harbour";
-            case "ore_ridge" -> "Ore Ridge";
-            case "mines" -> german ? "Minen" : "Mines";
+            case "timber_yard" -> german ? "Sägewerk" : "Timber Yard";
+            case "mines" -> "Southridge";
             case "farm" -> "Clucksworth";
-            case "capital" -> german ? "Hauptstadt" : "Capital";
+            case "capital" -> "Lullvane";
             case "forage_isle" -> german ? "Foraging-Insel" : "Foraging Isle";
             case "farm_isle" -> german ? "Farming-Insel" : "Farming Isle";
             case "colosseum" -> german ? "Kolosseum" : "Colosseum";
@@ -227,9 +227,9 @@ public final class SpawnMenu {
         }
         return switch (spawn.id()) {
             case "harbour" -> "Anker Harbour: der Markt und die Docks.";
-            case "ore_ridge" -> "Kohlehügel beim Hafen.";
-            case "mines" -> "Eingang der Shabby Mine.";
-            case "capital" -> "Die Stadt: Skills, Ledger und der Weg weiter.";
+            case "timber_yard" -> "Das Sägewerk im Eastwood.";
+            case "mines" -> "Der Grubenhof unter dem Förderturm, gleich bei der Shabby Mine.";
+            case "capital" -> "Die Hauptstadt: Miss Ledger, der Markt und der Weg weiter.";
             case "forage_isle" -> "Wald zum Holzfällen, der Holzfäller wartet.";
             case "farm" -> "Felder und Clucksworth.";
             case "borderlands" -> "Hinter Vex' Tor: raues Land.";
@@ -256,7 +256,7 @@ public final class SpawnMenu {
         if (!unlocked) {
             lore.add(german ? "§cGesperrt" : "§cLocked");
             if ("farm".equalsIgnoreCase(spawn.id()) || "capital".equalsIgnoreCase(spawn.id())
-                    || "borderlands".equalsIgnoreCase(spawn.id()) || "ore_ridge".equalsIgnoreCase(spawn.id())) {
+                    || "borderlands".equalsIgnoreCase(spawn.id()) || "timber_yard".equalsIgnoreCase(spawn.id())) {
                 lore.add(german ? "§7Geh einmal hin, dann ist er frei." : "§7Walk there to unlock.");
             } else {
                 lore.add(german ? "§7Kommt mit der Geschichte" : "§7Unlock through the story,");

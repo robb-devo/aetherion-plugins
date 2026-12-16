@@ -1,0 +1,151 @@
+{
+ "ColosseumArena": {
+  "PAD_X": 89.5,
+  "PAD_Y": 83.0,
+  "PAD_Z": 196.5,
+  "SPAWN_Y": 83.0,
+  "RADIUS": 33,
+  "note": "the sand is level at y 83 (feet) for 24 blocks round the pad; RADIUS is an int: 33 holds the whole building (its wall stands 32.5 out) and puts whoever is set back at 35.5, on the apron's level paving (checked 34 to 36 out all round)"
+ },
+ "BorderlandsRiteService": {
+  "ALTAR_X": 228.5,
+  "ALTAR_Y": 67.0,
+  "ALTAR_Z": 98.5,
+  "note": "ALTAR_Y is the powder block's own y; the floor of the Rite Ring is level with it, radius 11.5"
+ },
+ "BorderlandsGround": {
+  "vex": [
+   169.5,
+   71,
+   22.5
+  ],
+  "YARD_RADIUS": 28.0,
+  "CAMP_X": 141.5,
+  "CAMP_Z": 66.5,
+  "CAMP_RADIUS": 16.0,
+  "LAND_PROBE_X": 190,
+  "LAND_PROBE_Z": 99,
+  "table": "items-borderlands-ground.bin -> AetherionItems/src/main/resources/borderlands-ground.bin (251 x 295 from 115 -9, 51099 columns inside)",
+  "note": "the yard's breastwork runs 26.5 from Vex; the table marks the yard and the graveyard 1, so nothing spawns there whatever the radius; BorderlandsGroundTest names old coordinates and must be rewritten"
+ },
+ "MobZoneService": {
+  "SURFACE_MAX_Y": 75,
+  "CRYPT_CEILING_Y": 55,
+  "note": "surface monsters need a top block above 55 and at most SURFACE_MAX_Y: inside the wall the ground block lies at y 62..80. The Crypt's rooms are all below y 55 (floor 36), so CRYPT_CEILING_Y stays."
+ },
+ "WildlifeLooks": {
+  "SERAPHINE_X": 351.5,
+  "SERAPHINE_Z": 256.5,
+  "falls": {
+   "cinder_camp": "T1",
+   "steel_field": "T1",
+   "altar": "T1",
+   "toll_house": "T2/T3",
+   "waste_far": "T2/T3",
+   "ribcage": "T2/T3",
+   "holdout": "T2/T3",
+   "sinkhole": "T2/T3",
+   "kings_plinth": "T2/T3"
+  },
+  "note": "the far end of the tier line: the Last Gate (today 495.5 322.5, a spot of the old waste that now lies on the King's Causeway; the split would still fall right with it, the name would not). The fallback Vex centre in this class (161.5 58 73.5) is only used until the NPC is found; set it to the new stage. behindVexGate (Vex to altar line) holds: the gate lies behind him."
+ },
+ "BossGrounds.FIXED": {
+  "world": [
+   228.5,
+   67.0,
+   98.5,
+   30.0,
+   30.0
+  ],
+  "note": "Core BossGrounds: the first fixed ground is the powder altar's round (no animals or pets where a boss is fought); it names the old altar 237.5 60 231.5"
+ },
+ "BorderlandsDisk": {
+  "x": 240.5,
+  "z": 140.5,
+  "radius": 185,
+  "west_reach_x": 56,
+  "takes_in": [
+   "Southridge (42 blocks of its circle)",
+   "The Colosseum (63 blocks of its circle)"
+  ],
+  "npcs_inside_it": [],
+  "must": "ask the ground table as well as the disk: MobZoneService.containsBorderlands and AreaService's BORDERLANDS zone should hold only where BorderlandsGround's table is not 0 (wall, yard, land and the Crypt under it). Otherwise, outside the wall but inside the disk: BorderlandsLightPass sets LIGHT 12 into every dim roofed cell at boot (the Colosseum's vaults, the Shabby Mine, houses of Southridge), the ambience bed amb.borderlands plays wherever no nearer area zone lies, NaturalSpawnGuard treats the ground as Borderlands, and below y 55 the plate would say Crypt where no drawn place names the spot."
+ },
+ "PatrolWrecks.SITES": [
+  {
+   "id": 0,
+   "x": 190,
+   "y": 67,
+   "z": 99,
+   "yaw": 150.0,
+   "kind": "CART",
+   "java": "new Site(0, 190, 67, 99, 150f, Kind.CART, ...)"
+  },
+  {
+   "id": 1,
+   "x": 176,
+   "y": 68,
+   "z": 126,
+   "yaw": 40.0,
+   "kind": "SHIELD",
+   "java": "new Site(1, 176, 68, 126, 40f, Kind.SHIELD, ...)"
+  },
+  {
+   "id": 2,
+   "x": 157,
+   "y": 67,
+   "z": 153,
+   "yaw": -60.0,
+   "kind": "CAMP",
+   "java": "new Site(2, 157, 67, 153, -60f, Kind.CAMP, ...)"
+  },
+  {
+   "id": 3,
+   "x": 171,
+   "y": 64,
+   "z": 181,
+   "yaw": 100.0,
+   "kind": "TALLY",
+   "java": "new Site(3, 171, 64, 181, 100f, Kind.TALLY, ...)"
+  },
+  {
+   "id": 4,
+   "x": 142,
+   "y": 66,
+   "z": 205,
+   "yaw": 90.0,
+   "kind": "SKULL",
+   "java": "new Site(4, 142, 66, 205, 90f, Kind.SKULL, ...)"
+  },
+  {
+   "id": 5,
+   "x": 204,
+   "y": 66,
+   "z": 232,
+   "yaw": 0.0,
+   "kind": "FORGE",
+   "java": "new Site(5, 204, 66, 232, 0f, Kind.FORGE, ...)"
+  },
+  {
+   "id": 6,
+   "x": 236,
+   "y": 63,
+   "z": 215,
+   "yaw": -140.0,
+   "kind": "BANNER",
+   "java": "new Site(6, 236, 63, 215, -140f, Kind.BANNER, ...)"
+  },
+  {
+   "id": 7,
+   "x": 283,
+   "y": 66,
+   "z": 167,
+   "yaw": -60.0,
+   "kind": "BLADE",
+   "java": "new Site(7, 283, 66, 167, -60f, Kind.BLADE, ...)"
+  }
+ ],
+ "QuestHint.SPOT_DEFAULTS": "see quests-road-spots.yml (the same keys)",
+ "MainlandNames.PLACES": "see hub-mainland-names.json",
+ "IsleCast.SEATS": "see quests-cast.json"
+}

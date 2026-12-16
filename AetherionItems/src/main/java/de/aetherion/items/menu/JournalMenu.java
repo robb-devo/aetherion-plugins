@@ -641,13 +641,12 @@ public final class JournalMenu {
     private static final NamespacedKey LULL_SEEN = NamespacedKey.fromString("aetherionmining:lull_seen");
 
     /**
-     * The lower group (Travel) under Teleports. Since the Fishing Isle's book joined (2026-12-12) the Capital's own
-     * book (Origin) sits here, and the plain "Capital" line went: the Capital is a line of Teleports already.
+     * The lower group (Travel) under Teleports. The main island's own book (Origin) is out since the island was
+     * rebuilt (2026-12-16): it described the old map.
      */
     private static final List<Cmd> ATLAS_LINES = List.of(
             new Cmd("Dungeons", "dhub", JournalIcon.DUNGEONS, "The dungeon hub, from anywhere."),
-            new Cmd("Exile", "exile", JournalIcon.EXILE, "Cross to the exile island, or come back."),
-            new Cmd("Origin", "origin", JournalIcon.ORIGIN, "Origin Journal: districts, glowcaps, bells, skyways."));
+            new Cmd("Exile", "exile", JournalIcon.EXILE, "Cross to the exile island, or come back."));
     private static final List<Cmd> ISLE_JOURNALS = List.of(
             new Cmd("Grove", "grove", JournalIcon.GROVE, "Foraging Isle: journal, tour and wayfinder."),
             new Cmd("Mine Isle", "mineisle", JournalIcon.MINE_ISLE, "Mining Isle: journal, compass and crew tour."),
@@ -694,7 +693,7 @@ public final class JournalMenu {
             case JOURNEY -> journey(read, out);
             case ATLAS -> {
                 // the isles' books on the upper group (2026-12-12: Grove, Mine Isle, Lullveins, Farming, Fishing): the
-                // upper group holds five lines, the lower four (Teleports, Dungeons, Exile, the Capital's Origin book)
+                // upper group holds five lines, the lower three (Teleports, Dungeons, Exile)
                 commands(read, out, false, ISLE_JOURNALS, 1);
                 tile(read, out, 1, true, Tile.TELEPORTS);
                 commands(read, out, true, ATLAS_LINES, 2);

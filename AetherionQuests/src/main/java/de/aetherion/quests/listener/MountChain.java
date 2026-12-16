@@ -266,7 +266,7 @@ public final class MountChain {
                 "There, shod and yours. Right-click the saddle and she comes, right-click her to climb on. Step off and she trots home.");
         if (Strands.stashFirst(player)) {
             say(player, npc, "booster_tutor.horse_quartermaster",
-                    "Ride her up to the capital, to the Quartermaster behind the small market. He has something for you.");
+                    "Now to the Quartermaster, at the storehouse here in town. He has something for you.");
         } else {
             say(player, npc, "booster_tutor.horse_ledger",
                     "Ride her up to Miss Ledger in the capital. She knows where the roads go.");

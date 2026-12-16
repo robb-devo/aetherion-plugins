@@ -15,8 +15,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * The shipped table against places whose side of the wall is known from the world (Robb 2026-12-09: no monsters
- * outside the wall, the spawn is at Vex). If the wall moves and the table is made again, these places still hold.
+ * The shipped table against places of the rebuilt island whose side of the wall is known (Robb 2026-12-09: no
+ * monsters outside the wall, the spawn is at Vex). The numbers are {@code AetherionHub/tools/mainisle}'s places.
  */
 class BorderlandsGroundTest {
 
@@ -42,37 +42,36 @@ class BorderlandsGroundTest {
 
     @Test
     void theCampsAndTheAltarLieInside() {
-        assertTrue(BorderlandsGround.inside(at(141.5, 62, 118.5)), "Cinder's camp");
-        assertTrue(BorderlandsGround.inside(at(251.5, 65, 173.5)), "the Rite Warden");
-        assertTrue(BorderlandsGround.inside(at(237.5, 60, 231.5)), "the powder altar");
-        assertTrue(BorderlandsGround.inside(at(250.5, 59, 240.5)), "the Sinkhole's rim");
-        assertTrue(BorderlandsGround.inside(at(150.5, 62, 125.5)), "the Spiral Scar");
+        assertTrue(BorderlandsGround.inside(at(141.5, 67, 66.5)), "Cinder's camp");
+        assertTrue(BorderlandsGround.inside(at(210.5, 70, 93.5)), "the Rite Warden");
+        assertTrue(BorderlandsGround.inside(at(BorderlandsRiteService.ALTAR_X, BorderlandsRiteService.ALTAR_Y,
+                BorderlandsRiteService.ALTAR_Z)), "the powder altar");
+        assertTrue(BorderlandsGround.inside(at(276.5, 67, 187.5)), "the Sinkhole's rim");
+        assertTrue(BorderlandsGround.inside(at(254.5, 66, 178.0)), "the Ribcage on the King's Road");
+        assertTrue(BorderlandsGround.inside(at(204.5, 67, 232.5)), "the Holdout");
     }
 
     @Test
-    void theGiantsBonesCloseTheLandAndAreNoSafeGround() {
-        // the Ribcage stands on the height that closes the north: neither inside nor outside, and a fight goes on
-        Location ribcage = at(298.5, 104, 133.5);
-        assertFalse(BorderlandsGround.inside(ribcage));
-        assertFalse(BorderlandsGround.outside(ribcage));
-        assertFalse(BorderlandsGround.safe(ribcage));
-        assertFalse(BorderlandsGround.spawnable(world, 298, 133, false), "nothing spawns up there");
+    void theWallItselfIsNeitherInsideNorOutside() {
+        // the Long Watch beyond the yard: no monster spawns on it, and a fight that climbs it goes on
+        Location wall = at(236.5, 78, 4.5);
+        assertFalse(BorderlandsGround.inside(wall));
+        assertFalse(BorderlandsGround.outside(wall));
+        assertFalse(BorderlandsGround.safe(wall));
+        assertFalse(BorderlandsGround.spawnable(world, 236, 4, false), "nothing spawns up there");
     }
 
     @Test
-    void theGlowcapMeadowBehindTheNorthEastWallIsOutside() {
-        // the Bonewatch Glowcap stands in the flower meadow on the far side of the north-east wall
-        assertFalse(BorderlandsGround.inside(at(377.5, 67, 113.5)));
-        assertTrue(BorderlandsGround.outside(at(377.5, 60, 104.5)), "the meadow north of the cap");
-        assertTrue(BorderlandsGround.safe(at(377.5, 60, 104.5)));
-    }
-
-    @Test
-    void theRoadFromTheCapitalAndTheMeadowsLieOutside() {
-        assertTrue(BorderlandsGround.outside(at(165.5, 58, 60.5)), "the road north of the gatehouse");
-        assertTrue(BorderlandsGround.outside(at(95.5, 60, 150.5)), "the strip west of the wall");
-        assertTrue(BorderlandsGround.outside(at(0.5, 58, 3.5)), "Miss Ledger's desk, far off the table");
-        assertFalse(BorderlandsGround.inside(at(165.5, 58, 60.5)));
+    void theRestOfTheIslandLiesOutside() {
+        assertTrue(BorderlandsGround.outside(at(162.5, 71, -6.5)), "the road north of Vex's Gate");
+        // the disk of the mob zone reaches over these two, the land does not
+        assertTrue(BorderlandsGround.outside(at(ColosseumArena.PAD_X, ColosseumArena.PAD_Y, ColosseumArena.PAD_Z)),
+                "the Colosseum");
+        assertTrue(BorderlandsGround.outside(at(89.5, 77, 118.5)), "the Shabby Mine's ore hall");
+        assertTrue(BorderlandsGround.outside(at(19.5, 78, -163.5)), "Ledger's Court, far off the table");
+        assertTrue(BorderlandsGround.outside(at(420.5, 60, 290.5)), "the King's Reach beyond the Last Gate");
+        assertFalse(BorderlandsGround.inside(at(162.5, 71, -6.5)));
+        assertTrue(BorderlandsGround.safe(at(162.5, 71, -6.5)));
     }
 
     @Test
@@ -94,19 +93,17 @@ class BorderlandsGroundTest {
     void noVanillaParticleShowsOnTheLandAndNotOnTheGroundAroundIt() {
         // Robb 2026-12-09: no vanilla particles in the Borderlands. The land's own columns, not the table's rectangle.
         ground.nameQuietPlace();
-        assertTrue(ParticleDiet.quietAt("world", 237.5, 231.5), "the powder altar");
-        assertTrue(ParticleDiet.quietAt("world", 141.5, 118.5), "Cinder's camp");
-        assertTrue(ParticleDiet.quietAt("world", 251.5, 173.5), "the Rite Warden's field");
-        assertTrue(ParticleDiet.quietAt("world", 298.5, 133.5), "the Ribcage on the height that closes the north");
-        assertTrue(ParticleDiet.quietAt("world", 377.5, 113.5), "the wall's own top");
-        assertFalse(ParticleDiet.quietAt("world", 454.5, 216.5), "the Forager's grove east of the wall");
-        assertFalse(ParticleDiet.quietAt("world", 95.5, 150.5), "the strip west of the wall");
-        assertFalse(ParticleDiet.quietAt("world", 377.5, 104.5), "the meadow north of the Glowcap");
-        assertFalse(ParticleDiet.quietAt("world", 0.5, 3.5), "Miss Ledger's desk");
-        assertFalse(ParticleDiet.quietAt("world_lullveins", 237.5, 231.5), "another world");
-        // the first columns outside the wall are still quiet (its outer face, the gate), the fifth is not
-        int x = 251;
-        int z = 173;
+        assertTrue(ParticleDiet.quietAt("world", 228.5, 98.5), "the powder altar");
+        assertTrue(ParticleDiet.quietAt("world", 141.5, 66.5), "Cinder's camp");
+        assertTrue(ParticleDiet.quietAt("world", 210.5, 93.5), "the Rite Warden's stand");
+        assertTrue(ParticleDiet.quietAt("world", 236.5, 4.5), "the wall's own top");
+        assertFalse(ParticleDiet.quietAt("world", 89.5, 196.5), "the Colosseum");
+        assertFalse(ParticleDiet.quietAt("world", 162.5, -12.5), "the road north of the gate");
+        assertFalse(ParticleDiet.quietAt("world", 19.5, -163.5), "Ledger's Court");
+        assertFalse(ParticleDiet.quietAt("world_lullveins", 228.5, 98.5), "another world");
+        // the first columns outside the wall are still quiet (its outer face), the fifth is not
+        int x = 236;
+        int z = 98;
         while (ground.code(x, z) != 0) {
             z--;
         }
@@ -124,12 +121,13 @@ class BorderlandsGroundTest {
 
     @Test
     void monstersSpawnOnlyInsideAndOffTheWall() {
-        assertTrue(BorderlandsGround.spawnable(world, 251, 173, false), "the Warden's field");
-        assertFalse(BorderlandsGround.spawnable(world, 165, 60, false), "the road outside");
-        assertFalse(BorderlandsGround.spawnable(world, 95, 150, false), "west of the wall");
+        assertTrue(BorderlandsGround.spawnable(world, 184, 104, false), "the Steel Field");
+        assertFalse(BorderlandsGround.spawnable(world, 162, -6, false), "the road outside");
+        assertFalse(BorderlandsGround.spawnable(world, 89, 196, false), "the Colosseum");
+        assertFalse(BorderlandsGround.spawnable(world, 137, 27, false), "the watch's graves");
         // right behind the wall the margin still says no
-        int x = 251;
-        int z = 173;
+        int x = 236;
+        int z = 98;
         while (ground.code(x, z) >= 2) {
             z--;
         }
@@ -140,22 +138,23 @@ class BorderlandsGroundTest {
 
     @Test
     void theYardAtVexIsSafeAndTheFieldIsNot() {
-        // Vex stands at 161.5 58 73.5; Cinder's camp lies about 49 blocks south-west of him
-        assertTrue(BorderlandsGround.safe(at(161.5, 58, 85.5)), "a few steps in from the gate");
-        assertTrue(BorderlandsGround.inYard(at(161.5, 58, 85.5)));
-        assertTrue(BorderlandsGround.safe(at(141.5, 62, 118.5)), "Cinder's camp is a yard too (Robb 2026-12-09)");
-        assertTrue(BorderlandsGround.inCinderCamp(at(141.5, 62, 118.5)));
-        assertFalse(BorderlandsGround.spawnable(world, 141, 118, false), "nothing spawns at Cinder's camp");
-        assertFalse(BorderlandsGround.safe(at(141.5, 62, 142.5)), "the field beyond her camp is still field");
-        assertFalse(BorderlandsGround.safe(at(251.5, 65, 173.5)), "the Warden's field");
-        assertTrue(BorderlandsGround.safe(at(165.5, 58, 60.5)), "the road outside");
+        // Vex stands at 169.5 71 22.5 in the Mustering Yard; Cinder's camp lies about 52 blocks south-west of him
+        assertTrue(BorderlandsGround.safe(at(162.5, 71, 14.5)), "a few steps in from the gate");
+        assertTrue(BorderlandsGround.inYard(at(162.5, 71, 14.5)));
+        assertFalse(BorderlandsGround.spawnable(world, 169, 40, false), "nothing spawns in the yard");
+        assertTrue(BorderlandsGround.safe(at(141.5, 67, 66.5)), "Cinder's camp is a yard too (Robb 2026-12-09)");
+        assertTrue(BorderlandsGround.inCinderCamp(at(141.5, 67, 66.5)));
+        assertFalse(BorderlandsGround.spawnable(world, 141, 66, false), "nothing spawns at Cinder's camp");
+        assertFalse(BorderlandsGround.safe(at(141.5, 67, 90.5)), "the field beyond her camp is still field");
+        assertFalse(BorderlandsGround.safe(at(210.5, 70, 93.5)), "the Warden's field");
+        assertTrue(BorderlandsGround.safe(at(162.5, 71, -6.5)), "the road outside");
     }
 
     @Test
     void theCryptHasNoYard() {
-        assertFalse(BorderlandsGround.safe(at(161.5, 40, 85.5)), "under the yard the Crypt is not safe ground");
-        assertTrue(BorderlandsGround.spawnable(world, 161, 85, true));
-        assertFalse(BorderlandsGround.spawnable(world, 95, 150, true), "nothing spawns under the outside either");
+        assertFalse(BorderlandsGround.safe(at(296.5, 37, 176.5)), "the Rotunda under the Sinkhole is not safe ground");
+        assertTrue(BorderlandsGround.spawnable(world, 296, 176, true));
+        assertFalse(BorderlandsGround.spawnable(world, 89, 196, true), "nothing spawns under the outside either");
     }
 
     @Test

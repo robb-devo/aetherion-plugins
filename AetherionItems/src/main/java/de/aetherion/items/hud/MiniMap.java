@@ -50,6 +50,14 @@ public final class MiniMap {
     record Sheet(String id, String world, int x0, int z0, int yMin, int yMax, int cols, int rows, int glyphBase,
                  BitSet tiles, List<Probe> probes) {
 
+        /** Sheets of one island: {@code main_nw} and {@code main_se} share the name before the last underscore. */
+        boolean sameGround(Sheet other) {
+            int a = id.lastIndexOf('_');
+            int b = other.id.lastIndexOf('_');
+            return a > 0 && b > 0 && yMin == other.yMin && yMax == other.yMax
+                    && id.substring(0, a).equals(other.id.substring(0, b));
+        }
+
         boolean covers(Location at, int scale, int tile) {
             int y = at.getBlockY();
             if (y < yMin || y >= yMax) {
@@ -130,12 +138,29 @@ public final class MiniMap {
             return null;
         }
         String name = world.getName();
+        Sheet best = null;
         for (Sheet sheet : sheets) {
-            if (sheet.world().equals(name) && sheet.covers(at, scale, tile) && stands(world, sheet)) {
-                return sheet;
+            if (!sheet.world().equals(name) || !sheet.covers(at, scale, tile) || !stands(world, sheet)) {
+                continue;
+            }
+            if (best == null) {
+                best = sheet;
+            } else if (best.sameGround(sheet) && depth(sheet, at) > depth(best, at)) {
+                // a large island is several overlapping sheets: the one he stands deepest inside, so the picture
+                // changes hands far from any edge and not at every seam
+                best = sheet;
             }
         }
-        return null;
+        return best;
+    }
+
+    /** Blocks from this spot to the sheet's nearest edge (negative outside). */
+    private double depth(Sheet sheet, Location at) {
+        double w = sheet.cols() * tile * scale;
+        double h = sheet.rows() * tile * scale;
+        double x = at.getX() - sheet.x0();
+        double z = at.getZ() - sheet.z0();
+        return Math.min(Math.min(x, w - x), Math.min(z, h - z));
     }
 
     /**

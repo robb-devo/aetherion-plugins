@@ -9,6 +9,7 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --isle <dir>      <dir> = the output of AetherionMining/tools/isle/pillar.py (dump/, isle.json)
     python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
     python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
+    python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
@@ -23,6 +24,7 @@ Sheets from other sources stay: a run only replaces the sheets it makes (``--isl
 """
 import argparse
 import json
+import math
 import os
 
 import numpy as np
@@ -373,6 +375,128 @@ def fish_sheets(fish_dir):
              'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
 
 
+# The main island's own colours on top of the isles' (it has beaches, snow, fields, brick roofs, the waste).
+SAND = (168, 156, 116)
+SNOW = (196, 198, 206)
+EARTH = (108, 88, 68)
+CROP = (166, 144, 76)
+ROOF_TILE = (146, 80, 62)
+BLOOM = (150, 110, 126)
+TRUNK = (88, 70, 52)
+MAIN_STARTS = ((-464, -208, 64), (-528, -176))    # the sheets' west and north edges: 512 blocks each, overlapping
+
+
+def kind_main(name):
+    """Colour of a column of the main island seen from above, by its highest block."""
+    n = name
+    if n in ('road', 'footpath'):
+        return PAVE if n == 'road' else PATH
+    if n in ('water', 'lily_pad', 'seagrass', 'tall_seagrass', 'kelp', 'kelp_plant'):
+        return WATER
+    if n in ('lava', 'magma_block'):
+        return LAVA
+    if 'cherry' in n or n == 'pink_petals':
+        return BLOOM
+    if 'leaves' in n or n.endswith('mushroom_block'):
+        return TREE
+    if n.endswith(('_log', '_wood')) or n == 'mushroom_stem':
+        return TRUNK
+    if n in ('wheat', 'hay_block', 'carrots', 'potatoes', 'beetroots', 'pumpkin', 'melon', 'farmland'):
+        return CROP
+    if n in ('sand', 'sandstone', 'smooth_sandstone', 'cut_sandstone', 'sandstone_slab', 'sandstone_stairs'):
+        return SAND
+    if n in ('snow_block', 'snow', 'powder_snow', 'calcite', 'diorite', 'white_concrete_powder', 'bone_block'):
+        return SNOW
+    if n in ('coarse_dirt', 'rooted_dirt', 'podzol', 'packed_mud', 'mud', 'dirt', 'soul_soil', 'brown_mushroom'):
+        return EARTH
+    if n in ('gravel', 'dirt_path', 'mud_bricks'):
+        return PATH
+    if 'copper' in n and 'ore' not in n and 'raw' not in n:
+        return ROOF_COPPER
+    if n.startswith(('deepslate_tile', 'deepslate_brick', 'cobbled_deepslate', 'polished_deepslate')):
+        return ROOF_SLATE
+    if n.startswith(('brick', 'granite', 'polished_granite', 'red_nether_brick')) or 'terracotta' in n:
+        return ROOF_TILE
+    if n.endswith(('_stairs', '_slab')) and ('oak' in n or 'spruce' in n or 'birch' in n or 'jungle' in n):
+        return ROOF_WOOD
+    if 'oak' in n or 'spruce' in n or 'birch' in n or 'jungle' in n or 'acacia' in n or 'mangrove' in n \
+            or n in ('bookshelf', 'barrel', 'composter'):
+        return WOOD
+    if n.startswith(('stone_brick', 'cracked_stone_brick', 'mossy_stone_brick', 'chiseled_stone_brick', 'polished_',
+                     'tuff_brick', 'chiseled_tuff', 'smooth_stone', 'cobblestone_', 'andesite_', 'mossy_cobblestone_')):
+        return PAVE
+    if n in ('grass_block', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'moss_block', 'moss_carpet',
+             'azalea', 'flowering_azalea', 'sweet_berry_bush', 'sugar_cane') or n.startswith('potted') \
+            or n in ('dandelion', 'poppy', 'blue_orchid', 'allium', 'azure_bluet', 'oxeye_daisy', 'cornflower',
+                     'lily_of_the_valley', 'sunflower', 'lilac', 'rose_bush', 'peony') or n.endswith('_tulip'):
+        return LAND
+    return ROCK
+
+
+def main_sheets(main_dir):
+    """The main island (Lullvane, AetherionHub/tools/mainisle/isle.py) from above. A sheet holds 512 x 512 blocks
+    at most and the island is 1040 x 864, so it is six sheets, three by two, that overlap by 160 to 256 blocks:
+    wherever a player stands, one sheet holds the whole window round them (36 blocks), as long as MiniMap.sheetAt
+    takes the sheet they stand deepest in and not the first that covers them. Roads come from the generator's own
+    plan (fields.npz), so a road under trees still shows. Proven by the slime of the four Leaps' pads."""
+    dump = Dump(os.path.join(main_dir, 'dump'))
+    isle = json.load(open(os.path.join(main_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), 0)
+    zz, xx = np.nonzero(any_col)
+    names = list(dump.names) + ['road', 'footpath']
+    ids = np.zeros((dump.sz, dump.sx), dtype=np.int64)
+    ids[zz, xx] = b[top[zz, xx], zz, xx]
+    use = np.load(os.path.join(main_dir, 'fields.npz'))['use']
+    # land.py: ROAD 1, STREET 2, PATH 3, RUINROAD 4, BRIDGE 11
+    ids[np.isin(use, (1, 2, 4, 11)) & any_col] = len(names) - 2
+    ids[(use == 3) & any_col] = len(names) - 1
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((dump.sz, dump.sx, 3), dtype=np.float32)
+    rgb[zz, xx] = lut[ids[zz, xx]]
+    alpha = any_col.astype(np.float32)
+    height = (top + dump.y0).astype(np.float32)
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = lut[ids].sum(axis=2) == sum(WATER)
+    f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 70.0) / 600.0, -0.04, 0.2)
+    rgb *= f[..., None]
+    # the town's bells first: from Lullvane no Leap is in view distance, and a sheet only shows once a proof block
+    # was seen in a loaded chunk
+    probes = [{'x': int(math.floor(x)), 'y': int(y), 'z': int(math.floor(z)), 'block': 'minecraft:bell'}
+              for x, y, z in (isle['marks'][n] for n in (
+        'bell_hall', 'bell_wharf', 'bell_summit', 'bell_shrine'))]
+    for name in ('leap_mining', 'leap_farming', 'leap_fishing', 'leap_forage'):
+        x1, y1, z1, x2, y2, z2 = isle['marks'][name]['pad']
+        x, z = (x1 + x2) // 2, (z1 + z2) // 2
+        state = dump.block(x, y1, z).split('[')[0]
+        assert state == 'minecraft:slime_block', (name, state)
+        probes.append({'x': x, 'y': y1, 'z': z, 'block': state})
+    out = []
+    for r, z0 in enumerate(MAIN_STARTS[1]):
+        for c, x0 in enumerate(MAIN_STARTS[0]):
+            lx, lz = x0 - dump.x0, z0 - dump.z0
+            assert lx >= 0 and lz >= 0 and lx + 512 <= dump.sx and lz + 512 <= dump.sz and x0 % BLOCKS == 0 \
+                and z0 % BLOCKS == 0
+            col, on = downscale(rgb[lz:lz + 512, lx:lx + 512], alpha[lz:lz + 512, lx:lx + 512])
+            # the island's rim in ink; a sheet's own cut edge is no rim
+            pad = np.pad(on, 1, mode='edge')
+            edge = on & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+            col = col.copy()
+            col[edge] = col[edge] * 0.45 + np.array(WALL_INK, dtype=np.float32) * 0.55
+            px = to_image(col, on)
+            mask = pin_tiles(px)
+            out.append({'id': 'main_%s%s' % ('ns'[r], 'wme'[c]), 'world': 'world', 'x0': x0, 'z0': z0,
+                        'yMin': -256, 'yMax': 400, 'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE,
+                        'probe': probes, '_px': px, '_mask': mask})
+    return out
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -430,6 +554,7 @@ def main():
     ap.add_argument('--isle')
     ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
+    ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--preview')
     args = ap.parse_args()
     if args.isle:
@@ -438,6 +563,8 @@ def main():
         write(farm_sheets(args.farm), 'farm_', args.preview)
     if args.fish:
         write(fish_sheets(args.fish), 'fish_', args.preview)
+    if args.main:
+        write(main_sheets(args.main), 'main_', args.preview)
 
 
 if __name__ == '__main__':

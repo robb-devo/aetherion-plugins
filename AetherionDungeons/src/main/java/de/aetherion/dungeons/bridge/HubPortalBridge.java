@@ -43,12 +43,12 @@ public final class HubPortalBridge implements Listener {
         this.plugin = plugin;
         this.remote = remote;
         this.host = remote.host();
-        this.hubPortal = Portal.fromConfig(plugin, "hub-portal", -1.0, 67.0, -204.0);
+        this.hubPortal = Portal.fromConfig(plugin, "hub-portal", 56.5, 74.0, -145.5);
         this.returnPortal = Portal.fromConfig(plugin, "return-portal", -1.0, 48.0, -27.0);
         // Land ON mmo-d (dungeon hub) after crossing from capital.
         this.dungeonArrival = Arrival.fromConfig(plugin, "dungeon-hub.arrival", returnPortal.worldName, -1.0, 49.0, -15.0);
         // Land ON mmo-r (capital) after returning from dungeon hub.
-        this.hubArrival = Arrival.fromConfig(plugin, "return-portal.arrival", hubPortal.worldName, -1.0, 67.0, -198.0);
+        this.hubArrival = Arrival.fromConfig(plugin, "return-portal.arrival", hubPortal.worldName, 51.5, 78.0, -145.5);
         this.joinGraceMs = Math.max(1000L, plugin.getConfig().getLong("remote-transfer.join-grace-ms", 4000L));
 
         if (hubPortal.enabled && remote != null && remote.isHubRole()) {

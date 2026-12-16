@@ -59,9 +59,6 @@ public final class AetherionHub extends JavaPlugin {
         bind("spawn", spawnCommand);
         bind("spawns", spawnCommand);
         for (String label : SpawnGotoCommand.COMMAND_TO_SPAWN.keySet()) {
-            if ("ore_ridge".equals(label)) {
-                continue; // alias only
-            }
             bind(label, gotoCommand);
         }
 
@@ -96,7 +93,8 @@ public final class AetherionHub extends JavaPlugin {
         discover.start();
         hubAccess = new de.aetherion.hub.api.HubAccessImpl();
         de.aetherion.core.api.AetherServices.registerHub(hubAccess);
-        // Origin Isle: the main-island showcase layer (districts, glowcaps, bells, skyways, moments, cast).
+        // Origin Isle: the main-island showcase layer (districts, bells, moments, cast). Off since the island was
+        // rebuilt (2026-12-16): it is bound to the old map and comes back with its own rebuild.
         origin = new OriginIsle(this, hub);
         origin.start();
         getLogger().info("AetherionHub enabled. /spawn /hub /spawns, /aetherpaste islands, /propwand props, /origin journal.");

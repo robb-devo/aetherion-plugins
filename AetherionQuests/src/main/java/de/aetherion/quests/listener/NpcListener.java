@@ -1257,7 +1257,7 @@ public class NpcListener implements Listener {
                 "Socketed. It stays in, upgrades too. More boosters drop as you play."));
         if (de.aetherion.quests.util.QuestStoryGate.questCompleted(player, questManager, "pocket_zoo")) {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "booster_tutor.next_vex",
-                    "Next: §cSergeant Vex§f, Borderlands gate, east of here. Mines teleport's yours too."));
+                    "Next: §cSergeant Vex§f, Borderlands gate, southeast of town. Mines teleport's yours too."));
         } else {
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "booster_tutor.next_lark",
                     "Next: §dLark§f at the Fields fence. He hands you Catch Spheres, you bring back a pet."));
@@ -1567,7 +1567,7 @@ public class NpcListener implements Listener {
             npcSay(player, npc,
                     de.aetherion.quests.lang.LangPack.say(player, "fisher.rod_tip", "Peek at your rod sometime — certain tools level up around here."));
             npcSay(player, npc, de.aetherion.quests.lang.LangPack.say(player, "fisher.eldervale_pitch",
-                    "Want bigger fish? §bFishing Isle§f, out west. Arrow's on the pad."));
+                    "Want bigger fish? §bFishing Isle§f, out north-west. Arrow's on the pad."));
             afterSpeech(player, () -> pointFishPad(player));
             return;
         }
@@ -2411,7 +2411,7 @@ public class NpcListener implements Listener {
         de.aetherion.quests.ui.QuestHint.showSpot(player, "fish_pad",
                 de.aetherion.quests.lang.LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · out west"),
+                de.aetherion.quests.lang.LangPack.ui(player, "tip.fish_pad", "→ Fishing Isle pad · north-west"),
                 net.kyori.adventure.text.format.NamedTextColor.AQUA));
     }
 
@@ -2567,7 +2567,7 @@ public class NpcListener implements Listener {
                         net.kyori.adventure.text.format.NamedTextColor.YELLOW,
                         de.aetherion.quests.lang.LangPack.say(player, "fisher.desk.way.echo", "How do I get there?"),
                         de.aetherion.quests.lang.LangPack.sayLines(player, "fisher.desk.way.lines", new String[] {
-                                "West. Far west. The pad throws you over the water.",
+                                "North-west, round the bay. The pad throws you over the water.",
                                 "Follow the arrow. Don't stop to fish puddles."
                         }))
                 .topic(de.aetherion.quests.lang.LangPack.say(player, "fisher.desk.tips.label", "Any tips?"),

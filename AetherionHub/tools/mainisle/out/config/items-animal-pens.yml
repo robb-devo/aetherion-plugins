@@ -1,0 +1,66 @@
+# AetherionItems animal-pens.yml: Clucksworth's eight stock pens. The whole file.
+pens:
+  barn_chickens_n:
+    world: world
+    x: -168.5
+    y: 71.0
+    z: 117.5
+    radius: 2.5
+    animal: CHICKEN
+    count: 4
+  barn_chickens_s:
+    world: world
+    x: -168.5
+    y: 71.0
+    z: 127.5
+    radius: 2.5
+    animal: CHICKEN
+    count: 3
+  barn_sheep_n:
+    world: world
+    x: -162.5
+    y: 71.0
+    z: 117.5
+    radius: 2.5
+    animal: SHEEP
+    count: 3
+  barn_sheep_s:
+    world: world
+    x: -162.5
+    y: 71.0
+    z: 127.5
+    radius: 2.5
+    animal: SHEEP
+    count: 3
+  barn_pigs_n:
+    world: world
+    x: -156.5
+    y: 71.0
+    z: 117.5
+    radius: 2.5
+    animal: PIG
+    count: 2
+  barn_pigs_s:
+    world: world
+    x: -156.5
+    y: 71.0
+    z: 127.5
+    radius: 2.5
+    animal: PIG
+    count: 2
+  barn_cows_n:
+    world: world
+    x: -150.5
+    y: 71.0
+    z: 117.5
+    radius: 2.5
+    animal: COW
+    count: 2
+  barn_cows_s:
+    world: world
+    x: -150.5
+    y: 71.0
+    z: 127.5
+    radius: 2.5
+    animal: COW
+    count: 2

@@ -1542,7 +1542,7 @@ public class DialogManager implements Listener {
         )) {
 
             return new String[] {
-                    "Quartermaster. I need §e20 coal§f from the §eOre Ridge§f, the hill past the little market.",
+                    "Quartermaster. I need §e20 coal§f from the §eShabby Mine§f, down in Southridge.",
                     "The yellow arrow up top shows the way."
             };
 
@@ -1863,7 +1863,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("slag_poet_intro")) {
             return new String[] {
-                    "Hello! I mine on Ore Ridge, and in my free time I write poems about it."
+                    "Hello! I mine in Southridge, and in my free time I write poems about it."
             };
         }
 
@@ -1886,7 +1886,7 @@ public class DialogManager implements Listener {
         if (dialogId.equalsIgnoreCase("stall_tack_intro")) {
             return new String[] {
                     "Nails, rope, twine, buckles. I sell all the little things you forget until you need them.",
-                    "The miners up on Ore Ridge wear out their tools fast. Most of them stop here first.",
+                    "The miners down in Southridge wear out their tools fast. Most of them stop here first.",
                     "Have a look around. If I don't have it, you probably don't need it."
             };
         }
@@ -2132,8 +2132,14 @@ public class DialogManager implements Listener {
                 player.sendMessage("§cColosseum world offline.");
                 return;
             }
-            // Pad coords — same as ColosseumArena in Items.
-            Location pad = new Location(world, -362.5, 66.0, -110.5);
+            // From his stage on the forecourt to the axis, through the Lists' gate, down to the mark in the sand.
+            Location pad = de.aetherion.items.world.ColosseumArena.pad(world);
+            double apron = de.aetherion.items.world.ColosseumArena.APRON_Y;
+            java.util.List<Location> way = java.util.List.of(
+                    new Location(world, pad.getX() - 35.0, apron, pad.getZ()),
+                    new Location(world, pad.getX() - 21.0, apron, pad.getZ()),
+                    new Location(world, pad.getX() - 17.0, pad.getY(), pad.getZ()),
+                    pad);
             LivingNpcService living = de.aetherion.quests.AetherionQuests.getInstance() != null
                     ? de.aetherion.quests.AetherionQuests.getInstance().getLivingNpcService()
                     : null;
@@ -2151,8 +2157,8 @@ public class DialogManager implements Listener {
             // Walk pace + stay at pad through spill + 10s summon before walking home.
             boolean ok = living.scriptWalk(
                     "arena_proctor",
-                    pad,
-                    0.14,
+                    way,
+                    0.16,
                     // Leave mid-countdown — before the boss lands.
                     20L * 5L,
                     () -> {
@@ -2208,7 +2214,7 @@ public class DialogManager implements Listener {
                     "Next time bring bigger problems. Or quieter footsteps."
             };
             case "lumberjack" -> new String[] {
-                    "You know the notch already. Good. The big trees stand in Eastwood and Southwood.",
+                    "You know the notch already. Good. The big trees stand in Eastwood and Whisperwood.",
                     "Better axes need fewer hits. The Recipe Book has them."
             };
             case "farmer" -> farmerCompletedLines(player);

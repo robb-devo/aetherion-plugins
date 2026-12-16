@@ -10,7 +10,6 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -33,18 +32,6 @@ public final class PetSpawnZones {
             "merchant",
             "collector",
             "vex"
-    );
-
-    /** Last-resort hubs if Quests data is missing. */
-    private static final Map<String, double[]> FALLBACK_XYZ = Map.of(
-            "egon", new double[]{534.2355, 32.0, 257.4345},
-            "vex", new double[]{540.5, 32.0, 260.5},
-            "ledger", new double[]{540.5, 32.0, 254.5},
-            "quartermaster", new double[]{505.7, 41.0, 269.5},
-            "hunter", new double[]{498.4, 43.0, 251.1},
-            "collector", new double[]{476.5, 46.0, 276.5},
-            "merchant", new double[]{493.5, 43.0, 266.5},
-            "lark", new double[]{519.5, 39.0, 271.5}
     );
 
     private static final long CACHE_MS = 1_000L;
@@ -141,12 +128,7 @@ public final class PetSpawnZones {
             return saved;
         }
 
-        Location fromFile = locationFromYml(npcsYml, npcId);
-        if (fromFile != null) {
-            return fromFile;
-        }
-
-        return fallbackLocation(npcId);
+        return locationFromYml(npcsYml, npcId);
     }
 
     private static Location livingLocation(Plugin quests, String npcId) {
@@ -215,21 +197,6 @@ public final class PetSpawnZones {
                 config.getDouble(path + ".y"),
                 config.getDouble(path + ".z")
         );
-    }
-
-    private static Location fallbackLocation(String npcId) {
-        double[] xyz = FALLBACK_XYZ.get(npcId.toLowerCase(Locale.ROOT));
-        if (xyz == null) {
-            return null;
-        }
-        World world = Bukkit.getWorld("world");
-        if (world == null && !Bukkit.getWorlds().isEmpty()) {
-            world = Bukkit.getWorlds().get(0);
-        }
-        if (world == null) {
-            return null;
-        }
-        return new Location(world, xyz[0], xyz[1], xyz[2]);
     }
 
     private record CacheSnapshot(List<Location> centers, long atMs, boolean resolved) {

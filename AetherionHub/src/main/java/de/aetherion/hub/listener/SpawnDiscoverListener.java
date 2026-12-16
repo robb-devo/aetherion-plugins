@@ -31,7 +31,7 @@ import java.util.Set;
 public final class SpawnDiscoverListener implements Listener, Runnable {
 
     private static final Set<String> ORGANIC = Set.of(
-            "ore_ridge", "farm", "farm_isle", "capital", "borderlands", "eldervale",
+            "timber_yard", "farm", "farm_isle", "capital", "borderlands", "eldervale",
             // Origin Isle overhaul camps.
             "summit", "whisperwood"
     );
@@ -113,7 +113,7 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
     }
 
     /**
-     * Soft hook into AetherionItems area markers — Capital / Borderlands / Farm / Ore Ridge
+     * Soft hook into AetherionItems area markers — Capital / Borderlands / Farm
      * markers are often larger or offset from the planted hub teleport point.
      */
     private boolean insideAreaMarker(Location here, String spawnId) {
@@ -159,8 +159,8 @@ public final class SpawnDiscoverListener implements Listener, Runnable {
             return plugin.getConfig().getDouble(path, 0);
         }
         // Organic walk-in unlocks (title popup).
-        if ("ore_ridge".equalsIgnoreCase(spawnId)) {
-            return 40.0;
+        if ("timber_yard".equalsIgnoreCase(spawnId)) {
+            return 30.0;
         }
         if ("farm".equalsIgnoreCase(spawnId)) {
             return 28.0;

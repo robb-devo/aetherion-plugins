@@ -4288,7 +4288,7 @@ step with custom models, environmental storytelling, something to grind. Exile i
 compiled and tested offline; **nothing of it was seen in a game client** at the time of writing.
 
 - **Monsters only inside the wall (Items `world/BorderlandsGround`, `MobZoneService`).** The mob zone is a disk, the
-  land is not. `borderlands-ground.bin` (made by `tools/gen_borderlands_ground.py` from the survey of the main world:
+  land is not. `borderlands-ground.bin` (made by `AetherionHub/tools/mainisle/places.py` from the built island; before 2026-12-16 from the survey of the main world:
   a flood of the low ground from Cinder's camp, stopped by wall blocks, hill masses and five seals) says for every
   column whether it is inside (0 outside, 1 wall, 2+ inside with the distance to the edge). Monsters spawn only
   inside, 6 blocks off the wall, never in Vex's yard (28 blocks round him); one that leaves the land or enters the
@@ -5950,3 +5950,49 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
 - **Deploy (on Robb's typed go):** Items on the six MMO backends, BossEngine on hub, mmo-t, mmo-r, mmo-d, mmo-c,
   Tutorial where it is loaded, then restart them; no pack change. Before it, check the live `plugins/BossEngine/config.yml` for `damage.reference-health`
   or `curve.health` lines (they would override the code values).
+
+## The new main island (2026-12-16; built in the cloud, wired in on the PC, round `mainisle`)
+
+Our own main island for mmo-r's `world`, to replace OriginBuilds' bought map in place. It exists as a generator, as a
+stage of region files and as config drafts; no server has loaded it and nobody has seen it in a client.
+
+- **What it is.** Land of 510,463 columns (the area of a 714 square; the old island: 866,103) in x -447..489,
+  z -524..331, 51.2 million blocks, y -103..222. The capital **Lullvane** stands on a terrace above **Anker
+  Harbour** in the north (spawn 19.5 78 -163.5, 136 blocks from the quay instead of 496); from its gates one road
+  goes to each skill's country and on to that skill's Leap on the rim that faces its isle; Mount Skyreach closes
+  the west; the Borderlands lie behind the Long Watch in the south-east, with the Crypt under the Sinkhole and the
+  King's Causeway to the Veil Quay. The design as built: `docs/mainisland/DESIGN.md`; the old island measured:
+  `ANALYSIS.md`; sources and builds: `REFERENCES.md`, `AetherionHub/tools/mainisle/BUILDS.md`.
+- **The generator**: `AetherionHub/tools/mainisle/` (`README.md` there; `isle.py` builds the island in about six
+  minutes, `check.py` holds the rules: 42 checks, all green). Rules it keeps: no minable block as scenery (stone
+  only in the Shabby Mine's ore hall), building timber never touches leaves, every lamp and every piece of
+  furniture is a prop, every NPC id has a stage with the talk UI's room and twelve blocks to the next, no vanilla
+  container, light or work block (one anvil at Temper's elbow, which Quests `MountChain` looks for).
+- **Props**: 181 new models, cmd 8600..8780 (`AetherionItems/tools/main_props.py`); 1,363 props stand on the
+  island (422 lamps, each a prop with a light block), the fullest chunk holds 20.
+- **The stage** (never in this repository: it holds bought tree and ship builds): project files
+  `mainisland/stage/mainisle-stage-3196b14a.tar.gz`, sha256 `3196b14a65906b33cede8fd538840bc2678475efd0fe63dd9c6b551cf7b8e025`. `graft.py` swaps the island in place (dry run by
+  default, backup, rollback). Rehearsed on a made-up world (18 proofs) and on the copy of the world surveyed
+  2026-12-15 (19 proofs, 0 bad): 21,456 chunks that are not ours stay the same bytes, the cut box is right block for
+  block, all eight pad arcs are clear at the server's arc of 30, the rollback restores every file's hash.
+- **Config**: drafts for Hub, Quests, Items, Dungeons and Tutorial in `AetherionHub/tools/mainisle/out/config/`
+  (`places.py`, every spot tested on the built blocks; `places.md` is the table of all coordinates);
+  `deep_patch.py` puts a patch into a live YAML leaf by leaf. The wall map and six minimap sheets are painted.
+- **LIVE since 2026-12-16 16:22 CET** (round `mainisle`, main `b40c3bab`, all seven backends OK by 16:27, no rollback):
+  Core `84f15eaa`, Items `a9f3a2cd`, Quests `73ff5c7c`, Hub `2efcb5d2`, Dungeons `98a01bb8`, AetherMobs `1a277898`,
+  Guilds `6f33d5d3`, Mining `214fd5b5`, Foraging `5e50b5ea`; served pack `70bb5eb1` (was `8425ccbc`; 236 files new, none
+  gone). 2,127 props, eight pads at arc 30, every chunk of the island loaded once for its light. Backup
+  `backups/mainisle`, rollback `staging/mainisle/rollback.sh --all` (world, configs, jars, pack).
+- **Wired in** (2026-12-16 evening): the Borderlands hold only where `BorderlandsGround`'s table has land
+  (`MobZoneService.containsBorderlands`, `AreaService.typeAt`, the light pass), `ColosseumArena`, the altar, the wrecks,
+  the King's Road memories, `BossGrounds`, the dungeon portal (the Deepgate), seats, rounds, nine errands with new texts
+  (EN and `lang/de.yml`), the road arrows, the Proctor's walk round his wall (`scriptWalk` along several points), the
+  minimap (the sheet he stands deepest inside; the bells as first proof blocks, or Lullvane had no map), the camps
+  (`ore_ridge` gone, `timber_yard` new), the merchant's sample chest sets itself from `merchant-chest.yml`.
+- **The Origin layer is off** (`origin.yml` `enabled: false`, `/origin` says so, its line left the Journal's Atlas): its
+  30 classes are bound to the old map. `out/config/hub-origin.draft.yml` is the material for its rebuild.
+- **The live configs** were patched by the round's `cfg.py` (51 steps on 11 plugins' files; also the pens, the birds over
+  the fields, the Patch Courier, WorldGuard's lumberjack region, the world spawn, the waypoints).
+- **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
+  places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
+  client**: the list in `docs/mainisland/OPUS.md`, section 9.

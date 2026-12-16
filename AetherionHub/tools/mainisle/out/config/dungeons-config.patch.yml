@@ -1,0 +1,27 @@
+# AetherionDungeons config.yml on mmo-r: the hub portal moves to the Deepgate under Lullvane's library
+# (a deep patch). Today it is a sphere of 12 at -1 67 -204: on the new island that spot lies under the
+# town's north quarter, so the old numbers must not stay. Rook stands before the gate (stage `rook`); the
+# portal is the foot of the stair behind him, five steps down, where the gate goes dark.
+# On mmo-d the return portal's arrival (return-portal.arrival) is read on mmo-r too: the same spot as here.
+hub-portal:
+  enabled: true
+  world: world
+  x: 56.5
+  y: 74.0
+  z: -145.5
+  radius: 2.5
+  arrival:
+    world: world
+    x: 51.5
+    y: 78.0
+    z: -145.5
+    yaw: 90.0
+    pitch: 0.0
+return-portal:
+  arrival:
+    world: world
+    x: 51.5
+    y: 78.0
+    z: -145.5
+    yaw: 90.0
+    pitch: 0.0

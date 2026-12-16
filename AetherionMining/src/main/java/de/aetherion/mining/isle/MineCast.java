@@ -231,9 +231,9 @@ public final class MineCast implements Listener {
                                         "Jedes neue füllt einen Platz in deinem Fundstück-Kabinett. Eine volle Reihe bringt der ganzen Ader Respekt bei.")),
                         topic("Should I sell?", yellow, "Should I sell mine?", "Soll ich verkaufen?", "Soll ich meine verkaufen?",
                                 List.of("Rough ones, gladly. Keep your Flawless and Perfect: Brann's stones and marks ask for them.",
-                                        "And at Mining twenty the Assayer on Ore Ridge wants one Crystal Find. Keep that one too."),
+                                        "And at Mining twenty the Assayer in Southridge wants one Crystal Find. Keep that one too."),
                                 List.of("Rough-Stücke, gern. Flawless und Perfect behältst du: Branns Steine und Marken wollen die.",
-                                        "Und bei Mining 20 will der Assayer auf dem Ore Ridge einen Kristallfund. Den behältst du auch.")));
+                                        "Und bei Mining 20 will der Assayer in Southridge einen Kristallfund. Den behältst du auch.")));
                 board = "Cabinet…";
                 boardDe = "Kabinett…";
                 bye = "Mind the carats.";

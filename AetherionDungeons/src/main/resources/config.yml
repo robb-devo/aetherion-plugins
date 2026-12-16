@@ -37,14 +37,14 @@ floor1-pool:
   # Chance that the main chain turns east/west for one chamber.
   turn-chance: 0.28
 
-# Capital nether portal on mmo-r → mmo-d
+# The Deepgate under Lullvane's library on mmo-r → mmo-d
 hub-portal:
   enabled: false
   world: world
-  x: -1.0
-  y: 67.0
-  z: -204.0
-  radius: 12.0
+  x: 56.5
+  y: 74.0
+  z: -145.5
+  radius: 2.5
   cooldown-ms: 3000
 
 # Where players land when arriving on mmo-d (dungeon hub)
@@ -68,10 +68,10 @@ return-portal:
   cooldown-ms: 3000
   arrival:
     world: world
-    x: -1.0
-    y: 67.0
-    z: -198.0
-    yaw: 0.0
+    x: 51.5
+    y: 78.0
+    z: -145.5
+    yaw: 90.0
     pitch: 0.0
 
 # Parallel runs (A-12): how many dungeon instances may run on this server at once. Floor 1 builds a

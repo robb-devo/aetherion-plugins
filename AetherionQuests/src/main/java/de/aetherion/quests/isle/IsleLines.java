@@ -14,7 +14,7 @@ public final class IsleLines {
     private static final Map<String, String[]> INTROS = Map.ofEntries(
             Map.entry("harbourmaster_intro", new String[] {
                     "Quill. Tallyman. Every crate off this pier goes in my book. So does anything that flies past.",
-                    "Watch the north rim — when the §bHalcyon§f comes in, the whole harbour stops to look.",
+                    "See the big ship out at anchor? That's the §bHalcyon§f. When she unloads, the whole harbour works.",
                     "New here? Have a look around first. Then come back and I'll find you something useful."
             }),
             Map.entry("crane_hand_intro", new String[] {
@@ -34,13 +34,13 @@ public final class IsleLines {
             }),
             Map.entry("beekeeper_intro", new String[] {
                     "Hettie Comb. I keep the hives at the Old Mead House.",
-                    "My queen took a swarm out this morning. Off to the giant flowers, the show-off.",
+                    "My queen took a swarm out this morning. Off to the tallest tree in sight, the show-off.",
                     "Mind the hives on your way in. They're friendlier than they sound."
             }),
             Map.entry("painter_intro", new String[] {
                     "Fenna. I paint what the island looks like when nobody's looking.",
                     "I lost a sketch — three places, one painting. I can't remember where I sat.",
-                    "A bridge over slow water. A lake of lilies. A shrine under old trees. Sound familiar?"
+                    "A bridge over slow water. A pool under falling water. A shrine under old trees. Sound familiar?"
             }),
             Map.entry("hermit_intro", new String[] {
                     "Hello, traveller. I'm Moss. I used to live in the Capital, now I live under these trees.",
@@ -49,8 +49,8 @@ public final class IsleLines {
             }),
             Map.entry("bookie_intro", new String[] {
                     "Odds Mulligan. Sports. Legs. Wagers on both.",
-                    "The Mountain Gate's up north, past the fountain and the Grand Stair.",
-                    "Touch it and get back here inside three minutes, I pay double. Fail and… you get nothing. Character, maybe."
+                    "The West Gate's just down the lane, toward the mountain.",
+                    "Touch it and get back here inside ninety seconds, I pay double. Fail and… you get nothing. Character, maybe."
             }),
             Map.entry("mushroom_forager_intro", new String[] {
                     "Cap. I forage. Mostly mushrooms, sometimes trouble.",
@@ -59,7 +59,7 @@ public final class IsleLines {
             }),
             Map.entry("lost_tourist_intro", new String[] {
                     "Pim Whistledown! Tourist. Professional. I came for the summit of Skyreach.",
-                    "I have been at this fountain for three days.",
+                    "I have been at this market cross for three days.",
                     "Everyone says 'just go up'. Up is a very big direction."
             })
     );

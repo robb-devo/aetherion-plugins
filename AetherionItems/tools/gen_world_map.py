@@ -1,17 +1,20 @@
 """The wall map of the main world (Robb 2026-12-06: "wir brauchen eine art coole world map. wie hypixel skyblock.
 welche an die wand, neben dem casino soll").
 
-It is drawn from the real world: a top-down table of the highest block of every column (the read-only survey
-`deploy/fourthrun-survey/survey7.py` writes it as map_mmor.bin.gz: a json head with x0, x1, z0, z1 and the palette,
-then a uint16 palette index and an int16 height per column, row by row). This tool turns that table into a painted
-sheet: parchment, the land in a few quiet colours with a little relief, a dark coast line, the places' names (the
-same ten as Hub's MainlandNames, plus the two isles), a compass rose, the title, and a pin where the map hangs.
+It is drawn from the real world: a top-down table of the highest block of every column (a json head with x0, x1,
+z0, z1 and the palette, then a uint16 palette index and an int16 height per column, row by row; written by
+AetherionHub/tools/mainisle/worldtable.py from a world folder, the main island's roads stamped in). This tool
+turns that table into a painted sheet: parchment, the land in a few quiet colours with a little relief, a dark
+coast line, the roads, the places' names (the main island's districts as the place plate names them, the four
+isles and the Veil Quay), a compass rose, the title, and a pin where the map hangs.
 
     python gen_world_map.py <map_mmor.bin.gz> [pin_x pin_z]
 
 writes resourcepack/assets/aetherion/textures/item/world/world_map.png: 1024 x 1024, all of it the sheet (the
-model `world_map` of gen_world_props.py shows it on a square board; Robb 2026-12-06: it hangs on the free 7 x 7
-wall of sea lanterns next to Vince's casino, x 5..11, y 58..64, z 77, facing the plaza). Needs Pillow. Run it again after the world changed; the picture is checked in.
+model `world_map` of gen_world_props.py shows it on a square board). Since the main island was rebuilt
+(2026-12-16) the board hangs in Lullvane on the wall of Ledger's Court (the generator's note `wallmap`, 7 x 7
+blocks), which is where the pin points. Needs Pillow. Run it again after the world changed (the Foraging Isle is
+next); the picture is checked in.
 """
 import array
 import gzip
@@ -45,37 +48,49 @@ CROP = (206, 176, 82)
 EARTH = (150, 112, 78)
 BLOOM = (214, 164, 170)
 
+TIMBER = (112, 96, 72)
+TRACK = (214, 198, 160)
+
 # first match wins
 KINDS = [
+    (('road',), ROAD),
+    (('footpath',), TRACK),
     (('water', 'kelp', 'seagrass', 'lily_pad', 'ice'), SEA),
     (('cherry', 'pink', 'azalea_leaves_flower', 'flowering'), BLOOM),
     (('leaves', 'moss', 'vine', 'fern', 'azalea', 'bush', 'bamboo'), WOOD),
-    # the bought mainland paints its meadows with green wool, concrete and powder
-    (('green_wool', 'green_concrete', 'lime_wool', 'lime_concrete', 'grass_block', 'short_grass', 'tall_grass'), LAND),
+    (('grass_block', 'short_grass', 'tall_grass'), LAND),
     (('wheat', 'hay', 'carrot', 'potato', 'beetroot', 'pumpkin', 'melon', 'yellow', 'honey'), CROP),
-    (('farmland', 'coarse_dirt', 'rooted_dirt', 'dirt_path', 'podzol', 'mud', 'brown', 'packed', 'terracotta', 'granite'), EARTH),
-    (('gravel', 'andesite', 'path', 'light_gray', 'cobble', 'stone_brick', 'polished'), ROAD),
-    (('planks', 'log', 'wood', 'stairs', 'slab', 'trapdoor', 'fence', 'brick', 'blackstone', 'deepslate_tile', 'roof', 'red_',
-      'spruce', 'dark_oak', 'oak', 'acacia', 'mangrove', 'wool', 'carpet', 'banner', 'copper', 'nether'), ROOF),
+    (('farmland', 'coarse_dirt', 'rooted_dirt', 'dirt_path', 'podzol', 'mud', 'brown', 'packed', 'granite'), EARTH),
+    # trunks and dead trees are no roofs
+    (('_log', '_wood', 'mushroom_stem'), TIMBER),
+    (('gravel', 'path', 'light_gray', 'cobble', 'stone_brick', 'polished'), ROAD),
+    (('planks', 'stairs', 'slab', 'trapdoor', 'fence', 'brick', 'blackstone', 'deepslate_tile', 'roof', 'red_',
+      'terracotta', 'spruce', 'dark_oak', 'oak', 'acacia', 'mangrove', 'wool', 'carpet', 'banner', 'copper', 'nether'), ROOF),
     (('snow', 'calcite', 'quartz', 'diorite', 'white', 'bone'), SNOW),
     (('sand',), SAND),
-    (('stone', 'tuff', 'deepslate', 'basalt', 'ore', 'gray'), ROCK),
+    (('stone', 'andesite', 'tuff', 'deepslate', 'basalt', 'ore', 'gray'), ROCK),
     (('grass', 'green', 'lime', 'flower', 'dandelion', 'poppy', 'tulip', 'daisy', 'allium', 'bluet', 'petals', 'clover'), LAND),
 ]
 
 PLACES = [
-    # name, x, z, size, dx, dy (label offset in px)
-    ('Capital', 8, 18, 30, 0, -46),
-    ('Harbour', 255, -400, 22, 40, -30),
-    ('Skyreach Summit', -5, -268, 18, -40, -30),
-    ('Ore Ridge', 105, -325, 16, 70, 34),
-    ('Timber Yard', 352, -327, 16, 34, 26),
-    ('Whisperwood Shrine', -284, -497, 16, 0, -30),
-    ('Farm', -233, 168, 18, 0, 34),
-    ('Shabby Mine', 28, 178, 16, 34, 24),
-    ('Borderlands', 300, 190, 20, 0, 0),
-    ('Mining Isle', 53, 560, 22, 0, -118),
-    ('Farming Isle', -290, 585, 22, 0, -124),
+    # name, x, z, size, dx, dy (label offset in px), a dot on the spot
+    ('Lullvane', 14, -158, 24, 0, 62, False),
+    ('Anker Bay', 36, -390, 15, 0, 0, False),
+    ('Whisperwood', -262, -372, 15, 0, 0, False),
+    ('Mount Skyreach', -262, -104, 15, 0, -34, False),
+    ('Clucksworth', -206, 122, 15, -18, 30, True),
+    ('Southridge', 30, 100, 15, 0, -18, True),
+    ('The Colosseum', 89, 196, 13, -62, 22, True),
+    ('The Borderlands', 244, 120, 16, 0, 0, False),
+    ("King's Causeway", 520, 321, 12, -74, 22, False),
+    ('Eastwood', 262, -230, 15, 0, 0, False),
+    ('Mirror Mere', 236, -100, 12, 52, 14, False),
+    ('Bloomfield', 200, -356, 13, 44, -16, True),
+    ('Mining Isle', 48, 560, 17, 0, 96, False),
+    ('Farming Isle', -304, 600, 17, 0, 104, False),
+    ('Fishing Isle', -392, -880, 17, 0, 100, False),
+    ('Foraging Isle', 790, -250, 17, 0, 150, False),
+    ('Veil Quay', 608, 322, 13, 30, 24, False),
 ]
 
 
@@ -139,7 +154,7 @@ def main():
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
     head, w, h, idx, ys = read(sys.argv[1])
-    pin = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) >= 4 else (8.0, 76.0)
+    pin = (float(sys.argv[2]), float(sys.argv[3])) if len(sys.argv) >= 4 else (23.0, -124.0)
     pal = head['palette']
     colours = [kind(n) for n in pal]
     empty = [n == '' for n in pal]
@@ -226,9 +241,9 @@ def main():
     rose(draw, SHEET_W - 104, SHEET_H - 150, 46)
 
     # 6. the names
-    for name, x, z, size, dx, dy in PLACES:
+    for name, x, z, size, dx, dy, dot in PLACES:
         px, py = at(x, z)
-        if dx or dy:
+        if dot:
             draw.ellipse([px - 3, py - 3, px + 3, py + 3], fill=INK)
         label(draw, name, px + dx, py + dy, size + 6)
 
@@ -241,7 +256,7 @@ def main():
     draw.polygon([(px, py), (px - 8, py - 20), (px + 8, py - 20)], fill=(170, 34, 30), outline=INK)
     draw.ellipse([px - 10, py - 34, px + 10, py - 14], fill=(196, 44, 38), outline=INK, width=2)
     draw.ellipse([px - 3, py - 27, px + 3, py - 21], fill=PARCH)
-    label(draw, 'You are here', px + 58, py - 2, 17, fill=(140, 28, 24))
+    label(draw, 'You are here', px + 60, py - 22, 16, fill=(140, 28, 24))
 
     out = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     out.paste(sheet, (0, 0))

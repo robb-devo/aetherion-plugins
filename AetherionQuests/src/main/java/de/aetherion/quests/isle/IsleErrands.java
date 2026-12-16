@@ -196,42 +196,42 @@ public final class IsleErrands implements Listener {
                 .chip("Need a hand?")
                 .pitch("The Halcyon dropped her manifest in the drink. Three slips survived.",
                         "Each one belongs somewhere on my harbour. Read it where it belongs — you'll know.",
-                        "Lighthouse, forge, bells. Whatever order your feet like.")
+                        "Lighthouse, shipyard, wharf bell. Whatever order your feet like.")
                 .accept("I'll deliver them.", "Good. Mind the ink, it runs.")
                 .decline("Not now.", "The sea's patient. I'm less so.")
                 .active("About those slips…")
-                .visit("moll", 266.5, 63, -461.5, 4.5,
+                .visit("moll", 112.5, 75, -473.5, 4.5,
                         "Slip one: \"Lamp oil, two casks, for O. Moll.\" Moll sniffs it. \"Right oil. Wrong year.\"",
-                        "First slip's for Old Moll. Beacon Pier, by the big ship. She'll be squinting.")
-                .visit("forge", 172.5, 64, -364.5, 7,
-                        "Slip two: \"Horseshoes, twelve.\" Nobody on this island owns a horse. The forge files it under 'hope'.",
-                        "Second slip smells of coal. West quay — follow the anvils.")
-                .visit("wharf", 293.5, 64, -292.5, 7,
+                        "First slip's for Old Moll. The light on Seawatch Head, across the bay. She'll be squinting.")
+                .visit("yard", 112.5, 65, -294.5, 7,
+                        "Slip two: \"Copper nails, twelve dozen.\" The shipyard counts eleven. It files the rest under 'hope'.",
+                        "Second slip smells of tar. East end of the quay — follow the hammering.")
+                .visit("wharf", 46.5, 66, -300.5, 5,
                         "Slip three: \"One bell clapper, slightly used.\" Somebody thinks the Wharf Bell isn't loud enough.",
-                        "Third one's for the bells. South end of the harbour, past the boats.")
-                .done("All three read.", "Lamp oil, horseshoes, a spare clapper. Proper harbour business.",
+                        "Third one's for the bell. Right beside the landing pier.")
+                .done("All three read.", "Lamp oil, copper nails, a spare clapper. Proper harbour business.",
                         "Good feet, {player}. The Halcyon pays in coin. So do I."));
 
         add(new Builder("lantern_round", "lamp_lighter", "The Lantern Round", 140)
                 .chip("Need a hand tonight?")
                 .pitch("Four lamps on the quay won't take from my pole. Stubborn wicks.",
-                        "Light them by hand after dusk — right-click the lantern, say something kind.",
-                        "Market square, the stall pier, the fish market, the west quay. Before morning.")
-                .accept("I'll light them.", "Mind your sleeves. The fish market lamp bites.")
+                        "Light them by hand after dusk — walk right up to the lamp, say something kind.",
+                        "Anker Square, the landing pier, the Fish Hall, the shipyard. Before morning.")
+                .accept("I'll light them.", "Mind your sleeves. The Fish Hall lamp bites.")
                 .decline("Not tonight.", "The dark doesn't mind. I do.")
                 .active("About the lamps…")
-                .touch("market", 219, 65, -415, true,
-                        "The market lamp gutters, then holds. Somewhere behind you, Wick nods.",
-                        "One's by the Market Hall — the little square with four posts.")
-                .touch("pier", 252, 64, -445, true,
-                        "The stall-pier lamp takes. A gull complains about the light.",
-                        "One's out on the stall pier, where the striped awnings flap.")
-                .touch("fish", 277, 64, -369, true,
-                        "The fish market lamp spits once — it does bite — then glows.",
-                        "One's at the fish market. Follow your nose.")
-                .touch("west", 186, 65, -383, true,
-                        "The west quay lamp lights the cobbles. A cat on a barrel looks unimpressed.",
-                        "And the west quay, on the forge road.")
+                .visitNight("square", 36.5, 71, -271.5, 2.6, new double[]{36.5, 71.6, -271.5},
+                        "The square's lamp gutters, then holds. Somewhere behind you, Wick nods.",
+                        "One's up on Anker Square, beside the road to town.")
+                .visitNight("pier", 36.5, 65, -331.5, 2.6, new double[]{36.5, 65.6, -331.5},
+                        "The pier lamp takes. A gull complains about the light.",
+                        "One's out at the end of the landing pier, where the ships come in.")
+                .visitNight("fish", -41.5, 65, -299.5, 2.6, new double[]{-41.5, 65.6, -299.5},
+                        "The Fish Hall lamp spits once — it does bite — then glows.",
+                        "One's at the Fish Hall, west along the quay. Follow your nose.")
+                .visitNight("yard", 114.5, 65, -299.5, 2.6, new double[]{114.5, 65.6, -299.5},
+                        "The shipyard lamp lights the cobbles. A cat on a barrel looks unimpressed.",
+                        "And the shipyard, at the quay's east end.")
                 .done("Lamps are lit.", "Four for four. The quay hasn't been this bright since the festival.",
                         "Oil money. Don't spend it on oil."));
 
@@ -243,92 +243,92 @@ public final class IsleErrands implements Listener {
                 .accept("I'll find them.", "Bless you. I'd go myself, but I'd walk into the sea.")
                 .decline("Not today.", "Then I'll keep squinting. At you, mostly.")
                 .active("About the gull…")
-                .visit("fishmarket", 270.5, 63, -369.5, 6,
+                .visit("fishhall", -37.5, 65, -296.5, 6,
                         "Feathers. Fish heads. A gull's idea of a picnic. No spectacles.",
-                        "Start at the fish market. Gulls never skip lunch.")
-                .visit("rocks", 342.5, 74, -371.5, 5,
-                        "On the lookout rocks: a feather, a button, and a very smug absence of gull.",
-                        "Then the windy rocks above the east beach.")
-                .visit("hill", 160.5, 100, -279.5, 6,
-                        "In a nest of rope and string on the high hill: brass rims. Moll's spectacles. Barely pecked.",
-                        "Last, the highest ground over the harbour. South-west, up the hill.")
+                        "Start at the Fish Hall. Gulls never skip lunch.")
+                .visit("pier", 40.5, 65, -334.5, 5,
+                        "At the windy end of the landing pier: a feather, a button, and a very smug absence of gull.",
+                        "Then the windy end of the landing pier.")
+                .visit("belvedere", 46.5, 78, -254.5, 6,
+                        "In a nest of rope and string on the Gate Belvedere: brass rims. Moll's spectacles. Barely pecked.",
+                        "Last, the highest ground over the harbour. The Gate Belvedere, at the top of the ramp.")
                 .done("Your spectacles.", "Oh! There you are. …The spectacles, I mean. You're fine too.",
                         "Now I can see how short you are. Take this, with my thanks."));
 
         add(new Builder("high_notes", "shanty_busker", "High Notes", 120)
                 .chip("Writing a song?")
                 .pitch("The Harbour Shanty's missing its key. Every good shanty steals one from a bell.",
-                        "Ring the three bells at the south wharf — the low one, the tower, the high one.",
+                        "Ring the three bells on the quay — the big one, the one by the turret, the high one.",
                         "I'll be listening from here. Somehow.")
                 .accept("I'll ring them.", "Ring 'em like you mean it!")
                 .decline("Maybe later.", "The song can wait. Songs are good at that.")
                 .active("About the bells…")
-                .touch("wharf", 284, 65, -296, false,
+                .touch("wharf", 46, 66, -301, false,
                         "Bong. Low and round — that's the bass line.",
-                        "The Wharf Bell hangs by the water at the south end.")
-                .touch("low", 302, 65, -292, false,
+                        "The Wharf Bell stands by the water, beside the landing pier.")
+                .touch("low", 25, 67, -294, false,
                         "A middle note, a little cracked. Perfect for a chorus.",
-                        "The tower bell — bottom of the bell tower.")
-                .touch("high", 302, 70, -292, false,
+                        "The tower bell — at the foot of the harbourmaster's turret.")
+                .touch("high", 25, 83, -293, false,
                         "A bright, high ping. Somewhere on the quay, Tobin is crying.",
-                        "And the high bell, up the tower. Nobody climbs that — try an arrow.")
+                        "And the high bell, up the turret. Nobody climbs that — try an arrow.")
                 .done("I rang them.", "Bass, chorus, ping! ♪ Three bells at the wharf and the tide coming in… ♪ It's finished!",
                         "First royalties. Very first. Don't tell the other buskers."));
 
         add(new Builder("missing_view", "painter", "The Missing View", 240)
                 .chip("Can I help?")
                 .pitch("I painted the perfect view and forgot where I sat. Three sketches, one painting.",
-                        "A bridge over slow water. A lake crowded with lilies. A shrine under old trees.",
+                        "A bridge over slow water. A pool under falling water. A shrine under old trees.",
                         "All west, I think. Whisperwood. Stand where I stood and you'll feel it.")
                 .accept("I'll find them.", "Look for places that look like someone was painting them.")
                 .decline("Not now.", "Of course. The views aren't going anywhere. Hopefully.")
                 .active("About the views…")
-                .visit("bridge", -269.5, 57, -261.5, 9,
-                        "The Crossing Bridge — yes, the first sketch: water so slow it's thinking.",
-                        "The bridge is where the road crosses into the wilds.")
-                .visit("lilies", -419.5, 60, -359.5, 14,
-                        "Lily Lake. So many lilies you could walk on them. Please don't.",
-                        "The lilies are far west — a lake the frogs think they own.")
-                .visit("shrine", -284.5, 69, -499.5, 12,
-                        "The Old Shrine. There's a smudge of green paint on a stone. Fenna sat right here.",
-                        "The shrine is north, deep in Whisperwood, under the oldest trees.")
+                .visit("bridge", -200.5, 113, -220.5, 8,
+                        "The Tarn Bridge — yes, the first sketch: water so slow it's thinking.",
+                        "The bridge is up at the Tarn, where the water leaves the mountain.")
+                .visit("veil", -174.5, 93, -245.5, 9,
+                        "The Veil. The water falls so softly it looks painted. It nearly was.",
+                        "The pool lies below the bridge, in a green dell at the foot of the falls.")
+                .visit("shrine", -301.5, 86, -366.5, 8,
+                        "The Whisper Shrine. There's a smudge of green paint on a stone. Fenna sat right here.",
+                        "The shrine is north-west, deep in Whisperwood, under the oldest trees.")
                 .done("I found your views.", "All three? Then I wasn't dreaming. That's a relief — sometimes I am.",
                         "When the painting's done, you're in it. Small. Very small. Waving."));
 
         add(new Builder("swarm_season", "beekeeper", "Swarm Season", 170)
                 .chip("Lost a swarm?")
                 .pitch("My queen took a swarm out at dawn. Bees follow her like gossip follows Fry.",
-                        "She always visits the giant golden flowers first — you can't climb up there, but you can spot the swarm.",
-                        "Then she checks the old hive yards, north and south of the house. Find her trail.")
+                        "She always stops in the tallest crown first — you can't climb up there, but you can spot the swarm.",
+                        "Then she checks the hive yard, and then she goes for a drink. Find her trail.")
                 .accept("I'll track her.", "Hear buzzing, walk toward it. Hear angry buzzing, walk faster.")
                 .decline("Not now.", "She'll come home. Queens always do. Eventually.")
                 .active("About the swarm…")
-                .look("flowers", 378.0, 89.0, -104.0, 95.0, new double[]{378.0, 122.0, -104.0},
-                        "There — a gold-and-black haze around the giant flower heads. The swarm, showing off.",
-                        "The giant golden flowers stand south-east of the house. Look up at them.")
-                .visit("north", 290.5, 61, -86.5, 6,
-                        "The north hive yard hums. A few stragglers say she passed through.",
-                        "The north hive yard — up the road from the house.")
-                .visit("south", 327.5, 61, 14.5, 6,
-                        "The south hives buzz with gossip. The queen was here — and she's heading home.",
-                        "The south hive yard, past the house toward the wastes.")
+                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{286.5, 113.5, -167.5},
+                        "There — a gold-and-black haze around the tallest crown. The swarm, showing off.",
+                        "The tallest tree stands north-east of the house. Look up at its crown from here.")
+                .visit("yard", 234.5, 72, -163.5, 6,
+                        "The hive yard hums. A few stragglers say she passed through.",
+                        "The hive yard — north-west of the house, on the path.")
+                .visit("mere", 246.0, 71, -118.5, 5,
+                        "Bees drink in a neat little row along the jetty. The queen was here — and she's heading home.",
+                        "Bees drink too. The jetty on Mirror Mere, just south of the house.")
                 .done("She's coming home.", "I can hear her! That's the 'I'm home, don't make a fuss' buzz.",
                         "Take this. And a jar, when the mead's ready. Ask in a month. Ask nicely."));
 
         add(new Builder("summit_souvenir", "lost_tourist", "A Souvenir from the Summit", 200)
                 .chip("Still lost?")
                 .pitch("I'll be honest. I'm not going up there. My legs have filed a complaint.",
-                        "But could you? Stand on the very top of Skyreach — then the golden willows near it.",
+                        "But could you? Stand on the very top of Skyreach. There's an old cairn on its shoulder, too.",
                         "Then come tell me what it was like. Lie a little if it was boring.")
-                .accept("I'll go up.", "The brochure says 'the Mountain Gate, then the wind'. I still think that's poetry.")
-                .decline("Not today.", "That's fine. I'll photograph the fountain. Again.")
+                .accept("I'll go up.", "The brochure says 'the path, then the bell'. I still think that's poetry.")
+                .decline("Not today.", "That's fine. I'll sketch the market cross. Again.")
                 .active("About the summit…")
-                .visit("summit", -5.5, 200, -268.5, 6,
-                        "The top of Skyreach. The whole island below you, small as a map.",
-                        "The summit — through the Mountain Gate, then let the updraft carry you.")
-                .visit("willows", -81.5, 193, -258.5, 12,
-                        "The Golden Willows. The leaves sound like coins. Pim would love this.",
-                        "The golden willows grow on the high shoulder west of the summit.")
+                .visit("summit", -268.5, 205, -109.5, 6,
+                        "The High Bell, the top of Skyreach. The whole island below you, small as a map.",
+                        "The summit — out of the West Gate, then the path that winds once round the crag.")
+                .visit("cairn", -216.5, 148, -86.5, 7,
+                        "The shoulder cairn. Somebody left a button on the top stone. Pim would love this.",
+                        "The cairn stands on the mountain's shoulder, just off the summit path.")
                 .done("I made it up.", "You did? What's it like? No — don't tell me. Yes — tell me. It's windy, isn't it.",
                         "For you. I was saving it for a postcard, but you're better than a postcard."));
 
@@ -340,10 +340,10 @@ public final class IsleErrands implements Listener {
                 .accept("I'll sit with you.", "Good. Get comfortable. We start now.")
                 .decline("Not right now.", "That's alright. The forest isn't going anywhere.")
                 .active("About listening…")
-                .linger("sit", -409.5, 58, -238.5, 3.5, 40, false,
+                .linger("sit", -289.5, 70, -310.5, 3.5, 40, false,
                         "You stop fidgeting. Leaves rustle, a woodpecker knocks, and far away you can hear the sea.",
                         "Just stay near me and stand still for a while. Breathe slowly.")
-                .linger("night", -409.5, 58, -238.5, 3.5, 20, true,
+                .linger("night", -289.5, 70, -310.5, 3.5, 20, true,
                         "At night the wood creaks like an old ship. Owls call to each other, and Moss smiles in the dark.",
                         "Come back after dark, same spot, and stand still again.")
                 .done("I listened.", "You heard it, didn't you? Most people only ever hear themselves.",
@@ -353,36 +353,36 @@ public final class IsleErrands implements Listener {
                 .chip("Glowing mushrooms?")
                 .pitch("After dark, three of the giant caps around here glow. Pale blue at the gills.",
                         "Stand under all three before morning. Don't touch, don't lick, don't name them.",
-                        "One by my patch, one over the north path, one down south past the camp.")
+                        "One just east of my patch, two behind it on the south side.")
                 .accept("I'll find them.", "Bring a torch. Not for light — for courage.")
                 .decline("Not tonight.", "Fair. Mushrooms are patient. That's their whole thing.")
                 .active("About the caps…")
-                .visitNight("west_cap", 347.5, 68, -366.5, 6, new double[]{347.5, 81.5, -366.5},
+                .visitNight("east_cap", 323.5, 80, -201.5, 6, new double[]{323.5, 88.5, -201.5},
                         "The first cap glows like a lamp in fog. You feel slightly smarter. You aren't.",
-                        "The first one's just west of my patch — the tall red one.")
-                .visitNight("north_cap", 361.5, 69, -378.5, 6, new double[]{361.5, 82.5, -378.5},
+                        "The first one's just east of my patch, down the slope.")
+                .visitNight("tall_cap", 319.5, 84, -177.5, 6, new double[]{319.5, 95.5, -177.5},
                         "The second one hums. Mushrooms don't hum. This one does.",
-                        "The second leans over the path to the north-east.")
-                .visitNight("south_cap", 396.5, 62, -279.5, 7, new double[]{396.5, 74.5, -279.5},
+                        "The second is the tall one, south-east of here.")
+                .visitNight("south_cap", 294.5, 84, -176.5, 6, new double[]{294.5, 91.5, -176.5},
                         "The third throws blue light across the grass. Fireflies arrive to argue with it.",
-                        "The third is down south, past the lumber camp — a giant among giants.")
+                        "The third stands south-west, behind my patch.")
                 .done("I saw all three.", "All three! You've got the eyes for it. Or the luck. Same thing out here.",
                         "And some advice: the blue ones are safe. The other blue ones aren't."));
 
         add(new Builder("long_shot", "bookie", "Odds Mulligan's Long Shot", 250)
-                .limit(180)
+                .limit(90)
                 .chip("What's the wager?")
-                .pitch("Three minutes. You run to the Mountain Gate, slap the stone, and run back to me.",
-                        "Skyways allowed. Pads allowed. Teleports — I'll know.",
+                .pitch("Ninety seconds. You run to the West Gate, slap the stone, and run back to me.",
+                        "Horses allowed. Teleports — I'll know.",
                         "Win, I pay double. Lose, I tell everyone. Clock starts when you say yes.")
                 .accept("You're on.", "Clock's running! Why are you still here?!")
                 .decline("No bet.", "Smart. Boring, but smart.")
                 .active("Still running!")
-                .visit("gate", 0.5, 67, -202.5, 6,
-                        "You slap the Mountain Gate. Now back to Odds — run!",
-                        "The Mountain Gate — north, past Fountain Square and up the Grand Stair.")
+                .visit("gate", -70.5, 78, -138.5, 6,
+                        "You slap the West Gate. Now back to Odds — run!",
+                        "The West Gate — down the lane and west, toward the mountain.")
                 .fail("Time! I've seen faster snails. Come back when you've stretched.")
-                .done("Back! Pay up.", "Under three! I'd check your boots for springs if I weren't paying.",
+                .done("Back! Pay up.", "Under ninety! I'd check your boots for springs if I weren't paying.",
                         "Double, as promised. Don't tell Vince."));
     }
 

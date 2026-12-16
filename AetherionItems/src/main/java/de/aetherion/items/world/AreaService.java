@@ -395,8 +395,9 @@ public final class AreaService {
         AreaZone best = null;
         double bestDist = Double.MAX_VALUE;
         for (AreaZone zone : zones.values()) {
-            if (!zone.contains(location)) {
-                continue;
+            if (!zone.contains(location)
+                    || zone.getType() == AreaType.BORDERLANDS && BorderlandsGround.outside(location)) {
+                continue; // the Borderlands end at their wall, not at the rim of their disk
             }
             double dist = zone.distanceSquared(location);
             if (dist < bestDist) {
