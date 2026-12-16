@@ -128,6 +128,22 @@ public final class Alerts {
                         "A disk is missing from the array (" + r.path("map").asText() + "). Contact Hetzner support.", null, 0);
             }
         }
+        // SSD health: the root-owned check (ae-health.sh, cron) writes one tab-separated line per problem
+        // (level, key, title, detail) to <dataDir>/health-alert.txt; the file is gone while everything is fine.
+        try {
+            java.nio.file.Path hf = java.nio.file.Path.of(h.cfg.dataDir, "health-alert.txt");
+            if (java.nio.file.Files.isRegularFile(hf)
+                    && now - java.nio.file.Files.getLastModifiedTime(hf).toMillis() < 3 * 3600_000L) {
+                for (String line : java.nio.file.Files.readAllLines(hf)) {
+                    String[] f = line.split("\\t", 4);
+                    if (f.length < 3 || f[1].isBlank()) continue;
+                    String lv = "critical".equals(f[0]) ? "critical" : "warning";
+                    cond(seen, "health:" + f[1], lv, f[2], f.length > 3 ? f[3] : "", null, 0);
+                }
+            }
+        } catch (Exception ignored) {
+            // health file is optional
+        }
         // resolve what is gone
         for (var it = active.entrySet().iterator(); it.hasNext(); ) {
             var e = it.next();
