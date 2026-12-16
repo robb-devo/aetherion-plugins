@@ -13,6 +13,10 @@ python3 isle.py <out>                                      # the whole island (a
 python3 isle.py <out> --window -112 -288 143 -33 --bare    # only the capital, no woods (about 25 s)
 python3 isle.py <out> --window -96 -432 175 -225 --bare    # the harbour below it
 python3 isle.py <out> --window -160 -528 175 -321 --only shore   # Gullrest and the Seawatch Light
+python3 isle.py <out> --window -32 32 143 287 --only mine,leaps --bare          # Southridge
+python3 isle.py <out> --window -320 32 -113 287 --only farm,leaps,bridges --bare   # Clucksworth
+python3 isle.py <out> --window 144 -304 335 -161 --only timber,leaps,bridges --bare   # the timber yard
+python3 isle.py <out> --window -256 -272 -145 -177 --only bridges --bare        # the Tarn, its falls and bridge
 python3 demo.py <out>                                      # the building kit's test street
 ```
 
@@ -39,6 +43,8 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `mine.py` | Southridge: mine yard, cutting and adit, tunnel, ore hall, shaft and headframe, miners' row |
 | `leaps.py` | the four Leaps: stone piers over the rim with the pads, the guides' shelters |
 | `farm.py` | Clucksworth: barn, stable, stock pens, farmhouse, cottages, Lark's, water mill, windmill, fields |
+| `timber.py` | the timber yard in the Eastwood: sawmill, office, lodge, log decks, sawpit, the Cut, the Forager's hollow |
+| `bridges.py` | the six bridges of `plan.BRIDGES`: humped stone arches for roads, timber bridges for paths |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
 
@@ -64,11 +70,23 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   prop 8484), Clucksworth Green, eight fields of real crops between ditches and hedges, an orchard. Stages: farmer,
   lark, pet_scout, chicken_keeper; farm_isle_guide stands at Farmer's Leap.
 - The four Leaps (`leap_<isle>` marks: pad box, landing, target). Miner's Leap has the Surveyor's hut.
+- Step 3, the timber yard (y 70, north of the timber road at the Eastbrook): the sawmill (wheel house with a walled
+  race, note `waterwheel`; the open saw hall with the log slip), the Timber Clerk's office (timber_clerk), the
+  Lumberjack's lodge, a hand-built log cabin (lumberjack), five log decks, the sawpit, the gate; south of the road
+  the drying yard with the seasoning shed (y 71). Up the road the Cut (stumps, felled trunks; mark `the_cut`) and
+  the Forager's hollow with its great mushrooms (mushroom_forager; mark `foragers_hollow`).
+- The bridges (`plan.BRIDGES`, mark `bridges`): Bellwater Bridge, Sawyer's Bridge and Millrace Bridge in stone,
+  Eastbrook Footbridge, Tarn Bridge and Miller's Bridge in timber. Each road crosses on a straight east-west
+  stretch (four points in a line in `plan.ROADS`); `land.lay_roads` lifts the deck over the water and ramps up to
+  it; `bridges.check(g)` lists road cells over water that no bridge of the plan carries (must be empty).
+- The paths at the Tarn: the valley path now climbs east of the falls to the tarn's east shore; the whisper path
+  crosses the outflow on the Tarn Bridge above the falls and meets it. The bloom path ends at the Eastbrook
+  Footbridge; the way through Bloomfield (`bloomfield_way`) starts at the bridge's far end.
 
 ## Next (in this order)
 
 1. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
-2. Borderlands with the Crypt, Colosseum, timber and fishing spokes, mountain, wild places.
+2. Borderlands with the Crypt, Colosseum, fishing spoke leftovers, mountain, wild places.
 3. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks).
 4. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
 
@@ -78,6 +96,9 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - In the main world any log cluster touching leaves is a fellable tree: building timber never touches leaves.
 - Furniture, lamps, stalls, signs are props, never blocks. The kit leaves marks (`w.lamps`, `w.notes`) for them.
 - NPC spots are notes with key `stage` (name, facing); spawn is `plan.SPAWN`, facing Miss Ledger before the hall.
+- A new road goes into `plan.ROADS` and into the `order` list in `land.lay_roads`. A plate's blend width is set in
+  `land.shape` (wide for Clucksworth and the timber yard, or the hill beside it turns to bare rock).
+- A wheel on a wall is a note `waterwheel` with `face` (the wall's outward side); the axle runs along it.
 - Decisions D1-D4 and D6 were taken as recommended (no answer from Robb): old names kept, Borderlands rebuilt.
 - Ordinary houses have floors and light but no furnished rooms yet.
 - `flora.guard(w)` remembers all timber set so far; trees planted afterwards keep two blocks away from it. Call it

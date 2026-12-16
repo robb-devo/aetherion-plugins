@@ -10,6 +10,7 @@ import os
 import sys
 
 import numpy as np
+from scipy import ndimage
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLKIT = os.environ.get("ISLE_TOOLKIT") or os.path.normpath(
@@ -263,7 +264,7 @@ def shape():
     for (name, px, pz, pr, py, ps) in P.PLATES:
         if name in ("harbour", "capital"):
             continue
-        w = (1 - smooth(np.hypot(XI - px, ZI - pz), pr, pr + (36 if name == "clucksworth" else 18))) * ps
+        w = (1 - smooth(np.hypot(XI - px, ZI - pz), pr, pr + {"clucksworth": 36, "timber": 34}.get(name, 18))) * ps
         H = H * (1 - w) + py * w
     # the leaps: a level head of rock at each pad, a little above the land behind
     for name, (px, pz) in P.PADS.items():
@@ -371,23 +372,31 @@ def lay_roads(g):
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
     order = ["windmill_path", "mill_lane", "headframe_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
-             "south_ring", "bloom_path", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
+             "south_ring", "bloom_path", "bloomfield_way", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:
         kind, width, raw = P.ROADS[name]
         pts = P.catmull(raw, 1.0)
         ys = np.array([H[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
-        wet = np.array([g.water[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
-        ys = np.where(wet > -900, wet + 2.6, ys)                        # a bridge's deck clears the water
+        wide = ndimage.maximum_filter(g.water, size=2 * int(np.ceil(width / 2.0)) + 1)   # water under any lane
+        wet = np.array([wide[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
+        lift = 3.6 if kind in ("main", "street") else 2.6               # a stone bridge is humped
+        ys = np.where(wet > -900, wet + lift, ys)                       # a bridge's deck clears the water
         k = 9 if kind != "path" else 5
         pad = np.concatenate([np.full(k, ys[0]), ys, np.full(k, ys[-1])])
         ys = np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
-        ys = np.where(wet > -900, np.maximum(ys, wet + 2.5), ys)
+        ys = np.where(wet > -900, np.maximum(ys, wet + lift - 0.1), ys)
         grade = 0.5 if kind in ("main", "street") else 1.0
         for i in range(1, len(ys)):                                     # limit the slope, both ways
             ys[i] = min(max(ys[i], ys[i - 1] - grade), ys[i - 1] + grade)
         for i in range(len(ys) - 2, -1, -1):
             ys[i] = min(max(ys[i], ys[i + 1] - grade), ys[i + 1] + grade)
+        need = np.where(wet > -900, wet + lift - 0.1, -1e9)             # the deck keeps its height over the water;
+        ys = np.maximum(ys, need)                                       # the road climbs to it on ramps
+        for i in range(1, len(ys)):
+            ys[i] = max(ys[i], ys[i - 1] - grade)
+        for i in range(len(ys) - 2, -1, -1):
+            ys[i] = max(ys[i], ys[i + 1] - grade)
         for end in PINNED.get(name, ()):                                # a gate's sill is where the road must arrive:
             ys[0 if end == "start" else -1] = P.TOWN_Y                  # the road rises to it on a ramp
         if name in PINNED:

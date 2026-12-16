@@ -375,7 +375,7 @@ def watermill(w, g):
     b.door(at=3)
     b.dormer(at=W - 4)
     b.build()
-    kit.note(c, "waterwheel", W // 2, 2, -2, axis="z")
+    kit.note(c, "waterwheel", W // 2, 2, -2, face="north", size=5)
     kit.note(c, "millstone", W - 2, 1, D, face="south")
     kit.note(c, "sacks", W - 4, 1, D)
     kit.note(c, "sign", 3, 4, D - 1, face="south", text="mill")
