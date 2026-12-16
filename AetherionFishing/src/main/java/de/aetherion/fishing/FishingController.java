@@ -77,7 +77,7 @@ public final class FishingController implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() != GameMode.SURVIVAL) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         FishHook hook = event.getHook();
@@ -109,7 +109,7 @@ public final class FishingController implements Listener {
             return;
         }
         Player player = event.getPlayer();
-        if (player.getGameMode() != GameMode.SURVIVAL) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         CastSession session = sessions.get(player.getUniqueId());
