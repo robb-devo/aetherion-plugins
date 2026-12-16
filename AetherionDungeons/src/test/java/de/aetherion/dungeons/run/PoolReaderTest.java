@@ -101,6 +101,60 @@ class PoolReaderTest {
     }
 
     @Test
+    void floorTwoReadsWhole() {
+        FloorPool pool = Pools.real("floor2", true);
+        assertEquals(2, pool.floor);
+        assertEquals("Frostbound", pool.name);
+        assertEquals(9, pool.gap);
+        assertEquals("minecraft:packed_ice", pool.seal);
+        assertEquals(960, pool.parSeconds);
+        assertEquals(4, pool.spine.size());
+        assertEquals(List.of(RoomClass.LARGE, RoomClass.HUGE), pool.spine.get(3));
+        assertEquals(2, pool.branches);
+        assertTrue(pool.rooms.size() >= 22, "the pool has its rooms: " + pool.rooms.size());
+        assertEquals(List.of(), pool.problems());
+        for (RoomClass cls : new RoomClass[] {RoomClass.LOBBY, RoomClass.SMALL, RoomClass.MEDIUM, RoomClass.LARGE,
+                RoomClass.HUGE, RoomClass.WARDEN, RoomClass.BOSS, RoomClass.EXIT, RoomClass.CORRIDOR}) {
+            assertFalse(pool.of(cls).isEmpty(), "rooms of class " + cls);
+        }
+        for (RoomDef room : pool.rooms.values()) {
+            Template template = room.template();
+            assertEquals(room.size, template.sizeX, room.id);
+            assertEquals(room.height, template.sizeY, room.id);
+            if (room.cls.combat() || room.cls == RoomClass.WARDEN) {
+                assertFalse(room.pads.isEmpty(), room.id + " has pads");
+                assertNotNull(room.loot, room.id + " has a loot cell");
+            }
+            for (PropRow prop : room.props()) {
+                assertTrue(prop.cmd() >= 9220 && prop.cmd() <= 9299, room.id + " prop " + prop.cmd());
+                assertTrue(prop.x() >= 0 && prop.x() <= room.size && prop.z() >= 0 && prop.z() <= room.size, room.id);
+            }
+        }
+        RoomDef arena = pool.of(RoomClass.BOSS).get(0);
+        assertEquals(71, arena.size);
+        for (String name : new String[] {"boss", "boss_from", "gate", "gate_box", "tomb_box", "seam", "icicle",
+                "anchor"}) {
+            assertTrue(arena.has(name), "the arena has the mark " + name);
+        }
+        assertTrue(arena.mark("tomb_box").box());
+        assertEquals(6, arena.marks("seam").size());
+        for (Mark seam : arena.marks("seam")) {
+            assertTrue(seam.box(), "a seam is a box of the lake's ice");
+        }
+        RoomDef exit = pool.of(RoomClass.EXIT).get(0);
+        assertTrue(exit.mark("exit").box());
+        assertTrue(exit.marks("reliquary").size() >= 5);
+        assertNotNull(pool.of(RoomClass.LOBBY).get(0).mark("spawn"));
+        assertNotNull(pool.of(RoomClass.WARDEN).get(0).mark("warden"));
+        int shrines = 0;
+        for (RoomDef room : pool.rooms.values()) {
+            shrines += room.marks("shrine").size();
+        }
+        assertTrue(shrines >= 1);
+        assertTrue(pool.props() > 800);
+    }
+
+    @Test
     void theHubReadsWithItsMarksAndGates() {
         FloorPool hub = Pools.real("hub", true);
         assertEquals(0, hub.floor);
@@ -121,6 +175,7 @@ class PoolReaderTest {
     @Test
     void aFloorWithoutAPoolSaysSo() {
         assertTrue(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor1")));
+        assertTrue(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor2")));
         assertFalse(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor9")));
     }
 }

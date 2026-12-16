@@ -37,6 +37,10 @@ MARGIN = 2
 FLOORS = {
     1: {"gap": 9, "spine": [("SMALL", "MEDIUM"), ("MEDIUM", "LARGE"), ("MEDIUM", "LARGE")], "branches": 2,
         "branch": ("SMALL",), "seal": "deepslate_bricks", "door": "dgn_door", "gate": "dgn_portcullis"},
+    # Frostbound: four rooms on the spine, the last of them large or huge; unused doors frozen shut (a wall of
+    # packed ice behind the shut door's prop)
+    2: {"gap": 9, "spine": [("SMALL", "MEDIUM"), ("MEDIUM", "LARGE"), ("MEDIUM", "LARGE"), ("LARGE", "HUGE")],
+        "branches": 2, "branch": ("SMALL",), "seal": "packed_ice", "door": "dgn2_door", "gate": "dgn2_gate"},
 }
 
 

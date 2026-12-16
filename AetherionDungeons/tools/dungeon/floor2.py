@@ -107,10 +107,7 @@ PLAN = (
      "Untouched: nobody was left to pay. Frost on every coin, the door frozen ajar, quiet after the chamber above."),
 )
 
-# What run.FLOORS[2] should hold (run.py is not this file's): a run of eight rooms on the spine with two branches.
-# Unused doors are frozen shut: a wall of packed ice behind the shut door's prop.
-FLOOR = {"gap": 9, "spine": [("SMALL", "MEDIUM"), ("MEDIUM", "LARGE"), ("MEDIUM", "LARGE"), ("LARGE", "HUGE")],
-         "branches": 2, "branch": ("SMALL",), "seal": "packed_ice", "door": "dgn2_door", "gate": "dgn2_gate"}
+# The run's shape (spine, branches, the seal of unused doors) is run.FLOORS[2].
 
 
 def room(fn):

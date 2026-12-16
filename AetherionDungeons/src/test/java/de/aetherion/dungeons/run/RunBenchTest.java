@@ -22,7 +22,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * The headless bench: a party that has no world walks every run the planner makes of the real Floor 1 pool, room
+ * The headless bench: a party that has no world walks every run the planner makes of the real pools, room
  * by room in a random order, and the rules of the run must hold at every step.
  */
 class RunBenchTest {
@@ -31,7 +31,16 @@ class RunBenchTest {
 
     @Test
     void everyRunOfFloorOneCanBePlayedToItsEnd() {
-        FloorPool pool = Pools.real("floor1", false);
+        playThousand("floor1");
+    }
+
+    @Test
+    void everyRunOfFloorTwoCanBePlayedToItsEnd() {
+        playThousand("floor2");
+    }
+
+    private void playThousand(String folder) {
+        FloorPool pool = Pools.real(folder, false);
         RunPlanner planner = new RunPlanner(pool);
         RunMap.Glyphs glyphs = RunMap.Glyphs.of(Tune.defaults(getClass().getClassLoader()).section("map"));
         for (long seed = 1; seed <= SEEDS; seed++) {

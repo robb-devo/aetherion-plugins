@@ -27,7 +27,7 @@ import java.util.Set;
 
 /**
  * The planner's rules (run.py {@code plan}, CONTRACTS.md): 1,000 seeds on a synthetic pool in each floor's shape
- * and 1,000 on the real Floor 1 pool.
+ * and 1,000 on each real pool (Floors 1 and 2).
  */
 class RunPlannerTest {
 
@@ -57,7 +57,17 @@ class RunPlannerTest {
 
     @Test
     void aThousandRunsOfTheRealFloorOne() {
-        FloorPool pool = Pools.real("floor1", false);
+        thousandRealRuns("floor1", 7 + 2);
+    }
+
+    @Test
+    void aThousandRunsOfTheRealFloorTwo() {
+        thousandRealRuns("floor2", 8 + 2);
+    }
+
+    /** {@code rooms}: lobby, the spine, Warden, arena, exit and the branches. */
+    private static void thousandRealRuns(String folder, int roomsPerRun) {
+        FloorPool pool = Pools.real(folder, false);
         RunPlanner planner = new RunPlanner(pool);
         Set<String> rooms = new HashSet<>();
         Set<String> corridors = new HashSet<>();
@@ -65,7 +75,7 @@ class RunPlannerTest {
         for (long seed = 1; seed <= SEEDS; seed++) {
             RunPlan plan = planner.plan(seed);
             check(pool, plan);
-            assertEquals(7 + 2, plan.rooms.size(), "lobby, three spine rooms, Warden, arena, exit and two branches");
+            assertEquals(roomsPerRun, plan.rooms.size(), "lobby, the spine, Warden, arena, exit and the branches");
             for (PlacedRoom room : plan.rooms) {
                 rooms.add(room.room.id);
                 classes.add(room.room.cls);
@@ -89,7 +99,8 @@ class RunPlannerTest {
 
     @Test
     void aSeedGivesTheSameRun() {
-        for (FloorPool pool : List.of(Pools.real("floor1", false), Pools.synthetic(2), Pools.synthetic(3))) {
+        for (FloorPool pool : List.of(Pools.real("floor1", false), Pools.real("floor2", false),
+                Pools.synthetic(3))) {
             RunPlanner planner = new RunPlanner(pool);
             Set<String> distinct = new HashSet<>();
             for (long seed = 0; seed < 40; seed++) {
