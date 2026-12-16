@@ -21,6 +21,11 @@ ISLE_BOXES = {
     "forage": (500, -520, 1070, 20),
     "veil_quay": (557, 300, 660, 345),
 }
+# What the swap replaces (export.py, graft.py): the old island's whole box (the survey: its blocks lie in
+# x -526..511, z -616..364, with the small black platform off its east side) and our frame, as whole chunks,
+# from the world's floor to its top. Inside it only the columns of ISLE_BOXES stay as they are.
+CUT = (-528, -624, 575, 367)                    # x1, z1, x2, z2: chunks -33..35 by -39..22
+WORLD_MIN_SECTION, WORLD_MAX_SECTION = -16, 19  # the main world's height since the deep-world data pack (y -256..319)
 # Where each pad must land (the isles' landing spots, unchanged)
 PAD_TARGETS = {
     "mining": (53.5, 91.0, 482.5),

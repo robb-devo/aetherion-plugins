@@ -80,6 +80,8 @@ if __name__ == "__main__":
             json.dump({"props": w.props, "report": w.prop_report}, fh)
     import numpy as np
     import flora
+    # biome: one id for every four by four columns of the world box (export.py writes it into the sections)
     np.savez_compressed(os.path.join(out, "fields.npz"), H=g.H, h2=g.h2, use=g.use, water=g.water, land=g.land,
-                        capital_sd=g.capital_sd, trees=flora.tree_wood(w))
+                        capital_sd=g.capital_sd, trees=flora.tree_wood(w), biome=w.biome,
+                        biome_names=np.array(w.biome_names))
     print("dumped", w.blocks.shape, "palette", len(w.palette), "props", len(w.props))

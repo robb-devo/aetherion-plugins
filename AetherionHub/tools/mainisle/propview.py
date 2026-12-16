@@ -133,6 +133,16 @@ def overlay(dump, img, depth, cam, target, fov, decor_path=None, reach=240.0):
         C_all.append(c * shade)
         R_all.append(np.full(len(p), step / 16.0 * s, np.float32))
         drawn += 1
+    for r in doc.get("ropes", []):                                       # mooring lines: the curve WorldDecor lays
+        a3, b3 = np.array(r["from"], float), np.array(r["to"], float)
+        if np.linalg.norm((a3 + b3) / 2.0 - eye) > reach:
+            continue
+        t = np.linspace(0.0, 1.0, int(np.linalg.norm(b3 - a3) * 24) + 2)[:, None]
+        pts = a3 + (b3 - a3) * t
+        pts[:, 1] -= r.get("sag", 0.3) * 4.0 * t[:, 0] * (1.0 - t[:, 0])
+        P_all.append(pts)
+        C_all.append(np.tile(np.array([[132.0, 108.0, 74.0]]), (len(pts), 1)))
+        R_all.append(np.full(len(pts), 0.085 * r.get("thick", 1.0), np.float32))
     if not P_all:
         return 0
     Pw = np.concatenate(P_all) - eye

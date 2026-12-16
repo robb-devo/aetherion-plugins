@@ -1463,6 +1463,81 @@ def weed(w, log=print):
     log("props: %d cells of grass and flowers cut where a thing stands" % cut)
 
 
+MOOR_REACH = 9.5                                                    # a line is never longer than this
+HULL_BAND = (2, 8)                                                  # the rail: this far above the water
+
+
+def moor(w, log=print):
+    """The ships at the quay are made fast: a line from each bollard and mooring post within reach to the nearest
+    rail of the hull, hanging through a little. Lines are "ropes" in decor.json (WorldDecor lays them in lengths)."""
+    ships = [s["box"] for s in w.marks.get("ships", []) if s["box"][5] >= P.QUAY_Z - 12]
+    if not ships:
+        return 0
+    eye = decor.WORLD["bollard"]["rope_eye"]
+    holds = [(e["x"], e["y"] + eye[1] / 16.0, e["z"] - (eye[2] - 8.0) / 16.0) for e in w.props
+             if e.get("src") == "bollard" and abs(e.get("scale", 1.0) - 1.0) < 0.01]
+    holds += [(x + 0.5, y + 0.82, z + 0.5) for (x, y, z) in getattr(w, "mooring_posts", [])]
+    open_ = ("air", "water", "light", "barrier")
+
+    def rails(box):
+        x1, _, z1, x2, _, z2 = box
+        lo, hi = P.SEA + HULL_BAND[0], P.SEA + HULL_BAND[1]
+        tops = {}
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                if not w.inside(x, hi + 2, z) or w.name(x, hi + 1, z) not in open_ or w.name(x, hi + 2, z) not in open_:
+                    continue                                            # a mast or a castle stands here
+                for y in range(hi, lo - 1, -1):
+                    if w.name(x, y, z) not in open_:
+                        tops[(x, z)] = y
+                        break
+        edge = []
+        for (x, z), y in tops.items():
+            if any((x + dx, z + dz) not in tops for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                edge.append((x, y, z))
+        return edge
+
+    def free(a, b, sag):
+        n = int(math.dist(a, b) * 3) + 1
+        for k in range(2, n - 1):
+            t = k / float(n)
+            q = (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4.0 * t * (1.0 - t), a[2] + (b[2] - a[2]) * t)
+            c = (int(math.floor(q[0])), int(math.floor(q[1])), int(math.floor(q[2])))
+            if c == tuple(int(math.floor(v)) for v in a):                # the bollard's own cell
+                continue
+            if w.inside(*c) and w.name(*c) not in ("air", "light"):
+                return False
+        return True
+
+    made = 0
+    for box in ships:
+        edge = rails(box)
+        used, held = [], []
+        for h in sorted(holds, key=lambda h: min(math.dist(h, (x + 0.5, y + 1.0, z + 0.5)) for x, y, z in edge)):
+            if len(held) >= 3 or any(math.dist(h, o) < 12.0 for o in held):
+                continue                                                # a few lines well apart, not a fence of them
+            best = None
+            for x, y, z in edge:
+                end = (x + 0.5, y + 1.02, z + 0.5)
+                d = math.dist(h, end)
+                if d < 2.2 or d > MOOR_REACH or any(math.dist(end, u) < 5.0 for u in used):
+                    continue
+                if best is None or d < best[0]:
+                    best = (d, end)
+            if best is None:
+                continue
+            d, end = best
+            sag = round(0.10 + 0.07 * d, 2)
+            if not free(h, end, sag):
+                continue
+            decor.rope(w, h, end, sag=sag)
+            used.append(end)
+            held.append(h)
+            made += 1
+    log("moorings: %d lines from the bollards and posts to %d ships" % (made, len(ships)))
+    return made
+
+
 def dress(w, g, log=print):
     """Lamps first (their light cells are taken), then every note."""
     rules = Rules(w, g)
@@ -1472,6 +1547,7 @@ def dress(w, g, log=print):
         if w.inside(n["x"], n["y"], n["z"]):
             p.settle(n)
     weed(w, log)
+    moor(w, log)
     n_props = len(w.props)
     chunks = {}
     for e in w.props:

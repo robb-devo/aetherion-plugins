@@ -400,6 +400,9 @@ def pier(w, box, deck_y, rail=True, posts=4):
                     w.set(x, y, z, "dark_oak_log[axis=y]")
                 if x in (x1, x2) and (z - z1) % (posts * 2) == 0:
                     w.set(x, deck_y + 1, z, "dark_oak_log[axis=y]")     # a mooring post
+                    if not hasattr(w, "mooring_posts"):
+                        w.mooring_posts = []
+                    w.mooring_posts.append((x, deck_y + 1, z))
             for x in range(x1 + 1, x2):
                 if w.name(x, deck_y - 1, z) in ("air", "water"):
                     w.set(x, deck_y - 1, z, "spruce_log[axis=x]")
