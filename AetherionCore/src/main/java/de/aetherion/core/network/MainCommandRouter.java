@@ -48,7 +48,7 @@ public final class MainCommandRouter implements Listener {
 
     private static final List<String> DEFAULT_MAIN = List.of(
             "spawn", "hub", "spawns", "hubs", "spawnmenu",
-            "harbour", "harbor", "hafen", "oreridge", "ore_ridge", "mines", "capital", "forage", "forageisle", "farm",
+            "harbour", "harbor", "hafen", "timberyard", "mines", "capital", "forage", "forageisle", "farm",
             "farmisle", "borderlands", "colosseum", "eldervale", "mining", "miningisle", "fishing", "fishingisle",
             "summit", "skyreach", "whisperwood", "wilds", "origin", "originisle", "originjournal");
     private static final List<String> DEFAULT_DUNGEON = List.of("dhub", "dungeonhub", "dh");

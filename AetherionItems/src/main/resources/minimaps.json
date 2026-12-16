@@ -271,6 +271,30 @@
    "rows": 32,
    "probe": [
     {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
+    {
      "x": 40,
      "y": 80,
      "z": 274,
@@ -308,6 +332,30 @@
    "cols": 32,
    "rows": 32,
    "probe": [
+    {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
     {
      "x": 40,
      "y": 80,
@@ -347,6 +395,30 @@
    "rows": 32,
    "probe": [
     {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
+    {
      "x": 40,
      "y": 80,
      "z": 274,
@@ -384,6 +456,30 @@
    "cols": 32,
    "rows": 32,
    "probe": [
+    {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
     {
      "x": 40,
      "y": 80,
@@ -423,6 +519,30 @@
    "rows": 32,
    "probe": [
     {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
+    {
      "x": 40,
      "y": 80,
      "z": 274,
@@ -460,6 +580,30 @@
    "cols": 32,
    "rows": 32,
    "probe": [
+    {
+     "x": 8,
+     "y": 113,
+     "z": -148,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": 46,
+     "y": 66,
+     "z": -301,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -269,
+     "y": 209,
+     "z": -110,
+     "block": "minecraft:bell"
+    },
+    {
+     "x": -306,
+     "y": 89,
+     "z": -370,
+     "block": "minecraft:bell"
+    },
     {
      "x": 40,
      "y": 80,

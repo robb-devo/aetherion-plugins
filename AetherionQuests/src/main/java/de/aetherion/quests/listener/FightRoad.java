@@ -117,7 +117,7 @@ final class FightRoad {
     }
 
     private static View vex(Player player, QuestManager quests, String waste) {
-        String goal = LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, east of Temper's forge");
+        String goal = LangPack.say(player, "strand.goal.vex", "Sergeant Vex at the Borderlands gate, southeast of Lullvane");
         Quest lesson = quests.getQuest("lesson_steel");
         QuestState state = lesson == null ? null : quests.getQuestState(player, lesson);
         if (state == QuestState.READY) {
@@ -135,7 +135,7 @@ final class FightRoad {
         }
         return view(Stage.K1, "vex", LangPack.ui(player, "strand.label.vex", "Talk to Sergeant Vex · Borderlands gate"),
                 LangPack.ui(player, "strand.status.k1",
-                        "Next: Sergeant Vex at the Borderlands gate, east of Temper's forge. Everything this road needs lies behind his gate."),
+                        "Next: Sergeant Vex at the Borderlands gate, southeast of Lullvane. Everything this road needs lies behind his gate."),
                 goal, waste);
     }
 
@@ -308,7 +308,7 @@ final class FightRoad {
             if (!open) {
                 return view(Stage.K7, "arena_proctor", LangPack.ui(player, "strand.label.k7_proctor", "Bring your Crypt Spirit to the Proctor · Colosseum"),
                         LangPack.ui(player, "strand.status.k7_proctor",
-                                "Next: the Proctor at the Colosseum, west of the Capital. He opens the ring for your Crypt Spirit. The Pathwarden is hard alone and easier with three."),
+                                "Next: the Proctor at the Colosseum, south of Southridge. He opens the ring for your Crypt Spirit. The Pathwarden is hard alone and easier with three."),
                         goal, ring);
             }
             return view(Stage.K7, "arena_proctor", LangPack.ui(player, "strand.label.k7_ring", "Call the Pathwarden · the mark in the ring"),
@@ -413,7 +413,7 @@ final class FightRoad {
             line = LangPack.say(player, "strand.warden_boss_waits", "Your boss stands at the altar and heals. Go and end it.");
         } else if (inv.spirit) {
             line = LangPack.say(player, "strand.warden_has_vial",
-                    "You carry {boss}. The altar is south of here, under the beam: hold the vial, right-click the grey powder.")
+                    "You carry {boss}. The altar is a few steps east of here, under the beam: hold the vial, right-click the grey powder.")
                     .replace("{boss}", bossName(inv.spiritBoss));
         } else {
             line = LangPack.say(player, "strand.warden_essence",

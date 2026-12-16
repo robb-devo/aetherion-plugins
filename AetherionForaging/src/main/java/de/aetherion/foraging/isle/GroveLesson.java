@@ -278,8 +278,8 @@ public final class GroveLesson {
                         "So geht Holzsammeln hier, {player}: schlagen, Kerbe, Baum fällt. Triff die leuchtende Stelle, und der Wald zahlt die Serie."),
                 t(player, "Pell at the Landing buys wood by order — that's the daily money. The pad you landed on takes you home.",
                         "Pell am Anleger kauft Holz auf Bestellung — das ist das tägliche Geld. Das Sprungpad, auf dem du gelandet bist, bringt dich heim."),
-                t(player, "The Canopy Clerk here at the Landing takes one Compressed oak, birch and spruce log from Foraging 5. At Foraging 20 the Timber Clerk at the Lumber Camp wants an Elderbark Heartwood, and only the oaks on this isle drop it.",
-                        "Der Canopy Clerk hier an der Landung nimmt ab Foraging 5 je einen Komprimierten Eichen-, Birken- und Fichtenstamm. Bei Foraging 20 will der Timber Clerk am Lumber Camp ein Elderbark Heartwood, und das fällt nur von den Eichen hier auf der Insel."));
+                t(player, "The Canopy Clerk here at the Landing takes one Compressed oak, birch and spruce log from Foraging 5. At Foraging 20 the Timber Clerk at the Timber Yard wants an Elderbark Heartwood, and only the oaks on this isle drop it.",
+                        "Der Canopy Clerk hier an der Landung nimmt ab Foraging 5 je einen Komprimierten Eichen-, Birken- und Fichtenstamm. Bei Foraging 20 will der Timber Clerk am Timber Yard ein Elderbark Heartwood, und das fällt nur von den Eichen hier auf der Insel."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Pell's orders", "Pells Aufträge"), NamedTextColor.GOLD,
                 () -> pointPell(player), t(player, "Where's Pell?", "Wo ist Pell?")));

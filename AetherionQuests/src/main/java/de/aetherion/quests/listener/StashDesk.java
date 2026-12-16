@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 
 /**
- * The Quartermaster behind the small market keeps the Stash (Robb 2026-12-15: the backpacks go, a Stash in the
+ * The Quartermaster at the storehouse keeps the Stash (Robb 2026-12-15: the backpacks go, a Stash in the
  * Journal under Storage takes their place, and the player is led to it on mmo-r). The red thread sends everyone to
  * him right after the first horse, before Miss Ledger's stamp ({@link Strands}); the first talk hands the Stash over (the Journal's STASH
  * flag), every later talk opens it. His old harbour lines are gone for whoever has it.

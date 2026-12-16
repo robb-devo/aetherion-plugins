@@ -71,7 +71,6 @@ final class JournalDe {
             {"Mining Isle: journal, compass and crew tour.", "Mining-Insel: Buch, Kompass und Führung."},
             {"The Lullveins: what to do down there in three steps, your finds and your drill.",
                     "Die Lullveins: was du dort unten tust, in drei Schritten, deine Fundstücke und dein Bohrer."},
-            {"Origin Journal: districts, glowcaps, bells, skyways.", "Atlas der Hauptinsel: Bezirke, Glowcaps, Glocken, Skyways."},
             {"Make or manage a party.", "Eine Party gründen oder verwalten."},
             {"Friends list, visits and guild invites.", "Freundesliste, Besuche und Gildeneinladungen."},
             {"Your island's menu: quarries, friends, land and biome.", "Das Menü deiner Insel: Steinbrüche, Freunde, Land und Biom."},

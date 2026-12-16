@@ -8,9 +8,9 @@ import java.util.List;
 
 /**
  * Names for Origin's mainland on the place plate top right (2026-12-04 zone check: mmo-r had one Area Tool disk, the
- * Colosseum, so everything else read "Wilderness"). Circles round where each place's NPCs and its spawn stand, read
- * from mmo-r's npcs.yml and the hub spawns that evening. They only fill the gaps: owner names (the isles) and every
- * Area Tool disk come first, so redrawing a place in-game with the Area Tool overrides it. Only in the world the
+ * Colosseum, so everything else read "Wilderness"). Circles of the rebuilt island's districts
+ * ({@code tools/mainisle/out/config/hub-mainland-names.json}). They only fill the gaps: Items' {@code places.yml}
+ * names the whole island, owner names (the isles) and every Area Tool disk come first. Only in the world the
  * island pads run in, and only while the island pads are on (the mainland server).
  */
 public final class MainlandNames {
@@ -29,16 +29,21 @@ public final class MainlandNames {
 
     /** Most specific first only where they overlap: the nearest centre, relative to its radius, wins. */
     private static final List<Place> PLACES = List.of(
-            new Place("Skyreach Summit", -5.5, -268.5, 40, 150),
-            new Place("Capital", 8, 18, 112, ANY),
-            new Place("Shabby Mine", 28, 178, 40, ANY),
-            new Place("Borderlands", 172, 92, 80, ANY),
-            new Place("Farm", -233, 168, 62, ANY),
-            new Place("Harbour", 255, -400, 100, ANY),
-            new Place("Timber Yard", 352, -327, 38, ANY),
-            new Place("Ore Ridge", 105, -325, 60, ANY),
-            new Place("Ore Ridge", -5, -466, 60, ANY),
-            new Place("Whisperwood Shrine", -284.5, -497.5, 45, ANY));
+            new Place("The High Bell", -268.5, -109.5, 26, 180),
+            new Place("Lullvane", 14, -158, 90, ANY),
+            new Place("Anker Harbour", 40, -282, 90, ANY),
+            new Place("Gullrest", -98, -372, 45, ANY),
+            new Place("Whisperwood", -246, -352, 90, ANY),
+            new Place("Mount Skyreach", -262, -104, 130, ANY),
+            new Place("Clucksworth", -206, 122, 80, ANY),
+            new Place("Southridge", 30, 110, 70, ANY),
+            new Place("The Colosseum", 89, 196, 40, ANY),
+            new Place("The Borderlands", 240, 130, 130, ANY),
+            new Place("King's Reach", 420, 290, 45, ANY),
+            new Place("Eastwood", 240, -200, 90, ANY),
+            new Place("Mirror Mere", 236, -100, 40, ANY),
+            new Place("Bloomfield", 196, -340, 60, ANY),
+            new Place("Seawatch Head", 104, -470, 30, ANY));
 
     /**
      * The island pads' own spots (Robb's second full run: the plate read "Wilderness" on the pad to the Mining

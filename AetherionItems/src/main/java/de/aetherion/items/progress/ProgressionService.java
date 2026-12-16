@@ -161,7 +161,7 @@ public final class ProgressionService {
                     "§7The Craftsman at Anker Harbour opens crafting and the Recipe Book.",
                     "§7Der Craftsman in Anker Harbour öffnet Werkbank und Rezeptbuch.");
             case ANVIL -> de.aetherion.core.exile.Say.t(player,
-                    "§7Temper's forge, between the Capital and the Mines, opens the Anvil.",
+                    "§7Temper's forge, in the south of Lullvane, opens the Anvil.",
                     "§7Tempers Schmiede zwischen Hauptstadt und Minen öffnet den Amboss.");
             case SPAWN_UNLOCKER -> de.aetherion.core.exile.Say.t(player,
                     "§7Get your first spawn unlocker. The map then has opinions.",
@@ -173,8 +173,8 @@ public final class ProgressionService {
                     "§7Lark at the Farm hands you Catch Spheres and opens Pets.",
                     "§7Lark auf der Farm gibt dir Fangkugeln und öffnet Pets.");
             case STASH -> de.aetherion.core.exile.Say.t(player,
-                    "§7The Quartermaster behind the small market in the Capital hands you your Stash.",
-                    "§7Der Quartermaster hinter dem kleinen Markt der Hauptstadt gibt dir deinen Vorrat.");
+                    "§7The Quartermaster at the storehouse in Lullvane hands you your Stash.",
+                    "§7Der Quartermaster am Lagerhaus in Lullvane gibt dir deinen Vorrat.");
         });
     }
 

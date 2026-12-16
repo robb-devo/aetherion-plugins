@@ -37,7 +37,7 @@ public final class BossGrounds {
 
     private static final List<Ground> FIXED = List.of(
             // the Borderlands powder altar on mmo-r: its paved round (radius 11.5) and a wide margin for the fight
-            new Ground("world", 237.5, 60.0, 231.5, 30.0, 30.0),
+            new Ground("world", 228.5, 67.0, 98.5, 30.0, 30.0),
             // the Exile's four circles (ExileRifts.District: centre, radius, floor) with the fight's margin
             new Ground("aetherion_exile", 96.5, 99.0, -111.5, 46.0, 30.0),
             new Ground("aetherion_exile", -23.0, 143.0, 69.0, 32.0, 30.0),

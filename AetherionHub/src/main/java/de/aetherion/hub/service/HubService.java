@@ -23,9 +23,9 @@ public final class HubService {
     /** Only these teleports exist on the Origin map. Everything else is purged. */
     public static final java.util.Set<String> ORIGIN_SPAWN_IDS = java.util.Set.of(
             "harbour",
-            "ore_ridge",
             "mines",
             "capital",
+            "timber_yard",
             "forage_isle",
             "farm",
             "farm_isle",
@@ -73,9 +73,8 @@ public final class HubService {
     public void ensureDefaultSpawns() {
         boolean changed = false;
         changed |= ensureSpawn("harbour", "Harbour", "Anker Harbour — the market and the docks.", "OAK_BOAT", 10);
-        changed |= ensureSpawn("ore_ridge", "Ore Ridge", "Coal hill near the harbour. Quartermaster's first errand.", "IRON_ORE", 11);
-        changed |= ensureSpawn("mines", "Mines", "Shabby Mine mouth. Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12);
-        changed |= ensureSpawn("capital", "Capital", "City hub — Skills, Ledger, and the road onward.", "BELL", 13);
+        changed |= ensureSpawn("mines", "Southridge", "The mine yard under the headframe. The Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12);
+        changed |= ensureSpawn("capital", "Lullvane", "The capital: Miss Ledger, the market and the road onward.", "BELL", 13);
         changed |= ensureSpawn("forage_isle", "Foraging Isle", "Wooded chop loops. Find the lumberjack.", "OAK_LEAVES", 14);
         changed |= ensureSpawn("farm", "Farm", "Fields and Clucksworth. Walk in to unlock.", "HAY_BLOCK", 15);
         changed |= ensureSpawn("farm_isle", "Farming Isle", "Eldervale fields and the Harvest Hall. Elsie meets you at the pad.", "WHEAT", 16);
@@ -83,8 +82,9 @@ public final class HubService {
         changed |= ensureSpawn("colosseum", "Colosseum", "Proctor's ring — Crypt vials, T2 bosses. Unlocks with the Proctor.", "SANDSTONE", 19);
         changed |= ensureSpawn("eldervale", "Mining Isle", "Quarries, shafts and Brann's forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20);
         changed |= ensureSpawn("fishing_eldervale", "Fishing Isle", "Lake isle - The Line, shoals, and the Angler's Log.", "FISHING_ROD", 22);
-        changed |= ensureSpawn("summit", "Skyreach Summit", "Above the clouds on Mount Skyreach. Ride the updraft behind the Mountain Gate. Walk in to unlock.", "SPYGLASS", 23);
-        changed |= ensureSpawn("whisperwood", "Whisperwood Shrine", "The old shrine in the north-west wilds. Walk in to unlock.", "MOSSY_COBBLESTONE", 24);
+        changed |= ensureSpawn("summit", "The High Bell", "The top of Mount Skyreach. The summit path winds once round the crag. Walk in to unlock.", "SPYGLASS", 23);
+        changed |= ensureSpawn("whisperwood", "Whisper Shrine", "Seven stones and a bell under the oldest trees. Walk in to unlock.", "MOSSY_COBBLESTONE", 24);
+        changed |= ensureSpawn("timber_yard", "Timber Yard", "The sawmill in the Eastwood. Walk in to unlock.", "OAK_LOG", 25);
 
         if (plugin.getConfig().getConfigurationSection("spawns.harbour") != null
                 && !plugin.getConfig().getBoolean("spawns.harbour.unlocked-by-default", false)) {
@@ -92,7 +92,7 @@ public final class HubService {
             changed = true;
         }
         // Organic walk-in unlocks (title popup via SpawnDiscoverListener).
-        changed |= ensureDiscoverRadius("ore_ridge", 40);
+        changed |= ensureDiscoverRadius("timber_yard", 30);
         changed |= ensureDiscoverRadius("capital", 48);
         changed |= ensureDiscoverRadius("farm", 28);
         changed |= ensureDiscoverRadius("borderlands", 36);
@@ -112,9 +112,8 @@ public final class HubService {
     public void repairSpawnLayout() {
         boolean changed = retireSpawns();
         changed |= applyLayout("harbour", "Harbour", "Anker Harbour — the market and the docks.", "OAK_BOAT", 10, true);
-        changed |= applyLayout("ore_ridge", "Ore Ridge", "Coal hill near the harbour. Quartermaster's first errand. Walk in to unlock.", "IRON_ORE", 11, false);
-        changed |= applyLayout("mines", "Mines", "Shabby Mine mouth. Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12, false);
-        changed |= applyLayout("capital", "Capital", "City hub — Skills, Ledger, and the road onward. Walk in to unlock.", "BELL", 13, false);
+        changed |= applyLayout("mines", "Southridge", "The mine yard under the headframe. The Shaft Foreman runs the first shift.", "IRON_PICKAXE", 12, false);
+        changed |= applyLayout("capital", "Lullvane", "The capital: Miss Ledger, the market and the road onward. Walk in to unlock.", "BELL", 13, false);
         changed |= applyLayout("forage_isle", "Foraging Isle", "Wooded chop loops. Find the lumberjack.", "OAK_LEAVES", 14, false);
         changed |= applyLayout("farm", "Farm", "Fields and Clucksworth. Walk in to unlock.", "HAY_BLOCK", 15, false);
         changed |= applyLayout("farm_isle", "Farming Isle", "Eldervale fields and the Harvest Hall. Elsie meets you at the pad.", "WHEAT", 16, false);
@@ -122,9 +121,10 @@ public final class HubService {
         changed |= applyLayout("colosseum", "Colosseum", "Proctor's ring — Crypt vials, T2 bosses. Unlocks with the Proctor.", "SANDSTONE", 19, false);
         changed |= applyLayout("eldervale", "Mining Isle", "Quarries, shafts and Brann's forge. Past the slime jump pad. Walk in to unlock.", "DEEPSLATE_DIAMOND_ORE", 20, false);
         changed |= applyLayout("fishing_eldervale", "Fishing Isle", "Lake isle - The Line, shoals, and the Angler's Log.", "FISHING_ROD", 22, false);
-        changed |= applyLayout("summit", "Skyreach Summit", "Above the clouds on Mount Skyreach. Ride the updraft behind the Mountain Gate. Walk in to unlock.", "SPYGLASS", 23, false);
-        changed |= applyLayout("whisperwood", "Whisperwood Shrine", "The old shrine in the north-west wilds. Walk in to unlock.", "MOSSY_COBBLESTONE", 24, false);
-        changed |= ensureDiscoverRadius("ore_ridge", 40);
+        changed |= applyLayout("summit", "The High Bell", "The top of Mount Skyreach. The summit path winds once round the crag. Walk in to unlock.", "SPYGLASS", 23, false);
+        changed |= applyLayout("whisperwood", "Whisper Shrine", "Seven stones and a bell under the oldest trees. Walk in to unlock.", "MOSSY_COBBLESTONE", 24, false);
+        changed |= applyLayout("timber_yard", "Timber Yard", "The sawmill in the Eastwood. Walk in to unlock.", "OAK_LOG", 25, false);
+        changed |= ensureDiscoverRadius("timber_yard", 30);
         changed |= ensureDiscoverRadius("capital", 48);
         changed |= ensureDiscoverRadius("farm", 28);
         changed |= ensureDiscoverRadius("borderlands", 36);
@@ -149,7 +149,7 @@ public final class HubService {
 
     /** Keep discover-radius on HubSpawn so /hubadmin set does not wipe it via saveSpawns. */
     private void stampDiscoverRadii() {
-        stampDiscover("ore_ridge", 40);
+        stampDiscover("timber_yard", 30);
         stampDiscover("capital", 48);
         stampDiscover("farm", 28);
         stampDiscover("borderlands", 36);

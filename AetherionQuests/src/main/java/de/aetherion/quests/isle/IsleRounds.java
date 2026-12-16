@@ -11,8 +11,8 @@ import java.util.Set;
 
 /**
  * Walking rounds for the Origin island cast: absolute waypoints, walked out and back (ping-pong)
- * by {@code LivingNpcLife}. Every leg was checked on the live map — standable the whole way,
- * at most one block up or down per step, no water, outside the pier cage, clear of other NPCs.
+ * by {@code LivingNpcLife}. Every leg was measured on the rebuilt island's blocks ({@code AetherionHub/tools/mainisle},
+ * {@code out/config/quests-rounds.json}): standable the whole way, a body's width clear, off props and other NPCs.
  * <p>
  * The first point is the NPC's seat. A round is only used while the NPC still stands within
  * 3 blocks of it — move an NPC with an anchor and it simply goes back to standing work.
@@ -28,29 +28,24 @@ public final class IsleRounds {
     }
 
     private static final Map<String, double[][]> ROUTES = Map.ofEntries(
-            Map.entry("lamp_lighter", new double[][] {{262.5, 63, -386.5}, {276.5, 63, -372.5}, {262.5, 63, -385.5}, {250.5, 64, -383.5}}),
-            Map.entry("stall_crumb", new double[][] {{238.5, 64, -399.5}, {231.5, 64, -399.5}, {238.5, 64, -398.5}, {245.5, 64, -398.5}}),
-            Map.entry("stall_tack", new double[][] {{202.5, 64, -462.5}, {196.5, 64, -461.5}, {208.5, 64, -462.5}}),
-            Map.entry("stall_brine", new double[][] {{252.5, 63, -450.5}, {256.5, 63, -452.5}, {250.5, 63, -450.5}, {248.5, 63, -450.5}}),
-            Map.entry("fry_gossip", new double[][] {{206.5, 64, -359.5}, {212.5, 64, -355.5}, {200.5, 64, -353.5}}),
-            Map.entry("bait_theory", new double[][] {{260.5, 63, -426.5}, {256.5, 63, -431.5}}),
-            Map.entry("painter", new double[][] {{64.5, 58, -48.5}, {60.5, 58, -39.5}}),
-            Map.entry("mushroom_forager", new double[][] {{353.5, 67, -354.5}, {354.5, 68, -361.5}, {349.5, 68, -364.5}, {358.5, 69, -371.5}}),
-            Map.entry("gate_warden", new double[][] {{168.5, 58, 87.5}, {158.5, 58, 84.5}}),
-            Map.entry("tollkeeper", new double[][] {{-261.5, 56, -258.5}, {-265.5, 58, -261.5}}),
-            Map.entry("timber_clerk", new double[][] {{338.5, 65, -317.5}, {330.5, 65, -311.5}}),
-            Map.entry("street_sweeper", new double[][] {{210.5, 64, -404.5}, {204.5, 64, -403.5}, {204.5, 64, -413.5}, {212.5, 64, -412.5}}),
-            Map.entry("lighthouse_keeper", new double[][] {{266.5, 63, -461.5}, {257.5, 63, -461.5}, {256.5, 63, -454.5}}),
-            Map.entry("rivet", new double[][] {{287.5, 62, -394.5}, {288.5, 62, -395.5}, {288.5, 62, -398.5}, {286.5, 62, -402.5}}),
-            Map.entry("dockhand", new double[][] {{278.5, 63, -427.5}, {272.5, 63, -423.5}, {272.5, 63, -416.5}}),
-            Map.entry("lost_tourist", new double[][] {{9.5, 58, -67.5}, {-3.5, 58, -63.5}, {-12.5, 58, -71.5}, {-11.5, 58, -81.5}}),
-            Map.entry("dust", new double[][] {{-29.5, 58, -19.5}, {-30.5, 58, -21.5}, {-28.5, 58, -29.5}, {-29.5, 58, -23.5}, {-36.5, 58, -23.5}}),
-            Map.entry("bookie", new double[][] {{6.5, 58, 79.5}, {6.5, 58, 76.5}, {10.5, 58, 76.5}, {4.5, 58, 73.5}}),
-            Map.entry("chicken_keeper", new double[][] {{-261.5, 61, 170.5}, {-265.5, 61, 176.5}, {-269.5, 60, 170.5}}),
-            Map.entry("town_crier", new double[][] {{187.5, 64, -432.5}, {178.5, 64, -435.5}, {178.5, 64, -447.5}, {190.5, 64, -449.5}, {194.5, 65, -444.5}}),
-            Map.entry("dock_scaler", new double[][] {{266.5, 63, -365.5}, {272.5, 64, -361.5}, {260.5, 65, -365.5}}),
-            Map.entry("shanty_busker", new double[][] {{236.5, 64, -366.5}, {232.5, 64, -371.5}, {232.5, 64, -374.5}}),
-            Map.entry("beekeeper", new double[][] {{290.5, 61, -44.5}, {295.5, 61, -54.5}, {294.5, 61, -57.5}, {291.5, 61, -58.5}, {294.5, 61, -70.5}, {290.5, 61, -74.5}, {290.5, 61, -79.5}})
+            Map.entry("lamp_lighter", new double[][] {{22.5, 65, -275.5}, {18.5, 65, -275.5}, {17.5, 65, -279.5}}),
+            Map.entry("fry_gossip", new double[][] {{-47.5, 65, -289.5}, {-47.5, 65, -298.5}, {-51.5, 65, -298.5}, {-51.5, 65, -289.5}}),
+            Map.entry("painter", new double[][] {{46.5, 78, -256.5}, {50.5, 78, -256.5}, {50.5, 78, -252.5}, {46.5, 78, -252.5}}),
+            Map.entry("mushroom_forager", new double[][] {{305.5, 84, -195.5}, {305.5, 84, -204.5}}),
+            Map.entry("tollkeeper", new double[][] {{-208.5, 110, -224.5}, {-199.5, 110, -224.5}, {-199.5, 110, -228.5}}),
+            Map.entry("timber_clerk", new double[][] {{209.5, 71, -190.5}, {200.5, 71, -190.5}, {200.5, 71, -194.5}, {204.5, 71, -194.5}}),
+            Map.entry("street_sweeper", new double[][] {{70.5, 65, -297.5}, {61.5, 65, -297.5}, {61.5, 65, -301.5}, {65.5, 65, -301.5}}),
+            Map.entry("lighthouse_keeper", new double[][] {{112.5, 75, -473.5}, {108.5, 75, -473.5}}),
+            Map.entry("rivet", new double[][] {{112.5, 65, -294.5}, {103.5, 65, -294.5}, {103.5, 65, -298.5}}),
+            Map.entry("dockhand", new double[][] {{10.5, 65, -297.5}, {1.5, 65, -297.5}, {1.5, 65, -301.5}, {10.5, 65, -301.5}}),
+            Map.entry("lost_tourist", new double[][] {{55.5, 78, -217.5}, {46.5, 78, -217.5}, {46.5, 78, -221.5}}),
+            Map.entry("dust", new double[][] {{27.5, 72, -57.5}, {31.5, 72, -57.5}}),
+            Map.entry("bookie", new double[][] {{30.5, 78, -120.5}, {34.5, 78, -120.5}, {32.5, 78, -115.5}, {24.5, 78, -118.5}}),
+            Map.entry("chicken_keeper", new double[][] {{-174.5, 71, 110.5}, {-165.5, 71, 110.5}, {-165.5, 71, 106.5}, {-174.5, 71, 106.5}}),
+            Map.entry("town_crier", new double[][] {{42.5, 65, -283.5}, {33.5, 65, -283.5}, {33.5, 65, -279.5}, {42.5, 65, -279.5}}),
+            Map.entry("dock_scaler", new double[][] {{-24.5, 65, -297.5}, {-15.5, 65, -297.5}, {-15.5, 65, -293.5}, {-19.5, 65, -294.5}}),
+            Map.entry("shanty_busker", new double[][] {{50.5, 65, -295.5}, {41.5, 65, -295.5}, {41.5, 65, -299.5}, {45.5, 65, -299.5}}),
+            Map.entry("beekeeper", new double[][] {{254.5, 73, -133.5}, {254.5, 73, -137.5}, {250.5, 73, -137.5}, {250.5, 73, -133.5}})
     );
 
     /** Gap between two harbour rounds, relative to everyone else's. */

@@ -70,7 +70,7 @@ final class RiteTuning {
             }
             String leave = LangPack.say(player, "strand.tune_leave.label", "Leave it");
             choices.add(new TalkUx.Choice(leave, NamedTextColor.GRAY, () -> Strands.say(player, warden,
-                    LangPack.say(player, "strand.tune_left", "Then it stays as it is. The altar is south of here.")),
+                    LangPack.say(player, "strand.tune_left", "Then it stays as it is. The altar is a few steps east of here.")),
                     false, LangPack.say(player, "strand.tune_leave.echo", "Leave it as it is.")));
             talk.choices(player, warden.getId(), warden.getName(), choices);
         });

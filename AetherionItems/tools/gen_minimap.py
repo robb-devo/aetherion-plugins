@@ -24,6 +24,7 @@ Sheets from other sources stay: a run only replaces the sheets it makes (``--isl
 """
 import argparse
 import json
+import math
 import os
 
 import numpy as np
@@ -465,7 +466,11 @@ def main_sheets(main_dir):
     water = lut[ids].sum(axis=2) == sum(WATER)
     f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 70.0) / 600.0, -0.04, 0.2)
     rgb *= f[..., None]
-    probes = []
+    # the town's bells first: from Lullvane no Leap is in view distance, and a sheet only shows once a proof block
+    # was seen in a loaded chunk
+    probes = [{'x': int(math.floor(x)), 'y': int(y), 'z': int(math.floor(z)), 'block': 'minecraft:bell'}
+              for x, y, z in (isle['marks'][n] for n in (
+        'bell_hall', 'bell_wharf', 'bell_summit', 'bell_shrine'))]
     for name in ('leap_mining', 'leap_farming', 'leap_fishing', 'leap_forage'):
         x1, y1, z1, x2, y2, z2 = isle['marks'][name]['pad']
         x, z = (x1 + x2) // 2, (z1 + z2) // 2
