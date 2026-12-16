@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/banner",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -1.751,
+    3.533,
+    0.017
+   ],
+   "scale": [
+    0.3697,
+    0.3697,
+    0.3697
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.821,
+    3.438,
+    0.821
+   ],
+   "scale": [
+    0.1732,
+    0.1732,
+    0.1732
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.821,
+    3.438,
+    0.821
+   ],
+   "scale": [
+    0.1732,
+    0.1732,
+    0.1732
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.739,
+    2.121,
+    1.441
+   ],
+   "scale": [
+    0.1559,
+    0.1559,
+    0.1559
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.739,
+    2.121,
+    1.441
+   ],
+   "scale": [
+    0.1559,
+    0.1559,
+    0.1559
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    3.184,
+    0.956
+   ],
+   "scale": [
+    0.1427,
+    0.1427,
+    0.1427
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    16.701,
+    4.013
+   ],
+   "scale": [
+    0.4459,
+    0.4459,
+    0.4459
+   ]
+  }
+ },
+ "textures": {
+  "c": "aetherion:item/world/cloth_fishing"
+ }
+}

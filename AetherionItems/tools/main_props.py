@@ -1,0 +1,1750 @@
+"""The main island's family of world props (2026-12-16), for the rebuilt mmo-r main island
+(AetherionHub/tools/mainisle): Lullvane's own street lamps, the Watch's braziers, benches, desks and tables, shop
+signs, banners and crests, finger boards for the island's places, wagons, the mine's, the sawyers' and the camp's
+gear, and the few things of the Crypt. gen_world_props.py builds them with the rest (codes from 8600 on
+minecraft:turtle_scute) and checks them with the same rules; this file only holds their shapes and textures.
+
+Model space as in gen_world_props.py: 16 px = 1 block, every coordinate inside -16..32, element rotations only by
+-45/-22.5/0/22.5/45. A prop faces +z. Tall props have their foot at y = -16 (FOOT), low ones at y = 0. Things on a
+wall have the wall behind them at z = 0.
+
+Robb, 2026-12-16: furniture and objects are never built from blocks, always props; many and clean, but not so many
+that anything lags. So a prop here is one model for one thing (a set table is one model, not a table and six
+things on it), almost all of them static.
+"""
+import math
+import random
+
+from gen_hub_props import box, face_box, tiled
+
+OAK = 'minecraft:block/stripped_oak_log'
+OAK_PLANK = 'minecraft:block/oak_planks'
+SPRUCE = 'minecraft:block/stripped_spruce_log'
+PLANK = 'minecraft:block/spruce_planks'
+DARK = 'minecraft:block/dark_oak_planks'
+TAR = 'minecraft:block/stripped_dark_oak_log'
+LOG = 'minecraft:block/spruce_log'
+LOG_TOP = 'minecraft:block/spruce_log_top'
+OAK_LOG = 'minecraft:block/oak_log'
+OAK_TOP = 'minecraft:block/oak_log_top'
+IRON = 'minecraft:block/polished_blackstone'
+STEEL = 'minecraft:block/iron_block'
+STONE = 'minecraft:block/stone_bricks'
+SMOOTH = 'minecraft:block/smooth_stone'
+ANDESITE = 'minecraft:block/polished_andesite'
+COBBLE = 'minecraft:block/cobblestone'
+MOSSY = 'minecraft:block/mossy_cobblestone'
+TUFF = 'minecraft:block/tuff'
+COAL = 'minecraft:block/coal_block'
+BONE = 'minecraft:block/bone_block_side'
+HAY = 'minecraft:block/hay_block_side'
+HAY_TOP = 'minecraft:block/hay_block_top'
+LEATHER = 'minecraft:block/brown_terracotta'
+RED = 'minecraft:block/red_wool'
+CREAM = 'minecraft:block/calcite'
+MUD = 'minecraft:block/packed_mud'
+HONEY = 'minecraft:block/honey_block_side'
+CRYSTAL = 'minecraft:block/amethyst_block'
+RAW_IRON = 'minecraft:block/raw_iron_block'
+RAW_COPPER = 'minecraft:block/raw_copper_block'
+
+# ------------------------------------------------------------------------------------------------------- codes
+SIGNS = {
+    # the trade on a shop's hanging sign: the picture on its board (a vanilla item icon)
+    'ladle': 'minecraft:item/golden_shovel', 'harbour': 'minecraft:item/compass_16', 'gull': 'minecraft:item/feather',
+    'mine': 'minecraft:item/iron_pickaxe', 'shift': 'minecraft:item/bell', 'weigh': 'minecraft:item/iron_ingot',
+    'assay': 'minecraft:item/glass_bottle', 'survey': 'minecraft:item/map', 'barn': 'minecraft:item/wheat',
+    'pets': 'minecraft:item/bone', 'mill': 'minecraft:item/bread', 'sawmill': 'minecraft:item/iron_axe',
+    'timber': 'minecraft:item/stick', 'lodge': 'minecraft:item/bow', 'toll': 'minecraft:item/gold_nugget',
+    'mead': 'minecraft:item/honey_bottle',
+}
+BOARDS = {
+    # a finger board's destination on the main island: its picture
+    'lullvane': 'minecraft:item/bell', 'anker': 'minecraft:item/oak_boat', 'southridge': 'minecraft:item/iron_pickaxe',
+    'borderlands': 'minecraft:item/iron_sword', 'skyreach': 'minecraft:item/snowball',
+    'clucksworth': 'minecraft:item/egg', 'tarn': 'minecraft:item/water_bucket',
+    'leap_miner': 'minecraft:item/golden_pickaxe', 'leap_farmer': 'minecraft:item/golden_hoe',
+    'leap_angler': 'minecraft:item/fishing_rod', 'leap_forager': 'minecraft:item/golden_axe',
+    'gullrest': 'minecraft:item/cod', 'whisperwood': 'minecraft:block/spruce_sapling',
+    'cape': 'minecraft:item/spyglass', 'glade': 'minecraft:block/fern', 'mere': 'minecraft:block/lily_pad',
+    'bloomfield': 'minecraft:block/poppy', 'eastwood': 'minecraft:block/oak_sapling',
+    'greenwell': 'minecraft:item/bucket', 'sedge': 'minecraft:item/kelp', 'colosseum': 'minecraft:item/iron_helmet',
+    'mill': 'minecraft:item/bread',
+}
+CLOTHS = ('town', 'watch', 'king', 'mining', 'farming', 'fishing', 'forage', 'arena')
+TABLES = ('plain', 'work', 'fish', 'map', 'assay', 'honey', 'hook', 'sort')
+
+_NAMES = (
+    # lamps and fires
+    ['town_lamp', 'town_lamp_wall', 'town_lamp_hang', 'brazier', 'cold_fire', 'dead_lamp', 'lamp_stump', 'candles']
+    # the town's furniture
+    + ['town_bench', 'stone_bench', 'notice_board', 'odds_board', 'desk', 'crystal_desk']
+    + ['table_' + t for t in TABLES]
+    + ['easel', 'paint_box', 'plaque', 'gable_hoist', 'statue_warden', 'finial', 'proctor_seat']
+    + ['sign_' + s for s in SIGNS]
+    # cloth and arms
+    + ['banner_' + c for c in CLOTHS] + ['pennant_town', 'pennant_arena', 'banner_pole_watch', 'banner_pole_torn']
+    + ['crest_watch', 'crest_king', 'crest_arena', 'wall_shield_red', 'wall_shield_blue', 'wall_shield_green']
+    + ['board_' + b for b in BOARDS]
+    # work, yard and camp
+    + ['well', 'wagon', 'wagon_timber', 'wagon_hay', 'barrels', 'cargo', 'tally_post', 'stakes', 'barricade', 'lances',
+       'dummy', 'ore_heap', 'coal_heap', 'dung_heap', 'sawdust_heap', 'wood_pile', 'kennel', 'coop', 'bird_house',
+       'bird_cage', 'bird_bath', 'nest', 'pet_perch', 'sphere_rack', 'roll_stand', 'winch', 'scale', 'theodolite',
+       'kibble', 'saw_frame', 'log_carriage', 'pit_saw', 'log_crane', 'cant_hook', 'chopping_block', 'grindstone',
+       'antlers', 'millstone', 'bedroll', 'tarp', 'bunks', 'field_forge', 'road_tools', 'book_stack', 'toll_box',
+       'toll_bar', 'hitch_rail', 'shield_heap', 'bucket', 'bones', 'troll_bones', 'tomb_effigy', 'offering_bowl',
+       'baskets', 'pack']
+)
+CODES = {name: 8600 + i for i, name in enumerate(_NAMES)}
+FOOT = {'town_lamp': -16, 'dead_lamp': -16, 'statue_warden': -16, 'banner_pole_watch': -16, 'banner_pole_torn': -16,
+        'tarp': -16, 'log_crane': -16}
+SEAT_TOP = 8.6
+
+
+# ----------------------------------------------------------------------------------------------------- helpers
+def B(x0, y0, z0, x1, y1, z1, tex, r=None, uv=None, shade=True):
+    return box([x0, y0, z0], [x1, y1, z1], tex, rot=r, uv=uv, shade=shade)
+
+
+def R(angle, axis, x, y, z):
+    return {'angle': angle, 'axis': axis, 'origin': [x, y, z]}
+
+
+_T = math.tan(math.radians(22.5))
+_FACE_UV = {'north': (0, 1), 'south': (0, 1), 'east': (2, 1), 'west': (2, 1), 'up': (0, 2), 'down': (0, 2)}
+_POS = ('east', 'up', 'south')
+_NEG = ('west', 'down', 'north')
+
+
+def _crop(uv, along_u, f0, f1):
+    u0, v0, u1, v1 = uv
+    if along_u:
+        return [round(u0 + (u1 - u0) * f0, 3), v0, round(u0 + (u1 - u0) * f1, 3), v1]
+    return [u0, round(v0 + (v1 - v0) * f0, 3), u1, round(v0 + (v1 - v0) * f1, 3)]
+
+
+def octo(e, origin, axis='y', grow=1.08):
+    """A square piece becomes a true octagon round `axis`: four slabs, two of them turned by 45 degrees, whose ends
+    are the eight sides. Its flats lie `grow` times the square's half width from the middle. Each side shows the
+    next strip of the square's side picture, the two ends show one picture between them (the slabs' ends step in by
+    a hair, so no two of them share a plane). A piece that is no square round `origin` is only doubled, turned."""
+    f, t = e['from'], e['to']
+    ax = 'xyz'.index(axis)
+    pi, qi = [i for i in range(3) if i != ax]
+    cp, cq = (f[pi] + t[pi]) / 2.0, (f[qi] + t[qi]) / 2.0
+    rp, rq = (t[pi] - f[pi]) / 2.0, (t[qi] - f[qi]) / 2.0
+    if 'rotation' in e or abs(rp - rq) > 0.06 or abs(cp - origin[pi]) > 0.06 or abs(cq - origin[qi]) > 0.06:
+        c = dict(e, faces={k: dict(v) for k, v in e['faces'].items()})
+        c['rotation'] = {'angle': 45, 'axis': axis, 'origin': list(origin)}
+        return [e, c]
+    a = rp * grow
+    h = a * _T
+    eps = min(0.05, (t[ax] - f[ax]) / 12.0)
+    centre = [0.0, 0.0, 0.0]
+    centre[pi], centre[qi], centre[ax] = cp, cq, (f[ax] + t[ax]) / 2.0
+    share = grow * _T
+    out = []
+    for k, (hp, hq, turned) in enumerate(((a, h, False), (h, a, False), (a, h, True), (h, a, True))):
+        frm, to = [0.0] * 3, [0.0] * 3
+        frm[pi], to[pi] = cp - hp, cp + hp
+        frm[qi], to[qi] = cq - hq, cq + hq
+        frm[ax], to[ax] = f[ax] + k * eps, t[ax] - k * eps
+        n, tang = (pi, qi) if hp > hq else (qi, pi)
+        faces = {}
+        for j, name in enumerate((_POS[n], _NEG[n])):
+            src = e['faces'][name]
+            side = (0, 2, 1, 3)[k] + 4 * j
+            f0 = (side * share) % (1.0 - share)
+            faces[name] = dict(src, uv=_crop(src['uv'], _FACE_UV[name][0] == tang, f0, f0 + share))
+        for name in (_POS[ax], _NEG[ax]):
+            src = e['faces'][name]
+            uv = list(src['uv'])
+            for along_u, i in ((True, _FACE_UV[name][0]), (False, _FACE_UV[name][1])):
+                c0 = (cp if i == pi else cq) - a
+                span = uv[2] - uv[0] if along_u else uv[3] - uv[1]
+                lo, hi = (frm[i] - c0) / (2.0 * a), (to[i] - c0) / (2.0 * a)
+                base = uv[0] if along_u else uv[1]
+                if along_u:
+                    uv[0], uv[2] = round(base + span * lo, 3), round(base + span * hi, 3)
+                else:
+                    uv[1], uv[3] = round(base + span * lo, 3), round(base + span * hi, 3)
+            faces[name] = dict(src, uv=uv)
+        el = {'from': [round(v, 3) for v in frm], 'to': [round(v, 3) for v in to], 'faces': faces}
+        if turned:
+            el['rotation'] = {'angle': 45, 'axis': axis, 'origin': [round(v, 3) for v in centre]}
+        if 'shade' in e:
+            el['shade'] = e['shade']
+        out.append(el)
+    return out
+
+
+def ring(axis, cp, cq, a_out, a_in, lo, hi, tex, top=None):
+    """An eight-sided ring round `axis` (a well's wall, a wheel's rim): eight pieces between the flats `a_in` and
+    `a_out` from the middle (cp, cq in the two other axes, in x-y-z order), from lo to hi along the axis."""
+    ax = 'xyz'.index(axis)
+    pi, qi = [i for i in range(3) if i != ax]
+    h = a_out * _T
+    centre = [0.0, 0.0, 0.0]
+    centre[pi], centre[qi], centre[ax] = cp, cq, (lo + hi) / 2.0
+    over = {_POS[ax]: (top, None), _NEG[ax]: (top, None)} if top else None
+    out = []
+    for turned in (False, True):
+        eps = 0.05 if turned else 0.0
+        for (p0, p1, q0, q1) in ((cp + a_in, cp + a_out, cq - h, cq + h), (cp - a_out, cp - a_in, cq - h, cq + h),
+                                 (cp - h, cp + h, cq + a_in, cq + a_out), (cp - h, cp + h, cq - a_out, cq - a_in)):
+            frm, to = [0.0] * 3, [0.0] * 3
+            frm[pi], to[pi], frm[qi], to[qi] = p0, p1, q0, q1
+            frm[ax], to[ax] = lo + eps, hi - eps
+            rot = {'angle': 45, 'axis': axis, 'origin': [round(v, 3) for v in centre]} if turned else None
+            out.append(face_box([round(v, 3) for v in frm], [round(v, 3) for v in to], tex, over, rot=rot))
+    return out
+
+
+def drum(x, z, r, y0, y1, tex, top=None):
+    """A drum standing upright (eight sides), its ends another texture where given."""
+    over = {'up': (top, [0, 0, 16, 16]), 'down': (top, [0, 0, 16, 16])} if top else None
+    return octo(face_box([x - r, y0, z - r], [x + r, y1, z + r], tex, over), [x, y0, z])
+
+
+def lying(x0, x1, y, z, r, tex, end):
+    """A log or a cask lying along x: eight sides, its ends another texture."""
+    over = {'east': (end, [0, 0, 16, 16]), 'west': (end, [0, 0, 16, 16])}
+    return octo(face_box([x0, y - r, z - r], [x1, y + r, z + r], tex, over), [x0, y, z], 'x')
+
+
+def lying_z(z0, z1, x, y, r, tex, end):
+    """The same along z."""
+    over = {'south': (end, [0, 0, 16, 16]), 'north': (end, [0, 0, 16, 16])}
+    return octo(face_box([x - r, y - r, z0], [x + r, y + r, z1], tex, over), [x, y, z0], 'z')
+
+
+def wheel(x0, x1, y, z, r, tex='#w', hub='#i'):
+    """A cart wheel on an axle along x: a felloe of eight pieces, eight spokes, an iron nave. A small one is a
+    plain disc."""
+    if r < 3.6:
+        return octo(B(x0, y - r, z - r, x1, y + r, z + r, tex), [x0, y, z], 'x', grow=1.0) + [
+            B(x0 - 0.3, y - 0.9, z - 0.9, x1 + 0.3, y + 0.9, z + 0.9, hub)]
+    fel = max(1.1, r * 0.2)
+    els = ring('x', y, z, r, r - fel, x0, x1, tex)
+    mid = (x0 + x1) / 2.0
+    for turned in (False, True):
+        rot = R(45, 'x', mid, y, z) if turned else None
+        els += [B(x0 + 0.35, y - r + 0.5, z - 0.55, x1 - 0.35, y + r - 0.5, z + 0.55, tex, r=rot),
+                B(x0 + 0.35, y - 0.55, z - r + 0.5, x1 - 0.35, y + 0.55, z + r - 0.5, tex, r=rot)]
+    els.append(B(x0 - 0.4, y - 1.3, z - 1.3, x1 + 0.4, y + 1.3, z + 1.3, hub))
+    return els
+
+
+def cask(x, z, r, y0, h, stave='#p', hoop='#i', head='#t'):
+    """A cask standing: staves, two hoops, its head."""
+    els = drum(x, z, r, y0, y0 + h, stave, head)
+    for y in (y0 + h * 0.16, y0 + h * 0.74):
+        els += octo(B(x - r - 0.3, y, z - r - 0.3, x + r + 0.3, y + h * 0.09, z + r + 0.3, hoop), [x, y, z])
+    return els
+
+
+def crate(x0, y0, z0, sx, sy, sz, plank='#p', frame='#d', r=None):
+    """A packing case: boards, a frame at every upright edge and round the top."""
+    x1, y1, z1 = x0 + sx, y0 + sy, z0 + sz
+    els = [B(x0, y0, z0, x1, y1, z1, plank)]
+    for (x, z) in ((x0 - 0.3, z0 - 0.3), (x1 - 0.9, z0 - 0.3), (x0 - 0.3, z1 - 0.9), (x1 - 0.9, z1 - 0.9)):
+        els.append(B(x, y0, z, x + 1.2, y1 + 0.2, z + 1.2, frame))
+    els += [B(x0 - 0.3, y1 - 1.0, z0 - 0.3, x1 + 0.3, y1 + 0.2, z0 + 0.9, frame),
+            B(x0 - 0.3, y1 - 1.0, z1 - 0.9, x1 + 0.3, y1 + 0.2, z1 + 0.3, frame)]
+    if r:
+        tilt(els, r)
+    return els
+
+
+def flat(x0, z0, x1, z1, y0, y1, tex, edge, span):
+    """A flat piece lying in the x-z plane whose top shows its part of a picture (see plate)."""
+    sx0, sz0, sx1, sz1 = span
+    u0, u1 = (x0 - sx0) / (sx1 - sx0) * 16.0, (x1 - sx0) / (sx1 - sx0) * 16.0
+    v0, v1 = (z0 - sz0) / (sz1 - sz0) * 16.0, (z1 - sz0) / (sz1 - sz0) * 16.0
+    e = face_box([x0, y0, z0], [x1, y1, z1], edge)
+    e['faces']['up'] = {'texture': tex, 'uv': [u0, v0, u1, v1]}
+    return e
+
+
+def round_flat(cx, cz, r, y0, y1, tex, edge, r_tilt=None):
+    """A round shield lying flat: three pieces cut from one picture."""
+    span = (cx - r, cz - r, cx + r, cz + r)
+    k = r * 0.55
+    els = [flat(cx - k, cz - r, cx + k, cz + r, y0, y1, tex, edge, span),
+           flat(cx - r, cz - k, cx + r, cz + k, y0, y1, tex, edge, span),
+           flat(cx - r * 0.82, cz - r * 0.82, cx + r * 0.82, cz + r * 0.82, y0, y1 + 0.05, tex, edge, span)]
+    if r_tilt:
+        tilt(els, r_tilt)
+    return els
+
+
+def plate(x0, y0, x1, y1, z0, z1, tex, edge, span=(0, 0, 16, 16), flip=False):
+    """A flat piece standing in the x-y plane whose front and back show the part of a picture that lies where the
+    piece lies in the picture's frame `span` (x0, y0, x1, y1 in px of the model): pieces of one shield or one cloth
+    cut from the same picture. The rim is `edge`."""
+    sx0, sy0, sx1, sy1 = span
+    u0, u1 = (x0 - sx0) / (sx1 - sx0) * 16.0, (x1 - sx0) / (sx1 - sx0) * 16.0
+    v0, v1 = 16.0 - (y1 - sy0) / (sy1 - sy0) * 16.0, 16.0 - (y0 - sy0) / (sy1 - sy0) * 16.0
+    e = face_box([x0, y0, z0], [x1, y1, z1], edge)
+    e['faces']['south'] = {'texture': tex, 'uv': [u0, v0, u1, v1]}
+    e['faces']['north'] = {'texture': edge if flip else tex, 'uv': [u1, v0, u0, v1]}
+    return e
+
+
+def sprite_x(z0, y0, z1, y1, x, tex):
+    """A flat picture standing in the z-y plane (it shows to the model's left and right) at x."""
+    e = face_box([x - 0.05, y0, z0], [x + 0.05, y1, z1], tex)
+    for f in ('north', 'south', 'up', 'down'):
+        del e['faces'][f]
+    e['faces']['east']['uv'] = [16, 0, 0, 16]
+    e['faces']['west']['uv'] = [0, 0, 16, 16]
+    e['shade'] = False
+    return e
+
+
+def tilt(els, r):
+    """The same rotation on every element that has none (a whole part leaning as one)."""
+    for e in els:
+        if 'rotation' not in e:
+            e['rotation'] = dict(r)
+    return els
+
+
+# ---------------------------------------------------------------------------------------------------- textures
+def _device(rows):
+    return [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == 'X']
+
+
+DEVICES = {
+    # the picture on a cloth or a crest, as rows of a small grid (drawn two px per cell on the cloths)
+    'town': ['...XX...', '..XXXX..', '..XXXX..', '.XXXXXX.', '.XXXXXX.', '.XXXXXX.', 'XXXXXXXX', '...XX...'],   # a bell
+    'watch': ['X.XX.XX.X', 'XXXXXXXXX', '.XXXXXXX.', '.XX.X.XX.', '.XX.X.XX.', '.XX.X.XX.', '.XXXXXXX.'],        # a gate
+    'king': ['X..XX..X', 'XX.XX.XX', 'XXXXXXXX', 'XXXXXXXX', '.XXXXXX.'],                                         # a crown
+    'mining': ['.XXXXX..', 'X...XXX.', '....XXX.', '...X.XX.', '..X...X.', '.X......', 'X.......'],                # a pick
+    'farming': ['..X.X.X.', '.X.X.X..', '..XXXXX.', '...XXX..', '...XXX..', '..XXXXX.', '.XX.X.XX'],              # a sheaf
+    'fishing': ['........', '.XXX...X', 'XXXXX.XX', 'XXXXXXXX', 'XXXXX.XX', '.XXX...X', '........'],               # a fish
+    'forage': ['..XXXX..', '.XXXXXX.', 'XXXXXXXX', 'XXXXXXXX', '...XX...', '...XX...', '..XXXX..'],                # a cap
+    'arena': ['..XXXX..', '.XX..XX.', 'XX....XX', 'XX....XX', 'XX....XX', '.XX..XX.', '..XXXX..'],                 # a ring
+}
+FIELDS = {
+    # cloth: (field, a darker fold, the device and the border)
+    'town': ((38, 58, 118), (30, 46, 96), (222, 180, 78)),
+    'watch': ((128, 36, 34), (104, 28, 28), (224, 214, 196)),
+    'king': ((92, 64, 116), (74, 50, 96), (214, 174, 80)),
+    'mining': ((72, 78, 92), (58, 64, 76), (226, 138, 58)),
+    'farming': ((62, 110, 52), (50, 92, 42), (232, 200, 92)),
+    'fishing': ((44, 98, 152), (36, 82, 130), (232, 236, 240)),
+    'forage': ((112, 86, 46), (94, 70, 36), (206, 222, 150)),
+    'arena': ((176, 142, 62), (150, 118, 48), (52, 36, 30)),
+}
+
+
+def paint(G):
+    """The family's own textures: the cloths (a banner's left half of a 32 px sheet), the crests, slate, embers,
+    ash, a painter's canvas, a tablet's lines, a chart."""
+    for name in CLOTHS:
+        field, fold, gold = FIELDS[name]
+        cells = set(_device(DEVICES[name]))
+        w = max(x for x, _ in cells) + 1
+
+        def cloth(x, y, field=field, fold=fold, gold=gold, cells=cells, w=w, name=name):
+            # the left half of a 64 px sheet: 32 x 64 texels on a cloth 10 x 30 px, so a device cell of 3 x 2
+            # texels is square on the banner
+            if x >= 32:
+                return None
+            if y >= 56 and abs(x - 15.5) < (y - 55) * 1.9:                # the swallow tail
+                return None
+            if x < 2 or x > 29 or y < 2 or (y >= 54 and abs(abs(x - 15.5) - (y - 55) * 1.9) < 2.6):
+                return gold
+            if name == 'king' and ((x * 7 + y * 13) % 29 == 0 or (y > 40 and (x // 2 + y // 2) % 5 == 0)):
+                return None                                               # moth and weather
+            dx, dy = x - (32 - w * 3) // 2, y - 16
+            if dx >= 0 and dy >= 0 and (dx // 3, dy // 2) in cells:
+                return gold
+            if y in (7, 8, 46, 47):
+                return gold
+            return fold if x % 8 in (3, 4) else field
+        G._paint('cloth_' + name, 8600 + CLOTHS.index(name), 4, cloth, size=64)
+
+        def crest(x, y, field=field, fold=fold, gold=gold, cells=cells, w=w):
+            dx, dy = x - (16 - w) // 2, y - 4
+            if dx >= 0 and dy >= 0 and (dx, dy) in cells:
+                return gold
+            if x in (0, 15) or y in (0, 15):
+                return gold
+            return fold if (x * 3 + y) % 7 == 0 else field
+        if name in ('watch', 'king', 'arena'):
+            G._paint('crest_' + name, 8620 + CLOTHS.index(name), 4, crest)
+
+        def streamer(x, y, field=field, fold=fold, gold=gold):
+            if y in (2, 3, 12, 13):
+                return gold
+            return fold if (x + y // 4) % 5 == 0 else field
+        if name in ('town', 'arena'):
+            G._paint('pennant_' + name, 8650 + CLOTHS.index(name), 4, streamer)
+
+    def slate(x, y):
+        if x in (0, 15) or y in (0, 15):
+            return (96, 70, 44)
+        chalk = (y in (3, 6, 9, 12) and 2 <= x <= 13 and (x * 5 + y) % 4 != 0) or (x in (5, 10) and 2 <= y <= 13 and y % 3 == 0)
+        return (222, 222, 214) if chalk else (44, 50, 54)
+    G._paint('slate', 8630, 3, slate)
+
+    def embers(x, y):
+        hot = (x * 7 + y * 11) % 5
+        return ((255, 196, 84), (242, 128, 40), (206, 72, 26), (120, 40, 24), (54, 32, 30))[hot]
+    G._paint('embers', 8631, 10, embers)
+    G._paint('ash', 8632, 8, lambda x, y: (112, 108, 104) if (x * 3 + y * 5) % 7 else (64, 60, 58))
+
+    def canvas(x, y):
+        if x in (0, 15) or y in (0, 15):
+            return (226, 216, 190)
+        if y < 7:
+            return (150, 190, 222) if (x + y) % 5 else (236, 240, 244)            # sky and a cloud
+        if y < 9:
+            return (70, 110, 84) if 4 < x < 12 else (90, 150, 190)                  # a far shore
+        if y < 13:
+            return (52, 112, 170) if (x + y * 2) % 6 else (120, 170, 210)           # the bay
+        return (196, 176, 120)                                                     # the quay, unfinished
+    G._paint('canvas', 8633, 4, canvas)
+
+    def tablet(x, y):
+        if x in (0, 15) or y in (0, 15):
+            return (150, 110, 58)
+        if y in (4, 7, 10) and 3 <= x <= 12 and (x + y) % 5 != 0:
+            return (58, 44, 30)
+        return (128, 92, 50) if (x * 5 + y * 3) % 9 else (112, 80, 44)
+    G._paint('tablet', 8634, 5, tablet)
+
+    def chart(x, y):
+        if x in (0, 15) or y in (0, 15):
+            return (206, 186, 140)
+        land = ((x - 6) ** 2 + (y - 8) ** 2 < 14) or ((x - 11) ** 2 + (y - 5) ** 2 < 5)
+        if land:
+            return (150, 168, 104) if (x + y) % 3 else (126, 144, 88)
+        if (x == y) or (x + y == 15):
+            return (196, 160, 110)
+        return (222, 206, 164)
+    G._paint('chart', 8635, 4, chart)
+
+    G._paint('tollbar', 8636, 4, lambda x, y: (176, 44, 40) if (x // 4) % 2 == 0 else (228, 222, 210))
+    G._paint('canvas_sheet', 8637, 5, lambda x, y: (176, 160, 124) if (x % 8 and (y + x // 8) % 7) else (150, 134, 100))
+    G._paint('bone_face', 8638, 4, lambda x, y: (38, 34, 30) if ((x in (3, 4, 5, 10, 11, 12) and y in (5, 6, 7, 8))
+                                                               or (x in (7, 8) and y in (9, 10))
+                                                               or (y == 13 and 4 <= x <= 11 and x % 2 == 0))
+             else (222, 214, 190) if (x + y * 3) % 11 else (200, 190, 164))
+
+    def shield(x, y, a, b):
+        d = (x - 7.5) ** 2 + (y - 7.5) ** 2
+        if d < 4.5:
+            return (150, 150, 156)                                         # the boss
+        if d > 46:
+            return (62, 62, 68)                                            # the iron rim
+        return a if (x < 8) == (y < 8) else b
+    for i, (name, a, b) in enumerate((('red', (150, 40, 36), (224, 214, 196)), ('blue', (40, 62, 124), (222, 180, 78)),
+                                      ('green', (58, 104, 50), (232, 200, 92)))):
+        G._paint('shield_' + name, 8640 + i, 4, lambda x, y, a=a, b=b: shield(x, y, a, b))
+
+
+# ------------------------------------------------------------------------------------------------ lamps, fires
+def town_lamp(G):
+    """Lullvane's street lamp: an eight-sided stone foot, a slender black iron standard with brass collars, a
+    lamplighter's ladder bar, and a lantern standing on its head under a brass cap. Three blocks high (foot at
+    y = -16); the island stands it at 1.2 like the other lamps."""
+    S, I, A = '#s', '#i', '#b'
+    els = octo(B(4.0, -16.0, 4.0, 12.0, -13.6, 12.0, S), [8.0, -16.0, 8.0])
+    els += [B(5.0, -13.6, 5.0, 11.0, -12.2, 11.0, S), B(5.8, -12.2, 5.8, 10.2, -8.6, 10.2, I),
+            B(6.3, -8.6, 6.3, 9.7, -7.4, 9.7, A)]
+    els += tiled([6.9, -7.4, 6.9], [9.1, 16.4, 9.1], I)
+    els += [B(6.3, 2.0, 6.3, 9.7, 3.2, 9.7, A), B(6.3, 11.0, 6.3, 9.7, 12.2, 9.7, A),
+            B(3.4, 13.6, 7.5, 12.6, 14.6, 8.5, I), B(2.8, 13.3, 7.2, 3.8, 14.9, 8.8, A),
+            B(12.2, 13.3, 7.2, 13.2, 14.9, 8.8, A),
+            # four stays swelling out to carry the lantern's seat
+            B(7.5, 14.6, 4.6, 8.5, 18.2, 5.6, I, r=R(-22.5, 'x', 8.0, 16.4, 5.1)),
+            B(7.5, 14.6, 10.4, 8.5, 18.2, 11.4, I, r=R(22.5, 'x', 8.0, 16.4, 10.9)),
+            B(4.6, 14.6, 7.5, 5.6, 18.2, 8.5, I, r=R(22.5, 'z', 5.1, 16.4, 8.0)),
+            B(10.4, 14.6, 7.5, 11.4, 18.2, 8.5, I, r=R(-22.5, 'z', 10.9, 16.4, 8.0)),
+            B(4.4, 17.6, 4.4, 11.6, 18.6, 11.6, I)]
+    lan, centre = G.lantern(8.0, 8.0, 18.6, k=1.1, hang=False)
+    els += lan
+    els += [B(3.6, 26.6, 3.6, 12.4, 27.3, 12.4, A)]                       # the cap's brass rim
+    return G.model({'s': ANDESITE, 'i': IRON, 'b': G.BRASS, 'g': G.GLASS}, els, particle=IRON), [centre]
+
+
+def town_lamp_wall(G):
+    """Lullvane's house lamp: a brass rose on the wall (z = 0), a wrought arm with a scroll under it, the lantern
+    hanging from the arm's end. Its cell is the air in front of the wall."""
+    I, A = '#i', '#b'
+    els = [B(5.6, 4.0, 0.0, 10.4, 14.0, 0.8, I), B(6.6, 6.0, 0.8, 9.4, 12.0, 1.4, A),
+           B(7.4, 12.4, 0.8, 8.6, 13.6, 12.4, I), B(7.0, 12.0, 11.6, 9.0, 14.0, 13.0, A),
+           B(7.5, 6.6, 0.2, 8.5, 7.6, 9.4, I, r=R(-45, 'x', 8.0, 7.1, 4.8)),
+           B(7.5, 9.6, 5.6, 8.5, 12.4, 6.6, I), B(7.6, 9.8, 11.8, 8.4, 12.0, 12.6, I)]
+    lan, centre = G.lantern(8.0, 12.2, 9.8, k=0.84)
+    els += lan
+    return G.model({'i': IRON, 'b': G.BRASS, 'g': G.GLASS}, els, particle=IRON), [centre]
+
+
+def town_lamp_hang(G):
+    """Lullvane's lantern on three links of chain: it hangs in its cell from an arch, a beam or a vault."""
+    I, A = '#i', '#b'
+    els = [B(7.5, 13.4, 7.5, 8.5, 16.0, 8.5, I), B(6.8, 12.6, 6.8, 9.2, 13.4, 9.2, A)]
+    lan, centre = G.lantern(8.0, 8.0, 12.6, k=0.95)
+    els += lan
+    return G.model({'i': IRON, 'b': G.BRASS, 'g': G.GLASS}, els, particle=IRON), [centre]
+
+
+def brazier(G):
+    """The Watch's fire basket: three splayed iron legs, a ring, a basket of bars with glowing coals heaped in it.
+    A light stands over it. A block and a quarter high."""
+    I, E = '#i', '#e'
+    els = [B(7.3, 0.0, 2.0, 8.7, 11.0, 3.4, I, r=R(-22.5, 'x', 8.0, 11.0, 2.7)),
+           B(2.0, 0.0, 10.2, 3.4, 11.0, 11.6, I, r=R(-22.5, 'z', 2.7, 11.0, 10.9)),
+           B(12.6, 0.0, 10.2, 14.0, 11.0, 11.6, I, r=R(22.5, 'z', 13.3, 11.0, 10.9))]
+    els.append(B(5.2, 4.6, 5.2, 10.8, 5.4, 10.8, I))                     # an ash pan between the legs
+    els += octo(B(3.4, 10.6, 3.4, 12.6, 11.6, 12.6, I), [8.0, 10.6, 8.0])
+    for k in range(4):                                                    # the basket's bars
+        a = 3.0 + k * 3.0
+        els += [B(a, 11.6, 2.8, a + 1.0, 17.0, 3.8, I), B(a, 11.6, 12.2, a + 1.0, 17.0, 13.2, I),
+                B(2.8, 11.6, a, 3.8, 17.0, a + 1.0, I), B(12.2, 11.6, a, 13.2, 17.0, a + 1.0, I)]
+    els += [B(2.6, 17.0, 2.6, 13.4, 18.0, 3.8, I), B(2.6, 17.0, 12.2, 13.4, 18.0, 13.4, I),
+            B(2.6, 17.0, 3.8, 3.8, 18.0, 12.2, I), B(12.2, 17.0, 3.8, 13.4, 18.0, 12.2, I)]
+    els.append(B(3.8, 11.6, 3.8, 12.2, 15.0, 12.2, E, shade=False))
+    rng = random.Random(8603)
+    coals = G._lumps(rng, 3.8, 12.2, 3.8, 12.2, 15.0, 19.0, 12, (E, E, '#c'), size=(2.0, 3.2))
+    for e in coals:
+        e['shade'] = False
+    els += coals
+    return G.model({'i': IRON, 'e': G.NS + 'embers', 'c': COAL}, els, particle=IRON), [(8.0, 18.0, 8.0)]
+
+
+def cold_fire(G):
+    """A camp fire gone cold: a ring of field stones, charred ends of three logs, ash. No light."""
+    rng = random.Random(8604)
+    els = [B(3.0, 0.0, 3.0, 13.0, 0.6, 13.0, '#a')]
+    for k in range(8):
+        a = k * 0.785
+        x, z = 8.0 + 6.4 * __import__('math').cos(a), 8.0 + 6.4 * __import__('math').sin(a)
+        s = rng.uniform(1.4, 2.0)
+        els.append(B(round(x - s, 2), 0.0, round(z - s, 2), round(x + s, 2), round(rng.uniform(1.8, 3.0), 2),
+                     round(z + s, 2), rng.choice(('#s', '#s', '#m')), r=R(rng.choice((0, 22.5, 45)), 'y', round(x, 2), 0.0, round(z, 2))))
+    els += [B(3.6, 0.6, 7.0, 12.4, 2.6, 9.0, '#c', r=R(22.5, 'y', 8.0, 0.6, 8.0)),
+            B(4.0, 0.8, 7.2, 12.0, 2.8, 9.2, '#c', r=R(-45, 'y', 8.0, 0.8, 8.0)),
+            B(7.0, 1.6, 4.2, 9.0, 3.4, 11.8, '#c'),
+            B(5.6, 0.6, 5.6, 10.4, 1.4, 10.4, '#a')]
+    return G.model({'s': COBBLE, 'm': MOSSY, 'c': COAL, 'a': G.NS + 'ash'}, els, particle=COBBLE)
+
+
+def dead_lamp(G):
+    """A road lamp of the old kingdom, long dark: its post leans, the arm hangs, the lantern's glass is gone. No
+    light. (Foot at y = -16.)"""
+    S, P, I = '#s', '#p', '#i'
+    els = [B(4.0, -16.0, 4.0, 12.0, -13.0, 12.0, S), B(3.4, -16.0, 9.0, 6.4, -14.4, 13.0, S, r=R(22.5, 'y', 5.0, -16.0, 11.0))]
+    lean = R(22.5, 'z', 8.0, -13.0, 8.0)
+    post = tiled([6.6, -13.0, 6.6], [9.4, 20.0, 9.4], P)
+    post += [B(6.0, -2.0, 6.0, 10.0, -0.8, 10.0, I), B(6.0, 14.0, 6.0, 10.0, 15.2, 10.0, I),
+             B(-1.0, 17.4, 7.2, 6.6, 19.0, 8.8, P), B(-1.4, 13.6, 7.6, -0.6, 17.4, 8.4, I)]
+    lan, _ = G.lantern(-1.0, 8.0, 13.6, k=0.9)
+    cage = [e for e in lan if e['faces']['north']['texture'] != '#g']       # the iron, without the glass
+    els += tilt(post + cage, lean)
+    return G.model({'s': MOSSY, 'p': TAR, 'i': IRON}, els, particle=TAR)
+
+
+def lamp_stump(G):
+    """What is left of one: the stone, a splintered stub of the post, its iron band. No light."""
+    S, P, I = '#s', '#p', '#i'
+    els = [B(4.0, 0.0, 4.0, 12.0, 3.0, 12.0, S), B(6.6, 3.0, 6.6, 9.4, 9.0, 9.4, P), B(6.0, 5.0, 6.0, 10.0, 6.2, 10.0, I),
+           B(6.6, 9.0, 6.6, 7.8, 12.4, 7.6, P), B(8.2, 9.0, 8.0, 9.4, 11.0, 9.4, P), B(7.4, 9.0, 8.4, 8.2, 13.6, 9.2, P),
+           B(10.6, 0.0, 11.0, 15.4, 1.6, 12.6, P, r=R(22.5, 'y', 13.0, 0.0, 11.8))]
+    return G.model({'s': MOSSY, 'p': TAR, 'i': IRON}, els, particle=TAR)
+
+
+def candles(G):
+    """Votive candles on a stone dish: five of them burnt to different lengths, their flames small. A dim light."""
+    W, F = '#w', '#f'
+    els = octo(B(3.4, 0.0, 3.4, 12.6, 1.0, 12.6, '#s'), [8.0, 0.0, 8.0])
+    centre = None
+    for (x, z, h, r) in ((8.0, 8.0, 9.0, 1.2), (5.2, 6.6, 5.4, 1.0), (10.6, 6.2, 6.6, 1.0), (6.0, 10.6, 3.6, 1.1),
+                         (10.4, 10.4, 4.6, 0.9)):
+        els += [B(x - r, 1.0, z - r, x + r, 1.0 + h, z + r, W),
+                B(x - r - 0.3, 1.0, z - r - 0.3, x + r + 0.3, 1.6, z + r + 0.3, W),
+                B(x - 0.2, 1.0 + h, z - 0.2, x + 0.2, 1.6 + h, z + 0.2, '#k'),
+                B(x - 0.5, 1.6 + h, z - 0.5, x + 0.5, 3.0 + h, z + 0.5, F, shade=False)]
+    return G.model({'s': SMOOTH, 'w': CREAM, 'f': G.GLASS, 'k': COAL}, els, particle=CREAM), [(8.0, 9.0, 8.0)]
+
+
+# ------------------------------------------------------------------------------------------ the town's furniture
+def town_bench(G):
+    """Lullvane's bench: oak slats on two black iron ends with curled arm rests, a slatted back with a rounded top
+    rail, a brass boss on each end. Two blocks wide (x -7..23); two sit on it."""
+    P, I, A = '#p', '#i', '#b'
+    els = []
+    for x in (-6.6, 20.6):
+        els += [B(x, 0.0, 3.6, x + 2.0, 7.4, 5.2, I), B(x, 0.0, 11.2, x + 2.0, 7.4, 12.8, I),
+                B(x, 6.2, 3.6, x + 2.0, 7.4, 12.8, I), B(x, 0.0, 3.2, x + 2.0, 1.0, 13.4, I),
+                B(x, 7.4, 2.0, x + 2.0, 18.6, 3.4, I), B(x, 11.6, 3.4, x + 2.0, 12.8, 12.0, I),
+                B(x, 8.6, 11.0, x + 2.0, 12.8, 12.4, I), B(x - 0.3, 11.2, 11.6, x + 2.3, 13.2, 13.4, I),
+                B(x - 0.4, 14.6, 1.7, x + 2.4, 16.6, 2.1, A)]
+    for (z0, z1) in ((3.8, 6.4), (6.8, 9.4), (9.8, 12.4)):
+        els += tiled([-7.0, 7.4, z0], [23.0, SEAT_TOP, z1], P)
+    for (y0, y1) in ((10.4, 12.4), (13.2, 15.2)):
+        els += tiled([-6.4, y0, 2.2], [22.4, y1, 3.0], P)
+    els += tiled([-7.0, 16.0, 1.8], [23.0, 18.2, 3.2], P)
+    els.append(B(-3.0, 18.2, 2.0, 19.0, 19.0, 3.0, P))
+    return G.model({'p': OAK_PLANK, 'i': IRON, 'b': G.BRASS}, els, particle=OAK_PLANK)
+
+
+def stone_bench(G):
+    """A bench of the old masons: a worn slab on two carved blocks, moss in the joints. Two blocks wide; two sit."""
+    S, M = '#s', '#m'
+    els = []
+    for x in (-5.0, 16.6):
+        els += [B(x, 0.0, 4.4, x + 4.4, 6.4, 11.6, S), B(x - 0.4, 0.0, 4.0, x + 4.8, 1.4, 12.0, M),
+                B(x - 0.4, 5.4, 4.0, x + 4.8, 6.4, 12.0, S)]
+    els += tiled([-7.0, 6.4, 3.4], [23.0, SEAT_TOP, 12.6], '#t')
+    els += [B(-7.0, 6.2, 3.2, -2.0, 6.6, 6.0, M), B(14.0, 6.2, 10.4, 21.0, 6.6, 12.8, M)]
+    return G.model({'s': STONE, 'm': MOSSY, 't': ANDESITE}, els, particle=STONE)
+
+
+def notice_board(G):
+    """The Registry's notice board: two oak posts, a boarded panel under a small shingled roof, notices pinned to
+    it. Two blocks wide (x -8..24), a block and three quarters high."""
+    W, P, D = '#w', '#p', '#d'
+    els = [B(-7.0, 0.0, 7.0, -4.6, 26.0, 9.4, W), B(20.6, 0.0, 7.0, 23.0, 26.0, 9.4, W)]
+    els += tiled([-4.6, 8.0, 7.6], [20.6, 24.0, 8.8], P)
+    els += [B(-5.0, 7.0, 7.3, 21.0, 8.0, 9.1, W), B(-5.0, 24.0, 7.3, 21.0, 25.0, 9.1, W)]
+    els += tiled([-8.0, 26.0, 5.6], [24.0, 27.2, 10.8], D)
+    els += tiled([-7.0, 27.2, 6.6], [23.0, 28.2, 9.8], D)
+    for (x0, y0, x1, y1, a) in ((-3.0, 15.0, 2.6, 22.6, 0), (4.0, 13.0, 9.0, 19.6, 0), (4.4, 20.2, 8.4, 23.4, 0),
+                                (10.6, 15.6, 16.0, 22.8, 0), (16.8, 10.0, 19.8, 14.4, 0), (-2.4, 9.4, 2.0, 13.8, 0)):
+        e = face_box([x0, y0, 8.8], [x1, y1, 9.0], '#n')
+        e['faces']['south']['uv'] = [0, 0, 16, 16]
+        els.append(e)
+        els.append(B((x0 + x1) / 2 - 0.3, y1 - 1.0, 9.0, (x0 + x1) / 2 + 0.3, y1 - 0.4, 9.3, '#b'))
+    return G.model({'w': OAK, 'p': OAK_PLANK, 'd': DARK, 'n': G.NS + 'note', 'b': G.BRASS}, els, particle=OAK_PLANK)
+
+
+def odds_board(G):
+    """The bookie's board: a slate in an oak frame on a folding stand, the day's odds chalked on it, a rag and a
+    stub of chalk on the ledge."""
+    W = '#w'
+    els = [B(2.0, 0.0, 9.6, 3.6, 24.0, 11.2, W, r=R(-22.5, 'x', 2.8, 24.0, 10.4)),
+           B(12.4, 0.0, 9.6, 14.0, 24.0, 11.2, W, r=R(-22.5, 'x', 13.2, 24.0, 10.4)),
+           B(7.2, 0.0, 9.2, 8.8, 23.0, 10.6, W, r=R(22.5, 'x', 8.0, 23.0, 9.9))]
+    slate = face_box([1.0, 7.0, 10.0], [15.0, 23.0, 11.0], W)
+    slate['faces']['south'] = {'texture': '#s', 'uv': [0, 0, 16, 16]}
+    slate['rotation'] = R(-22.5, 'x', 8.0, 24.0, 10.4)
+    els.append(slate)
+    els += [B(1.0, 6.0, 10.0, 15.0, 7.0, 13.0, W, r=R(-22.5, 'x', 8.0, 24.0, 10.4)),
+            B(3.0, 7.0, 11.2, 6.0, 7.8, 12.6, '#r', r=R(-22.5, 'x', 8.0, 24.0, 10.4)),
+            B(10.0, 7.0, 11.4, 11.6, 7.5, 12.0, '#c', r=R(-22.5, 'x', 8.0, 24.0, 10.4))]
+    return G.model({'w': OAK, 's': G.NS + 'slate', 'r': RED, 'c': CREAM}, els, particle=OAK)
+
+
+def _desk(G, crystal=False):
+    P, W, A = '#p', '#w', '#b'
+    els = tiled([-5.0, 11.0, 2.0], [21.0, 12.6, 14.0], P)
+    els += [B(-4.0, 0.0, 3.0, 4.0, 11.0, 13.0, W), B(18.6, 0.0, 3.0, 20.2, 11.0, 4.6, W),
+            B(18.6, 0.0, 11.4, 20.2, 11.0, 13.0, W), B(4.0, 7.6, 3.4, 18.6, 11.0, 4.4, W)]
+    for y in (1.4, 4.6, 7.8):                                             # three drawers with brass pulls
+        els += [B(-3.4, y, 12.9, 3.4, y + 2.6, 13.3, P), B(-0.6, y + 1.0, 13.3, 0.6, y + 1.6, 13.8, A)]
+    # a ledger open on the top, an ink pot, a pounce pot, a stack of slips
+    els += [B(3.0, 12.6, 6.0, 12.0, 13.2, 12.0, '#l'), B(3.4, 13.2, 6.4, 7.3, 13.6, 11.6, '#n'),
+            B(7.7, 13.2, 6.4, 11.6, 13.6, 11.6, '#n'), B(14.4, 12.6, 9.4, 16.4, 14.4, 11.4, '#i'),
+            B(14.9, 14.4, 9.9, 15.9, 14.8, 10.9, A), B(17.2, 12.6, 6.0, 19.6, 13.8, 9.0, '#n'),
+            B(15.0, 14.4, 10.2, 15.4, 19.0, 10.6, '#q', r=R(22.5, 'z', 15.2, 14.4, 10.4))]
+    tex = {'p': OAK_PLANK, 'w': DARK, 'b': G.BRASS, 'l': LEATHER, 'n': G.NS + 'note', 'i': IRON, 'q': CREAM}
+    if crystal:
+        # the Liquidator's: a brass tripod with a cut crystal in it, a tray of shards, coin in two piles
+        els += [B(-2.6, 12.6, 5.4, 1.4, 13.2, 9.4, A), B(-1.6, 13.2, 6.4, 0.4, 15.4, 8.4, A),
+                B(-1.9, 15.0, 6.1, 0.7, 20.4, 8.7, '#c', r=R(45, 'y', -0.6, 15.0, 7.4)),
+                B(-1.3, 20.4, 6.7, 0.1, 22.4, 8.1, '#c', r=R(45, 'y', -0.6, 20.4, 7.4)),
+                B(-3.4, 12.6, 10.4, 0.6, 13.4, 13.0, W), B(-2.8, 13.4, 10.9, -1.6, 14.6, 12.1, '#c'),
+                B(-1.0, 13.4, 11.2, 0.0, 14.2, 12.4, '#c', r=R(22.5, 'y', -0.5, 13.4, 11.8)),
+                B(13.0, 12.6, 4.0, 15.0, 14.6, 6.0, '#g'), B(15.6, 12.6, 4.4, 17.6, 13.8, 6.4, '#g')]
+        tex.update({'c': CRYSTAL, 'g': G.NS + 'gilt'})
+    return G.model(tex, els, particle=OAK_PLANK)
+
+
+def desk(G):
+    """A clerk's desk: an oak top on a pedestal of three drawers and two legs, a ledger open on it, ink and a
+    quill. A block and a half wide (x -5..21), three quarters of a block high."""
+    return _desk(G)
+
+
+def crystal_desk(G):
+    """The Liquidator's desk: the clerk's desk with a cut crystal in a brass stand, a tray of shards and coin."""
+    return _desk(G, crystal=True)
+
+
+def table(G, dress='plain'):
+    """A trestle table (x -7..23, three quarters of a block high) and what lies on it: nothing; a joiner's tools;
+    the morning's catch; a chart; the assayer's balance; honey; hooks and line; ore to sort."""
+    P, W = '#p', '#w'
+    els = tiled([-7.0, 10.6, 2.4], [23.0, 12.0, 13.6], P)
+    for x in (-4.0, 18.4):
+        els += [B(x, 0.0, 3.0, x + 1.6, 10.8, 4.6, W, r=R(22.5, 'x', x + 0.8, 10.6, 5.6)),
+                B(x, 0.0, 11.4, x + 1.6, 10.8, 13.0, W, r=R(-22.5, 'x', x + 0.8, 10.6, 10.4)),
+                B(x - 0.2, 9.6, 4.0, x + 1.8, 10.6, 12.0, W)]
+    els.append(B(-2.4, 4.6, 7.4, 18.4, 5.8, 8.6, W))
+    tex = {'p': PLANK, 'w': SPRUCE}
+    T = 12.0
+    if dress == 'work':
+        els += [B(-5.0, T, 9.6, -1.0, T + 3.0, 13.0, '#i'), B(-4.0, T + 3.0, 10.4, -2.0, T + 4.0, 12.2, '#i'),   # a vice
+                B(2.0, T, 4.0, 10.0, T + 1.6, 6.4, '#w'), B(4.4, T + 1.6, 4.4, 7.6, T + 3.0, 6.0, '#w'),       # a plane
+                B(12.0, T, 8.6, 20.6, T + 0.5, 11.4, '#s', r=R(22.5, 'y', 16.0, T, 10.0)),                  # a saw's blade
+                B(11.0, T, 9.0, 13.4, T + 1.4, 11.0, '#w', r=R(22.5, 'y', 16.0, T, 10.0)),
+                B(13.0, T, 3.6, 14.2, T + 1.2, 8.0, '#w'), B(12.2, T + 0.2, 3.0, 15.0, T + 1.8, 4.6, '#i'),    # a mallet
+                B(17.0, T, 4.0, 21.0, T + 2.2, 7.0, '#p')]                                                # an offcut
+        tex.update({'i': IRON, 's': STEEL})
+    elif dress == 'fish':
+        for (x, z, a) in ((-3.0, 5.0, 0), (3.0, 8.4, 22.5), (9.4, 4.6, -22.5)):
+            els += [B(x, T, z, x + 6.0, T + 1.4, z + 2.4, '#f', r=R(a, 'y', x + 3.0, T, z + 1.2)),
+                    B(x + 6.0, T + 0.2, z + 0.4, x + 7.6, T + 1.2, z + 2.0, '#g', r=R(a, 'y', x + 3.0, T, z + 1.2))]
+        els += [B(14.0, T, 9.0, 19.0, T + 0.4, 10.2, '#s'), B(19.0, T, 9.2, 21.4, T + 0.8, 10.0, '#w'),        # a knife
+                B(15.0, T, 3.4, 21.0, T + 3.4, 8.0, '#k'), B(15.6, T + 3.0, 4.0, 20.4, T + 3.6, 7.4, '#f')]    # a creel
+        tex.update({'f': G.NS + 'smoked_fish', 'g': 'minecraft:block/light_gray_terracotta', 's': STEEL,
+                    'k': G.NS + 'wicker'})
+    elif dress == 'map':
+        m = face_box([-4.0, T, 3.6], [14.0, T + 0.3, 12.4], '#n')
+        m['faces']['up'] = {'texture': '#m', 'uv': [0, 0, 16, 16]}
+        els += [m, B(-5.0, T, 3.0, -3.6, T + 1.4, 13.0, '#n'),                                             # a rolled edge
+                B(2.0, T + 0.3, 6.0, 3.4, T + 2.4, 7.4, '#r'), B(8.0, T + 0.3, 9.0, 9.4, T + 2.0, 10.4, '#i'),   # markers
+                B(15.6, T, 4.0, 21.0, T + 1.6, 6.4, '#l'), B(16.0, T + 1.6, 4.2, 20.6, T + 2.8, 6.2, '#l'),    # books
+                B(17.0, T, 9.0, 19.4, T + 3.6, 11.4, '#b'), B(17.6, T + 3.6, 9.6, 18.8, T + 6.6, 10.8, '#c')]  # a candle
+        tex.update({'n': G.NS + 'note', 'm': G.NS + 'chart', 'r': RED, 'i': IRON, 'l': LEATHER, 'b': G.BRASS,
+                    'c': CREAM})
+    elif dress == 'assay':
+        els += [B(6.6, T, 7.0, 9.4, T + 0.8, 9.0, '#b'), B(7.6, T + 0.8, 7.6, 8.4, T + 9.0, 8.4, '#b'),        # a balance
+                B(1.0, T + 8.4, 7.7, 15.0, T + 9.2, 8.3, '#b'),
+                B(1.6, T + 3.0, 7.9, 1.9, T + 8.4, 8.1, '#i'), B(14.1, T + 3.0, 7.9, 14.4, T + 8.4, 8.1, '#i'),
+                B(-0.4, T + 2.4, 6.0, 3.8, T + 3.0, 10.0, '#b'), B(12.2, T + 2.4, 6.0, 16.4, T + 3.0, 10.0, '#b'),
+                B(12.8, T + 3.0, 6.8, 15.6, T + 4.8, 9.2, '#o'),
+                B(-5.0, T, 3.4, -1.0, T + 2.6, 6.4, '#o'), B(-4.4, T, 9.6, -1.6, T + 2.0, 12.0, '#u'),         # samples
+                B(18.0, T, 4.0, 21.4, T + 3.0, 7.4, '#i'), B(18.6, T + 3.0, 4.6, 20.8, T + 3.4, 6.8, '#e', shade=False),
+                B(17.0, T, 10.0, 21.0, T + 0.6, 12.6, '#n')]
+        tex.update({'b': G.BRASS, 'i': IRON, 'o': RAW_IRON, 'u': RAW_COPPER, 'e': G.NS + 'embers', 'n': G.NS + 'note'})
+    elif dress == 'honey':
+        for (x, z, h) in ((-4.0, 4.0, 4.6), (0.6, 5.0, 3.6), (-3.0, 9.0, 3.6), (16.0, 9.0, 4.6)):
+            els += [B(x, T, z, x + 3.4, T + h, z + 3.4, '#h'), B(x + 0.4, T + h, z + 0.4, x + 3.0, T + h + 0.8, z + 3.0, '#c')]
+        els += [B(6.0, T, 4.0, 13.0, T + 1.0, 12.0, '#p'), B(6.6, T + 1.0, 4.6, 12.4, T + 2.4, 7.4, '#o'),     # comb on a board
+                B(7.0, T + 1.0, 8.4, 12.0, T + 2.0, 11.4, '#o'),
+                B(17.0, T, 4.0, 20.0, T + 2.6, 7.0, '#k'), B(15.0, T + 0.2, 5.0, 17.2, T + 0.8, 5.8, '#w')]    # a dipper
+        tex.update({'h': HONEY, 'c': CREAM, 'o': 'minecraft:block/honeycomb_block', 'k': G.NS + 'wicker'})
+    elif dress == 'hook':
+        els += octo(B(-4.6, T, 4.6, 1.4, T + 1.8, 10.6, '#r', uv=[0, 0, 16, 16]), [-1.6, T, 7.6])              # a coil of line
+        for (x, z, a) in ((5.0, 4.6, 0), (10.0, 7.4, 22.5), (14.6, 4.2, -22.5)):                              # three hooks
+            els += [B(x, T, z, x + 1.0, T + 0.8, z + 5.0, '#i', r=R(a, 'y', x + 0.5, T, z + 2.5)),
+                    B(x - 1.6, T, z + 4.2, x + 2.6, T + 0.8, z + 5.2, '#i', r=R(a, 'y', x + 0.5, T, z + 2.5)),
+                    B(x - 1.6, T, z + 2.6, x - 0.8, T + 0.8, z + 4.2, '#i', r=R(a, 'y', x + 0.5, T, z + 2.5)),
+                    B(x + 1.8, T, z + 2.6, x + 2.6, T + 0.8, z + 4.2, '#i', r=R(a, 'y', x + 0.5, T, z + 2.5))]
+        els += [B(17.6, T, 9.0, 21.6, T + 2.4, 12.6, '#s'), B(18.0, T + 2.4, 9.4, 21.2, T + 3.2, 12.2, '#i')]   # a whetstone, a file box
+        tex.update({'r': G.ROPE, 'i': IRON, 's': TUFF})
+    elif dress == 'sort':
+        rng = random.Random(8617)
+        els += [B(-6.0, T, 3.0, 8.0, T + 0.8, 13.0, '#w'), B(-6.0, T + 0.8, 3.0, -5.2, T + 2.6, 13.0, '#w'),
+                B(7.2, T + 0.8, 3.0, 8.0, T + 2.6, 13.0, '#w'), B(-5.2, T + 0.8, 12.2, 7.2, T + 2.6, 13.0, '#w'),
+                B(-5.2, T + 0.8, 3.0, 7.2, T + 2.6, 3.8, '#w')]
+        els += G._lumps(rng, -5.0, 7.0, 3.8, 12.2, T + 0.8, T + 4.2, 12, ('#o', '#o', '#u', '#s'), size=(2.0, 3.2))
+        els += G._lumps(rng, 11.0, 21.0, 4.0, 12.0, T, T + 3.0, 7, ('#s', '#s', '#o'), size=(1.8, 2.8))
+        els += [B(9.6, T, 9.4, 10.8, T + 1.2, 13.0, '#w'), B(9.0, T + 0.2, 8.0, 11.4, T + 1.6, 9.6, '#i')]      # a cobbing hammer
+        tex.update({'o': RAW_IRON, 'u': RAW_COPPER, 's': TUFF, 'i': IRON})
+    return G.model(tex, els, particle=PLANK)
+
+
+def easel(G):
+    """The painter's easel: three legs, a ledge, a canvas with the bay half done on it."""
+    W = '#w'
+    lean = R(-22.5, 'x', 8.0, 0.0, 9.0)
+    els = [B(2.6, 0.0, 8.4, 4.0, 27.0, 9.6, W, r=lean), B(12.0, 0.0, 8.4, 13.4, 27.0, 9.6, W, r=lean),
+           B(7.4, 0.0, 3.0, 8.6, 25.0, 4.2, W, r=R(22.5, 'x', 8.0, 25.0, 3.6)),
+           B(2.0, 8.6, 9.4, 14.0, 9.8, 11.6, W, r=lean), B(4.0, 23.0, 8.8, 12.0, 24.0, 9.8, W, r=lean)]
+    c = face_box([1.6, 9.8, 9.6], [14.4, 23.0, 10.4], '#e')
+    c['faces']['south'] = {'texture': '#c', 'uv': [0, 0, 16, 16]}
+    c['rotation'] = lean
+    els.append(c)
+    return G.model({'w': OAK, 'c': G.NS + 'canvas', 'e': CREAM}, els, particle=OAK)
+
+
+def paint_box(G):
+    """A painter's box, open: pots of colour in a row, brushes in a jar, a rag over the lid."""
+    W = '#w'
+    els = [B(2.0, 0.0, 4.0, 14.0, 3.0, 11.0, W), B(2.0, 3.0, 10.2, 14.0, 9.6, 11.0, W, r=R(22.5, 'x', 8.0, 3.0, 10.6)),
+           B(2.6, 3.0, 4.6, 13.4, 3.4, 10.0, '#d')]
+    for i, t in enumerate(('minecraft:block/blue_concrete', 'minecraft:block/red_concrete',
+                           'minecraft:block/yellow_concrete', 'minecraft:block/green_concrete')):
+        els.append(B(3.0 + i * 2.6, 3.4, 5.0, 5.0 + i * 2.6, 4.8, 7.0, '#c%d' % i))
+    els += [B(10.6, 3.4, 7.6, 12.8, 6.4, 9.6, '#j'), B(11.0, 6.4, 8.0, 11.4, 10.6, 8.4, W, r=R(22.5, 'z', 11.2, 6.4, 8.2)),
+            B(11.8, 6.4, 8.6, 12.2, 9.8, 9.0, W, r=R(-22.5, 'x', 12.0, 6.4, 8.8)),
+            B(3.0, 3.4, 7.8, 9.0, 4.0, 9.6, '#r')]
+    tex = {'w': OAK, 'd': DARK, 'j': CREAM, 'r': RED}
+    tex.update({'c%d' % i: t for i, t in enumerate(('minecraft:block/blue_concrete', 'minecraft:block/red_concrete',
+                                                    'minecraft:block/yellow_concrete', 'minecraft:block/green_concrete'))})
+    return G.model(tex, els, particle=OAK)
+
+
+def plaque(G):
+    """A bronze tablet let into a wall or a parapet (the wall behind it at z = 0): a moulded rim, three lines cut
+    into it, a boss in each corner. What it says is the place's own business (a name, a dedication)."""
+    e = face_box([1.6, 3.6, 0.0], [14.4, 12.4, 0.9], '#b')
+    e['faces']['south'] = {'texture': '#t', 'uv': [0, 0, 16, 16]}
+    els = [B(1.0, 3.0, 0.0, 15.0, 13.0, 0.5, '#b'), e]
+    for (x, y) in ((1.8, 3.8), (13.2, 3.8), (1.8, 11.2), (13.2, 11.2)):
+        els.append(B(x, y, 0.9, x + 1.0, y + 1.0, 1.3, '#g'))
+    return G.model({'b': G.BRONZE, 't': G.NS + 'tablet', 'g': G.BRASS}, els, particle=G.BRONZE)
+
+
+def well(G):
+    """A village well, all of it: a ring of field stone a block and a half across with water standing in it, two
+    oak posts, the windlass with its rope and crank, a bucket set down on the rim, a shingled roof. Two blocks high."""
+    W, D, S = '#w', '#d', '#s'
+    els = ring('y', 8.0, 8.0, 12.6, 8.8, 0.0, 9.0, S)
+    els += octo(B(-1.0, 5.6, -1.0, 17.0, 6.2, 17.0, '#a', uv=[0, 0, 16, 16]), [8.0, 5.6, 8.0])
+    els += octo(B(-4.9, 8.4, 2.6, -0.6, 9.5, 13.4, '#m'), [8.0, 8.4, 8.0])       # moss on two of the eight stones
+    for x in (-4.6, 18.2):
+        els += tiled([x, 9.0, 6.8], [x + 2.4, 27.6, 9.2], W)
+    els += lying(-2.2, 18.2, 19.0, 8.0, 1.6, '#l', '#t')
+    els += [B(3.0, 17.0, 6.0, 13.0, 21.0, 10.0, '#r', uv=[0, 0, 16, 8]), B(7.6, 6.2, 7.6, 8.4, 17.0, 8.4, '#r'),
+            B(20.6, 18.4, 7.4, 23.0, 19.6, 8.6, '#i'), B(22.0, 13.6, 7.4, 23.0, 19.6, 8.6, '#i'),
+            B(22.0, 13.2, 7.2, 26.0, 14.4, 8.8, W)]
+    els += cask(15.4, 0.6, 2.5, 9.0, 5.2, '#p', '#i', '#a')
+    els += [B(12.5, 14.2, 0.3, 13.1, 17.0, 0.9, '#i'), B(17.7, 14.2, 0.3, 18.3, 17.0, 0.9, '#i'),
+            B(12.5, 16.6, 0.3, 18.3, 17.2, 0.9, '#i')]
+    els += tiled([-8.0, 29.9, 8.0], [24.0, 31.3, 18.4], D, rot=R(22.5, 'x', 8.0, 30.6, 8.0))
+    els += tiled([-8.0, 29.9, -2.4], [24.0, 31.3, 8.0], D, rot=R(-22.5, 'x', 8.0, 30.6, 8.0))
+    els += tiled([-7.0, 27.6, 7.0], [23.0, 29.4, 9.0], W)
+    return G.model({'w': OAK, 'd': DARK, 's': COBBLE, 'm': MOSSY, 'l': OAK_LOG, 't': OAK_TOP, 'r': G.ROPE, 'p': PLANK,
+                    'i': IRON, 'a': G.NS + 'trough_water'}, els, particle=OAK)
+
+
+def gable_hoist(G):
+    """A warehouse's hoist: a beam out of the gable (the wall behind it at z = 0) with an iron strap and a brace, a
+    block, the fall hanging two blocks down to a hook with a sack on it."""
+    W, I = '#w', '#i'
+    els = tiled([6.4, 11.0, 0.0], [9.6, 14.4, 15.0], W)
+    els += [B(6.0, 10.6, 12.4, 10.0, 14.8, 13.6, I), B(6.0, 10.6, 3.0, 10.0, 14.8, 4.0, I),
+            B(7.2, 2.0, 0.0, 8.8, 3.6, 11.0, W, r=R(-45, 'x', 8.0, 2.8, 0.8)),
+            B(7.4, 8.0, 12.4, 8.6, 10.6, 13.6, I), B(6.8, 5.6, 11.6, 9.2, 8.2, 14.4, W),
+            B(6.4, 6.4, 12.6, 9.6, 7.4, 13.4, I),
+            B(7.7, -9.0, 12.7, 8.3, 5.6, 13.3, '#r'), B(7.3, -10.6, 12.3, 8.7, -9.0, 13.7, I),
+            B(7.6, -12.4, 12.6, 8.4, -10.6, 13.4, I), B(7.6, -12.4, 11.4, 8.4, -11.6, 12.6, I),
+            B(5.4, -16.0, 10.4, 10.6, -12.0, 15.6, '#b'), B(6.4, -12.0, 11.6, 9.6, -11.0, 14.4, '#b')]
+    return G.model({'w': TAR, 'i': IRON, 'r': G.ROPE, 'b': G.NS + 'burlap'}, els, particle=TAR)
+
+
+def statue_warden(G):
+    """A Warden of the Watch in stone: helm with a ridge, cloak, a kite shield grounded before him, a spear at his
+    side. Two blocks and three quarters at scale 1 (foot at y = -16); the Colosseum stands them bigger."""
+    S, D = '#s', '#d'
+    els = [B(1.6, -16.0, 2.6, 14.4, -14.0, 13.4, D), B(2.6, -14.0, 3.6, 13.4, -13.0, 12.4, D),
+           B(4.4, -13.0, 6.0, 7.4, -1.0, 10.0, S), B(8.6, -13.0, 6.0, 11.6, -1.0, 10.0, S),
+           B(4.0, -13.0, 5.6, 7.8, -11.4, 11.4, S), B(8.2, -13.0, 5.6, 12.0, -11.4, 11.4, S),      # boots
+           B(3.8, -3.0, 5.4, 12.2, 4.0, 10.6, S), B(3.4, 2.4, 5.2, 12.6, 3.6, 10.8, D),            # skirt, belt
+           B(3.6, 4.0, 5.6, 12.4, 14.6, 10.4, S), B(5.6, 6.0, 10.4, 10.4, 12.0, 10.9, D),          # torso, a plate
+           B(1.2, 11.6, 5.0, 4.6, 15.6, 11.0, S), B(11.4, 11.6, 5.0, 14.8, 15.6, 11.0, S),         # pauldrons
+           B(1.6, 2.6, 6.0, 4.2, 11.6, 10.0, S), B(11.8, 2.6, 6.0, 14.4, 11.6, 10.0, S),           # arms
+           B(11.6, 1.0, 5.8, 14.6, 3.2, 10.2, S),                                               # the spear hand
+           B(6.4, 14.6, 6.4, 9.6, 16.0, 9.6, S),                                                # neck
+           B(5.2, 16.0, 5.4, 10.8, 21.6, 10.6, S), B(4.8, 19.4, 5.0, 11.2, 20.4, 11.0, D),         # head, the helm's rim
+           B(7.4, 21.6, 4.8, 8.6, 23.6, 11.2, D), B(6.4, 16.0, 10.6, 9.6, 19.0, 11.0, D),          # ridge, the face's guard
+           B(3.2, -8.0, 3.8, 12.8, 14.0, 5.2, S), B(2.6, -12.0, 3.4, 13.4, -8.0, 5.0, S),          # cloak
+           B(4.6, -9.0, 10.6, 11.4, 6.0, 11.8, D), B(5.6, -13.0, 10.6, 10.4, -9.0, 11.8, D),       # the shield
+           B(7.0, -3.0, 11.8, 9.0, -1.0, 12.6, S),
+           B(13.0, -13.0, 7.4, 14.2, 28.0, 8.6, D), B(12.4, 27.0, 7.2, 14.8, 29.0, 8.8, D),        # the spear
+           B(13.0, 29.0, 7.6, 14.2, 32.0, 8.4, D)]
+    return G.model({'s': ANDESITE, 'd': SMOOTH}, els, particle=ANDESITE)
+
+
+def finial(G):
+    """The gilt finial on the Proctor's box: a ball on a stem, a spike."""
+    els = drum(8.0, 8.0, 2.4, 0.0, 1.6, '#g') + [B(7.2, 1.6, 7.2, 8.8, 5.0, 8.8, '#g')]
+    els += octo(B(5.4, 5.0, 5.4, 10.6, 10.2, 10.6, '#g', uv=[0, 0, 16, 16]), [8.0, 5.0, 8.0])
+    els += [B(7.0, 10.2, 7.0, 9.0, 12.0, 9.0, '#g'), B(7.5, 12.0, 7.5, 8.5, 17.0, 8.5, '#g')]
+    return G.model({'g': G.NS + 'gilt'}, els, particle=G.NS + 'gilt')
+
+
+def proctor_seat(G):
+    """The Proctor's chair: dark oak, a tall back with a gilt bell let into it, red leather on the seat and arms."""
+    W, C, A = '#w', '#c', '#g'
+    els = [B(2.0, 0.0, 3.0, 4.0, 13.0, 5.0, W), B(12.0, 0.0, 3.0, 14.0, 13.0, 5.0, W),
+           B(2.0, 0.0, 11.0, 4.0, 13.0, 13.0, W), B(12.0, 0.0, 11.0, 14.0, 13.0, 13.0, W),
+           B(2.0, 6.6, 3.0, 14.0, 7.8, 13.0, W), B(3.0, 7.8, 4.4, 13.0, SEAT_TOP, 12.6, C),
+           B(2.0, 7.8, 2.0, 14.0, 28.0, 3.6, W), B(3.4, 10.0, 3.6, 12.6, 24.0, 4.0, C),
+           B(1.4, 28.0, 1.6, 14.6, 29.6, 4.0, W), B(6.6, 29.6, 2.0, 9.4, 31.6, 3.6, A),
+           B(1.6, 12.4, 3.0, 4.4, 13.6, 13.4, W), B(11.6, 12.4, 3.0, 14.4, 13.6, 13.4, W),
+           B(2.0, 13.6, 4.0, 4.0, 14.2, 12.6, C), B(12.0, 13.6, 4.0, 14.0, 14.2, 12.6, C),
+           B(6.8, 25.0, 3.6, 9.2, 27.4, 4.1, A)]
+    return G.model({'w': DARK, 'c': RED, 'g': G.NS + 'gilt'}, els, particle=DARK)
+
+
+def shop_sign(G):
+    """A shop's sign (the base model; one child per trade swaps the picture): a wrought bracket out of the wall
+    (z = 0), a board hanging from it on two links, the trade's picture on both of its faces."""
+    I, W = '#i', '#w'
+    els = [B(6.8, 8.0, 0.0, 9.2, 16.0, 0.8, I), B(7.4, 13.6, 0.8, 8.6, 14.8, 15.0, I),
+           B(7.5, 9.0, 0.4, 8.5, 10.0, 7.0, I, r=R(-45, 'x', 8.0, 9.5, 3.6)),
+           B(7.2, 13.2, 14.4, 8.8, 15.2, 15.6, '#b'),
+           B(7.7, 11.6, 3.6, 8.3, 13.6, 4.2, I), B(7.7, 11.6, 12.0, 8.3, 13.6, 12.6, I)]
+    board = face_box([7.3, 1.0, 2.6], [8.7, 11.6, 13.6], W)
+    els += [board, B(7.1, 0.6, 2.2, 8.9, 1.4, 14.0, '#d'), B(7.1, 11.2, 2.2, 8.9, 12.0, 14.0, '#d')]
+    els += [sprite_x(4.0, 2.2, 12.2, 10.4, 8.78, '#icon'), sprite_x(4.0, 2.2, 12.2, 10.4, 7.22, '#icon')]
+    return G.model({'i': IRON, 'w': OAK_PLANK, 'd': DARK, 'b': G.BRASS, 'icon': SIGNS['ladle']}, els, particle=OAK_PLANK)
+
+
+# -------------------------------------------------------------------------------------------- cloth and arms
+def banner(G):
+    """A banner on a wall (z = 0): a rod with gilt ends on two iron hooks, the cloth hanging from it with a swallow
+    tail. The base model; a child per cloth swaps the picture."""
+    els = [B(1.0, 13.4, 0.8, 15.0, 14.8, 2.2, '#w'), B(0.2, 13.0, 0.4, 1.4, 15.2, 2.6, '#g'),
+           B(14.6, 13.0, 0.4, 15.8, 15.2, 2.6, '#g'), B(3.4, 13.0, 0.0, 4.4, 15.4, 0.8, '#i'),
+           B(11.6, 13.0, 0.0, 12.6, 15.4, 0.8, '#i')]
+    c = face_box([3.0, -16.0, 1.3], [13.0, 14.0, 1.6], '#c')
+    for f in ('north', 'south'):
+        c['faces'][f] = {'texture': '#c', 'uv': [0, 0, 8, 16] if f == 'south' else [8, 0, 0, 16]}
+    for f in ('east', 'west', 'up', 'down'):
+        del c['faces'][f]
+    els.append(c)
+    return G.model({'w': DARK, 'g': G.NS + 'gilt', 'i': IRON, 'c': G.NS + 'cloth_town'}, els, particle=DARK)
+
+
+def pennant(G, cloth):
+    """A pennant on a short staff, to stand on a roof's ridge, a turret or a gate: the staff with a gilt knob, the
+    cloth streaming to the model's right (+x)."""
+    els = tiled([7.3, 0.0, 7.3], [8.7, 29.0, 8.7], '#w') + drum(8.0, 8.0, 1.3, 29.0, 31.0, '#g')
+    c = face_box([8.7, 17.0, 7.85], [26.0, 28.0, 8.15], '#c')
+    for f in ('north', 'south'):
+        c['faces'][f] = {'texture': '#c', 'uv': [0, 0, 12, 16] if f == 'south' else [12, 0, 0, 16]}
+    els.append(c)
+    # the fly: two tongues
+    for (y0, y1, v0, v1) in ((23.6, 28.0, 0, 6.4), (17.0, 21.4, 9.6, 16)):
+        t = face_box([26.0, y0, 7.85], [31.0, y1, 8.15], '#c')
+        for f in ('north', 'south'):
+            t['faces'][f] = {'texture': '#c', 'uv': [12, v0, 16, v1] if f == 'south' else [16, v0, 12, v1]}
+        els.append(t)
+    return G.model({'w': DARK, 'g': G.NS + 'gilt', 'c': G.NS + 'pennant_' + cloth}, els, particle=DARK)
+
+
+def banner_pole(G, torn=False):
+    """A standard on its pole: a spear-headed staff (foot at y = -16), a cross bar, the cloth hanging from it. Torn:
+    the King's, left where it fell."""
+    els = tiled([7.2, -16.0, 7.2], [8.8, 28.0, 8.8], '#w')
+    els += [B(7.4, 28.0, 7.4, 8.6, 32.0, 8.6, '#i'), B(1.0, 24.6, 7.3, 15.0, 26.0, 8.7, '#w'),
+            B(0.4, 24.2, 7.0, 1.6, 26.4, 9.0, '#g'), B(14.4, 24.2, 7.0, 15.6, 26.4, 9.0, '#g')]
+    c = face_box([2.6, -2.0, 8.7], [13.4, 25.0, 9.0], '#c')
+    for f in ('north', 'south'):
+        c['faces'][f] = {'texture': '#c', 'uv': [0, 0, 8, 16] if f == 'south' else [8, 0, 0, 16]}
+    for f in ('east', 'west', 'up', 'down'):
+        del c['faces'][f]
+    els.append(c)
+    return G.model({'w': TAR, 'i': IRON, 'g': G.NS + ('bronze' if torn else 'gilt'),
+                    'c': G.NS + ('cloth_king' if torn else 'cloth_watch')}, els, particle=TAR)
+
+
+def crest(G, name):
+    """A crest on a wall (z = 0): a heater shield in three courses with a raised rim, its device painted on."""
+    span = (2.0, 1.0, 14.0, 15.0)
+    t, e = G.NS + 'crest_' + name, '#e'
+    els = [plate(2.0, 8.0, 14.0, 15.0, 0.0, 1.2, '#c', e, span, flip=True),
+           plate(2.8, 5.4, 13.2, 8.0, 0.0, 1.2, '#c', e, span, flip=True),
+           plate(4.2, 3.0, 11.8, 5.4, 0.0, 1.2, '#c', e, span, flip=True),
+           plate(6.2, 1.0, 9.8, 3.0, 0.0, 1.2, '#c', e, span, flip=True),
+           B(1.4, 14.4, 0.0, 14.6, 15.6, 1.6, e), B(1.4, 7.6, 0.0, 2.6, 14.4, 1.6, e), B(13.4, 7.6, 0.0, 14.6, 14.4, 1.6, e)]
+    return G.model({'c': t, 'e': G.BRONZE if name == 'king' else G.NS + 'gilt'}, els, particle=t)
+
+
+def wall_shield(G, colour):
+    """A round shield hung on a wall (z = 0): quartered, an iron rim and a boss."""
+    t = G.NS + 'shield_' + colour
+    span = (2.0, 2.0, 14.0, 14.0)
+    els = [plate(4.6, 2.0, 11.4, 14.0, 0.0, 1.2, '#c', '#i', span, flip=True),
+           plate(2.0, 4.6, 14.0, 11.4, 0.0, 1.2, '#c', '#i', span, flip=True),
+           plate(3.0, 3.0, 13.0, 13.0, 0.0, 1.25, '#c', '#i', span, flip=True)]
+    els += octo(B(6.4, 6.4, 1.2, 9.6, 9.6, 2.4, '#i'), [8.0, 8.0, 1.2], 'z')
+    return G.model({'c': t, 'i': IRON}, els, particle=IRON)
+
+
+# ------------------------------------------------------------------------------------------- carts and stores
+def wagon(G, load=None):
+    """A four-wheeled wagon, its pole in front (+z): a boarded bed with stake sides on two axles. Empty, loaded with
+    saw logs under a chain, or with hay. A block wide, three long at scale 1; the island stands it bigger."""
+    P, W, I = '#p', '#w', '#i'
+    els = tiled([0.6, 9.0, -16.0], [15.4, 10.4, 20.0], P)
+    tex = {'p': PLANK, 'w': SPRUCE, 'i': IRON}
+    if load != 'timber':
+        els += tiled([0.6, 10.4, -16.0], [1.8, 14.6, 20.0], P) + tiled([14.2, 10.4, -16.0], [15.4, 14.6, 20.0], P)
+        els += [B(1.8, 10.4, -16.0, 14.2, 14.6, -14.8, P), B(1.8, 10.4, 18.8, 14.2, 13.0, 20.0, P)]
+    for z in (-12.0, 1.0, 14.0):
+        els += [B(0.0, 8.4, z, 0.8, 17.0, z + 1.4, W), B(15.2, 8.4, z, 16.0, 17.0, z + 1.4, W)]
+    for z in (-9.0, 13.0):
+        els += [B(-1.0, 5.4, z - 0.8, 17.0, 7.0, z + 0.8, I), B(2.0, 7.0, z - 1.4, 14.0, 9.0, z + 1.4, W)]
+        for x in (-2.6, 16.6):
+            els += wheel(x, x + 2.0, 6.2, z, 6.2)
+    els += tiled([7.2, 6.4, 20.0], [8.8, 7.8, 32.0], W)
+    els += [B(3.0, 6.2, 28.6, 13.0, 7.4, 29.8, W), B(6.6, 7.0, 14.0, 9.4, 8.2, 20.0, W)]
+    if load == 'timber':
+        for (x, y) in ((3.4, 12.8), (8.0, 12.8), (12.6, 12.8), (5.7, 16.9), (10.3, 16.9)):
+            els += lying_z(-16.0, 23.0, x, y, 2.3, '#l', '#t')
+        for z in (-10.0, 12.0):
+            els += [B(0.6, 10.4, z, 1.2, 18.6, z + 0.8, I), B(14.8, 10.4, z, 15.4, 18.6, z + 0.8, I),
+                    B(0.6, 18.6, z, 15.4, 19.4, z + 0.8, I)]
+        tex.update({'l': LOG, 't': LOG_TOP})
+    elif load == 'hay':
+        els += [B(1.0, 10.4, -15.4, 15.0, 18.0, 19.4, '#s'), B(0.2, 14.0, -14.0, 15.8, 19.0, 17.6, '#s'),
+                B(1.8, 18.0, -13.0, 14.2, 21.6, 16.6, '#s'), B(3.6, 21.6, -10.4, 12.4, 23.6, 13.6, '#s'),
+                B(7.4, 20.0, 2.0, 8.4, 31.0, 3.0, W, r=R(22.5, 'x', 7.9, 20.0, 2.5)),
+                B(6.2, 29.4, 2.0, 9.6, 30.2, 3.0, I, r=R(22.5, 'x', 7.9, 20.0, 2.5))]
+        tex.update({'s': G.NS + 'straw'})
+    return G.model(tex, els, particle=PLANK)
+
+
+def barrels(G):
+    """Three casks: two standing, one on its side on a chock. Two blocks wide."""
+    els = cask(-1.4, 7.0, 4.8, 0.0, 12.6) + cask(8.6, 10.2, 4.4, 0.0, 11.4)
+    els += lying(13.0, 25.6, 4.9, 5.4, 4.6, '#p', '#t')
+    for x in (15.0, 22.4):
+        els += octo(B(x, 0.0, 0.5, x + 1.1, 9.8, 10.3, '#i'), [x + 0.55, 4.9, 5.4], 'x')
+    els += [B(13.6, 0.0, 9.6, 25.0, 1.6, 11.0, '#w'), B(13.6, 0.0, -0.2, 25.0, 1.6, 1.2, '#w'),
+            B(-2.2, 12.6, 6.2, -0.6, 13.4, 7.8, '#w')]                                       # a bung
+    return G.model({'p': PLANK, 'i': IRON, 't': 'minecraft:block/barrel_top', 'w': SPRUCE}, els, particle=PLANK)
+
+
+def cargo(G):
+    """A consignment set down: two cases, a third on top askew, a sack against them, a small cask, a rope over
+    the lot. Two blocks wide."""
+    els = crate(-6.4, 0.0, 2.0, 12.0, 10.6, 11.0) + crate(7.6, 0.0, 4.0, 11.0, 8.6, 10.4)
+    els += crate(-2.0, 10.8, 3.4, 10.0, 7.6, 9.0, r=R(22.5, 'y', 3.0, 10.8, 8.0))
+    els += [B(15.0, 8.8, 5.0, 22.0, 13.0, 13.0, '#b'), B(16.0, 13.0, 6.0, 21.0, 14.2, 12.0, '#b'),
+            B(17.6, 14.2, 8.2, 19.4, 15.6, 9.8, '#r'),
+            B(-6.9, 5.0, 1.5, 6.1, 5.8, 13.5, '#r'), B(-0.4, 0.0, 1.5, 0.4, 10.8, 13.5, '#r')]
+    els += cask(20.4, 1.6, 2.6, 0.0, 7.0, '#p', '#i', '#t')
+    return G.model({'p': PLANK, 'd': DARK, 'b': G.NS + 'burlap', 'r': G.ROPE, 'i': IRON,
+                    't': 'minecraft:block/barrel_top'}, els, particle=PLANK)
+
+
+def tally_post(G):
+    """A tally post of the timber yard: a squared post notched for every load, a slate hung on it, a hatchet mark
+    daubed in red on its head."""
+    els = [B(6.8, 0.0, 6.8, 9.2, 22.0, 9.2, '#w'), B(6.4, 22.0, 6.4, 9.6, 23.4, 9.6, '#r')]
+    for y in (4.0, 6.4, 8.8, 11.2, 13.6):
+        els.append(B(6.6, y, 9.2, 9.4, y + 0.6, 9.5, '#k'))
+    e = face_box([4.0, 14.6, 9.5], [12.0, 21.0, 10.1], '#w')
+    e['faces']['south'] = {'texture': '#s', 'uv': [0, 0, 16, 16]}
+    els += [e, B(7.6, 21.0, 9.5, 8.4, 22.4, 9.9, '#i')]
+    return G.model({'w': SPRUCE, 'r': RED, 'k': COAL, 's': G.NS + 'slate', 'i': IRON}, els, particle=SPRUCE)
+
+
+def stakes(G):
+    """A run of sharpened stakes leaning outward (+z), lashed to a rail: the camp's hedge. Two blocks wide."""
+    els = []
+    for i, x in enumerate((-5.0, 2.6, 10.6, 18.6)):
+        lean = R(22.5, 'x', x, 0.0, 7.0)
+        h = 21.0 + (i % 2) * 2.4
+        els += [B(x - 1.3, 0.0, 5.7, x + 1.3, h, 8.3, '#l', r=lean), B(x - 0.7, h, 6.3, x + 0.7, h + 3.0, 7.7, '#t', r=lean)]
+    els += [B(-8.0, 6.0, 10.2, 24.0, 8.0, 12.2, '#l'), B(-8.0, 13.0, 13.2, 24.0, 14.6, 14.8, '#l')]
+    for x in (-5.0, 2.6, 10.6, 18.6):
+        els.append(B(x - 1.6, 5.6, 9.2, x + 1.6, 8.4, 12.6, '#r'))
+    return G.model({'l': LOG, 't': SPRUCE, 'r': G.ROPE}, els, particle=LOG)
+
+
+def barricade(G):
+    """A cheval de frise across a way: a log with crossed stakes through it. Three blocks wide."""
+    els = lying(-15.0, 31.0, 8.0, 8.0, 2.4, '#l', '#e')
+    for i, x in enumerate((-11.0, -3.0, 5.0, 13.0, 21.0, 28.0)):
+        a = 45 if i % 2 == 0 else -45
+        els += [B(x - 1.0, -3.0, 7.0, x + 1.0, 19.0, 9.0, '#t', r=R(a, 'x', x, 8.0, 8.0)),
+                B(x - 0.5, 19.0, 7.5, x + 0.5, 21.6, 8.5, '#t', r=R(a, 'x', x, 8.0, 8.0))]
+    return G.model({'l': LOG, 'e': LOG_TOP, 't': SPRUCE}, els, particle=LOG)
+
+
+def lances(G):
+    """Three lances left planted in the field, one with what is left of its pennon."""
+    els = []
+    for (x, z, r, h) in ((4.0, 6.0, R(22.5, 'z', 4.5, 0.0, 6.5), 27.0), (11.0, 5.0, R(-22.5, 'x', 11.5, 0.0, 5.5), 24.0),
+                         (8.0, 11.0, None, 29.0)):
+        part = [B(x, 0.0, z, x + 1.0, h, z + 1.0, '#w'), B(x - 0.3, h, z - 0.3, x + 1.3, h + 1.0, z + 1.3, '#i'),
+                B(x + 0.2, h + 1.0, z + 0.2, x + 0.8, h + 3.0, z + 0.8, '#i')]
+        if r is None:
+            part.append(B(x + 1.0, h - 6.0, z + 0.35, x + 7.0, h - 1.0, z + 0.65, '#c', uv=[2, 20 / 4.0, 6, 9]))
+        els += tilt(part, r) if r else part
+    return G.model({'w': SPRUCE, 'i': IRON, 'c': RED}, els, particle=SPRUCE)
+
+
+def dummy(G):
+    """A pell for sword drill: a post on crossed feet, a straw man in sacking with a pot helm, an old shield on
+    one arm, a ring daubed on his chest."""
+    span = (-5.0, 11.0, 5.0, 21.0)
+    els = [B(7.0, 0.0, 7.0, 9.0, 22.0, 9.0, '#w'), B(0.0, 0.0, 7.0, 16.0, 1.6, 9.0, '#w'), B(7.0, 0.0, 0.0, 9.0, 1.6, 16.0, '#w'),
+           B(3.4, 10.0, 5.2, 12.6, 22.0, 10.8, '#b'), B(3.0, 12.6, 4.8, 13.0, 13.8, 11.2, '#r'),
+           B(-3.0, 18.4, 7.1, 19.0, 20.0, 8.9, '#w'), B(-3.6, 17.8, 6.5, -2.0, 20.6, 9.5, '#b'),
+           B(17.4, 17.8, 6.5, 19.0, 20.6, 9.5, '#b'),
+           B(5.2, 22.0, 5.4, 10.8, 27.0, 10.6, '#b'), B(4.8, 24.6, 5.0, 11.2, 29.0, 11.0, '#i'),
+           B(5.6, 29.0, 5.8, 10.4, 30.0, 10.2, '#i'), B(6.0, 25.6, 11.0, 10.0, 26.2, 11.2, '#k'),
+           B(6.4, 14.6, 10.8, 9.6, 17.8, 11.0, '#c'), B(7.2, 15.4, 11.0, 8.8, 17.0, 11.1, '#b'),
+           plate(-3.0, 11.0, 3.0, 21.0, 9.6, 10.8, '#s', '#i', span, flip=True),
+           plate(-5.0, 13.0, 5.0, 19.0, 9.6, 10.8, '#s', '#i', span, flip=True)]
+    return G.model({'w': SPRUCE, 'b': G.NS + 'burlap', 'r': G.ROPE, 'i': IRON, 'k': COAL, 'c': RED,
+                    's': G.NS + 'shield_red'}, els, particle=SPRUCE)
+
+
+def heap(G, texes, seed, peak=11.0, n=26, base=None, size=(2.8, 4.6)):
+    """A heap tipped on the ground: lumps over a low mound. Two blocks wide."""
+    rng = random.Random(seed)
+    els = [B(-4.0, 0.0, 2.6, 20.0, 2.6, 13.4, '#a'), B(-1.0, 2.6, 4.0, 17.0, 5.2, 12.0, '#a')]
+    names = ['#a', '#a', '#b', '#c'][:max(2, len(texes) + 1)]
+    els += G._lumps(rng, -5.0, 21.0, 1.6, 14.4, 2.2, peak, n, tuple(names), size=size)
+    tex = {'a': texes[0], 'b': texes[1 % len(texes)], 'c': texes[2 % len(texes)]}
+    return G.model(tex, els, particle=texes[0])
+
+
+def wood_pile(G):
+    """Split firewood stacked between two stakes: four rows of billets, every one its own length and thickness, their
+    pale cut ends showing in front, bark between; a few thrown on top."""
+    els = [B(-7.8, 0.0, 6.8, -6.2, 17.0, 9.2, '#w'), B(22.2, 0.0, 6.8, 23.8, 17.0, 9.2, '#w'),
+           B(-8.0, 0.0, 3.0, 24.0, 0.8, 4.2, '#w'), B(-8.0, 0.0, 11.8, 24.0, 0.8, 13.0, '#w')]
+    rng = random.Random(8703)
+    y = 0.8
+    for row in range(4):
+        x = -6.0 + rng.uniform(0.0, 0.6)
+        tall = rng.choice((3.2, 3.6))
+        while x < 21.4:
+            wdt = min(rng.choice((2.6, 3.0, 3.4, 3.8)), 22.0 - x)
+            if wdt < 1.6:
+                break
+            hgt = tall - rng.choice((0.0, 0.0, 0.4, 0.7))
+            z0 = 2.2 + rng.uniform(0.0, 1.5)
+            z1 = 13.4 + rng.uniform(-1.4, 0.4)
+            end = ('#t', [3, 3, 13, 13]) if rng.random() < 0.72 else ('#s', [2, 2, 14, 14])
+            els.append(face_box([round(x, 2), round(y, 2), round(z0, 2)],
+                                [round(x + wdt - 0.25, 2), round(y + hgt, 2), round(z1, 2)],
+                                '#l', {'south': end, 'north': end}))
+            x += wdt
+        y += tall
+    for (x, z0, turn) in ((-1.0, 3.6, 22.5), (8.4, 2.8, 0.0), (14.6, 4.2, -22.5)):
+        els.append(face_box([x, y, z0], [x + 3.2, y + 3.0, z0 + 9.0], '#l',
+                            {'south': ('#t', [3, 3, 13, 13]), 'north': ('#t', [3, 3, 13, 13])},
+                            rot=R(turn, 'y', x + 1.6, y, z0 + 4.5) if turn else None))
+    return G.model({'w': SPRUCE, 'l': LOG, 't': 'minecraft:block/stripped_oak_log_top',
+                    's': 'minecraft:block/stripped_spruce_log_top'}, els, particle=LOG)
+
+
+def _pitched(x0, x1, z0, z1, eave, tex, origin_y=None):
+    """Two slopes over x0..x1 with the ridge along z in the middle: a small roof of boards at 22.5 degrees."""
+    mid = (x0 + x1) / 2.0
+    y = eave + (mid - x0) * 0.414
+    return [B(x0 - 1.0, y - 1.2, z0, mid + 0.2, y, z1, tex, r=R(22.5, 'z', mid, y, (z0 + z1) / 2.0)),
+            B(mid - 0.2, y - 1.2, z0, x1 + 1.0, y, z1, tex, r=R(-22.5, 'z', mid, y, (z0 + z1) / 2.0))]
+
+
+def kennel(G):
+    """A dog's house: boards, a pitched roof, a dark door hole with a worn sill, a name board, a bone left out."""
+    els = [B(1.6, 0.0, 1.0, 14.4, 9.6, 14.0, '#p'), B(3.4, 9.6, 1.0, 12.6, 11.4, 14.0, '#p'),
+           B(5.6, 11.4, 1.0, 10.4, 12.6, 14.0, '#p'),
+           B(5.2, 0.0, 14.0, 10.8, 6.6, 14.15, '#k'), B(6.0, 6.6, 14.0, 10.0, 7.6, 14.15, '#k'),
+           B(4.6, 0.0, 14.0, 11.4, 0.8, 15.0, '#d'), B(5.6, 8.4, 14.0, 10.4, 9.6, 14.4, '#d'),
+           B(1.6, 0.0, 16.2, 5.6, 1.0, 17.2, '#b'), B(1.0, 0.0, 15.8, 2.2, 1.4, 17.6, '#b'),
+           B(5.0, 0.0, 15.8, 6.2, 1.4, 17.6, '#b')]
+    els += _pitched(0.6, 15.4, 0.0, 15.2, 9.8, '#d')
+    return G.model({'p': PLANK, 'd': DARK, 'k': 'minecraft:block/black_concrete', 'b': BONE}, els, particle=PLANK)
+
+
+def coop(G):
+    """A hen house on four legs: boards, a pitched roof, a pop hole with its ramp of cleats, a nest box on the
+    side with a lifting lid."""
+    els = [B(1.6, 0.0, 1.6, 3.0, 6.0, 3.0, '#w'), B(13.0, 0.0, 1.6, 14.4, 6.0, 3.0, '#w'),
+           B(1.6, 0.0, 11.0, 3.0, 6.0, 12.4, '#w'), B(13.0, 0.0, 11.0, 14.4, 6.0, 12.4, '#w'),
+           B(1.0, 6.0, 1.0, 15.0, 15.0, 13.0, '#p'), B(3.0, 15.0, 1.0, 13.0, 16.8, 13.0, '#p'),
+           B(5.4, 16.8, 1.0, 10.6, 18.0, 13.0, '#p'),
+           B(6.0, 6.6, 13.0, 10.0, 11.6, 13.15, '#k'), B(5.6, 11.6, 13.0, 10.4, 12.4, 13.4, '#d'),
+           B(6.4, 5.4, 13.0, 9.6, 6.0, 29.0, '#p', r=R(22.5, 'x', 8.0, 6.0, 13.0)),
+           B(15.0, 7.0, 3.0, 19.0, 11.0, 11.0, '#p'), B(14.8, 11.0, 2.6, 19.6, 11.8, 11.4, '#d')]
+    for z in (16.0, 19.6, 23.2, 26.8):
+        els.append(B(6.4, 6.0, z, 9.6, 6.5, z + 0.8, '#d', r=R(22.5, 'x', 8.0, 6.0, 13.0)))
+    els += _pitched(0.0, 16.0, 0.0, 14.2, 15.2, '#d')
+    return G.model({'p': PLANK, 'd': DARK, 'w': SPRUCE, 'k': 'minecraft:block/black_concrete'}, els, particle=PLANK)
+
+
+def bird_house(G):
+    """A nesting box on a post: birch boards, a round hole, a peg under it, a mossy little roof."""
+    els = [B(7.2, 0.0, 7.2, 8.8, 18.0, 8.8, '#w'), B(4.4, 18.0, 4.6, 11.6, 24.6, 11.4, '#p'),
+           B(6.2, 24.6, 4.6, 9.8, 25.8, 11.4, '#p'),
+           B(7.0, 20.4, 11.4, 9.0, 22.4, 11.55, '#k'), B(7.6, 19.2, 11.4, 8.4, 19.8, 13.0, '#w'),
+           B(6.4, 16.6, 6.4, 9.6, 18.0, 9.6, '#w')]
+    els += _pitched(3.6, 12.4, 3.8, 12.4, 24.6, '#m')
+    return G.model({'w': SPRUCE, 'p': 'minecraft:block/birch_planks', 'k': 'minecraft:block/black_concrete',
+                    'm': 'minecraft:block/moss_block'}, els, particle=SPRUCE)
+
+
+def bird_cage(G):
+    """A brass cage on a turned stand with a yellow finch on its perch: the pet shop's shop sign in the flesh."""
+    A = '#b'
+    els = drum(8.0, 8.0, 3.6, 0.0, 1.2, '#w') + drum(8.0, 8.0, 1.2, 1.2, 10.0, '#w')
+    els += [B(3.4, 10.0, 3.4, 12.6, 11.0, 12.6, A), B(3.4, 21.0, 3.4, 12.6, 22.0, 12.6, A),
+            B(5.0, 22.0, 5.0, 11.0, 23.2, 11.0, A), B(7.4, 23.2, 7.6, 8.6, 25.2, 8.4, A)]
+    for (x, z) in ((3.5, 3.5), (12.0, 3.5), (3.5, 12.0), (12.0, 12.0), (7.75, 3.5), (7.75, 12.0), (3.5, 7.75), (12.0, 7.75),
+                   (5.6, 3.5), (9.9, 3.5), (5.6, 12.0), (9.9, 12.0), (3.5, 5.6), (3.5, 9.9), (12.0, 5.6), (12.0, 9.9)):
+        els.append(B(x, 11.0, z, x + 0.5, 21.0, z + 0.5, A))
+    els += [B(3.9, 13.6, 7.7, 12.1, 14.1, 8.3, '#w'),
+            B(6.6, 14.1, 6.6, 9.4, 16.4, 9.6, '#y'), B(7.0, 16.4, 8.4, 9.0, 18.0, 10.0, '#y'),
+            B(7.6, 16.8, 10.0, 8.4, 17.4, 10.7, '#o'), B(7.2, 14.4, 5.2, 8.8, 15.2, 6.6, '#y')]
+    return G.model({'b': G.BRASS, 'w': DARK, 'y': 'minecraft:block/yellow_wool', 'o': 'minecraft:block/orange_wool'},
+                   els, particle=G.BRASS)
+
+
+def bird_bath(G):
+    """A stone bird bath: a moulded foot, a stem, a shallow bowl with water in it and moss on the rim."""
+    els = drum(8.0, 8.0, 3.8, 0.0, 1.6, '#s') + drum(8.0, 8.0, 1.9, 1.6, 9.0, '#s')
+    els += octo(B(2.4, 9.0, 2.4, 13.6, 11.8, 13.6, '#s'), [8.0, 9.0, 8.0])
+    els += octo(B(3.6, 11.4, 3.6, 12.4, 11.9, 12.4, '#a', uv=[0, 0, 16, 16]), [8.0, 11.4, 8.0])
+    els += [B(2.4, 11.8, 5.0, 3.6, 12.4, 9.0, '#m'), B(9.0, 11.8, 12.4, 12.4, 12.4, 13.6, '#m')]
+    return G.model({'s': ANDESITE, 'a': G.NS + 'trough_water', 'm': 'minecraft:block/moss_block'}, els, particle=ANDESITE)
+
+
+def nest(G):
+    """The gull's nest and its hoard: sticks, two eggs, a brass button, a coin, a bit of blue glass, a spoon."""
+    els = octo(B(3.0, 0.0, 3.0, 13.0, 2.2, 13.0, '#t'), [8.0, 0.0, 8.0])
+    for (x0, z0, x1, z1, a) in ((2.4, 2.4, 13.6, 4.2, 0), (2.4, 11.8, 13.6, 13.6, 0), (2.4, 4.2, 4.2, 11.8, 0),
+                                (11.8, 4.2, 13.6, 11.8, 0), (2.0, 6.8, 14.0, 8.4, 45), (2.0, 7.6, 14.0, 9.2, -45)):
+        els.append(B(x0, 2.2, z0, x1, 3.8, z1, '#t', r=R(a, 'y', 8.0, 2.2, 8.0) if a else None))
+    els += [B(5.6, 2.2, 5.8, 7.6, 4.6, 7.8, '#e'), B(8.0, 2.2, 6.6, 9.8, 4.4, 8.4, '#e'),
+            B(6.2, 2.2, 9.0, 7.6, 2.8, 10.4, '#b'), B(9.0, 2.2, 9.4, 10.6, 2.7, 11.0, '#g'),
+            B(10.0, 2.2, 5.6, 11.2, 3.4, 6.8, '#l'), B(4.6, 2.2, 9.6, 5.2, 2.6, 13.6, '#s')]
+    return G.model({'t': TAR, 'e': CREAM, 'b': G.BRASS, 'g': G.NS + 'gilt', 'l': 'minecraft:block/blue_stained_glass',
+                    's': STEEL}, els, particle=TAR)
+
+
+def pet_perch(G):
+    """A perch for a companion: a turned post on a round foot, a cross bar of bark, a seed cup at one end, a ring
+    to play with on a cord."""
+    els = drum(8.0, 8.0, 3.8, 0.0, 1.2, '#w') + [B(7.3, 1.2, 7.3, 8.7, 22.0, 8.7, '#w')]
+    els += lying(0.6, 15.4, 22.6, 8.0, 1.1, '#l', '#t')
+    els += [B(0.2, 23.2, 6.6, 3.0, 25.0, 9.4, '#b'), B(0.6, 24.6, 7.0, 2.6, 25.2, 9.0, '#s'),
+            B(12.6, 16.8, 7.9, 12.9, 21.6, 8.1, '#r'), B(11.4, 14.0, 7.7, 14.2, 16.8, 8.3, '#b'),
+            B(12.2, 14.8, 7.6, 13.4, 16.0, 8.4, '#k')]
+    return G.model({'w': DARK, 'l': LOG, 't': LOG_TOP, 'b': G.BRASS, 's': 'minecraft:block/hay_block_top', 'r': G.ROPE,
+                    'k': 'minecraft:block/black_concrete'}, els, particle=DARK)
+
+
+def sphere_rack(G):
+    """The sphere proctor's rack: two shelves of capture spheres, each banded in brass, a pair of gloves on top."""
+    els = [B(-3.0, 0.0, 4.6, -1.4, 22.0, 11.4, '#w'), B(17.4, 0.0, 4.6, 19.0, 22.0, 11.4, '#w'),
+           B(-3.4, 22.0, 4.2, 19.4, 23.2, 11.8, '#w'), B(-1.4, 0.6, 5.0, 17.4, 1.6, 11.0, '#w')]
+    for sy in (7.0, 15.0):
+        els.append(B(-1.4, sy, 5.0, 17.4, sy + 1.0, 11.0, '#w'))
+        for i, x in enumerate((-0.4, 4.2, 8.8, 13.4)):
+            t = '#a' if (i + int(sy)) % 3 else '#c'
+            els += octo(B(x, sy + 1.0, 6.3, x + 3.4, sy + 4.4, 9.7, t), [x + 1.7, sy + 1.0, 8.0])
+            els.append(B(x - 0.2, sy + 2.4, 6.1, x + 3.6, sy + 3.0, 9.9, '#b'))
+    els += [B(2.0, 23.2, 5.6, 6.0, 24.2, 10.0, '#l'), B(7.0, 23.2, 6.4, 11.0, 24.0, 10.6, '#l')]
+    return G.model({'w': DARK, 'a': 'minecraft:block/light_blue_concrete', 'c': 'minecraft:block/red_concrete',
+                    'b': G.BRASS, 'l': LEATHER}, els, particle=DARK)
+
+
+def roll_stand(G):
+    """The arena proctor's roll: a lectern on a square foot, the roll of names open on its slope, a brass ink pot."""
+    slope = R(22.5, 'x', 8.0, 16.0, 8.0)
+    els = [B(3.0, 0.0, 4.0, 13.0, 1.4, 12.0, '#w'), B(4.4, 1.4, 5.4, 11.6, 2.4, 10.6, '#w'),
+           B(6.8, 2.4, 6.8, 9.2, 15.0, 9.2, '#w'),
+           B(2.0, 15.4, 3.6, 14.0, 16.8, 12.6, '#w', r=slope), B(2.0, 16.8, 11.8, 14.0, 17.8, 12.6, '#w', r=slope)]
+    n = face_box([3.6, 16.8, 4.4], [12.4, 17.0, 11.6], '#n')
+    n['faces']['up'] = {'texture': '#n', 'uv': [0, 0, 16, 16]}
+    n['rotation'] = slope
+    els += [n, B(3.0, 16.8, 3.6, 13.0, 18.2, 4.8, '#n', r=slope), B(2.4, 17.0, 3.8, 3.0, 18.0, 4.6, '#b', r=slope),
+            B(13.0, 17.0, 3.8, 13.6, 18.0, 4.6, '#b', r=slope), B(12.4, 16.8, 9.6, 13.8, 18.4, 11.0, '#b', r=slope)]
+    return G.model({'w': DARK, 'n': G.NS + 'note', 'b': G.BRASS}, els, particle=DARK)
+
+
+# --------------------------------------------------------------------------------------------- the mine's gear
+def winch(G):
+    """A hand windlass: two cheeks on sills, a barrel with its turns of rope, a crank at each end, a pawl."""
+    els = [B(-5.0, 0.0, 2.0, -2.6, 1.8, 14.0, '#w'), B(18.6, 0.0, 2.0, 21.0, 1.8, 14.0, '#w'),
+           B(-4.8, 1.8, 5.6, -2.8, 14.0, 10.4, '#w'), B(18.8, 1.8, 5.6, 20.8, 14.0, 10.4, '#w'),
+           B(-4.8, 1.8, 2.6, -2.8, 12.0, 4.2, '#w', r=R(22.5, 'x', -3.8, 1.8, 3.4)),
+           B(18.8, 1.8, 2.6, 20.8, 12.0, 4.2, '#w', r=R(22.5, 'x', 19.8, 1.8, 3.4)),
+           B(-2.6, 0.4, 7.2, 18.6, 1.8, 8.8, '#w')]
+    els += lying(-2.8, 18.8, 10.6, 8.0, 2.8, '#l', '#t')
+    els += [B(2.0, 7.4, 4.8, 14.0, 13.8, 11.2, '#r', uv=[0, 0, 16, 8]), B(7.6, 0.0, 4.2, 8.4, 7.4, 5.0, '#r'),
+            B(-8.0, 10.0, 7.4, -4.8, 11.2, 8.6, '#i'), B(-8.0, 5.0, 7.4, -7.0, 11.2, 8.6, '#i'),
+            B(-11.0, 4.6, 7.2, -7.0, 5.8, 8.8, '#w'),
+            B(20.8, 10.0, 7.4, 24.0, 11.2, 8.6, '#i'), B(23.0, 10.0, 7.4, 24.0, 16.2, 8.6, '#i'),
+            B(23.0, 15.4, 7.2, 27.0, 16.6, 8.8, '#w'), B(16.0, 12.8, 9.4, 18.8, 13.6, 10.2, '#i')]
+    return G.model({'w': SPRUCE, 'l': LOG, 't': LOG_TOP, 'r': G.ROPE, 'i': IRON}, els, particle=SPRUCE)
+
+
+def scale(G):
+    """The weigh house's balance: an iron standard on a stone foot, a brass beam, two pans on chains, ore in one,
+    the weights in the other. Three blocks wide."""
+    rng = random.Random(8712)
+    els = [B(2.0, 0.0, 4.0, 14.0, 2.0, 12.0, '#s'), B(4.0, 2.0, 5.6, 12.0, 3.2, 10.4, '#s'),
+           B(7.0, 3.2, 7.0, 9.0, 25.0, 9.0, '#i'), B(6.2, 25.0, 7.2, 9.8, 27.6, 8.8, '#i'),
+           B(-13.0, 24.4, 7.5, 29.0, 25.8, 8.5, '#b'), B(7.75, 25.8, 7.9, 8.25, 31.0, 8.1, '#b')]
+    for cx in (-10.0, 26.0):
+        for (dx, dz) in ((-3.4, 0.0), (3.4, 0.0), (0.0, -3.4), (0.0, 3.4)):
+            els.append(B(cx + dx * 0.5 - 0.2, 11.0, 8.0 + dz * 0.5 - 0.2, cx + dx * 0.5 + 0.2, 24.4, 8.0 + dz * 0.5 + 0.2, '#i'))
+        els += octo(B(cx - 4.4, 10.0, 3.6, cx + 4.4, 11.0, 12.4, '#b', uv=[0, 0, 16, 16]), [cx, 10.0, 8.0])
+    els += G._lumps(rng, -13.6, -6.4, 4.4, 11.6, 11.0, 14.6, 7, ('#o', '#o', '#u'), size=(2.0, 3.0))
+    for (x, z, r, h) in ((24.0, 7.0, 1.6, 4.0), (27.4, 9.0, 1.2, 3.0), (25.6, 10.4, 0.9, 2.2)):
+        els += drum(x, z, r, 11.0, 11.0 + h, '#i')
+    return G.model({'s': STONE, 'i': IRON, 'b': G.BRASS, 'o': RAW_IRON, 'u': RAW_COPPER}, els, particle=IRON)
+
+
+def theodolite(G):
+    """The surveyor's instrument on its tripod: brass circle, a sighting tube in its fork, a plumb bob hanging."""
+    els = [B(7.3, 0.0, 7.3, 8.7, 19.6, 8.7, '#w', r=R(22.5, 'x', 8.0, 19.0, 8.0)),
+           B(7.3, 0.0, 8.0, 8.7, 19.6, 9.4, '#w', r=R(-22.5, 'z', 8.0, 19.0, 8.7)),
+           B(7.3, 0.0, 8.0, 8.7, 19.6, 9.4, '#w', r=R(22.5, 'z', 8.0, 19.0, 8.7)),
+           B(7.9, 5.0, 7.9, 8.1, 18.6, 8.1, '#r'), B(7.5, 3.0, 7.5, 8.5, 5.0, 8.5, '#b')]
+    els += drum(8.0, 8.0, 3.0, 18.6, 19.8, '#b')
+    els += [B(5.8, 19.8, 7.2, 6.8, 24.4, 8.8, '#b'), B(9.2, 19.8, 7.2, 10.2, 24.4, 8.8, '#b'),
+            B(7.1, 22.2, 2.4, 8.9, 24.0, 13.6, '#b'), B(6.7, 21.8, 12.8, 9.3, 24.4, 14.0, '#i'),
+            B(7.3, 22.4, 1.6, 8.7, 23.8, 2.4, '#i'), B(6.8, 22.6, 7.6, 9.2, 23.6, 8.4, '#i')]
+    return G.model({'w': OAK, 'r': G.ROPE, 'b': G.BRASS, 'i': IRON}, els, particle=G.BRASS)
+
+
+def kibble(G):
+    """A kibble on its chain: the mine's iron-bound hoisting bucket, ore to the brim. The chain runs a block up."""
+    rng = random.Random(8714)
+    els = drum(8.0, 8.0, 4.6, 0.0, 5.0, '#p') + drum(8.0, 8.0, 5.3, 5.0, 10.6, '#p')
+    els += octo(B(2.9, 1.0, 2.9, 13.1, 2.0, 13.1, '#i'), [8.0, 1.0, 8.0]) + octo(B(2.3, 9.2, 2.3, 13.7, 10.6, 13.7, '#i'), [8.0, 9.2, 8.0])
+    els += G._lumps(rng, 4.0, 12.0, 4.0, 12.0, 9.6, 12.6, 7, ('#o', '#s'), size=(2.0, 3.0))
+    els += [B(2.4, 10.6, 7.5, 3.2, 17.0, 8.5, '#i'), B(12.8, 10.6, 7.5, 13.6, 17.0, 8.5, '#i'),
+            B(2.4, 16.4, 7.5, 13.6, 17.2, 8.5, '#i'), B(7.3, 17.2, 7.3, 8.7, 18.8, 8.7, '#i')]
+    els += tiled([7.6, 18.8, 7.6], [8.4, 32.0, 8.4], '#i')
+    return G.model({'p': PLANK, 'i': IRON, 'o': RAW_IRON, 's': TUFF}, els, particle=IRON)
+
+
+# ---------------------------------------------------------------------------------------- the sawyers' gear
+def saw_frame(G):
+    """The sawmill's frame saw: two posts and a head beam, the sash with its two blades hung between them, the
+    pitman down to the wheel's crank. A block and a half wide, two high."""
+    els = [B(-3.0, 0.0, 2.0, -0.4, 2.2, 14.0, '#w'), B(16.4, 0.0, 2.0, 19.0, 2.2, 14.0, '#w')]
+    els += tiled([-2.9, 2.2, 6.6], [-0.5, 29.0, 9.4], '#w') + tiled([16.5, 2.2, 6.6], [18.9, 29.0, 9.4], '#w')
+    els += tiled([-4.0, 29.0, 6.0], [20.0, 31.6, 10.0], '#w')
+    els += [B(0.6, 7.0, 7.3, 1.8, 26.0, 8.7, '#d'), B(14.2, 7.0, 7.3, 15.4, 26.0, 8.7, '#d'),
+            B(0.6, 24.8, 7.3, 15.4, 26.0, 8.7, '#d'), B(0.6, 7.0, 7.3, 15.4, 8.2, 8.7, '#d'),
+            B(5.3, 8.2, 6.2, 5.6, 24.8, 9.8, '#s'), B(10.4, 8.2, 6.2, 10.7, 24.8, 9.8, '#s'),
+            B(7.4, 0.0, 7.4, 8.6, 7.0, 8.6, '#i'), B(-0.5, 12.0, 6.2, 0.6, 13.4, 9.8, '#i'),
+            B(15.4, 12.0, 6.2, 16.5, 13.4, 9.8, '#i'), B(-0.5, 20.0, 6.2, 0.6, 21.4, 9.8, '#i'),
+            B(15.4, 20.0, 6.2, 16.5, 21.4, 9.8, '#i')]
+    return G.model({'w': SPRUCE, 'd': DARK, 's': STEEL, 'i': IRON}, els, particle=SPRUCE)
+
+
+def log_carriage(G):
+    """The saw's carriage: a log dogged down on a truck of two beams and four small wheels, half way through the
+    cut. Three blocks long (along z)."""
+    els = tiled([1.0, 2.6, -15.0], [3.4, 5.0, 31.0], '#w') + tiled([12.6, 2.6, -15.0], [15.0, 5.0, 31.0], '#w')
+    for z in (-10.0, 8.0, 26.0):
+        els.append(B(1.0, 5.0, z, 15.0, 6.6, z + 2.0, '#w'))
+    for z in (-8.0, 24.0):
+        for x in (-0.4, 14.8):
+            els += wheel(x, x + 1.6, 2.4, z, 2.4)
+    els += lying_z(-13.0, 29.0, 8.0, 10.8, 4.3, '#l', '#t')
+    els += [B(7.85, 10.8, 6.0, 8.15, 15.3, 29.2, '#k'),                                        # the kerf
+            B(2.6, 6.6, -6.0, 3.8, 12.0, -4.8, '#i'), B(12.2, 6.6, 20.0, 13.4, 12.0, 21.2, '#i'),
+            B(2.6, 11.2, -6.0, 5.4, 12.2, -4.8, '#i'), B(10.6, 11.2, 20.0, 13.4, 12.2, 21.2, '#i')]
+    return G.model({'w': SPRUCE, 'l': LOG, 't': LOG_TOP, 'i': IRON, 'k': 'minecraft:block/black_concrete'}, els,
+                   particle=SPRUCE)
+
+
+def pit_saw(G):
+    """The pit saw at work: a log across two bearers, the long saw standing in its kerf, the tiller above and the
+    box handle a block down in the pit. Three blocks wide."""
+    els = lying(-15.0, 31.0, 6.6, 8.0, 4.2, '#l', '#t')
+    els += [B(-10.0, 0.0, -3.0, -7.6, 2.4, 19.0, '#w'), B(23.6, 0.0, -3.0, 26.0, 2.4, 19.0, '#w'),
+            B(7.85, -14.0, 6.0, 8.15, 24.0, 10.0, '#s'),
+            B(4.6, 24.0, 7.4, 11.4, 25.2, 8.6, '#w'), B(7.4, 22.0, 7.2, 8.6, 24.0, 8.8, '#i'),
+            B(5.2, -15.6, 7.4, 10.8, -14.4, 8.6, '#w'),
+            B(8.15, 10.0, 7.7, 30.0, 10.9, 8.3, '#k'), B(15.0, 10.0, 7.2, 17.0, 12.4, 8.8, '#w'),   # the kerf, a wedge
+            B(-13.0, 10.4, 5.0, -5.0, 10.8, 5.3, '#c')]                                       # the chalk line
+    return G.model({'l': OAK_LOG, 't': OAK_TOP, 'w': SPRUCE, 's': STEEL, 'i': IRON, 'c': CREAM,
+                    'k': 'minecraft:block/black_concrete'}, els, particle=OAK_LOG)
+
+
+def log_crane(G):
+    """The yard's derrick (foot at y = -16): a mast on crossed sills with two stays, a jib, the fall with its tongs
+    biting a log, a crab winch at the mast's foot. The jib reaches two blocks to the front."""
+    els = tiled([6.6, -16.0, -12.0], [9.4, 28.0, -9.2], '#w')
+    els += [B(-6.0, -16.0, -12.2, 22.0, -13.8, -9.0, '#w'), B(6.4, -16.0, -16.0, 9.6, -13.8, 6.0, '#w'),
+            B(-5.0, -14.0, -11.4, -3.4, 10.0, -9.8, '#w', r=R(-22.5, 'z', -4.2, -14.0, -10.6)),
+            B(19.4, -14.0, -11.4, 21.0, 10.0, -9.8, '#w', r=R(22.5, 'z', 20.2, -14.0, -10.6))]
+    els += tilt(tiled([7.0, -13.0, -9.2], [9.0, -11.0, 30.0], '#w'), R(-45, 'x', 8.0, -12.0, -9.2))
+    els += tilt(tiled([7.7, 26.9, -9.2], [8.3, 27.5, 20.8], '#r'), R(22.5, 'x', 8.0, 27.2, -9.2))
+    els += [B(7.0, 15.0, 17.6, 9.0, 17.6, 19.8, '#i'), B(7.7, -4.0, 18.3, 8.3, 15.0, 18.9, '#r'),
+            B(5.6, -5.4, 18.0, 10.4, -4.0, 19.2, '#i'), B(5.6, -8.6, 18.0, 6.4, -5.4, 19.2, '#i'),
+            B(9.6, -8.6, 18.0, 10.4, -5.4, 19.2, '#i')]
+    els += lying(-8.0, 24.0, -10.2, 18.6, 3.0, '#l', '#t')
+    els += lying(4.6, 11.4, -8.6, -6.2, 2.0, '#l', '#t')
+    els += [B(3.4, -11.0, -8.6, 4.6, -6.2, -3.8, '#w'), B(11.4, -11.0, -8.6, 12.6, -6.2, -3.8, '#w'),
+            B(12.6, -9.2, -6.8, 15.0, -8.0, -5.6, '#i'), B(14.0, -9.2, -6.8, 15.0, -4.0, -5.6, '#i')]
+    return G.model({'w': SPRUCE, 'r': G.ROPE, 'i': IRON, 'l': LOG, 't': LOG_TOP}, els, particle=SPRUCE)
+
+
+def cant_hook(G):
+    """A cant hook stood against a log, a peavey lying beside it: the yard men's levers."""
+    lean = R(22.5, 'z', 8.0, 0.0, 8.0)
+    els = tilt([B(7.3, 0.0, 7.3, 8.7, 28.0, 8.7, '#w'), B(8.7, 17.0, 7.6, 13.0, 18.0, 8.4, '#i'),
+                B(12.2, 12.0, 7.6, 13.0, 17.0, 8.4, '#i'), B(7.0, 16.4, 7.0, 9.0, 18.6, 9.0, '#i')], lean)
+    els += [B(-6.0, 0.0, 11.0, 18.0, 1.4, 12.4, '#w'), B(18.0, 0.2, 11.2, 22.0, 1.2, 12.2, '#i'),
+            B(12.0, 0.0, 12.4, 13.0, 1.0, 15.0, '#i')]
+    return G.model({'w': OAK, 'i': IRON}, els, particle=OAK)
+
+
+def chopping_block(G):
+    """A chopping block with the axe left in it, split billets and chips lying round."""
+    els = drum(8.0, 8.0, 5.2, 0.0, 8.6, '#l', '#t')
+    els += [B(5.0, 8.2, 7.3, 9.6, 11.6, 8.7, '#s'), B(4.4, 8.6, 7.1, 5.4, 11.2, 8.9, '#s'),
+            B(8.4, 9.6, 7.4, 9.6, 25.0, 8.6, '#w', r=R(-22.5, 'z', 9.0, 9.6, 8.0)),
+            face_box([-5.0, 0.0, 11.0], [3.0, 2.6, 13.8], '#l', {'east': ('#t', [3, 3, 13, 13])}, rot=R(22.5, 'y', -1.0, 0.0, 12.4)),
+            face_box([13.0, 0.0, 1.0], [21.0, 2.8, 3.8], '#l', {'west': ('#t', [3, 3, 13, 13])}, rot=R(-22.5, 'y', 17.0, 0.0, 2.4)),
+            face_box([14.0, 0.0, 10.0], [16.8, 2.4, 17.0], '#p', None),
+            B(1.0, 0.0, 2.0, 2.4, 0.5, 3.0, '#p'), B(12.0, 0.0, 14.4, 13.0, 0.5, 15.8, '#p'), B(3.0, 0.0, 14.0, 4.6, 0.5, 14.8, '#p')]
+    return G.model({'l': OAK_LOG, 't': OAK_TOP, 's': STEEL, 'w': SPRUCE, 'p': OAK_PLANK}, els, particle=OAK_LOG)
+
+
+def grindstone(G):
+    """A grindstone in its frame: the wheel over a water trough, a crank, a foot board."""
+    els = octo(B(6.6, 4.2, 2.2, 9.4, 15.8, 13.8, '#s'), [8.0, 10.0, 8.0], 'x')
+    els += [B(1.0, 9.4, 7.4, 15.0, 10.6, 8.6, '#i'), B(15.0, 9.4, 7.4, 16.0, 14.4, 8.6, '#i'),
+            B(16.0, 13.4, 7.4, 19.4, 14.6, 8.6, '#w'),
+            B(1.0, 8.8, 1.0, 2.8, 10.4, 15.0, '#w'), B(13.2, 8.8, 1.0, 15.0, 10.4, 15.0, '#w'),
+            B(1.0, 0.0, 1.4, 2.8, 9.4, 3.0, '#w', r=R(22.5, 'x', 1.9, 9.4, 3.6)),
+            B(13.2, 0.0, 1.4, 15.0, 9.4, 3.0, '#w', r=R(22.5, 'x', 14.1, 9.4, 3.6)),
+            B(1.0, 0.0, 13.0, 2.8, 9.4, 14.6, '#w', r=R(-22.5, 'x', 1.9, 9.4, 12.4)),
+            B(13.2, 0.0, 13.0, 15.0, 9.4, 14.6, '#w', r=R(-22.5, 'x', 14.1, 9.4, 12.4)),
+            B(4.4, 2.0, 3.0, 11.6, 4.8, 13.0, '#p'), B(5.2, 4.4, 3.8, 10.8, 4.9, 12.2, '#a', uv=[0, 0, 16, 16])]
+    return G.model({'s': 'minecraft:block/sandstone_top', 'i': IRON, 'w': SPRUCE, 'p': PLANK,
+                    'a': G.NS + 'trough_water'}, els, particle=SPRUCE)
+
+
+def antlers(G):
+    """A stag's antlers on an oak shield, for a wall (z = 0)."""
+    els = [B(4.4, 2.0, 0.0, 11.6, 9.6, 1.2, '#w'), B(5.8, 0.4, 0.0, 10.2, 2.0, 1.2, '#w'),
+           B(6.2, 5.6, 1.2, 9.8, 9.4, 3.6, '#b'), B(6.8, 3.6, 1.2, 9.2, 5.6, 3.0, '#b')]
+    for sgn in (-1, 1):
+        x = 8.0 + sgn * 1.9
+        a = 22.5 * -sgn
+        root = [x, 9.0, 2.4]
+        els += [B(x - 0.6, 9.0, 1.8, x + 0.6, 19.0, 3.0, '#b', r=R(a, 'z', *root)),
+                B(x - 0.5, 12.0, 3.0, x + 0.5, 13.0, 7.0, '#b', r=R(a, 'z', *root)),
+                B(x - 0.5, 16.0, 3.0, x + 0.5, 17.0, 6.0, '#b', r=R(a, 'z', *root)),
+                B(x + sgn * 4.0 - 0.5, 15.0, 1.9, x + sgn * 4.0 + 0.5, 22.0, 2.9, '#b', r=R(a * 2, 'z', x + sgn * 4.0, 15.0, 2.4)),
+                B(x + sgn * 4.4 - 0.5, 16.4, 1.9, x + sgn * 4.4 + 0.5, 21.0, 2.9, '#b')]
+    return G.model({'w': OAK_PLANK, 'b': BONE}, els, particle=BONE)
+
+
+def millstone(G):
+    """A pair of millstones laid by for dressing: the bedstone, the runner on it with its iron rynd, a mill bill
+    and a sack beside them."""
+    els = drum(8.0, 8.0, 7.4, 0.0, 4.0, '#s', '#t') + drum(8.6, 7.6, 6.8, 4.0, 8.0, '#s', '#t')
+    els += [B(7.2, 8.0, 6.2, 10.0, 8.12, 9.0, '#k'), B(4.6, 8.0, 7.0, 12.6, 8.5, 8.2, '#i'), B(8.0, 8.0, 3.6, 9.2, 8.5, 11.6, '#i'),
+            B(17.0, 0.0, 3.0, 23.0, 7.0, 10.0, '#b'), B(18.0, 7.0, 4.0, 22.0, 8.4, 9.0, '#b'),
+            B(16.4, 0.0, 12.0, 17.4, 10.0, 13.0, '#w', r=R(-22.5, 'z', 16.9, 0.0, 12.5)),
+            B(15.0, 8.6, 11.8, 18.8, 10.0, 13.2, '#i', r=R(-22.5, 'z', 16.9, 0.0, 12.5))]
+    return G.model({'s': 'minecraft:block/smooth_stone_slab_side', 't': SMOOTH, 'i': IRON, 'b': G.NS + 'burlap',
+                    'w': SPRUCE, 'k': 'minecraft:block/black_concrete'}, els, particle=SMOOTH)
+
+
+# ------------------------------------------------------------------------------------------------- the camps
+def bedroll(G):
+    """A soldier's bed on the ground: a ground sheet, a blanket thrown back, a pack for a pillow, a tin mug."""
+    els = [B(1.0, 0.0, -8.0, 13.0, 1.0, 22.0, '#s'), B(1.4, 1.0, 2.0, 12.6, 2.2, 21.4, '#b'),
+           B(1.4, 2.2, 2.0, 12.6, 3.2, 6.0, '#b'), B(2.4, 1.0, -7.4, 11.6, 4.4, -1.6, '#p'),
+           B(3.4, 4.4, -6.4, 10.6, 5.2, -2.6, '#p'), B(6.4, 2.0, -1.6, 7.6, 3.6, -1.0, '#l'),
+           B(14.4, 0.0, 0.0, 16.6, 2.4, 2.2, '#i'), B(16.6, 0.8, 0.8, 17.4, 1.8, 1.4, '#i')]
+    return G.model({'s': G.NS + 'canvas_sheet', 'b': 'minecraft:block/brown_wool', 'p': G.NS + 'burlap', 'l': LEATHER,
+                    'i': STEEL}, els, particle=G.NS + 'burlap')
+
+
+def tarp(G):
+    """A sheet rigged as a shelter (foot at y = -16): the back half flat under the rock, the front half sloping
+    down to two poles, guy lines to pegs. Three blocks by three."""
+    T = '#s'
+    els = tiled([-16.0, 28.0, -16.0], [32.0, 28.5, 8.0], T)
+    els += tilt(tiled([-16.0, 28.0, 8.0], [32.0, 28.5, 32.0], T), R(22.5, 'x', 8.0, 28.25, 8.0))
+    for x in (-14.6, 29.0):
+        els += tiled([x, -16.0, 28.4], [x + 1.6, 19.6, 30.0], '#w')
+        els.append(B(x + 0.5, -16.0, 30.0, x + 1.1, 19.0, 30.6, '#r', r=R(22.5, 'x', x + 0.8, 19.0, 30.0)))
+    els += [B(-15.0, 17.4, 28.0, 31.0, 18.6, 29.4, '#w')]
+    return G.model({'s': G.NS + 'canvas_sheet', 'w': TAR, 'r': G.ROPE}, els, particle=G.NS + 'canvas_sheet')
+
+
+def bunks(G):
+    """Barrack bunks, two high: posts and rails, straw ticks, a grey blanket on each, a ladder at the foot, a kit
+    bag under. Two blocks long."""
+    els = []
+    for (x, z) in ((-8.0, 1.0), (22.0, 1.0), (-8.0, 13.0), (22.0, 13.0)):
+        els += tiled([x, 0.0, z], [x + 2.0, 30.0, z + 2.0], '#w')
+    for y in (5.0, 19.0):
+        els += tiled([-6.0, y, 1.6], [22.0, y + 1.4, 14.4], '#p')
+        els += [B(-5.4, y + 1.4, 2.2, 21.4, y + 3.2, 13.8, '#s'), B(2.0, y + 3.2, 2.0, 21.6, y + 3.9, 14.0, '#b'),
+                B(-5.0, y + 3.2, 4.0, -0.4, y + 4.8, 12.0, '#k'),
+                B(-6.0, y + 2.0, 0.8, 22.0, y + 4.4, 1.8, '#w'), B(-6.0, y + 2.0, 14.2, 22.0, y + 4.4, 15.2, '#w')]
+    for z in (4.0, 10.6):
+        els.append(B(24.0, 0.0, z, 25.0, 28.0, z + 1.0, '#w'))
+    for y in (4.0, 9.0, 14.0, 19.0, 24.0):
+        els.append(B(24.0, y, 5.0, 25.0, y + 0.8, 10.6, '#w'))
+    els += [B(0.0, 0.0, 4.0, 8.0, 4.0, 11.0, '#k'), B(8.0, 1.0, 6.0, 9.4, 3.0, 9.0, '#r')]
+    return G.model({'w': SPRUCE, 'p': PLANK, 's': G.NS + 'straw', 'b': 'minecraft:block/gray_wool', 'k': G.NS + 'burlap',
+                    'r': G.ROPE}, els, particle=SPRUCE)
+
+
+def field_forge(G):
+    """A field forge gone cold: a stone hearth on an iron stand with dead coals, the bellows beside it, an anvil
+    on its block with the hammer left lying."""
+    els = [B(-7.0, 0.0, 2.0, -5.6, 8.0, 3.4, '#i'), B(7.6, 0.0, 2.0, 9.0, 8.0, 3.4, '#i'),
+           B(-7.0, 0.0, 12.6, -5.6, 8.0, 14.0, '#i'), B(7.6, 0.0, 12.6, 9.0, 8.0, 14.0, '#i'),
+           B(-8.0, 8.0, 1.0, 10.0, 12.0, 15.0, '#s'), B(-6.0, 11.6, 3.0, 8.0, 12.4, 13.0, '#c'),
+           B(-3.0, 12.4, 5.0, 5.0, 13.6, 11.0, '#c'), B(-1.0, 12.4, 6.4, 2.0, 14.2, 9.0, '#a'),
+           B(10.0, 9.4, 3.4, 12.0, 10.8, 4.8, '#i'),                                          # the tuyere
+           B(12.0, 8.4, 1.4, 22.0, 9.4, 7.0, '#w'), B(12.0, 9.4, 1.8, 21.0, 12.4, 6.6, '#l'),
+           B(12.0, 12.4, 1.4, 22.0, 13.4, 7.0, '#w', r=R(22.5, 'z', 12.0, 12.4, 4.2)),
+           B(22.0, 12.0, 3.6, 27.0, 13.0, 4.8, '#w'), B(15.0, 0.0, 3.4, 16.4, 8.4, 4.8, '#w'),
+           B(-5.0, 4.0, 15.0, -4.2, 11.0, 15.6, '#i'), B(-3.4, 4.0, 15.0, -2.6, 11.0, 15.6, '#i')]   # tongs
+    els += drum(22.0, 12.4, 3.4, 0.0, 6.6, '#g', '#t')
+    els += [B(19.0, 6.6, 10.6, 25.0, 7.8, 14.2, '#i'), B(20.4, 7.8, 11.4, 23.6, 9.6, 13.4, '#i'),
+            B(17.6, 9.6, 10.8, 26.0, 11.6, 14.0, '#i'), B(26.0, 10.0, 11.6, 29.0, 11.2, 13.2, '#i'),
+            B(20.0, 11.6, 11.8, 21.0, 12.4, 15.0, '#w'), B(19.2, 11.6, 11.0, 21.8, 13.0, 12.4, '#i')]
+    return G.model({'i': IRON, 's': COBBLE, 'c': COAL, 'a': G.NS + 'ash', 'w': SPRUCE, 'l': LEATHER, 'g': LOG,
+                    't': LOG_TOP}, els, particle=IRON)
+
+
+def road_tools(G):
+    """The road mender's tools stacked like arms: a shovel, a pick and a rake leaning head to head, a rammer
+    standing by, a little heap of setts."""
+    els = tilt([B(1.4, 0.0, 7.4, 2.6, 23.0, 8.6, '#w'), B(0.4, 22.0, 6.6, 3.6, 27.0, 9.4, '#i')], R(-22.5, 'z', 2.0, 0.0, 8.0))
+    els += tilt([B(13.4, 0.0, 7.4, 14.6, 24.0, 8.6, '#w'), B(10.0, 23.0, 7.4, 18.0, 24.4, 8.6, '#i')], R(22.5, 'z', 14.0, 0.0, 8.0))
+    els += tilt([B(7.4, 0.0, 13.4, 8.6, 24.0, 14.6, '#w'), B(4.0, 23.4, 13.4, 12.0, 24.4, 14.6, '#w'),
+                 B(4.4, 21.6, 13.6, 5.0, 23.4, 14.4, '#i'), B(7.7, 21.6, 13.6, 8.3, 23.4, 14.4, '#i'),
+                 B(11.0, 21.6, 13.6, 11.6, 23.4, 14.4, '#i')], R(-22.5, 'x', 8.0, 0.0, 14.0))
+    els += drum(19.0, 3.0, 2.2, 0.0, 4.0, '#i') + [B(18.4, 4.0, 2.4, 19.6, 15.0, 3.6, '#w'), B(16.6, 13.0, 2.6, 21.4, 14.0, 3.4, '#w')]
+    for (x, y, z) in ((16.0, 0.0, 9.0), (19.4, 0.0, 9.6), (17.0, 0.0, 12.6), (20.4, 0.0, 13.0), (17.6, 3.0, 10.6), (19.6, 3.0, 12.0)):
+        els.append(B(x, y, z, x + 3.0, y + 3.0, z + 3.0, '#s'))
+    return G.model({'w': SPRUCE, 'i': IRON, 's': ANDESITE}, els, particle=SPRUCE)
+
+
+def book_stack(G):
+    """Books in two stacks on the ground, a scroll across one, a candle stub in a dish: a hermit's library."""
+    els = []
+    y = 0.0
+    for i, (t, dx, a) in enumerate((('#a', 0.0, 0), ('#b', 0.6, 22.5), ('#c', -0.4, 0), ('#a', 0.4, -22.5), ('#d', 0.0, 0))):
+        h = 1.6 + (i % 2) * 0.4
+        r = R(a, 'y', 6.0, y, 8.0) if a else None
+        els += [B(1.6 + dx, y, 4.0, 10.4 + dx, y + h, 12.0, t, r=r), B(2.0 + dx, y + 0.3, 4.2, 10.6 + dx, y + h - 0.3, 11.8, '#p', r=r)]
+        y += h
+    els += [B(11.6, 0.0, 2.0, 19.0, 1.8, 9.0, '#c'), B(11.8, 1.8, 2.4, 18.6, 3.4, 8.6, '#b'),
+            B(11.0, 3.4, 3.0, 19.6, 4.6, 4.6, '#n'), B(10.6, 3.5, 3.2, 11.0, 4.5, 4.4, '#w'), B(19.6, 3.5, 3.2, 20.0, 4.5, 4.4, '#w')]
+    els += drum(15.0, 12.6, 2.2, 0.0, 0.8, '#g') + [B(14.2, 0.8, 11.8, 15.8, 3.0, 13.4, '#p'), B(14.8, 3.0, 12.4, 15.2, 3.5, 12.8, '#k')]
+    return G.model({'a': LEATHER, 'b': 'minecraft:block/green_terracotta', 'c': 'minecraft:block/red_terracotta',
+                    'd': 'minecraft:block/blue_terracotta', 'p': CREAM, 'n': G.NS + 'note', 'w': DARK, 'g': G.BRASS,
+                    'k': COAL}, els, particle=LEATHER)
+
+
+def toll_box(G):
+    """The toll keeper's box on its post: dark oak bound with iron, a slot in the lid, a brass padlock, the
+    tariff on a tablet under it."""
+    els = [B(6.6, 0.0, 6.6, 9.4, 12.0, 9.4, '#w'), B(5.6, 0.0, 5.6, 10.4, 1.4, 10.4, '#s'),
+           B(3.6, 12.0, 4.4, 12.4, 19.0, 11.6, '#d'), B(4.0, 19.0, 4.8, 12.0, 20.0, 11.2, '#d'),
+           B(3.4, 12.0, 5.6, 12.6, 20.2, 6.6, '#i'), B(3.4, 12.0, 9.4, 12.6, 20.2, 10.4, '#i'),
+           B(6.0, 20.0, 7.7, 10.0, 20.12, 8.3, '#k'), B(7.2, 14.2, 11.6, 8.8, 16.4, 12.4, '#b'),
+           B(7.6, 16.4, 11.7, 8.4, 17.4, 12.1, '#i')]
+    t = face_box([5.0, 4.6, 9.4], [11.0, 10.0, 9.9], '#w')
+    t['faces']['south'] = {'texture': '#t', 'uv': [0, 0, 16, 16]}
+    els.append(t)
+    return G.model({'w': OAK, 's': COBBLE, 'd': DARK, 'i': IRON, 'b': G.BRASS, 't': G.NS + 'tablet',
+                    'k': 'minecraft:block/black_concrete'}, els, particle=DARK)
+
+
+def toll_bar(G):
+    """The turnpike at the Tarn Bridge, standing open: a pivot post with two cheeks, the bar in red and white swung
+    up, its stone counterweight down, the rest post across the way. Three blocks wide."""
+    up = R(45, 'z', -12.4, 14.4, 8.0)
+    els = [B(-14.4, 0.0, 5.6, -10.4, 1.6, 10.4, '#s'), B(-14.0, 1.6, 5.8, -10.8, 18.0, 6.9, '#w'),
+           B(-14.0, 1.6, 9.1, -10.8, 18.0, 10.2, '#w'), B(-13.0, 13.8, 5.4, -11.8, 15.0, 10.6, '#i')]
+    bar = tiled([-16.0, 13.4, 7.1], [32.0, 15.4, 8.9], '#b')
+    for e in bar:
+        for f in ('north', 'south', 'up', 'down'):
+            e['faces'][f]['uv'] = [0, 0, 16, 16]
+    els += tilt(bar + [B(-16.0, 9.6, 6.4, -13.6, 13.4, 9.6, '#s'), B(30.0, 9.0, 7.7, 30.6, 13.4, 8.3, '#r')], up)
+    els += [B(27.6, 0.0, 6.8, 30.0, 12.0, 9.2, '#w'), B(27.2, 12.0, 6.4, 28.2, 15.0, 9.6, '#w'),
+            B(29.4, 12.0, 6.4, 30.4, 15.0, 9.6, '#w'), B(27.0, 0.0, 6.2, 30.6, 1.4, 9.8, '#s')]
+    return G.model({'w': OAK, 's': COBBLE, 'i': IRON, 'b': G.NS + 'tollbar', 'r': G.ROPE}, els, particle=OAK)
+
+
+def hitch_rail(G):
+    """A hitching rail: two posts, a worn rail, a halter rope tied off, a pail of water at its foot. Two blocks."""
+    els = [B(-7.0, 0.0, 6.8, -4.6, 13.0, 9.2, '#w'), B(20.6, 0.0, 6.8, 23.0, 13.0, 9.2, '#w')]
+    els += lying(-8.0, 24.0, 11.2, 8.0, 1.3, '#l', '#t')
+    els += [B(3.6, 9.6, 6.4, 5.6, 12.8, 9.6, '#r'), B(4.2, 2.0, 9.4, 5.0, 10.0, 10.0, '#r')]
+    els += cask(15.0, 12.0, 2.6, 0.0, 5.4, '#p', '#i', '#a')
+    return G.model({'w': SPRUCE, 'l': LOG, 't': LOG_TOP, 'r': G.ROPE, 'p': PLANK, 'i': IRON,
+                    'a': G.NS + 'trough_water'}, els, particle=SPRUCE)
+
+
+def shield_heap(G):
+    """Shields thrown down where the line broke: three round ones and a kite shield, a snapped spear across them."""
+    els = round_flat(2.0, 8.0, 6.0, 0.0, 1.2, '#a', '#i')
+    els += round_flat(13.0, 5.0, 5.6, 0.6, 1.8, '#b', '#i', R(22.5, 'z', 13.0, 0.6, 5.0))
+    els += round_flat(9.0, 13.6, 5.4, 1.0, 2.2, '#c', '#i', R(-22.5, 'x', 9.0, 1.0, 13.6))
+    k = flat(16.0, 9.0, 23.0, 21.0, 0.0, 1.0, '#k', '#i', (16.0, 9.0, 23.0, 21.0))
+    k['rotation'] = R(22.5, 'y', 19.5, 0.0, 15.0)
+    els += [k, B(-6.0, 2.2, 9.0, 16.0, 3.2, 10.0, '#w', r=R(22.5, 'y', 5.0, 2.2, 9.5)),
+            B(18.0, 0.0, 2.0, 26.0, 1.0, 3.0, '#w', r=R(-22.5, 'y', 22.0, 0.0, 2.5)), B(25.4, 0.0, 1.6, 28.4, 0.8, 3.2, '#i')]
+    return G.model({'a': G.NS + 'shield_red', 'b': G.NS + 'shield_blue', 'c': G.NS + 'shield_green',
+                    'k': G.NS + 'crest_king', 'i': IRON, 'w': SPRUCE}, els, particle=IRON)
+
+
+def bucket(G):
+    """A wooden pail, its rope coiled beside it."""
+    els = cask(7.0, 8.0, 3.2, 0.0, 6.6, '#p', '#i', '#a')
+    els += [B(3.6, 6.6, 7.7, 4.2, 10.4, 8.3, '#i'), B(9.8, 6.6, 7.7, 10.4, 10.4, 8.3, '#i'), B(3.6, 10.0, 7.7, 10.4, 10.6, 8.3, '#i')]
+    els += octo(B(11.0, 0.0, 9.6, 15.4, 1.6, 14.0, '#r', uv=[0, 0, 16, 16]), [13.2, 0.0, 11.8])
+    return G.model({'p': PLANK, 'i': IRON, 'a': G.NS + 'trough_water', 'r': G.ROPE}, els, particle=PLANK)
+
+
+# -------------------------------------------------------------------------------------- the Crypt and old things
+def bones(G):
+    """An ossuary's stack: long bones laid end out in two courses, a row of skulls on them, more bones, a skull on
+    top. Two blocks wide."""
+    els = []
+    for row in range(2):
+        for i in range(10):
+            x = -7.0 + i * 3.0 + (row % 2) * 1.4
+            if x + 2.6 > 23.6:
+                continue
+            els.append(face_box([x, row * 2.8, 3.0], [x + 2.6, row * 2.8 + 2.6, 12.6], '#b', {'south': ('#e', [4, 4, 12, 12])}))
+    for i, x in enumerate((-6.0, -0.4, 5.2, 10.8, 16.4)):
+        els.append(face_box([x, 5.6, 6.4], [x + 4.6, 10.2, 12.2], '#b', {'south': ('#f', [0, 0, 16, 16])}))
+    for i in range(8):
+        x = -6.0 + i * 3.4
+        els.append(face_box([x, 10.2, 4.0], [x + 2.4, 12.4, 12.0], '#b', {'south': ('#e', [4, 4, 12, 12])}))
+    els.append(face_box([5.6, 12.4, 6.0], [10.4, 17.0, 11.8], '#b', {'south': ('#f', [0, 0, 16, 16])}))
+    return G.model({'b': BONE, 'e': 'minecraft:block/bone_block_top', 'f': G.NS + 'bone_face'}, els, particle=BONE)
+
+
+def troll_bones(G):
+    """What the Bridge Troll left of the last one: a great skull with its tusks, a spine, five ribs standing out of
+    the moss. Three blocks long (along x)."""
+    els = [face_box([-14.0, 0.0, 2.0], [-1.0, 11.0, 14.0], '#b', {'west': ('#f', [0, 0, 16, 16])}),
+           B(-15.0, 7.4, 1.6, -11.0, 9.4, 14.4, '#b'), B(-16.0, 0.0, 3.6, -13.0, 3.0, 12.4, '#b'),
+           B(-16.0, 2.0, 3.0, -14.8, 7.0, 4.2, '#b', r=R(22.5, 'z', -15.4, 2.0, 3.6)),
+           B(-16.0, 2.0, 11.8, -14.8, 7.0, 13.0, '#b', r=R(22.5, 'z', -15.4, 2.0, 12.4)),
+           B(-1.0, 8.0, 6.6, 31.0, 10.6, 9.4, '#b'), B(-8.0, 0.0, 1.0, 2.0, 1.6, 4.0, '#m'), B(10.0, 0.0, 12.0, 22.0, 1.4, 15.6, '#m')]
+    for i, x in enumerate((3.0, 9.0, 15.0, 21.0, 27.0)):
+        h = 12.0 - i * 1.4
+        els += [B(x, 0.0, 1.6, x + 1.8, h, 3.4, '#b'), B(x, h - 1.8, 1.6, x + 1.8, h, 8.0, '#b'),
+                B(x, 0.0, 12.6, x + 1.8, h - (3.0 if i % 2 else 0.0), 14.4, '#b')]
+        if i % 2 == 0:
+            els.append(B(x, h - 1.8, 8.0, x + 1.8, h, 14.4, '#b'))
+    return G.model({'b': BONE, 'f': G.NS + 'bone_face', 'm': 'minecraft:block/moss_block'}, els, particle=BONE)
+
+
+def tomb_effigy(G):
+    """The King on his tomb: a figure in stone lying along x, head to the left on a pillow, hands on the hilt of
+    his sword, a tarnished crown. Three blocks long."""
+    S, D = '#s', '#d'
+    els = tiled([-15.0, 0.0, 2.0], [31.0, 1.4, 14.0], D)
+    els += [B(-14.0, 1.4, 3.4, -4.0, 3.2, 12.6, D), B(-11.4, 3.2, 5.2, -5.4, 7.6, 10.8, S),
+            B(-12.0, 5.4, 4.8, -9.8, 8.6, 11.2, '#g'), B(-5.4, 1.4, 5.6, -3.6, 5.0, 10.4, S),
+            B(-3.6, 1.4, 3.4, 12.0, 6.0, 12.6, S), B(12.0, 1.4, 4.0, 24.0, 5.2, 12.0, S),
+            B(24.0, 1.4, 4.6, 28.0, 4.4, 11.4, S), B(27.0, 1.4, 5.0, 29.4, 7.0, 11.0, S),
+            B(2.6, 6.0, 6.2, 6.6, 7.2, 9.8, S), B(-2.0, 4.4, 2.6, 5.0, 6.4, 4.2, S), B(-2.0, 4.4, 11.8, 5.0, 6.4, 13.4, S),
+            B(6.6, 6.0, 7.5, 26.0, 6.6, 8.5, D), B(5.4, 6.0, 5.4, 6.6, 7.0, 10.6, D), B(1.4, 6.2, 7.3, 2.6, 7.2, 8.7, '#g'),
+            B(29.4, 1.4, 4.6, 31.0, 5.6, 11.4, D)]
+    return G.model({'s': ANDESITE, 'd': SMOOTH, 'g': G.BRONZE}, els, particle=ANDESITE)
+
+
+def offering_bowl(G):
+    """An offering bowl of stone: a foot, a shallow bowl, coin in it, a flower, a stub of candle, a little water."""
+    els = drum(8.0, 8.0, 3.2, 0.0, 1.4, '#s') + drum(8.0, 8.0, 1.8, 1.4, 3.0, '#s')
+    els += octo(B(2.6, 3.0, 2.6, 13.4, 6.0, 13.4, '#s'), [8.0, 3.0, 8.0])
+    els += octo(B(3.8, 5.6, 3.8, 12.2, 6.1, 12.2, '#a', uv=[0, 0, 16, 16]), [8.0, 5.6, 8.0])
+    els += [B(5.0, 6.1, 5.4, 6.6, 6.5, 7.0, '#g'), B(6.4, 6.1, 6.6, 8.0, 6.7, 8.2, '#g'), B(9.4, 6.1, 9.6, 10.8, 6.5, 11.0, '#g'),
+            B(9.0, 6.1, 5.0, 10.4, 8.4, 6.4, '#c'), B(9.5, 8.4, 5.5, 9.9, 8.9, 5.9, '#k'),
+            B(4.6, 6.1, 9.4, 7.6, 6.5, 10.0, '#l'), B(4.0, 6.1, 8.8, 5.6, 7.3, 10.4, '#r')]
+    return G.model({'s': ANDESITE, 'a': G.NS + 'trough_water', 'g': G.NS + 'gilt', 'c': CREAM, 'k': COAL,
+                    'l': 'minecraft:block/moss_block', 'r': RED}, els, particle=ANDESITE)
+
+
+def baskets(G):
+    """The forager's baskets: two full of caps, red and brown, a third tipped with its mushrooms rolled out."""
+    els = octo(B(-5.0, 0.0, 3.6, 4.0, 6.6, 12.6, '#k', uv=[0, 0, 16, 12]), [-0.5, 0.0, 8.1])
+    els += octo(B(6.6, 0.0, 5.0, 14.2, 5.6, 12.6, '#k', uv=[0, 0, 16, 12]), [10.4, 0.0, 8.8])
+    for (x, z, s, t) in ((-3.6, 5.4, 3.4, '#r'), (-0.4, 8.4, 3.0, '#b'), (-3.0, 9.0, 2.6, '#r'), (0.4, 5.0, 2.4, '#b')):
+        els += [B(x, 6.6, z, x + s, 8.2, z + s, t), B(x + s / 2 - 0.5, 6.0, z + s / 2 - 0.5, x + s / 2 + 0.5, 6.6, z + s / 2 + 0.5, '#c')]
+    for (x, z, s, t) in ((7.6, 6.2, 3.2, '#b'), (10.4, 8.8, 2.8, '#b'), (8.2, 9.6, 2.2, '#r')):
+        els += [B(x, 5.6, z, x + s, 7.0, z + s, t)]
+    els += octo(B(16.0, 0.0, 2.0, 22.6, 5.0, 8.6, '#k', uv=[0, 0, 16, 12], r=None), [19.3, 0.0, 5.3])
+    for (x, z, s, t) in ((17.0, 10.0, 3.0, '#r'), (21.0, 12.0, 2.6, '#b'), (14.6, 12.6, 2.2, '#r')):
+        els += [B(x, 1.0, z, x + s, 2.4, z + s, t), B(x + s / 2 - 0.5, 0.0, z + s / 2 - 0.5, x + s / 2 + 0.5, 1.0, z + s / 2 + 0.5, '#c')]
+    return G.model({'k': G.NS + 'wicker', 'r': 'minecraft:block/red_mushroom_block', 'b': 'minecraft:block/brown_mushroom_block',
+                    'c': 'minecraft:block/mushroom_stem'}, els, particle=G.NS + 'wicker')
+
+
+def pack(G):
+    """A forager's pack set down: a frame of sticks, the sack strapped to it, a blanket roll on top, a black pot
+    hung on the side, the staff leaning against it."""
+    els = [B(3.0, 0.0, 5.6, 4.2, 19.0, 6.8, '#w'), B(11.8, 0.0, 5.6, 13.0, 19.0, 6.8, '#w'),
+           B(3.0, 4.0, 5.4, 13.0, 5.0, 6.6, '#w'), B(3.0, 15.0, 5.4, 13.0, 16.0, 6.6, '#w'),
+           B(3.6, 1.0, 6.8, 12.4, 14.6, 12.6, '#b'), B(4.6, 14.6, 7.4, 11.4, 16.0, 12.0, '#b'),
+           B(3.2, 6.0, 6.6, 12.8, 7.0, 12.8, '#l'), B(3.2, 11.0, 6.6, 12.8, 12.0, 12.8, '#l'),
+           B(13.0, 5.0, 8.0, 16.4, 8.6, 11.4, '#i'), B(13.6, 8.6, 8.6, 15.8, 9.2, 10.8, '#i'),
+           B(14.4, 9.2, 9.5, 15.0, 11.6, 9.9, '#i'),
+           B(-0.6, 0.0, 3.0, 0.6, 27.0, 4.2, '#w', r=R(-22.5, 'z', 0.0, 0.0, 3.6))]
+    els += lying(2.0, 14.0, 18.4, 9.4, 2.4, '#r', '#r')
+    return G.model({'w': SPRUCE, 'b': G.NS + 'burlap', 'l': LEATHER, 'i': IRON, 'r': 'minecraft:block/green_wool'}, els,
+                   particle=G.NS + 'burlap')
+
+
+# -------------------------------------------------------------------------------------------------------- build
+def build(G):
+    """(built models, their light centres, base models). Called by gen_world_props.main()."""
+    paint(G)
+    built, lights = {}, {}
+    for name, fn in (('town_lamp', town_lamp), ('town_lamp_wall', town_lamp_wall), ('town_lamp_hang', town_lamp_hang),
+                     ('brazier', brazier), ('candles', candles)):
+        m, centres = fn(G)
+        built[name] = m
+        lights[name] = [[round(v, 2) for v in c] for c in centres]
+    built.update({
+        'cold_fire': cold_fire(G), 'dead_lamp': dead_lamp(G), 'lamp_stump': lamp_stump(G),
+        'town_bench': town_bench(G), 'stone_bench': stone_bench(G), 'notice_board': notice_board(G),
+        'odds_board': odds_board(G), 'desk': desk(G), 'crystal_desk': crystal_desk(G),
+        'easel': easel(G), 'paint_box': paint_box(G), 'plaque': plaque(G), 'well': well(G),
+        'gable_hoist': gable_hoist(G), 'statue_warden': statue_warden(G), 'finial': finial(G),
+        'proctor_seat': proctor_seat(G),
+        'pennant_town': pennant(G, 'town'), 'pennant_arena': pennant(G, 'arena'),
+        'banner_pole_watch': banner_pole(G), 'banner_pole_torn': banner_pole(G, True),
+        'crest_watch': crest(G, 'watch'), 'crest_king': crest(G, 'king'), 'crest_arena': crest(G, 'arena'),
+        'wall_shield_red': wall_shield(G, 'red'), 'wall_shield_blue': wall_shield(G, 'blue'),
+        'wall_shield_green': wall_shield(G, 'green'),
+    })
+    for t in TABLES:
+        built['table_' + t] = table(G, t)
+    built.update({
+        'wagon': wagon(G), 'wagon_timber': wagon(G, 'timber'), 'wagon_hay': wagon(G, 'hay'), 'barrels': barrels(G),
+        'cargo': cargo(G), 'tally_post': tally_post(G), 'stakes': stakes(G), 'barricade': barricade(G),
+        'lances': lances(G), 'dummy': dummy(G),
+        'ore_heap': heap(G, (RAW_IRON, TUFF, RAW_COPPER), 8699),
+        'coal_heap': heap(G, (COAL, COAL, 'minecraft:block/coal_ore'), 8700),
+        'dung_heap': heap(G, (MUD, 'minecraft:block/coarse_dirt', G.NS + 'straw'), 8701, peak=8.0, n=18),
+        'sawdust_heap': heap(G, ('minecraft:block/stripped_birch_log', 'minecraft:block/birch_planks',
+                                 'minecraft:block/stripped_birch_log'), 8702, peak=7.0, n=16, size=(3.0, 5.0)),
+        'wood_pile': wood_pile(G), 'kennel': kennel(G), 'coop': coop(G), 'bird_house': bird_house(G),
+        'bird_cage': bird_cage(G), 'bird_bath': bird_bath(G), 'nest': nest(G), 'pet_perch': pet_perch(G),
+        'sphere_rack': sphere_rack(G), 'roll_stand': roll_stand(G), 'winch': winch(G), 'scale': scale(G),
+        'theodolite': theodolite(G), 'kibble': kibble(G), 'saw_frame': saw_frame(G), 'log_carriage': log_carriage(G),
+        'pit_saw': pit_saw(G), 'log_crane': log_crane(G), 'cant_hook': cant_hook(G),
+        'chopping_block': chopping_block(G), 'grindstone': grindstone(G), 'antlers': antlers(G),
+        'millstone': millstone(G), 'bedroll': bedroll(G), 'tarp': tarp(G), 'bunks': bunks(G),
+        'field_forge': field_forge(G), 'road_tools': road_tools(G), 'book_stack': book_stack(G),
+        'toll_box': toll_box(G), 'toll_bar': toll_bar(G), 'hitch_rail': hitch_rail(G), 'shield_heap': shield_heap(G),
+        'bucket': bucket(G), 'bones': bones(G), 'troll_bones': troll_bones(G), 'tomb_effigy': tomb_effigy(G),
+        'offering_bowl': offering_bowl(G), 'baskets': baskets(G), 'pack': pack(G),
+    })
+    bases = {'shop_sign': shop_sign(G), 'banner': banner(G)}
+    for s, icon in SIGNS.items():
+        built['sign_' + s] = G.child(bases['shop_sign']['elements'], G.NS + 'shop_sign', {'icon': icon})
+    for c in CLOTHS:
+        built['banner_' + c] = G.child(bases['banner']['elements'], G.NS + 'banner', {'c': G.NS + 'cloth_' + c})
+    board = G.board()
+    for b, icon in BOARDS.items():
+        built['board_' + b] = G.child(board['elements'], G.NS + 'board', {'icon': icon})
+    return built, lights, bases
