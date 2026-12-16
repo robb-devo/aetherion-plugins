@@ -437,7 +437,9 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| lane | 40.5 62 -475.0 | sails 30 south, stops 108 short of the pier's head | open water checked 13 wide |
+| lane | 40.5 62 -419.0 | sails 30 south, stops 86 short of the quay, 52 short of the pier's head; open starts z -475..-380 | open water checked 13 wide |
+| bell | 46.5 66 -300.5 | harbour-x/y/z: the wharf bell tolls from here | quay-z -302.5: chunks up to the quay are sent before the mist lifts |
+| spiral | 19.5 78 -163.5 | from 72 above, 58 out to the north | all 421 frames in open air, a block to spare |
 
 ## Constants in Java
 

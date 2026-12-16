@@ -1285,26 +1285,52 @@ def ferry(I, rows):
             all(I.d.name(int(x) + k, P.SEA, int(z)) == "water" and I.d.free(int(x) + k, P.SEA + 1, int(z))
                 and I.d.free(int(x) + k, P.SEA + 6, int(z)) for k in range(-half, half + 1))
 
-    # the furthest start north of the pier from which 13 behind and the whole sail are open water
-    best = None
-    z = int(pz) - 40
-    while z > P.Z0 + 20:
-        if all(wet(lane_x, zz) for zz in range(z - 14, z + int(sail) + 14)):
-            best = z
-        elif best is not None:
-            break
-        z -= 1
-    if best is None:
+    # every start from which 13 behind her anchor and the whole sail are open water
+    open_z = [z for z in range(P.Z0 + 20, int(pz) - 40)
+              if all(wet(lane_x, zz) for zz in range(z - 14, z + int(sail) + 14))]
+    if not open_z:
         I.bad.append("no open lane for the arrival film north of the pier")
         return ""
-    from_z = float(best)
-    doc = {"main": {"ferry": {"lane-x": lane_x, "from-z": from_z, "sea-y": float(P.SEA), "sail-blocks": sail}}}
+    # as the old film had it: she stops about 85 short of the quay (there: z -486 before a quay at -400.5), the
+    # town in the picture; never nearer than the lane allows
+    want = P.QUAY_Z - 85.5 - sail
+    from_z = float(min(open_z, key=lambda z: abs(z - want)))
+    bx, by, bz = I.mark("bell_wharf")
+    doc = {"main": {"ferry": {"lane-x": lane_x, "from-z": from_z, "sea-y": float(P.SEA), "sail-blocks": sail,
+                              "quay-z": P.QUAY_Z + 0.5, "harbour-x": bx, "harbour-y": float(by), "harbour-z": bz}}}
     rows.append(("arrival film", "lane", "%.1f %d %.1f" % (lane_x, P.SEA, from_z),
-                 "sails %d south, stops %d short of the pier's head" % (sail, int(pz - 2 - (from_z + sail))), "open water checked 13 wide"))
-    head = ["AetherionTutorial config.yml on mmo-r, main.ferry: the arrival film's lane into Anker Bay (a deep patch).",
-            "The cog comes in from the bay's mouth on the landing pier's axis; the film then spirals to the capital",
-            "spawn (the Hub's `capital` camp). The lane is open water for the whole hull the whole way; look at it",
-            "once in a client: the camera's own path (FerryArrival) was tuned on the old bay."]
+                 "sails %d south, stops %d short of the quay, %d short of the pier's head; open starts z %d..%d" % (
+                     sail, int(P.QUAY_Z - (from_z + sail)), int(pz - 2 - (from_z + sail)), open_z[0], open_z[-1]),
+                 "open water checked 13 wide"))
+    rows.append(("arrival film", "bell", "%.1f %g %.1f" % (bx, by, bz), "harbour-x/y/z: the wharf bell tolls from here",
+                 "quay-z %.1f: chunks up to the quay are sent before the mist lifts" % (P.QUAY_Z + 0.5)))
+    # the film's second shot, as FerryArrival.spiralFrame flies it: a quarter turn down onto the capital spawn
+    # (radius 58, height 72). Its whole path must be open air, a block to spare on every side
+    sx, sy, sz, syaw = I.mark("spawn_capital")
+    fx, fz = -math.sin(math.radians(syaw)), math.cos(math.radians(syaw))
+    behind = math.atan2(-fz, -fx)
+    hit = 0
+    for i in range(421):
+        u = i / 420.0
+        k = 1.0 - (0.5 - 0.5 * math.cos(math.pi * u))
+        th = behind - 0.25 * 2.0 * math.pi * k
+        r, h = 58.0 * k ** 1.4, 1.62 + 72.0 * k ** 1.15
+        x, y, z = sx + r * math.cos(th), sy + h, sz + r * math.sin(th)
+        hit += any(I.d.inside(int(math.floor(x + a)), int(math.floor(y + b)), int(math.floor(z + c)))
+                   and not I.d.free(int(math.floor(x + a)), int(math.floor(y + b)), int(math.floor(z + c)))
+                   for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1))
+    if hit:
+        I.bad.append("arrival film: the spiral onto the capital spawn passes through blocks (%d of 421 frames)" % hit)
+    rows.append(("arrival film", "spiral", "%.1f %g %.1f" % (sx, sy, sz), "from %.0f above, 58 out to the %s" % (
+        72.0, "north" if abs(math.sin(behind - 0.5 * math.pi) + 1) < 0.01 else "side"),
+        "all 421 frames in open air, a block to spare" if not hit else "%d frames in blocks" % hit))
+    head = ["AetherionTutorial config.yml on mmo-r, main.ferry: the arrival film in Anker Bay (a deep patch). The live",
+            "file has no main.ferry keys today, so every value is the code's default, and every default is a spot of",
+            "the old bay (lane 310, from -516, sea 60, harbour 301 66 -412, quay -400.5): all of them must be set.",
+            "The cog comes in on the landing pier's axis and stops as far short of the quay as the old film did; the",
+            "film then spirals onto the capital spawn (the Hub's `capital` camp; capital-x/y/z are only the fallback",
+            "without a Hub). The lane is open water 13 wide the whole way. The picture itself was tuned on the old",
+            "bay (lens offsets, spiral-radius 58, spiral-height 72): look at it once in a client."]
     return "\n".join("# " + h for h in head) + "\n" + "\n".join(emit(doc))
 
 
