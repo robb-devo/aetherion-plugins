@@ -7,6 +7,7 @@ import border
 import waste
 import bridges
 import capital
+import colosseum
 import crypt
 import farm
 import harbour
@@ -18,7 +19,7 @@ import timber
 
 MODULES = [("capital", capital), ("harbour", harbour), ("shore", shore), ("mine", mine), ("leaps", leaps), ("farm", farm),
            ("timber", timber), ("border", border), ("waste", waste), ("crypt", crypt), ("lastgate", lastgate),
-           ("bridges", bridges)]
+           ("colosseum", colosseum), ("bridges", bridges)]
 
 
 def plan(g, only=None):

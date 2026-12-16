@@ -186,7 +186,7 @@ def shape():
     # the leaps and the reach keep their designed shape: less noise near them
     calm = np.zeros((SZ, SX))
     for (px, pz) in list(P.PADS.values()) + [(446, 300), (476, 320), (106, -488), (42, -486), (-318, -436), (320, 160), (322, 196),
-                                               (166, 232), (198, 232)]:
+                                               (166, 232), (198, 232), (106, 238), (78, 240)]:    # the last two: the Colosseum's rim
         calm = np.maximum(calm, 1 - smooth(np.hypot(XI - px, ZI - pz), 20, 60))
     for name, (kind, width, pts) in P.ROADS.items():                  # no cove bites a road off the island
         d, _, _ = line_field(P.catmull(pts, 4.0), reach=44)
@@ -374,7 +374,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
+    order = ["windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path",
              "south_ring", "bloom_path", "bloomfield_way", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:

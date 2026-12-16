@@ -115,7 +115,8 @@ PLATES = [
     ("timber", 216, -182, 34, 70, 0.9),
     ("gullrest", -98, -372, 26, 65, 0.9),
     ("mine_yard", 30, 96, 20, 80, 1.0),
-    ("colosseum", 98, 196, 40, 84, 1.0),
+    ("colosseum", 89, 196, 37, 84, 1.0),
+    ("arena_court", 50, 196, 17, 84, 1.0),
     ("vex_gate", 162, 16, 30, 70, 1.0),
     ("rite_ring", 228, 98, 21, 69, 1.0),
     ("last_gate", 352, 256, 12, 68, 1.0),
@@ -168,7 +169,6 @@ ROADS = {
     "bloom_path": ("path", 3, [(118, -160), (140, -206), (152, -250), (150, -276), (148, -293)]),
     "bloomfield_way": ("path", 3, [(165, -293), (178, -301), (196, -340), (190, -392), (160, -430)]),
     "south_ring": ("street", 4, [(-196, 100), (-150, 96), (-104, 84), (-58, 72), (-20, 60), (10, 48)]),
-    "arena_road": ("street", 4, [(50, 168), (70, 184), (84, 192)]),
     "summit_path": ("path", 3, [(-116, -92), (-150, -100), (-176, -124), (-196, -108), (-216, -84), (-232, -100),
                                 (-244, -122), (-254, -112), (-260, -106)]),
     "valley_path": ("path", 3, [(-84, -128), (-104, -176), (-112, -226), (-126, -262), (-158, -250),
@@ -177,7 +177,6 @@ ROADS = {
         (-213, -240), (-212, -228), (-210, -221), (-206, -221), (-195, -221), (-191, -221), (-189, -216)]),
     "cape_path": ("path", 3, [(-246, -352), (-286, -384), (-312, -420)]),
     "mere_path": ("path", 3, [(216, -182), (232, -150), (246, -128)]),
-    "postern_path": ("path", 3, [(94, 220), (112, 236), (120, 244)]),
     "mill_lane": ("street", 3, [(-199, 107), (-212, 108), (-224, 108), (-227, 106)]),
     "windmill_path": ("path", 3, [(-227, 106), (-229, 100), (-237, 98), (-241, 99), (-245, 99), (-253, 99),
         (-257, 99), (-268, 104), (-281, 107)]),
@@ -197,7 +196,7 @@ DISTRICTS = [
     ("Farmer's Leap", -299, 257, 22),
     ("Southridge", 30, 110, 70),                 # the mine in the hills
     ("Miner's Leap", 40, 262, 22),
-    ("The Colosseum", 98, 196, 42),
+    ("The Colosseum", 89, 196, 40),
     ("The Borderlands", 240, 130, 130),
     ("King's Reach", 420, 290, 45),
     ("Eastwood", 240, -200, 90),
@@ -218,7 +217,7 @@ ALTAR = (228, 98, 11.5)
 RITE_Y = 69                                    # the Rite Ring's rim; its floor lies two lower
 RIBCAGE = (254, 160, 196)                       # x, z1, z2: the King's Road runs under the giant's ribs
 CAUSEWAY = (489, 557, 321)                      # x1, x2, z: the bridge from the reach's tip to the Veil Quay
-COLOSSEUM = (98, 196)
+COLOSSEUM = (89, 196)                           # the pad, in the middle of the sand
 SUMMIT = (PEAK[0], PEAK[1])
 
 PADS = {                                        # where each pad stands on the rim (the Leap), facing its isle
