@@ -335,7 +335,7 @@ def room_shots(room, folder, gain=1.0, doors=True, corners=(0, 1, 2, 3), plan=Tr
             col = (255, 80, 80, 255) if len(pad) < 3 else (255, 170, 60, 255)
             dr.ellipse([a[0] - 6, a[1] - 6, a[0] + 6, a[1] + 6], fill=col, outline=(0, 0, 0, 255))
         if room.loot:
-            a = px(*room.loot)
+            a = px(room.loot[0], room.loot[1])
             dr.rectangle([a[0] - 8, a[1] - 8, a[0] + 8, a[1] + 8], fill=(250, 210, 70, 255), outline=(0, 0, 0, 255))
         for key, vals in room.marks.items():
             for v in vals:

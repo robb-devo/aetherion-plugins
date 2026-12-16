@@ -165,10 +165,11 @@ def check(room, strict=True):
                                                  room.loot[1], room.loot[0])))
     for side in room.doors:
         goals.append(("door " + side, door_feet[side]))
-    for key in ("spawn", "warden", "boss", "shrine"):
+    for key in ("spawn", "warden", "boss", "shrine", "reliquary", "arrival", "keeper", "scribe", "station", "gather",
+                "door_f1", "door_f2", "door_f3"):
         for v in room.marks.get(key, []):
-            at = v["at"] if isinstance(v, dict) else v
-            goals.append(("%s %s" % (key, at), (D + 1 + (int(at[1]) if len(at) > 2 else 0), int(at[-1]), int(at[0]))))
+            at = v["at"] if isinstance(v, dict) else v            # [x, y, z] or [x, y, z, yaw], y 1 = on the floor
+            goals.append(("%s %s" % (key, at), (D + int(at[1]), int(at[2]), int(at[0]))))
     for label, g in goals:
         if not feet[g]:
             err.append("walk: %s is not a place to stand (%s under it, %s in it)"

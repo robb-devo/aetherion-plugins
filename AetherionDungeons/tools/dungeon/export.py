@@ -79,5 +79,49 @@ def export(modname):
     print("floor %d: %d rooms, %d props -> %s" % (floor, len(rooms), props_total, folder))
 
 
+def export_hub(modname="hub"):
+    """The hub is one room of class HUB with its marks: the same files, a pool of one."""
+    mod = importlib.import_module(modname)
+    rooms = {rid: fn() for rid, fn in sorted(mod.ROOMS.items())}
+    for rid, r in rooms.items():
+        err, _ = check.check(r)
+        if err:
+            raise SystemExit("%s: %s" % (rid, "; ".join(err)))
+    folder = os.path.join(OUT, "hub")
+    os.makedirs(folder, exist_ok=True)
+    for old in os.listdir(folder):
+        os.remove(os.path.join(folder, old))
+    lines = ["# The hub. Written by AetherionDungeons/tools/dungeon/export.py: do not edit by hand.",
+             "version: 3", "floor: 0", "name: %s" % q(mod.NAME)]
+    gates = getattr(mod, "GATES", None)
+    if gates:
+        meta = core.props_meta()
+        lines.append("gates:")
+        for floor, name in sorted(gates.items()):
+            m = meta[name]
+            scale = 5.0 / 3.0
+            lines.append("  %s: {cmd: %d, scale: %.3f, lift: %.3f, rise: 3.7, ticks: 24}"
+                         % (floor, m["cmd"], scale, (8.0 - m["foot"]) / 16.0 * scale))
+    lines.append("rooms:")
+    for rid, r in rooms.items():
+        with open(os.path.join(folder, rid + ".nbt"), "wb") as f:
+            f.write(r.structure())
+        with open(os.path.join(folder, rid + ".props.json"), "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"props": r.prop_list()}, f, separators=(",", ":"))
+            f.write("\n")
+        e = r.entry()
+        lines.append("  %s:" % rid)
+        for key in ("file", "title", "class", "size", "height", "base", "props", "marks"):
+            if key in e:
+                v = e[key]
+                lines.append("    %s: %s" % (key, q(v) if key == "title" else (flow(v) if isinstance(v, (list, dict)) else v)))
+    with open(os.path.join(folder, "pool.yml"), "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines) + "\n")
+    print("hub: %d props -> %s" % (sum(len(r.props) for r in rooms.values()), folder))
+
+
 if __name__ == "__main__":
-    export(sys.argv[1])
+    if sys.argv[1] == "hub":
+        export_hub()
+    else:
+        export(sys.argv[1])

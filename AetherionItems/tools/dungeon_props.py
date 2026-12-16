@@ -51,7 +51,8 @@ FOOT = {'dgn_door': -16, 'dgn_portcullis': -16, 'dgn_cage': -16}
 
 # The family grows in parts, each with its own block of codes (so parts can be written side by side): a module
 # with BASE, ROOM, _NAMES, FOOT, an optional paint(G) and one function per name, using this file's helpers.
-PARTS = ('dungeon_props_s', 'dungeon_props_m', 'dungeon_props_l', 'dungeon_props_h')
+PARTS = ('dungeon_props_s', 'dungeon_props_m', 'dungeon_props_l', 'dungeon_props_h', 'dungeon_props_f2',
+         'dungeon_props_f3')
 _parts = []
 for _p in PARTS:
     _m = __import__(_p)
@@ -60,6 +61,8 @@ for _p in PARTS:
     CODES.update({name: _m.BASE + i for i, name in enumerate(_m._NAMES)})
     FOOT.update(_m.FOOT)
 assert len(set(CODES.values())) == len(CODES), 'two dungeon props share a code'
+_all = list(_NAMES) + [n for _m in _parts for n in _m._NAMES]
+assert len(set(_all)) == len(_all), 'two dungeon props share a name: %s' % sorted(n for n in set(_all) if _all.count(n) > 1)
 SEAT_TOP = 8.6
 
 

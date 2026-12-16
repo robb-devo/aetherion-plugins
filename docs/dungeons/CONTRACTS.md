@@ -57,6 +57,9 @@ translation (0, lift, 0), left rotation = turn about y by -yaw, scale, right rot
 view range and no shadow as there), after turning the row with its room. Light and collision are blocks in the
 template (a `minecraft:light` block in each lamp, barriers where a prop must stop a player).
 
+**Marks in the file.** `marks` maps each name to a LIST of entries (one mark is a list of one); an entry is a
+list of numbers or `{at: [...], <more>: ...}`.
+
 **Marks used by the run.** `spawn` (lobby: where the party arrives, `[x, y, z, yaw]`), `warden` (lobby: the Gate
 Warden's stage; Warden hall: where the Warden stands), `boss` (arena: where the boss arrives), `exit` (exit room:
 the foot of the stair out, a box `[x1, y1, z1, x2, y2, z2]`), `reliquary` (exit room: one spot per player, up to 5),
@@ -85,6 +88,9 @@ class HUB, its template (larger than a room: pasted in slices), its props file a
 | `door_f1`, `door_f2`, `door_f3` | `[x, y, z, yaw]` | the middle of each floor door's mouth (floor level); its gate prop stands here, yaw = the way in |
 | `records_wall` | `[x, y, z, yaw]` | the middle of the wall the records are written on, yaw = facing the reader |
 | `gather` | `[x, y, z]` | the middle of the waiting place (a party is put here after a run) |
+
+The hub's pool also names the three floor doors' gate props: `gates: {1: {cmd, scale, lift, rise, ticks}, 2: ...,
+3: ...}` (the plugin stands each at its `door_f<N>` mark; they are not in the props file).
 
 The plugin keeps the hub in its own persistent void world, pastes it once (and again when the template's hash
 changes) and spawns its props on every start (displays are not saved).
