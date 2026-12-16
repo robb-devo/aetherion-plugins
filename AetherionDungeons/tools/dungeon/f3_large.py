@@ -559,3 +559,153 @@ def f3_burnt_library():
                ((c + 0.5, 2.6, 15.5), (c + 0.5, 6.0, 4.0)), ((16.5, 2.6, 25.5), (22.0, 20.0, 17.0)),
                ((35.5, 2.7, c + 0.5), (8.0, 6.0, c + 0.5)), ((33.5, G + 2.7, 33.5), (8.0, 9.0, 8.0))]
     return r.finish()
+
+
+# ---------------------------------------------------------------------------------------------------- HUGE
+@room
+def f3_hall_of_audience():
+    """The Hall of Audience: the approach to the throne. Five aisles between four rows of great piers, the long
+    runner up the nave from the south doors to the north, stands at the sides where the orders of the court were
+    ranged. The court was here, kneeling towards the north, when the roof came down: half of it lies in a ridge
+    right across the hall, the piers under it snapped, the void over the gap. The court kneels there yet, rank on
+    rank, on both sides of the ridge."""
+    r = k3.room("f3_hall_of_audience", 51, 24, depth=2, cls="HUGE", title="The Hall of Audience")
+    S, c = r.S, r.c
+    TOP = 14
+    rows = ((8, 10), (16, 18), (32, 34), (40, 42))                     # the pier rows (x from, to)
+    pz = (8, 16, 24, 32, 40)                                            # the piers along them (z from; 3 x 3)
+    RZ = 17                                                             # where the ridge lies
+    k3.coffered(r, 3, 3, 47, 47, top=TOP, pitch=4, ox=3, oz=3)
+    hole = k3.breach_roof(r, c, RZ, 20.0, TOP + 2, seed=4, rz=3.2, spread=3)
+    for side in core.SIDES:
+        r.door(side, deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    k3.band(r, wall, 6)
+    k3.band(r, wall, TOP - 1)
+    k3.pilasters(r, wall & ((r.X <= 2) | (r.X >= 48)), zs=pz + (12, 20, 28, 36, 44), y1=1, y2=TOP)
+    k3.pilasters(r, wall & ((r.Z <= 2) | (r.Z >= 48)), xs=(9, 17, 33, 41), y1=1, y2=TOP)
+    # --- the stands of the orders, two steps up along both side walls (cut where the side doors come in)
+    for (z1, z2) in ((3, 21), (29, 47)):
+        k3.dais(r, 3, z1, 7, z2, tiers=2, open=("east", "north", "south") if z1 > 3 else ("east", "south"),
+                edge=None)
+        k3.dais(r, 43, z1, 47, z2, tiers=2, open=("west", "north", "south") if z1 > 3 else ("west", "south"),
+                edge=None)
+    # --- the great piers; under the ridge they snapped
+    for (x1, x2) in rows:
+        for z in pz:
+            under = abs(z + 1 - RZ) <= 2
+            k3.pier(r, x1, z, 1, TOP, w=3, band=True, broken=(4 + (x1 % 3)) if under else None)
+        k3.beam(r, x1 + 1, 3, x1 + 1, 47, TOP)
+    # --- the ridge of the fallen roof across the hall; a saddle over it up the nave
+    tot = sum(wt for _, wt in F3["rubble"])
+    for z in range(RZ - 5, RZ + 6):
+        for x in range(3, 48):
+            n = core.hash01(x, 41, z, r.seed)
+            n2 = core.hash01(x // 3, 43, z // 2, r.seed)
+            saddle = abs(x - c) <= 2
+            peak = 3.0 if saddle else 4.6 + 2.4 * n2 + (1.2 if abs(x - c) > 14 else 0.0)
+            prof = 1.0 - abs(z - RZ) / 5.4
+            h = int(math.floor(peak * prof)) if saddle else int(math.floor(peak * prof + (n - 0.5) * 1.6))
+            for y in range(1, max(0, h) + 1):
+                if r.is_air(x, y, z):
+                    pick = core.hash01(x, y, z, r.seed + 7) * tot
+                    acc = 0.0
+                    for name, wt in F3["rubble"]:
+                        acc += wt
+                        if pick < acc:
+                            r.set(x, y, z, name)
+                            break
+            top = max(0, h) + 1
+            m = core.hash01(x, 45, z, r.seed)
+            if not saddle and h > 0 and r.is_air(x, top, z):
+                if m < 0.18:
+                    r.set(x, top, z, slab("polished_blackstone_brick" if m < 0.08 else "blackstone"))
+                elif m < 0.26:
+                    r.set(x, top, z, stair(F3["stair"], ("north", "east", "south", "west")[int(m * 89) % 4],
+                                           top=m < 0.22))
+    # --- the runner up the nave: crimson cloth, burnt through in places, gilt studs either side
+    kit.paint(r, floor & (r.Y == 0) & ((r.X == c - 3) | (r.X == c + 3)) & (r.Z % 2 == 0), F3["gilt"])
+    kit.paint(r, floor & (r.Y == 0) & (np.abs(r.X - c) <= 2), F3["aisle"], 4.0)
+    # --- pads, loot
+    r.loot = (c, 44)
+    for p in ((20, 31), (30, 31), (20, 39), (30, 39), (13, 31), (37, 35), (13, 39), (37, 43), (c, 8), (19, 10),
+              (31, 10), (13, 6), (37, 6)):
+        r.pad(*p)
+    for p in ((5, 9), (45, 9), (5, 40), (45, 40)):
+        r.pad(p[0], p[1], 2)
+    # --- the court, kneeling toward the north, rank on rank; behind the ridge too, and some under it
+    ranks = [(x, z) for z in (29, 33, 37, 41) for x in (13, 20, 30, 37)] + [(13, 10), (37, 10), (20, 6), (30, 6),
+                                                                            (13, 4), (37, 4)]
+    for i, (x, z) in enumerate(ranks):
+        h = core.hash01(x, 47, z, r.seed)
+        if h < 0.1 and z > RZ:
+            r.stand("dgn3_ash_heap", x, z, yaw=h * 3600.0, scale=1.3)
+            continue
+        r.stand("dgn3_ash_rank", x, z, yaw=(h - 0.5) * 8.0, scale=1.1, dx=(h - 0.5) * 0.4)
+    for (x, z, y) in ((5, 33, 3), (5, 37, 3), (45, 33, 3), (45, 37, 3), (4, 12, 3), (46, 6, 3)):
+        r.stand("dgn3_ash_stand", x, z, y=y, yaw=_yaw_to(x, z, c, 2), scale=1.0)   # the orders on their stands
+    # --- the north end: the doors to the throne between two of the old line, banners down the side walls
+    r.stand("dgn3_statue_king", 19, 4, yaw=20.0, scale=1.2)
+    r.stand("dgn3_statue_king_b", 31, 4, yaw=340.0, scale=1.2)
+    for z in (12, 36, 44):
+        r.on_wall("dgn3_banner", 3, 8, z, "west", scale=2.0)
+        r.on_wall("dgn3_banner", 47, 8, z, "east", scale=2.0)
+    for x in (13, 37):
+        r.on_wall("dgn3_banner", x, 8, 3, "north", scale=2.2)
+    # --- the wreck of the roof: beams on it, chips, ember in the cracks; then the runner on what floor is left
+    for (x, z, yaw, sc) in ((14, RZ - 1, 80.0, 2.0), (36, RZ + 1, 100.0, 2.0), (c - 6, RZ + 3, 20.0, 1.6),
+                            (c + 7, RZ - 3, 160.0, 1.7)):
+        g = r.ground(x, z, TOP)
+        r.stand("dgn3_beam_fallen", x, z, y=g if g is not None else 1, yaw=yaw, scale=sc)
+    taken = k3._taken(r)
+    for z in range(3, 48):
+        for x in range(c - 2, c + 3):
+            if (x, z) in taken or not r.is_air(x, 1, z) or r.is_air(x, 0, z):
+                continue
+            h = core.hash01(x, 49, z, r.seed)
+            n = core.hash01(x // 2, 50, z // 3, r.seed)
+            edge = abs(x - c) == 2
+            if n < 0.16 or h < 0.07 or (edge and h < 0.3):
+                continue                                                # burnt through
+            if edge or h < 0.24 or n < 0.28:
+                block = "black_carpet" if h < 0.6 else "brown_carpet"   # scorched, its hem gone first
+            else:
+                block = "red_carpet" if h < 0.82 else "brown_carpet"
+            r.set(x, 1, z, block)
+    # --- light: chandeliers down the nave and the aisles, bowls along the runner and at the stands, sconces
+    for z in (8, 32, 42):
+        k3.chandelier(r, c, z, drop=4, level=14, scale=2.6)
+    for (x, z) in ((13, 26), (37, 26), (13, 44), (37, 44), (13, 8), (37, 8)):
+        k3.chandelier(r, x, z, drop=4, level=13, scale=2.0)
+    for (x, z) in ((13, 35), (37, 39), (11, 6), (39, 6)):
+        k3.bowl(r, x, z, level=12, scale=1.1)                           # among the ranks in the aisles
+    for z in (27, 35, 45, 5, 11):
+        k3.bowl(r, c - 4, z, level=12, scale=1.2)
+        k3.bowl(r, c + 4, z, level=12, scale=1.2)
+    for (x, z) in ((7, 30), (43, 30), (7, 46), (43, 46), (7, 4), (43, 4)):
+        k3.bowl(r, x, z, y=2 if x in (7, 43) else 1, level=12, scale=1.1)
+    for (x1, x2) in rows:
+        for z in (24, 32, 40, 8):
+            for (x, side) in ((x1 - 1, "east"), (x2 + 1, "west")):
+                if r.is_air(x, 4, z + 1):
+                    k3.sconce(r, x, 4, z + 1, side, level=11)
+    for (x, z) in ((10, 20), (24, 14), (40, 15), (30, 21)):
+        g = r.ground(x, z, TOP)
+        if g is not None and r.is_air(x, g, z):
+            k3.seam(r, x, z, y=g, yaw=x * 25.0, scale=2.0, level=9)
+    # --- the fire's work
+    k3.scorch(r, floor | wall | ceil, c, RZ, 16.0, top=18, seed=3)
+    k3.scorch(r, floor | wall, 8, 40, 5.0, top=8, seed=5)
+    for x in (9, 17, 33, 41):
+        k3.slag(r, x, 48, 2, 9, seed=x)
+    # --- ash: down the ridge's flanks, in the corners, a film everywhere
+    k3.ash(r, 14.0, RZ + 5, 4.0, peak=1.2, seed=6, climb=3)
+    k3.ash(r, 36.0, RZ - 5, 4.0, peak=1.2, seed=7, climb=3)
+    k3.ash(r, 46.0, 46.0, 2.6, peak=1.4, seed=8, y0=3)
+    k3.ash_film(r, 3, 3, 47, 47, share=0.3, seed=9, climb=2)
+    _unpit(r, 3, RZ - 7, 47, RZ + 7, TOP)
+    r.views = [((c + 0.5, 2.8, 46.5), (c + 0.5, 6.0, 4.0)), ((c + 0.5, 5.7, RZ + 0.5), (c + 0.5, 3.0, 47.0)),
+               ((5.5, 4.7, 44.5), (30.0, 3.0, 20.0)), ((c + 0.5, 2.7, 4.5), (c + 0.5, 6.0, 40.0)),
+               ((13.5, 2.6, 34.5), (30.0, 14.0, RZ)), ((46.5, 2.7, 25.5), (24.0, 3.0, 38.0))]
+    return r.finish()
