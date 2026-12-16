@@ -162,7 +162,7 @@ Short form; the details are in sections 7-12.
 | Prop pipeline | `AetherionItems/tools/gen_world_props.py` (families in their own modules, e.g. the farm's `farm_props.py`, the fish's `fish_props.py`), served through `AetherionItems/tools/build_served_pack.py` COPY |
 | Talk UI | NPC stages as in `docs/mainisland/HANDOFF.md` section 2b (about 7 wide by 4 high of open air on the player's side, 3-5 blocks of free floor, ceiling at least 4 above the NPC's feet) |
 | Boss arenas | BossEngine leash: Sentinel 28, Frostbound 38, Aetherion 54 (the boss is teleported back beyond it); Aetherion flies, its arena needs open height. `Core BossGrounds` keeps arenas free of wild animals and pets |
-| Measuring | `DungeonRunMetrics` (`/dungeon metrics`, `run-metrics.csv`), `/dungeon bench <player> <1|2|3>` (console bench with a test player). Bench 2026-11-27: Floor 1 pre-built 0 ms, on-the-spot 969-1584 ms, ~300 entities and ~310 chunks at most |
+| Measuring | `DungeonRunMetrics` (`/dungeon metrics`, `run-metrics.csv`), `/dungeon bench <player> <1\|2\|3>` (console bench with a test player). Bench 2026-11-27: Floor 1 pre-built 0 ms, on-the-spot 969-1584 ms, ~300 entities and ~310 chunks at most |
 
 ## 6. Rules the current dungeon code still breaks (the overhaul removes them)
 
@@ -223,6 +223,8 @@ damage per extra player):
 floor; the menu only recommends ("Floor 1 Early – Mid", "Floor 2 Late (Account 75+, T4 gear)", "Floor 3 End (T5 /
 boss sets)"). `docs/COMBAT_CURVE.md` (2026-12-15, an Opus decision, not Robb's word) reserves **T7** for the dungeons
 and sketches them at T6 entry; the Aetherion set sits on T7 today (x1.46 Combat V).
+Robb answered on 2026-12-16 (15:45 CET): the dungeons are their own branch with **their own progression**, entered
+with about T1-T2 gear (`HANDOFF.md` A12, section 0b), so that T6/T7 sketch is void and gets rewritten.
 
 **The dungeon gear** (Items `dungeon/`, `item/DungeonCore*`):
 
