@@ -50,6 +50,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `waste.py` | the waste along the King's Road: Steel Field, Rite Ring, toll house, Ribcage, Black Teeth, Holdout, King's plinth, shrine, the 16 sites |
 | `crypt.py` | the Sinkhole and the Crypt under it: the Descent, Rotunda, nave with the King's tomb, galleries, bone chapels, Long Rows |
 | `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
+| `colosseum.py` | the Colosseum: an eight-sided arena (podium, rows, roofed gallery), the Lists, the Proctor's box, the forecourt |
 | `rockwork.py` | built rock (outcrops, spires, hewn standing stones, skerries) in strata, for one spot each |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
@@ -119,11 +120,27 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
     written inside it are the deck's last row at x 557 (mark `causeway_stitch`), and export must write them only
     where the islet has air. The islet's landing has a one-block slot at x 562 (two deep): tell Robb, or fill it.
 
+- Step 3, the Colosseum (commit 6bc5b1f): an eight-sided arena of pale sandstone on a level apron (y 85 to stand
+  on) between the mine road and the Long Watch. Pad in the middle of the sand at `plan.COLOSSEUM` = (89, 196),
+  sand y 83 to stand on (two steps down from the apron). Four arcaded sides (three arches in two storeys and an
+  attic) and four closed, fluted ones with a statue niche; a grey podium five high with a gate on each axis and
+  four barred beast pens; five rows; a roofed gallery on a colonnade; an ambulatory under the rows. West, the
+  Lists: a gatehouse under a slate roof (portal five wide and eight high on the riding axis, two stairs, the
+  heralds' hall with a balcony to the forecourt and a loggia over the rows). East, the Proctor's box under a
+  striped canopy. The forecourt lies across the mine road: stages `arena_proctor` (north of the axis) and
+  `sphere_proctor` (south), both outside the set-back ring. A round drum was tried twice and dropped: at this
+  radius the pixel circle turns every cornice into a sawtooth.
+  Marks: `colosseum_pad` [89.5, 83, 196.5], `colosseum_zone` [x, z, 32.5], `colosseum_ring` [x, z, 35.0, y 85],
+  `colosseum_gates`, `colosseum_spawn`, `proctor_walk`. The server sets a player who has not been walked in back to
+  RADIUS + 2.5 from the pad, so that ring must be open level ground: it is (a player's box fits at every angle;
+  `check.py` will keep testing it). Opus sets `ColosseumArena` PAD to the mark and RADIUS to 32.5.
+  The roads `arena_road` and `postern_path` are gone (the mine road passes the portal; the wall has one gate).
+
 ## Next (in this order)
 
-1. Colosseum (98, 196) with the boss pad and its three NPCs, the postern path to the wall-walk.
-2. Mountain (summit path, vista), wild places (grotto, glade, marsh, hermit, Brimpool cave, Bloomfield with the
-   beekeeper, Mirror Mere), habitat zones, fishing spoke leftovers.
+1. (done, see above)
+2. Mountain (summit path, vista), wild places (grotto, glade, marsh, hermit `hermit` = "Moss", Brimpool cave, Bloomfield with
+   the beekeeper, Mirror Mere, the Bridge Troll `tollkeeper` at a bridge in the Whisperwood: his `IsleCast` group), habitat zones, fishing spoke leftovers.
 3. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
 4. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks; `isle.json` now carries
    `lamps` and `notes`).
@@ -154,7 +171,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   the causeway's (kept by whoever keeps the crossing).
 - Paths behind the wall are trodden earth, not paved (`fill.cover`). Rocks never hang over the rim (`flora.rocks`).
 - A cove (`land.shape`, "bite") can run parallel to the rim and cut a rift: a calm point there removes it (the two
-  by the Holdout).
+  by the Holdout, the two behind the Colosseum: without them a cove cut into the arena's apron).
 - For pictures of rooms: put a `light` block at every lamp of `isle.json` in a copy of the dump, then
   `views.light` (a scratch helper did this; `dress.py` will do it for real).
 - To look at later (detail pass): roads look patchy at close range inside yards (soft edge mix), the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
