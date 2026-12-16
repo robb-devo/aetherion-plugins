@@ -266,7 +266,17 @@ def shape():
     for (name, px, pz, pr, py, ps) in P.PLATES:
         if name in ("harbour", "capital"):
             continue
-        w = (1 - smooth(np.hypot(XI - px, ZI - pz), pr, pr + {"clucksworth": 36, "timber": 34}.get(name, 18))) * ps
+        d = np.hypot(XI - px, ZI - pz)
+        if name == "tarn_shelf":                # a rock shelf: its edge is ragged, and it falls in ledges, not in one wall
+            d = d + (fbm01(XI, ZI, 7, 3, SEED + 71) - 0.5) * 7
+            w = 1 - smooth(d, pr, pr + 11)
+            steps = 4.0
+            f = w * steps
+            k = np.floor(f)
+            w = (k + smooth(f - k, 0.55 + (fbm01(XI, ZI, 5, 2, SEED + 72) - 0.5) * 0.3, 1.0)) / steps
+            H = np.where(H < py, H * (1 - w) + py * w, H * (1 - w * 0.6) + py * w * 0.6)
+            continue
+        w = (1 - smooth(d, pr, pr + {"clucksworth": 36, "timber": 34}.get(name, 18))) * ps
         H = H * (1 - w) + py * w
     # the leaps: a level head of rock at each pad, a little above the land behind
     for name, (px, pz) in P.PADS.items():
@@ -320,8 +330,12 @@ def shape():
         # banks and the valley: the ground meets the water one above it, then rises to the land's own height
         t = smooth(d, half + 1.5, half + 13)
         near = d < half + 13
-        bank = (lev + 1.3) * (1 - t) + H * t                       # a valley where the land is higher,
-        H = np.where(near & ~inbay, np.where(H > lev + 1.3, bank, np.maximum(H, bank)), H)   # a levee where lower
+        # beside a fall the banks do not jump with the water: they step down over a few cells, raggedly
+        soft = ndimage.uniform_filter(lev, size=9, mode="nearest")
+        jag = (fbm01(XI, ZI, 4, 2, SEED + 13) - 0.5) * 5
+        levb = np.where(np.abs(soft - lev) > 0.4, np.clip(soft + jag, np.minimum(lev, soft), np.maximum(lev, soft)), lev)
+        bank = (levb + 1.3) * (1 - t) + H * t                      # a valley where the land is higher,
+        H = np.where(near & ~inbay, np.where(H > levb + 1.3, bank, np.maximum(H, bank)), H)  # a levee where lower
         newer = wet & ((water < -900) | (lev < water))
         water[newer] = lev[newer].astype(np.int32)
         bed = np.where(newer, lev - 1.0 - 1.2 * np.clip(1 - d / np.maximum(half, 0.1), 0, 1), bed)
@@ -367,6 +381,8 @@ def _passed(p, a, b):
 
 # roads that end at one of Lullvane's gates: which end
 PINNED = {"high_street": ("end",), "gate_road": ("start",), "farm_road": ("start",), "timber_road": ("start",)}
+# paths that must arrive at a built height: name -> (which end, the ground block there)
+PINNED_AT = {"summit_path": ("end", 203)}
 
 
 def lay_roads(g):
@@ -374,7 +390,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path",
+    order = ["hermit_path", "greenwell_path", "sedge_path", "windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path",
              "south_ring", "bloom_path", "bloomfield_way", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:
@@ -402,7 +418,9 @@ def lay_roads(g):
             ys[i] = max(ys[i], ys[i + 1] - grade)
         for end in PINNED.get(name, ()):                                # a gate's sill is where the road must arrive:
             ys[0 if end == "start" else -1] = P.TOWN_Y                  # the road rises to it on a ramp
-        if name in PINNED:
+        if name in PINNED_AT:
+            ys[0 if PINNED_AT[name][0] == "start" else -1] = PINNED_AT[name][1]
+        if name in PINNED or name in PINNED_AT:
             for i in range(1, len(ys)):
                 ys[i] = max(ys[i], ys[i - 1] - grade)
             for i in range(len(ys) - 2, -1, -1):
@@ -438,6 +456,16 @@ def finish(g):
     bedi = np.floor(g.bed).astype(np.int32)
     H = np.where(wet & (g.use != BRIDGE), np.minimum(bedi, g.water - 1), H)
     H = np.where(wet & (g.use == BRIDGE), np.minimum(bedi, g.water - 1), H)
+    # water is held: every dry cell that touches water stands at least as high as that water's top block, and the
+    # ground two and three cells out steps down from it: a rock lip beside every fall, never an open side of water
+    dry = ~wet & g.land
+    g.held = {}
+    for size, drop in ((3, 0), (5, 3), (7, 8)):
+        lv = ndimage.maximum_filter(g.water, size=size, mode="nearest")
+        up = dry & (lv > -900) & (H < lv - drop) & (~road | (size == 3))
+        g.held[size] = np.argwhere(up)
+        H = np.where(up, lv - drop, H)
+        g.Hf = np.where(up, np.maximum(g.Hf, lv - drop), g.Hf)
     g.H = H
     g.half = road & (g.h2 % 2 == 1) & (g.use != BRIDGE)                 # a slab lies on the ground block
     return g

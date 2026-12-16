@@ -431,6 +431,9 @@ def trees(w, g, lib, log=print):
                 if g.slope[i, j] > 1.6 or near(x, zz, r):
                     continue
                 y = int(g.H[i, j]) + 1
+                if g.ed[i, j] < 2.5 + r * 0.3:              # not on the very rim: its roots would hang down the cliff
+                    rng.int(0, 3)                           # (the draw is spent all the same: the woods stay as they are)
+                    continue
                 stamp(w, t, x, y, zz, rng.int(0, 3), swap)
                 grid.setdefault((x // 16, zz // 16), []).append((x, zz, r))
                 placed.append((x, y, zz, t.name, zone))

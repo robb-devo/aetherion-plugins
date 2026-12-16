@@ -173,6 +173,8 @@ def cover(w, g):
             if kind == PATH:                                                  # behind the wall a path is trodden earth
                 waste_ids = pick(w, [("packed_mud", 5), ("coarse_dirt", 3), ("gravel", 1.4), ("rooted_dirt", 0.6)], p2)
                 soft_ids = np.where(g.border, waste_ids, soft_ids)
+                scree_ids = pick(w, [("andesite", 3), ("cobblestone", 3), ("gravel", 2.2), ("tuff", 1.2)], p2)
+                soft_ids = np.where(rocky | (Hf > 150), scree_ids, soft_ids)      # on bare rock a path is stone
             top = np.where(m, np.where(use_hard, hard_ids, soft_ids), top)
             ragged = m & ~use_hard & (g.road_e > 0.86) & (r1 < 0.35) & (kind != ROAD) & ~g.border
             top = np.where(ragged, grass, top)
@@ -201,6 +203,7 @@ def ground(g, window=None):
     top, sub, depth = cover(w, g)
     H, U, land, water = g.H[sl], g.U[sl], g.land[sl], g.water[sl]
     top, sub, depth, rocky, snow = top[sl], sub[sl], depth[sl], g.rocky[sl], g.snow[sl]
+    snow = snow & ~np.isin(g.use[sl], (ROAD, STREET, PATH, RUINROAD))      # a path through the snow is trodden clear
     xi, zi = XI[sl], ZI[sl]
     warp = 9 * noise.fbm(xi, zi, 70, 3, S + 80) + 2.5 * noise.fbm(xi, zi, 14, 2, S + 81) + xi * 0.05 + zi * 0.03
     b = w.blocks
@@ -235,6 +238,7 @@ def ground(g, window=None):
         if wet.any():
             layer[wet] = wid
     slabs(w, g)
+    steps(w, g)
     falls(w, g)
     biomes(w, g)
     return w
@@ -255,6 +259,49 @@ def slabs(w, g):
             base = w.palette[i].replace("minecraft:", "").split("[")[0]
             s = names[i] = w.id(SLAB.get(base, "cobblestone_slab") + "[type=bottom]")
         b[y + 1 - Y0, z, x] = s
+
+
+STAIRS = {"cobblestone": "cobblestone", "mossy_cobblestone": "mossy_cobblestone", "andesite": "andesite",
+          "stone_bricks": "stone_brick", "mossy_stone_bricks": "mossy_stone_brick", "polished_andesite": "polished_andesite",
+          "cobbled_deepslate": "cobbled_deepslate", "tuff_bricks": "tuff_brick", "polished_tuff": "polished_tuff",
+          "mud_bricks": "mud_brick", "deepslate_bricks": "deepslate_brick", "bricks": "brick"}
+
+
+def steps(w, g):
+    """Where a foot path or the King's Road rises a whole block, the upper cell's top is a stair, facing up the way:
+    nobody has to jump on a made path. (Main roads and streets rise in half steps: slabs.)"""
+    from build import stair
+    sl = g.wsl
+    on = np.isin(g.use[sl], (PATH, RUINROAD))
+    H = g.H[sl]
+    b = w.blocks
+    sz, sx = on.shape
+    names = {}
+    n = 0
+    zz, xx = np.nonzero(on)
+    for z, x in zip(zz.tolist(), xx.tolist()):
+        h = int(H[z, x])
+        cand = []
+        for face, (dx, dz) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1))):
+            bz, bx, fz, fx = z - dz, x - dx, z + dz, x + dx
+            if not (0 <= bz < sz and 0 <= bx < sx and on[bz, bx] and int(H[bz, bx]) == h - 1):
+                continue
+            ahead = 0 <= fz < sz and 0 <= fx < sx and on[fz, fx] and int(H[fz, fx]) >= h
+            cand.append((0 if ahead else 1, face))
+        if not cand:
+            continue
+        faces = {f for _, f in cand}
+        if ("east" in faces and "west" in faces) or ("north" in faces and "south" in faces):
+            continue                                          # a hump one cell wide: leave the block
+        face = sorted(cand)[0][1]
+        i = int(b[h - Y0, z, x])
+        mat = names.get(i)
+        if mat is None:
+            base = w.palette[i].replace("minecraft:", "").split("[")[0]
+            mat = names[i] = STAIRS.get(base, "cobblestone")
+        b[h - Y0, z, x] = w.id(stair(mat, face))
+        n += 1
+    g.path_steps = n
 
 
 def falls(w, g):
