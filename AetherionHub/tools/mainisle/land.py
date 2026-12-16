@@ -157,8 +157,7 @@ HILLS = [
     (-330, 130, 16, 40), (-120, 20, 6, 40), (-60, -10, 4, 30),                             # west of the farms
     (150, -90, 6, 30),
 ]
-CAPITAL_POLY = [(-58, -240), (-10, -246), (40, -247), (84, -240), (100, -206), (104, -160), (98, -112), (72, -80),
-                (20, -70), (-36, -80), (-66, -112), (-74, -170), (-70, -212)]
+CAPITAL_POLY = P.CAPITAL_WALL
 HARBOUR_POLY = [(-56, P.QUAY_Z), (134, P.QUAY_Z), (142, -262), (96, -258), (-30, -258), (-60, -268)]
 BORDER_POLY = None      # filled in shape(): the land inside the Long Watch
 
@@ -369,7 +368,7 @@ def lay_roads(g):
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
     order = ["kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
              "south_ring", "bloom_path", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
-             "mine_road", "high_street"]
+             "mine_road", "gate_road", "high_street"]
     for name in order:
         kind, width, raw = P.ROADS[name]
         pts = P.catmull(raw, 1.0)
