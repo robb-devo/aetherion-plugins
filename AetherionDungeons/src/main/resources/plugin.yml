@@ -3,7 +3,7 @@ version: 1.0.0
 main: de.aetherion.dungeons.AetherionDungeons
 api-version: 1.21
 author: Aetherion
-description: Temporary dungeon instances for Aetherion
+description: The Deep - the Undercroft and the runs through its floors
 
 depend:
   - AetherionCore
@@ -12,16 +12,15 @@ softdepend:
   - AetherionItems
   - BossEngine
   - AetherionQuests
-  - AetherMobs
-  - WorldEdit
+  - FancyNpcs
 
 commands:
   dungeon:
-    description: Dungeon admin and leave
-    usage: /dungeon <give|remove|leave|enter|boss|home|dhub|sync|pool|metrics|bench>
+    description: Leave a run or go to the Undercroft; staff start, reload, metrics, plan
+    usage: /dungeon <leave|hub|start|reload|metrics|plan>
     aliases: [dungeons, aedungeon]
   dhub:
-    description: Teleport to the dungeon hub from anywhere
+    description: To the Undercroft from anywhere
     usage: /dhub
     aliases: [dungeonhub, dh]
 
