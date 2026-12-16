@@ -16,6 +16,8 @@ import os
 import numpy as np
 from scipy import ndimage
 
+import math
+
 import noise
 import plan as P
 from build import turn_state
@@ -327,6 +329,50 @@ def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
     return max(rx, rz) + 1
 
 
+# ------------------------------------------------------------------------------------------------- great mushrooms
+def great_cap(w, x, y, z, kind, h, r, lean=None):
+    """A great mushroom. (x, y, z): the stem's foot; h: the stem's height; r: the cap's radius (1..4); kind "red"
+    (a dome with a hanging skirt) or "brown" (a flat table); lean: (dx, dz) to bend the stem once on its way up.
+    The cap's skin is outside and on top; underneath and inside it shows its pores. Returns the cap's middle."""
+    tx, tz = x, z
+    for k in range(h):
+        if lean and h >= 5 and k == (h * 3) // 5:
+            w.set(tx, y + k, tz, "mushroom_stem")
+            tx, tz = tx + lean[0], tz + lean[1]
+        w.set(tx, y + k, tz, "mushroom_stem")
+    top = y + h
+    cells = {}
+    if kind == "red":
+        drop = 1 if r <= 1 else 2 if r == 2 else 3
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                d = math.hypot(dx, dz)
+                if d <= r - 0.55 or r <= 1 and d < 1.2 and dx * dz == 0:
+                    cells[(dx, 0, dz)] = True
+                elif d <= r + 0.42 and r >= 2:
+                    for k in range(1, drop + 1):
+                        cells[(dx, -k, dz)] = True
+        if r <= 1:
+            cells = {(0, 0, 0): True, (1, -1, 0): True, (-1, -1, 0): True, (0, -1, 1): True, (0, -1, -1): True}
+    else:
+        for dx in range(-r, r + 1):
+            for dz in range(-r, r + 1):
+                if math.hypot(dx, dz) <= r + 0.42 and not (r <= 1 and dx and dz):
+                    cells[(dx, 0, dz)] = True
+    name = "red_mushroom_block" if kind == "red" else "brown_mushroom_block"
+    for (dx, dy, dz) in cells:
+        if not w.inside(tx + dx, top + dy, tz + dz):
+            continue
+        out = {"up": (dx, dy + 1, dz) not in cells, "down": False,
+               "east": (dx + 1, dy, dz) not in cells and dx >= 0, "west": (dx - 1, dy, dz) not in cells and dx <= 0,
+               "south": (dx, dy, dz + 1) not in cells and dz >= 0, "north": (dx, dy, dz - 1) not in cells and dz <= 0}
+        cur = w.name(tx + dx, top + dy, tz + dz)
+        if w.is_air(tx + dx, top + dy, tz + dz) or cur.endswith("_leaves") or cur in ("fern", "short_grass"):
+            w.set(tx + dx, top + dy, tz + dz, "%s[%s]" % (name, ",".join("%s=%s" % (k, "true" if v else "false")
+                                                                         for k, v in sorted(out.items()))))
+    return tx, top, tz
+
+
 # ------------------------------------------------------------------------------------------------- zones
 def zones(g):
     """Where what grows: fields in [0, 1] per kind of wood, and the mask where nothing may be planted."""
@@ -569,6 +615,10 @@ def cover(w, g, log=print):
     z = g.zones
     forest = np.clip(z["whisper"] + z["east"] + z["skirt"] + z["jungle"], 0, 1)[sl]
     bloom = z["bloom"][sl] > 0.05
+    mead = np.zeros(xi.shape, dtype=bool)                # the painted flower meadows (plan.HABITATS): thick with flowers
+    for (kind, name, hx, hz, hr) in P.HABITATS:
+        if kind == "flower" and name != "bloomfield":
+            mead |= np.hypot(xi - hx, zi - hz) <= hr - 3
     heath = g.heath[sl]
     border = g.border[sl] & ~heath
     place = np.zeros(top.shape, dtype=np.uint16)
@@ -587,7 +637,8 @@ def cover(w, g, log=print):
              ("azure_bluet", 75, 0.81), ("allium", 76, 0.83)]
     for name, seed, lim in kinds:
         patch = fbm01(xi, zi, 16, 2, S + seed)
-        put((patch > (lim - 0.10 * bloom)) & (r < 0.34 + 0.25 * bloom) & ~border & ~heath & (forest < 0.3), name)
+        put((patch > (lim - 0.10 * bloom - 0.13 * mead)) & (r < 0.34 + 0.25 * bloom + 0.2 * mead) & ~border & ~heath &
+            (forest < 0.3), name)
     for name, seed in (("pink_tulip", 81), ("white_tulip", 82), ("red_tulip", 83), ("orange_tulip", 84),
                        ("lily_of_the_valley", 85)):
         patch = fbm01(xi, zi, 13, 2, S + seed)

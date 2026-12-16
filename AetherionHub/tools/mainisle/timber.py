@@ -546,27 +546,9 @@ def the_cut(w, g):
 
 
 def shroom(w, x, y, z, kind, h):
-    """A great mushroom: the stem h high, the cap over it."""
-    for k in range(h):
-        w.set(x, y + k, z, "mushroom_stem")
-    top = y + h
-    if kind == "red":
-        for dx in range(-2, 3):
-            for dz in range(-2, 3):
-                m = max(abs(dx), abs(dz))
-                if m <= 1:
-                    w.set(x + dx, top, z + dz, "red_mushroom_block")
-                elif abs(dx) != abs(dz) or m < 2:
-                    for k in (1, 2):
-                        if abs(dx) + abs(dz) <= 3:
-                            w.set(x + dx, top - k, z + dz, "red_mushroom_block")
-    else:
-        r = 2 if h < 6 else 3
-        for dx in range(-r, r + 1):
-            for dz in range(-r, r + 1):
-                if abs(dx) == r and abs(dz) == r:
-                    continue
-                w.set(x + dx, top, z + dz, "brown_mushroom_block")
+    """A great mushroom: the stem h high, the cap over it (flora.great_cap)."""
+    import flora
+    flora.great_cap(w, x, y, z, kind, h, 2 if h < 6 else 3)
 
 
 def hollow(w, g):

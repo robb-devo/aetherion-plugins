@@ -873,6 +873,109 @@ def mead(w, g, log=print):
     log("the Old Mead House: %d x %d, garden to z %d; the mere's jetty %d cells" % (W, D - 1, z2, n))
 
 
+# ------------------------------------------------------------------------------------------------ the mushroom grounds
+CAPWOOD = (305, -195, 12.0, 23.0)                 # round the Forager's hollow (timber.HOLLOW): from, to
+RING = (-264, -293, 7.5)                          # the Toadstool Ring in the Whisperwood, beside the hermit's path
+FUNGI = ("red_mushroom", "brown_mushroom")
+
+
+def _flat(g, x, z, most=1.3):
+    iz, ix = z - P.Z0, x - P.X0
+    patch = g.Hf[iz - 1:iz + 2, ix - 1:ix + 2]
+    return float(patch.max() - patch.min()) <= most
+
+
+def plan_caps(g):
+    """Where the great mushrooms stand. Each foot is a site cell: no tree's crown comes over a cap."""
+    rng = Rng(1801)
+    cx, cz, r0, r1 = CAPWOOD
+    caps = []
+    tries = 0
+    while len(caps) < 11 and tries < 900:
+        tries += 1
+        a, d = rng.next() * math.tau, r0 + (r1 - r0) * math.sqrt(rng.next())
+        x, z = int(round(cx + d * math.cos(a))), int(round(cz + d * math.sin(a)))
+        iz, ix = z - P.Z0, x - P.X0
+        if g.use[iz, ix] != land.FREE or g.water[iz, ix] > -900 or not _flat(g, x, z):
+            continue
+        if (g.h2[iz - 3:iz + 4, ix - 3:ix + 4] >= 0).any() or (g.use[iz - 2:iz + 3, ix - 2:ix + 3] != land.FREE).any():
+            continue
+        if any(math.hypot(x - a2, z - b2) < 7.5 for (a2, b2, *_rest) in caps):
+            continue
+        kind = "red" if rng.chance(0.5) else "brown"
+        size = rng.weighted([(0, 2), (1, 4), (2, 3)])                    # young, grown, old
+        h = (2, 5, 8)[size] + rng.int(0, (1, 2, 3)[size])
+        r = (1, 2, 3)[size] + (1 if kind == "brown" and size and rng.chance(0.5) else 0)
+        lean = rng.pick([(1, 0), (-1, 0), (0, 1), (0, -1)]) if size == 2 and rng.chance(0.6) else None
+        caps.append((x, z, kind, h, r, lean))
+    rx, rz, rr = RING
+    ring = []
+    for k in range(7):                                                   # four grown ones and three young, with gaps
+        a = k * math.tau / 7 + 0.35
+        d = rr + (hash01(k, 3, 0, 1803) - 0.5) * 1.4
+        x, z = int(round(rx + d * math.cos(a))), int(round(rz + d * math.sin(a)))
+        if g.h2[z - P.Z0, x - P.X0] >= 0 or g.water[z - P.Z0, x - P.X0] > -900:
+            continue
+        young = k in (1, 3, 5)
+        ring.append((x, z, "red", (2 + k % 2 if young else 4 + (k * 3) % 4), (1 if young else 2), None))
+    g.caps, g.cap_ring = caps, ring
+    for (x, z, *_rest) in caps:
+        g.use[z - P.Z0, x - P.X0] = land.SITE
+    m = _disk(rx, rz, rr + 2.5) & (g.use == land.FREE)
+    g.use[m] = land.SITE
+
+
+def caps(w, g, log=print):
+    n = 0
+    for group, (ccx, ccz) in ((g.caps, CAPWOOD[:2]), (g.cap_ring, RING[:2])):
+        for (x, z, kind, h, r, lean) in group:
+            if not w.inside(x, 0, z):
+                continue
+            y = _hat(g, x, z)
+            for dx in range(-r - 2, r + 3):                              # the ground under a cap: needles, moss, spawn
+                for dz in range(-r - 2, r + 3):
+                    d = math.hypot(dx, dz) + (hash01(x + dx, 5, z + dz, 1805) - 0.5) * 1.4
+                    if d > r + 1.4 or g.h2[z + dz - P.Z0, x + dx - P.X0] >= 0:
+                        continue
+                    yy = _hat(g, x + dx, z + dz)
+                    if w.name(x + dx, yy, z + dz) not in SOIL:
+                        continue
+                    q = hash01(x + dx, 7, z + dz, 1807)
+                    w.set(x + dx, yy, z + dz, "podzol" if q < 0.62 else "moss_block" if q < 0.86 else "rooted_dirt")
+                    if (dx or dz) and _soft(w, x + dx, yy + 1, z + dz):
+                        _clear_plants(w, x + dx, yy + 1, z + dz)
+                        q2 = hash01(x + dx, 9, z + dz, 1809)
+                        if q2 < 0.1 and w.name(x + dx, yy, z + dz) == "podzol":
+                            w.set(x + dx, yy + 1, z + dz, FUNGI[int(q2 * 20) % 2])
+                        elif q2 < 0.2:
+                            w.set(x + dx, yy + 1, z + dz, "fern")
+            _clear_plants(w, x, y + 1, z)
+            flora.great_cap(w, x, y + 1, z, kind, h, r, lean)
+            n += 1
+    rx, rz, rr = RING
+    if w.inside(rx, 0, rz):                                              # inside the ring: moss, and nothing else grows
+        c0 = Canvas(w, 0, 0, 0)
+        for x in range(int(rx - rr) - 1, int(rx + rr) + 2):
+            for z in range(int(rz - rr) - 1, int(rz + rr) + 2):
+                d = math.hypot(x - rx, z - rz)
+                if d > rr - 1.2 or g.h2[z - P.Z0, x - P.X0] >= 0:
+                    continue
+                y = _hat(g, x, z)
+                if w.name(x, y, z) in SOIL:
+                    w.set(x, y, z, "moss_block" if hash01(x, 11, z, 1811) < 0.8 else "podzol")
+                    _clear_plants(w, x, y + 1, z)
+                    if abs(d - (rr - 2.4)) < 0.5 and hash01(x, 13, z, 1813) < 0.45:      # the small ring inside
+                        w.set(x, y, z, "podzol")
+                        w.set(x, y + 1, z, "red_mushroom")
+        kit.note(c0, "curio", rx, _hat(g, rx, rz) + 1, rz, name="toadstool_ring")
+        w.marks["toadstool_ring"] = [rx + 0.5, _hat(g, rx, rz) + 1.0, rz + 0.5, rr]
+    cx, cz = CAPWOOD[:2]
+    if w.inside(cx, 0, cz):
+        w.marks["capwood"] = [cx + 0.5, _hat(g, cx, cz) + 1.0, cz + 0.5, CAPWOOD[3]]
+    log("the mushroom grounds: %d great caps (the Capwood %d, the Toadstool Ring %d)" % (n, len(g.caps),
+                                                                                         len(g.cap_ring)))
+
+
 # ------------------------------------------------------------------------------------------------ waymarks
 # Where roads and paths part: a signpost (a prop) names the ways. (x, z, the names on its arms)
 JUNCTIONS = [
@@ -953,6 +1056,7 @@ def plan(g):
     plan_greenwell(g)
     plan_sedge(g)
     plan_mead(g)
+    plan_caps(g)
     plan_waymarks(g)
 
 
@@ -964,4 +1068,5 @@ def build(w, g, log=print):
     greenwell(w, g, log)
     sedge(w, g, log)
     mead(w, g, log)
+    caps(w, g, log)
     waymarks(w, g, log)

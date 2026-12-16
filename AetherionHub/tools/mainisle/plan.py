@@ -227,6 +227,48 @@ CAUSEWAY = (489, 557, 321)                      # x1, x2, z: the bridge from the
 COLOSSEUM = (89, 196)                           # the pad, in the middle of the sand
 SUMMIT = (PEAK[0], PEAK[1])
 
+# Pet habitats (plugins/AetherionItems/pet-habitats.yml). Inside a strict area wild pets come only from painted
+# disks, and where disks overlap the smaller one wins, so every kind is painted on ground that is what it claims and
+# the special places are small disks inside the big ones. (kind, name, x, z, radius). No desert: the island has none.
+# The Borderlands are not painted: their pets come from areas.yml (type borderlands).
+HABITATS = [
+    ("village", "lullvane", 15, -160, 94),
+    ("village", "anker_harbour", 40, -282, 46),
+    ("village", "gullrest", -98, -372, 36),
+    ("village", "clucksworth", -206, 128, 34),
+    ("village", "southridge", 30, 104, 34),
+    ("farm", "clucksworth_fields", -190, 122, 86),
+    ("forest", "eastwood", 252, -204, 102),
+    ("forest", "kingswood", -18, 200, 64),            # the copses south of the mine road
+    ("forest", "crossways_copse", -8, -12, 44),
+    ("forest", "westmead_copse", -92, -112, 36),
+    ("forest", "bellwater_copse", -88, -262, 30),
+    ("dark", "whisperwood", -262, -366, 106),
+    ("mountain", "skyreach", -272, -105, 120),
+    ("snow", "skyreach_summit", -276, -110, 50),
+    ("shore", "west_strand", -70, -372, 28),
+    ("shore", "west_spit", -50, -452, 30),
+    ("shore", "east_strand", 152, -372, 28),
+    ("shore", "east_spit", 118, -452, 30),
+    ("shore", "mirror_mere", 236, -100, 34),
+    ("swamp", "the_sedge", -203, 227, 33),
+    ("jungle", "the_greenwell", -338, 78, 46),
+    ("mushroom", "capwood", 305, -195, 24),            # the great mushrooms round the Forager's hollow
+    ("mushroom", "toadstool_ring", -264, -293, 15),    # the ring in the Whisperwood, beside the hermit's path
+    ("flower", "bloomfield", 226, -386, 82),
+    ("flower", "kingsmead", 100, -40, 48),             # the open meadow between the capital and the Long Watch
+    ("flower", "longmead", 232, -42, 42),              # the meadow under the Long Watch, south of the mere
+    ("flower", "westmead", -112, 0, 52),               # the meadow between the mountain's foot and the Crossways
+    ("lush", "the_veil", -176, -246, 16),
+]
+
+# The strict areas: circles that together cover every cell of the main island and keep twelve blocks off every other
+# isle's box (found by a greedy cover; check.py tests both). Inside them wild pets come only from the disks above.
+STRICT = [
+    (-179, -93, 200), (151, 57, 200), (106, -303, 200), (-209, 117, 200), (-224, -318, 200), (166, 177, 200),
+    (196, -183, 200), (331, 207, 200), (-464, -123, 200), (-164, -483, 200), (-209, 192, 200), (151, -93, 200),
+]
+
 PADS = {                                        # where each pad stands on the rim (the Leap), facing its isle
     "mining": (40, 262),
     "farming": (-299, 257),
