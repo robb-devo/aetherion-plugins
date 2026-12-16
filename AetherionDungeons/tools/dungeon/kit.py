@@ -182,14 +182,22 @@ def pier(r, x, z, y1, y2, theme):
               ("deepslate_bricks" if core.hash01(x, y, z, r.seed) > 0.16 else "cracked_deepslate_bricks"))
 
 
-def bars(r, x1, y1, z1, x2, y2, z2, gap=None, block="iron_bars"):
-    """A grille. `gap`: cells left open (a door), as a (x1, y1, z1, x2, y2, z2) box."""
+def bars(r, x1, y1, z1, x2, y2, z2, gap=None, block="iron_bars", only_air=False):
+    """A grille. `gap`: cells left open (a door), as a (x1, y1, z1, x2, y2, z2) box. `only_air`: bars only where
+    there is air, so a grille fills an arched opening and leaves the arch's stone alone (see `bars_air`)."""
     for y in range(y1, y2 + 1):
         for z in range(min(z1, z2), max(z1, z2) + 1):
             for x in range(min(x1, x2), max(x1, x2) + 1):
                 if gap and gap[0] <= x <= gap[3] and gap[1] <= y <= gap[4] and gap[2] <= z <= gap[5]:
                     continue
+                if only_air and not r.is_air(x, y, z):
+                    continue
                 r.set(x, y, z, block)
+
+
+def bars_air(r, x1, y1, z1, x2, y2, z2, gap=None, block="iron_bars"):
+    """A grille that fills an opening and nothing else: what a barred arch wants."""
+    bars(r, x1, y1, z1, x2, y2, z2, gap, block, only_air=True)
 
 
 def steps(r, x, y, z, facing, n, mat, width=1, fill=None):
@@ -202,9 +210,6 @@ def steps(r, x, y, z, facing, n, mat, width=1, fill=None):
             r.set(px, y + i, pz, stair(mat, facing))
             for yy in range(y, y + i):
                 r.set(px, yy, pz, fill or (mat + "s"))
-            for yy in range(y + i + 1, y + i + 4):
-                if r.inside(px, yy, pz) and not r.is_air(px, yy, pz) and r.name(px, yy, pz) != "iron_bars":
-                    pass
 
 
 def heap(r, cx, cz, radius, peak, theme, y0=1, seed=0, lean=(0.0, 0.0)):

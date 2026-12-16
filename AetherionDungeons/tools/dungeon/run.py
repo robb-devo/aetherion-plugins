@@ -2,13 +2,16 @@
 
   python run.py floor1 <seed> <out dir>        plan a run, build it, draw its map and walk-through views
 
-The plan is the reference for the plugin's planner (`de.aetherion.dungeons.run.RunPlanner`): the same order of
-choices from the same seeded stream, so a seed gives the same run here and there.
+The plan follows the rules of the plugin's planner (`de.aetherion.dungeons.run.RunPlanner`); the random streams
+differ, so a seed here is not the same run there. What it proves is that the pool can make runs and how they look.
 
 Rules: lobby -> spine rooms -> the Warden's hall -> the boss -> the exit, each joined to the next through door mouths
 that face each other at a fixed gap (the corridor piece); rooms are turned in quarter turns (north -> east) so a
 door meets the corridor; branch rooms hang on spare doors of spine rooms; nothing overlaps (2 cells of rock
 between); doors nobody uses are walled with the floor's seal block and get the shut door.
+
+Shrine rule (DESIGN 4): a room with a `shrine` mark is never drawn for the spine, only as a branch, and a run
+holds one such room at most.
 """
 import importlib
 import json
@@ -65,7 +68,8 @@ class Plan:
     def __init__(self, floor, seed):
         self.floor, self.seed = floor, seed
         self.rooms = []            # Placed
-        self.links = []            # (index a, side of a, index b, corridor id, corridor rot, cx, cz)
+        self.links = []            # (index a, side of a, index b, corridor id, corridor rot, cx, cz, half)
+        self.shrine = False        # a shrine room is in the run
 
     def free(self, box):
         if any(overlap(box, p.box()) for p in self.rooms):
@@ -91,8 +95,9 @@ def plan(pool, floor, seed, tries=200):
         p = Plan(floor, seed)
         used_ids = set()
 
-        def pick(classes, need_doors):
-            cands = [r for c in classes for r in by.get(c, []) if r.id not in used_ids and len(r.doors) >= need_doors]
+        def pick(classes, need_doors, branch=False):
+            cands = [r for c in classes for r in by.get(c, []) if r.id not in used_ids and len(r.doors) >= need_doors
+                     and ("shrine" not in r.marks or (branch and not p.shrine))]
             if not cands:
                 return None
             weights = [r.weight for r in cands]
@@ -111,6 +116,10 @@ def plan(pool, floor, seed, tries=200):
                 kx, kz = prev.cx + dx * (prev.S // 2 + 1 + gap // 2), prev.cz + dz * (prev.S // 2 + 1 + gap // 2)
                 if not p.free(q.box()):
                     continue
+                half = gap // 2
+                if any(o is not prev and overlap((kx - half, kz - half, kx + half, kz + half), o.box(), 1)
+                       for o in p.rooms):
+                    continue
                 cor = rng.choice(corridors) if corridors else None
                 prev.used[side] = "out" if role != "branch" else "branch"
                 q.used[want] = "in"
@@ -118,6 +127,7 @@ def plan(pool, floor, seed, tries=200):
                 p.links.append((p.rooms.index(prev), side, len(p.rooms) - 1, cor.id if cor else None,
                                 0 if side in ("MINZ", "MAXZ") else 1, kx, kz, gap // 2))
                 used_ids.add(room.id)
+                p.shrine = p.shrine or "shrine" in room.marks
                 return q
             return None
 
@@ -159,7 +169,7 @@ def plan(pool, floor, seed, tries=200):
             sides = [s for s in host.doors if s not in host.used]
             if not sides:
                 continue
-            room = pick(cfg["branch"], 1)
+            room = pick(cfg["branch"], 1, branch=True)
             if room is None:
                 break
             if attach(host, rng.choice(sides), room, "branch"):
@@ -257,13 +267,28 @@ def describe(p):
     return "\n".join(out)
 
 
-def pictures(pool, p, folder):
+def stats(pool, p, w=None, props=None):
+    """What a run costs: props (rooms, corridors, shut doors) and placed blocks."""
+    if w is None:
+        w, props = build(pool, p)
+    light = [i for i, st in enumerate(w.palette) if st.split("[")[0] == "minecraft:light"]
+    cells = int(np.count_nonzero(w.blocks)) - int(np.isin(w.blocks, light).sum())
+    boxes = [q.box() for q in p.rooms]
+    return {"rooms": len(p.rooms), "corridors": len(p.links), "props": len(props), "blocks": cells,
+            "lights": int(np.isin(w.blocks, light).sum()),
+            "span": (max(b[2] for b in boxes) - min(b[0] for b in boxes) + 1,
+                     max(b[3] for b in boxes) - min(b[1] for b in boxes) + 1)}
+
+
+def pictures(pool, p, folder, y0=16):
     import views
     from PIL import Image, ImageDraw
-    w, props = build(pool, p)
+    w, props = build(pool, p, y0)
+    st = stats(pool, p, w, props)
     dump = views.prepare(w, os.path.join(folder, "dump"), props)
-    y0 = 16
-    cdump = views.cut(dump, os.path.join(folder, "cut"), above=y0 + 6)
+    cut_y = y0 + 9
+    cdump = views.cut(dump, os.path.join(folder, "cut"), above=cut_y,
+                      drop=views.unroof_cells(w.blocks, w.palette, y0, cut_y))
     x1, z1, x2, z2 = w.x0, w.z0, w.x0 + w.sx - 1, w.z0 + w.sz - 1
     out = []
     path, (cx, cz, span) = views.top(cdump, os.path.join(folder, "map.png"), x1, z1, x2, z2, y0 + 40, W=1400)
@@ -272,22 +297,39 @@ def pictures(pool, p, folder):
     k = im.width / span
     for i, q in enumerate(p.rooms):
         px, pz = (q.cx + 0.5 - cx) * k + im.width / 2, (q.cz + 0.5 - cz) * k + im.width / 2
-        label = "%d %s" % (i, q.room.title if q.role != "room" else q.room.title)
+        label = "%d %s" % (i, q.room.title)
         dr.text((px - 4 * len(label), pz - 8), label, font=views.font(15), fill=(255, 255, 255), stroke_width=3,
                 stroke_fill=(0, 0, 0))
+    dr.text((14, 12), "Floor %d, seed %d: %d rooms, %d props, %d blocks" % (p.floor, p.seed, st["rooms"],
+                                                                         st["props"], st["blocks"]),
+            font=views.font(20), fill=(40, 30, 20))
     im.save(path)
     out.append(path)
-    # walking the spine: from each corridor's start into the room it leads to
+    # walking the run: from the end of each corridor into the room it leads to
     for n, (a, side, b, cid, crot, kx, kz, half) in enumerate(p.links):
         dx, dz = DIR[side]
-        eye = (kx + 0.5 - dx * 3.0, y0 + 2.62, kz + 0.5 - dz * 3.0)
         q = p.rooms[b]
+        eye = (kx + 0.5 + dx * 1.5, y0 + 2.62, kz + 0.5 + dz * 1.5)
         out.append(views.look(dump, os.path.join(folder, "walk_%02d_%s.png" % (n, q.room.id)), eye,
                               (q.cx + 0.5, y0 + 3.0, q.cz + 0.5), fov=86, gain=1.2, gamma=views.GAMMA,
                               void=(6, 6, 8)))
+    # the seams: a corridor seen from the room it leaves, and a shut door from inside its room
+    for n, (a, side, b, cid, crot, kx, kz, half) in enumerate(p.links[:2]):
+        dx, dz = DIR[side]
+        q = p.rooms[a]
+        eye = (q.cx + 0.5 + dx * (q.S // 2 - 6.5), y0 + 2.62, q.cz + 0.5 + dz * (q.S // 2 - 6.5))
+        out.append(views.look(dump, os.path.join(folder, "seam_%02d_%s.png" % (n, q.room.id)), eye,
+                              (kx + 0.5, y0 + 2.6, kz + 0.5), fov=80, gain=1.2, gamma=views.GAMMA, void=(6, 6, 8)))
+    shut = [(q, s) for q in p.rooms for s in q.doors if s not in q.used]
+    for n, (q, side) in enumerate(shut[:2]):
+        dx, dz = DIR[side]
+        eye = (q.cx + 0.5 + dx * (q.S // 2 - 7.5), y0 + 2.62, q.cz + 0.5 + dz * (q.S // 2 - 7.5))
+        out.append(views.look(dump, os.path.join(folder, "shut_%02d_%s.png" % (n, q.room.id)), eye,
+                              (q.cx + 0.5 + dx * q.S // 2, y0 + 2.8, q.cz + 0.5 + dz * q.S // 2), fov=80, gain=1.2,
+                              gamma=views.GAMMA, void=(6, 6, 8)))
     with open(os.path.join(folder, "plan.txt"), "w", encoding="utf-8") as f:
-        f.write(describe(p) + "\n")
-    return out
+        f.write(describe(p) + "\n" + json.dumps(st) + "\n")
+    return out, st
 
 
 if __name__ == "__main__":
@@ -298,5 +340,9 @@ if __name__ == "__main__":
     p = plan(pool, floor, seed)
     print(describe(p))
     if len(sys.argv) > 3:
-        for path in pictures(pool, p, sys.argv[3]):
+        paths, st = pictures(pool, p, sys.argv[3])
+        for path in paths:
             print(path)
+    else:
+        st = stats(pool, p)
+    print(json.dumps(st))

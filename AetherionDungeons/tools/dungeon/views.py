@@ -87,8 +87,34 @@ def prepare(w, folder, decor=None, sky=False):
     return folder
 
 
-def cut(dump, folder, above=None, box=None, studio=True):
-    """A copy of a dump with everything above a height (or outside a box) taken away, lit as the whole was."""
+def unroof_cells(blocks, palette, floor_y, cut_y):
+    """What hides rooms from above, as a mask over a [y][z][x] block array: in every column the stone over its
+    highest air (between floor_y and cut_y), and of the walls what stands higher than the air nearest to them.
+    Low cells beside a high hall lose their roofs too; pits under floor_y do not count."""
+    ids = [i for i, st in enumerate(palette)
+           if st.split("[")[0].replace("minecraft:", "") in ("air", "light", "barrier", "chain", "iron_bars")]
+    airy = np.isin(blocks, ids)
+    airy[cut_y:] = False
+    airy[:floor_y + 1] = False
+    has = airy.any(0)
+    if not has.any():
+        return np.zeros(blocks.shape, bool)
+    top_air = np.where(has, airy.shape[0] - 1 - np.argmax(airy[::-1], axis=0), -1)
+    from scipy import ndimage
+    iz, ix = ndimage.distance_transform_edt(~has, return_distances=False, return_indices=True)
+    keep_to = top_air[iz, ix]
+    ys = np.arange(blocks.shape[0])[:, None, None]
+    return ys > keep_to[None]
+
+
+def unroof(room, cut_y):
+    """`unroof_cells` for one room (cut_y counted from the template's bottom)."""
+    return unroof_cells(room.sub, room.w.palette, room.D, cut_y)
+
+
+def cut(dump, folder, above=None, box=None, studio=True, drop=None):
+    """A copy of a dump with everything above a height (or outside a box, or in the mask `drop` over the cells
+    from the dump's origin) taken away, lit as the whole was."""
     os.makedirs(folder, exist_ok=True)
     meta = json.load(open(os.path.join(dump, "meta.json"), encoding="utf-8"))
     blocks = np.fromfile(os.path.join(dump, "blocks.u16"), dtype=np.uint16).reshape(meta["sy"], meta["sz"], meta["sx"])
@@ -100,6 +126,8 @@ def cut(dump, folder, above=None, box=None, studio=True):
         keep = np.zeros(blocks.shape, bool)
         keep[y1:y2 + 1, z1:z2 + 1, x1:x2 + 1] = True
         blocks[~keep] = 0
+    if drop is not None:
+        blocks[:drop.shape[0], :drop.shape[1], :drop.shape[2]][drop] = 0
     blocks.tofile(os.path.join(folder, "blocks.u16"))
     for old in os.listdir(folder):
         if old.startswith(("table-", "atlas-")):
@@ -317,8 +345,9 @@ def room_shots(room, folder, gain=1.0, doors=True, corners=(0, 1, 2, 3), plan=Tr
         out.append(look(dump, os.path.join(shots, "view_%d.png" % i), (cam[0], cam[1] + D, cam[2]),
                         (target[0], target[1] + D, target[2]), fov=86, gain=gain, gamma=GAMMA, void=(6, 6, 8)))
     # the wall height that still shows the room: cut the vault off for the corner views
+    # and take the roofs off what is lower than that (cells, aisles, alcoves)
     cut_y = D + min(H - 1, max(6, int(H * 0.62)))
-    cdump = cut(dump, os.path.join(folder, "dump_cut"), above=cut_y)
+    cdump = cut(dump, os.path.join(folder, "dump_cut"), above=cut_y, drop=unroof(room, cut_y))
     r = S * 0.80
     for k in corners:
         ang = math.radians(45 + 90 * k)

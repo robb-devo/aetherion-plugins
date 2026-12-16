@@ -254,7 +254,7 @@ def check(room, strict=True):
         x, y, z = int(np.floor(e["x"])), int(np.floor(e["y"] + 0.01)), int(np.floor(e["z"]))
         if not (0 <= x < S and 0 <= z < S and -D <= y < H):
             err.append("props: %s at %s is outside the template" % (e["name"], (e["x"], e["y"], e["z"])))
-        elif names[y + D, z, x] not in PASS + ("chain", "barrier") and not e.get("inset"):
+        elif names[y + D, z, x] not in PASS + ("chain", "barrier", "snow") and not e.get("inset"):
             err.append("props: %s at %s stands inside %s" % (e["name"], (e["x"], e["y"], e["z"]), names[y + D, z, x]))
     for (cell, level, name) in room.lamps:
         if names[cell[1] + D, cell[2], cell[0]] != "light":

@@ -281,10 +281,26 @@ class Room:
                                                                  int(math.floor(z))), **extra)
 
     def roof(self, x, z, y=1):
-        """The lowest solid cell over (x, y, z): what a thing hung there hangs from."""
+        """The lowest solid cell over (x, y, z): what a thing hung there hangs from. Where the floor is raised
+        (a dais, a gallery) and (x, y, z) lies in it, the search starts on that floor."""
+        y0 = y
+        while y < self.H and not self.is_air(x, y, z) and y - y0 < 12:
+            y += 1
+        if y >= self.H or not self.is_air(x, y, z):
+            return y0
         while y < self.H and self.is_air(x, y, z):
             y += 1
         return y
+
+    def ground(self, x, z, y=None):
+        """Feet level in a column: the lowest air cell with stone under it, searched downward from y (default: the
+        top of the room). None where the column has no floor."""
+        y = self.H - 1 if y is None else y
+        while y > -self.D and not self.is_air(x, y, z):
+            y -= 1
+        while y > -self.D and self.is_air(x, y - 1, z):
+            y -= 1
+        return y if self.is_air(x, y, z) and y > -self.D else None
 
     def stand(self, name, x, z, y=1, yaw=0.0, scale=1.0, dx=0.0, dz=0.0, **extra):
         """A prop standing on the floor of a cell, at its middle (dx, dz move it within the cell)."""
@@ -292,17 +308,25 @@ class Room:
 
     def on_wall(self, name, x, y, z, side, scale=1.0, level=0, dy=0.0, slide=0.0, **extra):
         """A wall prop (its back plate is the model's north face) in cell (x, y, z), on the cell's `side` wall.
-        At any scale its back stays on the wall's face; `slide` moves it along the wall."""
+        A model grows about its middle, so a prop of scale s is set (s - 1) / 2 out from the wall: its back plate
+        stays on the wall's face at any scale. `slide` moves it along the wall (towards +x or +z)."""
         yaw = WALL_YAW[side]
-        push = (scale - 1.0) / 2.0
-        if push >= 0.45:
-            extra.setdefault("inset", True)          # its middle lies in the wall's own cell: the check knows
-        ox, oz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[side]
-        px = x + 0.5 + ox * push + (slide if oz else 0.0)
-        pz = z + 0.5 + oz * push + (slide if ox else 0.0)
+        out = (scale - 1.0) / 2.0
+        ox, oz = {"north": (0, 1), "south": (0, -1), "west": (1, 0), "east": (-1, 0)}[side]
+        px = x + 0.5 + ox * out + (slide if oz else 0.0)
+        pz = z + 0.5 + oz * out + (slide if ox else 0.0)
         if level:
             return self.lamp(name, px, y + dy, pz, yaw, level, scale, cell=(x, y, z), **extra)
         return self.prop(name, px, y + dy, pz, yaw, scale, **extra)
+
+    def wall_cell(self, x, y, z, side, reach=12):
+        """Walks from an air cell towards a side until the next cell is masonry: the cell a wall prop hangs in."""
+        ox, oz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[side]
+        for _ in range(reach):
+            if not self.is_air(x + ox, y, z + oz):
+                break
+            x, z = x + ox, z + oz
+        return x, z
 
     def pendant(self, name, x, z, drop=0, scale=1.0, level=0, y=1, chain=True, **extra):
         """A prop hung over cell (x, z) from the vault, `drop` cells of chain between."""
