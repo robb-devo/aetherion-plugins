@@ -23,6 +23,25 @@ def _yaw_to(x, z, tx, tz):
     return math.degrees(math.atan2(-(tx - x), tz - z)) % 360.0
 
 
+def _unpit(r, x1, z1, x2, z2, top, fill="blackstone"):
+    """Rubble must not leave a pit one can drop into and not climb out of: raises every cell of the box that lies
+    more than one below all of its neighbours (feet levels as the walk check sees them) until none does."""
+    for _ in range(12):
+        changed = False
+        for z in range(z1, z2 + 1):
+            for x in range(x1, x2 + 1):
+                f = r.ground(x, z, top)
+                if f is None:
+                    continue
+                nb = [r.ground(x + dx, z + dz, top) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+                nb = [v for v in nb if v is not None]
+                if nb and min(nb) > f + 1 and r.is_air(x, f, z):
+                    r.set(x, f, z, fill)
+                    changed = True
+        if not changed:
+            return
+
+
 # ---------------------------------------------------------------------------------------------------- LARGE
 @room
 def f3_outer_court():
@@ -340,4 +359,203 @@ def f3_long_dance():
     r.views = [((36.5, 2.8, c + 0.5), (8.0, 6.0, c + 0.5)), ((7.5, GAL + 2.9, 17.5), (34.0, 1.0, c + 0.5)),
                ((c + 0.5, 2.8, 4.5), (c + 0.5, 3.0, 32.0)), ((24.5, 2.6, 30.5), (12.0, 3.0, 12.0)),
                ((30.0, 1.8, c + 0.5), (14.0, 0.5, c + 0.5))]
+    return r.finish()
+
+
+@room
+def f3_burnt_library():
+    """The Burnt Library: two storeys of presses round a reading well. The upper storey is a gallery on corbels
+    the whole way round, a stair went up in each corner, and over the well stood the lantern that lit the readers'
+    tables. Paper burns best. The north gallery fell into the well and its wreck is the way up now; the stair in
+    the north-east went with it. The presses upstairs still smoulder in their books (the ember, never a flame), and
+    the lantern's roof is open to the void. The librarian is still at the desk in the well."""
+    r = k3.room("f3_burnt_library", 41, 26, depth=2, cls="LARGE", title="The Burnt Library")
+    S, c = r.S, r.c
+    G, TOPG, LAN = 7, 14, 18                                            # gallery floor, its ceiling, the lantern's
+    r.carve(r.box(3, 1, 3, 37, G - 1, 37))                              # the ground storey
+    k3.coffered(r, 3, 3, 37, 37, top=TOPG, pitch=4, ox=4, oz=4, y0=G + 1)   # the gallery storey
+    k3.coffered(r, 13, 13, 27, 27, top=LAN, pitch=4, ox=13, oz=13)      # the well, up into the lantern
+    r.carve(r.box(12, G, 5, 28, G, 12))                                 # the north gallery: fallen
+    for (x1, z1, x2, z2) in ((3, 5, 4, 10), (5, 36, 11, 37), (29, 36, 35, 37)):
+        r.carve(r.box(x1, G, z1, x2, G, z2))                            # the stair wells
+    # (side, the wall's cell, where along it): presses in niches, two cells wide
+    niches_lo = [("west", 2, z) for z in (24, 28, 32)] + [("east", 38, z) for z in (24, 28, 32, 14)] + \
+                [("south", 38, x) for x in (14, 24)] + [("north", 2, x) for x in (7, 32)]
+    niches_hi = [("west", 2, z) for z in (9, 13, 17, 23, 27, 31, 35)] + \
+                [("east", 38, z) for z in (9, 13, 17, 23, 27, 31, 35)] + \
+                [("south", 38, x) for x in (13, 17, 23, 27)] + [("north", 2, x) for x in (7, 12, 16, 24, 28, 33)]
+    for (side, a, b) in niches_lo:
+        x1, z1 = (a, b) if side in ("west", "east") else (b, a)
+        r.carve(r.box(x1, 1, z1, x1 + (1 if side in ("north", "south") else 0), 4,
+                      z1 + (1 if side in ("west", "east") else 0)))
+    for (side, a, b) in niches_hi:
+        x1, z1 = (a, b) if side in ("west", "east") else (b, a)
+        r.carve(r.box(x1, G + 1, z1, x1 + (1 if side in ("north", "south") else 0), G + 3,
+                      z1 + (1 if side in ("west", "east") else 0)))
+    for (a, b) in ((12, 16), (12, 24), (28, 16), (28, 24), (16, 28), (24, 28)):
+        r.carve(r.box(a, TOPG + 2, b, a, LAN - 1, b) if a in (12, 28) else r.box(a, TOPG + 2, b, a, LAN - 1, b))
+    drop = k3.fallen_roof(r, 23.0, 17.0, 3.4, LAN + 2, seed=3, rz=3.0, peak=2.2, lean=(0.6, -0.4))
+    r.door("MINX", deep=3)
+    r.door("MAXX", deep=3)
+    r.door("MAXZ", deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    k3.band(r, wall, G + 1)
+    k3.band(r, wall & (r.Y > G), TOPG)
+    k3.band(r, wall & (r.Y > TOPG), LAN)
+    well = (r.X >= 13) & (r.X <= 27) & (r.Z >= 13) & (r.Z <= 27)
+    k3.pilasters(r, wall & (r.Y > TOPG), xs=(13, 20, 27), zs=(13, 20, 27), y1=TOPG + 1, y2=LAN)
+    kit.paint(r, ceil & (r.Y == G) & ((r.X % 4 == 0) | (r.Z % 4 == 0)), F3["beam"], 3.0, 24)   # the joists
+    d = np.hypot(r.X - c, r.Z - c)
+    kit.paint(r, floor & (r.Y == 0) & well & ((np.abs(r.X - c) == np.abs(r.Z - c)) | (r.X == c) | (r.Z == c)),
+              F3["aisle"], 4.0)
+    kit.paint(r, floor & (r.Y == 0) & (np.abs(d - 5.5) < 0.5), F3["gilt"])
+    # --- the gallery's edge round the well: corbels under it, a balustrade on it
+    for k in range(12, 29):
+        for (x, z, face) in ((12, k, "west"), (28, k, "east"), (k, 28, "south"), (k, 12, "north")):
+            if r.is_air(x, G, z) or not r.is_air(x, G - 1, z):
+                continue
+            inner = {"west": (x + 1, z), "east": (x - 1, z), "south": (x, z - 1), "north": (x, z + 1)}[face]
+            if not r.is_air(inner[0], G, inner[1]):
+                continue
+            if k % 3 == 0:
+                r.set(x, G - 1, z, stair(F3["stair"], face, top=True))
+            if r.is_air(x, G + 1, z):
+                r.set(x, G + 1, z, "polished_blackstone_brick_wall" if k % 4 else "polished_blackstone")
+    for (x1, z1, x2, z2) in ((5, 35, 11, 35), (29, 35, 35, 35), (5, 5, 5, 10)):
+        for z in range(z1, z2 + 1):
+            for x in range(x1, x2 + 1):
+                if not r.is_air(x, G, z) and r.is_air(x, G + 1, z):
+                    r.set(x, G + 1, z, "polished_blackstone_brick_wall")   # round the stair wells
+    # --- the stairs: south-west, south-east and north-west whole; the north-east went with the gallery
+    k3.steps(r, 11, 1, 37, "west", G, width=2)
+    k3.steps(r, 29, 1, 36, "east", G, width=2)
+    k3.steps(r, 3, 1, 11, "north", G, width=2)
+    k3.steps(r, 36, 1, 11, "north", 3, width=2)
+    # --- the wreck of the north gallery: the way up now, rough steps of rubble to the ledge along the wall
+    tot = sum(wt for _, wt in F3["rubble"])
+    tilt = ("north", "south", "east", "west")
+    hf, way = {}, {}
+    for z in range(5, 14):
+        way[z] = c + int(round(2.6 * math.sin(z * 0.85)))              # the way up winds through the wreck
+        for x in range(12, 29):
+            n = core.hash01(x, 31, z, r.seed)
+            n2 = core.hash01(x // 2, 33, z // 2, r.seed)
+            base = max(0, min(G, 13 - z))
+            if abs(x - way[z]) <= 1:
+                hf[x, z] = base
+            else:
+                h = base + int(round((n - 0.62) * 3.2 + (n2 - 0.5) * 1.6)) - (abs(x - c) > 7)
+                hf[x, z] = max(0, min(G + 1, h))
+    for _ in range(4):                                                  # no pit in it that one cannot climb out of
+        for (x, z), h in list(hf.items()):
+            if abs(x - way[z]) <= 1:
+                continue
+            nb = [hf.get((x + dx, z + dz), 0 if (x + dx, z + dz) not in hf and z + dz > 13 else G)
+                  for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            if min(nb) > h + 1:
+                hf[x, z] = min(nb) - 1
+    for z in range(5, 14):
+        for x in range(12, 29):
+            h = hf[x, z]
+            for y in range(1, h + 1):
+                if r.is_air(x, y, z):
+                    pick = core.hash01(x, y, z, r.seed + 5) * tot
+                    acc = 0.0
+                    for name, wt in F3["rubble"]:
+                        acc += wt
+                        if pick < acc:
+                            r.set(x, y, z, name)
+                            break
+            if abs(x - way[z]) > 1 and r.is_air(x, h + 1, z) and h + 1 < G + 2:
+                m = core.hash01(x, 35, z, r.seed)
+                if m < 0.22:
+                    r.set(x, h + 1, z, slab("polished_blackstone_brick" if m < 0.1 else "blackstone"))
+                elif m < 0.34:
+                    r.set(x, h + 1, z, stair(F3["stair"], tilt[int(m * 97) % 4], top=m < 0.28))
+                elif m < 0.4:
+                    r.set(x, h + 1, z, "polished_blackstone_bricks")   # a piece of the gallery's floor
+    _unpit(r, 12, 5, 28, 13, G + 2)
+    # --- pads, loot
+    r.loot = (17, 21)
+    for p in ((16, 16), (16, 24), (24, 24), (7, 15), (7, 26), (33, 16), (33, 26), (14, 32), (26, 32)):
+        r.pad(*p)
+    for p in ((7, 8), (33, 8), (7, 30), (33, 30), (c, 33), (8, c), (32, c)):
+        r.pad(p[0], p[1], G)
+    # --- the reading well: the librarian at the desk, the readers' tables round it
+    r.stand("dgn3_desk", c, 21, yaw=180.0, scale=1.3)
+    r.stand("dgn3_clerk", c, 22, yaw=180.0, scale=1.05)
+    for (x, z, yaw) in ((c - 1, 21, 40.0), (c + 1, 20, 200.0)):
+        r.stand("dgn3_papers", x, z, yaw=yaw, scale=1.0)
+    for (x, z) in ((15, 19), (25, 26)):
+        r.stand("dgn3_table_long", x, z, yaw=90.0, scale=1.0)
+        r.stand("dgn3_chair_ash" if x < c else "dgn3_chair", x - 1, z, yaw=270.0, scale=1.0, dx=0.1)
+        r.stand("dgn3_chair_fallen", x + 1, z + 1, yaw=130.0, scale=1.0)
+    # --- the bands of the ground storey: tables, presses in their niches, those who tried to save the books
+    for (x, z, yaw) in ((7, 33, 0.0), (33, 33, 0.0), (33, 7, 90.0)):
+        r.stand("dgn3_table_long", x, z, yaw=yaw, scale=1.0)
+    r.stand("dgn3_chair_ash", 6, 32, yaw=180.0, scale=1.0)
+    r.stand("dgn3_chair_ash", 34, 34, yaw=0.0, scale=1.0)
+    r.stand("dgn3_chair_fallen", 32, 8, yaw=250.0, scale=1.0)
+    for (side, a, b) in niches_lo:
+        x, z = (a, b) if side in ("west", "east") else (b, a)
+        name = "dgn3_shelves" if core.hash01(a, 7, b, r.seed) < 0.75 else "dgn3_press"
+        r.on_wall(name, x, 1, z, side, scale=2.0, slide=0.5)
+    for i, (side, a, b) in enumerate(niches_hi):
+        x, z = (a, b) if side in ("west", "east") else (b, a)
+        if i % 2 == 0:
+            r.on_wall("dgn3_shelves_ember", x, G + 1, z, side, scale=1.5, level=10, slide=0.5)
+        else:
+            r.on_wall("dgn3_shelves", x, G + 1, z, side, scale=1.5, slide=0.5)
+    r.stand("dgn3_ash_kneel", 31, 14, yaw=270.0, scale=1.0)            # arms full, by the presses
+    r.stand("dgn3_ash_stand", 9, 27, yaw=_yaw_to(9, 27, 2, 28), scale=1.0)
+    r.stand("dgn3_ash_stand", 30, 30, y=G + 1, yaw=_yaw_to(30, 30, 38, 27), scale=1.0)   # upstairs, at a press
+    r.stand("dgn3_ash_heap", 9, 31, y=G + 1, yaw=120.0, scale=1.2)
+    # --- the wreck: the gallery's beams across it, chips, the north-east stair choked
+    k3.free(r, (17, 21), (c, 21), (c, 22))
+    for (x, z, yaw, sc) in ((13, 10, 60.0, 1.6), (27, 11, 120.0, 1.5), (21, 10, 15.0, 1.4)):
+        r.stand("dgn3_beam_fallen", x, z, y=r.ground(x, z, G + 2), yaw=yaw, scale=sc)
+    r.stand("dgn3_chips", 21, 14, yaw=30.0, scale=1.1)
+    drop()
+    k3.heap(r, 35.5, 9.0, 3.0, 3.6, seed=6, climb=3)
+    # --- light: the chandelier in the lantern, bowls in the well and the bands, sconces, seams
+    k3.chandelier(r, 17, 23, drop=9, level=14, scale=2.6)
+    for (x, z) in ((14, 14), (26, 26), (14, 26), (7, 12), (7, 21), (33, 21), (33, 12), (12, 33), (28, 33),
+                   (17, 33), (23, 33)):
+        k3.bowl(r, x, z, level=12, scale=1.1)
+    for (x, z) in ((10, 10), (30, 10), (10, 30), (30, 30), (c, 30), (10, c), (30, c)):
+        k3.bowl(r, x, z, y=G + 1, level=11, scale=1.0)
+    for (x, z, side) in ((3, 16, "west"), (37, 18, "east"), (37, 26, "east"), (12, 37, "south"), (28, 37, "south"),
+                         (3, 14, "west"), (3, 26, "west"), (3, 30, "west"), (37, 30, "east"), (10, 3, "north"),
+                         (31, 3, "north"), (37, 4, "east")):
+        k3.sconce(r, x, 3, z, side, level=10)
+    for x in (14, 26):
+        k3.sconce(r, x, G + 3, 3, "north", level=11)                    # over the ledge the wreck climbs to
+    for x in (17, 23):
+        k3.bowl(r, x, 4, y=G + 1, level=11, scale=1.0)
+    for (x, z) in ((18, 26), (16, 14), (10, 17)):
+        k3.seam(r, x, z, yaw=30.0 * x, scale=2.0, level=8)
+    # --- the fire's work: the upper storey burnt hottest, the lantern's drum black, the gilding run
+    k3.scorch(r, (floor | wall | ceil) & (r.Y > G), c, c, 16.0, top=14, y0=G, seed=3)
+    k3.scorch(r, floor | wall | ceil, 20, 8, 7.0, top=16, seed=4)
+    for (x, z) in ((12, 16), (28, 24)):
+        k3.slag(r, x, z, TOPG + 1, LAN, seed=x)
+    for (side, a, b) in niches_lo[:3]:
+        k3.slag(r, a - 1 if side == "west" else a, b - 1, 1, 5, seed=b)
+    # --- ash: leaf ash, deep in the corners and on the wreck, a film on both floors
+    for (x, z, yaw) in ((9, 18, 20.0), (31, 25, 140.0), (13, 31, 250.0), (24, 30, 80.0)):
+        r.stand("dgn3_papers", x, z, yaw=yaw, scale=1.1)
+    for (x, z, yaw) in ((6, 24, 60.0), (34, 15, 300.0)):
+        r.stand("dgn3_papers", x, z, y=G + 1, yaw=yaw, scale=1.1)
+    k3.ash(r, 5.0, 34.0, 2.8, peak=1.4, seed=9)
+    k3.ash(r, 35.0, 34.5, 2.6, peak=1.3, seed=10)
+    k3.ash(r, 20.0, 9.0, 5.0, peak=1.2, seed=11, climb=G)
+    k3.ash(r, 34.0, 33.0, 3.0, peak=1.3, seed=12, y0=G + 1)
+    k3.ash(r, 6.0, 6.0, 2.6, peak=1.4, seed=13, y0=G + 1)
+    k3.ash_film(r, 3, 3, 37, 37, share=0.4, seed=14)
+    k3.ash_film(r, 3, 3, 37, 37, share=0.45, seed=15, y0=G + 1)
+    _unpit(r, 12, 5, 28, 13, G + 3)
+    r.views = [((c + 0.5, 2.8, 36.0), (c + 0.5, 6.0, 12.0)), ((7.5, G + 2.7, 32.5), (24.0, 8.0, 14.0)),
+               ((c + 0.5, 2.6, 15.5), (c + 0.5, 6.0, 4.0)), ((16.5, 2.6, 25.5), (22.0, 20.0, 17.0)),
+               ((35.5, 2.7, c + 0.5), (8.0, 6.0, c + 0.5)), ((33.5, G + 2.7, 33.5), (8.0, 9.0, 8.0))]
     return r.finish()
