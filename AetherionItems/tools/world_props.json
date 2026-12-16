@@ -135,6 +135,170 @@
   "foot": 0,
   "lights": []
  },
+ "dgn_barricade": {
+  "cmd": 9023,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_bench": {
+  "cmd": 9007,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_bones": {
+  "cmd": 9019,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_brazier": {
+  "cmd": 9002,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    18.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn_bucket": {
+  "cmd": 9009,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_bunk": {
+  "cmd": 9004,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_bunk_torn": {
+  "cmd": 9005,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_cage": {
+  "cmd": 9013,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn_candles": {
+  "cmd": 9003,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    15.0,
+    8.0
+   ]
+  ]
+ },
+ "dgn_casks": {
+  "cmd": 9021,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_chains_hang": {
+  "cmd": 9012,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_crates": {
+  "cmd": 9020,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_desk": {
+  "cmd": 9024,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_door": {
+  "cmd": 9026,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn_keyboard": {
+  "cmd": 9015,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_lamp_hang": {
+  "cmd": 9000,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    3.5,
+    8.0
+   ]
+  ]
+ },
+ "dgn_lamp_wall": {
+  "cmd": 9001,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    5.7,
+    7.2
+   ]
+  ]
+ },
+ "dgn_notice": {
+  "cmd": 9025,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_portcullis": {
+  "cmd": 9027,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn_rack": {
+  "cmd": 9014,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_sacks": {
+  "cmd": 9022,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_shackles": {
+  "cmd": 9011,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_skeleton": {
+  "cmd": 9018,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_stocks": {
+  "cmd": 9017,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_stool": {
+  "cmd": 9008,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_straw": {
+  "cmd": 9010,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_table": {
+  "cmd": 9006,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn_winch": {
+  "cmd": 9016,
+  "foot": 0,
+  "lights": []
+ },
  "eel_trap": {
   "cmd": 8518,
   "foot": 0,
