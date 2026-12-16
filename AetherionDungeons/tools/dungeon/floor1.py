@@ -242,3 +242,10 @@ def f1_cor_chains():
     r.pendant("dgn_chains_hang", 4, 4, scale=1.0)
     r.stand("dgn_straw", 6, 2, yaw=30.0)
     return r.finish()
+
+
+# ---------------------------------------------------------------------------------------------------- the rest
+import importlib  # noqa: E402
+
+for _part in ("f1_small", "f1_medium", "f1_large"):
+    ROOMS.update(importlib.import_module(_part).ROOMS)

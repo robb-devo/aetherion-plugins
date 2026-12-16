@@ -48,6 +48,18 @@ _NAMES = (
 )
 CODES = {name: 9000 + i for i, name in enumerate(_NAMES)}
 FOOT = {'dgn_door': -16, 'dgn_portcullis': -16, 'dgn_cage': -16}
+
+# The family grows in parts, each with its own block of codes (so parts can be written side by side): a module
+# with BASE, ROOM, _NAMES, FOOT, an optional paint(G) and one function per name, using this file's helpers.
+PARTS = ('dungeon_props_s', 'dungeon_props_m', 'dungeon_props_l', 'dungeon_props_h')
+_parts = []
+for _p in PARTS:
+    _m = __import__(_p)
+    assert len(_m._NAMES) <= _m.ROOM, '%s has more models than its block of codes' % _p
+    _parts.append(_m)
+    CODES.update({name: _m.BASE + i for i, name in enumerate(_m._NAMES)})
+    FOOT.update(_m.FOOT)
+assert len(set(CODES.values())) == len(CODES), 'two dungeon props share a code'
 SEAT_TOP = 8.6
 
 
@@ -589,8 +601,13 @@ def dgn_portcullis(G):
 def build(G):
     paint(G)
     built, lights = {}, {}
-    for name in _NAMES:
-        out = globals()[name](G)
+    todo = [(globals()[name], name) for name in _NAMES]
+    for part in _parts:
+        if hasattr(part, 'paint'):
+            part.paint(G)
+        todo += [(getattr(part, name), name) for name in part._NAMES]
+    for fn, name in todo:
+        out = fn(G)
         if isinstance(out, tuple):
             built[name], centres = out
             lights[name] = [[round(v, 2) for v in c] for c in centres]
