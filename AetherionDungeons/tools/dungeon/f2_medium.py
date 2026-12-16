@@ -491,3 +491,141 @@ def f2_chain_gallery():
     r.views = [((15.5, 2.7, 3.0), (17.0, 4.0, 24.0)), ((2.6, 2.7, 15.5), (26.0, 6.0, 15.0)),
                ((23.5, 5.5, 22.0), (8.0, 5.0, 13.0)), ((10.5, 2.7, 22.5), (20.0, 5.0, 12.0))]
     return r.finish()
+
+
+# ---------------------------------------------------------------------------------------------------- WARDEN
+@room
+def f2_marshals_hall():
+    """The Marshal's Hall: the keep's hall of command. A nave under the highest vault of the inner keep, the
+    officers' stalls in the west aisle, arms in the east; in the middle the map table, and off it, up two steps
+    under the great west window, the Marshal's tribune and his seat. He held his last council here and has not
+    closed it: the officers sit frozen at the table, and he still commands."""
+    r = fk.new("f2_marshals_hall", 41, 24, depth=2, cls="WARDEN", title="The Marshal's Hall")
+    S, c = r.S, r.c
+    X, Y, Z = r.X, r.Y, r.Z
+    ribs = (5, 11, 17, 23, 29, 35)
+    bays = (6, 12, 18, 24, 30)
+    # --- air
+    r.carve(kit.hall(r, 12, 3, 28, 37, spring=10, rise=9, axis="z", pointed=True, ribs=ribs))
+    for (x1, x2) in ((5, 10), (30, 35)):
+        r.carve(kit.hall(r, x1, 5, x2, 35, spring=5, rise=3, axis="z", pointed=True))
+    for z0 in bays:
+        r.carve(fk.pointed(r, "x", z0, z0 + 4, 11, 1, spring=5, rise=3))
+        r.carve(fk.pointed(r, "x", z0, z0 + 4, 29, 1, spring=5, rise=3))
+    r.air &= ~r.box(4, 1, 17, 11, 2, 23)                                                  # the tribune, two up
+    r.carve(kit.hall(r, 4, 17, 10, 23, spring=9, rise=4, axis="x", pointed=True, y0=3))
+    r.carve(fk.pointed(r, "x", 18, 22, 11, 1, spring=8, rise=4, y0=3))
+    r.carve(fk.pointed(r, "x", 18, 22, 38, -3, spring=4, rise=2))
+    r.door("MINZ", deep=3)
+    r.door("MAXZ", deep=3)
+    r.door("MAXX")
+    floor, wall, ceil = r.line(F2)
+    fk.frame(r)
+    kit.dado(r, F2, wall, 1, 1)
+    nave = (X >= 11) & (X <= 29)
+    kit.band(r, wall & nave, 10, F2["band"])
+    kit.band(r, wall & ~nave, 5, F2["band"])
+    fk.ribs(r, wall & nave, ceil & nave, ribs, y1=6)
+    fk.ridge(r, ceil & (Y >= 17))
+    kit.paint(r, floor & (Y == 0) & (np.abs(X - c) <= 2), F2["aisle"], 4.0)
+    kit.paint(r, floor & (Y == 0) & (np.abs(Z - c) <= 2) & (X >= 12), F2["aisle"], 4.0)
+    trib = floor & (Y == 2) & (X <= 11)
+    kit.paint(r, trib, F2["aisle"], 4.0)
+    kit.paint(r, trib & ((Z == 17) | (Z == 23) | (X == 4)), F2["band"])
+    for z in range(18, 23):                                                               # the two steps up
+        r.set(12, 1, z, stair("polished_diorite", "west"))
+        r.set(11, 1, z, "stone_bricks")
+        r.set(11, 2, z, stair("polished_diorite", "west"))
+    kit.paint(r, (wall | ceil) & (X == 11) & (Z >= 17) & (Z <= 23) & (Y >= 3), F2["rib"])   # the tribune's arch
+    fk.lancet(r, 4, 5, 20, "west", height=8, width=3, light=15)
+    for z in (18, 22):
+        fk.lancet(r, 4, 5, z, "west", height=6, width=1, light=15)
+    for z0 in (bays[0], bays[1], bays[3], bays[4]):
+        fk.lancet(r, 5, 3, z0 + 2, "west", height=3, width=1, light=13)
+    for x in (16, 20, 24):
+        fk.lancet(r, x, 9, 3, "north", height=7 if x == 20 else 5, width=1, light=15)
+        fk.lancet(r, x, 9, 37, "south", height=7 if x == 20 else 5, width=1, light=15)
+    # --- the cold: the south-east haunch gone, the drift under it; ice on the tribune's steps
+    fk.breach(r, 28.6, 13.0, 31.0, rad=(2.6, 2.8, 3.2), out=(1, 0.6, 0.1), light=15, seed=1, deep=2.4)
+    fk.sheathe(r, wall | ceil, [(28, 8, 32, 3.0, 2.6), (4, 6, 20, 3.0, 2.4), (20, 16, 4, 3.0, 1.6)], seed=3)
+    fk.frost(r, wall | ceil, [(28, 13, 31, 9.0), (5, 9, 20, 7.0), (20, 12, 3, 6.0), (20, 12, 37, 5.0)], amount=0.62)
+    fk.frost(r, ceil & (Y > 14), amount=0.4, seed=57, snow=False)
+    fk.drift(r, 27.0, 31.5, 6.0, 3.6, seed=2, lean=(1.0, 0.2),
+             keep_out=lambda x, z: abs(x - c) <= 2 and z >= 33)
+    fk.pool(r, 14.5, 20.0, 2.4, 3.4, blue=0.45)
+    fk.pool(r, 20.0, 27.0, 2.6, 2.0, seed=72)
+    fk.dust(r, ((22, 30), (21, 33), (24, 26), (18, 31), (7, 3, 19), (9, 3, 22), (14, 9), (26, 14)))
+    for (x, z, n_) in ((26, 29, 3), (24, 33, 2), (22, 28, 2), (16, 9, 1), (25, 8, 1), (15, 31, 1)):
+        fk.fang(r, x, z, n_, y=2, scale=1.25 if n_ == 3 else 1.1)
+    fk.fringe(r, ((11, 19), (11, 21)), y=4, scale=1.2, along="z")
+    # --- the council: the map table, the officers, the Marshal's seat
+    r.prop("dgn2_map_table", 20.5, 1, 19.0, 90.0, 1.35)
+    r.prop("dgn2_map_table", 20.5, 1, 21.9, 270.0, 1.35)
+    for cz in (18, 19, 20, 21, 22):
+        r.block_prop(20, 1, cz)
+    for i, z in enumerate((18.3, 20.5, 22.7)):
+        r.prop("dgn2_frozen_officer", 19.0, 1, z, 270.0, 1.15)
+        if i != 1:
+            r.prop("dgn2_frozen_officer", 22.0, 1, z, 90.0, 1.15)
+    r.prop("dgn2_chair", 22.0, 1, 20.5, 80.0, 1.15)                                         # one never came
+    r.prop("dgn2_chair", 20.5, 1, 16.6, 0.0, 1.15)
+    r.prop("dgn2_frozen_officer", 20.5, 1, 24.4, 180.0, 1.15)
+    r.prop("dgn2_chair", 6.2, 3, 20.5, 270.0, 1.7)                                          # the Marshal's
+    r.prop("dgn2_standard", 5.4, 3, 18.3, 250.0, 1.5)
+    r.prop("dgn2_standard", 5.4, 3, 22.7, 290.0, 1.5)
+    r.lamp("dgn2_brazier_cold", 9.5, 3, 17.6, 0.0, 15, 1.2)
+    r.lamp("dgn2_brazier_cold", 9.5, 3, 23.4, 0.0, 15, 1.2)
+    r.on_wall("dgn2_shields", 7, 6, 17, "north", scale=1.5)
+    r.on_wall("dgn2_shields", 7, 6, 23, "south", scale=1.5)
+    r.mark("warden", 9, 3, 20, 270.0)
+    # --- the stalls (west), the arms (east)
+    for z0 in (bays[0], bays[1], bays[3], bays[4]):
+        r.stand("dgn2_chair", 5, z0 + 1, yaw=270.0, scale=1.05, dx=0.1)
+        r.stand("dgn2_chair", 5, z0 + 3, yaw=270.0, scale=1.05, dx=0.1)
+        r.on_wall("dgn2_banner", 5, 4, z0, "west", scale=1.2)
+        r.on_wall("dgn2_banner", 5, 4, z0 + 4, "west", scale=1.2)
+        r.on_wall("dgn2_rack_arms", 35, 1, z0 + 2, "east", scale=1.15)
+        r.on_wall("dgn2_shields", 35, 4, z0 + 2, "east", scale=1.1, dy=0.3)
+    r.prop("dgn2_frozen_officer", 5.6, 1, 13.5, 270.0, 1.05)
+    r.prop("dgn2_frozen_officer", 5.6, 1, 31.5, 270.0, 1.05)
+    r.stand("dgn2_table", 8, 9, yaw=90.0, scale=1.0)
+    r.stand("dgn2_table", 8, 31, yaw=90.0, scale=1.0)
+    r.stand("dgn2_locker", 9, 5, yaw=0.0, scale=0.9)
+    r.stand("dgn2_locker", 9, 35, yaw=180.0, scale=0.9)
+    for (x, z, yaw) in ((33, 7, 270.0), (33, 14, 270.0), (33, 24, 270.0), (31, 5, 0.0)):
+        r.stand("dgn2_armour_stand", x, z, yaw=yaw, scale=1.15)
+    r.stand("dgn2_spear_stand", 31, 15, yaw=10.0, scale=1.1)
+    r.stand("dgn2_spear_stand", 31, 25, yaw=50.0, scale=1.1)
+    r.stand("dgn2_crates_frost", 34, 35, yaw=220.0, scale=1.2)
+    r.stand("dgn2_frozen_guard", 13, 16, yaw=270.0, scale=1.18, dx=0.2)                    # the tribune's guard
+    r.stand("dgn2_frozen_guard", 13, 24, yaw=270.0, scale=1.18, dx=0.2)
+    r.stand("dgn2_frozen_guard", 31, 17, yaw=90.0, scale=1.12)
+    fk.on_snow(r, "dgn2_snowed_man", 25, 29, yaw=250.0, scale=1.3)
+    fk.on_snow(r, "dgn2_frozen_guard", 26, 33, sink=0.4, yaw=300.0, scale=1.12)
+    for z in (11, 29):
+        r.on_wall("dgn2_banner", 13, 9, z, "west", scale=2.0)
+        r.on_wall("dgn2_banner", 27, 9, z, "east", scale=2.0)
+    r.on_wall("dgn2_banner", 13, 11, 17, "west", scale=1.6)
+    r.on_wall("dgn2_banner", 13, 11, 23, "west", scale=1.6)
+    # --- light
+    r.pendant("dgn2_lamp_hang", c, 14, drop=9, scale=2.6, level=15, y=3)
+    r.pendant("dgn2_lamp_hang", c, 26, drop=9, scale=2.6, level=15, y=3)
+    for z in (8, 32):
+        r.pendant("dgn2_lamp_hang", c, z, drop=10, scale=2.2, level=15, y=3)
+    r.pendant("dgn2_lamp_hang", 7, 20, drop=3, scale=2.0, level=15, y=4)
+    for z in ribs:
+        r.on_wall("dgn2_lamp_wall", 13, 3, z, "west", scale=1.2, level=15, dy=0.2)
+        r.on_wall("dgn2_lamp_wall", 27, 3, z, "east", scale=1.2, level=15, dy=0.2)
+    for (x, z, side) in ((7, 5, "north"), (7, 35, "south"), (33, 5, "north"), (33, 35, "south"), (35, 16, "east"),
+                         (35, 24, "east"), (5, 15, "west"), (5, 25, "west")):
+        r.on_wall("dgn2_lamp_wall", x, 2, z, side, scale=1.05, level=15, dy=0.3)
+    for (x, z) in ((15, 6), (25, 6), (15, 34), (24, 15), (16, 26), (25, 23)):
+        r.lamp("dgn2_brazier_cold", x + 0.5, 1, z + 0.5, 30.0 * x, 15, 1.15)
+    r.loot = (5, 20, 2)
+    for p in ((20, 8), (20, 32), (16, 12), (24, 12), (16, 28), (15, 20), (25, 20), (20, 14), (20, 27), (7, 8),
+              (7, 32), (33, 10), (32, 20)):
+        r.pad(*p)
+    _pad(r, 24, 29)
+    r.views = [((20.5, 2.7, 4.0), (19.0, 5.0, 30.0)), ((36.5, 2.7, 20.5), (8.0, 5.0, 20.0)),
+               ((24.5, 2.7, 26.0), (10.0, 6.0, 17.0)), ((8.5, 4.7, 20.5), (26.0, 2.0, 21.0))]
+    return r.finish()
