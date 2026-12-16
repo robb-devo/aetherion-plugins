@@ -135,6 +135,16 @@
   "foot": 0,
   "lights": []
  },
+ "dgn2_anchor_ring": {
+  "cmd": 9263,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_armour_stand": {
+  "cmd": 9249,
+  "foot": 0,
+  "lights": []
+ },
  "dgn2_banner": {
   "cmd": 9242,
   "foot": 0,
@@ -171,6 +181,26 @@
   "foot": 0,
   "lights": []
  },
+ "dgn2_capstan_bar": {
+  "cmd": 9261,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_cask": {
+  "cmd": 9250,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_cauldron": {
+  "cmd": 9255,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_chair": {
+  "cmd": 9258,
+  "foot": 0,
+  "lights": []
+ },
  "dgn2_crates_frost": {
   "cmd": 9244,
   "foot": 0,
@@ -186,6 +216,21 @@
   "foot": -16,
   "lights": []
  },
+ "dgn2_frozen_horn": {
+  "cmd": 9247,
+  "foot": -16,
+  "lights": []
+ },
+ "dgn2_frozen_officer": {
+  "cmd": 9246,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_frozen_push": {
+  "cmd": 9245,
+  "foot": -16,
+  "lights": []
+ },
  "dgn2_frozen_sit": {
   "cmd": 9228,
   "foot": 0,
@@ -198,6 +243,16 @@
  },
  "dgn2_gate_raised": {
   "cmd": 9226,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_grindstone": {
+  "cmd": 9248,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_hooks": {
+  "cmd": 9251,
   "foot": 0,
   "lights": []
  },
@@ -248,6 +303,26 @@
   "foot": 0,
   "lights": []
  },
+ "dgn2_map_table": {
+  "cmd": 9257,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_pay_chest": {
+  "cmd": 9260,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_pell": {
+  "cmd": 9253,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_pots": {
+  "cmd": 9256,
+  "foot": 0,
+  "lights": []
+ },
  "dgn2_rack_arms": {
   "cmd": 9239,
   "foot": 0,
@@ -255,6 +330,11 @@
  },
  "dgn2_shields": {
   "cmd": 9241,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_sluice_wheel": {
+  "cmd": 9262,
   "foot": 0,
   "lights": []
  },
@@ -268,8 +348,23 @@
   "foot": 0,
   "lights": []
  },
+ "dgn2_standard": {
+  "cmd": 9259,
+  "foot": 0,
+  "lights": []
+ },
  "dgn2_table": {
   "cmd": 9237,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_target": {
+  "cmd": 9254,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn2_well": {
+  "cmd": 9252,
   "foot": 0,
   "lights": []
  },

@@ -29,8 +29,20 @@ _NAMES = (
     'dgn2_rack_arms', 'dgn2_spear_stand', 'dgn2_shields', 'dgn2_banner',
     # the keep's gear
     'dgn2_winch', 'dgn2_crates_frost',
+    # (appended: a name's place is its code) the rest of the watch
+    'dgn2_frozen_push', 'dgn2_frozen_officer', 'dgn2_frozen_horn',
+    # the inner keep's rooms
+    'dgn2_grindstone', 'dgn2_armour_stand', 'dgn2_cask', 'dgn2_hooks', 'dgn2_well', 'dgn2_pell', 'dgn2_target',
+    'dgn2_cauldron', 'dgn2_pots', 'dgn2_map_table', 'dgn2_chair', 'dgn2_standard', 'dgn2_pay_chest',
+    # the anchor works
+    'dgn2_capstan_bar', 'dgn2_sluice_wheel', 'dgn2_anchor_ring',
 )
-FOOT = {'dgn2_gate': -16, 'dgn2_door': -16, 'dgn2_frozen_guard': -16}
+FOOT = {'dgn2_gate': -16, 'dgn2_door': -16, 'dgn2_frozen_guard': -16, 'dgn2_frozen_push': -16,
+        'dgn2_frozen_horn': -16}
+HAY = 'minecraft:block/hay_block_side'
+MEAT = 'minecraft:block/white_terracotta'
+GOLD = 'minecraft:block/gold_block'
+TARGET = 'minecraft:block/target_top'
 
 SPRUCE = 'minecraft:block/stripped_spruce_log'
 PLANK = 'minecraft:block/spruce_planks'
@@ -171,6 +183,21 @@ def paint(G):
             base = G._mix(base, (220, 236, 248), 0.5)
         return base
     G._paint('dgn2_emblem', 9230, 3, emblem)
+
+    def chart(x, y):
+        """the council's map: parchment, the island's underside in ink, the anchor chains in the watch's blue"""
+        base = G._mix((206, 196, 168), (188, 176, 148), ((x * 3 + y * 5) % 7) / 7.0)
+        d = math.hypot(x - 7.5, y - 7.0)
+        if 4.2 < d < 5.4 or (d < 4.2 and (x * 5 + y * 7) % 11 == 0):
+            base = (74, 62, 50)
+        if (abs(x - y) <= 0 or abs(x + y - 15) <= 0) and d > 5.4:
+            base = (44, 66, 110)
+        if x in (0, 15) or y in (0, 15):
+            base = (150, 136, 108)
+        if (x * 7 + y * 3) % 13 == 0 and y > 9:
+            base = G._mix(base, (226, 238, 248), 0.7)
+        return base
+    G._paint('dgn2_chart', 9231, 3, chart)
 
 
 # ------------------------------------------------------------------------------------------------------- light
@@ -735,3 +762,297 @@ def dgn2_crates_frost(G):
     els += icicle(9.0, 2.0, 8.0, 3.6, 1.0) + icicle(0.6, 9.6, 8.0, 2.6, 0.9)
     return G.model({'p': PLANK, 'w': G.NS + 'dgn2_frostwood', 'i': G.NS + 'dgn2_paleiron', 'r': G.NS + 'dgn2_rime',
                     'c': ICE, 'b': BLUEICE}, els, particle=PLANK)
+
+
+# ------------------------------------------------------------------------------------------- the rest of the watch
+def _body(lean=None):
+    """Legs, skirt, tabard, cloak and pauldrons of a standing watchman (foot at y = -16), the trunk leaning
+    forward by `lean` when given."""
+    legs = [B(5.0, -16.0, 6.6, 7.6, -4.6, 9.6, '#m'), B(8.4, -16.0, 6.6, 11.0, -4.6, 9.6, '#m'),
+            B(4.4, -7.4, 6.0, 11.6, -4.0, 10.2, '#m'), B(4.3, -4.8, 5.9, 11.7, -3.4, 10.3, '#l')]
+    trunk = [B(4.6, -4.0, 6.2, 11.4, 7.6, 10.0, '#t'), B(4.2, -8.0, 5.6, 11.8, 7.8, 6.3, '#k'),
+             B(2.0, 6.2, 6.2, 5.0, 8.6, 10.0, '#i'), B(11.0, 6.2, 6.2, 14.0, 8.6, 10.0, '#i'),
+             B(2.0, 8.6, 6.4, 5.0, 9.2, 9.8, '#r'), B(11.0, 8.6, 6.4, 14.0, 9.2, 9.8, '#r')] + _helm(8.0, 7.8, 8.0)
+    if lean:
+        for e in trunk:
+            e.pop('rotation', None)
+        trunk = D().tilt(trunk, lean)
+    return legs + trunk
+
+
+def dgn2_frozen_push(G):
+    """A man of the watch frozen at his work: leaning into it, both arms out before him (towards +z) at the
+    height of a capstan bar, a wheel, a grindstone. Foot at y = -16."""
+    els = oct(B(2.6, -16.0, 2.6, 13.4, -13.4, 13.4, '#c'))
+    els += _body(R(22.5, 'x', 8.0, -4.6, 8.0))
+    els += [B(2.4, 2.4, 11.0, 4.6, 4.8, 20.0, '#m'), B(11.4, 2.4, 11.0, 13.6, 4.8, 20.0, '#m'),
+            B(2.3, 2.2, 20.0, 4.7, 5.0, 22.4, '#l'), B(11.3, 2.2, 20.0, 13.7, 5.0, 22.4, '#l'),
+            B(2.4, 4.8, 12.0, 4.6, 5.4, 19.0, '#r'), B(11.4, 4.8, 12.0, 13.6, 5.4, 19.0, '#r')]
+    els += icicle(3.5, 15.0, 2.4, 4.0, 1.1) + icicle(12.5, 18.0, 2.4, 3.0, 1.0) + icicle(8.0, 13.6, 9.0, 3.0, 1.0)
+    els += [B(4.0, -13.4, 4.4, 12.0, -11.0, 12.0, '#c')]
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_mail')
+
+
+def _chair():
+    return [B(3.4, 0.0, 2.2, 12.6, 25.0, 3.6, '#w'), B(3.4, 6.2, 2.2, 12.6, 7.4, 11.4, '#w'),
+            B(3.4, 0.0, 9.8, 5.0, 6.2, 11.4, '#w'), B(11.0, 0.0, 9.8, 12.6, 6.2, 11.4, '#w'),
+            B(2.6, 7.4, 2.4, 4.0, 13.0, 11.0, '#w'), B(12.0, 7.4, 2.4, 13.4, 13.0, 11.0, '#w'),
+            B(3.0, 25.0, 2.0, 13.0, 26.2, 3.8, '#i')]
+
+
+def dgn2_chair(G):
+    """An officer's chair, high-backed, empty: snow on the seat, rime down the back."""
+    els = _chair() + [B(4.0, 7.4, 3.6, 12.0, 8.6, 10.6, '#r'), B(3.4, 20.0, 3.6, 12.6, 25.0, 4.0, '#r')]
+    els += icicle(3.3, 6.0, 13.0, 3.0, 1.0) + icicle(12.7, 9.0, 13.0, 2.4, 0.9)
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_frostwood')
+
+
+def dgn2_frozen_officer(G):
+    """An officer of the last council in his chair (the table is before him, towards +z): upright, bare hands
+    flat on the board, the cloak over one shoulder, frost in his beard. He has not been dismissed."""
+    els = _chair()
+    els += [B(4.8, 7.4, 5.0, 7.4, 10.0, 13.4, '#m'), B(8.6, 7.4, 5.0, 11.2, 10.0, 13.4, '#m'),      # thighs
+            B(4.8, 0.0, 11.0, 7.4, 7.4, 13.6, '#m'), B(8.6, 0.0, 11.0, 11.2, 7.4, 13.6, '#m'),      # shins
+            B(4.7, 0.0, 11.0, 7.5, 2.4, 15.4, '#l'), B(8.5, 0.0, 11.0, 11.3, 2.4, 15.4, '#l')]
+    els += [B(4.6, 10.0, 3.8, 11.4, 20.6, 7.8, '#t'), B(4.2, 9.0, 3.6, 8.4, 21.0, 4.4, '#k'),
+            B(2.2, 18.6, 3.8, 5.0, 21.2, 8.0, '#i'), B(11.0, 18.6, 3.8, 13.8, 21.2, 8.0, '#i'),
+            B(2.4, 13.0, 4.4, 4.6, 18.6, 7.2, '#m'), B(11.4, 13.0, 4.4, 13.6, 18.6, 7.2, '#m'),
+            B(2.4, 12.6, 7.2, 4.6, 14.8, 15.6, '#m'), B(11.4, 12.6, 7.2, 13.6, 14.8, 15.6, '#m'),
+            B(2.5, 12.4, 15.6, 4.5, 13.6, 18.4, '#s'), B(11.5, 12.4, 15.6, 13.5, 13.6, 18.4, '#s')]
+    els += _helm(8.0, 20.8, 5.8)
+    els += [B(6.6, 20.6, 7.8, 9.4, 22.0, 8.6, '#r'),                                    # the frost in his beard
+            B(2.2, 21.2, 4.0, 5.0, 22.0, 7.8, '#r'), B(11.0, 21.2, 4.0, 13.8, 22.0, 7.8, '#r'),
+            B(4.8, 10.0, 7.8, 11.2, 10.8, 13.0, '#r')]
+    els += icicle(3.5, 11.0, 12.6, 3.0, 1.0) + icicle(12.5, 13.0, 12.6, 2.4, 0.9)
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_tabard')
+
+
+def dgn2_frozen_horn(G):
+    """The signaller, the horn at his lips: he was still sounding the alarm. Foot at y = -16."""
+    els = oct(B(2.6, -16.0, 2.6, 13.4, -13.4, 13.4, '#c')) + _body()
+    els += [B(2.4, -2.6, 6.8, 4.6, 7.4, 9.4, '#m'),                                    # the left arm, hanging
+            B(11.4, 3.6, 6.8, 13.6, 7.4, 9.4, '#m'),                                   # the right, raised to the horn
+            B(9.6, 6.4, 9.0, 13.4, 8.8, 12.6, '#m'), B(9.4, 7.0, 12.0, 11.6, 9.4, 14.0, '#l')]
+    els += [B(7.2, 9.4, 10.4, 8.8, 11.0, 13.4, '#i'), B(6.8, 9.6, 13.4, 9.2, 12.0, 16.6, '#i'),
+            B(6.2, 10.2, 16.6, 9.8, 13.8, 19.6, '#i'), B(5.8, 10.0, 19.6, 10.2, 14.4, 20.4, '#r')]
+    els += icicle(8.0, 18.0, 10.2, 3.4, 1.0) + icicle(3.4, 8.0, -2.6, 3.6, 1.2) + icicle(12.4, 11.0, 6.4, 2.6, 0.9)
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_mail')
+
+
+# ------------------------------------------------------------------------------------------- the inner keep
+def _gear_tex(G):
+    return {'w': G.NS + 'dgn2_frostwood', 'i': G.NS + 'dgn2_paleiron', 'r': G.NS + 'dgn2_rime', 'c': ICE,
+            'b': BLUEICE, 's': STONE, 'x': STEEL, 'd': G.NS + 'dgn2_dark'}
+
+
+def dgn2_grindstone(G):
+    """The armourer's wheel in its trestle: the stone, the crank, the trough under it frozen solid."""
+    els = []
+    for x in (1.6, 12.8):
+        els += [B(x, 0.0, 2.6, x + 1.6, 10.0, 4.2, '#w', r=R(22.5, 'x', x + 0.8, 0.0, 3.4)),
+                B(x, 0.0, 11.8, x + 1.6, 10.0, 13.4, '#w', r=R(-22.5, 'x', x + 0.8, 0.0, 12.6)),
+                B(x - 0.2, 8.6, 5.4, x + 1.8, 10.2, 10.6, '#w')]
+    els += [B(0.6, 9.6, 7.4, 16.6, 10.6, 8.6, '#i')]
+    els += oct(B(6.2, 4.2, 2.2, 9.8, 16.0, 13.8, '#s'), 'x')
+    els += [B(16.6, 9.4, 7.2, 17.6, 13.4, 8.8, '#i'), B(17.6, 12.2, 7.4, 20.6, 13.2, 8.6, '#w')]
+    els += [B(3.8, 0.0, 4.0, 12.2, 3.2, 12.0, '#w'), B(4.8, 3.2, 5.0, 11.2, 4.0, 11.0, '#c'),
+            B(6.4, 16.0, 5.4, 9.6, 16.8, 10.6, '#r')]
+    els += icicle(8.0, 3.2, 4.4, 2.6, 1.0) + icicle(1.0, 8.0, 9.6, 4.0, 1.0) + icicle(19.0, 8.0, 12.2, 3.6, 1.0)
+    return G.model(_gear_tex(G), els, particle=STONE)
+
+
+def dgn2_armour_stand(G):
+    """A stand in the armoury: a hauberk on its cross, the tabard over it, a kettle helm on the post, all white."""
+    els = [B(7.2, 0.0, 7.2, 8.8, 21.0, 8.8, '#w'), B(2.0, 0.0, 7.2, 14.0, 1.4, 8.8, '#w'),
+           B(7.2, 0.0, 2.0, 8.8, 1.4, 14.0, '#w'), B(1.4, 16.0, 7.2, 14.6, 17.6, 8.8, '#w')]
+    els += [B(4.4, 6.0, 5.8, 11.6, 18.4, 10.2, '#m'), B(4.6, 8.0, 10.2, 11.4, 18.0, 10.6, '#t'),
+            B(1.4, 11.6, 6.4, 4.4, 18.0, 9.6, '#m'), B(11.6, 11.6, 6.4, 14.6, 18.0, 9.6, '#m'),
+            B(4.3, 10.4, 5.7, 11.7, 11.6, 10.7, '#l')]
+    els += _helm(8.0, 19.4, 8.0)
+    els += [B(1.4, 18.0, 6.4, 4.4, 18.8, 9.6, '#r'), B(11.6, 18.0, 6.4, 14.6, 18.8, 9.6, '#r')]
+    els += icicle(2.6, 8.0, 11.6, 3.0, 1.0) + icicle(13.4, 8.0, 11.6, 2.2, 0.9) + icicle(6.0, 9.0, 6.0, 2.6, 0.9)
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_mail')
+
+
+def dgn2_cask(G):
+    """A cask of the cold store burst by its own ice: staves sprung, the ice standing out of the split."""
+    els = oct(B(2.2, 0.0, 2.2, 13.8, 18.0, 13.8, '#w'))
+    for y in (2.6, 8.2, 14.0):
+        els += oct(B(1.8, y, 1.8, 14.2, y + 1.4, 14.2, '#i'))
+    els += oct(B(3.0, 18.0, 3.0, 13.0, 19.2, 13.0, '#r'))
+    els += [B(11.0, 4.0, 5.0, 17.0, 14.0, 11.0, '#c'), B(13.0, 0.0, 4.0, 19.0, 5.0, 12.0, '#c'),
+            B(15.0, 6.0, 6.4, 18.6, 11.0, 9.6, '#b'),
+            B(12.6, 6.0, 2.4, 14.0, 17.0, 4.4, '#w', r=R(22.5, 'z', 13.0, 6.0, 3.4)),
+            B(12.6, 6.0, 11.6, 14.0, 17.0, 13.6, '#w', r=R(22.5, 'z', 13.0, 6.0, 12.6))]
+    els += icicle(16.0, 8.0, 4.0, 2.4, 1.0)
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_frostwood')
+
+
+def dgn2_hooks(G):
+    """The larder's rail (hangs from y = 16, three blocks along x): iron hooks, three sides of meat frozen to
+    stone, ice off every one."""
+    els = tiled([-14.0, 14.6, 7.4], [30.0, 16.0, 8.6], '#i')
+    for i, x in enumerate((-9.0, 5.0, 19.0)):
+        long = (15.0, 18.0, 13.0)[i]
+        els += [B(x + 1.6, 11.0, 7.6, x + 2.4, 14.6, 8.4, '#i'),
+                B(x, 11.0 - long, 5.8, x + 4.0, 11.0, 10.2, '#f'), B(x - 0.6, 9.0 - long * 0.5, 5.4, x + 4.6, 9.6, 10.6, '#f'),
+                B(x + 0.4, 11.0, 6.2, x + 3.6, 11.8, 9.8, '#r'), B(x - 0.6, 9.6, 5.4, x + 1.4, 10.2, 10.6, '#r')]
+        els += icicle(x + 2.0, 8.0, 11.0 - long, 3.6, 1.2)
+    return G.model(dict(_gear_tex(G), f=MEAT), els, particle=G.NS + 'dgn2_paleiron')
+
+
+def dgn2_well(G):
+    """The keep's well head, overflowed and frozen in the act: a dome of ice in the ring, a tongue of it over the
+    lip and across the floor (towards +z), the windlass frame white above."""
+    els = oct(B(1.0, 0.0, 1.0, 15.0, 8.0, 15.0, '#s')) + oct(B(3.0, 8.0, 3.0, 13.0, 10.6, 13.0, '#c'))
+    els += [B(5.0, 10.6, 5.0, 11.0, 12.2, 11.0, '#b'), B(4.6, 0.0, 14.0, 11.4, 8.6, 18.0, '#c'),
+            B(3.6, 0.0, 18.0, 12.4, 4.0, 22.0, '#c'), B(2.0, 0.0, 22.0, 14.0, 1.6, 27.0, '#c'),
+            B(5.6, 4.0, 18.0, 10.4, 6.0, 20.6, '#b')]
+    els += [B(0.2, 8.0, 7.0, 1.8, 26.0, 9.0, '#w'), B(14.2, 8.0, 7.0, 15.8, 26.0, 9.0, '#w'),
+            B(-0.6, 24.6, 6.6, 16.6, 26.2, 9.4, '#w'), B(1.8, 20.0, 7.4, 14.2, 21.6, 8.6, '#w'),
+            B(7.6, 10.6, 7.6, 8.4, 20.0, 8.4, '#i'), B(-0.6, 26.2, 6.6, 16.6, 27.0, 9.4, '#r')]
+    els += icicle(3.0, 8.0, 24.6, 4.6, 1.2) + icicle(12.0, 8.0, 24.6, 3.0, 1.0) + icicle(8.0, 8.0, 20.0, 2.6, 0.9)
+    return G.model(_gear_tex(G), els, particle=STONE)
+
+
+def dgn2_pell(G):
+    """A pell of the drill yard: a post hacked by a thousand practice cuts, straw bound round its middle, a cross
+    arm for the shield hand."""
+    els = oct(B(5.6, 0.0, 5.6, 10.4, 27.0, 10.4, '#w')) + oct(B(4.4, 9.0, 4.4, 11.6, 15.0, 11.6, '#h'))
+    els += [B(-1.0, 19.0, 7.2, 17.0, 20.8, 8.8, '#w'), B(4.8, 8.6, 4.8, 11.2, 9.4, 11.2, '#i'),
+            B(4.8, 14.6, 4.8, 11.2, 15.4, 11.2, '#i')]
+    for (y, z) in ((22.0, 10.0), (17.0, 10.2), (24.4, 10.1)):
+        els.append(B(6.4, y, z, 9.6, y + 0.8, z + 0.5, '#d'))
+    els += oct(B(4.0, 0.0, 4.0, 12.0, 1.6, 12.0, '#c')) + oct(B(6.0, 27.0, 6.0, 10.0, 28.0, 10.0, '#r'))
+    els += [B(-1.0, 20.8, 7.4, 17.0, 21.4, 8.6, '#r')]
+    els += icicle(0.0, 8.0, 19.0, 3.4, 1.0) + icicle(16.0, 8.0, 19.0, 2.4, 0.9)
+    return G.model(dict(_gear_tex(G), h=HAY), els, particle=G.NS + 'dgn2_frostwood')
+
+
+def dgn2_target(G):
+    """An archery butt on its tripod (the face towards +z): straw, the rings, three arrows still in it."""
+    els = oct(B(1.0, 8.0, 6.0, 15.0, 22.0, 10.0, '#h'), 'z')
+    els += [face_box([2.4, 9.4, 10.0], [13.6, 20.6, 10.4], '#h', {'south': ('#g', [0, 0, 16, 16])})]
+    els += [B(2.4, 0.0, 9.0, 4.0, 12.0, 10.6, '#w', r=R(-22.5, 'z', 3.2, 12.0, 9.8)),
+            B(12.0, 0.0, 9.0, 13.6, 12.0, 10.6, '#w', r=R(22.5, 'z', 12.8, 12.0, 9.8)),
+            B(7.2, 0.0, 2.0, 8.8, 14.0, 3.6, '#w', r=R(22.5, 'x', 8.0, 14.0, 6.0))]
+    for (x, y) in ((7.0, 15.6), (10.4, 13.0), (5.0, 17.6)):
+        els += [B(x, y, 10.4, x + 0.6, y + 0.6, 17.0, '#w'), B(x - 0.5, y - 0.5, 16.0, x + 1.1, y + 1.1, 17.6, '#r')]
+    els += [B(1.6, 21.0, 6.4, 14.4, 22.6, 9.6, '#r')] + icicle(3.0, 8.0, 9.0, 3.0, 1.0)
+    return G.model(dict(_gear_tex(G), h=HAY, g=TARGET), els, particle=HAY)
+
+
+def dgn2_cauldron(G):
+    """A great pot of the kitchens on its three legs: it was boiling when the pipe burst; what boiled over froze
+    down its side and the ladle stands in it."""
+    els = oct(B(2.0, 3.0, 2.0, 14.0, 13.0, 14.0, '#i')) + oct(B(1.4, 12.0, 1.4, 14.6, 13.6, 14.6, '#i'))
+    els += [B(3.0, 0.0, 3.0, 4.6, 3.0, 4.6, '#i'), B(11.4, 0.0, 3.0, 13.0, 3.0, 4.6, '#i'),
+            B(7.2, 0.0, 11.6, 8.8, 3.0, 13.2, '#i')]
+    els += oct(B(3.4, 13.0, 3.4, 12.6, 14.2, 12.6, '#c')) + [B(5.0, 14.2, 5.0, 11.0, 15.6, 11.0, '#c'),
+                                                             B(12.6, 1.0, 5.6, 16.0, 13.4, 10.4, '#c'),
+                                                             B(13.0, 0.0, 4.6, 18.4, 2.0, 11.4, '#c'),
+                                                             B(13.4, 5.0, 6.6, 16.6, 10.0, 9.4, '#b')]
+    els += [B(7.4, 14.0, 7.4, 8.6, 24.0, 8.6, '#i', r=R(22.5, 'z', 8.0, 14.0, 8.0))]
+    els += icicle(2.0, 8.0, 12.0, 3.0, 1.0)
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_paleiron')
+
+
+def dgn2_pots(G):
+    """The kitchen's rail on the wall (z = 0), two blocks wide: pans, a skimmer and ladles on their hooks, ice
+    run down from every one."""
+    els = tiled([-7.0, 13.0, 0.2], [23.0, 14.4, 1.4], '#w')
+    for (x, r_, drop) in ((-4.0, 3.2, 3.0), (3.0, 2.4, 2.2), (9.0, 3.6, 3.6), (17.0, 2.8, 2.6)):
+        els += [B(x - 0.4, 9.0, 0.6, x + 0.4, 13.0, 1.2, '#i')]
+        els += oct(B(x - r_, 9.0 - 2 * r_, 0.4, x + r_, 9.0, 1.6, '#i'), 'z')
+        els += icicle(x, 1.0, 9.0 - 2 * r_, drop, 1.0)
+    els += [B(-7.0, 14.4, 0.2, 23.0, 15.2, 1.8, '#r')]
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_paleiron')
+
+
+def dgn2_map_table(G):
+    """The Marshal's map table, two blocks long: the chart of the island's underside and its chains, markers
+    of pale iron on it, a dagger through the place where the first chain went, frost creeping in from one end."""
+    els = tiled([-8.0, 10.0, 1.6], [24.0, 11.6, 14.4], '#w')
+    for x in (-5.0, 19.0):
+        els += [B(x, 0.0, 3.0, x + 2.0, 10.0, 5.0, '#w'), B(x, 0.0, 11.0, x + 2.0, 10.0, 13.0, '#w'),
+                B(x + 0.2, 4.0, 5.0, x + 1.8, 5.4, 11.0, '#w')]
+    els += [face_box([-6.0, 11.6, 2.6], [10.0, 11.8, 13.4], '#w', {'up': ('#a', [0, 0, 16, 16])}),
+            face_box([10.0, 11.6, 2.6], [22.0, 11.8, 13.4], '#w', {'up': ('#a', [4, 0, 16, 16])})]
+    for (x, z) in ((-2.0, 5.0), (3.0, 9.0), (8.0, 6.0), (13.0, 10.0), (6.0, 11.0)):
+        els += [B(x, 11.8, z, x + 1.4, 13.4, z + 1.4, '#i')]
+    els += [B(15.6, 11.8, 5.4, 16.2, 15.6, 6.0, '#x'), B(14.8, 15.6, 5.2, 17.0, 16.2, 6.2, '#i'),
+            B(15.4, 16.2, 5.3, 16.4, 18.4, 6.1, '#l')]
+    els += tiled([-8.0, 11.6, 1.6], [-4.0, 12.4, 14.4], '#r') + [B(-4.0, 11.8, 9.0, 0.0, 12.2, 14.0, '#r')]
+    for (x, drop) in ((-7.0, 5.0), (-3.6, 3.0), (2.0, 2.4), (21.0, 4.0)):
+        els += icicle(x, 14.0, 10.0, drop, 1.2)
+    return G.model(dict(_watch_tex(G), a=G.NS + 'dgn2_chart'), els, particle=G.NS + 'dgn2_frostwood')
+
+
+def dgn2_standard(G):
+    """The keep's colours on their pole: the white anchor on the watch's blue, frozen in its last fold, ice off
+    the hem. Two blocks tall in the model; stood with a scale it is the tallest thing in a hall."""
+    els = oct(B(4.4, 0.0, 4.4, 11.6, 2.0, 11.6, '#i')) + tiled([7.3, 2.0, 7.3], [8.7, 31.0, 8.7], '#w')
+    els += [B(-1.0, 29.0, 7.4, 17.0, 30.4, 8.6, '#w'), B(7.0, 31.0, 7.0, 9.0, 32.0, 9.0, '#i')]
+    els += [face_box([0.0, 13.0, 7.7], [16.0, 29.0, 8.3], '#t', {'south': ('#e', [0, 0, 16, 16]),
+                                                                  'north': ('#e', [16, 0, 0, 16])}),
+            B(0.0, 10.0, 7.7, 5.0, 13.0, 8.3, '#t'), B(11.0, 10.6, 7.7, 16.0, 13.0, 8.3, '#t')]
+    els += [B(-1.0, 30.4, 7.2, 17.0, 31.0, 8.8, '#r')]
+    for (x, top, drop) in ((2.0, 10.0, 3.4), (13.6, 10.6, 2.6), (8.0, 13.0, 4.0), (-0.4, 29.0, 3.0), (16.4, 29.0, 2.4)):
+        els += icicle(x, 8.0, top, drop, 1.0)
+    return G.model(_watch_tex(G), els, particle=G.NS + 'dgn2_tabard')
+
+
+def dgn2_pay_chest(G):
+    """A pay chest of the garrison, iron-bound, the lid thrown back: the coin in it under a skin of frost.
+    Nobody was left to pay."""
+    els = [B(1.0, 0.0, 3.0, 15.0, 8.0, 13.0, '#w'), B(0.6, 0.0, 2.6, 2.6, 8.4, 13.4, '#i'),
+           B(13.4, 0.0, 2.6, 15.4, 8.4, 13.4, '#i'), B(7.0, 0.0, 2.6, 9.0, 8.4, 13.4, '#i'),
+           B(2.4, 7.0, 4.2, 13.6, 8.8, 11.8, '#g'), B(2.4, 8.8, 4.2, 8.4, 9.4, 9.0, '#r'),
+           B(9.6, 8.8, 6.0, 12.6, 9.8, 9.6, '#g')]
+    els += D().tilt([B(1.0, 8.0, 3.0, 15.0, 11.0, 13.0, '#w'), B(0.6, 7.8, 2.6, 2.6, 11.4, 13.4, '#i'),
+                     B(13.4, 7.8, 2.6, 15.4, 11.4, 13.4, '#i'), B(2.0, 11.0, 4.0, 14.0, 11.8, 12.0, '#r')],
+                    R(-45, 'x', 8.0, 8.0, 3.0))
+    els += [B(3.0, 0.0, 13.0, 6.0, 0.8, 15.6, '#g'), B(10.0, 0.0, 13.4, 12.0, 0.6, 15.0, '#g')]
+    els += icicle(1.4, 13.2, 8.0, 3.0, 0.9)
+    return G.model(dict(_gear_tex(G), g=GOLD), els, particle=G.NS + 'dgn2_frostwood')
+
+
+# ------------------------------------------------------------------------------------------- the anchor works
+def dgn2_capstan_bar(G):
+    """One bar of the great capstan, three blocks long (along x, at the height of a man's chest), sheathed in
+    ice, its end shod in iron."""
+    els = tiled([-16.0, 18.0, 6.8], [32.0, 20.4, 9.2], '#w')
+    els += [B(28.0, 17.6, 6.4, 32.0, 20.8, 9.6, '#i'), B(-16.0, 17.6, 6.4, -13.0, 20.8, 9.6, '#i')]
+    els += tiled([-10.0, 20.4, 7.0], [26.0, 21.2, 9.0], '#r')
+    for (x, drop) in ((-11.0, 5.0), (-4.0, 8.0), (3.0, 4.0), (10.0, 9.6), (17.0, 5.6), (24.0, 7.0)):
+        els += icicle(x, 8.0, 18.0, drop, 1.4)
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_frostwood')
+
+
+def dgn2_sluice_wheel(G):
+    """A sluice's hand wheel on its screw post: six spokes of pale iron, frozen at the turn it was given last."""
+    els = oct(B(6.4, 0.0, 6.4, 9.6, 3.0, 9.6, '#i')) + [B(7.2, 3.0, 7.2, 8.8, 18.0, 8.8, '#x')]
+    els += [B(2.6, 25.4, 7.3, 13.4, 27.0, 8.7, '#i'), B(2.6, 13.0, 7.3, 13.4, 14.6, 8.7, '#i'),
+            B(1.0, 14.6, 7.3, 2.6, 25.4, 8.7, '#i'), B(13.4, 14.6, 7.3, 15.0, 25.4, 8.7, '#i'),
+            B(7.4, 14.6, 7.5, 8.6, 25.4, 8.5, '#i'), B(2.6, 19.4, 7.5, 13.4, 20.6, 8.5, '#i')]
+    els += D().tilt([B(7.5, 13.6, 7.6, 8.5, 26.4, 8.4, '#i')], R(45, 'z', 8.0, 20.0, 8.0))
+    els += D().tilt([B(7.5, 13.6, 7.6, 8.5, 26.4, 8.4, '#i')], R(-45, 'z', 8.0, 20.0, 8.0))
+    els += oct(B(6.6, 18.6, 7.0, 9.4, 21.4, 9.0, '#x'), 'z') + oct(B(4.6, 0.0, 4.6, 11.4, 1.4, 11.4, '#c'))
+    els += [B(2.6, 27.0, 7.4, 13.4, 27.6, 8.6, '#r')]
+    els += icicle(2.0, 8.0, 14.6, 4.0, 1.1) + icicle(13.6, 8.0, 14.6, 3.0, 1.0) + icicle(8.0, 8.0, 13.0, 3.6, 1.0)
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_paleiron')
+
+
+def dgn2_anchor_ring(G):
+    """The shackle a chain of the island is made fast with: a bow of pale iron as thick as a man's leg, its pin
+    through the eye, ice in the bend. Stood with a scale of two or three at the foot of a chain of blocks."""
+    els = [B(0.0, 0.0, 5.6, 3.6, 15.0, 10.4, '#i'), B(12.4, 0.0, 5.6, 16.0, 15.0, 10.4, '#i'),
+           B(1.8, 15.0, 5.6, 14.2, 18.6, 10.4, '#i'),
+           B(0.6, 13.6, 5.8, 4.6, 17.6, 10.2, '#i', r=R(45, 'z', 2.6, 15.6, 8.0)),
+           B(11.4, 13.6, 5.8, 15.4, 17.6, 10.2, '#i', r=R(45, 'z', 13.4, 15.6, 8.0))]
+    els += [B(-2.6, 2.0, 6.6, 18.6, 5.0, 9.4, '#x'), B(-4.0, 1.4, 6.0, -2.6, 5.6, 10.0, '#x'),
+            B(18.6, 2.6, 7.2, 20.0, 4.4, 8.8, '#x')]
+    els += [B(3.6, 5.0, 6.4, 12.4, 9.0, 9.6, '#c'), B(5.0, 9.0, 6.8, 11.0, 11.0, 9.2, '#b'),
+            B(1.8, 18.6, 5.8, 14.2, 19.4, 10.2, '#r')]
+    els += icicle(4.6, 8.0, 15.0, 3.6, 1.2) + icicle(11.0, 8.0, 15.0, 2.6, 1.0)
+    return G.model(_gear_tex(G), els, particle=G.NS + 'dgn2_paleiron')
