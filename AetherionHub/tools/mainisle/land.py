@@ -310,7 +310,8 @@ def shape():
         H = np.where(H >= ly + 1.2, np.where(d < lr + 12, (ly + 1.2) * (1 - ring) + H * ring, H),
                      (ly + 1.2) * (1 - up) + H * up)
         water[lake & land] = ly
-        bed = np.where(lake, ly - 1.5 - 3.5 * np.clip((lr - d) / (lr * 0.6), 0, 1), bed)
+        # a wading shelf round the rim (one deep, two or three wide), then the bowl
+        bed = np.where(lake, ly - 1.0 - 4.0 * np.clip((lr - d - 2.6) / (lr * 0.6), 0, 1), bed)
     g.rivers = {}
     river_d = np.full((SZ, SX), 1e9)
     for name, rv in P.RIVERS.items():
@@ -528,6 +529,23 @@ def finish(g):
         g.held[size] = np.argwhere(up)
         H = np.where(up, lv - drop, H)
         g.Hf = np.where(up, np.maximum(g.Hf, lv - drop), g.Hf)
+    # the shore: stretches of open bank lie level with the water (a shelf of gravel and mud to wade in from), the
+    # rest stands one above it as a low lip. Never beside a fall, never within two cells of anything built or paved.
+    was = np.where(wet, g.water, 9999)
+    calm = ndimage.minimum_filter(was, size=7, mode="nearest") == ndimage.maximum_filter(g.water, size=7, mode="nearest")
+    clear = ndimage.minimum_filter(((g.use == FREE) | wet).astype(np.uint8), size=5, mode="nearest") > 0
+    stretch = fbm01(XI, ZI, 13, 2, SEED + 90)
+    sea = ndimage.maximum_filter(g.bay.astype(np.uint8), size=5, mode="nearest") > 0
+    shelf = np.zeros(H.shape, dtype=bool)
+    for size, more in ((3, 0.0), (5, 0.13)):
+        lv = ndimage.maximum_filter(g.water, size=size, mode="nearest")
+        m = dry & (g.use == FREE) & clear & calm & (lv > -900) & (H == lv + 1) & (stretch > np.where(sea, 0.24, 0.43) + more)
+        if size == 5:
+            m &= ndimage.maximum_filter(shelf.astype(np.uint8), size=3, mode="nearest") > 0
+        H = np.where(m, lv, H)
+        g.Hf = np.where(m, np.minimum(g.Hf, lv + 0.3), g.Hf)
+        shelf |= m
+    g.shelf = shelf
     g.H = H
     g.half = road & (g.h2 % 2 == 1) & (g.use != BRIDGE)                 # a slab lies on the ground block
     return g

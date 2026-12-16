@@ -219,14 +219,21 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
     (`land.finish`: every dry cell beside water is raised to at least the water's level, so no source block ever
     has an open side); trees keep off the very rim (their roots hung down the cliff).
 
+- **The water's edge and the ground's faces** (2026-12-16): soil that would show its side is rock (`fill.ground`:
+  below the cap a column is soil only where no neighbour's ground or bed lies lower, so banks are rock down to the
+  bed); stretches of open bank lie level with the water as a shelf of gravel, mud and sand, the rest is a low lip,
+  part grass, part stone (`land.finish` sets `g.shelf`, `fill.cover` the tops); the lakes have a one-deep wading
+  rim; `flora.shore`: lily pads in drifts on the lakes, small dripleaf standing in the rim on clay, fern and long
+  grass on the bank; shore stones (`rocks`, class `shore`); the ground mixes come in patches, no salt and pepper.
+  No seagrass and no sugar cane (block rules).
+
 ## Next (in this order)
 
 1. Props (family from cmd 8600) and `dress.py`'s second half: lamp and note marks into props with light blocks.
    Note keys still without a prop are listed by `python3 check.py <out> --list` once that half exists.
-2. Detail pass. Seen in the last pictures and not good enough yet: raw earth faces where the ground steps (banks,
-   ledges, the Tarn's outflow): steep faces must be rock; the great mushrooms' caps are lumps; the board roofs'
-   random patches (shipwright's shed); the Tarn Bridge and the toll hut are plain; the capital's walls at street
-   level are flat; roads cut into slopes show raw cuts; plus the older list under "Things a successor must know".
+2. Detail pass. Seen in the last pictures and not good enough yet: the great mushrooms' caps are lumps; the board
+   roofs' random patches (shipwright's shed, the timber yard's sheds); the Tarn Bridge and the toll hut are plain;
+   the capital's walls at street level are flat; plus the older list under "Things a successor must know".
 3. `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `README.md`, `BUILDS.md`, `PROJECT_STATE.md`.
 
 ## Things a successor must know

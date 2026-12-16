@@ -587,6 +587,9 @@ def rocks(w, g, lib, log=print):
         "waste": np.where(g.border, 0.16 + 0.3 * smooth(n_mid, 0.5, 0.7), 0.0) * np.where(g.heath, 0.45, 1.0),
         "rim": np.where(g.main & (g.ed > 3) & (g.ed < 11), 0.22, 0.0),                   # along the edge
         "islet": np.where(g.islet > 0, 0.5, 0.0),
+        # stones at the water's edge of the lakes and rivers (not the bay's beach)
+        "shore": np.where(g.main & ~g.border & (g.water < -900) & (ndimage.distance_transform_edt(
+            (g.water < -900) | g.bay) < 3.2), 0.34, 0.0),
     }
     sizes = {
         "crag": (9, [("large_rock", 3), ("extra_large_rock", 1.4), ("medium_rock", 3), ("large_boulder", 2),
@@ -600,6 +603,8 @@ def rocks(w, g, lib, log=print):
         "rim": (12, [("medium_rock", 2), ("small_rock", 3), ("large_rock", 1), ("small_boulder", 2),
                      ("extra_small_rock", 2)], "grey"),
         "islet": (7, [("small_rock", 2), ("medium_rock", 1), ("extra_small_boulder", 2)], "grey"),
+        "shore": (7, [("tiny_boulder", 3), ("extra_small_boulder", 3), ("tiny_rock", 2), ("extra_small_rock", 2),
+                      ("small_boulder", 1.2)], "grey"),
     }
     placed = []
     grid = {}
@@ -628,7 +633,7 @@ def rocks(w, g, lib, log=print):
                 if rng.next() > d[i, j] or base_block[i, j]:
                     continue
                 klass = rng.weighted(recipe)
-                grassy = zone in ("slope", "erratic", "rim", "islet") or (zone == "crag" and g.Hf[i, j] < 132)
+                grassy = zone in ("slope", "erratic", "rim", "islet", "shore") or (zone == "crag" and g.Hf[i, j] < 132)
                 rk = lib.rock(klass, rng, grassy)
                 if rk is None:
                     continue
@@ -665,6 +670,82 @@ def rocks(w, g, lib, log=print):
         g.plant_blocked[max(zz - r - Z0, 0):zz + r + 1 - Z0, max(x - r - X0, 0):x + r + 1 - X0] = True
     log("rocks: %s" % ", ".join("%s %d" % kv for kv in count.items()))
     return placed
+
+
+# ------------------------------------------------------------------------------------------------- the water's edge
+def shore(w, g, log=print):
+    """The water's edge of the lakes and rivers: lily pads in drifts off the banks of the lakes, small dripleaf
+    standing in the shallows, fern and long grass on the bank. Nothing in the bay (salt), nothing behind the Long
+    Watch, nothing at a fall or under a bridge. (No seagrass, no reeds of sugar cane: see the block rules.)"""
+    prepare(w)
+    sl = g.wsl
+    b = w.blocks
+    H, water, use = g.H[sl], g.water[sl], g.use[sl]
+    xi, zi = XI[sl], ZI[sl]
+    zz, xx = np.indices(H.shape)
+    fresh_all = (g.water > -900) & ~g.bay
+    was = np.where(g.water > -900, g.water, 9999)
+    calm = (ndimage.minimum_filter(was, size=7, mode="nearest") == ndimage.maximum_filter(g.water, size=7,
+                                                                                         mode="nearest"))[sl]
+    off = ndimage.distance_transform_edt(g.water > -900)[sl]              # a water cell's distance to the bank
+    out = ndimage.distance_transform_edt(~fresh_all)[sl]                  # a dry cell's distance to fresh water
+    fresh = fresh_all[sl] & (use == WATER) & calm & ~g.border[sl]
+    lake = np.zeros(H.shape, dtype=bool)
+    high = np.zeros(H.shape, dtype=bool)
+    for (lx, lz, lr, ly) in (P.TARN, P.MERE, P.SPRING):
+        m = np.hypot(xi - lx, zi - lz) < lr + 3
+        lake |= m
+        if ly > 100:
+            high |= m
+    air = w.id("air")
+    top_y = np.clip(water + 1 - Y0, 0, w.sy - 2)
+    clear = (b[top_y, zz, xx] == air) & (b[top_y + 1, zz, xx] == air) & (b[np.clip(water - Y0, 0, w.sy - 1), zz, xx]
+                                                                         == w.id("water"))
+    n1 = fbm01(xi, zi, 9, 2, S + 120)
+    n2 = fbm01(xi, zi, 6, 2, S + 122)
+    r = noise.hash01(xi, 3, zi, S + 121)
+    r2 = noise.hash01(xi, 4, zi, S + 123)
+    count = {}
+
+    # lily pads: drifts a little off the bank, thinning outward; a few only on the Tarn
+    pads = fresh & lake & clear & (off >= 1.5) & (off <= 6) & (n1 > 0.55) & (r < np.where(high, 0.16, 0.5) - 0.05 * off)
+    b[top_y[pads], zz[pads], xx[pads]] = w.id("lily_pad")
+    count["lily pads"] = int(pads.sum())
+
+    # small dripleaf: clumps standing in the one-deep rim, on clay
+    rim = fresh & clear & ~high & ~pads & (water - H == 1) & (off < 1.6) & (n2 > 0.6) & (r2 < 0.55) & (water < 100)
+    clay = w.id("clay")
+    faces = ("north", "east", "south", "west")
+    for z_, x_ in zip(*np.nonzero(rim)):
+        f = faces[int(r[z_, x_] * 4) % 4]
+        y = int(water[z_, x_])
+        b[H[z_, x_] - Y0, z_, x_] = clay
+        b[y - Y0, z_, x_] = w.id("small_dripleaf[facing=%s,half=lower,waterlogged=true]" % f)
+        b[y + 1 - Y0, z_, x_] = w.id("small_dripleaf[facing=%s,half=upper,waterlogged=false]" % f)
+    count["dripleaf"] = int(rim.sum())
+
+    # the bank: fern and long grass in tufts where the ground can carry them
+    soil_ids = [w.id(n) for n in ("grass_block", "coarse_dirt", "mud", "moss_block", "podzol", "rooted_dirt", "dirt")]
+    plant_ids = [w.id(n) for n in ("large_fern[half=lower]", "large_fern[half=upper]", "tall_grass[half=lower]",
+                                   "tall_grass[half=upper]", "fern", "short_grass")]
+    soil = np.zeros(len(w.palette), dtype=bool)
+    soil[soil_ids] = True
+    gy = np.clip(H - Y0, 0, w.sy - 3)
+    bank = (g.land[sl] & (water < -900) & np.isin(use, (FREE, BANK)) & ~g.border[sl] & ~g.snow[sl] & (out < 2.9)
+            & soil[b[gy, zz, xx]] & (b[gy + 1, zz, xx] == air) & (b[gy + 2, zz, xx] == air))
+    tuft = bank & (n2 > 0.44) & (r < 0.62)
+    kind = r2
+    two = tuft & (kind < 0.42)
+    fern = tuft & (kind < 0.2)
+    lo = np.where(fern, w.id("large_fern[half=lower]"), w.id("tall_grass[half=lower]"))
+    hi = np.where(fern, w.id("large_fern[half=upper]"), w.id("tall_grass[half=upper]"))
+    b[gy[two] + 1, zz[two], xx[two]] = lo[two]
+    b[gy[two] + 2, zz[two], xx[two]] = hi[two]
+    one = tuft & ~two
+    ids = np.where(kind < 0.7, w.id("fern"), w.id("short_grass"))
+    b[gy[one] + 1, zz[one], xx[one]] = ids[one]
+    count["tufts on the bank"] = int(tuft.sum())
+    log("shore: %s" % ", ".join("%d %s" % (v, k) for k, v in count.items()))
 
 
 # ------------------------------------------------------------------------------------------------- ground cover
@@ -749,7 +830,8 @@ def floor(w, g):
     grass = w.id("grass_block")
     is_grass = b[H - Y0, zz, xx] == grass
     n_a = fbm01(xi, zi, 7, 3, S + 90)
-    r = noise.hash01(xi, 9, zi, S + 91)
+    # patches, not salt and pepper: a small noise with a little dither decides
+    r = np.clip((noise.value(xi, zi, 2.9, S + 91) - 0.16) / 0.68 * 0.84 + noise.hash01(xi, 9, zi, S + 91) * 0.16, 0, 0.999)
     dark = np.clip(z["whisper"], 0, 1)[sl]
     wood = np.clip(z["east"] + z["skirt"] + z["jungle"], 0, 1)[sl]
 

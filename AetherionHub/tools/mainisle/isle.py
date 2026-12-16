@@ -38,6 +38,7 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         flora.rocks(w, g, lib, log)
         flora.trees(w, g, lib, log)
         flora.browse(w, g, log)
+        flora.shore(w, g, log)
         flora.cover(w, g, log)
         log("landscape %.1fs" % (time.time() - t))
     if not ground_only:

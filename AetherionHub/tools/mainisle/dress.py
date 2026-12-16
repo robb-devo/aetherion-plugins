@@ -122,12 +122,13 @@ def hold_water(w, log=print):
 def settle_loose(w, log=print):
     """Sand and gravel lie on something: a cell of them over air or water becomes its firm cousin."""
     firm = {"sand": "sandstone", "red_sand": "red_sandstone", "gravel": "cobblestone"}
+    names = [s.replace("minecraft:", "").split("[")[0] for s in w.palette]
+    cousin = {i: w.id(firm.get(n, n.replace("_powder", ""))) for i, n in enumerate(names)
+              if n in firm or n.endswith("_concrete_powder")}                     # (may add to the palette)
     lut = np.zeros(len(w.palette), np.int32)
     opn = np.zeros(len(w.palette), bool)
-    for i, s in enumerate(w.palette):
-        n = s.replace("minecraft:", "").split("[")[0]
-        if n in firm or n.endswith("_concrete_powder"):
-            lut[i] = w.id(firm.get(n, n.replace("_powder", ""))) + 1
+    for i, n in enumerate(names):
+        lut[i] = cousin.get(i, -1) + 1
         opn[i] = n in FREE or n == "water"
     b = w.blocks
     n = 0

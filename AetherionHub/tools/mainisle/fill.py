@@ -10,6 +10,7 @@ Rules of the main world that shape the palette (docs/mainisland/DESIGN.md, "What
   no ice or snow layers that a lamp could melt.
 """
 import numpy as np
+from scipy import ndimage
 
 import noise
 import plan as P
@@ -101,12 +102,12 @@ def cover(w, g):
     rocky |= steep | (alpine > 0.25 + n_mid * 0.75)
     # scree: coarse dirt and gravel where grass gives way to rock
     fringe = ~rocky & ((slope > 0.8) | (alpine > 0.05 + n_mid * 0.5))
-    top[fringe & (r1 < 0.35)] = w.id("coarse_dirt")
-    top[fringe & (r1 > 0.86)] = w.id("gravel")
+    top[fringe & (p1 < 0.36)] = w.id("coarse_dirt")
+    top[fringe & (p1 > 0.86)] = w.id("gravel")
     depth[drop >= 4] = 1
     # trodden and mossy patches in the lowland, so no meadow is one flat green
     low = ~rocky & ~fringe
-    top[low & (n_big > 0.66) & (n_fine > 0.6) & (r1 < 0.5)] = w.id("coarse_dirt")
+    top[low & (n_big > 0.66) & (n_fine > 0.6) & (p1 < 0.7)] = w.id("coarse_dirt")
     top[low & (n_big < 0.3) & (n_fine > 0.58)] = w.id("moss_block")
 
     # snow on Skyreach: the cap above 176, tongues down the gullies
@@ -143,6 +144,17 @@ def cover(w, g):
     bk = bank & (n_fine > 0.42)
     top[bk] = pick(w, [("gravel", 3), ("coarse_dirt", 3.4), ("sand", 0.5), ("mud", 1.4)], p2)[bk]
     g.use[bank & (g.use == FREE)] = BANK
+    # the water's edge itself: the shelves are gravel, mud and sand, the lips part grass and part stone
+    open_ground = np.isin(g.use, (FREE, BANK)) & g.land & (g.water < -900) & ~beach
+    shelf = g.shelf & open_ground
+    top[shelf] = pick(w, [("grass_block", 2.0), ("coarse_dirt", 2.0), ("gravel", 3.2), ("sand", 1.0), ("mud", 1.5),
+                          ("clay", 0.5)], p2)[shelf]
+    sub[shelf] = w.id("gravel")
+    lv3 = ndimage.maximum_filter(g.water, size=3, mode="nearest")
+    lip = open_ground & ~g.shelf & (lv3 > -900) & (g.H == lv3 + 1) & ~rocky
+    top[lip] = pick(w, [("grass_block", 4.6), ("coarse_dirt", 1.2), ("gravel", 0.8), ("andesite", 1.3),
+                        ("mossy_cobblestone", 1.4), ("cobblestone", 0.8)], p1)[lip]
+    g.lip = lip
 
     # under water
     wet = g.water > -900
@@ -212,6 +224,12 @@ def ground(g, window=None):
     bounds = np.array([z[0] for z in ROCK])            # descending
     y_lo = max(int(U[land].min()), Y0) if land.any() else Y0
     y_hi = int(max(H[land].max(), water.max())) if land.any() else Y0
+    # No raw earth walls: soil that would show its side (a neighbour's ground, or its bed, lies lower) is rock.
+    # A bank, a ledge, a road's cutting then reads as stone with a cap of grass, as a builder would face it.
+    # Under water too: a bank is rock down to the bed, the water is clear enough to see it.
+    lvl = np.where(g.land, g.H, -999).astype(np.int32)
+    pad = np.pad(lvl, 1, mode="edge")
+    low4 = np.minimum(np.minimum(pad[:-2, 1:-1], pad[2:, 1:-1]), np.minimum(pad[1:-1, :-2], pad[1:-1, 2:]))[sl]
     for y in range(y_lo, min(y_hi, Y0 + SY - 1) + 1):
         layer = b[y - Y0]
         solid = land & (y <= H) & (y >= U)
@@ -230,7 +248,7 @@ def ground(g, window=None):
                 alt = pick(w, ROCK[k][1], r_cell)
                 rock[m] = np.where(blot > 0.68, alt, main)[m]
             d = H - y
-            ids = np.where((d >= 1) & (d <= depth) & ~rocky, sub, rock)
+            ids = np.where((d >= 1) & (d <= depth) & ~rocky & (y <= low4), sub, rock)
             ids = np.where((d == 0) & ~rocky, top, ids)
             ids = np.where((d <= 1) & snow, snow_id, ids)
             layer[solid] = ids[solid]
