@@ -16,6 +16,7 @@ AetherionHub/tools/mainisle/out/config/ (checked in: drafts for the rewiring rou
   quests-npcs.patch.yml            AetherionQuests npcs.yml: x, y, z, yaw of every NPC that stands on the island
   quests-cast.json                 the same spots as a table with facing and group (IsleCast.SEATS), the side
                                    quests' spots (IsleErrands), the lamplighter's lamps
+  quests-rounds.json               IsleRounds.ROUTES: a short walk for every NPC that had one, on the real floor
   items-places.yml                 AetherionItems places.yml: the names on the place plate (drawn places)
   items-pet-habitats.yml           AetherionItems pet-habitats.yml (strict areas + painted zones), the whole file
   items-areas.yml                  AetherionItems areas.yml (Colosseum, Borderlands), the whole file
@@ -607,6 +608,132 @@ def quests(I, rows):
             "note": "isle_cast_ids_without_a_stage are seats of IsleCast.SEATS that have no place on the new island "
                     "(they are not in the live game's roster any more): drop them from SEATS."}
     return road, npc_text, cast
+
+
+# ------------------------------------------------------------------------------------------------ walking rounds
+NO_FLOOR = ("_fence", "_fence_gate", "_wall", "_pane", "_bars", "_trapdoor", "_door", "_leaves", "_sign", "chain",
+            "bell", "barrier", "water", "lantern", "farmland", "slime_block", "_carpet", "campfire")
+ROUND_LEG = (4.0, 9.0)            # how far a round's next point lies
+ROUND_OFF_NPC = 5.0               # a walker keeps this far from every other NPC's spot
+ROUND_OFF_PROP = 0.9
+
+
+def round_ids():
+    """The ids IsleRounds.ROUTES gives a round today, in its order."""
+    path = os.path.join(REPO, "AetherionQuests", "src", "main", "java", "de", "aetherion", "quests", "isle", "IsleRounds.java")
+    return re.findall(r'Map\.entry\("([a-z_]+)"', open(path, encoding="utf-8").read())
+
+
+def rounds(I, rows, out_dir):
+    """A short walk for every NPC that had one on the old island: its stage, then two or three points on the same
+    floor. IsleRounds' own rule, measured here: every leg standable the whole way and level, no water, a body's
+    width clear of blocks and props, away from the other NPCs. Walked out and back."""
+    d = I.d
+    props = [(q["x"], q["y"] + q.get("lift", 0.0), q["z"]) for q in
+             json.load(open(os.path.join(out_dir, "decor.json"), encoding="utf-8"))["props"]]
+    pa = np.array(props, float) if props else np.zeros((0, 3))
+    spots = {n: (v["x"] + 0.5, float(v["y"]), v["z"] + 0.5) for n, v in I.stages.items()}
+
+    def cell_ok(bx, fy, bz):
+        if not d.inside(bx, fy, bz):
+            return False
+        floor = d.name(bx, fy - 1, bz)
+        if d.free(bx, fy - 1, bz) or floor.endswith(NO_FLOOR) or floor in NO_FLOOR:
+            return False
+        feet = d.name(bx, fy, bz)                                       # flowers and grass are walked through
+        if not d.free(bx, fy, bz) or feet in ("water", "barrier") or feet.startswith(("tall_", "large_")):
+            return False
+        return d.name(bx, fy + 1, bz) in ("air", "light")
+
+    def point_ok(x, fy, z, me):
+        for dx, dz in ((0, 0), (0.3, 0.3), (-0.3, 0.3), (0.3, -0.3), (-0.3, -0.3)):
+            if not cell_ok(int(math.floor(x + dx)), fy, int(math.floor(z + dz))):
+                return False
+        if len(pa):
+            near = (np.hypot(pa[:, 0] - x, pa[:, 2] - z) < ROUND_OFF_PROP) & (pa[:, 1] > fy - 1.0) & (pa[:, 1] < fy + 2.2)
+            if near.any():
+                return False
+        return all(n == me or math.hypot(sx - x, sz - z) >= ROUND_OFF_NPC or abs(sy - fy) > 4
+                   for n, (sx, sy, sz) in spots.items())
+
+    def leg(a, b, fy, me, climb):
+        """The feet's height at b after walking there from a (at fy), or None: level, or on open ground one block
+        up or down in a step where `climb` allows it."""
+        n = int(math.hypot(b[0] - a[0], b[1] - a[1]) / 0.25) + 1
+        for k in range(1, n + 1):
+            x, z = a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n
+            for y in ((fy, fy + 1, fy - 1) if climb else (fy,)):
+                if point_ok(x, y, z, me):
+                    fy = y
+                    break
+            else:
+                return None
+        return fy
+
+    def walk(name, climb):
+        st = I.stages[name]
+        home = (st["x"] + 0.5, st["z"] + 0.5)
+        fx, fz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[st.get("facing") or "south"]
+        pts, ys = [home], [int(st["y"])]
+        for _ in range(3):
+            a = pts[-1]
+            best = None
+            for dx in range(-9, 10):
+                for dz in range(-9, 10):
+                    b = (math.floor(a[0]) + dx + 0.5, math.floor(a[1]) + dz + 0.5)
+                    way = math.hypot(b[0] - a[0], b[1] - a[1])
+                    if not ROUND_LEG[0] <= way <= ROUND_LEG[1]:
+                        continue
+                    if any(math.hypot(b[0] - q[0], b[1] - q[1]) < 3.5 for q in pts):
+                        continue
+                    if math.hypot(b[0] - home[0], b[1] - home[1]) > 12.0:
+                        continue
+                    ux, uz = (b[0] - a[0]) / way, (b[1] - a[1]) / way
+                    # the first leg runs along the front (the talker stands before the NPC, not beside it); a later
+                    # leg turns off the one before it
+                    if len(pts) == 1:
+                        turn = 1.0 - abs(ux * fx + uz * fz)
+                    else:
+                        px, pz = pts[-1][0] - pts[-2][0], pts[-1][1] - pts[-2][1]
+                        pl = math.hypot(px, pz)
+                        turn = 1.0 - abs(ux * px + uz * pz) / pl
+                    if turn < 0.35:
+                        continue
+                    k = (round(-turn - 0.04 * abs(way - 6.0), 3), b[1], b[0])
+                    if best is not None and k >= best[0]:
+                        continue
+                    y = leg(a, b, ys[-1], name, climb)
+                    if y is not None and abs(y - ys[0]) <= 2:
+                        best = (k, b, y)
+            if best is None:
+                break
+            pts.append(best[1])
+            ys.append(best[2])
+        return pts, ys
+
+    out, none, climbs = {}, [], []
+    for name in round_ids():
+        if name not in I.stages:
+            continue
+        pts, ys = walk(name, False)
+        if len(pts) < 2:                                                # a slope: steps of one block are a walk too
+            pts, ys = walk(name, True)
+            if len(pts) >= 2:
+                climbs.append(name)
+        if len(pts) < 2:
+            none.append(name)
+            continue
+        out[name] = [[x, float(y), z] for (x, z), y in zip(pts, ys)]
+        rows.append(("round", name, " -> ".join("%.1f %d %.1f" % (q[0], y, q[1]) for q, y in zip(pts, ys)),
+                     "%d legs" % (len(pts) - 1), "over steps" if name in climbs else "level"))
+    return {"routes": out, "over_steps": climbs, "no_walk_found": none,
+            "note": "IsleRounds.ROUTES for the new island: the first point is the NPC's stage (a round is only walked "
+                    "while the NPC stands within 3 blocks of it). Every leg is standable the whole way with a body's "
+                    "width free, %.1f clear of every prop and %.0f of every other NPC's spot; level, except the ids "
+                    "in over_steps, who stand on a slope and take single steps of one block. Ids of the old table "
+                    "that are not in here have no stage any more (stall_crumb, stall_tack, stall_brine, bait_theory, "
+                    "gate_warden) or are listed under no_walk_found. Computed on the blocks, never seen walked."
+                    % (ROUND_OFF_PROP, ROUND_OFF_NPC)}
 
 
 # ================================================================================================ Items
@@ -1213,6 +1340,7 @@ def build(out_dir, cfg=OUT):
     write(os.path.join(cfg, "quests-road-spots.yml"), road)
     write(os.path.join(cfg, "quests-npcs.patch.yml"), npcs)
     write(os.path.join(cfg, "quests-cast.json"), json.dumps(cast, indent=1))
+    write(os.path.join(cfg, "quests-rounds.json"), json.dumps(rounds(I, rows, out_dir), indent=1))
     files, story, const = items(I, rows, cfg)
     for name, text in files.items():
         write(os.path.join(cfg, name), text)

@@ -230,6 +230,29 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | night_light.south_cap | 294.5 84 -176.5 | mark:glowcap_2 | a great cap of the Capwood |
 | long_shot.gate | -70.5 78 -138.5 | gate:farm | no Mountain Gate: Lullvane's west gate, toward the mountain (the bookie stands in Smith Lane) |
 
+## round
+
+| id | at | | |
+|---|---|---|---|
+| lamp_lighter | 22.5 65 -275.5 -> 18.5 65 -275.5 -> 17.5 65 -279.5 | 2 legs | level |
+| fry_gossip | -47.5 65 -289.5 -> -47.5 65 -298.5 -> -51.5 65 -298.5 -> -51.5 65 -289.5 | 3 legs | level |
+| painter | 46.5 78 -256.5 -> 50.5 78 -256.5 -> 50.5 78 -252.5 -> 46.5 78 -252.5 | 3 legs | level |
+| mushroom_forager | 305.5 84 -195.5 -> 305.5 84 -204.5 | 1 legs | level |
+| tollkeeper | -208.5 110 -224.5 -> -199.5 110 -224.5 -> -199.5 110 -228.5 | 2 legs | level |
+| timber_clerk | 209.5 71 -190.5 -> 200.5 71 -190.5 -> 200.5 71 -194.5 -> 204.5 71 -194.5 | 3 legs | level |
+| street_sweeper | 70.5 65 -297.5 -> 61.5 65 -297.5 -> 61.5 65 -301.5 -> 65.5 65 -301.5 | 3 legs | level |
+| lighthouse_keeper | 112.5 75 -473.5 -> 108.5 75 -473.5 | 1 legs | level |
+| rivet | 112.5 65 -294.5 -> 103.5 65 -294.5 -> 103.5 65 -298.5 | 2 legs | level |
+| dockhand | 10.5 65 -297.5 -> 1.5 65 -297.5 -> 1.5 65 -301.5 -> 10.5 65 -301.5 | 3 legs | level |
+| lost_tourist | 55.5 78 -217.5 -> 46.5 78 -217.5 -> 46.5 78 -221.5 | 2 legs | level |
+| dust | 27.5 72 -57.5 -> 31.5 72 -57.5 | 1 legs | level |
+| bookie | 30.5 78 -120.5 -> 34.5 78 -120.5 -> 32.5 78 -115.5 -> 24.5 78 -118.5 | 3 legs | level |
+| chicken_keeper | -174.5 71 110.5 -> -165.5 71 110.5 -> -165.5 71 106.5 -> -174.5 71 106.5 | 3 legs | level |
+| town_crier | 42.5 65 -283.5 -> 33.5 65 -283.5 -> 33.5 65 -279.5 -> 42.5 65 -279.5 | 3 legs | level |
+| dock_scaler | -24.5 65 -297.5 -> -15.5 65 -297.5 -> -15.5 65 -293.5 -> -19.5 65 -294.5 | 3 legs | level |
+| shanty_busker | 50.5 65 -295.5 -> 41.5 65 -295.5 -> 41.5 65 -299.5 -> 45.5 65 -299.5 | 3 legs | level |
+| beekeeper | 254.5 73 -133.5 -> 254.5 73 -137.5 -> 250.5 73 -137.5 -> 250.5 73 -133.5 | 3 legs | level |
+
 ## mob zone
 
 | id | at | | |
