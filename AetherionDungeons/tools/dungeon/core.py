@@ -109,6 +109,8 @@ class Room:
         self.weight = 3
         self.backing = "cobbled_deepslate"       # what closes the hull behind a cut made after the lining
         self.enter = None                        # the one door a run may come in by (an arena's front door)
+        self.abyss = None                        # [z][x]: where the template's lowest layer is open to the void
+                                                 # (a player who falls is set back by the run, see CONTRACTS)
         self.views = []                          # extra pictures: (eye, target) pairs, local coordinates
         self.notes = []                          # what the room tells (for the design doc and the check)
 

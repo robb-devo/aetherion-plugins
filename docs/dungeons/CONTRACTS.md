@@ -79,6 +79,14 @@ fewer than two doors can only end a chain (branch, exit).
 **Pasting.** Rooms are pasted fresh for every run (a boss may break its arena), a slice per tick so a pre-build
 never holds the server; corridors are the pool's CORRIDOR rooms (north-south, turned once for east-west).
 
+**An abyss.** A room's template is closed on every face except its door mouths, with one exception: where the
+generator sets `room.abyss` (Floor 3's Broken Processional: the void under its causeway), the template's lowest
+row is open and what is under it is the run world's own void. Nothing new in the plugin handles it: a player who
+falls below `run.void-depth` (28 under the floor) is set back just inside the door they came in by (so every door
+of such a room must have floor four cells in), with no fall damage; a monster that falls more than 6 under the
+floor is brought back to a pad of its room fight. `check.py` lets air stand in the lowest row only inside the
+abyss mask; the walk check never counts a fall of more than 3, so the void is no trap.
+
 ## 1b. The hub: `structures/hub/`
 
 The Undercroft is made by the same generator and read by the same code: `pool.yml` (version 3) with one room of

@@ -131,6 +131,7 @@ final class RoomFight {
                     }
                 }
             }
+            monster.mob.setFallDistance(0f);                // out of a fall into the void: no landing hurt
             monster.mob.teleport(to);
         }
         if (idle) {

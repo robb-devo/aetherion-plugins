@@ -709,3 +709,136 @@ def f3_hall_of_audience():
                ((5.5, 4.7, 44.5), (30.0, 3.0, 20.0)), ((c + 0.5, 2.7, 4.5), (c + 0.5, 6.0, 40.0)),
                ((13.5, 2.6, 34.5), (30.0, 14.0, RZ)), ((46.5, 2.7, 25.5), (24.0, 3.0, 38.0))]
     return r.finish()
+
+
+@room
+def f3_processional():
+    """The Broken Processional: the court's processional way, a causeway between two terraces over the lower hall,
+    with bridges off it to the side doors. The lower hall is gone. It fell out of the island with everything in
+    it, and under the causeway there is nothing now: the piers hang into the dark, broken off, and below them the
+    void (whoever falls is lost to it and wakes at the door he came in by). The procession was crossing when it
+    happened. Half of it is still on the causeway, as ash; the rest went down with the balustrade."""
+    D = 12
+    r = k3.room("f3_processional", 51, 24, depth=D, cls="HUGE", title="The Broken Processional")
+    S, c = r.S, r.c
+    TOP = 14
+    Z1, Z2 = 13, 37                                                     # the abyss, between the terraces
+    k3.coffered(r, 3, 3, 47, 47, top=TOP, pitch=4, ox=5, oz=5)
+    # the structures that still span it: causeway, the two bridges, the piers under them
+    deck = r.box(22, -1, Z1, 28, 0, Z2) | r.box(29, -1, 23, 42, 0, 27) | r.box(8, -1, 24, 21, 0, 26)
+    land = r.box(3, -1, 19, 7, 0, 31) | r.box(43, -1, 19, 47, 0, 31)
+    piers = np.zeros(r.air.shape, bool)
+    for z in (17, 25, 33):
+        for (x1, x2) in ((22, 23), (27, 28)):
+            foot = -6 - int(core.hash01(x1, 3, z, r.seed) * 4)
+            piers |= r.box(x1, foot, z, x2, -2, z + 1)
+    for x in (14, 35):
+        piers |= r.box(x, -5 - int(core.hash01(x, 5, 1, r.seed) * 3), 24 if x < c else 23, x + 1, -2,
+                       26 if x < c else 27)
+    keep = deck | land | piers
+    abyss = r.box(3, -D, Z1, 47, 0, Z2) & ~keep
+    r.carve(abyss)
+    k3.void(r, abyss & (r.Y < 0) & ~r.box(3, -D, Z1 - 1, 47, -D, Z2 + 1))
+    r.abyss = np.zeros((S, S), bool)
+    r.abyss[Z1:Z2 + 1, 3:48] = ~keep[0, Z1:Z2 + 1, 3:48]
+    hole = k3.breach_roof(r, c, c, 9.0, TOP + 2, seed=6, rz=7.0, spread=3)
+    for side in core.SIDES:
+        r.door(side, deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    k3.band(r, wall & (r.Y > 0), 6)
+    k3.band(r, wall & (r.Y > 0), TOP - 1)
+    k3.pilasters(r, wall & (r.Y > 0), xs=(9, 17, 33, 41), zs=(9, 17, 33, 41), y1=1, y2=TOP)
+    # the lower hall's broken edge: a little masonry before the dark, the springing of its lost vault
+    kit.paint(r, wall & (r.Y >= -3) & (r.Y <= -1) & ~piers, [("polished_blackstone_bricks", 4),
+                                                             ("cracked_polished_blackstone_bricks", 2),
+                                                             ("blackstone", 1.5)], 2.0, 52)
+    kit.paint(r, (floor | wall | ceil) & piers, F3["pier"], 3.0, 53)
+    kit.paint(r, floor & (r.Y == 0) & r.box(23, 0, Z1, 27, 0, Z2), F3["aisle"], 4.0)
+    kit.paint(r, floor & (r.Y == 0) & r.box(23, 0, 3, 27, 0, 47), F3["aisle"], 4.0)
+    kit.paint(r, floor & (r.Y == 0) & ((r.X == 22) | (r.X == 28)) & (r.Z % 2 == 0), F3["gilt"])
+    # --- balustrades: the causeway's, the bridges', the terraces' edges; gaps where it went down
+    def rail(x, z, k):
+        if not r.is_air(x, 1, z) or r.is_air(x, 0, z):
+            return
+        h = core.hash01(x, 7, z, r.seed)
+        if h < 0.16:
+            return                                                      # gone
+        r.set(x, 1, z, "polished_blackstone" if k % 4 == 0 else "polished_blackstone_brick_wall")
+    for z in range(Z1, Z2 + 1):
+        if not 23 <= z <= 27:
+            rail(22, z, z)
+            rail(28, z, z)
+    for x in list(range(29, 43)):
+        rail(x, 23, x)
+        rail(x, 27, x)
+    for x in range(8, 22):
+        rail(x, 24, x)
+        rail(x, 26, x)
+    for x in range(3, 48):
+        if not 22 <= x <= 28:
+            rail(x, Z1 - 1, x)
+            rail(x, Z2 + 1, x)
+    for z in range(19, 32):
+        if not 24 <= z <= 26:
+            rail(8, z, z)
+        if not 23 <= z <= 27:
+            rail(42, z, z)
+    # --- pads, loot
+    r.loot = (c, 44)
+    for p in ((c, 16), (c, 21), (c, 29), (c, 34), (c, c), (10, 8), (40, 8), (18, 6), (32, 6), (10, 42), (40, 42),
+              (18, 44), (32, 44), (5, 22), (45, 28), (14, c), (36, c)):
+        r.pad(*p)
+    # --- the procession, half of it still crossing; the heads of the causeway between the old line
+    walkers = ((24, 31, "dgn3_ash_stand"), (26, 30, "dgn3_ash_stand"), (24, 27, "dgn3_ash_kneel"),
+               (26, 22, "dgn3_ash_stand"), (24, 19, "dgn3_ash_heap"), (26, 18, "dgn3_ash_stand"),
+               (24, 14, "dgn3_ash_stand"), (27, 35, "dgn3_ash_heap"))
+    for (x, z, name) in walkers:
+        h = core.hash01(x, 9, z, r.seed)
+        r.stand(name, x, z, yaw=180.0 + (h - 0.5) * 30.0, scale=1.0 if name != "dgn3_ash_heap" else 1.2)
+    r.stand("dgn3_ash_kneel", 27, 24, yaw=90.0, scale=1.0)              # looking over the edge for the others
+    for (x, z, yaw) in ((20, 11, 160.0), (30, 11, 200.0), (20, 39, 20.0), (30, 39, 340.0)):
+        r.stand("dgn3_statue_king" if x < c else "dgn3_statue_king_b", x, z, yaw=yaw, scale=1.15)
+    r.stand("dgn3_beam_fallen", 23, 33, yaw=170.0, scale=1.6)
+    for (x, z) in ((23, 20), (27, 31), (35, 26)):
+        r.stand("dgn3_chips", x, z, yaw=x * 40.0, scale=1.0)
+    for x in (9, 17, 33, 41):
+        r.on_wall("dgn3_banner", x, 6, 3, "north", scale=2.2)
+        r.on_wall("dgn3_banner", x, 6, 47, "south", scale=2.2)
+    # --- light: ember on the causeway's posts, chandeliers over the terraces, sconces; the abyss has none
+    for z in range(Z1 - 1, Z2 + 2):
+        for x in (22, 28):
+            if z % 4 == 0 and r.name(x, 1, z) == "polished_blackstone":
+                k3.bowl(r, x, z, y=2, level=13, scale=1.0)
+    for x in range(32, 43, 4):
+        for z in (23, 27):
+            if r.name(x, 1, z) == "polished_blackstone":
+                k3.bowl(r, x, z, y=2, level=12, scale=1.0)
+    for x in range(8, 22, 4):
+        for z in (24, 26):
+            if r.name(x, 1, z) == "polished_blackstone":
+                k3.bowl(r, x, z, y=2, level=12, scale=1.0)
+    for (x, z) in ((12, 7), (38, 7), (12, 43), (38, 43), (c, 7), (c, 43)):
+        k3.chandelier(r, x, z, drop=7, level=14, scale=2.2)
+    for (x, z, side) in ((3, 6, "west"), (3, 44, "west"), (47, 6, "east"), (47, 44, "east"), (3, 22, "west"),
+                         (3, 28, "west"), (47, 22, "east"), (47, 28, "east"), (18, 3, "north"), (32, 3, "north"),
+                         (18, 47, "south"), (32, 47, "south"), (6, 3, "north"), (44, 3, "north"), (6, 47, "south"),
+                         (44, 47, "south")):
+        k3.sconce(r, x, 3, z, side, level=11)
+    for (x, z) in ((18, 9), (32, 9), (18, 41), (32, 41), (8, 5), (42, 5), (8, 45), (42, 45)):
+        k3.bowl(r, x, z, level=12, scale=1.1)
+    for (x, z) in ((c - 2, 25), (c + 2, 25)):
+        k3.bowl(r, x, z, level=12, scale=1.1)                            # at the crossing
+    k3.bowl(r, 6, 30, level=12)
+    k3.bowl(r, 44, 20, level=12)
+    # --- the fire's work, the ash
+    k3.scorch(r, floor | wall | ceil, c, c, 14.0, top=16, seed=3)
+    for x in (9, 41):
+        k3.slag(r, x, 2, 2, 8, seed=x)
+    k3.ash(r, 10.0, 44.0, 3.0, peak=1.3, seed=7)
+    k3.ash(r, 42.0, 5.0, 3.0, peak=1.3, seed=8)
+    k3.ash_film(r, 3, 3, 47, 47, share=0.35, seed=9)
+    r.views = [((c + 0.5, 2.8, 46.0), (c + 0.5, 1.0, 6.0)), ((c + 0.5, 2.7, 25.5), (8.0, -6.0, 18.0)),
+               ((45.5, 2.7, 25.5), (8.0, 2.0, 25.5)), ((10.5, 2.7, 10.5), (32.0, -4.0, 30.0)),
+               ((c + 0.5, 2.7, 12.0), (c + 0.5, 14.0, 26.0)), ((c + 3.0, 2.6, 30.5), (40.0, -10.0, 34.0))]
+    return r.finish()

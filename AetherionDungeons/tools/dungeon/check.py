@@ -135,7 +135,9 @@ def check(room, strict=True):
     edge[:, 0, :] = edge[:, -1, :] = edge[:, :, 0] = edge[:, :, -1] = True
     edge[0] = edge[-1] = True
     ys, zs, xs = np.nonzero(air & edge)
-    leak = [(x, y - D, z) for y, z, x in zip(ys.tolist(), zs.tolist(), xs.tolist()) if (x, y - D, z) not in mouths]
+    abyss = room.abyss if getattr(room, "abyss", None) is not None else np.zeros((S, S), bool)
+    leak = [(x, y - D, z) for y, z, x in zip(ys.tolist(), zs.tolist(), xs.tolist())
+            if (x, y - D, z) not in mouths and not (y == 0 and abyss[z, x] and 0 < x < S - 1 and 0 < z < S - 1)]
     if leak:
         err.append("hull: air on the template's face outside a door mouth, e.g. %s (%d cells)" % (leak[0], len(leak)))
     void = (sub == 0) & ~air
