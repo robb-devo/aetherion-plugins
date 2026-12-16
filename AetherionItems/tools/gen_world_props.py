@@ -31,6 +31,7 @@ import sys
 
 from PIL import Image
 
+import dungeon_props
 import farm_props
 import fish_props
 import main_props
@@ -133,6 +134,8 @@ CODES.update(farm_props.CODES)
 CODES.update(fish_props.CODES)
 # the main island's family (2026-12-16, the rebuilt mmo-r main island): main_props.py, codes from 8600
 CODES.update(main_props.CODES)
+# the dungeon family (2026-12-16, the rebuilt dungeons: hub, rooms, gates): dungeon_props.py, codes from 9000
+CODES.update(dungeon_props.CODES)
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -162,6 +165,7 @@ LIGHT_RING = NS + 'light_ring'
 FOOT.update(farm_props.FOOT)
 FOOT.update(fish_props.FOOT)
 FOOT.update(main_props.FOOT)
+FOOT.update(dungeon_props.FOOT)
 
 
 def _save(img, name):
@@ -1727,6 +1731,10 @@ def main():
     built.update(isle)
     lights.update(isle_lights)
     bases.update(isle_bases)
+    dgn, dgn_lights, dgn_bases = dungeon_props.build(sys.modules[__name__])
+    built.update(dgn)
+    lights.update(dgn_lights)
+    bases.update(dgn_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

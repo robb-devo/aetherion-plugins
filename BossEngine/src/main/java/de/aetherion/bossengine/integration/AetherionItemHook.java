@@ -54,8 +54,6 @@ public class AetherionItemHook implements AetherionItemBridge.ItemFactory {
             case "aetherion_leggings" -> customItem.createAetherionLeggings();
             case "aetherion_boots" -> customItem.createAetherionBoots();
             case "aetherion_void_stick", "void_stick" -> customItem.createAetherionVoidStick();
-            case "random_dungeon_relic_t2", "dungeon_relic_t2" -> customItem.createRandomDungeonRelicT2();
-            case "random_dungeon_relic_t3", "dungeon_relic_t3" -> customItem.createRandomDungeonRelicT3();
             case "weapon_schematic" -> customItem.createWeaponSchematic();
             default -> {
                 ItemStack dungeon = customItem.createDungeonFromId(itemId);

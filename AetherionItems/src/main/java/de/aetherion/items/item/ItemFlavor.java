@@ -28,7 +28,6 @@ public final class ItemFlavor {
             case "simple_axe" -> "§7Trees have started taking it personally.";
             case "simple_hoe" -> "§7Farming, but make it an insult.";
             case "weapon_schematic" -> "§7Eleven identities. One paper. No refunds.";
-            case "dungeon_weapon_schematic" -> "§7Five callings. One paper. No pickaxe.";
             case "rotten_cleaver" -> "§7The zombies want their leftovers back.";
             case "webweave_fang" -> "§7A spider's I-told-you-so, with a handle.";
             case "catcher_gaff" -> "§7Off-hand hoe. Pets that skip the meeting get hooked.";

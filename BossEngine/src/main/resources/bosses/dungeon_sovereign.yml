@@ -1,0 +1,82 @@
+# file-version: 2 (a file with an older version, or none, is backed up to .bak and replaced on start)
+# ============================================================
+# THE ASHEN SOVEREIGN - boss of the Throne of Ashes, Floor 3 of the Deep
+# The king of the court that burned: he sat on at the island's root while
+# his court knelt round him and the fire took them all, and the ash kept
+# his shape. Under the ash an ember still burns. The whole fight lives in
+#   de.aetherion.bossengine.instance.deep.SovereignScript
+# (the figure on the throne, Greatsword Arcs, Decree, Ember Lances,
+# Cinder Rain, Ash Ring, the outer ring breaking away at 66 %, the inner
+# ring at 33 % and the ember core, Ember Claws, the crown, the end).
+# This file gives the body it walks in, its health gate and its plain blow.
+# Health: combat/BossCurve (32,000 alone, +67 % per further player of the party).
+# Blows: damage by gear, combat/BossDamage (reference 200: built for rung 2 of the Deep's gear).
+# Loot: none here. The run pays it out of the Reliquaries in the Crown Vault.
+# Aetherion (dungeon_aetherion) is not this: he stays with the Exile.
+# ============================================================
+id: dungeon_sovereign
+display-name: "&6&lThe Ashen Sovereign"
+entity-type: HUSK
+model-engine-id: ""
+attributes:
+  max-health: 32000
+  movement-speed: 0.22
+  attack-damage: 44
+  # the body mob_f3_sovereign is sized for this scale (about 7.5 blocks tall): keep it in every phase
+  scale: 3.6
+  follow-range: 64
+  knockback-resistance: 1.0
+equipment:
+  helmet: AIR
+  chestplate: AIR
+  leggings: AIR
+  boots: AIR
+  main-hand: AIR
+  off-hand: AIR
+  drop-chance: 0.0
+options:
+  glowing: false
+  custom-name-visible: false
+  silent: true
+  invulnerable-spawn-ticks: 20
+  persistent: true
+  remove-when-far-away: false
+  prevent-item-pickup: true
+conditions:
+  # one per run world; several runs stand side by side on a backend
+  max-instances: 48
+  leash-radius: 0
+  leash-action: TELEPORT
+phases:
+  - id: court
+    health-percent: 100
+    display-name: "&6&lThe Ashen Sovereign"
+    skills: []
+  - id: broken
+    health-percent: 66
+    display-name: "&6&lThe Ashen Sovereign &7(&cThe Broken Court&7)"
+    attributes:
+      movement-speed: 0.24
+      attack-damage: 48
+      scale: 3.6
+    skills: []
+  - id: ember
+    health-percent: 33
+    display-name: "&6&lThe Ashen Sovereign &7(&6The Ember&7)"
+    attributes:
+      movement-speed: 0.30
+      attack-damage: 54
+      scale: 3.6
+    skills: []
+skills: []
+loot:
+  damage-based: true
+  participation-threshold-percent: 5.0
+  experience: 0
+  killer-bonus: []
+  rank-loot: {}
+  top-damagers:
+    count: 0
+    items: []
+  shared: []
+  per-damager: []

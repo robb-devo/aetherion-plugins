@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "aetherion:item/deep/blank",
+    "layer1": "aetherion:item/deep/spiritbind_chestplate_3"
+  }
+}

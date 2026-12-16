@@ -186,11 +186,7 @@ public class ShortbowListener implements Listener, Runnable {
 
     private void tryFire(Player player, ItemStack bow, long tick) {
         UUID id = player.getUniqueId();
-        int interval = de.aetherion.items.dungeon.DungeonArmor.assassinShotInterval(
-                player,
-                itemManager,
-                itemManager.getShortbowIntervalTicks(bow)
-        );
+        int interval = itemManager.getShortbowIntervalTicks(bow);
         if (de.aetherion.items.item.AccessoryItems.holdingOffhand(player, "thermal_core")) {
             interval = Math.max(2, interval - 4);
         }
@@ -224,9 +220,11 @@ public class ShortbowListener implements Listener, Runnable {
         }
         double critChance = equipmentStats.getStat(player, ItemCapability.CRIT_CHANCE);
         double critDamage = equipmentStats.getStat(player, ItemCapability.CRIT_DAMAGE);
-        boolean crit = critChance > 0.0 && Math.random() * 100.0 < critChance;
+        // A Shade's Slip makes the next shot a sure crit with its own factor on top (Callings).
+        double sureCrit = de.aetherion.items.dungeon.CallingAbilities.takeSureCrit(player);
+        boolean crit = sureCrit > 0.0 || (critChance > 0.0 && Math.random() * 100.0 < critChance);
         if (crit) {
-            damage *= 1.0 + Math.max(0.0, critDamage) / 100.0;
+            damage *= (1.0 + Math.max(0.0, critDamage) / 100.0) * (sureCrit > 0.0 ? sureCrit : 1.0);
         }
 
         List<Vector> fan = new ArrayList<>(volley);

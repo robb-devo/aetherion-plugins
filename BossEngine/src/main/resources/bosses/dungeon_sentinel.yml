@@ -1,135 +1,61 @@
+# file-version: 2 (a file with an older version, or none, is backed up to .bak and replaced on start)
 # ============================================================
-# Prototype Sentinel – Floor 1 dungeon boss (BossEngine)
-# Small bump over the old rare/epic entry fight.
-# Dungeon set % scaling should make this clearly faster, not a gear nerf.
+# THE SENTINEL - boss of the Warden's Prison, Floor 1 of the Deep
+# The prison's last door, walking. The whole fight lives in
+#   de.aetherion.bossengine.instance.deep.SentinelScript
+# (arrival, Key Slam, Chain Sweep, Lockdown, Roll Call, the cages, the end).
+# This file gives the body it walks in, its health gate and its plain blow.
+# Health: combat/BossCurve (6,000 alone, +67 % per further player of the party).
+# Blows: damage by gear, combat/BossDamage (reference 60, the entry line).
+# Loot: none here. The run pays it out of the Reliquaries behind the arena.
 # ============================================================
-
 id: dungeon_sentinel
-display-name: "&5&lPrototype Sentinel"
+display-name: "&7&lThe Sentinel"
 entity-type: HUSK
 model-engine-id: ""
-
 attributes:
-  max-health: 5800
-  movement-speed: 0.26
-  attack-damage: 72
+  max-health: 6000
+  movement-speed: 0.23
+  attack-damage: 36
+  # the body mob_f1_sentinel is sized for this scale (4.2 blocks tall): keep it in every phase
   scale: 1.85
-  follow-range: 26
-  knockback-resistance: 0.7
-
+  follow-range: 48
+  knockback-resistance: 1.0
 equipment:
-  helmet: IRON_HELMET
-  chestplate: IRON_CHESTPLATE
-  leggings: IRON_LEGGINGS
-  boots: IRON_BOOTS
-  main-hand: IRON_SWORD
+  helmet: AIR
+  chestplate: AIR
+  leggings: AIR
+  boots: AIR
+  main-hand: AIR
   off-hand: AIR
   drop-chance: 0.0
-
 options:
-  glowing: true
-  custom-name-visible: true
-  silent: false
+  glowing: false
+  custom-name-visible: false
+  silent: true
   invulnerable-spawn-ticks: 20
   persistent: true
   remove-when-far-away: false
   prevent-item-pickup: true
-
 conditions:
+  # one per run world; several runs stand side by side on a backend
   max-instances: 48
-  leash-radius: 28
+  leash-radius: 0
   leash-action: TELEPORT
-
 phases:
-  - id: hold
+  - id: count
     health-percent: 100
-    display-name: "&5&lPrototype Sentinel"
-    skills:
-      - type: SLAM_LEAP
-        trigger: ON_TIMER
-        interval-ticks: 110
-        upward: 1.02
-        range: 16
-        slam-radius: 3.6
-        slam-damage: 30
-
-  - id: rupture
+    display-name: "&7&lThe Sentinel"
+    skills: []
+  - id: lockdown
     health-percent: 50
-    display-name: "&5&lPrototype Sentinel &7(&cRupture&7)"
-    transition:
-      duration-ticks: 70
-      invulnerable: true
-      freeze-ai: true
-      start-radius: 6.0
-      end-radius: 1.1
-      particle: SOUL_FIRE_FLAME
-      points: 48
-      height: 0.18
+    display-name: "&7&lThe Sentinel &7(&cLockdown&7)"
     attributes:
-      movement-speed: 0.32
-      attack-damage: 88
-      scale: 2.05
-    skills:
-      - type: DIALOG
-        trigger: ON_PHASE
-        broadcast: false
-        radius: 64
-        message: "&5The Sentinel &7splits its shell — the floor answers."
-      - type: SOUND
-        trigger: ON_PHASE
-        sound: ENTITY_ZOMBIE_VILLAGER_CURE
-        volume: 1.2
-        pitch: 0.5
-      - type: POTION
-        trigger: ON_PHASE
-        effect: STRENGTH
-        amplifier: 0
-        duration-ticks: 400
-      - type: MINION_SPAWN
-        trigger: ON_PHASE
-        entity-type: HUSK
-        amount: 2
-        spread: 2.4
-        health: 400
-        damage: 26
-        scale: 1.05
-        custom-name: "&8Sentinel Shard"
-        lifespan-ticks: 600
-      - type: SLAM_LEAP
-        trigger: ON_TIMER
-        interval-ticks: 80
-        upward: 1.08
-        range: 16
-        slam-radius: 4.2
-        slam-damage: 40
-
-skills:
-  - type: SOUND
-    trigger: ON_SPAWN
-    sound: ENTITY_HUSK_AMBIENT
-    volume: 1.4
-    pitch: 0.45
-
-  - type: DIALOG
-    trigger: ON_SPAWN
-    broadcast: false
-    radius: 64
-    message: "&5&lPrototype Sentinel &7steps into the chamber."
-
-  - type: PARTICLE_AURA
-    trigger: ON_TIMER
-    interval-ticks: 12
-    particle: SOUL
-    count: 6
-    radius: 0.55
-    extra: 0.01
-
-  - type: DIALOG
-    trigger: ON_DEATH
-    broadcast: false
-    radius: 64
-    message: "&5&lPrototype Sentinel &7crumbles. The portal behind it wakes."
-
+      movement-speed: 0.27
+      attack-damage: 40
+      scale: 1.85
+    skills: []
+skills: []
 loot:
   damage-based: true
   participation-threshold-percent: 5.0

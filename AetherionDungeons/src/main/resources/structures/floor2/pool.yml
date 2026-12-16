@@ -1,0 +1,269 @@
+# The pool of Floor 2. Written by AetherionDungeons/tools/dungeon/export.py: do not edit by hand.
+version: 3
+floor: 2
+name: "The Frozen Garrison"
+gap: 9
+seal: minecraft:packed_ice
+door: {cmd: 9225, scale: 1.667, lift: 2.500}
+gate: {cmd: 9224, scale: 1.667, lift: 2.500, rise: 3.7, ticks: 24}
+par-seconds: 960
+spine: [["SMALL", "MEDIUM"], ["MEDIUM", "LARGE"], ["MEDIUM", "LARGE"], ["LARGE", "HUGE"]]
+branches: 2
+branch: ["SMALL"]
+rooms:
+  f2_anchor_chamber:
+    file: f2_anchor_chamber.nbt
+    title: "The Anchor Chamber"
+    class: BOSS
+    size: 71
+    height: 41
+    base: 6
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    enter: "MINZ"
+    props: f2_anchor_chamber.props.json
+    marks: {"anchor": [[35, 4, 35]], "tomb_box": [[30, 1, 54, 40, 13, 60]], "boss_from": [[35, 1, 57]], "boss": [[35, 1, 50, 180.0]], "gate": [[35, 1, 68]], "gate_box": [[33, 1, 68, 37, 4, 68]], "seam": [[11, 0, 22, 59, 0, 22], [23, 0, 9, 23, 0, 52], [47, 0, 9, 47, 0, 52], [11, 0, 43, 59, 0, 43], [11, 0, 14, 30, 0, 14], [40, 0, 14, 59, 0, 14]], "icicle": [[17, 19, 16], [53, 19, 16], [17, 19, 44], [53, 19, 44], [26, 24, 26], [44, 24, 26], [26, 24, 46], [44, 24, 46]]}
+  f2_armoury:
+    file: f2_armoury.nbt
+    title: "Armoury"
+    class: SMALL
+    size: 25
+    height: 22
+    base: 3
+    weight: 3
+    doors: ["MAXX", "MAXZ"]
+    loot: [5, 7, 5]
+    pads: [[10, 8], [14, 7], [10, 13], [14, 15], [12, 17], [15, 12], [9, 20], [5, 6], [5, 11], [5, 10, 5]]
+    props: f2_armoury.props.json
+  f2_barracks:
+    file: f2_barracks.nbt
+    title: "Barracks"
+    class: MEDIUM
+    size: 31
+    height: 21
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [11, 21]
+    pads: [[11, 9], [19, 9], [12, 12], [18, 13], [11, 19], [15, 12], [15, 18], [12, 23], [18, 6], [12, 6], [15, 24]]
+    props: f2_barracks.props.json
+  f2_chain_gallery:
+    file: f2_chain_gallery.nbt
+    title: "Chain Gallery"
+    class: MEDIUM
+    size: 31
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ", "MINX"]
+    loot: [24, 12, 2]
+    pads: [[8, 11], [8, 19], [15, 9, 1], [15, 22], [11, 13], [19, 11], [12, 22], [18, 21], [11, 9], [23, 11, 1], [20, 19, 1]]
+    props: f2_chain_gallery.props.json
+  f2_cold_store:
+    file: f2_cold_store.nbt
+    title: "Cold Store"
+    class: SMALL
+    size: 25
+    height: 13
+    base: 3
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [20, 5]
+    pads: [[5, 5], [19, 19], [5, 19], [17, 5], [12, 6], [9, 12], [15, 12], [12, 17]]
+    props: f2_cold_store.props.json
+  f2_cor_drift:
+    file: f2_cor_drift.nbt
+    title: "Drifted Passage"
+    class: CORRIDOR
+    size: 9
+    height: 13
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f2_cor_drift.props.json
+  f2_cor_icefall:
+    file: f2_cor_icefall.nbt
+    title: "Frozen Passage"
+    class: CORRIDOR
+    size: 9
+    height: 13
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f2_cor_icefall.props.json
+  f2_cor_vault:
+    file: f2_cor_vault.nbt
+    title: "Passage"
+    class: CORRIDOR
+    size: 9
+    height: 13
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f2_cor_vault.props.json
+  f2_cor_watch:
+    file: f2_cor_watch.nbt
+    title: "Sentry Passage"
+    class: CORRIDOR
+    size: 9
+    height: 13
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f2_cor_watch.props.json
+  f2_drill_yard:
+    file: f2_drill_yard.nbt
+    title: "Drill Yard"
+    class: MEDIUM
+    size: 31
+    height: 25
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [20, 5, 1]
+    pads: [[5, 7], [25, 7], [5, 23], [25, 23], [15, 9, 1], [15, 21, 2], [12, 15, 1], [18, 15, 2], [14, 6, 2], [16, 24, 2], [9, 15, 1], [21, 15, 1]]
+    props: f2_drill_yard.props.json
+  f2_frozen_falls:
+    file: f2_frozen_falls.nbt
+    title: "The Frozen Falls"
+    class: LARGE
+    size: 41
+    height: 32
+    base: 10
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [35, 34]
+    pads: [[5, 8], [35, 8], [5, 28], [35, 28], [15, 36], [14, 8, -2], [26, 9, -2], [20, 11, -2], [16, 22, -5], [24, 19, -5], [20, 24, -5], [15, 32, -8], [21, 30, -8], [24, 31, -8]]
+    props: f2_frozen_falls.props.json
+  f2_frozen_gate:
+    file: f2_frozen_gate.nbt
+    title: "The Frozen Gate"
+    class: LOBBY
+    size: 31
+    height: 24
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ"]
+    props: f2_frozen_gate.props.json
+    marks: {"spawn": [[15.5, 1, 5.5, 0.0]], "warden": [[15.5, 2, 25.5, 180.0]]}
+  f2_horn_tower:
+    file: f2_horn_tower.nbt
+    title: "The Horn Tower"
+    class: SMALL
+    size: 25
+    height: 32
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [14, 19, 11]
+    pads: [[8, 15, 1], [16, 15, 1], [12, 17], [6, 12], [18, 12], [10, 11, 3], [14, 12, 2], [12, 14, 3], [12, 8, 2], [10, 19, 11]]
+    props: f2_horn_tower.props.json
+  f2_ice_bridge:
+    file: f2_ice_bridge.nbt
+    title: "The Ice Bridge"
+    class: LARGE
+    size: 41
+    height: 32
+    base: 10
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ"]
+    loot: [9, 20, -8]
+    pads: [[10, 5], [28, 6], [7, 7], [13, 35], [9, 34], [35, 14], [35, 26], [27, 4], [6, 36], [20, 15], [20, 30], [12, 22, -8], [16, 20, -8], [7, 21, -8], [24, 15, -8]]
+    props: f2_ice_bridge.props.json
+  f2_kitchens:
+    file: f2_kitchens.nbt
+    title: "The Kitchens"
+    class: MEDIUM
+    size: 31
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [9, 26]
+    pads: [[7, 13], [23, 13], [15, 14], [10, 16], [20, 16], [8, 21], [22, 20], [15, 22], [12, 10], [18, 11]]
+    props: f2_kitchens.props.json
+  f2_marshals_hall:
+    file: f2_marshals_hall.nbt
+    title: "The Marshal's Hall"
+    class: WARDEN
+    size: 41
+    height: 26
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ"]
+    loot: [5, 20, 2]
+    pads: [[20, 8], [20, 32], [16, 12], [24, 12], [16, 28], [15, 20], [25, 20], [20, 14], [20, 27], [7, 8], [7, 32], [33, 10], [32, 20], [24, 29]]
+    props: f2_marshals_hall.props.json
+    marks: {"warden": [[9, 3, 20, 270.0]]}
+  f2_muster_hall:
+    file: f2_muster_hall.nbt
+    title: "The Muster Hall"
+    class: LARGE
+    size: 41
+    height: 27
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [6, 6, 7]
+    pads: [[15, 12], [25, 12], [15, 20], [25, 20, 1], [15, 28], [25, 28], [20, 16, 1], [20, 24, 2], [20, 33, 1], [6, 10], [34, 10], [6, 24], [34, 24], [6, 16, 7], [34, 18, 7]]
+    props: f2_muster_hall.props.json
+  f2_postern:
+    file: f2_postern.nbt
+    title: "The Postern"
+    class: SMALL
+    size: 25
+    height: 20
+    base: 7
+    weight: 3
+    doors: ["MINZ", "MAXX", "MINX"]
+    loot: [19, 21, -2]
+    pads: [[12, 7], [12, 12], [17, 12], [5, 11], [6, 15], [7, 12], [18, 20, -3], [19, 19, -3], [18, 17, -2]]
+    props: f2_postern.props.json
+    marks: {"shrine": [[6, 1, 8]]}
+  f2_treasury:
+    file: f2_treasury.nbt
+    title: "The Treasury"
+    class: EXIT
+    size: 25
+    height: 20
+    base: 5
+    weight: 3
+    doors: ["MINZ"]
+    props: f2_treasury.props.json
+    marks: {"reliquary": [[12.5, 2, 10.5, 180.0], [10.5, 2, 8.5, 180.0], [14.5, 2, 8.5, 180.0], [10.5, 2, 12.5, 180.0], [14.5, 2, 12.5, 180.0]], "exit": [[10, -1, 22, 14, 2, 23]]}
+  f2_wall_walk:
+    file: f2_wall_walk.nbt
+    title: "The Wall Walk"
+    class: MEDIUM
+    size: 31
+    height: 26
+    base: 5
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [25, 14, 8]
+    pads: [[8, 22], [15, 23], [22, 22], [10, 25], [20, 25], [8, 15], [22, 15], [8, 15, 7], [13, 14, 8], [23, 16, 7], [19, 7]]
+    props: f2_wall_walk.props.json
+  f2_watch_post:
+    file: f2_watch_post.nbt
+    title: "Watch Post"
+    class: SMALL
+    size: 25
+    height: 20
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [9, 4, 2]
+    pads: [[9, 11], [15, 10], [12, 16], [10, 12], [14, 16], [8, 13], [12, 9], [16, 12]]
+    props: f2_watch_post.props.json
+  f2_windlass:
+    file: f2_windlass.nbt
+    title: "The Windlass"
+    class: HUGE
+    size: 51
+    height: 30
+    base: 3
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [6, 21, 8]
+    pads: [[16, 25], [34, 23], [25, 16], [23, 34], [18, 18], [32, 18], [18, 32], [11, 31], [11, 19], [31, 11], [19, 11], [39, 19], [19, 39], [34, 34, 4], [37, 31, 3], [6, 31, 8], [31, 6, 8], [19, 44, 8]]
+    props: f2_windlass.props.json

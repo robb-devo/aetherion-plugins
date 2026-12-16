@@ -111,6 +111,8 @@ final class BodyMoves {
     static {
         humanoid();
         warden();
+        frostbound();
+        sovereign();
         bird();
     }
 
@@ -483,6 +485,293 @@ final class BodyMoves {
         lastgrasp.key(1f).lean(6).b("chest", 14, -8, 0).b("head", 38, 10, 0).b("jaw", -46, 0, 0)
                 .b("arm_r", 178, 0, -4).b("fore_r", 4, 0, 0).b("arm_l", 24, 0, 22).b("fore_l", 30, 0, 0);
         put(HUMANOID, lastgrasp);
+
+        // The Sentinel (Floor 1 of the Deep). Its own bones "door" and "key" only move in these three.
+        // Chain Sweep, low: it crouches and turns to its left, the left arm out with the chain behind it, then the
+        // arm comes across its front to its right.
+        Clip chainsweep = new Clip("chainsweep", false);
+        chainsweep.key(0f);
+        Key back = chainsweep.key(0.3f).lift(-0.08f).b("chest", -14, 48, 0).b("head", 0, -40, 0)
+                .b("arm_l", -30, 0, 62).b("fore_l", 8, 0, 0).b("arm_r", -12, 0, -16).b("fore_r", 20, 0, 0)
+                .b("leg_l", 24, 0, 6).b("shin_l", -44, 0, 0).b("leg_r", 24, 0, -6).b("shin_r", -44, 0, 0);
+        chainsweep.key(0.62f).like(back);
+        Key through = chainsweep.key(0.76f).lift(-0.08f).b("chest", -18, -52, 0).b("head", 0, 44, 0)
+                .b("arm_l", 62, 0, 30).b("fore_l", 14, 0, 0).b("arm_r", -24, 0, -22).b("fore_r", 20, 0, 0)
+                .b("leg_l", 24, 0, 6).b("shin_l", -44, 0, 0).b("leg_r", 24, 0, -6).b("shin_r", -44, 0, 0);
+        chainsweep.key(0.9f).like(through);
+        chainsweep.key(1f);
+        put(HUMANOID, chainsweep);
+
+        // Roll Call, reading: the left fist comes up before the keyhole like a list held to the light, the head
+        // bows to it, the key hangs.
+        Clip rollcall = new Clip("rollcall", true);
+        rollcall.key(0f);
+        rollcall.key(1f).b("chest", 6, 8, 0).b("head", -20, 16, 0).b("arm_l", 58, 0, -6).b("fore_l", 62, 0, 0)
+                .b("arm_r", -8, 0, -14).b("fore_r", 4, 0, 0).b("key", 24, 0, 0);
+        put(HUMANOID, rollcall);
+
+        // The end: on its knees, the arms hanging, and the cell door in its chest swings open.
+        Clip dooropen = new Clip("dooropen", true);
+        dooropen.key(0f);
+        Key knelt = dooropen.key(0.45f).lift(-0.34f).lean(6).b("chest", 10, 0, 0).b("head", 26, 0, 0)
+                .b("arm_l", 6, 0, 8).b("arm_r", 6, 0, -8).b("fore_l", 4, 0, 0).b("fore_r", 4, 0, 0)
+                .b("leg_l", 58, 0, 4).b("shin_l", -112, 0, 0).b("leg_r", 58, 0, -4).b("shin_r", -112, 0, 0)
+                .b("key", 37, 0, 0);
+        dooropen.key(0.6f).like(knelt);
+        dooropen.key(1f).like(knelt).b("door", 0, 110, 0);
+        put(HUMANOID, dooropen);
+    }
+
+    /**
+     * The Frostbound (Floor 2 of the Deep). His glaive rides on a bone of its own ("glaive") in the right fist, and
+     * it is seven blocks long, so every angle here is solved against his rig (BossEngine/tools/bossforge/
+     * frostbound_moves.py prints this method's keys; posekit.py solves them): the sweep carries the blade level
+     * round his front with the left fist on the haft, a point
+     * that is meant to be in the ice is in the ice, and the glaive's angles in two keys in a row are the nearest of
+     * their equal turns, so the blend between them takes the short way round.
+     */
+    private static void frostbound() {
+        // Glaive Sweep, a forehand: the glaive cocked far back on his right, the left fist on the haft below the
+        // right; held; then round through his front to his left, the blade level at a man's chest all the way (the
+        // fight cuts from -110 to +110 degrees in the 8 ticks after the windup, which ends at 0.55 to 0.63 of this
+        // clip), and he stays turned there through the opening.
+        Clip sweep = new Clip("sweep", true);
+        sweep.key(0f);
+        Key cocked = sweep.key(0.42f).lift(-0.08f).b("chest", -4, -42, 4).b("head", 0, 34, 0).b("arm_r", -16, -3, -32)
+                .b("fore_r", 85, 0, 0).b("glaive", -57, -5, 129).b("arm_l", 57, -50, -21).b("fore_l", 24, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        sweep.key(0.58f).like(cocked);
+        sweep.key(0.7f).lift(-0.08f).lean(-3).b("chest", -12, 6, 0).b("head", 4, -6, 0).b("arm_r", 36, 19, 9)
+                .b("fore_r", 34, 0, 0).b("glaive", -30, 83, 153).b("arm_l", 41, -39, -28).b("fore_l", 41, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        Key swept = sweep.key(0.82f).lift(-0.08f).b("chest", -6, 55, -4).b("head", 0, -38, 0).b("arm_r", 48, 36, 6)
+                .b("fore_r", 17, 0, 0).b("glaive", 20, 114, 160).b("arm_l", 53, -19, -42).b("fore_l", 24, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        sweep.key(1f).like(swept).b("head", 4, -30, 0);
+        put(HUMANOID, sweep);
+
+        // Icicle Rain: the glaive lifted to the sky like a standard, the left hand open above his helm, the head
+        // back; held while the ice gathers; and as it falls (from 0.76) both come down and the glaive points at the
+        // ground before him.
+        Clip raise = new Clip("raise", true);
+        raise.key(0f);
+        Key raised = raise.key(0.35f).lift(0.01f).lean(2).b("chest", 12, 0, 0).b("head", 24, 0, 0)
+                .b("arm_r", 149, 4, 0).b("fore_r", 4, 0, 0).b("glaive", -2, 94, 162).b("arm_l", 150, -10, 28)
+                .b("fore_l", 14, 0, 0).b("leg_l", 4, 0, 6).b("leg_r", -4, 0, -6);
+        raise.key(0.74f).like(raised).b("chest", 14, 3, 0).b("head", 28, 6, 0);
+        raise.key(1f).lift(-0.03f).lean(-4).b("chest", -16, 0, 0).b("head", -10, 0, 0).b("arm_r", 53, 16, 1)
+                .b("fore_r", 81, 0, 0).b("glaive", -12, 101, 241).b("arm_l", 40, 0, 30).b("fore_l", 30, 0, 0)
+                .b("leg_l", 10, 0, 6).b("shin_l", -14, 0, 0).b("leg_r", -8, 0, -6).b("shin_r", -6, 0, 0);
+        put(HUMANOID, raise);
+
+        // Rime Breath: he fills his chest, the arms out; then leans into the cone with the glaive's butt on the ice
+        // beside him (the blow starts at 0.46) and turns his helm across it.
+        Clip breath = new Clip("breath", false);
+        breath.key(0f);
+        Key drawn = breath.key(0.36f).lift(0.03f).lean(3).b("chest", 16, 0, 0).b("head", 18, 0, 0)
+                .b("arm_r", -5, -12, -36).b("fore_r", 34, 0, 0).b("glaive", -32, 18, 43).b("arm_l", 14, 0, 50)
+                .b("fore_l", 30, 0, 0).b("leg_l", 2, 0, 6).b("leg_r", -2, 0, -6);
+        breath.key(0.44f).like(drawn).b("chest", 18, 0, 0);
+        Key blowing = breath.key(0.52f).lift(-0.05f).lean(-4).b("chest", -18, 0, 0).b("head", -4, 0, 0)
+                .b("arm_r", 23, 5, -21).b("fore_r", 12, 0, 0).b("glaive", -15, -3, 18).b("arm_l", -26, 0, 30)
+                .b("fore_l", 26, 0, 0).b("leg_l", 22, 0, 8).b("shin_l", -24, 0, 0).b("leg_r", -12, 0, -8)
+                .b("shin_r", -6, 0, 0);
+        breath.key(0.66f).like(blowing).b("chest", -18, 8, 0).b("head", -4, 10, 0);
+        breath.key(0.8f).like(blowing).b("chest", -18, -8, 0).b("head", -4, -10, 0);
+        breath.key(0.92f).like(blowing);
+        breath.key(1f);
+        put(HUMANOID, breath);
+
+        // Stomp: the right knee comes up high, the glaive upright in his fist, the left arm out; held; and the foot
+        // comes down (the cracks start at 0.62 to 0.69 of this clip).
+        Clip stomp = new Clip("stomp", false);
+        stomp.key(0f);
+        Key lifted = stomp.key(0.42f).lift(0.03f).lean(2).b("chest", 10, 0, 6).b("head", -6, 0, 0)
+                .b("arm_r", -10, -18, -33).b("fore_r", 53, 0, 0).b("glaive", -41, 19, 38).b("arm_l", 24, 0, 48)
+                .b("fore_l", 24, 0, 0).b("leg_l", -4, 0, 4).b("shin_l", -6, 0, 0).b("leg_r", 96, 0, -6)
+                .b("shin_r", -84, 0, 0);
+        stomp.key(0.58f).like(lifted).b("leg_r", 100, 0, -6).b("chest", 12, 0, 6);
+        Key stamped = stomp.key(0.65f).lift(-0.08f).lean(-4).b("chest", -18, 0, 0).b("head", -14, 0, 0)
+                .b("arm_r", 18, 4, -24).b("fore_r", 18, 0, 0).b("glaive", -21, -2, 22).b("arm_l", -6, 0, 36)
+                .b("fore_l", 20, 0, 0).b("leg_l", 30, 0, 8).b("shin_l", -44, 0, 0).b("leg_r", -6, 0, -8)
+                .b("shin_r", -10, 0, 0);
+        stomp.key(0.82f).like(stamped);
+        stomp.key(1f);
+        put(HUMANOID, stomp);
+
+        // His leap: a deep crouch with the glaive cocked back over his shoulder (he leaves the ice at 0.38); up and
+        // over with it raised in both hands; and down through the landing (0.81), the point a block into the ice
+        // before him, where he stays bent over it through the opening.
+        Clip glaiveleap = new Clip("glaiveleap", true);
+        glaiveleap.key(0f);
+        Key crouched = glaiveleap.key(0.3f).lift(-0.32f).lean(-2).b("chest", -24, 0, 0).b("head", 16, 0, 0)
+                .b("arm_r", -40, -24, -32).b("fore_r", 96, 0, 0).b("glaive", 13, -23, 17).b("arm_l", -36, 0, 24)
+                .b("fore_l", 20, 0, 0).b("leg_l", 44, 0, 8).b("shin_l", -80, 0, 0).b("leg_r", 40, 0, -8)
+                .b("shin_r", -76, 0, 0);
+        glaiveleap.key(0.38f).like(crouched);
+        Key risen = glaiveleap.key(0.5f).lift(0f).lean(4).b("chest", 14, 0, 0).b("head", -6, 0, 0)
+                .b("arm_r", 157, 3, 19).b("fore_r", 6, 0, 0).b("glaive", -124, 37, 37).b("arm_l", 132, -25, -38)
+                .b("fore_l", 0, 0, 0).b("leg_l", 34, 0, 6).b("shin_l", -60, 0, 0).b("leg_r", 10, 0, -6)
+                .b("shin_r", -34, 0, 0);
+        glaiveleap.key(0.72f).like(risen).b("chest", 18, 0, 0);
+        Key landed = glaiveleap.key(0.81f).lift(-0.31f).lean(-6).b("chest", -30, 0, 0).b("head", 14, 0, 0)
+                .b("arm_r", 61, 25, 19).b("fore_r", 65, 0, 0).b("glaive", -217, 9, 36).b("arm_l", 79, -43, -43)
+                .b("fore_l", 43, 0, 0).b("leg_l", 46, 0, 8).b("shin_l", -84, 0, 0).b("leg_r", 30, 0, -8)
+                .b("shin_r", -70, 0, 0);
+        glaiveleap.key(1f).like(landed);
+        put(HUMANOID, glaiveleap);
+
+        // The thaw (60 %): his armour of rime bursts as he throws his arms wide, the glaive flung up and out.
+        Clip burst = new Clip("burst", true);
+        burst.key(0f);
+        Key thrown = burst.key(0.14f).lift(0.03f).lean(4).b("chest", 18, 0, 0).b("head", 26, 0, 0)
+                .b("arm_r", 81, 19, -72).b("fore_r", 28, 0, 0).b("glaive", -166, -59, -23).b("arm_l", 60, 0, 78)
+                .b("fore_l", 12, 0, 0).b("leg_l", 6, 0, 10).b("leg_r", -6, 0, -10);
+        burst.key(0.6f).like(thrown).b("head", 30, 0, 0);
+        burst.key(1f).like(thrown);
+        put(HUMANOID, burst);
+
+        // The floes (30 %): the glaive turned point-down and heaved up in both hands; then driven down through the
+        // ice before him (0.42) as he goes down on one knee, and he stays there while the lake breaks.
+        Clip impale = new Clip("impale", true);
+        impale.key(0f);
+        Key heaved = impale.key(0.28f).lift(0f).lean(2).b("chest", 10, 0, 0).b("head", 10, 0, 0)
+                .b("arm_r", 128, 8, 15).b("fore_r", 2, 0, 0).b("glaive", -56, -141, 40).b("arm_l", 112, -29, -27)
+                .b("fore_l", -2, 0, 0).b("leg_l", 10, 0, 10).b("leg_r", -6, 0, -10);
+        impale.key(0.37f).like(heaved);
+        Key driven = impale.key(0.43f).lift(-0.37f).lean(-4).b("chest", -26, 0, 0).b("head", -16, 0, 0)
+                .b("arm_r", 64, 31, 21).b("fore_r", 63, 0, 0).b("glaive", -56, -59, 83).b("arm_l", 76, -30, -19)
+                .b("fore_l", 18, 0, 0).b("leg_l", 80, 0, 4).b("shin_l", -80, 0, 0).b("leg_r", 4, 0, -4)
+                .b("shin_r", -86, 0, 0);
+        impale.key(1f).like(driven).b("head", -4, 0, 0);
+        put(HUMANOID, impale);
+
+        // The end: down on one knee, the glaive stood on the ice beside him, his helm bowed over it.
+        Clip glaivekneel = new Clip("glaivekneel", true);
+        glaivekneel.key(0f);
+        Key planted = glaivekneel.key(0.12f).lift(-0.37f).lean(-2).b("chest", -10, 0, 0).b("head", -34, 0, 0)
+                .b("arm_r", 18, 3, -4).b("fore_r", 36, 0, 0).b("glaive", -40, -3, 1).b("arm_l", 34, 0, 14)
+                .b("fore_l", 34, 0, 0).b("leg_l", 80, 0, 4).b("shin_l", -80, 0, 0).b("leg_r", 4, 0, -4)
+                .b("shin_r", -86, 0, 0);
+        glaivekneel.key(1f).like(planted);
+        put(HUMANOID, glaivekneel);
+    }
+
+    /**
+     * The Ashen Sovereign (Floor 3 of the Deep). His greatsword of state rides on a bone of its own ("sword") in the
+     * right fist and is five and a half blocks long, so every angle here is solved against his rig
+     * (BossEngine/tools/bossforge/sovereign_moves.py prints this method's keys; posekit.py solves them). Enthroned
+     * he sits on the throne of the Floor 3 arena (dgn3_throne at scale 1.9, his mark 0.4 blocks ahead of its middle):
+     * the thighs on the cushion, the forearms along its arms, the right fist round the knob with the sword upright.
+     * The arcs carry the blade round his front a block over the floor at its point, the forehand from 0.5 to 0.62
+     * of the clip and the backhand from 0.72 to 0.84 (SovereignScript times its blows by the same fractions); the
+     * plant drives the point into the floor at 0.5. Kindle and crownfall come after the sword is gone.
+     */
+    private static void sovereign() {
+        Clip enthroned = new Clip("enthroned", true);
+        Key seated = enthroned.key(0f).lift(-0.26f).b("chest", 6, 0, 0).b("head", -24, 0, 0).b("arm_r", -25, 10, 10)
+                .b("fore_r", 97, 0, 0).b("sword", 7, 8, 88).b("arm_l", -27, -10, -10).b("fore_l", 98, 0, 0)
+                .b("leg_l", 68, 0, 4).b("shin_l", -60, 0, 0).b("leg_r", 68, 0, -4).b("shin_r", -60, 0, 0);
+        enthroned.key(1f).like(seated);
+        put(HUMANOID, enthroned);
+
+        Clip arise = new Clip("arise", false);
+        arise.key(0f).like(seated);
+        Key looking = arise.key(0.3f).lift(-0.26f).b("chest", 6, 0, 0).b("head", 8, 0, 0).b("arm_r", -25, 10, 10)
+                .b("fore_r", 97, 0, 0).b("sword", 7, 8, 88).b("arm_l", -27, -10, -10).b("fore_l", 98, 0, 0)
+                .b("leg_l", 68, 0, 4).b("shin_l", -60, 0, 0).b("leg_r", 68, 0, -4).b("shin_r", -60, 0, 0);
+        arise.key(0.4f).like(looking);
+        arise.key(0.62f).lift(-0.2f).lean(-6).b("chest", -20, 0, 0).b("head", 6, 0, 0).b("arm_r", -26, 12, 9)
+                .b("fore_r", 104, 0, 0).b("sword", 6, 8, 68).b("arm_l", -28, -12, -10).b("fore_l", 104, 0, 0)
+                .b("leg_l", 55, 0, 4).b("shin_l", -75, 0, 0).b("leg_r", 55, 0, -4).b("shin_r", -75, 0, 0);
+        arise.key(0.84f).lift(-0.05f).lean(-2).b("chest", -6, 0, 0).b("head", 4, 0, 0).b("leg_l", 14, 0, 2)
+                .b("shin_l", -18, 0, 0).b("leg_r", 14, 0, -2).b("shin_r", -18, 0, 0);
+        arise.key(1f);
+        put(HUMANOID, arise);
+
+        Clip decree = new Clip("decree", false);
+        decree.key(0f);
+        Key raised = decree.key(0.25f).lift(0f).lean(2).b("chest", 8, -10, 0).b("head", 16, 4, 0)
+                .b("arm_l", 166, 0, 18).b("fore_l", 8, 0, 0);
+        decree.key(0.6f).like(raised).b("head", 20, 4, 0);
+        Key pointed = decree.key(0.72f).lift(-0.03f).lean(-3).b("chest", -6, 10, 0).b("head", -2, -6, 0)
+                .b("arm_l", 90, -12, 4).b("fore_l", 2, 0, 0).b("leg_l", 12, 0, 6).b("shin_l", -14, 0, 0)
+                .b("leg_r", -6, 0, -4);
+        decree.key(0.9f).like(pointed);
+        decree.key(1f);
+        put(HUMANOID, decree);
+
+        Clip arcs = new Clip("arcs", false);
+        arcs.key(0f);
+        Key cocked = arcs.key(0.36f).lift(-0.1f).b("chest", -4, -40, 4).b("head", 0, 32, 0).b("arm_r", -18, 6, -24)
+                .b("fore_r", 105, 0, 0).b("sword", -80, 128, -45).b("arm_l", 54, -48, -22).b("fore_l", 18, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        arcs.key(0.5f).like(cocked);
+        arcs.key(0.56f).lift(-0.1f).lean(-3).b("chest", -14, 6, 0).b("head", 6, -6, 0).b("arm_r", 42, 19, 9)
+                .b("fore_r", 17, 0, 0).b("sword", -163, 174, -21).b("arm_l", 43, -32, -21).b("fore_l", 19, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        arcs.key(0.62f).lift(-0.1f).b("chest", -8, 52, -4).b("head", 0, -36, 0).b("arm_r", 51, 38, 7)
+                .b("fore_r", 7, 0, 0).b("sword", -214, 208, -22).b("arm_l", 38, -17, -33).b("fore_l", 25, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        Key recocked = arcs.key(0.72f).lift(-0.1f).b("chest", -4, 46, -2).b("head", 0, -30, 0).b("arm_r", 50, 52, 13)
+                .b("fore_r", 31, 0, 0).b("sword", -230, 198, -15).b("arm_l", 21, -23, -32).b("fore_l", 65, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        arcs.key(0.78f).lift(-0.1f).lean(-3).b("chest", -14, -4, 0).b("head", 6, 6, 0).b("arm_r", 50, 20, 22)
+                .b("fore_r", 6, 0, 0).b("sword", -158, 181, -23).b("arm_l", 28, -29, -22).b("fore_l", 42, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        Key backswept = arcs.key(0.84f).lift(-0.1f).b("chest", -8, -50, 4).b("head", 0, 34, 0).b("arm_r", 36, -1, 22)
+                .b("fore_r", 20, 0, 0).b("sword", -125, 124, -60).b("arm_l", 47, -32, -12).b("fore_l", 18, 0, 0)
+                .b("leg_l", 16, 0, 10).b("shin_l", -28, 0, 0).b("leg_r", 16, 0, -10).b("shin_r", -28, 0, 0);
+        arcs.key(0.94f).like(backswept).b("head", 4, 28, 0);
+        arcs.key(1f);
+        put(HUMANOID, arcs);
+
+        Clip summon = new Clip("summon", true);
+        summon.key(0f);
+        Key summoned = summon.key(0.3f).lift(0.01f).lean(2).b("chest", 12, 0, 0).b("head", 24, 0, 0)
+                .b("arm_r", 149, 6, 4).b("fore_r", -1, 0, 0).b("sword", 8, 6, 171).b("arm_l", 150, -10, 26)
+                .b("fore_l", 14, 0, 0).b("leg_l", 4, 0, 6).b("leg_r", -4, 0, -6);
+        summon.key(0.76f).like(summoned).b("chest", 14, 3, 0).b("head", 28, 6, 0);
+        Key loosed = summon.key(0.9f).lift(-0.04f).lean(-4).b("chest", -16, 0, 0).b("head", -8, 0, 0)
+                .b("arm_r", 44, 17, 2).b("fore_r", 72, 0, 0).b("sword", 0, 13, 237).b("arm_l", 60, 0, 30)
+                .b("fore_l", 20, 0, 0).b("leg_l", 12, 0, 6).b("shin_l", -14, 0, 0).b("leg_r", -8, 0, -6)
+                .b("shin_r", -6, 0, 0);
+        summon.key(1f).like(loosed);
+        put(HUMANOID, summon);
+
+        Clip plant = new Clip("plant", true);
+        plant.key(0f);
+        Key heaved = plant.key(0.3f).lift(0f).lean(2).b("chest", 10, 0, 0).b("head", 12, 0, 0).b("arm_r", 132, 10, 24)
+                .b("fore_r", 7, 0, 0).b("sword", -14, 17, -29).b("arm_l", 137, -24, -23).b("fore_l", 1, 0, 0)
+                .b("leg_l", 10, 0, 10).b("leg_r", -6, 0, -10);
+        plant.key(0.42f).like(heaved);
+        Key planted = plant.key(0.5f).lift(-0.12f).lean(-4).b("chest", -20, 0, 0).b("head", -10, 0, 0)
+                .b("arm_r", 68, 29, 22).b("fore_r", 53, 0, 0).b("sword", -18, 39, -75).b("arm_l", 86, -31, -21)
+                .b("fore_l", 46, 0, 0).b("leg_l", 30, 0, 8).b("shin_l", -50, 0, 0).b("leg_r", 10, 0, -8)
+                .b("shin_r", -20, 0, 0);
+        plant.key(1f).like(planted).b("head", -4, 0, 0);
+        put(HUMANOID, plant);
+
+        Clip kindle = new Clip("kindle", true);
+        kindle.key(0f);
+        Key kindled = kindle.key(0.2f).lift(0.03f).lean(4).b("chest", 16, 0, 0).b("head", 24, 0, 0)
+                .b("arm_r", 62, 0, -80).b("fore_r", 10, 0, 0).b("arm_l", 62, 0, 80).b("fore_l", 10, 0, 0)
+                .b("leg_l", 6, 0, 10).b("leg_r", -6, 0, -10);
+        kindle.key(0.7f).like(kindled).b("head", 30, 0, 0);
+        kindle.key(1f).like(kindled);
+        put(HUMANOID, kindle);
+
+        Clip crownfall = new Clip("crownfall", true);
+        crownfall.key(0f);
+        Key knelt = crownfall.key(0.25f).lift(-0.37f).lean(-2).b("chest", -12, 0, 0).b("head", -18, 0, 0)
+                .b("arm_r", 20, 0, -16).b("fore_r", 16, 0, 0).b("arm_l", 40, 0, 12).b("fore_l", 30, 0, 0)
+                .b("leg_l", 80, 0, 4).b("shin_l", -80, 0, 0).b("leg_r", 4, 0, -4).b("shin_r", -86, 0, 0);
+        crownfall.key(0.45f).like(knelt);
+        Key bowed = crownfall.key(0.7f).lift(-0.37f).lean(-6).b("chest", -26, 0, 0).b("head", -46, 0, 0)
+                .b("arm_r", 20, 0, -16).b("fore_r", 16, 0, 0).b("arm_l", 40, 0, 12).b("fore_l", 30, 0, 0)
+                .b("leg_l", 80, 0, 4).b("shin_l", -80, 0, 0).b("leg_r", 4, 0, -4).b("shin_r", -86, 0, 0);
+        crownfall.key(1f).like(bowed);
+        put(HUMANOID, crownfall);
     }
 
     private static void bird() {

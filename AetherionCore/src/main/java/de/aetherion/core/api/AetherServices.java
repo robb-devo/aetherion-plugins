@@ -23,6 +23,7 @@ public final class AetherServices {
     private static volatile MiningAccess mining;
     private static volatile HarvestAccess harvest;
     private static volatile DungeonAccess dungeons;
+    private static volatile DeepAccess deep;
     private static volatile TalkAccess talk;
     private static volatile StoryAccess story;
     private static volatile LangAccess lang;
@@ -174,6 +175,21 @@ public final class AetherServices {
 
     public static HarvestAccess harvest() {
         return harvest;
+    }
+
+    /** The Deep's gear side (AetherionItems), or null. */
+    public static DeepAccess deep() {
+        return deep;
+    }
+
+    public static void registerDeep(DeepAccess access) {
+        deep = access;
+    }
+
+    public static void clearDeep(DeepAccess access) {
+        if (deep == access) {
+            deep = null;
+        }
     }
 
     public static DungeonAccess dungeons() {

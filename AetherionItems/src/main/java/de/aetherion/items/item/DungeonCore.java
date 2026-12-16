@@ -1,10 +1,6 @@
 package de.aetherion.items.item;
 
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.dungeon.DungeonArmor;
-import de.aetherion.items.dungeon.DungeonCalling;
-import de.aetherion.items.dungeon.DungeonGearTier;
-import de.aetherion.items.dungeon.DungeonWeaponKind;
 import de.aetherion.items.manager.EquippedGear;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.Rarity;
@@ -24,11 +20,9 @@ public final class DungeonCore {
     public static final int MAX_TIER = 3;
     public static final String ITEM_ID = "dungeon_core";
     public static final String BOSS_CORE_HINT =
-            "§8Dungeon Core → dungeon gear, levels inside.";
+            "§8Takes Dungeon Cores at the Reliquary Bench.";
     public static final String AETHERION_CORE_HINT =
-            "§8Dungeonized · cores: stronger mini, less CD.";
-    public static final String ATTUNED_CORE_HINT =
-            "§8Anvil + Dungeon Core: rarity up, +25 cap.";
+            "§8Cores: stronger mini, less cooldown.";
 
     private static final Set<String> INFUSABLE = Set.of(
             "warped_blade",
@@ -146,14 +140,11 @@ public final class DungeonCore {
         }
         String lower = itemId.toLowerCase(Locale.ROOT);
         // Mining / farming / foraging / fishing skill sets stay out on purpose.
-        // Only boss uniques + dungeon calling/weapon gear accept cores.
+        // Only boss uniques and the Deep's own gear accept cores (on the Deep's gear a Core is the ladder's lift).
         if (INFUSABLE.contains(lower)) {
             return true;
         }
-        if (DungeonWeaponKind.fromItemId(lower) != null) {
-            return true;
-        }
-        return DungeonCalling.fromItemId(lower) != null;
+        return de.aetherion.items.dungeon.DeepGear.isGear(lower);
     }
 
     public static boolean isAetherionEndgame(String itemId) {
@@ -168,31 +159,10 @@ public final class DungeonCore {
     }
 
     public static String coreHint(String itemId) {
-        if (isAetherionEndgame(itemId)) {
-            return AETHERION_CORE_HINT;
-        }
-        if (DungeonArmor.isAttuned(itemId)) {
-            return ATTUNED_CORE_HINT;
-        }
-        DungeonWeaponKind kind = DungeonWeaponKind.fromItemId(itemId);
-        if (kind != null && DungeonGearTier.fromItemId(itemId) == DungeonGearTier.T1) {
-            return ATTUNED_CORE_HINT;
-        }
-        if (DungeonArmor.isRelicTierGear(itemId)) {
-            // P3 B2: name the overworld cut (stays a replaceable core hint: "dungeon core" + "dungeon gear").
-            int share = (int) Math.round(DungeonGearTier.fromItemId(itemId).overworldMultiplier() * 100.0d);
-            return "§8Overworld " + share + "% · Dungeon Core → dungeon gear.";
-        }
-        return BOSS_CORE_HINT;
+        return isAetherionEndgame(itemId) ? AETHERION_CORE_HINT : BOSS_CORE_HINT;
     }
 
     public static String coreHint(ItemStack item, ItemManager items) {
-        if (item != null && items != null && DungeonArmor.isNativeDungeonGear(item, items)) {
-            if (isAetherionEndgame(items.getItemId(item))) {
-                return AETHERION_CORE_HINT;
-            }
-            return ATTUNED_CORE_HINT;
-        }
         return coreHint(items == null ? null : items.getItemId(item));
     }
 
@@ -231,7 +201,8 @@ public final class DungeonCore {
         if (plain.contains("infused") && plain.contains("dungeon core")) {
             return false;
         }
-        if (plain.startsWith("dungeonized")) {
+        if (plain.startsWith("dungeonized") || plain.startsWith("takes dungeon cores")
+                || plain.startsWith("cores: stronger mini")) {
             return true;
         }
         if (plain.contains("anvil +") && plain.contains("core")) {
@@ -341,15 +312,6 @@ public final class DungeonCore {
             }
         }
         return max;
-    }
-
-    public static double dungeonStatMultiplier(int tier) {
-        return switch (Math.max(0, Math.min(MAX_TIER, tier))) {
-            case 1 -> 1.08d;
-            case 2 -> 1.22d;
-            case 3 -> 1.40d;
-            default -> 1.0d;
-        };
     }
 
     public static double warpedRange(int tier) {
@@ -585,6 +547,10 @@ public final class DungeonCore {
                 next.add(infusedLine(tier));
                 continue;
             }
+            if (plain.contains("dungeon-bound weapon")) {
+                // gear levels are gone: the line that promised them goes with them
+                continue;
+            }
             if ((plain.contains("in dungeons:") || plain.startsWith("in dungeons"))
                     && plain.contains("%")
                     && !plain.contains("gear level")
@@ -703,19 +669,6 @@ public final class DungeonCore {
                         + " §8for a full shot.");
             }
         }
-        if (tier > 0 && isWeaponId(id)) {
-            boolean bound = false;
-            for (String line : next) {
-                String plain = line.replaceAll("§.", "").toLowerCase(Locale.ROOT);
-                if (plain.contains("dungeon-bound") || plain.contains("dungeon weapon")) {
-                    bound = true;
-                    break;
-                }
-            }
-            if (!bound) {
-                next.add("§5Dungeon-bound weapon. Levels in dungeons.");
-            }
-        }
         if (id.contains("shortbow") && tier > 0) {
             boolean hasVolley = false;
             for (String line : next) {
@@ -744,27 +697,6 @@ public final class DungeonCore {
 
     private static String infusedLine(int tier) {
         return "§dInfused: Dungeon Core §f" + roman(tier) + "/" + roman(MAX_TIER);
-    }
-
-    private static boolean isWeaponId(String id) {
-        if (id == null || id.isBlank()) {
-            return false;
-        }
-        return id.contains("sword")
-                || id.contains("bow")
-                || id.contains("blade")
-                || id.contains("axe")
-                || id.contains("stick")
-                || id.contains("wand")
-                || id.contains("mace")
-                || id.contains("staff")
-                || id.contains("glaive")
-                || id.contains("cleaver")
-                || id.contains("knife")
-                || id.contains("dagger")
-                || id.contains("maul")
-                || id.contains("gaff")
-                || id.contains("fang");
     }
 
     private static int clamp(int tier) {

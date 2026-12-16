@@ -1,0 +1,270 @@
+# The pool of Floor 3. Written by AetherionDungeons/tools/dungeon/export.py: do not edit by hand.
+version: 3
+floor: 3
+name: "The Throne of Ashes"
+gap: 11
+seal: minecraft:polished_blackstone_bricks
+door: {cmd: 9306, scale: 1.667, lift: 2.500}
+gate: {cmd: 9305, scale: 1.667, lift: 2.500, rise: 3.7, ticks: 24}
+par-seconds: 1320
+spine: [["MEDIUM", "LARGE"], ["LARGE"], ["MEDIUM", "LARGE"], ["LARGE", "HUGE"], ["MEDIUM", "LARGE"], ["HUGE"]]
+branches: 3
+branch: ["MEDIUM"]
+rooms:
+  f3_ash_stair:
+    file: f3_ash_stair.nbt
+    title: "The Ash Stair"
+    class: LOBBY
+    size: 31
+    height: 25
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ"]
+    props: f3_ash_stair.props.json
+    marks: {"spawn": [[15.5, 9, 6.5, 0.0]], "warden": [[15.5, 1, 26.5, 180.0]]}
+  f3_banquet:
+    file: f3_banquet.nbt
+    title: "The Banquet"
+    class: LARGE
+    size: 41
+    height: 24
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [20, 11]
+    pads: [[20, 14], [20, 19], [20, 24], [21, 29], [9, 11], [9, 20], [31, 11], [31, 20], [31, 28], [18, 10], [22, 10], [26, 31], [9, 14]]
+    props: f3_banquet.props.json
+  f3_burnt_library:
+    file: f3_burnt_library.nbt
+    title: "The Burnt Library"
+    class: LARGE
+    size: 41
+    height: 28
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [17, 21]
+    pads: [[16, 16], [16, 24], [24, 24], [7, 15], [7, 26], [33, 16], [33, 26], [14, 32], [26, 32], [7, 8, 7], [33, 8, 7], [7, 30, 7], [33, 30, 7], [20, 33, 7], [8, 20, 7], [32, 20, 7]]
+    props: f3_burnt_library.props.json
+  f3_cor_ash:
+    file: f3_cor_ash.nbt
+    title: "Ash Passage"
+    class: CORRIDOR
+    size: 11
+    height: 12
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f3_cor_ash.props.json
+  f3_cor_court:
+    file: f3_cor_court.nbt
+    title: "Court Passage"
+    class: CORRIDOR
+    size: 11
+    height: 12
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f3_cor_court.props.json
+  f3_cor_kings:
+    file: f3_cor_kings.nbt
+    title: "Passage of Kings"
+    class: CORRIDOR
+    size: 11
+    height: 12
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f3_cor_kings.props.json
+  f3_cor_seam:
+    file: f3_cor_seam.nbt
+    title: "Ember Passage"
+    class: CORRIDOR
+    size: 11
+    height: 12
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    props: f3_cor_seam.props.json
+  f3_council_chamber:
+    file: f3_council_chamber.nbt
+    title: "The Council Chamber"
+    class: LARGE
+    size: 41
+    height: 26
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [20, 16]
+    pads: [[17, 17], [23, 17], [17, 23], [23, 23], [20, 11], [20, 29], [11, 20], [29, 20], [12, 12, 2], [28, 12, 2], [12, 28, 2], [28, 28, 2]]
+    props: f3_council_chamber.props.json
+  f3_crown_chapel:
+    file: f3_crown_chapel.nbt
+    title: "Chapel of the Crown"
+    class: MEDIUM
+    size: 31
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [15, 9]
+    pads: [[15, 13], [15, 19], [15, 24], [6, 11], [6, 23], [24, 11], [24, 23], [6, 17], [24, 18], [13, 6, 2], [17, 6, 2]]
+    props: f3_crown_chapel.props.json
+    marks: {"shrine": [[15, 3, 7]]}
+  f3_crown_vault:
+    file: f3_crown_vault.nbt
+    title: "The Crown Vault"
+    class: EXIT
+    size: 31
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MINZ"]
+    props: f3_crown_vault.props.json
+    marks: {"reliquary": [[15.5, 2, 11.5, 180.0], [19.5, 2, 14.5, 180.0], [17.5, 2, 18.5, 180.0], [13.5, 2, 18.5, 180.0], [11.5, 2, 14.5, 180.0]], "exit": [[13, 5, 27, 17, 8, 28]]}
+  f3_gallery_of_kings:
+    file: f3_gallery_of_kings.nbt
+    title: "Gallery of Kings"
+    class: MEDIUM
+    size: 31
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [15, 10]
+    pads: [[12, 12], [18, 12], [15, 15], [12, 17], [19, 15], [14, 24], [6, 8], [6, 22], [24, 8], [24, 22], [6, 15], [24, 16]]
+    props: f3_gallery_of_kings.props.json
+  f3_great_kitchen:
+    file: f3_great_kitchen.nbt
+    title: "The Great Kitchen"
+    class: MEDIUM
+    size: 31
+    height: 18
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [15, 15]
+    pads: [[7, 8], [23, 8], [15, 9], [6, 18], [24, 18], [15, 20], [14, 13], [16, 25], [7, 26], [23, 26]]
+    props: f3_great_kitchen.props.json
+  f3_hall_of_audience:
+    file: f3_hall_of_audience.nbt
+    title: "The Hall of Audience"
+    class: HUGE
+    size: 51
+    height: 26
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [25, 44]
+    pads: [[20, 31], [30, 31], [20, 39], [30, 39], [13, 31], [37, 35], [13, 39], [37, 43], [25, 8], [19, 10], [31, 10], [13, 6], [37, 6], [5, 9, 2], [45, 9, 2], [5, 40, 2], [45, 40, 2]]
+    props: f3_hall_of_audience.props.json
+  f3_heralds_court:
+    file: f3_heralds_court.nbt
+    title: "The Herald's Court"
+    class: WARDEN
+    size: 51
+    height: 26
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ"]
+    loot: [25, 28]
+    pads: [[17, 31], [33, 31], [20, 37], [16, 13], [34, 13], [25, 10], [16, 23], [34, 21], [6, 14, 3], [6, 34, 3], [44, 14, 3], [44, 36, 3]]
+    props: f3_heralds_court.props.json
+    marks: {"warden": [[25.5, 2, 20.5, 0.0]], "herald_bowl": [[31, 1, 24], [28, 1, 27], [22, 1, 27], [19, 1, 24], [19, 1, 18], [22, 1, 15], [28, 1, 15], [31, 1, 18]]}
+  f3_long_dance:
+    file: f3_long_dance.nbt
+    title: "The Long Dance"
+    class: LARGE
+    size: 41
+    height: 22
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [20, 26]
+    pads: [[14, 12], [14, 28], [20, 12], [26, 12], [26, 28], [32, 12], [32, 28], [32, 20], [17, 20], [24, 20], [6, 12, 6], [6, 20, 6], [6, 28, 6]]
+    props: f3_long_dance.props.json
+  f3_outer_court:
+    file: f3_outer_court.nbt
+    title: "The Outer Court"
+    class: LARGE
+    size: 41
+    height: 25
+    base: 3
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [20, 15, -2]
+    pads: [[5, 12], [5, 28], [35, 12], [35, 28], [12, 5], [28, 5], [12, 35], [28, 35], [20, 12, -2], [20, 28, -2], [12, 20, -2], [28, 20, -2], [10, 10, -2], [30, 10, -2], [10, 30, -2], [30, 30, -2]]
+    props: f3_outer_court.props.json
+  f3_petitioners:
+    file: f3_petitioners.nbt
+    title: "The Petitioners' Wait"
+    class: MEDIUM
+    size: 31
+    height: 20
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [14, 4, 4]
+    pads: [[15, 14], [15, 21], [8, 17], [22, 17], [5, 11], [25, 11], [24, 24], [5, 5], [25, 5], [11, 5, 4], [19, 5, 4]]
+    props: f3_petitioners.props.json
+  f3_processional:
+    file: f3_processional.nbt
+    title: "The Broken Processional"
+    class: HUGE
+    size: 51
+    height: 36
+    base: 12
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [25, 44]
+    pads: [[25, 16], [25, 21], [25, 29], [25, 34], [25, 25], [10, 8], [40, 8], [18, 6], [32, 6], [10, 42], [40, 42], [18, 44], [32, 44], [5, 22], [45, 28], [14, 25], [36, 25]]
+    props: f3_processional.props.json
+  f3_robing_room:
+    file: f3_robing_room.nbt
+    title: "The Robing Room"
+    class: MEDIUM
+    size: 31
+    height: 20
+    base: 2
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ"]
+    loot: [18, 8]
+    pads: [[12, 9], [24, 9], [12, 21], [24, 21], [24, 15], [11, 15], [16, 25], [18, 15, 1], [4, 9, 5], [4, 18, 5]]
+    props: f3_robing_room.props.json
+  f3_rolls_office:
+    file: f3_rolls_office.nbt
+    title: "The Rolls Office"
+    class: MEDIUM
+    size: 31
+    height: 20
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [15, 9]
+    pads: [[10, 12], [20, 12], [15, 17], [10, 22], [20, 22], [15, 24], [9, 8], [4, 9, 6], [27, 13, 6], [12, 3, 6], [18, 4, 6]]
+    props: f3_rolls_office.props.json
+  f3_tally_hall:
+    file: f3_tally_hall.nbt
+    title: "The Tally Hall"
+    class: MEDIUM
+    size: 31
+    height: 18
+    base: 2
+    weight: 3
+    doors: ["MAXX", "MAXZ", "MINX"]
+    loot: [15, 10]
+    pads: [[8, 10], [22, 10], [8, 25], [22, 25], [15, 24], [12, 11], [18, 11], [6, 18], [24, 18], [15, 17, -1], [10, 4], [20, 4]]
+    props: f3_tally_hall.props.json
+  f3_throne:
+    file: f3_throne.nbt
+    title: "The Throne of Ashes"
+    class: BOSS
+    size: 97
+    height: 56
+    base: 12
+    weight: 3
+    doors: ["MINZ", "MAXZ"]
+    enter: "MAXZ"
+    pads: [[36, 42], [60, 42], [33, 52], [63, 52], [42, 58], [54, 58], [35, 63], [61, 63], [44, 50], [52, 50], [34, 39], [62, 39]]
+    props: f3_throne.props.json
+    marks: {"throne": [[48.5, 5, 33.5, 0.0]], "boss_from": [[48.5, 5, 33.9, 0.0]], "boss": [[48.5, 1, 41.5, 0.0]], "platform": [[28, 0, 28, 68, 0, 68]], "causeway": [[46, 0, 3, 50, 0, 27], [46, 0, 69, 50, 0, 93]], "ring1": [[3, -11, 3, 45, 5, 15], [51, -11, 3, 93, 5, 15], [3, -11, 81, 45, 5, 93], [51, -11, 81, 93, 5, 93], [3, -11, 16, 15, 5, 80], [81, -11, 16, 93, 5, 80]], "ring2": [[16, -11, 16, 45, 5, 27], [51, -11, 16, 80, 5, 27], [16, -11, 69, 45, 5, 80], [51, -11, 69, 80, 5, 80], [16, -11, 28, 27, 5, 68], [69, -11, 28, 80, 5, 68]], "lance": [[34, 1, 29, 0.0], [62, 1, 29, 0.0], [38, 1, 67, 180.0], [58, 1, 67, 180.0], [29, 1, 40, 270.0], [29, 1, 58, 270.0], [67, 1, 40, 90.0], [67, 1, 58, 90.0]], "decree": [[39, 1, 46], [57, 1, 46], [39, 1, 60], [57, 1, 60]], "gate": [[48, 1, 2]], "gate_box": [[46, 1, 2, 50, 4, 2]]}
