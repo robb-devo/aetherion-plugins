@@ -452,3 +452,210 @@ def f3_great_kitchen():
     r.views = [((15.5, 2.6, 27.5), (15.5, 2.5, 3.0)), ((3.5, 2.6, 26.0), (20.0, 2.0, 5.0)),
                ((15.5, 2.6, 7.5), (15.5, 2.5, 21.0)), ((26.0, 2.6, 9.0), (6.0, 2.0, 3.0))]
     return r.finish()
+
+
+@room
+def f3_petitioners():
+    """The Petitioners' Wait: the antechamber where the commons waited to be heard. Benches in ranks either side, a
+    railed lane up the middle to a broad stair, and at its head the usher's door. The line never broke: they stand
+    in it still, as ash, along the rail, up the stair and before the door, and the fire has welded the door shut.
+    Over the back ranks the roof is gone."""
+    r = k3.room("f3_petitioners", 31, 18, depth=2, cls="MEDIUM", title="The Petitioners' Wait")
+    TOP, L = 10, 4
+    k3.coffered(r, 3, 3, 27, 27, top=TOP, pitch=4, ox=3, oz=3)
+    r.air &= ~r.box(9, 1, 3, 21, L, 7)                                  # the landing at the stair's head
+    r.carve(r.box(13, L + 1, 2, 17, L + 4, 2))                          # the usher's door, in its niche
+    hole = k3.fallen_roof(r, 8.0, 24.0, 4.0, TOP + 1, seed=7, rz=3.6, peak=2.4, lean=(-0.6, 0.8))
+    r.door("MINX", deep=3)
+    r.door("MAXX", deep=3)
+    r.door("MAXZ", deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    k3.band(r, wall, 5)
+    k3.band(r, wall & (r.Z <= 3), L + 6)
+    k3.pilasters(r, wall, xs=(7, 11, 19, 23), zs=(11, 15, 19, 23), y1=1, y2=TOP)
+    kit.paint(r, floor & (r.Y == 0) & (r.X >= 13) & (r.X <= 17) & (r.Z >= 12), F3["aisle"], 4.0)
+    # the stair and its landing, the balustrade round the landing, the frame of the usher's door
+    k3.steps(r, 9, 1, 11, "north", L, width=13)
+    k3.steps(r, 13, 1, 11, "north", L, width=5, mat="polished_deepslate")
+    for z in range(3, 8):
+        for x in (9, 21):
+            r.set(x, L + 1, z, "polished_blackstone_brick_wall" if z not in (3, 7) else "polished_blackstone")
+    for x in (10, 11, 19, 20):
+        r.set(x, L + 1, 7, "polished_blackstone_brick_wall")
+    for i, z in enumerate((11, 10, 9, 8)):
+        for x in (9, 21):
+            r.set(x, 2 + i, z, "polished_blackstone_brick_wall")
+    for y in range(L + 1, L + 6):
+        for x in (12, 18):
+            r.set(x, y, 2, "polished_blackstone" if y < L + 5 else F3["band"])
+    for x in range(12, 19):
+        r.set(x, L + 5, 2, F3["band"] if x != 15 else F3["cap"])
+    # the rails of the lane: walls on posts, a gap halfway to cross
+    for z in range(13, 26):
+        if z in (18, 19):
+            continue
+        for x in (12, 18):
+            post = z in (13, 17, 20, 25)
+            r.set(x, 1, z, "polished_blackstone" if post else "polished_blackstone_brick_wall")
+            if post:
+                r.set(x, 2, z, F3["band"])
+    # --- pads, loot
+    r.loot = (14, 4, L)
+    for p in ((15, 14), (15, 21), (8, 17), (22, 17), (5, 11), (25, 11), (24, 24), (5, 5), (25, 5)):
+        r.pad(*p)
+    for p in ((11, 5), (19, 5)):
+        r.pad(p[0], p[1], L)
+    # --- the benches in ranks; under the fallen roof only what it left
+    for x in (7, 10, 20, 23):
+        for z in (14, 17, 20, 23):
+            if x < 12 and z >= 20 and core.hash01(x, 1, z, r.seed) < 0.75:
+                continue
+            h = core.hash01(x, 2, z, r.seed)
+            r.stand("dgn3_bench", x, z, yaw=180.0 + (h - 0.5) * 10.0, scale=1.0, dz=(h - 0.5) * 0.3)
+    # --- the line: along the lane, up the stair, before the door
+    line = ((15, 24, 1), (15, 22, 1), (16, 20, 1), (15, 17, 1), (14, 15, 1), (15, 13, 1), (15, 10, 3), (16, 8, 5),
+            (16, 5, L + 1))
+    for i, (x, z, y) in enumerate(line):
+        h = core.hash01(x, 4, z, r.seed)
+        r.stand("dgn3_ash_wait", x, z, y=y, yaw=180.0 + (h - 0.5) * 24.0, scale=0.95 + 0.1 * h,
+                dx=(h - 0.5) * 0.3)
+    r.stand("dgn3_ash_kneel", 17, 14, yaw=200.0, scale=0.95)            # one who could not stand any more
+    r.stand("dgn3_ash_heap", 13, 23, yaw=50.0, scale=0.9)
+    r.prop("dgn3_door", 15.5, L + 1, 2.5, 0.0, 5.0 / 3.0)                # welded shut
+    k3.free(r, *[(x, z) for x in range(13, 18) for z in range(8, 26)])
+    drop = hole
+    drop()
+    k3.scorch(r, floor | wall | ceil, 8, 24, 7.0, top=12, seed=3)
+    k3.scorch(r, wall | floor, 15, 3, 4.0, top=8, seed=4)
+    for x in (12, 18):
+        k3.slag(r, x, 2, L + 1, L + 4, seed=x, pool=None)
+    # --- light
+    k3.bowl(r, 11, 3, y=L + 1, level=13, scale=1.0)
+    k3.bowl(r, 19, 3, y=L + 1, level=13, scale=1.0)
+    k3.bowl(r, 8, 12, level=12, scale=1.1)
+    k3.bowl(r, 22, 12, level=12, scale=1.1)
+    k3.bowl(r, 25, 22, level=12, scale=1.0)
+    for (x, z) in ((12, 13), (18, 13), (12, 20), (18, 20), (18, 25)):
+        k3.bowl(r, x, z, y=3, level=11, scale=0.8)                      # lamps on the rail's posts
+    k3.chandelier(r, 9, 18, drop=3, level=14, scale=2.0)
+    k3.chandelier(r, 21, 20, drop=3, level=14, scale=2.0)
+    for (x, z, side) in ((3, 9, "west"), (27, 9, "east"), (3, 21, "west"), (27, 21, "east"), (5, 3, "north"),
+                         (25, 3, "north"), (21, 27, "south"), (11, 27, "south")):
+        k3.sconce(r, x, 3, z, side, level=10)
+    k3.seam(r, 15, 19, yaw=0.0, scale=2.0, level=8)
+    k3.seam(r, 24, 15, yaw=110.0, scale=1.8, level=8)
+    r.on_wall("dgn3_banner", 10, 8, 3, "north", scale=1.8)
+    r.on_wall("dgn3_banner", 20, 8, 3, "north", scale=1.8)
+    # --- ash
+    k3.ash(r, 7.5, 24.0, 4.2, peak=1.4, seed=5)
+    k3.ash(r, 25.0, 25.0, 2.2, peak=1.0, seed=6)
+    k3.ash_film(r, 3, 8, 27, 27, share=0.35, seed=7)
+    k3.ash_film(r, 9, 3, 21, 7, share=0.3, seed=8, y0=L + 1)
+    r.views = [((15.5, 2.7, 27.5), (15.5, 5.0, 3.0)), ((15.5, L + 2.6, 6.5), (15.5, 2.0, 24.0)),
+               ((25.0, 2.6, 25.0), (8.0, 4.0, 14.0)), ((5.0, 2.6, 12.0), (20.0, 4.0, 22.0))]
+    return r.finish()
+
+
+@room
+def f3_tally_hall():
+    """The Tally Hall: the treasury's counting room. Counters down both sides with their tellers, the great scales,
+    a coin floor sunk in the middle where it was poured and counted, and at the back the strongroom behind its
+    bars. The gold ran: it came out of the strongroom in rivers, through the bars (they sagged open in the heat),
+    across the floor and down into the sunk floor, and froze there. The tellers' ash is still at the counters,
+    counting."""
+    r = k3.room("f3_tally_hall", 31, 16, depth=2, cls="MEDIUM", title="The Tally Hall")
+    TOP = 9
+    k3.coffered(r, 3, 8, 27, 27, top=TOP, pitch=4, ox=3, oz=8)
+    r.carve(r.box(8, 1, 2, 22, 5, 6))                                   # the strongroom
+    r.carve(r.box(13, 1, 7, 17, 5, 7))                                  # its barred mouth
+    r.carve(r.box(10, 0, 13, 20, 0, 21))                                # the sunk coin floor
+    r.door("MINX", deep=3)
+    r.door("MAXX", deep=3)
+    r.door("MAXZ", deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    k3.band(r, wall & (r.Z >= 8), 5)
+    k3.pilasters(r, wall & (r.Z >= 8), xs=(7, 11, 19, 23), zs=(12, 20, 24), y1=1, y2=TOP)
+    kit.paint(r, floor & (r.Z <= 6), [("polished_blackstone", 5), ("polished_blackstone_bricks", 2)])
+    kit.paint(r, wall & (r.Z <= 7) & (r.Y >= 1), [("polished_blackstone_bricks", 6), ("chiseled_polished_blackstone", 0.6),
+                                                  ("gilded_blackstone", 0.4)])
+    for y in range(1, 6):                                               # the strongroom's iron-bound jambs
+        for x in (12, 18):
+            r.set(x, y, 7, "polished_blackstone")
+    for x in range(12, 19):
+        r.set(x, 6, 7, F3["band"] if x != 15 else F3["cap"])
+    # the sunk floor: a step down all round, its floor of the treasury's pale stone with the gilt circle
+    for x in range(10, 21):
+        for z in range(13, 22):
+            edge = x in (10, 20) or z in (13, 21)
+            if edge:
+                face = "south" if z == 13 else "north" if z == 21 else "east" if x == 10 else "west"
+                r.set(x, 0, z, stair(F3["stair"], face))
+            else:
+                d = math.hypot(x - 15, z - 17)
+                r.set(x, -1, z, F3["gilt"] if abs(d - 2.6) < 0.5 else "polished_deepslate")
+    # the rivers of gold: out of the strongroom, through the bars, across the floor and down into the sunk floor
+    path = []
+    for z in range(3, 27):
+        x = 15 + int(round(2.2 * math.sin(z * 0.45) + (1.5 if z > 21 else 0.0)))
+        path += [(x, z), (x + (1 if z % 3 else -1), z)]
+    path += [(x, z) for z in range(15, 20) for x in (8, 9) if core.hash01(x, 6, z, 1) < 0.6]
+    for (x, z) in path:
+        for y in (0, -1):
+            n = r.name(x, y, z)
+            if r.is_air(x, y + 1, z) and n not in ("air", "light") and "stairs" not in n:
+                h = core.hash01(x, y, z, r.seed + 9)
+                r.set(x, y, z, "raw_gold_block" if h < 0.35 else F3["gilt"])
+                break
+    # --- pads, loot
+    r.loot = (15, 10)
+    for p in ((8, 10), (22, 10), (8, 25), (22, 25), (15, 24), (12, 11), (18, 11), (6, 18), (24, 18)):
+        r.pad(*p)
+    r.pad(15, 17, -1)
+    for p in ((10, 4), (20, 4)):
+        r.pad(*p)
+    # --- the strongroom's bars, sagged open; the gold inside, run together
+    r.prop("dgn3_bars_sagged", 15.5, 1, 7.5, 0.0, 2.5)
+    for (x, z, yaw, sc) in ((10, 3, 20.0, 1.3), (20, 3, 200.0, 1.2), (13, 5, 90.0, 1.0), (18, 2, 300.0, 1.1),
+                            (16, 4, 150.0, 0.9)):
+        r.stand("dgn3_coins", x, z, yaw=yaw, scale=sc)
+    r.stand("dgn3_slag", 15, 3, yaw=40.0, scale=1.4)
+    r.stand("dgn3_slag", 21, 5, yaw=120.0, scale=1.1)
+    # --- the counters down both sides, a teller at each; the scales at the sunk floor's head
+    for (x, z, yaw, tx) in ((6, 11, 270.0, 5), (6, 22, 270.0, 5), (24, 11, 90.0, 25), (24, 22, 90.0, 25)):
+        r.stand("dgn3_counter", x, z, yaw=yaw, scale=1.0)
+        r.stand("dgn3_clerk", tx, z, yaw=yaw, scale=1.0)
+    r.stand("dgn3_scales", 10, 12, yaw=200.0, scale=1.25)
+    r.stand("dgn3_scales", 20, 12, yaw=160.0, scale=1.25)
+    for (x, z, yaw, sc) in ((12, 15, 0.0, 1.2), (17, 19, 120.0, 1.3), (18, 15, 240.0, 1.0), (13, 19, 60.0, 1.1)):
+        r.stand("dgn3_coins", x, z, y=0, yaw=yaw, scale=sc)
+    r.stand("dgn3_coins", 7, 13, yaw=30.0, scale=0.9)
+    r.stand("dgn3_coins", 23, 20, yaw=200.0, scale=0.8)
+    r.stand("dgn3_ash_kneel", 16, 9, yaw=0.0, scale=1.0)                # one at the bars, reaching in
+    r.stand("dgn3_ash_stand", 9, 21, yaw=60.0, scale=1.0)
+    r.stand("dgn3_ash_heap", 21, 24, yaw=110.0, scale=1.1)
+    # --- the fire's work
+    k3.scorch(r, floor | wall | ceil, 15, 5, 6.0, top=8, seed=3)
+    k3.scorch(r, wall | ceil, 5, 16, 4.0, top=9, seed=4)
+    k3.scorch(r, wall | ceil, 26, 16, 4.0, top=9, seed=5)
+    for x in (9, 21):
+        k3.slag(r, x, 1, 1, 5, seed=x)
+    # --- light
+    k3.chandelier(r, 15, 17, drop=2, level=14, scale=2.2)
+    for (x, z) in ((10, 22), (20, 22), (9, 9), (21, 9)):
+        k3.bowl(r, x, z, level=12, scale=1.0)
+    k3.bowl(r, 12, 3, level=12, scale=1.0)
+    k3.bowl(r, 18, 5, level=11, scale=1.0)
+    for (x, z, side) in ((3, 10, "west"), (27, 10, "east"), (3, 24, "west"), (27, 24, "east"), (5, 27, "south"),
+                         (25, 27, "south"), (8, 4, "west"), (22, 4, "east")):
+        k3.sconce(r, x, 3, z, side, level=10)
+    k3.seam(r, 6, 15, yaw=90.0, scale=1.8, level=8)
+    k3.seam(r, 24, 16, yaw=70.0, scale=1.8, level=8)
+    # --- ash
+    k3.ash(r, 5.0, 25.0, 2.6, peak=1.1, seed=6)
+    k3.ash(r, 25.5, 14.0, 2.0, peak=0.9, seed=7)
+    k3.ash_film(r, 3, 8, 27, 27, share=0.3, seed=8)
+    r.views = [((15.5, 2.7, 27.5), (15.5, 2.5, 4.0)), ((15.5, 2.6, 10.0), (15.5, 0.5, 18.0)),
+               ((24.5, 2.6, 25.5), (8.0, 3.0, 10.0)), ((15.5, 2.6, 9.0), (15.5, 2.5, 2.0))]
+    return r.finish()
