@@ -1,4 +1,4 @@
-"""Ships in the bay: thebigbaron's carrack, cog, caravels and longboat (licences in docs/mainisland/BUILDS.md).
+"""Ships in the bay: thebigbaron's carrack, cog, caravels and longboat (licences in BUILDS.md beside this file).
 
 The files are old (numeric ids, their own slab of sea) or carry things this island does not use. load() cleans one:
 torches, chests and cobwebs go (light and cargo are props), the coal becomes blackstone, the ballast gravel

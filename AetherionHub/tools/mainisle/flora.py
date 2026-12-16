@@ -1,7 +1,7 @@
 """Trees, rocks and what grows on the ground.
 
 The trees are exsilit's (370 hand-built trees) and the rocks Dannypan's boulder pack: shapes by people who build
-them for a living, used under their licences (docs/mainisland/BUILDS.md). This module sorts them into kinds, plants
+them for a living, used under their licences (BUILDS.md beside this file). This module sorts them into kinds, plants
 them by zone and sinks the rocks into the ground. A tree is a real tree for the Foraging plugin: wood touching
 leaves. Without the packs (assets not fetched) the island is built bare and the log says so.
 
