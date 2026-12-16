@@ -1,0 +1,48 @@
+"""The main island of mmo-r: builds the whole world box (or a window of it) and dumps it for the preview.
+
+  python isle.py <out dir> [--window x1 z1 x2 z2] [--only a,b] [--ground]
+
+out/dump holds the raw blocks for views.py; --export (see export.py) writes region files instead.
+"""
+import json
+import os
+import sys
+import time
+
+import land  # noqa: F401  (sets the toolkit path)
+import fill
+import plan as P
+
+
+def build(window=None, only=None, ground_only=False, log=print):
+    t = time.time()
+    g = land.shape()
+    land.lay_roads(g)
+    if not ground_only:
+        import districts
+        districts.plan(g, only)
+    land.finish(g)
+    log("fields %.1fs" % (time.time() - t))
+    w = fill.ground(g, window)
+    log("ground %.1fs, palette %d, falls %d" % (time.time() - t, len(w.palette), len(g.falls)))
+    if not ground_only:
+        districts.build(w, g, only)
+        log("districts %.1fs" % (time.time() - t))
+    return w, g
+
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    out = args[0] if args and not args[0].startswith("--") else os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+    window = None
+    if "--window" in args:
+        i = args.index("--window")
+        window = tuple(int(v) for v in args[i + 1:i + 5])
+    only = args[args.index("--only") + 1].split(",") if "--only" in args else None
+    w, g = build(window, only, "--ground" in args)
+    w.finalize()
+    w.dump(os.path.join(out, "dump"))
+    with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
+        json.dump({"grid": [P.X0, P.Z0, P.SX, P.SZ, P.Y0, P.SY], "window": list(g.window), "marks": w.marks,
+                   "falls": g.falls}, fh, indent=1)
+    print("dumped", w.blocks.shape, "palette", len(w.palette), "props", len(w.props))

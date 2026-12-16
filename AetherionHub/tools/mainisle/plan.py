@@ -1,0 +1,212 @@
+"""The masterplan of the new main island as numbers: frame, outline, water, roads, districts, sites.
+
+Everything that says WHERE something is lives here; land.py turns it into ground, the district files into buildings,
+places.py into config. Coordinates are the main world's; north is -z. Design and reasons: docs/mainisland/DESIGN.md.
+"""
+import math
+
+# ------------------------------------------------------------------------------------------------ frame
+# The generator's box (chunk-aligned). The island's core is about 787 x 758; the box also holds the King's Reach
+# and its causeway to the Veil Quay (whose islet starts at x 557 and is not ours to touch).
+X0, Z0, SX, SZ = -464, -528, 1040, 864          # x -464..575, z -528..335
+Y0, SY = -112, 352                              # y -112..239
+SEA = 62                                        # the bay's top water block
+CENTRE = (-30, -105)
+
+# Boxes that must stay free (other isles; air between them and us is checked in check.py)
+ISLE_BOXES = {
+    "mining": (-112, 400, 207, 719),
+    "farming": (-496, 416, -113, 783),
+    "fishing": (-576, -1056, -209, -705),
+    "forage": (500, -520, 1070, 20),
+    "veil_quay": (557, 300, 660, 345),
+}
+# Where each pad must land (the isles' landing spots, unchanged)
+PAD_TARGETS = {
+    "mining": (53.5, 91.0, 482.5),
+    "farming": (-303.5, 107.0, 483.0),
+    "fishing": (-380.0, 90.0, -815.5),
+    "forage": (559.5, 90.0, -208.0),
+}
+VEIL_QUAY_LANDING = (562, 51, 322)              # the King's Road arrives here from the west
+
+# ------------------------------------------------------------------------------------------------ outline
+# The island's rim, clockwise from the north-west. The bay's mouth is the stretch (5,-484)..(80,-488).
+OUTLINE = [
+    (-352, -372), (-338, -410), (-318, -436), (-290, -446), (-262, -440), (-238, -452), (-216, -472), (-204, -478),
+    (-190, -468), (-168, -452), (-140, -446), (-110, -456), (-80, -462), (-52, -470), (-24, -484), (2, -486),
+    (82, -490), (98, -496), (114, -494), (124, -480), (150, -470), (182, -466), (210, -450), (236, -446),
+    (262, -426), (284, -396), (300, -364), (322, -340), (334, -300), (330, -262), (338, -232), (352, -216),
+    (354, -208), (340, -194), (326, -170), (322, -130), (332, -96), (346, -60), (338, -24), (346, 10), (350, 60),
+    (344, 110), (350, 160), (346, 206), (360, 236), (392, 258), (432, 282), (456, 302), (436, 312), (398, 300),
+    (352, 284), (310, 270), (262, 262), (220, 268), (176, 258), (132, 252), (96, 262), (62, 268), (42, 272),
+    (18, 266), (-12, 254), (-48, 250), (-90, 256), (-130, 250), (-170, 256), (-204, 262), (-238, 270),
+    (-266, 260), (-290, 262), (-302, 268), (-318, 254), (-344, 232), (-368, 198), (-386, 156), (-396, 104),
+    (-400, 48), (-392, 0), (-398, -48), (-402, -100), (-400, -150), (-394, -200), (-384, -252), (-374, -300),
+    (-362, -340),
+]
+
+# Anker Bay: still water at SEA, open to the sky sea at the mouth. The south shore is the harbour's quay line.
+QUAY_Z = -303
+BAY = [
+    (8, -487), (-20, -464), (-48, -428), (-66, -388), (-72, -348), (-66, -320), (-50, -308), (-44, QUAY_Z),
+    (126, QUAY_Z), (146, -310), (160, -338), (162, -378), (148, -418), (118, -452), (92, -474), (78, -491),
+]
+LANE_X = 40                                     # the arrival lane: the cog sails south along this x to the quay
+
+# Hanging pools: rock shelves under the rim that take a fall. poly: the shelf's ground, water: its top water block.
+# The Brim: the bay runs over its sill between the two heads and falls into the Brimpool.
+SHELVES = {
+    "brimpool": dict(poly=[(-10, -485), (94, -489), (92, -506), (74, -518), (44, -523), (14, -520), (-6, -508)],
+                     water=34),
+    "farfall": dict(poly=[(-252, 268), (-226, 268), (-222, 286), (-232, 298), (-246, 298), (-256, 286)], water=40),
+}
+
+# Loose rocks off the rim: (name, x, z, radius, ground y). Some carry a tree, one a hermit, one a rope bridge.
+ISLETS = [
+    ("gull_rock", -8, -512, 7, 58),
+    ("the_tooth", 134, -512, 6, 74),
+    ("hermits_rock", -436, -238, 13, 86),
+    ("west_crumb", -440, -196, 5, 78),
+    ("fir_rock", -404, -420, 9, 80),
+    ("north_crumb", -330, -468, 6, 72),
+    ("lantern_rock", 392, -108, 10, 78),
+    ("east_crumb", 384, -72, 5, 70),
+    ("bloom_rock", 316, -402, 9, 76),
+    ("south_rock", -70, 300, 9, 68),
+    ("farm_crumb", -372, 262, 6, 66),
+    ("watch_rock", 406, 46, 8, 62),
+    ("grave_rock", 322, 312, 7, 54),
+]
+
+# ------------------------------------------------------------------------------------------------ rivers
+# name -> list of (x, z, water top y). Water is still; between two points of different height lies a fall.
+# Width in blocks per river. The last point is the mouth (the bay at SEA) or the rim (a fall off the island).
+RIVERS = {
+    # Bellwater: from the tarn on Skyreach's north-east flank through the valley west of the capital to the bay
+    "bellwater": dict(width=5, pts=[
+        (-212, -208, 108), (-196, -226, 108), (-182, -240, 92), (-168, -252, 80), (-150, -262, 73),
+        (-128, -270, 70), (-108, -282, 67), (-92, -298, 64), (-78, -312, 62), (-66, -322, 62)]),
+    # Millrace: from the spring on the south flank through Clucksworth to the rim (falls towards Brightwater)
+    "millrace": dict(width=4, pts=[
+        (-238, 2, 100), (-243, 22, 90), (-236, 44, 80), (-246, 68, 74), (-252, 92, 71), (-240, 112, 70),
+        (-232, 138, 69), (-242, 160, 68), (-254, 184, 68), (-246, 208, 67), (-234, 228, 67), (-240, 250, 66),
+        (-238, 268, 66), (-238, 284, 66)]),
+    # Eastbrook: out of Mirror Mere past the timber yard to the bay
+    "eastbrook": dict(width=4, pts=[
+        (224, -122, 70), (206, -140, 70), (198, -164, 69), (180, -182, 68), (182, -206, 67), (168, -228, 66),
+        (172, -252, 65), (158, -274, 63), (156, -296, 62), (150, -312, 62)]),
+}
+TARN = (-214, -206, 13, 108)                    # x, z, radius, water top
+MERE = (236, -100, 27, 70)                      # Mirror Mere
+SPRING = (-240, -2, 5, 100)
+
+# ------------------------------------------------------------------------------------------------ heights
+HARBOUR_Y = 64                                  # ground block of quay and lower town (stand one higher)
+TOWN_Y = 77                                     # ground block of the upper town (Ledger's Court)
+PEAK = (-262, -104, 204)                        # Mount Skyreach: x, z, summit ground block
+
+# District plates: (name, x, z, radius, ground block, strength). The ground is pulled to the plate's height inside
+# the radius and blends out over the next blocks; roads and sites refine it.
+PLATES = [
+    ("harbour", 40, -282, 0, HARBOUR_Y, 1.0),               # a band, see land.py (between quay and scarp)
+    ("capital", 14, -158, 88, TOWN_Y, 1.0),
+    ("clucksworth", -206, 122, 66, 70, 0.9),
+    ("timber", 216, -182, 34, 70, 0.9),
+    ("gullrest", -98, -372, 26, 65, 0.9),
+    ("mine_yard", 30, 96, 20, 80, 1.0),
+    ("colosseum", 98, 196, 40, 84, 1.0),
+    ("vex_gate", 150, 14, 22, 70, 1.0),
+]
+
+# ------------------------------------------------------------------------------------------------ roads
+# name -> (kind, width, [(x, z), ...]). kind: "main" (rideable, paved), "street", "path" (foot), "ruin" (the
+# King's Road: broken paving). The points are smoothed (Catmull-Rom) by land.py.
+ROADS = {
+    "high_street": ("main", 7, [(40, -296), (40, -276), (36, -256), (26, -238), (16, -214), (10, -186), (10, -150),
+                                (10, -118), (14, -90), (20, -56)]),
+    "mine_road": ("main", 5, [(20, -56), (24, -24), (14, 14), (10, 48), (22, 82), (30, 96), (42, 128), (50, 168),
+                              (50, 210), (44, 240), (40, 262)]),
+    "farm_road": ("main", 5, [(-8, -150), (-46, -144), (-84, -128), (-116, -92), (-142, -44), (-162, 6),
+                              (-180, 56), (-196, 100), (-206, 124), (-222, 160), (-250, 196), (-280, 232),
+                              (-298, 254)]),
+    "timber_road": ("main", 5, [(28, -152), (72, -158), (118, -160), (152, -172), (186, -184), (216, -182),
+                                (262, -192), (310, -206), (344, -211)]),
+    "border_road": ("main", 5, [(20, -56), (56, -50), (94, -38), (124, -14), (142, 2), (150, 14)]),
+    "kings_road": ("ruin", 5, [(150, 14), (166, 38), (186, 72), (208, 104), (236, 140), (262, 176), (292, 210),
+                               (326, 240), (352, 256), (400, 278), (446, 300)]),
+    "fish_road": ("street", 4, [(-44, -297), (-62, -298), (-84, -312), (-96, -338), (-100, -372), (-112, -402),
+                                (-136, -424), (-166, -440), (-190, -452), (-203, -466)]),
+    "shore_walk": ("path", 3, [(126, -297), (150, -292), (172, -306), (180, -344), (176, -392), (160, -430),
+                               (128, -458), (104, -470)]),
+    "bloom_path": ("path", 3, [(118, -160), (140, -206), (156, -252), (176, -296), (196, -340), (190, -392),
+                               (160, -430)]),
+    "south_ring": ("street", 4, [(-196, 100), (-150, 96), (-104, 84), (-58, 72), (-20, 60), (10, 48)]),
+    "arena_road": ("street", 4, [(50, 168), (70, 184), (84, 192)]),
+    "summit_path": ("path", 3, [(-116, -92), (-150, -100), (-176, -124), (-196, -108), (-216, -84), (-232, -100),
+                                (-244, -122), (-254, -112), (-260, -106)]),
+    "valley_path": ("path", 3, [(-84, -128), (-104, -176), (-112, -226), (-126, -262), (-158, -250),
+                                (-186, -232), (-204, -218)]),
+    "whisper_path": ("path", 3, [(-166, -440), (-206, -412), (-246, -352), (-238, -300), (-210, -262),
+                                 (-186, -232)]),
+    "cape_path": ("path", 3, [(-246, -352), (-286, -384), (-312, -420)]),
+    "mere_path": ("path", 3, [(216, -182), (232, -150), (246, -128)]),
+    "postern_path": ("path", 3, [(94, 220), (112, 236), (120, 244)]),
+}
+
+# ------------------------------------------------------------------------------------------------ districts
+# For names on the place plate, the plan picture and the habitat map. (name, x, z, radius)
+DISTRICTS = [
+    ("Lullvane", 14, -158, 90),                  # the capital (upper town)
+    ("Anker Harbour", 40, -282, 90),
+    ("Gullrest", -98, -372, 45),                 # the fishing quarter on the bay's west shore
+    ("Angler's Leap", -204, -469, 22),
+    ("Whisperwood", -246, -352, 90),
+    ("Mount Skyreach", -262, -104, 130),
+    ("Clucksworth", -206, 122, 80),
+    ("Farmer's Leap", -299, 257, 22),
+    ("Southridge", 30, 110, 70),                 # the mine in the hills
+    ("Miner's Leap", 40, 262, 22),
+    ("The Colosseum", 98, 196, 42),
+    ("The Borderlands", 240, 130, 130),
+    ("King's Reach", 420, 290, 45),
+    ("Eastwood", 240, -200, 90),
+    ("Forager's Leap", 346, -211, 22),
+    ("Mirror Mere", 236, -100, 40),
+    ("Bloomfield", 196, -340, 60),
+    ("Seawatch Head", 104, -470, 30),
+]
+
+# The Borderlands' wall (the Long Watch): west and north side; the rim closes east and south.
+WALL = [(130, 258), (124, 226), (132, 150), (128, 90), (126, 44), (136, 18), (150, 6), (178, 4), (230, 8),
+        (290, 2), (346, -14)]
+VEX_GATE = (150, 14)
+LAST_GATE = (352, 256)
+SINKHOLE = (296, 176, 11)                       # x, z, radius: the collapse down into the Crypt
+ALTAR = (232, 96, 11.5)                         # the rite altar with its paved arena
+COLOSSEUM = (98, 196)
+SUMMIT = (PEAK[0], PEAK[1])
+
+PADS = {                                        # where each pad stands on the rim (the Leap), facing its isle
+    "mining": (40, 262),
+    "farming": (-299, 257),
+    "fishing": (-204, -469),
+    "forage": (346, -211),
+}
+
+
+def catmull(points, step=1.0):
+    """The polyline smoothed through its points: a point about every `step` blocks."""
+    pts = [points[0]] + list(points) + [points[-1]]
+    out = []
+    for i in range(1, len(pts) - 2):
+        p0, p1, p2, p3 = pts[i - 1], pts[i], pts[i + 1], pts[i + 2]
+        n = max(2, int(math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / step))
+        for k in range(n):
+            t = k / n
+            t2, t3 = t * t, t * t * t
+            out.append(tuple(
+                0.5 * (2 * p1[a] + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2
+                       + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3) for a in range(len(p1))))
+    out.append(tuple(points[-1]))
+    return out
