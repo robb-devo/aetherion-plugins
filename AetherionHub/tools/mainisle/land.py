@@ -185,7 +185,7 @@ def shape():
     coast = (fbm01(XI, ZI, 46, 3, SEED + 1) - 0.5) * 22 + (fbm01(XI, ZI, 13, 2, SEED + 2) - 0.5) * 7
     # the leaps and the reach keep their designed shape: less noise near them
     calm = np.zeros((SZ, SX))
-    for (px, pz) in list(P.PADS.values()) + [(446, 300), (106, -488), (42, -486), (-318, -436)]:
+    for (px, pz) in list(P.PADS.values()) + [(446, 300), (476, 320), (106, -488), (42, -486), (-318, -436), (320, 160), (322, 196)]:
         calm = np.maximum(calm, 1 - smooth(np.hypot(XI - px, ZI - pz), 20, 60))
     for name, (kind, width, pts) in P.ROADS.items():                  # no cove bites a road off the island
         d, _, _ = line_field(P.catmull(pts, 4.0), reach=44)
@@ -243,13 +243,13 @@ def shape():
     g.mountain = m
 
     # ---- the Borderlands: sunk and broken
-    wall = P.catmull(P.WALL, 2.0)
-    inside = [(x, z) for x, z in wall] + [(420, -30), (480, 320), (130, 320)]
+    inside = [(P.WALL_X, 400), (P.WALL_X, P.WALL_Z), (700, P.WALL_Z), (700, 400)]
     border = raster(inside) & land
     g.border = border
     bsd = sdist(raster(inside))
     sink = smooth(bsd, 0, 14)
-    H = H - 3.0 * sink + sink * ((1 - np.abs(noise.fbm(XI, ZI, 17, 3, SEED + 8))) - 0.6) * 5.0
+    # long low swells, no pocks: the waste's own marks (the ring, the ribs, the sinkhole, the spires) are built
+    H = H - 3.0 * sink + sink * ((1 - np.abs(noise.fbm(XI, ZI, 44, 2, SEED + 8))) - 0.6) * 3.4
     g.border_sd = bsd
 
     # ---- plates: the capital's terrace and the harbour's flat
@@ -271,8 +271,9 @@ def shape():
         w = 1 - smooth(np.hypot(XI - px, ZI - pz), 9, 26)
         H = H * (1 - w) + LEAP_Y[name] * w
     # the reach falls to the Veil Quay's level
-    reach = smooth(XI, 372, 440) * smooth(ZI, 236, 262)
+    reach = smooth(XI, 366, 466) * smooth(ZI, 238, 262)
     H = H * (1 - reach) + (P.VEIL_QUAY_LANDING[1] + 0.5) * reach
+    g.reach = reach
 
     # ---- the shore of the bay: a beach, except along the quay
     shore = (-bay_sd)                                                   # distance to the bay, outside it
@@ -327,7 +328,7 @@ def shape():
     g.river_d = river_d
 
     # ---- the land never dips under the bay's level away from water
-    H = np.where(land & (water < -900), np.maximum(H, SEA + 1.2), H)
+    H = np.where(land & (water < -900) & (g.reach < 0.02), np.maximum(H, SEA + 1.2), H)
     # ---- the hanging pools: a rock bowl, its rim a block over the water
     for name, sh in P.SHELVES.items():
         m = g.shelves[name]
@@ -371,7 +372,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["windmill_path", "mill_lane", "headframe_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
+    order = ["windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
              "south_ring", "bloom_path", "bloomfield_way", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:

@@ -37,8 +37,8 @@ ROADMIX = {
              [("coarse_dirt", 3), ("dirt_path", 3), ("gravel", 2), ("cobblestone", 1.5)]),
     PATH: ([("cobblestone", 3), ("mossy_cobblestone", 1.5), ("andesite", 1.5)],
            [("dirt_path", 6), ("coarse_dirt", 2.5), ("gravel", 1.2), ("rooted_dirt", 0.8)]),
-    RUINROAD: ([("cobblestone", 3), ("cobbled_deepslate", 2.5), ("mossy_cobblestone", 2), ("andesite", 1.5),
-                ("cracked_stone_bricks", 1.5)],
+    RUINROAD: ([("cobblestone", 4), ("andesite", 2.6), ("mossy_cobblestone", 1.5), ("cracked_stone_bricks", 1.3),
+                ("cobbled_deepslate", 0.8)],
                [("coarse_dirt", 4), ("gravel", 3), ("rooted_dirt", 1.5), ("cobbled_deepslate", 1.5)]),
 }
 SLAB = {"cobblestone": "cobblestone_slab", "andesite": "andesite_slab", "stone_bricks": "stone_brick_slab",
@@ -64,6 +64,8 @@ def underside(g):
     T += 22 * np.exp(-((XI - 12) ** 2 + (ZI + 150) ** 2) / (2 * 120.0 ** 2))
     sx, sz, _ = P.SINKHOLE
     T += 26 * np.exp(-((XI - sx) ** 2 + (ZI - sz) ** 2) / (2 * 60.0 ** 2))
+    # a keel of rock under the Crypt's nave, so its window stands in a cliff and not over a hollow
+    T += 16 * np.exp(-(((XI - sx - 30) / 11.0) ** 2 + ((ZI - sz - 1) / 9.0) ** 2) / 2)
     teeth = (1 - np.abs(noise.fbm(XI, ZI, 38, 4, S + 71))) ** 3.2 * 46 * smooth(ed, 5, 45)
     small = (1 - np.abs(noise.fbm(XI, ZI, 12, 3, S + 72))) ** 2 * 9 * smooth(ed, 2, 14)
     U = np.minimum(g.H, 66) - T - teeth - small
@@ -111,12 +113,18 @@ def cover(w, g):
     snow = (Hf > 170 + (n_mid - 0.5) * 22) & (slope < 2.4)
     g.snow = snow & g.land
 
-    # the Borderlands: dead ground
+    # the Borderlands: dead ground, in three broad kinds that fray into each other (never a speckle of seven
+    # blocks): bare earth, ash and grit on the swells, and the last sick grass in the hollows and along the wall
     b = g.border & ~rocky
-    waste = pick(w, [("coarse_dirt", 5), ("rooted_dirt", 2.5), ("podzol", 1.2), ("gravel", 1.4), ("tuff", 1.0),
-                     ("grass_block", 2.2), ("packed_mud", 0.8)], np.clip(n_mid * 0.55 + p1 * 0.45, 0, 0.999))
+    zone = fbm01(XI, ZI, 52, 3, S + 8) + (r1 - 0.5) * 0.07
+    earth = pick(w, [("coarse_dirt", 7), ("rooted_dirt", 2.2), ("packed_mud", 0.8)], p1)
+    ash = pick(w, [("tuff", 4), ("gravel", 3.4), ("coarse_dirt", 1.6), ("cobbled_deepslate", 0.9)], p2)
+    sick = pick(w, [("grass_block", 3.4), ("coarse_dirt", 3.4), ("podzol", 1.1), ("moss_block", 0.3)], p1)
+    wall_near = 1 - smooth(g.border_sd, 3, 22)
+    waste = np.where(zone > 0.6, ash, np.where(zone < 0.3 + 0.16 * wall_near, sick, earth))
     edge_in = smooth(g.border_sd, 0, 10)
     top = np.where(b & (r2 < edge_in), waste, top)
+    g.waste_zone = zone
 
     # the bay's beach
     shore = -g.bay_sd
@@ -155,7 +163,7 @@ def cover(w, g):
             if kind == PATH:
                 mid = mid & (r2 < 0.25)
             if kind == RUINROAD:
-                mid = mid & (n_mid > 0.38)
+                mid = mid & (n_mid > 0.24)
             hard_ids, soft_ids = pick(w, hard, np.clip(p1 * 0.7 + rr * 0.3, 0, 0.999)), pick(w, soft, p2)
             use_hard = mid | g.half                                           # a slab needs a block it is made of
             top = np.where(m, np.where(use_hard, hard_ids, soft_ids), top)
