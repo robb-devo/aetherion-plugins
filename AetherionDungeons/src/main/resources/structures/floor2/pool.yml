@@ -1,7 +1,7 @@
 # The pool of Floor 2. Written by AetherionDungeons/tools/dungeon/export.py: do not edit by hand.
 version: 3
 floor: 2
-name: "Frostbound"
+name: "The Frozen Garrison"
 gap: 9
 seal: minecraft:packed_ice
 door: {cmd: 9225, scale: 1.667, lift: 2.500}

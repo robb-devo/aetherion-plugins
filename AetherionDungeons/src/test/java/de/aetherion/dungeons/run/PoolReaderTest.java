@@ -104,7 +104,7 @@ class PoolReaderTest {
     void floorTwoReadsWhole() {
         FloorPool pool = Pools.real("floor2", true);
         assertEquals(2, pool.floor);
-        assertEquals("Frostbound", pool.name);
+        assertEquals("The Frozen Garrison", pool.name);
         assertEquals(9, pool.gap);
         assertEquals("minecraft:packed_ice", pool.seal);
         assertEquals(960, pool.parSeconds);

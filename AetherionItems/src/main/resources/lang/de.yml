@@ -1759,7 +1759,7 @@ text:
   - {en: "Walks through the coals. Leaves them cold.", de: "Geht durch die Kohlen. Lässt sie kalt zurück."}
   - {en: "The arrow arrives before the smoke clears.", de: "Der Pfeil ist da, bevor der Rauch sich legt."}
   - {en: "The plume burned off. The rank stayed.", de: "Der Federbusch verbrannte. Der Rang blieb."}
-  - {en: "The mail of the Sovereign's last parade.", de: "Das Kettenhemd der letzten Parade des Souveräns."}
+  - {en: "The mail of the Sovereign's last parade.", de: "Das Kettenhemd der letzten Parade des Herrschers."}
   - {en: "Singed at the edge of every order given.", de: "Angesengt am Rand jedes erteilten Befehls."}
   - {en: "Fired hard in the great blaze. They do not wear down.", de: "Im großen Brand hart gebrannt. Sie nutzen sich nicht ab."}
   - {en: "Knighted nobody. Unknighted several.", de: "Hat niemanden zum Ritter geschlagen. Einige wieder zurück."}
@@ -1772,12 +1772,12 @@ text:
   - {en: "Woven from what the pyre would not take.", de: "Gewebt aus dem, was der Scheiterhaufen nicht nehmen wollte."}
   - {en: "The embers in the weave blink like eyes.", de: "Die Glut im Gewebe blinzelt wie Augen."}
   - {en: "Every step leaves a small grey answer.", de: "Jeder Schritt hinterlässt eine kleine graue Antwort."}
-  - {en: "Pulled from the Sovereign's pyre still burning. It still is.", de: "Brennend aus dem Scheiterhaufen des Souveräns gezogen. Es brennt noch."}
+  - {en: "Pulled from the Sovereign's pyre still burning. It still is.", de: "Brennend aus dem Scheiterhaufen des Herrschers gezogen. Es brennt noch."}
   - {en: "It opened every cell in the Deep. Now it opens whoever stands in the way.", de: "Er öffnete jede Zelle der Tiefe. Jetzt öffnet er, wer im Weg steht."}
   - {en: "The garrison's standard froze to the blade. It leads the charge alone.", de: "Das Banner der Garnison fror an der Klinge fest. Sie führt den Sturm allein."}
-  - {en: "§8§oFloor I · The Warden's Prison", de: "§8§oEtage I · Das Wärtergefängnis"}
-  - {en: "§8§oFloor II · The Frozen Garrison", de: "§8§oEtage II · Die Frostgarnison"}
-  - {en: "§8§oFloor III · The Throne of Ashes", de: "§8§oEtage III · Der Aschenthron"}
+  - {en: "§8§oFloor I · The Warden's Prison", de: "§8§oEbene I · Das Gefängnis des Wärters"}
+  - {en: "§8§oFloor II · The Frozen Garrison", de: "§8§oEbene II · Die Frostgarnison"}
+  - {en: "§8§oFloor III · The Throne of Ashes", de: "§8§oEbene III · Der Aschenthron"}
   - {en: "§3✦ Warden-Marked §8· its trait counts double", de: "§3✦ Wärter-gezeichnet §8· Eigenschaft doppelt"}
   - {en: "§b✦ Rime-Marked §8· its trait counts double", de: "§b✦ Reif-gezeichnet §8· Eigenschaft doppelt"}
   - {en: "§6✦ Ash-Marked §8· its trait counts double", de: "§6✦ Asche-gezeichnet §8· Eigenschaft doppelt"}
@@ -1853,7 +1853,7 @@ patterns:
   - {en: "In the Deep: {0}", de: "§8In der Tiefe: §7{0}"}
   - {en: "On the surface: {0}", de: "§8Oberwelt: §7{0}"}
   - {en: "Socket for Deep gear: +{0}% on every stat.", de: "§7Für Tiefen-Ausrüstung: +{0}% auf jeden Wert."}
-  - {en: "Floor {0} · {1} shards join into one", de: "§8Etage {0} · {1} Splitter werden zu einem"}
+  - {en: "Floor {0} · {1} shards join into one", de: "§8Ebene {0} · {1} Splitter werden zu einem"}
   - {en: "Passive: blows from the front hurt {0}% less.", de: "§7Passiv: von vorn {0}% weniger Schaden."}
   - {en: "Stand Fast ({0}s): a wall of shields for {1}s.", de: "§7Standhalten ({0}s): ein Schildwall für {1}s."}
   - {en: "You and allies behind you take {0}% less.", de: "§7Du und alle hinter dir nehmt {0}% weniger."}

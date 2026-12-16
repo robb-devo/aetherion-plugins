@@ -23,7 +23,7 @@ import f2_kit as fk
 from f2_kit import F2
 from kit import stair, slab
 
-NAME = "Frostbound"
+NAME = "The Frozen Garrison"
 PAR_SECONDS = 960
 ROOMS = {}
 

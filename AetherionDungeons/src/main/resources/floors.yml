@@ -72,7 +72,7 @@ floors:
       HUGE:   [{f1_shackled: 5, f1_rat: 3, f1_chainlasher: 2}, {f1_shackled: 3, f1_turnkey: 2, f1_wailer: 1}, {f1_turnkey: 1, f1_chainlasher: 2, f1_rat: 3}]
       WARDEN: [{f1_head_turnkey: 1, f1_shackled: 2}]
   2:
-    name: "Frostbound"
+    name: "The Frozen Garrison"
     boss: dungeon_frostbound
     boss-name: "The Frostbound"
     warden-name: "The Frost Marshal"
@@ -105,7 +105,7 @@ floors:
     boss-name: "The Ashen Sovereign"
     warden-name: "The Cinder Herald"
     step-toughness: 255
-    gear: {en: "Recommended: Frostbound gear (rung 2), Cores", de: "Empfohlen: Frostbann-Ausrüstung (Stufe 2), Kerne"}
+    gear: {en: "Recommended: Frozen Garrison gear (rung 2), Cores", de: "Empfohlen: Ausrüstung der Frostgarnison (Stufe 2), Kerne"}
     # the Throne of Ashes: the vault's gate behind the throne (the prop row with the role arena_gate, else this model
     # nearest the mark); the throne that falls to ash (the heap's model and foot); the rings that break away (a
     # cell's width every wave-ticks from the walls in; what stood on them drops this far over sink-ticks and is gone)
@@ -135,7 +135,7 @@ floors:
 # write; a name without a line here is shown in English to everybody).
 german:
   "The Warden's Prison": "Das Gefängnis des Wärters"
-  "Frostbound": "Frostbann"
+  "The Frozen Garrison": "Die Frostgarnison"
   "The Throne of Ashes": "Der Aschenthron"
   "The Sentinel": "Der Wächter"
   "The Frostbound": "Der Frostgebundene"
@@ -184,3 +184,47 @@ german:
   "The Sump": "Der Sumpfschacht"
   "The Turnkey's Hall": "Die Halle des Schließers"
   "The Unstruck Name": "Der ungestrichene Name"
+  # Floor 2, the Frozen Garrison
+  "The Frozen Gate": "Das Gefrorene Tor"
+  "Armoury": "Rüstkammer"
+  "Barracks": "Mannschaftsquartier"
+  "Chain Gallery": "Kettengalerie"
+  "Cold Store": "Eiskeller"
+  "Drill Yard": "Exerzierplatz"
+  "The Frozen Falls": "Der Gefrorene Wasserfall"
+  "The Horn Tower": "Der Hornturm"
+  "The Ice Bridge": "Die Eisbrücke"
+  "The Kitchens": "Die Küchen"
+  "The Marshal's Hall": "Die Halle des Marschalls"
+  "The Muster Hall": "Die Musterungshalle"
+  "The Postern": "Die Ausfallpforte"
+  "The Treasury": "Die Kriegskasse"
+  "The Wall Walk": "Der Wehrgang"
+  "The Windlass": "Die Ankerwinde"
+  "Watch Post": "Wachstube"
+  "Drifted Passage": "Verwehter Gang"
+  "Frozen Passage": "Gefrorener Gang"
+  "Sentry Passage": "Wachgang"
+  "The Anchor Chamber": "Die Ankerkammer"
+  # Floor 3, the Throne of Ashes
+  "The Ash Stair": "Die Aschentreppe"
+  "The Robing Room": "Die Ankleidekammer"
+  "Chapel of the Crown": "Kapelle der Krone"
+  "The Rolls Office": "Die Rollenkanzlei"
+  "The Great Kitchen": "Die Große Küche"
+  "The Petitioners' Wait": "Der Saal der Bittsteller"
+  "The Tally Hall": "Die Kerbholzhalle"
+  "Gallery of Kings": "Galerie der Könige"
+  "The Outer Court": "Der Äußere Hof"
+  "The Long Dance": "Der Lange Tanz"
+  "The Burnt Library": "Die Verbrannte Bibliothek"
+  "The Banquet": "Das Bankett"
+  "The Council Chamber": "Die Ratskammer"
+  "The Hall of Audience": "Der Audienzsaal"
+  "The Broken Processional": "Der Zerbrochene Prunkweg"
+  "The Herald's Court": "Der Hof des Herolds"
+  "The Crown Vault": "Das Kronengewölbe"
+  "Ash Passage": "Aschengang"
+  "Court Passage": "Hofgang"
+  "Ember Passage": "Glutgang"
+  "Passage of Kings": "Gang der Könige"
