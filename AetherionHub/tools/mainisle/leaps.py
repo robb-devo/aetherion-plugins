@@ -30,7 +30,7 @@ THEMES = {
 }
 COURT = Mix([("stone_bricks", 3), ("andesite", 3), ("cobblestone", 2.4), ("polished_andesite", 1)], scale=2.2,
             seed=801)
-PADFLOOR = "chiseled_stone_bricks"
+PADFLOOR = "slime_block"                         # the Hub reads a pad by the slime under the feet (IslandLaunchPads)
 PADRIM = "polished_blackstone"
 
 
@@ -153,7 +153,8 @@ def leap(w, g, name, log=print):
     p1, p2 = c.at(-2, 1, L - 3), c.at(2, 1, L - 1)
     w.marks["leap_" + name] = dict(
         title=th["title"], facing=th["face"], landing=[wx + 0.5, wy, wz + 0.5],
-        pad=[min(p1[0], p2[0]), ly, min(p1[2], p2[2]), max(p1[0], p2[0]), ly, max(p1[2], p2[2])],
+        # the pad's box is the slime itself (its block row), the landing is where feet stand
+        pad=[min(p1[0], p2[0]), ly - 1, min(p1[2], p2[2]), max(p1[0], p2[0]), ly - 1, max(p1[2], p2[2])],
         target=list(P.PAD_TARGETS[name]))
     # the guide's place
     if th["hut"] == "survey":

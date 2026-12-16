@@ -6,7 +6,9 @@ Reads the dump, isle.json, fields.npz and props.json that isle.py wrote. Every c
 whole run ends with a table; exit code 1 when a check that must be green is not. The checks:
 
   blocks   nothing in the palette that does not belong on the island (lights, containers, work blocks, ...);
-           minable blocks only in the mine; sand and gravel lie on something; snow keeps away from lamps
+           minable blocks only in the mine; sand and gravel lie on something; snow keeps away from lamps;
+           slime only as the four pads
+  loose    nothing hangs in the air: every piece that is not joined to the island is a rock of its own off the rim
   trees    the felling rule (Foraging, ForagingListener.createJob): no timber of a building stands in a cluster of
            logs that leaves touch, and no wooden fence, stair, slab, trapdoor, sign or ladder touches a tree
   water    every water cell is held (nothing to flow into) apart from the falls
@@ -65,7 +67,7 @@ ODD = {"vine", "sugar_cane", "sweet_berry_bush", "spore_blossom", "mycelium", "s
        "frosted_ice", "powder_snow", "cactus", "chorus_plant", "chorus_flower", "nether_wart", "weeping_vines",
        "twisting_vines", "weeping_vines_plant", "twisting_vines_plant", "kelp", "kelp_plant", "seagrass",
        "tall_seagrass", "turtle_egg", "sniffer_egg", "frogspawn", "pointed_dripstone", "budding_amethyst",
-       "redstone_wire", "repeater", "comparator", "slime_block", "honey_block", "sponge", "wet_sponge", "cake",
+       "redstone_wire", "repeater", "comparator", "honey_block", "sponge", "wet_sponge", "cake",
        "petrified_oak_slab", "bedrock", "obsidian", "netherrack", "end_stone", "moving_piston", "nether_portal",
        "end_portal", "end_gateway", "reinforced_deepslate", "suspicious_sand", "suspicious_gravel", "hanging_roots"}
 ODD_ENDS = ("_bed", "_sapling", "_propagule", "_shulker_box", "shulker_box", "_candle", "candle", "_banner",
@@ -224,6 +226,18 @@ def check_blocks(d, rep):
             rep.add("blocks", True, "%s: none" % label)
     lit = [s for s, u in zip(d.pal, d.used) if u and "lit=true" in s]
     rep.add("blocks", not lit, "lit blocks: %s" % (", ".join(lit) or "none"))
+    # slime is the pads' own block (the Hub launches whoever stands on slime inside a pad's box): there and only there
+    slime = d.where(d.lut(lambda b, s: b == "slime_block"))
+    want, x1, z1, x2, z2 = set(), *d.window
+    for k, m in d.isle["marks"].items():
+        if k.startswith("leap_") and isinstance(m, dict):
+            a, y, c, b, _, e = m["pad"]
+            if x1 <= a and b <= x2 and z1 <= c and e <= z2:
+                want |= {(x, y, z) for x in range(a, b + 1) for z in range(c, e + 1)}
+    have = {tuple(int(v) for v in c) for c in slime}
+    capped = [c for c in sorted(want & have) if not (d.free(c[0], c[1] + 1, c[2]) and d.free(c[0], c[1] + 2, c[2]))]
+    rep.add("blocks", have == want and not capped, "slime: %d cells, the pads' %d; elsewhere %d, missing %d, under "
+            "something %d" % (len(have), len(want), len(have - want), len(want - have), len(capped)))
     # minable blocks only in the mine
     cells = d.where(d.lut(lambda b, s: b in MINABLE or b.endswith("_ore")))
     out = cells[~in_mine(cells)] if len(cells) else cells
@@ -257,6 +271,28 @@ def check_blocks(d, rep):
     farm = d.where(d.lut(lambda b, s: b == "farmland"))
     rep.add("blocks", True, "farmland: %d cells (the fields of Clucksworth; the server keeps them from trampling)"
             % len(farm), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- loose pieces
+def check_loose(d, rep):
+    """Everything is one piece with the island (26 neighbours; water joins, air, light and barrier do not), apart
+    from the stacks and skerries off the rim, which are rock. dress.sweep takes the crumbs away; what is left here
+    was built in the air by mistake."""
+    import dress
+    ya, yb = min(d.layers), max(d.layers) + 1
+    lab, loose = dress.pieces(np.asarray(d.bl[ya:yb]), d.base)
+    rocks, bad = 0, []
+    for size, sl, k, rocky in loose:
+        if size >= 600 and rocky > 0.85:
+            rocks += 1
+            continue
+        mine = lab[sl] == k
+        ids, n = np.unique(np.asarray(d.bl[ya:yb][sl])[mine], return_counts=True)
+        what = d.base[int(ids[n.argmax()])]
+        bad.append("%d of %s at %d %d %d" % (size, what, (sl[2].start + sl[2].stop) // 2 + d.x0,
+                                              sl[0].start + ya + d.y0, (sl[1].start + sl[1].stop) // 2 + d.z0))
+    rep.add("loose", not bad, "pieces hanging in the air: %d%s" % (len(bad), ": " + "; ".join(bad[:12]) if bad else ""))
+    rep.add("loose", True, "%d rocks of their own off the rim" % rocks, must=False)
 
 
 # ------------------------------------------------------------------------------------------------- trees
@@ -780,7 +816,7 @@ def check_props(d, rep):
         len(seats)), must=False)
 
 
-CHECKS = [("blocks", check_blocks), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
+CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
           ("pets", check_pets), ("props", check_props)]
 

@@ -45,7 +45,7 @@ SITES = {
     "memory_2": (233, 133, 135.0),               # the toll bar
     "memory_3": (258, 200, 180.0),               # the sealed crate, under the last rib
     "memory_4": (297, 241, 20.0),                # the statue's head
-    "memory_5": (330, 248, 0.0),                 # the shrine's bell
+    "memory_5": (330, 246, 0.0),                 # the shrine's bell: on the sill in the niche
     "memory_6": (402, 273, 60.0),                # the grave on the reach
     "memory_7": (478, 316, 110.0),               # the chain link, at the cut moorings
 }
@@ -98,7 +98,7 @@ def plan(g):
     g.hold_y = int(_disc(g, hx, hz, hr + 3, float(np.round(g.Hf[hz - P.Z0, hx - P.X0])) + 2, blend=9))
     g.plinth_y = int(_disc(g, PLINTH[0], PLINTH[1], 7))
     _disc(g, PLINTH[0] + 1, PLINTH[1] - 10, 5, g.plinth_y)
-    g.shrine_y = int(_disc(g, SHRINE[0], SHRINE[1], 3))
+    g.wayshrine_y = int(_disc(g, SHRINE[0], SHRINE[1], 3))     # not shrine_y: that is the Whisper Shrine (wilds.py)
     # ---- the Black Teeth: a shallow burnt bowl
     sx, sz = SPIRES
     d = np.hypot(XI - sx, ZI - sz)
@@ -484,6 +484,17 @@ def ribcage(w, g, log=print):
         z = z0 - 3 + (kz - (z0 - 3)) * math.sin(t * math.pi / 2)
         y = y0 + 1 - (y0 - ky - 6.0) * t ** 1.3 + 1.6 * math.sin(t * math.pi)
         pts.append((x, y, z))
+    # the cord the vertebrae sit on: one unbroken run from the first vertebra to the skull's back, two bones deep
+    # (seven lumps with air between them hung in the sky: a neck is one piece or it lies on the ground)
+    run = [(float(rx), float(y0), float(z0 - 1))] + pts + [(float(kx), ky + 7.0, float(kz))]
+    for (xa, ya, za), (xb, yb, zb) in zip(run, run[1:]):
+        steps = int(max(abs(xb - xa), abs(yb - ya), abs(zb - za)) * 2) + 1
+        for q in range(steps + 1):
+            f = q / float(steps)
+            xi, yi, zi = int(round(xa + (xb - xa) * f)), int(round(ya + (yb - ya) * f)), int(round(za + (zb - za) * f))
+            axis = "x" if abs(xb - xa) > abs(zb - za) else "z"
+            _bone(w, xi, yi, zi, axis, soft=False)
+            _bone(w, xi, yi - 1, zi, axis, soft=False)
     for k, (x, y, z) in enumerate(pts):
         r = 2.0 - 0.05 * k
         cs = rockwork.cells(int(round(x)), int(round(y)), int(round(z)), [(0, 0, 0, r, 1.45, r)], 1510 + k, rough=0.2)
@@ -723,7 +734,7 @@ def shrine(w, g, log=print):
     """The wayside shrine before the Last Gate: a niche under a little stone roof, a step to kneel on."""
     c = Canvas(w, 0, 0, 0)
     sx, sz = SHRINE
-    y = g.shrine_y
+    y = g.wayshrine_y
     for x in range(sx - 2, sx + 3):
         for z in range(sz - 1, sz + 3):
             w.set(x, y, z, PAVE.at(x, y, z))

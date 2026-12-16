@@ -133,6 +133,8 @@ def summit(w, g, log=print):
             if max(abs(dx), abs(dz)) == R + 1:
                 w.set(cx + dx, T0 + 7, cz + dz, slab("polished_andesite", top=True))
     top = pyramid_roof(c, cx - R, cz - R, cx + R, cz + R, T0 + 8, border.ROOF, overhang=1, steep=True)
+    w.set(cx, top - 1, cz, "deepslate_tiles")                            # the steep roof leaves its cap a block up
+    w.set(cx, top - 2, cz, "deepslate_tiles")
     w.set(cx, top + 1, cz, "cobbled_deepslate_wall")
     w.set(cx, top + 2, cz, "iron_bars")
     # what the props and the server get

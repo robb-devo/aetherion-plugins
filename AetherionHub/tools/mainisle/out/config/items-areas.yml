@@ -1,0 +1,23 @@
+# AetherionItems areas.yml for the new main island: the whole file.
+# colosseum: ColosseumArena writes this zone itself from its constants (PAD, RADIUS) at boot; listed so the
+# file is right from the first start. borderlands: today's live file has none. With it the nether pets
+# (Aethermobs PetBorderlands), the Borderlands' ambience bed and the plate's fallback name get the land;
+# MobZoneService pulls the mob disk onto it. One disk round everything inside the Long Watch, ending
+# short of the low reach. A circle cannot follow a wall: it reaches west to x 56 and takes in Southridge (42 blocks of its circle), The Colosseum (63 blocks of its circle).
+# Monsters are safe (the ground table decides), but everything that asks only the disk is not: see
+# items-constants.json, BorderlandsDisk. No marker ids: the service sets its own label stands.
+zones:
+  9e6e4723-a473-5261-8c4a-eab8a6904019:
+    type: colosseum
+    world: world
+    x: 89.5
+    y: 83.0
+    z: 196.5
+    radius: 33
+  b2c3d4e5-f6a7-4890-b123-456789abcdef:
+    type: borderlands
+    world: world
+    x: 240.5
+    y: 67.0
+    z: 140.5
+    radius: 185

@@ -50,6 +50,7 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         dress.clear_shutters(w, g, log)
         dress.settle_lamps(w, log)
         dress.settle_marks(w)
+        dress.sweep(w, log)
         import props
         props.dress(w, g, log)
         log("props %.1fs" % (time.time() - t))

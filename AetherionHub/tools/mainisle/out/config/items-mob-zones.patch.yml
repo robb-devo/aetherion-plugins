@@ -1,0 +1,10 @@
+# AetherionItems mob-zones.yml: the Borderlands disk on the new land (a deep patch: the zone keeps its key
+# and profile, drop its old marker id). The Mining Isle's zone (eldervale) is not touched.
+zones:
+  a1b2c3d4-e5f6-4789-a012-3456789abcde:
+    world: world
+    x: 240.5
+    y: 67.0
+    z: 140.5
+    radius: 185
+    profile: borderlands

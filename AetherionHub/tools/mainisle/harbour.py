@@ -405,6 +405,9 @@ def pier(w, box, deck_y, rail=True, posts=4):
                     w.set(x, deck_y - 1, z, "spruce_log[axis=x]")
     for x in range(x1, x2 + 1):
         w.set(x, deck_y, z1, "dark_oak_log[axis=x]")
+    if x2 - x1 >= 6:                                                    # the landing pier is lit: a lamp every
+        for k, z in enumerate(range(z1 + 4, z2 - 2, 8)):                # eighth plank, on alternate sides
+            kit.lamp(c, x1 if k % 2 == 0 else x2, deck_y + 1, z, "post")
 
 
 def lighter(w, x1, z1, x2, z2):
@@ -456,6 +459,8 @@ def hull_on_stocks(w, x1, x2, z0, y):
                 if rib or (planked and k <= 2):
                     w.set(z=z, x=x, y=yy, state=stair("dark_oak" if rib else "spruce", inward, top=True))
                 if rib and k == half:
+                    if k >= 3:                                          # the futtock: the frame turns up at the bilge
+                        w.set(x, yy - 1, z, "dark_oak_fence")           # in one piece (the head hung a block over it)
                     w.set(x, yy + 1, z, "dark_oak_fence")
                     if (x - x1) % 4 == 0:
                         w.set(x, yy + 2, z, "dark_oak_fence")

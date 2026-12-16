@@ -1,0 +1,10 @@
+# AetherionTutorial config.yml on mmo-r, main.ferry: the arrival film's lane into Anker Bay (a deep patch).
+# The cog comes in from the bay's mouth on the landing pier's axis; the film then spirals to the capital
+# spawn (the Hub's `capital` camp). The lane is open water for the whole hull the whole way; look at it
+# once in a client: the camera's own path (FerryArrival) was tuned on the old bay.
+main:
+  ferry:
+    lane-x: 40.5
+    from-z: -475.0
+    sea-y: 62.0
+    sail-blocks: 30.0

@@ -5,6 +5,7 @@ A lamp mark is where the light itself is: `post` stands on the block under it, `
 (a chain fills a gap of up to four cells), `wall` sits one cell out from the wall that `back` points at.
 """
 import numpy as np
+from scipy import ndimage
 
 import kit
 
@@ -176,3 +177,54 @@ def settle_loose(w, log=print):
             cur[m] = (lut[cur[m]] - 1).astype(cur.dtype)
             n += int(m.sum())
     log("loose ground: %d cells of sand and gravel made firm" % n)
+
+
+# what a piece may be made of to count as a rock of its own off the rim (a stack, a skerry), and how small one may be
+ROCKY = {"andesite", "cobblestone", "tuff", "cobbled_deepslate", "dirt", "coarse_dirt", "grass_block", "gravel",
+         "mossy_cobblestone", "podzol", "rooted_dirt", "moss_block", "calcite", "diorite", "granite"}
+CRUMB = 24                                       # a loose piece up to this many blocks is swept away
+
+
+def pieces(blocks, names):
+    """Everything that is not joined to the island (26 neighbours; air, light and barrier join nothing): a list of
+    (size, slices, label array view, share of rock). The island itself, the biggest piece, is not in the list."""
+    airy = np.array([n in ("air", "cave_air", "void_air", "light", "barrier") for n in names], bool)
+    rock = np.array([n in ROCKY for n in names], bool)
+    lab, n = ndimage.label(~airy[blocks], structure=np.ones((3, 3, 3), bool))
+    if n < 2:
+        return lab, []
+    sizes = np.bincount(lab.ravel(), minlength=n + 1)
+    sizes[0] = 0
+    main = int(sizes.argmax())
+    out = []
+    for k, sl in enumerate(ndimage.find_objects(lab), 1):
+        if k == main or sl is None:
+            continue
+        mine = lab[sl] == k
+        out.append((int(sizes[k]), sl, k, float(rock[blocks[sl][mine]].mean())))
+    return lab, out
+
+
+def sweep(w, log=print):
+    """Nothing hangs in the air. A loose crumb (leaves a cut branch left behind, a twig, a shutter whose wall is
+    gone) is taken away; a bigger loose piece that is not a rock of its own is a mistake in a builder and stays for
+    check.py to name (the wayside shrine once stood sixteen blocks over its ground)."""
+    names = [s.replace("minecraft:", "").split("[")[0] for s in w.palette]
+    lab, loose = pieces(w.blocks, names)
+    air = w.id("air")
+    gone, cells, kinds, left = 0, 0, {}, []
+    for size, sl, k, rocky in loose:
+        if size > CRUMB:
+            if not (size >= 600 and rocky > 0.85):
+                left.append((size, sl))
+            continue
+        mine = lab[sl] == k
+        for i in np.unique(w.blocks[sl][mine]):
+            kinds[names[i]] = kinds.get(names[i], 0) + int((w.blocks[sl][mine] == i).sum())
+        w.blocks[sl][mine] = air
+        gone += 1
+        cells += size
+    top = sorted(kinds.items(), key=lambda kv: -kv[1])[:4]
+    log("sweep: %d loose crumbs taken away (%d blocks: %s)%s" % (
+        gone, cells, ", ".join("%s %d" % kv for kv in top) or "none",
+        "; %d bigger loose pieces left for the check" % len(left) if left else ""))

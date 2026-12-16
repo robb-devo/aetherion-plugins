@@ -1,0 +1,611 @@
+# What the Origin layer keeps on the new main island (decision D4: fewer, placed on purpose). A draft of the
+# map-bound parts of AetherionHub origin.yml; emitters, the cast's presets and the curiosities are not here
+# (they belong to the layer's rebuild). Written by places.py from the built island.
+# Kept: 14 districts, 51 landmarks, 6 vistas, 6 real bells, the Summit Glide, the Court Fountain, two camps.
+# Gone: glowcap waystones, updrafts, the skyways, the Crag Glide, the edge rescue, tale chests, the bay.
+enabled: true
+world: world
+footprint:
+  min-x: -472
+  max-x: 583
+  min-z: -536
+  max-z: 343
+quiet-until-spawn: capital
+# the edge rescue contradicts the vanilla-fall rule (a fall off the island kills): off
+rescue:
+  enabled: false
+districts:
+  capital:
+    name: Lullvane
+    color: §6
+    icon: BELL
+    tagline: "The walled town on its terrace: Ledger's Court, the Anchor Market, the bell tower over the hall."
+    circles:
+    - 14 -158 90
+    anchor: 19.5 78 -163.5
+    soundscape: capital
+  anker_harbour:
+    name: Anker Harbour
+    color: §b
+    icon: OAK_BOAT
+    tagline: "The quay under the town: the landing pier, the Great Crane, five ships at their moorings."
+    circles:
+    - 40 -282 90
+    anchor: 40.5 65 -297.5
+    soundscape: harbour
+  gullrest:
+    name: Gullrest
+    color: §3
+    icon: COD
+    tagline: "The fishers' hamlet on the bay's west shore. Nets, racks and a smokehouse."
+    circles:
+    - -98 -372 45
+    anchor: -97.5 76 -371.5
+    soundscape: harbour
+  seawatch:
+    name: Seawatch Head
+    color: §3
+    icon: SPYGLASS
+    tagline: "The headland that closes the bay, and the light on it."
+    circles:
+    - 104 -470 30
+    anchor: 110.5 110 -481.5
+    soundscape: harbour
+  whisperwood:
+    name: Whisperwood
+    color: §2
+    icon: MOSSY_COBBLESTONE
+    tagline: "Dark old wood in the north-west: the Tarn, the Veil, Moss's glade, the shrine of seven stones."
+    circles:
+    - -204 -469 22
+    - -246 -352 90
+    anchor: -299.0 85 -369.5
+    soundscape: wilds
+  skyreach:
+    name: Mount Skyreach
+    color: §f
+    icon: SPYGLASS
+    tagline: "The mountain over the west. One path, one bell at the top."
+    circles:
+    - -262 -104 130
+    anchor: -268.5 205 -109.5
+    soundscape: mountain
+  clucksworth:
+    name: Clucksworth
+    color: §a
+    icon: HAY_BLOCK
+    tagline: "Fields between hedges, the great barn, two mills on the Millrace."
+    circles:
+    - -206 122 80
+    - -299 257 22
+    anchor: -203.5 71 96.5
+    soundscape: farm
+  southridge:
+    name: Southridge
+    color: §7
+    icon: IRON_PICKAXE
+    tagline: "The mine in the hills: the yard, the adit, the headframe over the shaft."
+    circles:
+    - 30 110 70
+    - 40 262 22
+    anchor: 22.5 80 80.5
+    soundscape: ridge
+  colosseum:
+    name: The Colosseum
+    color: §e
+    icon: SANDSTONE
+    tagline: Eight walls of pale stone round the sand. The Proctor decides who walks in.
+    circles:
+    - 89 196 40
+    anchor: 44.5 85 196.5
+    soundscape: arena
+  borderlands:
+    name: The Borderlands
+    color: §c
+    icon: BONE_BLOCK
+    tagline: "Behind the Long Watch: the King's Road, the Rite Ring, the bones, the hole in the ground."
+    circles:
+    - 240 130 130
+    anchor: 162.5 71 14.5
+    soundscape: wastes
+  kings_reach:
+    name: "King's Reach"
+    color: §8
+    icon: CHAIN
+    tagline: "Past the Last Gate the road runs out on a spit of heath, to the causeway and the Veil."
+    circles:
+    - 420 290 45
+    anchor: 474.5 49 318.5
+    soundscape: wastes
+  eastwood:
+    name: Eastwood
+    color: §2
+    icon: OAK_LOG
+    tagline: "Tall timber, the sawmill on the Eastbrook, the Capwood's great mushrooms."
+    circles:
+    - 240 -200 90
+    - 346 -211 22
+    anchor: 214.5 71 -185.5
+    soundscape: forest
+  meres:
+    name: Mirror Mere
+    color: §5
+    icon: LILY_PAD
+    tagline: "Still water under the Old Mead House. Bees, lilies, a jetty."
+    circles:
+    - 236 -100 40
+    anchor: 246.0 71 -118.5
+    soundscape: wilds
+  bloomfield:
+    name: Bloomfield
+    color: §d
+    icon: PINK_TULIP
+    tagline: Flower meadows and cherry trees between the Eastwood and the bay.
+    circles:
+    - 196 -340 60
+    anchor: 196.5 79 -339.5
+    soundscape: meadow
+landmarks:
+  ledgers_court:
+    name: "Ledger's Court"
+    district: capital
+    at: 19.5 78 -163.5
+    radius: 16
+    icon: WRITABLE_BOOK
+    blurb: "Miss Ledger's desk before the hall. Every road on the island starts here."
+  court_fountain:
+    name: The Court Fountain
+    district: capital
+    at: 32.5 78 -153.5
+    radius: 7
+    icon: HEART_OF_THE_SEA
+    blurb: Coins go in. Wishes rarely come out.
+  anchor_market:
+    name: The Anchor Market
+    district: capital
+    at: 55.5 78 -221.5
+    radius: 14
+    icon: EMERALD
+    blurb: Stalls round the old market cross.
+  bell_tower:
+    name: The Bell Tower
+    district: capital
+    at: 8.5 113 -147.5
+    radius: 9
+    icon: BELL
+    blurb: "Ledger Hall's tower. Its bell is the town's clock."
+  gate_belvedere:
+    name: The Gate Belvedere
+    district: capital
+    at: 46.5 78 -254.5
+    radius: 8
+    icon: SPYGLASS
+    blurb: A bastion over the Harbour Gate. The whole bay at your feet.
+  landing_pier:
+    name: The Landing Pier
+    district: anker_harbour
+    at: 40.5 65 -334.5
+    radius: 12
+    icon: OAK_BOAT
+    blurb: Where every newcomer first steps ashore.
+  fish_hall:
+    name: The Fish Hall
+    district: anker_harbour
+    at: -37.5 65 -296.5
+    radius: 10
+    icon: COD
+    blurb: "The morning's catch, sold before noon."
+  shipyard:
+    name: "The Shipwright's Yard"
+    district: anker_harbour
+    at: 112.5 65 -294.5
+    radius: 12
+    icon: OAK_PLANKS
+    blurb: A hull in frame on the stocks. It has been there a while.
+  seawatch_light:
+    name: The Seawatch Light
+    district: seawatch
+    at: 110.5 110 -481.5
+    radius: 12
+    icon: LANTERN
+    blurb: The light on the headland.
+  shabby_mine:
+    name: The Shabby Mine
+    district: southridge
+    at: 61.5 81 112.5
+    radius: 14
+    icon: IRON_PICKAXE
+    blurb: "The adit into the hill. Ore, and what crawls out of it."
+  headframe:
+    name: The Headframe
+    district: southridge
+    at: 92.0 100 122.0
+    radius: 10
+    icon: CHAIN
+    blurb: "The winding gear over the shaft, seen from half the island."
+  miners_leap:
+    name: "Miner's Leap"
+    district: southridge
+    at: 40.5 81 257.5
+    radius: 14
+    icon: SLIME_BLOCK
+    blurb: The pad to the Mining Isle.
+  windmill:
+    name: The Windmill
+    district: clucksworth
+    at: -288.0 80 108.0
+    radius: 12
+    icon: WHITE_WOOL
+    blurb: "On the foothill, where the wind comes down off Skyreach."
+  farmers_leap:
+    name: "Farmer's Leap"
+    district: clucksworth
+    at: -298.5 73 252.5
+    radius: 14
+    icon: SLIME_BLOCK
+    blurb: The pad to the Farming Isle.
+  the_sedge:
+    name: The Sedge
+    district: clucksworth
+    at: -208.5 68 228.5
+    radius: 16
+    icon: MANGROVE_ROOTS
+    blurb: A marsh on the south rim. The boardwalk ends at the Heron Stand.
+  greenwell:
+    name: The Greenwell
+    district: clucksworth
+    at: -335.5 74 71.5
+    radius: 12
+    icon: BAMBOO
+    blurb: "A warm spring in a green hollow, under an old well-head."
+  timber_yard:
+    name: The Timber Yard
+    district: eastwood
+    at: 217.0 71 -204.0
+    radius: 30
+    icon: OAK_LOG
+    blurb: "The sawmill, the log decks, the Lumberjack's lodge."
+  the_cut:
+    name: The Cut
+    district: eastwood
+    at: 282.0 86 -210.0
+    radius: 11
+    icon: IRON_AXE
+    blurb: Stumps and felled trunks where the yard takes its timber.
+  capwood:
+    name: The Capwood
+    district: eastwood
+    at: 305.5 84 -194.5
+    radius: 23
+    icon: RED_MUSHROOM
+    blurb: "Great mushrooms round the Forager's hollow. Three of them glow after dark."
+  foragers_leap:
+    name: "Forager's Leap"
+    district: eastwood
+    at: 341.5 83 -210.5
+    radius: 14
+    icon: SLIME_BLOCK
+    blurb: The pad to the Foraging Isle.
+  mead_house:
+    name: The Old Mead House
+    district: meres
+    at: 254.5 73 -133.5
+    radius: 12
+    icon: HONEY_BOTTLE
+    blurb: Hives in a walled garden over the mere.
+  hive_yard:
+    name: The Hive Yard
+    district: meres
+    at: 234.5 72 -163.5
+    radius: 8
+    icon: BEEHIVE
+    blurb: "The beekeeper's out-yard on the mere path."
+  mere_jetty:
+    name: The Mere Jetty
+    district: meres
+    at: 246.0 71 -118.5
+    radius: 8
+    icon: LILY_PAD
+    blurb: Boards out over still water.
+  vex_gate:
+    name: "Vex's Gate"
+    district: borderlands
+    at: 162.5 71 5.5
+    radius: 12
+    icon: IRON_BARS
+    blurb: The one gate in the Long Watch.
+  watch_graves:
+    name: "The Watch's Graves"
+    district: borderlands
+    at: 137.5 71 27.5
+    radius: 9
+    icon: STONE_BRICK_WALL
+    blurb: "Those who held the wall, inside the wall."
+  steel_field:
+    name: The Steel Field
+    district: borderlands
+    at: 184.5 69 104.5
+    radius: 20
+    icon: IRON_SWORD
+    blurb: Open ground behind the yard. First blood is drawn here.
+  rite_ring:
+    name: The Rite Ring
+    district: borderlands
+    at: 228.5 68 98.5
+    radius: 14
+    icon: LIGHT_GRAY_CONCRETE_POWDER
+    blurb: "Standing stones round a sunken floor, and the powder altar."
+  toll_house:
+    name: "The King's Toll"
+    district: borderlands
+    at: 241.5 70 126.5
+    radius: 9
+    icon: OAK_FENCE_GATE
+    blurb: A toll house on a road nobody pays for any more.
+  ribcage:
+    name: The Ribcage
+    district: borderlands
+    at: 254.5 66 178.0
+    radius: 22
+    icon: BONE_BLOCK
+    blurb: The road runs under the ribs of something vast.
+  black_teeth:
+    name: The Black Teeth
+    district: borderlands
+    at: 190.5 64 198.5
+    radius: 18
+    icon: BLACKSTONE
+    blurb: Burnt spires in a shallow bowl. The far waste.
+  holdout:
+    name: The Holdout
+    district: borderlands
+    at: 204.5 67 232.5
+    radius: 12
+    icon: CAMPFIRE
+    blurb: A patrol meant to hold here. The forge was never finished.
+  kings_plinth:
+    name: "The King's Plinth"
+    district: borderlands
+    at: 302.5 69 238.5
+    radius: 10
+    icon: CHISELED_STONE_BRICKS
+    blurb: A plinth without its king.
+  sinkhole:
+    name: The Sinkhole
+    district: borderlands
+    at: 276.5 67 187.5
+    radius: 14
+    icon: COBBLED_DEEPSLATE
+    blurb: "The ground fell in. A stair goes down the rim, into the Crypt."
+  last_gate:
+    name: The Last Gate
+    district: kings_reach
+    at: 351.5 69 256.5
+    radius: 12
+    icon: CRACKED_STONE_BRICKS
+    blurb: "The wall's far gate, in ruin."
+  moorings:
+    name: The Cut Moorings
+    district: kings_reach
+    at: 474.5 49 318.5
+    radius: 12
+    icon: CHAIN
+    blurb: "Five bollards, five cut chains."
+  kings_causeway:
+    name: "The King's Causeway"
+    district: kings_reach
+    at: 489.5 49 321.5
+    radius: 14
+    icon: STONE_BRICKS
+    blurb: "Five arches over nothing, to the Veil Quay."
+  high_bell:
+    name: The High Bell
+    district: skyreach
+    at: -268.5 205 -109.5
+    radius: 10
+    icon: BELL
+    blurb: "The island's highest point. Ring it."
+  shoulder_cairn:
+    name: The Shoulder Cairn
+    district: skyreach
+    at: -216.5 148 -86.5
+    radius: 8
+    icon: COBBLESTONE
+    blurb: Halfway up. Most people add a stone and turn back.
+  tarn_toll:
+    name: The Tarn Toll
+    district: whisperwood
+    at: -208.5 110 -224.5
+    radius: 10
+    icon: OAK_SIGN
+    blurb: "A keeper's hut at the bridge above the falls."
+  the_veil:
+    name: The Veil
+    district: whisperwood
+    at: -174.5 93 -245.5
+    radius: 13
+    icon: MOSS_BLOCK
+    blurb: "The dell at the foot of the Tarn's falls. Look behind the water."
+  moss_glade:
+    name: "Moss's Glade"
+    district: whisperwood
+    at: -289.5 70 -310.5
+    radius: 10
+    icon: FERN
+    blurb: "A cabin, a herb bed and a great deal of quiet."
+  toadstool_ring:
+    name: The Toadstool Ring
+    district: whisperwood
+    at: -263.5 70 -292.5
+    radius: 9
+    icon: BROWN_MUSHROOM
+    blurb: "A ring of caps beside the hermit's path."
+  whisper_shrine:
+    name: The Whisper Shrine
+    district: whisperwood
+    at: -305.5 86 -369.5
+    radius: 12
+    icon: MOSSY_COBBLESTONE
+    blurb: "Seven stones, a stone canopy, a bell."
+  anglers_leap:
+    name: "Angler's Leap"
+    district: whisperwood
+    at: -203.5 77 -463.5
+    radius: 14
+    icon: SLIME_BLOCK
+    blurb: The pad to the Fishing Isle.
+  crossways:
+    name: The Crossways
+    district: capital
+    at: 20.5 72 -55.5
+    radius: 10
+    icon: OAK_SIGN
+    blurb: "Where the south road splits: the mine, the farms, the wall."
+  bellwater_bridge:
+    name: Bellwater Bridge
+    district: ""
+    at: -81.5 69 -307.5
+    radius: 8
+    icon: STONE_BRICK_STAIRS
+    blurb: ""
+  sawyer_s_bridge:
+    name: "Sawyer's Bridge"
+    district: ""
+    at: 180.0 74 -182.5
+    radius: 8
+    icon: STONE_BRICK_STAIRS
+    blurb: ""
+  millrace_bridge:
+    name: Millrace Bridge
+    district: ""
+    at: -251.5 73 196.5
+    radius: 8
+    icon: STONE_BRICK_STAIRS
+    blurb: ""
+  eastbrook_footbridge:
+    name: Eastbrook Footbridge
+    district: ""
+    at: 156.5 68 -292.5
+    radius: 8
+    icon: SPRUCE_FENCE
+    blurb: ""
+  tarn_bridge:
+    name: Tarn Bridge
+    district: ""
+    at: -200.5 113 -220.5
+    radius: 8
+    icon: SPRUCE_FENCE
+    blurb: ""
+  miller_s_bridge:
+    name: "Miller's Bridge"
+    district: ""
+    at: -248.5 76 99.5
+    radius: 8
+    icon: SPRUCE_FENCE
+    blurb: ""
+# none: the camps and the four pads are the island's fast travel (nine camps on 750 blocks).
+# The three glowcap_* marks in the Capwood belong to the side quest Night Light.
+waystones:
+vistas:
+  gate_belvedere:
+    name: Gate Belvedere
+    at: 46.5 78 -257.5
+    radius: 4.0
+    look-yaw: 180.0
+  high_bell:
+    name: The High Bell
+    at: -264.5 205 -109.5
+    radius: 4.0
+    look-yaw: -90.0
+  shoulder:
+    name: The Shoulder
+    at: -216.5 146 -86.5
+    radius: 4.0
+    look-yaw: 0.0
+  heron_stand:
+    name: Heron Stand
+    at: -208.5 68.5 230.5
+    radius: 4.0
+    look-yaw: 0.0
+  mere_jetty:
+    name: Mere Jetty
+    at: 246.0 71.5 -119.5
+    radius: 4.0
+    look-yaw: 0.0
+  whisper_cape:
+    name: Whisper Cape
+    at: -311.5 79 -425.5
+    radius: 4.0
+    look-yaw: 180.0
+bells:
+  hall_bell:
+    name: The Hall Bell
+    at: 8 113 -148
+  wharf_bell:
+    name: Wharf Bell
+    at: 46 66 -301
+  tower_low:
+    name: Tower Bell
+    at: 25 67 -294
+  tower_high:
+    name: High Tower Bell
+    at: 25 83 -293
+  high_bell:
+    name: The High Bell
+    at: -269 209 -110
+  shrine_bell:
+    name: Shrine Bell
+    at: -306 89 -370
+# none: the summit is walked (summit_path); the glide is the way down
+updrafts:
+flights:
+  summit_glide:
+    name: Summit Glide
+    to: Lullvane
+    trigger: rift
+    at: -264.5 205 -109.5
+    radius: 1.4
+    speed: 2.2
+    path:
+    - -264.5 205.3 -109.5
+    - -264.5 206.8 -109.5
+    - -258.5 208.5 -110.5
+    - -122.5 211.0 -136.5
+    - 19.5 108.0 -163.5
+    - 19.5 90.0 -163.5
+    - 19.5 79.0 -163.5
+    - 19.5 78.0 -163.5
+spawns:
+  summit:
+    at: -268.5 205 -106.5 0 0
+    discover-radius: 18
+  whisperwood:
+    at: -299.0 85 -369.5 90 0
+    discover-radius: 30
+fountain:
+  center: 32.5 78 -153.5
+  radius: 7
+events:
+  lantern-festival:
+    center: 32.5 82 -153.5
+    radius: 30
+  aurora:
+    center: -262 236 -104
+  starfall:
+    center: 19 215 -163
+  petal-storm:
+    centers:
+    - 19.5 80 -163.5
+    - 196.5 80 -340.5
+  harbour-fog:
+    center: 40.5 65 -330.5
+    radius: 60
+  rainbow:
+    center: 19.5 78 -163.5
+# the living bay (airship, cranes, skiffs) was bound to the old harbour: off until it is redone
+bay:
+  enabled: false
+softlight:
+  exclude:
+  - borderlands
+  - kings_reach

@@ -1,0 +1,390 @@
+# AetherionQuests npcs.yml: where every NPC of the island stands now. A deep patch: x, y, z, yaw, pitch of
+# each id change, its name, quest, dialog and service stay. Ids that IsleCast seats by itself are in here
+# too (quests-cast.json says which): its SEATS table and its FINGERPRINT blocks must follow, or it seats
+# them on the old coordinates again. Each spot is a stage: about 7 wide and 4 high of open air, floor before it.
+npcs:
+  ledger:
+    world: world
+    x: 10.5
+    y: 79.0
+    z: -163.5
+    yaw: -90.0
+    pitch: 0.0
+  quartermaster:
+    world: world
+    x: 18.5
+    y: 78.0
+    z: -132.5
+    yaw: -90.0
+    pitch: 0.0
+  vince:
+    world: world
+    x: 37.5
+    y: 78.0
+    z: -137.5
+    yaw: 180.0
+    pitch: 0.0
+  bookie:
+    world: world
+    x: 30.5
+    y: 78.0
+    z: -120.5
+    yaw: 0.0
+    pitch: 0.0
+  liquidator:
+    world: world
+    x: 15.5
+    y: 78.0
+    z: -147.5
+    yaw: -90.0
+    pitch: 0.0
+  isle_clerk:
+    world: world
+    x: -4.5
+    y: 78.0
+    z: -149.5
+    yaw: 0.0
+    pitch: 0.0
+  trader:
+    world: world
+    x: 48.5
+    y: 78.0
+    z: -227.5
+    yaw: 0.0
+    pitch: 0.0
+  auction_house:
+    world: world
+    x: 21.5
+    y: 78.0
+    z: -169.5
+    yaw: 0.0
+    pitch: 0.0
+  bazaar:
+    world: world
+    x: 43.5
+    y: 78.0
+    z: -169.5
+    yaw: 0.0
+    pitch: 0.0
+  gear_trader:
+    world: world
+    x: 62.5
+    y: 78.0
+    z: -227.5
+    yaw: 0.0
+    pitch: 0.0
+  fence:
+    world: world
+    x: -25.5
+    y: 78.0
+    z: -122.5
+    yaw: 0.0
+    pitch: 0.0
+  larder:
+    world: world
+    x: 30.5
+    y: 78.0
+    z: -235.5
+    yaw: -90.0
+    pitch: 0.0
+  bench_cynic:
+    world: world
+    x: 32.5
+    y: 78.0
+    z: -161.5
+    yaw: 180.0
+    pitch: 0.0
+  dust:
+    world: world
+    x: 27.5
+    y: 72.0
+    z: -57.5
+    yaw: 0.0
+    pitch: 0.0
+  lost_tourist:
+    world: world
+    x: 55.5
+    y: 78.0
+    z: -217.5
+    yaw: 180.0
+    pitch: 0.0
+  painter:
+    world: world
+    x: 46.5
+    y: 78.0
+    z: -256.5
+    yaw: 0.0
+    pitch: 0.0
+  rook:
+    world: world
+    x: 47.5
+    y: 78.0
+    z: -145.5
+    yaw: 90.0
+    pitch: 0.0
+  booster_tutor:
+    world: world
+    x: 24.5
+    y: 78.0
+    z: -93.5
+    yaw: 90.0
+    pitch: 0.0
+  egon:
+    world: world
+    x: 40.5
+    y: 65.0
+    z: -331.5
+    yaw: 0.0
+    pitch: 0.0
+  fishmonger:
+    world: world
+    x: -36.5
+    y: 65.0
+    z: -295.5
+    yaw: 180.0
+    pitch: 0.0
+  fisher:
+    world: world
+    x: -76.5
+    y: 65.0
+    z: -371.5
+    yaw: -90.0
+    pitch: 0.0
+  merchant:
+    world: world
+    x: -3.5
+    y: 65.0
+    z: -296.5
+    yaw: 180.0
+    pitch: 0.0
+  town_crier:
+    world: world
+    x: 42.5
+    y: 65.0
+    z: -283.5
+    yaw: 180.0
+    pitch: 0.0
+  harbourmaster:
+    world: world
+    x: 30.5
+    y: 65.0
+    z: -290.5
+    yaw: -90.0
+    pitch: 0.0
+  crane_hand:
+    world: world
+    x: 93.5
+    y: 65.0
+    z: -297.5
+    yaw: -90.0
+    pitch: 0.0
+  lighthouse_keeper:
+    world: world
+    x: 112.5
+    y: 75.0
+    z: -473.5
+    yaw: 0.0
+    pitch: 0.0
+  shanty_busker:
+    world: world
+    x: 50.5
+    y: 65.0
+    z: -295.5
+    yaw: 180.0
+    pitch: 0.0
+  lamp_lighter:
+    world: world
+    x: 22.5
+    y: 65.0
+    z: -275.5
+    yaw: 180.0
+    pitch: 0.0
+  street_sweeper:
+    world: world
+    x: 70.5
+    y: 65.0
+    z: -297.5
+    yaw: 180.0
+    pitch: 0.0
+  dock_scaler:
+    world: world
+    x: -24.5
+    y: 65.0
+    z: -297.5
+    yaw: 180.0
+    pitch: 0.0
+  fry_gossip:
+    world: world
+    x: -47.5
+    y: 65.0
+    z: -289.5
+    yaw: -90.0
+    pitch: 0.0
+  rivet:
+    world: world
+    x: 112.5
+    y: 65.0
+    z: -294.5
+    yaw: 0.0
+    pitch: 0.0
+  dockhand:
+    world: world
+    x: 10.5
+    y: 65.0
+    z: -297.5
+    yaw: 180.0
+    pitch: 0.0
+  foreman:
+    world: world
+    x: 20.5
+    y: 81.0
+    z: 88.5
+    yaw: -90.0
+    pitch: 0.0
+  quarry_broker:
+    world: world
+    x: 26.5
+    y: 81.0
+    z: 105.5
+    yaw: -90.0
+    pitch: 0.0
+  ore_ledger:
+    world: world
+    x: 38.5
+    y: 81.0
+    z: 89.5
+    yaw: 90.0
+    pitch: 0.0
+  slag_poet:
+    world: world
+    x: 53.5
+    y: 81.0
+    z: 96.5
+    yaw: 90.0
+    pitch: 0.0
+  surveyor:
+    world: world
+    x: 32.5
+    y: 81.0
+    z: 256.5
+    yaw: -90.0
+    pitch: 0.0
+  farmer:
+    world: world
+    x: -198.5
+    y: 71.0
+    z: 121.5
+    yaw: 90.0
+    pitch: 0.0
+  lark:
+    world: world
+    x: -193.5
+    y: 71.0
+    z: 82.5
+    yaw: -90.0
+    pitch: 0.0
+  pet_scout:
+    world: world
+    x: -169.5
+    y: 71.0
+    z: 93.5
+    yaw: 0.0
+    pitch: 0.0
+  chicken_keeper:
+    world: world
+    x: -174.5
+    y: 71.0
+    z: 110.5
+    yaw: 180.0
+    pitch: 0.0
+  farm_isle_guide:
+    world: world
+    x: -304.5
+    y: 73.0
+    z: 251.5
+    yaw: -90.0
+    pitch: 0.0
+  beekeeper:
+    world: world
+    x: 254.5
+    y: 73.0
+    z: -133.5
+    yaw: 90.0
+    pitch: 0.0
+  vex:
+    world: world
+    x: 169.5
+    y: 71.0
+    z: 22.5
+    yaw: 90.0
+    pitch: 0.0
+  ash_scout:
+    world: world
+    x: 142.5
+    y: 67.0
+    z: 65.5
+    yaw: 180.0
+    pitch: 0.0
+  rite_keeper:
+    world: world
+    x: 210.5
+    y: 70.0
+    z: 93.5
+    yaw: 90.0
+    pitch: 0.0
+  arena_proctor:
+    world: world
+    x: 54.5
+    y: 85.0
+    z: 184.5
+    yaw: 90.0
+    pitch: 0.0
+  sphere_proctor:
+    world: world
+    x: 54.5
+    y: 85.0
+    z: 208.5
+    yaw: 90.0
+    pitch: 0.0
+  tollkeeper:
+    world: world
+    x: -208.5
+    y: 110.0
+    z: -224.5
+    yaw: 0.0
+    pitch: 0.0
+  lumberjack:
+    world: world
+    x: 234.5
+    y: 71.0
+    z: -195.5
+    yaw: 0.0
+    pitch: 0.0
+  timber_clerk:
+    world: world
+    x: 209.5
+    y: 71.0
+    z: -190.5
+    yaw: 0.0
+    pitch: 0.0
+  mushroom_forager:
+    world: world
+    x: 305.5
+    y: 84.0
+    z: -195.5
+    yaw: -90.0
+    pitch: 0.0
+  forage_pad_guide:
+    world: world
+    x: 340.5
+    y: 83.0
+    z: -204.5
+    yaw: 180.0
+    pitch: 0.0
+  hermit:
+    world: world
+    x: -289.5
+    y: 70.0
+    z: -310.5
+    yaw: -90.0
+    pitch: 0.0
