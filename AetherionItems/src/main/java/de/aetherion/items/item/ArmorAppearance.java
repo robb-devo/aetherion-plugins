@@ -32,7 +32,7 @@ public final class ArmorAppearance {
             return;
         }
 
-        ArmorTrim trim = de.aetherion.items.dungeon.WardenPrisonLook.trimFor(itemId, meta);
+        ArmorTrim trim = de.aetherion.items.dungeon.DeepGear.trimFor(itemId, meta);
         if (trim == null) {
             trim = trimFor(itemId.toLowerCase());
         }
@@ -78,35 +78,6 @@ public final class ArmorAppearance {
 
         if (id.equals("squids_boot")) {
             return new ArmorTrim(TrimMaterial.LAPIS, TrimPattern.TIDE);
-        }
-
-        if (id.startsWith("dungeon_relic_")) {
-            return new ArmorTrim(TrimMaterial.NETHERITE, TrimPattern.SILENCE);
-        }
-
-        String dungeonId = id.replace("dungeon_t2_", "dungeon_").replace("dungeon_t3_", "dungeon_");
-        if (dungeonId.startsWith("dungeon_vestige_")) {
-            return new ArmorTrim(TrimMaterial.IRON, TrimPattern.SILENCE);
-        }
-
-        if (dungeonId.startsWith("dungeon_tank_")) {
-            return new ArmorTrim(TrimMaterial.IRON, TrimPattern.WARD);
-        }
-
-        if (dungeonId.startsWith("dungeon_assassin_")) {
-            return new ArmorTrim(TrimMaterial.AMETHYST, TrimPattern.SILENCE);
-        }
-
-        if (dungeonId.startsWith("dungeon_soldier_")) {
-            return new ArmorTrim(TrimMaterial.REDSTONE, TrimPattern.SENTRY);
-        }
-
-        if (dungeonId.startsWith("dungeon_healer_")) {
-            return new ArmorTrim(TrimMaterial.GOLD, TrimPattern.SILENCE);
-        }
-
-        if (dungeonId.startsWith("dungeon_shaman_")) {
-            return new ArmorTrim(TrimMaterial.EMERALD, TrimPattern.TIDE);
         }
 
         if (id.startsWith("ironhide_")) {

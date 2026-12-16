@@ -449,10 +449,17 @@ public class DamageListener implements Listener {
 
         // P4 / L2 (D4): crit chance above 50% counts half. Stats and lore still show the raw number.
         double effectiveCrit = softCapCritChance(critChance);
-        if (effectiveCrit > 0.0 && Math.random() * 100.0 < effectiveCrit) {
+        // A Shade's Slip makes the next hit a sure crit with its own factor on top (Callings).
+        double sureCrit = de.aetherion.items.dungeon.CallingAbilities.takeSureCrit(player);
+        if (sureCrit > 0.0) {
+            damage *= (1.0 + Math.max(0.0, critDamage) / 100.0) * sureCrit;
+            de.aetherion.items.combat.DamageNumbers.markCrit(player);
+        } else if (effectiveCrit > 0.0 && Math.random() * 100.0 < effectiveCrit) {
             damage *= 1.0 + Math.max(0.0, critDamage) / 100.0;
             de.aetherion.items.combat.DamageNumbers.markCrit(player);
         }
+        // What the callings put on a hit inside a run: from behind, Warcry, wisps, a totem's mark.
+        damage *= de.aetherion.items.dungeon.CallingAbilities.outgoing(player, originalTarget);
 
 
         /*
@@ -935,6 +942,7 @@ public class DamageListener implements Listener {
             return;
         }
 
+        rolled *= de.aetherion.items.dungeon.CallingAbilities.outgoing(player, event.getEntity());
         event.setDamage(applyUndeadBonus(player, event.getEntity(), rolled));
 
         if (spreadProcessing.contains(player.getUniqueId())) {

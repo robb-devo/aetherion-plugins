@@ -35,7 +35,7 @@ health a player has against a blow that defense divides).
 | T4 | Combat III, Ironhide (crafted tank, x1.28) | Pathwarden | T5 |
 | T5 | Combat IV | the Exile (Level 75 and the Pathwarden first) | T6 |
 | T6 | Combat V, the four Exile sets | | |
-| T7 | free for the dungeon rebuild (the Aetherion set sits here today, x1.46 Combat V) | dungeon bosses | |
+| T7 | the Aetherion set (x1.46 Combat V) | Aetherion, the Exile finale | |
 
 Rule: a boss drops gear one tier above the tier it is built for. Rite drops are Combat II level (mean x1.21 the Combat II
 sword), the Pathwarden's Combat IV (x1.16), the Exile's Combat V and a little over (weapons x1.22; sets: Hollow Sun
@@ -85,7 +85,7 @@ takes down in its target time.
 | Seraphine, the Hanging Saint | T5 | 260 (180) | 70,000 (120,000) |
 | Helios: Herald / Requiem | T5 | 220 / 260 (150 / 180) | 15,000 / 30,000 (26,000 / 52,000) |
 | World Eater: Unbroken / Nihil | T5 | 260 / 275 (180 / 190) | 7,000 / 26,000 (12,000 / 45,000) |
-| Aetherion (dungeon) | T7 | 290 (200) | boss file |
+| Aetherion (the Exile finale) | T7 | 290 (200) | boss file |
 
 Boss pressure: for 6 s after a boss blow, natural regeneration and lifesteal heal 35 %
 (`CombatCurve.BOSS_PRESSURE_SUSTAIN`; BossEngine marks its blows as true damage, `HealthListener` notes them).
@@ -129,13 +129,61 @@ finisher x1.06 on average, +35 % boss health per extra player. Extras a player o
 of gear: if one of them grows, the curve's fight times shrink; the final balance run measures them with the fight log
 (`plugins/BossEngine/fight-log.csv`, `docs/tools/fight_log_report.py`) and sets these numbers from it.
 
-## Room for the dungeons
+## The ladder beside the curve
 
-The dungeon rebuild plugs in at T6 (entry, Combat V) and T7 (its own top tier, the Aetherion set's place today):
-dungeon gear one tier over the dungeon boss it drops from, dungeon bosses with a `BossCurve` entry (tier, health,
-strength) and a reference in `BossDamage`, its numbers in a table like `BossGearBalance`. Untouched until then: the
-dungeon pieces (Aetherion set, Aetherblade, Ashen Katana, void stick, dungeon weapons and callings), the dungeon level
-and core multipliers, dungeon bosses' health.
+The dungeons (the Deep) are their own progression and do not sit on a tier of this table. They start where a new
+player stands, at Simple / Combat I gear, and climb three rungs of their own. T7 stays what it is: the Aetherion set
+(x1.46 Combat V), which belongs to the Exile finale together with the Aetherblade and the void stick. None of the
+three drops in a dungeon any more; Warped Blade and Bridged Axe left the dungeon tables too.
+
+The rule, as the tooltip tells it:
+
+1. **Inside a run only the Deep's gear counts in full.** Every other piece is levelled to the *entry line* of its
+   slot: a Combat I piece with 13 Lapis and 1 Diamond booster (the sword: 14 Diamond). A stronger piece counts as
+   the entry line, a weaker one as it is. The capped stats are Damage, Defense, Health, Attack Spread, Crit Chance,
+   Crit Damage, Speed and the two undead stats; an off-hand item from the surface gives none of them inside.
+2. **Dungeon gear has three rungs**, one per floor, each about one curve step over the one before (toughness x1.7,
+   damage x1.65). Inside a run it counts in full.
+3. **Outside a run dungeon gear counts 60 %.** Rung 1 lands at Combat I, rung 2 at Combat II, rung 3 at Combat III
+   (just under its toughness).
+4. **Dungeon Cores lift a piece by +8 % / +16 % / +25 %** on every stat (Core I / II / III, set in order, inside and
+   outside). A full Core III set stays under the next rung. Dungeon gear takes no boosters; the Cores are its sockets.
+5. **The Dungeon skill** adds +0.2 Defense and +0.2 Health per level inside a run.
+
+Gear levels are gone, and with them the outside shares per tier (0.38 / 0.60 / 0.70) and the core multipliers
+(x1.08 / 1.22 / 1.40) for dungeon gear. Boss relics and the Aetherion set still take Cores as before (a rarity step
+and a stronger ability, `DungeonCore`).
+
+Full set with its weapon, inside a run (the even calling, Vanguard; `DungeonLadderReportTest` writes the whole table
+with every calling and every piece to `AetherionItems/target/dungeon-ladder-report.md`):
+
+| step | toughness | damage | crit chance / damage | outside (60 %) | on the curve outside |
+|---|---|---|---|---|---|
+| entry line | 93 | 26 | 9 % / 67 % | | Combat I, boosted |
+| rung 1 (Floor 1 drops) | 151 | 42 | 11.5 % / 80 % | 88 / 25 | Combat I (71-93 / 19-26) |
+| rung 2 (Floor 2 drops) | 254 | 69 | 14.5 % / 95 % | 135 / 41 | Combat II (121-167 / 33-45) |
+| rung 3 (Floor 3 drops) | 437 | 113 | 15.5 % / 110 % | 216 / 68 | Combat III (226-320 / 57-76) |
+| rung 3, Core III | 611 | 141 | | | |
+
+The five callings move a rung's numbers and keep their sum: Bulwark toughness x1.30 and damage x0.75, Shade x0.75
+and x1.30, Vanguard x1 and x1, Sanctuary x1.15 and x0.85, Spiritbind x0.90 and x1.10. A piece also carries one of
+eight traits (a marked piece, 1 in 8, counts it double), and the pieces worn of one calling set the rank of its
+ability (1 to 4 pieces: 50 / 70 / 85 / 100 %; the cooldown never changes with the rank).
+
+Floor bosses follow the curve's rule "a boss drops gear one step above the step it is built for": the Sentinel is
+built for the entry line and drops rung 1, the Frostbound for rung 1, the Ashen Sovereign for rung 2. Their health
+and the fight times the calculator gives are in the report; the health belongs in a `BossCurve` entry once the
+bosses exist.
+
+Where each number lives:
+
+| what | where (AetherionItems, package `dungeon`) |
+|---|---|
+| entry line, rungs, calling shapes, outside share, core lifts, skill bonus, trait sizes, mark chance, roll rule, the station's prices | `DungeonLadder` |
+| calling passives and abilities (cooldowns, lengths, strengths, rank) | `Callings` |
+| which stats are capped and how a worn piece counts | `DungeonLadder.capInside`, `DungeonLadder.counted`, read by `ActiveEquipmentStats` |
+| names, sets and story lines of the 77 pieces | `DeepNames` (German in `lang/de.yml`) |
+| tests | `DungeonLadderTest` (the rules above), `DungeonLadderReportTest` (fight times), `DeepTooltipTest` (both languages) |
 
 ## Not changed here
 

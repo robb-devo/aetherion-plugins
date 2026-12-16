@@ -73,10 +73,6 @@ public class AnvilBoosterListener implements Listener {
             return;
         }
 
-        if (tryDungeonCoreInfuse(event, anvil, anvilView, left, right)) {
-            return;
-        }
-
         // Blueprint tools upgrade only at Eldervale Forgehand — not on the anvil.
         if (isBlueprintUpgradeAttempt(left, right)) {
             event.setResult(null);
@@ -104,85 +100,6 @@ public class AnvilBoosterListener implements Listener {
         }
         event.setResult(result);
         setRepairCost(anvil, anvilView);
-    }
-
-    private boolean tryDungeonCoreInfuse(
-            PrepareAnvilEvent event,
-            AnvilInventory anvil,
-            AnvilView anvilView,
-            ItemStack left,
-            ItemStack right
-    ) {
-        ItemStack weapon = left;
-        ItemStack core = right;
-        if (DungeonCore.isCore(left) && DungeonCore.canInfuse(itemManager.getItemId(right))) {
-            weapon = right;
-            core = left;
-        }
-        if (!DungeonCore.isCore(core) || !itemManager.isAetherionItem(weapon)) {
-            return false;
-        }
-        if (core.getAmount() != 1) {
-            event.setResult(null);
-            setRepairCost(anvil, anvilView);
-            return true;
-        }
-
-        String itemId = itemManager.getItemId(weapon);
-        if (!DungeonCore.canInfuse(itemId)) {
-            event.setResult(null);
-            setRepairCost(anvil, anvilView);
-            return true;
-        }
-
-        int nextTier = DungeonCore.tier(weapon) + 1;
-        if (nextTier > DungeonCore.MAX_TIER) {
-            event.setResult(null);
-            setRepairCost(anvil, anvilView);
-            return true;
-        }
-        if (DungeonCore.coreGrade(core) != nextTier) {
-            event.setResult(null);
-            setRepairCost(anvil, anvilView);
-            return true;
-        }
-
-        ItemStack result = weapon.clone();
-        ItemMeta meta = result.getItemMeta();
-        if (meta == null) {
-            event.setResult(null);
-            setRepairCost(anvil, anvilView);
-            return true;
-        }
-
-        DungeonCore.writeTier(meta, nextTier);
-        DungeonCore.applyInfusionRarity(meta, nextTier);
-        if (itemId != null && itemId.toLowerCase().contains("shortbow")) {
-            meta.getPersistentDataContainer().set(
-                    ItemKeys.shortbowInterval(),
-                    PersistentDataType.INTEGER,
-                    DungeonCore.shortbowIntervalTicks(nextTier)
-            );
-        }
-        if (itemId != null && itemId.toLowerCase().contains("longbow")) {
-            meta.getPersistentDataContainer().set(
-                    ItemKeys.longbowCharge(),
-                    PersistentDataType.INTEGER,
-                    DungeonCore.longbowChargeTicks(nextTier)
-            );
-        }
-        DungeonCore.patchLore(meta, itemId, nextTier);
-        result.setItemMeta(meta);
-        de.aetherion.items.dungeon.DungeonGearProgress.ensure(result, itemManager);
-        ItemMeta polished = result.getItemMeta();
-        if (polished != null) {
-            de.aetherion.items.item.ItemPresentation.polish(polished);
-            result.setItemMeta(polished);
-        }
-        de.aetherion.items.item.GearTooltip.finish(result, itemManager, true);
-        event.setResult(result);
-        setRepairCost(anvil, anvilView);
-        return true;
     }
 
     private boolean isBlueprintUpgradeAttempt(ItemStack left, ItemStack right) {

@@ -2,8 +2,12 @@ package de.aetherion.items.menu.dev;
 
 import de.aetherion.core.exile.ExileVials;
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.dungeon.DungeonGearTier;
+import de.aetherion.items.dungeon.DeepGear;
+import de.aetherion.items.dungeon.DeepNames;
+import de.aetherion.items.dungeon.DungeonCalling;
+import de.aetherion.items.dungeon.DungeonLadder;
 import de.aetherion.items.dungeon.DungeonPiece;
+import de.aetherion.items.dungeon.DungeonWeaponKind;
 import de.aetherion.items.economy.CompressedResource;
 import de.aetherion.items.economy.IsleHeartwood;
 import de.aetherion.items.economy.QuarryItems;
@@ -106,10 +110,18 @@ final class DevShelves {
                         ci.createPickaxeCoreOfTheBurrower());
                 add(out, ci.createAetherblade(), ci.createAetherionVoidStick());
             }
-            case WEAPONS_DUNGEON -> add(out,
-                    ci.createVoidVacuumCharm(), ci.createDungeonCore(), ci.createDungeonCore2(), ci.createDungeonCore3(),
-                    ci.createDungeonWeaponRelic(DungeonGearTier.T2), ci.createDungeonWeaponRelic(DungeonGearTier.T3),
-                    ci.createWeaponSchematic(), ci.createDungeonWeaponSchematic(1));
+            case WEAPONS_DUNGEON -> {
+                add(out, ci.createVoidVacuumCharm(), ci.createDungeonCore(), ci.createDungeonCore2(),
+                        ci.createDungeonCore3(), ci.createWeaponSchematic());
+                pad(out);
+                for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {
+                    for (DungeonWeaponKind kind : DungeonWeaponKind.values()) {
+                        add(out, ci.deep().byId(kind.itemId(rung)));
+                    }
+                }
+                add(out, ci.deep().byId(DeepGear.SENTINEL_KEY), ci.deep().byId(DeepGear.FROSTBOUND_GLAIVE),
+                        ci.createAshenKatana());
+            }
             case WEAPONS_TRAVERSAL -> add(out, ci.createGrapplingHook(), ci.createPortalGun(), ci.createSkyreaverSpools());
             case TEST_GEAR -> {
                 for (ItemStack flagship : TestGear.flagships()) {
@@ -298,11 +310,11 @@ final class DevShelves {
                         ci.createWorldbite()));
                 columns.add(column("§dAetherion", "aetherion", Material.DRAGON_EGG, ci.createAetherionHelmet(),
                         ci.createAetherionChestplate(), ci.createAetherionLeggings(), ci.createAetherionBoots()));
-                columns.add(column("§7Dungeon Vestige", "dungeon_vestige", Material.LEATHER_CHESTPLATE,
-                        ci.createDungeonVestigeHelmet(), ci.createDungeonVestigeChestplate(),
-                        ci.createDungeonVestigeLeggings(), ci.createDungeonVestigeBoots()));
-                columns.add(relicColumn("§5Unidentified II", "dungeon_relic_t2", DungeonGearTier.T2));
-                columns.add(relicColumn("§6Unidentified III", "dungeon_relic_t3", DungeonGearTier.T3));
+                for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {
+                    for (DungeonCalling calling : DungeonCalling.values()) {
+                        columns.add(deepColumn(calling, rung));
+                    }
+                }
                 columns.add(column("§2Rotten", "rotten", Material.ROTTEN_FLESH, ci.createRottenHelmet(),
                         ci.createRottenChestplate(), ci.createRottenLeggings(), ci.createRottenBoots()));
                 columns.add(column("§fBone", "bone", Material.BONE, ci.createBoneHelmet(), ci.createBoneChestplate(),
@@ -377,11 +389,14 @@ final class DevShelves {
         return new SetColumn(label, setId, icon, new ItemStack[]{helmet, chest, legs, boots}, Arrays.asList(extras));
     }
 
-    private SetColumn relicColumn(String label, String setId, DungeonGearTier tier) {
-        return column(label, setId, Material.ECHO_SHARD,
-                ci.createDungeonRelic(tier, DungeonPiece.HELMET), ci.createDungeonRelic(tier, DungeonPiece.CHESTPLATE),
-                ci.createDungeonRelic(tier, DungeonPiece.LEGGINGS), ci.createDungeonRelic(tier, DungeonPiece.BOOTS),
-                ci.createDungeonWeaponRelic(tier));
+    private SetColumn deepColumn(DungeonCalling calling, int rung) {
+        return column(calling.color() + DeepNames.set(calling, rung), "deep_" + calling.id() + "_" + rung,
+                calling.material(DungeonPiece.CHESTPLATE),
+                ci.deep().byId(calling.itemId(DungeonPiece.HELMET, rung)),
+                ci.deep().byId(calling.itemId(DungeonPiece.CHESTPLATE, rung)),
+                ci.deep().byId(calling.itemId(DungeonPiece.LEGGINGS, rung)),
+                ci.deep().byId(calling.itemId(DungeonPiece.BOOTS, rung)),
+                ci.deep().byId(calling.weapon().itemId(rung)));
     }
 
     /** Seven sets a page: one column each, helmet to boots in rows 0..3, the set button in row 4. */
@@ -476,16 +491,15 @@ final class DevShelves {
                 "All six finished blueprint tools.",
                 () -> List.of(ci.createVeinSiphon(), ci.createCanopyCleaver(), ci.createBountyHoe(), ci.createWildSight(),
                         ci.createTideLatch(), ci.createResonanceScythe(false))));
-        list.add(new Kit("dungeon", Material.HEART_OF_THE_SEA, "§3Dungeon Relic Run",
-                "Relic II and III sets with weapons, cores I to III.",
+        list.add(new Kit("dungeon", Material.HEART_OF_THE_SEA, "§3Deep Run",
+                "A Vanguard set of every rung with its sword, cores I to III.",
                 () -> {
                     List<ItemStack> items = new ArrayList<>();
-                    for (DungeonGearTier tier : new DungeonGearTier[]{DungeonGearTier.T2, DungeonGearTier.T3}) {
-                        for (DungeonPiece piece : new DungeonPiece[]{DungeonPiece.HELMET, DungeonPiece.CHESTPLATE,
-                                DungeonPiece.LEGGINGS, DungeonPiece.BOOTS}) {
-                            items.add(ci.createDungeonRelic(tier, piece));
+                    for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {
+                        for (DungeonPiece piece : DungeonPiece.values()) {
+                            items.add(ci.deep().byId(DungeonCalling.VANGUARD.itemId(piece, rung)));
                         }
-                        items.add(ci.createDungeonWeaponRelic(tier));
+                        items.add(ci.deep().byId(DungeonCalling.VANGUARD.weapon().itemId(rung)));
                     }
                     items.add(ci.createDungeonCore());
                     items.add(ci.createDungeonCore2());

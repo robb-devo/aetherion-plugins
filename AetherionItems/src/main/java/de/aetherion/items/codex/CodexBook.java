@@ -150,7 +150,7 @@ public final class CodexBook {
             CodexCatalog.Boss boss = CodexCatalog.boss(template);
             if (boss == null) {
                 boss = new CodexCatalog.Boss(template, CodexText.pretty(template), Material.WITHER_SKELETON_SKULL,
-                        template.startsWith("dungeon"));
+                        CodexCatalog.floorBoss(template));
             }
             return bossCard(boss);
         }

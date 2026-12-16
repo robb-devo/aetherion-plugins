@@ -571,10 +571,17 @@ public final class CodexCatalog {
             new Boss("world_eater_unbroken", "World Eater Unbroken", Material.DRAGON_HEAD, false),
             // A-58: SamuraiBoss is its own plugin, not a BossEngine template; its wins land here.
             new Boss("samurai", "Sakuragi Jinsai", Material.CHERRY_SAPLING, false),
-            new Boss("dungeon_sentinel", "Prototype Sentinel", Material.TOTEM_OF_UNDYING, true),
+            // The Deep's three floors. Aetherion keeps its old id but is the Exile's finale, not a floor boss.
+            new Boss("dungeon_sentinel", "The Sentinel", Material.TOTEM_OF_UNDYING, true),
             new Boss("dungeon_frostbound", "The Frostbound", Material.PACKED_ICE, true),
-            new Boss("dungeon_aetherion", "Aetherion (Floor)", Material.NETHER_STAR, true)
+            new Boss("dungeon_sovereign", "The Ashen Sovereign", Material.BLAZE_POWDER, true),
+            new Boss("dungeon_aetherion", "Aetherion", Material.NETHER_STAR, false)
     );
+
+    /** A floor boss of the Deep: its id starts with {@code dungeon_}; Aetherion's does too and is none. */
+    public static boolean floorBoss(String templateId) {
+        return templateId != null && templateId.startsWith("dungeon") && !templateId.equals("dungeon_aetherion");
+    }
 
     private static volatile List<Boss> bossCache = List.of();
     private static volatile long bossCacheAt;
@@ -595,7 +602,7 @@ public final class CodexCatalog {
                 continue;
             }
             Material icon = fallbackIcon(id, entry.icon());
-            byId.put(id, new Boss(id, CodexText.strip(entry.displayName()), icon, id.startsWith("dungeon")));
+            byId.put(id, new Boss(id, CodexText.strip(entry.displayName()), icon, floorBoss(id)));
         }
         for (Boss boss : FALLBACK_BOSSES) {
             byId.putIfAbsent(boss.templateId(), boss);

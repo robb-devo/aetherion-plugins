@@ -1,7 +1,6 @@
 package de.aetherion.items.item;
 
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.dungeon.DungeonGearProgress;
 import de.aetherion.items.manager.ItemManager;
 
 import org.bukkit.inventory.ItemStack;
@@ -9,8 +8,8 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Dungeon-core infusion used to live on the vanilla anvil result slot.
- * The anvil button now opens booster sockets; infusion stays available there.
+ * Setting a Dungeon Core into a piece: one step, in order (I, II, III). The gear station and the socket menu's core
+ * slot both end here; there is no other way in.
  */
 public final class DungeonCoreInfusion {
 
@@ -43,7 +42,10 @@ public final class DungeonCoreInfusion {
             return null;
         }
         DungeonCore.writeTier(meta, nextTier);
-        DungeonCore.applyInfusionRarity(meta, nextTier);
+        if (!de.aetherion.items.dungeon.DeepGear.isGear(itemId)) {
+            // On the Deep's own gear a Core is the ladder's lift; its rarity is its rung's.
+            DungeonCore.applyInfusionRarity(meta, nextTier);
+        }
         if (itemId != null && itemId.toLowerCase().contains("shortbow")) {
             meta.getPersistentDataContainer().set(
                     ItemKeys.shortbowInterval(),
@@ -58,9 +60,13 @@ public final class DungeonCoreInfusion {
                     DungeonCore.longbowChargeTicks(nextTier)
             );
         }
+        if (de.aetherion.items.dungeon.DeepGear.isGear(itemId)) {
+            result.setItemMeta(meta);
+            items.refreshItemLore(result, true);
+            return result;
+        }
         DungeonCore.patchLore(meta, itemId, nextTier);
         result.setItemMeta(meta);
-        DungeonGearProgress.ensure(result, items);
         ItemMeta polished = result.getItemMeta();
         if (polished != null) {
             ItemPresentation.polish(polished);
