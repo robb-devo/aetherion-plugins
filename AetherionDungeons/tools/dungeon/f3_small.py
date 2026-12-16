@@ -149,3 +149,265 @@ def f3_heralds_court():
                ((44.5, 5.7, 40.5), (18.0, 2.0, 14.0)), ((c + 0.5, 2.7, 6.5), (c + 0.5, 5.0, 40.0)),
                ((15.5, 2.7, 28.5), (c + 0.5, 6.0, 3.0))]
     return r.finish()
+
+
+# ---------------------------------------------------------------------------------------------------- BOSS
+# The rings of the throne hall (floor3.ARENA): half sides of the square platform, ring 2 and ring 1 about the middle
+# cell; the causeways' half width. A ring is everything of the hall's floor between the two half sides, less the
+# causeways, which stand to the end.
+PLATFORM, RING2, RING1, CAUSEWAY = 20, 32, 45, 2
+
+
+def _ring_boxes(c, inner, outer, top=5, bottom=-11):
+    """A ring's six boxes [x1, y1, z1, x2, y2, z2] (north and south sides cut by the causeway): everything from the
+    template's lowest layer to `top` over them goes when the ring breaks."""
+    a, b = c - outer, c + outer
+    i0, i1 = c - inner, c + inner
+    w0, w1 = c - CAUSEWAY - 1, c + CAUSEWAY + 1
+    return [(a, bottom, a, w0, top, i0 - 1), (w1, bottom, a, b, top, i0 - 1),          # north, west and east of it
+            (a, bottom, i1 + 1, w0, top, b), (w1, bottom, i1 + 1, b, top, b),          # south
+            (a, bottom, i0, i0 - 1, top, i1), (i1 + 1, bottom, i0, b, top, i1)]        # west, east
+
+
+@room
+def f3_throne():
+    """The Throne of Ashes: the Sovereign's hall at the island's root, one floor 91 across between walls that stand
+    to their cornice and no roof: the vault fell long ago and over the walls is the void. In the middle the throne's
+    platform, on its north edge the dais and the throne; round it two rings of the court's floor, the court still
+    kneeling on them in its ranks, as ash, facing the throne; two causeways cross the rings, from the Herald's gate
+    in the south to the vault's door in the north behind the throne. The rings were never meant to bear what comes:
+    at 66 % the outer one breaks away into the void, at 33 % the inner one (91 -> 65 -> 41 across); the platform
+    and the causeways stand to the end.
+
+    Director's marks: `boss` (where he stands once he rose), `boss_from` and `throne` (the seat), `platform`,
+    `causeway` (boxes of what stands), `ring1` / `ring2` (the boxes of each ring, from the lowest layer to y 5:
+    the act `ring` takes them away; what stands on a ring carries its role), `lance` (the eight lanes of the Ember
+    Lances from the platform's edge, [x, y, z, yaw]), `decree` (the four places the Decree names), `gate` and
+    `gate_box` (the vault's gate in the north door, as on the floors before)."""
+    D, H = 12, 44
+    r = k3.room("f3_throne", 97, H, depth=D, cls="BOSS", title="The Throne of Ashes")
+    S, c = r.S, r.c
+    X, Y, Z = r.X, r.Y, r.Z
+    HALL = 36                                                           # the hall's air; the void over it
+    dist = np.maximum(np.abs(X - c), np.abs(Z - c))
+    inner = dist <= RING1                                               # the hall's floor plan, cells 3..93
+    plat = dist <= PLATFORM
+    cause = (np.abs(X - c) <= CAUSEWAY) & inner & ~plat
+    rings = inner & ~plat & ~cause
+    ring1 = rings & (dist > RING2)
+    ring2 = rings & (dist <= RING2)
+    # --- air: the hall to its cornice; over it and over the walls' broken heads the void; under the rings and the
+    #     causeways the void too, open at the bottom (an abyss: a player who falls is set back, CONTRACTS 1)
+    r.carve(inner & (Y >= 1) & (Y <= HALL))
+    n = r.noise(5.0, 31)[0]
+    walltop = (29 + n * 8).astype(int)                                  # the walls' heads, [z][x]
+    band = (X >= 1) & (X <= S - 2) & (Z >= 1) & (Z <= S - 2) & ~inner
+    k3.void(r, band & (Y > walltop[None]))
+    k3.void(r, (Y > HALL))
+    under = inner & ~plat & (Y <= -2)
+    r.carve(under)
+    k3.void(r, under & (Y >= -D + 1))
+    r.abyss = np.zeros((S, S), bool)
+    r.abyss[3:S - 3, 3:S - 3] = ~plat[0, 3:S - 3, 3:S - 3]
+    # the causeways' piers, hanging into the void
+    for z in list(range(7, c - PLATFORM - 1, 7)) + list(range(c + PLATFORM + 5, S - 3, 7)):
+        foot = -6 - int(core.hash01(z, 3, 9, r.seed) * 4)
+        for y in range(foot, -1):
+            for zz in (z, z + 1):
+                for x in range(c - 1, c + 2):
+                    b = F3["trim"] if y == -2 else ("cracked_polished_blackstone_bricks"
+                                                    if core.hash01(x, y, zz, r.seed) < 0.2 else
+                                                    "polished_blackstone_bricks")
+                    if y == foot and core.hash01(x, 7, zz, r.seed) < 0.5:
+                        continue
+                    r.set(x, y, zz, b)
+    r.door("MINZ", deep=3)
+    r.door("MAXZ", deep=3)
+    floor, wall, ceil = k3.shell(r)
+    k3.frame(r)
+    hall_wall = wall & (Y >= 1)
+    k3.band(r, hall_wall, 6)
+    k3.band(r, hall_wall, 14)
+    k3.band(r, hall_wall & (Y <= walltop[None]), 24)
+    PIL = [c + k for k in range(-40, 41, 8)]                            # pilasters: 8, 16, ... 88
+    k3.pilasters(r, hall_wall, xs=PIL, zs=PIL, y1=1, y2=60)
+    # --- the floor: the platform's border and its sun, the causeways as aisles with gilt kerbs, the rings
+    top = floor & (Y == 0)
+    d0 = dist[D]
+    kit.paint(r, top & cause, F3["aisle"], 4.0)
+    kit.paint(r, top & (np.abs(X - c) == CAUSEWAY) & ~plat & inner, F3["trim"])
+    kit.paint(r, top & (np.abs(X - c) == CAUSEWAY) & ~plat & inner & (Z % 4 == 0), F3["gilt"])
+    kit.paint(r, top & (dist == PLATFORM), F3["trim"])
+    kit.paint(r, top & (dist == PLATFORM) & (((X + Z) % 4) == 0), F3["gilt"])
+    kit.paint(r, top & (dist == PLATFORM - 1), "polished_blackstone_bricks")
+    sun_d = np.hypot(X - c, Z - (c + 2))
+    sun_a = (np.degrees(np.arctan2(Z - (c + 2), X - c)) + 360.0) % 360.0
+    kit.paint(r, top & plat & (np.abs(sun_d - 14.0) < 0.55), F3["gilt"])
+    kit.paint(r, top & plat & (np.abs(sun_d - 7.0) < 0.5), F3["trim"])
+    kit.paint(r, top & plat & (sun_d > 7.5) & (sun_d < 13.5) & ((sun_a % 22.5) < 2.6), F3["gilt"])
+    kit.paint(r, top & plat & (np.abs(X - c) <= CAUSEWAY) & (Z > c + 16), F3["aisle"], 4.0)
+    kit.paint(r, top & rings, [("smooth_basalt", 4), ("polished_blackstone", 2.0), ("blackstone", 1.4),
+                               ("basalt", 0.8), ("cobbled_deepslate", 0.5)], 3.0, 17)
+    kit.paint(r, top & rings & (dist % 8 == 4) & (((np.abs(X - c) + np.abs(Z - c)) % 2) == 0),
+              "polished_blackstone_bricks")
+    # the lines each ring will part along: already cracked and charred, the ember showing in places
+    for edge in (PLATFORM + 1, RING2 + 1):
+        kit.paint(r, top & rings & (dist == edge), F3["char"], 1.6, 18 + edge)
+        kit.paint(r, top & rings & (dist == edge + 1) & (r.noise(1.4, 40 + edge) > 0.6), F3["sear"], 1.6, 19)
+    # --- the dais and the throne
+    dz0, dz1 = c - PLATFORM, c - PLATFORM + 8                           # z 28..36
+    k3.dais(r, c - 8, dz0, c + 8, dz1, tiers=4, edge=F3["gilt"])
+    TZ = c - PLATFORM + 4                                               # the seat's cell, z 32
+    r.stand("dgn3_throne", c, TZ, y=5, yaw=0.0, scale=3.0, role="throne")
+    r.mark("throne", c, 5, TZ)
+    r.mark("boss_from", c, 5, TZ)
+    # the canopy's two piers on the dais' back edge, the architrave over the throne, the gold boss
+    for x in (c - 7, c + 6):
+        k3.pier(r, x, dz0, 1, 20, w=2, band=True)
+    for z in (dz0, dz0 + 1):
+        k3.beam(r, c - 7, z, c + 7, z, 21)
+    for x in range(c - 6, c + 7):
+        r.set(x, 22, dz0, stair(F3["stair_brick"], "south") if abs(x - c) > 2 else F3["band"])
+    for x in range(c - 2, c + 3):
+        r.set(x, 23, dz0, stair(F3["stair"], "east" if x < c else "west") if x != c else F3["cap"])
+    # four great lights on columns at the platform's corners: they stand to the end
+    for (x, z) in ((c - 19, c - 19), (c + 18, c - 19), (c - 19, c + 18), (c + 18, c + 18)):
+        k3.pier(r, x, z, 1, 9, w=2, band=True)
+        k3.bowl(r, x, z, y=10, level=15, scale=2.4, dx=0.5, dz=0.5)
+    r.mark("boss", c + 0.5, 1, dz1 + 2.5, 0.0)
+    # --- the north wall: the vault's door under a black sun with gilt rays (the court's sign, the void through it)
+    sy = 19
+    for y in range(sy - 5, sy + 6):
+        for x in range(c - 5, c + 6):
+            if math.hypot(x - c, y - sy) <= 4.6:
+                for z in (1, 2):
+                    r.clear(x, y, z)
+    k3.void(r, r.box(c - 5, sy - 5, 1, c + 5, sy + 5, 1) & (np.hypot(X - c, Y - sy) <= 4.6))
+    for k in range(16):
+        a = math.radians(k * 22.5)
+        for t in np.arange(5.4, 12.6 if k % 2 == 0 else 9.6, 0.5):
+            x, y = int(round(c + t * math.cos(a))), int(round(sy + t * math.sin(a)))
+            if y > 6 and not r.is_air(x, y, 2):
+                r.set(x, y, 2, F3["cap"] if k % 2 == 0 else F3["gilt"])
+    for k in range(48):
+        a = math.radians(k * 7.5)
+        x, y = int(round(c + 5.2 * math.cos(a))), int(round(sy + 5.2 * math.sin(a)))
+        if not r.is_air(x, y, 2):
+            r.set(x, y, 2, F3["gilt"])
+    # --- the vault's ribs: stumps where the roof sprang from the pilasters, broken off over the void
+    for p in PIL[1:-1]:
+        for (side, (wx, wz), (ox, oz)) in (("n", (p, 3), (0, 1)), ("s", (p, S - 4), (0, -1)),
+                                           ("w", (3, p), (1, 0)), ("e", (S - 4, p), (-1, 0))):
+            if abs(p - c) <= CAUSEWAY + 6 and side in ("n", "s"):
+                continue
+            h = core.hash01(p, 5, ord(side), r.seed)
+            reach = 3 + int(h * 6)
+            y0 = int(walltop[min(max(wz, 0), S - 1), min(max(wx, 0), S - 1)]) - 4
+            for t in range(reach):
+                y = y0 + int(round(math.sqrt(max(0.0, 12.0 * 12.0 - (12.0 - t) ** 2)) * 0.55))
+                for k in (0, 1):
+                    x = wx + ox * t + (k if oz else 0)
+                    z = wz + oz * t + (k if ox else 0)
+                    if y <= HALL - 1:
+                        r.set(x, y, z, F3["rib"] if t < reach - 1 else slab("polished_blackstone", "bottom"))
+                        r.set(x, y - 1, z, F3["band"] if t == 0 else F3["rib"])
+    # chains of the chandeliers that are gone, hanging out of the void
+    for (x, z, low) in ((20, 20, 24), (76, 22, 27), (14, 60, 22), (82, 70, 25), (30, 84, 26), (66, 88, 23),
+                        (24, 40, 28), (72, 50, 26)):
+        for y in range(low, H - 1):
+            r.set(x, y, z, "chain")
+    # --- marks: what stands, the rings, the lances and the decrees, the gate
+    r.mark("platform", c - PLATFORM, 0, c - PLATFORM, c + PLATFORM, 0, c + PLATFORM)
+    r.mark("causeway", c - CAUSEWAY, 0, 3, c + CAUSEWAY, 0, c - PLATFORM - 1)
+    r.mark("causeway", c - CAUSEWAY, 0, c + PLATFORM + 1, c + CAUSEWAY, 0, S - 4)
+    for b in _ring_boxes(c, RING2 + 1, RING1):
+        r.mark("ring1", *b)
+    for b in _ring_boxes(c, PLATFORM + 1, RING2):
+        r.mark("ring2", *b)
+    e0, e1 = c - PLATFORM + 1, c + PLATFORM - 1
+    for (x, z, yaw) in ((c - 14, e0, 0.0), (c + 14, e0, 0.0), (c - 10, e1, 180.0), (c + 10, e1, 180.0),
+                        (e0, c - 8, 270.0), (e0, c + 10, 270.0), (e1, c - 8, 90.0), (e1, c + 10, 90.0)):
+        r.mark("lance", x, 1, z, yaw)
+    for (x, z) in ((c - 9, c - 2), (c + 9, c - 2), (c - 9, c + 12), (c + 9, c + 12)):
+        r.mark("decree", x, 1, z)
+    r.prop("dgn3_gate", c + 0.5, 1, 2.5, 0.0, 5.0 / 3.0, role="arena_gate")
+    r.mark("gate", c, 1, 2)
+    r.mark("gate_box", c - 2, 1, 2, c + 2, 4, 2)
+    r.enter = "MAXZ"
+    for (x, z) in ((c - 12, c - 6), (c + 12, c - 6), (c - 15, c + 4), (c + 15, c + 4), (c - 6, c + 10),
+                   (c + 6, c + 10), (c - 13, c + 15), (c + 13, c + 15), (c - 4, c + 2), (c + 4, c + 2),
+                   (c - 16, c - 12), (c + 16, c - 12)):
+        r.pad(x, z)
+    # --- light. The platform: great bowls at its corners and sides, two by the throne, two at the dais' foot
+    for (x, z) in ((c - 18, c), (c + 18, c), (c - 6, c + 18), (c + 6, c + 18), (c - 10, c + 6), (c + 10, c + 6)):
+        k3.bowl(r, x, z, level=15, scale=1.9)
+    for (x, z) in ((c - 4, TZ), (c + 4, TZ)):
+        k3.bowl(r, x, z, y=5, level=15, scale=1.7)
+    for x in (c - 9, c + 9):
+        k3.sconce(r, x, 12, 3, "north", level=15, scale=2.2)
+    for (x, z) in ((c - 9, dz1 + 2), (c + 9, dz1 + 2)):
+        k3.bowl(r, x, z, level=15, scale=1.5)
+    # the rings' vigil fires (each goes with its ring), the walls' sconces over the floor's reach
+    for (ring, half, ts, role) in ((ring2, (PLATFORM + RING2) // 2 + 1, (-27, -9, 9, 27), "ring2"),
+                                   (ring1, (RING2 + RING1) // 2 + 1, (-39, -20, 0, 20, 39), "ring1")):
+        pts = []
+        for t in ts:
+            pts += [(c + t, c - half), (c + t, c + half), (c - half, c + t), (c + half, c + t)]
+        for (x, z) in sorted(set(pts)):
+            if abs(x - c) <= CAUSEWAY + 2:
+                x += 5 if x >= c else -5
+            if ring[D, z, x]:
+                k3.bowl(r, x, z, level=15, scale=1.6, role=role)
+    for p in PIL:
+        for (x, z, side) in ((p, 3, "north"), (p, S - 4, "south"), (3, p, "west"), (S - 4, p, "east")):
+            if abs(p - c) <= CAUSEWAY + 1 and side in ("north", "south"):
+                continue
+            if (p - c) % 16 == 8:
+                k3.sconce(r, x, 8, z, side, level=15, scale=1.6)
+            else:
+                r.on_wall("dgn3_banner", x, 9, z, side, scale=3.0)
+    # --- the seams: where each ring will part from what stays, the ember already in the crack
+    for (inner_half, role, every) in ((PLATFORM + 1, "ring2", 14), (RING2 + 1, "ring1", 16)):
+        for t in range(-inner_half + 6, inner_half - 5, every):
+            for (x, z, yaw) in ((c + t, c - inner_half, 0.0), (c + t, c + inner_half, 0.0),
+                                (c - inner_half, c + t, 90.0), (c + inner_half, c + t, 90.0)):
+                if abs(x - c) <= CAUSEWAY + 1:
+                    continue
+                k3.seam(r, x, z, yaw=yaw, scale=2.6, level=9, role=role)
+    # --- the court: kneeling in its ranks on the rings, facing the throne; the old kings by the doors
+    def kneel(x, z, role, name="dgn3_ash_rank", sc=1.25):
+        yaw = (_yaw_to(x, z, c, TZ) + 180.0) % 360.0 if name == "dgn3_ash_rank" else _yaw_to(x, z, c, TZ)
+        r.stand(name, x, z, yaw=yaw, scale=sc, role=role)
+    for (zr, role) in ((c + PLATFORM + 4, "ring2"), (c + PLATFORM + 9, "ring2"), (c + RING2 + 4, "ring1"),
+                       (c + RING2 + 9, "ring1")):
+        for x in list(range(c - 28 if role == "ring2" else c - 40, c - 5, 6)) + \
+                list(range(c + 8, c + 29 if role == "ring2" else c + 41, 6)):
+            h = core.hash01(x, 11, zr, r.seed)
+            if h < 0.22:
+                continue
+            kneel(x, zr, role, "dgn3_ash_rank" if h > 0.4 else "dgn3_ash_kneel", 1.25 if h > 0.4 else 1.1)
+    for (xr, role) in ((c - PLATFORM - 5, "ring2"), (c + PLATFORM + 5, "ring2"), (c - RING2 - 6, "ring1"),
+                       (c + RING2 + 6, "ring1")):
+        for z in range(c - 12, c + 20, 7):
+            h = core.hash01(xr, 13, z, r.seed)
+            if h < 0.25:
+                continue
+            kneel(xr, z, role, "dgn3_ash_rank" if h > 0.45 else "dgn3_ash_stand", 1.25 if h > 0.45 else 1.1)
+    for (x, z) in ((c - 4, dz1 + 4), (c + 4, dz1 + 4), (c - 2, dz1 + 6), (c + 3, dz1 + 7)):
+        r.stand("dgn3_ash_kneel", x, z, yaw=180.0, scale=1.15)
+    for (x, z, yaw, name) in ((c - 8, 6, 20.0, "dgn3_statue_king"), (c + 8, 6, 340.0, "dgn3_statue_king_b"),
+                              (c - 8, S - 7, 160.0, "dgn3_statue_broken"), (c + 8, S - 7, 200.0, "dgn3_statue_king")):
+        r.stand(name, x, z, yaw=yaw, scale=2.4, role="ring1")
+    for (x, z, yaw, role) in ((22, 30, 30.0, "ring1"), (74, 64, 200.0, "ring1"), (30, 74, 120.0, "ring2"),
+                              (66, 24, 300.0, "ring2")):
+        r.stand("dgn3_chandelier_fallen", x, z, yaw=yaw, scale=2.4, role=role)
+    for (x, z, yaw, role) in ((12, 74, 60.0, "ring1"), (86, 26, 250.0, "ring1")):
+        r.stand("dgn3_beam_fallen", x, z, yaw=yaw, scale=2.2, role=role)
+    # --- ash over all of it, a little; the fire's marks round the throne
+    k3.scorch(r, floor | wall, c, TZ, 8.0, top=12, seed=11)
+    k3.ash_film(r, 3, 3, S - 4, S - 4, share=0.12, seed=12)
+    k3.ash(r, float(c), float(TZ + 4), 3.0, peak=1.0, seed=13, y0=1, climb=0)
+    r.views = [((c + 0.5, 2.7, S - 4.5), (c + 0.5, 8.0, TZ)), ((c + 0.5, 3.4, c + 14.5), (c + 0.5, 7.0, TZ - 2.0)),
+               ((c + 0.5, 6.6, dz1 + 1.5), (c + 0.5, 2.0, S - 6.0)), ((8.5, 22.0, S - 9.5), (c, 2.0, c - 4.0)),
+               ((5.5, 2.7, c + 0.5), (S - 6.0, 4.0, c + 0.5)), ((c + 0.5, 4.0, c + 12.0), (c + 0.5, 18.0, 2.0))]
+    return r.finish()

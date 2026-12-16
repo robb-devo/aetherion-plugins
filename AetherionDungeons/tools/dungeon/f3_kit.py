@@ -461,19 +461,19 @@ def fallen_roof(r, cx, cz, rad, ceil_y, seed=0, peak=None, rz=None, lean=(0.0, 0
 
 
 # ------------------------------------------------------------------------------------------------ light
-def bowl(r, x, z, y=1, level=12, scale=1.25, yaw=0.0, dx=0.0, dz=0.0):
+def bowl(r, x, z, y=1, level=12, scale=1.25, yaw=0.0, dx=0.0, dz=0.0, **extra):
     """An ember bowl standing in cell (x, z)."""
-    return r.lamp("dgn3_ember_bowl", x + 0.5 + dx, y, z + 0.5 + dz, yaw, level, scale, cell=(x, y, z))
+    return r.lamp("dgn3_ember_bowl", x + 0.5 + dx, y, z + 0.5 + dz, yaw, level, scale, cell=(x, y, z), **extra)
 
 
-def sconce(r, x, y, z, side, level=10, scale=1.2, dy=0.2):
-    return r.on_wall("dgn3_lamp_wall", x, y, z, side, scale=scale, level=level, dy=dy)
+def sconce(r, x, y, z, side, level=10, scale=1.2, dy=0.2, **extra):
+    return r.on_wall("dgn3_lamp_wall", x, y, z, side, scale=scale, level=level, dy=dy, **extra)
 
 
 def chandelier(r, x, z, drop=2, level=14, scale=2.0, y=1):
     return r.pendant("dgn3_chandelier", x, z, drop=drop, scale=scale, level=level, y=y)
 
 
-def seam(r, x, z, yaw=0.0, scale=2.0, level=7, y=1, dx=0.0, dz=0.0):
+def seam(r, x, z, yaw=0.0, scale=2.0, level=7, y=1, dx=0.0, dz=0.0, **extra):
     """A crack in the floor with the ember still in it."""
-    return r.lamp("dgn3_ember_seam", x + 0.5 + dx, y, z + 0.5 + dz, yaw, level, scale, cell=(x, y, z))
+    return r.lamp("dgn3_ember_seam", x + 0.5 + dx, y, z + 0.5 + dz, yaw, level, scale, cell=(x, y, z), **extra)
