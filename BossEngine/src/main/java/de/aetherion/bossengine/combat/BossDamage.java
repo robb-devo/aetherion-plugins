@@ -37,6 +37,8 @@ public final class BossDamage {
         DEFAULTS.put("hollow_lurker", 60.0);
         DEFAULTS.put("mcnugget", 60.0);
         DEFAULTS.put("skuldugery", 60.0);
+        // the Sentinel of the Deep's first floor stands on the entry line: the rites' reference
+        DEFAULTS.put("dungeon_sentinel", 60.0);
         // the strand's last gate, built for Combat III (combat curve, BossCurve): his blows are near the top of the
         // scale (520, counted as 320), so his reference is low: a plain blow is 3 in Combat III, 6 in Combat IV
         DEFAULTS.put("pathwarden", 50.0);

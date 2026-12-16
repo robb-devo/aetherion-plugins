@@ -483,6 +483,41 @@ final class BodyMoves {
         lastgrasp.key(1f).lean(6).b("chest", 14, -8, 0).b("head", 38, 10, 0).b("jaw", -46, 0, 0)
                 .b("arm_r", 178, 0, -4).b("fore_r", 4, 0, 0).b("arm_l", 24, 0, 22).b("fore_l", 30, 0, 0);
         put(HUMANOID, lastgrasp);
+
+        // The Sentinel (Floor 1 of the Deep). Its own bones "door" and "key" only move in these three.
+        // Chain Sweep, low: it crouches and turns to its left, the left arm out with the chain behind it, then the
+        // arm comes across its front to its right.
+        Clip chainsweep = new Clip("chainsweep", false);
+        chainsweep.key(0f);
+        Key back = chainsweep.key(0.3f).lift(-0.08f).b("chest", -14, 48, 0).b("head", 0, -40, 0)
+                .b("arm_l", -30, 0, 62).b("fore_l", 8, 0, 0).b("arm_r", -12, 0, -16).b("fore_r", 20, 0, 0)
+                .b("leg_l", 24, 0, 6).b("shin_l", -44, 0, 0).b("leg_r", 24, 0, -6).b("shin_r", -44, 0, 0);
+        chainsweep.key(0.62f).like(back);
+        Key through = chainsweep.key(0.76f).lift(-0.08f).b("chest", -18, -52, 0).b("head", 0, 44, 0)
+                .b("arm_l", 62, 0, 30).b("fore_l", 14, 0, 0).b("arm_r", -24, 0, -22).b("fore_r", 20, 0, 0)
+                .b("leg_l", 24, 0, 6).b("shin_l", -44, 0, 0).b("leg_r", 24, 0, -6).b("shin_r", -44, 0, 0);
+        chainsweep.key(0.9f).like(through);
+        chainsweep.key(1f);
+        put(HUMANOID, chainsweep);
+
+        // Roll Call, reading: the left fist comes up before the keyhole like a list held to the light, the head
+        // bows to it, the key hangs.
+        Clip rollcall = new Clip("rollcall", true);
+        rollcall.key(0f);
+        rollcall.key(1f).b("chest", 6, 8, 0).b("head", -20, 16, 0).b("arm_l", 58, 0, -6).b("fore_l", 62, 0, 0)
+                .b("arm_r", -8, 0, -14).b("fore_r", 4, 0, 0).b("key", 24, 0, 0);
+        put(HUMANOID, rollcall);
+
+        // The end: on its knees, the arms hanging, and the cell door in its chest swings open.
+        Clip dooropen = new Clip("dooropen", true);
+        dooropen.key(0f);
+        Key knelt = dooropen.key(0.45f).lift(-0.34f).lean(6).b("chest", 10, 0, 0).b("head", 26, 0, 0)
+                .b("arm_l", 6, 0, 8).b("arm_r", 6, 0, -8).b("fore_l", 4, 0, 0).b("fore_r", 4, 0, 0)
+                .b("leg_l", 58, 0, 4).b("shin_l", -112, 0, 0).b("leg_r", 58, 0, -4).b("shin_r", -112, 0, 0)
+                .b("key", 37, 0, 0);
+        dooropen.key(0.6f).like(knelt);
+        dooropen.key(1f).like(knelt).b("door", 0, 110, 0);
+        put(HUMANOID, dooropen);
     }
 
     private static void bird() {

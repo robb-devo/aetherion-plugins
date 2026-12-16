@@ -14,18 +14,19 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * The dungeon ladder's calculator: what a floor boss asks of the party it is built for, of one a step under and of
  * one a step over, written to {@code target/dungeon-ladder-report.md}. Modelled on BossEngine's
  * {@code CombatCurveReportTest} and using its fight model: 1.6 swings a second, on the boss 55 % of the time, the
- * combo's x1.06, crit chance over 50 % counting half, +35 % boss health for every further player.
+ * combo's x1.06, crit chance over 50 % counting half, +67 % boss health for every further player (the dungeon
+ * bosses' own party scale).
  *
- * <p>The floor bosses' health is BossEngine's to set. This test holds two rows of it: the design's
- * ({@link #DESIGN_HEALTH}) and the one this calculator proposes ({@link #PROPOSED_HEALTH}); see the report for why
- * they differ.
+ * <p>The floor bosses' health is BossEngine's to set ({@code BossCurve}); this test holds the design's values
+ * ({@link #DESIGN_HEALTH}) against the design's fight times.
  */
 class DungeonLadderReportTest {
 
     static final double SWINGS = 1.6;
     static final double UPTIME = 0.55;
     static final double COMBO = 1.06;
-    static final double RAID_HEALTH = 0.35;
+    /** A dungeon boss gains this much health per further player (BossEngine: deep.DeepArena.PARTY_HEALTH). */
+    static final double RAID_HEALTH = 0.67;
     static final int PARTY = 4;
 
     static final String[] BOSS = {"The Sentinel (Floor 1)", "The Frostbound (Floor 2)", "The Ashen Sovereign (Floor 3)"};
@@ -33,8 +34,8 @@ class DungeonLadderReportTest {
     static final double[] DESIGN_HEALTH = {6_000, 14_000, 32_000};
     static final double[] TARGET_SOLO = {240, 300, 390};
     static final double[] TARGET_PARTY = {180, 225, 300};
-    /** What this calculator proposes instead, so that both targets hold at once (see {@link #report}). */
-    static final double[] PROPOSED_HEALTH = {8_200, 17_000, 44_000};
+    /** The health the bosses are built with: the design's, since the party scale is the bosses' own. */
+    static final double[] PROPOSED_HEALTH = DESIGN_HEALTH;
     static final double TOLERANCE = 0.30;
 
     /**
@@ -185,10 +186,9 @@ class DungeonLadderReportTest {
                     DungeonLadder.weapon(kind, 2), DungeonLadder.weapon(kind, 3)));
         }
 
-        for (int pass = 0; pass < 2; pass++) {
+        for (int pass = 0; pass < 1; pass++) {
             double[] health = pass == 0 ? PROPOSED_HEALTH : DESIGN_HEALTH;
-            out.append(pass == 0 ? "\n## Fight times with the proposed boss health\n\n"
-                    : "\n## Fight times with the design's boss health\n\n");
+            out.append("\n## Fight times\n\n");
             out.append("| Boss | Health solo | Built for | Solo: step under / built for / step over | Target | ")
                     .append("Party of 4: step under / built for / step over | Target |\n");
             out.append("|---|---|---|---|---|---|---|\n");
@@ -209,7 +209,7 @@ class DungeonLadderReportTest {
             }
         }
 
-        out.append("\n## Solo by calling, on the floor the rung is built for (proposed health)\n\n");
+        out.append("\n## Solo by calling, on the floor the rung is built for \n\n");
         out.append("| Boss | Bulwark | Shade | Vanguard | Sanctuary | Spiritbind |\n|---|---|---|---|---|---|\n");
         for (int boss = 1; boss < BOSS.length; boss++) {
             out.append("| ").append(BOSS[boss]);
@@ -219,15 +219,14 @@ class DungeonLadderReportTest {
             out.append(" |\n");
         }
 
-        out.append("\n## Why the health differs from the design\n\n");
-        out.append("With +35 % health per further player, four players of the same strength need ")
+        out.append("\n## Why the party scale is the dungeons' own\n\n");
+        out.append("With the surface bosses' +35 % health per further player, four players of the same strength ")
+                .append("need 0.51 of the solo time; the design's targets ask for 0.75 of it (4:00 / 3:00, ")
+                .append("5:00 / 3:45, 6:30 / 5:00). The dungeon bosses therefore gain +67 % health per further ")
+                .append("player (four players: ")
                 .append(String.format(Locale.ROOT, "%.4f", (1.0 + RAID_HEALTH * (PARTY - 1)) / PARTY))
-                .append(" of the solo time. The design's targets ask for 0.75 of it (4:00 / 3:00, 5:00 / 3:45, ")
-                .append("6:30 / 5:00). One health value can hold both within 30 % only when the solo fight runs 2 to 30 % ")
-                .append("over its target; the proposed values put it about 18 % over, which leaves the party about 20 % ")
-                .append("under. With the design's values (6,000 / 14,000 / 32,000) the solo target holds and the party ")
-                .append("of four is through in 59 to 67 % of its target. The other way to close the gap is the party ")
-                .append("scale: +67 % health per further player makes both of the design's targets exact.\n");
+                .append(" of the solo time), which holds both targets with the design's health ")
+                .append("(6,000 / 14,000 / 32,000).\n");
         return out.toString();
     }
 

@@ -141,7 +141,7 @@ through `DungeonAccess.arenaAct(world, act, index)`; it reads places through `ar
 
 | Floor | Marks (each a list, in order) | Acts |
 |---|---|---|
-| 1 Counting Hall | `boss` [x,y,z,yaw], `boss_from`, `gate`, `gate_box` (six numbers: where the shut gate's barriers stand), `cage` and `cage_end` (hook under the vault / lowest chain cell, same order), `pillar` (min corner of a 2 x 2 foot), `grate` (middle of a 3 x 3 grate), `lane` (pairs: both ends of a lane), `lamp_row` (six numbers: the line of cells its light blocks lie on) | `gate_open`, `gate_shut`, `lamp_row_off`, `lamp_row_on`, `cage_drop`, `pillar_break`, `grate_open`, `grate_shut` |
+| 1 Counting Hall | `boss` [x,y,z,yaw], `boss_from`, `gate`, `gate_box` (six numbers: where the shut gate's barriers stand), `cage` and `cage_end` (hook under the vault / lowest chain cell, same order), `pillar` (min corner of a 2 x 2 foot), `grate` (middle of a 3 x 3 grate), `lane` (pairs: both ends of a lane), `lamp_row` (six numbers: the line of cells its light blocks lie on) | `gate_open`, `gate_shut`, `lamp_row_off`, `lamp_row_on`, `cage_drop`, `pillar_break`, `grate_open`, `grate_shut`, `bars_up`, `bars_down` (index: the line, two `lane` marks each), `roll_call` (index: the grate) |
 | 2 | written when the arena is built | walls of ice, the floor breaking into floes |
 | 3 | written when the arena is built | the floor's outer rings breaking away |
 
@@ -150,5 +150,10 @@ floor under it (a short fall, a recorded crash, a shake), where it stays with ba
 replaces the pillar's blocks above the first two with falling debris displays and leaves a stump. `lamp_row_off`
 removes the row's light blocks and hides its lamp props' flame (swap to the unlit state when the pack has one, else
 keep the prop); `lamp_row_on` restores them. Lamps of the arena that lie on no `lamp_row` (the end walls) stay lit
-through every act, so the hall is never black. The inner gate is the prop row with `role: "arena_gate"`; the
+through every act, so the hall is never black. `bars_up` sets a row of `dgn_lock_bars` along a line and lifts
+it out of the floor, with barrier blocks in the line's cells (never in a cell somebody stands in); `bars_down`
+sends it back. `roll_call` opens a grate, puts one monster of the floor's `arena.roll-call.kind` into the drain
+under it (at most `max-alive` in the arena), shuts the grate and sets whoever is still in the drain on top of it;
+the called die with the boss. The director never opens a grate by itself: an open grate is a hole nobody climbs
+out of. The inner gate is the prop row with `role: "arena_gate"`; the
 exporter writes that role, the run moves that prop and no other for `gate_open` / `gate_shut`.

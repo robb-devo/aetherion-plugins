@@ -53,6 +53,10 @@ floors:
       gate-cmd: 9134
       gate-ticks: 30
       debris: 18
+      # Lockdown: the rows of bars along the lane marks (dgn_lock_bars: three blocks long and high, foot -16)
+      bars: {cmd: 9136, scale: 1.0, lift: 1.5, height: 3, rise-ticks: 4, fall-ticks: 10}
+      # Roll Call: who climbs out of a floor grate, and how many of them may stand in the arena at once
+      roll-call: {kind: f1_shackled, max-alive: 6, tell-ticks: 12, open-ticks: 30}
     monsters:
       f1_shackled:     {name: "Shackled", role: grunt, entity: ZOMBIE, health: 100, blows: 9, speed: 0.23, move: lunge}
       f1_rat:          {name: "Gaol Rat", role: pack, entity: SILVERFISH, health: 38, blows: 14, speed: 0.30, move: pack_leap}

@@ -154,9 +154,10 @@ public final class HeliosModule {
                 if (line == null) {
                     break;
                 }
-                int at = line.indexOf("helios-version:");
+                // "helios-version:" on the Helios files, "file-version:" on every other boss file kept this way
+                int at = line.indexOf("-version:");
                 if (at >= 0) {
-                    String rest = line.substring(at + 15).trim().split("\\s+")[0];
+                    String rest = line.substring(at + 9).trim().split("\\s+")[0];
                     return Integer.parseInt(rest);
                 }
             }

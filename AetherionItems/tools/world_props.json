@@ -840,6 +840,11 @@
    ]
   ]
  },
+ "dgn_lock_bars": {
+  "cmd": 9136,
+  "foot": -16,
+  "lights": []
+ },
  "dgn_manacle_rail": {
   "cmd": 9046,
   "foot": 0,

@@ -38,6 +38,12 @@ public final class Arena {
     final List<ItemDisplay> cages = new ArrayList<>();
     final Map<Integer, Location> cageRest = new HashMap<>();
     final Map<Integer, List<Object[]>> darkened = new HashMap<>();
+    /** The rows of bars standing along the hall's lines (Lockdown), by line. */
+    final Map<Integer, List<ItemDisplay>> bars = new HashMap<>();
+    final Map<Integer, Float> barYaw = new HashMap<>();
+    final Map<Integer, List<org.bukkit.block.Block>> barBlocks = new HashMap<>();
+    /** Puts a monster of a kind of this floor into the arena (the run sets it); false when it may not. */
+    java.util.function.BiFunction<String, Location, Boolean> summoner;
     ItemDisplay gateProp;
     boolean gateOpen;
     int gateMove;
@@ -52,6 +58,10 @@ public final class Arena {
         if (room != null) {
             dress();
         }
+    }
+
+    public void summoner(java.util.function.BiFunction<String, Location, Boolean> summoner) {
+        this.summoner = summoner;
     }
 
     public ConfigurationSection numbers() {

@@ -255,6 +255,8 @@ sounds:
   arena-gate: [mine.shaft_gate, 2.0, 0.7]
   lamps-off: [ui.journal_close, 1.4, 0.7]
   lamps-on: [ui.journal_page, 1.4, 0.8]
+  arena-bars: [mine.shaft_gate, 2.0, 1.4]
+  arena-bars-down: [mine.shaft_gate, 1.4, 0.6]
   cage-fall: [exile.unbroken.hammer, 2.0, 0.9]
   pillar-break: [mine.cave_rumble, 2.0, 1.1]
   grate: [mine.shaft_gate, 1.0, 1.5]

@@ -27,6 +27,7 @@ import de.aetherion.dungeons.run.mob.FloorSpec;
 import de.aetherion.dungeons.run.mob.FloorTable;
 import de.aetherion.dungeons.run.mob.MobHits;
 import de.aetherion.dungeons.run.mob.Monster;
+import de.aetherion.dungeons.run.mob.MonsterKind;
 import de.aetherion.dungeons.run.mob.Monsters;
 import de.aetherion.dungeons.run.mob.MoveKit;
 import de.aetherion.dungeons.run.plan.Link;
@@ -42,6 +43,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
 import org.bukkit.entity.LivingEntity;
@@ -131,6 +133,7 @@ public final class Run implements MoveKit.Host {
         this.monsters.onDeath(this::monsterDied);
         this.caskets = new Caskets(plugin, tune, sounds, built.pool.floor, this::tallyFactor);
         this.arena = new Arena(plugin, built, spec, sounds);
+        this.arena.summoner(this::summon);
         this.shades = new Shades(this);
         this.secrets = new Secrets(this);
         this.shrine = new Shrine(this);
@@ -651,6 +654,22 @@ public final class Run implements MoveKit.Host {
         }
     }
 
+    /** A monster the boss calls into its arena (Roll Call): not part of a room's waves, gone with the boss. */
+    private boolean summon(String kindId, Location at) {
+        PlacedRoom room = bossRoom();
+        MonsterKind kind = spec.monsters().get(kindId);
+        if (room == null || kind == null || !bossFight() || bossKilledAge >= 0) {
+            return false;
+        }
+        ConfigurationSection numbers = spec.arena() == null ? null : spec.arena().getConfigurationSection("roll-call");
+        int cap = numbers == null ? 6 : numbers.getInt("max-alive", 6);
+        if (monsters.inRoom(room.index) >= cap) {
+            return false;
+        }
+        double share = 1.0 + table.partyHealthPerExtra * Math.max(0, partySize() - 1);
+        return monsters.spawn(kind, at, room.index, kind.health() * share, false) != null;
+    }
+
     private boolean bossAlive() {
         for (LivingEntity entity : built.world.getLivingEntities()) {
             if (!entity.isDead() && entity.getPersistentDataContainer().has(AetherKeys.BOSS_ID, PersistentDataType.STRING)) {
@@ -706,6 +725,11 @@ public final class Run implements MoveKit.Host {
         endedAge = age;
         seconds = Math.max(1, (age - Math.max(0, startedAge)) / 20);
         progress.clear(room.index);
+        for (Monster monster : new ArrayList<>(monsters.all())) {
+            if (monster.room == room.index) {
+                monsters.slay(monster);
+            }
+        }
         syncGates();
         shades.riseAll();
         int branches = 0;

@@ -30,7 +30,7 @@ class BossHitsTest {
             assertTrue(BossDamage.of(id) > 0, id);
         }
         for (String id : new String[] {"helios_herald", "helios_requiem", "hollow_sun", "hanging_saint",
-                "world_eater_unbroken", "world_eater", "dungeon_aetherion"}) {
+                "world_eater_unbroken", "world_eater", "dungeon_aetherion", "dungeon_sentinel"}) {
             assertTrue(BossDamage.of(id) > 0, "Exile boss " + id);
         }
         assertEquals(0.0, BossDamage.of("no_such_boss"), "bosses without a number keep the old rule");

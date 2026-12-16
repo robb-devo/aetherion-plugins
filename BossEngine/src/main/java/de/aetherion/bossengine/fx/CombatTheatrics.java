@@ -44,7 +44,6 @@ public final class CombatTheatrics {
             return;
         }
         switch (id(instance)) {
-            case "dungeon_sentinel" -> slamSentinel(at);
             case "dungeon_frostbound" -> slamFrost(at);
             case "dungeon_aetherion" -> slamDragon(at);
             default -> slamDefault(at);
@@ -57,7 +56,6 @@ public final class CombatTheatrics {
             return;
         }
         switch (id(instance)) {
-            case "dungeon_sentinel" -> world.playSound(at, Sound.ENTITY_IRON_GOLEM_HURT, 1.2f, 0.55f);
             case "dungeon_frostbound" -> world.playSound(at, Sound.BLOCK_GLASS_BREAK, 1.1f, 0.45f);
             default -> world.playSound(at, Sound.ENTITY_WITHER_BREAK_BLOCK, 0.8f, 0.6f);
         }
@@ -68,7 +66,6 @@ public final class CombatTheatrics {
             return;
         }
         switch (id(instance)) {
-            case "dungeon_sentinel" -> ringSentinel(at, radius);
             case "dungeon_frostbound" -> ringFrost(at, radius);
             default -> ringDefault(at, radius);
         }
@@ -84,7 +81,6 @@ public final class CombatTheatrics {
             return;
         }
         switch (id(instance)) {
-            case "dungeon_sentinel" -> meteorSentinel(ground);
             case "dungeon_frostbound" -> meteorFrost(ground);
             default -> meteorDefault(ground);
         }
@@ -119,19 +115,6 @@ public final class CombatTheatrics {
             case "sparky", "skuldugery" -> true;
             default -> false;
         };
-    }
-
-    private static void slamSentinel(Location at) {
-        World world = at.getWorld();
-        world.playSound(at, Sound.ENTITY_IRON_GOLEM_ATTACK, 1.2f, 0.7f);
-        world.playSound(at, Sound.BLOCK_CHAIN_BREAK, 0.9f, 0.6f);
-        if (Vfx.wave(at, Color.fromRGB(150, 205, 255), 3.0, 11)) {
-            arcs(at, Color.fromRGB(150, 205, 255), 3, 2.6);
-        } else {
-            de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.ELECTRIC_SPARK, 28, Math.max(0.9, 0.9), null);
-            de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.CRIT, 16, Math.max(0.7, 0.7), null);
-        }
-        FakeDestruction.blockBurst(world, at, Material.IRON_BLOCK, 10);
     }
 
     private static void slamFrost(Location at) {
@@ -170,17 +153,6 @@ public final class CombatTheatrics {
         de.aetherion.bossengine.fx.ShapeFx.puff(at, Particle.CRIT, 12, Math.max(0.6, 0.6), null);
     }
 
-    private static void ringSentinel(Location at, double radius) {
-        World world = at.getWorld();
-        world.playSound(at, Sound.BLOCK_ANVIL_PLACE, 0.7f, 1.2f);
-        if (Vfx.wave(at, Color.fromRGB(150, 205, 255), radius, 14)) {
-            arcs(at, Color.fromRGB(150, 205, 255), 4, radius);
-            return;
-        }
-        ring(world, at, radius, Particle.ELECTRIC_SPARK, 0.25);
-        de.aetherion.bossengine.fx.ShapeFx.puff(at.clone().add(0, 0.6, 0), Particle.CRIT, 16, Math.max(0.5, 0.5), null);
-    }
-
     private static void ringFrost(Location at, double radius) {
         World world = at.getWorld();
         world.playSound(at, Sound.BLOCK_GLASS_BREAK, 1.05f, 0.7f);
@@ -197,16 +169,6 @@ public final class CombatTheatrics {
         if (!Vfx.wave(at, Color.fromRGB(236, 232, 222), radius, 14)) {
             ring(world, at, radius, Particle.CLOUD, 0.2);
         }
-    }
-
-    private static void meteorSentinel(Location ground) {
-        if (fall(ground, Color.fromRGB(150, 205, 255))) {
-            arcs(ground, Color.fromRGB(150, 205, 255), 2, 2.0);
-        }
-        World world = ground.getWorld();
-        if (!Vfx.active()) column(world, ground, Particle.ELECTRIC_SPARK, Particle.CRIT, 14);
-        world.playSound(ground, Sound.BLOCK_CHAIN_BREAK, 1.0f, 0.7f);
-        FakeDestruction.blockBurst(world, ground, Material.IRON_BLOCK, 8);
     }
 
     private static void meteorFrost(Location ground) {

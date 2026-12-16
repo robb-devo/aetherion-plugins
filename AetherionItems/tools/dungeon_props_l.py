@@ -23,8 +23,11 @@ _NAMES = (
     'dgn_tally_wall', 'dgn_count_lectern', 'dgn_muster_ring', 'dgn_great_gate',
     # the Panopticon
     'dgn_beacon',
+    # the Sentinel's Lockdown
+    'dgn_lock_bars',
 )
-FOOT = {'dgn_gibbet': -16, 'dgn_high_seat': -16, 'dgn_great_gate': -16, 'dgn_beacon': -16}
+FOOT = {'dgn_gibbet': -16, 'dgn_high_seat': -16, 'dgn_great_gate': -16, 'dgn_beacon': -16,
+        'dgn_lock_bars': -16}
 
 BRASS = 'minecraft:block/raw_gold_block'
 STONE = 'minecraft:block/polished_deepslate'
@@ -384,3 +387,27 @@ def dgn_beacon(G):
     els.append(B(6.8, 25.0, 6.8, 9.2, 28.0, 9.2, I))
     return (G.model({'i': G.NS + 'dgn_iron', 'e': G.NS + 'dgn_embers', 'c': d.COAL}, els, particle=G.NS + 'dgn_iron'),
             [(8.0, 12.0, 8.0)])
+
+
+# ------------------------------------------------------------------------------------------- the Sentinel's fight
+def dgn_lock_bars(G):
+    """Lockdown: a length of the bars that shoot up out of the Counting Hall's floor lines. Three blocks long
+    (x -16..32) and three high (y -16..32), a hand thick; eight bars with forged points, bound by two flat rails and
+    shod with a sill that stays level with the floor. The run sets them end to end along a line and lifts them."""
+    d = D()
+    B, R = d.B, d.R
+    I, Rr = '#i', '#r'
+    els = [B(-16.0, -16.0, 6.6, 32.0, -14.8, 9.4, Rr)]
+    for i in range(8):
+        x = -13.0 + i * 6.0
+        tall = 29.0 if i % 2 == 0 else 26.4
+        els.append(B(x - 1.0, -14.8, 7.0, x + 1.0, tall, 9.0, I))
+        # the point: a square spike turned on its corner
+        els.append(B(x - 0.9, tall - 0.9, 7.1, x + 0.9, tall + 0.9, 8.9, I, r=R(45, 'z', x, tall, 8.0)))
+        els.append(B(x - 0.4, tall + 0.6, 7.6, x + 0.4, tall + 3.0, 8.4, I))
+    for y in (-6.0, 16.0):
+        els.append(B(-16.0, y, 6.7, 32.0, y + 1.8, 9.3, I))
+        for i in range(8):
+            x = -13.0 + i * 6.0
+            els.append(B(x - 1.3, y - 0.3, 6.4, x + 1.3, y + 2.1, 9.6, Rr))
+    return G.model({'i': G.NS + 'dgn_iron', 'r': G.NS + 'dgn_rust'}, els, particle=G.NS + 'dgn_iron')

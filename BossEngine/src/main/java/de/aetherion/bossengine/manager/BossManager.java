@@ -1316,9 +1316,6 @@ public class BossManager {
         if (worldName.startsWith("aedun_") || worldName.startsWith("ae_dun")) {
             return;
         }
-        if ("dungeon_sentinel".equalsIgnoreCase(instance.getTemplate().getId())) {
-            return;
-        }
         double radius = Math.max(48.0, instance.getConditions().getLeashRadius());
         int players = countNearbyPlayers(location, radius);
         instance.applyRaidScale(players);
