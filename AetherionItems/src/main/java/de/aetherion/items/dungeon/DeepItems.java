@@ -28,14 +28,14 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 public final class DeepItems {
 
-    /** Signature weapons sit one number past the three rungs of their kind's row. */
-    private static final int SENTINEL_KEY_MODEL = 2844;
-    private static final int FROSTBOUND_GLAIVE_MODEL = 2814;
+    /** Signature weapons stand right behind the fifteen of the kinds (the third number is the Ashen Katana's). */
+    private static final int SENTINEL_KEY_MODEL = DungeonWeaponKind.MODEL_BASE + 15;
+    private static final int FROSTBOUND_GLAIVE_MODEL = DungeonWeaponKind.MODEL_BASE + 16;
     /** Sigils (calling order), then the Tally and the three shards, all on a prismarine shard. */
     private static final Material TOKEN = Material.PRISMARINE_SHARD;
-    private static final int SIGIL_MODEL_BASE = 2951;
-    private static final int TALLY_MODEL = 2961;
-    private static final int SHARD_MODEL_BASE = 2961;
+    private static final int SIGIL_MODEL_BASE = DungeonCalling.MODEL_BASE + 80;
+    private static final int TALLY_MODEL = DungeonCalling.MODEL_BASE + 85;
+    private static final int SHARD_MODEL_BASE = TALLY_MODEL;
 
     /** Ticks between two arrows of a dungeon bow on rung 1, 2, 3 (a weapon's own mechanic, as before). */
     private static final int[] BOW_INTERVAL = {28, 26, 22};

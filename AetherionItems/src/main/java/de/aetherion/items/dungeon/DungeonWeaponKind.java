@@ -6,20 +6,21 @@ import java.util.Locale;
 
 /** The five weapon kinds of the Deep, one made for each calling (same order as {@link DungeonCalling}). */
 public enum DungeonWeaponKind {
-    MAUL("maul", "Maul", 2840),
-    BOW("bow", "Bow", 2820),
-    SWORD("sword", "Sword", 2810),
-    STAFF("staff", "Staff", 2850),
-    WAND("wand", "Wand", 2830);
+    MAUL("maul", "Maul"),
+    BOW("bow", "Bow"),
+    SWORD("sword", "Sword"),
+    STAFF("staff", "Staff"),
+    WAND("wand", "Wand");
+
+    /** First custom model number of the weapons: three a kind, then the signature weapons from 10575. */
+    public static final int MODEL_BASE = 10560;
 
     private final String id;
     private final String display;
-    private final int modelBase;
 
-    DungeonWeaponKind(String id, String display, int modelBase) {
+    DungeonWeaponKind(String id, String display) {
         this.id = id;
         this.display = display;
-        this.modelBase = modelBase;
     }
 
     public String id() {
@@ -49,9 +50,9 @@ public enum DungeonWeaponKind {
         };
     }
 
-    /** Custom model number: the kind's row plus the rung, as the old tiers did. */
+    /** Custom model number: three a kind, one a rung. */
     public int model(int rung) {
-        return modelBase + DungeonLadder.rung(rung);
+        return MODEL_BASE + ordinal() * 3 + DungeonLadder.rung(rung) - 1;
     }
 
     public static DungeonWeaponKind fromId(String id) {

@@ -211,6 +211,30 @@
     [
       9006,
       "aetherion:item/weapon/judgment_staff"
+    ],
+    [
+      10569,
+      "aetherion:item/weapon/deep_staff_1"
+    ],
+    [
+      10570,
+      "aetherion:item/weapon/deep_staff_1"
+    ],
+    [
+      10571,
+      "aetherion:item/weapon/deep_staff_1"
+    ],
+    [
+      10572,
+      "aetherion:item/weapon/deep_wand_1"
+    ],
+    [
+      10573,
+      "aetherion:item/weapon/deep_wand_1"
+    ],
+    [
+      10574,
+      "aetherion:item/weapon/deep_wand_1"
     ]
   ],
   "blue_stained_glass_pane": [
@@ -271,6 +295,18 @@
     [
       9100,
       "aetherion:item/boss/empty"
+    ],
+    [
+      10563,
+      "aetherion:item/weapon/deep_bow_1"
+    ],
+    [
+      10564,
+      "aetherion:item/weapon/deep_bow_1"
+    ],
+    [
+      10565,
+      "aetherion:item/weapon/deep_bow_1"
     ]
   ],
   "breeze_rod": [
@@ -637,6 +673,20 @@
       "aetherion:item/gui/empty"
     ]
   ],
+  "iron_axe": [
+    [
+      10560,
+      "aetherion:item/weapon/deep_maul_1"
+    ],
+    [
+      10561,
+      "aetherion:item/weapon/deep_maul_1"
+    ],
+    [
+      10575,
+      "aetherion:item/weapon/deep_sentinel_key"
+    ]
+  ],
   "iron_nugget": [
     [
       8611,
@@ -661,6 +711,18 @@
     [
       9100,
       "aetherion:item/boss/empty"
+    ],
+    [
+      10566,
+      "aetherion:item/weapon/deep_sword_1"
+    ],
+    [
+      10567,
+      "aetherion:item/weapon/deep_sword_1"
+    ],
+    [
+      10576,
+      "aetherion:item/weapon/deep_sword_1"
     ]
   ],
   "knowledge_book": [
@@ -6023,6 +6085,10 @@
     [
       9017,
       "aetherion:item/weapon/world_splitter"
+    ],
+    [
+      10562,
+      "aetherion:item/weapon/deep_maul_1"
     ]
   ],
   "netherite_pickaxe": [
@@ -6061,6 +6127,10 @@
     [
       9100,
       "aetherion:item/boss/empty"
+    ],
+    [
+      10568,
+      "aetherion:item/weapon/deep_sword_1"
     ]
   ],
   "orange_stained_glass_pane": [

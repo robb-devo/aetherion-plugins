@@ -17,15 +17,12 @@ public enum DungeonCalling {
     SANCTUARY("sanctuary", "Sanctuary", "§e", Color.fromRGB(236, 214, 128)),
     SPIRITBIND("spiritbind", "Spiritbind", "§3", Color.fromRGB(28, 118, 112));
 
-    /** First custom model number of rung 1; a calling takes ten numbers, a piece one. */
-    private static final int MODEL_BASE = 2710;
-    /** Rung 2 and 3 sit 80 and 120 above rung 1, as the old tiers did. */
-    private static final int[] MODEL_RUNG_OFFSET = {0, 80, 120};
     /**
-     * Shade's rung 2 would land on 2801-2804, which the leather farming set wears. It moved to a free row; the
-     * numbers the old scheme gave it stay unused.
+     * First custom model number of the Deep's items. The whole block 10500 to 10599 is theirs and nothing else's on
+     * any material (armour 10500 to 10559, weapons from {@link DungeonWeaponKind#MODEL_BASE}, tokens from 10580):
+     * above every code the pack already has, so the pack's override merge can simply append them.
      */
-    private static final int SHADE_RUNG_2_BASE = 2880;
+    public static final int MODEL_BASE = 10500;
 
     private final String id;
     private final String display;
@@ -88,13 +85,9 @@ public enum DungeonCalling {
         return "deep_sigil_" + id;
     }
 
-    /** Custom model number of an armour piece. */
+    /** Custom model number of an armour piece: twelve a calling, four a rung, one a piece. */
     public int model(DungeonPiece piece, int rung) {
-        int r = DungeonLadder.rung(rung);
-        if (this == SHADE && r == 2) {
-            return SHADE_RUNG_2_BASE + piece.ordinal() + 1;
-        }
-        return MODEL_BASE + ordinal() * 10 + piece.ordinal() + 1 + MODEL_RUNG_OFFSET[r - 1];
+        return MODEL_BASE + ordinal() * 12 + (DungeonLadder.rung(rung) - 1) * 4 + piece.ordinal();
     }
 
     public static DungeonCalling fromId(String id) {

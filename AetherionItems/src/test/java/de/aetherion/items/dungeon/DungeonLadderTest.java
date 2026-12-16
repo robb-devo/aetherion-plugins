@@ -286,11 +286,14 @@ class DungeonLadderTest {
     }
 
     @Test
-    void armourModelsKeepTheOldSchemeAndClashWithNoOtherLook() throws Exception {
-        assertEquals(2711, DungeonCalling.BULWARK.model(DungeonPiece.HELMET, 1));
-        assertEquals(2754, DungeonCalling.SPIRITBIND.model(DungeonPiece.BOOTS, 1));
-        assertEquals(2791, DungeonCalling.BULWARK.model(DungeonPiece.HELMET, 2));
-        assertEquals(2831, DungeonCalling.BULWARK.model(DungeonPiece.HELMET, 3));
+    void theDeepsModelsFillTheirOwnBlockAndClashWithNoOtherLook() throws Exception {
+        // tools/gen_deep_items.py and bossforge/deep_weapons.py draw to these numbers
+        assertEquals(10500, DungeonCalling.BULWARK.model(DungeonPiece.HELMET, 1));
+        assertEquals(10504, DungeonCalling.BULWARK.model(DungeonPiece.HELMET, 2));
+        assertEquals(10559, DungeonCalling.SPIRITBIND.model(DungeonPiece.BOOTS, 3));
+        assertEquals(10560, DungeonWeaponKind.MAUL.model(1));
+        assertEquals(10574, DungeonWeaponKind.WAND.model(3));
+        assertEquals(10575, DeepItems.model(DeepGear.parse(DeepGear.SENTINEL_KEY)));
         YamlConfiguration looks = new YamlConfiguration();
         try (Reader in = new InputStreamReader(
                 getClass().getClassLoader().getResourceAsStream("armor-looks.yml"), StandardCharsets.UTF_8)) {
