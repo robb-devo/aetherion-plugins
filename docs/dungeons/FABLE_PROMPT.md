@@ -12,8 +12,11 @@ roughly the progression, "komplett general überholen und polishen"),
 "quasi alles", also how items are shown; core idea stays, creative freedom; effort high; Foraging waits),
 `cmsg_016EYRcTcaArfwv5EsUpPSaw8dF3ESexhrKGBvhUjY6FqB` (furniture and objects always props, never blocks),
 `cmsg_016EYRcTcaArfwv5EsUpPSawMt2pXDjv9MSdzrmABcHDKd` (many clean props, but no lag),
-plus his answers to D1-D23 if he gave any. Paste the block below as the note; fill in the line "Robbs Antworten"
-first. Check right after the start that the thread really runs Fable at effort high.
+`cmsg_016EYRcTcaArfwv5EsUpPSaw7qK4PNUxtyBhPum1mG2uuL` (15:45 CET: his answers to D12-D23: dungeons have their own
+progression, entry from T1-T2 gear; Floor 3 needs a boss other than Aetherion, arenas may be destroyed, every floor
+bigger and harder; gear ok but a really good, refined concept; the rest roughly fine),
+plus any later answer of his. Paste the block below as the note; the line "Robbs Antworten" is filled in (add
+anything he says later). Check right after the start that the thread really runs Fable at effort high.
 
 ---
 
@@ -38,7 +41,8 @@ Zahlen; ein Item mit Modell oder Icon, Tooltip und beiden Sprachen. Nichts davon
 geparkt. Prüf vor "fertig" dein Ergebnis gegen Robbs Original-Nachrichten.
 
 Repo `robb-devo/aetherion-plugins`, Branch `claude/dungeons` von `origin/main`. Lies zuerst, in dieser Reihenfolge:
-`docs/dungeons/HANDOFF.md` (dein Arbeitsauftrag: Entscheidungen A1-A11 und D1-D23, was rauskommen muss, Raum-Vertrag,
+`docs/dungeons/HANDOFF.md` (dein Arbeitsauftrag: Robbs Antworten A1-A15, offene Punkte D1-D23, die Dungeon-Leiter
+in Abschnitt 0b, was rauskommen muss, Raum-Vertrag,
 Pipeline, Schritte, Regeln), `docs/dungeons/TODAY.md` (was heute da ist: Karten, Gegner, Bosse, Ausrüstung, Beute,
 Bildschirme, die Verbindungen in den Rest des Spiels, was heute alles gegen Robbs Regeln verstößt),
 `docs/dungeons/RESEARCH.md` (Referenzen, Maßstab, Lauf-Systeme, Lizenzen). Danach die Pipelines, die du
@@ -46,10 +50,26 @@ wiederverwendest (in HANDOFF.md genannt), `docs/UI_SYSTEM.md`, `docs/ITEM_TOOLTI
 und den Look der Hauptinsel, vor allem das Deepgate in der Scholars' Hall: dort beginnt der Weg nach unten zu den
 Dungeons.
 
-Robbs Antworten auf D1-D23: <hier eintragen, sonst: "keine; nimm die Empfehlungen und nenne sie im Bericht">.
+Robbs Antworten auf D1-D23 (2026-12-16 15:45 CET, in HANDOFF.md als A12-A15):
+- **Progression (ersetzt D13):** "Bro nein, dungeons is was ganz eigenes. Empfohlen ab so t1-t2 gear. Dungeons haben
+  ihre eigene progression. Daher ja dungeon gear und auch dungeon skills und alles." Die Dungeons hängen also nicht
+  an den Stufen der Combat Curve, sie sind eine eigene Leiter: Einstieg mit T1-T2-Ausrüstung, hoch geht es mit
+  Dungeon-Ausrüstung, dem Dungeon-Skill und seinem Baum, den Cores. Wie das genau aussieht, ist deine Aufgabe
+  (HANDOFF Abschnitt 0b).
+- **Bosse (D16 genommen):** "Genau, aetherion haben wir auf Exile. Brauch was anderes. Fable darf gern auch so
+  ausrasten, das die Arenen zerstört werden. Er soll uns zeigen, was er kann. Jeder Floor wird größer, schwerer und
+  boss stärker." Floor 3 bekommt einen eigenen Boss, Aetherion bleibt das Exile-Finale.
+- **Ausrüstung (D17/D18 genommen):** "Joa mit Ausrüstung is ok. Er soll da aber nen wirklich gutes Konzept machen bzw
+  das mies verfeinern das es bockt und passt." Das Konzept wird mit Zahlen bewiesen (Rechner wie
+  `CombatCurveReportTest`, Bench-Läufe), bevor die Ausrüstung gebaut wird.
+- **Der Rest:** "Jo klingt gut." und "Rest passt so schon grob ja." D12, D14, D15 und D19-D23 wie empfohlen; D1-D11 hat
+  Robb nicht einzeln beantwortet, dort gelten die Empfehlungen. Nenne im Bericht, wo du ihnen gefolgt bist und wo du
+  eine bessere Lösung genommen hast.
 
 So arbeitest du:
-- Der Kern bleibt (D12), alles andere darfst du neu denken. Wo du eine bessere Lösung als eine Empfehlung findest,
+- Der Kern bleibt (D12), alles andere darfst du neu denken. Die Dungeons sind ein eigener Zweig mit eigener
+  Progression (A12); jeder Floor größer, schwerer, mit stärkerem Boss; bei den Bossen und Arenen darfst du ausrasten
+  (A13). Wo du eine bessere Lösung als eine Empfehlung findest,
   nimm sie und begründe sie im Masterplan.
 - Schritt 0 ist deine eigene Recherche: die 23 heutigen Floor-1-Räume rendern und bewerten; den heutigen Lauf im Code
   durchgehen (Planer, Gegner, Bosse, Beute, Ausrüstungs-Schleife, Bildschirme) und aufschreiben, was ein Spieler sieht
@@ -69,8 +89,8 @@ So arbeitest du:
   HUD in einem echten Client.
 - Jeder Raum ist ein Set-Piece: liest sich von der Tür aus, spielt gut für eine Gruppe von vier, funktioniert in allen
   vier Drehungen, erzählt, was dort passiert ist. Jeder Gegner hat eine lesbare Bewegung mit Vorwarnung; jeder Boss das
-  ganze Paket; Schaden nach Ausrüstung (Robbs Regel, `BossHits.byGear`), alle Zahlen über die Combat-Curve-Tabellen
-  und ihre Tests. Lampen und Möbel sind Props mit Lichtblock; keine Betten, keine Vanilla-Container oder
+  ganze Paket; Schaden nach Ausrüstung (Robbs Regel, `BossHits.byGear`), alle Zahlen in einer Tabelle mit
+  Tests (die Dungeon-Leiter, HANDOFF 0b, neben der Combat Curve). Lampen und Möbel sind Props mit Lichtblock; keine Betten, keine Vanilla-Container oder
   Arbeitsblöcke als Deko, kein Sculk, keine Vanilla-Partikel, nichts im Chat, keine Vanilla-Titel, keine leuchtenden
   Umrisse, jede Zeile auf Englisch und Deutsch.
 - Schick Robb regelmäßig Bilder und den Stand: nach dem Masterplan, nach dem Hub und nach jedem Floor, dazwischen
