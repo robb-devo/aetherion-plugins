@@ -708,7 +708,7 @@ public final class FrostboundScript implements BossScript {
             }
         }
         if (moveTick == RAIN_TELL - RAIN_FALL - 1) {
-            ItemStack shard = BossBodies.part(SHOTS, "icicle");
+            ItemStack shard = BossBodies.part(SHOTS, "shot");
             ItemStack item = shard != null ? shard : new ItemStack(Material.PACKED_ICE);
             float scale = shard != null ? 1.0f : 0.6f;
             for (Location drop : drops) {

@@ -43,7 +43,7 @@ final class HookDrag implements Move {
                     return true;
                 }
                 if (hook == null) {
-                    hook = kit.thrown(eye, kit.part(self, "shot", new ItemStack(Material.CHAIN)), 0.8f);
+                    hook = kit.thrown(eye, kit.shot(self, "mob_shot_hook", new ItemStack(Material.CHAIN)), 0.8f);
                     kit.sounds.at(eye, "hook-throw");
                 }
                 Location from = self.mob.getEyeLocation();

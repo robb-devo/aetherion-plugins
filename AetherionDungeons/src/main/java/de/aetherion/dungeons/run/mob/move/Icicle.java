@@ -40,7 +40,7 @@ final class Icicle implements Move {
                     return true;
                 }
                 if (shard == null) {
-                    shard = kit.thrown(eye, kit.part(self, "shot", new ItemStack(Material.PACKED_ICE)), 0.35f);
+                    shard = kit.thrown(eye, kit.shot(self, "mob_f2_icicle", new ItemStack(Material.PACKED_ICE)), 0.35f);
                     kit.sounds.at(eye, "icicle-throw");
                 }
                 Location at = shard.getLocation().add(aim.clone().multiply(spec.d("speed")));

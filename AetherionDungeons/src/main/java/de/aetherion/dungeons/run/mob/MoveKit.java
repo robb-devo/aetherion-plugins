@@ -144,10 +144,26 @@ public final class MoveKit {
         });
     }
 
-    /** The modelled part of a monster's body (what it throws), or the given stand-in. */
+    /** The modelled part of a monster's body (what it plants), or the given stand-in. */
     public ItemStack part(Monster self, String part, ItemStack standIn) {
         var bosses = AetherServices.bosses();
         ItemStack item = bosses == null ? null : bosses.bodyPart(self.kind.body(), part);
+        return item == null ? standIn : item;
+    }
+
+    /**
+     * What a monster throws: the part {@code shot} of the shot's own body ({@code mob_shot_hook}, {@code mob_f2_icicle},
+     * docs/dungeons/BODIES.md), else a {@code shot} part of the thrower's own body, else the stand-in.
+     */
+    public ItemStack shot(Monster self, String shotBody, ItemStack standIn) {
+        var bosses = AetherServices.bosses();
+        if (bosses == null) {
+            return standIn;
+        }
+        ItemStack item = bosses.bodyPart(shotBody, "shot");
+        if (item == null) {
+            item = bosses.bodyPart(self.kind.body(), "shot");
+        }
         return item == null ? standIn : item;
     }
 }
