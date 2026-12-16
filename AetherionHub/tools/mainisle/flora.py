@@ -1,0 +1,546 @@
+"""Trees, rocks and what grows on the ground.
+
+The trees are exsilit's (370 hand-built trees) and the rocks Dannypan's boulder pack: shapes by people who build
+them for a living, used under their licences (docs/mainisland/BUILDS.md). This module sorts them into kinds, plants
+them by zone and sinks the rocks into the ground. A tree is a real tree for the Foraging plugin: wood touching
+leaves. Without the packs (assets not fetched) the island is built bare and the log says so.
+
+  lib = flora.Library()            loads and sorts the packs (cached per process)
+  flora.rocks(w, g, lib)           outcrops on the mountain and the slopes, erratics, rocks on the rim
+  flora.trees(w, g, lib)           the woods, copses, lone trees
+  flora.cover(w, g)                grass, ferns, flowers
+"""
+import glob
+import os
+
+import numpy as np
+
+import noise
+import plan as P
+from build import turn_state
+from land import (XI, ZI, SEED, fbm01, smooth, FREE, ROAD, STREET, PATH, RUINROAD, SITE, WATER, BANK, YARD, FIELD,
+                  WALLLINE, BRIDGE)
+from plan import X0, Z0, SX, SZ, Y0, SY, SEA
+from world import base_name, props_of, canon
+
+S = SEED + 900
+TREES_DIR = os.environ.get("MAINISLE_TREES", "/home/user/dl/exsilits-tree-repository/exsilit's tree repository/"
+                                             "individual schematics")
+ROCKS_DIR = os.environ.get("MAINISLE_ROCKS", "/home/user/dl/huge-boulder-pack-26-2-no-bp-dannypan/"
+                                             "Huge Boulder Pack 26.2 (No bp) - Dannypan/Stone")
+
+LEAFY = ("pink_wool", "magenta_wool", "white_wool", "pink_terracotta", "magenta_terracotta", "pink_stained_glass")
+# blocks a tree of the pack may carry that have no place on the island: those trees are left out
+ODD = {"glowstone", "melon", "carved_pumpkin", "cobweb", "cut_red_sandstone", "red_sandstone_slab", "cobblestone",
+       "green_wool", "brown_wool", "orange_terracotta", "white_terracotta", "gray_terracotta", "red_mushroom",
+       "green_stained_glass", "green_stained_glass_pane", "yellow_stained_glass", "magenta_stained_glass",
+       "spruce_planks", "dark_oak_planks", "dark_oak_stairs", "dark_oak_slab", "acacia_slab", "oak_slab", "cocoa",
+       "nether_brick_fence"}
+# the rocks' four tones -> the island's rock (nothing that can be mined, see fill.py)
+ROCK_TONES = {
+    "grey": {"stone": "andesite", "tuff": "tuff", "cyan_terracotta": "cobblestone", "deepslate": "cobbled_deepslate",
+             "andesite": "andesite"},
+    "dark": {"stone": "tuff", "tuff": "cobbled_deepslate", "cyan_terracotta": "smooth_basalt",
+             "deepslate": "blackstone", "andesite": "tuff"},
+    "pale": {"stone": "andesite", "tuff": "calcite", "cyan_terracotta": "tuff", "deepslate": "cobblestone",
+             "andesite": "andesite"},
+}
+SOFT = ("air", "short_grass", "tall_grass", "fern", "large_fern", "dandelion", "poppy", "oxeye_daisy", "cornflower",
+        "azure_bluet", "allium", "red_tulip", "white_tulip", "pink_tulip", "orange_tulip", "lily_of_the_valley",
+        "pink_petals", "dead_bush", "snow", "moss_carpet", "blue_orchid", "sunflower", "lilac", "peony", "rose_bush")
+
+
+class Shape:
+    """One tree or rock, ready to stamp: its cells relative to the anchor, per quarter turn."""
+
+    def __init__(self, name, ids, palette):
+        self.name = name
+        self.palette = palette
+        self.size = ids.shape
+        names = [base_name(s) for s in palette]
+        self.names = names
+        air = np.array([n == "air" for n in names])
+        self.is_wood = np.array([n.endswith(("_wood", "_log")) for n in names])
+        self.is_leaf = np.array([n.endswith("_leaves") or n in LEAFY for n in names])
+        solid = ~air[ids]
+        ys = np.nonzero(solid.any(axis=(0, 2)))[0]
+        wood = self.is_wood[ids]
+        if wood.any():
+            y0 = int(np.nonzero(wood.any(axis=(0, 2)))[0][0])
+            bx, bz = np.nonzero(wood[:, y0, :])
+        else:
+            y0 = int(ys[0])
+            bx, bz = np.nonzero(solid[:, y0, :])
+        self.ax, self.az, self.ay = int(round(bx.mean())), int(round(bz.mean())), y0
+        self.rots = []
+        a = ids
+        ax, az = self.ax, self.az
+        for r in range(4):
+            xs, yy, zs = np.nonzero(~air[a])
+            self.rots.append((xs - ax, yy - self.ay, zs - az, a[xs, yy, zs]))
+            # next quarter turn: (x, y, z) -> (sz-1-z, y, x)
+            ax, az = a.shape[2] - 1 - az, ax
+            a = np.flip(np.transpose(a, (2, 1, 0)), axis=0)
+        xs, yy, zs, _ = self.rots[0]
+        self.height = int(yy.max()) + 1
+        self.radius = float(max(np.abs(xs).max(), np.abs(zs).max()))
+        cnt = np.bincount(ids.ravel(), minlength=len(palette))
+        self.n_leaf = int(cnt[self.is_leaf].sum())
+        self.n_wood = int(cnt[self.is_wood].sum())
+        leafs = [(int(cnt[i]), names[i]) for i in range(len(names)) if self.is_leaf[i]]
+        woods = [(int(cnt[i]), names[i]) for i in range(len(names)) if self.is_wood[i]]
+        self.leaf = max(leafs)[1] if leafs else None
+        self.wood = max(woods)[1] if woods else None
+        self.odd = sorted({n for n in names if n in ODD})
+        # trunk cells of the lowest layer: they get roots down to the ground on a slope
+        self.feet = [(int(x - self.ax), int(z - self.az)) for x, z in zip(bx.tolist(), bz.tolist())]
+        self._ids = {}
+
+    def world_ids(self, w, r, swap=None):
+        """Palette of this shape as ids of the world w, turned by r, with blocks swapped (name -> name)."""
+        key = (id(w), r, tuple(sorted(swap.items())) if swap else None)
+        out = self._ids.get(key)
+        if out is None:
+            ids = []
+            for s in self.palette:
+                n = base_name(s)
+                if swap and n in swap:
+                    p = props_of(s)
+                    t = swap[n]
+                    if not t.endswith(("_wood", "_log")):
+                        p.pop("axis", None)
+                    if t.endswith("_leaves"):
+                        p = {"persistent": "true", "distance": "1", "waterlogged": "false"}
+                    elif n.endswith("_leaves") or n in LEAFY:
+                        p = {}
+                    s = canon(t, p)
+                elif n.endswith("_leaves"):
+                    s = canon(n, {"persistent": "true", "distance": "1", "waterlogged": "false"})
+                ids.append(w.id(turn_state(s, r)))
+            out = self._ids[key] = np.array(ids, dtype=np.uint16)
+        return out
+
+
+class Library:
+    _cache = None
+
+    def __new__(cls):
+        if Library._cache is None:
+            Library._cache = object.__new__(cls)
+            Library._cache._load()
+        return Library._cache
+
+    def _load(self):
+        import assets
+        self.trees, self.rocks = {}, {}
+        for p in sorted(glob.glob(os.path.join(TREES_DIR, "t*.schematic"))):
+            b = assets.load(p)
+            b.trim()
+            t = Shape(os.path.basename(p)[:4], b.ids, b.palette)
+            if not t.odd:
+                self.trees[t.name] = t
+        for p in sorted(glob.glob(os.path.join(ROCKS_DIR, "Grassy", "*.schem")) +
+                        glob.glob(os.path.join(ROCKS_DIR, "Plain", "*.schem"))):
+            b = assets.load(p)
+            b.trim()
+            name = os.path.basename(p)[:-6]
+            r = Shape(name, b.ids, b.palette)
+            r.grassy = "grassy" in name
+            r.klass = name.split("_grassy")[0].split("_plain")[0]           # e.g. large_rock
+            self.rocks[name] = r
+        self.kinds = self._sort_trees()
+        self.rock_sizes = {}
+        for r in self.rocks.values():
+            self.rock_sizes.setdefault((r.klass, r.grassy), []).append(r)
+
+    def _sort_trees(self):
+        kinds = {}
+        for t in self.trees.values():
+            if t.leaf is None:
+                k = "dead"
+            elif t.leaf in LEAFY:
+                k = "blossom"
+            else:
+                k = t.leaf.replace("_leaves", "")
+            kinds.setdefault(k, []).append(t)
+        for v in kinds.values():
+            v.sort(key=lambda t: (t.height, t.name))
+        return kinds
+
+    def pick(self, kind, rng, lo=0, hi=999):
+        pool = [t for t in self.kinds.get(kind, ()) if lo <= t.height <= hi]
+        return rng.pick(pool) if pool else None
+
+    def rock(self, klass, rng, grassy=True):
+        pool = self.rock_sizes.get((klass, grassy)) or self.rock_sizes.get((klass, not grassy))
+        return rng.pick(pool) if pool else None
+
+
+def soft_ids(w):
+    return w.ids(list(SOFT))
+
+
+def stamp(w, shape, x, y, z, r=0, swap=None, into=None, roots=True, sink_only=False):
+    """Put a shape with its anchor at (x, y, z). Writes only into air and soft plants (and, for wood, leaves);
+    `into`: more ids that may be replaced (water for rocks in a stream). Returns the number of blocks set."""
+    xs, ys, zs, pid = shape.rots[r % 4]
+    wx, wy, wz = xs + (x - w.x0), ys + (y - w.y0), zs + (z - w.z0)
+    ok = (wx >= 0) & (wx < w.sx) & (wz >= 0) & (wz < w.sz) & (wy >= 0) & (wy < w.sy)
+    if not ok.any():
+        return 0
+    wx, wy, wz, pid = wx[ok], wy[ok], wz[ok], pid[ok]
+    ids = shape.world_ids(w, r, swap)[pid]
+    here = w.blocks[wy, wz, wx]
+    free = np.isin(here, w._soft if into is None else np.concatenate([w._soft, into]))
+    wood = shape.is_wood[pid]
+    if wood.any():
+        free |= wood & np.isin(here, w._leaf_ids())
+    w.blocks[wy[free], wz[free], wx[free]] = ids[free]
+    if roots and shape.feet:
+        k = r % 4
+        for fx, fz in shape.feet:
+            for _ in range(k):
+                fx, fz = -fz, fx
+            cx, cz = x + fx, z + fz
+            foot = shape.world_ids(w, r, swap)[int(shape_foot_id(shape))]
+            for yy in range(y - 1, y - 9, -1):
+                if not w.inside(cx, yy, cz):
+                    break
+                if int(w.blocks[yy - w.y0, cz - w.z0, cx - w.x0]) not in w._soft_set:
+                    break
+                w.blocks[yy - w.y0, cz - w.z0, cx - w.x0] = foot
+    return int(free.sum())
+
+
+def shape_foot_id(shape):
+    """Palette index of the trunk's wood (upright)."""
+    v = getattr(shape, "_foot", None)
+    if v is None:
+        best, v = -1, 0
+        for i, n in enumerate(shape.names):
+            if shape.is_wood[i] and ("axis=y" in shape.palette[i] or "axis" not in shape.palette[i]):
+                c = 1 + (n == shape.wood)
+                if c > best:
+                    best, v = c, i
+        shape._foot = v
+    return v
+
+
+def prepare(w):
+    """What stamping needs to know about the world's palette (call once, and again after new blocks appeared)."""
+    w._soft = soft_ids(w)
+    w._soft_set = set(int(i) for i in w._soft)
+    cache = {}
+
+    def leaf_ids():
+        n = len(w.palette)
+        if cache.get("n") != n:
+            cache["ids"] = np.array([i for i, s in enumerate(w.palette) if base_name(s).endswith("_leaves")],
+                                    dtype=np.uint16)
+            cache["n"] = n
+        return cache["ids"]
+    w._leaf_ids = leaf_ids
+
+
+# ------------------------------------------------------------------------------------------------- zones
+def zones(g):
+    """Where what grows: fields in [0, 1] per kind of wood, and the mask where nothing may be planted."""
+    from scipy import ndimage
+    H = g.Hf
+    land = g.main | (g.islet > 0)
+    blocked = ~land | (g.water > -900) | np.isin(g.use, (ROAD, STREET, PATH, RUINROAD, SITE, YARD, FIELD, WALLLINE,
+                                                         BRIDGE)) | g.beach | g.snow
+    town = (g.capital_sd > -22) | (g.harbour_sd > -8)
+    blocked |= town
+    g.plant_blocked = blocked
+    g.built_dist = ndimage.distance_transform_edt(~(np.isin(g.use, (SITE, YARD, WALLLINE)) | town))
+    g.road_dist = ndimage.distance_transform_edt(~np.isin(g.use, (ROAD, STREET, PATH, RUINROAD, BRIDGE)))
+    n1 = fbm01(XI, ZI, 90, 3, S + 1)
+    n2 = fbm01(XI, ZI, 34, 3, S + 2)
+    z = {}
+    # Whisperwood: the dark spruce wood of the north-west
+    ww = smooth(-XI, 120, 170) * smooth(-ZI, 235, 280) * (1 - smooth(H, 120, 150))
+    z["whisper"] = np.clip(ww * (0.75 + 0.5 * n2), 0, 1)
+    # Eastwood: the timber forest, oak with birch and dark oak
+    ew = smooth(XI, 150, 190) * smooth(-ZI, 70, 110) * smooth(ZI, -330, -290)
+    z["east"] = np.clip(ew * (0.7 + 0.5 * n2), 0, 1)
+    # the mountain's skirt: spruce up to the tree line, thinning
+    mt = smooth(g.mountain, 78, 92) * (1 - smooth(H, 122, 150)) * (1 - z["whisper"])
+    z["skirt"] = np.clip(mt * (0.45 + 0.7 * n2), 0, 1)
+    # the Borderlands: dead wood
+    z["dead"] = np.where(g.border, smooth(g.border_sd, 4, 20) * (0.25 + 0.6 * n2), 0.0)
+    # Bloomfield: blossom trees over flower meadows
+    bl = smooth(XI, 120, 160) * smooth(-ZI, 300, 330) * (1 - z["east"])
+    z["bloom"] = np.clip(bl * (0.35 + 0.5 * n2), 0, 1)
+    # the warm hollow south-west of the mountain: jungle
+    jx, jz = -338, 78
+    z["jungle"] = np.clip((1 - smooth(np.hypot(XI - jx, ZI - jz), 26, 48)) * 1.0, 0, 1)
+    # riverside willows
+    z["river"] = np.where((g.river_d > 2.5) & (g.river_d < 9), 0.5, 0.0) * (1 - z["whisper"]) * (H < 96)
+    # copses and lone trees in the open lowland
+    rest = 1 - np.clip(z["whisper"] + z["east"] + z["skirt"] + z["bloom"] + z["jungle"], 0, 1)
+    rest = np.where(g.border, 0.0, rest)
+    z["copse"] = rest * smooth(n1 * 0.6 + n2 * 0.4, 0.57, 0.66)
+    z["lone"] = rest * 0.05
+    g.zones = z
+    return z
+
+
+# ------------------------------------------------------------------------------------------------- trees
+# zone -> (grid step, [(kind, weight, min height, max height, swap) ...])
+RECIPES = {
+    "whisper": (5, [("spruce", 7, 14, 40, None), ("spruce", 1.2, 41, 70, None), ("spruce", 2, 6, 13, None),
+                    ("dark_oak", 1.0, 8, 30, None)]),
+    "east": (5, [("oak", 6, 10, 26, None), ("oak", 1.2, 27, 40, None), ("birch", 2.2, 8, 30, None),
+                 ("dark_oak", 1.2, 8, 30, None), ("oak", 1.5, 6, 9, None)]),
+    "skirt": (7, [("spruce", 6, 8, 26, None), ("spruce", 1, 27, 42, None), ("birch", 0.8, 8, 20, None)]),
+    "dead": (15, [("dead", 1, 4, 30, None)]),
+    "bloom": (11, [("blossom", 5, 5, 30, {"pink_wool": "cherry_leaves", "magenta_wool": "cherry_leaves",
+                                          "white_wool": "cherry_leaves", "pink_terracotta": "cherry_leaves",
+                                          "magenta_terracotta": "cherry_leaves", "pink_stained_glass": "cherry_leaves"}),
+                   ("birch", 1.5, 8, 22, None)]),
+    "jungle": (6, [("jungle", 5, 6, 40, None)]),
+    "river": (12, [("oak", 2, 8, 20, None), ("birch", 1, 8, 20, None)]),
+    "copse": (7, [("oak", 6, 9, 24, None), ("birch", 2, 8, 24, None), ("oak", 1, 25, 34, None)]),
+    "lone": (9, [("oak", 5, 10, 26, None), ("birch", 1, 8, 22, None)]),
+}
+
+
+def trees(w, g, lib, log=print):
+    prepare(w)
+    z = g.zones if hasattr(g, "zones") else zones(g)
+    x1, z1, x2, z2 = g.window
+    placed = []                                   # (x, z, radius)
+    grid = {}
+    count = {}
+
+    def near(x, zz, r):
+        cx, cz = x // 16, zz // 16
+        for ax in (cx - 1, cx, cx + 1):
+            for az in (cz - 1, cz, cz + 1):
+                for (px, pz, pr) in grid.get((ax, az), ()):
+                    if (px - x) ** 2 + (pz - zz) ** 2 < ((r + pr) * 0.56) ** 2:
+                        return True
+        return False
+
+    for zone, (step, recipe) in RECIPES.items():
+        dens = z[zone]
+        rng = noise.Rng(S + 17 * (1 + list(RECIPES).index(zone)))
+        n = 0
+        for gz in range(z1 - (z1 % step), z2 + 1, step):
+            for gx in range(x1 - (x1 % step), x2 + 1, step):
+                x = gx + rng.int(0, step - 1)
+                zz = gz + rng.int(0, step - 1)
+                if not (x1 + 2 <= x <= x2 - 2 and z1 + 2 <= zz <= z2 - 2):
+                    continue
+                i, j = zz - Z0, x - X0
+                if rng.next() > dens[i, j] or g.plant_blocked[i, j]:
+                    continue
+                kind, _, lo, hi, swap = rng.weighted([(rc, rc[1]) for rc in recipe])
+                t = lib.pick(kind, rng, lo, hi)
+                if t is None:
+                    continue
+                r = min(t.radius, 9.0)
+                if g.built_dist[i, j] < t.radius + 2.5 or g.road_dist[i, j] < min(2.0 + t.radius * 0.25, 4.5):
+                    continue
+                if g.slope[i, j] > 1.6 or near(x, zz, r):
+                    continue
+                y = int(g.H[i, j]) + 1
+                stamp(w, t, x, y, zz, rng.int(0, 3), swap)
+                grid.setdefault((x // 16, zz // 16), []).append((x, zz, r))
+                placed.append((x, y, zz, t.name, zone))
+                n += 1
+        count[zone] = n
+    g.trees = placed
+    log("trees: %s" % ", ".join("%s %d" % kv for kv in count.items()))
+    return placed
+
+
+# ------------------------------------------------------------------------------------------------- rocks
+def rocks(w, g, lib, log=print):
+    """Outcrops and boulders. A rock is sunk into the ground so it grows out of it."""
+    prepare(w)
+    if not hasattr(g, "zones"):
+        zones(g)
+    x1, z1, x2, z2 = g.window
+    H = g.H
+    n_mid = fbm01(XI, ZI, 30, 3, S + 40)
+    alpine = smooth(g.Hf, 86, 120) * (1 - smooth(g.Hf, 176, 196))
+    steep = smooth(g.slope, 0.7, 1.4)
+    town = (g.capital_sd > -14) | (g.harbour_sd > -6)
+    base_block = ~g.land | (g.water > -900) | np.isin(g.use, (ROAD, STREET, RUINROAD, SITE, YARD, FIELD, WALLLINE,
+                                                              BRIDGE, PATH)) | town
+    # density per class of place
+    dens = {
+        "crag": np.clip(alpine * (0.25 + 0.6 * steep) * (0.5 + n_mid), 0, 1),           # the mountain's outcrops
+        "slope": np.clip(steep * (1 - alpine) * 0.5, 0, 1) * ~g.border,                 # steep ground anywhere
+        "erratic": np.where(g.main & ~g.border, smooth(n_mid, 0.6, 0.75) * 0.10, 0.0),   # a few in the meadows
+        "waste": np.where(g.border, 0.16 + 0.3 * smooth(n_mid, 0.5, 0.7), 0.0),          # the Borderlands
+        "rim": np.where(g.main & (g.ed > 3) & (g.ed < 11), 0.22, 0.0),                   # along the edge
+        "islet": np.where(g.islet > 0, 0.5, 0.0),
+    }
+    sizes = {
+        "crag": (9, [("large_rock", 3), ("extra_large_rock", 1.4), ("medium_rock", 3), ("large_boulder", 2),
+                     ("extra_large_boulder", 0.6), ("small_rock", 2)], "grey"),
+        "slope": (9, [("medium_rock", 3), ("small_rock", 3), ("medium_boulder", 2), ("large_rock", 1),
+                      ("small_boulder", 2)], "grey"),
+        "erratic": (10, [("tiny_boulder", 3), ("extra_small_boulder", 3), ("small_boulder", 2), ("tiny_rock", 2),
+                         ("medium_boulder", 0.6)], "grey"),
+        "waste": (11, [("medium_rock", 3), ("small_rock", 3), ("large_rock", 1.5), ("extra_small_rock", 2),
+                       ("small_boulder", 2), ("tiny_rock", 2)], "dark"),
+        "rim": (12, [("medium_rock", 2), ("small_rock", 3), ("large_rock", 1), ("small_boulder", 2),
+                     ("extra_small_rock", 2)], "grey"),
+        "islet": (7, [("small_rock", 2), ("medium_rock", 1), ("extra_small_boulder", 2)], "grey"),
+    }
+    placed = []
+    grid = {}
+
+    def near(x, zz, r):
+        cx, cz = x // 24, zz // 24
+        for ax in (cx - 1, cx, cx + 1):
+            for az in (cz - 1, cz, cz + 1):
+                for (px, pz, pr) in grid.get((ax, az), ()):
+                    if (px - x) ** 2 + (pz - zz) ** 2 < ((r + pr) * 0.8) ** 2:
+                        return True
+        return False
+
+    count = {}
+    for zone, (step, recipe, tone) in sizes.items():
+        rng = noise.Rng(S + 31 * (3 + list(sizes).index(zone)))
+        d = dens[zone]
+        n = 0
+        for gz in range(z1 - (z1 % step), z2 + 1, step):
+            for gx in range(x1 - (x1 % step), x2 + 1, step):
+                x = gx + rng.int(0, step - 1)
+                zz = gz + rng.int(0, step - 1)
+                if not (x1 + 2 <= x <= x2 - 2 and z1 + 2 <= zz <= z2 - 2):
+                    continue
+                i, j = zz - Z0, x - X0
+                if rng.next() > d[i, j] or base_block[i, j]:
+                    continue
+                klass = rng.weighted(recipe)
+                grassy = zone in ("slope", "erratic", "rim", "islet") or (zone == "crag" and g.Hf[i, j] < 132)
+                rk = lib.rock(klass, rng, grassy)
+                if rk is None:
+                    continue
+                rad = rk.radius
+                if g.built_dist[i, j] < rad + 3 or g.road_dist[i, j] < rad * 0.6 + 2 or near(x, zz, rad):
+                    continue
+                # the ground under the rock: it sits on the lowest ground of its footprint, and a share deeper
+                k = int(max(1, rad * 0.7))
+                sub = H[max(i - k, 0):i + k + 1, max(j - k, 0):j + k + 1]
+                lo = int(sub.min())
+                if int(H[i, j]) - lo > rk.height * 0.6:
+                    lo = int(H[i, j]) - int(rk.height * 0.6)
+                sink = int(rk.height * rng.range(0.18, 0.38))
+                y = lo + 1 - sink
+                swap = dict(ROCK_TONES[tone])
+                if zone == "waste":
+                    swap.update({"grass_block": "coarse_dirt", "short_grass": "air", "tall_grass": "air",
+                                 "sunflower": "air", "dandelion": "air", "azure_bluet": "air", "oxeye_daisy": "air",
+                                 "poppy": "air", "cornflower": "air"})
+                else:
+                    swap.update({"sunflower": "air"})
+                stamp(w, rk, x, y, zz, rng.int(0, 3), swap, roots=False)
+                grid.setdefault((x // 24, zz // 24), []).append((x, zz, rad))
+                placed.append((x, y, zz, rk.name, zone))
+                n += 1
+        count[zone] = n
+    g.rocks = placed
+    # a rock is no place for a tree: block the cells
+    for (x, y, zz, name, zone) in placed:
+        rk = lib.rocks[name]
+        r = int(rk.radius * 0.8)
+        g.plant_blocked[max(zz - r - Z0, 0):zz + r + 1 - Z0, max(x - r - X0, 0):x + r + 1 - X0] = True
+    log("rocks: %s" % ", ".join("%s %d" % kv for kv in count.items()))
+    return placed
+
+
+# ------------------------------------------------------------------------------------------------- ground cover
+def cover(w, g, log=print):
+    """Grass, ferns and flowers on the top grass blocks that are still bare. Drifts, not sprinkles."""
+    prepare(w)
+    sl = g.wsl
+    b = w.blocks
+    sy = w.sy
+    grass = w.id("grass_block")
+    podzol, moss = w.id("podzol"), w.id("moss_block")
+    # the real top of every column (rocks and trees have changed it)
+    solid = b != 0
+    top = sy - 1 - np.argmax(solid[::-1], axis=0)
+    zz, xx = np.indices(top.shape)
+    top_id = b[top, zz, xx]
+    xi, zi = XI[sl], ZI[sl]
+    can = (top_id == grass) & (top < sy - 2) & ~g.snow[sl]
+    n_a = fbm01(xi, zi, 9, 3, S + 60)
+    n_b = fbm01(xi, zi, 22, 3, S + 61)
+    n_c = fbm01(xi, zi, 5, 2, S + 62)
+    r = noise.hash01(xi, 5, zi, S + 63)
+    z = g.zones
+    forest = np.clip(z["whisper"] + z["east"] + z["skirt"] + z["jungle"], 0, 1)[sl]
+    bloom = z["bloom"][sl] > 0.05
+    border = g.border[sl]
+    place = np.zeros(top.shape, dtype=np.uint16)
+    tall = np.zeros(top.shape, dtype=np.uint16)          # the upper half of a two-block plant
+
+    def put(mask, state):
+        place[mask & can & (place == 0)] = w.id(state)
+
+    def put2(mask, name):
+        m = mask & can & (place == 0)
+        place[m] = w.id("%s[half=lower]" % name)
+        tall[m] = w.id("%s[half=upper]" % name)
+
+    # flowers in drifts: each kind has its own patches
+    kinds = [("poppy", 71, 0.80), ("dandelion", 72, 0.80), ("oxeye_daisy", 73, 0.80), ("cornflower", 74, 0.81),
+             ("azure_bluet", 75, 0.81), ("allium", 76, 0.83)]
+    for name, seed, lim in kinds:
+        patch = fbm01(xi, zi, 16, 2, S + seed)
+        put((patch > (lim - 0.10 * bloom)) & (r < 0.34 + 0.25 * bloom) & ~border & (forest < 0.3), name)
+    for name, seed in (("pink_tulip", 81), ("white_tulip", 82), ("red_tulip", 83), ("orange_tulip", 84),
+                       ("lily_of_the_valley", 85)):
+        patch = fbm01(xi, zi, 13, 2, S + seed)
+        put(bloom & (patch > 0.70) & (r < 0.5), name)
+    put2(bloom & (fbm01(xi, zi, 14, 2, S + 86) > 0.74) & (r < 0.2), "peony")
+    put2(bloom & (fbm01(xi, zi, 14, 2, S + 87) > 0.74) & (r < 0.2), "lilac")
+    # ferns in the woods, grass in the open: thick in places, bare in others
+    put2((forest > 0.3) & (n_a > 0.62) & (r < 0.25), "large_fern")
+    put((forest > 0.3) & (n_a > 0.5) & (r < 0.34), "fern")
+    put2(~border & (n_a > 0.66) & (n_c > 0.5) & (r < 0.22), "tall_grass")
+    put(~border & (n_a > 0.46) & (r < 0.30 + 0.2 * (n_b > 0.55)), "short_grass")
+    put(~border & (r < 0.035), "short_grass")
+    put(border & (r < 0.05), "dead_bush")
+    put(border & (n_a > 0.6) & (r > 0.9), "short_grass")
+    ii, jj = np.nonzero(place)
+    b[top[ii, jj] + 1, ii, jj] = place[ii, jj]
+    ii, jj = np.nonzero(tall)
+    b[top[ii, jj] + 2, ii, jj] = tall[ii, jj]
+    log("ground cover: %d plants" % int((place != 0).sum()))
+
+
+def floor(w, g):
+    """The woods' floor before anything is planted: podzol, rooted and coarse dirt, moss. (Changes the top block.)"""
+    sl = g.wsl
+    z = g.zones if hasattr(g, "zones") else zones(g)
+    b = w.blocks
+    H = g.H[sl]
+    zz, xx = np.indices(H.shape)
+    xi, zi = XI[sl], ZI[sl]
+    grass = w.id("grass_block")
+    is_grass = b[H - Y0, zz, xx] == grass
+    n_a = fbm01(xi, zi, 7, 3, S + 90)
+    r = noise.hash01(xi, 9, zi, S + 91)
+    dark = np.clip(z["whisper"], 0, 1)[sl]
+    wood = np.clip(z["east"] + z["skirt"] + z["jungle"], 0, 1)[sl]
+
+    def put(mask, name):
+        m = mask & is_grass
+        b[H[m] - Y0, zz[m], xx[m]] = w.id(name)
+
+    put((dark > 0.3) & (n_a > 0.42) & (r < 0.75), "podzol")
+    put((dark > 0.3) & (n_a < 0.3) & (r < 0.5), "coarse_dirt")
+    put((dark > 0.3) & (n_a > 0.68) & (r < 0.5), "moss_block")
+    put((wood > 0.3) & (n_a > 0.58) & (r < 0.5), "podzol")
+    put((wood > 0.3) & (n_a < 0.26) & (r < 0.45), "coarse_dirt")
+    put((wood > 0.3) & (n_a > 0.5) & (n_a < 0.56), "rooted_dirt")
+    put((z["jungle"][sl] > 0.3) & (n_a > 0.45) & (r < 0.6), "moss_block")

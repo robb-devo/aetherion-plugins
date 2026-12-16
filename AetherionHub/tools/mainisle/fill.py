@@ -80,6 +80,9 @@ def cover(w, g):
     drop = H - ndimage.minimum_filter(H, size=3)
     r1 = noise.hash01(XI, 1, ZI, S + 1)
     r2 = noise.hash01(XI, 2, ZI, S + 2)
+    # patches, not salt and pepper: a small noise with a little dither decides what a cell of a mix is
+    p1 = np.clip((noise.value(XI, ZI, 3.4, S + 6) - 0.16) / 0.68 * 0.82 + r1 * 0.18, 0, 0.999)
+    p2 = np.clip((noise.value(XI, ZI, 2.8, S + 7) - 0.16) / 0.68 * 0.82 + r2 * 0.18, 0, 0.999)
     n_big = fbm01(XI, ZI, 40, 3, S + 3)
     n_mid = fbm01(XI, ZI, 11, 3, S + 4)
     n_fine = fbm01(XI, ZI, 4, 2, S + 5)
@@ -111,26 +114,27 @@ def cover(w, g):
     # the Borderlands: dead ground
     b = g.border & ~rocky
     waste = pick(w, [("coarse_dirt", 5), ("rooted_dirt", 2.5), ("podzol", 1.2), ("gravel", 1.4), ("tuff", 1.0),
-                     ("grass_block", 2.2), ("packed_mud", 0.8)], np.clip(n_mid * 0.7 + r1 * 0.3, 0, 0.999))
+                     ("grass_block", 2.2), ("packed_mud", 0.8)], np.clip(n_mid * 0.55 + p1 * 0.45, 0, 0.999))
     edge_in = smooth(g.border_sd, 0, 10)
     top = np.where(b & (r2 < edge_in), waste, top)
 
     # the bay's beach
     shore = -g.bay_sd
     beach = g.main & ~g.bay & (shore < 7.5 + (n_mid - 0.5) * 5) & (Hf < SEA + 2.4) & (g.harbour_sd < -3)
-    top[beach] = pick(w, [("sand", 7), ("gravel", 1.6), ("coarse_dirt", 0.6)], r1)[beach]
+    top[beach] = pick(w, [("sand", 7), ("gravel", 1.6), ("coarse_dirt", 0.6)], p1)[beach]
     sub[beach] = w.id("sand")
     depth[beach] = 2
     g.beach = beach
 
     # banks of rivers and lakes
     bank = g.land & (g.water < -900) & (g.river_d < 2.2 + n_fine * 1.6) & ~rocky
-    top[bank & (r1 < 0.6)] = pick(w, [("gravel", 3), ("coarse_dirt", 3), ("sand", 2), ("mud", 1.5)], r2)[bank & (r1 < 0.6)]
+    bk = bank & (n_fine > 0.42)
+    top[bk] = pick(w, [("gravel", 3), ("coarse_dirt", 3), ("sand", 2), ("mud", 1.2)], p2)[bk]
     g.use[bank & (g.use == FREE)] = BANK
 
     # under water
     wet = g.water > -900
-    bed = pick(w, [("gravel", 4), ("sand", 3), ("clay", 1.6), ("coarse_dirt", 1.2)], r1)
+    bed = pick(w, [("gravel", 4), ("sand", 3), ("clay", 1.6), ("coarse_dirt", 1.2)], p1)
     seabed = pick(w, [("sand", 5), ("gravel", 2.2), ("clay", 1.0), ("andesite", 0.9)], np.clip(n_fine * 0.6 + r1 * 0.4, 0, 0.999))
     top = np.where(wet, np.where(g.bay, seabed, bed), top)
     sub = np.where(wet, np.where(g.bay, w.id("sand"), w.id("gravel")), sub)
@@ -152,7 +156,7 @@ def cover(w, g):
                 mid = mid & (r2 < 0.25)
             if kind == RUINROAD:
                 mid = mid & (n_mid > 0.38)
-            hard_ids, soft_ids = pick(w, hard, rr), pick(w, soft, r2)
+            hard_ids, soft_ids = pick(w, hard, np.clip(p1 * 0.7 + rr * 0.3, 0, 0.999)), pick(w, soft, p2)
             use_hard = mid | g.half                                           # a slab needs a block it is made of
             top = np.where(m, np.where(use_hard, hard_ids, soft_ids), top)
             ragged = m & ~use_hard & (g.road_e > 0.86) & (r1 < 0.35) & (kind != ROAD)

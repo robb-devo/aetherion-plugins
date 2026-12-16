@@ -1,6 +1,6 @@
 """The main island of mmo-r: builds the whole world box (or a window of it) and dumps it for the preview.
 
-  python isle.py <out dir> [--window x1 z1 x2 z2] [--only a,b] [--ground]
+  python isle.py <out dir> [--window x1 z1 x2 z2] [--only a,b] [--ground] [--bare]
 
 out/dump holds the raw blocks for views.py; --export (see export.py) writes region files instead.
 """
@@ -14,7 +14,7 @@ import fill
 import plan as P
 
 
-def build(window=None, only=None, ground_only=False, log=print):
+def build(window=None, only=None, ground_only=False, bare=False, log=print):
     t = time.time()
     g = land.shape()
     land.lay_roads(g)
@@ -28,6 +28,15 @@ def build(window=None, only=None, ground_only=False, log=print):
     if not ground_only:
         districts.build(w, g, only)
         log("districts %.1fs" % (time.time() - t))
+    if not bare:
+        import flora
+        lib = flora.Library()
+        flora.zones(g)
+        flora.floor(w, g)
+        flora.rocks(w, g, lib, log)
+        flora.trees(w, g, lib, log)
+        flora.cover(w, g, log)
+        log("landscape %.1fs" % (time.time() - t))
     return w, g
 
 
@@ -39,7 +48,7 @@ if __name__ == "__main__":
         i = args.index("--window")
         window = tuple(int(v) for v in args[i + 1:i + 5])
     only = args[args.index("--only") + 1].split(",") if "--only" in args else None
-    w, g = build(window, only, "--ground" in args)
+    w, g = build(window, only, "--ground" in args, "--bare" in args)
     w.finalize()
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
