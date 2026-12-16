@@ -485,6 +485,11 @@
   "foot": 0,
   "lights": []
  },
+ "dgn3_coffer_gold": {
+  "cmd": 9358,
+  "foot": 0,
+  "lights": []
+ },
  "dgn3_coins": {
   "cmd": 9344,
   "foot": 0,
@@ -557,6 +562,11 @@
   "foot": 0,
   "lights": []
  },
+ "dgn3_gold_heap": {
+  "cmd": 9357,
+  "foot": 0,
+  "lights": []
+ },
  "dgn3_harp": {
   "cmd": 9349,
   "foot": 0,
@@ -600,6 +610,11 @@
  },
  "dgn3_press": {
   "cmd": 9328,
+  "foot": 0,
+  "lights": []
+ },
+ "dgn3_regalia": {
+  "cmd": 9356,
   "foot": 0,
   "lights": []
  },

@@ -14919,6 +14919,18 @@
     [
       9355,
       "aetherion:item/world/dgn3_throne_ash"
+    ],
+    [
+      9356,
+      "aetherion:item/world/dgn3_regalia"
+    ],
+    [
+      9357,
+      "aetherion:item/world/dgn3_gold_heap"
+    ],
+    [
+      9358,
+      "aetherion:item/world/dgn3_coffer_gold"
     ]
   ],
   "white_stained_glass_pane": [

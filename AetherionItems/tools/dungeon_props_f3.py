@@ -41,6 +41,8 @@ _NAMES = (
     'dgn3_ash_rank',
     # the herald and the throne
     'dgn3_rostrum', 'dgn3_throne', 'dgn3_throne_ash',
+    # the crown vault: what did not burn
+    'dgn3_regalia', 'dgn3_gold_heap', 'dgn3_coffer_gold',
 )
 FOOT = {'dgn3_gate': -16, 'dgn3_door': -16, 'dgn3_statue_king': -16, 'dgn3_statue_king_b': -16,
         'dgn3_statue_broken': -16, 'dgn3_throne': -16, 'dgn3_throne_ash': -16}
@@ -1265,3 +1267,52 @@ def dgn3_throne_ash(G):
             B(10.0, -13.0, 21.0, 11.2, -12.4, 29.0, '#g', r=R(-22.5, 'y', 10.6, -13.0, 21.0)),
             B(14.0, -10.0, 6.0, 15.2, -9.4, 14.0, '#g', r=R(22.5, 'y', 14.6, -10.0, 6.0))]
     return M(G, els, BLACK)
+
+
+# ---------------------------------------------------------------------------------------------- the crown vault
+def dgn3_regalia(G):
+    """The rest of the regalia, as it was laid out on the last feast day and never fetched: a gilt stand with a
+    cushion of court velvet, the sceptre laid across it, the orb beside; between them the place of the crown,
+    empty. Bright gold: the vault's door held."""
+    els = oct(B(3.0, 0.0, 3.0, 13.0, 1.4, 13.0, '#k'))
+    els += oct(B(6.2, 1.4, 6.2, 9.8, 8.0, 9.8, '#o')) + oct(B(5.0, 5.0, 5.0, 11.0, 6.0, 11.0, '#o'))
+    els += [B(1.4, 8.0, 3.0, 14.6, 9.0, 13.0, '#o'), B(1.8, 9.0, 3.4, 14.2, 11.2, 12.6, '#v')]
+    for (x, z) in ((1.8, 3.4), (14.2, 3.4), (1.8, 12.6), (14.2, 12.6)):
+        els.append(B(x - 0.6, 7.6, z - 0.6, x + 0.6, 11.0, z + 0.6, '#o'))
+    rod = R(22.5, 'y', 8.0, 11.7, 8.0)
+    els += [B(-1.0, 11.2, 9.6, 15.0, 12.2, 10.6, '#o', r=rod), B(-2.4, 10.8, 9.2, -0.6, 12.6, 11.0, '#o', r=rod)]
+    els += oct(B(14.6, 10.9, 8.7, 17.6, 13.9, 11.5, '#o'), 'x')
+    els += oct(B(3.0, 11.2, 3.8, 7.0, 15.2, 7.8, '#o'))
+    els += [B(4.7, 15.2, 5.5, 5.3, 17.8, 6.1, '#o'), B(3.9, 16.4, 5.5, 6.1, 17.0, 6.1, '#o')]
+    els += ring(10.4, 5.6, 11.2, 11.4, 2.4, 0.6, '#c')
+    return M(G, els, G.NS + 'dgn3_gold')
+
+
+def dgn3_gold_heap(G):
+    """The treasury as it was left: the court's gold heaped against the wall, coin and plate, a cup and a dish on
+    the heap, bright as the day it was counted."""
+    rng = random.Random(9357)
+    els = [B(0.5, 0.0, 1.0, 15.5, 0.6, 15.0, '#o')]
+    els += G._lumps(rng, 0.0, 16.0, 0.0, 16.0, 0.4, 7.0, 18, ('#o', '#o', '#o', '#g'), size=(2.2, 4.2))
+    for (x, z, a) in ((3.0, 12.0, 22.5), (12.5, 3.5, -22.5)):
+        els += [B(x - 2.6, 0.4, z - 0.3, x + 2.6, 5.6, z + 0.3, '#o', r=R(a, 'y', x, 3.0, z))]
+    els += [e for e in _goblet(9.0, 8.0) for e in [dict(e, **{'from': [e['from'][0], e['from'][1] - 5.0, e['from'][2]],
+                                                              'to': [e['to'][0], e['to'][1] - 5.0, e['to'][2]]})]]
+    return M(G, els, G.NS + 'dgn3_gold')
+
+
+def dgn3_coffer_gold(G):
+    """A strongbox of the vault, black with gilt straps, its lid thrown back and the gold to its rim."""
+    rng = random.Random(9358)
+    els = [B(2.0, 0.0, 4.0, 14.0, 7.0, 12.0, '#k'), B(1.7, 0.0, 3.7, 14.3, 1.0, 12.3, '#o'),
+           B(1.7, 6.0, 3.7, 14.3, 7.0, 12.3, '#o')]
+    for x in (4.0, 12.0):
+        els.append(B(x - 0.6, 0.0, 3.6, x + 0.6, 7.2, 12.4, '#o'))
+    els += [B(7.0, 3.4, 3.5, 9.0, 5.6, 4.0, '#o')]
+    els += [B(2.6, 6.0, 4.6, 13.4, 7.8, 11.4, '#o')]
+    els += G._lumps(rng, 2.6, 13.4, 4.6, 11.4, 7.4, 9.6, 8, ('#o', '#o', '#g'), size=(1.6, 2.6))
+    hinge = R(-45, 'x', 8.0, 7.0, 12.0)
+    els += [B(2.0, 7.0, 12.0, 14.0, 8.6, 20.0, '#k', r=hinge), B(1.7, 6.8, 11.8, 14.3, 7.4, 20.2, '#o', r=hinge)]
+    for x in (4.0, 12.0):
+        els.append(B(x - 0.6, 6.8, 11.8, x + 0.6, 8.8, 20.2, '#o', r=hinge))
+    return M(G, els, G.NS + 'dgn3_gold')

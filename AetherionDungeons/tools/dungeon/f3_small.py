@@ -411,3 +411,116 @@ def f3_throne():
                ((c + 0.5, 6.6, dz1 + 1.5), (c + 0.5, 2.0, S - 6.0)), ((8.5, 22.0, S - 9.5), (c, 2.0, c - 4.0)),
                ((5.5, 2.7, c + 0.5), (S - 6.0, 4.0, c + 0.5)), ((c + 0.5, 4.0, c + 12.0), (c + 0.5, 18.0, 2.0))]
     return r.finish()
+
+
+# ---------------------------------------------------------------------------------------------------- EXIT
+VAULT = dict(F3, gilt="gold_block", boss="gold_block", cap="raw_gold_block",
+             floor_a=[("polished_blackstone", 6), ("polished_blackstone_bricks", 1.0)],
+             floor_b=[("smooth_basalt", 5), ("polished_deepslate", 1.0)],
+             wall=[("polished_blackstone_bricks", 8), ("polished_blackstone", 1.0)])
+
+
+@room
+def f3_crown_vault():
+    """The Crown Vault: behind the throne, where the crown lay between feast days. Its door held, and it is the one
+    room of the court the fire never reached: the gilding is still gold, the court's treasure lies in its bays
+    behind the grilles as it was counted, the rest of the regalia on its stand. In the middle the dais and on it
+    the crown's rest, its cushion still pressed with the crown's ring. The crown is not there: he was wearing it.
+    The party's reliquaries stand round the rest; past it the stair goes up into the light, out of the Deep."""
+    r = k3.room("f3_crown_vault", 31, 20, depth=2, cls="EXIT", title="The Crown Vault")
+    S, c = r.S, r.c
+    X, Y, Z = r.X, r.Y, r.Z
+    k3.coffered(r, 6, 5, 24, 23, top=11, pitch=3, ox=6, oz=5)                           # the vault
+    for (x1, x2) in ((2, 5), (25, 28)):                                                 # the treasure bays
+        for z0 in (7, 13, 19):
+            r.carve(r.box(x1, 1, z0, x2, 5, z0 + 2))
+    r.carve(r.box(c - 3, 1, 3, c + 3, 7, 4))                                            # the door's deep reveal
+    for z in range(24, 29):                                                             # the stair up, its tunnel
+        r.carve(r.box(c - 2, 1 + max(0, z - 24), z, c + 2, 7 + max(0, z - 24), z))
+    r.carve(r.box(c - 2, 5, 29, c + 2, 11, 29))
+    r.door("MINZ", deep=3)
+    floor, wall, ceil = k3.shell(r, theme=VAULT, chequer=2)
+    k3.frame(r, theme=VAULT)
+    vault = (X >= 5) & (X <= 25) & (Z >= 4) & (Z <= 24)
+    k3.band(r, wall & vault & (Y >= 1), 6, VAULT["band"])
+    kit.paint(r, wall & vault & (Y == 10), VAULT["gilt"])
+    k3.pilasters(r, wall & vault & (Y >= 1) & (Y <= 9), xs=(9, 15, 21), zs=(6, 12, 18, 24))
+    # --- the floor: a gold ring round the dais, rays to the walls; the dais, its stones, the rest
+    d = np.hypot(X - c, Z - c)
+    top = floor & (Y == 0)
+    ang = (np.degrees(np.arctan2(Z - c, X - c)) + 360.0) % 360.0
+    kit.paint(r, top & (np.abs(d - 7.5) < 0.5), F3["gilt"])
+    kit.paint(r, top & (np.abs(d - 7.5) < 0.5) & (((ang + 4.0) % 45.0) < 8.0), VAULT["gilt"])
+    kit.paint(r, top & vault & (d > 8.0) & ((ang % 45.0) < 3.0), "polished_blackstone_bricks")
+    dais = (np.hypot(X - c, Z - c) < 5.6) & (Y == 1)
+    r.put(dais, VAULT["trim"])
+    r.put(dais & (np.hypot(X - c, Z - c) >= 4.6), "polished_blackstone_bricks")
+    for (x, z) in ((c, c - 6), (c, c + 6), (c - 6, c), (c + 6, c)):                       # steps up onto it
+        if r.name(x, 1, z) == "air":
+            facing = "south" if z < c else "north" if z > c else "east" if x < c else "west"
+            r.set(x, 1, z, stair(VAULT["stair"], facing))
+    STONES = [(c + int(round(4.0 * math.sin(math.radians(a)))), c - int(round(4.0 * math.cos(math.radians(a)))))
+              for a in (0.0, 72.0, 144.0, 216.0, 288.0)]
+    for (x, z) in STONES:
+        r.set(x, 1, z, VAULT["gilt"])
+    r.set(c, 1, c, VAULT["cap"])
+    r.set(c, 2, c, "chiseled_polished_blackstone")
+    r.stand("dgn3_crown_rest", c, c, y=3, yaw=0.0, scale=2.0)
+    r.block_prop(c, 3, c)
+    # --- the stair up into the light: the end wall pale and lit, a gold arch over the stair's foot
+    for z in range(24, 29):
+        for x in range(c - 2, c + 3):
+            y = max(0, z - 24)
+            if y >= 1:
+                r.set(x, y, z, stair(VAULT["stair"], "south"))
+                for yy in range(1, y):
+                    r.set(x, yy, z, "polished_blackstone_bricks")
+    end = wall & (Z >= 29) & (np.abs(X - c) <= 3) & (Y >= 4)
+    r.sub[end] = core.pick(r.w, [("white_concrete", 3), ("smooth_quartz", 2), ("quartz_bricks", 1)],
+                           r.noise(1.6, 9))[end]
+    for (x, y) in ((c - 1, 6), (c + 1, 8), (c, 10), (c, 7)):
+        r.glow(x, y, 29, 15)
+    for y in range(1, 9):
+        for x in (c - 3, c + 3):
+            if not r.is_air(x, y, 24):
+                r.set(x, y, 24, VAULT["gilt"] if y in (1, 8) else VAULT["trim"])
+    for x in range(c - 3, c + 4):
+        if not r.is_air(x, 9, 24):
+            r.set(x, 9, 24, VAULT["gilt"] if x != c else VAULT["cap"])
+    # --- the grilles, what lies behind them
+    for x in (5, 25):
+        for z0 in (7, 13, 19):
+            kit.bars_air(r, x, 1, z0, x, 5, z0 + 2)
+    for (x, side) in ((3, 270.0), (27, 90.0)):
+        for i, z0 in enumerate((7, 13, 19)):
+            h = core.hash01(x, 3, z0, r.seed)
+            r.stand("dgn3_gold_heap" if (i + (x > c)) % 2 == 0 else "dgn3_coffer_gold", x, z0 + 1, yaw=side,
+                    scale=1.4 if h > 0.4 else 1.25)
+    for (x, z, yaw) in ((7, 22, 135.0), (23, 22, 225.0)):
+        r.stand("dgn3_coffer_gold", x, z, yaw=yaw, scale=1.2)
+    r.stand("dgn3_regalia", 8, 6, yaw=315.0, scale=1.3)
+    r.stand("dgn3_gold_heap", 22, 6, yaw=45.0, scale=1.1)
+    r.stand("dgn3_coins", 9, 9, yaw=20.0, scale=1.2)
+    r.stand("dgn3_coins", 21, 20, yaw=200.0, scale=1.1)
+    r.stand("dgn3_scales", 22, 9, yaw=250.0, scale=1.1)
+    for (x, side, z) in ((5, "west", 10), (5, "west", 16), (25, "east", 10), (25, "east", 16)):
+        r.on_wall("dgn3_banner", x + (1 if side == "west" else -1), 6, z, side, scale=1.6)
+    r.on_wall("dgn3_banner", 9, 6, 5, "north", scale=1.8)
+    r.on_wall("dgn3_banner", 21, 6, 5, "north", scale=1.8)
+    # --- light: the chandelier over the rest, bowls at the dais' corners, sconces; nothing here was burnt
+    k3.chandelier(r, c, c, drop=3, level=15, scale=2.2)
+    for (x, z) in ((9, 9), (21, 9), (9, 21), (21, 21)):
+        k3.bowl(r, x, z, level=14, scale=1.3)
+    for (x, z, side) in ((6, 13, "west"), (24, 13, "east"), (6, 19, "west"), (24, 19, "east"), (12, 5, "north"),
+                         (18, 5, "north")):
+        k3.sconce(r, x, 4, z, side, level=13, scale=1.2)
+    for z0 in (7, 13, 19):
+        r.glow(3, 3, z0 + 1, 9)
+        r.glow(27, 3, z0 + 1, 9)
+    # --- marks
+    for (x, z) in STONES:
+        r.mark("reliquary", x + 0.5, 2, z + 0.5, 180.0)
+    r.mark("exit", c - 2, 5, 27, c + 2, 8, 28)
+    r.views = [((c + 0.5, 2.7, 3.6), (c + 0.5, 3.0, 24.0)), ((c + 0.5, 5.7, 27.5), (c + 0.5, 2.0, 8.0)),
+               ((8.5, 3.7, 20.5), (27.0, 2.0, 8.0)), ((c + 0.5, 3.2, 10.5), (3.0, 2.0, 14.0))]
+    return r.finish()
