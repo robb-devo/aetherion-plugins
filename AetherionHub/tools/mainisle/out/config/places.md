@@ -230,6 +230,12 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | night_light.south_cap | 294.5 84 -176.5 | mark:glowcap_2 | a great cap of the Capwood |
 | long_shot.gate | -70.5 78 -138.5 | gate:farm | no Mountain Gate: Lullvane's west gate, toward the mountain (the bookie stands in Smith Lane) |
 
+## chest
+
+| id | at | | |
+|---|---|---|---|
+| merchant_chest | -6 65 -296 | 2.2 from the merchant | quest open_up; set by hand with the sample-chest placer |
+
 ## round
 
 | id | at | | |
@@ -258,6 +264,12 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | id | at | | |
 |---|---|---|---|
 | borderlands | 240.5 67 140.5 | r 185 | ground inside the wall y 62..80 (99.5% <= 74) |
+
+## area
+
+| id | at | | |
+|---|---|---|---|
+| shabby_mine | 82.5 80 116.5 | r 26 (ball) | 1100 ore blocks, all inside |
 
 ## pen
 
@@ -464,6 +476,32 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
   "SURFACE_MAX_Y": 75,
   "CRYPT_CEILING_Y": 55,
   "note": "surface monsters need a top block above 55 and at most SURFACE_MAX_Y: inside the wall the ground block lies at y 62..80. The Crypt's rooms are all below y 55 (floor 36), so CRYPT_CEILING_Y stays."
+ },
+ "WildlifeLooks": {
+  "SERAPHINE_X": 351.5,
+  "SERAPHINE_Z": 256.5,
+  "falls": {
+   "cinder_camp": "T1",
+   "steel_field": "T1",
+   "altar": "T1",
+   "toll_house": "T2/T3",
+   "waste_far": "T2/T3",
+   "ribcage": "T2/T3",
+   "holdout": "T2/T3",
+   "sinkhole": "T2/T3",
+   "kings_plinth": "T2/T3"
+  },
+  "note": "the far end of the tier line: the Last Gate (today 495.5 322.5, a spot of the old waste that now lies on the King's Causeway; the split would still fall right with it, the name would not). The fallback Vex centre in this class (161.5 58 73.5) is only used until the NPC is found; set it to the new stage. behindVexGate (Vex to altar line) holds: the gate lies behind him."
+ },
+ "BossGrounds.FIXED": {
+  "world": [
+   228.5,
+   67.0,
+   98.5,
+   30.0,
+   30.0
+  ],
+  "note": "Core BossGrounds: the first fixed ground is the powder altar's round (no animals or pets where a boss is fought); it names the old altar 237.5 60 231.5"
  },
  "BorderlandsDisk": {
   "x": 240.5,

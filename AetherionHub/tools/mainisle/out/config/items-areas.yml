@@ -6,6 +6,8 @@
 # short of the low reach. A circle cannot follow a wall: it reaches west to x 56 and takes in Southridge (42 blocks of its circle), The Colosseum (63 blocks of its circle).
 # Monsters are safe (the ground table decides), but everything that asks only the disk is not: see
 # items-constants.json, BorderlandsDisk. No marker ids: the service sets its own label stands.
+# shabby_mine: today's live file has none either (so the mine's guard, the Surveyor's tip and the trolls
+# from the rarer ores are asleep). A ball, not a disk: adit, galleries and ore hall, no Borderlands ground.
 zones:
   9e6e4723-a473-5261-8c4a-eab8a6904019:
     type: colosseum
@@ -21,3 +23,10 @@ zones:
     y: 67.0
     z: 140.5
     radius: 185
+  620db057-2aaa-5a72-bdfc-2a25f43bc7e8:
+    type: shabby_mine
+    world: world
+    x: 82.5
+    y: 80.0
+    z: 116.5
+    radius: 26

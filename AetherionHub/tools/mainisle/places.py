@@ -19,7 +19,7 @@ AetherionHub/tools/mainisle/out/config/ (checked in: drafts for the rewiring rou
   quests-rounds.json               IsleRounds.ROUTES: a short walk for every NPC that had one, on the real floor
   items-places.yml                 AetherionItems places.yml: the names on the place plate (drawn places)
   items-pet-habitats.yml           AetherionItems pet-habitats.yml (strict areas + painted zones), the whole file
-  items-areas.yml                  AetherionItems areas.yml (Colosseum, Borderlands), the whole file
+  items-areas.yml                  AetherionItems areas.yml (Colosseum, Borderlands, Shabby Mine), the whole file
   items-mob-zones.patch.yml        AetherionItems mob-zones.yml: the Borderlands disk
   items-animal-pens.yml            AetherionItems animal-pens.yml, the whole file
   items-crypt-holograms.yml        AetherionItems crypt-holograms.yml: the sign at the Crypt's gate
@@ -618,6 +618,50 @@ ROUND_OFF_NPC = 5.0               # a walker keeps this far from every other NPC
 ROUND_OFF_PROP = 0.9
 
 
+def merchant_chest(I, rows, out_dir):
+    """Where the merchant's sample chest goes (quest open_up: 'Open the merchant's sample chest'; today it stands
+    two blocks beside him). The cell the chest itself takes: level with his feet on a whole block, open above, at
+    his side and never before him (the talker stands there), clear of props. The chest is a real block with a tag,
+    so it is not in the stage: a staff member sets it with the sample-chest placer on the block under this cell."""
+    d = I.d
+    st = I.stages["merchant"]
+    hx, fy, hz = st["x"] + 0.5, int(st["y"]), st["z"] + 0.5
+    fx, fz = {"south": (0, 1), "north": (0, -1), "east": (1, 0), "west": (-1, 0)}[st.get("facing") or "south"]
+    pa = np.array([(q["x"], q["y"] + q.get("lift", 0.0), q["z"]) for q in
+                   json.load(open(os.path.join(out_dir, "decor.json"), encoding="utf-8"))["props"]], float)
+    best = None
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            bx, bz = st["x"] + dx, st["z"] + dz
+            x, z = bx + 0.5, bz + 0.5
+            way = math.hypot(x - hx, z - hz)
+            if not 1.9 <= way <= 3.7 or ((x - hx) * fx + (z - hz) * fz) / way > 0.3:
+                continue
+            floor = d.name(bx, fy - 1, bz)
+            if d.free(bx, fy - 1, bz) or floor.endswith(NO_FLOOR + ("_slab", "_stairs")) or floor in NO_FLOOR:
+                continue
+            if d.name(bx, fy, bz) != "air" or d.name(bx, fy + 1, bz) not in ("air", "light"):
+                continue
+            if (np.hypot(pa[:, 0] - x, pa[:, 2] - z) < 1.3)[(pa[:, 1] > fy - 1.0) & (pa[:, 1] < fy + 2.5)].any():
+                continue
+            if any(n != "merchant" and math.hypot(v["x"] + 0.5 - x, v["z"] + 0.5 - z) < 4.0 for n, v in I.stages.items()):
+                continue
+            back = sum(not d.free(bx + ax, fy, bz + az) for ax, az in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            score = (abs(way - 2.2), -back)                             # two blocks off, as today
+            if best is None or score < best[0]:
+                best = (score, bx, bz)
+    if best is None:
+        I.bad.append("merchant: no cell for the sample chest beside him")
+        return None
+    _, bx, bz = best
+    rows.append(("chest", "merchant_chest", "%d %d %d" % (bx, fy, bz), "%.1f from the merchant" %
+                 math.hypot(bx + 0.5 - hx, bz + 0.5 - hz), "quest open_up; set by hand with the sample-chest placer"))
+    return {"world": WORLD, "x": bx, "y": fy, "z": bz, "on": d.name(bx, fy - 1, bz),
+            "note": "the cell of the chest block. MerchantChestService keeps its own file (merchant-chest.yml): "
+                    "take the old row out (world|248|64|-355), then right-click the block under this cell with "
+                    "the sample-chest placer. Chest blocks are not in the stage: the tag sits in the block's own data."}
+
+
 def round_ids():
     """The ids IsleRounds.ROUTES gives a round today, in its order."""
     path = os.path.join(REPO, "AetherionQuests", "src", "main", "java", "de", "aetherion", "quests", "isle", "IsleRounds.java")
@@ -881,11 +925,33 @@ def items(I, rows, out):
     rows.append(("mob zone", "borderlands", "%.1f %g %.1f" % (zone["x"], zone["y"], zone["z"]), "r %d" % cr,
                  "ground inside the wall y %d..%d (99.5%% <= %d)" % (int(ys.min()), int(ys.max()), surface_max - 1)))
     # ---- areas.yml
+    ZI0, XI0 = np.mgrid[P.Z0:P.Z0 + P.SZ, P.X0:P.X0 + P.SX]
     px, py, pz = I.mark("colosseum_pad")
     areas = {"zones": {
         str(uuid.uuid5(NS, "area/colosseum")): {"type": "colosseum", "world": WORLD, "x": px, "y": float(py), "z": pz,
                                                 "radius": 33},
         "b2c3d4e5-f6a7-4890-b123-456789abcdef": dict(type="borderlands", **zone)}}
+    # the Shabby Mine: a ball (this type is no flat disk) round the adit, the galleries and the ore hall. Ore
+    # trolls crawl from any ore inside it, ShabbyMineGuard keeps hostiles out of it, the Surveyor's tip fires in it
+    sm = I.mark("shabby_mine")
+    (mx, my, mz), mr = sm["centre"], int(sm["radius"])
+    areas["zones"][str(uuid.uuid5(NS, "area/shabby_mine"))] = {
+        "type": "shabby_mine", "world": WORLD, "x": mx + 0.5, "y": float(my), "z": mz + 0.5, "radius": mr}
+    ore = d.lut(lambda b, s: b.endswith("_ore"))
+    cells = d.where(ore)
+    ox, oy, oz = cells[:, 0], cells[:, 1], cells[:, 2]
+    far = np.hypot(np.hypot(ox - mx, oz - mz), oy + 0.5 - my) > mr
+    if len(ox) == 0 or far.any():
+        I.bad.append("shabby_mine zone: %d of %d ore blocks lie outside the ball" % (int(far.sum()), len(ox)))
+    for name in ("mine_mouth", "ore_hall"):
+        m = I.mark(name)
+        if math.dist((m[0], m[1], m[2]), (mx + 0.5, my, mz + 0.5)) > mr - 2:
+            I.bad.append("shabby_mine zone: %s is not inside the ball" % name)
+    ring = np.hypot(XI0 + 0.5 - mx - 0.5, ZI0 + 0.5 - mz - 0.5) <= mr + 2
+    if (ring & (code >= 1)).any():
+        I.bad.append("shabby_mine zone: the ball reaches Borderlands ground (its guard would clear the monsters)")
+    rows.append(("area", "shabby_mine", "%.1f %g %.1f" % (mx + 0.5, my, mz + 0.5), "r %d (ball)" % mr,
+                 "%d ore blocks, all inside" % len(ox)))
     head = ["AetherionItems areas.yml for the new main island: the whole file.",
             "colosseum: ColosseumArena writes this zone itself from its constants (PAD, RADIUS) at boot; listed so the",
             "file is right from the first start. borderlands: today's live file has none. With it the nether pets",
@@ -894,7 +960,9 @@ def items(I, rows, out):
             "short of the low reach. A circle cannot follow a wall: it reaches west to x %d and takes in %s." % (
                 west, ", ".join(reach) or "nothing else"),
             "Monsters are safe (the ground table decides), but everything that asks only the disk is not: see",
-            "items-constants.json, BorderlandsDisk. No marker ids: the service sets its own label stands."]
+            "items-constants.json, BorderlandsDisk. No marker ids: the service sets its own label stands.",
+            "shabby_mine: today's live file has none either (so the mine's guard, the Surveyor's tip and the trolls",
+            "from the rarer ores are asleep). A ball, not a disk: adit, galleries and ore hall, no Borderlands ground."]
     areas_text = "\n".join("# " + h for h in head) + "\n" + "\n".join(emit(areas))
     head = ["AetherionItems mob-zones.yml: the Borderlands disk on the new land (a deep patch: the zone keeps its key",
             "and profile, drop its old marker id). The Mining Isle's zone (eldervale) is not touched."]
@@ -1003,6 +1071,10 @@ def items(I, rows, out):
                            "note": "surface monsters need a top block above 55 and at most SURFACE_MAX_Y: inside the "
                                    "wall the ground block lies at y %d..%d. The Crypt's rooms are all below y %d "
                                    "(floor 36), so CRYPT_CEILING_Y stays." % (int(ys.min()), int(ys.max()), top)},
+        "WildlifeLooks": tiers(I),
+        "BossGrounds.FIXED": {"world": [ax, float(fy), az, 30.0, 30.0],
+                              "note": "Core BossGrounds: the first fixed ground is the powder altar's round (no animals "
+                                      "or pets where a boss is fought); it names the old altar 237.5 60 231.5"},
         "BorderlandsDisk": {
             "x": cx, "z": cz, "radius": cr, "west_reach_x": west, "takes_in": reach, "npcs_inside_it": npcs_in,
             "must": "ask the ground table as well as the disk: MobZoneService.containsBorderlands and AreaService's "
@@ -1105,6 +1177,38 @@ def names_at(places):
             hit = np.asarray(im, bool)[S // 2::S, S // 2::S]
         grid[hit] = names.index(name)
     return grid, names
+
+
+def tiers(I):
+    """Items WildlifeLooks splits the Borderlands' surface along one line: from Vex towards a far landmark
+    (SERAPHINE_X/Z, today a spot of the old waste). Up to the altar's foot on that line (+10) is the first tier,
+    past it the waste's second and third. The new land must fall the same way: camp, field and altar first tier,
+    the toll house, the far waste and the Sinkhole not."""
+    vex = I.stages["vex"]
+    vx, vz = vex["x"] + 0.5, vex["z"] + 0.5
+    far = I.mark("last_gate")
+    al = I.mark("altar")
+    ax, az = far[0] - vx, far[2] - vz
+    n = math.hypot(ax, az)
+    ux, uz = ax / n, az / n
+    foot = (al[0] - vx) * ux + (al[2] - vz) * uz + 10.0
+    side = {}
+    for name, first in (("cinder_camp", True), ("steel_field", True), ("altar", True), ("toll_house", False),
+                        ("waste_far", False), ("ribcage", False), ("holdout", False), ("sinkhole", False),
+                        ("kings_plinth", False)):
+        m = I.mark(name)
+        along = (m[0] - vx) * ux + (m[2] - vz) * uz
+        side[name] = "T1" if along <= foot else "T2/T3"
+        if (along <= foot) != first:
+            I.bad.append("tiers: %s falls on the wrong side of the altar's line (%.0f against %.0f)" % (name, along, foot))
+    gate = I.mark("vex_gate")
+    if (gate[0] - vx) * (al[0] - vx) + (gate[2] - vz) * (al[2] - vz) >= 0:
+        I.bad.append("tiers: Vex's Gate does not lie behind Vex on the line to the altar (behindVexGate)")
+    return {"SERAPHINE_X": far[0], "SERAPHINE_Z": far[2], "falls": side,
+            "note": "the far end of the tier line: the Last Gate (today 495.5 322.5, a spot of the old waste that "
+                    "now lies on the King's Causeway; the split would still fall right with it, the name would "
+                    "not). The fallback Vex centre in this class (161.5 58 73.5) is only used until the NPC is "
+                    "found; set it to the new stage. behindVexGate (Vex to altar line) holds: the gate lies behind him."}
 
 
 def crypt_air(d, x, z):
@@ -1339,6 +1443,7 @@ def build(out_dir, cfg=OUT):
     road, npcs, cast = quests(I, rows)
     write(os.path.join(cfg, "quests-road-spots.yml"), road)
     write(os.path.join(cfg, "quests-npcs.patch.yml"), npcs)
+    cast["merchant_chest"] = merchant_chest(I, rows, out_dir)
     write(os.path.join(cfg, "quests-cast.json"), json.dumps(cast, indent=1))
     write(os.path.join(cfg, "quests-rounds.json"), json.dumps(rounds(I, rows, out_dir), indent=1))
     files, story, const = items(I, rows, cfg)

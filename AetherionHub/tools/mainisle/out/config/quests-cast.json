@@ -912,5 +912,13 @@
    ]
   }
  ],
- "note": "isle_cast_ids_without_a_stage are seats of IsleCast.SEATS that have no place on the new island (they are not in the live game's roster any more): drop them from SEATS."
+ "note": "isle_cast_ids_without_a_stage are seats of IsleCast.SEATS that have no place on the new island (they are not in the live game's roster any more): drop them from SEATS.",
+ "merchant_chest": {
+  "world": "world",
+  "x": -6,
+  "y": 65,
+  "z": -296,
+  "on": "mossy_cobblestone",
+  "note": "the cell of the chest block. MerchantChestService keeps its own file (merchant-chest.yml): take the old row out (world|248|64|-355), then right-click the block under this cell with the sample-chest placer. Chest blocks are not in the stage: the tag sits in the block's own data."
+ }
 }
