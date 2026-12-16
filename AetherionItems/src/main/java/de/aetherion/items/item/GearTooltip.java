@@ -1,8 +1,7 @@
 package de.aetherion.items.item;
 
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.dungeon.DungeonArmor;
-import de.aetherion.items.dungeon.DungeonGearProgress;
+import de.aetherion.items.dungeon.DeepGear;
 import de.aetherion.items.manager.ItemManager;
 
 import org.bukkit.ChatColor;
@@ -99,14 +98,12 @@ public final class GearTooltip implements Listener {
     }
 
     private static void finishEnglish(ItemStack item, ItemManager items, boolean expanded) {
-        DungeonGearProgress.ensure(item, items);
         ItemMeta meta = item.getItemMeta();
         if (meta == null) {
             return;
         }
         List<String> full = meta.getLore() == null ? new ArrayList<>() : new ArrayList<>(meta.getLore());
         full.removeIf(GearTooltip::isHintLine);
-        DungeonArmor.applyDungeonStatPreview(full, item, items);
         String itemId = items.getItemId(item);
         full.removeIf(GearTooltip::isTempoLine);
         full = LoreLayout.normalize(full, itemId, items.getRarity(item));
@@ -176,49 +173,28 @@ public final class GearTooltip implements Listener {
         if (DungeonCore.isCore(item)) {
             return false;
         }
-        return DungeonGearProgress.canLevel(item, items)
-                || DungeonArmor.isAttuned(item, items)
-                || DungeonCore.tier(item) > 0;
+        // The Deep's own gear writes its whole state itself (DeepTooltip); only infused surface pieces fold.
+        return !DeepGear.isGear(items.getItemId(item)) && DungeonCore.tier(item) > 0;
     }
 
     private static List<String> compact(ItemStack item, ItemManager items, List<String> full) {
         List<String> kept = new ArrayList<>();
         for (String line : full) {
-            if (line == null || isHintLine(line) || isDungeonStatPreview(line) || isDungeonHudLine(line)) {
+            if (line == null || isHintLine(line) || isDungeonHudLine(line)) {
                 continue;
             }
             kept.add(line.isBlank() ? "" : line);
         }
         kept.add("");
         String itemId = items.getItemId(item);
-        boolean dungeonized = !DungeonCore.isCore(item)
-                && (DungeonGearProgress.canLevel(item, items)
-                || DungeonArmor.isAttuned(item, items)
-                || DungeonCore.tier(item) > 0
-                || DungeonCore.isAetherionEndgame(itemId));
-        if (dungeonized) {
-            int level = DungeonGearProgress.level(item);
-            int cap = DungeonGearProgress.maxLevel(item);
-            int percent = DungeonGearProgress.combinedDungeonPercent(item, items, level);
-            int core = DungeonCore.tier(item);
-            int rarityPercent = DungeonCore.statPercent(itemId, items.getRarity(item));
-            kept.add("§5Dungeon: §f+" + Math.max(0, percent) + "% stats"
-                    + (rarityPercent > 0 ? " §8· rarity §f+" + rarityPercent + "%" : ""));
-            kept.add(DungeonGearProgress.levelBarLine(level, DungeonGearProgress.xp(item), cap));
-            if (core > 0) {
-                kept.add("§dInfused: Dungeon Core §f" + DungeonCore.roman(core) + "§8/" + DungeonCore.roman(DungeonCore.MAX_TIER));
-            }
-            if (DungeonCore.canInfuse(itemId) && (DungeonCore.isAetherionEndgame(itemId) || core == 0)) {
-                kept.add(DungeonCore.coreHint(item, items));
-            }
-        } else if (DungeonCore.canInfuse(itemId)) {
+        int core = DungeonCore.tier(item);
+        if (core > 0) {
+            kept.add("§dInfused: Dungeon Core §f" + DungeonCore.roman(core) + "§8/" + DungeonCore.roman(DungeonCore.MAX_TIER));
+        }
+        if (DungeonCore.canInfuse(itemId) && (DungeonCore.isAetherionEndgame(itemId) || core == 0)) {
             kept.add(DungeonCore.coreHint(item, items));
         }
         return LoreLayout.normalize(kept, itemId, items.getRarity(item));
-    }
-
-    private static boolean isDungeonStatPreview(String line) {
-        return DungeonArmor.isStandaloneDungeonStatPreview(line);
     }
 
     private static boolean isHintLine(String line) {

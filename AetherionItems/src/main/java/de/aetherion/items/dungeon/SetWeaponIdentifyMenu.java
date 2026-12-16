@@ -39,6 +39,30 @@ public final class SetWeaponIdentifyMenu implements Listener {
         this.customItem = customItem;
     }
 
+    /** A right-click with the overworld weapon schematic opens the choice. */
+    @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+    public void onUse(org.bukkit.event.player.PlayerInteractEvent event) {
+        org.bukkit.event.block.Action action = event.getAction();
+        EquipmentSlot hand = event.getHand();
+        if (hand == null || (action != org.bukkit.event.block.Action.RIGHT_CLICK_AIR
+                && action != org.bukkit.event.block.Action.RIGHT_CLICK_BLOCK)) {
+            return;
+        }
+        Player player = event.getPlayer();
+        PlayerInventory inventory = player.getInventory();
+        if (hand == EquipmentSlot.OFF_HAND && SetWeaponKind.isSchematic(items.getItemId(inventory.getItemInMainHand()))) {
+            return;
+        }
+        ItemStack held = hand == EquipmentSlot.OFF_HAND ? inventory.getItemInOffHand() : inventory.getItemInMainHand();
+        if (!SetWeaponKind.isSchematic(items.getItemId(held))) {
+            return;
+        }
+        event.setCancelled(true);
+        event.setUseItemInHand(org.bukkit.event.Event.Result.DENY);
+        event.setUseInteractedBlock(org.bukkit.event.Event.Result.DENY);
+        open(player, hand);
+    }
+
     public void open(Player player, EquipmentSlot hand) {
         if (player == null) {
             return;

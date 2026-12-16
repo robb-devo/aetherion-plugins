@@ -232,6 +232,16 @@ public final class LoreLocale {
     public static final class Scope implements AutoCloseable {
         private final Boolean previousView;
         private final int previousHold;
+        private boolean placed;
+        private Boolean previousPlace;
+
+        /** A viewer's scope also says where they stand (in a run or not): dungeon gear tells different numbers. */
+        private Scope(Player viewer) {
+            this(german(viewer), null);
+            placed = true;
+            previousPlace = de.aetherion.items.dungeon.DeepTooltip.place(
+                    Boolean.valueOf(de.aetherion.items.dungeon.CallingAbilities.inRun(viewer)));
+        }
 
         private Scope(Boolean view, Boolean hold) {
             previousView = VIEW.get();
@@ -252,6 +262,9 @@ public final class LoreLocale {
                 VIEW.set(previousView);
             }
             HOLD.get()[0] = previousHold;
+            if (placed) {
+                de.aetherion.items.dungeon.DeepTooltip.place(previousPlace);
+            }
         }
     }
 
@@ -261,7 +274,7 @@ public final class LoreLocale {
 
     /** Items made or touched inside this scope are written in {@code player}'s language. */
     public static Scope viewing(Player player) {
-        return new Scope(german(player), null);
+        return player == null ? new Scope(german(null), null) : new Scope(player);
     }
 
     /** Forces English (factory capture, template reads). */

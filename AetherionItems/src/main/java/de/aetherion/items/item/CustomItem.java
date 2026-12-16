@@ -1,13 +1,7 @@
 package de.aetherion.items.item;
 
 import de.aetherion.items.core.ItemKeys;
-import de.aetherion.items.dungeon.DungeonArmor;
 import de.aetherion.items.economy.TexturedHeads;
-import de.aetherion.items.dungeon.DungeonCalling;
-import de.aetherion.items.dungeon.DungeonGearTier;
-import de.aetherion.items.dungeon.DungeonPiece;
-import de.aetherion.items.dungeon.DungeonRelic;
-import de.aetherion.items.dungeon.DungeonWeaponKind;
 import de.aetherion.items.dungeon.SetWeaponKind;
 import de.aetherion.items.manager.ItemManager;
 import de.aetherion.items.model.BoosterStats;
@@ -43,6 +37,7 @@ public class CustomItem {
     private final CatcherItems catcher;
     private final AccessoryItems accessories;
     private final BoosterItems boosters;
+    private final de.aetherion.items.dungeon.DeepItems deep;
     private final List<java.util.function.Function<String, ItemStack>> idFactories;
     private String lastItemId;
     private ItemStats lastStats;
@@ -56,6 +51,7 @@ public class CustomItem {
         this.catcher = new CatcherItems(itemManager);
         this.accessories = new AccessoryItems(itemManager);
         this.boosters = new BoosterItems();
+        this.deep = new de.aetherion.items.dungeon.DeepItems(itemManager);
         this.idFactories = List.of(
                 progression::byId,
                 farming::byId,
@@ -6288,9 +6284,9 @@ public class CustomItem {
      * DUNGEON CORE
      * =========================================================
      *
-     * Rare dungeon-chest drop. Anvil-infuse boss relics,
-     * Aetherion armor, and dungeon calling sets.
-     * Each core raises rarity, level cap, and dungeon stats.
+     * Joined from ten Core shards of a floor at the Reliquary Bench.
+     * A socket for the Deep's gear (+8 / +16 / +25 % on every stat,
+     * DungeonLadder); boss relics and the Aetherion set take it too.
      * =========================================================
      */
 
@@ -6316,135 +6312,6 @@ public class CustomItem {
 
     public ItemStack createDungeonCore3() {
         return createDungeonCoreTier(3);
-    }
-
-    public ItemStack createDungeonVestigeHelmet() {
-        return dungeonVestige(DungeonPiece.HELMET);
-    }
-
-    public ItemStack createDungeonVestigeChestplate() {
-        return dungeonVestige(DungeonPiece.CHESTPLATE);
-    }
-
-    public ItemStack createDungeonVestigeLeggings() {
-        return dungeonVestige(DungeonPiece.LEGGINGS);
-    }
-
-    public ItemStack createDungeonVestigeBoots() {
-        return dungeonVestige(DungeonPiece.BOOTS);
-    }
-
-    public ItemStack createRandomDungeonVestige() {
-        DungeonPiece[] pieces = DungeonPiece.values();
-        return dungeonVestige(pieces[ThreadLocalRandom.current().nextInt(pieces.length)]);
-    }
-
-    public ItemStack createDungeonArmor(DungeonCalling calling, DungeonPiece piece) {
-        return createDungeonArmor(calling, piece, DungeonGearTier.T1);
-    }
-
-    public ItemStack createDungeonArmor(DungeonCalling calling, DungeonPiece piece, DungeonGearTier tier) {
-        if (calling == null || piece == null) {
-            return dungeonVestige(piece == null ? DungeonPiece.CHESTPLATE : piece);
-        }
-        DungeonGearTier safe = tier == null ? DungeonGearTier.T1 : tier;
-        ItemStats stats = calling.stats(piece, safe);
-        ItemStack item = dungeonArmorPiece(
-                calling.material(piece),
-                calling.itemId(safe, piece),
-                calling.displayName(safe, piece),
-                calling.leatherColor(),
-                calling.model(safe, piece),
-                stats,
-                DungeonArmor.attunedLore(calling, piece, stats, safe),
-                safe.rarity()
-        );
-        de.aetherion.items.dungeon.DungeonGearProgress.ensure(item, itemManager);
-        return item;
-    }
-
-    public ItemStack createDungeonWeapon(DungeonWeaponKind kind, DungeonGearTier tier) {
-        return createDungeonWeapon(kind, tier, tier == null || tier == DungeonGearTier.T1);
-    }
-
-    public ItemStack createDungeonWeapon(DungeonWeaponKind kind, DungeonGearTier tier, boolean dungeonFound) {
-        DungeonGearTier safe = tier == null ? DungeonGearTier.T1 : tier;
-        DungeonWeaponKind weapon = kind == null ? DungeonWeaponKind.SWORD : kind;
-        boolean nativeGear = dungeonFound || safe == DungeonGearTier.T1;
-        ItemStats stats = weapon.stats(safe);
-        ItemStack item = new ItemStack(weapon.material(safe));
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            setItemId(meta, weapon.itemId(safe));
-            applyItemData(meta, safe.rarity(), stats);
-            meta.setDisplayName(weapon.displayName(safe));
-            meta.setLore(createLore(weapon.itemId(safe), DungeonArmor.weaponLore(weapon, safe, stats, nativeGear), stats));
-            meta.setCustomModelData(weapon.model(safe));
-            meta.setUnbreakable(true);
-            if (nativeGear) {
-                meta.getPersistentDataContainer().set(ItemKeys.dungeonNative(), PersistentDataType.BYTE, (byte) 1);
-            }
-            if (weapon == DungeonWeaponKind.BOW) {
-                meta.getPersistentDataContainer().set(ItemKeys.shortbow(), PersistentDataType.BYTE, (byte) 1);
-                meta.getPersistentDataContainer().set(
-                        ItemKeys.shortbowInterval(),
-                        PersistentDataType.INTEGER,
-                        safe == DungeonGearTier.T3 ? 18 : safe == DungeonGearTier.T1 ? 28 : 26
-                );
-                meta.getPersistentDataContainer().set(ItemKeys.needsAmmo(), PersistentDataType.BYTE, (byte) 1);
-            }
-            if (weapon == DungeonWeaponKind.WAND) {
-                if (safe == DungeonGearTier.T3) {
-                    markWand(meta, "ember", 32.0, 6_000L, 2.8, 1, 0);
-                } else {
-                    markWand(meta, "lightning", 30.0, 8_000L, 2.5, 0, 0);
-                }
-            }
-            if (weapon == DungeonWeaponKind.STAFF) {
-                if (safe == DungeonGearTier.T3) {
-                    markWand(meta, "heal", 32.0, 4_000L, 2.8, 0, 0);
-                } else {
-                    markWand(meta, "heal", 28.0, 5_000L, 2.4, 0, 0);
-                }
-            }
-            hideVanillaAttributes(meta);
-            item.setItemMeta(meta);
-        }
-        de.aetherion.items.dungeon.DungeonGearProgress.ensure(item, itemManager);
-        return item;
-    }
-
-    public ItemStack createDungeonRelic(DungeonGearTier tier, DungeonPiece piece) {
-        DungeonGearTier safe = tier == null || tier == DungeonGearTier.T1 ? DungeonGearTier.T2 : tier;
-        ItemStats stats = DungeonRelic.stats(safe, piece);
-        return dungeonArmorPiece(
-                piece.leather(),
-                DungeonRelic.itemId(safe, piece),
-                DungeonRelic.displayName(safe, piece),
-                safe.leather(),
-                2780 + safe.floor() * 10 + piece.ordinal(),
-                stats,
-                DungeonRelic.lore(safe, piece, stats),
-                safe.rarity()
-        );
-    }
-
-    public ItemStack createDungeonWeaponRelic(DungeonGearTier tier) {
-        DungeonGearTier safe = tier == null || tier == DungeonGearTier.T1 ? DungeonGearTier.T2 : tier;
-        ItemStats stats = DungeonRelic.stats(safe, null);
-        ItemStack item = new ItemStack(safe.relicIcon());
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            setItemId(meta, DungeonRelic.weaponId(safe));
-            applyItemData(meta, safe.rarity(), stats);
-            meta.setDisplayName(DungeonRelic.displayName(safe, null));
-            meta.setLore(createLore(DungeonRelic.weaponId(safe), DungeonRelic.lore(safe, null, stats), stats));
-            meta.setCustomModelData(2790 + safe.floor());
-            meta.setMaxStackSize(1);
-            hideVanillaAttributes(meta);
-            item.setItemMeta(meta);
-        }
-        return item;
     }
 
     public ItemStack createWeaponSchematic() {
@@ -6473,85 +6340,20 @@ public class CustomItem {
         return item;
     }
 
-    public ItemStack createDungeonWeaponSchematic() {
-        return createDungeonWeaponSchematic(1);
-    }
-
-    public ItemStack createDungeonWeaponSchematic(int floor) {
-        DungeonGearTier tier = DungeonGearTier.fromFloor(floor);
-        ItemStack item = new ItemStack(Material.PAPER);
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            setItemId(meta, DungeonWeaponKind.SCHEMATIC_ID);
-            applyItemData(meta, tier.rarity(), new ItemStats());
-            meta.getPersistentDataContainer().set(
-                    ItemKeys.dungeonSchematicFloor(),
-                    PersistentDataType.INTEGER,
-                    tier.floor()
-            );
-            meta.setDisplayName("§5Dungeon Weapon Schematic");
-            meta.setLore(createLore(List.of(
-                    "§7Unidentified dungeon schematic.",
-                    "§7Pick a weapon that matches a vestige class.",
-                    "",
-                    "§bTank §8· §5Assassin §8· §cSoldier",
-                    "§eHealer §8· §3Shaman",
-                    "",
-                    "§8Floor " + tier.roman() + ". No farm tools.",
-                    "",
-                    "§eRight-click §7to identify.",
-                    "§8Dungeon drop. There is no undo."
-            ), false, false, false));
-            meta.setCustomModelData(2796);
-            meta.setMaxStackSize(1);
-            hideVanillaAttributes(meta);
-            item.setItemMeta(meta);
-        }
-        return item;
-    }
-
-    public ItemStack createRandomDungeonRelic(DungeonGearTier tier) {
-        DungeonGearTier safe = tier == null || tier == DungeonGearTier.T1 ? DungeonGearTier.T2 : tier;
-        String id = DungeonRelic.randomId(safe);
-        return createDungeonFromId(id);
-    }
-
-    public ItemStack createRandomDungeonRelicT2() {
-        return createRandomDungeonRelic(DungeonGearTier.T2);
-    }
-
-    public ItemStack createRandomDungeonRelicT3() {
-        return createRandomDungeonRelic(DungeonGearTier.T3);
-    }
-
+    /** The Deep's gear by id ({@code deep_...}), plus the overworld weapon schematic that shares this door. */
     public ItemStack createDungeonFromId(String itemId) {
         if (itemId == null || itemId.isBlank()) {
             return null;
         }
         String id = itemId.toLowerCase(java.util.Locale.ROOT);
-        if (DungeonWeaponKind.isSchematic(id)) {
-            return createDungeonWeaponSchematic();
-        }
         if (SetWeaponKind.isSchematic(id)) {
             return createWeaponSchematic();
         }
-        if (DungeonRelic.isWeaponRelic(id)) {
-            return createDungeonWeaponRelic(DungeonRelic.tier(id));
-        }
-        if (DungeonRelic.isUnidentified(id)) {
-            DungeonPiece piece = DungeonRelic.piece(id);
-            return piece == null ? null : createDungeonRelic(DungeonRelic.tier(id), piece);
-        }
-        DungeonWeaponKind kind = DungeonWeaponKind.fromItemId(id);
-        if (kind != null) {
-            return createDungeonWeapon(kind, DungeonGearTier.fromItemId(id));
-        }
-        DungeonCalling calling = DungeonCalling.fromItemId(id);
-        DungeonPiece piece = DungeonPiece.fromItemId(id);
-        if (calling != null && piece != null) {
-            return createDungeonArmor(calling, piece, DungeonGearTier.fromItemId(id));
-        }
-        return null;
+        return deep.byId(id);
+    }
+
+    public de.aetherion.items.dungeon.DeepItems deep() {
+        return deep;
     }
 
     /**
@@ -6596,20 +6398,6 @@ public class CustomItem {
         return builder.toString();
     }
 
-    private ItemStack dungeonVestige(DungeonPiece piece) {
-        ItemStats stats = DungeonArmor.vestigeStats(piece);
-        return dungeonArmorPiece(
-                piece.leather(),
-                "dungeon_vestige_" + piece.id(),
-                "§7Dungeon Vestige " + piece.display(),
-                DungeonArmor.VESTIGE_COLOR,
-                2691 + piece.ordinal(),
-                stats,
-                DungeonArmor.vestigeLore(piece, stats),
-                Rarity.RARE
-        );
-    }
-
     private ItemStack createDungeonCoreTier(int grade) {
         int safe = Math.max(1, Math.min(DungeonCore.MAX_TIER, grade));
         Material material = switch (safe) {
@@ -6630,14 +6418,13 @@ public class CustomItem {
             meta.setDisplayName("§5Dungeon Core " + DungeonCore.roman(safe));
             meta.setLore(List.of(
                     coreFlavor(safe),
-                    "§7Anvil: boss gear becomes dungeon gear.",
-                    "§7Then it levels. Stronger inside dungeons.",
-                    "§7Rarity itself adds a little extra to stats.",
-                    "§8T1 is a nudge. T3 is the real argument.",
-                    "§8Requires Core " + DungeonCore.roman(safe)
-                            + " on a relic at " + previousCoreLabel(safe) + ".",
+                    "§7Socket for Deep gear: +" + de.aetherion.items.item.ItemLore.formatStat(
+                            de.aetherion.items.dungeon.DungeonLadder.coreLift(safe) * 100.0) + "% on every stat.",
+                    "§7Boss relics and the Aetherion set take it too.",
+                    "§8Set at the Reliquary Bench: I, then II, III.",
                     "",
-                    "§8Floor " + safe + " dungeon caches"
+                    "§8Floor " + safe + " · " + de.aetherion.items.dungeon.DungeonLadder.SHARDS_PER_CORE
+                            + " shards join into one"
             ));
             meta.setCustomModelData(2500 + safe);
             meta.setMaxStackSize(1);
@@ -6678,43 +6465,6 @@ public class CustomItem {
             default -> "§5A dungeon coughed. This is the hairball.";
         };
     }
-
-    private static String previousCoreLabel(int grade) {
-        return switch (grade) {
-            case 2 -> "Core I";
-            case 3 -> "Core II";
-            default -> "no infusion";
-        };
-    }
-
-    private ItemStack dungeonArmorPiece(
-            Material material,
-            String id,
-            String name,
-            Color color,
-            int model,
-            ItemStats stats,
-            List<String> lore,
-            Rarity rarity
-    ) {
-        ItemStack item = new ItemStack(material);
-        ItemMeta meta = item.getItemMeta();
-        if (meta != null) {
-            setItemId(meta, id);
-            applyItemData(meta, rarity == null ? Rarity.RARE : rarity, stats);
-            meta.setDisplayName(name);
-            meta.setLore(createLore(id, lore, stats));
-            meta.setCustomModelData(model);
-            meta.setUnbreakable(true);
-            if (color != null) {
-                applyArmorColor(meta, color);
-            }
-            hideVanillaAttributes(meta);
-            item.setItemMeta(meta);
-        }
-        return item;
-    }
-
 
     /*
      * =========================================================
