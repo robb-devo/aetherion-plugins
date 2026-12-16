@@ -1,21 +1,20 @@
 # The Deep: handover for wiring and the first live round
 
-State: branch `claude/dungeons`, 2026-12-16. **Floor 1 is complete as code and art; nothing was ever run on a
-server or seen in a client.** Floors 2 and 3 have foundations only (kits, corridors, four rooms each): only Floor 1
-may be opened. This file is the work order for whoever merges, wires and deploys it. What every part is and why:
-`DESIGN.md`; the seams between the parts: `CONTRACTS.md`; the log: `PROGRESS.md`; bodies: `BODIES.md`; sounds to
-record: `SOUNDS.md`.
+State: branch `claude/dungeons`, 2026-12-16. **Floors 1 and 2 are complete as code and art; nothing was ever run
+on a server or seen in a client.** Floor 3 has foundations only (kit, corridors, four rooms): it stays closed. This file is the work order for whoever merges, wires and deploys it. What every part is and why:
+`DESIGN.md`; the seams between the parts: `CONTRACTS.md`; the log: `PROGRESS.md`; bodies: `BODIES.md` (Floor 1)
+and `BODIES_F2.md`; sounds to record: `SOUNDS.md`.
 
 ## 1. What changed, by module
 
 | Module | What | Servers that load it |
 |---|---|---|
-| AetherionCore | `DeepAccess`, `DungeonAccess` (services), `BarChrome.Plate.SENTINEL` | every backend (API additions only, nothing removed) |
+| AetherionCore | `DeepAccess`, `DungeonAccess` (services), `BarChrome.Plate.SENTINEL` and `FROSTBOUND` | every backend (API additions only, nothing removed) |
 | AetherionItems | new `items/dungeon` (ladder, callings, gear, station, tooltip); the old dungeon gear classes are gone | every backend that runs Items |
-| BossEngine | `instance/deep/SentinelScript` + `DeepArena`, three clips, `dungeon_sentinel.yml` (file-version 2), the old Sentinel rite removed from four directors | where BossEngine runs |
+| BossEngine | `instance/deep/SentinelScript`, `FrostboundScript` + `DeepArena`, the Sentinel's three clips and the Frostbound's eight, `dungeon_sentinel.yml` and `dungeon_frostbound.yml` (file-version 2), the old Sentinel rite and the old snowman removed | where BossEngine runs |
 | AetherionDungeons | written new: `run/*` (pool, planner, world, mobs, arena acts, loot, features, HUD), `hub/*`, `ui/*`; the old instances and builders are gone | mmo-r (gate) and mmo-d (the Undercroft and the runs) |
 | AetherionQuests | `LedgerBriefingGUI` follows the new gear ids | where Quests runs |
-| Pack | props `dgn_*` (turtle_scute 9000-9399), bodies `mob_f1_*`, weapons `deep_*`, item pictures `item/deep/*`, `plates_deep.png`, font provider for E979/E97A | served pack |
+| Pack | props `dgn_*`, `dgn2_*` (turtle_scute 9000-9399), bodies `mob_f1_*`, `mob_f2_*`, weapons `deep_*` (rungs 1 and 2, the Key, the Glaive), item pictures `item/deep/*`, `plates_deep.png`, font provider for E979 to E97C | served pack |
 
 Core, Items, BossEngine and Dungeons must go out **together** (Dungeons and BossEngine call the new Core services;
 Items registers `DeepAccess`). One restart of every backend at the end.
@@ -29,7 +28,7 @@ Items registers `DeepAccess`). One restart of every backend at the end.
 - On mmo-d: delete the old base worlds `aedun_xl_base` and `aedun_f3_ashes` and every old instance world folder.
   The new engine makes its own (`deep_undercroft`, run worlds per floor, pasted fresh for every run).
 - `plugins/BossEngine/bosses/dungeon_sentinel.yml` on the servers is replaced by itself (versioned sync,
-  `file-version: 2`). `dungeon_frostbound.yml` and `dungeon_aetherion.yml` stay as they are until Floors 2 and 3.
+  `file-version: 2`), and so is `dungeon_frostbound.yml`. `dungeon_aetherion.yml` stays as it is until Floor 3.
 
 ## 3. Config to set on the servers (live YAMLs are patched, never overwritten)
 
@@ -41,8 +40,8 @@ wiped anyway, replace this one file and then set:
 - `hub-portal` and `home-arrival` on mmo-r: the Deepgate of the **new** main island. In the island's plan the
   Deepgate stands at (56.5, 74, -145.5); take the real numbers from the island's marks once it is live. The gate
   is `enabled: false` in the jar on purpose.
-- Floors 2 and 3 close themselves: a floor without `structures/floor<N>/pool.yml` in the jar shows "Not dug out
-  yet" on its door and cannot be entered or started (`RunManager.hasPool`). Only Floor 1 has a pool.
+- Floor 3 closes itself: a floor without `structures/floor<N>/pool.yml` in the jar shows "Not dug out yet" on its
+  door and cannot be entered or started (`RunManager.hasPool`). Floors 1 and 2 have their pools.
 
 **Public repo:** the jar's `config.yml` has carried `target-server`, `return-server` and a server path in
 `shared-dir` since before this work (same lines on `main`). CLAUDE.md forbids server paths in the repo. Decide with
@@ -55,8 +54,9 @@ Everything is registered through `AetherionItems/tools/gui_icons.json` and `worl
 `plates_deep.png`). No hand step in the live pack. After the build, check in the output:
 
 - `assets/minecraft/models/item/iron_helmet.json` ends with overrides 10500, 10504, 10508 (and so on for the
-  sixteen armour materials); `prismarine_shard.json` has 10580 to 10588; `iron_axe.json` has 10560, 10561, 10575.
-- `assets/minecraft/font/default.json` has the provider `aetherion:font/bar/plates_deep.png` (E979, E97A).
+  sixteen armour materials); `prismarine_shard.json` has 10580 to 10588; `iron_axe.json` has 10560, 10561, 10575;
+  `iron_sword.json` has 10566, 10567, 10576.
+- `assets/minecraft/font/default.json` has the provider `aetherion:font/bar/plates_deep.png` (E979 to E97C).
 - the 285 world prop models incl. `dgn_*`.
 
 The Deep's item codes are 10500 to 10599 on every material they use and nothing else uses that block. They were
@@ -79,8 +79,15 @@ moved there from 27xx-29xx because the override merge cannot place a code below 
    hotbar slot 9 once a chestplate of a calling is worn.
 7. `/dungeon metrics` after the run: build time and tick work of the run world.
 
+**Floor 2 (after Floor 1 was cleared once):** `/dungeon start 2 [seed]`. Look at the keep's rooms (drifts that can
+be walked, ice patches that slide, the Marshal's Hall with the Frost Marshal), the Ice Archers' icicles in flight,
+and the Anchor Chamber: the Frostbound in his tomb of ice, Glaive Sweep (a forehand from his right to his left at
+chest height: jump or roll), Icefall (shadows first), Frost Breath and its walls, Stomp and its cracks, the Leap,
+the thaw at 60 % (the rime flies off), the floes at 30 %, the end on one knee. His bar is its own plate.
+
 Every size, light level, timing and blow is a first guess. Expect a tuning round after the first walk; the numbers
-are in `config.yml`, `floors.yml`, `loot.yml`, `DungeonLadder` and the constants at the top of `SentinelScript`.
+are in `config.yml`, `floors.yml`, `loot.yml`, `DungeonLadder` and the constants at the top of `SentinelScript`
+and `FrostboundScript`.
 
 ## 6. Known gaps (not blockers for a first test)
 
@@ -88,7 +95,7 @@ are in `config.yml`, `floors.yml`, `loot.yml`, `DungeonLadder` and the constants
   `BossGuard.melee` still plays one vanilla sound on the windup (engine-wide, noted there).
 - **Worn armour** is vanilla armour of the piece's material plus a vanilla trim (`DeepGear.trimFor`). Own worn
   textures would be armour trims (`gen_armor_trims.py`, data pack + served pack): not done.
-- **Rung 2 and 3 weapons and the Frostbound Glaive** show their kind's rung 1 model until their floors are built.
+- **Rung 3 weapons** show their kind's rung 1 model until Floor 3 is built (rung 2 and the Glaive are drawn).
 - **Reliquaries** look the same for every grade of find.
 - **Surface power inside a run:** gear is capped at the entry line (`DungeonLadder.capInside`), a surface off-hand
   counts nothing. What a player has apart from gear (skill tree, pets, potions) is not capped. If the first
@@ -99,13 +106,13 @@ are in `config.yml`, `floors.yml`, `loot.yml`, `DungeonLadder` and the constants
   `TextWidth`, pack glyphs would not be. A drawn map strip is possible later, it needs its glyph widths in Core.
 - **A cage that fell on a Lockdown lane line** may lose its barrier block when the bars sink again (the cage prop
   stays). Cosmetic; seen only in code.
-- **Floor 2 snow layers** melt next to lamps unless the run world cancels the fade, and packed ice is slippery:
-  to settle when Floor 2 is built.
+- **Floor 2's ice patches** are slippery on purpose (snow layers do not melt: run worlds have no random ticks).
+  If the first walk finds them a nuisance, `f2_kit.frost` lays them.
 - `docs/dungeons/DESIGN.md` section numbers D1-D23 name the decisions taken; Robb answered A12-A15 himself, the
   rest are the prep's recommendations as taken.
 
 ## 7. What is not built
 
-Floor 2 (the Frostbound) and Floor 3 (the Throne of Ashes): rooms beyond the first four, pools, their monsters'
-bodies, the bosses the Frostbound and the Ashen Sovereign with arenas, rung 2 and 3 weapon models. The ladder's
-numbers, loot tables, callings and the run engine already cover all three floors.
+Floor 3 (the Throne of Ashes): rooms beyond the first four, the pool, its monsters' bodies, the Ashen Sovereign
+with his arena, rung 3 weapon models and the Ashen Katana. The ladder's numbers, loot tables, callings and the run
+engine already cover all three floors.

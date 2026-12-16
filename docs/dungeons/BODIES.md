@@ -1,5 +1,7 @@
 # Floor 1 bodies: the six monsters and the Sentinel
 
+(Floor 2's bodies and the Frostbound: `BODIES_F2.md`.)
+
 State 2026-12-16, branch `claude/dungeons`. This sheet is for whoever wears these bodies in Java (the run engine for
 the monsters, the Sentinel's director for the boss) without having read the forge code. Every number in the tables
 is printed from the forge's own bodies and from `boss-bodies.json`, not typed.

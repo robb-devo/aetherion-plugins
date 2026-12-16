@@ -29,6 +29,43 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-16 late evening: Floor 2, the Frostbound (Opus, from where Fable stopped)
+
+**Floor 2 is complete as code and art and opens like Floor 1** (its pool is in the jar). Nothing was seen in a
+client. Fable's quota ran out after the first rooms; Opus finished the floor in the same thread, alone.
+
+- **Rooms** (`f2_small.py`, `f2_medium.py`, `f2_large.py` on `f2_kit.py`): Frozen Gate (lobby), Armoury, Horn
+  Tower, Cold Store, Postern (the shrine), Watch Post (small), Barracks, Drill Yard, Kitchens, Wall Walk, Chain
+  Gallery (medium), Ice Bridge, Muster Hall, Frozen Falls (large), Windlass (huge), Marshal's Hall (the Warden's),
+  Treasury (exit, five Reliquaries), the Anchor Chamber (the arena, 71 across) and four corridors. Every room
+  passes `check.py`, which now also refuses a prop standing on a seam.
+- **Pool:** `structures/floor2/` (22 templates, 1,217 props), the planner's table `run.FLOORS[2]`; tests read the
+  pool, plan it and play 1,000 runs of it.
+- **The Frostbound's fight:** `BossEngine instance/deep/FrostboundScript` (a `BossScript` on `DeepArena`): he
+  wakes in a tomb of ice, Glaive Sweep (a forehand from his right to his left), Icefall (shadows first), Frost
+  Breath and its walls, Stomp and its cracks, the Leap; at 60 % the thaw (the rime flies off), at 30 % the lake
+  breaks into floes; the end on one knee. 14,000 health (`BossCurve`, tier 3, +67 % per further player), blows by
+  gear (`BossDamage` reference 120). His own bar plate (`BarChrome.Plate.FROSTBOUND`, E97B/E97C). The old snowman
+  code is gone; `dungeon_frostbound.yml` is file-version 2.
+- **Arena acts** `tomb_break`, `floe_break`, `floe_mend` (AetherionDungeons `run/arena`, numbers in `floors.yml`
+  `arena:`); the contract is `CONTRACTS.md` section 5. Sounds to record: `SOUNDS.md` section 1b (22
+  `boss.frostbound.*` ids; stand-ins from the library until then).
+- **Bodies:** six monsters, the Frostbound and the icicle they throw (`dungeon_f2.py`, codes 12204-12298); long
+  weapons and the mantle split into parts a model can hold. Sheet: `BODIES_F2.md`.
+- **His moves:** eight clips of his own in `BodyMoves.frostbound()`, solved against his rig (`posekit.py`,
+  `frostbound_moves.py` prints them) so the glaive is where his blows land; `BodyMovesTest` holds it there and
+  checks that every move the Sentinel's and the Frostbound's scripts call exists.
+- **Rung 2 weapons** as models: Gatewatch's Portcullis Maul, Whiteout Icicle Bow, Winter Lancer's Sabre,
+  Hearthkeeper's Brazier, Rimeseer's Icicle Wand, and the Frostbound Glaive (codes 10561, 10564, 10567, 10570,
+  10573, 10576). Only rung 3 still borrows rung 1 (`deep_weapons.ALIASES`).
+- **Fixed on the way:** a thrown hook or icicle is shown at last (`MoveKit.shot`: the Chainlasher's hook of
+  Floor 1 was asked of the wrong body and never appeared).
+- **Settled:** snow layers do not melt beside lamps in a run world (`RunWorlds` sets random ticks to 0); the ice
+  patches are slippery on purpose (the lake, frozen floors): the first walk decides whether to keep them.
+- Pictures: `/mnt/project-files/dungeons/status/20_f2_*` (rooms, Fable), `21_f2_weapons.jpg`,
+  `22_f2_frostbound_moves.jpg`, `23_f2_anchor_chamber*.jpg`, `23_f2_rooms.jpg`, `24_f2_bodies_lineup.jpg`,
+  `25_f2_frostbound_bar.jpg`.
+
 ## 2026-12-16 night: Floor 1's art (boss bar, weapons, item pictures)
 
 **The Deep's items have a code block of their own: 10500 to 10599**, on every material they use, and nothing else
@@ -47,7 +84,7 @@ helmet would have worn the icon of code 2501). Now every row comes from `gui_ico
 
 - **Weapons drawn:** rung 1 (Turnkey's Cell Maul, Escapist's Shortbow, Riot Warden's Breaker, Chaplain's Censer,
   Whisperer's Rod) and the Sentinel's Key. Rung 2, rung 3 and the Glaive are rows that point at rung 1 of their
-  kind (`deep_weapons.ALIASES`) until their floors are built.
+  kind (`deep_weapons.ALIASES`) until their floors are built. (Rung 2 and the Glaive drawn since: entry above.)
 - **Armour drawn:** all 60 icons; a calling has its cut, a rung its matter (prison iron, rime, ash and ember).
   Leather pieces carry their picture on the second layer (the game dyes a leather item's first).
 - **Worn armour** is still the vanilla armour of the piece's material with the trim `DeepGear.trimFor` gives it.

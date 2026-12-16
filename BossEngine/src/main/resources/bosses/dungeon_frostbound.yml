@@ -8,7 +8,7 @@
 # its cracks, the Leap, the thaw at 60 %, the floes at 30 %, the end).
 # This file gives the body it walks in, its health gate and its plain blow.
 # Health: combat/BossCurve (14,000 alone, +67 % per further player of the party).
-# Blows: damage by gear, combat/BossDamage (reference 100, rung 1 of the Deep).
+# Blows: damage by gear, combat/BossDamage (reference 120: built for rung 1 of the Deep's gear).
 # Loot: none here. The run pays it out of the Reliquaries behind the arena.
 # ============================================================
 id: dungeon_frostbound
