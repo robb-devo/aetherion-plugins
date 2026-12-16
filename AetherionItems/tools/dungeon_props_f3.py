@@ -30,9 +30,20 @@ _NAMES = (
     'dgn3_council_seat', 'dgn3_round_table',
     # the fire's work
     'dgn3_beam_fallen', 'dgn3_banner', 'dgn3_slag',
+    # (Opus, from where Fable stopped) the robing room, the chapel, the rolls office
+    'dgn3_robe_stand', 'dgn3_glass', 'dgn3_press', 'dgn3_crown_rest', 'dgn3_pew', 'dgn3_pew_ash', 'dgn3_desk',
+    'dgn3_clerk', 'dgn3_pigeonholes', 'dgn3_papers',
+    # the kitchen, the petitioners, the tally hall
+    'dgn3_spit_rack', 'dgn3_block_table', 'dgn3_kettle', 'dgn3_ash_bearer', 'dgn3_bench', 'dgn3_ash_wait',
+    'dgn3_counter', 'dgn3_scales', 'dgn3_coins', 'dgn3_bars_sagged',
+    # the garden, the dance, the library, the hall of audience
+    'dgn3_fountain', 'dgn3_tree_dead', 'dgn3_ash_pair', 'dgn3_harp', 'dgn3_shelves', 'dgn3_shelves_ember',
+    'dgn3_ash_rank',
+    # the herald and the throne
+    'dgn3_rostrum', 'dgn3_throne', 'dgn3_throne_ash',
 )
 FOOT = {'dgn3_gate': -16, 'dgn3_door': -16, 'dgn3_statue_king': -16, 'dgn3_statue_king_b': -16,
-        'dgn3_statue_broken': -16}
+        'dgn3_statue_broken': -16, 'dgn3_throne': -16, 'dgn3_throne_ash': -16}
 
 BLACK = 'minecraft:block/polished_blackstone'
 ROUGH = 'minecraft:block/blackstone'
@@ -204,6 +215,56 @@ def paint(G):
         return base
     G._paint('dgn3_plate', 9310, 4, plate)
 
+    def mirror(x, y):
+        # a pier glass the fire got to: the silver gone dark and run from the top, one gleam, a star of cracks
+        base = G._mix((96, 102, 116), (50, 54, 66), min(1.0, y / 15.0 * 0.6 + ((x * 3 + y) % 5) / 12.0))
+        if abs((x - 4.5) - (y - 3.0) * 0.55) < 0.7 and y < 12:
+            base = (156, 162, 176)
+        if (x * 5 + y // 3) % 7 == 0 and y > 9:
+            base = (34, 32, 38)                                  # where the silver ran
+        dx, dy = x - 10.5, y - 6.5
+        d = math.hypot(dx, dy)
+        if d < 7.5 and abs(math.sin((math.atan2(dy, dx) - 0.3) * 3.0)) * d < 0.6:
+            base = (192, 196, 206)
+        return base
+    G._paint('dgn3_mirror', 9311, 3, mirror)
+
+    def robe(x, y):
+        # court velvet, deep red gone brown in the folds, a gilt hem; scorched through in holes
+        base = (94, 26, 30) if x % 4 not in (0, 3) else (66, 20, 24)
+        if y >= 14:
+            base = (178, 130, 52) if (x + y) % 3 else (122, 88, 40)
+        for (hx, hy, hr) in ((5.5, 9.5, 1.6), (12.0, 4.0, 1.2), (2.0, 2.5, 0.9)):
+            d = math.hypot(x - hx, y - hy)
+            if d < hr:
+                return (22, 18, 18)
+            if d < hr + 0.9:
+                return (48, 26, 24)
+        return base
+    G._paint('dgn3_robe', 9312, 4, robe)
+
+    def spines(x, y):
+        # a shelf of burnt books, spine by spine: dark leathers, gilt bands, the fire's black come down from the top
+        widths = (2, 1, 2, 3, 1, 2, 2, 3)
+        acc, i = 0, 0
+        while acc + widths[i % 8] <= x:
+            acc += widths[i % 8]
+            i += 1
+        top = 1 + (i * 5) % 4
+        if y < top:
+            return (18, 14, 14)
+        cols = ((72, 30, 28), (44, 50, 36), (60, 42, 30), (36, 36, 46), (82, 58, 36))
+        base = cols[i % 5]
+        if x == acc:
+            base = G._mix(base, (16, 14, 14), 0.6)
+        if y in (top + 2, 12) and i % 3 != 1:
+            base = (150, 110, 46)
+        burn = 6 + 3 * math.sin(i * 1.7) - top
+        if y < top + burn and (x * 3 + y * 5 + i) % 4:
+            base = G._mix(base, (20, 18, 18), 0.8)
+        return base
+    G._paint('dgn3_spines', 9313, 4, spines)
+
 
 TEX = {'k': BLACK, 'q': ROUGH, 'c': COAL}
 
@@ -212,6 +273,8 @@ def tex(G, **more):
     t = {'g': G.NS + 'dgn3_gilt', 'o': G.NS + 'dgn3_gold', 'w': G.NS + 'dgn3_char', 'a': G.NS + 'dgn3_ash',
          's': G.NS + 'dgn3_stone', 'f': G.NS + 'dgn3_scar', 'e': G.NS + 'dgn3_ember', 'n': G.NS + 'dgn3_plate'}
     t.update(TEX)
+    t.update({'i': G.NS + 'dgn_iron', 'r': G.NS + 'dgn_roll', 'v': G.NS + 'dgn3_robe', 'm': G.NS + 'dgn3_mirror',
+              'b': G.NS + 'dgn3_spines', 'x': G.NS + 'dgn3_cloth'})
     t.update(more)
     return t
 
@@ -653,3 +716,552 @@ def dgn3_slag(G):
            B(3.0, 0.7, 4.0, 10.0, 1.3, 10.0, '#g')]
     els += G._lumps(rng, 1.0, 15.0, 1.0, 15.0, 0.0, 1.7, 6, ('#g', '#o', '#k'), size=(1.6, 2.8))
     return M(G, els, G.NS + 'dgn3_gilt')
+
+
+# ---------------------------------------------------------------------------------------------- the robing room
+def _plane(e, keep=('north', 'south')):
+    """A flat piece: only the faces named stay (cloth, glass, a page)."""
+    for side in list(e['faces']):
+        if side not in keep:
+            del e['faces'][side]
+    return e
+
+
+def dgn3_robe_stand(G):
+    """A court robe on its stand, burnt to the wire it was shaped on: a black foot and pole, gilt shoulders, the
+    hoops of the skirt's frame and a few rags of velvet still hanging from the collar; the rest is ash at its foot."""
+    els = oct(B(3.6, 0.0, 3.6, 12.4, 1.6, 12.4, '#k'))
+    els += [B(7.3, 1.6, 7.3, 8.7, 26.4, 8.7, '#k'), B(2.0, 23.0, 7.0, 14.0, 24.6, 9.0, '#g'),
+            B(1.4, 22.4, 6.6, 2.6, 25.2, 9.4, '#o'), B(13.4, 22.4, 6.6, 14.6, 25.2, 9.4, '#o')]
+    els += oct(B(6.4, 26.4, 6.4, 9.6, 29.4, 9.6, '#g'))
+    for (y, rr) in ((2.6, 6.8), (8.0, 5.8), (13.4, 4.6), (18.2, 4.9), (22.2, 5.6)):
+        els += ring(8.0, 8.0, y, y + 0.5, rr, 0.5, '#i')
+    for (y0, y1, rr) in ((2.6, 13.6, 5.7), (13.4, 22.4, 4.9)):
+        for (x, z) in ((8.0 - rr, 8.0), (8.0 + rr, 8.0), (8.0, 8.0 - rr), (8.0, 8.0 + rr)):
+            els.append(B(x - 0.25, y0, z - 0.25, x + 0.25, y1, z + 0.25, '#i'))
+    els += [_plane(B(3.0, 11.0, 12.9, 6.6, 22.6, 13.2, '#v', uv=[0, 2, 6, 16])),
+            _plane(B(9.8, 14.6, 13.0, 12.6, 22.6, 13.3, '#v', uv=[8, 6, 12, 16])),
+            _plane(B(3.4, 9.0, 2.6, 6.8, 22.6, 2.9, '#v', uv=[2, 0, 6, 16])),
+            _plane(B(9.8, 16.0, 2.6, 11.8, 22.6, 2.9, '#v', uv=[10, 8, 12, 16])),
+            B(5.0, 21.8, 5.0, 11.0, 23.0, 11.0, '#v')]
+    rng = random.Random(9326)
+    els += G._lumps(rng, 1.0, 15.0, 1.0, 15.0, 1.4, 3.4, 7, ('#a', '#a', '#v', '#a'), size=(2.0, 3.6))
+    return M(G, els, G.NS + 'dgn3_robe')
+
+
+def dgn3_glass(G):
+    """A pier glass of the court standing against the wall (z = 0): a gilt frame nearly two blocks high with the
+    crown over it; the glass cracked from one blow and its silver run dark in the heat; a shard at its foot."""
+    els = [B(0.6, 0.0, 0.0, 15.4, 1.6, 3.4, '#k'),
+           B(1.0, 1.6, 0.2, 2.8, 26.0, 2.2, '#g'), B(13.2, 1.6, 0.2, 15.0, 26.0, 2.2, '#g'),
+           B(1.0, 1.6, 0.2, 15.0, 3.4, 2.2, '#g'), B(1.0, 24.2, 0.2, 15.0, 26.0, 2.2, '#g'),
+           B(0.4, 12.0, 0.0, 1.4, 14.6, 2.6, '#o'), B(14.6, 12.0, 0.0, 15.6, 14.6, 2.6, '#o'),
+           B(2.8, 3.4, 0.0, 13.2, 24.2, 0.8, '#k'),
+           _plane(B(2.8, 3.4, 1.0, 13.2, 24.2, 1.2, '#m', uv=[0, 0, 16, 16], shade=False), ('south',))]
+    els += _crown(3.0, 25.6, 0.4, 2.0, '#o')
+    for (x, y, h) in ((4.2, 3.4, 3.0), (6.6, 3.4, 1.6), (9.8, 3.4, 4.4), (11.6, 3.4, 2.2)):
+        els.append(B(x, y, 1.1, x + 0.9, y + h, 1.5, '#k'))                # the silver, run down
+    els += [B(5.0, 0.0, 6.0, 9.0, 0.3, 9.6, '#m', r=R(22.5, 'y', 7.0, 0.0, 7.8)),
+            B(10.0, 0.0, 4.4, 12.0, 0.3, 6.6, '#m', r=R(-45, 'y', 11.0, 0.0, 5.5))]
+    return M(G, els, G.NS + 'dgn3_gilt')
+
+
+def dgn3_press(G):
+    """A court press against the wall (z = 0), two blocks high: charred boards in iron straps, one door burnt off
+    and the other hanging open; on its shelves what was kept there, as ash, and a few rolls the fire missed."""
+    els = [B(1.0, 0.0, 0.0, 15.0, 1.6, 12.0, '#w'),
+           B(1.0, 1.6, 0.0, 2.4, 30.0, 12.0, '#w'), B(13.6, 1.6, 0.0, 15.0, 30.0, 12.0, '#w'),
+           B(2.4, 1.6, 0.0, 13.6, 30.0, 1.0, '#w'), B(0.4, 30.0, 0.0, 15.6, 31.8, 12.8, '#w')]
+    for y in (9.0, 16.4, 23.4):
+        els.append(B(2.4, y, 1.0, 13.6, y + 0.8, 11.4, '#w'))
+    for y in (3.0, 14.0, 27.0):
+        els += [B(0.7, y, 10.6, 2.6, y + 1.3, 12.3, '#i'), B(13.4, y, 10.6, 15.3, y + 1.3, 12.3, '#i')]
+    els.append(B(8.6, 2.0, 11.6, 15.0, 29.4, 12.6, '#w', r=R(-45, 'y', 15.0, 15.0, 12.0)))   # the door left
+    els += [B(9.2, 6.0, 12.6, 14.4, 7.2, 12.9, '#i', r=R(-45, 'y', 15.0, 15.0, 12.0)),
+            B(9.2, 24.0, 12.6, 14.4, 25.2, 12.9, '#i', r=R(-45, 'y', 15.0, 15.0, 12.0))]
+    els.append(B(1.0, 2.0, 12.0, 2.8, 11.0, 12.8, '#w'))                   # and the stub of the other
+    rng = random.Random(9327)
+    for y in (1.6, 9.8, 17.2, 24.2):
+        els += G._lumps(rng, 2.6, 13.4, 1.4, 11.0, y, y + 2.6, 4, ('#a', '#a', '#w'), size=(1.8, 3.2))
+    els += oct(B(3.4, 17.2, 4.0, 6.0, 19.8, 11.0, '#r'), 'z') + oct(B(6.2, 17.2, 5.0, 8.8, 19.8, 11.0, '#r'), 'z')
+    els += oct(B(9.0, 9.8, 3.0, 11.6, 12.4, 10.6, '#r'), 'z')
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+# ---------------------------------------------------------------------------------------------- the crown chapel
+def dgn3_crown_rest(G):
+    """Where the crown lay on feast days: a gilt stand and a cushion of court velvet with the ring of the crown
+    still pressed into it. Nothing on it."""
+    els = oct(B(4.0, 0.0, 4.0, 12.0, 1.6, 12.0, '#k'))
+    els += oct(B(6.2, 1.6, 6.2, 9.8, 9.0, 9.8, '#g'))
+    els += oct(B(5.2, 6.4, 5.2, 10.8, 7.4, 10.8, '#o'))
+    els += [B(3.4, 9.0, 3.4, 12.6, 10.0, 12.6, '#g'), B(3.8, 10.0, 3.8, 12.2, 12.4, 12.2, '#v')]
+    for (x, z) in ((3.6, 3.6), (12.4, 3.6), (3.6, 12.4), (12.4, 12.4)):
+        els.append(B(x - 0.6, 9.2, z - 0.6, x + 0.6, 12.0, z + 0.6, '#o'))
+    els += ring(8.0, 8.0, 12.4, 12.6, 2.8, 0.7, '#c')
+    return M(G, els, G.NS + 'dgn3_gilt')
+
+
+def _pew():
+    """A chapel pew two blocks long (x -8..24): its back at the rear (z 0..2), the seat, the kneeler in front; it
+    faces +z."""
+    els = tiled([-6.6, 0.0, 0.4], [22.6, 16.0, 2.0], '#w') + tiled([-6.6, 7.0, 2.0], [22.6, 8.4, 9.4], '#w')
+    els += tiled([-6.6, 1.4, 11.0], [22.6, 3.0, 14.0], '#w') + tiled([-6.6, 15.0, -0.2], [22.6, 16.4, 2.6], '#w')
+    for x in (-8.0, 22.6):
+        els += [B(x, 0.0, 0.0, x + 1.4, 17.0, 10.0, '#w'), B(x, 17.0, 0.0, x + 1.4, 18.4, 1.8, '#g'),
+                B(x + 0.2, 0.0, 10.0, x + 1.2, 2.4, 14.2, '#w')]
+    els += [B(7.3, 0.0, 3.0, 8.7, 7.0, 8.0, '#w'), B(7.3, 0.0, 11.6, 8.7, 1.4, 13.4, '#w')]
+    return els
+
+
+def dgn3_pew(G):
+    """An empty pew of the palace chapel, charred."""
+    return M(G, _pew(), G.NS + 'dgn3_char')
+
+
+def _pew_kneeler(cx, lean):
+    """One of the congregation, as ash, kneeling at the pew towards +z, arms on the back of the pew in front."""
+    r = R(-lean, 'x', cx, 11.0, 12.4)
+    return [B(cx - 3.0, 3.0, 6.0, cx + 3.0, 5.4, 13.8, '#a'), B(cx - 3.2, 5.4, 10.8, cx + 3.2, 11.4, 14.0, '#a'),
+            B(cx - 3.4, 11.0, 10.4, cx + 3.4, 19.4, 14.4, '#a', r=r), B(cx - 2.4, 19.0, 11.0, cx + 2.4, 23.2, 15.0, '#a', r=r),
+            B(cx - 4.0, 15.2, 13.0, cx - 2.6, 16.6, 18.2, '#a'), B(cx + 2.6, 15.2, 13.0, cx + 4.0, 16.6, 18.2, '#a')]
+
+
+def dgn3_pew_ash(G):
+    """A pew of the chapel with two of the congregation still at it: ash, kneeling towards the rest, their arms on
+    the pew in front."""
+    els = _pew() + _pew_kneeler(0.0, 22.5) + _pew_kneeler(16.0, 22.5)
+    els += [B(-6.0, 1.4, 14.0, 22.0, 1.9, 16.0, '#a')]
+    return M(G, els, G.NS + 'dgn3_ash')
+
+
+# ---------------------------------------------------------------------------------------------- the rolls office
+def dgn3_desk(G):
+    """A clerk's desk, charred: a sloped top on four legs (its low front edge towards -z, where the clerk sits), a
+    rail of ink pots behind, a leaf or two of the rolls still on it."""
+    slope = R(22.5, 'x', 8.0, 12.0, 1.0)
+    els = [B(1.4, 0.0, 1.4, 2.8, 12.0, 2.8, '#w'), B(13.2, 0.0, 1.4, 14.6, 12.0, 2.8, '#w'),
+           B(1.4, 0.0, 12.4, 2.8, 16.4, 13.8, '#w'), B(13.2, 0.0, 12.4, 14.6, 16.4, 13.8, '#w'),
+           B(2.8, 3.0, 1.8, 13.2, 4.2, 2.6, '#w'), B(2.8, 3.0, 12.6, 13.2, 4.2, 13.4, '#w'),
+           B(1.0, 12.0, 1.0, 15.0, 13.0, 13.4, '#w', r=slope),
+           B(1.0, 16.4, 11.6, 15.0, 17.4, 15.4, '#w')]
+    els += [B(3.0, 13.0, 2.4, 8.0, 13.2, 9.0, '#r', r=slope), B(8.6, 13.0, 4.0, 13.0, 13.2, 10.4, '#c', r=slope)]
+    for x in (3.4, 6.2):
+        els += oct(B(x, 17.4, 12.4, x + 2.0, 19.4, 14.4, '#c'))
+    els.append(B(10.4, 17.4, 13.0, 11.0, 22.0, 13.6, '#a', r=R(22.5, 'z', 10.7, 17.4, 13.3)))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_clerk(G):
+    """A clerk who did not look up: ash on a three-legged stool, bowed over the desk in front of him (set the desk
+    one cell on, towards +z), one arm still out along it."""
+    lean = R(-45, 'x', 8.0, 10.6, 6.8)
+    els = oct(B(4.4, 7.0, 3.6, 11.6, 8.4, 10.8, '#w'))
+    els += [B(5.0, 0.0, 4.0, 6.2, 7.0, 5.2, '#w'), B(9.8, 0.0, 4.0, 11.0, 7.0, 5.2, '#w'),
+            B(7.4, 0.0, 9.4, 8.6, 7.0, 10.6, '#w'),
+            B(4.6, 8.4, 4.6, 11.4, 11.0, 13.6, '#a'),
+            B(4.8, 0.0, 11.4, 7.4, 8.4, 13.6, '#a'), B(8.6, 0.0, 11.4, 11.2, 8.4, 13.6, '#a'),
+            B(4.4, 10.6, 4.6, 11.6, 19.6, 9.0, '#a', r=lean), B(5.4, 19.2, 4.8, 10.6, 23.6, 9.4, '#a', r=lean),
+            B(10.8, 13.4, 11.0, 12.2, 14.8, 21.0, '#a'), B(3.6, 13.0, 9.6, 5.0, 14.4, 15.0, '#a')]
+    rng = random.Random(9328)
+    els += G._lumps(rng, 3.0, 13.0, 2.0, 15.0, 0.0, 1.6, 4, ('#a',), size=(1.8, 3.0))
+    return M(G, els, G.NS + 'dgn3_ash')
+
+
+def dgn3_pigeonholes(G):
+    """A rack of pigeonholes on the wall (z = 0), two blocks high: charred cubbies, the end of a roll in some, ash
+    where the rest were."""
+    els = [B(0.4, 0.0, 0.0, 15.6, 30.0, 0.8, '#w'), B(-0.2, 30.0, 0.0, 16.2, 31.6, 7.6, '#w')]
+    for x in (0.4, 4.2, 8.0, 11.8, 15.6):
+        els.append(B(x - 0.4, 0.0, 0.8, x + 0.4, 30.0, 7.0, '#w'))
+    for y in (0.0, 5.0, 10.0, 15.0, 20.0, 25.0):
+        els.append(B(0.0, y, 0.8, 16.0, y + 0.8, 7.0, '#w'))
+    rng = random.Random(9329)
+    for row in range(6):
+        for col in range(4):
+            x, y = 2.3 + col * 3.8, row * 5.0 + 0.8
+            h = rng.random()
+            if h < 0.45:
+                for k in range(1 if h < 0.25 else 2):
+                    cx = x + (k - 0.5) * 1.4 if h >= 0.25 else x
+                    els += oct(B(cx - 0.9, y + 0.1 + k * 1.3, 3.6, cx + 0.9, y + 1.9 + k * 1.3, 7.3, '#r'), 'z')
+            elif h < 0.75:
+                els.append(B(x - 1.4, y, 1.6, x + 1.4, y + rng.uniform(0.6, 1.6), 6.6, '#a'))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_papers(G):
+    """Leaves of the rolls on the floor, burnt at their edges and curling, and the ash of the ones that went."""
+    rng = random.Random(9330)
+    els = [B(1.0, 0.0, 2.0, 15.0, 0.2, 14.0, '#a')]
+    for i in range(7):
+        x, z = rng.uniform(3.0, 13.0), rng.uniform(3.0, 13.0)
+        w, d = rng.uniform(3.0, 4.6), rng.uniform(4.0, 5.6)
+        a = rng.choice((-45, -22.5, 0, 22.5, 45))
+        y = 0.2 + i * 0.06
+        t = '#c' if i % 3 == 2 else '#r'
+        els.append(B(x - w / 2, y, z - d / 2, x + w / 2, y + 0.12, z + d / 2, t, r=R(a, 'y', x, y, z)))
+        if i % 2:
+            els.append(B(x - w / 2, y, z + d / 2 - 0.5, x + w / 2, y + 1.1, z + d / 2, t, r=R(a, 'y', x, y, z)))
+    return M(G, els, G.NS + 'dgn3_ash', r=G.NS + 'dgn_roll')
+
+
+# ---------------------------------------------------------------------------------------------- the great kitchen
+def dgn3_spit_rack(G):
+    """A kitchen hearth's spit: two iron firedogs, the spit across them with what was turning on it burnt to coal,
+    the cold ash of the fire under it, the fat run into the tray. A block wide; set it in a hearth."""
+    els = [B(0.0, 0.0, 1.0, 16.0, 0.8, 15.0, '#a')]
+    for x in (2.0, 14.0):
+        els += [B(x - 0.8, 0.8, 4.0, x + 0.8, 1.8, 12.0, '#i'), B(x - 0.7, 1.8, 7.3, x + 0.7, 14.0, 8.7, '#i'),
+                B(x - 1.2, 12.0, 7.0, x + 1.2, 12.8, 9.0, '#i'), B(x - 0.6, 14.0, 7.4, x + 0.6, 16.2, 8.6, '#i')]
+    els += [B(-1.0, 12.8, 7.6, 17.0, 13.6, 8.4, '#i'), B(-2.0, 12.4, 7.2, -1.0, 16.0, 8.8, '#i'),
+            B(-3.6, 15.0, 7.4, -1.0, 16.0, 8.6, '#i'),
+            B(5.0, 10.4, 5.6, 11.0, 15.4, 10.4, '#c'), B(4.0, 11.4, 6.6, 5.0, 14.4, 9.4, '#w'),
+            B(11.0, 11.0, 6.4, 12.4, 13.0, 9.6, '#c'),
+            B(4.0, 0.8, 4.6, 12.0, 1.6, 11.4, '#i'), B(5.0, 1.6, 5.6, 11.0, 2.0, 10.4, '#g')]
+    rng = random.Random(9331)
+    els += G._lumps(rng, 1.0, 15.0, 1.0, 15.0, 0.6, 2.6, 7, ('#a', '#c', '#a', '#w'), size=(1.8, 3.2))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_block_table(G):
+    """A kitchen block table, a block and a half long (x -4..20): a top two hands thick on heavy legs, charred, a
+    cleaver still standing in it, a joint burnt to coal, a bowl, the ash of what else was on it."""
+    els = tiled([-4.0, 10.0, 1.0], [20.0, 14.0, 15.0], '#w') + tiled([-2.0, 3.0, 7.2], [18.0, 4.4, 8.8], '#w')
+    for (x, z) in ((-3.2, 2.0), (16.8, 2.0), (-3.2, 11.6), (16.8, 11.6)):
+        els.append(B(x, 0.0, z, x + 2.4, 10.0, z + 2.4, '#w'))
+    els += [B(9.8, 12.6, 4.0, 10.4, 17.6, 9.6, '#i'), B(9.6, 15.0, 9.6, 10.6, 16.4, 14.6, '#w'),
+            B(0.0, 14.0, 4.0, 6.0, 17.0, 9.0, '#c', r=R(22.5, 'y', 3.0, 14.0, 6.5)),
+            B(5.6, 14.6, 5.6, 8.0, 15.8, 6.8, '#a', r=R(22.5, 'y', 3.0, 14.0, 6.5)),
+            B(-3.0, 14.0, 9.6, 5.0, 14.3, 14.0, '#a')]
+    els += oct(B(13.0, 14.0, 9.6, 17.4, 15.8, 14.0, '#i')) + oct(B(13.8, 15.4, 10.4, 16.6, 15.9, 13.2, '#a'))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_kettle(G):
+    """A great kitchen kettle of iron on its three feet, full of the ash that came down into it, a ladle left in."""
+    els = [B(3.0, 0.0, 3.0, 4.4, 3.0, 4.4, '#i'), B(11.6, 0.0, 3.0, 13.0, 3.0, 4.4, '#i'),
+           B(7.3, 0.0, 12.0, 8.7, 3.0, 13.4, '#i')]
+    els += oct(B(2.4, 2.0, 2.4, 13.6, 11.0, 13.6, '#i')) + oct(B(1.4, 4.0, 1.4, 14.6, 9.0, 14.6, '#i'))
+    els += ring(8.0, 8.0, 11.0, 12.4, 6.4, 1.0, '#i') + oct(B(3.0, 10.4, 3.0, 13.0, 11.2, 13.0, '#a'))
+    els += [B(0.2, 8.6, 7.2, 1.4, 12.4, 8.8, '#i'), B(14.6, 8.6, 7.2, 15.8, 12.4, 8.8, '#i'),
+            B(9.4, 10.0, 9.0, 10.4, 21.0, 10.0, '#i', r=R(-22.5, 'x', 9.9, 10.0, 9.5))]
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_ash_bearer(G):
+    """One of the cooks at the pass with the next course: ash in an apron and a tall cap, both arms out under a
+    gilt tray, its cover still on. Nearly two blocks."""
+    els = [B(3.4, 0.0, 3.6, 12.6, 3.0, 12.4, '#a')]
+    els += oct(B(4.6, 3.0, 4.8, 11.4, 14.0, 11.2, '#a'))
+    els += [B(4.4, 14.0, 5.4, 11.6, 23.0, 10.6, '#a'), B(5.0, 6.0, 10.6, 11.0, 18.0, 11.4, '#a'),
+            B(5.6, 23.0, 5.6, 10.4, 28.0, 10.4, '#a'), B(5.4, 27.6, 5.4, 10.6, 31.6, 10.6, '#a'),
+            B(2.9, 16.4, 6.6, 4.4, 22.4, 9.4, '#a'), B(11.6, 16.4, 6.6, 13.1, 22.4, 9.4, '#a'),
+            B(2.9, 16.4, 9.4, 4.4, 18.0, 15.4, '#a'), B(11.6, 16.4, 9.4, 13.1, 18.0, 15.4, '#a'),
+            B(2.2, 18.0, 10.0, 13.8, 18.8, 17.6, '#g'), B(7.4, 22.6, 13.2, 8.6, 23.8, 14.4, '#o')]
+    els += oct(B(4.6, 18.8, 10.6, 11.4, 22.6, 17.4, '#g'))
+    return M(G, els, G.NS + 'dgn3_ash')
+
+
+# ---------------------------------------------------------------------------------------------- the petitioners
+def dgn3_bench(G):
+    """A plain bench of the antechamber, charred, two blocks long; the ash of whoever sat on it last, and what he
+    dropped."""
+    els = tiled([-7.6, 7.0, 4.0], [23.6, 8.6, 12.0], '#w') + tiled([-5.0, 2.0, 7.4], [21.0, 3.2, 8.6], '#w')
+    els += [B(-6.4, 0.0, 4.6, -5.0, 7.0, 11.4, '#w'), B(21.0, 0.0, 4.6, 22.4, 7.0, 11.4, '#w'),
+            B(7.3, 0.0, 5.0, 8.7, 7.0, 11.0, '#w'),
+            B(10.0, 8.6, 4.6, 21.0, 9.0, 11.4, '#a'), B(-2.0, 0.0, 13.0, 3.0, 1.4, 14.4, '#r')]
+    rng = random.Random(9332)
+    els += G._lumps(rng, 11.0, 20.0, 5.0, 11.0, 8.6, 10.8, 4, ('#a',), size=(2.0, 3.4))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_ash_wait(G):
+    """A petitioner, as ash, still in the line: a plain cloak, the head bowed, both hands holding the petition
+    before him."""
+    nod = R(-22.5, 'x', 8.0, 22.6, 8.0)
+    els = [B(3.6, 0.0, 3.8, 12.4, 2.6, 12.2, '#a')]
+    els += oct(B(4.8, 2.6, 5.0, 11.2, 15.0, 11.0, '#a'))
+    els += [B(4.6, 15.0, 5.6, 11.4, 23.0, 10.4, '#a'), B(4.0, 20.0, 5.0, 12.0, 23.4, 10.8, '#a'),
+            B(5.8, 22.6, 6.0, 10.2, 27.0, 10.4, '#a', r=nod), B(5.4, 25.8, 5.6, 10.6, 27.6, 10.8, '#a', r=nod),
+            B(3.6, 16.0, 6.4, 4.8, 22.6, 9.6, '#a'), B(11.2, 16.0, 6.4, 12.4, 22.6, 9.6, '#a'),
+            B(4.4, 15.4, 9.6, 11.6, 17.0, 12.4, '#a'), B(5.6, 16.4, 11.4, 10.4, 17.6, 12.8, '#r')]
+    rng = random.Random(9333)
+    els += G._lumps(rng, 1.0, 15.0, 1.0, 15.0, 0.0, 1.4, 4, ('#a',), size=(2.0, 3.0))
+    return M(G, els, G.NS + 'dgn3_ash', r=G.NS + 'dgn_roll')
+
+
+# ---------------------------------------------------------------------------------------------- the tally hall
+def dgn3_counter(G):
+    """A teller's counter, two blocks long: charred, a gilt lip on the public side (+z), the coin still in stacks
+    run together into puddles, a counting board, the ledger. The teller sits on its -z side."""
+    els = tiled([-7.6, 13.0, 1.0], [23.6, 14.6, 13.0], '#w') + tiled([-7.6, 0.0, 12.0], [23.6, 13.0, 13.6], '#w')
+    els += tiled([-8.0, 14.6, 12.4], [24.0, 16.0, 14.0], '#g')
+    els += [B(-7.2, 0.0, 1.4, -5.8, 13.0, 2.8, '#w'), B(21.8, 0.0, 1.4, 23.2, 13.0, 2.8, '#w')]
+    for x in (-2.0, 8.0, 18.0):
+        els.append(B(x - 3.6, 2.4, 13.6, x + 3.6, 10.6, 14.0, '#g'))
+    for (x, z, h) in ((-4.0, 4.0, 2.4), (-2.2, 6.0, 1.4), (3.0, 5.0, 3.2), (4.8, 3.6, 1.8), (19.0, 8.0, 2.6)):
+        els += oct(B(x - 1.0, 14.6, z - 1.0, x + 1.0, 14.6 + h, z + 1.0, '#o'))
+    els += [B(0.0, 14.6, 6.0, 7.0, 15.0, 11.0, '#o', r=R(22.5, 'y', 3.5, 14.6, 8.5)),
+            B(-6.6, 14.6, 7.0, -1.0, 15.0, 11.6, '#k'), B(-6.0, 15.0, 8.0, -1.6, 15.2, 8.4, '#g'),
+            B(-6.0, 15.0, 10.0, -1.6, 15.2, 10.4, '#g'),
+            B(9.0, 14.6, 3.0, 15.6, 15.4, 9.0, '#r'), B(12.0, 14.6, 2.8, 12.6, 15.6, 9.2, '#w'),
+            B(16.0, 14.6, 2.0, 22.0, 14.9, 6.0, '#a')]
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_scales(G):
+    """The Tally Hall's great balance: a black post, the gilt beam tipped one way, a pan on each end; in the low
+    pan the gold it was weighing, run into one lump."""
+    tip = R(22.5, 'z', 8.0, 24.0, 8.0)
+    els = oct(B(3.0, 0.0, 3.0, 13.0, 2.0, 13.0, '#k')) + oct(B(6.6, 2.0, 6.6, 9.4, 25.0, 9.4, '#k'))
+    els += oct(B(6.0, 25.0, 6.0, 10.0, 27.0, 10.0, '#o'))
+    els += [B(-6.0, 23.4, 7.4, 22.0, 24.6, 8.6, '#g', r=tip), B(7.6, 24.0, 8.6, 8.4, 30.6, 9.0, '#o', r=tip),
+            B(-5.3, 6.8, 7.7, -4.5, 18.6, 8.3, '#g'), B(20.5, 17.6, 7.7, 21.3, 29.4, 8.3, '#g')]
+    els += oct(B(-9.0, 6.0, 4.0, -1.0, 6.8, 12.0, '#o')) + oct(B(17.0, 16.8, 4.0, 25.0, 17.6, 12.0, '#o'))
+    els += [B(-7.0, 6.8, 6.0, -3.0, 8.8, 10.0, '#o', r=R(22.5, 'y', -5.0, 6.8, 8.0))]
+    return M(G, els, G.NS + 'dgn3_gilt')
+
+
+def dgn3_coins(G):
+    """A spill of the treasury's coin on the floor: loose pieces, a little heap, and where it lay hottest a puddle
+    of gold with the coins sunk in it."""
+    rng = random.Random(9334)
+    els = [B(6.0, 0.0, 5.0, 14.0, 0.4, 12.0, '#o'), B(8.0, 0.0, 3.0, 13.0, 0.3, 14.0, '#o', r=R(22.5, 'y', 10.5, 0.0, 8.5))]
+    for i in range(16):
+        x, z = rng.uniform(1.5, 14.5), rng.uniform(1.5, 14.5)
+        y = 0.4 if (6.0 < x < 14.0 and 5.0 < z < 12.0) else 0.0
+        els.append(B(x - 0.8, y, z - 0.8, x + 0.8, y + 0.4, z + 0.8, '#o',
+                     r=R(rng.choice((0, 22.5, 45, -22.5)), 'y', x, y, z)))
+    els += G._lumps(rng, 1.0, 7.0, 2.0, 8.0, 0.0, 2.4, 5, ('#o', '#o', '#g'), size=(1.4, 2.2))
+    return M(G, els, G.NS + 'dgn3_gold')
+
+
+def dgn3_bars_sagged(G):
+    """The strongroom's grille after the heat: iron bars two blocks wide and two high (x -8..24) in the plane
+    z = 8, sagged out of true and bowed towards +z, one broken and down, one fallen out; slag run down them."""
+    els = tiled([-8.0, 0.0, 7.0], [24.0, 2.0, 9.0], '#i') + tiled([-8.0, 29.0, 7.0], [24.0, 31.0, 9.0], '#i')
+    for i, x in enumerate((-6.0, -2.0, 2.0, 6.0, 10.0, 14.0, 18.0, 22.0)):
+        if x in (2.0, 6.0, 10.0):
+            k = 1.0 if x == 6.0 else 0.75
+            els += [B(x - 0.8, 2.0, 7.2, x + 0.8, 10.0, 8.8, '#i'),
+                    B(x - 0.8, 10.0, 7.2, x + 0.8, 10.0 + 11.5 * k, 8.8, '#i', r=R(-22.5, 'x', x, 10.0, 8.0)),
+                    B(x - 0.8, 29.0 - 9.0 * k, 7.2, x + 0.8, 29.0, 8.8, '#i', r=R(22.5, 'x', x, 29.0, 8.0)),
+                    B(x - 1.0, 9.0, 7.0, x + 1.0, 11.4, 9.0, '#g')]
+        elif x == 14.0:
+            els += [B(x - 0.8, 2.0, 7.2, x + 0.8, 12.0, 8.8, '#i'), B(x - 0.8, 22.0, 7.2, x + 0.8, 29.0, 8.8, '#i'),
+                    B(x - 0.8, 0.0, 12.0, x + 0.8, 1.6, 26.0, '#i', r=R(22.5, 'y', x, 0.0, 12.0))]
+        elif x == 18.0:
+            els += [B(x - 0.8, 2.0, 7.2, x + 0.8, 5.0, 8.8, '#i'), B(x - 0.8, 25.0, 7.2, x + 0.8, 29.0, 8.8, '#i'),
+                    B(x - 6.0, 0.0, 11.0, x + 6.0, 1.6, 12.6, '#i', r=R(-22.5, 'y', x, 0.0, 12.0))]
+        else:
+            els.append(B(x - 0.8, 2.0, 7.2, x + 0.8, 29.0, 8.8, '#i'))
+    for (x, y, h) in ((-2.0, 20.0, 3.0), (22.0, 12.0, 4.0), (-6.0, 6.0, 2.0)):
+        els.append(B(x - 1.0, y, 7.0, x + 1.0, y + h, 9.0, '#g'))
+    els += [B(1.0, 0.0, 9.0, 11.0, 0.5, 15.0, '#g'), B(4.0, 0.5, 10.0, 8.0, 0.9, 13.0, '#o')]
+    return M(G, els, G.NS + 'dgn_iron')
+
+
+# ---------------------------------------------------------------------------------------------- the outer court
+def dgn3_fountain(G):
+    """The garden fountain's heart, for a basin built of stone: a shaft of the court's dark stone, two dishes, a
+    gilt crown on top. It has not run since the fire; ash fills its dishes."""
+    els = oct(B(3.0, 0.0, 3.0, 13.0, 3.0, 13.0, '#k')) + oct(B(5.2, 3.0, 5.2, 10.8, 13.0, 10.8, '#s'))
+    els += oct(B(4.4, 6.0, 4.4, 11.6, 7.0, 11.6, '#g'))
+    els += oct(B(-2.0, 13.0, -2.0, 18.0, 14.6, 18.0, '#s')) + ring(8.0, 8.0, 14.6, 16.4, 10.0, 1.2, '#s')
+    els += oct(B(-0.6, 14.6, -0.6, 16.6, 15.8, 16.6, '#a'))
+    els += oct(B(6.0, 15.8, 6.0, 10.0, 23.0, 10.0, '#s'))
+    els += oct(B(2.4, 23.0, 2.4, 13.6, 24.2, 13.6, '#s')) + ring(8.0, 8.0, 24.2, 25.4, 5.6, 0.9, '#s')
+    els += oct(B(3.4, 24.2, 3.4, 12.6, 25.0, 12.6, '#a')) + oct(B(6.6, 25.0, 6.6, 9.4, 27.0, 9.4, '#g'))
+    els += oct(B(5.6, 27.0, 5.6, 10.4, 28.4, 10.4, '#o'))
+    for (x, z) in ((5.6, 5.6), (9.4, 5.6), (5.6, 9.4), (9.4, 9.4)):
+        els.append(B(x, 28.4, z, x + 1.0, 30.6, z + 1.0, '#o'))
+    els += [B(10.6, 3.0, 7.0, 11.2, 12.0, 8.6, '#g'), B(17.6, 9.0, 7.2, 18.4, 13.0, 8.6, '#g')]
+    return M(G, els, G.NS + 'dgn3_stone')
+
+
+def dgn3_tree_dead(G):
+    """One of the court's garden trees as the fire left it: a charred trunk split at the top, its limbs broken off
+    short, roots gripping the bed, a thread of ember deep in the split. Two blocks; scale it up."""
+    els = oct(B(5.0, 0.0, 5.0, 11.0, 20.0, 11.0, '#w')) + oct(B(5.8, 20.0, 5.8, 10.2, 26.0, 10.2, '#w'))
+    els += [B(5.6, 25.0, 6.0, 7.8, 31.0, 8.2, '#w', r=R(22.5, 'z', 6.7, 25.0, 7.1)),
+            B(8.4, 25.0, 7.8, 10.4, 30.0, 10.0, '#w', r=R(-22.5, 'z', 9.4, 25.0, 8.9)),
+            B(10.0, 0.0, 6.6, 16.0, 2.6, 9.4, '#w', r=R(-22.5, 'z', 10.0, 0.0, 8.0)),
+            B(0.0, 0.0, 6.6, 6.0, 2.6, 9.4, '#w', r=R(22.5, 'z', 6.0, 0.0, 8.0)),
+            B(6.6, 0.0, 10.0, 9.4, 2.6, 16.0, '#w', r=R(22.5, 'x', 8.0, 0.0, 10.0)),
+            B(6.6, 0.0, 0.0, 9.4, 2.6, 6.0, '#w', r=R(-22.5, 'x', 8.0, 0.0, 6.0)),
+            B(10.0, 13.0, 7.0, 21.0, 15.6, 9.6, '#w', r=R(22.5, 'z', 10.0, 14.3, 8.3)),
+            B(-5.0, 17.0, 7.0, 6.0, 19.4, 9.2, '#w', r=R(-22.5, 'z', 6.0, 18.2, 8.1)),
+            B(7.0, 21.0, 9.0, 9.2, 23.0, 19.0, '#w', r=R(-22.5, 'x', 8.1, 22.0, 9.0)),
+            B(18.0, 17.0, 7.6, 19.0, 21.0, 8.6, '#w', r=R(45, 'z', 18.5, 17.0, 8.1)),
+            B(-3.0, 19.0, 7.6, -2.0, 23.0, 8.6, '#w', r=R(-45, 'z', -2.5, 19.0, 8.1))]
+    els += glow([B(7.6, 16.0, 10.05, 8.4, 25.0, 10.45, '#e'), B(7.2, 25.0, 7.4, 8.8, 26.2, 8.6, '#e')])
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+# ---------------------------------------------------------------------------------------------- the long dance
+def dgn3_ash_pair(G):
+    """Two of the dancers in their figure, as ash: facing each other a step apart, hands joined and raised between
+    them, her skirt wide. They did not stop."""
+    els = [B(4.8, 0.0, 1.0, 7.6, 2.0, 4.6, '#a'), B(8.4, 0.0, 1.6, 11.2, 2.0, 5.2, '#a'),
+           B(5.0, 2.0, 1.4, 7.4, 12.0, 4.2, '#a'), B(8.6, 2.0, 1.8, 11.0, 12.0, 4.6, '#a'),
+           B(4.4, 11.0, 0.8, 11.6, 22.0, 5.2, '#a'), B(4.8, 6.0, 0.2, 11.2, 12.0, 1.4, '#a'),
+           B(5.6, 22.0, 1.0, 10.4, 27.0, 5.2, '#a'),
+           B(2.8, 17.0, 2.0, 4.4, 22.0, 4.2, '#a'), B(2.8, 21.0, 3.6, 4.4, 22.6, 8.4, '#a'),
+           B(11.6, 13.6, 2.2, 13.0, 21.0, 4.2, '#a'), B(11.6, 13.6, 4.2, 13.0, 15.0, 10.2, '#a')]
+    els += oct(B(3.0, 0.0, 9.0, 13.0, 4.0, 19.0, '#a')) + oct(B(3.8, 4.0, 9.8, 12.2, 12.0, 18.2, '#a'))
+    els += [B(5.0, 12.0, 11.8, 11.0, 21.0, 16.2, '#a'), B(5.8, 21.0, 12.0, 10.2, 25.6, 16.0, '#a'),
+            B(6.8, 24.6, 15.2, 9.2, 26.8, 17.4, '#a'), B(6.2, 24.8, 11.6, 9.8, 25.6, 16.4, '#o'),
+            B(2.8, 21.0, 8.2, 4.4, 22.6, 12.8, '#a'), B(3.4, 18.0, 12.4, 5.0, 22.0, 14.0, '#a'),
+            B(3.0, 22.2, 7.4, 4.2, 23.4, 9.2, '#a'),
+            B(11.0, 19.0, 5.0, 12.4, 20.4, 12.8, '#a'), B(11.0, 17.0, 12.4, 12.6, 21.0, 14.0, '#a'),
+            B(0.6, 0.0, -0.4, 15.4, 0.5, 19.6, '#a')]
+    return M(G, els, G.NS + 'dgn3_ash')
+
+
+def dgn3_harp(G):
+    """The musicians' harp, charred, on the gallery: the pillar, the neck, the soundbox and what is left of the
+    strings, some snapped and curled. Nearly two blocks."""
+    els = [B(0.6, 0.0, 5.6, 9.0, 2.0, 10.4, '#w'), B(1.6, 2.0, 7.0, 3.4, 27.0, 9.0, '#w'),
+           B(1.2, 24.4, 6.6, 3.8, 25.8, 9.4, '#g'), B(1.2, 2.0, 6.6, 3.8, 3.4, 9.4, '#g'),
+           B(1.6, 27.0, 7.3, 14.6, 29.6, 8.7, '#w'), B(13.0, 26.0, 7.0, 15.4, 30.4, 9.0, '#g'),
+           B(7.2, 1.0, 6.4, 10.4, 28.0, 9.6, '#w', r=R(-22.5, 'z', 8.8, 14.5, 8.0)),
+           B(8.0, 3.0, 9.6, 9.6, 26.0, 9.9, '#g', r=R(-22.5, 'z', 8.8, 14.5, 8.0))]
+    for i, x in enumerate((4.6, 5.8, 7.0, 8.2, 9.4, 10.6, 11.8)):
+        y = 14.5 + (x - 7.07) / 0.414
+        if i in (2, 5):
+            els.append(B(x - 0.15, 22.0, 7.85, x + 0.15, 27.0, 8.15, '#o'))
+            els.append(B(x - 0.15, y, 7.85, x + 0.15, y + 2.0, 8.15, '#o', r=R(45, 'z', x, y, 8.0)))
+        else:
+            els.append(B(x - 0.15, max(2.0, y), 7.85, x + 0.15, 27.0, 8.15, '#o'))
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+# ---------------------------------------------------------------------------------------------- the burnt library
+def _shelves(G, seed, ember):
+    """A library press's face on the wall (z = 0), two blocks high: charred uprights, four shelves of burnt books,
+    some rows gone to ash. `ember`: the fire is still in this one's books."""
+    rng = random.Random(seed)
+    els = [B(0.0, 0.0, 0.0, 16.0, 32.0, 0.8, '#w'), B(0.0, 0.0, 0.8, 1.4, 32.0, 9.0, '#w'),
+           B(14.6, 0.0, 0.8, 16.0, 32.0, 9.0, '#w'), B(-0.4, 30.4, 0.0, 16.4, 32.0, 9.6, '#w')]
+    lights = []
+    for row, y0 in enumerate((1.4, 8.8, 16.2, 23.6)):
+        els.append(B(1.4, y0 - 1.0, 0.8, 14.6, y0, 9.0, '#w'))
+        kind = rng.random()
+        h = 6.0 if row else 5.6
+        if kind < 0.45:
+            els.append(B(1.4, y0, 1.6, 14.6, y0 + h, 8.2, '#b', uv=[0, 16 - h - 2, 16, 16 - 2]))
+        elif kind < 0.75:
+            cut = rng.uniform(5.0, 10.0)
+            els.append(B(1.4, y0, 1.6, cut, y0 + h, 8.2, '#b', uv=[0, 16 - h - 2, cut, 16 - 2]))
+            els.append(B(cut, y0, 1.6, cut + 1.2, y0 + h - 0.4, 8.2, '#b', uv=[3, 2, 4, 2 + h],
+                         r=R(-22.5, 'z', cut, y0, 4.9)))
+            els += G._lumps(rng, cut + 1.0, 14.6, 1.6, 8.2, y0, y0 + 1.6, 3, ('#a', '#a', '#c'), size=(1.6, 2.6))
+        else:
+            els += G._lumps(rng, 1.6, 14.4, 1.6, 8.2, y0, y0 + 1.8, 5, ('#a', '#a', '#c', '#b'), size=(1.6, 2.8))
+        if ember and row in (1, 2):
+            for x in (rng.uniform(3.0, 6.0), rng.uniform(9.0, 12.0)):
+                els += glow([B(x, y0, 7.8, x + 1.4, y0 + rng.uniform(2.0, 4.0), 8.6, '#e')])
+            lights.append((8.0, y0 + 2.0, 8.0))
+    if ember:
+        return M(G, els, G.NS + 'dgn3_char'), lights[:1] or [(8.0, 12.0, 8.0)]
+    return M(G, els, G.NS + 'dgn3_char')
+
+
+def dgn3_shelves(G):
+    return _shelves(G, 9335, False)
+
+
+def dgn3_shelves_ember(G):
+    """Upper presses of the library still smoulder: the embers sit in the books, no flame."""
+    return _shelves(G, 9336, True)
+
+
+# ---------------------------------------------------------------------------------------------- the hall of audience
+def _kneeler(cx, bow, seed):
+    """One of the court kneeling towards -z, as ash (the figure of dgn3_ash_kneel), centred on x = cx."""
+    o = cx - 8.0
+    r = R(bow, 'x', cx, 6.0, 5.6)
+    els = [B(4.4 + o, 0.0, 1.6, 11.6 + o, 3.2, 10.0, '#a'), B(4.4 + o, 3.2, 2.0, 11.6 + o, 7.4, 7.4, '#a'),
+           B(4.4 + o, 6.0, 3.4, 11.6 + o, 15.4, 7.8, '#a', r=r), B(5.6 + o, 15.4, 3.4, 10.4 + o, 19.8, 8.0, '#a', r=r),
+           B(3.2 + o, 7.4, 4.0, 4.4 + o, 15.0, 7.0, '#a', r=r), B(11.6 + o, 7.4, 4.0, 12.8 + o, 15.0, 7.0, '#a', r=r),
+           B(3.0 + o, 0.0, 12.0, 5.0 + o, 1.6, 15.4, '#a'), B(11.0 + o, 0.0, 12.0, 13.0 + o, 1.6, 15.4, '#a')]
+    rng = random.Random(seed)
+    els += _G._lumps(rng, 2.0 + o, 14.0 + o, 0.0, 6.0, 0.0, 1.6, 3, ('#a',), size=(2.0, 3.0))
+    return els
+
+
+def dgn3_ash_rank(G):
+    """Three of the court kneeling side by side, as ash, bowed towards the throne (-z): a rank of the Hall of
+    Audience in one prop (x -9..25)."""
+    els = _kneeler(-4.0, 45, 9337) + _kneeler(8.0, 22.5, 9338) + _kneeler(20.0, 45, 9339)
+    els += [B(5.6, 17.6, 3.6, 10.4, 18.4, 8.2, '#o', r=R(22.5, 'x', 8.0, 6.0, 5.6)),
+            B(-8.0, 0.0, 0.6, 24.0, 0.6, 13.0, '#a')]
+    return M(G, els, G.NS + 'dgn3_ash')
+
+
+# ---------------------------------------------------------------------------------------------- the herald and the throne
+def dgn3_rostrum(G):
+    """The herald's rostrum: an eight-sided drum of black stone with a gilt band, a sloped rest for the roll of
+    those who come before the throne, the herald's long trumpet laid across it, the court's banner hung down its
+    front (+z). The herald stands behind it, towards -z."""
+    rest = R(22.5, 'x', 8.0, 17.6, 9.0)
+    els = oct(B(0.0, 0.0, 0.0, 16.0, 2.0, 16.0, '#k')) + oct(B(1.0, 2.0, 1.0, 15.0, 16.0, 15.0, '#s'))
+    els += oct(B(0.6, 12.0, 0.6, 15.4, 13.6, 15.4, '#g')) + oct(B(0.0, 16.0, 0.0, 16.0, 17.6, 16.0, '#k'))
+    els += [B(3.0, 17.6, 9.0, 13.0, 18.6, 15.0, '#k', r=rest), B(4.0, 18.6, 10.0, 12.0, 18.9, 14.4, '#r', r=rest),
+            B(-6.0, 17.6, 3.0, 21.0, 18.6, 4.0, '#o')]
+    els += oct(B(19.0, 16.8, 1.6, 23.0, 19.4, 5.4, '#o'), 'x')
+    els.append(_plane(B(3.0, 1.0, 15.4, 13.0, 15.4, 15.8, '#x', uv=[0, 0, 16, 16]), ('north', 'south')))
+    return M(G, els, BLACK)
+
+
+def _rays(cx, cy, z0, z1, n=9, k=1.0):
+    """A sunburst of gilt rays about (cx, cy) on the plane z0..z1: up, and at 22.5 and 45 degrees either side."""
+    out = []
+    for a in (-45, -22.5, 0, 22.5, 45):
+        out.append(B(cx - 0.6, cy, z0, cx + 0.6, cy + 8.0 * k, z1, '#g', r=R(a, 'z', cx, cy, z0)))
+    for s in (-1, 1):
+        for a in (-22.5, 22.5):
+            x0, x1 = (cx, cx + 7.0 * k) if s > 0 else (cx - 7.0 * k, cx)
+            out.append(B(x0, cy - 0.5, z0, x1, cy + 0.5, z1, '#o', r=R(a, 'z', cx, cy, z0)))
+    return out[:n]
+
+
+def dgn3_throne(G):
+    """The Throne of Ashes: the court's seat of black stone and blackened gilt, the velvet of its back burnt to
+    rags, a sunburst of gilt behind the crown on its crest and embers in the crown's points. Three blocks high
+    (foot at y = -16); set it at the Sovereign's scale."""
+    els = tiled([-6.0, -16.0, -3.0], [22.0, -13.0, 20.0], '#k')
+    els += tiled([-3.0, -13.0, 1.0], [19.0, -6.0, 17.0], '#k') + tiled([-1.6, -6.0, 2.6], [17.6, -4.4, 16.6], '#v')
+    for x0 in (-5.6, 17.6):
+        els += tiled([x0, -6.0, 1.0], [x0 + 4.0, 3.0, 18.0], '#k')
+        els += [B(x0 - 0.4, 3.0, 0.6, x0 + 4.4, 4.4, 18.6, '#g')]
+        els += oct(B(x0 + 0.2, 1.0, 16.6, x0 + 3.8, 6.2, 20.2, '#g'))
+    els += tiled([-3.0, -6.0, -2.0], [19.0, 24.0, 1.0], '#k') + tiled([0.0, -4.4, 1.0], [16.0, 20.0, 1.6], '#v')
+    els += [B(-0.8, -4.4, 1.0, 0.0, 20.8, 2.2, '#g'), B(16.0, -4.4, 1.0, 16.8, 20.8, 2.2, '#g'),
+            B(-0.8, 20.0, 1.0, 16.8, 20.8, 2.2, '#g')]
+    for x0 in (-5.4, 18.4):
+        els += tiled([x0, -6.0, -2.4], [x0 + 3.0, 26.0, 1.6], '#k')
+        els += oct(B(x0 - 0.2, 26.0, -2.6, x0 + 3.2, 27.4, 1.8, '#g')) + oct(B(x0 + 0.7, 27.4, -1.7, x0 + 2.3, 31.0, 0.9, '#o'))
+    els += _rays(8.0, 24.0, -1.4, -0.4, 9, 1.0)
+    els += _crown(3.0, 24.0, -0.4, 1.4, '#o')
+    els += glow([B(3.0, 29.0, -0.2, 4.6, 30.6, 1.2, '#e'), B(7.2, 30.0, -0.2, 8.8, 31.6, 1.2, '#e'),
+                 B(11.4, 29.0, -0.2, 13.0, 30.6, 1.2, '#e')])
+    els += [B(1.0, -4.4, 4.0, 9.0, -4.0, 14.0, '#a'), B(18.0, -3.0, 18.0, 21.0, 3.0, 18.8, '#g'),
+            B(19.2, -13.0, 17.0, 20.6, -6.0, 18.4, '#g')]
+    return M(G, els, BLACK)
+
+
+def dgn3_throne_ash(G):
+    """What is left of the throne once he stands: it falls to cinders behind him. A heap of ember and ash with the
+    crown's rays and pieces of the back in it; the velvet is gone. Foot at y = -16, like the throne."""
+    rng = random.Random(9340)
+    els = tiled([-6.0, -16.0, -3.0], [22.0, -13.0, 20.0], '#k')
+    els += G._lumps(rng, -6.0, 22.0, -3.0, 20.0, -13.0, -4.0, 16, ('#a', '#a', '#c', '#k', '#w'), size=(3.0, 6.0))
+    els += glow(G._lumps(rng, -2.0, 18.0, 1.0, 16.0, -12.0, -6.0, 6, ('#e',), size=(1.6, 2.6)))
+    els += tiled([-3.0, -13.0, 4.0], [19.0, -10.0, 10.0], '#k', rot=R(-22.5, 'x', 8.0, -13.0, 7.0))
+    els += [B(-5.4, -13.0, 12.0, -2.4, -10.0, 31.0, '#k', r=R(22.5, 'y', -3.9, -13.0, 12.0)),
+            B(4.0, -13.0, 20.0, 5.2, -12.4, 28.0, '#g', r=R(45, 'y', 4.6, -13.0, 20.0)),
+            B(10.0, -13.0, 21.0, 11.2, -12.4, 29.0, '#g', r=R(-22.5, 'y', 10.6, -13.0, 21.0)),
+            B(14.0, -10.0, 6.0, 15.2, -9.4, 14.0, '#g', r=R(22.5, 'y', 14.6, -10.0, 6.0))]
+    return M(G, els, BLACK)
