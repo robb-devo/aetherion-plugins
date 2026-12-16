@@ -361,6 +361,10 @@ def _passed(p, a, b):
     return (p[0] - b[0]) * vx + (p[1] - b[1]) * vz >= -0.5
 
 
+# roads that end at one of Lullvane's gates: which end
+PINNED = {"high_street": ("end",), "gate_road": ("start",), "farm_road": ("start",), "timber_road": ("start",)}
+
+
 def lay_roads(g):
     """Grade every road: heights in half blocks, at most half a block per block; lays them into the ground."""
     H = g.Hf
@@ -384,6 +388,13 @@ def lay_roads(g):
             ys[i] = min(max(ys[i], ys[i - 1] - grade), ys[i - 1] + grade)
         for i in range(len(ys) - 2, -1, -1):
             ys[i] = min(max(ys[i], ys[i + 1] - grade), ys[i + 1] + grade)
+        for end in PINNED.get(name, ()):                                # a gate's sill is where the road must arrive:
+            ys[0 if end == "start" else -1] = P.TOWN_Y                  # the road rises to it on a ramp
+        if name in PINNED:
+            for i in range(1, len(ys)):
+                ys[i] = max(ys[i], ys[i - 1] - grade)
+            for i in range(len(ys) - 2, -1, -1):
+                ys[i] = max(ys[i], ys[i + 1] - grade)
         q = np.round(ys * 2).astype(np.int32) if kind in ("main", "street") else np.round(ys).astype(np.int32) * 2
         d, idx, _ = line_field([(p[0], p[1]) for p in pts], reach=14)
         rh = q[np.clip(idx, 0, len(q) - 1)]

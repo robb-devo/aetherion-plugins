@@ -235,6 +235,7 @@ def yards(w, t, rng, log=print):
     from scipy import ndimage
     lib = flora.Library()
     flora.prepare(w)
+    flora.guard(w)
     y = t.y
     yard = t.use == T.YARD
     street = np.isin(t.use, (T.STREET, T.SQUARE, T.FORE))

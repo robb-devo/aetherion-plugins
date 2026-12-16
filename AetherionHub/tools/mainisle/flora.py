@@ -14,6 +14,7 @@ import glob
 import os
 
 import numpy as np
+from scipy import ndimage
 
 import noise
 import plan as P
@@ -195,6 +196,11 @@ def stamp(w, shape, x, y, z, r=0, swap=None, into=None, roots=True, sink_only=Fa
     wood = shape.is_wood[pid]
     if wood.any():
         free |= wood & np.isin(here, w._leaf_ids())
+    near = _guarded(w, wx, wy, wz)
+    if near is not None:
+        if (near & wood).any():
+            return 0                                                    # its wood would join a building's timber
+        free &= ~near                                                   # its leaves keep two blocks off
     w.blocks[wy[free], wz[free], wx[free]] = ids[free]
     if roots and shape.feet:
         k = r % 4
@@ -224,6 +230,41 @@ def shape_foot_id(shape):
                     best, v = c, i
         shape._foot = v
     return v
+
+
+def guard(w, reach=2):
+    """Remember where a building's timber stands (logs and wood set so far), with `reach` blocks around it: a
+    tree's wood never comes that close (it would make the house part of a fellable tree), its leaves neither."""
+    ids = np.array([i for i, s in enumerate(w.palette)
+                    if base_name(s).endswith(("_log", "_wood", "_stem", "_hyphae"))], dtype=np.uint16)
+    m = np.isin(w.blocks, ids)
+    ys = np.nonzero(m.any(axis=(1, 2)))[0]
+    if not ys.size:
+        w._nowood = None
+        return
+    a, b = max(int(ys.min()) - reach, 0), min(int(ys.max()) + reach + 1, m.shape[0])
+    sub = ndimage.binary_dilation(m[a:b], structure=np.ones((3, 3, 3), bool), iterations=reach)
+    w._nowood = (a, b, sub)
+
+
+def _guarded(w, wx, wy, wz):
+    g = getattr(w, "_nowood", None)
+    if g is None:
+        return None
+    a, b, sub = g
+    ok = (wy >= a) & (wy < b)
+    out = np.zeros(wy.shape, bool)
+    out[ok] = sub[wy[ok] - a, wz[ok], wx[ok]]
+    return out
+
+
+def guarded_at(w, x, y, z):
+    g = getattr(w, "_nowood", None)
+    if g is None:
+        return False
+    a, b, sub = g
+    iy = y - w.y0
+    return a <= iy < b and bool(sub[iy - a, z - w.z0, x - w.x0])
 
 
 def prepare(w):
@@ -265,6 +306,8 @@ def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
     cy = y + h + int(ry) - 1
     seed = rng.int(0, 9999)
     R = int(max(rx, rz)) + 1
+    if any(guarded_at(w, x, yy, z) for yy in range(y, cy + 1) if w.inside(x, yy, z)):
+        return 0
     for dy in range(-int(ry) - 1, int(ry) + 2):
         for dx in range(-R, R + 1):
             for dz in range(-R, R + 1):
@@ -273,7 +316,7 @@ def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
                 if q > 1.0:
                     continue
                 px, py, pz = x + ox + dx, cy + dy, z + oz + dz
-                if not w.inside(px, py, pz) or not w.is_air(px, py, pz):
+                if not w.inside(px, py, pz) or not w.is_air(px, py, pz) or guarded_at(w, px, py, pz):
                     continue
                 name = bloom if noise.hash01(px, py, pz, seed + 5) < share else leaf
                 w.set(px, py, pz, name + "[persistent=true]")

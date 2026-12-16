@@ -4,8 +4,10 @@ Each district module has plan(g) (claims and levels its ground before the terrai
 (sets its blocks, props and marks into the world).
 """
 import capital
+import harbour
+import shore
 
-MODULES = [("capital", capital)]
+MODULES = [("capital", capital), ("harbour", harbour), ("shore", shore)]
 
 
 def plan(g, only=None):

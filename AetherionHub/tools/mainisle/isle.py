@@ -31,6 +31,8 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
     if not bare:
         import flora
         lib = flora.Library()
+        flora.prepare(w)
+        flora.guard(w)
         flora.zones(g)
         flora.floor(w, g)
         flora.rocks(w, g, lib, log)
