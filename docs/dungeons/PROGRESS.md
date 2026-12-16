@@ -29,6 +29,31 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-17 night: the test pass (Opus)
+
+Everything that can be tested without a server or a client, after Floor 3 was done:
+
+- **Tests:** `mvn -B -o test` over the whole reactor: 379 tests in 17 modules, none failed.
+- **Rooms:** `check.py` on `floor1`, `floor2`, `floor3` and `hub`: 68 rooms and the Undercroft pass every check
+  (hull, doors, walk, pads, light, blocks, props).
+- **Pools:** `export.py` for all three floors and the hub reproduces every committed file byte for byte.
+- **Planner:** 40 seeds per floor through `run.py`'s planner and world builder, none fails. Props per run: Floor 1
+  529-649, Floor 2 663-819, Floor 3 955-1,105 (DESIGN's "a run about 900" is passed on Floor 3: its runs have 13
+  rooms; every room stays inside its class budget, and one room with its corridors is what is in sight). Placed
+  blocks per run 33k-44k, 59k-72k, 117k-139k. The Java tests plan and play 1,000 runs per floor besides.
+- **Pack:** all 3,798 rows of `gui_icons.json` have their model and every texture it names, no code is used twice,
+  the block 10500-10599 holds only the Deep; the 220 prop codes the pools use are all registered; the bar plates'
+  font provider has E979-E97E. Every Deep weapon shows its own model (`DungeonLadderTest`).
+- **Sounds:** every sound id in the three boss scripts and in `config.yml` `sounds` is in `sounds_lullvane.json`.
+- **Arena acts:** the Throne's ring 1 clears 8,193 blocks in 13 waves, ring 2 5,057: no tick spike to fear.
+- **Texts, fixed in this pass:** the 42 room titles of Floors 2 and 3 had no German (the room caption was English
+  for everybody); Floor 2 was "Frostbound" on the hub and the ledger but "The Frozen Garrison" on the gear: it is
+  the Frozen Garrison now (German "Die Frostgarnison"; the boss stays the Frostbound); German "Ebene" for floor in
+  both plugins; the bosses' cards and notes name them in German for German clients; the bestiary knows the Deep's
+  eighteen monsters.
+- **Not testable here:** anything on a server or in a client (no Paper server runs in the cloud). That is the first
+  walk's job (`OPUS.md` section 5).
+
 ## 2026-12-16 night: Floor 3, the Throne of Ashes (Opus)
 
 **Floor 3 is built as code and art and opens like Floors 1 and 2** (its pool is in the jar). Nothing was seen in a
