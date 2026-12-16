@@ -129,21 +129,49 @@ public final class CodexCatalog {
         legacyBoss("boss:bridge_troll", "Bridge Troll", Material.IRON_AXE);
         legacyBoss("boss:skuldugery", "Skuldugery", Material.BOW);
 
-        String dungeon = "Dungeon floors. Queue at the gate and bring friends.";
-        mob("dungeon:dungeon_zombie", "Dungeon Walker", Material.ZOMBIE_HEAD, MOB_DUNGEON, C, dungeon);
-        mob("dungeon:dungeon_skeleton", "Dungeon Archer", Material.SKELETON_SKULL, MOB_DUNGEON, C, dungeon);
-        mob("dungeon:dungeon_brute", "Dungeon Brute", Material.HUSK_SPAWN_EGG, MOB_DUNGEON, C, dungeon);
-        mob("dungeon:dungeon_warden", "Chamber Warden", Material.WITHER_SKELETON_SKULL, MOB_DUNGEON, T,
-                "The mini-boss that holds each floor's key room. Glows. Hits hard.");
-        mob("dungeon:ashes_trash", "Ashen Remnant", Material.BLACKSTONE, MOB_DUNGEON, C,
-                "What the Ashes floor coughs up between waves.");
-        mob("dungeon:endless_trash", "Endless Drifter", Material.PACKED_ICE, MOB_DUNGEON, C,
-                "Endless mode's waves. There is always another one.");
-        mob("dungeon:dungeon_sentinel", "Prototype Sentinel", Material.TOTEM_OF_UNDYING, MOB_DUNGEON, CodexTiers.Scale.BOSS,
-                "Floor 1's final door. Beat it to wake the Dungeon skill page.");
-        mob("boss:dungeon_sentinel", "Prototype Sentinel", Material.TOTEM_OF_UNDYING, MOB_DUNGEON, CodexTiers.Scale.BOSS,
+        // The Deep's monsters (AetherionDungeons floors.yml; the run tags each with its kind's id). Wardens hold a
+        // room each; the floor bosses come from the live boss list.
+        mob("dungeon:f1_shackled", "Shackled", Material.CHAIN, MOB_DUNGEON, C,
+                "Floor 1. It stops, a line shows, then it throws itself along it.");
+        mob("dungeon:f1_rat", "Gaol Rat", Material.SILVERFISH_SPAWN_EGG, MOB_DUNGEON, C,
+                "Floor 1. Comes in packs; a crouch, then the leap.");
+        mob("dungeon:f1_chainlasher", "Chainlasher", Material.TRIPWIRE_HOOK, MOB_DUNGEON, C,
+                "Floor 1. Throws its hook along a line and drags in whoever it catches.");
+        mob("dungeon:f1_turnkey", "Turnkey", Material.IRON_DOOR, MOB_DUNGEON, T,
+                "Floor 1. The circle fills, then the slam. Be outside it.");
+        mob("dungeon:f1_wailer", "Wailer", Material.GHAST_TEAR, MOB_DUNGEON, C,
+                "Floor 1. Inside its hush nobody casts their calling's ability.");
+        mob("dungeon:f1_head_turnkey", "The Head Turnkey", Material.IRON_BARS, MOB_DUNGEON, R,
+                "Floor 1's room Warden. Every move his men have.");
+        mob("dungeon:f2_watchman", "Rime Watchman", Material.ICE, MOB_DUNGEON, C,
+                "Floor 2. The spear's line shows, then the thrust.");
+        mob("dungeon:f2_hound", "Frost Hound", Material.WOLF_SPAWN_EGG, MOB_DUNGEON, C,
+                "Floor 2. Hunts in packs; a crouch, then the leap.");
+        mob("dungeon:f2_archer", "Ice Archer", Material.STRAY_SPAWN_EGG, MOB_DUNGEON, C,
+                "Floor 2. Its icicles slow whoever they strike.");
+        mob("dungeon:f2_brute", "Glacier Brute", Material.PACKED_ICE, MOB_DUNGEON, T,
+                "Floor 2. Its ice shield takes the blows from the front. Go round.");
+        mob("dungeon:f2_wisp", "Chill Wisp", Material.SNOWBALL, MOB_DUNGEON, C,
+                "Floor 2. A ring of frost runs out along the floor: jump it.");
+        mob("dungeon:f2_marshal", "The Frost Marshal", Material.BLUE_ICE, MOB_DUNGEON, R,
+                "Floor 2's room Warden. Spear, frost ring and icicles.");
+        mob("dungeon:f3_courtier", "Ash Courtier", Material.GRAY_DYE, MOB_DUNGEON, C,
+                "Floor 3. Ash in the clothes of the last feast; three quick cuts.");
+        mob("dungeon:f3_cinderling", "Cinderling", Material.MAGMA_CREAM, MOB_DUNGEON, C,
+                "Floor 3. Runs at you, swells and bursts. It does not live through it.");
+        mob("dungeon:f3_acolyte", "Ember Acolyte", Material.BLAZE_ROD, MOB_DUNGEON, C,
+                "Floor 3. Its lance of embers holds still, then burns its whole length.");
+        mob("dungeon:f3_guard", "Cinder Guard", Material.NETHERITE_AXE, MOB_DUNGEON, T,
+                "Floor 3. The half circle shows, then the halberd sweeps it.");
+        mob("dungeon:f3_page", "Herald's Page", Material.RED_BANNER, MOB_DUNGEON, C,
+                "Floor 3. Plants the court's banner; the monsters round it take less.");
+        mob("dungeon:f3_herald", "The Cinder Herald", Material.BELL, MOB_DUNGEON, R,
+                "Floor 3's room Warden. Halberd, ember lance and banner.");
+        // Old lookups of the Sentinel resolve; its card comes from the live boss list (its kills are filed as a boss).
+        mob("dungeon:dungeon_sentinel", "The Sentinel", Material.TOTEM_OF_UNDYING, MOB_DUNGEON, CodexTiers.Scale.BOSS,
                 "Floor 1's final door.");
-        // The Sentinel's card comes from the live boss list (its kills are filed as a boss).
+        mob("boss:dungeon_sentinel", "The Sentinel", Material.TOTEM_OF_UNDYING, MOB_DUNGEON, CodexTiers.Scale.BOSS,
+                "Floor 1's final door.");
         HIDDEN.add("dungeon:dungeon_sentinel");
         HIDDEN.add("boss:dungeon_sentinel");
 

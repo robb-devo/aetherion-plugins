@@ -5958,9 +5958,11 @@ rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts),
 AetherionDungeons (`run/*`, `hub/*`), the dungeons' own gear ladder and callings in AetherionItems
 (`items/dungeon`), and the art (props `dgn_*`, bodies `mob_f1_*`, weapons `deep_*`, item pictures `item/deep/*`,
 the Sentinel's bar plate), Floor 2 (the Frozen Garrison: 18 rooms and the Anchor Chamber, six monster bodies, the
-Frostbound as a scripted boss with his own moves and bar plate, rung 2 weapons and the Glaive). Floor 3 has
-foundations only and stays closed (no pool in the jar).
+Frostbound as a scripted boss with his own moves and bar plate, rung 2 weapons and the Glaive) and Floor 3 (the
+Throne of Ashes: 22 rooms with the throne arena, six monster bodies, the Ashen Sovereign `dungeon_sovereign` as a
+scripted boss with nine moves of his own, arenas that break into the void, his bar plate, rung 3 weapons; the
+Ashen Katana stays the floor's signature). All three floors have their pools in the jar.
 Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRACTS.md` (the seams),
 `PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
-`BODIES.md`, `BODIES_F2.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
+`BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.

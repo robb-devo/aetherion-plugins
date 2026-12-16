@@ -91,6 +91,8 @@ public final class FrostboundScript implements BossScript {
     static final String BODY = "mob_f2_frostbound";
     static final String SHOTS = "mob_f2_icicle";
     private static final String NAME = "&b&lThe Frostbound";
+    /** The name on his card and notes for German clients (AetherionDungeons floors.yml {@code german}). */
+    private static final String NAME_DE = "&b&lDer Frostgebundene";
 
     /* ---- numbers of the fight, per stage {the watch, the thaw, the floes}; strengths are BossHits powers ---- */
     private static final int[] BREATH = {40, 30, 24};
@@ -523,8 +525,12 @@ public final class FrostboundScript implements BossScript {
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(2400), Duration.ofMillis(900));
         for (Player player : arena.fighters()) {
             String epithet = AetherServices.german(player) ? "Die letzte Wache" : "The Last Watch";
-            HudStage.title(player, Title.title(TextUtil.component(NAME), TextUtil.component("&7" + epithet), times));
+            HudStage.title(player, Title.title(TextUtil.component(name(player)), TextUtil.component("&7" + epithet), times));
         }
+    }
+
+    private static String name(Player player) {
+        return AetherServices.german(player) ? NAME_DE : NAME;
     }
 
     /* ================================================================== choosing */
@@ -1539,7 +1545,7 @@ public final class FrostboundScript implements BossScript {
             return;
         }
         for (Player player : arena.fighters()) {
-            BossSay.note(player, NAME, en, de);
+            BossSay.note(player, name(player), en, de);
         }
     }
 

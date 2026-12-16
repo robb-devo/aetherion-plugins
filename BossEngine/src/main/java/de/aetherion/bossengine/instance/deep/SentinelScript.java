@@ -67,6 +67,8 @@ public final class SentinelScript implements BossScript {
     public static final String ID = "dungeon_sentinel";
     static final String BODY = "mob_f1_sentinel";
     private static final String NAME = "&7&lThe Sentinel";
+    /** The name on his card and notes for German clients (AetherionDungeons floors.yml {@code german}). */
+    private static final String NAME_DE = "&7&lDer Wächter";
 
     /* ---- numbers of the fight (strengths are BossHits powers, not hit points) ---- */
     private static final int[] BREATH = {40, 28};
@@ -404,8 +406,12 @@ public final class SentinelScript implements BossScript {
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(2400), Duration.ofMillis(900));
         for (Player player : arena.fighters()) {
             String epithet = AetherServices.german(player) ? "Die letzte Tür" : "The Last Door";
-            HudStage.title(player, Title.title(TextUtil.component(NAME), TextUtil.component("&7" + epithet), times));
+            HudStage.title(player, Title.title(TextUtil.component(name(player)), TextUtil.component("&7" + epithet), times));
         }
+    }
+
+    private static String name(Player player) {
+        return AetherServices.german(player) ? NAME_DE : NAME;
     }
 
     /* ================================================================== choosing */
@@ -858,7 +864,7 @@ public final class SentinelScript implements BossScript {
         Player called = fighters.get(ThreadLocalRandom.current().nextInt(fighters.size()));
         for (Player player : fighters) {
             BossSay.said(player, NAME + "&7: &fPrisoner " + called.getName() + ". &7Step forward.",
-                    NAME + "&7: &fGefangener " + called.getName() + ". &7Vortreten.");
+                    NAME_DE + "&7: &fGefangener " + called.getName() + ". &7Vortreten.");
         }
     }
 
@@ -1113,7 +1119,7 @@ public final class SentinelScript implements BossScript {
             return;
         }
         for (Player player : arena.fighters()) {
-            BossSay.note(player, NAME, en, de);
+            BossSay.note(player, name(player), en, de);
         }
     }
 

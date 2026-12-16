@@ -101,16 +101,16 @@ final class DevBossPages {
                     "Through the Great Doors (ashen_void)", "give:vial:aetherion", "Finale vial or Summons",
                     List.of("aetherblade", "aetherion_void_stick"), null, Home.at(EXILE, -1.5, 143, 0.5), null),
             // dungeons and the rest
-            new Boss("dungeon_sentinel", "§bPrototype Sentinel", Material.OBSERVER, "mmo-d",
-                    "Dungeon floor 1", null, null, List.of("void_vacuum_charm"), null, null, null),
+            new Boss("dungeon_sentinel", "§7The Sentinel", Material.OBSERVER, "mmo-d",
+                    "Dungeon floor 1 (the Warden's Prison)", null, null, List.of(), null, null, null),
             new Boss("dungeon_frostbound", "§bThe Frostbound", Material.PACKED_ICE, "mmo-d",
-                    "Dungeon floor 2", null, null, List.of(), null, null, null),
+                    "Dungeon floor 2 (the Frozen Garrison)", null, null, List.of(), null, null, null),
             new Boss("dungeon_sovereign", "§6The Ashen Sovereign", Material.BLAZE_POWDER, "mmo-d",
                     "Dungeon floor 3 (the Throne of Ashes)", null, null, List.of(), null, null, null),
             new Boss("ashen_chainwarden", "§7The Chainwarden", Material.CHAIN, "mmo-d",
-                    "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null),
+                    "Old Floor 3 elite (not in the Deep)", null, null, List.of(), null, null, null),
             new Boss("cinder_herald", "§6Cinder Herald", Material.BLAZE_POWDER, "mmo-d",
-                    "Dungeon floor 3 (Throne of Ashes elite)", null, null, List.of(), null, null, null)
+                    "Old Floor 3 elite (not in the Deep)", null, null, List.of(), null, null, null)
     );
 
     private final DevMenu menu;
@@ -202,11 +202,11 @@ final class DevBossPages {
 
     void drawDungeons(Inventory inventory, DevLook.Sheet sheet) {
         DevLook.line(inventory, sheet, 0, "Floor 1", DevItems.button(Material.DEEPSLATE_BRICKS, "§dFloor 1 §8· §ffull run",
-                "dungeon:floor1", "§7The prison: halls, glass gates,", "§7the Prototype Sentinel at the end."));
+                "dungeon:floor1", "§7The Warden's Prison: cells, chains,", "§7the Sentinel at the end."));
         DevLook.line(inventory, sheet, 1, "Floor 2", DevItems.button(Material.PACKED_ICE, "§bFloor 2 §8· §ffull run",
-                "dungeon:floor2", "§7The frost map; clear it, then", "§7the Frostbound."));
+                "dungeon:floor2", "§7The frozen garrison; clear it, then", "§7the Frostbound."));
         DevLook.line(inventory, sheet, 2, "Floor 3", DevItems.button(Material.END_STONE_BRICKS, "§5Floor 3 §8· §ffull run",
-                "dungeon:floor3", "§7The Throne of Ashes: the Chainwarden,", "§7the Cinder Herald, then the throne."));
+                "dungeon:floor3", "§7The Throne of Ashes: the burnt court,", "§7the Cinder Herald, then the Sovereign."));
         DevLook.line(inventory, sheet, 5, "Boss 1", DevItems.button(Material.OBSERVER, "§dFloor 1 §8· §fboss only",
                 "dungeon:floor1-boss", "§7Straight into the boss room."));
         DevLook.line(inventory, sheet, 6, "Boss 2", DevItems.button(Material.BLUE_ICE, "§bFloor 2 §8· §fboss only",

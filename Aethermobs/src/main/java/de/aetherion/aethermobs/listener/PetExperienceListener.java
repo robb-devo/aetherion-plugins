@@ -154,7 +154,9 @@ public class PetExperienceListener implements Listener {
                     || "dungeon_frostbound".equals(dungeonId)
                     || "dungeon_sovereign".equals(dungeonId)
                     || "dungeon_aetherion".equals(dungeonId)
-                    || "dungeon_warden".equals(dungeonId)) {
+                    || "f1_head_turnkey".equals(dungeonId)       // the Deep's room Wardens (floors.yml)
+                    || "f2_marshal".equals(dungeonId)
+                    || "f3_herald".equals(dungeonId)) {
                 xp += 18;
             }
         }

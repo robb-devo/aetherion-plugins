@@ -83,6 +83,8 @@ public final class SovereignScript implements BossScript {
     static final String BODY = "mob_f3_sovereign";
     static final String SHOTS = "mob_f3_cinder";
     private static final String NAME = "&6&lThe Ashen Sovereign";
+    /** The name on his card and notes for German clients (AetherionDungeons floors.yml {@code german}). */
+    private static final String NAME_DE = "&6&lDer Aschene Herrscher";
 
     /* ---- the hall (f3_small.f3_throne): half sides of the squares about the platform's middle, in blocks ---- */
     private static final double PLATFORM_HALF = 20.5;
@@ -549,8 +551,12 @@ public final class SovereignScript implements BossScript {
         Title.Times times = Title.Times.times(Duration.ofMillis(400), Duration.ofMillis(2600), Duration.ofMillis(900));
         for (Player player : arena.fighters()) {
             String epithet = AetherServices.german(player) ? "Asche des letzten Hofes" : "Ash of the Last Court";
-            HudStage.title(player, Title.title(TextUtil.component(NAME), TextUtil.component("&7" + epithet), times));
+            HudStage.title(player, Title.title(TextUtil.component(name(player)), TextUtil.component("&7" + epithet), times));
         }
+    }
+
+    private static String name(Player player) {
+        return AetherServices.german(player) ? NAME_DE : NAME;
     }
 
     /* ================================================================== choosing */
@@ -1667,7 +1673,7 @@ public final class SovereignScript implements BossScript {
             return;
         }
         for (Player player : arena.fighters()) {
-            BossSay.note(player, NAME, en, de);
+            BossSay.note(player, name(player), en, de);
         }
     }
 
