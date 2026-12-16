@@ -157,7 +157,7 @@ def gullrest(w, g, log=print):
     dinghy(w, x2 - 7, z2 + 2, SEA, "x")
     dinghy(w, x2 - 5, z1 - 4, SEA, "x")
     dinghy(w, x2 + 6, z1 - 12, SEA, "z")
-    kit.note(c, "stage", x1 - 4, GY + 1, z1 + 1, name="fisher", facing="east")
+    kit.note(c, "stage", x1 - 4, kit.feet(w, x1 - 4, z1 + 1, GY + 3), z1 + 1, name="fisher", facing="east")
     kit.note(c, "netrack", x1 - 2, SEA + 2, z2 + 6)
     kit.note(c, "netrack", x1 - 3, SEA + 2, z1 - 8)
     kit.lamp(c, x2, SEA + 2, z1 + 1, "post")
@@ -289,7 +289,7 @@ def lighthouse(w, g, log=print):
             for y in range(y0 - 3, y0):
                 if w.name(x, y, z) in ("air", "water"):
                     mix_set(c, x, y, z, kit.ROUGH)
-    kit.note(c, "stage", cx + 3, y0 + 1, cz + 8, name="lighthouse_keeper", facing="south")
+    kit.note(c, "stage", cx + 2, y0 + 1, cz + 8, name="lighthouse_keeper", facing="south")
     kit.lamp(c, cx - 1, y0 + 3, zf + 1, "wall", back="north")
     w.marks["seawatch_light"] = [cx + 0.5, float(gy + 1), cz + 0.5]
 

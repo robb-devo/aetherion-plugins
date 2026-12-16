@@ -47,7 +47,8 @@ def load(name, part=None):
     if src is None:
         _cache[key] = None
         return None
-    b = builds.Build(src.name, src.ids.copy(), list(src.palette), {}, src.data_version)
+    b = builds.Build(src.name, src.ids.copy(), [s.replace("petrified_oak_slab", "oak_slab") for s in src.palette],
+                     {}, src.data_version)
     names = [base_name(s) for s in b.palette]
     wet = np.array([n == "water" for n in names])[b.ids]
     b.fill(b.mask(GONE), "minecraft:air")

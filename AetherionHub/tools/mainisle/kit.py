@@ -164,6 +164,29 @@ class Style:
         return s
 
 
+STANDS_IN = ("air", "light", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "pink_petals",
+             "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip",
+             "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "moss_carpet")
+
+
+def feet(w, x, z, top, down=14):
+    """Where one stands in the column (x, z): the first free cell over the highest block at or under `top`."""
+    y = top
+    while y > top - down and w.name(x, y, z) in STANDS_IN:
+        y -= 1
+    return y + 1
+
+
+def stand(w, x, z, top, down=14):
+    """The height to stand at in the column (x, z), as a float: half a block lower on a slab or a stair."""
+    y = feet(w, x, z, top, down)
+    s = w.get(x, y - 1, z)
+    n = s.split("[")[0]
+    if (n.endswith("_slab") and "type=bottom" in s) or (n.endswith("_stairs") and "half=bottom" in s):
+        return y - 0.5
+    return float(y)
+
+
 def lamp(c, x, y, z, kind="wall", back=None):
     """A lamp belongs here: for now a mark; dress.py turns the marks into lamp props with their light blocks."""
     wx, wy, wz = c.at(x, y, z)

@@ -28,7 +28,7 @@ HOLDOUT = (204, 232, 6.5)
 PLINTH = (302, 232)
 SHRINE = (330, 246)
 SKULL = (270, 148)                               # the back of the skull, on the ground
-KEEPER = (210, 93, "south")                      # the rite keeper, by the fallen stone at the ring's approach
+KEEPER = (210, 93, "west")                       # the rite keeper, by the fallen stone at the ring's approach
 
 # name -> (x, z, yaw): wrecks in the patrol's walking order, memories along the road from the gate
 SITES = {

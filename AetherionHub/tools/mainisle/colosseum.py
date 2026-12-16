@@ -627,12 +627,12 @@ def apron(w, g, log=print):
             c.set(u, G, v, s_)
             n += 1
     # ---- the forecourt's people and furniture (props)
-    kit.note(c, "stage", -36, G + 1, -12, name="arena_proctor", facing="west")
-    kit.note(c, "stage", -36, G + 1, 12, name="sphere_proctor", facing="west")
-    kit.note(c, "rollstand", -35, G + 1, -14, face="west")
-    kit.note(c, "weaponrack", -35, G + 1, -10, face="west")
-    kit.note(c, "sphererack", -35, G + 1, 14, face="west")
-    kit.note(c, "perch", -35, G + 1, 10, face="west")
+    kit.note(c, "stage", -35, G + 1, -12, name="arena_proctor", facing="west")
+    kit.note(c, "stage", -35, G + 1, 12, name="sphere_proctor", facing="west")
+    kit.note(c, "rollstand", -34, G + 1, -14, face="west")
+    kit.note(c, "weaponrack", -34, G + 1, -16, face="west")         # all four clear of the set-back ring
+    kit.note(c, "sphererack", -34, G + 1, 14, face="west")
+    kit.note(c, "perch", -34, G + 1, 16, face="west")
     for v in (-11, 11):
         kit.note(c, "bench", u1 + 1, G + 1, v, face="east")
     for v in (-5, 5):                                              # the standards, where the road meets the axis
@@ -641,12 +641,12 @@ def apron(w, g, log=print):
             c.set(u1 + 3, y, v, "spruce_fence")
         kit.note(c, "pennant", u1 + 3, G + 8, v, face="west", kind="great")
     cypresses(w, c, [(u1 - 2, v) for v in (-13, -7, 7, 13)])
-    for u, v in ((u1, v1), (u1, v2), (u2 - 3, v1), (u2 - 3, v2), (u1, -9), (u1, 9)):
+    for u, v in ((u1, v1), (u1, v2), (u2 - 2, v1), (u2 - 2, v2), (u1, -9), (u1, 9)):
         c.set(u, G + 1, v, GREY)
         c.set(u, G + 2, v, "andesite_wall")
         kit.lamp(c, u, G + 3, v, "post")
     w.marks["colosseum_spawn"] = [CX + u1 + 2.5, G + 1, CZ + 0.5, -90.0]
-    w.marks["proctor_walk"] = [[CX - 36 + 0.5, G + 1, CZ - 12 + 0.5], [CX - 36 + 0.5, G + 1, CZ + 0.5],
+    w.marks["proctor_walk"] = [[CX - 35 + 0.5, G + 1, CZ - 12 + 0.5], [CX - 35 + 0.5, G + 1, CZ + 0.5],
                                [CX - 21 + 0.5, G + 1, CZ + 0.5], [CX - 17 + 0.5, F + 1, CZ + 0.5],
                                [CX - 2 + 0.5, F + 1, CZ + 0.5]]
     log("colosseum: %d cells of apron and forecourt, zone %.1f, set-back ring %.1f" % (n, ZONE, RING))

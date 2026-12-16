@@ -59,6 +59,10 @@ def plan_summit(g):
     skirt = (d >= 1) & (d <= 5) & ~road                              # the crag falls away from the plinth: it stands free
     g.Hf[:] = np.where(skirt, np.minimum(g.Hf, g.summit_y - d * 1.3), g.Hf)
     g.use[box] = land.SITE
+    for x in (cx - 1, cx, cx + 1):                                   # the path's last cell stands one under the plinth
+        iz, ix = cz - PL - 1 - P.Z0, x - P.X0
+        if g.h2[iz, ix] >= 0:
+            g.h2[iz, ix] = 2 * (g.summit_y - 1)
 
 
 def summit(w, g, log=print):
@@ -187,11 +191,13 @@ def _stage_site(g, x, z, r=5.5):
 # ------------------------------------------------------------------------------------------------ the Tarn toll
 TOLL = (-208, -231, -202, -226, "south")          # the toll house, north of the bridge's west end
 TOLL_Y = 109
+KEEPER = (-209, -225)                             # the keeper, before the porch's west end, facing the path
 
 
 def plan_toll(g):
     g.level(TOLL[0] - 1, TOLL[1] - 1, TOLL[2] + 1, TOLL[3] + 2, TOLL_Y, margin=2)
-    _stage_site(g, -205, -224)
+    g.level(KEEPER[0] - 3, KEEPER[1], KEEPER[0] + 3, KEEPER[1] + 4, TOLL_Y, margin=2)
+    _stage_site(g, KEEPER[0], KEEPER[1] + 1)
 
 
 def toll(w, g, log=print):
@@ -213,18 +219,19 @@ def toll(w, g, log=print):
     kit.note(c, "tollbox", W - 2, 1, D - 1, face="south")
     kit.lamp(c, 1, 3, D - 1, "hang")
     # the keeper stands between his porch and the path, facing the bridge's road
-    sx, sz = -205, -224
+    sx, sz = KEEPER
     for x in range(sx - 3, sx + 4):
-        for z in (sz - 1, sz):
-            y = _hat(g, x, z)
-            if g.h2[z - P.Z0, x - P.X0] < 0 and w.name(x, y, z) in SOIL:
-                mix_set(c0, x, y, z, FLAGS)
-                _clear_plants(w, x, y + 1, z)
-    kit.note(c0, "stage", sx, _hat(g, sx, sz) + 1, sz, name="tollkeeper", facing="south")
+        for z in range(sz, sz + 4):
+            for yy in range(TOLL_Y + 3, TOLL_Y, -1):                     # the bank gives way to his apron
+                if w.name(x, yy, z) in SOIL + PLANTS:
+                    w.set(x, yy, z, "air")
+            if g.h2[z - P.Z0, x - P.X0] < 0 and w.name(x, TOLL_Y, z) in SOIL:
+                mix_set(c0, x, TOLL_Y, z, FLAGS)
+    kit.note(c0, "stage", sx, TOLL_Y + 1, sz, name="tollkeeper", facing="south")
     kit.note(c0, "tollbar", -206, _hat(g, -206, -222) + 1, -222, face="east", span=3)
     kit.note(c0, "trollbones", -201, _hat(g, -201, -226) + 1, -226)
     kit.note(c0, "trollprint", -209, _hat(g, -209, -218) + 1, -218)
-    w.marks["tarn_toll"] = [sx + 0.5, _hat(g, sx, sz) + 1.0, sz + 0.5]
+    w.marks["tarn_toll"] = [sx + 0.5, TOLL_Y + 1.0, sz + 0.5]
     w.marks["troll_den"] = [-201.5, 107.0, -221.5]
     log("the Tarn toll: house %d x %d, the keeper at %d %d" % (W, D - 1, sx, sz))
 
@@ -597,8 +604,10 @@ def mangrove(w, x, y, z, rng, wet, size=1):
     for k in range(stilt, stilt + h):
         if lean and k == stilt + (h + 1) // 2:
             w.set(tx, y + k, tz, "mangrove_log[axis=y]")
+            flora.grown(w, tx, y + k, tz)
             tx, tz = tx + lean[0], tz + lean[1]
         w.set(tx, y + k, tz, "mangrove_log[axis=y]")
+        flora.grown(w, tx, y + k, tz)
     top = y + stilt + h
     seed = rng.int(0, 9999)
     lobes = [(tx, top, tz, (1.7, 2.5, 3.1)[size] + rng.next() * 0.6)]
@@ -609,6 +618,7 @@ def mangrove(w, x, y, z, rng, wet, size=1):
         for j in range(1, reach):                                        # a bough carries the lobe
             w.set(tx + dx * j, top - 1, tz + dz * j, "mangrove_log[axis=%s]" % ("x" if dx and not dz else "z" if dz
                                                                                   and not dx else "y"))
+            flora.grown(w, tx + dx * j, top - 1, tz + dz * j)
         lobes.append((lx, ly, lz, 1.7 + rng.next() * 0.7 + 0.3 * size))
     reach_all = 0.0
     for (lx, ly, lz, r) in lobes:
@@ -927,6 +937,7 @@ def plan_caps(g):
 
 def caps(w, g, log=print):
     n = 0
+    big = []
     for group, (ccx, ccz) in ((g.caps, CAPWOOD[:2]), (g.cap_ring, RING[:2])):
         for (x, z, kind, h, r, lean) in group:
             if not w.inside(x, 0, z):
@@ -950,7 +961,9 @@ def caps(w, g, log=print):
                         elif q2 < 0.2:
                             w.set(x + dx, yy + 1, z + dz, "fern")
             _clear_plants(w, x, y + 1, z)
-            flora.great_cap(w, x, y + 1, z, kind, h, r, lean)
+            top = flora.great_cap(w, x, y + 1, z, kind, h, r, lean)
+            if group is g.caps and h >= 5:
+                big.append((x, y + 1, z, top))
             n += 1
     rx, rz, rr = RING
     if w.inside(rx, 0, rz):                                              # inside the ring: moss, and nothing else grows
@@ -972,8 +985,309 @@ def caps(w, g, log=print):
     cx, cz = CAPWOOD[:2]
     if w.inside(cx, 0, cz):
         w.marks["capwood"] = [cx + 0.5, _hat(g, cx, cz) + 1.0, cz + 0.5, CAPWOOD[3]]
+        big.sort(key=lambda b: math.atan2(b[2] - cz, b[0] - cx))                  # three, well apart round the hollow
+        for k in range(min(3, len(big))):
+            x, y, z, top = big[(k * len(big)) // 3]
+            w.marks["glowcap_%d" % k] = [x + 0.5, float(y), z + 0.5, list(top) if top else None]
     log("the mushroom grounds: %d great caps (the Capwood %d, the Toadstool Ring %d)" % (n, len(g.caps),
                                                                                          len(g.cap_ring)))
+
+
+# ------------------------------------------------------------------------------------------ the Whisper Shrine
+SHRINE = (-306, -370, 7.5)                        # the old shrine's precinct in the Whisperwood: x, z, radius
+ELDERS = [("t370", -14, 2, 1), ("t350", 5, -15, 0), ("t188", 4, 15, 2)]   # the oldest trees: shape, du, dv, turn
+STONES = [(205, 3), (252, 2), (300, 4), (338, 2), (118, 3), (70, 4), (158, 2)]   # the ring: degrees, height
+OLD = Mix([("mossy_stone_bricks", 4), ("stone_bricks", 2.2), ("mossy_cobblestone", 2.4), ("cobblestone", 1.4),
+           ("cracked_stone_bricks", 0.8), ("andesite", 1.0)], scale=1.7, seed=1901)
+MENHIR = Mix([("tuff", 3), ("andesite", 2), ("mossy_cobblestone", 1.6), ("cobblestone", 1.0)], scale=1.4, seed=1903)
+
+
+def plan_shrine(g):
+    cx, cz, r = SHRINE
+    y = float(int(g.roads["shrine_path"]["h2"][-1]) // 2) if "shrine_path" in g.roads else \
+        float(round(float(g.Hf[cz - P.Z0, cx - P.X0])))
+    g.shrine_y = int(y)
+    d = np.hypot(land.XI - cx, land.ZI - cz)
+    road = g.h2 >= 0
+    inner = (d <= r + 0.5) & ~road
+    g.Hf[:] = np.where(inner, y, g.Hf)
+    far = d - (r + 0.5)
+    skirt = (far > 0) & (far < 8) & ~road & (g.water < -900)
+    g.Hf[:] = np.where(skirt, np.clip(g.Hf, y - far * 0.6, y + far * 0.6), g.Hf)
+    g.use[inner & (g.use == land.FREE)] = land.SITE
+    for (_n, du, dv, _t) in ELDERS:                                      # each elder's foot: the wood keeps off it
+        m = _disk(cx + du, cz + dv, 3.0) & (g.use == land.FREE)
+        g.use[m] = land.SITE
+
+
+def shrine(w, g, log=print):
+    """An old shrine of the island's first people under the Whisperwood's oldest trees: a ring of standing
+    stones on mossy flags, in the middle a small stone canopy over the altar stone with a bell under its roof."""
+    cx, cz, r = SHRINE
+    if not w.inside(cx, 0, cz):
+        return
+    y = g.shrine_y
+    c0 = Canvas(w, 0, 0, 0)
+    for x in range(int(cx - r) - 2, int(cx + r) + 3):                    # the floor: flags that the moss is taking
+        for z in range(int(cz - r) - 2, int(cz + r) + 3):
+            if not w.inside(x, y, z) or g.h2[z - P.Z0, x - P.X0] >= 0:
+                continue
+            d = math.hypot(x - cx, z - cz) + (float(value(x, z, 3.0, 1905)) - 0.5) * 3.0
+            if d > r + 0.4:
+                continue
+            for yy in (y + 1, y + 2):
+                if w.name(x, yy, z) in PLANTS:
+                    w.set(x, yy, z, "air")
+            q = hash01(x, 3, z, 1907)
+            if d > r - 1.6:
+                w.set(x, y, z, "moss_block" if q < 0.55 else "podzol" if q < 0.8 else OLD.at(x, y, z))
+                if q > 0.86 and w.is_air(x, y + 1, z):
+                    w.set(x, y + 1, z, "fern")
+            else:
+                w.set(x, y, z, OLD.at(x, y, z) if q > 0.16 else "moss_block")
+                if q > 0.93 and math.hypot(x - cx, z - cz) > 3.6 and w.is_air(x, y + 1, z):
+                    w.set(x, y + 1, z, "moss_carpet")
+    east = None
+    for (deg, h) in STONES:                                              # the standing stones (the east is the way in)
+        a = math.radians(deg)
+        x, z = int(round(cx + (r - 1.0) * math.cos(a))), int(round(cz + (r - 1.0) * math.sin(a)))
+        if g.h2[z - P.Z0, x - P.X0] >= 0:
+            continue
+        for k in range(1, h + 1):
+            w.set(x, y + k, z, MENHIR.at(x, y + k, z))
+        if h >= 3:                                                       # a broad one: a second stone leans on it
+            sx, sz = x + (1 if math.cos(a) < 0 else -1) * (deg % 2), z + (1 if deg % 2 == 0 else 0)
+            if (sx, sz) != (x, z) and g.h2[sz - P.Z0, sx - P.X0] < 0:
+                for k in range(1, h - 1):
+                    w.set(sx, y + k, sz, MENHIR.at(sx, y + k, sz))
+        top = "mossy_cobblestone_slab[type=bottom]" if deg % 3 else "moss_carpet"
+        if w.is_air(x, y + h + 1, z):
+            w.set(x, y + h + 1, z, top)
+    for k in range(3):                                                   # one has fallen, long ago
+        fx, fz = cx - 2 + k, cz + int(r) - 2
+        w.set(fx, y + 1, fz, MENHIR.at(fx, y + 1, fz))
+    w.set(cx - 2, y + 2, cz + int(r) - 2, "moss_carpet")
+    # the canopy: a step, four pillars, a low stone roof; the altar stone under it, the bell over the stone
+    def side(dx, dz, m):
+        return ("east" if dx < 0 else "west") if abs(dx) == m else ("south" if dz < 0 else "north")
+
+    for dx in range(-3, 4):
+        for dz in range(-3, 4):
+            m = max(abs(dx), abs(dz))
+            x, z = cx + dx, cz + dz
+            mossy = hash01(dx, 1, dz, 1909) < 0.6
+            if m == 3 and abs(dx) == abs(dz):
+                w.set(x, y + 1, z, "mossy_stone_brick_slab[type=bottom]")
+            elif m == 3:
+                w.set(x, y + 1, z, stair("mossy_stone_brick" if mossy else "stone_brick", side(dx, dz, 3)))
+            else:
+                w.set(x, y + 1, z, OLD.at(x, y + 1, z) if (dx, dz) != (0, 0) else "chiseled_tuff_bricks")
+            # the roof: eaves that reach over the step, two courses stepping in, a cap
+            if m == 3:
+                w.set(x, y + 6, z, "mossy_stone_brick_slab[type=top]" if abs(dx) == abs(dz) else
+                      stair("mossy_stone_brick" if mossy else "stone_brick", side(dx, dz, 3), top=True))
+                if abs(dx) != abs(dz) and hash01(dx, 4, dz, 1915) < 0.4:
+                    w.set(x, y + 7, z, "moss_carpet")
+            elif m == 2:
+                w.set(x, y + 6, z, OLD.at(x, y + 6, z))
+                w.set(x, y + 7, z, "mossy_stone_brick_slab[type=bottom]" if abs(dx) == abs(dz) else
+                      stair("mossy_stone_brick" if mossy else "stone_brick", side(dx, dz, 2)))
+            elif m == 1:
+                w.set(x, y + 6, z, "tuff_brick_slab[type=top]")
+                w.set(x, y + 7, z, OLD.at(x, y + 7, z))
+                w.set(x, y + 8, z, "mossy_stone_brick_slab[type=bottom]" if abs(dx) == abs(dz) else
+                      stair("stone_brick", side(dx, dz, 1)))
+            else:
+                w.set(x, y + 6, z, "chiseled_tuff_bricks")
+                w.set(x, y + 7, z, "tuff_bricks")
+                w.set(x, y + 8, z, "tuff_bricks")
+                w.set(x, y + 9, z, "mossy_stone_brick_slab[type=bottom]")
+    for dx in (-2, 2):
+        for dz in (-2, 2):
+            w.set(cx + dx, y + 2, cz + dz, "chiseled_tuff")
+            for yy in (3, 4):
+                w.set(cx + dx, y + yy, cz + dz, "polished_tuff")
+            w.set(cx + dx, y + 5, cz + dz, "chiseled_tuff_bricks")
+    w.set(cx + 2, y + 4, cz + 2, "mossy_stone_bricks")
+    w.set(cx, y + 5, cz, "bell[attachment=ceiling,facing=east]")
+    w.set(cx, y + 2, cz, "polished_tuff")                                # the altar stone
+    kit.note(c0, "offeringbowl", cx, y + 3, cz)
+    kit.note(c0, "candles", cx + 1, y + 2, cz - 1, facing="east")
+    kit.note(c0, "candles", cx - 1, y + 2, cz + 1, facing="south")
+    kit.lamp(c0, cx + 5, y + 1, cz - 3, "post")
+    kit.lamp(c0, cx + 5, y + 1, cz + 3, "post")
+    # the painter's stone: a seat that looks at the shrine from the way in
+    px, pz = cx + int(r) - 3, cz + 3
+    w.set(px, y + 1, pz, "mossy_cobblestone")
+    w.set(px + 1, y + 1, pz, "mossy_cobblestone_slab[type=bottom]")
+    kit.note(c0, "paintstone", px, y + 2, pz)
+    # the oldest trees stand round it
+    lib = flora.Library()
+    flora.prepare(w)
+    n = 0
+    for (name, du, dv, turn) in ELDERS:
+        t = lib.trees.get(name)
+        x, z = cx + du, cz + dv
+        if t is None or not w.inside(x, 0, z):
+            continue
+        ty = _hat(g, x, z)
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                if math.hypot(dx, dz) <= 3.2 and w.inside(x + dx, ty, z + dz):
+                    yy = _hat(g, x + dx, z + dz)
+                    if w.name(x + dx, yy, z + dz) in SOIL and math.hypot(x + dx - cx, z + dz - cz) > r:
+                        w.set(x + dx, yy, z + dz, "podzol" if hash01(x + dx, 5, z + dz, 1913) < 0.6 else "rooted_dirt")
+                        _clear_plants(w, x + dx, yy + 1, z + dz)
+        if flora.stamp(w, t, x, ty + 1, z, r=turn):
+            n += 1
+    w.marks["whisper_shrine"] = [cx + 0.5, y + 2.0, cz + 0.5, r]
+    w.marks["bell_shrine"] = [cx + 0.5, y + 5, cz + 0.5]
+    w.marks["paint_stone"] = [px + 0.5, y + 2.0, pz + 0.5]
+    w.marks["spawn_whisperwood"] = [cx + r - 0.5, y + 1.0, cz + 0.5, 90.0]
+    log("the Whisper Shrine: y %d, %d standing stones, %d elder trees" % (y, len(STONES), n))
+
+
+# ------------------------------------------------------------------------------------ small places on the roads
+PITCH = (24, -61, 31, -57)                        # the road mender's pitch in the Crossways' corner
+YARD = (226, -162)                                # the beekeeper's out-yard, on the mere path (found near here)
+SHOULDER = (-216, -84)                            # the cairn on Skyreach's shoulder, on the summit path (near here)
+
+
+def plan_small(g):
+    x1, z1, x2, z2 = PITCH
+    y = int(g.h2[-56 - P.Z0, 26 - P.X0]) // 2 if g.h2[-56 - P.Z0, 26 - P.X0] >= 0 else \
+        int(round(float(g.Hf[z2 - P.Z0, x1 - P.X0])))
+    g.pitch_y = y
+    g.level(x1, z1, x2, z2, y, margin=3)
+    g.small = {}
+    for key, (x, z), reach, r in (("yard", YARD, 12, 4.3), ("shoulder", SHOULDER, 14, 1.6)):
+        spot = None
+        for rr in range(3, reach + 1):                                   # the nearest level spot beside the path
+            for k in range(24):
+                a = k * math.tau / 24
+                px, pz = int(round(x + rr * math.cos(a))), int(round(z + rr * math.sin(a)))
+                iz, ix = pz - P.Z0, px - P.X0
+                q = int(r) + 1
+                if (g.use[iz - q:iz + q + 1, ix - q:ix + q + 1] != land.FREE).any():
+                    continue
+                if (g.water[iz - q:iz + q + 1, ix - q:ix + q + 1] > -900).any():
+                    continue
+                patch = g.Hf[iz - q:iz + q + 1, ix - q:ix + q + 1]
+                if float(patch.max() - patch.min()) > (1.6 if key == "yard" else 4.5):
+                    continue
+                near = g.h2[iz - q - 3:iz + q + 4, ix - q - 3:ix + q + 4] >= 0
+                if not near.any():
+                    continue
+                spot = (px, pz)
+                break
+            if spot:
+                break
+        if spot:
+            g.small[key] = spot
+            m = _disk(spot[0], spot[1], r) & (g.use == land.FREE)
+            g.Hf[:] = np.where(m, float(round(float(g.Hf[spot[1] - P.Z0, spot[0] - P.X0]))), g.Hf)
+            g.use[m] = land.SITE
+
+
+def small(w, g, log=print):
+    c0 = Canvas(w, 0, 0, 0)
+    done = []
+    x1, z1, x2, z2 = PITCH
+    if w.inside(x1, 0, z1) and w.inside(x2, 0, z2):
+        y = g.pitch_y
+        for x in range(x1, x2 + 1):                                      # trodden ground, the work's litter
+            for z in range(z1, z2 + 1):
+                if g.h2[z - P.Z0, x - P.X0] >= 0 or w.name(x, y, z) not in SOIL:
+                    continue
+                q = hash01(x, 3, z, 1921)
+                w.set(x, y, z, "coarse_dirt" if q < 0.5 else "gravel" if q < 0.72 else "cobblestone" if q < 0.82
+                      else "grass_block")
+                _clear_plants(w, x, y + 1, z)
+        hx, hz = x1 + 1, z1 + 1                                          # the heap of setts he lays the roads with
+        for dx, dz, k in ((0, 0, 2), (1, 0, 1), (0, 1, 1), (1, 1, 1), (2, 0, 0), (-1, 0, 0), (0, -1, 0), (2, 1, 0)):
+            x, z = hx + dx, hz + dz
+            if not (x1 <= x <= x2 and z1 - 1 <= z <= z2):
+                continue
+            for yy in range(1, k + 1):
+                w.set(x, y + yy, z, "cobblestone" if hash01(x, yy, z, 1923) < 0.7 else "andesite")
+            w.set(x, y + k + 1, z, "cobblestone_slab[type=bottom]" if hash01(x, 9, z, 1925) < 0.6 else
+                  "andesite_slab[type=bottom]")
+        kit.note(c0, "stage", x1 + 3, y + 1, z2 - 1, name="dust", facing="south")
+        kit.note(c0, "handcart", x2 - 1, y + 1, z1 + 1, facing="west")
+        kit.note(c0, "roadtools", x1 + 4, y + 1, z1, facing="south")
+        kit.note(c0, "bench", x2, y + 1, z2 - 1, facing="south")
+        w.marks["menders_pitch"] = [x1 + 4.5, y + 1.0, z2 - 0.5]
+        done.append("the mender's pitch at the Crossways")
+    spot = g.small.get("yard")
+    if spot and w.inside(spot[0], 0, spot[1]):
+        x, z = spot
+        y = _hat(g, x, z)
+        gate = 0.0                                                       # the gap looks at the path
+        best = 1e9
+        for dx in range(-12, 13):
+            for dz in range(-12, 13):
+                if g.h2[z + dz - P.Z0, x + dx - P.X0] >= 0 and math.hypot(dx, dz) < best:
+                    best, gate = math.hypot(dx, dz), math.degrees(math.atan2(dz, dx)) % 360
+        for dx in range(-4, 5):
+            for dz in range(-4, 5):
+                d = math.hypot(dx, dz)
+                ring = (max(abs(dx), abs(dz)) == 3 and abs(dx) + abs(dz) <= 5) or (abs(dx), abs(dz)) == (2, 2)
+                if not (ring or max(abs(dx), abs(dz)) < 3) or not w.inside(x + dx, y, z + dz) \
+                        or g.h2[z + dz - P.Z0, x + dx - P.X0] >= 0:
+                    continue
+                yy = _hat(g, x + dx, z + dz)
+                if w.name(x + dx, yy, z + dz) not in SOIL:
+                    continue
+                _clear_plants(w, x + dx, yy + 1, z + dz)
+                if ring:                                                 # a low dry-stone ring, one gap in it
+                    a = math.degrees(math.atan2(dz, dx)) % 360
+                    if min(abs(a - gate), 360 - abs(a - gate)) > 20:
+                        w.set(x + dx, yy + 1, z + dz, "mossy_cobblestone_wall" if hash01(x + dx, 5, z + dz, 1933) < 0.45
+                              else "cobblestone_wall")
+                else:
+                    q = hash01(x + dx, 7, z + dz, 1935)
+                    if q < 0.34 and (dx, dz) not in ((0, -1), (-1, 1), (1, 1), (0, 0)):
+                        w.set(x + dx, yy + 1, z + dz, ("oxeye_daisy", "cornflower", "dandelion", "allium")[int(q * 11.7) % 4])
+        for k, (dx, dz) in enumerate(((0, -1), (-1, 1), (1, 1))):
+            kit.note(c0, "hive", x + dx, _hat(g, x + dx, z + dz) + 1, z + dz, face="west", empty=(k == 2))
+            if w.name(x + dx, _hat(g, x + dx, z + dz) + 1, z + dz) in PLANTS:
+                w.set(x + dx, _hat(g, x + dx, z + dz) + 1, z + dz, "air")
+        w.marks["hive_yard"] = [x + 0.5, y + 1.0, z + 0.5]
+        done.append("the hive yard at %d %d" % (x, z))
+    spot = g.small.get("shoulder")
+    if spot and w.inside(spot[0], 0, spot[1]):
+        x, z = spot
+        y = _hat(g, x, z)
+        for dx in (0, 1):                                                # the cairn every climber adds a stone to
+            for dz in (0, 1):
+                _clear_plants(w, x + dx, _hat(g, x + dx, z + dz) + 1, z + dz)
+                for yy in range(_hat(g, x + dx, z + dz) + 1, y + 2 + (1 if (dx, dz) == (0, 0) else 0)):
+                    w.set(x + dx, yy, z + dz, "cobblestone" if hash01(x + dx, yy, z + dz, 1941) < 0.6 else "andesite")
+        w.set(x, y + 3, z, "cobblestone_wall")
+        w.set(x + 1, y + 2, z, "cobblestone_slab[type=bottom]")
+        w.set(x, y + 2, z + 1, "andesite_wall")
+        w.set(x + 1, y + 2, z + 1, "mossy_cobblestone_slab[type=bottom]")
+        kit.note(c0, "bench", x - 1, _hat(g, x - 1, z + 2) + 1, z + 2, facing="south")
+        w.marks["shoulder_cairn"] = [x + 0.5, y + 1.0, z + 2.5]
+        w.marks["vista_shoulder"] = [x + 0.5, y + 1.0, z + 2.5, 0.0]
+        done.append("the cairn on the shoulder at %d %d" % (x, z))
+    log("small places: " + ("; ".join(done) if done else "none in this window"))
+
+
+def travel(w, g, log=print):
+    """Where the Hub's travel points belong on this island (Opus sets them; marks only)."""
+    def put(key, x, z, yaw, y=None):
+        if w.inside(x, 0, z):
+            w.marks["spawn_" + key] = [x + 0.5, float((_hat(g, x, z) if y is None else y) + 1), z + 0.5, yaw]
+    put("mines", 22, 80, 0.0)
+    put("ore_ridge", 36, 86, 0.0)
+    put("farm", -204, 96, 0.0)
+    put("timber", 214, -186, 0.0)
+    bx, bz = BELL
+    if w.inside(bx, 0, bz):
+        w.marks["spawn_summit"] = [bx + 0.5, g.summit_y + 1.0, bz + 3.5, 0.0]
+    if "colosseum_spawn" in w.marks:
+        w.marks["spawn_colosseum"] = list(w.marks["colosseum_spawn"])
 
 
 # ------------------------------------------------------------------------------------------------ waymarks
@@ -1016,6 +1330,7 @@ def _beside(g, x, z, reach=7):
 
 def plan_waymarks(g):
     g.waymarks = []
+    _stage_site(g, CAPE[0], CAPE[1] - 1, 4.5)                            # the cape's bench looks out, under no tree
     for (x, z, names) in JUNCTIONS:
         spot = _beside(g, x, z) or _beside(g, x, z, reach=11)
         if spot is None:
@@ -1057,6 +1372,8 @@ def plan(g):
     plan_sedge(g)
     plan_mead(g)
     plan_caps(g)
+    plan_shrine(g)
+    plan_small(g)
     plan_waymarks(g)
 
 
@@ -1069,4 +1386,7 @@ def build(w, g, log=print):
     sedge(w, g, log)
     mead(w, g, log)
     caps(w, g, log)
+    shrine(w, g, log)
+    small(w, g, log)
     waymarks(w, g, log)
+    travel(w, g, log)

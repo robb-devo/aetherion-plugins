@@ -29,6 +29,9 @@ CRANE_YARD = (78, -294, 92, -280)
 ROPEWALK = [(-44, -277), (126, -277)]
 PIER = (36, -336, 44, -303)                     # over the water: x1, z1, x2, z2
 FISH_JETTY = (-40, -318, -38, -303)
+BELV = (42, -259, 51, -251)                     # the Gate Belvedere: a bastion on the scarp east of the ramp's head
+BELV_WALK = (35, -253, 41, -251)                # its walk along the gate tower's foot, from the landing
+BELV_LINK = (34, 35)                            # the road cells of the landing's last row that lead onto it
 
 # the front row and what stands on the quay: name -> (x1, z1, x2, z2, kind)
 PLOTS = {
@@ -99,6 +102,22 @@ def plan(g):
     free = np.isin(g.use, (land.FREE, land.ROAD, land.STREET, land.PATH))
     g.use[lvl & free & ~((g.h2 >= 0) & (ZI > -275))] = land.SITE
     g.h2[lvl & (XI >= BOX[0]) & (XI <= QUAY[2] + 1) & (ZI <= -275)] = -1
+    for (x1, z1, x2, z2) in (BELV, BELV_WALK):                          # the belvedere stands as high as the town
+        s = g.sl(x1, z1, x2, z2)
+        own = g.h2[s] < 0
+        g.Hf[s] = np.where(own, float(P.TOWN_Y), g.Hf[s])
+        g.use[s] = np.where(own, land.SITE, g.use[s])
+    g.belv_pier = []
+    for x in BELV_LINK:                                                 # the landing reaches the walk level
+        if g.h2[BELV_WALK[3] - P.Z0, x - P.X0] >= 0:
+            g.h2[BELV_WALK[3] - P.Z0, x - P.X0] = 2 * P.TOWN_Y
+    for x in range(BELV_LINK[0], BELV_WALK[0] + 3):                     # the row below it: a pier, no road
+        iz, ix = BELV_WALK[3] - 1 - P.Z0, x - P.X0
+        if 0 <= g.h2[iz, ix] < 2 * P.TOWN_Y - 1:
+            g.belv_pier.append((x, BELV_WALK[3] - 1, int(g.h2[iz, ix]) // 2))
+            g.h2[iz, ix] = -1
+            g.use[iz, ix] = land.SITE
+            g.Hf[iz, ix] = P.TOWN_Y
 
 
 def _sub(g, a):
@@ -223,6 +242,14 @@ def master(w, t, lot):
     b.dormer(at=6, width=3, height=3)
     b.chimney(W - 3, 4, wide=2, rise=3)
     b.build()
+    # the Wharf Tower's bells: one at its foot to pull, one high in the lantern storey that only an arrow reaches
+    fy = b.fy(3)
+    for y in (fy + 2, fy + 3):
+        c.set(2, y, D - 2, "air")
+    c.set(2, fy + 3, D - 2, "bell[attachment=ceiling,facing=north]")
+    c.set(2, 3, D - 1, "bell[attachment=single_wall,facing=north]")
+    w.marks["bell_tower"] = [float(v) + (0.5 if i != 1 else 0) for i, v in enumerate(c.at(2, 3, D - 1))]
+    w.marks["bell_high"] = [float(v) + (0.5 if i != 1 else 0) for i, v in enumerate(c.at(2, fy + 3, D - 2))]
     kit.note(c, "stage", -3, 1, D - 4, name="harbourmaster", facing="west")
     kit.note(c, "sign", 6, 4, D - 1, facing="south", text="Harbourmaster")
     return b
@@ -466,11 +493,119 @@ def ramp_walls(w, g):
             continue
         for y in range(Y - 1, top + 1):
             mix_set(c, x, y, z, QUAYWALL)
-        post = (x + z) % 5 == 0
+        post = z % 4 == 0                                               # piers in step on both sides
         if w.is_air(x, top + 1, z):
             w.set(x, top + 1, z, "stone_bricks" if post else "stone_brick_wall")
             if post and w.is_air(x, top + 2, z):
-                w.set(x, top + 2, z, "stone_brick_slab[type=bottom]")
+                if z % 8 == 0:                                          # every second pier carries a lamp
+                    w.set(x, top + 2, z, "stone_brick_wall")
+                    kit.lamp(c, x, top + 3, z, "post")
+                else:
+                    w.set(x, top + 2, z, "stone_brick_slab[type=bottom]")
+
+
+def belvedere(w, g, log=print):
+    """The Gate Belvedere: a bastion on the scarp beside the Harbour Gate, reached from the ramp's landing along
+    the gate tower's foot. The whole bay lies below it; the painter works here."""
+    TY = P.TOWN_Y
+    c = Canvas(w, 0, 0, 0)
+    cap = getattr(g, "towns", {}).get("lullvane")
+    cells = set()
+    for (x1, z1, x2, z2) in (BELV, BELV_WALK):
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                iz, ix = z - P.Z0, x - P.X0
+                if g.h2[iz, ix] >= 0 or (cap is not None and cap.get(x, z) in (T.KEEP, T.WALL)):
+                    continue
+                cells.add((x, z))
+    if not cells or not all(w.inside(x, TY, z) for (x, z) in cells):
+        return
+
+    def outside(x, z):
+        """Open ground beyond the bastion (not the road, not the town's wall)."""
+        if (x, z) in cells:
+            return False
+        iz, ix = z - P.Z0, x - P.X0
+        if g.h2[iz, ix] >= 0 or (cap is not None and cap.get(x, z) in (T.KEEP, T.WALL)):
+            return False
+        return int(g.H[iz, ix]) < TY - 1
+
+    rim = {}
+    for (x, z) in cells:
+        low = [int(g.H[z + dz - P.Z0, x + dx - P.X0]) for dx in (-1, 0, 1) for dz in (-1, 0, 1)
+               if outside(x + dx, z + dz)]
+        if low:
+            rim[(x, z)] = min(low)
+    for (x, z) in cells:
+        for y in range(TY + 1, TY + 6):                                 # nothing of the ramp's parapet stays on it
+            if not w.is_air(x, y, z):
+                w.set(x, y, z, "air")
+        mix_set(c, x, TY, z, PAVE["edge"] if (x, z) in rim else PAVE["square"])
+    for (x, z), low in rim.items():                                     # the bastion's face, down into the scarp
+        for y in range(low - 2, TY):
+            mix_set(c, x, y, z, QUAYWALL)
+        w.set(x, TY - 1, z, "polished_andesite")                        # a string course under the parapet
+        ortho = [d for d, (dx, dz) in kit.DIRS.items() if outside(x + dx, z + dz)]
+        corner = len(ortho) >= 2 or not ortho
+        post = corner or (x + 2 * z) % 4 == 0
+        w.set(x, TY + 1, z, "stone_bricks" if post else "stone_brick_wall")
+        if post:
+            w.set(x, TY + 2, z, "stone_brick_slab[type=bottom]")
+        for d in ortho:                                                 # a battered foot, a third of the way up
+            dx, dz = kit.DIRS[d]
+            ox, oz = x + dx, z + dz
+            g0 = int(g.H[oz - P.Z0, ox - P.X0])
+            top = g0 + max(1, (TY - g0) // 3)
+            if top >= TY - 1 or not w.inside(ox, top, oz):
+                continue
+            for y in range(g0 - 1, top):
+                mix_set(c, ox, y, oz, QUAYWALL)
+            w.set(ox, top, oz, stair("stone_brick", kit.OPP[d]))
+    # the landing's last row leads onto the walk: no parapet across it, a pier under its seaward side
+    zl = BELV_WALK[3]
+    for x in BELV_LINK + (BELV_WALK[0], BELV_WALK[0] + 1):
+        for y in (TY + 1, TY + 2):
+            if w.name(x, y, zl) in ("stone_brick_wall", "stone_bricks", "stone_brick_slab"):
+                w.set(x, y, zl, "air")
+    for (x, z, y0) in getattr(g, "belv_pier", ()):
+        for y in range(y0 - 1, TY + 1):
+            mix_set(c, x, y, z, QUAYWALL)
+        w.set(x, TY + 1, z, "stone_brick_wall")
+    x1, z1, x2, z2 = BELV
+    for (x, z) in ((x1, z1), (x2, z1)):                                 # lamps on the seaward corners
+        w.set(x, TY + 2, z, "stone_brick_wall")
+        kit.lamp(c, x, TY + 3, z, "post")
+    mx = (x1 + x2) // 2
+    kit.note(c, "stage", mx, TY + 1, z1 + 2, name="painter", facing="south")
+    kit.note(c, "easel", mx + 2, TY + 1, z1 + 1, facing="south")
+    kit.note(c, "paintbox", mx - 2, TY + 1, z1 + 1)
+    kit.note(c, "bench", x1 + 2, TY + 1, z2 - 1, facing="north")
+    kit.note(c, "spyglass", x2 - 1, TY + 1, z1 + 1, face="north")
+    kit.note(c, "nest", x2, TY + 3, z1 + 4)                             # the gull's hoard on a pier's cap
+    w.set(x2, TY + 1, z1 + 4, "stone_bricks")
+    w.set(x2, TY + 2, z1 + 4, "stone_brick_slab[type=bottom]")
+    w.marks["belvedere"] = [mx + 0.5, TY + 1.0, z1 + 4.5]
+    w.marks["vista_harbour"] = [mx + 0.5, TY + 1.0, z1 + 1.5, 180.0]
+    log("the Gate Belvedere: %d cells on the scarp, its face down to y %d" % (len(cells), min(rim.values()) - 2))
+
+
+def wharf_bell(w):
+    """The low bell of the wharf: a ship's bell on a stone at the pier's head. With the two in the Wharf Tower it
+    makes the three the busker's song wants."""
+    x, z = PIER[2] + 2, EDGE_Z + 1
+    w.set(x, Y + 1, z, "chiseled_stone_bricks")
+    w.set(x, Y + 2, z, "bell[attachment=floor,facing=north]")
+    w.marks["bell_wharf"] = [x + 0.5, Y + 2, z + 0.5]
+
+
+def lamp_round(w):
+    """The lamplighter's round: four of the quay's own lamps, by name."""
+    spots = {"square": (40, -287), "pier": (40, PIER[1] + 4), "fish": (-37, -296), "yard": (112, -296)}
+    lamps = getattr(w, "lamps", [])
+    for name, (x, z) in spots.items():
+        best = min(lamps, key=lambda l: (l["x"] - x) ** 2 + (l["z"] - z) ** 2, default=None)
+        if best is not None and (best["x"] - x) ** 2 + (best["z"] - z) ** 2 < 24 ** 2:
+            w.marks["lamp_round_" + name] = [best["x"], best["y"], best["z"]]
 
 
 # ------------------------------------------------------------------------------------------------ the build
@@ -523,6 +658,8 @@ def build(w, g, log=print):
     lighter(w, 81, -311, 89, -306)
     hull_on_stocks(w, 104, 126, -298, Y + 1)
     ramp_walls(w, g)
+    belvedere(w, g, log)
+    wharf_bell(w)
     # ships: the cog at the pier's west side, a caravel east of it, the carrack at anchor, the other caravel
     # under sail in the bay, the longboat by the fish jetty
     fleet = [("cog", None, 17, -341, 0), ("caravels", 0, 47, -352, 0), ("carrack", None, 84, -412, 0),
@@ -537,17 +674,21 @@ def build(w, g, log=print):
         box = ships.moor(w, b, x, z, rot)
         w.marks.setdefault("ships", []).append(dict(name=name, part=part, box=[int(v) for v in box]))
     # stages on the quay and the square
-    kit.note(c0, "stage", 40, Y + 1, -287, name="town_crier", facing="north")
-    kit.note(c0, "stage", 47, Y + 1, -297, name="dockhand", facing="north")
+    kit.note(c0, "stage", 42, Y + 1, -284, name="town_crier", facing="north")
+    kit.note(c0, "stage", 10, Y + 1, -298, name="dockhand", facing="north")
     kit.note(c0, "stage", -4, Y + 1, -297, name="merchant", facing="north")
     kit.note(c0, "stage", -25, Y + 1, -298, name="dock_scaler", facing="north")
-    kit.note(c0, "stage", -46, Y + 1, -290, name="fry_gossip", facing="east")
-    kit.note(c0, "stage", 112, Y + 1, -296, name="rivet", facing="north")
+    kit.note(c0, "stage", -48, Y + 1, -290, name="fry_gossip", facing="east")
+    kit.note(c0, "stage", 112, Y + 1, -295, name="rivet", facing="south")
     kit.note(c0, "stage", 70, Y + 1, -298, name="street_sweeper", facing="north")
-    kit.note(c0, "stage", 20, Y + 1, -277, name="lamp_lighter", facing="north")
+    kit.note(c0, "stage", 22, Y + 1, -276, name="lamp_lighter", facing="north")
     kit.note(c0, "stage", 40, Y + 1, -332, name="egon", facing="south")
     kit.note(c0, "anchor", 40, Y + 1, -291)
     w.marks["arrival_pier"] = [40.5, Y + 1.0, PIER[1] + 1.5]
+    lamp_round(w)
+    w.marks["fish_hall"] = [-37.5, Y + 1.0, -296.5]
+    w.marks["shipwright"] = [112.5, Y + 1.0, -294.5]
+    w.marks["spawn_harbour"] = [40.5, Y + 1.0, -297.5, 180.0]
     out = os.environ.get("MAINISLE_PLANS")
     if out:
         t.picture(os.path.join(out, "anker_plan.png"))

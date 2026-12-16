@@ -37,8 +37,15 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         flora.floor(w, g)
         flora.rocks(w, g, lib, log)
         flora.trees(w, g, lib, log)
+        flora.browse(w, g, log)
         flora.cover(w, g, log)
         log("landscape %.1fs" % (time.time() - t))
+    if not ground_only:
+        import dress
+        dress.hold_water(w, log)
+        dress.settle_loose(w, log)
+        dress.settle_lamps(w, log)
+        dress.settle_marks(w)
     return w, g
 
 
@@ -56,4 +63,8 @@ if __name__ == "__main__":
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"grid": [P.X0, P.Z0, P.SX, P.SZ, P.Y0, P.SY], "window": list(g.window), "marks": w.marks,
                    "falls": g.falls, "lamps": getattr(w, "lamps", []), "notes": getattr(w, "notes", [])}, fh, indent=1)
+    import numpy as np
+    import flora
+    np.savez_compressed(os.path.join(out, "fields.npz"), H=g.H, h2=g.h2, use=g.use, water=g.water, land=g.land,
+                        capital_sd=g.capital_sd, trees=flora.tree_wood(w))
     print("dumped", w.blocks.shape, "palette", len(w.palette), "props", len(w.props))

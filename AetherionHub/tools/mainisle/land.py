@@ -390,7 +390,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["hermit_path", "greenwell_path", "sedge_path", "windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path",
+    order = ["shrine_path", "hermit_path", "greenwell_path", "sedge_path", "windmill_path", "mill_lane", "headframe_path", "camp_path", "altar_path", "sink_path", "kings_road", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path",
              "south_ring", "bloom_path", "bloomfield_way", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:
@@ -418,6 +418,9 @@ def lay_roads(g):
             ys[i] = max(ys[i], ys[i + 1] - grade)
         for end in PINNED.get(name, ()):                                # a gate's sill is where the road must arrive:
             ys[0 if end == "start" else -1] = P.TOWN_Y                  # the road rises to it on a ramp
+            for i, p in enumerate(pts):                                 # and it is up before the gate's apron
+                if g.capital_sd[int(round(p[1])) - Z0, int(round(p[0])) - X0] > -3.6:
+                    ys[i] = P.TOWN_Y
         if name in PINNED_AT:
             ys[0 if PINNED_AT[name][0] == "start" else -1] = PINNED_AT[name][1]
         if name in PINNED or name in PINNED_AT:
@@ -444,7 +447,66 @@ def lay_roads(g):
         H[:] = np.where(near, (rh / 2.0) * (1 - t) + H * t, H)
         g.roads[name] = dict(kind=kind, width=width, points=pts, h2=q)
     g.h2 = h2
+    settle_roads(g)
     return g
+
+
+def _nb(a, fill):
+    """The four neighbours of every cell of a (z, x) field, as a (4, SZ, SX) stack."""
+    p = np.pad(a, 1, constant_values=fill)
+    return np.stack([p[1:-1, 2:], p[1:-1, :-2], p[2:, 1:-1], p[:-2, 1:-1]])
+
+
+def settle_roads(g):
+    """Where ways meet they meet level. Roads were graded one by one, so at a junction (and where two bends of a
+    path touch) neighbouring cells can stand apart. Roads and streets: never more than half a block between
+    neighbours (the lower one comes up). Paths: never more than one block to a road beside them (the path
+    gives way, up or down) and to each other (the lower comes up). Bridges stay as they are. The ground beside
+    a changed cell moves with it."""
+    h = g.h2.astype(np.int32)
+    before = h.copy()
+    on = h >= 0
+    soft = on & (g.use == PATH)
+    fixed = on & (g.use == BRIDGE)
+    hard = on & ~soft
+    BIG = 10 ** 6
+    for _ in range(60):                                                  # roads among themselves
+        top = _nb(np.where(hard, h, -BIG), -BIG).max(axis=0)
+        m = hard & ~fixed & (h < top - 1)
+        if not m.any():
+            break
+        h[m] = (top - 1)[m]
+    up = np.where(hard, h, BIG).astype(np.int64)                         # paths between the roads they touch
+    lo = np.where(hard, h, -BIG).astype(np.int64)
+    for _ in range(80):
+        u2 = np.minimum(up, _nb(np.where(on, up, BIG), BIG).min(axis=0) + 2)
+        l2 = np.maximum(lo, _nb(np.where(on, lo, -BIG), -BIG).max(axis=0) - 2)
+        u2, l2 = np.where(soft, u2, up), np.where(soft, l2, lo)
+        if (u2 == up).all() and (l2 == lo).all():
+            break
+        up, lo = u2, l2
+    upe = np.where(up < BIG // 2, up - (up % 2), up)                     # a path stands on whole blocks
+    loe = np.where(lo > -BIG // 2, lo + (lo % 2), lo)
+    h = np.where(soft, np.clip(h, np.minimum(loe, upe), upe), h).astype(np.int32)
+    for _ in range(80):                                                  # paths among themselves
+        top = _nb(np.where(soft, h, -BIG), -BIG).max(axis=0)
+        want = np.minimum(top - 2, upe)
+        m = soft & (h < want)
+        if not m.any():
+            break
+        h[m] = want[m]
+    h = np.where(soft, h - (h % 2), h).astype(np.int32)
+    g.h2 = np.where(on, h, g.h2)
+    delta = np.where(on, (h - before) / 2.0, 0.0)
+    g.roads_settled = int((delta != 0).sum())
+    if g.roads_settled:
+        rise = ndimage.grey_dilation(np.maximum(delta, 0), size=(7, 7))
+        fall = ndimage.grey_erosion(np.minimum(delta, 0), size=(7, 7))
+        d = ndimage.distance_transform_edt(delta == 0)
+        wgt = np.clip(1.0 - d / 4.0, 0, 1)
+        beside = ~on & g.land & (g.water < -900)
+        g.Hf[:] = np.where(beside, g.Hf + (rise + fall) * wgt, g.Hf)
+        g.Hf[:] = np.where(on & (delta != 0), g.h2 / 2.0, g.Hf)
 
 
 def finish(g):

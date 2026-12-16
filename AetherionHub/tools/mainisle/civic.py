@@ -166,7 +166,7 @@ def exchange(w, t, lot, seed=21, roof=None, eaves=False):
         b.chimney(3, 3, wide=2, axis="z")
     b.build()
     arcade(c, b, 0, 6)
-    kit.note(c, "stage", (W - 1) // 2, 0, D + 2, name="exchange" if not eaves else "counting", facing="south")
+    kit.note(c, "stage", (W - 1) // 2, 1, D + 2, name="auction_house" if not eaves else "bazaar", facing="south")
     return b
 
 
@@ -211,7 +211,7 @@ def casino(w, t, lot):
             c.set(x, y, z, ("stripped_dark_oak_log[axis=%s]" % ("z" if y in (2, 10) else "y")) if frame
                   else "calcite")
     kit.note(c, "wallmap", x + 1, 3, z0 + 1, facing="east", size=7)
-    kit.note(c, "stage", mid, 0, D + 2, name="vince", facing="south")
+    kit.note(c, "stage", mid, 1, D + 2, name="vince", facing="south")
     return b
 
 
@@ -252,7 +252,7 @@ def library(w, t, lot):
             c.set(x, y, zf - 6, "deepslate_bricks" if y not in (-4, -3, -2) else "black_concrete")
     for x in (mx - 1, mx, mx + 1):
         c.set(x, 5, zf - 1, "iron_bars")
-    kit.note(c, "stage", mx, 0, zf + 4, name="rook", facing="south")
+    kit.note(c, "stage", mx, 1, zf + 4, name="rook", facing="south")
     kit.note(c, "deepgate", mx, -4, zf - 5, facing="south")
     return b
 
@@ -276,7 +276,7 @@ def storehouse(w, t, lot):
     for z in (D - 1, D, D + 1):
         c.set(mx, top + 3, z, "stripped_dark_oak_log[axis=z]")
     c.set(mx, top + 2, D + 1, "chain[axis=y]")
-    kit.note(c, "stage", mx + 4, 0, D + 1, name="quartermaster", facing="south")
+    kit.note(c, "stage", mx + 4, 1, D + 1, name="quartermaster", facing="south")
     return b
 
 
@@ -297,7 +297,7 @@ def inn(w, t, lot):
     b.dormer(at=(n - 1) // 2, width=5, height=4, prof="tall")
     b.chimney(3, D - 8, wide=2, rise=3).chimney(W - 4, D - 7, rise=3)
     b.build()
-    kit.note(c, "stage", (W - 1) // 2 + 4, 0, D + 1, name="larder", facing="south")
+    kit.note(c, "stage", (W - 1) // 2 + 4, 1, D + 1, name="larder", facing="south")
     kit.note(c, "sign", (W - 1) // 2 - 2, 4, D, facing="south", text="The Gilded Ladle")
     return b
 
@@ -334,6 +334,6 @@ def forge(w, t, lot):
     sb.wing(13, 2, W - 1, D - 4, floors=2, stone=0, axis="z", prof="plain")
     sb.door(wide=2)
     sb.build()
-    kit.note(c, "stage", 5, 0, zf + 7, name="temper", facing="south")
+    kit.note(c, "stage", 5, 1, zf + 7, name="booster_tutor", facing="south")
     kit.note(c, "stable", 16, 0, D - 2, facing="south")
     return b

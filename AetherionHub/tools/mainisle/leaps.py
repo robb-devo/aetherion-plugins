@@ -140,7 +140,7 @@ def leap(w, g, name, log=print):
     kit.lamp(c, 3, 6, -2, "hang")
     kit.note(c, "padring", 0, 1, L - 2, isle=name)
     kit.note(c, "spyglass", 3, 1, L - 6, face="south")
-    kit.note(c, "bench", -6, 1, -5, face="east")
+    kit.note(c, "bench", 6, 1, -5, face="west")
     # the court behind the gate, where the way back lands
     for x in range(-7, 8):
         for z in range(-12, -1):
@@ -187,7 +187,7 @@ def leap(w, g, name, log=print):
         kit.lamp(c, -9, 3, -6, "hang")
     else:
         kit.note(c, "netrack", -7, 1, -6)
-        kit.note(c, "bench", 6, 1, -5, face="west")
+        kit.note(c, "bench", -6, 1, -5, face="east")
     log("%s: pier %d long, %d over the rim" % (th["title"], L + 8, L - zr))
 
 

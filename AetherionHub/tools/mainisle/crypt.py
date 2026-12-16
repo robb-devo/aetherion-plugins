@@ -263,10 +263,11 @@ def build(w, g, log=print):
             put(x, y, z, "chiseled_deepslate" if y in (FLOOR + 1, SPRING) else "polished_deepslate")
             y += 1
         if k % 2 == 0:
-            ix, iz = int(round(CX + 12.0 * math.cos(a))), int(round(CZ + 12.0 * math.sin(a)))
-            back = ("east" if ix < x else "west") if abs(ix - x) >= abs(iz - z) else ("south" if iz < z else "north")
-            if (ix, iz) != (x, z):
-                kit.lamp(c, ix, FLOOR + 4, iz, "wall", back=back)
+            if abs(CX - x) >= abs(CZ - z):                             # on the pier's face toward the middle
+                ix, iz, back = x + (1 if CX > x else -1), z, ("west" if CX > x else "east")
+            else:
+                ix, iz, back = x, z + (1 if CZ > z else -1), ("north" if CZ > z else "south")
+            kit.lamp(c, ix, FLOOR + 4, iz, "wall", back=back)
     # ---- tombs: in the Rotunda's niches and the galleries' bays
     tombs = 0
     for a_deg in NICHES:

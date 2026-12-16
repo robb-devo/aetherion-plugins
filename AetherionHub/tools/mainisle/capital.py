@@ -220,9 +220,42 @@ def market(w, t):
                 w.set(tx + dx, y, -237 + dz, "coarse_dirt" if (dx == 0 and dz == 0) else
                       ("polished_andesite" if dx == 0 or dz == 0 else "stone_bricks"))
         flora.small_tree(w, tx, y + 1, -237, rng, "plum", size=1.25)
+    keeper = {(48, -230): "trader", (62, -230): "gear_trader"}          # two stalls have their trader before them
     for i, (sx, sz) in enumerate([(42, -230), (48, -221), (62, -221), (68, -230), (42, -221), (68, -221),
                                   (48, -230), (62, -230)]):
-        kit.note(c, "stall", sx, y + 1, sz, n=i, facing="south" if sz < mz else "north")
+        kit.note(c, "stall", sx, y + 1, sz, n=i, facing="south" if sz < mz else "north",
+                 npc=keeper.get((sx, sz)))
+
+
+# the people of the town who have no house of their own: npc id, x, z, the way they look, what stands with them
+CAST = [
+    ("bench_cynic", 32, -162, "north", [("sit", 0, 0)]),                    # his bench: the fountain's north one
+    ("liquidator", 15, -148, "east", [("crystaldesk", -2, 0)]),             # the Crystal Desk at the bell tower's foot
+    ("isle_clerk", -5, -150, "south", [("registrydesk", 0, -2), ("noticeboard", 4, -2)]),   # the hall's south yard
+    ("trader", 48, -228, "south", []),
+    ("gear_trader", 62, -228, "south", []),
+    ("lost_tourist", 55, -218, "north", []),                                # under the market cross, map in hand
+    ("bookie", 30, -121, "south", [("oddsboard", -4, 0)]),                  # behind the casino, in Smith Lane
+    ("fence", -26, -123, "south", [("fencecrates", 4, 0)]),                 # a back door in Tanners' Lane
+]
+
+
+def cast(w, t):
+    c = Canvas(w, 0, 0, 0)
+    y = t.y
+    for name, x, z, face, things in CAST:
+        kit.note(c, "stage", x, y + 1, z, name=name, facing=face)
+        for key, dx, dz in things:
+            if key != "sit":
+                kit.note(c, key, x + dx, y + 1, z + dz, facing=face)
+    w.marks["spawn_capital"] = list(P.SPAWN)
+    w.marks["market_cross"] = [MARKET_CROSS[0] + 0.5, y + 1.0, MARKET_CROSS[1] + 3.5]
+    w.marks["fountain"] = [FOUNTAIN[0] + 0.5, y + 1.0, FOUNTAIN[1] + 0.5]
+    # the hall's bell is one of the island's seven
+    for yy in range(y + 20, y + 60):
+        if w.name(8, yy, -148) == "bell":
+            w.marks["bell_hall"] = [8.5, yy, -147.5]
+            break
 
 
 BLOSSOM = {k: "cherry_leaves" for k in ("pink_wool", "magenta_wool", "white_wool", "pink_terracotta",
@@ -384,6 +417,7 @@ def build(w, g, log=print):
     civic.storehouse(w, t, plots["store"])
     civic.inn(w, t, plots["inn"])
     civic.forge(w, t, plots["forge"])
+    cast(w, t)
     yards(w, t, rng, log)
     # the gates' passages are street
     for name, gt in t.gates.items():
@@ -391,6 +425,8 @@ def build(w, g, log=print):
         for lx in range(p0, p0 + gt["passage"]):
             for lz in range(-2, gt["depth"] + 2):
                 wx, wy, wz = c.at(lx, 0, lz)
+                if w.inside(wx, wy, wz) and 0 <= g.h2[wz - P.Z0, wx - P.X0] < 2 * Y:
+                    continue                                            # the road outside already falls away
                 w.set(wx, wy, wz, PAVE["main"].at(wx, wy, wz))
     out = os.environ.get("MAINISLE_PLANS")
     if out:

@@ -46,7 +46,7 @@ CUT = (282, -210, 11.0, 7.0)                    # this year's felling: centre, r
 HOLLOW = (305, -195, 6.0)                       # the Forager's hollow
 STAGES = {                                      # NPC id -> (x, z, facing)
     "timber_clerk": (209, -191, "south"),
-    "lumberjack": (235, -196, "south"),
+    "lumberjack": (234, -196, "south"),
 }
 
 SOIL = ("grass_block", "dirt", "coarse_dirt", "moss_block", "podzol", "rooted_dirt")
@@ -577,7 +577,7 @@ def hollow(w, g):
             continue
         shroom(w, x, int(g.H[z - P.Z0, x - P.X0]) + 1, z, kind, h)
     trunk(w, g, hx - 2, hz + 5, "x", 6, "oak")
-    kit.note(c, "stage", hx, y + 1, hz - 1, name="mushroom_forager", facing="north")
+    kit.note(c, "stage", hx, y + 1, hz - 1, name="mushroom_forager", facing="east")
     kit.note(c, "mushroombaskets", hx + 2, y + 1, hz)
     kit.note(c, "foragerpack", hx - 2, y + 1, hz + 1)
     kit.lamp(c, hx - 2, y + 1, hz - 3, "post")

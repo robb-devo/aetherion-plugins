@@ -143,7 +143,7 @@ SPAWN = (19.5, 78.0, -163.5, 90.0)              # x, y, z, yaw: facing Miss Ledg
 ROADS = {
     # the high street's lower half: from the quay up the ramp to the Harbour Gate (inside the wall the town lays
     # its own streets, see capital.py)
-    "high_street": ("main", 7, [(40, -296), (40, -278), (36, -262), (32, -251), (32, -247)]),
+    "high_street": ("main", 7, [(40, -296), (40, -288), (32, -279), (32, -262), (32, -247)]),
     "gate_road": ("main", 7, [(20, -72), (20, -64), (20, -56)]),
     "mine_road": ("main", 5, [(20, -56), (24, -24), (14, 14), (10, 48), (22, 82), (30, 96), (42, 128), (50, 168),
                               (50, 210), (44, 240), (40, 262)]),
@@ -166,7 +166,7 @@ ROADS = {
     "fish_road": ("street", 4, [(-44, -297), (-62, -298), (-71, -305), (-75, -308), (-90, -308), (-94, -308),
         (-98, -322), (-96, -338), (-100, -372), (-112, -402), (-136, -424), (-166, -440), (-190, -452), (-203, -466)]),
     "shore_walk": ("path", 3, [(126, -297), (140, -294), (148, -293), (153, -293), (160, -293), (165, -293),
-        (172, -306), (180, -344), (176, -392), (160, -430), (128, -458), (104, -470), (107, -476)]),
+        (172, -306), (180, -344), (176, -392), (160, -430), (128, -458), (104, -470), (106, -474)]),
     "bloom_path": ("path", 3, [(118, -160), (140, -206), (152, -250), (150, -276), (148, -293)]),
     "bloomfield_way": ("path", 3, [(165, -293), (178, -301), (196, -340), (190, -392), (160, -430)]),
     "south_ring": ("street", 4, [(-196, 100), (-150, 96), (-104, 84), (-58, 72), (-20, 60), (10, 48)]),
@@ -186,7 +186,8 @@ ROADS = {
     "headframe_path": ("path", 3, [(46, 140), (56, 146), (68, 142), (78, 134), (84, 128)]),
     # the wild places (wilds.py)
     "hermit_path": ("path", 3, [(-238, -300), (-256, -306), (-274, -310), (-284, -311)]),
-    "greenwell_path": ("path", 3, [(-281, 107), (-298, 98), (-316, 86), (-328, 75)]),
+    "shrine_path": ("path", 3, [(-286, -384), (-292, -378), (-298, -373)]),
+    "greenwell_path": ("path", 3, [(-281, 107), (-281, 101), (-287, 96), (-300, 93), (-316, 86), (-328, 75)]),
     "sedge_path": ("path", 3, [(-233, 186), (-229, 198), (-223, 207)]),
 }
 
@@ -262,11 +263,12 @@ HABITATS = [
     ("lush", "the_veil", -176, -246, 16),
 ]
 
-# The strict areas: circles that together cover every cell of the main island and keep twelve blocks off every other
+# The strict areas: circles that together cover every cell of land in the box and keep twelve blocks off every other
 # isle's box (found by a greedy cover; check.py tests both). Inside them wild pets come only from the disks above.
 STRICT = [
     (-179, -93, 200), (151, 57, 200), (106, -303, 200), (-209, 117, 200), (-224, -318, 200), (166, 177, 200),
     (196, -183, 200), (331, 207, 200), (-464, -123, 200), (-164, -483, 200), (-209, 192, 200), (151, -93, 200),
+    (86, -508, 63), (-404, -420, 17), (316, -402, 17), (390, -94, 34),          # the stacks and skerries off the rim
 ]
 
 PADS = {                                        # where each pad stands on the rim (the Leap), facing its isle

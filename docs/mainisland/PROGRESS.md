@@ -19,7 +19,13 @@ python3 isle.py <out> --window 144 -304 335 -161 --only timber,leaps,bridges --b
 python3 isle.py <out> --window -256 -272 -145 -177 --only bridges --bare        # the Tarn, its falls and bridge
 python3 isle.py <out> --window 128 0 575 335 --only border,waste,crypt,lastgate   # the Borderlands, reach, causeway
 python3 demo.py <out>                                      # the building kit's test street
+python3 check.py <out>                                     # the rules, on what isle.py wrote (about 35 s)
 ```
+
+`isle.py` writes `<out>/dump` (the blocks), `isle.json` (marks, lamps, notes, falls) and `fields.npz` (height, road
+heights, use codes, the tree wood). `check.py <out>` must end with "0 red" before a push; its header lists the
+checks, and `check.stage_room()` is the test for an NPC's spot (use it to find a spot: scratch finder in the log
+below).
 
 `views.py` renders pictures from `<out>/dump` (`look`, `iso`, `top`, `named`). The trees and rocks come from licensed
 packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); without them the island builds bare.
@@ -52,12 +58,59 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
 | `colosseum.py` | the Colosseum: an eight-sided arena (podium, rows, roofed gallery), the Lists, the Proctor's box, the forecourt |
 | `wilds.py` | the mountain's summit (the High Bell) and the wild places: Tarn toll, the Veil and its grotto, Moss's glade, the Greenwell, the Sedge, the Old Mead House, the mere's jetty, signposts |
+| `dress.py` | the last pass: water held, loose sand firmed, every lamp mark seated (wall, post, chain), arrival marks set on the real floor; later the props |
+| `check.py` | the rules as a program (blocks, felling rule, water, roads, NPC stages, lamps, marks, arena, pet zones) |
 | `rockwork.py` | built rock (outcrops, spires, hewn standing stones, skerries) in strata, for one spot each |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
 
 ## Done
 
+- Step 3, the people and the side quests' places (this push). Every NPC id of the live game that lives on the island
+  has a stage now (55; `check.ROSTER` is the list), each with the talk UI's room (`check.stage_room`: floor, four
+  of air, three clear cells to each side, three of floor before it, no lamp or prop in that space) and twelve
+  blocks from the next.
+  - Lullvane (`capital.CAST`): `bench_cynic` on the court's north bench, `liquidator` at the Crystal Desk at the
+    bell tower's foot, `isle_clerk` (Deed) in the hall's south yard, `trader` and `gear_trader` before their market
+    stalls (the stall notes carry `npc`), `lost_tourist` under the market cross, `bookie` behind the casino in
+    Smith Lane, `fence` at a back door in Tanners' Lane; `auction_house`, `bazaar`, `booster_tutor` are the live
+    ids of the Exchange's two halls and Temper. Marks `spawn_capital`, `market_cross`, `fountain`, `bell_hall`.
+  - Anker Harbour: the High Street's ramp runs straight on the gate's axis now (x 32); the **Gate Belvedere**, a
+    bastion on the scarp east of the ramp's head (stage `painter`, notes `easel`, `paintbox`, `spyglass`, `nest`;
+    marks `belvedere`, `vista_harbour`); three real bells for the errand of the three notes (`bell_wharf` on the
+    pier, `bell_tower` and `bell_high` on the harbourmaster's turret); marks `lamp_round_square|pier|fish|yard`
+    (four lamps the lamplighter's round lights), `fish_hall`, `shipwright`, `spawn_harbour`.
+  - Wilds: the **Whisper Shrine** at the end of `shrine_path` (-306, -370): seven standing stones, a stone canopy
+    with a bell, three elder trees (marks `whisper_shrine`, `bell_shrine`, `paint_stone`, `spawn_whisperwood`);
+    the road mender's pitch at the Crossways (stage `dust`); the beekeeper's out-yard on the mere path
+    (`hive_yard`); a cairn on the summit path's shoulder (`shoulder_cairn`, `vista_shoulder`); `glowcap_0..2` on
+    three great caps of the Capwood; `spawn_*` marks for every travel point of the Hub.
+  - What these are for (Opus re-points them): `IsleErrands` (nine side quests bound to old coordinates),
+    `IsleCast.SEATS` and its FINGERPRINT (three old harbour blocks), `IsleRounds.ROUTES`, the Hub's travel points
+    (`HubService.ensureDefaultSpawns`; Ore Ridge is one with Southridge now: mark `spawn_ore_ridge`).
+- `check.py` and what it found (all fixed, 29 of 29 green):
+  - **The felling rule is wider than the handoff says**: besides logs, a falling tree clears every wooden fence,
+    gate, stair, slab, trapdoor, sign and ladder that touches its wood (26 cells round) or its crown (a face),
+    and brings them back with the tree. So `flora.guard` keeps trees one block off those too, the packs' own twigs
+    (fences) are recorded as tree wood (`flora.grown`, saved as `trees` in `fields.npz`), and `check.py` tells a
+    tree's wood from a building's by that record. Mushroom stems count as logs, azalea, mangrove roots, vines and
+    glow lichen as crown.
+  - Roads: 2-block steps at all four town gates (the gate roads are pinned to the terrace from the wall's apron
+    on), 315 cells of junction steps island-wide (`land.settle_roads`: roads agree with roads, paths join them
+    within a block, the ground beside follows), a cottage of the miners' row on the south ring street, the
+    Greenwell's path through the windmill's foot, a lamp post on the mine road at the Colosseum, branches and
+    roots in the head room (`flora.browse`: 4 clear over roads and streets, 3 over paths).
+  - Stages: seven of Lullvane's were noted at the floor block instead of the feet; three pairs stood closer than
+    12; the tollkeeper, rivet, the fisher, the proctors (on the road's edge) and others moved or got room.
+  - Water: 105 cells of the lower sea had air beside them under the cliffs' overhang (`dress.hold_water`).
+  - Lamps: 58 marks sat in a block or had nothing to hold them (`dress.settle_lamps`: a wall lamp sits one cell
+    out from the wall its `back` points at, a post lamp on the block under it, a hanging lamp under the block
+    over it, with a chain of up to 14 if the ceiling is higher).
+  - The Colosseum's set-back ring (35 out) is checked as level and empty; the proctors' props keep off it.
+  - Pet zones: the strict areas cover the stacks and skerries off the rim as well (16 circles).
+- Step 3, the habitat map (commit fae441a): `plan.HABITATS` (28 disks of 12 kinds, each on ground of its kind;
+  `check.py` measures it), `plan.STRICT`, the Capwood (11 great caps round the Forager's hollow, `flora.great_cap`)
+  and the Toadstool Ring in the Whisperwood, flower meadows painted where the meadows are.
 - Step 0-1: research, masterplan (pictures in the project files, `mainisland/status/`).
 - Step 2: landform, rivers, falls, main roads, woods, rocks, ground cover.
 - Step 3, capital Lullvane (terrace y 77, wall with 12 towers and 4 gatehouses): street grid, 88 houses, Ledger
@@ -143,7 +196,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
     (y 204 to stand on) with a bell-cote under a slate spire (top y 222, the island's highest point). A real
     `bell` block hangs in it. Marks `summit`, `vista_summit`, `bell_summit`, `summit_glide`; note `plaque`.
   - **The Tarn toll**: the keeper's stone hut north of the Tarn Bridge's west end; stage `tollkeeper` (the "Bridge
-    Troll") at (-205, -224); notes `tollbar`, `tollbox`, `trollbones`, `trollprint`; marks `tarn_toll`, `troll_den`.
+    Troll") at (-209, -225), on a paved apron before the porch; notes `tollbar`, `tollbox`, `trollbones`, `trollprint`; marks `tarn_toll`, `troll_den`.
   - **The Veil**: the mossy dell at the foot of the Tarn's falls (centre (-175, -246)) and a grotto behind the
     curtain (floor y 93, entered by a cut along the cliff's foot on the pool's west side, a window to the back of
     the falling water); note `curio` name `veil_grotto`; marks `veil_dell`, `veil_grotto`.
@@ -168,13 +221,13 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 
 ## Next (in this order)
 
-1. (done, see above)
-2. (done, see above) Left from it: the habitat map (`plan.HABITATS`, 12 kinds, each on real ground; the mushroom
-   ground round the Forager's hollow must grow first), fishing spoke leftovers.
-3. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
-4. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks; `isle.json` now carries
-   `lamps` and `notes`).
-5. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
+1. Props (family from cmd 8600) and `dress.py`'s second half: lamp and note marks into props with light blocks.
+   Note keys still without a prop are listed by `python3 check.py <out> --list` once that half exists.
+2. Detail pass. Seen in the last pictures and not good enough yet: raw earth faces where the ground steps (banks,
+   ledges, the Tarn's outflow): steep faces must be rock; the great mushrooms' caps are lumps; the board roofs'
+   random patches (shipwright's shed); the Tarn Bridge and the toll hut are plain; the capital's walls at street
+   level are flat; roads cut into slopes show raw cuts; plus the older list under "Things a successor must know".
+3. `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `README.md`, `BUILDS.md`, `PROJECT_STATE.md`.
 
 ## Things a successor must know
 
@@ -187,8 +240,11 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - A wheel on a wall is a note `waterwheel` with `face` (the wall's outward side); the axle runs along it.
 - Decisions D1-D4 and D6 were taken as recommended (no answer from Robb): old names kept, Borderlands rebuilt.
 - Ordinary houses have floors and light but no furnished rooms yet.
-- `flora.guard(w)` remembers all timber set so far; trees planted afterwards keep two blocks away from it. Call it
-  again after a district added timber and before planting.
+- `flora.guard(w)` remembers all timber set so far (and wooden fences, stairs, slabs, trapdoors, signs); trees
+  planted afterwards keep two blocks (one block) away from it. Call it again after a district added timber and
+  before planting. Wood set by hand for a tree is told to `flora.grown(w, x, y, z)`.
+- A stage note's y is the NPC's feet (the first free cell), never the floor block.
+- A lamp mark is where the light is; `kind` and `back` as in `dress.py`'s header. Put it where its kind can hold.
 - Roads that end at a town gate are pinned to the terrace height in `land.PINNED`.
 - The ore hall's rock is stone on purpose (mined and grows back on mmo-r); its floor and timber are not minable.
 - The fields are farmland with grown crops (AetherionFarming protects and replants them).

@@ -88,8 +88,8 @@ def _lot(name, kind="civic"):
 def _row_lots(g):
     """The miners' row: cottages on both sides of the mine road north of the yard, each on its own level."""
     lots = []
-    road = g.h2 >= 0
-    for i, (za, side) in enumerate([(51, -1), (53, 1), (61, -1), (63, 1), (71, -1)]):
+    road = (g.h2 >= 0) & (g.use == land.ROAD)
+    for i, (za, side) in enumerate([(39, -1), (53, 1), (61, -1), (63, 1), (71, -1)]):
         zm = za + 3
         xs = np.nonzero(road[zm - P.Z0, 0 - P.X0:40 - P.X0])[0]
         if not xs.size:
@@ -100,6 +100,8 @@ def _row_lots(g):
             lot = T.Lot(lo - 11, za, lo - 4, za + 6, "east", 2)
         else:
             lot = T.Lot(hi + 4, za, hi + 11, za + 6, "west", 2)
+        if (g.h2[g.sl(lot.x1 - 1, lot.z1 - 1, lot.x2 + 1, lot.z2 + 1)] >= 0).any():
+            continue                                                    # a street runs here
         lot.id = 40 + i
         lot.y = y
         lots.append(lot)

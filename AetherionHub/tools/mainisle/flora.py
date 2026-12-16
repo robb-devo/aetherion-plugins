@@ -53,6 +53,19 @@ SOFT = ("air", "short_grass", "tall_grass", "fern", "large_fern", "dandelion", "
         "pink_petals", "dead_bush", "snow", "moss_carpet", "blue_orchid", "sunflower", "lilac", "peony", "rose_bush")
 
 
+WOODS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "bamboo", "crimson",
+         "warped", "pale")
+
+
+def is_decor(n):
+    """What the felling clears along with a tree (Foraging, ForagingListener.isTreeDecor): wooden fences, gates,
+    slabs, stairs, trapdoors, buttons, plates, every sign, ladders."""
+    if n == "ladder" or "sign" in n:
+        return True
+    return any(k in n for k in WOODS) and n.endswith(("_fence", "_fence_gate", "_slab", "_stairs", "_trapdoor",
+                                                      "_button", "_pressure_plate"))
+
+
 class Shape:
     """One tree or rock, ready to stamp: its cells relative to the anchor, per quarter turn."""
 
@@ -65,6 +78,7 @@ class Shape:
         air = np.array([n == "air" for n in names])
         self.is_wood = np.array([n.endswith(("_wood", "_log")) for n in names])
         self.is_leaf = np.array([n.endswith("_leaves") or n in LEAFY for n in names])
+        self.is_twig = np.array([is_decor(n) for n in names])
         solid = ~air[ids]
         ys = np.nonzero(solid.any(axis=(0, 2)))[0]
         wood = self.is_wood[ids]
@@ -204,6 +218,9 @@ def stamp(w, shape, x, y, z, r=0, swap=None, into=None, roots=True, sink_only=Fa
             return 0                                                    # its wood would join a building's timber
         free &= ~near                                                   # its leaves keep two blocks off
     w.blocks[wy[free], wz[free], wx[free]] = ids[free]
+    grew = free & (wood | shape.is_twig[pid])                           # its wood, and the twigs made of fences
+    if grew.any():
+        grown(w, wx[grew] + w.x0, wy[grew] + w.y0, wz[grew] + w.z0)
     if roots and shape.feet:
         k = r % 4
         for fx, fz in shape.feet:
@@ -217,7 +234,21 @@ def stamp(w, shape, x, y, z, r=0, swap=None, into=None, roots=True, sink_only=Fa
                 if int(w.blocks[yy - w.y0, cz - w.z0, cx - w.x0]) not in w._soft_set:
                     break
                 w.blocks[yy - w.y0, cz - w.z0, cx - w.x0] = foot
+                grown(w, cx, yy, cz)
     return int(free.sum())
+
+
+def grown(w, xs, ys, zs):
+    """Remember wood that belongs to a tree (world coordinates). check.py tells it from a building's timber: only
+    a tree's wood may stand in a cluster that leaves touch."""
+    a = np.stack([np.atleast_1d(np.asarray(xs)), np.atleast_1d(np.asarray(ys)), np.atleast_1d(np.asarray(zs))], axis=1)
+    w.__dict__.setdefault("_treewood", []).append(a.astype(np.int32))
+
+
+def tree_wood(w):
+    """Every cell of tree wood set so far, (n, 3) of x, y, z."""
+    parts = getattr(w, "_treewood", None)
+    return np.concatenate(parts) if parts else np.zeros((0, 3), np.int32)
 
 
 def shape_foot_id(shape):
@@ -236,16 +267,25 @@ def shape_foot_id(shape):
 
 def guard(w, reach=2):
     """Remember where a building's timber stands (logs and wood set so far), with `reach` blocks around it: a
-    tree's wood never comes that close (it would make the house part of a fellable tree), its leaves neither."""
-    ids = np.array([i for i, s in enumerate(w.palette)
-                    if base_name(s).endswith(("_log", "_wood", "_stem", "_hyphae"))], dtype=np.uint16)
-    m = np.isin(w.blocks, ids)
-    ys = np.nonzero(m.any(axis=(1, 2)))[0]
-    if not ys.size:
+    tree's wood never comes that close (it would make the house part of a fellable tree), its leaves neither.
+    The same, one block around, for what a falling tree clears along with itself: wooden fences, stairs, slabs,
+    trapdoors, signs, ladders (a crown on a board roof would take the roof with it)."""
+    lut = np.zeros(len(w.palette), np.uint8)
+    for i, s in enumerate(w.palette):
+        n = base_name(s)
+        if n.endswith(("_log", "_wood", "_stem", "_hyphae")):
+            lut[i] = 1
+        elif is_decor(n):
+            lut[i] = 2
+    ys = [iy for iy in range(w.blocks.shape[0]) if lut[w.blocks[iy]].any()]
+    if not ys:
         w._nowood = None
         return
-    a, b = max(int(ys.min()) - reach, 0), min(int(ys.max()) + reach + 1, m.shape[0])
-    sub = ndimage.binary_dilation(m[a:b], structure=np.ones((3, 3, 3), bool), iterations=reach)
+    a, b = max(min(ys) - reach, 0), min(max(ys) + reach + 1, w.blocks.shape[0])
+    kind = lut[w.blocks[a:b]]
+    full = np.ones((3, 3, 3), bool)
+    sub = ndimage.binary_dilation(kind == 1, structure=full, iterations=reach)
+    sub |= ndimage.binary_dilation(kind == 2, structure=full)
     w._nowood = (a, b, sub)
 
 
@@ -324,8 +364,10 @@ def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
                 w.set(px, py, pz, name + "[persistent=true]")
     for yy in range(y, cy + 1):
         w.set(x, yy, z, log + "[axis=y]")
+        grown(w, x, yy, z)
     if ox or oz:                                                        # the bough that carries the lopsided side
         w.set(x + ox, cy, z + oz, log + ("[axis=x]" if ox else "[axis=z]"))
+        grown(w, x + ox, cy, z + oz)
     return max(rx, rz) + 1
 
 
@@ -491,6 +533,39 @@ def trees(w, g, lib, log=print):
 
 
 # ------------------------------------------------------------------------------------------------- rocks
+def browse(w, g, log=print):
+    """No branch hangs into a road and no root lies on it: four cells stay clear over roads and streets, three
+    over paths (a rider's and a walker's head room)."""
+    import land
+    h2, use = g.h2, g.use
+    zs, xs = np.nonzero((h2 >= 0) & (use != land.BRIDGE))
+    wx, wz = xs + P.X0 - w.x0, zs + P.Z0 - w.z0
+    ok = (wx >= 0) & (wx < w.sx) & (wz >= 0) & (wz < w.sz)
+    zs, xs, wx, wz = zs[ok], xs[ok], wx[ok], wz[ok]
+    base = h2[zs, xs] // 2 + 1 + (h2[zs, xs] & 1) - w.y0
+    need = np.where(np.isin(use[zs, xs], (land.ROAD, land.STREET)), 4, 3)
+    lut = np.zeros(len(w.palette), bool)
+    for i, s in enumerate(w.palette):
+        lut[i] = base_name(s).endswith("_leaves")
+    grew = np.zeros((int(need.max()) + 1, w.sz, w.sx), bool)             # tree wood in the head room, by height
+    t = tree_wood(w)
+    floor = np.full((w.sz, w.sx), 10 ** 6, np.int64)
+    floor[wz, wx] = base
+    if len(t):
+        tx, ty, tz = t[:, 0] - w.x0, t[:, 1] - w.y0, t[:, 2] - w.z0
+        k = ty - floor[tz, tx]
+        hit = (k >= 0) & (k < grew.shape[0])
+        grew[k[hit], tz[hit], tx[hit]] = True
+    cut = 0
+    for k in range(int(need.max())):
+        sel = k < need
+        yy, zz, xx = base[sel] + k, wz[sel], wx[sel]
+        hit = lut[w.blocks[yy, zz, xx]] | grew[k, zz, xx]
+        w.blocks[yy[hit], zz[hit], xx[hit]] = 0
+        cut += int(hit.sum())
+    log("roads: %d cells of branch and root cut out of their head room" % cut)
+
+
 def rocks(w, g, lib, log=print):
     """Outcrops and boulders. A rock is sunk into the ground so it grows out of it."""
     prepare(w)
