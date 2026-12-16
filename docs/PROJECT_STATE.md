@@ -5978,6 +5978,11 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Config**: drafts for Hub, Quests, Items, Dungeons and Tutorial in `AetherionHub/tools/mainisle/out/config/`
   (`places.py`, every spot tested on the built blocks; `places.md` is the table of all coordinates);
   `deep_patch.py` puts a patch into a live YAML leaf by leaf. The wall map and six minimap sheets are painted.
+- **LIVE since 2026-12-16 16:22 CET** (round `mainisle`, main `b40c3bab`, all seven backends OK by 16:27, no rollback):
+  Core `84f15eaa`, Items `a9f3a2cd`, Quests `73ff5c7c`, Hub `2efcb5d2`, Dungeons `98a01bb8`, AetherMobs `1a277898`,
+  Guilds `6f33d5d3`, Mining `214fd5b5`, Foraging `5e50b5ea`; served pack `70bb5eb1` (was `8425ccbc`; 236 files new, none
+  gone). 2,127 props, eight pads at arc 30, every chunk of the island loaded once for its light. Backup
+  `backups/mainisle`, rollback `staging/mainisle/rollback.sh --all` (world, configs, jars, pack).
 - **Wired in** (2026-12-16 evening): the Borderlands hold only where `BorderlandsGround`'s table has land
   (`MobZoneService.containsBorderlands`, `AreaService.typeAt`, the light pass), `ColosseumArena`, the altar, the wrecks,
   the King's Road memories, `BossGrounds`, the dungeon portal (the Deepgate), seats, rounds, nine errands with new texts
