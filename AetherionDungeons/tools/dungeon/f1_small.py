@@ -24,18 +24,6 @@ def disc(r, cx, cz, rad):
     return np.hypot(r.X - cx, r.Z - cz) < rad
 
 
-def bars_air(r, x1, y1, z1, x2, y2, z2, gap=None):
-    """A grille that fills an opening and nothing else: bars only where there is air (kit.bars also bars the
-    stone of an arch)."""
-    for y in range(y1, y2 + 1):
-        for z in range(min(z1, z2), max(z1, z2) + 1):
-            for x in range(min(x1, x2), max(x1, x2) + 1):
-                if gap and gap[0] <= x <= gap[3] and gap[1] <= y <= gap[4] and gap[2] <= z <= gap[5]:
-                    continue
-                if r.is_air(x, y, z):
-                    r.set(x, y, z, "iron_bars")
-
-
 def dome_ribs(r, ceil, cx, cz, n, width=0.16, y0=0):
     """Ribs of a dome: n meridians in the rib stone, from the springing to the eye."""
     ang = np.arctan2(r.Z - cz, r.X - cx)
@@ -49,17 +37,6 @@ def flood(r, mask):
     ys, zs, xs = np.nonzero(mask)
     for y, z, x in zip(ys.tolist(), zs.tolist(), xs.tolist()):
         r.set(x, y - r.D, z, "water")
-
-
-def big_wall(r, name, x, y, z, side, scale, level=0, dy=0.0):
-    """r.on_wall for a wall prop scaled up: a model grows about its middle, so its back plate sinks (scale - 1) / 2
-    into the wall. This sets it out again by as much."""
-    k = (scale - 1.0) / 2.0
-    ox, oz = {"north": (0, k), "south": (0, -k), "west": (k, 0), "east": (-k, 0)}[side]
-    yaw = core.WALL_YAW[side]
-    if level:
-        return r.lamp(name, x + 0.5 + ox, y + dy, z + 0.5 + oz, yaw, level, scale, cell=(x, y, z))
-    return r.prop(name, x + 0.5 + ox, y + dy, z + 0.5 + oz, yaw, scale)
 
 
 def wall_lamp(r, x, y, z, side, level=11, scale=1.1):
@@ -116,7 +93,7 @@ def f1_intake():
         r.set(x, 1, 22, "chiseled_tuff_bricks")
     # the pen: bars in the west arcade, its gate forced
     for a1, a2 in arches:
-        bars_air(r, 8, 1, a1, 8, 5, a2, gap=(8, 1, 16, 8, 3, 17))
+        kit.bars_air(r, 8, 1, a1, 8, 5, a2, gap=(8, 1, 16, 8, 3, 17))
     kit.damp(r, T, floor, wall, [(5, 21, 3.0), (4, 12, 2.0), (10, 26, 2.5)])
     # --- light
     for z in ribs[1:]:
@@ -134,8 +111,8 @@ def f1_intake():
     wall_lamp(r, 20, 2, 28, "south", 11)
     # --- the landing: the door that will not open again, the crown's cloth
     r.prop("dgn_door", 15.5, 3, 1.5, 0.0, 5.0 / 3.0)
-    big_wall(r, "dgn_crown_banner", 9, 4, 4, "west", 1.5)
-    big_wall(r, "dgn_crown_banner", 21, 4, 4, "east", 1.5)
+    r.on_wall("dgn_crown_banner", 9, 4, 4, "west", 1.5)
+    r.on_wall("dgn_crown_banner", 21, 4, 4, "east", 1.5)
     r.on_wall("dgn_notice", 11, 4, 2, "north", scale=1.2)
     r.stand("dgn_crates", 20, 3, y=3, yaw=20.0, scale=1.1)
     # --- the pen
@@ -181,63 +158,78 @@ def f1_intake():
 @room
 def f1_strongroom():
     """The Strongroom: what was worth keeping of what was taken. A round vault under a dome, the dais in its
-    middle where the party's reliquaries stand, coffers in the wall niches, and beyond the dais the stair up to
-    the lit arch: the way on."""
+    middle where the party's reliquaries stand, each on its own stone; the coffers behind bars in the wall, the
+    plate and the arms in the corner niches; and beyond the dais the stair up to the lit arch: the way on."""
     r = core.Room("f1_strongroom", 25, 16, depth=1, cls="EXIT", title="The Strongroom")
-    cx, cz = 12, 10
-    r.carve(kit.dome(r, cx, cz, 8.4, spring=6, rise=8))
-    r.carve(kit.arch_opening(r, "x", 9, 11, 3, -2, spring=2))                             # the wall niches
-    r.carve(kit.arch_opening(r, "x", 9, 11, 21, 2, spring=2))
-    diag = [(cx + sx * 6.1, cz + sz * 6.1) for sx in (-1, 1) for sz in (-1, 1)]
+    cx, cz = 12, 11
+    STONES = ((12, 11), (8, 9), (16, 9), (8, 13), (16, 13))
+    r.carve(kit.dome(r, cx, cz, 9.3, spring=6, rise=8))
+    r.carve(kit.arch_opening(r, "x", 10, 12, 2, -2, spring=2))                            # the barred niches
+    r.carve(kit.arch_opening(r, "x", 10, 12, 22, 2, spring=2))
+    diag = [(cx + sx * 6.7, cz + sz * 6.7) for sx in (-1, 1) for sz in (-1, 1)]
     for nx, nz in diag:
-        r.carve(disc(r, nx, nz, 1.8) & (r.Y >= 1) & (r.Y <= 3))
-    dais = (disc(r, cx, cz, 6.2) | r.box(9, 1, 15, 15, 1, 18)) & (r.Y == 1)
+        r.carve(disc(r, nx, nz, 1.9) & (r.Y >= 1) & (r.Y <= 3))
+    dais = (disc(r, cx, cz, 6.2) | r.box(9, 1, 16, 15, 1, 19)) & (r.Y == 1)
     r.air &= ~dais                                                                        # the dais, one up
-    r.carve(r.box(9, 3, 18, 15, 8, 18) | r.box(9, 4, 19, 15, 8, 19) | r.box(9, 5, 20, 15, 8, 23))
-    r.carve(kit.hall(r, 9, 18, 15, 23, spring=8, rise=3, axis="z", y0=5))                # the stair's tunnel
+    r.carve(r.box(9, 3, 19, 15, 8, 19) | r.box(9, 4, 20, 15, 8, 20) | r.box(9, 5, 21, 15, 8, 23))
+    r.carve(kit.hall(r, 9, 19, 15, 23, spring=8, rise=3, axis="z", y0=5))                # the stair's tunnel
     r.door("MINZ", deep=3)
     floor, wall, ceil = r.line(T)
     kit.frame(r, T)
     kit.dado(r, T, wall, 1, 2)
-    kit.band(r, wall & (r.Z <= 17), 6, T["band"])
-    dome_ribs(r, (ceil | wall) & (r.Z <= 17), cx, cz, 8, y0=7)
+    kit.band(r, wall & (r.Z <= 18), 6, T["band"])
+    dome_ribs(r, (ceil | wall) & (r.Z <= 18), cx, cz, 8, y0=7)
     d = np.hypot(r.X - cx, r.Z - cz)
-    kit.paint(r, floor & (r.Y == 1) & (d < 5.2), T["aisle"], 4.0)
-    r.put(floor & (r.Y == 1) & (d >= 5.2) & (r.Z <= 14), T["trim"])
-    kit.paint(r, floor & (r.Y == 1) & (r.Z >= 15), T["aisle"], 4.0)
-    r.set(cx, 1, cz, T["cap"])
+    top = floor & (r.Y == 1)
+    kit.paint(r, top & (d < 5.2), T["aisle"], 4.0)
+    r.put(top & (d >= 5.2) & (r.Z <= 15), T["trim"])
+    r.put(top & (d >= 2.6) & (d < 3.5), T["trim"])                                        # the inner ring
+    kit.paint(r, top & (r.Z >= 16), T["aisle"], 4.0)
+    for x, z in STONES:                                                                   # a stone for each reliquary
+        r.set(x, 1, z, T["cap"])
     for x in (11, 12, 13):                                                               # up onto the dais
-        r.set(x, 1, 3, stair("polished_deepslate", "south"))
-    kit.steps(r, 15, 2, 18, "south", 3, T["stair"], width=7)
-    kit.paint(r, (wall | ceil) & (r.Z == 18) & (r.X >= 8) & (r.X <= 16) & (r.Y >= 2), T["trim"])   # the arch
-    r.set(12, 11, 18, T["cap"])
+        r.set(x, 1, 4, stair("polished_deepslate", "south"))
+    kit.steps(r, 15, 2, 19, "south", 3, T["stair"], width=7)
+    kit.paint(r, (wall | ceil) & (r.Z == 19) & (r.X >= 8) & (r.X <= 16) & (r.Y >= 2), T["trim"])   # the arch
+    r.set(12, 11, 19, T["cap"])
+    for x in (2, 22):                                                                     # the grilles
+        kit.bars_air(r, x, 1, 10, x, 4, 12)
     # --- light
-    r.pendant("dgn_lamp_hang", cx, cz, drop=4, scale=2.2, level=15, y=3)
-    for x, y, z in ((8, 1, 3), (16, 1, 3), (9, 2, 16), (15, 2, 16), (6, 2, 10), (18, 2, 10)):
+    r.pendant("dgn_lamp_hang", cx, cz, drop=4, scale=2.4, level=15, y=3)
+    for x, y, z in ((8, 1, 4), (16, 1, 4), (9, 2, 17), (15, 2, 17), (5, 1, 11), (19, 1, 11)):
         r.lamp("dgn_brazier", x + 0.5, y, z + 0.5, 0.0, 13, 1.0)
-    candle(r, 2, 2, 10, "west", 10)
-    candle(r, 22, 2, 10, "east", 10)
+    candle(r, 1, 2, 11, "west", 10)
+    candle(r, 23, 2, 11, "east", 10)
     wall_lamp(r, 9, 6, 22, "west", 13)
     wall_lamp(r, 15, 6, 22, "east", 13)
     wall_lamp(r, 12, 8, 23, "south", 14, 1.4)
+    for (x, z, side) in ((6, 5, "north"), (18, 5, "north"), (6, 17, "west"), (18, 17, "east")):
+        ex, ez = x, z
+        dx, dz = kit.VEC[side]
+        while r.is_air(ex + dx, 4, ez + dz):
+            ex, ez = ex + dx, ez + dz
+        wall_lamp(r, ex, 4, ez, side, 11)
     # --- what is kept here
-    r.stand("dgn_coffer", 2, 10, yaw=90.0, dx=0.3)
-    r.stand("dgn_coffer", 22, 10, yaw=270.0, dx=-0.3)
+    r.stand("dgn_coffer", 1, 11, yaw=90.0, dx=0.1)
+    r.stand("dgn_coffer", 23, 11, yaw=270.0, dx=-0.1)
     yaws = {(-1, -1): 315.0, (1, -1): 45.0, (-1, 1): 225.0, (1, 1): 135.0}
     for (nx, nz), (sx, sz) in zip(diag, [(sx, sz) for sx in (-1, 1) for sz in (-1, 1)]):
         name = "dgn_armour_stand" if sz > 0 else "dgn_crates"
         r.prop(name, nx + 0.5 + sx * 0.3, 1, nz + 0.5 + sz * 0.3, yaws[(sx, sz)], 1.0)
-    big_wall(r, "dgn_crown_banner", 10, 5, 23, "south", 1.4)
-    big_wall(r, "dgn_crown_banner", 14, 5, 23, "south", 1.4)
+    r.on_wall("dgn_crown_banner", 10, 5, 23, "south", 1.4)
+    r.on_wall("dgn_crown_banner", 14, 5, 23, "south", 1.4)
     r.on_wall("dgn_guard_shield", 9, 6, 20, "west")
     r.on_wall("dgn_guard_shield", 15, 6, 20, "east")
-    r.stand("dgn_effects_heap", 5, 14, yaw=40.0, scale=1.2)
+    r.stand("dgn_effects_heap", 5, 15, yaw=40.0, scale=1.2)
+    r.stand("dgn_effects_heap", 19, 7, yaw=220.0, scale=1.0)
     r.stand("dgn_bones", 18, 5, yaw=130.0)
-    for x, z, yaw in ((12.5, 10.5, 180.0), (8.5, 8.5, 180.0), (16.5, 8.5, 180.0), (8.5, 12.5, 180.0),
-                      (16.5, 12.5, 180.0)):
-        r.mark("reliquary", x, 2, z, yaw)
-    r.mark("exit", 9, 5, 21, 15, 8, 23)
-    r.views = [((12.5, 2.7, 1.5), (12.5, 4.0, 20.0)), ((12.5, 6.7, 22.5), (12.5, 2.0, 6.0))]
+    r.stand("dgn_sacks", 6, 6, yaw=60.0)
+    r.stand("dgn_crates", 19, 16, yaw=20.0, scale=0.9)
+    r.mark("reliquary", STONES[0][0] + 0.5, 2, STONES[0][1] + 0.5, 180.0)
+    for x, z in STONES[1:]:
+        r.mark("reliquary", x + 0.5, 2, z + 0.5, 180.0)
+    r.mark("exit", 9, 5, 22, 15, 8, 23)
+    r.views = [((12.5, 2.7, 2.6), (12.5, 4.0, 20.0)), ((12.5, 6.7, 22.5), (12.5, 2.0, 7.0))]
     return r.finish()
 
 
@@ -251,7 +243,7 @@ def f1_guard_post():
     bays = ((4, 8), (10, 14), (16, 20))
     r.carve(kit.hall(r, 8, 2, 16, 22, spring=5, rise=4, axis="z", ribs=(9, 15)))          # the passage
     r.carve(kit.hall(r, 2, 3, 6, 21, spring=6, rise=2, axis="z", y0=4))                   # the gallery, a storey up
-    r.carve(kit.hall(r, 18, 3, 22, 21, spring=3, rise=2, axis="z"))                       # the guardroom
+    r.carve(kit.hall(r, 18, 3, 22, 21, spring=3, rise=2, axis="z", ribs=(9, 15)))         # the guardroom
     for a1, a2 in bays:
         r.carve(kit.arch_opening(r, "x", a1, a2, 7, 1, spring=4, y0=4))
         r.carve(kit.arch_opening(r, "x", a1, a2, 17, 1, spring=2))
@@ -263,11 +255,12 @@ def f1_guard_post():
     kit.dado(r, T, wall & (r.X >= 7), 1, 2)
     kit.band(r, wall & (r.X >= 7) & (r.X <= 17), 3, T["band"])
     kit.paint(r, np.isin(r.Z, (9, 15)) & (ceil | wall) & (r.X >= 8) & (r.X <= 16), T["rib"])
+    kit.paint(r, np.isin(r.Z, (9, 15)) & (ceil | wall) & (r.X >= 18) & (r.X <= 22) & (r.Y >= 1), T["rib"])
     kit.paint(r, floor & (r.Y == 0) & (r.X >= 11) & (r.X <= 13), T["aisle"], 4.0)
     kit.steps(r, 10, 1, 19, "west", 3, T["stair"], width=2)                               # up to the gallery
     for a1, a2 in bays:                                                                   # its rail
-        bars_air(r, 7, 4, a1, 7, 4, a2, gap=(7, 4, 18, 7, 4, 19))
-    bars_air(r, 17, 1, 4, 17, 5, 8)                                                       # the guardroom's hatch
+        kit.bars_air(r, 7, 4, a1, 7, 4, a2, gap=(7, 4, 18, 7, 4, 19))
+    kit.bars_air(r, 17, 1, 4, 17, 5, 8)                                                       # the guardroom's hatch
     # the gate under the first rib: bars to both sides, the portcullis jammed half up
     for x in range(8, 17):
         for y in range(1, 10):
@@ -275,7 +268,7 @@ def f1_guard_post():
                 continue
             if y >= 6:
                 r.set(x, y, 9, T["trim"])
-            elif x <= 10 or x >= 14 or y >= 4:
+            elif x <= 10 or x >= 14:
                 r.set(x, y, 9, "iron_bars")
     r.set(12, 6, 9, T["cap"])
     kit.damp(r, T, floor, wall, [(12, 4, 2.5), (20, 19, 2.0)])
@@ -287,6 +280,8 @@ def f1_guard_post():
         wall_lamp(r, 22, 2, z, "east", 12)
     wall_lamp(r, 2, 5, 12, "west", 11)
     r.lamp("dgn_candles", 20.5, 1, 13.5, 20.0, 9, 0.9)
+    r.prop("dgn_portcullis", 12.5, 2.8, 9.5, 0.0, 1.0)                                   # jammed half up: duck under
+    r.pendant("dgn_chains_hang", 12, 8, drop=0, scale=1.2)
     # --- the gallery: the winch over the gate, the arms, the last of the watch
     r.stand("dgn_winch", 5, 9, y=4, yaw=90.0)
     r.stand("dgn_rack", 2, 15, y=4, yaw=270.0, dx=-0.1)
@@ -306,8 +301,8 @@ def f1_guard_post():
     r.stand("dgn_casks", 21, 20, yaw=250.0)
     r.stand("dgn_bunk", 21, 4, yaw=0.0)
     r.stand("dgn_bucket", 18, 20, yaw=0.0, scale=0.9)
-    r.on_wall("dgn_notice", 22, 2, 9, "east", scale=1.1)
-    big_wall(r, "dgn_crown_banner", 20, 2, 3, "north", 1.2)
+    r.on_wall("dgn_notice", 22, 2, 8, "east", scale=1.1)
+    r.on_wall("dgn_crown_banner", 20, 2, 3, "north", 1.2)
     r.stand("dgn_sacks", 18, 5, yaw=120.0)
     # --- the passage
     r.stand("dgn_barricade", 10, 11, yaw=10.0, scale=1.2)
@@ -324,17 +319,22 @@ def f1_guard_post():
                       (4, 6, 3), (4, 17, 3)):
         r.pad(x, z, *dy)
     r.loot = (20, 4)
-    r.views = [((4.5, 5.6, 4.5), (13.0, 1.5, 15.0)), ((20.5, 2.6, 19.5), (12.0, 3.0, 8.0))]
+    r.views = [((12.5, 2.62, 3.0), (12.5, 3.2, 20.0)), ((20.5, 2.6, 19.5), (12.0, 3.0, 8.0)),
+               ((4.5, 5.6, 4.5), (13.0, 1.5, 15.0))]
     return r.finish()
 
 
 @room
 def f1_solitary():
-    """Solitary Row: a low vault with the doors of the dark cells along both sides. Down its middle a sunk lane,
-    two steps deep, where the slops ran; in the lane the Hole, a bottle pit under a grate. Three cells stand open:
-    one emptied, one with its man still in it, one whose man dug at the back wall for years. Two are still shut."""
-    r = core.Room("f1_solitary", 25, 10, depth=6, cls="SMALL", title="Solitary Row")
-    r.carve(kit.hall(r, 3, 8, 21, 16, spring=4, rise=3, axis="x", ribs=(9, 15)))          # the row
+    """Solitary Row: a slot of stone as high as it is long, the doors of the dark cells in two tiers along both
+    sides, the upper tier on a ledge no stair leads to any more. Down the middle a sunk lane, two steps deep,
+    where the slops ran; in the lane the Hole, a bottle pit under a grate. Three cells stand open: one emptied,
+    one with its man still in it, one whose man dug at the back wall for years. The rest are still shut."""
+    r = core.Room("f1_solitary", 25, 14, depth=6, cls="SMALL", title="Solitary Row")
+    UPPER = ((6, 7), (18, 7), (5, 17), (12, 17), (19, 17))                                # the upper tier's doors
+    r.carve(kit.hall(r, 3, 8, 21, 16, spring=8, rise=4, axis="x", ribs=(9, 15)))          # the row
+    for dx, dz in UPPER:
+        r.carve(r.box(dx, 6, dz, dx, 7, dz))
     r.carve(r.box(8, -1, 11, 16, 0, 13) | r.box(7, 0, 11, 7, 0, 13) | r.box(17, 0, 11, 17, 0, 13))   # the sunk lane
     r.carve(kit.hall(r, 10, 2, 14, 7, spring=3, rise=2, axis="z"))                        # the way in from the north
     cells = {"nw": (4, 3, 7, 6, (6, 7)), "ne": (17, 3, 20, 6, (18, 7)), "s1": (4, 18, 6, 21, (5, 17)),
@@ -354,6 +354,20 @@ def f1_solitary():
     kit.paint(r, np.isin(r.X, (9, 15)) & (ceil | wall) & (r.Z >= 8) & (r.Z <= 16), T["rib"])
     kit.paint(r, floor & (r.Y == -2), T["aisle"], 4.0)
     r.put(floor & (r.Y == 0) & np.isin(r.Z, (10, 14)) & (r.X >= 6) & (r.X <= 18), T["trim"])
+    kit.band(r, wall & (r.Z >= 7) & (r.Z <= 17), 9, T["band"])
+    for z, face in ((8, "north"), (16, "south")):                                         # the ledge of the upper tier
+        for x in range(3, 22):
+            if r.is_air(x, 5, z):
+                r.set(x, 5, z, T["trim"])
+                if not 10 <= x <= 14 or z == 16:
+                    r.set(x, 4, z, stair("deepslate_brick", face, top=True))
+            elif x in (9, 15):
+                r.open(x, 6, z, x, 7, z)                                                  # it runs through the piers
+    for dx, dz in UPPER:
+        for x in (dx - 1, dx + 1):
+            r.fill(x, 6, dz, x, 7, dz, T["trim"])
+        r.fill(dx - 1, 8, dz, dx + 1, 8, dz, T["trim"])
+        r.set(dx, 8, dz, T["cap"])
     kit.steps(r, 7, -1, 13, "west", 2, T["stair"], width=3)
     kit.steps(r, 17, -1, 11, "east", 2, T["stair"], width=3)
     for key, (x1, z1, x2, z2, (dx, dz)) in cells.items():                                 # the door frames
@@ -373,7 +387,10 @@ def f1_solitary():
     for x in (8, 16):
         wall_lamp(r, x, 2, 8, "north", 11)
         wall_lamp(r, x, 2, 16, "south", 11)
-    r.pendant("dgn_lamp_hang", 12, 12, drop=1, scale=1.4, level=14)
+    for x, drop in ((6, 3), (12, 4), (18, 3)):
+        r.pendant("dgn_lamp_hang", x, 12, drop=drop, scale=1.6, level=15)
+    for dx, dz in UPPER:
+        candle(r, dx + (2 if dx < 12 else -2), 7, 8 if dz == 7 else 16, "north" if dz == 7 else "south", 10)
     wall_lamp(r, 10, 2, 4, "west", 10)
     candle(r, 20, 2, 5, "east", 8)
     candle(r, 4, 2, 21, "south", 8)
@@ -384,6 +401,8 @@ def f1_solitary():
             r.prop("dgn_cell_door", dx + 0.5, 1, dz + 0.5, 0.0, 1.0)
             r.block_prop(dx, 1, dz)
             r.block_prop(dx, 2, dz)
+    for dx, dz in UPPER:
+        r.prop("dgn_cell_door", dx + 0.5, 6, dz + 0.5, 0.0, 1.0)
     r.prop("dgn_cell_door", 6.0, 1, 16.4, 90.0, 1.0)                                      # s1 stands open
     r.prop("dgn_cell_door", 20.0, 1, 16.4, 270.0, 1.0)                                    # s3 too
     r.stand("dgn_cell_door_fallen", 18, 9, yaw=160.0)                                     # ne was broken out
@@ -409,14 +428,16 @@ def f1_solitary():
     r.prop("dgn_skeleton", 11.4, -5, 12.5, 270.0, 1.0)
     r.on_wall("dgn_keyboard", 14, 2, 4, "east", scale=1.2)
     r.on_wall("dgn_notice", 14, 2, 6, "east")
-    r.pendant("dgn_chains_hang", 20, 12, drop=0, scale=1.2)
+    r.pendant("dgn_chains_hang", 20, 14, drop=2, scale=1.4)
+    r.pendant("dgn_chains_hang", 4, 10, drop=3, scale=1.4, yaw=90.0)
     r.stand("dgn_winch", 9, 10, yaw=0.0, scale=0.9)                                       # what let them down
     for x, z, *dy in ((6, 9), (6, 15), (18, 9), (18, 15), (12, 9), (12, 15), (9, 12, -2), (15, 12, -2), (5, 20),
                       (19, 5)):
         r.pad(x, z, *dy)
     r.loot = (18, 4)
     r.mark("secret", 19, 1, 22, cache=[19, 1, 23])
-    r.views = [((12.5, 2.6, 8.6), (16.0, 0.0, 15.0)), ((19.5, 2.6, 18.6), (19.5, 1.5, 22.0))]
+    r.views = [((4.5, 2.6, 12.5), (20.0, 5.5, 12.5)), ((12.5, 2.6, 8.8), (15.0, 3.0, 16.0)),
+               ((19.5, 2.6, 18.6), (19.5, 1.5, 22.0))]
     return r.finish()
 
 
@@ -519,9 +540,9 @@ def f1_records():
     kit.steps(r, 19, 1, 21, "north", 5, T["stair"], width=3)                              # up to the gallery
     for x, z in ((6, 8), (6, 16), (6, 6), (10, 6), (14, 6), (18, 6), (18, 8), (18, 16), (6, 21)):
         kit.pier(r, x, z, 1, 4, T)
-    bars_air(r, 6, 6, 7, 6, 6, 21)                                                        # the gallery's rail
-    bars_air(r, 6, 6, 6, 18, 6, 6)
-    bars_air(r, 18, 6, 7, 18, 6, 16)
+    kit.bars_air(r, 6, 6, 7, 6, 6, 21)                                                        # the gallery's rail
+    kit.bars_air(r, 6, 6, 6, 18, 6, 6)
+    kit.bars_air(r, 18, 6, 7, 18, 6, 16)
     for z in range(9, 14):                                                                # the spines
         kit.pier(r, 10, z, 1, 3, T)
     for z, top in ((9, 3), (10, 3), (11, 3), (12, 2), (13, 1)):
@@ -661,7 +682,7 @@ def f1_sump():
     for x, z in ((4, 8), (4, 17), (8, 20), (16, 20), (20, 17), (8, 4), (17, 4), (20, 6), (10, 12), (14, 14)):
         r.pad(x, z)
     r.loot = (4, 20)
-    r.views = [((10.5, 2.6, 10.5), (13.0, 12.0, 13.0)), ((4.5, 2.6, 20.5), (14.0, 2.0, 9.0))]
+    r.views = [((12.5, 2.6, 4.2), (12.5, 4.5, 20.0)), ((4.5, 2.6, 20.5), (14.0, 2.0, 9.0))]
     return r.finish()
 
 
@@ -695,7 +716,7 @@ def f1_unstruck():
         r.set(x, 1, 8, stair("polished_tuff", "north"))
     kit.damp(r, T, floor, wall, [(4, 19, 2.0), (20, 11, 1.5)])
     # --- light: candles, nothing else
-    big_wall(r, "dgn_name_slab", 12, 2, 3, "north", 1.8, level=13, dy=0.1)
+    r.on_wall("dgn_name_slab", 12, 2, 3, "north", 1.8, level=13, dy=0.1)
     for x, y, z, lv, sc in ((10, 2, 4, 11, 1.1), (14, 2, 4, 11, 1.1), (9, 2, 7, 10, 0.9), (15, 2, 7, 10, 0.9),
                             (9, 1, 13, 10, 0.9), (15, 1, 18, 10, 0.9), (19, 1, 16, 10, 1.0), (5, 1, 15, 9, 0.8)):
         r.lamp("dgn_candles", x + 0.5, y, z + 0.5, float((x * 37 + z * 11) % 360), lv, sc)

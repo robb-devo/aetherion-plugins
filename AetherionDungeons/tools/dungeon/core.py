@@ -108,6 +108,7 @@ class Room:
         self.lamps = []
         self.weight = 3
         self.backing = "cobbled_deepslate"       # what closes the hull behind a cut made after the lining
+        self.enter = None                        # the one door a run may come in by (an arena's front door)
         self.views = []                          # extra pictures: (eye, target) pairs, local coordinates
         self.notes = []                          # what the room tells (for the design doc and the check)
 
@@ -408,6 +409,8 @@ class Room:
         e = {"file": self.id + ".nbt", "title": self.title, "class": self.cls, "size": self.S,
              "height": self.H + self.D, "base": self.D, "weight": self.weight,
              "doors": [s for s in SIDES if s in self.doors]}
+        if self.enter:
+            e["enter"] = self.enter
         if self.loot:
             e["loot"] = list(self.loot)
         if self.pads:

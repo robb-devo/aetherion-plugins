@@ -10,6 +10,9 @@ that face each other at a fixed gap (the corridor piece); rooms are turned in qu
 door meets the corridor; branch rooms hang on spare doors of spine rooms; nothing overlaps (2 cells of rock
 between); doors nobody uses are walled with the floor's seal block and get the shut door.
 
+Front door: a room whose pool entry names `enter` is only ever entered by that door (the boss arena: its other
+door lies behind the inner gate and leads on to the exit).
+
 Shrine rule (DESIGN 4): a room with a `shrine` mark is never drawn for the spine, only as a branch, and a run
 holds one such room at most.
 """
@@ -107,7 +110,8 @@ def plan(pool, floor, seed, tries=200):
             """Puts `room` behind the `side` door of `prev`. Returns the Placed or None."""
             dx, dz = DIR[side]
             want = opposite(side)
-            rots = [(SIDES.index(want) - SIDES.index(d)) % 4 for d in room.doors]
+            front = getattr(room, "enter", None)     # an arena is entered by its front door only
+            rots = [(SIDES.index(want) - SIDES.index(d)) % 4 for d in room.doors if front in (None, d)]
             rng.shuffle(rots)
             for rot in rots:
                 dist = prev.S // 2 + 1 + gap + room.S // 2
@@ -305,11 +309,11 @@ def pictures(pool, p, folder, y0=16):
             font=views.font(20), fill=(40, 30, 20))
     im.save(path)
     out.append(path)
-    # walking the run: from the end of each corridor into the room it leads to
+    # walking the run: what one sees stepping out of each corridor into the room it leads to
     for n, (a, side, b, cid, crot, kx, kz, half) in enumerate(p.links):
         dx, dz = DIR[side]
         q = p.rooms[b]
-        eye = (kx + 0.5 + dx * 1.5, y0 + 2.62, kz + 0.5 + dz * 1.5)
+        eye = (q.cx + 0.5 - dx * (q.S // 2 - 2.4), y0 + 2.62, q.cz + 0.5 - dz * (q.S // 2 - 2.4))
         out.append(views.look(dump, os.path.join(folder, "walk_%02d_%s.png" % (n, q.room.id)), eye,
                               (q.cx + 0.5, y0 + 3.0, q.cz + 0.5), fov=86, gain=1.2, gamma=views.GAMMA,
                               void=(6, 6, 8)))

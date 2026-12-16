@@ -68,11 +68,11 @@ def export(modname):
                 f.write("\n")
             props_total += len(r.props)
         lines.append("  %s:" % rid)
-        for key in ("file", "title", "class", "size", "height", "base", "weight", "doors", "loot", "pads", "props",
+        for key in ("file", "title", "class", "size", "height", "base", "weight", "doors", "enter", "loot", "pads", "props",
                     "marks"):
             if key in e:
                 v = e[key]
-                lines.append("    %s: %s" % (key, q(v) if isinstance(v, str) and key in ("title",) else
+                lines.append("    %s: %s" % (key, q(v) if isinstance(v, str) and key in ("title", "enter") else
                                              (flow(v) if isinstance(v, (list, dict)) else v)))
     with open(os.path.join(folder, "pool.yml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")

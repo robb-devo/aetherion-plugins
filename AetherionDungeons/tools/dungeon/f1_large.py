@@ -54,14 +54,6 @@ def wall_lamp(r, x, y, z, side, level=11, scale=1.2, name="dgn_lamp_wall", dy=0.
     return r.on_wall(name, x, y, z, side, scale=scale, level=level, dy=dy)
 
 
-def big_wall(r, name, x, y, z, side, scale=1.0, dy=0.0, **extra):
-    """A wall prop larger than life. Scaling grows a model about its middle, so `on_wall` sinks the back plate of
-    a prop of scale s into the wall by (s - 1) / 2: this one moves it out by as much."""
-    dx, dz = SIDE_VEC[side]
-    k = (scale - 1.0) * 0.5
-    return r.prop(name, x + 0.5 - dx * k, y + dy, z + 0.5 - dz * k, core.WALL_YAW[side], scale, **extra)
-
-
 def hang_lamp(r, name, x, z, flame_y, scale=1.0, level=15):
     """A lamp on a chain from the vault, hung so that its light block lies in cell (x, flame_y, z): lamps of one
     row all burn at one height, whatever the vault does above them."""
@@ -214,7 +206,7 @@ def f1_panopticon():
         for x in (18, 22):                                       # corbels where the bridge springs from the tower
             r.set(x, 4, 16 if z1 < c else 24, stair("deepslate_brick", "north" if z1 < c else "south", top=True))
     # --- light: the beacon, brackets on the piers under the gallery and between the cells
-    r.lamp("dgn_beacon", c + 0.5, 6, c + 0.5, 0.0, 15, 1.35, cell=(c, 8, c))
+    r.lamp("dgn_beacon", c + 0.5, 6, c + 0.5, 0.0, 15, 1.0, cell=(c, 7, c))
     for i, a in enumerate(range(15, 360, 30)):
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
         if i % 2 == 0:
@@ -224,8 +216,7 @@ def f1_panopticon():
             if r.name(px - dx, 3, pz - dz) == "air":
                 r.on_wall("dgn_lamp_wall", px - dx, 3, pz - dz, sd, scale=1.2, level=13)
         wall_lamp(r, int(round(c + 12.6 * ca)), 7, int(round(c + 12.6 * sa)), side_of(a), level=12, scale=1.15)
-        if i % 2 == 1:
-            wall_lamp(r, int(round(c + 12.9 * ca)), 2, int(round(c + 12.9 * sa)), side_of(a), level=11, scale=1.15)
+        wall_lamp(r, int(round(c + 12.9 * ca)), 2, int(round(c + 12.9 * sa)), side_of(a), level=12, scale=1.15)
     # --- the cells
     for i, a in enumerate(range(0, 360, 30)):
         ca, sa = math.cos(math.radians(a)), math.sin(math.radians(a))
@@ -433,9 +424,9 @@ def f1_execution_yard():
     for px in (11, 14, 17, 24, 27, 30):
         r.prop("dgn_council_seat", px, 7, 3.5, 0.0, 1.0)
     r.prop("dgn_chair", 20.5, 7, 3.7, 0.0, 1.25)
-    big_wall(r, "dgn_crown_banner", 20, 9, 3, "north", scale=1.3, dy=0.3)
+    r.on_wall("dgn_crown_banner", 20, 9, 3, "north", scale=1.3, dy=0.3)
     for px in (13, 17, 23, 27):
-        big_wall(r, "dgn_banner", px, 8, 9, "north", scale=1.6, dy=0.2)
+        r.on_wall("dgn_banner", px, 8, 9, "north", scale=1.6, dy=0.2)
     r.prop("dgn_bench_over", 25.5, 7, 6.2, 70.0)
     r.prop("dgn_skeleton", 14.6, 7, 5.6, 80.0)
     r.prop("dgn_skeleton", 21.4, 7, 5.4, 190.0)
@@ -577,12 +568,12 @@ def f1_great_stair():
     kit.heap(r, 26, 31, 3.4, 3.6, T, seed=5, lean=(0.0, 1.5))      # what is left of the east flight
     kit.heap(r, 23, 25, 2.2, 1.8, T, y0=-5, seed=9)                # and what went down the well
     # --- light
-    for z in (11, 17, 23, 29):
-        r.on_wall("dgn_lamp_wall", 3, 3, z, "west", scale=1.15, level=11)
-        r.on_wall("dgn_lamp_wall", 37, 3, z, "east", scale=1.15, level=11)
-    for x in (11, 17, 23, 29):
-        r.on_wall("dgn_lamp_wall", x, 3, 3, "north", scale=1.15, level=11)
-        r.on_wall("dgn_lamp_wall", x, 3, 37, "south", scale=1.15, level=11)
+    for z in (11, 29):                                             # few under the gallery: the piers carry the rest
+        r.on_wall("dgn_lamp_wall", 3, 3, z, "west", scale=1.15, level=12)
+        r.on_wall("dgn_lamp_wall", 37, 3, z, "east", scale=1.15, level=12)
+    for x in (11, 29):
+        r.on_wall("dgn_lamp_wall", x, 3, 3, "north", scale=1.15, level=12)
+        r.on_wall("dgn_lamp_wall", x, 3, 37, "south", scale=1.15, level=12)
     for (x, z, sd) in ((8, 11, "west"), (8, 29, "west"), (32, 11, "east"), (32, 29, "east"), (23, 8, "north"),
                        (29, 8, "north"), (17, 32, "south"), (11, 32, "south"), (8, 17, "west"), (32, 23, "east"), (8, 23, "west"),
                        (32, 17, "east")):
@@ -643,8 +634,8 @@ def f1_great_stair():
     r.on_wall("dgn_manacle_rail", 37, 2, 15, "east", scale=1.2)
     r.on_wall("dgn_manacle_rail", 37, 2, 25, "east", scale=1.2)
     # --- on the gallery
-    big_wall(r, "dgn_crown_banner", 18, 10, 37, "south", scale=1.8)
-    big_wall(r, "dgn_crown_banner", 22, 10, 37, "south", scale=1.8)
+    r.on_wall("dgn_crown_banner", 18, 10, 37, "south", scale=1.8)
+    r.on_wall("dgn_crown_banner", 22, 10, 37, "south", scale=1.8)
     r.prop("dgn_desk", 4.2, 7, 20.5, 270.0)
     r.prop("dgn_stool", 5.4, 7, 21.6, 0.0)
     r.prop("dgn_armour_stand", 36.2, 7, 18.5, 90.0)
@@ -751,14 +742,14 @@ def f1_turnkeys_hall():
     # --- the high seat, the floor's key over it
     r.prop("dgn_high_seat", 7.6, 3, 20.5, 270.0, 2.1)
     kx, kz = to_wall(r, 9, 9, 20, "west")
-    big_wall(r, "dgn_great_key", kx, 9, kz, "west", scale=2.4, dy=-0.6)
+    r.on_wall("dgn_great_key", kx, 9, kz, "west", scale=2.4, dy=-0.6)
     r.mark("key", kx, 9, kz)
     for dz in (-3, 3):
         cx, cz = to_wall(r, 9, 8, 20 + dz, "west")
         r.on_wall("dgn_candle_wall", cx, 8, cz, "west", scale=1.3, level=12)
     for dz in (-4, 4):
         bx, bz = to_wall(r, 9, 5, 20 + dz, "west")
-        big_wall(r, "dgn_banner", bx, 5, bz, "west", scale=1.5)
+        r.on_wall("dgn_banner", bx, 5, bz, "west", scale=1.5)
     r.mark("warden", 15, 1, 20, 270.0)
     r.loot = (11, 20, 2)
     r.prop("dgn_key_heap", 10.4, 3, 17.6, 30.0, 1.4)
@@ -767,16 +758,16 @@ def f1_turnkeys_hall():
     r.prop("dgn_strongbox", 6.9, 3, 17.2, 250.0, 1.1)
     # --- the boards of keys: in the nave over the arcades, in every bay of the aisles, beside the gates
     for (z, full_w, full_e) in ((10, True, False), (30, True, False)):
-        big_wall(r, "dgn_keywall" if full_w else "dgn_keywall_bare", 12, 6, z, "west", scale=2.2, dy=0.3)
-        big_wall(r, "dgn_keywall" if full_e else "dgn_keywall_bare", 28, 6, z, "east", scale=2.2, dy=0.3)
+        r.on_wall("dgn_keywall" if full_w else "dgn_keywall_bare", 12, 6, z, "west", scale=2.2, dy=0.3)
+        r.on_wall("dgn_keywall" if full_e else "dgn_keywall_bare", 28, 6, z, "east", scale=2.2, dy=0.3)
     for z in (5, 10, 30, 35):
-        big_wall(r, "dgn_keywall", 6, 1, z, "west", scale=1.9 if z in (10, 30) else 1.5, dy=0.5)
-        big_wall(r, "dgn_keywall_bare", 34, 1, z, "east", scale=1.9 if z in (10, 30) else 1.5, dy=0.5)
+        r.on_wall("dgn_keywall", 6, 1, z, "west", scale=1.9 if z in (10, 30) else 1.5, dy=0.5)
+        r.on_wall("dgn_keywall_bare", 34, 1, z, "east", scale=1.9 if z in (10, 30) else 1.5, dy=0.5)
     for (x, name) in ((15, "dgn_keywall"), (25, "dgn_keywall_bare")):
-        big_wall(r, name, x, 1, 3, "north", scale=2.0, dy=0.6)
-        big_wall(r, name, x, 5, 3, "north", scale=2.0, dy=0.2)
-        big_wall(r, name, x, 1, 37, "south", scale=2.0, dy=0.6)
-        big_wall(r, name, x, 5, 37, "south", scale=2.0, dy=0.2)
+        r.on_wall(name, x, 1, 3, "north", scale=2.0, dy=0.6)
+        r.on_wall(name, x, 5, 3, "north", scale=2.0, dy=0.2)
+        r.on_wall(name, x, 1, 37, "south", scale=2.0, dy=0.6)
+        r.on_wall(name, x, 5, 37, "south", scale=2.0, dy=0.2)
     # --- what he tipped out, and what is left of his clerks
     for (x, z, yaw, s) in ((30.6, 9.4, 10.0, 1.5), (32.4, 11.2, 80.0, 1.2), (31.4, 30.6, 200.0, 1.5), (26.4, 31.6, 40.0, 1.3),
                            (26.6, 8.6, 300.0, 1.2), (22.5, 19.4, 150.0, 1.1)):
@@ -797,8 +788,8 @@ def f1_turnkeys_hall():
     r.prop("dgn_shackles", 18.6, 1, 16.4, 90.0)
     r.prop("dgn_rack", 9.9, 1, 4.4, 90.0)
     r.prop("dgn_crates", 8.6, 1, 31.6, 20.0)
-    big_wall(r, "dgn_keywall", 34, 6, 16, "east", scale=1.8)
-    big_wall(r, "dgn_keywall_bare", 34, 6, 24, "east", scale=1.8)
+    r.on_wall("dgn_keywall", 34, 6, 16, "east", scale=1.8)
+    r.on_wall("dgn_keywall_bare", 34, 6, 24, "east", scale=1.8)
     r.on_wall("dgn_notice", 23, 2, 3, "north", scale=1.2)
     r.on_wall("dgn_keyboard", 17, 2, 37, "south", scale=1.2)
     # --- fights
@@ -813,9 +804,10 @@ def f1_turnkeys_hall():
 @room
 def f1_counting_hall():
     """The Counting Hall: the Sentinel's arena. Here the prison was counted every night: a ring in the floor for
-    every head, the slates of the count along both walls, the lectern of the roll by the gate the count came in
-    through. One barrel of stone over all of it, cages on their chains under the ribs, lamps in seven rows.
-    The hall is empty. The count is not finished."""
+    every head, the slates of the count along both walls, and over the door the rostrum the roll was called
+    from, its lectern still on the rail. One barrel of stone over all of it, cages on their chains under the
+    ribs, lamps in seven rows. Both end walls carry the count itself, cut into the stone in strokes as high as
+    a man, five to a sheaf; the last sheaf over the gate has two. The hall is empty. The count is not finished."""
     r = core.Room("f1_counting_hall", 51, 25, depth=3, cls="BOSS", title="The Counting Hall")
     T, c = F1, 25
     X, Y, Z = r.X, r.Y, r.Z
@@ -827,8 +819,20 @@ def f1_counting_hall():
     gate = r.box(22, 1, 43, 28, 7, 44)                             # the inner gate: seven by seven, two thick
     r.carve(gate | r.box(21, 1, 45, 29, 8, 47))                    # and the chamber the Sentinel waits in
     blind_s = kit.arch_opening(r, "z", 19, 31, 43, 1, 9, y0=9)     # a blind arch over the gate, its twin over the door
-    blind_n = kit.arch_opening(r, "z", 19, 31, 2, 1, 9, y0=6)
+    blind_n = kit.arch_opening(r, "z", 19, 31, 2, -2, 9, y0=6)    # over the door the arch is the rostrum's niche
     r.carve(blind_s | blind_n)
+    # the count, cut into both end walls a cell deep: sheaves of four strokes and the stroke across them, two
+    # beside the arch and two over it; the last one over the gate was never finished
+    strokes = np.zeros(X.shape, bool)
+    for zw in (43, 2):
+        for (x0, y0, h, n) in ((8, 12, 5, 4), (36, 12, 5, 4), (16, 18, 4, 4), (28, 18, 4, 2 if zw == 43 else 4)):
+            for i in range(n):
+                strokes |= r.box(x0 + 2 * i, y0, zw, x0 + 2 * i, y0 + h - 1, zw)
+            if n == 4:
+                for i in range(9):
+                    yy = y0 + int(round(i * (h - 1) / 8.0))
+                    strokes |= r.box(x0 - 1 + i, yy, zw, x0 - 1 + i, yy, zw)
+    r.carve(strokes)
     bars = np.zeros(X.shape, bool)
     for zc in BAYC:                                                # the cells that were counted from: a window a bay
         bars |= bar_window(r, "west", zc - 1, zc + 1, 7, 9, 3)
@@ -836,9 +840,6 @@ def f1_counting_hall():
     for a in (8, 14, 34, 40):
         bars |= bar_window(r, "south", a, a + 2, 7, 9, 43)
         bars |= bar_window(r, "north", a, a + 2, 7, 9, 2, deep=1)
-    for a in (14, 34):
-        bars |= bar_window(r, "south", a, a + 2, 13, 14, 43)
-        bars |= bar_window(r, "north", a, a + 2, 13, 14, 2, deep=1)
     r.door("MINZ", deep=3)
     r.door("MAXZ", deep=3)
     floor, wall, ceil = r.line(T)
@@ -853,6 +854,23 @@ def f1_counting_hall():
     surround(r, blind_s, wall, T["trim"])
     surround(r, blind_n, wall, T["trim"])
     surround(r, gate, wall | ceil, T["trim"])
+    back = np.zeros(X.shape, bool)                                 # dark at the back, so the count reads from afar
+    back[:, 1:, :] |= strokes[:, :-1, :] & (Z[:, :-1, :] == 43)
+    back[:, :-1, :] |= strokes[:, 1:, :] & (Z[:, 1:, :] == 2)
+    kit.paint(r, back & ~r.air, "polished_blackstone")
+    kit.paint(r, ndimage.binary_dilation(strokes, structure=core.NEIGH) & (floor | ceil) & ((Z == 43) | (Z == 2))
+              & (Y >= 11), T["wall"], 3.0)                         # the cuts' own edges are wall, not floor or vault
+    # --- the rostrum over the door: the niche's floor, a ledge on corbels, a rail with the lectern's gap
+    for x in range(19, 32):
+        r.set(x, 5, 3, "polished_deepslate")
+        if x <= 21 or x >= 29:
+            r.set(x, 4, 3, stair("deepslate_brick", "north", top=True))
+        if x not in (24, 25, 26):
+            r.set(x, 6, 3, "polished_deepslate_wall")
+    for x in (19, 31):
+        r.set(x, 6, 3, "polished_deepslate")
+        r.set(x, 7, 3, "chiseled_tuff_bricks")
+    kit.paint(r, floor & (Y == 5) & (Z <= 2) & (X >= 19) & (X <= 31), T["aisle"], 4.0)
     for x in (20, 21, 29, 30):                                     # the gate's piers and its lintel
         for y in range(1, 9):
             if not r.is_air(x, y, 43) and r.name(x, y, 43) != "void":
@@ -906,25 +924,34 @@ def f1_counting_hall():
             hang_lamp(r, "dgn_lamp_hang", x, z, LAMP_Y, scale=1.8, level=15)
         r.mark("lamp_row", 5, LAMP_Y, z, 45, LAMP_Y, z)
     assert all(cell[1] == LAMP_Y and cell[2] in RIBS for cell, _, _ in r.lamps), "a lamp out of its row"
+    # --- what burns apart from the rows and stays lit when they go dark: the count on the end walls, the rostrum
+    for x in (6, 17, 33, 44):
+        r.on_wall("dgn_lamp_wall", x, 13, 42, "south", scale=2.0, level=14)
+        r.on_wall("dgn_lamp_wall", x, 13, 3, "north", scale=2.0, level=14)
+    for x in (20, 30):
+        r.lamp("dgn_brazier", x + 0.5, 6, 2.5, 0.0, 13, 1.1)
     # --- the gate (the plugin lifts this one row of the props file), where the Sentinel arrives
-    r.prop("dgn_great_gate", 25.5, 1, 44.0, 0.0, 7.0 / 3.0)
+    r.prop("dgn_great_gate", 25.5, 1, 44.0, 0.0, 7.0 / 3.0, role="arena_gate")
     r.mark("gate", 25, 1, 44)
     r.mark("gate_box", 22, 1, 44, 28, 7, 44)
     r.mark("boss", 25, 1, 38, 180.0)
     r.mark("boss_from", 25, 1, 46)
+    r.enter = "MINZ"                                               # the door under the rostrum; the other lies behind the gate
     # --- the slates of the count, the lectern of the roll, the struck banners
     for i, zc in enumerate(BAYC):
-        big_wall(r, "dgn_tally_wall", 4, 1, zc, "west", scale=2.2, dy=0.5)
-        big_wall(r, "dgn_tally_wall", 46, 1, zc, "east", scale=2.2, dy=0.5)
+        r.on_wall("dgn_tally_wall", 4, 1, zc, "west", scale=2.2, dy=0.5)
+        r.on_wall("dgn_tally_wall", 46, 1, zc, "east", scale=2.2, dy=0.5)
     for x in (12, 38):
-        big_wall(r, "dgn_tally_wall", x, 1, 42, "south", scale=2.6, dy=0.5)
-        big_wall(r, "dgn_tally_wall", x, 1, 3, "north", scale=2.6, dy=0.5)
-    big_wall(r, "dgn_banner", 22, 10, 43, "south", scale=2.0, dy=0.6)
-    big_wall(r, "dgn_banner", 28, 10, 43, "south", scale=2.0, dy=0.6)
-    big_wall(r, "dgn_crown_banner", 22, 8, 2, "north", scale=2.2)
-    big_wall(r, "dgn_crown_banner", 28, 8, 2, "north", scale=2.2)
-    r.prop("dgn_count_lectern", 31.5, 1, 40.6, 180.0, 1.5)
-    r.prop("dgn_rolls_heap", 33.2, 1, 41.2, 40.0, 1.2)
+        r.on_wall("dgn_tally_wall", x, 1, 42, "south", scale=2.6, dy=0.5)
+        r.on_wall("dgn_tally_wall", x, 1, 3, "north", scale=2.6, dy=0.5)
+    r.on_wall("dgn_banner", 22, 10, 43, "south", scale=2.0, dy=0.6)
+    r.on_wall("dgn_banner", 28, 10, 43, "south", scale=2.0, dy=0.6)
+    r.on_wall("dgn_crown_banner", 22, 8, 1, "north", scale=2.2)
+    r.on_wall("dgn_crown_banner", 28, 8, 1, "north", scale=2.2)
+    r.prop("dgn_count_lectern", 25.5, 6, 2.9, 0.0, 1.5)             # on the rostrum, facing the hall
+    r.prop("dgn_rolls_heap", 23.4, 6, 1.9, 40.0, 1.2)
+    r.prop("dgn_stool", 27.5, 6, 2.2, 200.0, 1.1)
+    r.prop("dgn_rolls_heap", 31.8, 1, 41.0, 140.0, 1.2)             # what the last count let fall by the gate
     # --- a ring in the floor for every head; a few never left theirs
     k = 0
     for z in (13, 25, 37):
@@ -940,5 +967,5 @@ def f1_counting_hall():
     r.prop("dgn_chain_pile", 7.6, 1, 40.4, 0.0, 1.3)
     r.prop("dgn_chain_pile", 43.4, 1, 5.6, 120.0, 1.3)
     r.prop("dgn_bench_over", 18.4, 1, 41.0, 20.0, 1.1)
-    r.views = [((25.5, 4.2, 5.5), (25.5, 6, 43)), ((28.5, 2.7, 40.5), (20, 7, 8)), ((8.5, 9.5, 7.5), (31, 2, 36))]
+    r.views = [((25.5, 2.7, 6.5), (25.5, 9, 43)), ((25.5, 2.7, 39.5), (25.5, 8, 2)), ((8.5, 9.5, 7.5), (31, 2, 36))]
     return r.finish()

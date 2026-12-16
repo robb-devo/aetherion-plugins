@@ -20,18 +20,6 @@ def room(fn):
 AWAY = {"north": (0, 1), "south": (0, -1), "west": (1, 0), "east": (-1, 0)}       # from a wall into the room
 
 
-def wall_prop(r, name, x, y, z, side, scale=1.0, level=0, dy=0.0, slide=0.0, **extra):
-    """A wall prop of any size in cell (x, y, z) with its back plate on the cell's `side` wall (core's `on_wall`
-    is right for scale 1 only: a bigger model has to stand further out). `slide` moves it along the wall."""
-    ax, az = AWAY[side]
-    off = 0.5 * (scale - 1.0)
-    px, pz = x + 0.5 + ax * off + abs(az) * slide, z + 0.5 + az * off + abs(ax) * slide
-    yaw = core.WALL_YAW[side]
-    if level:
-        return r.lamp(name, px, y + dy, pz, yaw, level, scale, cell=(x, y, z), **extra)
-    return r.prop(name, px, y + dy, pz, yaw, scale, **extra)
-
-
 def shell(r, theme=F1, dado=(1, 2), dado_where=None):
     """Lining, door frames and the dark foot of the walls. Returns (floor, wall, ceil)."""
     floor, wall, ceil = r.line(theme)
@@ -123,8 +111,8 @@ def f1_chain_forge():
     r.stand("dgn_coal_heap", 10, 5 + 4, yaw=20.0, scale=1.3)
     r.stand("dgn_coal_heap", 19, 9, yaw=200.0, scale=1.2)
     r.stand("dgn_bucket", 8, 9, yaw=10.0, scale=0.9)
-    wall_prop(r, "dgn_forge_tools", 10, 2, 8, "north", scale=1.4)
-    wall_prop(r, "dgn_forge_tools", 20, 2, 8, "north", scale=1.4)
+    r.on_wall("dgn_forge_tools", 10, 2, 8, "north", scale=1.4)
+    r.on_wall("dgn_forge_tools", 20, 2, 8, "north", scale=1.4)
     # --- the nave: the trough, the hoists on the ribs
     r.prop("dgn_trough", 15.5, 1, 15.5, 0.0, 1.6)
     for x in (14, 15, 16):
@@ -139,25 +127,25 @@ def f1_chain_forge():
     r.stand("dgn_casks", 4, 10, yaw=60.0, scale=1.1)
     # --- the bench aisle
     for x, side in ((5, 27), (8, 27), (22, 27), (25, 27)):
-        wall_prop(r, "dgn_chain_rack", x, 2, 27, "south", scale=1.0 if x in (5, 25) else 1.0)
+        r.on_wall("dgn_chain_rack", x, 2, 27, "south", scale=1.0 if x in (5, 25) else 1.0)
     r.stand("dgn_table", 6, 25, y=2, yaw=0.0, scale=1.1)
     r.stand("dgn_stool", 4, 26, y=2, yaw=30.0)
     r.stand("dgn_anvil", 24, 25, y=2, yaw=180.0, scale=1.1)
     r.stand("dgn_chain_pile", 26, 24, y=2, yaw=120.0)
     r.stand("dgn_sacks", 9, 26, y=2, yaw=200.0)
-    wall_prop(r, "dgn_shackles", 3, 2, 25, "west", scale=1.1)
-    wall_prop(r, "dgn_shackles", 27, 2, 26, "east", scale=1.1)
+    r.on_wall("dgn_shackles", 3, 2, 25, "west", scale=1.1)
+    r.on_wall("dgn_shackles", 27, 2, 26, "east", scale=1.1)
     # --- light
     for x, z in ((6, 16), (12, 12), (18, 18), (24, 14)):
         r.pendant("dgn_lamp_hang", x, z, drop=3, scale=1.5, level=15)
     for x in (9, 21):
-        wall_prop(r, "dgn_lamp_wall", x, 3, 21, "south", scale=1.2, level=13)
-    wall_prop(r, "dgn_lamp_wall", 6, 4, 27, "south", scale=1.1, level=11, slide=0.5)
-    wall_prop(r, "dgn_lamp_wall", 24, 4, 27, "south", scale=1.1, level=11, slide=-0.5)
-    wall_prop(r, "dgn_lamp_wall", 12, 3, 26, "west", scale=1.1, level=11)
+        r.on_wall("dgn_lamp_wall", x, 3, 21, "south", scale=1.2, level=13)
+    r.on_wall("dgn_lamp_wall", 6, 4, 27, "south", scale=1.1, level=11, slide=0.5)
+    r.on_wall("dgn_lamp_wall", 24, 4, 27, "south", scale=1.1, level=11, slide=-0.5)
+    r.on_wall("dgn_lamp_wall", 12, 3, 26, "west", scale=1.1, level=11)
     for z in (9, 21):
-        wall_prop(r, "dgn_lamp_wall", 3, 3, z, "west", scale=1.2, level=11)
-        wall_prop(r, "dgn_lamp_wall", 27, 3, z, "east", scale=1.2, level=11)
+        r.on_wall("dgn_lamp_wall", 3, 3, z, "west", scale=1.2, level=11)
+        r.on_wall("dgn_lamp_wall", 27, 3, z, "east", scale=1.2, level=11)
     r.loot = (15, 20)
     for p in ((7, 13), (12, 11), (18, 11), (23, 13), (9, 19), (21, 19), (12, 18), (18, 18), (15, 9)):
         r.pad(*p)
@@ -251,30 +239,30 @@ def f1_mess_hall():
     r.stand("dgn_casks", 9, 3, yaw=30.0, scale=1.4)
     r.stand("dgn_casks", 21, 3, yaw=250.0, scale=1.3)
     r.stand("dgn_crates", 20, 27, yaw=120.0, scale=1.2)
-    wall_prop(r, "dgn_notice", 19, 2, 2, "north", scale=1.2)
+    r.on_wall("dgn_notice", 19, 2, 2, "north", scale=1.2)
     r.stand("dgn_sacks", 4, 4, yaw=100.0, scale=1.2)
     r.stand("dgn_crates", 3, 9, yaw=0.0, scale=1.2)
     r.stand("dgn_bench", 3, 20, yaw=90.0, scale=1.3)
-    wall_prop(r, "dgn_keyboard", 3, 2, 19, "west", scale=1.1)
+    r.on_wall("dgn_keyboard", 3, 2, 19, "west", scale=1.1)
     # --- the gallery: where the watch sat over them
     r.stand("dgn_bench", 4, 9, y=6, yaw=90.0, scale=1.3)
     r.stand("dgn_stool", 5, 15, y=6, yaw=20.0)
     r.stand("dgn_table", 4, 16, y=6, yaw=90.0, scale=1.0)
     r.stand("dgn_crates", 3, 3, y=6, yaw=40.0, scale=1.1)
-    wall_prop(r, "dgn_shackles", 3, 7, 12, "west", scale=1.1)
+    r.on_wall("dgn_shackles", 3, 7, 12, "west", scale=1.1)
     # --- light: three wheels down the hall, cage lamps on the rib piers
     for z in (9, 15, 21):
         r.pendant("dgn_chandelier", 15, z, drop=3, scale=1.8, level=15)
     for z in ribs:
-        wall_prop(r, "dgn_lamp_wall", 9, 3, z, "west", scale=1.2, level=12)
-        wall_prop(r, "dgn_lamp_wall", 21, 3, z, "east", scale=1.2, level=12)
-    wall_prop(r, "dgn_lamp_wall", 3, 3, 12, "west", scale=1.0, level=11)
-    wall_prop(r, "dgn_lamp_wall", 3, 3, 5, "west", scale=1.0, level=10)
-    wall_prop(r, "dgn_lamp_wall", 6, 3, 28, "south", scale=1.0, level=11)
-    wall_prop(r, "dgn_lamp_wall", 3, 7, 10, "west", scale=1.0, level=12)
-    wall_prop(r, "dgn_lamp_wall", 3, 7, 18, "west", scale=1.0, level=12)
-    wall_prop(r, "dgn_lamp_wall", 28, 3, 13, "east", scale=1.0, level=12)
-    wall_prop(r, "dgn_lamp_wall", 26, 3, 22, "south", scale=1.0, level=11)
+        r.on_wall("dgn_lamp_wall", 9, 3, z, "west", scale=1.2, level=12)
+        r.on_wall("dgn_lamp_wall", 21, 3, z, "east", scale=1.2, level=12)
+    r.on_wall("dgn_lamp_wall", 3, 3, 12, "west", scale=1.0, level=11)
+    r.on_wall("dgn_lamp_wall", 3, 3, 5, "west", scale=1.0, level=10)
+    r.on_wall("dgn_lamp_wall", 6, 3, 28, "south", scale=1.0, level=11)
+    r.on_wall("dgn_lamp_wall", 3, 7, 10, "west", scale=1.0, level=12)
+    r.on_wall("dgn_lamp_wall", 3, 7, 18, "west", scale=1.0, level=12)
+    r.on_wall("dgn_lamp_wall", 28, 3, 13, "east", scale=1.0, level=12)
+    r.on_wall("dgn_lamp_wall", 26, 3, 22, "south", scale=1.0, level=11)
     r.pendant("dgn_lamp_hang", 26, 18, level=13)
     r.loot = (26, 17)
     for p in ((15, 8), (15, 15), (15, 22), (10, 15), (20, 15), (12, 5), (18, 5), (9, 26), (18, 26)):
@@ -349,9 +337,9 @@ def f1_cistern():
     r.stand("dgn_skeleton", 21, 22, yaw=180.0, scale=1.1)
     r.stand("dgn_bucket", 20, 19, yaw=40.0)
     r.stand("dgn_crates", 22, 19, yaw=100.0, scale=1.1)
-    wall_prop(r, "dgn_keyboard", 22, 2, 22, "east", scale=1.0)
+    r.on_wall("dgn_keyboard", 22, 2, 22, "east", scale=1.0)
     for x, z, side in ((9, 2, "north"), (21, 2, "north"), (28, 9, "east"), (20, 28, "south")):
-        wall_prop(r, "dgn_pipe", x, 3, z, side, scale=1.4)
+        r.on_wall("dgn_pipe", x, 3, z, side, scale=1.4)
     r.prop("dgn_crates", 10.4, 0.5, 9.6, 25.0, 1.2)                               # stores that floated off
     r.prop("dgn_casks", 9.3, 0.45, 20.2, 70.0, 1.1)
     r.prop("dgn_casks", 20.7, 0.45, 8.4, 200.0, 1.0)
@@ -371,13 +359,13 @@ def f1_cistern():
     for x, z, side in ((13, 12, "west"), (17, 18, "east"), (12, 17, "north"), (18, 13, "south"),
                        (8, 7, "west"), (22, 7, "east"), (23, 22, "south"), (7, 19, "north"),
                        (19, 23, "west")):
-        wall_prop(r, "dgn_lamp_wall", x, 2, z, side, scale=1.0, level=13)
+        r.on_wall("dgn_lamp_wall", x, 2, z, side, scale=1.0, level=13)
     for a in (9, 21):
-        wall_prop(r, "dgn_lamp_wall", 2, 3, a, "west", scale=1.1, level=12)
-        wall_prop(r, "dgn_lamp_wall", 28, 3, a, "east", scale=1.1, level=12)
-        wall_prop(r, "dgn_lamp_wall", a, 3, 28, "south", scale=1.1, level=12, slide=1.0)
-    wall_prop(r, "dgn_lamp_wall", 8, 3, 2, "north", scale=1.1, level=12, slide=-1.0)
-    wall_prop(r, "dgn_lamp_wall", 22, 3, 2, "north", scale=1.1, level=12, slide=1.0)
+        r.on_wall("dgn_lamp_wall", 2, 3, a, "west", scale=1.1, level=12)
+        r.on_wall("dgn_lamp_wall", 28, 3, a, "east", scale=1.1, level=12)
+        r.on_wall("dgn_lamp_wall", a, 3, 28, "south", scale=1.1, level=12, slide=1.0)
+    r.on_wall("dgn_lamp_wall", 8, 3, 2, "north", scale=1.1, level=12, slide=-1.0)
+    r.on_wall("dgn_lamp_wall", 22, 3, 2, "north", scale=1.1, level=12, slide=1.0)
     r.loot = (21, 20)
     for p in ((15, 8), (15, 22), (8, 15), (22, 15), (3, 7), (27, 7), (27, 23), (7, 3), (23, 27), (20, 21),
               (17, 17), (13, 13)):
@@ -445,6 +433,20 @@ def f1_collapsed_wing():
             if half:
                 r.set(x, full + 1, z, slab(("cobbled_deepslate", "tuff", "deepslate_tile")[int(n * 3)]))
             top[(x, z)] = full + (1 if half else 0)
+    for (x, z, n, face) in ((11, 13, 2, "east"), (19, 17, 3, "west"), (12, 22, 2, "north"), (18, 8, 2, "south"),
+                            (10, 9, 1, "east"), (20, 21, 1, "west")):         # stumps of the ribs that held the floor
+        y0 = top.get((x, z), 0) + 1
+        for y in range(y0, y0 + n):
+            if r.is_air(x, y, z):
+                r.set(x, y, z, "polished_deepslate")
+        if r.is_air(x, y0 + n, z):
+            r.set(x, y0 + n, z, stair("deepslate_brick", face))
+        top[(x, z)] = y0 + n
+    for (x, z, face) in ((13, 9, "north"), (14, 9, "north"), (16, 21, "south"), (17, 21, "south"), (17, 12, "west")):
+        y0 = top.get((x, z), 0) + 1                                           # slabs of the floor, tilted where they fell
+        if r.is_air(x, y0, z):
+            r.set(x, y0, z, stair("deepslate_tile", face))
+            top[(x, z)] = y0
     kit.heap(r, 15, 5.2, 3.0, 3.2, T, y0=9, seed=5)
     kit.heap(r, 15, 24.8, 3.0, 3.2, T, y0=9, seed=6)
     # --- the cells that are left
@@ -463,7 +465,7 @@ def f1_collapsed_wing():
                 r.stand("dgn_straw", inner + (1 if side == 0 else -1), z1, y=9, yaw=70.0)
             elif kind == 2:
                 r.stand("dgn_straw", inner, z2, y=9, yaw=20.0)
-                wall_prop(r, "dgn_shackles", inner, 10, z1 + 1, "west" if side == 0 else "east")
+                r.on_wall("dgn_shackles", inner, 10, z1 + 1, "west" if side == 0 else "east")
             else:
                 r.stand("dgn_skeleton", inner, z1 + 1, y=9, yaw=90.0 if side == 0 else 270.0)
                 r.stand("dgn_straw", inner, z2, y=9, yaw=200.0)
@@ -484,22 +486,22 @@ def f1_collapsed_wing():
     r.stand("dgn_bucket", 11, 27, y=on(11, 27), yaw=0.0)
     r.stand("dgn_barrow", 7, 9, y=9, yaw=100.0)
     r.stand("dgn_crates", 23, 23, y=9, yaw=40.0, scale=1.1)
-    wall_prop(r, "dgn_keyboard", 6, 10, 15, "west")
-    wall_prop(r, "dgn_notice", 24, 10, 15, "east", scale=1.1)
+    r.on_wall("dgn_keyboard", 6, 10, 15, "west")
+    r.on_wall("dgn_notice", 24, 10, 15, "east", scale=1.1)
     # --- light
     for x, z, drop in ((15, 9, 3), (15, 21, 3), (15, 15, 2)):
         r.pendant("dgn_lamp_hang", x, z, drop=drop, scale=1.3, level=15, y=10)
     for z in (11, 19):
-        wall_prop(r, "dgn_lamp_wall", 7, 10, z, "west", scale=1.1, level=13)
-        wall_prop(r, "dgn_lamp_wall", 23, 10, z, "east", scale=1.1, level=13)
+        r.on_wall("dgn_lamp_wall", 7, 10, z, "west", scale=1.1, level=13)
+        r.on_wall("dgn_lamp_wall", 23, 10, z, "east", scale=1.1, level=13)
     for z in (4, 26):
-        wall_prop(r, "dgn_lamp_wall", 9, 3, z, "west", scale=1.1, level=13)
-        wall_prop(r, "dgn_lamp_wall", 21, 3, z, "east", scale=1.1, level=13)
+        r.on_wall("dgn_lamp_wall", 9, 3, z, "west", scale=1.1, level=13)
+        r.on_wall("dgn_lamp_wall", 21, 3, z, "east", scale=1.1, level=13)
     for z in (4, 26):
         r.pendant("dgn_lamp_hang", 15, z, scale=1.2, level=14)
     for z in (10, 20):
-        wall_prop(r, "dgn_lamp_wall", 9, 7, z, "west", scale=1.0, level=12)
-        wall_prop(r, "dgn_lamp_wall", 21, 7, z, "east", scale=1.0, level=12)
+        r.on_wall("dgn_lamp_wall", 9, 7, z, "west", scale=1.0, level=12)
+        r.on_wall("dgn_lamp_wall", 21, 7, z, "east", scale=1.0, level=12)
     r.loot = (12, 27)        # better: (7, 21, 8) on the west ledge, once views.py draws a loot anchor with a dy
     for p in ((15, 6), (12, 4), (18, 4), (15, 24), (12, 26), (18, 26), (15, 10), (15, 20)):
         r.pad(p[0], p[1], top.get(p, 0))
@@ -562,7 +564,7 @@ def f1_question_room():
     r.pendant("dgn_lamp_hang", 15, 15, drop=7, scale=1.6, level=15)
     r.stand("dgn_straw", 6, 15, y=-2, yaw=30.0)
     r.stand("dgn_bucket", 7, 16, y=-2, yaw=0.0, scale=0.8)
-    wall_prop(r, "dgn_shackles", 5, -2, 14, "west", scale=0.9)
+    r.on_wall("dgn_shackles", 5, -2, 14, "west", scale=0.9)
     for x in (5, 6, 7):                                                           # nobody gets in there (and check.py
         for z in (14, 15, 16):                                                    # would drop through the floor above)
             r.block_prop(x, -1, z)
@@ -580,9 +582,16 @@ def f1_question_room():
         r.pendant("dgn_lamp_hang", x, z, drop=1, scale=1.2, level=13)
     for x, z in ((15, 23), (7, 15), (15, 7)):
         r.pendant("dgn_lamp_hang", x, z, drop=1, scale=1.0, level=12)
+    # --- the wall behind the clerks: the rolls of the day, the council's cloth
+    for (x, z, side, name, sc, y) in ((9, 8, "north", "dgn_roll_board", 1.5, 2), (21, 8, "north", "dgn_roll_board", 1.5, 2),
+                                      (9, 22, "south", "dgn_roll_board", 1.5, 2), (21, 22, "south", "dgn_notice", 1.4, 2),
+                                      (8, 9, "west", "dgn_banner", 1.6, 3), (8, 21, "west", "dgn_banner", 1.6, 3),
+                                      (22, 9, "east", "dgn_crown_banner", 1.6, 3), (22, 21, "east", "dgn_crown_banner", 1.6, 3)):
+        wx, wz = r.wall_cell(x, y, z, side)
+        r.on_wall(name, wx, y, wz, side, scale=sc)
     # --- the records
     for z in (13, 15, 17):
-        wall_prop(r, "dgn_shelves", 28, 1, z, "east", scale=1.5)
+        r.on_wall("dgn_shelves", 28, 1, z, "east", scale=1.5)
     r.stand("dgn_crates", 27, 12, yaw=10.0, scale=1.0)
     r.stand("dgn_desk", 25, 18, yaw=270.0, scale=1.1)
     r.stand("dgn_candles", 27, 18, yaw=0.0)
@@ -647,12 +656,12 @@ def f1_chapel():
     # --- the dead
     for face, a1, b, depth, side in niches:
         if face == "x":
-            wall_prop(r, "dgn_bone_wall", b, 1, a1 + 1, side)
+            r.on_wall("dgn_bone_wall", b, 1, a1 + 1, side)
         else:
-            wall_prop(r, "dgn_bone_wall", a1 + 1, 1, b, side)
+            r.on_wall("dgn_bone_wall", a1 + 1, 1, b, side)
     for x, side in ((11, "west"), (19, "east")):
-        wall_prop(r, "dgn_keyboard", x, 2, 23, side, scale=1.1)
-        wall_prop(r, "dgn_keyboard", x, 2, 19, side, scale=1.1)
+        r.on_wall("dgn_keyboard", x, 2, 23, side, scale=1.1)
+        r.on_wall("dgn_keyboard", x, 2, 19, side, scale=1.1)
     # --- the apse
     r.lamp("dgn_altar", 15.5, 2, 6.2, 0.0, 13, 1.4, cell=(15, 4, 6))
     r.block_prop(15, 2, 6)
