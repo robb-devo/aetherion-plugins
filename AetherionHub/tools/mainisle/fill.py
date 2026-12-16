@@ -122,6 +122,10 @@ def cover(w, g):
     sick = pick(w, [("grass_block", 3.4), ("coarse_dirt", 3.4), ("podzol", 1.1), ("moss_block", 0.3)], p1)
     wall_near = 1 - smooth(g.border_sd, 3, 22)
     waste = np.where(zone > 0.6, ash, np.where(zone < 0.3 + 0.16 * wall_near, sick, earth))
+    # beyond the Last Gate the ground comes back: wind-shorn heath down the reach
+    heath = pick(w, [("grass_block", 6.5), ("coarse_dirt", 1.5), ("moss_block", 1.0), ("podzol", 0.8)], p1)
+    out = smooth(XI, P.LAST_X + 5, P.LAST_X + 30)
+    waste = np.where(r1 * 0.55 + n_fine * 0.45 < out * 1.1, heath, waste)
     edge_in = smooth(g.border_sd, 0, 10)
     top = np.where(b & (r2 < edge_in), waste, top)
     g.waste_zone = zone
@@ -166,8 +170,11 @@ def cover(w, g):
                 mid = mid & (n_mid > 0.24)
             hard_ids, soft_ids = pick(w, hard, np.clip(p1 * 0.7 + rr * 0.3, 0, 0.999)), pick(w, soft, p2)
             use_hard = mid | g.half                                           # a slab needs a block it is made of
+            if kind == PATH:                                                  # behind the wall a path is trodden earth
+                waste_ids = pick(w, [("packed_mud", 5), ("coarse_dirt", 3), ("gravel", 1.4), ("rooted_dirt", 0.6)], p2)
+                soft_ids = np.where(g.border, waste_ids, soft_ids)
             top = np.where(m, np.where(use_hard, hard_ids, soft_ids), top)
-            ragged = m & ~use_hard & (g.road_e > 0.86) & (r1 < 0.35) & (kind != ROAD)
+            ragged = m & ~use_hard & (g.road_e > 0.86) & (r1 < 0.35) & (kind != ROAD) & ~g.border
             top = np.where(ragged, grass, top)
         sub = np.where(on, w.id("coarse_dirt"), sub)
         depth = np.where(on, 2, depth)

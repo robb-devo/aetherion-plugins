@@ -185,7 +185,8 @@ def shape():
     coast = (fbm01(XI, ZI, 46, 3, SEED + 1) - 0.5) * 22 + (fbm01(XI, ZI, 13, 2, SEED + 2) - 0.5) * 7
     # the leaps and the reach keep their designed shape: less noise near them
     calm = np.zeros((SZ, SX))
-    for (px, pz) in list(P.PADS.values()) + [(446, 300), (476, 320), (106, -488), (42, -486), (-318, -436), (320, 160), (322, 196)]:
+    for (px, pz) in list(P.PADS.values()) + [(446, 300), (476, 320), (106, -488), (42, -486), (-318, -436), (320, 160), (322, 196),
+                                               (166, 232), (198, 232)]:
         calm = np.maximum(calm, 1 - smooth(np.hypot(XI - px, ZI - pz), 20, 60))
     for name, (kind, width, pts) in P.ROADS.items():                  # no cove bites a road off the island
         d, _, _ = line_field(P.catmull(pts, 4.0), reach=44)
@@ -246,6 +247,7 @@ def shape():
     inside = [(P.WALL_X, 400), (P.WALL_X, P.WALL_Z), (700, P.WALL_Z), (700, 400)]
     border = raster(inside) & land
     g.border = border
+    g.heath = border & (XI > P.LAST_X + 14)                 # beyond the Last Gate: the reach, where grass grows again
     bsd = sdist(raster(inside))
     sink = smooth(bsd, 0, 14)
     # long low swells, no pocks: the waste's own marks (the ring, the ribs, the sinkhole, the spires) are built
@@ -272,7 +274,7 @@ def shape():
         H = H * (1 - w) + LEAP_Y[name] * w
     # the reach falls to the Veil Quay's level
     reach = smooth(XI, 366, 466) * smooth(ZI, 238, 262)
-    H = H * (1 - reach) + (P.VEIL_QUAY_LANDING[1] + 0.5) * reach
+    H = H * (1 - reach) + (P.VEIL_QUAY_LANDING[1] + 0.2) * reach
     g.reach = reach
 
     # ---- the shore of the bay: a beach, except along the quay

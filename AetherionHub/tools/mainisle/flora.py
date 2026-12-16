@@ -353,7 +353,7 @@ def zones(g):
     mt = smooth(g.mountain, 78, 92) * (1 - smooth(H, 122, 150)) * (1 - z["whisper"])
     z["skirt"] = np.clip(mt * (0.45 + 0.7 * n2), 0, 1)
     # the Borderlands: dead wood
-    z["dead"] = np.where(g.border, smooth(g.border_sd, 4, 20) * (0.25 + 0.6 * n2), 0.0)
+    z["dead"] = np.where(g.border & ~g.heath, smooth(g.border_sd, 4, 20) * (0.25 + 0.6 * n2), 0.0)
     # Bloomfield: blossom trees over flower meadows
     bl = smooth(XI, 120, 160) * smooth(-ZI, 300, 330) * (1 - z["east"])
     z["bloom"] = np.clip(bl * (0.35 + 0.5 * n2), 0, 1)
@@ -460,7 +460,7 @@ def rocks(w, g, lib, log=print):
         "crag": np.clip(alpine * (0.25 + 0.6 * steep) * (0.5 + n_mid), 0, 1),           # the mountain's outcrops
         "slope": np.clip(steep * (1 - alpine) * 0.5, 0, 1) * ~g.border,                 # steep ground anywhere
         "erratic": np.where(g.main & ~g.border, smooth(n_mid, 0.6, 0.75) * 0.10, 0.0),   # a few in the meadows
-        "waste": np.where(g.border, 0.16 + 0.3 * smooth(n_mid, 0.5, 0.7), 0.0),          # the Borderlands
+        "waste": np.where(g.border, 0.16 + 0.3 * smooth(n_mid, 0.5, 0.7), 0.0) * np.where(g.heath, 0.45, 1.0),
         "rim": np.where(g.main & (g.ed > 3) & (g.ed < 11), 0.22, 0.0),                   # along the edge
         "islet": np.where(g.islet > 0, 0.5, 0.0),
     }
@@ -471,7 +471,7 @@ def rocks(w, g, lib, log=print):
                       ("small_boulder", 2)], "grey"),
         "erratic": (10, [("tiny_boulder", 3), ("extra_small_boulder", 3), ("small_boulder", 2), ("tiny_rock", 2),
                          ("medium_boulder", 0.6)], "grey"),
-        "waste": (11, [("medium_rock", 3), ("small_rock", 3), ("large_rock", 1.5), ("extra_small_rock", 2),
+        "waste": (11, [("medium_rock", 3), ("small_rock", 3), ("large_rock", 0.8), ("extra_small_rock", 2),
                        ("small_boulder", 2), ("tiny_rock", 2)], "dark"),
         "rim": (12, [("medium_rock", 2), ("small_rock", 3), ("large_rock", 1), ("small_boulder", 2),
                      ("extra_small_rock", 2)], "grey"),
@@ -510,6 +510,8 @@ def rocks(w, g, lib, log=print):
                     continue
                 rad = rk.radius
                 if g.built_dist[i, j] < rad + 3 or g.road_dist[i, j] < rad * 0.6 + 2 or near(x, zz, rad):
+                    continue
+                if zone != "islet" and g.ed[i, j] < rad + 2:            # no rock hangs over the rim
                     continue
                 # the ground under the rock: it sits on the lowest ground of its footprint, and a share deeper
                 k = int(max(1, rad * 0.7))
@@ -564,7 +566,8 @@ def cover(w, g, log=print):
     z = g.zones
     forest = np.clip(z["whisper"] + z["east"] + z["skirt"] + z["jungle"], 0, 1)[sl]
     bloom = z["bloom"][sl] > 0.05
-    border = g.border[sl]
+    heath = g.heath[sl]
+    border = g.border[sl] & ~heath
     place = np.zeros(top.shape, dtype=np.uint16)
     tall = np.zeros(top.shape, dtype=np.uint16)          # the upper half of a two-block plant
 
@@ -581,7 +584,7 @@ def cover(w, g, log=print):
              ("azure_bluet", 75, 0.81), ("allium", 76, 0.83)]
     for name, seed, lim in kinds:
         patch = fbm01(xi, zi, 16, 2, S + seed)
-        put((patch > (lim - 0.10 * bloom)) & (r < 0.34 + 0.25 * bloom) & ~border & (forest < 0.3), name)
+        put((patch > (lim - 0.10 * bloom)) & (r < 0.34 + 0.25 * bloom) & ~border & ~heath & (forest < 0.3), name)
     for name, seed in (("pink_tulip", 81), ("white_tulip", 82), ("red_tulip", 83), ("orange_tulip", 84),
                        ("lily_of_the_valley", 85)):
         patch = fbm01(xi, zi, 13, 2, S + seed)
@@ -595,6 +598,9 @@ def cover(w, g, log=print):
     put(~border & (n_a > 0.46) & (r < 0.30 + 0.2 * (n_b > 0.55)), "short_grass")
     put(~border & (r < 0.035), "short_grass")
     put(border & (r < 0.05), "dead_bush")
+    # the reach: wind-shorn heath, low and thin, nothing in bloom
+    put(heath & (n_a > 0.58) & (r > 0.93), "fern")
+    put(heath & (r < 0.03), "dead_bush")
     put(border & (n_a > 0.6) & (r > 0.9), "short_grass")
     ii, jj = np.nonzero(place)
     b[top[ii, jj] + 1, ii, jj] = place[ii, jj]

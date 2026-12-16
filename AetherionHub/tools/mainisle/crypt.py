@@ -294,16 +294,39 @@ def build(w, g, log=print):
                 for z in (zc - 3, zc + 3):
                     if w.name(CX + side * 3, yy, z) != "air" and yy in (FLOOR + 1, FLOOR + 4):
                         put(CX + side * 3, yy, z, "chiseled_deepslate")
-    # ---- the bone chapels: the wall is stacked bones behind a grid of stone
+    # ---- the bone chapels: the wall is stacked bones between eight stone ribs, long bones as a band on top
     for zc in (GN - 6, GS + 6):
-        for x in range(CX - 7, CX + 8):
-            for z in range(zc - 7, zc + 8):
+        for x in range(CX - 8, CX + 9):
+            for z in range(zc - 8, zc + 9):
                 dc = math.hypot(x - CX, z - zc)
-                if 5.6 <= dc < 6.9:
-                    for yy in (FLOOR + 2, FLOOR + 3):
-                        if w.name(x, yy, z) != "air" and (x + z) % 3 != 0:
-                            ax = "x" if abs(x - CX) > abs(z - zc) else "z"
-                            put(x, yy, z, "bone_block[axis=%s]" % ax)
+                if not 5.6 <= dc < 7.2:
+                    continue
+                a = math.degrees(math.atan2(z - zc, x - CX)) % 45.0
+                rib = min(a, 45.0 - a) * math.radians(1) * dc < 0.75
+                inward = "x" if abs(x - CX) > abs(z - zc) else "z"
+                along = "z" if inward == "x" else "x"
+                for yy in range(FLOOR + 1, FLOOR + 6):
+                    if w.name(x, yy, z) == "air":
+                        continue
+                    if rib:
+                        put(x, yy, z, "chiseled_deepslate" if yy in (FLOOR + 1, FLOOR + 5) else "polished_deepslate")
+                    elif yy == FLOOR + 1:
+                        put(x, yy, z, "polished_deepslate")
+                    elif yy == FLOOR + 5:
+                        put(x, yy, z, "polished_tuff")
+                    elif yy == FLOOR + 4:
+                        put(x, yy, z, "bone_block[axis=%s]" % along)
+                    else:
+                        put(x, yy, z, "bone_block[axis=%s]" % inward)
+        for x in range(CX - 5, CX + 6):                              # the floor: a wheel round the middle stone
+            for z in range(zc - 5, zc + 6):
+                dc = math.hypot(x - CX, z - zc)
+                if w.name(x, FLOOR, z) == "air" or dc > 5.4:
+                    continue
+                if abs(dc - 3.0) < 0.5:
+                    put(x, FLOOR, z, "polished_tuff")
+                elif dc < 1.5:
+                    put(x, FLOOR, z, "polished_deepslate")
         put(CX, FLOOR, zc, "chiseled_deepslate")
         kit.lamp(c, CX, FLOOR + 6, zc, "hang")
         kit.note(c, "ossuary", CX, FLOOR + 1, zc + (-4 if zc < CZ else 4), face="south" if zc < CZ else "north")
@@ -315,6 +338,15 @@ def build(w, g, log=print):
                 put(x, yy, z, "chiseled_deepslate" if yy in (FLOOR + 1, FLOOR + 6) else "polished_deepslate")
             if (x - CX - 17) % 8 == 0:
                 kit.lamp(c, x, FLOOR + 4, z - side, "wall", back="south" if side > 0 else "north")
+    for x in range(CX + 17, NAVE_E - 9, 4):                          # a rib over every pair of piers
+        for z in range(CZ - 4, CZ + 5):
+            top = FLOOR + 6
+            while top < FLOOR + 11 and w.name(x, top + 1, z) == "air":
+                top += 1
+            if top <= FLOOR + 6:
+                continue
+            for yy in range(FLOOR + 7 if abs(z - CZ) == 4 else top, top + 1):
+                put(x, yy, z, "polished_deepslate")
     dx1, dx2 = NAVE_E - 9, NAVE_E - 1
     for x in range(dx1, dx2 + 1):
         for z in range(CZ - 3, CZ + 4):
@@ -355,8 +387,8 @@ def build(w, g, log=print):
         kit.lamp(c, x, FLOOR + 3, GN - 7, "wall", back="north")
         kit.lamp(c, x, FLOOR + 3, GS + 7, "wall", back="south")
     hel_lamps = 0
-    for k in range(1, 10):
-        t = k / 10.0
+    for k in range(2, 28, 2):                                        # one every nine steps or so, on the outer wall
+        t = k / 28.0
         a = math.radians(A0 - SWEEP * t)
         f = int(round(2 * RIM_Y - (2 * RIM_Y - 2 * FLOOR) * t)) // 2
         x, z = int(round(CX + 21.0 * math.cos(a))), int(round(CZ + 21.0 * math.sin(a)))

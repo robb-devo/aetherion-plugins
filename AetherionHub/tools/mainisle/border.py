@@ -157,8 +157,9 @@ def runs(g):
     lz = P.LAST_GATE[1]
     la = lz - last("z", LX, lz, -1)
     lb = last("z", LX, lz, 1) - lz
-    lastw = Run("last", "z", LX, lz - la + 3, lz + lb - 3, flip=True)
-    lastw.skip = [(lz - 7, lz + 7)]
+    lastw = Run("last", "z", LX, lz - la, lz + lb, flip=True)             # to the rim: its ends went with the ground
+    lastw.towers = [(lz - 9, "broken"), (lz + 9, "broken")]
+    lastw.skip = [(lz - 4, lz + 4)]
     return north, west, lastw
 
 
@@ -305,7 +306,7 @@ def _inward(x, z, x1, z1, x2, z2):
     return "east" if x < x1 else "west" if x > x2 else "south" if z < z1 else "north"
 
 
-def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lamp_face=None, hoods=()):
+def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lamp_face=None, hoods=(), cut=None):
     """A square tower of the Long Watch round (cx, cz): solid to the wall-walk, guard rooms on it, a deck over
     them. kind: "open" (a corbelled stone parapet), "roof" (the same under a slate pyramid on posts), "hoard" (a
     timber gallery all round under a steep spire: the gate's towers) or "broken". doors: the faces the wall-walk
@@ -319,8 +320,10 @@ def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lam
     def gone(x, y, z):
         if kind != "broken":
             return False
-        cut = wy + 2.5 + 5.5 * value(x * 0.9 + 3, z * 0.9 - 2, 3.1, 1351 + seed) + 0.35 * (x - x1) - 0.2 * (z - z1)
-        return y > cut
+        if cut is not None:
+            return y > cut(x, z)
+        lim = wy + 2.5 + 5.5 * value(x * 0.9 + 3, z * 0.9 - 2, 3.1, 1351 + seed) + 0.35 * (x - x1) - 0.2 * (z - z1)
+        return y > lim
 
     for x, z in cells:
         edge = x in (x1, x2) or z in (z1, z2)

@@ -55,5 +55,5 @@ if __name__ == "__main__":
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"grid": [P.X0, P.Z0, P.SX, P.SZ, P.Y0, P.SY], "window": list(g.window), "marks": w.marks,
-                   "falls": g.falls}, fh, indent=1)
+                   "falls": g.falls, "lamps": getattr(w, "lamps", []), "notes": getattr(w, "notes", [])}, fh, indent=1)
     print("dumped", w.blocks.shape, "palette", len(w.palette), "props", len(w.props))

@@ -28,7 +28,7 @@ PAD_TARGETS = {
     "fishing": (-380.0, 90.0, -815.5),
     "forage": (559.5, 90.0, -208.0),
 }
-VEIL_QUAY_LANDING = (557, 48, 322)              # the islet's west edge (x, its top block, z): the causeway meets it
+VEIL_QUAY_LANDING = (557, 48, 321)              # the islet's west edge (x, its top block, z): the causeway meets it
 
 # ------------------------------------------------------------------------------------------------ outline
 # The island's rim, clockwise from the north-west. The bay's mouth is the stretch (5,-484)..(80,-488).
@@ -118,6 +118,7 @@ PLATES = [
     ("colosseum", 98, 196, 40, 84, 1.0),
     ("vex_gate", 162, 16, 30, 70, 1.0),
     ("rite_ring", 228, 98, 21, 69, 1.0),
+    ("last_gate", 352, 256, 12, 68, 1.0),
 ]
 
 # ------------------------------------------------------------------------------------------------ the capital
@@ -156,7 +157,7 @@ ROADS = {
     "kings_road": ("ruin", 5, [(162, 4), (162, 10), (162, 22), (166, 38), (176, 60), (190, 82), (204, 100),
         (220, 118), (238, 134), (250, 146), (254, 152), (254, 160), (254, 196), (254, 204), (264, 220), (288, 234),
         (318, 248), (332, 254), (340, 256), (346, 256), (352, 256), (358, 256), (364, 256), (376, 262), (400, 278),
-        (432, 298), (454, 314), (466, 320), (474, 322), (480, 322), (486, 322)]),
+        (432, 298), (452, 312), (466, 319), (474, 321), (480, 321), (488, 321)]),
     "camp_path": ("path", 3, [(162, 22), (154, 36), (146, 50), (141, 62)]),
     "altar_path": ("path", 3, [(204, 100), (208, 100), (212, 99)]),
     "sink_path": ("path", 3, [(254, 204), (262, 198), (269, 192), (274, 187)]),
@@ -216,7 +217,7 @@ SINKHOLE = (296, 176, 11)                       # x, z, radius: the collapse dow
 ALTAR = (228, 98, 11.5)
 RITE_Y = 69                                    # the Rite Ring's rim; its floor lies two lower
 RIBCAGE = (254, 160, 196)                       # x, z1, z2: the King's Road runs under the giant's ribs
-CAUSEWAY = (487, 556, 322)                      # x1, x2, z: the bridge from the reach's tip to the Veil Quay
+CAUSEWAY = (489, 557, 321)                      # x1, x2, z: the bridge from the reach's tip to the Veil Quay
 COLOSSEUM = (98, 196)
 SUMMIT = (PEAK[0], PEAK[1])
 
