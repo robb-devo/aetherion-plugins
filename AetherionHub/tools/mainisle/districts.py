@@ -5,9 +5,11 @@ Each district module has plan(g) (claims and levels its ground before the terrai
 """
 import capital
 import harbour
+import leaps
+import mine
 import shore
 
-MODULES = [("capital", capital), ("harbour", harbour), ("shore", shore)]
+MODULES = [("capital", capital), ("harbour", harbour), ("shore", shore), ("mine", mine), ("leaps", leaps)]
 
 
 def plan(g, only=None):

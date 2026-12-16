@@ -370,7 +370,7 @@ def lay_roads(g):
     H = g.Hf
     h2 = np.full((SZ, SX), -1, dtype=np.int32)             # road surface in half blocks (-1: no road)
     g.road_e = np.ones((SZ, SX))                           # 0 on a road's centre line, 1 at its edge
-    order = ["kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
+    order = ["headframe_path", "kings_road", "postern_path", "mere_path", "cape_path", "whisper_path", "valley_path", "summit_path", "arena_road",
              "south_ring", "bloom_path", "shore_walk", "fish_road", "border_road", "timber_road", "farm_road",
              "mine_road", "gate_road", "high_street"]
     for name in order:

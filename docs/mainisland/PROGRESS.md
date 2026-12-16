@@ -36,6 +36,8 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `ships.py` | thebigbaron's ships: cleaned, split, set on the water with a dry hold |
 | `harbour.py` | Anker Harbour: quay, pier, Great Crane, warehouses, fish hall, ramp to the Harbour Gate |
 | `shore.py` | Gullrest (fishers' hamlet) and the Seawatch Light |
+| `mine.py` | Southridge: mine yard, cutting and adit, tunnel, ore hall, shaft and headframe, miners' row |
+| `leaps.py` | the four Leaps: stone piers over the rim with the pads, the guides' shelters |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
 
@@ -51,11 +53,16 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   the stocks, Ropewalk, walled ramp to the Harbour Gate, rock scarp under the town wall, five ships (carrack, cog,
   two caravels, longboat). West of it Gullrest (9 cottages, smokehouse, jetty, boats); on Seawatch Head the light.
   Stage notes for all 15 harbour NPCs.
+- Step 3, Southridge (mine yard y 80 on the mine road): Shift House (foreman), Weigh House (quarry_broker), assay
+  office (ore_ledger), sorting shed, cart shed, spoil tip (slag_poet), the cutting and the adit, a timbered tunnel
+  with a cart track, the gallery over the ore hall (floor y 76, about 1,150 ore blocks in stone walls), the shaft up
+  to the headframe on the hill, five cottages. Marks: `mine_mouth`, `ore_hall`, `shabby_mine` (zone), `headframe`.
+- The four Leaps (`leap_<isle>` marks: pad box, landing, target). Miner's Leap has the Surveyor's hut.
 
 ## Next (in this order)
 
 1. Capital leftovers: stage notes for the remaining NPCs, outer quarters.
-2. Mining spoke, Clucksworth, Borderlands with the Crypt, Colosseum, timber and fishing spokes, mountain, wild places.
+2. Clucksworth, Borderlands with the Crypt, Colosseum, timber and fishing spokes, mountain, wild places.
 3. Props (family from 8600), `dress.py` (lamp and note marks into props with light blocks).
 4. `check.py`, detail pass, `places.py`, `export.py`, graft rehearsal, `OPUS.md`, `PROJECT_STATE.md`.
 
@@ -70,4 +77,5 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - `flora.guard(w)` remembers all timber set so far; trees planted afterwards keep two blocks away from it. Call it
   again after a district added timber and before planting.
 - Roads that end at a town gate are pinned to the terrace height in `land.PINNED`.
-- To look at later (detail pass): the ramp's parapets, the scarp under the north wall (buttresses), lamps.
+- The ore hall's rock is stone on purpose (mined and grows back on mmo-r); its floor and timber are not minable.
+- To look at later (detail pass): the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
