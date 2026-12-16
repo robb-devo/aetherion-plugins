@@ -96,8 +96,6 @@ public final class ExploreChestService {
     private final Map<String, Long> noticed = new HashMap<>();
     /** playerUuid|chestKey seen this session. */
     private final Set<String> sighted = new HashSet<>();
-    /** Authored scatter spots already placed once (spot id → chest key): a removed find never comes back by itself. */
-    private final Map<String, String> seeded = new LinkedHashMap<>();
     private BukkitTask proximity;
     private BukkitTask propTicker;
     private int glintCycle;
@@ -223,50 +221,8 @@ public final class ExploreChestService {
         chests.add(id);
         kinds.put(id, kind);
         facings.put(id, face != null ? horizontal(face) : (keep == null ? BlockFace.SOUTH : keep));
-        seeded.replaceAll((spot, chestKey) -> oldId.equals(chestKey) ? id : chestKey);
         save();
         ensureFx(to);
-        return true;
-    }
-
-    /**
-     * Places an authored scatter chest (no player). The caller has checked the ground; a spot that
-     * already holds an exploration chest is only marked as seeded.
-     */
-    public void seed(String spot, Block target, ExploreChestKind kind, BlockFace face) {
-        String id = key(target);
-        if (!isExploreChest(target)) {
-            target.setType(Material.BARRIER, false);
-            chests.add(id);
-            kinds.put(id, kind);
-            facings.put(id, horizontal(face));
-        }
-        seeded.put(spot, id);
-        save();
-        ensureFx(target);
-    }
-
-    /** Marks a scatter spot as handled without placing anything (re-tiers, spots that moved on). */
-    public void markSeeded(String spot, String chestKey) {
-        seeded.put(spot, chestKey);
-        save();
-    }
-
-    public String seededAt(String spot) {
-        return seeded.get(spot);
-    }
-
-    /** Changes a placed chest's rarity in place. Cooldowns are per chest key, so they carry over. */
-    public boolean retier(Block block, ExploreChestKind to) {
-        ExploreChestKind from = kindOf(block);
-        if (from == null || to == null || from == to) {
-            return false;
-        }
-        kinds.put(key(block), to);
-        save();
-        if (loaded(block)) {
-            ensureFx(block);
-        }
         return true;
     }
 
@@ -279,10 +235,6 @@ public final class ExploreChestService {
             }
         }
         return out;
-    }
-
-    public static String keyOf(Block block) {
-        return key(block);
     }
 
     public static Block blockAt(String chestKey) {
@@ -407,11 +359,6 @@ public final class ExploreChestService {
             opens.add(row);
         }
         yaml.set("last-open", opens);
-        List<String> scattered = new ArrayList<>();
-        for (Map.Entry<String, String> entry : seeded.entrySet()) {
-            scattered.add(entry.getKey() + "|" + entry.getValue());
-        }
-        yaml.set("seeded", scattered);
         try {
             if (!file.getParentFile().exists()) {
                 file.getParentFile().mkdirs();
@@ -452,12 +399,6 @@ public final class ExploreChestService {
             try {
                 facings.put(raw.substring(0, cut), horizontal(BlockFace.valueOf(raw.substring(cut + 1))));
             } catch (IllegalArgumentException ignored) {
-            }
-        }
-        for (String raw : yaml.getStringList("seeded")) {
-            int cut = raw == null ? -1 : raw.indexOf('|');
-            if (cut > 0) {
-                seeded.put(raw.substring(0, cut), raw.substring(cut + 1));
             }
         }
         List<?> opens = yaml.getList("last-open");
