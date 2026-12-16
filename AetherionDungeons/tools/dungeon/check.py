@@ -105,9 +105,14 @@ def reach(feet, passable, starts, reverse=False):
                 ny = y + dy
                 if not (0 < ny < Y - 1) or not feet[ny, nz, nx] or seen[ny, nz, nx]:
                     continue
-                hi = max(y, ny)                      # the column between has to be open at the higher feet level
-                if not (passable[hi, z, x] and passable[hi + 1, z, x] and passable[hi, nz, nx]
-                        and passable[hi + 1, nz, nx]):
+                # walking the edge a -> b (forward: here -> there; backward search: there -> here)
+                (ay, az, ax), (by, bz, bx) = ((ny, nz, nx), (y, z, x)) if reverse else ((y, z, x), (ny, nz, nx))
+                hi = max(ay, by)
+                if by > ay:                              # a step up: headroom to jump where one stands
+                    ok = passable[ay + 2, az, ax] if ay + 2 < Y else False
+                else:                                    # level or a drop: the column one falls through is open
+                    ok = all(passable[k, bz, bx] for k in range(by, min(hi + 2, Y)))
+                if not (ok and passable[hi, bz, bx] and passable[min(hi + 1, Y - 1), bz, bx]):
                     continue
                 seen[ny, nz, nx] = True
                 q.append((ny, nz, nx))
@@ -121,6 +126,7 @@ def check(room, strict=True):
     names = names_of(room)
     sub = room.sub
     air = room.air
+    names[(sub == 0) & ~air] = "rock"                # what was never carved is solid, whatever the array holds
     # --- hull
     mouths = set()
     for side in room.doors:

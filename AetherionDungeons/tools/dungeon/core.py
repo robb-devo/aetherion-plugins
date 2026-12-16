@@ -290,12 +290,19 @@ class Room:
         """A prop standing on the floor of a cell, at its middle (dx, dz move it within the cell)."""
         return self.prop(name, x + 0.5 + dx, y, z + 0.5 + dz, yaw, scale, **extra)
 
-    def on_wall(self, name, x, y, z, side, scale=1.0, level=0, dy=0.0, **extra):
-        """A wall prop (its back plate is the model's north face) in cell (x, y, z), on the cell's `side` wall."""
+    def on_wall(self, name, x, y, z, side, scale=1.0, level=0, dy=0.0, slide=0.0, **extra):
+        """A wall prop (its back plate is the model's north face) in cell (x, y, z), on the cell's `side` wall.
+        At any scale its back stays on the wall's face; `slide` moves it along the wall."""
         yaw = WALL_YAW[side]
+        push = (scale - 1.0) / 2.0
+        if push >= 0.45:
+            extra.setdefault("inset", True)          # its middle lies in the wall's own cell: the check knows
+        ox, oz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[side]
+        px = x + 0.5 + ox * push + (slide if oz else 0.0)
+        pz = z + 0.5 + oz * push + (slide if ox else 0.0)
         if level:
-            return self.lamp(name, x + 0.5, y + dy, z + 0.5, yaw, level, scale, cell=(x, y, z), **extra)
-        return self.prop(name, x + 0.5, y + dy, z + 0.5, yaw, scale, **extra)
+            return self.lamp(name, px, y + dy, pz, yaw, level, scale, cell=(x, y, z), **extra)
+        return self.prop(name, px, y + dy, pz, yaw, scale, **extra)
 
     def pendant(self, name, x, z, drop=0, scale=1.0, level=0, y=1, chain=True, **extra):
         """A prop hung over cell (x, z) from the vault, `drop` cells of chain between."""
