@@ -1,0 +1,117 @@
+# The Deep: sounds to record
+
+Every sound of the dungeons plays through `Vfx.own` (a recorded sound of the pack, never a vanilla one). None of
+the ids below exists yet: until they are recorded, each event plays the stand-in named in its row, an id that is
+in `sounds_lullvane.json` today. Lengths are estimates. Prompts are written for the sound generator (mono, no
+voice unless named, no music).
+
+Where the stand-in is set:
+- run and arena: `AetherionDungeons/src/main/resources/config.yml`, section `sounds` (one row per event; change the
+  id there, no code);
+- the Sentinel: the `S_*` constants at the top of `BossEngine/.../instance/deep/SentinelScript.java`;
+- callings and the Reliquary Bench: `AetherionItems/.../items/dungeon/` (`CallingAbilities`, `DeepStation`).
+
+`SoundsTest` (AetherionDungeons) fails when a configured id is not in the pack's sound list.
+
+## 1. The Sentinel (Floor 1 boss)
+
+| Proposed id | Length | Played when | Stand-in now | Prompt |
+|---|---|---|---|---|
+| `boss.sentinel.step` | 0.7 s | each footfall of its arrival | `boss.troll.stomp` | One very heavy iron-shod footstep on stone in a huge vaulted hall, low thud with a short metallic rattle of chains |
+| `boss.sentinel.roar` | 2.5 s | it stands in the hall; Roll Call's call; the turn at half health | `boss.troll.arrive` | A giant iron door groaning open as if it were a voice, deep metallic bellow, long hall reverb |
+| `boss.sentinel.tell` | 0.6 s | the start of Key Slam and Lockdown | `boss.telegraph` | A big iron key scraped up off stone, rising metallic shimmer, warning cue |
+| `boss.sentinel.slam` | 1.4 s | the key comes down | `boss.warden.smash` | A man-sized brass key slammed into a stone floor, huge low boom, stone cracking, grit falling |
+| `boss.sentinel.ring` | 0.5 s | the ring running outward (repeats) | `boss.impact` | A shock travelling through flagstones, short dry rumble |
+| `boss.sentinel.chain_out` | 0.8 s | the chain is drawn back for the sweep | `hook.shoot` | Heavy chain links dragged fast across stone and pulled taut |
+| `boss.sentinel.chain` | 0.9 s | the chain sweeps | `boss.warden.cyclone` | A heavy chain whipped low through the air in a wide arc, deep whoosh with rattling links |
+| `boss.sentinel.bars` | 1.2 s | Lockdown: the bars shoot up | `boss.warden.verdict` | Rows of iron bars shooting up out of a stone floor and locking, fast grinding rise and a hard clang |
+| `boss.sentinel.read` | 1.5 s | Roll Call: it reads a name | `tut.bell_toll` | One cracked prison bell struck once, dull and close, short decay |
+| `boss.sentinel.turn` | 2.0 s | half health: it reels | `boss.phase_turn` | Iron plates buckling, rivets popping, a low metallic groan rising |
+| `boss.sentinel.tear` | 1.2 s | it tears cages down | `hook.pull` | Chains hauled hard overhead, links snapping one after another |
+| `boss.sentinel.death` | 2.5 s | it is beaten and sags | `boss.warden.death` | A huge iron machine giving out: a long falling groan, plates settling, chains going slack |
+| `boss.sentinel.hinge` | 2.0 s | the cell door in its chest swings open | `mine.shaft_gate` | An old cell door swinging slowly open on dry hinges, long thin shriek, a soft clank at the end |
+| `boss.sentinel.empty` | 1.5 s | the light behind the bars goes out | `exile.shade_death` | A small flame guttering out in an empty iron room, one hollow breath of air, then silence |
+
+The arena's own events (gate, lamps, cages, pillars, grates, bars) are in section 2.
+
+## 2. The run and the arena (`config.yml` `sounds`)
+
+| Proposed id | Length | Played when | Stand-in now | Prompt |
+|---|---|---|---|---|
+| `dungeon.floor_arrive` | 2.5 s | entering a run's lobby | `ui.place_card` | Low stone hall ambience swell, distant drip, one soft deep chime |
+| `dungeon.ready` | 0.5 s | a player confirms ready | `ui.confirm` | Short iron latch click with a small bright ring |
+| `dungeon.run_start` | 2.5 s | the Gate Warden starts the run | `hub.horn` | Single deep prison horn in a stone corridor, long tail |
+| `dungeon.gate_open` | 2.0 s | a room gate rises | `mine.shaft_gate` | Heavy iron portcullis grinding up, chain rattle, stop thud |
+| `dungeon.gate_shut` | 1.5 s | a room gate drops | `mine.shaft_gate` | Heavy iron portcullis dropping, hard clang on stone |
+| `dungeon.room_wake` | 1.5 s | a room wakes | `boss.telegraph` | Low ominous swell, chains stirring, cut short |
+| `dungeon.room_clear` | 1.5 s | last wave of a room dies | `ui.quest_done` | Tension released: soft low bell and settling dust |
+| `dungeon.mob_spawn` | 0.8 s | a monster appears | `exile.rift_open` | Dry ghostly whoosh rising from the floor |
+| `dungeon.mob_death` | 1.0 s | a monster dies | `exile.shade_death` | Armoured body collapsing into dust, short exhale |
+| `dungeon.tell` | 0.6 s | any monster move's warning | `boss.telegraph` | Sharp rising metallic shimmer, warning cue |
+| `dungeon.lunge` | 0.5 s | Lunge | `combat.dash` | Fast cloth and armour rush forward |
+| `dungeon.leap` | 0.6 s | Pack Leap | `combat.dash` | Light quick jump whoosh with claw scrape |
+| `dungeon.hook_throw` | 0.7 s | Hook Drag, throw | `hook.shoot` | Chain hook thrown, links whipping out |
+| `dungeon.hook_catch` | 0.4 s | Hook Drag, hit | `hook.grab` | Iron hook biting into armour |
+| `dungeon.hook_pull` | 0.9 s | Hook Drag, pull | `hook.pull` | Chain hauled taut and dragged over stone |
+| `dungeon.slam` | 1.0 s | Slam | `boss.troll.stomp` | Huge mace hitting a stone floor, low boom, grit |
+| `dungeon.hush` | 1.5 s | Hush | `exile.saint.thread` | Air sucked away, muffled reversed whisper |
+| `dungeon.thrust` | 0.5 s | Spear Thrust | `combat.slash` | Long spear stabbing through air, steel ring |
+| `dungeon.icicle_throw` | 0.5 s | Icicle, throw | `weapon.bow_cinder` | Brittle ice shard flung, thin whistle |
+| `dungeon.icicle_hit` | 0.5 s | Icicle, hit | `exile.saint.shatter` | Small ice shard shattering on armour |
+| `dungeon.shield_break` | 0.9 s | Ice Shield breaks | `exile.saint.shatter` | Thick ice plate cracking and bursting |
+| `dungeon.frost_ring` | 1.5 s | Frost Ring | `helios.seismic_whine` | Ring of frost racing outward, crystalline hiss |
+| `dungeon.flurry` | 0.9 s | Flurry | `combat.slash` | Three fast blade cuts in a row |
+| `dungeon.burst` | 0.7 s | Rush Burst | `boss.impact` | Short fiery pop with a pressure thump |
+| `dungeon.lance` | 1.2 s | Ember Lance | `weapon.judgment_beam` | Line of embers igniting along the floor, roar then crackle |
+| `dungeon.sweep` | 0.8 s | Halberd Sweep | `combat.heavy` | Wide heavy polearm swing, deep whoosh |
+| `dungeon.banner_plant` | 1.2 s | Banner planted | `hub.horn` | War banner pole driven into stone, cloth snap, short rally horn |
+| `dungeon.banner_fall` | 0.9 s | Banner destroyed | `weapon.axe_lodge` | Wooden pole cracking, cloth falling |
+| `dungeon.player_hurt` | 0.4 s | a monster's blow lands | `combat.player_hurt` | Blunt hit on leather and mail, short thud, no voice |
+| `dungeon.player_fall` | 1.5 s | a player becomes a shade | `exile.shade_hit` | Body dropping, breath leaving, cold hollow tone |
+| `dungeon.shade_rise` | 1.5 s | a shade is raised | `exile.vial_form` | Warm breath returning, rising soft choir note |
+| `dungeon.run_lost` | 3.0 s | whole party down | `tut.bell_toll` | One slow cracked prison bell, long decay |
+| `dungeon.run_won` | 3.0 s | boss dead | `ui.level_up_big` | Triumphant low brass and bell in a stone hall |
+| `dungeon.end_card` | 0.8 s | the end card opens | `ui.scroll_open` | Parchment unrolling with a wax-seal tap |
+| `dungeon.secret_hit` | 0.4 s | hitting a secret wall | `mine.strike_good` | Hollow-sounding stone struck |
+| `dungeon.secret_break` | 1.2 s | a secret wall breaks | `mine.ore_break` | Thin stone wall crumbling inward |
+| `dungeon.shrine` | 2.0 s | a shrine is approached and opened | `exile.saint.rite` | Quiet sacred hum with a single struck bowl |
+| `dungeon.oath` | 1.0 s | an oath is taken | `ui.skill_node` | Solemn seal pressed, low resonant note |
+| `dungeon.casket_rise` | 1.2 s | a casket rises after a clear | `mine.lift_arrive` | Stone box grinding up out of the floor |
+| `dungeon.casket_open` | 1.0 s | a casket or Reliquary lid opens | `boss.loot` | Heavy iron-bound lid creaking open, faint shimmer |
+| `dungeon.find` | 0.6 s | each find shown | `ui.reward` | Small bright coin-and-gem chime |
+| `dungeon.key` | 1.2 s | the Warden's key drops | `mine.forge_done` | Large iron key ringing on stone, settling |
+| `dungeon.boss_wake` | 3.0 s | the boss is called | `boss.appear` | Massive presence waking, deep rumble into a roar-like swell |
+| `dungeon.arena_gate` | 3.0 s | arena great gate | `mine.shaft_gate` | Enormous double gate slamming, hall echo |
+| `dungeon.lamps_off` | 1.0 s | a lamp row goes dark | `ui.journal_close` | Row of flames snuffed one after another |
+| `dungeon.lamps_on` | 1.0 s | a lamp row relights | `ui.journal_page` | Row of oil lamps catching fire in sequence |
+| `dungeon.cage_fall` | 1.5 s | a hung cage drops | `exile.unbroken.hammer` | Chain snapping, iron cage crashing onto stone |
+| `dungeon.pillar_break` | 2.5 s | a pillar breaks | `mine.cave_rumble` | Stone pillar cracking and collapsing, rubble |
+| `dungeon.grate` | 1.0 s | a floor grate opens or shuts | `mine.shaft_gate` | Iron floor grate sliding, sharp scrape |
+| `dungeon.bars_up` | 1.0 s | Lockdown's bars stand (event `arena-bars`) | `mine.shaft_gate` | Iron bars locking upright in stone sockets, ringing clang |
+| `dungeon.bars_down` | 1.0 s | Lockdown's bars sink (event `arena-bars-down`) | `mine.shaft_gate` | Iron bars sliding back down into the floor, grinding, soft thud |
+| `dungeon.hub_door` | 2.0 s | a floor door in the Undercroft opens | `hub.moon_gate` | Great stone door unsealing, low airy rush |
+| `dungeon.stair_out` | 1.5 s | leaving by the stair | `hub.pad_launch` | Footsteps up stone stairs fading into open air |
+| `dungeon.deny` | 0.4 s | a refused action | `ui.deny` | Dull locked-door rattle |
+
+## 3. Callings and the Reliquary Bench (AetherionItems)
+
+| Proposed id | Length | Played when | Stand-in now | Prompt |
+|---|---|---|---|---|
+| `deep.calling.stand_fast` | 1.2 s | Bulwark casts Stand Fast | `combat.parry` | A heavy iron tower shield slammed onto stone, short metallic ring, low thud, dry vault reverb |
+| `deep.calling.slip` | 0.6 s | Shade casts Slip | `combat.dash` | A quick cloth whoosh and a soft breath of air, a cloak vanishing past the ear |
+| `deep.calling.warcry` | 1.5 s | Vanguard casts Warcry | `hub.horn` | A short rough war horn with one drum hit under it, rallying, stone hall reverb |
+| `deep.calling.mend` | 1.8 s | Sanctuary casts Mend | `hub.chime` | A warm chord of soft glass bells swelling and settling over a gentle hum, no melody |
+| `deep.calling.totem` | 1.4 s | Spiritbind plants the Totem | `mine.lull_resonate` | A wooden stake driven into stone, then a low hollow spirit hum rising, eerie but calm |
+| `deep.calling.cleave` | 0.5 s | Vanguard's third hit | `combat.heavy` | A wide blade sweep through air with a brief metallic bite at the end |
+| `deep.calling.wisp` | 0.4 s | Spiritbind gains a wisp on a kill | `pet.catch_success` | One tiny glassy ping with an airy tail, a small spirit lighting up |
+| `deep.station.core_set` | 1.0 s | a Core is set into a piece | `mine.forge_done` | A gem pressed into a metal socket: a click and a short crystalline ring |
+| `deep.station.join` | 1.2 s | ten shards joined into a Core | `mine.forge_done` | Stone shards grinding together and fusing, low hum ending in one clear ping |
+| `deep.station.recast` | 1.5 s | a piece recast to another calling | `mine.forge_hammer` | Two hammer blows on hot metal and a hiss of quenching |
+| `deep.station.reroll` | 0.8 s | a trait rolled again | `ui.skill_node` | A rune stone turned over on a stone bench with a faint shimmer |
+
+A hushed or cooling sigil and a refused bench click play `ui.deny`, which can stay.
+
+## 4. Still vanilla in the engine (not the dungeons' own)
+
+`BossGuard.melee` plays a vanilla armour sound when a boss winds up its plain blow, for every boss of the engine.
+That is the engine's and not changed here; it wants an own sound (`boss.windup`) for all bosses at once.

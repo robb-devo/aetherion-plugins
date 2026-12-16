@@ -29,6 +29,55 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-16 evening: the plugins, the bodies and the Sentinel
+
+State of the branch after this entry (all pushed, nothing live, nothing ever run on a server):
+
+| Part | Where | State |
+|---|---|---|
+| Run engine | `AetherionDungeons` (`run/`, `hub/`, `data/`, `ui/`; `config.yml`, `floors.yml`, `loot.yml`) | written new, old instances removed; 29 tests green |
+| Gear, callings, bench | `AetherionItems/.../items/dungeon/` (`DungeonLadder`, `Callings`, `DeepStation`, ...) | written new, old gear removed; ladder and tooltip tests green |
+| Contract | `AetherionCore` `DeepAccess`, `DungeonAccess` | arena marks and acts, callings, Tallies, shards |
+| Monster bodies | bossforge `dungeon_f1.py`, `BODIES.md` | six monsters, the Sentinel, hook and chain; the run dresses monsters by `mob_<id>` |
+| The Sentinel | `BossEngine/.../instance/deep/SentinelScript.java`, `bosses/dungeon_sentinel.yml` | the whole fight as a scripted boss; clips `chainsweep`, `rollcall`, `dooropen`; arena acts `bars_up`, `bars_down`, `roll_call`; prop `dgn_lock_bars` |
+| Numbers | `BossCurve` (6,000, tier 2, strength 40), `BossDamage` (60), `DeepArena.PARTY_HEALTH` 0.67 | ladder report: Sentinel 3:27 alone / 2:36 for four against 4:00 / 3:00 |
+| Sounds | `SOUNDS.md` | 78 ids to record, each with its stand-in from today's pack |
+| Floors 2 and 3 | `floor2.py`, `floor3.py`, kits, props `dgn2_*`, `dgn3_*` | only the look: corridors, four rooms each; no monsters, no boss, no pool |
+
+**The Sentinel's fight in one paragraph.** Lamps go out row by row, the far gate lifts, it walks out with only its
+keyhole lit, the gate drops, the rows light. To half health: Key Slam (yellow "!", then a ring along the floor to
+jump), Chain Sweep (red "!!", low through 200 degrees, jump or be out of reach), Lockdown (the floor's lines are
+drawn, bars shoot up along them and stand five to seven seconds), Roll Call (it reads a player's name, Shackled
+climb out of the floor grates). At half health it tears four cages out of the vault (shadows first; they stay as
+cover), every second lamp row stays dark, a slam beside a pillar breaks the pillar, more cages follow. The end: it
+kneels, the cell door in its chest swings open, the light behind the bars goes out, the armour falls apart, the
+gate behind it lifts.
+
+**Decisions taken here.** The Sentinel's body is `mob_f1_sentinel` (the boss bodies' code range is full). The
+dungeon bosses keep the design's health and scale by +67 % per further player (not the surface's +35 %), which holds
+both of the design's fight times. The prototype's boss file on a server is replaced on start (`file-version: 2`).
+The old Overload Lance, the prototype's death and its `CombatTheatrics` cases are removed. A floor grate is never
+left open (a hole nobody climbs out of): Roll Call opens one, lifts the called out and shuts it.
+
+**Open, in the order they matter for a first test of Floor 1.**
+1. Nothing was seen in a client: every size, light, timing and blow is a first guess to be walked.
+2. Item art is missing (armour, weapons, sigils, icons of the new gear): pieces show as plain vanilla items with
+   the right names and tooltips. List with codes: end of this file.
+3. The Sentinel has no bar plate of its own yet (the engine's default gold frame shows).
+4. Public repo: `AetherionDungeons/src/main/resources/config.yml` carried `target-server`, `return-server` and a
+   server path in `shared-dir` before this work; they are unchanged and want a decision (CLAUDE.md: no server ids
+   or paths in the repo).
+5. Snow layers of Floor 2 melt next to lamps unless the run world cancels the fade; packed ice floors are slippery.
+6. `docs/PROJECT_STATE.md` is not updated yet (it still describes the old dungeons).
+
+**Missing art, by code** (ids in `CONTRACTS.md` section 3): armour icons helmet, chestplate, leggings, boots per
+calling and rung: Bulwark iron 2711-2714 / 2791-2794 / 2831-2834, Shade leather 2721-2724 / 2881-2884 / 2841-2844,
+Vanguard chainmail 2731-2734 / 2811-2814 / 2851-2854, Sanctuary gold 2741-2744 / 2821-2824 / 2861-2864, Spiritbind
+leather 2751-2754 / 2831-2834 / 2871-2874; weapons maul IRON_AXE 2841, 2842, NETHERITE_AXE 2843; bow 2821-2823;
+sword IRON_SWORD 2811, 2812, NETHERITE_SWORD 2813; staff BLAZE_ROD 2851-2853; wand BLAZE_ROD 2831-2833; Sentinel's
+Key IRON_AXE 2844; Frostbound Glaive IRON_SWORD 2814; sigils PRISMARINE_SHARD 2951-2955; Tally 2961, Core shards
+2962-2964.
+
 ## 2026-12-16, Floor 1 and the hub reviewed as a whole
 
 **What Floor 1 is now.** The Warden's Prison: 20 rooms and 4 corridor pieces, all new, 1232 props in the pool.

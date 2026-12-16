@@ -279,6 +279,10 @@ public final class SentinelScript implements BossScript {
             }
             return false;
         }
+        // between moves it walks by itself; a broken guard or an interlude may have left its legs switched off
+        if (entity instanceof Mob mob && !mob.hasAI()) {
+            mob.setAI(true);
+        }
         if (breath > 0) {
             breath--;
             return false;
