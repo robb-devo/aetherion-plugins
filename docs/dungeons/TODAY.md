@@ -1,7 +1,9 @@
 # Dungeons today: what exists and what must keep working
 
 State 2026-12-16 (cloud session, Opus, read-only scan of `main` 91a44ad, the live mmo-r survey of 2026-12-15 and the
-Fable main-island branch `claude/mainisland` at fae441a). Nothing here is changed. Companion of `HANDOFF.md`.
+Fable main-island branch `claude/mainisland` at fae441a). Widened the same day (scan of `main` e7adf7d) when Robb put
+the whole dungeon experience into the Fable run: sections 7-12 describe monsters, bosses, gear, loot, the run's
+screens and the links into the rest of the game. Nothing here is changed. Companion of `HANDOFF.md`.
 
 Paths below are relative to `AetherionDungeons/src/main/java/de/aetherion/dungeons/` unless they start with a module.
 
@@ -139,14 +141,15 @@ Also in the repo and retired when the new floors land: `structures/lerfing/` + `
 Patreon dungeon datapack, a third-party pack in a public repository), `instance/LerfingTestBuilder`'s legacy
 non-pooled build and `DungeonLayout.generate`'s old procedural box rooms (`PrototypeDungeonBuilder.build`).
 
-## 4. Loot, progress, items (unchanged by this run)
+## 4. Loot, progress, items (in scope since Robb widened the run)
+
+Short form; the details are in sections 7-12.
 
 - Reliquary caches per cleared room, a victory chest after the boss, a Sovereign's Reliquary on Floor 3
   (`DungeonLootFx`, `DungeonChestProps`); rolls: schematics, vestige armour, boosters, Dungeon Cores I/II/III, relics,
-  boss items (`bridge/ItemLootBridge`). Table: `/mnt/project-files/audit/strang-recherche/07_dungeons_exile_endgame.md`
-  section 2.4 (2026-12-01; boss HP since changed by the combat curve, `docs/COMBAT_CURVE.md`).
-- The Dungeon skill and its tree open with the first dungeon; Codex has a Dungeons page; dungeon gear keeps part of
-  its stats outside (Items `dungeon/`). None of this depends on the map.
+  boss items (`bridge/ItemLootBridge`). Table in section 10.
+- The Dungeon skill and its tree; the Codex's Boss Journal has a dungeon filter; dungeon gear keeps part of its stats
+  outside (Items `dungeon/`). Section 9.
 
 ## 5. Systems a new hub or new floors touch
 
@@ -161,11 +164,140 @@ non-pooled build and `DungeonLayout.generate`'s old procedural box rooms (`Proto
 | Boss arenas | BossEngine leash: Sentinel 28, Frostbound 38, Aetherion 54 (the boss is teleported back beyond it); Aetherion flies, its arena needs open height. `Core BossGrounds` keeps arenas free of wild animals and pets |
 | Measuring | `DungeonRunMetrics` (`/dungeon metrics`, `run-metrics.csv`), `/dungeon bench <player> <1|2|3>` (console bench with a test player). Bench 2026-11-27: Floor 1 pre-built 0 ms, on-the-spot 969-1584 ms, ~300 entities and ~310 chunks at most |
 
-## 6. Rules the current dungeon code still breaks (for the Opus round, not for Fable)
+## 6. Rules the current dungeon code still breaks (the overhaul removes them)
 
 Chat lines for run status (~50 `sendMessage` in `InstanceManager` alone: "cleared", "a cache unseals", "a seal
 turns green", "Another chamber is still open"), glowing outlines on the gate panes and the mini-boss (seen through
 walls), a vanilla nether portal (purple swirl) as the mmo-d return gate and the mmo-r gate, red/lime stained glass as
 the gate look, the menu's "snowman" and "Schematic dungeon" lines. (`Vfx.particle` and `HudStage.title` are already
-our own effects and caption plate, not vanilla.) Listed so the Opus round after Fable fixes them together with the
-new floors.
+our own effects and caption plate, not vanilla.) Since the run now covers the whole dungeon, Fable removes them as
+it rebuilds each part; whatever is left goes into `OPUS.md`. More of them in sections 7-11 (vanilla particles at the
+loot reveal, HP in name tags, the slot-9 vanilla map, the "Cache pays out" chat line).
+
+## 7. Monsters today
+
+Vanilla bodies with a name tag; the overworld's own monster bodies (Items `world/MonsterLooks`, 15 kinds, bossforge
+`monsters.py`) do not reach mmo-d's dungeon mobs (PROJECT_STATE: "dungeons later"). Spawned on the room's pads when a
+room unlocks (Floor 1) or in waves over the map (Floors 2 and 3), numbers per floor in
+`instance/PrototypeDungeonBuilder` (`hp(f1, f2, f3)`, `dmg(f1, f2, f3)`), times the party scale (+40 % HP, +12 %
+damage per extra player):
+
+| Kind (body) | Floor 1 HP / hit | Floor 2 | Floor 3 |
+|---|---|---|---|
+| Walker (zombie; endermen "Void Walker" on Floor 3) | 750 / 46 | 12,000 / 420 | 8,200 / 330 |
+| Archer (skeleton; stray on Floor 2) | 480 / 40 | 9,000 / 340 | 5,800 / 265 |
+| Brute (husk) | 1,200 / 64 | 24,000 / 580 | 13,500 / 400 |
+| Room Warden, mini-boss (wither skeleton x 1.45) | 3,400 / 78 | 42,000 / 680 | 21,000 / 460 |
+| Floor 3 extra: wither skeletons, piglin brutes (`AshesEncounter`) | | | |
+
+- Names: `§8Dungeon Walker`, `§bPacked Archer`, `§6Chamber Warden` ... with the HP written into the name
+  (`label §c<hp>§7/§c<max>`), shown above the head through walls' corners; no tier colour, no "what it does".
+  The overworld's nameplate (a text display: tier colour, name, HP, ⚔ / ➶ / ✹ / ☠ / ✦ for what it does) is in Items
+  `world/WildlifeLooks`.
+- Floor 2 trash is stronger per mob than Floor 3 trash (table above): the numbers were never set against a curve.
+- Damage goes into a PDC HP pool (`aetherion_boss_hit` metadata for the damage numbers), not vanilla health.
+- Dungeon monsters drop nothing; the chests are the loot (`bridge/SkillTreeBridge` says so). Every kill gives XP to
+  the dungeon gear a player wears (Items `dungeon/DungeonGearListener.onDungeonKill`; "boss" = 2,500 HP or more).
+
+## 8. Bosses today
+
+| Floor | Template (BossEngine `bosses/`) | Body | Numbers (repo) | Fight code |
+|---|---|---|---|---|
+| 1 | `dungeon_sentinel` "Prototype Sentinel" | vanilla husk in iron, scale 1.85 | 5,800 HP, attack 72, leash 28 | YAML skills (slam leap, minion husks, aura, dialog), `RiteDirector`/`SignatureDirector` entries, `CombatTheatrics` slam/ring/meteor |
+| 2 | `dungeon_frostbound` "The Frostbound" | vanilla **snow golem with a pumpkin**, scale 2.85 | 90,000 HP, attack 200 (260 / 300 later), leash 38 | `FrostboundDirector`, YAML slam leaps |
+| 3 | `dungeon_aetherion` "✦✦✦ Aetherion" | the modelled dragon of the Exile kit (`bossforge/exile_kits.py` `aetherion`) | 115,000 HP, attack 240, leash 54; combat curve reference 290 (T7) | `AshenSovereignDirector`; **the same template is the Exile finale** (`ashen_void`, Great Doors rite in `instance/rite/ExileRites`) |
+| 3 elites | `ashen_chainwarden`, `cinder_herald` | vanilla wither skeleton, blaze | 16,000 / 12,000 HP ("placeholder numbers" in their headers) | `AshesEliteDirector` (shackle, lockdown, sweep; ember bolt, cinder rain, burned sky, ember lance) |
+
+- The damage rule of 2026-12-09 ("gear decides", Robb; `BossHits.byGear`, a reference health per boss in
+  `combat/BossDamage`) covers only `dungeon_aetherion` among these; Sentinel, Frostbound and the elites still hit
+  with the old rule (a share of the player's own health). `combat/BossCurve` (tier, health, strength per boss) has no
+  dungeon entries.
+- None of them has the full package the rite and Exile bosses got in the boss rounds (own body, rite or arrival,
+  every attack with its tell in own models, turning point, end, own bar plate, `FightSky`, recorded sounds): the
+  dungeon bosses were left out on purpose each time ("Exile/dungeon bosses untouched").
+- The boss bar plates: `hud/BossBarHud` maps only `dungeon_aetherion` to a plate (`AETHERION`).
+
+## 9. Gear, items and progression today
+
+**Where dungeons sit.** No gate: anyone who walks through the gate (or types `/dhub`) and leads a party can start any
+floor; the menu only recommends ("Floor 1 Early – Mid", "Floor 2 Late (Account 75+, T4 gear)", "Floor 3 End (T5 /
+boss sets)"). `docs/COMBAT_CURVE.md` (2026-12-15, an Opus decision, not Robb's word) reserves **T7** for the dungeons
+and sketches them at T6 entry; the Aetherion set sits on T7 today (x1.46 Combat V).
+
+**The dungeon gear** (Items `dungeon/`, `item/DungeonCore*`):
+
+| Piece of the loop | Today |
+|---|---|
+| Callings (party roles carried by armour) | Tank "Bulwark", Assassin "Shade", Soldier "Vanguard", Healer "Sanctuary", Shaman "Spiritbind" (`DungeonCalling`), each with a set bonus / ability in the tooltip |
+| Tiers | T1 = Floor 1 native (rare), T2 (epic, x1.60), T3 (legendary, x2.25) (`DungeonGearTier`); T2 exists only for Tank, Soldier, Assassin, T3 only for Assassin, Healer, Shaman |
+| Vestige armour | Floor 1 drops an unattuned piece; right-click opens `DungeonAttuneMenu` ("Who were you in here?") to bind it to a calling; a run never repeats a slot for one player |
+| Relics | Floors 2 and 3 drop unidentified T2 / T3 relics; right-click -> `DungeonIdentifyMenu` (one in five is a weapon) |
+| Weapon schematics | Floor 1 drops "Armory Requisition" schematics; right-click -> identify a dungeon weapon (`DungeonWeaponKind`: sword "Edge", bow "String", wand, mace "Maul", staff) |
+| Prison look | Floor 1 gear has its own names, a line of story and prison armour trims; one drop in eight is "Warden-Marked" (`WardenPrisonLook`) |
+| Power inside vs outside | full power inside a dungeon; outside, Floor 1 gear keeps 38 % of its stats, T2 60 %, T3 70 % (`DungeonArmor`, `DungeonGearTier`) |
+| Gear level | kills level the worn dungeon pieces, +1 % per level inside; cap 25 per core grade, 100 at most (`DungeonGearProgress`) |
+| Dungeon Cores | I / II / III (Floor 1 / 2 / 3); infused in order on the **vanilla anvil** (`listener/AnvilBoosterListener.tryDungeonCoreInfuse`, the recoloured vanilla screen); inside multipliers 1.08 / 1.22 / 1.40; also infusable: boss uniques, the Borderlands and Colosseum boss weapons and the four Exile sets; Robb is rethinking this anvil (UI pass 0d, "second anvil" parked) |
+| Tooltip | the dungeon value is appended to each stat line, Hypixel style: `⚔ Damage: +10 §d(+32)` (`DungeonArmor`), within `docs/ITEM_TOOLTIP_SPEC.md`'s stat block |
+| Boss items in the tables | `warped_blade`, `aetherblade`, `bridged_axe`; the Aetherion set (3 % on Floor 3's victory chest) |
+
+**Item looks.** Dungeon armour is vanilla leather / netherite / ender-eye / nether-star materials with custom model
+data and trims (icons redrawn 16 x 16 in round armourpixel, Robb liked it; the 16 x 16 tool and item redraw was
+rejected and reverted). Weapons are flat item icons; the 3-D tool families (pickaxe, sword, axe, scythe, rod;
+`BossEngine/tools/bossforge/tools3d.py`, live since 2026-12-13) do not include dungeon weapons.
+
+**The Dungeon skill** (sixth levelled skill, `AetherSkill.Category.DUNGEON`) with its tree (branches Bosses, Survive,
+Loot, Delve; chest nodes `dungeon_chest_sight`, `dungeon_extra_loot`, `dungeon_double_chest`, `dungeon_rare_finds`,
+`dungeon_boss_loot` read by `bridge/SkillTreeBridge`; every Dungeon level adds +0.2 Defense inside a dungeon,
+`SkillTrees.levelBonus`).
+
+## 10. Loot today
+
+- **Reliquary** = a chest prop (`DungeonChestProps`: Delver's for rooms, Warden's for the boss, Sovereign's on
+  Floor 3) that lands, then a real **CHEST block** with PDC under it, a spinning item display above it cycling through
+  the table's items, and a text label ("Delver's Reliquary / Right-click to loot · one item each").
+- Opening: each party member rolls **one item of their own** (no stealing, no sharing); a 22-27 step spin with
+  `UI_BUTTON_CLICK`, a burst of vanilla particles (totem, end rod, happy villager, crit, wax, cloud through
+  `Vfx.particle`) and a vanilla sound by kind, then the item goes into the bag and a **chat line** "Cache pays out:
+  ...". Tree extras (Double Chest, Extra Loot, Boss Loot) arrive as Feed notes.
+- Tables (`DungeonLootFx.rollCombat`, `rollVictory`):
+
+| Roll | Room cache, Floor 1 | Room cache, Floors 2 / 3 | Victory chest, Floor 1 | Victory chest, Floors 2 / 3 |
+|---|---|---|---|---|
+| Compacted / Compressed material | 2 % / 16 % | 2 % / 28 % | 2 % / 16 % | 2 % / 16 % |
+| Booster | 26 % | 48 % | 16 % | 36 % |
+| Dungeon weapon schematic | 22 % | | 18 % | |
+| Vestige armour | 34 % | | 24 % | |
+| Dungeon Core of the floor | | 18 % | 14 % (Core I) | 26 % |
+| Unidentified relic | | 4 % | 2 % (a T2 preview) | 12 % |
+| Boss item | | | 8 % | 8 % (5 % on Floor 3) |
+| Aetherion armour piece | | | | 3 % (Floor 3 only) |
+
+## 11. The run on screen today
+
+| Moment | Today |
+|---|---|
+| Choosing a floor | Keeper's menu `menu/DungeonMenu` (on the menu kit since the UI pass, English only, `§` colour codes, lines like "Kill trash → red gate → snowman", "Schematic dungeon") |
+| Briefing | the Scribe says one line through `Spoken.line`, then `menu/DungeonGuideGUI` (six topics) |
+| Arrival in the run | a chat line "Floor 1 · Prison — talk to the Gate Warden to ready up"; a wall **sign** "Ready Check / Talk to the Gate Warden" |
+| Ready check | the Gate Warden (FancyNpcs body) counts the party: "X is ready. 2/4" as a spoken line |
+| Progress | a boss bar through Core `HudTop` (Goal zone): "Dungeon · 3/7 chambers", purple, segmented |
+| Map | a **vanilla filled map in hotbar slot 9** (`map/DungeonFloorMapRenderer`: rooms coloured by state) and `menu/DungeonMapGUI` |
+| Room states | chat lines ("cleared", "a cache unseals", "a seal turns green", "Another chamber is still open"), glass gates that turn lime |
+| Death | keep inventory and level, respawn at the run's spawn (the lobby); no penalty, no count, no revive |
+| Boss down | a caption plate (`HudStage.title`) "60s until the instance closes" plus the same in chat; an exit portal with a sign "Exit / Walk in to return home" |
+| Afterwards | nothing is kept about the run (no time, no grade, no record); `DungeonRunMetrics` logs build and tick numbers for staff |
+| Party | Core's `PartyAccess` (`/party`), read by `bridge/PartyBridge`; the leader starts, up to 4 |
+
+## 12. Links into the rest of the game (keep working or re-point on purpose)
+
+| Link | Where |
+|---|---|
+| Rook's lesson `lesson_bones` ("I need ten bones before I take anyone down there"; not enforced) and his place at the gate; on the new main island his stage is in front of the Deepgate | Quests `QuestRegistry`, `DialogManager`, `IsleCast`; main island `civic.py` |
+| Every T5 gathering tool needs a **Dungeon Core I** | Items `recipe/RecipeRegistry` (T5 ladder) |
+| The Aetherion Summons (Exile finale key) needs a **Dungeon Core III** | `RecipeRegistry` `aetherion_summons` |
+| `combat_sword_5` needs a `warped_blade` (also a dungeon boss-item roll) | `RecipeRegistry` |
+| `dungeon_aetherion` is also the Exile finale (Great Doors, `ashen_void` on mmo-c) | BossEngine, Core `exile/ExileDoors` |
+| The Boss Journal (Codex) lists dungeon bosses with kills and loot preview (filter "dungeon") | Items `codex/DungeonJournalGUI` |
+| The Path ladder counts the Dungeon skill among the six for "Master" | Items `progress/PathLadder` |
+| The combat curve's T7 and its tests | `docs/COMBAT_CURVE.md`, Items `CombatCurveTest`, BossEngine `CombatCurveReportTest` |
+| The sound list (ElevenLabs) | `/mnt/project-files/sounds/SOUND_LIST_2026-12-13.md`, `sounds_manifest.json`: four dungeon rows so far, all "nice to have" (`dungeon.vault_open`, `dungeon.gate`, `boss.frostbound`, `boss.sentinel`) |

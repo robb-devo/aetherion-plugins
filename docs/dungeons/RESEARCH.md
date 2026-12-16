@@ -79,3 +79,22 @@ Sources: [Hypixel SkyBlock wiki, Catacombs/Floors](https://hypixelskyblock.minec
 | `structures/lerfing/` + `lerfing-template/` | Lerfing's dungeon datapack (Patreon template) | third party, in a public repo; goes |
 | `aedun_f3_ashes` (Floor 3) | a downloaded world on the server only | goes with the new Floor 3 |
 | `structures/floor1/*.nbt` (Floor 1) | our own (an earlier Opus generator, lost) | replaced by Fable's rooms |
+
+## 6. The run around the fight (added when Robb widened the run, 2026-12-16)
+
+What the strong dungeon games do besides rooms, and what it suggests for us. Fable's own research comes first; these
+are the starting facts behind decisions D12-D23 in `HANDOFF.md`.
+
+| System | How others do it | What it suggests for Lullvane |
+|---|---|---|
+| **Party roles** | Hypixel's Catacombs: five classes (Tank, Berserk, Mage, Healer, Archer), each with passives, an ability and an ultimate on the Dungeon Orb, and a "ghost" ability after death; a class taken by only one player is twice as strong ([Classes](https://hypixelskyblock.minecraft.wiki/w/Classes)) | our five callings already are this idea; what is missing is one clear job per calling in a fight and an ability a player sees and uses (D17) |
+| **End-of-run reward** | Hypixel: after the boss, three chests always (wood, gold, diamond), up to three more for an A / S / S+ score; one chest per run, the better ones cost coins, a Kismet Feather rerolls one, unclaimed chests wait 72 hours at Croesus in the Dungeon Hub ([Dungeon Reward Chest](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Loot_Chest)) | a grade that sets the quality of the floor-end chest is a strong pull to play well; paying coins for chests would be a new sink Robb never asked for (D19, D21) |
+| **Run buffs** | Hypixel's Blessings: found during the run (a room's last starred mob, a secret, a puzzle), they raise the whole team's stats for the rest of the run and stack ([Dungeon Blessing](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Blessing)); Hades' boons do the same per room | one shrine or blessing per run gives a run a small story of its own (D21) |
+| **Secrets and score** | Hypixel counts secrets found, rooms cleared, deaths and time into a score (S+ at the top) and lists it after the boss | secrets that are never required, a grade from time, rooms, secrets and deaths, a records wall in the hub (D21, D2) |
+| **Keys and doors** | RuneScape's Dungeoneering: a grid of rooms with guardian doors (open when the room's monsters are dead), key doors (a key found elsewhere on the floor), skill doors, gatestones to jump back; deaths keep items but cut floor XP; floors unlock by level and by clearing the one before; bigger and more complex floors pay more ([Dungeoneering](https://runescape.wiki/w/Dungeoneering)) | our gates are guardian doors already; "clear the floor below once to open the next" is the cleanest gate (D14); a key door per run is a cheap way to make a branch matter |
+| **Entry and tokens** | Wynncraft: a dungeon key per party of four given to a Key Collector; the boss pays a token traded at a Dungeon Merchant for the dungeon's main rewards; corrupted versions without quests, higher level, no second chances ([Dungeon](https://wynncraft.wiki.gg/wiki/Dungeon)) | tokens and keys are another currency to keep track of; our Reliquaries (everyone their own roll) are simpler and fairer. A "hard" version of a floor is a later idea (mark only) |
+| **The hub** | Hypixel's Dungeon Hub: a party finder NPC, the reward collector, an upgrade smith (upgrades, dungeonizing, salvage, essence shops), a gear seller, races; reached by a portal from the main hub ([Dungeon Hub](https://hypixelskyblock.minecraft.wiki/w/Dungeon_Hub)) | Robb wants ours small: Keeper (floors, party), Scribe (briefing), one gear station for cores, identify and attune (Robb's parked "second anvil"), a records wall (D2, D19) |
+
+Lessons that hold across all of them: the party always sees what to do next and how far it is; each role feels
+different within the first minute; the reward moment is a small show of its own; a run leaves something behind (a
+record, a grade, a piece toward a set) even when the loot was poor.
