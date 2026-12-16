@@ -314,6 +314,28 @@ class DungeonLadderTest {
         }
     }
 
+    /** Without a row of its own an item would show the picture of whatever stands below it on its material. */
+    @Test
+    void thePackHasAPictureForEveryPieceOfTheDeep() throws Exception {
+        Path tools = Files.exists(Path.of("tools/gui_icons.json")) ? Path.of("tools") : Path.of("AetherionItems/tools");
+        com.google.gson.JsonObject icons = com.google.gson.JsonParser.parseString(
+                Files.readString(tools.resolve("gui_icons.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        Path pack = tools.resolveSibling("resourcepack/assets/aetherion");
+        for (String id : DeepGear.gearIds()) {
+            String material = DeepItems.materialOf(id).name().toLowerCase(java.util.Locale.ROOT);
+            int model = DeepItems.model(DeepGear.parse(id));
+            String shown = null;
+            for (com.google.gson.JsonElement row : icons.getAsJsonArray(material)) {
+                if (row.getAsJsonArray().get(0).getAsInt() == model) {
+                    shown = row.getAsJsonArray().get(1).getAsString();
+                }
+            }
+            assertNotNull(shown, id + " has no row " + model + " on " + material);
+            String file = shown.substring("aetherion:".length());
+            assertTrue(Files.exists(pack.resolve("models/" + file + ".json")), id + " model " + shown);
+        }
+    }
+
     @Test
     void theStationsPricesAreTheLaddersAndRiseWithEveryRoll() {
         for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {

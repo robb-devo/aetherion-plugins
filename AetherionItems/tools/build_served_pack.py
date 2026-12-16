@@ -139,6 +139,11 @@ COPY = (
     # minecraft:iron_nugget comes from gui_icons.json.
     'assets/aetherion/models/item/quest',
     'assets/aetherion/textures/item/quest',
+    # The Deep's item pictures (gen_deep_items.py): dungeon armour, sigils, the Tally, Core shards. Their codes
+    # (10500 to 10599 on the armour materials and minecraft:prismarine_shard) come from gui_icons.json; the Deep's
+    # weapons are models in item/weapon.
+    'assets/aetherion/models/item/deep',
+    'assets/aetherion/textures/item/deep',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',

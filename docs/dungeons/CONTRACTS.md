@@ -121,6 +121,7 @@ it as scenery (`arena_gate`: the boss arena's inner portcullis; `cage_chain`; mo
 | Signature drops | `deep_sentinel_key`, `deep_frostbound_glaive`, the existing Ashen Katana |
 | Cores | `dungeon_core`, `dungeon_core_2`, `dungeon_core_3` (kept: recipes point at them) |
 | Sigils | `deep_sigil_<calling>` (hotbar slot 9 during a run, never leaves it) |
+| Item model codes | 10500 to 10599, the Deep's alone on every material: armour `10500 + calling x 12 + (rung - 1) x 4 + slot`, weapons `10560 + kind x 3 + (rung - 1)`, Sentinel's Key 10575, Glaive 10576, sigils 10580 to 10584, Tally 10585, shards 10586 to 10588 |
 | Tallies, Core shards | counters on the player (a `PlayerDataPart` "deep" in Items), not items |
 | Bosses | `dungeon_sentinel`, `dungeon_frostbound`, `dungeon_sovereign` |
 | Monsters | `f<floor>_<kind>`: `f1_shackled f1_rat f1_chainlasher f1_turnkey f1_wailer f1_head_turnkey`, bodies `mob_<id>` |

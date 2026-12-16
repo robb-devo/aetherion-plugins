@@ -321,6 +321,62 @@
       "aetherion:item/gui/empty"
     ]
   ],
+  "chainmail_boots": [
+    [
+      10527,
+      "aetherion:item/deep/vanguard_boots_1"
+    ],
+    [
+      10531,
+      "aetherion:item/deep/vanguard_boots_2"
+    ],
+    [
+      10535,
+      "aetherion:item/deep/vanguard_boots_3"
+    ]
+  ],
+  "chainmail_chestplate": [
+    [
+      10525,
+      "aetherion:item/deep/vanguard_chestplate_1"
+    ],
+    [
+      10529,
+      "aetherion:item/deep/vanguard_chestplate_2"
+    ],
+    [
+      10533,
+      "aetherion:item/deep/vanguard_chestplate_3"
+    ]
+  ],
+  "chainmail_helmet": [
+    [
+      10524,
+      "aetherion:item/deep/vanguard_helmet_1"
+    ],
+    [
+      10528,
+      "aetherion:item/deep/vanguard_helmet_2"
+    ],
+    [
+      10532,
+      "aetherion:item/deep/vanguard_helmet_3"
+    ]
+  ],
+  "chainmail_leggings": [
+    [
+      10526,
+      "aetherion:item/deep/vanguard_leggings_1"
+    ],
+    [
+      10530,
+      "aetherion:item/deep/vanguard_leggings_2"
+    ],
+    [
+      10534,
+      "aetherion:item/deep/vanguard_leggings_3"
+    ]
+  ],
   "chest": [
     [
       7703,
@@ -581,6 +637,62 @@
       "aetherion:item/boss/empty"
     ]
   ],
+  "golden_boots": [
+    [
+      10539,
+      "aetherion:item/deep/sanctuary_boots_1"
+    ],
+    [
+      10543,
+      "aetherion:item/deep/sanctuary_boots_2"
+    ],
+    [
+      10547,
+      "aetherion:item/deep/sanctuary_boots_3"
+    ]
+  ],
+  "golden_chestplate": [
+    [
+      10537,
+      "aetherion:item/deep/sanctuary_chestplate_1"
+    ],
+    [
+      10541,
+      "aetherion:item/deep/sanctuary_chestplate_2"
+    ],
+    [
+      10545,
+      "aetherion:item/deep/sanctuary_chestplate_3"
+    ]
+  ],
+  "golden_helmet": [
+    [
+      10536,
+      "aetherion:item/deep/sanctuary_helmet_1"
+    ],
+    [
+      10540,
+      "aetherion:item/deep/sanctuary_helmet_2"
+    ],
+    [
+      10544,
+      "aetherion:item/deep/sanctuary_helmet_3"
+    ]
+  ],
+  "golden_leggings": [
+    [
+      10538,
+      "aetherion:item/deep/sanctuary_leggings_1"
+    ],
+    [
+      10542,
+      "aetherion:item/deep/sanctuary_leggings_2"
+    ],
+    [
+      10546,
+      "aetherion:item/deep/sanctuary_leggings_3"
+    ]
+  ],
   "grass_block": [
     [
       7711,
@@ -687,6 +799,62 @@
       "aetherion:item/weapon/deep_sentinel_key"
     ]
   ],
+  "iron_boots": [
+    [
+      10503,
+      "aetherion:item/deep/bulwark_boots_1"
+    ],
+    [
+      10507,
+      "aetherion:item/deep/bulwark_boots_2"
+    ],
+    [
+      10511,
+      "aetherion:item/deep/bulwark_boots_3"
+    ]
+  ],
+  "iron_chestplate": [
+    [
+      10501,
+      "aetherion:item/deep/bulwark_chestplate_1"
+    ],
+    [
+      10505,
+      "aetherion:item/deep/bulwark_chestplate_2"
+    ],
+    [
+      10509,
+      "aetherion:item/deep/bulwark_chestplate_3"
+    ]
+  ],
+  "iron_helmet": [
+    [
+      10500,
+      "aetherion:item/deep/bulwark_helmet_1"
+    ],
+    [
+      10504,
+      "aetherion:item/deep/bulwark_helmet_2"
+    ],
+    [
+      10508,
+      "aetherion:item/deep/bulwark_helmet_3"
+    ]
+  ],
+  "iron_leggings": [
+    [
+      10502,
+      "aetherion:item/deep/bulwark_leggings_1"
+    ],
+    [
+      10506,
+      "aetherion:item/deep/bulwark_leggings_2"
+    ],
+    [
+      10510,
+      "aetherion:item/deep/bulwark_leggings_3"
+    ]
+  ],
   "iron_nugget": [
     [
       8611,
@@ -735,6 +903,110 @@
     [
       7708,
       "aetherion:item/gui/pets"
+    ]
+  ],
+  "leather_boots": [
+    [
+      10515,
+      "aetherion:item/deep/shade_boots_1"
+    ],
+    [
+      10519,
+      "aetherion:item/deep/shade_boots_2"
+    ],
+    [
+      10523,
+      "aetherion:item/deep/shade_boots_3"
+    ],
+    [
+      10551,
+      "aetherion:item/deep/spiritbind_boots_1"
+    ],
+    [
+      10555,
+      "aetherion:item/deep/spiritbind_boots_2"
+    ],
+    [
+      10559,
+      "aetherion:item/deep/spiritbind_boots_3"
+    ]
+  ],
+  "leather_chestplate": [
+    [
+      10513,
+      "aetherion:item/deep/shade_chestplate_1"
+    ],
+    [
+      10517,
+      "aetherion:item/deep/shade_chestplate_2"
+    ],
+    [
+      10521,
+      "aetherion:item/deep/shade_chestplate_3"
+    ],
+    [
+      10549,
+      "aetherion:item/deep/spiritbind_chestplate_1"
+    ],
+    [
+      10553,
+      "aetherion:item/deep/spiritbind_chestplate_2"
+    ],
+    [
+      10557,
+      "aetherion:item/deep/spiritbind_chestplate_3"
+    ]
+  ],
+  "leather_helmet": [
+    [
+      10512,
+      "aetherion:item/deep/shade_helmet_1"
+    ],
+    [
+      10516,
+      "aetherion:item/deep/shade_helmet_2"
+    ],
+    [
+      10520,
+      "aetherion:item/deep/shade_helmet_3"
+    ],
+    [
+      10548,
+      "aetherion:item/deep/spiritbind_helmet_1"
+    ],
+    [
+      10552,
+      "aetherion:item/deep/spiritbind_helmet_2"
+    ],
+    [
+      10556,
+      "aetherion:item/deep/spiritbind_helmet_3"
+    ]
+  ],
+  "leather_leggings": [
+    [
+      10514,
+      "aetherion:item/deep/shade_leggings_1"
+    ],
+    [
+      10518,
+      "aetherion:item/deep/shade_leggings_2"
+    ],
+    [
+      10522,
+      "aetherion:item/deep/shade_leggings_3"
+    ],
+    [
+      10550,
+      "aetherion:item/deep/spiritbind_leggings_1"
+    ],
+    [
+      10554,
+      "aetherion:item/deep/spiritbind_leggings_2"
+    ],
+    [
+      10558,
+      "aetherion:item/deep/spiritbind_leggings_3"
     ]
   ],
   "light_blue_stained_glass_pane": [
@@ -12723,6 +12995,44 @@
     [
       9100,
       "aetherion:item/boss/empty"
+    ]
+  ],
+  "prismarine_shard": [
+    [
+      10580,
+      "aetherion:item/deep/sigil_bulwark"
+    ],
+    [
+      10581,
+      "aetherion:item/deep/sigil_shade"
+    ],
+    [
+      10582,
+      "aetherion:item/deep/sigil_vanguard"
+    ],
+    [
+      10583,
+      "aetherion:item/deep/sigil_sanctuary"
+    ],
+    [
+      10584,
+      "aetherion:item/deep/sigil_spiritbind"
+    ],
+    [
+      10585,
+      "aetherion:item/deep/tally"
+    ],
+    [
+      10586,
+      "aetherion:item/deep/shard_1"
+    ],
+    [
+      10587,
+      "aetherion:item/deep/shard_2"
+    ],
+    [
+      10588,
+      "aetherion:item/deep/shard_3"
     ]
   ],
   "purple_stained_glass_pane": [

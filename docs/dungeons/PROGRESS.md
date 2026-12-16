@@ -29,6 +29,36 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-16 night: Floor 1's art (boss bar, weapons, item pictures)
+
+**The Deep's items have a code block of their own: 10500 to 10599**, on every material they use, and nothing else
+uses it (`DungeonCalling.MODEL_BASE`). The old numbers (27xx to 29xx, taken over from the old tiers) lay between
+live codes of other sets: the pack's override merge (`merge_gui_overrides.py`) cannot place a code below a live
+one, and without a row of its own a piece shows the picture of whatever stands below it on its material (a Bulwark
+helmet would have worn the icon of code 2501). Now every row comes from `gui_icons.json` and
+`build_served_pack.py` merges them like any other; no hand step in the live pack.
+
+| what | codes | where it is drawn |
+|---|---|---|
+| armour, 5 callings x 3 rungs x 4 pieces | 10500 + calling x 12 + (rung - 1) x 4 + piece | `AetherionItems/tools/gen_deep_items.py` (16x16, the armour art's language) |
+| weapons, 5 kinds x 3 rungs | 10560 + kind x 3 + (rung - 1) | `BossEngine/tools/bossforge/deep_weapons.py` (models in the hand) |
+| the Sentinel's Key, Frostbound Glaive, (Ashen Katana) | 10575, 10576, (10577) | same |
+| sigils, Tally, Core shards 1 to 3 | 10580 to 10584, 10585, 10586 to 10588 | `gen_deep_items.py` |
+
+- **Weapons drawn:** rung 1 (Turnkey's Cell Maul, Escapist's Shortbow, Riot Warden's Breaker, Chaplain's Censer,
+  Whisperer's Rod) and the Sentinel's Key. Rung 2, rung 3 and the Glaive are rows that point at rung 1 of their
+  kind (`deep_weapons.ALIASES`) until their floors are built.
+- **Armour drawn:** all 60 icons; a calling has its cut, a rung its matter (prison iron, rime, ash and ember).
+  Leather pieces carry their picture on the second layer (the game dyes a leather item's first).
+- **Worn armour** is still the vanilla armour of the piece's material with the trim `DeepGear.trimFor` gives it.
+  Worn textures of their own would be trims (`gen_armor_trims.py`, needs the served pack and the data pack): not
+  done, a pack step for later.
+- **The Sentinel's bar plate:** `BarChrome.Plate.SENTINEL`, glyphs E979/E97A on `plates_deep.png` (E979 to E97E are
+  kept for the three floor bosses), a barred window with tallow light behind it; red from Lockdown on.
+- A test holds the pack to the code: `DungeonLadderTest.thePackHasAPictureForEveryPieceOfTheDeep`.
+- Pictures: `/mnt/project-files/dungeons/status/14_f1_sentinel_bar.jpg`, `15_f1_weapons.jpg`,
+  `16_deep_item_pictures.jpg`.
+
 ## 2026-12-16 evening: the plugins, the bodies and the Sentinel
 
 State of the branch after this entry (all pushed, nothing live, nothing ever run on a server):
@@ -61,22 +91,14 @@ left open (a hole nobody climbs out of): Roll Call opens one, lifts the called o
 
 **Open, in the order they matter for a first test of Floor 1.**
 1. Nothing was seen in a client: every size, light, timing and blow is a first guess to be walked.
-2. Item art is missing (armour, weapons, sigils, icons of the new gear): pieces show as plain vanilla items with
-   the right names and tooltips. List with codes: end of this file.
-3. The Sentinel has no bar plate of its own yet (the engine's default gold frame shows).
+2. Item art: done for Floor 1 (see the entry above this one). Rung 2 and 3 weapons show their kind's rung 1 model
+   until their floors are built.
+3. The Sentinel's bar plate: done (`BarChrome.Plate.SENTINEL`).
 4. Public repo: `AetherionDungeons/src/main/resources/config.yml` carried `target-server`, `return-server` and a
    server path in `shared-dir` before this work; they are unchanged and want a decision (CLAUDE.md: no server ids
    or paths in the repo).
 5. Snow layers of Floor 2 melt next to lamps unless the run world cancels the fade; packed ice floors are slippery.
 6. `docs/PROJECT_STATE.md` is not updated yet (it still describes the old dungeons).
-
-**Missing art, by code** (ids in `CONTRACTS.md` section 3): armour icons helmet, chestplate, leggings, boots per
-calling and rung: Bulwark iron 2711-2714 / 2791-2794 / 2831-2834, Shade leather 2721-2724 / 2881-2884 / 2841-2844,
-Vanguard chainmail 2731-2734 / 2811-2814 / 2851-2854, Sanctuary gold 2741-2744 / 2821-2824 / 2861-2864, Spiritbind
-leather 2751-2754 / 2831-2834 / 2871-2874; weapons maul IRON_AXE 2841, 2842, NETHERITE_AXE 2843; bow 2821-2823;
-sword IRON_SWORD 2811, 2812, NETHERITE_SWORD 2813; staff BLAZE_ROD 2851-2853; wand BLAZE_ROD 2831-2833; Sentinel's
-Key IRON_AXE 2844; Frostbound Glaive IRON_SWORD 2814; sigils PRISMARINE_SHARD 2951-2955; Tally 2961, Core shards
-2962-2964.
 
 ## 2026-12-16, Floor 1 and the hub reviewed as a whole
 
