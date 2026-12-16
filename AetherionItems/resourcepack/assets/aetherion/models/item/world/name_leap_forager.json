@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/name_board",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.0,
+    -0.539,
+    -0.311
+   ],
+   "scale": [
+    0.6909,
+    0.6909,
+    0.6909
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.709,
+    -0.0
+   ],
+   "scale": [
+    0.3238,
+    0.3238,
+    0.3238
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.709,
+    -0.0
+   ],
+   "scale": [
+    0.3238,
+    0.3238,
+    0.3238
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.432,
+    -0.253
+   ],
+   "scale": [
+    0.2914,
+    0.2914,
+    0.2914
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.432,
+    -0.253
+   ],
+   "scale": [
+    0.2914,
+    0.2914,
+    0.2914
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.76,
+    0.0
+   ],
+   "scale": [
+    0.2667,
+    0.2667,
+    0.2667
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    12.25,
+    7.0
+   ],
+   "scale": [
+    0.8333,
+    0.8333,
+    0.8333
+   ]
+  }
+ },
+ "textures": {
+  "t": "aetherion:item/world/name_leap_forager"
+ }
+}

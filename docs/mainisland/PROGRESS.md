@@ -22,12 +22,15 @@ python3 demo.py <out>                                      # the building kit's 
 python3 check.py <out>                                     # the rules, on what isle.py wrote (about 35 s)
 ```
 
-`isle.py` writes `<out>/dump` (the blocks), `isle.json` (marks, lamps, notes, falls) and `fields.npz` (height, road
-heights, use codes, the tree wood). `check.py <out>` must end with "0 red" before a push; its header lists the
+`isle.py` writes `<out>/dump` (the blocks), `isle.json` (marks, lamps, notes, falls), `fields.npz` (height, road
+heights, use codes, the tree wood), `decor.json` (the props, as AetherionCore's WorldDecor reads them, and the
+seats) and `props.json` (the same props with what each one is, and the placement's report). `check.py <out>` must end with "0 red" before a push; its header lists the
 checks, and `check.stage_room()` is the test for an NPC's spot (use it to find a spot: scratch finder in the log
 below).
 
-`views.py` renders pictures from `<out>/dump` (`look`, `iso`, `top`, `named`). The trees and rocks come from licensed
+`views.py` renders pictures from `<out>/dump` (`look`, `iso`, `top`, `named`): blocks only. `propview.py <out> look
+x y z tx ty tz` (or `set <name>`) lays the props of `decor.json` over the same picture, hidden where blocks stand
+before them: use it for anything a visitor would see, a town without it has no lamps, signs or stalls. The trees and rocks come from licensed
 packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); without them the island builds bare.
 `MAINISLE_TREES` and `MAINISLE_ROCKS` point at the unpacked packs.
 
@@ -58,8 +61,10 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `lastgate.py` | the Last Gate (ruin), the reach's moorings, the King's Causeway to the Veil Quay |
 | `colosseum.py` | the Colosseum: an eight-sided arena (podium, rows, roofed gallery), the Lists, the Proctor's box, the forecourt |
 | `wilds.py` | the mountain's summit (the High Bell) and the wild places: Tarn toll, the Veil and its grotto, Moss's glade, the Greenwell, the Sedge, the Old Mead House, the mere's jetty, signposts |
-| `dress.py` | the last pass: water held, loose sand firmed, every lamp mark seated (wall, post, chain), arrival marks set on the real floor; later the props |
-| `check.py` | the rules as a program (blocks, felling rule, water, roads, NPC stages, lamps, marks, arena, pet zones) |
+| `dress.py` | the last pass before the props: water held, loose sand firmed, every lamp mark seated (wall, post, chain), arrival marks set on the real floor |
+| `props.py` | every lamp mark and every note becomes a prop of the pack (lamp families per district, signposts along the roads, seats, light blocks, barriers, posts); nothing may stand in a talk room, on a road or in a block |
+| `propview.py` | pictures with the props in them (the caster's depth picture + the models' faces) |
+| `check.py` | the rules as a program (blocks, felling rule, water, roads, NPC stages, lamps, marks, arena, pet zones, props) |
 | `rockwork.py` | built rock (outcrops, spires, hewn standing stones, skerries) in strata, for one spot each |
 | `districts.py` | the list of districts `isle.py` runs |
 | `isle.py`, `views.py`, `planview.py`, `assets.py`, `surveyload.py`, `demo.py` | driver, pictures, loaders, kit test |
@@ -227,10 +232,30 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   grass on the bank; shore stones (`rocks`, class `shore`); the ground mixes come in patches, no salt and pepper.
   No seagrass and no sugar cane (block rules).
 
+- **The props** (2026-12-16, pushed in two steps): the main island's own family is
+  `AetherionItems/tools/main_props.py`, 155 models on `turtle_scute` from cmd 8600 to 8754 (the first push's
+  message says 163: wrong, it held 140) plus five bases (`shop_sign`, `banner`, `name_stone`, `name_board`,
+  `name_plank`); `gen_world_props.py` builds them with the rest. Lamps for town, harbour, pit and farm (post, wall,
+  hanging, standing), 16 trade signs with pictures, 22 signpost boards, cloths and crests, benches, tables, the
+  yard, camp and waste pieces, a well, wagons with spoked wheels, and names cut in stone or painted on boards
+  (a 5 x 7 pixel face: the six bridges, the four Leaps, "THE HIGH BELL", "THE WATCH PROVES ITS OWN").
+  `props.py` places them at the end of `isle.py`: 865 props (418 lamps), 53 seats, the fullest chunk holds 20.
+  What it sets as blocks is part of the world: a `light` block per lantern, a `chain` in a post, `barrier` in a
+  big prop's body. Rules it keeps by itself, moving a thing aside by the least that does (the note or the lamp
+  mark moves with it, `moved` in `isle.json`): not in an NPC's talk room (`props.Stages`: the plane at the NPC and
+  the standing room before it), no foot, post or body on a road cell, no body in a block. The Colosseum's corner
+  banners hang at 45 degrees on the slanting walls; timber bridges carry their name on a board on the rail.
+  Clucksworth's mill got a race under its wheel (`farm.plan`, like the sawmill's); the sawmill's wheel is 6 across
+  so its rim reaches the water. Far-seen props carry `view` 3.0 (banners, crests, statues, sails, the light).
+  The ray caster got an optional depth picture (`CAST_DEPTH`, `AetherionTutorial/tools/isle/cast.c`) for
+  `propview.py`.
+
 ## Next (in this order)
 
-1. Props (family from cmd 8600) and `dress.py`'s second half: lamp and note marks into props with light blocks.
-   Note keys still without a prop are listed by `python3 check.py <out> --list` once that half exists.
+1. Props, what is left: the wall map's picture (`world_map`, cmd 8463) still shows the old world: paint it from
+   the new island with `AetherionItems/tools/gen_world_map.py` once the places are final; mooring ropes from the
+   bollards to the ships (decor.py has ropes); the inscription at the Last Gate (302 72 236) and the toll board
+   (241 71 126) carry the plain bronze `plaque` without words.
 2. Detail pass. Seen in the last pictures and not good enough yet: the great mushrooms' caps are lumps; the board
    roofs' random patches (shipwright's shed, the timber yard's sheds); the Tarn Bridge and the toll hut are plain;
    the capital's walls at street level are flat; plus the older list under "Things a successor must know".
@@ -265,8 +290,13 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 - Paths behind the wall are trodden earth, not paved (`fill.cover`). Rocks never hang over the rim (`flora.rocks`).
 - A cove (`land.shape`, "bite") can run parallel to the rim and cut a rift: a calm point there removes it (the two
   by the Holdout, the two behind the Colosseum: without them a cove cut into the arena's apron).
-- For pictures of rooms: put a `light` block at every lamp of `isle.json` in a copy of the dump, then
-  `views.light` (a scratch helper did this; `dress.py` will do it for real).
+- For pictures of rooms: `views.light(<out>/dump)` first (the lamps' `light` blocks are in the dump since the
+  props are placed), then the shot.
+- Water wheels and the mill's sails turn by their cmd (Core's PropSpin, `decor.spin`: 8484, 8485): every copy
+  turns the same way. Look at both wheels in the game; a wheel turning against its stream needs a per-prop sign.
+- A prop that must stand in blocks on purpose is named in `props.IN_BLOCKS`, one that belongs on a road in
+  `props.ROAD_THINGS`; a new note key needs a line in `props.SIMPLE` (or a method) or it is a declared marker in
+  `props.MARKERS`. `check.py` fails on a note without a prop.
 - To look at later (detail pass): roads look patchy at close range inside yards (soft edge mix), the mine yard's edges (a wall or fence), the Leaps' gates, the ramp's parapets, the scarp under the north wall (buttresses), lamps.
 - Habitat zones: the paint service keeps only zones whose key is a UUID (`PetHabitatZoneService`), and inside a
   strict area everyday pets spawn only in a painted zone: `places.py` must write UUID keys and paint most of the

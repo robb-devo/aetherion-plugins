@@ -13543,6 +13543,66 @@
     [
       8739,
       "aetherion:item/world/pack"
+    ],
+    [
+      8740,
+      "aetherion:item/world/hoist_hook"
+    ],
+    [
+      8741,
+      "aetherion:item/world/sling_load"
+    ],
+    [
+      8742,
+      "aetherion:item/world/long_saw"
+    ],
+    [
+      8743,
+      "aetherion:item/world/name_leap_miner"
+    ],
+    [
+      8744,
+      "aetherion:item/world/name_leap_farmer"
+    ],
+    [
+      8745,
+      "aetherion:item/world/name_leap_angler"
+    ],
+    [
+      8746,
+      "aetherion:item/world/name_leap_forager"
+    ],
+    [
+      8747,
+      "aetherion:item/world/name_bridge_bellwater"
+    ],
+    [
+      8748,
+      "aetherion:item/world/name_bridge_sawyer"
+    ],
+    [
+      8749,
+      "aetherion:item/world/name_bridge_millrace"
+    ],
+    [
+      8750,
+      "aetherion:item/world/name_bridge_eastbrook"
+    ],
+    [
+      8751,
+      "aetherion:item/world/name_bridge_tarn"
+    ],
+    [
+      8752,
+      "aetherion:item/world/name_bridge_miller"
+    ],
+    [
+      8753,
+      "aetherion:item/world/name_watch"
+    ],
+    [
+      8754,
+      "aetherion:item/world/name_high_bell"
     ]
   ],
   "white_stained_glass_pane": [

@@ -2,7 +2,7 @@
 
   python check.py <out dir of isle.py> [--only blocks,trees,...] [--list n]
 
-Reads the dump, isle.json and fields.npz that isle.py wrote. Every check prints one line per finding group and the
+Reads the dump, isle.json, fields.npz and props.json that isle.py wrote. Every check prints one line per finding group and the
 whole run ends with a table; exit code 1 when a check that must be green is not. The checks:
 
   blocks   nothing in the palette that does not belong on the island (lights, containers, work blocks, ...);
@@ -17,6 +17,8 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
   arena    the Colosseum's sand is flat and free inside the zone's radius
   pets     every habitat disk lies on the island and holds what it claims; the strict areas cover the island and
            keep off the other isles' boxes
+  props    every note has its prop and every lamp mark its lamp and a light block; no prop stands in a block, in
+           an NPC's talk room or with its body on a road; every barrier belongs to a prop; props per chunk
 """
 import json
 import math
@@ -59,7 +61,7 @@ WORK = {"chest", "trapped_chest", "barrel", "furnace", "blast_furnace", "smoker"
         "piston", "sticky_piston", "lever", "tripwire_hook", "daylight_detector", "target", "tnt", "lightning_rod",
         "armor_stand", "item_frame", "glow_item_frame", "scaffolding", "dragon_egg", "end_portal_frame"}
 ODD = {"vine", "sugar_cane", "sweet_berry_bush", "spore_blossom", "mycelium", "soul_sand", "soul_soil", "cobweb",
-       "structure_void", "structure_block", "barrier", "command_block", "jigsaw", "ice", "packed_ice", "blue_ice",
+       "structure_void", "structure_block", "command_block", "jigsaw", "ice", "packed_ice", "blue_ice",
        "frosted_ice", "powder_snow", "cactus", "chorus_plant", "chorus_flower", "nether_wart", "weeping_vines",
        "twisting_vines", "weeping_vines_plant", "twisting_vines_plant", "kelp", "kelp_plant", "seagrass",
        "tall_seagrass", "turtle_egg", "sniffer_egg", "frogspawn", "pointed_dripstone", "budding_amethyst",
@@ -114,6 +116,7 @@ def is_odd(b):
 # ------------------------------------------------------------------------------------------------- the dump
 class Dump:
     def __init__(self, out):
+        self.out = out
         with open(os.path.join(out, "dump", "meta.json"), encoding="utf-8") as fh:
             m = json.load(fh)
         self.x0, self.y0, self.z0, self.sx, self.sy, self.sz = (m[k] for k in ("x0", "y0", "z0", "sx", "sy", "sz"))
@@ -507,10 +510,10 @@ def check_lamps(d, rep):
         x, y, z = l["x"], l["y"], l["z"]
         if not (x1 <= x <= x2 and z1 <= z <= z2) or not d.inside(x, y, z):
             continue
-        if not d.free(x, y, z):
+        kind = l.get("kind")
+        if not d.free(x, y, z) and not (kind == "post" and d.name(x, y, z) == "chain"):   # a tall lamp's own post
             stuck.append((x, y, z))
             continue
-        kind = l.get("kind")
         if kind == "post":
             held = not d.free(x, y - 1, z)
         elif kind == "hang":
@@ -663,9 +666,108 @@ def check_pets(d, rep):
             len(P.HABITATS), round(100.0 * (painted & Ld).sum() / max(1, Ld.sum()))), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- props
+CHUNK_MOST = 48                                  # props in one chunk (Brightwater's fullest holds about as many)
+
+
+def check_props(d, rep):
+    """The props of decor.json (props.py): every note has its thing, every lamp its light, nothing stands in a
+    wall, in an NPC's talk space or in a riding road, and no chunk is crowded."""
+    import props as PR
+    path = os.path.join(d.out, "props.json")
+    if not os.path.isfile(path):
+        rep.add("props", False, "no props.json: the build ran without its props")
+        return
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    plist, report = doc["props"], doc["report"]
+    x1, z1, x2, z2 = d.window
+    notes = [n for n in d.isle["notes"] if d.inside(n["x"], n["y"], n["z"])]
+    things = [n for n in notes if n["key"] not in PR.MARKERS]
+    rep.add("props", not report["missed"], "notes without their prop: %d of %d (%d more are places, not things)%s" % (
+        len(report["missed"]), len(things), len(notes) - len(things),
+        "".join("\n         %s at %d %d %d: %s" % tuple(m) for m in report["missed"])))
+    rep.add("props", True, "notes rightly left out: %s" % (
+        ", ".join("%s at %d %d %d (%s)" % tuple(m) for m in report["skipped"]) or "none"), must=False)
+    rep.add("props", not report["lamps_lost"], "lamp marks without a lamp: %d" % len(report["lamps_lost"]))
+    # every lamp mark is lit
+    dark = []
+    light = d.lut(lambda b, s: b == "light")
+    for l in d.isle["lamps"]:
+        x, y, z = l["x"], l["y"], l["z"]
+        if not d.inside(x, y, z):
+            continue
+        box = d.bl[max(0, y - d.y0):y + 6 - d.y0, max(0, z - 2 - d.z0):z + 3 - d.z0, max(0, x - 2 - d.x0):x + 3 - d.x0]
+        if not light[np.asarray(box)].any():
+            dark.append((x, y, z))
+    rep.add("props", not dark, "lamps without a light block: %d of %d%s" % (
+        len(dark), len(d.isle["lamps"]), " at " + groups(np.array(dark)) if dark else ""))
+    # a prop's body in a block
+    full = d.lut(lambda b, s: not (b in PR.NOT_FULL or b.endswith(PR.THIN_ENDS)))
+    buried = []
+    for e in plist:
+        if e.get("src") in PR.IN_BLOCKS:
+            continue
+        pts = PR.samples(e)
+        hit = 0
+        for (px, py, pz) in pts:
+            c = (int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+            if d.inside(*c) and full[d.id(*c)]:
+                hit += 1
+        if hit * 3 >= len(pts):
+            buried.append("%s (%s) at %.1f %d %.1f: %d of %d points in blocks" % (
+                e["kind"], e.get("src"), e["x"], e["y"], e["z"], hit, len(pts)))
+    rep.add("props", not buried, "props standing in blocks: %d of %d%s" % (
+        len(buried), len(plist), "".join("\n         " + b for b in buried[:40])))
+    # nothing in an NPC's talk space: the plane at the NPC (SIDE cells to each side, HIGH up) and the room to
+    # stand before it (FRONT cells out, three wide)
+    crowd = []
+    boxes = [(e, PR.world_box(e, 0.1)) for e in plist]
+    zones = PR.Stages(notes)
+    for e, box in boxes:
+        who = zones.hit(box, e)
+        if who:
+            crowd.append("%s: %s (%s) at %.1f %d %.1f" % (who, e["kind"], e.get("src"), e["x"], e["y"], e["z"]))
+    rep.add("props", not crowd, "props in an NPC's talk space: %d%s" % (
+        len(crowd), "".join("\n         " + c for c in crowd[:60])))
+    # nothing to ride into: no barrier or post of a prop on a road's cells
+    h2 = d.f["h2"]
+    block = d.where(d.lut(lambda b, s: b in ("barrier", "chain")))
+    onroad = []
+    for (x, y, z) in block.tolist():
+        ix, iz = x - P.X0, z - P.Z0
+        if 0 <= iz < h2.shape[0] and 0 <= ix < h2.shape[1] and h2[iz, ix] >= 0 and 0 < y - int(h2[iz, ix]) // 2 <= 3 \
+                and d.f["use"][iz, ix] != land.BRIDGE:
+            onroad.append((x, y, z))
+    rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
+        len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
+    # every barrier belongs to a prop
+    bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    stray = 0
+    if len(bar):
+        pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))
+        for i0 in range(0, len(bar), 2000):
+            b = bar[i0:i0 + 2000] + 0.5
+            dist = np.abs(b[:, None, :] - pos[None, :, :]).max(axis=2).min(axis=1) if len(pos) else np.full(len(b), 99.0)
+            stray += int((dist > 3.6).sum())
+    rep.add("props", stray == 0, "barriers no prop accounts for: %d of %d" % (stray, len(bar)))
+    # the budget
+    chunks = {}
+    for e in plist:
+        c = (int(math.floor(e["x"])) >> 4, int(math.floor(e["z"])) >> 4)
+        chunks[c] = chunks.get(c, 0) + 1
+    most = max(chunks.items(), key=lambda t: t[1]) if chunks else ((0, 0), 0)
+    rep.add("props", most[1] <= CHUNK_MOST, "%d props in %d chunks, the fullest (%d, %d) holds %d (limit %d)" % (
+        len(plist), len(chunks), most[0][0], most[0][1], most[1], CHUNK_MOST))
+    seats = [e for e in plist if e.get("src") in ("bench", "stonebench", "treebench", "seat")]
+    rep.add("props", True, "%d seats on %d benches and chairs" % (
+        len(json.load(open(os.path.join(os.path.dirname(path), "decor.json"), encoding="utf-8")).get("seats", [])),
+        len(seats)), must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets)]
+          ("pets", check_pets), ("props", check_props)]
 
 
 def main(argv):

@@ -182,7 +182,7 @@ def sawmill(w, g):
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="z", prof="tall", party=lot.local(("north",)))
     b.door(at=2)
     b.build()
-    kit.note(c, "waterwheel", W // 2, 1, -2, face="north", size=5)
+    kit.note(c, "waterwheel", W // 2, 1, -2, face="north", size=6)        # its rim half a block in the race
     for z in (-1,):                                                      # the axle through the wall
         c.set(W // 2, 1, z, "dark_oak_log[axis=z]")
     kit.note(c, "hoist", W // 2, 9, D - 1, face="south")

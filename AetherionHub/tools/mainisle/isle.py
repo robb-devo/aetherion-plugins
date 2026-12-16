@@ -47,6 +47,9 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         dress.settle_loose(w, log)
         dress.settle_lamps(w, log)
         dress.settle_marks(w)
+        import props
+        props.dress(w, g, log)
+        log("props %.1fs" % (time.time() - t))
     return w, g
 
 
@@ -64,6 +67,13 @@ if __name__ == "__main__":
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"grid": [P.X0, P.Z0, P.SX, P.SZ, P.Y0, P.SY], "window": list(g.window), "marks": w.marks,
                    "falls": g.falls, "lamps": getattr(w, "lamps", []), "notes": getattr(w, "notes", [])}, fh, indent=1)
+    if hasattr(w, "prop_report"):
+        import decor
+        # decor.json is what the server reads (AetherionCore's WorldDecor); props.json says what each one is
+        with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as fh:
+            json.dump(decor.listing(w), fh, indent=0)
+        with open(os.path.join(out, "props.json"), "w", encoding="utf-8") as fh:
+            json.dump({"props": w.props, "report": w.prop_report}, fh)
     import numpy as np
     import flora
     np.savez_compressed(os.path.join(out, "fields.npz"), H=g.H, h2=g.h2, use=g.use, water=g.water, land=g.land,

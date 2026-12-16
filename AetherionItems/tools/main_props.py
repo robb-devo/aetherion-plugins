@@ -74,6 +74,59 @@ BOARDS = {
 CLOTHS = ('town', 'watch', 'king', 'mining', 'farming', 'fishing', 'forage', 'arena')
 TABLES = ('plain', 'work', 'fish', 'map', 'assay', 'honey', 'hook', 'sort')
 
+# The names the island wears: (lines, style). Stone tablets are let into walls and parapets; the boards hang on chains
+# under the Leaps' gates. Cut in capitals, in the language of the world.
+NAMES = {
+    'leap_miner': (("MINER'S", 'LEAP'), 'board'),
+    'leap_farmer': (("FARMER'S", 'LEAP'), 'board'),
+    'leap_angler': (("ANGLER'S", 'LEAP'), 'board'),
+    'leap_forager': (("FORAGER'S", 'LEAP'), 'board'),
+    'bridge_bellwater': (('BELLWATER', 'BRIDGE'), 'stone'),
+    'bridge_sawyer': (("SAWYER'S", 'BRIDGE'), 'stone'),
+    'bridge_millrace': (('MILLRACE', 'BRIDGE'), 'stone'),
+    'bridge_eastbrook': (('EASTBROOK', 'FOOTBRIDGE'), 'plank'),
+    'bridge_tarn': (('TARN', 'BRIDGE'), 'plank'),
+    'bridge_miller': (("MILLER'S", 'BRIDGE'), 'plank'),
+    'watch': (('THE WATCH', 'PROVES', 'ITS OWN'), 'stone'),
+    'high_bell': (('THE HIGH', 'BELL'), 'stone'),
+}
+
+_GLYPHS = {
+    'A': '01110 10001 10001 11111 10001 10001 10001', 'B': '11110 10001 10001 11110 10001 10001 11110',
+    'C': '01110 10001 10000 10000 10000 10001 01110', 'D': '11110 10001 10001 10001 10001 10001 11110',
+    'E': '11111 10000 10000 11110 10000 10000 11111', 'F': '11111 10000 10000 11110 10000 10000 10000',
+    'G': '01110 10001 10000 10111 10001 10001 01110', 'H': '10001 10001 10001 11111 10001 10001 10001',
+    'I': '111 010 010 010 010 010 111', 'J': '00111 00010 00010 00010 00010 10010 01100',
+    'K': '10001 10010 10100 11000 10100 10010 10001', 'L': '10000 10000 10000 10000 10000 10000 11111',
+    'M': '10001 11011 10101 10101 10001 10001 10001', 'N': '10001 11001 10101 10011 10001 10001 10001',
+    'O': '01110 10001 10001 10001 10001 10001 01110', 'P': '11110 10001 10001 11110 10000 10000 10000',
+    'Q': '01110 10001 10001 10001 10101 10010 01101', 'R': '11110 10001 10001 11110 10100 10010 10001',
+    'S': '01111 10000 10000 01110 00001 00001 11110', 'T': '11111 00100 00100 00100 00100 00100 00100',
+    'U': '10001 10001 10001 10001 10001 10001 01110', 'V': '10001 10001 10001 10001 10001 01010 00100',
+    'W': '10001 10001 10001 10101 10101 11011 10001', 'X': '10001 10001 01010 00100 01010 10001 10001',
+    'Y': '10001 10001 01010 00100 00100 00100 00100', 'Z': '11111 00001 00010 00100 01000 10000 11111',
+    "'": '1 1 0 0 0 0 0', ' ': '00 00 00 00 00 00 00',
+}
+
+
+def _lettering(lines, width=64, height=32):
+    """The texels of a few lines of capitals, centred on a field width x height: a set of (x, y)."""
+    cells = set()
+    y = (height - (len(lines) * 7 + (len(lines) - 1) * 2)) // 2
+    for line in lines:
+        rows = [_GLYPHS[ch].split() for ch in line]
+        w = sum(len(r[0]) for r in rows) + len(rows) - 1
+        x = (width - w) // 2
+        for r in rows:
+            for dy, bits in enumerate(r):
+                for dx, b in enumerate(bits):
+                    if b == '1':
+                        cells.add((x + dx, y + dy))
+            x += len(r[0]) + 1
+        y += 9
+    return cells
+
+
 _NAMES = (
     # lamps and fires
     ['town_lamp', 'town_lamp_wall', 'town_lamp_hang', 'brazier', 'cold_fire', 'dead_lamp', 'lamp_stump', 'candles']
@@ -94,6 +147,8 @@ _NAMES = (
        'antlers', 'millstone', 'bedroll', 'tarp', 'bunks', 'field_forge', 'road_tools', 'book_stack', 'toll_box',
        'toll_bar', 'hitch_rail', 'shield_heap', 'bucket', 'bones', 'troll_bones', 'tomb_effigy', 'offering_bowl',
        'baskets', 'pack']
+    # hoists and the saw pit; the names cut in stone and painted on boards
+    + ['hoist_hook', 'sling_load', 'long_saw'] + ['name_' + n for n in NAMES]
 )
 CODES = {name: 8600 + i for i, name in enumerate(_NAMES)}
 FOOT = {'town_lamp': -16, 'dead_lamp': -16, 'statue_warden': -16, 'banner_pole_watch': -16, 'banner_pole_torn': -16,
@@ -433,6 +488,30 @@ def paint(G):
                                                                or (x in (7, 8) and y in (9, 10))
                                                                or (y == 13 and 4 <= x <= 11 and x % 2 == 0))
              else (222, 214, 190) if (x + y * 3) % 11 else (200, 190, 164))
+
+    for key, (lines, style) in NAMES.items():
+        cells = _lettering(lines)
+
+        def name(x, y, cells=cells, style=style):
+            # the upper half of a 64 px sheet: 64 x 32 texels on a plate 16 x 8 px
+            if y >= 32:
+                return None
+            if style == 'stone':
+                if (x, y) in cells:
+                    return (62, 58, 56)
+                if (x - 1, y - 1) in cells:
+                    return (206, 202, 192)                                # the cut's lit edge
+                if x in (0, 63) or y in (0, 31):
+                    return (120, 116, 110)
+                return (168, 164, 154) if (x * 7 + y * 3) % 13 else (150, 146, 138)
+            if (x, y) in cells:
+                return (236, 214, 138)
+            if (x - 1, y - 1) in cells:
+                return (58, 40, 24)
+            if x in (0, 1, 62, 63) or y in (0, 1, 30, 31):
+                return (70, 48, 28)
+            return (118, 84, 48) if y % 8 else (96, 68, 38)
+        G._paint('name_' + key, 8660 + list(NAMES).index(key), 3, name, size=64)
 
     def shield(x, y, a, b):
         d = (x - 7.5) ** 2 + (y - 7.5) ** 2
@@ -1694,6 +1773,66 @@ def pack(G):
 
 
 # -------------------------------------------------------------------------------------------------------- build
+def name_plate(G, style):
+    """A name on the island (the base models; a child per name swaps the lettering). Stone: a tablet let into a wall
+    or a parapet (the wall behind it at z = 0) between two moulded ledges. Board: an oak board with an iron-bound
+    frame hanging on two chains from what is over its cell, lettered on both faces. Plank: the same board standing
+    on two pegs on a timber bridge's rail. A block wide, half a block high."""
+    if style == 'plank':
+        e = face_box([0.0, 2.0, 7.2], [16.0, 10.0, 8.8], '#w')
+        e['faces']['south'] = {'texture': '#t', 'uv': [0, 0, 16, 8]}
+        e['faces']['north'] = {'texture': '#t', 'uv': [0, 0, 16, 8]}
+        els = [e, B(-0.5, 10.0, 6.9, 16.5, 11.0, 9.1, '#w'), B(2.4, 0.0, 7.3, 3.8, 2.0, 8.7, '#w'),
+               B(12.2, 0.0, 7.3, 13.6, 2.0, 8.7, '#w'), B(-0.3, 1.4, 7.0, 16.3, 2.0, 9.0, '#w')]
+        return G.model({'w': DARK, 't': G.NS + 'name_bridge_tarn'}, els, particle=DARK)
+    if style == 'stone':
+        e = face_box([0.0, 4.0, 0.0], [16.0, 12.0, 1.0], '#s')
+        e['faces']['south'] = {'texture': '#t', 'uv': [0, 0, 16, 8]}
+        els = [e, B(-0.5, 12.0, 0.0, 16.5, 13.0, 1.5, '#s'), B(-0.5, 3.0, 0.0, 16.5, 4.0, 1.5, '#s'),
+               B(-0.2, 2.4, 0.0, 16.2, 3.0, 1.0, '#s')]
+        return G.model({'s': SMOOTH, 't': G.NS + 'name_watch'}, els, particle=SMOOTH)
+    e = face_box([0.0, 2.6, 7.3], [16.0, 10.6, 8.7], '#w')
+    e['faces']['south'] = {'texture': '#t', 'uv': [0, 0, 16, 8]}
+    e['faces']['north'] = {'texture': '#t', 'uv': [0, 0, 16, 8]}
+    els = [e, B(-0.4, 10.6, 7.1, 16.4, 11.4, 8.9, '#i'), B(-0.4, 1.8, 7.1, 16.4, 2.6, 8.9, '#i'),
+           B(2.2, 11.4, 7.6, 3.0, 16.0, 8.4, '#i'), B(13.0, 11.4, 7.6, 13.8, 16.0, 8.4, '#i'),
+           B(1.9, 12.6, 7.3, 3.3, 13.4, 8.7, '#i'), B(12.7, 12.6, 7.3, 14.1, 13.4, 8.7, '#i')]
+    return G.model({'w': DARK, 'i': IRON, 't': G.NS + 'name_leap_miner'}, els, particle=DARK)
+
+
+def hoist_hook(G):
+    """What hangs on a hoist's chain when nothing is on it: a strapped wooden block and its iron hook."""
+    I = '#i'
+    els = [B(7.5, 13.0, 7.5, 8.5, 16.0, 8.5, I), B(6.2, 8.6, 6.8, 9.8, 13.0, 9.2, '#w'),
+           B(5.9, 10.2, 6.5, 10.1, 11.4, 9.5, I), B(7.5, 5.0, 7.5, 8.5, 8.6, 8.5, I),
+           B(7.5, 2.6, 7.5, 8.5, 5.0, 8.5, I), B(7.5, 1.6, 7.5, 10.6, 2.6, 8.5, I),
+           B(9.6, 2.6, 7.5, 10.6, 4.6, 8.5, I)]
+    return G.model({'w': TAR, 'i': IRON}, els, particle=IRON)
+
+
+def sling_load(G):
+    """A case going up on the hoist: the hook, two falls of rope down to a sling round a packing case a block
+    below, a sack roped on top of it."""
+    I = '#i'
+    els = [B(7.5, 12.0, 7.5, 8.5, 16.0, 8.5, I), B(6.6, 9.8, 7.0, 9.4, 12.0, 9.0, I)]
+    els += crate(2.0, -9.0, 2.6, 12.0, 9.6, 10.8)
+    els += [B(3.8, -9.3, 2.2, 4.6, 0.9, 13.8, '#r'), B(11.4, -9.3, 2.2, 12.2, 0.9, 13.8, '#r'),
+            B(7.6, 0.4, 7.6, 8.4, 10.4, 8.4, '#r', r=R(22.5, 'z', 8.0, 10.4, 8.0)),
+            B(7.6, 0.4, 7.6, 8.4, 10.4, 8.4, '#r', r=R(-22.5, 'z', 8.0, 10.4, 8.0)),
+            B(5.2, 0.6, 4.2, 10.8, 3.4, 9.4, '#b')]
+    return G.model({'p': PLANK, 'd': DARK, 'i': IRON, 'r': G.ROPE, 'b': G.NS + 'burlap'}, els, particle=PLANK)
+
+
+def long_saw(G):
+    """The pit saw alone, for a log built of blocks: the blade standing in the kerf through the log's cell (the log
+    runs along x), the tiller a block over it, the box handle a block down in the pit, a wedge in the cut."""
+    els = [B(6.0, -14.0, 7.85, 10.0, 30.0, 8.15, '#s'),
+           B(7.4, 30.0, 4.6, 8.6, 31.2, 11.4, '#w'), B(7.5, 28.0, 7.4, 8.5, 30.0, 8.6, '#i'),
+           B(7.4, -15.4, 5.2, 8.6, -14.2, 10.8, '#w'),
+           B(12.0, 16.0, 7.2, 14.4, 18.0, 8.8, '#w', r=R(22.5, 'z', 13.2, 16.0, 8.0))]
+    return G.model({'s': STEEL, 'w': SPRUCE, 'i': IRON}, els, particle=STEEL)
+
+
 def build(G):
     """(built models, their light centres, base models). Called by gen_world_props.main()."""
     paint(G)
@@ -1739,7 +1878,12 @@ def build(G):
         'bucket': bucket(G), 'bones': bones(G), 'troll_bones': troll_bones(G), 'tomb_effigy': tomb_effigy(G),
         'offering_bowl': offering_bowl(G), 'baskets': baskets(G), 'pack': pack(G),
     })
-    bases = {'shop_sign': shop_sign(G), 'banner': banner(G)}
+    built.update({'hoist_hook': hoist_hook(G), 'sling_load': sling_load(G), 'long_saw': long_saw(G)})
+    bases = {'shop_sign': shop_sign(G), 'banner': banner(G), 'name_stone': name_plate(G, 'stone'),
+             'name_board': name_plate(G, 'board'), 'name_plank': name_plate(G, 'plank')}
+    for n, (_, style) in NAMES.items():
+        built['name_' + n] = G.child(bases['name_' + style]['elements'], G.NS + 'name_' + style,
+                                     {'t': G.NS + 'name_' + n})
     for s, icon in SIGNS.items():
         built['sign_' + s] = G.child(bases['shop_sign']['elements'], G.NS + 'shop_sign', {'icon': icon})
     for c in CLOTHS:

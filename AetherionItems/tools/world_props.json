@@ -633,6 +633,11 @@
   "foot": 0,
   "lights": []
  },
+ "hoist_hook": {
+  "cmd": 8740,
+  "foot": 0,
+  "lights": []
+ },
  "hoist_rope": {
   "cmd": 8458,
   "foot": 0,
@@ -755,6 +760,11 @@
   "foot": -16,
   "lights": []
  },
+ "long_saw": {
+  "cmd": 8742,
+  "foot": 0,
+  "lights": []
+ },
  "lost_helmet": {
   "cmd": 8480,
   "foot": 0,
@@ -848,6 +858,66 @@
  "morning_bell": {
   "cmd": 8446,
   "foot": -16,
+  "lights": []
+ },
+ "name_bridge_bellwater": {
+  "cmd": 8747,
+  "foot": 0,
+  "lights": []
+ },
+ "name_bridge_eastbrook": {
+  "cmd": 8750,
+  "foot": 0,
+  "lights": []
+ },
+ "name_bridge_miller": {
+  "cmd": 8752,
+  "foot": 0,
+  "lights": []
+ },
+ "name_bridge_millrace": {
+  "cmd": 8749,
+  "foot": 0,
+  "lights": []
+ },
+ "name_bridge_sawyer": {
+  "cmd": 8748,
+  "foot": 0,
+  "lights": []
+ },
+ "name_bridge_tarn": {
+  "cmd": 8751,
+  "foot": 0,
+  "lights": []
+ },
+ "name_high_bell": {
+  "cmd": 8754,
+  "foot": 0,
+  "lights": []
+ },
+ "name_leap_angler": {
+  "cmd": 8745,
+  "foot": 0,
+  "lights": []
+ },
+ "name_leap_farmer": {
+  "cmd": 8744,
+  "foot": 0,
+  "lights": []
+ },
+ "name_leap_forager": {
+  "cmd": 8746,
+  "foot": 0,
+  "lights": []
+ },
+ "name_leap_miner": {
+  "cmd": 8743,
+  "foot": 0,
+  "lights": []
+ },
+ "name_watch": {
+  "cmd": 8753,
+  "foot": 0,
   "lights": []
  },
  "nest": {
@@ -1154,6 +1224,11 @@
  "signpost": {
   "cmd": 8420,
   "foot": -16,
+  "lights": []
+ },
+ "sling_load": {
+  "cmd": 8741,
+  "foot": 0,
   "lights": []
  },
  "sluice_gate": {

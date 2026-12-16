@@ -12,6 +12,10 @@
  * Camera angles as in Minecraft: yaw 0 looks south (+z), 90 west (-x); pitch positive looks down.
  * Coordinates are grid-local (the Python wrapper subtracts the world origin).
  *
+ * CAST_DEPTH=<path> in the environment: also writes W*H float32, the distance along each pixel's middle ray to
+ * the first thing it meets (a block or the water; 1e30 for the sky), from the eye (mode 0) or from the camera's
+ * plane (mode 1). The main island's prop previews lay the game's item displays over the picture with it.
+ *
  * Build: gcc -O2 -fopenmp -o cast cast.c -lm
  */
 #include <math.h>
@@ -403,6 +407,8 @@ int main(int argc, char **argv) {
     /* make up point upwards */
     if (up[1] < 0) { up[0] = -up[0]; up[1] = -up[1]; up[2] = -up[2]; }
     uint8_t *img = malloc((size_t)W * H * 3);
+    const char *dpath = getenv("CAST_DEPTH");
+    float *dep = dpath ? malloc((size_t)W * H * sizeof(float)) : NULL;
     float aspect = (float)W / (float)H;
     float tanh_ = tanf(fov * (float)M_PI / 360.0f);
     #pragma omp parallel for schedule(dynamic, 4)
@@ -429,6 +435,28 @@ int main(int argc, char **argv) {
                 shade(o, d, rgb);
                 acc[0] += rgb[0]; acc[1] += rgb[1]; acc[2] += rgb[2];
             }
+            if (dep) {
+                float u = ((px + 0.5f) / W * 2 - 1), v = (1 - (py + 0.5f) / H * 2);
+                float o[3], d[3], back = 0;
+                if (mode == 0) {
+                    float ax = u * tanh_ * aspect, ay = v * tanh_;
+                    for (int i = 0; i < 3; i++) { d[i] = fwd[i] + right[i] * ax + up[i] * ay; o[i] = cam[i]; }
+                    float len = sqrtf(d[0] * d[0] + d[1] * d[1] + d[2] * d[2]);
+                    d[0] /= len; d[1] /= len; d[2] /= len;
+                } else {
+                    float half = fov * 0.5f;
+                    back = 600.0f;
+                    for (int i = 0; i < 3; i++) {
+                        d[i] = fwd[i];
+                        o[i] = cam[i] + right[i] * u * half + up[i] * v * half / aspect - fwd[i] * 600.0f;
+                    }
+                }
+                Hit h;
+                march(o, d, 1e30f, &h, 0);
+                float t = h.hit ? h.t : 1e30f;
+                if (h.water_t >= 0 && h.water_t < t) t = h.water_t;
+                dep[(size_t)py * W + px] = t < 1e29f ? t - back : 1e30f;
+            }
             for (int i = 0; i < 3; i++) {
                 float c = acc[i] / (ss * ss);
                 c = c / (1.0f + 0.18f * c) * 1.18f; /* gentle shoulder */
@@ -440,5 +468,10 @@ int main(int argc, char **argv) {
     FILE *f = fopen(argv[7], "wb");
     fwrite(img, 1, (size_t)W * H * 3, f);
     fclose(f);
+    if (dep) {
+        f = fopen(dpath, "wb");
+        fwrite(dep, sizeof(float), (size_t)W * H, f);
+        fclose(f);
+    }
     return 0;
 }

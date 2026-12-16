@@ -100,6 +100,22 @@ def plan(g):
     for (x1, z1, x2, z2, _) in plots:
         g.level(x1, z1, x2, z2, Y, margin=2)
     g.level(PENS[0], PENS[1], PENS[0] + 25, PENS[1] + 16, Y, margin=3)
+    # the mill's race: the bank between the Millrace and the wheel's wall becomes water, at the river's level
+    mx, mz = MILL[0], MILL[1] + (MILL[3] - MILL[1] + 1) // 2
+    race = np.zeros_like(road)
+    level = None
+    for z in range(mz - 3, mz + 4):
+        row = g.water[z - P.Z0]
+        wet = [x for x in range(mx - 16, mx) if row[x - P.X0] > -900]
+        if not wet:
+            continue
+        race[z - P.Z0, max(wet) + 1 - P.X0:mx - P.X0] = True
+        level = max(level or -999, int(row[max(wet) - P.X0]))
+    if level is not None:
+        g.water[race] = level
+        g.bed[race] = level - 1.4
+        g.use[race] = land.WATER
+    g.mill_race, g.mill_race_level = race, level
     yard = (XI >= -214) & (XI <= -195) & (ZI >= 112) & (ZI <= 150) & ~road & dry
     g.Hf[yard] = Y
     g.use[yard & (g.use == land.FREE)] = land.SITE
@@ -375,17 +391,14 @@ def watermill(w, g):
     b.door(at=3)
     b.dormer(at=W - 4)
     b.build()
-    kit.note(c, "waterwheel", W // 2, 2, -2, face="north", size=5)
+    # the wheel: an undershot one in the race, its hub three over the ground so its rim dips into the water
+    hub = (g.mill_race_level or Y + 1) - Y + 2
+    kit.note(c, "waterwheel", W // 2, hub, -2, face="north", size=5)
     kit.note(c, "millstone", W - 2, 1, D, face="south")
     kit.note(c, "sacks", W - 4, 1, D)
     kit.note(c, "sign", 3, 4, D - 1, face="south", text="mill")
     kit.lamp(c, 2, 3, D - 1, "wall", back="north")
-    for x in range(W // 2 - 1, W // 2 + 2):                              # the wheel's pit: the bank cut to the water
-        for z in (-1, -2):
-            wx, wy, wz = c.at(x, 0, z)
-            if w.name(wx, wy, wz) in SOIL + ("gravel", "sand", "mud", "clay"):
-                w.set(wx, wy, wz, "water")
-                w.set(wx, wy - 1, wz, "cobblestone")
+    c.set(W // 2, hub, -1, "dark_oak_log[axis=z]")                       # the axle into the wall
     return b
 
 
