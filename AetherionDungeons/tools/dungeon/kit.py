@@ -147,6 +147,23 @@ def soften(r, mask, mat):
             r.set(x, ly, z, stair(mat, sides[0], top=True))
 
 
+def frame(r, theme, sides=None):
+    """The dressed stone of a door: jambs and a lintel with its keystone round the mouth and the gate's niche."""
+    c, S, h = r.c, r.S, core.DOOR_HALF
+    for side in (sides or r.doors):
+        for plane in (0, 1):
+            for a in range(c - h - 1, c + h + 2):
+                for y in range(1, core.DOOR_H + 2):
+                    if abs(a - c) <= h and y <= core.DOOR_H:
+                        continue
+                    x, z = {"MINZ": (a, plane), "MAXZ": (a, S - 1 - plane), "MINX": (plane, a),
+                            "MAXX": (S - 1 - plane, a)}[side]
+                    block = theme["trim"]
+                    if y == core.DOOR_H + 1 and a == c:
+                        block = theme["cap"]
+                    r.set(x, y, z, block)
+
+
 # ------------------------------------------------------------------------------------------------ set pieces
 def column(r, x, z, y1, y2, theme, base=True, cap=True, shaft=None):
     """A free pier one block thick: a wall-block shaft reads slender, a full block heavy."""

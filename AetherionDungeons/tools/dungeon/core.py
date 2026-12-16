@@ -107,6 +107,7 @@ class Room:
         self.props = []
         self.lamps = []
         self.weight = 3
+        self.backing = "cobbled_deepslate"       # what closes the hull behind a cut made after the lining
         self.views = []                          # extra pictures: (eye, target) pairs, local coordinates
         self.notes = []                          # what the room tells (for the design doc and the check)
 
@@ -188,8 +189,11 @@ class Room:
         return ((self.X >= x1) & (self.X <= x2) & (self.Y >= y1) & (self.Y <= y2) & (self.Z >= z1)
                 & (self.Z <= z2))
 
-    def door(self, side, deep=1):
-        """Opens a door mouth (5 x 4 at the middle of a side), `deep` cells into the room."""
+    def door(self, side, deep=2):
+        """Opens a door mouth (5 x 4 at the middle of a side), `deep` cells into the room. Two at least: the outer
+        cell is the mouth itself (walled up by the plugin when no corridor leaves here), the second is the niche
+        the gate or the shut door stands in."""
+        deep = max(2, deep)
         c, S = self.c, self.S
         h = DOOR_HALF
         if side == "MINZ":
@@ -204,6 +208,16 @@ class Room:
         if side not in self.doors:
             self.doors.append(side)
         return m
+
+    def mouth(self, side, plane=0):
+        """(cells of the mouth in the given plane counted inward, the unit step inward)."""
+        c, S, h = self.c, self.S, DOOR_HALF
+        out = []
+        for a in range(c - h, c + h + 1):
+            for y in range(1, DOOR_H + 1):
+                out.append({"MINZ": (a, y, plane), "MAXZ": (a, y, S - 1 - plane), "MINX": (plane, y, a),
+                            "MAXX": (S - 1 - plane, y, a)}[side])
+        return out, {"MINZ": (0, 1), "MAXZ": (0, -1), "MINX": (1, 0), "MAXX": (-1, 0)}[side]
 
     def line(self, theme, air=None):
         """Masonry on every rock cell that touches the air. Returns the masks (floor, wall, ceil)."""
@@ -311,6 +325,10 @@ class Room:
 
     # ---------------------------------------------------------------- out
     def finish(self):
+        """Closes what later cuts opened (a pit dug after the lining) with the backing stone, then lets the
+        toolkit work out the connection states (bars, walls, stairs)."""
+        hole = (self.sub == 0) & ~self.air & ndimage.binary_dilation(self.air, structure=NEIGH)
+        self.sub[hole] = self.w.id(W.norm(self.backing))
         self.w.finalize()
         return self
 

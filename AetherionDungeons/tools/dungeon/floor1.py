@@ -15,6 +15,8 @@ import core
 import kit
 from kit import F1, stair, slab
 
+NAME = "The Warden's Prison"
+PAR_SECONDS = 720
 ROOMS = {}
 
 
@@ -63,6 +65,7 @@ def f1_cell_block():
     r.door("MINX", deep=10)
     r.door("MAXX", deep=10)
     floor, wall, ceil = r.line(T)
+    kit.frame(r, T)
     kit.dado(r, T, wall & (r.X >= 9) & (r.X <= 21), 1, 2)
     kit.band(r, wall & (r.X >= 8) & (r.X <= 22), 5, T["band"])
     kit.band(r, wall, 9, T["band"])
@@ -106,23 +109,24 @@ def f1_cell_block():
     for (x, y, z) in ((9, 1, 21), (9, 2, 21), (9, 1, 22), (21, 1, 9), (21, 2, 9), (21, 1, 8), (7, 6, 9), (7, 7, 9),
                       (23, 6, 21), (23, 7, 21)):
         r.clear(x, y, z)
-    kit.grate(r, 14, 14, 16, 16, pit=2)
+    kit.grate(r, 14, 14, 16, 16, pit=1)
     r.loot = (15, 20)
-    for p in ((12, 8), (18, 8), (12, 22), (18, 23), (15, 4), (15, 26), (11, 15), (19, 15)):
+    for p in ((12, 8), (18, 8), (12, 22), (18, 23), (15, 7), (15, 24), (11, 15), (19, 15)):
         r.pad(*p)
     for p in ((8, 9), (22, 21), (8, 21), (22, 9)):
         r.pad(p[0], p[1], 5)
     # --- light: cage lamps on chains from the ribs, bracket lamps on the piers and in the side passages
     for z in ribs:
-        r.pendant("dgn_lamp_hang", 15, z, drop=3, scale=1.6, level=14 if z in (12, 18) else 12)
-    for z, x in ((6, 20), (12, 10), (18, 20), (24, 10)):
-        r.on_wall("dgn_lamp_wall", x + (1 if x == 10 else -1), 2, z, "west" if x == 10 else "east", scale=1.3,
-                  level=11, dy=0.2)
+        r.pendant("dgn_lamp_hang", 15, z, drop=4, scale=1.6, level=15)
+    for z in ribs:
+        for x in (10, 20):
+            r.on_wall("dgn_lamp_wall", x + (1 if x == 10 else -1), 2, z, "west" if x == 10 else "east", scale=1.3,
+                      level=12 if (z // 6 + x // 10) % 2 else 10, dy=0.2)
     for x, z, side in ((5, 13, "north"), (25, 17, "south")):
         r.on_wall("dgn_lamp_wall", x, 2, z, side, scale=1.2, level=11, dy=0.3)
-    for z in (9, 21):
-        r.on_wall("dgn_lamp_wall", 8, 7, z + 3, "west", scale=1.1, level=9)
-        r.on_wall("dgn_lamp_wall", 22, 7, z - 3, "east", scale=1.1, level=9)
+    for z in ribs:
+        r.on_wall("dgn_lamp_wall", 8, 7, z, "west", scale=1.1, level=10)
+        r.on_wall("dgn_lamp_wall", 22, 7, z, "east", scale=1.1, level=10)
     # --- the cells: what was left behind
     for side in (0, 1):
         fx = (lambda x: x) if side == 0 else (lambda x: mirror_x(S, x))
@@ -142,8 +146,8 @@ def f1_cell_block():
     r.stand("dgn_bench", 17, 26, yaw=90.0, scale=1.1, dx=-0.1)
     r.stand("dgn_stool", 19, 25, yaw=30.0, scale=1.1, dx=0.4)
     r.on_wall("dgn_keyboard", 19, 2, 29, "south", scale=1.3)
-    r.on_wall("dgn_notice", 12, 2, 1, "north", scale=1.3)
-    r.on_wall("dgn_rack", 12, 1, 29, "south", scale=1.0)
+    r.on_wall("dgn_notice", 19, 2, 1, "north", scale=1.3)
+    r.on_wall("dgn_rack", 11, 1, 29, "south", scale=1.0)
     r.stand("dgn_crates", 11, 3, yaw=20.0, scale=1.2)
     r.stand("dgn_casks", 11, 5, yaw=75.0, scale=1.1)
     r.stand("dgn_sacks", 19, 27, yaw=250.0, dz=0.3)
@@ -176,3 +180,65 @@ def cell_things(r, fx, back, turn, x_back, x_front, y, bz, kind, small=False):
         r.stand("dgn_bones", xb + inward, bz - 1, y, yaw=turn + 60.0)
     if kind == 1:
         r.stand("dgn_stool", xf - inward, bz - 1, y, yaw=20.0, scale=0.95)
+    if kind in (1, 3, 4) and not small:                             # a stub of tallow somebody left burning
+        r.lamp("dgn_candles", xf - inward * (0 if small else 1) + 0.5, y, bz - 1.5, 15.0 * kind, 9, 0.8)
+
+
+# ---------------------------------------------------------------------------------------------------- CORRIDORS
+def _corridor(rid, title):
+    """The passage between two rooms: nine long, five wide, a low barrel vault on one rib. North to south."""
+    r = core.Room(rid, 9, 8, depth=2, cls="CORRIDOR", title=title)
+    r.carve(kit.hall(r, 2, 2, 6, 6, spring=3, rise=2, axis="z", y0=1, ribs=(4,), rib_depth=1))
+    r.door("MINZ")
+    r.door("MAXZ")
+    floor, wall, ceil = r.line(F1)
+    kit.dado(r, F1, wall, 1, 1)
+    kit.paint(r, np.isin(r.Z, (4,)) & (ceil | wall) & (r.Y >= 1), F1["rib"])
+    kit.paint(r, floor & (r.Y == 0) & (r.X >= 3) & (r.X <= 5), F1["aisle"], 4.0)
+    return r, floor, wall, ceil
+
+
+@room
+def f1_cor_vault():
+    r, floor, wall, ceil = _corridor("f1_cor_vault", "Passage")
+    r.on_wall("dgn_lamp_wall", 3, 2, 4, "west", scale=1.1, level=12, dy=0.2)
+    r.on_wall("dgn_shackles", 6, 1, 2, "east")
+    r.stand("dgn_bucket", 6, 6, yaw=40.0, scale=0.9, dx=0.1)
+    return r.finish()
+
+
+@room
+def f1_cor_drain():
+    """The drain runs under the passage here: a grate down the middle, black water under it, moss up the walls."""
+    r, floor, wall, ceil = _corridor("f1_cor_drain", "Drain Passage")
+    kit.damp(r, F1, floor, wall, [(2, 3, 2.5), (6, 6, 2.5)])
+    kit.grate(r, 4, 2, 4, 6, pit=1, water=True)
+    r.on_wall("dgn_lamp_wall", 5, 2, 4, "east", scale=1.1, level=12, dy=0.2)
+    r.stand("dgn_bones", 2, 6, yaw=70.0, scale=0.9)
+    return r.finish()
+
+
+@room
+def f1_cor_fallen():
+    """Part of the vault came down. Somebody stacked the stones to one side and never came back for them."""
+    r, floor, wall, ceil = _corridor("f1_cor_fallen", "Broken Passage")
+    kit.heap(r, 6.4, 3.5, 2.3, 2.6, F1, seed=3, lean=(1.0, 0.0))
+    for (x, y, z) in ((6, 5, 3), (5, 5, 3), (6, 5, 4), (6, 4, 3)):
+        r.clear(x, y, z)
+    r.on_wall("dgn_lamp_wall", 3, 2, 5, "west", scale=1.1, level=12, dy=0.2)
+    r.stand("dgn_crates", 2, 2, yaw=15.0, scale=0.9)
+    r.stand("dgn_winch", 6, 6, yaw=270.0, scale=0.8)
+    return r.finish()
+
+
+@room
+def f1_cor_chains():
+    """Where they were held on the way in: rings in the wall, chains from the rib, one who was forgotten here."""
+    r, floor, wall, ceil = _corridor("f1_cor_chains", "Chain Passage")
+    r.on_wall("dgn_lamp_wall", 5, 2, 4, "east", scale=1.1, level=12, dy=0.2)
+    r.on_wall("dgn_shackles", 2, 1, 2, "west", scale=1.1)
+    r.on_wall("dgn_shackles", 2, 1, 6, "west", scale=1.1)
+    r.stand("dgn_skeleton", 2, 3, yaw=270.0, dx=-0.1)
+    r.pendant("dgn_chains_hang", 4, 4, scale=1.0)
+    r.stand("dgn_straw", 6, 2, yaw=30.0)
+    return r.finish()

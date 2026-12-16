@@ -1,0 +1,120 @@
+# The Deep: contracts between the generator, the plugins and the pack
+
+What one side writes and the other reads. Change a contract here first, then on both sides.
+
+## 1. A floor's pool: `AetherionDungeons/src/main/resources/structures/floor<N>/`
+
+Written by `AetherionDungeons/tools/dungeon/export.py` (never by hand): one `<id>.nbt` per room, `<id>.props.json`
+beside it, and `pool.yml`:
+
+```yaml
+version: 3
+floor: 1
+name: "The Warden's Prison"
+gap: 9                                   # cells between two rooms: the corridor piece is gap x gap
+seal: minecraft:deepslate_bricks         # fills a door mouth nobody uses (plane 0, 5 x 4)
+door: {cmd: 9026, scale: 1.667, lift: 2.5}                        # the shut door shown in a sealed mouth's niche
+gate: {cmd: 9027, scale: 1.667, lift: 2.5, rise: 3.7, ticks: 24}   # the gate of a used mouth; rises to open
+par-seconds: 720
+spine: [["SMALL", "MEDIUM"], ["MEDIUM", "LARGE"], ["MEDIUM", "LARGE"]]   # classes to draw from, in order
+branches: 2
+branch: ["SMALL"]
+rooms:
+  f1_cell_block:
+    file: f1_cell_block.nbt
+    title: "Cell Block D"                # a proper name, English in both languages
+    class: MEDIUM                        # LOBBY SMALL MEDIUM LARGE HUGE WARDEN BOSS EXIT CORRIDOR
+    size: 31                             # square, odd
+    height: 18                           # the template's y size
+    base: 2                              # rows under the floor: the floor block row is y = base
+    weight: 3
+    doors: ["MINZ", "MAXX", "MAXZ", "MINX"]
+    loot: [15, 20]                       # the room Reliquary's cell [x, z] or [x, z, dy]
+    pads: [[12, 8], [8, 9, 5]]           # monster spots [x, z] or [x, z, dy] (dy: above the floor, galleries)
+    props: f1_cell_block.props.json
+    marks: {secret: [[3, 1, 27]], shrine: [[15, 1, 15]]}
+```
+
+**Coordinates.** Template-local, x east, z south. "Floor level" is the top of the floor block row: a player
+standing on the floor has feet at local y = 1 (world y = paste y + base + 1). `pads`, `loot` and two-number marks
+are cells on that level (+ dy). Three-number marks are `[x, y, z]` with y on the same scale (1 = on the floor);
+marks that need a facing are `[x, y, z, yaw]`.
+
+**Door mouths.** 5 wide x 4 high at the middle of a side, floor level. Plane 0 (the template's outer cell row) is
+the mouth, plane 1 the niche behind it. A mouth in use: both planes stay open, the `gate` prop stands in plane 1
+(model centre in the middle of the mouth, feet on the floor) and barrier blocks fill plane 1 while it is shut;
+opening = the display rises `rise` blocks over `ticks` ticks, the barriers go. A mouth not in use: plane 0 is
+filled with `seal`, the `door` prop stands in plane 1 (no barriers needed).
+
+**Turning.** The planner turns a room r quarter turns, north -> east (MINZ -> MAXX -> MAXZ -> MINX). A point
+(x, z) of a template of size S goes to (S - z, x) per turn (cells: (S - 1 - z, x)), a yaw gains 90 per turn, block
+states turn as `StructureRotation.CLOCKWISE_90` does.
+
+**Props file.** `{"props": [{"item": "minecraft:turtle_scute", "cmd": 9000, "x": 15.5, "y": 8.2, "z": 6.5,
+"yaw": 0.0, "scale": 1.6, "lift": 0.8}]}`: x, z continuous in the template, y on the floor scale above. The plugin
+spawns one `ItemDisplay` per row exactly as Core's `WorldDecor` does (`ItemDisplayTransform.NONE`, at the point,
+translation (0, lift, 0), left rotation = turn about y by -yaw, scale, right rotation = half turn about y;
+view range and no shadow as there), after turning the row with its room. Light and collision are blocks in the
+template (a `minecraft:light` block in each lamp, barriers where a prop must stop a player).
+
+**Marks used by the run.** `spawn` (lobby: where the party arrives, `[x, y, z, yaw]`), `warden` (lobby: the Gate
+Warden's stage; Warden hall: where the Warden stands), `boss` (arena: where the boss arrives), `exit` (exit room:
+the foot of the stair out, a box `[x1, y1, z1, x2, y2, z2]`), `reliquary` (exit room: one spot per player, up to 5),
+`secret` (a cell whose cracked wall prop hides a cache: `{at: [x, y, z], cache: [x, y, z]}`), `shrine` (the shrine's
+cell), and for boss arenas the director's marks (free names: `cage`, `pillar`, `grate`, `lane`, ...), handed to
+BossEngine through `DungeonAccess.arenaMarks(world)`.
+
+**The planner** is specified by `AetherionDungeons/tools/dungeon/run.py` (`plan`): lobby -> the `spine` classes in
+order -> WARDEN -> BOSS -> EXIT, then `branches` rooms of the `branch` classes on spare doors of spine rooms; fixed
+`gap`; 2 cells of rock between any two templates; the exit straight across the arena. The Java planner follows the
+same rules and is deterministic per seed (it need not reproduce Python's draws); a test plans 1,000 seeds per floor.
+
+**Pasting.** Rooms are pasted fresh for every run (a boss may break its arena), a slice per tick so a pre-build
+never holds the server; corridors are the pool's CORRIDOR rooms (north-south, turned once for east-west).
+
+## 1b. The hub: `structures/hub/`
+
+The Undercroft is made by the same generator and read by the same code: `pool.yml` (version 3) with one room of
+class HUB, its template (larger than a room: pasted in slices), its props file and its marks:
+
+| Mark | Form | What |
+|---|---|---|
+| `arrival` | `[x, y, z, yaw]` | where a player who came through the Deepgate stands |
+| `return_box` | `[x1, y1, z1, x2, y2, z2]` | walking in here is the way back to the main island |
+| `keeper`, `scribe`, `station` | `[x, y, z, yaw]` | the three NPC stages |
+| `door_f1`, `door_f2`, `door_f3` | `[x, y, z, yaw]` | the middle of each floor door's mouth (floor level); its gate prop stands here, yaw = the way in |
+| `records_wall` | `[x, y, z, yaw]` | the middle of the wall the records are written on, yaw = facing the reader |
+| `gather` | `[x, y, z]` | the middle of the waiting place (a party is put here after a run) |
+
+The plugin keeps the hub in its own persistent void world, pastes it once (and again when the template's hash
+changes) and spawns its props on every start (displays are not saved).
+
+## 2. Services (AetherionCore `de.aetherion.core.api`)
+
+| Interface | Implemented by | Asked by | For |
+|---|---|---|---|
+| `DeepAccess` (`AetherServices.deep()`) | AetherionItems | Dungeons, BossEngine | calling and rank of a player, the Reliquary's gear rolls, Cores, Tallies and shards, the gear station, hush |
+| `DungeonAccess` (extended) | AetherionDungeons | Items, BossEngine | `inRun`, `floor`, `shade`, `runParty`, `cleared`, `arenaMarks`, `safeFloor` |
+| `BossSpawnAccess` (as is) | BossEngine | Dungeons | spawn a floor boss, dress a monster in its body |
+
+"Inside a run" for the gear rule stays the world-name test (`aedun_` prefix) so Items needs no call for it.
+
+## 3. Ids
+
+| Thing | Id |
+|---|---|
+| Armour | `deep_<calling>_<slot>_<rung>`: calling `bulwark shade vanguard sanctuary spiritbind`, slot `helmet chestplate leggings boots`, rung `1 2 3` |
+| Weapons | `deep_<kind>_<rung>`: kind `maul bow sword staff wand` (calling in the same order as above) |
+| Signature drops | `deep_sentinel_key`, `deep_frostbound_glaive`, the existing Ashen Katana |
+| Cores | `dungeon_core`, `dungeon_core_2`, `dungeon_core_3` (kept: recipes point at them) |
+| Sigils | `deep_sigil_<calling>` (hotbar slot 9 during a run, never leaves it) |
+| Tallies, Core shards | counters on the player (a `PlayerDataPart` "deep" in Items), not items |
+| Bosses | `dungeon_sentinel`, `dungeon_frostbound`, `dungeon_sovereign` |
+| Monsters | `f<floor>_<kind>`: `f1_shackled f1_rat f1_chainlasher f1_turnkey f1_wailer f1_head_turnkey`, bodies `mob_<id>` |
+| Per-player run record | a `PlayerDataPart` "deep_runs" in Dungeons: floors cleared, best time and grade per floor |
+
+## 4. Numbers
+
+Every number a player can feel lives in one place: gear and callings in `DungeonLadder` / `Callings` (Items),
+monsters, rooms, grade and loot in the Dungeons plugin's `floors.yml` and `loot.yml`, bosses in their boss file
+and `BossCurve` / `BossDamage`.
