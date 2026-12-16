@@ -205,6 +205,7 @@ def f3_crown_chapel():
     r.stand("dgn3_statue_king_b", 19, 5, y=3, yaw=210.0, scale=1.0)
     k3.free(r, (15, 5), (15, 6), (14, 6), (16, 6), (15, 7), (12, 3), (18, 3), (19, 5), (19, 4))
     r.stand("dgn3_beam_fallen", 18, 6, y=3, yaw=100.0, scale=1.2)
+    r.mark("shrine", 15, 3, 7)                                          # the oaths are sworn before the empty rest
     drop = hole
     drop()
     k3.scorch(r, floor | wall | ceil, 17, 5, 6.0, top=12, seed=6)

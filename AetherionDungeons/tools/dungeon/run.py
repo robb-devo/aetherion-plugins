@@ -41,6 +41,12 @@ FLOORS = {
     # packed ice behind the shut door's prop)
     2: {"gap": 9, "spine": [("SMALL", "MEDIUM"), ("MEDIUM", "LARGE"), ("MEDIUM", "LARGE"), ("LARGE", "HUGE")],
         "branches": 2, "branch": ("SMALL",), "seal": "packed_ice", "door": "dgn2_door", "gate": "dgn2_gate"},
+    # The Throne of Ashes: six rooms on the spine (no SMALL class on this floor), the last one huge, three
+    # branches; the corridors are 11 long; unused doors walled up in the court's brick behind the shut door
+    3: {"gap": 11, "spine": [("MEDIUM", "LARGE"), ("LARGE",), ("MEDIUM", "LARGE"), ("LARGE", "HUGE"),
+                             ("MEDIUM", "LARGE"), ("HUGE",)],
+        "branches": 3, "branch": ("MEDIUM",), "seal": "polished_blackstone_bricks", "door": "dgn3_door",
+        "gate": "dgn3_gate"},
 }
 
 

@@ -39,6 +39,11 @@ class RunBenchTest {
         playThousand("floor2");
     }
 
+    @Test
+    void everyRunOfFloorThreeCanBePlayedToItsEnd() {
+        playThousand("floor3");
+    }
+
     private void playThousand(String folder) {
         FloorPool pool = Pools.real(folder, false);
         RunPlanner planner = new RunPlanner(pool);

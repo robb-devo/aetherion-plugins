@@ -27,7 +27,7 @@ import java.util.Set;
 
 /**
  * The planner's rules (run.py {@code plan}, CONTRACTS.md): 1,000 seeds on a synthetic pool in each floor's shape
- * and 1,000 on each real pool (Floors 1 and 2).
+ * and 1,000 on each real pool (Floors 1, 2 and 3).
  */
 class RunPlannerTest {
 
@@ -65,6 +65,11 @@ class RunPlannerTest {
         thousandRealRuns("floor2", 8 + 2);
     }
 
+    @Test
+    void aThousandRunsOfTheRealFloorThree() {
+        thousandRealRuns("floor3", 10 + 3);
+    }
+
     /** {@code rooms}: lobby, the spine, Warden, arena, exit and the branches. */
     private static void thousandRealRuns(String folder, int roomsPerRun) {
         FloorPool pool = Pools.real(folder, false);
@@ -100,7 +105,7 @@ class RunPlannerTest {
     @Test
     void aSeedGivesTheSameRun() {
         for (FloorPool pool : List.of(Pools.real("floor1", false), Pools.real("floor2", false),
-                Pools.synthetic(3))) {
+                Pools.real("floor3", false))) {
             RunPlanner planner = new RunPlanner(pool);
             Set<String> distinct = new HashSet<>();
             for (long seed = 0; seed < 40; seed++) {

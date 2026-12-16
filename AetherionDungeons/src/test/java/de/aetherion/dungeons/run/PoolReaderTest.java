@@ -155,6 +155,70 @@ class PoolReaderTest {
     }
 
     @Test
+    void floorThreeReadsWhole() {
+        FloorPool pool = Pools.real("floor3", true);
+        assertEquals(3, pool.floor);
+        assertEquals("The Throne of Ashes", pool.name);
+        assertEquals(11, pool.gap);
+        assertEquals("minecraft:polished_blackstone_bricks", pool.seal);
+        assertEquals(1320, pool.parSeconds);
+        assertEquals(6, pool.spine.size());
+        assertEquals(List.of(RoomClass.HUGE), pool.spine.get(5));
+        assertEquals(3, pool.branches);
+        assertEquals(List.of(RoomClass.MEDIUM), pool.branch);
+        assertTrue(pool.rooms.size() >= 22, "the pool has its rooms: " + pool.rooms.size());
+        assertEquals(List.of(), pool.problems());
+        for (RoomClass cls : new RoomClass[] {RoomClass.LOBBY, RoomClass.MEDIUM, RoomClass.LARGE, RoomClass.HUGE,
+                RoomClass.WARDEN, RoomClass.BOSS, RoomClass.EXIT, RoomClass.CORRIDOR}) {
+            assertFalse(pool.of(cls).isEmpty(), "rooms of class " + cls);
+        }
+        for (RoomDef room : pool.rooms.values()) {
+            Template template = room.template();
+            assertEquals(room.size, template.sizeX, room.id);
+            assertEquals(room.height, template.sizeY, room.id);
+            if (room.cls.combat() || room.cls == RoomClass.WARDEN) {
+                assertFalse(room.pads.isEmpty(), room.id + " has pads");
+                assertNotNull(room.loot, room.id + " has a loot cell");
+            }
+            for (PropRow prop : room.props()) {
+                assertTrue(prop.cmd() >= 9300 && prop.cmd() <= 9389, room.id + " prop " + prop.cmd());
+                assertTrue(prop.x() >= 0 && prop.x() <= room.size && prop.z() >= 0 && prop.z() <= room.size, room.id);
+            }
+        }
+        RoomDef arena = pool.of(RoomClass.BOSS).get(0);
+        assertEquals(97, arena.size);
+        for (String name : new String[] {"boss", "boss_from", "throne", "gate", "gate_box", "platform", "causeway",
+                "ring1", "ring2", "lance", "decree"}) {
+            assertTrue(arena.has(name), "the arena has the mark " + name);
+        }
+        assertEquals(6, arena.marks("ring1").size());
+        assertEquals(6, arena.marks("ring2").size());
+        assertEquals(2, arena.marks("causeway").size());
+        assertEquals(8, arena.marks("lance").size());
+        assertEquals(4, arena.marks("decree").size());
+        for (String ring : new String[] {"ring1", "ring2", "causeway", "platform"}) {
+            for (Mark box : arena.marks(ring)) {
+                assertTrue(box.box(), ring + " is a box");
+            }
+        }
+        for (Mark lance : arena.marks("lance")) {
+            assertTrue(lance.hasYaw(), "a lance names its way");
+        }
+        assertTrue(arena.doors.contains(Side.MINZ) && arena.doors.contains(Side.MAXZ));
+        RoomDef exit = pool.of(RoomClass.EXIT).get(0);
+        assertTrue(exit.mark("exit").box());
+        assertTrue(exit.marks("reliquary").size() >= 5);
+        assertNotNull(pool.of(RoomClass.LOBBY).get(0).mark("spawn"));
+        assertNotNull(pool.of(RoomClass.WARDEN).get(0).mark("warden"));
+        int shrines = 0;
+        for (RoomDef room : pool.rooms.values()) {
+            shrines += room.marks("shrine").size();
+        }
+        assertTrue(shrines >= 1);
+        assertTrue(pool.props() > 1000);
+    }
+
+    @Test
     void theHubReadsWithItsMarksAndGates() {
         FloorPool hub = Pools.real("hub", true);
         assertEquals(0, hub.floor);
@@ -176,6 +240,7 @@ class PoolReaderTest {
     void aFloorWithoutAPoolSaysSo() {
         assertTrue(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor1")));
         assertTrue(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor2")));
+        assertTrue(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor3")));
         assertFalse(PoolReader.exists(PoolReader.classpath(getClass().getClassLoader(), "structures/floor9")));
     }
 }

@@ -591,13 +591,7 @@ def f3_cor_seam():
 
 
 # ---------------------------------------------------------------------------------------------------- the floor's plan
-# What run.FLOORS[3] should be (run.py is shared: its owner puts it in). A run of nine rooms: six on the spine,
-# three branches; the lobby, the Herald's Court, the arena and the exit come on top as on Floor 1.
-FLOOR = {"gap": 11,
-         "spine": [("MEDIUM", "LARGE"), ("LARGE",), ("MEDIUM", "LARGE"), ("LARGE", "HUGE"), ("MEDIUM", "LARGE"),
-                   ("HUGE",)],
-         "branches": 3, "branch": ("MEDIUM",),
-         "seal": F3["seal"], "door": F3["door"], "gate": F3["gate"]}
+# The run's shape (spine, branches, the seal of unused doors) is run.FLOORS[3].
 
 # The pool: 18 rooms (corridors apart). (id, class, size, title, part module, what it is, what the fire did).
 # The briefing's count (1 lobby, 6 medium, 5 large, 2 huge, Warden, boss, exit) makes 17: a seventh MEDIUM fills
