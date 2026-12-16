@@ -57,7 +57,12 @@ public final class RunListener implements Listener {
         return by.getDamager();
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    /**
+     * HIGHEST, after AetherionItems had its say about the numbers (it loads first): a hit on a monster goes to the
+     * monster's own pool, a monster's blow becomes the hit the floor's table gives, and a blow that would kill a
+     * player makes a shade instead.
+     */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onHit(EntityDamageEvent event) {
         Run run = manager.of(event.getEntity().getWorld());
         if (run == null) {
@@ -69,20 +74,7 @@ public final class RunListener implements Listener {
             return;
         }
         if (event.getEntity() instanceof Player player) {
-            if (run.shade(player) || attacker instanceof Player) {
-                event.setCancelled(true);
-                return;
-            }
-            Monster monster = run.monsters.of(attacker);
-            if (monster != null && !MobHits.applying(player)) {
-                // the vanilla blow is only the cue: the run deals the hit the floor's table gives
-                event.setCancelled(true);
-                run.plainBlow(monster, player);
-                return;
-            }
-            if (attacker != null) {
-                event.setDamage(Math.max(0.0, event.getDamage() * (1.0 + run.shrine.effect(player, "damage-taken"))));
-            }
+            hitPlayer(event, run, player, attacker);
             return;
         }
         Monster monster = run.monsters.of(event.getEntity());
@@ -101,15 +93,23 @@ public final class RunListener implements Listener {
         event.setDamage(run.monsterHurt(monster, attacker, damage));
     }
 
-    /** After everyone else had their say about the damage: a blow that would kill makes a shade instead. */
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onLethal(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
+    private void hitPlayer(EntityDamageEvent event, Run run, Player player, Entity attacker) {
+        if (!run.has(player.getUniqueId())) {
             return;
         }
-        Run run = manager.of(player);
-        if (run == null || player.getWorld() != run.built.world) {
+        if (run.shade(player) || attacker instanceof Player) {
+            event.setCancelled(true);
             return;
+        }
+        Monster monster = run.monsters.of(attacker);
+        if (monster != null && !MobHits.applying(player)) {
+            // the vanilla blow is only the cue: the run deals the hit the floor's table gives
+            event.setCancelled(true);
+            run.plainBlow(monster, player);
+            return;
+        }
+        if (attacker != null) {
+            event.setDamage(Math.max(0.0, event.getDamage() * (1.0 + run.shrine.effect(player, "damage-taken"))));
         }
         if (player.getHealth() - event.getFinalDamage() <= 0.0) {
             event.setCancelled(true);
