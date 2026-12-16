@@ -242,6 +242,48 @@ def prepare(w):
     w._leaf_ids = leaf_ids
 
 
+# ------------------------------------------------------------------------------------------------- garden trees
+# The packs have no small fruit trees, and a town garden cannot take a forest oak. These are made here: a short
+# trunk, one bough, a crown that is a little lopsided. kind: apple (oak with blossom), pear (birch), cherry, plum.
+GARDEN = {
+    "apple": ("oak_log", "oak_leaves", "flowering_azalea_leaves", 0.16),
+    "pear": ("birch_log", "birch_leaves", "azalea_leaves", 0.10),
+    "cherry": ("cherry_log", "cherry_leaves", "cherry_leaves", 0.0),
+    "plum": ("dark_oak_log", "dark_oak_leaves", "azalea_leaves", 0.08),
+    "bay": ("spruce_log", "azalea_leaves", "flowering_azalea_leaves", 0.10),
+}
+
+
+def small_tree(w, x, y, z, rng, kind="apple", size=1.0):
+    """A garden tree with its trunk's foot at (x, y, z). Returns its crown's radius."""
+    log, leaf, bloom, share = GARDEN[kind]
+    h = rng.int(2, 3) + (1 if size > 1.15 else 0)
+    rx = (2.1 + 0.7 * rng.next()) * size
+    rz = (2.1 + 0.7 * rng.next()) * size
+    ry = (1.7 + 0.5 * rng.next()) * size
+    ox, oz = rng.pick([(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]) if size >= 1.0 else (0, 0)
+    cy = y + h + int(ry) - 1
+    seed = rng.int(0, 9999)
+    R = int(max(rx, rz)) + 1
+    for dy in range(-int(ry) - 1, int(ry) + 2):
+        for dx in range(-R, R + 1):
+            for dz in range(-R, R + 1):
+                q = (dx / rx) ** 2 + (dz / rz) ** 2 + (dy / (ry if dy >= 0 else ry * 0.8)) ** 2
+                q += 0.42 * (noise.hash01(x + dx, cy + dy, z + dz, seed) - 0.5)
+                if q > 1.0:
+                    continue
+                px, py, pz = x + ox + dx, cy + dy, z + oz + dz
+                if not w.inside(px, py, pz) or not w.is_air(px, py, pz):
+                    continue
+                name = bloom if noise.hash01(px, py, pz, seed + 5) < share else leaf
+                w.set(px, py, pz, name + "[persistent=true]")
+    for yy in range(y, cy + 1):
+        w.set(x, yy, z, log + "[axis=y]")
+    if ox or oz:                                                        # the bough that carries the lopsided side
+        w.set(x + ox, cy, z + oz, log + ("[axis=x]" if ox else "[axis=z]"))
+    return max(rx, rz) + 1
+
+
 # ------------------------------------------------------------------------------------------------- zones
 def zones(g):
     """Where what grows: fields in [0, 1] per kind of wood, and the mask where nothing may be planted."""

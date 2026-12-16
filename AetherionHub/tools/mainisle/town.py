@@ -275,6 +275,13 @@ class Town:
             if (m & touch).any():
                 keep |= m
         self.use[free & keep] = FORE
+        # slivers (strips under three wide) that touch a street are paved too: no garden fits there
+        free = self.use == FREE
+        wide = ndimage.binary_opening(free, structure=np.ones((3, 3), bool))
+        lab, n = ndimage.label(free & ~wide)
+        touch = ndimage.binary_dilation(np.isin(self.use, (STREET, SQUARE, FORE)), structure=np.ones((3, 3), bool))
+        ids = np.unique(lab[touch & (lab > 0)])
+        self.use[np.isin(lab, ids) & (lab > 0)] = FORE
         self.use[self.use == FREE] = YARD
 
     # ------------------------------------------------------------------ paving
@@ -355,14 +362,15 @@ def house(w, town, lot, palette, rng, tall=0.35, ground=5):
     floors = 3 if rng.chance(tall) else 2
     if W <= 5:
         floors = 2 if rng.chance(0.6) else 3
-    jet = {"south": 1}
+    jet = {"south": 1} if lot.rank >= 2 else {}                         # a lane is too narrow for a jetty
+    deep = lot.rank >= 3                                                # only a wide street takes two steps out
     b = kit.Building(c, style, seed=seed, ground=ground)
     gable_front = W <= 7 or (W == 9 and rng.chance(0.45))
     narrow = min(W, D)
     if gable_front:
         prof = rng.weighted([("flare", 3), ("tall", 2), ("plain", 2 if W >= 9 else 0.5)])
         b.wing(0, 0, W - 1, D - 1, floors=floors, axis="z", jetty=jet, party=party, prof=prof,
-               cap=2 if rng.chance(0.4) else 1, plain=() if side_open else ())
+               cap=2 if (deep and rng.chance(0.4)) else 1, plain=() if side_open else ())
         b.door()
         if rng.chance(0.6):
             b.chimney(rng.int(2, W - 3), rng.int(2, max(2, D // 2)))

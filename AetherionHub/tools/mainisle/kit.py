@@ -192,6 +192,8 @@ PROFILES = {
     "steep": (2, [4]),              # two up per one in
     "low": (1, [1]),                # slabs: one up per two in
     "soft": (1, [1, 1, 2]),         # two slab courses, then plain: wide sheds and barns
+    "spire": (2, [4, 6, 8]),        # a tower's spire
+    "needle": (2, [6, 8, 10]),
 }
 
 
@@ -268,13 +270,13 @@ class Part:
         v = self.cells().get((x, z))
         if not v:
             return None
-        return v[0] // 2 + (1 if v[1] == 4 and not v[4] else 0)
+        return v[0] // 2 + (v[1] // 2 - 1 if v[1] >= 4 and not v[4] else 0)
 
 
 # ----------------------------------------------------------------------------------------------- wings
 class Wing:
     def __init__(self, b, x1, z1, x2, z2, floors, stone, axis, jetty, party, roof, prof, over, proud, style, hh,
-                 low, plain, cap):
+                 low, plain, cap, crow=False):
         self.b = b
         self.r0 = (x1, z1, x2, z2)
         self.floors, self.stone, self.axis = floors, stone, axis
@@ -285,6 +287,7 @@ class Wing:
         self.hh, self.low = hh, low
         self.plain = set(plain)
         self.cap = cap
+        self.crow = crow                # stepped stone gables that rise above the roof
         self.hidden = set()
         self.part = None
 
@@ -341,9 +344,9 @@ class Building:
         return self.ground if f == 0 else self.storey
 
     def wing(self, x1, z1, x2, z2, floors=2, stone=1, axis="x", jetty=None, party=(), roof="gable", prof="plain",
-             over=1, proud=True, style=None, hh=2, low=None, plain=(), cap=1):
+             over=1, proud=True, style=None, hh=2, low=None, plain=(), cap=1, crow=False):
         w = Wing(self, x1, z1, x2, z2, floors, stone, axis, jetty, party, roof, prof, over, proud, style or self.s,
-                 hh, low, plain, cap)
+                 hh, low, plain, cap, crow)
         self.wings.append(w)
         return w
 
@@ -351,9 +354,9 @@ class Building:
         self.doors.append(dict(wing=wing, face=face or self.front, at=at, wide=wide, arch=arch, lamp=lamp_side))
         return self
 
-    def dormer(self, wing=0, face=None, at=None, width=3, height=3):
+    def dormer(self, wing=0, face=None, at=None, width=3, height=3, prof="plain"):
         self.feats.append(dict(kind="dormer", wing=wing, face=face or self.front, at=at, width=width,
-                               height=height))
+                               height=height, prof=prof))
         return self
 
     def oriel(self, wing=0, face=None, storey=1, at=None):
@@ -480,7 +483,7 @@ class Building:
                         if not all(self._exposed(f, face, cells, wall, proud, i) for i in idx):
                             continue
                         y0 = fy + 2
-                        tall = 2 if fh >= 4 else 1
+                        tall = 1 if fh < 4 else (2 if fh <= 5 else 3)
                         if f == 0 and not front and rng.chance(0.3):
                             tall = 1
                             y0 = fy + 2
@@ -670,7 +673,7 @@ class Building:
             over = {}
             gab = w.gables()
             for face in FACES:
-                over[face] = 0 if (face in w.party or face in w.hidden) else w.over
+                over[face] = 0 if (face in w.party or face in w.hidden or (w.crow and face in gab)) else w.over
             w.part = Part(w.rect(top), w.axis, w.P(), w.prof, over, w.roof, w.hh, w.low, w, w.s.roof)
             self.parts.append(w.part)
         for ft in self.feats:
@@ -699,9 +702,11 @@ class Building:
                     if thick and k > -p.over[OPP[d]]:
                         under.append((x, y - 1, z, stair(m.trim, OPP[d], top=True)))
                 else:
-                    c.set(x, y, z, full(mat))
-                    c.set(x, y + 1, z, stair(mat, d))
-                    hi = y + 1
+                    nfull = rise // 2 - 1
+                    for j in range(nfull):
+                        c.set(x, y + j, z, full(mat))
+                    c.set(x, y + nfull, z, stair(mat, d))
+                    hi = y + nfull
                     if thick:
                         under.append((x, y - 1, z, stair(m.trim, OPP[d], top=True)))
                 if hi > self.roof_top.get((x, z), -99):
@@ -756,6 +761,8 @@ class Building:
                             and o.P() >= P for o in self.wings)
                 if other:
                     continue
+                if self._solid(x, P + 1, z, but=w) or self._solid(wx, P + 1, wz, but=w):
+                    continue
                 for y in range(P + 1, yr):
                     if win and i == ci and y in (P + 1, P + 2):
                         c.set(wx, y, wz, s.glass)
@@ -765,6 +772,15 @@ class Building:
                         c.set(wx, y, wz, s.quoin)
                     else:
                         mix_set(c, wx, y, wz, s.base)
+                if w.crow and not framed and not party:
+                    # the stepped gable: two cells to a step, a block above the roof, a cap stone on each step
+                    j = min(i, n - 1 - i)
+                    pair = [ys[k] for k in (2 * (j // 2), min(2 * (j // 2) + 1, ci)) if 0 <= k < n]
+                    topy = max(pair) + 1 + (1 if odd and i == ci else 0)
+                    for y in range(yr, topy + 1):
+                        c.set(wx, y, wz, s.quoin if (i in (0, n - 1) or y == topy) else s.base.at(*c.at(wx, y, wz)))
+                    if j % 2 == 0 or (odd and i == ci):
+                        c.set(wx, topy + 1, wz, slab(s.quoin.replace("_bricks", "_brick")))
                 if not deep:
                     if framed and not party:
                         # a flush gable: the truss lies in the wall
@@ -804,12 +820,14 @@ class Building:
         rect = (xs[0], zs[0], xs[-1], zs[-1])
         over = dict(north=1, south=1, west=1, east=1)
         over[OPP[face]] = 0
-        ft["part"] = Part(rect, "z" if face in ("north", "south") else "x", w.P() + ft["height"], "plain", over,
+        ft["part"] = Part(rect, "z" if face in ("north", "south") else "x", w.P() + ft["height"], ft["prof"], over,
                           "gable", wing=w, m=w.s.roof)
-        ft["part"].light = True
+        ft["part"].light = ft["width"] < 7
         self.parts.append(ft["part"])
 
     def _dormer_walls(self, ft):
+        """A dormer's front stands on the facade's line: a small framed wall with its own posts, windows and gable;
+        its cheeks close the gap down to the main roof."""
         c = self.c
         w = self.wings[ft["wing"]]
         s, face, p, main = w.s, ft["face"], ft["part"], w.part
@@ -819,16 +837,36 @@ class Building:
         Pd = P + ft["height"]
         dx, dz = DIRS[face]
         ax = "x" if face in ("north", "south") else "z"
-        for i in range(at - half, at + half + 1):
+        width = 2 * half + 1
+        posts, bays = bay_posts(width)
+        glass = set()
+        for (b0, bw) in bays:
+            ww = {1: 1, 2: 2, 3: 1, 4: 2, 5: 3}.get(bw, 2)
+            for k in range(ww):
+                glass.add(b0 + (bw - ww) // 2 + k)
+        y_w = P + 1 if ft["height"] <= 3 else P + 2
+        for n_i, i in enumerate(range(at - half, at + half + 1)):
             x, z = cells[i]
             edge = abs(i - at) == half
             for y in range(P + 1, Pd):
-                c.set(x, y, z, s.log("y") if edge else (s.glass if y >= P + 2 or ft["height"] <= 3 else s.plaster.at(
-                    *c.at(x, y, z))))
+                if n_i in posts:
+                    c.set(x, y, z, s.log("y"))
+                elif n_i in glass and y_w <= y < min(y_w + 3, Pd):
+                    c.set(x, y, z, s.glass)
+                else:
+                    mix_set(c, x, y, z, s.plaster2)
             c.set(x, Pd, z, s.log("y" if edge else ax))
             yr = p.y(x, z)
+            mid = n_i == half
             for y in range(Pd + 1, yr):
-                mix_set(c, x, y, z, s.plaster2)
+                if mid and width >= 7 and y <= Pd + 2 and yr - Pd >= 4:
+                    c.set(x, y, z, s.glass)
+                elif mid and width >= 5:
+                    c.set(x, y, z, s.log("y"))
+                elif width >= 7 and y == Pd + 3 and yr - Pd >= 5:
+                    c.set(x, y, z, s.log(ax))
+                else:
+                    mix_set(c, x, y, z, s.plaster2)
             # the cheeks: from the main roof up to the dormer's plate
             if edge:
                 bx, bz = x - dx, z - dz
@@ -837,8 +875,10 @@ class Building:
                     if ym is None or ym > Pd:
                         break
                     for y in range(ym, Pd + 1):
-                        mix_set(c, bx, y, bz, s.plaster2) if y < Pd else c.set(bx, y, bz, s.log(
-                            "z" if ax == "x" else "x"))
+                        if y < Pd:
+                            mix_set(c, bx, y, bz, s.plaster2)
+                        else:
+                            c.set(bx, y, bz, s.log("z" if ax == "x" else "x"))
                     bx, bz = bx - dx, bz - dz
 
     def _oriel(self, ft):

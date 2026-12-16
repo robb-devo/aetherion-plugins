@@ -131,7 +131,7 @@ GATES = {                                       # name: (x, z, the side of the t
     "timber": (104, -159, "east"),
 }
 COURT = (14, -172, 50, -136)                    # Ledger's Court: x1, z1, x2, z2
-SPAWN = (27.5, 78.0, -159.5, 90.0)              # x, y, z, yaw: facing Miss Ledger at her desk before the hall
+SPAWN = (19.5, 78.0, -163.5, 90.0)              # x, y, z, yaw: facing Miss Ledger at her desk before the hall
 
 # ------------------------------------------------------------------------------------------------ roads
 # name -> (kind, width, [(x, z), ...]). kind: "main" (rideable, paved), "street", "path" (foot), "ruin" (the
