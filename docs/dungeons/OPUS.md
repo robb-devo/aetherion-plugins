@@ -47,9 +47,10 @@ wiped anyway, replace this one file and then set:
   out yet" on its door (`RunManager.hasPool`). Floor 2 opens to a party once every member cleared Floor 1, Floor 3
   once every member cleared Floor 2 (`HubService`).
 
-**Public repo:** the jar's `config.yml` has carried `target-server`, `return-server` and a server path in
-`shared-dir` since before this work (same lines on `main`). CLAUDE.md forbids server paths in the repo. Decide with
-Robb: blank them in the repo and keep the real values only in the live file.
+**Public repo:** the jar's `config.yml` carried a server path in `shared-dir` since before this work (same line on
+`main`). CLAUDE.md forbids server paths in the repo, so the jar's value is blank now (blank = the plugin's own
+folder): the live value comes from the old file, as above. `target-server` and `return-server` keep the backend
+names, which are the code's defaults too.
 
 ## 4. The pack
 

@@ -8,7 +8,9 @@ remote-transfer:
   enabled: false
   target-server: mmo-d
   return-server: mmo-r
-  shared-dir: "/var/opt/minecraft/crafty/shared/transfer"
+  # Folder both servers share for the character files: set it on the live servers (blank = this plugin's own
+  # folder, which is enough when everything runs on one server).
+  shared-dir: ""
   join-grace-ms: 4000
   # Transfer v6: one character across the network (Core's CharacterStore / CharacterHost).
   character-sync: true

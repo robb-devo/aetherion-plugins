@@ -51,6 +51,9 @@ Everything that can be tested without a server or a client, after Floor 3 was do
   the Frozen Garrison now (German "Die Frostgarnison"; the boss stays the Frostbound); German "Ebene" for floor in
   both plugins; the bosses' cards and notes name them in German for German clients; the bestiary knows the Deep's
   eighteen monsters.
+- **Public repo:** the jar's `config.yml` held a server path in `remote-transfer.shared-dir` since before this
+  work; it is blank now (blank = the plugin's own folder), the live value comes from the old file (`OPUS.md`
+  section 3). The backend names in `target-server` and `return-server` stay, they are the code's defaults too.
 - **Not testable here:** anything on a server or in a client (no Paper server runs in the cloud). That is the first
   walk's job (`OPUS.md` section 5).
 
