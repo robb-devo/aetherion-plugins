@@ -337,11 +337,13 @@ def forge(w, t, lot):
     kit.note(c, "stage", 5, 1, zf + 7, name="booster_tutor", facing="south")
     kit.note(c, "stable", 16, 0, D - 2, facing="south")
     # the smith's anvil: the one work block on the island, and a real one on purpose. Quests' MountChain looks for
-    # an anvil block within five of Temper and plays the shoeing at it (without one the horse is just handed over);
-    # Items opens the booster bench on a free-standing anvil. Under the porch's edge, three behind him
-    c.set(6, 1, zf + 4, "anvil[facing=east]")
-    w.marks["forge_anvil"] = list(c.at(6, 1, zf + 4))
-    kit.note(c, "bucket", 7, 1, zf + 3)                     # the quench
+    # an anvil block within five of Temper and plays the shoeing at it (the iron glows on it, his arm comes down
+    # four times; without an anvil the horse is just handed over); Items opens the booster bench on a free-standing
+    # anvil. It stands at his elbow, one back and one aside (where the old forge had it), on the shoeing apron
+    # before the porch: out of his talk plane, off the street, its long side to whoever stands before him
+    c.set(6, 1, zf + 6, "anvil[facing=east]")
+    w.marks["forge_anvil"] = list(c.at(6, 1, zf + 6))
+    kit.note(c, "bucket", 7, 1, zf + 5)                     # the quench
     kit.note(c, "grindstone", 9, 1, zf + 2)
     kit.note(c, "workbench", 9, 1, zf + 1)
     kit.note(c, "coalheap", 0, 1, zf + 1)

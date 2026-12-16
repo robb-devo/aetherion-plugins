@@ -221,11 +221,15 @@ def check_blocks(d, rep):
     anvils = [tuple(int(v) for v in c) for c in d.where(d.lut(lambda b, s: b == "anvil"))]
     if forge is not None or anvils:
         st = next((n for n in d.isle["notes"] if n["key"] == "stage" and n.get("name") == "booster_tutor"), None)
+        # at his elbow (the scene swings his arm where he stands), on his floor, and behind his talk plane
         ok = forge is not None and anvils == [tuple(forge)] and st is not None \
-            and abs(forge[0] - st["x"]) <= 5 and abs(forge[2] - st["z"]) <= 5 and abs(forge[1] - st["y"]) <= 2 \
+            and max(abs(forge[0] - st["x"]), abs(forge[2] - st["z"])) == 1 and forge[1] == st["y"] \
             and d.free(forge[0], forge[1] + 1, forge[2]) and d.name(forge[0], forge[1] - 1, forge[2]) != "cauldron"
-        rep.add("blocks", ok, "the smith's anvil: %s; anvil blocks at %s; free-standing, within 5 of Temper's stage"
-                % (forge, anvils))
+        if ok:
+            fx, fz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[st["facing"]]
+            ok = (forge[0] - st["x"]) * fx + (forge[2] - st["z"]) * fz < 0
+        rep.add("blocks", ok, "the smith's anvil: %s; anvil blocks at %s; free-standing, at Temper's elbow and "
+                "behind his talk plane" % (forge, anvils))
     for label, pred in (("lights", lambda b: b in LIGHTS),
                         ("containers and work blocks", lambda b: b in WORK and not (b == "anvil" and forge)),
                         ("blocks that do not belong", is_odd)):
