@@ -23,11 +23,49 @@ python3 views.py nbt <file.nbt> <out.png>                # any template, old one
   `shrine` mark only as a branch and once at most; a room that names `enter` is entered by that door only. It
   prints the run and what it costs (props, placed blocks).
 - **export.py** refuses to write when a room fails its check. The two folders it writes are generated: never edit
-  them by hand.
+  them by hand. It gives every prop its view range (`core.view_range`) and thins a floor's repeated props where
+  the floor module names them (`THIN`, so far Floor 1 only; `core.Room.thin`).
 
 Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.py`, codes from 9000). Each run
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
+
+## 2026-12-17 afternoon: Robb's second run, the way down and the frame rate (Opus)
+
+Robb's second run (after the first polish went live): "die Performance ist allein schon am ersten Floor extrem
+gering ... wenn jetzt irgendwie der gleiche Prop 10-mal drin ist ..., dass wir den halt ein paar Mal rausnehmen"; and
+on the way to Floor 1 the arrows went away when he spoke to the Scribe and the smith on the way: "wenn man einen Run
+starten möchte, dann kann das Tor auch gerne aufbleiben ... dass das jeweilige Tor nur für den Spieler aufgeht, wenn
+er auch wirklich den jeweiligen Dungeon Floor angenommen hat". Built on branch `claude/deep-way-and-props`:
+
+- **Why the arrows went.** The run behind an opened door had nobody in it yet, and an empty run goes down after ten
+  seconds (`Run.tick`, 200 ticks); the door's wait (12 s) ended with it, the gate dropped and the arrows ran out,
+  without a word. Now the Undercroft holds the run while its door stands open (`Run.hold`).
+- **The door stays open** until the party walks through, leaves the Undercroft, or nobody of them walked through for
+  `hub.door-hold-seconds` (300); then it falls shut with one line and a run nobody entered is freed at once
+  (`RunManager.release`). Nobody is pulled down any more without walking up to the door (before, after 12 s the
+  whole party was taken down from wherever it stood). Asking the Keeper again shows the way again; choosing another
+  floor first closes the open door.
+- **It opens for that party alone** (`hub/HubDoor`): the gate everybody sees stays shut and barriers across its
+  mouth make it solid; the party sees a gate of its own that rises for them (per-player displays, as the Chest
+  Sight twin). A member goes down 3 blocks before the barriers (the door's reach). The door plate says "Open for
+  you · Walk through".
+- **The arrows stay**: they lead to the front of the open door for as long as it may stand open and come back when
+  a member turns away from it; when the door falls shut they end (Core `TalkAccess.unguide`, Quests
+  `HintTrail.unpin`).
+- **The frame rate.** Measured (`PropLoadTest`: 200 planned runs per floor, from the middle of every room and
+  corridor, the props within their own view range): every prop had the plugin's default view 1.5 (96 blocks) and the
+  game draws entities through stone, so a Floor 1 run drew about 400 props at once wherever one stood (653 at the
+  worst spot). Now every prop gets its own range at export (its room's farthest corner plus 6 blocks; furniture
+  three quarters of that, small things half; 32 to 96 blocks), and Floor 1 thins its repeated props: where a room
+  holds a lamp, candle or piece of clutter more than six times, no two copies stand nearer than 6 to 8 blocks
+  (lamps keep their light where they stood). Floor 1: 1,232 -> 1,040 props in the pool, 582 -> 497 per run, drawn
+  at once 396 -> 109 on average and 653 -> 201 at the worst spot. Floors 2 and 3 got the ranges only (413 -> 158 and
+  414 -> 159 on average). Code-set props (gates, shut doors, caskets) 1.5 -> 1.0.
+- **Not merged into bigger models:** only 89 of the 1,040 props stand within a block of another, in many different
+  pairs, and every prop is already one thing with what lies on it; a merge would win little for a pack change.
+
+Not seen in a client yet.
 
 ## 2026-12-17 midday: Robb's first run, the first polish (Opus)
 

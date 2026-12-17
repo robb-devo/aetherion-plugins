@@ -19,6 +19,14 @@ NAME = "The Warden's Prison"
 PAR_SECONDS = 720
 ROOMS = {}
 
+# Robb's second run (2026-12-17), the floor ran slow: where a room holds one of these more than six times, no two
+# copies stand nearer than this many blocks (core.Room.thin, at export). Lamps keep their light where they stood.
+_SCATTER = ("dgn_straw", "dgn_bones", "dgn_skeleton", "dgn_bucket", "dgn_shackles", "dgn_stool", "dgn_chains_hang",
+            "dgn_crates", "dgn_sacks", "dgn_casks", "dgn_barricade", "dgn_effects_heap", "dgn_key_heap",
+            "dgn_chain_pile")
+THIN = dict({"dgn_lamp_wall": 8.0, "dgn_lamp_hang": 8.0, "dgn_candle_wall": 7.0, "dgn_candles": 6.0},
+            **{name: 6.0 for name in _SCATTER})
+
 
 def room(fn):
     ROOMS[fn.__name__] = fn

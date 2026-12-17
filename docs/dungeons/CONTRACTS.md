@@ -51,10 +51,13 @@ filled with `seal`, the `door` prop stands in plane 1 (no barriers needed).
 states turn as `StructureRotation.CLOCKWISE_90` does.
 
 **Props file.** `{"props": [{"item": "minecraft:turtle_scute", "cmd": 9000, "x": 15.5, "y": 8.2, "z": 6.5,
-"yaw": 0.0, "scale": 1.6, "lift": 0.8}]}`: x, z continuous in the template, y on the floor scale above. The plugin
-spawns one `ItemDisplay` per row exactly as Core's `WorldDecor` does (`ItemDisplayTransform.NONE`, at the point,
-translation (0, lift, 0), left rotation = turn about y by -yaw, scale, right rotation = half turn about y;
-view range and no shadow as there), after turning the row with its room. Light and collision are blocks in the
+"yaw": 0.0, "scale": 1.6, "lift": 0.8, "view": 0.8}]}`: x, z continuous in the template, y on the floor scale
+above. The plugin spawns one `ItemDisplay` per row exactly as Core's `WorldDecor` does (`ItemDisplayTransform.NONE`,
+at the point, translation (0, lift, 0), left rotation = turn about y by -yaw, scale, right rotation = half turn about
+y; no shadow), after turning the row with its room. `view` is the display's view range (times 64 blocks):
+export.py gives every row its own since 2026-12-17 (the farthest corner of its room plus 6 blocks for a big prop or
+a lamp, three quarters of that for furniture, half for small things, never under 32 blocks or over 96); a row
+without one gets the plugin's 1.0 (it was 1.5 for every prop, and the game draws entities through walls). Light and collision are blocks in the
 template (a `minecraft:light` block in each lamp, barriers where a prop must stop a player).
 
 **Marks in the file.** `marks` maps each name to a LIST of entries (one mark is a list of one); an entry is a
