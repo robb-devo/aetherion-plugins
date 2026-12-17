@@ -39,11 +39,17 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
                     return true;
                 }
                 Player target = findPlayer(args[1]);
-                if (target == null) {
+                if (target != null) {
+                    parties.invite(player, target);
+                    return true;
+                }
+                // somebody on another server of the network
+                de.aetherion.core.social.Presence.Seen seen = de.aetherion.core.social.Presence.byName(args[1]);
+                if (seen == null) {
                     player.sendMessage("§cNobody online matches that.");
                     return true;
                 }
-                parties.invite(player, target);
+                parties.invite(player, seen.id(), seen.name());
             }
             case "accept" -> parties.accept(player);
             case "deny", "decline" -> parties.deny(player);
@@ -53,12 +59,22 @@ public final class PartyCommand implements CommandExecutor, TabCompleter {
                     player.sendMessage("§e/party kick <player>");
                     return true;
                 }
-                Player target = findPlayer(args[1]);
+                de.aetherion.core.social.PartyBook.Party party = parties.partyOf(player);
+                java.util.UUID target = null;
+                String targetName = args[1];
+                if (party != null) {
+                    for (java.util.UUID member : party.members) {
+                        if (party.nameOf(member).equalsIgnoreCase(args[1])) {
+                            target = member;
+                            targetName = party.nameOf(member);
+                        }
+                    }
+                }
                 if (target == null) {
-                    player.sendMessage("§cNobody online matches that.");
+                    player.sendMessage("§cThey are not in your party.");
                     return true;
                 }
-                parties.kick(player, target);
+                parties.kick(player, target, targetName);
             }
             case "disband" -> parties.disband(player);
             case "help" -> usage(player);

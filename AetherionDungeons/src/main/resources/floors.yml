@@ -8,6 +8,8 @@
 #               of the gear the floor is built for). A hit takes step-toughness / blows, softened by the player's own
 #               Defense with the bosses' rule 100 / (100 + Defense): better gear takes less, worse gear more.
 # move / moves  what the kind does beside its plain blow; a list is played in rotation (the room Wardens).
+# monster-health-x / monster-hit-x (per floor): one factor on every monster's health and on the floor's hits
+#               (2026-12-17, Robb and Nicki's run: Floor 1 too soft, Floor 2 felt "1:1" like Floor 1).
 
 party-health-per-extra: 0.35
 # no hit takes less than this share of the player's max health
@@ -44,6 +46,8 @@ floors:
     boss-name: "The Sentinel"
     warden-name: "The Head Turnkey"
     step-toughness: 90
+    monster-health-x: 1.35
+    monster-hit-x: 1.3
     gear: {en: "Recommended: Combat I gear or better", de: "Empfohlen: Kampf-I-Ausrüstung oder besser"}
     # the cages the run hangs at the arena's cage marks (dgn_cage: hangs 3 blocks under its hook at scale 1)
     arena:
@@ -77,6 +81,8 @@ floors:
     boss-name: "The Frostbound"
     warden-name: "The Frost Marshal"
     step-toughness: 150
+    monster-health-x: 1.9
+    monster-hit-x: 1.7
     gear: {en: "Recommended: Warden's gear (rung 1)", de: "Empfohlen: Wärter-Ausrüstung (Stufe 1)"}
     # the Anchor Chamber: its inner gate (the prop row with the role arena_gate, else this model nearest the mark),
     # the tomb of ice that breaks (pieces that fly) and the floes (a broken seam is this many cells of water wide)
@@ -105,6 +111,8 @@ floors:
     boss-name: "The Ashen Sovereign"
     warden-name: "The Cinder Herald"
     step-toughness: 255
+    monster-health-x: 2.2
+    monster-hit-x: 1.9
     gear: {en: "Recommended: Frozen Garrison gear (rung 2), Cores", de: "Empfohlen: Ausrüstung der Frostgarnison (Stufe 2), Kerne"}
     # the Throne of Ashes: the vault's gate behind the throne (the prop row with the role arena_gate, else this model
     # nearest the mark); the throne that falls to ash (the heap's model and foot); the rings that break away (a

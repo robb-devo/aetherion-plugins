@@ -10,10 +10,13 @@ import java.util.List;
 
 /**
  * Where a run stands, room by room, without a world: which rooms are sealed, open, awake and cleared, and
- * from that which gates are up. The rules of DESIGN.md section 4: the lobby holds the party until it is ready; a
- * room wakes when the first living player enters and its gates fall; cleared, its gates lift and what lies behind
- * its doors opens; the Warden's hall is the only way to the arena, so the arena stays shut until the Warden fell;
- * the arena's far door opens when the boss is dead.
+ * from that which gates are up. The lobby holds the party until it is ready; a room wakes when the first living
+ * player enters; cleared, the doors on to the rooms behind it open; the Warden's hall is the only way to the arena,
+ * so the arena stays shut until the Warden fell; the arena's far door opens when the boss is dead.
+ *
+ * <p>The door a room was entered by stays open while it fights (Robb and Nicki's run, 2026-12-17: "Türe davor kann
+ * aber weiterhin offen bleiben. Warum wird die denn zu? Warum werden dann einfach alle dahin teleportiert?"). Until
+ * then a waking room shut every gate round it and pulled the rest of the party in behind.
  */
 public final class RunProgress {
 
@@ -87,10 +90,9 @@ public final class RunProgress {
         return opened;
     }
 
-    /** True when both gates of a link are up: its near room is cleared and its far room is not fighting. */
+    /** True when both gates of a link are up: its near room is cleared and its far room is open, awake or done. */
     public boolean open(Link link) {
-        return stages[link.from()] == Stage.CLEARED && stages[link.to()] != Stage.ACTIVE
-                && stages[link.to()] != Stage.SEALED;
+        return stages[link.from()] == Stage.CLEARED && stages[link.to()] != Stage.SEALED;
     }
 
     /** The room that is awake now, or -1. */

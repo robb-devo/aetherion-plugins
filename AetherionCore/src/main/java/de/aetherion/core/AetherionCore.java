@@ -124,6 +124,14 @@ public final class AetherionCore extends JavaPlugin {
         // one language for the whole network, asked once on the hub (2026-11-29)
         de.aetherion.core.network.NetworkLang.init(this);
         de.aetherion.core.social.FriendBook.init(this);
+        // who is where in the network, and a note when a friend arrives or leaves (2026-12-17)
+        de.aetherion.core.social.Presence.init(this, link::serverName);
+        de.aetherion.core.social.FriendNotices.install();
+        // one party for the whole network, and lines that reach a member on another server (2026-12-17)
+        de.aetherion.core.social.PartyBook.init(this);
+        de.aetherion.core.social.Mailbox.init(this);
+        // no "joined / left the game" lines: a change of server is no coming and going (2026-12-17)
+        getServer().getPluginManager().registerEvents(new de.aetherion.core.social.QuietComings(), this);
         de.aetherion.core.network.LanguagePicker.start(this, here);
         characterHost = CharacterHost.createIfApplicable(this, here, snapshots.directory());
         router = new NetworkRouter(this, link, new RouteBook(this, snapshots.directory()), characterHost);

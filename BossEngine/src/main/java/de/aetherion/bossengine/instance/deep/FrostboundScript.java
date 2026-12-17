@@ -78,6 +78,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * water it crosses into bridges, and his Stomp breaks them again. Whoever falls in is set back on the nearest floe,
  * with a blow that costs a share of the health bar ({@link BossHits#fixed}).
  *
+ * <p><b>The lake breaks (2026-12-17, Robb after his and Nicki's run: Floor 2 felt like Floor 1, "nicht wirklich
+ * die Arena kaputt gemacht", "null schwer").</b> Every Stomp and every landing leaves a crater in the ice and his
+ * cracks tear the lake open along their lines. Whoever keeps their distance gets his leap from the first stage on,
+ * not only on the floes. He comes faster all through.
+ *
  * <p><b>The end.</b> He goes down on one knee, and he freezes, and the lake freezes over again with him.
  *
  * <p>The arena's blocks belong to the run: the tomb, the seams and their mending are acts asked of it
@@ -95,9 +100,9 @@ public final class FrostboundScript implements BossScript {
     private static final String NAME_DE = "&b&lDer Frostgebundene";
 
     /* ---- numbers of the fight, per stage {the watch, the thaw, the floes}; strengths are BossHits powers ---- */
-    private static final int[] BREATH = {40, 30, 24};
+    private static final int[] BREATH = {26, 20, 15};
 
-    private static final int[] SWEEP_COOLDOWN = {130, 100, 90};
+    private static final int[] SWEEP_COOLDOWN = {95, 75, 65};
     private static final int[] SWEEP_WINDUP = {24, 19, 17};
     private static final int SWEEP_SWING = 8;
     private static final int SWEEP_REST = 18;
@@ -106,18 +111,18 @@ public final class FrostboundScript implements BossScript {
     private static final double SWEEP_HALF = 110.0;
     private static final double SWEEP_POWER = 36;
 
-    private static final int[] RAIN_COOLDOWN = {280, 220, 180};
+    private static final int[] RAIN_COOLDOWN = {200, 160, 130};
     private static final int RAIN_TELL = 34;
     private static final int RAIN_FALL = 7;
     private static final int RAIN_END = RAIN_TELL + 16;
-    private static final int[] RAIN_PER_FIGHTER = {2, 3, 3};
+    private static final int[] RAIN_PER_FIGHTER = {3, 3, 4};
     private static final int[] RAIN_LOOSE = {2, 3, 5};
     private static final int RAIN_MOST = 16;
     private static final double RAIN_RADIUS = 1.7;
     private static final double RAIN_HEIGHT = 13.0;
     private static final double RAIN_POWER = 38;
 
-    private static final int[] BREATH_COOLDOWN = {320, 260, 220};
+    private static final int[] BREATH_COOLDOWN = {240, 190, 160};
     private static final int BREATH_DRAW = 26;
     private static final int BREATH_BLOW = 30;
     private static final int BREATH_PULSE = 10;
@@ -136,7 +141,7 @@ public final class FrostboundScript implements BossScript {
     private static final int WALL_MOST = 9;
     private static final int BRIDGE_STAND = 240;
 
-    private static final int[] STOMP_COOLDOWN = {180, 140, 120};
+    private static final int[] STOMP_COOLDOWN = {130, 100, 85};
     private static final int[] STOMP_WINDUP = {22, 18, 16};
     private static final double STOMP_REACH = 6.0;
     private static final double STOMP_RADIUS = 4.5;
@@ -148,7 +153,11 @@ public final class FrostboundScript implements BossScript {
     private static final double CRACK_POWER = 26;
     private static final double STOMP_BREAKS = 6.0;
 
-    private static final int LEAP_COOLDOWN = 120;
+    private static final int LEAP_COOLDOWN = 110;
+    /** Before the floes he leaps only after whoever keeps this far away. */
+    private static final double LEAP_FAR = 11.0;
+    private static final double LEAP_CRATER = 3.2;
+    private static final double STOMP_CRATER = 2.8;
     private static final int LEAP_CROUCH = 16;
     private static final int LEAP_FLIGHT = 18;
     private static final double LEAP_WHEN = 9.0;
@@ -563,7 +572,8 @@ public final class FrostboundScript implements BossScript {
         double gap = flat(nearest.getLocation(), at);
         int s = stage();
         Move next = Move.NONE;
-        if (s >= 2 && leapCd == 0 && gap > LEAP_WHEN) {
+        if (leapCd == 0 && (s >= 2 ? gap > LEAP_WHEN : gap > LEAP_FAR)) {
+            // on the floes he leaps after the party; before them after whoever keeps away (a revolver from afar)
             next = Move.LEAP;
         } else {
             List<Move> ready = new ArrayList<>();
@@ -1027,6 +1037,7 @@ public final class FrostboundScript implements BossScript {
                 }
             }
             breakNear(stompAt, STOMP_BREAKS);
+            Rubble.crater(instance.getPlugin(), arena, stompAt, STOMP_CRATER, floorY, Rubble.ICE, 14);
             cracks.clear();
             int n = CRACKS[stage()];
             ThreadLocalRandom rng = ThreadLocalRandom.current();
@@ -1057,6 +1068,8 @@ public final class FrostboundScript implements BossScript {
                     Location on = stompAt.clone().add(dir.clone().multiply(d)).add(0, 0.06, 0);
                     Fx.crack(on, ICE, 1.3, 50);
                     Fx.fountain(on, Fx.Bit.SHARD, RIME, 4, 0.34, 0.4, 18);
+                    // the crack tears the lake open along its line
+                    Rubble.crater(instance.getPlugin(), arena, on, 1.1, floorY, Rubble.ICE, 2);
                 }
                 for (Player player : arena.fighters()) {
                     Location l = player.getLocation();
@@ -1174,6 +1187,7 @@ public final class FrostboundScript implements BossScript {
                 }
             }
             breakNear(leapTo, LEAP_RADIUS + 1.0);
+            Rubble.crater(instance.getPlugin(), arena, leapTo, LEAP_CRATER, floorY, Rubble.ICE, 18);
             Openings.open(entity, 26);
         }
         if (f >= LEAP_FLIGHT + 14) {

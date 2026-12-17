@@ -26,6 +26,7 @@ import org.bukkit.event.player.PlayerAnimationEvent;
 import org.bukkit.event.player.PlayerAnimationType;
 import org.bukkit.event.player.PlayerChangedWorldEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.persistence.PersistentDataType;
 
@@ -213,6 +214,21 @@ public final class RunListener implements Listener {
         Run run = manager.of(event.getPlayer());
         if (run != null && !run.shade(event.getPlayer()) && event.getPlayer().getWorld() == run.built.world) {
             run.secrets.swing(event.getPlayer());
+        }
+    }
+
+    /** A ghost of a server that went down mid-run comes back with its own game mode. */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onJoin(PlayerJoinEvent event) {
+        de.aetherion.dungeons.run.feature.Shades.unghost(manager.plugin, event.getPlayer());
+    }
+
+    /** A ghost touches nothing: no riding along inside somebody else's head either. */
+    @EventHandler(ignoreCancelled = true)
+    public void onSpectate(com.destroystokyo.paper.event.player.PlayerStartSpectatingEntityEvent event) {
+        Run run = manager.of(event.getPlayer());
+        if (run != null && run.shade(event.getPlayer())) {
+            event.setCancelled(true);
         }
     }
 

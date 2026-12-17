@@ -177,6 +177,11 @@ public final class Run implements MoveKit.Host {
         held = on;
     }
 
+    /** Everyone of the run, wherever they are right now. */
+    public List<UUID> memberIds() {
+        return new ArrayList<>(members);
+    }
+
     public int partySize() {
         return Math.max(1, members.size());
     }
@@ -237,6 +242,7 @@ public final class Run implements MoveKit.Host {
         HudStage.place(player, table.say(player, spec.name()), Say.t(player, spec.gearEn(), spec.gearDe()));
         sounds.to(player, "floor-arrive");
         monsters.showAll(player);
+        caskets.showOwn(player);
         if (state == State.LOBBY && !manager.runs.heard(player.getUniqueId(), "warden")) {
             // a newcomer: once the place card has been read, the Warden calls them over
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -342,9 +348,9 @@ public final class Run implements MoveKit.Host {
                         "Hinter diesen Gittern ordnen sich die Räume bei jedem Abstieg neu. Betretet ihr einen, "
                                 + "erwacht er; räumt ihn, dann heben sich seine Gitter."),
                 Say.t(player, "The arrow top right and your compass point to the next room. Whoever falls becomes a "
-                                + "shade: crouch beside them to raise them.",
+                                + "ghost: sneak beside their body to bring them back.",
                         "Der Pfeil oben rechts und dein Kompass zeigen den nächsten Raum. Wer fällt, wird zum "
-                                + "Schatten: duckt euch neben ihn, um ihn aufzurichten."));
+                                + "Geist: schleicht neben seiner Leiche, um ihn zurückzuholen."));
     }
 
     private void ready(Player player) {
@@ -404,7 +410,7 @@ public final class Run implements MoveKit.Host {
             askReady(player);
             return true;
         }
-        return caskets.click(player, clicked, living()) || shrine.click(player, clicked);
+        return caskets.click(player, clicked) || shrine.click(player, clicked);
     }
 
     // ------------------------------------------------------------------ the tick
@@ -504,16 +510,7 @@ public final class Run implements MoveKit.Host {
         syncGates();
         Location middle = new Location(built.world, room.cx + 0.5, built.floorY + 1, room.cz + 0.5);
         sounds.at(middle, "room-wake");
-        if (tune.b("run.pull-stragglers")) {
-            Location inside = built.inside(room, tune.i("run.wake-inset") + 1);
-            for (Player player : living()) {
-                Location at = player.getLocation();
-                if (!room.contains(at.getX(), at.getZ(), 1)) {
-                    player.setFallDistance(0f);
-                    player.teleport(inside);
-                }
-            }
-        }
+        // nobody is pulled in and no door falls behind the party: whoever is still outside walks in through it
         if (room.role == Role.BOSS) {
             callBoss();
         } else {
@@ -533,13 +530,16 @@ public final class Run implements MoveKit.Host {
         syncGates();
         Location middle = new Location(built.world, room.cx + 0.5, built.floorY + 1, room.cz + 0.5);
         sounds.at(middle, "room-clear");
-        shades.riseAll();
+        if (tune.b("shade.ghost.rise-on-clear")) {
+            shades.riseAll();
+        }
         boolean pays = room.role == Role.BRANCH || room.role == Role.WARDEN;
         if (pays && room.room.loot != null) {
             LootTables.Kind kind = room.role == Role.WARDEN ? LootTables.Kind.WARDEN : LootTables.Kind.ROOM;
             Location at = built.onFloor(room, room.room.loot);
             float yaw = (float) Math.toDegrees(Math.atan2(-(middle.getX() - at.getX()), middle.getZ() - at.getZ()));
-            caskets.place(kind, at, yaw, null, player -> casketDraws(player, kind));
+            // one casket per member, each seen and opened by its owner alone (shades and those elsewhere included)
+            caskets.placeEach(kind, at, yaw, memberIds(), player -> casketDraws(player, kind));
         }
         if (room.role == Role.WARDEN) {
             sounds.at(middle, "key");
@@ -641,7 +641,8 @@ public final class Run implements MoveKit.Host {
         for (Player other : members()) {
             Notes.feed(other, BarChrome.Icon.SKULL, Say.t(other, player.getName() + " has fallen",
                     player.getName() + " ist gefallen"), Notes.RED,
-                    List.of(Say.t(other, "§7Sneak at the mark to raise them.", "§7Schleiche an der Marke, um aufzuhelfen.")),
+                    List.of(Say.t(other, "§7Sneak beside their body for a few seconds to revive them.",
+                            "§7Schleiche ein paar Sekunden neben der Leiche, um wiederzubeleben.")),
                     70);
         }
     }
@@ -893,8 +894,8 @@ public final class Run implements MoveKit.Host {
 
     public Goal goal(Player player) {
         if (shades.is(player)) {
-            return new Goal(BarChrome.Icon.SKULL, Say.t(player, "You have fallen · an ally can raise you",
-                    "Du bist gefallen · ein Gefährte kann dir aufhelfen"), 0.0);
+            return new Goal(BarChrome.Icon.SKULL, Say.t(player, "You are a ghost · an ally must sneak at your body",
+                    "Du bist ein Geist · ein Gefährte muss an deiner Leiche schleichen"), 0.0);
         }
         switch (state) {
             case LOBBY -> {

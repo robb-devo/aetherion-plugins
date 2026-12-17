@@ -141,6 +141,8 @@ public class AetherionItems extends JavaPlugin {
         xpBoost = new de.aetherion.items.shop.XpBoosterService(this);
         party = new de.aetherion.items.social.PartyService();
         de.aetherion.core.api.AetherServices.registerParty(party);
+        // the network-wide party: whoever is out of the network for five minutes leaves (2026-12-17)
+        getServer().getScheduler().runTaskTimer(this, () -> party.sweep(), 20L * 30, 20L * 30);
         skills = new de.aetherion.items.skill.SkillService(this, coins);
         xpBarSync = new de.aetherion.items.skill.AetherionXpBarSync(this, skills);
         skillPages = new de.aetherion.items.skill.tree.SkillPages(this, skills);
@@ -208,6 +210,12 @@ public class AetherionItems extends JavaPlugin {
         de.aetherion.items.world.PetHabitatZoneService petHabitats =
                 new de.aetherion.items.world.PetHabitatZoneService(this);
         areas = new de.aetherion.items.world.AreaService(this);
+        // where a player is, for friends and party mates on other servers (Core Presence, 2026-12-17)
+        try {
+            de.aetherion.core.social.Presence.areaNamer(p -> areas.nameAt(p.getLocation()));
+        } catch (LinkageError ignored) {
+            // an older Core: the friend notes name the server only
+        }
         getServer().getScheduler().runTaskTimer(this, this::ambienceBeds, 60L, 20L);
         de.aetherion.items.world.ColosseumArena.ensureArea(this, areas);
         if (getCommand("place") != null) {

@@ -130,7 +130,7 @@ public final class Secrets {
         }
         Vfx.chips(middle, dust, 16, 0.9);
         run.sounds.at(middle, "secret-break");
-        run.caskets.place(LootTables.Kind.SECRET, secret.cache, secret.yaw, null,
+        run.caskets.placeEach(LootTables.Kind.SECRET, secret.cache, secret.yaw, run.memberIds(),
                 player -> run.casketDraws(player, LootTables.Kind.SECRET));
         for (Player member : run.members()) {
             Notes.feed(member, BarChrome.Icon.EYE, Say.t(member, "Secret found", "Geheimnis entdeckt"), Notes.GOLD,

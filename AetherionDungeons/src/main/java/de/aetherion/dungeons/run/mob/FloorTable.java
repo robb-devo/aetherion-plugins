@@ -74,6 +74,11 @@ public final class FloorTable {
     }
 
     private FloorSpec floor(int floor, ConfigurationSection row) {
+        // 2026-12-17 (Robb and Nicki: Floor 1 too soft, Floor 2 "1:1" like Floor 1): one factor per floor on every
+        // monster's health and on the floor's hits, on top of the rows (the rows on a server stay as they are)
+        // (no default in the call: a key missing on the server falls back to the jar's file only through get(path))
+        double healthX = row.getDouble("monster-health-x") <= 0 ? 1.0 : row.getDouble("monster-health-x");
+        double hitX = row.getDouble("monster-hit-x") <= 0 ? 1.0 : row.getDouble("monster-hit-x");
         Map<String, MonsterKind> kinds = new LinkedHashMap<>();
         ConfigurationSection monsters = row.getConfigurationSection("monsters");
         if (monsters != null) {
@@ -105,7 +110,7 @@ public final class FloorTable {
                     problems.add(id + ": health and blows must be above 0");
                 }
                 kinds.put(id, new MonsterKind(id, m.getString("name", id), role,
-                        m.getString("entity", "ZOMBIE").toUpperCase(Locale.ROOT), health, blows,
+                        m.getString("entity", "ZOMBIE").toUpperCase(Locale.ROOT), health * healthX, blows,
                         m.getDouble("speed", 0.23), m.getDouble("scale", 1.0), m.getDouble("knockback-resist", 0.0),
                         m.getString("body", "mob_" + id), List.copyOf(kindMoves)));
             }
@@ -142,7 +147,7 @@ public final class FloorTable {
             }
         }
         return new FloorSpec(floor, row.getString("name", "Floor " + floor), row.getString("boss", ""),
-                row.getString("boss-name", "?"), row.getString("warden-name", "?"), row.getDouble("step-toughness"),
+                row.getString("boss-name", "?"), row.getString("warden-name", "?"), row.getDouble("step-toughness") * hitX,
                 row.getString("gear.en", ""), row.getString("gear.de", ""), kinds, waves,
                 row.getConfigurationSection("arena"));
     }
