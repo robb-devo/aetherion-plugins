@@ -5,7 +5,7 @@ day and its walks; the jar reads `quests-life.json`.
 
 | id | trade | day | posts | walks |
 |---|---|---|---|---|
-| apprentice (ambient) | shipwright's apprentice | worker | main 114.5 65 -293.5 (saw, hammer); break 74.5 65 -275.5 (eat, look); home 67.5 65 -270.5 (-); hull 116.5 65 -296.5 (saw) | 3 |
+| apprentice (ambient) | shipwright's apprentice | worker | main 114.5 65 -293.5 (saw, hammer); break 74.5 65 -275.5 (eat, look); home 68.5 65 -269.5 (-); hull 116.5 65 -296.5 (saw) | 3 |
 | auction_house | auctioneer | stays | main 22.5 78 -180.5 (ledger, look) | 0 |
 | bazaar | bazaar keeper | stays | main 64.5 78 -169.5 (arrange, count) | 0 |
 | beekeeper | beekeeper | homebody | main 254.5 73 -133.5 (smoke_bees, look); home 256.5 73 -142.5 (-) | 1 |
@@ -23,7 +23,7 @@ day and its walks; the jar reads `quests-life.json`.
 | craft_cooper (ambient) | cooper | worker | main -31.5 78 -195.5 (hammer, carry, saw); break -5.5 78 -199.5 (eat, look); evening 20.5 78 -239.5 (drink, chat); home -32.5 78 -191.5 (-) | 4 |
 | crane_hand | crane hand | worker | main 93.5 65 -297.5 (carry, sack); work 87.5 65 -300.5 (carry, look); break 61.5 65 -292.5 (eat, look); home 73.5 65 -272.5 (-); crane 90.5 65 -301.5 (look) | 7 |
 | customs_officer (ambient) | customs officer | clerk | main 75.5 65 -287.5 (ledger, count, look); break 65.5 65 -292.5 (eat, look); home 71.5 65 -282.5 (-) | 2 |
-| dock_scaler | fish scaler | worker | main -24.5 65 -297.5 (gut_fish, look); work -32.5 65 -289.5 (gut_fish); break 4.5 65 -280.5 (eat, look); home 74.5 65 -265.5 (-) | 5 |
+| dock_scaler | fish scaler | worker | main -24.5 65 -297.5 (gut_fish, look); work -32.5 65 -289.5 (gut_fish); break 4.5 65 -280.5 (eat, look); home 74.5 65 -269.5 (-) | 5 |
 | dockhand | dock hand | worker | main 10.5 65 -297.5 (carry, sack); work 8.5 65 -301.5 (sack, carry); break 6.5 65 -282.5 (eat, look); home 74.5 65 -270.5 (-); landing 93.5 65 -301.5 (carry) | 7 |
 | dust | road mender | worker | main 27.5 72 -57.5 (sweep, carry); break 15.5 78 -98.5 (eat, look); home 64.5 78 -92.5 (-) | 2 |
 | egon | harbour steward | inside | main 40.5 65 -331.5 (look, ledger, spyglass); home 65.5 65 -271.5 (-); make_fast 77.5 65 -301.5 (mend_net); cast_off 77.5 65 -301.5 (mend_net) | 3 |
@@ -47,7 +47,7 @@ day and its walks; the jar reads `quests-life.json`.
 | harbourmaster | harbourmaster | inside | main 22.5 65 -285.5 (ledger, spyglass); home 20.5 65 -282.5 (-); berth 79.5 65 -301.5 (ledger) | 2 |
 | hermit | hermit | inside | main -289.5 70 -310.5 (read, chop); home -294.5 70 -312.5 (look); light_fire -285.5 70 -310.5 (chop); tune -285.5 70 -310.5 (music) | 4 |
 | isle_clerk | isle clerk | stays | main 58.5 78 -195.5 (ledger, read) | 0 |
-| journeyman (ambient) | journeyman smith | nightshift | main 37.5 78 -96.5 (hammer, sharpen); work 38.5 78 -99.5 (sharpen, hammer); home 51.5 78 -114.5 (-) | 3 |
+| journeyman (ambient) | journeyman smith | nightshift | main 37.5 78 -96.5 (hammer, sharpen); work 34.5 78 -97.5 (sharpen, hammer); home 51.5 78 -114.5 (-) | 3 |
 | keep_apothecary (ambient) | apothecary | shop | main 43.5 78 -211.5 (arrange, serve, polish); evening 25.5 78 -227.5 (drink, chat); home 39.5 78 -207.5 (-) | 3 |
 | keep_baker (ambient) | baker | baker | main 60.5 78 -209.5 (arrange, serve, carry); break 53.5 79 -223.5 (eat, look); home 64.5 78 -206.5 (-) | 3 |
 | keep_books (ambient) | bookseller | shop | main 42.5 78 -197.5 (read, arrange, ledger); evening 26.5 78 -233.5 (drink, chat); home 47.5 78 -198.5 (-) | 3 |
@@ -60,7 +60,7 @@ day and its walks; the jar reads `quests-life.json`.
 | keep_tailor (ambient) | tailor | shop | main -18.5 78 -129.5 (arrange, count, serve); home -23.5 78 -130.5 (-) | 1 |
 | lamp_lighter | lamplighter | lamps | main 22.5 65 -275.5 (polish, look); home 65.5 65 -267.5 (-); lamp_01_on 35.5 68.5 -270.5 (light_lamp); lamp_01_off 35.5 68.5 -270.5 (light_lamp); lamp_02_on 35.5 68.5 -270.5 (light_lamp); lamp_02_off 35.5 68.5 -270.5 (light_lamp); lamp_03_on 28.5 68.5 -270.5 (light_lamp); lamp_03_off 28.5 68.5 -270.5 (light_lamp); lamp_04_on 29.5 71.5 -263.5 (light_lamp); lamp_04_off 29.5 71.5 -263.5 (light_lamp); lamp_05_on 22.5 65 -293.5 (light_lamp); lamp_05_off 22.5 65 -293.5 (light_lamp); lamp_06_on 23.5 65 -300.5 (light_lamp); lamp_06_off 23.5 65 -300.5 (light_lamp); lamp_07_on 12.5 65 -292.5 (light_lamp); lamp_07_off 12.5 65 -292.5 (light_lamp); lamp_08_on 8.5 65 -300.5 (light_lamp); lamp_08_off 8.5 65 -300.5 (light_lamp); lamp_09_on -2.5 65 -300.5 (light_lamp); lamp_09_off -2.5 65 -300.5 (light_lamp); lamp_10_on -7.5 65 -294.5 (light_lamp); lamp_10_off -7.5 65 -294.5 (light_lamp) | 42 |
 | lamplighter_town (ambient) | lamplighter | lamps | main 29.5 79 -149.5 (light_lamp, look); home 29.5 78 -114.5 (-); lamp_01_on 60.5 78 -216.5 (light_lamp); lamp_01_off 60.5 78 -216.5 (light_lamp); lamp_02_on 48.5 78 -215.5 (light_lamp); lamp_02_off 48.5 78 -215.5 (light_lamp); lamp_03_on 36.5 78 -195.5 (light_lamp); lamp_03_off 36.5 78 -195.5 (light_lamp); lamp_04_on 28.5 78 -194.5 (light_lamp); lamp_04_off 28.5 78 -194.5 (light_lamp); lamp_05_on 27.5 78 -199.5 (light_lamp); lamp_05_off 27.5 78 -199.5 (light_lamp); lamp_06_on 55.5 78 -188.5 (light_lamp); lamp_06_off 55.5 78 -188.5 (light_lamp); lamp_07_on 76.5 78 -200.5 (light_lamp); lamp_07_off 76.5 78 -200.5 (light_lamp) | 30 |
-| landlady (ambient) | landlady | publican | main 70.5 65 -268.5 (serve, count, sweep); home 66.5 65 -268.5 (-) | 1 |
+| landlady (ambient) | landlady | publican | main 70.5 65 -268.5 (serve, count, sweep); home 67.5 65 -270.5 (-) | 1 |
 | larder | innkeeper | inside | main 19.5 78 -231.5 (look) | 0 |
 | lark | pet keeper | inside | main -203.5 71 82.5 (look, feed_hens); home -202.5 71 81.5 (-) | 1 |
 | ledger | registrar | stays | main -1.5 79 -163.5 (ledger, count) | 0 |
@@ -79,25 +79,25 @@ day and its walks; the jar reads `quests-life.json`.
 | pet_scout | pet scout | homebody | main -169.5 71 93.5 (look, read); home -176.5 71 82.5 (-) | 1 |
 | quarry_broker | quarry broker | inside | main 26.5 81 105.5 (weigh, count); home 18.5 81 94.5 (look) | 1 |
 | quartermaster | quartermaster | stays | main 8.5 78 -128.5 (ledger, arrange) | 0 |
-| quay_porter (ambient) | porter | worker | main 99.5 65 -295.5 (sack, carry); break 70.5 65 -276.5 (eat, look); home 68.5 65 -269.5 (-); stack 94.5 65 -299.5 (carry) | 4 |
+| quay_porter (ambient) | porter | worker | main 99.5 65 -295.5 (sack, carry); break 70.5 65 -276.5 (eat, look); home 69.5 65 -270.5 (-); stack 94.5 65 -299.5 (carry) | 4 |
 | recruit_a (ambient) | recruit | drill | main 48.5 85 182.5 (drill, look); break 43.5 85 205.5 (eat, look); home 44.5 85 185.5 (look) | 2 |
 | recruit_b (ambient) | recruit | drill | main 48.5 85 187.5 (drill, look); break 41.5 85 207.5 (eat, look); home 44.5 85 186.5 (look) | 2 |
-| rivet | shipwright | inside | main 114.5 65 -287.5 (hammer, saw); home 70.5 65 -265.5 (-); hull 112.5 65 -296.5 (hammer) | 2 |
+| rivet | shipwright | inside | main 114.5 65 -287.5 (hammer, saw); home 71.5 65 -268.5 (-); hull 112.5 65 -296.5 (hammer) | 2 |
 | rook | chess hustler | idler | main 47.5 78 -145.5 (read, look); break 40.5 78 -155.5 (eat, look); evening 23.5 78 -235.5 (drink, chat); home 82.5 78 -106.5 (-) | 4 |
 | sailmaker (ambient) | sailmaker | worker | main -15.5 65 -268.5 (mend_sail, carry); break 13.5 65 -271.5 (eat, look); home -13.5 65 -271.5 (-) | 2 |
 | sawyer (ambient) | sawyer | worker | main 192.5 71 -193.5 (saw, carry, chop); break 210.5 71 -192.5 (eat, look); home 189.5 71 -194.5 (-) | 2 |
-| shanty_busker | busker | busker | main 50.5 65 -295.5 (music, look); home 67.5 65 -265.5 (-) | 1 |
+| shanty_busker | busker | busker | main 50.5 65 -295.5 (music, look); home 67.5 65 -268.5 (-) | 1 |
 | ship_chandler (ambient) | ship's chandler | shop | main -22.5 65 -290.5 (arrange, count, serve); evening 61.5 65 -289.5 (drink, chat); home -23.5 65 -282.5 (-) | 3 |
 | slag_poet | slag poet | stays | main 53.5 81 96.5 (read, look) | 0 |
 | stable_hand (ambient) | stable hand | worker | main 38.5 78 -82.5 (carry, sweep, look); break 37.5 78 -106.5 (eat, look); home 31.5 78 -81.5 (-) | 2 |
-| stall_brine | salt seller | keeper | main 12.5 65 -284.5 (arrange, serve, count); break 4.5 65 -282.5 (eat, look); home 74.5 65 -269.5 (-) | 2 |
+| stall_brine | salt seller | keeper | main 12.5 65 -284.5 (arrange, serve, count); break 4.5 65 -282.5 (eat, look); home 73.5 65 -271.5 (-) | 2 |
 | stall_cloth (ambient) | clothier | keeper | main 70.5 78 -236.5 (arrange, count, serve); break 57.5 78 -221.5 (eat, look); home 79.5 78 -146.5 (-) | 2 |
 | stall_crumb | baker | baker | main 0.5 65 -284.5 (arrange, serve, count); break 6.5 65 -278.5 (eat, look); home 70.5 65 -272.5 (-) | 3 |
 | stall_flowers (ambient) | flower seller | keeper | main 71.5 78 -219.5 (arrange, serve, polish); break 55.5 78 -219.5 (eat, look); home 84.5 78 -122.5 (-) | 2 |
 | stall_gear (ambient) | tinker | keeper | main 62.5 78 -231.5 (arrange, polish, count); break 55.5 80 -223.5 (eat, look); home 19.5 78 -238.5 (-) | 2 |
 | stall_honey (ambient) | honey seller | keeper | main 38.5 78 -220.5 (arrange, serve, count); break 53.5 78 -219.5 (eat, look); home -22.5 78 -201.5 (-) | 2 |
 | stall_produce (ambient) | greengrocer | keeper | main 48.5 78 -231.5 (arrange, serve, carry); break 57.5 79 -223.5 (eat, look); home -33.5 78 -226.5 (-) | 2 |
-| stall_tack | seller of odds and ends | keeper | main 6.5 65 -273.5 (arrange, count, polish); break 8.5 65 -282.5 (eat, look); home 76.5 65 -267.5 (-) | 2 |
+| stall_tack | seller of odds and ends | keeper | main 6.5 65 -273.5 (arrange, count, polish); break 8.5 65 -282.5 (eat, look); home 73.5 65 -268.5 (-) | 2 |
 | street_sweeper | street sweeper | sweeper | main 70.5 65 -297.5 (sweep); break 63.5 65 -294.5 (eat, look); home 68.5 65 -267.5 (-); sweep1 58.5 65 -297.5 (sweep); sweep2 82.5 65 -297.5 (sweep) | 8 |
 | surveyor | surveyor | inside | main 32.5 81 256.5 (look, ledger); home 29.5 81 257.5 (-) | 1 |
 | tavern_keeper (ambient) | tavern keeper | publican | main 5.5 78 -95.5 (serve, polish, count) | 0 |

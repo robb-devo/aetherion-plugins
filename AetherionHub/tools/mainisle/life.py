@@ -1288,8 +1288,9 @@ class Life:
         if quest and st.get("inside"):
             need &= {"home"}
         if "work" in need and spec.get("work_post"):
-            at, yaw, wacts, what = spec["work_post"]
-            posts["work"] = self.post(at, yaw, wacts, "work", by=what)
+            at, yaw, wacts, what = spec["work_post"][:4]
+            inb = {"building": spec["work_post"][4], "inside": True} if len(spec["work_post"]) > 4 else {}
+            posts["work"] = self.post(at, yaw, wacts, "work", by=what, **inb)
             self.pl.take(at)
         if "work" in need and spec.get("work"):
             w = spec["work"]
@@ -1582,9 +1583,11 @@ class Life:
         return rows
 
     # ---------------------------------------------------------------- version 2: homes, beds, seats
-    def beside(self, me, x, z, fy, prefer=None):
+    def beside(self, me, x, z, fy, prefer=None, b=None):
         """A cell a body stands in next to a bed or a seat at (x, z) on the floor fy, the one along `prefer` (a unit
-        vector: beyond a bed's foot, before a chair) first: (x, fy, z) or None."""
+        vector: beyond a bed's foot, before a chair) first: (x, fy, z) or None. With the building `b` the cell lies in
+        one of its rooms (the bunks along the harbour lodging's south wall had their nearest free cell out in the
+        lane: four sleepers walked outside and lay down through the wall)."""
         cand = []
         if prefer is not None:
             cand += [(x + prefer[0] * r, z + prefer[1] * r) for r in (1.5, 1.0, 2.0)]
@@ -1597,6 +1600,8 @@ class Life:
                     at = (ix + 0.5, fy + dy, iz + 0.5)
                     if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 0.9 and abs(t[1] - at[1]) < 2
                            for t in self.pl.taken):
+                        continue
+                    if b is not None and not self.in_room(b, at):
                         continue
                     return at
         return None
@@ -1709,7 +1714,7 @@ class Life:
                 continue
             fy = int(math.floor(bed[1]))
             fx, fz = -math.sin(math.radians(bed[3])), math.cos(math.radians(bed[3]))
-            at = self.beside(me, bed[0], bed[2], fy, prefer=(fx, fz))
+            at = self.beside(me, bed[0], bed[2], fy, prefer=(fx, fz), b=b)
             if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE_HOME:
                 why.append("bed: no cell beside" if at is None else "bed beyond the routine's range (%d)"
                            % math.hypot(at[0] - main[0], at[2] - main[2]))
@@ -1731,7 +1736,7 @@ class Life:
                     continue
                 fy = int(math.floor(seat[1]))
                 fx, fz = -math.sin(math.radians(seat[3])), math.cos(math.radians(seat[3]))
-                at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz))
+                at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz), b=b)
                 if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE_HOME:
                     continue
                 if self.reach(main, at, (me,)) is None:
@@ -1827,6 +1832,17 @@ class Life:
                                       "by": "bench", "acts": ["look"]}
         return None
 
+    @staticmethod
+    def in_room(b, at):
+        """The cell lies in one of the building's rooms on the storey its feet stand on (a post by a piece stays on the
+        piece's side of the wall: the journeyman's forge stands against the forge's north wall, and the nearest free
+        cell two steps from it lay out in the lane). A building with no rooms on record (an open shed) lets it be."""
+        rooms = [(st, r) for st in (b.get("storeys") or []) for r in (st.get("rooms") or [])]
+        if not rooms:
+            return True
+        x, z, y = int(math.floor(at[0])), int(math.floor(at[2])), at[1]
+        return any(st["floor"] < y <= st["ceiling"] and r[0] <= x <= r[2] and r[1] <= z <= r[3] for st, r in rooms)
+
     def door_reach(self, b, at, me):
         """A body walks from the building's door in to this cell (a piece's post inside a furnished room)."""
         key = b.get("id")
@@ -1920,7 +1936,7 @@ class Life:
                 continue
             fy = int(math.floor(seat[1]))
             fx, fz = -math.sin(math.radians(seat[3])), math.cos(math.radians(seat[3]))
-            at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz))
+            at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz), b=b)
             if at is None or not self.clear_of_stages(at, me) or self.reach(main, at, (me,)) is None:
                 continue
             self.seat_taken.add(key)
@@ -1975,7 +1991,7 @@ class Life:
                 if key in self.seat_taken or (len(seat) > 4 and seat[4] == "desk"):
                     continue
                 fx, fz = -math.sin(math.radians(seat[3])), math.cos(math.radians(seat[3]))
-                at = self.beside(pid, seat[0], seat[2], int(math.floor(seat[1])), prefer=(fx, fz))
+                at = self.beside(pid, seat[0], seat[2], int(math.floor(seat[1])), prefer=(fx, fz), b=b)
                 if at is not None:
                     self.seat_taken.add(key)
                     kind = seat[4] if len(seat) > 4 else "table"
@@ -2061,7 +2077,7 @@ class Life:
                 if v and v.get("anvil"):
                     ax, ay, az = v["anvil"]
                     got = self.pl.free_post(ax, ay, az, (pid,), ring=(1, 1), apart=0.9,
-                                            fits=lambda at: self.door_reach(b, at, (pid,))
+                                            fits=lambda at: self.in_room(b, at) and self.door_reach(b, at, (pid,))
                                             and self.clear_of_stages(at, pid))
                     if got:
                         return got[0], got[1], {"by": "anvil", "building": b.get("id")}
@@ -2069,8 +2085,8 @@ class Life:
             if e.get("building") != b.get("id") or e.get("piece") != piece:
                 continue
             got = self.pl.free_post(int(math.floor(e["x"])), int(math.floor(e["y"] + 0.01)), int(math.floor(e["z"])),
-                                    (pid,), ring=(1, 2), fits=lambda at: self.door_reach(b, at, (pid,))
-                                    and self.clear_of_stages(at, pid))
+                                    (pid,), ring=(1, 2), fits=lambda at: self.in_room(b, at)
+                                    and self.door_reach(b, at, (pid,)) and self.clear_of_stages(at, pid))
             if got:
                 return got[0], got[1], {"by": piece, "building": b.get("id")}
         got = self.door_cell(b, pid)
@@ -2086,28 +2102,42 @@ class Life:
         return (got[0], got[1], {"by": "shed", "building": b.get("id")}) if got else None
 
     def piece_post(self, me, b, keys, main):
-        """A cell before one of a building's pieces (the journeyman's forge and rack): (at, yaw, key) or None."""
+        """A cell before one of a building's pieces (the journeyman's forge and rack), in the piece's own room and
+        away from the main post: (at, yaw, key) or None."""
         for key in keys:
             for e in self.pieces:
                 if e.get("building") != b.get("id") or e.get("piece") != key:
                     continue
                 got = self.pl.free_post(int(math.floor(e["x"])), int(math.floor(e["y"] + 0.01)),
-                                        int(math.floor(e["z"])), (me,), ring=(1, 2))
-                if got and math.hypot(got[0][0] - main[0], got[0][2] - main[2]) >= 1.5 \
-                        and self.reach(main, got[0], (me,)) is not None:
+                                        int(math.floor(e["z"])), (me,), ring=(1, 2),
+                                        fits=lambda at: self.in_room(b, at)
+                                        and math.hypot(at[0] - main[0], at[2] - main[2]) >= 1.5)
+                if got and self.reach(main, got[0], (me,)) is not None:
                     return got[0], got[1], key
         return None
 
-    def people(self):
-        """people.py's cast: each one's main post, its day and its posts (the ambient cast's way, with its own
-        name, skin and lines)."""
+    def people_mains(self):
+        """people.py's cast keep their work places first (the landlady behind her counter, the journeyman at the
+        anvil): the quest NPCs' beds, breaks and evenings come after and step round them, never the other way (a
+        sleeper's spot beside its bunk took the cell behind the lodging's counter, the landlady stood before it)."""
+        self.person_main = {}
         for pid, c in people.CAST.items():
             got = self.person_post(pid, c)
+            self.person_main[pid] = got
+            if got is not None:
+                self.pl.take(got[0])
+
+    def people(self):
+        """people.py's cast: each one's main post (people_mains), its day and its posts (the ambient cast's way, with
+        its own name, skin and lines)."""
+        for pid, c in people.CAST.items():
+            got = self.person_main.get(pid) if hasattr(self, "person_main") else self.person_post(pid, c)
             if got is None:
                 self.bad.append("%s: no place to work at (%s)" % (pid, c["work"][0][0]))
                 continue
             main, yaw, extra = got
-            self.pl.take(main)
+            if not hasattr(self, "person_main"):
+                self.pl.take(main)
             spec = {"trade": c["title"].lower(), "day": c["day"], "main": list(c["works"]), "evening": evening_of(main),
                     "work": None, "people": True}
             if c.get("walk_to"):
@@ -2116,7 +2146,7 @@ class Life:
                 b = self.find_rec("forge", c["work"][0][1])
                 w = self.piece_post(pid, b, ["forge", "smith_rack", "workbench"], main) if b else None
                 if w:
-                    spec["work_post"] = (w[0], w[1], ["sharpen", "hammer"], w[2])
+                    spec["work_post"] = (w[0], w[1], ["sharpen", "hammer"], w[2], b.get("id"))
             entry = self.live(pid, spec, main, yaw, ambient=True, main_extra=extra)
             self.cast[pid] = {"name": c["name"], "title": c["title"], "skin": c["skin"], "hand": c["hand"],
                               "trade": pid, "from": "people.py", "icon": c["icon"], "colour": c["colour"],
@@ -2395,6 +2425,7 @@ class Life:
             if npc not in actors:
                 self.bad.append("scene roles for %s: no such NPC (%s)" % (
                     npc, ", ".join("%s/%s" % (r["scene"], r["role"]) for r in self.role_of[npc])))
+        self.people_mains()
         for me, spec in CAST.items():
             if me not in self.stages:
                 continue
@@ -2697,6 +2728,29 @@ def check_life(d, rep, path):
                 AMBIENT_OFF_STAGE, "; ".join(near) or "all"))
     rep.add("life_keepers", True, "nearer, but never at the same hours (a shift taken over, a bed): %s"
             % ("; ".join(apart) or "none"), must=False)
+    recs = {b.get("id"): b for b in d.isle.get("buildings", [])}
+
+    def holder(pt):                                                     # the building whose box holds a bed or seat
+        for b in recs.values():
+            bx = b.get("box") or [0, 0, 0, -1, -1, -1]
+            if bx[0] <= pt[0] < bx[3] + 1 and bx[2] <= pt[2] < bx[5] + 1 and bx[1] <= pt[1] <= bx[4]:
+                return b
+        return None
+
+    rooms, out_of = 0, []
+    for me, e in sorted(data.get("npcs", {}).items()):
+        for k, p in e.get("posts", {}).items():
+            b = recs.get(p.get("building"))
+            if b is None and (p.get("bed") or p.get("seat")):
+                b = holder(p.get("bed") or p.get("seat"))
+            if b is None or p.get("by") in ("door", "yard", "shed"):
+                continue
+            rooms += 1
+            if not Life.in_room(b, p["at"]):
+                out_of.append("%s %s at %s (by %s) outside building #%s's rooms" % (
+                    me, k, p["at"], p.get("by"), b.get("id")))
+    rep.add("life_rooms", not out_of, "%d posts in a building (by its pieces, counters, beds, seats), each in one of "
+            "its rooms, never beyond its wall: %s" % (rooms, "; ".join(out_of)[:600] or "all"))
 
 
 def keeper_clashes(data, stages, slack=500):

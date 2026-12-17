@@ -17,6 +17,8 @@ The old main island goes whole, from the world's floor to its top, and the new o
   entities/, poi/     entries on our columns are dropped (old displays, armour stands, frames, markers); those on
                       kept columns stay
   decor.json          props, ropes and seats on our columns are replaced by the stage's; all others stay
+  scenes.json         when the stage has one: the world's file is replaced whole (the scenes and the lamps by the
+                      hour are the main island's alone); --rollback puts the old one back or removes it
 
 A delta stage (delta.py, manifest "delta": true) holds only the chunks a round changed: the other chunks of the box
 stay as they are, and only the staged chunks' entities and points of interest are looked at. Its decor.json is the
@@ -35,6 +37,7 @@ import importlib.util
 import json
 import math
 import os
+import shutil
 import struct
 import sys
 import time
@@ -361,6 +364,17 @@ def main():
             out[what] = stay + fresh
         else:
             out.pop(what, None)
+    scenes_src = os.path.join(a.stage, "scenes.json")
+    if os.path.isfile(scenes_src):
+        sc = json.load(open(scenes_src, encoding="utf-8"))
+        if manifest.get("scenes") is not None and len(sc.get("scenes", [])) != manifest["scenes"]:
+            bad.append("scenes.json holds %d scenes, the manifest says %d" % (len(sc.get("scenes", [])),
+                                                                            manifest["scenes"]))
+        log.append("scenes.json: %d scenes, %d lamps by the hour (%s the world's)" % (
+            len(sc.get("scenes", [])), len(sc.get("lamps", [])),
+            "replaces" if os.path.isfile(os.path.join(a.world, "scenes.json")) else "new in"))
+    elif manifest.get("scenes"):
+        bad.append("the manifest names %d scenes and the stage has no scenes.json" % manifest["scenes"])
     print("\n".join(log))
     print("chunks: %d replaced, %d added (the live world had none), %d of air not added, %d shared with another "
           "isle, %d of another isle left alone" % (count["replaced"], count["added"], count["air_skipped"],
@@ -385,7 +399,16 @@ def main():
         json.dump(out, fh, indent=1)
     swap.like(tmp, decor_path if os.path.isfile(decor_path) else a.world)
     os.replace(tmp, decor_path)
-    print("APPLIED: %d files written, backup in %s" % (len(work) + 1, a.backup))
+    written = len(work) + 1
+    if os.path.isfile(scenes_src):
+        dst = os.path.join(a.world, "scenes.json")
+        swap.keep(a.backup, a.world, "scenes.json", log)
+        tmp = dst + ".swap-tmp"
+        shutil.copyfile(scenes_src, tmp)
+        swap.like(tmp, dst if os.path.isfile(dst) else a.world)
+        os.replace(tmp, dst)
+        written += 1
+    print("APPLIED: %d files written, backup in %s" % (written, a.backup))
 
 
 if __name__ == "__main__":

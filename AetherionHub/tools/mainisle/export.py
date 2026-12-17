@@ -5,6 +5,8 @@
   stage/region/r.X.Z.mca    every chunk of the cut box (plan.CUT) that is ours in whole or in part, each from the
                             world's floor (y -256) to its top: the island where we built, air everywhere else
   stage/decor.json          the model props, mooring lines and seats for AetherionCore's WorldDecor
+  stage/scenes.json         the island's scenes and lamps by the hour for AetherionCore's scene engine (when
+                            places.py wrote one into the out dir)
   stage/manifest.json       the cut box, the boxes that stay, the stitch, counts and a hash of the island
   stage/graft.py, farmgraft.py, swap.py    the tools that put it in (copies: the stage is all the host needs)
 
@@ -170,6 +172,10 @@ def export(out, stage=None):
     doc = json.load(open(os.path.join(out, "decor.json"), encoding="utf-8"))
     with open(os.path.join(stage, "decor.json"), "w", encoding="utf-8") as fh:
         json.dump(doc, fh, indent=1)
+    scenes = None                                                       # the island's scenes (scenes.py, places.py)
+    if os.path.isfile(os.path.join(out, "scenes.json")):
+        shutil.copy2(os.path.join(out, "scenes.json"), os.path.join(stage, "scenes.json"))
+        scenes = json.load(open(os.path.join(out, "scenes.json"), encoding="utf-8"))
     ys = np.nonzero(np.array([not airy[np.asarray(blocks[y])].all() for y in range(sy)]))[0]
     manifest = {
         "isle": "main",
@@ -194,6 +200,9 @@ def export(out, stage=None):
         "block_entities": be_count,
         "props": len(doc["props"]), "ropes": len(doc.get("ropes", [])), "seats": len(doc.get("seats", [])),
     }
+    if scenes is not None:
+        manifest["scenes"] = len(scenes["scenes"])
+        manifest["scene_lamps"] = len(scenes.get("lamps", []))
     with open(os.path.join(stage, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=1)
     shutil.copy2(os.path.join(HERE, "graft.py"), os.path.join(stage, "graft.py"))
