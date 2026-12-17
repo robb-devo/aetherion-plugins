@@ -21,6 +21,8 @@ public final class RunProgress {
 
     private final RunPlan plan;
     private final Stage[] stages;
+    /** Counts every change of a stage (the compass's plan is laid out again when it moves). */
+    private int version;
 
     public RunProgress(RunPlan plan) {
         this.plan = plan;
@@ -35,6 +37,10 @@ public final class RunProgress {
 
     public boolean cleared(int room) {
         return stages[room] == Stage.CLEARED;
+    }
+
+    public int version() {
+        return version;
     }
 
     /** The party is ready: the lobby's doors open. Returns the rooms that opened. */
@@ -55,6 +61,7 @@ public final class RunProgress {
             return false;
         }
         Role role = plan.rooms.get(room).role;
+        version++;
         if (role.fight() || role == Role.BOSS) {
             stages[room] = Stage.ACTIVE;
             return true;
@@ -69,6 +76,7 @@ public final class RunProgress {
             return List.of();
         }
         stages[room] = Stage.CLEARED;
+        version++;
         List<Integer> opened = new ArrayList<>();
         for (Link link : plan.from(room)) {
             if (stages[link.to()] == Stage.SEALED) {

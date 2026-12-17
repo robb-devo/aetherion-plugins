@@ -12,6 +12,7 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
     python gen_minimap.py --forage <dir>    <dir> = the output of AetherionForaging/tools/isle/isle.py (forage_top)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
+    python gen_minimap.py --font            only writes the font again (the swatches below), the sheets stay
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
 heights (the rim town from above, then one floor plan per station of the mine), so the map follows the player down.
@@ -22,6 +23,11 @@ Writes
   src/main/resources/minimaps.json                             the registry MiniMap reads (bounds, bands, glyphs,
                                                                which tiles exist, the blocks that prove the place)
 Sheets from other sources stay: a run only replaces the sheets it makes (``--isle`` = every ``mine_*``).
+
+Swatches (2026-12-17, the Deep): where no sheet can be painted ahead (a run's rooms are shuffled), a plugin hands the
+HUD a plan of flat boxes (Core ``HudMap``) and the HUD lays each box out of plain squares of one colour, 1 to 8 px,
+from the font's slot 63: paint p at size s is ``SWATCH_BASE + 8 p + s - 1`` (Java ``MiniMap.SWATCH_BASE``, the paints
+in the order of ``HudMap.Paint``). They are written with every font run, as textures/font/map/swatch_<s>.png.
 """
 import argparse
 import json
@@ -43,6 +49,22 @@ BLOCKS = SCALE * TILE
 CP_BASE = 0x100000   # + 1024 * sheet slot + tile index (row * cols + col); cols, rows <= 32
 SLOT_SIZE = 1024
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821      # as in gen_carrier.py
+SWATCH_SLOT = 63                           # the last slot: sheets take the first free ones from 0
+SWATCH_BASE = CP_BASE + SLOT_SIZE * SWATCH_SLOT
+SWATCH_SIZES = 8
+# the plan paints, in the order of Core HudMap.Paint: quiet on the dark compass, the way on and a fight the clearest
+SWATCHES = (
+    ('dark', (64, 56, 48)),          # a room nobody has opened yet
+    ('open', (138, 116, 84)),        # a room whose door stands open: the way on
+    ('fight', (196, 84, 58)),        # a room that is fighting now
+    ('cleared', (96, 138, 82)),      # a room that is done
+    ('warden', (140, 48, 44)),       # the guardian's hall
+    ('boss', (206, 158, 58)),        # the boss's arena
+    ('exit', (64, 150, 160)),        # the way out
+    ('path', (112, 98, 80)),         # a passage that stands open
+    ('path_dark', (48, 42, 37)),     # a passage still shut
+    ('mark', (255, 214, 90)),        # a mark over a room (a secret still hidden)
+)
 
 # The map's own few colours: quiet on the dark compass, so the markers stay the brightest thing in it.
 LAND = (74, 104, 66)
@@ -569,7 +591,7 @@ def write(sheets, prefix, preview=None):
     if os.path.exists(REGISTRY):
         registry = json.load(open(REGISTRY, encoding='utf-8'))
     kept = [m for m in registry.get('maps', []) if not m['id'].startswith(prefix)]
-    used = {m['slot'] for m in kept}
+    used = {m['slot'] for m in kept} | {SWATCH_SLOT}
     maps = list(kept)
     for s in sheets:
         slot = 0
@@ -592,6 +614,27 @@ def write(sheets, prefix, preview=None):
     with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(registry, f, indent=1)
         f.write('\n')
+    write_font(maps)
+    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
+
+
+def swatch_providers():
+    """The swatches: one strip per size, a square of every paint side by side (see the module's doc)."""
+    providers = []
+    for size in range(1, SWATCH_SIZES + 1):
+        strip = Image.new('RGBA', (size * len(SWATCHES), size), (0, 0, 0, 0))
+        for i, (_, rgb) in enumerate(SWATCHES):
+            strip.paste(Image.new('RGBA', (size, size), rgb + (255,)), (i * size, 0))
+        strip.save(os.path.join(TEX, 'swatch_%d.png' % size))
+        chars = ''.join(chr(SWATCH_BASE + SWATCH_SIZES * i + size - 1) for i in range(len(SWATCHES)))
+        providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/swatch_%d.png' % size, 'ascent': 0,
+                          'height': size, 'chars': [chars]})
+    return providers
+
+
+def write_font(maps):
+    """map.json: the shift glyphs, one provider per sheet, the swatches."""
+    os.makedirs(TEX, exist_ok=True)
     # the same shift glyphs as the carrier font, so a row of tiles is one run of text in this font
     advances = {}
     for i in range(8):
@@ -608,10 +651,10 @@ def write(sheets, prefix, preview=None):
             rows.append(row)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/%s.png' % m['id'], 'ascent': 0,
                           'height': TILE, 'chars': rows})
+    providers.extend(swatch_providers())
     with open(FONT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'providers': providers}, f, indent=1)
         f.write('\n')
-    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
 
 
 def main():
@@ -622,7 +665,10 @@ def main():
     ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--preview')
+    ap.add_argument('--font', action='store_true', help='only write the font again (sheets from the registry)')
     args = ap.parse_args()
+    if args.font:
+        write_font(json.load(open(REGISTRY, encoding='utf-8'))['maps'])
     if args.isle:
         write(isle_sheets(args.isle), 'mine_', args.preview)
     if args.farm:

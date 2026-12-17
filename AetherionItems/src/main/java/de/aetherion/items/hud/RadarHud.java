@@ -2,6 +2,7 @@ package de.aetherion.items.hud;
 
 import de.aetherion.core.AetherKeys;
 import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.HudMap;
 import de.aetherion.core.api.PartyAccess;
 import de.aetherion.core.api.QuestProgressAccess;
 import de.aetherion.core.api.Vfx;
@@ -94,36 +95,55 @@ public final class RadarHud {
         int turn = turn(here.getYaw());
         double yaw = Math.PI - turn * (2 * Math.PI / PanelPalette.MAP_TURNS);
         MiniMap.Sheet sheet = withMap && map != null ? map.sheetAt(here) : null;
+        // the markers lie on the map's own scale: a plan (the Deep's rooms) spans more blocks a pixel than a sheet
+        double pxPerBlock = PX_PER_BLOCK;
         if (sheet != null) {
             for (MiniMap.Tile tile : map.tiles(sheet, here.getX(), here.getZ(), CENTRE)) {
                 pen.at(tile.x()).tile(tile.glyph(), PanelPalette.map(state, turn, tile.y()));
             }
+        } else if (withMap) {
+            HudMap.Plan plan = plan(player);
+            if (plan != null) {
+                pxPerBlock = 1.0 / plan.blocksPerPx();
+                for (MiniMap.Swatch swatch : MiniMap.plan(plan, here.getX(), here.getZ(), CENTRE)) {
+                    pen.at(swatch.x()).swatch(swatch.glyph(), swatch.size(), PanelPalette.map(state, turn, swatch.y()));
+                }
+            }
         }
         pen.at(0).glyph(HudPen.RING, HudPen.RADAR_W + 1, disc);
         for (Location npc : scan.npcs()) {
-            mark(pen, state, here, yaw, npc, HudPen.Mark.NPC, false);
+            mark(pen, state, here, yaw, npc, HudPen.Mark.NPC, false, pxPerBlock);
         }
         PartyAccess party = AetherServices.party();
         if (party != null && party.inParty(player)) {
             for (Player mate : party.onlineMembers(player)) {
                 if (!mate.equals(player) && mate.getWorld().equals(player.getWorld())) {
-                    mark(pen, state, here, yaw, mate.getLocation(), HudPen.Mark.PARTY, true);
+                    mark(pen, state, here, yaw, mate.getLocation(), HudPen.Mark.PARTY, true, pxPerBlock);
                 }
             }
         }
         if (scan.quest() != null) {
             double rise = scan.quest().getY() - here.getY();
             HudPen.Mark glyph = rise > LEVEL_GAP ? HudPen.Mark.QUEST_UP : rise < -LEVEL_GAP ? HudPen.Mark.QUEST_DOWN : HudPen.Mark.QUEST;
-            mark(pen, state, here, yaw, scan.quest(), glyph, true);
+            mark(pen, state, here, yaw, scan.quest(), glyph, true, pxPerBlock);
         }
         for (Entity boss : scan.bosses()) {
             if (boss.isValid()) {
-                mark(pen, state, here, yaw, boss.getLocation(), HudPen.Mark.BOSS, true);
+                mark(pen, state, here, yaw, boss.getLocation(), HudPen.Mark.BOSS, true, pxPerBlock);
             }
         }
         // North on the band: direction (0, -1) in world x/z.
         Location north = here.clone().add(0, 0, -RANGE * 4);
-        mark(pen, state, here, yaw, north, HudPen.Mark.NORTH, true);
+        mark(pen, state, here, yaw, north, HudPen.Mark.NORTH, true, pxPerBlock);
+    }
+
+    /** A plugin's plan for this player's compass (Core HudMap), or null; an older Core has none. */
+    private static HudMap.Plan plan(Player player) {
+        try {
+            return HudMap.of(player);
+        } catch (LinkageError ignored) {
+            return null;
+        }
     }
 
     void forget(UUID playerId) {
@@ -183,7 +203,8 @@ public final class RadarHud {
     }
 
     /** Projects {@code at} into the compass and draws {@code glyph} centred on it. */
-    private static void mark(HudPen pen, int state, Location here, double yaw, Location at, HudPen.Mark glyph, boolean clamp) {
+    private static void mark(HudPen pen, int state, Location here, double yaw, Location at, HudPen.Mark glyph, boolean clamp,
+                             double pxPerBlock) {
         int size = glyph.size;
         double dx = at.getX() - here.getX();
         double dz = at.getZ() - here.getZ();
@@ -192,8 +213,8 @@ public final class RadarHud {
         // forward = (-sin, cos), right = (-cos, -sin); screen y grows downward.
         double sx = -dx * cos - dz * sin;
         double sy = dx * sin - dz * cos;
-        double px = sx * PX_PER_BLOCK;
-        double py = sy * PX_PER_BLOCK;
+        double px = sx * pxPerBlock;
+        double py = sy * pxPerBlock;
         double len = Math.hypot(px, py);
         if (len > INSIDE) {
             if (!clamp) {

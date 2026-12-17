@@ -101,7 +101,9 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
         // The short notes (a step done, something new, a pet's EXP) sit on the left under the status tile, newest
         // on top (Robb 2026-12-09: infos left, missions right)
         HudSlots.cards(pen, player, state, below + 3);
-        HudSlots.notes(pen, player, HudSlots.PLATE_H[cds] + 4, tick);
+        // the party right under the tile (Robb 2026-12-17: mates and their health there, the right side calmer)
+        int left = PartyPlate.paint(pen, player, HudSlots.PLATE_H[cds] + 4, this::maxHealth);
+        HudSlots.notes(pen, player, left, tick);
         HudSlots.swing(pen, player);
         HudSlots.focus(pen, player);
         boolean moving = HudSlots.moving || expMoving;
@@ -155,6 +157,12 @@ public final class StatusPanel implements PlayerHud.PanelPainter {
                 }
             }, 1L);
         }
+    }
+
+    /** A party mate's full health the way the HUD counts it (vanilla 20 when Items' listener is not up). */
+    private double maxHealth(Player mate) {
+        de.aetherion.items.listener.HealthListener health = plugin == null ? null : plugin.getHealthListener();
+        return health == null ? 20.0 : health.maxHealth(mate);
     }
 
     @Override
