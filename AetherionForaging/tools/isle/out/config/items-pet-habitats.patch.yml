@@ -1,0 +1,969 @@
+# AetherionItems pet-habitats.yml on mmo-r: the Foraging Isle's part, ADDED to the main island's (its
+# strict areas main_* and zones stay). Inside a strict area everyday pets come only from a painted zone,
+# where zones overlap the smaller wins; unpainted ground in a strict area is ANY (Sunscar Mesa).
+# Each forest is covered by disks that stay inside it (by the distance to its edge) and reach 2 past it.
+# Zone keys are fixed UUIDs (uuid5 of the forest and the disk's number). No strict circle reaches west of
+# x 492 (the main island's own areas end there). Written by places.py.
+strict-areas:
+  forage_1:
+    world: world
+    x: 752.0
+    z: -208.0
+    radius: 176.0
+  forage_2:
+    world: world
+    x: 832.0
+    z: -256.0
+    radius: 176.0
+  forage_3:
+    world: world
+    x: 672.0
+    z: -128.0
+    radius: 176.0
+  forage_4:
+    world: world
+    x: 656.0
+    z: 0.0
+    radius: 164.0
+  forage_5:
+    world: world
+    x: 624.0
+    z: -320.0
+    radius: 132.0
+zones:
+  797e6c11-4bd5-5e6f-99bc-631e1dbe40f4:
+    # Elderwood Vale 1: forest
+    habitat: forest
+    world: world
+    x: 627.5
+    y: 89.0
+    z: -205.5
+    radius: 57
+  51cb084e-0933-5296-a272-5e86cd97cec2:
+    # Elderwood Vale 2: forest
+    habitat: forest
+    world: world
+    x: 648.5
+    y: 98.0
+    z: -258.5
+    radius: 48
+  d0f99d9e-c604-5e3c-807b-3edac4ffa1b1:
+    # Elderwood Vale 3: forest
+    habitat: forest
+    world: world
+    x: 644.5
+    y: 99.0
+    z: -151.5
+    radius: 47
+  9dabc241-a54c-5835-bec0-e746c272f91f:
+    # Elderwood Vale 4: forest
+    habitat: forest
+    world: world
+    x: 672.5
+    y: 104.0
+    z: -300.5
+    radius: 36
+  9d7874e2-6901-5b2a-85b0-9ea0a4c83c5c:
+    # Elderwood Vale 5: forest
+    habitat: forest
+    world: world
+    x: 664.5
+    y: 96.0
+    z: -108.5
+    radius: 32
+  2d33faca-8859-533c-ab17-1a6e0fc87085:
+    # Elderwood Vale 6: forest
+    habitat: forest
+    world: world
+    x: 570.5
+    y: 91.0
+    z: -204.5
+    radius: 22
+  95a0a1d2-13d5-505a-a86e-3ab58e7b23e1:
+    # Elderwood Vale 7: forest
+    habitat: forest
+    world: world
+    x: 687.5
+    y: 116.0
+    z: -131.5
+    radius: 22
+  57ebfb12-39c4-58c1-9b76-9f00baaa9124:
+    # Elderwood Vale 8: forest
+    habitat: forest
+    world: world
+    x: 599.5
+    y: 91.0
+    z: -255.5
+    radius: 20
+  53132c14-7aa6-5131-bd8d-4456c60054af:
+    # Elderwood Vale 9: forest
+    habitat: forest
+    world: world
+    x: 636.5
+    y: 93.0
+    z: -305.5
+    radius: 19
+  2ca227c1-ca4d-5a41-bc96-af9f0ecc146f:
+    # Elderwood Vale 10: forest
+    habitat: forest
+    world: world
+    x: 686.5
+    y: 100.0
+    z: -333.5
+    radius: 18
+  2bf6b083-b0e7-5f81-86da-b936041255a9:
+    # Elderwood Vale 11: forest
+    habitat: forest
+    world: world
+    x: 668.5
+    y: 92.0
+    z: -76.5
+    radius: 13
+  c896483a-30e3-5fda-b59c-6b9a1e1762bd:
+    # Elderwood Vale 12: forest
+    habitat: forest
+    world: world
+    x: 603.5
+    y: 92.0
+    z: -276.5
+    radius: 13
+  2d66f9c3-7ab9-5317-9c3c-626c1e93a788:
+    # Elderwood Vale 13: forest
+    habitat: forest
+    world: world
+    x: 597.5
+    y: 90.0
+    z: -157.5
+    radius: 12
+  a3147296-6846-533f-aed4-cf8651425a2e:
+    # Elderwood Vale 14: forest
+    habitat: forest
+    world: world
+    x: 708.5
+    y: 128.0
+    z: -295.5
+    radius: 11
+  0f9400bf-70b2-55c8-bb3a-ff50ba608a49:
+    # Elderwood Vale 15: forest
+    habitat: forest
+    world: world
+    x: 629.5
+    y: 92.0
+    z: -106.5
+    radius: 10
+  3c1068e5-50f3-51e0-83a5-154212425b88:
+    # Elderwood Vale 16: forest
+    habitat: forest
+    world: world
+    x: 554.5
+    y: 55.0
+    z: -189.5
+    radius: 10
+  24c52c4f-fe2e-59e0-a23d-9b77ed280a92:
+    # Elderwood Vale 17: forest
+    habitat: forest
+    world: world
+    x: 698.5
+    y: 117.0
+    z: -112.5
+    radius: 10
+  f9cb83dc-b80f-52e4-859b-2d90666ee4f0:
+    # Elderwood Vale 18: forest
+    habitat: forest
+    world: world
+    x: 695.5
+    y: 137.0
+    z: -272.5
+    radius: 10
+  3ccce4f1-422b-564f-aec7-8c427decde31:
+    # Elderwood Vale 19: forest
+    habitat: forest
+    world: world
+    x: 702.5
+    y: 129.0
+    z: -280.5
+    radius: 10
+  5037def8-8b5f-5fd7-91f4-cb911742cc61:
+    # Elderwood Vale 20: forest
+    habitat: forest
+    world: world
+    x: 684.5
+    y: 92.0
+    z: -205.5
+    radius: 10
+  4a953546-1566-592d-8b7f-96e4108e3e87:
+    # Elderwood Vale 21: forest
+    habitat: forest
+    world: world
+    x: 668.5
+    y: 96.0
+    z: -336.5
+    radius: 10
+  2a75d66b-0c6c-51c4-80e3-0bc0ad506546:
+    # Elderwood Vale 22: forest
+    habitat: forest
+    world: world
+    x: 696.5
+    y: 136.0
+    z: -262.5
+    radius: 10
+  3dbfdf5a-a76d-5929-8068-f457144e9dc0:
+    # Elderwood Vale 23: forest
+    habitat: forest
+    world: world
+    x: 730.5
+    y: 145.0
+    z: -175.5
+    radius: 10
+  b1c368e6-abcd-5872-8256-22bcc0734e41:
+    # Elderwood Vale 24: forest
+    habitat: forest
+    world: world
+    x: 737.5
+    y: 145.0
+    z: -167.5
+    radius: 10
+  b9387a50-3cd7-5c56-8edd-6bfb3702982d:
+    # Elderwood Vale 25: forest
+    habitat: forest
+    world: world
+    x: 699.5
+    y: 100.0
+    z: -346.5
+    radius: 10
+  a98f801c-4799-5ca1-a571-116db4bd5d2f:
+    # Elderwood Vale 26: forest
+    habitat: forest
+    world: world
+    x: 617.5
+    y: 93.0
+    z: -305.5
+    radius: 10
+  d9b57dd2-6694-5937-80f2-896273896721:
+    # Elderwood Vale 27: forest
+    habitat: forest
+    world: world
+    x: 590.5
+    y: 93.0
+    z: -274.5
+    radius: 10
+  270e9e17-27cb-5eed-a8a7-662a74769224:
+    # Elderwood Vale 28: forest
+    habitat: forest
+    world: world
+    x: 725.5
+    y: 136.0
+    z: -220.5
+    radius: 10
+  3626a734-1f61-52ed-a5ab-84f5b72adf87:
+    # Elderwood Vale 29: forest
+    habitat: forest
+    world: world
+    x: 725.5
+    y: 134.0
+    z: -209.5
+    radius: 10
+  09a0e6ea-32b8-5e95-996b-e810dde691d9:
+    # Elderwood Vale 30: forest
+    habitat: forest
+    world: world
+    x: 674.5
+    y: 92.0
+    z: -64.5
+    radius: 10
+  2e1e5912-abf5-52d8-bd19-08040bfeb0b1:
+    # Elderwood Vale 31: forest
+    habitat: forest
+    world: world
+    x: 682.5
+    y: 124.0
+    z: -219.5
+    radius: 10
+  7b638ebf-d17b-5b1d-a3cd-0a75fe848026:
+    # Elderwood Vale 32: forest
+    habitat: forest
+    world: world
+    x: 708.5
+    y: 136.0
+    z: -125.5
+    radius: 10
+  77d289ac-5974-50ce-876b-fbcc1b16c6ad:
+    # Elderwood Vale 33: forest
+    habitat: forest
+    world: world
+    x: 692.5
+    y: 141.0
+    z: -153.5
+    radius: 10
+  ef75e86d-0b9a-5c68-bb08-26cd9191c317:
+    # Elderwood Vale 34: forest
+    habitat: forest
+    world: world
+    x: 654.5
+    y: 92.0
+    z: -77.5
+    radius: 10
+  8dd27278-f9e3-548a-b914-7c8d30d29b1c:
+    # Elderwood Vale 35: forest
+    habitat: forest
+    world: world
+    x: 587.5
+    y: 92.0
+    z: -164.5
+    radius: 10
+  58f4129a-9283-50d8-89ce-30c2d52d872b:
+    # Elderwood Vale 36: forest
+    habitat: forest
+    world: world
+    x: 583.5
+    y: 91.0
+    z: -242.5
+    radius: 10
+  6534486c-5b4f-5731-bf23-d9000ffb7454:
+    # Elderwood Vale 37: forest
+    habitat: forest
+    world: world
+    x: 688.5
+    y: 134.0
+    z: -231.5
+    radius: 10
+  216ad91f-6d47-5680-a895-c4c1cd19a47c:
+    # Elderwood Vale 38: forest
+    habitat: forest
+    world: world
+    x: 729.5
+    y: 149.0
+    z: -230.5
+    radius: 10
+  6c201b27-e72c-5e74-9b2b-97e153ef6d29:
+    # Frostpine Ridge 1: snow
+    habitat: snow
+    world: world
+    x: 807.5
+    y: 115.0
+    z: -336.5
+    radius: 41
+  9865ee4f-5d2c-5d3a-b6e2-81e4b918a02c:
+    # Frostpine Ridge 2: snow
+    habitat: snow
+    world: world
+    x: 844.5
+    y: 118.0
+    z: -307.5
+    radius: 40
+  bb601548-1894-5b7b-acb2-19c0160e8b88:
+    # Frostpine Ridge 3: snow
+    habitat: snow
+    world: world
+    x: 734.5
+    y: 110.0
+    z: -334.5
+    radius: 33
+  71e1fac5-f0e9-5341-90c6-a45d3db8670b:
+    # Frostpine Ridge 4: snow
+    habitat: snow
+    world: world
+    x: 766.5
+    y: 117.0
+    z: -342.5
+    radius: 26
+  6e512d57-ee98-5046-8ccc-b2bc86da4430:
+    # Frostpine Ridge 5: snow
+    habitat: snow
+    world: world
+    x: 811.5
+    y: 120.0
+    z: -378.5
+    radius: 20
+  8ef71592-e3c1-5c63-bee7-f639cc2b1282:
+    # Frostpine Ridge 6: snow
+    habitat: snow
+    world: world
+    x: 883.5
+    y: 114.0
+    z: -296.5
+    radius: 18
+  939394c1-8d89-5128-bcee-c079a22522ef:
+    # Frostpine Ridge 7: snow
+    habitat: snow
+    world: world
+    x: 770.5
+    y: 134.0
+    z: -316.5
+    radius: 15
+  ac419b7f-9e24-577b-afb1-c117e06238ce:
+    # Frostpine Ridge 8: snow
+    habitat: snow
+    world: world
+    x: 782.5
+    y: 129.0
+    z: -303.5
+    radius: 10
+  4cdb0f44-1e58-52f0-a97d-0b5ae1154aa6:
+    # Frostpine Ridge 9: snow
+    habitat: snow
+    world: world
+    x: 708.5
+    y: 114.0
+    z: -355.5
+    radius: 10
+  22ae954f-8e1f-5588-9ea4-c1388b257205:
+    # Frostpine Ridge 10: snow
+    habitat: snow
+    world: world
+    x: 825.5
+    y: 147.0
+    z: -271.5
+    radius: 10
+  96039fa7-7d01-5934-85e1-3d1584144621:
+    # Frostpine Ridge 11: snow
+    habitat: snow
+    world: world
+    x: 812.5
+    y: 120.0
+    z: -399.5
+    radius: 10
+  81564019-8cf4-5d66-8bd2-42bbbbab4eee:
+    # Frostpine Ridge 12: snow
+    habitat: snow
+    world: world
+    x: 722.5
+    y: 116.0
+    z: -303.5
+    radius: 10
+  e81fd155-691e-5702-8a44-40ca1fb47d54:
+    # Frostpine Ridge 13: snow
+    habitat: snow
+    world: world
+    x: 831.5
+    y: 119.0
+    z: -370.5
+    radius: 10
+  42bef85e-0aec-5a86-8f73-5af96b80a06a:
+    # Frostpine Ridge 14: snow
+    habitat: snow
+    world: world
+    x: 884.5
+    y: 121.0
+    z: -315.5
+    radius: 10
+  66c1157f-fee4-5b21-b24f-a08e8fcd83e8:
+    # Frostpine Ridge 15: snow
+    habitat: snow
+    world: world
+    x: 902.5
+    y: 91.0
+    z: -294.5
+    radius: 10
+  9a49759b-b986-52f2-bcba-14b0ab8e48f5:
+    # Frostpine Ridge 16: snow
+    habitat: snow
+    world: world
+    x: 710.5
+    y: 104.0
+    z: -311.5
+    radius: 10
+  4a5cbdb0-27a7-54a1-afb0-e55cf843e09e:
+    # Frostpine Ridge 17: snow
+    habitat: snow
+    world: world
+    x: 847.5
+    y: 93.0
+    z: -266.5
+    radius: 10
+  ae33fadd-cfed-5a5a-8f66-61574a501cdc:
+    # Frostpine Ridge 18: snow
+    habitat: snow
+    world: world
+    x: 841.5
+    y: 124.0
+    z: -360.5
+    radius: 10
+  dc781640-fea9-597f-9c08-e9f4dfb0bf62:
+    # Canopy Crown 1: jungle
+    habitat: jungle
+    world: world
+    x: 894.5
+    y: 120.0
+    z: -172.5
+    radius: 46
+  00432118-f0d9-5095-93b2-a3231d80eadf:
+    # Canopy Crown 2: jungle
+    habitat: jungle
+    world: world
+    x: 887.5
+    y: 118.0
+    z: -218.5
+    radius: 40
+  b1640e42-7020-56ca-b973-b70453e502e2:
+    # Canopy Crown 3: jungle
+    habitat: jungle
+    world: world
+    x: 929.5
+    y: 114.0
+    z: -202.5
+    radius: 23
+  1ca9d507-b6ff-53f1-939c-08bf1b65899d:
+    # Canopy Crown 4: jungle
+    habitat: jungle
+    world: world
+    x: 878.5
+    y: 117.0
+    z: -257.5
+    radius: 23
+  afac85b8-963f-5b76-94ca-629ed22ad799:
+    # Canopy Crown 5: jungle
+    habitat: jungle
+    world: world
+    x: 856.5
+    y: 134.0
+    z: -244.5
+    radius: 20
+  7aaa246e-f03e-5552-b4fb-43f1b86c76a3:
+    # Canopy Crown 6: jungle
+    habitat: jungle
+    world: world
+    x: 853.5
+    y: 147.0
+    z: -151.5
+    radius: 19
+  60faada9-50b6-57a1-a101-a767eccdc45a:
+    # Canopy Crown 7: jungle
+    habitat: jungle
+    world: world
+    x: 894.5
+    y: 121.0
+    z: -126.5
+    radius: 18
+  7d16537f-aa3d-533a-92a7-ba0682d62160:
+    # Canopy Crown 8: jungle
+    habitat: jungle
+    world: world
+    x: 865.5
+    y: 126.0
+    z: -136.5
+    radius: 12
+  42bc8b39-5af7-556f-96fe-0dca59aaca69:
+    # Canopy Crown 9: jungle
+    habitat: jungle
+    world: world
+    x: 903.5
+    y: 113.0
+    z: -255.5
+    radius: 11
+  c8fdb385-62e6-55ce-8097-b7bdf2bfed2e:
+    # Canopy Crown 10: jungle
+    habitat: jungle
+    world: world
+    x: 876.5
+    y: 124.0
+    z: -129.5
+    radius: 11
+  ea43d26f-9441-5c69-b14f-1ef9618a72df:
+    # Canopy Crown 11: jungle
+    habitat: jungle
+    world: world
+    x: 955.5
+    y: 74.0
+    z: -198.5
+    radius: 10
+  3346cde0-e629-5407-932a-7f308e7e9ba4:
+    # Canopy Crown 12: jungle
+    habitat: jungle
+    world: world
+    x: 894.5
+    y: 111.0
+    z: -274.5
+    radius: 10
+  e97dbd92-cc1e-5063-a1dd-98c2ea963f85:
+    # Canopy Crown 13: jungle
+    habitat: jungle
+    world: world
+    x: 836.5
+    y: 148.0
+    z: -247.5
+    radius: 10
+  936bb1eb-ba88-559b-a3a6-a4923dcc42d4:
+    # Canopy Crown 14: jungle
+    habitat: jungle
+    world: world
+    x: 926.5
+    y: 115.0
+    z: -227.5
+    radius: 10
+  1ba08f7c-cd46-5dee-adcf-ddd64185efed:
+    # Gloamwood Hollow 1: dark
+    habitat: dark
+    world: world
+    x: 730.5
+    y: 133.0
+    z: -143.5
+    radius: 22
+  323cc92c-284e-531a-8741-d1d64bc8e5ab:
+    # Gloamwood Hollow 2: dark
+    habitat: dark
+    world: world
+    x: 713.5
+    y: 132.0
+    z: -161.5
+    radius: 19
+  3963df5c-ad65-56b9-8e56-826235def572:
+    # Gloamwood Hollow 3: dark
+    habitat: dark
+    world: world
+    x: 700.5
+    y: 131.0
+    z: -187.5
+    radius: 18
+  f4bce7a0-d204-554d-a843-af2b93da3fda:
+    # Gloamwood Hollow 4: dark
+    habitat: dark
+    world: world
+    x: 706.5
+    y: 133.0
+    z: -219.5
+    radius: 16
+  42bf44f8-3339-53e6-b755-b13f6c754274:
+    # Gloamwood Hollow 5: dark
+    habitat: dark
+    world: world
+    x: 725.5
+    y: 136.0
+    z: -121.5
+    radius: 15
+  5d802a1e-2562-5f4e-a489-b49f017a9779:
+    # Gloamwood Hollow 6: dark
+    habitat: dark
+    world: world
+    x: 697.5
+    y: 134.0
+    z: -205.5
+    radius: 10
+  8f6843eb-9406-5010-add9-b98dc0cc0f76:
+    # Gloamwood Hollow 7: dark
+    habitat: dark
+    world: world
+    x: 700.5
+    y: 141.0
+    z: -235.5
+    radius: 10
+  e62fe07d-34b6-5495-a4a5-31f03e4d95a8:
+    # Gloamwood Hollow 8: dark
+    habitat: dark
+    world: world
+    x: 695.5
+    y: 132.0
+    z: -169.5
+    radius: 10
+  c8784a66-caf7-5d9a-80f1-e1c5c276d68d:
+    # Gloamwood Hollow 9: dark
+    habitat: dark
+    world: world
+    x: 709.5
+    y: 132.0
+    z: -203.5
+    radius: 10
+  7161c5d4-8426-5f8c-9967-da5606dce680:
+    # Gloamwood Hollow 10: dark
+    habitat: dark
+    world: world
+    x: 729.5
+    y: 166.0
+    z: -200.5
+    radius: 10
+  a8bbb82f-b9b2-57fe-8545-9e5c65631885:
+    # Gloamwood Hollow 11: dark
+    habitat: dark
+    world: world
+    x: 733.5
+    y: 167.0
+    z: -187.5
+    radius: 10
+  a3ae6620-eddc-5a9f-a73e-0bb77e8d26c1:
+    # Gloamwood Hollow 12: dark
+    habitat: dark
+    world: world
+    x: 717.5
+    y: 134.0
+    z: -180.5
+    radius: 10
+  d3ceb41c-2d2a-58b1-b111-a7ce54828ff0:
+    # Gloamwood Hollow 13: dark
+    habitat: dark
+    world: world
+    x: 740.5
+    y: 167.0
+    z: -177.5
+    radius: 10
+  c70cb7c5-5497-53db-b29d-7fd6ca5b1ae8:
+    # Gloamwood Hollow 14: dark
+    habitat: dark
+    world: world
+    x: 749.5
+    y: 141.0
+    z: -154.5
+    radius: 10
+  84b8a90c-0ea4-55cc-868e-ddb623406381:
+    # Gloamwood Hollow 15: dark
+    habitat: dark
+    world: world
+    x: 751.5
+    y: 167.0
+    z: -171.5
+    radius: 10
+  25258052-0b92-5014-9bec-f23f5a2e7d77:
+    # Gloamwood Hollow 16: dark
+    habitat: dark
+    world: world
+    x: 740.5
+    y: 134.0
+    z: -123.5
+    radius: 10
+  94f1b7fc-3b17-5423-b57a-c714be8422d0:
+    # Gloamwood Hollow 17: dark
+    habitat: dark
+    world: world
+    x: 690.5
+    y: 137.0
+    z: -225.5
+    radius: 10
+  3dea1f56-d439-5c3c-9227-42cc4a22461c:
+    # Gloamwood Hollow 18: dark
+    habitat: dark
+    world: world
+    x: 707.5
+    y: 138.0
+    z: -143.5
+    radius: 10
+  db045b97-cfc0-5d99-8fd3-755ad26df593:
+    # Gloamwood Hollow 19: dark
+    habitat: dark
+    world: world
+    x: 712.5
+    y: 140.0
+    z: -113.5
+    radius: 10
+  a92cd1ef-3fd8-5a22-a3f8-8058553ce89f:
+    # Brinefall Mangroves 1: swamp
+    habitat: swamp
+    world: world
+    x: 752.5
+    y: 147.0
+    z: -275.5
+    radius: 29
+  7c24862e-abd3-59a2-8099-6e765a895e1f:
+    # Brinefall Mangroves 2: swamp
+    habitat: swamp
+    world: world
+    x: 728.5
+    y: 150.0
+    z: -257.5
+    radius: 18
+  6f5160e4-a44e-5c7b-b62a-f285e5bc3ab2:
+    # Brinefall Mangroves 3: swamp
+    habitat: swamp
+    world: world
+    x: 778.5
+    y: 150.0
+    z: -261.5
+    radius: 15
+  1e38ff83-6775-5088-b2c4-17f16f9a49b9:
+    # Brinefall Mangroves 4: swamp
+    habitat: swamp
+    world: world
+    x: 711.5
+    y: 141.0
+    z: -250.5
+    radius: 14
+  7190e3da-97af-5cf6-9fda-aa3aafcb7e25:
+    # Brinefall Mangroves 5: swamp
+    habitat: swamp
+    world: world
+    x: 781.5
+    y: 149.0
+    z: -279.5
+    radius: 12
+  4ac68499-aa3e-5216-a832-ea81e156937c:
+    # Brinefall Mangroves 6: swamp
+    habitat: swamp
+    world: world
+    x: 719.5
+    y: 142.0
+    z: -238.5
+    radius: 10
+  888f29c5-ce43-55a0-a333-a0021736d871:
+    # Brinefall Mangroves 7: swamp
+    habitat: swamp
+    world: world
+    x: 707.5
+    y: 145.0
+    z: -264.5
+    radius: 10
+  0eaad390-82cd-50cc-9ba1-12ef3ef9b624:
+    # Brinefall Mangroves 8: swamp
+    habitat: swamp
+    world: world
+    x: 731.5
+    y: 144.0
+    z: -296.5
+    radius: 10
+  0f565f9f-2128-5327-9acd-ced547705ddd:
+    # Brinefall Mangroves 9: swamp
+    habitat: swamp
+    world: world
+    x: 769.5
+    y: 148.0
+    z: -299.5
+    radius: 10
+  f136acb0-b320-5800-9bf5-361dddde691f:
+    # Brinefall Mangroves 10: swamp
+    habitat: swamp
+    world: world
+    x: 743.5
+    y: 150.0
+    z: -247.5
+    radius: 10
+  2f557c5d-3e2b-5412-ba60-fb948ef90c97:
+    # Brinefall Mangroves 11: swamp
+    habitat: swamp
+    world: world
+    x: 716.5
+    y: 144.0
+    z: -279.5
+    radius: 10
+  b733d83b-3c42-591c-b37a-f49433ef9bfe:
+    # Brinefall Mangroves 12: swamp
+    habitat: swamp
+    world: world
+    x: 765.5
+    y: 165.0
+    z: -243.5
+    radius: 10
+  4093897d-1cab-516f-9942-ae9077868ae7:
+    # Brinefall Mangroves 13: swamp
+    habitat: swamp
+    world: world
+    x: 736.5
+    y: 165.0
+    z: -232.5
+    radius: 10
+  b17c94e3-2e29-5d25-883b-394992678235:
+    # Brinefall Mangroves 14: swamp
+    habitat: swamp
+    world: world
+    x: 756.5
+    y: 148.0
+    z: -304.5
+    radius: 10
+  4c13bf29-515c-51c9-9a61-55e772739950:
+    # Brinefall Mangroves 15: swamp
+    habitat: swamp
+    world: world
+    x: 790.5
+    y: 150.0
+    z: -293.5
+    radius: 10
+  78086883-0df6-5424-8840-a871892c5845:
+    # Blossom Shelf 1: flower
+    habitat: flower
+    world: world
+    x: 821.5
+    y: 163.0
+    z: -185.5
+    radius: 30
+  a842eb16-07e7-54cd-b240-7805678f0335:
+    # Blossom Shelf 2: flower
+    habitat: flower
+    world: world
+    x: 819.5
+    y: 161.0
+    z: -216.5
+    radius: 24
+  929228ff-b736-5232-87c2-468f327bc806:
+    # Blossom Shelf 3: flower
+    habitat: flower
+    world: world
+    x: 809.5
+    y: 160.0
+    z: -241.5
+    radius: 23
+  8a8cb0d9-6ea9-59de-b3c4-33954ccd2c1f:
+    # Blossom Shelf 4: flower
+    habitat: flower
+    world: world
+    x: 818.5
+    y: 166.0
+    z: -155.5
+    radius: 19
+  185aed0e-0d0c-5558-8b71-90b7bd407a8d:
+    # Blossom Shelf 5: flower
+    habitat: flower
+    world: world
+    x: 804.5
+    y: 158.0
+    z: -264.5
+    radius: 16
+  81905f85-b945-5da5-a42b-f108cc00ca66:
+    # Blossom Shelf 6: flower
+    habitat: flower
+    world: world
+    x: 795.5
+    y: 168.0
+    z: -170.5
+    radius: 11
+  f660d8fe-1e26-55f8-bb44-47b04cb9de14:
+    # Blossom Shelf 7: flower
+    habitat: flower
+    world: world
+    x: 798.5
+    y: 157.0
+    z: -279.5
+    radius: 10
+  9be56801-b54c-5b12-af5b-fd2447dab65f:
+    # Blossom Shelf 8: flower
+    habitat: flower
+    world: world
+    x: 830.5
+    y: 158.0
+    z: -258.5
+    radius: 10
+  ebdb173d-6b25-51f2-91b0-fc6a986588f5:
+    # Blossom Shelf 9: flower
+    habitat: flower
+    world: world
+    x: 799.5
+    y: 166.0
+    z: -159.5
+    radius: 10
+  996b6480-2a04-558d-8aad-204eadd3057e:
+    # Blossom Shelf 10: flower
+    habitat: flower
+    world: world
+    x: 808.5
+    y: 157.0
+    z: -280.5
+    radius: 10
+  bfa186b5-892e-55c8-b17c-769a882476fb:
+    # Blossom Shelf 11: flower
+    habitat: flower
+    world: world
+    x: 785.5
+    y: 163.0
+    z: -239.5
+    radius: 10
+  bc790b44-e9a2-5790-b46c-bf72c6142bab:
+    # Blossom Shelf 12: flower
+    habitat: flower
+    world: world
+    x: 846.5
+    y: 161.0
+    z: -202.5
+    radius: 10
+  3d9fc92a-03fd-5829-b3f4-57e308d2d133:
+    # Blossom Shelf 13: flower
+    habitat: flower
+    world: world
+    x: 850.5
+    y: 159.0
+    z: -192.5
+    radius: 10

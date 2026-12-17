@@ -95,4 +95,35 @@ public final class ForageAccessImpl implements ForageAccess {
         }
         return de.aetherion.foraging.habitat.ForageHabitatService.inIsleFootprint(at);
     }
+
+    @Override
+    public int forageGateLevel(String gate) {
+        de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
+        return isle == null ? 0 : isle.gates().levelOf(gate);
+    }
+
+    @Override
+    public boolean forageGateOpen(Player player, String gate) {
+        de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
+        if (isle == null || player == null) {
+            return true;
+        }
+        var g = isle.gates().byId(gate);
+        return g == null || isle.gates().opened(player, g);
+    }
+
+    @Override
+    public boolean forageIsleStep(Player player, String step) {
+        de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
+        if (isle == null || player == null || step == null) {
+            return true;
+        }
+        return isle.profiles().get(player).flags.contains(step.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    @Override
+    public Location forageIsleSpot(String key) {
+        de.aetherion.foraging.isle.ForageIsle isle = de.aetherion.foraging.isle.ForageIsle.get();
+        return isle == null ? null : isle.spot(key);
+    }
 }

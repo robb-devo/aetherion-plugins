@@ -33,7 +33,7 @@ import java.util.UUID;
  *        ─ Isle events (Golden Sap · Windfall · Blossom Storm · Bark Blight) · critters
  *   payout ─ ForagingListener asks back: gold ring · aim time · miss cooldown · wood cap ·
  *            heartwood chance · Codex filing
- *   around ─ updrafts · fall-catch · compass · the Grove cast · bench · ledger · journal
+ *   around ─ gates · the Ember Lift · updrafts · compass · the Grove cast · bench · ledger · journal
  * </pre>
  * Everything outside the isle footprint is left exactly as it was (harbour trees, personal islands).
  */
@@ -56,6 +56,8 @@ public final class ForageIsle implements Listener {
     private final GroveEvents events;
     private final GroveCritters critters;
     private final Traversal traversal;
+    private final ForageGates gates;
+    private final EmberLift lift;
     private final GroveCompass compass;
     private final ForageCast cast;
     private final ForageMenus menus;
@@ -74,6 +76,8 @@ public final class ForageIsle implements Listener {
     private double maxY;
     private double minZ;
     private double maxZ;
+    /** The Old Heart's box ({@code isle-layout.no-fell}): min x y z, max x y z (blocks, both inside); null = none. */
+    private int[] noFell;
 
     private record Lure(Location at, long until) {
     }
@@ -96,6 +100,8 @@ public final class ForageIsle implements Listener {
         this.events = new GroveEvents(this);
         this.critters = new GroveCritters(this);
         this.traversal = new Traversal(this);
+        this.gates = new ForageGates(this);
+        this.lift = new EmberLift(this);
         this.compass = new GroveCompass(this);
         this.cast = new ForageCast(this);
         this.menus = new ForageMenus(this);
@@ -107,6 +113,8 @@ public final class ForageIsle implements Listener {
         pm.registerEvents(events, plugin);
         pm.registerEvents(critters, plugin);
         pm.registerEvents(traversal, plugin);
+        pm.registerEvents(gates, plugin);
+        pm.registerEvents(lift, plugin);
         pm.registerEvents(cast, plugin);
         pm.registerEvents(menus, plugin);
         PluginCommand grove = plugin.getCommand("grove");
@@ -124,12 +132,31 @@ public final class ForageIsle implements Listener {
             ledger.removeBoard();
         }, 80L);
         instance = this;
+        nameplaces(true);
         plugin.getLogger().info("Foraging Isle: grid " + map.status() + " · " + config.landmarks().size() + " places · "
-                + config.updrafts().size() + " updrafts");
+                + config.updrafts().size() + " updrafts · " + gates.all().size() + " gates");
     }
 
     public static ForageIsle get() {
         return instance;
+    }
+
+    /**
+     * The place plate top right (Items' AreaService): the smallest landmark, else the forest of the district grid,
+     * else "Foraging Isle", anywhere in the isle's footprint (2026-12-17; before, the plate fell back to habitat names).
+     */
+    private void nameplaces(boolean on) {
+        try {
+            de.aetherion.items.world.AreaService.placeNamer("foraging", on ? at -> {
+                if (!onIsle(at)) {
+                    return null;
+                }
+                String label = areaLabel(at);
+                return label != null ? label : "Foraging Isle";
+            } : null);
+        } catch (LinkageError | RuntimeException ex) {
+            // an older Items jar: the plate keeps its own names
+        }
     }
 
     /** One-time: hotspots / bait were placeholders; they're designed now (Golden Sap, Sap Lure). */
@@ -153,16 +180,45 @@ public final class ForageIsle implements Listener {
         maxY = cfg.getDouble("forage-isle.light.max-y", 220);
         minZ = cfg.getDouble("forage-isle.light.min-z", -500);
         maxZ = cfg.getDouble("forage-isle.light.max-z", 30);
+        noFell = null;
+        var layout = ForageGates.layout(plugin);
+        var box = layout == null ? null : layout.getConfigurationSection("no-fell");
+        if (box != null && box.isConfigurationSection("min") && box.isConfigurationSection("max")) {
+            var a = box.getConfigurationSection("min");
+            var b = box.getConfigurationSection("max");
+            noFell = new int[] {
+                    (int) Math.floor(Math.min(a.getDouble("x"), b.getDouble("x"))),
+                    (int) Math.floor(Math.min(a.getDouble("y"), b.getDouble("y"))),
+                    (int) Math.floor(Math.min(a.getDouble("z"), b.getDouble("z"))),
+                    (int) Math.floor(Math.max(a.getDouble("x"), b.getDouble("x"))),
+                    (int) Math.floor(Math.max(a.getDouble("y"), b.getDouble("y"))),
+                    (int) Math.floor(Math.max(a.getDouble("z"), b.getDouble("z")))};
+        }
+    }
+
+    /** Inside the Old Heart's box (isle-layout.no-fell): ForagingListener refuses a fell of the mother tree there. */
+    public boolean inNoFell(Location at) {
+        int[] b = noFell;
+        if (b == null || at == null || at.getWorld() == null || !at.getWorld().getName().equals(worldName)) {
+            return false;
+        }
+        int x = at.getBlockX();
+        int y = at.getBlockY();
+        int z = at.getBlockZ();
+        return x >= b[0] && x <= b[3] && y >= b[1] && y <= b[4] && z >= b[2] && z <= b[5];
     }
 
     public void reload() {
         cacheFootprint();
         config.reload();
         map.realign();
+        gates.reload();
+        lift.reload();
     }
 
     public void shutdown() {
         instance = null;
+        nameplaces(false);
         for (int id : tasks) {
             Bukkit.getScheduler().cancelTask(id);
         }
@@ -172,6 +228,7 @@ public final class ForageIsle implements Listener {
         critters.clear();
         events.shutdown();
         traversal.clear();
+        lift.clear();
         cast.removeHolograms();
         ledger.removeBoard();
         ForageDisplays.purgeAll();
@@ -189,6 +246,10 @@ public final class ForageIsle implements Listener {
         }
         List<Player> onIsle = playersOnIsle();
         traversal.tick(onIsle);
+        lift.tick(onIsle);
+        if (tick % 10 == 3 && !onIsle.isEmpty()) {
+            gates.tick(onIsle);
+        }
         if (tick % 2 == 0) {
             finds.run();
             critters.tick();
@@ -228,7 +289,7 @@ public final class ForageIsle implements Listener {
         return x >= minX && x <= maxX && y >= minY && y <= maxY && z >= minZ && z <= maxZ;
     }
 
-    /** Inside the footprint columns at any height — edge rescue uses this. */
+    /** Inside the footprint columns at any height (the isle's box seen from above). */
     public boolean inFootprintXZ(Location at) {
         if (at == null || at.getWorld() == null || !at.getWorld().getName().equals(worldName)) {
             return false;
@@ -282,7 +343,7 @@ public final class ForageIsle implements Listener {
         return map.gridAt(at.getX(), at.getY(), at.getZ());
     }
 
-    /** TAB / area label: "Blossom Pagoda" inside a place, else the forest, else null. */
+    /** TAB / area label: "The Frostpine Lodge" inside a place, else the forest, else null. */
     public String areaLabel(Location at) {
         if (!config.enabled()) {
             return null;
@@ -321,6 +382,37 @@ public final class ForageIsle implements Listener {
             case BLOSSOM -> kind == WeatherKind.WINDY ? 1.4d : 1.0d;
             case ELDERWOOD -> kind == WeatherKind.DRIZZLE ? 1.2d : 1.0d;
         };
+    }
+
+    /**
+     * A spot for the strand's arrow ({@code ForageAccess#forageIsleSpot}): {@code gate_<id>} / {@code back_<id>} (the
+     * gates), {@code npc_<role>} (the cast: board_clerk, woodwright, archivist, heart_keeper; {@code npc_guide} is Miss
+     * Canopy), {@code mark_<place>} (a landmark's standing spot, e.g. mark_landing); null when unknown.
+     */
+    public Location spot(String key) {
+        if (key == null) {
+            return null;
+        }
+        String k = key.toLowerCase(java.util.Locale.ROOT);
+        World world = isleWorld();
+        if (world == null) {
+            return null;
+        }
+        if (k.startsWith("gate_") || k.startsWith("back_")) {
+            return gates.spot(k);
+        }
+        if (k.equals("npc_guide")) {
+            return guideLocation();
+        }
+        if (k.startsWith("npc_")) {
+            double[] at = config.castAnchor(k.substring(4));
+            return at == null ? null : new Location(world, at[0], at[1], at[2]);
+        }
+        if (k.startsWith("mark_")) {
+            Landmark place = config.landmark(k.substring(5));
+            return place == null ? null : place.anchor(world);
+        }
+        return null;
     }
 
     public Location guideLocation() {
@@ -490,7 +582,7 @@ public final class ForageIsle implements Listener {
             }
             if (profiles.offerRecord("fell." + grove.id(), player, ctx.logs(), ctx.wood() == null ? "" : ctx.wood().display())
                     && ctx.logs() >= 20) {
-                player.sendMessage("§6★ Isle record §8· §7largest fell in " + grove.colored() + " §8· §f" + ctx.logs() + " logs");
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.STAR, "§6★ Isle record §8· §7largest fell in " + grove.colored() + " §8· §f" + ctx.logs() + " logs");
             }
         }
         lesson.onFell(player, ctx);
@@ -521,6 +613,14 @@ public final class ForageIsle implements Listener {
 
     public AetherionForaging plugin() {
         return plugin;
+    }
+
+    public ForageGates gates() {
+        return gates;
+    }
+
+    EmberLift lift() {
+        return lift;
     }
 
     public ForageConfig config() {

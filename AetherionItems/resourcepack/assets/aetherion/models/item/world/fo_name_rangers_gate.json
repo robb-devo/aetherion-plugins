@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/fo_plate_wall",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -3.461,
+    1.7,
+    -3.015
+   ],
+   "scale": [
+    0.6992,
+    0.6992,
+    0.6992
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.622,
+    1.984,
+    1.622
+   ],
+   "scale": [
+    0.3277,
+    0.3277,
+    0.3277
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    1.622,
+    1.984,
+    1.622
+   ],
+   "scale": [
+    0.3277,
+    0.3277,
+    0.3277
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.46,
+    1.086,
+    0.364
+   ],
+   "scale": [
+    0.2949,
+    0.2949,
+    0.2949
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    1.46,
+    1.086,
+    0.364
+   ],
+   "scale": [
+    0.2949,
+    0.2949,
+    0.2949
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.987,
+    1.889
+   ],
+   "scale": [
+    0.2699,
+    0.2699,
+    0.2699
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    12.958,
+    1.096
+   ],
+   "scale": [
+    0.8434,
+    0.8434,
+    0.8434
+   ]
+  }
+ },
+ "textures": {
+  "t": "aetherion:item/world/fo_name_rangers_gate"
+ }
+}

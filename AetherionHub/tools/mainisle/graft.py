@@ -1,4 +1,6 @@
 """Graft the staged main island into the live main world, in place. Runs on the server host, server stopped.
+The Foraging Isle's stage (AetherionForaging/tools/isle/export.py, manifest "isle": "forage") goes in by the same
+rules: its own cut box from the world's floor to its top, the strips of it that are not its own kept (ISLES).
 
   python3 graft.py --world <world folder> --stage <stage folder> --backup <backup folder>            (dry run)
   python3 graft.py --world <world folder> --stage <stage folder> --backup <backup folder> --apply
@@ -57,6 +59,7 @@ G = _module("farmgraft", os.path.join(HERE, "farmgraft.py"),
             os.path.join(REPO, "AetherionFarming", "tools", "isle", "graft.py"))
 
 AIR_STATE = {b"Name": [8, b"minecraft:air"]}
+ISLES = ("main", "forage")              # the stages this tool takes: the main island's and the Foraging Isle's
 
 
 class Plan:
@@ -242,8 +245,8 @@ def main():
     if not a.stage:
         sys.exit("--stage is needed")
     manifest = json.load(open(os.path.join(a.stage, "manifest.json")))
-    if manifest.get("isle") != "main" or "keep" not in manifest:
-        sys.exit("this stage is not the main island's (no kept boxes)")
+    if manifest.get("isle") not in ISLES or "keep" not in manifest:
+        sys.exit("this stage is not one this tool grafts (%s, with kept boxes)" % ", ".join(ISLES))
     plan = Plan(manifest)
     dv = manifest["needs"].get("data_version")
     log, bad, work = [], [], []

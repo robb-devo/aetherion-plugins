@@ -43,6 +43,50 @@ public final class ForageText {
                 Duration.ofMillis(400), Duration.ofMillis(Math.max(10, holdTicks) * 50L), Duration.ofMillis(800))));
     }
 
+    /**
+     * A short note under the compass (Core {@link de.aetherion.core.api.HudNotes}): a title in {@code accent} and a few
+     * rows, never the chat (Robb 2026-12-05). Without the pack-drawn HUD the title and first row go to the action bar.
+     */
+    public static void note(Player player, de.aetherion.core.api.BarChrome.Icon icon, String title,
+                            net.kyori.adventure.text.format.TextColor accent, int ticks, String... rows) {
+        if (player == null || title == null) {
+            return;
+        }
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        for (String row : rows) {
+            if (row != null && !row.isBlank()) {
+                lines.add(legacy(row));
+            }
+        }
+        boolean shown;
+        try {
+            shown = de.aetherion.core.api.HudNotes.show(player, icon, legacy(title), accent, lines, Math.max(40, ticks));
+        } catch (LinkageError | RuntimeException older) {
+            shown = false;
+        }
+        if (!shown) {
+            bar(player, title + (rows.length > 0 && rows[0] != null ? " §8· §7" + rows[0] : ""));
+        }
+    }
+
+    /**
+     * One game line as a note under the compass instead of the chat (Robb's one display language, 2026-12-05): the part
+     * before the first " §8· " is the title, the rest the row under it.
+     */
+    public static void notice(Player player, de.aetherion.core.api.BarChrome.Icon icon, String line) {
+        if (player == null || line == null || line.isBlank()) {
+            return;
+        }
+        String[] parts = line.split(" §8· ", 2);
+        note(player, icon, parts[0], net.kyori.adventure.text.format.NamedTextColor.GOLD, 100,
+                parts.length > 1 ? parts[1] : null);
+    }
+
+    /** English, or German for a player who chose it. */
+    public static String t(Player player, String en, String de) {
+        return GroveLesson.t(player, en, de);
+    }
+
     public static String coins(long amount) {
         return String.format(Locale.US, "%,d", amount);
     }

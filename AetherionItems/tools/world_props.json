@@ -225,6 +225,96 @@
   "foot": 0,
   "lights": []
  },
+ "board_fo_arch": {
+  "cmd": 9466,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_camp": {
+  "cmd": 9462,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_draft": {
+  "cmd": 9460,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_gate": {
+  "cmd": 9428,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_heart": {
+  "cmd": 9465,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_horn": {
+  "cmd": 9435,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_leap": {
+  "cmd": 9429,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_ledger": {
+  "cmd": 9461,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_letdown": {
+  "cmd": 9467,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_lift": {
+  "cmd": 9432,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_lodge": {
+  "cmd": 9430,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_prow": {
+  "cmd": 9431,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_sawyers": {
+  "cmd": 9426,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_shrine": {
+  "cmd": 9464,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_stilts": {
+  "cmd": 9463,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_vale": {
+  "cmd": 9433,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_wayshrine": {
+  "cmd": 9427,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_woodwright": {
+  "cmd": 9434,
+  "foot": 0,
+  "lights": []
+ },
  "board_fold": {
   "cmd": 8427,
   "foot": 0,
@@ -1859,6 +1949,266 @@
   "foot": 0,
   "lights": []
  },
+ "fo_axe_stump": {
+  "cmd": 9454,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_bench": {
+  "cmd": 9404,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_bird_box": {
+  "cmd": 9458,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_cot": {
+  "cmd": 9440,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_cut_lengths": {
+  "cmd": 9456,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_drying_rack": {
+  "cmd": 9442,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_fire_pit": {
+  "cmd": 9443,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    5.0,
+    8.0
+   ]
+  ]
+ },
+ "fo_heart_sapling": {
+  "cmd": 9444,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_lamp": {
+  "cmd": 9400,
+  "foot": -16,
+  "lights": [
+   [
+    20.6,
+    17.22,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_hang": {
+  "cmd": 9402,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    9.14,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_stand": {
+  "cmd": 9403,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.82,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_wall": {
+  "cmd": 9401,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.47,
+    10.9
+   ]
+  ]
+ },
+ "fo_log_sledge": {
+  "cmd": 9446,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_lumber_board": {
+  "cmd": 9447,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_mushroom_basket": {
+  "cmd": 9457,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_blossom": {
+  "cmd": 9424,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_brinefall": {
+  "cmd": 9423,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_chimney_footbridge": {
+  "cmd": 9411,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_crown": {
+  "cmd": 9420,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_crown_bridge": {
+  "cmd": 9408,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_elderwood": {
+  "cmd": 9418,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_ember_lift": {
+  "cmd": 9413,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_frostpine": {
+  "cmd": 9419,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_gloam_chimney": {
+  "cmd": 9416,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_gloamwood": {
+  "cmd": 9422,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_heart_draft": {
+  "cmd": 9417,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_leap": {
+  "cmd": 9414,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_let_down": {
+  "cmd": 9407,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_old_heart": {
+  "cmd": 9425,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_petal_bridge": {
+  "cmd": 9409,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_rangers_gate": {
+  "cmd": 9405,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_root_arch": {
+  "cmd": 9406,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_shrine_footbridge": {
+  "cmd": 9410,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_spill_bridge": {
+  "cmd": 9412,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_sunscar": {
+  "cmd": 9421,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_sunscar_draft": {
+  "cmd": 9415,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_nets": {
+  "cmd": 9448,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_resin_pots": {
+  "cmd": 9449,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_rite_table": {
+  "cmd": 9445,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_root_seal": {
+  "cmd": 9450,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_sawhorse": {
+  "cmd": 9455,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_shrine_bell": {
+  "cmd": 9451,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_signal_horn": {
+  "cmd": 9452,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_staff_stand": {
+  "cmd": 9441,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_tapping_bench": {
+  "cmd": 9453,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_trail_cairn": {
+  "cmd": 9459,
+  "foot": 0,
+  "lights": []
+ },
  "gable_hoist": {
   "cmd": 8625,
   "foot": 0,
@@ -3195,6 +3545,26 @@
  },
  "sign_cobbler": {
   "cmd": 8757,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_ledger": {
+  "cmd": 9437,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_lumber": {
+  "cmd": 9439,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_stilthouse": {
+  "cmd": 9438,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_woodwright": {
+  "cmd": 9436,
   "foot": 0,
   "lights": []
  },

@@ -34,6 +34,7 @@ from PIL import Image
 import dungeon_props
 import farm_props
 import fish_props
+import forage_props
 import interior_props
 import life_props
 import main_props
@@ -149,6 +150,8 @@ CODES.update(capital_props.CODES)
 CODES.update(interior_props.CODES)
 # the island people's working gear (2026-12-17, the life round: AetherionQuests' LifeWork): life_props.py, 8970..8999
 CODES.update(life_props.CODES)
+# the Foraging Isle's family (2026-12-17, the rebuilt Foraging Isle): forage_props.py, codes 9400..9599
+CODES.update(forage_props.CODES)
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -183,6 +186,7 @@ FOOT.update(dungeon_props.FOOT)
 FOOT.update(capital_props.FOOT)
 FOOT.update(interior_props.FOOT)
 FOOT.update(life_props.FOOT)
+FOOT.update(forage_props.FOOT)
 
 
 def _save(img, name):
@@ -1768,6 +1772,10 @@ def main():
     built.update(gear)
     lights.update(gear_lights)
     bases.update(gear_bases)
+    fo, fo_lights, fo_bases = forage_props.build(sys.modules[__name__])
+    built.update(fo)
+    lights.update(fo_lights)
+    bases.update(fo_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

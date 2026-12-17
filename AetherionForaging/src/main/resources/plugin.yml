@@ -13,8 +13,8 @@ softdepend:
 
 commands:
   forageadmin:
-    description: Foraging admin helpers (isle paste).
-    usage: /forageadmin isle clear|paste|paste here
+    description: Foraging admin helpers (isle scan, habitats, weather, grove, guide).
+    usage: /forageadmin isle scan|ensurearea · habitat … · weather · grove · guide
     aliases: [forageadm]
     permission: aetherion.forage.admin
 

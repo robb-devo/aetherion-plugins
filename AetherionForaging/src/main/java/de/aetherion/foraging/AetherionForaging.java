@@ -164,10 +164,11 @@ public class AetherionForaging extends JavaPlugin {
         if (!getConfig().contains("rituals.grove.x") || getConfig().isSet("rituals.rain_grove")) {
             getConfig().set("rituals.enabled", true);
             getConfig().set("rituals.grove.world", getConfig().getString("forage-isle.world", "world"));
-            getConfig().set("rituals.grove.x", 560.5);
-            getConfig().set("rituals.grove.y", 91.0);
-            getConfig().set("rituals.grove.z", -200.5);
-            getConfig().set("rituals.grove.reach", 4.5);
+            // the rite table prop before the Wayshrine (the isle of 2026-12-17)
+            getConfig().set("rituals.grove.x", 619.5);
+            getConfig().set("rituals.grove.y", 90.0);
+            getConfig().set("rituals.grove.z", -146.5);
+            getConfig().set("rituals.grove.reach", 3.5);
             getConfig().set("rituals.buff-seconds", 240);
             getConfig().set("rituals.weather-seconds", 300);
             getConfig().set("rituals.rain_grove", null);

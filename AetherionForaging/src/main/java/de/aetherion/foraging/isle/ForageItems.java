@@ -35,7 +35,7 @@ public final class ForageItems {
         ELDER_ACORN(Grove.ELDERWOOD, Material.COCOA_BEANS, "Elder Acorn", "§a", 50, 8, 60,
                 "An acorn the squirrels argued over."),
         GLOAMCAP(Grove.GLOAMWOOD, Material.WARPED_FUNGUS, "Gloamcap", "§3", 75, 20, 140,
-                "A cap that glows under the shelf. Warm to the touch."),
+                "A cap that glows in the Gloamwood's dark. Warm to the touch."),
         BRINE_PEARL(Grove.BRINEFALL, Material.NAUTILUS_SHELL, "Brine Pearl", "§3", 80, 4, 30,
                 "Grown in a mangrove root where the falls land."),
         CANOPY_AMBER(Grove.CANOPY_CROWN, Material.GOLD_NUGGET, "Canopy Amber", "§e", 90, 10, 120,

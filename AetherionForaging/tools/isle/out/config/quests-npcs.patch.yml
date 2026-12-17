@@ -1,0 +1,11 @@
+# AetherionQuests npcs.yml: the Foraging cast that Quests seats. A deep patch: x, y, z, yaw, pitch change;
+# name, quest, dialog and service stay (the Canopy Clerk becomes Hollis Frost in the Java round: name, skin,
+# dialog lines). The ten placeholder NPCs of editor-npcs.yml on the old isle (mod_*) are removed there.
+npcs:
+  canopy_clerk:
+    world: world
+    x: 785.5
+    y: 116.0
+    z: -325.5
+    yaw: 180.0
+    pitch: 0.0

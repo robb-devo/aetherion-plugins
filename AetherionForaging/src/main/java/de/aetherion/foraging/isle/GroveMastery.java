@@ -99,7 +99,7 @@ public final class GroveMastery {
                 case 7 -> " §8· §6Crown Finds ×1.5 on " + wood.display();
                 default -> " §8· §a+1 wood cap on " + wood.display();
             };
-            player.sendMessage("§2✦ Grove Mastery §8· " + wood.colored() + " " + ForageText.roman(paid)
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.STAR, "§2✦ Grove Mastery §8· " + wood.colored() + " " + ForageText.roman(paid)
                     + " §8· §6+" + ForageText.coins(coins) + " coins" + perk);
             player.playSound(player.getLocation(), paid >= MAX_TIER ? Sound.UI_TOAST_CHALLENGE_COMPLETE : Sound.ENTITY_PLAYER_LEVELUP,
                     0.7f, paid >= MAX_TIER ? 1.0f : 1.4f);

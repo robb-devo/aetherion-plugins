@@ -122,21 +122,21 @@ public final class IsleGuideNpc implements Listener {
                                         "Triff die goldene Stelle, solange sie leuchtet: doppelter Schlag. Gold als letzter Schlag ist ein sauberer Schnitt."),
                         TalkDesk.Topic.of("Crown Finds?", NamedTextColor.GOLD, "What's a Crown Find?",
                                 "Sometimes the crown lets go of a glowing find as the tree falls. Catch it mid-air for bonus weight.",
-                                "§ePell§f at the Landing buys board orders — wood and Titans. That's the daily money loop.")
+                                "§ePell§f at the Sawyers' Clearing buys board orders — wood and Titans. That's the daily money loop.")
                                 .de("Kronenfunde?", "Was ist ein Kronenfund?",
                                         "Manchmal lässt die Krone beim Fallen einen leuchtenden Fund los. Fang ihn in der Luft.",
-                                        "§ePell§f am Anleger kauft Aufträge vom Brett — Holz und Titanen. Das ist das tägliche Geld."),
+                                        "§ePell§f in der Sawyers' Clearing kauft Aufträge vom Brett — Holz und Titanen. Das ist das tägliche Geld."),
                         TalkDesk.Topic.of("Who's who?", NamedTextColor.LIGHT_PURPLE, "Who else is on the isle?",
-                                "§ePell§f — Lumber Board. §6Tamsin§f — Grove Marks and bench gear. §dJuniper§f — Forest Ledger and sales.",
-                                "Walk the Landing tour once: me → Pell → Tamsin → Juniper. Updrafts carry you between pads.")
+                                "§ePell§f — Lumber Board, Sawyers' Clearing. §6Tamsin§f — Grove Marks and gear, her yard under the Ranger's Gate. §bHollis§f — samples, Frostpine Lodge. §dJuniper§f — the Forest Ledger, up the Ember Lift.",
+                                "The road climbs gate by gate: the Ranger's Gate at Foraging 5, the Let-Down Bridge at 12, the Ember Lift at 20, the Root Arch at 30. Old Hazel waits at the Old Heart.")
                                 .de("Wer ist wer?", "Wer ist noch auf der Insel?",
-                                        "§ePell§f — Holzbrett. §6Tamsin§f — Grove Marks und Ausrüstung. §dJuniper§f — Waldbuch und Verkauf.",
-                                        "Lauf einmal die Anleger-Tour: ich → Pell → Tamsin → Juniper. Aufwinde tragen dich."),
+                                        "§ePell§f — Lumber Board, Sawyers' Clearing. §6Tamsin§f — Grove Marks und Ausrüstung, ihr Hof unter dem Ranger's Gate. §bHollis§f — Proben, Frostpine Lodge. §dJuniper§f — das Forest Ledger, oben am Ember Lift.",
+                                        "Die Straße steigt Tor um Tor: das Ranger's Gate ab Foraging 5, die Let-Down Bridge ab 12, der Ember Lift ab 20, der Root Arch ab 30. Am Old Heart wartet Old Hazel."),
                         TalkDesk.Topic.of("Bark & events?", NamedTextColor.RED, "Elderbark? Bark Blight?",
-                                "§6Elderbark§f and §8Nightbark§f are rare heartwoods from chops. Two different kinds feed the magic table by the dock.",
+                                "§6Elderbark§f and §8Nightbark§f are rare heartwoods from chops. Two different kinds feed the rite table at the Wayshrine, along the shrine path.",
                                 "§cBark Blight§f is an isle event — beetles nip at your ankles. Squash them for coins and Standing.")
                                 .de("Rinde & Ereignisse?", "Elderbark? Bark Blight?",
-                                        "§6Elderbark§f und §8Nightbark§f sind seltene Kernhölzer. Zwei Sorten füttern den Zaubertisch am Steg.",
+                                        "§6Elderbark§f und §8Nightbark§f sind seltene Kernhölzer. Zwei Sorten füttern den Ritustisch am Wayshrine, den Schreinpfad entlang.",
                                         "§cBark Blight§f ist ein Insel-Ereignis — Käfer zwicken dich. Zerquetsch sie für Coins und Ansehen.")
                 ),
                 null, null,
@@ -403,14 +403,40 @@ public final class IsleGuideNpc implements Listener {
         return Math.max(16, plugin.getConfig().getInt("isle-guide.visibility-distance", 48));
     }
 
+    /** Her painted skin ({@code skins/cast/forage_canopy.png}, docs/npc/skins/paint_skins.py). */
+    private static final String CAST_SKIN = "forage_canopy";
+
+    /** {@code isle-guide.skin} (a name or URL) overrides the painted skin. */
     private void applySkin(Object data) {
         if (data == null) {
             return;
         }
-        String skin = plugin.getConfig().getString("isle-guide.skin", "MHF_Oak");
+        String skin = plugin.getConfig().getString("isle-guide.skin", "");
+        if (skin != null && !skin.isBlank()) {
+            try {
+                data.getClass().getMethod("setSkin", String.class).invoke(data, skin);
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
         try {
-            data.getClass().getMethod("setSkin", String.class).invoke(data, skin);
+            de.aetherion.core.npc.CastSkins.apply(plugin, data, CAST_SKIN, true, this::refreshSkin);
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the default body
+        }
+    }
+
+    /** The painted skin finished signing: put it on her now. */
+    private void refreshSkin() {
+        try {
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), FANCY_NAME);
+            if (npc == null) {
+                return;
+            }
+            de.aetherion.core.npc.CastSkins.apply(plugin, FancyNpcFacade.data(npc), CAST_SKIN, true, null);
+            FancyNpcFacade.updateForAll(npc);
         } catch (Throwable ignored) {
+            // the next start shows it
         }
     }
 

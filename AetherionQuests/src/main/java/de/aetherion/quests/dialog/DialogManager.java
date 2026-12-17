@@ -1841,9 +1841,9 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("canopy_clerk_intro")) {
             return new String[] {
-                    "I want isle wood — compressed. Not harbour leftovers.",
-                    "Foraging §e5§f. Then one Compressed Oak, one Birch, one Spruce.",
-                    "Three samples. Fat payout. Then go chop, {player}."
+                    "Hollis Frost, Frostpine Lodge. I take isle wood, compressed. Not harbour leftovers.",
+                    "You're past the Ranger's Gate, so you've got the hands. One Compressed Oak, one Birch, one Spruce.",
+                    "Three samples, a fat payout and a booster. Then go chop, {player}."
             };
         }
 
@@ -2355,8 +2355,8 @@ public class DialogManager implements Listener {
                     "Taxed wood only. Untaxed wood is a lifestyle I won't enable."
             };
             case "canopy_clerk" -> new String[] {
-                    "Samples filed. Oak, birch, spruce — canopy approved.",
-                    "Come back when the isle invents a fourth tree, {player}. Until then: chop."
+                    "Samples filed. Oak, birch, spruce — the Lodge's books are square.",
+                    "The Crown and the Mesa wait past the Let-Down Bridge, {player}. Foraging 12 and it comes down."
             };
             case "dock_scaler" -> new String[] {
                     "Scale sample filed. Cod compressed. Clipboard still wet. Fine.",

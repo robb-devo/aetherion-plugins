@@ -1,0 +1,228 @@
+# AetherionForaging forage-isle.yml for the new isle ("The Old Heart"): the whole file, and the jar's
+# bundled default too (ForageConfig.mergeDefaults adds back every key the live file lacks: with the old
+# default in the jar, the old landmarks and drafts would come back). The old isle's ids are gone on purpose.
+# Written by AetherionForaging/tools/isle/places.py from the built isle. Do not edit by hand.
+# Anchors are standing spots (feet), tested on the built blocks. A landmark with grove: overrides the
+# district grid inside its box; the smallest box that holds a spot is the place (ForageIsle.landmarkAt).
+# Updrafts: the shaft above from is clear to to's height + 3, the glide across is clear (places.py proves
+# both). level: the Foraging level the Java round gates each draft with (DESIGN.md section 9).
+# cast: heart_keeper (Old Hazel, the Heartwarden) is a new role for ForageCast. placed: false, so the
+# plugin seats everyone on the new anchors at its first start (auto-place). skin: "" = the painted cast skin
+# in the jar (skins/cast/forage_*.png, docs/npc/skins/paint_skins.py); a name or URL here overrides it.
+version: 2
+enabled: true
+landmarks:
+  landing:
+    display: The Landing
+    grove: elderwood
+    anchor: 559.5 90 -207.5
+    min: 550 85 -217
+    max: 582 103 -188
+    blurb: "Where the pad from Forager's Leap sets you down. Miss Canopy keeps her post by the road."
+  sawyers_clearing:
+    display: "The Sawyers' Clearing"
+    grove: elderwood
+    anchor: 650.5 96 -272.5
+    min: 637 91 -286
+    max: 663 111 -260
+    blurb: "The saw shed, the log pond and the Lumber Board. Pell posts the day's orders."
+  woodwrights_yard:
+    display: "The Woodwright's Yard"
+    grove: elderwood
+    anchor: 665.5 97 -317.5
+    min: 653 92 -330
+    max: 677 112 -306
+    blurb: "Tamsin's workshop under the Ranger's Gate: grove marks, tools, a grindstone."
+  wayshrine:
+    display: The Wayshrine
+    grove: elderwood
+    anchor: 621.5 90 -143.5
+    min: 611 85 -154
+    max: 631 105 -134
+    blurb: A sapling of the Old Heart in a stone chapel. The rite table stands before it.
+  rangers_gate:
+    display: "The Ranger's Gate"
+    anchor: 701.5 106 -329.5
+    min: 699 102 -337
+    max: 710 117 -323
+    blurb: The gatehouse on the ramp to Frostpine Ridge. Foragers of level 5 pass.
+  frostpine_lodge:
+    display: The Frostpine Lodge
+    grove: frostpine
+    anchor: 785.5 116 -319.5
+    min: 772 111 -333
+    max: 798 131 -307
+    blurb: A stone and log lodge under the crag. Hollis Frost takes the deliveries.
+  frost_horn:
+    display: The Frost Horn
+    grove: frostpine
+    anchor: 810.5 121 -394.5
+    min: 801 114 -404
+    max: 819 134 -386
+    blurb: "A look-out on the headland's tip, with the signal horn and a spyglass."
+  let_down_bridge:
+    display: The Let-Down Bridge
+    anchor: 876.5 115 -298.5
+    min: 868 109 -302
+    max: 884 130 -290
+    blurb: The rope bridge over the gorge. It comes down for foragers of level 12.
+  bamboo_camp:
+    display: The Bamboo Camp
+    grove: crown
+    anchor: 872.5 124 -210.5
+    min: 861 117 -222
+    max: 883 137 -200
+    blurb: "A hut on stilts on the Crown's shelf, racks of drying cane, a fire pit."
+  resin_camp:
+    display: The Resin Camp
+    grove: sunscar
+    anchor: 783.5 120 -25.5
+    min: 770 115 -39
+    max: 796 135 -13
+    blurb: "The tappers' tent on the Sun Prow, resin pots in the shade of the acacias."
+  ember_lift:
+    display: The Ember Lift
+    anchor: 724.5 126 -106.5
+    min: 717 122 -115
+    max: 731 150 -99
+    blurb: The lift up the sheer face to the Gloamwood. It runs for foragers of level 20.
+  ledger_house:
+    display: The Ledger House
+    grove: gloamwood
+    anchor: 705.5 132 -195.5
+    min: 693 127 -208
+    max: 717 147 -184
+    blurb: "Juniper's archive of the Forest Ledger, deep in the Gloamwood."
+  root_door:
+    display: The Root Door
+    grove: gloamwood
+    anchor: 722.5 152 -195.5
+    min: 717 152 -201
+    max: 727 163 -189
+    blurb: "A door between the Old Heart's roots. It stays shut."
+  stilt_house:
+    display: The Stilt House
+    grove: brinefall
+    anchor: 736.5 151 -287.5
+    min: 727 146 -298
+    max: 744 166 -283
+    blurb: "A mangrove house over the lower pool, at the boardwalk's end."
+  root_arch:
+    display: The Root Arch
+    anchor: 788.5 155 -268.5
+    min: 786 151 -276
+    max: 797 166 -262
+    blurb: "The Old Heart's roots arch over the road to the Blossom Shelf. Level 30."
+  petal_shrine:
+    display: The Petal Shrine
+    grove: blossom
+    anchor: 802.5 161 -232.5
+    min: 791 155 -244
+    max: 813 175 -222
+    blurb: An open cherry pavilion with a bell and an offering bowl.
+  old_heart:
+    display: The Old Heart
+    grove: blossom
+    anchor: 773.5 175 -190.5
+    min: 731 164 -238
+    max: 799 250 -170
+    blurb: The mother tree on the summit. Nobody fells it.
+  hazels_bower:
+    display: "Old Hazel's Bower"
+    grove: blossom
+    anchor: 769.5 174 -185.5
+    min: 758 169 -197
+    max: 780 189 -175
+    blurb: "The Heartwarden's lean-to between two boulders, in the Old Heart's shade."
+  crown_bridge:
+    display: Crown Bridge
+    anchor: 902.5 116 -198.5
+    min: 897 109 -205
+    max: 907 121 -194
+    blurb: A timber bridge on the crown road.
+  petal_bridge:
+    display: Petal Bridge
+    anchor: 834.5 165 -195.5
+    min: 829 157 -201
+    max: 839 169 -192
+    blurb: A stone bridge on the blossom road.
+  shrine_footbridge:
+    display: Shrine Footbridge
+    anchor: 580.5 91 -187.5
+    min: 576 84 -193
+    max: 584 96 -184
+    blurb: A timber bridge on the shrine path.
+  chimney_footbridge:
+    display: Chimney Footbridge
+    anchor: 660.5 97 -206.5
+    min: 654 90 -211
+    max: 666 102 -203
+    blurb: A timber bridge on the gloam path.
+  spill_bridge:
+    display: Spill Bridge
+    anchor: 699.5 136 -211.5
+    min: 694 128 -218
+    max: 704 140 -206
+    blurb: A stone bridge on the gloam road.
+updrafts:
+  sunscar_draft:
+    display: Sunscar Draft
+    from: 676.5 94 -83.5
+    to: 703.5 123 -76.5
+    level: 12
+  gloam_chimney:
+    display: Gloam Chimney
+    from: 663.5 97 -199.5
+    to: 691.5 133 -201.5
+    level: 20
+  heart_draft:
+    display: Heart Draft
+    from: 716.5 134 -175.5
+    to: 740.5 173 -191.5
+    level: 30
+cast:
+  auto-place: true
+  visibility-distance: 40
+  board_clerk:
+    anchor: 655.5 96 -275.5
+    yaw: 90.0
+    skin: ""
+    placed: false
+  woodwright:
+    anchor: 671.5 97 -316.5
+    yaw: -90.0
+    skin: ""
+    placed: false
+  archivist:
+    anchor: 705.5 132 -192.5
+    yaw: 0.0
+    skin: ""
+    placed: false
+  heart_keeper:
+    anchor: 774.5 174 -182.5
+    yaw: -90.0
+    skin: ""
+    placed: false
+# ── Tuning ─────────────────────────────────────────────────────────────────────────────────────
+tuning:
+  # Crown Finds: base chance a felled tree drops a find from its crown.
+  crown-find-chance: 0.07
+  # Trees with at least this many logs are Titans (two-stage fell).
+  titan-logs: 40
+  # Widowmaker: tall trees can drop a loose limb on you after the fell.
+  widowmaker-min-logs: 14
+  widowmaker-chance: 0.12
+  # District extras (saplings, petals, cocoa…) per fell.
+  extras-chance: 0.22
+  updraft-speed: 1.05
+
+events:
+  enabled: true
+  # Seconds between isle events while foragers are on the isle (random in range).
+  interval-min-seconds: 420
+  interval-max-seconds: 660
+  warmup-seconds: 20
+
+critters:
+  enabled: true
+  global-cap: 14
