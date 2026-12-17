@@ -1,0 +1,723 @@
+{
+ "textures": {
+  "s": "minecraft:block/stripped_spruce_log",
+  "particle": "minecraft:block/stripped_spruce_log"
+ },
+ "elements": [
+  {
+   "from": [
+    7.552,
+    12.352,
+    2.496
+   ],
+   "to": [
+    8.448,
+    13.248,
+    8.256
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.552,
+    12.352,
+    8.256
+   ],
+   "to": [
+    8.448,
+    13.248,
+    14.016
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.552,
+    12.352,
+    14.016
+   ],
+   "to": [
+    8.448,
+    13.248,
+    19.776
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.552,
+    12.352,
+    19.776
+   ],
+   "to": [
+    8.448,
+    13.248,
+    25.536
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      2.24
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.4,
+      2.24
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.24,
+      14.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.872,
+    -6.4,
+    3.136
+   ],
+   "to": [
+    8.128,
+    12.48,
+    24.896
+   ],
+   "faces": {
+    "east": {
+     "texture": "aetherion:item/world/smack_sail",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/smack_sail",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    7.68,
+    -6.848,
+    2.496
+   ],
+   "to": [
+    8.32,
+    -6.208,
+    8.176
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.68,
+    -6.848,
+    8.176
+   ],
+   "to": [
+    8.32,
+    -6.208,
+    13.856
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.68,
+    -6.848,
+    13.856
+   ],
+   "to": [
+    8.32,
+    -6.208,
+    19.536
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.68,
+    -6.848,
+    19.536
+   ],
+   "to": [
+    8.32,
+    -6.208,
+    25.216
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      14.2,
+      1.6
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      14.2
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    2.143,
+    1.023,
+    3.065
+   ],
+   "scale": [
+    0.5038,
+    0.5038,
+    0.5038
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.004,
+    3.133,
+    -1.004
+   ],
+   "scale": [
+    0.2361,
+    0.2361,
+    0.2361
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.004,
+    3.133,
+    -1.004
+   ],
+   "scale": [
+    0.2361,
+    0.2361,
+    0.2361
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.904,
+    3.637,
+    0.751
+   ],
+   "scale": [
+    0.2125,
+    0.2125,
+    0.2125
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.904,
+    3.637,
+    0.751
+   ],
+   "scale": [
+    0.2125,
+    0.2125,
+    0.2125
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.933,
+    -1.17
+   ],
+   "scale": [
+    0.1944,
+    0.1944,
+    0.1944
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    -0.0,
+    15.917,
+    10.656
+   ],
+   "scale": [
+    0.6076,
+    0.6076,
+    0.6076
+   ]
+  }
+ }
+}

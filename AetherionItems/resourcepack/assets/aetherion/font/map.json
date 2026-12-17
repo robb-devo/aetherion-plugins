@@ -526,6 +526,78 @@
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\udbce\udf71\udbce\udf72\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000",
     "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
    ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_1.png",
+   "ascent": 0,
+   "height": 1,
+   "chars": [
+    "\udbff\udc00\udbff\udc08\udbff\udc10\udbff\udc18\udbff\udc20\udbff\udc28\udbff\udc30\udbff\udc38\udbff\udc40\udbff\udc48"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_2.png",
+   "ascent": 0,
+   "height": 2,
+   "chars": [
+    "\udbff\udc01\udbff\udc09\udbff\udc11\udbff\udc19\udbff\udc21\udbff\udc29\udbff\udc31\udbff\udc39\udbff\udc41\udbff\udc49"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_3.png",
+   "ascent": 0,
+   "height": 3,
+   "chars": [
+    "\udbff\udc02\udbff\udc0a\udbff\udc12\udbff\udc1a\udbff\udc22\udbff\udc2a\udbff\udc32\udbff\udc3a\udbff\udc42\udbff\udc4a"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_4.png",
+   "ascent": 0,
+   "height": 4,
+   "chars": [
+    "\udbff\udc03\udbff\udc0b\udbff\udc13\udbff\udc1b\udbff\udc23\udbff\udc2b\udbff\udc33\udbff\udc3b\udbff\udc43\udbff\udc4b"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_5.png",
+   "ascent": 0,
+   "height": 5,
+   "chars": [
+    "\udbff\udc04\udbff\udc0c\udbff\udc14\udbff\udc1c\udbff\udc24\udbff\udc2c\udbff\udc34\udbff\udc3c\udbff\udc44\udbff\udc4c"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_6.png",
+   "ascent": 0,
+   "height": 6,
+   "chars": [
+    "\udbff\udc05\udbff\udc0d\udbff\udc15\udbff\udc1d\udbff\udc25\udbff\udc2d\udbff\udc35\udbff\udc3d\udbff\udc45\udbff\udc4d"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_7.png",
+   "ascent": 0,
+   "height": 7,
+   "chars": [
+    "\udbff\udc06\udbff\udc0e\udbff\udc16\udbff\udc1e\udbff\udc26\udbff\udc2e\udbff\udc36\udbff\udc3e\udbff\udc46\udbff\udc4e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/map/swatch_8.png",
+   "ascent": 0,
+   "height": 8,
+   "chars": [
+    "\udbff\udc07\udbff\udc0f\udbff\udc17\udbff\udc1f\udbff\udc27\udbff\udc2f\udbff\udc37\udbff\udc3f\udbff\udc47\udbff\udc4f"
+   ]
   }
  ]
 }

@@ -80,7 +80,7 @@ public final class CastBook {
                 "Thirty years on this pier. Still counting crates."};
         v.farewell = new String[] {"Mind the edge. Water's cold and I'm not diving."};
         topic(v, "Who are you, exactly?",
-                "Egon. I equip boats. It's in the name.",
+                "I equip boats. Says so right in my name.",
                 "Thirty years on this pier. Boats come in bare and leave rigged.");
         topic(v, "What is this place?",
                 "Anker Harbour. Boats in, cargo out.",
@@ -101,7 +101,7 @@ public final class CastBook {
         v.greet = new String[] {"{player}! Heard any trees fall lately?", "Arms sore yet, {player}? Good."};
         v.greetGrad = new String[] {"There's the chopper. Trees still whisper about you, {player}."};
         v.idle = new String[] {"Timber!… sorry. Habit.", "That oak's looking at me funny.",
-                "Birch is just oak that gave up.", "Call me Forager. It sounds kinder."};
+                "Birch is just oak that gave up.", "Somebody should repaint that sign. Forager sounds kinder."};
         v.farewell = new String[] {"Mind your toes. Axes don't."};
         topic(v, "Lumberjack or Forager?",
                 "Sign says Lumberjack. I say Forager.",
@@ -278,7 +278,7 @@ public final class CastBook {
                 "Five fish, {player}. Cast. Wait. §eREEL§f on green.",
                 "Miss the window, the fish leaves. So would I."
         };
-        v.greetNew = new String[] {"Tackle. Harbour practice first, {player}. Then the west pad."};
+        v.greetNew = new String[] {"Harbour practice first, {player}. Then the west pad."};
         v.greet = new String[] {"Line's calling, {player}.", "Wind's right. Fish aren't."};
         v.greetGrad = new String[] {"{player}. Real water's on the west pad — Fishing Isle."};
         v.idle = new String[] {
@@ -348,7 +348,7 @@ public final class CastBook {
         topic(v, "What happened here?", "Exams, monsters and paperwork, in that order.", "These days it's mostly paperwork, sadly.");
 
         v = voice("farm_isle_guide");
-        v.greetNew = new String[] {"Harlow. Farming Isle pad's down the road, {player}. Elsie teaches the rest."};
+        v.greetNew = new String[] {"Farming Isle pad's down the road, {player}. Elsie teaches the rest."};
         v.greet = new String[] {"Pad's that way, {player}. Arrow knows.", "Soil's good today, {player}."};
         v.idle = new String[] {
                 "The soil on the Farming Isle is better than here. Don't tell the farmer I said that.",
@@ -385,7 +385,7 @@ public final class CastBook {
         };
         v.farewell = new String[] {"Come back richer. Or poorer. I'm not picky."};
         topic(v, "Any tips?", "House always wins.", "I'm the house's cousin. I do alright.");
-        topic(v, "Are you actually lucky?", "Lucky Vince. It's in the name.", "Names lie, {player}.");
+        topic(v, "Are you actually lucky?", "Says so right in my name.", "Names lie, {player}.");
         v.greetLegend = lines("{player}! A hundred says the mad king's a bedtime story. In?");
         v.greetDoubt = lines("{player}. That bet about the king? Off. Don't ask.");
         story(v, 5, "The mad king?",
@@ -413,7 +413,7 @@ public final class CastBook {
                         "Then the people go quiet too. Keep playing. Please."));
 
         v = voice("eldervale_welcome");
-        v.greetNew = new String[] {"Maren. Eldervale landing, {player}. Ask before you dig deep."};
+        v.greetNew = new String[] {"Eldervale landing, {player}. Ask before you dig deep."};
         v.greet = new String[] {"Back on the mountain, {player}? Good lungs."};
         v.idle = new String[] {
                 "Wrap up warm. Snow comes to Eldervale by nightfall, every single night.",
@@ -472,7 +472,7 @@ public final class CastBook {
                         "So I stopped. I'm very good at stopping."));
 
         v = voice("forage_pad_guide");
-        v.greetNew = new String[] {"Twig! Slime pad → Foraging Isle, {player}. Jump. Arrow's on it."};
+        v.greetNew = new String[] {"Slime pad → Foraging Isle, {player}. Jump. Arrow's on it."};
         v.greet = new String[] {"Pad's right there, {player}. Knees bent!", "Back from the isle, {player}? Smell that spruce!"};
         v.idle = new String[] {
                 "The pad is a bit sticky today. That's the good kind of sticky, I promise.",
@@ -701,7 +701,7 @@ public final class CastBook {
         v.decline = "Not right now, Nell.";
         v.onAccept = new String[] {"Thank you! I'll keep my lamp on till you're back."};
         v.onDecline = new String[] {"Okay. I'll ask again later. I'm good at asking."};
-        v.greetNew = new String[] {"Hi! Are you new? I'm Nell."};
+        v.greetNew = new String[] {"Hi! Are you new? I've never seen you at the bells."};
         v.greet = new String[] {"Hi, {player}! I learned a new note. It's the same note."};
         v.greetGrad = v.greet;
         v.greetDoubt = lines("Mother Berit called me 'little miss' again.");
@@ -802,7 +802,7 @@ public final class CastBook {
                 new Beat("egon", "I want my crate back."),
                 new Beat("fishmonger", "The fish is IN the crate."));
         banter(new Beat("forage_pad_guide", "Lumberjack! Try the pad!"),
-                new Beat("lumberjack", "Forager. And no. Trees don't bounce."),
+                new Beat("lumberjack", "Please, not that word. And no. Trees don't bounce."),
                 new Beat("forage_pad_guide", "Isle trees kind of do."));
         banter(new Beat("lumberjack", "Twig. Bark in your hair again."),
                 new Beat("forage_pad_guide", "It's a look."));

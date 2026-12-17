@@ -40,6 +40,7 @@ import life_props
 import main_props
 import capital_props
 import mine_props
+import scene_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -150,8 +151,13 @@ CODES.update(capital_props.CODES)
 CODES.update(interior_props.CODES)
 # the island people's working gear (2026-12-17, the life round: AetherionQuests' LifeWork): life_props.py, 8970..8999
 CODES.update(life_props.CODES)
-# the Foraging Isle's family (2026-12-17, the rebuilt Foraging Isle): forage_props.py, codes 9400..9599
+# the Foraging Isle's family (2026-12-17, the rebuilt Foraging Isle): forage_props.py, codes from 9400 (9467 today)
 CODES.update(forage_props.CODES)
+# the main island's scenes and its lamps by the hour (2026-12-17, round islelife: AetherionCore world.scene):
+# scene_props.py, codes 9500..9599 (the street lamps' unlit twins, the cog, the smack, the beam ...)
+assert not set(forage_props.CODES.values()) & set(scene_props.CODES.values()), 'forage and scene codes overlap'
+CODES.update(scene_props.CODES)
+assert len(set(CODES.values())) == len(CODES), 'two models share a code'
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -1776,6 +1782,11 @@ def main():
     built.update(fo)
     lights.update(fo_lights)
     bases.update(fo_bases)
+    sc, sc_lights, sc_bases = scene_props.build(sys.modules[__name__], built)
+    built.update(sc)
+    lights.update(sc_lights)
+    bases.update(sc_bases)
+    FOOT.update(scene_props.FOOT)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

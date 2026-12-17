@@ -349,6 +349,12 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
         if (compass == null || player == null) {
             return null;
         }
+        // an island errand taken up after the quest leads the radar as it leads the arrows (round islelife)
+        org.bukkit.Location errand = de.aetherion.quests.isle.IsleErrands.leadTarget(player);
+        if (errand != null) {
+            de.aetherion.quests.ui.TargetDebug.note(player, "radar", "errand", errand);
+            return errand;
+        }
         org.bukkit.Location quest = compass.targetLocation(player);
         if (quest != null) {
             de.aetherion.quests.ui.TargetDebug.note(player, "radar", "quest", quest);

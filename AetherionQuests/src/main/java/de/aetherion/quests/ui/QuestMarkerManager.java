@@ -601,6 +601,11 @@ public class QuestMarkerManager implements Listener {
         }
 
         if (LivingNpcService.isLiving(npc.getId())) {
+            // sitting, asleep or riding (the NPC days): over its head, low over a sleeper's bed
+            Location posed = de.aetherion.quests.npc.LifeDirector.badgeFeet(npc.getId());
+            if (posed != null && posed.getWorld() != null) {
+                return posed.add(0.0, TalkChrome.BADGE_Y, 0.0);
+            }
             LivingNpcService living = plugin.getLivingNpcService();
             Location livingLoc = living == null ? null : living.locationOf(npc.getId());
             if (livingLoc == null && plugin.getNpcDataStorage() != null) {

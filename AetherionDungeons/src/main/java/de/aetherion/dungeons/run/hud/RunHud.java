@@ -2,6 +2,7 @@ package de.aetherion.dungeons.run.hud;
 
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BarSync;
+import de.aetherion.core.api.CompassGoal;
 import de.aetherion.core.api.HudTop;
 import de.aetherion.dungeons.run.Run;
 
@@ -16,21 +17,17 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * A run on the HUD: the Goal bar (the one thing to do now) and the three Side cards under it (the party, the
- * clock against par, the run map). Everything is claimed through Core's HudTop; nothing is a vanilla boss bar look.
+ * A run on the HUD: ONE card, top right (2026-12-17, Robb's first run: the goal, the party, the clock and the map were
+ * four cards and "wirkt etwas wirr"). The card says the one thing to do now, with an arrow and the metres to where it
+ * is, and the clock against par on its second row. The party went to the left under the status tile (Items
+ * PartyPlate), the run's rooms into the compass (Core HudMap, {@link Run#mapPlan}); the compass's mark points where
+ * the arrow does ({@link CompassGoal}).
  */
 public final class RunHud {
 
     private static final class Bars {
         final BossBar goal = Bukkit.createBossBar("", BarColor.PURPLE, BarStyle.SOLID);
-        final BossBar party = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
-        final BossBar clock = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SOLID);
-        final BossBar map = Bukkit.createBossBar("", BarColor.WHITE, BarStyle.SOLID);
         boolean shown;
-
-        BossBar[] all() {
-            return new BossBar[] {goal, party, clock, map};
-        }
     }
 
     private final Map<UUID, Bars> bars = new HashMap<>();
@@ -42,48 +39,50 @@ public final class RunHud {
             if (!mine.shown) {
                 mine.shown = true;
                 HudTop.show(player, mine.goal, HudTop.Tier.PROGRESS, 15);
-                HudTop.show(player, mine.party, HudTop.Tier.STATUS, 3);
-                HudTop.show(player, mine.clock, HudTop.Tier.STATUS, 2);
-                HudTop.show(player, mine.map, HudTop.Tier.STATUS, 1);
-                for (BossBar bar : mine.all()) {
-                    BarSync.visible(bar, true);
-                }
+                BarSync.visible(mine.goal, true);
             }
             Run.Goal goal = run.goal(player);
-            BarSync.title(mine.goal, BarChrome.legacy(BarChrome.Family.DUNGEON, goal.icon(), goal.text()));
+            String text = goal.text() + run.way(player) + " §8¦ " + run.clockLine(player);
+            BarSync.title(mine.goal, BarChrome.legacy(BarChrome.Family.DUNGEON, goal.icon(), text));
             BarSync.progress(mine.goal, Math.max(0.0, Math.min(1.0, goal.progress())));
-            BarSync.title(mine.party, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.FLAG,
-                    run.partyLine(player)));
-            BarSync.progress(mine.party, run.livingShare());
-            BarSync.title(mine.clock, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.HOURGLASS,
-                    run.clockLine(player)));
-            BarSync.progress(mine.clock, run.parShare());
-            BarSync.title(mine.map, BarChrome.legacy(BarChrome.Family.DUNGEON, BarChrome.Icon.COMPASS,
-                    run.mapLine(player)));
-            BarSync.progress(mine.map, run.fightShare());
+            try {
+                CompassGoal.set(player, run.next(player));
+            } catch (LinkageError ignored) {
+                // an older Core: the card's arrow alone
+            }
         }
     }
 
     public void remove(Player player) {
         Bars mine = bars.remove(player.getUniqueId());
+        try {
+            CompassGoal.clear(player);
+        } catch (LinkageError ignored) {
+            // an older Core
+        }
         if (mine == null) {
             return;
         }
-        for (BossBar bar : mine.all()) {
-            HudTop.hide(player, bar);
-            HudTop.hideAll(bar);
-            bar.removeAll();
-            bar.setVisible(false);
-        }
+        HudTop.hide(player, mine.goal);
+        HudTop.hideAll(mine.goal);
+        mine.goal.removeAll();
+        mine.goal.setVisible(false);
     }
 
     public void clear() {
-        for (Bars mine : bars.values()) {
-            for (BossBar bar : mine.all()) {
-                HudTop.hideAll(bar);
-                bar.removeAll();
-                bar.setVisible(false);
+        for (Map.Entry<UUID, Bars> entry : bars.entrySet()) {
+            Player player = Bukkit.getPlayer(entry.getKey());
+            if (player != null) {
+                try {
+                    CompassGoal.clear(player);
+                } catch (LinkageError ignored) {
+                    // an older Core
+                }
             }
+            BossBar bar = entry.getValue().goal;
+            HudTop.hideAll(bar);
+            bar.removeAll();
+            bar.setVisible(false);
         }
         bars.clear();
     }

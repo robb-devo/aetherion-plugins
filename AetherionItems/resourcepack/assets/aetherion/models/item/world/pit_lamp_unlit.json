@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/pit_lamp",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.914,
+    0.631,
+    -0.692
+   ],
+   "scale": [
+    0.2502,
+    0.2502,
+    0.2502
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.429,
+    2.094,
+    0.429
+   ],
+   "scale": [
+    0.1172,
+    0.1172,
+    0.1172
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.429,
+    2.094,
+    0.429
+   ],
+   "scale": [
+    0.1172,
+    0.1172,
+    0.1172
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.386,
+    2.149,
+    0.181
+   ],
+   "scale": [
+    0.1055,
+    0.1055,
+    0.1055
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.386,
+    2.149,
+    0.181
+   ],
+   "scale": [
+    0.1055,
+    0.1055,
+    0.1055
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.499,
+    2.077,
+    0.0
+   ],
+   "scale": [
+    0.0966,
+    0.0966,
+    0.0966
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    1.56,
+    13.241,
+    7.0
+   ],
+   "scale": [
+    0.3017,
+    0.3017,
+    0.3017
+   ]
+  }
+ },
+ "textures": {
+  "g": "aetherion:item/world/lantern_glass_dark"
+ }
+}

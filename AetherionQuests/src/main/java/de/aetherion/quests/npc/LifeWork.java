@@ -1,5 +1,7 @@
 package de.aetherion.quests.npc;
 
+import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.SceneAccess;
 import de.aetherion.core.api.Vfx;
 import de.aetherion.core.npc.FancyNpcFacade;
 
@@ -180,7 +182,7 @@ final class LifeWork {
         d.hand(a, d.rest(a), "rest");
         LifePlan.Post p = a.post();
         if (p != null && a.way == null) {
-            d.turn(a, p.yaw(), 0f, 6);
+            d.turn(a, p.faces(), 0f, 6);
         }
         d.turnToPlayer(a, true);
         a.nextWork = d.now + (long) ((60 + ThreadLocalRandom.current().nextInt(170)) / d.pace);
@@ -534,7 +536,11 @@ final class LifeWork {
         return j;
     }
 
-    /** Lights the lamp of this post with the pole at dusk, puts it out at dawn. */
+    /**
+     * Lights the lamp of this post with the pole, or puts it out: as the post says ({@code lamp_on}, plan version 2),
+     * else by the hour (lit by evening, put out by dawn). The lamp itself (its light block and its model) is Core's
+     * scene engine's: told through SceneAccess; nothing more where scenes are off.
+     */
     private Job lamp(LifeDirector.Actor a, LifePlan.Post post) {
         if (post.lamp() == null) {
             return gaze(a);
@@ -546,7 +552,7 @@ final class LifeWork {
         double dz = lamp.getZ() - a.pos.getZ();
         double h = lamp.getY() - (a.pos.getY() + 1.6);
         float pitch = (float) -Math.toDegrees(Math.atan2(h, Math.max(0.5, Math.sqrt(dx * dx + dz * dz))));
-        boolean dawn = LifePlan.within(LifePlan.dayTick(d.world.getFullTime()), 22000, 2000);
+        boolean lit = LifePlan.lampLit(post.lampOn(), LifePlan.dayTick(d.world.getFullTime()));
         Job j = new Job("light_lamp", 80);
         at(j, 0, () -> {
             hold(a, "prop:lighting_pole");
@@ -554,16 +560,38 @@ final class LifeWork {
         });
         at(j, 14, () -> swing(a));
         at(j, 22, () -> {
-            if (dawn) {
-                sprite(Vfx.Sprite.SMOKE, lamp, Vfx.SMOKE, 2, 0.08, 0.15, up(0.03), 30);
-            } else {
+            if (lit) {
                 Vfx.flame(lamp, Vfx.FIRE, 0.2, 30);
                 Vfx.spark(lamp, Vfx.SPARK, 0.12);
+            } else {
+                sprite(Vfx.Sprite.SMOKE, lamp, Vfx.SMOKE, 2, 0.08, 0.15, up(0.03), 30);
             }
+            light(post.lamp(), lit);
         });
         at(j, 30, () -> swing(a));
         at(j, 54, () -> d.turn(a, base, 0f, 5));
         return j;
+    }
+
+    /**
+     * Tells Core's scene engine the lamp is lit or out. The plan's lamp point names the lamp's light block (its corner
+     * or its middle); a point one cell off (the flame over it, the post under it) finds it too.
+     */
+    private void light(LifePlan.Point at, boolean lit) {
+        try {
+            SceneAccess scenes = AetherServices.scenes();
+            if (scenes == null || d.world == null) {
+                return;
+            }
+            int x = (int) Math.floor(at.x());
+            int y = (int) Math.floor(at.y());
+            int z = (int) Math.floor(at.z());
+            if (!scenes.lamp(d.world, x, y, z, lit) && !scenes.lamp(d.world, x, y - 1, z, lit)) {
+                scenes.lamp(d.world, x, y + 1, z, lit);
+            }
+        } catch (LinkageError | RuntimeException ex) {
+            // a Core without scenes: the flame and the smoke are all there is
+        }
     }
 
     /** The crier unrolls the scroll, looks over the square and calls out (a bubble for the players near). */

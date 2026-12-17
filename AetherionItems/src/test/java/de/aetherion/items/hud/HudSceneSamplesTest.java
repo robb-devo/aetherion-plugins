@@ -10,11 +10,15 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.HudCanvas;
 import de.aetherion.core.api.HudFocus;
+import de.aetherion.core.api.HudMap;
 import de.aetherion.core.api.HudNotes;
 import de.aetherion.core.api.HudTop;
+import de.aetherion.core.api.PartyAccess;
+import de.aetherion.core.api.PartyFrames;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.combat.PlayerHud;
 import de.aetherion.items.combat.StaminaHud;
@@ -23,6 +27,7 @@ import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -96,6 +101,37 @@ class HudSceneSamplesTest {
         when(player.getNearbyEntities(org.mockito.ArgumentMatchers.anyDouble(), org.mockito.ArgumentMatchers.anyDouble(),
                 org.mockito.ArgumentMatchers.anyDouble())).thenReturn(List.of());
         return player;
+    }
+
+    /** A party mate standing near the viewer: {@code health} of 20, down = a shade in the Deep. */
+    private static Player mate(World world, String name, double x, double z, double health) {
+        Player mate = mock(Player.class);
+        UUID id = UUID.randomUUID();
+        lenient().when(mate.getUniqueId()).thenReturn(id);
+        lenient().when(mate.getName()).thenReturn(name);
+        lenient().when(mate.getWorld()).thenReturn(world);
+        lenient().when(mate.getLocation()).thenAnswer(call -> new Location(world, x, 65.0, z, 0f, 0f));
+        lenient().when(mate.getHealth()).thenReturn(health);
+        lenient().when(mate.isOnline()).thenReturn(true);
+        return mate;
+    }
+
+    /**
+     * A floor of the Deep as its run hands it to the compass (Dungeons RunMap): the lobby done, the passage lit, the
+     * next room fighting, a dark room behind it, the Warden's hall and the way out further on, a secret's mark.
+     */
+    private static HudMap.Plan deepPlan() {
+        List<HudMap.Box> boxes = new ArrayList<>();
+        boxes.add(new HudMap.Box(24, 10.5, 35, 14.5, HudMap.Paint.PATH));
+        boxes.add(new HudMap.Box(48.5, -10, 52.5, 1, HudMap.Paint.PATH_DARK));
+        boxes.add(new HudMap.Box(65, 10.5, 76, 14.5, HudMap.Paint.PATH_DARK));
+        boxes.add(new HudMap.Box(0, 0, 25, 25, HudMap.Paint.CLEARED));
+        boxes.add(new HudMap.Box(34, -3, 65, 28, HudMap.Paint.FIGHT));
+        boxes.add(new HudMap.Box(35, -41, 66, -10, HudMap.Paint.DARK));
+        boxes.add(new HudMap.Box(75, -8, 116, 33, HudMap.Paint.WARDEN));
+        boxes.add(new HudMap.Box(-11, 30, 14, 55, HudMap.Paint.EXIT));
+        boxes.add(new HudMap.Box(46.5, -29.5, 54.5, -21.5, HudMap.Paint.MARK));
+        return new HudMap.Plan(3, boxes);
     }
 
     private record Scene(String name, Component title) {
@@ -268,6 +304,47 @@ class HudSceneSamplesTest {
                             "§6Etwas Riesiges!  §ahält · dranbleiben  §6✦5", 21, 11, 5, 13, HudFocus.Tint.GOOD)
                     .markerIcon(BarChrome.Icon.FISH).time(0.78, HudFocus.Tint.GOOD).priority(10));
             scenes.add(paint("fish_fight_de", panel, carrier, ziehend));
+            when(areas.nameAt(any())).thenReturn("Lullveins");
+
+            // the Deep (2026-12-17, Robb's first run): ONE calm mission card with its way and the clock under it, the
+            // party under the status tile (a mate down as a shade), the floor's rooms turning in the compass
+            World run = world("aed_run_f1_scenes", Material.STONE);
+            Player diver = player(run, 20.5, 65.0, 12.5, 60f);
+            Player bjarne = mate(run, "Bjarne", 30.5, 12.5, 13.0);
+            Player shumi = mate(run, "Shuminite", 12.5, 20.5, 0.0);
+            Player niki = mate(run, "NikiTheLongNamedOne", 44.5, 4.5, 20.0);
+            lenient().when(niki.getAbsorptionAmount()).thenReturn(4.0);
+            PartyAccess party = mock(PartyAccess.class);
+            lenient().when(party.inParty(any())).thenReturn(true);
+            lenient().when(party.onlineMembers(any())).thenReturn(List.of(diver, bjarne, shumi, niki));
+            AetherServices.registerParty(party);
+            PartyFrames.down(shumi.getUniqueId(), true);
+            HudMap.source("scenes", viewer -> viewer.getWorld() == run ? deepPlan() : null);
+            Scene deepScene;
+            try {
+                when(areas.nameAt(any())).thenReturn("Zellenblock D");
+                BossBar goal = BossBar.bossBar(LegacyComponentSerializer.legacySection().deserialize(
+                        "§fZellenblock D · Gegner übrig 7 §8· §e↗ §742m §8¦ §7Zeit §f3:12 §8· §7Soll §f9:00"),
+                        0.4f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
+                HudTop.show(diver, goal, HudTop.Tier.PROGRESS);
+                deepScene = paint("deep_run", panel, carrier, diver);
+                scenes.add(deepScene);
+                Player taucher = player(run, 20.5, 65.0, 12.5, 200f);
+                lenient().when(party.onlineMembers(taucher)).thenReturn(List.of(taucher, bjarne));
+                BossBar lobby = BossBar.bossBar(LegacyComponentSerializer.legacySection().deserialize(
+                        "§fSprich mit dem Torwächter §8· §e→ §711m §8¦ §7Bereit §f1/2 §8· §7Start in §f14s"),
+                        0.5f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
+                HudTop.show(taucher, lobby, HudTop.Tier.PROGRESS);
+                scenes.add(paint("deep_lobby_turned", panel, carrier, taucher));
+            } finally {
+                AetherServices.clearParty(party);
+                PartyFrames.down(shumi.getUniqueId(), false);
+                HudMap.remove("scenes");
+            }
+            String deepJson = GsonComponentSerializer.gson().serialize(deepScene.title());
+            assertTrue(deepJson.contains("aetherion:map"), "the run's rooms are in the compass");
+            assertTrue(deepJson.contains("Bjarne") && deepJson.contains("Shuminite"), "the mates are under the tile");
+            assertFalse(deepJson.contains("NikiTheLongNamedOne"), "a long name is cut to its column");
             when(areas.nameAt(any())).thenReturn("Lullveins");
 
             String withMap = GsonComponentSerializer.gson().serialize(scenes.get(0).title());
