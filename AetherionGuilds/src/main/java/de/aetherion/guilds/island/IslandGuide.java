@@ -795,9 +795,9 @@ public final class IslandGuide implements Listener {
     }
 
     /**
-     * The Dock's stage beats: he says a few lines to the owner (in chat when he isn't around). The first ship is
-     * his own moment (the second quarry's parts and how a quarry is made, then the first land): there he speaks
-     * for himself instead.
+     * The Dock's stage beats: he says a few lines to the owner (on the caption plate when he isn't around). The
+     * first ship is his own moment (the second quarry's parts and how a quarry is made, then the first land): there
+     * he speaks for himself instead.
      */
     public void say(Player player, List<String> lines) {
         if (player == null || lines == null || lines.isEmpty()) {
@@ -805,8 +805,9 @@ public final class IslandGuide implements Listener {
         }
         Hand hand = hands.get(player.getUniqueId());
         if (hand == null || hand.at == null || !available()) {
+            // not the chat (it is for players): the caption plate, his name as its label
             for (String line : lines) {
-                player.sendMessage("§e" + name() + "§7: §f" + line);
+                Spoken.line(player, "§e" + name(), line);
             }
             return;
         }
@@ -1433,7 +1434,7 @@ public final class IslandGuide implements Listener {
             state.step = Step.HUB;
             advance(host, state);
             if (state.step == Step.DONE) {
-                speak(player, hand, List.of(t(player, "Oi! I'm " + name() + ".", "Moin! Ich bin " + name() + "."),
+                speak(player, hand, List.of(t(player, "Oi! Look at this place.", "Moin! Sieh dir das an."),
                                 t(player, "Hub, quarry, Mill, the lot: you don't need me. Nice work.",
                                         "Hub, Steinbruch, Mühle, alles da: mich brauchst du nicht. Saubere Arbeit.")),
                         List.of(reply(t(player, "What's next?", "Was kommt als Nächstes?"), NamedTextColor.GREEN,
@@ -1442,8 +1443,8 @@ public final class IslandGuide implements Listener {
                 return;
             }
             speak(player, hand, List.of(t(player,
-                            "Oi! I'm " + name() + ". Your quarry's already running. I'll show you the rest.",
-                            "Moin! Ich bin " + name() + ". Dein Steinbruch läuft ja schon. Ich zeig dir den Rest.")),
+                            "Oi! Your quarry's already running. I'll show you the rest.",
+                            "Moin! Dein Steinbruch läuft ja schon. Ich zeig dir den Rest.")),
                     List.of(reply(t(player, "Show me", "Zeig's mir"), NamedTextColor.GREEN, () -> brief(player, hand, false)),
                             reply(t(player, "I know the drill", "Kenn ich schon"), NamedTextColor.GRAY,
                                     () -> skip(player, hand))));
@@ -1467,10 +1468,10 @@ public final class IslandGuide implements Listener {
         // while it waits for a card or for the owner to come over)
         hand.waiting = null;
         speak(player, hand, lines(player,
-                List.of("Oi, welcome! I'm " + name() + ", your isle hand. This isle is your factory now.",
+                List.of("Oi, welcome! I'm your isle hand. This isle is your factory now.",
                         "Quarries dig, belts carry, machines press.",
                         "I'll show you the loop, one step at a time."),
-                List.of("Moin, willkommen! Ich bin " + name() + ", dein Inselhelfer. Diese Insel ist jetzt deine Fabrik.",
+                List.of("Moin, willkommen! Ich bin dein Inselhelfer. Diese Insel ist jetzt deine Fabrik.",
                         "Steinbrüche graben, Bänder tragen, Maschinen pressen.",
                         "Ich zeig dir den Kreislauf, Schritt für Schritt.")), replies, Step.WELCOME, false);
     }

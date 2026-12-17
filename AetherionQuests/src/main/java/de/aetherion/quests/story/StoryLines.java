@@ -35,7 +35,7 @@ public final class StoryLines {
                 "Busy day, love? Finish your errands first.",
                 "I'll be right here. My knees insist.");
         en("story_berit.default",
-                "Sit, sit. Mother Berit. Oldest woman in town, and proud of it.",
+                "Sit, sit. Oldest woman in town, and proud of it.",
                 "I hum at dusk. My gran's song. Old habit.",
                 "Hollis the crier sends folk to me for the old tale. Ask him.");
         en("story_berit.old_tale_done",
@@ -68,7 +68,7 @@ public final class StoryLines {
                 "The Archive doesn't open to people still learning the harbour.",
                 "Finish your rounds with §eMiss Ledger§f. Then come back. Quietly.");
         en("story_ysolde.default",
-                "Ysolde Thorne. Archivist. Gloves on if you touch anything.",
+                "I keep the Archive. Gloves on if you touch anything.",
                 "Legends are for the crier. I keep records. Dull and true.",
                 "Find something older than the Registry? Bring it to me.");
         en("story_ysolde.remind_gear",
@@ -175,7 +175,7 @@ public final class StoryLines {
                 "The camp doesn't take visitors still learning the harbour.",
                 "Finish your orientation. Then come down, if you must.");
         en("story_hesper.default",
-                "Hesper Kael. I speak for the camp under the Anchor.",
+                "I speak for the camp under the Anchor.",
                 "Tourists come to stare at the broken mooring. You're staring at me.",
                 "Stare at the mooring. It's easier.");
         en("story_hesper.third_anchor_done",
@@ -191,7 +191,7 @@ public final class StoryLines {
                 "Hi! Mum says I can't bother people who are still busy.",
                 "Are you still busy? You look busy.");
         en("story_nell.default",
-                "Hi. I'm Nell. I know all seven bells. Listen: hmm, hmm, hmmm…",
+                "Hi. I know all seven bells. Listen: hmm, hmm, hmmm…",
                 "Mother Berit taught me. The song stops in the middle. That's normal.",
                 "I'm not scared of the dark. I just like lamps. A lot.");
         en("story_nell.offer_forgotten",
@@ -251,7 +251,7 @@ public final class StoryLines {
                 "He told the King no, you know. Relieved. That's the word.");
 
         en("story_orrin.default",
-                "Orrin. Court engineer. Retired, technically. The star disagrees.",
+                "I was court engineer. Retired, technically. The star disagrees.",
                 "Please don't touch the ring. It's calibrated to a heartbeat.");
         en("story_orrin.offer_heart",
                 "You came to stop her heart. I've known for a thousand years someone would.",

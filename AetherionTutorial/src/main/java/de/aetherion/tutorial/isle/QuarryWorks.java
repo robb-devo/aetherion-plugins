@@ -438,10 +438,11 @@ final class QuarryWorks implements Listener {
                     talk.bark("morningbell_" + Cast.DOBB, line, List.of(player), 80);
                     continue;
                 } catch (RuntimeException ex) {
-                    // chat then
+                    // the caption plate then
                 }
             }
-            player.sendActionBar("§fDobb§7: " + line);
+            // never "Dobb: line" in the action bar: the caption plate sets the name as its label
+            Spoken.line(player, "§fDobb", line);
         }
     }
 
