@@ -946,8 +946,8 @@ class Placer:
     def cargo(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
-        if w.name(x, y + 1, z) == "chain":                                # on the crane's hook
-            put(w, "sling_load", x + 0.5, y, z + 0.5, yaw=22.5, scale=1.6, up=1.0 - 1.6, src="cargo")
+        if n.get("hook") or w.name(x, y + 1, z) == "chain":               # on the crane's hook (the scene "cog"
+            put(w, "sling_load", x + 0.5, y, z + 0.5, yaw=22.5, scale=1.6, up=1.0 - 1.6, src="cargo")  # takes it)
             return self.done("cargo")
         return self.simple(n, "cargo", 1.25, "floor", dict(body=((0, 0, 0),)))
 

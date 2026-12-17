@@ -5,86 +5,86 @@
 npcs:
   ledger:
     world: world
-    x: 10.5
+    x: -1.5
     y: 79.0
     z: -163.5
     yaw: -90.0
     pitch: 0.0
   quartermaster:
     world: world
-    x: 18.5
+    x: 8.5
     y: 78.0
-    z: -132.5
+    z: -128.5
     yaw: -90.0
     pitch: 0.0
   vince:
     world: world
-    x: 37.5
+    x: 39.5
     y: 78.0
-    z: -137.5
+    z: -126.5
     yaw: 180.0
     pitch: 0.0
   bookie:
     world: world
-    x: 30.5
+    x: 60.5
     y: 78.0
-    z: -120.5
+    z: -129.5
     yaw: 0.0
     pitch: 0.0
   liquidator:
     world: world
-    x: 53.5
+    x: 40.5
     y: 78.0
-    z: -179.5
-    yaw: -90.0
+    z: -180.5
+    yaw: 0.0
     pitch: 0.0
   isle_clerk:
     world: world
-    x: 64.5
+    x: 58.5
     y: 78.0
-    z: -186.5
+    z: -195.5
     yaw: 0.0
     pitch: 0.0
   trader:
     world: world
-    x: 48.5
+    x: -15.5
     y: 78.0
-    z: -227.5
+    z: -223.5
     yaw: 0.0
     pitch: 0.0
   auction_house:
     world: world
-    x: 29.5
+    x: 22.5
     y: 78.0
-    z: -179.5
-    yaw: -90.0
+    z: -180.5
+    yaw: 0.0
     pitch: 0.0
   bazaar:
     world: world
-    x: 43.5
+    x: 64.5
     y: 78.0
     z: -169.5
     yaw: 0.0
     pitch: 0.0
   gear_trader:
     world: world
-    x: 62.5
+    x: 52.5
     y: 78.0
-    z: -227.5
-    yaw: 0.0
+    z: -92.5
+    yaw: 180.0
     pitch: 0.0
   fence:
     world: world
-    x: -22.5
+    x: -56.5
     y: 78.0
-    z: -122.5
-    yaw: 0.0
+    z: -127.5
+    yaw: 180.0
     pitch: 0.0
   larder:
     world: world
-    x: 30.5
+    x: 19.5
     y: 78.0
-    z: -235.5
+    z: -231.5
     yaw: -90.0
     pitch: 0.0
   bench_cynic:
@@ -124,9 +124,9 @@ npcs:
     pitch: 0.0
   booster_tutor:
     world: world
-    x: 24.5
+    x: 37.5
     y: 78.0
-    z: -93.5
+    z: -94.5
     yaw: 90.0
     pitch: 0.0
   egon:
@@ -152,9 +152,9 @@ npcs:
     pitch: 0.0
   merchant:
     world: world
-    x: -3.5
+    x: -8.5
     y: 65.0
-    z: -296.5
+    z: -286.5
     yaw: 180.0
     pitch: 0.0
   town_crier:
@@ -166,10 +166,10 @@ npcs:
     pitch: 0.0
   harbourmaster:
     world: world
-    x: 30.5
+    x: 22.5
     y: 65.0
-    z: -290.5
-    yaw: -90.0
+    z: -285.5
+    yaw: 180.0
     pitch: 0.0
   crane_hand:
     world: world
@@ -222,10 +222,10 @@ npcs:
     pitch: 0.0
   rivet:
     world: world
-    x: 112.5
+    x: 114.5
     y: 65.0
-    z: -294.5
-    yaw: 0.0
+    z: -287.5
+    yaw: 180.0
     pitch: 0.0
   dockhand:
     world: world
@@ -236,10 +236,10 @@ npcs:
     pitch: 0.0
   foreman:
     world: world
-    x: 20.5
+    x: 13.5
     y: 81.0
-    z: 88.5
-    yaw: -90.0
+    z: 86.5
+    yaw: 0.0
     pitch: 0.0
   quarry_broker:
     world: world
@@ -250,7 +250,7 @@ npcs:
     pitch: 0.0
   ore_ledger:
     world: world
-    x: 38.5
+    x: 47.5
     y: 81.0
     z: 89.5
     yaw: 90.0
@@ -271,14 +271,14 @@ npcs:
     pitch: 0.0
   farmer:
     world: world
-    x: -198.5
+    x: -183.5
     y: 71.0
-    z: 121.5
-    yaw: 90.0
+    z: 128.5
+    yaw: -90.0
     pitch: 0.0
   lark:
     world: world
-    x: -193.5
+    x: -203.5
     y: 71.0
     z: 82.5
     yaw: -90.0
@@ -364,7 +364,7 @@ npcs:
     world: world
     x: 209.5
     y: 71.0
-    z: -190.5
+    z: -198.5
     yaw: 0.0
     pitch: 0.0
   mushroom_forager:

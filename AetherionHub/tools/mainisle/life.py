@@ -35,6 +35,7 @@ blocks; the jar walks them only while a player is near enough to see it.
                                                                      the out dir's copy that check.py reads)
 """
 import heapq
+import itertools
 import json
 import math
 import os
@@ -69,6 +70,10 @@ OFF_NPC = 1.6                     # a walk never goes through another NPC's spot
 AMBIENT_OFF_STAGE = 6.0           # an ambient keeper stands this far from every quest NPC's stage (their talk room)
 AMBIENT_APART = 4.0
 PAD = 22                          # the search box around a walk's two ends
+PAD_FAR = 56                      # and the wider one tried when that finds none (a gate off to the side)
+FAR_EXPAND = 160000
+# a doorway (the cells before, in and behind a door): a bench's end or a hanging sign over the door does not shut it
+DOOR_MARGIN, DOOR_HEAD, DOOR_OFF = -0.15, 1.7, 0.6
 MAX_PATH = 220                    # cells: a walk longer than this is no walk (the post is dropped)
 MAX_EXPAND = 260000
 
@@ -257,6 +262,10 @@ DAYS.update({
     "drill": {"dawn": "home", "morning": "main", "noon": "break", "afternoon": "main", "evening": "evening",
               "night": "home"},
 })
+DAYS["boat"] = {
+    # the Gullrest fisherfolk (people.py): their scene (gullrest_boats) takes them from the jetty at first light into
+    # the boats and back with the catch to the smokehouse; the rest of the day by their nets, the night at home
+    "dawn": "home", "morning": "main", "noon": "main", "afternoon": "main", "evening": "home", "night": "home"}
 FALLBACK = {"work": "main", "break": "main", "evening": "home", "home": "main", "sweep": "main", "lamps": "main",
             "sights": "break", "watch": "main", "change": "main", "snuff": "home"}
 # The work at the posts every NPC shares (main and work posts carry their own)
@@ -267,8 +276,24 @@ COMMON = {"break": ["eat", "look"], "evening": ["drink", "chat"], "home": [], "s
 # their buildings never leave them; every NPC's posts lie within this of its main post (npc-life.routine-range)
 SERVICE = {"ledger", "isle_clerk", "auction_house", "liquidator", "bazaar", "quartermaster", "vince", "fence", "bookie"}
 ROUTINE = 96.0
+ROUTINE_HOME = 140.0                                      # a home may lie farther (across the harbour, through a gate)
+WAKE_WALK = 24.0                                          # a woken quest NPC walks this far to its desk to talk
 NORTH_GATE = (32, -246)                                   # the change of the guard at dawn (event 6)
 SIT_ACTS = {"hearth": ["read", "look"], "table": ["eat", "drink"], "desk": ["ledger", "read"]}
+
+# The scenes' roles (scenes.py writes config/scenes-roles.json beside the build): their posts go into their actors'
+# days, each a post of its own (kind "scene") with its window of the scene's clock. The jar keeps each NPC's day a
+# little late (LifeDirector: lateness, up to LATE ticks, its own share): a role's rows are written that much early,
+# so the NPC is where the scene needs it by the world's clock. A post's row starts where the post before it in the
+# same role ends (the walk between lies in the gap), or a walk's time before its window when that was long ago.
+DAY = 24000
+LATE = 400                        # LifePlan.lateness(id, 400)
+DIRECTOR_WALK = 0.075             # LifeDirector's walk, blocks a tick (npc-life.routine-pace 1.0)
+ROLE_GAP = 600                    # posts of one role this near in time: walked from one straight to the next
+ROLE_MAIN_LEG = 48.0              # a role's post this near the main post also gets the walk from main
+TALK_REACH = 4                    # LifeDirector.TALK_REACH: a quest NPC steps this far to a spot with the room
+ROLE_ACTS = {"wait": ["look"], "row": ["look"], "light_fire": ["chop"], "play_tune": ["music"]}
+ROLE_WORK = {"cog/crane_hand": ["look"], "cog/lines": ["mend_net"], "gullrest_boats/fisher_rower": ["gut_fish"]}
 
 # NPCs of the quest plugin's registry that IsleCast seats on their stage notes although no npcs.yml entry names
 # them yet (the harbour market's keepers): they are NPCs of their own, never one of the ambient cast
@@ -508,11 +533,18 @@ class Floor:
         return fy - 0.5 if self.half[self.d.id(x, fy - 1, z)] else float(fy)
 
     def prop_hit(self, x, fy, z, margin=PROP_MARGIN):
-        """The prop a body at (x, z) with feet at fy would stand in, or None."""
+        """The prop a body at (x, z) with feet at fy would stand in, or None. In a doorway a little less counts (the
+        end of a bench along the wall beside the door, the house's sign hanging over it): a door is always passable."""
         if not len(self.props):
             return None
+        hit = self._hit(x, fy, z, margin, 1.9, OFF_PROP)
+        if hit is None or not self.doorway(int(math.floor(x)), fy, int(math.floor(z))):
+            return hit
+        return self._hit(x, fy, z, min(margin, DOOR_MARGIN), DOOR_HEAD, DOOR_OFF)
+
+    def _hit(self, x, fy, z, margin, head, off):
         p = self.props
-        near = (np.abs(p[:, 0] - x) < 6) & (np.abs(p[:, 1] - z) < 6) & (p[:, 9] > fy + 0.05) & (p[:, 8] < fy + 1.9)
+        near = (np.abs(p[:, 0] - x) < 6) & (np.abs(p[:, 1] - z) < 6) & (p[:, 9] > fy + 0.05) & (p[:, 8] < fy + head)
         for i in np.nonzero(near)[0]:
             cx, cz, c, s, x1, x2, z1, z2 = p[i, :8]
             dx, dz = x - cx, z - cz
@@ -521,9 +553,17 @@ class Floor:
             lz = -dx * s + dz * c
             if x1 - margin < lx < x2 + margin and z1 - margin < lz < z2 + margin:
                 return i
-            if math.hypot(dx, dz) < OFF_PROP and p[i, 8] < fy + 1.9:
+            if math.hypot(dx, dz) < off:
                 return i
         return None
+
+    def doorway(self, x, fy, z):
+        """The cell is a door's or one beside it (before or behind it) at the door's feet."""
+        d = self.d
+        for ax, az in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)):
+            if d.inside(x + ax, fy, z + az) and self.door[d.id(x + ax, fy, z + az)]:
+                return True
+        return False
 
     def point_ok(self, x, fy, z, me=(), props=True, step=False):
         """A body (feet at cell height fy) at point (x, z): every corner of it on a standable cell, off the props and
@@ -571,16 +611,16 @@ class Floor:
         ok = self.floor[sub[:-2]] & self.feet[sub[1:-1]] & self.head[sub[2:]]
         return ok, (x0, y0, z0)
 
-    def path(self, a, b, me=()):
+    def path(self, a, b, me=(), pad=PAD, most=MAX_EXPAND):
         """The cells of a walk from a to b (both (x, fy, z) cells), or None: A* over standable cells, 8 ways round
         (no corner cut), a step of one block up or down allowed; cells hugging a wall cost a little more, so a walk
-        keeps to the middle of a street."""
+        keeps to the middle of a street. The search keeps within `pad` blocks of the two ends."""
         ax, ay, az = a
         bx, by, bz = b
         if math.hypot(ax - bx, az - bz) > MAX_PATH:
             return None
-        ok, (x0, y0, z0) = self._box(min(ax, bx) - PAD, min(ay, by) - 10, min(az, bz) - PAD,
-                                     max(ax, bx) + PAD, max(ay, by) + 10, max(az, bz) + PAD)
+        ok, (x0, y0, z0) = self._box(min(ax, bx) - pad, min(ay, by) - 10, min(az, bz) - pad,
+                                     max(ax, bx) + pad, max(ay, by) + 10, max(az, bz) + pad)
         ny, nz, nx = ok.shape
         if not (0 <= ay - y0 < ny and 0 <= by - y0 < ny):
             return None
@@ -619,7 +659,7 @@ class Floor:
             if g > cost.get(c, 1e18) + 1e-9:
                 continue
             n += 1
-            if n > MAX_EXPAND or g > MAX_PATH * 1.6:
+            if n > most or g > MAX_PATH * 1.6:
                 return None
             x, y, z = c
             for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
@@ -915,16 +955,23 @@ class Life:
         # version 2: the roster (roster.py, in the building records): who lives where, the beds and seats taken
         self.quest = set(check.ROSTER) | set(ISLE_SEATED)
         self.home_of = {}
-        for b in self.pl.buildings:
-            for npc in ([b["owner"]] if b.get("owner") else []) + list(b.get("residents") or []) + \
-                    list(b.get("guests") or []):
+        for b in self.pl.buildings:                                     # where it sleeps (a resident, a guest)
+            for npc in list(b.get("residents") or []) + list(b.get("guests") or []):
                 self.home_of.setdefault(npc, b)
+        for b in self.pl.buildings:                                     # else what it owns (a workshop)
+            if b.get("owner"):
+                self.home_of.setdefault(b["owner"], b)
         self.bed_taken, self.seat_taken = set(), set()
+        self.night_why = {}                                             # npc -> why its nights are not at home
+        self.far_tried = set()                                          # walks looked for in the wider box
+        self.door_in = {}                                               # building id -> the cell inside its door
+        self.seats = decor.get("seats", [])                             # the benches' seats (bench_night)
         try:
             self.pieces = json.load(open(os.path.join(out_dir, "props.json"), encoding="utf-8")).get("props", [])
         except (OSError, ValueError):
             self.pieces = []
         self.scenes = []                                                # scenes-roles.json's roles taken in
+        self.role_of = {}                                               # npc -> its roles (build())
 
     # ---------------------------------------------------------------- posts
     def main_post(self, name):
@@ -944,6 +991,11 @@ class Life:
         ca = (int(math.floor(a[0])), int(a[1]), int(math.floor(a[2])))
         cb = (int(math.floor(b[0])), int(b[1]), int(math.floor(b[2])))
         cells = self.fl.path(ca, cb, me)
+        if cells is None and math.hypot(ca[0] - cb[0], ca[2] - cb[2]) > 6:
+            key = (ca, cb, tuple(me))
+            if key not in self.far_tried:                               # round a wall, by a gate off to the side
+                self.far_tried.add(key)
+                cells = self.fl.path(ca, cb, me, pad=PAD_FAR, most=FAR_EXPAND)
         if cells is None:
             return None
         pts = self.fl.pull(cells, me)
@@ -1179,7 +1231,12 @@ class Life:
         day = "stay" if spec.get("stay") else spec.get("day", "worker")
         if quest and st.get("inside"):                                  # PLAN.md: never leaves its building
             day = "stay" if me in SERVICE else ("smith" if me == "booster_tutor" else "inside")
+        elif day == "stay" and me not in SERVICE and self.home_of.get(me) is not None:
+            day = "inside"                                              # at its post all day, at home at night
         tmpl = DAYS[day]
+        roles = self.role_of.get(me) or []
+        if any(p.get("lamp") for r in roles for p in r["posts"]):     # the scene's round replaces its own lamps
+            tmpl = {k: ("home" if v in ("lamps", "snuff") else v) for k, v in tmpl.items()}
         need = set(tmpl.values()) - {"main"}
         if quest and st.get("inside"):
             need &= {"home"}
@@ -1240,7 +1297,9 @@ class Life:
                 posts["evening"] = self.post(at, yaw, acts, "evening", by=what, **extra)
                 self.pl.take(at)
         if "home" in need or ("evening" in need and "evening" not in posts):
-            got = self.night_post(me, main)
+            got = self.night_post(me, main, self.talk_ok(posts["main"]))
+            if got is None and me not in SERVICE and not (quest and st.get("inside")):
+                got = self.bench_night(me, main, quest=quest)
             if got:
                 at, yaw, extra = got
                 hacts = extra.pop("acts", [])
@@ -1264,8 +1323,11 @@ class Life:
             for i, at in enumerate(self.street_posts(me, main, 3, 10.0, 22.0)):
                 posts["watch%d" % (i + 1)] = self.post(at, main_yaw, COMMON["watch"], "watch")
                 self.pl.take(at)
+        wins = self.role_posts(me, roles, posts, main) if roles else []
         # the carrying works: a second point beside the post
         for key, p in posts.items():
+            if p.get("aux"):
+                continue
             if any(a in ("carry", "sack") for a in p["acts"]):
                 here = (p["at"][0], int(round(p["at"][1] + 0.49)), p["at"][2])
                 got = self.aux_point(me, here, ["crates", "sacks", "barrels", "baskets", "cargo", "hoist", "crate",
@@ -1284,23 +1346,34 @@ class Life:
             if k == "main":
                 continue
             p = posts[k]
-            if math.hypot(p["at"][0] - main[0], p["at"][2] - main[2]) > ROUTINE:
+            if math.hypot(p["at"][0] - main[0], p["at"][2] - main[2]) > (ROUTINE_HOME if p["kind"] == "home"
+                                                                         else ROUTINE):
                 self.bad.append("%s: post %s lies beyond the routine's range, dropped" % (me, k))
                 del posts[k]
                 continue
             p["talk"] = self.talk_ok(p)
-            if quest and not p["talk"]:
-                self.bad.append("%s: post %s has no talk room, dropped (a quest NPC talks where it stands)" % (me, k))
+            if quest and not p["talk"] and p["kind"] != "scene" and p.get("pose") != "sleep" \
+                    and not self.talk_near(p):                          # a sleeper's bed: night_post's own rule
+                self.bad.append("%s: post %s has no talk room within %d blocks, dropped" % (me, k, TALK_REACH))
                 del posts[k]
-        dayrows = self.hours_of(tmpl, posts)
-        ways = self.walks_of(me, posts, dayrows)
-        # a post nobody can walk to from main (and no walk from it) goes; its slots fall back
-        for k in list(posts):
-            if k == "main":
-                continue
-            if not any(k in key.split(">") for key in ways):
-                self.bad.append("%s: post %s has no walk, dropped" % (me, k))
-                del posts[k]
+        for attempt in range(3):
+            dayrows = self.hours_of(tmpl, posts)
+            if wins:
+                dayrows = overlay(dayrows, self.role_rows(me, wins, posts, main, dayrows))
+            far = {k for k, p in posts.items() if p["kind"] == "scene"
+                   and math.hypot(p["at"][0] - main[0], p["at"][2] - main[2]) > ROLE_MAIN_LEG}
+            ways = self.walks_of(me, posts, dayrows, skip_main=far)
+            # a post nobody can walk to (and no walk from it) goes; its slots fall back
+            gone = False
+            for k in list(posts):
+                if k == "main":
+                    continue
+                if not any(k in key.split(">") for key in ways):
+                    self.bad.append("%s: post %s has no walk, dropped" % (me, k))
+                    del posts[k]
+                    gone = True
+            if not gone:
+                break
         for row in dayrows:
             row[2] = [k for k in row[2] if k in posts] or ["main"]
         entry = {"trade": spec.get("trade"), "day": day, "stay": day == "stay", "posts": posts,
@@ -1324,11 +1397,12 @@ class Life:
             dayrows.append([a, b, kinds or ["main"]])
         return dayrows
 
-    def walks_of(self, me, posts, dayrows):
-        """The walks: every post to and from main, and from each slot's posts to the next slot's."""
+    def walks_of(self, me, posts, dayrows, skip_main=()):
+        """The walks: every post to and from main (but the far posts of a scene's role, walked from the post before
+        them), and from each slot's posts to the next slot's."""
         legs = set()
         for k in posts:
-            if k != "main":
+            if k != "main" and k not in skip_main:
                 legs.add(("main", k))
         for i in range(len(dayrows)):
             cur, nxt = dayrows[i][2], dayrows[(i + 1) % len(dayrows)][2]
@@ -1353,6 +1427,110 @@ class Life:
                                                                         int(math.floor(q[2]))), q[2])) for q in pts],
                                       "doors": doors, "cells": n}
         return ways
+
+    # ---------------------------------------------------------------- version 2: the scenes' roles
+    def role_posts(self, me, roles, posts, main):
+        """The posts of the NPC's roles in the scenes (scenes-roles.json), put into its posts: each at the role's
+        point or, where a body cannot stand there (a prop, another NPC's spot), the nearest cell beside it. A porter
+        whose posts go to and fro between two points gets one post with the other point as the place it carries to.
+        Returns the windows (key, from, to, role) in ticks of the world's clock."""
+        wins = []
+        for r in roles:
+            rid = "%s/%s" % (r["scene"], r["role"])
+            rp = [dict(q) for q in r.get("posts", [])]
+            spots = []
+            for q in rp:
+                if tuple(q["at"]) not in spots:
+                    spots.append(tuple(q["at"]))
+            carry_to = None
+            if len(rp) > 2 and len(spots) == 2 and all(q["acts"] == ["carry"] for q in rp):
+                ends = sorted(rp, key=lambda q: ((q["hours"][0] - rp[0]["hours"][0]) % DAY))
+                one = dict(ends[0], key=ends[0]["key"].rstrip("_0123456789") or ends[0]["key"],
+                           hours=[ends[0]["hours"][0], ends[-1]["hours"][1]])
+                carry_to = [q for q in rp if tuple(q["at"]) != tuple(one["at"])][0]
+                rp = [one]
+            for q in rp:
+                x, y, z = q["at"]
+                fy = int(round(y + 0.49))
+                at = (x, fy, z)
+                if not self.fl.point_ok(x, fy, z, (me,)):
+                    got = self.pl.free_post(int(math.floor(x)), fy, int(math.floor(z)), (me,), ring=(1, 2), apart=0.0)
+                    if got is None:
+                        self.bad.append("%s: %s post %s at %s: no cell to stand in, left to the scene" % (
+                            me, rid, q["key"], q["at"]))
+                        continue
+                    at = got[0]
+                acts = []
+                for act in q.get("acts") or ["look"]:
+                    if act == "work":
+                        acts += ROLE_WORK.get(rid, ["look"])
+                    else:
+                        acts += ROLE_ACTS.get(act, [act])
+                acts = [a for i, a in enumerate(acts) if a not in acts[:i]]
+                key = q["key"] if q["key"] not in posts else "%s_%s" % (r["scene"], q["key"])
+                extra = {"by": rid, "scene": r["scene"]}
+                yaw = q.get("yaw", 0.0)
+                if q.get("ride"):
+                    extra["pose"] = "sit"
+                    extra["ride"] = dict(q["ride"])
+                if q.get("lamp") is not None:
+                    extra["lamp"] = [int(v) for v in q["lamp"]]
+                    extra["lamp_on"] = bool(q.get("lamp_on"))
+                    yaw = yaw_to(at[0], at[2], q["lamp"][0] + 0.5, q["lamp"][2] + 0.5)
+                posts[key] = self.post(at, yaw, acts, "scene", **extra)
+                if carry_to is not None:
+                    tx, ty, tz = carry_to["at"]
+                    w = self.reach(at, (tx, int(round(ty + 0.49)), tz), (me,))
+                    if w is not None:
+                        pts, doors, n = w
+                        posts[key]["aux"] = {"at": P3((tx, ty, tz)), "yaw": norm_yaw(carry_to.get("yaw", 0.0)),
+                                             "way": [P3(pt) for pt in pts]}
+                wins.append((key, int(q["hours"][0]) % DAY, int(q["hours"][1]) % DAY, rid))
+        return wins
+
+    def role_rows(self, me, wins, posts, main, base):
+        """The roles' windows as rows of the NPC's day: each post's row from where the post before it in the same
+        role ends (the walk between lies in the gap), or, after a long gap, a walk's time before its window (from
+        where its day has it then); written as early as the jar keeps this NPC late."""
+        late = stable(me) % (LATE + 1)
+
+        def where(t):                                                    # the base day's post at real tick t
+            st = (t - late) % DAY
+            for a, b, keys in base:
+                if (a <= st < b) if a < b else (st >= a or st < b):
+                    k = keys[0] if keys and keys[0] in posts else "main"
+                    return posts[k]["at"]
+            return posts["main"]["at"]
+
+        rows = []
+        by_role = {}
+        for w in wins:
+            if w[0] in posts:
+                by_role.setdefault(w[3], []).append(w)
+        for rid, ws in by_role.items():
+            # the role's own day starts after its longest pause
+            ring = sorted(ws, key=lambda w: w[1])
+            s0, gap = ring[0][1], -1
+            for i, w in enumerate(ring):
+                prev = ring[i - 1]
+                pause = (w[1] - prev[2]) % DAY if len(ring) > 1 else DAY
+                if pause > gap:
+                    s0, gap = w[1], pause
+            un = sorted(((w[1] - s0) % DAY, (w[1] - s0) % DAY + max(20, (w[2] - w[1]) % DAY), w[0]) for w in ws)
+            prev_end, prev_at = None, None
+            for a, b, key in un:
+                at = posts[key]["at"]
+                if prev_end is not None and a - prev_end <= ROLE_GAP:
+                    start = prev_end
+                else:
+                    src = prev_at if prev_end is not None and a - prev_end <= 2 * ROLE_GAP else where(a + s0 - 600)
+                    lead = math.hypot(at[0] - src[0], at[2] - src[2]) * 1.3 / DIRECTOR_WALK
+                    start = a - int(max(60, min(1500, lead)))
+                    if prev_end is not None:
+                        start = max(start, prev_end)
+                rows.append([(start + s0 - late) % DAY, (b + s0 - late) % DAY, [key]])
+                prev_end, prev_at = b, at
+        return rows
 
     # ---------------------------------------------------------------- version 2: homes, beds, seats
     def beside(self, me, x, z, fy, prefer=None):
@@ -1398,6 +1576,41 @@ class Life:
             return not check.desk_room(self.d, x, y, z, facing_of(p["yaw"]))
         return not check.stage_room(self.d, x, y, z, facing_of(p["yaw"]))
 
+    def talk_near(self, p):
+        """Can a quest NPC clicked at this post be talked to there or a few steps off (LifeDirector: without the
+        room where it stands it steps to the nearest cell within TALK_REACH that has it, on the blocks alone, as
+        StageRoom does)? A sitter or sleeper stands up at the post's spot first."""
+        x0, y0, z0 = int(math.floor(p["at"][0])), int(round(p["at"][1] + 0.49)), int(math.floor(p["at"][2]))
+        cells = sorted(((dx, dz) for dx in range(-TALK_REACH, TALK_REACH + 1) for dz in range(-TALK_REACH, TALK_REACH + 1)
+                        if dx * dx + dz * dz <= TALK_REACH * TALK_REACH), key=lambda c: c[0] * c[0] + c[1] * c[1])
+        for dx, dz in cells:
+            for dy in (0, 1, -1):
+                x, y, z = x0 + dx, y0 + dy, z0 + dz
+                if not self.fl.stand(x, y, z):
+                    continue
+                if any(room_fits(self.d, x, y, z, fx, fz) for fx, fz in DIRS.values()) \
+                        and self.straight((p["at"][0], y0, p["at"][2]), (x + 0.5, y, z + 0.5)):
+                    return True
+                break
+        return False
+
+    def straight(self, a, b):
+        """LifeDirector.straight: a floor under every step of the straight line from a to b (never up or down more
+        than a block at a time), ending on b's height."""
+        fy = a[1]
+        n = max(1, int(math.ceil(math.hypot(b[0] - a[0], b[2] - a[2]) / 0.4)))
+        for i in range(1, n + 1):
+            x = a[0] + (b[0] - a[0]) * i / n
+            z = a[2] + (b[2] - a[2]) * i / n
+            cx, cz = int(math.floor(x)), int(math.floor(z))
+            for dy in (0, 1, -1):
+                if self.fl.stand(cx, fy + dy, cz):
+                    fy += dy
+                    break
+            else:
+                return False
+        return abs(fy - b[1]) <= 1
+
     def room_post(self, me, cells, main, toward=None):
         """A cell of a room where a quest NPC can stand and be talked to (stage_room for one of its facings):
         (at, yaw) or None."""
@@ -1417,36 +1630,47 @@ class Life:
                 return at, YAW[f]
         return None
 
-    def night_post(self, me, main):
+    def night_post(self, me, main, main_talk=False):
         """Where an NPC spends its nights (version 2): its own bed in the house the roster gave it (asleep), else a
         seat there (by the fire, at the table), else a cell inside its door. A quest NPC only where it can be talked
         to (a bed with bed_room, a cell with stage_room). (at, yaw, extra) or None."""
         b = self.home_of.get(me)
+        why = self.night_why.setdefault(me, [])
         if b is None:
+            why.append("no home of its own (roster)")
             return None
         quest = me in self.quest
         it = b.get("interior") or {}
         guest = me in (b.get("guests") or [])
         sleep = b.get("sleep") or {}
-        theirs = {(round(v["bed"][0], 1), round(v["bed"][2], 1)) for k, v in sleep.items() if v and k != me}
+        theirs = {bed_key(v["bed"]) for k, v in sleep.items() if v and k != me}
         beds = []
         if sleep.get(me):
             beds.append(list(sleep[me]["bed"][:4]))
-        rest = [bd for bd in it.get("beds", []) if (round(bd[0], 1), round(bd[2], 1)) not in theirs]
-        rest.sort(key=lambda bd: ((bd[4] if len(bd) > 4 else "bed") != ("bunk" if guest else "bed"), bd[0], bd[2]))
+        rest = [bd for bd in it.get("beds", []) if bed_key(bd) not in theirs]
+        rank = {"bunk": 0, "bunk_up": 1, "bed": 2} if guest else {"bed": 0, "bunk": 1, "bunk_up": 2}
+        rest.sort(key=lambda bd: (rank.get(bd[4] if len(bd) > 4 else "bed", 3), bd[0], bd[2], bd[1]))
         beds += [list(bd[:4]) for bd in rest]
+        if not beds:
+            why.append("#%s has no bed free" % b.get("id"))
         for bed in beds:
-            key = (round(bed[0], 1), round(bed[2], 1))
+            key = bed_key(bed)
             if key in self.bed_taken:
+                why.append("bed taken")
                 continue
             fy = int(math.floor(bed[1]))
             fx, fz = -math.sin(math.radians(bed[3])), math.cos(math.radians(bed[3]))
             at = self.beside(me, bed[0], bed[2], fy, prefer=(fx, fz))
-            if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE:
+            if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE_HOME:
+                why.append("bed: no cell beside" if at is None else "bed beyond the routine's range (%d)"
+                           % math.hypot(at[0] - main[0], at[2] - main[2]))
                 continue
-            if quest and check.bed_room(self.d, bed):
+            if quest and check.bed_room(self.d, bed) and not self.talk_near({"at": at}) \
+                    and not self.wake_room(me, at, main, main_talk):
+                why.append("bed: no talk room")
                 continue
             if self.reach(main, at, (me,)) is None:
+                why.append("bed: no way from the main post")
                 continue
             self.bed_taken.add(key)
             return at, yaw_to(at[0], at[2], bed[0], bed[2]), {"pose": "sleep", "bed": [r2(v) for v in bed],
@@ -1459,7 +1683,7 @@ class Life:
                 fy = int(math.floor(seat[1]))
                 fx, fz = -math.sin(math.radians(seat[3])), math.cos(math.radians(seat[3]))
                 at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz))
-                if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE:
+                if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE_HOME:
                     continue
                 if self.reach(main, at, (me,)) is None:
                     continue
@@ -1470,13 +1694,15 @@ class Life:
         for (out, inside, face, rec) in self.pl.doors():
             if rec is not b:
                 continue
-            if math.hypot(inside[0] - main[0], inside[2] - main[2]) > ROUTINE:
+            if math.hypot(inside[0] - main[0], inside[2] - main[2]) > ROUTINE_HOME:
+                why.append("door beyond the routine's range (%d)" % math.hypot(inside[0] - main[0], inside[2] - main[2]))
                 continue
             cells = self.pl.room_cells(inside, 60)
             if quest:
                 got = self.room_post(me, cells, main)
                 if got:
                     return got[0], got[1], {"by": "home"}
+                why.append("room: no talk room")
                 continue
             for c in cells[2:] + cells[:2]:
                 at = (c[0] + 0.5, c[1], c[2] + 0.5)
@@ -1486,6 +1712,83 @@ class Life:
                     continue
                 return at, YAW.get(face, 0.0) + 180.0, {"by": "home"}
         return None
+
+    def wake_room(self, me, at, main, main_talk):
+        """A quest NPC woken in its bed where nothing near has the talk field's room: LifeDirector walks it along its
+        way to its main post (out of its door, to its desk) to the first spot that has the room, at most WAKE_WALK
+        blocks, or to the main post itself when that is near and has its talk room. Is there such a spot?"""
+        got = self.reach(at, main, (me,))
+        if got is None:                                                 # the plan's walks go both ways
+            back = self.reach(main, at, (me,))
+            got = (back[0][::-1], back[1], back[2]) if back else None
+        if got is None:
+            return False
+        pts, doors, n = got
+        walked = 0.0
+        for a, b in zip(pts, pts[1:]):
+            seg = math.hypot(b[0] - a[0], b[2] - a[2])
+            k = max(1, int(math.ceil(seg)))
+            for i in range(1, k + 1):
+                walked += seg / k
+                if walked > WAKE_WALK:
+                    return False
+                x = a[0] + (b[0] - a[0]) * i / k
+                z = a[2] + (b[2] - a[2]) * i / k
+                y = b[1] if i == k else a[1]
+                cx, cz = int(math.floor(x)), int(math.floor(z))
+                for dy in (0, 1, -1):
+                    if self.fl.stand(cx, int(y) + dy, cz):
+                        if any(room_fits(self.d, cx, int(y) + dy, cz, fx, fz) for fx, fz in DIRS.values()):
+                            return True
+                        break
+        return main_talk
+
+    def bench_night(self, me, main, reach=24.0, quest=False):
+        """No bed of its own (the recruits by the arena, Tackle in his crowded cottage): the bench before its door, else
+        one near its post, for the night: (at, yaw, extra) or None. A quest NPC only where it can be talked to."""
+        near = [(main, reach)]
+        b = self.home_of.get(me)
+        if b is not None:
+            for (out, inside, face, rec) in self.pl.doors():
+                if rec is b:
+                    near.insert(0, ((out[0] + 0.5, out[1], out[2] + 0.5), 6.0))
+                    break
+        for (cx, cy, cz), r in near:
+            cand = []
+            for s in self.seats:
+                key = (round(s["x"], 1), round(s["z"], 1))
+                if key in self.seat_taken:
+                    continue
+                d = math.hypot(s["x"] - cx, s["z"] - cz)
+                if d <= r and abs(s["y"] - cy) <= 4:
+                    cand.append((d, key, s))
+            for d, key, s in sorted(cand, key=lambda c: c[:2]):
+                out = s.get("out") or [s["x"], s["y"], s["z"]]
+                at = (int(math.floor(out[0])) + 0.5, int(out[1]), int(math.floor(out[2])) + 0.5)
+                if not self.fl.cell_ok(int(math.floor(at[0])), at[1], int(math.floor(at[2])), (me,)):
+                    at = self.beside(me, s["x"], s["z"], int(math.floor(s["y"])))
+                if at is None or math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE_HOME:
+                    continue
+                if quest and not self.talk_near({"at": at}):
+                    continue
+                if self.reach(main, at, (me,)) is None:
+                    continue
+                self.seat_taken.add(key)
+                return at, s["yaw"], {"pose": "sit", "seat": [r2(s["x"]), r2(s["y"]), r2(s["z"]), r2(s["yaw"])],
+                                      "by": "bench", "acts": ["look"]}
+        return None
+
+    def door_reach(self, b, at, me):
+        """A body walks from the building's door in to this cell (a piece's post inside a furnished room)."""
+        key = b.get("id")
+        if key not in self.door_in:
+            self.door_in[key] = None
+            for (out, inside, face, rec) in self.pl.doors():
+                if rec is b:
+                    self.door_in[key] = (inside[0] + 0.5, inside[1], inside[2] + 0.5)
+                    break
+        start = self.door_in[key]
+        return start is None or self.reach(start, at, me) is not None
 
     def venue_seat(self, me, main, kind):
         """An evening at the tavern or the inn on one of its chairs (version 2, not for quest NPCs): (at, yaw, kind,
@@ -1647,18 +1950,23 @@ class Life:
             for v in (b.get("spots") or {}).values():
                 if v and v.get("anvil"):
                     ax, ay, az = v["anvil"]
-                    got = self.pl.free_post(ax, ay, az, (pid,), ring=(1, 1), apart=0.9)
+                    got = self.pl.free_post(ax, ay, az, (pid,), ring=(1, 1), apart=0.9,
+                                            fits=lambda at: self.door_reach(b, at, (pid,)))
                     if got:
                         return got[0], got[1], {"by": "anvil", "building": b.get("id")}
         for e in self.pieces:
             if e.get("building") != b.get("id") or e.get("piece") != piece:
                 continue
             got = self.pl.free_post(int(math.floor(e["x"])), int(math.floor(e["y"] + 0.01)), int(math.floor(e["z"])),
-                                    (pid,), ring=(1, 2))
+                                    (pid,), ring=(1, 2), fits=lambda at: self.door_reach(b, at, (pid,)))
             if got:
                 return got[0], got[1], {"by": piece, "building": b.get("id")}
         got = self.door_cell(b, pid)
-        return (got[0], got[1], {"by": "door", "building": b.get("id")}) if got else None
+        if got:
+            return got[0], got[1], {"by": "door", "building": b.get("id")}
+        box = b.get("box") or [0, 0, 0, 0, 0, 0]                        # an open shed (no door): under its roof
+        got = self.pl.free_post((box[0] + box[3]) // 2, box[1] + 1, (box[2] + box[5]) // 2, (pid,), ring=(1, 4))
+        return (got[0], got[1], {"by": "shed", "building": b.get("id")}) if got else None
 
     def piece_post(self, me, b, keys, main):
         """A cell before one of a building's pieces (the journeyman's forge and rack): (at, yaw, key) or None."""
@@ -1762,7 +2070,7 @@ class Life:
             ("gull_netmender", "netmender", ["netrack"], (-98, -372, 45)),
             ("gull_gutter", "gutter", ["fishrack", "fishtable"], (-98, -372, 45)),
             ("gull_angler", "angler", ["water"], (-98, -372, 45)),
-            ("quay_porter", "porter", ["crates", "sacks"], (-10, -296, 30)),
+            ("quay_porter", "porter", ["crates", "sacks"], (96, -296, 24)),      # the crane's quay (scene "cog")
             ("court_water", "water", ["mark:fountain", "well"], (32, -153, 18)),
             ("market_porter", "porter", ["sacks", "crates"], (40, -228, 20)),
         ]
@@ -1963,6 +2271,13 @@ class Life:
 
     # ---------------------------------------------------------------- all of it
     def build(self, roles=None):
+        for r in roles or []:
+            self.role_of.setdefault(r.get("npc"), []).append(r)
+        actors = set(CAST) | set(people.CAST) | {"quay_porter"}
+        for npc in sorted(self.role_of):
+            if npc not in actors:
+                self.bad.append("scene roles for %s: no such NPC (%s)" % (
+                    npc, ", ".join("%s/%s" % (r["scene"], r["role"]) for r in self.role_of[npc])))
         for me, spec in CAST.items():
             if me not in self.stages:
                 continue
@@ -1970,9 +2285,42 @@ class Life:
             self.live(me, spec, main, yaw)
         self.people()
         self.ambient()
-        if roles:
-            self.scene_roles(roles)
+        for npc, rs in sorted(self.role_of.items()):
+            e = self.npcs.get(npc)
+            if e is None:
+                continue
+            have = {p.get("by") for p in e["posts"].values() if p["kind"] == "scene"}
+            for r in rs:
+                rid = "%s/%s" % (r["scene"], r["role"])
+                self.scenes.append({"npc": npc, "role": rid, "posts": len(r["posts"]), "in": rid in have})
         return self
+
+    def nights(self):
+        """Who is where at midnight: {"asleep": [...], "seated": [...], "home": [...], "evening": [...],
+        "service": [...], "scene": [...], "away": [(id, why)]}: away is at its post with no home (the reasons)."""
+        out = {}
+        for me, e in sorted(self.npcs.items()):
+            keys = next((ks for a, b, ks in e["hours"] if (a <= 18000 < b if a < b else (18000 >= a or 18000 < b))),
+                        ["main"])
+            p = e["posts"].get(keys[0]) or e["posts"]["main"]
+            if p.get("pose") == "sleep":
+                kind = "asleep"
+            elif p["kind"] == "home":
+                kind = "seated" if p.get("pose") == "sit" else "home"
+            elif p["kind"] in ("evening", "watch", "lamps", "snuff", "scene", "work"):
+                kind = p["kind"] if p["kind"] in ("evening", "scene") else "at work"
+            elif me in SERVICE:
+                kind = "service"
+            elif e["day"] in ("publican", "innkeeper") or self.home_of.get(me, {}).get("use") in ("inn", "tavern"):
+                kind = "at the bar"
+            elif e.get("ambient") and e["day"] == "stay":
+                kind = "keeper"
+            else:
+                why = "; ".join(sorted(set(self.night_why.get(me, [])))) or "its day keeps it there (%s)" % e["day"]
+                out.setdefault("away", []).append((me, why))
+                continue
+            out.setdefault(kind, []).append(me)
+        return out
 
     def proof(self):
         """A few blocks the jar checks before it spawns the ambient cast: the floor under some of their posts."""
@@ -1985,6 +2333,56 @@ class Life:
 
 
 SLIM_SKINS = {"life_fishwife", "life_baker", "life_herbalist", "life_clothier", "life_docker"}
+
+
+def room_fits(d, x, y, z, fx, fz):
+    """StageRoom.fits (AetherionQuests) on the built blocks: the talk field's room at a stage, blocks only (props are
+    displays at run time): a floor, SIDE cells each side HIGH high, FRONT cells before it three wide and three high
+    with a floor under them."""
+    sx, sz = -fz, fx
+    if d.free(x, y - 1, z):
+        return False
+    for k in range(-check.SIDE, check.SIDE + 1):
+        for h in range(check.HIGH):
+            if not d.free(x + sx * k, y + h, z + sz * k):
+                return False
+    for j in range(1, check.FRONT + 1):
+        for k in (-1, 0, 1):
+            for h in range(3):
+                if not d.free(x + fx * j + sx * k, y + h, z + fz * j + sz * k):
+                    return False
+        if d.free(x + fx * j, y - 1, z + fz * j) and d.free(x + fx * j, y - 2, z + fz * j):
+            return False
+    return True
+
+
+def overlay(base, extra):
+    """The rows of a day ([from, to, posts], from > to wraps past the day's end) with the rows of `extra` laid over
+    them (a later row wins where they meet): the day's rows again, in order, equal neighbours joined."""
+    day = [None] * DAY
+    for rows in (base, extra):
+        for a, b, keys in rows:
+            a, b, keys = int(a) % DAY, int(b) % DAY, tuple(keys)
+            if a < b:
+                day[a:b] = [keys] * (b - a)
+            elif a > b:
+                day[a:] = [keys] * (DAY - a)
+                day[:b] = [keys] * b
+    out = []
+    t = 0
+    for keys, run in itertools.groupby(day):
+        n = sum(1 for _ in run)
+        out.append([t, t + n, list(keys or ("main",))])
+        t += n
+    if len(out) > 1 and out[0][2] == out[-1][2]:
+        out[-1][1] = out[0][1]
+        out.pop(0)
+    return out
+
+
+def bed_key(bed):
+    """A bed by its place and height (the two berths of a bunk are two beds)."""
+    return round(bed[0], 1), round(bed[1], 1), round(bed[2], 1)
 
 
 def stable(s):
@@ -2031,7 +2429,11 @@ def prop_codes():
 
 # ================================================================================================ out
 def build(I, rows, out_dir, cfg=OUT, copy=True):
-    L = Life(I, out_dir).build()
+    roles = []
+    rpath = os.path.join(out_dir, "config", "scenes-roles.json")
+    if os.path.exists(rpath):                                           # scenes.py's roles (places.py runs it first)
+        roles = json.load(open(rpath, encoding="utf-8")).get("roles", [])
+    L = Life(I, out_dir).build(roles)
     ev = L.events()
     data = {
         "version": VERSION,
@@ -2049,6 +2451,7 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
         "npcs": L.npcs,
         "cast": L.cast,
         "events": ev,
+        "scene_roles": L.scenes,
     }
     for me, e in sorted(L.npcs.items()):
         posts = e["posts"]
@@ -2071,8 +2474,13 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
     for b in L.bad:
         print("  life: " + b)
     walkers = sum(1 for e in L.npcs.values() if len(e["posts"]) > 1)
-    print("life: %d NPCs (%d with walks), %d ambient, %d walks, %d events, %d notes" % (
-        len(L.npcs), walkers, len(L.cast), sum(len(e["walks"]) for e in L.npcs.values()), len(ev), len(L.bad)))
+    print("life: %d NPCs (%d with walks), %d ambient, %d walks, %d events, %d scene roles (%d in a day), %d notes" % (
+        len(L.npcs), walkers, len(L.cast), sum(len(e["walks"]) for e in L.npcs.values()), len(ev), len(L.scenes),
+        sum(1 for r in L.scenes if r["in"]), len(L.bad)))
+    nights = L.nights()
+    print("life: at midnight %s; at their posts: %s" % (
+        ", ".join("%d %s" % (len(v), k) for k, v in sorted(nights.items()) if k != "away"),
+        ", ".join("%s (%s)" % kv for kv in nights.get("away", [])) or "none"))
     return data, L
 
 
@@ -2114,6 +2522,11 @@ def markdown(L, ev):
     out += ["", "## Events", "", "| id | actor | hours | note |", "|---|---|---|---|"]
     for e in ev:
         out.append("| %s | %s | %d-%d | %s |" % (e["id"], e["actor"], e["hours"][0], e["hours"][1], e["note"]))
+    nights = L.nights()
+    out += ["", "## The nights", "", "Where each NPC is at midnight: %s." % ", ".join(
+        "%d %s" % (len(v), k) for k, v in sorted(nights.items()) if k != "away"), ""]
+    for me, why in nights.get("away", []):
+        out.append("- %s: at its post all night (%s)" % (me, why))
     if L.bad:
         out += ["", "## Left out", ""] + ["- " + b for b in L.bad]
     return "\n".join(out) + "\n"

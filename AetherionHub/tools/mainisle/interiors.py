@@ -162,8 +162,8 @@ ROLES = {
     "shop": (("@wares", "counter", "@wares", "table"), ("wardrobe", "dresser"), True),   # the trade twice: one is seen
     "tavern": (("bar", "round_table", "hearth", "round_table", "long_table", "round_table", "barrel_rack",
                 "round_table", "long_table", "cargo"), ("wardrobe", "bed"), True),
-    "inn": (("bar", "long_table", "hearth", "round_table", "round_table", "long_table", "barrel_rack", "round_table",
-             "long_table", "round_table", "hearth", "cargo"), ("bed", "wardrobe"), True),
+    "inn": (("bar", "long_table", "hearth", "round_table", "bunk", "round_table", "long_table", "bunk", "barrel_rack",
+             "round_table", "long_table", "round_table", "hearth", "cargo"), ("bed", "wardrobe"), True),
     "warehouse": (("cargo", "barrel_rack", "cargo", "hand_cart", "cargo", "barrel_rack", "cargo", "cargo"),
                   ("cargo",), True),
     "storehouse": (("cargo", "barrel_rack", "hand_cart", "cargo", "barrel_rack", "cargo", "cargo", "hand_cart"),
@@ -202,12 +202,14 @@ ROLES = {
     "bazaar": (("counter", "cargo", "wares_jeweller", "barrel_rack", "wares_tailor", "table"), ("cargo",), True),
     "betting": (("desk", "card_table", "cabinet", "round_table", "strongbox"), ("cabinet",), True),
     "pawnshop": (("counter", "wares_clock", "cabinet", "wares_jeweller", "strongbox", "cargo"), ("cabinet",), True),
-    "lodging": (("counter", "bunk", "long_table", "bunk", "hearth", "bunk", "bunk", "barrel_rack"), ("bunk",), True),
+    "lodging": (("counter", "bunk", "bunk", "bunk", "bunk", "bunk", "bunk", "bunk", "bunk", "long_table",
+                 "barrel_rack"), ("bunk",), True),
 }
 SMALL = {"home": 4, "cottage": 4, "shop": 4, "workshop": 4, "office": 4, "customs": 4,   # pieces at most
          "bazaar": 5, "betting": 5, "pawnshop": 5}
 MOST = {"warehouse": 6, "storehouse": 6}                         # goods along the walls, the floor kept for carts
 PER = 9.0                                       # floor cells a piece needs, on average (a room of 36 gets four)
+DENSE = {"lodging": 5.5}                        # the dock hands' dormitory: bunks close along every wall
 # the trade of a shop's role, read off its word: shop:<trade>; the words streetlife's signs use are the same
 TRADE_OF = {"books": "books", "bookseller": "books", "clockmaker": "clock", "fish": "fishmonger", "fruit":
             "greengrocer", "grocer": "greengrocer", "greengrocer": "greengrocer", "jewels": "jeweller",
@@ -524,7 +526,8 @@ POSTS = {
 TALK_SIDE, TALK_HIGH, TALK_FRONT = 3, 4, 3       # check.py: SIDE, HIGH, FRONT
 OPEN_BLOCKS = AIRY | {"snow", "rail", "torch"}
 ANVIL_TURN = {"south": "east", "east": "north", "north": "west", "west": "south"}   # its long side to the listener
-BED_Y, BUNK_Y = 0.56, 0.47                       # the mattress's top over the floor (in_bed, the lower in_bunk)
+BED_Y, BUNK_Y = 0.56, 0.47                       # the mattress's top over the floor (in_bed, the lower in_bunk;
+                                                 # the upper one lies a block higher)
 SEAT_Y = decor.SEAT_TOP / 16.0
 
 
@@ -584,20 +587,21 @@ def talk_cells(room, cell, face, front, own=(), extra=()):
     return keep
 
 
-def bed_cells(room, pl):
+def bed_cells(room, pl, small=False):
     """A sleeper's talk room (check.py bed_room): three cells of air over the mattress, the floor beyond the bed's
     foot free to stand in (three out, three wide): woken, the sleeper sits up and the talk field leans toward
-    whoever stands there. The cells to keep free, or None."""
+    whoever stands there. The cells to keep free, or None. Small (a cottage, an office): the one cell beyond the foot
+    to get up in (woken, the sleeper goes to its desk or out of its door to talk, LifeDirector)."""
     w, y = room.w, room.feet
     head, foot = pl.at((0, 0)), pl.at((0, 1))
     for c in (head, foot):
-        if not all(open_at(w, c[0], y + h, c[1]) for h in (1, 2, 3)):
+        if not all(open_at(w, c[0], y + h, c[1]) for h in ((1, 2) if small else (1, 2, 3))):
             return None
     fx, fz = DIRS[pl.face]
     sx, sz = -fz, fx
     keep = set()
-    for j in (1, 2, 3):
-        for k in (-1, 0, 1):
+    for j in ((1,) if small else (1, 2, 3)):
+        for k in ((0,) if small else (-1, 0, 1)):
             c = (foot[0] + fx * j + sx * k, foot[1] + fz * j + sz * k)
             if c not in room.reach or c in room.taken or c in room.blocked or c in room.holes \
                     or not all(open_at(w, c[0], y + h, c[1]) for h in range(3)):
@@ -627,6 +631,7 @@ def spots_of(pl, feet):
     elif pl.key == "bunk":
         x, z = at(0.5, 0)
         beds.append([x, round(feet + BUNK_Y, 2), z, look(at(0, 0), at(1, 0)), "bunk"])
+        beds.append([x, round(feet + BUNK_Y + 1.0, 2), z, look(at(0, 0), at(1, 0)), "bunk_up"])   # the upper bunk
     elif pl.key == "hearth":
         x, z = at(1, 1)
         seats.append([x, round(feet + SEAT_Y, 2), z, look((x, z), at(0, 0.2)), "hearth"])
@@ -729,7 +734,7 @@ class Job:
             self.queue = self.queue[:2] + rest
         self.quota = {False: 0, True: 1 if kind in SMALL else UPPER_MOST}
         if self.ground is not None:                              # as many pieces as the room has floor for
-            most = max(2, int(round(self.ground.area() / PER)))
+            most = max(2, int(round(self.ground.area() / DENSE.get(kind, PER))))
             self.quota[False] = min(most, SMALL.get(kind, MOST.get(kind, len(self.queue))), len(self.queue))
         self.upper_queue = list(upper)
         self.next = {False: 0, True: 0}
@@ -880,19 +885,22 @@ class Job:
         piece = self.piece(key) if key else None
         best = None
         if kind == "bed":
-            for c in sorted(room.reach):
-                if c in room.taken or c in room.keep:
-                    continue
-                for face in FACES:
-                    pl = Plan(room, key, piece, c, face)
-                    if not fits(room, pl):
+            for small in (False, True):                          # the whole talk room, else room to get up
+                for c in sorted(room.reach):
+                    if c in room.taken or c in room.keep:
                         continue
-                    keep = bed_cells(room, pl)
-                    if keep is None or not room.connected(pl.blocks, sorted(keep)):
-                        continue
-                    sc = score(room, pl, self.salt + 3)
-                    if best is None or sc < best[0]:
-                        best = (sc, pl, keep, None, c, face)
+                    for face in FACES:
+                        pl = Plan(room, key, piece, c, face)
+                        if not fits(room, pl):
+                            continue
+                        keep = bed_cells(room, pl, small)
+                        if keep is None or not room.connected(pl.blocks, sorted(keep)):
+                            continue
+                        sc = score(room, pl, self.salt + 3)
+                        if best is None or sc < best[0]:
+                            best = (sc, pl, keep, None, c, face)
+                if best is not None:
+                    break
         else:
             why = {}
 

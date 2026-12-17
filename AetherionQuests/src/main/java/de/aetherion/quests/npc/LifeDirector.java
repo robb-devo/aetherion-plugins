@@ -91,6 +91,11 @@ public final class LifeDirector {
     static final int TALK_REACH = 4;
     /** How long its few steps to that spot may take before the talk is let go. */
     private static final long TALK_WAIT = 200L;
+    /**
+     * A sleeper woken where nothing within {@link #TALK_REACH} has the room (a cottage, an office) walks this far along
+     * its way to its main post (out of its door, to its desk) to talk (life.py WAKE_WALK).
+     */
+    static final double WAKE_WALK = 24.0;
 
     private static LifeDirector instance;
 
@@ -809,7 +814,7 @@ public final class LifeDirector {
         StageRoom.Found<List<Location>> spot = StageRoom.nearest(this::free, cx, cy, cz, ear.getX(), ear.getZ(),
                 TALK_REACH, (x, y, z) -> straight(a, x, y, z));
         if (spot == null || (spot.x() == cx && spot.z() == cz)) {
-            return false; // nowhere better within reach: here
+            return wakeWalk(player, a, talk); // a woken sleeper: out of its door or to its desk; else here
         }
         if (a.at != null && a.resumeTo == null) {
             LifePlan.Post p = a.post();
@@ -826,6 +831,91 @@ public final class LifeDirector {
         a.talkUntil = now + TALK_WAIT;
         walk(a, new ArrayList<>(spot.way()), List.of(), speed(true), () -> talkNow(a));
         return true;
+    }
+
+    /**
+     * A sleeper woken where nothing within reach has the talk field's room (round islelife: the keepers of the small
+     * offices and cottages sleep there): it walks along its way to its main post, at most {@link #WAKE_WALK} blocks,
+     * to the first spot that has the room (out of its door) or to the main post itself when the plan gave that its
+     * room (its desk), and the talk opens there; after it, back to bed. False: it talks where it stands.
+     */
+    private boolean wakeWalk(Player player, Actor a, Runnable talk) {
+        if (a.at == null || "main".equals(a.at)) {
+            return false;
+        }
+        String bed = a.at;
+        LifePlan.Post here = a.npc.post(bed);
+        LifePlan.Post main = a.npc.main();
+        List<LifePlan.Point> pts = a.npc.way(bed, "main");
+        if (here == null || !here.sleeps() || main == null || pts == null || pts.size() < 2) {
+            return false;
+        }
+        List<Location> way = new ArrayList<>();
+        double walked = 0.0;
+        boolean room = false;
+        search:
+        for (int i = 1; i < pts.size(); i++) {
+            LifePlan.Point p0 = pts.get(i - 1);
+            LifePlan.Point p1 = pts.get(i);
+            double seg = Math.hypot(p1.x() - p0.x(), p1.z() - p0.z());
+            int n = Math.max(1, (int) Math.ceil(seg));
+            for (int k = 1; k <= n; k++) {
+                walked += seg / n;
+                if (walked > WAKE_WALK) {
+                    break search;
+                }
+                double t = k / (double) n;
+                double x = p0.x() + (p1.x() - p0.x()) * t;
+                double z = p0.z() + (p1.z() - p0.z()) * t;
+                double y = k == n ? p1.y() : p0.y();
+                int bx = (int) Math.floor(x);
+                int bz = (int) Math.floor(z);
+                int by = (int) Math.round(y + 0.49);
+                if (roomAt(bx, by, bz)) {
+                    way.add(new Location(world, bx + 0.5, y, bz + 0.5, a.pos.getYaw(), 0f));
+                    room = true;
+                    break search;
+                }
+            }
+            way.add(loc(p1, 0f));
+        }
+        boolean toMain = !room && main.talk() && walked <= WAKE_WALK && way.size() == pts.size() - 1;
+        if (!room && !toMain) {
+            return false;
+        }
+        a.talkFor = player.getUniqueId();
+        a.talkThen = talk;
+        a.talkUntil = now + 3 * TALK_WAIT;
+        a.at = null;
+        List<int[]> doors = a.npc.doors(bed, "main");
+        if (toMain) {
+            a.going = "main";
+            walk(a, way, doors, speed(true), () -> {
+                arrived(a, "main");
+                talkNow(a);
+            });
+            return true;
+        }
+        List<Location> back = new ArrayList<>();
+        for (int i = way.size() - 2; i >= 0; i--) {
+            back.add(way.get(i));
+        }
+        back.add(loc(here.at(), here.faces()));
+        a.resumeTo = bed; // after the talk, back along the way to its bed
+        a.resumeWay = back;
+        a.resumeDoors = doors;
+        walk(a, way, doors, speed(true), () -> talkNow(a));
+        return true;
+    }
+
+    /** The talk field's room for one of the four facings at the cell (check.py stage_room, StageRoom). */
+    private boolean roomAt(int x, int y, int z) {
+        for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (StageRoom.fits(this::free, x, y, z, f[0], f[1])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** On its post's own spot (a sitter: on its seat), not off it on a work's errand or beside a bed with no spot. */

@@ -502,10 +502,13 @@ def scene(book, sid, name, at, rigs, days=1, range_=RANGE, **kw):
 
 
 # ------------------------------------------------------------------------------------------------ 4 the lamps
-WALK = 0.12                    # a lamplighter's walk, blocks a tick
+WALK = 0.06                    # a lamplighter's walk, blocks a tick of the straight line (LifeDirector walks 0.075
+                               # on the path, about 1.25 times the straight line)
 WORK = 60                      # ticks at each lamp: the pole up, the wick, the pole down
-ROUND_MOST = 16                # lamps on one round
-ROUND_ON, ROUND_OFF = 12100, 22000   # the rounds start at dusk and before first light
+ROUND_MOST = 16                # lamps on one round at most
+ROUND_ON, ROUND_OFF = 11800, 22200   # the rounds start before dusk and before first light
+ROUND_SPAN = 2300              # and end this much later (by 20:00 and 06:30): the lamps it cannot reach by then are
+                               # the town's, lit in a short spread
 SLACK = 240                    # a lamp on a round lights (or goes out) by itself this long after the lamplighter's turn
 TOWN_ON, TOWN_OFF, TOWN_SPREAD = 12300, 23000, 500
 ROAD_ON, ROAD_OFF, ROAD_PER_BLOCK, ROAD_MOST = 12400, 23700, 4, 1800
@@ -590,6 +593,20 @@ def _tour(items, start):
     return out
 
 
+def _timed(tour):
+    """The first lamps of a tour the lamplighter gets round before the round's end (ROUND_SPAN)."""
+    out, t, prev = [], 0.0, None
+    for e in tour:
+        st = e["stand"]
+        walk = 0.0 if prev is None else math.hypot(st[0] - prev[0], st[2] - prev[2]) / WALK
+        if out and t + walk + WORK > ROUND_SPAN:
+            break
+        t += walk + WORK
+        out.append(e)
+        prev = st
+    return out
+
+
 def _pair(I):
     """Each lamp mark with its prop (props.json writes one prop per lamp mark, in the marks' order)."""
     marks = I.isle.get("lamps", [])
@@ -647,9 +664,9 @@ def lamps(I, book):
     rounds = {}
     cap = sorted([e for e in items if e["town"] and e["stand"]],
                  key=lambda e: math.hypot(e["cells"][0][0] - cross[0], e["cells"][0][2] - cross[2]))[:ROUND_MOST]
-    rounds["capital"] = _tour(cap, (cross[0], cross[2]))
+    rounds["capital"] = _timed(_tour(cap, (cross[0], cross[2])))
     har = _tour([e for e in items if e["harbour"] and e["stand"]], (square[0], square[2]))[:ROUND_MOST]
-    rounds["harbour"] = har
+    rounds["harbour"] = _timed(har)
     for name, lst in rounds.items():
         on_t, off_t = float(ROUND_ON), float(ROUND_OFF)
         prev = None
@@ -670,7 +687,7 @@ def lamps(I, book):
             off_t += WORK
             prev = st
         if lst:
-            npc = "lamp_lighter" if name == "harbour" else "town_lamplighter"
+            npc = "lamp_lighter" if name == "harbour" else "lamplighter_town"
             book.role("lamps", "lamplighter_" + name, npc, posts,
                       "%d lamps in round order: at dusk he lights each (light_lamp, lamp_on true), before first "
                       "light he puts them out (lamp_on false); a lamp whose lamplighter is not there lights itself "
@@ -1025,8 +1042,9 @@ def gullrest(I, book):
             I.warn("gullrest: boat %d meets %d blocks on her way, first at tick %d: %s"
                    % (i + 1, len(hits), hits[0][0], hits[0][1:]))
         jetty = I.stand(x0, 65, (z0 - 372.0) / 2.0, reach=4) or I.stand(x0, 65, z0, reach=5)
-        for k, (what, acts) in enumerate((("rower", ["row"]), ("net", ["haul_net"]))):
-            n = 2 * i + k + 1
+        # one fisher a boat (Gullrest has a cottage for each of its folk and no more): he rows out and back and
+        # hauls his net on the ground; the net hand's seat in the stern stays empty
+        for k, (what, acts) in enumerate((("rower", ["row", "haul_net"]),)):
             posts = []
             if jetty:
                 posts.append(post("jetty", jetty, yaw0, (23700, board + 140), ["wait"]))
@@ -1038,8 +1056,8 @@ def gullrest(I, book):
                 if k == 0:
                     posts.append(post("smokehouse", door_at, face(door_at, (door[0] + 0.5, door[1], door[2] - 0.5)),
                                       (back1 + 700, 16000), ["work"]))
-            roles.append(("gullrest_fisher_%d" % n, posts, what, i + 1))
-            seat_no += 1
+            roles.append(("gull_rower_%s" % "ab"[i], posts, what, i + 1))
+        seat_no += 2
     effects = []
     if smoke_b:
         top = chimney(I, smoke_b)
@@ -1050,9 +1068,9 @@ def gullrest(I, book):
     scene(book, "gullrest_boats", "Gullrest's boats", centre, rigs, effects=effects, takes=takes)
     for npc, posts, what, boat in roles:
         book.role("gullrest_boats", "fisher_" + what, npc, posts,
-                  "A Gullrest fisher (new; PLAN: the fisherfolk who crew the boats). Boat %d, the %s: sits in the "
-                  "boat's seat while it is out (ride), else waits on the jetty; carries the catch to the smokehouse."
-                  % (boat, "rower (faces aft)" if what == "rower" else "net hand in the stern"))
+                  "A Gullrest fisher (PLAN: the fisherfolk who crew the boats). Boat %d, alone in it: rows (facing "
+                  "aft) and hauls the net; sits in the boat's seat while it is out (ride), else waits on the jetty; "
+                  "carries the catch to the smokehouse and works there until evening." % boat)
     I.log("scenes: gullrest: two boats out %d..%d and back by %d, seats 0..%d" % (200, 1400, last_back, seat_no - 1))
 
 
@@ -1131,7 +1149,7 @@ def build_slip(I, book, cx, cz, ground):
         I.warn("slip: the smack meets %d blocks on her way out, first at tick %d: %s" % (len(hits), hits[0][0],
                                                                                         hits[0][1:]))
     scene(book, "slip", "The shipwright's new boat", (cx, ground + 2.0, cz), rigs, days=SLIP_DAYS, takes=takes)
-    for npc, dx, acts in (("rivet", -2.0, ["hammer"]), ("shipwright_apprentice", 2.0, ["saw"])):
+    for npc, dx, acts in (("rivet", -2.0, ["hammer"]), ("apprentice", 2.0, ["saw"])):
         st = I.stand(cx + dx, ground, cz + 2.0, reach=2)
         if st:
             book.role("slip", "shipwright" if npc == "rivet" else "apprentice", npc,
@@ -1171,19 +1189,25 @@ def lighthouse(I, book):
     beam.key(0, lp["x"], glow_y, lp["z"], 0.0)
     shape_part(beam, "light_beam", bright=15, view=6.0)
     scene(book, "seawatch_light", "The Seawatch Light", (lp["x"], glow_y, lp["z"]), [beam], range_=192)
-    top = I.stand(lp["x"] + 1.0, int(math.floor(lp["y"])), lp["z"], reach=2)
+    # the keeper's posts: at the foot of the tower's ladder, inside its door (the people of the days walk, they do
+    # not climb: he goes in at dusk, and the lantern up there lights when his work at the ladder is done)
+    import shore
+    cx, cz = shore.LIGHT
+    ladder = (cx + 0.5, shore.LIGHT_Y + 1, cz + 1.5)
+    foot = I.stand(cx + 0.5, shore.LIGHT_Y + 1, cz + 2.5, reach=1)
     keeper = I.buildings.get(82)
-    if top and cells:
+    if foot and cells:
         light = list(cells[0])
-        posts = [post("light_up", top, face(top, (lp["x"], lp["y"], lp["z"])), (LIGHT_ON - 300, LIGHT_ON),
-                      ["light_lamp"], lamp=light, lamp_on=True),
-                 post("put_out", top, face(top, (lp["x"], lp["y"], lp["z"])), (LIGHT_OFF - 300, LIGHT_OFF),
-                      ["light_lamp"], lamp=light, lamp_on=False)]
+        yaw = face(foot, ladder)
+        posts = [post("light_up", foot, yaw, (LIGHT_ON - 300, LIGHT_ON), ["light_lamp"], lamp=light, lamp_on=True),
+                 post("put_out", foot, yaw, (LIGHT_OFF - 300, LIGHT_OFF), ["light_lamp"], lamp=light,
+                      lamp_on=False)]
         book.role("seawatch_light", "keeper", "lighthouse_keeper", posts,
-                  "Climbs to the lantern at dusk and lights it, puts it out at dawn (the beam turns while it burns)%s."
-                  % ("; his cottage is #82" if keeper else ""))
+                  "Goes into the tower at dusk and up its ladder to light the lantern, puts it out at dawn (the beam "
+                  "turns while it burns); his posts are at the ladder's foot%s." % ("; his cottage is #82" if keeper
+                                                                                     else ""))
     else:
-        I.warn("light: no room to stand by the lighthouse lamp")
+        I.warn("light: no room to stand at the foot of the lighthouse's ladder")
 
 
 # ------------------------------------------------------------------------------------------------ 12 the summit bell

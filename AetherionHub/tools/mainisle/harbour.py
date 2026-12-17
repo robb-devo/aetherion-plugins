@@ -31,6 +31,7 @@ Y = P.HARBOUR_Y
 SEA = P.SEA
 BOX = (-64, -304, 150, -256)
 EDGE_Z = -302                                   # the quay's last row of land; the water begins at -303
+SLIP_X = (104, 126)                             # the shipwright's slip on the quay (scenes.py "slip" builds a boat)
 QUAY = (-46, EDGE_Z, 128, -295)
 SQUARE = (28, -294, 52, -280)                   # Anker Square, where pier and High Street meet
 CRANE_YARD = (78, -294, 92, -280)
@@ -543,9 +544,9 @@ def crane(w, t, lot):
         c.set(mx, top + 3, z, slab("deepslate_tile"))
         for x in (mx - 1, mx + 1):
             c.set(x, top + 3, z, slab("deepslate_tile")) if z < zf + 4 else None
-    for y in range(top + 1, 6, -1):
-        c.set(mx, y, zf + 5, "chain[axis=y]")
-    kit.note(c, "cargo", mx, 6, zf + 5)
+    # no chain of blocks from the jib (round islelife): the scene "cog" hangs its own rope and hook there and swings
+    # the crates out of the cog's hold (scenes.py, SCENES.md)
+    kit.note(c, "cargo", mx, 6, zf + 5, hook=True)
     kit.note(c, "stage", -3, 1, 3, name="crane_hand", facing="west")
     kit.lamp(c, 0, 4, 1, "wall", back="east")
     kit.lamp(c, W - 1, 4, 1, "wall", back="west")
@@ -580,7 +581,8 @@ def quay(w, t):
         for y in range(SEA - 1, Y + 1):
             w.set(x, y, EDGE_Z - 1, "ladder[facing=north]")
     for x in range(x1 + 4, x2, 13):
-        if not (SQUARE[0] <= x <= SQUARE[2]) and not (PLOTS["crane"][0] - 2 <= x <= PLOTS["crane"][2] + 2):
+        if not (SQUARE[0] <= x <= SQUARE[2]) and not (PLOTS["crane"][0] - 2 <= x <= PLOTS["crane"][2] + 2) \
+                and not (SLIP_X[0] <= x <= SLIP_X[1]):                    # the slip stays clear (the scene's boat)
             kit.lamp(c, x, Y + 1, EDGE_Z + 2, "post")
 
 
@@ -616,46 +618,6 @@ def pier(w, box, deck_y, rail=True, posts=4):
     if x2 - x1 >= 6:                                                    # the landing pier is lit: a lamp every
         for k, z in enumerate(range(z1 + 4, z2 - 2, 8)):                # eighth plank, on alternate sides
             kit.lamp(c, x1 if k % 2 == 0 else x2, deck_y + 1, z, "post")
-
-
-def hull_on_stocks(w, x1, x2, z0, y):
-    """A ship in frame on the yard: keel on blocks, ribs, the first strakes, props under her bilge."""
-    L = x2 - x1
-    for x in range(x1, x2 + 1):
-        u = (x - x1) / float(L)
-        half = int(round(3.4 * (1 - (2 * u - 1) ** 4) ** 0.6))
-        w.set(x, y + 1, z0, "dark_oak_log[axis=x]")
-        if (x - x1) % 4 == 0:
-            w.set(x, y, z0, "spruce_log[axis=z]")
-            for dz in (-1, 1):
-                w.set(x, y, z0 + dz, "spruce_log[axis=z]")
-        else:
-            w.set(x, y, z0, "air") if w.name(x, y, z0) != "air" else None
-        if x in (x1, x2):
-            for yy in range(y + 2, y + 6):
-                w.set(x, yy, z0, "dark_oak_log[axis=y]")                # stem and stern post
-            continue
-        rib = (x - x1) % 2 == 0
-        planked = u < 0.55
-        for k in range(1, half + 1):
-            for s in (-1, 1):
-                z = z0 + s * k
-                yy = y + 1 + (k if k < 3 else k + (1 if k == half else 0))
-                inward = "south" if s < 0 else "north"
-                if rib or (planked and k <= 2):
-                    w.set(z=z, x=x, y=yy, state=stair("dark_oak" if rib else "spruce", inward, top=True))
-                if rib and k == half:
-                    if k >= 3:                                          # the futtock: the frame turns up at the bilge
-                        w.set(x, yy - 1, z, "dark_oak_fence")           # in one piece (the head hung a block over it)
-                    w.set(x, yy + 1, z, "dark_oak_fence")
-                    if (x - x1) % 4 == 0:
-                        w.set(x, yy + 2, z, "dark_oak_fence")
-    for x in (x1 + 5, x1 + 11, x2 - 6):                                 # shores under the bilge, a staging plank
-        for s in (-1, 1):
-            for yy in (y, y + 1, y + 2):
-                w.set(x, yy, z0 + s * 5, "spruce_fence")
-            w.set(x, y + 3, z0 + s * 5, slab("spruce", top=False))
-            w.set(x, y + 3, z0 + s * 4, slab("spruce", top=False))
 
 
 def ramp_walls(w, g):
@@ -860,6 +822,8 @@ def dressing(w, c0, log=print):
         x += int(hash01(x, 3, 7, 9133) * 3) - 1
         if 32 <= x <= 48 or BOATHOUSE[0] - 2 <= x <= BOATHOUSE[2] + 2:  # the pier's mouth, the boathouse's door
             continue
+        if SLIP_X[0] - 3 <= x <= SLIP_X[1] + 2:                          # the slip (the scene's boat slides off it)
+            continue
         for (key, dx, dz) in heaps[k % len(heaps)]:
             if streetlife.apart(w, x + dx, -300 + dz, 1):
                 kit.note(c0, key, x + dx, Y + 1, -300 + dz, face="north", optional=True)
@@ -962,7 +926,7 @@ def build(w, g, log=print):
     boathouse(w, BOATHOUSE)
     log("anker: %d buildings (%s), the ropewalk and the boathouse" % (
         len(built), ", ".join(b.role for b in built)))
-    hull_on_stocks(w, 104, 126, -298, Y + 1)
+    # the slip stays clear (round islelife): the scene "slip" builds a smack on it over six days and launches her
     ramp_walls(w, g)
     belvedere(w, g, log)
     wharf_bell(w)

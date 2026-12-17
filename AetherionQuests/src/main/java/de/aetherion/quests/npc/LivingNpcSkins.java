@@ -41,7 +41,12 @@ public final class LivingNpcSkins {
     /** Cast skins painted with slim (3px) arms. */
     private static final Set<String> SLIM = Set.of("ledger", "preset_mystic", "preset_townsfolk", "exile_mother",
             "lighthouse_keeper", "beekeeper", "painter", "ash_scout",
-            "life_fishwife", "life_baker", "life_clothier", "life_herbalist", "life_docker");
+            "life_fishwife", "life_baker", "life_clothier", "life_herbalist", "life_docker",
+            // round islelife: the new people's slim skins (AetherionHub/tools/mainisle/people.py SLIM)
+            "life_apothecary", "life_butcher", "life_clockmaker", "life_cooper", "life_farmhand", "life_gardener",
+            "life_jeweller", "life_lamplighter", "life_landlady", "life_librarian", "life_recruit_wyn",
+            "life_rower_kerra", "life_sailmaker", "life_ship_chandler", "life_town_baker",
+            "life_warehouse", "life_widow");
 
     /** Every bundled cast skin (placed NPCs + editor presets). */
     private static final Set<String> CAST = Set.of(
@@ -65,7 +70,16 @@ public final class LivingNpcSkins {
             // the island's ambient cast (LifeCast: stall keepers, Gullrest, porters, the watch); shared by trade
             "life_fishwife", "life_grocer", "life_baker", "life_clothier", "life_spicer", "life_potter",
             "life_herbalist", "life_chandler", "life_netmender", "life_fisher", "life_porter", "life_watch",
-            "life_docker", "life_gutter", "life_carrier", "life_smoker"
+            "life_docker", "life_gutter", "life_carrier", "life_smoker",
+            // round islelife: the new people of the main island, each its own skin (people.py, LifeCast)
+            "life_apothecary", "life_apprentice", "life_bookseller", "life_butcher", "life_captain", "life_carpenter",
+            "life_clockmaker", "life_cobbler", "life_cooper", "life_customs", "life_farmhand", "life_gardener",
+            "life_gate_guard", "life_harbour_cooper", "life_harbour_publican", "life_jeweller", "life_journeyman",
+            "life_lamplighter", "life_landlady", "life_librarian", "life_mason", "life_miller", "life_net_maker",
+            "life_recruit_dace", "life_recruit_wyn", "life_rower_ivo", "life_rower_kerra",
+            "life_saddler", "life_sailmaker", "life_sawyer", "life_scribe", "life_ship_chandler",
+            "life_stable_hand", "life_tailor", "life_tavern_keeper", "life_town_baker", "life_town_potter",
+            "life_warehouse", "life_watch_brisk", "life_watch_holt", "life_widow"
     );
 
     /** NPC id to the cast skin it wears when that is not its own id (the ambient cast shares skins by trade). */

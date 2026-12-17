@@ -89,7 +89,7 @@ HOMES_FIXED = {
     "pet_scout": ("cottage", (-178, 82)), "farmhand": ("cottage", (-209, 155)),
     "lumberjack": ("lodge", (230, -203)), "beekeeper": ("cottage", (253, -143)),
     "hermit": ("cottage", (-297, -311)), "lighthouse_keeper": ("cottage", (120, -481)),
-    "tollkeeper": ("customs", (-204, -228)), "larder": ("inn", (18, -231)), "fry_gossip": ("tavern", (60, -286)),
+    "tollkeeper": ("customs", (-204, -228)), "larder": ("inn", (18, -231)),
     "surveyor": ("office", (28, 255)), "timber_clerk": ("office", (209, -197)), "foreman": ("office", (13, 88)),
     "ore_ledger": ("workshop:assay", (45, 89)), "quarry_broker": ("office", (17, 105)),
     "harbourmaster": ("office", (23, -286)), "merchant": ("warehouse", (-8, -286)),
@@ -106,14 +106,25 @@ SEEKERS = [
     "stall_crumb", "stall_brine",
     # Lullvane: the painter's studio, the philosopher, the road mender, the watch, the lamps, the journeyman, the
     # water carrier, the porter and the market's stall keepers
-    "painter", "bench_cynic", "dust", "watch_north", "watch_south", "gate_guard", "lamplighter_town", "journeyman",
+    "painter", "bench_cynic", "dust", "lamplighter_town", "journeyman",
     "court_water", "market_porter", "stall_cloth", "stall_honey", "stall_flowers", "stall_produce", "stall_gear",
+    # quest NPCs who work in the harbour or the town and sleep at home (round islelife, the night audit): the
+    # harbour steward, the fishmonger and the fry cook by the fish hall, Rook by the casino, the shipwright (his shed
+    # has no room for a bed: the harbour's lodging house)
+    "egon", "fishmonger", "fry_gossip", "rook", "rivet",
 ]
+# the public houses whose staff sleep in a bed of their own in them (the taverns' and the inn's keep their bar at
+# night; the lodging house, the guardhouses and the lodge have bunks)
+OWN_BED = {"office", "customs", "library", "fish_hall", "toll house"}
+# the watch sleeps in the guardhouse by its gate (the bunks along its wall), not in a home of the town
+GUARDS = {"watch_north": (32, -246), "gate_guard": (32, -246), "watch_south": (20, -71)}
+LEVEL = 6                                       # a home more than this above or below the post is up or down a wall
+                                                # (the harbour under the town): not a neighbour's
 # the harbour's hands sleep in the lodging house (bunks along its walls; the landlady keeps it)
 LODGERS = ["crane_hand", "dockhand", "dock_scaler", "quay_porter", "street_sweeper", "shanty_busker", "apprentice",
            "stall_tack", "town_crier", "lamp_lighter"]
 # where the ambient workers life.py derives (no stage note) work
-DERIVED = {"court_water": (32, -153), "market_porter": (40, -228), "quay_porter": (-10, -296),
+DERIVED = {"court_water": (32, -153), "market_porter": (40, -228), "quay_porter": (96, -296),
            "gull_angler": (-98, -372)}
 GUESTS = ["lost_tourist"]                       # the inn's guest
 CITIZENS = [k for k in people.CAST if k.startswith("citizen_")]
@@ -222,15 +233,34 @@ def plan(w, g, log=print):
             elif r is not None and r["public"]:
                 lives[pid] = r["id"]                            # the staff of a public house sleep there
                 r["residents"].append(pid)
-    # the work places whose worker is not their owner yet (a workshop's craftsman who lives elsewhere)
+    # the work places whose worker is not their owner yet (a workshop's craftsman who lives elsewhere: he owns it
+    # and sleeps at home, so a home of his own is not taken from him by the place he works at)
     for r in recs:
         for npc in r.pop("_work", []):
             if r["owner"] is None:
-                settle(r, npc, lives)
+                if npc in lives or npc in SEEKERS:
+                    r["owner"] = npc
+                else:
+                    settle(r, npc, lives)
             elif r["owner"] != npc:
                 r["staff"].append(npc)
+    # the watch in its guardhouses
+    for npc, pt in GUARDS.items():
+        if npc in lives:
+            continue
+        best = None
+        for r in recs:
+            if kind(r["use"]) != "guardhouse":
+                continue
+            dd = near(r, pt)
+            if dd <= 60 and (best is None or dd < best[0]):
+                best = (dd, r)
+        if best is not None:
+            best[1]["staff"].append(npc)
+            settle(best[1], npc, lives)
     # homes for the rest, one each
     posts = stage_points(notes)
+    levels = {n["name"]: n["y"] for n in notes if n.get("key") == "stage" and n.get("name")}
     posts.update({k: v for k, v in DERIVED.items() if k not in posts})
     for pid, c in people.CAST.items():
         if pid not in posts and c["work"][0][1] is not None:
@@ -245,6 +275,9 @@ def plan(w, g, log=print):
         for r in recs:
             if kind(r["use"]) not in ("home", "cottage") or r["owner"] is not None:
                 continue
+            lvl = levels.get(npc, stall_level(notes, npc))
+            if lvl is not None and abs(r["box"][1] + 1 - lvl) > LEVEL:
+                continue
             dd = near(r, pt)
             if dd <= SEEK_REACH and (best is None or dd < best[0]):
                 best = (dd, r)
@@ -252,7 +285,7 @@ def plan(w, g, log=print):
             settle(best[1], npc, lives)
     lodging = next((r for r in recs if r.get("use") == "lodging"), None)
     inn = find(recs, "inn", (18, -231), 30)
-    for npc in LODGERS + [s for s in SEEKERS if s not in lives and posts.get(s)]:
+    for npc in LODGERS + [s for s in SEEKERS if s not in lives and (posts.get(s) or stall_point(notes, s))]:
         if npc in lives:
             continue
         pt = posts.get(npc) or stall_point(notes, npc)
@@ -280,13 +313,27 @@ def plan(w, g, log=print):
     for r, name in zip(row, crew):
         if r["owner"] is None:
             settle(r, "crew:" + name, lives)
+    # everyone who sleeps in a private building has a bed of its own there, placed before the rest of its
+    # furniture (round islelife, the night audit: the shops' and offices' keepers stood at their counters all night,
+    # a small cottage's hearth left no room for its bed)
+    beds = 0
+    for r in recs:
+        if r["public"]:                                         # an office's, a library's keeper sleeps in its back
+            sleepers = list(r["residents"]) if kind(r["use"]) in OWN_BED else []
+        else:
+            sleepers = [r["owner"]] if r["owner"] and r["owner"] in r["residents"] else []
+        for npc in sleepers:
+            if any(wt["npc"] == npc and wt["post"] == "bed" for wt in r.get("want", [])):
+                continue
+            r.setdefault("want", []).append({"npc": npc, "post": "bed"})
+            beds += 1
     w.roster = {"lives": lives, "citizens": [c for c in CITIZENS if c in lives]}
     empty = [r for r in recs if kind(r["use"]) in ("home", "cottage") and r["owner"] is None]
     log("roster: %d buildings with a use (%d without), %d owners, %d public with staff; re-roled %s; %d inside "
-        "posts asked; %d people housed (%d citizens); empty homes: %s" % (
+        "posts asked, %d beds; %d people housed (%d citizens); empty homes: %s" % (
             sum(1 for r in recs if r["use"]), sum(1 for r in recs if not r["use"]),
             sum(1 for r in recs if r["owner"]), sum(1 for r in recs if r["public"] and r["staff"]),
-            ", ".join(rerole) or "none", wants, len(lives), len(w.roster["citizens"]),
+            ", ".join(rerole) or "none", wants, beds, len(lives), len(w.roster["citizens"]),
             ", ".join("#%d" % r["id"] for r in empty) or "none"))
     return recs
 
@@ -303,6 +350,16 @@ def settle(r, npc, lives):
 
 def stage_points(notes):
     return {n["name"]: (n["x"], n["z"]) for n in notes if n.get("key") == "stage" and n.get("name")}
+
+
+def stall_level(notes, npc):
+    """The feet's height at an ambient stall keeper's stall, or None."""
+    if not npc.startswith("stall_"):
+        return None
+    for n in notes:
+        if n.get("key") == "stall" and npc[6:] in str(n.get("kind") or ""):
+            return n["y"]
+    return None
 
 
 def stall_point(notes, npc):

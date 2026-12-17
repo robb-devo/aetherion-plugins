@@ -130,7 +130,7 @@ LANDMARKS = [
      "A bastion over the Harbour Gate. The whole bay at your feet."),
     ("landing_pier", "The Landing Pier", "anker_harbour", "arrival_pier", 12, "OAK_BOAT", "Where every newcomer first steps ashore."),
     ("fish_hall", "The Fish Hall", "anker_harbour", "fish_hall", 10, "COD", "The morning's catch, sold before noon."),
-    ("shipyard", "The Shipwright's Yard", "anker_harbour", "shipwright", 12, "OAK_PLANKS", "A hull in frame on the stocks. It has been there a while."),
+    ("shipyard", "The Shipwright's Yard", "anker_harbour", "shipwright", 12, "OAK_PLANKS", "A new boat grows on the slip, a little more each night."),
     ("seawatch_light", "The Seawatch Light", "seawatch", "seawatch_light", 12, "LANTERN", "The light on the headland."),
     ("shabby_mine", "The Shabby Mine", "southridge", "mine_mouth", 14, "IRON_PICKAXE", "The adit into the hill. Ore, and what crawls out of it."),
     ("headframe", "The Headframe", "southridge", "headframe", 10, "CHAIN", "The winding gear over the shaft, seen from half the island."),
@@ -1504,6 +1504,10 @@ def build(out_dir, cfg=OUT):
     cast["merchant_chest"] = merchant_chest(I, rows, out_dir)
     write(os.path.join(cfg, "quests-cast.json"), json.dumps(cast, indent=1))
     write(os.path.join(cfg, "quests-rounds.json"), json.dumps(rounds(I, rows, out_dir), indent=1))
+    import scenes                                                       # the scenes (scenes.json beside decor.json)
+    book = scenes.build(out_dir, out_dir)                               # and the roles' posts life.py puts in days
+    for wline in book.isle.warnings:
+        I.bad.append("scenes: " + wline)
     import life                                                         # the people's days, posts and walks
     life.build(I, rows, out_dir, cfg)
     files, story, const = items(I, rows, cfg)
