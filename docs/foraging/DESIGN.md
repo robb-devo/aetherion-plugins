@@ -62,7 +62,7 @@ pictures come from `views.py` / `planview.py` (status pictures in `/mnt/project-
 
 | Order | Forest (wood, tier) | Ground y | Gate | What is there |
 |---|---|---|---|---|
-| 0 | **The Landing** on the prow | 89..90 | - | the pad drops the player on a free stage (559.5, 90, -208); the return pad aside (555..557, 89, -221..-219, never under the landing); Miss Canopy (FO2 lesson) in sight; the first sign; the Old Heart ahead; the Landing Falls go off the rim south of it into a hanging pool |
+| 0 | **The Landing** on the prow | 89..90 | - | the pad drops the player on a free stage (559.5, 90, -208); the return pad aside (556..558, 89, -218..-216, never under the landing; moved two blocks in from the rim so its kerb stands on ground); Miss Canopy (FO2 lesson) in sight; the first sign; the Old Heart ahead; the Landing Falls go off the rim south of it into a hanging pool |
 | 1 | **Elderwood Vale** (oak, birch; 1-2) | 89..98 | open | the biggest forest (27,700 columns), the Elderbrook on its inner side, the Sawyers' Clearing with Pell Ardwin's Lumber Board (FO3), Tamsin Holt's yard, the Wayshrine with the rite table and the Heart's sapling; side paths to the Gloam cleft and the Sunscar Draft |
 | 2 | **Frostpine Ridge** (spruce; 2) | 104..118 | **The Ranger's Gate**, Foraging 5 (a gatehouse on a step of 8 blocks, the road climbs in a flight) | snow ground, rock crags on the outer lip, the **Frost Horn** headland with a look-out, the Frostpine Lodge with **Hollis Frost** (FO4 delivery), the Brinefall Falls coming down from the inner ring |
 | 3 | **Canopy Crown** (jungle, bamboo; 3) | 112..118 | **The Let-Down Bridge**, Foraging 12 (a rope drawbridge over the gorge, its winch house on the Frostpine side) | the gorge with its river off the north-east rim, jungle hummocks, a bamboo camp, the Crown Falls off the east rim, the Blossom Falls coming down from the inner ring |
@@ -114,7 +114,32 @@ DARK, Brinefall SWAMP, Blossom FLOWER; each forest's ground is made of what its 
 - A log or wood block touching leaves is a tree: building timber never touches leaves; trees <= 96 logs.
 - Placed leaves are persistent; bamboo is placed at stage 1 (it does not grow); no vines (they grow).
 
-## 9. Not decided yet (later steps)
+## 9. The ways as built (step 2, `ways.py`)
 
-The Old Heart's build (trunk, crown, roots over the summit cliff and the Spine, roots under the isle), the gate
-buildings, the bridges (the main island's `bridges.py`), the forests' trees and scenes, props (codes 9400..9599).
+- **The Ranger's Gate** (704, -330): the Vale road climbs a walled ramp (no slope beside it) to the step at 107; two
+  fieldstone towers with timber storeys and hip roofs, a passage five wide under a stone arch and a gallery; a
+  palisade runs along the step's top. The step itself stands sheer north and south of the road.
+- **The Let-Down Bridge** (876, -299 .. -273): a rope bridge three wide over the gorge, deck 114, sagging one block;
+  a timber tower at each end (posts, crossbeam, lamps), rope cables and chain hangers, anchor posts behind the towers.
+  Java lets it down at Foraging 12 (the gate box is in the marks).
+- **The Ember Lift** (724, -106 .. -110): the inner cliff stands sheer here for one cell (base 125, top 139); a timber
+  shaft with braces, a cage at the bottom, a winch house with its roof at the top, a lamp post. Java rides it.
+- **The Root Arch** (791, -269): the road climbs a walled ramp to the step at 156 and passes under an arch of the
+  Old Heart's roots (thick from the south foot, thinner to the north), roots running down the step's face.
+- **Bridges**: Crown Bridge (timber, 902, -199), Petal Bridge (stone, 834, -196), Shrine Footbridge (timber, 580, -189),
+  Chimney Footbridge (timber, in the Gloam cleft, 659, -207), Spill Bridge (stone, on the Gloam road over the mere's
+  spill, 699, -212). Brinefall's ways cross its lakes on **mangrove boardwalks** (posts down to the bed, fence rails
+  only where water or a drop lies beside them); a way that only clips the water's edge gets a mud causeway instead.
+- **Rails** (walls in each forest's stone) where a road runs along a drop of four or more.
+
+**The gates hold on foot** (`land.seal`, checked by `check.py` "ways"): a walk from the landing with any gate shut
+reaches no forest behind it. Where the landform left a border walkable (the Spine's foot beside Sunscar, the gorge's
+head), the far side gets a rock step of at least two and a half blocks (150 cells, about 470 blocks). The gorge's
+floor belongs to Frostpine, and the foot of a fall cut through the inner cliff to the terrace below. What terrain
+cannot stop: swimming up a fall (Minecraft lets a player swim up falling water). That is for the Java district check
+(a player in a forest above their level is turned back), listed in `OPUS.md`.
+
+## 10. Not decided yet (later steps)
+
+The Old Heart's build (trunk, crown, roots over the summit cliff and the Spine, roots under the isle), the forests'
+trees and scenes, props (codes 9400..9599).

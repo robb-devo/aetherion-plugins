@@ -883,6 +883,36 @@ def rails(w, g, log):
 MANGROVE = Mix([("mangrove_planks", 6), ("spruce_planks", 0.7)], scale=1.5, seed=1411)
 
 
+CAUSEWAY_MAX = 16                    # a way that only clips the water's edge gets a bank of mud under it, no boardwalk
+
+
+def _causeway(c, g, cells):
+    """A few cells of road over the water's edge: the bank is carried out under them (mud below, the road's own
+    surface on top, copied from the road cell beside it)."""
+    for (x, z) in sorted(cells):
+        h2 = int(g.h2[z - Z0, x - X0])
+        top, half = h2 // 2, h2 % 2
+        surf, slab = "packed_mud", None
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (-1, -1), (1, -1), (-1, 1)):
+            nx, nz = x + dx, z + dz
+            if (nx, nz) in cells or g.h2[nz - Z0, nx - X0] < 0 or g.use[nz - Z0, nx - X0] == land.BRIDGE:
+                continue
+            ntop = int(g.h2[nz - Z0, nx - X0]) // 2
+            if c.name(nx, ntop, nz) not in SOFT:
+                surf = c.name(nx, ntop, nz)
+                break
+        y = top - 1
+        while y > top - 14 and c.name(x, y, z) in SOFT:
+            c.set(x, y, z, "packed_mud" if y < top - 2 else "mud")
+            y -= 1
+        c.set(x, top, z, surf)
+        for yy in range(top + 1, top + 4):
+            if c.name(x, yy, z) in SOFT and c.name(x, yy, z) != "air":
+                c.set(x, yy, z, "air")
+        if half:
+            c.set(x, top + 1, z, fill.SLAB.get(surf, "mud_brick_slab") + "[type=bottom]")
+
+
 def boardwalks(w, g, made, log):
     """Every stretch of way over Brinefall's water that no planned bridge takes: a mangrove boardwalk at the road's
     own height (land.lay_roads lifts it over the water), posts down into the water at its edges every few cells,
@@ -909,6 +939,12 @@ def boardwalks(w, g, made, log):
         if fc.argmax() not in codes:
             continue
         cells = set(zip((xx + X0).tolist(), (zz + Z0).tolist()))
+        xs, zs = [p[0] for p in cells], [p[1] for p in cells]
+        if len(cells) < CAUSEWAY_MAX:
+            _causeway(c, g, cells)
+            out.append(dict(name="Brinefall causeway", kind="causeway", box=[min(xs), min(zs), max(xs), max(zs)],
+                            cells=len(cells)))
+            continue
         posts = 0
         for (x, z) in sorted(cells):
             if not w.inside(x, 100, z):
@@ -922,7 +958,8 @@ def boardwalks(w, g, made, log):
                 if not c.is_air(x, y, z):
                     c.set(x, y, z, "air")
             outer = [(dx, dz) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))
-                     if (x + dx, z + dz) not in cells and not way[z + dz - Z0, x + dx - X0]]
+                     if (x + dx, z + dz) not in cells and not way[z + dz - Z0, x + dx - X0]
+                     and (g.water[z + dz - Z0, x + dx - X0] > -900 or g.H[z + dz - Z0, x + dx - X0] < top - 1)]
             if outer and (x * 3 + z * 5) % 4 == 0:                       # a post down to the bed
                 y = top - 1
                 while y > top - 12 and c.name(x, y, z) in SOFT:
@@ -933,10 +970,9 @@ def boardwalks(w, g, made, log):
                 c.set(x, top - 1, z, "mangrove_log[axis=x]" if (z % 2) else "mangrove_log[axis=z]")
             if outer:
                 c.set(x, top + 1 + half, z, "mangrove_fence")
-        xs, zs = [p[0] for p in cells], [p[1] for p in cells]
         out.append(dict(name="Brinefall boardwalk", kind="boardwalk", box=[min(xs), min(zs), max(xs), max(zs)],
                         cells=len(cells), posts=posts))
-    log("boardwalks: %d (%s)" % (len(out), ", ".join("%d cells" % b["cells"] for b in out)))
+    log("boardwalks: %d (%s)" % (len(out), ", ".join("%s %d cells" % (b["kind"], b["cells"]) for b in out)))
     return out
 
 

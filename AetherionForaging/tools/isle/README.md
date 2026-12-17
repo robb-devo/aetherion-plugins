@@ -11,7 +11,9 @@ how to resume: `docs/foraging/PROGRESS.md`.
 | `plan.py` | every coordinate and number: frame, outline, terraces, forests, gates, water, roads, cast, updrafts |
 | `land.py` | the 2-D fields: outline, terraces (profiles round the Heart), mountainsides, spine, gorge, cleft, water, the forest map, graded roads (`fix_path()` sets the import order) |
 | `fill.py` | the ground as blocks: rock per forest in strata, underside, cover, roads, slabs, steps, falls, biomes |
-| `isle.py` | the driver: `python3 isle.py <abs out dir> [--window x1 z1 x2 z2] [--only a,b] [--bare]` |
+| `ways.py` | the built ways: landing stage and return pad, the four gates (Ranger's Gate, Let-Down Bridge, Ember Lift, Root Arch), the bridges, Brinefall's boardwalks, rails along drops |
+| `isle.py` | the driver: `python3 isle.py <abs out dir> [--window x1 z1 x2 z2] [--only a,b] [--bare] [--ground]` (`--ground`: ground and water only; `--bare`: plus the ways) |
+| `check.py` | the checks (the main island's, plus pads, rivers, roads, the walk per gate): `python3 check.py <out dir> [--only name,..]`; every push green |
 | `views.py` | pictures through the Morningbell caster: `top`, `iso`, `at`, `look`, `set <names>`, `plan` |
 | `planview.py` | a quick 2-D plan picture from the fields (no blocks): `python3 planview.py <png> [scale] [--forests]` |
 
