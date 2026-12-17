@@ -21,7 +21,7 @@ citizen_captain:
   from: "people.py"
   at: [-56.5, 78.0, -216.5]
   yaw: -51.3
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Forty years at sea and now I count the ships from a bench."
     - "Wind is backing west. Rain by supper."
@@ -73,7 +73,7 @@ citizen_widow:
   from: "people.py"
   at: [-36.5, 78.0, -203.5]
   yaw: 38.7
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Back in my day the market had no flowers. Only cabbages. We were happy."
     - "The baker gives me yesterday's loaf. Don't tell anyone."
@@ -367,7 +367,7 @@ keep_potter:
   from: "people.py"
   at: [-25.5, 78.0, -151.5]
   yaw: -180.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "Clay from the mill stream. Fired twice. It will hold anything but secrets."
     - "That crack? Character. Half price."
@@ -393,7 +393,7 @@ keep_tailor:
   from: "people.py"
   at: [-18.5, 78.0, -129.5]
   yaw: -180.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "Arms out. No, wider. There."
     - "The sea wind finds every bad seam. Mine it does not find."
@@ -573,7 +573,7 @@ stall_cloth:
   from: "stage note"
   at: [70.5, 78.0, -236.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Wool from the farms, dyed here in town."
     - "That blue? Mussel shells and patience."
@@ -585,7 +585,7 @@ stall_flowers:
   from: "stage note"
   at: [71.5, 78.0, -219.5]
   yaw: -180.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Cut this morning in Bloomfield. Still wet with dew."
     - "A posy for the house? Or for someone in it?"
@@ -609,7 +609,7 @@ stall_honey:
   from: "stage note"
   at: [38.5, 78.0, -220.5]
   yaw: -180.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Honey from the Old Mead House. Taste the clover?"
     - "Dark jars are heather, light ones are blossom."

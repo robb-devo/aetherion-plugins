@@ -279,6 +279,7 @@ COMMON = {"break": ["eat", "look"], "evening": ["drink", "chat"], "home": [], "s
 # their buildings never leave them; every NPC's posts lie within this of its main post (npc-life.routine-range)
 SERVICE = {"ledger", "isle_clerk", "auction_house", "liquidator", "bazaar", "quartermaster", "vince", "fence", "bookie"}
 ROUTINE = 96.0
+VENUE_CROWD = 10.0                                                      # blocks one guest adds to a venue's way
 ROUTINE_HOME = 140.0                                      # a home may lie farther (across the harbour, through a gate)
 WAKE_WALK = 24.0                                          # a woken quest NPC walks this far to its desk to talk
 NORTH_GATE = (32, -246)                                   # the change of the guard at dawn (event 6)
@@ -1334,9 +1335,11 @@ class Life:
             kind = spec.get("evening", "home")
             got = None
             if kind in ("tavern", "inn") and not quest:
-                got = self.venue_seat(me, main, kind)
-            if got is None and kind in ("tavern", "inn") and not quest:
-                got = self.table_post(me, main, kind)
+                for bid, vkind in self.evening_venues(main):
+                    got = self.venue_seat(me, main, vkind, only=bid) or self.table_post(me, main, vkind, only=bid)
+                    if got:
+                        self.venue_load[bid] = self.venue_load.get(bid, 0) + 1
+                        break
             if got is None and kind in ("tavern", "inn"):
                 got = self.venue_post(me, main, kind)
             if got:
@@ -1855,17 +1858,19 @@ class Life:
         start = self.door_in[key]
         return start is None or self.reach(start, at, me) is not None
 
-    def table_post(self, me, main, kind):
+    def table_post(self, me, main, kind, only=None):
         """An evening at a table of the nearest tavern or inn, standing at its corner with a drink (version 2, the
         ambient people): the tables with the fewest guests first, so the evening spreads over the room, and never in
         the host's talk room. A corner counts when the room behind the venue's door reaches it and the door is
         reached from the main post (one walk per NPC; the evening's own walk is made with the day's). (at, yaw, kind)
-        or None."""
+        or None. `only`: that venue (its building id) and no other."""
         guests = self.__dict__.setdefault("table_guests", {})
         rooms = self.__dict__.setdefault("venue_rooms", {})
         best = None
         for b in self.pl.buildings:
             if b.get("role") != kind and b.get("use") != kind:
+                continue
+            if only is not None and b.get("id") != only:
                 continue
             box = b.get("box") or [0, 0, 0, 0, 0, 0]
             d = math.hypot((box[0] + box[3]) / 2.0 - main[0], (box[2] + box[5]) / 2.0 - main[2])
@@ -1916,12 +1921,30 @@ class Life:
                 return at, yaw_to(at[0], at[2], cx, cz), kind
         return None
 
-    def venue_seat(self, me, main, kind):
+    def evening_venues(self, main):
+        """The taverns and the inn an evening can go to, best first: the nearest, each guest already there counting
+        VENUE_CROWD blocks farther (the capital's people all walked down to the harbour inn and the tavern by the forge
+        stood empty every evening): [(building id, its use)]."""
+        self.__dict__.setdefault("venue_load", {})
+        out = []
+        for b in self.pl.buildings:
+            use = b.get("use") if b.get("use") in ("tavern", "inn") else b.get("role")
+            if use not in ("tavern", "inn"):
+                continue
+            box = b.get("box") or [0, 0, 0, 0, 0, 0]
+            d = math.hypot((box[0] + box[3]) / 2.0 - main[0], (box[2] + box[5]) / 2.0 - main[2])
+            if d <= ROUTINE:
+                out.append((d + VENUE_CROWD * self.venue_load.get(b.get("id"), 0), d, b.get("id"), use))
+        return [(bid, use) for (_, _, bid, use) in sorted(out, key=lambda t: (t[0], t[1], str(t[2])))]
+
+    def venue_seat(self, me, main, kind, only=None):
         """An evening at the tavern or the inn on one of its chairs (version 2, not for quest NPCs): (at, yaw, kind,
-        extra) or None."""
+        extra) or None. `only`: that venue (its building id) and no other."""
         best = None
         for b in self.pl.buildings:
             if b.get("role") != kind and b.get("use") != kind:
+                continue
+            if only is not None and b.get("id") != only:
                 continue
             box = b.get("box") or [0, 0, 0, 0, 0, 0]
             d = math.hypot((box[0] + box[3]) / 2.0 - main[0], (box[2] + box[5]) / 2.0 - main[2])
