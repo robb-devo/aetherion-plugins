@@ -278,6 +278,9 @@ make_floor() {
   ( cd "$DD" && tar -cf - "${ex[@]}" . ) | ( cd "$T" && tar -xpf - ) || { echo "!! $f: the copy failed"; return 1; }
   # a logs folder of its own (ae-start.sh writes the console into logs/latest.log)
   mkdir -p "$T/logs" && chown --reference="$DD/logs" "$T/logs" 2>/dev/null || chown --reference="$DD" "$T/logs"
+  # and the log file itself, owned by the server's user: ae-start.sh writes its "=== START" line as root first, and a
+  # latest.log root made keeps the server's java (run as that user) from writing it - it then never starts (2026-12-17)
+  touch "$T/logs/latest.log" && chown --reference="$T/logs" "$T/logs/latest.log"
   # the main world: empty, void, mmo-d's datapacks (armour trims) in it
   mkdir -p "$T/deep" && chown --reference="$DD" "$T/deep"
   [ -d "$DD/$LVL/datapacks" ] && cp -a "$DD/$LVL/datapacks" "$T/deep/" && echo "  $f: datapacks $(ls "$T/deep/datapacks" | wc -l)"
