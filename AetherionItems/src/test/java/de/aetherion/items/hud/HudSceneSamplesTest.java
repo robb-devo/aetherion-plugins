@@ -61,11 +61,15 @@ class HudSceneSamplesTest {
 
     private static long tick = 1000L;
 
-    /** A stand-in server: Bukkit.setServer wants Paper's build info, so the field is set directly. */
+    /** The server another test class left in Bukkit's field (they share one JVM): back in place after the scenes. */
+    private static Server before;
+
+    /**
+     * A stand-in server: Bukkit.setServer wants Paper's build info, so the field is set directly. Always this test's
+     * own, even when another test class put one there first: the scenes age by this test's ticks (a server whose clock
+     * stands still never unrolls the scroll, so its title is never written).
+     */
     private static void server() throws ReflectiveOperationException {
-        if (Bukkit.getServer() != null) {
-            return;
-        }
         Server server = mock(Server.class);
         lenient().when(server.getLogger()).thenReturn(Logger.getLogger("hud-scenes"));
         lenient().when(server.getCurrentTick()).thenAnswer(call -> (int) tick);
@@ -76,7 +80,15 @@ class HudSceneSamplesTest {
         lenient().when(server.getBukkitVersion()).thenReturn("1.21.1");
         java.lang.reflect.Field field = Bukkit.class.getDeclaredField("server");
         field.setAccessible(true);
+        before = (Server) field.get(null);
         field.set(null, server);
+    }
+
+    private static void serverBack() throws ReflectiveOperationException {
+        java.lang.reflect.Field field = Bukkit.class.getDeclaredField("server");
+        field.setAccessible(true);
+        field.set(null, before);
+        before = null;
     }
 
     private static World world(String name, Material everywhere) {
@@ -363,6 +375,7 @@ class HudSceneSamplesTest {
                     .contains("aetherion:map"), "the proof blocks keep the map off other servers");
         } finally {
             HudCanvas.unregister(painter);
+            serverBack();
         }
         String out = System.getProperty("hud.scenes");
         if (out != null) {

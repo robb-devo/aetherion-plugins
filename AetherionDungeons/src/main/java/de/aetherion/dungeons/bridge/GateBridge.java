@@ -5,6 +5,7 @@ import de.aetherion.core.exile.Say;
 import de.aetherion.core.network.CharacterHost;
 import de.aetherion.core.network.CharacterStore;
 import de.aetherion.dungeons.config.Tune;
+import de.aetherion.dungeons.floors.FloorHost;
 import de.aetherion.dungeons.hub.HubService;
 import de.aetherion.dungeons.ui.Notes;
 
@@ -41,6 +42,7 @@ public final class GateBridge implements Listener {
     private final Map<UUID, Long> cooldown = new ConcurrentHashMap<>();
     private final Map<UUID, Long> joinGrace = new ConcurrentHashMap<>();
     private HubService hub;
+    private FloorHost floorHost;
 
     public GateBridge(Plugin plugin, Tune tune, RemoteServerBridge remote) {
         this.plugin = plugin;
@@ -52,6 +54,11 @@ public final class GateBridge implements Listener {
 
     public void hub(HubService service) {
         this.hub = service;
+    }
+
+    /** On a floor's own server: who takes arrivals into the runs and sends them back up. */
+    public void floorHost(FloorHost host) {
+        this.floorHost = host;
     }
 
     /** The config was read again. */
@@ -84,6 +91,13 @@ public final class GateBridge implements Listener {
         if (remote.remoteDungeonsEnabled()) {
             return remote.transferToDungeon(player, 0, false);
         }
+        if (remote.isFloorRole()) {
+            if (floorHost == null) {
+                return remote.transferToUndercroft(player);
+            }
+            floorHost.up(player);
+            return true;
+        }
         return hub != null && hub.standing() && hub.arrive(player);
     }
 
@@ -101,7 +115,7 @@ public final class GateBridge implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onMove(PlayerMoveEvent event) {
-        if ((remote.isDungeonRole() && remote.enabled()) || event.getTo() == null
+        if ((!remote.isHubRole() && remote.enabled()) || event.getTo() == null
                 || !tune.b("hub-portal.enabled")) {
             return;
         }
@@ -149,6 +163,15 @@ public final class GateBridge implements Listener {
     }
 
     private void settle(Player player, CharacterStore.ApplyResult result) {
+        if (remote.isFloorRole() && remote.enabled()) {
+            // a floor's own server: into the party's run, or back up (a quit's snapshot names the floor it left)
+            if (floorHost != null) {
+                floorHost.arrive(player, result.dcFloor());
+            } else {
+                remote.transferToUndercroft(player);
+            }
+            return;
+        }
         boolean deep = remote.isDungeonRole() || !remote.enabled();
         if (result.dcFloor() > 0) {
             // a run does not wait for someone who left: it closed, nothing was lost
@@ -166,7 +189,12 @@ public final class GateBridge implements Listener {
             return;
         }
         if (remote.isDungeonRole()) {
-            if (!cameFrom(result, "hub", remote.returnServer()) || hub == null) {
+            if (hub != null && cameFrom(result, "floor", null) && result.pendingFloor() <= 0) {
+                // back up from a floor's own server
+                hub.back(player);
+                return;
+            }
+            if ((!cameFrom(result, "hub", remote.returnServer()) && !cameFrom(result, "floor", null)) || hub == null) {
                 return;
             }
             hub.arrive(player);
@@ -178,7 +206,7 @@ public final class GateBridge implements Listener {
                     }
                 }, 15L);
             }
-        } else if (cameFrom(result, "dungeon", remote.targetServer())) {
+        } else if (cameFrom(result, "dungeon", remote.targetServer()) || cameFrom(result, "floor", null)) {
             home(player);
         }
     }

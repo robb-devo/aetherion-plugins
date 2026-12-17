@@ -120,7 +120,8 @@ public final class IsleCast {
     private static boolean dungeonBackend() {
         org.bukkit.plugin.Plugin dungeons = Bukkit.getPluginManager().getPlugin("AetherionDungeons");
         return dungeons != null && dungeons.isEnabled()
-                && "dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"));
+                && ("dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"))
+                || "floor".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub")));
     }
 
     private boolean originMap(World world) {

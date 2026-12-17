@@ -31,6 +31,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.IntPredicate;
 
 /**
  * Every run on this server: the floors that have a pool, the worlds built for them, who is in which run. Starts a
@@ -61,9 +62,19 @@ public final class RunManager {
     private Runnable onRecords = () -> { };
     private BukkitTask task;
     private int ordered;
+    private IntPredicate elsewhere = floor -> false;
 
     public RunManager(JavaPlugin plugin, Tune tune, Sounds sounds, DeepRuns runs, Records records,
                       DungeonRunMetrics metrics) {
+        this(plugin, tune, sounds, runs, records, metrics, floor -> true);
+    }
+
+    /**
+     * @param here the floors this server runs itself: only their rooms are read and only their worlds built (a floor
+     *             on a server of its own is left out on the Undercroft's server, a floor server runs its one floor)
+     */
+    public RunManager(JavaPlugin plugin, Tune tune, Sounds sounds, DeepRuns runs, Records records,
+                      DungeonRunMetrics metrics, IntPredicate here) {
         this.plugin = plugin;
         this.tune = tune;
         this.sounds = sounds;
@@ -77,6 +88,10 @@ public final class RunManager {
             plugin.getLogger().warning("floors.yml: " + problem);
         }
         for (int floor : table.floors().keySet()) {
+            if (!here.test(floor)) {
+                plugin.getLogger().info("Floor " + floor + " runs on its own server, not here.");
+                continue;
+            }
             PoolReader.Source source = PoolReader.classpath(plugin.getClass().getClassLoader(),
                     "structures/floor" + floor);
             if (!PoolReader.exists(source)) {
@@ -134,8 +149,14 @@ public final class RunManager {
         this.onRecords = listener;
     }
 
+    /** The floor can be entered: its rooms are read here, or it runs on a server of its own. */
     public boolean hasPool(int floor) {
-        return pools.containsKey(floor);
+        return pools.containsKey(floor) || elsewhere.test(floor);
+    }
+
+    /** The floors that run on servers of their own (the Undercroft's server opens their doors all the same). */
+    public void elsewhere(IntPredicate floors) {
+        this.elsewhere = floors == null ? floor -> false : floors;
     }
 
     public FloorPool pool(int floor) {

@@ -8,6 +8,8 @@ import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.exile.Say;
 import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.bridge.PartyBridge;
+import de.aetherion.dungeons.floors.FloorLinks;
+import de.aetherion.dungeons.floors.Ticket;
 import de.aetherion.dungeons.bridge.RemoteServerBridge;
 import de.aetherion.dungeons.config.Sounds;
 import de.aetherion.dungeons.config.Tune;
@@ -69,9 +71,86 @@ public final class HubService implements Listener {
 
     private static final String BODY_PREFIX = "ae_dgn_hub_";
 
+    /**
+     * Where an open door leads: a run on this server, or the floor's own server (Robb 2026-12-17: each floor on a
+     * server of its own; the party's ticket lies in the Deep's shared folder and each member crosses on walking through).
+     */
+    private interface DoorWay {
+        /** An empty run stays while the door stands open for its party. */
+        void hold(boolean on);
+
+        /** The run is over (or the floor's server let the ticket go): the door falls. */
+        boolean closed();
+
+        /** The door fell shut before anyone walked through. */
+        void release();
+
+        /** A member walked through. */
+        void enter(Player member);
+    }
+
+    private final class LocalWay implements DoorWay {
+        private final Run run;
+
+        LocalWay(Run run) {
+            this.run = run;
+        }
+
+        @Override
+        public void hold(boolean on) {
+            run.hold(on);
+        }
+
+        @Override
+        public boolean closed() {
+            return run.closed();
+        }
+
+        @Override
+        public void release() {
+            manager.release(run);
+        }
+
+        @Override
+        public void enter(Player member) {
+            manager.enter(run, member);
+        }
+    }
+
+    private final class RemoteWay implements DoorWay {
+        private final Ticket ticket;
+
+        RemoteWay(Ticket ticket) {
+            this.ticket = ticket;
+        }
+
+        @Override
+        public void hold(boolean on) {
+            // the floor's server keeps the run for the party while the ticket says so
+        }
+
+        @Override
+        public boolean closed() {
+            return !links.alive(ticket.id());
+        }
+
+        @Override
+        public void release() {
+            links.drop(ticket.id());
+        }
+
+        @Override
+        public void enter(Player member) {
+            if (!links.send(member, ticket.floor())) {
+                refuse(member, "The way down is closed right now. Ask the Keeper again in a moment.",
+                        "Der Weg hinab ist gerade zu. Frag den Hüter gleich noch einmal.");
+            }
+        }
+    }
+
     /** A party whose floor door stands open. */
     private static final class DoorWait {
-        Run run;
+        DoorWay way;
         int floor;
         final Set<UUID> party = new HashSet<>();
         /** Members who came to the door's front: the arrows there are spent, and come back if they turn away. */
@@ -102,6 +181,8 @@ public final class HubService implements Listener {
     private boolean standing;
     private int age;
     private Consumer<Player> home = player -> { };
+    /** The floors on servers of their own; null when this server runs every floor itself. */
+    private FloorLinks links;
     private final Consumer<Player> langListener = this::langChanged;
 
     public HubService(JavaPlugin plugin, Tune tune, Sounds sounds, RunManager manager, RemoteServerBridge remote) {
@@ -112,6 +193,15 @@ public final class HubService implements Listener {
         this.remote = remote;
         this.plates = new Plates(plugin);
         this.ledger = new Ledger(manager, this::begin);
+    }
+
+    /** The floors that run on servers of their own (set before {@link #start}). */
+    public void links(FloorLinks floors) {
+        this.links = floors;
+    }
+
+    private boolean elsewhere(int floor) {
+        return links != null && links.remote(floor);
     }
 
     /** Where the stair up leads on a server that holds both the main world and the Deep. */
@@ -389,6 +479,18 @@ public final class HubService implements Listener {
         return bring(player, "arrival", true);
     }
 
+    /**
+     * A player comes back up from a floor's own server: where a run ends in the Undercroft, and their party stands
+     * again (parties live on one server).
+     */
+    public void back(Player player) {
+        gather(player);
+        if (links != null) {
+            links.reform(player);
+        }
+        plates.refresh(player);
+    }
+
     /** A player comes back from a run. */
     public void gather(Player player) {
         if (!bring(player, "gather", false)) {
@@ -474,13 +576,28 @@ public final class HubService implements Listener {
                         member.getName() + " ist schon auf dem Weg hinab.");
             }
         }
+        Set<UUID> ids = new HashSet<>();
+        party.forEach(member -> ids.add(member.getUniqueId()));
+        if (elsewhere(floor)) {
+            FloorLinks.Answer answer = links.check(floor);
+            if (answer == FloorLinks.Answer.DOWN) {
+                return refuse(leader, "Floor " + floor + " is closed for a moment. Try again shortly.",
+                        "Ebene " + floor + " ist gerade kurz zu. Versuch es gleich wieder.");
+            }
+            if (answer == FloorLinks.Answer.FULL) {
+                return refuse(leader, "The Deep is full. Try again in a moment.", "Die Tiefe ist voll. Versuch es gleich wieder.");
+            }
+            List<UUID> order = new ArrayList<>();
+            party.forEach(member -> order.add(member.getUniqueId()));
+            Ticket ticket = links.open(floor, leader.getUniqueId(), order, null);
+            open(new RemoteWay(ticket), floor, leader.getUniqueId(), ids);
+            return true;
+        }
         if (!asking.add(leader.getUniqueId())) {
             return refuse(leader, "The door is being opened.", "Die Tür wird schon geöffnet.");
         }
-        Set<UUID> ids = new HashSet<>();
-        party.forEach(member -> ids.add(member.getUniqueId()));
         RunManager.Refusal refusal = manager.request(leader.getUniqueId(), floor, null,
-                run -> open(run, floor, leader.getUniqueId(), ids));
+                run -> open(new LocalWay(run), floor, leader.getUniqueId(), ids));
         if (refusal != null) {
             asking.remove(leader.getUniqueId());
             return refusal == RunManager.Refusal.FULL
@@ -521,15 +638,15 @@ public final class HubService implements Listener {
         return out;
     }
 
-    private void open(Run run, int floor, UUID leader, Set<UUID> party) {
+    private void open(DoorWay way, int floor, UUID leader, Set<UUID> party) {
         asking.remove(leader);
         DoorWait wait = new DoorWait();
-        wait.run = run;
+        wait.way = way;
         wait.floor = floor;
         wait.party.addAll(party);
         wait.born = age;
         // an empty run would go down after ten seconds: it waits for the party as long as its door does
-        run.hold(true);
+        way.hold(true);
         waits.add(wait);
         List<Player> here = inHub(wait.party);
         HubDoor door = doors.get(floor);
@@ -565,9 +682,9 @@ public final class HubService implements Listener {
      */
     private void drop(DoorWait wait, boolean tell) {
         waits.remove(wait);
-        wait.run.hold(false);
+        wait.way.hold(false);
         if (!wait.through) {
-            manager.release(wait.run);
+            wait.way.release();
         }
         List<Player> here = inHub(wait.party);
         HubDoor door = doors.get(wait.floor);
@@ -589,6 +706,28 @@ public final class HubService implements Listener {
 
     /** Staff: straight into a run of a floor, no door and no gate of progress. */
     public RunManager.Refusal staffStart(Player player, int floor, Long seed) {
+        if (elsewhere(floor)) {
+            // straight across with a ticket of its own, no door
+            List<Player> going = new ArrayList<>();
+            for (Player member : PartyBridge.onlineMembers(player)) {
+                if (member.getWorld() == player.getWorld() && waitOf(member.getUniqueId(), 0) == null) {
+                    going.add(member);
+                }
+            }
+            if (!going.contains(player)) {
+                going.add(player);
+            }
+            if (links.check(floor) == FloorLinks.Answer.DOWN) {
+                return RunManager.Refusal.FAILED;
+            }
+            List<UUID> order = new ArrayList<>();
+            going.forEach(member -> order.add(member.getUniqueId()));
+            links.open(floor, player.getUniqueId(), order, seed);
+            for (Player member : going) {
+                links.send(member, floor);
+            }
+            return null;
+        }
         List<Player> party = new ArrayList<>();
         for (Player member : PartyBridge.onlineMembers(player)) {
             if (manager.of(member) == null) {
@@ -642,6 +781,10 @@ public final class HubService implements Listener {
             }
         }
         doors();
+        if (links != null && age % 40 == 0 && manager.records.refresh()) {
+            // a floor's server wrote a new record
+            plates.refreshAll(hub.world.getPlayers());
+        }
     }
 
     /**
@@ -656,7 +799,7 @@ public final class HubService implements Listener {
             Location door = doorSpots.get(wait.floor);
             Location front = doorFront(wait.floor);
             HubDoor gate = doors.get(wait.floor);
-            boolean gone = wait.run.closed() || (!wait.through && age - wait.born >= hold);
+            boolean gone = wait.way.closed() || (!wait.through && age - wait.born >= hold);
             for (UUID id : new ArrayList<>(wait.party)) {
                 Player member = Bukkit.getPlayer(id);
                 if (member == null || member.getWorld() != hub.world) {
@@ -672,12 +815,12 @@ public final class HubService implements Listener {
                 if (door != null && member.getLocation().distanceSquared(door) <= reach * reach) {
                     wait.party.remove(id);
                     wait.through = true;
-                    wait.run.hold(false);
+                    wait.way.hold(false);
                     unpoint(member);
                     if (gate != null) {
                         gate.leave(wait, member);
                     }
-                    manager.enter(wait.run, member);
+                    wait.way.enter(member);
                     continue;
                 }
                 // the arrows end where they lead (four blocks short); they come back once the player turns away
