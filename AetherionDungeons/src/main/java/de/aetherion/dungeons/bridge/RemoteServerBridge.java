@@ -117,9 +117,15 @@ public final class RemoteServerBridge {
     private static String thisServer(Plugin plugin, String role) {
         var config = plugin.getConfig();
         String configured = config.getString("remote-transfer.this-server", "");
-        String fallback = "dungeon".equalsIgnoreCase(role)
-                ? config.getString("remote-transfer.target-server", "mmo-d")
-                : config.getString("remote-transfer.return-server", "mmo-r");
+        String fallback;
+        if ("floor".equalsIgnoreCase(role)) {
+            // a floor's server is never the Undercroft's nor the main world's: mmo-d<N> unless named
+            fallback = "mmo-d" + Math.max(1, config.getInt("floor.number", 1));
+        } else if ("dungeon".equalsIgnoreCase(role)) {
+            fallback = config.getString("remote-transfer.target-server", "mmo-d");
+        } else {
+            fallback = config.getString("remote-transfer.return-server", "mmo-r");
+        }
         String resolved = configured == null || configured.isBlank() ? fallback : configured;
         return resolved == null || resolved.isBlank() ? role : resolved.trim().toLowerCase(Locale.ROOT);
     }
