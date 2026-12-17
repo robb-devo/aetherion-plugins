@@ -242,7 +242,8 @@ public final class TraderService implements Listener {
         player.playSound(player.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.8f, 1.15f);
         Spoken.line(player, "§6Trader §8» §a+" + format(total) + " coins §8(§f" + sold + " items§8)");
         if (skipped > 0) {
-            player.sendMessage("§7Left " + skipped + " stacks. Gear sells on the Auction House.");
+            de.aetherion.core.api.ActionBarLane.show(player, "§7" + skipped + (skipped == 1 ? " stack stays" : " stacks stay")
+                    + " with you §8· §7gear sells on the Auction House", 80);
         }
         refresh(player, inventory);
     }

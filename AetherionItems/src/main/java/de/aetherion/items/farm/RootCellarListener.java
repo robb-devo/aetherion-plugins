@@ -56,7 +56,8 @@ public final class RootCellarListener implements Listener {
             AetherionItems plugin = AetherionItems.getInstance();
             ItemManager manager = plugin == null ? null : plugin.getItemManager();
             if (!RootCellarCrafts.canAfford(player, offer, manager)) {
-                player.sendMessage("§cMissing materials.");
+                String what = RootCellarCrafts.missing(player, offer, manager);
+                de.aetherion.core.api.ActionBarLane.show(player, what.isEmpty() ? "§cMissing materials." : what, 80);
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 0.7f);
                 RootCellarCraftGUI.open(player, gui.category());
                 return;
@@ -93,7 +94,8 @@ public final class RootCellarListener implements Listener {
                 return;
             }
             if (!RootCellarCrafts.consumeCosts(player, offer, manager)) {
-                player.sendMessage("§cMissing materials.");
+                String what = RootCellarCrafts.missing(player, offer, manager);
+                de.aetherion.core.api.ActionBarLane.show(player, what.isEmpty() ? "§cMissing materials." : what, 80);
                 return;
             }
             if (!ritual.start(player, hit.getUniqueId(), hit.getLocation(), crop)) {

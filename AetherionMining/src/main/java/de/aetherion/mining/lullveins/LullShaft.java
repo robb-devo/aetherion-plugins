@@ -201,6 +201,33 @@ final class LullShaft implements Listener {
         return spot == null ? null : local(spot, 0.0, 0.05, HZ + 1.6);
     }
 
+    /** Down by the shaft: within a few blocks of the cage, at its deck or anywhere under it. */
+    boolean near(Player player) {
+        Location spot = spot();
+        if (spot == null || player == null || !player.getWorld().equals(spot.getWorld())) {
+            return false;
+        }
+        Location p = player.getLocation();
+        return Math.abs(p.getX() - spot.getX()) < 6.0 && Math.abs(p.getZ() - spot.getZ()) < 6.0
+                && p.getY() < spot.getY() + 2.0 && p.getY() > spot.getY() - DEEP_MAX - 4;
+    }
+
+    /**
+     * Whoever comes onto this server inside the shaft (under the deck, in the hole: a hop that went wrong, a log-off
+     * on the way down) stands at the headframe's foot a moment later. Ben 2026-12-17.
+     */
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        for (long delay : new long[] {5L, 40L}) {
+            Bukkit.getScheduler().runTaskLater(lv.plugin(), () -> {
+                if (player.isOnline() && at != null && !player.getUniqueId().equals(rider)) {
+                    rescue(player);
+                }
+            }, delay);
+        }
+    }
+
     /** Came up from the sphere's server: the cage does not take them straight down again before they step off. */
     void cameUp(Player player) {
         if (player != null) {

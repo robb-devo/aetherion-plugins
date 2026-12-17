@@ -218,6 +218,44 @@ public final class HubService implements Listener {
         manager.onRecords(() -> plates.refreshAll(hub.world.getPlayers()));
         AetherServices.addLangListener(langListener);
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 5L, 5L);
+        try {
+            // Robb 2026-12-17: the same compass with its map everywhere on the network. The Undercroft is one room:
+            // its floor, the three floor doors, the way up and the three desks, laid into the compass like a run.
+            de.aetherion.core.api.HudMap.Plan plan = undercroftPlan(hub);
+            de.aetherion.core.api.HudMap.source(MAP_OWNER, player -> hub != null && player.getWorld() == hub.world ? plan : null);
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Core: the compass stays bare in the Undercroft
+        }
+    }
+
+    private static final String MAP_OWNER = "AetherionDungeons:undercroft";
+
+    /** The Undercroft's plan for the compass (1 block a pixel: the room fills the window). */
+    static de.aetherion.core.api.HudMap.Plan undercroftPlan(HubWorld hub) {
+        java.util.List<de.aetherion.core.api.HudMap.Box> boxes = new java.util.ArrayList<>();
+        int size = hub.room.size;
+        boxes.add(new de.aetherion.core.api.HudMap.Box(hub.originX, hub.originZ, hub.originX + size, hub.originZ + size,
+                de.aetherion.core.api.HudMap.Paint.CLEARED));
+        for (String door : new String[] {"door_f1", "door_f2", "door_f3"}) {
+            Location at = hub.at(door);
+            if (at != null) {
+                boxes.add(new de.aetherion.core.api.HudMap.Box(at.getX() - 2.5, at.getZ() - 2.5, at.getX() + 2.5, at.getZ() + 1.0,
+                        de.aetherion.core.api.HudMap.Paint.OPEN));
+            }
+        }
+        int[] up = hub.box("return_box");
+        if (up != null) {
+            boxes.add(new de.aetherion.core.api.HudMap.Box(up[0] - 1, up[2] - 2, up[3] + 2, up[5] + 1,
+                    de.aetherion.core.api.HudMap.Paint.EXIT));
+        }
+        for (String desk : new String[] {"keeper", "scribe", "station"}) {
+            Location at = hub.at(desk);
+            if (at != null) {
+                boxes.add(new de.aetherion.core.api.HudMap.Box(at.getX() - 1, at.getZ() - 1, at.getX() + 1, at.getZ() + 1,
+                        de.aetherion.core.api.HudMap.Paint.MARK));
+            }
+        }
+        return new de.aetherion.core.api.HudMap.Plan(1, boxes);
     }
 
     private void langChanged(Player player) {
@@ -937,6 +975,11 @@ public final class HubService implements Listener {
         if (task != null) {
             task.cancel();
             task = null;
+        }
+        try {
+            de.aetherion.core.api.HudMap.remove(MAP_OWNER);
+        } catch (LinkageError ignored) {
+            // an older Core
         }
         AetherServices.removeLangListener(langListener);
         for (Desk desk : new Desk[] {keeper, scribe, smith}) {
