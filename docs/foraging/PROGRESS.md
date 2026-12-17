@@ -12,20 +12,20 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   `isle.py` (driver), `views.py` (named shots), `planview.py` (2-D plan). Bare build: 96,400 columns, 24 falls,
   34 s. Status pictures `/mnt/project-files/foraging/status/00_*`, `01_*`.
 
-- **2026-12-17 ~03:00 CET, step 2: the ways.** `ways.py` builds the landing stage and return pad, the four gates
+- **2026-12-17 ~01:55 CET, step 2: the ways.** `ways.py` builds the landing stage and return pad, the four gates
   (Ranger's Gate, Let-Down Bridge, Ember Lift, Root Arch), five bridges, Brinefall's boardwalks and rails;
   `land.seal` makes the gates hold on foot; `check.py` (29 checks on the main island's `check.py`: boxes, blocks,
   pads, loose pieces, held water, rivers, roads, the walk per gate, trees, lamps, marks) all green. Bare build 30 s,
   check 15 s. Status pictures `/mnt/project-files/foraging/status/02_*`.
 
-- **2026-12-17 ~02:40 CET, step 3: the places.** `sites.py` builds 17 places on levelled plots (table in
+- **2026-12-17 ~02:30 CET, step 3: the places.** `sites.py` builds 17 places on levelled plots (table in
   `DESIGN.md` section 10) and the six NPC stages (all 12+ apart, 7 x 4 room); `isle.py --sites` = bare + places.
   New plan pieces: the horn path goes on round the crag to the headland's tip, the resin path on through the Sun
   Prow's arch, a short path to the Heart Draft (`draft2_path`), the Gloam Chimney's base on the cleft's floor,
   CAST and WAYSHRINE moved to the built stages. `check.py`: 33 checks (new `stages`), all green; rails on half steps
   are marked (`marks.rails`) so the road check knows them. Status pictures `/mnt/project-files/foraging/status/03_*`.
 
-- **2026-12-17 ~05:00 CET, step 4: the forests and the Old Heart.** `gen.py` (own trees per wood, tested against
+- **2026-12-17 ~03:50 CET, step 4: the forests and the Old Heart.** `gen.py` (own trees per wood, tested against
   the fell), `forests.py` (keep-out, floors, rocks, fallen trunks, great mushrooms, planting, head room, crowns
   settled and capped, gates held against crown climbing, bamboo, bushes, plants, fell lanes and counts), `heart.py`
   (the Old Heart, never fellable), `fell.py` (the plugin's fell, shared by generator and checks). 945 trees, every
