@@ -99,7 +99,7 @@ SKILL_BOARDS = {
     'southridge': ('SOUTHRIDGE', 'MINING'), 'gullrest': ('GULLREST', 'FISHING'),
     'clucksworth': ('CLUCKSWORTH', 'FARMING'), 'eastwood': ('EASTWOOD', 'FORAGING'),
     'colosseum': ('COLOSSEUM', 'COMBAT'), 'borderlands': ('BORDERLANDS', 'COMBAT'),
-    'deepgate': ('DEEPGATE', 'THE DEEP'), 'anker': ('ANKER HARBOUR', 'SHIPS'),
+    'deepgate': ('DEEPGATE', 'DUNGEON HUB'), 'anker': ('ANKER HARBOUR', 'SHIPS'),
     'skyreach': ('SKYREACH', 'THE HIGH BELL'), 'lullvane': ('LULLVANE', 'THE MARKET'),
 }
 
