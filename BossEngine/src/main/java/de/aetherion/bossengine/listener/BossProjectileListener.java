@@ -13,7 +13,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Fireball;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
 import org.bukkit.entity.Snowball;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -36,10 +35,6 @@ public class BossProjectileListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onProjectileHit(ProjectileHitEvent event) {
-        if (keys.isHearthBolt(event.getEntity())) {
-            handleHearth(event, event.getEntity());
-            return;
-        }
         if (event.getEntity() instanceof Egg egg) {
             handleEgg(event, egg);
             return;
@@ -168,16 +163,9 @@ public class BossProjectileListener implements Listener {
             } else {
                 living.damage(damage, shooter);
             }
-            if (keys.isIceShard(snowball)) {
-                living.getWorld().playSound(living.getLocation(), Sound.BLOCK_GLASS_BREAK, 1.05f, 0.85f);
-                living.getWorld().playSound(living.getLocation(), Sound.ENTITY_PLAYER_HURT_FREEZE, 0.9f, 0.7f);
-                de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SNOWFLAKE, 22, Math.max(0.4, 0.4), null);
-                de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SNOWFLAKE, 10, Math.max(0.25, 0.25), null);
-            } else {
-                living.getWorld().playSound(living.getLocation(), Sound.ENTITY_SQUID_SQUIRT, 1.05f, 0.7f);
-                de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SQUID_INK, 18, Math.max(0.35, 0.35), null);
-                de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SMOKE, 8, Math.max(0.25, 0.25), null);
-            }
+            living.getWorld().playSound(living.getLocation(), Sound.ENTITY_SQUID_SQUIRT, 1.05f, 0.7f);
+            de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SQUID_INK, 18, Math.max(0.35, 0.35), null);
+            de.aetherion.bossengine.fx.ShapeFx.puff(living.getEyeLocation(), Particle.SMOKE, 8, Math.max(0.25, 0.25), null);
 
             if (living instanceof Player player) {
                 int blind = snowball.getPersistentDataContainer().getOrDefault(keys.inkBlindKey(), PersistentDataType.INTEGER, 0);
@@ -193,9 +181,6 @@ public class BossProjectileListener implements Listener {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.POISON, poison, 0, true, false, true));
                 }
             }
-        } else if (keys.isIceShard(snowball)) {
-            de.aetherion.bossengine.fx.ShapeFx.puff(snowball.getLocation(), Particle.SNOWFLAKE, 12, Math.max(0.25, 0.25), null);
-            snowball.getWorld().playSound(snowball.getLocation(), Sound.BLOCK_GLASS_BREAK, 0.5f, 1.3f);
         } else {
             de.aetherion.bossengine.fx.ShapeFx.puff(snowball.getLocation(), Particle.SQUID_INK, 10, Math.max(0.2, 0.2), null);
             snowball.getWorld().playSound(snowball.getLocation(), Sound.ENTITY_SQUID_SQUIRT, 0.55f, 1.2f);
@@ -203,18 +188,6 @@ public class BossProjectileListener implements Listener {
 
         event.setCancelled(true);
         snowball.remove();
-    }
-
-    private void handleHearth(ProjectileHitEvent event, Projectile projectile) {
-        event.setCancelled(true);
-        Entity hit = event.getHitEntity();
-        de.aetherion.bossengine.BossEngine engine = de.aetherion.bossengine.BossEngine.getInstance();
-        if (engine != null && hit != null) {
-            engine.getBossManager().getByEntity(hit).ifPresent(instance -> instance.hearthArrived(projectile));
-        }
-        if (projectile.isValid()) {
-            projectile.remove();
-        }
     }
 
     private void handleDragonFireball(ProjectileHitEvent event, DragonFireball fireball) {

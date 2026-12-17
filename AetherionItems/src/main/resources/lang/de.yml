@@ -94,29 +94,7 @@ glossary:
     "Diving Gear": "Tauch-Ausrüstung"
     "Diving Helmet": "Tauch-Helm"
     "Diving Leggings": "Tauch-Beinschutz"
-    "Dungeon Boots · Assassin": "Dungeon-Stiefel · Assassine"
-    "Dungeon Boots · Healer": "Dungeon-Stiefel · Heiler"
-    "Dungeon Boots · Shaman": "Dungeon-Stiefel · Schamane"
-    "Dungeon Boots · Soldier": "Dungeon-Stiefel · Soldat"
-    "Dungeon Boots · Tank": "Dungeon-Stiefel · Tank"
-    "Dungeon Chestplate · Assassin": "Dungeon-Brustplatte · Assassine"
-    "Dungeon Chestplate · Healer": "Dungeon-Brustplatte · Heiler"
-    "Dungeon Chestplate · Shaman": "Dungeon-Brustplatte · Schamane"
-    "Dungeon Chestplate · Soldier": "Dungeon-Brustplatte · Soldat"
-    "Dungeon Chestplate · Tank": "Dungeon-Brustplatte · Tank"
     "Dungeon Core": "Dungeon-Kern"
-    "Dungeon Helmet · Assassin": "Dungeon-Helm · Assassine"
-    "Dungeon Helmet · Healer": "Dungeon-Helm · Heiler"
-    "Dungeon Helmet · Shaman": "Dungeon-Helm · Schamane"
-    "Dungeon Helmet · Soldier": "Dungeon-Helm · Soldat"
-    "Dungeon Helmet · Tank": "Dungeon-Helm · Tank"
-    "Dungeon Leggings · Assassin": "Dungeon-Beinschutz · Assassine"
-    "Dungeon Leggings · Healer": "Dungeon-Beinschutz · Heiler"
-    "Dungeon Leggings · Shaman": "Dungeon-Beinschutz · Schamane"
-    "Dungeon Leggings · Soldier": "Dungeon-Beinschutz · Soldat"
-    "Dungeon Leggings · Tank": "Dungeon-Beinschutz · Tank"
-    "Dungeon Relic": "Dungeon-Relikt"
-    "Dungeon Vestige": "Dungeon-Vestige"
     "Farming Boots": "Farming-Stiefel"
     "Farming Charm · Off-hand": "Farming-Talisman · Zweithand"
     "Farming Chestplate": "Farming-Brustplatte"
@@ -233,6 +211,16 @@ glossary:
     "Wand": "Zauberstab"
     "Webweave Gear": "Webweave-Ausrüstung"
     "Worldhide Gear": "Worldhide-Ausrüstung"
+    "Calling Sigil": "Berufungs-Siegel"
+    "Deep Boots": "Tiefen-Stiefel"
+    "Deep Bow": "Tiefen-Bogen"
+    "Deep Chestplate": "Tiefen-Brustplatte"
+    "Deep Helmet": "Tiefen-Helm"
+    "Deep Leggings": "Tiefen-Beinschutz"
+    "Deep Maul": "Tiefen-Streithammer"
+    "Deep Staff": "Tiefen-Stab"
+    "Deep Sword": "Tiefen-Schwert"
+    "Deep Wand": "Tiefen-Zauberstab"
   word:
     "Helmet": "Helm"
     "Chestplate": "Brustplatte"
@@ -269,8 +257,6 @@ glossary:
     "Core Booster": "Kern-Booster"
     "Special Booster": "Spezial-Booster"
     "Dungeon Core": "Dungeon-Kern"
-    "Dungeon Relic": "Dungeon-Relikt"
-    "Dungeon Vestige": "Dungeon-Vestige"
     "Guide": "Anleitung"
     "Island Quarry": "Insel-Steinbruch"
     "Material": "Material"
@@ -289,11 +275,7 @@ glossary:
     "Fishing Rod": "Angelrute"
     "Off-hand": "Zweithand"
     "Catcher Gaff": "Fänger-Gaff"
-    "Tank": "Tank"
-    "Assassin": "Assassine"
-    "Soldier": "Soldat"
     "Healer": "Heiler"
-    "Shaman": "Schamane"
     "Coal": "Kohle"
     "Iron": "Eisen"
     "Gold": "Gold"
@@ -485,7 +467,6 @@ names:
   - {en: "Pickaxe Core of the Burrower", de: "Spitzhacken-Kern des Wühlers"}
   - {en: "Insolvent Ledger", de: "Insolventes Kassenbuch"}
   - {en: "Weapon Schematic", de: "Waffen-Bauplan"}
-  - {en: "Dungeon Weapon Schematic", de: "Dungeon-Waffen-Bauplan"}
   - {en: "✦ Spectacle Star", de: "✦ Spektakel-Stern"}
   - {en: "✦✦✦ Aetherion Helmet", de: "✦✦✦ Aetherion-Helm"}
   - {en: "✦✦✦ Aetherion Chestplate", de: "✦✦✦ Aetherion-Brustplatte"}
@@ -628,11 +609,6 @@ names:
   - {en: "Carrot Harvest Booster", de: "Karottenernte-Booster"}
   - {en: "Phial of Aetherion's Blood", de: "Aetherion-Blutphiole"}
   - {en: "Lesser Phial of Aetherion's Blood", de: "Geringe Aetherion-Blutphiole"}
-  - {en: "Riot Warden's Breaker", de: "Krawallwärters Brecher"}
-  - {en: "Escapist's Shortbow", de: "Ausbrechers Kurzbogen"}
-  - {en: "Sculkbound Rod", de: "Sculkgebundene Rute"}
-  - {en: "Turnkey's Cell Maul", de: "Schließers Zellen-Streithammer"}
-  - {en: "Chaplain's Censer", de: "Kaplans Weihrauchfass"}
   - {en: "The Mad King", de: "Der irre König"}
   - {en: "Music Box Gear", de: "Spieldosen-Zahnrad"}
   - {en: "Sun Guard Insignia", de: "Sun-Guard-Abzeichen"}
@@ -716,16 +692,7 @@ names:
   - {en: "Salmon Quarry", de: "Lachs-Steinbruch"}
   - {en: "Pufferfish Quarry", de: "Kugelfisch-Steinbruch"}
   - {en: "Prismarine Quarry", de: "Prismarin-Steinbruch"}
-  - {en: "Tank", de: "Tank"}
-  - {en: "Assassin", de: "Assassine"}
-  - {en: "Soldier", de: "Soldat"}
   - {en: "Healer", de: "Heiler"}
-  - {en: "Shaman", de: "Schamane"}
-  - {en: "Turnkey", de: "Schließer"}
-  - {en: "Escapist", de: "Ausbrecher"}
-  - {en: "Riot Warden", de: "Krawallwärter"}
-  - {en: "Chaplain", de: "Kaplan"}
-  - {en: "Sculkbound", de: "Sculkgebunden"}
   - {en: "Helmet", de: "Helm"}
   - {en: "Chestplate", de: "Brustplatte"}
   - {en: "Leggings", de: "Beinschutz"}
@@ -751,19 +718,6 @@ names:
   - {en: "Foraging", de: "Sammeln"}
   - {en: "Fishing", de: "Angeln"}
   - {en: "Utility", de: "Nutzen"}
-  - {en: "Turnkey's Iron Visor", de: "Schließers Eisenvisier"}
-  - {en: "Turnkey's Gaol Plate", de: "Schließers Kerkerplatte"}
-  - {en: "Turnkey's Cellblock Greaves", de: "Schließers Zellentrakt-Schienen"}
-  - {en: "Turnkey's Shackle Sabatons", de: "Schließers Fesselschuhe"}
-  - {en: "Escapist's Ragged Vest", de: "Ausbrechers Lumpenweste"}
-  - {en: "Escapist's Tunnel Wraps", de: "Ausbrechers Tunnelwickel"}
-  - {en: "Escapist's Silent Soles", de: "Ausbrechers Leisesohlen"}
-  - {en: "Riot Warden's Helm", de: "Krawallwärters Helm"}
-  - {en: "Riot Warden's Hauberk", de: "Krawallwärters Kettenhemd"}
-  - {en: "Riot Warden's Tassets", de: "Krawallwärters Beintaschen"}
-  - {en: "Riot Warden's Treads", de: "Krawallwärters Stiefel"}
-  - {en: "Chaplain's Penitent Robes", de: "Kaplans Büßerrobe"}
-  - {en: "Chaplain's Pilgrim Sandals", de: "Kaplans Pilgersandalen"}
   - {en: "Marionette Bell Skirt", de: "Marionetten-Glockenrock"}
   - {en: "Gilt Pointe Slippers", de: "Vergoldete Spitzenschuhe"}
   - {en: "Jade Culm Heartwood", de: "Jade-Halm-Kernholz"}
@@ -808,20 +762,127 @@ names:
   - {en: "Borderland Silk", de: "Grenzland-Seide"}
   - {en: "Raider's Barb", de: "Plünderer-Widerhaken"}
   - {en: "Skyreaver Spools", de: "Skyreaver-Spulen"}
+  - {en: "Turnkey", de: "Schließer"}
+  - {en: "Turnkey's Iron Visor", de: "Schließers Eisenvisier"}
+  - {en: "Turnkey's Gaol Plate", de: "Schließers Kerkerplatte"}
+  - {en: "Turnkey's Cellblock Greaves", de: "Schließers Zellentrakt-Schienen"}
+  - {en: "Turnkey's Shackle Sabatons", de: "Schließers Fesselschuhe"}
+  - {en: "Turnkey's Cell Maul", de: "Schließers Zellenhammer"}
+  - {en: "Escapist", de: "Ausbrecher"}
+  - {en: "Escapist's Hood", de: "Ausbrechers Kapuze"}
+  - {en: "Escapist's Ragged Vest", de: "Ausbrechers Lumpenweste"}
+  - {en: "Escapist's Tunnel Wraps", de: "Ausbrechers Tunnelwickel"}
+  - {en: "Escapist's Silent Soles", de: "Ausbrechers Leisesohlen"}
+  - {en: "Escapist's Shortbow", de: "Ausbrechers Kurzbogen"}
+  - {en: "Riot Warden", de: "Krawallwärter"}
+  - {en: "Riot Warden's Helm", de: "Krawallwärters Helm"}
+  - {en: "Riot Warden's Hauberk", de: "Krawallwärters Kettenhemd"}
+  - {en: "Riot Warden's Tassets", de: "Krawallwärters Beintaschen"}
+  - {en: "Riot Warden's Treads", de: "Krawallwärters Stiefel"}
+  - {en: "Riot Warden's Breaker", de: "Krawallwärters Brecher"}
+  - {en: "Chaplain", de: "Kaplan"}
+  - {en: "Chaplain's Cowl", de: "Kaplans Kapuze"}
+  - {en: "Chaplain's Vestment", de: "Kaplans Gewand"}
+  - {en: "Chaplain's Penitent Robes", de: "Kaplans Büßerrobe"}
+  - {en: "Chaplain's Pilgrim Sandals", de: "Kaplans Pilgersandalen"}
+  - {en: "Chaplain's Censer", de: "Kaplans Weihrauchfass"}
+  - {en: "Whisperer", de: "Flüsterer"}
+  - {en: "Whisperer's Circlet", de: "Flüsterers Stirnreif"}
+  - {en: "Whisperer's Mantle", de: "Flüsterers Mantel"}
+  - {en: "Whisperer's Wraps", de: "Flüsterers Wickel"}
+  - {en: "Whisperer's Steps", de: "Flüsterers Tritte"}
+  - {en: "Whisperer's Rod", de: "Flüsterers Rute"}
+  - {en: "Gatewatch", de: "Torwache"}
+  - {en: "Gatewatch's Frozen Bascinet", de: "Gefrorene Beckenhaube der Torwache"}
+  - {en: "Gatewatch's Rime Cuirass", de: "Reifkürass der Torwache"}
+  - {en: "Gatewatch's Icebound Greaves", de: "Eisgebundene Schienen der Torwache"}
+  - {en: "Gatewatch's Hoarfrost Sabatons", de: "Raureifschuhe der Torwache"}
+  - {en: "Gatewatch's Portcullis Maul", de: "Fallgitter-Hammer der Torwache"}
+  - {en: "Whiteout", de: "Schneetreiben"}
+  - {en: "Whiteout Snow Mask", de: "Schneetreiben-Maske"}
+  - {en: "Whiteout Drift Cloak", de: "Schneetreiben-Umhang"}
+  - {en: "Whiteout Pale Wraps", de: "Schneetreiben-Wickel"}
+  - {en: "Whiteout Powder Steps", de: "Schneetreiben-Tritte"}
+  - {en: "Whiteout Icicle Bow", de: "Schneetreiben-Eiszapfenbogen"}
+  - {en: "Winter Lancer", de: "Winterlanzer"}
+  - {en: "Winter Lancer's Crested Helm", de: "Winterlanzers Kammhelm"}
+  - {en: "Winter Lancer's Frost Mail", de: "Winterlanzers Frostpanzer"}
+  - {en: "Winter Lancer's Rime Tassets", de: "Winterlanzers Reiftaschen"}
+  - {en: "Winter Lancer's Ice Cleats", de: "Winterlanzers Eissporen"}
+  - {en: "Winter Lancer's Sabre", de: "Winterlanzers Säbel"}
+  - {en: "Hearthkeeper", de: "Herdhüterin"}
+  - {en: "Hearthkeeper's Wool Hood", de: "Wollkapuze der Herdhüterin"}
+  - {en: "Hearthkeeper's Ember Coat", de: "Glutmantel der Herdhüterin"}
+  - {en: "Hearthkeeper's Quilted Skirts", de: "Steppröcke der Herdhüterin"}
+  - {en: "Hearthkeeper's Felt Boots", de: "Filzstiefel der Herdhüterin"}
+  - {en: "Hearthkeeper's Brazier", de: "Glutpfanne der Herdhüterin"}
+  - {en: "Rimeseer", de: "Reifseher"}
+  - {en: "Rimeseer's Frost Veil", de: "Reifsehers Frostschleier"}
+  - {en: "Rimeseer's Hoarfrost Shawl", de: "Reifsehers Raureiftuch"}
+  - {en: "Rimeseer's Windbound Wraps", de: "Reifsehers Windwickel"}
+  - {en: "Rimeseer's Snowshoes", de: "Reifsehers Schneeschuhe"}
+  - {en: "Rimeseer's Icicle Wand", de: "Reifsehers Eiszapfenstab"}
+  - {en: "Throneguard", de: "Thronwache"}
+  - {en: "Throneguard's Scorched Greathelm", de: "Versengter Topfhelm der Thronwache"}
+  - {en: "Throneguard's Cinder Plate", de: "Zunderplatte der Thronwache"}
+  - {en: "Throneguard's Slag Greaves", de: "Schlackeschienen der Thronwache"}
+  - {en: "Throneguard's Ember Sabatons", de: "Glutschuhe der Thronwache"}
+  - {en: "Throneguard's Brazier Maul", de: "Feuerschalen-Hammer der Thronwache"}
+  - {en: "Cinder Knife", de: "Zunderklinge"}
+  - {en: "Cinder Knife's Soot Cowl", de: "Rußkapuze der Zunderklinge"}
+  - {en: "Cinder Knife's Smoke Jerkin", de: "Rauchwams der Zunderklinge"}
+  - {en: "Cinder Knife's Ashfall Wraps", de: "Aschefall-Wickel der Zunderklinge"}
+  - {en: "Cinder Knife's Coal Steps", de: "Kohletritte der Zunderklinge"}
+  - {en: "Cinder Knife's Smoke Bow", de: "Rauchbogen der Zunderklinge"}
+  - {en: "Ash Marshal", de: "Aschenmarschall"}
+  - {en: "Ash Marshal's Burnt Crest", de: "Aschenmarschalls Brandkamm"}
+  - {en: "Ash Marshal's Court Hauberk", de: "Aschenmarschalls Hofpanzer"}
+  - {en: "Ash Marshal's Scorched Tassets", de: "Aschenmarschalls Brandtaschen"}
+  - {en: "Ash Marshal's Kiln Treads", de: "Aschenmarschalls Brennofenstiefel"}
+  - {en: "Ash Marshal's Court Blade", de: "Aschenmarschalls Hofklinge"}
+  - {en: "Almoner", de: "Almosenier"}
+  - {en: "Almoner's Ashen Hood", de: "Almoseniers Aschenkapuze"}
+  - {en: "Almoner's Ember Vestment", de: "Almoseniers Glutgewand"}
+  - {en: "Almoner's Charred Robes", de: "Almoseniers verkohlte Robe"}
+  - {en: "Almoner's Cinder Sandals", de: "Almoseniers Zundersandalen"}
+  - {en: "Almoner's Thurible", de: "Almoseniers Rauchfass"}
+  - {en: "Pyre Augur", de: "Feuer-Augur"}
+  - {en: "Pyre Augur's Smoke Crown", de: "Feuer-Augurs Rauchkrone"}
+  - {en: "Pyre Augur's Pyre Mantle", de: "Feuer-Augurs Scheitermantel"}
+  - {en: "Pyre Augur's Emberbound Wraps", de: "Feuer-Augurs Glutwickel"}
+  - {en: "Pyre Augur's Ash Walkers", de: "Feuer-Augurs Aschenläufer"}
+  - {en: "Pyre Augur's Firebrand", de: "Feuer-Augurs Brandscheit"}
+  - {en: "The Sentinel's Key", de: "Schlüssel des Wächters"}
+  - {en: "Frostbound Glaive", de: "Frostgebundene Glefe"}
+  - {en: "Bulwark", de: "Bollwerk"}
+  - {en: "Shade", de: "Schatten"}
+  - {en: "Vanguard", de: "Vorhut"}
+  - {en: "Sanctuary", de: "Zuflucht"}
+  - {en: "Spiritbind", de: "Geistbund"}
+  - {en: "Stand Fast", de: "Standhalten"}
+  - {en: "Slip", de: "Entgleiten"}
+  - {en: "Warcry", de: "Kriegsschrei"}
+  - {en: "Mend", de: "Heilkreis"}
+  - {en: "Totem", de: "Totem"}
+  - {en: "Vigor", de: "Vitalität"}
+  - {en: "Guard", de: "Wacht"}
+  - {en: "Keen", de: "Schärfe"}
+  - {en: "Cruel", de: "Grausamkeit"}
+  - {en: "Swift", de: "Eile"}
+  - {en: "Echo", de: "Echo"}
+  - {en: "Leech", de: "Zehrung"}
+  - {en: "2nd", de: "2."}
+  - {en: "3rd", de: "3."}
+  - {en: "4th", de: "4."}
+  - {en: "5th", de: "5."}
 name_patterns:
   - {en: "Upgrade Stone {0}", de: "Aufwertungsstein {0}"}
   - {en: "Dungeon Core {0}", de: "Dungeon-Kern {0}"}
-  - {en: "Dungeon Vestige {0}", de: "Dungeon-Vestige {0}"}
-  - {en: "Shackled Vestige · {0}", de: "Gefesseltes Vestige · {0}"}
-  - {en: "Unidentified {0} {1}", de: "Unidentifiziert · {0} {1}"}
-  - {en: "Warden-Marked {0}", de: "Warden-gezeichnet {0}"}
-  - {en: "Bulwark {0} {1}", de: "Bollwerk-{0} {1}"}
-  - {en: "Shade String {0}", de: "Schatten-Sehne {0}"}
-  - {en: "Shade {0} {1}", de: "Schatten-{0} {1}"}
-  - {en: "Vanguard {0} {1}", de: "Vorhut-{0} {1}"}
-  - {en: "Sanctuary {0} {1}", de: "Zuflucht-{0} {1}"}
-  - {en: "Spiritbind {0} {1}", de: "Geistbund-{0} {1}"}
   - {en: "{0} Charm", de: "{0}-Talisman"}
+  - {en: "Warden-Marked {0}", de: "Wärter-gezeichnet: {0}"}
+  - {en: "Rime-Marked {0}", de: "Reif-gezeichnet: {0}"}
+  - {en: "Ash-Marked {0}", de: "Asche-gezeichnet: {0}"}
+  - {en: "{0} Sigil", de: "{0}-Siegel"}
 text:
   - {en: "§7Oak that learned to be a spear.", de: "§7Eiche, die Speer werden wollte."}
   - {en: "§7Coal dust in the edge. The trees remember.", de: "§7Kohlestaub in der Klinge. Die Bäume vergessen nicht."}
@@ -960,15 +1021,6 @@ text:
   - {en: "§8Ironhide · Healer · Catcher", de: "§8Eisenhaut · Heiler · Fänger"}
   - {en: "§eRight-click §7to identify.", de: "§eRechtsklick §7zum Identifizieren."}
   - {en: "§8Boss drop. There is no undo.", de: "§8Boss-Drop. Es gibt kein Strg+Z."}
-  - {en: "§7Unidentified dungeon schematic.", de: "§7Unidentifizierter Dungeon-Bauplan."}
-  - {en: "§7Pick a weapon that matches a vestige class.", de: "§7Wähle eine Waffe passend zu einer Vestige-Klasse."}
-  - {en: "§bTank §8· §5Assassin §8· §cSoldier", de: "§bTank §8· §5Assassine §8· §cSoldat"}
-  - {en: "§eHealer §8· §3Shaman", de: "§eHeiler §8· §3Schamane"}
-  - {en: "§8Dungeon drop. There is no undo.", de: "§8Dungeon-Drop. Es gibt kein Strg+Z."}
-  - {en: "§7Anvil: boss gear becomes dungeon gear.", de: "§7Amboss: aus Boss-Gear wird Dungeon-Gear."}
-  - {en: "§7Then it levels. Stronger inside dungeons.", de: "§7Dann levelt es. In Dungeons stärker."}
-  - {en: "§7Rarity itself adds a little extra to stats.", de: "§7Schon die Seltenheit gibt den Werten etwas extra."}
-  - {en: "§8T1 is a nudge. T3 is the real argument.", de: "§8T1 stupst an. T3 ist das echte Argument."}
   - {en: "§7Pried from a spectacle.", de: "§7Aus einem Spektakel gehebelt."}
   - {en: "§7Something wants it back.", de: "§7Etwas will ihn zurück."}
   - {en: "§8Boss trophy · crafting reagent", de: "§8Boss-Trophäe · Crafting-Zutat"}
@@ -1190,7 +1242,6 @@ text:
   - {en: "§7Trees have started taking it personally.", de: "§7Die Bäume nehmen es langsam persönlich."}
   - {en: "§7Farming, but make it an insult.", de: "§7Ackerbau, aber als Schimpfwort."}
   - {en: "§7Eleven identities. One paper. No refunds.", de: "§7Elf Identitäten. Ein Blatt. Kein Umtausch."}
-  - {en: "§7Five callings. One paper. No pickaxe.", de: "§7Fünf Berufungen. Ein Blatt. Keine Spitzhacke."}
   - {en: "§7The zombies want their leftovers back.", de: "§7Die Zombies wollen ihre Reste zurück."}
   - {en: "§7A spider's I-told-you-so, with a handle.", de: "§7Das „Hab ich doch gesagt“ einer Spinne, mit Griff."}
   - {en: "§7Off-hand hoe. Pets that skip the meeting get hooked.", de: "§7Zweithand-Hacke. Tiere, die das Meeting schwänzen, hängen am Haken."}
@@ -1466,26 +1517,6 @@ text:
   - {en: "§7Utility, but make it jewelry.", de: "§7Nutzwert, aber als Schmuck."}
   - {en: "§7A shard that keeps the extras handy.", de: "§7Ein Splitter, der die Extras griffbereit hält."}
   - {en: "§7Speed, catch rate, and a pulse.", de: "§7Tempo, Fangrate und ein Puls."}
-  - {en: "§7Pried off a prisoner who stopped needing it.", de: "§7Einem Gefangenen abgenommen, der es nicht mehr brauchte."}
-  - {en: "§7The shackle marks are still warm.", de: "§7Die Fesselspuren sind noch warm."}
-  - {en: "§eRight-click §7to decide who you were in here.", de: "§eRechtsklick §7und entscheide, wer du hier drin warst."}
-  - {en: "§8This vestige is consumed. You keep the chosen piece.", de: "§8Dieses Vestige wird verbraucht. Das gewählte Teil bleibt dir."}
-  - {en: "§bTurnkey §8· §5Escapist §8· §cRiot Warden §8· §eChaplain §8· §3Sculkbound", de: "§bSchließer §8· §5Ausbrecher §8· §cAufruhr-Wärter §8· §eKaplan §8· §3Sculkgebunden"}
-  - {en: "§8Warden's Prison · Floor I", de: "§8Warden's Prison · Etage I"}
-  - {en: "§8Outside dungeons: §7this set is polite about it.", de: "§8Außerhalb von Dungeons: §7Dieses Set hält sich höflich zurück."}
-  - {en: "§8Relic piece. Full power in dungeons.", de: "§8Relikt-Teil. Volle Kraft in Dungeons."}
-  - {en: "§8Dungeon weapon. Levels in dungeons. Cores raise the cap.", de: "§8Dungeon-Waffe. Levelt in Dungeons. Kerne heben das Limit."}
-  - {en: "§8Relic weapon. Full power in dungeons.", de: "§8Relikt-Waffe. Volle Kraft in Dungeons."}
-  - {en: "§7Hold right-click to fire. Needs arrows.", de: "§7Rechtsklick halten zum Schießen. Braucht Pfeile."}
-  - {en: "§6Right-click: §7ember burst. Chains once.", de: "§6Rechtsklick: §7Glutstoß. Springt einmal über."}
-  - {en: "§6Right-click: §7heal nearby players.", de: "§6Rechtsklick: §7heilt Spieler in der Nähe."}
-  - {en: "§8Slow. Heavy. The hallway notices.", de: "§8Langsam. Schwer. Der Flur merkt es."}
-  - {en: "§6✦ Shade", de: "§6✦ Schatten"}
-  - {en: "§7Per piece: §fbow draw -8%§7, §fCD -5%§7.", de: "§7Pro Teil: §fBogen-Spannzeit -8%§7, §fCD -5%§7."}
-  - {en: "§7In dungeons: §f-12% §7draw, §f-8% §7CD, §7× gear level. CD floor §f-42%§7.", de: "§7In Dungeons: §f-12% §7Spannzeit, §f-8% §7CD, §7× Gear-Stufe. CD-Minimum §f-42%§7."}
-  - {en: "§6✦ Full Set", de: "§6✦ Vollständiges Set"}
-  - {en: "§7Overworld §f+5 §7Damage, §f+4% §7Crit Chance.", de: "§7Oberwelt: §f+5 §7Schaden, §f+4% §7Krit-Chance."}
-  - {en: "§7In dungeons: §f+14 §7Damage, §f+10% §7Crit Chance, §f+18% §7Crit Damage, §f-6% §7draw, × gear level.", de: "§7In Dungeons: §f+14 §7Schaden, §f+10% §7Krit-Chance, §f+18% §7Krit-Schaden, §f-6% §7Spannzeit, × Gear-Stufe."}
   - {en: "§7Air is a suggestion down here.", de: "§7Luft ist hier unten nur ein Vorschlag."}
   - {en: "§7The ocean issued a visitor badge.", de: "§7Der Ozean stellte einen Besucherausweis aus."}
   - {en: "§7Pressure, but make it fashion.", de: "§7Druck, aber als Mode."}
@@ -1549,14 +1580,10 @@ text:
   - {en: "§7Place on your private or guild island.", de: "§7Auf deiner Privat- oder Gildeninsel platzieren."}
   - {en: "§7while the server is online.", de: "§7solange der Server online ist."}
   - {en: "§8Click it to collect or upgrade.", de: "§8Anklicken zum Einsammeln oder Aufwerten."}
-  - {en: "§8Dungeon Core → dungeon gear, levels inside.", de: "§8Dungeon-Kern → Dungeon-Ausrüstung, steigt drinnen auf."}
-  - {en: "§8Dungeonized · cores: stronger mini, less CD.", de: "§8Dungeonisiert · Kerne: stärkeres Mini, weniger CD."}
-  - {en: "§8Anvil + Dungeon Core: rarity up, +25 cap.", de: "§8Amboss + Dungeon-Kern: Seltenheit rauf, +25 Limit."}
   - {en: "§6Volley: §f2 arrows", de: "§6Salve: §f2 Pfeile"}
   - {en: "§6Volley: §f3 arrows", de: "§6Salve: §f3 Pfeile"}
   - {en: "§6Volley: §f3 arrows §8· piercing, hits Endermen", de: "§6Salve: §f3 Pfeile §8· durchbohrend, trifft Endermen"}
   - {en: "§6❤ Life Absorption: §f", de: "§6❤ Lebensentzug: §f"}
-  - {en: "§5Dungeon-bound weapon. Levels in dungeons.", de: "§5Dungeon-gebundene Waffe. Steigt in Dungeons auf."}
   - {en: "§8Wear in off-hand. Looks like a hoe. Levels from catches.", de: "§8In der Zweithand tragen. Wirkt wie eine Hacke. Steigt durch Fänge auf."}
   - {en: "§7Off-hand endgame hoe. Spheres do the catching.", de: "§7Endgame-Hacke für die Zweithand. Fangen tun die Spheres."}
   - {en: "§7Utility charm can wait. This one is for pets.", de: "§7Der Nutz-Talisman kann warten. Der hier ist für Haustiere."}
@@ -1579,15 +1606,7 @@ text:
   - {en: "§5The phial tastes like a bad idea that worked.", de: "§5Die Phiole schmeckt nach einer dummen Idee, die klappte."}
   - {en: "§7Apply it at the §6Eldervale Forgehand§7.", de: "§7Beim §6Eldervale Forgehand§7 anwenden."}
   - {en: "§7Brann raises the tool at his §6forge§7 on the Mining Isle.", de: "§7Brann hebt das Werkzeug an seiner §6Schmiede§7 auf der Mining-Insel."}
-  - {en: "§7Boss drop. Pick a set. Dungeons keep their Floor I vestige.", de: "§7Boss-Drop. Wähl ein Set. Dungeons behalten ihr Vestige von Etage I."}
-  - {en: "§eRight-click §7to pick a shape.", de: "§eRechtsklick §7zum Wählen einer Form."}
-  - {en: "§8Sword · Bow · Wand · Maul · Staff", de: "§8Schwert · Bogen · Zauberstab · Streithammer · Stab"}
-  - {en: "§eRight-click §7to pick a set.", de: "§eRechtsklick §7zum Wählen eines Sets."}
-  - {en: "§8Not dungeon gear until a matching core.", de: "§8Erst mit passendem Kern Dungeon-Ausrüstung."}
   - {en: "§8There is no undo.", de: "§8Rückgängig gibt es nicht."}
-  - {en: "§3✦ Warden-Marked §8· it heard you take it", de: "§3✦ Warden-gezeichnet §8· er hörte, wie du es nahmst"}
-  - {en: "§3Warden-Marked ", de: "§3Warden-gezeichnet "}
-  - {en: "§5Armory Requisition §8· §dFloor I", de: "§5Waffenkammer-Anforderung §8· §dEtage I"}
   - {en: "§7Any grade but Heartstone.", de: "§7Jede Qualität außer Heartstone."}
   - {en: "§7Cracked by hand on §dMining Eldervale§7.", de: "§7Von Hand abgebaut auf §dMining Eldervale§7."}
   - {en: "§7Any crop, any weight.", de: "§7Jede Frucht, jedes Gewicht."}
@@ -1660,24 +1679,6 @@ text:
   - {en: "§7'Let no one walk from him.'", de: "§7'Niemand gehe von ihm.'"}
   - {en: "§7One signature reads: Thorne.", de: "§7Eine Unterschrift lautet: Thorne."}
   - {en: "The Pathwarden kept it for a thousand years.", de: "Der Pathwarden hat es tausend Jahre lang bewahrt."}
-  - {en: "You are the door. The door is you.", de: "Du bist die Tür. Die Tür bist du."}
-  - {en: "Stab first. Deny involvement.", de: "Erst zustechen. Dann alles abstreiten."}
-  - {en: "Orders were 'hit it until it stops.'", de: "Befehl war: 'Draufhauen, bis es aufhört.'"}
-  - {en: "You asked the dungeon. It answered with teeth.", de: "Du hast den Dungeon gefragt. Er antwortete mit Zähnen."}
-  - {en: "Holds the line. Undead resist. Extra bulk in dungeons.", de: "Hält die Linie. Untoten-Resistenz. Extra Masse in Dungeons."}
-  - {en: "Bows: -8% draw per piece. Cooldowns -5% per piece. Crits included.", de: "Bögen: -8% Spannzeit pro Teil. Abklingzeiten -5% pro Teil. Krits inklusive."}
-  - {en: "Damage, defense, attack spread. Dies second on purpose.", de: "Schaden, Verteidigung, Angriffsstreuung. Stirbt absichtlich als Zweiter."}
-  - {en: "Pulses health to nearby players. Optimism, with armor.", de: "Pulst Leben an Spieler in der Nähe. Optimismus mit Rüstung."}
-  - {en: "Attack spread, speed, spirit shields. Weather included.", de: "Angriffsstreuung, Tempo, Geisterschilde. Wetter inklusive."}
-  - {en: "Iron, Coal, Lapis", de: "Eisen, Kohle, Lapis"}
-  - {en: "Diamond, Gold, Birch, Oak, Glowstone, Redstone", de: "Diamant, Gold, Birke, Eiche, Glowstein, Redstone"}
-  - {en: "Iron, Gold, Diamond, Redstone, Birch, Lapis", de: "Eisen, Gold, Diamant, Redstone, Birke, Lapis"}
-  - {en: "Iron, Coal, Lapis, Glowstone", de: "Eisen, Kohle, Lapis, Glowstein"}
-  - {en: "Gold, Redstone, Lapis, Glowstone, Birch", de: "Gold, Redstone, Lapis, Glowstein, Birke"}
-  - {en: "A hallway argument, with better steel.", de: "Ein Flurstreit, nur mit besserem Stahl."}
-  - {en: "The dungeon taught this bow to skip the draw.", de: "Der Dungeon hat diesem Bogen das Spannen abgewöhnt."}
-  - {en: "Point. The floor does the rest.", de: "Zeigen. Den Rest erledigt der Boden."}
-  - {en: "You are the door. The door hits back.", de: "Du bist die Tür. Die Tür schlägt zurück."}
   - {en: "The Combat set's argument, in sword form.", de: "Das Argument des Kampf-Sets, in Schwertform."}
   - {en: "A pick that matches the Mining set.", de: "Eine Spitzhacke passend zum Bergbau-Set."}
   - {en: "A hoe that matches the Furrow set.", de: "Eine Hacke passend zum Furchen-Set."}
@@ -1685,31 +1686,6 @@ text:
   - {en: "A rod that matches the Nibble set.", de: "Eine Rute passend zum Anbiss-Set."}
   - {en: "The maul that matches the Ironhide set.", de: "Der Streithammer passend zum Ironhide-Set."}
   - {en: "The staff that matches the Healer set.", de: "Der Stab passend zum Heiler-Set."}
-  - {en: "Every door on the block answered to this face.", de: "Jede Tür im Block gehorchte diesem Gesicht."}
-  - {en: "Dented where the riot pushed. It did not move.", de: "Eingedellt, wo der Aufruhr drückte. Gewichen ist es nicht."}
-  - {en: "Walked the same corridor ten thousand times.", de: "Zehntausendmal denselben Gang abgelaufen."}
-  - {en: "The chains are still attached. Somebody kept the key.", de: "Die Ketten hängen noch dran. Jemand hat den Schlüssel behalten."}
-  - {en: "Stitched from a cell blanket. Smells like freedom.", de: "Aus einer Zellendecke genäht. Riecht nach Freiheit."}
-  - {en: "Nineteen pockets. Eighteen of them hold a spoon.", de: "Neunzehn Taschen. In achtzehn steckt ein Löffel."}
-  - {en: "Worn crawling through a tunnel nobody finished.", de: "Getragen beim Kriechen durch einen Tunnel, den keiner fertig grub."}
-  - {en: "Never squeaked once. The guards hated that.", de: "Hat nie gequietscht. Die Wärter hassten das."}
-  - {en: "Visor down, opinions off.", de: "Visier runter, Meinung aus."}
-  - {en: "Chain links from the old cell doors, reforged.", de: "Kettenglieder der alten Zellentüren, neu geschmiedet."}
-  - {en: "Built for standing in a doorway and meaning it.", de: "Gebaut, um in einer Tür zu stehen und es ernst zu meinen."}
-  - {en: "Tread pattern: the floor of D Block.", de: "Profil: der Boden von Block D."}
-  - {en: "He heard every confession. He told the Warden none.", de: "Er hörte jede Beichte. Dem Wärter verriet er keine."}
-  - {en: "Candle wax, iron thread, and a stubborn prayer.", de: "Kerzenwachs, Eisenfaden und ein stures Gebet."}
-  - {en: "Knees worn through on the chapel stone.", de: "Die Knie auf dem Kapellenstein durchgescheuert."}
-  - {en: "Walked the infirmary rows every night.", de: "Ging jede Nacht die Reihen der Krankenstation ab."}
-  - {en: "It hums when the Warden is near. It is always humming.", de: "Es summt, wenn der Warden nah ist. Es summt immer."}
-  - {en: "The sculk grew into the cloth. It has opinions.", de: "Der Sculk ist in den Stoff gewachsen. Er hat Meinungen."}
-  - {en: "Quiet steps. Something below listens anyway.", de: "Leise Schritte. Etwas darunter hört trotzdem zu."}
-  - {en: "Leaves no prints. Leaves a little sculk.", de: "Hinterlässt keine Spuren. Hinterlässt ein bisschen Sculk."}
-  - {en: "Broke up the last riot. Started the next one.", de: "Hat den letzten Aufruhr beendet. Den nächsten angefangen."}
-  - {en: "Strung with cell-door wire. Fires before you decide.", de: "Mit Zellentürdraht bespannt. Schießt, bevor du dich entscheidest."}
-  - {en: "The key ring melted into a fist.", de: "Der Schlüsselring ist zu einer Faust geschmolzen."}
-  - {en: "A guard's lantern pole the sculk grew into.", de: "Eine Wärter-Laternenstange, in die der Sculk gewachsen ist."}
-  - {en: "Still smokes. The chapel incense never ran out.", de: "Qualmt noch. Der Kapellenweihrauch ging nie aus."}
   - {en: "Does not level", de: "Steigt nicht auf"}
   - {en: "forward.", de: "vorwärts."}
   - {en: "nearest enemies.", de: "nächsten Gegnern."}
@@ -1722,6 +1698,97 @@ text:
   - {en: "Basic Aetherion Weapon", de: "Einfache Aetherion-Waffe"}
   - {en: "GOD Kit 2 Test", de: "GOTT-Kit 2 Test"}
   - {en: "Starter hunting bow", de: "Starter-Jagdbogen"}
+  - {en: "Every door on the block answered to this face.", de: "Jede Tür im Trakt gehorchte diesem Gesicht."}
+  - {en: "Dented where the riot pushed. It did not move.", de: "Verbeult, wo der Aufstand drückte. Sie wich nicht."}
+  - {en: "Walked the same corridor ten thousand times.", de: "Zehntausendmal denselben Gang abgeschritten."}
+  - {en: "The chains are still attached. Somebody kept the key.", de: "Die Ketten hängen noch dran. Jemand hat den Schlüssel behalten."}
+  - {en: "The key ring melted into a fist.", de: "Der Schlüsselbund, zur Faust geschmolzen."}
+  - {en: "Stitched from a cell blanket. Smells like freedom.", de: "Aus einer Zellendecke genäht. Riecht nach Freiheit."}
+  - {en: "Nineteen pockets. Eighteen of them hold a spoon.", de: "Neunzehn Taschen. In achtzehn steckt ein Löffel."}
+  - {en: "Worn crawling through a tunnel nobody finished.", de: "Getragen in einem Tunnel, den niemand fertig grub."}
+  - {en: "Never squeaked once. The guards hated that.", de: "Haben nie gequietscht. Die Wachen hassten das."}
+  - {en: "Strung with cell-door wire. Fires before you decide.", de: "Mit Zellentürdraht bespannt. Schießt, bevor du dich entscheidest."}
+  - {en: "Visor down, opinions off.", de: "Visier runter, Meinung aus."}
+  - {en: "Chain links from the old cell doors, reforged.", de: "Kettenglieder der alten Zellentüren, neu geschmiedet."}
+  - {en: "Built for standing in a doorway and meaning it.", de: "Gebaut, um in einer Tür zu stehen und es ernst zu meinen."}
+  - {en: "Tread pattern: the floor of D Block.", de: "Sohlenprofil: der Boden von Block D."}
+  - {en: "Broke up the last riot. Started the next one.", de: "Hat den letzten Aufstand beendet. Und den nächsten begonnen."}
+  - {en: "He heard every confession. He told the Warden none.", de: "Er hörte jede Beichte. Dem Warden erzählte er keine."}
+  - {en: "Candle wax, iron thread, and a stubborn prayer.", de: "Kerzenwachs, Eisenfaden und ein stures Gebet."}
+  - {en: "Knees worn through on the chapel stone.", de: "Die Knie auf dem Kapellenstein durchgescheuert."}
+  - {en: "Walked the infirmary rows every night.", de: "Gingen jede Nacht die Reihen der Krankenstube ab."}
+  - {en: "Still smokes. The chapel incense never ran out.", de: "Raucht noch immer. Der Weihrauch der Kapelle ging nie aus."}
+  - {en: "It hums when the Warden is near. It is always humming.", de: "Er summt, wenn der Warden nah ist. Er summt immer."}
+  - {en: "The walls talked. Somebody stitched down what they said.", de: "Die Wände redeten. Jemand hat mitgestickt, was sie sagten."}
+  - {en: "Quiet steps. Something below listens anyway.", de: "Leise Schritte. Etwas unten lauscht trotzdem."}
+  - {en: "Leaves no prints. Leaves a rumour.", de: "Hinterlässt keine Spuren. Nur ein Gerücht."}
+  - {en: "A guard's lantern pole. The light went out and the voices moved in.", de: "Die Laternenstange einer Wache. Das Licht ging aus, die Stimmen zogen ein."}
+  - {en: "The visor froze shut. He kept watching anyway.", de: "Das Visier fror zu. Er hielt trotzdem Wache."}
+  - {en: "The frost found every seam and sealed it.", de: "Der Frost fand jede Naht und schloss sie."}
+  - {en: "Stood at the gate so long the gate grew around them.", de: "Standen so lange am Tor, bis das Tor um sie herumwuchs."}
+  - {en: "Each step cracks the floor a little. The floor stopped complaining.", de: "Jeder Schritt lässt den Boden knacken. Der Boden beschwert sich nicht mehr."}
+  - {en: "A gate bar with a grip. The gate was not asked.", de: "Ein Torriegel mit Griff. Das Tor wurde nicht gefragt."}
+  - {en: "You see its breath. Never its face.", de: "Man sieht den Atem. Nie das Gesicht."}
+  - {en: "White on white. The sentries never filed a report.", de: "Weiß auf Weiß. Die Posten schrieben nie einen Bericht."}
+  - {en: "Bound tight against the cold and against being heard.", de: "Fest gebunden, gegen die Kälte und gegen das Gehörtwerden."}
+  - {en: "Fresh snow, no tracks. That is the whole trick.", de: "Frischer Schnee, keine Spur. Das ist der ganze Trick."}
+  - {en: "The string is frozen sinew. It sings one cold note.", de: "Die Sehne ist gefroren. Sie singt einen einzigen kalten Ton."}
+  - {en: "The crest is an icicle now. Regulation length.", de: "Der Helmkamm ist jetzt ein Eiszapfen. Vorschriftsmäßige Länge."}
+  - {en: "Every ring is rimed. It still turns a blade.", de: "Jeder Ring ist bereift. Eine Klinge hält er trotzdem auf."}
+  - {en: "Marched north on orders. The orders froze first.", de: "Auf Befehl nach Norden marschiert. Der Befehl erfror zuerst."}
+  - {en: "Grip on ice is half the fight. The other half is the sabre.", de: "Halt auf dem Eis ist der halbe Kampf. Die andere Hälfte ist der Säbel."}
+  - {en: "Drawn once in the long winter and never quite sheathed.", de: "Einmal im langen Winter gezogen und nie ganz weggesteckt."}
+  - {en: "Smells of smoke and broth. The garrison followed it home.", de: "Riecht nach Rauch und Brühe. Die Garnison folgte ihr nach Hause."}
+  - {en: "Lined with warm stones. They never went cold.", de: "Mit warmen Steinen gefüttert. Sie wurden nie kalt."}
+  - {en: "Patched by every soldier who owed her a winter.", de: "Geflickt von jedem Soldaten, der ihr einen Winter schuldete."}
+  - {en: "Soft on the stair. The sick ward slept through her rounds.", de: "Leise auf der Treppe. Die Krankenstube verschlief ihre Runden."}
+  - {en: "The last fire in the fort, carried on a pole.", de: "Das letzte Feuer der Festung, auf einer Stange getragen."}
+  - {en: "Reads the frost on a window like a letter.", de: "Liest den Frost am Fenster wie einen Brief."}
+  - {en: "The wind wrote on it. Most of it is warnings.", de: "Der Wind hat darauf geschrieben. Das meiste sind Warnungen."}
+  - {en: "Tied with knots that name the four winds.", de: "Gebunden mit Knoten, die die vier Winde beim Namen nennen."}
+  - {en: "Walks on the drift. The drift remembers who.", de: "Geht über die Wehe. Die Wehe merkt sich, wer."}
+  - {en: "It points north. Then it points at you.", de: "Er zeigt nach Norden. Dann zeigt er auf dich."}
+  - {en: "It looked at the fire and did not look away.", de: "Er sah ins Feuer und sah nicht weg."}
+  - {en: "The court burned around it. The plate only blackened.", de: "Der Hof brannte ringsum. Die Platte wurde nur schwarz."}
+  - {en: "Molten once. It cooled in the shape of a last stand.", de: "Einmal geschmolzen. Erstarrt in der Form eines letzten Gefechts."}
+  - {en: "The embers in the soles never went out.", de: "Die Glut in den Sohlen ging nie aus."}
+  - {en: "A throne-room brazier with the throne room knocked off.", de: "Eine Feuerschale aus dem Thronsaal. Der Thronsaal wurde abgeschlagen."}
+  - {en: "The court never saw a face. Only soot where one had been.", de: "Der Hof sah nie ein Gesicht. Nur Ruß, wo eines gewesen war."}
+  - {en: "Smells of someone else's chimney.", de: "Riecht nach dem Kamin von jemand anderem."}
+  - {en: "Ash falls quietly. So did everyone it followed.", de: "Asche fällt leise. So fiel auch jeder, dem sie folgte."}
+  - {en: "Walks through the coals. Leaves them cold.", de: "Geht durch die Kohlen. Lässt sie kalt zurück."}
+  - {en: "The arrow arrives before the smoke clears.", de: "Der Pfeil ist da, bevor der Rauch sich legt."}
+  - {en: "The plume burned off. The rank stayed.", de: "Der Federbusch verbrannte. Der Rang blieb."}
+  - {en: "The mail of the Sovereign's last parade.", de: "Das Kettenhemd der letzten Parade des Herrschers."}
+  - {en: "Singed at the edge of every order given.", de: "Angesengt am Rand jedes erteilten Befehls."}
+  - {en: "Fired hard in the great blaze. They do not wear down.", de: "Im großen Brand hart gebrannt. Sie nutzen sich nicht ab."}
+  - {en: "Knighted nobody. Unknighted several.", de: "Hat niemanden zum Ritter geschlagen. Einige wieder zurück."}
+  - {en: "Gave alms to the burnt court. It gave back ash.", de: "Gab dem verbrannten Hof Almosen. Er gab Asche zurück."}
+  - {en: "Warm to the touch. It remembers being a blessing.", de: "Warm in der Hand. Es erinnert sich, ein Segen gewesen zu sein."}
+  - {en: "The hem burned first. The prayers held longer.", de: "Der Saum brannte zuerst. Die Gebete hielten länger."}
+  - {en: "Walked the coals to reach the wounded.", de: "Gingen über die Kohlen, um die Verwundeten zu erreichen."}
+  - {en: "Swings slow. What it smokes out stays healed.", de: "Schwingt langsam. Was es ausräuchert, bleibt geheilt."}
+  - {en: "Reads the smoke. The smoke has only bad news.", de: "Liest den Rauch. Der Rauch hat nur schlechte Nachrichten."}
+  - {en: "Woven from what the pyre would not take.", de: "Gewebt aus dem, was der Scheiterhaufen nicht nehmen wollte."}
+  - {en: "The embers in the weave blink like eyes.", de: "Die Glut im Gewebe blinzelt wie Augen."}
+  - {en: "Every step leaves a small grey answer.", de: "Jeder Schritt hinterlässt eine kleine graue Antwort."}
+  - {en: "Pulled from the Sovereign's pyre still burning. It still is.", de: "Brennend aus dem Scheiterhaufen des Herrschers gezogen. Es brennt noch."}
+  - {en: "It opened every cell in the Deep. Now it opens whoever stands in the way.", de: "Er öffnete jede Zelle der Tiefe. Jetzt öffnet er, wer im Weg steht."}
+  - {en: "The garrison's standard froze to the blade. It leads the charge alone.", de: "Das Banner der Garnison fror an der Klinge fest. Sie führt den Sturm allein."}
+  - {en: "§8§oFloor I · The Warden's Prison", de: "§8§oEbene I · Das Gefängnis des Wärters"}
+  - {en: "§8§oFloor II · The Frozen Garrison", de: "§8§oEbene II · Die Frostgarnison"}
+  - {en: "§8§oFloor III · The Throne of Ashes", de: "§8§oEbene III · Der Aschenthron"}
+  - {en: "§3✦ Warden-Marked §8· its trait counts double", de: "§3✦ Wärter-gezeichnet §8· Eigenschaft doppelt"}
+  - {en: "§b✦ Rime-Marked §8· its trait counts double", de: "§b✦ Reif-gezeichnet §8· Eigenschaft doppelt"}
+  - {en: "§6✦ Ash-Marked §8· its trait counts double", de: "§6✦ Asche-gezeichnet §8· Eigenschaft doppelt"}
+  - {en: "§8In the Deep this counts as the entry line.", de: "§8In der Tiefe zählt das als Einstiegslinie."}
+  - {en: "§8Core: ◇◇◇ · takes Dungeon Cores I to III", de: "§8Kern: ◇◇◇ · nimmt Dungeon-Kerne I bis III"}
+  - {en: "§8Bound to the ninth slot for the run.", de: "§8Für den Lauf an den neunten Platz gebunden."}
+  - {en: "§8Takes Dungeon Cores at the Reliquary Bench.", de: "§8Nimmt Dungeon-Kerne an der Reliquienbank."}
+  - {en: "§8Cores: stronger mini, less cooldown.", de: "§8Kerne: stärkeres Mini, weniger Abklingzeit."}
+  - {en: "§7Boss relics and the Aetherion set take it too.", de: "§7Boss-Relikte und das Aetherion-Set auch."}
+  - {en: "§8Set at the Reliquary Bench: I, then II, III.", de: "§8An der Reliquienbank: erst I, dann II, III."}
+  - {en: "§7Your hits stagger while it lasts.", de: "§7Deine Treffer bringen solange ins Wanken."}
 patterns:
   - {en: "⚡ Tempo: Very fast ({0}/s)", de: "§7⚡ Tempo: §fSehr schnell §8({0}/s)"}
   - {en: "⚡ Tempo: Fast ({0}/s)", de: "§7⚡ Tempo: §fSchnell §8({0}/s)"}
@@ -1732,19 +1799,7 @@ patterns:
   - {en: "AH value: {0} coins", de: "§8AH-Wert: §6{0} Münzen"}
   - {en: "Trade value: {0} coins", de: "§8Handelswert: §6{0} Münzen"}
   - {en: "Type: {0}", de: "§8Typ: §f{0}"}
-  - {en: "Dungeon: +{0}% stats", de: "§5Dungeon: §f+{0}% Werte"}
-  - {en: "Dungeon: +{0}% stats · rarity +{1}%", de: "§5Dungeon: §f+{0}% Werte §8· Seltenheit §f+{1}%"}
   - {en: "Infused: Dungeon Core {0}/{1}", de: "§dInfundiert: Dungeon-Kern §f{0}§8/{1}"}
-  - {en: "Overworld {0}% · Dungeon Core → dungeon gear.", de: "§8Oberwelt {0}% · Dungeon-Kern → Dungeon-Ausrüstung."}
-  - {en: "Overworld: {0}% of its stats. Full power in dungeons.", de: "§8Oberwelt: {0}% der Werte. Volle Kraft in Dungeons."}
-  - {en: "Requires Core {0} on a relic at Core {1}.", de: "§8Braucht Kern {0} auf einem Relikt mit Kern {1}."}
-  - {en: "Requires Core {0} on a relic at no infusion.", de: "§8Braucht Kern {0} auf einem Relikt ohne Infusion."}
-  - {en: "Floor {0} dungeon caches", de: "§8Etage {0} Dungeon-Verstecke"}
-  - {en: "Floor {0}. No farm tools.", de: "§8Etage {0}. Keine Farmgeräte."}
-  - {en: "Calling: {0} · {1}", de: "Berufung: {0} §8· {1}"}
-  - {en: "Likes: {0}", de: "§8Mag: §7{0}"}
-  - {en: "{0} Set · {1} · Warden's Prison", de: "{0}-Set §8· {1} · Warden's Prison"}
-  - {en: "Now: {0} pc · draw -{1}% · CD -{2}%", de: "§8Jetzt: §f{0} Tl. §8· Spannzeit §f-{1}% §8· CD §f-{2}%"}
   - {en: "Unidentified overworld weapon.", de: "§7Unidentifiziert: Oberwelt-Waffe."}
   - {en: "Unidentified overworld helmet.", de: "§7Unidentifiziert: Oberwelt-Helm."}
   - {en: "Unidentified overworld chestplate.", de: "§7Unidentifiziert: Oberwelt-Brustplatte."}
@@ -1780,6 +1835,41 @@ patterns:
   - {en: "Better gear gains more. {0} boosters: +{1}%.", de: "§8Bessere Ausrüstung gewinnt mehr. {0} Booster: +{1}%."}
   - {en: "Socket at the Custom Anvil. Max {0} per item.", de: "§eEinsetzen §7am Custom Anvil. §8Max {0} pro Item."}
   - {en: "{0} · hold in the off hand", de: "§7{0} §8· §7in der Zweithand halten"}
+  - {en: "✦ {0} · {1} Set", de: "§6✦ {0} §8· {1}-Set"}
+  - {en: "✦ {0} · Right-click", de: "§6✦ {0} §8· §eRechtsklick"}
+  - {en: "Rank {0} · ability at {1}%", de: "§dRang {0} §8· §7Fähigkeit bei {1}%"}
+  - {en: "Rank by pieces worn: {0}% ability.", de: "§8Rang nach Teilen: {0}% Fähigkeit."}
+  - {en: "Trait: {0} · +{1} Health", de: "§dEigenschaft: §f{0} §8· §7+{1} Leben"}
+  - {en: "Trait: {0} · +{1} Defense", de: "§dEigenschaft: §f{0} §8· §7+{1} Verteidigung"}
+  - {en: "Trait: {0} · +{1} Damage", de: "§dEigenschaft: §f{0} §8· §7+{1} Schaden"}
+  - {en: "Trait: {0} · +{1}% Crit Chance", de: "§dEigenschaft: §f{0} §8· §7+{1}% Krit-Chance"}
+  - {en: "Trait: {0} · +{1}% Crit Damage", de: "§dEigenschaft: §f{0} §8· §7+{1}% Krit-Schaden"}
+  - {en: "Trait: {0} · +{1}% Speed", de: "§dEigenschaft: §f{0} §8· §7+{1}% Tempo"}
+  - {en: "Trait: {0} · calling ability {1}% faster", de: "§dEigenschaft: §f{0} §8· §7Fähigkeit {1}% schneller"}
+  - {en: "Trait: {0} · {1}% of damage heals you", de: "§dEigenschaft: §f{0} §8· §7heilt {1}% vom Schaden"}
+  - {en: "Core: ◆◇◇ +{0}% on every stat", de: "§dKern: §f◆§8◇◇ §7+{0}% auf jeden Wert"}
+  - {en: "Core: ◆◆◇ +{0}% on every stat", de: "§dKern: §f◆◆§8◇ §7+{0}% auf jeden Wert"}
+  - {en: "Core: ◆◆◆ +{0}% on every stat", de: "§dKern: §f◆◆◆ §7+{0}% auf jeden Wert"}
+  - {en: "In the Deep: {0}", de: "§8In der Tiefe: §7{0}"}
+  - {en: "On the surface: {0}", de: "§8Oberwelt: §7{0}"}
+  - {en: "Socket for Deep gear: +{0}% on every stat.", de: "§7Für Tiefen-Ausrüstung: +{0}% auf jeden Wert."}
+  - {en: "Floor {0} · {1} shards join into one", de: "§8Ebene {0} · {1} Splitter werden zu einem"}
+  - {en: "Passive: blows from the front hurt {0}% less.", de: "§7Passiv: von vorn {0}% weniger Schaden."}
+  - {en: "Stand Fast ({0}s): a wall of shields for {1}s.", de: "§7Standhalten ({0}s): ein Schildwall für {1}s."}
+  - {en: "You and allies behind you take {0}% less.", de: "§7Du und alle hinter dir nehmt {0}% weniger."}
+  - {en: "Monsters within {0} blocks turn on you.", de: "§7Monster bis {0} Blöcke weit greifen dich an."}
+  - {en: "Passive: +{0}% damage from behind.", de: "§7Passiv: +{0}% Schaden von hinten."}
+  - {en: "Slip ({0}s): dash {1} blocks, unseen for {2}s.", de: "§7Entgleiten ({0}s): {1} Blöcke, {2}s ungesehen."}
+  - {en: "Your next hit is a sure crit x{0}.", de: "§7Dein nächster Treffer: sicherer Krit x{0}."}
+  - {en: "Passive: every {0} hit cleaves ({1}% within {2}).", de: "§7Passiv: jeder {0} Hieb spaltet ({1}%, Radius {2})."}
+  - {en: "Warcry ({0}s): {1}s of +{2}% damage for the party.", de: "§7Kriegsschrei ({0}s): {1}s +{2}% Schaden für alle."}
+  - {en: "Passive: {0}% of damage heals the weakest ally.", de: "§7Passiv: {0}% des Schadens heilt den Schwächsten."}
+  - {en: "Mend ({0}s): a ring of light for {1}s.", de: "§7Heilkreis ({0}s): ein Ring aus Licht für {1}s."}
+  - {en: "All in it heal {0}% of max health a second.", de: "§7Alle darin heilen {0}% Leben pro Sekunde."}
+  - {en: "You raise the fallen in {0}s instead of {1}s.", de: "§7Du hebst Gefallene in {0}s statt {1}s auf."}
+  - {en: "Passive: a kill gives +{0}% damage for {1}s (x{2}).", de: "§7Passiv: ein Kill gibt +{0}% Schaden für {1}s (x{2})."}
+  - {en: "Totem ({0}s): stands {1}s, reaches {2} blocks.", de: "§7Totem ({0}s): steht {1}s, reicht {2} Blöcke weit."}
+  - {en: "Enemies are slowed {0}% and take {1}% more.", de: "§7Gegner sind {0}% langsamer, nehmen {1}% mehr."}
 authors:
   "The Registry": "Die Registry"
   "The Council": "Der Rat"

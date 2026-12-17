@@ -345,6 +345,14 @@ public class ItemManager {
         }
 
         String id = getItemId(item);
+        if (de.aetherion.items.dungeon.DeepGear.parse(id) != null) {
+            // The Deep's gear writes its whole tooltip from the ladder, for where the reader stands.
+            de.aetherion.items.dungeon.DeepTooltip.write(meta, id);
+            ArmorAppearance.apply(meta, id);
+            de.aetherion.items.item.ItemPresentation.polish(meta);
+            item.setItemMeta(meta);
+            return;
+        }
         BoosterType booster = getBoosterType(item);
         if (booster != null) {
             meta.setLore(BoosterStats.createItemLore(booster));
@@ -372,6 +380,8 @@ public class ItemManager {
         if (de.aetherion.items.item.DungeonCore.canInfuse(id)) {
             de.aetherion.items.item.DungeonCore.patchLore(meta, id, de.aetherion.items.item.DungeonCore.tier(item));
         }
+        // Surface gear read inside a run: one line when the entry line levels it.
+        de.aetherion.items.dungeon.DeepTooltip.note(meta, id, item.getType(), statsFromMeta(meta));
 
         ArmorAppearance.apply(meta, id);
         BossWeaponLook.apply(meta, id);

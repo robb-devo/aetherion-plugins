@@ -50,7 +50,10 @@ public class BossBarHud {
             Map.entry("helios_requiem", BarChrome.Plate.HELIOS),
             Map.entry("world_eater_unbroken", BarChrome.Plate.UNBROKEN),
             Map.entry("world_eater", BarChrome.Plate.NIHIL),
-            Map.entry("dungeon_aetherion", BarChrome.Plate.AETHERION));
+            Map.entry("dungeon_aetherion", BarChrome.Plate.AETHERION),
+            Map.entry("dungeon_sentinel", BarChrome.Plate.SENTINEL),
+            Map.entry("dungeon_frostbound", BarChrome.Plate.FROSTBOUND),
+            Map.entry("dungeon_sovereign", BarChrome.Plate.SOVEREIGN));
     /** How long the health takes to sweep in once the boss stands. */
     private static final long REVEAL_MS = 1_100L;
     /** How long what a hit took stays lit, and how fast it drains after that (share of the bar per ms). */

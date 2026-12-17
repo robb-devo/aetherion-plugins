@@ -109,7 +109,7 @@ public final class LedgerBriefingGUI implements Listener {
                 Material.IRON_BARS,
                 "§cDungeons",
                 "§7Instanced fights. Better loot.",
-                "§7Gear levels inside. Don't die loudly."
+                "§7Surface gear is levelled inside. Don't die loudly."
         ));
         inventory.setItem(SLOT_TRADER, button(
                 Material.EMERALD,

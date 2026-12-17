@@ -1,0 +1,32 @@
+# What the Deep pays (docs/dungeons/DESIGN.md sections 4 and 8). Shares are weights of one find:
+#   gear     a finished piece of the floor's rung (AetherionItems rolls it for the player's calling)
+#   tallies  the Deep's coin, a counter on the player (range per find)
+#   shards   Core shards of the floor, a counter on the player (range per find; 10 = one Core at the bench)
+# The floor-end Reliquary can also hold a whole Core (core-chance per Reliquary) and, rarely, the boss's own
+# piece (signature-chance per Reliquary). The Dungeon tree's Rare Finds node raises both.
+
+# finds in the floor-end Reliquary by grade (A: one more at a-extra-chance)
+reliquary-rolls: {D: 1, C: 1, B: 2, A: 2, S: 3}
+a-extra-chance: 0.5
+# from this grade on the Reliquary's first find is a piece of gear for sure
+sure-gear-from: B
+# every finished run pays these on top, whatever the Reliquary holds
+grade-tallies: {D: 10, C: 22, B: 30, A: 42, S: 60}
+grade-shards: {D: 1, C: 1, B: 2, A: 2, S: 3}
+
+floors:
+  1:
+    room:      {rolls: 1, shares: {gear: 20, tallies: 50, shards: 30}, tallies: [4, 8], shards: [1, 1]}
+    warden:    {rolls: 2, shares: {gear: 35, tallies: 35, shards: 30}, tallies: [8, 14], shards: [1, 2]}
+    secret:    {rolls: 1, shares: {gear: 25, tallies: 45, shards: 30}, tallies: [6, 12], shards: [1, 2]}
+    reliquary: {shares: {gear: 60, tallies: 20, shards: 20}, tallies: [10, 20], shards: [1, 3], core-chance: 0.08, signature-chance: 0.03}
+  2:
+    room:      {rolls: 1, shares: {gear: 20, tallies: 50, shards: 30}, tallies: [7, 13], shards: [1, 1]}
+    warden:    {rolls: 2, shares: {gear: 35, tallies: 35, shards: 30}, tallies: [13, 23], shards: [1, 2]}
+    secret:    {rolls: 1, shares: {gear: 25, tallies: 45, shards: 30}, tallies: [10, 20], shards: [1, 2]}
+    reliquary: {shares: {gear: 60, tallies: 20, shards: 20}, tallies: [17, 34], shards: [1, 3], core-chance: 0.08, signature-chance: 0.03}
+  3:
+    room:      {rolls: 1, shares: {gear: 20, tallies: 50, shards: 30}, tallies: [12, 22], shards: [1, 1]}
+    warden:    {rolls: 2, shares: {gear: 35, tallies: 35, shards: 30}, tallies: [22, 40], shards: [1, 2]}
+    secret:    {rolls: 1, shares: {gear: 25, tallies: 45, shards: 30}, tallies: [17, 34], shards: [1, 2]}
+    reliquary: {shares: {gear: 60, tallies: 20, shards: 20}, tallies: [29, 58], shards: [1, 3], core-chance: 0.08, signature-chance: 0.03}

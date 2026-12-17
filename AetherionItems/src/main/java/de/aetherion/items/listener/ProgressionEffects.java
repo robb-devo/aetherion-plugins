@@ -56,7 +56,6 @@ public final class ProgressionEffects implements Listener, StatProvider {
 
     public static double cooldownFactor(Player player, ItemManager items) {
         double factor = wearing(player, items, "redstone_infused_boots") ? 0.85d : 1.0d;
-        factor *= de.aetherion.items.dungeon.DungeonArmor.assassinCooldownFactor(player, items);
         SkillService skills = skills();
         if (skills != null) {
             // Combat and Dungeon Recharge (skill trees), together at most 40% faster
@@ -305,7 +304,9 @@ public final class ProgressionEffects implements Listener, StatProvider {
             return;
         }
         // Combat and Dungeon Lifesteal (skill trees), together at most 10% of the dealt damage
-        double absorb = skills.lifestealFraction(attacker);
+        // plus the Leech traits of worn dungeon gear, under the same ceiling
+        double absorb = Math.min(de.aetherion.items.skill.tree.SkillTrees.LIFESTEAL_CAP,
+                skills.lifestealFraction(attacker) + de.aetherion.items.dungeon.CallingAbilities.leechFraction(attacker));
         if (absorb <= 0) {
             return;
         }

@@ -373,15 +373,12 @@ public class AetherionCommand implements CommandExecutor {
             return true;
         }
 
-        if (
-                input.equals("dungeonvestige")
-                        || input.equals("dungeon_vestige")
-                        || input.equals("dungeonarmor")
-        ) {
-            player.getInventory().addItem(customItem.createDungeonVestigeHelmet());
-            player.getInventory().addItem(customItem.createDungeonVestigeChestplate());
-            player.getInventory().addItem(customItem.createDungeonVestigeLeggings());
-            player.getInventory().addItem(customItem.createDungeonVestigeBoots());
+        if (input.equals("dungeonarmor") || input.equals("deeparmor")) {
+            // the Vanguard set of rung 1, the plainest shape on the ladder
+            for (de.aetherion.items.dungeon.DungeonPiece piece : de.aetherion.items.dungeon.DungeonPiece.values()) {
+                player.getInventory().addItem(customItem.deep().byId(
+                        de.aetherion.items.dungeon.DungeonCalling.VANGUARD.itemId(piece, 1)));
+            }
             return true;
         }
 

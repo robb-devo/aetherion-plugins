@@ -114,9 +114,6 @@ public final class LoreLayout {
                 addUniqueStat(stats, line);
                 continue;
             }
-            if (isDungeonStatPreview(line)) {
-                continue;
-            }
             if (isPropertyLine(line)) {
                 addUnique(props, line);
                 continue;
@@ -487,7 +484,7 @@ public final class LoreLayout {
     }
 
     static boolean isMarkLine(String line) {
-        return line != null && line.equals(de.aetherion.items.dungeon.WardenPrisonLook.MARK_LINE);
+        return de.aetherion.items.dungeon.DeepGear.isMarkLine(line);
     }
 
     static boolean isPropertyLine(String line) {
@@ -526,6 +523,16 @@ public final class LoreLayout {
             return false;
         }
         String lower = plain(line).trim().toLowerCase(Locale.ROOT);
+        if (lower.startsWith("trait: ")
+                || lower.startsWith("core: ")
+                || lower.startsWith("in the deep")
+                || lower.startsWith("on the surface: ")
+                || (lower.startsWith("rank ") && lower.contains("ability at"))
+                || lower.startsWith("bound to the ninth slot")
+                || lower.startsWith("takes dungeon cores")
+                || lower.startsWith("cores: stronger mini")) {
+            return true;
+        }
         if (lower.startsWith("dungeon:")
                 || lower.startsWith("dungeon +")
                 || lower.startsWith("infused:")
@@ -603,9 +610,5 @@ public final class LoreLayout {
                 || plain.equals("fishing tool")
                 || plain.equals("catcher tool")
                 || plain.equals("diving armor");
-    }
-
-    static boolean isDungeonStatPreview(String line) {
-        return de.aetherion.items.dungeon.DungeonArmor.isStandaloneDungeonStatPreview(line);
     }
 }

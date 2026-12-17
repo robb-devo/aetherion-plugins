@@ -928,7 +928,7 @@ public final class BoosterSocketMenu implements Listener {
                     "§c§lPlätze hier nicht umbenennen",
                     "§c§loder ändern: das zerstört sie.",
                     "",
-                    "§7Nur für: Dungeon-Kerne, Reparatur,",
+                    "§7Nur für: Reparatur und das",
                     "§7Umbenennen einfacher Gegenstände.",
                     "§8Booster bleiben in ihren Plätzen.");
         }
@@ -938,7 +938,7 @@ public final class BoosterSocketMenu implements Listener {
                 "§c§litems, stats or sockets here —",
                 "§c§lit breaks them.",
                 "",
-                "§7Only for: dungeon cores, repair,",
+                "§7Only for: repair and the",
                 "§7vanilla rename of plain items.",
                 "§8Boosters stay in their sockets.");
     }

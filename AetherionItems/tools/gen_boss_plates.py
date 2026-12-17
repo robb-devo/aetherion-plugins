@@ -22,6 +22,7 @@ x 0..181, so inside that span a plate only touches dy -1; the caps left and righ
 
 Java mirror: de.aetherion.core.api.BarChrome.Plate (codepoints, cap width, window height).
 """
+import math
 import os
 import random
 import sys
@@ -625,17 +626,300 @@ EXILE_OVER = {'sun': over_sun, 'saint': over_saint, 'herald': over_herald, 'heli
 EXILE_HUE = {'sun': GOLD, 'saint': hx('#e83a4a'), 'herald': GOLD, 'helios': HOT, 'unbroken': VIOLET, 'nihil': VIOLET,
              'aetherion': EMBER}
 
+# ============================================================================= the Deep's bosses' plates
+# A third sheet (plates_deep.png, from DUNGEON_BASE, right behind the Exile's): one row pair per floor boss of the
+# dungeons. Six code points are kept for the three of them (E979 .. E97E, BarChrome.PLATE_LAST).
+
+DUNGEON = ('sentinel', 'frostbound', 'sovereign')
+DUNGEON_BASE = 0xE979              # + 2 * boss (under), + 2 * boss + 1 (over)
+
+IRON = hx('#4b4f57')
+IRON_HI = hx('#8d929c')
+IRON_LO = hx('#2b2d33')
+RUST = hx('#74452c')
+BRASS = hx('#a07c34')
+BRASS_HI = hx('#e0c070')
+BRASS_LO = hx('#5e4619')
+TALLOW = hx('#ffb44a')
+FLAME = hx('#fff0c4')
+CELL = hx('#0f0d10')
+
+
+def over_sentinel():
+    """The Sentinel: the bar is a barred window with tallow light behind it. Riveted iron, the padlock that is its
+    head, the brass key, and what hangs in the Counting Hall: shackles and a cage."""
+    cv = Cv()
+    rnd = random.Random(5)
+    rivet = lambda base, lit: (lambda x: lit if x % 13 == 6 else (RUST if rnd.random() < 0.07 else base))
+    rails(cv, rivet(IRON_HI, WHITE), rivet(IRON_LO, IRON))
+    # the bars of the window: nine of them where other plates only have cuts
+    cv.hline(0, BAR_W - 1, 0, WHITE, 30)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 80)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        cv.vline(x - 1, 0, WIN_H - 1, INK, 110)
+        cv.vline(x, 0, WIN_H - 1, IRON_LO)
+        cv.vline(x + 1, 0, WIN_H - 1, IRON_HI, 235)
+        cv.vline(x + 2, 0, WIN_H - 1, INK, 60)
+    medallion(cv, IRON, IRON_HI, IRON_LO, CELL)
+    # the padlock: shackle, body, and the keyhole it looks out of
+    cv.art(-19, -3, ['..#####..', '.##...##.', '.#.....#.', '.#.....#.', '+++++++++', '+===o===+', '+==ooo==+',
+                     '+===o===+', '+===o===+', '+=======+', '.+++++++.'],
+           {'#': IRON_HI, '+': IRON, '=': mix(IRON, IRON_HI, 0.55), 'o': TALLOW})
+    cv.put(-15, 3, FLAME)
+    # a broken chain runs off to the left, its last link open
+    for i, x in enumerate(range(-33, -25, 3)):
+        cv.art(x, 2, ['.#.', '#.#', '.#.'] if i else ['.#.', '..#', '.#.'], {'#': IRON_HI if i % 2 == 0 else IRON})
+    cv.put(-25, 3, IRON)
+    # right: the key as long as a man, bit at the bar, bow at the far end
+    collar_right(cv, IRON, IRON_HI, IRON_LO)
+    x0 = BAR_W + 6
+    cv.rect(x0 - 1, 2, x0 + 16, 4, INK)
+    cv.hline(x0, x0 + 16, 3, BRASS)
+    cv.hline(x0, x0 + 16, 2, BRASS_HI, 200)
+    cv.art(x0 + 1, 4, ['#####', '#+#+#', '#.#+#', '..#.#'], {'#': BRASS_LO, '+': BRASS})
+    cv.art(x0 + 1, 5, ['.....', '.+.+.', '...+.'], {'+': BRASS_HI})
+    bx = x0 + 21
+    cv.shape(lambda x, y: (x - bx) ** 2 + (y - 3) ** 2 <= 31.0, bx - 6, -3, bx + 6, 9, BRASS, BRASS, BRASS_HI, BRASS_LO)
+    for y in range(0, 7):
+        for x in range(bx - 3, bx + 4):
+            if (x - bx) ** 2 + (y - 3) ** 2 <= 5.0:
+                cv.px[x + CAP, y - TOP] = (INK[0], INK[1], INK[2], 255)
+    for x in (x0 + 8, x0 + 11):
+        cv.vline(x, 2, 4, BRASS_LO)
+    # under the bar: a shackle on a chain at each quarter, a cage in the middle
+    for q in (1, 3):
+        x = round(BAR_W * q / 4.0) - 1
+        chain(cv, x, WIN_H + 1, 2, IRON_HI, IRON)
+        cv.art(x - 2, WIN_H + 5, ['.###.', '#...#', '#...#', '.#.#.'], {'#': IRON_HI})
+        cv.put(x - 2, WIN_H + 6, IRON)
+        cv.put(x + 2, WIN_H + 7, IRON)
+    x = round(BAR_W / 2.0) - 1
+    chain(cv, x, WIN_H + 1, 1, IRON_HI, IRON)
+    cv.art(x - 3, WIN_H + 3, ['..###..', '.#####.', '#.#.#.#', '#.#.#.#', '#.#o#.#', '#######'],
+           {'#': IRON_HI, 'o': TALLOW})
+    for dx in (-3, 3):
+        for dy in (5, 6, 7):
+            cv.put(x + dx, WIN_H + dy, IRON)
+    return cv.pinned()
+
+
+ICE = hx('#9fd8ff')
+ICE_HI = hx('#e6f7ff')
+ICE_LO = hx('#4f8cc4')
+COLDSTEEL = hx('#6f86a0')
+COLDSTEEL_HI = hx('#c2d4e6')
+COLDSTEEL_LO = hx('#34455c')
+NIGHTICE = hx('#081321')
+
+
+def icicle(cv, x, y0, length, wide=False):
+    """An icicle hanging from y0: pale, lit on its left, a drop of light at the tip."""
+    for i in range(length):
+        y = y0 + i
+        half = 1 if wide and i < length * 0.45 else 0
+        for dx in range(-half, half + 1):
+            cv.put(x + dx, y, ICE_HI if dx < 0 or (half == 0 and i < 2) else ICE)
+        cv.put(x - half - 1, y, INK, 120)
+        cv.put(x + half + 1, y, INK, 120)
+    cv.put(x, y0 + length, WHITE, 170)
+
+
+def over_frostbound():
+    """The Frostbound: old blue steel under rime. The bar is a pane of lake ice with cracks where other plates have
+    cuts; the medallion is the great helm with the cold in its slit, ice grows off it to the left, the glaive lies
+    along the right, and icicles hang off the whole bar (the long ones where the watch's chains were)."""
+    cv = Cv()
+    rnd = random.Random(13)
+    rails(cv, lambda x: WHITE if x % 11 == 4 else (ICE_HI if rnd.random() < 0.55 else COLDSTEEL_HI),
+          lambda x: ICE_LO if x % 11 == 4 else COLDSTEEL_LO)
+    # the pane: a frosted upper edge, and ten cracks that wander a pixel either way
+    cv.hline(0, BAR_W - 1, 0, WHITE, 52)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 70)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        for y in range(WIN_H):
+            dx = (0, 0, 1, 1, 0, -1, 0)[(y + k) % 7]
+            cv.put(x + dx, y, INK, 100)
+            cv.put(x + dx + 1, y, ICE_HI, 70)
+    for x in range(0, BAR_W):
+        if rnd.random() < 0.22:
+            cv.put(x, 1, WHITE, 60)
+        if rnd.random() < 0.10:
+            cv.put(x, 0, WHITE, 140)
+    # the helm: rime on the crown, the visor slit with the cold looking out of it
+    medallion(cv, COLDSTEEL, COLDSTEEL_HI, COLDSTEEL_LO, NIGHTICE)
+    cv.art(-19, -3, ['..rrrrr..', '.rhhhhh#.', 'rh######l', 'h#######l', 'h#######l', 'ssesssess',
+                     'h###s###l', 'h###s###l', '.h##s##l.', '..#####..', '...lll...'],
+           {'r': WHITE, 'h': COLDSTEEL_HI, '#': COLDSTEEL, 'l': COLDSTEEL_LO, 's': NIGHTICE, 'e': ICE_HI})
+    cv.put(-17, 2, WHITE)
+    cv.put(-13, 2, WHITE)
+    # ice grows off the medallion to the left: three spikes from one root, inked so they read on a bright sky
+    spikes = (((-33, -2), (-26, 5)), ((-29, -5), (-25, 4)), ((-34, 6), (-26, 7)))
+    cells = []
+    for tip, root in spikes:
+        steps = max(abs(tip[0] - root[0]), abs(tip[1] - root[1]))
+        for i in range(steps + 1):
+            t = i / float(steps)
+            x = round(root[0] + (tip[0] - root[0]) * t)
+            y = round(root[1] + (tip[1] - root[1]) * t)
+            cells.append((x, y, ICE_HI if t > 0.35 else ICE))
+            if t < 0.6:
+                cells.append((x + 1, y, ICE_LO))
+                cells.append((x, y + 1, ICE))
+        cells.append((tip[0], tip[1], WHITE))
+    painted = {(x, y) for x, y, _ in cells}
+    for x, y, _ in cells:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if (x + dx, y + dy) not in painted and x + dx < -24:
+                cv.put(x + dx, y + dy, INK, 150)
+    for x, y, c in cells:
+        cv.put(x, y, c)
+    # right: the glaive, its haft bound in rime, the long single-edged blade sweeping up off the end
+    collar_right(cv, COLDSTEEL, COLDSTEEL_HI, COLDSTEEL_LO)
+    x0 = BAR_W + 6
+    s = BAR_W + 16
+    cv.rect(x0 - 1, 1, s, 5, INK)
+    cv.hline(x0, s - 1, 2, COLDSTEEL_HI)
+    cv.hline(x0, s - 1, 3, COLDSTEEL)
+    cv.hline(x0, s - 1, 4, COLDSTEEL_LO)
+    for x in (x0 + 2, x0 + 6):
+        cv.vline(x, 2, 4, ICE_HI)
+
+    def blade(x, y):
+        t = (x - s) / 16.0
+        if not 0.0 <= t <= 1.0:
+            return False
+        back = 5.5 - 9.0 * t ** 1.6
+        return back - (2.0 + 6.0 * math.sin(math.pi * (0.25 + 0.75 * t))) <= y <= back
+    cv.shape(blade, s - 1, -6, s + 17, 7, ICE, ICE_HI, WHITE, ICE_LO)
+    # the edge catches the light along its whole length
+    for x in range(s + 2, s + 16):
+        top = min(y for y in range(-6, 8) if blade(x, y))
+        cv.put(x, top + 1, WHITE, 210)
+    # the socket, and the hook on the blade's back
+    cv.rect(s - 1, 0, s + 1, 6, INK)
+    cv.vline(s, 1, 5, COLDSTEEL_HI)
+    cv.art(s + 3, 6, ['#c#', '.#c', '..#'], {'#': INK, 'c': COLDSTEEL_HI})
+    # under the bar: icicles all along, long ones at the quarters and in the middle
+    for x in range(3, BAR_W - 3):
+        if x % 4 == 1 and rnd.random() < 0.7:
+            icicle(cv, x, WIN_H + 1, rnd.choice((1, 1, 2, 2, 3)))
+    for q, n in ((1, 6), (2, 8), (3, 6)):
+        x = round(BAR_W * q / 4.0) - 1
+        icicle(cv, x, WIN_H + 1, n, wide=True)
+    return cv.pinned()
+
+
+GILT = hx('#b8913a')
+GILT_HI = hx('#f0d48a')
+GILT_LO = hx('#5e4418')
+CHAR = hx('#16110f')
+ASHEN = hx('#8c847a')
+ASHEN_HI = hx('#cfc7ba')
+VELVET = hx('#8e1c22')
+VELVET_HI = hx('#c4404a')
+CINDER = hx('#ff7a1e')
+CINDER_HI = hx('#ffd27a')
+
+
+def over_sovereign():
+    """The Ashen Sovereign: blackened gilt under ash. The bar is a crust of ash over ember (its cuts are cracks that
+    glow at their foot); the medallion is his crown on its cushion, embers drift up off it to the left, the
+    greatsword of state lies along the right with its fuller burning, and ash heaps under the bar with embers in
+    them."""
+    cv = Cv()
+    rnd = random.Random(17)
+    rails(cv, lambda x: GILT_HI if x % 12 == 5 else (ASHEN if rnd.random() < 0.3 else GILT),
+          lambda x: CINDER if x % 12 == 5 else (CHAR if rnd.random() < 0.3 else GILT_LO))
+    # the crust: ash on the upper lip, ten cracks that wander and glow where they meet the ember
+    cv.hline(0, BAR_W - 1, 0, ASHEN_HI, 48)
+    cv.hline(0, BAR_W - 1, WIN_H - 1, INK, 70)
+    for k in range(1, 10):
+        x = round(BAR_W * k / 10.0) - 1
+        for y in range(WIN_H - 1):
+            dx = (0, 1, 1, 0, 0, -1, 0)[(y + 2 * k) % 7]
+            cv.put(x + dx, y, INK, 115)
+        cv.put(x, WIN_H - 2, CINDER, 170)
+        cv.put(x, WIN_H - 1, CINDER_HI, 120)
+    for x in range(0, BAR_W):
+        if rnd.random() < 0.12:
+            cv.put(x, 1, ASHEN_HI, 70)
+    # the medallion: blackened gilt; in it the crown on its cushion, its jewels lit
+    medallion(cv, GILT, GILT_HI, GILT_LO, CHAR)
+    cv.art(-19, -3, ['..o.o.o..', '..#.#.#..', '.o#.#.#o.', '.#######.', '.#e#r#e#.', '.#######.',
+                     'ccccccccc', 'cvvvvvvvc', '.ccccccc.', 't.......t'],
+           {'o': GILT_HI, '#': GILT, 'e': CINDER, 'r': VELVET_HI, 'c': VELVET, 'v': VELVET_HI, 't': GILT_LO})
+    cv.put(-17, 0, GILT_HI)
+    cv.put(-13, 0, GILT_LO)
+    # embers drift up off it to the left
+    for x, y, a in ((-27, 4, 255), (-29, 1, 220), (-31, -2, 180), (-28, -4, 150), (-33, 3, 140), (-34, -1, 110),
+                    (-30, 6, 200), (-26, 0, 240)):
+        cv.put(x, y, CINDER_HI if a > 200 else CINDER, a)
+        cv.put(x + 1, y, INK, 90)
+    # right: the greatsword of state, the hilt at the collar, the blade to the end, its fuller burning
+    collar_right(cv, GILT, GILT_HI, GILT_LO)
+    x0 = BAR_W + 6
+    cv.rect(x0 - 1, 2, x0 + 4, 4, INK)
+    cv.hline(x0, x0 + 3, 3, GILT_LO)
+    cv.put(x0, 3, GILT_HI)
+    for x in (x0 + 1, x0 + 3):
+        cv.put(x, 3, CHAR)
+    g = x0 + 5
+    cv.rect(g - 1, -2, g + 1, 8, INK)
+    cv.vline(g, -1, 7, GILT)
+    cv.put(g, -1, GILT_HI)
+    cv.put(g, 7, GILT_LO)
+    cv.put(g, 3, CINDER)
+    b0, b1 = g + 2, BAR_W + 32
+    cv.rect(b0, 1, b1, 5, INK)
+    cv.hline(b0, b1 - 1, 2, ASHEN_HI)
+    cv.hline(b0, b1 - 1, 3, CINDER)
+    cv.hline(b0, b1 - 1, 4, ASHEN)
+    for x in range(b0, b1 - 1):
+        if x % 3 == 0:
+            cv.put(x, 3, CINDER_HI)
+    cv.put(b1, 3, ASHEN_HI)
+    cv.put(b1 + 1, 3, INK)
+    cv.put(b1, 2, INK)
+    cv.put(b1, 4, INK)
+    # under the bar: heaps of ash at the quarters and in the middle, embers in them; ash falling between
+    for q, w in ((1, 4), (2, 6), (3, 4)):
+        x = round(BAR_W * q / 4.0) - 1
+        for i in range(-w, w + 1):
+            h = max(1, round((1.0 - (abs(i) / (w + 0.5)) ** 2) * (3 if w > 4 else 2)))
+            for y in range(h):
+                c = ASHEN_HI if y == h - 1 and i < 0 else ASHEN
+                cv.put(x + i, WIN_H + 1 + y, c)
+            cv.put(x + i, WIN_H + 1 + h, INK, 150)
+        cv.put(x - 1, WIN_H + 2, CINDER)
+        cv.put(x + 2, WIN_H + 1, CINDER_HI)
+    for x in range(4, BAR_W - 4):
+        if x % 9 == 4 and rnd.random() < 0.6:
+            n = rnd.choice((1, 2, 2, 3))
+            for i in range(n):
+                cv.put(x, WIN_H + 1 + 2 * i, ASHEN, 200 - 50 * i)
+    return cv.pinned()
+
+
+DUNGEON_OVER = {'sentinel': over_sentinel, 'frostbound': over_frostbound, 'sovereign': over_sovereign}
+DUNGEON_HUE = {'sentinel': TALLOW, 'frostbound': ICE, 'sovereign': CINDER}
+
 OVER = {'troll': over_troll, 'lurker': over_lurker, 'nugget': over_nugget, 'archer': over_archer,
         'warden': over_warden}
 HUE = {'troll': GOLD, 'lurker': CYAN, 'nugget': YOLK, 'archer': EMBER, 'warden': AZURE}
 OVER.update(EXILE_OVER)
 HUE.update(EXILE_HUE)
+OVER.update(DUNGEON_OVER)
+HUE.update(DUNGEON_HUE)
 # The colours the Java side tints the strips with (BarChrome.Plate): normal, late phase.
 TINT = {'troll': ('#ffd95a', '#ff9a2e'), 'lurker': ('#28d6cc', '#9afff4'), 'nugget': ('#ffb01f', '#ff6a2e'),
         'archer': ('#ff8a2a', '#ff3b1e'), 'warden': ('#50b4ff', '#dc2837'),
         'sun': ('#ffc85a', '#b98aff'), 'saint': ('#f0d9a8', '#e83a4a'), 'herald': ('#ffd070', '#ff8a2a'),
         'helios': ('#ffe9a0', '#9a4dff'), 'unbroken': ('#b98aff', '#e6d4ff'), 'nihil': ('#8d4dff', '#e04dff'),
-        'aetherion': ('#ff7a1e', '#ff3b1e')}
+        'aetherion': ('#ff7a1e', '#ff3b1e'),
+        'sentinel': ('#ffb44a', '#ff5a36'), 'frostbound': ('#9fd8ff', '#4a7dff'),
+        'sovereign': ('#e9c46a', '#ff7a1e')}
 
 
 # ----------------------------------------------------------------------------- strips, pip, sheets
@@ -680,6 +964,7 @@ def write(tex_dir):
     """Textures into the pack's font/bar folder; returns the providers for default.json."""
     plate_sheet().save(os.path.join(tex_dir, 'plates.png'), optimize=True)
     plate_sheet(EXILE).save(os.path.join(tex_dir, 'plates_exile.png'), optimize=True)
+    plate_sheet(DUNGEON).save(os.path.join(tex_dir, 'plates_deep.png'), optimize=True)
     fill_sheet().save(os.path.join(tex_dir, 'plate_fill.png'), optimize=True)
     pip().save(os.path.join(tex_dir, 'plate_pip.png'), optimize=True)
     own = 'aetherion:font/bar/'
@@ -688,6 +973,8 @@ def write(tex_dir):
          'chars': [chr(PLATE_BASE + i) for i in range(len(BOSSES) * 2)]},
         {'type': 'bitmap', 'file': own + 'plates_exile.png', 'ascent': ASCENT, 'height': CELL_H,
          'chars': [chr(EXILE_BASE + i) for i in range(len(EXILE) * 2)]},
+        {'type': 'bitmap', 'file': own + 'plates_deep.png', 'ascent': ASCENT, 'height': CELL_H,
+         'chars': [chr(DUNGEON_BASE + i) for i in range(len(DUNGEON) * 2)]},
         # the strips stand in the window: dy 0 is their top row
         {'type': 'bitmap', 'file': own + 'plate_fill.png', 'ascent': -2, 'height': WIN_H,
          'chars': [''.join(chr(FILL_BASE + b) for b in range(8))]},
@@ -696,10 +983,10 @@ def write(tex_dir):
     ]
 
 
-def preview(path, scale=4):
+def preview(path, scale=4, only=None):
     """Each plate at three healths on a dusk sky, with a stand-in for the title."""
     rows = []
-    for boss in BOSSES + EXILE:
+    for boss in (BOSSES + EXILE + DUNGEON if only is None else only):
         for share, lag, late in ((1.0, 1.0, False), (0.62, 0.74, False), (0.21, 0.21, True)):
             rows.append((boss, share, lag, late))
     pad = 14

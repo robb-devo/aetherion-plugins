@@ -1418,6 +1418,14 @@ CAST = {
                                            over_color="c8a030", epaulettes="a8acb4", bracers="a8acb4",
                                            gloves="4a4a52", belt="3a2a1c", belt_row=9, belt_overlay=True),
                                 legs=dict(pants="4a4e56", boots="3a3a40", boot_h=5)),
+    # The Undercroft's smith at the gear station: a prison armourer who never left. Soot, a scar, a full dark beard,
+    # rag sleeves, a burnt leather apron, cell-door iron for bracers.
+    "dungeon_smith": dict(skin="warm", eyes="grey", hair="2a2422", hair_style="crop", beard="full",
+                          beard_color="3a3230", scar=True, mouth="flat",
+                          torso=dict(shirt="57534a", sleeve="57534a", sleeve_len=4, over="apron",
+                                     over_color="3b291c", apron_top=2, bracers="7a7f89", stains="1a1612",
+                                     gloves="2b2d33", belt="2b2d33", belt_row=9),
+                          legs=dict(pants="2b2d33", boots="1a1612", boot_h=5)),
 
     # Beta (AetherionBeta)
     # Patch Courier: magenta cap, plum jacket, pink scarf, mail-bag strap and a golden seal.
@@ -1489,6 +1497,7 @@ MODULE_OUT = {
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
     "lake_warden": _FISHING, "lake_smoker": _FISHING,
     "dungeon_scribe": _DUNGEONS, "dungeon_keeper": _DUNGEONS, "dungeon_gate_warden": _DUNGEONS,
+    "dungeon_smith": _DUNGEONS,
     "beta_courier": _BETA,
     "hub_modpack": _PIT, "hub_shop": _PIT,
 }

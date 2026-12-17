@@ -29,10 +29,6 @@ public final class BossKeys {
     private final NamespacedKey beamFxKey;
     private final NamespacedKey meteorKey;
     private final NamespacedKey debrisKey;
-    private final NamespacedKey iceShardKey;
-    private final NamespacedKey hearthBoltKey;
-    private final NamespacedKey frostHearthKey;
-    private final NamespacedKey compactHearthsKey;
 
     public BossKeys(Plugin plugin) {
         this.templateKey = AetherKeys.BOSS_ID;
@@ -49,10 +45,6 @@ public final class BossKeys {
         this.beamFxKey = new NamespacedKey(plugin, "beam_fx");
         this.meteorKey = new NamespacedKey(plugin, "meteor");
         this.debrisKey = new NamespacedKey(plugin, "debris");
-        this.iceShardKey = new NamespacedKey(plugin, "ice_shard");
-        this.hearthBoltKey = new NamespacedKey(plugin, "hearth_bolt");
-        this.frostHearthKey = new NamespacedKey(plugin, "frost_hearth");
-        this.compactHearthsKey = new NamespacedKey(plugin, "compact_hearths");
     }
 
     public NamespacedKey minionKey() {
@@ -128,71 +120,6 @@ public final class BossKeys {
     public boolean isDebris(Entity entity) {
         return entity != null
                 && entity.getPersistentDataContainer().has(debrisKey, PersistentDataType.BYTE);
-    }
-
-    public void tagIceShard(Entity entity, double damage, int slowTicks) {
-        if (entity == null) {
-            return;
-        }
-        PersistentDataContainer data = entity.getPersistentDataContainer();
-        data.set(iceShardKey, PersistentDataType.BYTE, (byte) 1);
-        data.set(inkDamageKey, PersistentDataType.DOUBLE, Math.max(1.0, damage));
-        data.set(inkSlowKey, PersistentDataType.INTEGER, Math.max(0, slowTicks));
-    }
-
-    public boolean isIceShard(Entity entity) {
-        return entity != null
-                && entity.getPersistentDataContainer().has(iceShardKey, PersistentDataType.BYTE);
-    }
-
-    public void tagHearthBolt(Entity entity, UUID instanceId) {
-        if (entity == null || instanceId == null) {
-            return;
-        }
-        entity.getPersistentDataContainer().set(hearthBoltKey, PersistentDataType.STRING, instanceId.toString());
-    }
-
-    public boolean isHearthBolt(Entity entity) {
-        return entity != null
-                && entity.getPersistentDataContainer().has(hearthBoltKey, PersistentDataType.STRING);
-    }
-
-    public void tagFrostHearth(Entity entity, UUID instanceId) {
-        if (entity == null || instanceId == null) {
-            return;
-        }
-        entity.getPersistentDataContainer().set(frostHearthKey, PersistentDataType.STRING, instanceId.toString());
-    }
-
-    /** Endless XL schem test: keep hearth square tight and clickable. Floor 2 unaffected. */
-    public void tagCompactHearths(Entity entity) {
-        if (entity != null) {
-            entity.getPersistentDataContainer().set(compactHearthsKey, PersistentDataType.BYTE, (byte) 1);
-        }
-    }
-
-    public boolean hasCompactHearths(Entity entity) {
-        return entity != null
-                && entity.getPersistentDataContainer().has(compactHearthsKey, PersistentDataType.BYTE);
-    }
-
-    public boolean isFrostHearth(Entity entity) {
-        return frostHearthInstance(entity).isPresent();
-    }
-
-    public Optional<UUID> frostHearthInstance(Entity entity) {
-        if (entity == null) {
-            return Optional.empty();
-        }
-        String raw = entity.getPersistentDataContainer().get(frostHearthKey, PersistentDataType.STRING);
-        if (raw == null) {
-            return Optional.empty();
-        }
-        try {
-            return Optional.of(UUID.fromString(raw));
-        } catch (IllegalArgumentException exception) {
-            return Optional.empty();
-        }
     }
 
     public void tagStormBolt(Entity entity) {

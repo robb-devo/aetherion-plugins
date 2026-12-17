@@ -37,6 +37,14 @@ public final class BossCurve {
         put("hollow_lurker", 2, 3000, 40);
         put("mcnugget", 2, 3000, 40);
         put("skuldugery", 2, 3000, 40);
+        // the Deep's first floor boss (docs/dungeons/DESIGN.md 2.2): built for the dungeons' entry line, which is
+        // Combat I; four minutes alone. Its party scale is its own (deep.DeepArena)
+        put("dungeon_sentinel", 2, 6000, 40);
+        // the second floor's boss: built for rung 1 of the Deep's own gear (Combat II on this scale), seven minutes
+        // alone; his blows are the floor's, by gear (BossDamage)
+        put("dungeon_frostbound", 3, 14000, 40);
+        // the third floor's: built for rung 2 of the Deep's gear (Combat III boosted), six and a half minutes alone
+        put("dungeon_sovereign", 4, 32000, 40);
         // the strand's last gate, built for Combat III (was 52000: sized for boosters that gave five times the base)
         put("pathwarden", 4, 24000, 520);
         // the Exile, built for Combat IV; one factor (0.58) on the old health keeps the fights' lengths to each other

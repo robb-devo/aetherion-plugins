@@ -139,6 +139,11 @@ COPY = (
     # minecraft:iron_nugget comes from gui_icons.json.
     'assets/aetherion/models/item/quest',
     'assets/aetherion/textures/item/quest',
+    # The Deep's item pictures (gen_deep_items.py): dungeon armour, sigils, the Tally, Core shards. Their codes
+    # (10500 to 10599 on the armour materials and minecraft:prismarine_shard) come from gui_icons.json; the Deep's
+    # weapons are models in item/weapon.
+    'assets/aetherion/models/item/deep',
+    'assets/aetherion/textures/item/deep',
     # Hub sounds (gen_hub_sounds.py): the duck's quack, the wind bell, the sky ship's horn. Their events are merged
     # into the pack's sounds.json from sounds_hub.json, see merge_sounds.
     'assets/aetherion/sounds/hub',
@@ -268,7 +273,7 @@ COPY += tuple('assets/minecraft/textures/font/' + name for name, _glyph in PAGE_
 # The boss plates (gen_boss_plates.py, called by gen_bars.py): a top bar of its own for each boss that has one. Only
 # these three images are copied; the older bar art (frames, icons) stays the live pack's. add_plate_glyphs puts
 # their providers into every minecraft:default.
-PLATE_FILES = ('plates.png', 'plates_exile.png', 'plate_fill.png', 'plate_pip.png')
+PLATE_FILES = ('plates.png', 'plates_exile.png', 'plates_deep.png', 'plate_fill.png', 'plate_pip.png')
 PLATE_OWN = 'aetherion:font/bar/'
 COPY += tuple('assets/aetherion/textures/font/bar/' + name for name in PLATE_FILES)
 # The armour icons (gen_armor_art.py, 2026-12-10): every armour piece redrawn in 16x16 like the game's own items;

@@ -5,6 +5,9 @@ import de.aetherion.items.model.ItemProfile;
 
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import de.aetherion.items.dungeon.DeepGear;
+import de.aetherion.items.dungeon.DungeonLadder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +55,7 @@ public class ActiveEquipmentStats {
         double total = 0.0;
 
         // Read off the items once and kept until a piece changes; see EquippedGear.
-        boolean dungeon = de.aetherion.items.dungeon.DungeonArmor.inDungeon(player);
+        boolean dungeon = de.aetherion.items.dungeon.DeepWear.inRun(player);
         boolean suppressOffhand = charmsSuppressed(player);
         for (EquippedGear.Slot slot : EquippedGear.ALL) {
             if (slot == EquippedGear.Slot.OFF_HAND && suppressOffhand) {
@@ -90,19 +93,31 @@ public class ActiveEquipmentStats {
     }
 
     /**
-     * What one item gives, in the dungeon or in the overworld. Depends on the item alone, which is what lets
-     * {@link EquippedGear} keep the answer until the item changes.
+     * What one item in one slot gives, in a run or on the surface. Depends on the item and the slot alone, which is
+     * what lets {@link EquippedGear} keep the answer until the item changes.
+     *
+     * <p>The dungeon ladder's rule lives here ({@link DungeonLadder}): dungeon gear counts in full inside a run and
+     * {@link DungeonLadder#OUTSIDE_SHARE} outside; inside a run every other piece counts at most the entry line of
+     * its slot.
      */
-    private double getItemStat(ItemStack item, ItemCapability capability, boolean dungeon) {
+    private double getItemStat(ItemStack item, EquippedGear.Slot slot, ItemCapability capability, boolean dungeon) {
         if (item == null || item.getType().isAir() || !itemManager.isAetherionItem(item)) {
             return 0.0;
         }
-
+        String itemId = itemManager.getItemId(item);
+        DeepGear.Kind deep = DeepGear.parse(itemId);
+        if (deep != null) {
+            if (deep.sigil() || !DeepGear.fits(deep, slot)) {
+                return 0.0;
+            }
+            ItemMeta meta = item.getItemMeta();
+            return Math.max(0.0, DungeonLadder.counted(DungeonLadder.base(itemId), capability, deep.rung(),
+                    DeepGear.core(meta), DeepGear.trait(meta), DeepGear.marked(meta), dungeon));
+        }
         ItemProfile profile = itemManager.getProfile(item);
         if (profile == null) {
             profile = ItemProfile.UNKNOWN;
         }
-
         double value = itemManager.getStat(item, capability);
         if (value <= 0.0) {
             return 0.0;
@@ -111,23 +126,11 @@ public class ActiveEquipmentStats {
         if (profile != ItemProfile.UNKNOWN && !profile.hasCapability(capability)) {
             return 0.0;
         }
-
-        String itemId = itemManager.getItemId(item);
         if (de.aetherion.items.item.DungeonCore.canInfuse(itemId)) {
             value *= de.aetherion.items.item.DungeonCore.statMultiplier(itemId, itemManager.getRarity(item));
         }
-        // Dungeon gear stays weaker in the overworld; dungeon power = cores + gear level.
-        // Native Floor-I gear x0.38 (unchanged); P3 B2: relic-identified T2 x0.60, T3 x0.70.
-        double overworld = de.aetherion.items.dungeon.DungeonArmor.overworldMultiplier(item, itemManager);
-        if (overworld < 1.0 && !dungeon) {
-            value *= overworld;
-        }
-        if (dungeon) {
-            value *= de.aetherion.items.dungeon.DungeonGearProgress.dungeonBonusMultiplier(
-                    item,
-                    itemManager,
-                    de.aetherion.items.dungeon.DungeonGearProgress.level(item)
-            );
+        if (dungeon && !DungeonLadder.countsInFull(itemId)) {
+            value = DungeonLadder.capInside(slot, capability, value);
         }
         return value > 0 ? value : 0.0;
     }
