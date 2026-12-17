@@ -16,12 +16,9 @@ import de.aetherion.dungeons.data.Records;
 import de.aetherion.dungeons.run.Grade;
 import de.aetherion.dungeons.run.Run;
 import de.aetherion.dungeons.run.RunManager;
-import de.aetherion.dungeons.run.world.Gate;
-import de.aetherion.dungeons.run.world.Props;
 import de.aetherion.dungeons.run.world.RunWorlds;
 import de.aetherion.dungeons.run.mob.FloorSpec;
 import de.aetherion.dungeons.run.pool.GateSpec;
-import de.aetherion.dungeons.run.pool.PropRow;
 import de.aetherion.dungeons.ui.Desk;
 import de.aetherion.dungeons.ui.Notes;
 import de.aetherion.dungeons.ui.Plates;
@@ -31,7 +28,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Interaction;
-import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -64,6 +60,10 @@ import java.util.function.Consumer;
  * weiser") the three of them talk before their menus open ({@link Desk}: the menu behind a gold chip, a newcomer's
  * questions as the other chips), the Keeper welcomes a newcomer once, and the way is shown: arrows on the ground and
  * the compass's mark to the Keeper until he was heard, and to the open door once he opened it.
+ *
+ * <p>Since Robb's second run (2026-12-17) a floor's door stays open for the party until they walk through, leave the
+ * Undercroft or let it stand for {@code hub.door-hold-seconds}; it opens for that party alone ({@link HubDoor}), the
+ * arrows come back when they turn away from it, and nobody is pulled down without walking through.
  */
 public final class HubService implements Listener {
 
@@ -74,7 +74,11 @@ public final class HubService implements Listener {
         Run run;
         int floor;
         final Set<UUID> party = new HashSet<>();
-        int until;
+        /** Members who came to the door's front: the arrows there are spent, and come back if they turn away. */
+        final Set<UUID> near = new HashSet<>();
+        int born;
+        /** Someone of the party walked through: the run lives by them now, and the door waits on for the rest. */
+        boolean through;
     }
 
     private final JavaPlugin plugin;
@@ -84,7 +88,7 @@ public final class HubService implements Listener {
     private final RemoteServerBridge remote;
     private final Plates plates;
     private final Ledger ledger;
-    private final Map<Integer, Gate> doors = new HashMap<>();
+    private final Map<Integer, HubDoor> doors = new HashMap<>();
     private final Map<Integer, Location> doorSpots = new HashMap<>();
     private final List<DoorWait> waits = new ArrayList<>();
     private final Set<UUID> asking = new HashSet<>();
@@ -258,6 +262,7 @@ public final class HubService implements Listener {
         point(player, at, tune.i("hub.guide-seconds"));
     }
 
+    private static final String GUIDE = "deep_hub";
     private final Set<UUID> pointed = new HashSet<>();
 
     private void point(Player player, Location at, int seconds) {
@@ -270,20 +275,28 @@ public final class HubService implements Listener {
         TalkAccess talk = AetherServices.talk();
         if (talk != null) {
             try {
-                talk.guideTo(player, at, "deep_hub", Math.max(5, seconds));
+                talk.guideTo(player, at, GUIDE, Math.max(5, seconds));
             } catch (RuntimeException | LinkageError ignored) {
                 // an older Quests: the compass alone
             }
         }
     }
 
-    /** Takes back the compass mark the hub set (a run's own mark is the run's). */
+    /** Takes back the compass mark and the arrows the hub set (a run's own mark is the run's). */
     private void unpoint(Player player) {
         if (pointed.remove(player.getUniqueId())) {
             try {
                 CompassGoal.clear(player);
             } catch (LinkageError ignored) {
                 // an older Core
+            }
+        }
+        TalkAccess talk = AetherServices.talk();
+        if (talk != null) {
+            try {
+                talk.unguide(player, GUIDE);
+            } catch (RuntimeException | LinkageError ignored) {
+                // an older Quests: the arrows end on their own
             }
         }
     }
@@ -307,9 +320,7 @@ public final class HubService implements Listener {
         doorSpots.put(floor, at);
         GateSpec gate = hub.pool.gates.get(floor);
         if (gate != null) {
-            ItemDisplay prop = Props.spawn(at, Props.item(gate.cmd()), at.getYaw(), gate.scale(), gate.lift(),
-                    PropRow.DEFAULT_VIEW);
-            doors.put(floor, new Gate(hub.world, prop, gate, at.getYaw(), List.of(), at));
+            doors.put(floor, new HubDoor(plugin, at, gate));
         }
         plates.add(at.clone().add(0, tune.d("hub.plates.door-lift"), 0), scale * 1.3f, view, 240, player -> {
             boolean german = Say.german(player);
@@ -320,6 +331,9 @@ public final class HubService implements Listener {
                 state = german ? "§8Noch nicht freigelegt" : "§8Not dug out yet";
             } else if (!manager.runs.open(player.getUniqueId(), floor)) {
                 state = "§c" + (german ? "Verschlossen · erst Ebene " : "Locked · clear Floor ") + (floor - 1);
+            } else if (waitOf(player.getUniqueId(), floor) != null) {
+                state = "§a" + (german ? "Für dich offen" : "Open for you") + "\n§7"
+                        + (german ? "Geh hindurch" : "Walk through");
             } else if (entry != null && entry.clears() > 0) {
                 state = "§6" + (german ? "Bezwungen · " : "Cleared · ") + Grade.clock(entry.bestSeconds())
                         + (entry.bestGrade() == null ? "" : " · " + entry.bestGrade().name());
@@ -426,6 +440,18 @@ public final class HubService implements Listener {
         if (PartyBridge.inParty(leader) && !PartyBridge.isLeader(leader)) {
             return refuse(leader, "Only your party's leader opens a floor.", "Nur der Anführer deiner Gruppe öffnet eine Ebene.");
         }
+        DoorWait mine = waitOf(leader.getUniqueId(), 0);
+        if (mine != null && mine.floor == floor) {
+            // asked again: the door still stands open, the way to it is shown again
+            Notes.lane(leader, "§f" + Say.t(leader, "The door of Floor " + floor + " stands open for you. Walk through.",
+                    "Die Tür zu Ebene " + floor + " steht für dich offen. Geh hindurch."));
+            guideToDoor(leader, mine);
+            return true;
+        }
+        if (mine != null && !mine.through) {
+            // another floor after all: the open door falls shut for the party first
+            drop(mine, false);
+        }
         List<Player> party = new ArrayList<>(PartyBridge.onlineMembers(leader));
         if (!party.contains(leader)) {
             party.add(leader);
@@ -471,12 +497,28 @@ public final class HubService implements Listener {
     }
 
     private boolean waiting(Player player) {
+        return waitOf(player.getUniqueId(), 0) != null;
+    }
+
+    /** The open door this player is waiting at ({@code floor} 0: at any floor), or null. */
+    private DoorWait waitOf(UUID player, int floor) {
         for (DoorWait wait : waits) {
-            if (wait.party.contains(player.getUniqueId())) {
-                return true;
+            if (wait.party.contains(player) && (floor == 0 || wait.floor == floor)) {
+                return wait;
             }
         }
-        return false;
+        return null;
+    }
+
+    private List<Player> inHub(Set<UUID> ids) {
+        List<Player> out = new ArrayList<>();
+        for (UUID id : ids) {
+            Player member = Bukkit.getPlayer(id);
+            if (member != null && member.getWorld() == hub.world) {
+                out.add(member);
+            }
+        }
+        return out;
     }
 
     private void open(Run run, int floor, UUID leader, Set<UUID> party) {
@@ -485,26 +527,64 @@ public final class HubService implements Listener {
         wait.run = run;
         wait.floor = floor;
         wait.party.addAll(party);
-        wait.until = age + Math.max(1, tune.ticks("hub.door-wait-seconds") / 5);
+        wait.born = age;
+        // an empty run would go down after ten seconds: it waits for the party as long as its door does
+        run.hold(true);
         waits.add(wait);
-        Gate gate = doors.get(floor);
-        Location at = doorSpots.get(floor);
-        if (gate != null) {
-            gate.set(plugin, true);
+        List<Player> here = inHub(wait.party);
+        HubDoor door = doors.get(floor);
+        if (door != null) {
+            door.rise(wait, here);
         }
+        for (Player member : here) {
+            sounds.to(member, "hub-door");
+            Notes.lane(member, "§f" + Say.t(member, "The door of Floor " + floor + " stands open for you. Walk through.",
+                    "Die Tür zu Ebene " + floor + " steht für dich offen. Geh hindurch."));
+            guideToDoor(member, wait);
+            plates.refresh(member);
+        }
+    }
+
+    /** Arrows and the compass's mark to the front of the party's open door, for as long as it may stand open. */
+    private void guideToDoor(Player member, DoorWait wait) {
+        Location at = doorFront(wait.floor);
         if (at != null) {
-            sounds.at(at, "hub-door");
+            wait.near.remove(member.getUniqueId());
+            point(member, at, tune.i("hub.door-hold-seconds"));
         }
-        for (UUID id : party) {
-            Player member = Bukkit.getPlayer(id);
-            if (member != null) {
-                Notes.lane(member, "§f" + Say.t(member, "The door of Floor " + floor + " stands open. Walk through.",
-                        "Die Tür zu Ebene " + floor + " steht offen. Geh hindurch."));
-                if (at != null) {
-                    point(member, at, tune.i("hub.door-wait-seconds"));
-                }
+    }
+
+    private Location doorFront(int floor) {
+        HubDoor door = doors.get(floor);
+        return door != null ? door.approach() : doorSpots.get(floor);
+    }
+
+    /**
+     * The party's door falls shut: their own gate drops, the run is let go (one nobody went into goes down at once),
+     * and whoever still stands in the Undercroft hears it ({@code tell}) and is shown the way no more.
+     */
+    private void drop(DoorWait wait, boolean tell) {
+        waits.remove(wait);
+        wait.run.hold(false);
+        if (!wait.through) {
+            manager.release(wait.run);
+        }
+        List<Player> here = inHub(wait.party);
+        HubDoor door = doors.get(wait.floor);
+        if (door != null) {
+            door.fall(wait, here);
+        }
+        for (Player member : here) {
+            unpoint(member);
+            if (tell) {
+                Notes.lane(member, "§7" + Say.t(member, "The door of Floor " + wait.floor
+                                + " fell shut again. The Keeper opens it whenever you are ready.",
+                        "Die Tür zu Ebene " + wait.floor + " ist wieder zugefallen. Der Hüter öffnet sie dir, "
+                                + "sobald du bereit bist."));
             }
+            plates.refresh(member);
         }
+        wait.party.clear();
     }
 
     /** Staff: straight into a run of a floor, no door and no gate of progress. */
@@ -561,35 +641,57 @@ public final class HubService implements Listener {
                 }
             }
         }
+        doors();
+    }
+
+    /**
+     * The open doors: a member who walks up to theirs goes down, one who turns away from it is shown the way again,
+     * one who leaves the Undercroft drops out. The door falls shut when its run is gone, when nobody is left to wait
+     * for, or when nobody of the party walked through for {@code hub.door-hold-seconds}.
+     */
+    private void doors() {
         double reach = tune.d("hub.door-reach");
+        int hold = Math.max(1, tune.ticks("hub.door-hold-seconds") / 5);
         for (DoorWait wait : new ArrayList<>(waits)) {
             Location door = doorSpots.get(wait.floor);
-            boolean over = age >= wait.until || wait.run.closed();
+            Location front = doorFront(wait.floor);
+            HubDoor gate = doors.get(wait.floor);
+            boolean gone = wait.run.closed() || (!wait.through && age - wait.born >= hold);
             for (UUID id : new ArrayList<>(wait.party)) {
                 Player member = Bukkit.getPlayer(id);
                 if (member == null || member.getWorld() != hub.world) {
                     wait.party.remove(id);
+                    if (member != null && gate != null) {
+                        gate.leave(wait, member);
+                    }
                     continue;
                 }
-                boolean through = door != null && member.getLocation().distanceSquared(door) <= reach * reach;
-                if ((through || over) && !wait.run.closed()) {
+                if (gone) {
+                    continue;
+                }
+                if (door != null && member.getLocation().distanceSquared(door) <= reach * reach) {
                     wait.party.remove(id);
+                    wait.through = true;
+                    wait.run.hold(false);
                     unpoint(member);
+                    if (gate != null) {
+                        gate.leave(wait, member);
+                    }
                     manager.enter(wait.run, member);
-                } else if (over) {
-                    unpoint(member);
+                    continue;
+                }
+                // the arrows end where they lead (four blocks short); they come back once the player turns away
+                if (front != null) {
+                    double away = member.getLocation().distanceSquared(front);
+                    if (away < 25.0) {
+                        wait.near.add(id);
+                    } else if (away > 100.0 && wait.near.contains(id)) {
+                        guideToDoor(member, wait);
+                    }
                 }
             }
-            if (over || wait.party.isEmpty()) {
-                waits.remove(wait);
-                boolean others = false;
-                for (DoorWait other : waits) {
-                    others |= other.floor == wait.floor;
-                }
-                Gate gate = doors.get(wait.floor);
-                if (!others && gate != null) {
-                    gate.set(plugin, false);
-                }
+            if (gone || wait.party.isEmpty()) {
+                drop(wait, gone);
             }
         }
     }
@@ -703,6 +805,9 @@ public final class HubService implements Listener {
         scribe = null;
         smith = null;
         plates.clear();
+        doors.values().forEach(HubDoor::remove);
+        doors.clear();
+        waits.clear();
         if (bench != null) {
             bench.remove();
         }

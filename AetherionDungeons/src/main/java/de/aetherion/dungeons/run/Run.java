@@ -108,6 +108,7 @@ public final class Run implements MoveKit.Host {
     private State state = State.LOBBY;
     private int age;
     private int emptyFor;
+    private boolean held;
     private int readyBy = -1;
     private int startedAge = -1;
     private int endedAge = -1;
@@ -165,6 +166,15 @@ public final class Run implements MoveKit.Host {
 
     public boolean has(UUID player) {
         return members.contains(player);
+    }
+
+    /**
+     * The Undercroft holds the run while its door stands open for the party and nobody has walked through yet (Robb's
+     * second run, 2026-12-17: an empty run went down after ten seconds, and the door and the arrows went with it while
+     * he was still talking to the Scribe on the way). Held, an empty run stays; let go, it goes as before.
+     */
+    public void hold(boolean on) {
+        held = on;
     }
 
     public int partySize() {
@@ -405,7 +415,7 @@ public final class Run implements MoveKit.Host {
         }
         age++;
         List<Player> here = members();
-        emptyFor = here.isEmpty() ? emptyFor + 1 : 0;
+        emptyFor = here.isEmpty() && !held ? emptyFor + 1 : 0;
         if (emptyFor > 200) {
             manager.close(this, "empty");
             return;
