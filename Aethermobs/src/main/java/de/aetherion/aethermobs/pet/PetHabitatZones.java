@@ -58,6 +58,24 @@ public final class PetHabitatZones {
         return best;
     }
 
+    /** Inside any painted zone of this habitat, whatever smaller zone lies on top (a park in a town is town). */
+    public static boolean insideAny(Location location, PetHabitat habitat) {
+        if (location == null || location.getWorld() == null || habitat == null) {
+            return false;
+        }
+        for (Zone zone : snapshot().zones()) {
+            if (zone.habitat() != habitat || zone.world() == null || !zone.world().equals(location.getWorld())) {
+                continue;
+            }
+            double dx = location.getX() - zone.x();
+            double dz = location.getZ() - zone.z();
+            if (dx * dx + dz * dz <= zone.radius() * zone.radius()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
      * Strict area (2026-11-27, Robb: pet spawns must stop using random blocks): inside a circle listed under
      * {@code strict-areas} in {@code pet-habitats.yml}, wild pets come only from painted zones. Block counting
