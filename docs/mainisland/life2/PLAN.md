@@ -166,6 +166,24 @@ Two halves, one clock (the world's day time):
   Core API `LampAccess` (Items implements, Quests calls): the lamplighter's work lights or snuffs the lamp in front
   of him.
 
+### The links between the halves (fixed, all three of us build against them)
+
+- **Core API `SceneAccess`** (`AetherionCore/.../core/api/SceneAccess.java`, `AetherServices.scenes()`): `seat(world,
+  scene, seat)` (where a rider of a scene's boat or cart is now, or null while it is not out), `lamp(world, x, y, z,
+  lit)` and `lampLit(...)` (a lamp by its light block). Core's `world.scene` implements and registers it.
+- **`scenes.json`** (the world folder, next to `decor.json`; written by `tools/mainisle/scenes.py`, carried by
+  `export.py` and `graft.py` like `decor.json`): the scenes, their anchors, paths and timetables, the lamps' hours.
+- **`out/config/scenes-roles.json`** (scenes.py, for life.py): `{"roles": [{"scene": id, "role": "crane_hand",
+  "npc": "<life id or a new id>", "posts": [{"key": "cog_wheel", "at": [x, y, z], "yaw": f, "acts": [...],
+  "hours": [from, to], "pose": "stand|sit", "ride": {"scene": id, "seat": n}}], "note": "..."}]}`. life.py makes
+  them the NPC's posts and puts their hours into its day.
+- **The life plan's posts (quests-life.json, version 2)** may carry, besides `at yaw kind acts talk`:
+  `"pose": "sit"` with `"seat": [x, y, z, yaw]` (sits there), `"pose": "sleep"` with `"bed": [x, y, z, yaw]` (lies
+  on the bed; a click wakes it, it sits up and talks, lies down again when left alone), `"ride": {"scene": id, "seat":
+  n}` (sits in the scene's seat while `SceneAccess.seat` gives one, else stands at `at`), `"lamp": [x, y, z]` with
+  `"lamp_on": true|false` (the work `light_lamp` lights or puts out that lamp). Every post a quest NPC can be clicked
+  at has the talk field's room; a clicked NPC talks where it stands (it never walks back to its main post first).
+
 Budgets: at most 30 displays per scene and 150 in total; a watched scene does O(its parts) work every 2 to 5 ticks;
 no scene changes a block more than once per its phase; NPC routines run within 96 blocks (`npc-life.routine-range`,
 the NPC visibility distance) and at most 12 walkers at once.
