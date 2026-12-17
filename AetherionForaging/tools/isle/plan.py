@@ -40,7 +40,7 @@ LANDING = (559.5, 90.0, -208.0)
 PAD_TARGETS = {"forage": LANDING}
 PAD_ARC = 30.0
 # The return pad, a few blocks aside of the landing spot (never under it): slime in this box, its target LEAP_HOME
-RETURN_PAD = ((555, 89, -221), (557, 89, -219))
+RETURN_PAD = ((556, 89, -218), (558, 89, -216))
 
 # ------------------------------------------------------------------------------------------------ the heart
 HEART = (765, -205)                             # the Old Heart's trunk: the middle of everything
@@ -101,14 +101,14 @@ GATE4_PHI = 22.0                                # the Root Arch: the step from B
 SPINE = (150.0, 195.0)                          # the Heart's Spine: the summit's rock spur, no inner ring there
 
 # ground height of the outer ring along theta (phi 212 -> once round); the steps are the gates
-RING1_Y = [(212, 93), (240, 91), (262, 89), (285, 91), (305, 94), (325, 97), (333, 98),
-           (335, 106), (360, 107), (390, 109), (410, 111),
+RING1_Y = [(212, 93), (240, 91), (262, 89), (285, 91), (305, 94), (325, 97), (333.4, 98),
+           (334.0, 106), (360, 107), (390, 109), (410, 111),
            (420, 112), (450, 114), (490, 116),
            (520, 118), (550, 120), (572, 122)]
 # ground height of the inner ring along u (phi 200 -> round); Gloamwood is a bowl (see land.py), Brinefall steps
 RING2_Y = [(195, 138), (215, 137), (240, 136), (270, 136), (298, 139),
-           (310, 141), (340, 144), (370, 148), (381, 150),
-           (383, 156), (420, 158), (470, 161), (510, 164)]
+           (310, 141), (340, 144), (370, 148), (381.5, 150),
+           (382.2, 156), (420, 158), (470, 161), (510, 164)]
 
 # Sunscar's buttes: flat-topped towers of banded rock on the mesa (phi, r, radius, height over the mesa)
 BUTTES = [(140, 152, 8, 13), (151, 110, 6, 9), (163, 158, 7, 11), (181, 154, 10, 15), (189, 111, 5, 8),
@@ -137,11 +137,20 @@ FORESTS = {
                     tier="5", habitat="flower", biome="minecraft:cherry_grove"),
 }
 GATES = [   # the four openings on the road (Java: below the level the player is turned back at the box)
-    dict(id="rangers_gate", name="The Ranger's Gate", level=5, opens=("frostpine",), kind="gatehouse"),
-    dict(id="gorge_bridge", name="The Let-Down Bridge", level=12, opens=("crown", "sunscar"), kind="drawbridge"),
-    dict(id="ember_lift", name="The Ember Lift", level=20, opens=("gloamwood", "brinefall"), kind="lift"),
-    dict(id="root_arch", name="The Root Arch", level=30, opens=("blossom", "heart"), kind="arch"),
+    dict(id="rangers_gate", name="The Ranger's Gate", level=5, opens=("frostpine",), kind="gatehouse", at=(704, -330)),
+    dict(id="gorge_bridge", name="The Let-Down Bridge", level=12, opens=("crown", "sunscar"), kind="drawbridge",
+         at=(876, -299)),
+    dict(id="ember_lift", name="The Ember Lift", level=20, opens=("gloamwood", "brinefall"), kind="lift",
+         at=(723, -106)),
+    dict(id="root_arch", name="The Root Arch", level=30, opens=("blossom", "heart"), kind="arch", at=(791, -269)),
 ]
+# The two gates on a step between forests: near the gate the step runs north-south along x (so the gate stands
+# square on an east-west road), further off it turns back into the bearing's step. The road climbs a walled ramp
+# (no slope beside it) on the low side and passes the gate at the top.
+GATE_STEPS = {
+    "rangers_gate": dict(x=704, z=-330, phi=334.0, ring=1, low="vale_road", high="frost_road"),
+    "root_arch": dict(x=791, z=-269, phi=22.0, ring=2, low="brine_road", high="blossom_road"),
+}
 
 # ------------------------------------------------------------------------------------------------ water
 def ring_pts(pts):
@@ -176,13 +185,15 @@ RIVERS = {
     # the Blossom Shelf's Petal Pool spills into the gorge's head; the gorge river leaves over the north-east rim
     "petal_spill": dict(width=3, pts=ring_pts([(45, 74, 157), (50, 88, 157), (52, 95, 157), (53, 99, 97),
                                                (53, 104, 97)])),
-    "gorge_river": dict(width=4, pts=ring_pts([(53, 104, 97), (55.5, 117, 96), (54, 137, 94), (56.5, 158, 92),
-                                               (57.5, 176, 92)])),
+    "gorge_river": dict(width=4, pts=[(848, -268, 97), (859, -278, 96), (869, -286, 95), (884, -287, 94),
+                                      (899, -293, 92), (917, -302, 92)]),
     # the Blossom Shelf's koi pond falls east into the Canopy Crown; the Crown river leaves over the east rim
     "blossom_falls": dict(width=4, pts=ring_pts([(97, 56, 160), (97, 75, 160), (97, 88, 160), (97, 95, 113),
                                                  (97, 101, 113)])),
-    "crown_river": dict(width=5, pts=ring_pts([(97, 101, 113), (99, 112, 112), (95, 124, 112), (92, 135, 112),
-                                               (95, 147, 111), (91, 158, 111), (87, 168, 111), (90, 182, 111)])),
+    # (it runs east-west for a dozen blocks where the Crown road crosses it on the Crown Bridge, x 902)
+    "crown_river": dict(width=5, pts=ring_pts([(97, 101, 113), (99, 112, 112)])
+                        + [(888, -195, 112), (896, -199, 112), (908, -199, 112), (916, -195, 111)]
+                        + ring_pts([(87, 168, 111), (90, 182, 111)])),
 }
 # Still water: (name, x, z, radius, water top y). Lakes are held by the ground land.py raises round them.
 LAKES = [(name,) + tuple(int(round(v)) for v in at(phi, r)) + (rad, y) for name, phi, r, rad, y in [
@@ -192,7 +203,7 @@ LAKES = [(name,) + tuple(int(round(v)) for v in at(phi, r)) + (rad, y) for name,
     ("brine_lower", 342, 92, 8, 144),
     ("brine_west", 314, 72, 9, 143),
     ("brine_east", 6, 74, 9, 149),
-    ("gloam_mere", 279, 57, 10, 131),
+    ("gloam_mere", 281, 51, 9, 131),
     ("gloam_pool", 270, 89, 4, 94),              # the drop pool: deep enough to jump into from the rim
     ("frost_pool", 343, 114, 6, 105),
     ("sawyers_pond", 300, 122, 7, 93),
@@ -210,8 +221,7 @@ SHELVES = {
     "crown_shelf": dict(river="crown_river", drop=34, radius=8),
 }
 # the gorge across the outer ring: centre line (x, z) and half width at each point; its floor follows the river
-GORGE = [(x, z, hw) for (x, z, _), hw in zip(ring_pts([(53, 96, 0), (55.5, 117, 0), (54, 137, 0), (56.5, 158, 0),
-                                                       (58, 184, 0)]), (5, 7, 7, 8, 10))]
+GORGE = [(842, -263, 5), (858, -276, 6), (868, -286, 7), (884, -287, 7), (899, -293, 8), (921, -303, 10)]
 # the cleft in the inner ring's west cliff: the Gloam Falls drop into its pool, the Gloam Chimney rises in it
 CLEFT = [(x, z, hw) for (x, z, _), hw in zip(ring_pts([(270, 82, 0), (270, 90, 0), (270, 98, 0), (270, 106, 0)]),
                                              (4, 5, 6, 8))]
@@ -229,29 +239,36 @@ def ring_road(pts):
     return [(x, z) for x, z, _ in ring_pts([(phi, r, 0) for phi, r in pts])]
 
 
-BRIDGE_ENDS = {"gorge": (at(50.5, 135), at(59.0, 135))}
+BRIDGE_ENDS = {"gorge": ((876, -299), (876, -273))}
 ROADS = {
     "vale_road": ("main", 5, [(562, -208), (578, -209), (595, -213), (609, -222), (618, -237), (622, -254),
-                              (629, -270), (642, -283), (659, -292), (676, -302), (690, -315)]
-                  + ring_road([(334, 139)])),
-    "frost_road": ("main", 5, ring_road([(334, 139), (340, 144), (347, 147), (355, 144), (3, 138), (11, 134),
-                                         (19, 137), (27, 142), (35, 141), (43, 137), (50.5, 135)])),
-    "crown_road": ("main", 5, ring_road([(59, 135), (66, 131), (74, 129), (82, 132), (90, 137), (97, 138),
-                                         (104, 134), (112, 130), (120, 131), (128, 134)])),
+                              (629, -270), (642, -283), (659, -292), (672, -305), (678, -316), (682, -325),
+                              (686, -330), (695, -330), (704, -330)]),
+    "frost_road": ("main", 5, [(704, -330), (710, -330), (718, -332)] + ring_road([(343, 146), (347, 147),
+                                         (355, 144), (3, 138), (11, 134), (19, 137), (27, 142), (35, 141)])
+                  + [(845, -323), (858, -314), (869, -306), (876, -299)]),
+    "crown_road": ("main", 5, [(876, -273), (878, -265), (885, -252), (889, -241), (896, -223), (902, -211),
+                               (902, -205), (902, -194), (902, -188)]
+                  + ring_road([(104, 134), (112, 130), (120, 131), (128, 134)])),
     "sun_road": ("main", 5, ring_road([(128, 134), (136, 136), (144, 133), (152, 128), (160, 129), (168, 134),
-                                       (176, 137), (184, 134), (191, 128), (197, 122), (201, 116), (203, 110)])),
-    "gloam_road": ("street", 4, ring_road([(203, 96), (208, 88), (215, 80), (224, 74), (234, 73), (245, 76),
-                                           (256, 74), (266, 69), (277, 66), (289, 68), (302, 72)])),
+                                       (176, 137), (184, 134), (191, 128), (197, 122)])
+                 + [(722, -96), (724, -99), (724, -102)]),
+    "gloam_road": ("street", 4, [(724, -113), (724, -119)] + ring_road([(208, 88), (215, 80), (224, 74),
+                                           (234, 73), (245, 76), (256, 74), (266, 69), (277, 66), (289, 68),
+                                           (302, 72)])),
     "brine_road": ("street", 4, ring_road([(302, 72), (312, 75), (322, 72), (332, 67), (342, 65), (352, 67),
-                                           (2, 71), (10, 72), (17, 70), (21, 69)])),
-    "blossom_road": ("street", 4, ring_road([(24, 69), (32, 66), (42, 63), (54, 64), (66, 67), (78, 70),
-                                             (90, 70), (102, 68), (114, 67), (124, 68), (134, 66)])),
+                                           (2, 71)]) + [(777, -269), (784, -269), (791, -269)]),
+    "blossom_road": ("street", 4, [(791, -269), (799, -269), (806, -264)] + ring_road([(42, 63), (54, 64),
+                                             (66, 67), (78, 70)])
+                     + [(834, -210), (834, -203), (834, -190), (832, -184)]
+                     + ring_road([(114, 67), (124, 68), (134, 66)])),
     "summit_road": ("street", 4, ring_road([(134, 66), (139, 59), (143, 51), (146, 43), (148, 36), (150, 28)])),
     # side paths
-    "shrine_path": ("path", 3, [(574, -211), (578, -200), (584, -186), (594, -170), (606, -156), (618, -142)]),
+    "shrine_path": ("path", 3, [(574, -211), (578, -203), (580, -197), (580, -181), (586, -174), (596, -163),
+                               (606, -154), (618, -142)]),
     "draft_path": ("path", 3, [(618, -142), (632, -126), (646, -110), (660, -96), (672, -88)]),
     "gloam_path": ("path", 3, [(588, -219), (604, -214), (620, -210), (636, -208), (650, -207), (662, -206)]),
-    "pond_path": ("path", 3, [(649, -278), (655, -272), (658, -268)]),
+    "pond_path": ("path", 3, [(646, -281), (650, -277), (653, -274)]),
     "lodge_path": ("path", 3, ring_road([(10, 140), (10, 132), (10, 126)])),
     "horn_path": ("path", 3, ring_road([(16, 139), (16, 150), (16, 162), (16, 176)])),
     "camp_path": ("path", 3, ring_road([(84, 138), (84, 128), (84, 120), (86, 112)])),
@@ -267,15 +284,20 @@ ROAD_ORDER = ["spring_path", "shrine_path", "draft_path", "gloam_path", "pond_pa
               "summit_road", "blossom_road", "brine_road", "gloam_road", "sun_road", "crown_road", "frost_road",
               "vale_road"]
 # the gate steps the road climbs in a built flight (the road's grade gives way there): name -> (road, phi)
-FLIGHTS = {"rangers_gate": ("vale_road", GATE1_PHI), "root_arch": ("brine_road", GATE4_PHI)}
+# (the gates' ramps: GATE_STEPS)
 
 # The bridges: name, kind, the two ends (x, z) of the deck on firm ground beyond the water or the gap
-BRIDGES = [
-    dict(name="The Let-Down Bridge", kind="rope", a=BRIDGE_ENDS["gorge"][0], b=BRIDGE_ENDS["gorge"][1]),
-    dict(name="Crown Bridge", road="crown_road", kind="timber", water="crown_river"),
-    dict(name="Petal Bridge", road="blossom_road", kind="arch", water="blossom_falls"),
-    dict(name="Shrine Footbridge", road="shrine_path", kind="timber", water="elderbrook"),
+BRIDGES = [  # at: the middle of the crossing; axis: the way the road runs over it (x east-west, z north-south)
+    dict(name="The Let-Down Bridge", kind="rope", road="frost_road", at=(876, -286), axis="z",
+         a=BRIDGE_ENDS["gorge"][0], b=BRIDGE_ENDS["gorge"][1]),
+    dict(name="Crown Bridge", road="crown_road", kind="timber", water="crown_river", at=(902, -199), axis="z"),
+    dict(name="Petal Bridge", road="blossom_road", kind="stone", water="blossom_falls", at=(834, -196), axis="z"),
+    dict(name="Shrine Footbridge", road="shrine_path", kind="timber", water="elderbrook", at=(580, -189), axis="z"),
+    dict(name="Chimney Footbridge", road="gloam_path", kind="timber", water="elderbrook", at=(659, -207), axis="x"),
 ]
+# Where a way crosses Brinefall's water it goes over on a mangrove boardwalk (ways.boardwalks: every stretch of road
+# over water there that no bridge above takes): the swamp's own way of building.
+BOARDWALK_FORESTS = ("brinefall",)
 
 # ------------------------------------------------------------------------------------------------ people
 # NPC stages: id -> where the NPC stands and the way it faces (yaw: 0 south, 90 west, 180 north, -90 east). The y
@@ -294,7 +316,9 @@ UPDRAFTS = [
     dict(id="gloam_chimney", name="Gloam Chimney", level=20, base=at(266, 95), top=at(266, 76)),
     dict(id="heart_draft", name="Heart Draft", level=30, base=at(239, 57), top=at(241, 28)),
 ]
-LIFT = dict(name="The Ember Lift", base=at(203, 107), top=at(203, 97))
+# The Ember Lift stands against one sheer face that runs east-west (land.py squares the cliff there): the
+# Sunscar road arrives from the south at its foot, the Gloamwood street leaves north from the top of the rim.
+LIFT = dict(name="The Ember Lift", x=724, face_z=-109.0, base=(724.5, -104.5), top=(724.5, -112.5), reach=9)
 # the endgame reserve (D6): sealed, nothing built inside; its door is the root-grown cave mouth below the summit
 RESERVE = dict(name="Heartroot Hollow", box=(724, 150, -232, 790, 176, -176), door=at(258, 41))
 # plots levelled before anything is built: (name, x, z, radius, ground y, strength)

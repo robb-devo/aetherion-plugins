@@ -4,7 +4,8 @@
 
   --window   only this box (for a quick look; the plan still covers the whole isle)
   --only     only these sites (names of sites.SITES); default all
-  --bare     ground and water only (no trees, sites, props)
+  --bare     ground, water and the built ways (no sites, trees, props)
+  --ground   ground and water only
 
 Writes <out>/dump (blocks.u16 + meta.json), <out>/isle.json (window, marks, falls, lamps, notes, trees),
 <out>/fields.npz (the 2-D fields), <out>/decor.json and <out>/props.json (once props exist).
@@ -33,7 +34,8 @@ def main(argv):
         args = [a for a in args if a not in argv[i + 1:i + 5]]
     if "--only" in argv:
         only = argv[argv.index("--only") + 1].split(",")
-    bare = "--bare" in argv
+    ground_only = "--ground" in argv
+    bare = "--bare" in argv or ground_only
     os.makedirs(out, exist_ok=True)
     t0 = time.time()
     log = lambda s: print("[%6.1fs] %s" % (time.time() - t0, s), flush=True)
@@ -46,11 +48,16 @@ def main(argv):
         sites_mod.plan(g, only, log)
     land.lay_roads(g)
     log("roads graded (%d cells settled)" % g.roads_settled)
+    import ways
+    if not ground_only:
+        ways.level(g)
     if sites_mod:
         sites_mod.level(g, only, log)
     land.finish(g)
     w = fill.ground(g, window)
     log("ground: %d falls, %d path steps" % (len(g.falls), g.path_steps))
+    if not ground_only:
+        ways.build(w, g, log)
     if not bare:
         import forests
         sites_mod.build(w, g, only, log)
@@ -60,7 +67,8 @@ def main(argv):
     meta = dict(window=list(g.window), marks=w.marks, falls=g.falls,
                 lamps=getattr(w, "lamps", []), notes=getattr(w, "notes", []),
                 trees=getattr(g, "trees", []), rim_falls_open=getattr(g, "rim_falls_open", []),
-                gorge_deck=getattr(g, "gorge_deck", None))
+                gorge_deck=getattr(g, "gorge_deck", None), gate_y=getattr(g, "gate_y", {}),
+                ramps=getattr(g, "ramps", {}), ropes=getattr(w, "ropes", []))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
     np.savez_compressed(os.path.join(out, "fields.npz"), H=g.H, h2=g.h2, use=g.use, water=g.water, land=g.land,

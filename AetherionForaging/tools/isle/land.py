@@ -226,8 +226,9 @@ def _keep_lists():
     for (phi, r, rad, hh) in P.BUTTES:
         x, z = P.at(phi, r)
         keep["ring1"].append((x, z, rad + 4.0))
-    keep["ring1"].append(P.LIFT["base"] + (4.0,))
-    keep["ring2"].append(P.LIFT["top"] + (3.0,))
+    lx, lz = P.LIFT["x"] + 0.5, P.LIFT["face_z"]                   # the lift squares its own cliff: nothing kept
+    for ring in ("ring1", "ring2"):                                 # near it pushes the edge about
+        keep[ring] = [(x, z, m) for (x, z, m) in keep[ring] if math.hypot(x - lx, z - lz) > 12]
     for upd in P.UPDRAFTS:
         if upd["id"] == "heart_draft":
             keep["ring2"].append(upd["base"] + (5.0,))
@@ -275,11 +276,29 @@ def shape():
     # where a road has to meet its step: the gates, the lift, the gorge.
     wob = (fbm01(XI, ZI, 46, 2, SEED + 90) - 0.5) * 12.0 + (fbm01(XI, ZI, 13, 2, SEED + 91) - 0.5) * 3.0
     pins = [P.at(P.GATE1_PHI, 139), P.at(P.GATE4_PHI, 69), P.LIFT["base"], P.LIFT["top"]]
+    # the Ember Lift's cliff: one face along z = face_z, square to the north-south road (a distance from the Heart
+    # made up from z alone near the lift, blended back into the true one between 9 and 22 blocks off)
+    lx, lz = P.LIFT["x"] + 0.5, P.LIFT["face_z"]
+    lw = 1 - smooth(np.hypot(XI + 0.5 - lx, ZI + 0.5 - lz), 9, 22)
+    LIFT_R = 104.5
+    RT = R * (1 - lw) + (LIFT_R + (ZI + 0.5 - lz)) * lw
+    g.lift_w, g.RT = lw, RT
+    lift_phi = P.polar(lx, lz)[1]
     pins += [(x, z) for x, z, _ in P.GORGE]
     still = np.ones((SZ, SX))
     for (px, pz) in pins:
         still = np.minimum(still, smooth(np.hypot(XI + 0.5 - px, ZI + 0.5 - pz), 12, 44))
     PHIW = (PHI + wob * still) % 360.0
+    # At the two gates on a step the step turns to run north-south along the gate's x, so the gate stands square on
+    # an east-west road: a bearing made up from x alone (the gate's bearing, half a degree per block east), blended
+    # back into the true one between 16 and 34 blocks off.
+    g.gate_w = np.zeros((SZ, SX))
+    for key, gs in P.GATE_STEPS.items():
+        w = 1 - smooth(np.hypot(XI + 0.5 - gs["x"], ZI + 0.5 - gs["z"]), 16, 34)
+        fake = gs["phi"] + (XI + 0.5 - gs["x"]) * 0.5
+        off = (PHIW - fake + 180.0) % 360.0 - 180.0
+        PHIW = np.where(w > 0, (fake + off * (1 - w)) % 360.0, PHIW)
+        g.gate_w = np.maximum(g.gate_w, w)
     g.PHIW = PHIW
 
     # ---- outline
@@ -300,6 +319,12 @@ def shape():
     land = edge > 0
     bite = (1 - np.abs(noise.fbm(XI, ZI, 52, 3, SEED + 40))) ** 6 * 26 * (1 - calm)
     land = (edge - bite) > 0
+    # a river keeps its banks on the isle all the way to its mouth (no cove opens beside it to spill it sideways)
+    for rv in P.RIVERS.values():
+        pts = P.catmull([(x, z) for x, z, _ in rv["pts"]], 1.0)
+        if len(pts) > 8:
+            d, _, _ = line_field(pts[:-6], reach=12)
+            land |= (d < rv["width"] / 2.0 + 3.0) & (sd > -14)
     lab, n = ndimage.label(land)
     if n > 1:
         sizes = ndimage.sum(land, lab, range(1, n + 1))
@@ -371,14 +396,18 @@ def shape():
     r2foot = np.minimum(r2top + w2, limit1)
     r2top = np.where(r2foot - r2top < w2, np.maximum(need2, np.minimum(r2top, r2foot - w2)), r2top)
     r2foot = np.maximum(r2foot, r2top + 4.0)
+    lk = 1 - smooth(np.abs((DEG - lift_phi + 180.0) % 360.0 - 180.0), 7, 12)
+    r2top = r2top * (1 - lk) + (LIFT_R - 0.3) * lk                     # the lift's face: one block, sheer
+    r2foot = r2foot * (1 - lk) + (LIFT_R + 0.3) * lk
     r3top = _phi_table(P.R3, DEG) + 3.0 * circ(18, 2, SEED + 5)
     r3top = np.maximum(r3top, need3)
     drop3 = np.maximum(P.SUMMIT_Y - h2_deg, 0.0)
     w3 = np.clip(0.5 * drop3, 6.0, 20.0)
     r3foot = np.maximum(np.minimum(r3top + w3, limit2), r3top + 4.0)
-    g.squeezed = dict(ring2=float((r2top + w2 - r2foot).max()), summit=float((r3top + w3 - r3foot).max()))
+    g.squeezed = dict(ring2=float(np.where(lk < 0.5, r2top + w2 - r2foot, 0.0).max()),
+                      summit=float((r3top + w3 - r3foot).max()))
 
-    rag = (fbm01(XI, ZI, 6, 2, SEED + 31) - 0.5) * 2.4                    # no edge is a drawn curve
+    rag = (fbm01(XI, ZI, 6, 2, SEED + 31) - 0.5) * 2.4 * (1 - lw)         # no edge is a drawn curve (but the lift's)
     R2top = per_cell(r2top) + rag
     R2foot = per_cell(r2foot) + rag * 0.6
     R3top = per_cell(r3top) + rag * 0.6
@@ -398,9 +427,9 @@ def shape():
 
     # ---- the outer ring: height along theta, then the forests' own cross-profiles
     theta0 = (PHIW - P.WALL_PHI) % 360.0 + P.WALL_PHI                 # 212 .. 572, the wall at both ends
-    d2 = np.maximum(R - R2foot, 0.0)                                    # from the inner cliff's foot
+    d2 = np.maximum(RT - R2foot, 0.0)                                   # from the inner cliff's foot
     s1 = d2 / (d2 + g.ed + 1e-3)                                        # 0 at the inner cliff, 1 at the rim
-    tj = (fbm01(XI, ZI, 9, 2, SEED + 10) - 0.5) * 3.0                   # the steps' lines are ragged
+    tj = (fbm01(XI, ZI, 9, 2, SEED + 10) - 0.5) * 3.0 * (1 - g.gate_w)  # the steps' lines are ragged (not at a gate)
 
     roll = (fbm01(XI, ZI, 34, 3, SEED + 11) - 0.5) * 5 + (fbm01(XI, ZI, 12, 2, SEED + 12) - 0.5) * 2
     hum = (fbm01(XI, ZI, 9, 3, SEED + 13) - 0.5)
@@ -452,8 +481,8 @@ def shape():
 
     # ---- the inner ring
     u = (PHIW - U0) % 360.0 + U0                                       # 195 .. 555 from the Ember Lift round
-    s2 = np.clip((R - R3foot) / np.maximum(R2top - R3foot, 1.0), 0, 1)  # 0 at the summit cliff's foot, 1 at the edge
-    uj = (fbm01(XI, ZI, 8, 2, SEED + 18) - 0.5) * 2.5
+    s2 = np.clip((RT - R3foot) / np.maximum(R2top - R3foot, 1.0), 0, 1)  # 0 at the summit cliff's foot, 1 at the edge
+    uj = (fbm01(XI, ZI, 8, 2, SEED + 18) - 0.5) * 2.5 * (1 - g.gate_w)
     H2 = _interp(P.RING2_Y, u + uj)
     gloam = 1 - smooth(u, 294, 302)
     brine = smooth(u, 294, 302) * (1 - smooth(u, 380, 384))
@@ -496,15 +525,15 @@ def shape():
     inner = np.where(R < R3top, Hc, np.where(R < R3foot, Hc + (H2 - Hc) * band(t3, np.abs(Hc - H2), 0.0, SEED + 41),
                                              H2))
     inner = np.where(in_spine & (R >= R3top), Hs, inner)
-    t2 = np.clip((R - R2top) / np.maximum(R2foot - R2top, 1.0), 0, 1)  # inner ring -> outer ring
+    t2 = np.clip((RT - R2top) / np.maximum(R2foot - R2top, 1.0), 0, 1)  # inner ring -> outer ring
     edge_in = np.where(in_spine, Hs, H2)
     cliff = edge_in + (H1 - edge_in) * band(t2, np.abs(edge_in - H1), sheer_c, SEED + 42)
-    H = np.where(R < R2top, inner, np.where(R < R2foot, cliff, H1))
+    H = np.where(RT < R2top, inner, np.where(RT < R2foot, cliff, H1))
 
     part = np.full((SZ, SX), OFF, dtype=np.uint8)
-    part[land & (R >= R2foot)] = RING1
-    part[land & (R >= R2top) & (R < R2foot)] = CLIFF2
-    part[land & (R >= R3foot) & (R < R2top)] = RING2
+    part[land & (RT >= R2foot)] = RING1
+    part[land & (RT >= R2top) & (RT < R2foot)] = CLIFF2
+    part[land & (R >= R3foot) & (RT < R2top)] = RING2
     part[land & (R >= R3top) & (R < R3foot)] = CLIFF3
     part[land & in_spine & (R >= R3top) & (R < R2foot)] = SPINE
     part[land & (R < R3top)] = SUMMIT
@@ -669,6 +698,17 @@ def forest_map(g):
         else:
             m = inside & np.isin(g.part, (RING2, CLIFF3))
         f[m & g.land] = fo["code"]
+    # the gorge is the border between Frostpine (its north-west side) and the Canopy Crown (south-east), whatever
+    # the bearing says: within 34 blocks of its line the side decides
+    gpts = [(x, z) for x, z, _ in P.GORGE]
+    d, idx, _ = line_field(gpts, reach=34)
+    a = np.array(gpts, dtype=np.float64)
+    i = np.clip(idx, 0, len(gpts) - 2)
+    vx, vz = a[i + 1, 0] - a[i, 0], a[i + 1, 1] - a[i, 1]
+    cross = vx * (ZI + 0.5 - a[i, 1]) - vz * (XI + 0.5 - a[i, 0])        # > 0: right of the line going outward
+    near = (d < 34) & g.land & np.isin(g.part, (RING1, CLIFF2, GORGE, SHELF)) & np.isin(f, (1, 7))
+    f[near & (cross > 0)] = P.FORESTS["crown"]["code"]
+    f[near & (cross <= 0)] = P.FORESTS["frostpine"]["code"]
     f[g.islet > 0] = 0
     return f
 
@@ -688,11 +728,26 @@ def lay_roads(g):
     a, b = P.BRIDGE_ENDS["gorge"]
     deck = int(round(max(H[int(round(a[1])) - Z0, int(round(a[0])) - X0], H[int(round(b[1])) - Z0, int(round(b[0])) - X0])))
     g.gorge_deck = deck
-    pinned = {"frost_road": ("end", deck), "crown_road": ("start", deck)}
+    pinned = {"frost_road": [("end", deck)], "crown_road": [("start", deck)]}
+    # a gate on a step: the high side's ground at the gate is where the low road arrives and the high road leaves;
+    # the low road's last stretch is a walled ramp (no slope beside it), so the step stays a step
+    g.gate_y, ramp_of = {}, {}
+    for key, gs in P.GATE_STEPS.items():
+        gx, gz = gs["x"] - X0, gs["z"] - Z0
+        east = float(np.median(H[gz - 3:gz + 4, gx + 3:gx + 10]))
+        west = float(np.median(H[gz - 3:gz + 4, gx - 9:gx - 2]))
+        y = int(round(max(east, west)))
+        g.gate_y[key] = y
+        pinned.setdefault(gs["low"], []).append(("end", y))
+        pinned.setdefault(gs["high"], []).append(("start", y))
+        ramp_of[gs["low"]] = key
+    g.ramps = {}
     for name in P.ROAD_ORDER:
         kind, width, raw = P.ROADS[name]
         pts = P.catmull(raw, 1.0)
         ys = np.array([H[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
+        for end, y in pinned.get(name, []):                             # the pinned ends, before the smoothing
+            ys[0 if end == "start" else -1] = y
         wide = ndimage.maximum_filter(g.water, size=2 * int(np.ceil(width / 2.0)) + 1)   # water under any lane
         wet = np.array([wide[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
         lift = 3.6 if kind in ("main", "street") else 2.6               # a stone bridge is humped
@@ -702,8 +757,7 @@ def lay_roads(g):
         ys = np.convolve(pad, np.ones(2 * k + 1) / (2 * k + 1), mode="valid")
         ys = np.where(wet > -900, np.maximum(ys, wet + lift - 0.1), ys)
         grade = 0.5 if kind in ("main", "street") else 1.0
-        if name in pinned:
-            end, y = pinned[name]
+        for end, y in pinned.get(name, []):
             ys[0 if end == "start" else -1] = y
         for i in range(1, len(ys)):                                     # limit the slope, both ways
             ys[i] = min(max(ys[i], ys[i - 1] - grade), ys[i - 1] + grade)
@@ -715,8 +769,7 @@ def lay_roads(g):
             ys[i] = max(ys[i], ys[i - 1] - grade)
         for i in range(len(ys) - 2, -1, -1):
             ys[i] = max(ys[i], ys[i + 1] - grade)
-        if name in pinned:                                              # a bridge deck: arrive exactly there
-            end, y = pinned[name]
+        for end, y in pinned.get(name, []):                             # a deck or a gate: arrive exactly there
             j = 0 if end == "start" else len(ys) - 1
             ys[j] = y
             rng_ = range(1, len(ys)) if end == "start" else range(len(ys) - 2, -1, -1)
@@ -724,6 +777,17 @@ def lay_roads(g):
             for i in rng_:
                 prev = ys[i - step]
                 ys[i] = min(max(ys[i], prev - grade), prev + grade)
+        ramp = np.zeros(len(pts), dtype=bool)
+        if name in ramp_of:                                             # the walled ramp up to the gate
+            ground = np.array([H[int(round(p[1])) - Z0, int(round(p[0])) - X0] for p in pts])
+            j = len(pts) - 1
+            ex, ez = pts[-1][0], pts[-1][1]
+            while j > 0 and len(pts) - j < 30 and (math.hypot(pts[j - 1][0] - ex, pts[j - 1][1] - ez) < 4 or (
+                    ys[j - 1] > ground[j - 1] + 0.75 and ys[j - 1] <= ys[j] - 0.25)):
+                j -= 1
+            ramp[j:] = True
+            g.ramps[name] = dict(gate=ramp_of[name], points=[(float(p[0]), float(p[1])) for p in pts[j:]],
+                                 ys=[float(v) for v in ys[j:]], width=width)
         q = np.round(ys * 2).astype(np.int32) if kind in ("main", "street") else np.round(ys).astype(np.int32) * 2
         d, idx, _ = line_field([(p[0], p[1]) for p in pts], reach=14)
         rh = q[np.clip(idx, 0, len(q) - 1)]
@@ -736,10 +800,15 @@ def lay_roads(g):
         g.road_e[on] = np.clip(d[on] / half, 0, 1)
         g.use[dry] = code
         g.use[bridge] = BRIDGE
-        # the ground under and beside the road follows it
+        # the ground under and beside the road follows it (not beside a walled ramp)
         sh = 4.0 if kind != "path" else 2.5
         t = smooth(d, half, half + sh)
         near = (d < half + sh) & (g.water < -900) & g.land
+        if ramp.any():
+            near &= ~(ramp[np.clip(idx, 0, len(ramp) - 1)] & (d > half - 0.5))
+        for key, gs in P.GATE_STEPS.items():                            # the step beside a gate stays sheer
+            low = (XI < gs["x"]) & (np.hypot(XI + 0.5 - gs["x"], ZI + 0.5 - gs["z"]) < 10) & (d > half - 0.5)
+            near &= ~low
         H[:] = np.where(near, (rh / 2.0) * (1 - t) + H * t, H)
         g.roads[name] = dict(kind=kind, width=width, points=pts, h2=q)
     g.h2 = h2

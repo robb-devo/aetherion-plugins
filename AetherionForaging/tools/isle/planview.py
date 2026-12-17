@@ -89,8 +89,14 @@ def draw(g, path, scale=2, forests=False, crop=True):
         dr.ellipse([p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4], fill=(140, 220, 255), outline=(0, 0, 0))
     p, q = pt(*P.LIFT["base"]), pt(*P.LIFT["top"])
     dr.line([p, q], fill=(255, 140, 60, 255), width=4)
-    for name, (road, phi) in P.FLIGHTS.items():
-        pass
+    for gate in P.GATES:                                             # the gates and the bridges
+        p = pt(*gate["at"])
+        dr.rectangle([p[0] - 6, p[1] - 6, p[0] + 6, p[1] + 6], outline=(255, 60, 60), width=3)
+        dr.text((p[0] + 8, p[1] + 2), gate["name"], font=font(9 + scale), fill=(255, 200, 200),
+                stroke_width=2, stroke_fill=(20, 20, 20))
+    for br in P.BRIDGES:
+        p = pt(*br["at"])
+        dr.ellipse([p[0] - 4, p[1] - 4, p[0] + 4, p[1] + 4], outline=(255, 160, 40), width=2)
     for (name, x, z, r) in P.DISTRICTS:
         px, pz = pt(x, z)
         wdt = dr.textlength(name, font=f)
