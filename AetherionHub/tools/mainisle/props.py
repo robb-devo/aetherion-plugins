@@ -26,7 +26,7 @@ DIRS = kit.DIRS
 OPP = kit.OPP
 
 # what rightly stands on a road's cells: the rails' carts, the bridges' names
-ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat"}
+ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
              "tollbar", "wallmap", "kings_tomb"}
@@ -547,7 +547,23 @@ SIMPLE = {
     "barrels": ("barrels", 1.1, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
     "crates": ("cargo", 1.05, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
     "ropecoil": ("rope_coil", 1.1, "floor", {}),
+    # the harbour's boats ashore, its yards' work, the market stalls' wares (2026-12-17)
+    "beachedboat": ("boat_beached", 1.5, "floor", dict(body=((0, 0, -1), (0, 0, 0), (0, 0, 1)))),
+    "trestleboat": ("boat_trestles", 1.4, "floor", dict(body=((0, 0, -1), (0, 0, 0), (0, 0, 1)))),
+    "netpoles": ("net_poles", 1.0, "floor", {}),
+    "sailspread": ("sail_spread", 1.3, "floor", {}),
+    "cooperwork": ("cooper_work", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "ropejack": ("rope_jack", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "ropestake": ("rope_stake", 1.0, "floor", {}),
+    "breadwares": ("wares_bread", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "brinewares": ("wares_brine", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "tackwares": ("wares_tack", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "aletable": ("ale_table", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "oarrack": ("oar_rack", 1.0, "wall", {}),
 }
+# boats on the water: (model, scale, her waterline in the model's px). The note is the cell over the water at her
+# middle; "face" is where her bow points, "turn" a few degrees more.
+AFLOAT = {"mooredboat": ("boat_moored", 1.5, 3.0), "lighter": ("lighter", 2.2, 3.0)}
 
 STANDING = {"pickrack": ("road_tools", 1.1)}
 
@@ -1087,6 +1103,15 @@ class Placer:
             src="rowboat")
         self.done("rowboat")
 
+    def afloat(self, n, name, scale, line):
+        """A boat lying on the water, her waterline at the water's face (0.875 up its cell)."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        up = 0.875 - 1.0 - line / 16.0 * scale
+        put(w, name, x + 0.5 + float(n.get("dx", 0.0)), y, z + 0.5 + float(n.get("dz", 0.0)),
+            yaw=yaw_of(n.get("face") or "south") + float(n.get("turn", 0.0)), scale=scale, up=up, src=n["key"])
+        self.done(n["key"])
+
     def eeltraps(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
@@ -1248,6 +1273,10 @@ class Placer:
             return self.rowboat(n)
         if k == "eeltraps":
             return self.eeltraps(n)
+        if k in AFLOAT:
+            return self.afloat(n, *AFLOAT[k])
+        if k == "firepit":
+            return self.fire(n, "fire_pit", 1.2, 13)
         if k == "timberstack":
             return self.simple(n, "timber_stack", 1.2, "floor", dict(body=((0, 0, 0),)))
         if k in SIMPLE:

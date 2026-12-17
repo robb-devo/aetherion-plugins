@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "ale_table": {
+  "cmd": 8794,
+  "foot": 0,
+  "lights": []
+ },
  "antlers": {
   "cmd": 8721,
   "foot": 0,
@@ -320,6 +325,21 @@
   "foot": 0,
   "lights": []
  },
+ "boat_beached": {
+  "cmd": 8782,
+  "foot": 0,
+  "lights": []
+ },
+ "boat_moored": {
+  "cmd": 8781,
+  "foot": 0,
+  "lights": []
+ },
+ "boat_trestles": {
+  "cmd": 8783,
+  "foot": 0,
+  "lights": []
+ },
  "bollard": {
   "cmd": 8460,
   "foot": 0,
@@ -439,6 +459,11 @@
  },
  "coop": {
   "cmd": 8702,
+  "foot": 0,
+  "lights": []
+ },
+ "cooper_work": {
+  "cmd": 8788,
   "foot": 0,
   "lights": []
  },
@@ -1758,6 +1783,17 @@
   "foot": 0,
   "lights": []
  },
+ "fire_pit": {
+  "cmd": 8785,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.0,
+    8.0
+   ]
+  ]
+ },
  "fish_rack": {
   "cmd": 8436,
   "foot": 0,
@@ -2108,6 +2144,11 @@
   "foot": 0,
   "lights": []
  },
+ "lighter": {
+  "cmd": 8784,
+  "foot": 0,
+  "lights": []
+ },
  "lighthouse_lamp": {
   "cmd": 8524,
   "foot": 0,
@@ -2294,6 +2335,11 @@
   "foot": 0,
   "lights": []
  },
+ "net_poles": {
+  "cmd": 8786,
+  "foot": -16,
+  "lights": []
+ },
  "net_rack": {
   "cmd": 8517,
   "foot": 0,
@@ -2302,6 +2348,11 @@
  "notice_board": {
   "cmd": 8610,
   "foot": 0,
+  "lights": []
+ },
+ "oar_rack": {
+  "cmd": 8795,
+  "foot": -16,
   "lights": []
  },
  "odds_board": {
@@ -2480,6 +2531,16 @@
   "foot": 0,
   "lights": []
  },
+ "rope_jack": {
+  "cmd": 8789,
+  "foot": 0,
+  "lights": []
+ },
+ "rope_stake": {
+  "cmd": 8790,
+  "foot": 0,
+  "lights": []
+ },
  "rowboat": {
   "cmd": 8435,
   "foot": 0,
@@ -2487,6 +2548,11 @@
  },
  "sacks": {
   "cmd": 8438,
+  "foot": 0,
+  "lights": []
+ },
+ "sail_spread": {
+  "cmd": 8787,
   "foot": 0,
   "lights": []
  },
@@ -2933,6 +2999,21 @@
  },
  "ware_meat": {
   "cmd": 8946,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_bread": {
+  "cmd": 8791,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_brine": {
+  "cmd": 8792,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_tack": {
+  "cmd": 8793,
   "foot": 0,
   "lights": []
  },

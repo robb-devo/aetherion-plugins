@@ -187,6 +187,10 @@
   ],
   "black_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7729,
       "aetherion:item/gui/section_combat"
     ],
@@ -197,10 +201,6 @@
     [
       7731,
       "aetherion:item/gui/section_fishing"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8500,
@@ -759,16 +759,16 @@
   ],
   "gray_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7727,
       "aetherion:item/gui/prev_off"
     ],
     [
       7728,
       "aetherion:item/gui/next_off"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8515,
@@ -1025,6 +1025,10 @@
   ],
   "light_gray_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7723,
       "aetherion:item/gui/later"
     ],
@@ -1079,10 +1083,6 @@
     [
       7792,
       "aetherion:item/gui/anvil_later"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8520,
@@ -7193,212 +7193,212 @@
       "aetherion:item/gui/j_quest"
     ],
     [
-      7850,
-      "aetherion:item/gui/j_quest_locked"
-    ],
-    [
       7801,
       "aetherion:item/gui/j_quest_ready"
-    ],
-    [
-      7851,
-      "aetherion:item/gui/j_quest_ready_locked"
     ],
     [
       7802,
       "aetherion:item/gui/j_quest_none"
     ],
     [
-      7852,
-      "aetherion:item/gui/j_quest_none_locked"
-    ],
-    [
       7803,
       "aetherion:item/gui/j_chapter"
-    ],
-    [
-      7853,
-      "aetherion:item/gui/j_chapter_locked"
     ],
     [
       7804,
       "aetherion:item/gui/j_claim"
     ],
     [
-      7854,
-      "aetherion:item/gui/j_claim_locked"
-    ],
-    [
       7805,
       "aetherion:item/gui/j_island_goal"
-    ],
-    [
-      7855,
-      "aetherion:item/gui/j_island_goal_locked"
     ],
     [
       7806,
       "aetherion:item/gui/j_isle_menu"
     ],
     [
-      7856,
-      "aetherion:item/gui/j_isle_menu_locked"
-    ],
-    [
       7807,
       "aetherion:item/gui/j_talk_log"
-    ],
-    [
-      7857,
-      "aetherion:item/gui/j_talk_log_locked"
     ],
     [
       7808,
       "aetherion:item/gui/j_guide"
     ],
     [
-      7858,
-      "aetherion:item/gui/j_guide_locked"
-    ],
-    [
       7809,
       "aetherion:item/gui/j_dungeons"
-    ],
-    [
-      7859,
-      "aetherion:item/gui/j_dungeons_locked"
     ],
     [
       7810,
       "aetherion:item/gui/j_exile"
     ],
     [
-      7860,
-      "aetherion:item/gui/j_exile_locked"
-    ],
-    [
       7811,
       "aetherion:item/gui/j_capital"
-    ],
-    [
-      7861,
-      "aetherion:item/gui/j_capital_locked"
     ],
     [
       7812,
       "aetherion:item/gui/j_grove"
     ],
     [
-      7862,
-      "aetherion:item/gui/j_grove_locked"
-    ],
-    [
       7813,
       "aetherion:item/gui/j_mine_isle"
-    ],
-    [
-      7863,
-      "aetherion:item/gui/j_mine_isle_locked"
     ],
     [
       7814,
       "aetherion:item/gui/j_origin"
     ],
     [
-      7864,
-      "aetherion:item/gui/j_origin_locked"
-    ],
-    [
       7815,
       "aetherion:item/gui/j_bosses"
-    ],
-    [
-      7865,
-      "aetherion:item/gui/j_bosses_locked"
     ],
     [
       7816,
       "aetherion:item/gui/j_milestones"
     ],
     [
-      7866,
-      "aetherion:item/gui/j_milestones_locked"
-    ],
-    [
       7817,
       "aetherion:item/gui/j_aetherlex"
-    ],
-    [
-      7867,
-      "aetherion:item/gui/j_aetherlex_locked"
     ],
     [
       7818,
       "aetherion:item/gui/j_party"
     ],
     [
-      7868,
-      "aetherion:item/gui/j_party_locked"
-    ],
-    [
       7819,
       "aetherion:item/gui/j_friends"
-    ],
-    [
-      7869,
-      "aetherion:item/gui/j_friends_locked"
     ],
     [
       7820,
       "aetherion:item/gui/j_language"
     ],
     [
-      7870,
-      "aetherion:item/gui/j_language_locked"
-    ],
-    [
       7821,
       "aetherion:item/gui/j_talk_mode"
-    ],
-    [
-      7871,
-      "aetherion:item/gui/j_talk_mode_locked"
     ],
     [
       7822,
       "aetherion:item/gui/j_report"
     ],
     [
-      7872,
-      "aetherion:item/gui/j_report_locked"
-    ],
-    [
       7823,
       "aetherion:item/gui/j_checklist"
-    ],
-    [
-      7873,
-      "aetherion:item/gui/j_checklist_locked"
     ],
     [
       7824,
       "aetherion:item/gui/j_raid_ban"
     ],
     [
-      7874,
-      "aetherion:item/gui/j_raid_ban_locked"
-    ],
-    [
       7825,
       "aetherion:item/gui/j_flag_de"
     ],
     [
-      7875,
-      "aetherion:item/gui/j_flag_de_locked"
-    ],
-    [
       7826,
       "aetherion:item/gui/j_flag_en"
+    ],
+    [
+      7850,
+      "aetherion:item/gui/j_quest_locked"
+    ],
+    [
+      7851,
+      "aetherion:item/gui/j_quest_ready_locked"
+    ],
+    [
+      7852,
+      "aetherion:item/gui/j_quest_none_locked"
+    ],
+    [
+      7853,
+      "aetherion:item/gui/j_chapter_locked"
+    ],
+    [
+      7854,
+      "aetherion:item/gui/j_claim_locked"
+    ],
+    [
+      7855,
+      "aetherion:item/gui/j_island_goal_locked"
+    ],
+    [
+      7856,
+      "aetherion:item/gui/j_isle_menu_locked"
+    ],
+    [
+      7857,
+      "aetherion:item/gui/j_talk_log_locked"
+    ],
+    [
+      7858,
+      "aetherion:item/gui/j_guide_locked"
+    ],
+    [
+      7859,
+      "aetherion:item/gui/j_dungeons_locked"
+    ],
+    [
+      7860,
+      "aetherion:item/gui/j_exile_locked"
+    ],
+    [
+      7861,
+      "aetherion:item/gui/j_capital_locked"
+    ],
+    [
+      7862,
+      "aetherion:item/gui/j_grove_locked"
+    ],
+    [
+      7863,
+      "aetherion:item/gui/j_mine_isle_locked"
+    ],
+    [
+      7864,
+      "aetherion:item/gui/j_origin_locked"
+    ],
+    [
+      7865,
+      "aetherion:item/gui/j_bosses_locked"
+    ],
+    [
+      7866,
+      "aetherion:item/gui/j_milestones_locked"
+    ],
+    [
+      7867,
+      "aetherion:item/gui/j_aetherlex_locked"
+    ],
+    [
+      7868,
+      "aetherion:item/gui/j_party_locked"
+    ],
+    [
+      7869,
+      "aetherion:item/gui/j_friends_locked"
+    ],
+    [
+      7870,
+      "aetherion:item/gui/j_language_locked"
+    ],
+    [
+      7871,
+      "aetherion:item/gui/j_talk_mode_locked"
+    ],
+    [
+      7872,
+      "aetherion:item/gui/j_report_locked"
+    ],
+    [
+      7873,
+      "aetherion:item/gui/j_checklist_locked"
+    ],
+    [
+      7874,
+      "aetherion:item/gui/j_raid_ban_locked"
+    ],
+    [
+      7875,
+      "aetherion:item/gui/j_flag_de_locked"
     ],
     [
       7876,
@@ -15131,6 +15131,66 @@
     [
       8780,
       "aetherion:item/world/rope_coil"
+    ],
+    [
+      8781,
+      "aetherion:item/world/boat_moored"
+    ],
+    [
+      8782,
+      "aetherion:item/world/boat_beached"
+    ],
+    [
+      8783,
+      "aetherion:item/world/boat_trestles"
+    ],
+    [
+      8784,
+      "aetherion:item/world/lighter"
+    ],
+    [
+      8785,
+      "aetherion:item/world/fire_pit"
+    ],
+    [
+      8786,
+      "aetherion:item/world/net_poles"
+    ],
+    [
+      8787,
+      "aetherion:item/world/sail_spread"
+    ],
+    [
+      8788,
+      "aetherion:item/world/cooper_work"
+    ],
+    [
+      8789,
+      "aetherion:item/world/rope_jack"
+    ],
+    [
+      8790,
+      "aetherion:item/world/rope_stake"
+    ],
+    [
+      8791,
+      "aetherion:item/world/wares_bread"
+    ],
+    [
+      8792,
+      "aetherion:item/world/wares_brine"
+    ],
+    [
+      8793,
+      "aetherion:item/world/wares_tack"
+    ],
+    [
+      8794,
+      "aetherion:item/world/ale_table"
+    ],
+    [
+      8795,
+      "aetherion:item/world/oar_rack"
     ],
     [
       8940,
