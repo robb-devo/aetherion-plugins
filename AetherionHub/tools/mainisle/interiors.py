@@ -181,11 +181,13 @@ ROLES = {
                  "cabinet", "bookcase", "study_table", "bookcase"), ("bookcase",), True),
     "casino": (("card_table", "bar", "card_table", "round_table", "card_table", "round_table", "card_table",
                 "cabinet"), ("cabinet",), True),
-    "forge": (("forge", "anvil", "smith_rack", "workbench", "cargo", "arms"), ("cargo",), True),
+    # the smith's forge: his real anvil block stands at his elbow (roster.py: the post "anvil"), so no anvil prop;
+    # he sleeps in it (round islelife: the storeys over it are closed rooms)
+    "forge": (("forge", "bed", "smith_rack", "workbench", "cargo"), ("cargo",), True),
     "stable": (("stall", "stall", "tack", "hay", "stall"), ("hay",), True),
     "barn": (("hay", "cargo", "hay", "hand_cart"), ("hay",), True),
     "smokehouse": (("smoke_rack", "smoke_rack", "cargo"), ("smoke_rack",), False),
-    "fish_hall": (("smoke_rack", "cargo"), (), True),
+    "fish_hall": (("wares_fishmonger", "smoke_rack", "cargo"), (), True),
     "boathouse": (("boat", "nets", "lumber"), ("nets",), True),
     "shipwright": (("boat", "lumber", "workbench"), ("lumber",), True),
     "net_loft": (("nets", "nets", "cargo"), ("nets",), True),
@@ -195,8 +197,15 @@ ROLES = {
     "barracks": (("bunk", "bunk", "long_table", "arms", "bunk"), ("bunk",), True),
     "mill": (("flour", "cargo", "hand_cart", "flour"), ("flour",), True),
     "lodge": (("hearth", "long_table", "bunk", "bunk", "lumber"), ("bunk",), True),
+    # round islelife (roster.py re-roles a home or the harbour's inn for these): the bazaar's trading floor, the
+    # bookmaker's office, the pawnshop, the dock hands' lodging house (bunks along the walls, the landlady's counter)
+    "bazaar": (("counter", "cargo", "wares_jeweller", "barrel_rack", "wares_tailor", "table"), ("cargo",), True),
+    "betting": (("desk", "card_table", "cabinet", "round_table", "strongbox"), ("cabinet",), True),
+    "pawnshop": (("counter", "wares_clock", "cabinet", "wares_jeweller", "strongbox", "cargo"), ("cabinet",), True),
+    "lodging": (("counter", "bunk", "long_table", "bunk", "hearth", "bunk", "bunk", "barrel_rack"), ("bunk",), True),
 }
-SMALL = {"home": 4, "cottage": 4, "shop": 4, "workshop": 4, "office": 4, "customs": 4}   # pieces at most
+SMALL = {"home": 4, "cottage": 4, "shop": 4, "workshop": 4, "office": 4, "customs": 4,   # pieces at most
+         "bazaar": 5, "betting": 5, "pawnshop": 5}
 MOST = {"warehouse": 6, "storehouse": 6}                         # goods along the walls, the floor kept for carts
 PER = 9.0                                       # floor cells a piece needs, on average (a room of 36 gets four)
 # the trade of a shop's role, read off its word: shop:<trade>; the words streetlife's signs use are the same
@@ -220,7 +229,9 @@ MAKER = {
 
 
 def role_of(rec):
-    """The role a record's house has: its builder's word, else what made it."""
+    """The role a record's house has: roster.py's re-role, else its builder's word, else what made it."""
+    if rec.get("rerole"):
+        return rec["rerole"]
     b = rec.get("building")
     role = getattr(b, "role", None) if b is not None else None
     role = role or rec.get("role")
@@ -374,6 +385,7 @@ class Plan:
         def at(rf):
             a, b = turn(rf[0], rf[1], face)
             return ox + a, oz + b
+        self.at = at
         self.cells = [at(c) for c in piece.cells]
         self.walk = {at(c) for c in piece.walk}
         self.use = [at(c) for c in piece.use]
@@ -494,9 +506,143 @@ def choose(room, key, piece, salt, toward=None):
     return best[1] if best else None
 
 
+# ---------------------------------------------------------------------------------------------------- the posts
+# An NPC's own place in its building (round islelife; roster.py asks for them in rec["want"]): the piece it works
+# at and where it stands in the piece's frame (right, front): behind a shop's counter, beside its chair at a desk
+# (it sits in the chair at night), between the bar and the casks; "open": nothing before it (the casino's host; the
+# smith, his real anvil block at his elbow, one back and one aside). front: the talk field's room check.py tests:
+# "desk" (desk_room: the counter one cell before it, the listener's room beyond), "open" (stage_room). The best
+# place is taken before any other piece, and its talk room stays free of every later one.
+POSTS = {
+    "counter": dict(piece="counter", stand=(0, -1), seat=None, front="desk"),
+    "desk": dict(piece="desk", stand=(1, -1), seat=(0, -1), front="desk"),
+    "bar": dict(piece="bar", stand=(0, 0), seat=None, front="desk"),
+    "anvil": dict(piece=None, stand=(0, 0), seat=None, front="open", block="anvil"),
+    "open": dict(piece=None, stand=(0, 0), seat=None, front="open"),
+    "bed": dict(piece="bed", stand=None, seat=None, front="bed"),
+}
+TALK_SIDE, TALK_HIGH, TALK_FRONT = 3, 4, 3       # check.py: SIDE, HIGH, FRONT
+OPEN_BLOCKS = AIRY | {"snow", "rail", "torch"}
+ANVIL_TURN = {"south": "east", "east": "north", "north": "west", "west": "south"}   # its long side to the listener
+BED_Y, BUNK_Y = 0.56, 0.47                       # the mattress's top over the floor (in_bed, the lower in_bunk)
+SEAT_Y = decor.SEAT_TOP / 16.0
+
+
+def open_at(w, x, y, z):
+    """Nothing there to bump into (check.py's d.free)."""
+    if not w.inside(x, y, z):
+        return True
+    n = w.name(x, y, z)
+    return n in OPEN_BLOCKS or n.endswith("_carpet")
+
+
+def talk_cells(room, cell, face, front, own=(), extra=()):
+    """The talk field's room of an NPC at `cell` looking to `face` (check.py stage_room, or desk_room with its
+    counter a cell before it): the cells to keep free (its plane and the listener's room), or None where the room
+    has not got them. own: its own piece's cells (its chair in the plane, its counter in the row before it);
+    extra: cells that will be taken (the anvil block)."""
+    w, y = room.w, room.feet
+    if room.ceil - y < TALK_HIGH:
+        return None
+    fx, fz = DIRS[face]
+    sx, sz = -fz, fx
+    x0, z0 = cell
+    own = set(own)
+
+    def clear(c, hs, mine=True):
+        if c in extra or c in room.no_tall:
+            return False
+        if (c in room.taken or c in room.blocked) and not (mine and c in own):
+            return False
+        return all(open_at(w, c[0], y + h, c[1]) for h in hs)
+
+    keep = {cell}
+    if not solid(w, x0, room.F, z0) or not clear(cell, range(TALK_HIGH)):
+        return None
+    for k in range(1, TALK_SIDE + 1):
+        hs = range(TALK_HIGH) if front == "open" or k < TALK_SIDE else range(1, TALK_HIGH)
+        for sgn in (1, -1):
+            c = (x0 + sx * k * sgn, z0 + sz * k * sgn)
+            if not clear(c, hs):
+                return None
+            keep.add(c)
+    first = 1
+    if front == "desk":
+        first = 2
+        for k in (-1, 0, 1):
+            c = (x0 + fx + sx * k, z0 + fz + sz * k)
+            if c not in own and c not in room.reach:
+                return None
+            if not clear(c, (1, 2)):
+                return None
+    for j in range(first, TALK_FRONT + 1):
+        for k in (-1, 0, 1):
+            c = (x0 + fx * j + sx * k, z0 + fz * j + sz * k)
+            if c not in room.reach or c in room.holes or not clear(c, range(3), mine=False):
+                return None
+            keep.add(c)
+    return keep
+
+
+def bed_cells(room, pl):
+    """A sleeper's talk room (check.py bed_room): three cells of air over the mattress, the floor beyond the bed's
+    foot free to stand in (three out, three wide): woken, the sleeper sits up and the talk field leans toward
+    whoever stands there. The cells to keep free, or None."""
+    w, y = room.w, room.feet
+    head, foot = pl.at((0, 0)), pl.at((0, 1))
+    for c in (head, foot):
+        if not all(open_at(w, c[0], y + h, c[1]) for h in (1, 2, 3)):
+            return None
+    fx, fz = DIRS[pl.face]
+    sx, sz = -fz, fx
+    keep = set()
+    for j in (1, 2, 3):
+        for k in (-1, 0, 1):
+            c = (foot[0] + fx * j + sx * k, foot[1] + fz * j + sz * k)
+            if c not in room.reach or c in room.taken or c in room.blocked or c in room.holes \
+                    or not all(open_at(w, c[0], y + h, c[1]) for h in range(3)):
+                return None
+            keep.add(c)
+    return keep
+
+
+def spots_of(pl, feet):
+    """Where people lie and sit at a placed piece (life.py's nights): beds [x, y, z, yaw] (the mattress's middle,
+    yaw from the head to the foot), seats [x, y, z, yaw, kind] (the hearth's armchair looking at the fire, the
+    table's bench, the desk's chair)."""
+    yaw = PR.yaw_of(pl.face)
+    ox, oz = pl.origin[0] + 0.5, pl.origin[1] + 0.5
+
+    def at(r, f):
+        dx, dz = decor.turnf(r, f, yaw)
+        return round(ox + dx, 2), round(oz + dz, 2)
+
+    def look(a, b):
+        return decor._norm_yaw(math.degrees(math.atan2(-(b[0] - a[0]), b[1] - a[1])))
+
+    beds, seats = [], []
+    if pl.key == "bed":
+        x, z = at(0, 0.5)
+        beds.append([x, round(feet + BED_Y, 2), z, decor._norm_yaw(yaw), "bed"])
+    elif pl.key == "bunk":
+        x, z = at(0.5, 0)
+        beds.append([x, round(feet + BUNK_Y, 2), z, look(at(0, 0), at(1, 0)), "bunk"])
+    elif pl.key == "hearth":
+        x, z = at(1, 1)
+        seats.append([x, round(feet + SEAT_Y, 2), z, look((x, z), at(0, 0.2)), "hearth"])
+    elif pl.key == "table":
+        for r in (0, 1):
+            x, z = at(r, 1)
+            seats.append([x, round(feet + SEAT_Y, 2), z, decor._norm_yaw(yaw + 180.0), "table"])
+    elif pl.key == "desk":
+        x, z = at(0, -1)
+        seats.append([x, round(feet + SEAT_Y, 2), z, decor._norm_yaw(yaw), "desk"])
+    return beds, seats
+
+
 # ---------------------------------------------------------------------------------------------------- the pass
 SMALL_NOTES = {"cask", "case", "crates", "pots", "barrels", "bucket", "baskets", "rope_coil", "lamp"}   # one cell
-SEATED = {"tavern", "inn", "library", "casino", "hall", "lodge"}      # rooms where one sits down
+SEATED = {"tavern", "inn", "library", "casino", "hall", "lodge", "betting", "lodging"}   # rooms where one sits
 GRAND = {"inn", "tavern", "hall", "library", "casino", "exchange", "bank"}
 LANTERN, CHANDELIER = "town_lamp_hang", "in_chandelier"
 
@@ -550,7 +696,10 @@ class Job:
                     break
         self.role, self.kind, self.sub = role, kind, sub
         self.salt = 7919 + rec["id"] * 31
-        self.report = dict(role=role, props=0, pieces=[], lamp=None, seats=0, posts=[], missed=[], crowded=0)
+        self.report = dict(role=role, props=0, pieces=[], lamp=None, seats=0, posts=[], missed=[], crowded=0,
+                           keepers=[], beds=[], sits=[])
+        self.wants = list(rec.get("want", []))
+        self.talk = set()                                        # the talk rooms of the posts placed here
         self.rooms, self.ground, self.uppers = [], None, []
         if kind not in ROLES or not rec.get("storeys"):
             self.report["why"] = "no interior for %s" % (role or "a building without a role")
@@ -622,6 +771,8 @@ class Job:
         for (x, z) in sorted(room.reach, key=lambda c: ((c[0] + 0.5 - cx) ** 2 + (c[1] + 0.5 - cz) ** 2, c)):
             if not airy(self.w, x, y, z) or not solid(self.w, x, room.ceil, z) or not budget.room(x, z):
                 continue
+            if (x, z) in self.talk:                              # not over an NPC's talk plane or its listener
+                continue
             dry = PR.Dry(self.w)
             e = PR.put(dry, kind, x + 0.5, y, z + 0.5, yaw=0.0, src=SRC)
             e["view"], e["building"], e["piece"] = view_in(room, x + 0.5, z + 0.5), self.rec["id"], "lamp"
@@ -658,13 +809,17 @@ class Job:
                     return
             self.report["missed"].append(key)
 
-    def place(self, room, pl, rules):
+    def place(self, room, pl, rules, post_of=None, block=None):
         w, piece = self.w, pl.piece
         yaw = PR.yaw_of(pl.face)
         ox, oz = pl.origin
         dry = PR.Dry(w)
         e = PR.put(dry, piece.kind, ox + 0.5, room.feet, oz + 0.5, yaw=yaw, src=SRC)
         e["view"], e["building"], e["piece"] = view_in(room, ox + 0.5, oz + 0.5), self.rec["id"], pl.key
+        if post_of:
+            e["post_of"] = post_of                               # its NPC's own counter: in its talk room by right
+        if block is not None:
+            dry.set(*block)
         e["cells"] = sorted([x, z] for (x, z) in pl.cells)       # for check.py: where it stands, how high
         e["walk"] = sorted([x, z] for (x, z) in pl.walk)
         e["top"] = round(room.feet + piece.tall, 2)
@@ -691,7 +846,151 @@ class Job:
         self.report["pieces"].append(pl.key)
         self.report["seats"] += len(dry.seats)
         self.report["posts"] += [[x, room.feet, z] for (x, z) in pl.keeper]
+        if pl.keeper and not room.upper:
+            self.report["keepers"] += [[x, room.feet, z, pl.face, pl.key] for (x, z) in pl.keeper]
+        if not room.upper:
+            beds, seats = spots_of(pl, room.feet)
+            self.report["beds"] += beds
+            self.report["sits"] += seats
         return True
+
+    def posts(self, budget, rules):
+        """roster.py's wishes for this building (rec["want"]): each NPC's own place, before any other piece. The
+        place found is written to rec["spots"][npc]: the NPC's cell, the way it looks, its piece, its chair, its
+        talk room's kind (check.py desk_room or stage_room) or None where the room has no such place."""
+        spots = self.rec.setdefault("spots", {})
+        for want in self.wants:
+            npc, kind = want["npc"], want["post"]
+            spec = POSTS[kind]
+            got = self._post(npc, kind, spec, rules) if self.ground is not None else None
+            if kind == "bed":                                    # where the NPC sleeps: its own record
+                self.rec.setdefault("sleep", {})[npc] = got
+            else:
+                spots[npc] = got
+            if got is not None:
+                at = got.get("at") or got["bed"]
+                budget.add(at[0], at[2])
+
+    def _post(self, npc, kind, spec, rules):
+        room = self.ground
+        entries = sorted(room.entries)
+        if not entries:
+            return None
+        key = spec["piece"]
+        piece = self.piece(key) if key else None
+        best = None
+        if kind == "bed":
+            for c in sorted(room.reach):
+                if c in room.taken or c in room.keep:
+                    continue
+                for face in FACES:
+                    pl = Plan(room, key, piece, c, face)
+                    if not fits(room, pl):
+                        continue
+                    keep = bed_cells(room, pl)
+                    if keep is None or not room.connected(pl.blocks, sorted(keep)):
+                        continue
+                    sc = score(room, pl, self.salt + 3)
+                    if best is None or sc < best[0]:
+                        best = (sc, pl, keep, None, c, face)
+        else:
+            why = {}
+
+            def no(reason):
+                why[reason] = why.get(reason, 0) + 1
+            for c in sorted(room.reach):
+                if c in room.taken or c in room.keep or c in room.holes:
+                    no("cell taken")
+                    continue
+                for face in FACES:
+                    fx, fz = DIRS[face]
+                    e = min(entries, key=lambda q: (abs(q[0] - c[0]) + abs(q[1] - c[1]), q))
+                    ahead = (e[0] - c[0]) * fx + (e[1] - c[1]) * fz
+                    side = abs((e[0] - c[0]) * -fz + (e[1] - c[1]) * fx)
+                    if ahead < 2:                                # it looks at the way in: whoever comes, it sees
+                        no("back to the door")
+                        continue
+                    pl, own, blocks = None, set(), set()
+                    if piece is not None:
+                        a, b = turn(spec["stand"][0], spec["stand"][1], face)
+                        pl = Plan(room, key, piece, (c[0] - a, c[1] - b), face)
+                        if c in pl.blocks or not fits(room, pl):
+                            no("piece does not fit")
+                            continue
+                        own, blocks = set(pl.cells), set(pl.blocks)
+                    anvils = [None]
+                    if spec.get("block"):                        # one back and one aside, on the room's own floor
+                        anvils = []
+                        for sgn in (1, -1):
+                            q = (c[0] - fx + (-fz) * sgn, c[1] - fz + fx * sgn)
+                            if q in room.reach and q not in room.keep and q not in room.taken and q not in room.holes \
+                                    and open_at(room.w, q[0], room.feet + 1, q[1]):
+                                anvils.append(q)
+                        if not anvils:
+                            no("no anvil cell")
+                            continue
+                    for q in anvils:
+                        extra = {q} if q else set()
+                        keep = talk_cells(room, c, face, spec["front"], own, extra)
+                        if keep is None:
+                            no("no talk room")
+                            continue
+                        seat = None
+                        if spec.get("seat"):
+                            a, b = turn(spec["seat"][0], spec["seat"][1], face)
+                            seat = (pl.origin[0] + a, pl.origin[1] + b)
+                        listen = [k for k in keep if (k[0] - c[0]) * fx + (k[1] - c[1]) * fz >= 2]
+                        if not room.connected(blocks | extra, [c] + listen):
+                            no("cuts the room")
+                            continue
+                        sc = 0.6 * abs(ahead - 5) + 0.5 * side + PR.rnd(c[0], room.feet, c[1], self.salt) * 0.8
+                        sc += 0.2 * sum(1 for k in keep if k in room.keep)          # not across the door's way
+                        if best is None or sc < best[0]:
+                            best = (sc, pl, keep, q, c, face, seat)
+        if best is None:
+            self.report.setdefault("no_post", []).append([npc, kind] + (sorted(why.items()) if kind != "bed" else []))
+            return None
+        if kind == "bed":
+            sc, pl, keep, q, c, face = best
+            if not self.place(room, pl, rules, post_of=npc):
+                return None
+            self._drop(key)
+            self.talk |= keep
+            room.keep |= keep
+            bed = self.report["beds"][-1]
+            return {"npc": npc, "post": kind, "front": "bed", "bed": bed[:4],
+                    "cells": sorted([x, z] for (x, z) in pl.cells), "facing": face}
+        sc, pl, keep, q, c, face, seat = best
+        block = (q[0], room.feet, q[1], "anvil[facing=%s]" % ANVIL_TURN[face]) if q else None
+        if pl is not None:
+            if not self.place(room, pl, rules, post_of=npc, block=block):
+                return None
+            self._drop(key)
+        elif block is not None:
+            dry = PR.Dry(self.w)
+            dry.set(*block)
+            if rules.broken(dry) is not None:
+                return None
+            dry.commit()
+        if q is not None:
+            room.taken.add(q)
+            room.blocked.add(q)
+        self.talk |= keep
+        room.keep |= keep
+        out = {"npc": npc, "post": kind, "front": spec["front"], "at": [c[0], room.feet, c[1]], "facing": face,
+               "piece": key}
+        if seat is not None:
+            out["seat"] = [seat[0], room.feet, seat[1]]
+        if q is not None:
+            out["anvil"] = [q[0], room.feet, q[1]]
+        return out
+
+    def _drop(self, key):
+        """A post's own piece is the room's: the same piece is not placed twice."""
+        if key in self.queue[self.next[False]:]:
+            i = self.queue.index(key, self.next[False])
+            del self.queue[i]
+            self.quota[False] = max(0, self.quota[False] - 1)
 
 
 def furnish(w, g, log=print):
@@ -710,6 +1009,9 @@ def furnish(w, g, log=print):
     for job in jobs:
         job.rec["interior"] = job.report
     live = [j for j in jobs if j.rooms]
+    for job in live:
+        if job.wants:
+            job.posts(budget, rules)
     for job in live:
         job.lamp(budget, rules)
     for _ in range(max([len(j.queue) for j in live] or [0])):

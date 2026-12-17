@@ -15401,6 +15401,58 @@
       "aetherion:item/world/in_wares_greengrocer"
     ],
     [
+      8852,
+      "aetherion:item/world/sign_bazaar"
+    ],
+    [
+      8853,
+      "aetherion:item/world/sign_betting"
+    ],
+    [
+      8854,
+      "aetherion:item/world/sign_pawn"
+    ],
+    [
+      8855,
+      "aetherion:item/world/board_skill_southridge"
+    ],
+    [
+      8856,
+      "aetherion:item/world/board_skill_gullrest"
+    ],
+    [
+      8857,
+      "aetherion:item/world/board_skill_clucksworth"
+    ],
+    [
+      8858,
+      "aetherion:item/world/board_skill_eastwood"
+    ],
+    [
+      8859,
+      "aetherion:item/world/board_skill_colosseum"
+    ],
+    [
+      8860,
+      "aetherion:item/world/board_skill_borderlands"
+    ],
+    [
+      8861,
+      "aetherion:item/world/board_skill_deepgate"
+    ],
+    [
+      8862,
+      "aetherion:item/world/board_skill_anker"
+    ],
+    [
+      8863,
+      "aetherion:item/world/board_skill_skyreach"
+    ],
+    [
+      8864,
+      "aetherion:item/world/board_skill_lullvane"
+    ],
+    [
       8900,
       "aetherion:item/world/mine_cage"
     ],
