@@ -162,10 +162,13 @@ _NAMES = (
     + ['sign_' + t for t in TRADES] + ['awning_' + a for a in AWNINGS]
     + ['bunting', 'laundry', 'flower_trough', 'tub_bush', 'tub_tree', 'pots', 'banner_pole_town', 'cask', 'case',
        'rope_coil']
+    # the harbour's boats and work, the market stalls' wares (2026-12-17; codes 8781..8799 are the harbour's)
+    + ['boat_moored', 'boat_beached', 'boat_trestles', 'lighter', 'fire_pit', 'net_poles', 'sail_spread',
+       'cooper_work', 'rope_jack', 'rope_stake', 'wares_bread', 'wares_brine', 'wares_tack', 'ale_table', 'oar_rack']
 )
 CODES = {name: 8600 + i for i, name in enumerate(_NAMES)}
 FOOT = {'town_lamp': -16, 'dead_lamp': -16, 'statue_warden': -16, 'banner_pole_watch': -16, 'banner_pole_torn': -16,
-        'tarp': -16, 'log_crane': -16, 'banner_pole_town': -16}
+        'tarp': -16, 'log_crane': -16, 'banner_pole_town': -16, 'net_poles': -16, 'oar_rack': -16}
 SEAT_TOP = 8.6
 
 
@@ -2049,12 +2052,460 @@ def rope_coil(G):
     return G.model({'r': G.ROPE}, els, particle=G.ROPE)
 
 
+# --------------------------------------------------------------------------------------------- the harbour's own
+# (2026-12-17) Robb on the bay: the block-built dinghies go, "durch props wenn dann ersetzen"; and the harbour's
+# houses and stalls want a use you can see. So: one hull drawn three ways (moored, pulled up and being caulked,
+# upside down on trestles), the lighter under the Great Crane, the fishers' fire, nets on poles, the sail loft's,
+# the cooper's and the ropewalk's work, the three market stalls' wares, a table in the tavern's yard, a rack of oars.
+def _mirror(els):
+    """The same pieces on the other side of a boat's middle (x -> 16 - x)."""
+    out = []
+    for e in els:
+        f, t = e['from'], e['to']
+        m = {'from': [round(16.0 - t[0], 3), f[1], f[2]], 'to': [round(16.0 - f[0], 3), t[1], t[2]],
+             'faces': {{'east': 'west', 'west': 'east'}.get(k, k): dict(v) for k, v in e['faces'].items()}}
+        if 'rotation' in e:
+            r, o = e['rotation'], e['rotation']['origin']
+            m['rotation'] = {'angle': -r['angle'] if r['axis'] in ('y', 'z') else r['angle'], 'axis': r['axis'],
+                             'origin': [round(16.0 - o[0], 3), o[1], o[2]]}
+        if 'shade' in e:
+            m['shade'] = e['shade']
+        out.append(m)
+    return out
+
+
+def _shift(els, dy):
+    """The same pieces raised by dy."""
+    for e in els:
+        e['from'][1] = round(e['from'][1] + dy, 3)
+        e['to'][1] = round(e['to'][1] + dy, 3)
+        if 'rotation' in e:
+            e['rotation'] = dict(e['rotation'], origin=[e['rotation']['origin'][0],
+                                                        round(e['rotation']['origin'][1] + dy, 3),
+                                                        e['rotation']['origin'][2]])
+    return els
+
+
+def _upturn(els, h):
+    """The same pieces turned upside down about the height h / 2 (y -> h - y): a boat keel up."""
+    out = []
+    for e in els:
+        f, t = e['from'], e['to']
+        m = {'from': [f[0], round(h - t[1], 3), f[2]], 'to': [t[0], round(h - f[1], 3), t[2]], 'faces': {}}
+        for k, v in e['faces'].items():
+            v = dict(v)
+            if k not in ('up', 'down'):
+                u0, v0, u1, v1 = v['uv']
+                v['uv'] = [u0, v1, u1, v0]
+            m['faces'][{'up': 'down', 'down': 'up'}.get(k, k)] = v
+        if 'rotation' in e:
+            r, o = e['rotation'], e['rotation']['origin']
+            m['rotation'] = {'angle': -r['angle'] if r['axis'] in ('x', 'z') else r['angle'], 'axis': r['axis'],
+                             'origin': [o[0], round(h - o[1], 3), o[2]]}
+        if 'shade' in e:
+            m['shade'] = e['shade']
+        out.append(m)
+    return out
+
+
+def _hull(kind='moored'):
+    """A clinker-built rowing boat, bow to +z, the foot of its keel at y = -1, about 2.6 blocks long and 0.85 wide at
+    scale 1: two strakes a side, the upper lapping over the lower, a dark gunwale whose sheer rises in steps to the
+    raked stem and the small wineglass transom. kind 'moored': ribs, floor, thwarts, the oars shipped, the painter
+    coiled; 'beached': ribs, floor and thwarts, a new plank let into the lower strake; 'bare': thwarts only (a boat
+    keel up shows no more). Textures: #s lower strakes, #b upper strake and transom (the boat's colour), #g gunwale,
+    keel and stem, #w ribs and bottom, #f floor, #t thwarts, #o oars, #r rope, #n the new plank."""
+    l2, l1, ls = 14.1, 11.0, 8.66
+    bow2, bow1 = R(22.5, 'y', 1.6, 5.4, 16.0), R(22.5, 'y', 2.8, 2.3, 16.0)
+    st2, st1 = R(-22.5, 'y', 1.6, 5.4, -2.0), R(-22.5, 'y', 2.8, 2.3, -2.0)
+    zb, zc, ze = 16.0 + 0.45 * l2, 16.0 + 0.75 * l2, 16.0 + l2
+    za, zm = -2.0 - ls, -2.0 - 0.5 * ls
+    side = tiled([2.8, 0.4, -2.0], [4.0, 4.2, 16.0], '#s') + tiled([1.6, 3.8, -2.0], [2.8, 7.0, 16.0], '#b')
+    side += tiled([1.2, 7.0, -2.0], [3.0, 7.8, 16.0], '#g')
+    side += [B(1.6, 3.8, 16.0, 2.8, 7.0, ze, '#b', r=bow2), B(1.6, 7.0, zb, 2.8, 7.9, zc, '#b', r=bow2),
+             B(1.6, 7.0, zc, 2.8, 8.9, ze, '#b', r=bow2), B(1.2, 7.0, 16.0, 3.0, 7.8, zb, '#g', r=bow2),
+             B(1.2, 7.9, zb, 3.0, 8.7, zc, '#g', r=bow2), B(1.2, 8.9, zc, 3.0, 9.7, ze, '#g', r=bow2),
+             B(2.8, 0.4, 16.0, 4.0, 4.2, 16.0 + l1, '#s', r=bow1)]
+    side += [B(1.6, 3.8, za, 2.8, 7.0, -2.0, '#b', r=st2), B(1.6, 7.0, za, 2.8, 7.8, zm, '#b', r=st2),
+             B(1.2, 7.0, zm, 3.0, 7.8, -2.0, '#g', r=st2), B(1.2, 7.8, za, 3.0, 8.6, zm, '#g', r=st2),
+             B(2.8, 0.4, za, 4.0, 4.2, -2.0, '#s', r=st1)]
+    if kind != 'bare':
+        for z in (0.2, 7.4, 14.6):                                    # ribs
+            side += [B(4.0, 1.0, z, 4.6, 4.2, z + 0.7, '#w'), B(2.8, 4.2, z, 3.4, 7.0, z + 0.7, '#w')]
+    if kind == 'moored':
+        side += [B(1.8, 7.8, 6.2, 2.4, 9.4, 6.8, '#g'), B(1.8, 7.8, 8.6, 2.4, 9.4, 9.2, '#g')]   # thole pins
+    els = side + _mirror(side)
+    if kind == 'beached':
+        els[0]['faces'] = {k: dict(v, texture='#n') for k, v in els[0]['faces'].items()}
+    # the bottom: midships, two halves turning in at each end (a hair apart in height), the gaps between them
+    els += tiled([4.0, 0.0, -2.0], [12.0, 1.0, 16.0], '#w')
+    els += [B(4.0, 0.0, 16.0, 6.4, 1.0, 23.8, '#w', r=R(22.5, 'y', 4.0, 0.5, 16.0)),
+            B(9.6, 0.03, 16.0, 12.0, 0.97, 23.8, '#w', r=R(-22.5, 'y', 12.0, 0.5, 16.0)),
+            B(4.0, 0.0, za, 6.0, 1.0, -2.0, '#w', r=R(-22.5, 'y', 4.0, 0.5, -2.0)),
+            B(10.0, 0.03, za, 12.0, 0.97, -2.0, '#w', r=R(22.5, 'y', 12.0, 0.5, -2.0)),
+            B(6.4, 0.06, 15.0, 9.6, 0.94, 19.6, '#w'), B(5.8, 0.06, -6.8, 10.2, 0.94, -1.2, '#w')]
+    # keel, forefoot and the raked stem; the transom, its cap and the heel
+    els += tiled([7.2, -1.0, -8.6], [8.8, 0.0, 21.6], '#g')
+    els += [B(7.1, -1.0, 21.6, 8.9, 1.4, 26.6, '#g'), B(7.0, 0.0, 25.0, 9.0, 11.4, 27.0, '#g', r=R(22.5, 'x', 8.0, 0.0, 26.0)),
+            B(5.8, 0.4, -10.4, 10.2, 3.8, -9.4, '#s'), B(4.6, 3.8, -10.4, 11.4, 8.6, -9.4, '#b'),
+            B(4.4, 8.6, -10.6, 11.6, 9.2, -9.2, '#g'), B(7.0, -1.0, -10.6, 9.0, 0.4, -8.6, '#g')]
+    # thwarts, the stern sheets and the little seat in the bow
+    els += [B(2.8, 4.2, 3.4, 13.2, 5.0, 5.6, '#t'), B(2.8, 4.2, 10.8, 13.2, 5.0, 13.0, '#t')]
+    if kind == 'bare':
+        return els
+    els += [B(4.6, 4.2, -7.2, 11.4, 5.0, -3.0, '#t'), B(5.8, 6.0, 22.0, 10.2, 6.8, 24.6, '#t')]
+    els += (tiled([4.8, 1.0, -5.0], [6.8, 1.4, 18.0], '#f') + tiled([6.95, 1.0, -6.4], [9.05, 1.4, 19.4], '#f')
+            + tiled([9.2, 1.0, -5.0], [11.2, 1.4, 18.0], '#f'))
+    if kind == 'moored':
+        for (x0, x1, b0, b1) in ((5.0, 5.8, 4.4, 6.4), (10.2, 11.0, 9.6, 11.6)):
+            els += tiled([x0, 5.0, -6.0], [x1, 5.8, 13.0], '#o') + [B(b0, 5.1, 13.0, b1, 5.7, 17.0, '#o'),
+                                                                     B(b0, 5.1, 17.0, b1, 5.7, 20.4, '#b')]
+        els += drum(8.0, 20.4, 1.9, 1.02, 2.4, '#r')
+    return els
+
+
+BOAT_TEX = {'g': DARK, 'w': SPRUCE, 'f': OAK_PLANK, 't': OAK, 'o': OAK, 'i': IRON}
+
+
+def boat_moored(G):
+    """A rowing boat lying at her painter by the quay steps or the jetty: blue upper strake, the oars shipped along
+    the thwarts, the painter coiled in the bow. Drawn about 2.6 blocks long; the harbour shows her at 1.5, her
+    waterline at y = 3."""
+    tex = dict(BOAT_TEX, s=PLANK, b=G.NS + 'boat_blue', r=G.ROPE)
+    return G.model(tex, _hull('moored'), particle=PLANK)
+
+
+def boat_beached(G):
+    """A rowing boat pulled up on the shingle and being caulked: her bottom fresh tarred, a new plank let in, set up
+    on chocks; the tar pot on its fire beside her, mallet and iron on the thwart, a hank of oakum over the gunwale."""
+    els = _shift(_hull('beached'), 2.4)
+    els += [B(1.8, 0.0, -0.6, 5.2, 2.9, 2.0, '#c'), B(10.8, 0.0, -0.6, 14.2, 2.9, 2.0, '#c'),
+            B(1.8, 0.0, 11.4, 5.2, 2.9, 14.0, '#c'), B(10.8, 0.0, 11.4, 14.2, 2.9, 14.0, '#c'),
+            B(6.2, 0.0, 4.6, 9.8, 1.4, 7.6, '#c')]
+    # the tar pot on three stones over a few embers, its brush; a bucket
+    els += [B(-9.0, 0.0, 4.4, -6.6, 2.2, 6.8, '#m'), B(-3.4, 0.0, 4.0, -1.0, 2.0, 6.4, '#m'),
+            B(-6.6, 0.0, 9.6, -3.8, 2.4, 12.0, '#m'), B(-7.8, 0.0, 5.8, -2.4, 0.7, 10.8, '#e')]
+    els += drum(-5.2, 8.0, 2.6, 2.0, 6.2, '#i', '#k') + [
+        B(-4.6, 4.2, 7.4, -3.8, 10.4, 8.2, '#o', r=R(-22.5, 'z', -4.2, 4.2, 7.8))]
+    els += drum(19.6, 3.0, 2.0, 0.0, 4.2, '#w', '#k')
+    # mallet and caulking iron on the forward thwart, oakum over the gunwale
+    els += [B(7.0, 7.4, 11.4, 10.0, 9.2, 12.8, '#o'), B(10.0, 7.9, 11.8, 14.0, 8.5, 12.4, '#o'),
+            B(4.6, 7.4, 11.6, 6.8, 7.8, 12.2, '#i'), B(0.8, 10.2, 5.8, 3.6, 11.0, 8.8, '#h'),
+            B(0.4, 6.2, 6.0, 1.2, 10.4, 8.6, '#h')]
+    tex = dict(BOAT_TEX, s=G.NS + 'boat_tar', b=PLANK, n='minecraft:block/stripped_birch_log', c=LOG,
+               k=G.NS + 'boat_tar', m=COBBLE, e=G.NS + 'embers', h=G.NS + 'hawser')
+    return G.model(tex, els, particle=PLANK)
+
+
+def boat_trestles(G):
+    """A rowing boat keel up on two trestles, her bottom new painted red and her upper strake white: the spring
+    work of a fishing hamlet. A paint pot and its brush on the ground."""
+    h = 20.8                                                         # her gunwale rests at y = 13
+    els = _upturn(_hull('bare'), h)
+    for z in (-1.4, 13.0):
+        els += [B(-2.0, 11.6, z, 18.0, 13.0, z + 1.6, '#k'),
+                B(-1.2, -1.0, z + 0.2, 0.4, 12.0, z + 1.4, '#k', r=R(-22.5, 'z', -0.4, 12.0, z + 0.8)),
+                B(15.6, -1.0, z + 0.2, 17.2, 12.0, z + 1.4, '#k', r=R(22.5, 'z', 16.4, 12.0, z + 0.8))]
+    els += drum(21.0, 4.0, 1.8, 0.0, 3.4, '#i', '#p') + [B(20.6, 3.0, 3.6, 21.4, 7.8, 4.4, '#o', r=R(22.5, 'x', 21.0, 3.0, 4.0))]
+    tex = dict(BOAT_TEX, s=G.NS + 'boat_red', b=G.NS + 'boat_white', w=G.NS + 'boat_red', k=SPRUCE,
+               p=G.NS + 'boat_red')
+    return G.model(tex, els, particle=G.NS + 'boat_red')
+
+
+def lighter(G):
+    """A harbour lighter: the flat, beamy open barge that carries the cargo between the ships in the roads and the
+    quay, her ends raked, a load of crates, casks and sacks in her hold, the bitts on her foredeck, a sweep along
+    her side. Drawn about 2.8 blocks long; the harbour shows her at 2.2, her waterline at y = 3."""
+    half = []
+    half += tiled([0.0, 3.2, -13.0], [1.0, 8.0, 31.0], '#s')                  # upper strake, the whole length
+    half += tiled([0.0, 0.0, -9.0], [1.0, 3.2, 24.0], '#s')                   # lower strake, to the swims
+    half += [B(0.05, 0.0, 24.0, 0.95, 3.2, 31.3, '#s', r=R(-22.5, 'x', 0.5, 0.5, 24.0)),
+             B(0.05, 0.0, -13.6, 0.95, 3.2, -9.0, '#s', r=R(22.5, 'x', 0.5, 0.5, -9.0))]
+    half += tiled([-0.4, 8.0, -13.4], [1.4, 8.8, 31.6], '#g')                 # gunwale
+    half += tiled([-0.8, 5.0, -12.0], [0.0, 6.2, 30.0], '#g')                 # rubbing strake
+    els = half + _mirror(half)
+    els += tiled([0.6, 0.0, -9.0], [15.4, 1.0, 24.0], '#w')
+    els += [B(0.6, 0.0, 24.0, 15.4, 1.0, 31.3, '#w', r=R(-22.5, 'x', 8.0, 0.5, 24.0)),
+            B(0.6, 0.0, -13.6, 15.4, 1.0, -9.0, '#w', r=R(22.5, 'x', 8.0, 0.5, -9.0)),
+            B(0.0, 3.0, 30.4, 16.0, 8.0, 31.4, '#s'), B(0.0, 2.0, -13.6, 16.0, 8.0, -12.6, '#s')]
+    els += tiled([1.0, 1.0, -8.0], [15.0, 1.4, 24.0], '#f')                   # the hold's ceiling
+    els += [B(1.0, 6.4, 24.6, 15.0, 7.2, 30.4, '#d'), B(1.0, 6.4, -12.6, 15.0, 7.2, -8.6, '#d'),
+            B(4.6, 7.2, 26.6, 6.2, 10.6, 28.2, '#g'), B(9.8, 7.2, 26.6, 11.4, 10.6, 28.2, '#g'),
+            B(4.2, 9.0, 27.0, 11.8, 9.8, 27.8, '#g')]
+    # the sweep along her port gunwale and over the stern deck
+    els += tiled([0.1, 8.8, -12.0], [0.9, 9.6, 22.0], '#o') + [B(-0.4, 8.9, 22.0, 1.4, 9.5, 29.0, '#o')]
+    # the load: two casks aft, cases amidships, sacks forward, a coil of rope on the foredeck
+    for x in (4.6, 11.4):
+        els += drum(x, -4.4, 3.0, 1.4, 9.0, '#c', '#t')
+        els += octo(B(x - 3.3, 6.6, -7.7, x + 3.3, 7.4, -1.1, '#i'), [x, 6.6, -4.4])
+    els += crate(2.0, 1.4, 1.4, 12.0, 6.0, 8.0) + crate(4.4, 7.4, 2.6, 6.4, 4.4, 5.2, r=R(22.5, 'y', 7.6, 7.4, 5.2))
+    els += [B(1.8, 1.4, 12.6, 7.4, 5.4, 18.4, '#b'), B(8.4, 1.4, 12.2, 14.2, 5.2, 18.0, '#b'),
+            B(4.0, 5.4, 14.0, 9.6, 8.6, 19.8, '#b', r=R(22.5, 'y', 6.8, 5.4, 16.9)), B(1.6, 1.4, 18.8, 7.2, 4.8, 23.4, '#b')]
+    els += drum(8.0, -10.6, 1.9, 7.2, 8.6, '#r')
+    tex = {'s': PLANK, 'g': TAR, 'w': SPRUCE, 'f': OAK_PLANK, 'd': DARK, 'o': OAK, 'c': PLANK, 't': 'minecraft:block/barrel_top',
+           'i': IRON, 'p': PLANK, 'b': G.NS + 'burlap', 'r': G.ROPE}
+    return G.model(tex, els, particle=PLANK)
+
+
+def fire_pit(G):
+    """The fishers' fire on the shingle: a ring of beach stones, two logs burning down, a kettle hung from a tripod
+    of driftwood. It glows at night (its light in the middle)."""
+    els = []
+    for k in range(8):
+        a = k * math.pi / 4.0 + 0.2
+        cx, cz = 8.0 + 6.4 * math.cos(a), 8.0 + 6.4 * math.sin(a)
+        s = 1.5 + (k % 3) * 0.3
+        els.append(B(round(cx - s, 2), 0.0, round(cz - s, 2), round(cx + s, 2), 1.8 + (k % 2) * 0.8, round(cz + s, 2),
+                     '#m' if k % 3 == 1 else '#s'))
+    els += [B(3.4, 0.0, 3.4, 12.6, 0.6, 12.6, '#a'), B(4.6, 0.6, 4.6, 11.4, 1.1, 11.4, '#e')]
+    els += lying(3.4, 12.6, 1.9, 7.0, 0.9, '#l', '#c') + lying_z(3.6, 12.4, 9.0, 2.8, 0.8, '#l', '#c')
+    els += [sprite_z(4.4, 1.0, 11.6, 10.0, 8.0, '#f'), sprite_x(4.4, 1.0, 11.6, 10.0, 8.0, '#f')]
+    els += [B(7.4, -2.0, 7.4, 8.6, 19.5, 8.6, '#w', r=R(-22.5, 'z', 8.0, 18.0, 8.0)),
+            B(7.4, -2.0, 7.4, 8.6, 19.5, 8.6, '#w', r=R(22.5, 'z', 8.0, 18.0, 8.0)),
+            B(7.4, -2.0, 7.4, 8.6, 19.5, 8.6, '#w', r=R(-22.5, 'x', 8.0, 18.0, 8.0)),
+            B(7.75, 12.0, 7.75, 8.25, 18.0, 8.25, '#i')]
+    els += drum(8.0, 8.0, 2.4, 8.6, 12.0, '#i', '#k') + [B(6.4, 12.0, 6.4, 9.6, 12.6, 9.6, '#i')]
+    tex = {'s': COBBLE, 'm': MOSSY, 'a': G.NS + 'ash', 'e': G.NS + 'embers', 'l': 'minecraft:block/oak_log',
+           'c': OAK_TOP, 'f': 'minecraft:block/campfire_fire', 'w': 'minecraft:block/stripped_birch_log', 'i': IRON,
+           'k': COAL}
+    return G.model(tex, els, particle=COBBLE), [(8.0, 4.0, 8.0)]
+
+
+def net_poles(G):
+    """A seine hung to dry between three driftwood poles: the net over its head rope in two swags, its corks
+    along the rope, a basket of floats at the middle pole's foot. About three blocks long, foot at y = -16."""
+    els = []
+    for x in (-13.0, 7.2, 27.4):
+        els += tiled([x, -16.0, 7.2], [x + 1.6, 22.0, 8.8], '#l')
+    els += tiled([-12.0, 19.0, 7.7], [28.0, 19.6, 8.3], '#r')
+    for (x0, x1, lows) in ((-11.4, 7.2, (-6.0, -9.0)), (8.8, 27.4, (-8.0, -5.0))):
+        w = (x1 - x0) / 2.0
+        for i, low in enumerate(lows):
+            xa, xb = x0 + i * w, x0 + (i + 1) * w
+            z = 7.6 if i == 0 else 8.4
+            mid = (19.0 + low) / 2.0
+            els += [sprite_z(xa, mid, xb, 19.0, z, '#n', uv=(0, 0, round(w, 2), round(19.0 - mid, 2))),
+                    sprite_z(xa, low, xb, mid, z, '#n', uv=(0, 0, round(w, 2), round(mid - low, 2)))]
+    for k in range(10):
+        x = -10.4 + k * 4.0
+        if abs(x - 8.0) < 1.4:
+            continue
+        els.append(B(x, 18.4, 7.4, x + 1.4, 20.2, 8.6, '#c'))
+    els += drum(12.0, 12.0, 3.0, -16.0, -10.6, '#k') + [B(10.6, -10.6, 10.8, 12.4, -9.4, 12.6, '#c'),
+                                                         B(12.2, -10.6, 11.2, 13.6, -9.6, 13.0, '#c')]
+    tex = {'l': 'minecraft:block/stripped_spruce_log', 'r': G.ROPE, 'n': G.NS + 'fish_net',
+           'c': 'minecraft:block/stripped_acacia_log', 'k': G.NS + 'wicker'}
+    return G.model(tex, els, particle='minecraft:block/stripped_spruce_log')
+
+
+def sail_spread(G):
+    """A sail spread on the ground before the sail loft, half sewn: its cloths and seams, a fold of it turned
+    back, the bolt rope along its luff, a roll of new canvas, the sailmaker's low bench with palm, fid and twine."""
+    els = []
+    for (x0, x1) in ((-12.0, 2.0), (2.0, 16.0)):
+        for (z0, z1) in ((-10.0, 2.0), (2.0, 14.0)):
+            e = B(x0, 0.0, z0, x1, 0.3, z1, '#c')
+            e['faces']['up']['uv'] = [0, 0, 16, 16]
+            els.append(e)
+    els += [B(16.0, 0.0, -10.0, 20.0, 0.3, 6.0, '#c'), B(20.0, 0.0, -10.0, 23.0, 0.3, -2.0, '#c'),
+            ] + tiled([-12.0, 0.3, 11.0], [16.0, 2.0, 14.6], '#c')
+    els += tiled([-12.8, 0.0, -10.4], [-12.0, 0.8, 14.6], '#r')
+    els += lying(-10.0, 12.0, 2.4, -13.4, 2.4, '#v', '#v')
+    els += [B(22.0, 4.6, 0.0, 30.0, 5.6, 13.0, '#p')]
+    for (x, z) in ((22.4, 0.4), (28.4, 0.4), (22.4, 11.4), (28.4, 11.4)):
+        els.append(B(x, 0.0, z, x + 1.2, 4.6, z + 1.2, '#p'))
+    els += [B(23.0, 5.6, 2.0, 25.4, 6.4, 4.2, '#k'), B(26.0, 5.6, 4.6, 26.8, 6.4, 10.4, '#o'),
+            B(23.4, 5.6, 8.0, 25.0, 7.2, 9.6, '#t')]
+    tex = {'c': G.NS + 'sail', 'r': G.ROPE, 'v': G.NS + 'canvas_sheet', 'p': OAK_PLANK, 'k': LEATHER, 'o': OAK,
+           't': 'minecraft:block/white_wool'}
+    return G.model(tex, els, particle=G.NS + 'sail')
+
+
+def cooper_work(G):
+    """The cooper's work in his yard: a cask on its cradle being hooped, a new one raised in its truss hoop, two
+    staves leaning on it, a hoop on the ground and the shaving horse with a stave clamped in it."""
+    els = lying(-6.0, 8.0, 5.4, 3.0, 4.4, '#p', '#t')
+    for x in (-4.6, 5.8):
+        els += octo(B(x, 0.7, -1.7, x + 0.8, 10.1, 7.7, '#i'), [x, 5.4, 3.0], 'x')
+    els += [B(-5.0, 0.0, -1.6, -3.0, 2.0, 7.6, '#w'), B(4.4, 0.0, -1.6, 6.4, 2.0, 7.6, '#w')]
+    els += drum(19.0, 5.0, 4.9, 0.0, 5.0, '#p') + drum(19.0, 5.0, 4.4, 5.0, 12.0, '#p', '#d')
+    els += octo(B(14.3, 10.0, 0.3, 23.7, 11.2, 9.7, '#i'), [19.0, 10.0, 5.0])
+    els += [B(27.4, 0.0, 1.0, 28.6, 12.0, 3.4, '#p', r=R(22.5, 'z', 28.0, 0.0, 2.2)),
+            B(27.0, 0.0, 6.4, 28.2, 11.0, 8.8, '#p', r=R(22.5, 'z', 27.6, 0.0, 7.6))]
+    els += ring('y', 6.0, 18.0, 4.6, 3.8, 0.0, 0.8, '#i')
+    els += [B(-13.0, 4.0, 12.4, 1.0, 5.2, 15.6, '#w'), B(-12.0, 0.0, 12.8, -10.8, 4.0, 15.2, '#w'),
+            B(-0.6, 0.0, 12.8, 0.6, 4.0, 15.2, '#w'),
+            B(-8.0, 5.2, 12.8, 0.0, 6.0, 15.2, '#w', r=R(-22.5, 'z', -8.0, 5.2, 14.0)),
+            B(-6.6, 6.0, 13.4, 1.0, 6.6, 14.6, '#p', r=R(-22.5, 'z', -8.0, 5.2, 14.0))]
+    tex = {'p': PLANK, 't': 'minecraft:block/barrel_top', 'i': IRON, 'w': SPRUCE, 'd': DARK}
+    return G.model(tex, els, particle=PLANK)
+
+
+def rope_jack(G):
+    """The ropewalk's jack at the head of the walk: the head board on two posts with three whirl hooks, the great
+    wheel behind that turns them by its belt, its crank. Three strands leave the hooks along the walk (+z) at the
+    stakes' height."""
+    els = tiled([0.0, 0.0, 2.0], [1.8, 24.0, 3.8], '#w') + tiled([14.2, 0.0, 2.0], [16.0, 24.0, 3.8], '#w')
+    els += [B(0.0, 12.0, 2.4, 16.0, 21.0, 3.4, '#p'), B(-0.4, 24.0, 1.6, 16.4, 25.2, 4.2, '#w')]
+    for x in (3.0, 8.0, 13.0):
+        els += [B(x - 0.4, 16.3, 3.4, x + 0.4, 17.1, 6.0, '#i'), B(x - 0.4, 17.1, 5.4, x + 0.4, 18.2, 6.0, '#i'),
+                B(x - 1.4, 15.3, 0.6, x + 1.4, 18.1, 2.4, '#i')]
+        els += tiled([x - 0.3, 16.4, 6.0], [x + 0.3, 17.0, 32.0], '#r')
+    els += wheel(7.4, 8.6, 12.6, -6.4, 8.4)
+    els += [B(4.6, 0.0, -7.4, 6.0, 13.6, -5.4, '#w'), B(10.0, 0.0, -7.4, 11.4, 13.6, -5.4, '#w'),
+            B(4.6, 12.0, -7.0, 12.6, 13.2, -5.8, '#i'), B(11.4, 12.2, -6.8, 12.6, 17.4, -6.0, '#i'),
+            B(12.6, 16.4, -7.0, 15.0, 17.6, -5.8, '#w'),
+            B(7.7, 20.7, -6.4, 8.3, 21.3, 3.0, '#r', r=R(22.5, 'x', 8.0, 21.0, -6.4))]
+    tex = {'w': SPRUCE, 'p': PLANK, 'i': IRON, 'r': G.ROPE}
+    return G.model(tex, els, particle=PLANK)
+
+
+def rope_stake(G):
+    """A stake of the ropewalk, its crosspiece and pegs. Three strands lie over it the length of a stake's spacing
+    (z -16..32, three blocks), so stakes set three blocks apart along a walk make one unbroken run of strands."""
+    els = tiled([7.1, 0.0, 7.1], [8.9, 16.4, 8.9], '#w') + [B(1.0, 15.2, 7.2, 15.0, 16.4, 8.8, '#w')]
+    for x in (1.4, 5.5, 10.5, 14.6):
+        els.append(B(x - 0.4, 16.4, 7.6, x + 0.4, 18.4, 8.4, '#w'))
+    for x in (3.0, 8.0, 13.0):
+        els += tiled([x - 0.3, 16.4, -16.0], [x + 0.3, 17.0, 32.0], '#r')
+    return G.model({'w': SPRUCE, 'r': G.ROPE}, els, particle=SPRUCE)
+
+
+def wares_bread(G):
+    """The baker's wares set out beside a stall: a two-tier rack of loaves and round cobs, a tall basket of long
+    loaves, a sack of flour."""
+    els = []
+    for (x, z) in ((0.4, 3.4), (14.4, 3.4), (0.4, 11.8), (14.4, 11.8)):
+        els.append(B(x, 0.0, z, x + 1.2, 13.6 if z > 10 else 6.0, z + 1.2, '#p'))
+    els += [B(0.0, 5.0, 3.0, 16.0, 6.0, 13.0, '#p'), B(0.0, 10.6, 7.6, 16.0, 11.6, 13.0, '#p')]
+    for i in range(3):
+        x = 1.4 + i * 4.8
+        for z in (3.8, 7.6):
+            els += [B(x, 6.0, z, x + 4.0, 8.0, z + 3.0, '#c'), B(x + 0.4, 8.0, z + 0.4, x + 3.6, 8.7, z + 2.6, '#c')]
+    for x in (3.0, 8.0, 13.0):
+        els += drum(x, 10.4, 2.0, 11.6, 14.0, '#c')
+    els += drum(21.6, 8.0, 3.0, 0.0, 6.0, '#k')
+    for (dx, dz, a, ax) in ((-1.0, -0.8, 22.5, 'z'), (1.0, 0.6, -22.5, 'z'), (0.2, 1.2, 22.5, 'x'), (-0.4, -1.6, 0, None)):
+        r = R(a, ax, 21.6 + dx, 4.0, 8.0 + dz) if ax else None
+        els.append(B(21.0 + dx, 4.0, 7.4 + dz, 22.2 + dx, 14.0, 8.6 + dz, '#c', r=r))
+    els += [B(-7.0, 0.0, 4.0, -1.4, 6.4, 10.4, '#b'), B(-5.2, 6.4, 6.0, -3.2, 7.6, 8.4, '#r')]
+    tex = {'p': PLANK, 'c': G.NS + 'crust', 'k': G.NS + 'wicker', 'b': G.NS + 'burlap', 'r': G.ROPE}
+    return G.model(tex, els, particle=G.NS + 'crust')
+
+
+def wares_brine(G):
+    """Sela's brine and salt beside her stall: two kegs of brine with their heads out, a tub heaped with white sea
+    salt and its scoop, a row of spice jars on a box, a string of dried fish on a little rack."""
+    els = []
+    for (x, z) in ((2.0, 4.0), (8.6, 9.6)):
+        els += drum(x, z, 3.2, 0.0, 9.0, '#p', '#q')
+        els += octo(B(x - 3.5, 6.6, z - 3.5, x + 3.5, 7.6, z + 3.5, '#i'), [x, 6.6, z])
+    els += drum(15.0, 3.6, 3.6, 0.0, 4.4, '#p', '#t') + drum(15.0, 3.6, 3.0, 4.4, 5.8, '#s') + [
+        B(13.6, 5.8, 2.2, 16.4, 6.6, 5.0, '#s'), B(15.6, 5.4, 4.0, 19.4, 6.0, 5.0, '#w')]
+    els += [B(-9.0, 0.0, 8.0, -1.0, 4.0, 14.0, '#p')]
+    for i, t in enumerate(('#a', '#b', '#c', '#a')):
+        x = -8.4 + i * 1.9
+        els += [B(x, 4.0, 9.6, x + 1.5, 6.6, 11.6, t), B(x + 0.2, 6.6, 9.8, x + 1.3, 7.2, 11.4, '#w')]
+    els += [B(22.6, 0.0, 7.4, 23.8, 14.0, 8.6, '#w'), B(17.0, 13.0, 7.6, 24.4, 14.0, 8.4, '#w'),
+            sprite_z(17.2, 6.6, 20.2, 13.0, 8.0, '#f'), sprite_z(19.6, 7.4, 22.4, 13.0, 8.3, '#f')]
+    tex = {'p': PLANK, 'q': G.NS + 'trough_water', 'i': IRON, 't': 'minecraft:block/barrel_top',
+           's': 'minecraft:block/white_concrete_powder', 'w': SPRUCE, 'a': 'minecraft:block/terracotta',
+           'b': 'minecraft:block/white_terracotta', 'c': 'minecraft:block/brown_terracotta', 'f': G.NS + 'smoked_fish'}
+    return G.model(tex, els, particle=PLANK)
+
+
+def wares_tack(G):
+    """Tack's chandlery wares beside his stall: a pegboard on its trestle feet hung with hooks, buckles and
+    shackles and two hanks of line, a keg of nails, a coil of hawser on the ground."""
+    els = tiled([-0.6, 0.0, 7.0], [0.8, 22.0, 8.4], '#w') + tiled([15.2, 0.0, 7.0], [16.6, 22.0, 8.4], '#w')
+    els += [B(-1.0, 0.0, 3.6, 1.2, 1.2, 11.8, '#w'), B(14.8, 0.0, 3.6, 17.0, 1.2, 11.8, '#w'),
+            B(0.8, 4.0, 7.2, 15.2, 20.0, 8.0, '#p'), B(-1.0, 20.0, 6.8, 17.0, 21.2, 8.6, '#w')]
+    for x in (2.0, 5.0, 8.0):
+        els += [B(x, 17.0, 8.0, x + 0.6, 17.6, 9.6, '#i'), B(x, 15.4, 9.0, x + 0.6, 17.0, 9.6, '#i')]
+    for (x, y) in ((10.4, 16.0), (13.0, 16.4)):
+        els += [B(x, y, 8.0, x + 2.0, y + 0.5, 8.5, '#y'), B(x, y - 2.0, 8.0, x + 2.0, y - 1.5, 8.5, '#y'),
+                B(x, y - 1.5, 8.0, x + 0.5, y, 8.5, '#y'), B(x + 1.5, y - 1.5, 8.0, x + 2.0, y, 8.5, '#y')]
+    els += octo(B(1.4, 6.0, 8.0, 7.4, 12.0, 9.4, '#r'), [4.4, 9.0, 8.0], 'z')
+    els += ring('z', 11.6, 8.6, 3.0, 1.8, 8.0, 9.6, '#h')
+    els += drum(-5.4, 4.0, 3.0, 0.0, 7.0, '#p', '#n') + octo(B(-8.7, 5.0, 0.7, -2.1, 5.8, 7.3, '#i'), [-5.4, 5.0, 4.0])
+    els += ring('y', 22.0, 6.0, 4.6, 2.6, 0.0, 1.6, '#h') + drum(22.0, 6.0, 3.8, 1.6, 2.8, '#h')
+    tex = {'w': SPRUCE, 'p': OAK_PLANK, 'i': IRON, 'y': G.BRASS, 'r': G.ROPE, 'h': G.NS + 'hawser',
+           'n': 'minecraft:block/gravel'}
+    return G.model(tex, els, particle=OAK_PLANK)
+
+
+def ale_table(G):
+    """A table in the tavern's yard: a trestle table and its two benches, four tankards, a jug and a board with
+    bread and a smoked fish. Two blocks long."""
+    els = tiled([-8.0, 11.0, 3.0], [24.0, 12.4, 13.0], '#p')
+    for x in (-5.0, 21.0):
+        els += [B(x - 0.7, 0.0, 4.0, x + 0.7, 11.0, 5.4, '#w'), B(x - 0.7, 0.0, 10.6, x + 0.7, 11.0, 12.0, '#w'),
+                B(x - 0.7, 0.0, 3.0, x + 0.7, 1.2, 13.0, '#w')]
+    els.append(B(-5.0, 4.0, 7.4, 21.0, 5.2, 8.6, '#w'))
+    for (z0, z1) in ((-3.0, 1.0), (15.0, 19.0)):
+        els += tiled([-8.0, 6.4, z0], [24.0, 7.6, z1], '#p')
+        for x in (-6.0, 20.6):
+            els.append(B(x, 0.0, z0 + 0.6, x + 1.4, 6.4, z1 - 0.6, '#w'))
+    for (x, z) in ((-4.0, 5.0), (2.4, 10.6), (13.6, 5.4), (19.6, 10.2)):
+        e = B(x - 1.1, 12.4, z - 1.1, x + 1.1, 15.2, z + 1.1, '#k')
+        e['faces']['up'] = {'texture': '#a', 'uv': [6, 6, 8, 8]}
+        els += [e, B(x + 1.1, 13.0, z - 0.3, x + 1.9, 14.8, z + 0.3, '#k')]
+    els += drum(8.0, 8.0, 1.8, 12.4, 16.4, '#j') + [B(7.4, 16.4, 7.4, 8.6, 17.4, 8.6, '#j')]
+    els += [B(9.6, 12.4, 3.6, 16.0, 12.9, 7.4, '#w'), B(10.2, 12.9, 4.0, 13.2, 14.4, 6.2, '#c'),
+            B(13.4, 12.9, 4.2, 15.6, 13.6, 7.0, '#f')]
+    tex = {'p': OAK_PLANK, 'w': OAK, 'k': 'minecraft:block/stripped_dark_oak_log', 'a': HONEY,
+           'j': 'minecraft:block/terracotta', 'c': G.NS + 'crust', 'f': G.NS + 'smoked_fish'}
+    return G.model(tex, els, particle=OAK_PLANK)
+
+
+def oar_rack(G):
+    """Oars and a boathook stood in their rack against a wall of the boathouse or the net loft (the wall at z = 0):
+    a slotted foot board, a top rail on two brackets, the oars' blade tips painted. Foot at y = -16."""
+    els = [B(-2.0, -16.0, 0.0, 18.0, -14.0, 4.0, '#d'), B(-2.0, 12.0, 0.0, 18.0, 13.6, 3.2, '#d'),
+           B(-1.6, 9.0, 0.0, -0.4, 12.0, 2.8, '#d'), B(16.4, 9.0, 0.0, 17.6, 12.0, 2.8, '#d')]
+    for x in (0.6, 4.4, 8.2, 12.0):
+        els += tiled([x, -14.0, 1.4], [x + 1.0, 14.0, 2.4], '#o')
+        els += [B(x - 0.7, 14.0, 1.5, x + 1.7, 24.0, 2.3, '#o'), B(x - 0.7, 24.0, 1.5, x + 1.7, 28.0, 2.3, '#b')]
+    els += tiled([15.4, -14.0, 1.4], [16.2, 26.0, 2.2], '#o') + [B(15.3, 26.0, 1.3, 16.3, 29.0, 2.3, '#i'),
+                                                                 B(16.3, 27.6, 1.3, 17.6, 28.4, 2.3, '#i')]
+    tex = {'d': DARK, 'o': OAK, 'b': G.NS + 'boat_blue', 'i': IRON}
+    return G.model(tex, els, particle=OAK)
+
+
+def paint_harbour(G):
+    """The harbour's own textures: the boats' paint and tar, a loaf's crust."""
+    def painted(base, seed):
+        def fn(x, y):
+            if (x * 7 + y * 13 + seed) % 23 == 0 or ((x + seed) % 11 == 0 and y in (5, 6)):
+                return (122, 94, 64)                                  # the wood where the paint has worn
+            return tuple(int(v * 0.88) for v in base) if y % 4 == 3 else base
+        return fn
+    G._paint('boat_blue', 8781, 6, painted((58, 98, 142), 3))
+    G._paint('boat_red', 8782, 6, painted((138, 48, 38), 5))
+    G._paint('boat_white', 8783, 5, painted((222, 216, 200), 7))
+
+    def tar(x, y):
+        if (x * 5 + y * 3) % 17 == 0:
+            return (84, 76, 66)                                       # a gloss where the light catches it
+        return (34, 30, 28) if y % 4 else (24, 22, 20)
+    G._paint('boat_tar', 8784, 4, tar)
+
+    def crust(x, y):
+        if (x + y * 3) % 9 == 0:
+            return (232, 220, 196)                                    # flour
+        if (x - y) % 6 == 0:
+            return (126, 74, 30)                                      # the scoring
+        return (184, 120, 54) if (x * 3 + y) % 5 else (164, 104, 44)
+    G._paint('crust', 8785, 6, crust)
+
+
 def build(G):
     """(built models, their light centres, base models). Called by gen_world_props.main()."""
     paint(G)
+    paint_harbour(G)
     built, lights = {}, {}
     for name, fn in (('town_lamp', town_lamp), ('town_lamp_wall', town_lamp_wall), ('town_lamp_hang', town_lamp_hang),
-                     ('brazier', brazier), ('candles', candles)):
+                     ('brazier', brazier), ('candles', candles), ('fire_pit', fire_pit)):
         m, centres = fn(G)
         built[name] = m
         lights[name] = [[round(v, 2) for v in c] for c in centres]
@@ -2098,6 +2549,11 @@ def build(G):
     built.update({'bunting': bunting(G), 'laundry': laundry(G), 'flower_trough': flower_trough(G), 'tub_bush': tub_bush(G),
                   'tub_tree': tub_tree(G), 'pots': pots(G), 'banner_pole_town': banner_pole(G, cloth='town'),
                   'cask': one_cask(G), 'case': one_case(G), 'rope_coil': rope_coil(G)})
+    built.update({'boat_moored': boat_moored(G), 'boat_beached': boat_beached(G), 'boat_trestles': boat_trestles(G),
+                  'lighter': lighter(G), 'net_poles': net_poles(G), 'sail_spread': sail_spread(G),
+                  'cooper_work': cooper_work(G), 'rope_jack': rope_jack(G), 'rope_stake': rope_stake(G),
+                  'wares_bread': wares_bread(G), 'wares_brine': wares_brine(G), 'wares_tack': wares_tack(G),
+                  'ale_table': ale_table(G), 'oar_rack': oar_rack(G)})
     bases = {'shop_sign': shop_sign(G), 'banner': banner(G), 'name_stone': name_plate(G, 'stone'),
              'name_board': name_plate(G, 'board'), 'name_plank': name_plate(G, 'plank'), 'awning': awning(G)}
     for t, icon in TRADES.items():
