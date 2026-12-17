@@ -210,6 +210,13 @@ public final class RunManager {
         run.add(player);
     }
 
+    /** A run nobody went into (the Undercroft's door fell shut before anyone walked through): taken down at once. */
+    public void release(Run run) {
+        if (run != null && !run.closed() && !byPlayer.containsValue(run)) {
+            close(run, "unused");
+        }
+    }
+
     /** Takes a player out of their run; {@code back} brings them to the hub. */
     public void leave(Player player, boolean back) {
         Run run = byPlayer.remove(player.getUniqueId());

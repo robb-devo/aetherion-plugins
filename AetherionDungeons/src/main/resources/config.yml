@@ -48,8 +48,12 @@ hub:
   world: deep_undercroft
   # the template's min corner; y is the floor block row
   origin: {x: 0, y: 64, z: 0}
-  # after the floor door opened the party has this long to walk through; then the rest is taken down
-  door-wait-seconds: 12
+  # a floor's door stays open for its party this long while nobody of them walked through (then it falls shut and the
+  # run is let go); once one is through it waits on for the rest until the run ends. It opens for that party alone,
+  # and only walking up to it takes a member down (Robb's second run, 2026-12-17). The old door-wait-seconds (12) is
+  # not read any more.
+  door-hold-seconds: 300
+  # a waiting member this close to the gate's middle goes down
   door-reach: 3.0
   # a newcomer's arrows on the ground to the Keeper last this long at most (they end when the player is there)
   guide-seconds: 60

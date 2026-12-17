@@ -205,7 +205,7 @@ class RulesTest {
                 "secret.prop.cmd", "shrine.prop.cmd", "shrine.reach", "casket.reach", "casket.rise-ticks",
                 "casket.lid-ticks", "casket.find-rise-ticks", "casket.find-hold-ticks", "casket.note-ticks",
                 "casket.kinds.room.body", "casket.kinds.warden.lid", "casket.kinds.secret.scale",
-                "casket.kinds.reliquary.body", "map.secret-sight-value", "hub.door-wait-seconds", "hub.door-reach",
+                "casket.kinds.reliquary.body", "map.secret-sight-value", "hub.door-hold-seconds", "hub.door-reach",
                 "hub.plates.scale", "hub.wall.top-parties", "hub.origin.y")) {
             assertTrue(TUNE.main().isSet(key) && TUNE.d(key) > 0.0, key + " is missing or 0 in config.yml");
         }

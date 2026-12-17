@@ -9,7 +9,12 @@ public record PropRow(String item, int cmd, double x, double y, double z, float 
                       float view, String role) {
 
     public static final String DEFAULT_ITEM = "minecraft:turtle_scute";
-    public static final float DEFAULT_VIEW = 1.5f;
+    /**
+     * The view range of a prop the code sets (gates, shut doors, caskets, the shrine; times 64 blocks). A prop of a
+     * room carries its own (tools/dungeon/export.py: its room's farthest corner and its size); this was 1.5 for all of
+     * them until Robb's second run (2026-12-17), so from anywhere in a Floor 1 run some 400 props were drawn at once.
+     */
+    public static final float DEFAULT_VIEW = 1.0f;
 
     /** The row as it stands after the room was turned. */
     public PropRow turned(int size, int quarterTurns) {
