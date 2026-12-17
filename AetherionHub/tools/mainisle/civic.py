@@ -106,12 +106,7 @@ def tower(w, t, c0, x0, z0):
             if (f + x + z) % 2 == 0:
                 c.set(x, yy, z, "air")
                 c.set(x, yy + 1, z, "air")
-    top = b.roof_top.get((4, 4))
-    if top:
-        c.set(4, top + 1, 4, "stone_brick_wall")
-        c.set(4, top + 2, 4, "iron_bars")
-        c.set(4, top + 3, 4, "iron_bars")
-    return b
+    return b                            # (the spire's finial is the kit's: a post and an iron spike)
 
 
 def arcade(c, b, wi, G, depth=3, wall=ASHLAR, portal=True, floor=FLAGS, glass="glass_pane"):
@@ -180,7 +175,8 @@ def casino(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 27 x 14, the front (z = D - 1) looks at the court
     b = kit.Building(c, VINCE, seed=31, ground=6, storey=5)
-    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east",))
+    # between the gables the porch's doorway (cut below) and the balcony: no window of the kit's there
+    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east", "south"))
     b.wing(2, 3, 10, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.wing(W - 11, 3, W - 3, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.chimney(W // 2, 3, wide=2)

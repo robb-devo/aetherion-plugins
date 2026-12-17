@@ -169,6 +169,61 @@ def gullrest(w, g, log=print):
     return t
 
 
+def lantern(w, c, cx, cz, gy):
+    """The Seawatch Light's lantern on its gallery (floor at gy): an octagon of glass, three panes to a side
+    in an iron frame (the landward side is the door out onto the gallery), the lamp on its stand; over it a
+    cornice on corbels and a bell-cast cap of teal stone, flared over the gallery, with its finial."""
+    def ring(dx, dz):
+        return (abs(dx) == 3 and abs(dz) <= 2) or (abs(dz) == 3 and abs(dx) <= 2)
+
+    for k in range(1, 5):
+        y = gy + k
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                if not ring(dx, dz) and not (abs(dx) == 2 and abs(dz) == 2):
+                    continue
+                x, z = cx + dx, cz + dz
+                post = abs(dx) == 2 or abs(dz) == 2
+                door = dz == 3 and abs(dx) <= 1
+                if k == 4:
+                    w.set(x, y, z, "polished_tuff")
+                elif post or (door and dx != 0):
+                    w.set(x, y, z, "iron_bars")                # an iron frame: the lantern is glass
+                elif door:
+                    w.set(x, y, z, "air" if k <= 2 else "polished_tuff")
+                else:
+                    w.set(x, y, z, "glass_pane")
+    w.set(cx, gy + 1, cz, "polished_tuff")
+    kit.note(c, "beacon", cx, gy + 2, cz)
+    w.set(cx, gy + 2, cz, "light[level=15]")
+    # the cornice: corbels one out from the lantern's top
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            if max(abs(dx), abs(dz)) == 4 and abs(dx) + abs(dz) <= 5:
+                face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
+                w.set(cx + dx, gy + 4, cz + dz, stair("polished_tuff", face, top=True))
+    # the cap: rings of teal stone, wide over the gallery, steeper to the top
+    radii = (4.4, 3.5, 2.8, 2.2, 1.7, 1.2, 0.8)
+    for k, r in enumerate(radii):
+        inner = radii[k + 1] if k + 1 < len(radii) else -1.0
+        y = gy + 5 + k
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
+                d = math.hypot(dx, dz)
+                if d > r:
+                    continue
+                x, z = cx + dx, cz + dz
+                if d > inner and (dx or dz):
+                    face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
+                    w.set(x, y, z, stair("dark_prismarine", face))
+                else:
+                    w.set(x, y, z, "dark_prismarine")
+    top = gy + 5 + len(radii)
+    w.set(cx, top, cz, "tuff_brick_wall")
+    w.set(cx, top + 1, cz, "iron_bars")
+    w.set(cx, top + 2, cz, "iron_bars")
+
+
 def lighthouse(w, g, log=print):
     """The Seawatch Light: a tapering tower of tuff with a white band, a gallery on corbels, the lantern under a
     teal cap. A ladder runs up inside; the keeper's cottage leans on its landward side."""
@@ -243,38 +298,7 @@ def lighthouse(w, g, log=print):
     w.set(cx, gy, cz + 1, "air")
     w.set(cx, gy, cz, "spruce_log[axis=y]")
     w.set(cx, gy, cz + 1, "ladder[facing=south]")
-    # the lantern: glass between posts, the lamp on its stand, the cap
-    for k in range(1, 5):
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                d = math.hypot(dx, dz)
-                x, y, z = cx + dx, gy + k, cz + dz
-                if 2.0 < d <= 3.0:
-                    corner = abs(dx) == abs(dz) or dx == 0 or dz == 0
-                    if k == 4:
-                        w.set(x, y, z, "polished_tuff")
-                    elif corner and abs(dx) == abs(dz):
-                        w.set(x, y, z, "polished_tuff")
-                    else:
-                        w.set(x, y, z, "glass_pane")
-    w.set(cx, gy + 1, cz + 3, "air")
-    w.set(cx, gy + 2, cz + 3, "air")                                     # the way out onto the gallery
-    w.set(cx, gy + 1, cz, "polished_tuff")
-    kit.note(c, "beacon", cx, gy + 2, cz)
-    w.set(cx, gy + 2, cz, "light[level=15]")
-    for k, r in enumerate((3.6, 2.6, 1.6, 0.6)):
-        for dx in range(-4, 5):
-            for dz in range(-4, 5):
-                d = math.hypot(dx, dz)
-                if d <= r + 0.3:
-                    x, y, z = cx + dx, gy + 5 + k, cz + dz
-                    if d > r - 0.8 and k < 3:
-                        face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
-                        w.set(x, y, z, stair("dark_prismarine", face))
-                    else:
-                        w.set(x, y, z, "dark_prismarine")
-    w.set(cx, gy + 9, cz, "tuff_brick_wall")
-    w.set(cx, gy + 10, cz, "iron_bars")
+    lantern(w, c, cx, cz, gy)
     # the keeper's cottage
     t = T.Town("seawatch", (cx - 16, cz - 12, cx + 16, cz + 14), y0, seed=141)
     lot = t.reserve(cx + 7, cz - 3, cx + 13, cz + 5, kind="cottage", face="south")

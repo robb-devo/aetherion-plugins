@@ -57,6 +57,8 @@ RUBBLE = Mix([("cobblestone", 3), ("andesite", 2), ("mossy_cobblestone", 1.6), (
 PAVE = Mix([("stone_bricks", 3), ("andesite", 3), ("cobblestone", 2.4), ("polished_andesite", 1.0),
             ("cracked_stone_bricks", 0.7)], scale=2.4, seed=1309)
 ROOF = RoofMat("deepslate_tile", "deepslate_brick", share=0.18, ridge="deepslate_tile", seed=1311)
+# the towers' caps (kit.cap: bell-cast, on a timber plate, a finial on the top), in the same slate
+CAP = kit.SLATE.but(others=[("deepslate_brick", 0.18), ("cobbled_deepslate", 0.04)], seed=1311)
 QUOIN = ("deepslate_bricks", "polished_tuff")
 PARAPET = ("andesite_wall", "cobblestone_wall", "mossy_cobblestone_wall", "stone_brick_wall")
 SOFT = ("air", "short_grass", "tall_grass", "fern", "large_fern", "dead_bush", "water")
@@ -417,9 +419,8 @@ def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lam
             w.set(x, ty + 2, z, "dark_oak_log[axis=y]" if post else
                   ("air" if k % 5 in (2, 3) else "spruce_planks"))
             w.set(x, ty + 3, z, "dark_oak_log[axis=y]" if cornr else "dark_oak_log[axis=%s]" % axis)
-        for x, z in cells:                                             # the stone ends at the deck: open the top
-            pass
-        top = pyramid_roof(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 4, ROOF, overhang=1, steep=True)
+        # a spire on the gallery's plate, its eave kicked out over the timber
+        top = kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 3, CAP, prof="spire", spike=None)
         w.set(cx, top + 1, cz, "deepslate_tile_wall")
         w.set(cx, top + 2, cz, "iron_bars")
         kit.lamp(c, cx, ty + 3, cz, "hang")
@@ -439,16 +440,33 @@ def tower(w, g, cx, cz, wy, kind="open", doors=(), rooms=1, age=0.0, seed=0, lam
                 w.set(x, ty + 3, z, "dark_oak_log[axis=y]")
             for x, z in ring:
                 w.set(x, ty + 4, z, "dark_oak_log[axis=%s]" % ("x" if z in (z1 - 1, z2 + 1) else "z"))
-            top = pyramid_roof(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 5, ROOF, overhang=1, steep=False)
-            w.set(cx, top + 1, cz, "deepslate_tile_wall")
+            # a pavilion's cap on the ring beam: low over the eave, steeper to the finial
+            kit.cap(c, x1 - 1, z1 - 1, x2 + 1, z2 + 1, ty + 4, CAP, prof="pavilion", spike=1)
             kit.lamp(c, cx, ty + 3, cz, "hang")
         else:
             kit.note(c, "brazier", cx, ty + 1, cz)
             kit.note(c, "banner_pole", x1, ty + 3, z1, text="watch")
+            _cap_house(w, c, cx, z1, ty)
     if lamp_face:
         dx, dz = kit.DIRS[lamp_face]
         kit.lamp(c, cx + dx * (T_HALF + 1), wy + 3, cz + dz * (T_HALF + 1), "wall", back=kit.OPP[lamp_face])
     return ty
+
+
+def _cap_house(w, c, cx, z1, ty):
+    """The hatch of an open tower's deck under a cap house: three square, a doorway to the deck, a slate spire
+    with its finial; the tower's skyline gets its point."""
+    xa, xb, za, zb = cx + 1, cx + 3, z1, z1 + 2
+    for x in range(xa, xb + 1):
+        for z in range(za, zb + 1):
+            if x in (xa, xb) or z in (za, zb):
+                for yy in range(ty + 1, ty + 4):
+                    corner = x in (xa, xb) and z in (za, zb)
+                    w.set(x, yy, z, QUOIN[(yy // 2) % 2] if corner else WALK.at(x, yy, z))
+    for yy in (ty + 1, ty + 2):                                    # the doorway, toward the deck's middle
+        w.set(xa + 1, yy, zb, "air")
+    w.set(xa + 1, ty + 3, zb, "polished_tuff")
+    kit.cap(c, xa, za, xb, zb, ty + 3, CAP, prof="steep", corbel="stone_brick", spike=2)
 
 
 # ------------------------------------------------------------------------------------------------ Vex's Gate
