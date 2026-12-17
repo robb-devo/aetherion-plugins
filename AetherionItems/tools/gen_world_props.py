@@ -34,6 +34,7 @@ from PIL import Image
 import dungeon_props
 import farm_props
 import fish_props
+import forage_props
 import main_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
@@ -136,6 +137,8 @@ CODES.update(fish_props.CODES)
 CODES.update(main_props.CODES)
 # the dungeon family (2026-12-16, the rebuilt dungeons: hub, rooms, gates): dungeon_props.py, codes from 9000
 CODES.update(dungeon_props.CODES)
+# the Foraging Isle's family (2026-12-17, the rebuilt Foraging Isle): forage_props.py, codes 9400..9599
+CODES.update(forage_props.CODES)
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -166,6 +169,7 @@ FOOT.update(farm_props.FOOT)
 FOOT.update(fish_props.FOOT)
 FOOT.update(main_props.FOOT)
 FOOT.update(dungeon_props.FOOT)
+FOOT.update(forage_props.FOOT)
 
 
 def _save(img, name):
@@ -1735,6 +1739,10 @@ def main():
     built.update(dgn)
     lights.update(dgn_lights)
     bases.update(dgn_bases)
+    fo, fo_lights, fo_bases = forage_props.build(sys.modules[__name__])
+    built.update(fo)
+    lights.update(fo_lights)
+    bases.update(fo_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):
