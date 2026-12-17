@@ -15,7 +15,12 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.logging.Logger;
 
-/** The server's records: the fastest parties of each floor ({@code records.yml}), read by the wall in the hub. */
+/**
+ * The fastest parties of each floor, read by the wall in the hub. One server alone keeps them in {@code records.yml}.
+ * Since the floors run on their own servers (2026-12-17) they lie in the Deep's shared folder, one file per floor
+ * ({@code records/floor<N>.yml}): each floor server writes only its own floor's file, the Undercroft reads them all and
+ * looks again when a file changed ({@link #refresh}).
+ */
 public final class Records {
 
     public static final int KEEP = 10;
@@ -24,15 +29,44 @@ public final class Records {
     public record Row(List<String> names, int seconds, Grade grade, String day) {
     }
 
+    /** The one file of a single server; null when the records are shared. */
     private final File file;
+    /** The shared folder with one file per floor; null on a single server. */
+    private final File dir;
     private final Logger log;
     private final Map<Integer, List<Row>> floors = new TreeMap<>();
+    private final Map<Integer, Long> stamps = new TreeMap<>();
 
     public Records(File dataFolder, Logger log) {
         this.file = new File(dataFolder, "records.yml");
+        this.dir = null;
         this.log = log;
         AtomicYaml.recoverTemp(file, log);
-        load();
+        floors.putAll(read(file));
+    }
+
+    private Records(File dir, File legacy, Logger log) {
+        this.file = null;
+        this.dir = dir;
+        this.log = log;
+        dir.mkdirs();
+        if (floorFiles().isEmpty() && legacy != null && legacy.isFile()) {
+            // the first start with shared records: this server's own list goes over once
+            for (Map.Entry<Integer, List<Row>> entry : read(legacy).entrySet()) {
+                floors.put(entry.getKey(), entry.getValue());
+                save(entry.getKey());
+            }
+            log.info("Records: " + legacy.getName() + " copied into the shared folder.");
+        }
+        refresh();
+    }
+
+    /**
+     * The records in the Deep's shared folder ({@code dir}); {@code legacy} is this server's old {@code records.yml},
+     * copied over once when the folder has none yet.
+     */
+    public static Records shared(File dir, File legacy, Logger log) {
+        return new Records(dir, legacy, log);
     }
 
     public List<Row> top(int floor, int count) {
@@ -42,12 +76,55 @@ public final class Records {
 
     /** Notes a clear; true when it made the list. */
     public boolean add(int floor, Row row) {
+        if (dir != null) {
+            // another server may have written this floor's file since: its rows count
+            File own = floorFile(floor);
+            if (own.isFile()) {
+                floors.put(floor, read(own).getOrDefault(floor, new ArrayList<>()));
+            }
+        }
         List<Row> rows = floors.computeIfAbsent(floor, key -> new ArrayList<>());
         boolean kept = insert(rows, row, KEEP);
         if (kept) {
-            save();
+            if (dir != null) {
+                save(floor);
+            } else {
+                saveAll();
+            }
         }
         return kept;
+    }
+
+    /** Shared records: reads the floor files that changed since; true when one did. */
+    public boolean refresh() {
+        if (dir == null) {
+            return false;
+        }
+        boolean changed = false;
+        for (Map.Entry<Integer, File> entry : floorFiles().entrySet()) {
+            long stamp = entry.getValue().lastModified();
+            if (!Long.valueOf(stamp).equals(stamps.get(entry.getKey()))) {
+                stamps.put(entry.getKey(), stamp);
+                floors.put(entry.getKey(), read(entry.getValue()).getOrDefault(entry.getKey(), new ArrayList<>()));
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    private File floorFile(int floor) {
+        return new File(dir, "floor" + floor + ".yml");
+    }
+
+    private Map<Integer, File> floorFiles() {
+        Map<Integer, File> out = new TreeMap<>();
+        File[] files = dir.listFiles((folder, name) -> name.matches("floor\\d+\\.yml"));
+        if (files != null) {
+            for (File f : files) {
+                out.put(Integer.parseInt(f.getName().replaceAll("\\D", "")), f);
+            }
+        }
+        return out;
     }
 
     /** Puts a row into a list kept fastest first and at most {@code keep} long; false when it was too slow. */
@@ -60,14 +137,15 @@ public final class Records {
         return rows.contains(row);
     }
 
-    private void load() {
-        if (!file.isFile()) {
-            return;
+    private static Map<Integer, List<Row>> read(File from) {
+        Map<Integer, List<Row>> out = new TreeMap<>();
+        if (!from.isFile()) {
+            return out;
         }
-        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(from);
         var section = yaml.getConfigurationSection("floors");
         if (section == null) {
-            return;
+            return out;
         }
         for (String key : section.getKeys(false)) {
             List<Row> rows = new ArrayList<>();
@@ -84,16 +162,27 @@ public final class Records {
             }
             rows.sort(Comparator.comparingInt(Row::seconds));
             try {
-                floors.put(Integer.parseInt(key), rows);
+                out.put(Integer.parseInt(key), rows);
             } catch (NumberFormatException ignored) {
                 // not a floor: dropped
             }
         }
+        return out;
     }
 
-    private void save() {
+    private void saveAll() {
+        write(file, floors);
+    }
+
+    private void save(int floor) {
+        File to = floorFile(floor);
+        write(to, Map.of(floor, floors.getOrDefault(floor, List.of())));
+        stamps.put(floor, to.lastModified());
+    }
+
+    private void write(File to, Map<Integer, List<Row>> which) {
         YamlConfiguration yaml = new YamlConfiguration();
-        for (Map.Entry<Integer, List<Row>> entry : floors.entrySet()) {
+        for (Map.Entry<Integer, List<Row>> entry : which.entrySet()) {
             List<Map<String, Object>> rows = new ArrayList<>();
             for (Row row : entry.getValue()) {
                 Map<String, Object> map = new LinkedHashMap<>();
@@ -106,10 +195,10 @@ public final class Records {
             yaml.set("floors." + entry.getKey(), rows);
         }
         try {
-            file.getParentFile().mkdirs();
-            AtomicYaml.save(yaml, file, log);
+            to.getParentFile().mkdirs();
+            AtomicYaml.save(yaml, to, log);
         } catch (IOException e) {
-            log.warning("Could not save records.yml: " + e.getMessage());
+            log.warning("Could not save " + to.getName() + ": " + e.getMessage());
         }
     }
 }

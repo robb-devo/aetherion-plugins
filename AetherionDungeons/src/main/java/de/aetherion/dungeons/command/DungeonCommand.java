@@ -116,7 +116,8 @@ public final class DungeonCommand implements TabExecutor {
             say(player, "Floor and seed are numbers.", "Ebene und Seed sind Zahlen.");
             return;
         }
-        if (plugin.remote().remoteDungeonsEnabled()) {
+        if (plugin.remote().remoteDungeonsEnabled() || plugin.remote().isFloorRole()) {
+            // via the Undercroft's server (a seed does not travel along)
             plugin.remote().transferToDungeon(player, floor.intValue(), false);
             return;
         }
