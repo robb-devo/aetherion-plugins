@@ -37,6 +37,10 @@ def export(modname):
         bad += bool(err)
     if bad:
         raise SystemExit("%d rooms fail their checks: nothing written" % bad)
+    thin = getattr(mod, "THIN", None)
+    if thin:
+        gone = sum(r.thin(thin) for r in rooms.values())
+        print("floor %d: %d repeated props thinned out" % (floor, gone))
     cfg = run.FLOORS[floor]
     meta = core.props_meta()
     folder = os.path.join(OUT, "floor%d" % floor)
