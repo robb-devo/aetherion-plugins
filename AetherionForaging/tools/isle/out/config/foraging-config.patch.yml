@@ -5,7 +5,9 @@
 # the Java round makes a click on that barrier open the rite (no enchanting table block any more).
 # isle-guide: Miss Canopy at her post. placed false: she is seated anew at the first start.
 # gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's
-# no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4.
+# no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4. floors: the lowest
+# ground of each forest (2nd percentile of its columns); the district check counts a player in a forest
+# only from one block under that floor up, so nobody at the foot of a higher forest's wall is turned back.
 # no-fell: the Old Heart's wood (8,000+ blocks, none beside a leaf, so the axe finds no crown). The box also
 # holds 8 fellable trees of the forests round the summit, so the rule is NOT "nothing in the box falls":
 # inside the box a fell whose log walk reaches ForagingListener's cap (more than 96 logs) is the Old Heart
@@ -119,6 +121,14 @@ isle-layout:
         x: 724.5
         y: 127.0
         z: -101.5
+  floors:
+    elderwood: 88
+    frostpine: 93
+    crown: 105
+    sunscar: 116
+    gloamwood: 128
+    brinefall: 140
+    blossom: 156
   lift:
     display: The Ember Lift
     level: 20

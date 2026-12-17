@@ -2,12 +2,10 @@ package de.aetherion.foraging.isle;
 
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
-import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -29,10 +27,11 @@ import java.util.UUID;
  *   <li><b>Updrafts</b> — measured shafts where the air is clear from a valley floor to the shelf above
  *   ({@code forage-isle.yml → updrafts}). Step onto one: the wind carries you up the column, then glides
  *   you onto the ledge. A puff of cloud marks each vent when someone is near.</li>
+ *   <li><b>Levels</b> — each vent carries from a Foraging level ({@code level}, the gate of the forest it rises
+ *   into): below it the wind does nothing; a quiet line on the action bar says why (no chat, no title).</li>
  *   <li><b>Falls</b> — vanilla, and deadly when they are long (2026-12-06). Only the lift grace after an updraft
- *   helps; no skill perk softens a fall (Robb 2026-12-13).</li>
- *   <li><b>Edge rescue</b> — drop off the island (below {@code tuning.fall-catch-floor-y} inside the
- *   footprint) and the wind puts you back on your last safe footing.</li>
+ *   helps; no skill perk softens a fall (Robb 2026-12-13). Nobody is caught at the edge any more (2026-12-17, the
+ *   new isle): whoever goes over it falls, as everywhere else.</li>
  * </ul>
  */
 public final class Traversal implements Listener {
@@ -44,9 +43,8 @@ public final class Traversal implements Listener {
     private final Map<UUID, Ride> rides = new HashMap<>();
     private final Map<UUID, Long> graceUntil = new HashMap<>();
     private final Map<UUID, Long> cooldownUntil = new HashMap<>();
-    private final Map<UUID, Location> safe = new HashMap<>();
-    /** Last time each player stood on the isle — only they get rescued (nobody is pulled up from below). */
-    private final Map<UUID, Long> lastOnIsle = new HashMap<>();
+    /** When each player was last told that a vent is above their level (a quiet line, at most every 8 s). */
+    private final Map<UUID, Long> toldLevel = new HashMap<>();
     private int tick;
 
     private static final class Ride {
@@ -77,7 +75,7 @@ public final class Traversal implements Listener {
         }
         long now = System.currentTimeMillis();
         for (Player player : onIsle) {
-            if (rides.containsKey(player.getUniqueId()) || player.isSneaking() || player.isFlying()
+            if (rides.containsKey(player.getUniqueId()) || player.isSneaking() || player.isFlying() || player.isInsideVehicle()
                     || player.getGameMode() == GameMode.SPECTATOR) {
                 continue;
             }
@@ -91,18 +89,37 @@ public final class Traversal implements Listener {
                 double dz = feet.getZ() - draft.fz();
                 double dy = feet.getY() - draft.fy();
                 if (dx * dx + dz * dz <= 1.3d * 1.3d && dy > -1.0d && dy < 2.0d) {
-                    begin(player, draft);
+                    if (carries(player, draft)) {
+                        begin(player, draft);
+                    } else {
+                        tooLow(player, draft, now);
+                    }
                     break;
                 }
             }
         }
         if (tick % 20 == 0) {
             puffVents(onIsle);
-            recordSafe(onIsle);
         }
-        if (tick % 10 == 0) {
-            rescue();
+    }
+
+    /** The vent carries this player: staff always, everyone else from its level on. */
+    boolean carries(Player player, ForageConfig.Updraft draft) {
+        if (draft.level() <= 0 || player.getGameMode() == GameMode.CREATIVE) {
+            return true;
         }
+        return ForageBridge.level(player) >= draft.level();
+    }
+
+    private void tooLow(Player player, ForageConfig.Updraft draft, long now) {
+        Long last = toldLevel.get(player.getUniqueId());
+        if (last != null && now - last < 8_000L) {
+            return;
+        }
+        toldLevel.put(player.getUniqueId(), now);
+        ForageText.bar(player, "§f≋ " + draft.display() + " §8· §7" + ForageText.t(player,
+                "the wind carries foragers of level " + draft.level() + " §8(you: " + ForageBridge.level(player) + ")",
+                "der Wind trägt Holzfäller ab Stufe " + draft.level() + " §8(du: " + ForageBridge.level(player) + ")"));
     }
 
     // ------------------------------------------------------------------ updrafts
@@ -205,64 +222,6 @@ public final class Traversal implements Listener {
         // a deadly fall is deadly, as in vanilla (Robb 2026-12-06); no perk softens it (2026-12-13)
     }
 
-    private void recordSafe(List<Player> onIsle) {
-        int floor = isle.config().tuningInt("fall-catch-floor-y", 70);
-        long now = System.currentTimeMillis();
-        for (Player player : onIsle) {
-            lastOnIsle.put(player.getUniqueId(), now);
-            Location at = player.getLocation();
-            if (at.getY() < floor + 2 || !player.isOnGround() || player.isInWater()) {
-                continue;
-            }
-            Block below = at.clone().subtract(0, 0.2, 0).getBlock();
-            Material type = below.getType();
-            if (!type.isSolid() || type == Material.MAGMA_BLOCK || type.name().endsWith("_LEAVES")) {
-                continue;
-            }
-            safe.put(player.getUniqueId(), at.clone());
-        }
-    }
-
-    private void rescue() {
-        World world = isle.isleWorld();
-        if (world == null) {
-            return;
-        }
-        int floor = isle.config().tuningInt("fall-catch-floor-y", 70);
-        for (Player player : world.getPlayers()) {
-            Location at = player.getLocation();
-            if (at.getY() >= floor || player.getGameMode() == GameMode.CREATIVE || player.getGameMode() == GameMode.SPECTATOR) {
-                continue;
-            }
-            if (!isle.inFootprintXZ(at)) {
-                continue;
-            }
-            // Only someone who just fell off the isle — never a player who was down there anyway.
-            Long seen = lastOnIsle.get(player.getUniqueId());
-            if (seen == null || System.currentTimeMillis() - seen > 30_000L) {
-                continue;
-            }
-            Location back = safe.get(player.getUniqueId());
-            if (back == null || back.getWorld() != world) {
-                Landmark landing = isle.config().landmark("landing");
-                back = landing == null ? null : landing.anchor(world);
-            }
-            if (back == null) {
-                continue;
-            }
-            back = back.clone();
-            back.setYaw(at.getYaw());
-            back.setPitch(at.getPitch());
-            player.setFallDistance(0f);
-            player.setVelocity(new Vector());
-            player.teleport(back);
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SLOW_FALLING, 60, 0, false, false, true));
-            graceUntil.put(player.getUniqueId(), System.currentTimeMillis() + 4_000L);
-            player.playSound(back, Sound.ITEM_TRIDENT_RIPTIDE_2, SoundCategory.PLAYERS, 0.7f, 1.4f);
-            ForageText.bar(player, "§f≋ The wind puts you back on the island.");
-        }
-    }
-
     public int riding() {
         return rides.size();
     }
@@ -273,8 +232,7 @@ public final class Traversal implements Listener {
         rides.remove(id);
         graceUntil.remove(id);
         cooldownUntil.remove(id);
-        safe.remove(id);
-        lastOnIsle.remove(id);
+        toldLevel.remove(id);
     }
 
     void clear() {

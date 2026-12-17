@@ -136,7 +136,7 @@ public final class GroveLesson {
                             "§7Sieben Wälder. Du bestimmst, wohin jeder Baum fällt."), 60);
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.PLAYERS, 0.8f, 1.1f);
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
-            player.sendMessage(t(player,
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, t(player,
                     "§2❦ §fIsle lesson §8· §aMiss Canopy §7is waiting at the Landing — follow the bar up top.",
                     "§2❦ §fInsel-Lektion §8· §aMiss Canopy §7wartet am Anleger — folg der Leiste oben."));
         }, 50L);
@@ -388,7 +388,7 @@ public final class GroveLesson {
         }
         armed.remove(finder);
         arm(player, profile);
-        player.sendMessage(t(player, "§7It wilted. §fNext fell drops another — grab it this time.",
+        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, t(player, "§7It wilted. §fNext fell drops another — grab it this time.",
                 "§7Verwelkt. §fDer nächste Fall lässt noch einen fallen — schnapp ihn dir diesmal."));
     }
 

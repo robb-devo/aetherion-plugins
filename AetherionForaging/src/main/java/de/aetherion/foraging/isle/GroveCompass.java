@@ -80,7 +80,7 @@ public final class GroveCompass {
             long coins = 250L;
             ForageBridge.coins(player, coins);
             ForageBridge.bonus(player, 30);
-            player.sendMessage("§2❦ Discovered §8· " + grove.colored() + " §8· §6+" + coins + " coins §8· §7"
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2❦ Discovered §8· " + grove.colored() + " §8· §6+" + coins + " coins §8· §7"
                     + profile.groves.size() + "/" + Grove.values().length + " forests");
             if (profile.groves.size() >= Grove.values().length && profile.flags.add("grove_walker")) {
                 ForageText.card(player, "§2Grove Walker", "§7You have walked all seven forests", 60);
@@ -102,7 +102,7 @@ public final class GroveCompass {
         profile.dirty = true;
         ForageBridge.coins(player, 150L);
         ForageBridge.bonus(player, 20);
-        player.sendMessage("§2✧ Found §8· " + place.colored() + (place.blurb().isBlank() ? "" : " §8· §7" + place.blurb()));
+        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2✧ Found §8· " + place.colored() + (place.blurb().isBlank() ? "" : " §8· §7" + place.blurb()));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.5f);
         int total = isle.config().landmarks().size();
         long found = isle.config().landmarks().keySet().stream().filter(profile.places::contains).count();
@@ -226,7 +226,7 @@ public final class GroveCompass {
         if (at == null) {
             return;
         }
-        player.sendMessage("§2Tour §8(" + (profile.tourStep + 1) + "/" + TOUR.length + ") §8· " + TOUR_LINES[profile.tourStep]);
+        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2Tour §8(" + (profile.tourStep + 1) + "/" + TOUR.length + ") §8· " + TOUR_LINES[profile.tourStep]);
         point(player, tourName(who), at);
     }
 
@@ -252,7 +252,7 @@ public final class GroveCompass {
             stop(player);
             ForageBridge.coins(player, 750L);
             isle.standing().add(player, profile, 1, "tour");
-            player.sendMessage("§2Tour done §8· §6+750 coins §8· §7the island is yours. §f/grove §7is your journal.");
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2Tour done §8· §6+750 coins §8· §7the island is yours. §f/grove §7is your journal.");
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.3f);
             return;
         }

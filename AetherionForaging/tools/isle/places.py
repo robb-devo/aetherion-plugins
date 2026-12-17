@@ -404,8 +404,11 @@ def foraging_config(I, rows):
     res = P.RESERVE["box"]
     door = I.mark("root_door")
     st = I.mark("landing")["stage"]
+    forest, H = I.f["forest"], I.f["H"]
+    floors = {name: int(np.percentile(H[forest == spec["code"]], 2)) for name, spec in P.FORESTS.items()}
     extra = {
         "gates": gates,
+        "floors": floors,
         "lift": {"display": lift["name"], "level": lift["level"], "base": xyz(*lift["base"]),
                  "top": xyz(*lift["top"]), "shaft-min": xyz(s[0], s[1], s[2]), "shaft-max": xyz(s[3], s[4], s[5])},
         "no-fell": {"min": xyz(nf[0], nf[1], nf[2]), "max": xyz(nf[3], nf[4], nf[5])},
@@ -428,7 +431,9 @@ def foraging_config(I, rows):
         "the Java round makes a click on that barrier open the rite (no enchanting table block any more).",
         "isle-guide: Miss Canopy at her post. placed false: she is seated anew at the first start.",
         "gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's",
-        "no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4.",
+        "no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4. floors: the lowest",
+        "ground of each forest (2nd percentile of its columns); the district check counts a player in a forest",
+        "only from one block under that floor up, so nobody at the foot of a higher forest's wall is turned back.",
         "no-fell: the Old Heart's wood (8,000+ blocks, none beside a leaf, so the axe finds no crown). The box also",
         "holds %d fellable trees of the forests round the summit, so the rule is NOT \"nothing in the box falls\":" % n_in,
         "inside the box a fell whose log walk reaches ForagingListener's cap (more than 96 logs) is the Old Heart",

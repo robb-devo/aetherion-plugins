@@ -31,7 +31,9 @@ public final class ForageConfig {
     private final Map<String, Landmark> landmarks = new LinkedHashMap<>();
     private final Map<String, Updraft> updrafts = new LinkedHashMap<>();
 
-    public record Updraft(String id, String display, double fx, double fy, double fz, double tx, double ty, double tz) {
+    /** A vent: from its foot to the ledge it glides onto; {@code level} = the Foraging level it carries from (0 = all). */
+    public record Updraft(String id, String display, double fx, double fy, double fz, double tx, double ty, double tz,
+                          int level) {
     }
 
     public ForageConfig(AetherionForaging plugin) {
@@ -73,7 +75,7 @@ public final class ForageConfig {
                 }
                 String key = id.toLowerCase(Locale.ROOT);
                 updrafts.put(key, new Updraft(key, sec.getString("display", ForageText.pretty(id)),
-                        from[0], from[1], from[2], to[0], to[1], to[2]));
+                        from[0], from[1], from[2], to[0], to[1], to[2], Math.max(0, sec.getInt("level", 0))));
             }
         }
     }

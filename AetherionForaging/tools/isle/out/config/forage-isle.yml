@@ -214,8 +214,6 @@ tuning:
   widowmaker-chance: 0.12
   # District extras (saplings, petals, cocoa…) per fell.
   extras-chance: 0.22
-  # Fall-catch: below this y inside the isle footprint you get pulled back to your last safe spot.
-  fall-catch-floor-y: 70
   updraft-speed: 1.05
 
 events:

@@ -266,7 +266,7 @@ public final class CrownFinds implements Runnable {
         isle.board().noteFind(player, profile, data);
         boolean record = isle.profiles().offerRecord("find." + data.find().id(), player, data.grams(), data.grade().display);
         String head = midAir ? "§e✦ Caught mid-air! §8(+10% weight) §8· " : "§e✦ Crown Find §8· ";
-        player.sendMessage(head + data.grade().colored() + " " + data.find().colored() + " §8· §f" + ForageText.grams(data.grams())
+        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL, head + data.grade().colored() + " " + data.find().colored() + " §8· §f" + ForageText.grams(data.grams())
                 + (record ? " §6§l★ isle record" : ""));
         player.playSound(player.getLocation(), Sound.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.8f, midAir ? 1.6f : 1.1f);
         if (data.grade().atLeast(Grade.PRISTINE)) {
@@ -274,7 +274,7 @@ public final class CrownFinds implements Runnable {
         }
         if (data.grade() == Grade.HEARTSONG) {
             for (Player other : isle.playersOnIsle()) {
-                other.sendMessage("§6§l✦ HEARTSONG §8· §f" + player.getName() + " §7caught a " + data.find().colored()
+                ForageText.notice(other, de.aetherion.core.api.BarChrome.Icon.CRYSTAL, "§6§l✦ HEARTSONG §8· §f" + player.getName() + " §7caught a " + data.find().colored()
                         + " §7(" + ForageText.grams(data.grams()) + ")");
             }
         }
