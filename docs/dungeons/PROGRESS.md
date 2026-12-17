@@ -29,6 +29,40 @@ Props: `python3 AetherionItems/tools/gen_world_props.py` (family `dungeon_props.
 rewrites 23 older textures byte-different but pixel-same: `git checkout -- AetherionItems/resourcepack/assets/
 aetherion/textures/item/world/` before a commit, then add only the `dgn_*` files.
 
+## 2026-12-17 midday: Robb's first run, the first polish (Opus)
+
+Robb played Floor 1 live ("HOOOLY SHIT das is next level") and named what was missing. Built on branch
+`claude/deep-polish`:
+
+- **"hier erklärt niemand irgendwas, es gibt nur stille menüs".** The Keeper, the Scribe and the smith talk before
+  their menus open (`ui/Desk`: the Quests bubble, the menu behind a gold chip, a newcomer's questions as chips, an
+  answer of one or two lines, the NPC's plate away while the bubble is up). The words: `hub/HubTalk`. The Keeper
+  welcomes a newcomer once (three lines); the Gate Warden tells a newcomer how a run goes before "Ready?" (two
+  lines) and calls them over with the gold "!". Both are kept in the player's record (`deep_runs`: `heard`).
+  Without a bubble (Quests off, classic talk) the menus open as before; never chat.
+- **"keinerlei weg weiser".** A newcomer's arrival card says to follow the arrows; ground arrows (Quests
+  `guideTo`) and the compass mark lead to the Keeper until he was heard, and to the open floor door once he opened
+  it. The NPC plates say what each one is for; an open floor's door says the Keeper opens it.
+- **"oben rechts, die anzeige. wirkt etwas wirr".** The run was four HUD cards (goal, party, clock, map) and the HUD
+  draws three, so the map never showed. Now ONE mission card (`RunHud`): the thing to do now with an arrow and
+  metres to it (the HUD puts them in the header), the clock against par under it (in the lobby: who is ready and the
+  countdown). The compass mark points where the arrow does: the Warden, the fighting room, the next open room (the
+  spine first), after the boss the player's own Reliquary, then the stair (`Run.next`).
+- **Party members with their health under the status tile** (Items `PartyPlate`, any world): heart, name, bar per
+  mate on this server; a shade is grey (Core `PartyFrames`).
+- **"die map oben rechts ... wenn die funktioniert".** The floor turns in the compass: Core `HudMap` (a plugin hands
+  boxes and paints), Items lays them out of plain squares (`MiniMap.plan`, font `aetherion:map` slot 63, 10 paints x
+  8 sizes, `gen_minimap.py --font`), Dungeons `run/hud/RunMap` paints rooms by stage (dark, open, fighting, done,
+  Warden, arena, way out) and passages lit once open, 3 blocks a pixel.
+- **Chests: no marking ("wir haben ja den skill dafür").** The skill's glow was only words on the node: now a casket
+  that still holds something for a player glows for them through walls within Chest Sight's reach (12/24/48 blocks,
+  `Caskets.sight`, a glowing twin shown only to them). The rank-3 secret marks used `secret-sight-value: 3.0`, which
+  every rank passed (the node's value is its reach): now 48.
+- Not touched: the restart in his run was another round going live.
+
+Tests: Core 101, Items 175, Dungeons 37 green (new: `MiniMapPlanTest`, `WayArrowTest`, the `heard` record, the
+bench walks the compass plan). HUD pictures from the real painter: `hud_preview.py`. Not seen in a client yet.
+
 ## 2026-12-17 night: the test pass (Opus)
 
 Everything that can be tested without a server or a client, after Floor 3 was done:

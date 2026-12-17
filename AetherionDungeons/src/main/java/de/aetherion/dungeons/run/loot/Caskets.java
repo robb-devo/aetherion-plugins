@@ -14,6 +14,7 @@ import de.aetherion.dungeons.ui.Notes;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -36,6 +37,7 @@ import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Caskets and Reliquaries: a body and a lid as props that rise out of the floor; opened, the lid lifts and tilts
@@ -56,6 +58,10 @@ public final class Caskets {
         final ItemDisplay lid;
         final Interaction click;
         final Set<UUID> paid = new HashSet<>();
+        /** Who sees the body's glowing twin instead of the body (Chest Sight). */
+        final Set<UUID> lit = new HashSet<>();
+        ItemDisplay glow;
+        boolean risen;
         boolean open;
 
         Casket(LootTables.Kind kind, Location at, float yaw, UUID owner, Function<Player, List<LootTables.Draw>> draws) {
@@ -85,6 +91,51 @@ public final class Caskets {
                 Props.glide(lid, Props.pose(yaw, scale, 0.5f * scale, 0f), rise);
                 sounds.at(at, "casket-rise");
             }, 2L);
+            Bukkit.getScheduler().runTaskLater(plugin, () -> risen = true, 3L + rise);
+        }
+
+        /** It still holds something for this player: shut, theirs (or everyone's) and not yet paid out to them. */
+        boolean waiting(Player player) {
+            return risen && !open && !paid.contains(player.getUniqueId())
+                    && (owner == null || owner.equals(player.getUniqueId()));
+        }
+
+        /** Shows this player the glowing twin (on) or the plain body (off). */
+        void light(Player player, boolean on) {
+            UUID id = player.getUniqueId();
+            if (on == lit.contains(id) || !body.isValid()) {
+                return;
+            }
+            if (on) {
+                if (glow == null || !glow.isValid()) {
+                    glow = twin();
+                }
+                lit.add(id);
+                player.showEntity(plugin, glow);
+                player.hideEntity(plugin, body);
+            } else {
+                lit.remove(id);
+                player.showEntity(plugin, body);
+                if (glow != null && glow.isValid()) {
+                    player.hideEntity(plugin, glow);
+                }
+            }
+        }
+
+        private ItemDisplay twin() {
+            return at.getWorld().spawn(body.getLocation(), ItemDisplay.class, d -> {
+                d.setPersistent(false);
+                d.setVisibleByDefault(false);
+                d.setItemStack(body.getItemStack());
+                d.setItemDisplayTransform(body.getItemDisplayTransform());
+                d.setViewRange(body.getViewRange());
+                d.setShadowRadius(0f);
+                d.setBillboard(Display.Billboard.FIXED);
+                d.setBrightness(body.getBrightness());
+                d.setTransformation(Props.pose(yaw, scale, 0.5f * scale, 0f));
+                d.setGlowing(true);
+                d.setGlowColorOverride(Color.fromRGB(tune.i("casket.sight-glow-rgb")));
+            });
         }
 
         public Location at() {
@@ -93,6 +144,11 @@ public final class Caskets {
 
         public boolean opened() {
             return open;
+        }
+
+        /** Whose Reliquary this is; null for a casket that pays everyone present. */
+        public UUID owner() {
+            return owner;
         }
     }
 
@@ -121,6 +177,30 @@ public final class Caskets {
 
     public List<Casket> all() {
         return new ArrayList<>(byClick.values());
+    }
+
+    /**
+     * The Dungeon tree's Chest Sight ("Reliquaries within {v} glow"; until 2026-12-17 only the words on the node, and
+     * Robb's first run asked for chests that show: "nich markieren. wir haben ja den skill dafür"): a casket that still
+     * holds something for a player glows for them, through walls, while it lies within their node's reach
+     * ({@code reach}, blocks; 0 without the node). Everyone else sees the plain casket.
+     */
+    public void sight(List<Player> players, ToDoubleFunction<Player> reach) {
+        if (byClick.isEmpty() || players.isEmpty()) {
+            return;
+        }
+        double[] far = new double[players.size()];
+        for (int i = 0; i < far.length; i++) {
+            far[i] = Math.max(0.0, reach.applyAsDouble(players.get(i)));
+        }
+        for (Casket casket : byClick.values()) {
+            for (int i = 0; i < far.length; i++) {
+                Player player = players.get(i);
+                boolean on = far[i] > 0.0 && casket.waiting(player) && player.getWorld() == casket.at.getWorld()
+                        && player.getLocation().distanceSquared(casket.at) <= far[i] * far[i];
+                casket.light(player, on);
+            }
+        }
     }
 
     /** A click on something in the run: true when it was a casket. */

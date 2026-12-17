@@ -1,5 +1,6 @@
 package de.aetherion.dungeons.run;
 
+import de.aetherion.core.api.HudMap;
 import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.config.Sounds;
 import de.aetherion.dungeons.config.Tune;
@@ -11,7 +12,6 @@ import de.aetherion.dungeons.run.world.BuiltRun;
 import de.aetherion.dungeons.run.world.RunForge;
 import de.aetherion.dungeons.run.world.RunWorlds;
 import de.aetherion.dungeons.run.hud.RunHud;
-import de.aetherion.dungeons.run.hud.RunMap;
 import de.aetherion.dungeons.run.loot.LootTables;
 import de.aetherion.dungeons.run.mob.FloorTable;
 import de.aetherion.dungeons.run.pool.FloorPool;
@@ -49,7 +49,6 @@ public final class RunManager {
     public final FloorTable table;
     public final LootTables loot;
     public final Grade.Rules gradeRules;
-    public final RunMap.Glyphs glyphs;
     public final DeepRuns runs;
     public final Records records;
     public final RunHud hud = new RunHud();
@@ -74,7 +73,6 @@ public final class RunManager {
         this.table = new FloorTable(tune.floors());
         this.loot = new LootTables(tune.loot());
         this.gradeRules = Grade.Rules.of(tune.section("grade"));
-        this.glyphs = RunMap.Glyphs.of(tune.section("map"));
         for (String problem : table.problems()) {
             plugin.getLogger().warning("floors.yml: " + problem);
         }
@@ -117,6 +115,15 @@ public final class RunManager {
             // no bodies on this backend: the Gate Warden is a click box then
         }
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        try {
+            // the run's rooms in the compass (Items draws the plan; a run is laid out anew every time)
+            HudMap.source(plugin.getName(), player -> {
+                Run run = of(player);
+                return run == null || player.getWorld() != run.built.world ? null : run.mapPlan(player);
+            });
+        } catch (LinkageError ignored) {
+            // an older Core: the compass stays bare in the Deep
+        }
     }
 
     public void toHub(Consumer<Player> way) {
@@ -295,6 +302,11 @@ public final class RunManager {
         }
         forge.close();
         hud.clear();
+        try {
+            HudMap.remove(plugin.getName());
+        } catch (LinkageError ignored) {
+            // an older Core
+        }
         BuildJob.forgetPalettes();
         try {
             FancyBody.removeAll(WARDEN_PREFIX);

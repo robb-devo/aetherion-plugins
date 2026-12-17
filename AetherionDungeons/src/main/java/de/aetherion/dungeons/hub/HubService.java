@@ -1,8 +1,10 @@
 package de.aetherion.dungeons.hub;
 
 import de.aetherion.core.api.AetherServices;
+import de.aetherion.core.api.CompassGoal;
 import de.aetherion.core.api.DeepAccess;
 import de.aetherion.core.api.HudStage;
+import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.exile.Say;
 import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.bridge.PartyBridge;
@@ -20,6 +22,7 @@ import de.aetherion.dungeons.run.world.RunWorlds;
 import de.aetherion.dungeons.run.mob.FloorSpec;
 import de.aetherion.dungeons.run.pool.GateSpec;
 import de.aetherion.dungeons.run.pool.PropRow;
+import de.aetherion.dungeons.ui.Desk;
 import de.aetherion.dungeons.ui.Notes;
 import de.aetherion.dungeons.ui.Plates;
 
@@ -56,6 +59,11 @@ import java.util.function.Consumer;
  * The Undercroft: where parties meet between runs. The Keeper and his ledger, the Scribe and the records wall,
  * the smith's bench, the three floor doors (each with a plate that tells every player their own state), the way
  * in from the main world and the stair back up to it.
+ *
+ * <p>Since Robb's first run (2026-12-17: "hier erklärt niemand irgendwas, es gibt nur stille menüs. keinerlei weg
+ * weiser") the three of them talk before their menus open ({@link Desk}: the menu behind a gold chip, a newcomer's
+ * questions as the other chips), the Keeper welcomes a newcomer once, and the way is shown: arrows on the ground and
+ * the compass's mark to the Keeper until he was heard, and to the open door once he opened it.
  */
 public final class HubService implements Listener {
 
@@ -82,6 +90,9 @@ public final class HubService implements Listener {
     private final Set<UUID> asking = new HashSet<>();
     private final Map<UUID, Long> returned = new HashMap<>();
     private HubWorld hub;
+    private Desk keeper;
+    private Desk scribe;
+    private Desk smith;
     private Interaction bench;
     private BukkitTask task;
     private boolean standing;
@@ -135,8 +146,11 @@ public final class HubService implements Listener {
         float scale = (float) tune.d("hub.plates.scale");
         float view = (float) tune.d("hub.plates.view-range");
         double npcLift = tune.d("hub.plates.npc-lift");
-        body("keeper", "dungeon_keeper", "Keeper of the Deep", "Hüter der Tiefe", scale, view, npcLift);
-        body("scribe", "dungeon_scribe", "The Scribe", "Der Schreiber", scale, view, npcLift);
+        desks();
+        body("keeper", "dungeon_keeper", "Keeper of the Deep", "Hüter der Tiefe", "Descend · Questions",
+                "Hinabsteigen · Fragen", keeper, scale, view, npcLift);
+        body("scribe", "dungeon_scribe", "The Scribe", "Der Schreiber", "Records · Grades", "Rekorde · Wertung",
+                scribe, scale, view, npcLift);
         Location station = hub.at("station");
         if (station != null) {
             String skin = tune.s("hub.smith-skin");
@@ -152,7 +166,9 @@ public final class HubService implements Listener {
                 });
             }
             plates.add(station.clone().add(0, npcLift, 0), scale, view, 200,
-                    player -> "§6" + Say.t(player, "Reliquary Bench", "Reliquienbank"));
+                    player -> smith != null && smith.talking(player) ? null
+                            : "§6" + Say.t(player, "Reliquary Bench", "Reliquienbank") + "\n§7"
+                            + Say.t(player, "Cores · Recast · Traits", "Kerne · Umschmieden · Eigenschaften"));
         }
         for (FloorSpec spec : manager.table.floors().values()) {
             door(spec, scale, view);
@@ -161,11 +177,11 @@ public final class HubService implements Listener {
         try {
             FancyBody.onClick(plugin, BODY_PREFIX, (player, name, left) -> {
                 if (name.endsWith("keeper")) {
-                    ledger.keeper(player);
+                    talkKeeper(player);
                 } else if (name.endsWith("scribe")) {
-                    ledger.scribe(player);
+                    talk(player, scribe, ledger::scribe);
                 } else if (name.endsWith("smith")) {
-                    openStation(player);
+                    talk(player, smith, this::openStation);
                 }
             });
         } catch (RuntimeException | LinkageError ignored) {
@@ -176,13 +192,100 @@ public final class HubService implements Listener {
         plugin.getLogger().info("The Undercroft stands in " + hub.world.getName() + ".");
     }
 
-    private void body(String mark, String skin, String nameEn, String nameDe, float scale, float view, double lift) {
+    private void body(String mark, String skin, String nameEn, String nameDe, String whatEn, String whatDe, Desk desk,
+                      float scale, float view, double lift) {
         Location at = hub.at(mark);
         if (at == null) {
             return;
         }
         spawnBody(mark, skin, at);
-        plates.add(at.clone().add(0, lift, 0), scale, view, 200, player -> "§e" + Say.t(player, nameEn, nameDe));
+        // the name and what to come for; away while the bubble is up (both sit over the head)
+        plates.add(at.clone().add(0, lift, 0), scale, view, 200, player -> desk != null && desk.talking(player) ? null
+                : "§e" + Say.t(player, nameEn, nameDe) + "\n§7" + Say.t(player, whatEn, whatDe));
+    }
+
+    // ------------------------------------------------------------------ the people who explain
+
+    private void desks() {
+        Location keeperAt = hub.at("keeper");
+        Location scribeAt = hub.at("scribe");
+        Location stationAt = hub.at("station");
+        if (keeperAt != null) {
+            keeper = new Desk("dgn_keeper", "Keeper of the Deep", "Hüter der Tiefe", "§e", () -> keeperAt,
+                    player -> HubTalk.keeperOpener(player, manager.runs.cleared(player.getUniqueId(), 1)),
+                    "Descend…", "Hinabsteigen…", ledger::keeper, HubTalk.keeper(), plates::refresh);
+        }
+        if (scribeAt != null) {
+            scribe = new Desk("dgn_scribe", "The Scribe", "Der Schreiber", "§e", () -> scribeAt, HubTalk::scribeOpener,
+                    "Records…", "Chronik…", ledger::scribe, HubTalk.scribe(), plates::refresh);
+        }
+        if (stationAt != null) {
+            smith = new Desk("dgn_smith", "The Smith", "Der Schmied", "§6", () -> stationAt, HubTalk::smithOpener,
+                    "Reliquary Bench…", "Reliquienbank…", this::openStation, HubTalk.smith(), plates::refresh);
+        }
+    }
+
+    /** A click on someone with a desk: their bubble, or (no bubble for this player) their menu as before. */
+    private void talk(Player player, Desk desk, Consumer<Player> menu) {
+        if (desk == null || !desk.click(player)) {
+            menu.accept(player);
+        }
+    }
+
+    /** The Keeper: a newcomer's welcome the first time, then his desk; the ledger without a bubble. */
+    private void talkKeeper(Player player) {
+        UUID id = player.getUniqueId();
+        boolean heard = manager.runs.heard(id, "keeper");
+        if (keeper != null && keeper.open(player, heard ? List.of() : HubTalk.welcome(player))) {
+            if (!heard && keeper.talking(player)) {
+                manager.runs.hear(id, "keeper");
+                unpoint(player);
+            }
+            return;
+        }
+        ledger.keeper(player);
+    }
+
+    /**
+     * The way for a newcomer: arrows on the ground and the compass's mark to the Keeper, until he was heard. A quest's
+     * own target wins the compass (Core CompassGoal), and the arrows end when the player is there.
+     */
+    private void guideToKeeper(Player player) {
+        Location at = hub == null ? null : hub.at("keeper");
+        if (at == null || manager.runs.heard(player.getUniqueId(), "keeper")) {
+            return;
+        }
+        point(player, at, tune.i("hub.guide-seconds"));
+    }
+
+    private final Set<UUID> pointed = new HashSet<>();
+
+    private void point(Player player, Location at, int seconds) {
+        try {
+            CompassGoal.set(player, at);
+            pointed.add(player.getUniqueId());
+        } catch (LinkageError ignored) {
+            // an older Core: the arrows alone
+        }
+        TalkAccess talk = AetherServices.talk();
+        if (talk != null) {
+            try {
+                talk.guideTo(player, at, "deep_hub", Math.max(5, seconds));
+            } catch (RuntimeException | LinkageError ignored) {
+                // an older Quests: the compass alone
+            }
+        }
+    }
+
+    /** Takes back the compass mark the hub set (a run's own mark is the run's). */
+    private void unpoint(Player player) {
+        if (pointed.remove(player.getUniqueId())) {
+            try {
+                CompassGoal.clear(player);
+            } catch (LinkageError ignored) {
+                // an older Core
+            }
+        }
     }
 
     private boolean spawnBody(String name, String skin, Location at) {
@@ -221,7 +324,8 @@ public final class HubService implements Listener {
                 state = "§6" + (german ? "Bezwungen · " : "Cleared · ") + Grade.clock(entry.bestSeconds())
                         + (entry.bestGrade() == null ? "" : " · " + entry.bestGrade().name());
             } else {
-                state = "§a" + (german ? "Offen" : "Open");
+                state = "§a" + (german ? "Offen" : "Open") + "\n§7"
+                        + (german ? "Der Hüter öffnet die Tür" : "The Keeper opens the door");
             }
             return head + "\n" + state;
         });
@@ -286,9 +390,18 @@ public final class HubService implements Listener {
         player.setFallDistance(0f);
         player.teleport(at);
         if (card) {
-            HudStage.place(player, manager.table.say(player, hub.pool.name),
-                    Say.t(player, "Speak to the Keeper to descend.", "Sprich mit dem Hüter, um hinabzusteigen."));
+            boolean heard = manager.runs.heard(player.getUniqueId(), "keeper");
+            HudStage.place(player, manager.table.say(player, hub.pool.name), heard
+                    ? Say.t(player, "Speak to the Keeper to descend.", "Sprich mit dem Hüter, um hinabzusteigen.")
+                    : Say.t(player, "Follow the arrows to the Keeper of the Deep.",
+                            "Folge den Pfeilen zum Hüter der Tiefe."));
             sounds.to(player, "floor-arrive");
+            // after the teleport has settled, so the arrows start from where the player stands
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (player.isOnline() && here(player.getWorld())) {
+                    guideToKeeper(player);
+                }
+            }, 10L);
         }
         plates.refresh(player);
         return true;
@@ -387,6 +500,9 @@ public final class HubService implements Listener {
             if (member != null) {
                 Notes.lane(member, "§f" + Say.t(member, "The door of Floor " + floor + " stands open. Walk through.",
                         "Die Tür zu Ebene " + floor + " steht offen. Geh hindurch."));
+                if (at != null) {
+                    point(member, at, tune.i("hub.door-wait-seconds"));
+                }
             }
         }
     }
@@ -417,6 +533,11 @@ public final class HubService implements Listener {
         age++;
         if (!standing()) {
             return;
+        }
+        for (Desk desk : new Desk[] {keeper, scribe, smith}) {
+            if (desk != null) {
+                desk.tick();
+            }
         }
         int[] stair = hub.box("return_box");
         long now = System.currentTimeMillis();
@@ -453,7 +574,10 @@ public final class HubService implements Listener {
                 boolean through = door != null && member.getLocation().distanceSquared(door) <= reach * reach;
                 if ((through || over) && !wait.run.closed()) {
                     wait.party.remove(id);
+                    unpoint(member);
                     manager.enter(wait.run, member);
+                } else if (over) {
+                    unpoint(member);
                 }
             }
             if (over || wait.party.isEmpty()) {
@@ -507,9 +631,16 @@ public final class HubService implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
-        plates.forget(event.getPlayer());
-        asking.remove(event.getPlayer().getUniqueId());
-        returned.remove(event.getPlayer().getUniqueId());
+        Player player = event.getPlayer();
+        plates.forget(player);
+        asking.remove(player.getUniqueId());
+        returned.remove(player.getUniqueId());
+        pointed.remove(player.getUniqueId());
+        for (Desk desk : new Desk[] {keeper, scribe, smith}) {
+            if (desk != null) {
+                desk.forget(player);
+            }
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -517,7 +648,7 @@ public final class HubService implements Listener {
         if (bench != null && event.getRightClicked().getUniqueId().equals(bench.getUniqueId())
                 && event.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) {
             event.setCancelled(true);
-            openStation(event.getPlayer());
+            talk(event.getPlayer(), smith, this::openStation);
         }
     }
 
@@ -563,6 +694,14 @@ public final class HubService implements Listener {
             task = null;
         }
         AetherServices.removeLangListener(langListener);
+        for (Desk desk : new Desk[] {keeper, scribe, smith}) {
+            if (desk != null) {
+                desk.close();
+            }
+        }
+        keeper = null;
+        scribe = null;
+        smith = null;
         plates.clear();
         if (bench != null) {
             bench.remove();

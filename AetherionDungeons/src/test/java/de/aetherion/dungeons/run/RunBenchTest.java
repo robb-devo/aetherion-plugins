@@ -5,7 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import de.aetherion.dungeons.config.Tune;
+import de.aetherion.core.api.HudMap;
 import de.aetherion.dungeons.run.hud.RunMap;
 import de.aetherion.dungeons.run.plan.Link;
 import de.aetherion.dungeons.run.plan.PlacedRoom;
@@ -47,15 +47,14 @@ class RunBenchTest {
     private void playThousand(String folder) {
         FloorPool pool = Pools.real(folder, false);
         RunPlanner planner = new RunPlanner(pool);
-        RunMap.Glyphs glyphs = RunMap.Glyphs.of(Tune.defaults(getClass().getClassLoader()).section("map"));
         for (long seed = 1; seed <= SEEDS; seed++) {
             RunPlan plan = planner.plan(seed);
             assertNotNull(plan, "seed " + seed);
-            play(plan, new Random(seed), glyphs);
+            play(plan, new Random(seed));
         }
     }
 
-    private static void play(RunPlan plan, Random rng, RunMap.Glyphs glyphs) {
+    private static void play(RunPlan plan, Random rng) {
         RunProgress progress = new RunProgress(plan);
         PlacedRoom warden = plan.first(Role.WARDEN);
         PlacedRoom boss = plan.first(Role.BOSS);
@@ -64,6 +63,15 @@ class RunBenchTest {
         for (Link link : plan.links) {
             assertFalse(progress.open(link), at + ": a gate is up before the party is ready");
         }
+        // the compass before the start: every passage dark, the way's end (hall, arena, way out) in its own paint
+        HudMap.Plan first = RunMap.lay(plan, progress, 4, Set.of());
+        assertEquals(plan.links.size() + plan.rooms.size(), first.boxes().size(), at);
+        for (int i = 0; i < plan.links.size(); i++) {
+            assertEquals(HudMap.Paint.PATH_DARK, first.boxes().get(i).paint(), at);
+        }
+        assertEquals(HudMap.Paint.WARDEN, paintOf(first, plan, warden), at);
+        assertEquals(HudMap.Paint.BOSS, paintOf(first, plan, boss), at);
+        assertEquals(HudMap.Paint.EXIT, paintOf(first, plan, exit), at);
         assertFalse(progress.begin().isEmpty(), at + ": the lobby opens something");
         assertTrue(progress.begun(), at);
         int steps = 0;
@@ -95,7 +103,10 @@ class RunBenchTest {
                 for (Link link : plan.from(index)) {
                     assertFalse(progress.open(link), at + ": a way out is open in a fight");
                 }
-                assertFalse(RunMap.render(plan, progress, index, Set.of(index), glyphs).isBlank(), at);
+                HudMap.Plan map = RunMap.lay(plan, progress, 4, Set.of(index));
+                assertEquals(plan.links.size() + plan.rooms.size() + 1, map.boxes().size(), at);
+                assertEquals(HudMap.Paint.FIGHT, paintOf(map, plan, room), at);
+                assertEquals(HudMap.Paint.MARK, map.boxes().get(map.boxes().size() - 1).paint(), at);
                 progress.clear(index);
                 assertTrue(progress.open(plan.into(index)), at + ": the way back is open after the fight");
             }
@@ -109,14 +120,21 @@ class RunBenchTest {
         assertNotNull(exit, at);
         int[] fights = progress.fights();
         assertEquals(fights[1], fights[0], at);
-        // the strip: one tile per room, branches between their marks
-        String strip = RunMap.render(plan, progress, -1, null, glyphs);
-        int branches = 0;
-        for (PlacedRoom room : plan.rooms) {
-            if (room.role == Role.BRANCH) {
-                branches++;
-            }
+        // the compass at the end: every passage lit, every room done but the way out
+        HudMap.Plan last = RunMap.lay(plan, progress, 4, null);
+        for (int i = 0; i < plan.links.size(); i++) {
+            assertEquals(HudMap.Paint.PATH, last.boxes().get(i).paint(), at);
         }
-        assertEquals(plan.rooms.size() + 2 * branches, strip.codePointCount(0, strip.length()), at + ": " + strip);
+        for (PlacedRoom room : plan.rooms) {
+            assertEquals(room.role == Role.EXIT ? HudMap.Paint.EXIT : HudMap.Paint.CLEARED, paintOf(last, plan, room),
+                    at + ": " + room);
+            HudMap.Box box = last.boxes().get(plan.links.size() + room.index);
+            assertTrue(box.maxX() - box.minX() >= 9 && box.maxZ() - box.minZ() >= 9, at + ": " + room);
+        }
+    }
+
+    /** A room's box comes after the passages, in room order. */
+    private static HudMap.Paint paintOf(HudMap.Plan map, RunPlan plan, PlacedRoom room) {
+        return map.boxes().get(plan.links.size() + room.index).paint();
     }
 }
