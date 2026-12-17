@@ -533,6 +533,14 @@ SIMPLE = {
     "tubtree": ("tub_tree", 1.15, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "tubbush": ("tub_bush", 1.0, "floor", dict(body=((0, 0, 0),))),
     "trough": ("flower_trough", 1.0, "floor", dict(body=((0, 0, 0),))),
+    # 2026-12-17, Lullvane: flowers by a door ("trough" itself is the water trough, Placer.trough), and the goods
+    # a shop sets out that say its trade (capital_props.py)
+    "flowerbox": ("flower_trough", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "longclock": ("ware_clock", 1.0, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
+    "dressform": ("ware_dressform", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "bootbench": ("ware_boots", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "jewelcase": ("ware_jewels", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "meatrack": ("ware_meat", 1.0, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "cask": ("cask", 1.0, "floor", dict(body=((0, 0, 0),))),
     "case": ("case", 1.0, "floor", dict(body=((0, 0, 0),))),
     "pots": ("pots", 1.0, "floor", {}),
@@ -633,7 +641,12 @@ class Placer:
         x, y, z = n["x"], n["y"], n["z"]
         kind = n.get("kind") or {"trader": "stall_produce", "gear_trader": "stall_gear"}.get(n.get("npc")) \
             or STALLS[n["n"] % len(STALLS)]
-        e = decor.add(w, kind, x, y, z, yaw=yaw_of(n["facing"]))
+        if kind not in decor.KINDS:                                       # a stall of the world family (capital_props:
+            e = put(w, kind, x + 0.5, y, z + 0.5, yaw=yaw_of(n["facing"]), src="stall")   # honey, flowers)
+            glow(w, e, 13)
+            body(w, x, y, z, decor.STALL_BODY, e["yaw"])
+        else:
+            e = decor.add(w, kind, x, y, z, yaw=yaw_of(n["facing"]))
         e["src"] = "stall"
         self.done("stall")
 

@@ -74,9 +74,12 @@ def _lot(spec, kind="civic"):
 
 
 def _cottages(g):
+    """The cottages along the farm road: two at the north entry, one by the stable. The two that stood west of the
+    road between the farm yard and the Millrace (z 114 and z 127, lots 60 and 61) went in December 2026: they hid
+    the water mill from the yard and the south road and crowded the green. The others keep their lot ids."""
     lots = []
     road = g.h2 >= 0
-    for i, (za, side) in enumerate([(114, -1), (127, -1), (67, 1), (79, 1), (152, 1)]):
+    for i, (za, side) in [(2, (67, 1)), (3, (79, 1)), (4, (152, 1))]:
         zm = za + 3
         xs = np.nonzero(road[zm - P.Z0, -260 - P.X0:-150 - P.X0])[0]
         if not xs.size:

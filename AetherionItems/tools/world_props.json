@@ -2695,6 +2695,28 @@
   "foot": 0,
   "lights": []
  },
+ "stall_flowers": {
+  "cmd": 8941,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    18.5,
+    10.0
+   ]
+  ]
+ },
+ "stall_honey": {
+  "cmd": 8940,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    18.5,
+    10.0
+   ]
+  ]
+ },
  "station_bell": {
   "cmd": 8453,
   "foot": 0,
@@ -2886,6 +2908,31 @@
  },
  "wall_shield_red": {
   "cmd": 8660,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_boots": {
+  "cmd": 8944,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_clock": {
+  "cmd": 8942,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_dressform": {
+  "cmd": 8943,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_jewels": {
+  "cmd": 8945,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_meat": {
+  "cmd": 8946,
   "foot": 0,
   "lights": []
  },
