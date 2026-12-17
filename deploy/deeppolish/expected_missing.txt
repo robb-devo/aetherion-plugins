@@ -1,0 +1,2 @@
+# round deeppolish: what main 44cad42b's jars (live since round forageisle) hold and this round's do not: the old run map's glyph record (the map of a run is drawn in the compass now, Core HudMap). Held 2026-12-17 against jars built from both commits: the other 16 jars miss nothing.
+de.aetherion.dungeons.run.hud.RunMap$Glyphs
