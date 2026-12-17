@@ -254,14 +254,12 @@ def deepgate(c, mx, zf):
             c.set(x, y, zf, "polished_tuff")
     for x in range(mx - 2, mx + 3):
         c.set(x, 7, zf, "chiseled_tuff_bricks" if x == mx else "polished_tuff")
-    # the vestibule: walled off from the hall, two thick, so the arch leads to the stair and nowhere else
+    # the vestibule: walled off from the hall, so the arch leads to the stair and nowhere else; the slit between
+    # its walls and the tower's stays air (the tower's side windows look into it) and is shut toward the hall
     for z in range(zf - 5, zf):
-        for x in (mx - 3, mx - 2, mx + 2, mx + 3):
+        for x in (mx - 2, mx + 2):
             for y in range(0, 6):
-                if x in (mx - 2, mx + 2):
-                    mix_set(c, x, y, z, DEEP_WALL)
-                else:
-                    c.set(x, y, z, "deepslate_bricks")
+                mix_set(c, x, y, z, DEEP_WALL)
         for x in (mx - 2, mx + 2):
             c.set(x, 5, z, "chiseled_deepslate" if z == zf - 3 else "polished_deepslate")
     for x in range(mx - 3, mx + 4):
