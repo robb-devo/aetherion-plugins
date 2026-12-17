@@ -6003,7 +6003,7 @@ stage of region files and as config drafts; no server has loaded it and nobody h
   grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
   (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
   island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
-## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`; the polish after Robb's first run, PR #475, LIVE since 13:13 CET, round `deeppolish`)
+## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`; the polish after Robb's first run, PR #475, LIVE since 13:13 CET, round `deeppolish`; the way down and the frame rate after his second run, PR #477, LIVE since 15:04 CET, round `deepway`)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
 rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
@@ -6064,6 +6064,26 @@ describe the old system, which this branch removes.
   rooms, the Undercroft stands; mmo-r holds the gate; no error but Essentials' old "unsupported server version".
   Backup `backups/deeppolish`; rollback `staging/deeppolish/rollback.sh --server <alias> | --pack | --all`. **Not
   seen in a client yet.**
+- **The way down and the frame rate after Robb's second run, LIVE since 2026-12-17 15:04 CET** (PR #477, round
+  `deepway`, main `010b417c`, all seven backends OK 14:58 to 15:04, mmo-d first, no rollback; one player on mmo-d,
+  restarted at once; bundle branch `claude/deepway-deploy`, rehearsed on a made-up host first). Jars only: no pack, no
+  config line. What it changed (log: `docs/dungeons/PROGRESS.md`, 2026-12-17 afternoon): the arrows to a floor no
+  longer vanish on the way (cause: a run nobody had entered closed after 10 s, the door with it); a floor's door now
+  stays open for the party that asked for it alone (`hub/HubDoor`: the party sees its own risen gate, everybody else
+  the shut one and barrier blocks in the door's mouth; `hub.door-hold-seconds` 300 from the jar, not in the live
+  files; `Run.hold` keeps the waiting run; the arrows end with the door through Core `TalkAccess.unguide` and Quests
+  `HintTrail.unpin`). Every prop of the Deep is drawn only as far as its room reaches (`view` in each props file:
+  the farthest room corner plus 6 blocks, at least 32; it was 96 blocks for every prop, through walls), and Floor 1's
+  repeated props are thinned (`THIN` in `tools/dungeon/floor1.py`, pool 1,232 -> 1,040 props). Drawn at once
+  (`PropLoadTest`, 200 runs a floor): Floor 1 about 109 on average (was 396), Floor 2 158 (was 413), Floor 3 159 (was
+  414). All 17 jars from that main: Core `e5e1717a`, Items `922080e1`, Quests `0b228059`, AetherMobs `21452b77`,
+  BossEngine `fac3ef61`, Dungeons `c68a8ceb`, Beta `06254727`, Mining `65de63e8`, Foraging `c59125df`, Farming
+  `a12dd610`, Fishing `bde32301`, Hub `1e443a60`, Tutorial `975dbc83`, SamuraiBoss `9e1cafd5`, Gnomon `f705855d`,
+  Guilds `6b62f5cc`, Pit `18dc1e08`. Served pack unchanged (`91b62f31`). Its first start: mmo-d Floor 1/2/3 with
+  24/22/22 rooms and 1,040/1,217/1,338 props, the Undercroft stands, the door's hold 300 from the jar; mmo-r holds the
+  gate; no error but Essentials' old "unsupported server version". Backup `backups/deepway`; rollback
+  `staging/deepway/rollback.sh --server <alias> | --all` (the barriers stay; the old code takes a party down before
+  them). **Not seen in a client yet.**
 
 ## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
 

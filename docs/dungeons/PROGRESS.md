@@ -65,7 +65,11 @@ er auch wirklich den jeweiligen Dungeon Floor angenommen hat". Built on branch `
 - **Not merged into bigger models:** only 89 of the 1,040 props stand within a block of another, in many different
   pairs, and every prop is already one thing with what lies on it; a merge would win little for a pack change.
 
-Not seen in a client yet.
+Tests: Core 101, Quests 11, Dungeons 41 green (new: `HubDoorTest`, `PropLoadTest`).
+
+**Live 2026-12-17 14:58 to 15:04 CET** (Robb's typed go 14:51 CET; PR #477, main `010b417c`, round `deepway`:
+all 17 jars, no pack and no config change, `hub.door-hold-seconds` 300 from the jar; all seven backends OK, no
+rollback). Not seen in a client yet.
 
 ## 2026-12-17 midday: Robb's first run, the first polish (Opus)
 
