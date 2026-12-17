@@ -6035,6 +6035,23 @@ stage of region files and as config drafts; no server has loaded it and nobody h
   island's chunks get their light from the server on first load. Backup `backups/islepolish`, rollback
   `staging/islepolish/rollback.sh --server <alias> | --pack | --all` (editor NPCs never come back). Not seen in a
   client yet.
+- **The island comes to life after Robb's second walk** (2026-12-17, PR #479, branch `claude/islelife`): every quest
+  NPC works inside a building of its own that fits the trade (21 moved, 5 stay outside), sleeps in its own bed, spends
+  the evening at the inn or one of two taverns; Temper sleeps in his forge and a journeyman takes the night shift;
+  nobody names themselves first; the errands sit on the tracker with arrows. Seven scenes in Core's `SceneEngine`,
+  drawn only near players (the cog unloaded by the crane into the warehouse, the slip, Gullrest's fishers, the
+  lighthouse, the summit bell, the market stalls, the glade fire), 395 street lamps lit by the hour with two
+  lamplighters, six city signposts to the skill areas, the Shabby Mine's stairs one block higher. Everything in
+  `docs/mainisland/life2/` (`PLAN.md` first). Not built: a Clucksworth field scene, a carter, mine carts, shop shutters.
+- **LIVE since 2026-12-17 17:38 CET** (round `islelife`, main `1d87a4f4`, all seven backends OK 17:32 to 17:38, no
+  rollback, nobody online): all 17 jars from that commit (Core `2e042d4c`, Items `db6a236c`, Quests `b80cf33d`,
+  Mining `2c80febd`, Dungeons `aab8cf9e`, the other 12 rebuilt alike; the commit also holds PR #478's floor servers,
+  idle until their own round sets them up), served pack `d13e8bdd` (was `91b62f31`; 7,870 to 7,947 files). On mmo-r
+  the island's 237 changed chunks swapped from a delta stage, `scenes.json` new in the world folder; WorldDecor 2,889
+  (2,749 props and 140 rope lengths); Scenes 7 (40 parts), 396 lamps; the people's day runs 103 NPCs (53 of them the
+  ambient cast, 5 events); `npcs.yml` 45 values and the merchant's sample chest row patched. The light pass was
+  skipped again (the server lights the chunks on first load). Backup `backups/islelife`, rollback
+  `staging/islelife/rollback.sh --server <alias> | --pack | --all`. Not seen in a client yet.
 ## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built

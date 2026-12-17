@@ -7,6 +7,9 @@ there and a day; the small routines nobody notices but everyone would miss ("ein
 He wants 10 to 15 really strong events, one or two per area, absurdly clean and efficient, running as soon as a player
 could see them (render distance, not five blocks before).
 
+**Live since 2026-12-17 17:38 CET** (round `islelife`, PR #479, main `1d87a4f4`; `docs/PROJECT_STATE.md`, main island
+section); nobody has seen it in a client yet.
+
 This file is the plan everyone in the round works from. The survey behind it: `build/polish-int1` (= the live stage).
 What is built: `SCENES.md` (the moving half: cog, crane, slip, boats, lamps, bells), `QUESTS.md` (quest side,
 people's engine, errands tracker), `ROSTER.md` (who lives and works where, nights, evenings, checks, the delta stage).
