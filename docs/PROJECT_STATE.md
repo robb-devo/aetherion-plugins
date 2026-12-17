@@ -59,11 +59,33 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 | AetherionProxy | Velocity plugin: sends the resource pack once per session (own build, JDK 25) | 0.3k |
 
 Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, market),
-**mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
+**mmo-d** (dungeons only: since round deepsplit 2026-12-17 the Undercroft alone; each floor of the Deep runs on its own
+small backend **mmo-d1 / mmo-d2 / mmo-d3**, see "The Deep on floor servers" below), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
 **mmo-m** (the mine server; since the 2026-12 cleanup Jawcamp and the old mines are gone, and since 2026-12-13 it
 hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
+
+## The Deep on floor servers (PR "each floor on a server of its own", round deepsplit)
+
+A Minecraft server ticks its worlds on about one core, so three runs at once on mmo-d shared one. Since 2026-12-17
+the Undercroft (hub of the Deep) stays on mmo-d and each floor has its own backend: Velocity names `mmo-d1`,
+`mmo-d2`, `mmo-d3` (ops aliases `mmod1..3`, folders `mmod1..3` next to the others), copies of mmo-d's folder without
+its worlds, each with a void main world `deep` and the antechamber at its spawn.
+
+- Roles in AetherionDungeons' config: mmo-d `role: dungeon` with `floors.servers: {1: "mmo-d1", 2: "mmo-d2", 3:
+  "mmo-d3"}` (blank = mmo-d runs that floor itself, the old way); a floor server `role: floor`, `floor.number: N`,
+  `remote-transfer.this-server: "mmo-dN"` (Core: `network.this-server` the same).
+- The way down: the Undercroft's door opens a ticket in the shared folder `<shared>/deep/tickets/` (party, seed, hold
+  time). Each member walking through hops to the floor server with the floor pending; the floor server matches the
+  ticket by UUID, the first arrival starts the run in the warm world (`run.prebuilt` 1 per floor), the others join.
+  When the run ends the ticket is marked ended, the door falls, and members go back up to the Undercroft (party formed
+  again there). A run state is restored before any hop (Core `CharacterHost.beforeSend`).
+- Each floor server writes `<shared>/deep/floors/floor<N>.yml` every 5 s (runs, max, ready); the Undercroft counts a
+  floor older than `floors.stale-seconds` (20) as closed and says so at the door, a full one as full.
+- Records: `<shared>/deep/records/floor<N>.yml`, seeded once from mmo-d's old `records.yml`.
+- Heap (Robb 2026-12-17): mmo-r 12 GB, each floor 4, mmo-c 5, mmo-i 5, mmo-m 4, survival 4, mmo-t 3, mmo-d 3, hub 3,
+  proxy 2 (53 of 62 GB). Takem Titans was removed from the host in the same round.
 
 ## Where the truth lives
 
