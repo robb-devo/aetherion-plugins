@@ -1,0 +1,1 @@
+# round islelife removes nothing: every jar built from main 010b417c (round deepway) held against PR 479 (9d131ea2) misses 0 classes, resources, commands or config keys (2026-12-17). This line matches no class.

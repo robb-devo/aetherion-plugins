@@ -1,0 +1,453 @@
+{
+ "round": "islelife",
+ "old": "010b417caa589680aa7a5e0f4638aafe4c30aed5",
+ "new": "9d131ea29e9cb07d64be27710e96b0a7a1925cef",
+ "files": {
+  "assets/aetherion/models/item/world/board_skill_anker.json": "1da644adc374348458ee130a48021021c42a847fcaa511c5e9978c2afe017cba",
+  "assets/aetherion/models/item/world/board_skill_borderlands.json": "89d9635e53cda69390b591a150f4db28f9077f9f747afe0feb8d37bea04e3166",
+  "assets/aetherion/models/item/world/board_skill_clucksworth.json": "88895e8400b8122b9bb7242645dcdd011792f99c10afab462c5bc19ab36126aa",
+  "assets/aetherion/models/item/world/board_skill_colosseum.json": "6ad05e2ef06800c2b179e6f7e45ded033f5c105ea7a1d543b8704e2920884cf2",
+  "assets/aetherion/models/item/world/board_skill_deepgate.json": "e19950d3a4579d548ea17723ff815aaa60770be38e620e92e15c6afe0d30f16a",
+  "assets/aetherion/models/item/world/board_skill_eastwood.json": "d82e7c47c9806f7ac1e0bd62f3175ad5f4854c9e27f66b4c9593616c68c81a56",
+  "assets/aetherion/models/item/world/board_skill_gullrest.json": "6f7729cba41086300c2c1679dbd2569f9002faf59edc6eb8da5defafb240e24f",
+  "assets/aetherion/models/item/world/board_skill_lullvane.json": "bf7498e2d3ed30c12ed665bd3936f40e72dcea48381b389711668734cc3de45a",
+  "assets/aetherion/models/item/world/board_skill_skyreach.json": "7b7309cecaa936bb0f22d56af4c601b1b29bed1098c5aaf25d685706cdba83b8",
+  "assets/aetherion/models/item/world/board_skill_southridge.json": "5fc7a08393c0b04e1ab26e183878e422d9a6b810f33d88dfa74ac91c2a2c85a2",
+  "assets/aetherion/models/item/world/cart_horse.json": "6bb32c2d7b0931b03e15289a2d7736192dc474aeee6dcf1252444a5d693c20a3",
+  "assets/aetherion/models/item/world/cog_bow.json": "9a7f7f2ee7d7d212d3b40e278c49854174a312791bf2e2a1038195f54c178702",
+  "assets/aetherion/models/item/world/cog_mast.json": "dd9d05c2a909f01c1e89e00a8f448075e14f35cf90c4dbefb4e4a8861c75f3f7",
+  "assets/aetherion/models/item/world/cog_pennant.json": "8d1629b0e7b1b40cb221b28fe840bc6c243fdf56916922575d3a18da0402a0b0",
+  "assets/aetherion/models/item/world/cog_sail.json": "b3853901d3fb2a6100ffea8c4ba91fddc7a0c9f2d464e20467ec76413067f797",
+  "assets/aetherion/models/item/world/cog_sail_furled.json": "ff83605cd9b0024226b737acd994a70f27feacecdea457df47d1a105b9fdbf30",
+  "assets/aetherion/models/item/world/cog_stern.json": "cdfa15c1d8f0024bb104b6a1c69af6c008b92a18036199c4cd8aec2b2587155c",
+  "assets/aetherion/models/item/world/crane_rope.json": "66cee25235dc93a793bd2e27fbb48abf46191049259fe95ba7efe4965a08e30c",
+  "assets/aetherion/models/item/world/farm_lamp_hang_unlit.json": "50579e3f0e74a6530f09f8566d5303b8501d7865b9b8bcab3a0f70964cf1b388",
+  "assets/aetherion/models/item/world/farm_lamp_stand_unlit.json": "996bae4b8ff20dce524e6850cc4d3116c8e56fc6e10aeec02f807458912d0811",
+  "assets/aetherion/models/item/world/farm_lamp_unlit.json": "937bb9403ba5890e1ae3772e1142b03d6ce4dc89b4c9958a3a49389b433d76e9",
+  "assets/aetherion/models/item/world/field_stook.json": "8a3f08ac43224446d498129a69a85364b1db0538fd29d03b1c568010d299aff8",
+  "assets/aetherion/models/item/world/glade_cold.json": "60e58929a3729e1206fd7846d455cc6d09f4ebb628e1bd54f8e47ef203c584d5",
+  "assets/aetherion/models/item/world/glade_embers.json": "c830d1e4071d0560c4250346f6fd5014e19d6dbc492aa53a2f1be5ed42693fa7",
+  "assets/aetherion/models/item/world/glade_fire.json": "a2c094fa7e47449a46e54383e09cfca6ff848f02065bef1b8cbdbf408e1dfdf0",
+  "assets/aetherion/models/item/world/gull_boat.json": "81675c10211042ca2e92366d4c842a201f36220ae3f4176437c8eeaef3957fcc",
+  "assets/aetherion/models/item/world/gull_oar.json": "1a43fc3fdd362634f731dfa3b8d2de33999ac4950b8a848e88184de41fd00be0",
+  "assets/aetherion/models/item/world/harbour_lamp_hang_unlit.json": "7cfd8bb836afe13aeede0db00dcf4dd3bea78bbaa10a2832a26434026550113e",
+  "assets/aetherion/models/item/world/harbour_lamp_stand_unlit.json": "7aa4976a4e8e959272c941beb1add4805868f286dcf26313d5fbd54cd9850aa4",
+  "assets/aetherion/models/item/world/harbour_lamp_unlit.json": "1914861f54605941519ecdc0c4cc04ee6819b94d984b555a4be91d67264bec83",
+  "assets/aetherion/models/item/world/horse_leg.json": "eeb7559b56997068b70fc05cae97e8a740b2b0e532a8e8eba72341d2a6fe1ddf",
+  "assets/aetherion/models/item/world/in_skill_board.json": "1a2dd5b7cd8cf6cdd9f3cbe139c3ef36b5e62d7c5994eb610b53379eb3492eaf",
+  "assets/aetherion/models/item/world/lamp_low_unlit.json": "38b762eb90de5df86335c2f0d4767ec767cb1d30a025477de8e4c24b708ff091",
+  "assets/aetherion/models/item/world/lamp_quay_unlit.json": "45c3eebacf14c364580867031425d78685e97ab478f3c71607166466cc4b3414",
+  "assets/aetherion/models/item/world/lamp_twin_unlit.json": "0e7953f2dd27c2dfbd5370ef4a3ef234522c2032aff5f2e812e6370da13937a7",
+  "assets/aetherion/models/item/world/lamp_unlit.json": "fcbba45d67f194e9d8a9c242a9f5a9c877cbf365ffcd2625e9c494ba16b5ded9",
+  "assets/aetherion/models/item/world/lamp_wall_unlit.json": "7594823b01df618168499995b848ddee027ce53e93da536513fbb8be93647781",
+  "assets/aetherion/models/item/world/lantern_top_unlit.json": "7c1e4506acc85a989bc654702efe3a351d2283901d1658feaf9845fee61b1417",
+  "assets/aetherion/models/item/world/light_beam.json": "1404a8d025645b391e4dac6f27ed31bc61de6b88b20e45d6fb83553195d45fb2",
+  "assets/aetherion/models/item/world/lighthouse_lamp_unlit.json": "12743eaf736a9cb9cbe2abadeab575d0c1124b30330a1e43fd01969de2fa3608",
+  "assets/aetherion/models/item/world/pit_lamp_hang_unlit.json": "7fe28c3c8e91c5c946d22fffbc203f25df2bb6e0a01727945a719e1832e8f76f",
+  "assets/aetherion/models/item/world/pit_lamp_stand_unlit.json": "0d86338ec05074ca444023dc824f4087beae4594dd41d0f93a6c2a1bf17f955c",
+  "assets/aetherion/models/item/world/pit_lamp_twin_unlit.json": "ba0da31e9b001949d920578da3921b53d238f79d7c349e0a39c68eda93844349",
+  "assets/aetherion/models/item/world/pit_lamp_unlit.json": "1a5d321eecafd0eac81e931050b93ce7eebe626929ee30bf90dca85af7ed345d",
+  "assets/aetherion/models/item/world/pit_lamp_wall_unlit.json": "7142e0e00d59422781dbb84c576912658af4ff8d69fbfef5cd6d23bd43ea8655",
+  "assets/aetherion/models/item/world/sign_bazaar.json": "0c4b94588e6ac8a066b021d0855d056d0f773b956b286acaeb1cb2eec00b8776",
+  "assets/aetherion/models/item/world/sign_betting.json": "8fb88693d197f9ae1c1d2a0645f0b0c2ea5382f8f8509799b33989b4221188d5",
+  "assets/aetherion/models/item/world/sign_pawn.json": "6ba0f61edd86114d0178aa2fb1073674b65a79a00c79f2f8c88ee09578d53805",
+  "assets/aetherion/models/item/world/slip_ways.json": "17a171fae3fb6c3d90216dc203797e470fb29eae6d79bb9e0956ab4318afaeda",
+  "assets/aetherion/models/item/world/smack_decked.json": "8354fe8fa64a0659393531cb4186730a28cf40d84b9d3f214a347431f29d39be",
+  "assets/aetherion/models/item/world/smack_done.json": "d9ab6de1cb4740a9284d4c9f8d3c63b1109123e6fdda8dfac4ff2a5bbe4ef576",
+  "assets/aetherion/models/item/world/smack_keel.json": "6e038ee997c07c00fb7723bdb6ead144e1cca2cf7142d63a057c89cc34b4d7c0",
+  "assets/aetherion/models/item/world/smack_planked.json": "1d62d896e4b72d184efa159f3596468f595c1e73a5d0c7994f4dad5bea6c5bd5",
+  "assets/aetherion/models/item/world/smack_ribs.json": "3a0f37d8eb696fe12bc05f60f5f4588f848a8d42cb5ea5b7f1b16b96e776b5c8",
+  "assets/aetherion/models/item/world/smack_rig.json": "24c02732909ebc41e6971ec70554055a70f9c8fd16204e61e17904ec87e7f456",
+  "assets/aetherion/models/item/world/stall_cover.json": "9439b9e2782a25490e9ac1495c8e934da2ca3434f8911b7957a508498fab5665",
+  "assets/aetherion/models/item/world/town_lamp_hang_unlit.json": "88bd1e89f27855bf152bf6870622646b0157ce910d597703551522f6fd66f9db",
+  "assets/aetherion/models/item/world/town_lamp_unlit.json": "4669924b2c1eb37a1be7d92d463f1ad119f2b4165b65154db13ff7027fa728b8",
+  "assets/aetherion/models/item/world/town_lamp_wall_unlit.json": "7efa792d58b9a716c73a1a36f16990423c537760fca721e56d3df72864693f70",
+  "assets/aetherion/textures/item/world/cog_pennant.png": "7322d91f8936ad26a17809a9ed7e2952c4e1ff8740d5a832f73f000de995284e",
+  "assets/aetherion/textures/item/world/cog_sail.png": "6e093e7cb3c651a87f1820f1b029a7717bf9a495a13f2693e8c6442ceaba1e1d",
+  "assets/aetherion/textures/item/world/horse_coat.png": "f771d235ae7359ec87d54b51a64fc95f5e8abfe988206f61017a9e4e5b60f59b",
+  "assets/aetherion/textures/item/world/horse_hoof.png": "ac65e956e91eacf909fdb813d9c786754cec6a6c9e191d87f58beb5583dd231f",
+  "assets/aetherion/textures/item/world/horse_mane.png": "6ec5ad2fb7332b0a132a41bdfe33c5689e3aa33318cf456d30c6c01bc14ffb63",
+  "assets/aetherion/textures/item/world/in_board_anker.png": "229511cb17eb011eec969938d1e65b10f123c749917a4245c0abe689fcf27eec",
+  "assets/aetherion/textures/item/world/in_board_borderlands.png": "6d6db40fead5e52d9345304ce6b317b4a2209977c7d5bb43bfb7b7b505e09921",
+  "assets/aetherion/textures/item/world/in_board_clucksworth.png": "28bbfbf81c2a388c321ae0704a9e442ea6f7abde6da8020347587ba8d0e93903",
+  "assets/aetherion/textures/item/world/in_board_colosseum.png": "bc31d28e421becdd4df36a25400cd02eee56385c8ac8a93a2e740feed1ede853",
+  "assets/aetherion/textures/item/world/in_board_deepgate.png": "7140991e5d01f290fedf845b99c256fa5316b11e4c07fc0a6a860911d8a31e8e",
+  "assets/aetherion/textures/item/world/in_board_eastwood.png": "84461a29d9fa11790721e3dc5bfb8c9732d3e3e1c5c1f49c4ef0dbcaeeee8e99",
+  "assets/aetherion/textures/item/world/in_board_gullrest.png": "ec521c9a3a27cb13886990589a186a815d5cbd26ee4cc1ff1aa04db4c86d0dc9",
+  "assets/aetherion/textures/item/world/in_board_lullvane.png": "07a125e9453eb4d302a7174bf0040003706966820f9be1cc39a8fc0b3a80a5f5",
+  "assets/aetherion/textures/item/world/in_board_skyreach.png": "753938760083ed94791bd27ba572d83ea230747a7149983bfc1b88511c62528a",
+  "assets/aetherion/textures/item/world/in_board_southridge.png": "3a5b606063070cd7df0ac7a3879becb3be026466d4030feb3d40397bae73c1ce",
+  "assets/aetherion/textures/item/world/lantern_glass_dark.png": "5bee22af058740283019b3a991cf828467094dec993d6a77c5734908beedb89c",
+  "assets/aetherion/textures/item/world/light_beam.png": "10a09a5acfc156767a5f687579d7d4caed1e9e993df56f8859de9678c7e0f29c",
+  "assets/aetherion/textures/item/world/smack_sail.png": "d5bff32059f3b48ba707a476f9331993773e504a0e4f1015f9def1c758af9062"
+ },
+ "gone": [],
+ "overrides": [
+  [
+   "turtle_scute",
+   8852,
+   "aetherion:item/world/sign_bazaar"
+  ],
+  [
+   "turtle_scute",
+   8853,
+   "aetherion:item/world/sign_betting"
+  ],
+  [
+   "turtle_scute",
+   8854,
+   "aetherion:item/world/sign_pawn"
+  ],
+  [
+   "turtle_scute",
+   8855,
+   "aetherion:item/world/board_skill_southridge"
+  ],
+  [
+   "turtle_scute",
+   8856,
+   "aetherion:item/world/board_skill_gullrest"
+  ],
+  [
+   "turtle_scute",
+   8857,
+   "aetherion:item/world/board_skill_clucksworth"
+  ],
+  [
+   "turtle_scute",
+   8858,
+   "aetherion:item/world/board_skill_eastwood"
+  ],
+  [
+   "turtle_scute",
+   8859,
+   "aetherion:item/world/board_skill_colosseum"
+  ],
+  [
+   "turtle_scute",
+   8860,
+   "aetherion:item/world/board_skill_borderlands"
+  ],
+  [
+   "turtle_scute",
+   8861,
+   "aetherion:item/world/board_skill_deepgate"
+  ],
+  [
+   "turtle_scute",
+   8862,
+   "aetherion:item/world/board_skill_anker"
+  ],
+  [
+   "turtle_scute",
+   8863,
+   "aetherion:item/world/board_skill_skyreach"
+  ],
+  [
+   "turtle_scute",
+   8864,
+   "aetherion:item/world/board_skill_lullvane"
+  ],
+  [
+   "turtle_scute",
+   9500,
+   "aetherion:item/world/lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9501,
+   "aetherion:item/world/lamp_twin_unlit"
+  ],
+  [
+   "turtle_scute",
+   9502,
+   "aetherion:item/world/lamp_wall_unlit"
+  ],
+  [
+   "turtle_scute",
+   9503,
+   "aetherion:item/world/lamp_low_unlit"
+  ],
+  [
+   "turtle_scute",
+   9504,
+   "aetherion:item/world/lamp_quay_unlit"
+  ],
+  [
+   "turtle_scute",
+   9505,
+   "aetherion:item/world/lantern_top_unlit"
+  ],
+  [
+   "turtle_scute",
+   9506,
+   "aetherion:item/world/pit_lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9507,
+   "aetherion:item/world/pit_lamp_twin_unlit"
+  ],
+  [
+   "turtle_scute",
+   9508,
+   "aetherion:item/world/pit_lamp_wall_unlit"
+  ],
+  [
+   "turtle_scute",
+   9509,
+   "aetherion:item/world/pit_lamp_hang_unlit"
+  ],
+  [
+   "turtle_scute",
+   9510,
+   "aetherion:item/world/pit_lamp_stand_unlit"
+  ],
+  [
+   "turtle_scute",
+   9511,
+   "aetherion:item/world/farm_lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9512,
+   "aetherion:item/world/farm_lamp_hang_unlit"
+  ],
+  [
+   "turtle_scute",
+   9513,
+   "aetherion:item/world/farm_lamp_stand_unlit"
+  ],
+  [
+   "turtle_scute",
+   9514,
+   "aetherion:item/world/harbour_lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9515,
+   "aetherion:item/world/harbour_lamp_hang_unlit"
+  ],
+  [
+   "turtle_scute",
+   9516,
+   "aetherion:item/world/harbour_lamp_stand_unlit"
+  ],
+  [
+   "turtle_scute",
+   9517,
+   "aetherion:item/world/town_lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9518,
+   "aetherion:item/world/town_lamp_wall_unlit"
+  ],
+  [
+   "turtle_scute",
+   9519,
+   "aetherion:item/world/town_lamp_hang_unlit"
+  ],
+  [
+   "turtle_scute",
+   9520,
+   "aetherion:item/world/lighthouse_lamp_unlit"
+  ],
+  [
+   "turtle_scute",
+   9530,
+   "aetherion:item/world/cog_bow"
+  ],
+  [
+   "turtle_scute",
+   9531,
+   "aetherion:item/world/cog_stern"
+  ],
+  [
+   "turtle_scute",
+   9532,
+   "aetherion:item/world/cog_mast"
+  ],
+  [
+   "turtle_scute",
+   9533,
+   "aetherion:item/world/cog_sail"
+  ],
+  [
+   "turtle_scute",
+   9534,
+   "aetherion:item/world/cog_sail_furled"
+  ],
+  [
+   "turtle_scute",
+   9535,
+   "aetherion:item/world/cog_pennant"
+  ],
+  [
+   "turtle_scute",
+   9536,
+   "aetherion:item/world/crane_rope"
+  ],
+  [
+   "turtle_scute",
+   9540,
+   "aetherion:item/world/smack_keel"
+  ],
+  [
+   "turtle_scute",
+   9541,
+   "aetherion:item/world/smack_ribs"
+  ],
+  [
+   "turtle_scute",
+   9542,
+   "aetherion:item/world/smack_planked"
+  ],
+  [
+   "turtle_scute",
+   9543,
+   "aetherion:item/world/smack_decked"
+  ],
+  [
+   "turtle_scute",
+   9544,
+   "aetherion:item/world/smack_done"
+  ],
+  [
+   "turtle_scute",
+   9545,
+   "aetherion:item/world/smack_rig"
+  ],
+  [
+   "turtle_scute",
+   9546,
+   "aetherion:item/world/slip_ways"
+  ],
+  [
+   "turtle_scute",
+   9550,
+   "aetherion:item/world/gull_boat"
+  ],
+  [
+   "turtle_scute",
+   9551,
+   "aetherion:item/world/gull_oar"
+  ],
+  [
+   "turtle_scute",
+   9555,
+   "aetherion:item/world/light_beam"
+  ],
+  [
+   "turtle_scute",
+   9560,
+   "aetherion:item/world/glade_fire"
+  ],
+  [
+   "turtle_scute",
+   9561,
+   "aetherion:item/world/glade_embers"
+  ],
+  [
+   "turtle_scute",
+   9562,
+   "aetherion:item/world/glade_cold"
+  ],
+  [
+   "turtle_scute",
+   9565,
+   "aetherion:item/world/stall_cover"
+  ],
+  [
+   "turtle_scute",
+   9570,
+   "aetherion:item/world/field_stook"
+  ],
+  [
+   "turtle_scute",
+   9575,
+   "aetherion:item/world/cart_horse"
+  ],
+  [
+   "turtle_scute",
+   9576,
+   "aetherion:item/world/horse_leg"
+  ]
+ ],
+ "removed_rows": [],
+ "plates": [
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue960",
+    "\ue961",
+    "\ue962",
+    "\ue963",
+    "\ue964",
+    "\ue965",
+    "\ue966",
+    "\ue967",
+    "\ue968",
+    "\ue969"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_exile.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue96b",
+    "\ue96c",
+    "\ue96d",
+    "\ue96e",
+    "\ue96f",
+    "\ue970",
+    "\ue971",
+    "\ue972",
+    "\ue973",
+    "\ue974",
+    "\ue975",
+    "\ue976",
+    "\ue977",
+    "\ue978"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_deep.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue979",
+    "\ue97a",
+    "\ue97b",
+    "\ue97c",
+    "\ue97d",
+    "\ue97e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_fill.png",
+   "ascent": -2,
+   "height": 7,
+   "chars": [
+    "\ue958\ue959\ue95a\ue95b\ue95c\ue95d\ue95e\ue95f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_pip.png",
+   "ascent": 0,
+   "height": 11,
+   "chars": [
+    "\ue96a"
+   ]
+  }
+ ],
+ "rewritten": []
+}

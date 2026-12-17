@@ -1,0 +1,70 @@
+# AetherionQuests npcs.yml on mmo-r, round islelife: only the 21 quest NPCs who move into a building of their own
+# (docs/mainisland/life2/ROSTER.md); every other NPC keeps its live spot. Only the values that change (the round
+# before set the rest). A deep patch (deep_patch.py).
+npcs:
+  ledger:
+    x: -1.5
+  quartermaster:
+    x: 8.5
+    z: -128.5
+  vince:
+    x: 39.5
+    z: -126.5
+  bookie:
+    x: 60.5
+    z: -129.5
+  liquidator:
+    x: 40.5
+    z: -180.5
+    yaw: 0.0
+  isle_clerk:
+    x: 58.5
+    z: -195.5
+  trader:
+    x: -15.5
+    z: -223.5
+  auction_house:
+    x: 22.5
+    z: -180.5
+    yaw: 0.0
+  bazaar:
+    x: 64.5
+  gear_trader:
+    x: 52.5
+    z: -92.5
+    yaw: 180.0
+  fence:
+    x: -56.5
+    z: -127.5
+    yaw: 180.0
+  larder:
+    x: 19.5
+    z: -231.5
+  booster_tutor:
+    x: 37.5
+    z: -94.5
+  merchant:
+    x: -8.5
+    z: -286.5
+  harbourmaster:
+    x: 22.5
+    z: -285.5
+    yaw: 180.0
+  rivet:
+    x: 114.5
+    z: -287.5
+    yaw: 180.0
+  foreman:
+    x: 13.5
+    z: 86.5
+    yaw: 0.0
+  ore_ledger:
+    x: 47.5
+  farmer:
+    x: -183.5
+    z: 128.5
+    yaw: -90.0
+  lark:
+    x: -203.5
+  timber_clerk:
+    z: -198.5
