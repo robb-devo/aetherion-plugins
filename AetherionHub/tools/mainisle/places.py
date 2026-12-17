@@ -27,6 +27,7 @@ AetherionHub/tools/mainisle/out/config/ (checked in: drafts for the rewiring rou
   items-story-sites.json           the jar's story-sites.json with the eight King's Road sites on the new road
   items-constants.json             the numbers that are constants in Java (arena, altar, yard, camp, wrecks ...)
   dungeons-config.patch.yml        AetherionDungeons config.yml: hub-portal at the Deepgate
+  mining-config.patch.yml          AetherionMining config.yml: the Shabby Mine's crew (mine-scenes.crew, crew-run)
   tutorial-config.patch.yml        AetherionTutorial config.yml: main.ferry (the arrival film's lane)
 
 Nothing is measured by hand: every number is a mark the generator set, a field it computed or a block it wrote, and
@@ -1269,6 +1270,34 @@ def dungeons(I, rows):
         {"return-portal": {"arrival": dict(loc(ax, ay, az, yaw))}}))
 
 
+def mining(I, rows):
+    """AetherionMining's MineCrew in the Shabby Mine: the crew notes of mine.py (spot, facing, and for the hauler and
+    the shoveller a second spot) as mine-scenes.crew.<id> and mine-scenes.crew-run.<id>."""
+    crew, runs = {}, {}
+    for n in sorted((n for n in I.notes if n["key"] == "crew"), key=lambda n: n["name"]):
+        x, y, z = n["x"] + 0.5, float(n["y"]), n["z"] + 0.5
+        I.stands("crew " + n["name"], x, y, z)
+        yaw = YAW[n.get("facing") or "south"]
+        crew[n["name"]] = "%g %g %g %g" % (x, y, z, yaw)
+        what = "%s, facing %s" % (n.get("style"), n.get("facing"))
+        if n.get("run"):
+            rx, ry, rz = n["run"]
+            runs[n["name"]] = "%g %g %g" % (rx + 0.5, float(ry), rz + 0.5)
+            what += ", %s %s" % ("run to" if n.get("style") == "cart" else "tips into", runs[n["name"]])
+        rows.append(("mine crew", n["name"], "%.1f %g %.1f" % (x, y, z), "yaw %.0f" % yaw, what))
+    if not crew:
+        I.bad.append("mine crew: no crew notes (mine.py CREW)")
+    head = ["AetherionMining config.yml on mmo-r: the Shabby Mine's crew (MineCrew, 2026-12-17), a deep patch: only",
+            "these keys are added, the Mining Isle's crew (bors, edda, jory, pip, marta, hanne, hale) stays as it is.",
+            "Spots are \"x y z yaw\" in the isle world (mine-isle-footprint.world, `world` on mmo-r): feet on the",
+            "floor, cell centres. crew-run: the far end of the hauler's run (the cart rolls there and back along",
+            "level II's track), the cart the shoveller fills. The jar ships no default for these five: put this in",
+            "when the island with the deep levels is live, then /mineisle dev scene:reload (or a restart). A spot",
+            "that is not free in the world (floor, feet, head) is left empty and logged once."]
+    doc = {"mine-scenes": {"crew": crew, "crew-run": runs}}
+    return "\n".join("# " + h for h in head) + "\n" + "\n".join(emit(doc))
+
+
 def ferry(I, rows):
     """The arrival film: the cog comes in from the north on the pier's axis. The lane must be open water for the
     whole hull (13 behind her anchor) the whole sail, and end well short of the pier and the moored ships."""
@@ -1478,6 +1507,7 @@ def build(out_dir, cfg=OUT):
     write(os.path.join(cfg, "items-story-sites.json"), json.dumps(story, indent=1, ensure_ascii=False))
     write(os.path.join(cfg, "items-constants.json"), json.dumps(const, indent=1))
     write(os.path.join(cfg, "dungeons-config.patch.yml"), dungeons(I, rows))
+    write(os.path.join(cfg, "mining-config.patch.yml"), mining(I, rows))
     write(os.path.join(cfg, "tutorial-config.patch.yml"), ferry(I, rows))
     write(os.path.join(cfg, "places.md"), markdown(rows, const, I))
     overview(I, cfg)

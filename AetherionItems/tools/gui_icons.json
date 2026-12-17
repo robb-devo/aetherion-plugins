@@ -15133,6 +15133,46 @@
       "aetherion:item/world/rope_coil"
     ],
     [
+      8900,
+      "aetherion:item/world/mine_cage"
+    ],
+    [
+      8901,
+      "aetherion:item/world/mine_way_2"
+    ],
+    [
+      8902,
+      "aetherion:item/world/mine_level_2"
+    ],
+    [
+      8903,
+      "aetherion:item/world/mine_level_3"
+    ],
+    [
+      8904,
+      "aetherion:item/world/mine_board_danger"
+    ],
+    [
+      8905,
+      "aetherion:item/world/mine_pump"
+    ],
+    [
+      8906,
+      "aetherion:item/world/mine_coats"
+    ],
+    [
+      8907,
+      "aetherion:item/world/mine_crib"
+    ],
+    [
+      8908,
+      "aetherion:item/world/summit_pennant"
+    ],
+    [
+      8909,
+      "aetherion:item/world/mine_way_3"
+    ],
+    [
       9000,
       "aetherion:item/world/dgn_lamp_hang"
     ],

@@ -29,12 +29,13 @@ OPP = kit.OPP
 ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
-             "tollbar", "wallmap", "kings_tomb"}
+             "pump", "tollbar", "wallmap", "kings_tomb"}
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
              "wallmap", "awning"}
 
 # notes that are places, not things
-MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate"}
+MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate",
+           "crew"}
 
 # two sit on a bench, one on the Proctor's chair: (right, front) of the model's middle at scale 1
 decor.SEATS.update({"town_bench": ((-0.47, 0.0), (0.47, 0.0)), "stone_bench": ((-0.47, 0.0), (0.47, 0.0)),
@@ -473,6 +474,13 @@ SIMPLE = {
     "winch": ("winch", 1.2, "floor", dict(body=((0, 0, 0),))),
     "theodolite": ("theodolite", 1.1, "floor", dict(post=1)),
     "barrow": ("wheelbarrow", 1.1, "floor", {}),
+    "orebin": ("ore_bin", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "railbuffer": ("rail_buffer", 1.0, "floor", {}),
+    "rockdrill": ("rock_drill", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "cribtable": ("mine_crib", 1.0, "floor", dict(body=((0, 0, 0), (-1, 0, 0)))),
+    "coats": ("mine_coats", 1.0, "wall", {}),
+    "pump": ("mine_pump", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "dangerboard": ("mine_board_danger", 1.0, "floor", {}),
     # the farms
     "haystack": ("hay_rick", 0.85, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "dungheap": ("dung_heap", 1.3, "floor", {}),
@@ -907,6 +915,45 @@ class Placer:
         put(w, "kibble", x + 0.5, y - 1, z + 0.5, scale=1.0, src="kibble")       # two cells: the bucket, its chain
         self.done("kibble")
 
+    def cage(self, n):
+        """The shaft's cage at its station: three blocks every way round the note's cell (the shaft's middle), all
+        of them barrier (it is a thing, nobody rides it)."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        e = put(w, "mine_cage", x + 0.5, y, z + 0.5, yaw=yaw_of(n.get("face") or "west"), scale=1.0, src="cage")
+        body(w, x, y, z, [(r, up, f) for r in (-1, 0, 1) for up in (0, 1, 2) for f in (-1, 0, 1)], e["yaw"])
+        self.done("cage")
+
+    def levelboard(self, n):
+        """The board that names a level of the mine: hung on its chains under the beam over the note. A way board
+        (way=True, over an incline's mouth) names the level the incline leads down to on its face and the level it
+        hangs in on its back."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        for k in range(0, 4):
+            if solid(w, x, y + k + 1, z):
+                y += k
+                break
+        else:
+            return self.miss(n, "no beam")
+        name = ("mine_way_" if n.get("way") else "mine_level_") + str(n.get("text") or "2")
+        put(w, name, x + 0.5, y, z + 0.5, yaw=yaw_of(n.get("face") or "south"),
+            scale=1.3, up=1.0 - 1.3, src="levelboard")
+        self.done("levelboard")
+
+    def summitflag(self, n):
+        """A torn pennant on the summit: its pole in the note's cell, the cloth streaming with the wind."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        seat = floor_seat(w, x, y, z)
+        if seat is None:
+            return self.miss(n, "no room")
+        y, up = seat
+        e = put(w, "summit_pennant", x + 0.5, y, z + 0.5, yaw=decor.yaw_toward(WIND[0], WIND[1], "right"),
+                scale=float(n.get("scale", 1.0)), up=up, src="summitflag")
+        e["view"] = FAR                                   # it stands on a wall's post: no chain to bump into
+        self.done("summitflag")
+
     def wheeled(self, n, name, scale, cells):
         w = self.w
         x, y, z, face = n["x"], n["y"], n["z"], n.get("face") or n.get("facing") or "south"
@@ -1186,6 +1233,12 @@ class Placer:
             return self.cargo(n)
         if k == "kibble":
             return self.kibble(n)
+        if k == "cage":
+            return self.cage(n)
+        if k == "levelboard":
+            return self.levelboard(n)
+        if k == "summitflag":
+            return self.summitflag(n)
         if k == "wagon":
             return self.wheeled(n, "wagon", 1.4, ((0, 0, -1), (0, 0, 0), (0, 0, 1)))
         if k == "timberwagon":
