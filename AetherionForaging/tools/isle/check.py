@@ -28,6 +28,8 @@ green is not. The checks:
   stages   every NPC of the Foraging cast has a stage with its room, twelve blocks apart (the main island's test)
   lamps    every lamp hangs free and has something to hang on (the main island's)
   marks    every mark lies in the world (the main island's)
+  props    every note has its prop and every lamp its light; nothing in a block, in a talk space or on a road
+           with a barrier or a post; every barrier belongs to a prop; no chunk over the main island's limit
 """
 import importlib.util
 import json
@@ -619,10 +621,113 @@ def check_fell(d, rep):
                                                                                        ", ".join(short)))
 
 
+# ------------------------------------------------------------------------------------------------- props
+CHUNK_MOST = mc.CHUNK_MOST                         # props in one chunk (the main island's limit)
+
+
+def check_props(d, rep):
+    """The props of decor.json (decorate.py, the main island's placer): every note has its thing, every lamp its
+    light, nothing stands in a wall, in an NPC's talk space or with a barrier or post on a road, every barrier
+    belongs to a prop, and no chunk is crowded (the main island's check without its capital's streets)."""
+    import decorate  # noqa: F401  (the isle's tables in the placer)
+    import props as PR
+    path = os.path.join(d.out, "props.json")
+    if not os.path.isfile(path):
+        rep.add("props", False, "no props.json: the build ran without its props")
+        return
+    with open(path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+    plist, report = doc["props"], doc["report"]
+    notes = [n for n in d.isle["notes"] if d.inside(n["x"], n["y"], n["z"])]
+    things = [n for n in notes if n["key"] not in PR.MARKERS]
+    rep.add("props", not report["missed"], "notes without their prop: %d of %d (%d more are places, not things)%s" % (
+        len(report["missed"]), len(things), len(notes) - len(things),
+        "".join("\n         %s at %d %d %d: %s" % tuple(m) for m in report["missed"])))
+    rep.add("props", not report["crowded"], "notes that found no clean place: %d%s" % (
+        len(report["crowded"]), "".join("\n         %s at %d %d %d: %s" % tuple(m) for m in report["crowded"])))
+    rep.add("props", True, "notes rightly left out: %s" % (
+        ", ".join("%s at %d %d %d (%s)" % tuple(m) for m in report["skipped"]) or "none"), must=False)
+    rep.add("props", not report["lamps_lost"], "lamp marks without a lamp: %d" % len(report["lamps_lost"]))
+    dark = []
+    light = d.lut(lambda b, s: b == "light")
+    for l in d.isle["lamps"]:
+        x, y, z = l["x"], l["y"], l["z"]
+        if not d.inside(x, y, z):
+            continue
+        box = d.bl[max(0, y - d.y0):y + 6 - d.y0, max(0, z - 2 - d.z0):z + 3 - d.z0, max(0, x - 2 - d.x0):x + 3 - d.x0]
+        if not light[np.asarray(box)].any():
+            dark.append((x, y, z))
+    rep.add("props", not dark, "lamps without a light block: %d of %d%s" % (
+        len(dark), len(d.isle["lamps"]), " at " + groups(np.array(dark)) if dark else ""))
+    full = d.lut(lambda b, s: not (b in PR.NOT_FULL or b.endswith(PR.THIN_ENDS)))
+    buried = []
+    for e in plist:
+        if e.get("src") in PR.IN_BLOCKS:
+            continue
+        pts = PR.samples(e)
+        hit = 0
+        for (px, py, pz) in pts:
+            c = (int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+            if d.inside(*c) and full[d.id(*c)]:
+                hit += 1
+        if hit * 3 >= len(pts):
+            buried.append("%s (%s) at %.1f %d %.1f: %d of %d points in blocks" % (
+                e["kind"], e.get("src"), e["x"], e["y"], e["z"], hit, len(pts)))
+    rep.add("props", not buried, "props standing in blocks: %d of %d%s" % (
+        len(buried), len(plist), "".join("\n         " + b for b in buried[:40])))
+    crowd = []
+    zones = PR.Stages(notes)
+    for e in plist:
+        who = zones.hit(PR.world_box(e, 0.1), e)
+        if who:
+            crowd.append("%s: %s (%s) at %.1f %d %.1f" % (who, e["kind"], e.get("src"), e["x"], e["y"], e["z"]))
+    rep.add("props", not crowd, "props in an NPC's talk space: %d%s" % (
+        len(crowd), "".join("\n         " + c for c in crowd[:60])))
+    h2, use = d.f["h2"], d.f["use"]
+    block = d.where(d.lut(lambda b, s: b in ("barrier", "chain")))
+    onroad = []
+    for (x, y, z) in block.tolist():
+        ix, iz = x - P.X0, z - P.Z0
+        if 0 <= iz < h2.shape[0] and 0 <= ix < h2.shape[1] and h2[iz, ix] >= 0 and 0 < y - int(h2[iz, ix]) // 2 <= 3 \
+                and use[iz, ix] != land.BRIDGE:
+            onroad.append((x, y, z))
+    rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
+        len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
+    bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    stray = 0
+    if len(bar):
+        pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))
+        for i0 in range(0, len(bar), 2000):
+            b = bar[i0:i0 + 2000] + 0.5
+            dist = np.abs(b[:, None, :] - pos[None, :, :]).max(axis=2).min(axis=1) if len(pos) else np.full(len(b), 99.0)
+            stray += int((dist > 3.6).sum())
+    rep.add("props", stray == 0, "barriers no prop accounts for: %d of %d" % (stray, len(bar)))
+    rep.add("props", True, "wayside things left out where they would have broken a rule: %d" % report.get(
+        "dropped", 0), must=False)
+    chunks = {}
+    for e in plist:
+        c = (int(math.floor(e["x"])) >> 4, int(math.floor(e["z"])) >> 4)
+        chunks[c] = chunks.get(c, 0) + 1
+    most = max(chunks.items(), key=lambda t: t[1]) if chunks else ((0, 0), 0)
+    rep.add("props", most[1] <= CHUNK_MOST, "%d props in %d chunks, the fullest (%d, %d) holds %d (limit %d)" % (
+        len(plist), len(chunks), most[0][0], most[0][1], most[1], CHUNK_MOST))
+    kinds = sorted({e["kind"] for e in plist})
+    alien = [k for k in kinds if not (k.startswith(("fo_", "board_fo_", "sign_fo_")) or k in OTHERS_OK)]
+    rep.add("props", True, "%d kinds of prop; from the other families: %s" % (len(kinds), ", ".join(alien) or "none"),
+            must=False)
+    with open(os.path.join(d.out, "decor.json"), encoding="utf-8") as fh:
+        seats = json.load(fh).get("seats", [])
+    rep.add("props", True, "%d seats on %d benches" % (len(seats), len([e for e in plist if e.get("src") in (
+        "bench", "stonebench", "treebench", "seat")])), must=False)
+
+
+OTHERS_OK = set()                                  # filled as other families' pieces are taken on purpose
+
+
 CHECKS = [("boxes", check_boxes), ("blocks", check_blocks), ("pads", check_pads), ("loose", check_loose),
           ("water", mc.check_water), ("water", check_rivers), ("roads", check_roads), ("ways", check_ways),
           ("trees", mc.check_trees), ("fell", check_fell), ("lamps", mc.check_lamps), ("marks", mc.check_marks),
-          ("stages", check_stages)]
+          ("stages", check_stages), ("props", check_props)]
 
 
 def main(argv):

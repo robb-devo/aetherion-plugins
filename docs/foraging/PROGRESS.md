@@ -33,12 +33,29 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   `ways` walks twice: on the ground and over the crowns), all green. Full build 75 s, check 40 s. Status pictures
   `/mnt/project-files/foraging/status/04_*`.
 
+- **2026-12-17 ~04:25 CET, step 5a: the Foraging props.** `AetherionItems/tools/forage_props.py`, 60 models on
+  turtle_scute 9400..9459 (registered in `gen_world_props.py`; `world_props.json`, `gui_icons.json` regenerated):
+  firefly-jar lamps (staff, wall, hanging, stand), the split-log bench, burnt-letter name boards in four mounts for
+  the gates, bridges, lift, updrafts and forests, signpost boards and trade signs, the camps' and the wayside's
+  pieces. Previewed sheet by sheet with `prop_preview.py`.
+
+- **2026-12-17 ~05:30 CET, step 5b: the placer.** `decorate.py` hands the main island's placer the isle's tables
+  and its own cases; `sites.dress` runs Fable's dress passes (loose ground, shutters, lamp seats, marks, sweep; not
+  `hold_water`, the rim's falls are open on purpose) and then the props. Free-standing lamps are now the crooked
+  staff with its jar over the way (`sites.lamp_post` sets the mark on the ground; posts on bridges, walls and
+  pillars keep the jar on top). Fixed on the way: the timber bridge built a bank and a lamp at y -1 where no road
+  goes on (Chimney Footbridge's east end), the Heart door's lamp posts floated, the Lumber Board had no boards behind
+  it. 136 props (20 staff lamps), 16 seats; `check.py`: 57 checks (new `props`, the main island's without its
+  capital), all green.
+
 ## Next
 
-1. Props 9400.. (new keys from the sites: lumberboard, heartsapling, ritetable, stonebench, ventsign, logsledge,
-   signalhorn, spyglass, dryingrack, firepit, bedroll, tappingbench, resinpots, rootseal, nets, shrinebell,
-   offeringbowl, cot, staffstand), detail pass with the main island's `props.py`.
-2. Config, export + graft rehearsal; polish; report, `OPUS.md`, `PROJECT_STATE.md`.
+1. The wayside (forest names where the roads enter, signposts at the forks, the foresters' traces).
+2. Config, export + graft rehearsal; polish (list below); report, `OPUS.md`, `PROJECT_STATE.md`.
+
+Polish list (seen in the prop pictures): a big oak right before the Ranger's Gate hides it; the Gloam path ends on
+the Chimney Footbridge over water (the vent is reached off the path); the bamboo camp is loud yellow; the Sunscar
+ground is a patchwork; the snow terraces by the Frost Lodge are blocky; the Wren bower is plain.
 
 How to build and check (from `AetherionForaging/tools/isle/`, env as in README): `python3 isle.py <abs out>` (all),
 `--bare` (ground, water, ways) or `--sites` (and the places), `python3 check.py <out>`,

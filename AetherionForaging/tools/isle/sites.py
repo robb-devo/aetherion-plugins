@@ -114,8 +114,20 @@ def yard(w, g, key, mix=YARD, ragged=1.6, rough=0.55):
                     w.set(x, yy, z, "air")
 
 
-def lamp_post(c, x, y, z, wood="spruce", high=2, cap=True):
-    """A post of fence on a log foot with its lamp on top (the lamp's mark: dress.py hangs the lamp prop)."""
+def lamp_post(c, x, y, z, wood="spruce", high=2, cap=True, staff=True):
+    """A lamp where a way needs one. On open ground it is the isle's own: the lamp mark on the ground, where
+    decorate.py stands the crooked staff with its firefly jar on a hook over the way (the ground is found down
+    or up from y: a lamp never floats). staff=False: a post of fence on a log foot with the jar on top."""
+    if staff:
+        w = c.w
+        wx, wy, wz = c.at(x, y, z)
+        k = 0
+        while k < 8 and w.inside(wx, wy - 1, wz) and w.name(wx, wy - 1, wz) in kit.STANDS_IN:
+            wy, k = wy - 1, k + 1
+        while k < 12 and w.inside(wx, wy, wz) and w.name(wx, wy, wz) not in kit.STANDS_IN:
+            wy, k = wy + 1, k + 1
+        kit.lamp(c, x, y + wy - c.at(x, y, z)[1], z, "post")
+        return
     c.set(x, y, z, "stripped_bamboo_block[axis=y]" if wood == "bamboo" else "stripped_%s_log[axis=y]" % wood)
     for k in range(1, high):
         c.set(x, y + k, z, "%s_fence" % wood)
@@ -262,6 +274,9 @@ def sawyers(w, g, log):
         c.set(bx + 1, y + 5, z, stair("dark_oak", "west"))
     for z in range(bz - 2, bz + 3):
         c.set(bx, y + 4, z, "dark_oak_log[axis=z]")
+    for z in range(bz - 1, bz + 2):                                    # the boards the notices are pinned to
+        for k in range(1, 4):
+            c.set(bx + 1, y + k, z, "spruce_planks")
     kit.note(c, "lumberboard", bx, y + 2, bz, face="west")
     stage(c, "board_clerk", bx - 2, y + 1, bz, "west")
     kit.note(c, "tallydesk", bx - 1, y + 1, bz + 4, face="west")
@@ -942,8 +957,15 @@ def vent(w, g, key, log, rock=SHRINE, wood="spruce", r=3.2, lamps="ew"):
         if g.h2[lz - Z0, lx - X0] >= 0:
             continue
         lamp_post(c, lx, top_y(w, lx, lz) + 1, lz, wood=wood, high=2)
-    sx, sz = (bx - k, bz) if lamps == "ns" else (bx, bz - k)
-    kit.note(c, "ventsign", sx, top_y(w, sx, sz) + 1, sz, face="east" if lamps == "ns" else "south",
+    # the name on its post on dry ground off the way: the side away from the lamps first, then the others
+    sides = [(bx - k, bz), (bx + k, bz), (bx, bz - k), (bx, bz + k)] if lamps == "ns" else \
+        [(bx, bz - k), (bx, bz + k), (bx - k, bz), (bx + k, bz)]
+    for (sx, sz) in sides:
+        if g.h2[sz - Z0, sx - X0] < 0 and w.name(sx, top_y(w, sx, sz), sz) != "water":
+            break
+    else:
+        sx, sz = sides[0]
+    kit.note(c, "ventsign", sx, top_y(w, sx, sz) + 1, sz, face="east" if sx != bx else "south",
              text=spec["name"])
     w.marks.setdefault("vents", []).append(dict(id=key, name=spec["name"], x=bx + 0.5, y=y + 2, z=bz + 0.5))
     log("vent %s at %d %d %d" % (key, bx, y + 1, bz))
@@ -987,5 +1009,15 @@ def build(w, g, only=None, log=print):
 
 
 def dress(w, g, only=None, log=print):
-    """The props pass comes with the forests (step 4)."""
-    return None
+    """The last pass, as on the main island (mainisle/isle.py): Fable's dress passes (loose sand made firm,
+    shutters off the roads and out of the talk rooms, every lamp mark on its seat, arrival marks on real floor,
+    loose crumbs swept away), then every lamp mark and note becomes its prop (decorate.py). The water is held
+    by land.finish already (the main island's hold_water would plug the open falls on the rim)."""
+    import dress as D
+    D.settle_loose(w, log)
+    D.clear_shutters(w, g, log)
+    D.settle_lamps(w, log)
+    D.settle_marks(w)
+    D.sweep(w, log)
+    import decorate
+    decorate.dress(w, g, log)

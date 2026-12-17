@@ -72,6 +72,13 @@ def main(argv):
                 forests.grow(w, g, log)
                 sites_mod.dress(w, g, only, log)
     w.dump(os.path.join(out, "dump"))
+    if hasattr(w, "prop_report"):
+        import decor
+        # decor.json is what the server reads (AetherionCore's WorldDecor); props.json says what each one is
+        with open(os.path.join(out, "decor.json"), "w", encoding="utf-8") as fh:
+            json.dump(decor.listing(w), fh, indent=0)
+        with open(os.path.join(out, "props.json"), "w", encoding="utf-8") as fh:
+            json.dump({"props": w.props, "report": w.prop_report}, fh)
     meta = dict(window=list(g.window), marks=w.marks, falls=g.falls,
                 lamps=getattr(w, "lamps", []), notes=getattr(w, "notes", []),
                 trees=getattr(g, "trees", []), rim_falls_open=getattr(g, "rim_falls_open", []),

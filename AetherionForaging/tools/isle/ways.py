@@ -260,6 +260,8 @@ def timber_bridge(s):
     for a in range(s.x1 - 1, s.x2 + 2):
         top = s.top(a)
         over = s.x1 <= a <= s.x2
+        if not over and s.h2(a) < 0:                                    # no road past this end: no bank to build
+            continue
         for j in range(-hw, hw + 1):
             if not fr.inside(a, top, j):
                 continue
@@ -422,7 +424,8 @@ def let_down(w, g, spec, log):
             mix_set(c, aa, yg, 3 * sj, FIELD)
             decor.rope(w, (ax - 3 * sj + 0.5, tops[t] + 1.0, t + 0.5), (ax - 3 * sj + 0.5, yg + 1.8, aa + 0.5),
                        sag=0.3, thick=1.3)
-    kit.note(c, "bridgename", t1, tops[t1] + 1, -4, text=spec["name"], face="north")
+    # its name hangs under the near tower's cross beam, over the middle of the deck, read from the gate's stand
+    kit.note(c, "bridgename", t1, tops[t1], 0, text=spec["name"], face="west")
     x0, z0 = fr.xz(t1, 0)
     w.marks.setdefault("gates", []).append(dict(id="gorge_bridge", name=spec["name"], level=12,
                                                 box=[ax - 4, deck - 2, t1 - 3, ax + 4, deck + 12, t1 + 1],
@@ -776,7 +779,7 @@ def ember_lift(w, g, log):
     kit.lamp(c, x0 + 3, top_y + 3, zf, "post")
     kit.note(c, "brazier", x0, hi + 7, (za + zb) // 2, text="the ember")
     kit.lamp(c, x0, hi + 9, zb + 1, "wall", back="north")
-    kit.note(c, "liftname", x0, base_y + 6, zb + 1, text=L["name"], face="south")
+    kit.note(c, "liftname", xa - 1, base_y + 1, zb + 2, text=L["name"], face="south")   # beside the way in
     w.marks["lift"] = dict(name=L["name"], level=20, base=[x0 + 0.5, base_y + 1.0, (za + zb) / 2.0 + 0.5],
                            top=[x0 + 0.5, top_y + 1.0, zf - 1 + 0.5], shaft=[xa, base_y, za, xb, hi + 6, zb])
     w.marks.setdefault("gates", []).append(dict(id="ember_lift", name=L["name"], level=20,
@@ -827,9 +830,11 @@ def landing(w, g, log):
         c.set(x, py + 1, z, "spruce_fence")
         c.set(x, py + 2, z, "spruce_fence")
         kit.lamp(c, x, py + 3, z, "post")
-    kit.note(c, "signpost", cx + 7, y + 1, cz + 3, text="Elderwood Vale / The Ranger's Gate / Miss Canopy",
-             face="west")
-    kit.note(c, "padname", pb + 2, py + 1, (pc + pe) // 2, text="Back to Forager's Leap", face="west")
+    kit.note(c, "signpost", cx + 7, y + 1, cz + 3, text="sawyers|wayshrine|rangers_gate")
+    # the pad's name on its post east of the lamps (out of their line as seen from the landing), turned to the
+    # landing stage
+    kit.note(c, "padname", pb + 4, py + 1, pe, text="Back to Forager's Leap", face="south",
+             toward=[round(lx, 1), round(lz, 1)])
     w.marks["landing"] = dict(x=lx, y=ly, z=lz, stage=[cx - 6, y, cz - 6, cx + 6, y, cz + 6])
     w.marks["leap_return"] = dict(pad=[pa, py, pc, pb, py, pe], target=list(P.LEAP_HOME), arc=P.PAD_ARC)
     log("landing: stage at %d, return pad %s" % (y, P.RETURN_PAD))
