@@ -137,7 +137,8 @@ final class LifeEvents implements Listener {
     }
 
     private boolean ready(LifePlan.Event e, LifeDirector.Actor a) {
-        if (a == null || a.pos == null || a.walking() || a.event != null || a.frozen || a.locked || a.talkFor != null) {
+        if (a == null || a.pos == null || a.walking() || a.event != null || a.frozen || a.locked || a.talkFor != null
+                || a.asleep() || a.riding() || a.resumeTo != null) {
             return false;
         }
         if (!e.post().equals(a.at) || (a.job != null && !a.job.leaveable())) {
@@ -274,7 +275,7 @@ final class LifeEvents implements Listener {
             for (LifeDirector.Actor o : turned) {
                 LifePlan.Post p = o.post();
                 if (p != null && o.event == null && !o.walking() && o.job == null) {
-                    d.turn(o, p.yaw(), 0f, 8);
+                    d.turn(o, p.faces(), 0f, 8);
                 }
             }
             turned.clear();
@@ -730,7 +731,8 @@ final class LifeEvents implements Listener {
             }
             double dd = o.pos.distanceSquared(centre);
             if (dd > 16 * 16 || o.walking() || o.event != null || o.at == null || o.frozen || o.locked
-                    || o.talkFor != null || o.business || (o.job != null && !o.job.leaveable())) {
+                    || o.talkFor != null || o.business || o.asleep() || o.riding() || o.resumeTo != null
+                    || (o.job != null && !o.job.leaveable())) {
                 continue;
             }
             int best = -1;

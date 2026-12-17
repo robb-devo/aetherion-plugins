@@ -199,6 +199,11 @@ public final class NpcPresence {
         }
         LivingNpcService living = plugin.getLivingNpcService();
         if (living != null && LivingNpcService.isLiving(id) && living.available()) {
+            // sitting, asleep in its bed or in a boat: where it is to the eye (the arrows lead to its bed)
+            Location posed = LifeDirector.presence(id);
+            if (posed != null && posed.getWorld() != null) {
+                return posed;
+            }
             Location live = living.locationOf(id);
             if (live != null && live.getWorld() != null) {
                 return live;

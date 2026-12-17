@@ -40,13 +40,60 @@ public final class LifePlan {
     }
 
     /**
-     * A place an NPC is at during part of its day. {@code talk}: a player may talk to it here (a stage's room); where
-     * not, it steps back to its main post when someone comes to talk. {@code inside}: behind its own door.
+     * Where an NPC sits or lies (version 2): a seat's middle with y on its top, or a bed's middle with y on the
+     * mattress; {@code yaw}: the way a sitter faces, or a bed's way from the head to the foot.
+     */
+    public record Spot(double x, double y, double z, float yaw) {
+        public Point point() {
+            return new Point(x, y, z);
+        }
+    }
+
+    /** A seat in one of the moving scenes (Core's SceneAccess): the scene's id and the seat's number. */
+    public record Ride(String scene, int seat) {
+    }
+
+    /**
+     * A place an NPC is at during part of its day. {@code talk}: the plan made sure the talk field has its room here
+     * (check.py stage_room or desk_room); elsewhere a clicked NPC finds the nearest spot with room itself.
+     * {@code inside}: behind its own door.
+     * <p>
+     * Version 2 (round islelife): {@code pose} "sit" with a {@code seat} (it sits there, and stands up to walk on),
+     * "sleep" with a {@code bed} (it lies on the bed, a click wakes it), a {@code ride} (it sits in a scene's seat
+     * while the scene has it out, else stands at {@code at}) and {@code lampOn} for a lamp post (the work light_lamp
+     * lights the lamp or puts it out; null in a version 1 plan: lit by evening, put out by dawn).
      */
     public record Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
-                       Aux aux, Point lamp) {
+                       Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn) {
+
+        /** A version 1 post: it stands. */
+        public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
+                    Aux aux, Point lamp) {
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, "stand", null, null, null, null);
+        }
+
         public boolean main() {
             return "main".equals(key);
+        }
+
+        /** It sits on its seat here (a ride's seat is the scene's). */
+        public boolean sits() {
+            return "sit".equals(pose) && seat != null && ride == null;
+        }
+
+        /** It sleeps here, on its bed. */
+        public boolean sleeps() {
+            return "sleep".equals(pose) && bed != null;
+        }
+
+        /** It rides a scene's boat or cart from here. */
+        public boolean rides() {
+            return ride != null;
+        }
+
+        /** The way it faces here: a sitter as its seat faces. */
+        public float faces() {
+            return sits() ? seat.yaw() : yaw;
         }
     }
 
@@ -152,6 +199,7 @@ public final class LifePlan {
         }
     }
 
+    private final int version;
     private final String world;
     private final Map<String, Integer> props;
     private final Map<String, String> hands;
@@ -160,8 +208,9 @@ public final class LifePlan {
     private final Map<String, Cast> cast;
     private final List<Event> events;
 
-    private LifePlan(String world, Map<String, Integer> props, Map<String, String> hands, List<Object[]> proof,
-                     Map<String, Npc> npcs, Map<String, Cast> cast, List<Event> events) {
+    private LifePlan(int version, String world, Map<String, Integer> props, Map<String, String> hands,
+                     List<Object[]> proof, Map<String, Npc> npcs, Map<String, Cast> cast, List<Event> events) {
+        this.version = version;
         this.world = world;
         this.props = props;
         this.hands = hands;
@@ -169,6 +218,11 @@ public final class LifePlan {
         this.npcs = npcs;
         this.cast = cast;
         this.events = events;
+    }
+
+    /** 1: posts to stand at; 2: posts to sit, sleep or ride at too, and lamps told on or off. */
+    public int version() {
+        return version;
     }
 
     public String world() {
@@ -223,6 +277,14 @@ public final class LifePlan {
     }
 
     /**
+     * Whether a lamplighter's work leaves its lamp lit: as the post says ({@code lamp_on}, version 2), else by the hour
+     * (version 1): lit but on the dawn round (22000 to 2000).
+     */
+    public static boolean lampLit(Boolean lampOn, int dayTick) {
+        return lampOn != null ? lampOn : !within(dayTick, 22000, 2000);
+    }
+
+    /**
      * An NPC's own small lateness (0 .. span ticks, the same every day): a street does not empty on one tick when an
      * hour turns, people leave one by one.
      */
@@ -254,6 +316,7 @@ public final class LifePlan {
 
     public static LifePlan parse(Reader in) {
         JsonObject root = JsonParser.parseReader(in).getAsJsonObject();
+        int version = root.has("version") && root.get("version").isJsonPrimitive() ? root.get("version").getAsInt() : 1;
         String world = str(root, "world", "world");
         Map<String, Integer> props = new LinkedHashMap<>();
         if (root.has("props") && root.get("props").isJsonObject()) {
@@ -310,7 +373,7 @@ public final class LifePlan {
                     o.has("reward") ? o.get("reward").getAsInt() : 0, str(o, "gift", null), points(o, "run"), crowd,
                     crowdYaw, points(o, "tables")));
         }
-        return new LifePlan(world, Collections.unmodifiableMap(props), Collections.unmodifiableMap(hands),
+        return new LifePlan(version, world, Collections.unmodifiableMap(props), Collections.unmodifiableMap(hands),
                 Collections.unmodifiableList(proof), Collections.unmodifiableMap(npcs), Collections.unmodifiableMap(cast),
                 Collections.unmodifiableList(events));
     }
@@ -326,10 +389,29 @@ public final class LifePlan {
                     aux = new Aux(point(a.getAsJsonArray("at")), a.has("yaw") ? a.get("yaw").getAsFloat() : 0f,
                             points(a, "way"));
                 }
-                posts.put(e.getKey(), new Post(e.getKey(), point(p.getAsJsonArray("at")),
-                        p.has("yaw") ? p.get("yaw").getAsFloat() : 0f, str(p, "kind", e.getKey()), strings(p, "acts"),
+                Spot seat = spot(p, "seat");
+                Spot bed = spot(p, "bed");
+                // a bed or a seat without a spot to stand at: it stands up where it lay or sat
+                Point at = p.has("at") && p.get("at").isJsonArray() ? point(p.getAsJsonArray("at"))
+                        : bed != null ? bed.point() : seat != null ? seat.point() : null;
+                if (at == null) {
+                    continue;
+                }
+                Ride ride = null;
+                if (p.has("ride") && p.get("ride").isJsonObject()) {
+                    JsonObject r = p.getAsJsonObject("ride");
+                    String scene = str(r, "scene", null);
+                    if (scene != null) {
+                        ride = new Ride(scene, r.has("seat") ? r.get("seat").getAsInt() : 0);
+                    }
+                }
+                Boolean lampOn = p.has("lamp_on") && p.get("lamp_on").isJsonPrimitive()
+                        ? p.get("lamp_on").getAsBoolean() : null;
+                float yaw = p.has("yaw") ? p.get("yaw").getAsFloat() : seat != null ? seat.yaw() : 0f;
+                posts.put(e.getKey(), new Post(e.getKey(), at, yaw, str(p, "kind", e.getKey()), strings(p, "acts"),
                         !p.has("talk") || p.get("talk").getAsBoolean(), p.has("inside") && p.get("inside").getAsBoolean(),
-                        aux, p.has("lamp") ? point(p.getAsJsonArray("lamp")) : null));
+                        aux, p.has("lamp") ? point(p.getAsJsonArray("lamp")) : null,
+                        str(p, "pose", "stand").toLowerCase(Locale.ROOT), seat, bed, ride, lampOn));
             }
         }
         List<Hour> hours = new ArrayList<>();
@@ -369,6 +451,19 @@ public final class LifePlan {
 
     private static Point point(JsonArray a) {
         return new Point(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble());
+    }
+
+    /** {@code [x, y, z, yaw]} (yaw 0 when left out); null when the key is missing or too short. */
+    private static Spot spot(JsonObject o, String key) {
+        if (o == null || !o.has(key) || !o.get(key).isJsonArray()) {
+            return null;
+        }
+        JsonArray a = o.getAsJsonArray(key);
+        if (a.size() < 3) {
+            return null;
+        }
+        return new Spot(a.get(0).getAsDouble(), a.get(1).getAsDouble(), a.get(2).getAsDouble(),
+                a.size() > 3 ? a.get(3).getAsFloat() : 0f);
     }
 
     private static List<Point> points(JsonObject o, String key) {
