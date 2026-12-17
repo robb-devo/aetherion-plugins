@@ -5996,7 +5996,7 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
   places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
   client**: the list in `docs/mainisland/OPUS.md`, section 9.
-## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
+## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
 rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
@@ -6011,3 +6011,27 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
+
+- **LIVE since 2026-12-17 01:47 CET** (round `deep`, main `d200c60a`, all seven backends OK 01:41 to 01:47, mmo-d
+  first, no rollback; bundle branch `claude/deep-deploy`, rehearsed on a made-up host first). All 17 jars from that
+  main: Core `e7a2947e`, Items `9cb48672`, Quests `d4a84462`, AetherMobs `df53e6c2`, BossEngine `da789390`, Dungeons
+  `d7c8f5a6`, Mining `ad5e8964`, Foraging `d5876f3c`, Farming `bb99280f`, Fishing `3e348441`, Beta `b0ba0442`, Hub
+  `c227148c`, Pit `7866df0c`, Guilds `fc184cee`, Tutorial `2fcb0bd9`, SamuraiBoss `2bb5e51e`, Gnomon `81970c47`.
+  Served pack `70f1dcb4` (was `70bb5eb1`; the 763 files of the Deep new, the 576 new item rows as overrides, the bar
+  plates in the default font, none gone).
+- **Config**: `plugins/AetherionDungeons/config.yml` on mmo-d (role `dungeon`) and mmo-r (role `hub`) is the new
+  plugin's file with the live values carried over (`deploy/deep/dungeons_cfg.py` on the bundle branch: every
+  `remote-transfer.*` key both files have, `hub-portal.*` = the Deepgate 56.5 74 -145.5, enabled, and `home-arrival.*`
+  from the old `return-portal.arrival`, 51.5 78 -145.5). The old files and the old `run-metrics.csv` are in
+  `backups/deep`; `floors.yml` and `loot.yml` were written by the plugin on its first start.
+- **What its first start said**: mmo-d: Floor 1: 24 rooms, 1,232 props; Floor 2: 22 rooms, 1,217 props; Floor 3: 22
+  rooms, 1,338 props; the Undercroft pasted (7,458 blocks) in `deep_undercroft`. mmo-r: the Deep runs on mmo-d, this
+  server only holds the gate. BossEngine brought `dungeon_sentinel.yml` and `dungeon_frostbound.yml` to file-version 2
+  (the old copies as `.v0.bak`); its boss curve lists the Sentinel 6,000, the Frostbound 14,000, the Sovereign 32,000.
+  One "Safe spawn NOT found" from Multiverse on mmo-d as the new void world was made, two seconds before the paste.
+- **Not done in the round** (the safer choice; Robb decides after his test): no wipe. Old dungeon gear in inventories,
+  stashes and wardrobes stays as dead items; the old worlds `aedun_xl_base` and `aedun_f3_ashes` stay on mmo-d
+  (nothing loads them); the old plugin's files in its data folder (`structures/`, `npcs.yml`, `guide-npc.yml`) stay
+  and are not read. Bows on clients from 1.21.4 on show vanilla (no item definition for the bow, as before).
+- Backup `backups/deep`; rollback `staging/deep/rollback.sh --server <alias> | --pack | --all` (old jars and the old
+  Dungeons config together, the pack only with or after the backends). **Not seen in a client yet.**
