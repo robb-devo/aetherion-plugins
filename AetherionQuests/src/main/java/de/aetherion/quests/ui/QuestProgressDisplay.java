@@ -92,18 +92,31 @@ public class QuestProgressDisplay {
             return;
         }
 
-        Quest quest = questManager.getTrackedQuest(player);
+        // Only the quests of the place the player is in (Robb 2026-12-17): the tracked one when it belongs here, else
+        // another one that does. None here but some elsewhere: one quiet line says so, so a quest never just vanishes.
+        Quest quest = QuestPlace.shown(player, questManager);
 
         if (quest == null) {
-            quest = findActiveQuest(player, questManager);
-        }
-
-        if (quest == null) {
-            remove(player);
+            int away = QuestPlace.elsewhere(player, questManager);
+            if (away <= 0) {
+                remove(player);
+                return;
+            }
+            BossBar quiet = getOrCreateBar(player, HudTop.Tier.HINT);
+            BarSync.style(quiet, BarStyle.SOLID);
+            BarSync.visible(quiet, true);
+            String words = away == 1
+                    ? de.aetherion.quests.lang.LangPack.progress(player, "elsewhere_one", "1 quest elsewhere")
+                    : java.text.MessageFormat.format(de.aetherion.quests.lang.LangPack.progress(player,
+                    "elsewhere_many", "{0} quests elsewhere"), away);
+            BarSync.title(quiet, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.QUEST,
+                    "§7" + words));
+            BarSync.progress(quiet, 0.0);
+            BarSync.color(quiet, BarColor.WHITE);
             return;
         }
 
-        BossBar bar = getOrCreateBar(player);
+        BossBar bar = getOrCreateBar(player, HudTop.Tier.PROGRESS);
         BarSync.style(bar, BarStyle.SOLID);
         BarSync.visible(bar, true);
 
@@ -313,24 +326,6 @@ public class QuestProgressDisplay {
     }
 
 
-    private static Quest findActiveQuest(Player player, QuestManager questManager) {
-
-        for (Quest quest : questManager.getQuests()) {
-            if (quest == null) {
-                continue;
-            }
-
-            QuestState state = questManager.getQuestState(player, quest);
-            if (state == QuestState.ACTIVE || state == QuestState.READY) {
-                return quest;
-            }
-        }
-
-        return null;
-
-    }
-
-
     /** Who takes {@code quest} back: its turn-in NPC, else the NPC that gives it. */
     public static String turnInName(Quest quest) {
 
@@ -352,7 +347,7 @@ public class QuestProgressDisplay {
     }
 
 
-    private static BossBar getOrCreateBar(Player player) {
+    private static BossBar getOrCreateBar(Player player, HudTop.Tier tier) {
 
         UUID uuid = player.getUniqueId();
         BossBar bar = bars.get(uuid);
@@ -363,7 +358,7 @@ public class QuestProgressDisplay {
         }
 
         // Core's HUD manager decides: on top while nothing louder is up, else a card under the compass.
-        HudTop.show(player, bar, HudTop.Tier.PROGRESS);
+        HudTop.show(player, bar, tier);
 
         return bar;
 

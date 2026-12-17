@@ -229,6 +229,7 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
         }
         String trackedId = manager.getTrackedQuestId(player);
         de.aetherion.quests.ui.QuestCompass compass = plugin.getQuestCompass();
+        de.aetherion.quests.model.Quest shown = compass == null ? null : compass.shownQuest(player);
         List<JournalQuest> out = new ArrayList<>();
         for (de.aetherion.quests.model.Quest quest : manager.getQuests()) {
             if (quest == null || quest.getId() == null) {
@@ -244,7 +245,7 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
             // Where it points: the compass follows the tracked quest; a finished one goes back to its turn-in NPC.
             String where = null;
             org.bukkit.Location target = null;
-            if (tracked && compass != null) {
+            if (compass != null && quest == shown) {
                 target = compass.targetLocation(player);
                 String name = compass.targetName(player);
                 where = name == null || name.isBlank() ? null : name;
@@ -298,6 +299,14 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
             // the Journal shows the quests without it
         }
         return out;
+    }
+
+    @Override
+    public void openQuestLog(Player player) {
+        de.aetherion.quests.ui.QuestLog log = plugin == null ? null : plugin.getQuestLog();
+        if (log != null && player != null) {
+            log.open(player);
+        }
     }
 
     @Override

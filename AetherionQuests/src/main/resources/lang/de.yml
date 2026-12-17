@@ -527,6 +527,8 @@ progress:
   equip_pet: "Pet ausrüsten"
   return_to_lark: "Zurück zu Lark"
   return_to: "Zurück zu {0}"
+  elsewhere_one: "1 Quest woanders"
+  elsewhere_many: "{0} Quests woanders"
   obtain_vial: "Hol ein Spirit-Fläschchen"
   spawn_boss: "Beschwöre einen Boss"
   exile:

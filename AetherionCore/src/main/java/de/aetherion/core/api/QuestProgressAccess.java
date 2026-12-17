@@ -121,6 +121,13 @@ public interface QuestProgressAccess {
         return List.of();
     }
 
+    /**
+     * Opens the quest log (Journal › Journey › Quest log): every quest by area and strand, the running ones with
+     * "guide me there", the done ones ticked, the ones not found yet only counted. No-op without Quests.
+     */
+    default void openQuestLog(Player player) {
+    }
+
     /** Where the active quest points this player (HUD radar), or null. */
     default Location questTarget(Player player) {
         return null;

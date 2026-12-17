@@ -988,6 +988,23 @@ public final class JournalMenu {
                     JournalIcon.QUEST_NONE.item("§7No quest right now",
                             List.of("§7Talk to the people around you.", "§7Some of them have work.")),
                     null, false, false));
+            row = 2;
+        }
+        // Under them the quest log (2026-12-17, Robb): every quest by area and strand, done ones ticked, the ones not
+        // found yet only counted. Lives in Quests; an older Quests jar has no log and the line stays away.
+        QuestProgressAccess log = AetherServices.quests();
+        if (log != null && Bukkit.getPluginManager().isPluginEnabled("AetherionQuests")) {
+            out.add(new Entry(Math.min(row, 5), false, "Quest log", Ink.INK,
+                    JournalIcon.CHAPTER.item("§6Quest log", withClick(wrap(
+                            "Every quest by area and strand: what runs, what is done, how many are still to find.",
+                            "§7"), "§eClick to open")),
+                    () -> {
+                        try {
+                            log.openQuestLog(player);
+                        } catch (LinkageError olderQuests) {
+                            player.closeInventory();
+                        }
+                    }, false, false));
         }
         // Right page: what you know. The Codex (one book: Collection, Bestiary, bosses, milestones; its line turns
         // amber while it owes you rewards), the Handbook, the guide and the talk log.

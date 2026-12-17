@@ -504,6 +504,9 @@ public final class AetherionQuests extends JavaPlugin {
                 de.aetherion.quests.isle.IsleErrands.get().forget(id);
             }
         });
+        // The quest log (Journal › Journey › Quest log): every quest by area and strand.
+        questLog = new de.aetherion.quests.ui.QuestLog(this);
+        Bukkit.getPluginManager().registerEvents(questLog, this);
         // Story finds from boss kills — only when BossEngine is here (soft dependency).
         if (Bukkit.getPluginManager().getPlugin("BossEngine") != null) {
             Bukkit.getPluginManager().registerEvents(new de.aetherion.quests.story.LoreFindListener(), this);
@@ -574,6 +577,9 @@ public final class AetherionQuests extends JavaPlugin {
 
         if (de.aetherion.quests.isle.IsleErrands.get() != null) {
             de.aetherion.quests.isle.IsleErrands.get().stop();
+        }
+        if (questLog != null) {
+            questLog.closeAll();
         }
         // Land any kit still mid-handoff before player data is flushed.
         de.aetherion.quests.reward.StarterKitCeremony.shutdown();
@@ -710,6 +716,14 @@ public final class AetherionQuests extends JavaPlugin {
 
         return markerManager;
 
+    }
+
+
+    private de.aetherion.quests.ui.QuestLog questLog;
+
+    /** The quest log pages, or null before enable. */
+    public de.aetherion.quests.ui.QuestLog getQuestLog() {
+        return questLog;
     }
 
 
