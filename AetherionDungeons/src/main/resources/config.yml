@@ -110,8 +110,6 @@ run:
   ready-seconds: 20
   # a room wakes when a living player stands this many cells inside it
   wake-inset: 3
-  # party members still outside when the gate falls are pulled in behind it
-  pull-stragglers: true
   spawn-tell-ticks: 20
   wave-gap-ticks: 30
   # monsters left alone this long in a waking room are brought to the party
@@ -127,16 +125,24 @@ run:
   void-depth: 28
   party-max: 5
 
-# Death in a run: no item loss, the fallen waits as a shade where they fell.
+# Death in a run: no item loss, but dead is dead. The body stays at the mark where they fell, the player drifts on
+# as a small ghost (a spectator: no blows, no clicks) until a living ally sneaks beside the body long enough.
 shade:
-  raise-seconds: 6.0
+  # a living ally sneaking within raise-reach of the body for this long revives (a Sanctuary in sanctuary-seconds)
+  revive-seconds: 4.5
   sanctuary-seconds: 3.0
   raise-reach: 2.2
-  # a shade cannot leave this radius round its mark
-  tether: 6.0
   # share of max health on rising
   rise-health: 0.5
-  # a shade that fell outside a waking room rises by itself after this long
+  ghost:
+    # the floating head the others see
+    scale: 0.55
+    # a ghost stays within this many blocks of its body
+    reach: 24.0
+    # true: a ghost rises by itself idle-rise-seconds after a fight is over; false: only an ally revives (Robb)
+    idle-rise: false
+    # true: a cleared room raises every ghost; false: only an ally revives (Robb)
+    rise-on-clear: false
   idle-rise-seconds: 8
   mark: {cmd: 9165, scale: 1.0, lift: 0.5, hover: 1.9}
 

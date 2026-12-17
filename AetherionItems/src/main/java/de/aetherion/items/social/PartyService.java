@@ -1,44 +1,48 @@
 package de.aetherion.items.social;
 
 import de.aetherion.core.api.PartyAccess;
+import de.aetherion.core.social.Mailbox;
+import de.aetherion.core.social.PartyBook;
+import de.aetherion.core.social.Presence;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * The party commands and messages on top of Core's {@link PartyBook}: one party for the whole network (2026-12-17,
+ * Robb and Nicki: the party fell apart on the way from the Capital to the Dungeon Hub). A change of server is no
+ * leaving any more; a member who is out of the network for five minutes leaves ({@link #sweep}). Lines for members on
+ * another server travel through Core's {@link Mailbox}.
+ */
 public final class PartyService implements PartyAccess {
 
-    public static final int MAX_SIZE = 4;
-    private static final long INVITE_MS = 60_000L;
-
-    private final Map<UUID, Party> byPlayer = new ConcurrentHashMap<>();
-    private final Map<UUID, Invite> invites = new ConcurrentHashMap<>();
+    public static final int MAX_SIZE = PartyBook.MAX_SIZE;
 
     public boolean inParty(Player player) {
-        return player != null && byPlayer.containsKey(player.getUniqueId());
+        return player != null && PartyBook.of(player.getUniqueId()) != null;
     }
 
     public boolean isLeader(Player player) {
         if (player == null) {
             return false;
         }
-        Party party = byPlayer.get(player.getUniqueId());
+        PartyBook.Party party = PartyBook.of(player.getUniqueId());
         return party != null && party.leader.equals(player.getUniqueId());
     }
 
-    public Party partyOf(Player player) {
-        return player == null ? null : byPlayer.get(player.getUniqueId());
+    public PartyBook.Party partyOf(Player player) {
+        return player == null ? null : PartyBook.of(player.getUniqueId());
     }
 
+    /** The members on this server (the player too); everyone in the network is {@link #members}. */
     public List<Player> onlineMembers(Player player) {
-        Party party = partyOf(player);
+        PartyBook.Party party = partyOf(player);
         if (party == null) {
             return player == null || !player.isOnline() ? List.of() : List.of(player);
         }
@@ -52,53 +56,52 @@ public final class PartyService implements PartyAccess {
         return online;
     }
 
+    /** Everyone of the player's party, wherever they are. */
+    public List<UUID> members(Player player) {
+        PartyBook.Party party = partyOf(player);
+        return party == null ? List.of() : List.copyOf(party.members);
+    }
+
     @Override
     public void form(UUID leader, List<UUID> members) {
         if (leader == null) {
             return;
         }
-        Set<UUID> wanted = new LinkedHashSet<>();
-        wanted.add(leader);
+        Map<UUID, String> named = new LinkedHashMap<>();
+        named.put(leader, name(leader));
         if (members != null) {
             for (UUID id : members) {
-                if (id != null && wanted.size() < MAX_SIZE) {
-                    wanted.add(id);
+                if (id != null) {
+                    named.put(id, name(id));
                 }
             }
         }
-        if (wanted.size() < 2) {
-            return;
-        }
-        Party same = byPlayer.get(leader);
-        if (same != null && same.leader.equals(leader) && same.members.containsAll(wanted)) {
-            return;
-        }
-        for (UUID id : wanted) {
-            Party before = byPlayer.remove(id);
-            if (before != null) {
-                before.members.remove(id);
-                if (before.leader.equals(id) && !before.members.isEmpty()) {
-                    before.leader = before.members.iterator().next();
-                }
-                if (before.members.size() == 1) {
-                    byPlayer.remove(before.members.iterator().next());
-                    before.members.clear();
-                }
-            }
-            invites.remove(id);
-        }
-        Party party = new Party(leader);
-        party.members.addAll(wanted);
-        for (UUID id : wanted) {
-            byPlayer.put(id, party);
-        }
+        PartyBook.form(leader, named);
     }
 
+    private static String name(UUID id) {
+        Player here = Bukkit.getPlayer(id);
+        if (here != null) {
+            return here.getName();
+        }
+        Presence.Seen seen = Presence.read(id);
+        if (seen != null && seen.name() != null && !seen.name().isEmpty()) {
+            return seen.name();
+        }
+        String offline = Bukkit.getOfflinePlayer(id).getName();
+        return offline == null ? "" : offline;
+    }
+
+    /** Invites somebody online anywhere in the network ({@code target} on this server, else by name). */
     public boolean invite(Player leader, Player target) {
-        if (leader == null || target == null || leader.getUniqueId().equals(target.getUniqueId())) {
+        return target != null && invite(leader, target.getUniqueId(), target.getName());
+    }
+
+    public boolean invite(Player leader, UUID target, String targetName) {
+        if (leader == null || target == null || leader.getUniqueId().equals(target)) {
             return false;
         }
-        Party party = byPlayer.get(leader.getUniqueId());
+        PartyBook.Party party = partyOf(leader);
         if (party != null && !party.leader.equals(leader.getUniqueId())) {
             leader.sendMessage("§cOnly the party leader can invite.");
             return false;
@@ -107,13 +110,13 @@ public final class PartyService implements PartyAccess {
             leader.sendMessage("§cParty is full. §8(" + MAX_SIZE + ")");
             return false;
         }
-        if (byPlayer.containsKey(target.getUniqueId())) {
-            leader.sendMessage("§c" + target.getName() + " is already in a party.");
+        if (PartyBook.of(target) != null) {
+            leader.sendMessage("§c" + targetName + " is already in a party.");
             return false;
         }
-        invites.put(target.getUniqueId(), new Invite(leader.getUniqueId(), System.currentTimeMillis() + INVITE_MS));
-        leader.sendMessage("§aInvited §f" + target.getName() + "§a. They have 60 seconds.");
-        target.sendMessage("§e" + leader.getName() + " §7invited you to a party. §a/party accept");
+        PartyBook.invite(target, leader.getUniqueId(), leader.getName());
+        leader.sendMessage("§aInvited §f" + targetName + "§a. They have 60 seconds.");
+        Mailbox.send(target, "§e" + leader.getName() + " §7invited you to a party. §a/party accept");
         return true;
     }
 
@@ -121,50 +124,41 @@ public final class PartyService implements PartyAccess {
         if (player == null) {
             return false;
         }
-        Invite invite = invites.remove(player.getUniqueId());
-        if (invite == null || invite.expiresAt < System.currentTimeMillis()) {
+        PartyBook.Invite invite = PartyBook.takeInvite(player.getUniqueId());
+        if (invite == null) {
             player.sendMessage("§cNo party invite waiting.");
             return false;
         }
-        if (byPlayer.containsKey(player.getUniqueId())) {
+        if (PartyBook.of(player.getUniqueId()) != null) {
             player.sendMessage("§cYou are already in a party. §7/party leave first.");
             return false;
         }
-        Player leader = Bukkit.getPlayer(invite.leader);
-        if (leader == null || !leader.isOnline()) {
+        if (!Presence.online(invite.leader())) {
             player.sendMessage("§cThat party leader went offline.");
             return false;
         }
-        Party party = byPlayer.get(leader.getUniqueId());
-        if (party == null) {
-            party = new Party(leader.getUniqueId());
-            byPlayer.put(leader.getUniqueId(), party);
-        }
-        if (!party.leader.equals(leader.getUniqueId())) {
+        PartyBook.Party before = PartyBook.of(invite.leader());
+        if (before != null && !before.leader.equals(invite.leader())) {
             player.sendMessage("§cThat invite is stale.");
             return false;
         }
-        if (party.members.size() >= MAX_SIZE) {
+        PartyBook.Party party = PartyBook.join(invite.leader(), invite.leaderName(), player.getUniqueId(), player.getName());
+        if (party == null) {
             player.sendMessage("§cThat party filled up.");
             return false;
         }
-        party.members.add(player.getUniqueId());
-        byPlayer.put(player.getUniqueId(), party);
         broadcast(party, "§a" + player.getName() + " §7joined the party. §f" + party.members.size() + "/" + MAX_SIZE);
         return true;
     }
 
     public boolean deny(Player player) {
-        Invite invite = invites.remove(player.getUniqueId());
+        PartyBook.Invite invite = PartyBook.takeInvite(player.getUniqueId());
         if (invite == null) {
             player.sendMessage("§cNo party invite waiting.");
             return false;
         }
         player.sendMessage("§7Invite declined.");
-        Player leader = Bukkit.getPlayer(invite.leader);
-        if (leader != null && leader.isOnline()) {
-            leader.sendMessage("§e" + player.getName() + " §7declined the invite.");
-        }
+        Mailbox.send(invite.leader(), "§e" + player.getName() + " §7declined the invite.");
         return true;
     }
 
@@ -172,115 +166,92 @@ public final class PartyService implements PartyAccess {
         if (player == null) {
             return false;
         }
-        Party party = byPlayer.get(player.getUniqueId());
+        PartyBook.Party party = partyOf(player);
         if (party == null) {
             player.sendMessage("§cYou are not in a party.");
             return false;
         }
-        if (party.leader.equals(player.getUniqueId())) {
-            if (party.members.size() <= 1) {
-                disband(party, "§7Party disbanded.");
-                player.sendMessage("§7Party disbanded.");
-                return true;
+        boolean wasLeader = party.leader.equals(player.getUniqueId());
+        PartyBook.Party after = PartyBook.leave(player.getUniqueId());
+        player.sendMessage("§7You left the party.");
+        if (after == null || after.members.size() < 2) {
+            if (after != null) {
+                broadcast(after, "§7Party disbanded.");
             }
-            party.members.remove(player.getUniqueId());
-            byPlayer.remove(player.getUniqueId());
-            UUID next = party.members.iterator().next();
-            party.leader = next;
-            Player promoted = Bukkit.getPlayer(next);
-            broadcast(party, "§e" + player.getName() + " §7left. §f"
-                    + (promoted == null ? "A member" : promoted.getName()) + " §7is the new leader.");
-            player.sendMessage("§7You left the party.");
             return true;
         }
-        party.members.remove(player.getUniqueId());
-        byPlayer.remove(player.getUniqueId());
-        broadcast(party, "§e" + player.getName() + " §7left the party. §f" + party.members.size() + "/" + MAX_SIZE);
-        player.sendMessage("§7You left the party.");
+        broadcast(after, wasLeader
+                ? "§e" + player.getName() + " §7left. §f" + after.nameOf(after.leader) + " §7is the new leader."
+                : "§e" + player.getName() + " §7left the party. §f" + after.members.size() + "/" + MAX_SIZE);
         return true;
     }
 
     public boolean kick(Player leader, Player target) {
-        Party party = partyOf(leader);
+        return target != null && kick(leader, target.getUniqueId(), target.getName());
+    }
+
+    public boolean kick(Player leader, UUID target, String targetName) {
+        PartyBook.Party party = partyOf(leader);
         if (party == null || !party.leader.equals(leader.getUniqueId())) {
             leader.sendMessage("§cOnly the party leader can kick.");
             return false;
         }
-        if (target == null || !party.members.contains(target.getUniqueId())
-                || target.getUniqueId().equals(leader.getUniqueId())) {
+        if (target == null || !party.members.contains(target) || target.equals(leader.getUniqueId())) {
             leader.sendMessage("§cThey are not in your party.");
             return false;
         }
-        party.members.remove(target.getUniqueId());
-        byPlayer.remove(target.getUniqueId());
-        target.sendMessage("§cYou were kicked from the party.");
-        broadcast(party, "§e" + target.getName() + " §7was kicked. §f" + party.members.size() + "/" + MAX_SIZE);
+        PartyBook.Party after = PartyBook.leave(target);
+        Mailbox.send(target, "§cYou were kicked from the party.");
+        if (after != null) {
+            broadcast(after, after.members.size() < 2 ? "§7Party disbanded."
+                    : "§e" + targetName + " §7was kicked. §f" + after.members.size() + "/" + MAX_SIZE);
+        }
         return true;
     }
 
     public boolean disband(Player leader) {
-        Party party = partyOf(leader);
+        PartyBook.Party party = partyOf(leader);
         if (party == null || !party.leader.equals(leader.getUniqueId())) {
             leader.sendMessage("§cOnly the party leader can disband.");
             return false;
         }
-        disband(party, "§7Party disbanded by " + leader.getName() + ".");
+        broadcast(party, "§7Party disbanded by " + leader.getName() + ".");
+        PartyBook.disband(party);
         return true;
     }
 
+    /** A quit is no leaving any more (it may be a change of server); {@link #sweep} takes who stays away. */
     public void onQuit(Player player) {
-        if (player == null) {
-            return;
-        }
-        invites.remove(player.getUniqueId());
-        if (byPlayer.containsKey(player.getUniqueId())) {
-            leave(player);
+    }
+
+    /** Every half minute, on any server: members out of the network for five minutes leave, the others are told. */
+    public void sweep() {
+        for (Map.Entry<PartyBook.Party, UUID> change : PartyBook.sweep(System.currentTimeMillis())) {
+            PartyBook.Party party = change.getKey();
+            String gone = name(change.getValue());
+            broadcast(party, party.members.size() < 2 ? "§7Party disbanded: §f" + gone + " §7is gone."
+                    : "§e" + gone + " §7was away too long and left the party.");
         }
     }
 
     public void sendList(Player player) {
-        Party party = partyOf(player);
+        PartyBook.Party party = partyOf(player);
         if (party == null) {
             player.sendMessage("§7You are not in a party. §e/party invite <player>");
             return;
         }
         player.sendMessage("§eParty §8(§f" + party.members.size() + "§8/§f" + MAX_SIZE + "§8)");
         for (UUID id : party.members) {
-            Player member = Bukkit.getPlayer(id);
-            String name = member == null ? Bukkit.getOfflinePlayer(id).getName() : member.getName();
-            boolean online = member != null && member.isOnline();
+            String where = Presence.where(id);
+            boolean online = Bukkit.getPlayer(id) != null || !where.isEmpty();
             String tag = party.leader.equals(id) ? "§6Leader" : "§7Member";
-            player.sendMessage(" §8- " + tag + " §f" + name + (online ? " §a●" : " §8offline"));
+            player.sendMessage(" §8- " + tag + " §f" + party.nameOf(id) + (online ? " §a● §7" + where : " §8offline"));
         }
     }
 
-    private void disband(Party party, String message) {
-        broadcast(party, message);
-        for (UUID id : new ArrayList<>(party.members)) {
-            byPlayer.remove(id);
-        }
-        party.members.clear();
-    }
-
-    private void broadcast(Party party, String message) {
+    private static void broadcast(PartyBook.Party party, String message) {
         for (UUID id : party.members) {
-            Player member = Bukkit.getPlayer(id);
-            if (member != null && member.isOnline()) {
-                member.sendMessage(message);
-            }
+            Mailbox.send(id, message);
         }
-    }
-
-    public static final class Party {
-        private UUID leader;
-        private final Set<UUID> members = new LinkedHashSet<>();
-
-        private Party(UUID leader) {
-            this.leader = leader;
-            this.members.add(leader);
-        }
-    }
-
-    private record Invite(UUID leader, long expiresAt) {
     }
 }

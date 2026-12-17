@@ -98,8 +98,8 @@ class RunBenchTest {
             assertEquals(room.role != Role.EXIT, woke, at + ": " + room);
             if (woke) {
                 assertEquals(index, progress.active(), at);
-                // a waking room is shut on every side
-                assertFalse(progress.open(plan.into(index)), at + ": the way in stays open in a fight");
+                // a waking room keeps the door it was entered by open (Robb 2026-12-17); its ways on stay shut
+                assertTrue(progress.open(plan.into(index)), at + ": the way in fell shut in a fight");
                 for (Link link : plan.from(index)) {
                     assertFalse(progress.open(link), at + ": a way out is open in a fight");
                 }

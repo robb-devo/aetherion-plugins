@@ -129,9 +129,11 @@ public final class FriendsPage implements Listener, PluginMessageListener {
                 slot += 2;
             }
             String name = page.nameOf(friend);
-            boolean online = online(name);
+            String where = Presence.where(friend);
+            boolean online = !where.isEmpty() || online(name);
             inventory.setItem(slot, head(friend, (online ? "§a" : "§7") + name,
-                    online ? t(player, "§aOnline", "§aOnline") : t(player, "§8Offline", "§8Offline"),
+                    online ? t(player, "§aOnline", "§aOnline") + (where.isEmpty() ? "" : " §8· §7" + where)
+                            : t(player, "§8Offline", "§8Offline"),
                     "",
                     t(player, "§eClick §7to visit their island", "§eKlick §7besucht ihre Insel"),
                     t(player, "§8Shift + right-click: remove", "§8Shift + Rechtsklick: entfernen")));

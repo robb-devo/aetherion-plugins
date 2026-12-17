@@ -54,7 +54,13 @@ import java.util.concurrent.ThreadLocalRandom;
  * shoot up along them and stand for a while. Roll Call: it reads a name and Shackled climb out of the floor grates.
  *
  * <p><b>Lockdown (from 50 %).</b> It tears cages down from the vault: each crashes where its shadow falls and stays
- * as cover. Half the lamp rows stay dark. A Key Slam beside a pillar breaks the pillar. Everything comes faster.
+ * as cover. Half the lamp rows stay dark. Everything comes faster.
+ *
+ * <p><b>The hall breaks (2026-12-17, Robb after his and Nicki's run: the Sentinel was "lächerlich", nobody broke the
+ * arena, and with a revolver from afar no boss knew what to do).</b> Every Key Slam leaves a crater of rubble and
+ * breaks the pillars beside it. Whoever keeps their distance gets the Ramming Charge: it lowers its head, a lane
+ * burns on the floor, and it runs the lane through everything, pillars included, until it crashes into a wall
+ * and tears a piece out of it, where it stands dazed for a moment.
  *
  * <p><b>The end.</b> It sinks to its knees and the cell door in its chest swings open. The light behind the bars
  * goes out. The cell is empty.
@@ -71,10 +77,10 @@ public final class SentinelScript implements BossScript {
     private static final String NAME_DE = "&7&lDer Wächter";
 
     /* ---- numbers of the fight (strengths are BossHits powers, not hit points) ---- */
-    private static final int[] BREATH = {40, 28};
+    private static final int[] BREATH = {24, 16};
 
-    private static final int[] SLAM_COOLDOWN = {150, 110};
-    private static final int[] SLAM_WINDUP = {26, 22};
+    private static final int[] SLAM_COOLDOWN = {105, 75};
+    private static final int[] SLAM_WINDUP = {24, 20};
     private static final double SLAM_RANGE = 9.0;
     private static final double SLAM_AHEAD = 2.6;
     private static final double SLAM_RADIUS = 3.6;
@@ -83,11 +89,11 @@ public final class SentinelScript implements BossScript {
     private static final double RING_SPEED = 0.55;
     private static final double RING_END = 14.0;
     private static final int SLAM_STUCK = 30;
-    private static final double PILLAR_REACH = 6.0;
+    private static final double PILLAR_REACH = 7.0;
     private static final double PILLAR_RADIUS = 2.8;
     private static final double PILLAR_POWER = 22;
 
-    private static final int[] SWEEP_COOLDOWN = {190, 150};
+    private static final int[] SWEEP_COOLDOWN = {130, 100};
     private static final int SWEEP_TICKS = 36;
     private static final int SWEEP_FROM = 22;
     private static final int SWEEP_TO = 28;
@@ -97,7 +103,7 @@ public final class SentinelScript implements BossScript {
     private static final double SWEEP_POWER = 30;
     private static final float CHAIN_SCALE = 1.5f;
 
-    private static final int[] LOCK_COOLDOWN = {420, 320};
+    private static final int[] LOCK_COOLDOWN = {320, 240};
     private static final int[] LOCK_WINDUP = {34, 28};
     private static final int[] LOCK_LINES = {3, 4};
     private static final int[] LOCK_STAND = {110, 140};
@@ -106,11 +112,24 @@ public final class SentinelScript implements BossScript {
     private static final double LOCK_CLEAR = 1.8;
     private static final double LOCK_POWER = 30;
 
-    private static final int[] ROLL_COOLDOWN = {620, 520};
+    private static final int[] ROLL_COOLDOWN = {480, 380};
     private static final int ROLL_READ = 30;
     private static final int ROLL_TICKS = 50;
 
-    private static final int CAGE_COOLDOWN = 440;
+    private static final int CAGE_COOLDOWN = 340;
+
+    /* Ramming Charge: against whoever keeps away (farther than CHARGE_WHEN) */
+    private static final int[] CHARGE_COOLDOWN = {170, 120};
+    private static final int[] CHARGE_WINDUP = {22, 18};
+    private static final double CHARGE_WHEN = 9.5;
+    private static final double CHARGE_SPEED = 1.15;
+    private static final double CHARGE_MAX = 38.0;
+    private static final double CHARGE_HALF = 1.6;
+    private static final double CHARGE_POWER = 52;
+    private static final double CHARGE_CRASH_POWER = 36;
+    private static final double CHARGE_CRASH_RADIUS = 3.4;
+    private static final int CHARGE_DAZE = 34;
+    private static final double SLAM_CRATER = 2.6;
     private static final int CAGE_TELL = 30;
     private static final int CAGE_TICKS = 44;
     private static final int CAGES_AT_TURN = 4;
@@ -148,7 +167,7 @@ public final class SentinelScript implements BossScript {
     private static final String S_HINGE = "mine.shaft_gate";
     private static final String S_EMPTY = "exile.shade_death";
 
-    private enum Move { NONE, SLAM, SWEEP, LOCKDOWN, ROLLCALL, CAGES }
+    private enum Move { NONE, SLAM, SWEEP, LOCKDOWN, ROLLCALL, CAGES, CHARGE }
 
     private final BossInstance instance;
     private final Beats beats = new Beats(LOOK);
@@ -176,7 +195,12 @@ public final class SentinelScript implements BossScript {
     private int lockCd = 200;
     private int rollCd = 320;
     private int cageCd = 160;
+    private int chargeCd = 80;
     private boolean reeling;
+    private Vector chargeWay;
+    private Location chargeFrom;
+    private double chargeRun;
+    private int chargeCrash = -1;
 
     private Location slamAt;
     private Vector facing = new Vector(0, 0, 1);
@@ -277,6 +301,7 @@ public final class SentinelScript implements BossScript {
                 case LOCKDOWN -> tickLockdown(entity);
                 case ROLLCALL -> tickRollCall(entity);
                 case CAGES -> tickCages(entity);
+                case CHARGE -> tickCharge(entity);
                 default -> endMove(entity);
             }
             return false;
@@ -431,6 +456,7 @@ public final class SentinelScript implements BossScript {
         lockCd = Math.max(0, lockCd - 1);
         rollCd = Math.max(0, rollCd - 1);
         cageCd = Math.max(0, cageCd - 1);
+        chargeCd = Math.max(0, chargeCd - 1);
     }
 
     private void choose(LivingEntity entity) {
@@ -441,6 +467,17 @@ public final class SentinelScript implements BossScript {
         Location at = entity.getLocation();
         Player nearest = nearest(fighters, at);
         double gap = flat(nearest.getLocation(), at);
+        Player farthest = farthest(fighters, at);
+        if (chargeCd == 0 && arena.real() && flat(farthest.getLocation(), at) > CHARGE_WHEN
+                && (gap > CHARGE_WHEN || ThreadLocalRandom.current().nextDouble() < 0.6)) {
+            // whoever shoots from afar is run down first
+            move = Move.CHARGE;
+            moveTick = 0;
+            struck.clear();
+            hold(entity);
+            beginCharge(entity, gap > CHARGE_WHEN ? nearest : farthest);
+            return;
+        }
         List<Move> ready = new ArrayList<>();
         if (late() && cageCd == 0 && cagesLeft() > 0) {
             ready.add(Move.CAGES);
@@ -532,9 +569,8 @@ public final class SentinelScript implements BossScript {
             }
             ring = Fx.disc(slamAt.clone().add(0, 0.1, 0), Fx.Mark.RING, IRON, ringRadius);
             struck.clear();
-            if (late()) {
-                breakPillars(entity);
-            }
+            Rubble.crater(instance.getPlugin(), arena, slamAt, SLAM_CRATER + stage() * 0.6, floorY, Rubble.PRISON, 14);
+            breakPillars(entity, slamAt, PILLAR_REACH);
             Openings.open(entity, SLAM_STUCK);
             return;
         }
@@ -585,11 +621,11 @@ public final class SentinelScript implements BossScript {
         }
     }
 
-    private void breakPillars(LivingEntity entity) {
+    private void breakPillars(LivingEntity entity, Location near, double reach) {
         List<Location> pillars = arena.marks("pillar");
         for (int i = 0; i < pillars.size() && i < pillarDown.length; i++) {
             // the mark is a corner cell of the 2 x 2 foot; the act answers with the pillar's middle
-            if (pillarDown[i] || flat(pillars.get(i), slamAt) > PILLAR_REACH) {
+            if (pillarDown[i] || flat(pillars.get(i), near) > reach) {
                 continue;
             }
             Location middle = arena.act("pillar_break", i);
@@ -605,6 +641,120 @@ public final class SentinelScript implements BossScript {
                 }
             }
         }
+    }
+
+    /* ================================================================== Ramming Charge */
+
+    private void beginCharge(LivingEntity entity, Player target) {
+        chargeCd = CHARGE_COOLDOWN[stage()];
+        face(entity, target.getLocation());
+        chargeWay = facing.clone();
+        chargeFrom = floor(entity.getLocation());
+        chargeRun = 0;
+        chargeCrash = -1;
+        int windup = CHARGE_WINDUP[stage()];
+        pose("roar", windup);
+        tell = instance.guard().rollTell(windup + 1);
+        Vfx.own(entity.getLocation(), S_ROAR, 2.5f, 0.6f);
+        cue(Move.CHARGE, "&6Ramming Charge &7· out of its lane", "&6Sturmangriff &7· raus aus seiner Bahn");
+    }
+
+    private void tickCharge(LivingEntity entity) {
+        int windup = CHARGE_WINDUP[stage()];
+        if (moveTick < windup) {
+            if (moveTick % 2 == 0) {
+                beats.lane(chargeFrom, chargeWay, Math.min(CHARGE_MAX, lane(chargeFrom)), CHARGE_HALF, RUST,
+                        windup - moveTick <= 8);
+            }
+            return;
+        }
+        if (chargeCrash >= 0) {
+            if (moveTick - chargeCrash >= CHARGE_DAZE) {
+                pose(null, 0);
+                endMove(entity);
+            }
+            return;
+        }
+        if (moveTick == windup) {
+            pose("windup", 60);
+        }
+        Location at = entity.getLocation();
+        Location next = at.clone().add(chargeWay.clone().multiply(CHARGE_SPEED));
+        next.setYaw((float) Math.toDegrees(Math.atan2(-chargeWay.getX(), chargeWay.getZ())));
+        next.setPitch(0f);
+        boolean wall = blocked(next) || chargeRun + CHARGE_SPEED > CHARGE_MAX;
+        if (!wall) {
+            instance.runInternalTeleport(() -> entity.teleport(next));
+            chargeRun += CHARGE_SPEED;
+            if (((int) (chargeRun / CHARGE_SPEED)) % 3 == 0) {
+                step(next);
+            }
+            double power = Fury.power(instance, instance.scaleDamage(CHARGE_POWER));
+            for (Player player : arena.fighters()) {
+                if (struck.contains(player.getUniqueId()) || flat(player.getLocation(), next) > CHARGE_HALF + 0.6
+                        || player.getLocation().getY() - floorY > 3.0) {
+                    continue;
+                }
+                struck.add(player.getUniqueId());
+                BossHits.peril(player, entity, power);
+                if (!Parries.avoided(player)) {
+                    beats.wound(player, 1.8);
+                    Vector side = new Vector(-chargeWay.getZ(), 0, chargeWay.getX());
+                    Vector off = player.getLocation().toVector().subtract(next.toVector());
+                    player.setVelocity(side.multiply(off.dot(side) >= 0 ? 1.1 : -1.1)
+                            .add(chargeWay.clone().multiply(0.6)).setY(0.55));
+                }
+            }
+            breakPillars(entity, next, 2.6);
+            return;
+        }
+        // the crash: a piece out of the wall, a crater at its feet, a blow round it, and it stands dazed
+        chargeCrash = moveTick;
+        Location front = floor(at);
+        beats.landing(front, CHARGE_CRASH_RADIUS + 0.4, RUST);
+        Vfx.own(front, S_SLAM, 3.0f, 0.7f);
+        Rubble.bite(instance.getPlugin(), arena, front, chargeWay, floorY, 4, 5, 2, 22);
+        Rubble.crater(instance.getPlugin(), arena, front.clone().add(chargeWay.clone().multiply(0.8)), 2.4, floorY,
+                Rubble.PRISON, 10);
+        breakPillars(entity, front, 4.0);
+        double power = Fury.power(instance, instance.scaleDamage(CHARGE_CRASH_POWER));
+        for (Player player : arena.fighters()) {
+            if (flat(player.getLocation(), front) <= CHARGE_CRASH_RADIUS) {
+                BossHits.peril(player, entity, power);
+                shove(player, front, 0.8, 0.35);
+            }
+        }
+        pose("stagger", CHARGE_DAZE);
+        Openings.open(entity, CHARGE_DAZE);
+    }
+
+    /** True when the body cannot go on to {@code at}: a solid block at its knees or chest. */
+    private boolean blocked(Location at) {
+        for (double up : new double[] {0.6, 1.6, 2.6}) {
+            Location probe = at.clone();
+            probe.setY(floorY + up);
+            if (probe.getBlock().getType().isSolid()) {
+                return true;
+            }
+        }
+        // a step off the floor's edge: it stops at the brink
+        Location under = at.clone();
+        under.setY(floorY - 0.5);
+        return !under.getBlock().getType().isSolid();
+    }
+
+    /** How far the lane runs from {@code from} before a wall (for the tell). */
+    private double lane(Location from) {
+        double run = 0;
+        Location at = from.clone();
+        while (run < CHARGE_MAX) {
+            at.add(chargeWay.clone().multiply(CHARGE_SPEED));
+            if (blocked(at)) {
+                break;
+            }
+            run += CHARGE_SPEED;
+        }
+        return Math.max(2.0, run + 1.0);
     }
 
     /* ================================================================== Chain Sweep */
@@ -1181,6 +1331,19 @@ public final class SentinelScript implements BossScript {
         double dx = p.getX() - (a.getX() + abx * t);
         double dz = p.getZ() - (a.getZ() + abz * t);
         return Math.sqrt(dx * dx + dz * dz);
+    }
+
+    private static Player farthest(List<Player> players, Location at) {
+        Player best = players.get(0);
+        double gap = -1;
+        for (Player player : players) {
+            double d = flat(player.getLocation(), at);
+            if (d > gap) {
+                gap = d;
+                best = player;
+            }
+        }
+        return best;
     }
 
     private static Player nearest(List<Player> players, Location at) {

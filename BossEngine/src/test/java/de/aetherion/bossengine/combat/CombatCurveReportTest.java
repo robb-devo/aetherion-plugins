@@ -255,7 +255,7 @@ class CombatCurveReportTest {
         for (BossCurve.Entry e : BossCurve.entries().values()) {
             int t = e.tier();
             int own = blows(e.id(), tier(t, 0), 1.0);
-            if (t == 2) {
+            if (t == 2 && !e.id().startsWith("dungeon_")) {
                 assertEquals(4, own, e.id() + ": the first bosses take 4 plain blows in Combat I");
             } else if (e.id().equals("helios_herald")) {
                 assertTrue(own == 3 || own == 4, e.id() + " (the Exile's lighter first act) " + own);

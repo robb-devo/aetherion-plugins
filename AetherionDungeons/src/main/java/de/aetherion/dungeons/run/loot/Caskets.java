@@ -43,10 +43,15 @@ import java.util.function.ToDoubleFunction;
  * Caskets and Reliquaries: a body and a lid as props that rise out of the floor; opened, the lid lifts and tilts
  * and every find rises out of it for its owner alone, goes to the bag (or the counter) and is named on the Feed.
  * Never a vanilla chest, never chat.
+ *
+ * <p>Every casket has one owner and only its owner sees it (Robb and Nicki's run, 2026-12-17: "jeder sieht eine
+ * Chest und die Chest ist einzeln ... kriegt seinen eigenen Loot raus. Punkt."). A room's casket stands once per
+ * member of the run in the same spot; each sees their own, opens it for themselves and gets their own finds. Until
+ * then the first to open a room's casket paid everyone, wherever they stood, and a shade got nothing.
  */
 public final class Caskets {
 
-    /** One casket standing in a run. {@code owner} null: it pays everyone present, each their own finds. */
+    /** One casket standing in a run, seen and opened by its owner alone. */
     public final class Casket {
         final LootTables.Kind kind;
         final Location at;
@@ -79,25 +84,51 @@ public final class Caskets {
                     PropRow.DEFAULT_VIEW);
             this.click = at.getWorld().spawn(at, Interaction.class, i -> {
                 i.setPersistent(false);
+                i.setVisibleByDefault(false);
                 i.setInteractionWidth(1.4f * scale);
                 i.setInteractionHeight(1.2f * scale);
                 i.setResponsive(true);
             });
             body.setBrightness(new Display.Brightness(tune.i("casket.light-level"), tune.i("casket.light-level")));
             lid.setBrightness(new Display.Brightness(tune.i("casket.light-level"), tune.i("casket.light-level")));
+            // spawned this tick, so nobody has been sent them yet: from now on only the owner is
+            body.setVisibleByDefault(false);
+            lid.setVisibleByDefault(false);
+            showTo(Bukkit.getPlayer(owner));
             int rise = tune.i("casket.rise-ticks");
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
                 Props.glide(body, Props.pose(yaw, scale, 0.5f * scale, 0f), rise);
                 Props.glide(lid, Props.pose(yaw, scale, 0.5f * scale, 0f), rise);
-                sounds.at(at, "casket-rise");
+                Player who = Bukkit.getPlayer(owner);
+                if (who != null && who.getWorld() == at.getWorld()) {
+                    sounds.to(who, "casket-rise");
+                }
             }, 2L);
             Bukkit.getScheduler().runTaskLater(plugin, () -> risen = true, 3L + rise);
         }
 
-        /** It still holds something for this player: shut, theirs (or everyone's) and not yet paid out to them. */
+        /** It still holds something for this player: shut, theirs and not yet paid out. */
         boolean waiting(Player player) {
-            return risen && !open && !paid.contains(player.getUniqueId())
-                    && (owner == null || owner.equals(player.getUniqueId()));
+            return risen && !open && !paid.contains(player.getUniqueId()) && owner.equals(player.getUniqueId());
+        }
+
+        /** Its owner sees it again (after a rejoin: hidden entities are shown per connection). */
+        void showTo(Player player) {
+            if (player == null || !player.getUniqueId().equals(owner)) {
+                return;
+            }
+            boolean twin = lit.contains(owner) && glow != null && glow.isValid();
+            if (twin) {
+                player.showEntity(plugin, glow);
+            } else if (body.isValid()) {
+                player.showEntity(plugin, body);
+            }
+            if (lid.isValid()) {
+                player.showEntity(plugin, lid);
+            }
+            if (click.isValid()) {
+                player.showEntity(plugin, click);
+            }
         }
 
         /** Shows this player the glowing twin (on) or the plain body (off). */
@@ -146,7 +177,7 @@ public final class Caskets {
             return open;
         }
 
-        /** Whose Reliquary this is; null for a casket that pays everyone present. */
+        /** Whose casket this is. */
         public UUID owner() {
             return owner;
         }
@@ -170,9 +201,27 @@ public final class Caskets {
 
     public Casket place(LootTables.Kind kind, Location at, float yaw, UUID owner,
                         Function<Player, List<LootTables.Draw>> draws) {
+        if (owner == null) {
+            return null;
+        }
         Casket casket = new Casket(kind, at, yaw, owner, draws);
         byClick.put(casket.click.getUniqueId(), casket);
         return casket;
+    }
+
+    /** One casket for each of {@code owners} in the same spot: each sees their own, opens it and is paid alone. */
+    public void placeEach(LootTables.Kind kind, Location at, float yaw, java.util.Collection<UUID> owners,
+                          Function<Player, List<LootTables.Draw>> draws) {
+        for (UUID owner : new ArrayList<>(owners)) {
+            place(kind, at, yaw, owner, draws);
+        }
+    }
+
+    /** A member came (back) into the run's world: their own caskets show again. */
+    public void showOwn(Player player) {
+        for (Casket casket : byClick.values()) {
+            casket.showTo(player);
+        }
     }
 
     public List<Casket> all() {
@@ -204,15 +253,13 @@ public final class Caskets {
     }
 
     /** A click on something in the run: true when it was a casket. */
-    public boolean click(Player player, Entity clicked, List<Player> present) {
+    public boolean click(Player player, Entity clicked) {
         Casket casket = byClick.get(clicked.getUniqueId());
         if (casket == null) {
             return false;
         }
-        if (casket.owner != null && !casket.owner.equals(player.getUniqueId())) {
-            sounds.to(player, "deny");
-            Notes.lane(player, Say.t(player, "§7This Reliquary waits for someone else.",
-                    "§7Dieses Reliquiar wartet auf jemand anderen."));
+        if (!casket.owner.equals(player.getUniqueId())) {
+            // somebody else's: they cannot see it, so the click was meant for whatever stands behind it
             return true;
         }
         if (player.getLocation().distanceSquared(casket.at) > tune.d("casket.reach") * tune.d("casket.reach")) {
@@ -226,13 +273,10 @@ public final class Caskets {
                     new Quaternionf().rotateY((float) Math.toRadians(-casket.yaw)).rotateX(-tilt),
                     new Vector3f(casket.scale, casket.scale, casket.scale),
                     new Quaternionf().rotateY((float) Math.PI)), tune.i("casket.lid-ticks"));
-            sounds.at(casket.at, "casket-open");
+            sounds.to(player, "casket-open");
         }
-        List<Player> takers = casket.owner != null ? List.of(player) : present;
-        for (Player taker : takers) {
-            if (casket.paid.add(taker.getUniqueId())) {
-                pay(casket, taker);
-            }
+        if (casket.paid.add(player.getUniqueId())) {
+            pay(casket, player);
         }
         return true;
     }
@@ -279,12 +323,15 @@ public final class Caskets {
                 case TALLIES -> {
                     long amount = Math.max(1L, Math.round(draw.amount() * tallyFactor.apply(player)));
                     deep.addTallies(player, amount);
-                    return new Found(deep.icon("tally"), "§f" + amount + " §7" + Say.t(player, "Tallies", "Kerben"));
+                    // a counter, no item: the line says where it went, so nobody looks for it in the bag
+                    return new Found(deep.icon("tally"), "§a+" + amount + " §7" + Say.t(player, "Tallies", "Kerben")
+                            + " §8(" + Say.t(player, "now ", "jetzt ") + deep.tallies(player) + ")");
                 }
                 case SHARDS -> {
                     deep.addShards(player, floor, draw.amount());
-                    return new Found(deep.icon("shard_" + floor), "§f" + draw.amount() + " §7"
-                            + Say.t(player, "Core shards", "Kernsplitter"));
+                    return new Found(deep.icon("shard_" + floor), "§a+" + draw.amount() + " §7"
+                            + Say.t(player, "Core shards", "Kernsplitter") + " §8(" + Say.t(player, "now ", "jetzt ")
+                            + deep.shards(player, floor) + ")");
                 }
                 default -> {
                     ItemStack item = switch (draw.what()) {
@@ -295,8 +342,12 @@ public final class Caskets {
                     if (item == null) {
                         return null;
                     }
+                    boolean room = player.getInventory().firstEmpty() >= 0;
                     Stash.give(player, item.clone());
-                    return new Found(item, name(item));
+                    plugin.getLogger().info("[Loot] " + player.getName() + " floor " + floor + ": " + draw.what()
+                            + " " + item.getType() + (room ? " into the bag" : " into the Stash (bag full)"));
+                    return new Found(item, name(item) + (room ? "" : Say.t(player, " §8· bag full: in your Stash (/stash)",
+                            " §8· Tasche voll: im Vorrat (/stash)")));
                 }
             }
         } catch (RuntimeException | LinkageError e) {

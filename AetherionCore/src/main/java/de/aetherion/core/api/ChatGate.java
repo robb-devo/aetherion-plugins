@@ -47,8 +47,11 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <li>it carries what somebody typed into the chat a moment ago (a chat plugin that takes a typed line and sends
  * it on as a system line: people's chat stays in the chat whichever way it travels);</li>
  * <li>or the config names it ({@code hud.chat-gate-allow}: pieces of text, for example a Discord relay's tag),</li>
- * <li>or it is a join or leave line ("+ [Member] name").</li>
  * </ul>
+ *
+ * <p>A join or leave line ("+ [Member] name", the game's own "joined the game") never reaches anybody (2026-12-17,
+ * Robb: every change of server was a leave and a join); a friend's coming is told by
+ * {@link de.aetherion.core.social.FriendNotices}, whose own line (where the HUD does not draw) stays.
  *
  * <p>Every other line is taken out of the chat and told as a quiet note under the compass instead
  * ({@link HudNotes#whisper}; lines of one block as one note, a repeated line once in half a minute), and written to
@@ -80,7 +83,7 @@ public final class ChatGate implements Listener {
     /** What people typed in the last seconds (plain text, when), for chat that travels as a system line. */
     private static final Map<String, Long> TYPED = new ConcurrentHashMap<>();
     private static final long TYPED_MS = 4000L;
-    /** A join or leave line ("+ [Member] name", "- name"): news about people, so it stays in the chat. */
+    /** A join or leave line ("+ [Member] name", "- name"): dropped, a change of server is no coming and going. */
     private static final java.util.regex.Pattern COMES_AND_GOES =
             java.util.regex.Pattern.compile("^[+\\-] (\\[[^\\]]{1,24}\\] )?[A-Za-z0-9_]{3,16}$");
 
@@ -130,6 +133,14 @@ public final class ChatGate implements Listener {
         }
         Component line = GsonComponentSerializer.gson().deserialize(json);
         String plain = PlainTextComponentSerializer.plainText().serialize(line).trim();
+        if (comesOrGoes(line, plain)) {
+            event.setCancelled(true);
+            return;
+        }
+        if (plain.startsWith(de.aetherion.core.social.FriendNotices.MARK_EN)
+                || plain.startsWith(de.aetherion.core.social.FriendNotices.MARK_DE)) {
+            return;
+        }
         if (noise(plain)) {
             // Ben 2026-12-17: Essentials' join lines ("Update checking disabled in config", "no new mail") on the
             // first join: nobody needs them, not even as a note
@@ -148,7 +159,7 @@ public final class ChatGate implements Listener {
                 return;
             }
         }
-        if (typed(plain) || COMES_AND_GOES.matcher(plain).matches()) {
+        if (typed(plain)) {
             return;
         }
         event.setCancelled(true);
@@ -243,6 +254,18 @@ public final class ChatGate implements Listener {
         // for what somebody says, never for a plugin's line; the log above keeps the list of places to move.
         HudNotes.whisper(player, BarChrome.Icon.ARROW, Component.text(title, NamedTextColor.WHITE),
                 NamedTextColor.GRAY, rows, ticks);
+    }
+
+    /** The game's own join and leave lines. */
+    private static final Set<String> COMING_KEYS = Set.of("multiplayer.player.joined",
+            "multiplayer.player.joined.renamed", "multiplayer.player.left");
+
+    /** A join or leave line: the game's own, or a plugin's "+ [Rank] name" / "- name". */
+    static boolean comesOrGoes(Component line, String plain) {
+        if (line instanceof TranslatableComponent translatable && COMING_KEYS.contains(translatable.key())) {
+            return true;
+        }
+        return plain != null && COMES_AND_GOES.matcher(plain).matches();
     }
 
     /** Server-software lines that never reach a player, whatever asked for them. */

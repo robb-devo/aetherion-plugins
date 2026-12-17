@@ -200,7 +200,8 @@ class RulesTest {
         for (String key : List.of("run.floor-y", "run.max-runs", "run.build.millis-per-tick", "run.build.props-per-tick",
                 "run.ready-seconds", "run.wake-inset", "run.spawn-tell-ticks", "run.wave-gap-ticks",
                 "run.straggler-seconds", "run.linger-seconds", "run.lost-linger-ticks", "run.void-depth",
-                "run.party-max", "shade.raise-seconds", "shade.sanctuary-seconds", "shade.raise-reach", "shade.tether",
+                "run.party-max", "shade.revive-seconds", "shade.sanctuary-seconds", "shade.raise-reach", "shade.ghost.scale",
+                "shade.ghost.reach",
                 "shade.rise-health", "shade.idle-rise-seconds", "shade.mark.cmd", "secret.hits", "secret.reach",
                 "secret.prop.cmd", "shrine.prop.cmd", "shrine.reach", "casket.reach", "casket.rise-ticks",
                 "casket.lid-ticks", "casket.find-rise-ticks", "casket.find-hold-ticks", "casket.note-ticks",
@@ -209,7 +210,7 @@ class RulesTest {
                 "hub.plates.scale", "hub.wall.top-parties", "hub.origin.y")) {
             assertTrue(TUNE.main().isSet(key) && TUNE.d(key) > 0.0, key + " is missing or 0 in config.yml");
         }
-        assertEquals(6.0, TUNE.d("shade.raise-seconds"));
+        assertEquals(4.5, TUNE.d("shade.revive-seconds"), "Robb 2026-12-17: sneak 4-5 seconds at the body");
         assertEquals(3.0, TUNE.d("shade.sanctuary-seconds"));
         assertEquals(0.5, TUNE.d("shade.rise-health"));
         assertEquals(20, TUNE.i("run.ready-seconds"));

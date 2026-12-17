@@ -843,7 +843,8 @@ final class HollowSunDirector {
         return switch (form) {
             case MAIN -> 24;
             case GIANT -> 16;
-            case COLLAPSE -> 9;
+            // the Collapse barely draws breath between blows (Robb 2026-12-17: "in seiner dritten Phase aggressiver")
+            case COLLAPSE -> 5;
         };
     }
 
@@ -917,11 +918,11 @@ final class HollowSunDirector {
                     beginWell(entity, fighters);
                 } else if (foldCd <= 0 && (nd > 6.0 || roll < 35)) {
                     beginFold(entity, fighters);
-                } else if (nd <= 6.2 && slamCd <= 0 && roll < 60) {
+                } else if (nd <= 6.2 && slamCd <= 0 && roll < 80) {
                     beginSlam(entity, near);
-                } else if (starcallCd <= 0 && roll < 40) {
+                } else if (starcallCd <= 0 && roll < 55) {
                     beginStarcall(entity, fighters);
-                } else if (lanceCd <= 0 && roll < 60) {
+                } else if (lanceCd <= 0) {
                     beginLance(entity, fighters);
                 } else if (nd <= 3.6 && swipeCd <= 0) {
                     beginSwipe(entity, near);
@@ -1093,15 +1094,16 @@ final class HollowSunDirector {
         return BossHits.fiercer(power, switch (form()) {
             case MAIN -> 1.0;
             case GIANT -> 1.2;
-            case COLLAPSE -> 1.4;
+            case COLLAPSE -> 1.5;
         });
     }
 
+    /** Cooldowns per phase; every Collapse cooldown is a quarter shorter again (Robb 2026-12-17). */
     private int cd(int main, int giant, int collapse) {
         return switch (form()) {
             case MAIN -> main;
             case GIANT -> giant;
-            case COLLAPSE -> collapse;
+            case COLLAPSE -> (int) Math.round(collapse * 0.75);
         };
     }
 
@@ -1147,7 +1149,7 @@ final class HollowSunDirector {
             if (dist > 3.2) {
                 next.add(to.clone().normalize().multiply(Math.min(0.15, dist - 3.2)));
             }
-            clampToArena(next, 1.0);
+            clampBody(next, 1.0, pos);
             Double floor = floorAt(pos.getWorld(), next.getX(), next.getZ(), floorY + 1.0);
             double base = floor == null ? floorY : floor;
             hover = approach(hover, hoverGoal, 0.06);
@@ -1186,7 +1188,7 @@ final class HollowSunDirector {
 
     private Location stepTo(LivingEntity entity, Location pos, Vector step) {
         Location next = pos.clone().add(step);
-        clampToArena(next, 1.2);
+        clampBody(next, 1.2, pos);
         World world = pos.getWorld();
         Double floor = floorAt(world, next.getX(), next.getZ(), pos.getY());
         if (floor == null || floor - pos.getY() > 1.1 || pos.getY() - floor > 2.2) {
@@ -1448,12 +1450,14 @@ final class HollowSunDirector {
         windup = switch (form) {
             case MAIN -> 34;
             case GIANT -> 28;
-            case COLLAPSE -> 24;
+            case COLLAPSE -> 21;
         };
         aim = flatDir(entity.getLocation(), target.getLocation(), fwd());
         tell = tells.roll(overHelm(entity), windup + 3, TELL_SIZE);
         laneOffsets = form == Form.COLLAPSE ? new double[]{0.0, -22.0, 22.0} : new double[]{0.0};
         lanceLen = form == Form.GIANT ? 20.0 : form == Form.COLLAPSE ? 17.0 : 18.0;
+        // the lance reaches whoever it was thrown at, also a gunner standing far back
+        lanceLen = Math.min(arenaRadius + 16.0, Math.max(lanceLen, horizontal(target.getLocation(), entity.getLocation()) + 4.0));
         maceHeld = false;
         for (Display rod : windupLances) {
             discard(rod);
@@ -1741,16 +1745,16 @@ final class HollowSunDirector {
         int count = switch (form) {
             case MAIN -> 3;
             case GIANT -> 6;
-            case COLLAPSE -> 7;
+            case COLLAPSE -> 9;
         };
         count += Math.min(3, Math.max(0, fighters.size() - 1));
-        int spacing = form == Form.MAIN ? 9 : form == Form.GIANT ? 7 : 5;
+        int spacing = form == Form.MAIN ? 9 : form == Form.GIANT ? 7 : 4;
         int fall = form == Form.MAIN ? 36 : form == Form.GIANT ? 30 : 26;
         for (int i = 0; i < count; i++) {
             Meteor meteor = new Meteor(8 + i * spacing, fall, form == Form.COLLAPSE, form == Form.GIANT && i % 2 == 1, i);
             // the ring follows its player until these last ticks, then holds: leave it now (Robb 2026-12-11: the
             // meteors often missed, they landed where you stood almost two seconds before)
-            meteor.commit = form == Form.MAIN ? 18 : form == Form.GIANT ? 15 : 13;
+            meteor.commit = form == Form.MAIN ? 18 : form == Form.GIANT ? 15 : 12;
             meteor.share = form == Form.MAIN ? 0.35 : form == Form.GIANT ? 0.6 : 0.75;
             meteors.add(meteor);
         }
@@ -1870,7 +1874,7 @@ final class HollowSunDirector {
             // a scatter star (Red Giant) cuts him off: it leads more than his whole walk
             spot = Aim.lead(mark, m.fall, m.scatter ? 1.25 : m.share);
         }
-        clampToArena(spot, 1.0);
+        clampToReach(spot, 1.0);
         m.ground = ground(spot);
         Vector out = m.ground.toVector().subtract(center.toVector()).setY(0);
         if (out.lengthSquared() < 1.0) {
@@ -1893,7 +1897,7 @@ final class HollowSunDirector {
             return;
         }
         Location spot = Aim.lead(mark, remaining, m.scatter ? 1.25 : m.share);
-        clampToArena(spot, 1.0);
+        clampToReach(spot, 1.0);
         m.ground = ground(spot);
         m.sky = m.ground.clone().add(m.lift);
     }
@@ -2329,7 +2333,7 @@ final class HollowSunDirector {
             arc.target = mark.getUniqueId();
             spot = Aim.lead(mark, arc.tell + arc.flight, 0.5);
         }
-        clampToArena(spot, 1.2);
+        clampToReach(spot, 1.2);
         arc.to = ground(spot);
         double landA = Math.atan2(arc.to.getZ() - center.getZ(), arc.to.getX() - center.getX());
         double edgeA = landA + Math.PI + random.nextDouble(-0.9, 0.9);
@@ -2348,7 +2352,7 @@ final class HollowSunDirector {
             return;
         }
         Location spot = Aim.lead(mark, remaining, 0.5);
-        clampToArena(spot, 1.2);
+        clampToReach(spot, 1.2);
         arc.to = ground(spot);
     }
 
@@ -2389,7 +2393,7 @@ final class HollowSunDirector {
         if (in.lengthSquared() > 1.0) {
             spot.add(in.normalize().multiply(1.5));
         }
-        clampToArena(spot, 3.0);
+        clampToReach(spot, 3.0);
         wellSpot = ground(spot);
         maceHeld = true;
         World world = entity.getWorld();
@@ -2559,7 +2563,7 @@ final class HollowSunDirector {
         Player target = target();
         if (actionTick <= 17 && target != null) {
             Location spot = Aim.lead(target, 30 - actionTick, form == Form.COLLAPSE ? 0.6 : 0.45);
-            clampToArena(spot, 1.5);
+            clampToReach(spot, 1.5);
             foldSigil = ground(spot);
         }
         if (foldSigil == null) {
@@ -5222,6 +5226,47 @@ final class HollowSunDirector {
         if (d > max && d > 0.01) {
             loc.setX(center.getX() + dx / d * max);
             loc.setZ(center.getZ() + dz / d * max);
+        }
+    }
+
+    /**
+     * A spot aimed at a player (stars, lava, the well, the fold). The arena ring is measured short (a quarter of the
+     * ways out end there, the rest of the floor goes on), so a ring clamped to it landed in front of a player who
+     * stood back with a gun instead of on him (Robb 2026-12-17: "geht mit seinen Attacken nicht ganz auf
+     * Spieler"). It may now lie anywhere a fighter can stand, as long as there is floor under it.
+     */
+    private void clampToReach(Location loc, double margin) {
+        if (center == null) {
+            return;
+        }
+        double dx = loc.getX() - center.getX();
+        double dz = loc.getZ() - center.getZ();
+        double d = Math.sqrt(dx * dx + dz * dz);
+        double reach = Math.max(1.0, arenaRadius + 16.0 - margin);
+        if (d > reach && d > 0.01) {
+            loc.setX(center.getX() + dx / d * reach);
+            loc.setZ(center.getZ() + dz / d * reach);
+            d = reach;
+        }
+        if (d > arenaRadius - margin && floorAt(loc.getWorld(), loc.getX(), loc.getZ(), loc.getY() + 0.5) == null) {
+            clampToArena(loc, margin);
+        }
+    }
+
+    /** The body's own steps: inside the ring, and once past it (a fold onto a far player) never farther out. */
+    private void clampBody(Location next, double margin, Location from) {
+        if (center == null) {
+            return;
+        }
+        double dx = from.getX() - center.getX();
+        double dz = from.getZ() - center.getZ();
+        double max = Math.max(Math.max(1.0, arenaRadius - margin), Math.sqrt(dx * dx + dz * dz));
+        double nx = next.getX() - center.getX();
+        double nz = next.getZ() - center.getZ();
+        double d = Math.sqrt(nx * nx + nz * nz);
+        if (d > max && d > 0.01) {
+            next.setX(center.getX() + nx / d * max);
+            next.setZ(center.getZ() + nz / d * max);
         }
     }
 

@@ -22,8 +22,10 @@ import java.util.UUID;
  *
  * <p>One small file per player in the network's shared folder ({@code <shared>/friends/<uuid>.yml}: their friends,
  * the requests waiting for them, their last name), read fresh on every look, so whichever server writes it, every
- * other one sees it at once. Without a shared folder it falls back to Core's own folder (one server's list). A
- * player wipe takes the file with everything else named after the player.
+ * other one sees it at once. Without a shared folder it falls back to Core's own folder (one server's list).
+ *
+ * <p>Friends survive every wipe (Robb 2026-12-17: "Freunde bleiben von nem wipe unangetastet"): neither the DEV wipe
+ * of one player ({@code PlayerWipes}) nor the beta wipe touches this folder. Keep it out of both.
  */
 public final class FriendBook {
 
