@@ -18,6 +18,22 @@ and the links below them put the engine in Core and the lamps into `SceneAccess`
 Times are ticks of the day: 0 = 06:00, 6000 noon, 12000 18:00, 18000 midnight. A scene of several days counts its own
 cycle (days × 24000, tick 0 = 06:00 of its first day, days counted from the world's day 0).
 
+## 0. After the lead's integration (build 7, 2026-12-17)
+
+The table below is the helper's (numbers from the live island). On the integrated island (`build/life2-full7`):
+7 scenes, 40 displays at most, 396 lamps by the hour (395 street lamps and the lighthouse's), 13 roles, 0 warnings.
+
+- **Lamps (row 4):** 395 street lamps (106 new road lamps along the long roads). The lamplighters' rounds are timed:
+  they start at 11800 (before dusk) and 22200 (before first light) and end at most 2300 ticks later (`ROUND_ON`,
+  `ROUND_OFF`, `ROUND_SPAN` in scenes.py): rounds of the capital 7 lamps, of the harbour 10; a lamp a round cannot
+  reach in time lights by itself like the town's others. 107 lamps under rock or a deep roof stay lit.
+- **Gullrest (row 3):** one fisher a boat (Gullrest has a cottage for each of its folk and no more): he rows out and
+  back and takes the catch to the smokehouse. The two rowers of the plan are not in.
+- **Slip (row 2):** in. harbour.py leaves out the crane's old chain and the hull on the stocks (section 8 done).
+- **Lighthouse:** the keeper climbs a ladder from its foot to the lantern (no more standing in the wall).
+- **Section 7 step 1 and section 8 are done:** places.py calls `scenes.build`, export.py, delta.py and graft.py carry
+  `scenes.json` into the island world's folder (graft keeps the old one for rollback), life.py reads the roles.
+
 ## 1. What is built
 
 Numbers from `scenes.py` on `build/polish-int1` (the live island). The slip's row comes from a picture-only copy of

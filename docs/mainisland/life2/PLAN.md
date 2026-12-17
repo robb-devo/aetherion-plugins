@@ -8,6 +8,8 @@ He wants 10 to 15 really strong events, one or two per area, absurdly clean and 
 could see them (render distance, not five blocks before).
 
 This file is the plan everyone in the round works from. The survey behind it: `build/polish-int1` (= the live stage).
+What is built: `SCENES.md` (the moving half: cog, crane, slip, boats, lamps, bells), `QUESTS.md` (quest side,
+people's engine, errands tracker), `ROSTER.md` (who lives and works where, nights, evenings, checks, the delta stage).
 
 ## 1. What the survey found
 
