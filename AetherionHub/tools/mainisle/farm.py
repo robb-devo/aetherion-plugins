@@ -88,6 +88,7 @@ def _cottages(g):
         lot = T.Lot(lo - 12, za, lo - 5, za + 6, "east", 2) if side < 0 else T.Lot(hi + 5, za, hi + 12, za + 6,
                                                                                   "west", 2)
         lot.id = 60 + i
+        lot.role = "cottage"
         lots.append(lot)
     return lots
 
@@ -247,6 +248,7 @@ def barn(w):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 25 x 20
     b = kit.Building(c, BARNSTYLE, seed=911, ground=5, storey=5, lit=False)
+    b.role = "barn"
     b.wing(0, 0, W - 1, D - 4, floors=2, stone=1, axis="x", prof="plain", roof="half")
     b.wing(W // 2 - 3, D - 8, W // 2 + 3, D - 1, floors=2, stone=1, axis="z", prof="plain")
     b.door(wing=1, wide=3)
@@ -278,6 +280,7 @@ def farmhouse(w):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 11 x 9
     b = kit.Building(c, kit.STYLES["craft"].but(roof=kit.REDTILE), seed=913, ground=5, storey=4)
+    b.role = "home"
     b.wing(0, 0, W - 1, D - 3, floors=2, stone=1, axis="x", prof="tall")
     b.wing(0, 2, 5, D - 1, floors=2, stone=1, axis="z", jetty={"south": 1}, prof="flare")
     b.door(wing=0, at=W - 3)
@@ -355,6 +358,7 @@ def larks(w, g):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 9 x 9
     b = kit.Building(c, kit.STYLES["merchant"].but(roof=kit.TEAL, plaster=kit.CREAM), seed=931, ground=5, storey=4)
+    b.role = "home"                                                      # Lark lives here; the pets live outside
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="z", jetty={"south": 1}, prof="flare")
     b.door(at=2)
     b.dormer(face="east", at=3) if False else None
@@ -390,6 +394,7 @@ def watermill(w, g):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 11 x 9
     b = kit.Building(c, MILLSTYLE, seed=941, ground=5, storey=4)
+    b.role = "mill"
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="x", prof="tall")
     b.door(at=3)
     b.dormer(at=W - 4)

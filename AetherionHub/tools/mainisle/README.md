@@ -72,6 +72,7 @@ island): the bought map is not ours to publish.
 | `border.py`, `waste.py`, `crypt.py`, `lastgate.py`, `colosseum.py` | the Borderlands (wall, waste, Crypt, Last Gate, King's Causeway) and the Colosseum |
 | `wilds.py` | the summit and the wild places |
 | `streetlife.py`, `dress.py`, `props.py` | what stands before the houses; the last pass (water held, lamps seated); every lamp mark and note made a prop |
+| `interiors.py` | the rooms inside furnished by each building's role (between `dress.py` and `props.py`) |
 | `districts.py`, `isle.py` | the list of districts and the driver |
 | `check.py`, `pathscan.py` | the rules as a program; the foot paths walked cell by cell |
 | `places.py` | the config drafts and their proofs |
@@ -80,9 +81,10 @@ island): the bought map is not ours to publish.
 | `worldtable.py`, `surveyload.py` | the grafted world as a top-down table; the survey's loader |
 | `views.py`, `propview.py`, `planview.py`, `assets.py`, `demo.py` | pictures, the packs' loader, the kit's test street |
 
-The props themselves are made in `AetherionItems/tools/main_props.py` (181 models, cmd 8600..8780), built by
-`gen_world_props.py`. That run rewrites 23 older textures byte-different but pixel-same: restore those before a
-commit, but not `world_map.png`, which is the wall map and changes on purpose.
+The props themselves are made in `AetherionItems/tools/main_props.py` (181 models, cmd 8600..8780) and, the
+furniture inside, `interior_props.py` (52 models, cmd 8800..8851), built by `gen_world_props.py`. That run rewrites
+23 older textures byte-different but pixel-same: restore those before a commit, but not `world_map.png`, which is
+the wall map and changes on purpose.
 
 ## Rules the island keeps (and `check.py` tests)
 
