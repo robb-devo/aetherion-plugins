@@ -101,6 +101,18 @@ public final class HintTrail {
         return true;
     }
 
+    /** Ends a guide's own way early when it is still the one laid for {@code what}; the next tick takes its arrows. */
+    public static void unpin(Player player, String what) {
+        if (player == null) {
+            return;
+        }
+        Pin pin = PINS.get(player.getUniqueId());
+        if (pin != null && (what == null || what.equals(pin.what()))) {
+            PINS.remove(player.getUniqueId());
+            ROUTES.remove(player.getUniqueId());
+        }
+    }
+
     private static void pins() {
         if (PINS.isEmpty()) {
             return;

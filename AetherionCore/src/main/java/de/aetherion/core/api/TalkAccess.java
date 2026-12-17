@@ -87,4 +87,11 @@ public interface TalkAccess {
     default boolean guideTo(Player player, org.bukkit.Location target, String what, int seconds) {
         return false;
     }
+
+    /**
+     * Ends the arrows {@link #guideTo} laid for {@code what} before they run out (the door they led to fell shut).
+     * Arrows laid for something else stay. Nothing happens on an older Quests.
+     */
+    default void unguide(Player player, String what) {
+    }
 }
