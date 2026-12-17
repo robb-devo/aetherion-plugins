@@ -284,6 +284,10 @@ public final class ForageDev {
                 return "§aforage-isle.yml reloaded · " + isle.config().landmarks().size() + " places · "
                         + isle.config().updrafts().size() + " updrafts.";
             }
+            case "gates" -> {
+                // the strand's gate steps for this player: open every gate, or shut them all (levels still count)
+                return isle.gates().dev(player, !"shut".equals(verb));
+            }
             case "status" -> {
                 return "§2Grove §8· §7on isle §f" + isle.playersOnIsle().size() + " §8· §7event " + isle.events().status()
                         + " §8· §7critters §f" + isle.critters().count() + " §8· §7falling finds §f" + isle.finds().active()
@@ -366,11 +370,14 @@ public final class ForageDev {
         return List.of(
                 new Btn(Material.FILLED_MAP, "§aPlaces", "page:places", false, "§7Teleport to every forest and place."),
                 new Btn(Material.FEATHER, "§fUpdrafts", "page:updrafts", false, "§7Ride, visit or re-measure the wind shafts."),
-                new Btn(Material.VILLAGER_SPAWN_EGG, "§2Grove Cast", "page:cast", false, "§7Place · move · remove Pell, Tamsin, Juniper."),
+                new Btn(Material.VILLAGER_SPAWN_EGG, "§2Grove Cast", "page:cast", false, "§7Place · move · remove Pell, Tamsin, Juniper, Old Hazel."),
                 new Btn(Material.BELL, "§6Events & Critters", "page:live", false, "§7Start isle events, spawn critters."),
                 new Btn(Material.CHEST, "§eItems", "page:items", false, "§7Finds · consumables · heartwood · logs."),
                 new Btn(Material.EXPERIENCE_BOTTLE, "§dProgress", "page:progress", false, "§7Standing · marks · mastery · wipe."),
                 new Btn(Material.COMPASS, "§bWhere am I?", "where", false, "§7Forest · grid cell · place · weather."),
+                new Btn(Material.OAK_FENCE_GATE, "§aOpen every gate", "gates:open", true, "§7The strand's gate steps done for you.",
+                        "§8Creative and spectator pass anyway."),
+                new Btn(Material.IRON_BARS, "§eShut every gate", "gates:shut", true, "§7Walk the gates again (levels count)."),
                 new Btn(Material.COMPARATOR, "§7Status", "status", true, "§7Events, critters, riders, Items skills."),
                 new Btn(Material.WRITABLE_BOOK, "§7Reload forage-isle.yml", "reload", true, "§7Places, updrafts, tuning."));
     }

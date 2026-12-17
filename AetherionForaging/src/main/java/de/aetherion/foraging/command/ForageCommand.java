@@ -239,7 +239,7 @@ public final class ForageCommand implements CommandExecutor, TabCompleter {
             return filter(List.of("isle", "habitat", "weather", "grove", "guide"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("isle")) {
-            return filter(List.of("clear", "paste", "light", "pads", "scan", "ensurearea"), args[1]);
+            return filter(List.of("scan", "ensurearea"), args[1]);
         }
         if (args.length == 2 && startsHabitat(args[0])) {
             return filter(List.of("list", "here", "pos1", "pos2", "save", "reload"), args[1]);

@@ -17,7 +17,7 @@ The places, in strand order:
                    Chimney's vent in the cleft, the Heart Draft's vent
   Brinefall        the stilt house at the end of the stilt path
   Blossom          the Petal Shrine
-  The summit       Old Wren's bower under the Old Heart (FO7)
+  The summit       Old Hazel's bower under the Old Heart (FO7)
 
 Rules (docs/mainisland/DESIGN.md, HANDOFF section 7): no furniture of blocks (notes), no vanilla lamps (marks), no
 containers or work blocks, building timber never beside a tree's leaves (forests.py keeps the crowns off), nothing
@@ -885,7 +885,7 @@ def petal_shrine(w, g, log):
 
 # ----------------------------------------------------------------------------------------------- the summit
 def wren_bower(w, g, log):
-    """Old Wren's bower on the summit, at the foot of the Old Heart's crown: a lean-to of dark wood against two
+    """Old Hazel's bower on the summit, at the foot of the Old Heart's crown: a lean-to of dark wood against two
     boulders under a roof of moss, a cot and a stand for the warden's staff under it, her seat by the door, her bed
     of herbs before it and her split wood stacked against the east boulder; she stands where the summit road ends,
     looking down it."""

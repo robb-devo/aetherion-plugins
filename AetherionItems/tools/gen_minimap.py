@@ -10,6 +10,7 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
     python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
     python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
+    python gen_minimap.py --forage <dir>    <dir> = the output of AetherionForaging/tools/isle/isle.py (forage_top)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
@@ -497,6 +498,70 @@ def main_sheets(main_dir):
     return out
 
 
+FORAGE_SHEET = (528, -432)      # the Foraging Isle's sheet: its west and north edges (the isle: x 528..980, z -421..12)
+
+
+def forage_sheets(forage_dir):
+    """The Foraging Isle (The Old Heart, AetherionForaging/tools/isle/isle.py) from above: one sheet, the whole isle,
+    coloured like the main island (it is built with the same tools: snow on Frostpine, terracotta on Sunscar,
+    blossom on the Blossom Shelf). Roads from the generator's plan (fields.npz), so the road under the crowns shows.
+    The main island's main_ne reaches over the isle's west edge: MiniMap.sheetAt takes the sheet with ground painted
+    under the player first. Proven by the slime of the pad home and the landing's ground."""
+    dump = Dump(os.path.join(forage_dir, 'dump'))
+    isle = json.load(open(os.path.join(forage_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), 0)
+    zz, xx = np.nonzero(any_col)
+    names = list(dump.names) + ['road', 'footpath']
+    ids = np.zeros((dump.sz, dump.sx), dtype=np.int64)
+    ids[zz, xx] = b[top[zz, xx], zz, xx]
+    use = np.load(os.path.join(forage_dir, 'fields.npz'))['use']
+    # land.py: ROAD 1, STREET 2, PATH 3, RUINROAD 4, BRIDGE 11 (the main island's codes)
+    ids[np.isin(use, (1, 2, 4, 11)) & any_col] = len(names) - 2
+    ids[(use == 3) & any_col] = len(names) - 1
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((dump.sz, dump.sx, 3), dtype=np.float32)
+    rgb[zz, xx] = lut[ids[zz, xx]]
+    alpha = any_col.astype(np.float32)
+    height = (top + dump.y0).astype(np.float32)
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = lut[ids].sum(axis=2) == sum(WATER)
+    # the rings climb from 90 to 240: a gentler height tint than the main island's
+    f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 110.0) / 900.0, -0.04, 0.16)
+    rgb *= f[..., None]
+    probes = []
+    x1, y1, z1, x2, y2, z2 = isle['marks']['leap_return']['pad']
+    x, z = (x1 + x2) // 2, (z1 + z2) // 2
+    state = dump.block(x, y1, z).split('[')[0]
+    assert state == 'minecraft:slime_block', state
+    probes.append({'x': x, 'y': y1, 'z': z, 'block': state})
+    m = isle['marks']['landing']
+    lx, ly, lz = int(math.floor(m['x'])), int(m['y']), int(math.floor(m['z']))
+    for dy in (1, 2, 3):
+        short = dump.block(lx, ly - dy, lz).split('[')[0]
+        if short.replace('minecraft:', '') not in AIRY | THIN:
+            probes.append({'x': lx, 'y': ly - dy, 'z': lz, 'block': short})
+            break
+    x0, z0 = FORAGE_SHEET
+    sx = min(512, dump.x0 + dump.sx - x0) // BLOCKS * BLOCKS
+    sz = min(512, dump.z0 + dump.sz - z0) // BLOCKS * BLOCKS
+    ox, oz = x0 - dump.x0, z0 - dump.z0
+    assert ox >= 0 and oz >= 0 and x0 % BLOCKS == 0 and z0 % BLOCKS == 0
+    col, on = downscale(rgb[oz:oz + sz, ox:ox + sx], alpha[oz:oz + sz, ox:ox + sx])
+    col = ink_edges(col, on)
+    px = to_image(col, on)
+    mask = pin_tiles(px)
+    # from far under the isle up: the isle's underside hangs to y -50, and nothing else lies in its box
+    return [{'id': 'forage_top', 'world': 'world', 'x0': x0, 'z0': z0, 'yMin': -64, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -555,6 +620,7 @@ def main():
     ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
+    ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--preview')
     args = ap.parse_args()
     if args.isle:
@@ -565,6 +631,8 @@ def main():
         write(fish_sheets(args.fish), 'fish_', args.preview)
     if args.main:
         write(main_sheets(args.main), 'main_', args.preview)
+    if args.forage:
+        write(forage_sheets(args.forage), 'forage_', args.preview)
 
 
 if __name__ == '__main__':

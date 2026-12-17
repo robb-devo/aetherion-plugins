@@ -3,7 +3,7 @@
   heart.build(w, g, keep, log)     before the forests (its wood is building timber for their guard)
 
 A fluted, twisting bole about twelve blocks across at the foot; seven buttress roots over the summit (round the
-spring path, the spring and Old Wren's bower) with upright flutes between them, three of them great roots running
+spring path, the spring and Old Hazel's bower) with upright flutes between them, three of them great roots running
 down the mountainside; roots hanging out of the isle's underside below it; nine great limbs from the top of the bole
 that fork again, and a broad crown of oak and azalea leaves to about y 250.
 

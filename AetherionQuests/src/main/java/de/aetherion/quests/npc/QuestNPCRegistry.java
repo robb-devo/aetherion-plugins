@@ -653,10 +653,11 @@ public class QuestNPCRegistry {
                 "timber_clerk_intro",
                 "timber_clerk"
         ));
-        // Forage Isle — one compressed sample of each wood type.
+        // Forage Isle — one compressed sample of each wood type. Hollis Frost at the Frostpine Lodge (2026-12-17; the id
+        // stays canopy_clerk: quest service, skin, voice and saved progress all key on it).
         registerNPC(new QuestNPC(
                 "canopy_clerk",
-                "Canopy Clerk",
+                "Hollis Frost",
                 NPCType.QUEST,
                 "canopy_sample",
                 "canopy_clerk_intro",

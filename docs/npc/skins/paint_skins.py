@@ -926,11 +926,14 @@ CAST = {
                        torso=dict(shirt="1a1420", over="coat", over_color="46245e", lapel=True, buttons="c8a0e8",
                                   crystals="9a5ae0", gloves="1a1420", coat_cuff="c8a0e8", coat_tail=4),
                        legs=dict(pants="2a1a36", boots="140e1a", boot_h=3)),
-    "canopy_clerk": dict(skin="tan", eyes="brown", hair="4a3020", hair_style="short", face_acc="glasses",
-                         glasses_color="4a3a20", pencil_ear=True, mouth="flat",
-                         torso=dict(shirt="e0dcc8", sleeve="e0dcc8", over="vest", over_color="4a6a34",
-                                    buttons="c8a060", strap="6a4a2a"),
-                         legs=dict(pants="6a4a2e", boots="3a2a1c", boot_h=3)),
+    # Hollis Frost (2026-12-17, was the Canopy Clerk): takes the samples at the Frostpine Lodge on the Foraging Isle;
+    # a frost-grey knit cap, grey stubble, a spruce-green coat with pale fur cuffs, a pencil for the tally.
+    "canopy_clerk": dict(skin="light", eyes="blue", hair="9a9894", hair_style="short", beard="stubble",
+                         pencil_ear=True, mouth="flat",
+                         hat=dict(kind="beanie", color="aab4bc", rows=2),
+                         torso=dict(shirt="c8c0b0", sleeve="2e4a3e", over="coat", over_color="2e4a3e",
+                                    coat_cuff="e8e4dc", coat_tail=4, strap="5a4028"),
+                         legs=dict(pants="3a3a40", boots="2a2420", boot_h=4)),
     "root_cellar": dict(skin="warm", eyes="brown", hair="8a5030", hair_style="bun", rosy=True, mouth="grin",
                         hat=dict(kind="headscarf", color="e0b030", rows=2),
                         torso=dict(shirt="a86a4a", sleeve="a86a4a", sleeve_len=5, over="apron",
@@ -1486,6 +1489,40 @@ CAST = {
                                    coat_cuff="4a1a1a", belt="5a3a22", belt_row=8, belt_overlay=True, badge="d8b050"),
                         legs=dict(pants="2a2228", boots="1e1612", boot_h=3, dress="3a2a2e", dress_len=9)),
 
+    # Foraging Eldervale (AetherionForaging ForageCast, the new isle 2026-12-17)
+    # Pell Ardwin, Lumber Board: green flat cap, cream shirt, a waistcoat with brass buttons, pencil behind the ear.
+    "forage_pell": dict(skin="light", eyes="brown", hair="6a4a2a", hair_style="short", pencil_ear=True, mouth="smirk",
+                        hat=dict(kind="flatcap", color="3a5a2a", rows=2),
+                        torso=dict(shirt="e8dcc0", sleeve="e8dcc0", cuff="c8b890", sleeve_len=9, over="vest",
+                                   over_color="5a4a2e", buttons="d8b040", belt="4a3a22", belt_row=8),
+                        legs=dict(pants="4a4032", boots="2e2218", boot_h=3)),
+    # Tamsin Holt, Woodwright: copper hair in a bun, leather apron over a moss shirt, sawdust on the cuffs, gloves.
+    "forage_tamsin": dict(slim=True, skin="tan", eyes="green", hair="b0562a", hair_style="bun", freckles=True,
+                          mouth="grin",
+                          torso=dict(shirt="4a6a3a", sleeve="4a6a3a", sleeve_len=6, over="apron", over_color="7a5232",
+                                     apron_top=3, apron_pocket=True, stains="c8a878", gloves="8a6a42"),
+                          legs=dict(pants="3e3a2e", boots="3a2a1c", boot_h=5)),
+    # Juniper Quell, Forest Ledger: dark braid, round glasses, a long plum robe with a gold belt, ink-blue cuffs.
+    "forage_juniper": dict(slim=True, skin="pale", eyes="blue", hair="2a1e1a", hair_style="braid", face_acc="glasses",
+                           glasses_color="c8a040", mouth="flat",
+                           torso=dict(shirt="d8d0c0", sleeve="5a2e4a", cuff="2a3a6a", over="robe",
+                                      over_color="5a2e4a", belt="c8a040", belt_row=8, belt_overlay=True),
+                           legs=dict(pants="4a2a3e", boots="2a1e1a", boot_h=2, dress="4a2a3e", dress_len=10)),
+    # Old Hazel, the Heartwarden: white hair under a moss hood, a bark-brown cloak with a leaf clasp, a walking staff.
+    "forage_hazel": dict(slim=True, skin="light", eyes="amber", hair="e8e4d8", hair_style="long", wrinkles=True,
+                         rosy=True, mouth="smirk",
+                         hat=dict(kind="hood", color="4a6a32", rows=3),
+                         torso=dict(shirt="c8b890", sleeve="5a3e26", over="coat", over_color="5a3e26",
+                                    coat_cuff="3a2a1a", coat_tail=6, badge="8fd16a", strap="3a2a1a"),
+                         legs=dict(pants="4a3a28", boots="2e2218", boot_h=3, dress="5a3e26", dress_len=8)),
+    # Miss Canopy, the isle's teacher at the Landing: a ranger's wide hat, honey ponytail, a moss vest over cream.
+    "forage_canopy": dict(slim=True, skin="light", eyes="green", hair="c89a4a", hair_style="ponytail", freckles=True,
+                          mouth="smirk",
+                          hat=dict(kind="wide", color="6a7a3a", band="3a4a22"),
+                          torso=dict(shirt="e8dcc0", sleeve="4a6a3a", sleeve_len=7, over="vest", over_color="5a6a32",
+                                     buttons="c8a040", belt="4a3a22", belt_row=8),
+                          legs=dict(pants="4a4032", boots="3a2a1c", boot_h=4)),
+
     # Fishing Eldervale (AetherionFishing LakeRole)
     # Maren Hollowtide, Harbourmaster: white captain's cap, teal pea coat, red scarf.
     "lake_maren": dict(slim=True, skin="warm", eyes="blue", hair="1e1612", hair_style="braid", mouth="smirk",
@@ -1611,6 +1648,7 @@ _HUB = "AetherionHub/src/main/resources/skins/cast"
 _MINING = "AetherionMining/src/main/resources/skins/cast"
 _FARMING = "AetherionFarming/src/main/resources/skins/cast"
 _FISHING = "AetherionFishing/src/main/resources/skins/cast"
+_FORAGING = "AetherionForaging/src/main/resources/skins/cast"
 _DUNGEONS = "AetherionDungeons/src/main/resources/skins/cast"
 _BETA = "AetherionBeta/src/main/resources/skins/cast"
 _PIT = "AetherionPit/src/main/resources/skins/cast"
@@ -1636,6 +1674,9 @@ MODULE_OUT = {
 }
 # Lullveins cast (AetherionMining).
 MODULE_OUT.update({"lull_ysolde": _MINING, "lull_gorm": _MINING, "lull_kalle": _MINING})
+# Foraging Eldervale cast (AetherionForaging, 2026-12-17).
+MODULE_OUT.update({"forage_pell": _FORAGING, "forage_tamsin": _FORAGING, "forage_juniper": _FORAGING,
+                   "forage_hazel": _FORAGING, "forage_canopy": _FORAGING})
 
 
 def front_preview(skin, slim=False, scale=6):

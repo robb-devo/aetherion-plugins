@@ -74,7 +74,7 @@ DEST = {
     "camp": ("fo_camp", (872, -211)),                 # the bamboo camp
     "stilts": ("fo_stilts", (739, -285)),
     "shrine": ("fo_shrine", (802, -233)),             # the Petal shrine
-    "heart": ("fo_heart", (769, -186)),               # the summit, Old Wren's bower
+    "heart": ("fo_heart", (769, -186)),               # the summit, Old Hazel's bower
     "arch": ("fo_arch", (791, -269)),                 # the Root Arch
     "letdown": ("fo_letdown", (876, -299)),           # the Let-Down Bridge
 }

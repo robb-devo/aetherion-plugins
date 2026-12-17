@@ -6,9 +6,9 @@
 # district grid inside its box; the smallest box that holds a spot is the place (ForageIsle.landmarkAt).
 # Updrafts: the shaft above from is clear to to's height + 3, the glide across is clear (places.py proves
 # both). level: the Foraging level the Java round gates each draft with (DESIGN.md section 9).
-# cast: heart_keeper (Old Wren, the Heartwarden) is a new role for ForageCast. placed: false, so the plugin
-# seats everyone on the new anchors at its first start (auto-place). Skins: Opus (Pell, Tamsin, Juniper and
-# Wren have none yet).
+# cast: heart_keeper (Old Hazel, the Heartwarden) is a new role for ForageCast. placed: false, so the
+# plugin seats everyone on the new anchors at its first start (auto-place). skin: "" = the painted cast skin
+# in the jar (skins/cast/forage_*.png, docs/npc/skins/paint_skins.py); a name or URL here overrides it.
 version: 2
 enabled: true
 landmarks:
@@ -127,8 +127,8 @@ landmarks:
     min: 731 164 -238
     max: 799 250 -170
     blurb: The mother tree on the summit. Nobody fells it.
-  wrens_bower:
-    display: "Old Wren's Bower"
+  hazels_bower:
+    display: "Old Hazel's Bower"
     grove: blossom
     anchor: 769.5 174 -185.5
     min: 758 169 -197

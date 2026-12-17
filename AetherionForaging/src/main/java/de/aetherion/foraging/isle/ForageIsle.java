@@ -343,7 +343,7 @@ public final class ForageIsle implements Listener {
         return map.gridAt(at.getX(), at.getY(), at.getZ());
     }
 
-    /** TAB / area label: "Blossom Pagoda" inside a place, else the forest, else null. */
+    /** TAB / area label: "The Frostpine Lodge" inside a place, else the forest, else null. */
     public String areaLabel(Location at) {
         if (!config.enabled()) {
             return null;
@@ -382,6 +382,37 @@ public final class ForageIsle implements Listener {
             case BLOSSOM -> kind == WeatherKind.WINDY ? 1.4d : 1.0d;
             case ELDERWOOD -> kind == WeatherKind.DRIZZLE ? 1.2d : 1.0d;
         };
+    }
+
+    /**
+     * A spot for the strand's arrow ({@code ForageAccess#forageIsleSpot}): {@code gate_<id>} / {@code back_<id>} (the
+     * gates), {@code npc_<role>} (the cast: board_clerk, woodwright, archivist, heart_keeper; {@code npc_guide} is Miss
+     * Canopy), {@code mark_<place>} (a landmark's standing spot, e.g. mark_landing); null when unknown.
+     */
+    public Location spot(String key) {
+        if (key == null) {
+            return null;
+        }
+        String k = key.toLowerCase(java.util.Locale.ROOT);
+        World world = isleWorld();
+        if (world == null) {
+            return null;
+        }
+        if (k.startsWith("gate_") || k.startsWith("back_")) {
+            return gates.spot(k);
+        }
+        if (k.equals("npc_guide")) {
+            return guideLocation();
+        }
+        if (k.startsWith("npc_")) {
+            double[] at = config.castAnchor(k.substring(4));
+            return at == null ? null : new Location(world, at[0], at[1], at[2]);
+        }
+        if (k.startsWith("mark_")) {
+            Landmark place = config.landmark(k.substring(5));
+            return place == null ? null : place.anchor(world);
+        }
+        return null;
     }
 
     public Location guideLocation() {

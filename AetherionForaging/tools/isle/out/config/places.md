@@ -24,7 +24,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | root_arch | 788.5 155 -268.5 | box 786 151 -276 .. 797 166 -262 | The Root Arch |
 | petal_shrine | 802.5 161 -232.5 | box 791 155 -244 .. 813 175 -222 | The Petal Shrine (blossom) |
 | old_heart | 773.5 175 -190.5 | box 731 164 -238 .. 799 250 -170 | The Old Heart (blossom) |
-| wrens_bower | 769.5 174 -185.5 | box 758 169 -197 .. 780 189 -175 | Old Wren's Bower (blossom) |
+| hazels_bower | 769.5 174 -185.5 | box 758 169 -197 .. 780 189 -175 | Old Hazel's Bower (blossom) |
 | crown_bridge | 902.5 116 -198.5 | box 897 109 -205 .. 907 121 -194 | Crown Bridge |
 | petal_bridge | 834.5 165 -195.5 | box 829 157 -201 .. 839 169 -192 | Petal Bridge |
 | shrine_footbridge | 580.5 91 -187.5 | box 576 84 -193 .. 584 96 -184 | Shrine Footbridge |
@@ -46,7 +46,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | board_clerk | 655.5 96 -275.5 | faces west (yaw 90) | Pell Ardwin |
 | woodwright | 671.5 97 -316.5 | faces east (yaw -90) | Tamsin Holt |
 | archivist | 705.5 132 -192.5 | faces south (yaw 0) | Juniper Quell |
-| heart_keeper | 774.5 174 -182.5 | faces east (yaw -90) | Old Wren, the Heartwarden |
+| heart_keeper | 774.5 174 -182.5 | faces east (yaw -90) | Old Hazel, the Heartwarden |
 | isle-guide | 574.5 91 -199.5 | faces north (yaw 180) | Miss Canopy |
 
 ## footprint

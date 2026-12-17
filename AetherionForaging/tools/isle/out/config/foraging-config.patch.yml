@@ -3,7 +3,7 @@
 # light: the isle's footprint (every isle check reads it): the columns that hold blocks, from the underside
 # to the highest leaf. rituals.grove: the rite table is a prop now (fo_rite_table) with a barrier in its cell;
 # the Java round makes a click on that barrier open the rite (no enchanting table block any more).
-# isle-guide: Miss Canopy at her post. placed false: she is seated anew at the first start.
+# isle-guide: Miss Canopy at her post. placed true: IsleGuideNpc spawns only a placed guide and moves her there.
 # gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's
 # no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4. floors: the lowest
 # ground of each forest (2nd percentile of its columns); the district check counts a player in a forest
@@ -43,7 +43,7 @@ isle-guide:
   z: -199.5
   yaw: 180.0
   pitch: 0.0
-  placed: false
+  placed: true
 isle-layout:
   gates:
     gorge_bridge:

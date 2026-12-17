@@ -44,6 +44,9 @@ import java.util.UUID;
  */
 public final class GroveLesson {
 
+    /** The Hub spawn {@code /forage} goes to. */
+    private static final String TELEPORT = "forage_isle";
+
     static final int NEW = 0;
     static final int MEET = 1;
     static final int FELL = 2;
@@ -138,7 +141,7 @@ public final class GroveLesson {
             player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.0f);
             ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, t(player,
                     "§2❦ §fIsle lesson §8· §aMiss Canopy §7is waiting at the Landing — follow the bar up top.",
-                    "§2❦ §fInsel-Lektion §8· §aMiss Canopy §7wartet am Anleger — folg der Leiste oben."));
+                    "§2❦ §fInsel-Lektion §8· §aMiss Canopy §7wartet an der Landung — folg der Leiste oben."));
         }, 50L);
         if (teacher() == null) {
             // No teacher placed: the lesson still runs, in chat.
@@ -266,6 +269,11 @@ public final class GroveLesson {
         ForageText.card(player, "§2§l" + t(player, "LESSON DONE", "LEKTION GESCHAFFT"),
                 t(player, "§7Foraging §8· §6+" + ForageText.coins(REWARD_COINS) + " coins §8· §a+" + REWARD_XP + " XP",
                         "§7Holzsammeln §8· §6+" + ForageText.coins(REWARD_COINS) + " Münzen §8· §a+" + REWARD_XP + " XP"), 60);
+        if (unlockTeleport(player)) {
+            ForageText.note(player, BarChrome.Icon.COMPASS, t(player, "§a✦ Foraging Isle", "§a✦ Foraging-Insel"),
+                    NamedTextColor.GREEN, 140, t(player, "§7added to your §fTeleports §8(Journal › Atlas)§7: §e/forage",
+                            "§7zu deinen §fTeleports §7hinzugefügt §8(Journal › Atlas)§7: §e/forage"));
+        }
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.8f, 1.2f);
         QuestProgressAccess quests = AetherServices.quests();
         if (quests != null) {
@@ -276,13 +284,17 @@ public final class GroveLesson {
         List<String> lines = List.of(
                 t(player, "That's foraging here, {player}: hit, notch, timber. Catch the glowing spot, and the forest pays the streak.",
                         "So geht Holzsammeln hier, {player}: schlagen, Kerbe, Baum fällt. Triff die leuchtende Stelle, und der Wald zahlt die Serie."),
-                t(player, "Pell at the Landing buys wood by order — that's the daily money. The pad you landed on takes you home.",
-                        "Pell am Anleger kauft Holz auf Bestellung — das ist das tägliche Geld. Das Sprungpad, auf dem du gelandet bist, bringt dich heim."),
-                t(player, "The Canopy Clerk here at the Landing takes one Compressed oak, birch and spruce log from Foraging 5. At Foraging 20 the Timber Clerk at the Timber Yard wants an Elderbark Heartwood, and only the oaks on this isle drop it.",
-                        "Der Canopy Clerk hier an der Landung nimmt ab Foraging 5 je einen Komprimierten Eichen-, Birken- und Fichtenstamm. Bei Foraging 20 will der Timber Clerk am Timber Yard ein Elderbark Heartwood, und das fällt nur von den Eichen hier auf der Insel."));
+                t(player, "Pell at the Sawyers' Clearing, up the road, buys wood by order — that's the daily money. The slime pad beside the landing takes you home, and §e/forage§f brings you back.",
+                        "Pell in der Sawyers' Clearing, die Straße hoch, kauft Holz auf Bestellung — das ist das tägliche Geld. Das Schleim-Pad neben der Landung bringt dich heim, und §e/forage§f bringt dich zurück."),
+                t(player, "The isle climbs in rings, a gate to each: at Foraging 5 the Ranger's Gate above Tamsin's yard lets you through. Hollis Frost at the Frostpine Lodge pays for compressed samples, and Old Hazel waits at the top.",
+                        "Die Insel steigt in Ringen, jeder mit einem Tor: Ab Foraging 5 lässt dich das Ranger's Gate über Tamsins Hof durch. Hollis Frost in der Frostpine Lodge zahlt für komprimierte Proben, und ganz oben wartet Old Hazel."),
+                t(player, "Keep any Elderbark Heartwood an oak here gives you: Juniper's Ledger up the Ember Lift wants one at Foraging 20, and so does the Timber Clerk at the Timber Yard.",
+                        "Behalt jedes Elderbark Heartwood, das dir eine Eiche hier gibt: Junipers Ledger oben am Ember Lift will eins ab Foraging 20, und der Timber Clerk am Timber Yard auch."));
         List<TalkAccess.Reply> chips = new ArrayList<>();
         chips.add(new TalkAccess.Reply(t(player, "Pell's orders", "Pells Aufträge"), NamedTextColor.GOLD,
                 () -> pointPell(player), t(player, "Where's Pell?", "Wo ist Pell?")));
+        chips.add(new TalkAccess.Reply(t(player, "The Ranger's Gate", "Das Ranger's Gate"), NamedTextColor.AQUA,
+                () -> pointGate(player), t(player, "Where's the gate?", "Wo ist das Tor?")));
         chips.add(new TalkAccess.Reply(t(player, "Way home?", "Weg nach Hause?"), NamedTextColor.AQUA,
                 () -> pointHome(player), t(player, "How do I get home?", "Wie komm ich heim?")));
         chips.add(new TalkAccess.Reply(t(player, "Bye.", "Tschüss."), NamedTextColor.DARK_GRAY,
@@ -305,14 +317,49 @@ public final class GroveLesson {
                 "Der Pfeil zeigt auf ihn. Aufträge kommen nach — schau jedes Mal vorbei."));
     }
 
+    private void pointGate(Player player) {
+        Location at = isle.gates().spot("gate_rangers_gate");
+        if (at != null) {
+            isle.compass().point(player, t(player, "The Ranger's Gate", "Das Ranger's Gate"), at);
+        }
+        say(player, t(player, "Arrow's on it, above Tamsin's yard. Foraging 5 and it lets you through.",
+                "Der Pfeil zeigt drauf, über Tamsins Hof. Ab Foraging 5 lässt es dich durch."));
+    }
+
     private void pointHome(Player player) {
-        Landmark landing = isle.config().landmark("landing");
-        Location at = landing == null ? null : landing.anchor(isle.isleWorld());
+        Location at = returnPad();
+        if (at == null) {
+            Landmark landing = isle.config().landmark("landing");
+            at = landing == null ? null : landing.anchor(isle.isleWorld());
+        }
         if (at != null) {
             isle.compass().point(player, t(player, "Slime pad · home", "Sprungpad · heim"), at);
         }
-        say(player, t(player, "Same pad you landed on. Or §e/capital§f from anywhere.",
-                "Dasselbe Pad, auf dem du gelandet bist. Oder §e/capital§f von überall."));
+        say(player, t(player, "The slime pad beside the landing. Or §e/capital§f from anywhere.",
+                "Das Schleim-Pad neben der Landung. Oder §e/capital§f von überall."));
+    }
+
+    /** The return pad's middle (config {@code forage-isle.return-platform}, the slime the Hub pad carries home from). */
+    private Location returnPad() {
+        var cfg = isle.plugin().getConfig();
+        org.bukkit.World world = isle.isleWorld();
+        String base = "forage-isle.return-platform.";
+        if (world == null || !cfg.contains(base + "min.x") || !cfg.contains(base + "max.x")) {
+            return null;
+        }
+        double x = (cfg.getDouble(base + "min.x") + cfg.getDouble(base + "max.x")) / 2.0 + 0.5;
+        double z = (cfg.getDouble(base + "min.z") + cfg.getDouble(base + "max.z")) / 2.0 + 0.5;
+        return new Location(world, x, cfg.getDouble(base + "max.y") + 1.0, z);
+    }
+
+    /** The Hub's {@code /forage} teleport, once the lesson is done (as the Farming and Fishing lessons do). */
+    private static boolean unlockTeleport(Player player) {
+        try {
+            de.aetherion.core.api.HubAccess hub = AetherServices.hub();
+            return hub != null && hub.location(TELEPORT) != null && hub.unlockNew(player.getUniqueId(), TELEPORT);
+        } catch (RuntimeException | LinkageError ex) {
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ the loop (hooks)

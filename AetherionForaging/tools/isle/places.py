@@ -100,7 +100,7 @@ LANDMARKS = [
      "An open cherry pavilion with a bell and an offering bowl."),
     ("old_heart", "The Old Heart", "blossom", ("heart",),
      "The mother tree on the summit. Nobody fells it."),
-    ("wrens_bower", "Old Wren's Bower", "blossom", ("plot", "wren_bower"),
+    ("hazels_bower", "Old Hazel's Bower", "blossom", ("plot", "wren_bower"),
      "The Heartwarden's lean-to between two boulders, in the Old Heart's shade."),
 ]
 BRIDGE_MARKS = ["Crown Bridge", "Petal Bridge", "Shrine Footbridge", "Chimney Footbridge", "Spill Bridge"]
@@ -333,9 +333,9 @@ def forage_isle(I, rows):
         "district grid inside its box; the smallest box that holds a spot is the place (ForageIsle.landmarkAt).",
         "Updrafts: the shaft above from is clear to to's height + 3, the glide across is clear (places.py proves",
         "both). level: the Foraging level the Java round gates each draft with (DESIGN.md section 9).",
-        "cast: heart_keeper (Old Wren, the Heartwarden) is a new role for ForageCast. placed: false, so the plugin",
-        "seats everyone on the new anchors at its first start (auto-place). Skins: Opus (Pell, Tamsin, Juniper and",
-        "Wren have none yet).",
+        "cast: heart_keeper (Old Hazel, the Heartwarden) is a new role for ForageCast. placed: false, so the",
+        "plugin seats everyone on the new anchors at its first start (auto-place). skin: \"\" = the painted cast skin",
+        "in the jar (skins/cast/forage_*.png, docs/npc/skins/paint_skins.py); a name or URL here overrides it.",
     ]
     doc = {"version": 2, "enabled": True, "landmarks": lm, "updrafts": drafts, "cast": cast}
     tail = open(os.path.join(REPO, "AetherionForaging", "src", "main", "resources", "forage-isle.yml"),
@@ -379,7 +379,7 @@ def foraging_config(I, rows):
     gx, gy, gz, gf = I.mark("stages")["forage_grove_guide"]
     I.stands("isle guide", gx + 0.5, gy, gz + 0.5)
     guide = {"world": WORLD, "x": gx + 0.5, "y": float(gy), "z": gz + 0.5, "yaw": YAW[gf], "pitch": 0.0,
-             "placed": False}
+             "placed": True}
     rows.append(("cast", "isle-guide", "%g %g %g" % (gx + 0.5, gy, gz + 0.5), "faces %s (yaw %g)" % (gf, YAW[gf]),
                  "Miss Canopy"))
     gates = {}
@@ -429,7 +429,7 @@ def foraging_config(I, rows):
         "light: the isle's footprint (every isle check reads it): the columns that hold blocks, from the underside",
         "to the highest leaf. rituals.grove: the rite table is a prop now (fo_rite_table) with a barrier in its cell;",
         "the Java round makes a click on that barrier open the rite (no enchanting table block any more).",
-        "isle-guide: Miss Canopy at her post. placed false: she is seated anew at the first start.",
+        "isle-guide: Miss Canopy at her post. placed true: IsleGuideNpc spawns only a placed guide and moves her there.",
         "gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's",
         "no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4. floors: the lowest",
         "ground of each forest (2nd percentile of its columns); the district check counts a player in a forest",

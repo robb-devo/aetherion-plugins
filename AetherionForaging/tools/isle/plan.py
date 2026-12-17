@@ -312,7 +312,7 @@ CAST = {
     "woodwright": dict(name="Tamsin Holt", at=(671, -317), yaw=-90, who="the Woodwright"),
     "canopy_clerk": dict(name="Hollis Frost (was the Canopy Clerk)", at=(785, -326), yaw=180, who="FO4 delivery"),
     "archivist": dict(name="Juniper Quell", at=(705, -193), yaw=0, who="the Forest Ledger, FO5 signature"),
-    "heart_keeper": dict(name="Old Wren, the Heartwarden", at=(774, -183), yaw=-90, who="FO7, the Old Heart"),
+    "heart_keeper": dict(name="Old Hazel, the Heartwarden", at=(774, -183), yaw=-90, who="FO7, the Old Heart"),
 }
 WAYSHRINE = (619, -147)                         # the Heart's sapling and the rite table (rituals.grove)
 UPDRAFTS = [

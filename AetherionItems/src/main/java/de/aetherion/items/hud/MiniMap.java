@@ -131,7 +131,10 @@ public final class MiniMap {
         return sheets.size();
     }
 
-    /** The sheet for where this player stands, or null: no painted map here. */
+    /**
+     * The sheet for where this player stands, or null: no painted map here. A sheet with ground painted under the
+     * player beats one without (the main island's main_ne reaches over the Foraging Isle's west edge, 2026-12-17).
+     */
     Sheet sheetAt(Location at) {
         World world = at.getWorld();
         if (world == null || sheets.isEmpty()) {
@@ -139,19 +142,31 @@ public final class MiniMap {
         }
         String name = world.getName();
         Sheet best = null;
+        boolean bestPainted = false;
         for (Sheet sheet : sheets) {
             if (!sheet.world().equals(name) || !sheet.covers(at, scale, tile) || !stands(world, sheet)) {
                 continue;
             }
-            if (best == null) {
+            boolean painted = painted(sheet, at);
+            if (best == null || (painted && !bestPainted)) {
                 best = sheet;
-            } else if (best.sameGround(sheet) && depth(sheet, at) > depth(best, at)) {
+                bestPainted = painted;
+            } else if (painted == bestPainted && best.sameGround(sheet) && depth(sheet, at) > depth(best, at)) {
                 // a large island is several overlapping sheets: the one he stands deepest inside, so the picture
                 // changes hands far from any edge and not at every seam
                 best = sheet;
             }
         }
         return best;
+    }
+
+    /** True when the sheet has a tile under this spot (a tile exists where its 16 x 16 blocks hold any ground). */
+    boolean painted(Sheet sheet, Location at) {
+        int size = tile * scale;
+        int col = (int) Math.floor((at.getX() - sheet.x0()) / size);
+        int row = (int) Math.floor((at.getZ() - sheet.z0()) / size);
+        return col >= 0 && row >= 0 && col < sheet.cols() && row < sheet.rows()
+                && sheet.tiles().get(row * sheet.cols() + col);
     }
 
     /** Blocks from this spot to the sheet's nearest edge (negative outside). */

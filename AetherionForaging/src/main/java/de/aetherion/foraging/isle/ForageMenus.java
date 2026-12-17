@@ -265,7 +265,7 @@ public final class ForageMenus implements Listener {
                     + (tier > 0 ? " §8· §7" + line.perTier()[tier - 1] : ""));
         }
         lore.add("");
-        lore.add("§8Forge them with Tamsin at the Bell Lodge.");
+        lore.add("§8Forge them with Tamsin at the Woodwright's Yard.");
         return button(Material.SMITHING_TABLE, "§6Grove Marks", lore.toArray(new String[0]));
     }
 

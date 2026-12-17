@@ -291,7 +291,7 @@ public class NpcListener implements Listener {
                 dialogManager.startDialog(player, npc);
             }
             if ("forage_pad_guide".equalsIgnoreCase(npc.getId())) {
-                // Pad first (same world) — Canopy Clerk waits on the isle after the bounce.
+                // Pad first (same world) — Hollis Frost waits on the isle (Frostpine Lodge) after the bounce.
                 pointForagePad(player);
                 de.aetherion.quests.ui.SkillRoads.markForagePointed(player);
             }

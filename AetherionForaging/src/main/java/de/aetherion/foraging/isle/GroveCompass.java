@@ -17,7 +17,7 @@ import java.util.UUID;
 
 /**
  * Walking Foraging Eldervale. Stepping into a forest shows its card; the first time pays a discovery
- * reward. Named places (the Pagoda, the Hollow, the Bell Lodge…) pay once too. All seven forests make you
+ * reward. Named places (the Sawyers' Clearing, the Frostpine Lodge, the Old Heart…) pay once too. All seven forests make you
  * a <b>Grove Walker</b>; every place makes you the <b>Cartographer</b>.
  *
  * <p>On request ({@code /grove go} / {@code /grove tour}) it points a bossbar wayfinder — not the
@@ -25,14 +25,19 @@ import java.util.UUID;
  */
 public final class GroveCompass {
 
-    /** Tour steps: who's next. The last one is up on the shelf, so the tour ends with an updraft ride. */
-    private static final String[] TOUR = {"guide", ForageCast.BOARD_CLERK, ForageCast.WOODWRIGHT, ForageCast.ARCHIVIST};
-    private static final String[] TOUR_LINES = {
-            "§7Say hello to §aMiss Canopy §7at the Landing — she'll brief you.",
-            "§7Pell keeps the §2Lumber Board §7at the Landing stall — orders pay well.",
-            "§7Tamsin the §6Woodwright §7works the bench at the Bell Lodge, down the vale.",
-            "§7Juniper keeps the §dForest Ledger §7in the Blossom Pagoda — ride the §fLanding Updraft §7up."
-    };
+    /** Tour steps: who's next. All three are in the Vale, open from the first visit; the tour ends under the gate. */
+    private static final String[] TOUR = {"guide", ForageCast.BOARD_CLERK, ForageCast.WOODWRIGHT};
+
+    private static String tourLine(Player player, int step) {
+        return switch (step) {
+            case 0 -> ForageText.t(player, "§7Say hello to §aMiss Canopy §7at the Landing — she'll brief you.",
+                    "§7Sag §aMiss Canopy §7an der Landung hallo — sie weist dich ein.");
+            case 1 -> ForageText.t(player, "§7Pell keeps the §2Lumber Board §7at the Sawyers' Clearing, up the vale road — orders pay well.",
+                    "§7Pell führt das §2Lumber Board §7in der Sawyers' Clearing, die Talstraße hoch — Aufträge zahlen gut.");
+            default -> ForageText.t(player, "§7Tamsin the §6Woodwright §7works her yard under the Ranger's Gate. At Foraging 5 the gate lets you up.",
+                    "§7Tamsin, die §6Woodwright§7, arbeitet in ihrem Hof unter dem Ranger's Gate. Ab Foraging 5 lässt dich das Tor hoch.");
+        };
+    }
 
     private record Target(String name, Location at) {
     }
@@ -226,7 +231,7 @@ public final class GroveCompass {
         if (at == null) {
             return;
         }
-        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2Tour §8(" + (profile.tourStep + 1) + "/" + TOUR.length + ") §8· " + TOUR_LINES[profile.tourStep]);
+        ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2Tour §8(" + (profile.tourStep + 1) + "/" + TOUR.length + ") §8· " + tourLine(player, profile.tourStep));
         point(player, tourName(who), at);
     }
 
@@ -252,7 +257,9 @@ public final class GroveCompass {
             stop(player);
             ForageBridge.coins(player, 750L);
             isle.standing().add(player, profile, 1, "tour");
-            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, "§2Tour done §8· §6+750 coins §8· §7the island is yours. §f/grove §7is your journal.");
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.COMPASS, ForageText.t(player,
+                    "§2Tour done §8· §6+750 coins §8· §7the Vale is yours, the gates do the rest. §f/grove §7is your journal.",
+                    "§2Tour geschafft §8· §6+750 Münzen §8· §7das Vale gehört dir, den Rest machen die Tore. §f/grove §7ist dein Journal."));
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.3f);
             return;
         }

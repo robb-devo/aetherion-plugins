@@ -49,7 +49,7 @@ public final class GroveCommand implements CommandExecutor, TabCompleter {
             }
             case "go" -> {
                 if (args.length < 2) {
-                    player.sendMessage("§7/grove go <forest|place|updraft> §8· §7e.g. §f/grove go blossom_pagoda");
+                    player.sendMessage("§7/grove go <forest|place|updraft> §8· §7e.g. §f/grove go frostpine_lodge");
                     return true;
                 }
                 Location at = isle.compass().resolve(args[1], isle.isleWorld());

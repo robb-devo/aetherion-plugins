@@ -736,7 +736,7 @@ openUp.addReward(
         Quest canopySample = new Quest(
                 "canopy_sample",
                 "Canopy Sample",
-                "Canopy Clerk wants one Compressed Oak, Birch, and Spruce. Isle wood only counts as proof."
+                "Hollis Frost at the Frostpine Lodge wants one Compressed Oak, Birch, and Spruce. Isle wood only counts as proof."
         );
         canopySample.setServiceId("canopy_clerk");
         canopySample.requireCategory(AetherSkill.Category.FORAGING, 5);
