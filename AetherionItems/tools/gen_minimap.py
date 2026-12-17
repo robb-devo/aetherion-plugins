@@ -11,6 +11,8 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
     python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
     python gen_minimap.py --forage <dir>    <dir> = the output of AetherionForaging/tools/isle/isle.py (forage_top)
+    python gen_minimap.py --hub <region>    <region> = the lobby hub's world/region from a survey (hub_top; its entry
+                                            is copied to AetherionPit's hubmap.json too: the hub has no Items)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
     python gen_minimap.py --font            only writes the font again (the swatches below), the sheets stay
 
@@ -42,6 +44,8 @@ PACK = os.path.join(HERE, '..', 'resourcepack')
 TEX = os.path.join(PACK, 'assets', 'aetherion', 'textures', 'font', 'map')
 FONT = os.path.join(PACK, 'assets', 'aetherion', 'font', 'map.json')
 REGISTRY = os.path.join(HERE, '..', 'src', 'main', 'resources', 'minimaps.json')
+HUB_REGISTRY = os.path.join(HERE, '..', '..', 'AetherionPit', 'src', 'main', 'resources', 'hubmap.json')
+HUB_TOOLS = os.path.join(HERE, '..', '..', 'AetherionPit', 'tools', 'skyisle')
 
 SCALE = 2            # blocks per pixel
 TILE = 8             # px
@@ -584,6 +588,131 @@ def forage_sheets(forage_dir):
              'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
 
 
+HUB_BOX = (-256, 256, -256, 256)     # x0, x1, z0, z1 searched for the hub island (it lies round 0 0)
+HUB_WORLD = '@hub'                     # no game server has a world of this name: AetherionItems never shows it
+
+
+def hub_columns(region_dir, box):
+    """The highest block of every column in ``box`` from the region files: (names, top id [z, x], top y [z, x],
+    any [z, x]). Read chunk by chunk, sections from the top down, so the whole world never sits in memory."""
+    import sys
+    sys.path.insert(0, HUB_TOOLS)
+    import anvil
+    x0, x1, z0, z1 = box
+    w, h = x1 - x0, z1 - z0
+    names, index = [], {}
+    top_id = np.zeros((h, w), dtype=np.int32)
+    top_y = np.full((h, w), -10_000, dtype=np.int32)
+    for fn in sorted(os.listdir(region_dir)):
+        if not fn.endswith('.mca'):
+            continue
+        for root in anvil._chunks(os.path.join(region_dir, fn)):
+            bx, bz = root['xPos'] * 16, root['zPos'] * 16
+            if bx + 15 < x0 or bx >= x1 or bz + 15 < z0 or bz >= z1:
+                continue
+            if root.get('Status', 'minecraft:full') not in ('minecraft:full', 'full'):
+                continue
+            secs = sorted(root.get('sections', []), key=lambda sec: -sec['Y'])
+            got = np.zeros((16, 16), dtype=bool)                     # [z, x] of this chunk
+            cid = np.zeros((16, 16), dtype=np.int32)
+            cy = np.full((16, 16), -10_000, dtype=np.int32)
+            for sec in secs:
+                bs = sec.get('block_states')
+                if not bs:
+                    continue
+                pal = [anvil.state_name(e).split('[')[0] for e in bs['palette']]
+                if all(n in AIRY for n in pal):
+                    continue
+                if len(pal) == 1:
+                    idx = np.zeros(4096, np.int32)
+                else:
+                    bits = max(4, math.ceil(math.log2(len(pal))))
+                    per = 64 // bits
+                    longs = np.array(bs['data'], dtype=np.int64).astype(np.uint64)
+                    mask = np.uint64((1 << bits) - 1)
+                    idx = np.zeros(per * len(longs), np.int32)
+                    for k in range(per):
+                        idx[k::per] = ((longs >> np.uint64(k * bits)) & mask).astype(np.int32)
+                    idx = idx[:4096]
+                ids = []
+                for n in pal:
+                    if n not in index:
+                        index[n] = len(names)
+                        names.append(n)
+                    ids.append(index[n])
+                ids = np.array(ids, np.int32)
+                airy = np.array([n in AIRY for n in pal])
+                cube = idx.reshape(16, 16, 16)                              # [y, z, x]
+                solid = ~airy[cube]
+                for ly in range(15, -1, -1):
+                    new = solid[ly] & ~got
+                    if new.any():
+                        cid[new] = ids[cube[ly][new]]
+                        cy[new] = sec['Y'] * 16 + ly
+                        got |= new
+                if got.all():
+                    break
+            zs = slice(max(bz, z0) - z0, min(bz + 16, z1) - z0)
+            xs = slice(max(bx, x0) - x0, min(bx + 16, x1) - x0)
+            czs = slice(max(bz, z0) - bz, min(bz + 16, z1) - bz)
+            cxs = slice(max(bx, x0) - bx, min(bx + 16, x1) - bx)
+            top_id[zs, xs] = cid[czs, cxs]
+            top_y[zs, xs] = cy[czs, cxs]
+    return names, top_id, top_y, top_y > -10_000
+
+
+def hub_sheets(region_dir):
+    """The lobby hub (AetherionPit's sky island) from above: one sheet over everything built round the spawn, coloured
+    like the main island. Read from a survey of the live world (docs/mainisland/survey/pull.sh with the hub's
+    folder): the hub was built from templates and patched live, no generator holds it whole. The sheet stands under
+    a world no game server has (the hub has no AetherionItems; AetherionPit reads the copy in hubmap.json), so it
+    needs no proof blocks."""
+    names, top_id, top_y, any_col = hub_columns(region_dir, HUB_BOX)
+    x0b, _, z0b, _ = HUB_BOX
+    zz, xx = np.nonzero(any_col)
+    assert len(zz), 'no blocks in the hub survey'
+    # the sheet: everything built, on whole tiles, at most 512 x 512 blocks
+    sx0 = (xx.min() + x0b) // BLOCKS * BLOCKS
+    sz0 = (zz.min() + z0b) // BLOCKS * BLOCKS
+    sx1 = -(-(xx.max() + x0b + 1) // BLOCKS) * BLOCKS
+    sz1 = -(-(zz.max() + z0b + 1) // BLOCKS) * BLOCKS
+    assert sx1 - sx0 <= 512 and sz1 - sz0 <= 512, ('hub too wide for one sheet', sx0, sx1, sz0, sz1)
+    ox, oz = sx0 - x0b, sz0 - z0b
+    w, h = sx1 - sx0, sz1 - sz0
+    ids = top_id[oz:oz + h, ox:ox + w]
+    on = any_col[oz:oz + h, ox:ox + w]
+    height = top_y[oz:oz + h, ox:ox + w].astype(np.float32)
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+    rgb[on] = lut[ids[on]]
+    alpha = on.astype(np.float32)
+    base = float(np.median(height[on]))
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = (lut[ids].sum(axis=2) == sum(WATER)) & on
+    f = 1.0 + np.where(on & ~water, relief, 0) + np.clip((height - base) / 300.0, -0.1, 0.16)
+    rgb *= f[..., None]
+    col, px_on = downscale(rgb, alpha)
+    col = ink_edges(col, px_on)
+    px = to_image(col, px_on)
+    mask = pin_tiles(px)
+    print('hub: sheet x %d..%d z %d..%d, ground at y %.0f (median), %d columns' % (sx0, sx1, sz0, sz1, base, on.sum()))
+    return [{'id': 'hub_top', 'world': HUB_WORLD, 'x0': int(sx0), 'z0': int(sz0), 'yMin': -64, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': [], '_px': px, '_mask': mask}]
+
+
+def write_hub_copy():
+    """AetherionPit's hubmap.json: the hub's sheets out of the registry (the same fields and glyphs)."""
+    registry = json.load(open(REGISTRY, encoding='utf-8'))
+    hub = {'scale': registry['scale'], 'tile': registry['tile'], 'base': registry['base'],
+           'slotSize': registry['slotSize'], 'maps': [m for m in registry['maps'] if m['world'] == HUB_WORLD]}
+    with open(HUB_REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(hub, f, indent=1)
+        f.write('\n')
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -664,6 +793,7 @@ def main():
     ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
+    ap.add_argument('--hub', help="the lobby hub's world/region folder from a survey (pull.sh with the hub's folder)")
     ap.add_argument('--preview')
     ap.add_argument('--font', action='store_true', help='only write the font again (sheets from the registry)')
     args = ap.parse_args()
@@ -679,6 +809,9 @@ def main():
         write(main_sheets(args.main), 'main_', args.preview)
     if args.forage:
         write(forage_sheets(args.forage), 'forage_', args.preview)
+    if args.hub:
+        write(hub_sheets(args.hub), 'hub_', args.preview)
+        write_hub_copy()
 
 
 if __name__ == '__main__':
