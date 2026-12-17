@@ -1,0 +1,315 @@
+{
+ "textures": {
+  "s": "minecraft:block/stripped_dark_oak_log",
+  "particle": "minecraft:block/stripped_dark_oak_log"
+ },
+ "elements": [
+  {
+   "from": [
+    7.6,
+    4.4,
+    16.4
+   ],
+   "to": [
+    8.4,
+    9.8,
+    17.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.6,
+    9.8,
+    16.4
+   ],
+   "to": [
+    8.4,
+    15.2,
+    17.2
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      10.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      1.6,
+      1.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.92,
+    7.6,
+    -7.2
+   ],
+   "to": [
+    8.08,
+    14.0,
+    16.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "aetherion:item/world/cog_pennant",
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_pennant",
+     "uv": [
+      16,
+      0,
+      0,
+      16
+     ]
+    }
+   },
+   "shade": false
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -1.009,
+    -0.237,
+    -1.302
+   ],
+   "scale": [
+    0.4757,
+    0.4757,
+    0.4757
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.473,
+    1.599,
+    0.473
+   ],
+   "scale": [
+    0.223,
+    0.223,
+    0.223
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.473,
+    1.599,
+    0.473
+   ],
+   "scale": [
+    0.223,
+    0.223,
+    0.223
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.426,
+    1.995,
+    -0.239
+   ],
+   "scale": [
+    0.2007,
+    0.2007,
+    0.2007
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.426,
+    1.995,
+    -0.239
+   ],
+   "scale": [
+    0.2007,
+    0.2007,
+    0.2007
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.67,
+    0.551
+   ],
+   "scale": [
+    0.1836,
+    0.1836,
+    0.1836
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    11.967,
+    5.279
+   ],
+   "scale": [
+    0.5738,
+    0.5738,
+    0.5738
+   ]
+  }
+ }
+}

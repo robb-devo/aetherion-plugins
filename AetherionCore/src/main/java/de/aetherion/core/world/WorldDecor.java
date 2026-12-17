@@ -72,7 +72,10 @@ public final class WorldDecor implements Listener {
     public static final String TAG = "ae_world_decor";
     public static final String FILE = "decor.json";
 
-    /** Picks the model a prop shows now: its own cmd, or another of the same item (a lamp's unlit model). */
+    /**
+     * Picks the model a prop shows now: its own cmd, or another of the same item (a lamp's unlit model); below zero
+     * the prop is not shown at all (a scene has taken its place: the boat that rows out from its mooring).
+     */
     public interface Style {
         int cmd(World world, double x, double y, double z, int cmd);
     }
@@ -179,6 +182,21 @@ public final class WorldDecor implements Listener {
         this.style = style;
     }
 
+    /** Shows the props of every loaded chunk again (the style changed: the chunks loaded before it get it too). */
+    public void refresh() {
+        for (Map.Entry<String, Map<Long, List<Prop>>> e : props.entrySet()) {
+            World world = Bukkit.getWorld(e.getKey());
+            if (world == null) {
+                continue;
+            }
+            for (Chunk chunk : world.getLoadedChunks()) {
+                if (e.getValue().containsKey(chunk.getChunkKey())) {
+                    show(world, chunk.getChunkKey());
+                }
+            }
+        }
+    }
+
     /**
      * Shows another model on the prop standing at x y z (as decor.json gives it) if it is shown now; the prop keeps
      * its item. False when no such prop is shown (its chunk is not loaded, or there is none).
@@ -199,7 +217,7 @@ public final class WorldDecor implements Listener {
             Prop p = here.get(i);
             if (p.turn == null && Math.abs(p.x - x) < 1.0e-3 && Math.abs(p.y - y) < 1.0e-3 && Math.abs(p.z - z) < 1.0e-3) {
                 ItemDisplay d = displays.get(i);
-                if (d.isValid()) {
+                if (d != null && d.isValid()) {
                     d.setItemStack(item(p.item, cmd));
                     return true;
                 }
@@ -335,6 +353,10 @@ public final class WorldDecor implements Listener {
         for (Prop prop : here) {
             Location at = new Location(world, prop.x, prop.y, prop.z);
             int cmd = look == null || prop.turn != null ? prop.cmd : look.cmd(world, prop.x, prop.y, prop.z, prop.cmd);
+            if (cmd < 0) {
+                out.add(null);                                            // a scene has its place
+                continue;
+            }
             ItemStack shownItem = cmd == prop.cmd ? prop.item : item(prop.item, cmd);
             Quaternionf face = new Quaternionf().rotateY((float) Math.toRadians(-prop.yaw));
             // item displays draw their item turned half way round: the right rotation turns it back
@@ -434,7 +456,11 @@ public final class WorldDecor implements Listener {
         Map<Long, List<ItemDisplay>> byChunk = shown.get(world.getName());
         List<ItemDisplay> list = byChunk == null ? null : byChunk.remove(key);
         if (list != null) {
-            list.forEach(Entity::remove);
+            for (ItemDisplay d : list) {
+                if (d != null) {
+                    d.remove();
+                }
+            }
             spinners.removeIf(s -> list.contains(s.display));
         }
     }

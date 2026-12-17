@@ -181,6 +181,7 @@ public final class SceneEngine implements Listener, SceneAccess {
         final Map<Long, List<LampRt>> lampsByChunk = new HashMap<>();
         final Map<Long, LampRt> lampsByLight = new HashMap<>();
         final Map<Long, LampRt> lampsByProp = new HashMap<>();
+        final Map<Long, SceneRt> taken = new HashMap<>();
         final List<SceneRt> scenes = new ArrayList<>();
         /** a lamps-only time warp: the day tick shown and the full time it was set at */
         long lampWarpTick = -1;
@@ -249,10 +250,11 @@ public final class SceneEngine implements Listener, SceneAccess {
             sweep(world);
             load(world);
         }
+        if (decor != null) {
+            decor.setStyle(live ? this::style : null);
+            decor.refresh();                                             // what WorldDecor showed before this
+        }
         if (live) {
-            if (decor != null) {
-                decor.setStyle(this::style);
-            }
             AetherServices.registerScenes(this);
             task = Bukkit.getScheduler().runTaskTimer(plugin, this::run, period, period);
         }
@@ -354,6 +356,9 @@ public final class SceneEngine implements Listener, SceneAccess {
                         + SCENE_MAX);
             }
             parts += s.displays();
+            for (double[] t : s.takes()) {
+                w.taken.put(spot(t[0], t[1], t[2]), rt);
+            }
             w.scenes.add(rt);
         }
         worlds.put(world.getName(), w);
@@ -832,13 +837,21 @@ public final class SceneEngine implements Listener, SceneAccess {
         l.applied = lit;
     }
 
-    /** WorldDecor's style: a street lamp shows its unlit model while it does not burn. */
+    /**
+     * WorldDecor's style: a street lamp shows its unlit model while it does not burn; a prop whose place a running
+     * scene has taken is not shown (-1).
+     */
     private int style(World world, double x, double y, double z, int cmd) {
         WorldRt w = worlds.get(world.getName());
         if (w == null || !live) {
             return cmd;
         }
-        LampRt l = w.lampsByProp.get(spot(x, y, z));
+        long at = spot(x, y, z);
+        SceneRt taker = w.taken.get(at);
+        if (taker != null && !off.contains(taker.spec.id().toLowerCase(Locale.ROOT))) {
+            return -1;
+        }
+        LampRt l = w.lampsByProp.get(at);
         if (l == null || l.spec.unlit() == 0 || cmd != l.spec.lit()) {
             return cmd;
         }

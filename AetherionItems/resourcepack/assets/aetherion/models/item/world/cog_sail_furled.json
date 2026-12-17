@@ -1,0 +1,1642 @@
+{
+ "textures": {
+  "s": "minecraft:block/stripped_spruce_log",
+  "particle": "minecraft:block/stripped_spruce_log"
+ },
+ "elements": [
+  {
+   "from": [
+    -10.8,
+    23.8,
+    7.2
+   ],
+   "to": [
+    -7.04,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.04,
+    23.8,
+    7.2
+   ],
+   "to": [
+    -3.28,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -3.28,
+    23.8,
+    7.2
+   ],
+   "to": [
+    0.48,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.48,
+    23.8,
+    7.2
+   ],
+   "to": [
+    4.24,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    4.24,
+    23.8,
+    7.2
+   ],
+   "to": [
+    8.0,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    23.8,
+    7.2
+   ],
+   "to": [
+    11.76,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    11.76,
+    23.8,
+    7.2
+   ],
+   "to": [
+    15.52,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    15.52,
+    23.8,
+    7.2
+   ],
+   "to": [
+    19.28,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    19.28,
+    23.8,
+    7.2
+   ],
+   "to": [
+    23.04,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    23.04,
+    23.8,
+    7.2
+   ],
+   "to": [
+    26.8,
+    25.08,
+    8.48
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      5.12,
+      5.12
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      15.04,
+      5.12
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.0,
+    23.4,
+    6.24
+   ],
+   "to": [
+    10.0,
+    25.48,
+    7.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.32
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.32
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      4.48,
+      8.32
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      4.48,
+      8.32
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.48
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.48
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -9.2,
+    21.8,
+    7.36
+   ],
+   "to": [
+    -3.467,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -3.467,
+    21.8,
+    7.36
+   ],
+   "to": [
+    2.267,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    2.267,
+    21.8,
+    7.36
+   ],
+   "to": [
+    8.0,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    8.0,
+    21.8,
+    7.36
+   ],
+   "to": [
+    13.733,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.733,
+    21.8,
+    7.36
+   ],
+   "to": [
+    19.467,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    19.467,
+    21.8,
+    7.36
+   ],
+   "to": [
+    25.2,
+    23.8,
+    9.36
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      8.0,
+      8.0
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/cog_sail",
+     "uv": [
+      0,
+      0,
+      16.0,
+      8.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -5.88,
+    21.6,
+    7.16
+   ],
+   "to": [
+    -5.32,
+    24.0,
+    9.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.92,
+    21.6,
+    7.16
+   ],
+   "to": [
+    1.48,
+    24.0,
+    9.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.72,
+    21.6,
+    7.16
+   ],
+   "to": [
+    8.28,
+    24.0,
+    9.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    14.52,
+    21.6,
+    7.16
+   ],
+   "to": [
+    15.08,
+    24.0,
+    9.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    21.32,
+    21.6,
+    7.16
+   ],
+   "to": [
+    21.88,
+    24.0,
+    9.56
+   ],
+   "faces": {
+    "north": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "south": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "east": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "west": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      9.6,
+      9.6
+     ]
+    },
+    "up": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/rope",
+     "uv": [
+      0,
+      0,
+      2.24,
+      9.6
+     ]
+    }
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    -0.022,
+    -4.144,
+    -2.418
+   ],
+   "scale": [
+    0.3087,
+    0.3087,
+    0.3087
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.01,
+    -0.248,
+    0.01
+   ],
+   "scale": [
+    0.1447,
+    0.1447,
+    0.1447
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.01,
+    -0.248,
+    0.01
+   ],
+   "scale": [
+    0.1447,
+    0.1447,
+    0.1447
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.009,
+    1.967,
+    -1.952
+   ],
+   "scale": [
+    0.1302,
+    0.1302,
+    0.1302
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.009,
+    1.967,
+    -1.952
+   ],
+   "scale": [
+    0.1302,
+    0.1302,
+    0.1302
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.148,
+    0.012
+   ],
+   "scale": [
+    0.1191,
+    0.1191,
+    0.1191
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    7.214,
+    6.963
+   ],
+   "scale": [
+    0.3723,
+    0.3723,
+    0.3723
+   ]
+  }
+ }
+}

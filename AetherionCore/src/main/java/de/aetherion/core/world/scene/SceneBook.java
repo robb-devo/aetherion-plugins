@@ -36,12 +36,14 @@ import java.util.Locale;
  *              "bells": [{"at": [x, y, z], "times": [t], "far": 8}],
  *              "sounds": [{"at": [x, y, z], "key": "minecraft:block.bell.use", "times": [t], "volume": 2, "pitch": 1}],
  *              "effects": [{"sprite": "smoke", "at": [x, y, z], "hours": [from, to], "every": 30, "count": 2,
- *                           "spread": 0.3, "size": 0.7, "drift": [0, 2.4, 0], "ticks": 70, "color": "#7d7873"}]}]}
+ *                           "spread": 0.3, "size": 0.7, "drift": [0, 2.4, 0], "ticks": 70, "color": "#7d7873"}],
+ *              "takes": [[x, y, z]]}]}
  * </pre>
  * Ticks are ticks of the scene's cycle ({@code days} days, tick 0 = 06:00 of its first day). A rig's {@code keys}
  * are its origin's pose ({@link Track}); each part is an item display standing at that origin and turned with it,
  * its model placed by its own transformation (translation {@code t}, left rotation {@code q}, scale {@code s}; the
  * item display's half turn is undone by the engine). A part's {@code looks} say which model it shows when (0: none).
+ * A scene's {@code takes} are decor.json props whose place it takes (WorldDecor does not show them while it runs).
  *
  * <p>Pure parsing, no server: see SceneBookTest.
  */
@@ -88,9 +90,13 @@ public final class SceneBook {
                          double size, double dx, double dy, double dz, int ticks, int color) {
     }
 
+    /**
+     * @param takes decor.json props (their x y z as that file gives them) whose place the scene takes: not shown
+     *              while the scene runs (the moored boats that row out, the crane's hook that works)
+     */
     public record Scene(String id, String name, double x, double y, double z, double range, int days, long shift,
                         List<Rig> rigs, List<Blocks> blocks, List<Bell> bells, List<Sound> sounds,
-                        List<Effect> effects) {
+                        List<Effect> effects, List<double[]> takes) {
         public int cycle() {
             return days * SceneClock.DAY;
         }
@@ -193,10 +199,14 @@ public final class SceneBook {
                     dbl(e, "spread", 0.2), dbl(e, "size", 0.5), d[0], d[1], d[2], num(e, "ticks", 40),
                     color(str(e, "color", "#808080"))));
         }
+        List<double[]> takes = new ArrayList<>();
+        for (JsonElement el : arr(o, "takes")) {
+            takes.add(doubles(el.getAsJsonArray()));
+        }
         return new Scene(id, str(o, "name", id), at[0], at[1], at[2], dbl(o, "range", range), days, (long) dbl(o, "shift", 0),
                 Collections.unmodifiableList(rigs), Collections.unmodifiableList(blocks),
                 Collections.unmodifiableList(bells), Collections.unmodifiableList(sounds),
-                Collections.unmodifiableList(effects));
+                Collections.unmodifiableList(effects), Collections.unmodifiableList(takes));
     }
 
     private static Rig rig(JsonObject o, String item, int size) {
