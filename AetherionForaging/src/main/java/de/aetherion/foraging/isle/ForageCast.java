@@ -122,10 +122,13 @@ public final class ForageCast implements Listener {
 
     // ------------------------------------------------------------------ placing
 
-    /** First start: place every member at its measured spot (once). Later starts only re-show them. */
+    /**
+     * Every start: each member stands at its anchor in forage-isle.yml. A missing one is created there, one that
+     * stands elsewhere (an older isle's spot) is moved there, the rest are only shown again.
+     */
     void ensureAll() {
         if (!FancyNpcFacade.isAvailable()) {
-            isle.plugin().getLogger().warning("Grove cast: FancyNpcs missing — Pell, Tamsin and Juniper are not placed.");
+            isle.plugin().getLogger().warning("Grove cast: FancyNpcs missing — the keepers are not placed.");
             return;
         }
         var yaml = isle.config().yaml();
@@ -195,7 +198,12 @@ public final class ForageCast implements Listener {
             int visibility = Math.max(16, isle.config().yaml().getInt("cast.visibility-distance", 40));
             if (existing != null) {
                 Object data = FancyNpcFacade.data(existing);
-                if (moved) {
+                // The anchor in forage-isle.yml is where a keeper stands: one that stands elsewhere (a new isle's
+                // config, an anchor edited by hand) walks over on this start instead of keeping the old spot.
+                Location stood = FancyNpcFacade.locationOf(existing);
+                boolean astray = stood == null || stood.getWorld() == null || !stood.getWorld().equals(at.getWorld())
+                        || stood.distanceSquared(at) > 0.25d;
+                if (moved || astray) {
                     FancyNpcFacade.setLocation(data, at.clone());
                 }
                 FancyNpcFacade.applyVisibility(data, visibility);
@@ -203,8 +211,14 @@ public final class ForageCast implements Listener {
                 FancyNpcFacade.moveForAll(existing);
                 FancyNpcFacade.updateForAll(existing);
                 FancyNpcFacade.spawnForAll(existing);
-                if (moved) {
+                if (moved || astray) {
                     FancyNpcFacade.saveNpcs(manager, false);
+                }
+                if (astray && !moved) {
+                    isle.plugin().getLogger().info("Grove cast: " + member.name() + " moved to "
+                            + at.getBlockX() + "," + at.getBlockY() + "," + at.getBlockZ()
+                            + (stood == null ? "" : " (stood at " + stood.getBlockX() + "," + stood.getBlockY() + ","
+                            + stood.getBlockZ() + ")"));
                 }
                 hideNametag(existing);
                 return;
