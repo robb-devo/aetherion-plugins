@@ -65,7 +65,8 @@ public final class ItemFactoryAccessImpl implements ItemFactoryAccess {
 
     @Override
     public ItemStack dungeonWeaponSchematic(int floor) {
-        return customItem == null ? null : customItem.createDungeonWeaponSchematic(floor);
+        // The schematic went with the old dungeon gear: a Reliquary gives a finished piece (DeepAccess.rollGear).
+        return null;
     }
 
     @Override

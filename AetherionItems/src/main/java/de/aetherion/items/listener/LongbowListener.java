@@ -89,11 +89,7 @@ public final class LongbowListener implements Listener {
         if (held < 8L) {
             return;
         }
-        int needed = de.aetherion.items.dungeon.DungeonArmor.assassinShotInterval(
-                player,
-                itemManager,
-                itemManager.getLongbowChargeTicks(bow)
-        );
+        int needed = itemManager.getLongbowChargeTicks(bow);
         double force = Math.min(1.0d, held / (double) needed);
         fire(player, bow, force);
     }
@@ -135,11 +131,7 @@ public final class LongbowListener implements Listener {
             if (!itemManager.isLongbow(bow) || !player.hasActiveItem()) {
                 continue;
             }
-            int needed = de.aetherion.items.dungeon.DungeonArmor.assassinShotInterval(
-                player,
-                itemManager,
-                itemManager.getLongbowChargeTicks(bow)
-        );
+            int needed = itemManager.getLongbowChargeTicks(bow);
             if (tick - start >= needed && !Boolean.TRUE.equals(charged.get(id))) {
                 charged.put(id, true);
                 player.playSound(player.getLocation(), Sound.ITEM_CROSSBOW_LOADING_END, 0.7f, 0.7f);
@@ -171,9 +163,12 @@ public final class LongbowListener implements Listener {
 
         double critChance = equipmentStats.getStat(player, ItemCapability.CRIT_CHANCE);
         double critDamage = equipmentStats.getStat(player, ItemCapability.CRIT_DAMAGE);
-        boolean crit = force >= 0.95d && critChance > 0.0 && Math.random() * 100.0 < critChance;
+        // A Shade's Slip makes the next full shot a sure crit with its own factor on top (Callings).
+        double sureCrit = force >= 0.95d ? de.aetherion.items.dungeon.CallingAbilities.takeSureCrit(player) : 0.0;
+        boolean crit = sureCrit > 0.0
+                || (force >= 0.95d && critChance > 0.0 && Math.random() * 100.0 < critChance);
         if (crit) {
-            damage *= 1.0 + Math.max(0.0, critDamage) / 100.0;
+            damage *= (1.0 + Math.max(0.0, critDamage) / 100.0) * (sureCrit > 0.0 ? sureCrit : 1.0);
             arrow.setCritical(true);
             de.aetherion.items.combat.DamageNumbers.tagCrit(arrow);
         }

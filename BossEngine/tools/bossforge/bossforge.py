@@ -277,9 +277,9 @@ def poses(bodies, out, path, px=3):
     os.makedirs(out, exist_ok=True)
     order = ["windup", "strike", "slam", "leap", "roar", "stagger", "draw", "loose", "reach", "snap", "spread", "death",
              "fall", "land", "hoist", "emerge", "unfurl", "rage", "cross", "kneel", "rise", "hatch", "shake", "scratch", "volley"]
-    only_moves = set(filter(None, os.environ.get("BOSSFORGE_MOVES", "").split(",")))
+    only_moves = [m for m in os.environ.get("BOSSFORGE_MOVES", "").split(",") if m]
     if only_moves:
-        order = [name for name in order if name in only_moves]
+        order = only_moves                 # any move by name, the bosses' own ones too (sweep, chainsweep, ...)
     for b in bodies:
         forge.shade(b)
         family = data[getattr(b, "clips", "HUMANOID")]

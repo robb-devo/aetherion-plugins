@@ -220,7 +220,7 @@ public final class FenceService implements Listener {
                 offer("skuldugery_shortbow", "Skuldugery Shortbow", "skuldugery", "Skuldugery", items::createSkuldugeryShortbow),
                 offer("staff_of_technical_difficulties", "Staff of Technical Difficulties",
                         "mcnugget", "McNugget", items::createStaffOfTechnicalDifficulties),
-                offer("void_vacuum_charm", "Void Vacuum Charm", "dungeon_sentinel", "the Prototype Sentinel",
+                offer("void_vacuum_charm", "Void Vacuum Charm", "dungeon_sentinel", "the Sentinel",
                         items::createVoidVacuumCharm),
                 offer("aetherblade", "Aetherblade", "dungeon_aetherion", "Aetherion", items::createAetherblade),
                 offer("aetherion_void_stick", "Void Stick", "dungeon_aetherion", "Aetherion", items::createAetherionVoidStick),

@@ -16,8 +16,9 @@ import java.util.Locale;
  * docs/COMBAT_CURVE.md): a boss drops gear ONE tier above the tier it is built for. Rite bosses (built for Combat I)
  * drop T3 = Combat II level, the Pathwarden (Combat III) T5 = Combat IV level, the Exile (Combat IV) T6 = Combat V
  * level and a little over (sets: toughness x1.06 to x1.15, every number at least Combat V's; Seraphine is the light
- * set). Ironhide (crafted from iron) is a T4 tank: Combat III toughness x1.28, no damage. The dungeon pieces
- * (Aetherion set, Aetherblade, Ashen Katana, void stick) wait for the dungeon rebuild. Was "raid uniques sit at
+ * set). Ironhide (crafted from iron) is a T4 tank: Combat III toughness x1.28, no damage. The Aetherion set,
+ * the Aetherblade and the void stick belong to the Exile finale (they left the dungeon tables with the Deep's own
+ * ladder, {@code DungeonLadder}); the Ashen Katana is Floor 3's signature piece and keeps its numbers. Was "raid uniques sit at
  * T5 x ~1.15", for every boss alike, plus a hidden x1.05 to x1.16 for the rarity.
  *
  * <p>Changed combat numbers reach existing items through {@link CombatCurve#restamp} (raise {@link CombatCurve#REV});
@@ -97,7 +98,7 @@ public final class BossGearBalance {
             case "cataclysm_rod" -> weapon(95, 0, 12, 130);
             case "cyclone_rod" -> weapon(84, 6, 10, 100);
             case "vesper_bell" -> weapon(92, 0, 10, 125);
-            // Dungeon pieces: unchanged until the dungeon rebuild (T6/T7 slots, docs/COMBAT_CURVE.md).
+            // Floor 3's signature (Ashen Katana) and the Exile finale's pieces (docs/COMBAT_CURVE.md).
             case "ashen_katana" -> weapon(86, 14, 15, 105);
             case "aetherblade" -> weapon(100, 16, 16, 115);
             case "aetherion_void_stick" -> {
@@ -105,7 +106,7 @@ public final class BossGearBalance {
                 stats.setDamage(72);
                 yield stats;
             }
-            // The Aetherion set (dungeon_aetherion): sits on T7, the dungeon tier over the Exile (x1.46 Combat V).
+            // The Aetherion set (boss id dungeon_aetherion, the Exile finale): T7, x1.46 Combat V.
             case "aetherion_helmet" -> aetherion(42, 58, 14, 14, 8, 50, 3);
             case "aetherion_chestplate" -> aetherion(70, 96, 26, 22, 16, 110, 4);
             case "aetherion_leggings" -> aetherion(56, 72, 18, 18, 10, 68, 3);

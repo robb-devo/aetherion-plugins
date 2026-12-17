@@ -9,7 +9,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -42,7 +41,7 @@ public final class SkillTreeBridge {
         return percent > 0.0d && ThreadLocalRandom.current().nextDouble() * 100.0d < percent;
     }
 
-    /** Chest Sight (the tree's emblem): blocks within which unopened loot chests glow; 0 without the node. */
+    /** Chest Sight (the tree's emblem): the node's value; from config {@code map.secret-sight-value} on the run map shows where secrets wait. */
     public static double chestSight(Player player) {
         return value(player, "dungeon_chest_sight");
     }
@@ -72,7 +71,6 @@ public final class SkillTreeBridge {
         if (player == null || !player.isOnline()) {
             return;
         }
-        player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.8f, 1.4f);
         Component title = Component.text(node, GOLD);
         List<Component> rows = List.of(Component.text("+ " + item, NamedTextColor.GRAY));
         if (!HudNotes.show(player, BarChrome.Icon.STAR, title, GOLD, rows, 70)) {

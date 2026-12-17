@@ -102,14 +102,6 @@ public class BossCombatListener implements Listener {
             return;
         }
 
-        if (event instanceof EntityDamageByEntityEvent byEntity && plugin instanceof BossEngine engine) {
-            Entity source = byEntity.getDamager();
-            if (engine.getKeys().isHearthBolt(source) || engine.getKeys().isIceShard(source)) {
-                event.setCancelled(true);
-                return;
-            }
-        }
-
         Player striker = event instanceof EntityDamageByEntityEvent byEntity
                 ? damager(byEntity.getDamager())
                 : null;
@@ -135,20 +127,6 @@ public class BossCombatListener implements Listener {
             }
         }
 
-        if (instance.frostReflects()) {
-            event.setCancelled(true);
-            if (striker != null) {
-                instance.reflectFrost(striker, Math.max(event.getDamage(), event.getFinalDamage()));
-            } else if (instance.getEntity() != null && instance.getEntity().getWorld() != null) {
-                instance.getEntity().getWorld().playSound(
-                        instance.getEntity().getLocation(),
-                        Sound.BLOCK_GLASS_BREAK,
-                        0.7f,
-                        1.6f
-                );
-            }
-            return;
-        }
 
         if (instance.isDamageBlocked()) {
             event.setCancelled(true);
@@ -483,8 +461,7 @@ public class BossCombatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
     public void onExplode(EntityExplodeEvent event) {
         if (plugin instanceof BossEngine engine && (engine.getKeys().isBeamFx(event.getEntity())
-                || engine.getKeys().isMeteor(event.getEntity())
-                || engine.getKeys().isHearthBolt(event.getEntity()))) {
+                || engine.getKeys().isMeteor(event.getEntity()))) {
             event.setCancelled(true);
             event.blockList().clear();
             event.setYield(0);
@@ -509,8 +486,7 @@ public class BossCombatListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onPrime(org.bukkit.event.entity.ExplosionPrimeEvent event) {
-        if (plugin instanceof BossEngine engine && (engine.getKeys().isBeamFx(event.getEntity())
-                || engine.getKeys().isHearthBolt(event.getEntity()))) {
+        if (plugin instanceof BossEngine engine && engine.getKeys().isBeamFx(event.getEntity())) {
             event.setCancelled(true);
             event.setFire(false);
             event.setRadius(0f);
@@ -568,25 +544,6 @@ public class BossCombatListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onTransform(org.bukkit.event.entity.EntityTransformEvent event) {
         if (resolve(event.getEntity()) != null) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
-    public void onBossShoot(org.bukkit.event.entity.ProjectileLaunchEvent event) {
-        if (!(event.getEntity().getShooter() instanceof Entity shooter)) {
-            return;
-        }
-        BossInstance instance = resolve(shooter);
-        if (instance == null) {
-            return;
-        }
-        if (plugin instanceof BossEngine engine
-                && (engine.getKeys().isIceShard(event.getEntity())
-                || engine.getKeys().isHearthBolt(event.getEntity()))) {
-            return;
-        }
-        if ("dungeon_frostbound".equalsIgnoreCase(instance.getTemplate().getId())) {
             event.setCancelled(true);
         }
     }

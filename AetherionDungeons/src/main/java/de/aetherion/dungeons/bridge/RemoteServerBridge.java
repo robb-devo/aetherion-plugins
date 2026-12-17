@@ -2,7 +2,6 @@ package de.aetherion.dungeons.bridge;
 
 import de.aetherion.core.network.CharacterHost;
 import de.aetherion.core.network.CharacterStore;
-import de.aetherion.core.network.ServerNames;
 
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -16,8 +15,8 @@ import java.util.Locale;
  * <p>
  * The character itself moves through Core's {@link CharacterHost}, the same host mmo-c / mmo-i run, built here
  * from this plugin's {@code remote-transfer} config with {@link CharacterStore.Policy#gate}. Portal,
- * {@code /dungeon transfer|enter|boss|home}, {@code /dhub}, the Dev Menu floor buttons and the pending-floor
- * auto-enter all end in {@link #send}: pack the character once, freeze, Connect. The local copy is only emptied
+ * {@code /dungeon hub}, {@code /dhub}, the Dev Menu floor buttons and the pending-floor auto-enter all end in
+ * {@link #send}: pack the character once, freeze, Connect. The local copy is only emptied
  * when the player really leaves; if the proxy never moves them, the untouched snapshot is taken back.
  */
 public final class RemoteServerBridge {
@@ -27,7 +26,6 @@ public final class RemoteServerBridge {
     private final String targetServer;
     private final String returnServer;
     private final boolean dungeonRole;
-    private final boolean skipWarmOnHub;
 
     public RemoteServerBridge(Plugin plugin) {
         plugin.saveDefaultConfig();
@@ -37,8 +35,6 @@ public final class RemoteServerBridge {
         this.enabled = config.getBoolean("remote-transfer.enabled", false);
         this.targetServer = config.getString("remote-transfer.target-server", "mmo-d");
         this.returnServer = config.getString("remote-transfer.return-server", "mmo-r");
-        this.skipWarmOnHub = config.getBoolean("remote-transfer.skip-warm-on-hub",
-                config.getBoolean("remote-transfer.skip-floor2-warm-on-hub", true));
 
         CharacterStore store = new CharacterStore(plugin, transferDir(plugin), thisServer(plugin, role),
                 CharacterStore.Policy.gate(role));
@@ -132,16 +128,10 @@ public final class RemoteServerBridge {
         if (player == null || !player.isOnline()) {
             return false;
         }
-        if (!enabled) {
-            player.sendMessage("§cRemote dungeon transfer is disabled (config).");
+        if (!enabled || server == null || server.isBlank()) {
             return false;
         }
-        if (server == null || server.isBlank()) {
-            player.sendMessage("§cNo target server configured.");
-            return false;
-        }
-        String line = "§5Dungeon Gate§7: Crossing to §f" + ServerNames.display(server)
-                + (pendingFloor > 0 ? "§7 · Floor §f" + pendingFloor : "") + "§7…";
-        return host.send(player, server, reason, line, pendingFloor, bossOnly);
+        // blank: Core says nothing in chat on departure; the gate's own sound and the arrival card say it
+        return host.send(player, server, reason, "", pendingFloor, bossOnly);
     }
 }

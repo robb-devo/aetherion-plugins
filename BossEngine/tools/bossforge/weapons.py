@@ -264,10 +264,17 @@ def judgment_staff():
     return b
 
 
+def _deep():
+    """The Deep's weapons (deep_weapons.py builds on the helpers above; its codes join WEAPONS on first use)."""
+    import deep_weapons
+    WEAPONS.update(deep_weapons.WEAPONS)
+    return deep_weapons
+
+
 def all_weapons():
     import exile_weapons                            # the Exile's ten (it builds on the helpers above)
     return [bridged_axe(), warped_blade(), skuldugery_shortbow(), gravwell_cleaver(), parity_gauntlets(),
-            judgment_staff()] + exile_weapons.all_exile_weapons()
+            judgment_staff()] + exile_weapons.all_exile_weapons() + _deep().all_deep_weapons()
 
 
 # ------------------------------------------------------------------------------------------------ the pose in the hand
@@ -311,8 +318,9 @@ def write():
     os.makedirs(TEXTURES, exist_ok=True)
     with open(bossforge.ICONS, encoding="utf-8") as f:
         registry = json.load(f)
-    ours = {code for (_m, code, _b) in WEAPONS.values()}
-    for material in {m for (m, _c, _b) in WEAPONS.values()}:
+    aliases = _deep().ALIASES
+    ours = {code for (_m, code, _b) in WEAPONS.values()} | {code for (_m, code) in aliases}
+    for material in {m for (m, _c, _b) in WEAPONS.values()} | {m for (m, _c) in aliases}:
         registry[material] = [row for row in registry.get(material, []) if row[0] not in ours]
     for body in all_weapons():
         material, code, blocks = WEAPONS[body.id]
@@ -335,6 +343,8 @@ def write():
         registry[material] = sorted(registry[material])
         print("%-20s %-16s %d  %2d cuboids, atlas %3d, %.1f texels long" % (
             body.id, material, code, len(part.cuboids), size, length))
+    for (material, code), sid in sorted(aliases.items()):
+        registry[material] = sorted(registry.setdefault(material, []) + [[code, "aetherion:item/weapon/%s" % sid]])
     with open(bossforge.ICONS, "w", encoding="utf-8", newline="\n") as f:
         json.dump(registry, f, indent=2, sort_keys=True)
         f.write("\n")

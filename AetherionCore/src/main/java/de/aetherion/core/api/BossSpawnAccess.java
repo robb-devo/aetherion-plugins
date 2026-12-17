@@ -22,8 +22,6 @@ public interface BossSpawnAccess {
 
     void despawnInWorld(World world);
 
-    void tagCompactHearths(Entity entity);
-
     /**
      * Walk a player (with their party, where the fight supports it) into a boss that keeps its own world:
      * {@code "helios"} (Herald + Requiem instance), {@code "world_eater"} (the Last Seed site).

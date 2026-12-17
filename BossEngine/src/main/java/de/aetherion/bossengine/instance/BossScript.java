@@ -49,6 +49,11 @@ public interface BossScript {
         return amount;
     }
 
+    /** True while the boss is still making its entrance: its plate hangs empty until it stands. */
+    default boolean isArriving() {
+        return false;
+    }
+
     /** The script shows its own boss bars; the engine HUD stays away. */
     default boolean ownsBossBar() {
         return false;
