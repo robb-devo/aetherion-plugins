@@ -178,10 +178,12 @@ def work(w, c, log=print):
     def at(key, x, z, top=GY + 3, **kw):
         kit.note(c, key, x, kit.feet(w, x, z, top), z, **kw)
 
-    # the net yard: the mender before his net on its poles, a boat upside down on trestles for her paint, the fire
+    # the net yard: the mender before a line of nets on their poles, a boat upside down on trestles for her paint,
+    # the fire behind the nets
     at("stage", -90, -380, name="gull_netmender", facing="south")
-    at("netpoles", -90, -382, face="south")
-    at("ropecoil", -87, -383, face="east")
+    for x in (-93, -90, -87):
+        at("netpoles", x, -382, face="south")
+    at("ropecoil", -84, -384, face="east")
     at("trestleboat", -85, -377, face="east")
     at("firepit", -88, -387)
     at("woodpile", -94, -388, face="east")
@@ -200,6 +202,9 @@ def work(w, c, log=print):
     at("barrels", -80, -355, face="west")
     at("bucket", -81, -356)
     at("woodpile", -88, -362, face="north")
+    for z in (-360, -356):                                          # the flakes on the shingle, the catch drying
+        at("fishrack", -78, z, face="east")
+    at("eeltraps", -72, -375)
     # the jetty: two boats on their painters, creels at its edge
     kit.note(c, "mooredboat", -64, SEA + 1, -369, face="east", turn=-5)
     kit.note(c, "mooredboat", -61, SEA + 1, -376, face="west", turn=7)
