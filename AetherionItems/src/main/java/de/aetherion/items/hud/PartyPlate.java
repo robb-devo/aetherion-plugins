@@ -15,7 +15,8 @@ import java.util.function.ToDoubleFunction;
  * The party under the status tile (2026-12-17, Robb's first run in the Deep: "wenn man in ner party ist, dann werden
  * dort ... kurz party member und deren leben angezeigt", so the right side can be calmer). One plate as wide as the
  * tile with a line per mate on this server: their heart, their name and a small health bar. A mate who is down (a
- * shade in the Deep, Core {@link PartyFrames}) has a grey heart, a dim name and an empty bar. The notes start under it.
+ * shade in the Deep, Core {@link PartyFrames}) has a grey heart, a dim name and an empty bar. Mates on another server
+ * follow greyed out with where they are, offline ones with "offline" ({@link #awayRow}). The notes start under it.
  */
 final class PartyPlate {
 
@@ -35,16 +36,21 @@ final class PartyPlate {
     /** Draws the plate from {@code top} (px under the status tile's top) and returns the first free row under it. */
     static int paint(HudPen pen, Player viewer, int top, ToDoubleFunction<Player> maxHealth) {
         List<Player> mates = mates(viewer);
-        if (mates.isEmpty()) {
+        List<PartyAccess.Away> away = away(viewer);
+        if (mates.isEmpty() && away.isEmpty()) {
             return top;
         }
-        int n = Math.min(MAX_ROWS, mates.size());
+        int n = Math.min(MAX_ROWS, mates.size() + away.size());
         int state = PanelPalette.LEFT;
         pen.at(0).card(n, HudPen.PLATE_W, PanelPalette.card(state, top, PanelPalette.WHITE));
         pen.at(2).accent(n, PanelPalette.card(state, top + 2, PanelPalette.CD_READY));
         for (int i = 0; i < n; i++) {
-            Player mate = mates.get(i);
             int row = top + 3 + HudPen.LINE * i;
+            if (i >= mates.size()) {
+                awayRow(pen, away.get(i - mates.size()), row, state);
+                continue;
+            }
+            Player mate = mates.get(i);
             boolean down = PartyFrames.down(mate.getUniqueId()) || mate.isDead();
             double max = Math.max(1.0, maxHealth.applyAsDouble(mate));
             double current = down ? 0.0 : Math.max(0.0, Math.min(max, mate.getHealth()));
@@ -84,6 +90,38 @@ final class PartyPlate {
             }
         }
         return top + HudPen.CARD_H[n - 1] + GAP;
+    }
+
+    /** The widest a place may be drawn: the bar's width and a bit of the name's room. */
+    static final int PLACE_W = BAR_W + 22;
+
+    /**
+     * A mate on another server (or offline): no heart and no bar, their name and where they are, both greyed out
+     * (2026-12-17, Robb: "uuuh sicker add"). Live health from another server would help nobody: you cannot help there.
+     */
+    private static void awayRow(HudPen pen, PartyAccess.Away mate, int row, int state) {
+        String place = mate.online() ? fit(mate.place(), PLACE_W) : "offline";
+        int placeW = HudPen.textWidth(place, false);
+        int right = HudPen.PLATE_W - 5;
+        pen.at(NAME_X).text(fit(mate.name(), Math.max(8, right - placeW - 6 - NAME_X)),
+                PanelPalette.card(state, row + HudPen.TEXT_RISE, PanelPalette.DIM), false);
+        if (!place.isEmpty()) {
+            pen.at(right - placeW).text(place, PanelPalette.card(state, row + HudPen.TEXT_RISE, PanelPalette.DIM), false);
+        }
+    }
+
+    /** The viewer's party mates elsewhere in the network or offline; empty outside a party or with an older Core. */
+    static List<PartyAccess.Away> away(Player viewer) {
+        try {
+            PartyAccess party = AetherServices.party();
+            if (party == null || viewer == null || !party.inParty(viewer)) {
+                return List.of();
+            }
+            List<PartyAccess.Away> out = party.awayMembers(viewer);
+            return out == null ? List.of() : out;
+        } catch (LinkageError | RuntimeException ignored) {
+            return List.of();
+        }
     }
 
     /**

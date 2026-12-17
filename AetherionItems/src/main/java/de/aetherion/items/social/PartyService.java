@@ -56,6 +56,33 @@ public final class PartyService implements PartyAccess {
         return online;
     }
 
+    @Override
+    public List<Away> awayMembers(Player player) {
+        PartyBook.Party party = partyOf(player);
+        if (party == null) {
+            return List.of();
+        }
+        long now = System.currentTimeMillis();
+        List<Away> out = new ArrayList<>();
+        for (UUID id : party.members) {
+            if (player.getUniqueId().equals(id)) {
+                continue;
+            }
+            Player here = Bukkit.getPlayer(id);
+            if (here != null && here.isOnline()) {
+                continue;
+            }
+            Presence.Seen seen = Presence.known(id);
+            boolean online = seen != null && seen.here(now);
+            String name = party.nameOf(id);
+            if ((name == null || name.isBlank()) && seen != null) {
+                name = seen.name();
+            }
+            out.add(new Away(id, name == null ? "" : name, online ? Presence.place(seen) : "", online));
+        }
+        return out;
+    }
+
     /** Everyone of the player's party, wherever they are. */
     public List<UUID> members(Player player) {
         PartyBook.Party party = partyOf(player);

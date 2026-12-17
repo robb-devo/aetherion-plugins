@@ -343,11 +343,19 @@ class HudSceneSamplesTest {
                 scenes.add(deepScene);
                 Player taucher = player(run, 20.5, 65.0, 12.5, 200f);
                 lenient().when(party.onlineMembers(taucher)).thenReturn(List.of(taucher, bjarne));
+                // 2026-12-17: the mates on other servers greyed out with their place, an offline one as "offline"
+                lenient().when(party.awayMembers(taucher)).thenReturn(List.of(
+                        new PartyAccess.Away(java.util.UUID.randomUUID(), "Nicki", "Lullvane", true),
+                        new PartyAccess.Away(java.util.UUID.randomUUID(), "Theo", "", false)));
                 BossBar lobby = BossBar.bossBar(LegacyComponentSerializer.legacySection().deserialize(
                         "§fSprich mit dem Torwächter §8· §e→ §711m §8¦ §7Bereit §f1/2 §8· §7Start in §f14s"),
                         0.5f, BossBar.Color.PURPLE, BossBar.Overlay.PROGRESS);
                 HudTop.show(taucher, lobby, HudTop.Tier.PROGRESS);
-                scenes.add(paint("deep_lobby_turned", panel, carrier, taucher));
+                Scene lobbyScene = paint("deep_lobby_turned", panel, carrier, taucher);
+                scenes.add(lobbyScene);
+                String lobbyJson = GsonComponentSerializer.gson().serialize(lobbyScene.title());
+                assertTrue(lobbyJson.contains("Nicki") && lobbyJson.contains("Lullvane"), "a mate elsewhere and where");
+                assertTrue(lobbyJson.contains("offline"), "an offline mate says so");
             } finally {
                 AetherServices.clearParty(party);
                 PartyFrames.down(shumi.getUniqueId(), false);

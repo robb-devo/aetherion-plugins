@@ -133,6 +133,14 @@ public final class Presence implements Listener {
                 yaml.getBoolean("online"), yaml.getLong("at"), yaml.getLong("since"), yaml.getLong("left"));
     }
 
+    /**
+     * The last sighting this backend read from the folder (every two seconds), without touching the disk: for what
+     * draws often (the party plate). Null when unknown.
+     */
+    public static Seen known(UUID id) {
+        return id == null ? null : KNOWN.get(id);
+    }
+
     /** Online anywhere in the network right now (this server first, then the file). */
     public static boolean online(UUID id) {
         if (id == null) {
