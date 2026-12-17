@@ -1,0 +1,1714 @@
+"""The life of the main island's people (2026-12-17): where each NPC is over a Minecraft day, what work they do
+there, and the walks between, all read from the built island. Writes, beside places.py's drafts:
+
+  quests-life.json      AetherionQuests bundles it (life/quests-life.json) and drives its NPCs by it (LifeDirector):
+                        every NPC's posts, the hours of its day, the work at each post, the walks between them,
+                        the ambient cast (keepers and workers who give no quest), the small events, the prop codes
+  quests-life-cast.yml  the ambient cast as a draft to read: who, where, what they say (the jar reads the json)
+  life.md               the same as tables, for people
+
+Robb, 2026-12-17: "es fühlt sich nie an, als wäre das wirklich DEREN spot", "sie sollen wirklich in ihr leben. Eigene
+wirkliche kleine routinen. plätze und orte, sind passend belebt oder leer. kleine interaktive ereignisse", "am harbour
+markt stände ... kein händler ?", "Tackle hat auch ein ganzes village, ohne das was passiert ?"
+
+So: every NPC has a main post that is its own (its stage: the stall, desk, bench, workbench, boat or door it stands
+at) and, unless it stays put by design (Miss Ledger, the keepers at their counters), one to three more over the day:
+a second place of work, a break at a fountain, well or bench, the evening in the tavern or the inn, the night at home
+behind its own door, or a night duty (the lamplighter's round, the watch). Each post names the work done there.
+
+Every post is a cell a body stands in (floor, two cells of air, off every prop); every walk is a path found on the
+real floor, cell by cell (a body's width clear, off the props, through doors, one block up or down at most per step),
+then pulled straight where the straight line stays on that floor. Nothing is measured by hand. Computed on the
+blocks; the jar walks them only while a player is near enough to see it.
+
+  python3 life.py <abs out dir of isle.py> [<config dir>] [--copy]   (places.py calls build(); --copy also writes
+                                                                     the out dir's copy that check.py reads)
+"""
+import heapq
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+import check
+import plan as P
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
+OUT = os.path.join(HERE, "out", "config")
+ITEMS = os.path.join(REPO, "AetherionItems")
+# the copy AetherionQuests bundles (written with the repo's out/config, so the jar always has the last places.py run)
+BUNDLE = os.path.join(REPO, "AetherionQuests", "src", "main", "resources", "life")
+WORLD = "world"
+VERSION = 1
+
+YAW = {"south": 0.0, "west": 90.0, "north": 180.0, "east": -90.0}
+DIRS = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+
+NO_FLOOR = ("_fence", "_fence_gate", "_wall", "_pane", "_bars", "_trapdoor", "_door", "_leaves", "_sign", "chain",
+            "bell", "barrier", "water", "lantern", "farmland", "slime_block", "_carpet", "campfire", "lava",
+            "scaffolding", "cobweb", "sweet_berry_bush", "cactus", "magma_block", "fire")
+ENDS = 1.45                       # a post's own furniture (desk, bench) is not in the way this near it
+BODY = 0.32                       # half a body's width: its corners stand on floor
+PROP_MARGIN = 0.12                # and it keeps this clear of every prop's footprint (a brush past a pot is fine)
+OFF_PROP = 0.9                    # and its own centre this far from a prop's centre (places.py's rounds)
+OFF_NPC = 1.6                     # a walk never goes through another NPC's spot
+AMBIENT_OFF_STAGE = 6.0           # an ambient keeper stands this far from every quest NPC's stage (their talk room)
+AMBIENT_APART = 4.0
+PAD = 22                          # the search box around a walk's two ends
+MAX_PATH = 220                    # cells: a walk longer than this is no walk (the post is dropped)
+MAX_EXPAND = 260000
+
+# The day, in ticks (0 = 06:00, 6000 = noon, 12000 = dusk, 18000 = midnight); a slot is [from, to)
+SLOTS = [
+    ("dawn", 22500, 1000),
+    ("morning", 1000, 6000),
+    ("noon", 6000, 7200),
+    ("afternoon", 7200, 11500),
+    ("evening", 11500, 15500),
+    ("night", 15500, 22500),
+]
+
+# ------------------------------------------------------------------------------------------------ the work
+# What each work is, for the jar (LifeWork) and for people. "aux" works walk between the post and a second point.
+ACTS = {
+    "ledger": "writes in a ledger, head down, a page turned now and then",
+    "count": "counts coins on the counter into a purse",
+    "serve": "serves over the counter: a mug set down, a coin taken",
+    "arrange": "arranges the wares on the counter, one by one",
+    "carry": "carries a crate between two points and sets it down (aux)",
+    "sack": "carries a sack on the shoulder between two points (aux)",
+    "sweep": "sweeps with a broom, a few strokes, a step on",
+    "hammer": "hammers at the anvil or the bench, sparks on the strike",
+    "saw": "saws a plank on the trestle",
+    "mend_sail": "mends a sail with needle and twine",
+    "mend_net": "mends a net, knot by knot",
+    "haul_net": "hauls a net in, hand over hand",
+    "gut_fish": "guts fish on the table, the knife and the gulls",
+    "fish_line": "fishes with a line: cast, wait, a bite, the catch into the basket",
+    "light_lamp": "lights the lamp with the lighting pole",
+    "ring_bell": "rings a hand bell",
+    "announce": "reads the island's news from a scroll (the jar fills in what is true on the server)",
+    "feed_hens": "scatters feed for the hens",
+    "spyglass": "watches the sea through a spyglass",
+    "paint": "paints at the easel",
+    "chop": "splits logs at the block",
+    "weigh": "weighs ore on the scale",
+    "smoke_bees": "calms the bees with a smoker",
+    "forage": "picks mushrooms into a basket, bending, never kneeling",
+    "eat": "eats a bite (bread, a pie)",
+    "drink": "drinks from a mug",
+    "chat": "talks with the people around: a nod, a gesture",
+    "music": "plays the lute",
+    "read": "reads (a notice, a book, a letter)",
+    "sharpen": "sharpens a blade on the grindstone",
+    "polish": "polishes glass and brass",
+    "look": "looks about",
+    "draw": "draws a bucket of water at the fountain or the well",
+}
+
+# ------------------------------------------------------------------------------------------------ the cast
+# A live NPC's life: its trade, the template of its day, the work at its main post, the things it works at nearby
+# (note keys or marks, the nearest within reach is its second post), where its evening goes. "stay": never leaves its
+# main post (it still works there). Ids that are not here keep their stage and the jar's old beats.
+CAST = {
+    # ---- Anker Harbour
+    "egon": dict(trade="harbour steward", stay=True, main=["look", "ledger", "spyglass"]),
+    "harbourmaster": dict(trade="harbourmaster", day="worker", main=["ledger", "spyglass"],
+                          work=dict(near=["bollard", "anchor"], acts=["spyglass", "look"]), evening="tavern"),
+    "town_crier": dict(trade="town crier", day="crier", main=["ring_bell", "announce"],
+                       work=dict(near=["mark:fish_hall", "mark:bell_wharf", "fishtable"], acts=["ring_bell", "announce"]),
+                       evening="tavern"),
+    "lamp_lighter": dict(trade="lamplighter", day="lamps", main=["polish", "look"], evening="tavern"),
+    "street_sweeper": dict(trade="street sweeper", day="sweeper", main=["sweep"], evening="tavern"),
+    "crane_hand": dict(trade="crane hand", day="worker", main=["carry", "sack"],
+                       work=dict(near=["hoist", "cargo", "crates"], acts=["carry", "look"]), evening="tavern"),
+    "dockhand": dict(trade="dock hand", day="worker", main=["carry", "sack"],
+                     work=dict(near=["crates", "baskets", "sacks"], acts=["sack", "carry"]), evening="tavern"),
+    "dock_scaler": dict(trade="fish scaler", day="worker", main=["gut_fish", "look"],
+                        work=dict(near=["fishtable"], acts=["gut_fish"]), evening="tavern"),
+    "fishmonger": dict(trade="fishmonger", stay=True, main=["serve", "arrange", "gut_fish"]),
+    "fry_gossip": dict(trade="fry cook and gossip", day="worker", main=["chat", "eat"],
+                       work=dict(near=["fishtable", "mark:fish_hall"], acts=["chat", "look"]), evening="tavern"),
+    "merchant": dict(trade="merchant", stay=True, main=["count", "arrange", "carry"]),
+    "shanty_busker": dict(trade="busker", day="busker", main=["music", "look"], evening="tavern"),
+    "rivet": dict(trade="shipwright", day="worker", main=["hammer", "saw"],
+                  work=dict(near=["workbench", "timberstack", "mark:shipwright"], acts=["saw", "hammer"]),
+                  evening="tavern"),
+    "lighthouse_keeper": dict(trade="lighthouse keeper", stay=True, main=["polish", "spyglass", "look"]),
+    # the harbour market's three stalls: NPCs of their own (QuestNPCRegistry: Crumb, Sela, Tack), IsleCast seats them
+    "stall_crumb": dict(trade="baker", day="baker", main=["arrange", "serve", "count"]),
+    "stall_brine": dict(trade="salt seller", day="keeper", main=["arrange", "serve", "count"]),
+    "stall_tack": dict(trade="seller of odds and ends", day="keeper", main=["arrange", "count", "polish"]),
+    # ---- Gullrest
+    "fisher": dict(trade="fisherman", day="fisher", main=["mend_net", "look"],
+                   work=dict(near=["netrack", "fishrack", "rowboat"], acts=["haul_net", "mend_net"]), evening="home"),
+    # ---- Lullvane, the capital
+    "ledger": dict(trade="registrar", stay=True, main=["ledger", "count"]),
+    "isle_clerk": dict(trade="isle clerk", stay=True, main=["ledger", "read"]),
+    "liquidator": dict(trade="crystal liquidator", stay=True, main=["count", "polish"]),
+    "auction_house": dict(trade="auctioneer", stay=True, main=["ledger", "look"]),
+    "bazaar": dict(trade="bazaar keeper", stay=True, main=["arrange", "count"]),
+    "trader": dict(trade="trader", stay=True, main=["arrange", "serve", "count"]),
+    "gear_trader": dict(trade="gear trader", stay=True, main=["arrange", "polish"]),
+    "fence": dict(trade="fence", stay=True, main=["count", "look"]),
+    "quartermaster": dict(trade="quartermaster", stay=True, main=["ledger", "arrange"]),
+    "vince": dict(trade="casino host", stay=True, main=["count", "look"]),
+    "bench_cynic": dict(trade="bench philosopher", day="idler", main=["read", "look"], evening="inn"),
+    "bookie": dict(trade="bookie", day="worker", main=["ledger", "chat"], evening="inn"),
+    "rook": dict(trade="chess hustler", day="idler", main=["read", "look"], evening="inn"),
+    "larder": dict(trade="innkeeper", day="innkeeper", main=["sack", "carry", "look"], evening="inn"),
+    "lost_tourist": dict(trade="tourist", day="tourist", main=["read", "look"], evening="inn",
+                         **{"break": ["mark:fountain", "mark:market_cross"]}),
+    "painter": dict(trade="painter", day="worker", main=["paint", "look"], evening="inn"),
+    "booster_tutor": dict(trade="smith", day="worker", main=["hammer", "sharpen"],
+                          work=dict(near=["grindstone", "workbench"], acts=["sharpen", "hammer"]), evening="inn"),
+    "dust": dict(trade="road mender", day="worker", main=["sweep", "carry"], evening="home"),
+    # ---- Clucksworth
+    "chicken_keeper": dict(trade="hen keeper", day="worker", main=["feed_hens", "look"],
+                           work=dict(near=["coop", "trough"], acts=["feed_hens", "carry"]), evening="home"),
+    "farmer": dict(trade="farmer and stable keeper", day="homebody", main=["sack", "carry", "look"]),
+    "lark": dict(trade="pet keeper", stay=True, main=["look", "feed_hens"]),
+    "pet_scout": dict(trade="pet scout", day="homebody", main=["look", "read"]),
+    # ---- Eastwood, Southridge and the rest
+    "lumberjack": dict(trade="woodcutter", day="homebody", main=["chop", "carry"]),
+    "timber_clerk": dict(trade="timber clerk", stay=True, main=["ledger", "look"]),
+    "beekeeper": dict(trade="beekeeper", day="homebody", main=["smoke_bees", "look"]),
+    "hermit": dict(trade="hermit", stay=True, main=["read", "chop"]),
+    "mushroom_forager": dict(trade="forager", stay=True, main=["forage", "look"]),
+    "foreman": dict(trade="mine foreman", stay=True, main=["ledger", "look"]),
+    "ore_ledger": dict(trade="assayer", stay=True, main=["weigh", "ledger"]),
+    "quarry_broker": dict(trade="quarry broker", stay=True, main=["weigh", "count"]),
+    "slag_poet": dict(trade="slag poet", stay=True, main=["read", "look"]),
+    "surveyor": dict(trade="surveyor", stay=True, main=["look", "ledger"]),
+    "timber_clerk_": None,
+}
+CAST.pop("timber_clerk_")
+
+# The days. Each slot names a post kind; the jar walks there when the slot begins (with a small offset of its own per
+# NPC, so a street does not empty on one tick). "main" is always there; a kind the NPC has no post for falls back to
+# the one after it in FALLBACK.
+DAYS = {
+    "stay": {"dawn": "main", "morning": "main", "noon": "main", "afternoon": "main", "evening": "main", "night": "main"},
+    "worker": {"dawn": "main", "morning": "main", "noon": "break", "afternoon": "work", "evening": "evening",
+               "night": "home"},
+    "crier": {"dawn": "home", "morning": "main", "noon": "work", "afternoon": "main", "evening": "evening",
+              "night": "home"},
+    "lamps": {"dawn": "lamps", "morning": "home", "noon": "home", "afternoon": "main", "evening": "lamps",
+              "night": "main"},
+    "sweeper": {"dawn": "main", "morning": "sweep", "noon": "break", "afternoon": "sweep", "evening": "evening",
+                "night": "home"},
+    "busker": {"dawn": "home", "morning": "home", "noon": "main", "afternoon": "main", "evening": "evening",
+               "night": "home"},
+    "fisher": {"dawn": "work", "morning": "work", "noon": "main", "afternoon": "main", "evening": "home",
+               "night": "home"},
+    "idler": {"dawn": "home", "morning": "main", "noon": "break", "afternoon": "main", "evening": "evening",
+              "night": "home"},
+    "innkeeper": {"dawn": "main", "morning": "main", "noon": "evening", "afternoon": "main", "evening": "evening",
+                  "night": "evening"},
+    "tourist": {"dawn": "evening", "morning": "main", "noon": "break", "afternoon": "sights", "evening": "evening",
+                "night": "evening"},
+    "homebody": {"dawn": "main", "morning": "main", "noon": "main", "afternoon": "main", "evening": "home",
+                 "night": "home"},
+    "keeper": {"dawn": "home", "morning": "main", "noon": "break", "afternoon": "main", "evening": "evening",
+               "night": "home"},
+    "baker": {"dawn": "main", "morning": "main", "noon": "main", "afternoon": "break", "evening": "home",
+              "night": "home"},
+    "watch": {"dawn": "watch", "morning": "home", "noon": "home", "afternoon": "main", "evening": "watch",
+              "night": "watch"},
+}
+FALLBACK = {"work": "main", "break": "main", "evening": "home", "home": "main", "sweep": "main", "lamps": "main",
+            "sights": "break", "watch": "main"}
+# The work at the posts every NPC shares (main and work posts carry their own)
+COMMON = {"break": ["eat", "look"], "evening": ["drink", "chat"], "home": [], "sights": ["look", "spyglass"],
+          "sweep": ["sweep"], "lamps": ["light_lamp"], "watch": ["look", "ring_bell"]}
+
+# NPCs of the quest plugin's registry that IsleCast seats on their stage notes although no npcs.yml entry names
+# them yet (the harbour market's keepers): they are NPCs of their own, never one of the ambient cast
+ISLE_SEATED = ("stall_crumb", "stall_brine", "stall_tack")
+
+# ------------------------------------------------------------------------------------------------ the ambient cast
+# Keepers and workers who give no quest. A stage note whose name is no live id (stall_fish, gull_netmender,
+# stall_baker ...: the districts set them) is one of them; so is a stall no NPC keeps, and the work places of
+# Gullrest and the capital that nobody works at. Their trade comes from the name: stall_<trade>, gull_<job>, ...
+TRADES = {
+    # trade: (title, skin (or one per name), hand prop or item, day, main works, (names), lines en, lines de)
+    "fish": ("Fishwife", "life_fishwife", "prop:fish_pair", "baker", ["serve", "gut_fish", "arrange"],
+             ("Marla Finn", "Bess Gurnard"),
+             ["Fresh off the boats this morning!", "Cod, mackerel, and one very cross crab.",
+              "Mind the scales on your boots, love."],
+             ["Frisch von den Booten, heute früh!", "Kabeljau, Makrele und ein sehr beleidigter Krebs.",
+              "Pass auf die Schuppen an deinen Stiefeln auf."]),
+    "produce": ("Greengrocer", "life_grocer", "prop:basket", "keeper", ["arrange", "serve", "carry"],
+                ("Hob Turnbull", "Nell Parsley"),
+                ["Turnips, leeks, the last of the plums.", "Clucksworth grown, every one of them.",
+                 "A cabbage keeps the sea air out. So my gran said."],
+                ["Rüben, Lauch, die letzten Pflaumen.", "Alles aus Clucksworth, jedes Stück.",
+                 "Ein Kohlkopf hält die Seeluft fern. Sagte meine Oma."]),
+    "bread": ("Baker", "life_baker", "prop:bread_tray", "baker", ["arrange", "serve", "carry"],
+              ("Dora Crumb", "Tam Loaf"),
+              ["Still warm. Up since four, I was.", "Rye, barley, a seed loaf for the sailors.",
+               "The crust is the best bit. Don't let anyone tell you different."],
+              ["Noch warm. Seit vier Uhr auf den Beinen.", "Roggen, Gerste, ein Saatbrot für die Seeleute.",
+               "Die Kruste ist das Beste. Lass dir nichts anderes erzählen."]),
+    "cloth": ("Clothier", "life_clothier", "prop:cloth_bolt", "keeper", ["arrange", "count", "serve"],
+              ("Wren Weft", "Ida Bolt"),
+              ["Wool from the farms, dyed here in town.", "That blue? Mussel shells and patience.",
+               "A good coat lasts a lifetime. A cheap one lasts till Tuesday."],
+              ["Wolle von den Höfen, hier in der Stadt gefärbt.", "Dieses Blau? Muschelschalen und Geduld.",
+               "Ein guter Mantel hält ein Leben lang. Ein billiger bis Dienstag."]),
+    "spice": ("Spice Seller", "life_spicer", "prop:spice_jar", "keeper", ["arrange", "serve", "count"],
+              ("Saffi Clove", "Amon Pepper"),
+              ["Pepper from beyond the reef. Smell that.", "Salt for the fish, sugar for the sweet tooth.",
+               "Pinch, not a fistful. Trust me."],
+              ["Pfeffer von jenseits des Riffs. Riech mal.", "Salz für den Fisch, Zucker für Naschkatzen.",
+               "Eine Prise, keine Handvoll. Glaub mir."]),
+    "pots": ("Potter", "life_potter", "prop:jug", "keeper", ["arrange", "serve", "polish"],
+             ("Clay Hollin", "Mab Kiln"),
+             ["Fired in my own kiln up the lane.", "Jugs, bowls, a pot for every stew.",
+              "If it rings when you tap it, it's a good one."],
+             ["In meinem eigenen Ofen gebrannt, oben in der Gasse.", "Krüge, Schalen, ein Topf für jeden Eintopf.",
+              "Wenn er klingt beim Klopfen, ist er gut."]),
+    "herbs": ("Herb Seller", "life_herbalist", "prop:herb_bundle", "keeper", ["arrange", "serve", "read"],
+              ("Sorrel Fenn", "Old Yarrow"),
+              ["Mint for the belly, sage for the head.", "Picked at dawn, dried by noon.",
+               "Nothing here that bites. Mostly."],
+              ["Minze für den Bauch, Salbei für den Kopf.", "Im Morgengrauen gepflückt, mittags getrocknet.",
+               "Nichts hier, das beißt. Meistens."]),
+    "candles": ("Chandler", "life_chandler", "prop:candle_box", "keeper", ["arrange", "count", "polish"],
+                ("Wicker Tallow", "Lumi Wax"),
+                ["Beeswax from the meadow hives. Burns clean.", "One for the window, one for the way home.",
+                 "The lamplighter buys his tapers here, you know."],
+                ["Bienenwachs von den Wiesenstöcken. Brennt sauber.", "Eine fürs Fenster, eine für den Heimweg.",
+                 "Der Laternenanzünder kauft seine Dochte hier, weißt du."]),
+    "netmender": ("Net Mender", "life_netmender", "prop:net", "worker", ["mend_net", "haul_net"],
+                  ("Gran Teasel", "Pell Knotley"),
+                  ["Every hole's a fish that got away.", "Tackle tears them, I mend them. That's the deal.",
+                   "Hold this end. No, the other end."],
+                  ["Jedes Loch ist ein Fisch, der entkommen ist.", "Tackle zerreißt sie, ich flicke sie. So läuft das.",
+                   "Halt mal das Ende. Nein, das andere."]),
+    "angler": ("Angler", "life_fisher", "item:FISHING_ROD", "worker", ["fish_line", "look"],
+               ("Sal Brine", "Dobbin Reed"),
+               ["Shh. They can hear you, you know.", "Best bite's at first light.",
+                "Caught one this long once. Well. This long."],
+               ["Psst. Die hören dich, weißt du.", "Am besten beißen sie im ersten Licht.",
+                "Hab mal einen so langen gefangen. Na gut. So langen."]),
+    "gutter": ("Fish Gutter", "life_gutter", "prop:knife", "worker", ["gut_fish", "carry"],
+               ("Rook Haddock", "Tilly Scale"),
+               ["Head, tail, the rest's supper.", "The gulls know my schedule better than I do.",
+                "Stand back unless you like smelling of herring."],
+               ["Kopf, Schwanz, der Rest ist Abendbrot.", "Die Möwen kennen meinen Plan besser als ich.",
+                "Tritt zurück, außer du willst nach Hering riechen."]),
+    "smoker": ("Smokehouse Hand", "life_smoker", "prop:fish_pair", "worker", ["carry", "gut_fish"],
+               ("Ash Kipper", "Moll Cure"),
+               ["Oak chips, low fire, three days.", "You'll smell the kippers before you see them.",
+                "Don't open that door. The smoke's working."],
+               ["Eichenspäne, kleines Feuer, drei Tage.", "Die Bücklinge riechst du, bevor du sie siehst.",
+                "Mach die Tür nicht auf. Der Rauch arbeitet."]),
+    "porter": ("Porter", ("life_porter", "life_docker"), "prop:sack", "worker", ["sack", "carry"],
+               ("Big Ned", "Corra Hale"),
+               ["Mind your back! Heavy one, this.", "Market to cellar, cellar to market. All day.",
+                "They pay by the sack. I count every one."],
+               ["Vorsicht, Rücken! Schwerer Brocken.", "Markt zum Keller, Keller zum Markt. Den ganzen Tag.",
+                "Bezahlt wird pro Sack. Ich zähle jeden."]),
+    "honey": ("Honey Seller", "life_chandler", "prop:jug", "keeper", ["arrange", "serve", "count"],
+              ("Meg Comb", "Hal Hives"),
+              ["Honey from the Old Mead House. Taste the clover?", "Dark jars are heather, light ones are blossom.",
+               "The bees did the work. I just carry the jars."],
+              ["Honig vom Alten Methaus. Schmeckst du den Klee?", "Die dunklen Gläser sind Heide, die hellen Blüte.",
+               "Die Bienen haben die Arbeit gemacht. Ich trage nur die Gläser."]),
+    "flowers": ("Flower Seller", "life_herbalist", "prop:basket", "keeper", ["arrange", "serve", "polish"],
+                ("Rosa Bell", "Daisy Fenn"),
+                ["Cut this morning in Bloomfield. Still wet with dew.", "A posy for the house? Or for someone in it?",
+                 "Roses for love, marigolds for luck, thistles for your enemies."],
+                ["Heute früh in Bloomfield geschnitten. Noch nass vom Tau.", "Ein Strauß fürs Haus? Oder für jemanden darin?",
+                 "Rosen für die Liebe, Ringelblumen fürs Glück, Disteln für deine Feinde."]),
+    "caulker": ("Boat Caulker", "life_docker", "prop:hammer", "worker", ["hammer", "look"],
+                ("Bram Pitch", "Old Oakum"),
+                ["Oakum in the seams, pitch on top. Then she floats.", "Tap, tap, tap. A dry boat is a happy boat.",
+                 "Mind the pitch pot, it bites."],
+                ["Werg in die Fugen, Pech obendrauf. Dann schwimmt sie.", "Tock, tock, tock. Ein trockenes Boot ist ein glückliches Boot.",
+                 "Pass auf den Pechtopf auf, der beißt."]),
+    "watch": ("Night Watch", "life_watch", "prop:lantern_pole", "watch", ["look", "ring_bell"],
+              ("Sergeant Holt", "Warden Brisk"),
+              ["All's well. So far.", "Lamps lit, gates shut, nobody drowned.",
+               "Go home, friend. The night's for the watch."],
+              ["Alles in Ordnung. Bis jetzt.", "Lampen an, Tore zu, niemand ertrunken.",
+               "Geh heim, Freund. Die Nacht gehört der Wache."]),
+    "water": ("Water Carrier", "life_carrier", "item:BUCKET", "worker", ["draw", "carry", "look"],
+              ("Tess Pail", "Jory Well"),
+              ["Fountain water's the sweetest in town.", "Forty buckets before breakfast.",
+               "Thirsty? There's a cup on the rim."],
+              ["Brunnenwasser ist das süßeste der Stadt.", "Vierzig Eimer vor dem Frühstück.",
+               "Durst? Auf dem Rand steht ein Becher."]),
+}
+# The badge's icon (a vanilla item) and the name's colour of each trade
+ICONS = {"fish": "COD", "produce": "CARROT", "bread": "BREAD", "cloth": "WHITE_WOOL", "spice": "SUGAR",
+         "pots": "FLOWER_POT", "herbs": "FERN", "candles": "CANDLE", "netmender": "STRING", "angler": "FISHING_ROD",
+         "gutter": "SALMON", "smoker": "COOKED_COD", "porter": "WHEAT", "watch": "LANTERN", "water": "WATER_BUCKET",
+         "honey": "HONEY_BOTTLE", "flowers": "POPPY", "caulker": "OAK_BOAT"}
+COLOURS = {"fish": "DARK_AQUA", "netmender": "DARK_AQUA", "angler": "DARK_AQUA", "gutter": "DARK_AQUA",
+           "smoker": "DARK_AQUA", "porter": "GRAY", "watch": "BLUE", "water": "AQUA", "honey": "GOLD",
+           "flowers": "LIGHT_PURPLE", "caulker": "DARK_AQUA"}
+VOICE = {"fish": "warm", "produce": "bright", "bread": "warm", "cloth": "bright", "spice": "bright", "pots": "old",
+         "herbs": "old", "candles": "warm", "netmender": "old", "angler": "gruff", "gutter": "gruff", "smoker": "gruff",
+         "porter": "gruff", "watch": "gruff", "water": "bright", "honey": "warm", "flowers": "bright",
+         "caulker": "gruff"}
+# A stall note with no keeper and no trade of its own gets the next of these (the capital's Anchor Market)
+STALL_TRADES = ["bread", "cloth", "spice", "pots", "herbs", "candles"]
+# what a name says about the trade (stall_fish -> fish, gull_netmender -> netmender, stall_baker -> bread ...)
+ALIASES = {"fishwife": "fish", "fishmonger": "fish", "baker": "bread", "bakery": "bread", "grocer": "produce",
+           "greengrocer": "produce", "veg": "produce", "fruit": "produce", "tailor": "cloth", "weaver": "cloth",
+           "spices": "spice", "potter": "pots", "pottery": "pots", "herbalist": "herbs", "apothecary": "herbs",
+           "chandler": "candles", "candle": "candles", "nets": "netmender", "net": "netmender", "fisher": "angler",
+           "fisherman": "angler", "rod": "angler", "gutting": "gutter", "smokehouse": "smoker", "kipper": "smoker",
+           "dock": "porter", "carrier": "porter", "guard": "watch", "lantern": "watch", "bees": "honey",
+           "mead": "honey", "flower": "flowers", "posy": "flowers", "caulk": "caulker", "pitch": "caulker"}
+
+# The props the jar puts in hands and on the ground (life_props.py's codes, on minecraft:turtle_scute)
+HAND = {
+    "ledger": "prop:ledger", "count": "prop:coin_purse", "serve": "prop:mug", "arrange": "own", "carry": "prop:crate",
+    "sack": "prop:sack", "sweep": "prop:broom", "hammer": "prop:hammer", "saw": "prop:saw", "mend_sail": "prop:needle",
+    "mend_net": "prop:net", "haul_net": "prop:net", "gut_fish": "prop:knife", "fish_line": "item:FISHING_ROD",
+    "light_lamp": "prop:lighting_pole", "ring_bell": "prop:handbell", "announce": "prop:scroll",
+    "feed_hens": "prop:feed_scoop", "spyglass": "item:SPYGLASS", "paint": "prop:brush", "chop": "item:IRON_AXE",
+    "weigh": "item:RAW_IRON", "smoke_bees": "prop:smoker", "forage": "prop:basket", "eat": "item:BREAD",
+    "drink": "prop:mug", "chat": None, "music": "prop:lute", "read": "item:BOOK", "sharpen": "prop:blade",
+    "polish": "prop:rag", "look": None, "draw": "item:BUCKET",
+}
+# "own": the NPC's own goods (an ambient keeper's hand, else what its profile holds)
+
+
+# ================================================================================================ the floor
+def _footprints():
+    """Each world prop's footprint from its model (cmd -> x1, x2, z1, z2, y1, y2 in blocks, before scale and yaw)."""
+    out = {}
+    icons = os.path.join(ITEMS, "tools", "gui_icons.json")
+    models = os.path.join(ITEMS, "resourcepack", "assets", "aetherion", "models")
+    try:
+        rows = json.load(open(icons, encoding="utf-8")).get("turtle_scute", [])
+    except (OSError, ValueError):
+        return out
+    for cmd, path in rows:
+        if not path.startswith("aetherion:"):
+            continue
+        f = os.path.join(models, path[len("aetherion:"):] + ".json")
+        try:
+            m = json.load(open(f, encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        els = m.get("elements") or []
+        if not els:
+            continue
+        xs = [e["from"][0] for e in els] + [e["to"][0] for e in els]
+        ys = [e["from"][1] for e in els] + [e["to"][1] for e in els]
+        zs = [e["from"][2] for e in els] + [e["to"][2] for e in els]
+        out[int(cmd)] = ((min(xs) - 8) / 16.0, (max(xs) - 8) / 16.0, (min(zs) - 8) / 16.0, (max(zs) - 8) / 16.0,
+                         (min(ys) - 8) / 16.0, (max(ys) - 8) / 16.0)
+    return out
+
+
+class Floor:
+    """Where a body stands and walks on the built island: a floor under the feet, two cells free over it, off every
+    prop's footprint (from its model, scaled and turned), off the other NPCs' spots."""
+
+    def __init__(self, d, props, spots):
+        self.d = d
+        nofloor = d.lut(lambda b, s: b.endswith(NO_FLOOR) or b in NO_FLOOR)
+        door = d.lut(lambda b, s: b.endswith("_door"))
+        self.door = door
+        self.floor = ~d.open & ~nofloor
+        self.half = d.lut(lambda b, s: b.endswith("_slab") and "type=bottom" in s)
+        badfeet = d.lut(lambda b, s: b in ("water", "lava", "barrier", "powder_snow") or b.startswith(("tall_", "large_"))
+                        or b in ("sweet_berry_bush", "cactus", "cobweb"))
+        self.feet = (d.open & ~badfeet) | door
+        self.head = d.lut(lambda b, s: b in ("air", "light", "cave_air", "void_air")) | door
+        self.spots = spots                                              # name -> (x, y, z) of NPCs that stand
+        fp = _footprints()
+        rects = []                                                      # (cx, cz, ux, uz, hx1, hx2, hz1, hz2, y1, y2)
+        for q in props:
+            box = fp.get(int(q.get("cmd", 0)))
+            s = float(q.get("scale", 1.0))
+            yaw = math.radians(float(q.get("yaw", 0.0)))
+            y = float(q["y"]) + float(q.get("lift", 0.0))
+            if box is None:
+                box = (-0.45, 0.45, -0.45, 0.45, -0.5, 1.5)
+            x1, x2, z1, z2, y1, y2 = (v * s for v in box)
+            # a display with yaw a turns the model's +z to (-sin a, cos a)
+            rects.append((float(q["x"]), float(q["z"]), math.cos(yaw), math.sin(yaw), x1, x2, z1, z2, y + y1, y + y2))
+        self.props = np.array(rects, float) if rects else np.zeros((0, 10))
+        self.centres = self.props[:, [0, 9, 1]] if len(rects) else np.zeros((0, 3))
+
+    # ---------------------------------------------------------------- one cell, one point
+    def stand(self, x, fy, z):
+        """A body can stand in cell (x, fy, z) (integers): floor under it, the feet's cell and the head's cell free."""
+        d = self.d
+        if not (d.inside(x, fy - 1, z) and d.inside(x, fy + 1, z)):
+            return False
+        return bool(self.floor[d.id(x, fy - 1, z)] and self.feet[d.id(x, fy, z)] and self.head[d.id(x, fy + 1, z)])
+
+    def feet_y(self, x, fy, z):
+        """Where the feet are in that cell: on a bottom slab half a block lower."""
+        return fy - 0.5 if self.half[self.d.id(x, fy - 1, z)] else float(fy)
+
+    def prop_hit(self, x, fy, z, margin=PROP_MARGIN):
+        """The prop a body at (x, z) with feet at fy would stand in, or None."""
+        if not len(self.props):
+            return None
+        p = self.props
+        near = (np.abs(p[:, 0] - x) < 6) & (np.abs(p[:, 1] - z) < 6) & (p[:, 9] > fy + 0.05) & (p[:, 8] < fy + 1.9)
+        for i in np.nonzero(near)[0]:
+            cx, cz, c, s, x1, x2, z1, z2 = p[i, :8]
+            dx, dz = x - cx, z - cz
+            # into the model's frame: undo the yaw (model +x is (c, s), model +z is (-s, c))
+            lx = dx * c + dz * s
+            lz = -dx * s + dz * c
+            if x1 - margin < lx < x2 + margin and z1 - margin < lz < z2 + margin:
+                return i
+            if math.hypot(dx, dz) < OFF_PROP and p[i, 8] < fy + 1.9:
+                return i
+        return None
+
+    def point_ok(self, x, fy, z, me=(), props=True, step=False):
+        """A body (feet at cell height fy) at point (x, z): every corner of it on a standable cell, off the props and
+        the other NPCs. On a step (`step`) its corners may stand a block higher or lower than its middle."""
+        if not self.stand(int(math.floor(x)), fy, int(math.floor(z))):
+            return False
+        for dx, dz in ((BODY, BODY), (-BODY, BODY), (BODY, -BODY), (-BODY, -BODY)):
+            cx, cz = int(math.floor(x + dx)), int(math.floor(z + dz))
+            if not (self.stand(cx, fy, cz) or (step and (self.stand(cx, fy + 1, cz) or self.stand(cx, fy - 1, cz)))):
+                return False
+        if props and self.prop_hit(x, fy, z) is not None:
+            return False
+        for n, (sx, sy, sz) in self.spots.items():
+            if n not in me and abs(sy - fy) <= 2 and math.hypot(sx - x, sz - z) < OFF_NPC:
+                return False
+        return True
+
+    def cell_ok(self, x, fy, z, me=()):
+        return self.point_ok(x + 0.5, fy, z + 0.5, me)
+
+    def segment(self, a, b, me=(), ends=()):
+        """Walk from a to b ((x, fy, z), fy the cell height) on a straight line: the feet's cell height at b, or None.
+        One block up or down per quarter block at most. Points within ENDS of a post in `ends` (an NPC's own desk,
+        bench or stall stands right beside it) skip the props."""
+        fy = int(a[1])
+        n = int(math.hypot(b[0] - a[0], b[2] - a[2]) / 0.25) + 1
+        for k in range(1, n + 1):
+            x, z = a[0] + (b[0] - a[0]) * k / n, a[2] + (b[2] - a[2]) * k / n
+            loose = any(math.hypot(x - e[0], z - e[2]) < ENDS for e in ends)
+            for y, step in ((fy, False), (fy + 1, False), (fy - 1, False), (fy, True), (fy + 1, True), (fy - 1, True)):
+                if self.point_ok(x, y, z, me, props=not loose, step=step):
+                    fy = y
+                    break
+            else:
+                return None
+        return fy
+
+    # ---------------------------------------------------------------- the search
+    def _box(self, x0, y0, z0, x1, y1, z1):
+        d = self.d
+        x0, z0 = max(x0, d.x0), max(z0, d.z0)
+        x1, z1 = min(x1, d.x0 + d.sx - 1), min(z1, d.z0 + d.sz - 1)
+        y0, y1 = max(y0, d.y0 + 1), min(y1, d.y0 + d.sy - 2)
+        sub = np.asarray(d.bl[y0 - 1 - d.y0:y1 + 2 - d.y0, z0 - d.z0:z1 + 1 - d.z0, x0 - d.x0:x1 + 1 - d.x0])
+        ok = self.floor[sub[:-2]] & self.feet[sub[1:-1]] & self.head[sub[2:]]
+        return ok, (x0, y0, z0)
+
+    def path(self, a, b, me=()):
+        """The cells of a walk from a to b (both (x, fy, z) cells), or None: A* over standable cells, 8 ways round
+        (no corner cut), a step of one block up or down allowed; cells hugging a wall cost a little more, so a walk
+        keeps to the middle of a street."""
+        ax, ay, az = a
+        bx, by, bz = b
+        if math.hypot(ax - bx, az - bz) > MAX_PATH:
+            return None
+        ok, (x0, y0, z0) = self._box(min(ax, bx) - PAD, min(ay, by) - 10, min(az, bz) - PAD,
+                                     max(ax, bx) + PAD, max(ay, by) + 10, max(az, bz) + PAD)
+        ny, nz, nx = ok.shape
+        if not (0 <= ay - y0 < ny and 0 <= by - y0 < ny):
+            return None
+        # the props and the other NPCs' spots off the grid (cells whose centre a body could not stand on)
+        cache = {}
+
+        def good(x, y, z):
+            key = (x, y, z)
+            v = cache.get(key)
+            if v is None:
+                ix, iy, iz = x - x0, y - y0, z - z0
+                v = 0 <= ix < nx and 0 <= iy < ny and 0 <= iz < nz and bool(ok[iy, iz, ix]) \
+                    and self.point_ok(x + 0.5, y, z + 0.5, me)
+                cache[key] = v
+            return v
+
+        start, goal = (ax, ay, az), (bx, by, bz)
+        for c in (start, goal):                                         # an end may stand at its desk or bench
+            ix, iy, iz = c[0] - x0, c[1] - y0, c[2] - z0
+            if not (0 <= ix < nx and 0 <= iy < ny and 0 <= iz < nz and ok[iy, iz, ix]):
+                return None
+            cache[c] = True
+
+        def h(c):
+            dx, dz = abs(c[0] - bx), abs(c[2] - bz)
+            return max(dx, dz) + 0.414 * min(dx, dz) + 0.5 * abs(c[1] - by)
+
+        openq = [(h(start), 0.0, start)]
+        came = {start: None}
+        cost = {start: 0.0}
+        n = 0
+        while openq:
+            f, g, c = heapq.heappop(openq)
+            if c == goal:
+                break
+            if g > cost.get(c, 1e18) + 1e-9:
+                continue
+            n += 1
+            if n > MAX_EXPAND or g > MAX_PATH * 1.6:
+                return None
+            x, y, z = c
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                for dy in (0, 1, -1):
+                    nb = (x + dx, y + dy, z + dz)
+                    if not good(*nb):
+                        continue
+                    if dy == 1 and not good(x, y + 1, z) and not self._step_up(x, y, z):
+                        continue
+                    if dx and dz and not (good(x + dx, y + dy, z) and good(x, y + dy, z + dz)):
+                        continue
+                    step = 1.414 if dx and dz else 1.0
+                    step += 0.4 * abs(dy)
+                    if not all(good(nb[0] + ex, nb[1], nb[2] + ez) for ex, ez in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                        step += 0.35
+                    ng = g + step
+                    if ng < cost.get(nb, 1e18) - 1e-9:
+                        cost[nb] = ng
+                        came[nb] = c
+                        heapq.heappush(openq, (ng + h(nb), ng, nb))
+                    break
+        if goal not in came:
+            return None
+        out = []
+        c = goal
+        while c is not None:
+            out.append(c)
+            c = came[c]
+        return out[::-1]
+
+    def _step_up(self, x, y, z):
+        """A step up from (x, y, z): the head has room to rise (the cell over the head is free)."""
+        d = self.d
+        return d.inside(x, y + 2, z) and bool(self.head[d.id(x, y + 2, z)])
+
+    def pull(self, cells, me=()):
+        """The walk's cells pulled straight: the fewest points with every leg walkable on a straight line."""
+        pts = [(c[0] + 0.5, c[1], c[2] + 0.5) for c in cells]
+        ends = (pts[0], pts[-1])
+        out = [pts[0]]
+        i = 0
+        while i < len(pts) - 1:
+            j = min(len(pts) - 1, i + 48)
+            while j > i + 1:
+                y = self.segment(pts[i], pts[j], me, ends)
+                if y is not None and y == pts[j][1] and all(abs(pts[k][1] - pts[i][1]) <= 1 for k in range(i, j + 1)):
+                    break
+                j -= 1
+            out.append(pts[j])
+            i = j
+        return out
+
+
+# ================================================================================================ the places
+class Places:
+    """The places the island's people use, read from the built island: buildings (kit's records, where the build
+    wrote them) and their doors, the inn and the tavern, fountains and wells, benches, the notes of the trades."""
+
+    def __init__(self, I, fl):
+        self.I, self.fl, self.d = I, fl, I.d
+        self.notes = I.notes
+        self.marks = I.marks
+        self.by_key = {}
+        for n in self.notes:
+            self.by_key.setdefault(n.get("key"), []).append(n)
+        self.buildings = [b for b in self.d.isle.get("buildings", []) if isinstance(b, dict)]
+        self.used_homes = {}
+        self.taken = []                                                 # posts handed out: (x, y, z)
+
+    # ---------------------------------------------------------------- spots
+    def point(self, ref):
+        """A note key's notes or a mark ('mark:name') as (x, y, z) block cells."""
+        if ref.startswith("mark:"):
+            m = self.marks.get(ref[5:])
+            if isinstance(m, (list, tuple)) and len(m) >= 3 and isinstance(m[0], (int, float)):
+                return [(int(math.floor(m[0])), int(math.floor(m[1])), int(math.floor(m[2])))]
+            return []
+        return [(int(n["x"]), int(n["y"]), int(n["z"])) for n in self.by_key.get(ref, [])]
+
+    def free_post(self, x, y, z, me, ring=(1, 2), face=None, apart=1.6, fits=None):
+        """A cell next to the thing at (x, y, z) where a body stands and works at it, facing it: (x, y, z) feet
+        point and yaw, or None. Cells already handed out to another NPC are skipped."""
+        best = None
+        for r in range(ring[0], ring[1] + 1):
+            for dx in range(-r, r + 1):
+                for dz in range(-r, r + 1):
+                    if max(abs(dx), abs(dz)) != r:
+                        continue
+                    for dy in (0, -1, 1, -2, 2):
+                        cx, cy, cz = x + dx, y + dy, z + dz
+                        if not self.fl.cell_ok(cx, cy, cz, me):
+                            continue
+                        px, pz = cx + 0.5, cz + 0.5
+                        if any(math.hypot(px - t[0], pz - t[2]) < apart and abs(t[1] - cy) < 3 for t in self.taken):
+                            continue
+                        if fits is not None and not fits((px, cy, pz)):
+                            continue
+                        k = (r, abs(dy), abs(dx) + abs(dz), dz, dx)
+                        if face is not None:
+                            fx, fz = DIRS[face]
+                            k = (r, abs(dy), -(dx * fx + dz * fz), abs(dx) + abs(dz), dz, dx)
+                        if best is None or k < best[0]:
+                            best = (k, (px, cy, pz))
+                        break
+        if best is None:
+            return None
+        px, cy, pz = best[1]
+        return (px, cy, pz), yaw_to(px, pz, x + 0.5, z + 0.5)
+
+    def take(self, at):
+        self.taken.append(at)
+
+    # ---------------------------------------------------------------- buildings
+    def doors(self):
+        """Every door a body can walk in by: (outside point, inside cell, face, building record or None)."""
+        if hasattr(self, "_doors"):
+            return self._doors
+        out = []
+        if self.buildings:
+            for b in self.buildings:
+                for dr in b.get("doors", []):
+                    cells = dr.get("cells") or []
+                    if not cells:
+                        continue
+                    c = cells[0]
+                    inside = self._inside_of(c[0], c[1], c[2], dr.get("face"))
+                    if inside is not None:
+                        out.append((tuple(dr.get("outside") or c), inside, dr.get("face"), b))
+        else:
+            for n in self.by_key.get("door", []):
+                face = n.get("face") or n.get("facing")
+                if face not in DIRS:
+                    continue
+                fx, fz = DIRS[face]
+                door = None
+                for k in range(0, 4):                                  # the note stands before the door, looking out
+                    x, z = n["x"] - fx * k, n["z"] - fz * k
+                    for y in (n["y"], n["y"] - 1, n["y"] + 1):
+                        if self.d.name(x, y, z).endswith("_door"):
+                            door = (x, y if not self.d.name(x, y - 1, z).endswith("_door") else y - 1, z)
+                            break
+                    if door:
+                        break
+                if door is None:
+                    continue
+                inside = self._inside_of(door[0], door[1], door[2], face)
+                if inside is not None:
+                    out.append(((n["x"], n["y"], n["z"]), inside, face, None))
+        self._doors = out
+        return out
+
+    def _inside_of(self, x, y, z, face):
+        """The first cell inside a door (lower half at x, y, z) where a body stands, a step or two in."""
+        if face not in DIRS:
+            return None
+        fx, fz = DIRS[face]
+        for k in (1, 2, 3):
+            cx, cz = x - fx * k, z - fz * k
+            for cy in (y, y + 1, y - 1):
+                if self.fl.cell_ok(cx, cy, cz):
+                    return (cx, cy, cz)
+        return None
+
+    def room_cells(self, inside, limit=90, within=None):
+        """The floor cells of the room behind a door (flood from the cell inside, on one level, through no door)."""
+        seen = {inside}
+        todo = [inside]
+        while todo and len(seen) < limit:
+            x, y, z = todo.pop(0)
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nb = (x + dx, y, z + dz)
+                if nb in seen or self.d.name(nb[0], y, nb[2]).endswith("_door"):
+                    continue
+                if within is not None and not (within[0] <= nb[0] <= within[2] and within[1] <= nb[2] <= within[3]):
+                    continue
+                if self.fl.cell_ok(*nb):
+                    seen.add(nb)
+                    todo.append(nb)
+        return sorted(seen)
+
+    def venue(self, kind):
+        """The tavern ('tavern': The Tarred Gull on Anker Square) or the inn ('inn': The Gilded Ladle in Lullvane):
+        its door and the cells of its rooms, or None. From kit's records where the build wrote them (role), else from
+        the districts' plots."""
+        key = "_venue_" + kind
+        if hasattr(self, key):
+            return getattr(self, key)
+        found = None
+        plot = None
+        for b in self.buildings:
+            if b.get("role") == kind:
+                box = b.get("box")
+                plot = (box[0], box[2], box[3], box[5]) if box else None
+                break
+        if plot is None:
+            try:
+                if kind == "tavern":
+                    import harbour
+                    p = harbour.PLOTS.get("tavern")
+                else:
+                    import capital
+                    p = capital.PLOTS.get("inn")
+                plot = (p[0], p[1], p[2], p[3]) if p else None
+            except Exception:                                           # noqa: BLE001 (a district may have moved it)
+                plot = None
+        if plot is not None:
+            best = None
+            for (out, inside, face, b) in self.doors():
+                if plot[0] - 1 <= inside[0] <= plot[2] + 1 and plot[1] - 1 <= inside[2] <= plot[3] + 1:
+                    cells = self.room_cells(inside, 160, (plot[0], plot[1], plot[2], plot[3]))
+                    if best is None or len(cells) > len(best[1]):
+                        best = ((out, inside, face), cells)
+            if best is not None and len(best[1]) >= 6:
+                found = best
+        setattr(self, key, found)
+        return found
+
+    def home_for(self, me, near, reach=70, most=2):
+        """A house door near a spot for an NPC to live behind (at most `most` NPCs to one door): the inside cell."""
+        best = None
+        for (out, inside, face, b) in self.doors():
+            if b is not None and b.get("role") not in (None, "home", "cottage"):
+                continue
+            dist = math.hypot(inside[0] - near[0], inside[2] - near[2])
+            if dist > reach or abs(inside[1] - near[1]) > 12:
+                continue
+            if self.used_homes.get(inside, 0) >= most:
+                continue
+            if self._venue_door(inside):
+                continue
+            k = (dist, inside)
+            if best is None or k < best[0]:
+                best = (k, inside, face)
+        if best is None:
+            return None
+        inside, face = best[1], best[2]
+        self.used_homes[inside] = self.used_homes.get(inside, 0) + 1
+        cells = self.room_cells(inside, 30)
+        spot = cells[min(len(cells) - 1, self.used_homes[inside] * 3)] if cells else inside
+        fx, fz = DIRS[face]
+        return (spot[0] + 0.5, spot[1], spot[2] + 0.5), YAW[face] + 180.0 if face in YAW else 0.0
+
+    def _venue_door(self, inside):
+        for kind in ("tavern", "inn"):
+            v = self.venue(kind)
+            if v is not None and v[0][1] == inside:
+                return True
+        return False
+
+
+def yaw_to(x, z, tx, tz):
+    """The yaw that looks from (x, z) to (tx, tz): 0 = south (+z), 90 = west, -90 = east, 180 = north."""
+    return round(math.degrees(math.atan2(-(tx - x), tz - z)), 1)
+
+
+def facing_of(yaw):
+    """The cardinal facing nearest a yaw."""
+    return min(YAW, key=lambda f: abs(((YAW[f] - yaw) + 180.0) % 360.0 - 180.0))
+
+
+def norm_yaw(y):
+    y = (y + 180.0) % 360.0 - 180.0
+    return round(y, 1)
+
+
+def r2(v):
+    return round(float(v), 2)
+
+
+def P3(p):
+    return [r2(p[0]), r2(p[1]), r2(p[2])]
+
+
+# ================================================================================================ the life
+class Life:
+    def __init__(self, I, out_dir):
+        self.I = I
+        self.d = I.d
+        decor = json.load(open(os.path.join(out_dir, "decor.json"), encoding="utf-8"))
+        self.props = decor.get("props", [])
+        self.stages = {n["name"]: n for n in I.notes if n.get("key") == "stage" and n.get("name")}
+        spots = {n: (v["x"] + 0.5, int(v["y"]), v["z"] + 0.5) for n, v in self.stages.items()}
+        self.fl = Floor(self.d, self.props, spots)
+        self.pl = Places(I, self.fl)
+        self.bad = []
+        self.walled = set()                                             # stall keepers walled in behind the counter
+        self.npcs = {}
+        self.cast = {}
+        self.routes = {}
+        self.rows = []
+        for n, (x, y, z) in spots.items():
+            self.pl.take((x, y, z))
+
+    # ---------------------------------------------------------------- posts
+    def main_post(self, name):
+        st = self.stages[name]
+        x, y, z = st["x"] + 0.5, int(st["y"]), st["z"] + 0.5
+        f = st.get("facing") or st.get("face") or "south"
+        return (x, y, z), YAW.get(f, 0.0)
+
+    def post(self, at, yaw, acts, kind, **extra):
+        p = {"at": [r2(at[0]), r2(self.fl.feet_y(int(math.floor(at[0])), int(at[1]), int(math.floor(at[2])))),
+                    r2(at[2])], "yaw": norm_yaw(yaw), "kind": kind, "acts": list(acts)}
+        p.update(extra)
+        return p
+
+    def reach(self, a, b, me):
+        """A walk from point a to point b ((x, fy, z), fy the cell height): the pulled points, or None."""
+        ca = (int(math.floor(a[0])), int(a[1]), int(math.floor(a[2])))
+        cb = (int(math.floor(b[0])), int(b[1]), int(math.floor(b[2])))
+        cells = self.fl.path(ca, cb, me)
+        if cells is None:
+            return None
+        pts = self.fl.pull(cells, me)
+        doors = []
+        for c in cells:
+            if self.d.name(c[0], c[1], c[2]).endswith("_door") and [c[0], c[1], c[2]] not in doors:
+                doors.append([c[0], c[1], c[2]])
+        return pts, doors, len(cells)
+
+    def work_post(self, me, main, refs, reach=18.0):
+        """The nearest of the things named (note keys, marks) within reach of the main post that a body can work at
+        and walk to: (point, yaw, what) or None."""
+        cand = []
+        for ref in refs:
+            for (x, y, z) in self.pl.point(ref):
+                dist = math.hypot(x + 0.5 - main[0], z + 0.5 - main[2])
+                if 2.5 <= dist <= reach and abs(y - main[1]) <= 4:
+                    cand.append((dist, ref, (x, y, z)))
+        for dist, ref, (x, y, z) in sorted(cand):
+            got = self.pl.free_post(x, y, z, (me,), ring=(1, 2))
+            if got is None:
+                continue
+            at, yaw = got
+            if math.hypot(at[0] - main[0], at[2] - main[2]) < 2.0:
+                continue
+            if self.reach(main, at, (me,)) is None:
+                continue
+            return at, yaw, ref
+        return None
+
+    def gather_post(self, me, main, refs, reach=60.0, ring=(2, 3), ordered=False):
+        """A place people gather (a fountain, a well, a bench) near the main post, a step off it, reachable. With
+        `ordered` the first ref that has one wins (a tourist's sights), else the nearest of all."""
+        cand = []
+        for i, ref in enumerate(refs):
+            for (x, y, z) in self.pl.point(ref):
+                dist = math.hypot(x + 0.5 - main[0], z + 0.5 - main[2])
+                if 6.0 <= dist <= reach and abs(y - main[1]) <= 6:
+                    cand.append(((i if ordered else 0), dist, ref, (x, y, z)))
+        for _, dist, ref, (x, y, z) in sorted(cand)[:10]:
+            big = ref.startswith("mark:")
+            got = self.pl.free_post(x, y, z, (me,), ring=(2, 6) if big else ring,
+                                    fits=lambda at: math.hypot(at[0] - main[0], at[2] - main[2]) >= 5.0)
+            if got is None:
+                continue
+            at, yaw = got
+            if self.reach(main, at, (me,)) is None:
+                continue
+            return at, yaw, ref
+        return None
+
+    def venue_post(self, me, main, kind, reach=110.0):
+        v = self.pl.venue(kind)
+        if v is None:
+            return None
+        (out, inside, face), cells = v
+        if math.hypot(inside[0] - main[0], inside[2] - main[2]) > reach:
+            return None
+        centre = (sum(c[0] for c in cells) / len(cells) + 0.5, sum(c[2] for c in cells) / len(cells) + 0.5)
+        # a free cell in the room, a little apart from the others there, not in the doorway
+        order = sorted(cells, key=lambda c: (abs(math.hypot(c[0] + 0.5 - centre[0], c[2] + 0.5 - centre[1]) - 2.0),
+                                             c[0], c[2]))
+        for c in order:
+            at = (c[0] + 0.5, c[1], c[2] + 0.5)
+            if math.hypot(at[0] - inside[0] - 0.5, at[2] - inside[2] - 0.5) < 2.0:
+                continue
+            if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 1.6 and abs(t[1] - at[1]) < 3 for t in self.pl.taken):
+                continue
+            if self.reach(main, at, (me,)) is None:
+                continue
+            return at, yaw_to(at[0], at[2], centre[0], centre[1]), kind
+        return None
+
+    def home_post(self, me, main):
+        got = self.pl.home_for(me, main)
+        if got is None:
+            return None
+        at, yaw = got
+        if self.reach(main, at, (me,)) is None:
+            return None
+        return at, yaw, "home"
+
+    def street_posts(self, me, main, n=2, lo=8.0, hi=16.0):
+        """Points along the street near the main post (the sweeper's beat): standable, reachable, apart."""
+        out = []
+        cx, cy, cz = int(math.floor(main[0])), int(main[1]), int(math.floor(main[2]))
+        cand = []
+        for dx in range(-int(hi), int(hi) + 1, 2):
+            for dz in range(-int(hi), int(hi) + 1, 2):
+                dist = math.hypot(dx, dz)
+                if lo <= dist <= hi:
+                    cand.append((dist, dx, dz))
+        cand.sort(key=lambda t: (abs(t[0] - (lo + hi) / 2), t[1], t[2]))
+        for dist, dx, dz in cand:
+            for dy in (0, 1, -1):
+                x, y, z = cx + dx, cy + dy, cz + dz
+                if not self.fl.cell_ok(x, y, z, (me,)):
+                    continue
+                at = (x + 0.5, y, z + 0.5)
+                # open ground: the cells round it standable too (a street, not a corner)
+                if sum(self.fl.cell_ok(x + ex, y, z + ez, (me,)) for ex, ez in
+                       ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2))) < 7:
+                    continue
+                if any(math.hypot(at[0] - p[0], at[2] - p[2]) < lo for p in out):
+                    continue
+                if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 3.0 and abs(t[1] - y) < 3 for t in self.pl.taken):
+                    continue
+                if self.reach(main, at, (me,)) is None:
+                    continue
+                out.append(at)
+                break
+            if len(out) >= n:
+                break
+        return out
+
+    def lamp_posts(self, me, main, most=5, reach=40.0):
+        """The street lamps near the main post, a cell beside each where the lighter stands, in walking order."""
+        lamps = []
+        for L in self.d.isle.get("lamps", []):
+            if not isinstance(L, dict) or L.get("kind") not in ("post", "wall", "hang"):
+                continue
+            dist = math.hypot(L["x"] + 0.5 - main[0], L["z"] + 0.5 - main[2])
+            if 4.0 <= dist <= reach and -1 <= L["y"] - main[1] <= 6:
+                lamps.append((dist, L))
+        lamps.sort(key=lambda t: t[0])
+        got = []
+        for dist, L in lamps:
+            gy = main[1]
+            post = None
+            for y in range(L["y"] - 1, L["y"] - 7, -1):                # the lamp's foot on the street
+                if self.fl.stand(L["x"], y, L["z"]) or not self.d.free(L["x"], y - 1, L["z"]):
+                    gy = y
+                    break
+            post = self.pl.free_post(L["x"], gy, L["z"], (me,), ring=(1, 2), apart=1.2)
+            if post is None:
+                continue
+            at, yaw = post
+            if any(math.hypot(at[0] - g[0][0], at[2] - g[0][2]) < 6.0 for g in got):
+                continue
+            if self.reach(main, at, (me,)) is None:
+                continue
+            got.append((at, yaw, [L["x"] + 0.5, L["y"] + 0.5, L["z"] + 0.5]))
+            if len(got) >= most:
+                break
+        # walking order: nearest neighbour from the main post
+        order, left, here = [], list(got), main
+        while left:
+            nxt = min(left, key=lambda g: math.hypot(g[0][0] - here[0], g[0][2] - here[2]))
+            order.append(nxt)
+            left.remove(nxt)
+            here = nxt[0]
+        return order
+
+    def water_post(self, me, main, reach=22.0, fits=None, anchor=None):
+        """A cell at the water's edge (a jetty, the quay) with open water before it: where a line is cast. `anchor`:
+        the NPC whose spot `main` is, when it is not the walker's own (a walk may start at that spot)."""
+        cx, cy, cz = int(math.floor(main[0])), int(main[1]), int(math.floor(main[2]))
+        mine = (me,) if anchor is None else (me, anchor)
+        cand = []
+        for dx in range(-int(reach), int(reach) + 1):
+            for dz in range(-int(reach), int(reach) + 1):
+                dist = math.hypot(dx, dz)
+                if dist > reach or dist < 3:
+                    continue
+                for dy in (0, -1, 1, -2):
+                    x, y, z = cx + dx, cy + dy, cz + dz
+                    if not self.fl.cell_ok(x, y, z, mine):
+                        continue
+                    for f, (fx, fz) in DIRS.items():
+                        # open water right before the feet and a cell further, a cell or two below them
+                        wet = all(self.d.name(x + fx * k, y, z + fz * k) in ("air", "light")
+                                  and (self.d.name(x + fx * k, y - 1, z + fz * k) == "water"
+                                       or (self.d.name(x + fx * k, y - 1, z + fz * k) in ("air", "light")
+                                           and self.d.name(x + fx * k, y - 2, z + fz * k) == "water"))
+                                  for k in (1, 2))
+                        if not wet:
+                            continue
+                        cand.append(((dist, abs(dy), x, z), (x + 0.5, y, z + 0.5), YAW[f]))
+                    break
+        for k, at, yaw in sorted(cand)[:600]:
+            if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 2.0 and abs(t[1] - at[1]) < 3 for t in self.pl.taken):
+                continue
+            if fits is not None and not fits(at):
+                continue
+            if self.reach(main, at, mine) is None:
+                continue
+            return at, yaw, "water"
+        return None
+
+    def aux_point(self, me, at, refs, reach=11.0):
+        """The second point of a carrying work: the nearest crate stack, sack pile, hoist ... within a few steps of
+        the post, a cell beside it walkable from the post. [x, y, z] or None."""
+        cand = []
+        for ref in refs:
+            for (x, y, z) in self.pl.point(ref):
+                dist = math.hypot(x + 0.5 - at[0], z + 0.5 - at[2])
+                if 2.0 <= dist <= reach and abs(y - at[1]) <= 2:
+                    cand.append((dist, (x, y, z)))
+        for dist, (x, y, z) in sorted(cand):
+            got = self.pl.free_post(x, y, z, (me,), ring=(1, 1), apart=0.0)
+            if got is None:
+                continue
+            p, yaw = got
+            if math.hypot(p[0] - at[0], p[2] - at[2]) < 2.0:
+                continue
+            w = self.reach(at, p, (me,))
+            if w is None or w[2] > 18:
+                continue
+            return p, yaw, w
+        return None
+
+    # ---------------------------------------------------------------- one life
+    def live(self, me, spec, main, main_yaw, ambient=None):
+        posts = {}
+        acts = spec.get("main") or ["look"]
+        posts["main"] = self.post(main, main_yaw, acts, "main", talk=True)
+        day = "stay" if spec.get("stay") else spec.get("day", "worker")
+        tmpl = DAYS[day]
+        need = set(tmpl.values()) - {"main"}
+        extra = {}
+        if "work" in need and spec.get("work"):
+            w = spec["work"]
+            got = self.work_post(me, main, w["near"])
+            if got:
+                at, yaw, what = got
+                posts["work"] = self.post(at, yaw, w["acts"], "work", by=what)
+                self.pl.take(at)
+            elif spec.get("day") == "fisher":
+                got = self.water_post(me, main)
+                if got:
+                    posts["work"] = self.post(got[0], got[1], ["fish_line", "haul_net"], "work", by="water")
+                    self.pl.take(got[0])
+        if "work" in need and "work" not in posts and day == "fisher":
+            got = self.water_post(me, main)
+            if got:
+                posts["work"] = self.post(got[0], got[1], ["fish_line"], "work", by="water")
+                self.pl.take(got[0])
+        if "break" in need:
+            got = self.gather_post(me, main, spec.get("break") or ["mark:fountain", "well", "mark:market_cross",
+                                                                  "bench", "noticeboard"],
+                                   ordered=bool(spec.get("break")))
+            if got:
+                at, yaw, what = got
+                posts["break"] = self.post(at, yaw, COMMON["break"], "break", by=what)
+                self.pl.take(at)
+        if "sights" in need:
+            got = self.gather_post(me, main, ["mark:vista_harbour", "mark:belvedere", "mark:fountain",
+                                              "mark:market_cross"], reach=80.0, ring=(1, 3), ordered=True)
+            if got:
+                at, yaw, what = got
+                posts["sights"] = self.post(at, yaw, COMMON["sights"], "sights", by=what)
+                self.pl.take(at)
+        if "evening" in need:
+            kind = spec.get("evening", "home")
+            got = self.venue_post(me, main, kind) if kind in ("tavern", "inn") else None
+            if got:
+                at, yaw, what = got
+                acts = ["music", "drink"] if day == "busker" else (["serve", "drink"] if day == "innkeeper"
+                                                                    else COMMON["evening"])
+                posts["evening"] = self.post(at, yaw, acts, "evening", by=what, talk=False)
+                self.pl.take(at)
+        if "home" in need or ("evening" in need and "evening" not in posts):
+            got = self.home_post(me, main)
+            if got:
+                at, yaw, what = got
+                posts["home"] = self.post(at, yaw, [], "home", by="door", talk=False, inside=True)
+        if "sweep" in need:
+            for i, at in enumerate(self.street_posts(me, main, 2)):
+                posts["sweep%d" % (i + 1)] = self.post(at, main_yaw + 90.0 * (i + 1), ["sweep"], "sweep")
+                self.pl.take(at)
+        if "lamps" in need:
+            for i, (at, yaw, lamp) in enumerate(self.lamp_posts(me, main)):
+                posts["lamp%d" % (i + 1)] = self.post(at, yaw, ["light_lamp"], "lamps", lamp=P3(lamp))
+                self.pl.take(at)
+        if "watch" in need:
+            for i, at in enumerate(self.street_posts(me, main, 3, 10.0, 22.0)):
+                posts["watch%d" % (i + 1)] = self.post(at, main_yaw, COMMON["watch"], "watch")
+                self.pl.take(at)
+        # the carrying works: a second point beside the post
+        for key, p in posts.items():
+            if any(a in ("carry", "sack") for a in p["acts"]):
+                here = (p["at"][0], int(round(p["at"][1] + 0.49)), p["at"][2])
+                got = self.aux_point(me, here, ["crates", "sacks", "barrels", "baskets", "cargo", "hoist", "crate",
+                                                "woodpile", "timberstack", "wagon", "handcart", "coop", "cask",
+                                                "fishrack", "well"]) or self.aux_point(me, here, ["door"])
+                if got is None:
+                    p["acts"] = [a for a in p["acts"] if a not in ("carry", "sack")] or ["look"]
+                else:
+                    pt, yaw, (pts, doors, n) = got
+                    p["aux"] = {"at": P3(pt), "yaw": norm_yaw(yaw), "way": [P3(q) for q in pts]}
+        # the day, slot by slot, each slot's post resolved through FALLBACK to one it has
+        dayrows = []
+        for slot, a, b in SLOTS:
+            want = tmpl[slot]
+            kinds = [k for k in posts if k == want or posts[k]["kind"] == want]
+            seen = set()
+            while not kinds and want not in seen:
+                seen.add(want)
+                want = FALLBACK.get(want, "main")
+                kinds = [k for k in posts if k == want or posts[k]["kind"] == want]
+            dayrows.append([a, b, kinds or ["main"]])
+        # walks: every post to and from main, and from each slot's posts to the next slot's
+        legs = set()
+        for k in posts:
+            if k != "main":
+                legs.add(("main", k))
+        for i in range(len(dayrows)):
+            cur, nxt = dayrows[i][2], dayrows[(i + 1) % len(dayrows)][2]
+            seq = cur if len(cur) > 1 else cur
+            for j in range(len(seq) - 1):
+                legs.add((seq[j], seq[j + 1]))
+            if len(seq) > 1:
+                legs.add((seq[-1], seq[0]))
+            if cur[-1] != nxt[0]:
+                legs.add((cur[-1], nxt[0]))
+        ways = {}
+        for a, b in sorted(legs):
+            if a == b or (b, a) in [tuple(k.split(">")) for k in ways]:
+                continue
+            pa, pb = posts[a]["at"], posts[b]["at"]
+            fa = (pa[0], int(round(pa[1] + 0.49)), pa[2])
+            fb = (pb[0], int(round(pb[1] + 0.49)), pb[2])
+            w = self.reach(fa, fb, (me,))
+            if w is None:
+                continue
+            pts, doors, n = w
+            ways["%s>%s" % (a, b)] = {"way": [P3((q[0], self.fl.feet_y(int(math.floor(q[0])), int(q[1]),
+                                                                        int(math.floor(q[2]))), q[2])) for q in pts],
+                                      "doors": doors, "cells": n}
+        # a post nobody can walk to from main (and no walk from it) goes; its slots fall back
+        for k in list(posts):
+            if k == "main":
+                continue
+            if not any(k in key.split(">") for key in ways):
+                self.bad.append("%s: post %s has no walk, dropped" % (me, k))
+                del posts[k]
+        for row in dayrows:
+            row[2] = [k for k in row[2] if k in posts] or ["main"]
+        # may a player talk to it where it stands? The talk field needs a stage's room (check.stage_room); where it
+        # has none, the jar walks the NPC back to its main post when someone comes to talk
+        for k, p in posts.items():
+            if k == "main" or p.get("talk") is False:
+                continue
+            x, y, z = int(math.floor(p["at"][0])), int(round(p["at"][1] + 0.49)), int(math.floor(p["at"][2]))
+            p["talk"] = not check.stage_room(self.d, x, y, z, facing_of(p["yaw"]))
+        entry = {"trade": spec.get("trade"), "day": day, "stay": bool(spec.get("stay")), "posts": posts,
+                 "hours": dayrows, "walks": ways}
+        if ambient is not None:
+            entry["ambient"] = True
+        self.npcs[me] = entry
+        return entry
+
+    # ---------------------------------------------------------------- the ambient cast
+    def ambient_specs(self):
+        """(id, trade, main point, yaw, where from) for every ambient keeper and worker: stage notes with no live id,
+        stalls no NPC keeps, Gullrest's racks and jetties, the capital's watch and porters."""
+        live = set(check.ROSTER) | set(ISLE_SEATED)
+        out = []
+        used_ids = set()
+
+        def far_from_stages(at, extra=()):
+            for n, st in self.stages.items():
+                if n in extra:
+                    continue
+                if abs(st["y"] - at[1]) <= 4 and math.hypot(st["x"] + 0.5 - at[0], st["z"] + 0.5 - at[2]) < AMBIENT_OFF_STAGE:
+                    return False
+            return all(math.hypot(o[2][0] - at[0], o[2][2] - at[2]) >= AMBIENT_APART for o in out)
+
+        # 1. stage notes the districts set for keepers (no live id)
+        for name, st in sorted(self.stages.items()):
+            if name in live:
+                continue
+            trade = trade_of(name)
+            at, yaw = self.main_post(name)
+            out.append((name, trade, at, yaw, "stage note"))
+            used_ids.add(name)
+        # 2. stalls nobody keeps: a keeper behind the counter
+        stalls = sorted(self.pl.by_key.get("stall", []), key=lambda n: (n.get("n", 0), n["x"], n["z"]))
+        k = 0
+        for n in stalls:
+            if n.get("npc"):
+                continue
+            face = n.get("facing") or n.get("face") or "south"
+            if any(math.hypot(st["x"] - n["x"], st["z"] - n["z"]) < 5 and abs(st["y"] - n["y"]) <= 3
+                   for st in self.stages.values()):
+                continue                                                # a stage note keeps this stall already
+            kind = n.get("kind") or n.get("trade")
+            trade = trade_of(kind) if kind else None
+            if trade is None:
+                while k < len(STALL_TRADES) and "stall_" + STALL_TRADES[k] in used_ids:
+                    k += 1
+                if k >= len(STALL_TRADES):
+                    continue
+                trade = STALL_TRADES[k]
+                k += 1
+            sid = "stall_" + trade
+            if sid in used_ids or sid in live:
+                continue
+            got = self.behind_stall(sid, n, face)
+            if got is None:
+                self.bad.append("%s: no cell behind the stall at %d %d %d" % (sid, n["x"], n["y"], n["z"]))
+                continue
+            at, yaw, walled = got
+            if not far_from_stages(at):
+                self.bad.append("%s: behind the stall at %d %d %d, too near a stage" % (sid, n["x"], n["y"], n["z"]))
+                continue
+            if walled:
+                self.walled.add(sid)
+            out.append((sid, trade, at, yaw, "stall %s" % (n.get("n", kind))))
+            used_ids.add(sid)
+        # 3. work places of Gullrest and the harbour that nobody works at; the capital's watch, porter, water carrier
+        wanted = [
+            ("gull_netmender", "netmender", ["netrack"], (-98, -372, 45)),
+            ("gull_gutter", "gutter", ["fishrack", "fishtable"], (-98, -372, 45)),
+            ("gull_angler", "angler", ["water"], (-98, -372, 45)),
+            ("quay_porter", "porter", ["crates", "sacks"], (-10, -296, 30)),
+            ("court_water", "water", ["mark:fountain", "well"], (32, -153, 18)),
+            ("market_porter", "porter", ["sacks", "crates"], (40, -228, 20)),
+        ]
+        for sid, trade, refs, (cx, cz, r) in wanted:
+            if sid in used_ids or sid in live:
+                continue
+            if any(t == trade and math.hypot(a[0] - cx, a[2] - cz) <= r for (_, t, a, _, _) in out):
+                continue                                                # a district already set one of these here
+            got = None
+            if refs == ["water"]:
+                anchor = self.stages.get("fisher")
+                if anchor is not None:
+                    w = self.water_post(sid, (anchor["x"] + 0.5, int(anchor["y"]), anchor["z"] + 0.5), reach=34.0,
+                                        fits=lambda at: far_from_stages(at) and self.outdoor(at)
+                                        and math.hypot(at[0] - anchor["x"], at[2] - anchor["z"]) >= 10.0,
+                                        anchor="fisher")
+                    if w:
+                        got = (w[0], w[1])
+            else:
+                for ref in refs:
+                    pts = sorted(self.pl.point(ref), key=lambda p: math.hypot(p[0] - cx, p[2] - cz))
+                    for (x, y, z) in pts:
+                        if math.hypot(x - cx, z - cz) > r:
+                            continue
+                        fp = self.pl.free_post(x, y, z, (sid,), ring=(2, 6) if ref.startswith("mark:") else (1, 2),
+                                               fits=lambda at: far_from_stages(at) and self.outdoor(at))
+                        if fp:
+                            got = fp
+                            break
+                    if got:
+                        break
+            if got is None:
+                self.bad.append("%s: no place found near %d %d" % (sid, cx, cz))
+                continue
+            out.append((sid, trade, got[0], got[1], "derived"))
+            used_ids.add(sid)
+        return out
+
+    def outdoor(self, at, high=10):
+        """Open sky over a spot (no roof within `high`): an ambient worker works out where people see them."""
+        x, y, z = int(math.floor(at[0])), int(round(at[1] + 0.49)), int(math.floor(at[2]))
+        for h in range(2, high):
+            nm = self.d.name(x, y + h, z)
+            if nm not in ("air", "light", "cave_air") and not nm.endswith(("_leaves", "chain", "lantern")):
+                return False
+        return True
+
+    def behind_stall(self, me, n, face):
+        """The keeper's cell behind a stall's counter (the side away from its customers), facing them, with a walk
+        out to the customers' side (a keeper is not walled in by the stall's own crates): (point, yaw, walled). Walled:
+        no such walk from any cell behind it; the keeper then stands behind the counter all day (no walks)."""
+        fx, fz = DIRS[face]
+        sx, sz = -fz, fx
+        front = None
+        for out in (4, 5, 3, 6):
+            for side in (0, 1, -1, 2, -2):
+                x, z = n["x"] + fx * out + sx * side, n["z"] + fz * out + sz * side
+                for dy in (0, 1, -1):
+                    if self.fl.cell_ok(x, n["y"] + dy, z, (me,)):
+                        front = (x + 0.5, n["y"] + dy, z + 0.5)
+                        break
+                if front:
+                    break
+            if front:
+                break
+        cand = []
+        for back in (1, 2, 3):
+            for side in (0, 1, -1):
+                x, z = n["x"] - fx * back + sx * side, n["z"] - fz * back + sz * side
+                for dy in (0, 1, -1):
+                    y = n["y"] + dy
+                    if self.fl.cell_ok(x, y, z, (me,)):
+                        cand.append(((back, abs(side), abs(dy)), (x + 0.5, y, z + 0.5)))
+                        break
+        for k, at in sorted(cand):
+            if front is None or self.reach(at, front, (me,)) is not None:
+                return at, YAW[face], False
+        if cand:
+            return sorted(cand)[0][1], YAW[face], True
+        return None
+
+    def ambient(self):
+        for sid, trade, at, yaw, src in self.ambient_specs():
+            t = TRADES.get(trade)
+            if t is None:
+                self.bad.append("%s: no trade %s" % (sid, trade))
+                continue
+            title, skin, hand, day, works, names, en, de = t
+            taken = {c["name"] for c in self.cast.values()}
+            free = [nm for nm in names if nm not in taken]
+            name = free[stable(sid) % len(free)] if free else "%s %s" % (names[0].split()[0], sid.split("_")[-1].title())
+            if isinstance(skin, tuple):                                 # each of the trade's people their own
+                skin = skin[names.index(name) % len(skin)] if name in names else skin[0]
+            spec = {"trade": title.lower(), "day": day, "main": works, "evening": evening_of(at),
+                    "work": None, "stay": sid in self.walled}       # walled in behind its counter: stays there
+            self.pl.take(at)
+            entry = self.live(sid, spec, at, yaw, ambient=True)
+            self.cast[sid] = {"name": name, "title": title, "skin": skin, "hand": hand, "trade": trade, "from": src,
+                              "icon": ICONS.get(trade, "PAPER"), "colour": COLOURS.get(trade, "GOLD"),
+                              "voice": VOICE.get(trade, "warm"), "slim": skin in SLIM_SKINS,
+                              "lines": {"en": en, "de": de}}
+            entry["ambient"] = True
+
+    # ---------------------------------------------------------------- the events
+    def events(self):
+        """The small events: who, where, what the jar needs to stage them (spots read off the floor)."""
+        ev = []
+        n = self.npcs
+
+        def has(i):
+            return i in n
+
+        if has("dockhand"):
+            p = n["dockhand"]["posts"]["main"]
+            ev.append({"id": "dropped_crate", "actor": "dockhand", "post": "main", "hours": [1000, 11500],
+                       "at": p["at"], "every": 6000, "reward": 6,
+                       "note": "a crate slips off the dock hand's shoulder; a player who lifts it (clicks it) gets "
+                               "his thanks and a few coins; nobody comes: he heaves it up himself"})
+        if has("chicken_keeper"):
+            ck = n["chicken_keeper"]["posts"]
+            base = ck.get("work", ck["main"])
+            spots = self.run_spots("chicken_keeper", base["at"], 5.0, 11.0, 4)
+            if spots:
+                ev.append({"id": "runaway_hen", "actor": "chicken_keeper", "post": "work" if "work" in ck else "main",
+                           "hours": [1000, 11500], "at": base["at"], "run": spots, "every": 7200, "reward": 8,
+                           "note": "a hen gets out of the coop and runs; a player who catches it (clicks it) brings it "
+                                   "back; nobody does: it wanders home"})
+        fishwife = next((k for k in n if self.cast.get(k, {}).get("trade") == "fish"), None) or \
+            ("fishmonger" if has("fishmonger") else None)
+        if fishwife:
+            p = n[fishwife]["posts"]["main"]
+            tables = [P3((x + 0.5, y + 1.0, z + 0.5)) for (x, y, z) in self.pl.point("fishtable")
+                      if math.hypot(x - p["at"][0], z - p["at"][2]) < 40][:4]
+            crowd = self.crowd_spots(fishwife, p, 5)
+            ev.append({"id": "catch_in", "actor": fishwife, "post": "main", "hours": [22500, 2500], "at": p["at"],
+                       "tables": tables, "crowd": crowd, "every": 24000, "reward": 0, "gift": "COOKED_COD",
+                       "note": "at first light the catch comes in: a call, fish on the tables, people come to look; "
+                               "a player who comes by gets a fish"})
+        if has("shanty_busker"):
+            p = n["shanty_busker"]["posts"]["main"]
+            crowd = self.crowd_spots("shanty_busker", p, 5)
+            ev.append({"id": "street_song", "actor": "shanty_busker", "post": "main", "hours": [6000, 11500],
+                       "at": p["at"], "crowd": crowd, "every": 3600, "reward": 4,
+                       "note": "the busker strikes up a song; the people near come and stand round; a player who "
+                               "listened to the end and claps (clicks him) gets a share of the hat and an encore"})
+        if has("town_crier"):
+            p = n["town_crier"]["posts"]["main"]
+            ev.append({"id": "crier_news", "actor": "town_crier", "post": "main", "hours": [1000, 11500],
+                       "at": p["at"], "every": 4800, "reward": 0,
+                       "note": "the crier rings his bell and cries the island's real news: who came ashore today, "
+                               "how many are about, the weather, the hour"})
+        return ev
+
+    def run_spots(self, me, at, lo, hi, most):
+        out = []
+        x0, y0, z0 = int(math.floor(at[0])), int(round(at[1] + 0.49)), int(math.floor(at[2]))
+        for ang in range(0, 360, 30):
+            for r in (hi, (lo + hi) / 2, lo):
+                x = x0 + int(round(math.cos(math.radians(ang)) * r))
+                z = z0 + int(round(math.sin(math.radians(ang)) * r))
+                for dy in (0, 1, -1):
+                    if self.fl.cell_ok(x, y0 + dy, z, (me,)):
+                        p = (x + 0.5, y0 + dy, z + 0.5)
+                        if all(math.hypot(p[0] - q[0], p[2] - q[2]) >= 4 for q in out):
+                            out.append(p)
+                        break
+                else:
+                    continue
+                break
+            if len(out) >= most:
+                break
+        return [P3(p) for p in out]
+
+    def crowd_spots(self, me, post, most):
+        """Where a small crowd stands before an NPC: a half ring 3 to 4 blocks in front, standable cells."""
+        at, yaw = post["at"], post["yaw"]
+        fx, fz = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+        x0, y0, z0 = at[0], int(round(at[1] + 0.49)), at[2]
+        out = []
+        for ang in (0, 35, -35, 65, -65, 15, -15, 50, -50):
+            a = math.radians(ang)
+            dx, dz = fx * math.cos(a) - fz * math.sin(a), fx * math.sin(a) + fz * math.cos(a)
+            for r in (3.5, 4.5, 3.0):
+                x, z = int(math.floor(x0 + dx * r)), int(math.floor(z0 + dz * r))
+                hit = False
+                for dy in (0, 1, -1):
+                    if self.fl.cell_ok(x, y0 + dy, z, (me,)):
+                        p = (x + 0.5, y0 + dy, z + 0.5)
+                        if all(math.hypot(p[0] - q[0], p[2] - q[2]) >= 1.4 for q in out):
+                            out.append(p)
+                            hit = True
+                        break
+                if hit:
+                    break
+            if len(out) >= most:
+                break
+        return [P3(p) + [yaw_to(p[0], p[2], x0, z0)] for p in out]
+
+    # ---------------------------------------------------------------- all of it
+    def build(self):
+        for me, spec in CAST.items():
+            if me not in self.stages:
+                continue
+            main, yaw = self.main_post(me)
+            self.live(me, spec, main, yaw)
+        self.ambient()
+        return self
+
+    def proof(self):
+        """A few blocks the jar checks before it spawns the ambient cast: the floor under some of their posts."""
+        out = []
+        for sid in sorted(self.cast)[:10]:
+            at = self.npcs[sid]["posts"]["main"]["at"]
+            x, y, z = int(math.floor(at[0])), int(round(at[1] + 0.49)) - 1, int(math.floor(at[2]))
+            out.append([x, y, z, self.d.name(x, y, z)])
+        return out
+
+
+SLIM_SKINS = {"life_fishwife", "life_baker", "life_herbalist", "life_clothier", "life_docker"}
+
+
+def stable(s):
+    h = 0
+    for ch in s:
+        h = (h * 131 + ord(ch)) & 0x7FFFFFFF
+    return h
+
+
+def trade_of(name):
+    """What a keeper's name says about the trade: stall_fish -> fish, gull_netmender -> netmender ..."""
+    if not name:
+        return None
+    parts = str(name).lower().replace("-", "_").split("_")
+    for p in reversed(parts):
+        if p in TRADES:
+            return p
+        if p in ALIASES:
+            return ALIASES[p]
+    return "porter"
+
+
+def evening_of(at):
+    """Where the people of a district spend the evening: the harbour's tavern, the capital's inn, else at home."""
+    best = None
+    for (name, x, z, r) in P.DISTRICTS:
+        d = math.hypot(at[0] - x, at[2] - z) / float(r)
+        if d <= 1.1 and (best is None or d < best[0]):
+            best = (d, name)
+    name = best[1] if best else None
+    return {"Anker Harbour": "tavern", "Lullvane": "inn"}.get(name, "home")
+
+
+# ================================================================================================ the props' codes
+def prop_codes():
+    """life_props.py's codes (the jar reads them from here: nothing to change in Java when they move)."""
+    sys.path.insert(0, os.path.join(ITEMS, "tools"))
+    try:
+        import life_props
+        return dict(sorted(life_props.CODES.items(), key=lambda kv: kv[1]))
+    except Exception:                                                   # noqa: BLE001
+        return {}
+
+
+# ================================================================================================ out
+def build(I, rows, out_dir, cfg=OUT, copy=True):
+    L = Life(I, out_dir).build()
+    ev = L.events()
+    data = {
+        "version": VERSION,
+        "world": WORLD,
+        "note": "Written by AetherionHub/tools/mainisle/life.py from the built island; AetherionQuests bundles it as "
+                "life/quests-life.json (a file of this name in the plugin's folder wins). Points [x, y, z]: x and z the "
+                "cell's middle, y where the feet stand. Yaw: 0 south, 90 west, 180 north, -90 east. hours: [from, to, "
+                "posts] in ticks of the day (0 = 06:00), the posts walked in turn. walks: 'a>b' (walked back the other "
+                "way too), every leg on the floor with a body's width clear. Computed on the blocks, never walked.",
+        "slots": [[s, a, b] for s, a, b in SLOTS],
+        "acts": ACTS,
+        "hands": HAND,
+        "props": prop_codes(),
+        "proof": L.proof(),
+        "npcs": L.npcs,
+        "cast": L.cast,
+        "events": ev,
+    }
+    for me, e in sorted(L.npcs.items()):
+        posts = e["posts"]
+        rows.append(("life", me, "%s; %s" % (e["trade"], ", ".join("%s %s" % (k, " ".join(str(v) for v in p["at"]))
+                                                                   for k, p in posts.items())),
+                     "%d posts, %d walks" % (len(posts), len(e["walks"])), "stays" if e["stay"] else e["day"]))
+    os.makedirs(cfg, exist_ok=True)
+    folders = [cfg, out_dir] if copy else [cfg]                         # the out dir's copy is what check.py reads
+    if os.path.normpath(cfg) == os.path.normpath(OUT) and os.path.isdir(os.path.dirname(BUNDLE)):
+        os.makedirs(BUNDLE, exist_ok=True)
+        folders.append(BUNDLE)                                          # and the jar's
+    for folder in folders:
+        with open(os.path.join(folder, "quests-life.json"), "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(data, fh, indent=1, ensure_ascii=False)
+            fh.write("\n")
+    with open(os.path.join(cfg, "quests-life-cast.yml"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(cast_yaml(L))
+    with open(os.path.join(cfg, "life.md"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(markdown(L, ev))
+    for b in L.bad:
+        print("  life: " + b)
+    walkers = sum(1 for e in L.npcs.values() if len(e["posts"]) > 1)
+    print("life: %d NPCs (%d with walks), %d ambient, %d walks, %d events, %d notes" % (
+        len(L.npcs), walkers, len(L.cast), sum(len(e["walks"]) for e in L.npcs.values()), len(ev), len(L.bad)))
+    return data, L
+
+
+def cast_yaml(L):
+    out = ["# The ambient cast of the main island (life.py): keepers and workers who give no quest. A draft to read;",
+           "# the jar spawns them from quests-life.json (cast + npcs), never from npcs.yml.", ""]
+    for sid in sorted(L.cast):
+        c = L.cast[sid]
+        p = L.npcs[sid]["posts"]["main"]
+        out.append("%s:" % sid)
+        out.append("  name: \"%s\"" % c["name"])
+        out.append("  title: \"%s\"" % c["title"])
+        out.append("  skin: %s" % c["skin"])
+        out.append("  from: \"%s\"" % c["from"])
+        out.append("  at: [%s]" % ", ".join(str(v) for v in p["at"]))
+        out.append("  yaw: %s" % p["yaw"])
+        out.append("  posts: [%s]" % ", ".join(L.npcs[sid]["posts"]))
+        out.append("  lines:")
+        for line in c["lines"]["en"]:
+            out.append("    - \"%s\"" % line.replace('"', '\\"'))
+    return "\n".join(out) + "\n"
+
+
+def markdown(L, ev):
+    out = ["# The life of the main island", "",
+           "Written by `AetherionHub/tools/mainisle/life.py` from the built island. Each NPC's posts (x y z, feet), its",
+           "day and its walks; the jar reads `quests-life.json`.", ""]
+    out += ["| id | trade | day | posts | walks |", "|---|---|---|---|---|"]
+    for me in sorted(L.npcs):
+        e = L.npcs[me]
+        posts = "; ".join("%s %s (%s)" % (k, " ".join("%g" % v for v in p["at"]), ", ".join(p["acts"]) or "-")
+                          for k, p in e["posts"].items())
+        out.append("| %s%s | %s | %s | %s | %d |" % (me, " (ambient)" if me in L.cast else "", e["trade"],
+                                                     "stays" if e["stay"] else e["day"], posts, len(e["walks"])))
+    out += ["", "## Ambient cast", "", "| id | name | title | skin | from |", "|---|---|---|---|---|"]
+    for sid in sorted(L.cast):
+        c = L.cast[sid]
+        out.append("| %s | %s | %s | %s | %s |" % (sid, c["name"], c["title"], c["skin"], c["from"]))
+    out += ["", "## Events", "", "| id | actor | hours | note |", "|---|---|---|---|"]
+    for e in ev:
+        out.append("| %s | %s | %d-%d | %s |" % (e["id"], e["actor"], e["hours"][0], e["hours"][1], e["note"]))
+    if L.bad:
+        out += ["", "## Left out", ""] + ["- " + b for b in L.bad]
+    return "\n".join(out) + "\n"
+
+
+# ================================================================================================ the check
+def check_life(d, rep, path):
+    """check.py's rule: every post of quests-life.json is a cell a body stands in, off the props; every walk's legs
+    walkable on a straight line; the ambient keepers stand clear of every quest NPC's talk room."""
+    if not os.path.exists(path):
+        rep.add("life", True, "no quests-life.json beside this build (places.py writes it)")
+        return
+    data = json.load(open(path, encoding="utf-8"))
+    decor = json.load(open(os.path.join(d.out, "decor.json"), encoding="utf-8"))
+    stages = {n["name"]: n for n in d.isle["notes"] if n.get("key") == "stage" and n.get("name")}
+    fl = Floor(d, decor.get("props", []), {})
+    bad, posts, legs = [], 0, 0
+    for me, e in sorted(data.get("npcs", {}).items()):
+        for k, p in e.get("posts", {}).items():
+            posts += 1
+            x, y, z = p["at"]
+            fy = int(round(y + 0.49))
+            if not fl.point_ok(x, fy, z, props=(k != "main")):
+                bad.append("%s %s at %s: no stand" % (me, k, p["at"]))
+            aux = p.get("aux")
+            if aux:
+                way = aux["way"]
+                for a, b in zip(way, way[1:]):
+                    legs += 1
+                    if fl.segment((a[0], int(round(a[1] + 0.49)), a[2]), (b[0], int(round(b[1] + 0.49)), b[2]),
+                                  ends=(way[0], way[-1])) is None:
+                        bad.append("%s %s carry leg %s -> %s: not walkable" % (me, k, a, b))
+        for key, w in e.get("walks", {}).items():
+            way = w["way"]
+            ends = (way[0], way[-1])
+            for a, b in zip(way, way[1:]):
+                legs += 1
+                fa = (a[0], int(round(a[1] + 0.49)), a[2])
+                fb = (b[0], int(round(b[1] + 0.49)), b[2])
+                if fl.segment(fa, fb, ends=ends) is None and fl.segment(fb, fa, ends=ends) is None:
+                    bad.append("%s %s: leg %s -> %s not walkable" % (me, key, a, b))
+    rep.add("life_posts", not any("no stand" in b for b in bad),
+            "%d posts of %d NPCs, every one a cell to stand in: %s" % (
+                posts, len(data.get("npcs", {})), "; ".join(b for b in bad if "no stand" in b)[:600] or "all"))
+    rep.add("life_walks", not any("walkable" in b for b in bad),
+            "%d legs of walks, each on the floor with a body's width clear: %s" % (
+                legs, "; ".join(b for b in bad if "walkable" in b)[:600] or "all"))
+    near = []
+    for sid in data.get("cast", {}):
+        p = data["npcs"].get(sid, {}).get("posts", {}).get("main")
+        if p is None or sid in stages:
+            continue
+        for n, st in stages.items():
+            if n == sid:
+                continue
+            if abs(st["y"] - p["at"][1]) <= 4 and math.hypot(st["x"] + 0.5 - p["at"][0],
+                                                             st["z"] + 0.5 - p["at"][2]) < AMBIENT_OFF_STAGE - 0.01:
+                near.append("%s %.1f from %s" % (sid, math.hypot(st["x"] + 0.5 - p["at"][0],
+                                                                 st["z"] + 0.5 - p["at"][2]), n))
+    rep.add("life_keepers", not near, "ambient keepers %d+ blocks from every quest NPC's stage: %s" % (
+        AMBIENT_OFF_STAGE, "; ".join(near) or "all"))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    import places
+    I = places.Isle(sys.argv[1])
+    rows = []
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    data, L = build(I, rows, args[0], args[1] if len(args) > 1 else OUT, copy="--copy" in sys.argv)

@@ -26,15 +26,16 @@ DIRS = kit.DIRS
 OPP = kit.OPP
 
 # what rightly stands on a road's cells: the rails' carts, the bridges' names
-ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat"}
+ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
-             "tollbar", "wallmap", "kings_tomb"}
+             "pump", "tollbar", "wallmap", "kings_tomb"}
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
              "wallmap", "awning"}
 
 # notes that are places, not things
-MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate"}
+MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate",
+           "crew"}
 
 # two sit on a bench, one on the Proctor's chair: (right, front) of the model's middle at scale 1
 decor.SEATS.update({"town_bench": ((-0.47, 0.0), (0.47, 0.0)), "stone_bench": ((-0.47, 0.0), (0.47, 0.0)),
@@ -473,6 +474,13 @@ SIMPLE = {
     "winch": ("winch", 1.2, "floor", dict(body=((0, 0, 0),))),
     "theodolite": ("theodolite", 1.1, "floor", dict(post=1)),
     "barrow": ("wheelbarrow", 1.1, "floor", {}),
+    "orebin": ("ore_bin", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "railbuffer": ("rail_buffer", 1.0, "floor", {}),
+    "rockdrill": ("rock_drill", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "cribtable": ("mine_crib", 1.0, "floor", dict(body=((0, 0, 0), (-1, 0, 0)))),
+    "coats": ("mine_coats", 1.0, "wall", {}),
+    "pump": ("mine_pump", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "dangerboard": ("mine_board_danger", 1.0, "floor", {}),
     # the farms
     "haystack": ("hay_rick", 0.85, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "dungheap": ("dung_heap", 1.3, "floor", {}),
@@ -533,13 +541,37 @@ SIMPLE = {
     "tubtree": ("tub_tree", 1.15, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "tubbush": ("tub_bush", 1.0, "floor", dict(body=((0, 0, 0),))),
     "trough": ("flower_trough", 1.0, "floor", dict(body=((0, 0, 0),))),
+    # 2026-12-17, Lullvane: flowers by a door ("trough" itself is the water trough, Placer.trough), and the goods
+    # a shop sets out that say its trade (capital_props.py)
+    "flowerbox": ("flower_trough", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "longclock": ("ware_clock", 1.0, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
+    "dressform": ("ware_dressform", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "bootbench": ("ware_boots", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "jewelcase": ("ware_jewels", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "meatrack": ("ware_meat", 1.0, "floor", dict(body=((0, 0, 0), (0, 1, 0)))),
     "cask": ("cask", 1.0, "floor", dict(body=((0, 0, 0),))),
     "case": ("case", 1.0, "floor", dict(body=((0, 0, 0),))),
     "pots": ("pots", 1.0, "floor", {}),
     "barrels": ("barrels", 1.1, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
     "crates": ("cargo", 1.05, "floor", dict(body=((0, 0, 0), (1, 0, 0)))),
     "ropecoil": ("rope_coil", 1.1, "floor", {}),
+    # the harbour's boats ashore, its yards' work, the market stalls' wares (2026-12-17)
+    "beachedboat": ("boat_beached", 1.5, "floor", dict(body=((0, 0, -1), (0, 0, 0), (0, 0, 1)))),
+    "trestleboat": ("boat_trestles", 1.4, "floor", dict(body=((0, 0, -1), (0, 0, 0), (0, 0, 1)))),
+    "netpoles": ("net_poles", 1.0, "floor", {}),
+    "sailspread": ("sail_spread", 1.3, "floor", {}),
+    "cooperwork": ("cooper_work", 1.1, "floor", dict(body=((0, 0, 0),))),
+    "ropejack": ("rope_jack", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "ropestake": ("rope_stake", 1.0, "floor", {}),
+    "breadwares": ("wares_bread", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "brinewares": ("wares_brine", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "tackwares": ("wares_tack", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "aletable": ("ale_table", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "oarrack": ("oar_rack", 1.0, "wall", {}),
 }
+# boats on the water: (model, scale, her waterline in the model's px). The note is the cell over the water at her
+# middle; "face" is where her bow points, "turn" a few degrees more.
+AFLOAT = {"mooredboat": ("boat_moored", 1.5, 3.0), "lighter": ("lighter", 2.2, 3.0)}
 
 STANDING = {"pickrack": ("road_tools", 1.1)}
 
@@ -633,7 +665,12 @@ class Placer:
         x, y, z = n["x"], n["y"], n["z"]
         kind = n.get("kind") or {"trader": "stall_produce", "gear_trader": "stall_gear"}.get(n.get("npc")) \
             or STALLS[n["n"] % len(STALLS)]
-        e = decor.add(w, kind, x, y, z, yaw=yaw_of(n["facing"]))
+        if kind not in decor.KINDS:                                       # a stall of the world family (capital_props:
+            e = put(w, kind, x + 0.5, y, z + 0.5, yaw=yaw_of(n["facing"]), src="stall")   # honey, flowers)
+            glow(w, e, 13)
+            body(w, x, y, z, decor.STALL_BODY, e["yaw"])
+        else:
+            e = decor.add(w, kind, x, y, z, yaw=yaw_of(n["facing"]))
         e["src"] = "stall"
         self.done("stall")
 
@@ -907,6 +944,45 @@ class Placer:
         put(w, "kibble", x + 0.5, y - 1, z + 0.5, scale=1.0, src="kibble")       # two cells: the bucket, its chain
         self.done("kibble")
 
+    def cage(self, n):
+        """The shaft's cage at its station: three blocks every way round the note's cell (the shaft's middle), all
+        of them barrier (it is a thing, nobody rides it)."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        e = put(w, "mine_cage", x + 0.5, y, z + 0.5, yaw=yaw_of(n.get("face") or "west"), scale=1.0, src="cage")
+        body(w, x, y, z, [(r, up, f) for r in (-1, 0, 1) for up in (0, 1, 2) for f in (-1, 0, 1)], e["yaw"])
+        self.done("cage")
+
+    def levelboard(self, n):
+        """The board that names a level of the mine: hung on its chains under the beam over the note. A way board
+        (way=True, over an incline's mouth) names the level the incline leads down to on its face and the level it
+        hangs in on its back."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        for k in range(0, 4):
+            if solid(w, x, y + k + 1, z):
+                y += k
+                break
+        else:
+            return self.miss(n, "no beam")
+        name = ("mine_way_" if n.get("way") else "mine_level_") + str(n.get("text") or "2")
+        put(w, name, x + 0.5, y, z + 0.5, yaw=yaw_of(n.get("face") or "south"),
+            scale=1.3, up=1.0 - 1.3, src="levelboard")
+        self.done("levelboard")
+
+    def summitflag(self, n):
+        """A torn pennant on the summit: its pole in the note's cell, the cloth streaming with the wind."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        seat = floor_seat(w, x, y, z)
+        if seat is None:
+            return self.miss(n, "no room")
+        y, up = seat
+        e = put(w, "summit_pennant", x + 0.5, y, z + 0.5, yaw=decor.yaw_toward(WIND[0], WIND[1], "right"),
+                scale=float(n.get("scale", 1.0)), up=up, src="summitflag")
+        e["view"] = FAR                                   # it stands on a wall's post: no chain to bump into
+        self.done("summitflag")
+
     def wheeled(self, n, name, scale, cells):
         w = self.w
         x, y, z, face = n["x"], n["y"], n["z"], n.get("face") or n.get("facing") or "south"
@@ -1074,6 +1150,15 @@ class Placer:
             src="rowboat")
         self.done("rowboat")
 
+    def afloat(self, n, name, scale, line):
+        """A boat lying on the water, her waterline at the water's face (0.875 up its cell)."""
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        up = 0.875 - 1.0 - line / 16.0 * scale
+        put(w, name, x + 0.5 + float(n.get("dx", 0.0)), y, z + 0.5 + float(n.get("dz", 0.0)),
+            yaw=yaw_of(n.get("face") or "south") + float(n.get("turn", 0.0)), scale=scale, up=up, src=n["key"])
+        self.done(n["key"])
+
     def eeltraps(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
@@ -1186,6 +1271,12 @@ class Placer:
             return self.cargo(n)
         if k == "kibble":
             return self.kibble(n)
+        if k == "cage":
+            return self.cage(n)
+        if k == "levelboard":
+            return self.levelboard(n)
+        if k == "summitflag":
+            return self.summitflag(n)
         if k == "wagon":
             return self.wheeled(n, "wagon", 1.4, ((0, 0, -1), (0, 0, 0), (0, 0, 1)))
         if k == "timberwagon":
@@ -1235,6 +1326,10 @@ class Placer:
             return self.rowboat(n)
         if k == "eeltraps":
             return self.eeltraps(n)
+        if k in AFLOAT:
+            return self.afloat(n, *AFLOAT[k])
+        if k == "firepit":
+            return self.fire(n, "fire_pit", 1.2, 13)
         if k == "timberstack":
             return self.simple(n, "timber_stack", 1.2, "floor", dict(body=((0, 0, 0),)))
         if k in SIMPLE:

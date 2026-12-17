@@ -65,8 +65,8 @@ final class KipLine {
     private static final int BOARD_TICKS = 30;
     private static final int CMD_RAIL = 8410;
     private static final int CMD_BUFFER = 8411;
-    private static final int CMD_CART = 8412;
-    private static final int CMD_LOAD = 8413;
+    static final int CMD_CART = 8412;                        // also Senara's cart in the Shabby Mine (MineCrew)
+    static final int CMD_LOAD = 8413;
     private static final int CMD_BIN = 8414;
     private static final int CMD_RACK = 8415;
     private static final int CMD_BARROW = 8417;
@@ -81,7 +81,7 @@ final class KipLine {
     private static final int TIP_TICKS = 36;
     private static final double LEVER_NEAR = 16.0;
     private static final Vector3f PIVOT = new Vector3f(0f, (5.8f - 8f) / 16f, (12.4f - 8f) / 16f);
-    private static final float TIP_ANGLE = (float) Math.toRadians(38.0);
+    static final float TIP_ANGLE = (float) Math.toRadians(38.0);
     private static final String MARK_POINTS = "scene_kip_points";
     private static final String MARK_JOB = "scene_kip_job";
 
@@ -908,7 +908,7 @@ final class KipLine {
 
     // ------------------------------------------------------------------ the props
 
-    private static ItemStack model(int cmd) {
+    static ItemStack model(int cmd) {
         ItemStack item = new ItemStack(Material.TURTLE_SCUTE);
         ItemMeta meta = item.getItemMeta();
         if (meta != null) {
@@ -1062,7 +1062,7 @@ final class KipLine {
         props.add(leverHandle);
     }
 
-    private Transformation pose(float angle) {
+    static Transformation pose(float angle) {
         Quaternionf tipQ = new Quaternionf().rotateX(angle);
         Vector3f moved = tipQ.transform(new Vector3f(PIVOT));
         Vector3f shift = new Vector3f(PIVOT).sub(moved).add(0f, 0.5f, 0f);

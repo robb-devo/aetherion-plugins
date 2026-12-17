@@ -1693,7 +1693,8 @@ public final class WildlifeLooks implements Listener {
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             World world = player.getWorld();
-            if (!isLivingOverworld(world)) {
+            // a locked world (the main island) has no wildlife but ours: the pens and what our systems keep
+            if (!isLivingOverworld(world) || LandAnimals.locked(world)) {
                 continue;
             }
             Location at = player.getLocation();

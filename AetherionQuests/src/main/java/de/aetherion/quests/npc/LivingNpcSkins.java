@@ -40,7 +40,8 @@ public final class LivingNpcSkins {
 
     /** Cast skins painted with slim (3px) arms. */
     private static final Set<String> SLIM = Set.of("ledger", "preset_mystic", "preset_townsfolk", "exile_mother",
-            "lighthouse_keeper", "beekeeper", "painter", "ash_scout");
+            "lighthouse_keeper", "beekeeper", "painter", "ash_scout",
+            "life_fishwife", "life_baker", "life_clothier", "life_herbalist", "life_docker");
 
     /** Every bundled cast skin (placed NPCs + editor presets). */
     private static final Set<String> CAST = Set.of(
@@ -60,8 +61,15 @@ public final class LivingNpcSkins {
             "ferryman", "orrin", "exile_lamplighter", "exile_sentry", "exile_usher", "exile_gardener",
             "exile_mother", "exile_keeper",
             "preset_worker", "preset_sailor", "preset_farmer", "preset_guard", "preset_scholar",
-            "preset_mystic", "preset_scout", "preset_rogue", "preset_miner", "preset_townsfolk"
+            "preset_mystic", "preset_scout", "preset_rogue", "preset_miner", "preset_townsfolk",
+            // the island's ambient cast (LifeCast: stall keepers, Gullrest, porters, the watch); shared by trade
+            "life_fishwife", "life_grocer", "life_baker", "life_clothier", "life_spicer", "life_potter",
+            "life_herbalist", "life_chandler", "life_netmender", "life_fisher", "life_porter", "life_watch",
+            "life_docker", "life_gutter", "life_carrier", "life_smoker"
     );
+
+    /** NPC id to the cast skin it wears when that is not its own id (the ambient cast shares skins by trade). */
+    private static final Map<String, String> ALIAS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Old editor preset defaults were well-known creators' accounts. Saved editor NPCs that
@@ -110,11 +118,30 @@ public final class LivingNpcSkins {
     }
 
     public static boolean hasCastSkin(String castId) {
-        return castId != null && CAST.contains(castId.toLowerCase(Locale.ROOT));
+        return castId != null && CAST.contains(skinOf(castId));
     }
 
     public static boolean slim(String castId) {
-        return castId != null && SLIM.contains(castId.toLowerCase(Locale.ROOT));
+        return castId != null && SLIM.contains(skinOf(castId));
+    }
+
+    /** {@code npcId} wears the cast skin {@code skinId} (null: its own again). */
+    public static void alias(String npcId, String skinId) {
+        if (npcId == null) {
+            return;
+        }
+        String key = npcId.toLowerCase(Locale.ROOT);
+        if (skinId == null || !CAST.contains(skinId.toLowerCase(Locale.ROOT))) {
+            ALIAS.remove(key);
+        } else {
+            ALIAS.put(key, skinId.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** The cast skin an NPC wears: its alias, else its own id. */
+    static String skinOf(String npcId) {
+        String key = npcId.toLowerCase(Locale.ROOT);
+        return ALIAS.getOrDefault(key, key);
     }
 
     private static String identifier(String castId) {
@@ -122,7 +149,7 @@ public final class LivingNpcSkins {
     }
 
     public boolean isSigned(String castId) {
-        return castId != null && cache.isString("skins." + castId.toLowerCase(Locale.ROOT) + ".value");
+        return castId != null && cache.isString("skins." + skinOf(castId) + ".value");
     }
 
     /**
@@ -134,7 +161,7 @@ public final class LivingNpcSkins {
         if (npcData == null || !hasCastSkin(castId) || !fancyReady()) {
             return false;
         }
-        String id = castId.toLowerCase(Locale.ROOT);
+        String id = skinOf(castId);
         try {
             Class<?> variantClass = Class.forName("de.oliver.fancynpcs.api.skins.SkinData$SkinVariant");
             Object variant = variant(variantClass, id);
@@ -285,6 +312,12 @@ public final class LivingNpcSkins {
                         remember(castId, skin);
                         plugin.getLogger().info("Cast skin signed: " + castId + " (" + status() + ")");
                         onSigned.accept(castId);
+                        // the NPCs that wear it under another id (the ambient cast) take it off their placeholder too
+                        for (Map.Entry<String, String> a : ALIAS.entrySet()) {
+                            if (a.getValue().equals(castId) && !a.getKey().equals(castId)) {
+                                onSigned.accept(a.getKey());
+                            }
+                        }
                     });
                 } catch (ReflectiveOperationException ignored) {
                 }

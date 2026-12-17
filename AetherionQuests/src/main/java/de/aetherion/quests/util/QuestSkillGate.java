@@ -1,12 +1,19 @@
 package de.aetherion.quests.util;
 
 
+import de.aetherion.core.api.BarChrome;
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.skill.AetherSkill;
 import de.aetherion.items.skill.SkillService;
+import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.model.Quest;
+import de.aetherion.quests.ui.QuestNote;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
 
 
 /**
@@ -101,6 +108,24 @@ public final class QuestSkillGate {
             sb.append("§7").append(name).append(" Lv §f").append(quest.getRequiredSkillLevel());
         }
         return sb.toString();
+    }
+
+
+    /**
+     * Tells the player why a quest cannot start yet (an accept that slipped past the offer, a tracked quest): a note
+     * under the compass, top right (2026-12-17, standing rule: quest status never in the chat, never over the
+     * hotbar). The caption line only when the HUD cannot draw the note (classic HUD, pack off).
+     */
+    public static void tell(Player player, Quest quest, String gateFail) {
+        if (player == null || gateFail == null) {
+            return;
+        }
+        String title = quest == null ? LangPack.msg(player, "quest_gate", "Not yet")
+                : LangPack.questTitle(player, quest.getId(), quest.getTitle());
+        List<String> rows = new ArrayList<>();
+        rows.add(gateFail);
+        rows.add(requirementHint(quest));
+        QuestNote.showOr(player, BarChrome.Icon.WARN, title, NamedTextColor.RED, rows, 140, List.of(gateFail));
     }
 
 

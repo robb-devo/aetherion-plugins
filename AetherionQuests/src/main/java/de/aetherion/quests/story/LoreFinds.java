@@ -1,6 +1,6 @@
 package de.aetherion.quests.story;
 
-import de.aetherion.core.api.Spoken;
+import de.aetherion.core.api.BarChrome;
 
 import de.aetherion.items.lore.StoryLore;
 import de.aetherion.quests.AetherionQuests;
@@ -8,7 +8,9 @@ import de.aetherion.quests.lang.LangPack;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.model.QuestState;
+import de.aetherion.quests.ui.QuestNote;
 import de.aetherion.quests.util.PlayerItems;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -42,8 +44,13 @@ public final class LoreFinds {
     public static ItemStack announce(Player player, StoryLore lore) {
         ItemStack stack = lore.create();
         StoryState.unlockPage(player, lore.findId());
-        Spoken.line(player, LangPack.msg(player, "story.find", "§6✦ Story find §8» §f{0} §8· §7Chronicle page added.")
-                .replace("{0}", lore.displayName()));
+        // a find is status: a note under the compass, top right; the caption plate only when the HUD cannot draw it
+        // (2026-12-17, standing rule: never the chat, never over the hotbar)
+        QuestNote.showOr(player, BarChrome.Icon.STAR, "§6✦ " + LangPack.msg(player, "story.find_title", "Story find"),
+                NamedTextColor.GOLD, List.of("§f" + lore.displayName(),
+                        "§7" + LangPack.msg(player, "story.find_page", "Chronicle page added.")), 160,
+                List.of(LangPack.msg(player, "story.find", "§6✦ Story find §8» §f{0} §8· §7Chronicle page added.")
+                        .replace("{0}", lore.displayName())));
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 0.8f, 0.9f);
         return stack;
     }

@@ -1,5 +1,13 @@
 """The bay's shores outside the harbour: Gullrest, the fishers' hamlet on the west shore, and the Seawatch Light
 on the east head of the bay's mouth.
+
+Gullrest (2026-12-17): Robb walked it and asked "Tackle hat auch ein ganzes village, ohne das was passiert?", and of
+the rowing boats beside the jetty, built of slabs and trapdoors, "die, weg. durch props wenn dann ersetzen". So the
+hamlet works now: two cottages gave their ground to a net yard (nets on poles, a mender, the fire) and a fish yard
+(the gutting table, drying racks, the gutter) on either side of the smokehouse; on the shingle a boat lies on chocks
+being caulked, another hangs upside down on trestles for her paint, two are moored at the jetty, all of them props
+(main_props.py: boat_moored, boat_beached, boat_trestles); creels and coiled rope lie about. Three fisher folk have
+their stages at that work (gull_netmender, gull_caulker, gull_gutter), each twelve blocks from Tackle and each other.
 """
 import math
 import os
@@ -22,6 +30,8 @@ GBOX = (-124, -400, -70, -344)
 GCORE = (-120, -397, -80, -347)
 JETTY = (-73, -373, -57, -371)                  # from the beach out into the bay: x1, z1, x2, z2
 SMOKE = (-91, -370, -85, -364)
+NETYARD = (-96, -390, -80, -374)                # where a cottage stood north of the landing: nets, the mender, the fire
+FISHYARD = (-97, -362, -80, -352)               # where one stood south of the smokehouse: gutting, racks, the gutter
 GSTREETS = [([(-98, -347), (-98, -370)], 4, 2), ([(-107, -370), (-98, -370)], 4, 2),
             ([(-107, -370), (-107, -397)], 4, 2), ([(-96, -372), (-81, -372)], 3, 1)]
 
@@ -69,42 +79,13 @@ def plan(g):
     g.use[(d < 8) & np.isin(g.use, (land.FREE,))] = land.SITE
 
 
-def dinghy(w, x, z, y, along="x", wet=True):
-    """A rowing boat, five long: a floor of slabs between gunwales of trapdoors. (x, z): its low corner."""
-    L, B = 5, 3
-    for i in range(L):
-        for j in range(B):
-            cx, cz = (x + i, z + j) if along == "x" else (x + j, z + i)
-            end = i in (0, L - 1)
-            if end and j != 1:
-                continue
-            if j == 1:
-                st = "spruce_slab[type=top,waterlogged=%s]" % ("true" if wet else "false")
-                if end:
-                    f = {("x", 0): "east", ("x", L - 1): "west", ("z", 0): "south", ("z", L - 1): "north"}[(along, i)]
-                    st = "spruce_stairs[facing=%s,half=top,shape=straight,waterlogged=%s]" % (
-                        f, "true" if wet else "false")
-                w.blocks[y - w.y0, cz - w.z0, cx - w.x0] = w.id("minecraft:" + st)
-                if i == 2:
-                    w.blocks[y + 1 - w.y0, cz - w.z0, cx - w.x0] = w.id(
-                        "minecraft:spruce_slab[type=bottom,waterlogged=false]")          # the thwart
-            else:
-                if along == "x":
-                    f = "south" if j == 0 else "north"
-                else:
-                    f = "east" if j == 0 else "west"
-                w.blocks[y - w.y0, cz - w.z0, cx - w.x0] = w.id(
-                    "minecraft:spruce_slab[type=top,waterlogged=%s]" % ("true" if wet else "false"))
-                w.blocks[y + 1 - w.y0, cz - w.z0, cx - w.x0] = w.id(
-                    "minecraft:spruce_trapdoor[facing=%s,half=bottom,open=true,powered=false,waterlogged=false]" % f)
-
-
 def smokehouse(w, t, lot):
     """The smokehouse: a low stone hut, most of it chimney."""
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d
     st = kit.STYLES["craft"].but(base=kit.FIELDSTONE, roof=kit.SLATE)
     b = kit.Building(c, st, seed=131, ground=4, storey=4, lit=False)
+    b.role = "smokehouse"
     b.wing(0, 0, W - 1, D - 2, floors=1, stone=1, axis="x", prof="plain")
     b.door()
     b.chimney((W - 1) // 2, (D - 2) // 2, wide=2, rise=5)
@@ -126,16 +107,24 @@ def gullrest(w, g, log=print):
     lot = t.reserve(*SMOKE, kind="smoke", face="north")
     t.frontage((2,), {5: 1.5, 7: 3, 9: 2}, {7: 2, 9: 3}, pg=0.15, gaps=(0, 3, 5), margin=2)
     t.frontage((1,), {5: 2, 7: 2}, {7: 2}, pg=0.1, gaps=(0, 3, 5), margin=2)
+    gone = clear_yards(t)
     t.open_sides()
     t.yards()
     t.pave(w, GPAVE)
+    floor = GPAVE["fore"]                                           # the fish yard's floor: trodden gravel and cobbles
+    x1, z1, x2, z2 = FISHYARD
+    for z in range(z1, z2 + 1):
+        for x in range(x1, x2 + 1):
+            if t.get(x, z) == T.YARD and hash01(x, z, 0, 617) < 0.8:
+                w.set(x, GY, z, floor.at(x, GY, z))
     n = 0
     for lt in t.lots:
         if lt.kind == "house":
+            lt.role = "cottage"
             T.house(w, t, lt, GPAL, rng, tall=0.0, ground=4)
             n += 1
     smokehouse(w, t, lot)
-    log("gullrest: %d cottages" % n)
+    log("gullrest: %d cottages and the smokehouse (%d cottages gave their ground to the yards)" % (n, gone))
     c = Canvas(w, 0, 0, 0)
     # the jetty on piles, one step under the beach's top
     x1, z1, x2, z2 = JETTY
@@ -154,19 +143,128 @@ def gullrest(w, g, log=print):
                     y -= 1
                 if (x - x1) % 8 == 0:
                     w.set(x, SEA + 2, z, "dark_oak_log[axis=y]")
-    dinghy(w, x2 - 7, z2 + 2, SEA, "x")
-    dinghy(w, x2 - 5, z1 - 4, SEA, "x")
-    dinghy(w, x2 + 6, z1 - 12, SEA, "z")
     kit.note(c, "stage", x1 - 4, kit.feet(w, x1 - 4, z1 + 1, GY + 3), z1 + 1, name="fisher", facing="east")
     kit.note(c, "netrack", x1 - 2, SEA + 2, z2 + 6)
     kit.note(c, "netrack", x1 - 3, SEA + 2, z1 - 8)
     kit.lamp(c, x2, SEA + 2, z1 + 1, "post")
+    work(w, c, log)
     out = os.environ.get("MAINISLE_PLANS")
     if out:
         t.picture(os.path.join(out, "gullrest_plan.png"))
     g.towns = getattr(g, "towns", {})
     g.towns["gullrest"] = t
     return t
+
+
+def clear_yards(t):
+    """The cottages whose plots fall in the net yard or the fish yard are not built: their ground is a yard."""
+    keep, gone = [], 0
+    for lt in t.lots:
+        cx, cz = (lt.x1 + lt.x2) / 2.0, (lt.z1 + lt.z2) / 2.0
+        if lt.kind == "house" and any(a <= cx <= c and b <= cz <= d for (a, b, c, d) in (NETYARD, FISHYARD)):
+            s = t.sl(lt.x1, lt.z1, lt.x2, lt.z2)
+            t.use[s] = T.FREE
+            t.lot_id[s] = 0
+            gone += 1
+            continue
+        keep.append(lt)
+    t.lots[:] = keep
+    return gone
+
+
+def work(w, c, log=print):
+    """What the hamlet does: the nets, the boats, the catch. Three fisher folk at it (their stages twelve blocks from
+    Tackle and from each other, the talk room before each kept clear), the boats as props, the creels and gear."""
+    def at(key, x, z, top=GY + 3, **kw):
+        kit.note(c, key, x, kit.feet(w, x, z, top), z, **kw)
+
+    # the net yard: the mender before a line of nets on their poles, a boat upside down on trestles for her paint,
+    # the fire behind the nets
+    at("stage", -90, -380, name="gull_netmender", facing="south")
+    for x in (-93, -90, -87):
+        at("netpoles", x, -382, face="south")
+    at("ropecoil", -84, -384, face="east")
+    at("trestleboat", -85, -377, face="east")
+    at("firepit", -88, -387)
+    at("woodpile", -94, -388, face="east")
+    at("choppingblock", -92, -386)
+    at("eeltraps", -82, -378)
+    at("eeltraps", -83, -383)
+    # the shingle: a boat on her chocks being caulked, the caulker on the terrace above her, looking at his work
+    at("stage", -74, -387, name="gull_caulker", facing="east")
+    at("beachedboat", -69, -387, face="north")
+    at("eeltraps", -72, -393)
+    # the fish yard: the gutting table, the racks, the smokehouse's wood
+    at("stage", -83, -358, name="gull_gutter", facing="north")
+    at("fishtable", -83, -356, face="north")
+    at("fishrack", -88, -357, face="east")
+    at("fishrack", -88, -354, face="east")
+    at("barrels", -80, -355, face="west")
+    at("bucket", -81, -356)
+    at("woodpile", -88, -362, face="north")
+    for z in (-360, -356):                                          # the flakes on the shingle, the catch drying
+        at("fishrack", -78, z, face="east")
+    at("eeltraps", -72, -375)
+    # the jetty: two boats on their painters, creels at its edge
+    kit.note(c, "mooredboat", -64, SEA + 1, -369, face="east", turn=-5)
+    kit.note(c, "mooredboat", -61, SEA + 1, -376, face="west", turn=7)
+    kit.note(c, "eeltraps", -60, SEA + 2, -371)
+    log("gullrest: 3 fisher folk at work, 4 boats (props), the net and fish yards")
+
+
+def lantern(w, c, cx, cz, gy):
+    """The Seawatch Light's lantern on its gallery (floor at gy): an octagon of glass, three panes to a side
+    in an iron frame (the landward side is the door out onto the gallery), the lamp on its stand; over it a
+    cornice on corbels and a bell-cast cap of teal stone, flared over the gallery, with its finial."""
+    def ring(dx, dz):
+        return (abs(dx) == 3 and abs(dz) <= 2) or (abs(dz) == 3 and abs(dx) <= 2)
+
+    for k in range(1, 5):
+        y = gy + k
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                if not ring(dx, dz) and not (abs(dx) == 2 and abs(dz) == 2):
+                    continue
+                x, z = cx + dx, cz + dz
+                post = abs(dx) == 2 or abs(dz) == 2
+                door = dz == 3 and abs(dx) <= 1
+                if k == 4:
+                    w.set(x, y, z, "polished_tuff")
+                elif post or (door and dx != 0):
+                    w.set(x, y, z, "iron_bars")                # an iron frame: the lantern is glass
+                elif door:
+                    w.set(x, y, z, "air" if k <= 2 else "polished_tuff")
+                else:
+                    w.set(x, y, z, "glass_pane")
+    w.set(cx, gy + 1, cz, "polished_tuff")
+    kit.note(c, "beacon", cx, gy + 2, cz)
+    w.set(cx, gy + 2, cz, "light[level=15]")
+    # the cornice: corbels one out from the lantern's top
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            if max(abs(dx), abs(dz)) == 4 and abs(dx) + abs(dz) <= 5:
+                face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
+                w.set(cx + dx, gy + 4, cz + dz, stair("polished_tuff", face, top=True))
+    # the cap: rings of teal stone, wide over the gallery, steeper to the top
+    radii = (4.4, 3.5, 2.8, 2.2, 1.7, 1.2, 0.8)
+    for k, r in enumerate(radii):
+        inner = radii[k + 1] if k + 1 < len(radii) else -1.0
+        y = gy + 5 + k
+        for dx in range(-5, 6):
+            for dz in range(-5, 6):
+                d = math.hypot(dx, dz)
+                if d > r:
+                    continue
+                x, z = cx + dx, cz + dz
+                if d > inner and (dx or dz):
+                    face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
+                    w.set(x, y, z, stair("dark_prismarine", face))
+                else:
+                    w.set(x, y, z, "dark_prismarine")
+    top = gy + 5 + len(radii)
+    w.set(cx, top, cz, "tuff_brick_wall")
+    w.set(cx, top + 1, cz, "iron_bars")
+    w.set(cx, top + 2, cz, "iron_bars")
 
 
 def lighthouse(w, g, log=print):
@@ -243,38 +341,7 @@ def lighthouse(w, g, log=print):
     w.set(cx, gy, cz + 1, "air")
     w.set(cx, gy, cz, "spruce_log[axis=y]")
     w.set(cx, gy, cz + 1, "ladder[facing=south]")
-    # the lantern: glass between posts, the lamp on its stand, the cap
-    for k in range(1, 5):
-        for dx in range(-3, 4):
-            for dz in range(-3, 4):
-                d = math.hypot(dx, dz)
-                x, y, z = cx + dx, gy + k, cz + dz
-                if 2.0 < d <= 3.0:
-                    corner = abs(dx) == abs(dz) or dx == 0 or dz == 0
-                    if k == 4:
-                        w.set(x, y, z, "polished_tuff")
-                    elif corner and abs(dx) == abs(dz):
-                        w.set(x, y, z, "polished_tuff")
-                    else:
-                        w.set(x, y, z, "glass_pane")
-    w.set(cx, gy + 1, cz + 3, "air")
-    w.set(cx, gy + 2, cz + 3, "air")                                     # the way out onto the gallery
-    w.set(cx, gy + 1, cz, "polished_tuff")
-    kit.note(c, "beacon", cx, gy + 2, cz)
-    w.set(cx, gy + 2, cz, "light[level=15]")
-    for k, r in enumerate((3.6, 2.6, 1.6, 0.6)):
-        for dx in range(-4, 5):
-            for dz in range(-4, 5):
-                d = math.hypot(dx, dz)
-                if d <= r + 0.3:
-                    x, y, z = cx + dx, gy + 5 + k, cz + dz
-                    if d > r - 0.8 and k < 3:
-                        face = ("west" if dx > 0 else "east") if abs(dx) >= abs(dz) else ("north" if dz > 0 else "south")
-                        w.set(x, y, z, stair("dark_prismarine", face))
-                    else:
-                        w.set(x, y, z, "dark_prismarine")
-    w.set(cx, gy + 9, cz, "tuff_brick_wall")
-    w.set(cx, gy + 10, cz, "iron_bars")
+    lantern(w, c, cx, cz, gy)
     # the keeper's cottage
     t = T.Town("seawatch", (cx - 16, cz - 12, cx + 16, cz + 14), y0, seed=141)
     lot = t.reserve(cx + 7, cz - 3, cx + 13, cz + 5, kind="cottage", face="south")

@@ -1,9 +1,7 @@
 package de.aetherion.quests.listener;
 
-import de.aetherion.core.api.Spoken;
 
 
-import de.aetherion.core.api.ActionBarLane;
 import de.aetherion.core.AetherKeys;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.manager.QuestManager;
@@ -122,11 +120,14 @@ public class QuestObjectiveListener implements Listener {
                 if (!player.isOnline()) {
                     return;
                 }
-                Spoken.line(player, "§6Lark §8» §fNice throw. Come talk to me — equip lesson is next.");
-                ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                        "→ Lark · equip lesson",
-                        net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE
-                ));
+                // Lark's own voice: the talk field when the player stands with her, the caption plate only from
+                // afar; the next step as a note under the compass, never over the hotbar (2026-12-17)
+                de.aetherion.quests.npc.LivingNpcProfile.say(player, "lark", "Lark", de.aetherion.quests.lang.LangPack
+                        .say(player, "lark.nice_throw", "Nice throw. Come talk to me — equip lesson is next."));
+                de.aetherion.quests.ui.QuestNote.show(player, de.aetherion.core.api.BarChrome.Icon.QUEST,
+                        "§d➥ Lark", net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                        java.util.List.of("§f" + de.aetherion.quests.lang.LangPack.say(player, "lark.equip_next",
+                                "Equip lesson")), 140);
                 de.aetherion.quests.ui.QuestProgressDisplay.showProgress(player, questManager);
             };
             if (plugin != null) {

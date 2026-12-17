@@ -17,6 +17,8 @@ import java.util.Map;
 public final class LivingNpcProfile {
 
     private static final Map<String, LivingNpcProfile> BY_ID = new HashMap<>();
+    /** Ids of the ambient cast (registerAmbient), the only ones that may be taken away again. */
+    private static final java.util.Set<String> AMBIENT = new java.util.HashSet<>();
 
     /*
      * Skins: every living host wears an original cast skin painted for Aetherion
@@ -324,6 +326,35 @@ public final class LivingNpcProfile {
         return new Builder(id, subtitle, color, chat);
     }
 
+    /**
+     * One of the island's ambient cast (LifeCast, from the plan of life.py): a keeper or worker without a quest. Its
+     * badge shows {@code icon} (the trade), the leather is the placeholder until its cast skin is signed.
+     */
+    public static void registerAmbient(String id, String subtitle, NamedTextColor color, String chat, Material icon,
+                                       Color leather, boolean slim) {
+        if (id == null || id.isBlank()) {
+            return;
+        }
+        String key = id.toLowerCase(Locale.ROOT).trim();
+        if (BY_ID.containsKey(key) && !AMBIENT.contains(key)) {
+            return;
+        }
+        Builder b = p(key, subtitle, color, chat).hand(icon).leather(leather).chest().boots();
+        if (slim) {
+            b.slim();
+        }
+        put(b);
+        AMBIENT.add(key);
+    }
+
+    /** The ambient cast goes again (its plan is not for this island). Never removes one of the fixed cast. */
+    public static void unregisterAmbient(String id) {
+        String key = id == null ? null : id.toLowerCase(Locale.ROOT).trim();
+        if (key != null && AMBIENT.remove(key)) {
+            BY_ID.remove(key);
+        }
+    }
+
     private static void put(Builder builder) {
         BY_ID.put(builder.id, builder.build());
     }
@@ -444,8 +475,8 @@ public final class LivingNpcProfile {
         }
         String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
         de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
-        if (paged != null && of(npcId) != null && paged.wouldPage(player, npcId)
-                && paged.line(player, npcId, displayName, filled)) {
+        if (paged != null && (of(npcId) != null || de.aetherion.quests.talk.GuestSpeakers.has(npcId))
+                && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
             return;
         }
         long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, npcId, filled);
@@ -466,7 +497,8 @@ public final class LivingNpcProfile {
     ) {
         String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
         LivingNpcProfile profile = of(npcId);
-        if (profile != null) {
+        // a guest speaker (an editor NPC answering an offer) talks in its own field like the cast
+        if (profile != null || de.aetherion.quests.talk.GuestSpeakers.has(npcId)) {
             de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
             if (paged != null && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
                 return; // paged bubble took it: the chat only gets the log line later

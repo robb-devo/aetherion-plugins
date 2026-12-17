@@ -26,7 +26,7 @@ zones:
   620db057-2aaa-5a72-bdfc-2a25f43bc7e8:
     type: shabby_mine
     world: world
-    x: 82.5
-    y: 80.0
-    z: 116.5
-    radius: 26
+    x: 86.5
+    y: 60.0
+    z: 121.5
+    radius: 37

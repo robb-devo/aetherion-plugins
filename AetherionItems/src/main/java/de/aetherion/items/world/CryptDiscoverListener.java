@@ -1,10 +1,7 @@
 package de.aetherion.items.world;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.HudStage;
-
-import de.aetherion.core.api.ActionBarLane;
-import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
-import net.kyori.adventure.title.Title;
 
 import org.bukkit.Sound;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -14,24 +11,24 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.time.Duration;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
 /**
- * First time a player enters the Borderlands Crypt (Y ≤ 55) → new-area discover polish,
- * plus a light recurring cue while they stay below the ceiling.
+ * First time a player enters the Borderlands Crypt (Y ≤ 55): the place's banner as a moment, under the top bar.
+ *
+ * <p>2026-12-17 (standing rule: hints never in the chat, never as a vanilla title, never over the hotbar): the
+ * discovery said itself four times (a big title, a line over the hotbar, two chat lines) and then put "Crypt ·
+ * Danger" over the hotbar every three seconds for as long as one stayed down there. Now it is one banner, in the
+ * reader's language; the place plate top right names the Crypt while one is in it.
  */
 public final class CryptDiscoverListener implements Listener, Runnable {
-
-    private static final int CUE_EVERY_TICKS = 60;
 
     private final JavaPlugin plugin;
     private final MobZoneService mobZones;
     private final File file;
     private final Set<UUID> discovered = new HashSet<>();
-    private int tick;
 
     public CryptDiscoverListener(JavaPlugin plugin, MobZoneService mobZones) {
         this.plugin = plugin;
@@ -44,8 +41,6 @@ public final class CryptDiscoverListener implements Listener, Runnable {
 
     @Override
     public void run() {
-        tick++;
-        boolean cuePulse = tick % CUE_EVERY_TICKS == 0;
         for (Player player : plugin.getServer().getOnlinePlayers()) {
             if (player == null || !player.isOnline()) {
                 continue;
@@ -53,17 +48,9 @@ public final class CryptDiscoverListener implements Listener, Runnable {
             if (mobZones == null || !mobZones.inCrypt(player.getLocation())) {
                 continue;
             }
-            if (!discovered.contains(player.getUniqueId())) {
-                if (discovered.add(player.getUniqueId())) {
-                    save();
-                    announce(player);
-                }
-                continue;
-            }
-            if (cuePulse) {
-                ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
-                        "§5Crypt §8· §cDanger"
-                ));
+            if (discovered.add(player.getUniqueId())) {
+                save();
+                announce(player);
             }
         }
     }
@@ -71,16 +58,10 @@ public final class CryptDiscoverListener implements Listener, Runnable {
     private void announce(Player player) {
         player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 0.85f);
         player.playSound(player.getLocation(), Sound.AMBIENT_CAVE, 0.55f, 0.7f);
-        HudStage.title(player, Title.title(
-                LegacyComponentSerializer.legacySection().deserialize("§5§lNEW AREA"),
-                LegacyComponentSerializer.legacySection().deserialize("§fCrypt §8· §cDanger"),
-                Title.Times.times(Duration.ofMillis(250), Duration.ofMillis(2600), Duration.ofMillis(500))
-        ));
-        ActionBarLane.show(player, LegacyComponentSerializer.legacySection().deserialize(
-                "§5✦ §fCrypt §7discovered"
-        ));
-        player.sendMessage("§5✦ §eNew area: §fCrypt§e.");
-        player.sendMessage("§7Something stronger waits in the dark. Be careful.");
+        boolean german = AetherServices.german(player);
+        HudStage.burst(player, german ? "Die Krypta" : "The Crypt", german
+                ? "Neues Gebiet · Stärkeres lauert in der Tiefe"
+                : "New area · something stronger waits in the dark");
     }
 
     /** A player wipe: the crypt is undiscovered again for this player. */

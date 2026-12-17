@@ -92,6 +92,9 @@ public class PetSpawnManager {
 
     private final List<PetEntity> activePets;
 
+    /** {@code pet-spawns.town-pets}: {@code village} (default) lets the town's own pets live there, {@code none} none. */
+    private final boolean townPets;
+
     private BukkitRunnable spawnTask;
 
 
@@ -103,6 +106,18 @@ public class PetSpawnManager {
 
         this.activePets =
                 new ArrayList<>();
+
+        this.townPets =
+                !"none".equalsIgnoreCase(plugin.getConfig().getString("pet-spawns.town-pets", "village"));
+    }
+
+    /** Where this pet may appear at all (Robb 2026-12-17): {@link PetGround}. */
+    private boolean belongs(
+            PetDefinition definition,
+            PetSpawnType spawnType,
+            Location location
+    ) {
+        return PetGround.allows(definition, spawnType, location, townPets);
     }
 
 
@@ -526,7 +541,8 @@ public class PetSpawnManager {
                     farm,
                     spawnType
             )
-                    && !PetSpawnZones.isBlocked(farm)) {
+                    && !PetSpawnZones.isBlocked(farm)
+                    && belongs(definition, spawnType, farm)) {
 
                 return farm;
             }
@@ -565,7 +581,8 @@ public class PetSpawnManager {
                         habitatSpawn,
                         spawnType
                 )
-                        && !PetSpawnZones.isBlocked(habitatSpawn)) {
+                        && !PetSpawnZones.isBlocked(habitatSpawn)
+                        && belongs(definition, spawnType, habitatSpawn)) {
 
                     if (spawnType != PetSpawnType.SURFACE
                             || definition.getHabitat() == PetHabitat.MUSHROOM
@@ -639,6 +656,11 @@ public class PetSpawnManager {
                             playerLocation.getY(),
                             z
                     );
+
+            // a town takes only its own pets: no search there for any other
+            if (!PetGround.townAllows(definition, location, townPets)) {
+                continue;
+            }
 
 
             Location spawnLocation;
@@ -867,6 +889,11 @@ public class PetSpawnManager {
             }
 
             if (PetSpawnZones.isBlocked(spawnLocation)) {
+                continue;
+            }
+
+            // towns keep their own pets only; nothing in or on a house; cave pets in rock (PetGround)
+            if (!belongs(definition, spawnType, spawnLocation)) {
                 continue;
             }
 

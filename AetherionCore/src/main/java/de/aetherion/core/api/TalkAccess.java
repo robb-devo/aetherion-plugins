@@ -46,7 +46,11 @@ public interface TalkAccess {
     /** How close (blocks) a player must stand for the bubble to open and stay. */
     double reach();
 
-    /** One spoken line in the bubble. Starts the conversation if needed. */
+    /**
+     * One spoken line in the bubble. Starts the conversation if needed. For one of Quests' story cast (a living NPC
+     * id, not a registered speaker) the line goes the cast's own way: the bubble when the player stands with them,
+     * the caption plate from afar; true then, it was said.
+     */
     boolean say(Player player, String speakerId, String line);
 
     /** Reply chips under the current line (1 to 5). */
