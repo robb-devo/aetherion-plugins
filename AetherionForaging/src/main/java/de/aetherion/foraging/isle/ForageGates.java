@@ -13,7 +13,6 @@ import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -22,10 +21,6 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -100,7 +95,7 @@ public final class ForageGates implements Listener {
         World world = isle.isleWorld();
         ConfigurationSection layout = layout(isle.plugin());
         if (layout == null || world == null) {
-            isle.plugin().getLogger().warning("Foraging Isle: no isle-layout in config.yml, the gates are open.");
+            isle.plugin().getLogger().info("Foraging Isle: no isle-layout in config.yml (only the isle's server has one): no gates, no lift, no Old Heart rule here.");
             return;
         }
         ConfigurationSection list = layout.getConfigurationSection("gates");
@@ -148,23 +143,14 @@ public final class ForageGates implements Listener {
     }
 
     /**
-     * {@code isle-layout} from the live config.yml, or from the jar's own copy while the live file has none yet (a
-     * deep patch adds it; until then the jar's numbers are the isle's).
+     * {@code isle-layout} from the live config.yml only. The isle stands in mmo-r's world alone, but mmo-t and mmo-c
+     * run the Foraging Isle's code in their own "world" too: a server whose config.yml has no {@code isle-layout}
+     * (the live round patches it into mmo-r's) has no gates, no lift ride and no Old Heart rule, so nobody there is
+     * turned back at coordinates that mean nothing in that world. The jar's copy is only a fresh server's start.
      */
     static ConfigurationSection layout(AetherionForaging plugin) {
         ConfigurationSection live = plugin.getConfig().getConfigurationSection("isle-layout");
-        if (live != null && !live.getKeys(false).isEmpty()) {
-            return live;
-        }
-        try (InputStream in = plugin.getResource("config.yml")) {
-            if (in == null) {
-                return null;
-            }
-            YamlConfiguration jar = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
-            return jar.getConfigurationSection("isle-layout");
-        } catch (IOException ex) {
-            return null;
-        }
+        return live != null && !live.getKeys(false).isEmpty() ? live : null;
     }
 
     static Location point(World world, ConfigurationSection sec) {

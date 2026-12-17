@@ -6049,7 +6049,9 @@ strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CE
   blocks, "0 bad"; `places.md` is the table of all coordinates).
 - **The Java (OPUS.md section 3, done 2026-12-17):** `ForageGates` (`isle-layout.gates` in config.yml: each gate's
   level, the districts it opens, the box and the turn-back spot; floors per district; a player in a district their
-  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; staff in
+  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; only a
+  server whose live config.yml has `isle-layout` (mmo-r, by the round's patch) has gates, the lift and the Old Heart
+  rule (mmo-t and mmo-c run the isle's code in worlds without the isle); staff in
   Creative/Spectator pass; dev menu "Open every gate"/"Shut every gate"), `EmberLift` (a display cage rides a fixed
   path, the built cage is hidden while it runs), updraft levels, no edge rescue (falls kill, vanilla), the Old Heart
   never felled (`isle-layout.no-fell`, trees up to 96 logs elsewhere), the rite on the prop table (`rituals.grove`),
