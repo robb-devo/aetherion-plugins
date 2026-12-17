@@ -17,9 +17,14 @@ green is not. The checks:
   roads    no step between road cells, a surface and head room over every road cell, every stretch over water is
            a bridge of the plan
   ways     the gates, the lift and the bridges are built and marked; the walk from the landing: what a player on
-           foot reaches with the gates closed, and with each opened in its turn
+           foot reaches with the gates closed, and with each opened in its turn; once on the ground, once hopping
+           from crown to crown (leaves and trunks carry a player in the game)
   trees    the felling rule (the main island's): no building timber in a tree, nothing wooden that a falling tree
            would take along
+  fell     every tree as the plugin fells it (ForagingListener): at most 96 logs, every log falls wherever the axe
+           hits low, the whole crown goes with it (canopy reach and cap), room to fall (FellLane, two clear lanes);
+           per forest at least 60 fellable trees within 60 of the road, Titans 40..96 logs; the Old Heart has no
+           leaf beside its wood
   stages   every NPC of the Foraging cast has a stage with its room, twelve blocks apart (the main island's test)
   lamps    every lamp hangs free and has something to hang on (the main island's)
   marks    every mark lies in the world (the main island's)
@@ -42,6 +47,7 @@ _spec.loader.exec_module(mc)
 land.fix_path()
 
 Dump, Report, groups = mc.Dump, mc.Report, mc.groups
+OURS = {"hanging_roots"}                     # natural here, not on the main island: the roots under the Old Heart
 ROSTER = list(P.CAST)
 
 
@@ -78,7 +84,7 @@ def check_blocks(d, rep):
     seen = sorted(set(b for b, u in zip(d.base, d.used) if u))
     for label, pred in (("lights", lambda b: b in mc.LIGHTS),
                         ("containers and work blocks", lambda b: b in mc.WORK),
-                        ("blocks that do not belong", mc.is_odd),
+                        ("blocks that do not belong", lambda b: mc.is_odd(b) and b not in OURS),
                         ("minable blocks", lambda b: b in mc.MINABLE or b.endswith("_ore"))):
         bad = [b for b in seen if pred(b)]
         for b in bad:
@@ -369,7 +375,12 @@ def check_ways(d, rep):
     if (x2 - x1) < P.SX - 20:
         rep.add("ways", True, "the walk is only checked on the whole isle", must=False)
         return
-    S = walk_floors(d)
+    S_climb = walk_floors(d)
+    keep_open = d.open
+    d.open = d.open | d.lut(lambda b, s: b.endswith(("_leaves", "_log", "_wood")) or
+                            b in ("mangrove_roots", "muddy_mangrove_roots"))
+    S_ground = walk_floors(d)
+    d.open = keep_open
     off_z, off_x = d.z0 - P.Z0, d.x0 - P.X0
     forest = d.f["forest"][off_z:off_z + d.sz, off_x:off_x + d.sx]
     part = d.f["part"][off_z:off_z + d.sz, off_x:off_x + d.sx]
@@ -383,7 +394,13 @@ def check_ways(d, rep):
     lt = lift["top"]
     lift_link = ((int(math.floor(lb[2])) - d.z0, int(math.floor(lb[0])) - d.x0, lb[1]),
                  (int(math.floor(lt[2])) - d.z0, int(math.floor(lt[0])) - d.x0, lt[1]))
-    opened = set()
+    for how, S in (("on foot", S_ground), ("climbing the crowns", S_climb)):
+        _walk_stages(d, rep, how, S, gates, seeds, lift_link, forest, part, code, total)
+
+
+def _walk_stages(d, rep, how, S, gates, seeds, lift_link, forest, part, code, total):
+    """The walk with the gates shut, then opened one after the other in their order."""
+    opened = []
     allowed = {"elderwood"}
     for stage in range(len(ORDER) + 1):
         blocked = np.zeros(S.shape[1:], bool)
@@ -399,15 +416,14 @@ def check_ways(d, rep):
         leak = {k: v for k, v in got.items() if k not in allowed and v > 40}
         lacking = {k: "%d of %d" % (got[k], total[k]) for k in allowed if got[k] < 0.35 * total[k]}
         label = "with every gate shut" if stage == 0 else "after %s" % ", ".join(opened)
-        rep.add("ways", not leak, "on foot %s: reached %s%s" % (
-            label, ", ".join("%s %d%%" % (k, 100 * got[k] // max(total[k], 1)) for k in sorted(got) if got[k]),
-            "; LEAKS into %s" % ", ".join("%s (%d cells)" % kv for kv in sorted(leak.items())) if leak else ""),
-            must=False)
+        rep.add("ways", not leak, "%s %s: reached %s%s" % (
+            how, label, ", ".join("%s %d%%" % (k, 100 * got[k] // max(total[k], 1)) for k in sorted(got) if got[k]),
+            "; LEAKS into %s" % ", ".join("%s (%d cells)" % kv for kv in sorted(leak.items())) if leak else ""))
         if lacking:
             rep.add("ways", False, "%s: too little of %s reached" % (label, lacking), must=False)
         if stage < len(ORDER):
             gid, forests = ORDER[stage]
-            opened.add(gid)
+            opened.append(gid)
             allowed |= set(forests)
             if gid == "root_arch":
                 allowed.add("summit")
@@ -453,9 +469,159 @@ def check_stages(d, rep):
 
 
 # ------------------------------------------------------------------------------------------------- run
+
+# ------------------------------------------------------------------------------------------------- fell
+TITAN = (40, 96)                                   # HANDOFF 2b: a Titan has 40 to 96 logs
+LEAST_NEAR_ROAD = 60                               # HANDOFF 2b: fellable trees within 60 blocks of the road
+FULL = np.ones((3, 3, 3), bool)
+
+
+def check_fell(d, rep):
+    """Every tree falls whole the way the plugin fells it, has room to fall, and the forests hold what the plan
+    promised; the Old Heart cannot be felled."""
+    from scipy import ndimage
+    import fell
+    import forests
+    logl = d.lut(lambda b, s: mc.is_log(b))
+    canl = d.lut(lambda b, s: mc.is_canopy(b))
+    ys = [iy for iy in d.layers if (logl | canl)[np.unique(d.bl[iy])].any()]
+    ya, yb = max(min(ys) - 1, 0), min(max(ys) + 2, d.sy)
+    blocks = np.asarray(d.bl[ya:yb])
+    LOG, CAN = logl[blocks], canl[blocks]
+    lab, n = ndimage.label(LOG, structure=FULL)
+    touch = ndimage.binary_dilation(CAN, structure=FULL) & LOG
+    live = np.zeros(n + 1, bool)
+    live[np.unique(lab[touch])] = True
+    live[0] = False
+    del touch
+    nf = d.isle["marks"].get("no_fell")
+    stops = forests.stop_lut(d.base)
+    use, forest = d.f["use"], d.f["forest"]
+    road = ndimage.distance_transform_edt(~np.isin(use, (land.ROAD, land.STREET, land.PATH, land.RUINROAD,
+                                                           land.BRIDGE)))
+    names = {P.FORESTS[k]["code"]: k for k in P.FORESTS}
+    big, split, capped, slices = [], [], [], ndimage.find_objects(lab)
+    per = {}
+    taken_all = np.zeros(LOG.shape, bool)
+    LIVE = live[lab]
+    size = fell.NEAR
+    my, mz = 2 * fell.LEAF_UP + 2, 2 * fell.LEAF_ACROSS + 2
+    for k in np.flatnonzero(live):
+        sl = slices[k - 1]
+        # a box round the cluster wide enough for its crown and for the neighbours that reach into it
+        y0, y1 = max(sl[0].start - my, 0), min(sl[0].stop + my, LOG.shape[0])
+        z0, z1 = max(sl[1].start - mz, 0), min(sl[1].stop + mz, LOG.shape[1])
+        x0, x1 = max(sl[2].start - mz, 0), min(sl[2].stop + mz, LOG.shape[2])
+        box = (slice(y0, y1), slice(z0, z1), slice(x0, x1))
+        mine = lab[box] == k
+        cells = {(int(x) + x0, int(y) + y0, int(z) + z0) for (y, z, x) in np.argwhere(mine)}
+        if len(cells) > fell.MAX_LOGS:
+            big.append((min(cells, key=lambda c: c[1]), len(cells)))
+        stump = fell.stump(cells)
+        for st in fell.starts(cells):
+            got = fell.logs_from(cells, st)
+            if len(got) < len(cells):
+                split.append((st, len(got), len(cells)))
+                break
+        # the crown the fell takes: canopy linked by faces to the leaves beside the wood, near a log; the plugin
+        # stops at 384, so a crown that runs into its neighbours' is followed in the plugin's own order
+        near = ndimage.maximum_filter(mine.view(np.uint8), size=size).astype(bool)
+        can = CAN[box] & near
+        comp, nc = ndimage.label(can)
+        seed = ndimage.binary_dilation(mine, structure=FULL) & can
+        ids = np.unique(comp[seed])
+        crown = np.isin(comp, ids[ids > 0])
+        nleaf = int(crown.sum())
+        felled = crown
+        if nleaf > fell.CANOPY_MAX:
+            order = fell.logs_from(cells, stump)
+            felled = fell.canopy(order, CAN[box], near, (x0, y0, z0))
+            others = ndimage.maximum_filter((LIVE[box] & ~mine).view(np.uint8), size=size).astype(bool)
+            hang = crown & ~felled & ~others
+            if hang.any():
+                capped.append((stump, int(hang.sum()), nleaf))
+        taken_all[box] |= crown
+        # its fall: FellLane.sweep from the stump over the reach of what is felled (TreeJob.reach)
+        fy = np.argwhere(felled)
+        top = max(max(c[1] for c in cells), int(fy[:, 0].max()) + y0 if len(fy) else 0)
+        own = cells | {(int(x) + x0, int(y) + y0, int(z) + z0) for (y, z, x) in fy}
+        wx, wy, wz = stump[0] + d.x0, stump[1] + d.y0 + ya, stump[2] + d.z0
+        lanes = forests.lanes(blocks, d.x0, d.y0 + ya, d.z0, stops, (wx, wy, wz), top - stump[1] + 1,
+                              {(c[0] + d.x0, c[1] + d.y0 + ya, c[2] + d.z0) for c in own})
+        i, j = wz - land.Z0, wx - land.X0
+        f = names.get(int(forest[i, j]), "other")
+        q = per.setdefault(f, dict(trees=0, titans=0, fellable=0, low=0, logs=[]))
+        q["trees"] += 1
+        q["titans"] += int(len(cells) >= TITAN[0])
+        q["fellable"] += int(lanes >= 2 and road[i, j] <= 60)
+        q["low"] += int(lanes < 2)
+        q["logs"].append(len(cells))
+    def at(c):
+        return "%d %d %d" % (c[0] + d.x0, c[1] + d.y0 + ya, c[2] + d.z0)
+    ntrees = int(live.sum())
+    rep.add("fell", not big, "%d trees; %s" % (ntrees, "none has more than 96 logs" if not big else
+            "%d with more than 96 logs (the fell would leave the rest standing): %s" %
+            (len(big), ", ".join("%s (%d)" % (at(c), m) for c, m in big[:12]))))
+    rep.add("fell", not split, "every log of a tree falls with it, wherever the axe hits up to %d over the stump"
+            % fell.HIT_UP if not split else "%d trees the axe would split: %s" % (
+                len(split), ", ".join("%s takes %d of %d" % (at(c), a, b) for c, a, b in split[:12])))
+    rep.add("fell", not capped, "every crown falls whole (the plugin takes at most %d canopy blocks; where crowns "
+            "run together, what it leaves belongs to a neighbour)" % fell.CANOPY_MAX if not capped
+            else "%d crowns the fell leaves partly hanging (its cap of %d): %s" % (
+                len(capped), fell.CANOPY_MAX, ", ".join("%s (%d of %d)" % (at(c), h, m) for c, h, m in capped[:12])))
+    # leaves the fell never takes and that would hang in the air once the crown round them is gone
+    rest = CAN & ~taken_all
+    comp, nc = ndimage.label(rest)
+    hit = np.unique(comp[ndimage.binary_dilation(taken_all) & rest])
+    hit = hit[hit > 0]
+    deco = ndimage.binary_dilation(LOG & ~live[lab], structure=FULL)
+    held = np.unique(comp[deco & rest])
+    under = np.zeros_like(rest)
+    under[1:] = stops[blocks[:-1]] & rest[1:]                             # something solid under it
+    held = np.union1d(held, np.unique(comp[under]))
+    hang = np.setdiff1d(hit, held)
+    nh = int(np.isin(comp, hang).sum()) if len(hang) else 0
+    rep.add("fell", nh == 0, "no leaf hangs in the air once its tree is felled" if nh == 0 else
+            "%d leaves (%d pieces) would hang in the air after a fell" % (nh, len(hang)), must=False)
+    # the Old Heart: the biggest wood in the no-fell box, and no canopy beside it
+    if nf:
+        x1, y1, z1, x2, y2, z2 = nf
+        sl = (slice(max(y1 - d.y0 - ya, 0), max(y2 - d.y0 - ya + 1, 0)), slice(z1 - d.z0, z2 - d.z0 + 1),
+              slice(x1 - d.x0, x2 - d.x0 + 1))
+        ids, cnt = np.unique(lab[sl][lab[sl] > 0], return_counts=True)
+        if len(ids):
+            hk = int(ids[np.argmax(cnt)])
+            size = int((lab == hk).sum())
+            rep.add("fell", not live[hk], "the Old Heart (%d logs) has no leaf beside its wood: the axe finds no "
+                    "crown and leaves it (and the no-fell box holds it in Java)" % size if not live[hk] else
+                    "the Old Heart's wood touches canopy: the fell would take 96 of its logs")
+        else:
+            rep.add("fell", False, "no Old Heart in the no-fell box")
+    else:
+        rep.add("fell", False, "no no-fell mark for the Old Heart")
+    # the forests: what the plan promised
+    short = []
+    for f in P.FORESTS:
+        q = per.get(f)
+        if not q:
+            short.append("%s has no trees" % f)
+            continue
+        lg = q["logs"]
+        ti = [m for m in lg if m >= TITAN[0]]
+        rep.add("fell", True, "%-10s %4d trees, %3d Titans (1 in %.1f, %d..%d logs), %4d fellable within 60 of the "
+                "road, %d with fewer than two clear lanes" % (f, q["trees"], q["titans"], q["trees"] / max(1, q["titans"]),
+                                                             min(ti) if ti else 0, max(ti) if ti else 0,
+                                                             q["fellable"], q["low"]), must=False)
+        if q["fellable"] < LEAST_NEAR_ROAD:
+            short.append("%s %d" % (f, q["fellable"]))
+    rep.add("fell", not short, "every forest has at least %d fellable trees within 60 of the road" % LEAST_NEAR_ROAD
+            if not short else "forests short of %d fellable trees near the road: %s" % (LEAST_NEAR_ROAD,
+                                                                                       ", ".join(short)))
+
+
 CHECKS = [("boxes", check_boxes), ("blocks", check_blocks), ("pads", check_pads), ("loose", check_loose),
           ("water", mc.check_water), ("water", check_rivers), ("roads", check_roads), ("ways", check_ways),
-          ("trees", mc.check_trees), ("lamps", mc.check_lamps), ("marks", mc.check_marks),
+          ("trees", mc.check_trees), ("fell", check_fell), ("lamps", mc.check_lamps), ("marks", mc.check_marks),
           ("stages", check_stages)]
 
 

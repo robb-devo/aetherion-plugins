@@ -13,8 +13,12 @@ how to resume: `docs/foraging/PROGRESS.md`.
 | `fill.py` | the ground as blocks: rock per forest in strata, underside, cover, roads, slabs, steps, falls, biomes |
 | `ways.py` | the built ways: landing stage and return pad, the four gates (Ranger's Gate, Let-Down Bridge, Ember Lift, Root Arch), the bridges, Brinefall's boardwalks, rails along drops |
 | `sites.py` | the places on their levelled plots (17, table in `DESIGN.md` section 10) and the six NPC stages; furniture as notes, lamps as marks, `fits()` keeps decks off slopes and ways |
-| `isle.py` | the driver: `python3 isle.py <abs out dir> [--window x1 z1 x2 z2] [--only a,b] [--bare] [--ground] [--sites]` (`--ground`: ground and water only; `--bare`: plus the ways; `--sites`: plus the places) |
-| `check.py` | the checks (the main island's, plus pads, rivers, roads, the walk per gate): `python3 check.py <out dir> [--only name,..]`; every push green |
+| `forests.py` | step 4: the forests in strand order: keep-out, floors, rocks, fallen trunks, great mushrooms, planting (whole trees or none), head room, crowns settled and capped, `hold_gates` (no crown climb round a gate), bamboo, bushes, plants, fell lanes and counts (`marks.trees`, `marks.forests`) |
+| `gen.py` | own trees per wood (jungle, acacia, cherry, mangrove, dark oak, oak, birch; plain and Titan) as `flora.Shape`s, each tested against the fell; `settled()` trims a pack tree to the fell's reach |
+| `heart.py` | the Old Heart on the summit: bole, buttress fins, great roots, underside strands, limbs, crown; no leaf beside its wood (never fellable); marks `heart`, `no_fell` |
+| `fell.py` | the plugin's fell (`ForagingListener`): logs one hit takes, low hits that split a tree, the canopy walk with its cap; used by `forests.py` and `check.py` |
+| `isle.py` | the driver: `python3 isle.py <abs out dir> [--window x1 z1 x2 z2] [--only a,b] [--bare] [--ground] [--sites]` (`--ground`: ground and water only; `--bare`: plus the ways; `--sites`: plus the places; none: plus the forests) |
+| `check.py` | the checks (the main island's, plus pads, rivers, roads, the walk per gate on the ground and over the crowns, the fell per tree and per forest): `python3 check.py <out dir> [--only name,..]`; every push green |
 | `views.py` | pictures through the Morningbell caster: `top`, `iso`, `at`, `look`, `set <names>`, `plan` |
 | `planview.py` | a quick 2-D plan picture from the fields (no blocks): `python3 planview.py <png> [scale] [--forests]` |
 

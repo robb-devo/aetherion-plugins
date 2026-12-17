@@ -25,15 +25,21 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   CAST and WAYSHRINE moved to the built stages. `check.py`: 33 checks (new `stages`), all green; rails on half steps
   are marked (`marks.rails`) so the road check knows them. Status pictures `/mnt/project-files/foraging/status/03_*`.
 
+- **2026-12-17 ~05:00 CET, step 4: the forests and the Old Heart.** `gen.py` (own trees per wood, tested against
+  the fell), `forests.py` (keep-out, floors, rocks, fallen trunks, great mushrooms, planting, head room, crowns
+  settled and capped, gates held against crown climbing, bamboo, bushes, plants, fell lanes and counts), `heart.py`
+  (the Old Heart, never fellable), `fell.py` (the plugin's fell, shared by generator and checks). 945 trees, every
+  forest over 60 fellable trees near the road (table in `DESIGN.md` section 11). `check.py`: 48 checks (new `fell`;
+  `ways` walks twice: on the ground and over the crowns), all green. Full build 75 s, check 40 s. Status pictures
+  `/mnt/project-files/foraging/status/04_*`.
+
 ## Next
 
-1. The forests in strand order (`forests.py`) with the Old Heart (`heart.py`): pack trees (exsilit, <= 96 logs) and
-   own generators per wood, >= 60 fellable trees within 60 of a road per forest, titans ~1 in 10, ground cover and
-   rocks; every crown kept 2 off built timber (sites, bridges, boardwalks, lift, root arch, decks, rafts).
-2. Props 9400.. (new keys from the sites: lumberboard, heartsapling, ritetable, stonebench, ventsign, logsledge,
+1. Props 9400.. (new keys from the sites: lumberboard, heartsapling, ritetable, stonebench, ventsign, logsledge,
    signalhorn, spyglass, dryingrack, firepit, bedroll, tappingbench, resinpots, rootseal, nets, shrinebell,
-   offeringbowl, cot, staffstand), detail pass; config; export + graft rehearsal; report, `OPUS.md`,
-   `PROJECT_STATE.md`.
+   offeringbowl, cot, staffstand), detail pass with the main island's `props.py`.
+2. Config, export + graft rehearsal; polish; report, `OPUS.md`, `PROJECT_STATE.md`.
 
-How to build and check (from `AetherionForaging/tools/isle/`, env as in README): `python3 isle.py <abs out> --bare`
-(ground, water, ways) or `--sites` (and the places), `python3 check.py <out>`, `python3 views.py <out> set <shot ...>`.
+How to build and check (from `AetherionForaging/tools/isle/`, env as in README): `python3 isle.py <abs out>` (all),
+`--bare` (ground, water, ways) or `--sites` (and the places), `python3 check.py <out>`,
+`python3 views.py <out> set <shot ...>`.

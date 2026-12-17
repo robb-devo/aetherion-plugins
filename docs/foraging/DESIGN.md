@@ -165,7 +165,50 @@ Every place stands on a levelled plot at the end of its path, furniture as notes
 
 Left out: a built oasis rest (no path reaches the oasis; it stays a pool in the mesa for the forests step).
 
-## 11. Not decided yet (later steps)
+## 11. The forests and the Old Heart as built (step 4: `forests.py`, `gen.py`, `heart.py`, `fell.py`)
 
-The Old Heart's build (trunk, crown, roots over the summit cliff and the Spine, roots under the isle), the forests'
-trees and scenes, props (codes 9400..9599).
+**The fell, kept by the generator and tested by `check.py fell` on the dump** (`fell.py` follows
+`ForagingListener.collectLogs` / `collectConnectedCanopy` step by step):
+
+- at most 96 logs a tree; no log of a tree beside another tree's wood (the axe would take both as one);
+- every log falls, wherever the axe hits up to 6 over the stump (a root end that only joins a step down and across
+  turns to rooted dirt; a tree with more of them is not planted);
+- the whole crown goes with it: every leaf within the plugin's reach (5 across, 7 up or down of a log); where crowns
+  run together the plugin's canopy walk stops at 384 blocks, and what it would leave hanging comes off (143 leaves
+  off 16 crowns); building timber stays 2 off every tree (`flora.guard`);
+- room to fall: `FellLane.sweep` in 12 directions, at least two clear (reported per forest);
+- the gates hold twice: on the ground (step 2's seal) and for a climber hopping from crown to crown (leaves and
+  trunks carry a player). `hold_gates` follows every such climb that gets into a district before its gate back to
+  where it left the ground and takes the trees it used away (20 trees).
+
+**The trees.** Own generators per wood in `gen.py` (jungle, acacia, cherry, mangrove, dark oak, oak, birch; plain
+and Titan; every shape tested against the fell before it is used) and exsilit's pack trees trimmed to the fell's
+reach (oak, birch, spruce, one dark oak Titan; 221 pack trees are too big for the fell and stay out). Planted on a
+jittered grid per forest (glades from noise), whole or not at all; a thin forest is filled in at random spots
+(`least`). The numbers of the final build (check, stumps per forest):
+
+| Forest | Trees | Titans | Fellable within 60 of the road | Wood | Extras |
+|---|---|---|---|---|---|
+| Elderwood (the Vale) | 314 | 11 (1 in 28; the first forest, few on purpose) | 290 | oak, birch (pack + own) | 24 rocks, fallen trunks |
+| Frostpine | 213 | 12 (1 in 18) | 207 | spruce (pack) | 18 rocks on snow |
+| The Crown | 129 | 18 (1 in 7) | 121 | jungle (own) | 19 mossy rocks, bamboo 9 stands |
+| Sunscar | 78 | 10 (1 in 8) | 78 | acacia (own) | 22 mesa rocks |
+| Gloamwood | 65 | 6 (1 in 11) | 61 | dark oak (own + one pack Titan) | 4 great mushrooms, fallen trunks |
+| Brinefall | 75 | 6 (1 in 12) | 73 | mangrove (own, prop roots in the pools) | 12 rocks, lily pads |
+| Blossom | 71 | 9 (1 in 8) | 70 | cherry (own) | 8 pale rocks, petals |
+
+945 trees, 42 fallen trunks (leafless: protected as deco logs), 82 leaf bushes (2 off any wood), 4,898 plants, 78
+lily pads. Floors per forest (needles, leaf mould and moss, mud, petals).
+
+**The Old Heart** (`heart.py`, before the forests: its wood is timber for their guard). Foot (765, 175, -205): a
+fluted, twisting bole 30 high, about 11 across at the foot, flaring toward 11 buttress roots (tall fins over the
+summit, stopping short of the ways, the spring and the bower), 3 great roots down the mountainside, 16 root strands
+hanging out of the underside (hanging roots at their tips); 9 great limbs leaving the bole from 14 to 30 up, each
+with an elbow, two or three forks and a side branch, a leader above; a broad crown of oak, azalea and flowering
+azalea leaves to y 237. 8,443 wood, 26,286 leaves, 2,124 twigs. **Never fellable, built so:** no leaf stands beside
+its wood (the crown hangs on fence twigs), so the axe finds no crown and leaves it (the plugin's "deco log", with its
+chat hint, see OPUS.md); marks `heart` and `no_fell` (the box Java keeps).
+
+## 12. Not decided yet (later steps)
+
+Props (codes 9400..9599), the config, the polish pass.

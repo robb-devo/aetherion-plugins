@@ -79,9 +79,10 @@ def main(argv):
                 ramps=getattr(g, "ramps", {}), ropes=getattr(w, "ropes", []))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump(meta, fh, default=lambda o: o.tolist() if hasattr(o, "tolist") else str(o))
+    import flora
     np.savez_compressed(os.path.join(out, "fields.npz"), H=g.H, h2=g.h2, use=g.use, water=g.water, land=g.land,
                         part=g.part, forest=g.forest, R=g.R.astype(np.float32), PHI=g.PHI.astype(np.float32),
-                        U=g.U, biome=w.biome, biome_names=np.array(w.biome_names))
+                        U=g.U, biome=w.biome, biome_names=np.array(w.biome_names), trees=flora.tree_wood(w))
     log("written to %s" % out)
     return w, g
 
