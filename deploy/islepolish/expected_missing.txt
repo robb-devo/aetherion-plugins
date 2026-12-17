@@ -1,0 +1,1 @@
+# round islepolish removes nothing: every jar built from main d200c60a held against the polish branch's misses 0 classes, resources, commands or config keys (2026-12-17). This line matches no class.

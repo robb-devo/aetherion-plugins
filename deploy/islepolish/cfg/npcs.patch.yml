@@ -1,0 +1,19 @@
+# AetherionQuests npcs.yml on mmo-r, round islepolish: only the five NPCs the polished capital moves (liquidator,
+# isle_clerk, auction_house, fence, bench_cynic); every other NPC keeps its live spot. A deep patch (deep_patch.py).
+npcs:
+  liquidator:
+    x: 53.5
+    z: -179.5
+  isle_clerk:
+    x: 64.5
+    z: -186.5
+  auction_house:
+    x: 29.5
+    z: -179.5
+    yaw: -90.0
+  fence:
+    x: -22.5
+  bench_cynic:
+    x: 17.5
+    z: -146.5
+    yaw: -90.0

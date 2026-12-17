@@ -1,0 +1,803 @@
+{
+ "round": "islepolish",
+ "old": "d200c60ad5dc4d6ceede200a44648097c8d75646",
+ "new": "951b3599502a78a4933647dde8e24d4761b7f304",
+ "files": {
+  "assets/aetherion/models/item/world/ale_table.json": "1ce204a20a79c3c60150de60e904f2ef09d252e1e56a979377601225da6e0869",
+  "assets/aetherion/models/item/world/basket.json": "e5025b2360613d56b7492ea9716a3ab90d6bd7e1cc40384e6104f33b1f43367a",
+  "assets/aetherion/models/item/world/blade.json": "ac2c8d4ade89e47e61d7ffa26e84c29520f3d77b9f8b3770097d8a8b37d48247",
+  "assets/aetherion/models/item/world/boat_beached.json": "163130d5c9f29d58ec0bff7084124b2d7a5fe20f450b8f7ac6a7b48e66fe9a01",
+  "assets/aetherion/models/item/world/boat_moored.json": "1e7b1a146a4d067f528d4e180b735a425d34520bd6e45638504785d8a31a144a",
+  "assets/aetherion/models/item/world/boat_trestles.json": "099368215cca321cb0e1cf254d7cd8c9e5fee6356e1a28bbd157618a04409a48",
+  "assets/aetherion/models/item/world/bread_tray.json": "30e42d1233812cb9fad89517eca831192bbc2bb98bffc9a9fa151f3cbf9edc8b",
+  "assets/aetherion/models/item/world/broom.json": "f7b3b70625e99b3654c360c23d96c95e82f507c5703b09a4b16136cdb88558be",
+  "assets/aetherion/models/item/world/brush.json": "667db1a1e9fcfd8d90b8f3f4a73cf74f60e0240e043f9b93e90238e9a3f79e98",
+  "assets/aetherion/models/item/world/candle_box.json": "f062cb30b3e230ff85229e927b2dd4c416b4026a97abcdaf3f997d1d7da96059",
+  "assets/aetherion/models/item/world/cloth_bolt.json": "1655ecb5c3c1abb26f45e949a1d6f2f435abd1cd0d7473ec73cf9f87022da6a4",
+  "assets/aetherion/models/item/world/coin_purse.json": "515b268b55ed70a6604214f1281448423988de75815689093a9103eb8e655380",
+  "assets/aetherion/models/item/world/cooper_work.json": "13dea902613e6f9d8dd3aa8769b95ab311e9e9339f653bab2355de694dfa3e56",
+  "assets/aetherion/models/item/world/crate.json": "dae32c35fa94716328db81473e0eae93bb7ac3e57ad0abe1c45628d8f12361b4",
+  "assets/aetherion/models/item/world/feed_scoop.json": "84a49f85e449e37d5a7e0df0c03f5a81521afed7bb76fe46347bea49d66bb3d5",
+  "assets/aetherion/models/item/world/fire_pit.json": "d4a35d3940826d2d289da9887d09558ecf3a79fa188acac9c6d5f44601fe3dd0",
+  "assets/aetherion/models/item/world/fish_pair.json": "bd6417dd0eb5c976001ab5cae0254cb9b129fa0f7e1d8bc06eb9a75f17f48a65",
+  "assets/aetherion/models/item/world/hammer.json": "91d3aab80588d4b84f58de6106e628c664a89ccfc5a8c5849aebeffe0031af5c",
+  "assets/aetherion/models/item/world/handbell.json": "c0327074c38ff6b66e762e70fb65c4b68c5479969eeafdb96ce894715d99d58e",
+  "assets/aetherion/models/item/world/herb_bundle.json": "2e088e22b28e19878d4106dfd36503e5f688549f00c9910bda066f5e6add34c9",
+  "assets/aetherion/models/item/world/in_anvil.json": "97fd2e184a71df861ee5d91423238a37b23aeffc0f247eda92c9ed81e88860b8",
+  "assets/aetherion/models/item/world/in_arms.json": "817392ff2a8b255bfb9357a94a05ace141a1acfe9f72bfbf9406fd8b7ab61153",
+  "assets/aetherion/models/item/world/in_bar.json": "543ee367955c335546cc185120fd46521c52dc2077bb3574d44b48c5d8f0f8fc",
+  "assets/aetherion/models/item/world/in_barrel_rack.json": "8f93933c6095b0f0d2a069392b7c276107258412a4cb08dc57f0928985a92bb1",
+  "assets/aetherion/models/item/world/in_bed.json": "2f361a5f852bcb76a6c93a127468077a512a4b7eaed700d5bf29f581f0ab8da6",
+  "assets/aetherion/models/item/world/in_bed_blue.json": "fc2c8bec7a6db019313c8b6322888fb921e85b019332be8de04b4483d6e70f66",
+  "assets/aetherion/models/item/world/in_bed_green.json": "a8dd486559f723bfd6fd526266bc183a35a18db6d2e413c2eb71a152e9db5770",
+  "assets/aetherion/models/item/world/in_bed_ochre.json": "f02ff5b6da637e7d5d2d417f3f56efff1303d5009af0783987adb2e9beff62b1",
+  "assets/aetherion/models/item/world/in_bed_red.json": "8cbafcfd288e23fc7b346881993a0a9cae03b4c0c69b225163b1ec1660c5ca58",
+  "assets/aetherion/models/item/world/in_boat.json": "3df2252137fb2e8f7b9ac57918dd5966158694d925951379a4a44bb6126685ce",
+  "assets/aetherion/models/item/world/in_bookcase.json": "d6d5af8237b81753624c6a25c91af4dc0f88a494470bfa4be767822793615ed2",
+  "assets/aetherion/models/item/world/in_bunk.json": "ad597282e4e199f002374164fa109e0b2521fb41045294d12d7ba6eecc44f9f8",
+  "assets/aetherion/models/item/world/in_cabinet.json": "277f9761ed4590daafa7cb7a143431750ce494e88b65691f433689efe97d8bdf",
+  "assets/aetherion/models/item/world/in_card_table.json": "6fcb9d1b42e6ac4cb125ffd496f8325365e7feabd1dfe8614c0899b329ad472a",
+  "assets/aetherion/models/item/world/in_cargo.json": "b7cb1128b6b64babb1166c9af7083c52f1bf8f4415b210833d5fa658d5fb0ef4",
+  "assets/aetherion/models/item/world/in_chandelier.json": "481ec559249115a93464d4b9511156af51d3002938437acb0c4a322bbd077b1f",
+  "assets/aetherion/models/item/world/in_clerk_desk.json": "72b84cb95e63b9244f2f3c53bd686ef99ba04aeac95b4bfaf12e48303a9b6763",
+  "assets/aetherion/models/item/world/in_counter.json": "63120f0f3dbe00b3412a673629f998dc821065c2820a0673ea429044c1c68de8",
+  "assets/aetherion/models/item/world/in_dresser.json": "445dbb673c649ff5c27312bca5840c5fd4cf5c5b84ccaba0a3c2ffd88d354f23",
+  "assets/aetherion/models/item/world/in_flour.json": "15f8cceb0ef4defcc25b7628c2d50f9e79b3a120a8d6c464c9ec2ca17fa87761",
+  "assets/aetherion/models/item/world/in_forge.json": "9bc03709c3c313df87eb1117b31bd510cbc98f38079d022fe490fa97e1724159",
+  "assets/aetherion/models/item/world/in_hand_cart.json": "b3e7fbccbd789e0cbb9e1bd04c39a6a06e1b8d91bbf16ddd284496c8b4ef4874",
+  "assets/aetherion/models/item/world/in_hay.json": "a0640c865b424134f9255ac9458aac547c8b0389050cb85f63381829f57b5924",
+  "assets/aetherion/models/item/world/in_hearth.json": "adc0cecd491065cd2a1096e1534923d198e5cbcac8324032ec4119ad9e033879",
+  "assets/aetherion/models/item/world/in_kitchen.json": "292cc18d938bb14b6b48766d526761399f983a1135bfb99a06622241fac70d5b",
+  "assets/aetherion/models/item/world/in_lectern.json": "b39845f4651c81436fd41d71eb99685323cfd9b06ae159dd3f920f212ff4285c",
+  "assets/aetherion/models/item/world/in_long_table.json": "f55e228879322c9c08505c908816c4ab585cc5d7137afad2c53ce1d5786bc0e6",
+  "assets/aetherion/models/item/world/in_lumber.json": "602247d81ef0eacdbc26bb07a560f36402ab3cf2a8a3aa35a9484910fbb3b98d",
+  "assets/aetherion/models/item/world/in_nets.json": "4d3e461b26a11524c62bcd79b8ca163a308af37bc4e0d645a2365d966c129d64",
+  "assets/aetherion/models/item/world/in_round_table.json": "c22771bedb4c0171dd8525283c80c61cd13c6f474b5abfccefc4ae5464bf9fde",
+  "assets/aetherion/models/item/world/in_smith_rack.json": "14cbbd6db82c67708ef6e2b47caf227b83e9ca2ef972870fa2a0d146e7237750",
+  "assets/aetherion/models/item/world/in_smoke_rack.json": "89df6881351cf000b5b73f16ac731eddf8e742dc162dbd27337205ab43342992",
+  "assets/aetherion/models/item/world/in_stall.json": "7ec5366633122c6c678b8de235bb04b851ab903343343fb9b7d92e1520a82f80",
+  "assets/aetherion/models/item/world/in_strongbox.json": "09e8fa75bf6d7851cd5edc42ca331f1236a0acca55124a20b53b6187f1f2b1b8",
+  "assets/aetherion/models/item/world/in_study_table.json": "42e3fc0f9d175006a4293d081bbe1cf04765e68301781c6222b7f7e78134663f",
+  "assets/aetherion/models/item/world/in_table.json": "cd358190748b94318c9fbbdace6d9e368e61e63c11539b7590c524dc60adea3d",
+  "assets/aetherion/models/item/world/in_tack.json": "a0d4d16e03cc90b70dd950932274f1659c8605867b0d33535243b811d293190a",
+  "assets/aetherion/models/item/world/in_wardrobe.json": "5b4e78e776ebc0552d5d08450215dcd917910fd891c174e93fc3b49df0159b88",
+  "assets/aetherion/models/item/world/in_wares.json": "4405b3b624c66e9a28971c190db71e94371f71b03366acc945ed83db6608a568",
+  "assets/aetherion/models/item/world/in_wares_apothecary.json": "0dfd3b27718f25827d2b8316443cf837680348d2d0cb1a59f24cb18806194dbf",
+  "assets/aetherion/models/item/world/in_wares_armourer.json": "0d3766f2d2e5f09653609f97c583733f236057630623e30747af62251f1a3691",
+  "assets/aetherion/models/item/world/in_wares_baker.json": "77d2e250a2140b34233c88c13e98a1e65ee4da68f885bab800e4dca5a89750d6",
+  "assets/aetherion/models/item/world/in_wares_books.json": "51c6bad01a23b37a17f166c8a96405c5ac923781a64dceeba88a9fb566f20d96",
+  "assets/aetherion/models/item/world/in_wares_butcher.json": "c07784e93b6b1f440f34602ca5e5e52f82c40f9fe0333d02f7ddd5a768356cb3",
+  "assets/aetherion/models/item/world/in_wares_chandler.json": "6cfe338b84c62d921122b313a95bf1b1bf83e719d7b4f77e5da8ae64c2d1182d",
+  "assets/aetherion/models/item/world/in_wares_clock.json": "31d84570ab966cbef8fe6da316ea96e32e0352f7e59406fef865e667df1a539c",
+  "assets/aetherion/models/item/world/in_wares_cobbler.json": "2dbbf0d212b2c48e18bcd4d84857f83c187ecfe9809a71c099f8c491b8d80d7e",
+  "assets/aetherion/models/item/world/in_wares_fishmonger.json": "bdcc8f33266ca0433615cf69e3f83e7459305125ada149eabd564436d5a60b80",
+  "assets/aetherion/models/item/world/in_wares_greengrocer.json": "0ceefaa97ebe8a981030a505cde4e15f5a03b52e913c344e5912a949d0a4c49c",
+  "assets/aetherion/models/item/world/in_wares_jeweller.json": "97d1f332f4f1c225dd37729156be7583a313bfc8230eb4a0ae2d3daea815c4cb",
+  "assets/aetherion/models/item/world/in_wares_potter.json": "688e5b166c1d53977f229e4f05bb707b6881833c70218122233f95b3e52bac93",
+  "assets/aetherion/models/item/world/in_wares_saddler.json": "fd5098a57fc5b5a57d8d4b3b9c05c1b6f75bd6f428a18bb8d32244eac5c6718f",
+  "assets/aetherion/models/item/world/in_wares_tailor.json": "29007529d886a3dc6d29947d9f0650619d9a83573519647c79b0cb30ad0c1e13",
+  "assets/aetherion/models/item/world/in_workbench.json": "b5061d8935e318c680f8fbe883db9e8715346338e220cd4cd83207aa6b4c7bfb",
+  "assets/aetherion/models/item/world/jug.json": "78d1ebe3a523cc36b003fe8e3009209aedd073af91c6cfdb742f9e4a8d7bfa02",
+  "assets/aetherion/models/item/world/knife.json": "391f1872335d002c33deb6c6c76c91a1381a38f67ab1ff6e70317654b4bd5278",
+  "assets/aetherion/models/item/world/lantern_pole.json": "bee2327ddf6a84aa8560c0c940da1c85a7ed9d436c2f78f24ddf77e3935212ce",
+  "assets/aetherion/models/item/world/ledger.json": "62dd323eec15c6a56d46839c1907268a4fc168978d9524679783033bd11b3700",
+  "assets/aetherion/models/item/world/lighter.json": "48a78ae0831da580cf1960d95f0bb97ed6dde1ae33a48f95ab72d509bd518214",
+  "assets/aetherion/models/item/world/lighting_pole.json": "da9d473484b0692ce651cf4f00451c7075c2cbf39d4360602def4781b5a320fe",
+  "assets/aetherion/models/item/world/lute.json": "c0a0d5119b7fe53c432c025cdd2bf08bb1319ac757e75449e53fa712a84eb607",
+  "assets/aetherion/models/item/world/mine_board_danger.json": "ae2d16e23f9868e731f8823610d5f9c106541cd0d930cef82cafdd60382b4722",
+  "assets/aetherion/models/item/world/mine_cage.json": "e3e67f307184e3c8bd00d1abb415e62b2e487206d0c09e12939a5407646f093a",
+  "assets/aetherion/models/item/world/mine_coats.json": "45f6f2822f35a230c16bdd74f389bc05830160ee2093d7c4230d92a2eaf09a62",
+  "assets/aetherion/models/item/world/mine_crib.json": "eb9c6ef6ddac85134e70190c0109cf42636307cba29819de11c149996f57308b",
+  "assets/aetherion/models/item/world/mine_level_2.json": "207ecad52554bc106ab42a696ccf6c00f9a364efde47524b801f55cf470bf5d6",
+  "assets/aetherion/models/item/world/mine_level_3.json": "d4ff1f72eb77161235cd5c86ab2ca46336897ecebb429ff793847396e25a16c5",
+  "assets/aetherion/models/item/world/mine_pump.json": "6746cb5cfc37219a2f9b518b20622feac0abf8aa21f2f909a69f680bb12a0e0a",
+  "assets/aetherion/models/item/world/mine_way_2.json": "f81069afd1be35e8758d4fd9ea2b782ceb88bd0a66dbea2624f42a9f145904d6",
+  "assets/aetherion/models/item/world/mine_way_3.json": "abe9d062516fc591f36725a13f8e069026a9e8f710ee16119463e432e0c5d7f9",
+  "assets/aetherion/models/item/world/mug.json": "298b23c3ec71106287cb98ee49430d12b4b6ac036ceb3171778dca0be09f3408",
+  "assets/aetherion/models/item/world/needle.json": "ebdc35b898d601c962e2af2d1f3812598d571a30721ed234f780fb3d47016770",
+  "assets/aetherion/models/item/world/net.json": "488c4d5c758a27a62fda346e4d29529a7adc3ee03f5781c3784717938c5277f0",
+  "assets/aetherion/models/item/world/net_poles.json": "4fc32619699f391ebbce4265cb8fe1c054dbf65aaed9071a7b1524bed83f0525",
+  "assets/aetherion/models/item/world/oar_rack.json": "f5ac4940230c3ce64e29b857edf3aec71a8274a7ed923338a17b20a2281c7652",
+  "assets/aetherion/models/item/world/quill.json": "c60288834dcd111223ee08bfbef70c42d5ecccf9ff01e20af5492dc5fd1b53d7",
+  "assets/aetherion/models/item/world/rag.json": "60eb4a07b7dfb8c3e4b02920a44bcddbc722d71e06c80f5bd1a210055df2c66f",
+  "assets/aetherion/models/item/world/rope_jack.json": "82973a0fc2aab41eab2e82eb7804506a17020e6194f0bdbb25774e9e3124c8cf",
+  "assets/aetherion/models/item/world/rope_stake.json": "953fa0845090738f8fc41b4e794df513a98c8a393b076a2a3ef85712ce3c8286",
+  "assets/aetherion/models/item/world/sack.json": "d3606afb413083fec07ff5268c0917aad25b24eebe3e3a81a715e942348d93f8",
+  "assets/aetherion/models/item/world/sail_spread.json": "aa4f227023f3ec7f68adf415e39355dcfab50b1fc833e563ed153eb8e8afcc84",
+  "assets/aetherion/models/item/world/saw.json": "d4505e5a5a3c4e48fa88df8ef8ca13b26ab3fed7899c09f09fb74c374a02fb4d",
+  "assets/aetherion/models/item/world/scroll.json": "69efabbb19f5f0a926264eae30df76d01c575d4ba2c3eca1024825b25abc7f4f",
+  "assets/aetherion/models/item/world/smoker.json": "4816c21241fcd8d1dd6a315ea74190c206a17bd00c0514bca78cd36f2b46d985",
+  "assets/aetherion/models/item/world/spice_jar.json": "e1d6e10ab21591230ef409b3918f5d28c350b0554472392b268789541b08ccd5",
+  "assets/aetherion/models/item/world/stall_flowers.json": "17fefaf048e0a92ce28c6a5637faa6b1a6355a11a342f77926b38c8fadc1964d",
+  "assets/aetherion/models/item/world/stall_honey.json": "e7547c08fc0131ae772195e00ef451bcf4954d14a348acdd3fa0c7fb8c362c58",
+  "assets/aetherion/models/item/world/summit_pennant.json": "f2dd0881bb91c45651f957ba6bf6df6cd793780949873c7bfc4337ca294e068c",
+  "assets/aetherion/models/item/world/ware_boots.json": "f9885521d9e962b82d79700642da8f1880dae8bdab93f4f5f4840c15f8e02349",
+  "assets/aetherion/models/item/world/ware_clock.json": "00fe0e8df7d9d5cefbcda6e3fb833c2fbb9a16a4d7c8fe71c3951537c724f6d2",
+  "assets/aetherion/models/item/world/ware_dressform.json": "4828534ae2e0dae24878496d5de38837e28f0516ac65a2247ec83df188f49878",
+  "assets/aetherion/models/item/world/ware_jewels.json": "1a6d42427d96ca49cf031b27adf432043889aad16df2feb8d1d5643635e66479",
+  "assets/aetherion/models/item/world/ware_meat.json": "a7d66a0e7d24c20470f2caa066e18dc6df1d5f16d1fb53dccc7502b791b87b54",
+  "assets/aetherion/models/item/world/wares_bread.json": "a42bb0a1638527a9e7fcd7d69002846c2d557181dc6db0cf0f9038ae416607c0",
+  "assets/aetherion/models/item/world/wares_brine.json": "85834c9301f38776356caa13a84aa99057bc6357b2fa0212b32f9c0f3b1c102f",
+  "assets/aetherion/models/item/world/wares_tack.json": "845bd77112e756d59c28f95c7c4e8c7b42896b7f3339fb78cf8890b48d63c46f",
+  "assets/aetherion/textures/font/map/main_ne.png": "c95ec7716483d2ec9d0248b8a95a2844f9466f64ed10afe3534c6aac1eeb5d11",
+  "assets/aetherion/textures/font/map/main_nm.png": "f964d6b7078d801cab932cb3caa4adcdb34bfc7f0c2bf14427a06fa2498ca48f",
+  "assets/aetherion/textures/font/map/main_nw.png": "61fa8a41927add04d667fadfb14c95550ed345d817859174cf9142eca841ebcf",
+  "assets/aetherion/textures/font/map/main_se.png": "4575dccc9d0f589b4363997f167cbc56f7816f7eb0c2f0a92621b1bd7eac7488",
+  "assets/aetherion/textures/font/map/main_sm.png": "37e9c580ef66dcf43bb1d1372e58962cb7c82c90295d6fba7615499a48f4d6d6",
+  "assets/aetherion/textures/font/map/main_sw.png": "bb4161a9770dfbad5a4262d7eef57020d43b2d958790c5a697eb9bf30179d949",
+  "assets/aetherion/textures/item/world/boat_blue.png": "d4037e9ed644698a9af845d2d78d3a1f9ce8ab7136b330cbdeb5362e3c9070b8",
+  "assets/aetherion/textures/item/world/boat_red.png": "fe0234558cf19f3b4ce3708724f6646835d4089cc8ed2d87849048d01e0f8aee",
+  "assets/aetherion/textures/item/world/boat_tar.png": "f7ad0f3832aae9a02e95fafa77d8958b3107e98abb0e76968ab3d69efaed927b",
+  "assets/aetherion/textures/item/world/boat_white.png": "0a71e4221f158fb74fe0d9898be961301a9468f615745b1ec3a8629ee5de6eab",
+  "assets/aetherion/textures/item/world/crust.png": "7cc907362e25dbab1a10d295a8487d39f9edec231211c29d34ca24ee4dc80e00",
+  "assets/aetherion/textures/item/world/in_pages.png": "68b493d0ddc030c350d7a4953acd1c1409a6984af106cee5bb03034ba5fdaa06",
+  "assets/aetherion/textures/item/world/in_quilt_blue.png": "a236e89cb13bcd7144c7302eb6fb59a8e79d1ccdda0daf4ce2c48e3fb5c5bb06",
+  "assets/aetherion/textures/item/world/in_quilt_green.png": "9aed9376e1b7653fead9a905e1d98d660499eb2d33f7757660eacb06c1dff514",
+  "assets/aetherion/textures/item/world/in_quilt_ochre.png": "5f79b4975dff98998f6f0f92115f7a2ecb54a41b782e5389984785a2f45f23f7",
+  "assets/aetherion/textures/item/world/in_quilt_red.png": "fd2b6f79abb823b05c0333dba7e996227cd4e556d58f814e1a4960562bbe8de7",
+  "assets/aetherion/textures/item/world/in_rug_blue.png": "dd34411da9f1a1842865a278871e9a4d8f14774f96a21cb9312dbc0f1c52b05e",
+  "assets/aetherion/textures/item/world/in_rug_red.png": "64da899dbb58bea4e5fe683b7c66f4621db1b342f41fb0a106ed1bed459b799b",
+  "assets/aetherion/textures/item/world/in_spines.png": "224ea962901090dc41a08bc733350a98fdcdfba2aa67dca127e5aa89b4b778e6",
+  "assets/aetherion/textures/item/world/mine_danger.png": "8f108238dc48541c006a60ee9d66140a4340f55669c51b1401e1cc163439f8ab",
+  "assets/aetherion/textures/item/world/mine_level_1.png": "01b7346b24975979d8452dab39b00abf3e7c3138833760307fc01b14fadac7c2",
+  "assets/aetherion/textures/item/world/mine_level_2.png": "4fa57088198ada3a04b83a58d2c387cbd2b18312975faf8caac9c7209ffa8d87",
+  "assets/aetherion/textures/item/world/mine_level_3.png": "9247cb61fd0e7e2f58c530bab3bc3299e07d5d95c1f6bfcfcd7f323a565bf72b",
+  "assets/aetherion/textures/item/world/stall_awning_flowers.png": "9bac7198f65910031172b7bb9a0bebe04519ba707b8062f9a940a70a6c006ca9",
+  "assets/aetherion/textures/item/world/stall_awning_honey.png": "1f2f26deadc38f4c321f12b25515e688b03bb76fc7f1c4affc36495323ce869e",
+  "assets/aetherion/textures/item/world/stall_valance_flowers.png": "79f5294048d48a00ae18ab86ab91040856a13cfef39fd683b00b368cc8b534e0",
+  "assets/aetherion/textures/item/world/stall_valance_honey.png": "f0e82cfe86287c22d629ef4019a42b32bc4766a8666454614b310d1194656b19",
+  "assets/aetherion/textures/item/world/summit_cloth.png": "d6a0f84fd54691374a2378441049dfb23fed928bfbdd11145c2f0ef10c969e48",
+  "assets/aetherion/textures/item/world/world_map.png": "e10df6a4da1a3f8489ca738a3a788162ce239446d1ce8fa0cc89cb961bec927a"
+ },
+ "gone": [],
+ "overrides": [
+  [
+   "turtle_scute",
+   8781,
+   "aetherion:item/world/boat_moored"
+  ],
+  [
+   "turtle_scute",
+   8782,
+   "aetherion:item/world/boat_beached"
+  ],
+  [
+   "turtle_scute",
+   8783,
+   "aetherion:item/world/boat_trestles"
+  ],
+  [
+   "turtle_scute",
+   8784,
+   "aetherion:item/world/lighter"
+  ],
+  [
+   "turtle_scute",
+   8785,
+   "aetherion:item/world/fire_pit"
+  ],
+  [
+   "turtle_scute",
+   8786,
+   "aetherion:item/world/net_poles"
+  ],
+  [
+   "turtle_scute",
+   8787,
+   "aetherion:item/world/sail_spread"
+  ],
+  [
+   "turtle_scute",
+   8788,
+   "aetherion:item/world/cooper_work"
+  ],
+  [
+   "turtle_scute",
+   8789,
+   "aetherion:item/world/rope_jack"
+  ],
+  [
+   "turtle_scute",
+   8790,
+   "aetherion:item/world/rope_stake"
+  ],
+  [
+   "turtle_scute",
+   8791,
+   "aetherion:item/world/wares_bread"
+  ],
+  [
+   "turtle_scute",
+   8792,
+   "aetherion:item/world/wares_brine"
+  ],
+  [
+   "turtle_scute",
+   8793,
+   "aetherion:item/world/wares_tack"
+  ],
+  [
+   "turtle_scute",
+   8794,
+   "aetherion:item/world/ale_table"
+  ],
+  [
+   "turtle_scute",
+   8795,
+   "aetherion:item/world/oar_rack"
+  ],
+  [
+   "turtle_scute",
+   8800,
+   "aetherion:item/world/in_bed_red"
+  ],
+  [
+   "turtle_scute",
+   8801,
+   "aetherion:item/world/in_bed_blue"
+  ],
+  [
+   "turtle_scute",
+   8802,
+   "aetherion:item/world/in_bed_green"
+  ],
+  [
+   "turtle_scute",
+   8803,
+   "aetherion:item/world/in_bed_ochre"
+  ],
+  [
+   "turtle_scute",
+   8804,
+   "aetherion:item/world/in_hearth"
+  ],
+  [
+   "turtle_scute",
+   8805,
+   "aetherion:item/world/in_table"
+  ],
+  [
+   "turtle_scute",
+   8806,
+   "aetherion:item/world/in_dresser"
+  ],
+  [
+   "turtle_scute",
+   8807,
+   "aetherion:item/world/in_wardrobe"
+  ],
+  [
+   "turtle_scute",
+   8808,
+   "aetherion:item/world/in_kitchen"
+  ],
+  [
+   "turtle_scute",
+   8809,
+   "aetherion:item/world/in_counter"
+  ],
+  [
+   "turtle_scute",
+   8810,
+   "aetherion:item/world/in_bar"
+  ],
+  [
+   "turtle_scute",
+   8811,
+   "aetherion:item/world/in_round_table"
+  ],
+  [
+   "turtle_scute",
+   8812,
+   "aetherion:item/world/in_long_table"
+  ],
+  [
+   "turtle_scute",
+   8813,
+   "aetherion:item/world/in_cargo"
+  ],
+  [
+   "turtle_scute",
+   8814,
+   "aetherion:item/world/in_barrel_rack"
+  ],
+  [
+   "turtle_scute",
+   8815,
+   "aetherion:item/world/in_hand_cart"
+  ],
+  [
+   "turtle_scute",
+   8816,
+   "aetherion:item/world/in_workbench"
+  ],
+  [
+   "turtle_scute",
+   8817,
+   "aetherion:item/world/in_lumber"
+  ],
+  [
+   "turtle_scute",
+   8818,
+   "aetherion:item/world/in_clerk_desk"
+  ],
+  [
+   "turtle_scute",
+   8819,
+   "aetherion:item/world/in_cabinet"
+  ],
+  [
+   "turtle_scute",
+   8820,
+   "aetherion:item/world/in_bookcase"
+  ],
+  [
+   "turtle_scute",
+   8821,
+   "aetherion:item/world/in_study_table"
+  ],
+  [
+   "turtle_scute",
+   8822,
+   "aetherion:item/world/in_strongbox"
+  ],
+  [
+   "turtle_scute",
+   8823,
+   "aetherion:item/world/in_lectern"
+  ],
+  [
+   "turtle_scute",
+   8824,
+   "aetherion:item/world/in_stall"
+  ],
+  [
+   "turtle_scute",
+   8825,
+   "aetherion:item/world/in_tack"
+  ],
+  [
+   "turtle_scute",
+   8826,
+   "aetherion:item/world/in_hay"
+  ],
+  [
+   "turtle_scute",
+   8827,
+   "aetherion:item/world/in_boat"
+  ],
+  [
+   "turtle_scute",
+   8828,
+   "aetherion:item/world/in_smoke_rack"
+  ],
+  [
+   "turtle_scute",
+   8829,
+   "aetherion:item/world/in_nets"
+  ],
+  [
+   "turtle_scute",
+   8830,
+   "aetherion:item/world/in_forge"
+  ],
+  [
+   "turtle_scute",
+   8831,
+   "aetherion:item/world/in_anvil"
+  ],
+  [
+   "turtle_scute",
+   8832,
+   "aetherion:item/world/in_smith_rack"
+  ],
+  [
+   "turtle_scute",
+   8833,
+   "aetherion:item/world/in_card_table"
+  ],
+  [
+   "turtle_scute",
+   8834,
+   "aetherion:item/world/in_flour"
+  ],
+  [
+   "turtle_scute",
+   8835,
+   "aetherion:item/world/in_arms"
+  ],
+  [
+   "turtle_scute",
+   8836,
+   "aetherion:item/world/in_bunk"
+  ],
+  [
+   "turtle_scute",
+   8837,
+   "aetherion:item/world/in_chandelier"
+  ],
+  [
+   "turtle_scute",
+   8838,
+   "aetherion:item/world/in_wares_baker"
+  ],
+  [
+   "turtle_scute",
+   8839,
+   "aetherion:item/world/in_wares_tailor"
+  ],
+  [
+   "turtle_scute",
+   8840,
+   "aetherion:item/world/in_wares_cobbler"
+  ],
+  [
+   "turtle_scute",
+   8841,
+   "aetherion:item/world/in_wares_apothecary"
+  ],
+  [
+   "turtle_scute",
+   8842,
+   "aetherion:item/world/in_wares_books"
+  ],
+  [
+   "turtle_scute",
+   8843,
+   "aetherion:item/world/in_wares_chandler"
+  ],
+  [
+   "turtle_scute",
+   8844,
+   "aetherion:item/world/in_wares_butcher"
+  ],
+  [
+   "turtle_scute",
+   8845,
+   "aetherion:item/world/in_wares_armourer"
+  ],
+  [
+   "turtle_scute",
+   8846,
+   "aetherion:item/world/in_wares_jeweller"
+  ],
+  [
+   "turtle_scute",
+   8847,
+   "aetherion:item/world/in_wares_saddler"
+  ],
+  [
+   "turtle_scute",
+   8848,
+   "aetherion:item/world/in_wares_potter"
+  ],
+  [
+   "turtle_scute",
+   8849,
+   "aetherion:item/world/in_wares_clock"
+  ],
+  [
+   "turtle_scute",
+   8850,
+   "aetherion:item/world/in_wares_fishmonger"
+  ],
+  [
+   "turtle_scute",
+   8851,
+   "aetherion:item/world/in_wares_greengrocer"
+  ],
+  [
+   "turtle_scute",
+   8900,
+   "aetherion:item/world/mine_cage"
+  ],
+  [
+   "turtle_scute",
+   8901,
+   "aetherion:item/world/mine_way_2"
+  ],
+  [
+   "turtle_scute",
+   8902,
+   "aetherion:item/world/mine_level_2"
+  ],
+  [
+   "turtle_scute",
+   8903,
+   "aetherion:item/world/mine_level_3"
+  ],
+  [
+   "turtle_scute",
+   8904,
+   "aetherion:item/world/mine_board_danger"
+  ],
+  [
+   "turtle_scute",
+   8905,
+   "aetherion:item/world/mine_pump"
+  ],
+  [
+   "turtle_scute",
+   8906,
+   "aetherion:item/world/mine_coats"
+  ],
+  [
+   "turtle_scute",
+   8907,
+   "aetherion:item/world/mine_crib"
+  ],
+  [
+   "turtle_scute",
+   8908,
+   "aetherion:item/world/summit_pennant"
+  ],
+  [
+   "turtle_scute",
+   8909,
+   "aetherion:item/world/mine_way_3"
+  ],
+  [
+   "turtle_scute",
+   8940,
+   "aetherion:item/world/stall_honey"
+  ],
+  [
+   "turtle_scute",
+   8941,
+   "aetherion:item/world/stall_flowers"
+  ],
+  [
+   "turtle_scute",
+   8942,
+   "aetherion:item/world/ware_clock"
+  ],
+  [
+   "turtle_scute",
+   8943,
+   "aetherion:item/world/ware_dressform"
+  ],
+  [
+   "turtle_scute",
+   8944,
+   "aetherion:item/world/ware_boots"
+  ],
+  [
+   "turtle_scute",
+   8945,
+   "aetherion:item/world/ware_jewels"
+  ],
+  [
+   "turtle_scute",
+   8946,
+   "aetherion:item/world/ware_meat"
+  ],
+  [
+   "turtle_scute",
+   8970,
+   "aetherion:item/world/broom"
+  ],
+  [
+   "turtle_scute",
+   8971,
+   "aetherion:item/world/hammer"
+  ],
+  [
+   "turtle_scute",
+   8972,
+   "aetherion:item/world/saw"
+  ],
+  [
+   "turtle_scute",
+   8973,
+   "aetherion:item/world/knife"
+  ],
+  [
+   "turtle_scute",
+   8974,
+   "aetherion:item/world/needle"
+  ],
+  [
+   "turtle_scute",
+   8975,
+   "aetherion:item/world/lighting_pole"
+  ],
+  [
+   "turtle_scute",
+   8976,
+   "aetherion:item/world/handbell"
+  ],
+  [
+   "turtle_scute",
+   8977,
+   "aetherion:item/world/feed_scoop"
+  ],
+  [
+   "turtle_scute",
+   8978,
+   "aetherion:item/world/brush"
+  ],
+  [
+   "turtle_scute",
+   8979,
+   "aetherion:item/world/smoker"
+  ],
+  [
+   "turtle_scute",
+   8980,
+   "aetherion:item/world/lute"
+  ],
+  [
+   "turtle_scute",
+   8981,
+   "aetherion:item/world/blade"
+  ],
+  [
+   "turtle_scute",
+   8982,
+   "aetherion:item/world/quill"
+  ],
+  [
+   "turtle_scute",
+   8983,
+   "aetherion:item/world/lantern_pole"
+  ],
+  [
+   "turtle_scute",
+   8984,
+   "aetherion:item/world/ledger"
+  ],
+  [
+   "turtle_scute",
+   8985,
+   "aetherion:item/world/coin_purse"
+  ],
+  [
+   "turtle_scute",
+   8986,
+   "aetherion:item/world/mug"
+  ],
+  [
+   "turtle_scute",
+   8987,
+   "aetherion:item/world/crate"
+  ],
+  [
+   "turtle_scute",
+   8988,
+   "aetherion:item/world/sack"
+  ],
+  [
+   "turtle_scute",
+   8989,
+   "aetherion:item/world/net"
+  ],
+  [
+   "turtle_scute",
+   8990,
+   "aetherion:item/world/scroll"
+  ],
+  [
+   "turtle_scute",
+   8991,
+   "aetherion:item/world/rag"
+  ],
+  [
+   "turtle_scute",
+   8992,
+   "aetherion:item/world/basket"
+  ],
+  [
+   "turtle_scute",
+   8993,
+   "aetherion:item/world/bread_tray"
+  ],
+  [
+   "turtle_scute",
+   8994,
+   "aetherion:item/world/cloth_bolt"
+  ],
+  [
+   "turtle_scute",
+   8995,
+   "aetherion:item/world/spice_jar"
+  ],
+  [
+   "turtle_scute",
+   8996,
+   "aetherion:item/world/jug"
+  ],
+  [
+   "turtle_scute",
+   8997,
+   "aetherion:item/world/herb_bundle"
+  ],
+  [
+   "turtle_scute",
+   8998,
+   "aetherion:item/world/candle_box"
+  ],
+  [
+   "turtle_scute",
+   8999,
+   "aetherion:item/world/fish_pair"
+  ]
+ ],
+ "removed_rows": [],
+ "plates": [
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue960",
+    "\ue961",
+    "\ue962",
+    "\ue963",
+    "\ue964",
+    "\ue965",
+    "\ue966",
+    "\ue967",
+    "\ue968",
+    "\ue969"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_exile.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue96b",
+    "\ue96c",
+    "\ue96d",
+    "\ue96e",
+    "\ue96f",
+    "\ue970",
+    "\ue971",
+    "\ue972",
+    "\ue973",
+    "\ue974",
+    "\ue975",
+    "\ue976",
+    "\ue977",
+    "\ue978"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_deep.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue979",
+    "\ue97a",
+    "\ue97b",
+    "\ue97c",
+    "\ue97d",
+    "\ue97e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_fill.png",
+   "ascent": -2,
+   "height": 7,
+   "chars": [
+    "\ue958\ue959\ue95a\ue95b\ue95c\ue95d\ue95e\ue95f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_pip.png",
+   "ascent": 0,
+   "height": 11,
+   "chars": [
+    "\ue96a"
+   ]
+  }
+ ],
+ "rewritten": [
+  "assets/aetherion/font/map.json"
+ ]
+}

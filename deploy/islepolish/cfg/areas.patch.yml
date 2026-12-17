@@ -1,0 +1,8 @@
+# AetherionItems areas.yml on mmo-r, round islepolish: the Shabby Mine's zone follows the mine down (levels II and
+# III, the sump at y 33). A deep patch: type, world and the marker stay; the service sets a new marker at the centre.
+zones:
+  620db057-2aaa-5a72-bdfc-2a25f43bc7e8:
+    x: 86.5
+    y: 60.0
+    z: 121.5
+    radius: 37

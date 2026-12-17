@@ -1,0 +1,13 @@
+# AetherionItems pet-habitats.yml on mmo-r, round islepolish: five zones' centre height on the rebuilt ground.
+# A deep patch: only these leaves.
+zones:
+  c5ffe58e-9a19-5068-9f16-9736b8a689a3:
+    y: 86.0
+  a9b671e9-d301-5af1-be4f-ac8dd3969ea4:
+    y: 69.0
+  ed4b5f53-b7dc-567f-ac94-b514c54cdbf6:
+    y: 202.0
+  aac444aa-5ce5-55f0-91ed-b28c72e4c88e:
+    y: 90.0
+  08890702-e858-57c2-911b-64f65d525e91:
+    y: 98.0
