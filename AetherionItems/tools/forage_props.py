@@ -114,10 +114,16 @@ NAMES = {
 STYLES = ('hang', 'wall', 'rail', 'post')
 BOARDS = {
     # a finger board's destination on the Foraging Isle: its picture
-    'sawyers': 'minecraft:item/iron_axe', 'wayshrine': 'minecraft:block/oak_sapling',
+    'sawyers': 'minecraft:item/iron_axe', 'wayshrine': 'minecraft:item/candle',
     'gate': 'minecraft:item/bow', 'leap': 'minecraft:item/golden_axe', 'lodge': 'minecraft:item/campfire',
     'prow': 'minecraft:item/spyglass', 'lift': 'minecraft:item/blaze_powder', 'vale': 'minecraft:block/dark_oak_sapling',
     'woodwright': 'minecraft:item/wooden_axe', 'horn': 'minecraft:item/goat_horn',
+}
+BOARDS_FORKS = {
+    # the forks' boards (the wayside's signposts, 2026-12-17; after the first ten so no code moves)
+    'draft': 'minecraft:item/feather', 'ledger': 'minecraft:item/writable_book', 'camp': 'minecraft:item/bamboo',
+    'stilts': 'minecraft:block/mangrove_propagule', 'shrine': 'minecraft:block/pink_petals',
+    'heart': 'minecraft:block/oak_sapling', 'arch': 'minecraft:block/hanging_roots', 'letdown': 'minecraft:item/lead',
 }
 SIGNS = {
     # the trades' hanging signs (children of the main island's shop sign)
@@ -136,6 +142,8 @@ _NAMES = (
        'fo_signal_horn', 'fo_tapping_bench']
     # along the ways
     + ['fo_axe_stump', 'fo_sawhorse', 'fo_cut_lengths', 'fo_mushroom_basket', 'fo_bird_box', 'fo_trail_cairn']
+    # the forks' signpost boards
+    + ['board_fo_' + b for b in BOARDS_FORKS]
 )
 CODES = {name: 9400 + i for i, name in enumerate(_NAMES)}
 assert max(CODES.values()) <= 9599
@@ -965,7 +973,7 @@ def build(G):
         built['fo_name_' + n] = G.child(bases['fo_plate_' + style]['elements'], G.NS + 'fo_plate_' + style,
                                         {'t': G.NS + 'fo_name_' + n})
     board = G.board()
-    for b, icon in BOARDS.items():
+    for b, icon in list(BOARDS.items()) + list(BOARDS_FORKS.items()):
         built['board_fo_' + b] = G.child(board['elements'], G.NS + 'board', {'icon': icon})
     sign = M.shop_sign(G)
     for s, icon in SIGNS.items():

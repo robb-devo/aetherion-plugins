@@ -210,8 +210,28 @@
   "foot": 0,
   "lights": []
  },
+ "board_fo_arch": {
+  "cmd": 9466,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_camp": {
+  "cmd": 9462,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_draft": {
+  "cmd": 9460,
+  "foot": 0,
+  "lights": []
+ },
  "board_fo_gate": {
   "cmd": 9428,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_heart": {
+  "cmd": 9465,
   "foot": 0,
   "lights": []
  },
@@ -222,6 +242,16 @@
  },
  "board_fo_leap": {
   "cmd": 9429,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_ledger": {
+  "cmd": 9461,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_letdown": {
+  "cmd": 9467,
   "foot": 0,
   "lights": []
  },
@@ -242,6 +272,16 @@
  },
  "board_fo_sawyers": {
   "cmd": 9426,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_shrine": {
+  "cmd": 9464,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_stilts": {
+  "cmd": 9463,
   "foot": 0,
   "lights": []
  },

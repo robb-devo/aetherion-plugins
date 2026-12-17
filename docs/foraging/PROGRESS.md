@@ -48,10 +48,17 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   it. 136 props (20 staff lamps), 16 seats; `check.py`: 57 checks (new `props`, the main island's without its
   capital), all green.
 
+- **2026-12-17 ~06:10 CET, step 5c: the wayside.** `wayside.py`: the forests' names on T-posts where the climb's
+  road first enters each (Elderwood's beyond the landing's own posts) and the Old Heart's at the summit road, eight
+  signposts at the forks (eight more boards, 9460..9467: draft, ledger, camp, stilts, shrine, heart, arch, Let-Down;
+  the Wayshrine's board now shows a candle), 35 foresters' traces by the forest roads (axe stumps, sawhorses, cut
+  lengths, mushroom baskets, trail cairns). Snow layers count as ground cover for the props. 210 props, 57 checks
+  green. The stilt path's fork has no dry corner (Brinefall's water), so no signpost there.
+
 ## Next
 
-1. The wayside (forest names where the roads enter, signposts at the forks, the foresters' traces).
-2. Config, export + graft rehearsal; polish (list below); report, `OPUS.md`, `PROJECT_STATE.md`.
+1. Config, export + graft rehearsal.
+2. Polish (list below); report, `OPUS.md`, `PROJECT_STATE.md`.
 
 Polish list (seen in the prop pictures): a big oak right before the Ranger's Gate hides it; the Gloam path ends on
 the Chimney Footbridge over water (the vent is reached off the path); the bamboo camp is loud yellow; the Sunscar

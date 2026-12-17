@@ -139,6 +139,6 @@
   }
  },
  "textures": {
-  "icon": "minecraft:block/oak_sapling"
+  "icon": "minecraft:item/candle"
  }
 }

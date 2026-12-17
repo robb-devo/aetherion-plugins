@@ -16287,6 +16287,38 @@
     [
       9459,
       "aetherion:item/world/fo_trail_cairn"
+    ],
+    [
+      9460,
+      "aetherion:item/world/board_fo_draft"
+    ],
+    [
+      9461,
+      "aetherion:item/world/board_fo_ledger"
+    ],
+    [
+      9462,
+      "aetherion:item/world/board_fo_camp"
+    ],
+    [
+      9463,
+      "aetherion:item/world/board_fo_stilts"
+    ],
+    [
+      9464,
+      "aetherion:item/world/board_fo_shrine"
+    ],
+    [
+      9465,
+      "aetherion:item/world/board_fo_heart"
+    ],
+    [
+      9466,
+      "aetherion:item/world/board_fo_arch"
+    ],
+    [
+      9467,
+      "aetherion:item/world/board_fo_letdown"
     ]
   ],
   "white_stained_glass_pane": [

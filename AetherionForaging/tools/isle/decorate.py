@@ -33,6 +33,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "AetherionItems", "resourcepack", "assets",
                                        "aetherion", "models", "item", "world"))
 DIRS = kit.DIRS
+# a snow layer is ground cover as grass is: a thing stands in its cell (the main island has none)
+PR.FREE.add("snow")
+PR.WEEDS.add("snow")
 
 # ------------------------------------------------------------------------------------------------ the family
 # one family for the whole isle: the firefly jars (a staff with its jar on a hook where a post stands, a jar on a
@@ -64,6 +67,16 @@ DEST = {
     "frost_horn": ("fo_horn", (810, -395)),
     "sun_prow": ("fo_prow", (785, -16)),
     "sunscar_road": ("fo_lift", (int(P.LIFT["base"][0]), int(P.LIFT["base"][1]))),
+    # the forks' boards (wayside.py)
+    "chimney": ("fo_draft", (663, -200)),             # the Gloam Chimney's vent
+    "draft": ("fo_draft", (676, -86)),                # the Sunscar Draft's vent
+    "ledger": ("fo_ledger", (705, -196)),
+    "camp": ("fo_camp", (872, -211)),                 # the bamboo camp
+    "stilts": ("fo_stilts", (739, -285)),
+    "shrine": ("fo_shrine", (802, -233)),             # the Petal shrine
+    "heart": ("fo_heart", (769, -186)),               # the summit, Old Wren's bower
+    "arch": ("fo_arch", (791, -269)),                 # the Root Arch
+    "letdown": ("fo_letdown", (876, -299)),           # the Let-Down Bridge
 }
 PR.DEST.clear()
 PR.DEST.update(DEST)

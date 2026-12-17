@@ -121,10 +121,11 @@ def lamp_post(c, x, y, z, wood="spruce", high=2, cap=True, staff=True):
     if staff:
         w = c.w
         wx, wy, wz = c.at(x, y, z)
+        cover = set(kit.STANDS_IN) | {"snow"}
         k = 0
-        while k < 8 and w.inside(wx, wy - 1, wz) and w.name(wx, wy - 1, wz) in kit.STANDS_IN:
+        while k < 8 and w.inside(wx, wy - 1, wz) and w.name(wx, wy - 1, wz) in cover:
             wy, k = wy - 1, k + 1
-        while k < 12 and w.inside(wx, wy, wz) and w.name(wx, wy, wz) not in kit.STANDS_IN:
+        while k < 12 and w.inside(wx, wy, wz) and w.name(wx, wy, wz) not in cover:
             wy, k = wy + 1, k + 1
         kit.lamp(c, x, y + wy - c.at(x, y, z)[1], z, "post")
         return
@@ -1019,5 +1020,7 @@ def dress(w, g, only=None, log=print):
     D.settle_lamps(w, log)
     D.settle_marks(w)
     D.sweep(w, log)
+    import wayside
+    wayside.place(w, g, log)
     import decorate
     decorate.dress(w, g, log)
