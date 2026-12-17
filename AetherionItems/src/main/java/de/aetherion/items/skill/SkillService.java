@@ -409,7 +409,7 @@ public final class SkillService implements StatProvider, Listener {
     /** Weapon-ability cooldowns are multiplied by this: Combat and Dungeon Recharge together, at most 40% off. */
     public double rechargeFactor(Player player) {
         double cut = treeFraction(player, TreeNode.COMBAT_RECHARGE);
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             cut += treeFraction(player, TreeNode.DUNGEON_RECHARGE);
         }
         return 1.0d - Math.min(SkillTrees.RECHARGE_CAP, cut);
@@ -429,7 +429,7 @@ public final class SkillService implements StatProvider, Listener {
 
     /** Extra damage share against a foe under 20% health (Finisher, Dungeon tree, on a floor); 0 elsewhere. */
     public double finisherBonus(Player player) {
-        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (!de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             return 0.0d;
         }
         return treeFraction(player, TreeNode.DUNGEON_FINISHER);
@@ -474,7 +474,7 @@ public final class SkillService implements StatProvider, Listener {
     /** Share of dealt damage healed back: Combat and Dungeon Lifesteal together, at most 10%. */
     public double lifestealFraction(Player player) {
         double share = treeFraction(player, TreeNode.COMBAT_LIFESTEAL);
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             share += treeFraction(player, TreeNode.DUNGEON_LIFESTEAL);
         }
         return Math.min(SkillTrees.LIFESTEAL_CAP, share);
@@ -487,7 +487,7 @@ public final class SkillService implements StatProvider, Listener {
 
     /** Share of melee damage taken that hits the attacker back (Dungeon Thorns, on a floor). */
     public double reflectPercent(Player player) {
-        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (!de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             return 0.0d;
         }
         return treeFraction(player, TreeNode.DUNGEON_THORNS);
@@ -496,24 +496,21 @@ public final class SkillService implements StatProvider, Listener {
     /** Damage to a boss is multiplied by this (Combat Boss Damage, plus Dungeon Boss Slayer for floor bosses). */
     public double bossBonus(Player player) {
         double bonus = 1.0d + treeFraction(player, TreeNode.COMBAT_BOSS_DAMAGE);
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             bonus += treeFraction(player, TreeNode.DUNGEON_BOSS_SLAYER);
         }
         return bonus;
     }
 
-    /** Dungeon gear XP is multiplied by this (Dungeon Gear XP, on a floor). */
-    public double dungeonGearXpFactor(Player player) {
-        if (!de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
-            return 1.0d;
-        }
+    /** Tallies a run pays are multiplied by this (the Dungeon tree's Tallies node; its id is still DUNGEON_GEAR_XP). */
+    public double dungeonTallyFactor(Player player) {
         return 1.0d + treeFraction(player, TreeNode.DUNGEON_GEAR_XP);
     }
 
     /** Natural health regen is multiplied by this (Health Regen, plus Dungeon Regen on a floor). */
     public double regenFactor(Player player) {
         double bonus = treeFraction(player, TreeNode.COMBAT_REGEN);
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             bonus += treeFraction(player, TreeNode.DUNGEON_REGEN);
         }
         return 1.0d + bonus;
@@ -742,7 +739,7 @@ public final class SkillService implements StatProvider, Listener {
         }
         PlayerSkills skills = of(player);
         AetherSkill.Category held = TreeHooks.toolSkill(player.getInventory().getItemInMainHand());
-        boolean dungeon = de.aetherion.items.dungeon.DungeonArmor.inDungeon(player);
+        boolean dungeon = de.aetherion.items.dungeon.DeepWear.inRun(player);
         for (AetherSkill.Category skill : SkillTrees.ORDER) {
             if (SkillTrees.levelBonusStat(skill) != capability) {
                 continue;
@@ -755,6 +752,11 @@ public final class SkillService implements StatProvider, Listener {
             if (counts) {
                 total += SkillTrees.levelBonus(skill, skills.skillLevel(skill));
             }
+        }
+        if (dungeon && capability == ItemCapability.HEALTH) {
+            // the Dungeon skill's second half inside a run: Health beside the Defense above
+            total += SkillTrees.levelBonusHealth(AetherSkill.Category.DUNGEON,
+                    skills.skillLevel(AetherSkill.Category.DUNGEON));
         }
         if (skills.ranks.isEmpty()) {
             return total;
@@ -924,7 +926,7 @@ public final class SkillService implements StatProvider, Listener {
         grant(player, AetherSkill.Category.COMBAT, amount);
         // Dungeon skill: kills on a floor teach it too. The Aetherion pool already counted this kill once through
         // Combat.
-        if (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player)) {
+        if (de.aetherion.items.dungeon.DeepWear.inRun(player)) {
             addSkillXp(player, AetherSkill.Category.DUNGEON,
                     withXpNode(player, AetherSkill.Category.DUNGEON, scaleXp(player, amount)), false);
         }
@@ -1582,7 +1584,7 @@ public final class SkillService implements StatProvider, Listener {
             }
             int context = (WorldLight.isDark(player) ? 1 : 0)
                     | (TreeHooks.inLullveins(player) ? 2 : 0)
-                    | (de.aetherion.items.dungeon.DungeonArmor.inDungeon(player) ? 4 : 0)
+                    | (de.aetherion.items.dungeon.DeepWear.inRun(player) ? 4 : 0)
                     | (AirLane.open(player) ? 8 : 0);
             Integer before = lastContext.put(player.getUniqueId(), context);
             if (before != null && before != context) {

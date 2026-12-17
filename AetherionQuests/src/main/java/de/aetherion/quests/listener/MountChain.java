@@ -264,8 +264,13 @@ public final class MountChain {
         player.playSound(player.getLocation(), Sound.ENTITY_HORSE_AMBIENT, SoundCategory.NEUTRAL, 0.9f, 1.0f);
         say(player, npc, "booster_tutor.horse_done",
                 "There, shod and yours. Right-click the saddle and she comes, right-click her to climb on. Step off and she trots home.");
-        say(player, npc, "booster_tutor.horse_ledger",
-                "Ride her up to Miss Ledger in the capital. She knows where the roads go.");
+        if (Strands.stashFirst(player)) {
+            say(player, npc, "booster_tutor.horse_quartermaster",
+                    "Now to the Quartermaster, at the storehouse here in town. He has something for you.");
+        } else {
+            say(player, npc, "booster_tutor.horse_ledger",
+                    "Ride her up to Miss Ledger in the capital. She knows where the roads go.");
+        }
         horseCard(player);
         QuestHint.clearPending(player);
         FirstSteps.point(player, FirstSteps.Step.LEDGER);
@@ -273,6 +278,7 @@ public final class MountChain {
 
     private static void horseCard(Player player) {
         boolean german = LangPack.german(player);
+        boolean stash = Strands.stashFirst(player);
         try {
             de.aetherion.quests.api.Cards.big(player,
                     german ? "ERSTES REITTIER" : "FIRST MOUNT",
@@ -281,7 +287,8 @@ public final class MountChain {
                             german ? "§7Rechtsklick auf sie: aufsteigen." : "§7Right-click her: climb on.",
                             german ? "§7Absteigen: sie läuft heim." : "§7Step off: she trots home."),
                     List.of(new ItemStack(Material.SADDLE), new ItemStack(Material.IRON_NUGGET), new ItemStack(Material.STRING)),
-                    german ? "Als Nächstes: Miss Ledger in der Hauptstadt" : "Next: Miss Ledger in the capital",
+                    stash ? (german ? "Als Nächstes: der Quartermaster in der Hauptstadt" : "Next: the Quartermaster in the capital")
+                            : (german ? "Als Nächstes: Miss Ledger in der Hauptstadt" : "Next: Miss Ledger in the capital"),
                     "§6",
                     german ? "§6✦ §fErstes Reittier: Steppenpferd" : "§6✦ §fFirst mount: Steppe Horse");
         } catch (LinkageError | RuntimeException ignored) {

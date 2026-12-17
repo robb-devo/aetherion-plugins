@@ -15,7 +15,7 @@ const AWAY_S = 300;
 // A public Discord app made for showing Claude in Discord (from the open-source claude-rpc project, which offers it for
 // everyone's use); Discord's top line shows that app's name. An own app id can be set on the page.
 const DEFAULT_DISCORD_APP = "1506443909406920948";
-const PANEL_IMAGES = "https://panel.donnernet.de";
+const PANEL_IMAGES = "https://panel.lullvane.com";
 
 const dir = () => path.join(app.getPath("userData"), "usage");
 const file = (n) => path.join(dir(), n);

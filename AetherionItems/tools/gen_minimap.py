@@ -9,7 +9,12 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --isle <dir>      <dir> = the output of AetherionMining/tools/isle/pillar.py (dump/, isle.json)
     python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
     python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
+    python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
+    python gen_minimap.py --forage <dir>    <dir> = the output of AetherionForaging/tools/isle/isle.py (forage_top)
+    python gen_minimap.py --hub <region>    <region> = the lobby hub's world/region from a survey (hub_top; its entry
+                                            is copied to AetherionPit's hubmap.json too: the hub has no Items)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
+    python gen_minimap.py --font            only writes the font again (the swatches below), the sheets stay
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
 heights (the rim town from above, then one floor plan per station of the mine), so the map follows the player down.
@@ -20,9 +25,15 @@ Writes
   src/main/resources/minimaps.json                             the registry MiniMap reads (bounds, bands, glyphs,
                                                                which tiles exist, the blocks that prove the place)
 Sheets from other sources stay: a run only replaces the sheets it makes (``--isle`` = every ``mine_*``).
+
+Swatches (2026-12-17, the Deep): where no sheet can be painted ahead (a run's rooms are shuffled), a plugin hands the
+HUD a plan of flat boxes (Core ``HudMap``) and the HUD lays each box out of plain squares of one colour, 1 to 8 px,
+from the font's slot 63: paint p at size s is ``SWATCH_BASE + 8 p + s - 1`` (Java ``MiniMap.SWATCH_BASE``, the paints
+in the order of ``HudMap.Paint``). They are written with every font run, as textures/font/map/swatch_<s>.png.
 """
 import argparse
 import json
+import math
 import os
 
 import numpy as np
@@ -33,6 +44,8 @@ PACK = os.path.join(HERE, '..', 'resourcepack')
 TEX = os.path.join(PACK, 'assets', 'aetherion', 'textures', 'font', 'map')
 FONT = os.path.join(PACK, 'assets', 'aetherion', 'font', 'map.json')
 REGISTRY = os.path.join(HERE, '..', 'src', 'main', 'resources', 'minimaps.json')
+HUB_REGISTRY = os.path.join(HERE, '..', '..', 'AetherionPit', 'src', 'main', 'resources', 'hubmap.json')
+HUB_TOOLS = os.path.join(HERE, '..', '..', 'AetherionPit', 'tools', 'skyisle')
 
 SCALE = 2            # blocks per pixel
 TILE = 8             # px
@@ -40,6 +53,22 @@ BLOCKS = SCALE * TILE
 CP_BASE = 0x100000   # + 1024 * sheet slot + tile index (row * cols + col); cols, rows <= 32
 SLOT_SIZE = 1024
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821      # as in gen_carrier.py
+SWATCH_SLOT = 63                           # the last slot: sheets take the first free ones from 0
+SWATCH_BASE = CP_BASE + SLOT_SIZE * SWATCH_SLOT
+SWATCH_SIZES = 8
+# the plan paints, in the order of Core HudMap.Paint: quiet on the dark compass, the way on and a fight the clearest
+SWATCHES = (
+    ('dark', (64, 56, 48)),          # a room nobody has opened yet
+    ('open', (138, 116, 84)),        # a room whose door stands open: the way on
+    ('fight', (196, 84, 58)),        # a room that is fighting now
+    ('cleared', (96, 138, 82)),      # a room that is done
+    ('warden', (140, 48, 44)),       # the guardian's hall
+    ('boss', (206, 158, 58)),        # the boss's arena
+    ('exit', (64, 150, 160)),        # the way out
+    ('path', (112, 98, 80)),         # a passage that stands open
+    ('path_dark', (48, 42, 37)),     # a passage still shut
+    ('mark', (255, 214, 90)),        # a mark over a room (a secret still hidden)
+)
 
 # The map's own few colours: quiet on the dark compass, so the markers stay the brightest thing in it.
 LAND = (74, 104, 66)
@@ -373,6 +402,317 @@ def fish_sheets(fish_dir):
              'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
 
 
+# The main island's own colours on top of the isles' (it has beaches, snow, fields, brick roofs, the waste).
+SAND = (168, 156, 116)
+SNOW = (196, 198, 206)
+EARTH = (108, 88, 68)
+CROP = (166, 144, 76)
+ROOF_TILE = (146, 80, 62)
+BLOOM = (150, 110, 126)
+TRUNK = (88, 70, 52)
+MAIN_STARTS = ((-464, -208, 64), (-528, -176))    # the sheets' west and north edges: 512 blocks each, overlapping
+
+
+def kind_main(name):
+    """Colour of a column of the main island seen from above, by its highest block."""
+    n = name
+    if n in ('road', 'footpath'):
+        return PAVE if n == 'road' else PATH
+    if n in ('water', 'lily_pad', 'seagrass', 'tall_seagrass', 'kelp', 'kelp_plant'):
+        return WATER
+    if n in ('lava', 'magma_block'):
+        return LAVA
+    if 'cherry' in n or n == 'pink_petals':
+        return BLOOM
+    if 'leaves' in n or n.endswith('mushroom_block'):
+        return TREE
+    if n.endswith(('_log', '_wood')) or n == 'mushroom_stem':
+        return TRUNK
+    if n in ('wheat', 'hay_block', 'carrots', 'potatoes', 'beetroots', 'pumpkin', 'melon', 'farmland'):
+        return CROP
+    if n in ('sand', 'sandstone', 'smooth_sandstone', 'cut_sandstone', 'sandstone_slab', 'sandstone_stairs'):
+        return SAND
+    if n in ('snow_block', 'snow', 'powder_snow', 'calcite', 'diorite', 'white_concrete_powder', 'bone_block'):
+        return SNOW
+    if n in ('coarse_dirt', 'rooted_dirt', 'podzol', 'packed_mud', 'mud', 'dirt', 'soul_soil', 'brown_mushroom'):
+        return EARTH
+    if n in ('gravel', 'dirt_path', 'mud_bricks'):
+        return PATH
+    if 'copper' in n and 'ore' not in n and 'raw' not in n:
+        return ROOF_COPPER
+    if n.startswith(('deepslate_tile', 'deepslate_brick', 'cobbled_deepslate', 'polished_deepslate')):
+        return ROOF_SLATE
+    if n.startswith(('brick', 'granite', 'polished_granite', 'red_nether_brick')) or 'terracotta' in n:
+        return ROOF_TILE
+    if n.endswith(('_stairs', '_slab')) and ('oak' in n or 'spruce' in n or 'birch' in n or 'jungle' in n):
+        return ROOF_WOOD
+    if 'oak' in n or 'spruce' in n or 'birch' in n or 'jungle' in n or 'acacia' in n or 'mangrove' in n \
+            or n in ('bookshelf', 'barrel', 'composter'):
+        return WOOD
+    if n.startswith(('stone_brick', 'cracked_stone_brick', 'mossy_stone_brick', 'chiseled_stone_brick', 'polished_',
+                     'tuff_brick', 'chiseled_tuff', 'smooth_stone', 'cobblestone_', 'andesite_', 'mossy_cobblestone_')):
+        return PAVE
+    if n in ('grass_block', 'short_grass', 'tall_grass', 'fern', 'large_fern', 'moss_block', 'moss_carpet',
+             'azalea', 'flowering_azalea', 'sweet_berry_bush', 'sugar_cane') or n.startswith('potted') \
+            or n in ('dandelion', 'poppy', 'blue_orchid', 'allium', 'azure_bluet', 'oxeye_daisy', 'cornflower',
+                     'lily_of_the_valley', 'sunflower', 'lilac', 'rose_bush', 'peony') or n.endswith('_tulip'):
+        return LAND
+    return ROCK
+
+
+def main_sheets(main_dir):
+    """The main island (Lullvane, AetherionHub/tools/mainisle/isle.py) from above. A sheet holds 512 x 512 blocks
+    at most and the island is 1040 x 864, so it is six sheets, three by two, that overlap by 160 to 256 blocks:
+    wherever a player stands, one sheet holds the whole window round them (36 blocks), as long as MiniMap.sheetAt
+    takes the sheet they stand deepest in and not the first that covers them. Roads come from the generator's own
+    plan (fields.npz), so a road under trees still shows. Proven by the slime of the four Leaps' pads."""
+    dump = Dump(os.path.join(main_dir, 'dump'))
+    isle = json.load(open(os.path.join(main_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), 0)
+    zz, xx = np.nonzero(any_col)
+    names = list(dump.names) + ['road', 'footpath']
+    ids = np.zeros((dump.sz, dump.sx), dtype=np.int64)
+    ids[zz, xx] = b[top[zz, xx], zz, xx]
+    use = np.load(os.path.join(main_dir, 'fields.npz'))['use']
+    # land.py: ROAD 1, STREET 2, PATH 3, RUINROAD 4, BRIDGE 11
+    ids[np.isin(use, (1, 2, 4, 11)) & any_col] = len(names) - 2
+    ids[(use == 3) & any_col] = len(names) - 1
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((dump.sz, dump.sx, 3), dtype=np.float32)
+    rgb[zz, xx] = lut[ids[zz, xx]]
+    alpha = any_col.astype(np.float32)
+    height = (top + dump.y0).astype(np.float32)
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = lut[ids].sum(axis=2) == sum(WATER)
+    f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 70.0) / 600.0, -0.04, 0.2)
+    rgb *= f[..., None]
+    # the town's bells first: from Lullvane no Leap is in view distance, and a sheet only shows once a proof block
+    # was seen in a loaded chunk
+    probes = [{'x': int(math.floor(x)), 'y': int(y), 'z': int(math.floor(z)), 'block': 'minecraft:bell'}
+              for x, y, z in (isle['marks'][n] for n in (
+        'bell_hall', 'bell_wharf', 'bell_summit', 'bell_shrine'))]
+    for name in ('leap_mining', 'leap_farming', 'leap_fishing', 'leap_forage'):
+        x1, y1, z1, x2, y2, z2 = isle['marks'][name]['pad']
+        x, z = (x1 + x2) // 2, (z1 + z2) // 2
+        state = dump.block(x, y1, z).split('[')[0]
+        assert state == 'minecraft:slime_block', (name, state)
+        probes.append({'x': x, 'y': y1, 'z': z, 'block': state})
+    out = []
+    for r, z0 in enumerate(MAIN_STARTS[1]):
+        for c, x0 in enumerate(MAIN_STARTS[0]):
+            lx, lz = x0 - dump.x0, z0 - dump.z0
+            assert lx >= 0 and lz >= 0 and lx + 512 <= dump.sx and lz + 512 <= dump.sz and x0 % BLOCKS == 0 \
+                and z0 % BLOCKS == 0
+            col, on = downscale(rgb[lz:lz + 512, lx:lx + 512], alpha[lz:lz + 512, lx:lx + 512])
+            # the island's rim in ink; a sheet's own cut edge is no rim
+            pad = np.pad(on, 1, mode='edge')
+            edge = on & ~(pad[:-2, 1:-1] & pad[2:, 1:-1] & pad[1:-1, :-2] & pad[1:-1, 2:])
+            col = col.copy()
+            col[edge] = col[edge] * 0.45 + np.array(WALL_INK, dtype=np.float32) * 0.55
+            px = to_image(col, on)
+            mask = pin_tiles(px)
+            out.append({'id': 'main_%s%s' % ('ns'[r], 'wme'[c]), 'world': 'world', 'x0': x0, 'z0': z0,
+                        'yMin': -256, 'yMax': 400, 'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE,
+                        'probe': probes, '_px': px, '_mask': mask})
+    return out
+
+
+FORAGE_SHEET = (528, -432)      # the Foraging Isle's sheet: its west and north edges (the isle: x 528..980, z -421..12)
+
+
+def forage_sheets(forage_dir):
+    """The Foraging Isle (The Old Heart, AetherionForaging/tools/isle/isle.py) from above: one sheet, the whole isle,
+    coloured like the main island (it is built with the same tools: snow on Frostpine, terracotta on Sunscar,
+    blossom on the Blossom Shelf). Roads from the generator's plan (fields.npz), so the road under the crowns shows.
+    The main island's main_ne reaches over the isle's west edge: MiniMap.sheetAt takes the sheet with ground painted
+    under the player first. Proven by the slime of the pad home and the landing's ground."""
+    dump = Dump(os.path.join(forage_dir, 'dump'))
+    isle = json.load(open(os.path.join(forage_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), 0)
+    zz, xx = np.nonzero(any_col)
+    names = list(dump.names) + ['road', 'footpath']
+    ids = np.zeros((dump.sz, dump.sx), dtype=np.int64)
+    ids[zz, xx] = b[top[zz, xx], zz, xx]
+    use = np.load(os.path.join(forage_dir, 'fields.npz'))['use']
+    # land.py: ROAD 1, STREET 2, PATH 3, RUINROAD 4, BRIDGE 11 (the main island's codes)
+    ids[np.isin(use, (1, 2, 4, 11)) & any_col] = len(names) - 2
+    ids[(use == 3) & any_col] = len(names) - 1
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((dump.sz, dump.sx, 3), dtype=np.float32)
+    rgb[zz, xx] = lut[ids[zz, xx]]
+    alpha = any_col.astype(np.float32)
+    height = (top + dump.y0).astype(np.float32)
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = lut[ids].sum(axis=2) == sum(WATER)
+    # the rings climb from 90 to 240: a gentler height tint than the main island's
+    f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 110.0) / 900.0, -0.04, 0.16)
+    rgb *= f[..., None]
+    probes = []
+    x1, y1, z1, x2, y2, z2 = isle['marks']['leap_return']['pad']
+    x, z = (x1 + x2) // 2, (z1 + z2) // 2
+    state = dump.block(x, y1, z).split('[')[0]
+    assert state == 'minecraft:slime_block', state
+    probes.append({'x': x, 'y': y1, 'z': z, 'block': state})
+    m = isle['marks']['landing']
+    lx, ly, lz = int(math.floor(m['x'])), int(m['y']), int(math.floor(m['z']))
+    for dy in (1, 2, 3):
+        short = dump.block(lx, ly - dy, lz).split('[')[0]
+        if short.replace('minecraft:', '') not in AIRY | THIN:
+            probes.append({'x': lx, 'y': ly - dy, 'z': lz, 'block': short})
+            break
+    x0, z0 = FORAGE_SHEET
+    sx = min(512, dump.x0 + dump.sx - x0) // BLOCKS * BLOCKS
+    sz = min(512, dump.z0 + dump.sz - z0) // BLOCKS * BLOCKS
+    ox, oz = x0 - dump.x0, z0 - dump.z0
+    assert ox >= 0 and oz >= 0 and x0 % BLOCKS == 0 and z0 % BLOCKS == 0
+    col, on = downscale(rgb[oz:oz + sz, ox:ox + sx], alpha[oz:oz + sz, ox:ox + sx])
+    col = ink_edges(col, on)
+    px = to_image(col, on)
+    mask = pin_tiles(px)
+    # from far under the isle up: the isle's underside hangs to y -50, and nothing else lies in its box
+    return [{'id': 'forage_top', 'world': 'world', 'x0': x0, 'z0': z0, 'yMin': -64, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
+
+
+HUB_BOX = (-256, 256, -256, 256)     # x0, x1, z0, z1 searched for the hub island (it lies round 0 0)
+HUB_WORLD = '@hub'                     # no game server has a world of this name: AetherionItems never shows it
+
+
+def hub_columns(region_dir, box):
+    """The highest block of every column in ``box`` from the region files: (names, top id [z, x], top y [z, x],
+    any [z, x]). Read chunk by chunk, sections from the top down, so the whole world never sits in memory."""
+    import sys
+    sys.path.insert(0, HUB_TOOLS)
+    import anvil
+    x0, x1, z0, z1 = box
+    w, h = x1 - x0, z1 - z0
+    names, index = [], {}
+    top_id = np.zeros((h, w), dtype=np.int32)
+    top_y = np.full((h, w), -10_000, dtype=np.int32)
+    for fn in sorted(os.listdir(region_dir)):
+        if not fn.endswith('.mca'):
+            continue
+        for root in anvil._chunks(os.path.join(region_dir, fn)):
+            bx, bz = root['xPos'] * 16, root['zPos'] * 16
+            if bx + 15 < x0 or bx >= x1 or bz + 15 < z0 or bz >= z1:
+                continue
+            if root.get('Status', 'minecraft:full') not in ('minecraft:full', 'full'):
+                continue
+            secs = sorted(root.get('sections', []), key=lambda sec: -sec['Y'])
+            got = np.zeros((16, 16), dtype=bool)                     # [z, x] of this chunk
+            cid = np.zeros((16, 16), dtype=np.int32)
+            cy = np.full((16, 16), -10_000, dtype=np.int32)
+            for sec in secs:
+                bs = sec.get('block_states')
+                if not bs:
+                    continue
+                pal = [anvil.state_name(e).split('[')[0] for e in bs['palette']]
+                if all(n in AIRY for n in pal):
+                    continue
+                if len(pal) == 1:
+                    idx = np.zeros(4096, np.int32)
+                else:
+                    bits = max(4, math.ceil(math.log2(len(pal))))
+                    per = 64 // bits
+                    longs = np.array(bs['data'], dtype=np.int64).astype(np.uint64)
+                    mask = np.uint64((1 << bits) - 1)
+                    idx = np.zeros(per * len(longs), np.int32)
+                    for k in range(per):
+                        idx[k::per] = ((longs >> np.uint64(k * bits)) & mask).astype(np.int32)
+                    idx = idx[:4096]
+                ids = []
+                for n in pal:
+                    if n not in index:
+                        index[n] = len(names)
+                        names.append(n)
+                    ids.append(index[n])
+                ids = np.array(ids, np.int32)
+                airy = np.array([n in AIRY for n in pal])
+                cube = idx.reshape(16, 16, 16)                              # [y, z, x]
+                solid = ~airy[cube]
+                for ly in range(15, -1, -1):
+                    new = solid[ly] & ~got
+                    if new.any():
+                        cid[new] = ids[cube[ly][new]]
+                        cy[new] = sec['Y'] * 16 + ly
+                        got |= new
+                if got.all():
+                    break
+            zs = slice(max(bz, z0) - z0, min(bz + 16, z1) - z0)
+            xs = slice(max(bx, x0) - x0, min(bx + 16, x1) - x0)
+            czs = slice(max(bz, z0) - bz, min(bz + 16, z1) - bz)
+            cxs = slice(max(bx, x0) - bx, min(bx + 16, x1) - bx)
+            top_id[zs, xs] = cid[czs, cxs]
+            top_y[zs, xs] = cy[czs, cxs]
+    return names, top_id, top_y, top_y > -10_000
+
+
+def hub_sheets(region_dir):
+    """The lobby hub (AetherionPit's sky island) from above: one sheet over everything built round the spawn, coloured
+    like the main island. Read from a survey of the live world (docs/mainisland/survey/pull.sh with the hub's
+    folder): the hub was built from templates and patched live, no generator holds it whole. The sheet stands under
+    a world no game server has (the hub has no AetherionItems; AetherionPit reads the copy in hubmap.json), so it
+    needs no proof blocks."""
+    names, top_id, top_y, any_col = hub_columns(region_dir, HUB_BOX)
+    x0b, _, z0b, _ = HUB_BOX
+    zz, xx = np.nonzero(any_col)
+    assert len(zz), 'no blocks in the hub survey'
+    # the sheet: everything built, on whole tiles, at most 512 x 512 blocks
+    sx0 = (xx.min() + x0b) // BLOCKS * BLOCKS
+    sz0 = (zz.min() + z0b) // BLOCKS * BLOCKS
+    sx1 = -(-(xx.max() + x0b + 1) // BLOCKS) * BLOCKS
+    sz1 = -(-(zz.max() + z0b + 1) // BLOCKS) * BLOCKS
+    assert sx1 - sx0 <= 512 and sz1 - sz0 <= 512, ('hub too wide for one sheet', sx0, sx1, sz0, sz1)
+    ox, oz = sx0 - x0b, sz0 - z0b
+    w, h = sx1 - sx0, sz1 - sz0
+    ids = top_id[oz:oz + h, ox:ox + w]
+    on = any_col[oz:oz + h, ox:ox + w]
+    height = top_y[oz:oz + h, ox:ox + w].astype(np.float32)
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((h, w, 3), dtype=np.float32)
+    rgb[on] = lut[ids[on]]
+    alpha = on.astype(np.float32)
+    base = float(np.median(height[on]))
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = (lut[ids].sum(axis=2) == sum(WATER)) & on
+    f = 1.0 + np.where(on & ~water, relief, 0) + np.clip((height - base) / 300.0, -0.1, 0.16)
+    rgb *= f[..., None]
+    col, px_on = downscale(rgb, alpha)
+    col = ink_edges(col, px_on)
+    px = to_image(col, px_on)
+    mask = pin_tiles(px)
+    print('hub: sheet x %d..%d z %d..%d, ground at y %.0f (median), %d columns' % (sx0, sx1, sz0, sz1, base, on.sum()))
+    return [{'id': 'hub_top', 'world': HUB_WORLD, 'x0': int(sx0), 'z0': int(sz0), 'yMin': -64, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': [], '_px': px, '_mask': mask}]
+
+
+def write_hub_copy():
+    """AetherionPit's hubmap.json: the hub's sheets out of the registry (the same fields and glyphs)."""
+    registry = json.load(open(REGISTRY, encoding='utf-8'))
+    hub = {'scale': registry['scale'], 'tile': registry['tile'], 'base': registry['base'],
+           'slotSize': registry['slotSize'], 'maps': [m for m in registry['maps'] if m['world'] == HUB_WORLD]}
+    with open(HUB_REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(hub, f, indent=1)
+        f.write('\n')
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -380,7 +720,7 @@ def write(sheets, prefix, preview=None):
     if os.path.exists(REGISTRY):
         registry = json.load(open(REGISTRY, encoding='utf-8'))
     kept = [m for m in registry.get('maps', []) if not m['id'].startswith(prefix)]
-    used = {m['slot'] for m in kept}
+    used = {m['slot'] for m in kept} | {SWATCH_SLOT}
     maps = list(kept)
     for s in sheets:
         slot = 0
@@ -403,6 +743,27 @@ def write(sheets, prefix, preview=None):
     with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(registry, f, indent=1)
         f.write('\n')
+    write_font(maps)
+    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
+
+
+def swatch_providers():
+    """The swatches: one strip per size, a square of every paint side by side (see the module's doc)."""
+    providers = []
+    for size in range(1, SWATCH_SIZES + 1):
+        strip = Image.new('RGBA', (size * len(SWATCHES), size), (0, 0, 0, 0))
+        for i, (_, rgb) in enumerate(SWATCHES):
+            strip.paste(Image.new('RGBA', (size, size), rgb + (255,)), (i * size, 0))
+        strip.save(os.path.join(TEX, 'swatch_%d.png' % size))
+        chars = ''.join(chr(SWATCH_BASE + SWATCH_SIZES * i + size - 1) for i in range(len(SWATCHES)))
+        providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/swatch_%d.png' % size, 'ascent': 0,
+                          'height': size, 'chars': [chars]})
+    return providers
+
+
+def write_font(maps):
+    """map.json: the shift glyphs, one provider per sheet, the swatches."""
+    os.makedirs(TEX, exist_ok=True)
     # the same shift glyphs as the carrier font, so a row of tiles is one run of text in this font
     advances = {}
     for i in range(8):
@@ -419,10 +780,10 @@ def write(sheets, prefix, preview=None):
             rows.append(row)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/%s.png' % m['id'], 'ascent': 0,
                           'height': TILE, 'chars': rows})
+    providers.extend(swatch_providers())
     with open(FONT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'providers': providers}, f, indent=1)
         f.write('\n')
-    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
 
 
 def main():
@@ -430,14 +791,27 @@ def main():
     ap.add_argument('--isle')
     ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
+    ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
+    ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
+    ap.add_argument('--hub', help="the lobby hub's world/region folder from a survey (pull.sh with the hub's folder)")
     ap.add_argument('--preview')
+    ap.add_argument('--font', action='store_true', help='only write the font again (sheets from the registry)')
     args = ap.parse_args()
+    if args.font:
+        write_font(json.load(open(REGISTRY, encoding='utf-8'))['maps'])
     if args.isle:
         write(isle_sheets(args.isle), 'mine_', args.preview)
     if args.farm:
         write(farm_sheets(args.farm), 'farm_', args.preview)
     if args.fish:
         write(fish_sheets(args.fish), 'fish_', args.preview)
+    if args.main:
+        write(main_sheets(args.main), 'main_', args.preview)
+    if args.forage:
+        write(forage_sheets(args.forage), 'forage_', args.preview)
+    if args.hub:
+        write(hub_sheets(args.hub), 'hub_', args.preview)
+        write_hub_copy()
 
 
 if __name__ == '__main__':

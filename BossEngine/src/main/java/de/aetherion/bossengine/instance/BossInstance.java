@@ -75,7 +75,6 @@ public class BossInstance {
     private final List<BoilingZone> boilingZones = new ArrayList<>();
     private final DragonDirector dragonDirector = new DragonDirector(this);
     private final SparkyDirector sparkyDirector = new SparkyDirector(this);
-    private final FrostboundDirector frostboundDirector = new FrostboundDirector(this);
     private final PathwardenDirector pathwardenDirector = new PathwardenDirector(this);
     private final AshesEliteDirector eliteDirector = new AshesEliteDirector(this);
     private final AshenSheathDirector ashenSheathDirector = new AshenSheathDirector(this);
@@ -320,7 +319,6 @@ public class BossInstance {
             template.phaseForHealth(100).ifPresent(this::forcePhase);
             syncVanillaHealth();
             dragonDirector.onBind();
-            frostboundDirector.onBind();
             pathwardenDirector.onBind(true);
             eliteDirector.onBind();
             ashenSheathDirector.onBind();
@@ -369,7 +367,6 @@ public class BossInstance {
             }
             syncVanillaHealth();
             dragonDirector.onBind();
-            frostboundDirector.onBind();
             pathwardenDirector.onBind(false);
             eliteDirector.onBind();
             ashenSheathDirector.onBind();
@@ -479,7 +476,7 @@ public class BossInstance {
 
     public boolean isCinematicDying() {
         return state == BossState.ALIVE && (dragonDirector.isDying() || sparkyDirector.isDying()
-                || frostboundDirector.isDying() || pathwardenDirector.isDying()
+                || pathwardenDirector.isDying()
                 || eliteDirector.isDying()
                 || ashenSheathDirector.isDying()
                 || hollowSunDirector.isDying()
@@ -495,7 +492,6 @@ public class BossInstance {
     public void abortCinematic() {
         dragonDirector.abortDeath();
         sparkyDirector.abort();
-        frostboundDirector.abort();
         pathwardenDirector.abort();
         eliteDirector.abort();
         ashenSheathDirector.abort();
@@ -593,7 +589,7 @@ public class BossInstance {
 
     /** True while a rite boss is still making its entrance (it cannot be hurt yet, and its bar waits empty). */
     public boolean isArriving() {
-        return riteDirector.isArriving() || pathwardenDirector.isArriving();
+        return riteDirector.isArriving() || pathwardenDirector.isArriving() || (script != null && script.isArriving());
     }
 
     public boolean isDamageBlocked() {
@@ -601,7 +597,6 @@ public class BossInstance {
                 || phaseArmorTicks > 0
                 || dragonDirector.isDying()
                 || sparkyDirector.isDying()
-                || frostboundDirector.isDying()
                 || pathwardenDirector.isDying()
                 || eliteDirector.isDying()
                 || ashenSheathDirector.isDying()
@@ -677,7 +672,7 @@ public class BossInstance {
             return true;
         }
         if (dragonDirector.beginDeath() || sparkyDirector.beginDeath()
-                || frostboundDirector.beginDeath() || pathwardenDirector.beginDeath()
+                || pathwardenDirector.beginDeath()
                 || eliteDirector.beginDeath()
                 || ashenSheathDirector.beginDeath()
                 || hollowSunDirector.beginDeath()
@@ -788,10 +783,6 @@ public class BossInstance {
             ticksAlive++;
             return sparkyDirector.tick();
         }
-        if (frostboundDirector.isDying()) {
-            ticksAlive++;
-            return frostboundDirector.tick();
-        }
         if (pathwardenDirector.isDying()) {
             ticksAlive++;
             return pathwardenDirector.tick();
@@ -843,7 +834,6 @@ public class BossInstance {
             entity.setFireTicks(0);
         }
         unstickIfNeeded();
-        frostboundDirector.tick();
         pathwardenDirector.tick();
         eliteDirector.tick();
         ashenSheathDirector.tick();
@@ -872,9 +862,7 @@ public class BossInstance {
             enforceLeash();
             return false;
         }
-        if (!frostboundDirector.reflecting()) {
-            tickSlam();
-        }
+        tickSlam();
         tickWaterChase();
         keepInWater();
         tickBoilingZones();
@@ -2240,7 +2228,7 @@ public class BossInstance {
         if (entity instanceof org.bukkit.entity.Wither wither && wither.getInvulnerabilityTicks() > 0) {
             wither.setInvulnerabilityTicks(0);
         }
-        if ((frostboundDirector.reflecting() || ashenSheathDirector.holdsBody()) && entity instanceof Mob mob) {
+        if (ashenSheathDirector.holdsBody() && entity instanceof Mob mob) {
             mob.setAI(false);
             mob.setAware(false);
             return;
@@ -2302,7 +2290,6 @@ public class BossInstance {
         boolean locked = isTransitioning()
                 || saintDirector.ownsBody()
                 || de.aetherion.bossengine.skill.t2.T2Mechanics.isBurrowing(this)
-                || frostboundDirector.isDying()
                 || pathwardenDirector.isDying()
                 || eliteDirector.isDying()
                 || ashenSheathDirector.isDying()
@@ -2851,37 +2838,8 @@ public class BossInstance {
         return best;
     }
 
-    public void killFromHearth() {
-        if (frostboundDirector.isDying()) {
-            return;
-        }
-        combatHealth = 1;
-        if (frostboundDirector.beginDeath()) {
-            syncVanillaHealth();
-            return;
-        }
-        combatHealth = 0;
-        syncVanillaHealth();
-    }
-
-    public boolean clickFrostHearth(Player player, org.bukkit.entity.Entity clicked) {
-        return frostboundDirector.click(player, clicked);
-    }
-
-    public boolean frostReflects() {
-        return frostboundDirector.reflecting();
-    }
-
     void resetAshenParries() {
         ashenParries = 0;
-    }
-
-    public void reflectFrost(Player player, double incoming) {
-        frostboundDirector.reflect(player, incoming);
-    }
-
-    public void hearthArrived(org.bukkit.entity.Entity projectile) {
-        frostboundDirector.hearthArrived(projectile);
     }
 
     private interface ItemSetter {

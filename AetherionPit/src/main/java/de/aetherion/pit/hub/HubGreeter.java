@@ -82,9 +82,9 @@ public final class HubGreeter implements Listener {
     }
 
     private static final List<Line> SCRIPT = List.of(
-            new Line("Oh! A visitor! Welcome, welcome. I'm Wendell, Official Greeter of this island. Nobody appointed me."
+            new Line("Oh! A visitor! Welcome, welcome. I'm the Official Greeter of this island. Nobody appointed me."
                     + " That's what makes it official.",
-                    "Oh! Besuch! Willkommen, willkommen. Ich bin Wendell, offizieller Begrüßer dieser Insel. Ernannt hat"
+                    "Oh! Besuch! Willkommen, willkommen. Ich bin der offizielle Begrüßer dieser Insel. Ernannt hat"
                             + " mich niemand. Das macht es ja so offiziell."),
             new Line("I've been sitting on this bench since the server opened. Nobody said I could leave. Nobody said I"
                     + " couldn't, either. It's a delicate situation.",

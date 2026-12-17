@@ -89,6 +89,7 @@ public final class CharacterHost implements Listener, CharacterTransport {
     private volatile ToIntFunction<Player> runFloor = player -> 0;
     private volatile File mainWorldFolder;
     private volatile Predicate<UUID> guestPass = id -> false;
+    private volatile Consumer<Player> beforeSend = player -> { };
 
     /**
      * Builds a host; the caller registers {@link #guard()} and the host itself as listeners of {@code plugin}.
@@ -165,6 +166,14 @@ public final class CharacterHost implements Listener, CharacterTransport {
         this.runFloor = lookup == null ? player -> 0 : lookup;
     }
 
+    /**
+     * Runs right before a hop packs the character: the owner gives back what is only lent here (a dungeon run's game
+     * mode, a shade, an oath), so it never travels. Since 2026-12-17 every dungeon run ends with a hop.
+     */
+    public void beforeSend(Consumer<Player> hook) {
+        this.beforeSend = hook == null ? player -> { } : hook;
+    }
+
     // ------------------------------------------------------------------ CharacterTransport
 
     @Override
@@ -236,6 +245,11 @@ public final class CharacterHost implements Listener, CharacterTransport {
         if (player.isDead()) {
             player.sendMessage("§cRespawn first, then travel.");
             return false;
+        }
+        try {
+            beforeSend.accept(player);
+        } catch (RuntimeException ex) {
+            plugin.getLogger().warning("[Transfer] Before-hop hook failed for " + player.getName() + ": " + ex.getMessage());
         }
         if (guests.contains(id)) {
             // Guest session: the real character lives in another backend's playerdata. Do not pack

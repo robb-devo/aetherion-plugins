@@ -88,7 +88,7 @@ public final class FishingListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onFish(PlayerFishEvent event) {
         Player player = event.getPlayer();
-        if (player.getGameMode() != GameMode.SURVIVAL) {
+        if (player.getGameMode() == GameMode.SPECTATOR) {
             return;
         }
         if (items.isWand(player.getInventory().getItemInMainHand())) {

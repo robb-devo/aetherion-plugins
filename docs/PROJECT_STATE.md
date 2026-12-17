@@ -59,11 +59,33 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 | AetherionProxy | Velocity plugin: sends the resource pack once per session (own build, JDK 25) | 0.3k |
 
 Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, market),
-**mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
+**mmo-d** (dungeons only: since round deepsplit 2026-12-17 the Undercroft alone; each floor of the Deep runs on its own
+small backend **mmo-d1 / mmo-d2 / mmo-d3**, see "The Deep on floor servers" below), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
 **mmo-m** (the mine server; since the 2026-12 cleanup Jawcamp and the old mines are gone, and since 2026-12-13 it
 hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
+
+## The Deep on floor servers (PR "each floor on a server of its own", round deepsplit)
+
+A Minecraft server ticks its worlds on about one core, so three runs at once on mmo-d shared one. Since 2026-12-17
+the Undercroft (hub of the Deep) stays on mmo-d and each floor has its own backend: Velocity names `mmo-d1`,
+`mmo-d2`, `mmo-d3` (ops aliases `mmod1..3`, folders `mmod1..3` next to the others), copies of mmo-d's folder without
+its worlds, each with a void main world `deep` and the antechamber at its spawn.
+
+- Roles in AetherionDungeons' config: mmo-d `role: dungeon` with `floors.servers: {1: "mmo-d1", 2: "mmo-d2", 3:
+  "mmo-d3"}` (blank = mmo-d runs that floor itself, the old way); a floor server `role: floor`, `floor.number: N`,
+  `remote-transfer.this-server: "mmo-dN"` (Core: `network.this-server` the same).
+- The way down: the Undercroft's door opens a ticket in the shared folder `<shared>/deep/tickets/` (party, seed, hold
+  time). Each member walking through hops to the floor server with the floor pending; the floor server matches the
+  ticket by UUID, the first arrival starts the run in the warm world (`run.prebuilt` 1 per floor), the others join.
+  When the run ends the ticket is marked ended, the door falls, and members go back up to the Undercroft (party formed
+  again there). A run state is restored before any hop (Core `CharacterHost.beforeSend`).
+- Each floor server writes `<shared>/deep/floors/floor<N>.yml` every 5 s (runs, max, ready); the Undercroft counts a
+  floor older than `floors.stale-seconds` (20) as closed and says so at the door, a full one as full.
+- Records: `<shared>/deep/records/floor<N>.yml`, seeded once from mmo-d's old `records.yml`.
+- Heap (Robb 2026-12-17): mmo-r 12 GB, each floor 4, mmo-c 5, mmo-i 5, mmo-m 4, survival 4, mmo-t 3, mmo-d 3, hub 3,
+  proxy 2 (53 of 62 GB). Takem Titans was removed from the host in the same round.
 
 ## Where the truth lives
 
@@ -525,10 +547,10 @@ player's progress was wiped (Robb's too, he asked for it): vanilla player files,
 (both island worlds made new), shared transfer/ledger/tutorial tickets/badges. Ranks stayed (player-ranks.yml,
 LuckPerms, TAB), so did ops, bans, NPCs and chest spots. Scripts, backup and rollback: `aetherion-ops`
 `staging/lullvane-20261129-1333` and `backups/lullvane-20261129-1333` (`rollback.sh --name | --data | --all`).
-Domain (13:40): play.lullvane.com is an A record on the same host as play.donnernet.de (Cloudflare, DNS only, no SRV);
-both names route the same (no forced hosts). The website is **https://lullvane.com** since 14:15 (main `1919230b`):
-name, play.lullvane.com, logo files `website/public/brand/lullvane-*`; donnernet.de pages redirect there (its
-/api/web, /operator-app, /launcher and the .exe stay served for old clients). In-game names on the site stay as the game
+Domain (13:40): play.lullvane.com is an A record on the server host (Cloudflare, DNS only, no SRV; no forced hosts).
+The website is **https://lullvane.com** since 14:15 (main `1919230b`): name, play.lullvane.com, logo files
+`website/public/brand/lullvane-*`. Since 2026-12-15 (Robb) no address outside Lullvane is used any more: the old
+domain is gone from the repo, the Bridge panel moved to panel.lullvane.com. In-game names on the site stay as the game
 shows them (Aetherion Manager, Aetherion level, lore).
 
 **Hub sky round, 2026-11-29 13:30 CET (`main` `360edff2`, hub only):** Pit `85822f15` on the hub (one restart, empty
@@ -2263,7 +2285,7 @@ Known gaps:
 
 ## Website (lullvane.com; rebuilt 2026-12-01 with real screenshots, cloud session)
 
-`website/` is lullvane.com (donnernet.de redirects to it), EN and DE. Start with `website/README.md`.
+`website/` is lullvane.com, EN and DE. Start with `website/README.md`.
 Robb (12-01): the 3D take looked artificial ("nicht echt gerendert"), scrolling was too fast and too busy; he wants a calm
 small site about the server plus the wiki, and a friend missed the older feeling of exploring something. So:
 - **No more 3D.** `src/world/`, `public/world3d/`, `public/posters/` and the bake scripts in `forge/` are gone (they stay in
@@ -3949,6 +3971,12 @@ Text"). Round 2 draws the header and footer as pack art:
 - Hub: the top bossbar that pointed to the moon gate is gone (`HubWay` keeps only the ground arrows). In its place
   `HubCompass` draws the pack's radar compass (carrier bossbar, same look as the MMO compass) with one target, the moon
   gate, and a plate "MOON GATE <n>M" / "MONDTOR <n>M"; shown only after the arrival, off with `compass.enabled: false`.
+  Since 2026-12-17 (round hubmap, Robb: "eine Sprache, gleich ausschauen") it is the game servers' compass part for
+  part: dark face, the hub's own map (`HubMap`, sheet `hub_top` painted by `gen_minimap.py --hub <region>` from a
+  survey of the live hub world; Pit reads `hubmap.json`, the sheet stands in Items' registry under world `@hub`, which
+  no game server has), the ring over it, marks at 0.5 px a block turning in the map's 128 steps; under it the place
+  plate (LULLVANE HUB inside the red line, THE PIT outside, MOON GATE within 14 blocks of it) and a chip with the way
+  arrow and the gate's metres. The survey: `docs/mainisland/survey/pull.sh <hub folder>` (read only, one ssh).
 - Round 2 live 2026-12-06 14:30 CET (PR #334, round tabframe). Round 3 (Robb 17:16: grey box away, the other servers'
   lists cleaner, no level on the hub, an arrow on Morningbell's mission):
   - Pack `rendertype_gui.vsh` (1.21.1 overlay only): inside the HUD layers (pose z > 100) the tab list's frame fill
@@ -4288,7 +4316,7 @@ step with custom models, environmental storytelling, something to grind. Exile i
 compiled and tested offline; **nothing of it was seen in a game client** at the time of writing.
 
 - **Monsters only inside the wall (Items `world/BorderlandsGround`, `MobZoneService`).** The mob zone is a disk, the
-  land is not. `borderlands-ground.bin` (made by `tools/gen_borderlands_ground.py` from the survey of the main world:
+  land is not. `borderlands-ground.bin` (made by `AetherionHub/tools/mainisle/places.py` from the built island; before 2026-12-16 from the survey of the main world:
   a flood of the low ground from Cinder's camp, stopped by wall blocks, hill masses and five seals) says for every
   column whether it is inside (0 outside, 1 wall, 2+ inside with the distance to the edge). Monsters spawn only
   inside, 6 blocks off the wall, never in Vex's yard (28 blocks round him); one that leaves the land or enters the
@@ -5960,3 +5988,120 @@ with a few boosters beat its numbers. The whole curve, its numbers and the calcu
   (never merged; expected surface misses = the 20 old sack classes; a stop waits out 23:52-00:01 so a boot never
   runs across Paper's midnight log turn). Rollback only on Robb's word: `staging/curvestash/rollback.sh --server
   <alias> | --all`. Not seen in-game.
+
+## The new main island (2026-12-16; built in the cloud, wired in on the PC, round `mainisle`)
+
+Our own main island for mmo-r's `world`, to replace OriginBuilds' bought map in place. It exists as a generator, as a
+stage of region files and as config drafts; no server has loaded it and nobody has seen it in a client.
+
+- **What it is.** Land of 510,463 columns (the area of a 714 square; the old island: 866,103) in x -447..489,
+  z -524..331, 51.2 million blocks, y -103..222. The capital **Lullvane** stands on a terrace above **Anker
+  Harbour** in the north (spawn 19.5 78 -163.5, 136 blocks from the quay instead of 496); from its gates one road
+  goes to each skill's country and on to that skill's Leap on the rim that faces its isle; Mount Skyreach closes
+  the west; the Borderlands lie behind the Long Watch in the south-east, with the Crypt under the Sinkhole and the
+  King's Causeway to the Veil Quay. The design as built: `docs/mainisland/DESIGN.md`; the old island measured:
+  `ANALYSIS.md`; sources and builds: `REFERENCES.md`, `AetherionHub/tools/mainisle/BUILDS.md`.
+- **The generator**: `AetherionHub/tools/mainisle/` (`README.md` there; `isle.py` builds the island in about six
+  minutes, `check.py` holds the rules: 42 checks, all green). Rules it keeps: no minable block as scenery (stone
+  only in the Shabby Mine's ore hall), building timber never touches leaves, every lamp and every piece of
+  furniture is a prop, every NPC id has a stage with the talk UI's room and twelve blocks to the next, no vanilla
+  container, light or work block (one anvil at Temper's elbow, which Quests `MountChain` looks for).
+- **Props**: 181 new models, cmd 8600..8780 (`AetherionItems/tools/main_props.py`); 1,363 props stand on the
+  island (422 lamps, each a prop with a light block), the fullest chunk holds 20.
+- **The stage** (never in this repository: it holds bought tree and ship builds): project files
+  `mainisland/stage/mainisle-stage-3196b14a.tar.gz`, sha256 `3196b14a65906b33cede8fd538840bc2678475efd0fe63dd9c6b551cf7b8e025`. `graft.py` swaps the island in place (dry run by
+  default, backup, rollback). Rehearsed on a made-up world (18 proofs) and on the copy of the world surveyed
+  2026-12-15 (19 proofs, 0 bad): 21,456 chunks that are not ours stay the same bytes, the cut box is right block for
+  block, all eight pad arcs are clear at the server's arc of 30, the rollback restores every file's hash.
+- **Config**: drafts for Hub, Quests, Items, Dungeons and Tutorial in `AetherionHub/tools/mainisle/out/config/`
+  (`places.py`, every spot tested on the built blocks; `places.md` is the table of all coordinates);
+  `deep_patch.py` puts a patch into a live YAML leaf by leaf. The wall map and six minimap sheets are painted.
+- **LIVE since 2026-12-16 16:22 CET** (round `mainisle`, main `b40c3bab`, all seven backends OK by 16:27, no rollback):
+  Core `84f15eaa`, Items `a9f3a2cd`, Quests `73ff5c7c`, Hub `2efcb5d2`, Dungeons `98a01bb8`, AetherMobs `1a277898`,
+  Guilds `6f33d5d3`, Mining `214fd5b5`, Foraging `5e50b5ea`; served pack `70bb5eb1` (was `8425ccbc`; 236 files new, none
+  gone). 2,127 props, eight pads at arc 30, every chunk of the island loaded once for its light. Backup
+  `backups/mainisle`, rollback `staging/mainisle/rollback.sh --all` (world, configs, jars, pack).
+- **Wired in** (2026-12-16 evening): the Borderlands hold only where `BorderlandsGround`'s table has land
+  (`MobZoneService.containsBorderlands`, `AreaService.typeAt`, the light pass), `ColosseumArena`, the altar, the wrecks,
+  the King's Road memories, `BossGrounds`, the dungeon portal (the Deepgate), seats, rounds, nine errands with new texts
+  (EN and `lang/de.yml`), the road arrows, the Proctor's walk round his wall (`scriptWalk` along several points), the
+  minimap (the sheet he stands deepest inside; the bells as first proof blocks, or Lullvane had no map), the camps
+  (`ore_ridge` gone, `timber_yard` new), the merchant's sample chest sets itself from `merchant-chest.yml`.
+- **The Origin layer is off** (`origin.yml` `enabled: false`, `/origin` says so, its line left the Journal's Atlas): its
+  30 classes are bound to the old map. `out/config/hub-origin.draft.yml` is the material for its rebuild.
+- **The live configs** were patched by the round's `cfg.py` (51 steps on 11 plugins' files; also the pens, the birds over
+  the fields, the Patch Courier, WorldGuard's lumberjack region, the world spawn, the waypoints).
+- **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
+  places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
+  client**: the list in `docs/mainisland/OPUS.md`, section 9.
+- **The polish after Robb's first walk** (2026-12-17, branch `claude/mainisle-polish`; NOT live yet): a calm spawn,
+  Lullvane with 37 houses instead of 88 and one shop a trade, the harbour with 15 buildings that each have a use,
+  furnished rooms (props), the people's days (`LifeDirector`, `quests-life.json`), the Shabby Mine two levels deeper
+  with a crew, the summit, smooth paths, prop boats, land animals only ours, no pets in houses, the Wall Crawler's
+  grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
+  (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
+  island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
+## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
+
+The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
+rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
+AetherionDungeons (`run/*`, `hub/*`), the dungeons' own gear ladder and callings in AetherionItems
+(`items/dungeon`), and the art (props `dgn_*`, bodies `mob_f1_*`, weapons `deep_*`, item pictures `item/deep/*`,
+the Sentinel's bar plate), Floor 2 (the Frozen Garrison: 18 rooms and the Anchor Chamber, six monster bodies, the
+Frostbound as a scripted boss with his own moves and bar plate, rung 2 weapons and the Glaive) and Floor 3 (the
+Throne of Ashes: 22 rooms with the throne arena, six monster bodies, the Ashen Sovereign `dungeon_sovereign` as a
+scripted boss with nine moves of his own, arenas that break into the void, his bar plate, rung 3 weapons; the
+Ashen Katana stays the floor's signature). All three floors have their pools in the jar.
+Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRACTS.md` (the seams),
+`PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
+`BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
+describe the old system, which this branch removes.
+
+## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
+
+Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
+exists as a generator, as a stage of region files, as config drafts and as the Java that runs it (gates, lift, cast,
+strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET). Nobody has seen it in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+(**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
+
+- **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
+  giant tree (foot y 172, crown to y ~238) that nobody fells. The strand from the landing (Forager's Leap's target is
+  unchanged): Vale → **Ranger's Gate** (Foraging 5) → Frostpine → **Let-Down Bridge** (12) → Canopy Crown → Sunscar →
+  **Ember Lift** (20) → Gloamwood → Brinefall → **Root Arch** (30) → Blossom Shelf → the summit, about 1,150 blocks of
+  road. 922 trees, none over 96 logs, Titans (40..96 logs) one in 6 to one in 27 by forest, every forest with at
+  least 60 fellable trees within 60 blocks of its road. The cast: Miss Canopy at the landing, Pell at the Sawyers'
+  Clearing, Tamsin at the woodwright's yard, Hollis Frost (the Canopy Clerk renamed) at the Frost Lodge, Juniper at
+  the Ledger House, Old Hazel (new, `heart_keeper`; first called Old Wren, but the Farming Isle has one) at the summit.
+- **The generator**: `AetherionForaging/tools/isle/` (`README.md` there; `isle.py` builds the isle in about 90
+  seconds and imports the main island's kit; `check.py`: 57 checks, all green, among them the walk past the gates,
+  the fell rules, the stages and the props).
+- **Props**: 68 new models, cmd 9400..9467 (`AetherionItems/tools/forage_props.py`); 210 props on the isle (every
+  lamp a prop with a light block).
+- **The stage** (never in this repository: it holds the bought trees and boulders): project files
+  `foraging/stage/forage-stage-e994a4ad.tar.gz`, sha256 `e994a4ad6f7149cfe4c079607e8a470fe2ae0928ed3e839a28d1a98f56cb77e9`.
+  The main island's `graft.py` swaps it in (it takes `"isle": "forage"` stages). Rehearsed on a made-up world (18
+  proofs) and on the copy of the world surveyed 2026-12-15 with the new main island's stage grafted first (14
+  proofs, 0 bad): 24,340 chunks that are not ours stay the same bytes, the cut box is right block for block, both
+  pad arcs clear at 30, the rollback restores every file's hash.
+- **Config drafts** in `AetherionForaging/tools/isle/out/config/` (`places.py`, every anchor tested on the built
+  blocks, "0 bad"; `places.md` is the table of all coordinates).
+- **The Java (OPUS.md section 3, done 2026-12-17):** `ForageGates` (`isle-layout.gates` in config.yml: each gate's
+  level, the districts it opens, the box and the turn-back spot; floors per district; a player in a district their
+  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; only a
+  server whose live config.yml has `isle-layout` (mmo-r, by the round's patch) has gates, the lift and the Old Heart
+  rule (mmo-t and mmo-c run the isle's code in worlds without the isle); staff in
+  Creative/Spectator pass; dev menu "Open every gate"/"Shut every gate"), `EmberLift` (a display cage rides a fixed
+  path, the built cage is hidden while it runs), updraft levels, no edge rescue (falls kill, vanilla), the Old Heart
+  never felled (`isle-layout.no-fell`, trees up to 96 logs elsewhere), the rite on the prop table (`rituals.grove`),
+  notes instead of chat. `ForageCast`: Pell, Tamsin, Juniper and **Old Hazel** with painted skins
+  (`skins/cast/forage_*.png`), Miss Canopy painted too (`forage_canopy`, unless `isle-guide.skin` names one), Hollis
+  Frost (Quests `canopy_clerk`, repainted). The strand on the isle: `Strands.forageIsle`, FO3 to FO7 (Windfall Axe,
+  Hollis's three samples, the Felling Axe, one Elderbark Heartwood for Juniper (1,200 coins, 500 XP), Old Hazel),
+  each gate a step "up the road to the gate". The lesson's end unlocks `/forage` (Hub spawn `forage_isle`). Items
+  `MiniMap`: sheet `forage_top` (slot 14), a sheet with a painted tile under the player wins. Retired:
+  `ForageIslePaste`, `ForageIsleLight`, the edge rescue.
+- **The live round `forageisle`:** bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`, made from the
+  main island's rounds): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
+  players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
+  and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
+  `rollback.sh` only on Robb's word.

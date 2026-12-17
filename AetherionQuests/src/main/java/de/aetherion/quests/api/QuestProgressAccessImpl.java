@@ -134,6 +134,17 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
     }
 
     @Override
+    public void reloadPlayer(UUID playerId) {
+        if (playerId == null || plugin == null || plugin.getPlayerQuestStorage() == null) {
+            return;
+        }
+        plugin.getPlayerQuestStorage().discard(playerId);
+        if (plugin.getQuestManager() != null) {
+            plugin.getQuestManager().forgetPlayer(playerId);
+        }
+    }
+
+    @Override
     public List<QuestNpcInfo> npcs() {
         List<QuestNpcInfo> out = new ArrayList<>();
         Map<String, QuestNPC> all = QuestNPCRegistry.getAll();
@@ -337,6 +348,12 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
         de.aetherion.quests.ui.QuestCompass compass = plugin.getQuestCompass();
         if (compass == null || player == null) {
             return null;
+        }
+        // an island errand taken up after the quest leads the radar as it leads the arrows (round islelife)
+        org.bukkit.Location errand = de.aetherion.quests.isle.IsleErrands.leadTarget(player);
+        if (errand != null) {
+            de.aetherion.quests.ui.TargetDebug.note(player, "radar", "errand", errand);
+            return errand;
         }
         org.bukkit.Location quest = compass.targetLocation(player);
         if (quest != null) {

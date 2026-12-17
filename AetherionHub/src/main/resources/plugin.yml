@@ -27,12 +27,11 @@ commands:
     description: Teleport to Harbour if unlocked
     aliases: [harbor, hafen]
     permission: aetherionhub.use
-  oreridge:
-    description: Teleport to Ore Ridge if unlocked
-    aliases: [ore_ridge]
+  timberyard:
+    description: Teleport to the Timber Yard if unlocked
     permission: aetherionhub.use
   mines:
-    description: Teleport to Shabby Mines if unlocked
+    description: Teleport to Southridge (the Shabby Mine) if unlocked
     permission: aetherionhub.use
   capital:
     description: Teleport to Capital if unlocked

@@ -87,7 +87,7 @@ Klein (`qwen3.5:9b`). Kein Key, keine Kosten, nichts verlässt den PC außer Dok
   passendsten gehen als Muster mit). `CLAUDE.md` dort erklärt Claude, wie es Lull verbessert.
 - **Training**: kein Feintuning der Gewichte (AMD/Windows), sondern Wissen + Repo-Steckbriefe (+ optional von Lull selbst
   zusammengefasst) + BM25-Code-Suche über das Repo + Lektionen (👎, `remember`) + 👍-Beispiele.
-- Dev-Lauf neben der installierten Bridge: `HELM_DEV_TARGET=https://panel.donnernet.de npx vite` in `web/`, dann
+- Dev-Lauf neben der installierten Bridge: `HELM_DEV_TARGET=https://panel.lullvane.com npx vite` in `web/`, dann
   `LULLVANE_DEV=http://localhost:5173 electron .` in `desktop/` (eigener Datenordner "Lullvane Bridge Dev").
 
 ## Sync und Handy-Steuerung (Agent)

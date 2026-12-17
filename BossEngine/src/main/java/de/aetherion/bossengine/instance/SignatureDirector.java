@@ -142,7 +142,6 @@ final class SignatureDirector {
             case BARON -> baron(world, core, entity);
             case WITHER -> wither(world, core, entity);
             case CLEANER -> cleaner(world, core, entity);
-            case SENTINEL -> sentinel(world, core, entity);
             case FROST -> frost(world, core, entity);
             default -> generic(world, core, entity);
         }
@@ -294,22 +293,6 @@ final class SignatureDirector {
         scaleToward(entity, 0.4);
     }
 
-    private void sentinel(World world, Location core, LivingEntity entity) {
-        de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.ELECTRIC_SPARK, 10, Math.max(0.6, 0.6), null);
-        de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.CRIT, 6, Math.max(0.4, 0.4), null);
-        if (deathTicks % 7 == 0) {
-            toss(core, deathTicks % 14 == 0 ? Material.IRON_INGOT : Material.CHAIN, 0.32, 0.45);
-            world.playSound(core, Sound.BLOCK_CHAIN_BREAK, 0.6f, 0.7f + deathTicks * 0.003f);
-        }
-        if (deathTicks == 86) {
-            de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.ELECTRIC_SPARK, 40, Math.max(1.0, 1.0), null);
-            de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.SMOKE, 16, Math.max(0.6, 0.6), null);
-            world.playSound(core, Sound.ENTITY_IRON_GOLEM_DEATH, 1.15f, 0.7f);
-            world.playSound(core, Sound.BLOCK_ANVIL_LAND, 0.7f, 0.85f);
-        }
-        scaleToward(entity, 0.5);
-    }
-
     private void frost(World world, Location core, LivingEntity entity) {
         de.aetherion.bossengine.fx.ShapeFx.puff(core, Particle.SNOWFLAKE, 12, Math.max(0.8, 0.8), null);
         int spikes = 8;
@@ -441,8 +424,6 @@ final class SignatureDirector {
                 Sound.ENTITY_WITHER_SPAWN, 0.45f, Sound.ENTITY_WITHER_DEATH, 0.55f, 132),
         CLEANER("&5&lThe Lobby Cleaner&7: &8Bag's full. Shift's over.",
                 Sound.ENTITY_ENDERMAN_STARE, 0.45f, Sound.BLOCK_END_PORTAL_SPAWN, 0.6f, 132),
-        SENTINEL("&5&lPrototype Sentinel&7 sheds its last plate.",
-                Sound.ENTITY_IRON_GOLEM_HURT, 0.55f, Sound.ENTITY_IRON_GOLEM_DEATH, 0.65f, 104),
         FROST("&b&lThe Frostbound&7: &fThaw complete. Floor's a lawsuit.",
                 Sound.BLOCK_GLASS_BREAK, 0.5f, Sound.ENTITY_PLAYER_HURT_FREEZE, 0.55f, 112),
         DEFAULT("&7The boss unravels.",
@@ -475,7 +456,6 @@ final class SignatureDirector {
                 case CLEANER -> Math.min(1.5, tick * 0.016);
                 case WITHER -> Math.min(1.8, tick * 0.018);
                 case BALTHAZAR -> Math.min(1.6, tick * 0.016);
-                case SENTINEL -> Math.min(1.1, tick * 0.014);
                 default -> Math.min(1.2, tick * 0.016);
             };
         }
@@ -483,7 +463,7 @@ final class SignatureDirector {
         static Theme of(String id) {
             String key = id == null ? "" : id.toLowerCase(Locale.ROOT);
             return switch (key) {
-                case "aetherion", "dungeon_aetherion", "sparky", "dungeon_frostbound", "pathwarden",
+                case "aetherion", "dungeon_aetherion", "sparky", "dungeon_frostbound", "dungeon_sovereign", "pathwarden",
                         "hollow_sun", "hanging_saint",
                         AshesEliteDirector.CHAINWARDEN, AshesEliteDirector.HERALD -> NONE;
                 case "aether_colossus" -> COLOSSUS;
@@ -496,7 +476,6 @@ final class SignatureDirector {
                 case "baron_von_wurm" -> BARON;
                 case "insolvent_wither" -> WITHER;
                 case "lobby_cleaner" -> CLEANER;
-                case "dungeon_sentinel" -> SENTINEL;
                 default -> DEFAULT;
             };
         }

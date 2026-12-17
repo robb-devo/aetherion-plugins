@@ -1,15 +1,23 @@
 package de.aetherion.quests.isle;
 
-import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
 import de.aetherion.quests.lang.LangPack;
+import de.aetherion.quests.manager.QuestManager;
+import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.npc.LivingNpcProfile;
+import de.aetherion.quests.npc.NpcPresence;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.npc.QuestNPCRegistry;
 import de.aetherion.quests.talk.TalkUx;
+import de.aetherion.quests.ui.QuestNote;
 import de.aetherion.quests.util.QuestStoryGate;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -49,11 +57,17 @@ import java.util.UUID;
  * Isle errands: small, map-smart favours the Origin townsfolk ask — walk somewhere specific, look up
  * at the right moment, ring a bell, sit still in the woods, light a lamp after dusk.
  * <p>
- * Deliberately <b>not</b> quests: players hold one quest at a time and an errand must never cancel
+ * Not in the quest log: players hold one quest at a time and an errand must never cancel
  * the tutorial or the story. Errands run beside the quest log, several at once, each once per
  * player. They surface as one extra reply chip in the NPC's normal small talk (TalkUx API only — the
  * shell is untouched), check progress on a 10-tick clock and pay coins through the quest reward path.
  * Errands open after the tutorial; before that the NPCs only chat.
+ * <p>
+ * For the player they are tracked quests all the same (round islelife, 2026-12-17; Robb: "nimmt man die quest an,
+ * passiert nichts. quests, sollen doch oben rechts angezeigt werden ... auch mit weg weisern?"): every held errand
+ * has its card top right (title, n/total, the next hint, the way back to its giver once every spot is found) until
+ * it is done or given up, and the errand taken up last leads the ground arrows, the compass and the radar to its next
+ * spot ({@link ErrandTrack} decides; a quest taken up after it leads instead, and gets the lead back when it is done).
  * <p>
  * English text lives here; German in {@code lang/de.yml → talk.isle_<errand>_*}.
  */
@@ -79,6 +93,9 @@ public final class IsleErrands implements Listener {
         State state = State.ACTIVE;
         final Set<String> found = new LinkedHashSet<>();
         long started;
+        /** When it took the lead last (accepted, or asked about) and the quest held then ({@link ErrandTrack}). */
+        long lead;
+        String quest;
         final Map<String, Integer> linger = new HashMap<>();
         Location still;
     }
@@ -196,42 +213,42 @@ public final class IsleErrands implements Listener {
                 .chip("Need a hand?")
                 .pitch("The Halcyon dropped her manifest in the drink. Three slips survived.",
                         "Each one belongs somewhere on my harbour. Read it where it belongs — you'll know.",
-                        "Lighthouse, forge, bells. Whatever order your feet like.")
+                        "Lighthouse, shipyard, wharf bell. Whatever order your feet like.")
                 .accept("I'll deliver them.", "Good. Mind the ink, it runs.")
                 .decline("Not now.", "The sea's patient. I'm less so.")
                 .active("About those slips…")
-                .visit("moll", 266.5, 63, -461.5, 4.5,
+                .visit("moll", 112.5, 75, -473.5, 4.5,
                         "Slip one: \"Lamp oil, two casks, for O. Moll.\" Moll sniffs it. \"Right oil. Wrong year.\"",
-                        "First slip's for Old Moll. Beacon Pier, by the big ship. She'll be squinting.")
-                .visit("forge", 172.5, 64, -364.5, 7,
-                        "Slip two: \"Horseshoes, twelve.\" Nobody on this island owns a horse. The forge files it under 'hope'.",
-                        "Second slip smells of coal. West quay — follow the anvils.")
-                .visit("wharf", 293.5, 64, -292.5, 7,
+                        "First slip's for Old Moll. The light on Seawatch Head, across the bay. She'll be squinting.")
+                .visit("yard", 112.5, 65, -294.5, 7,
+                        "Slip two: \"Copper nails, twelve dozen.\" The shipyard counts eleven. It files the rest under 'hope'.",
+                        "Second slip smells of tar. East end of the quay — follow the hammering.")
+                .visit("wharf", 46.5, 66, -300.5, 5,
                         "Slip three: \"One bell clapper, slightly used.\" Somebody thinks the Wharf Bell isn't loud enough.",
-                        "Third one's for the bells. South end of the harbour, past the boats.")
-                .done("All three read.", "Lamp oil, horseshoes, a spare clapper. Proper harbour business.",
+                        "Third one's for the bell. Right beside the landing pier.")
+                .done("All three read.", "Lamp oil, copper nails, a spare clapper. Proper harbour business.",
                         "Good feet, {player}. The Halcyon pays in coin. So do I."));
 
         add(new Builder("lantern_round", "lamp_lighter", "The Lantern Round", 140)
                 .chip("Need a hand tonight?")
                 .pitch("Four lamps on the quay won't take from my pole. Stubborn wicks.",
-                        "Light them by hand after dusk — right-click the lantern, say something kind.",
-                        "Market square, the stall pier, the fish market, the west quay. Before morning.")
-                .accept("I'll light them.", "Mind your sleeves. The fish market lamp bites.")
+                        "Light them by hand after dusk — walk right up to the lamp, say something kind.",
+                        "Anker Square, the landing pier, the Fish Hall, the shipyard. Before morning.")
+                .accept("I'll light them.", "Mind your sleeves. The Fish Hall lamp bites.")
                 .decline("Not tonight.", "The dark doesn't mind. I do.")
                 .active("About the lamps…")
-                .touch("market", 219, 65, -415, true,
-                        "The market lamp gutters, then holds. Somewhere behind you, Wick nods.",
-                        "One's by the Market Hall — the little square with four posts.")
-                .touch("pier", 252, 64, -445, true,
-                        "The stall-pier lamp takes. A gull complains about the light.",
-                        "One's out on the stall pier, where the striped awnings flap.")
-                .touch("fish", 277, 64, -369, true,
-                        "The fish market lamp spits once — it does bite — then glows.",
-                        "One's at the fish market. Follow your nose.")
-                .touch("west", 186, 65, -383, true,
-                        "The west quay lamp lights the cobbles. A cat on a barrel looks unimpressed.",
-                        "And the west quay, on the forge road.")
+                .visitNight("square", 36.5, 71, -271.5, 2.6, new double[]{36.5, 71.6, -271.5},
+                        "The square's lamp gutters, then holds. Somewhere behind you, Wick nods.",
+                        "One's up on Anker Square, beside the road to town.")
+                .visitNight("pier", 36.5, 65, -331.5, 2.6, new double[]{36.5, 65.6, -331.5},
+                        "The pier lamp takes. A gull complains about the light.",
+                        "One's out at the end of the landing pier, where the ships come in.")
+                .visitNight("fish", -41.5, 65, -299.5, 2.6, new double[]{-41.5, 65.6, -299.5},
+                        "The Fish Hall lamp spits once — it does bite — then glows.",
+                        "One's at the Fish Hall, west along the quay. Follow your nose.")
+                .visitNight("yard", 101.5, 65, -299.5, 2.6, new double[]{101.5, 65.6, -299.5},
+                        "The shipyard lamp lights the cobbles. A cat on a barrel looks unimpressed.",
+                        "And the shipyard, at the quay's east end.")
                 .done("Lamps are lit.", "Four for four. The quay hasn't been this bright since the festival.",
                         "Oil money. Don't spend it on oil."));
 
@@ -243,92 +260,92 @@ public final class IsleErrands implements Listener {
                 .accept("I'll find them.", "Bless you. I'd go myself, but I'd walk into the sea.")
                 .decline("Not today.", "Then I'll keep squinting. At you, mostly.")
                 .active("About the gull…")
-                .visit("fishmarket", 270.5, 63, -369.5, 6,
+                .visit("fishhall", -37.5, 65, -296.5, 6,
                         "Feathers. Fish heads. A gull's idea of a picnic. No spectacles.",
-                        "Start at the fish market. Gulls never skip lunch.")
-                .visit("rocks", 342.5, 74, -371.5, 5,
-                        "On the lookout rocks: a feather, a button, and a very smug absence of gull.",
-                        "Then the windy rocks above the east beach.")
-                .visit("hill", 160.5, 100, -279.5, 6,
-                        "In a nest of rope and string on the high hill: brass rims. Moll's spectacles. Barely pecked.",
-                        "Last, the highest ground over the harbour. South-west, up the hill.")
+                        "Start at the Fish Hall. Gulls never skip lunch.")
+                .visit("pier", 40.5, 65, -334.5, 5,
+                        "At the windy end of the landing pier: a feather, a button, and a very smug absence of gull.",
+                        "Then the windy end of the landing pier.")
+                .visit("belvedere", 46.5, 78, -254.5, 6,
+                        "In a nest of rope and string on the Gate Belvedere: brass rims. Moll's spectacles. Barely pecked.",
+                        "Last, the highest ground over the harbour. The Gate Belvedere, at the top of the ramp.")
                 .done("Your spectacles.", "Oh! There you are. …The spectacles, I mean. You're fine too.",
                         "Now I can see how short you are. Take this, with my thanks."));
 
         add(new Builder("high_notes", "shanty_busker", "High Notes", 120)
                 .chip("Writing a song?")
                 .pitch("The Harbour Shanty's missing its key. Every good shanty steals one from a bell.",
-                        "Ring the three bells at the south wharf — the low one, the tower, the high one.",
+                        "Ring the three bells on the quay — the big one, the one by the turret, the high one.",
                         "I'll be listening from here. Somehow.")
                 .accept("I'll ring them.", "Ring 'em like you mean it!")
                 .decline("Maybe later.", "The song can wait. Songs are good at that.")
                 .active("About the bells…")
-                .touch("wharf", 284, 65, -296, false,
+                .touch("wharf", 46, 66, -301, false,
                         "Bong. Low and round — that's the bass line.",
-                        "The Wharf Bell hangs by the water at the south end.")
-                .touch("low", 302, 65, -292, false,
+                        "The Wharf Bell stands by the water, beside the landing pier.")
+                .touch("low", 25, 67, -294, false,
                         "A middle note, a little cracked. Perfect for a chorus.",
-                        "The tower bell — bottom of the bell tower.")
-                .touch("high", 302, 70, -292, false,
+                        "The tower bell — at the foot of the harbourmaster's turret.")
+                .touch("high", 25, 83, -293, false,
                         "A bright, high ping. Somewhere on the quay, Tobin is crying.",
-                        "And the high bell, up the tower. Nobody climbs that — try an arrow.")
+                        "And the high bell, up the turret. Nobody climbs that — try an arrow.")
                 .done("I rang them.", "Bass, chorus, ping! ♪ Three bells at the wharf and the tide coming in… ♪ It's finished!",
                         "First royalties. Very first. Don't tell the other buskers."));
 
         add(new Builder("missing_view", "painter", "The Missing View", 240)
                 .chip("Can I help?")
                 .pitch("I painted the perfect view and forgot where I sat. Three sketches, one painting.",
-                        "A bridge over slow water. A lake crowded with lilies. A shrine under old trees.",
+                        "A bridge over slow water. A pool under falling water. A shrine under old trees.",
                         "All west, I think. Whisperwood. Stand where I stood and you'll feel it.")
                 .accept("I'll find them.", "Look for places that look like someone was painting them.")
                 .decline("Not now.", "Of course. The views aren't going anywhere. Hopefully.")
                 .active("About the views…")
-                .visit("bridge", -269.5, 57, -261.5, 9,
-                        "The Crossing Bridge — yes, the first sketch: water so slow it's thinking.",
-                        "The bridge is where the road crosses into the wilds.")
-                .visit("lilies", -419.5, 60, -359.5, 14,
-                        "Lily Lake. So many lilies you could walk on them. Please don't.",
-                        "The lilies are far west — a lake the frogs think they own.")
-                .visit("shrine", -284.5, 69, -499.5, 12,
-                        "The Old Shrine. There's a smudge of green paint on a stone. Fenna sat right here.",
-                        "The shrine is north, deep in Whisperwood, under the oldest trees.")
+                .visit("bridge", -200.5, 112, -220.5, 8,
+                        "The Tarn Bridge — yes, the first sketch: water so slow it's thinking.",
+                        "The bridge is up at the Tarn, where the water leaves the mountain.")
+                .visit("veil", -174.5, 93, -245.5, 9,
+                        "The Veil. The water falls so softly it looks painted. It nearly was.",
+                        "The pool lies below the bridge, in a green dell at the foot of the falls.")
+                .visit("shrine", -301.5, 86, -366.5, 8,
+                        "The Whisper Shrine. There's a smudge of green paint on a stone. Fenna sat right here.",
+                        "The shrine is north-west, deep in Whisperwood, under the oldest trees.")
                 .done("I found your views.", "All three? Then I wasn't dreaming. That's a relief — sometimes I am.",
                         "When the painting's done, you're in it. Small. Very small. Waving."));
 
         add(new Builder("swarm_season", "beekeeper", "Swarm Season", 170)
                 .chip("Lost a swarm?")
                 .pitch("My queen took a swarm out at dawn. Bees follow her like gossip follows Fry.",
-                        "She always visits the giant golden flowers first — you can't climb up there, but you can spot the swarm.",
-                        "Then she checks the old hive yards, north and south of the house. Find her trail.")
+                        "She always stops in the tallest crown first — you can't climb up there, but you can spot the swarm.",
+                        "Then she checks the hive yard, and then she goes for a drink. Find her trail.")
                 .accept("I'll track her.", "Hear buzzing, walk toward it. Hear angry buzzing, walk faster.")
                 .decline("Not now.", "She'll come home. Queens always do. Eventually.")
                 .active("About the swarm…")
-                .look("flowers", 378.0, 89.0, -104.0, 95.0, new double[]{378.0, 122.0, -104.0},
-                        "There — a gold-and-black haze around the giant flower heads. The swarm, showing off.",
-                        "The giant golden flowers stand south-east of the house. Look up at them.")
-                .visit("north", 290.5, 61, -86.5, 6,
-                        "The north hive yard hums. A few stragglers say she passed through.",
-                        "The north hive yard — up the road from the house.")
-                .visit("south", 327.5, 61, 14.5, 6,
-                        "The south hives buzz with gossip. The queen was here — and she's heading home.",
-                        "The south hive yard, past the house toward the wastes.")
+                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{196.5, 101.5, -87.5},
+                        "There — a gold-and-black haze around the tallest crown. The swarm, showing off.",
+                        "The tallest tree stands south-west of the house. Look up at its crown from here.")
+                .visit("yard", 234.5, 72, -163.5, 6,
+                        "The hive yard hums. A few stragglers say she passed through.",
+                        "The hive yard — north-west of the house, on the path.")
+                .visit("mere", 246.0, 71, -118.5, 5,
+                        "Bees drink in a neat little row along the jetty. The queen was here — and she's heading home.",
+                        "Bees drink too. The jetty on Mirror Mere, just south of the house.")
                 .done("She's coming home.", "I can hear her! That's the 'I'm home, don't make a fuss' buzz.",
                         "Take this. And a jar, when the mead's ready. Ask in a month. Ask nicely."));
 
         add(new Builder("summit_souvenir", "lost_tourist", "A Souvenir from the Summit", 200)
                 .chip("Still lost?")
                 .pitch("I'll be honest. I'm not going up there. My legs have filed a complaint.",
-                        "But could you? Stand on the very top of Skyreach — then the golden willows near it.",
+                        "But could you? Stand on the very top of Skyreach. There's an old cairn on its shoulder, too.",
                         "Then come tell me what it was like. Lie a little if it was boring.")
-                .accept("I'll go up.", "The brochure says 'the Mountain Gate, then the wind'. I still think that's poetry.")
-                .decline("Not today.", "That's fine. I'll photograph the fountain. Again.")
+                .accept("I'll go up.", "The brochure says 'the path, then the bell'. I still think that's poetry.")
+                .decline("Not today.", "That's fine. I'll sketch the market cross. Again.")
                 .active("About the summit…")
-                .visit("summit", -5.5, 200, -268.5, 6,
-                        "The top of Skyreach. The whole island below you, small as a map.",
-                        "The summit — through the Mountain Gate, then let the updraft carry you.")
-                .visit("willows", -81.5, 193, -258.5, 12,
-                        "The Golden Willows. The leaves sound like coins. Pim would love this.",
-                        "The golden willows grow on the high shoulder west of the summit.")
+                .visit("summit", -268.5, 205, -109.5, 6,
+                        "The High Bell, the top of Skyreach. The whole island below you, small as a map.",
+                        "The summit — out of the West Gate, then the path that winds once round the crag.")
+                .visit("cairn", -216.5, 148, -86.5, 7,
+                        "The shoulder cairn. Somebody left a button on the top stone. Pim would love this.",
+                        "The cairn stands on the mountain's shoulder, just off the summit path.")
                 .done("I made it up.", "You did? What's it like? No — don't tell me. Yes — tell me. It's windy, isn't it.",
                         "For you. I was saving it for a postcard, but you're better than a postcard."));
 
@@ -340,10 +357,10 @@ public final class IsleErrands implements Listener {
                 .accept("I'll sit with you.", "Good. Get comfortable. We start now.")
                 .decline("Not right now.", "That's alright. The forest isn't going anywhere.")
                 .active("About listening…")
-                .linger("sit", -409.5, 58, -238.5, 3.5, 40, false,
+                .linger("sit", -289.5, 70, -310.5, 3.5, 40, false,
                         "You stop fidgeting. Leaves rustle, a woodpecker knocks, and far away you can hear the sea.",
                         "Just stay near me and stand still for a while. Breathe slowly.")
-                .linger("night", -409.5, 58, -238.5, 3.5, 20, true,
+                .linger("night", -289.5, 70, -310.5, 3.5, 20, true,
                         "At night the wood creaks like an old ship. Owls call to each other, and Moss smiles in the dark.",
                         "Come back after dark, same spot, and stand still again.")
                 .done("I listened.", "You heard it, didn't you? Most people only ever hear themselves.",
@@ -353,36 +370,36 @@ public final class IsleErrands implements Listener {
                 .chip("Glowing mushrooms?")
                 .pitch("After dark, three of the giant caps around here glow. Pale blue at the gills.",
                         "Stand under all three before morning. Don't touch, don't lick, don't name them.",
-                        "One by my patch, one over the north path, one down south past the camp.")
+                        "One just east of my patch, two behind it on the south side.")
                 .accept("I'll find them.", "Bring a torch. Not for light — for courage.")
                 .decline("Not tonight.", "Fair. Mushrooms are patient. That's their whole thing.")
                 .active("About the caps…")
-                .visitNight("west_cap", 347.5, 68, -366.5, 6, new double[]{347.5, 81.5, -366.5},
+                .visitNight("east_cap", 323.5, 80, -201.5, 6, new double[]{323.5, 88.5, -201.5},
                         "The first cap glows like a lamp in fog. You feel slightly smarter. You aren't.",
-                        "The first one's just west of my patch — the tall red one.")
-                .visitNight("north_cap", 361.5, 69, -378.5, 6, new double[]{361.5, 82.5, -378.5},
+                        "The first one's just east of my patch, down the slope.")
+                .visitNight("tall_cap", 319.5, 84, -177.5, 6, new double[]{319.5, 95.5, -177.5},
                         "The second one hums. Mushrooms don't hum. This one does.",
-                        "The second leans over the path to the north-east.")
-                .visitNight("south_cap", 396.5, 62, -279.5, 7, new double[]{396.5, 74.5, -279.5},
+                        "The second is the tall one, south-east of here.")
+                .visitNight("south_cap", 294.5, 84, -176.5, 6, new double[]{294.5, 91.5, -176.5},
                         "The third throws blue light across the grass. Fireflies arrive to argue with it.",
-                        "The third is down south, past the lumber camp — a giant among giants.")
+                        "The third stands south-west, behind my patch.")
                 .done("I saw all three.", "All three! You've got the eyes for it. Or the luck. Same thing out here.",
                         "And some advice: the blue ones are safe. The other blue ones aren't."));
 
         add(new Builder("long_shot", "bookie", "Odds Mulligan's Long Shot", 250)
-                .limit(180)
+                .limit(90)
                 .chip("What's the wager?")
-                .pitch("Three minutes. You run to the Mountain Gate, slap the stone, and run back to me.",
-                        "Skyways allowed. Pads allowed. Teleports — I'll know.",
+                .pitch("Ninety seconds. You run to the West Gate, slap the stone, and run back to me.",
+                        "Horses allowed. Teleports — I'll know.",
                         "Win, I pay double. Lose, I tell everyone. Clock starts when you say yes.")
                 .accept("You're on.", "Clock's running! Why are you still here?!")
                 .decline("No bet.", "Smart. Boring, but smart.")
                 .active("Still running!")
-                .visit("gate", 0.5, 67, -202.5, 6,
-                        "You slap the Mountain Gate. Now back to Odds — run!",
-                        "The Mountain Gate — north, past Fountain Square and up the Grand Stair.")
+                .visit("gate", -70.5, 78, -138.5, 6,
+                        "You slap the West Gate. Now back to Odds — run!",
+                        "The West Gate — down the lane and west, toward the mountain.")
                 .fail("Time! I've seen faster snails. Come back when you've stretched.")
-                .done("Back! Pay up.", "Under three! I'd check your boots for springs if I weren't paying.",
+                .done("Back! Pay up.", "Under ninety! I'd check your boots for springs if I weren't paying.",
                         "Double, as promised. Don't tell Vince."));
     }
 
@@ -393,9 +410,27 @@ public final class IsleErrands implements Listener {
     private final AetherionQuests plugin;
     private final File file;
     private final Map<UUID, Map<String, Progress>> players = new HashMap<>();
+    /** Each held errand's card top right (Core {@link HudTop}, a PROGRESS claim), per player and errand. */
+    private final Map<UUID, Map<String, BossBar>> cards = new HashMap<>();
+    /**
+     * Where the leading errand sends each player, worked out on the errands' clock: the radar asks for it several
+     * times a second, the compass every half second.
+     */
+    private final Map<UUID, Location> leads = new HashMap<>();
     private boolean dirty;
     private BukkitTask task;
     private long clock;
+
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
+    /**
+     * Within the PROGRESS tier: the leading errand's card over the quest's (weight 0), the others under it; an isle's
+     * own lesson (10), a dungeon floor (15) and Morningbell's guide (20) stay over it.
+     */
+    private static final int LEAD_WEIGHT = 5;
+    /** A card's text rows are at most this wide (vanilla font px): the narrowest card under the mission. */
+    private static final int CARD_ROW_PX = 128;
+    /** The arrows stop this close to the spot (as the hint trail does). */
+    private static final double ARRIVED = 6.0d;
 
     private IsleErrands(AetherionQuests plugin) {
         this.plugin = plugin;
@@ -419,7 +454,12 @@ public final class IsleErrands implements Listener {
 
     /** A player wipe: every errand of this player is forgotten. */
     public void forget(UUID id) {
-        if (id != null && players.remove(id) != null) {
+        if (id == null) {
+            return;
+        }
+        hideCards(id);
+        leads.remove(id);
+        if (players.remove(id) != null) {
             dirty = true;
             save();
         }
@@ -430,6 +470,10 @@ public final class IsleErrands implements Listener {
             task.cancel();
             task = null;
         }
+        for (UUID id : List.copyOf(cards.keySet())) {
+            hideCards(id);
+        }
+        leads.clear();
         save();
     }
 
@@ -518,8 +562,19 @@ public final class IsleErrands implements Listener {
         }
     }
 
-    private static void bar(Player player, String legacy) {
-        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(legacy));
+    /**
+     * An errand's status or hint: a note under the compass, top right ({@link QuestNote}). Nothing when the HUD cannot
+     * draw it (classic HUD, pack off): the errand-giver's own lines in the talk field still carry the errand.
+     */
+    private static void note(Player player, BarChrome.Icon icon, String title, TextColor accent, List<String> rows,
+                             int ticks) {
+        QuestNote.show(player, icon, title, accent, rows, ticks);
+    }
+
+    /** A running note (a meter, a wait) rewritten in place under one key instead of a new one each time. */
+    private static void tally(Player player, String key, BarChrome.Icon icon, String title, TextColor accent,
+                              List<String> rows, int ticks) {
+        QuestNote.tally(player, key, icon, title, accent, rows, ticks);
     }
 
     private void after(Player player, Runnable then) {
@@ -553,30 +608,69 @@ public final class IsleErrands implements Listener {
     private void accept(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
         Progress p = new Progress();
         p.started = System.currentTimeMillis();
+        p.lead = p.started;
+        p.quest = questNow(player);
         of(player).put(e.id(), p);
         dirty = true;
         say(player, npc, lines(player, e, "accepted", e.accepted()));
-        String title = text(player, e, "title", e.title());
-        player.sendMessage("§6✦ " + LangPack.say(player, "isle_errand", "Errand") + " §8· §e" + title + " §8· §70/" + e.spots().size()
-                + (e.limitSeconds() > 0 ? " §8· §c" + e.limitSeconds() / 60 + ":" + String.format("%02d", e.limitSeconds() % 60) : ""));
-        Spot next = nextSpot(e, p);
-        if (next != null) {
-            player.sendMessage("§8  ➥ §7" + spotText(player, e, next, "hint", next.hint()));
-        }
+        // from here its card top right and the arrows carry it (the ten-second note that said the same is gone)
+        refresh(player);
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         after(player, reoffer);
     }
 
+    /**
+     * "About that errand…": the next hint again, and the errand takes the lead back (the arrows go to its next spot).
+     * Then "On my way." or let it go ({@link #giveUp}); a race runs on and cannot be let go.
+     */
     private void nudge(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
         Progress p = of(player).get(e.id());
         Spot next = p == null ? null : nextSpot(e, p);
+        if (p != null && p.state != State.DONE) {
+            p.lead = System.currentTimeMillis();
+            p.quest = questNow(player);
+            dirty = true;
+            refresh(player);
+        }
         if (next != null) {
             LivingNpcProfile.say(player, npc, de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, next, "hint", next.hint())));
         }
         if (p != null && e.limitSeconds() > 0) {
             long left = e.limitSeconds() - (System.currentTimeMillis() - p.started) / 1000L;
-            bar(player, "§c⏱ " + Math.max(0, left) + "s");
+            tally(player, "isle_errand_time:" + e.id(), BarChrome.Icon.HOURGLASS, text(player, e, "title", e.title()),
+                    NamedTextColor.RED, List.of("§c⏱ " + Math.max(0, left) + "s"), 80);
+            after(player, reoffer);
+            return;
         }
+        after(player, () -> {
+            TalkUx talk = TalkUx.get();
+            Progress now = of(player).get(e.id());
+            if (talk == null || now == null || now.state != State.ACTIVE) {
+                reoffer.run();
+                return;
+            }
+            String go = LangPack.say(player, "isle_onway", "On my way.");
+            String drop = LangPack.say(player, "isle_drop", "I'll leave it.");
+            List<TalkUx.Choice> choices = new ArrayList<>();
+            choices.add(new TalkUx.Choice(go, NamedTextColor.GREEN, reoffer, false, go));
+            choices.add(new TalkUx.Choice(drop, NamedTextColor.GRAY, () -> giveUp(player, npc, e, reoffer), false, drop));
+            talk.choices(player, npc.getId(), npc.getName(), choices);
+        });
+    }
+
+    /** Lets a held errand go: its card and its arrows go, the giver answers as to a "not now", it can be taken again. */
+    private void giveUp(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
+        Progress p = of(player).get(e.id());
+        if (p == null || p.state == State.DONE) {
+            reoffer.run();
+            return;
+        }
+        of(player).remove(e.id());
+        dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
+        say(player, npc, lines(player, e, "declined", e.declined()));
+        player.playSound(player.getLocation(), Sound.UI_TOAST_OUT, SoundCategory.PLAYERS, 0.7f, 1.0f);
         after(player, reoffer);
     }
 
@@ -592,12 +686,14 @@ public final class IsleErrands implements Listener {
         }
         p.state = State.DONE;
         dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
         say(player, npc, lines(player, e, "done", e.done()));
         after(player, () -> {
             plugin.getQuestManager().giftCoins(player, e.reward());
             String title = text(player, e, "title", e.title());
-            player.sendMessage("§a✔ " + LangPack.say(player, "isle_errand", "Errand") + " §8· §f" + title + " §8· §7"
-                    + doneCount(player) + "/" + ERRANDS.size());
+            note(player, BarChrome.Icon.QUEST_READY, "✔ " + LangPack.say(player, "isle_errand", "Errand") + " · "
+                    + title, NamedTextColor.GREEN, List.of("§7" + doneCount(player) + "/" + ERRANDS.size()), 140);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.3f);
             reoffer.run();
         });
@@ -629,11 +725,14 @@ public final class IsleErrands implements Listener {
     private void fail(Player player, Errand e, Progress p, QuestNPC npc) {
         of(player).remove(e.id());
         dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
         String[] fail = lines(player, e, "fail", e.fail());
         if (npc != null) {
             say(player, npc, fail);
         } else if (fail.length > 0) {
-            player.sendMessage("§c✖ " + text(player, e, "title", e.title()) + " §8· §7" + de.aetherion.quests.talk.TalkText.fill(player, fail[0]));
+            note(player, BarChrome.Icon.WARN, "✖ " + text(player, e, "title", e.title()), NamedTextColor.RED,
+                    List.of("§7" + de.aetherion.quests.talk.TalkText.fill(player, fail[0])), 160);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.8f, 0.6f);
     }
@@ -648,6 +747,12 @@ public final class IsleErrands implements Listener {
     private void tick() {
         clock++;
         if (!enabled() || players.isEmpty()) {
+            if (!cards.isEmpty() || !leads.isEmpty()) {
+                for (UUID id : List.copyOf(cards.keySet())) {
+                    hideCards(id);
+                }
+                leads.clear();
+            }
             return;
         }
         String worldName = plugin.getConfig().getString("island-cast.world", "world");
@@ -676,8 +781,189 @@ public final class IsleErrands implements Listener {
                 }
             }
         }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID id = player.getUniqueId();
+            if (players.containsKey(id) || cards.containsKey(id) || leads.containsKey(id)) {
+                refresh(player);
+            }
+        }
         if (dirty && clock % 60 == 0) {
             save();
+        }
+    }
+
+    // ------------------------------------------------------------------ the cards and the lead
+
+    /** The id of the quest this player holds now (tracked, else the one active or ready), or null. */
+    private String questNow(Player player) {
+        QuestManager quests = plugin.getQuestManager();
+        if (quests == null || player == null) {
+            return null;
+        }
+        try {
+            Quest quest = quests.getTrackedQuest(player);
+            if (quest == null) {
+                quest = quests.findActiveOrReadyQuest(player);
+            }
+            return quest == null ? null : quest.getId();
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Where the errand this player took up last sends them now (its next spot, or its giver once every spot is
+     * found), or null when no errand leads: the quest (or the hint) does. The compass, the ground arrows and the radar
+     * follow it.
+     */
+    public static Location leadTarget(Player player) {
+        IsleErrands self = instance;
+        if (self == null || player == null) {
+            return null;
+        }
+        Location at = self.leads.get(player.getUniqueId());
+        return at == null || at.getWorld() != player.getWorld() ? null : at;
+    }
+
+    /** The player's cards and lead as they are now (on the errands' clock and after every change). */
+    private void refresh(Player player) {
+        UUID id = player.getUniqueId();
+        Map<String, Progress> mine = players.get(id);
+        String worldName = plugin.getConfig().getString("island-cast.world", "world");
+        boolean here = player.isOnline() && player.getWorld().getName().equals(worldName);
+        List<ErrandTrack.Open> open = new ArrayList<>();
+        if (mine != null) {
+            for (Map.Entry<String, Progress> entry : mine.entrySet()) {
+                Progress p = entry.getValue();
+                if (p.state != State.DONE && ERRANDS.containsKey(entry.getKey())) {
+                    open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
+                }
+            }
+        }
+        if (!here || open.isEmpty() || !enabled()) {
+            // errands live on the island: elsewhere their cards wait and nothing leads
+            hideCards(id);
+            leads.remove(id);
+            return;
+        }
+        String leader = ErrandTrack.leader(open, questNow(player));
+        Location lead = null;
+        Set<String> shown = new java.util.HashSet<>();
+        for (ErrandTrack.Open o : open) {
+            Errand e = ERRANDS.get(o.id());
+            Progress p = mine.get(o.id());
+            boolean leading = o.id().equals(leader);
+            Location goal = goal(player, e, p);
+            if (leading) {
+                lead = goal;
+            }
+            card(player, e, p, leading, goal);
+            shown.add(o.id());
+        }
+        Map<String, BossBar> bars = cards.get(id);
+        if (bars != null) {
+            for (String key : List.copyOf(bars.keySet())) {
+                if (!shown.contains(key)) {
+                    hideCard(id, key);
+                }
+            }
+        }
+        if (lead != null) {
+            leads.put(id, lead);
+        } else {
+            leads.remove(id);
+        }
+    }
+
+    /** Where a held errand sends the player: its next spot, or its giver (where it stands now) once all are found. */
+    private static Location goal(Player player, Errand e, Progress p) {
+        if (p.state == State.READY) {
+            Location at = NpcPresence.locate(e.npcId());
+            return at == null || at.getWorld() == null || !at.getWorld().equals(player.getWorld()) ? null : at;
+        }
+        Spot s = nextSpot(e, p);
+        return s == null ? null : new Location(player.getWorld(), s.x(), s.y(), s.z());
+    }
+
+    /** One errand's card: title and count, the next hint (or the way back), the way while it leads. */
+    private void card(Player player, Errand e, Progress p, boolean leading, Location goal) {
+        int total = e.spots().size();
+        boolean ready = p.state == State.READY;
+        String clockText = null;
+        if (e.limitSeconds() > 0) {
+            clockText = ErrandTrack.clock(e.limitSeconds() - (System.currentTimeMillis() - p.started) / 1000L);
+        }
+        java.util.function.ToIntFunction<String> width = de.aetherion.core.api.TextWidth::legacy;
+        String head = ErrandTrack.head(LangPack.say(player, "isle_errand", "Errand"), text(player, e, "title", e.title()),
+                p.found.size(), total, clockText, CARD_ROW_PX, width);
+        List<String> hint = List.of();
+        Spot next = ready ? null : nextSpot(e, p);
+        if (next != null) {
+            String line = de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, next, "hint", next.hint()));
+            if (next.night() && !night(player.getWorld())) {
+                line = line + " (" + LangPack.say(player, "isle_after_dusk", "after dusk") + ")";
+            }
+            hint = ErrandTrack.rows(line, CARD_ROW_PX, 2, width);
+        }
+        String back = ready ? LangPack.format(player, "talk.isle_return", "Back to {0}.", npcName(e)) : null;
+        String way = "";
+        if (leading && goal != null) {
+            Location at = player.getLocation();
+            double dx = goal.getX() - at.getX();
+            double dz = goal.getZ() - at.getZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist > ARRIVED) {
+                way = " §8· §e" + ErrandTrack.arrow(at.getYaw(), dx, dz) + " §7" + Math.round(dist) + "m";
+            }
+        }
+        String text = ErrandTrack.card(head, hint, ready, back, way);
+        net.kyori.adventure.text.Component name = LEGACY.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                ready ? BarChrome.Icon.QUEST_READY : BarChrome.Icon.QUEST, text));
+        float progress = ErrandTrack.progress(p.found.size(), total, ready);
+        BossBar.Color color = ready ? BossBar.Color.GREEN : BossBar.Color.YELLOW;
+        Map<String, BossBar> bars = cards.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
+        BossBar bar = bars.get(e.id());
+        if (bar == null) {
+            bar = BossBar.bossBar(name, progress, color, BossBar.Overlay.PROGRESS);
+            bars.put(e.id(), bar);
+        } else {
+            bar.name(name);
+            bar.progress(progress);
+            bar.color(color);
+        }
+        try {
+            HudTop.show(player, bar, HudTop.Tier.PROGRESS, leading ? LEAD_WEIGHT : -LEAD_WEIGHT);
+        } catch (LinkageError olderCore) {
+            // a Core without the HUD manager: the errand's notes still carry it
+        }
+    }
+
+    private void hideCard(UUID id, String errand) {
+        Map<String, BossBar> bars = cards.get(id);
+        BossBar bar = bars == null ? null : bars.remove(errand);
+        if (bar != null) {
+            try {
+                HudTop.hide(id, bar);
+            } catch (LinkageError ignored) {
+                // nothing was claimed
+            }
+        }
+        if (bars != null && bars.isEmpty()) {
+            cards.remove(id);
+        }
+    }
+
+    private void hideCards(UUID id) {
+        Map<String, BossBar> bars = cards.remove(id);
+        if (bars == null) {
+            return;
+        }
+        for (BossBar bar : bars.values()) {
+            try {
+                HudTop.hide(id, bar);
+            } catch (LinkageError ignored) {
+                // nothing was claimed
+            }
         }
     }
 
@@ -703,7 +989,9 @@ public final class IsleErrands implements Listener {
                 if (flat <= s.radius() && Math.abs(at.getY() - s.y()) <= s.radius() + 4.0d && (!s.night() || dark)) {
                     found(player, e, p, s);
                 } else if (s.night() && !dark && flat <= s.radius() && clock % 20 == 0) {
-                    bar(player, "§7" + LangPack.say(player, "isle_needs_night", "Nothing glows yet. Come back after dusk."));
+                    tally(player, "isle_errand_night:" + e.id(), BarChrome.Icon.HINT, text(player, e, "title", e.title()),
+                            NamedTextColor.GRAY, List.of("§7" + LangPack.say(player, "isle_needs_night",
+                                    "Nothing glows yet. Come back after dusk.")), 120);
                 }
             }
             case LINGER -> {
@@ -723,8 +1011,11 @@ public final class IsleErrands implements Listener {
                     found(player, e, p, s);
                 } else if (clock % 2 == 0) {
                     int pct = (int) (ticks * 10L / Math.max(1, need));
-                    bar(player, "§2" + "▮".repeat(pct) + "§8" + "▮".repeat(10 - pct) + " §7" + (moved
-                            ? LangPack.say(player, "isle_still", "stand still…") : LangPack.say(player, "isle_listen", "listening…")));
+                    tally(player, "isle_errand_linger:" + e.id(), BarChrome.Icon.HOURGLASS,
+                            text(player, e, "title", e.title()), NamedTextColor.DARK_GREEN,
+                            List.of("§2" + "▮".repeat(pct) + "§8" + "▮".repeat(10 - pct) + " §7" + (moved
+                                    ? LangPack.say(player, "isle_still", "stand still…")
+                                    : LangPack.say(player, "isle_listen", "listening…"))), 40);
                 }
             }
             case LOOK -> {
@@ -756,8 +1047,8 @@ public final class IsleErrands implements Listener {
         int n = p.found.size();
         int total = e.spots().size();
         String title = text(player, e, "title", e.title());
-        player.sendMessage("§e✧ " + title + " §8· §f" + n + "/" + total + " §8· §7"
-                + de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, s, "found", s.found())));
+        List<String> rows = new ArrayList<>();
+        rows.add("§7" + de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, s, "found", s.found())));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f + n * 0.1f);
         Location fx = s.beacon() != null ? new Location(player.getWorld(), s.beacon()[0], s.beacon()[1], s.beacon()[2])
                 : player.getLocation().add(0, 1.0, 0);
@@ -765,14 +1056,17 @@ public final class IsleErrands implements Listener {
         if (n >= total) {
             p.state = State.READY;
             String who = npcName(e);
-            player.sendMessage("§6  ➥ " + LangPack.format(player, "talk.isle_return", "Back to {0}.", "§e" + who + "§6"));
+            rows.add("§6➥ " + LangPack.format(player, "talk.isle_return", "Back to {0}.", "§e" + who + "§6"));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5f, 1.4f);
         } else {
             Spot next = nextSpot(e, p);
             if (next != null) {
-                player.sendMessage("§8  ➥ §7" + spotText(player, e, next, "hint", next.hint()));
+                rows.add("§8➥ §7" + spotText(player, e, next, "hint", next.hint()));
             }
         }
+        note(player, n >= total ? BarChrome.Icon.QUEST_READY : BarChrome.Icon.STAR, "✧ " + title + " · " + n + "/" + total,
+                NamedTextColor.YELLOW, rows, 180);
+        refresh(player);
     }
 
     // ------------------------------------------------------------------ touch / teleport / quit
@@ -825,7 +1119,9 @@ public final class IsleErrands implements Listener {
                     continue;
                 }
                 if (s.night() && !night(block.getWorld())) {
-                    bar(player, "§7" + LangPack.say(player, "isle_lamp_day", "Broad daylight. The lamps wake after dusk."));
+                    tally(player, "isle_errand_night:" + e.id(), BarChrome.Icon.HINT, text(player, e, "title", e.title()),
+                            NamedTextColor.GRAY, List.of("§7" + LangPack.say(player, "isle_lamp_day",
+                                    "Broad daylight. The lamps wake after dusk.")), 120);
                     return;
                 }
                 Location fx = block.getLocation().add(0.5, 0.6, 0.5);
@@ -860,6 +1156,9 @@ public final class IsleErrands implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        // Core's HUD manager forgets the player's claims itself; the bars go with them
+        cards.remove(event.getPlayer().getUniqueId());
+        leads.remove(event.getPlayer().getUniqueId());
         Map<String, Progress> mine = players.get(event.getPlayer().getUniqueId());
         if (mine == null) {
             return;
@@ -885,7 +1184,7 @@ public final class IsleErrands implements Listener {
         StringBuilder out = new StringBuilder("§6Errands §8· §7" + doneCount(player) + "/" + ERRANDS.size() + " done");
         for (Errand e : ERRANDS.values()) {
             Progress p = of(player).get(e.id());
-            String mark = p == null ? "§8○" : switch (p.state) {
+            String mark = p == null ? "§8○" : (e.id().equals(leaderId(player)) ? "§d➤ " : "") + switch (p.state) {
                 case ACTIVE -> "§e◐ " + p.found.size() + "/" + e.spots().size();
                 case READY -> "§a◑ → " + npcName(e);
                 case DONE -> "§a●";
@@ -895,8 +1194,26 @@ public final class IsleErrands implements Listener {
         return out.toString();
     }
 
+    /** The errand that leads this player's arrows now, or null (for /questnpc's status). */
+    private String leaderId(Player player) {
+        Map<String, Progress> mine = players.get(player.getUniqueId());
+        if (mine == null) {
+            return null;
+        }
+        List<ErrandTrack.Open> open = new ArrayList<>();
+        for (Map.Entry<String, Progress> entry : mine.entrySet()) {
+            Progress p = entry.getValue();
+            if (p.state != State.DONE) {
+                open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
+            }
+        }
+        return ErrandTrack.leader(open, questNow(player));
+    }
+
     public String reset(Player player) {
         players.remove(player.getUniqueId());
+        hideCards(player.getUniqueId());
+        leads.remove(player.getUniqueId());
         dirty = true;
         save();
         return "§eErrands reset for " + player.getName() + ".";
@@ -938,6 +1255,8 @@ public final class IsleErrands implements Listener {
                 }
                 p.found.addAll(es.getStringList("found"));
                 p.started = es.getLong("started", System.currentTimeMillis());
+                p.lead = es.getLong("lead", p.started);
+                p.quest = es.getString("quest", null);
                 if (ERRANDS.get(errand).limitSeconds() > 0 && p.state != State.DONE) {
                     continue; // races don't survive restarts
                 }
@@ -960,6 +1279,10 @@ public final class IsleErrands implements Listener {
                 y.set(base + ".state", e.getValue().state.name());
                 y.set(base + ".found", new ArrayList<>(e.getValue().found));
                 y.set(base + ".started", e.getValue().started);
+                y.set(base + ".lead", e.getValue().lead);
+                if (e.getValue().quest != null) {
+                    y.set(base + ".quest", e.getValue().quest);
+                }
             }
         }
         try {

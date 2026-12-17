@@ -287,7 +287,7 @@ public final class AetherionPit extends JavaPlugin {
             }
         }
         if (!getConfig().contains("modpack.github", true)) {
-            getConfig().set("modpack.github", "https://github.com/robb-devo/aetherion-launcher/releases/latest");
+            getConfig().set("modpack.github", "");
             dirty = true;
         }
         return dirty;

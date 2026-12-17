@@ -1,0 +1,312 @@
+# AetherionItems pet-habitats.yml for the new main island: the whole file (the old island's 31 zones go).
+# Inside a strict area everyday pets come only from a painted zone; where zones overlap the smaller wins.
+# Zone keys are fixed UUIDs (the service keeps only UUID keys); no marker: the service sets its own stands.
+# The Borderlands are not painted (their pets come from areas.yml). No desert: the island has none.
+# The Mining Isle's own zone (eldervale, if it is in the live file) is not ours: carry it over.
+# Written by places.py from plan.HABITATS and plan.STRICT; check.py measures every disk's ground.
+strict-areas:
+  main_1:
+    world: world
+    x: -179.0
+    z: -93.0
+    radius: 200.0
+  main_2:
+    world: world
+    x: 151.0
+    z: 57.0
+    radius: 200.0
+  main_3:
+    world: world
+    x: 106.0
+    z: -303.0
+    radius: 200.0
+  main_4:
+    world: world
+    x: -209.0
+    z: 117.0
+    radius: 200.0
+  main_5:
+    world: world
+    x: -224.0
+    z: -318.0
+    radius: 200.0
+  main_6:
+    world: world
+    x: 166.0
+    z: 177.0
+    radius: 200.0
+  main_7:
+    world: world
+    x: 196.0
+    z: -183.0
+    radius: 200.0
+  main_8:
+    world: world
+    x: 331.0
+    z: 207.0
+    radius: 200.0
+  main_9:
+    world: world
+    x: -464.0
+    z: -123.0
+    radius: 200.0
+  main_10:
+    world: world
+    x: -164.0
+    z: -483.0
+    radius: 200.0
+  main_11:
+    world: world
+    x: -209.0
+    z: 192.0
+    radius: 200.0
+  main_12:
+    world: world
+    x: 151.0
+    z: -93.0
+    radius: 200.0
+  main_13:
+    world: world
+    x: 86.0
+    z: -508.0
+    radius: 63.0
+  main_14:
+    world: world
+    x: -404.0
+    z: -420.0
+    radius: 17.0
+  main_15:
+    world: world
+    x: 316.0
+    z: -402.0
+    radius: 17.0
+  main_16:
+    world: world
+    x: 390.0
+    z: -94.0
+    radius: 34.0
+zones:
+  e2087c97-b550-53c9-ba43-3263176029b5:
+    # village: lullvane
+    habitat: village
+    world: world
+    x: 15.5
+    y: 78.0
+    z: -159.5
+    radius: 94
+  7d1849c1-af03-5465-9b65-af7275e78b5a:
+    # village: anker_harbour
+    habitat: village
+    world: world
+    x: 40.5
+    y: 65.0
+    z: -281.5
+    radius: 46
+  5118ddc1-fe04-56b4-a55e-3c2f0e2d15bf:
+    # village: gullrest
+    habitat: village
+    world: world
+    x: -97.5
+    y: 76.0
+    z: -371.5
+    radius: 36
+  15c7ca06-5ff0-59e9-83a3-bba70d906303:
+    # village: clucksworth
+    habitat: village
+    world: world
+    x: -205.5
+    y: 71.0
+    z: 128.5
+    radius: 34
+  8a2c95c2-8863-5ed5-9ac9-61136425a375:
+    # village: southridge
+    habitat: village
+    world: world
+    x: 30.5
+    y: 81.0
+    z: 104.5
+    radius: 34
+  4f0483d8-e1ec-5d61-8d01-d43c087230c2:
+    # farm: clucksworth_fields
+    habitat: farm
+    world: world
+    x: -189.5
+    y: 86.0
+    z: 122.5
+    radius: 86
+  0cd8a700-80b1-5c81-971b-265f0cf9aeed:
+    # forest: eastwood
+    habitat: forest
+    world: world
+    x: 252.5
+    y: 71.0
+    z: -203.5
+    radius: 102
+  0722f432-79b9-5f1a-9d0a-8ac1b4fa024b:
+    # forest: kingswood
+    habitat: forest
+    world: world
+    x: -17.5
+    y: 103.0
+    z: 200.5
+    radius: 64
+  c5ffe58e-9a19-5068-9f16-9736b8a689a3:
+    # forest: crossways_copse
+    habitat: forest
+    world: world
+    x: -7.5
+    y: 86.0
+    z: -11.5
+    radius: 44
+  abf367ea-740f-517e-83b2-e3c3b6dc5691:
+    # forest: westmead_copse
+    habitat: forest
+    world: world
+    x: -91.5
+    y: 72.0
+    z: -111.5
+    radius: 36
+  a9b671e9-d301-5af1-be4f-ac8dd3969ea4:
+    # forest: bellwater_copse
+    habitat: forest
+    world: world
+    x: -87.5
+    y: 69.0
+    z: -261.5
+    radius: 30
+  62b1afc0-2a74-5334-b35c-0ec020b8a749:
+    # dark: whisperwood
+    habitat: dark
+    world: world
+    x: -261.5
+    y: 80.0
+    z: -365.5
+    radius: 106
+  e8ec0a5e-319e-535f-8286-45e1988cc6d6:
+    # mountain: skyreach
+    habitat: mountain
+    world: world
+    x: -271.5
+    y: 206.0
+    z: -104.5
+    radius: 120
+  ed4b5f53-b7dc-567f-ac94-b514c54cdbf6:
+    # snow: skyreach_summit
+    habitat: snow
+    world: world
+    x: -275.5
+    y: 202.0
+    z: -109.5
+    radius: 50
+  04142619-8996-5c04-9681-96a7fc28b170:
+    # shore: west_strand
+    habitat: shore
+    world: world
+    x: -69.5
+    y: 64.0
+    z: -371.5
+    radius: 28
+  ee38b5b5-1aac-514c-ab19-031a5353299d:
+    # shore: west_spit
+    habitat: shore
+    world: world
+    x: -49.5
+    y: 71.0
+    z: -451.5
+    radius: 30
+  d10f6a19-b7b5-569b-b0b0-abbc002c14a6:
+    # shore: east_strand
+    habitat: shore
+    world: world
+    x: 152.5
+    y: 63.0
+    z: -371.5
+    radius: 28
+  1b102ca8-4b9f-5fdf-9216-51264cdf7f04:
+    # shore: east_spit
+    habitat: shore
+    world: world
+    x: 118.5
+    y: 63.0
+    z: -451.5
+    radius: 30
+  f09e56a2-3c31-52d2-9ed0-2893484f0adf:
+    # shore: mirror_mere
+    habitat: shore
+    world: world
+    x: 236.5
+    y: 71.0
+    z: -99.5
+    radius: 34
+  593b0085-e311-5738-9a7e-815f88cdee7c:
+    # swamp: the_sedge
+    habitat: swamp
+    world: world
+    x: -202.5
+    y: 68.0
+    z: 227.5
+    radius: 33
+  aac444aa-5ce5-55f0-91ed-b28c72e4c88e:
+    # jungle: the_greenwell
+    habitat: jungle
+    world: world
+    x: -337.5
+    y: 90.0
+    z: 78.5
+    radius: 46
+  c01b2e4f-7ba0-5345-b9e8-b16641d52403:
+    # mushroom: capwood
+    habitat: mushroom
+    world: world
+    x: 305.5
+    y: 84.0
+    z: -194.5
+    radius: 24
+  3ed3c6e2-a746-5d71-8bc1-bb799839a0b7:
+    # mushroom: toadstool_ring
+    habitat: mushroom
+    world: world
+    x: -263.5
+    y: 70.0
+    z: -292.5
+    radius: 15
+  08890702-e858-57c2-911b-64f65d525e91:
+    # flower: bloomfield
+    habitat: flower
+    world: world
+    x: 226.5
+    y: 98.0
+    z: -385.5
+    radius: 82
+  d2fada97-a080-5a5a-a35c-e9440eb57d2d:
+    # flower: kingsmead
+    habitat: flower
+    world: world
+    x: 100.5
+    y: 71.0
+    z: -39.5
+    radius: 48
+  d982c5be-7946-5aad-9be7-c368b1526417:
+    # flower: longmead
+    habitat: flower
+    world: world
+    x: 232.5
+    y: 69.0
+    z: -41.5
+    radius: 42
+  b5ce64d6-dcd0-5c7a-9dc5-3a1217c37bc8:
+    # flower: westmead
+    habitat: flower
+    world: world
+    x: -111.5
+    y: 71.0
+    z: 0.5
+    radius: 52
+  b1da6c50-55a0-5132-a1c5-4cee89512b79:
+    # lush: the_veil
+    habitat: lush
+    world: world
+    x: -175.5
+    y: 93.0
+    z: -245.5
+    radius: 16

@@ -108,6 +108,12 @@ class Painter:
         if 0 <= x < fw and 0 <= y < fh and c is not None:
             self.im.putpixel((fx + x, fy + y), c)
 
+    def get(self, part, face, x, y, overlay=False):
+        base, over, w, h, d = self.dims(part)
+        u, v = over if overlay else base
+        fx, fy, fw, fh = face_rects(u, v, w, h, d)[face]
+        return self.im.getpixel((fx + x, fy + y)) if 0 <= x < fw and 0 <= y < fh else None
+
 
 # ---------------------------------------------------------------------------
 # Palettes
@@ -424,10 +430,28 @@ def layer_hat(p, s):
             return hexc(hat.get("gem", "e0c040"))
         return None
 
+    def miner(face, x, y, w, h):
+        # a miner's helmet: a domed shell with a ridge from front to back and a lip all round, lower at the back
+        if face == "bottom":
+            return None
+        if face == "top":
+            if x in (3, 4):
+                return shade(c, 1.18) if y % 3 else shade(c, 1.06)
+            return shade(c, 0.9) if x in (0, 7) or y in (0, 7) else c
+        back = face == "back" or (face == "right" and x < 4) or (face == "left" and x >= 4)
+        lip = rows if back else rows - 1
+        if y < lip:
+            return shade(c, 1.1) if y == 0 else c
+        if y == lip:
+            return shade(c, 0.6)
+        return None
+
     fn = {"cap": cap, "flatcap": cap, "officer": cap, "wide": wide, "hood": hood, "hardhat": hardhat,
           "sou": sou, "bandana": bandana, "tophat": tophat, "fedora": tophat, "beanie": beanie,
-          "headscarf": headscarf, "visor": visor, "turban": turban}[kind]
+          "headscarf": headscarf, "visor": visor, "turban": turban, "miner": miner}[kind]
     p.paint("head", fn, overlay=True, noise=5)
+    if kind == "miner":
+        miner_gear(p, s, hat, c, rows)
     if kind == "hardhat" and hat.get("lamp"):
         p.put("head", "front", 3, 1, hexc("fff4b0"), overlay=True)
         p.put("head", "front", 4, 1, hexc("ffe070"), overlay=True)
@@ -444,6 +468,106 @@ def layer_hat(p, s):
             p.put("head", "front", x, rows + 1 if kind != "none" else 2, hexc("3a3028"), overlay=True)
         for x in (1, 2, 5, 6):
             p.put("head", "front", x, rows + 1, gc, overlay=True)
+
+
+def miner_gear(p, s, hat, c, rows):
+    """A miner's helmet's extras: the lamp on the front (housing, lens, the bracket on the lip), knocks and scratches
+    on an old shell (worn), ear defenders for a driller (ears), the lamp's cable down the back to the battery on the
+    belt (lamp.cable)."""
+    lip = rows - 1
+    for _ in range(hat.get("worn", 0)):
+        face = p.rng.choice(("top", "top", "right", "left", "back"))
+        x = p.rng.randint(0, 7)
+        y = p.rng.randint(0, 7) if face == "top" else p.rng.randint(0, lip - 1)
+        if face == "top" and x in (3, 4):
+            continue  # the ridge stays whole
+        was = p.get("head", face, x, y, overlay=True)
+        if was and was[3]:
+            p.put("head", face, x, y, shade(was, 0.68) if p.rng.random() < 0.6 else mix(was, hexc("e8e2d4"), 0.3),
+                  overlay=True)
+    lamp = hat.get("lamp")
+    if lamp:
+        lamp = lamp if isinstance(lamp, dict) else {}
+        housing = hexc(lamp.get("housing", "4a4a4e"))
+        lens = hexc(lamp.get("lens", "fff6cc"))
+        glow = hexc(lamp.get("glow", "ffd75e"))
+        x0 = lamp.get("x", 2)
+        ly = max(0, lip - 2)  # the lens sits just above the lip
+        for y in range(max(0, ly - 1), lip):
+            p.put("head", "front", x0, y, housing, overlay=True)
+            p.put("head", "front", x0 + 3, y, shade(housing, 0.82), overlay=True)
+        if ly > 0:
+            p.put("head", "front", x0 + 1, ly - 1, shade(housing, 1.1), overlay=True)
+            p.put("head", "front", x0 + 2, ly - 1, housing, overlay=True)
+        p.put("head", "front", x0 + 1, ly, lens, overlay=True)
+        p.put("head", "front", x0 + 2, ly, mix(lens, glow, 0.45), overlay=True)
+        p.put("head", "front", x0 + 1, ly + 1, mix(lens, glow, 0.6), overlay=True)
+        p.put("head", "front", x0 + 2, ly + 1, glow, overlay=True)
+        # the bracket on the lip, and the housing seen from above
+        p.put("head", "front", x0 + 1, lip, shade(housing, 0.7), overlay=True)
+        p.put("head", "front", x0 + 2, lip, shade(housing, 0.7), overlay=True)
+        p.put("head", "top", x0 + 1, 7, housing, overlay=True)
+        p.put("head", "top", x0 + 2, 7, housing, overlay=True)
+    if hat.get("ears"):
+        cup = hexc(hat["ears"])
+        for face, xs in (("right", (2, 3, 4)), ("left", (3, 4, 5))):
+            for y in range(lip + 1, lip + 4):
+                for x in xs:
+                    edge = y in (lip + 1, lip + 3) or x in (xs[0], xs[2])
+                    p.put("head", face, x, y, shade(cup, 0.85) if edge else shade(cup, 1.2), overlay=True)
+    if lamp and lamp.get("cable"):
+        wire = hexc(lamp.get("wire", "1e1e22"))
+        cx = lamp.get("cable_x", 5)  # down the back, a little off the middle
+        for y in range(rows + 1, 8):
+            p.put("head", "back", cx, y, wire, overlay=True)
+        row = s.get("torso", {}).get("belt_row", 9)
+        for y in range(0, row - 1):
+            p.put("body", "back", cx, y, wire, overlay=True)
+        box = hexc(lamp.get("battery", "3a3e42"))
+        for y in range(row - 1, row + 2):
+            for x in range(cx - 1, cx + 2):
+                p.put("body", "back", x, y, shade(box, 1.25) if y == row - 1 else box, overlay=True)
+
+
+def layer_dust(p, s):
+    """Rock dust on a miner's work clothes: flecks all over, thicker low on the legs and on the forearms, dirt on the
+    knees; the helmet takes a little of it too (never the face or the lamp). Seeded per NPC like everything else, and
+    painted last, so an NPC without dust comes out exactly as before."""
+    dust = s.get("dust")
+    if not dust:
+        return
+    amount = dust.get("amount", 0.18)
+    grit = hexc(dust.get("color", "a39c8e"))
+    soot = hexc(dust.get("soot", "2b2622"))
+    knees = hexc(dust["knees"]) if dust.get("knees") else None
+    for part in ("body", "rarm", "larm", "rleg", "lleg", "head"):
+        base, over, w, h, d = p.dims(part)
+        for (u, v) in ((over,) if part == "head" else (base, over)):
+            for face, (fx, fy, fw, fh) in face_rects(u, v, w, h, d).items():
+                if face == "bottom" or (part == "head" and face == "front"):
+                    continue
+                for y in range(fh):
+                    low = y / max(1, fh - 1)
+                    for x in range(fw):
+                        c = p.im.getpixel((fx + x, fy + y))
+                        if c[3] == 0:
+                            continue
+                        if part in ("rleg", "lleg"):
+                            chance = amount * (0.45 + 0.85 * low)
+                        elif part in ("rarm", "larm"):
+                            chance = amount * (0.6 + 0.7 * low)
+                        elif part == "head":
+                            chance = amount * 0.45
+                        else:
+                            chance = amount * (0.9 if face == "front" else 0.65)
+                        r = p.rng.random()
+                        if r < chance:
+                            c = mix(c, grit, p.rng.uniform(0.2, 0.38))
+                        elif r < chance * 1.2:
+                            c = mix(c, soot, p.rng.uniform(0.15, 0.25))
+                        if knees and part in ("rleg", "lleg") and face == "front" and (u, v) == base and y in (5, 6):
+                            c = mix(c, knees, 0.3)
+                        p.im.putpixel((fx + x, fy + y), c)
 
 
 def layer_accessories_head(p, s):
@@ -766,6 +890,7 @@ def paint_npc(npc_id, spec):
     layer_face(p, spec)
     layer_hat(p, spec)
     layer_accessories_head(p, spec)
+    layer_dust(p, spec)
     return p.im
 
 
@@ -926,16 +1051,115 @@ CAST = {
                        torso=dict(shirt="1a1420", over="coat", over_color="46245e", lapel=True, buttons="c8a0e8",
                                   crystals="9a5ae0", gloves="1a1420", coat_cuff="c8a0e8", coat_tail=4),
                        legs=dict(pants="2a1a36", boots="140e1a", boot_h=3)),
-    "canopy_clerk": dict(skin="tan", eyes="brown", hair="4a3020", hair_style="short", face_acc="glasses",
-                         glasses_color="4a3a20", pencil_ear=True, mouth="flat",
-                         torso=dict(shirt="e0dcc8", sleeve="e0dcc8", over="vest", over_color="4a6a34",
-                                    buttons="c8a060", strap="6a4a2a"),
-                         legs=dict(pants="6a4a2e", boots="3a2a1c", boot_h=3)),
+    # Hollis Frost (2026-12-17, was the Canopy Clerk): takes the samples at the Frostpine Lodge on the Foraging Isle;
+    # a frost-grey knit cap, grey stubble, a spruce-green coat with pale fur cuffs, a pencil for the tally.
+    "canopy_clerk": dict(skin="light", eyes="blue", hair="9a9894", hair_style="short", beard="stubble",
+                         pencil_ear=True, mouth="flat",
+                         hat=dict(kind="beanie", color="aab4bc", rows=2),
+                         torso=dict(shirt="c8c0b0", sleeve="2e4a3e", over="coat", over_color="2e4a3e",
+                                    coat_cuff="e8e4dc", coat_tail=4, strap="5a4028"),
+                         legs=dict(pants="3a3a40", boots="2a2420", boot_h=4)),
     "root_cellar": dict(skin="warm", eyes="brown", hair="8a5030", hair_style="bun", rosy=True, mouth="grin",
                         hat=dict(kind="headscarf", color="e0b030", rows=2),
                         torso=dict(shirt="a86a4a", sleeve="a86a4a", sleeve_len=5, over="apron",
                                    over_color="f0ece0", apron_top=3, stains="e8e2d0", apron_pocket=True),
                         legs=dict(pants="6a4a3a", boots="4a3020", boot_h=2, dress="7a5a44", dress_len=8)),
+
+    # The island's everyday people (mainisle life.py ambient cast, LifeCast): stall keepers, Gullrest's fishers,
+    # the porters and the court watch. Working clothes for each trade, nobody in finery.
+    "life_fishwife": dict(slim=True, skin="warm", eyes="green", hair="9a3a1e", hair_style="bun", rosy=True,
+                          freckles=True, mouth="grin",
+                          hat=dict(kind="headscarf", color="3a6a8a", rows=2),
+                          torso=dict(shirt="d8d0c0", sleeve="d8d0c0", sleeve_len=5, over="apron",
+                                     over_color="7a9aa0", apron_top=2, stains="5a7a80", apron_pocket=True),
+                          legs=dict(pants="3a4a5a", boots="2a3a2a", boot_h=5, dress="4a5a6a", dress_len=7)),
+    "life_grocer": dict(skin="tan", eyes="brown", hair="3a2a1a", hair_style="short", beard="moustache",
+                        beard_color="3a2a1a", rosy=True, mouth="grin",
+                        hat=dict(kind="flatcap", color="6a7a3a", rows=2),
+                        torso=dict(shirt="e8e0c8", sleeve="e8e0c8", sleeve_len=5, over="apron",
+                                   over_color="4f7a3a", apron_top=3, apron_pocket=True),
+                        legs=dict(pants="5a4a3a", boots="3a2a1c", boot_h=3)),
+    "life_baker": dict(slim=True, skin="light", eyes="blue", hair="c89a5a", hair_style="bun", rosy=True,
+                       mouth="grin",
+                       hat=dict(kind="headscarf", color="f2eee6", rows=2),
+                       torso=dict(shirt="e8c8a0", sleeve="e8c8a0", sleeve_len=4, over="apron", over_color="f4f0e8",
+                                  apron_top=3, stains="ddd6c6", apron_pocket=True),
+                       legs=dict(pants="6a5a4a", boots="4a3020", boot_h=2, dress="8a6a4a", dress_len=8)),
+    "life_clothier": dict(slim=True, skin="pale", eyes="violet", hair="2a1a22", hair_style="ponytail", fringe=1,
+                          mouth="smirk",
+                          torso=dict(shirt="efe6f0", sleeve="efe6f0", over="vest", over_color="3a2a4a",
+                                     buttons="c8a0e8", scarf="a84a6a", belt="2a1e1a", belt_row=9),
+                          legs=dict(pants="2e2a3a", boots="1a1416", boot_h=2, dress="4a3a5a", dress_len=8)),
+    "life_spicer": dict(skin="brown", eyes="amber", hair="1a120e", hair_style="short", beard="goatee",
+                        beard_color="1a120e", mouth="grin", earring="e8c040",
+                        hat=dict(kind="beanie", color="c8642a", rows=2),
+                        torso=dict(shirt="e8dcc0", sleeve="e8dcc0", sleeve_len=6, over="vest",
+                                   over_color="8a3a1e", sash="e8a030", buttons="e8c040"),
+                        legs=dict(pants="4a3a2a", boots="5a3a22", boot_h=3)),
+    "life_potter": dict(skin="warm", eyes="grey", hair="8a8478", hair_style="messy", beard="stubble",
+                        beard_color="6a645a", wrinkles=True, mouth="flat",
+                        torso=dict(shirt="b8a890", sleeve="b8a890", sleeve_len=4, over="apron",
+                                   over_color="a8643a", apron_top=2, stains="8a5030", gloves="a8643a"),
+                        legs=dict(pants="5a4a3a", boots="4a3020", boot_h=3, patch="a8643a")),
+    "life_herbalist": dict(slim=True, skin="light", eyes="green", hair="6a4a2a", hair_style="braid", freckles=True,
+                           mouth="smirk",
+                           hat=dict(kind="wide", color="6a8a4a", band="c8b070", rows=2),
+                           torso=dict(shirt="d8dcc0", sleeve="d8dcc0", sleeve_len=6, over="apron",
+                                      over_color="4a6a3a", apron_top=2, apron_pocket=True, strap="6a4a2a"),
+                           legs=dict(pants="4a5a3a", boots="4a3020", boot_h=4, dress="5a6a4a", dress_len=6)),
+    "life_chandler": dict(skin="pale", eyes="blue", hair="e8e4dc", hair_style="short", beard="full",
+                          beard_color="ecebe4", face_acc="glasses", glasses_color="8a6a30", wrinkles=True,
+                          rosy=True, mouth="flat",
+                          hat=dict(kind="cap", color="5a3a22", rows=2),
+                          torso=dict(shirt="e8e0c8", over="coat", over_color="5a3a22", buttons="d8b060",
+                                     coat_cuff="e8e0c8", stains="f0e8c0"),
+                          legs=dict(pants="3a2e24", boots="2a1e16", boot_h=2)),
+    "life_netmender": dict(skin="tan", eyes="grey", hair="d8d4cc", hair_style="short", beard="full",
+                           beard_color="e0dcd4", wrinkles=True, mouth="flat",
+                           hat=dict(kind="beanie", color="2a3a5a", rows=2),
+                           torso=dict(shirt="e8e4dc", sleeve="e8e4dc", pattern="stripes", pattern_color="2a3a5a",
+                                      stripe_sleeves=True, over="vest", over_color="5a4a3a"),
+                           legs=dict(pants="3a3a46", boots="2a2a2a", boot_h=4, boot_cuff="6a6a6a")),
+    "life_fisher": dict(skin="warm", eyes="blue", hair="6a4a2a", hair_style="messy", beard="stubble",
+                        beard_color="5a3a22", rosy=True, mouth="grin",
+                        hat=dict(kind="sou", color="e0a020", rows=2),
+                        torso=dict(shirt="5a6a7a", sleeve="5a6a7a", over="overalls", over_color="e0a020",
+                                   gloves="3a4a3a"),
+                        legs=dict(pants="e0a020", boots="2a3a2a", boot_h=6)),
+    "life_porter": dict(skin="brown", eyes="dark", hair="1a1410", hair_style="crop", beard="stubble",
+                        beard_color="1a1410", mouth="grin",
+                        hat=dict(kind="flatcap", color="4a4038", rows=2),
+                        torso=dict(shirt="c8b898", sleeve="c8b898", sleeve_len=4, over="vest", over_color="6a5a44",
+                                   gloves="8a6a44", strap="5a3a22", belt="3a2a1c", belt_row=9),
+                        legs=dict(pants="4a4a52", boots="3a2a1c", boot_h=4, patch="6a6a72")),
+    "life_docker": dict(slim=True, skin="light", eyes="green", hair="5a2a1a", hair_style="ponytail", freckles=True,
+                        mouth="smirk",
+                        hat=dict(kind="headscarf", color="8a2a2a", rows=2),
+                        torso=dict(shirt="d8ccb0", sleeve="d8ccb0", sleeve_len=4, over="overalls",
+                                   over_color="3a4a6a", gloves="8a6a44", strap="5a3a22"),
+                        legs=dict(pants="3a4a6a", boots="3a2a1c", boot_h=4, patch="5a6a8a")),
+    "life_gutter": dict(skin="deep", eyes="brown", hair="1a1410", hair_style="bald", beard="full",
+                        beard_color="2a2018", mouth="grin",
+                        torso=dict(shirt="8a9aa8", sleeve="8a9aa8", sleeve_len=4, over="apron",
+                                   over_color="c8ccc8", apron_top=3, stains="9a4a3a", gloves="c8ccc8"),
+                        legs=dict(pants="3a3a42", boots="2a3a2a", boot_h=6)),
+    "life_carrier": dict(skin="tan", eyes="blue", hair="c8a060", hair_style="messy", freckles=True, rosy=True,
+                         mouth="grin",
+                         torso=dict(shirt="7aa8c8", sleeve="7aa8c8", sleeve_len=5, over="vest", over_color="4a6a8a",
+                                    belt="5a3a22", belt_row=9, strap="6a4a2a"),
+                         legs=dict(pants="5a5a4a", boots="4a3020", boot_h=3, boot_cuff="7aa8c8")),
+    "life_smoker": dict(skin="light", eyes="amber", hair="3a2a22", hair_style="crop", beard="moustache",
+                        beard_color="3a2a22", soot=True, mouth="flat",
+                        hat=dict(kind="beanie", color="5a2a1a", rows=2),
+                        torso=dict(shirt="7a6a5a", sleeve="7a6a5a", sleeve_len=5, over="apron",
+                                   over_color="3a2a22", apron_top=2, stains="1a1410", gloves="2a1e16"),
+                        legs=dict(pants="3a302a", boots="1e1612", boot_h=4)),
+    "life_watch": dict(skin="light", eyes="brown", hair="6a4a2a", hair_style="short", beard="moustache",
+                       beard_color="6a4a2a", frown=True, mouth="flat",
+                       hat=dict(kind="officer", color="2a3a5a", band="c8a040", rows=2, badge="e0c050"),
+                       torso=dict(shirt="e8e4dc", over="coat", over_color="2a3a5a", lapel=True, buttons="c8a040",
+                                  coat_cuff="c8a040", belt="1e1a16", belt_row=8, belt_overlay=True),
+                       legs=dict(pants="2a3040", boots="14100e", boot_h=4)),
 
     # Idea NPCs (not placed — /questnpc extras hands out anchors)
     "town_crier": dict(skin="warm", eyes="blue", hair="c8c8c0", hair_style="short", beard="moustache",
@@ -1277,6 +1501,56 @@ CAST = {
                      torso=dict(shirt="8a8a84", sleeve="8a8a84", sleeve_len=3, gloves="4a3424", belt="2a1e14",
                                 belt_row=9, buckle="9a8a60"),
                      legs=dict(pants="4a4438", boots="2a2016", boot_h=4, patch="6a6252")),
+    # The Shabby Mine's crew (MineCrew, 2026-12-17): five at work on the main island's mine in Southridge. Since the
+    # round islelife (Robb: the NPCs there should really look like miners) each wears a miner's helmet (kind "miner":
+    # a domed shell with a ridge, a lip all round, the lamp on the front) and work clothes grey with rock dust.
+    # Treve, the old hewer in the ore hall: white beard, a battered brown helmet with an old brass lamp, a faded red
+    # shirt under a leather vest, the dirtiest knees in the hill.
+    "mine_treve": dict(skin="tan", eyes="grey", hair="c8c4bc", hair_style="short", beard="full", beard_color="d8d4cc",
+                       mouth="flat", soot=True,
+                       hat=dict(kind="miner", color="5a3e26", rows=3, worn=9,
+                                lamp=dict(housing="8a6a34", lens="fbe7a8", glow="e8b04a")),
+                       torso=dict(shirt="8a4a3a", sleeve="8a4a3a", sleeve_len=4, over="vest", over_color="3a3026",
+                                  gloves="4a3424", belt="2a1e14", belt_row=9, buckle="a89060"),
+                       legs=dict(pants="4a4438", boots="1e1a16", boot_h=4, patch="5a5446"),
+                       dust=dict(amount=0.26, knees="3a3026")),
+    # Senara hauls the cart on level II: black hair in a low ponytail under a mustard helmet, the lamp's cable down
+    # her back to the battery on her belt, a blue shirt, a leather apron, dust up to the knees from the track.
+    "mine_senara": dict(slim=True, skin="brown", eyes="dark", hair="1e1a18", hair_style="ponytail", mouth="smirk",
+                        soot=True,
+                        hat=dict(kind="miner", color="c8a038", rows=3, lamp=dict(cable=True)),
+                        torso=dict(shirt="3a5a8a", sleeve="3a5a8a", sleeve_len=4, over="apron", over_color="6a4a30",
+                                   gloves="3a2a1c"),
+                        legs=dict(pants="3a3632", boots="22201c", boot_h=4),
+                        dust=dict(amount=0.16)),
+    # Kitto, the apprentice on level II's north face: red messy hair, freckles, a white helmet a size too big (it sits
+    # on his brows, the lamp a little crooked), clean but for the knees: he falls over a lot.
+    "mine_kitto": dict(skin="pale", eyes="blue", hair="b8542a", hair_style="messy", fringe=2, freckles=True, rosy=True,
+                       mouth="grin",
+                       hat=dict(kind="miner", color="d8d4c8", rows=4, lamp=dict(x=3)),
+                       torso=dict(shirt="7a8a96", sleeve="7a8a96", sleeve_len=6, over="overalls", over_color="4a5a6a",
+                                  suspenders="3a2a1c"),
+                       legs=dict(pants="4a5a6a", boots="3a2a1c", boot_h=3, patch="6a7a8a"),
+                       dust=dict(amount=0.09, knees="4a3a2a")),
+    # Jago runs the rock drill in the stope: black stubble, an orange helmet with a bright lamp and red ear defenders,
+    # the lamp's cable down his back to the battery on his belt, a dark shirt, grey with drill dust from head to boots.
+    "mine_jago": dict(skin="warm", eyes="brown", hair="1e1a18", hair_style="short", beard="stubble", beard_color="26201c",
+                      mouth="flat", soot=True,
+                      hat=dict(kind="miner", color="d8762a", rows=3, ears="b8302a",
+                               lamp=dict(housing="2a2a2e", lens="ffffff", glow="e8f0ff", cable=True)),
+                      torso=dict(shirt="2e2e34", sleeve="2e2e34", sleeve_len=3, over="vest", over_color="6a4e34",
+                                 gloves="2a2016", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                      legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4),
+                      dust=dict(amount=0.34, color="b4b0a6")),
+    # Bryn shovels ore into the cart: a brown braid, a yellow helmet with a lamp and its cable, a rust kerchief, a buff
+    # shirt with rolled sleeves, overalls dusty from the heap.
+    "mine_bryn": dict(slim=True, skin="light", eyes="green", hair="6a4426", hair_style="braid", mouth="smirk",
+                      soot=True,
+                      hat=dict(kind="miner", color="e0b83a", rows=3, lamp=dict(cable=True)),
+                      torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=3, over="overalls", over_color="5a4e3e",
+                                 suspenders="3a2a1c", gloves="5a3e28", scarf="a8402e"),
+                      legs=dict(pants="5a4e3e", boots="2a2016", boot_h=4),
+                      dust=dict(amount=0.22, knees="3a3026")),
     # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
     # buff shirt, a brass whistle on the belt.
     "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
@@ -1354,6 +1628,40 @@ CAST = {
                                    coat_cuff="4a1a1a", belt="5a3a22", belt_row=8, belt_overlay=True, badge="d8b050"),
                         legs=dict(pants="2a2228", boots="1e1612", boot_h=3, dress="3a2a2e", dress_len=9)),
 
+    # Foraging Eldervale (AetherionForaging ForageCast, the new isle 2026-12-17)
+    # Pell Ardwin, Lumber Board: green flat cap, cream shirt, a waistcoat with brass buttons, pencil behind the ear.
+    "forage_pell": dict(skin="light", eyes="brown", hair="6a4a2a", hair_style="short", pencil_ear=True, mouth="smirk",
+                        hat=dict(kind="flatcap", color="3a5a2a", rows=2),
+                        torso=dict(shirt="e8dcc0", sleeve="e8dcc0", cuff="c8b890", sleeve_len=9, over="vest",
+                                   over_color="5a4a2e", buttons="d8b040", belt="4a3a22", belt_row=8),
+                        legs=dict(pants="4a4032", boots="2e2218", boot_h=3)),
+    # Tamsin Holt, Woodwright: copper hair in a bun, leather apron over a moss shirt, sawdust on the cuffs, gloves.
+    "forage_tamsin": dict(slim=True, skin="tan", eyes="green", hair="b0562a", hair_style="bun", freckles=True,
+                          mouth="grin",
+                          torso=dict(shirt="4a6a3a", sleeve="4a6a3a", sleeve_len=6, over="apron", over_color="7a5232",
+                                     apron_top=3, apron_pocket=True, stains="c8a878", gloves="8a6a42"),
+                          legs=dict(pants="3e3a2e", boots="3a2a1c", boot_h=5)),
+    # Juniper Quell, Forest Ledger: dark braid, round glasses, a long plum robe with a gold belt, ink-blue cuffs.
+    "forage_juniper": dict(slim=True, skin="pale", eyes="blue", hair="2a1e1a", hair_style="braid", face_acc="glasses",
+                           glasses_color="c8a040", mouth="flat",
+                           torso=dict(shirt="d8d0c0", sleeve="5a2e4a", cuff="2a3a6a", over="robe",
+                                      over_color="5a2e4a", belt="c8a040", belt_row=8, belt_overlay=True),
+                           legs=dict(pants="4a2a3e", boots="2a1e1a", boot_h=2, dress="4a2a3e", dress_len=10)),
+    # Old Hazel, the Heartwarden: white hair under a moss hood, a bark-brown cloak with a leaf clasp, a walking staff.
+    "forage_hazel": dict(slim=True, skin="light", eyes="amber", hair="e8e4d8", hair_style="long", wrinkles=True,
+                         rosy=True, mouth="smirk",
+                         hat=dict(kind="hood", color="4a6a32", rows=3),
+                         torso=dict(shirt="c8b890", sleeve="5a3e26", over="coat", over_color="5a3e26",
+                                    coat_cuff="3a2a1a", coat_tail=6, badge="8fd16a", strap="3a2a1a"),
+                         legs=dict(pants="4a3a28", boots="2e2218", boot_h=3, dress="5a3e26", dress_len=8)),
+    # Miss Canopy, the isle's teacher at the Landing: a ranger's wide hat, honey ponytail, a moss vest over cream.
+    "forage_canopy": dict(slim=True, skin="light", eyes="green", hair="c89a4a", hair_style="ponytail", freckles=True,
+                          mouth="smirk",
+                          hat=dict(kind="wide", color="6a7a3a", band="3a4a22"),
+                          torso=dict(shirt="e8dcc0", sleeve="4a6a3a", sleeve_len=7, over="vest", over_color="5a6a32",
+                                     buttons="c8a040", belt="4a3a22", belt_row=8),
+                          legs=dict(pants="4a4032", boots="3a2a1c", boot_h=4)),
+
     # Fishing Eldervale (AetherionFishing LakeRole)
     # Maren Hollowtide, Harbourmaster: white captain's cap, teal pea coat, red scarf.
     "lake_maren": dict(slim=True, skin="warm", eyes="blue", hair="1e1612", hair_style="braid", mouth="smirk",
@@ -1418,6 +1726,14 @@ CAST = {
                                            over_color="c8a030", epaulettes="a8acb4", bracers="a8acb4",
                                            gloves="4a4a52", belt="3a2a1c", belt_row=9, belt_overlay=True),
                                 legs=dict(pants="4a4e56", boots="3a3a40", boot_h=5)),
+    # The Undercroft's smith at the gear station: a prison armourer who never left. Soot, a scar, a full dark beard,
+    # rag sleeves, a burnt leather apron, cell-door iron for bracers.
+    "dungeon_smith": dict(skin="warm", eyes="grey", hair="2a2422", hair_style="crop", beard="full",
+                          beard_color="3a3230", scar=True, mouth="flat",
+                          torso=dict(shirt="57534a", sleeve="57534a", sleeve_len=4, over="apron",
+                                     over_color="3b291c", apron_top=2, bracers="7a7f89", stains="1a1612",
+                                     gloves="2b2d33", belt="2b2d33", belt_row=9),
+                          legs=dict(pants="2b2d33", boots="1a1612", boot_h=5)),
 
     # Beta (AetherionBeta)
     # Patch Courier: magenta cap, plum jacket, pink scarf, mail-bag strap and a golden seal.
@@ -1462,6 +1778,266 @@ CAST = {
                        torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=5, over="overalls", over_color="2e4a6a",
                                   scarf="c83a3a", gloves="6a4a2e"),
                        legs=dict(pants="2e4a6a", boots="2a1e16", boot_h=3)),
+    # ---- round islelife (2026-12-17): the new people of the main island (AetherionHub/tools/mainisle/people.py), each
+    # dressed for the trade the badge names: the shops, the craftsmen, the public houses, the watch, the citizens, the
+    # harbour's trades, the farm and wood, the Colosseum's recruits and the Gullrest boats' crews
+    "life_apothecary": dict(slim=True, skin="pale", eyes="grey", hair="b8b4ac", hair_style="bun", wrinkles=True,
+                            face_acc="glasses", glasses_color="5a4a2a", mouth="flat",
+                            torso=dict(shirt="e8e4d8", sleeve="e8e4d8", sleeve_len=7, over="apron",
+                                       over_color="2e4a3a", apron_top=3, apron_pocket=True, stains="6a8a5a",
+                                       stain_px=((2, 7), (5, 10)), necklace="6a6a5a", pendant="8ac0a0"),
+                            legs=dict(pants="2a3a30", boots="2a1e16", boot_h=2, dress="2e4a3a", dress_len=8)),
+    "life_town_baker": dict(slim=True, skin="warm", eyes="brown", hair="8a4a24", hair_style="ponytail", rosy=True,
+                            freckles=True, mouth="grin",
+                            hat=dict(kind="cap", color="f4f0e8", rows=2),
+                            torso=dict(shirt="7a9ac0", sleeve="7a9ac0", sleeve_len=4, pattern="stripes",
+                                       pattern_color="e8eef4", over="apron", over_color="f4f0e8", apron_top=3,
+                                       stains="e0d8c8", apron_pocket=True),
+                            legs=dict(pants="5a4a3a", boots="4a3020", boot_h=2, dress="6a7a8a", dress_len=8)),
+    "life_bookseller": dict(skin="light", eyes="blue", hair="a8a49c", hair_style="short", beard="thin_moustache",
+                            beard_color="b0aca4", face_acc="glasses", glasses_color="3a3228", wrinkles=True,
+                            pencil_ear=True, mouth="smirk",
+                            torso=dict(shirt="ece6d6", sleeve="ece6d6", over="vest", over_color="5a3a2a",
+                                       buttons="c8a050", collar="f4f0e6", tie="2a3a5a"),
+                            legs=dict(pants="3a3430", boots="241a14", boot_h=2)),
+    "life_clockmaker": dict(slim=True, skin="light", eyes="green", hair="5a3a24", hair_style="braid", mouth="smirk",
+                            hat=dict(kind="visor", color="5a4030", band="5a4030", rows=2, goggles="e0c060"),
+                            torso=dict(shirt="e8dcc8", sleeve="e8dcc8", sleeve_len=6, over="apron",
+                                       over_color="6a4a30", apron_top=4, apron_pocket=True, buttons="d8b040",
+                                       strap="4a3020"),
+                            legs=dict(pants="3a3230", boots="2a1e16", boot_h=2, dress="4a3a34", dress_len=7)),
+    "life_cobbler": dict(skin="tan", eyes="brown", hair="4a3424", hair_style="messy", beard="moustache",
+                         beard_color="4a3424", mouth="flat",
+                         hat=dict(kind="flatcap", color="5a5048", rows=2),
+                         torso=dict(shirt="b8a888", sleeve="b8a888", sleeve_len=4, over="apron", over_color="7a5030",
+                                    apron_top=2, gloves="6a4428", stains="4a3020"),
+                         legs=dict(pants="4a4440", boots="6a4428", boot_h=4, patch="5a5450")),
+    "life_jeweller": dict(slim=True, skin="brown", eyes="amber", hair="1a1210", hair_style="long", earring="e8c040",
+                          mouth="smirk",
+                          torso=dict(shirt="f0e8f0", over="coat", over_color="4a2a5a", lapel=True, buttons="e8c040",
+                                     coat_cuff="e8c040", necklace="e8c040", pendant="5ad0e0"),
+                          legs=dict(pants="2a1e2a", boots="1a1416", boot_h=2, dress="3a2448", dress_len=8)),
+    "life_town_potter": dict(skin="warm", eyes="dark", hair="2a1e16", hair_style="crop", beard="goatee",
+                             beard_color="2a1e16", mouth="grin",
+                             hat=dict(kind="bandana", color="b8643a", rows=2),
+                             torso=dict(shirt="d8ccb4", sleeve="d8ccb4", sleeve_len=3, over="apron",
+                                        over_color="8a5a3a", apron_top=2, stains="b87a54", gloves="a8643a"),
+                             legs=dict(pants="5a4a3a", boots="4a3020", boot_h=3, patch="a8643a")),
+    "life_saddler": dict(skin="light", eyes="blue", hair="7a5a3a", hair_style="short", beard="full",
+                         beard_color="7a5a3a", mouth="flat",
+                         hat=dict(kind="wide", color="6a4428", band="3a2616", rows=2),
+                         torso=dict(shirt="c8b898", sleeve="c8b898", sleeve_len=6, over="vest", over_color="8a5a30",
+                                    belt="3a2616", belt_row=9, buckle="c8c8c0", strap="5a3a20"),
+                         legs=dict(pants="4a3a2e", boots="6a4428", boot_h=5, boot_cuff="8a5a30")),
+    "life_tailor": dict(skin="pale", eyes="violet", hair="2a2228", hair_style="short", beard="thin_moustache",
+                        beard_color="2a2228", mouth="smirk",
+                        hat=dict(kind="fedora", color="3a3448", band="a84a6a", rows=2),
+                        torso=dict(shirt="f2eee8", sleeve="f2eee8", pattern="pinstripe", pattern_color="c8c4d8",
+                                   over="vest", over_color="3a3448", bowtie="a84a6a", scarf="e8c860"),
+                        legs=dict(pants="2e2a3a", boots="1a1416", boot_h=2)),
+    # the tinker at the market's gear stall (life.py TRADES["gear"]): flat cap with brass goggles, a leather apron
+    # with a tool pocket, rolled sleeves, oiled gloves, a satchel strap, patched trousers
+    "life_tinker": dict(skin="tan", eyes="grey", hair="6a4a30", hair_style="crop", mouth="grin",
+                        hat=dict(kind="flatcap", color="4a5058", rows=2, goggles="d0a040"),
+                        torso=dict(shirt="7a8a98", sleeve="7a8a98", sleeve_len=4, over="apron", over_color="5a3a24",
+                                   apron_top=3, apron_pocket=True, strap="3a2616", gloves="4a3a2e", stains="2e2a26"),
+                        legs=dict(pants="4a4440", boots="3a2a1e", boot_h=3, patch="6a5a48")),
+    "life_butcher": dict(slim=True, skin="light", eyes="blue", hair="c8a060", hair_style="bun", rosy=True, mouth="grin",
+                         hat=dict(kind="headscarf", color="a8322a", rows=2),
+                         torso=dict(shirt="d8d4cc", sleeve="d8d4cc", sleeve_len=3, pattern="vstripes",
+                                    pattern_color="a8b8c8", over="apron", over_color="f0ece4", apron_top=3,
+                                    stains="9a2a24", stain_px=((2, 6), (5, 8), (3, 10), (6, 5))),
+                         legs=dict(pants="3a3a40", boots="2a2a2a", boot_h=4, dress="4a4a52", dress_len=6)),
+    "life_carpenter": dict(skin="tan", eyes="green", hair="9a6a3a", hair_style="messy", beard="stubble",
+                           beard_color="8a5a2a", pencil_ear=True, mouth="grin",
+                           torso=dict(shirt="7a8a6a", sleeve="7a8a6a", sleeve_len=4, over="overalls",
+                                      over_color="b89a6a", gloves="8a6a44", strap="5a3a20", stains="d8c8a0"),
+                           legs=dict(pants="b89a6a", boots="4a3020", boot_h=4, patch="9a7a4a")),
+    "life_cooper": dict(slim=True, skin="warm", eyes="brown", hair="6a3a1e", hair_style="braid", freckles=True,
+                        mouth="flat",
+                        hat=dict(kind="bandana", color="3a5a4a", rows=2),
+                        torso=dict(shirt="c8b8a0", sleeve="c8b8a0", sleeve_len=4, over="apron", over_color="5a3a22",
+                                   apron_top=2, bracers="4a3020", gloves="6a4a2e"),
+                        legs=dict(pants="4a3e34", boots="3a2a1c", boot_h=4, dress="5a4a3a", dress_len=5)),
+    "life_tavern_keeper": dict(skin="light", eyes="blue", hair="a8482a", hair_style="bald", beard="full",
+                               beard_color="a8482a", rosy=True, mouth="grin",
+                               torso=dict(shirt="e8e0cc", sleeve="e8e0cc", sleeve_len=4, over="apron",
+                                          over_color="ece6d8", apron_top=3, stains="c8a070", suspenders="5a3a22",
+                                          apron_pocket=True),
+                               legs=dict(pants="3e3a36", boots="2a1e16", boot_h=3)),
+    "life_librarian": dict(slim=True, skin="pale", eyes="blue", hair="5a4a5a", hair_style="bun", fringe=1,
+                           face_acc="glasses", glasses_color="c8a050", mouth="flat",
+                           torso=dict(shirt="f2eee6", over="robe", over_color="2a3450", collar="f4f0ea",
+                                      buttons="c8a050", necklace="8a7a5a", pendant="c8a050"),
+                           legs=dict(pants="1e2438", boots="1a1416", boot_h=2, dress="2a3450", dress_len=8)),
+    "life_stable_hand": dict(skin="light", eyes="brown", hair="c8903a", hair_style="messy", freckles=True, straw=True,
+                             mouth="grin",
+                             hat=dict(kind="flatcap", color="7a6a4a", rows=2),
+                             torso=dict(shirt="5a7a9a", sleeve="5a7a9a", sleeve_len=5, pattern="check",
+                                        pattern_color="d8d0b8", suspenders="4a3020", gloves="7a5a3a"),
+                             legs=dict(pants="5a4a34", boots="3a2a1c", boot_h=5, patch="6a5a44", boot_cuff="5a4430")),
+    "life_journeyman": dict(skin="tan", eyes="grey", hair="1e1a16", hair_style="crop", beard="stubble",
+                            beard_color="1e1a16", soot=True, scar=True, mouth="flat",
+                            torso=dict(shirt="5a5450", sleeve="5a5450", sleeve_len=3, over="apron",
+                                       over_color="4a3022", apron_top=2, bracers="3a2a1c", gloves="2e2420",
+                                       stains="1e1c1a"),
+                            legs=dict(pants="34302c", boots="1e1610", boot_h=4)),
+    "life_watch_brisk": dict(skin="pale", eyes="grey", hair="8a6a4a", hair_style="crop", beard="moustache",
+                             beard_color="8a6a4a", mouth="flat", frown=True,
+                             hat=dict(kind="officer", color="23304a", band="c8a040", rows=2, badge="c8a040"),
+                             torso=dict(shirt="d8d4c8", over="coat", over_color="23304a", lapel=True,
+                                        buttons="c8a040", coat_cuff="c8a040", epaulettes="c8a040", belt="1e1610",
+                                        belt_row=8, buckle="c8a040", badge="c8a040"),
+                             legs=dict(pants="1e2638", boots="16120e", boot_h=4)),
+    "life_watch_holt": dict(skin="warm", eyes="brown", hair="9a9690", hair_style="short", beard="full",
+                            beard_color="a8a49c", wrinkles=True, scar=True, mouth="smirk",
+                            hat=dict(kind="officer", color="23304a", band="a8322a", rows=2, badge="c8a040"),
+                            torso=dict(shirt="d8d4c8", over="coat", over_color="23304a", lapel=True,
+                                       buttons="c8a040", coat_cuff="a8322a", epaulettes="a8322a", belt="1e1610",
+                                       belt_row=8, scarf="a8322a"),
+                            legs=dict(pants="1e2638", boots="16120e", boot_h=4)),
+    "life_gate_guard": dict(skin="light", eyes="blue", hair="c8a060", hair_style="short", beard="stubble",
+                            beard_color="b08848", mouth="flat",
+                            hat=dict(kind="wide", color="8a8c90", band="5a5c60", rows=2),
+                            torso=dict(shirt="7a7c80", sleeve="7a7c80", sleeve_len=8, over="vest",
+                                       over_color="2a4a7a", sash="e8e4d8", belt="2a1e16", belt_row=9,
+                                       bracers="5a5c60", gloves="3a2a1c"),
+                            legs=dict(pants="2e3440", boots="2a1e16", boot_h=5, boot_cuff="5a5c60")),
+    "life_lamplighter": dict(slim=True, skin="light", eyes="amber", hair="3a2418", hair_style="ponytail",
+                             freckles=True, mouth="grin",
+                             hat=dict(kind="tophat", color="2a2a30", band="e8b040", rows=2),
+                             torso=dict(shirt="d8ccb0", over="coat", over_color="3a3a44", buttons="e8b040",
+                                        coat_cuff="e8b040", scarf="e8b040", gloves="2a2420", stains="f0d890"),
+                             legs=dict(pants="2a2a30", boots="1a1416", boot_h=3, dress="34343c", dress_len=6)),
+    "life_captain": dict(skin="tan", eyes="blue", hair="ecebe4", hair_style="short", beard="full",
+                         beard_color="f0eee8", wrinkles=True, pipe=True, mouth="flat",
+                         hat=dict(kind="officer", color="1e2a44", band="e8c040", rows=2, badge="e8c040"),
+                         torso=dict(shirt="f0ece0", over="coat", over_color="1e2a44", lapel=True, buttons="e8c040",
+                                    coat_cuff="e8c040", epaulettes="e8c040", coat_tail=5),
+                         legs=dict(pants="1e2a44", boots="16120e", boot_h=4)),
+    "life_widow": dict(slim=True, skin="pale", eyes="grey", hair="c8c4bc", hair_style="bun", wrinkles=True,
+                       mouth="flat",
+                       hat=dict(kind="hood", color="2a2628", rows=2),
+                       torso=dict(shirt="2a2628", sleeve="2a2628", sleeve_len=8, scarf="5a5458", necklace="8a8a88",
+                                  pendant="c8c8c0", buttons="5a5458"),
+                       legs=dict(pants="1e1a1c", boots="16120e", boot_h=2, dress="2a2628", dress_len=9)),
+    "life_scribe": dict(skin="pale", eyes="brown", hair="6a5a4a", hair_style="short", face_acc="glasses",
+                        glasses_color="3a3228", pencil_ear=True, mouth="smirk",
+                        torso=dict(shirt="e8e2d0", over="robe", over_color="6a4a30", collar="f4f0e6", sash="2a3a6a",
+                                   stains="1e2a5a", stain_px=((1, 9), (2, 10))),
+                        legs=dict(pants="3a2e24", boots="241a14", boot_h=2)),
+    "life_gardener": dict(slim=True, skin="warm", eyes="green", hair="a8643a", hair_style="braid", freckles=True,
+                          rosy=True, mouth="grin",
+                          hat=dict(kind="wide", color="e0c878", band="c84a6a", rows=2, feather="c84a6a"),
+                          torso=dict(shirt="f0e8d8", sleeve="f0e8d8", sleeve_len=4, over="apron",
+                                     over_color="5a7a3a", apron_top=2, apron_pocket=True, gloves="7a8a4a",
+                                     stains="6a5a3a"),
+                          legs=dict(pants="5a6a3a", boots="4a3020", boot_h=4, dress="6a7a4a", dress_len=6)),
+    "life_mason": dict(skin="brown", eyes="dark", hair="2a221c", hair_style="bald", beard="goatee",
+                       beard_color="2a221c", mouth="grin",
+                       hat=dict(kind="cap", color="8a8478", rows=2),
+                       torso=dict(shirt="9a948a", sleeve="9a948a", sleeve_len=3, over="apron", over_color="5a5650",
+                                  apron_top=2, gloves="7a6a5a", stains="d8d4cc"),
+                       legs=dict(pants="6a6660", boots="3a342e", boot_h=4, patch="8a8478")),
+    "life_customs": dict(skin="light", eyes="brown", hair="5a4a3a", hair_style="short", beard="moustache",
+                         beard_color="5a4a3a", face_acc="glasses", glasses_color="c8a050", mouth="flat",
+                         hat=dict(kind="officer", color="6a1e24", band="d8b040", rows=2, badge="d8b040"),
+                         torso=dict(shirt="f2eee6", over="coat", over_color="6a1e24", lapel=True, collar="ffffff",
+                                    buttons="d8b040", coat_cuff="d8b040", badge="d8b040"),
+                         legs=dict(pants="2a2228", boots="1a1416", boot_h=3)),
+    "life_warehouse": dict(slim=True, skin="light", eyes="blue", hair="d8b878", hair_style="ponytail",
+                           pencil_ear=True, mouth="smirk",
+                           hat=dict(kind="headscarf", color="6a5040", rows=2),
+                           torso=dict(shirt="d8d0c0", sleeve="d8d0c0", sleeve_len=4, over="vest", over_color="4a5a6a",
+                                      buttons="c8c8c0", belt="3a2a1c", belt_row=9, strap="5a3a20"),
+                           legs=dict(pants="3e4650", boots="2a2a2a", boot_h=4, dress="4a5460", dress_len=5)),
+    "life_ship_chandler": dict(slim=True, skin="tan", eyes="grey", hair="2a1e1a", hair_style="long",
+                               earring="c8c8c0", mouth="grin",
+                               hat=dict(kind="beanie", color="2a6a6a", rows=2),
+                               torso=dict(shirt="e8e4dc", sleeve="e8e4dc", sleeve_len=6, pattern="stripes",
+                                          pattern_color="a8322a", stripe_sleeves=True, over="vest",
+                                          over_color="3a4a3a", strap="c8b080"),
+                               legs=dict(pants="2e3440", boots="2a2a2a", boot_h=5, dress="3a4450", dress_len=5)),
+    "life_net_maker": dict(skin="warm", eyes="blue", hair="9a948a", hair_style="bald", beard="moustache",
+                           beard_color="b0aca4", wrinkles=True, mouth="flat",
+                           hat=dict(kind="flatcap", color="3a4a5a", rows=2),
+                           torso=dict(shirt="5a6a7a", sleeve="5a6a7a", sleeve_len=7, pattern="check",
+                                      pattern_color="3a4a5a", over="vest", over_color="d8a830", gloves="6a5a44"),
+                           legs=dict(pants="3a3a46", boots="2a2a2a", boot_h=5, boot_cuff="d8a830")),
+    "life_sailmaker": dict(slim=True, skin="pale", eyes="green", hair="b86a3a", hair_style="braid", freckles=True,
+                           mouth="smirk",
+                           hat=dict(kind="headscarf", color="2a4a7a", rows=2),
+                           torso=dict(shirt="f0ece0", sleeve="f0ece0", sleeve_len=4, over="apron",
+                                      over_color="d8ccb0", apron_top=3, apron_pocket=True, bracers="8a7a5a",
+                                      stains="b8ac90"),
+                           legs=dict(pants="4a4a52", boots="3a2a1c", boot_h=3, dress="5a5a64", dress_len=6)),
+    "life_harbour_cooper": dict(skin="light", eyes="blue", hair="c8642a", hair_style="short", beard="full",
+                                beard_color="c8642a", rosy=True, mouth="grin",
+                                hat=dict(kind="beanie", color="6a6a6a", rows=2),
+                                torso=dict(shirt="d8d0c0", sleeve="d8d0c0", sleeve_len=3, over="apron",
+                                           over_color="6a4428", apron_top=2, gloves="5a3a20", bracers="4a3020"),
+                                legs=dict(pants="4a4440", boots="3a2a1c", boot_h=4)),
+    "life_harbour_publican": dict(skin="tan", eyes="grey", hair="8a8680", hair_style="bald", beard="moustache",
+                                  beard_color="b0aca4", wrinkles=True, scar=True, face_acc="eyepatch", mouth="gold",
+                                  torso=dict(shirt="e8e4dc", sleeve="e8e4dc", sleeve_len=4, pattern="stripes",
+                                             pattern_color="2a3a5a", over="apron", over_color="3a3430", apron_top=3,
+                                             stains="7a5a3a"),
+                                  legs=dict(pants="2e3440", boots="2a1e16", boot_h=4)),
+    "life_landlady": dict(slim=True, skin="light", eyes="brown", hair="b8b0a4", hair_style="bun", rosy=True,
+                          wrinkles=True, mouth="grin",
+                          hat=dict(kind="headscarf", color="f2eee6", rows=2),
+                          torso=dict(shirt="8a4a5a", sleeve="8a4a5a", sleeve_len=6, over="apron", over_color="f2eee6",
+                                     apron_top=3, apron_pocket=True, stains="d8ccb8", scarf="c8b088"),
+                          legs=dict(pants="4a3440", boots="2a1e16", boot_h=2, dress="6a3a4a", dress_len=9)),
+    "life_apprentice": dict(skin="warm", eyes="green", hair="6a4a2a", hair_style="messy", freckles=True, mouth="grin",
+                            hat=dict(kind="cap", color="7a5a3a", rows=2),
+                            torso=dict(shirt="c8c0a8", sleeve="c8c0a8", sleeve_len=4, over="overalls",
+                                       over_color="3a5a7a", stains="d8c8a0", strap="5a3a20"),
+                            legs=dict(pants="3a5a7a", boots="4a3020", boot_h=4, patch="5a7a9a")),
+    "life_miller": dict(skin="light", eyes="blue", hair="c8c0b0", hair_style="short", beard="moustache",
+                        beard_color="d8d0c0", rosy=True, mouth="grin",
+                        hat=dict(kind="flatcap", color="d8d0c0", rows=2),
+                        torso=dict(shirt="ece8dc", sleeve="ece8dc", sleeve_len=5, over="vest", over_color="a89a80",
+                                   stains="f4f0e8", stain_px=((1, 4), (5, 6), (2, 9), (6, 10)), belt="5a4a3a",
+                                   belt_row=9),
+                        legs=dict(pants="8a8270", boots="4a3a2a", boot_h=3, patch="d8d0c0")),
+    "life_farmhand": dict(slim=True, skin="tan", eyes="brown", hair="c88a3a", hair_style="braid", freckles=True,
+                          rosy=True, mouth="grin",
+                          hat=dict(kind="wide", color="e0c070", band="5a7a3a", rows=2),
+                          torso=dict(shirt="c84a3a", sleeve="c84a3a", sleeve_len=4, pattern="check",
+                                     pattern_color="f0e0c0", over="overalls", over_color="5a6a7a", gloves="8a6a44"),
+                          legs=dict(pants="5a6a7a", boots="4a3020", boot_h=5, patch="7a8a9a")),
+    "life_sawyer": dict(skin="light", eyes="blue", hair="d8b060", hair_style="crop", beard="full",
+                        beard_color="d8b060", mouth="flat",
+                        torso=dict(shirt="3a5a7a", sleeve="3a5a7a", sleeve_len=5, pattern="check",
+                                   pattern_color="d8d0b8", over="vest", over_color="6a4428", gloves="7a5a3a",
+                                   stains="d8c8a0"),
+                        legs=dict(pants="4a4a52", boots="3a2a1c", boot_h=5, boot_cuff="6a4428")),
+    "life_recruit_dace": dict(skin="brown", eyes="dark", hair="1a1410", hair_style="crop", mouth="grin",
+                              torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=8, over="vest",
+                                         over_color="b8a070", sash="a8322a", belt="3a2a1c", belt_row=9,
+                                         bracers="6a4a2e", stains="8a7a5a"),
+                              legs=dict(pants="5a4a3a", boots="3a2a1c", boot_h=5, patch="7a6a50")),
+    "life_recruit_wyn": dict(slim=True, skin="pale", eyes="blue", hair="e8d090", hair_style="ponytail", freckles=True,
+                             mouth="smirk",
+                             hat=dict(kind="bandana", color="a8322a", rows=1),
+                             torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=8, over="vest",
+                                        over_color="b8a070", sash="a8322a", belt="3a2a1c", belt_row=9,
+                                        bracers="6a4a2e"),
+                             legs=dict(pants="5a4a3a", boots="3a2a1c", boot_h=5)),
+    "life_rower_ivo": dict(skin="tan", eyes="grey", hair="1e1a16", hair_style="short", beard="stubble",
+                           beard_color="1e1a16", mouth="flat",
+                           hat=dict(kind="beanie", color="23304a", rows=2),
+                           torso=dict(shirt="e8e4dc", sleeve="e8e4dc", sleeve_len=8, pattern="stripes",
+                                      pattern_color="23304a", stripe_sleeves=True, over="overalls",
+                                      over_color="3a5a3a", gloves="4a3a2e"),
+                           legs=dict(pants="3a5a3a", boots="2a2a2a", boot_h=6)),
+    "life_rower_kerra": dict(slim=True, skin="light", eyes="green", hair="a8442a", hair_style="braid", freckles=True,
+                             rosy=True, mouth="grin",
+                             hat=dict(kind="headscarf", color="2a6a6a", rows=2),
+                             torso=dict(shirt="d8d0c0", sleeve="d8d0c0", sleeve_len=4, over="apron",
+                                        over_color="d8a830", apron_top=3, stains="b88a20"),
+                             legs=dict(pants="3a3a46", boots="2a3a2a", boot_h=6)),
 }
 
 # Ids that belong to another module: --modules writes each to <repo>/<folder>/<id>.png.
@@ -1471,6 +2047,7 @@ _HUB = "AetherionHub/src/main/resources/skins/cast"
 _MINING = "AetherionMining/src/main/resources/skins/cast"
 _FARMING = "AetherionFarming/src/main/resources/skins/cast"
 _FISHING = "AetherionFishing/src/main/resources/skins/cast"
+_FORAGING = "AetherionForaging/src/main/resources/skins/cast"
 _DUNGEONS = "AetherionDungeons/src/main/resources/skins/cast"
 _BETA = "AetherionBeta/src/main/resources/skins/cast"
 _PIT = "AetherionPit/src/main/resources/skins/cast"
@@ -1483,17 +2060,22 @@ MODULE_OUT = {
     "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
     "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
     "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
+    "mine_treve": _MINING, "mine_senara": _MINING, "mine_kitto": _MINING, "mine_jago": _MINING, "mine_bryn": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "farm_miller": _FARMING, "farm_cellar": _FARMING,
     "lake_maren": _FISHING, "lake_tilly": _FISHING, "lake_odile": _FISHING, "lake_finn": _FISHING,
     "lake_warden": _FISHING, "lake_smoker": _FISHING,
     "dungeon_scribe": _DUNGEONS, "dungeon_keeper": _DUNGEONS, "dungeon_gate_warden": _DUNGEONS,
+    "dungeon_smith": _DUNGEONS,
     "beta_courier": _BETA,
     "hub_modpack": _PIT, "hub_shop": _PIT,
 }
 # Lullveins cast (AetherionMining).
 MODULE_OUT.update({"lull_ysolde": _MINING, "lull_gorm": _MINING, "lull_kalle": _MINING})
+# Foraging Eldervale cast (AetherionForaging, 2026-12-17).
+MODULE_OUT.update({"forage_pell": _FORAGING, "forage_tamsin": _FORAGING, "forage_juniper": _FORAGING,
+                   "forage_hazel": _FORAGING, "forage_canopy": _FORAGING})
 
 
 def front_preview(skin, slim=False, scale=6):

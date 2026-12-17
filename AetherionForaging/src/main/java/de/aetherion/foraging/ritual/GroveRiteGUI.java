@@ -232,7 +232,7 @@ public final class GroveRiteGUI implements InventoryHolder, Listener {
         long now = System.currentTimeMillis();
         if (session.refreshAt > now) {
             long left = session.refreshAt - now;
-            player.sendMessage("§7Offers refresh in §f" + Math.max(1, (int) Math.ceil(left / 60000.0)) + "m§7.");
+            de.aetherion.foraging.isle.ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, "§7Offers refresh in §f" + Math.max(1, (int) Math.ceil(left / 60000.0)) + "m§7.");
             player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.4f, 0.6f);
             return;
         }
@@ -241,7 +241,7 @@ public final class GroveRiteGUI implements InventoryHolder, Listener {
         SESSIONS.put(player.getUniqueId(), session);
         paint();
         player.playSound(player.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 0.8f, 1.4f);
-        player.sendMessage("§aGrove offers refreshed.");
+        de.aetherion.foraging.isle.ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, "§aGrove offers refreshed.");
     }
 
     private void tryEnact(int index) {
@@ -251,13 +251,13 @@ public final class GroveRiteGUI implements InventoryHolder, Listener {
         }
         GroveRiteCatalog.Rite rite = session.offers.get(index);
         if (!canAfford(rite)) {
-            player.sendMessage("§cNeed " + rite.costA().label() + " §cand §f" + rite.costB().label() + "§c.");
+            de.aetherion.foraging.isle.ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, "§cNeed " + rite.costA().label() + " §cand §f" + rite.costB().label() + "§c.");
             player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 0.5f, 1.0f);
             paintOffers();
             return;
         }
         if (!consume(rite.costA()) || !consume(rite.costB())) {
-            player.sendMessage("§cCould not pull heartwoods from the table.");
+            de.aetherion.foraging.isle.ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, "§cCould not pull heartwoods from the table.");
             return;
         }
         inventory.setItem(SLOT_A, session.slotA);

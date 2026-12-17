@@ -127,23 +127,29 @@ public final class LivingNpcService {
      * after {@code homeDelayTicks}.
      */
     public boolean scriptWalk(String npcId, Location target, double speed, long homeDelayTicks, Runnable onArrive) {
-        if (npcId == null || target == null || target.getWorld() == null || onArrive == null) {
+        return target != null && scriptWalk(npcId, java.util.List.of(target), speed, homeDelayTicks, onArrive);
+    }
+
+    /** The same walk along a way of several points (round a wall, through a gate); the last one is where it ends. */
+    public boolean scriptWalk(String npcId, java.util.List<Location> way, double speed, long homeDelayTicks, Runnable onArrive) {
+        if (npcId == null || way == null || way.isEmpty() || way.get(0).getWorld() == null || onArrive == null) {
             return false;
         }
+        final java.util.Deque<Location> ahead = new java.util.ArrayDeque<>(way);
         if (!isLiving(npcId) || !available() || findFancy(npcId) == null) {
             plugin.getLogger().warning("scriptWalk: FancyNPC missing for " + npcId);
             return false;
         }
         Location start = locationOf(npcId);
         if (start == null) {
-            start = target.clone();
+            start = way.get(way.size() - 1).clone();
         }
         setMovementLocked(npcId, true);
         setTurnToPlayer(npcId, false);
         setMainHand(npcId, null);
 
         final Location home = start.clone();
-        final Location goal = target.clone();
+        final Location[] leg = { ahead.poll().clone() };
         final Location[] cursor = { plantFeet(start.clone(), start.getY()) };
         moveTo(npcId, cursor[0]);
         followName(npcId, cursor[0]);
@@ -152,9 +158,14 @@ public final class LivingNpcService {
         long homeDelay = Math.max(40L, homeDelayTicks);
         Bukkit.getScheduler().runTaskTimer(plugin, task -> {
             Location now = cursor[0];
+            Location goal = leg[0];
             double dx = goal.getX() - now.getX();
             double dz = goal.getZ() - now.getZ();
-            if (dx * dx + dz * dz <= arrive * arrive) {
+            if (!ahead.isEmpty() && dx * dx + dz * dz <= 0.36) {
+                leg[0] = ahead.poll().clone();
+                return;
+            }
+            if (ahead.isEmpty() && dx * dx + dz * dz <= arrive * arrive) {
                 Location at = plantFeet(goal, goal.getY());
                 at.setYaw(yawTo(now, goal));
                 at.setPitch(0f);
@@ -549,7 +560,7 @@ public final class LivingNpcService {
             Object current = data.getClass().getMethod("getSkinData").invoke(data);
             String ident = current == null ? null
                     : String.valueOf(current.getClass().getMethod("getIdentifier").invoke(current));
-            boolean ours = ident != null && ident.toLowerCase(Locale.ROOT).endsWith("/" + npcId.toLowerCase(Locale.ROOT) + ".png");
+            boolean ours = ident != null && ident.toLowerCase(Locale.ROOT).endsWith("/" + LivingNpcSkins.skinOf(npcId) + ".png");
             boolean hasTexture = current != null
                     && Boolean.TRUE.equals(current.getClass().getMethod("hasTexture").invoke(current));
             if (ours && hasTexture) {

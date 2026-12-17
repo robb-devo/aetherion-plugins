@@ -40,7 +40,13 @@ public final class LivingNpcSkins {
 
     /** Cast skins painted with slim (3px) arms. */
     private static final Set<String> SLIM = Set.of("ledger", "preset_mystic", "preset_townsfolk", "exile_mother",
-            "lighthouse_keeper", "beekeeper", "painter", "ash_scout");
+            "lighthouse_keeper", "beekeeper", "painter", "ash_scout",
+            "life_fishwife", "life_baker", "life_clothier", "life_herbalist", "life_docker",
+            // round islelife: the new people's slim skins (AetherionHub/tools/mainisle/people.py SLIM)
+            "life_apothecary", "life_butcher", "life_clockmaker", "life_cooper", "life_farmhand", "life_gardener",
+            "life_jeweller", "life_lamplighter", "life_landlady", "life_librarian", "life_recruit_wyn",
+            "life_rower_kerra", "life_sailmaker", "life_ship_chandler", "life_town_baker",
+            "life_warehouse", "life_widow");
 
     /** Every bundled cast skin (placed NPCs + editor presets). */
     private static final Set<String> CAST = Set.of(
@@ -60,8 +66,25 @@ public final class LivingNpcSkins {
             "ferryman", "orrin", "exile_lamplighter", "exile_sentry", "exile_usher", "exile_gardener",
             "exile_mother", "exile_keeper",
             "preset_worker", "preset_sailor", "preset_farmer", "preset_guard", "preset_scholar",
-            "preset_mystic", "preset_scout", "preset_rogue", "preset_miner", "preset_townsfolk"
+            "preset_mystic", "preset_scout", "preset_rogue", "preset_miner", "preset_townsfolk",
+            // the island's ambient cast (LifeCast: stall keepers, Gullrest, porters, the watch); shared by trade
+            "life_fishwife", "life_grocer", "life_baker", "life_clothier", "life_spicer", "life_potter",
+            "life_herbalist", "life_chandler", "life_netmender", "life_fisher", "life_porter", "life_watch",
+            "life_docker", "life_gutter", "life_carrier", "life_smoker",
+            // round islelife: the new people of the main island, each its own skin (people.py, LifeCast)
+            "life_apothecary", "life_apprentice", "life_bookseller", "life_butcher", "life_captain", "life_carpenter",
+            "life_clockmaker", "life_cobbler", "life_cooper", "life_customs", "life_farmhand", "life_gardener",
+            "life_gate_guard", "life_harbour_cooper", "life_harbour_publican", "life_jeweller", "life_journeyman",
+            "life_lamplighter", "life_landlady", "life_librarian", "life_mason", "life_miller", "life_net_maker",
+            "life_recruit_dace", "life_recruit_wyn", "life_rower_ivo", "life_rower_kerra",
+            "life_saddler", "life_sailmaker", "life_sawyer", "life_scribe", "life_ship_chandler",
+            "life_stable_hand", "life_tailor", "life_tavern_keeper", "life_tinker", "life_town_baker",
+            "life_town_potter",
+            "life_warehouse", "life_watch_brisk", "life_watch_holt", "life_widow"
     );
+
+    /** NPC id to the cast skin it wears when that is not its own id (the ambient cast shares skins by trade). */
+    private static final Map<String, String> ALIAS = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * Old editor preset defaults were well-known creators' accounts. Saved editor NPCs that
@@ -110,11 +133,30 @@ public final class LivingNpcSkins {
     }
 
     public static boolean hasCastSkin(String castId) {
-        return castId != null && CAST.contains(castId.toLowerCase(Locale.ROOT));
+        return castId != null && CAST.contains(skinOf(castId));
     }
 
     public static boolean slim(String castId) {
-        return castId != null && SLIM.contains(castId.toLowerCase(Locale.ROOT));
+        return castId != null && SLIM.contains(skinOf(castId));
+    }
+
+    /** {@code npcId} wears the cast skin {@code skinId} (null: its own again). */
+    public static void alias(String npcId, String skinId) {
+        if (npcId == null) {
+            return;
+        }
+        String key = npcId.toLowerCase(Locale.ROOT);
+        if (skinId == null || !CAST.contains(skinId.toLowerCase(Locale.ROOT))) {
+            ALIAS.remove(key);
+        } else {
+            ALIAS.put(key, skinId.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    /** The cast skin an NPC wears: its alias, else its own id. */
+    static String skinOf(String npcId) {
+        String key = npcId.toLowerCase(Locale.ROOT);
+        return ALIAS.getOrDefault(key, key);
     }
 
     private static String identifier(String castId) {
@@ -122,7 +164,7 @@ public final class LivingNpcSkins {
     }
 
     public boolean isSigned(String castId) {
-        return castId != null && cache.isString("skins." + castId.toLowerCase(Locale.ROOT) + ".value");
+        return castId != null && cache.isString("skins." + skinOf(castId) + ".value");
     }
 
     /**
@@ -134,7 +176,7 @@ public final class LivingNpcSkins {
         if (npcData == null || !hasCastSkin(castId) || !fancyReady()) {
             return false;
         }
-        String id = castId.toLowerCase(Locale.ROOT);
+        String id = skinOf(castId);
         try {
             Class<?> variantClass = Class.forName("de.oliver.fancynpcs.api.skins.SkinData$SkinVariant");
             Object variant = variant(variantClass, id);
@@ -285,6 +327,12 @@ public final class LivingNpcSkins {
                         remember(castId, skin);
                         plugin.getLogger().info("Cast skin signed: " + castId + " (" + status() + ")");
                         onSigned.accept(castId);
+                        // the NPCs that wear it under another id (the ambient cast) take it off their placeholder too
+                        for (Map.Entry<String, String> a : ALIAS.entrySet()) {
+                            if (a.getValue().equals(castId) && !a.getKey().equals(castId)) {
+                                onSigned.accept(a.getKey());
+                            }
+                        }
                     });
                 } catch (ReflectiveOperationException ignored) {
                 }

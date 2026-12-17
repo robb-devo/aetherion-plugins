@@ -110,7 +110,7 @@ public final class ForestLedger {
         String key = data.find().id() + ":" + data.grade().name();
         if (profile.cabinet.add(key)) {
             profile.dirty = true;
-            player.sendMessage("§d❖ Find Cabinet §8· §7new slot: " + data.grade().colored() + " " + data.find().colored());
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL, "§d❖ Find Cabinet §8· §7new slot: " + data.grade().colored() + " " + data.find().colored());
         }
     }
 

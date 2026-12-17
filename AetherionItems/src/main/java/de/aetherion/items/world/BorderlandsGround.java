@@ -22,9 +22,9 @@ import java.io.InputStream;
 /**
  * The ground inside the Borderlands wall (Robb 2026-12-09: "ausserhalb der mauer sollen keine monster sein oder
  * kommen. da is der spawn. also, der is ja bei vex"). The mob zone is a disk, the land behind Vex's gate is not: the
- * disk also covers the meadows north of the gate, the strip west of the wall and the shore south of it. This table
+ * disk also reaches over the wall to the Colosseum and the east of Southridge. This table
  * says for every column whether it lies inside the wall, and how far from its edge
- * ({@code tools/gen_borderlands_ground.py} makes it from the survey of the main world).
+ * ({@code AetherionHub/tools/mainisle/places.py} writes it from the built island).
  *
  * <p>Three rules hang on it. Monsters of the Borderlands spawn only inside, a few blocks off the wall, and never in
  * Vex's yard, the clear ground behind the gate where players arrive. A monster that leaves the land or walks into
@@ -36,19 +36,19 @@ public final class BorderlandsGround implements Listener {
     /** Clear ground around Vex inside the gate: no monster spawns here, none stays, none hunts a player in it. */
     public static final double YARD_RADIUS = 28.0;
     /**
-     * Cinder's camp (the scout who ties the grappling hook), about 49 blocks from Vex, deep in the field. Robb
+     * Cinder's camp (the scout who ties the grappling hook), about 52 blocks from Vex, under a rock in the field. Robb
      * 2026-12-09: monsters attacked the player all through her dialogue. Same rules as Vex's yard, a smaller disk.
      */
     public static final double CAMP_X = 141.5;
-    public static final double CAMP_Z = 118.5;
+    public static final double CAMP_Z = 66.5;
     public static final double CAMP_RADIUS = 16.0;
     /** A surface monster spawns at least this far from the wall, the closing hills and the cliff. */
     public static final int SPAWN_MARGIN = 6;
     /** Blocks around the land (the wall's outer face, the gate) that are as quiet as the land itself. */
     static final int QUIET_MARGIN = 4;
     /** The first patrol wreck (the broken cart on the gate road): where {@link #landHere} asks for the zone. */
-    static final int LAND_PROBE_X = 194;
-    static final int LAND_PROBE_Z = 107;
+    static final int LAND_PROBE_X = 190;
+    static final int LAND_PROBE_Z = 99;
 
     private static volatile BorderlandsGround instance;
     private static volatile MobZoneService zones;
@@ -399,7 +399,7 @@ public final class BorderlandsGround implements Listener {
         }
         // on the wall or a closing hill it only loses its prey; outside the land or in the yard it must go
         Location at = mob.getLocation();
-        return outside(at) || (inside(at) && inYard(at));
+        return outside(at) || inYard(at);
     }
 
     /** For tests. */

@@ -5,7 +5,8 @@
 #  Missing keys are merged into plugins/AetherionHub/origin.yml on start; your edits are never overwritten.
 # =====================================================================================================
 
-enabled: true
+# off since the main island was rebuilt (2026-12-16): everything below is bound to the old map
+enabled: false
 world: world
 
 # XZ box the Origin systems run in (the island plus a small margin).

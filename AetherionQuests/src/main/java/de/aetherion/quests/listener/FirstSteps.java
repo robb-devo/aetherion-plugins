@@ -100,6 +100,9 @@ public final class FirstSteps {
                 return true;
             }
             case LEDGER -> {
+                if (quartermasterFirst(player)) {
+                    return true;
+                }
                 if (Strands.enabled()) {
                     // back with the first horse: she closes the intro, stamp film, card and the four roads (2026-12-03)
                     Strands.ledgerClosing(player, npc, questManager);
@@ -115,6 +118,9 @@ public final class FirstSteps {
                 return true;
             }
             default -> {
+                if (quartermasterFirst(player)) {
+                    return true;
+                }
                 if (Strands.needsClosing(player, questManager)) {
                     // past her before the closing existed (the playtest friends): it plays once
                     Strands.ledgerClosing(player, npc, questManager);
@@ -128,6 +134,18 @@ public final class FirstSteps {
                 return false;
             }
         }
+    }
+
+    /** Back with the horse but without the Stash: she sends them to the Quartermaster, her stamp comes after him. */
+    private static boolean quartermasterFirst(Player player) {
+        if (!Strands.stashFirst(player)) {
+            return false;
+        }
+        say(player, "ledger", "first_steps.ledger_stash_first",
+                "Nice horse, {player}. Now the Quartermaster, at the storehouse in town: he keeps a Stash for you. Then come back and pick your road.");
+        QuestHint.clearPending(player);
+        point(player, Step.LEDGER);
+        return true;
     }
 
     private static void ledgerWelcome(Player player) {
@@ -147,8 +165,15 @@ public final class FirstSteps {
                     LangPack.ui(player, "hint_label.ledger_meet", "Talk to Miss Ledger · right ahead"));
             case HORSE -> QuestHint.show(player, "booster_tutor",
                     LangPack.ui(player, "hint_label.temper_horse", "Temper · a horse"));
-            case LEDGER -> QuestHint.show(player, "ledger",
-                    LangPack.ui(player, "hint_label.ledger_horse", "Miss Ledger · the capital"));
+            case LEDGER -> {
+                if (Strands.stashFirst(player)) {
+                    QuestHint.show(player, "quartermaster",
+                            LangPack.ui(player, "strand.label.stash", "Talk to the Quartermaster · your Stash"));
+                } else {
+                    QuestHint.show(player, "ledger",
+                            LangPack.ui(player, "hint_label.ledger_horse", "Miss Ledger · the capital"));
+                }
+            }
             default -> {
             }
         }

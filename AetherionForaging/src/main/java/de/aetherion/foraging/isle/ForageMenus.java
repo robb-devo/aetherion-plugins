@@ -265,7 +265,7 @@ public final class ForageMenus implements Listener {
                     + (tier > 0 ? " §8· §7" + line.perTier()[tier - 1] : ""));
         }
         lore.add("");
-        lore.add("§8Forge them with Tamsin at the Bell Lodge.");
+        lore.add("§8Forge them with Tamsin at the Woodwright's Yard.");
         return button(Material.SMITHING_TABLE, "§6Grove Marks", lore.toArray(new String[0]));
     }
 
@@ -420,7 +420,7 @@ public final class ForageMenus implements Listener {
             set(menu, slots[i], tile, click -> {
                 String line = isle.board().work(player, index);
                 if (line != null) {
-                    player.sendMessage(line);
+                    ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, line);
                 }
                 openBoard(player);
             });
@@ -430,9 +430,9 @@ public final class ForageMenus implements Listener {
                 "§7Free reroll in §f" + ForageText.clock(Math.max(0L, free / 1000L)),
                 "§7Or now for §6" + LumberBoard.REROLL_COST + " coins§7.", "", "§eClick to pay and reroll."), click -> {
             if (isle.board().paidReroll(player, profile)) {
-                player.sendMessage("§2Pell tears the sheet down §8· §7fresh orders.");
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, "§2Pell tears the sheet down §8· §7fresh orders.");
             } else {
-                player.sendMessage("§cNot enough coins.");
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, "§cNot enough coins.");
             }
             openBoard(player);
         });
@@ -476,7 +476,7 @@ public final class ForageMenus implements Listener {
                 glint(tile);
             }
             set(menu, slot, tile, click -> {
-                player.sendMessage(isle.woodwright().forge(player, line.id()));
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.woodwright().forge(player, line.id()));
                 openBench(player);
             });
         }
@@ -491,7 +491,7 @@ public final class ForageMenus implements Listener {
             lore.add("");
             lore.add("§eClick to have one made.");
             set(menu, tonicSlots[i], button(tonic.icon, tonic.display, lore.toArray(new String[0])), click -> {
-                player.sendMessage(isle.woodwright().craft(player, tonic));
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.woodwright().craft(player, tonic));
                 openBench(player);
             });
         }
@@ -525,7 +525,7 @@ public final class ForageMenus implements Listener {
                 glint(tile);
             }
             set(menu, INNER[i++], tile, click -> {
-                player.sendMessage(isle.ledger().claimCollection(player, wood));
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.ledger().claimCollection(player, wood));
                 openLedger(player);
             });
         }
@@ -535,7 +535,7 @@ public final class ForageMenus implements Listener {
                 "§eClick to open."), click -> openCabinet(player, true));
         set(menu, 31, button(Material.EMERALD, "§6Sell Crown Finds", "§7Sells every find you carry",
                 "§7except your best of each kind.", "", "§eLeft: keep best · §cShift-right: sell all"), click -> {
-            player.sendMessage(isle.ledger().sellFinds(player, null, click != ClickType.SHIFT_RIGHT));
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.ledger().sellFinds(player, null, click != ClickType.SHIFT_RIGHT));
             openLedger(player);
         });
         set(menu, 33, recordsItem(), null);
@@ -562,7 +562,7 @@ public final class ForageMenus implements Listener {
                 glint(head);
             }
             set(menu, 1 + c, head, atArchivist ? click -> {
-                player.sendMessage(isle.ledger().claimRow(player, find));
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.ledger().claimRow(player, find));
                 openCabinet(player, true);
             } : null);
             for (int r = 0; r < grades.length; r++) {
@@ -589,7 +589,7 @@ public final class ForageMenus implements Listener {
                 glint(tile);
             }
             set(menu, 9 + r * 9, tile, atArchivist ? click -> {
-                player.sendMessage(isle.ledger().claimColumn(player, grade));
+                ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.AXE, isle.ledger().claimColumn(player, grade));
                 openCabinet(player, true);
             } : null);
         }

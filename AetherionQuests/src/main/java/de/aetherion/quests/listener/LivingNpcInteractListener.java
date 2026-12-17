@@ -24,7 +24,43 @@ import org.bukkit.plugin.EventExecutor;
  */
 public final class LivingNpcInteractListener {
 
+    /** The click route, for clicks that reach a living NPC another way (the boxes over a sleeper's bed). */
+    private static NpcListener route;
+
     private LivingNpcInteractListener() {
+    }
+
+    /**
+     * A click on living NPC {@code npcId} that did not come through FancyNpcs (main thread): a paged talk with it goes
+     * on, else it runs as a click on the NPC itself (LifeDirector first: a sleeper wakes, a keeper answers).
+     */
+    public static void click(Player player, String npcId) {
+        NpcListener npcListener = route;
+        QuestNPC npc = npcId == null ? null : QuestNPCRegistry.getNPC(npcId);
+        if (npcListener == null || npc == null || player == null || !player.isOnline()) {
+            return;
+        }
+        TalkUx talk = TalkUx.get();
+        TalkUx.Target target = talk == null ? null : talk.clickTarget(player.getUniqueId());
+        if (target != null && target.npcId().equalsIgnoreCase(npc.getId())) {
+            if (!talk.advance(player, target.npcId()) && talk.hasChips(player)) {
+                talk.pulseChips(player);
+            }
+            return;
+        }
+        talkTo(npcListener, player, npc);
+    }
+
+    /** The NPC days (LifeDirector) first: a keeper of the ambient cast answers in its bubble, a sleeper wakes. */
+    private static void talkTo(NpcListener npcListener, Player player, QuestNPC npc) {
+        Runnable talk = () -> {
+            if (player.isOnline()) {
+                npcListener.handleLivingClick(player, npc);
+            }
+        };
+        if (!de.aetherion.quests.npc.LifeDirector.beforeTalk(player, npc.getId(), talk)) {
+            talk.run();
+        }
     }
 
     public static void register(
@@ -36,6 +72,7 @@ public final class LivingNpcInteractListener {
             return;
         }
         registerPagedTalk(plugin, livingNpcs);
+        route = npcListener;
         try {
             Class<? extends Event> eventClass = FancyNpcFacade.interactEventClass();
 
@@ -62,7 +99,8 @@ public final class LivingNpcInteractListener {
                     FancyNpcFacade.cancel(event);
                     Bukkit.getScheduler().runTask(plugin, () -> {
                         if (player.isOnline()) {
-                            npcListener.handleLivingClick(player, npc);
+                            // the NPC days (LifeDirector): it talks where it stands, a few steps aside at most
+                            talkTo(npcListener, player, npc);
                         }
                     });
                 } catch (ReflectiveOperationException ex) {

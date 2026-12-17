@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/board",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    4.265,
+    4.103,
+    -2.555
+   ],
+   "scale": [
+    0.569,
+    0.569,
+    0.569
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.999,
+    3.067,
+    1.999
+   ],
+   "scale": [
+    0.2667,
+    0.2667,
+    0.2667
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -1.999,
+    3.067,
+    1.999
+   ],
+   "scale": [
+    0.2667,
+    0.2667,
+    0.2667
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.799,
+    1.011,
+    1.393
+   ],
+   "scale": [
+    0.24,
+    0.24,
+    0.24
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -1.799,
+    1.011,
+    1.393
+   ],
+   "scale": [
+    0.24,
+    0.24,
+    0.24
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -2.328,
+    2.878,
+    0.0
+   ],
+   "scale": [
+    0.2196,
+    0.2196,
+    0.2196
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    7.275,
+    15.745,
+    7.0
+   ],
+   "scale": [
+    0.6863,
+    0.6863,
+    0.6863
+   ]
+  }
+ },
+ "textures": {
+  "icon": "minecraft:item/iron_sword"
+ }
+}

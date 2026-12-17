@@ -159,7 +159,13 @@ public final class BarChrome {
         /** Nihil: the void with stars in it, an eye that opens, fangs. */
         NIHIL(10, 0x8D4DFF, 0xE04DFF),
         /** Aetherion: black scales with embers in the seams, the horned head, a wing. */
-        AETHERION(11, 0xFF7A1E, 0xFF3B1E);
+        AETHERION(11, 0xFF7A1E, 0xFF3B1E),
+        /** The Sentinel: a barred window with tallow light behind it, the padlock, the brass key; red at Lockdown. */
+        SENTINEL(12, 0xFFB44A, 0xFF5A36),
+        /** The Frostbound: lake ice with cracks in it, the great helm, the glaive, icicles; deep blue once the rime is off him. */
+        FROSTBOUND(13, 0x9FD8FF, 0x4A7DFF),
+        /** The Ashen Sovereign: ash and blackened gilt, the crown on its cushion, the greatsword; ember once he burns. */
+        SOVEREIGN(14, 0xE9C46A, 0xFF7A1E);
 
         final char under;
         final char over;
@@ -167,7 +173,8 @@ public final class BarChrome {
         final int lateRgb;
 
         Plate(int index, int rgb, int lateRgb) {
-            // The first five stand on plates.png up to the pip; the Exile's seven on plates_exile.png after it.
+            // The first five stand on plates.png up to the pip; the Exile's seven on plates_exile.png after it,
+            // the Deep's on plates_deep.png right behind those (three bosses, E979 .. E97E).
             int base = index < 5 ? PLATE_BASE + index * 2 : PLATE_EXILE + (index - 5) * 2;
             this.under = (char) base;
             this.over = (char) (base + 1);
@@ -185,7 +192,7 @@ public final class BarChrome {
     private static final char PLATE_FILL = '\uE958';
     private static final char PLATE_PIP = '\uE96A';
     private static final char PLATE_EXILE = '\uE96B';
-    private static final char PLATE_LAST = '\uE978';
+    private static final char PLATE_LAST = '\uE97E';
     /** Px a plate reaches past each end of the bar, and what its two glyphs advance. */
     private static final int PLATE_CAP = 34;
     private static final int PLATE_ADVANCE = PLATE_CAP + BAR_W + PLATE_CAP + 1;

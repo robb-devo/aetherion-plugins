@@ -1,0 +1,147 @@
+{
+ "parent": "aetherion:item/world/in_wares",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    1.244,
+    2.102,
+    -1.179
+   ],
+   "scale": [
+    0.2931,
+    0.2931,
+    0.2931
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.583,
+    2.577,
+    0.971
+   ],
+   "scale": [
+    0.1374,
+    0.1374,
+    0.1374
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    -0.583,
+    2.577,
+    0.971
+   ],
+   "scale": [
+    0.1374,
+    0.1374,
+    0.1374
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.525,
+    1.79,
+    0.728
+   ],
+   "scale": [
+    0.1236,
+    0.1236,
+    0.1236
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    -0.525,
+    1.79,
+    0.728
+   ],
+   "scale": [
+    0.1236,
+    0.1236,
+    0.1236
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    -0.905,
+    2.475,
+    0.226
+   ],
+   "scale": [
+    0.1131,
+    0.1131,
+    0.1131
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    2.828,
+    14.485,
+    6.293
+   ],
+   "scale": [
+    0.3535,
+    0.3535,
+    0.3535
+   ]
+  }
+ },
+ "textures": {
+  "a": "minecraft:item/experience_bottle",
+  "b": "minecraft:item/honey_bottle",
+  "c": "minecraft:block/dried_kelp_side",
+  "d": "minecraft:item/glass_bottle"
+ }
+}

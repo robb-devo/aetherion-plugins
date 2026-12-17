@@ -980,67 +980,34 @@ public enum ItemProfile {
             "dungeon_core"
     ),
 
-    DUNGEON_VESTIGE(
-            "dungeon_vestige",
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH
-    ),
-
-    DUNGEON_RELIC(
-            "dungeon_relic",
-            ItemCapability.DAMAGE,
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH
-    ),
-
-    DUNGEON_SWORD(
-            "dungeon_sword",
+    /** Every piece of the Deep's own gear (deep_...): its numbers are the dungeon ladder's, it takes no boosters. */
+    DEEP_GEAR(
+            "deep_gear",
             ItemCapability.DAMAGE,
             ItemCapability.ATTACK_SPREAD,
             ItemCapability.CRIT_CHANCE,
-            ItemCapability.CRIT_DAMAGE
-    ),
-
-    DUNGEON_BOW(
-            "dungeon_bow",
-            ItemCapability.DAMAGE,
-            ItemCapability.CRIT_CHANCE,
             ItemCapability.CRIT_DAMAGE,
+            ItemCapability.HEALTH,
+            ItemCapability.DEFENSE,
             ItemCapability.SPEED
     ),
 
-    DUNGEON_WAND(
-            "dungeon_wand",
-            ItemCapability.DAMAGE,
-            ItemCapability.ATTACK_SPREAD,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.CRIT_DAMAGE
+    /** A calling's sigil: the ninth hotbar slot during a run. */
+    DEEP_SIGIL(
+            "deep_sigil"
     ),
 
-    DUNGEON_MACE(
-            "dungeon_mace",
-            ItemCapability.DAMAGE,
-            ItemCapability.ATTACK_SPREAD,
-            ItemCapability.DEFENSE,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.CRIT_DAMAGE
-    ),
 
-    DUNGEON_STAFF(
-            "dungeon_staff",
-            ItemCapability.DAMAGE,
-            ItemCapability.HEALTH,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.CRIT_DAMAGE
-    ),
+
+
+
+
+
 
     WEAPON_SCHEMATIC(
             "weapon_schematic"
     ),
 
-    DUNGEON_WEAPON_SCHEMATIC(
-            "dungeon_weapon_schematic"
-    ),
 
     ROTTEN_CLEAVER(
             "rotten_cleaver",
@@ -1080,47 +1047,10 @@ public enum ItemProfile {
             ItemCapability.CRIT_DAMAGE
     ),
 
-    DUNGEON_TANK(
-            "dungeon_tank",
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH,
-            ItemCapability.UNDEAD_RESIST
-    ),
 
-    DUNGEON_ASSASSIN(
-            "dungeon_assassin",
-            ItemCapability.DAMAGE,
-            ItemCapability.ATTACK_SPREAD,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.CRIT_DAMAGE,
-            ItemCapability.SPEED
-    ),
 
-    DUNGEON_SOLDIER(
-            "dungeon_soldier",
-            ItemCapability.DAMAGE,
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH,
-            ItemCapability.ATTACK_SPREAD,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.SPEED
-    ),
 
-    DUNGEON_HEALER(
-            "dungeon_healer",
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH,
-            ItemCapability.SPEED
-    ),
 
-    DUNGEON_SHAMAN(
-            "dungeon_shaman",
-            ItemCapability.DEFENSE,
-            ItemCapability.HEALTH,
-            ItemCapability.ATTACK_SPREAD,
-            ItemCapability.CRIT_CHANCE,
-            ItemCapability.SPEED
-    ),
 
     SQUIDS_BOOT(
             "squids_boot",
@@ -1886,42 +1816,9 @@ public enum ItemProfile {
         }
 
         String lower = itemId.toLowerCase();
-        if (lower.startsWith("dungeon_relic_")) {
-            return DUNGEON_RELIC;
-        }
-        String stripped = de.aetherion.items.dungeon.DungeonGearTier.strip(lower);
-        if (stripped.startsWith("dungeon_vestige_")) {
-            return DUNGEON_VESTIGE;
-        }
-        if (stripped.startsWith("dungeon_tank_")) {
-            return DUNGEON_TANK;
-        }
-        if (stripped.startsWith("dungeon_assassin_")) {
-            return DUNGEON_ASSASSIN;
-        }
-        if (stripped.startsWith("dungeon_soldier_")) {
-            return DUNGEON_SOLDIER;
-        }
-        if (stripped.startsWith("dungeon_healer_")) {
-            return DUNGEON_HEALER;
-        }
-        if (stripped.startsWith("dungeon_shaman_")) {
-            return DUNGEON_SHAMAN;
-        }
-        if (lower.endsWith("_sword") && lower.startsWith("dungeon_t")) {
-            return DUNGEON_SWORD;
-        }
-        if (lower.endsWith("_bow") && lower.startsWith("dungeon_t")) {
-            return DUNGEON_BOW;
-        }
-        if (lower.endsWith("_wand") && lower.startsWith("dungeon_t")) {
-            return DUNGEON_WAND;
-        }
-        if (lower.endsWith("_mace") && lower.startsWith("dungeon_t")) {
-            return DUNGEON_MACE;
-        }
-        if (lower.endsWith("_staff") && lower.startsWith("dungeon_t")) {
-            return DUNGEON_STAFF;
+        de.aetherion.items.dungeon.DeepGear.Kind deep = de.aetherion.items.dungeon.DeepGear.parse(lower);
+        if (deep != null) {
+            return deep.sigil() ? DEEP_SIGIL : DEEP_GEAR;
         }
 
         String baseId = itemId.replaceAll("_\\d+$", "");
@@ -1984,11 +1881,18 @@ public enum ItemProfile {
             return false;
         }
 
+        if (this == DEEP_GEAR) {
+            // Dungeon gear takes no boosters; Cores are its sockets.
+            return false;
+        }
         ItemCapability capability = boosterType.getSpecialCapability();
         return capability != null && hasCapability(capability);
     }
 
     public boolean allowsCoreBoosters() {
+        if (this == DEEP_GEAR) {
+            return false;
+        }
         return hasCapability(ItemCapability.MINING_POWER)
                 || hasCapability(ItemCapability.FORTUNE)
                 || hasCapability(ItemCapability.DAMAGE)

@@ -123,20 +123,26 @@ public final class ChatGate implements Listener {
         }
         UUID id = player.getUniqueId();
         int now = Bukkit.getCurrentTick();
-        Integer until = REPLY_UNTIL.get(id);
-        if (until != null && now <= until) {
-            return;
-        }
         WrappedChatComponent wrapped = event.getPacket().getChatComponents().readSafely(0);
         String json = wrapped == null ? null : wrapped.getJson();
         if (json == null || json.isEmpty()) {
             return;
         }
         Component line = GsonComponentSerializer.gson().deserialize(json);
+        String plain = PlainTextComponentSerializer.plainText().serialize(line).trim();
+        if (noise(plain)) {
+            // Ben 2026-12-17: Essentials' join lines ("Update checking disabled in config", "no new mail") on the
+            // first join: nobody needs them, not even as a note
+            event.setCancelled(true);
+            return;
+        }
+        Integer until = REPLY_UNTIL.get(id);
+        if (until != null && now <= until) {
+            return;
+        }
         if (keeps(line)) {
             return;
         }
-        String plain = PlainTextComponentSerializer.plainText().serialize(line).trim();
         for (String piece : allow) {
             if (piece != null && !piece.isEmpty() && plain.contains(piece)) {
                 return;
@@ -237,6 +243,21 @@ public final class ChatGate implements Listener {
         // for what somebody says, never for a plugin's line; the log above keeps the list of places to move.
         HudNotes.whisper(player, BarChrome.Icon.ARROW, Component.text(title, NamedTextColor.WHITE),
                 NamedTextColor.GRAY, rows, ticks);
+    }
+
+    /** Server-software lines that never reach a player, whatever asked for them. */
+    private static final List<String> NOISE = List.of("Update checking disabled in config", "You have no new mail");
+
+    static boolean noise(String plain) {
+        if (plain == null || plain.isEmpty()) {
+            return false;
+        }
+        for (String piece : NOISE) {
+            if (plain.contains(piece)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String strip(String legacy) {

@@ -67,6 +67,7 @@ public class AetherionItems extends JavaPlugin {
     private RecipeBookGUI recipeBookGUI;
     private BukkitRecipeService recipeService;
     private HealthListener healthListener;
+    private de.aetherion.items.dungeon.DeepService deepService;
     private de.aetherion.items.hud.DisplayVfx displayVfx;
     private de.aetherion.items.hud.HudCarrier hudCarrier;
     private HarvestListener harvestListener;
@@ -224,6 +225,8 @@ public class AetherionItems extends JavaPlugin {
         new de.aetherion.items.world.TestArenaGuard(this, testArena);
         new de.aetherion.items.world.ShabbyMineGuard(this);
         new de.aetherion.items.world.NaturalSpawnGuard(this);
+        // land animals on the main island's world come only from us (pens, pets, bosses, the Farming events)
+        de.aetherion.items.world.LandAnimals.start(this);
         de.aetherion.items.world.AnimalPens animalPens = new de.aetherion.items.world.AnimalPens(this);
         if (getCommand("handbook") != null) {
             de.aetherion.items.menu.HandbookBook handbook = new de.aetherion.items.menu.HandbookBook();
@@ -378,7 +381,7 @@ public class AetherionItems extends JavaPlugin {
                 new de.aetherion.items.listener.HollowSunSetListener(this, itemManager), this);
         new WandListener(this, itemManager);
         new de.aetherion.items.listener.HealerSetListener(this, itemManager);
-        new de.aetherion.items.dungeon.DungeonGearListener(this, itemManager, customItem);
+        deepService = new de.aetherion.items.dungeon.DeepService(this, itemManager, customItem);
         getServer().getPluginManager().registerEvents(new CrossbowListener(itemManager), this);
     }
 
@@ -688,6 +691,10 @@ public class AetherionItems extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (deepService != null) {
+            try { deepService.shutdown(); } catch (Throwable ignored) { }
+            deepService = null;
+        }
         try { de.aetherion.items.story.ExileGates.stop(); } catch (Throwable ignored) { }
         if (storySites != null) {
             try { storySites.shutdown(); } catch (Throwable ignored) { }

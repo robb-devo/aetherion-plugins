@@ -59,7 +59,6 @@ public final class AetherionQuests extends JavaPlugin {
 
     private ExploreChestService exploreChests;
 
-    private de.aetherion.quests.chest.ExploreChestScatter exploreScatter;
 
 
     private LumberjackHintParticles lumberjackHintParticles;
@@ -292,6 +291,9 @@ public final class AetherionQuests extends JavaPlugin {
             });
         }
         de.aetherion.quests.npc.LivingNpcLife.start(this);
+        // The island people's days (quests-life.json of AetherionHub/tools/mainisle/life.py): posts, walks, work,
+        // the ambient cast, small events. Registers the ambient cast now, places it once the world is there.
+        de.aetherion.quests.npc.LifeDirector.start(this);
         de.aetherion.quests.npc.LivingNpcAtmosphere.startSocial(this);
         if (getCommand("arrows") != null) {
             // Robb 2026-12-04: the magenta ground arrows to the hint are on by default, this switches them
@@ -470,9 +472,6 @@ public final class AetherionQuests extends JavaPlugin {
                 exploreChests.restoreAll();
             }
         }, 50L);
-        // The authored Common → Mythic scatter on the Origin map: each spot once, after the restore.
-        exploreScatter = new de.aetherion.quests.chest.ExploreChestScatter(this, exploreChests);
-        Bukkit.getScheduler().runTaskLater(this, exploreScatter::autoSeed, 140L);
 
 
 
@@ -519,7 +518,9 @@ public final class AetherionQuests extends JavaPlugin {
         if (dungeons == null || !dungeons.isEnabled()) {
             return false;
         }
-        return "dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"));
+        // the Undercroft's server, and since 2026-12-17 the floors' own servers
+        String role = dungeons.getConfig().getString("role", "hub");
+        return "dungeon".equalsIgnoreCase(role) || "floor".equalsIgnoreCase(role);
     }
     private void restoreQuestNpcs() {
         new QuestNPCSpawnService().restoreAllNPCs();
@@ -581,6 +582,9 @@ public final class AetherionQuests extends JavaPlugin {
 
         // Talk bubbles / reply chips / emotes are client-only displays — clear them first.
         de.aetherion.quests.npc.LivingNpcAtmosphere.stopSocial();
+        if (de.aetherion.quests.npc.LifeDirector.get() != null) {
+            de.aetherion.quests.npc.LifeDirector.get().shutdown();
+        }
         if (de.aetherion.quests.npc.LivingNpcLife.get() != null) {
             de.aetherion.quests.npc.LivingNpcLife.get().shutdown();
         }
@@ -722,10 +726,6 @@ public final class AetherionQuests extends JavaPlugin {
 
     public ExploreChestService getExploreChests() {
         return exploreChests;
-    }
-
-    public de.aetherion.quests.chest.ExploreChestScatter getExploreScatter() {
-        return exploreScatter;
     }
 
 

@@ -100,7 +100,8 @@ public final class ColosseumEscortService implements Listener {
 
         ColosseumGateService gate = ColosseumGateService.get();
         if (gate == null || !gate.isTaught(player)) {
-            Spoken.line(player, "§6Colosseum §8» §7Let the §6Proctor §7study a Crypt Spirit with you once first.");
+            ring(player, "Let the §6Proctor §7study a Crypt Spirit with you once first.",
+                    "Lass den §6Proctor §7erst einmal mit dir einen Krypta-Geist studieren.");
             return;
         }
         Long busy = ritualBusyUntil.get(player.getUniqueId());
@@ -137,9 +138,9 @@ public final class ColosseumEscortService implements Listener {
         lastCaller = player.getUniqueId();
 
         if (fromProctorDemo) {
-            Spoken.line(player, "§6Proctor §8» §fRight on the mark. Hold still…");
+            proctor(player, "Right on the mark. Hold still…", "Genau auf der Marke. Halt still…");
         } else {
-            Spoken.line(player, "§6Colosseum §8» §fVial seats on the mark.");
+            ring(player, "Vial seats on the mark.", "Die Phiole sitzt auf der Marke.");
         }
 
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
@@ -147,7 +148,7 @@ public final class ColosseumEscortService implements Listener {
                 return;
             }
             if (fromProctorDemo) {
-                Spoken.line(player, "§6Proctor §8» §fOh. §cOh no.");
+                proctor(player, "Oh. §cOh no.", "Oh. §cOh nein.");
             }
             playSpill(pad);
 
@@ -198,7 +199,7 @@ public final class ColosseumEscortService implements Listener {
         igniteSummon(player, spawnAt);
 
         String display = displayName(bossId);
-        Spoken.line(player, "§6Colosseum §8» §fCalling §6" + display + "§f… stand ready.");
+        ring(player, "Calling §6" + display + "§7… stand ready.", "§6" + display + " §7wird gerufen… mach dich bereit.");
 
         BossBar bar = BossBar.bossBar(
                 BarChrome.component(BarChrome.Family.BOSS, BarChrome.Icon.SIGIL,
@@ -275,7 +276,8 @@ public final class ColosseumEscortService implements Listener {
         boolean ok = bosses.spawn(bossId, at, player);
         World world = at.getWorld();
         if (ok) {
-            Spoken.line(player, "§6Colosseum §8» §f§6" + displayName(bossId) + " §frises in the ring.");
+            ring(player, "§6" + displayName(bossId) + " §7rises in the ring.",
+                    "§6" + displayName(bossId) + " §7erhebt sich im Ring.");
             if (world != null) {
                 world.playSound(at, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.32f, 1.25f);
                 world.playSound(at, Sound.ENTITY_WITHER_SPAWN, 0.4f, 1.15f);
@@ -290,7 +292,9 @@ public final class ColosseumEscortService implements Listener {
             if (fromProctorDemo) {
                 Bukkit.getScheduler().runTaskLater(plugin, () -> {
                     if (player.isOnline()) {
-                        Spoken.line(player, "§6Proctor §8» §fYou saw it. Next Crypt Spirit: §eright-click the glowing mark §fin the ring yourself. I only walk once.");
+                        proctor(player, "You saw it. Next Crypt Spirit: §eright-click the glowing mark §fin the ring"
+                                + " yourself. I only walk once.", "Du hast es gesehen. Nächster Krypta-Geist: §eRechtsklick"
+                                + " auf die leuchtende Marke §fim Ring, selbst. Ich laufe nur einmal mit.");
                     }
                 }, 40L);
             }
@@ -326,16 +330,62 @@ public final class ColosseumEscortService implements Listener {
         return lastCaller;
     }
 
-    /** One line under the crosshair, in the player's language (never the chat). */
+    /** One line from the ring, in the player's language: a note under the compass (never the chat, never the hotbar). */
     private static void say(Player player, String english, String germanLine) {
-        boolean german;
-        try {
-            german = AetherServices.german(player);
-        } catch (RuntimeException ex) {
-            german = false;
+        ring(player, english, germanLine);
+    }
+
+    /**
+     * The ring's own word (2026-12-17, standing rule from Robb's walk of the new main island: status and hints never in
+     * the chat, never over the hotbar): a note under the compass, top right; the caption plate only when the HUD cannot
+     * draw it.
+     */
+    static void ring(Player player, String english, String germanLine) {
+        if (player == null) {
+            return;
         }
-        de.aetherion.core.api.ActionBarLane.show(player,
-                Component.text(german ? germanLine : english, NamedTextColor.GOLD), 90, 5);
+        String line = german(player) ? germanLine : english;
+        boolean shown;
+        try {
+            shown = de.aetherion.core.api.HudNotes.show(player, BarChrome.Icon.SIGIL,
+                    Component.text("Colosseum", NamedTextColor.GOLD), NamedTextColor.GOLD,
+                    java.util.List.of(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                            .deserialize("§7" + line)), 120);
+        } catch (LinkageError | RuntimeException ex) {
+            shown = false;
+        }
+        if (!shown) {
+            Spoken.line(player, "§6Colosseum §8» §7" + line);
+        }
+    }
+
+    /**
+     * The Proctor's own voice: the talk field when the player stands with him (Quests' cast through
+     * {@link AetherServices#talk()}), the caption plate from afar; never the chat.
+     */
+    private static void proctor(Player player, String english, String germanLine) {
+        if (player == null) {
+            return;
+        }
+        String line = german(player) ? germanLine : english;
+        de.aetherion.core.api.TalkAccess talk = AetherServices.talk();
+        boolean said;
+        try {
+            said = talk != null && talk.say(player, "arena_proctor", line);
+        } catch (LinkageError | RuntimeException ex) {
+            said = false;
+        }
+        if (!said) {
+            Spoken.line(player, "§6Proctor §8» §f" + line);
+        }
+    }
+
+    private static boolean german(Player player) {
+        try {
+            return AetherServices.german(player);
+        } catch (RuntimeException ex) {
+            return false;
+        }
     }
 
     private void latchBossClear(Location spawn) {

@@ -88,15 +88,56 @@ public final class SessionListener implements Listener {
         if (!event.getEntity().getPersistentDataContainer().has(AetherKeys.BOSS_ID, PersistentDataType.STRING)) {
             return;
         }
+        // A floor's boss in the Deep is a dungeon, not a world boss (Ben 2026-12-17: the Sentinel ticked "Bring down
+        // a world boss"): it counts for the dungeon step instead.
+        Milestone step = inDeep(event.getEntity().getWorld().getName()) ? Milestone.DUNGEON : Milestone.BOSS;
         Player killer = event.getEntity().getKiller();
         if (killer != null) {
-            BetaJournal.progress(plugin, killer, Milestone.BOSS);
+            BetaJournal.progress(plugin, killer, step);
         }
         for (Player player : event.getEntity().getWorld().getPlayers()) {
             if (player.getLocation().distanceSquared(event.getEntity().getLocation()) <= 48 * 48) {
-                BetaJournal.progress(plugin, player, Milestone.BOSS);
+                BetaJournal.progress(plugin, player, step);
             }
         }
+    }
+
+    /** The Deep's records say this player beat a floor (the milestone may have been earned on another server). */
+    private static boolean clearedAFloor(Player player) {
+        try {
+            de.aetherion.core.api.DungeonAccess deep = de.aetherion.core.api.AetherServices.dungeons();
+            if (deep == null) {
+                return false;
+            }
+            for (int floor = 1; floor <= 3; floor++) {
+                if (deep.cleared(player.getUniqueId(), floor)) {
+                    return true;
+                }
+            }
+        } catch (RuntimeException | LinkageError ignored) {
+            // no Deep on this server
+        }
+        return false;
+    }
+
+    /** A run world of the Deep (on mmo-d or a floor server of its own). */
+    private static boolean inDeep(String world) {
+        String name = world == null ? "" : world.toLowerCase(java.util.Locale.ROOT);
+        return name.startsWith("aedun_");
+    }
+
+    /** A floor server puts the party straight into the run's world: no world change, so the join counts too. */
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onJoinDeep(org.bukkit.event.player.PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline()) {
+                return;
+            }
+            if (inDeep(player.getWorld().getName()) || clearedAFloor(player)) {
+                BetaJournal.progress(plugin, player, Milestone.DUNGEON);
+            }
+        }, 40L);
     }
 
     @EventHandler

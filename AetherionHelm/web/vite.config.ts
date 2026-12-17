@@ -16,7 +16,7 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  // HELM_DEV_TARGET=https://panel.donnernet.de lets `npm run dev` (and a desktop dev run, LULLVANE_DEV) read the live panel
+  // HELM_DEV_TARGET=https://panel.lullvane.com lets `npm run dev` (and a desktop dev run, LULLVANE_DEV) read the live panel
   server: {
     port: 5173,
     proxy: process.env.HELM_DEV_TARGET

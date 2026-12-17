@@ -58,7 +58,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * nicht irgendwo mittendrin auf combat hin ... will man den skill wechseln, kann man die welt erkunden ... oder man
  * geht zu miss ledger"). The old steel chapter (38 iron, Vex, Cinder's hook, the first rite boss) is no longer part
  * of it; Vex, Cinder and the Rite Warden still do their jobs for whoever walks up to them. The Assayer's coal and
- * his signature quest up on Ore Ridge left the road too (Robb: everything on the isle); the done line names them.
+ * his signature quest in Southridge left the road too (Robb: everything on the isle); the done line names them.
  * A stage counts as done when its own condition holds or a later stage is done (nobody is sent back), except: the
  * stamp (M1T) and the crossing (M2) are never skipped, and the three kit steps go one by one and are not skipped by
  * the stamp. Items a stage needs are remembered once seen.
@@ -88,6 +88,8 @@ public final class Strands {
     private static final String LOADOUT_SEEN = "strand_loadout_seen";
     private static final String SEEN_AXE = "strand_seen_forage_axe";
     private static final String SEEN_HOE2 = "strand_seen_farm_hoe2";
+    private static final String SEEN_AXE2 = "strand_seen_forage_axe2";
+    private static final String SEEN_AXE3 = "strand_seen_forage_axe3";
     private static final String SEEN_HOE3 = "strand_seen_farm_hoe3";
     private static final String SEEN_ROD2 = "strand_seen_fish_rod2";
     private static final String SEEN_ROD3 = "strand_seen_fish_rod3";
@@ -111,6 +113,8 @@ public final class Strands {
     /** Spots on the Farming Isle (Brightwater Steps): QuestHint asks Farming where its sluices and people are. */
     static final String FARM_ISLE = QuestHint.SPOT_PREFIX + "farm_isle_";
     private static final String FORAGE_PAD = QuestHint.SPOT_PREFIX + "forage_pad";
+    /** Spots on the Foraging Isle (The Old Heart): QuestHint asks Foraging where its gates and people are. */
+    static final String FORAGE_ISLE = QuestHint.SPOT_PREFIX + "forage_isle_";
     private static final String FISH_PAD = QuestHint.SPOT_PREFIX + "fish_pad";
     /** Spots on the Fishing Isle (Skywater): QuestHint asks Fishing where its gates, waters and people are. */
     static final String FISH_ISLE = QuestHint.SPOT_PREFIX + "fish_isle_";
@@ -296,7 +300,7 @@ public final class Strands {
         return switch (pick(player)) {
             case MINE -> OWNED_MINE.contains(id);
             case FARM -> OWNED_FARM.contains(id) || id.startsWith(FARM_ISLE);
-            case FORAGE -> OWNED_FORAGE.contains(id);
+            case FORAGE -> OWNED_FORAGE.contains(id) || id.startsWith(FORAGE_ISLE) || id.equals("canopy_clerk");
             case FISH -> OWNED_FISH.contains(id) || id.startsWith(FISH_ISLE);
             case COMBAT -> OWNED_COMBAT.contains(id);
             case NONE -> false;
@@ -407,6 +411,10 @@ public final class Strands {
             return null;
         }
         if (!flag(player, LEDGER_CLOSED)) {
+            View first = StashDesk.running() ? stashStep(player, Pick.MINE) : null;
+            if (first != null) {
+                return first;
+            }
             return new View(Pick.MINE, "LEDGER", "ledger", LangPack.ui(player, "strand.label.ledger", "Talk to Miss Ledger · the roads"),
                     LangPack.ui(player, "strand.status.ledger", "Next: Miss Ledger in the capital. Your file is ready for her stamp."),
                     LangPack.say(player, "strand.goal.ledger", "Miss Ledger"), LangPack.ui(player, "strand.place.capital", "the capital"),
@@ -434,12 +442,22 @@ public final class Strands {
     // ------------------------------------------------------------------ the Stash, on every road
 
     /**
-     * The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
+     * The order since 2026-12-15 (Robb: "Miss Ledger, temper, quartermaster, miss ledger skill strang Wahl"): the
+     * horse, then this step, then Miss Ledger's stamp with the choice of roads. Whoever has her stamp already gets it
+     * on the road, as before.
+     *
+     * <p>The Stash (Robb 2026-12-15: "man wird irgendwie an den Stash rangeführt ... gerne noch mit roten Faden, erst
      * aber auch auf MMOR"): right after Ledger's stamp and the pick, whatever the road, the arrow goes to the
-     * Quartermaster behind the small market. He hands the Stash over ({@link StashDesk}), its Journal page is opened
+     * Quartermaster at the storehouse. He hands the Stash over ({@link StashDesk}), its Journal page is opened
      * once (like the Loadouts), and the road goes on where it stood. Down in the Lullveins the step stays in the
      * Journal without an arrow, like the Mining steps there.
      */
+    /** With the horse, before Miss Ledger's stamp: the Quartermaster has not handed the Stash over yet. */
+    static boolean stashFirst(Player player) {
+        return enabled() && player != null && MountChain.flag(player, MountChain.MOUNT) && !flag(player, LEDGER_CLOSED)
+                && !flag(player, STASH_SEEN) && StashDesk.running() && !StashDesk.unlocked(player);
+    }
+
     private static View stashStep(Player player, Pick pick) {
         if (flag(player, STASH_SEEN)) {
             return null;
@@ -449,8 +467,8 @@ public final class Strands {
             return new View(pick, "STASH", down ? null : "quartermaster",
                     LangPack.ui(player, "strand.label.stash", "Talk to the Quartermaster · your Stash"),
                     LangPack.ui(player, "strand.status.stash",
-                            "Next: the Quartermaster behind the small market in the capital. He keeps a Stash for you: a shelf for every resource, growing with your skills."),
-                    LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster behind the small market"),
+                            "Next: the Quartermaster at the storehouse in Lullvane. He keeps a Stash for you: a shelf for every resource, growing with your skills."),
+                    LangPack.say(player, "strand.goal.quartermaster", "the Quartermaster at the storehouse"),
                     down ? null : LangPack.ui(player, "strand.place.capital", "the capital"), null, null);
         }
         return new View(pick, "STASH_OPEN", ANYWHERE,
@@ -811,8 +829,8 @@ public final class Strands {
                 if (hasPage(player)) {
                     yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Bring your page to the Surveyor · he stamps it"),
                             LangPack.ui(player, "strand.status.m1t_page",
-                                    "Next: the Surveyor, deeper in the Shabby Mine. He stamps your page into a tool of its own, and that opens the Mining Isle."),
-                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor, deeper in the Shabby Mine"), mine);
+                                    "Next: the Surveyor at Miner's Leap, the pad to the Mining Isle. He stamps your page into a tool of its own, and that opens the isle."),
+                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor at Miner's Leap"), mine);
                 }
                 if (trollOut(player)) {
                     yield view(stage, TROLL, LangPack.ui(player, "strand.label.troll", "Hit the Ore Troll with your pickaxe"),
@@ -1171,16 +1189,16 @@ public final class Strands {
     }
 
     private static View forage(Player player, QuestManager quests, Inv inv) {
-        String place = LangPack.ui(player, "strand.place.lumber_camp", "Lumber Camp");
+        String place = LangPack.ui(player, "strand.place.lumber_camp", "Timber Yard");
         if (!remember(player, SEEN_AXE, inv.axe) && !SkillRoads.done(player, SkillRoads.Road.FORAGE)) {
             String status = LangPack.ui(player, "strand.status.fo1",
-                    "Next: a Kindling Hatchet at the Lumber Camp. Fell oak here, then three oak and two sticks in the Recipe Book; the hatchet grows with every tree.");
+                    "Next: a Kindling Hatchet at the Timber Yard. Fell oak here, then three oak and two sticks in the Recipe Book; the hatchet grows with every tree.");
             if (inv.oak >= 3) {
                 return new View(Pick.FORAGE, "FO1", RECIPES, LangPack.ui(player, "strand.label.axe_craft", "Craft: Kindling Hatchet · Recipe Book"),
-                        status, LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), null, "RECIPES", "foraging_axe");
+                        status, LangPack.say(player, "strand.goal.forager", "the Forager at the Timber Yard"), null, "RECIPES", "foraging_axe");
             }
-            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Talk to the Forager · Lumber Camp"), status,
-                    LangPack.say(player, "strand.goal.forager", "the Forager at the Lumber Camp"), place, null, null);
+            return new View(Pick.FORAGE, "FO1", "lumberjack", LangPack.ui(player, "strand.label.forager", "Talk to the Forager · Timber Yard"), status,
+                    LangPack.say(player, "strand.goal.forager", "the Forager at the Timber Yard"), place, null, null);
         }
         if (!SkillRoads.done(player, SkillRoads.Road.FORAGE)) {
             return new View(Pick.FORAGE, "FO2", FORAGE_PAD, LangPack.ui(player, "hint_label.forage_pad", "Take the jump pad to the Foraging Isle"),
@@ -1188,7 +1206,167 @@ public final class Strands {
                             "Next: the Foraging Isle; Twig near the camp shows you the pad. Birch and spruce for the next axe grow only there."),
                     LangPack.say(player, "strand.goal.forage_isle", "the Foraging Isle"), place, null, null);
         }
-        return null;
+        return forageIsle(player, quests, inv);
+    }
+
+    /** The Windfall Axe's ladder recipe: 2 x 16 birch and 2 x 16 spruce around the Kindling Hatchet (RecipeRegistry). */
+    private static final int WINDFALL_RAW = 32;
+    /** The Felling's: 2 Compressed Jungle and 2 Compressed Acacia around the Windfall Axe. */
+    private static final int FELLING_COMPRESSED = 2;
+
+    /**
+     * The Foraging strand on the isle (2026-12-17, "The Old Heart"): one road up through the forests, never off the isle
+     * (Robb's straight-road rule). Four gates open at Foraging levels (the isle's {@code isle-layout.gates}, one table)
+     * when the player walks through them; between them: the Windfall Axe after the Ranger's Gate (FO3), Hollis Frost's
+     * Canopy Sample at the Frostpine Lodge (FO4), The Felling after the Let-Down Bridge (FO5), an Elderbark Heartwood for
+     * Juniper's Ledger after the Ember Lift (FO6), Old Hazel at the Old Heart after the Root Arch (FO7). A step counts as
+     * done when its own condition holds or the next gate is open, so nobody is sent back.
+     */
+    private static View forageIsle(Player player, QuestManager quests, Inv inv) {
+        de.aetherion.core.api.ForageAccess forage;
+        try {
+            forage = AetherServices.foraging();
+        } catch (LinkageError | RuntimeException ex) {
+            forage = null;
+        }
+        if (forage == null || forageStep(forage, player, "heart_visited")) {
+            return null;
+        }
+        boolean onIsle;
+        try {
+            onIsle = forage.onForageIsle(player.getLocation());
+        } catch (LinkageError | RuntimeException ex) {
+            onIsle = false;
+        }
+        String goal = LangPack.say(player, "strand.goal.forage_isle", "the Foraging Isle");
+        String isle = LangPack.ui(player, "strand.place.forage_isle", "Foraging Isle");
+        String quick = onIsle ? "" : " " + LangPack.ui(player, "strand.status.quick_foraging", "Quick way there: /forage.");
+
+        View gate = forageGate(player, forage, "FO3", "rangers_gate", "the Ranger's Gate", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!remember(player, SEEN_AXE2, inv.axeTier >= 2) && !forageGateOpen(forage, player, "gorge_bridge")) {
+            String status = LangPack.ui(player, "strand.status.fo3",
+                    "Next: the Windfall Axe. Your Kindling Hatchet, 32 birch from the Vale and 32 spruce from Frostpine Ridge in the Recipe Book.");
+            if (inv.birch >= WINDFALL_RAW && inv.spruce >= WINDFALL_RAW && inv.axeTier >= 1) {
+                return forageView("FO3", RECIPES, LangPack.ui(player, "strand.label.windfall_craft", "Craft: Windfall Axe · Recipe Book"),
+                        status, goal, null, "RECIPES", "foraging_axe_2");
+            }
+            String label = LangPack.ui(player, "strand.label.windfall_logs", "Windfall Axe: birch {b}/{n} · spruce {s}/{n}")
+                    .replace("{b}", Integer.toString(Math.min(inv.birch, WINDFALL_RAW)))
+                    .replace("{s}", Integer.toString(Math.min(inv.spruce, WINDFALL_RAW)))
+                    .replace("{n}", Integer.toString(WINDFALL_RAW));
+            return forageView("FO3", onIsle ? ANYWHERE : FORAGE_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        if (!QuestStoryGate.questCompleted(player, quests, "canopy_sample") && !forageGateOpen(forage, player, "gorge_bridge")) {
+            String status = LangPack.ui(player, "strand.status.fo4",
+                    "Next: Hollis Frost at the Frostpine Lodge wants one Compressed Oak, Birch and Spruce Log (128 logs each, Recipe Book). He pays coins and a booster.");
+            return forageView("FO4", onIsle ? "canopy_clerk" : FORAGE_PAD,
+                    LangPack.ui(player, "strand.label.hollis", "Hollis Frost's Canopy Sample · Frostpine Lodge"),
+                    status + quick, goal, isle, null, null);
+        }
+
+        gate = forageGate(player, forage, "FO5", "gorge_bridge", "the Let-Down Bridge", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!remember(player, SEEN_AXE3, inv.axeTier >= 3) && !forageGateOpen(forage, player, "ember_lift")) {
+            String status = LangPack.ui(player, "strand.status.fo5",
+                    "Next: The Felling. Your Windfall Axe, 2 Compressed Jungle Log from Canopy Crown and 2 Compressed Acacia Log from Sunscar Mesa in the Recipe Book.");
+            if (inv.compJungle >= FELLING_COMPRESSED && inv.compAcacia >= FELLING_COMPRESSED && inv.axeTier >= 2) {
+                return forageView("FO5", RECIPES, LangPack.ui(player, "strand.label.felling_craft", "Craft: The Felling · Recipe Book"),
+                        status, goal, null, "RECIPES", "foraging_axe_3");
+            }
+            String label = LangPack.ui(player, "strand.label.felling", "The Felling: Compressed Jungle {j}/{n} · Acacia {a}/{n}")
+                    .replace("{j}", Integer.toString(Math.min(inv.compJungle, FELLING_COMPRESSED)))
+                    .replace("{a}", Integer.toString(Math.min(inv.compAcacia, FELLING_COMPRESSED)))
+                    .replace("{n}", Integer.toString(FELLING_COMPRESSED));
+            return forageView("FO5", onIsle ? ANYWHERE : FORAGE_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        gate = forageGate(player, forage, "FO6", "ember_lift", "the Ember Lift", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        if (!forageStep(forage, player, "heartwood_shown") && !forageGateOpen(forage, player, "root_arch")) {
+            String status = LangPack.ui(player, "strand.status.fo6",
+                    "Next: an Elderbark Heartwood for Juniper Quell's Ledger at the Ledger House in the Gloamwood. Now and then an oak on the isle has one in its grain.");
+            if (inv.heartOak > 0) {
+                return forageView("FO6", onIsle ? FORAGE_ISLE + "npc_archivist" : FORAGE_PAD,
+                        LangPack.ui(player, "strand.label.juniper", "Bring Juniper your Elderbark Heartwood · Ledger House"),
+                        status + quick, goal, isle, null, null);
+            }
+            return forageView("FO6", onIsle ? ANYWHERE : FORAGE_PAD,
+                    LangPack.ui(player, "strand.label.heartwood_find", "Find an Elderbark Heartwood · fell oak on the isle"),
+                    status + quick, goal, onIsle ? null : isle, null, null);
+        }
+
+        gate = forageGate(player, forage, "FO7", "root_arch", "the Root Arch", onIsle, goal, isle, quick);
+        if (gate != null) {
+            return gate;
+        }
+        return forageView("FO7", onIsle ? FORAGE_ISLE + "npc_heart_keeper" : FORAGE_PAD,
+                LangPack.ui(player, "strand.label.hazel", "Old Hazel · the Old Heart"),
+                LangPack.ui(player, "strand.status.fo7",
+                        "Next: the summit. Old Hazel keeps the Old Heart, the tree the whole isle grew round. Walk up and meet her.") + quick,
+                goal, isle, null, null);
+    }
+
+    /**
+     * One gate on the way up: first Foraging {@code level} in the forests below, then a walk through it (it opens
+     * there). Null when the gate is open for this player (or the isle has no such gate). {@code english} is the
+     * gate's name mid-sentence ("the Ranger's Gate"); {@code strand.gate.<id>} carries the German one with its article.
+     */
+    private static View forageGate(Player player, de.aetherion.core.api.ForageAccess forage, String stage, String id,
+                                   String english, boolean onIsle, String goal, String isle, String quick) {
+        String name = LangPack.ui(player, "strand.gate." + id, english);
+        int need;
+        boolean open;
+        try {
+            need = forage.forageGateLevel(id);
+            open = need <= 0 || forage.forageGateOpen(player, id);
+        } catch (LinkageError | RuntimeException ex) {
+            return null;
+        }
+        if (open) {
+            return null;
+        }
+        int now = skillLevel(player, AetherSkill.Category.FORAGING);
+        if (now < need) {
+            String label = LangPack.ui(player, "strand.label.forage_level", "Foraging {n}/{goal} · then {gate}")
+                    .replace("{n}", Integer.toString(now)).replace("{goal}", Integer.toString(need)).replace("{gate}", name);
+            String status = LangPack.ui(player, "strand.status.forage_level",
+                            "Next: Foraging {goal} in the forests you have open; then {gate} lets you through. Every fell, Pell's orders and Crown Finds count.")
+                    .replace("{goal}", Integer.toString(need)).replace("{gate}", name);
+            return forageView(stage, onIsle ? ANYWHERE : FORAGE_PAD, label, status + quick, goal, onIsle ? null : isle, null, null);
+        }
+        String label = LangPack.ui(player, "strand.label.forage_gate", "Through {gate} · up the road").replace("{gate}", name);
+        String status = LangPack.ui(player, "strand.status.forage_gate",
+                "Next: up the road to {gate}. Now you get through, and the woods beyond are yours.").replace("{gate}", name);
+        return forageView(stage, onIsle ? FORAGE_ISLE + "gate_" + id : FORAGE_PAD, label, status + quick, goal, isle, null, null);
+    }
+
+    private static boolean forageStep(de.aetherion.core.api.ForageAccess forage, Player player, String step) {
+        try {
+            return forage.forageIsleStep(player, step);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static boolean forageGateOpen(de.aetherion.core.api.ForageAccess forage, Player player, String gate) {
+        try {
+            return forage.forageGateOpen(player, gate);
+        } catch (LinkageError | RuntimeException ex) {
+            return true;
+        }
+    }
+
+    private static View forageView(String stage, String target, String label, String status, String goal, String place,
+                                   String tile, String focus) {
+        return new View(Pick.FORAGE, stage, target, label, status, goal, place, tile, focus);
     }
 
     private static View fish(Player player, QuestManager quests, Inv inv) {
@@ -1208,7 +1386,7 @@ public final class Strands {
         if (!SkillRoads.done(player, SkillRoads.Road.FISH)) {
             return new View(Pick.FISH, "FI2", FISH_PAD, LangPack.ui(player, "hint_label.fish_pad", "Take the jump pad to the Fishing Isle"),
                     LangPack.ui(player, "strand.status.fi2",
-                            "Next: the Fishing Isle, far out west past the Old Shrine. The Isle Catch node in your Fishing tree (Journal › Character › Skills) pays off there, on that isle only."),
+                            "Next: the Fishing Isle, far out north-west, past Angler's Leap. The Isle Catch node in your Fishing tree (Journal › Character › Skills) pays off there, on that isle only."),
                     LangPack.say(player, "strand.goal.fish_isle", "the Fishing Isle"), place, null, null);
         }
         return fishIsle(player, inv);
@@ -1509,11 +1687,11 @@ public final class Strands {
     private static String doneLine(Player player, Pick pick) {
         return switch (pick) {
             case MINE -> LangPack.ui(player, "strand.status.mine_done",
-                    "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer on Ore Ridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
+                    "Mining is yours. The Lullveins' daily vein and hunt, Gorm's drill parts and Otto's contracts keep paying. On the side: the Assayer in Southridge takes Compressed Coal, and from Mining 20 a Crystal Find.");
             case FARM -> LangPack.ui(player, "strand.status.farm_done",
                     "The Farming Isle is yours. Hattie's Harvest Orders, Bram's Oven House and Gus's Crop Mastery keep paying; the spring at the top waits. Next tier: the Threshlord gear wants a Trophy Fish.");
             case FORAGE -> LangPack.ui(player, "strand.status.forage_done",
-                    "The Canopy Clerk at the Landing takes Compressed oak, birch and spruce from Foraging 5.");
+                    "The Foraging Isle is yours, up to the Old Heart. Pell's Lumber Board, Juniper's Forest Ledger and the Crown Finds keep paying, and the rite table at the Wayshrine takes your heartwood.");
             case FISH -> LangPack.ui(player, "strand.status.fish_done",
                     "The Fishing Isle is yours. Odile buys your trophies, Tilly's bait and Hesk's smoke house keep paying, and now and then the Eldermaw circles the big lake.");
             case COMBAT -> LangPack.ui(player, "strand.status.combat_done",
@@ -1563,7 +1741,7 @@ public final class Strands {
             return null;
         }
         Location target = view.target() == null ? null : QuestHint.locate(player, view.target());
-        String title = "LEDGER".equals(view.stage())
+        String title = !flag(player, LEDGER_CLOSED)
                 ? LangPack.ui(player, "strand.title_roads", "The roads")
                 : name(player, view.strand());
         return new QuestProgressAccess.JournalQuest("strand", title, view.status(), false, tracked,
@@ -2040,6 +2218,13 @@ public final class Strands {
         int compSalmon;
         int compPuffer;
         int oak;
+        /** The Foraging strand on its isle (2026-12-17): the Windfall Axe's logs, The Felling's, Juniper's heartwood. */
+        int birch;
+        int spruce;
+        int compJungle;
+        int compAcacia;
+        int heartOak;
+        int axeTier;
         int compCopper;
         int compIron;
         int compCoal;
@@ -2155,6 +2340,8 @@ public final class Strands {
             String compCodId = CompressedResource.COD.compressedId();
             String compSalmonId = CompressedResource.SALMON.compressedId();
             String compPufferId = CompressedResource.PUFFERFISH.compressedId();
+            String compJungleId = CompressedResource.JUNGLE_LOG.compressedId();
+            String compAcaciaId = CompressedResource.ACACIA_LOG.compressedId();
             for (ItemStack item : player.getInventory().getContents()) {
                 if (item == null || item.getType().isAir()) {
                     continue;
@@ -2199,6 +2386,8 @@ public final class Strands {
                             case WHEAT -> inv.wheat += n;
                             case CARROT -> inv.carrots += n;
                             case OAK_LOG -> inv.oak += n;
+                            case BIRCH_LOG -> inv.birch += n;
+                            case SPRUCE_LOG -> inv.spruce += n;
                             case SALMON -> inv.salmon += n;
                             case COD -> inv.cod += n;
                             case FISHING_ROD -> inv.rod = true;
@@ -2263,6 +2452,13 @@ public final class Strands {
                     inv.compPotato += n;
                 } else if (lower.startsWith("foraging_axe")) {
                     inv.axe = true;
+                    inv.axeTier = Math.max(inv.axeTier, tierOf(lower, "foraging_axe"));
+                } else if (lower.equals("isle_heartwood_oak")) {
+                    inv.heartOak += n;
+                } else if (lower.equals(compJungleId)) {
+                    inv.compJungle += n;
+                } else if (lower.equals(compAcaciaId)) {
+                    inv.compAcacia += n;
                 } else if (lower.startsWith("fishing_rod")) {
                     inv.rod = true;
                     inv.rodTier = Math.max(inv.rodTier, tierOf(lower, "fishing_rod"));
@@ -2339,6 +2535,9 @@ public final class Strands {
                     case "wheat" -> inv.wheat += n;
                     case "carrot" -> inv.carrots += n;
                     case "oak_log" -> inv.oak += n;
+                    case "birch_log" -> inv.birch += n;
+                    case "spruce_log" -> inv.spruce += n;
+                    case "isle_heartwood_oak" -> inv.heartOak += n;
                     case "salmon" -> inv.salmon += n;
                     case "cod" -> inv.cod += n;
                     case "borderland_silk" -> inv.silk += n;
@@ -2364,6 +2563,10 @@ public final class Strands {
                             inv.compIron += n;
                         } else if (key.equals(CompressedResource.COAL.compressedId())) {
                             inv.compCoal += n;
+                        } else if (key.equals(CompressedResource.JUNGLE_LOG.compressedId())) {
+                            inv.compJungle += n;
+                        } else if (key.equals(CompressedResource.ACACIA_LOG.compressedId())) {
+                            inv.compAcacia += n;
                         }
                     }
                 }

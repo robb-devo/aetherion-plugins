@@ -1,0 +1,314 @@
+{
+ "textures": {
+  "b": "aetherion:item/world/light_beam",
+  "particle": "aetherion:item/world/light_beam"
+ },
+ "elements": [
+  {
+   "from": [
+    4.8,
+    7.99,
+    8.75
+   ],
+   "to": [
+    11.2,
+    8.01,
+    31.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    4.8,
+    7.99,
+    8.75
+   ],
+   "to": [
+    11.2,
+    8.01,
+    31.0
+   ],
+   "faces": {
+    "up": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    4.8,
+    7.99,
+    -15.0
+   ],
+   "to": [
+    11.2,
+    8.01,
+    7.25
+   ],
+   "faces": {
+    "up": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      16,
+      16,
+      0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      16,
+      16,
+      0
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 45,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "shade": false
+  },
+  {
+   "from": [
+    4.8,
+    7.99,
+    -15.0
+   ],
+   "to": [
+    11.2,
+    8.01,
+    7.25
+   ],
+   "faces": {
+    "up": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      16,
+      16,
+      0
+     ]
+    },
+    "down": {
+     "texture": "aetherion:item/world/light_beam",
+     "uv": [
+      0,
+      16,
+      16,
+      0
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -45,
+    "axis": "z",
+    "origin": [
+     8.0,
+     8.0,
+     8.0
+    ]
+   },
+   "shade": false
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "scale": [
+    0.2523,
+    0.2523,
+    0.2523
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.1183,
+    0.1183,
+    0.1183
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.1183,
+    0.1183,
+    0.1183
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.1064,
+    0.1064,
+    0.1064
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "scale": [
+    0.1064,
+    0.1064,
+    0.1064
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "scale": [
+    0.0974,
+    0.0974,
+    0.0974
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    13.0,
+    7.0
+   ],
+   "scale": [
+    0.3043,
+    0.3043,
+    0.3043
+   ]
+  }
+ }
+}

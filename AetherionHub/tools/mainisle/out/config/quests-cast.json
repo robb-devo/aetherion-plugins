@@ -1,0 +1,928 @@
+{
+ "npcs": [
+  {
+   "id": "ledger",
+   "x": -1.5,
+   "y": 79.0,
+   "z": -163.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "quartermaster",
+   "x": 8.5,
+   "y": 78.0,
+   "z": -128.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "vince",
+   "x": 39.5,
+   "y": 78.0,
+   "z": -126.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "bookie",
+   "x": 60.5,
+   "y": 78.0,
+   "z": -129.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "liquidator",
+   "x": 40.5,
+   "y": 78.0,
+   "z": -180.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "isle_clerk",
+   "x": 58.5,
+   "y": 78.0,
+   "z": -195.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "trader",
+   "x": -15.5,
+   "y": 78.0,
+   "z": -223.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "auction_house",
+   "x": 22.5,
+   "y": 78.0,
+   "z": -180.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "bazaar",
+   "x": 64.5,
+   "y": 78.0,
+   "z": -169.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "gear_trader",
+   "x": 52.5,
+   "y": 78.0,
+   "z": -92.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "fence",
+   "x": -56.5,
+   "y": 78.0,
+   "z": -127.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "larder",
+   "x": 19.5,
+   "y": 78.0,
+   "z": -231.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "bench_cynic",
+   "x": 17.5,
+   "y": 78.0,
+   "z": -146.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "dust",
+   "x": 27.5,
+   "y": 72.0,
+   "z": -57.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "lost_tourist",
+   "x": 55.5,
+   "y": 78.0,
+   "z": -217.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "painter",
+   "x": 46.5,
+   "y": 78.0,
+   "z": -256.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "rook",
+   "x": 47.5,
+   "y": 78.0,
+   "z": -145.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "IsleCast",
+   "group": "capital"
+  },
+  {
+   "id": "booster_tutor",
+   "x": 37.5,
+   "y": 78.0,
+   "z": -94.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "egon",
+   "x": 40.5,
+   "y": 65.0,
+   "z": -331.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "fishmonger",
+   "x": -36.5,
+   "y": 65.0,
+   "z": -295.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "fisher",
+   "x": -76.5,
+   "y": 65.0,
+   "z": -371.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "merchant",
+   "x": -8.5,
+   "y": 65.0,
+   "z": -286.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "town_crier",
+   "x": 42.5,
+   "y": 65.0,
+   "z": -283.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "harbourmaster",
+   "x": 22.5,
+   "y": 65.0,
+   "z": -285.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "crane_hand",
+   "x": 93.5,
+   "y": 65.0,
+   "z": -297.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "lighthouse_keeper",
+   "x": 112.5,
+   "y": 75.0,
+   "z": -473.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "shanty_busker",
+   "x": 50.5,
+   "y": 65.0,
+   "z": -295.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "lamp_lighter",
+   "x": 22.5,
+   "y": 65.0,
+   "z": -275.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "street_sweeper",
+   "x": 70.5,
+   "y": 65.0,
+   "z": -297.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "dock_scaler",
+   "x": -24.5,
+   "y": 65.0,
+   "z": -297.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "fry_gossip",
+   "x": -47.5,
+   "y": 65.0,
+   "z": -289.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "rivet",
+   "x": 114.5,
+   "y": 65.0,
+   "z": -287.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "dockhand",
+   "x": 10.5,
+   "y": 65.0,
+   "z": -297.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "harbour"
+  },
+  {
+   "id": "foreman",
+   "x": 13.5,
+   "y": 81.0,
+   "z": 86.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "quarry_broker",
+   "x": 26.5,
+   "y": 81.0,
+   "z": 105.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "southridge"
+  },
+  {
+   "id": "ore_ledger",
+   "x": 47.5,
+   "y": 81.0,
+   "z": 89.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "IsleCast",
+   "group": "southridge"
+  },
+  {
+   "id": "slag_poet",
+   "x": 53.5,
+   "y": 81.0,
+   "z": 96.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "IsleCast",
+   "group": "southridge"
+  },
+  {
+   "id": "surveyor",
+   "x": 32.5,
+   "y": 81.0,
+   "z": 256.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "farmer",
+   "x": -183.5,
+   "y": 71.0,
+   "z": 128.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "lark",
+   "x": -203.5,
+   "y": 71.0,
+   "z": 82.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "pet_scout",
+   "x": -169.5,
+   "y": 71.0,
+   "z": 93.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "clucksworth"
+  },
+  {
+   "id": "chicken_keeper",
+   "x": -174.5,
+   "y": 71.0,
+   "z": 110.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "clucksworth"
+  },
+  {
+   "id": "farm_isle_guide",
+   "x": -304.5,
+   "y": 73.0,
+   "z": 251.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "beekeeper",
+   "x": 254.5,
+   "y": 73.0,
+   "z": -133.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "IsleCast",
+   "group": "eastwood"
+  },
+  {
+   "id": "vex",
+   "x": 169.5,
+   "y": 71.0,
+   "z": 22.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "ash_scout",
+   "x": 142.5,
+   "y": 67.0,
+   "z": 65.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "IsleCast",
+   "group": "borderlands"
+  },
+  {
+   "id": "rite_keeper",
+   "x": 210.5,
+   "y": 70.0,
+   "z": 93.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "arena_proctor",
+   "x": 54.5,
+   "y": 85.0,
+   "z": 184.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "sphere_proctor",
+   "x": 54.5,
+   "y": 85.0,
+   "z": 208.5,
+   "yaw": 90.0,
+   "facing": "west",
+   "seated_by": "IsleCast",
+   "group": "colosseum"
+  },
+  {
+   "id": "tollkeeper",
+   "x": -208.5,
+   "y": 110.0,
+   "z": -224.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "whisperwood"
+  },
+  {
+   "id": "lumberjack",
+   "x": 234.5,
+   "y": 71.0,
+   "z": -195.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "timber_clerk",
+   "x": 209.5,
+   "y": 71.0,
+   "z": -198.5,
+   "yaw": 0.0,
+   "facing": "south",
+   "seated_by": "IsleCast",
+   "group": "eastwood"
+  },
+  {
+   "id": "mushroom_forager",
+   "x": 305.5,
+   "y": 84.0,
+   "z": -195.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "eastwood"
+  },
+  {
+   "id": "forage_pad_guide",
+   "x": 340.5,
+   "y": 83.0,
+   "z": -204.5,
+   "yaw": 180.0,
+   "facing": "north",
+   "seated_by": "npcs.yml",
+   "group": ""
+  },
+  {
+   "id": "hermit",
+   "x": -289.5,
+   "y": 70.0,
+   "z": -310.5,
+   "yaw": -90.0,
+   "facing": "east",
+   "seated_by": "IsleCast",
+   "group": "whisperwood"
+  }
+ ],
+ "stages_without_a_live_id": [
+  "gull_caulker",
+  "gull_gutter",
+  "gull_netmender",
+  "stall_brine",
+  "stall_cloth",
+  "stall_crumb",
+  "stall_flowers",
+  "stall_honey",
+  "stall_tack"
+ ],
+ "isle_cast_ids_without_a_stage": [],
+ "errands": [
+  {
+   "errand": "skyward_manifest",
+   "spot": "moll",
+   "at": [
+    112.5,
+    75,
+    -473.5
+   ],
+   "from": "stage:lighthouse_keeper",
+   "note": "the keeper at the foot of the Seawatch Light"
+  },
+  {
+   "errand": "skyward_manifest",
+   "spot": "forge",
+   "at": [
+    112.5,
+    65.0,
+    -294.5
+   ],
+   "from": "mark:shipwright",
+   "note": "no forge on the quay: the shipwright's yard (or Temper's forge in Lullvane)"
+  },
+  {
+   "errand": "skyward_manifest",
+   "spot": "wharf",
+   "at": [
+    46.5,
+    66.0,
+    -300.5
+   ],
+   "from": "mark:bell_wharf",
+   "note": "the wharf bell on the quay beside the pier"
+  },
+  {
+   "errand": "lantern_round",
+   "spot": "market",
+   "at": [
+    36.0,
+    71.0,
+    -272.0
+   ],
+   "from": "mark:lamp_round_square",
+   "note": "a lamp on Anker Square"
+  },
+  {
+   "errand": "lantern_round",
+   "spot": "pier",
+   "at": [
+    36.0,
+    65.0,
+    -332.0
+   ],
+   "from": "mark:lamp_round_pier",
+   "note": "a lamp on the landing pier"
+  },
+  {
+   "errand": "lantern_round",
+   "spot": "fish",
+   "at": [
+    -42.0,
+    65.0,
+    -300.0
+   ],
+   "from": "mark:lamp_round_fish",
+   "note": "the lamp at the Fish Hall"
+  },
+  {
+   "errand": "lantern_round",
+   "spot": "west",
+   "at": [
+    101.0,
+    65.0,
+    -300.0
+   ],
+   "from": "mark:lamp_round_yard",
+   "note": "the lamp at the shipwright's yard (east end of the quay)"
+  },
+  {
+   "errand": "gull_thief",
+   "spot": "fishmarket",
+   "at": [
+    -37.5,
+    65.0,
+    -296.5
+   ],
+   "from": "mark:fish_hall",
+   "note": "the Fish Hall"
+  },
+  {
+   "errand": "gull_thief",
+   "spot": "rocks",
+   "at": [
+    40.5,
+    65.0,
+    -334.5
+   ],
+   "from": "mark:arrival_pier",
+   "note": "no lookout rocks: 'where the wind is' is the windy end of the landing pier"
+  },
+  {
+   "errand": "gull_thief",
+   "spot": "hill",
+   "at": [
+    46.5,
+    78.0,
+    -254.5
+   ],
+   "from": "mark:belvedere",
+   "note": "the Gate Belvedere (a nest of rope lies there: note `nest`)"
+  },
+  {
+   "errand": "high_notes",
+   "spot": "wharf",
+   "at": [
+    46.5,
+    66.0,
+    -300.5
+   ],
+   "from": "mark:bell_wharf",
+   "note": "real bell block"
+  },
+  {
+   "errand": "high_notes",
+   "spot": "low",
+   "at": [
+    25.5,
+    67.0,
+    -293.5
+   ],
+   "from": "mark:bell_tower",
+   "note": "real bell block at the foot of the harbourmaster's turret"
+  },
+  {
+   "errand": "high_notes",
+   "spot": "high",
+   "at": [
+    25.5,
+    83.0,
+    -292.5
+   ],
+   "from": "mark:bell_high",
+   "note": "real bell block up the turret (out of reach: an arrow)"
+  },
+  {
+   "errand": "missing_view",
+   "spot": "bridge",
+   "at": [
+    -200.5,
+    112,
+    -220.5
+   ],
+   "from": "bridge:Tarn Bridge",
+   "note": "the timber bridge over the Tarn's outflow"
+  },
+  {
+   "errand": "missing_view",
+   "spot": "lilies",
+   "at": [
+    -174.5,
+    93.0,
+    -245.5
+   ],
+   "from": "mark:veil_dell",
+   "note": "no lily lake in the west: the Veil's dell under the falls (lilies are on Mirror Mere, east)"
+  },
+  {
+   "errand": "missing_view",
+   "spot": "shrine",
+   "at": [
+    -301.5,
+    86.0,
+    -366.5
+   ],
+   "from": "mark:paint_stone",
+   "note": "the Whisper Shrine; the stone with the green smudge"
+  },
+  {
+   "errand": "swarm_season",
+   "spot": "flowers",
+   "at": [
+    254.5,
+    73.0,
+    -133.5,
+    [
+     196.5,
+     101.5,
+     -87.5
+    ]
+   ],
+   "from": "crown:mead_house",
+   "note": "no giant flowers: the swarm hangs in the tallest crown in sight of the Old Mead House (stand at the house, look up; the last three numbers are the crown)"
+  },
+  {
+   "errand": "swarm_season",
+   "spot": "north",
+   "at": [
+    234.5,
+    72.0,
+    -163.5
+   ],
+   "from": "mark:hive_yard",
+   "note": "the hive yard on the mere path"
+  },
+  {
+   "errand": "swarm_season",
+   "spot": "south",
+   "at": [
+    254.5,
+    73.0,
+    -133.5
+   ],
+   "from": "mark:mead_house",
+   "note": "the walled bee garden of the Old Mead House (one hive stands empty)"
+  },
+  {
+   "errand": "summit_souvenir",
+   "spot": "summit",
+   "at": [
+    -268.5,
+    205.0,
+    -109.5
+   ],
+   "from": "mark:summit",
+   "note": "the High Bell's plinth"
+  },
+  {
+   "errand": "summit_souvenir",
+   "spot": "willows",
+   "at": [
+    -216.5,
+    148.0,
+    -86.5
+   ],
+   "from": "mark:shoulder_cairn",
+   "note": "no golden willows: the cairn on the mountain's shoulder"
+  },
+  {
+   "errand": "hermits_minute",
+   "spot": "sit",
+   "at": [
+    -289.5,
+    70,
+    -310.5
+   ],
+   "from": "stage:hermit",
+   "note": "Moss's glade"
+  },
+  {
+   "errand": "hermits_minute",
+   "spot": "night",
+   "at": [
+    -289.5,
+    70,
+    -310.5
+   ],
+   "from": "stage:hermit",
+   "note": "Moss's glade"
+  },
+  {
+   "errand": "night_light",
+   "spot": "west_cap",
+   "at": [
+    323.5,
+    80.0,
+    -201.5,
+    [
+     323,
+     88,
+     -202
+    ]
+   ],
+   "from": "mark:glowcap_0",
+   "note": "a great cap of the Capwood (the mark carries the cap's top for the glow)"
+  },
+  {
+   "errand": "night_light",
+   "spot": "north_cap",
+   "at": [
+    319.5,
+    84.0,
+    -177.5,
+    [
+     319,
+     95,
+     -178
+    ]
+   ],
+   "from": "mark:glowcap_1",
+   "note": "a great cap of the Capwood"
+  },
+  {
+   "errand": "night_light",
+   "spot": "south_cap",
+   "at": [
+    294.5,
+    84.0,
+    -176.5,
+    [
+     294,
+     91,
+     -177
+    ]
+   ],
+   "from": "mark:glowcap_2",
+   "note": "a great cap of the Capwood"
+  },
+  {
+   "errand": "long_shot",
+   "spot": "gate",
+   "at": [
+    -70.5,
+    78.0,
+    -138.5
+   ],
+   "from": "gate:farm",
+   "note": "no Mountain Gate: Lullvane's west gate, toward the mountain (the bookie stands in Smith Lane)"
+  }
+ ],
+ "lamp_round": [
+  {
+   "name": "fish",
+   "at": [
+    -42,
+    65,
+    -300
+   ]
+  },
+  {
+   "name": "pier",
+   "at": [
+    36,
+    65,
+    -332
+   ]
+  },
+  {
+   "name": "square",
+   "at": [
+    36,
+    71,
+    -272
+   ]
+  },
+  {
+   "name": "yard",
+   "at": [
+    101,
+    65,
+    -300
+   ]
+  }
+ ],
+ "note": "isle_cast_ids_without_a_stage are seats of IsleCast.SEATS that have no place on the new island (they are not in the live game's roster any more): drop them from SEATS.",
+ "merchant_chest": {
+  "world": "world",
+  "x": -8,
+  "y": 65,
+  "z": -285,
+  "on": "dark_oak_planks",
+  "note": "the cell of the chest block. MerchantChestService keeps its own file (merchant-chest.yml): take the old row out (world|248|64|-355), then right-click the block under this cell with the sample-chest placer. Chest blocks are not in the stage: the tag sits in the block's own data."
+ }
+}

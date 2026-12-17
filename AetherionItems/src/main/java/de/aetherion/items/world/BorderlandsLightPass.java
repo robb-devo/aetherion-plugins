@@ -63,6 +63,9 @@ public final class BorderlandsLightPass {
                     if (dx * dx + dz * dz > r2) {
                         continue;
                     }
+                    if (BorderlandsGround.outside(new org.bukkit.Location(world, x, 0, z))) {
+                        continue; // the disk reaches over the wall: no light blocks in the Colosseum or the mine
+                    }
                     jobs.add(new Column(world, x, z));
                 }
             }

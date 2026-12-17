@@ -113,7 +113,7 @@ public class QuestCompass {
                 return "Sample Chest";
             }
             if ("forge_coal".equalsIgnoreCase(quest.getId())) {
-                return "Ore Ridge";
+                return "Shabby Mine · coal";
             }
             if ("dock_pass".equalsIgnoreCase(quest.getId())) {
                 return "Tackle";
@@ -233,11 +233,11 @@ public class QuestCompass {
         }
 
         // Activity quests (fish, forage, mine, craft, cows, …) have no pin —
-        // except coal run: point at Ore Ridge once the hub marker is planted.
+        // except coal run: the way into the mine, like First Shift's.
         if ("forge_coal".equalsIgnoreCase(quest.getId())) {
-            Location ridge = hubSpawnLocation("ore_ridge");
-            if (ridge != null) {
-                return ridge;
+            Location ore = de.aetherion.quests.listener.MineWay.target(player);
+            if (ore != null) {
+                return ore;
             }
         }
 
@@ -411,6 +411,15 @@ public class QuestCompass {
         }
 
         QuestHint.tickAll(questManager);
+        // An island errand taken up after the quest leads (round islelife: errands behave like quests): the compass and
+        // the ground arrows go to its next spot; the quest's own card keeps its own arrow. Asked last, so it wins.
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Location errand = de.aetherion.quests.isle.IsleErrands.leadTarget(player);
+            if (errand != null) {
+                player.setCompassTarget(errand);
+                HintTrail.lead(player, errand, "errand");
+            }
+        }
         HintTrail.end();
     }
 
@@ -592,6 +601,15 @@ public class QuestCompass {
     private Location npcLocation(QuestNPC npc) {
         if (npc == null) {
             return null;
+        }
+
+        // A living NPC (FancyNpcs, a packet NPC: no Bukkit entity behind its id) walks its day, sits and sleeps: the
+        // arrow follows where it is now, not where npcs.yml has it (round islelife: led to Temper's bed at night).
+        if (de.aetherion.quests.npc.LivingNpcService.isLiving(npc.getId())) {
+            Location live = de.aetherion.quests.npc.NpcPresence.locate(npc.getId());
+            if (live != null && live.getWorld() != null) {
+                return live;
+            }
         }
 
         if (npc.getEntityId() != null) {

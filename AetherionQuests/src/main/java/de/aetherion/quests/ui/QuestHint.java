@@ -49,23 +49,23 @@ public final class QuestHint {
     /** Live hub pad spots (MMO-R scout 2026-10-03), used when config has no {@code road-spots.<key>}. */
     private static final Map<String, double[]> SPOT_DEFAULTS = Map.ofEntries(
             // origin_to_farming: hub footprint -296..-291, 54, 339..341
-            Map.entry("farm_pad", new double[] {-293.0, 55.0, 340.5}),
+            Map.entry("farm_pad", new double[] {-298.5, 73.0, 268.5}),
             // origin_to_fishing: hub footprint -368..-363, 62, -489..-488
-            Map.entry("fish_pad", new double[] {-365.5, 63.0, -488.5}),
+            Map.entry("fish_pad", new double[] {-203.5, 77.0, -479.5}),
             // origin_to_forage: hub footprint 435..441, 54..56, -237..-231
-            Map.entry("forage_pad", new double[] {438.0, 55.0, -234.0}),
+            Map.entry("forage_pad", new double[] {356.5, 83.0, -210.5}),
             // origin_to_mining: hub footprint 20..24, 54, 304..306
-            Map.entry("mine_pad", new double[] {22.5, 55.0, 305.5}),
+            Map.entry("mine_pad", new double[] {40.5, 81.0, 274.5}),
             // the Shabby Mine (2026-11-30, region files): the tunnel's mouth, and the hall floor in front of the ore
-            Map.entry("mine_mouth", new double[] {34.5, 57.0, 200.5}),
-            Map.entry("ore_hall", new double[] {46.5, 54.0, 226.5}),
+            Map.entry("mine_mouth", new double[] {61.5, 81.0, 112.5}),
+            Map.entry("ore_hall", new double[] {89.5, 77.0, 118.5}),
             // the combat road (2026-12-09): the T1 field past Vex's yard toward the altar (40 blocks from him, so
             // outside the yard's 28), the waste past the altar line where the Sturdy and Brute walk, and the
             // Sinkhole's rim, the way down into the Crypt. All three checked against the survey: open ground at
             // y 57 and 58, far from the wall.
-            Map.entry("steel_field", new double[] {179.5, 60.0, 109.5}),
-            Map.entry("waste_far", new double[] {305.5, 58.0, 222.5}),
-            Map.entry("sinkhole", new double[] {250.5, 59.0, 240.5}),
+            Map.entry("steel_field", new double[] {183.5, 69.0, 104.5}),
+            Map.entry("waste_far", new double[] {190.5, 64.0, 198.5}),
+            Map.entry("sinkhole", new double[] {276.5, 67.0, 187.5}),
             Map.entry("mine_isle_otto", new double[] {-53.5, 99.0, 519.5}),
             // Kalle's Chain Shaft on Lantern Row's square, Mining Isle (2026-12-04, /lullveins admin shaft moves it)
             Map.entry("chain_shaft", new double[] {18.5, 90.0, 590.5})
@@ -208,6 +208,20 @@ public final class QuestHint {
                 }
             } catch (LinkageError | RuntimeException older) {
                 // an older Core or Fishing
+            }
+            return null;
+        }
+        // Spots on the Foraging Isle (The Old Heart, 2026-12-17) come from Foraging: forage_isle_gate_rangers_gate,
+        // forage_isle_npc_archivist, forage_isle_mark_landing, ...
+        if (key.startsWith("forage_isle_")) {
+            try {
+                de.aetherion.core.api.ForageAccess forage = de.aetherion.core.api.AetherServices.foraging();
+                Location live = forage == null ? null : forage.forageIsleSpot(key.substring("forage_isle_".length()));
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Foraging
             }
             return null;
         }
@@ -671,6 +685,13 @@ public final class QuestHint {
         QuestNPC npc = QuestNPCRegistry.getNPC(npcId);
         if (npc == null) {
             return null;
+        }
+        // a living NPC is where its day has it now (at work, on a bench, asleep in its bed), not at its npcs.yml spot
+        if (de.aetherion.quests.npc.LivingNpcService.isLiving(npcId)) {
+            Location live = de.aetherion.quests.npc.NpcPresence.locate(npcId);
+            if (live != null && live.getWorld() != null) {
+                return live;
+            }
         }
         if (npc.getEntityId() != null) {
             Entity entity = Bukkit.getEntity(npc.getEntityId());

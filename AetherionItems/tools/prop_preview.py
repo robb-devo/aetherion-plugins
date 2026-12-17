@@ -91,6 +91,8 @@ def points(model):
             p[..., fixed] = to[fixed] if side else frm[fixed]
             u0, v0, u1, v1 = spec.get('uv', [0, 0, 16, 16])
             tu = u0 + gu * (u1 - u0)
+            if face in ('north', 'east'):              # the game lays these from +x (+z) back, as seen from outside:
+                tu = u1 - gu * (u1 - u0)               # a lettered board read mirrored from its north side before
             tv = (v1 - gv * (v1 - v0)) if va == 1 else (v0 + gv * (v1 - v0))
             n = t.shape[0]
             c = t[np.clip((tv / 16.0 * n).astype(int), 0, n - 1), np.clip((tu / 16.0 * n).astype(int), 0, n - 1)]

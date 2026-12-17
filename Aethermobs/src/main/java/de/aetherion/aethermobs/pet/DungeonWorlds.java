@@ -59,7 +59,7 @@ public final class DungeonWorlds {
         return isGuildIsland(world) || isIsleDock(world) || isTestArena(world) || isDungeonHub(world) || isQuiet(world);
     }
 
-    /** mmo-d overworld — dungeon entry only, no companion / wild pets. */
+    /** mmo-d overworld (and a floor server's antechamber) — dungeon entry only, no companion / wild pets. */
     public static boolean isDungeonHub(World world) {
         if (world == null || isDungeon(world)) {
             return false;
@@ -69,7 +69,9 @@ public final class DungeonWorlds {
             if (dungeons == null || !dungeons.isEnabled()) {
                 return false;
             }
-            if (!"dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"))) {
+            String role = dungeons.getConfig().getString("role", "hub");
+            // the Undercroft's server, and since 2026-12-17 the floors' own servers
+            if (!"dungeon".equalsIgnoreCase(role) && !"floor".equalsIgnoreCase(role)) {
                 return false;
             }
             String hub = dungeons.getConfig().getString("return-portal.world", "world");

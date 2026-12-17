@@ -76,6 +76,31 @@ public final class NpcPresence {
             Map.entry("isle_hand", new Voice(Sound.BLOCK_NOTE_BLOCK_BANJO, 1.22f, 0.26f))
     );
 
+    /** NPC id to the placed NPC whose voice it borrows (the ambient cast of LifeCast). */
+    private static final Map<String, String> BORROWED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** {@code npcId} speaks with the voice of {@code voiceOf} (null: its own again). */
+    public static void voiceAlias(String npcId, String voiceOf) {
+        if (npcId == null) {
+            return;
+        }
+        String key = npcId.toLowerCase(Locale.ROOT).trim();
+        if (voiceOf == null) {
+            BORROWED.remove(key);
+        } else {
+            BORROWED.put(key, voiceOf.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    private static Voice voiceFor(String id) {
+        Voice own = VOICES.get(de.aetherion.quests.talk.GuestSpeakers.voiceOf(id));
+        if (own != null) {
+            return own;
+        }
+        String borrowed = BORROWED.get(id);
+        return borrowed == null ? DEFAULT_VOICE : VOICES.getOrDefault(borrowed, DEFAULT_VOICE);
+    }
+
     /**
      * One syllable of typed speech (talk bubble typewriter). Quieter than {@link #cue},
      * always from the NPC's mouth when they're near, with a little pitch wobble.
@@ -85,7 +110,7 @@ public final class NpcPresence {
             return;
         }
         String id = npcId.toLowerCase(Locale.ROOT).trim();
-        Voice voice = VOICES.getOrDefault(de.aetherion.quests.talk.GuestSpeakers.voiceOf(id), DEFAULT_VOICE);
+        Voice voice = voiceFor(id);
         Location at = locate(id);
         Location from = at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
                 && at.distanceSquared(player.getLocation()) <= VOICE_NEAR * VOICE_NEAR
@@ -128,7 +153,7 @@ public final class NpcPresence {
             return;
         }
         String id = npcId.toLowerCase(Locale.ROOT).trim();
-        Voice voice = VOICES.getOrDefault(de.aetherion.quests.talk.GuestSpeakers.voiceOf(id), DEFAULT_VOICE);
+        Voice voice = voiceFor(id);
         Location at = locate(id);
         boolean near = at != null
                 && at.getWorld() != null
@@ -174,6 +199,11 @@ public final class NpcPresence {
         }
         LivingNpcService living = plugin.getLivingNpcService();
         if (living != null && LivingNpcService.isLiving(id) && living.available()) {
+            // sitting, asleep in its bed or in a boat: where it is to the eye (the arrows lead to its bed)
+            Location posed = LifeDirector.presence(id);
+            if (posed != null && posed.getWorld() != null) {
+                return posed;
+            }
             Location live = living.locationOf(id);
             if (live != null && live.getWorld() != null) {
                 return live;

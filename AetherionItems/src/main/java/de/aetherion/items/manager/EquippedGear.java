@@ -69,10 +69,10 @@ public final class EquippedGear {
         T read(ItemStack item, ItemManager items);
     }
 
-    /** One stat of one item, in the dungeon or in the overworld. */
+    /** One stat of one item in one slot, in the dungeon or in the overworld. */
     @FunctionalInterface
     interface StatReader {
-        double read(ItemStack item, ItemCapability capability, boolean dungeon);
+        double read(ItemStack item, Slot slot, ItemCapability capability, boolean dungeon);
     }
 
     private static final int CAPABILITIES = ItemCapability.values().length;
@@ -159,7 +159,7 @@ public final class EquippedGear {
             }
             double value = known[capability.ordinal()];
             if (Double.isNaN(value)) {
-                value = reader.read(piece.item, capability, dungeon);
+                value = reader.read(piece.item, slot, capability, dungeon);
                 known[capability.ordinal()] = value;
             }
             return value;

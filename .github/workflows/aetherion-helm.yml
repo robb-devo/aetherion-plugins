@@ -15,14 +15,14 @@ on:
     inputs:
       panel_url:
         description: Address the Android and Windows apps open
-        default: https://panel.donnernet.de
+        default: https://panel.lullvane.com
 
 concurrency:
   group: aetherion-helm-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  HELM_URL: ${{ inputs.panel_url || 'https://panel.donnernet.de' }}
+  HELM_URL: ${{ inputs.panel_url || 'https://panel.lullvane.com' }}
 
 jobs:
   jars:
@@ -38,7 +38,12 @@ jobs:
       - name: Package gateway and agents
         run: |
           for m in gateway agent-paper agent-velocity; do
-            mvn -B -q -DskipTests -f AetherionHelm/$m/pom.xml package
+            # a Maven repository that does not answer once must not cost the whole release
+            for try in 1 2 3 4; do
+              mvn -B -q -DskipTests -f AetherionHelm/$m/pom.xml package && break
+              [ $try = 4 ] && exit 1
+              sleep $((try * 20))
+            done
           done
           mkdir out
           cp AetherionHelm/gateway/target/helm-gateway.jar out/helm-gateway.jar

@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { shellHash } from "./shell-hash.mjs";
 
-const url = process.env.HELM_URL || "https://panel.donnernet.de";
+const url = process.env.HELM_URL || "https://panel.lullvane.com";
 const repo = process.env.GITHUB_REPOSITORY || "robb-devo/aetherion-plugins";
 const page = readFileSync(new URL("../web/public/offline.html", import.meta.url), "utf8").replace("__HELM_URL__", url);
 writeFileSync(new URL("./offline.html", import.meta.url), page);

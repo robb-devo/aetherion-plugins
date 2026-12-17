@@ -52,6 +52,48 @@ public final class PartyService implements PartyAccess {
         return online;
     }
 
+    @Override
+    public void form(UUID leader, List<UUID> members) {
+        if (leader == null) {
+            return;
+        }
+        Set<UUID> wanted = new LinkedHashSet<>();
+        wanted.add(leader);
+        if (members != null) {
+            for (UUID id : members) {
+                if (id != null && wanted.size() < MAX_SIZE) {
+                    wanted.add(id);
+                }
+            }
+        }
+        if (wanted.size() < 2) {
+            return;
+        }
+        Party same = byPlayer.get(leader);
+        if (same != null && same.leader.equals(leader) && same.members.containsAll(wanted)) {
+            return;
+        }
+        for (UUID id : wanted) {
+            Party before = byPlayer.remove(id);
+            if (before != null) {
+                before.members.remove(id);
+                if (before.leader.equals(id) && !before.members.isEmpty()) {
+                    before.leader = before.members.iterator().next();
+                }
+                if (before.members.size() == 1) {
+                    byPlayer.remove(before.members.iterator().next());
+                    before.members.clear();
+                }
+            }
+            invites.remove(id);
+        }
+        Party party = new Party(leader);
+        party.members.addAll(wanted);
+        for (UUID id : wanted) {
+            byPlayer.put(id, party);
+        }
+    }
+
     public boolean invite(Player leader, Player target) {
         if (leader == null || target == null || leader.getUniqueId().equals(target.getUniqueId())) {
             return false;

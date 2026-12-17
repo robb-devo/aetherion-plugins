@@ -163,6 +163,19 @@ decor:
     8484: 18
     8485: 36
 
+# The moving half a world lists in its own scenes.json, next to decor.json (the main island, round islelife
+# 2026-12-17; AetherionHub/tools/mainisle/scenes.py): ships, boats, carts and the lighthouse's beam as item displays
+# while a player is within range, street lamps lit at dusk and put out at dawn, crops by the day. No file, no cost.
+# enabled: false - every lamp burns, nothing moves, nothing shows. range: blocks from a player to a scene's rig
+# before it shows. period: ticks between two poses (2..5). max-displays: all scenes' displays at once.
+# off: scene ids that stand still and show nothing (e.g. [cog, carter]). Staff: /scene list|show|budget|reload.
+scenes:
+  enabled: true
+  range: 144
+  period: 3
+  max-displays: 150
+  off: []
+
 # The tab list's header and footer, drawn by the pack (TabFrame, 2026-12-06): the Lullvane plate with the
 # wordmark and this server's name, a footer with players online on the network and the ping. TAB's own
 # header-footer must be off where this is on. name: the plaque's words; empty = by role (HUB, THE REALM, ...).

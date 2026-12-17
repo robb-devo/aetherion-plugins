@@ -263,7 +263,7 @@ public final class GroveEvents implements Listener {
         }
         bar.color(kind.color);
         for (Player player : onIsle) {
-            player.sendMessage(kind.title + " §7is coming" + (hotspot != null ? " §8· " + hotspot.colored() : "") + "§7…");
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, kind.title + " §7is coming" + (hotspot != null ? " §8· " + hotspot.colored() : "") + "§7…");
             player.playSound(player.getLocation(), Sound.BLOCK_BELL_RESONATE, SoundCategory.AMBIENT, 0.6f, 1.2f);
         }
     }
@@ -302,7 +302,7 @@ public final class GroveEvents implements Listener {
             for (Player player : isle.playersOnIsle()) {
                 int mine = contributed.getOrDefault(player.getUniqueId(), 0);
                 if (!crew) {
-                    player.sendMessage(was.title + " §7has passed.");
+                    ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, was.title + " §7has passed.");
                     continue;
                 }
                 if (made && mine > 0) {
@@ -313,13 +313,13 @@ public final class GroveEvents implements Listener {
                     isle.standing().add(player, profile, 1, "event");
                     profile.tailwindUntil = System.currentTimeMillis() + TAILWIND_MS;
                     player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 20 * 60, 0, false, false, true));
-                    player.sendMessage(was.title + " §acleared! §8· §7you: §f" + mine + " §8· §6+" + ForageText.coins(coins + 20L * mine)
+                    ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, was.title + " §acleared! §8· §7you: §f" + mine + " §8· §6+" + ForageText.coins(coins + 20L * mine)
                             + " coins §8· §fTailwind §7(Crown Finds ×2, 1:00)");
                     player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.7f, 1.3f);
                 } else if (made) {
-                    player.sendMessage(was.title + " §acleared §7by the crew. §8(Join in next time for a share.)");
+                    ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, was.title + " §acleared §7by the crew. §8(Join in next time for a share.)");
                 } else {
-                    player.sendMessage(was.title + " §7is over §8· §7crew §f" + tally + "§8/§f" + goal + " §8— §7not this time.");
+                    ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.LEAF, was.title + " §7is over §8· §7crew §f" + tally + "§8/§f" + goal + " §8— §7not this time.");
                 }
             }
         }

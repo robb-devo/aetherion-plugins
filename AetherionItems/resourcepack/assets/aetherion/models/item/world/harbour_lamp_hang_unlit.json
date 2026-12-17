@@ -1,0 +1,144 @@
+{
+ "parent": "aetherion:item/world/harbour_lamp_hang",
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.953,
+    -0.55
+   ],
+   "scale": [
+    0.863,
+    0.863,
+    0.863
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.484,
+    0.0
+   ],
+   "scale": [
+    0.4045,
+    0.4045,
+    0.4045
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.484,
+    0.0
+   ],
+   "scale": [
+    0.4045,
+    0.4045,
+    0.4045
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.38,
+    -0.448
+   ],
+   "scale": [
+    0.364,
+    0.364,
+    0.364
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.38,
+    -0.448
+   ],
+   "scale": [
+    0.364,
+    0.364,
+    0.364
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.575,
+    0.0
+   ],
+   "scale": [
+    0.3331,
+    0.3331,
+    0.3331
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    11.725,
+    7.0
+   ],
+   "scale": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  }
+ },
+ "textures": {
+  "g": "aetherion:item/world/lantern_glass_dark"
+ }
+}

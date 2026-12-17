@@ -114,7 +114,7 @@ final class DevHubs {
                     line(4, Cat.ITEMS, Material.NETHER_STAR, "Exile", "page:WEAPONS_EXILE",
                             "§7Drops of the Exile's bosses and Aetherion."),
                     line(5, Cat.ITEMS, Material.HEART_OF_THE_SEA, "Dungeon", "page:WEAPONS_DUNGEON",
-                            "§7Relic weapons, cores, schematics."),
+                            "§7The Deep's weapons, signatures, cores, sigils."),
                     line(6, Cat.ITEMS, Material.FISHING_ROD, "Movement", "page:WEAPONS_TRAVERSAL",
                             "§7Grappling hook, portal gun, spools."),
                     line(7, Cat.ITEMS, Material.NETHERITE_CHESTPLATE, "Prototypes", "page:TEST_GEAR",

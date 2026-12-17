@@ -3,7 +3,7 @@
 # deploy-helm.ps1 uploads (release files + this script). Safe to run again: it updates in place and keeps
 # helm.json, the database, accounts and the agent token.
 #
-#   bash install.sh [--host panel.donnernet.de] [--cf-token-file FILE] [--tunnel]
+#   bash install.sh [--host panel.lullvane.com] [--cf-token-file FILE] [--tunnel]
 #
 #   --cf-token-file  token of a tunnel created in the Cloudflare dashboard (service points at http://127.0.0.1:8787)
 #   --tunnel         set the tunnel up from here instead: prints a Cloudflare login link, then creates the tunnel
@@ -16,10 +16,10 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OPS=/root/aetherion-ops
 APP=/opt/aetherion-helm
-HOST=panel.donnernet.de
+HOST=panel.lullvane.com
 CF_TOKEN_FILE=""
 TUNNEL=0
-IDS=(proxy hub mmot mmor mmod mmoc mmoi mmom)
+IDS=(proxy hub mmot mmor mmod mmod1 mmod2 mmod3 mmoc mmoi mmom)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -67,12 +67,12 @@ mv "$SUDOERS.tmp" "$SUDOERS"
 
 rm -rf "$APP/web.new"
 python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$HERE/helm-web.zip" "$APP/web.new"
-[[ -f $HERE/aetherion-helm.apk ]] && cp "$HERE/aetherion-helm.apk" "$APP/web.new/aetherion-helm.apk"
+[[ -f $HERE/lullvane-bridge.apk ]] && cp "$HERE/lullvane-bridge.apk" "$APP/web.new/lullvane-bridge.apk"
 chmod -R a+rX "$APP/web.new"
 [[ -d $APP/web ]] && mv "$APP/web" "$APP/web.old"
 mv "$APP/web.new" "$APP/web"
 rm -rf "$APP/web.old"
-echo "ok: Gateway, Web-App$( [[ -f $HERE/aetherion-helm.apk ]] && echo ', APK'), helm-ctl, sudo-Regel"
+echo "ok: Gateway, Web-App$( [[ -f $HERE/lullvane-bridge.apk ]] && echo ', APK'), helm-ctl, sudo-Regel"
 
 # ------------------------------------------------------------------------------------------------ helm.json
 say "Konfiguration"
@@ -95,7 +95,8 @@ python3 - "$APP/helm.json" "$SERVERS_TSV" "$HOST" <<'PY'
 import json, os, secrets, sys
 path, tsv, host = sys.argv[1:4]
 names = {"proxy": ("Proxy", "Velocity-Proxy"), "hub": ("Hub", "Lobby"), "mmor": ("MMO-R", "Hauptwelt"),
-         "mmod": ("MMO-D", "Dungeons"), "mmoc": ("MMO-C", "Exile & Story"), "mmoi": ("MMO-I", "Inseln"),
+         "mmod": ("MMO-D", "Dungeons"), "mmod1": ("MMO-D1", "Dungeon-Ebene 1"),
+         "mmod2": ("MMO-D2", "Dungeon-Ebene 2"), "mmod3": ("MMO-D3", "Dungeon-Ebene 3"), "mmoc": ("MMO-C", "Exile & Story"), "mmoi": ("MMO-I", "Inseln"),
          "mmom": ("MMO-M", "Mine"), "mmot": ("MMO-T", "Tutorial Morningbell")}
 cfg = json.load(open(path)) if os.path.exists(path) else {}
 cfg.setdefault("bind", "127.0.0.1")
@@ -273,8 +274,9 @@ ingress:
     service: http://127.0.0.1:8787
   - service: http_status:404
 EOF
-  # only creates the record for this one subdomain; it refuses if the name is already taken
-  cloudflared tunnel route dns aetherion-helm "$HOST" || echo "warn: DNS-Eintrag für $HOST gibt es schon; prüfe in Cloudflare, dass er auf den Tunnel zeigt"
+  # only creates the record for this one subdomain, and only while the name does not resolve yet: the Cloudflare
+  # login in cert.pem belongs to one zone, and for a host in another zone it would add a wrong record there
+  getent ahosts "$HOST" >/dev/null || cloudflared tunnel route dns aetherion-helm "$HOST" || echo "warn: DNS-Eintrag für $HOST gibt es schon; prüfe in Cloudflare, dass er auf den Tunnel zeigt"
   if [[ -f $OURS ]]; then
     systemctl restart cloudflared
   else

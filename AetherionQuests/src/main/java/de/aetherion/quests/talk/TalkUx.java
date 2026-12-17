@@ -693,7 +693,8 @@ public final class TalkUx implements Listener {
             return false;
         }
         String id = npc.getId().toLowerCase(Locale.ROOT);
-        if (!LivingNpcService.isLiving(id)) {
+        // a guest speaker (an editor NPC) offers its quest the same way as the story cast
+        if (!LivingNpcService.isLiving(id) && !GuestSpeakers.has(id)) {
             return false;
         }
         Session s = sessions.get(player.getUniqueId());

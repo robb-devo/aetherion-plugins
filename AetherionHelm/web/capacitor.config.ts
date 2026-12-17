@@ -4,7 +4,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 // reaches every phone at once and the APK only changes when the shell itself does. When the panel cannot be
 // reached, the bundled offline.html shows instead. HELM_URL is set by the release workflow; scripts/prepare-app.mjs
 // uses the same default.
-const url = process.env.HELM_URL || "https://panel.donnernet.de";
+const url = process.env.HELM_URL || "https://panel.lullvane.com";
 
 const config: CapacitorConfig = {
   appId: "de.aetherion.helm",

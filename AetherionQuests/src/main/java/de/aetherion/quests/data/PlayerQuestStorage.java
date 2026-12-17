@@ -169,6 +169,19 @@ public class PlayerQuestStorage {
         cache.put(uuid, new YamlConfiguration());
         markDirty(uuid);
         persist(uuid);
+        if (!dirty.contains(uuid)) {
+            // the empty sheet is on disk; kept in RAM it would win over the character file the next login lays out
+            cache.remove(uuid);
+        }
+    }
+
+    /** The file was written from outside (a character arrived): forget the RAM copy, unsaved marks included. */
+    public void discard(UUID uuid) {
+        if (uuid == null) {
+            return;
+        }
+        dirty.remove(uuid);
+        cache.remove(uuid);
     }
 
     private void markDirty(UUID uuid) {

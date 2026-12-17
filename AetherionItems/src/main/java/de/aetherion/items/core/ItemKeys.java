@@ -500,22 +500,6 @@ public final class ItemKeys {
         return key("dungeon_core_tier");
     }
 
-    public static NamespacedKey dungeonGearLevel() {
-        return key("dungeon_gear_level");
-    }
-
-    public static NamespacedKey dungeonGearXp() {
-        return key("dungeon_gear_xp");
-    }
-
-    public static NamespacedKey dungeonSchematicFloor() {
-        return key("dungeon_schematic_floor");
-    }
-
-    public static NamespacedKey dungeonNative() {
-        return key("dungeon_native");
-    }
-
     public static NamespacedKey lifesteal() {
         return key("lifesteal");
     }

@@ -174,16 +174,24 @@ public final class SkillTrees {
 
     /**
      * The level bonus every level brings, on top of the points (plan v3): Mining, Foraging, Farming +1 Fortune with
-     * the tool, Fishing +1 Fish Catch with the rod, Combat +0.25 Damage, Dungeon +0.2 Defense in a dungeon.
+     * the tool, Fishing +1 Fish Catch with the rod, Combat +0.25 Damage, Dungeon +0.2 Defense and +0.2 Health inside a
+     * run (the dungeon ladder's fifth rule; the numbers are {@link de.aetherion.items.dungeon.DungeonLadder}'s).
      */
     public static double levelBonus(Category skill, int level) {
         int clamped = SkillProgression.clampLevel(level);
         return switch (skill) {
             case MINING, FORAGING, FARMING, FISHING -> clamped;
             case COMBAT -> 0.25d * clamped;
-            case DUNGEON -> 0.2d * clamped;
+            case DUNGEON -> de.aetherion.items.dungeon.DungeonLadder.SKILL_DEFENSE_PER_LEVEL * clamped;
             default -> 0.0d;
         };
+    }
+
+    /** The Health the Dungeon skill's level adds inside a run, beside its Defense. */
+    public static double levelBonusHealth(Category skill, int level) {
+        return skill == Category.DUNGEON
+                ? de.aetherion.items.dungeon.DungeonLadder.SKILL_HEALTH_PER_LEVEL * SkillProgression.clampLevel(level)
+                : 0.0d;
     }
 
     /** The stat the level bonus adds. */
@@ -207,7 +215,11 @@ public final class SkillTrees {
             case FARMING -> german ? "+" + number + " Fortune mit einer Hacke" : "+" + number + " Fortune with a hoe";
             case FISHING -> german ? "+" + number + " Fish Catch mit einer Angel" : "+" + number + " Fish Catch with a rod";
             case COMBAT -> "+" + number + " Damage";
-            case DUNGEON -> german ? "+" + number + " Defense im Dungeon" : "+" + number + " Defense in dungeons";
+            case DUNGEON -> {
+                String health = TreeNode.number(levelBonusHealth(skill, level));
+                yield german ? "+" + number + " Defense, +" + health + " Leben im Lauf"
+                        : "+" + number + " Defense, +" + health + " Health in a run";
+            }
             default -> "";
         };
     }

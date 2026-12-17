@@ -382,7 +382,7 @@ public final class MineMenus implements Listener {
                     lines("§7Click: sells §fRough §7ones only.",
                             better > 0 ? "§7Keeps your §f" + better + " §7Flawless or better:" : "§7Flawless and better are kept:",
                             "§8Brann's stones and marks want them,",
-                            "§8and the Assayer on Ore Ridge at Mining 20.",
+                            "§8and the Assayer in Southridge at Mining 20.",
                             "",
                             armed ? "§c§lShift-click again §cto sell ALL " + count + "." : "§8Shift-click twice: sell all " + count + "."),
                     (viewer, click) -> {

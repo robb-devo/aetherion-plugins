@@ -1,0 +1,174 @@
+# AetherionHub config.yml on mmo-r: what the new main island changes. A deep patch: only the keys named here
+# change; every other key of the live file (icons, slots, speeds, cooldowns, the isles' own camps) stays.
+# Written by AetherionHub/tools/mainisle/places.py from the built island. Do not edit by hand.
+# ore_ridge: the Assayer and the Slag Poet stand in Southridge now, 16 blocks from the `mines` camp. Keep one
+# camp there (retire ore_ridge) unless Robb wants both. timber_yard is a new camp (a proposal).
+# A pad's box is its slime (IslandLaunchPads reads the slime under the feet). arc-height is searched at boot.
+start-spawn: capital
+spawns:
+  capital:
+    location:
+      world: world
+      x: 19.5
+      y: 78.0
+      z: -163.5
+      yaw: 90.0
+      pitch: 0.0
+  harbour:
+    location:
+      world: world
+      x: 40.5
+      y: 65.0
+      z: -297.5
+      yaw: 180.0
+      pitch: 0.0
+  mines:
+    location:
+      world: world
+      x: 22.5
+      y: 80.5
+      z: 80.5
+      yaw: 0.0
+      pitch: 0.0
+    display-name: Southridge
+    description: The mine yard under the headframe. The Shaft Foreman runs the first shift.
+  ore_ridge:
+    location:
+      world: world
+      x: 36.5
+      y: 81.0
+      z: 86.5
+      yaw: 0.0
+      pitch: 0.0
+  farm:
+    location:
+      world: world
+      x: -203.5
+      y: 71.0
+      z: 96.5
+      yaw: 0.0
+      pitch: 0.0
+  borderlands:
+    location:
+      world: world
+      x: 162.5
+      y: 71.0
+      z: 14.5
+      yaw: 0.0
+      pitch: 0.0
+  colosseum:
+    location:
+      world: world
+      x: 44.5
+      y: 85.0
+      z: 196.5
+      yaw: -90.0
+      pitch: 0.0
+  summit:
+    location:
+      world: world
+      x: -268.5
+      y: 205.0
+      z: -106.5
+      yaw: 0.0
+      pitch: 0.0
+    display-name: The High Bell
+    description: The top of Mount Skyreach. The summit path winds once round the crag. Walk in to unlock.
+  whisperwood:
+    location:
+      world: world
+      x: -299.0
+      y: 85.0
+      z: -369.5
+      yaw: 90.0
+      pitch: 0.0
+    display-name: Whisper Shrine
+    description: Seven stones and a bell under the oldest trees. Walk in to unlock.
+  timber_yard:
+    display-name: Timber Yard
+    description: The sawmill in the Eastwood. Walk in to unlock.
+    icon: OAK_LOG
+    slot: 25
+    unlocked-by-default: false
+    discover-radius: 30.0
+    location:
+      world: world
+      x: 214.5
+      y: 71.0
+      z: -185.5
+      yaw: 0.0
+      pitch: 0.0
+island-pads:
+  pads:
+    origin_to_mining:
+      min:
+        x: 38
+        y: 80
+        z: 273
+      max:
+        x: 42
+        y: 80
+        z: 275
+      target:
+        x: 53.5
+        y: 91.0
+        z: 482.5
+    mining_to_origin:
+      target:
+        x: 40.5
+        y: 82.0
+        z: 257.5
+    origin_to_farming:
+      min:
+        x: -301
+        y: 72
+        z: 267
+      max:
+        x: -297
+        y: 72
+        z: 269
+      target:
+        x: -303.5
+        y: 107.0
+        z: 483.0
+    farming_to_origin:
+      target:
+        x: -298.5
+        y: 74.0
+        z: 252.5
+    origin_to_fishing:
+      min:
+        x: -206
+        y: 76
+        z: -481
+      max:
+        x: -202
+        y: 76
+        z: -479
+      target:
+        x: -380.0
+        y: 90.0
+        z: -815.5
+    fishing_to_origin:
+      target:
+        x: -203.5
+        y: 78.0
+        z: -463.5
+    origin_to_forage:
+      min:
+        x: 355
+        y: 82
+        z: -213
+      max:
+        x: 357
+        y: 82
+        z: -209
+      target:
+        x: 559.5
+        y: 90.0
+        z: -208.0
+    forage_to_origin:
+      target:
+        x: 341.5
+        y: 84.0
+        z: -210.5

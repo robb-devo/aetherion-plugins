@@ -110,13 +110,13 @@ public final class WildlifeLooks implements Listener {
      */
     public static final double VEX_T1_RADIUS = 32.0;
     private static final double VEX_T1_RADIUS_SQ = VEX_T1_RADIUS * VEX_T1_RADIUS;
-    /** Deep waste landmark — Seraphine / Hanging Saint home (axis for the T1→T2 split). */
-    private static final double SERAPHINE_X = 495.5;
-    private static final double SERAPHINE_Z = 322.5;
+    /** The far end of the King's Road, the Last Gate: the axis from Vex to it splits T1 from T2. */
+    private static final double LAST_GATE_X = 351.5;
+    private static final double LAST_GATE_Z = 256.5;
     private static volatile String vexWorld = "world";
-    private static volatile double vexX = 161.5;
-    private static volatile double vexY = 58.0;
-    private static volatile double vexZ = 73.5;
+    private static volatile double vexX = 169.5;
+    private static volatile double vexY = 71.0;
+    private static volatile double vexZ = 22.5;
     private static volatile long vexCacheMs = 0L;
 
     private static final Set<EntityType> FARM_ANIMALS = EnumSet.of(
@@ -356,8 +356,8 @@ public final class WildlifeLooks implements Listener {
         if (!at.getWorld().getName().equalsIgnoreCase(vexWorld)) {
             return false;
         }
-        double ax = SERAPHINE_X - vexX;
-        double az = SERAPHINE_Z - vexZ;
+        double ax = LAST_GATE_X - vexX;
+        double az = LAST_GATE_Z - vexZ;
         double len = Math.sqrt(ax * ax + az * az);
         if (len < 1.0) {
             return nearVexStarter(at);
@@ -1693,7 +1693,8 @@ public final class WildlifeLooks implements Listener {
         }
         for (Player player : Bukkit.getOnlinePlayers()) {
             World world = player.getWorld();
-            if (!isLivingOverworld(world)) {
+            // a locked world (the main island) has no wildlife but ours: the pens and what our systems keep
+            if (!isLivingOverworld(world) || LandAnimals.locked(world)) {
                 continue;
             }
             Location at = player.getLocation();

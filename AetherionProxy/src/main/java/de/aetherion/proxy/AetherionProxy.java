@@ -50,6 +50,7 @@ public final class AetherionProxy {
 
     @Subscribe
     public void onInitialize(ProxyInitializeEvent event) {
+        proxy.getEventManager().register(this, new HostGuard());
         // registered so that PluginMessageEvent is raised for it: nobody but the proxy speaks on this channel
         proxy.getChannelRegistrar().register(PackStatus.CHANNEL);
         logger.info("Pack status: the backend a player stands on hears how far the pack is ({})", PackStatus.CHANNEL.getId());

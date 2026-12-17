@@ -57,6 +57,12 @@ public final class OriginCommand implements CommandExecutor, TabCompleter {
             }
             return true;
         }
+        if (!isle.running() && !sub.equals("dev")) {
+            // off since the island was rebuilt (2026-12-16): its book still describes the old map
+            player.sendActionBar(net.kyori.adventure.text.Component.text("The island's book is being redrawn.",
+                    net.kyori.adventure.text.format.NamedTextColor.GRAY));
+            return true;
+        }
         switch (sub) {
             case "journal", "j", "open" -> isle.menus().openJournal(player);
             case "go", "find", "where" -> {

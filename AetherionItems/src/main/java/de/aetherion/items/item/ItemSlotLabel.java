@@ -1,8 +1,6 @@
 package de.aetherion.items.item;
 
-import de.aetherion.items.dungeon.DungeonCalling;
-import de.aetherion.items.dungeon.DungeonPiece;
-import de.aetherion.items.dungeon.DungeonWeaponKind;
+import de.aetherion.items.dungeon.DeepGear;
 
 import java.util.Locale;
 import java.util.Map;
@@ -93,8 +91,7 @@ public final class ItemSlotLabel {
             Map.entry("crystal_find", "Signature Find"),
             Map.entry("prize_crop", "Signature Find"),
             Map.entry("fish_trophy", "Signature Find"),
-            Map.entry("weapon_schematic", "Schematic"),
-            Map.entry("dungeon_weapon_schematic", "Schematic")
+            Map.entry("weapon_schematic", "Schematic")
     );
 
     /** Boss / mob sets: the piece name already carries the set, so the type says slot first. */
@@ -142,8 +139,8 @@ public final class ItemSlotLabel {
         if (id.startsWith("quarry_")) {
             return "Island Quarry";
         }
-        if (id.startsWith("dungeon_")) {
-            return dungeonLabel(id);
+        if (id.startsWith("deep_")) {
+            return deepLabel(id);
         }
         if (id.startsWith("charm_") || id.contains("accessory") || id.contains("talisman")) {
             String skill = skillWord(id);
@@ -168,30 +165,16 @@ public final class ItemSlotLabel {
         return family == null ? null : family + " Gear";
     }
 
-    private static String dungeonLabel(String id) {
-        if (id.startsWith("dungeon_relic_")) {
-            return "Dungeon Relic";
+    /** The Deep's gear says what it is and nothing more: the calling has its own block further down. */
+    private static String deepLabel(String id) {
+        DeepGear.Kind kind = DeepGear.parse(id);
+        if (kind == null) {
+            return null;
         }
-        if (id.startsWith("dungeon_vestige_")) {
-            return "Dungeon Vestige";
+        if (kind.sigil()) {
+            return "Calling Sigil";
         }
-        DungeonPiece piece = DungeonPiece.fromItemId(id);
-        DungeonCalling calling = DungeonCalling.fromItemId(id);
-        if (piece != null) {
-            return calling == null ? "Dungeon " + piece.display() : "Dungeon " + piece.display() + " · " + calling.display();
-        }
-        DungeonWeaponKind kind = DungeonWeaponKind.fromItemId(id);
-        if (kind != null) {
-            String slot = switch (kind) {
-                case SWORD -> "Sword";
-                case BOW -> "Shortbow";
-                case WAND -> "Wand";
-                case MACE -> "Maul";
-                case STAFF -> "Staff";
-            };
-            return "Dungeon " + slot + " · " + kind.calling().display();
-        }
-        return "Dungeon Gear";
+        return "Deep " + (kind.piece() != null ? kind.piece().display() : kind.weapon().display());
     }
 
     /** Armor slot words win over tool words (a catcher helmet is a helmet, not a gaff). */

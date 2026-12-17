@@ -12,7 +12,7 @@
 #   cast.<npcId>.*        CastBook voice: chips, reactions, return visits, greetings, barks, topics
 #   banter                NPC-to-NPC scripts, same order and speakers as CastBook
 #
-# Proper nouns stay as the game shows them (Ore Ridge, Shabby Mine; since 2026-11-27 Rezeptbuch and Amboss are German,
+# Proper nouns stay as the game shows them (Southridge, Shabby Mine; since 2026-11-27 Rezeptbuch and Amboss are German,
 # Catch Sphere, Quartermaster …) so speech matches nametags, menus and the compass.
 # Rite Warden / Proctor (Borderlands rites) keep their existing lines — owned by the Hub pass.
 
@@ -159,12 +159,12 @@ ui:
     road_farm: "→ Harlow · hinteres Scheunenende · Farming-Insel"
     farm_pad: "→ Pad zur Farming-Insel · den Weg runter von der Scheune"
     forage_pad: "→ Pad zur Foraging-Insel · springen · Miss Canopy bringt dir die Insel bei"
-    fish_pad: "→ Pad zur Fishing-Insel · weit im Westen"
+    fish_pad: "→ Pad zur Fishing-Insel · im Nordwesten"
     temper: "→ Temper · Booster Tutor · auf dem Weg zur Capital"
     road_fish: "→ Tackle · Hafenpier · Angeln"
     road_steel: "→ Sergeant Vex · erst Gear anlegen"
     road_rite: "→ Rite Warden · Borderlands"
-    canopy_clerk: "Hinweis · Canopy Clerk · Foraging-Insel"
+    canopy_clerk: "Hinweis · Hollis Frost · Frostpine Lodge"
     harbour_pad: "→ Schleim-Pad · Foraging-Insel (Twig)"
     vex_armour: "Tipp · Inventar → Rüstungsslots"
     temper_to_ledger: "→ Miss Ledger · Skills · die Straße hoch zur Capital"
@@ -218,7 +218,7 @@ ui:
   guide:
     autopickup: "Auto-Pickup schaltet sich bei Level §f5§7 ein — du bist Level §f{0}§7."
     active: "Aktive Quest: §f{0}§7 — {1}"
-    quartermaster: "Als Nächstes: §eQuartermaster §7hinter dem kleinen Markt — Kohlelauf (§f20 Kohle§7)."
+    quartermaster: "Als Nächstes: §eQuartermaster §7am Lagerhaus — Kohlelauf (§f20 Kohle§7)."
     foreman: "Als Nächstes: §eShaft Foreman §7an der Shabby Mine — seine Schicht fertig machen (§f/mines§7)."
     temper: "Als Nächstes: §eTemper §7(Schmied) an seiner Schmiede an der Minenstraße — einen Booster einsetzen."
     ledger: "Als Nächstes: §dMiss Ledger §7in der Capital — sie zeigt dir Skills und Skill-Bäume im Journal."
@@ -259,6 +259,12 @@ ui:
     altar_warn_held: "Hinterm Altar kommen Sturdy- und Brute-Mobs, und die schlagen viel härter zu."
     altar_warn: "Erst der Rite Warden: Der Ritus zählt nur mit seiner Quest. Hinterm Altar schlagen Sturdy- und Brute-Mobs viel härter zu."
     bones_ground: "Knochen bleiben bis Level 5 am Boden liegen."
+    # the Foraging Isle's gates mid-sentence, with their article (Strands.forageGate)
+    gate:
+      rangers_gate: "das Ranger's Gate"
+      gorge_bridge: "die Let-Down Bridge"
+      ember_lift: "der Ember Lift"
+      root_arch: "der Root Arch"
     label:
       ledger: "Sprich mit Miss Ledger · die Wege"
       # the combat road (listener/FightRoad.java, 2026-12-09)
@@ -318,7 +324,7 @@ ui:
       m9_splinters: "Lullsplitter {s}/24"
       m7_press: "Bau dir eine Pocket Press · sie presst Erz beim Graben"
       mining: "Weiter abbauen: Mining {n}/{goal}"
-      assayer: "Sprich mit dem Assayer · Ore Ridge"
+      assayer: "Sprich mit dem Assayer · Southridge"
       m4: "Press Compressed Coal {n}/3 · Pocket Press"
       crystal: "Finde einen Kristall: bau die Geoden der Mining-Insel ab"
       cinder_tie: "Sprich mit Cinder · sie knüpft deinen Haken"
@@ -331,7 +337,7 @@ ui:
       hoe_craft: "Herstellen: Furrow Ledger · Rezeptbuch"
       farmer: "Sprich mit dem Farmer · Felder von Clucksworth"
       axe_craft: "Herstellen: Kindling Hatchet · Rezeptbuch"
-      forager: "Sprich mit dem Forager · Lumber Camp"
+      forager: "Sprich mit dem Forager · Timber Yard"
       fishmonger: "Sprich mit dem Fishmonger · Fischmarkt"
       tackle: "Tackle · Anker Harbour"
       # the Farming strand on the isle (Brightwater Steps, 2026-12-12)
@@ -339,6 +345,16 @@ ui:
       sluice: "Öffne die Schleuse von {terrace} · die Stufen hoch"
       rake_craft: "Herstellen: Barnstorm Rake · Rezeptbuch"
       rake_crops: "Barnstorm Rake: Karotten {c}/{n} · Weizen {w}/{n}"
+      forage_level: "Foraging {n}/{goal} · dann {gate}"
+      forage_gate: "Weiter: {gate} · die Straße hoch"
+      windfall_craft: "Herstellen: Windfall Axe · Rezeptbuch"
+      windfall_logs: "Windfall Axe: Birke {b}/{n} · Fichte {s}/{n}"
+      hollis: "Hollis Frosts Kronenprobe · Frostpine Lodge"
+      felling_craft: "Herstellen: The Felling · Rezeptbuch"
+      felling: "The Felling: Compressed Jungle {j}/{n} · Acacia {a}/{n}"
+      juniper: "Bring Juniper dein Elderbark Heartwood · Ledger House"
+      heartwood_find: "Finde ein Elderbark Heartwood · fäll Eichen auf der Insel"
+      hazel: "Old Hazel · das Old Heart"
       bram: "Bring Bram {n} Compressed Wheat · Ofenhaus"
       comp_wheat: "Herstellen: Compressed Wheat {n}/{goal} · Rezeptbuch"
       bram_wheat: "Weizen für Bram: Compressed {n}/{goal}"
@@ -373,17 +389,17 @@ ui:
       colosseum: "Kolosseum"
       mine_isle: "Mining-Insel"
       lullveins: "Lullveins"
-      ore_ridge: "Ore Ridge"
       steel_field: "Borderlands · bei Vex' Tor"
       clucksworth: "Clucksworth"
-      lumber_camp: "Lumber Camp"
+      lumber_camp: "Timber Yard"
       harbour: "Anker Harbour"
       farm_isle: "Farming-Insel"
       fish_isle: "Fishing-Insel"
+      forage_isle: "Foraging-Insel"
     status:
       ledger: "Als Nächstes: Miss Ledger in der Hauptstadt. Deine Akte wartet auf ihren Stempel."
       # the combat road (listener/FightRoad.java, 2026-12-09)
-      k1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede. Alles, was dieser Weg braucht, liegt hinter seinem Tor."
+      k1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, südöstlich von Lullvane. Alles, was dieser Weg braucht, liegt hinter seinem Tor."
       k1_kills: "Vex' Hof hinter dem Tor ist sicherer Boden: Kein Monster kommt hinein, und von drinnen triffst du keins. Geh hinaus ins Feld; jede Art zählt."
       k1_report: "Als Nächstes: zurück zu Sergeant Vex am Tor. Zehn sind erledigt."
       k2_sword: "Als Nächstes: dein Combat Sword aus Vex' Schutt, 2 Bruchstein und ein Stock im Rezeptbuch."
@@ -404,11 +420,11 @@ ui:
       k6_field: "Combat III, Klinge und Brustplatte: je zwei Compressed Bone und zwei Compressed Rotten Flesh. Brutes lassen sie fertig fallen; 128 einfache pressen sich im Rezeptbuch zu einem."
       k6_forge: "Als Nächstes: Combat III im Rezeptbuch: das Combat-II-Teil, zwei Compressed Bone und zwei Compressed Rotten Flesh."
       k7_essence: "Die Crypt ist alles unter dem Ödland; das Sinkhole führt hinab. Ihre Toten schlagen am härtesten zu und füllen deinen Fänger mit der tieferen Essenz: zehn für einen Crypt Spirit."
-      k7_proctor: "Als Nächstes: der Proctor am Kolosseum, westlich der Hauptstadt. Für deinen Crypt Spirit öffnet er den Ring. Der Pathwarden ist solo hart und zu dritt leichter."
+      k7_proctor: "Als Nächstes: der Proctor am Kolosseum, südlich von Southridge. Für deinen Crypt Spirit öffnet er den Ring. Der Pathwarden ist solo hart und zu dritt leichter."
       k7_ring: "Als Nächstes: die leuchtende Marke im Ring des Kolosseums, mit deinem Crypt Spirit in der Hand. Der Pathwarden ist solo hart und zu dritt leichter."
       combat_done: "Der Pathwarden liegt, und das Ödland gehört dir. Jeder Sieg bringt ein bisschen Level, aber die Fähre ins Exil will Level 75, und der Weg dorthin sind die Inseln: Foraging, Farming, Fishing, Mining."
       m1a_foreman: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt Eisen, danach tragen Erz-Trolle Blaupausen-Seiten."
-      m1a_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Sein Stempel öffnet die Mining-Insel, und das Eisen hier unten wird dein Enterhaken."
+      m1a_page: "Als Nächstes: der Surveyor am Miner's Leap, dem Sprungpad zur Mining-Insel. Sein Stempel öffnet die Mining-Insel, und das Eisen hier unten wird dein Enterhaken."
       m1a_trolls: "Als Nächstes: Erz-Trolle in der Shabby Mine. Ihre Seiten gehen an den Surveyor, und sein Stempel öffnet die Mining-Insel."
       m1b: "Als Nächstes: Bergbau-Rüstung aus Kupfer und ein Survey Token, beides im Rezeptbuch. Das Kupfer liegt in der Erzhalle."
       m1c_pick: "Als Nächstes: die Mining Pickaxe 2, deine Spitzhacke mit 32 Eisen und 32 Kohle, im Rezeptbuch. Danach kommt dein eigener Booster hinein."
@@ -420,23 +436,23 @@ ui:
       m1a_shift: "Als Nächstes: der Shaft Foreman in der Shabby Mine. Seine erste Schicht zahlt 32 Eisen, das Eisen für deine Mining Pickaxe 2."
       m1a_talent: "Als Nächstes: Gib deinen ersten Mining-Punkt für Faster Mining aus (Journal › Charakter › Skills). Dann schickt dich der Shaft Foreman runter."
       m1l: "Als Nächstes: Dein Mining-Set hat ein Zuhause in den Loadouts (Journal › Charakter › Loadouts). Ein Klick dort wechselt das ganze Set, dein Kampf-Set wartet so lange in der Garderobe."
-      stash: "Als Nächstes: der Quartermaster hinter dem kleinen Markt in der Hauptstadt. Er hat einen Vorrat für dich: ein Fach für jede Ressource, das mit deinen Skills wächst."
+      stash: "Als Nächstes: der Quartermaster am Lagerhaus in Lullvane. Er hat einen Vorrat für dich: ein Fach für jede Ressource, das mit deinen Skills wächst."
       stash_open: "Als Nächstes: dein Vorrat im Journal (Charakter › Vorrat). Jeder Skill hat dort seine Fächer, und ein Schalter pro Skill schickt, was du aufhebst, zuerst ins Inventar oder zuerst in den Vorrat."
       m1t_trolls: "Als Nächstes: weiter abbauen in der Shabby Mine. Jetzt kriechen Erz-Trolle aus den Adern, und der erste trägt eine Blaupausen-Seite für den Surveyor."
       m1t_troll: "Ein Erz-Troll ist draußen. Schlag ihn mit der Spitzhacke: Er trägt eine Blaupausen-Seite."
-      m1t_page: "Als Nächstes: der Surveyor, tiefer in der Shabby Mine. Er stempelt deine Seite zu einem eigenen Werkzeug, und das öffnet die Mining-Insel."
+      m1t_page: "Als Nächstes: der Surveyor am Miner's Leap, dem Sprungpad zur Mining-Insel. Er stempelt deine Seite zu einem eigenen Werkzeug, und das öffnet die Insel."
       m1d_steel: "Als Nächstes, das zweite Kapitel: Stahl. 38 Eisen für Cinders Haken und deine Eisenklinge, dann Sergeant Vex am Tor zu den Borderlands."
       b1_sword: "Als Nächstes: dein Combat Sword, 2 Bruchstein und ein Stock im Rezeptbuch."
-      b1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede."
+      b1: "Als Nächstes: Sergeant Vex am Tor zu den Borderlands, südöstlich von Lullvane."
       b1_recipe: "Combat Sword: 2 Bruchstein, 1 Stock."
       b1_armour: "Combat-Rüstung: 24 Bruchstein."
       m2: "Als Nächstes: das Mining-Pad, dann Old Wick auf der Mining-Insel, mit Gold und Lapis, die es in der Shabby Mine nicht gibt."
       m3: "Als Nächstes: die Diamond Mining Pickaxe: deine Mining Pickaxe 2 mit 2 Compressed Copper und 2 Compressed Iron. 128 Barren pressen sich im Rezeptbuch zu einem; Otto Brassbuckles Aufträge zahlen unterwegs."
-      m4_level: "Als Nächstes: Mining 8. Dann nimmt der Assayer auf Ore Ridge Compressed Coal."
-      m4: "Als Nächstes: drei Compressed Coal für den Assayer auf Ore Ridge. 128 Kohle pressen sich im Rezeptbuch zu einer."
-      m5_level: "Als Nächstes: Mining 20. Dann will der Assayer auf Ore Ridge einen Crystal Find, von Hand geknackt; behalt den aus Old Wicks Lektion."
+      m4_level: "Als Nächstes: Mining 8. Dann nimmt der Assayer in Southridge Compressed Coal."
+      m4: "Als Nächstes: drei Compressed Coal für den Assayer in Southridge. 128 Kohle pressen sich im Rezeptbuch zu einer."
+      m5_level: "Als Nächstes: Mining 20. Dann will der Assayer in Southridge einen Crystal Find, von Hand geknackt; behalt den aus Old Wicks Lektion."
       m5_find: "Als Nächstes: ein Crystal Find für den Assayer. Geoden wachsen aus dem Fels der Mining-Insel; knack eine mit deiner Spitzhacke."
-      m5: "Als Nächstes: der Assayer auf Ore Ridge. Ein Crystal Find, und er zahlt mehr als jeder Händler."
+      m5: "Als Nächstes: der Assayer in Southridge. Ein Crystal Find, und er zahlt mehr als jeder Händler."
       m7: "Als Nächstes: Mining 30, egal wo du gräbst. Das bringt dein erstes Seltenheits-Siegel."
       m7_press: "Als Nächstes: eine Pocket Press für die Nebenhand (Rezeptbuch, Charms): zwei Compressed Cobblestone, ein Compressed Coal, ein Compressed Copper. Sie presst volle Stacks beim Graben, damit dein Inventar in den Lullveins durchhält. Mining {n}/30 läuft nebenher weiter."
       m3_otto: "Als Nächstes: Otto Brassbuckle im Auftragsbüro. Sprich mit ihm: Seine Aufträge bezahlen deinen Weg zur Diamond Mining Pickaxe."
@@ -453,6 +469,7 @@ ui:
       m9: "Als Nächstes: dein Lullbohrer. Ysoldes Läufe bringen das Herz zum Klingen und dir Lullsplitter (24), der Himmel gibt die 32 Diamanten, und Meister Gorm schmiedet ihn. Kalles Kettenschacht bringt dich hinunter."
       quick_mining: "Schneller Weg hin: /mining."
       quick_farming: "Schneller Weg hin: /farmisle."
+      quick_foraging: "Schneller Weg hin: /forage."
       b2_cinder: "Als Nächstes: Cinder, die Späherin in ihrem Lager in den Borderlands. Sie knüpft Enterhaken."
       b2_tie: "Als Nächstes: Cinder. Seide, Widerhaken und Eisen sind in deiner Tasche; sie knüpft den Haken, während du zusiehst."
       b2_counts: "Borderland Silk {silk} · Raider's Barb {barb} · Knochen {bones}"
@@ -466,17 +483,24 @@ ui:
       armour_swap: "Zieh erst deine Combat-Rüstung wieder an."
       fa1: "Als Nächstes: ein Furrow Ledger auf den Feldern von Clucksworth. Weizen ernten, dann drei Weizen und zwei Stöcke im Rezeptbuch; kommen die Vögel, verscheuch sie für eine Golden Hour."
       fa2: "Als Nächstes: die Farming-Insel; Harlow am hinteren Ende der Scheune kennt das Pad. Der Knoten Isle Harvest in deinem Farming-Baum (Journal › Charakter › Skills) wirkt dort, nur auf dieser Insel."
-      fo1: "Als Nächstes: eine Kindling Hatchet im Lumber Camp. Fäll hier Eiche, dann drei Eiche und zwei Stöcke im Rezeptbuch; die Axt wächst mit jedem Baum."
+      fo1: "Als Nächstes: eine Kindling Hatchet im Timber Yard. Fäll hier Eiche, dann drei Eiche und zwei Stöcke im Rezeptbuch; die Axt wächst mit jedem Baum."
       fo2: "Als Nächstes: die Foraging-Insel; Twig beim Camp zeigt dir das Pad. Birke und Fichte für die nächste Axt wachsen nur dort."
       fi1_rod: "Als Nächstes: deine erste Rute. Der Fishmonger am Fischmarkt verkauft die Nibble Rod; dann will Tackle fünf Fische."
       fi1: "Als Nächstes: fünf Fische für Tackle, aus jedem Gewässer. Halt eine Klinge bereit: Ab und zu beißt etwas Größeres zurück."
-      fi2: "Als Nächstes: die Fishing-Insel, weit draußen im Westen hinter dem Old Shrine. Der Knoten Isle Catch in deinem Fishing-Baum (Journal › Charakter › Skills) wirkt dort, nur auf dieser Insel."
+      fi2: "Als Nächstes: die Fishing-Insel, weit draußen im Nordwesten, hinter Angler's Leap. Der Knoten Isle Catch in deinem Fishing-Baum (Journal › Charakter › Skills) wirkt dort, nur auf dieser Insel."
       farm_level: "Als Nächstes: Farming {goal} auf den Feldern, die dir offen stehen; dann lässt dich die Schleuse von {terrace} hoch. Glints, Hatties Aufträge und neue Felder zählen alle."
       sluice: "Als Nächstes: geh hoch zur Schleuse von {terrace}. Sie öffnet sich für dich, und ihre Felder gehören dir."
       fa3: "Als Nächstes: die Barnstorm Rake. Dein Furrow Ledger, 32 Karotten und 32 Weizen aus Goldacre im Rezeptbuch; Hatties Aufträge zahlen für den Rest."
       fa4: "Als Nächstes: {n} Compressed Wheat für Bram im Ofenhaus auf Rootsteps (je 128 Weizen, Rezeptbuch). Er zahlt Münzen und Farming-XP."
       fa5: "Als Nächstes: eine Prize Crop für Gus am Alten Kornspeicher auf Canewater. Ab und zu wächst eine auf einem reifen Feld der Insel; schnapp sie dir, bevor es jemand anderes tut."
       fa7: "Als Nächstes: The Haymaker. Deine Barnstorm Rake, 2 Compressed Potato und 2 Compressed Wheat im Rezeptbuch."
+      fo3: "Als Nächstes: die Windfall Axe. Deine Kindling Hatchet, 32 Birke aus dem Vale und 32 Fichte vom Frostpine Ridge im Rezeptbuch."
+      fo4: "Als Nächstes: Hollis Frost in der Frostpine Lodge will je ein Compressed Oak, Birch und Spruce Log (je 128 Stämme, Rezeptbuch). Er zahlt Münzen und einen Booster."
+      fo5: "Als Nächstes: The Felling. Deine Windfall Axe, 2 Compressed Jungle Log aus der Canopy Crown und 2 Compressed Acacia Log von der Sunscar Mesa im Rezeptbuch."
+      fo6: "Als Nächstes: ein Elderbark Heartwood für Juniper Quells Ledger im Ledger House im Gloamwood. Ab und zu trägt eine Eiche auf der Insel eins in ihrer Maserung."
+      fo7: "Als Nächstes: der Gipfel. Old Hazel hütet das Old Heart, den Baum, um den die ganze Insel gewachsen ist. Geh hoch und triff sie."
+      forage_level: "Als Nächstes: Foraging {goal} in den Wäldern, die dir offen stehen; dann lässt dich {gate} durch. Jedes Fällen, Pells Aufträge und Crown Finds zählen."
+      forage_gate: "Als Nächstes: die Straße hoch bis {gate}. Jetzt kommst du durch, und die Wälder dahinter gehören dir."
       # the Fishing strand on the isle (Skywater, 2026-12-12)
       quick_fishing: "Schneller Weg hin: /fishing."
       fish_level: "Als Nächstes: Fishing {goal} in den Gewässern, die dir offen stehen; dann geht das Tor von {water} für dich auf. Jeder Fang zählt, perfekte mehr."
@@ -491,9 +515,9 @@ ui:
       fi6_rod: "Als Nächstes: The Keelhaul. Deine Ripple Rod, 1 Compressed Pufferfish und 2 Compressed Salmon im Rezeptbuch."
       fi7: "Als Nächstes: eine Legende aus dem Himmelsauge, dem Fall mitten im See. Warmes Wasser und perfekte Bisse holen die Großen hoch."
       fi7_all: "Als Nächstes: ein Fisch aus jedem Gewässer der Insel, dann zeig es Maren in der Hafenmeisterei."
-      mine_done: "Mining gehört dir. Die tägliche Ader und die Jagd in den Lullveins, Gorms Bohrerteile und Ottos Aufträge zahlen weiter. Nebenbei: Der Assayer auf Ore Ridge nimmt Compressed Coal und ab Mining 20 einen Crystal Find."
+      mine_done: "Mining gehört dir. Die tägliche Ader und die Jagd in den Lullveins, Gorms Bohrerteile und Ottos Aufträge zahlen weiter. Nebenbei: Der Assayer in Southridge nimmt Compressed Coal und ab Mining 20 einen Crystal Find."
       farm_done: "Die Farming-Insel gehört dir. Hatties Harvest Orders, Brams Ofenhaus und Gus' Crop Mastery zahlen weiter; die Quelle ganz oben wartet. Nächste Stufe: Die Threshlord-Ausrüstung will einen Trophy Fish."
-      forage_done: "Der Canopy Clerk an der Landing nimmt ab Foraging 5 Compressed Oak, Birch und Spruce."
+      forage_done: "Die Foraging-Insel gehört dir, bis hinauf zum Old Heart. Pells Lumber Board, Junipers Forest Ledger und die Crown Finds zahlen weiter, und der Ritustisch am Wayshrine nimmt dein Kernholz."
       fish_done: "Die Fishing-Insel gehört dir. Odile kauft deine Trophäen, Tillys Köder und Hesks Räucherei zahlen weiter, und ab und zu kreist der Eldermaw im großen See."
       none: "Kein Pfeil. Such dir einen Weg bei Miss Ledger oder im Journal aus, wann immer du willst."
 
@@ -533,12 +557,15 @@ progress:
 msg:
   story:
     find: "§6✦ Story-Fund §8» §f{0} §8· §7Neue Chronik-Seite."
+    find_title: "Story-Fund"
+    find_page: "Neue Chronik-Seite."
     letter_hint: "§7§oUnter dem Futter: ein Brief, wachsversiegelt, gezeichnet 'M'."
   boss:
     skuldugery: "§cSkuldugery §8» §f§oIch bin gerannt. Der Hauptmann nicht."
     pathwarden: "§7Pathwarden §8» §f§oBefehl… erfüllt?"
     bridge_troll: "§6Bridge Troll §8» §f§oKette alt. Kette schwer. Kette MEINS."
   done_fallback: "Wir sind hier fertig. Nerv ein anderes Klemmbrett."
+  quest_gate: "Noch nicht"
   chests_unlocked: "§aKisten frei. §7Probekiste beim Merchant + Welt-Kisten sind aktiv."
   harbour_pad: "§a✦ §7Hafen-Pad: §aTwig§7 zeigt dir den Schleimsprung → §aForaging-Insel§7."
   quest_switch:
@@ -595,7 +622,7 @@ quests:
     description: "Steig durch den Schlund hinab zum Letzten Samen. Komm am Unbroken vorbei, besiege Nihil und komm zurück zum Gärtnerjungen."
   forge_coal:
     title: "Kohle für die Schmiede"
-    description: "Bring dem Quartermaster 20 Kohle vom Ore Ridge."
+    description: "Bring dem Quartermaster 20 Kohle aus der Shabby Mine."
   first_shift:
     title: "Erste Schicht"
     description: "Sammle sechzehn Erz in der Shabby Mine und melde dich dann beim Shaft Foreman."
@@ -661,7 +688,7 @@ quests:
     description: "Timber Clerk braucht fünf Compressed Oak Logs. Bäume, die Steuern gezahlt haben."
   canopy_sample:
     title: "Kronenprobe"
-    description: "Canopy Clerk will je ein Compressed Oak, Birch und Spruce. Nur Inselholz zählt als Beweis."
+    description: "Hollis Frost in der Frostpine Lodge will je ein Compressed Oak, Birch und Spruce. Nur Inselholz zählt als Beweis."
   scale_sample:
     title: "Schuppenprobe"
     description: "Dock Scaler will drei Compressed Cod. Das Klemmbrett ist schon nass."
@@ -686,10 +713,10 @@ quests:
 
 dialogs:
   vex_combat_intro:
-    - "Sergeant Vex. Kämpfen heißt hier nicht: Klick halten und beten."
+    - "Hör zu. Kämpfen heißt hier nicht: Klick halten und beten."
     - "Rüstung an und eine Klinge in die Hand. Dann sieh mich an."
   vex_combat_drill:
-    - "Sergeant Vex. Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
+    - "Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
     - "Gelbes §e!§f heißt parieren, rotes §c!!§f heißt rollen. Beide erst, wenn das Zeichen §agrün§f wird."
     - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen über deiner Hotbar. Bereit?"
   # ---------------------------------------------------------------- gates
@@ -697,15 +724,15 @@ dialogs:
     - "Fische gibt es bei Tackle, Ware beim Händler, {player}."
     - "Das Pferd bleibt an Land. Der Pier hat genug Hufe gesehen."
   lumberjack_flavor:
-    - "Ich bin der Forager, {player}. Fällen ist einfach: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
+    - "Fällen ist einfach, {player}: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
     - "Manchmal leuchtet eine Stelle am Stamm golden. Triffst du sie, zählt der Schlag doppelt."
     - "Ist die Kerbe durch, fällt der Baum von dir weg. Bessere Äxte brauchen weniger Schläge."
     - "Drei Eiche und zwei Stöcke ergeben ein Kindling Hatchet. Es steht im Rezeptbuch."
   quartermaster_intro:
-    - "Quartermaster. Ich brauche §e20 Kohle§f vom §eOre Ridge§f, dem Hügel hinter dem kleinen Markt."
+    - "Das Hafenlager braucht §e20 Kohle§f aus der §eShabby Mine§f, unten in Southridge."
     - "Der gelbe Pfeil oben zeigt den Weg."
   craftsman_intro:
-    - "Hm. Craftsman. Alles, was du baust, fängt im §aRezeptbuch§f an."
+    - "Hm. Alles, was du baust, fängt im §aRezeptbuch§f an."
     - "Öffne Journal › Werkstatt › §aRezepte§f. Da steht jede Blaupause drin."
     - "Ein Rezept geht immer gleich: Das alte Teil kommt in die Mitte, das Material drumherum."
     - "Bau eine §fMining Pickaxe§f: Simple Pickaxe in die Mitte, Kohle drumherum. Bring sie her."
@@ -720,17 +747,17 @@ dialogs:
       - "Die Werkbank ist jetzt offen. Das Rezeptbuch findest du im Journal unter Rezepte."
       - "Mining Pickaxe und etwas Rüstung helfen da unten."
     start:
-      - "Shaft Foreman. Kohle und Kupfer schafft deine Hacke schon, Eisen noch nicht."
+      - "Kohle und Kupfer schafft deine Hacke schon, Eisen noch nicht."
       - "Bau hier §e16 Erz§f ab, dann zahl ich dir die Schicht in Eisen, {player}."
   booster_tutor_intro:
-    - "Ah, ein neues Gesicht! Ich bin Temper. In meiner Schmiede wird gute Ausrüstung großartig."
+    - "Ah, ein neues Gesicht! In meiner Schmiede wird gute Ausrüstung großartig."
     - "Booster machen einen Gegenstand in einer Sache besser: mehr Schaden, mehr Leben, mehr Holz."
     - "Du setzt sie am §eAmboss§f ein. Einer steht hier neben mir, einen hast du im Journal dabei."
     - "Gegenstand oben drauf, Booster in einen freien Platz darunter. Raus geht's mit einem Klick."
     - "Für den Anfang schenk ich dir von jeder Sorte einen. Probier aus, was zu dir passt!"
     - "Neue Booster stellst du im §eRezeptbuch§f her. Und im Journal steht alles noch mal."
   ledger_intro:
-    - "Miss Ledger, Archiv der Capital. Ich zeig dir, wie du hier stärker wirst."
+    - "Ich führe die Bücher der Capital. Ich zeig dir, wie du hier stärker wirst."
     - "Alles, was du tust, trainiert einen Skill: Hacken Foraging, Graben Mining, Kämpfen Combat."
     - "Alle Skills zusammen heben dein §eLevel§f. Und jeder Skill hat einen §dSkill-Baum§f."
     - "Öffne Journal › Charakter › §dSkills§f, wähl einen Skill und lerne seinen ersten Knoten."
@@ -739,37 +766,37 @@ dialogs:
     - "Mach beides, {player}, dann kriegst du meinen Stempel."
   farmer_intro:
     default:
-      - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+      - "Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
       - "§eLark§f macht Pets auf denselben Feldern, der Pfeil sagt dir wann."
     lark_done:
-      - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+      - "Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
   # farmer_flavor speaks completed.farmer (DialogManager#farmerCompletedLines); this entry only keeps the validator whole
   farmer_flavor:
     - "Die Vögel sind zurück. Du auch. Gut, {player}."
   lark_intro:
-    - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
+    - "Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Wilde Pets leben in ihren Lebensräumen auf der Insel. Ein paar laufen direkt hier über die Felder."
     - "Halt eine §eFangkugel§f, schau ein wildes Pet an und §eRechtsklick§f zum Werfen."
     - "Rüste deinen Fang unter Journal › Charakter › Pets aus. Er folgt dir, kämpft mit dir und levelt mit dir."
     - "Fang §eeins§f, dann komm zu mir zurück."
   fisher_intro:
-    - "Tackle. Ich bring hier am Pier das Angeln bei, {player}."
+    - "Ich bring hier am Pier das Angeln bei, {player}."
     - "Wirf die Rute ins Wasser und warte. Beißt ein Fisch an, erscheint eine Leiste."
     - "Hol ein, sobald sie grün wird: §eREEL§f. Verpasst du das Grün, ist der Fisch weg."
     - "Fang §efünf§f Fische, dann komm zurück. Ruten gibt es beim Fishmonger."
   fishmonger_intro:
     - "Frischer Fisch, Angelruten und Rüstung für den Anfang. Schau dich um, {player}!"
   vex_intro:
-    - "Sergeant Vex. Zehn Feinde hinter dem Tor zu den §cBorderlands§f, egal welche."
+    - "Hör zu. Zehn Feinde hinter dem Tor zu den §cBorderlands§f, egal welche."
     - "Rüstung an, Klinge in die Hand. Abmarsch, {player}."
 
   # ---------------------------------------------------------------- Borderlands (Hub pass owns these — unchanged)
   rite_keeper_intro:
-    - "Ich bin der Rite Warden. Ich rufe die alten Bosse der Borderlands. Du besiegst sie."
+    - "Ich rufe die alten Bosse der Borderlands. Du besiegst sie."
     - "Ich binde dir einen Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole, einen §cBorderlands Spirit§f, und der Pfeil führt dich zum Altar."
     - "Phiole in die Hand, Rechtsklick auf das graue Pulver. Zehn Sekunden später steht der Boss da. Einmal besiegen, dann hast du bestanden."
   arena_proctor_intro:
-    - "Proctor. Dieser Ring bedeutete mal etwas. Dann wurden die Leute vorsichtig."
+    - "Dieser Ring bedeutete mal etwas. Dann wurden die Leute vorsichtig."
     - "Ich hab von Fläschchen alter Borderlands-Bosse gehört — und von einer stärkeren Variante in der Crypt."
     - "Bring mir eins von den stärkeren. Ich will es untersuchen. Vorsichtig. Wahrscheinlich."
   arena_proctor_vial:
@@ -831,9 +858,9 @@ dialogs:
   auction_house_intro:
     - "Auktionshaus. Gear und Werkzeug, nur Sofortkauf."
   canopy_clerk_intro:
-    - "Ich will Inselholz — komprimiert. Keine Hafenreste."
-    - "Foraging §e5§f. Dann je ein Compressed Oak, Birch, Spruce."
-    - "Drei Proben. Fette Auszahlung. Dann ab zum Hacken, {player}."
+    - "Ich kaufe für die Frostpine Lodge. Inselholz, komprimiert. Keine Hafenreste."
+    - "Du bist am Ranger's Gate vorbei, also hast du die Hände dafür. Je ein Compressed Oak, Birch, Spruce."
+    - "Drei Proben, eine fette Auszahlung und ein Booster. Dann ab zum Hacken, {player}."
   bar_whisper_intro:
     - "Psst. {player}. Unten am Bildschirm — die Leiste. Dein §bLevel§f."
     - "Stats, Unlocks, neue Orte… das meiste hier öffnet sich darüber."
@@ -846,21 +873,21 @@ dialogs:
   town_crier_intro:
     default:
       - "Hört, hört! {player} naht! Vermutlich mit Absicht!"
-      - "Hollis. Stadtschreier. Ist es Neuigkeit, brüll ich's. Ist es keine, auch."
+      - "Ist es Neuigkeit, brüll ich's. Ist es keine, auch."
       - "Heute: Der Hafen steht, die Glocken waren pünktlich, keiner ist reingefallen."
     quiet_news:
       - "Hört, hört… {player}. Leisere Nachrichten heute."
       - "Eine Frau auf dem Markt hat heute früh ihren eigenen Namen vergessen. Stand einfach da."
       - "Hab's trotzdem gerufen. Ist mein Job. Fühlte sich nur nicht wie eine Nachricht an."
   street_sweeper_intro:
-    - "Bram. Ich fege. Vorsicht, der Haufen, {player}, das ist ein ganzer Vormittag Arbeit."
+    - "Ich fege. Vorsicht, der Haufen, {player}, das ist ein ganzer Vormittag Arbeit."
   lamp_lighter_intro:
     night:
-      - "Abend, {player}. Wick. Lampen sind mein Geschäft."
+      - "Abend, {player}. Lampen sind mein Geschäft."
       - "Jede Laterne im Hafen brennt bis zum Morgen. Altes Gesetz."
       - "Bleib im Licht. Dafür ist es da."
     day:
-      - "Morgen, {player}. Wick. Laternenanzünder."
+      - "Morgen, {player}. Ich zünde hier die Lampen an."
       - "Tagsüber hab ich frei. Ich poliere Glas und schneide Dochte."
       - "Such mich nach Sonnenuntergang. Dann fängt die Arbeit an."
     night_queen:
@@ -876,7 +903,7 @@ dialogs:
     - "Spieler-Skin, schaut dich an, kein Glühen. Dorfbewohner bleiben, wie sie sind."
     - "Gib dem Team Bescheid, wenn der Rest migrieren soll."
   rivet_intro:
-    - "Hallo! Ich bin Rivet. Ich sorg dafür, dass die Schiffe in diesem Hafen nicht auseinanderfallen."
+    - "Hallo! Ich sorg dafür, dass die Schiffe in diesem Hafen nicht auseinanderfallen."
   # ---------------------------------------------------------------- world NPCs / boss hunts
   hunter_intro:
     - "Auf dem Hof wird's laut. Zu viele Kühe unterwegs."
@@ -904,7 +931,7 @@ dialogs:
     - "Skuldugery schießt brennende Pfeile auf jeden, der zu nahe kommt. Er liebt Publikum."
     - "Wenn du da rausgehst, bleib in Bewegung und hinter Deckung. Und zähl deine Pfeile, das mach ich auch immer."
   rook_intro:
-    - "Hallo, ich bin Rook. Ich bereite Abenteurer auf die Dungeons unter der Insel vor."
+    - "Hallo. Ich bereite Abenteurer auf die Dungeons unter der Insel vor."
     - "Bevor ich jemanden da runterbringe, brauch ich zehn Knochen. Sieh's als Hausaufgabe: Wer hier oben nicht mit Skeletten klarkommt, schafft es da unten auch nicht."
     - "Bring mir die Knochen, und ich erzähl dir alles, was ich übers Überleben im Dungeon weiß."
   gate_warden_intro:
@@ -917,13 +944,13 @@ dialogs:
     - "Wenn du dich nützlich machen willst, bring mir acht Stück verrottetes Fleisch. Für meine Forschung, und nein, ich erklär's nicht."
     - "Bring sie mir, dann kannst du wieder den Brunnen genießen. Ich bleib hier und genieß gar nichts."
   dust_intro:
-    - "Hi! Ich bin Dust. Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
+    - "Hi! Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
     - "Gerade brauch ich dreißig Bruchstein. Straßen wachsen leider nicht von selbst."
     - "Bring mir die Steine, und ich mach was Gutes draus. Wenn du das nächste Mal irgendwo Schönes langläufst, ist es vielleicht dein eigener Stein."
   fry_gossip_intro:
     - "Hey! Ich hab den Frittierstand am Fischmarkt, und ich hör alles, was in diesem Hafen passiert."
   quartermaster_flavor:
-    - "Quartermaster. Hafenlager. Kisten rein, Kisten raus, und keine Liste stimmt je."
+    - "Ich führe das Hafenlager. Kisten rein, Kisten raus, und keine Liste stimmt je."
     - "Frisch von der Fähre? Der §eCraftsman§f in Tempers Schmiede an der Minen-Straße macht dir die nächste Spitzhacke."
   hunter_flavor:
     - "Die Herden stehen jetzt in ihren Gehegen. Weniger Ausreißer. Mehr Papierkram."
@@ -932,14 +959,14 @@ dialogs:
     - "Bitte setz dich nicht. Das ist meine Bank, und da bin ich sehr eigen."
     - "Der Brunnen ist okay. Ich hab's geprüft. Jeden Tag, seit fünfzehn Jahren."
   dust_flavor:
-    - "Hi! Ich bin Dust. Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
+    - "Hi! Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
     - "Eines Tages führt ein Steinweg vom Hafen bis zum Gipfel. Ich lauf ihn als Erster."
   lark_intro_grad:
-    - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
+    - "Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Auf Morningbell hast du schon eins gefangen? Gut. Hier draußen leben die wilden in ihren eigenen Ecken: Wald, Wiese, Küste."
     - "Unter Journal › Charakter › Pets steht, wer wo lebt. Fang hier draußen §eein§f wildes, dann komm zu mir zurück."
   dock_whisper_intro:
-    - "Hallo. Die Leute nennen mich Dock Whisper, weil ich mit dem Wasser rede. Manchmal antwortet es."
+    - "Hallo. Ich rede hier mit dem Wasser. Manchmal antwortet es."
     - "Tackle am Pier bringt dir das Angeln bei. An seltenen Tagen leuchtet deine Schnur lila. Das ist ein Mythischer Wasserdrache, und nur du kannst ihn fangen."
     - "Und falls du mal eine seltsame alte Phiole rausziehst: nicht schütteln, nicht öffnen. Bring sie jemandem, der sich auskennt."
   larder_intro:
@@ -959,7 +986,7 @@ dialogs:
     - "Wenn dein Sammeln-Skill Level acht oder höher ist, könnte ich deine Hilfe brauchen."
     - "Bring mir fünf Verdichtete Eichenstämme. Ich zahl dich, und ich sorg dafür, dass für jeden Baum neue gepflanzt werden."
   dock_scaler_intro:
-    - "Ich bin der Dock Scaler. Ich wiege jeden Fisch, der in diesen Hafen kommt, und schreib ihn auf."
+    - "Ich wiege jeden Fisch, der in diesen Hafen kommt, und schreib ihn auf."
     - "Wenn dein Angeln-Skill Level zehn oder höher ist, hab ich einen Job für dich."
     - "Bring mir drei Verdichtete Kabeljaue für meine Proben. Ich zahl anständig, und mein Klemmbrett ist endlich glücklich."
   sphere_proctor_intro:
@@ -971,7 +998,7 @@ dialogs:
     - "Du brauchst Level zwanzig, bevor ich dich überhaupt anschaue."
     - "Dann bring mir einen Verdichteten Bruchstein. Nicht gepresst, verdichtet. Der Ziegel beweist, dass du es mit dem Bauen ernst meinst."
   slag_poet_intro:
-    - "Hallo! Ich grab am Ore Ridge, und in meiner Freizeit schreib ich Gedichte darüber."
+    - "Hallo! Ich grab in Southridge, und in meiner Freizeit schreib ich Gedichte darüber."
   bait_theory_intro:
     - "Ich teste seit elf Jahren Köder an diesem Pier. Würmer, Brot, Käse, alles Mögliche."
     - "Dock Whisper hört aufs Wasser, der Dock Scaler wiegt die Fische, und ich find raus, was sie zum Abendessen wollen."
@@ -982,7 +1009,7 @@ dialogs:
     - "Wenn du zur Arbeit aufbrichst, nimm Brot mit. Hungrige Leute treffen schlechte Entscheidungen."
   stall_tack_intro:
     - "Nägel, Seile, Schnur, Schnallen. Ich verkauf all die Kleinigkeiten, die man vergisst, bis man sie braucht."
-    - "Die Bergleute oben am Ore Ridge nutzen ihr Werkzeug schnell ab. Die meisten kommen zuerst hier vorbei."
+    - "Die Bergleute unten in Southridge nutzen ihr Werkzeug schnell ab. Die meisten kommen zuerst hier vorbei."
     - "Schau dich ruhig um. Was ich nicht hab, brauchst du wahrscheinlich nicht."
   stall_brine_intro:
     - "Salz für Fisch, Salz für Fleisch, Salz für Suppe. Salz macht alles besser."
@@ -1003,7 +1030,7 @@ dialogs:
       - "Viel zu tun, Liebes? Erledig erst deine Wege."
       - "Ich bin genau hier. Meine Knie bestehen darauf."
     default:
-      - "Setz dich, setz dich. Mütterchen Berit. Älteste Frau im Ort, und stolz drauf."
+      - "Setz dich, setz dich. Älteste Frau im Ort, und stolz drauf."
       - "Abends summ ich. Das Lied meiner Oma. Alte Gewohnheit."
       - "Hollis, der Schreier, schickt mir Leute für die alte Geschichte. Frag ihn."
     old_tale_done:
@@ -1035,7 +1062,7 @@ dialogs:
       - "Das Archiv öffnet nicht für Leute, die noch den Hafen lernen."
       - "Mach deine Runden bei §eMiss Ledger§f fertig. Dann komm wieder. Leise."
     default:
-      - "Ysolde Thorne. Archivarin. Handschuhe an, wenn du was anfasst."
+      - "Ich hüte das Archiv. Handschuhe an, wenn du was anfasst."
       - "Legenden sind was für den Schreier. Ich führe Akten. Langweilig und wahr."
       - "Findest du was, das älter ist als die Registry? Bring's mir."
     remind_gear:
@@ -1139,7 +1166,7 @@ dialogs:
       - "Das Lager nimmt keine Besucher, die noch den Hafen lernen."
       - "Bring deine Einweisung zu Ende. Dann komm runter, wenn's sein muss."
     default:
-      - "Hesper Kael. Ich spreche für das Lager unter dem Anker."
+      - "Ich spreche für das Lager unter dem Anker."
       - "Touristen starren auf den kaputten Liegeplatz. Du starrst auf mich."
       - "Starr auf den Liegeplatz. Ist einfacher."
     third_anchor_done:
@@ -1154,7 +1181,7 @@ dialogs:
       - "Hi! Mama sagt, ich darf keine Leute stören, die noch beschäftigt sind."
       - "Bist du noch beschäftigt? Du siehst beschäftigt aus."
     default:
-      - "Hi. Ich bin Nell. Ich kann alle sieben Glocken. Hör mal: hmm, hmm, hmmm…"
+      - "Hi. Ich kann alle sieben Glocken. Hör mal: hmm, hmm, hmmm…"
       - "Mütterchen Berit hat's mir beigebracht. Das Lied hört mittendrin auf. Ist normal."
       - "Ich hab keine Angst im Dunkeln. Ich mag nur Lampen. Sehr."
     offer_forgotten:
@@ -1211,7 +1238,7 @@ dialogs:
       - "Er hat dem König nein gesagt, weißt du. Abgelöst. Das ist das Wort."
   story_orrin:
     default:
-      - "Orrin. Hofingenieur. Im Ruhestand, eigentlich. Der Stern sieht das anders."
+      - "Ich war Hofingenieur. Im Ruhestand, eigentlich. Der Stern sieht das anders."
       - "Bitte nicht den Ring anfassen. Der ist auf einen Herzschlag geeicht."
     offer_heart:
       - "Du bist gekommen, um ihr Herz anzuhalten. Ich weiß seit tausend Jahren, dass jemand kommt."
@@ -1262,44 +1289,44 @@ dialogs:
 
   # Origin island cast (SAITAMA pass)
   harbourmaster_intro:
-    - "Quill. Tallymann. Jede Kiste von diesem Pier steht in meinem Buch. Und alles, was vorbeifliegt."
-    - "Behalt den Nordrand im Auge — wenn die §bHalcyon§f einläuft, bleibt der ganze Hafen stehen und guckt."
+    - "Ich führe hier die Liste. Jede Kiste von diesem Pier steht in meinem Buch. Und alles, was vorbeifliegt."
+    - "Siehst du das große Schiff vor Anker? Das ist die §bHalcyon§f. Wenn sie löscht, arbeitet der ganze Hafen."
     - "Neu hier? Schau dich erst um. Danach komm wieder, dann find ich was Nützliches für dich."
   crane_hand_intro:
-    - "Haul. Ich bewege, was die Halcyon bringt und was die Boote vergessen."
+    - "Ich bewege, was die Halcyon bringt und was die Boote vergessen."
     - "Der Stapel geht auf den Kahn, der Kahn geht zum Markt, der Markt geht in deine Taschen."
     - "Helfen? Nicht unter dem Haken stehen. Das ist der ganze Job."
   lighthouse_keeper_intro:
-    - "Moll. Ich halte das Leuchtfeuer am Brennen — vierzig Jahre, eine Möwe vom Frieden entfernt."
+    - "Ich halte das Leuchtfeuer am Brennen — vierzig Jahre, eine Möwe vom Frieden entfernt."
     - "Das Vieh hat meine Brille geklaut. Mir direkt von der Nase gerissen."
     - "Sie mag hohe Plätze. Je höher, desto frecher."
   shanty_busker_intro:
-    - "Tobin. Straßenmusiker, Lügner, gelegentlich im Takt."
+    - "Straßenmusiker, Lügner, gelegentlich im Takt."
     - "Ich schreibe das Hafen-Shanty, und mir fehlt die Tonart."
     - "Die Hafenglocken kennen sie. Sie wollen sie mir nur nicht vorsummen."
   beekeeper_intro:
-    - "Hettie Comb. Ich halte die Bienen am Alten Methaus."
-    - "Meine Königin ist heute früh mit einem Schwarm ausgeflogen. Zu den Riesenblumen, die Angeberin."
+    - "Ich halte die Bienen am Alten Methaus."
+    - "Meine Königin ist heute früh mit einem Schwarm ausgeflogen. Zum höchsten Baum weit und breit, die Angeberin."
     - "Pass auf die Stöcke auf dem Weg rein auf. Die sind netter, als sie klingen."
   painter_intro:
-    - "Fenna. Ich male, wie die Insel aussieht, wenn keiner hinschaut."
+    - "Ich male, wie die Insel aussieht, wenn keiner hinschaut."
     - "Ich hab eine Skizze verloren — drei Orte, ein Bild. Ich weiß nicht mehr, wo ich saß."
-    - "Eine Brücke über träges Wasser. Ein See voller Seerosen. Ein Schrein unter alten Bäumen. Kommt dir das bekannt vor?"
+    - "Eine Brücke über träges Wasser. Ein Becken unter fallendem Wasser. Ein Schrein unter alten Bäumen. Kommt dir das bekannt vor?"
   hermit_intro:
-    - "Hallo, Reisender. Ich bin Moss. Früher hab ich in der Hauptstadt gewohnt, jetzt wohn ich unter diesen Bäumen."
+    - "Hallo, Reisender. Früher hab ich in der Hauptstadt gewohnt, jetzt wohn ich unter diesen Bäumen."
     - "Die meisten hetzen durch den Flüsterwald, ohne ihm je richtig zuzuhören."
     - "Wenn du magst, setz dich mal eine Minute zu mir. Du wärst überrascht, was man alles hören kann."
   bookie_intro:
-    - "Odds Mulligan. Sport. Beine. Wetten auf beides."
-    - "Das Bergtor liegt im Norden, hinter dem Brunnen und der Großen Treppe."
-    - "Berühr es und sei in drei Minuten zurück, dann zahl ich doppelt. Schaffst du's nicht … kriegst du nichts. Charakter vielleicht."
+    - "Sport. Beine. Wetten auf beides."
+    - "Das Westtor ist gleich die Gasse runter, Richtung Berg."
+    - "Berühr es und sei in neunzig Sekunden zurück, dann zahl ich doppelt. Schaffst du's nicht … kriegst du nichts. Charakter vielleicht."
   mushroom_forager_intro:
-    - "Cap. Ich sammle. Meistens Pilze, manchmal Ärger."
+    - "Ich sammle. Meistens Pilze, manchmal Ärger."
     - "Nachts fangen drei der Riesenpilze hier an zu leuchten."
     - "Find alle drei vor dem Morgen, dann teil ich meinen Geheimeintopf. Den willst du nicht. Du willst die Münzen."
   lost_tourist_intro:
-    - "Pim Whistledown! Tourist. Profi. Ich bin wegen des Gipfels von Skyreach hier."
-    - "Ich stehe seit drei Tagen an diesem Brunnen."
+    - "Oh, hallo! Tourist. Profi. Ich bin wegen des Gipfels von Skyreach hier."
+    - "Ich stehe seit drei Tagen an diesem Marktkreuz."
     - "Alle sagen 'geh einfach hoch'. Hoch ist eine sehr große Richtung."
 
 completed:
@@ -1310,7 +1337,7 @@ completed:
     - "Wir sind quitt. Sagt das Klemmbrett."
     - "Geh und mach jemand anderem den Tag ein bisschen schlechter."
   lumberjack:
-    - "Die Kerbe kennst du schon. Gut. Die großen Bäume stehen in Eastwood und Southwood."
+    - "Die Kerbe kennst du schon. Gut. Die großen Bäume stehen in Eastwood und Whisperwood."
     - "Bessere Äxte brauchen weniger Schläge. Die stehen im Rezeptbuch."
   quartermaster:
     - "Kohle abgeheftet, {player}. Der Mines-Teleport bleibt offen — §e/mines§f."
@@ -1377,8 +1404,8 @@ completed:
     - "Die Kisten bleiben frei, {player}. Probe neben mir, mehr draußen in der Welt."
     - "Seltenere Kiste, besseres Loot. Mach alles auf. Trau nichts."
   canopy_clerk:
-    - "Proben abgeheftet. Eiche, Birke, Fichte — vom Blätterdach genehmigt."
-    - "Komm wieder, wenn die Insel einen vierten Baum erfindet, {player}. Bis dahin: hacken."
+    - "Proben abgeheftet. Eiche, Birke, Fichte — die Bücher der Lodge stimmen."
+    - "Die Crown und die Mesa warten hinter der Let-Down Bridge, {player}. Ab Foraging 12 kommt sie runter."
   hunter:
     - "Erstes Blut abgeheftet. Werd nicht sentimental."
     - "Nächstes Mal größere Probleme mitbringen. Oder leisere Schritte."
@@ -1440,9 +1467,10 @@ talk:
     ledger_hello_1: "Willkommen in Lullvane, {player}. Zu Fuß ist die Insel zu groß für dich."
     ledger_hello_2: "Temper an der Schmiede im Süden beschlägt dir ein Pferd. Den Rest zeig ich dir danach."
     ledger_horse_status: "Erst das Pferd: Temper, Schmiede im Süden."
+    ledger_stash_first: "Schönes Pferd, {player}. Jetzt zum Quartermaster am Lagerhaus hier in der Stadt, er hat einen Vorrat für dich. Danach kommst du wieder und suchst dir deinen Weg aus."
     ledger_horse: "Ein eigenes Pferd, {player}! Jetzt steht dir die Insel wirklich offen."
     ledger_roads: "Frag mich nach einem Weg, wann immer du magst: die Skill-Inseln, die Borderlands, das Kolosseum."
-    ledger_hook_status: "Jetzt der Haken: Cinder, Borderlands, östlich der Schmiede."
+    ledger_hook_status: "Jetzt der Haken: Cinder, Borderlands, südöstlich der Stadt."
     ledger_open: "Pferd und Haken: Jetzt gehört dir die ganze Insel. Sprich mich an, wenn du einen Weg willst, ich schick dich überall hin."
   any:
     not_me: "Schöne Ausbeute, {player}. Das geht an §e{0}§f — nicht an mich."
@@ -1459,6 +1487,7 @@ talk:
     stash_1: "{player}! Du stehst auf meiner Liste. Von mir bekommst du einen Vorrat."
     stash_2: "Erz, Holz, Ernte, Fisch und Monster-Beute: Jede Sorte kriegt dort ihr eigenes Fach. Erst {base} von jedem, und alle {every} Level im passenden Skill verdoppelt sich das."
     stash_3: "Er steckt in deinem Journal unter Charakter, direkt unter Lager. Ein Schalter pro Skill: erst dein Inventar oder erst der Vorrat."
+    stash_ledger: "Mach ihn einmal auf. Dann ab zu Miss Ledger, mit ihr suchst du dir deinen Weg aus."
     stash_shelves: "Deine Fächer, {player}. Alles gezählt, zweimal."
   craftsman:
     pick_ok: "Da ist sie — Mining Pickaxe. Gute Arbeit, {player}. Ehrlich."
@@ -1479,7 +1508,7 @@ talk:
     talent_where: "Journal, Charakter, Skills, dann Mining. Lern Faster Mining, dann sprich mich wieder an und die Schicht gehört dir."
     talent_again: "Erst der Mining-Baum: Journal, Charakter, Skills. Dann die Schicht."
   booster_tutor:
-    next_vex: "Als Nächstes: §cSergeant Vex§f, Tor zu den Borderlands, östlich von hier. Der Minen-Teleport gehört dir auch."
+    next_vex: "Als Nächstes: §cSergeant Vex§f, Tor zu den Borderlands, südöstlich der Stadt. Der Minen-Teleport gehört dir auch."
     next_lark: "Als Nächstes: §dLark§f am Feldzaun. Er gibt dir Fangkugeln, du bringst ein Pet zurück."
     shoes_need: "Dein erstes Pferd braucht Hufeisen. Bring mir sechzehn Eisen aus deiner eigenen Spitzhacke, dann schmiede ich sie."
     shoes_where: "Eisen steckt in den Minen. Deine Mining Pickaxe 2 schafft es jetzt. Schmelz es, dann komm wieder."
@@ -1499,6 +1528,7 @@ talk:
     loan_full: "Eisenerz braucht meine Hacke, und deine Tasche ist voll. Mach Platz, dann sprich mich an."
     horse_done: "So, beschlagen und deins. Rechtsklick auf den Sattel, dann kommt sie, Rechtsklick auf sie, dann sitzt du auf. Steigst du ab, läuft sie heim."
     horse_ledger: "Reite mit ihr hoch zu Miss Ledger in die Hauptstadt. Sie weiß, wohin die Wege führen."
+    horse_quartermaster: "Jetzt zum Quartermaster, am Lagerhaus hier in der Stadt. Er hat was für dich."
     horse_next: "Reite nach Osten zu Cinder in die Borderlands. Sie knüpft Haken für Leute, die hoch hinaus wollen."
     shoes_done: "So. Vier Hufeisen aus deinem eigenen Eisen. Im Stall in Clucksworth wartet ein Pferd genau darauf."
     shoes_again: "Verloren? Hier, ein neues Paar. Der Stall in Clucksworth wartet."
@@ -1646,6 +1676,9 @@ talk:
     next_vex: "Als Nächstes: §cSergeant Vex§f am Tor zu den Borderlands. Nimm das Pet mit, es mag Kämpfe."
     farmer_left: "§eFarmer§f will noch Weizen, falls du ihn ausgelassen hast — gleiche Ecke."
     grad_more: "Mehr wilde gibt's im Whisperwood und auf den Wiesen. Unter Journal › Charakter › Pets steht, wer wo lebt."
+    nice_throw: "Schöner Wurf. Komm zu mir — als Nächstes die Ausrüst-Stunde."
+    equip_next: "Ausrüst-Stunde"
+    spheres: "{0} gewöhnliche Fangkugeln. Nicht essen."
   fields:
     back_ledger: "Zurück zu §dMiss Ledger§f — sie schließt die Orientierung. Oder §e/capital§f."
     done_ledger: "§aFelder erledigt. §f§dMiss Ledger§f stempelt das Tutorial zu. Fragen gehen an sie."
@@ -1655,7 +1688,7 @@ talk:
     pass_next: "Gib ihm den Zettel. Kauf dort 'ne Rute, falls nötig, dann komm zur Angelstunde zurück."
     catch_done: "Fang gezählt. Leine frei. Meer noch voll."
     rod_tip: "Guck dir mal deine Rute an — manche Tools leveln hier."
-    eldervale_pitch: "Lust auf größere Fische? §bFishing-Insel§f, weit im Westen. Der Pfeil zeigt aufs Pad."
+    eldervale_pitch: "Lust auf größere Fische? §bFishing-Insel§f, weit im Nordwesten. Der Pfeil zeigt aufs Pad."
     # P-F desk — after the lesson (Fishing Eldervale pitch + pad arrow)
     desk:
       open: "Der Hafen ist zum Üben, {player}. Echtes Wasser gibt's auf der §bFishing-Insel§f — der Pfeil zeigt aufs Pad."
@@ -1669,7 +1702,7 @@ talk:
         label: "Welche Richtung?"
         echo: "Wie komm ich hin?"
         lines:
-          - "Westen. Weit im Westen. Das Pad wirft dich übers Wasser."
+          - "Nordwesten, um die Bucht herum. Das Pad wirft dich übers Wasser."
           - "Folg dem Pfeil. Und angel nicht unterwegs in Pfützen."
       tips:
         label: "Ein paar Tipps?"
@@ -1761,8 +1794,8 @@ talk:
         label: "Zu wem soll ich?"
         echo: "Wer wartet da drüben?"
         lines:
-          - "Der §eCanopy Clerk§f will komprimierte Proben. Der Pfeil zeigt auf ihn."
-          - "Miss Canopy lehrt. Der Clerk zahlt. Gutes System."
+          - "§eHollis Frost§f in der Frostpine Lodge will komprimierte Proben."
+          - "Miss Canopy lehrt. Pell zahlt. Gutes System."
         lesson:
           - "§aMiss Canopy§f am Anleger bringt dir die Insel bei. Fünf Minuten, höchstens."
           - "Danach kauft §ePell§f Holz auf Bestellung. Gutes System."
@@ -1930,7 +1963,7 @@ talk:
         label: "Über den Schleier (Team)"
   orrin:
     desk:
-      open: "Orrin. Hofingenieur. Der Stern ist mit meinem Ruhestand nicht einverstanden."
+      open: "Ich war Hofingenieur. Der Stern ist mit meinem Ruhestand nicht einverstanden."
       open_warned: "Der Ring ist offen für dich. Mir wär's anders lieber."
       how:
         label: "Was soll ich tun?"
@@ -2175,40 +2208,43 @@ talk:
   isle_still: "steh still …"
   isle_listen: "lauschen …"
   isle_lamp_day: "Heller Tag. Die Lampen wachen erst nach der Dämmerung auf."
+  isle_onway: "Bin unterwegs."
+  isle_drop: "Ich lass es."
+  isle_after_dusk: "nach der Dämmerung"
   isle_skyward_manifest_title: "Himmelsfracht"
   isle_skyward_manifest_chip: "Brauchst du Hilfe?"
-  isle_skyward_manifest_pitch: ["Die Halcyon hat ihr Frachtbuch ins Wasser fallen lassen. Drei Zettel haben's überlebt.", "Jeder gehört irgendwohin in meinen Hafen. Lies ihn dort, wo er hingehört — du merkst es.", "Leuchtfeuer, Schmiede, Glocken. Reihenfolge, wie deine Füße wollen."]
+  isle_skyward_manifest_pitch: ["Die Halcyon hat ihr Frachtbuch ins Wasser fallen lassen. Drei Zettel haben's überlebt.", "Jeder gehört irgendwohin in meinen Hafen. Lies ihn dort, wo er hingehört — du merkst es.", "Leuchtturm, Werft, Kaiglocke. Reihenfolge, wie deine Füße wollen."]
   isle_skyward_manifest_accept: "Ich bring sie hin."
   isle_skyward_manifest_accepted: ["Gut. Pass auf die Tinte auf, die läuft."]
   isle_skyward_manifest_decline: "Gerade nicht."
   isle_skyward_manifest_declined: ["Das Meer ist geduldig. Ich weniger."]
   isle_skyward_manifest_active_chip: "Wegen der Zettel …"
   isle_skyward_manifest_done_chip: "Alle drei gelesen."
-  isle_skyward_manifest_done: ["Lampenöl, Hufeisen, ein Ersatzklöppel. Ordentliche Hafenarbeit.", "Gute Füße, {player}. Die Halcyon zahlt in Münzen. Ich auch."]
+  isle_skyward_manifest_done: ["Lampenöl, Kupfernägel, ein Ersatzklöppel. Ordentliche Hafenarbeit.", "Gute Füße, {player}. Die Halcyon zahlt in Münzen. Ich auch."]
   isle_skyward_manifest_moll_found: "Zettel eins: \"Lampenöl, zwei Fässer, für O. Moll.\" Moll schnuppert daran. \"Richtiges Öl. Falsches Jahr.\""
-  isle_skyward_manifest_moll_hint: "Der erste Zettel ist für die alte Moll. Leuchtfeuer-Pier, beim großen Schiff. Sie wird blinzeln."
-  isle_skyward_manifest_forge_found: "Zettel zwei: \"Hufeisen, zwölf.\" Auf dieser Insel hat keiner ein Pferd. Die Schmiede legt ihn unter 'Hoffnung' ab."
-  isle_skyward_manifest_forge_hint: "Der zweite riecht nach Kohle. Westkai — folg den Ambossen."
+  isle_skyward_manifest_moll_hint: "Der erste Zettel ist für die alte Moll. Das Licht auf Seawatch Head, auf der anderen Seite der Bucht. Sie wird blinzeln."
+  isle_skyward_manifest_yard_found: "Zettel zwei: \"Kupfernägel, zwölf Dutzend.\" Die Werft zählt elf. Den Rest legt sie unter 'Hoffnung' ab."
+  isle_skyward_manifest_yard_hint: "Der zweite riecht nach Teer. Ostende vom Kai — folg dem Hämmern."
   isle_skyward_manifest_wharf_found: "Zettel drei: \"Ein Glockenklöppel, leicht gebraucht.\" Irgendwer findet die Kaiglocke nicht laut genug."
-  isle_skyward_manifest_wharf_hint: "Der dritte ist für die Glocken. Südende des Hafens, hinter den Booten."
+  isle_skyward_manifest_wharf_hint: "Der dritte ist für die Glocke. Gleich neben dem Landungspier."
   isle_lantern_round_title: "Die Laternenrunde"
   isle_lantern_round_chip: "Hilfe heute Nacht?"
-  isle_lantern_round_pitch: ["Vier Lampen am Kai nehmen das Feuer von meiner Stange nicht an. Sture Dochte.", "Zünd sie nach der Dämmerung von Hand an — Rechtsklick auf die Laterne, sag was Nettes.", "Marktplatz, Standpier, Fischmarkt, Westkai. Vor dem Morgen."]
+  isle_lantern_round_pitch: ["Vier Lampen am Kai nehmen das Feuer von meiner Stange nicht an. Sture Dochte.", "Zünd sie nach der Dämmerung von Hand an — geh dicht an die Lampe ran, sag was Nettes.", "Ankerplatz, Landungspier, Fischhalle, Werft. Vor dem Morgen."]
   isle_lantern_round_accept: "Ich zünde sie an."
-  isle_lantern_round_accepted: ["Pass auf deine Ärmel auf. Die Fischmarkt-Lampe beißt."]
+  isle_lantern_round_accepted: ["Pass auf deine Ärmel auf. Die Lampe an der Fischhalle beißt."]
   isle_lantern_round_decline: "Heute nicht."
   isle_lantern_round_declined: ["Die Dunkelheit stört's nicht. Mich schon."]
   isle_lantern_round_active_chip: "Wegen der Lampen …"
   isle_lantern_round_done_chip: "Lampen brennen."
   isle_lantern_round_done: ["Vier von vier. So hell war der Kai seit dem Fest nicht mehr.", "Ölgeld. Gib's nicht für Öl aus."]
-  isle_lantern_round_market_found: "Die Marktlampe flackert, dann hält sie. Irgendwo hinter dir nickt Wick."
-  isle_lantern_round_market_hint: "Eine steht bei der Markthalle — der kleine Platz mit vier Pfosten."
-  isle_lantern_round_pier_found: "Die Lampe am Standpier fängt Feuer. Eine Möwe beschwert sich über das Licht."
-  isle_lantern_round_pier_hint: "Eine draußen am Standpier, wo die gestreiften Markisen flattern."
-  isle_lantern_round_fish_found: "Die Fischmarkt-Lampe spuckt einmal — sie beißt wirklich — dann glüht sie."
-  isle_lantern_round_fish_hint: "Eine am Fischmarkt. Folg deiner Nase."
-  isle_lantern_round_west_found: "Die Lampe am Westkai beleuchtet das Pflaster. Eine Katze auf einem Fass ist unbeeindruckt."
-  isle_lantern_round_west_hint: "Und der Westkai, an der Schmiedestraße."
+  isle_lantern_round_square_found: "Die Lampe am Platz flackert, dann hält sie. Irgendwo hinter dir nickt Wick."
+  isle_lantern_round_square_hint: "Eine steht oben am Ankerplatz, neben der Straße zur Stadt."
+  isle_lantern_round_pier_found: "Die Lampe am Pier fängt Feuer. Eine Möwe beschwert sich über das Licht."
+  isle_lantern_round_pier_hint: "Eine ganz am Ende vom Landungspier, wo die Schiffe ankommen."
+  isle_lantern_round_fish_found: "Die Lampe an der Fischhalle spuckt einmal — sie beißt wirklich — dann glüht sie."
+  isle_lantern_round_fish_hint: "Eine an der Fischhalle, westlich am Kai entlang. Folg deiner Nase."
+  isle_lantern_round_yard_found: "Die Lampe an der Werft beleuchtet das Pflaster. Eine Katze auf einem Fass ist unbeeindruckt."
+  isle_lantern_round_yard_hint: "Und die Werft, am Ostende vom Kai."
   isle_gull_thief_title: "Die Möwendiebin"
   isle_gull_thief_chip: "Was verloren?"
   isle_gull_thief_pitch: ["Meine Brille. Messingrand. Von einer Möwe so groß wie ein Hund von der Nase geklaut.", "Sie hockt da, wo der Fisch ist, dann wo der Wind ist, dann wo's am höchsten ist.", "Folg den Federn. Bring sie unbepickt zurück, wenn du kannst."]
@@ -2219,15 +2255,15 @@ talk:
   isle_gull_thief_active_chip: "Wegen der Möwe …"
   isle_gull_thief_done_chip: "Deine Brille."
   isle_gull_thief_done: ["Oh! Da bist du ja. … Die Brille, mein ich. Du bist auch in Ordnung.", "Jetzt seh ich, wie klein du bist. Nimm das, mit Dank."]
-  isle_gull_thief_fishmarket_found: "Federn. Fischköpfe. Die Vorstellung einer Möwe von einem Picknick. Keine Brille."
-  isle_gull_thief_fishmarket_hint: "Fang am Fischmarkt an. Möwen lassen kein Mittagessen aus."
-  isle_gull_thief_rocks_found: "Auf den Aussichtsfelsen: eine Feder, ein Knopf und eine sehr selbstgefällige Abwesenheit von Möwe."
-  isle_gull_thief_rocks_hint: "Dann die windigen Felsen über dem Oststrand."
-  isle_gull_thief_hill_found: "In einem Nest aus Seil und Schnur auf dem hohen Hügel: Messingränder. Molls Brille. Kaum bepickt."
-  isle_gull_thief_hill_hint: "Zuletzt der höchste Punkt über dem Hafen. Südwesten, den Hügel hoch."
+  isle_gull_thief_fishhall_found: "Federn. Fischköpfe. Die Vorstellung einer Möwe von einem Picknick. Keine Brille."
+  isle_gull_thief_fishhall_hint: "Fang an der Fischhalle an. Möwen lassen kein Mittagessen aus."
+  isle_gull_thief_pier_found: "Am windigen Ende vom Landungspier: eine Feder, ein Knopf und eine sehr selbstgefällige Abwesenheit von Möwe."
+  isle_gull_thief_pier_hint: "Dann das windige Ende vom Landungspier."
+  isle_gull_thief_belvedere_found: "In einem Nest aus Seil und Schnur auf dem Gate Belvedere: Messingränder. Molls Brille. Kaum bepickt."
+  isle_gull_thief_belvedere_hint: "Zuletzt der höchste Punkt über dem Hafen. Das Gate Belvedere, oben an der Rampe."
   isle_high_notes_title: "Hohe Töne"
   isle_high_notes_chip: "Schreibst du ein Lied?"
-  isle_high_notes_pitch: ["Dem Hafen-Shanty fehlt die Tonart. Jedes gute Shanty klaut seine von einer Glocke.", "Läute die drei Glocken am Südkai — die tiefe, die Turmglocke, die hohe.", "Ich hör von hier aus zu. Irgendwie."]
+  isle_high_notes_pitch: ["Dem Hafen-Shanty fehlt die Tonart. Jedes gute Shanty klaut seine von einer Glocke.", "Läute die drei Glocken am Kai — die große, die am Türmchen, die hohe.", "Ich hör von hier aus zu. Irgendwie."]
   isle_high_notes_accept: "Ich läute sie."
   isle_high_notes_accepted: ["Läute sie, als würdest du's ernst meinen!"]
   isle_high_notes_decline: "Vielleicht später."
@@ -2236,14 +2272,14 @@ talk:
   isle_high_notes_done_chip: "Ich hab geläutet."
   isle_high_notes_done: ["Bass, Refrain, Ping! ♪ Drei Glocken am Kai und die Flut kommt herein … ♪ Es ist fertig!", "Erste Tantiemen. Allererste. Sag's nicht den anderen Musikern."]
   isle_high_notes_wharf_found: "Bong. Tief und rund — das ist die Basslinie."
-  isle_high_notes_wharf_hint: "Die Kaiglocke hängt am Wasser, am Südende."
+  isle_high_notes_wharf_hint: "Die Kaiglocke steht am Wasser, neben dem Landungspier."
   isle_high_notes_low_found: "Ein mittlerer Ton, ein bisschen gesprungen. Perfekt für einen Refrain."
-  isle_high_notes_low_hint: "Die Turmglocke — unten im Glockenturm."
+  isle_high_notes_low_hint: "Die Turmglocke — am Fuß vom Türmchen des Hafenmeisters."
   isle_high_notes_high_found: "Ein heller, hoher Ping. Irgendwo am Kai weint Tobin."
-  isle_high_notes_high_hint: "Und die hohe Glocke, oben im Turm. Da klettert keiner hoch — versuch's mit einem Pfeil."
+  isle_high_notes_high_hint: "Und die hohe Glocke, oben am Türmchen. Da klettert keiner hoch — versuch's mit einem Pfeil."
   isle_missing_view_title: "Die verlorene Aussicht"
   isle_missing_view_chip: "Kann ich helfen?"
-  isle_missing_view_pitch: ["Ich hab die perfekte Aussicht gemalt und vergessen, wo ich saß. Drei Skizzen, ein Bild.", "Eine Brücke über träges Wasser. Ein See voller Seerosen. Ein Schrein unter alten Bäumen.", "Alles im Westen, glaub ich. Flüsterwald. Stell dich hin, wo ich saß, dann spürst du's."]
+  isle_missing_view_pitch: ["Ich hab die perfekte Aussicht gemalt und vergessen, wo ich saß. Drei Skizzen, ein Bild.", "Eine Brücke über träges Wasser. Ein Becken unter fallendem Wasser. Ein Schrein unter alten Bäumen.", "Alles im Westen, glaub ich. Flüsterwald. Stell dich hin, wo ich saß, dann spürst du's."]
   isle_missing_view_accept: "Ich finde sie."
   isle_missing_view_accepted: ["Such Orte, die aussehen, als hätte sie gerade jemand gemalt."]
   isle_missing_view_decline: "Gerade nicht."
@@ -2251,15 +2287,15 @@ talk:
   isle_missing_view_active_chip: "Wegen der Aussichten …"
   isle_missing_view_done_chip: "Ich hab sie gefunden."
   isle_missing_view_done: ["Alle drei? Dann hab ich nicht geträumt. Erleichternd — manchmal tu ich das.", "Wenn das Bild fertig ist, bist du drin. Klein. Sehr klein. Winkend."]
-  isle_missing_view_bridge_found: "Die Kreuzungsbrücke — ja, die erste Skizze: Wasser, so träge, dass es nachdenkt."
-  isle_missing_view_bridge_hint: "Die Brücke ist da, wo die Straße in die Wildnis führt."
-  isle_missing_view_lilies_found: "Der Seerosensee. So viele Seerosen, dass man drüberlaufen könnte. Bitte nicht."
-  isle_missing_view_lilies_hint: "Die Seerosen sind weit im Westen — ein See, den die Frösche für ihren halten."
-  isle_missing_view_shrine_found: "Der Alte Schrein. Auf einem Stein klebt ein Klecks grüne Farbe. Fenna saß genau hier."
-  isle_missing_view_shrine_hint: "Der Schrein liegt im Norden, tief im Flüsterwald, unter den ältesten Bäumen."
+  isle_missing_view_bridge_found: "Die Tarn Bridge — ja, die erste Skizze: Wasser, so träge, dass es nachdenkt."
+  isle_missing_view_bridge_hint: "Die Brücke ist oben am Tarn, wo das Wasser den Berg verlässt."
+  isle_missing_view_veil_found: "Der Veil. Das Wasser fällt so weich, als wär's gemalt. Wär's auch fast."
+  isle_missing_view_veil_hint: "Das Becken liegt unter der Brücke, in einer grünen Senke am Fuß der Fälle."
+  isle_missing_view_shrine_found: "Der Whisper Shrine. Auf einem Stein klebt ein Klecks grüne Farbe. Fenna saß genau hier."
+  isle_missing_view_shrine_hint: "Der Schrein liegt im Nordwesten, tief im Flüsterwald, unter den ältesten Bäumen."
   isle_swarm_season_title: "Schwarmzeit"
   isle_swarm_season_chip: "Schwarm verloren?"
-  isle_swarm_season_pitch: ["Meine Königin ist im Morgengrauen mit einem Schwarm los. Bienen folgen ihr wie Klatsch Fry folgt.", "Zuerst fliegt sie immer zu den goldenen Riesenblumen — da kommst du nicht hoch, aber den Schwarm kannst du sehen.", "Dann schaut sie nach den alten Bienenhöfen, nördlich und südlich vom Haus. Folg ihrer Spur."]
+  isle_swarm_season_pitch: ["Meine Königin ist im Morgengrauen mit einem Schwarm los. Bienen folgen ihr wie Klatsch Fry folgt.", "Zuerst fliegt sie immer in die höchste Krone — da kommst du nicht hoch, aber den Schwarm kannst du sehen.", "Dann schaut sie nach dem Bienenhof, und dann hat sie Durst. Folg ihrer Spur."]
   isle_swarm_season_accept: "Ich spür sie auf."
   isle_swarm_season_accepted: ["Hörst du Summen, geh hin. Hörst du wütendes Summen, geh schneller."]
   isle_swarm_season_decline: "Gerade nicht."
@@ -2267,26 +2303,26 @@ talk:
   isle_swarm_season_active_chip: "Wegen des Schwarms …"
   isle_swarm_season_done_chip: "Sie kommt heim."
   isle_swarm_season_done: ["Ich hör sie! Das ist das 'Bin daheim, mach kein Theater'-Summen.", "Nimm das. Und ein Glas, wenn der Met fertig ist. Frag in einem Monat. Frag nett."]
-  isle_swarm_season_flowers_found: "Da — ein gold-schwarzer Schleier um die riesigen Blütenköpfe. Der Schwarm, beim Angeben."
-  isle_swarm_season_flowers_hint: "Die goldenen Riesenblumen stehen südöstlich vom Haus. Schau zu ihnen hoch."
-  isle_swarm_season_north_found: "Der nördliche Bienenhof summt. Ein paar Nachzügler sagen, sie war hier."
-  isle_swarm_season_north_hint: "Der nördliche Bienenhof — die Straße hoch vom Haus."
-  isle_swarm_season_south_found: "Die südlichen Stöcke summen vor Klatsch. Die Königin war hier — und fliegt heim."
-  isle_swarm_season_south_hint: "Der südliche Bienenhof, hinter dem Haus Richtung Ödnis."
+  isle_swarm_season_crown_found: "Da — ein gold-schwarzer Schleier um die höchste Krone. Der Schwarm, beim Angeben."
+  isle_swarm_season_crown_hint: "Der höchste Baum steht südwestlich vom Haus. Schau von hier zu seiner Krone hoch."
+  isle_swarm_season_yard_found: "Der Bienenhof summt. Ein paar Nachzügler sagen, sie war hier."
+  isle_swarm_season_yard_hint: "Der Bienenhof — nordwestlich vom Haus, am Pfad."
+  isle_swarm_season_mere_found: "Am Steg trinken Bienen in einer ordentlichen kleinen Reihe. Die Königin war hier — und fliegt heim."
+  isle_swarm_season_mere_hint: "Bienen trinken auch. Der Steg am Mirror Mere, gleich südlich vom Haus."
   isle_summit_souvenir_title: "Ein Andenken vom Gipfel"
   isle_summit_souvenir_chip: "Immer noch verlaufen?"
-  isle_summit_souvenir_pitch: ["Ehrlich gesagt: Ich geh da nicht hoch. Meine Beine haben Beschwerde eingereicht.", "Aber du? Stell dich ganz oben auf den Skyreach — und dann zu den goldenen Weiden daneben.", "Dann erzähl mir, wie's war. Lüg ein bisschen, falls es langweilig war."]
+  isle_summit_souvenir_pitch: ["Ehrlich gesagt: Ich geh da nicht hoch. Meine Beine haben Beschwerde eingereicht.", "Aber du? Stell dich ganz oben auf den Skyreach. Auf seiner Schulter steht auch ein alter Steinhaufen.", "Dann erzähl mir, wie's war. Lüg ein bisschen, falls es langweilig war."]
   isle_summit_souvenir_accept: "Ich geh hoch."
-  isle_summit_souvenir_accepted: ["Im Prospekt steht 'das Bergtor, dann der Wind'. Ich halte das immer noch für Poesie."]
+  isle_summit_souvenir_accepted: ["Im Prospekt steht 'der Pfad, dann die Glocke'. Ich halte das immer noch für Poesie."]
   isle_summit_souvenir_decline: "Heute nicht."
-  isle_summit_souvenir_declined: ["Schon gut. Ich zeichne den Brunnen. Nochmal."]
+  isle_summit_souvenir_declined: ["Schon gut. Ich zeichne das Marktkreuz. Nochmal."]
   isle_summit_souvenir_active_chip: "Wegen des Gipfels …"
   isle_summit_souvenir_done_chip: "Ich war oben."
   isle_summit_souvenir_done: ["Wirklich? Wie ist es? Nein — sag nichts. Doch — sag's. Windig, oder?", "Für dich. Ich hab's für eine Postkarte aufgehoben, aber du bist besser als eine Postkarte."]
-  isle_summit_souvenir_summit_found: "Die Spitze des Skyreach. Die ganze Insel unter dir, klein wie eine Karte."
-  isle_summit_souvenir_summit_hint: "Der Gipfel — durchs Bergtor, dann trägt dich der Aufwind."
-  isle_summit_souvenir_willows_found: "Die Goldenen Weiden. Die Blätter klingen wie Münzen. Pim würde das lieben."
-  isle_summit_souvenir_willows_hint: "Die goldenen Weiden wachsen auf der hohen Schulter westlich vom Gipfel."
+  isle_summit_souvenir_summit_found: "Die High Bell, die Spitze des Skyreach. Die ganze Insel unter dir, klein wie eine Karte."
+  isle_summit_souvenir_summit_hint: "Der Gipfel — durchs Westtor raus, dann der Pfad, der einmal um den Fels führt."
+  isle_summit_souvenir_cairn_found: "Der Steinhaufen auf der Schulter. Jemand hat einen Knopf auf den obersten Stein gelegt. Pim würde das lieben."
+  isle_summit_souvenir_cairn_hint: "Der Steinhaufen steht auf der Schulter des Berges, gleich neben dem Gipfelpfad."
   isle_hermits_minute_title: "Die Minute des Einsiedlers"
   isle_hermits_minute_chip: "Darf ich mich setzen?"
   isle_hermits_minute_pitch: ["Setz dich ein Weilchen zu mir. Nicht reden, nicht rumhüpfen, nicht in der Tasche kramen.", "Gib ihm ungefähr vierzig Atemzüge. Dann fängt der Wald an, dir zu zeigen, was er so macht.", "Und komm wieder, wenn es dunkel ist. Nachts klingt alles ganz anders, versprochen."]
@@ -2303,7 +2339,7 @@ talk:
   isle_hermits_minute_night_hint: "Komm nach Einbruch der Dunkelheit wieder, gleiche Stelle, und steh wieder still."
   isle_night_light_title: "Nachtlicht"
   isle_night_light_chip: "Leuchtende Pilze?"
-  isle_night_light_pitch: ["Nach Einbruch der Dunkelheit leuchten drei der Riesenpilze hier. Blassblau an den Lamellen.", "Stell dich vor dem Morgen unter alle drei. Nicht anfassen, nicht ablecken, keine Namen geben.", "Einer bei meinem Beet, einer über dem Nordpfad, einer im Süden hinterm Lager."]
+  isle_night_light_pitch: ["Nach Einbruch der Dunkelheit leuchten drei der Riesenpilze hier. Blassblau an den Lamellen.", "Stell dich vor dem Morgen unter alle drei. Nicht anfassen, nicht ablecken, keine Namen geben.", "Einer gleich östlich von meinem Beet, zwei dahinter auf der Südseite."]
   isle_night_light_accept: "Ich finde sie."
   isle_night_light_accepted: ["Nimm eine Fackel mit. Nicht fürs Licht — für den Mut."]
   isle_night_light_decline: "Heute nicht."
@@ -2311,40 +2347,40 @@ talk:
   isle_night_light_active_chip: "Wegen der Pilze …"
   isle_night_light_done_chip: "Ich hab alle drei gesehen."
   isle_night_light_done: ["Alle drei! Du hast das Auge dafür. Oder Glück. Hier draußen dasselbe.", "Und ein Rat: Die blauen sind sicher. Die anderen blauen nicht."]
-  isle_night_light_west_cap_found: "Der erste Hut leuchtet wie eine Lampe im Nebel. Du fühlst dich etwas klüger. Bist du nicht."
-  isle_night_light_west_cap_hint: "Der erste steht gleich westlich von meinem Beet — der hohe rote."
-  isle_night_light_north_cap_found: "Der zweite summt. Pilze summen nicht. Der hier schon."
-  isle_night_light_north_cap_hint: "Der zweite beugt sich nordöstlich über den Pfad."
+  isle_night_light_east_cap_found: "Der erste Hut leuchtet wie eine Lampe im Nebel. Du fühlst dich etwas klüger. Bist du nicht."
+  isle_night_light_east_cap_hint: "Der erste steht gleich östlich von meinem Beet, den Hang runter."
+  isle_night_light_tall_cap_found: "Der zweite summt. Pilze summen nicht. Der hier schon."
+  isle_night_light_tall_cap_hint: "Der zweite ist der hohe, südöstlich von hier."
   isle_night_light_south_cap_found: "Der dritte wirft blaues Licht übers Gras. Glühwürmchen kommen, um mit ihm zu streiten."
-  isle_night_light_south_cap_hint: "Der dritte steht im Süden, hinter dem Holzfällerlager — ein Riese unter Riesen."
+  isle_night_light_south_cap_hint: "Der dritte steht im Südwesten, hinter meinem Beet."
   isle_long_shot_title: "Odds Mulligans Außenseiterwette"
   isle_long_shot_chip: "Was ist die Wette?"
-  isle_long_shot_pitch: ["Drei Minuten. Du läufst zum Bergtor, klatschst auf den Stein und läufst zu mir zurück.", "Himmelswege erlaubt. Pads erlaubt. Teleports — das merk ich.", "Gewinnst du, zahl ich doppelt. Verlierst du, erzähl ich's allen. Die Uhr läuft, wenn du Ja sagst."]
+  isle_long_shot_pitch: ["Neunzig Sekunden. Du läufst zum Westtor, klatschst auf den Stein und läufst zu mir zurück.", "Pferde erlaubt. Teleports — das merk ich.", "Gewinnst du, zahl ich doppelt. Verlierst du, erzähl ich's allen. Die Uhr läuft, wenn du Ja sagst."]
   isle_long_shot_accept: "Abgemacht."
   isle_long_shot_accepted: ["Die Uhr läuft! Warum stehst du noch hier?!"]
   isle_long_shot_decline: "Keine Wette."
   isle_long_shot_declined: ["Klug. Langweilig, aber klug."]
   isle_long_shot_active_chip: "Läuft noch!"
   isle_long_shot_done_chip: "Zurück! Zahl!"
-  isle_long_shot_done: ["Unter drei! Ich würd deine Stiefel auf Federn prüfen, wenn ich nicht zahlen müsste.", "Doppelt, wie versprochen. Sag's nicht Vince."]
+  isle_long_shot_done: ["Unter neunzig! Ich würd deine Stiefel auf Federn prüfen, wenn ich nicht zahlen müsste.", "Doppelt, wie versprochen. Sag's nicht Vince."]
   isle_long_shot_fail: ["Zeit! Ich hab schnellere Schnecken gesehen. Komm wieder, wenn du dich gedehnt hast."]
-  isle_long_shot_gate_found: "Du klatschst aufs Bergtor. Jetzt zurück zu Odds — lauf!"
-  isle_long_shot_gate_hint: "Das Bergtor — im Norden, hinter dem Brunnenplatz und die Große Treppe hoch."
+  isle_long_shot_gate_found: "Du klatschst aufs Westtor. Jetzt zurück zu Odds — lauf!"
+  isle_long_shot_gate_hint: "Das Westtor — die Gasse runter nach Westen, Richtung Berg."
   # Skill strands (listener/Strands.java, 2026-12-03). goal.* drops into "ich würde hier anfangen: {goal}."
   strand:
     goal:
       ledger: "Miss Ledger"
-      quartermaster: "der Quartermaster hinter dem kleinen Markt"
+      quartermaster: "der Quartermaster am Lagerhaus"
       stash: "dein Vorrat im Journal"
       kit: "deine Combat-Ausrüstung aus Vex' Schutt"
       rites: "die vier Riten der Borderlands"
       far_waste: "das Ödland hinter der Altar-Linie"
       pathwarden: "der Pathwarden im Kolosseum"
       foreman: "der Shaft Foreman in der Shabby Mine"
-      surveyor: "der Surveyor, tiefer in der Shabby Mine"
+      surveyor: "der Surveyor am Miner's Leap"
       trolls: "die Erz-Trolle in der Shabby Mine"
       ore_hall: "die Erzhalle der Shabby Mine"
-      vex: "Sergeant Vex am Tor zu den Borderlands, östlich von Tempers Schmiede"
+      vex: "Sergeant Vex am Tor zu den Borderlands, südöstlich von Lullvane"
       mine_isle: "die Mining-Insel und Old Wick"
       otto: "Otto Brassbuckle auf der Mining-Insel"
       kalle: "Kalles Kettenschacht auf der Mining-Insel"
@@ -2353,12 +2389,12 @@ talk:
       undercroft: "das Undercroft auf der Mining-Insel"
       gorm: "Meister Gorms Kernschmiede in den Lullveins"
       mining: "mehr Mining, egal wo du gräbst"
-      assayer: "der Assayer auf Ore Ridge"
+      assayer: "der Assayer in Southridge"
       cinder: "Cinder in ihrem Lager in den Borderlands"
       warden: "der Rite Warden in den Borderlands"
       farmer: "der Farmer auf den Feldern von Clucksworth"
       farm_isle: "die Farming-Insel"
-      forager: "der Forager im Lumber Camp"
+      forager: "der Forager im Timber Yard"
       forage_isle: "die Foraging-Insel"
       fishmonger: "der Fishmonger am Fischmarkt"
       tackle: "Tackle in Anker Harbour"
@@ -2370,13 +2406,13 @@ talk:
     # the combat road: the Rite Warden's catcher and his re-tuning (listener/FightRoad.java, RiteTuning.java)
     warden_catcher: "Halt still. Dieser Knoten ist ein Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole."
     warden_boss_waits: "Dein Boss steht am Altar und heilt sich. Geh hin und mach ein Ende."
-    warden_has_vial: "Du trägst {boss} bei dir. Der Altar liegt südlich von hier, unter dem Lichtstrahl: Phiole in die Hand, Rechtsklick aufs graue Pulver."
+    warden_has_vial: "Du trägst {boss} bei dir. Der Altar liegt ein paar Schritte östlich von hier, unter dem Lichtstrahl: Phiole in die Hand, Rechtsklick aufs graue Pulver."
     warden_essence: "Dein Fänger hält {n} von {of}. Töte weiter, diesseits des Altars."
     tune_offer: "Die ruft {boss}. Für {cost} Münzen stimme ich sie auf einen anderen um. Auf welchen?"
     tune_leave:
       label: "Lass sie so"
       echo: "Lass sie, wie sie ist."
-    tune_left: "Dann bleibt sie, wie sie ist. Der Altar liegt südlich von hier."
+    tune_left: "Dann bleibt sie, wie sie ist. Der Altar liegt ein paar Schritte östlich von hier."
     tune_no_vial: "Halt mir die Phiole hin, in der Hand."
     tune_poor: "Vierzig Münzen, {player}. Die Toten arbeiten umsonst; ich nicht."
     tune_done: "Fertig. Jetzt ruft sie {boss}."
@@ -2394,7 +2430,7 @@ cast:
     farewell: ["Pass auf die Kante auf. Das Wasser ist kalt, und ich spring nicht."]
     topics:
       - label: "Wer bist du eigentlich?"
-        lines: ["Egon. Ich rüste Boote aus. Steht schon im Namen.", "Dreißig Jahre auf diesem Pier. Boote kommen nackt an und gehen aufgetakelt."]
+        lines: ["Ich rüste Boote aus. Steht ja schon in meinem Namen.", "Dreißig Jahre auf diesem Pier. Boote kommen nackt an und gehen aufgetakelt."]
       - label: "Was ist das hier?"
         lines: ["Anker Harbour. Boote rein, Fracht raus.", "Die Capital ist die Straße rauf. Dahinter die Minen."]
       - label: "Irgendwelche Tipps?"
@@ -2409,7 +2445,7 @@ cast:
     greet_new: ["Axt-neugierig, {player}? Gut. Bäume fällen sich nicht von selbst."]
     greet: ["{player}! In letzter Zeit Bäume fallen hören?", "Schon Muskelkater, {player}? Gut."]
     greet_grad: ["Da ist ja der Holzfäller-Profi. Die Bäume tuscheln immer noch über dich, {player}."]
-    idle: ["Baum fällt!… sorry. Gewohnheit.", "Die Eiche guckt mich komisch an.", "Birke ist nur Eiche, die aufgegeben hat.", "Nenn mich Forager. Klingt netter."]
+    idle: ["Baum fällt!… sorry. Gewohnheit.", "Die Eiche guckt mich komisch an.", "Birke ist nur Eiche, die aufgegeben hat.", "Jemand sollte das Schild neu malen. Forager klingt netter."]
     farewell: ["Pass auf deine Zehen auf. Äxte tun's nicht."]
     topics:
       - label: "Lumberjack oder Forager?"
@@ -2423,7 +2459,7 @@ cast:
     on_decline: ["Notiert. Mit Enttäuschung."]
     returning:
       - "Kohlestand: immer noch null, {player}. Hab nachgezählt. Zweimal."
-      - "§eOre Ridge§f. Hügel hinter dem Markt. Zwanzig Stück."
+      - "§eShabby Mine§f, unten in Southridge. Zwanzig Stück."
     greet_new: ["Ah. {player}. Du stehst auf meiner Liste."]
     greet: ["{player}. Inventar sieht gesund aus. Verdächtig gesund.", "{player}. Immer noch auf meiner Liste. Gute Liste."]
     greet_grad: ["{player}. Seite zwölf in meinem Buch. Die gute Seite."]
@@ -2575,7 +2611,7 @@ cast:
       - label: "Die Narbe?"
         lines: ["Trainingsunfall.", "Das Training hat gewonnen."]
   farm_isle_guide:
-    greet_new: ["Harlow. Das Pad zur Farming-Insel ist den Weg runter, {player}. Elsie bringt dir den Rest bei."]
+    greet_new: ["Das Pad zur Farming-Insel ist den Weg runter, {player}. Elsie bringt dir den Rest bei."]
     greet: ["Guter Boden heute, {player}."]
     idle: ["Der Boden drüben auf der Farming-Insel ist besser als hier. Sag dem Bauern nicht, dass ich das gesagt hab.", "Das Pad wummert den ganzen Tag. Ich hör's seit Jahren nicht mehr.", "Auf einem Halm kauen hilft mir beim Denken. Hilft nicht wirklich, aber ich probier's weiter."]
     farewell: ["Knie beugen auf dem Pad. Keine Experimente."]
@@ -2603,7 +2639,7 @@ cast:
       - label: "Tipps?"
         lines: ["Die Bank gewinnt immer.", "Ich bin der Cousin der Bank. Mir geht's gut."]
       - label: "Hast du wirklich Glück?"
-        lines: ["Lucky Vince. Steht im Namen.", "Namen lügen, {player}."]
+        lines: ["Steht doch in meinem Namen.", "Namen lügen, {player}."]
     greet_legend: ["{player}! Hundert drauf, der irre König ist nur ein Märchen. Dabei?"]
     greet_doubt: ["{player}. Die Wette mit dem König? Gilt nicht mehr. Frag nicht."]
     story:
@@ -2839,7 +2875,7 @@ cast:
     decline: "Gerade nicht, Nell."
     on_accept: ["Danke! Ich lass meine Lampe an, bis du zurück bist."]
     on_decline: ["Okay. Ich frag später nochmal. Fragen kann ich gut."]
-    greet_new: ["Hi! Bist du neu? Ich bin Nell."]
+    greet_new: ["Hi! Bist du neu? Dich hab ich noch nie bei den Glocken gesehen."]
     greet: ["Hi, {player}! Ich hab einen neuen Ton gelernt. Es ist derselbe Ton."]
     greet_grad: ["Hi, {player}! Ich hab einen neuen Ton gelernt. Es ist derselbe Ton."]
     greet_doubt: ["Mütterchen Berit hat mich wieder 'kleines Fräulein' genannt."]
@@ -2949,13 +2985,13 @@ cast:
     farewell: ["Guten Wind. Oder wenigstens trockenen."]
     topics:
       - label: "Was ist die Halcyon?"
-        lines: ["Versorgungs-Himmelsschiff. Kommt alle paar Glocken über den Nordrand.", "Lässt eine Kiste am Seil runter, ein Kahn fängt sie. Meistens."]
+        lines: ["Versorgungsschiff. Das große draußen vor Anker, zu tief für den Kai.", "Sie lässt ihre Kisten runter, die Boote fangen sie. Meistens."]
       - label: "Wo fang ich an?"
         lines: ["§dMiss Ledger§f in der Capital weiß, wo es für dich langgeht. Der gelbe Pfeil kennt den Weg.", "Danach? Dieser Hafen hat mehr Geschichten als Seepocken."]
   crane_hand:
     greet_new: ["Kopf einziehen, {player}. Der Kran tut's nicht."]
     greet: ["{player}! Weg vom Haken."]
-    idle: ["Hoch damit! Schön langsam, so wie's mir meine Oma beigebracht hat.", "Der Kran ist älter als der Hafen. Ich halt ihn mit Öl und Komplimenten bei Laune.", "Kiste auf den Kahn, Kahn zum Markt, Markt in deine Taschen. So läuft die Kette.", "Eines Tages heb ich die ganze Halcyon aus dem Himmel. Der Kran sieht das anders."]
+    idle: ["Hoch damit! Schön langsam, so wie's mir meine Oma beigebracht hat.", "Der Kran ist älter als der Hafen. Ich halt ihn mit Öl und Komplimenten bei Laune.", "Kiste auf den Kahn, Kahn zum Markt, Markt in deine Taschen. So läuft die Kette.", "Eines Tages heb ich die ganze Halcyon aus dem Wasser. Der Kran sieht das anders."]
     farewell: ["Schwenkbereich frei!"]
     topics:
       - label: "Wie funktioniert der Kran?"
@@ -2995,13 +3031,13 @@ cast:
   painter:
     greet_new: ["Nicht bewegen — das Licht auf dir ist perfekt, {player}. … Jetzt ist es weg."]
     greet: ["{player}! Willst du gemalt werden?"]
-    idle: ["Grün, mehr Grün. Nein, nicht das Grün. Das andere.", "Die Windmühle hält für mich nicht still. Natürlich ist der Wind schuld.", "Jede Aussicht auf dieser Insel ist ein Bild, das noch keiner fertig gemalt hat.", "Ich hab diese Mühle elfmal gemalt. Sie wird jedes Mal ein bisschen sturer."]
+    idle: ["Grün, mehr Grün. Nein, nicht das Grün. Das andere.", "Die Schiffe halten für mich nicht still. Natürlich ist die Flut schuld.", "Jede Aussicht auf dieser Insel ist ein Bild, das noch keiner fertig gemalt hat.", "Ich hab diesen Hafen elfmal gemalt. Er wird jedes Mal ein bisschen sturer."]
     farewell: ["Find mir eine Aussicht!"]
     topics:
       - label: "Was malst du?"
-        lines: ["Die Mühle. Schon wieder. Meine elfte Mühle.", "Die anderen zehn waren Übung."]
+        lines: ["Den Hafen. Schon wieder. Mein elfter Hafen.", "Die anderen zehn waren Übung."]
       - label: "Beste Aussicht?"
-        lines: ["Frag Stellan oben am Gipfel. Der sagt: die Sterne.", "Ich sag: die, zu der du gelaufen bist."]
+        lines: ["Die High Bell, oben auf dem Gipfel. Sagen alle.", "Ich sag: die, zu der du gelaufen bist."]
   hermit:
     greet_new: ["Oh, hallo, {player}. Entschuldige, ich hab dich bei den Vögeln nicht gehört."]
     greet: ["Du bist wiedergekommen! Die Bäume meinten, du würdest, und sie irren sich selten."]
@@ -3015,11 +3051,11 @@ cast:
   bookie:
     greet_new: ["Frische Beine! Ich geb dir vier zu eins, {player}."]
     greet: ["{player}! Fühlst du dich heute schnell?"]
-    idle: ["Quote auf die nächste Halcyon? Sechs Minuten. Es sind immer sechs.", "Vince macht Glücksspiele. Ich mach Beinspiele.", "Ich zähl meine Münzen zweimal. Einmal für mich und einmal fürs Finanzamt.", "Wette nie gegen einen Sprinter in guten Stiefeln."]
+    idle: ["Quote, dass die Halcyon heute ausläuft? Schlecht. Die ist immer schlecht.", "Vince macht Glücksspiele. Ich mach Beinspiele.", "Ich zähl meine Münzen zweimal. Einmal für mich und einmal fürs Finanzamt.", "Wette nie gegen einen Sprinter in guten Stiefeln."]
     farewell: ["Lauf nicht weg. Außer ich hab dich dafür bezahlt."]
     topics:
       - label: "Was ist die Wette?"
-        lines: ["Berühr das Bergtor und sei in drei Minuten zurück. Leichtes Geld.", "Himmelswege zählen. Teleports nicht. Da gibt's einen Unterschied, rechtlich."]
+        lines: ["Berühr das Westtor und sei in neunzig Sekunden zurück. Leichtes Geld.", "Pferde zählen. Teleports nicht. Da gibt's einen Unterschied, rechtlich."]
       - label: "Und Vince?"
         lines: ["Netter Mann. Schreckliche Quoten. Meine sind schlechter, aber ich lächle mehr."]
   mushroom_forager:
@@ -3035,13 +3071,13 @@ cast:
   lost_tourist:
     greet_new: ["Oh! Ein Einheimischer! Hallo, {player}! Ist das der Gipfel?"]
     greet: ["{player}! Ich hab mich heute vier Blöcke bewegt. Fortschritt!"]
-    idle: ["Ich glaub, die Karte steht auf dem Kopf. Oder die Insel. Schwer zu sagen.", "Im Prospekt stand 'ein kurzer Spaziergang zum Gipfel'. Ich spaziere seit drei Tagen.", "Ist das der große Berg, oder versteckt sich der große dahinter?", "Ich hab diesen Brunnen neunzigmal gezeichnet. Es ist ein sehr schöner Brunnen."]
+    idle: ["Ich glaub, die Karte steht auf dem Kopf. Oder die Insel. Schwer zu sagen.", "Im Prospekt stand 'ein kurzer Spaziergang zum Gipfel'. Ich spaziere seit drei Tagen.", "Ist das der große Berg, oder versteckt sich der große dahinter?", "Ich hab dieses Marktkreuz neunzigmal gezeichnet. Es ist ein sehr schönes Kreuz."]
     farewell: ["Wenn du den Gipfel siehst, grüß ihn von mir!"]
     topics:
       - label: "Wo kommst du her?"
         lines: ["Von einer anderen Insel. Einer flachen. Sehr flach. Deshalb bin ich hier."]
       - label: "Wie komm ich auf den Skyreach?"
-        lines: ["Im Prospekt steht 'das Bergtor, dann der Wind'.", "Ich dachte, das sei Poesie. Ist das keine Poesie?"]
+        lines: ["Im Prospekt steht 'der Pfad, dann die Glocke'.", "Ich dachte, das sei Poesie. Ist das keine Poesie?"]
   rite_keeper:
     accept: "Ich zünde es an."
     decline: "Noch nicht."
@@ -3125,7 +3161,7 @@ cast:
   stall_tack:
     greet_new: ["Hallo, {player}! Brauchst du einen Nagel? Ein Seil? Von allem ein bisschen?"]
     greet: ["Schon wieder da, {player}? Was vergessen, oder?"]
-    idle: ["Seile, Nägel, Schnallen, Haken! Alles, was ein beschäftigter Inselmensch vergisst!", "Heute Morgen hab ich alle Nägel nach Größe sortiert. Ein Kunde hat sie in fünf Minuten durcheinandergebracht.", "Die Bergleute sagen, der Ore Ridge frisst eine Spitzhacke pro Woche. Gut fürs Geschäft, schlecht für Spitzhacken.", "Jedes Kleinteil auf diesem Tisch hat schon mal jemandem den Tag gerettet."]
+    idle: ["Seile, Nägel, Schnallen, Haken! Alles, was ein beschäftigter Inselmensch vergisst!", "Heute Morgen hab ich alle Nägel nach Größe sortiert. Ein Kunde hat sie in fünf Minuten durcheinandergebracht.", "Die Bergleute sagen, die Shabby Mine frisst eine Spitzhacke pro Woche. Gut fürs Geschäft, schlecht für Spitzhacken.", "Jedes Kleinteil auf diesem Tisch hat schon mal jemandem den Tag gerettet."]
     farewell: ["Komm wieder, wenn was kaputtgeht!"]
     topics:
       - label: "Was verkauft sich am besten?"
@@ -3185,7 +3221,7 @@ cast:
   larder:
     greet_new: ["Hallo, {player}! Du hast nicht zufällig Weizen dabei?"]
     greet: ["{player}! Die Vorratskammer ist immer noch hungrig."]
-    idle: ["Die Markthalle verputzt jede Woche mehr Brot. Ich weiß nicht, wo all die Leute herkommen.", "Ein leeres Regal ist der traurigste Anblick in der ganzen Hauptstadt.", "Meine Oma hat immer gesagt: Volle Vorratskammer, ruhige Stadt. Sie hatte recht.", "Ich zähl jeden Abend die Säcke. Die Zahlen machen mich nie glücklich."]
+    idle: ["Der Anchor Market verputzt jede Woche mehr Brot. Ich weiß nicht, wo all die Leute herkommen.", "Ein leeres Regal ist der traurigste Anblick in der ganzen Hauptstadt.", "Meine Oma hat immer gesagt: Volle Vorratskammer, ruhige Stadt. Sie hatte recht.", "Ich zähl jeden Abend die Säcke. Die Zahlen machen mich nie glücklich."]
     farewell: ["Bring Weizen! Viel Weizen!"]
     topics:
       - label: "Verdichteter Weizen?"
@@ -3217,7 +3253,7 @@ cast:
   ore_ledger:
     greet_new: ["Hallo, {player}. Zum Graben hier oder zum Helfen?"]
     greet: ["{player}! Heute Kohle für mein Buch dabei?"]
-    idle: ["Seit hundert Jahren kommt Kohle aus diesem Kamm. Meine Bücher decken neunzig davon ab.", "Die Bergleute bringen den Stein, ich die Zahlen. Schmutzige Hände kriegen wir beide.", "Jede Seite in diesem Buch ist ein harter Tag von jemandem in den Stollen.", "Der Ore Ridge gibt viel, aber er gibt nie etwas umsonst."]
+    idle: ["Seit hundert Jahren kommt Kohle aus diesem Kamm. Meine Bücher decken neunzig davon ab.", "Die Bergleute bringen den Stein, ich die Zahlen. Schmutzige Hände kriegen wir beide.", "Jede Seite in diesem Buch ist ein harter Tag von jemandem in den Stollen.", "Southridge gibt viel, aber nie etwas umsonst."]
     farewell: ["Pass auf die losen Steine hier oben auf!"]
     topics:
       - label: "Warum führst du Buch?"
@@ -3271,7 +3307,7 @@ banter:
   # 1 fishmonger · egon · fishmonger
   - ["Egon! Willst du 'nen Fisch?", "Ich will meine Kiste zurück.", "Der Fisch ist IN der Kiste."]
   # 2 forage_pad_guide · lumberjack · forage_pad_guide
-  - ["Lumberjack! Probier das Pad!", "Forager. Und nein. Bäume hüpfen nicht.", "Inselbäume irgendwie schon."]
+  - ["Lumberjack! Probier das Pad!", "Bitte nicht dieses Wort. Und nein. Bäume hüpfen nicht.", "Inselbäume irgendwie schon."]
   # 3 lumberjack · forage_pad_guide
   - ["Twig. Schon wieder Rinde im Haar.", "Das ist ein Look."]
   # 4 farmer · lark · farmer · lark

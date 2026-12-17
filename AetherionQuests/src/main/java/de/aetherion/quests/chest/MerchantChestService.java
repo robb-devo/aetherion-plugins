@@ -242,6 +242,7 @@ public final class MerchantChestService {
             if (!block.getChunk().isLoaded()) {
                 continue;
             }
+            putBack(block);
             if (!isMerchantChest(block)) {
                 if (block.getType() != Material.CHEST) {
                     chests.remove(id);
@@ -253,6 +254,26 @@ public final class MerchantChestService {
         save();
     }
 
+    /**
+     * A chest of the list whose cell is empty is set again: after the main island was rebuilt (2026-12-16) the new
+     * spot beside the merchant comes from {@code merchant-chest.yml}, not from a moderator's hand. It opens toward
+     * the quay (north), the way he looks.
+     */
+    private void putBack(Block target) {
+        if (!target.getType().isAir() || !target.getRelative(BlockFace.DOWN).getType().isSolid()) {
+            return;
+        }
+        target.setType(Material.CHEST, false);
+        if (target.getBlockData() instanceof Directional directional) {
+            directional.setFacing(BlockFace.NORTH);
+            target.setBlockData(directional, false);
+        }
+        if (target.getState() instanceof Chest chest) {
+            chest.getPersistentDataContainer().set(chestKey, PersistentDataType.BYTE, (byte) 1);
+            chest.update(true, false);
+        }
+    }
+
     public void restoreChunk(World world, int chunkX, int chunkZ) {
         for (String id : chests) {
             Block block = blockOf(id);
@@ -262,6 +283,7 @@ public final class MerchantChestService {
             if (block.getX() >> 4 != chunkX || block.getZ() >> 4 != chunkZ) {
                 continue;
             }
+            putBack(block);
             if (isMerchantChest(block)) {
                 ensureFx(block);
             }

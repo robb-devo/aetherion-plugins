@@ -13,7 +13,7 @@ messages:
   no-spawn: "§cNo spawn is set. An admin should stand at the harbour and run §f/hubadmin set harbour§c."
 
 # Menu: left/right edge columns stay glass. Content row slots 10–16.
-# Capital / Farm / Borderlands / Ore Ridge unlock by walking near (discover-radius + title popup).
+# Lullvane / Farm / Borderlands / Timber Yard unlock by walking near (discover-radius + title popup).
 spawns:
   harbour:
     display-name: "Harbour"
@@ -22,24 +22,24 @@ spawns:
     slot: 10
     unlocked-by-default: true
 
-  ore_ridge:
-    display-name: "Ore Ridge"
-    description: "Coal hill near the harbour. Quartermaster's first errand. Walk in to unlock."
-    icon: IRON_ORE
-    slot: 11
+  timber_yard:
+    display-name: "Timber Yard"
+    description: "The sawmill in the Eastwood. Walk in to unlock."
+    icon: OAK_LOG
+    slot: 25
     unlocked-by-default: false
-    discover-radius: 40
+    discover-radius: 30
 
   mines:
-    display-name: "Mines"
-    description: "Shabby Mine mouth. Shaft Foreman runs the first shift."
+    display-name: "Southridge"
+    description: "The mine yard under the headframe. The Shaft Foreman runs the first shift."
     icon: IRON_PICKAXE
     slot: 12
     unlocked-by-default: false
 
   capital:
-    display-name: "Capital"
-    description: "City hub — Skills, Ledger, and the road onward. Walk in to unlock."
+    display-name: "Lullvane"
+    description: "The capital: Miss Ledger, the market and the road onward. Walk in to unlock."
     icon: BELL
     slot: 13
     unlocked-by-default: false

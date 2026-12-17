@@ -80,7 +80,7 @@ public final class CastBook {
                 "Thirty years on this pier. Still counting crates."};
         v.farewell = new String[] {"Mind the edge. Water's cold and I'm not diving."};
         topic(v, "Who are you, exactly?",
-                "Egon. I equip boats. It's in the name.",
+                "I equip boats. Says so right in my name.",
                 "Thirty years on this pier. Boats come in bare and leave rigged.");
         topic(v, "What is this place?",
                 "Anker Harbour. Boats in, cargo out.",
@@ -101,7 +101,7 @@ public final class CastBook {
         v.greet = new String[] {"{player}! Heard any trees fall lately?", "Arms sore yet, {player}? Good."};
         v.greetGrad = new String[] {"There's the chopper. Trees still whisper about you, {player}."};
         v.idle = new String[] {"Timber!… sorry. Habit.", "That oak's looking at me funny.",
-                "Birch is just oak that gave up.", "Call me Forager. It sounds kinder."};
+                "Birch is just oak that gave up.", "Somebody should repaint that sign. Forager sounds kinder."};
         v.farewell = new String[] {"Mind your toes. Axes don't."};
         topic(v, "Lumberjack or Forager?",
                 "Sign says Lumberjack. I say Forager.",
@@ -117,7 +117,7 @@ public final class CastBook {
         v.onDecline = new String[] {"Noted. With disappointment."};
         v.returning = new String[] {
                 "Coal count still zero, {player}. I checked. Twice.",
-                "§eOre Ridge§f. Hill past the market. Twenty lumps."
+                "§eShabby Mine§f, down in Southridge. Twenty lumps."
         };
         v.greetNew = new String[] {"Ah. {player}. You're on my list."};
         v.greet = new String[] {"{player}. Inventory looks healthy. Suspiciously.", "{player}. Still on my list. Good list."};
@@ -278,7 +278,7 @@ public final class CastBook {
                 "Five fish, {player}. Cast. Wait. §eREEL§f on green.",
                 "Miss the window, the fish leaves. So would I."
         };
-        v.greetNew = new String[] {"Tackle. Harbour practice first, {player}. Then the west pad."};
+        v.greetNew = new String[] {"Harbour practice first, {player}. Then the west pad."};
         v.greet = new String[] {"Line's calling, {player}.", "Wind's right. Fish aren't."};
         v.greetGrad = new String[] {"{player}. Real water's on the west pad — Fishing Isle."};
         v.idle = new String[] {
@@ -348,7 +348,7 @@ public final class CastBook {
         topic(v, "What happened here?", "Exams, monsters and paperwork, in that order.", "These days it's mostly paperwork, sadly.");
 
         v = voice("farm_isle_guide");
-        v.greetNew = new String[] {"Harlow. Farming Isle pad's down the road, {player}. Elsie teaches the rest."};
+        v.greetNew = new String[] {"Farming Isle pad's down the road, {player}. Elsie teaches the rest."};
         v.greet = new String[] {"Pad's that way, {player}. Arrow knows.", "Soil's good today, {player}."};
         v.idle = new String[] {
                 "The soil on the Farming Isle is better than here. Don't tell the farmer I said that.",
@@ -385,7 +385,7 @@ public final class CastBook {
         };
         v.farewell = new String[] {"Come back richer. Or poorer. I'm not picky."};
         topic(v, "Any tips?", "House always wins.", "I'm the house's cousin. I do alright.");
-        topic(v, "Are you actually lucky?", "Lucky Vince. It's in the name.", "Names lie, {player}.");
+        topic(v, "Are you actually lucky?", "Says so right in my name.", "Names lie, {player}.");
         v.greetLegend = lines("{player}! A hundred says the mad king's a bedtime story. In?");
         v.greetDoubt = lines("{player}. That bet about the king? Off. Don't ask.");
         story(v, 5, "The mad king?",
@@ -413,7 +413,7 @@ public final class CastBook {
                         "Then the people go quiet too. Keep playing. Please."));
 
         v = voice("eldervale_welcome");
-        v.greetNew = new String[] {"Maren. Eldervale landing, {player}. Ask before you dig deep."};
+        v.greetNew = new String[] {"Eldervale landing, {player}. Ask before you dig deep."};
         v.greet = new String[] {"Back on the mountain, {player}? Good lungs."};
         v.idle = new String[] {
                 "Wrap up warm. Snow comes to Eldervale by nightfall, every single night.",
@@ -472,7 +472,7 @@ public final class CastBook {
                         "So I stopped. I'm very good at stopping."));
 
         v = voice("forage_pad_guide");
-        v.greetNew = new String[] {"Twig! Slime pad → Foraging Isle, {player}. Jump. Arrow's on it."};
+        v.greetNew = new String[] {"Slime pad → Foraging Isle, {player}. Jump. Arrow's on it."};
         v.greet = new String[] {"Pad's right there, {player}. Knees bent!", "Back from the isle, {player}? Smell that spruce!"};
         v.idle = new String[] {
                 "The pad is a bit sticky today. That's the good kind of sticky, I promise.",
@@ -701,7 +701,7 @@ public final class CastBook {
         v.decline = "Not right now, Nell.";
         v.onAccept = new String[] {"Thank you! I'll keep my lamp on till you're back."};
         v.onDecline = new String[] {"Okay. I'll ask again later. I'm good at asking."};
-        v.greetNew = new String[] {"Hi! Are you new? I'm Nell."};
+        v.greetNew = new String[] {"Hi! Are you new? I've never seen you at the bells."};
         v.greet = new String[] {"Hi, {player}! I learned a new note. It's the same note."};
         v.greetGrad = v.greet;
         v.greetDoubt = lines("Mother Berit called me 'little miss' again.");
@@ -802,7 +802,7 @@ public final class CastBook {
                 new Beat("egon", "I want my crate back."),
                 new Beat("fishmonger", "The fish is IN the crate."));
         banter(new Beat("forage_pad_guide", "Lumberjack! Try the pad!"),
-                new Beat("lumberjack", "Forager. And no. Trees don't bounce."),
+                new Beat("lumberjack", "Please, not that word. And no. Trees don't bounce."),
                 new Beat("forage_pad_guide", "Isle trees kind of do."));
         banter(new Beat("lumberjack", "Twig. Bark in your hair again."),
                 new Beat("forage_pad_guide", "It's a look."));
@@ -857,8 +857,8 @@ public final class CastBook {
                 "Keep clear of the crane when it swings. Haul is good, but he's never early."
         };
         v.farewell = new String[] {"Fair winds. Or at least dry ones."};
-        topic(v, "What's the Halcyon?", "Supply skyship. Comes in over the north rim every few bells.",
-                "Lowers a crate on a rope, a skiff catches it. Most days.");
+        topic(v, "What's the Halcyon?", "Supply ship. The big one out at anchor, too deep for the quay.",
+                "She lowers her crates, the boats catch them. Most days.");
         topic(v, "Where do I start?", "§dMiss Ledger§f in the Capital knows where you're headed. The yellow arrow knows the way.",
                 "After that? This harbour has more stories than barnacles.");
 
@@ -869,7 +869,7 @@ public final class CastBook {
                 "Up she goes! Nice and slow, just like my grandmother taught me.",
                 "This crane is older than the harbour. I keep it happy with oil and compliments.",
                 "Crate onto the punt, punt to the market, market into your pockets. That's the chain.",
-                "One day I'll lift the whole Halcyon out of the sky. The crane disagrees."
+                "One day I'll lift the whole Halcyon out of the water. The crane disagrees."
         };
         v.farewell = new String[] {"Clear the swing!"};
         topic(v, "How does the crane work?", "Rope, hook, me shouting. Mostly the shouting.");
@@ -922,13 +922,13 @@ public final class CastBook {
         v.greet = new String[] {"{player}! Come to be painted?"};
         v.idle = new String[] {
                 "Green, more green. No, not that green. The other one.",
-                "The windmill won't hold still for me. I blame the wind, obviously.",
+                "The ships won't hold still for me. I blame the tide, obviously.",
                 "Every view on this island is a painting nobody has finished yet.",
-                "I've painted this mill eleven times. It gets a little more stubborn every time."
+                "I've painted this harbour eleven times. It gets a little more stubborn every time."
         };
         v.farewell = new String[] {"Go find me a view!"};
-        topic(v, "What are you painting?", "The mill. Again. It's my eleventh mill.", "The other ten were practice.");
-        topic(v, "Best view?", "Ask Stellan, up on the summit. He'll say the stars.", "I say: the one you walked to.");
+        topic(v, "What are you painting?", "The harbour. Again. It's my eleventh harbour.", "The other ten were practice.");
+        topic(v, "Best view?", "The High Bell, up on the summit. Everybody says so.", "I say: the one you walked to.");
 
         v = voice("hermit");
         v.greetNew = new String[] {"Oh, hello there, {player}. Sorry, I didn't hear you over the birds."};
@@ -947,14 +947,14 @@ public final class CastBook {
         v.greetNew = new String[] {"Fresh legs! I'll give you four to one, {player}."};
         v.greet = new String[] {"{player}! Feeling fast today?"};
         v.idle = new String[] {
-                "Odds on the next Halcyon? Six minutes. It's always six.",
+                "Odds on the Halcyon sailing today? Long. They're always long.",
                 "Vince runs games of chance. I run games of legs.",
                 "I count my coins twice. Once for me, and once for the taxman.",
                 "Never bet against a sprinter in good boots."
         };
         v.farewell = new String[] {"Don't run off. Unless I paid you to."};
-        topic(v, "What's the bet?", "Touch the Mountain Gate and get back to me inside three minutes. Easy coin.",
-                "Skyways count. Teleports don't. There's a difference, legally.");
+        topic(v, "What's the bet?", "Touch the West Gate and get back to me inside ninety seconds. Easy coin.",
+                "Horses count. Teleports don't. There's a difference, legally.");
         topic(v, "And Vince?", "Lovely man. Terrible odds. Mine are worse, but I smile more.");
 
         v = voice("mushroom_forager");
@@ -978,11 +978,11 @@ public final class CastBook {
                 "I think this map is upside down. Or the island is. Hard to tell.",
                 "The brochure said 'a short stroll to the summit'. I've been strolling for three days.",
                 "Is that the big mountain, or is the big one hiding behind it?",
-                "I've sketched this fountain ninety times. It's a very nice fountain."
+                "I've sketched this market cross ninety times. It's a very nice cross."
         };
         v.farewell = new String[] {"If you see the summit, say hello from me!"};
         topic(v, "Where are you from?", "Another island. A flat one. Very flat. That's why I'm here.");
-        topic(v, "How do I get up Skyreach?", "The brochure says 'the Mountain Gate, then the wind'.",
+        topic(v, "How do I get up Skyreach?", "The brochure says 'the path, then the bell'.",
                 "I assumed that was poetry. Is it not poetry?");
 
         v = voice("dock_whisper");
@@ -1068,7 +1068,7 @@ public final class CastBook {
         v.idle = new String[] {
                 "Rope, nails, buckles, hooks! Everything a busy islander forgets!",
                 "I sorted all my nails by size this morning. A customer mixed them up in five minutes.",
-                "The miners say Ore Ridge eats a pickaxe a week. Good for business, bad for pickaxes.",
+                "The miners say the Shabby Mine eats a pickaxe a week. Good for business, bad for pickaxes.",
                 "Every little thing on this table has saved somebody's day at least once."
         };
         v.farewell = new String[] {"Come back when something breaks!"};
@@ -1154,7 +1154,7 @@ public final class CastBook {
         v.greetNew = new String[] {"Hello, {player}! You don't happen to have any wheat on you?"};
         v.greet = new String[] {"{player}! The pantry is still hungry."};
         v.idle = new String[] {
-                "The Market Hall eats more bread every week. I don't know where all these people come from.",
+                "The Anchor Market eats more bread every week. I don't know where all these people come from.",
                 "An empty shelf is the saddest sight in the whole Capital.",
                 "My grandmother always said: a full pantry means a calm city. She was right.",
                 "I count the sacks every evening. The numbers never make me happy."
@@ -1205,7 +1205,7 @@ public final class CastBook {
                 "Coal has come out of this ridge for a hundred years. My books cover ninety of them.",
                 "The miners bring the stone. I bring the numbers. We both get dirty hands.",
                 "Every page in this ledger is somebody's hard day in the tunnels.",
-                "Ore Ridge gives a lot, but it never gives anything for free."
+                "Southridge gives a lot, but it never gives anything for free."
         };
         v.farewell = new String[] {"Mind the loose rocks up here!"};
         topic(v, "Why keep records?", "If we know what the mountain gives, we know how long it can keep giving.", "Mines that dig blindly end up empty.");

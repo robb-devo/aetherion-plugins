@@ -268,7 +268,7 @@ public final class TabFrame implements Listener, PluginMessageListener {
         return switch (a) {
             case "hub" -> "HUB";
             case "mmo-r" -> "THE REALM";
-            case "mmo-d" -> "DUNGEONS";
+            case "mmo-d", "mmo-d1", "mmo-d2", "mmo-d3" -> "DUNGEONS";
             case "mmo-c" -> "EXILE";
             case "mmo-i" -> "ISLANDS";
             case "mmo-m" -> "THE MINES";

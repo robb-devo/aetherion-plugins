@@ -22,10 +22,9 @@ import java.util.Set;
 /**
  * The Origin island's wider cast, seeded once.
  * <p>
- * Every NPC below exists in the registry (voice, look, quest or flavour) but had no standing spot on
- * the 1000×1000 Origin map. Each seat was picked on the real terrain: standable, reachable from the
- * Capital plaza, flat 3×3, 5+ blocks from any other NPC, off the tutorial trail and outside the pier
- * cage. A seat is used only if the NPC has no saved placement yet, and only once — remove an NPC
+ * The seats are the stages of the rebuilt island (2026-12-16, {@code AetherionHub/tools/mainisle},
+ * {@code out/config/quests-cast.json}): each has the talk field's room and stands twelve blocks from the next NPC.
+ * A seat is used only if the NPC has no saved placement yet, and only once — remove an NPC
  * afterwards and it stays removed ({@code island-cast.yml} remembers). Moving one with an anchor wins
  * over the seat, as always.
  * <p>
@@ -42,53 +41,53 @@ public final class IsleCast {
 
     /** Curated standing spots (feet block, yaw). Groups are only labels for /questnpc seed. */
     public static final List<Seat> SEATS = List.of(
-            // Anker Harbour — workers at their stations, all outside the pier cage. Nobody stands in the
-            // spawn → pier → market sightline
-            // Quill (tallyman) and Haul work the cargo crane at the pier head together, 4 blocks apart on
-            // purpose: one crew, one beat at the end of the pier (Hub origin.yml → bay.cargo-crane).
-            seat("harbourmaster", 323.5, 63, -383.5, 45f, "harbour"),
-            seat("crane_hand", 327.5, 63, -383.5, -143f, "harbour"),
-            seat("lighthouse_keeper", 266.5, 63, -461.5, -90f, "harbour"),
-            seat("shanty_busker", 236.5, 64, -366.5, -139f, "harbour"),
-            // Beta pass 10-28: the lamplighter waits at the west end of his round by day, off the arrival quay.
-            seat("lamp_lighter", 250.5, 64, -383.5, -90f, "harbour"),
-            seat("town_crier", 187.5, 64, -432.5, 162f, "harbour"),
-            seat("street_sweeper", 210.5, 64, -404.5, -90f, "harbour"),
-            seat("stall_crumb", 238.5, 64, -399.5, 0f, "harbour"),
-            seat("stall_tack", 202.5, 64, -462.5, 0f, "harbour"),
-            seat("stall_brine", 252.5, 63, -450.5, 0f, "harbour"),
-            seat("dock_whisper", 254.5, 64, -462.5, -177f, "harbour"),
-            seat("bait_theory", 260.5, 63, -426.5, -171f, "harbour"),
-            seat("dock_scaler", 266.5, 63, -365.5, -124f, "harbour"),
-            seat("fry_gossip", 206.5, 64, -359.5, 135f, "harbour"),
-            seat("rivet", 287.5, 62, -394.5, -90f, "harbour"),
-            seat("dockhand", 278.5, 63, -427.5, -95f, "harbour"),
-            // The Capital
-            seat("bench_cynic", 14.5, 58, -80.5, 74f, "capital"),
-            seat("dust", -29.5, 58, -19.5, -90f, "capital"),
-            seat("rook", -151.5, 58, 27.5, 135f, "capital"),
-            seat("larder", 15.5, 58, 108.5, 58f, "capital"),
-            seat("lost_tourist", 9.5, 58, -67.5, 132f, "capital"),
-            seat("bookie", 6.5, 58, 79.5, 114f, "capital"),
-            seat("painter", 64.5, 58, -48.5, -31f, "capital"),
-            // The wider island
-            seat("quarry_broker", 40.5, 57, 174.5, 59f, "southwood"),
-            seat("pet_scout", -240.5, 59, 147.5, -79f, "clucksworth"),
-            seat("chicken_keeper", -261.5, 61, 170.5, -52f, "clucksworth"),
-            seat("sphere_proctor", -329.5, 62, -131.5, 72f, "colosseum"),
-            seat("ore_ledger", 125.5, 103, -295.5, -49f, "ridge"),
-            seat("slag_poet", 80.5, 67, -351.5, 36f, "ridge"),
-            seat("timber_clerk", 338.5, 65, -317.5, -126f, "eastwood"),
-            seat("mushroom_forager", 353.5, 67, -354.5, -141f, "eastwood"),
-            seat("beekeeper", 290.5, 61, -44.5, -17f, "eastwood"),
-            seat("ash_scout", 141.5, 62, 118.5, -52f, "borderlands"),
-            seat("tollkeeper", -261.5, 56, -258.5, 106f, "whisperwood"),
-            seat("hermit", -409.5, 58, -238.5, 121f, "whisperwood")
+            // Anker Harbour, Seawatch Head
+            seat("town_crier", 42.5, 65, -283.5, 180f, "harbour"),
+            seat("harbourmaster", 22.5, 65, -285.5, 180f, "harbour"),
+            seat("crane_hand", 93.5, 65, -297.5, -90f, "harbour"),
+            seat("lighthouse_keeper", 112.5, 75, -473.5, 0f, "harbour"),
+            seat("shanty_busker", 50.5, 65, -295.5, 180f, "harbour"),
+            seat("lamp_lighter", 22.5, 65, -275.5, 180f, "harbour"),
+            seat("street_sweeper", 70.5, 65, -297.5, 180f, "harbour"),
+            seat("dock_scaler", -24.5, 65, -297.5, 180f, "harbour"),
+            seat("fry_gossip", -47.5, 65, -289.5, -90f, "harbour"),
+            seat("rivet", 114.5, 65, -287.5, 180f, "harbour"),
+            seat("dockhand", 10.5, 65, -297.5, 180f, "harbour"),
+            // the harbour market's keepers at their stalls (2026-12-17, the island's polish: harbour.py's stage notes)
+            seat("stall_crumb", 0.5, 65, -284.5, -90f, "harbour"),
+            seat("stall_tack", 6.5, 65, -273.5, 180f, "harbour"),
+            seat("stall_brine", 12.5, 65, -284.5, 90f, "harbour"),
+            // Lullvane and the Crossways
+            seat("bookie", 60.5, 78, -129.5, 0f, "capital"),
+            seat("larder", 19.5, 78, -231.5, -90f, "capital"),
+            seat("bench_cynic", 17.5, 78, -146.5, -90f, "capital"),
+            seat("dust", 27.5, 72, -57.5, 0f, "capital"),
+            seat("lost_tourist", 55.5, 78, -217.5, 180f, "capital"),
+            seat("painter", 46.5, 78, -256.5, 0f, "capital"),
+            seat("rook", 47.5, 78, -145.5, 90f, "capital"),
+            // Southridge
+            seat("quarry_broker", 26.5, 81, 105.5, -90f, "southridge"),
+            seat("ore_ledger", 47.5, 81, 89.5, 90f, "southridge"),
+            seat("slag_poet", 53.5, 81, 96.5, 90f, "southridge"),
+            // Clucksworth
+            seat("pet_scout", -169.5, 71, 93.5, 0f, "clucksworth"),
+            seat("chicken_keeper", -174.5, 71, 110.5, 180f, "clucksworth"),
+            // Colosseum
+            seat("sphere_proctor", 54.5, 85, 208.5, 90f, "colosseum"),
+            // Eastwood
+            seat("beekeeper", 254.5, 73, -133.5, 90f, "eastwood"),
+            seat("timber_clerk", 209.5, 71, -198.5, 0f, "eastwood"),
+            seat("mushroom_forager", 305.5, 84, -195.5, -90f, "eastwood"),
+            // Borderlands
+            seat("ash_scout", 142.5, 67, 65.5, 180f, "borderlands"),
+            // Whisperwood
+            seat("tollkeeper", -208.5, 110, -224.5, 0f, "whisperwood"),
+            seat("hermit", -289.5, 70, -310.5, -90f, "whisperwood")
     );
 
-    /** Three blocks of the harbour boardwalk: only the Origin map gets seeded (never a dungeon or test world). */
-    private static final int[][] FINGERPRINT = {{316, 62, -382}, {318, 62, -382}, {322, 62, -382}};
-    private static final Material[] FINGERPRINT_TYPES = {Material.COARSE_DIRT, Material.JUNGLE_PLANKS, Material.GRANITE};
+    /** Three bells of the island (wharf, harbour turret, Ledger Hall): only this map gets seeded, never another world. */
+    private static final int[][] FINGERPRINT = {{46, 66, -301}, {25, 67, -294}, {8, 113, -148}};
+    private static final Material FINGERPRINT_TYPE = Material.BELL;
 
     private final AetherionQuests plugin;
     private final File file;
@@ -121,14 +120,15 @@ public final class IsleCast {
     private static boolean dungeonBackend() {
         org.bukkit.plugin.Plugin dungeons = Bukkit.getPluginManager().getPlugin("AetherionDungeons");
         return dungeons != null && dungeons.isEnabled()
-                && "dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"));
+                && ("dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"))
+                || "floor".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub")));
     }
 
     private boolean originMap(World world) {
         int match = 0;
         for (int i = 0; i < FINGERPRINT.length; i++) {
             int[] p = FINGERPRINT[i];
-            if (world.getBlockAt(p[0], p[1], p[2]).getType() == FINGERPRINT_TYPES[i]) {
+            if (world.getBlockAt(p[0], p[1], p[2]).getType() == FINGERPRINT_TYPE) {
                 match++;
             }
         }
@@ -154,8 +154,6 @@ public final class IsleCast {
             return "§7Not the Origin map here — nothing seeded.";
         }
         retire(storage);
-        relocateMoved(world, storage);
-        joinAnchors(world, storage);
         List<Seat> todo = new ArrayList<>();
         for (Seat seat : SEATS) {
             if (QuestNPCRegistry.getNPC(seat.npcId()) == null || storage.hasSavedNPC(seat.npcId())) {
@@ -195,54 +193,6 @@ public final class IsleCast {
         return "§aSeeding §f" + todo.size() + "§a NPC(s) over the next " + Math.max(1, todo.size() * 6 / 20) + "s…";
     }
 
-    /** Seats that moved in a later pass: an NPC still standing on an old seat walks over to the new one. */
-    private static final Object[][] MOVED = {
-            {"crane_hand", 324.5, 63.0, -383.5},
-            // harbour elevate: the crane went to the pier head, and Quill off Egon's back to tally beside it
-            {"crane_hand", 314.5, 63.0, -394.5},
-            {"harbourmaster", 287.5, 63.0, -380.5},
-            // beta pass 10-28 (arrival thinned out): Wick off the quay, Hollis back to his square in town
-            {"lamp_lighter", 262.5, 63.0, -386.5},
-            {"town_crier", 259.5, 63.0, -400.5}
-    };
-
-    private void relocateMoved(World world, NPCDataStorage storage) {
-        for (Object[] m : MOVED) {
-            String id = (String) m[0];
-            Location saved = storage.getSavedLocation(id);
-            if (saved == null || saved.getWorld() == null || !saved.getWorld().equals(world)
-                    || Math.abs(saved.getX() - (double) m[1]) > 2.0d || Math.abs(saved.getZ() - (double) m[3]) > 2.0d) {
-                continue;
-            }
-            for (Seat seat : SEATS) {
-                if (!seat.npcId().equals(id)) {
-                    continue;
-                }
-                // Chunk first (async), and only onto ground that is still standable on the live map.
-                world.getChunkAtAsync(((int) Math.floor(seat.x())) >> 4, ((int) Math.floor(seat.z())) >> 4).thenAccept(chunk -> {
-                    double y = groundNear(world, seat);
-                    if (Double.isNaN(y)) {
-                        plugin.getLogger().warning("Island cast: " + id + " stays on its old seat — the new one at "
-                                + (int) Math.floor(seat.x()) + " " + (int) Math.floor(seat.y()) + " " + (int) Math.floor(seat.z())
-                                + " isn't standable any more.");
-                        return;
-                    }
-                    new QuestNPCSpawnService().spawnNPC(id, new Location(world, seat.x(), y, seat.z(), seat.yaw(), 0.0f));
-                    plugin.getLogger().info("Island cast: " + id + " moved to its new seat.");
-                });
-            }
-        }
-    }
-
-    /**
-     * Seeded NPCs whose seat turned out wrong for their job (beta list): one still on that old seat walks over to
-     * stand beside the NPC its quest belongs with, wherever staff placed that one. Rook prepares players for the
-     * dungeons (Threshold).
-     */
-    private static final Object[][] JOIN = {
-            {"rook", "dungeon_gate", -151.5, 27.5}
-    };
-
     /**
      * NPCs from the old map that must not stand on the Origin map: the Gate Warden's "Closed Road" was the first
      * Pathwarden hunt; the Colosseum Proctor owns the Pathwarden now and stays the only one (Robb, 2026-10-25).
@@ -256,48 +206,6 @@ public final class IsleCast {
                 plugin.getLogger().info("Island cast: " + id + " retired (old map NPC) and removed.");
             }
         }
-    }
-
-    private void joinAnchors(World world, NPCDataStorage storage) {
-        for (Object[] j : JOIN) {
-            String id = (String) j[0];
-            String anchorId = (String) j[1];
-            Location saved = storage.getSavedLocation(id);
-            Location anchor = storage.getSavedLocation(anchorId);
-            if (saved == null || saved.getWorld() == null || !saved.getWorld().equals(world)
-                    || Math.abs(saved.getX() - (double) j[2]) > 2.0d || Math.abs(saved.getZ() - (double) j[3]) > 2.0d) {
-                continue;
-            }
-            if (anchor == null || anchor.getWorld() == null || !anchor.getWorld().equals(world)) {
-                plugin.getLogger().info("Island cast: " + id + " stays — " + anchorId + " is not placed on this map.");
-                continue;
-            }
-            world.getChunkAtAsync(anchor.getBlockX() >> 4, anchor.getBlockZ() >> 4).thenAccept(chunk -> {
-                Location spot = besideAnchor(world, anchor);
-                if (spot == null) {
-                    plugin.getLogger().warning("Island cast: no free ground beside " + anchorId + " for " + id + ".");
-                    return;
-                }
-                new QuestNPCSpawnService().spawnNPC(id, spot);
-                plugin.getLogger().info("Island cast: " + id + " moved beside " + anchorId + " ("
-                        + spot.getBlockX() + " " + spot.getBlockY() + " " + spot.getBlockZ() + ").");
-            });
-        }
-    }
-
-    /** Standable ground 3–4 blocks from the anchor (same height ±1), clear of other NPCs, facing the anchor. */
-    private Location besideAnchor(World world, Location anchor) {
-        int[][] offsets = {{3, 0}, {-3, 0}, {0, 3}, {0, -3}, {3, 2}, {-3, 2}, {3, -2}, {-3, -2}, {4, 0}, {-4, 0}, {0, 4}, {0, -4}};
-        for (int[] o : offsets) {
-            Seat probe = new Seat("", anchor.getBlockX() + o[0] + 0.5d, anchor.getBlockY(), anchor.getBlockZ() + o[1] + 0.5d, 0f, "");
-            double y = groundNear(world, probe);
-            if (Double.isNaN(y) || crowded(probe)) {
-                continue;
-            }
-            float yaw = (float) Math.toDegrees(Math.atan2(-(anchor.getX() - probe.x()), anchor.getZ() - probe.z()));
-            return new Location(world, probe.x(), y, probe.z(), yaw, 0.0f);
-        }
-        return null;
     }
 
     private void finish(List<String> placed, List<String> skipped) {

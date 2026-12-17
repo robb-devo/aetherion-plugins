@@ -1,6 +1,7 @@
-# AetherionDungeons — network roles
-# hub     = mmo-r (RPG hub / capital portal)
-# dungeon = mmo-d (dungeon hub + instances)
+# AetherionDungeons: the Deep. Monsters and rooms: floors.yml. Loot: loot.yml. Rooms: structures/floor<N>/pool.yml.
+# Network roles: hub = the main world's server (only the gate stands there), dungeon = the server with the
+# Undercroft and the runs, floor = a server that runs one floor (see floors). Without remote-transfer everything runs
+# on this one server.
 
 role: hub
 
@@ -8,82 +9,296 @@ remote-transfer:
   enabled: false
   target-server: mmo-d
   return-server: mmo-r
-  skip-warm-on-hub: true
-  skip-floor2-warm-on-hub: true
-  shared-dir: "/var/opt/minecraft/crafty/shared/transfer"
+  # Folder both servers share for the character files: set it on the live servers (blank = this plugin's own
+  # folder, which is enough when everything runs on one server).
+  shared-dir: ""
   join-grace-ms: 4000
-  # Transfer v6 — one character across the network (Core's CharacterStore / CharacterHost).
-  # Every leave (portal, /dungeon transfer, quit, shutdown) packs <uuid>.char.yml once;
-  # every join applies it once (ledger/<uuid>.yml keeps the ids). Only active with enabled: true.
+  # Transfer v6: one character across the network (Core's CharacterStore / CharacterHost).
   character-sync: true
-  # Connect not answered within this time -> the untouched snapshot is taken back.
+  # Connect not answered within this time: the untouched snapshot is taken back.
   connect-timeout-ms: 8000
   # Joined but the character file is not there yet (proxy /server race): wait this long.
   arrival-wait-ms: 6000
-  # applied/, outbox/, rollback/ copies are pruned after N days (quarantine/ keeps 4x).
+  # applied/, outbox/, rollback/ copies are pruned after N days.
   keep-history-days: 3
   # Velocity name of THIS backend. Blank = target-server on role dungeon, return-server on role hub.
   this-server: ""
 
-# Floor 1 (Warden's Prison): shuffled cut of the room pool in structures/floor1/pool.yml.
-floor1-pool:
-  enabled: true
-  # Combat chambers per run (lobby and boss come on top). 4..12
-  rooms-per-run: 7
-  # Side branches off the main hall chain.
-  branches: 2
-  min-large: 1
-  max-huge: 1
-  # Chance that the main chain turns east/west for one chamber.
-  turn-chance: 0.28
+# The floors on servers of their own (2026-12-17: a server ticks its worlds on one core, so three or four runs at once
+# on one server shared one). On the Undercroft's server (role: dungeon) name the server of each floor; blank = this
+# server runs that floor itself. On a floor's own server: role: floor, floor.number, and remote-transfer.target-server
+# is the Undercroft's server.
+floors:
+  servers: {1: "", 2: "", 3: ""}
+  # where the tickets, the floors' state and the records lie; blank = <remote-transfer.shared-dir>/../deep
+  shared-dir: ""
+  # a floor whose server wrote nothing for this long counts as closed (it writes every floor.state-seconds)
+  stale-seconds: 20
 
-# Capital nether portal on mmo-r → mmo-d
+# Only on a floor's own server (role: floor).
+floor:
+  number: 1
+  # the small dark room round the main world's spawn where members stand until the run's world is there
+  antechamber: {x: 0, y: 64, z: 0}
+  # someone standing there without a run or a party on the way goes up again after this long
+  idle-seconds: 20
+  state-seconds: 5
+
+# The gate on the main world (the Deepgate under Lullvane's library on mmo-r): walking into this ball takes a
+# player down to the Undercroft.
 hub-portal:
   enabled: false
   world: world
-  x: -1.0
-  y: 67.0
-  z: -204.0
-  radius: 12.0
+  x: 56.5
+  y: 74.0
+  z: -145.5
+  radius: 2.5
   cooldown-ms: 3000
 
-# Where players land when arriving on mmo-d (dungeon hub)
-dungeon-hub:
-  arrival:
-    world: world
-    x: -1.0
-    y: 49.0
-    z: -15.0
-    yaw: 180.0
-    pitch: 0.0
-
-# Dungeon-hub portal on mmo-d → capital (mmo-r)
-return-portal:
-  enabled: false
+# Where a player stands on the main world after walking back up the Undercroft's stair.
+home-arrival:
   world: world
-  x: -1.0
-  y: 48.0
-  z: -27.0
-  radius: 8.0
-  cooldown-ms: 3000
-  arrival:
-    world: world
-    x: -1.0
-    y: 67.0
-    z: -198.0
-    yaw: 0.0
-    pitch: 0.0
+  x: 51.5
+  y: 78.0
+  z: -145.5
+  yaw: 90.0
+  pitch: 0.0
 
-# Parallel runs (A-12): how many dungeon instances may run on this server at once. Floor 1 builds a
-# world per run; Floors 2 and 3 use their base world and, for the next party, a copy made off-thread.
-instances:
+# The Undercroft: its own void world, pasted from structures/hub/ once and again when the template changes.
+hub:
+  world: deep_undercroft
+  # the template's min corner; y is the floor block row
+  origin: {x: 0, y: 64, z: 0}
+  # a floor's door stays open for its party this long while nobody of them walked through (then it falls shut and the
+  # run is let go); once one is through it waits on for the rest until the run ends. It opens for that party alone,
+  # and only walking up to it takes a member down (Robb's second run, 2026-12-17). The old door-wait-seconds (12) is
+  # not read any more.
+  door-hold-seconds: 300
+  # a waiting member this close to the gate's middle goes down
+  door-reach: 3.0
+  # a newcomer's arrows on the ground to the Keeper last this long at most (they end when the player is there)
+  guide-seconds: 60
+  return-cooldown-ms: 3000
+  # cast skin of the smith at the gear station (skins/cast/<id>.png); while the file is missing the bench itself
+  # is the thing to click
+  smith-skin: dungeon_smith
+  plates:
+    npc-lift: 2.45
+    door-lift: 5.3
+    scale: 0.9
+    view-range: 0.6
+  wall:
+    top-parties: 5
+    scale: 1.15
+    line-width: 260
+    view-range: 0.9
+
+run:
+  # world y of every room's floor block row
+  floor-y: 64
+  # runs at the same time on this server
   max-runs: 3
-  # Floor 1 worlds built ahead of time; a party beyond these builds on the spot (~1 s freeze).
-  prebuilt-floor1: 2
+  # worlds built ahead of time per floor (a party beyond them waits while its world is built)
+  prebuilt: {1: 1, 2: 1, 3: 1}
+  build:
+    # the build works this long per tick at most, then goes on in the next
+    millis-per-tick: 8
+    props-per-tick: 120
+    # worlds of a floor are not pre-built while this many players or more are in runs
+    idle-below-players: 12
+  # the Gate Warden's "Ready?": when the leader is ready the rest have this long
+  ready-seconds: 20
+  # a room wakes when a living player stands this many cells inside it
+  wake-inset: 3
+  # party members still outside when the gate falls are pulled in behind it
+  pull-stragglers: true
+  spawn-tell-ticks: 20
+  wave-gap-ticks: 30
+  # monsters left alone this long in a waking room are brought to the party
+  straggler-seconds: 40
+  # after the boss fell the run stays open this long
+  linger-seconds: 240
+  # a lost run pays this many Tallies each
+  lost-tallies: 5
+  lost-linger-ticks: 80
+  # a boss that vanished without dying is called again this often before the way out opens anyway
+  boss-recalls: 2
+  # blocks under the floor row at which a player has fallen out of the run
+  void-depth: 28
+  party-max: 5
 
-# Per-run measurement (A-06): one summary line per run in the log and in run-metrics.csv, plus a
-# [SlowTick] warning whenever the server thread stalls stall-ms or longer (gap between two tick starts,
-# normally 50 ms), with what ran in it. /dungeon metrics shows the runs.
+# Death in a run: no item loss, the fallen waits as a shade where they fell.
+shade:
+  raise-seconds: 6.0
+  sanctuary-seconds: 3.0
+  raise-reach: 2.2
+  # a shade cannot leave this radius round its mark
+  tether: 6.0
+  # share of max health on rising
+  rise-health: 0.5
+  # a shade that fell outside a waking room rises by itself after this long
+  idle-rise-seconds: 8
+  mark: {cmd: 9165, scale: 1.0, lift: 0.5, hover: 1.9}
+
+# A cracked wall: hits break it, the cell becomes air and a casket waits behind.
+secret:
+  hits: 3
+  reach: 4.5
+  hit-gap-ticks: 6
+  prop: {cmd: 9164, scale: 1.0, lift: 0.5}
+
+# The shrine: each player takes one of three oaths for the rest of the run.
+shrine:
+  prop: {cmd: 9166, scale: 1.0, lift: 0.5}
+  reach: 3.0
+  choices: 3
+  # effects (shares, 0.15 = 15 %): damage-dealt, damage-dealt-low (below half health), damage-taken, max-health,
+  # speed, heal-on-kill, tallies, extra-roll (rolls in the floor-end Reliquary), raise-speed
+  oaths:
+    blade:
+      name: {en: "Oath of the Blade", de: "Eid der Klinge"}
+      text: {en: "+15 % damage dealt, +15 % damage taken", de: "+15 % Schaden, +15 % erlittener Schaden"}
+      effects: {damage-dealt: 0.15, damage-taken: 0.15}
+    stone:
+      name: {en: "Oath of Stone", de: "Eid des Steins"}
+      text: {en: "-15 % damage taken, -10 % speed", de: "-15 % erlittener Schaden, -10 % Tempo"}
+      effects: {damage-taken: -0.15, speed: -0.10}
+    hare:
+      name: {en: "Oath of the Hare", de: "Eid des Hasen"}
+      text: {en: "+15 % speed, -15 % health", de: "+15 % Tempo, -15 % Leben"}
+      effects: {speed: 0.15, max-health: -0.15}
+    blood:
+      name: {en: "Oath of Blood", de: "Eid des Blutes"}
+      text: {en: "every kill heals 4 %, -20 % health", de: "jeder Sieg heilt 4 %, -20 % Leben"}
+      effects: {heal-on-kill: 0.04, max-health: -0.20}
+    count:
+      name: {en: "Oath of the Count", de: "Eid der Zählung"}
+      text: {en: "+50 % Tallies from this run, +10 % damage taken", de: "+50 % Kerben aus diesem Lauf, +10 % erlittener Schaden"}
+      effects: {tallies: 0.50, damage-taken: 0.10}
+    open_hand:
+      name: {en: "Oath of the Open Hand", de: "Eid der offenen Hand"}
+      text: {en: "one more find in the Reliquary, -15 % damage dealt", de: "ein Fund mehr im Reliquiar, -15 % Schaden"}
+      effects: {extra-roll: 1, damage-dealt: -0.15}
+    vigil:
+      name: {en: "Oath of the Vigil", de: "Eid der Wache"}
+      text: {en: "raise the fallen twice as fast, -10 % damage dealt", de: "Gefallene doppelt so schnell aufrichten, -10 % Schaden"}
+      effects: {raise-speed: 1.0, damage-dealt: -0.10}
+    last_name:
+      name: {en: "Oath of the Last Name", de: "Eid des letzten Namens"}
+      text: {en: "+25 % damage below half health, -10 % health", de: "+25 % Schaden unter halbem Leben, -10 % Leben"}
+      effects: {damage-dealt-low: 0.25, max-health: -0.10}
+    silence:
+      name: {en: "Oath of Silence", de: "Eid der Stille"}
+      text: {en: "+20 % health, -10 % speed", de: "+20 % Leben, -10 % Tempo"}
+      effects: {max-health: 0.20, speed: -0.10}
+
+# The grade: a run starts with a score of 0 and loses points; the best grade whose limit it stays under counts.
+grade:
+  # points per started 10 % over the floor's par time
+  over-par-per-tenth: 1
+  per-death: 2
+  per-missed-secret: 1
+  per-missed-branch: 1
+  # most points a grade allows
+  limits: {S: 0, A: 2, B: 5, C: 9}
+
+# Caskets and Reliquaries: a body and a lid as props, the lid lifts and tilts, each find rises for its owner.
+casket:
+  reach: 4.0
+  rise-ticks: 24
+  lid-ticks: 14
+  lid-lift: 0.55
+  lid-tilt-degrees: 55
+  find-rise-ticks: 16
+  find-hold-ticks: 34
+  find-gap-ticks: 10
+  find-height: 1.35
+  find-scale: 0.6
+  light-level: 12
+  note-ticks: 90
+  # Chest Sight's glow (the outline a player with the node sees through walls), as one RGB number (0xE8C15A)
+  sight-glow-rgb: 15253850
+  kinds:
+    room:      {body: 9162, lid: 9163, scale: 1.0}
+    warden:    {body: 9162, lid: 9163, scale: 1.25}
+    secret:    {body: 9162, lid: 9163, scale: 0.8}
+    reliquary: {body: 9160, lid: 9161, scale: 1.2}
+
+# The run in the compass (Core HudMap, drawn by Items): every room and passage in the paint of where it stands.
+map:
+  # blocks one pixel of the compass spans (a painted island map has 2): 3 shows the room you stand in and the next ones
+  blocks-per-px: 3
+  # the mission card's arrow and metres to the next room show from this far away on
+  way-min-blocks: 8
+  # the Dungeon tree's Chest Sight marks the rooms that still hide a secret from this node value on: its value at
+  # rank 3 (the node's value is its glow reach in blocks, 12/24/48; 3.0 until 2026-12-17 showed them from rank 1)
+  secret-sight-value: 48.0
+
+# Recorded sounds only. Stand-ins from sounds_lullvane.json until the Deep's own are recorded (docs: SOUNDS).
+# event: [id, volume, pitch]
+sounds:
+  floor-arrive: [ui.place_card, 1.0, 1.0]
+  ready: [ui.confirm, 0.9, 1.0]
+  run-start: [hub.horn, 1.2, 0.9]
+  gate-open: [mine.shaft_gate, 1.4, 1.0]
+  gate-shut: [mine.shaft_gate, 1.4, 0.8]
+  room-wake: [boss.telegraph, 1.2, 0.8]
+  room-clear: [ui.quest_done, 1.0, 1.0]
+  mob-spawn: [exile.rift_open, 0.8, 1.3]
+  mob-death: [exile.shade_death, 0.9, 1.0]
+  tell: [boss.telegraph, 1.0, 1.2]
+  lunge: [combat.dash, 1.0, 0.9]
+  leap: [combat.dash, 0.9, 1.3]
+  hook-throw: [hook.shoot, 1.2, 1.0]
+  hook-catch: [hook.grab, 1.2, 1.0]
+  hook-pull: [hook.pull, 1.2, 1.0]
+  slam: [boss.troll.stomp, 1.3, 1.1]
+  hush: [exile.saint.thread, 1.2, 0.8]
+  thrust: [combat.slash, 1.0, 0.8]
+  icicle-throw: [weapon.bow_cinder, 1.0, 1.4]
+  icicle-hit: [exile.saint.shatter, 0.9, 1.4]
+  shield-break: [exile.saint.shatter, 1.3, 0.9]
+  frost-ring: [helios.seismic_whine, 1.2, 1.3]
+  flurry: [combat.slash, 0.9, 1.3]
+  burst: [boss.impact, 1.2, 1.3]
+  lance: [weapon.judgment_beam, 1.3, 1.0]
+  sweep: [combat.heavy, 1.2, 0.9]
+  banner-plant: [hub.horn, 1.2, 1.3]
+  banner-fall: [weapon.axe_lodge, 1.2, 0.9]
+  player-hurt: [combat.player_hurt, 1.0, 1.0]
+  player-fall: [exile.shade_hit, 1.2, 0.7]
+  shade-rise: [exile.vial_form, 1.1, 1.0]
+  run-lost: [tut.bell_toll, 1.3, 0.7]
+  run-won: [ui.level_up_big, 1.0, 1.0]
+  end-card: [ui.scroll_open, 1.0, 1.0]
+  secret-hit: [mine.strike_good, 1.0, 0.9]
+  secret-break: [mine.ore_break, 1.2, 0.8]
+  shrine: [exile.saint.rite, 1.0, 1.0]
+  oath: [ui.skill_node, 1.0, 0.9]
+  casket-rise: [mine.lift_arrive, 1.0, 1.2]
+  casket-open: [boss.loot, 1.2, 1.0]
+  find: [ui.reward, 1.0, 1.0]
+  key: [mine.forge_done, 1.2, 0.9]
+  boss-wake: [boss.appear, 1.5, 0.9]
+  arena-gate: [mine.shaft_gate, 2.0, 0.7]
+  lamps-off: [ui.journal_close, 1.4, 0.7]
+  lamps-on: [ui.journal_page, 1.4, 0.8]
+  arena-bars: [mine.shaft_gate, 2.0, 1.4]
+  arena-bars-down: [mine.shaft_gate, 1.4, 0.6]
+  cage-fall: [exile.unbroken.hammer, 2.0, 0.9]
+  pillar-break: [mine.cave_rumble, 2.0, 1.1]
+  tomb-break: [exile.saint.shatter, 2.2, 0.6]
+  floe-break: [helios.seismic_boom, 1.8, 1.3]
+  floe-mend: [exile.vial_form, 1.6, 0.6]
+  throne-fall: [exile.saint.shatter, 1.8, 0.5]
+  ring-break: [mine.cave_rumble, 2.4, 0.6]
+  grate: [mine.shaft_gate, 1.0, 1.5]
+  hub-door: [hub.moon_gate, 1.4, 0.8]
+  stair-out: [hub.pad_launch, 1.0, 0.9]
+  deny: [ui.deny, 1.0, 1.0]
+
+# Per-run measurement: one summary line per run in the log and in run-metrics.csv, plus a [SlowTick] warning
+# whenever the server thread stalls stall-ms or longer. /dungeon metrics shows the runs.
 run-metrics:
   enabled: true
   stall-ms: 150
