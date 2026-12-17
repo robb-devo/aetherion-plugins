@@ -1,0 +1,87 @@
+{
+ "round": "questplaces",
+ "old": "1d87a4f4d582d85f60d938febe677fbc5b3c3eea",
+ "new": "306e5261fdc92c5c29860ed67d46848689ec3c93",
+ "files": {
+  "assets/aetherion/textures/item/world/in_board_deepgate.png": "aa453997b4e5808beb8e8e80bd59cd35cdd5fb423aaf6ff22f9b8a1b18fe900d",
+  "assets/aetherion/textures/font/map/hub_top.png": "3b5d206dc3b6c96f2d1c86dc3eee70d795eb8ec6806257663d664717fb8c35b5"
+ },
+ "gone": [],
+ "overrides": [],
+ "removed_rows": [],
+ "plates": [
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue960",
+    "\ue961",
+    "\ue962",
+    "\ue963",
+    "\ue964",
+    "\ue965",
+    "\ue966",
+    "\ue967",
+    "\ue968",
+    "\ue969"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_exile.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue96b",
+    "\ue96c",
+    "\ue96d",
+    "\ue96e",
+    "\ue96f",
+    "\ue970",
+    "\ue971",
+    "\ue972",
+    "\ue973",
+    "\ue974",
+    "\ue975",
+    "\ue976",
+    "\ue977",
+    "\ue978"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_deep.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "\ue979",
+    "\ue97a",
+    "\ue97b",
+    "\ue97c",
+    "\ue97d",
+    "\ue97e"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_fill.png",
+   "ascent": -2,
+   "height": 7,
+   "chars": [
+    "\ue958\ue959\ue95a\ue95b\ue95c\ue95d\ue95e\ue95f"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_pip.png",
+   "ascent": 0,
+   "height": 11,
+   "chars": [
+    "\ue96a"
+   ]
+  }
+ ],
+ "rewritten": []
+}
