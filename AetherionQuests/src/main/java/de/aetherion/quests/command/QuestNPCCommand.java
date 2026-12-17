@@ -162,6 +162,14 @@ public class QuestNPCCommand implements CommandExecutor {
             return true;
         }
 
+        // The island people's days (npc.LifeDirector, npc-life.routines): who follows the plan, who walks, who works.
+        if (action.equals("life")) {
+            de.aetherion.quests.npc.LifeDirector life = de.aetherion.quests.npc.LifeDirector.get();
+            player.sendMessage(life == null ? ChatColor.GRAY + "Island life: no plan (quests-life.json) loaded."
+                    : ChatColor.GREEN + "Island life: " + ChatColor.WHITE + life.status());
+            return true;
+        }
+
         // "story" opens the same page: idea NPCs on top, the Das Schlaflied cast below.
         if (action.equals("extras") || action.equals("story")) {
 

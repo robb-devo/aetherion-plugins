@@ -39,6 +39,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", "..", ".."))
 OUT = os.path.join(HERE, "out", "config")
 ITEMS = os.path.join(REPO, "AetherionItems")
+# the copy AetherionQuests bundles (written with the repo's out/config, so the jar always has the last places.py run)
+BUNDLE = os.path.join(REPO, "AetherionQuests", "src", "main", "resources", "life")
 WORLD = "world"
 VERSION = 1
 
@@ -104,6 +106,7 @@ ACTS = {
     "sharpen": "sharpens a blade on the grindstone",
     "polish": "polishes glass and brass",
     "look": "looks about",
+    "draw": "draws a bucket of water at the fountain or the well",
 }
 
 # ------------------------------------------------------------------------------------------------ the cast
@@ -223,8 +226,8 @@ COMMON = {"break": ["eat", "look"], "evening": ["drink", "chat"], "home": [], "s
 # stall_baker ...: the districts set them) is one of them; so is a stall no NPC keeps, and the work places of
 # Gullrest and the capital that nobody works at. Their trade comes from the name: stall_<trade>, gull_<job>, ...
 TRADES = {
-    # trade: (title, skin, hand prop or item, day, main works, (names), lines en, lines de)
-    "fish": ("Fishwife", "life_fishwife", "prop:fish_pair", "keeper", ["serve", "gut_fish", "arrange"],
+    # trade: (title, skin (or one per name), hand prop or item, day, main works, (names), lines en, lines de)
+    "fish": ("Fishwife", "life_fishwife", "prop:fish_pair", "baker", ["serve", "gut_fish", "arrange"],
              ("Marla Finn", "Bess Gurnard"),
              ["Fresh off the boats this morning!", "Cod, mackerel, and one very cross crab.",
               "Mind the scales on your boots, love."],
@@ -284,19 +287,19 @@ TRADES = {
                 "Caught one this long once. Well. This long."],
                ["Psst. Die hören dich, weißt du.", "Am besten beißen sie im ersten Licht.",
                 "Hab mal einen so langen gefangen. Na gut. So langen."]),
-    "gutter": ("Fish Gutter", "life_fisher", "prop:knife", "worker", ["gut_fish", "carry"],
+    "gutter": ("Fish Gutter", "life_gutter", "prop:knife", "worker", ["gut_fish", "carry"],
                ("Rook Haddock", "Tilly Scale"),
                ["Head, tail, the rest's supper.", "The gulls know my schedule better than I do.",
                 "Stand back unless you like smelling of herring."],
                ["Kopf, Schwanz, der Rest ist Abendbrot.", "Die Möwen kennen meinen Plan besser als ich.",
                 "Tritt zurück, außer du willst nach Hering riechen."]),
-    "smoker": ("Smokehouse Hand", "life_netmender", "prop:fish_pair", "worker", ["carry", "gut_fish"],
+    "smoker": ("Smokehouse Hand", "life_smoker", "prop:fish_pair", "worker", ["carry", "gut_fish"],
                ("Ash Kipper", "Moll Cure"),
                ["Oak chips, low fire, three days.", "You'll smell the kippers before you see them.",
                 "Don't open that door. The smoke's working."],
                ["Eichenspäne, kleines Feuer, drei Tage.", "Die Bücklinge riechst du, bevor du sie siehst.",
                 "Mach die Tür nicht auf. Der Rauch arbeitet."]),
-    "porter": ("Porter", "life_porter", "prop:sack", "worker", ["sack", "carry"],
+    "porter": ("Porter", ("life_porter", "life_docker"), "prop:sack", "worker", ["sack", "carry"],
                ("Big Ned", "Corra Hale"),
                ["Mind your back! Heavy one, this.", "Market to cellar, cellar to market. All day.",
                 "They pay by the sack. I count every one."],
@@ -308,7 +311,7 @@ TRADES = {
                "Go home, friend. The night's for the watch."],
               ["Alles in Ordnung. Bis jetzt.", "Lampen an, Tore zu, niemand ertrunken.",
                "Geh heim, Freund. Die Nacht gehört der Wache."]),
-    "water": ("Water Carrier", "life_porter", "item:BUCKET", "worker", ["carry", "look"],
+    "water": ("Water Carrier", "life_carrier", "item:BUCKET", "worker", ["draw", "carry", "look"],
               ("Tess Pail", "Jory Well"),
               ["Fountain water's the sweetest in town.", "Forty buckets before breakfast.",
                "Thirsty? There's a cup on the rim."],
@@ -343,7 +346,7 @@ HAND = {
     "feed_hens": "prop:feed_scoop", "spyglass": "item:SPYGLASS", "paint": "prop:brush", "chop": "item:IRON_AXE",
     "weigh": "item:RAW_IRON", "smoke_bees": "prop:smoker", "forage": "prop:basket", "eat": "item:BREAD",
     "drink": "prop:mug", "chat": None, "music": "prop:lute", "read": "item:BOOK", "sharpen": "prop:blade",
-    "polish": "prop:rag", "look": None,
+    "polish": "prop:rag", "look": None, "draw": "item:BUCKET",
 }
 # "own": the NPC's own goods (an ambient keeper's hand, else what its profile holds)
 
@@ -818,6 +821,7 @@ class Life:
         self.fl = Floor(self.d, self.props, spots)
         self.pl = Places(I, self.fl)
         self.bad = []
+        self.walled = set()                                             # stall keepers walled in behind the counter
         self.npcs = {}
         self.cast = {}
         self.routes = {}
@@ -1245,10 +1249,12 @@ class Life:
             if got is None:
                 self.bad.append("%s: no cell behind the stall at %d %d %d" % (sid, n["x"], n["y"], n["z"]))
                 continue
-            at, yaw = got
+            at, yaw, walled = got
             if not far_from_stages(at):
                 self.bad.append("%s: behind the stall at %d %d %d, too near a stage" % (sid, n["x"], n["y"], n["z"]))
                 continue
+            if walled:
+                self.walled.add(sid)
             out.append((sid, trade, at, yaw, "stall %s" % (n.get("n", kind))))
             used_ids.add(sid)
         # 3. work places of Gullrest and the harbour that nobody works at; the capital's watch, porter, water carrier
@@ -1307,7 +1313,8 @@ class Life:
 
     def behind_stall(self, me, n, face):
         """The keeper's cell behind a stall's counter (the side away from its customers), facing them, with a walk
-        out to the customers' side (a keeper is not walled in by the stall's own crates)."""
+        out to the customers' side (a keeper is not walled in by the stall's own crates): (point, yaw, walled). Walled:
+        no such walk from any cell behind it; the keeper then stands behind the counter all day (no walks)."""
         fx, fz = DIRS[face]
         sx, sz = -fz, fx
         front = None
@@ -1333,7 +1340,9 @@ class Life:
                         break
         for k, at in sorted(cand):
             if front is None or self.reach(at, front, (me,)) is not None:
-                return at, YAW[face]
+                return at, YAW[face], False
+        if cand:
+            return sorted(cand)[0][1], YAW[face], True
         return None
 
     def ambient(self):
@@ -1346,8 +1355,10 @@ class Life:
             taken = {c["name"] for c in self.cast.values()}
             free = [nm for nm in names if nm not in taken]
             name = free[stable(sid) % len(free)] if free else "%s %s" % (names[0].split()[0], sid.split("_")[-1].title())
+            if isinstance(skin, tuple):                                 # each of the trade's people their own
+                skin = skin[names.index(name) % len(skin)] if name in names else skin[0]
             spec = {"trade": title.lower(), "day": day, "main": works, "evening": evening_of(at),
-                    "work": None}
+                    "work": None, "stay": sid in self.walled}       # walled in behind its counter: stays there
             self.pl.take(at)
             entry = self.live(sid, spec, at, yaw, ambient=True)
             self.cast[sid] = {"name": name, "title": title, "skin": skin, "hand": hand, "trade": trade, "from": src,
@@ -1368,7 +1379,7 @@ class Life:
         if has("dockhand"):
             p = n["dockhand"]["posts"]["main"]
             ev.append({"id": "dropped_crate", "actor": "dockhand", "post": "main", "hours": [1000, 11500],
-                       "at": p["at"], "every": 1200, "reward": 6,
+                       "at": p["at"], "every": 6000, "reward": 6,
                        "note": "a crate slips off the dock hand's shoulder; a player who lifts it (clicks it) gets "
                                "his thanks and a few coins; nobody comes: he heaves it up himself"})
         if has("chicken_keeper"):
@@ -1377,7 +1388,7 @@ class Life:
             spots = self.run_spots("chicken_keeper", base["at"], 5.0, 11.0, 4)
             if spots:
                 ev.append({"id": "runaway_hen", "actor": "chicken_keeper", "post": "work" if "work" in ck else "main",
-                           "hours": [1000, 11500], "at": base["at"], "run": spots, "every": 1500, "reward": 8,
+                           "hours": [1000, 11500], "at": base["at"], "run": spots, "every": 7200, "reward": 8,
                            "note": "a hen gets out of the coop and runs; a player who catches it (clicks it) brings it "
                                    "back; nobody does: it wanders home"})
         fishwife = next((k for k in n if self.cast.get(k, {}).get("trade") == "fish"), None) or \
@@ -1395,15 +1406,15 @@ class Life:
             p = n["shanty_busker"]["posts"]["main"]
             crowd = self.crowd_spots("shanty_busker", p, 5)
             ev.append({"id": "street_song", "actor": "shanty_busker", "post": "main", "hours": [6000, 11500],
-                       "at": p["at"], "crowd": crowd, "every": 2400, "reward": 4,
-                       "note": "Tobin strikes up a song; the people near come and stand round; a player who stays "
-                               "to the end may toss a coin (click him) and he plays them out"})
+                       "at": p["at"], "crowd": crowd, "every": 3600, "reward": 4,
+                       "note": "the busker strikes up a song; the people near come and stand round; a player who "
+                               "listened to the end and claps (clicks him) gets a share of the hat and an encore"})
         if has("town_crier"):
             p = n["town_crier"]["posts"]["main"]
             ev.append({"id": "crier_news", "actor": "town_crier", "post": "main", "hours": [1000, 11500],
-                       "at": p["at"], "every": 3000, "reward": 0,
+                       "at": p["at"], "every": 4800, "reward": 0,
                        "note": "the crier rings his bell and cries the island's real news: who came ashore today, "
-                               "how many are about, the last quest done, the weather, the hour"})
+                               "how many are about, the weather, the hour"})
         return ev
 
     def run_spots(self, me, at, lo, hi, most):
@@ -1471,7 +1482,7 @@ class Life:
         return out
 
 
-SLIM_SKINS = {"life_fishwife", "life_baker", "life_herbalist", "life_clothier"}
+SLIM_SKINS = {"life_fishwife", "life_baker", "life_herbalist", "life_clothier", "life_docker"}
 
 
 def stable(s):
@@ -1543,7 +1554,11 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
                                                                    for k, p in posts.items())),
                      "%d posts, %d walks" % (len(posts), len(e["walks"])), "stays" if e["stay"] else e["day"]))
     os.makedirs(cfg, exist_ok=True)
-    for folder in (cfg, out_dir) if copy else (cfg,):                  # the out dir's copy is what check.py reads
+    folders = [cfg, out_dir] if copy else [cfg]                         # the out dir's copy is what check.py reads
+    if os.path.normpath(cfg) == os.path.normpath(OUT) and os.path.isdir(os.path.dirname(BUNDLE)):
+        os.makedirs(BUNDLE, exist_ok=True)
+        folders.append(BUNDLE)                                          # and the jar's
+    for folder in folders:
         with open(os.path.join(folder, "quests-life.json"), "w", encoding="utf-8", newline="\n") as fh:
             json.dump(data, fh, indent=1, ensure_ascii=False)
             fh.write("\n")

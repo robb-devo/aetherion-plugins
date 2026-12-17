@@ -180,6 +180,7 @@ public final class LivingNpcLife {
     }
 
     public static void onSpawned(String npcId, Location at) {
+        LifeDirector.onSpawned(npcId, at);
         LivingNpcLife life = instance;
         if (life == null || npcId == null || at == null) {
             return;
@@ -207,6 +208,7 @@ public final class LivingNpcLife {
     }
 
     public static void onRemoved(String npcId) {
+        LifeDirector.onRemoved(npcId);
         LivingNpcLife life = instance;
         if (life == null || npcId == null) {
             return;
@@ -261,6 +263,17 @@ public final class LivingNpcLife {
     }
 
     private void tickOne(LivingNpcService living, State s, boolean brain) {
+        if (LifeDirector.owns(s.id)) {
+            // its day is driven by LifeDirector (posts, walks, work): nothing of ours may move it or change its hand
+            if (s.leg >= 0) {
+                s.leg = -1;
+                s.round = null;
+                s.route = null;
+                living.setMovementLocked(s.id, false);
+            }
+            s.gen++;
+            return;
+        }
         boolean escort = living.isMovementLocked(s.id) && s.leg < 0;
         if (escort) {
             // A scripted walk owns the NPC (and empties its hand): cancel our steps, never
@@ -1032,7 +1045,7 @@ public final class LivingNpcLife {
             // ---------- Everyone else (kept, cleaned up) ----------
             case "craftsman" -> new Persona(130, 250, null,
                     beat("strike", 3, (l, s, c) -> {
-                        l.hold(s, Material.IRON_PICKAXE, 38);
+                        l.holdGear(s, "hammer", Material.IRON_AXE, 38);
                         l.look(s, c, 0f, 22f, 3);
                         for (int i = 0; i < 2; i++) {
                             final int k = i;
@@ -1163,7 +1176,7 @@ public final class LivingNpcLife {
 
             case "eldervale_upgrade" -> new Persona(140, 270, null,
                     beat("strike", 2, (l, s, c) -> {
-                        l.hold(s, Material.IRON_PICKAXE, 38);
+                        l.holdGear(s, "hammer", Material.IRON_AXE, 38);
                         l.look(s, c, 0f, 22f, 3);
                         for (int i = 0; i < 2; i++) {
                             final int k = i;
@@ -2102,20 +2115,23 @@ public final class LivingNpcLife {
         s.restoreHandAt = now + ticks;
     }
 
+    /** One of the island's work props (life_props.py via the NPC days' plan), else {@code fallback}. */
+    private void holdGear(State s, String prop, Material fallback, int ticks) {
+        ItemStack gear = LifeDirector.gear(prop);
+        living().setMainHand(s.id, gear != null ? gear : new ItemStack(fallback));
+        s.restoreHandAt = now + ticks;
+    }
+
     private void restoreHand(String npcId) {
         LivingNpcProfile profile = LivingNpcProfile.of(npcId);
         living().setMainHand(npcId, profile == null ? null : profile.handItem());
     }
 
-    /** Crouch is seasoning: long per-NPC cooldown, short hold. */
+    /**
+     * No crouching any more (2026-12-17, Robb on the NPCs' doings: "mal kurz so ausschauen, als würde man was abbauen,
+     * oder sneaken, sind absolut 0 sonderbar"): a beat that needs it is skipped, the next one runs.
+     */
     private boolean crouch(State s, int ticks) {
-        if (now < s.crouchReadyAt) {
-            return false;
-        }
-        if (pose(s, Math.min(ticks, 40))) {
-            s.crouchReadyAt = now + CROUCH_COOLDOWN + ThreadLocalRandom.current().nextInt(600);
-            return true;
-        }
         return false;
     }
 
