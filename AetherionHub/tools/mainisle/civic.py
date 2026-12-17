@@ -265,10 +265,11 @@ def deepgate(c, mx, zf):
     for x in range(mx - 3, mx + 4):
         for y in range(0, 6):
             mix_set(c, x, y, zf - 6, DEEP_WALL)
-    # the stair: three wide, four high under a vaulted ceiling, straight down
+    # the stair: three wide, five high under a vaulted ceiling, straight down
     for k in range(DEEP_STEPS + 1):
         z = zf - 1 - k
-        top = 5 if k < 5 else -k + 4               # the highest free row (the vestibule is open to its ceiling)
+        top = 5 if k < 5 else -k + 5               # the highest free row (the vestibule is open to its ceiling;
+                                                    # five high below: Robb 2026-12-18 "gern noch 1 block höher")
         rib = k >= DEEP_RIB and k % DEEP_RIB == 0
         for x in (mx - 1, mx, mx + 1):
             for y in range(-k + 1, top + 1):
@@ -290,13 +291,13 @@ def deepgate(c, mx, zf):
             c.set(mx + 1, top, z, stair("deepslate_brick", "east", top=True))
         if k in DEEP_LAMPS:
             side = -1 if DEEP_LAMPS.index(k) % 2 == 0 else 1
-            kit.lamp(c, mx + side, -k + 2, z, "wall", back="west" if side < 0 else "east")
+            kit.lamp(c, mx + side, -k + 3, z, "wall", back="west" if side < 0 else "east")
     for x in (mx - 1, mx, mx + 1):                  # the raised grille
         c.set(x, 5, zf - 1, "iron_bars")
     zb = zf - 2 - DEEP_STEPS                        # the bottom: black, as if it went on
     for x in range(mx - 2, mx + 3):
-        for y in range(-DEEP_STEPS - 2, -DEEP_STEPS + 6):
-            c.set(x, y, zb, "black_concrete" if abs(x - mx) <= 1 and -DEEP_STEPS - 1 <= y <= -DEEP_STEPS + 4
+        for y in range(-DEEP_STEPS - 2, -DEEP_STEPS + 7):
+            c.set(x, y, zb, "black_concrete" if abs(x - mx) <= 1 and -DEEP_STEPS - 1 <= y <= -DEEP_STEPS + 5
                   else "deepslate_bricks")
     # the Watch's banners on both sides of the arch: a gate on red, the sign of the gate's keepers
     for x in (mx - 3, mx + 3):
