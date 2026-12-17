@@ -54,6 +54,8 @@ def main(argv):
     if sites_mod:
         sites_mod.level(g, only, log)
     land.finish(g)
+    if not ground_only:
+        land.seal(g, log)
     w = fill.ground(g, window)
     log("ground: %d falls, %d path steps" % (len(g.falls), g.path_steps))
     if not ground_only:

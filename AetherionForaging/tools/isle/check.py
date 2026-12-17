@@ -279,7 +279,7 @@ def check_roads(d, rep):
 FENCES = ("_fence", "_wall", "_fence_gate", "iron_bars", "chain")
 
 
-def walk_floors(d, K=3):
+def walk_floors(d, K=4):
     """Per column the K topmost floors one can stand on (two cells of air over a solid block or water), in blocks:
     a bottom slab half a block lower, a fence or a wall a block and a half high (nobody hops that); -999 for none.
     Several floors per column: a road under an arch or over a bridge is a floor of its own."""
@@ -309,7 +309,7 @@ def walk_floors(d, K=3):
 
 def _reach(F, seeds, blocked, links=(), up=1.25, down=12.0):
     """The floors a player reaches on foot from the seeds (columns: their topmost floor): a step up of at most
-    `up`, a drop of at most `down`; links join two columns' topmost floors (a lift)."""
+    `up`, a drop of at most `down`; links (z, x, feet y) join the floors nearest two marks (a lift's stops)."""
     K, sz, sx = F.shape
     seen = np.zeros((K, sz, sx), bool)
     q = deque()
@@ -318,9 +318,13 @@ def _reach(F, seeds, blocked, links=(), up=1.25, down=12.0):
             seen[0, z, x] = True
             q.append((0, z, x))
     link = {}
-    for (za, xa), (zb, xb) in links:
-        link.setdefault((za, xa), []).append((zb, xb))
-        link.setdefault((zb, xb), []).append((za, xa))
+
+    def floor_at(z, x, y):                                               # the floor nearest a mark's feet
+        return int(np.argmin(np.abs(np.where(F[:, z, x] > -900, F[:, z, x], 1e9) - y)))
+    for (za, xa, ya), (zb, xb, yb) in links:
+        ka, kb = floor_at(za, xa, ya), floor_at(zb, xb, yb)
+        link.setdefault((ka, za, xa), []).append((kb, zb, xb))
+        link.setdefault((kb, zb, xb), []).append((ka, za, xa))
     while q:
         k, z, x = q.popleft()
         h = F[k, z, x]
@@ -335,10 +339,10 @@ def _reach(F, seeds, blocked, links=(), up=1.25, down=12.0):
                 seen[kn, nz, nx] = True
                 q.append((kn, nz, nx))
                 break                                                    # the highest floor one can get to
-        for (nz, nx) in link.get((z, x), ()):
-            if not seen[0, nz, nx]:
-                seen[0, nz, nx] = True
-                q.append((0, nz, nx))
+        for (kn, nz, nx) in link.get((k, z, x), ()):
+            if not seen[kn, nz, nx]:
+                seen[kn, nz, nx] = True
+                q.append((kn, nz, nx))
     return seen.any(axis=0)
 
 
@@ -376,8 +380,8 @@ def check_ways(d, rep):
     seeds = [(int(math.floor(lz)) - d.z0, int(math.floor(lx)) - d.x0)]
     lb = lift["base"]
     lt = lift["top"]
-    lift_link = ((int(math.floor(lb[2])) - d.z0, int(math.floor(lb[0])) - d.x0),
-                 (int(math.floor(lt[2])) - d.z0, int(math.floor(lt[0])) - d.x0))
+    lift_link = ((int(math.floor(lb[2])) - d.z0, int(math.floor(lb[0])) - d.x0, lb[1]),
+                 (int(math.floor(lt[2])) - d.z0, int(math.floor(lt[0])) - d.x0, lt[1]))
     opened = set()
     allowed = {"elderwood"}
     for stage in range(len(ORDER) + 1):
@@ -408,8 +412,40 @@ def check_ways(d, rep):
                 allowed.add("summit")
 
 
+# ------------------------------------------------------------------------------------------------- loose
+NATURAL_ENDS = ("_terracotta", "_leaves", "_log", "_wood", "_carpet", "_sapling")
+NATURAL = {"terracotta", "red_sandstone", "smooth_basalt", "blackstone", "packed_mud", "mud", "red_sand", "sand",
+           "short_grass", "tall_grass", "fern", "large_fern", "moss_carpet", "dead_bush", "sweet_berry_bush",
+           "mangrove_roots", "muddy_mangrove_roots", "water"}
+
+
+def check_loose(d, rep):
+    """Everything is one piece with the isle, apart from the planned rocks off the rim (plan.ISLETS) and the hanging
+    pools' rock (plan.SHELVES): a piece counts as one of those when it lies on a planned rock and is all rock, soil
+    and what grows (Sunscar's are terracotta, which the main island's rule does not know)."""
+    import dress
+    ya, yb = min(d.layers), max(d.layers) + 1
+    blocks = np.asarray(d.bl[ya:yb])
+    lab, loose = dress.pieces(blocks, d.base)
+    nat = np.array([b in dress.ROCKY or b in NATURAL or b.endswith(NATURAL_ENDS) for b in d.base], bool)
+    rocks, bad = 0, []
+    for size, sl, k, rocky in loose:
+        mine = lab[sl] == k
+        cx, cz = (sl[2].start + sl[2].stop) / 2.0 + d.x0, (sl[1].start + sl[1].stop) / 2.0 + d.z0
+        share = float(nat[blocks[sl][mine]].mean())
+        planned = any(math.hypot(cx - ix, cz - iz) <= ir + 4 for (_, ix, iz, ir, _) in P.ISLETS)
+        if (planned and share > 0.9) or (size >= 600 and rocky > 0.85):
+            rocks += 1
+            continue
+        ids, n = np.unique(blocks[sl][mine], return_counts=True)
+        what = d.base[int(ids[n.argmax()])]
+        bad.append("%d of %s at %d %d %d" % (size, what, cx, sl[0].start + ya + d.y0, cz))
+    rep.add("loose", not bad, "pieces hanging in the air: %d%s" % (len(bad), ": " + "; ".join(bad[:12]) if bad else ""))
+    rep.add("loose", True, "%d rocks of their own off the rim (%d planned)" % (rocks, len(P.ISLETS)), must=False)
+
+
 # ------------------------------------------------------------------------------------------------- run
-CHECKS = [("boxes", check_boxes), ("blocks", check_blocks), ("pads", check_pads), ("loose", mc.check_loose),
+CHECKS = [("boxes", check_boxes), ("blocks", check_blocks), ("pads", check_pads), ("loose", check_loose),
           ("water", mc.check_water), ("water", check_rivers), ("roads", check_roads), ("ways", check_ways),
           ("trees", mc.check_trees), ("lamps", mc.check_lamps), ("marks", mc.check_marks)]
 

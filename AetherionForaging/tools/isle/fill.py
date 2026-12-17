@@ -95,6 +95,13 @@ def underside(g):
     teeth = (1 - np.abs(noise.fbm(XI, ZI, 30, 4, S + 71))) ** 3.2 * 38 * smooth(ed, 5, 40)
     small = (1 - np.abs(noise.fbm(XI, ZI, 10, 3, S + 72))) ** 2 * 8 * smooth(ed, 2, 12)
     U = np.minimum(g.H, 92) - T - teeth - small
+    # behind each hanging pool the isle's own rock reaches down past the pool's floor: the fall runs down a cliff
+    # face into the pool, and the pool's inner side is that face (no gap where the underside turns in)
+    for name, m in getattr(g, "shelves", {}).items():
+        wy = g.shelf_water[name]
+        dist = ndimage.distance_transform_edt(~m)
+        floor = wy - 5 - small * 0.3
+        U = np.where(g.main & (dist < 14), np.minimum(U, floor + (U - floor).clip(0) * smooth(dist, 3, 13)), U)
     # the shelves and loose rocks: a thin crown of rock each
     thin = np.isin(g.part, (SHELF, ISLET))
     U = np.where(thin, g.H - 3 - 9 * smooth(ed, 0, 4) - teeth * 0.25, U)

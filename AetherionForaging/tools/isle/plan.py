@@ -294,6 +294,7 @@ BRIDGES = [  # at: the middle of the crossing; axis: the way the road runs over 
     dict(name="Petal Bridge", road="blossom_road", kind="stone", water="blossom_falls", at=(834, -196), axis="z"),
     dict(name="Shrine Footbridge", road="shrine_path", kind="timber", water="elderbrook", at=(580, -189), axis="z"),
     dict(name="Chimney Footbridge", road="gloam_path", kind="timber", water="elderbrook", at=(659, -207), axis="x"),
+    dict(name="Spill Bridge", road="gloam_road", kind="stone", water="gloam_spill", at=(699, -212), axis="z"),
 ]
 # Where a way crosses Brinefall's water it goes over on a mangrove boardwalk (ways.boardwalks: every stretch of road
 # over water there that no bridge above takes): the swamp's own way of building.

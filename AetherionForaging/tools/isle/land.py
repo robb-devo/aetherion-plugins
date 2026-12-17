@@ -706,11 +706,135 @@ def forest_map(g):
     i = np.clip(idx, 0, len(gpts) - 2)
     vx, vz = a[i + 1, 0] - a[i, 0], a[i + 1, 1] - a[i, 1]
     cross = vx * (ZI + 0.5 - a[i, 1]) - vz * (XI + 0.5 - a[i, 0])        # > 0: right of the line going outward
-    near = (d < 34) & g.land & np.isin(g.part, (RING1, CLIFF2, GORGE, SHELF)) & np.isin(f, (1, 7))
+    near = (d < 34) & g.land & np.isin(g.part, (RING1, CLIFF2, SHELF)) & np.isin(f, (1, 7))
     f[near & (cross > 0)] = P.FORESTS["crown"]["code"]
     f[near & (cross <= 0)] = P.FORESTS["frostpine"]["code"]
+    f[g.part == GORGE] = P.FORESTS["frostpine"]["code"]         # the gorge's floor is Frostpine's (one walks into it)
+    # where a fall has cut its slot through the inner cliff, the slot's foot (far below the ring round it) belongs to
+    # the terrace the water falls to
+    ring2 = np.isin(f, [fo["code"] for fo in P.FORESTS.values() if fo["ring"] == 2])
+    H = g.Hf if getattr(g, "Hf", None) is not None else None
+    if H is not None:
+        top = ndimage.maximum_filter(np.where(ring2, H, -999.0), size=13)
+        deep = ring2 & (H < top - 14)
+        if deep.any():
+            outer = np.isin(f, [fo["code"] for fo in P.FORESTS.values() if fo["ring"] == 1]) & g.land
+            idx = ndimage.distance_transform_edt(~outer, return_distances=False, return_indices=True)
+            f[deep] = f[idx[0], idx[1]][deep]
     f[g.islet > 0] = 0
     return f
+
+
+# ------------------------------------------------------------------------------------------------ the gates hold
+def tiers(g):
+    """Per cell the gate after which a player may walk there: 0 the Vale, then one per gate in plan.GATES order (the
+    summit and the Spine with the last); -1 off the isle."""
+    t = np.full(g.forest.shape, -1, dtype=np.int8)
+    t[g.land] = 0
+    for i, gate in enumerate(P.GATES, 1):
+        for key in gate["opens"]:
+            if key in P.FORESTS:
+                t[g.forest == P.FORESTS[key]["code"]] = i
+    t[np.isin(g.part, (SUMMIT, SPINE)) & g.land] = len(P.GATES)
+    t[g.part == ISLET] = -1
+    t[~g.land] = -1
+    return t
+
+
+def _stand(g):
+    """Where a player's feet are, per column: on the ground, on the road, at the water's top (swimming)."""
+    feet = g.H + 1.0
+    feet = np.where(g.h2 >= 0, g.h2 / 2.0 + 1.0, feet)
+    return np.where((g.water > -900) & (g.h2 < 0), np.maximum(g.water + 1.0, feet), feet)
+
+
+def walk(g, stage, feet=None, tier=None, up=1.25, down=12.0):
+    """On foot from the landing with the gates up to `stage` open (the Let-Down Bridge and the lift as links): the
+    columns reached, and every step out of them into a forest that is not open yet (a leak)."""
+    from collections import deque
+    feet = _stand(g) if feet is None else feet
+    tier = tiers(g) if tier is None else tier
+    def cell(p):
+        return int(math.floor(p[1])) - Z0, int(math.floor(p[0])) - X0
+    links = {}
+    if stage >= 2:
+        a, b = P.BRIDGE_ENDS["gorge"]
+        links.setdefault(cell(a), []).append(cell(b))
+        links.setdefault(cell(b), []).append(cell(a))
+    if stage >= 3:
+        a, b = cell(P.LIFT["base"]), cell(P.LIFT["top"])
+        links.setdefault(a, []).append(b)
+        links.setdefault(b, []).append(a)
+    gate_road = np.zeros(feet.shape, bool)
+    for gate in P.GATES:
+        gx, gz = gate["at"]
+        gate_road[gz - 8 - Z0:gz + 9 - Z0, gx - 8 - X0:gx + 9 - X0] = True
+    gate_road &= g.h2 >= 0
+    lx, _, lz = P.LANDING
+    seed = cell((lx, lz))
+    seen = np.zeros(feet.shape, bool)
+    seen[seed] = True
+    q = deque([seed])
+    leaks = []
+    sz, sx = feet.shape
+    while q:
+        z, x = q.popleft()
+        h = feet[z, x]
+        for nb in links.get((z, x), ()):
+            if not seen[nb]:
+                seen[nb] = True
+                q.append(nb)
+        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nz, nx = z + dz, x + dx
+            if not (0 <= nz < sz and 0 <= nx < sx) or seen[nz, nx] or tier[nz, nx] < 0:
+                continue
+            hn = feet[nz, nx]
+            if hn - h > up or h - hn > down:
+                continue
+            if tier[nz, nx] > stage:
+                if not (gate_road[z, x] or gate_road[nz, nx]):
+                    leaks.append((z, x, nz, nx))
+                continue
+            seen[nz, nx] = True
+            q.append((nz, nx))
+    return seen, leaks
+
+
+def seal(g, log=print):
+    """No way round a gate on foot: wherever a player could step from an open forest into one that a later gate
+    opens, the far cell becomes a rock step at least two and a half blocks over the near one (the border's step made
+    sheer where the landform left it walkable). Roads and water are never raised: a road that crosses a border outside
+    a gate is named; a pool at a fall's foot that lies over the border is left (the fall is the step; swimming up a
+    fall is for the Java district check, docs/foraging/OPUS.md)."""
+    tier = tiers(g)
+    raised, cells, left, pools = 0, set(), [], set()
+    for rnd in range(6):
+        feet = _stand(g)
+        todo = {}
+        for stage in range(len(P.GATES)):
+            _, leaks = walk(g, stage, feet, tier)
+            for (z, x, nz, nx) in leaks:
+                need = feet[z, x] + 2.6 - feet[nz, nx]
+                if g.h2[nz, nx] >= 0:
+                    left.append((int(nx) + X0, int(nz) + Z0))
+                    continue
+                if g.water[nz, nx] > -900:                       # a pool at a fall's foot: the fall is the step
+                    pools.add((int(nx) + X0, int(nz) + Z0))
+                    continue
+                todo[(nz, nx)] = max(todo.get((nz, nx), 0.0), need)
+        if not todo:
+            break
+        for (z, x), need in todo.items():
+            k = int(math.ceil(need))
+            g.H[z, x] += k
+            g.Hf[z, x] = max(g.Hf[z, x], float(g.H[z, x]))
+            raised += k
+            cells.add((z, x))
+    g.sealed = sorted((int(x) + X0, int(z) + Z0) for z, x in cells)
+    g.seal_left = sorted(set(left))
+    log("gates hold: %d cells raised (%d blocks in all), %d pool cells at falls' feet%s" % (
+        len(cells), raised, len(pools), "; A ROAD CROSSES A BORDER outside a gate at %s" % g.seal_left[:12] if left
+        else ""))
 
 
 LEAP_Y = {}
@@ -885,6 +1009,7 @@ def finish(g):
     for size, drop in ((3, 0), (5, 3), (7, 8)):
         lv = ndimage.maximum_filter(g.water, size=size, mode="nearest")
         up = dry & (lv > -900) & (H < lv - drop) & (~road | (size == 3))
+        up &= ~(g.shelf & (lv - H > 6))             # a hanging pool's rock is not a bank of the river falling to it
         g.held[size] = np.argwhere(up)
         H = np.where(up, lv - drop, H)
         g.Hf = np.where(up, np.maximum(g.Hf, lv - drop), g.Hf)

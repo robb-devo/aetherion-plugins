@@ -204,7 +204,7 @@ def stone_bridge(s):
     for a in (s.x1 - 2, s.x2 + 2):                                      # low buttresses at the abutments' corners
         for sj in (-1, 1):
             j = sj * (face + 1)
-            if not fr.inside(a, lvl, j):
+            if not fr.inside(a, lvl, j) or fr.cell(s.g.h2, a, j) >= 0:
                 continue
             high = min(s.top(a) - 1, lvl + 2)
             _down(fr, a, high, j, MASONRY, lvl)
@@ -228,6 +228,8 @@ def stone_bridge(s):
         xa, xb = ends[(sj, -1)], ends[(sj, 1)]
         for a in range(xa, xb + 1):
             if not fr.inside(a, lvl, j):
+                continue
+            if (a < s.x1 or a > s.x2) and fr.cell(s.g.h2, a, j) >= 0:     # the road bends under the parapet's line
                 continue
             base = (s.h2(a) + 1) // 2
             if fr.soft(a, base, j):
@@ -884,7 +886,7 @@ MANGROVE = Mix([("mangrove_planks", 6), ("spruce_planks", 0.7)], scale=1.5, seed
 def boardwalks(w, g, made, log):
     """Every stretch of way over Brinefall's water that no planned bridge takes: a mangrove boardwalk at the road's
     own height (land.lay_roads lifts it over the water), posts down into the water at its edges every few cells,
-    roots tangled round some of them, a fence rail along every edge over the water."""
+    a fence rail along every edge over the water."""
     from scipy import ndimage
     c = Canvas(w, 0, 0, 0)
     codes = {P.FORESTS[k]["code"] for k in P.BOARDWALK_FORESTS}
@@ -926,11 +928,7 @@ def boardwalks(w, g, made, log):
                 while y > top - 12 and c.name(x, y, z) in SOFT:
                     c.set(x, y, z, "mangrove_log[axis=y]")
                     y -= 1
-                posts += 1
-                for dx, dz in outer:
-                    lvl = int(g.water[z + dz - Z0, x + dx - X0])
-                    if lvl > -900 and hash01(x, 4, z, 1413) < 0.55 and c.name(x + dx, lvl, z + dz) in SOFT:
-                        c.set(x + dx, lvl, z + dz, "mangrove_roots[waterlogged=true]")
+                posts += 1                        # (no roots round the posts: mangrove roots count as a crown)
             elif c.name(x, top - 1, z) in SOFT and (x + z) % 2 == 0:
                 c.set(x, top - 1, z, "mangrove_log[axis=x]" if (z % 2) else "mangrove_log[axis=z]")
             if outer:
