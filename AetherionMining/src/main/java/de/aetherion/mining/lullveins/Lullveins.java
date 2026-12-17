@@ -694,12 +694,33 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
                 return true;
             }
             if (tell) {
-                LullText.say(player, "§dLullveins §7needs Mining " + need + ". You are " + level + ".",
-                        "§dLullveins §7braucht Bergbau " + need + ". Du bist " + level + ".");
+                refuse(player, need, level);
             }
             return false;
         } catch (RuntimeException | LinkageError ex) {
             return true;
+        }
+    }
+
+    /**
+     * Ben 2026-12-17 (Mining 28): the hint went by in a blink. The refusal is a note under the compass that stays a
+     * while (our own display, no chat, no title), with the action bar as the fallback for a HUD that cannot draw it.
+     */
+    private void refuse(Player player, int need, int level) {
+        boolean german = LullText.de(player);
+        boolean shown = false;
+        try {
+            shown = de.aetherion.core.api.HudNotes.show(player, de.aetherion.core.api.BarChrome.Icon.PICK,
+                    LullText.c(german ? "§dKalles Schacht" : "§dKalle's Shaft"), net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE,
+                    java.util.List.of(LullText.c(german ? "§7Braucht §fBergbau " + need : "§7Needs §fMining " + need),
+                            LullText.c(german ? "§7Du bist §e" + level : "§7You are §e" + level)), 160);
+        } catch (LinkageError | RuntimeException older) {
+            shown = false;
+        }
+        LullText.say(player, "§dLullveins §7need Mining " + need + " §8· §7you: " + level,
+                "§dLullveins §7brauchen Bergbau " + need + " §8· §7du: " + level);
+        if (!shown) {
+            player.playSound(player.getLocation(), Sound.BLOCK_CHAIN_PLACE, SoundCategory.PLAYERS, 0.7f, 0.6f);
         }
     }
 
@@ -905,7 +926,10 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
      * the greeting. Turned away here after all (the switch went off meanwhile): back up at once.
      */
     private void arrive(Player player) {
-        spend(player, downKey);
+        // The server that sent them checked the door before the ride (Ben 2026-12-17: Mining 28, carried all the
+        // way down, bounced back from here twice). Its word stands: whoever comes with a fresh ticket is let in,
+        // unless the sphere was closed for players meanwhile. Without a ticket (a typed command) the door here decides.
+        boolean ticket = spend(player, downKey);
         if (!running || world == null) {
             whenFree(player, () -> {
                 if (!sendUp(player)) {
@@ -914,7 +938,11 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
             });
             return;
         }
-        if (!mayEnter(player, true)) {
+        boolean allowed = ticket ? open() || player.hasPermission(ADMIN) : mayEnter(player, true);
+        if (!allowed) {
+            if (ticket) {
+                mayEnter(player, true);                 // says why (closed)
+            }
             if (dedicated()) {
                 whenFree(player, () -> sendUp(player));
             }
@@ -948,7 +976,9 @@ public final class Lullveins implements Listener, CommandExecutor, TabCompleter 
      * foot of Kalle's headframe on the Mining Isle. Only with the ticket the sphere's server wrote before the hop.
      */
     private void landing(Player player) {
-        if (!spend(player, upKey)) {
+        // Without the ticket (it did not come across, or came late) only whoever stands down by the shaft is brought
+        // out: nobody is ever left at the bottom (Ben 2026-12-17), and a typed command moves nobody elsewhere.
+        if (!spend(player, upKey) && (shaft == null || !shaft.near(player))) {
             return;
         }
         Location to = shaft == null ? null : shaft.landing();

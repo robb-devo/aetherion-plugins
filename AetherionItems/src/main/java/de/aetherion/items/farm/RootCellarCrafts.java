@@ -166,6 +166,41 @@ public final class RootCellarCrafts {
         return true;
     }
 
+    /**
+     * What is still missing for an offer, for the refusal line (Ben 2026-12-17: "Missing materials." named nothing):
+     * "Missing 12x Wheat Bundle (you have 3)", the first cost short; empty when nothing is missing.
+     */
+    public static String missing(Player player, Offer offer, ItemManager manager) {
+        if (player == null || offer == null) {
+            return "";
+        }
+        for (Cost cost : offer.costs()) {
+            int have = countMatching(player.getInventory(), cost.sample(), manager);
+            if (have < cost.amount()) {
+                return "§cMissing §f" + cost.amount() + "x " + nameOf(cost.sample()) + " §7(you have " + have + ")";
+            }
+        }
+        return "";
+    }
+
+    private static String nameOf(ItemStack sample) {
+        if (sample == null) {
+            return "material";
+        }
+        org.bukkit.inventory.meta.ItemMeta meta = sample.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) {
+            return org.bukkit.ChatColor.stripColor(meta.getDisplayName());
+        }
+        String raw = sample.getType().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ');
+        StringBuilder out = new StringBuilder();
+        for (String word : raw.split(" ")) {
+            if (!word.isEmpty()) {
+                out.append(out.length() > 0 ? " " : "").append(Character.toUpperCase(word.charAt(0))).append(word.substring(1));
+            }
+        }
+        return out.toString();
+    }
+
     public static boolean consumeCosts(Player player, Offer offer, ItemManager manager) {
         if (!canAfford(player, offer, manager)) {
             return false;

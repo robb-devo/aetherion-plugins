@@ -103,6 +103,8 @@ final class MineLift implements Listener {
         ItemDisplay rope;
         double y;
         int age;
+        /** Ticks in a row the rider was not on the seat (see moveRides). */
+        int lost;
         boolean leaving;
 
         Ride(Player player, ItemDisplay seat, Stop from, Stop to) {
@@ -323,11 +325,35 @@ final class MineLift implements Listener {
                 end(ride, true);
                 continue;
             }
-            // Off the seat some other way (a staff /tp, a dash): the ride ends where they are.
+            // Off the seat. Robb 2026-12-17: "teilweise durch den Fahrstuhl gefallen, aber nicht immer". A seat can
+            // lose its rider (the mount did not take on the tick of the teleport, a client hiccup, another plugin's
+            // dismount): whoever is still by the cage sits down again at once, and if that does not take within a
+            // few ticks the ride ends at its goal, never with them hanging in the open shaft. Only someone far away
+            // (a staff /tp) is let go where they are.
             if (!ride.seat.equals(ride.player.getVehicle())) {
-                end(ride, false);
+                Location p = ride.player.getLocation();
+                boolean byCage = p.getWorld().equals(ride.seat.getWorld()) && Math.abs(p.getX() - x) < 4 && Math.abs(p.getZ() - z) < 4
+                        && Math.abs(p.getY() - ride.y) < 12;
+                if (!byCage) {
+                    end(ride, false);
+                    continue;
+                }
+                ride.lost++;
+                if (ride.lost > 6) {
+                    end(ride, true);
+                    continue;
+                }
+                Location back = ride.seat.getLocation().clone();
+                back.setY(ride.y + 0.05);
+                back.setYaw(p.getYaw());
+                back.setPitch(p.getPitch());
+                ride.player.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                ride.player.teleport(back);
+                ride.player.setFallDistance(0f);
+                ride.seat.addPassenger(ride.player);
                 continue;
             }
+            ride.lost = 0;
             if (ride.age < 10) {
                 continue;                               // a short jolt while the brake lets go
             }
@@ -382,7 +408,37 @@ final class MineLift implements Listener {
                 // The cage that waits at a stop is a picture. Whoever walks into it is taken as boarding: back on
                 // the gate before the fall has begun, and the stop board opens at once.
                 int stepped = cageAt(at);
-                if (stepped >= 0 && !(player.getOpenInventory().getTopInventory().getHolder() instanceof Board)) {
+                boolean boardOpen = player.getOpenInventory().getTopInventory().getHolder() instanceof Board;
+                if (stepped < 0) {
+                    // Anywhere else in the open shaft and falling (Robb 2026-12-17, not every time): caught at the
+                    // nearest stop above, never a fall down the shaft.
+                    int above = fallingInShaft(player);
+                    if (above >= 0) {
+                        Location gate = stops.get(above).exit().clone();
+                        gate.setYaw(at.getYaw());
+                        gate.setPitch(at.getPitch());
+                        player.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                        player.teleport(gate);
+                        player.setFallDistance(0f);
+                        UUID who = player.getUniqueId();
+                        atGate.add(who);
+                        waiting.remove(who);
+                        hold.add(who);
+                    }
+                    continue;
+                }
+                if (boardOpen) {
+                    // the board is up and they slid into the cage behind it: back on the gate, the board stays
+                    Location gate = stops.get(stepped).exit().clone();
+                    gate.setYaw(at.getYaw());
+                    gate.setPitch(at.getPitch());
+                    player.setVelocity(new org.bukkit.util.Vector(0, 0, 0));
+                    player.teleport(gate);
+                    player.setFallDistance(0f);
+                    atGate.add(player.getUniqueId());
+                    continue;
+                }
+                if (stepped >= 0) {
                     Location gate = stops.get(stepped).exit().clone();
                     gate.setYaw(at.getYaw());
                     gate.setPitch(at.getPitch());
@@ -430,6 +486,35 @@ final class MineLift implements Listener {
             }
         }
         return -1;
+    }
+
+    /**
+     * In the shaft's column between the floor stop and the top, off the ground and going down: the index of the
+     * nearest stop above them (-1: not falling in the shaft).
+     */
+    private int fallingInShaft(Player player) {
+        Location at = player.getLocation();
+        if (stops.isEmpty() || Math.abs(at.getX() - x) > 1.6 || Math.abs(at.getZ() - z) > 1.6) {
+            return -1;
+        }
+        if (player.isFlying() || player.isGliding() || player.getFallDistance() < 1.5f) {
+            return -1;
+        }
+        int best = -1;
+        int low = Integer.MAX_VALUE;
+        int high = Integer.MIN_VALUE;
+        for (int i = 0; i < stops.size(); i++) {
+            int y = stops.get(i).y();
+            low = Math.min(low, y);
+            high = Math.max(high, y);
+            if (y >= at.getY() - 0.5 && (best < 0 || y < stops.get(best).y())) {
+                best = i;
+            }
+        }
+        if (at.getY() < low - 6 || at.getY() > high + 2) {
+            return -1;
+        }
+        return best;
     }
 
     /** The stop whose waiting cage {@code at} is inside (its floor is no floor), or just under: -1 for none. */

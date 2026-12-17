@@ -342,8 +342,9 @@ public final class AreaService {
             return "Wilderness";
         }
         String world = location.getWorld().getName();
-        if (world.startsWith("aedun_")) {
-            return "Dungeon";
+        String byWorld = worldName(world);
+        if (byWorld != null) {
+            return byWorld;
         }
         if (world.equals("aether_guilds") || world.startsWith("aether_guild")) {
             String named = namedGuildIsland(location);
@@ -355,6 +356,31 @@ public final class AreaService {
         }
         String mapped = namedByFallback(location);
         return mapped != null ? mapped : "Wilderness";
+    }
+
+    /**
+     * Worlds that are one place as a whole (Ben's run 2026-12-17: the Undercroft read "Wilderness"): the Deep's hub,
+     * its floor servers and run worlds, the Lullveins on the mine server. Null: the world says nothing.
+     */
+    static String worldName(String world) {
+        if (world == null) {
+            return null;
+        }
+        String w = world.toLowerCase(java.util.Locale.ROOT);
+        if (w.equals("deep_undercroft") || w.contains("undercroft")) {
+            return "The Undercroft";
+        }
+        if (w.startsWith("aedun_")) {
+            java.util.regex.Matcher m = java.util.regex.Pattern.compile("^aedun_f(\\d+)_").matcher(w);
+            return m.find() ? "Deep Floor " + m.group(1) : "The Deep";
+        }
+        if (w.equals("deep")) {
+            return "The Deep";
+        }
+        if (w.equals("lullveins")) {
+            return "Lullveins";
+        }
+        return null;
     }
 
     /** Soft-depend AetherionForaging habitat labels for TAB. */
