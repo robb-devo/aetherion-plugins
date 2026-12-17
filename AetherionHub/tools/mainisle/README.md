@@ -32,6 +32,7 @@ the variables at them. `python3 assets.py sheet <png> <file or folder>` draws wh
 python3 isle.py <abs out dir>            # the whole island, about 6 minutes; always an absolute path
 python3 check.py <out dir>               # 41 rules on what was built, about 1 minute; must end "0 red"
 python3 places.py <abs out dir>          # the config drafts into out/config/; must end "0 bad"
+python3 pathscan.py <out dir> --list 20  # the foot paths walked cell by cell (check.py's "paths" rules)
 python3 propview.py <out dir> set <name> # a picture with the props in it (views.py: blocks only)
 ```
 
@@ -72,7 +73,7 @@ island): the bought map is not ours to publish.
 | `wilds.py` | the summit and the wild places |
 | `streetlife.py`, `dress.py`, `props.py` | what stands before the houses; the last pass (water held, lamps seated); every lamp mark and note made a prop |
 | `districts.py`, `isle.py` | the list of districts and the driver |
-| `check.py` | the rules as a program |
+| `check.py`, `pathscan.py` | the rules as a program; the foot paths walked cell by cell |
 | `places.py` | the config drafts and their proofs |
 | `export.py`, `graft.py`, `rehearse.py` | stage, graft, rehearsal |
 | `deep_patch.py` | a deep patch into a live YAML |
@@ -88,5 +89,6 @@ commit, but not `world_map.png`, which is the wall map and changes on purpose.
 Stone, deepslate, ores and metal blocks are minable on mmo-r, so scenery is andesite, tuff, cobblestone and brick.
 A log touching leaves is a fellable tree, so building timber never touches leaves and wooden fences, stairs, slabs,
 trapdoors and signs keep a block off every tree. Furniture, lamps, stalls and signs are props, never blocks. Every
-NPC has a stage with the talk UI's room, twelve blocks from the next. Roads are rideable. Water is held on every
-side. `PROGRESS.md`, "Things a successor must know", has the rest.
+NPC has a stage with the talk UI's room, twelve blocks from the next. Roads are rideable. Foot paths climb in rows of
+stairs straight across the way and lie level where they turn or meet a way. Water is held on every side.
+`PROGRESS.md`, "Things a successor must know", has the rest.

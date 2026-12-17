@@ -174,19 +174,15 @@ def cover(w, g):
             m = g.use == kind
             if not m.any():
                 continue
+            if kind == PATH:                                                  # trodden earth in patches
+                top = np.where(m, path_top(w, g, rocky, Hf), top)
+                continue
             hard, soft = ROADMIX[kind]
-            mid = g.road_e < (0.72 if kind != PATH else 0.2)                   # 0 on the centre line, 1 at the edge
-            if kind == PATH:
-                mid = mid & (r2 < 0.25)
+            mid = g.road_e < 0.72                                             # 0 on the centre line, 1 at the edge
             if kind == RUINROAD:
                 mid = mid & (n_mid > 0.24)
             hard_ids, soft_ids = pick(w, hard, np.clip(p1 * 0.7 + rr * 0.3, 0, 0.999)), pick(w, soft, p2)
             use_hard = mid | g.half                                           # a slab needs a block it is made of
-            if kind == PATH:                                                  # behind the wall a path is trodden earth
-                waste_ids = pick(w, [("packed_mud", 5), ("coarse_dirt", 3), ("gravel", 1.4), ("rooted_dirt", 0.6)], p2)
-                soft_ids = np.where(g.border, waste_ids, soft_ids)
-                scree_ids = pick(w, [("andesite", 3), ("cobblestone", 3), ("gravel", 2.2), ("tuff", 1.2)], p2)
-                soft_ids = np.where(rocky | (Hf > 150), scree_ids, soft_ids)      # on bare rock a path is stone
             top = np.where(m, np.where(use_hard, hard_ids, soft_ids), top)
             ragged = m & ~use_hard & (g.road_e > 0.86) & (r1 < 0.35) & (kind != ROAD) & ~g.border
             top = np.where(ragged, grass, top)
@@ -197,6 +193,37 @@ def cover(w, g):
     g.rocky = rocky
     g.cover_top, g.cover_sub, g.cover_depth = top, sub, depth
     return top, sub, depth
+
+
+def path_top(w, g, rocky, Hf):
+    """A foot path's top block, for every cell: trodden earth (dirt path) with coarse earth in long patches toward
+    its edges, a little gravel in patches and grass nibbling at the very edge in clumps; behind the wall packed mud
+    and coarse earth (the paths there are trodden, not made); on bare rock coarse earth with gravel, and high on the
+    mountain, among the snow, grey scree with a little coarse earth. Patches, never a speckle: a cell none of whose
+    path neighbours has its block takes theirs."""
+    e = g.road_e
+    a = fbm01(XI, ZI, 6, 2, S + 21)
+    c = fbm01(XI, ZI, 9, 2, S + 22)
+    dp, cd, gv, gr, pm = (w.id(n) for n in ("dirt_path", "coarse_dirt", "gravel", "grass_block", "packed_mud"))
+    low = np.where((e > 0.45) & (a > 0.6), cd, dp)
+    low = np.where(c > 0.8, gv, low)
+    low = np.where((e > 0.86) & (a < 0.24), gr, low)
+    waste = np.where(c > 0.82, gv, np.where(a > 0.56, cd, pm))
+    rock = np.where(c > 0.6, gv, cd)
+    scree = np.where(c < 0.3, cd, gv)
+    out = np.where(g.border, waste, np.where(Hf > 150, scree, np.where(rocky, rock, low))).astype(np.uint16)
+    on = g.use == PATH
+    for _ in range(3):
+        pad = np.pad(np.where(on, out, 0).astype(np.int64), 1, constant_values=-1)
+        nb = np.stack([pad[1:-1, 2:], pad[1:-1, :-2], pad[2:, 1:-1], pad[:-2, 1:-1]])
+        mine = np.pad(on, 1, constant_values=False)
+        pn = np.stack([mine[1:-1, 2:], mine[1:-1, :-2], mine[2:, 1:-1], mine[:-2, 1:-1]])
+        alone = on & (pn.sum(axis=0) >= 3) & ~((nb == out[None].astype(np.int64)) & pn).any(axis=0)
+        if not alone.any():
+            break
+        take = np.where(pn[0], nb[0], np.where(pn[1], nb[1], np.where(pn[2], nb[2], nb[3])))
+        out = np.where(alone, take, out).astype(np.uint16)
+    return out
 
 
 def ground(g, window=None):
@@ -285,17 +312,51 @@ STAIRS = {"cobblestone": "cobblestone", "mossy_cobblestone": "mossy_cobblestone"
           "mud_bricks": "mud_brick", "deepslate_bricks": "deepslate_brick", "bricks": "brick"}
 
 
+# the stone of a path's steps: one for the whole path (cobblestone where none is named)
+STEP_STONE = {"whisper_path": "mossy_cobblestone", "hermit_path": "mossy_cobblestone", "cape_path": "mossy_cobblestone",
+              "shrine_path": "mossy_cobblestone"}
+
+
 def steps(w, g):
     """Where a foot path or the King's Road rises a whole block, the upper cell's top is a stair, facing up the way:
-    nobody has to jump on a made path. (Main roads and streets rise in half steps: slabs.)"""
+    nobody has to jump on a made path. A foot path's steps stand in rows straight across it (land.grade_paths): each
+    stair faces along the axis its stretch runs on, and a path's steps are all one stone. The King's Road lies
+    broken, its steps are found cell by cell. (Main roads and streets rise in half steps: slabs.)"""
     from build import stair
     sl = g.wsl
-    on = np.isin(g.use[sl], (PATH, RUINROAD))
     H = g.H[sl]
     b = w.blocks
+    n = 0
+    axis = getattr(g, "path_axis", None)
+    if axis is not None:
+        axis, pid = axis[sl], g.path_id[sl]
+        dry = (g.water[sl] < -900) & g.land[sl]
+        slab = g.half[sl]                                                # a slab on a block a block lower: half a step
+        sz, sx = H.shape
+        zz, xx = np.nonzero((g.use[sl] == PATH) & (axis >= 0))
+        ids = {}
+        for z, x in zip(zz.tolist(), xx.tolist()):
+            h = int(H[z, x])
+            dx, dz = (1, 0) if axis[z, x] == 0 else (0, 1)
+            low = []
+            for sgn in (-1, 1):
+                qz, qx = z + sgn * dz, x + sgn * dx
+                low.append(0 <= qz < sz and 0 <= qx < sx and bool(dry[qz, qx]) and int(H[qz, qx]) == h - 1
+                           and not slab[qz, qx])
+            if low[0] == low[1]:                                          # level, or a hump one cell wide
+                continue
+            face = ("east" if dx else "south") if low[0] else ("west" if dx else "north")
+            key = (int(pid[z, x]), face)
+            if key not in ids:
+                mat = STEP_STONE.get(g.path_names[key[0]], "cobblestone") if key[0] >= 0 else "cobblestone"
+                ids[key] = w.id(stair(mat, face))
+            b[h - Y0, z, x] = ids[key]
+            n += 1
+        on = (g.use[sl] == RUINROAD) | ((g.use[sl] == PATH) & (axis < 0))
+    else:
+        on = np.isin(g.use[sl], (PATH, RUINROAD))
     sz, sx = on.shape
     names = {}
-    n = 0
     zz, xx = np.nonzero(on)
     for z, x in zip(zz.tolist(), xx.tolist()):
         h = int(H[z, x])

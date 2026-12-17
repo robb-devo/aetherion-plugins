@@ -21,6 +21,7 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
     if not ground_only:
         import districts
         districts.plan(g, only)
+    land.grade_paths(g, log)                    # the foot paths on the ground the districts left
     land.finish(g)
     log("fields %.1fs" % (time.time() - t))
     w = fill.ground(g, window)
