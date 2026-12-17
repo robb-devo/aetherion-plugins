@@ -1,6 +1,7 @@
 # AetherionDungeons: the Deep. Monsters and rooms: floors.yml. Loot: loot.yml. Rooms: structures/floor<N>/pool.yml.
 # Network roles: hub = the main world's server (only the gate stands there), dungeon = the server with the
-# Undercroft and the runs. Without remote-transfer everything runs on this one server.
+# Undercroft and the runs, floor = a server that runs one floor (see floors). Without remote-transfer everything runs
+# on this one server.
 
 role: hub
 
@@ -22,6 +23,26 @@ remote-transfer:
   keep-history-days: 3
   # Velocity name of THIS backend. Blank = target-server on role dungeon, return-server on role hub.
   this-server: ""
+
+# The floors on servers of their own (2026-12-17: a server ticks its worlds on one core, so three or four runs at once
+# on one server shared one). On the Undercroft's server (role: dungeon) name the server of each floor; blank = this
+# server runs that floor itself. On a floor's own server: role: floor, floor.number, and remote-transfer.target-server
+# is the Undercroft's server.
+floors:
+  servers: {1: "", 2: "", 3: ""}
+  # where the tickets, the floors' state and the records lie; blank = <remote-transfer.shared-dir>/../deep
+  shared-dir: ""
+  # a floor whose server wrote nothing for this long counts as closed (it writes every floor.state-seconds)
+  stale-seconds: 20
+
+# Only on a floor's own server (role: floor).
+floor:
+  number: 1
+  # the small dark room round the main world's spawn where members stand until the run's world is there
+  antechamber: {x: 0, y: 64, z: 0}
+  # someone standing there without a run or a party on the way goes up again after this long
+  idle-seconds: 20
+  state-seconds: 5
 
 # The gate on the main world (the Deepgate under Lullvane's library on mmo-r): walking into this ball takes a
 # player down to the Undercroft.
@@ -48,9 +69,15 @@ hub:
   world: deep_undercroft
   # the template's min corner; y is the floor block row
   origin: {x: 0, y: 64, z: 0}
-  # after the floor door opened the party has this long to walk through; then the rest is taken down
-  door-wait-seconds: 12
+  # a floor's door stays open for its party this long while nobody of them walked through (then it falls shut and the
+  # run is let go); once one is through it waits on for the rest until the run ends. It opens for that party alone,
+  # and only walking up to it takes a member down (Robb's second run, 2026-12-17). The old door-wait-seconds (12) is
+  # not read any more.
+  door-hold-seconds: 300
+  # a waiting member this close to the gate's middle goes down
   door-reach: 3.0
+  # a newcomer's arrows on the ground to the Keeper last this long at most (they end when the player is there)
+  guide-seconds: 60
   return-cooldown-ms: 3000
   # cast skin of the smith at the gear station (skins/cast/<id>.png); while the file is missing the bench itself
   # is the thing to click
@@ -189,25 +216,23 @@ casket:
   find-scale: 0.6
   light-level: 12
   note-ticks: 90
+  # Chest Sight's glow (the outline a player with the node sees through walls), as one RGB number (0xE8C15A)
+  sight-glow-rgb: 15253850
   kinds:
     room:      {body: 9162, lid: 9163, scale: 1.0}
     warden:    {body: 9162, lid: 9163, scale: 1.25}
     secret:    {body: 9162, lid: 9163, scale: 0.8}
     reliquary: {body: 9160, lid: 9161, scale: 1.2}
 
-# The run map on its Side card: one character per room. Pack glyphs replace these later.
+# The run in the compass (Core HudMap, drawn by Items): every room and passage in the paint of where it stands.
 map:
-  unknown: "□"
-  current: "◆"
-  cleared: "■"
-  warden: "▲"
-  boss: "●"
-  exit: "▼"
-  branch-open: "‹"
-  branch-close: "›"
-  secret: "?"
-  # the Dungeon tree's Chest Sight shows unfound secrets on the map from this node value on (its value at rank 3)
-  secret-sight-value: 3.0
+  # blocks one pixel of the compass spans (a painted island map has 2): 3 shows the room you stand in and the next ones
+  blocks-per-px: 3
+  # the mission card's arrow and metres to the next room show from this far away on
+  way-min-blocks: 8
+  # the Dungeon tree's Chest Sight marks the rooms that still hide a secret from this node value on: its value at
+  # rank 3 (the node's value is its glow reach in blocks, 12/24/48; 3.0 until 2026-12-17 showed them from rank 1)
+  secret-sight-value: 48.0
 
 # Recorded sounds only. Stand-ins from sounds_lullvane.json until the Deep's own are recorded (docs: SOUNDS).
 # event: [id, volume, pitch]

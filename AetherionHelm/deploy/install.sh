@@ -19,7 +19,7 @@ APP=/opt/aetherion-helm
 HOST=panel.lullvane.com
 CF_TOKEN_FILE=""
 TUNNEL=0
-IDS=(proxy hub mmot mmor mmod mmoc mmoi mmom)
+IDS=(proxy hub mmot mmor mmod mmod1 mmod2 mmod3 mmoc mmoi mmom)
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -95,7 +95,8 @@ python3 - "$APP/helm.json" "$SERVERS_TSV" "$HOST" <<'PY'
 import json, os, secrets, sys
 path, tsv, host = sys.argv[1:4]
 names = {"proxy": ("Proxy", "Velocity-Proxy"), "hub": ("Hub", "Lobby"), "mmor": ("MMO-R", "Hauptwelt"),
-         "mmod": ("MMO-D", "Dungeons"), "mmoc": ("MMO-C", "Exile & Story"), "mmoi": ("MMO-I", "Inseln"),
+         "mmod": ("MMO-D", "Dungeons"), "mmod1": ("MMO-D1", "Dungeon-Ebene 1"),
+         "mmod2": ("MMO-D2", "Dungeon-Ebene 2"), "mmod3": ("MMO-D3", "Dungeon-Ebene 3"), "mmoc": ("MMO-C", "Exile & Story"), "mmoi": ("MMO-I", "Inseln"),
          "mmom": ("MMO-M", "Mine"), "mmot": ("MMO-T", "Tutorial Morningbell")}
 cfg = json.load(open(path)) if os.path.exists(path) else {}
 cfg.setdefault("bind", "127.0.0.1")

@@ -19,7 +19,10 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.data.Bisected;
 import org.bukkit.block.data.type.Door;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.Interaction;
+import org.bukkit.entity.ItemDisplay;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -55,8 +58,16 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code npc-life.routine-range} blocks is simply where its day puts it, it never walks for nobody.
  * <p>
  * Findable: a quest NPC goes back to its main post and stays there while a player within 96 blocks has business with it
- * (a quest it offers or waits on, the hint pointing at it, a talk or delivery for it in the tracked quest). Talked to
- * at a post without the talk field's room, it says so and walks back to its main post first ({@link #beforeTalk}).
+ * (a quest it offers or waits on, the hint pointing at it, a talk or delivery for it in the tracked quest), but never
+ * out of its bed: a sleeper stays in bed and the arrows lead there.
+ * <p>
+ * Talked to, it talks where it stands ({@link #beforeTalk}; round islelife, Robb: Temper "rennt zum Anvil"): it stops
+ * its work or its walk and turns to the player, and the talk opens at once where the talk field has its room
+ * (check.py stage_room, {@link StageRoom}); where not, it takes the nearest spot within {@link #TALK_REACH} blocks that
+ * has it and talks there. It never walks back to its main post for a talk; after the talk it goes on with its day.
+ * <p>
+ * Version 2 posts sit, sleep (a click wakes the sleeper) and ride a scene's boat ({@link LifePoses}); a lamp post's
+ * work lights or puts out its lamp through Core's SceneAccess ({@link LifeWork}).
  * <p>
  * Quest NPCs moved by hand ({@code /questnpc}, an anchor) keep their place: the plan is only followed by an NPC whose
  * saved place is still its plan's main post. A plan made for another build of the island is not followed at all (a few
@@ -76,8 +87,15 @@ public final class LifeDirector {
     private static final double BUSINESS = 96.0;
     /** A quest NPC whose saved place is farther than this from its plan's main post was placed by hand. */
     private static final double MOVED = 2.5;
-    /** How long a player may take to walk along with an NPC that steps back to its main post to talk. */
-    private static final long TALK_WAIT = 1200L;
+    /** A clicked NPC finds a spot with the talk field's room within this many blocks. */
+    static final int TALK_REACH = 4;
+    /** How long its few steps to that spot may take before the talk is let go. */
+    private static final long TALK_WAIT = 200L;
+    /**
+     * A sleeper woken where nothing within {@link #TALK_REACH} has the room (a cottage, an office) walks this far along
+     * its way to its main post (out of its door, to its desk) to talk (life.py WAKE_WALK).
+     */
+    static final double WAKE_WALK = 24.0;
 
     private static LifeDirector instance;
 
@@ -89,6 +107,7 @@ public final class LifeDirector {
     final LifeWork work;
     final LifeCast cast;
     final LifeEvents events;
+    final LifePoses poses;
     private final boolean eventsOn;
     private BukkitTask task;
     long now;
@@ -137,10 +156,26 @@ public final class LifeDirector {
         boolean frozen;
         boolean turning = true;
         String handKey = "";
-        // a talk that waits until it is back at its main post
+        // a talk that waits for its few steps to a spot with the talk field's room
         UUID talkFor;
         Runnable talkThen;
         long talkUntil;
+        /** Where it was going when a talk stopped it (a post), and the way on from where it stopped. */
+        String resumeTo;
+        List<Location> resumeWay;
+        List<int[]> resumeDoors = List.of();
+        Map<Long, Integer> resumeDoorState = Map.of();
+        // sitting, lying, riding (LifePoses)
+        LifePoses.Pose pose = LifePoses.Pose.STAND;
+        /** The FancyNpcs pose it was given ("standing", "sitting", "sleeping"); null: not told yet. */
+        String fancyPose;
+        /** Woken in its bed by a click: it stands beside the bed until it is left alone. */
+        boolean woken;
+        long lonely;
+        Location bedAt;
+        final List<Interaction> boxes = new ArrayList<>();
+        ItemDisplay saddle;
+        long mountedAt;
         /** An event drives it (LifeEvents); the routine waits. */
         String event;
         Location eventHome;
@@ -161,18 +196,41 @@ public final class LifeDirector {
         boolean walking() {
             return way != null;
         }
+
+        boolean asleep() {
+            return pose == LifePoses.Pose.SLEEP;
+        }
+
+        boolean riding() {
+            return pose == LifePoses.Pose.RIDE;
+        }
     }
 
     private LifeDirector(AetherionQuests plugin, LifePlan plan) {
         this.plugin = plugin;
         this.plan = plan;
         this.pace = Math.max(0.5, Math.min(2.0, plugin.getConfig().getDouble("npc-life.routine-pace", 1.0)));
-        this.range = Math.max(16.0, Math.min(96.0, plugin.getConfig().getDouble("npc-life.routine-range", 48.0)));
-        this.walkers = Math.max(1, Math.min(32, plugin.getConfig().getInt("npc-life.routine-walkers", 8)));
+        this.range = rangeOf(plugin.getConfig());
+        this.walkers = walkersOf(plugin.getConfig());
         this.eventsOn = plugin.getConfig().getBoolean("npc-life.events", true);
         this.work = new LifeWork(this);
         this.cast = new LifeCast(this);
         this.events = new LifeEvents(this);
+        this.poses = new LifePoses(this);
+    }
+
+    /** {@code npc-life.routine-range}: 96 blocks (the NPCs' view distance), 16 to 128. */
+    static double rangeOf(ConfigurationSection config) {
+        return Math.max(16.0, Math.min(128.0, config.getDouble("npc-life.routine-range", 96.0)));
+    }
+
+    /** {@code npc-life.routine-walkers}: 12 at once, 1 to 32. */
+    static int walkersOf(ConfigurationSection config) {
+        return Math.max(1, Math.min(32, config.getInt("npc-life.routine-walkers", 12)));
+    }
+
+    double range() {
+        return range;
     }
 
     /**
@@ -198,8 +256,10 @@ public final class LifeDirector {
             d.cast.register();
         }
         d.task = Bukkit.getScheduler().runTaskTimer(plugin, d::tick, 60L, PERIOD);
+        d.poses.start();
         plugin.getLogger().info("NPC days: " + plan.npcs().size() + " NPCs, " + d.cast.size() + " of them the ambient cast, "
-                + plan.events().size() + " events (pace " + d.pace + ", range " + d.range + ", " + d.walkers + " walkers).");
+                + plan.events().size() + " events (plan version " + plan.version() + ", pace " + d.pace + ", range "
+                + d.range + ", " + d.walkers + " walkers).");
         return d;
     }
 
@@ -232,6 +292,8 @@ public final class LifeDirector {
             try {
                 work.stop(a);
                 closeDoors(a);
+                closeStoppedDoors(a);
+                poses.release(a);
                 if (a.setDown != null) {
                     a.setDown.remove();
                     a.setDown = null;
@@ -250,6 +312,7 @@ public final class LifeDirector {
             }
         }
         actors.clear();
+        poses.shutdown();
         if (living != null) {
             cast.despawn(living);
         }
@@ -380,6 +443,7 @@ public final class LifeDirector {
             a.nextWork = now + 40 + ThreadLocalRandom.current().nextInt(200);
             actors.put(id, a);
             hand(a, rest(a), "rest");
+            poses.release(a); // on its feet, whatever pose an earlier run left it in
         }
     }
 
@@ -438,7 +502,9 @@ public final class LifeDirector {
         }
         work.stop(a);
         closeDoors(a);
+        closeStoppedDoors(a);
         events.release(a);
+        poses.release(a);
         if (a.setDown != null) {
             a.setDown.remove();
             a.setDown = null;
@@ -457,6 +523,12 @@ public final class LifeDirector {
                 a.locked = true;
                 work.stop(a);
                 closeDoors(a);
+                poses.release(a); // an escort walks it: on its feet
+                closeStoppedDoors(a);
+                a.resumeTo = null;
+                a.resumeWay = null;
+                a.talkFor = null;
+                a.talkThen = null;
                 a.way = null;
                 a.arrive = null;
                 a.going = null;
@@ -483,7 +555,9 @@ public final class LifeDirector {
                 if (a.job != null && !a.walking()) {
                     work.stop(a);
                 }
-                turnToPlayer(a, true);
+                if (!a.asleep()) {
+                    turnToPlayer(a, true);
+                }
             }
             return;
         }
@@ -496,7 +570,10 @@ public final class LifeDirector {
         if (a.event != null) {
             return;
         }
-        if (a.talkFor != null && now > a.talkUntil) {
+        if (a.talkFor != null) {
+            if (now <= a.talkUntil) {
+                return; // on its few steps to a spot with room: the talk starts there
+            }
             a.talkFor = null;
             a.talkThen = null;
         }
@@ -504,15 +581,37 @@ public final class LifeDirector {
             a.business = business(a);
             a.businessAt = now + 40;
         }
-        String want = a.talkFor != null || a.business ? "main" : wanted(a, day, awake);
+        String want;
+        if (a.business) {
+            // business keeps a quest NPC at its main post, but never gets it out of bed: the arrows lead there
+            LifePlan.Post bed = a.npc.post(wantedAsleep(a.npc, day));
+            want = bed != null && bed.sleeps() ? wanted(a, day, awake) : "main";
+        } else {
+            want = wanted(a, day, awake);
+        }
         if (a.walking()) {
             return;
         }
-        if (a.talkFor != null && "main".equals(a.at) && a.job == null) {
-            talkNow(a);
+        if (a.resumeTo != null && a.at == null) {
+            resume(a);
             return;
         }
         if (want.equals(a.at)) {
+            LifePlan.Post here = a.post();
+            if (here != null && here.sleeps()) {
+                // a sleeper does no work; woken, it waits beside its bed until it is left alone
+                if (a.woken) {
+                    poses.watch(a, here);
+                } else {
+                    settle(a);
+                }
+                poses.boxes(a, awake);
+                return;
+            }
+            if (a.riding()) {
+                return; // the scene's seat carries it (move)
+            }
+            settle(a);
             if (!awake) {
                 if (a.job != null) {
                     work.stop(a);
@@ -552,7 +651,7 @@ public final class LifeDirector {
             }
             return;
         }
-        boolean urgent = a.talkFor != null || a.business;
+        boolean urgent = a.business;
         if (!urgent && walkingNow() >= walkers) {
             return;
         }
@@ -642,8 +741,8 @@ public final class LifeDirector {
 
     /**
      * A player clicked a living NPC (main thread). Returns true when the director took the click: an ambient keeper
-     * answers with a line of its own, a quest NPC at a post without the talk field's room walks back to its main post
-     * first and {@code talk} runs there. False: the normal talk goes on (the NPC stops its work for it).
+     * answers with a line of its own, a quest NPC where the talk field has no room takes a few steps to the nearest spot
+     * that has it and {@code talk} runs there. False: the talk opens at once, where it stands. A sleeper wakes first.
      */
     public static boolean beforeTalk(Player player, String npcId, Runnable talk) {
         LifeDirector d = instance;
@@ -658,44 +757,306 @@ public final class LifeDirector {
             if (d.events.click(player, a)) {
                 return true;
             }
+            if (a.asleep()) {
+                d.poses.wake(a, player);
+            }
             if (a.ambient) {
                 d.work.stop(a);
                 d.cast.talk(player, a);
                 return true;
             }
-            LifePlan.Post here = a.walking() || a.event != null ? null : a.post();
-            if (here != null && here.talk()) {
-                d.work.stop(a);
-                return false;
-            }
             if (a.event != null) {
                 return false;
             }
-            a.talkFor = player.getUniqueId();
-            a.talkThen = talk;
-            a.talkUntil = d.now + TALK_WAIT;
-            d.cast.stepBack(player, a);
-            if (a.walking() && "main".equals(a.going)) {
-                a.speed = d.speed(true);
-            } else if (a.walking() && a.job != null) {
-                // a work's own walk (a crate) ends first; then the routine sends it home
-            } else {
-                d.work.stop(a);
-                if (!d.walkPost(a, "main", true)) {
-                    LivingNpcService living = d.plugin.getLivingNpcService();
-                    if (living != null) {
-                        d.place(living, a, "main");
-                    }
-                    a.talkFor = null;
-                    a.talkThen = null;
-                    return false;
-                }
+            if (a.talkFor != null) {
+                return true; // on its few steps to a spot with room: the talk opens there
             }
-            return true;
+            TalkUx open = TalkUx.get();
+            if (open != null && open.isBusy(a.id)) {
+                return false; // a talk is open: it stays where the talk is
+            }
+            return d.talkHere(player, a, talk);
         } catch (RuntimeException ex) {
             d.plugin.getLogger().fine("NPC days: click on " + a.id + " failed: " + ex.getMessage());
             return false;
         }
+    }
+
+    /**
+     * Stops its work and its walk and turns to the player. False: the talk opens here (the plan's post has the talk
+     * field's room, or the blocks around it have, or there is no better spot); true: it steps to the nearest spot
+     * within {@link #TALK_REACH} blocks that has the room and the talk opens there.
+     */
+    private boolean talkHere(Player player, Actor a, Runnable talk) {
+        work.stop(a);
+        if (a.riding() || a.pos == null) {
+            face(a, player);
+            return false; // in a boat: where it sits
+        }
+        LifePlan.Post post = a.walking() ? null : a.post();
+        pause(a);
+        if (post != null && post.talk() && onSpot(a, post)) {
+            face(a, player);
+            return false; // the plan gave this post's spot its room (check.py); a sitter talks from its seat
+        }
+        if (a.pose != LifePoses.Pose.STAND) {
+            poses.rise(a); // up from its seat: the room is looked for on its feet
+        }
+        face(a, player);
+        int cx = a.pos.getBlockX();
+        int cz = a.pos.getBlockZ();
+        int cy = feetCell(a.pos);
+        Location ear = player.getLocation();
+        int[] f = StageRoom.facing(ear.getX() - a.pos.getX(), ear.getZ() - a.pos.getZ());
+        if (StageRoom.fits(this::free, cx, cy, cz, f[0], f[1])) {
+            return false;
+        }
+        StageRoom.Found<List<Location>> spot = StageRoom.nearest(this::free, cx, cy, cz, ear.getX(), ear.getZ(),
+                TALK_REACH, (x, y, z) -> straight(a, x, y, z));
+        if (spot == null || (spot.x() == cx && spot.z() == cz)) {
+            return wakeWalk(player, a, talk); // a woken sleeper: out of its door or to its desk; else here
+        }
+        if (a.at != null && a.resumeTo == null) {
+            LifePlan.Post p = a.post();
+            if (p != null) {
+                // off its post for the talk: back to its spot afterwards
+                a.resumeTo = a.at;
+                a.resumeWay = new ArrayList<>(List.of(loc(p.at(), p.faces())));
+                a.resumeDoors = List.of();
+                a.at = null;
+            }
+        }
+        a.talkFor = player.getUniqueId();
+        a.talkThen = talk;
+        a.talkUntil = now + TALK_WAIT;
+        walk(a, new ArrayList<>(spot.way()), List.of(), speed(true), () -> talkNow(a));
+        return true;
+    }
+
+    /**
+     * A sleeper woken where nothing within reach has the talk field's room (round islelife: the keepers of the small
+     * offices and cottages sleep there): it walks along its way to its main post, at most {@link #WAKE_WALK} blocks,
+     * to the first spot that has the room (out of its door) or to the main post itself when the plan gave that its
+     * room (its desk), and the talk opens there; after it, back to bed. False: it talks where it stands.
+     */
+    private boolean wakeWalk(Player player, Actor a, Runnable talk) {
+        if (a.at == null || "main".equals(a.at)) {
+            return false;
+        }
+        String bed = a.at;
+        LifePlan.Post here = a.npc.post(bed);
+        LifePlan.Post main = a.npc.main();
+        List<LifePlan.Point> pts = a.npc.way(bed, "main");
+        if (here == null || !here.sleeps() || main == null || pts == null || pts.size() < 2) {
+            return false;
+        }
+        List<Location> way = new ArrayList<>();
+        double walked = 0.0;
+        boolean room = false;
+        search:
+        for (int i = 1; i < pts.size(); i++) {
+            LifePlan.Point p0 = pts.get(i - 1);
+            LifePlan.Point p1 = pts.get(i);
+            double seg = Math.hypot(p1.x() - p0.x(), p1.z() - p0.z());
+            int n = Math.max(1, (int) Math.ceil(seg));
+            for (int k = 1; k <= n; k++) {
+                walked += seg / n;
+                if (walked > WAKE_WALK) {
+                    break search;
+                }
+                double t = k / (double) n;
+                double x = p0.x() + (p1.x() - p0.x()) * t;
+                double z = p0.z() + (p1.z() - p0.z()) * t;
+                double y = k == n ? p1.y() : p0.y();
+                int bx = (int) Math.floor(x);
+                int bz = (int) Math.floor(z);
+                int by = (int) Math.round(y + 0.49);
+                if (roomAt(bx, by, bz)) {
+                    way.add(new Location(world, bx + 0.5, y, bz + 0.5, a.pos.getYaw(), 0f));
+                    room = true;
+                    break search;
+                }
+            }
+            way.add(loc(p1, 0f));
+        }
+        boolean toMain = !room && main.talk() && walked <= WAKE_WALK && way.size() == pts.size() - 1;
+        if (!room && !toMain) {
+            return false;
+        }
+        a.talkFor = player.getUniqueId();
+        a.talkThen = talk;
+        a.talkUntil = now + 3 * TALK_WAIT;
+        a.at = null;
+        List<int[]> doors = a.npc.doors(bed, "main");
+        if (toMain) {
+            a.going = "main";
+            walk(a, way, doors, speed(true), () -> {
+                arrived(a, "main");
+                talkNow(a);
+            });
+            return true;
+        }
+        List<Location> back = new ArrayList<>();
+        for (int i = way.size() - 2; i >= 0; i--) {
+            back.add(way.get(i));
+        }
+        back.add(loc(here.at(), here.faces()));
+        a.resumeTo = bed; // after the talk, back along the way to its bed
+        a.resumeWay = back;
+        a.resumeDoors = doors;
+        walk(a, way, doors, speed(true), () -> talkNow(a));
+        return true;
+    }
+
+    /** The talk field's room for one of the four facings at the cell (check.py stage_room, StageRoom). */
+    private boolean roomAt(int x, int y, int z) {
+        for (int[] f : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+            if (StageRoom.fits(this::free, x, y, z, f[0], f[1])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** On its post's own spot (a sitter: on its seat), not off it on a work's errand or beside a bed with no spot. */
+    private static boolean onSpot(Actor a, LifePlan.Post p) {
+        if (p.sleeps() && Math.hypot(p.at().x() - p.bed().x(), p.at().z() - p.bed().z()) < 0.8) {
+            return false; // the plan has no spot of its own beside this bed: the blocks decide
+        }
+        LifePlan.Point at = p.sits() ? p.seat().point() : p.at();
+        double dx = a.pos.getX() - at.x();
+        double dz = a.pos.getZ() - at.z();
+        return dx * dx + dz * dz <= 1.0 && Math.abs(a.pos.getY() - at.y()) <= 1.5;
+    }
+
+    /** Stops a walk where it is; a walk between posts goes on after the talk (from here, along the rest of its way). */
+    private void pause(Actor a) {
+        if (a.way == null) {
+            return;
+        }
+        if (a.going != null && a.resumeTo == null) {
+            List<Location> rest = new ArrayList<>();
+            rest.add(a.pos.clone());
+            rest.addAll(a.way.subList(Math.min(a.leg, a.way.size()), a.way.size()));
+            a.resumeTo = a.going;
+            a.resumeWay = rest;
+            a.resumeDoors = a.doors;
+            a.resumeDoorState = new HashMap<>(a.doorState);
+        }
+        a.way = null;
+        a.arrive = null;
+        a.going = null;
+        a.turnSteps = 0;
+    }
+
+    /** After a talk that stopped it: on along the way it was going (doors as it left them), or back to its post. */
+    private void resume(Actor a) {
+        String key = a.resumeTo;
+        List<Location> way = a.resumeWay;
+        List<int[]> doors = a.resumeDoors;
+        Map<Long, Integer> left = a.resumeDoorState;
+        a.resumeTo = null;
+        a.resumeWay = null;
+        a.resumeDoors = List.of();
+        a.resumeDoorState = Map.of();
+        if (key == null || way == null || way.isEmpty() || a.npc.post(key) == null) {
+            return;
+        }
+        a.going = key;
+        a.at = null;
+        walk(a, way, doors, speed(false), () -> arrived(a, key));
+        a.doorState.putAll(left); // the doors it opened before the talk it still shuts behind it
+    }
+
+    /** Turns to the player at once (body and head); a sleeper never turns in its bed. */
+    void face(Actor a, Player player) {
+        LivingNpcService living = plugin.getLivingNpcService();
+        if (a.pos == null || player == null || living == null || a.asleep()) {
+            return;
+        }
+        Location l = a.pos.clone();
+        l.setYaw(yawTo(a.pos, player.getLocation().getX(), player.getLocation().getZ()));
+        l.setPitch(0f);
+        a.pos = l;
+        a.turnSteps = 0;
+        living.moveTo(a.id, l);
+        turnToPlayer(a, true);
+    }
+
+    /** check.py's {@code free} on the live blocks (an unloaded chunk is never free). */
+    boolean free(int x, int y, int z) {
+        if (world == null || !world.isChunkLoaded(x >> 4, z >> 4)) {
+            return false;
+        }
+        return StageRoom.open(world.getBlockAt(x, y, z).getType().getKey().getKey());
+    }
+
+    /** The cell its feet are in: one up where it stands on a slab or a stair (its feet inside that block's cell). */
+    int feetCell(Location at) {
+        int y = (int) Math.floor(at.getY() + 1.0E-3);
+        return free(at.getBlockX(), y, at.getBlockZ()) ? y : y + 1;
+    }
+
+    /** A straight walk to the middle of cell (x, y, z) on the floor all the way (no wall, no drop): the way, or null. */
+    private List<Location> straight(Actor a, int x, int y, int z) {
+        Location from = a.pos;
+        double tx = x + 0.5;
+        double tz = z + 0.5;
+        double dx = tx - from.getX();
+        double dz = tz - from.getZ();
+        double len = Math.sqrt(dx * dx + dz * dz);
+        double fy = from.getY();
+        int n = Math.max(1, (int) Math.ceil(len / 0.4));
+        for (int i = 1; i <= n; i++) {
+            double t = i / (double) n;
+            double ny = floorY(from.getX() + dx * t, from.getZ() + dz * t, fy);
+            if (Double.isNaN(ny) || Math.abs(ny - fy) > 1.05) {
+                return null;
+            }
+            fy = ny;
+        }
+        if (Math.abs(fy - y) > 1.0) {
+            return null;
+        }
+        return List.of(new Location(world, tx, fy, tz, from.getYaw(), 0f));
+    }
+
+    /** At its post: it sits down or lies down when the post says so (again after a work, a talk, a wake). */
+    void settle(Actor a) {
+        LifePlan.Post p = a.post();
+        if (p == null || a.walking() || a.event != null || a.locked || a.job != null) {
+            return;
+        }
+        if (p.sleeps()) {
+            if (!a.woken && !a.asleep()) {
+                poses.lie(a, p);
+            }
+        } else if (p.sits() && a.pose != LifePoses.Pose.SIT) {
+            poses.sit(a, p.seat());
+        }
+    }
+
+    /**
+     * Where a sitting, lying or riding NPC of the days is to the eye: its feet (a sleeper: the middle of its bed); null
+     * while it stands (FancyNpcs' location is right then) or off the main thread.
+     */
+    public static Location presence(String npcId) {
+        Actor a = actorOf(npcId);
+        return a == null ? null : LifePoses.presence(a);
+    }
+
+    /** What its badge hangs over while it sits, lies or rides (lower over a sleeper's bed); null while it stands. */
+    public static Location badgeFeet(String npcId) {
+        Actor a = actorOf(npcId);
+        return a == null || a.pose == LifePoses.Pose.STAND ? null : LifePoses.badgeFeet(a);
+    }
+
+    private static Actor actorOf(String npcId) {
+        LifeDirector d = instance;
+        if (d == null || npcId == null || !Bukkit.isPrimaryThread()) {
+            return null;
+        }
+        return d.actors.get(npcId.toLowerCase(Locale.ROOT));
     }
 
     /* ------------------------------------------------------------------ walking */
@@ -725,15 +1086,22 @@ public final class LifeDirector {
         for (int i = 1; i < pts.size(); i++) {
             way.add(loc(pts.get(i), 0f));
         }
+        if (a.pose != LifePoses.Pose.STAND) {
+            poses.rise(a); // up from its seat or its bed at the post's spot, then off
+        }
         List<int[]> doors = a.npc.doors(a.at, key);
         a.going = key;
         a.at = null;
+        a.woken = false;
         walk(a, way, doors, speed(hurry), () -> arrived(a, key));
         return true;
     }
 
-    /** Any walk (a post walk, a work's walk to its stack, an event's few steps). */
+    /** Any walk (a post walk, a work's walk to its stack, an event's few steps): a sitter or sleeper stands up first. */
     void walk(Actor a, List<Location> way, List<int[]> doors, double speed, Runnable arrive) {
+        if (a.pose != LifePoses.Pose.STAND) {
+            poses.rise(a);
+        }
         a.way = way;
         a.leg = 0;
         a.speed = speed;
@@ -751,15 +1119,13 @@ public final class LifeDirector {
         a.worksHere = 0;
         a.nextWork = now + 20 + ThreadLocalRandom.current().nextInt(60);
         if (p != null) {
-            turn(a, p.yaw(), 0f, 5);
+            turn(a, p.faces(), 0f, 5);
         }
         turnToPlayer(a, true);
-        if (a.talkFor != null && "main".equals(key)) {
-            talkNow(a);
-        }
+        settle(a);
     }
 
-    /** Back at its main post: the talk that waited for it starts (if the player came along). */
+    /** At the spot with room: it turns to the player and the talk that waited for it opens (if the player is near). */
     private void talkNow(Actor a) {
         Player player = a.talkFor == null ? null : Bukkit.getPlayer(a.talkFor);
         Runnable then = a.talkThen;
@@ -767,6 +1133,7 @@ public final class LifeDirector {
         a.talkThen = null;
         if (player != null && player.isOnline() && player.getWorld().equals(world) && then != null
                 && player.getLocation().distanceSquared(a.pos) <= 16 * 16) {
+            face(a, player);
             then.run();
         }
     }
@@ -777,20 +1144,38 @@ public final class LifeDirector {
         if (p == null) {
             return;
         }
+        poses.release(a);
         closeDoors(a);
+        closeStoppedDoors(a);
         a.way = null;
         a.arrive = null;
         a.going = null;
+        a.resumeTo = null;
+        a.resumeWay = null;
+        a.resumeDoorState = Map.of();
         a.at = key;
         a.worksHere = 0;
         a.turnSteps = 0;
-        a.pos = loc(p.at(), p.yaw());
+        a.pos = loc(p.at(), p.faces());
         living.moveTo(a.id, a.pos);
         living.followName(a.id, a.pos);
+        settle(a);
     }
 
     private void move(LivingNpcService living, Actor a) {
-        if (a.frozen || a.locked || a.pos == null) {
+        if (a.locked || a.pos == null) {
+            return;
+        }
+        if (a.way == null && a.at != null && a.event == null && (a.riding() || !a.frozen)) {
+            LifePlan.Post p = a.post();
+            if (p != null && p.rides()) {
+                poses.ride(a, p); // in the scene's seat while it is out (a talk does not stop the boat)
+                if (a.riding()) {
+                    return;
+                }
+            }
+        }
+        if (a.frozen) {
             return;
         }
         if (a.way != null) {
@@ -938,6 +1323,26 @@ public final class LifeDirector {
                 a.doorState.put(key, 4);
             }
         }
+    }
+
+    /**
+     * Shuts what it opened on a walk a talk stopped (it goes elsewhere, or it is let go): the walk on after the talk
+     * shuts them itself otherwise.
+     */
+    void closeStoppedDoors(Actor a) {
+        if (a.resumeDoors.isEmpty() || a.resumeDoorState.isEmpty()) {
+            return;
+        }
+        List<int[]> doors = a.doors;
+        Map<Long, Integer> state = new HashMap<>(a.doorState);
+        a.doors = a.resumeDoors;
+        a.doorState.clear();
+        a.doorState.putAll(a.resumeDoorState);
+        closeDoors(a);
+        a.resumeDoorState = Map.of();
+        a.doors = doors;
+        a.doorState.clear();
+        a.doorState.putAll(state);
     }
 
     /** Shuts what it opened (and only that). */
@@ -1127,21 +1532,28 @@ public final class LifeDirector {
         return from + Math.max(-most, Math.min(most, d));
     }
 
-    /** "12 walking, 3 at work" for /questnpc and the log. */
+    /** "12 walking, 3 at work, 2 sitting, 1 asleep" for /questnpc and the log. */
     public String status() {
         int walking = 0;
         int working = 0;
+        int sitting = 0;
+        int asleep = 0;
+        int riding = 0;
         for (Actor a : actors.values()) {
             if (a.walking()) {
                 walking++;
             } else if (a.job != null) {
                 working++;
             }
+            sitting += a.pose == LifePoses.Pose.SIT ? 1 : 0;
+            asleep += a.asleep() ? 1 : 0;
+            riding += a.riding() ? 1 : 0;
         }
         if (task == null) {
             return "off (npc-life.routines: false)";
         }
-        return actors.size() + " NPCs on their day, " + walking + " walking, " + working + " at work"
+        return actors.size() + " NPCs on their day, " + walking + " walking, " + working + " at work, " + sitting
+                + " sitting, " + asleep + " asleep, " + riding + " riding"
                 + (leftAlone.isEmpty() ? "" : "; placed by hand, left alone: " + String.join(", ", new java.util.TreeSet<>(leftAlone)))
                 + (proofOk == null ? " (waiting for the world)" : proofOk ? "" : " (plan not for this island)");
     }

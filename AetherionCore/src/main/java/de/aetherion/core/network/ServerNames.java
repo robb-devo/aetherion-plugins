@@ -12,7 +12,9 @@ import java.util.Locale;
  *
  * <p>Roles (fixed): hub = lobby + pit, mmo-r = main world, mmo-d = dungeons only,
  * mmo-c = exile (story / ferry), mmo-i = private + guild islands only, mmo-m = the mines only,
- * mmo-t = Morningbell, the tutorial isle (a new character is born there and sails to mmo-r).
+ * mmo-t = Morningbell, the tutorial isle (a new character is born there and sails to mmo-r),
+ * mmo-d1 / mmo-d2 / mmo-d3 = one floor of the Deep each (since 2026-12-17: the Undercroft stays on mmo-d, a party
+ * crosses to its floor's server for the run and comes back up to the Undercroft after it).
  */
 public final class ServerNames {
 
@@ -31,6 +33,11 @@ public final class ServerNames {
     /** Morningbell, the tutorial isle ({@code morningbell}). A new character starts here and leaves once, to the main world. */
     public static final String TUTORIAL = "mmo-t";
     /**
+     * The Deep's floor servers, floor 1 to 3 (Robb 2026-12-17: a server ticks its worlds on one core, so three or four
+     * runs at once on mmo-d shared one; each floor now has its own backend). Only AetherionDungeons sends anyone there.
+     */
+    public static final List<String> DEEP_FLOORS = List.of("mmo-d1", "mmo-d2", "mmo-d3");
+    /**
      * Historical alias — same Velocity backend as {@link #EXILE}.
      * Colosseum combat itself lives on the main world, not this backend.
      */
@@ -44,7 +51,8 @@ public final class ServerNames {
     public static final int PORT_MINES = 25572;
 
     /** Backends that carry a character between each other (transfer v6). Hub is join + pit only. */
-    public static final List<String> CHARACTER_BACKENDS = List.of(MAIN, DUNGEON, EXILE, ISLANDS, MINES, TUTORIAL);
+    public static final List<String> CHARACTER_BACKENDS = List.of(MAIN, DUNGEON, EXILE, ISLANDS, MINES, TUTORIAL,
+            "mmo-d1", "mmo-d2", "mmo-d3");
 
     private ServerNames() {
     }
@@ -81,8 +89,23 @@ public final class ServerNames {
         return is(TUTORIAL, name);
     }
 
+    /** The Deep: the Undercroft's server (mmo-d) or one of its floor servers. */
     public static boolean isDungeon(String name) {
-        return is(DUNGEON, name);
+        return is(DUNGEON, name) || isDeepFloor(name);
+    }
+
+    /** One of the Deep's floor servers (mmo-d1 to mmo-d3). */
+    public static boolean isDeepFloor(String name) {
+        return deepFloor(name) > 0;
+    }
+
+    /** The floor a floor server runs (1 to 3), 0 for any other name. */
+    public static int deepFloor(String name) {
+        if (name == null) {
+            return 0;
+        }
+        int index = DEEP_FLOORS.indexOf(name.trim().toLowerCase(Locale.ROOT));
+        return index < 0 ? 0 : index + 1;
     }
 
     public static boolean isHub(String name) {
@@ -106,6 +129,7 @@ public final class ServerNames {
         }
         return switch (name.trim().toLowerCase(Locale.ROOT)) {
             case DUNGEON -> "the Dungeon Hub";
+            case "mmo-d1", "mmo-d2", "mmo-d3" -> "the Deep";
             case EXILE -> "the Exile shore";
             case ISLANDS -> "the Isles";
             case MINES -> "the Mines";

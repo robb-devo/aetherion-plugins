@@ -1,0 +1,2394 @@
+{
+ "textures": {
+  "s": "minecraft:block/stripped_dark_oak_log",
+  "particle": "minecraft:block/stripped_dark_oak_log"
+ },
+ "elements": [
+  {
+   "from": [
+    -7.733,
+    5.333,
+    -6.933
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    -1.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.733,
+    5.333,
+    -1.956
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    3.022
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.733,
+    5.333,
+    3.022
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.733,
+    5.333,
+    8.0
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    12.978
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.733,
+    5.333,
+    12.978
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    17.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.733,
+    5.333,
+    17.956
+   ],
+   "to": [
+    -4.0,
+    6.667,
+    22.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.467,
+    6.667,
+    9.6
+   ],
+   "to": [
+    -4.267,
+    8.267,
+    14.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -7.253,
+    8.267,
+    10.133
+   ],
+   "to": [
+    -4.48,
+    9.867,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    -6.933
+   ],
+   "to": [
+    9.867,
+    6.667,
+    -1.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    -1.956
+   ],
+   "to": [
+    9.867,
+    6.667,
+    3.022
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    3.022
+   ],
+   "to": [
+    9.867,
+    6.667,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    8.0
+   ],
+   "to": [
+    9.867,
+    6.667,
+    12.978
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    12.978
+   ],
+   "to": [
+    9.867,
+    6.667,
+    17.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.133,
+    5.333,
+    17.956
+   ],
+   "to": [
+    9.867,
+    6.667,
+    22.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    6.667,
+    9.6
+   ],
+   "to": [
+    9.6,
+    8.267,
+    14.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    6.613,
+    8.267,
+    10.133
+   ],
+   "to": [
+    9.387,
+    9.867,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    -6.933
+   ],
+   "to": [
+    23.733,
+    6.667,
+    -1.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    -1.956
+   ],
+   "to": [
+    23.733,
+    6.667,
+    3.022
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    3.022
+   ],
+   "to": [
+    23.733,
+    6.667,
+    8.0
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    8.0
+   ],
+   "to": [
+    23.733,
+    6.667,
+    12.978
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    12.978
+   ],
+   "to": [
+    23.733,
+    6.667,
+    17.956
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.0,
+    5.333,
+    17.956
+   ],
+   "to": [
+    23.733,
+    6.667,
+    22.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      4.0
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      14.933,
+      4.0
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      11.2,
+      14.933
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.267,
+    6.667,
+    9.6
+   ],
+   "to": [
+    23.467,
+    8.267,
+    14.933
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      16.0,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/dark_oak_planks",
+     "uv": [
+      0,
+      0,
+      9.6,
+      16.0
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    20.48,
+    8.267,
+    10.133
+   ],
+   "to": [
+    23.253,
+    9.867,
+    14.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      4.8
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      12.8,
+      4.8
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_dark_oak_log",
+     "uv": [
+      0,
+      0,
+      8.32,
+      12.8
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    -1.013,
+    6.667,
+    1.653
+   ],
+   "to": [
+    -0.053,
+    10.563,
+    2.613
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     -0.533,
+     6.667,
+     2.133
+    ]
+   }
+  },
+  {
+   "from": [
+    -1.013,
+    10.563,
+    1.653
+   ],
+   "to": [
+    -0.053,
+    14.46,
+    2.613
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     -0.533,
+     6.667,
+     2.133
+    ]
+   }
+  },
+  {
+   "from": [
+    16.053,
+    6.667,
+    1.653
+   ],
+   "to": [
+    17.013,
+    10.563,
+    2.613
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     16.533,
+     6.667,
+     2.133
+    ]
+   }
+  },
+  {
+   "from": [
+    16.053,
+    10.563,
+    1.653
+   ],
+   "to": [
+    17.013,
+    14.46,
+    2.613
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "x",
+    "origin": [
+     16.533,
+     6.667,
+     2.133
+    ]
+   }
+  },
+  {
+   "from": [
+    -1.013,
+    6.667,
+    21.92
+   ],
+   "to": [
+    -0.053,
+    10.563,
+    22.88
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     -0.533,
+     6.667,
+     22.4
+    ]
+   }
+  },
+  {
+   "from": [
+    -1.013,
+    10.563,
+    21.92
+   ],
+   "to": [
+    -0.053,
+    14.46,
+    22.88
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     -0.533,
+     6.667,
+     22.4
+    ]
+   }
+  },
+  {
+   "from": [
+    16.053,
+    6.667,
+    21.92
+   ],
+   "to": [
+    17.013,
+    10.563,
+    22.88
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     16.533,
+     6.667,
+     22.4
+    ]
+   }
+  },
+  {
+   "from": [
+    16.053,
+    10.563,
+    21.92
+   ],
+   "to": [
+    17.013,
+    14.46,
+    22.88
+   ],
+   "faces": {
+    "north": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "south": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "east": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "west": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      11.69
+     ]
+    },
+    "up": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    },
+    "down": {
+     "texture": "minecraft:block/stripped_spruce_log",
+     "uv": [
+      0,
+      0,
+      2.88,
+      2.88
+     ]
+    }
+   },
+   "rotation": {
+    "angle": 22.5,
+    "axis": "x",
+    "origin": [
+     16.533,
+     6.667,
+     22.4
+    ]
+   }
+  }
+ ],
+ "display": {
+  "fixed": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0,
+    0,
+    0
+   ],
+   "scale": [
+    1,
+    1,
+    1
+   ]
+  },
+  "gui": {
+   "rotation": [
+    30,
+    225,
+    0
+   ],
+   "translation": [
+    0.0,
+    -0.606,
+    -0.35
+   ],
+   "scale": [
+    0.3689,
+    0.3689,
+    0.3689
+   ]
+  },
+  "firstperson_righthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.672,
+    0.0
+   ],
+   "scale": [
+    0.1729,
+    0.1729,
+    0.1729
+   ]
+  },
+  "firstperson_lefthand": {
+   "rotation": [
+    0,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.672,
+    0.0
+   ],
+   "scale": [
+    0.1729,
+    0.1729,
+    0.1729
+   ]
+  },
+  "thirdperson_righthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.424,
+    -0.285
+   ],
+   "scale": [
+    0.1556,
+    0.1556,
+    0.1556
+   ]
+  },
+  "thirdperson_lefthand": {
+   "rotation": [
+    75,
+    45,
+    0
+   ],
+   "translation": [
+    0.0,
+    2.424,
+    -0.285
+   ],
+   "scale": [
+    0.1556,
+    0.1556,
+    0.1556
+   ]
+  },
+  "ground": {
+   "rotation": [
+    0,
+    0,
+    0
+   ],
+   "translation": [
+    0.0,
+    1.73,
+    0.0
+   ],
+   "scale": [
+    0.1424,
+    0.1424,
+    0.1424
+   ]
+  },
+  "head": {
+   "rotation": [
+    0,
+    180,
+    0
+   ],
+   "translation": [
+    0.0,
+    12.156,
+    7.0
+   ],
+   "scale": [
+    0.4449,
+    0.4449,
+    0.4449
+   ]
+  }
+ }
+}

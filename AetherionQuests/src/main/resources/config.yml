@@ -118,8 +118,9 @@ npc-life:
   # in this folder wins): posts over the Minecraft day, walks between them, work with their own gear, small events.
   routines: true              # off: everyone stands where npcs.yml has them, as before
   routine-pace: 1.0           # walking and work tempo (0.5 calmer .. 2.0 busier)
-  routine-range: 48           # NPCs work and walk only with a player this close; the others are just where their day puts them
-  routine-walkers: 8          # at most this many walk between posts at once
+  routine-range: 96           # NPCs work and walk only with a player this close (16..128; 96 = their view distance); the others are just where their day puts them
+  routine-walkers: 12         # at most this many walk between posts at once (1..32)
+  sleep-pose: lie             # lie: a sleeper lies in its bed (FancyNpcs pose sleeping); sit: it sits on the bed's edge, head down
   ambient-cast: true          # the keepers and workers without a quest (market stalls, Gullrest, quay, Ledger's Court)
   events: true                # dropped crate, runaway hen, the catch coming in, the busker's song, the crier's news
 

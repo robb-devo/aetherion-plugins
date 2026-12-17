@@ -58,6 +58,29 @@ class DataTest {
     }
 
     @Test
+    void theFirstWordsAreSaidOnceAndTravelWithTheRecord(@TempDir File folder) {
+        DeepRuns here = new DeepRuns(folder, LOG);
+        UUID player = UUID.randomUUID();
+        assertFalse(here.heard(player, "keeper"));
+        assertTrue(here.hear(player, "keeper"));
+        assertFalse(here.hear(player, "keeper"), "only the first time counts");
+        assertTrue(here.heard(player, "keeper"));
+        assertFalse(here.heard(player, "warden"));
+        String text = here.export(player);
+        assertTrue(text != null && text.contains("heard"), "a newcomer who only listened still has a record");
+        here.record(player, 1, 700, Grade.B);
+        DeepRuns there = new DeepRuns(new File(folder, "other"), LOG);
+        there.importData(player, here.export(player));
+        assertTrue(there.heard(player, "keeper"));
+        assertTrue(there.cleared(player, 1));
+        here.forget(player);
+        assertTrue(new DeepRuns(folder, LOG).heard(player, "keeper"), "the file keeps it");
+        assertTrue(here.heard(player, "keeper"));
+        assertTrue(DeepRuns.heardFromYaml("not: [yaml").isEmpty());
+        assertTrue(DeepRuns.heardFromYaml(DeepRuns.toYaml(Map.of())).isEmpty());
+    }
+
+    @Test
     void theServerKeepsTheFastestParties(@TempDir File folder) {
         List<Records.Row> rows = new ArrayList<>();
         for (int i = 0; i < 14; i++) {

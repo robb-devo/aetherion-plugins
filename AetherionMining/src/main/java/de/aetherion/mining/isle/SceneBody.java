@@ -244,10 +244,11 @@ final class SceneBody {
                     talk.bark(speaker(), line, List.of(player), 70);
                     continue;
                 } catch (RuntimeException ignored) {
-                    // action bar then
+                    // the caption plate then
                 }
             }
-            MineText.bar(player, color + name + "§7: " + line);
+            // never "Name: line" in the action bar (NPC talk only in our own displays): the plate labels the name
+            Spoken.line(player, color + name, line);
         }
     }
 

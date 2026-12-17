@@ -6,10 +6,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The seven forests of Foraging Eldervale. Every one is a real part of the build, measured from
- * {@code Foraging-Eldervale-Island.schem} (see {@code docs/FORAGING_ELDERVALE.md}): the district grid in
- * {@code forage-districts.bin} stores {@link #code} per 8×8×8 cell, so the same x/z can be the
- * Gloamwood Hollow on the valley floor and the Blossom Shelf a hundred blocks above it.
+ * The seven forests of the Foraging Isle ("The Old Heart", 2026-12-17). Every one is a real part of the build
+ * (AetherionForaging/tools/isle, docs/foraging/DESIGN.md): the district grid in {@code forage-districts.bin} stores
+ * {@link #code} per 8×8×8 cell, so one x/z can be the Vale at the foot of a cliff and the Gloamwood on the ring
+ * above it.
  *
  * <p>{@link #weather} is the habitat id {@code IsleWeatherService} rolls its tables with, and
  * {@link #woods} are the log drops that count as "this district's wood" (mastery, orders, extras).
@@ -25,11 +25,11 @@ public enum Grove {
     ELDERWOOD(4, "elderwood", "Elderwood Vale", "§a", Material.OAK_LOG, "plains",
             "Oak & Birch · where the streams run", List.of(Material.OAK_LOG, Material.BIRCH_LOG)),
     GLOAMWOOD(5, "gloamwood", "Gloamwood Hollow", "§8", Material.DARK_OAK_LOG, "dark_thicket",
-            "Dark Oak · lanterns under the shelf", List.of(Material.DARK_OAK_LOG)),
+            "Dark Oak · a dark bowl under the Old Heart's roots", List.of(Material.DARK_OAK_LOG)),
     BRINEFALL(6, "brinefall", "Brinefall Mangroves", "§3", Material.MANGROVE_LOG, "swamp",
             "Mangrove · falls into the lakes", List.of(Material.MANGROVE_LOG)),
     CANOPY_CROWN(7, "crown", "Canopy Crown", "§2", Material.JUNGLE_LOG, "jungle",
-            "Jungle · the island's roof", List.of(Material.JUNGLE_LOG, Material.BAMBOO_BLOCK));
+            "Jungle & Bamboo · the shelf past the gorge", List.of(Material.JUNGLE_LOG, Material.BAMBOO_BLOCK));
 
     private final int code;
     private final String id;

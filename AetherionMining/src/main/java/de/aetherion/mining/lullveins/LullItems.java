@@ -19,8 +19,9 @@ import java.util.function.Predicate;
 /**
  * Lullveins items: Lullsplitter (what the Heart sheds at the end of a Resonance Run), the four drill modules, and the
  * Lullbohrer itself. The drill keeps its parts on the item (PDC), so it is one item that grows, never a pile of parts.
+ * Public only for {@link #drillLook}: the Shabby Mine's driller on the main island holds the drill's look too.
  */
-final class LullItems {
+public final class LullItems {
 
     /** A drill module: found in the Heart's shards, fitted at the Kernschmiede. */
     enum Module {
@@ -126,8 +127,8 @@ final class LullItems {
      */
     static final int CMD_DRILL = 8601;
 
-    /** Gives a menu icon (or the drill itself) the drill's look. */
-    static ItemStack drillLook(ItemStack item) {
+    /** Gives a menu icon (or the drill itself, or a driller's hand) the drill's look. */
+    public static ItemStack drillLook(ItemStack item) {
         ItemMeta meta = item.getItemMeta();
         meta.setCustomModelData(CMD_DRILL);
         item.setItemMeta(meta);

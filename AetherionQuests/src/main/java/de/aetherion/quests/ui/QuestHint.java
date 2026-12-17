@@ -211,6 +211,20 @@ public final class QuestHint {
             }
             return null;
         }
+        // Spots on the Foraging Isle (The Old Heart, 2026-12-17) come from Foraging: forage_isle_gate_rangers_gate,
+        // forage_isle_npc_archivist, forage_isle_mark_landing, ...
+        if (key.startsWith("forage_isle_")) {
+            try {
+                de.aetherion.core.api.ForageAccess forage = de.aetherion.core.api.AetherServices.foraging();
+                Location live = forage == null ? null : forage.forageIsleSpot(key.substring("forage_isle_".length()));
+                if (live != null && live.getWorld() != null) {
+                    return live;
+                }
+            } catch (LinkageError | RuntimeException older) {
+                // an older Core or Foraging
+            }
+            return null;
+        }
         // Spots on the Mining Isle come from the isle itself: it was rebuilt on 2026-12-04 and the coordinates kept
         // here still led to Otto's old desk and the old shaft (Robb: "sobald wick fertig is, wird man zur ottos alten
         // position geschickt?").
@@ -671,6 +685,13 @@ public final class QuestHint {
         QuestNPC npc = QuestNPCRegistry.getNPC(npcId);
         if (npc == null) {
             return null;
+        }
+        // a living NPC is where its day has it now (at work, on a bench, asleep in its bed), not at its npcs.yml spot
+        if (de.aetherion.quests.npc.LivingNpcService.isLiving(npcId)) {
+            Location live = de.aetherion.quests.npc.NpcPresence.locate(npcId);
+            if (live != null && live.getWorld() != null) {
+                return live;
+            }
         }
         if (npc.getEntityId() != null) {
             Entity entity = Bukkit.getEntity(npc.getEntityId());

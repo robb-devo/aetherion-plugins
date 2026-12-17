@@ -1,18 +1,161 @@
 # The ambient cast of the main island (life.py): keepers and workers who give no quest. A draft to read;
 # the jar spawns them from quests-life.json (cast + npcs), never from npcs.yml.
 
+apprentice:
+  name: "Nico Adze"
+  title: "Shipwright's Apprentice"
+  skin: life_apprentice
+  from: "people.py"
+  at: [114.5, 65.0, -293.5]
+  yaw: 0.0
+  posts: [main, break, home, hull]
+  lines:
+    - "Rivet says one day I'll build my own. Today I sweep shavings."
+    - "Keel, ribs, planks, paint. Five days and she swims."
+    - "Steam the plank, bend it quick, nail it before it changes its mind."
+    - "Did you see the last launch? Biggest splash yet."
+citizen_captain:
+  name: "Old Captain Brack"
+  title: "Retired Captain"
+  skin: life_captain
+  from: "people.py"
+  at: [-56.5, 78.0, -216.5]
+  yaw: -51.3
+  posts: [main, break, evening, home]
+  lines:
+    - "Forty years at sea and now I count the ships from a bench."
+    - "Wind is backing west. Rain by supper."
+    - "In my day the harbour had twice the masts. Or half. I forget."
+    - "Never trust a calm sea or a smiling purser."
+citizen_gardener:
+  name: "Rosalind Thorne"
+  title: "Gardener"
+  skin: life_gardener
+  from: "people.py"
+  at: [-30.5, 78.0, -114.5]
+  yaw: 128.7
+  posts: [main, break, sights, home]
+  lines:
+    - "The court's roses are mine. Well, the town's. But mine."
+    - "Talk to them, they grow. Shout at them, they still grow. Plants are forgiving."
+    - "Mud under every nail. A good day."
+    - "The fountain's water is the best for seedlings."
+citizen_mason:
+  name: "Bram Ashlar"
+  title: "Stonemason"
+  skin: life_mason
+  from: "people.py"
+  at: [-7.5, 78.0, -114.5]
+  yaw: 128.7
+  posts: [main, break, sights, home]
+  lines:
+    - "The wall was built in a hundred years. I mend it in a hundred more."
+    - "Every stone has a face. You just have to find it."
+    - "Frost cracks, roots split, carts knock. The wall needs me."
+    - "Dust in my beard. Good honest dust."
+citizen_scribe:
+  name: "Edwin Scrivener"
+  title: "Scribe"
+  skin: life_scribe
+  from: "people.py"
+  at: [-58.5, 78.0, -184.5]
+  yaw: 38.7
+  posts: [main, break, home]
+  lines:
+    - "Letters written, deeds copied, love notes discreetly improved."
+    - "The registry pays by the page. My hand pays by the evening."
+    - "Ink on my fingers, ink on my sleeve, ink in my tea once."
+    - "If you need it said nicely, you need me."
+citizen_widow:
+  name: "Widow Marrow"
+  title: "Townswoman"
+  skin: life_widow
+  from: "people.py"
+  at: [-36.5, 78.0, -203.5]
+  yaw: 38.7
+  posts: [main, break, evening, home]
+  lines:
+    - "Back in my day the market had no flowers. Only cabbages. We were happy."
+    - "The baker gives me yesterday's loaf. Don't tell anyone."
+    - "Young people, always running somewhere."
+    - "My Albert built half these chimneys, you know."
 court_water:
   name: "Jory Well"
   title: "Water Carrier"
   skin: life_carrier
   from: "derived"
-  at: [29.5, 79.0, -157.5]
-  yaw: -36.9
-  posts: [main, break]
+  at: [27.5, 78.0, -158.5]
+  yaw: -45.0
+  posts: [main, break, home]
   lines:
     - "Fountain water's the sweetest in town."
     - "Forty buckets before breakfast."
     - "Thirsty? There's a cup on the rim."
+craft_carpenter:
+  name: "Ewan Joist"
+  title: "Carpenter"
+  skin: life_carpenter
+  from: "people.py"
+  at: [87.5, 78.0, -168.5]
+  yaw: -180.0
+  posts: [main, break, evening, home]
+  lines:
+    - "Measure twice, cut once. Swear three times."
+    - "Every shutter on this street has my mark under it."
+    - "Oak for doors, pine for shelves, ash for anything that must bend."
+    - "Sawdust is just wood that told me no."
+craft_cooper:
+  name: "Hilde Stave"
+  title: "Cooper"
+  skin: life_cooper
+  from: "people.py"
+  at: [-31.5, 78.0, -195.5]
+  yaw: -180.0
+  posts: [main, break, evening, home]
+  lines:
+    - "Oak, iron, a fire to bend them. A barrel is simple. Doing it well is not."
+    - "The inn drinks faster than I build."
+    - "Hear that ring? Tight as a drum."
+    - "Ale, flour, nails, salt fish. Everything travels in my barrels."
+customs_officer:
+  name: "Barnabas Seal"
+  title: "Customs Officer"
+  skin: life_customs
+  from: "people.py"
+  at: [75.5, 65.0, -287.5]
+  yaw: -180.0
+  posts: [main, break, home]
+  lines:
+    - "Declare everything. Even the things you think are nothing."
+    - "Salt, wool, iron, wine. All of it stamped, all of it counted."
+    - "The trade cog's manifest never matches its hold. Never."
+    - "Smile all you like. The tariff does not."
+farmhand:
+  name: "Lene Furrow"
+  title: "Farmhand"
+  skin: life_farmhand
+  from: "people.py"
+  at: [-185.5, 71.0, 117.5]
+  yaw: -90.0
+  posts: [main, break, home]
+  lines:
+    - "Up before the farmer, to bed after the hens."
+    - "Reaping day is the best day. Sore arms, full barns."
+    - "The farmer says I talk to the cows. They talk back, so."
+    - "Hay in my boots again."
+gate_guard:
+  name: "Piet Halberd"
+  title: "Gate Guard"
+  skin: life_gate_guard
+  from: "people.py"
+  at: [36.5, 78.0, -242.5]
+  yaw: 126.9
+  posts: [main, change, home]
+  lines:
+    - "Harbour gate. Carts left, people right."
+    - "No pigs through the gate. Last week was enough."
+    - "The night watch hands over at first light. Never late, never early."
+    - "Everything that comes off a ship passes me first."
 gull_angler:
   name: "Sal Brine"
   title: "Angler"
@@ -32,7 +175,7 @@ gull_caulker:
   from: "stage note"
   at: [-73.5, 65.0, -386.5]
   yaw: -90.0
-  posts: [main, break]
+  posts: [main, break, home]
   lines:
     - "Oakum in the seams, pitch on top. Then she floats."
     - "Tap, tap, tap. A dry boat is a happy boat."
@@ -61,30 +204,368 @@ gull_netmender:
     - "Every hole's a fish that got away."
     - "Tackle tears them, I mend them. That's the deal."
     - "Hold this end. No, the other end."
+gull_rower_a:
+  name: "Ivo Gaff"
+  title: "Fisherman"
+  skin: life_rower_ivo
+  from: "people.py"
+  at: [-75.5, 65.0, -381.5]
+  yaw: 0.0
+  posts: [main, home, jetty, boat, catch, smokehouse]
+  lines:
+    - "Out at first light, back with the gulls behind us."
+    - "The sea gives, the sea takes. Today it mostly gave."
+    - "Rowing out is easy. Rowing back with a full net is not."
+    - "Tackle stays ashore and tells us where the fish are. Usually right."
+gull_rower_b:
+  name: "Kerra Sprat"
+  title: "Fisherwoman"
+  skin: life_rower_kerra
+  from: "people.py"
+  at: [-75.5, 65.0, -379.5]
+  yaw: -180.0
+  posts: [main, home, jetty, boat, catch, smokehouse]
+  lines:
+    - "My father fished these waters, and his mother before him."
+    - "A calm sea and a full boat. What more is there?"
+    - "The smokehouse gets the small ones. The tavern gets the big ones."
+    - "Hold still, you are standing on my net."
+harbour_cooper:
+  name: "Hamish Hoop"
+  title: "Cooper"
+  skin: life_harbour_cooper
+  from: "people.py"
+  at: [119.5, 65.0, -269.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Salt fish travels in my barrels, all the way past the reef."
+    - "Hot iron, cold water, a hiss and it is tight."
+    - "The town cooper makes pretty barrels. I make barrels that survive storms."
+    - "Mind your head, those staves are still springy."
+harbour_publican:
+  name: "Old Pike"
+  title: "Tavern Keeper"
+  skin: life_harbour_publican
+  from: "people.py"
+  at: [55.5, 65.0, -289.5]
+  yaw: -90.0
+  posts: [main]
+  lines:
+    - "Welcome to the Tarred Gull. Wipe your boots, or don't, nobody else does."
+    - "Sailors' tab, fishermen's tab, and the tab that never gets paid."
+    - "The shanty starts at dusk. Earplugs are extra."
+    - "If you came for gossip, sit by the cook."
+journeyman:
+  name: "Corwin Ash"
+  title: "Journeyman Smith"
+  skin: life_journeyman
+  from: "people.py"
+  at: [37.5, 78.0, -96.5]
+  yaw: -45.0
+  posts: [main, work, home]
+  lines:
+    - "The master sleeps. The fire does not."
+    - "Night work is quiet work. Mostly."
+    - "Blades by night, horseshoes by day. That is the rule of this forge."
+    - "Keep back from the sparks, friend."
+keep_apothecary:
+  name: "Ilse Mortar"
+  title: "Apothecary"
+  skin: life_apothecary
+  from: "people.py"
+  at: [43.5, 78.0, -211.5]
+  yaw: -90.0
+  posts: [main, evening, home]
+  lines:
+    - "A drop of this before bed, and the cough is gone by Sunday."
+    - "Willow bark for the head, mint for the belly. The rest is patience."
+    - "Not the blue bottle. Really. Not that one."
+    - "Mind the step, the floor is still damp from the tinctures."
+keep_baker:
+  name: "Hesper Crust"
+  title: "Baker"
+  skin: life_town_baker
+  from: "people.py"
+  at: [60.5, 78.0, -209.5]
+  yaw: -180.0
+  posts: [main, break, home]
+  lines:
+    - "The first loaves were out before the cocks were up."
+    - "Seed bread for the scholars, rye for the guards. Everyone has a loaf."
+    - "Still warm. Go on, smell it."
+    - "Flour in my hair since I was six. It never comes out."
+keep_books:
+  name: "Quentin Folio"
+  title: "Bookseller"
+  skin: life_bookseller
+  from: "people.py"
+  at: [42.5, 78.0, -197.5]
+  yaw: 90.0
+  posts: [main, evening, home]
+  lines:
+    - "Maps on the left, sea stories on the right, sermons at the back where nobody looks."
+    - "A book you have not read is a door you have not opened."
+    - "Careful with that one. The binding is older than the town wall."
+    - "The library lends. Here, you keep."
+keep_butcher:
+  name: "Magda Cleaver"
+  title: "Butcher"
+  skin: life_butcher
+  from: "people.py"
+  at: [78.5, 78.0, -229.5]
+  yaw: 0.0
+  posts: [main, evening, home]
+  lines:
+    - "Pork from Clucksworth, mutton from the hills. Fresh this morning."
+    - "Bones for the soup are free. Ask nicely."
+    - "Keep your fingers on your side of the block."
+    - "The ships buy salt beef by the barrel. Good for business."
+keep_clock:
+  name: "Ottilie Spring"
+  title: "Clockmaker"
+  skin: life_clockmaker
+  from: "people.py"
+  at: [22.5, 78.0, -191.5]
+  yaw: -90.0
+  posts: [main, evening, home]
+  lines:
+    - "Three minutes slow, the hall's bell. Every winter. I keep telling them."
+    - "Listen. All of them ticking together. Almost."
+    - "A coil, a wheel, a little patience. That is all time is."
+    - "Wind it on Sundays and it will outlive you."
+keep_cobbler:
+  name: "Jory Welt"
+  title: "Cobbler"
+  skin: life_cobbler
+  from: "people.py"
+  at: [-33.5, 78.0, -166.5]
+  yaw: 0.0
+  posts: [main, evening, home]
+  lines:
+    - "Those boots have walked further than you think. Leave them a day."
+    - "A good sole remembers every road."
+    - "Tap, tap, stitch. Tap, tap, stitch. All day long."
+    - "Cobbles eat leather. That is why the town needs me."
+keep_jeweller:
+  name: "Sabine Facet"
+  title: "Jeweller"
+  skin: life_jeweller
+  from: "people.py"
+  at: [23.5, 78.0, -202.5]
+  yaw: 0.0
+  posts: [main, evening, home]
+  lines:
+    - "Hold it to the window. See how the light stays inside?"
+    - "Gold from the south ridge, stones from further than that."
+    - "Look all you like. Touching costs extra."
+    - "A ring is a small thing to carry a promise."
+keep_potter:
+  name: "Aldo Slip"
+  title: "Potter"
+  skin: life_town_potter
+  from: "people.py"
+  at: [-25.5, 78.0, -151.5]
+  yaw: -180.0
+  posts: [main, evening, home]
+  lines:
+    - "Clay from the mill stream. Fired twice. It will hold anything but secrets."
+    - "That crack? Character. Half price."
+    - "Every jug in the inn came off my wheel."
+    - "The kiln is still warm. Put your hands near it, go on."
+keep_saddler:
+  name: "Gideon Strap"
+  title: "Saddler"
+  skin: life_saddler
+  from: "people.py"
+  at: [-57.5, 78.0, -149.5]
+  yaw: 0.0
+  posts: [main, home]
+  lines:
+    - "A saddle that fits the horse fits the rider. Not the other way round."
+    - "Oiled every week, it will see three horses out."
+    - "The stable hand sends me the worn ones. I send them back better."
+    - "Smell that? Good leather, honest wax."
+keep_tailor:
+  name: "Perrin Hem"
+  title: "Tailor"
+  skin: life_tailor
+  from: "people.py"
+  at: [-18.5, 78.0, -129.5]
+  yaw: -180.0
+  posts: [main, evening, home]
+  lines:
+    - "Arms out. No, wider. There."
+    - "The sea wind finds every bad seam. Mine it does not find."
+    - "Blue is the fashion this year. It was blue last year too."
+    - "Pins in my mouth, so forgive the mumbling."
+lamplighter_town:
+  name: "Nell Taper"
+  title: "Lamplighter"
+  skin: life_lamplighter
+  from: "people.py"
+  at: [29.5, 79.0, -149.5]
+  yaw: -135.0
+  posts: [main, home, lamp_01_on, lamp_01_off, lamp_02_on, lamp_02_off, lamp_03_on, lamp_03_off, lamp_04_on, lamp_04_off, lamp_05_on, lamp_05_off, lamp_06_on, lamp_06_off, lamp_07_on, lamp_07_off]
+  lines:
+    - "One lamp at a time, the town comes on."
+    - "At dawn I put them out again. Somebody has to."
+    - "The long road lamps catch from the gates, one by one. Pretty, isn't it?"
+    - "Mind the pole, it is longer than it looks."
+landlady:
+  name: "Mother Hulda"
+  title: "Landlady"
+  skin: life_landlady
+  from: "people.py"
+  at: [70.5, 65.0, -268.5]
+  yaw: -180.0
+  posts: [main, home]
+  lines:
+    - "A bunk, a blanket and a bowl of soup. Boots off at the door."
+    - "The dock hands sleep here between ships. Snoring included."
+    - "Quiet after the second bell or out you go."
+    - "Clean sheets on Mondays. Some weeks Tuesday."
+librarian:
+  name: "Agathe Vellum"
+  title: "Librarian"
+  skin: life_librarian
+  from: "people.py"
+  at: [68.5, 78.0, -150.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Whispers, please. The books are sleeping."
+    - "Island history is on the third shelf. The true history is in my head."
+    - "Every page you fold, a librarian somewhere sighs."
+    - "The reading room is warm and the chairs are kind."
 market_porter:
   name: "Big Ned"
   title: "Porter"
   skin: life_porter
   from: "derived"
-  at: [43.5, 78.0, -231.5]
-  yaw: -45.0
+  at: [44.5, 78.0, -229.5]
+  yaw: -90.0
   posts: [main, break, home]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
     - "They pay by the sack. I count every one."
+miller:
+  name: "Bertram Grist"
+  title: "Miller"
+  skin: life_miller
+  from: "people.py"
+  at: [-230.5, 71.0, 110.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "The wheel turns, the stones grind, the town eats. Simple."
+    - "Flour in the air, flour in the bread, flour in my ears."
+    - "When the stream is low, so is my temper."
+    - "Watch your sleeve near the wheel."
+net_maker:
+  name: "Ansel Mesh"
+  title: "Net Maker"
+  skin: life_net_maker
+  from: "people.py"
+  at: [-21.5, 65.0, -268.5]
+  yaw: 0.0
+  posts: [main, break, evening, home]
+  lines:
+    - "Knot, pull, knot. A net is just a thousand small promises."
+    - "The Gullrest boats bring them torn, I send them back whole."
+    - "Too wide and the fish laugh at you. Too tight and you catch the sea."
+    - "My fingers know the knots better than my head does."
 quay_porter:
   name: "Corra Hale"
   title: "Porter"
   skin: life_docker
   from: "derived"
-  at: [-13.5, 65.0, -281.5]
-  yaw: -90.0
-  posts: [main, break]
+  at: [99.5, 65.0, -295.5]
+  yaw: 0.0
+  posts: [main, break, home, stack]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
     - "They pay by the sack. I count every one."
+recruit_a:
+  name: "Dace Flint"
+  title: "Recruit"
+  skin: life_recruit_dace
+  from: "people.py"
+  at: [48.5, 85.0, 182.5]
+  yaw: -71.6
+  posts: [main, break, home]
+  lines:
+    - "Guard up, guard up. The proctor never tires of saying it."
+    - "Third time on my back today. A record, they say."
+    - "One day the sand will cheer for me."
+    - "Wooden swords still bruise, you know."
+recruit_b:
+  name: "Wyn Ardent"
+  title: "Recruit"
+  skin: life_recruit_wyn
+  from: "people.py"
+  at: [48.5, 85.0, 187.5]
+  yaw: -116.6
+  posts: [main, break, home]
+  lines:
+    - "Strike, step, strike. My feet keep forgetting the step."
+    - "Dace falls more than I do. Do not tell him I said so."
+    - "The proctor was a champion once. You can tell by the scars."
+    - "Blisters on blisters. Worth it."
+sailmaker:
+  name: "Ruth Canvas"
+  title: "Sailmaker"
+  skin: life_sailmaker
+  from: "people.py"
+  at: [-15.5, 65.0, -268.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Every patch on that cog's mainsail is mine."
+    - "Needle, palm, twine. And a lot of floor to spread it on."
+    - "A sail is only as strong as its worst stitch."
+    - "The wind does not care how pretty it is. I do."
+sawyer:
+  name: "Ulf Kerf"
+  title: "Sawyer"
+  skin: life_sawyer
+  from: "people.py"
+  at: [192.5, 71.0, -193.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Logs in from the wood, planks out to the town."
+    - "Mind the blade. It does not know the difference."
+    - "Pine smells sweet when you cut it. Oak smells like hard work."
+    - "Every plank in the shipwright's boat passed through here."
+ship_chandler:
+  name: "Morwen Cleat"
+  title: "Ship's Chandler"
+  skin: life_ship_chandler
+  from: "people.py"
+  at: [-22.5, 65.0, -290.5]
+  yaw: -90.0
+  posts: [main, evening, home]
+  lines:
+    - "Rope, tar, lamp oil, biscuit. Whatever floats, I sell what keeps it floating."
+    - "The captains pay in coin, the fishermen in fish. Both welcome."
+    - "Hemp from the farms, tar from the pines. Good rope never lies."
+    - "Lost an anchor? You would be surprised how often."
+stable_hand:
+  name: "Oswin Mane"
+  title: "Stable Hand"
+  skin: life_stable_hand
+  from: "people.py"
+  at: [38.5, 78.0, -82.5]
+  yaw: -135.0
+  posts: [main, break, home]
+  lines:
+    - "Fresh straw every morning, whether they thank me or not."
+    - "The grey one bites. The brown one only pretends."
+    - "The smith shoes them, I keep them. Fair split."
+    - "Smells like hay and honest work in here."
 stall_cloth:
   name: "Ida Bolt"
   title: "Clothier"
@@ -92,7 +573,7 @@ stall_cloth:
   from: "stage note"
   at: [70.5, 78.0, -236.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Wool from the farms, dyed here in town."
     - "That blue? Mussel shells and patience."
@@ -104,11 +585,23 @@ stall_flowers:
   from: "stage note"
   at: [71.5, 78.0, -219.5]
   yaw: -180.0
-  posts: [main, break]
+  posts: [main, break, evening, home]
   lines:
     - "Cut this morning in Bloomfield. Still wet with dew."
     - "A posy for the house? Or for someone in it?"
     - "Roses for love, marigolds for luck, thistles for your enemies."
+stall_gear:
+  name: "Tamsin Gimlet"
+  title: "Tinker"
+  skin: life_tinker
+  from: "stall 1"
+  at: [62.5, 78.0, -231.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Buckles, hinges, a hook for every coat."
+    - "Mended pots, half the price of new ones."
+    - "If it squeaks, oil it. If it still squeaks, bring it here."
 stall_honey:
   name: "Meg Comb"
   title: "Honey Seller"
@@ -116,8 +609,72 @@ stall_honey:
   from: "stage note"
   at: [38.5, 78.0, -220.5]
   yaw: -180.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Honey from the Old Mead House. Taste the clover?"
     - "Dark jars are heather, light ones are blossom."
     - "The bees did the work. I just carry the jars."
+stall_produce:
+  name: "Nell Parsley"
+  title: "Greengrocer"
+  skin: life_grocer
+  from: "stall 0"
+  at: [48.5, 78.0, -231.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Turnips, leeks, the last of the plums."
+    - "Clucksworth grown, every one of them."
+    - "A cabbage keeps the sea air out. So my gran said."
+tavern_keeper:
+  name: "Rolf Tankard"
+  title: "Tavern Keeper"
+  skin: life_tavern_keeper
+  from: "people.py"
+  at: [5.5, 78.0, -95.5]
+  yaw: 0.0
+  posts: [main]
+  lines:
+    - "Sit anywhere that is not wet."
+    - "The south gate's guards drink here after their watch. Mind your manners."
+    - "Mead, ale or the cider that bites. Your choice."
+    - "If you hear singing, it is too late to leave."
+warehouse_keeper:
+  name: "Dagny Tally"
+  title: "Warehouse Keeper"
+  skin: life_warehouse
+  from: "people.py"
+  at: [95.5, 65.0, -281.5]
+  yaw: -180.0
+  posts: [main, break, evening, home]
+  lines:
+    - "Crate forty-one, wool. Crate forty-two, also wool. Crate forty-three, why is this one ticking?"
+    - "When the cog comes in, this floor fills by noon."
+    - "Every barrel has a number and every number has a place."
+    - "Mind the hand cart. It has run over better boots than yours."
+watch_north:
+  name: "Warden Brisk"
+  title: "Night Watch"
+  skin: life_watch_brisk
+  from: "people.py"
+  at: [28.5, 78.0, -242.5]
+  yaw: -126.9
+  posts: [main, change, home, watch1, watch2, watch3]
+  lines:
+    - "All quiet on the north wall."
+    - "Lanterns lit, gates barred. Off home with you."
+    - "The harbour never sleeps, so neither do we."
+    - "Halt. Ah, only you. Carry on."
+watch_south:
+  name: "Sergeant Holt"
+  title: "Night Watch"
+  skin: life_watch_holt
+  from: "people.py"
+  at: [16.5, 78.0, -77.5]
+  yaw: -29.7
+  posts: [main, home, watch1, watch2, watch3]
+  lines:
+    - "The south road is dark tonight. Stay inside the walls."
+    - "Fourth round. My feet know every stone by now."
+    - "Ten years on this wall and not one dragon. Yet."
+    - "Bell tolls on the hour. If it does not, wake me."

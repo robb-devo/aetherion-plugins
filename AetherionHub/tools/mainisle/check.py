@@ -520,6 +520,84 @@ def stage_room(d, x, y, z, f):
     return why
 
 
+def desk_room(d, x, y, z, f):
+    """What a stage behind its counter or desk lacks (a stage note with "desk": true; round islelife, roster.py):
+    a floor, HIGH cells of air at the NPC; its talk plane SIDE cells each way free (the outermost from a hand over
+    the floor: a chair's seat may stand there); the row before it free from a hand over the floor up (the counter
+    stands there: the listener's eye and the talk field pass over it, TalkUx); then FRONT - 1 cells of floor and
+    air where the listener stands; no lamp or note in the plane."""
+    notes, lamps = d.isle["notes"], d.isle["lamps"]
+    fx, fz = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}[f]
+    sx, sz = -fz, fx
+    why = []
+    if d.free(x, y - 1, z):
+        why.append("no floor")
+    blocked = [(k, h) for k in range(-SIDE, SIDE + 1) for h in (range(HIGH) if abs(k) < SIDE else range(1, HIGH))
+               if not d.free(x + sx * k, y + h, z + sz * k)]
+    if blocked:
+        why.append("talk plane blocked at side/height %s (%s)" % (
+            ",".join("%d/%d" % b for b in blocked[:6]),
+            d.name(x + sx * blocked[0][0], y + blocked[0][1], z + sz * blocked[0][0])))
+    over = [(k, h) for k in (-1, 0, 1) for h in (1, 2) if not d.free(x + fx + sx * k, y + h, z + fz + sz * k)]
+    if over:
+        why.append("the counter's row is not free over a hand's height at %s" % ",".join("%d/%d" % o for o in over))
+    front = [(j, k, h) for j in range(2, FRONT + 1) for k in (-1, 0, 1) for h in range(3)
+             if not d.free(x + fx * j + sx * k, y + h, z + fz * j + sz * k)]
+    if front:
+        j, k, h = front[0]
+        why.append("no room for the listener at %d/%d/%d (%s)" % (j, k, h, d.name(x + fx * j + sx * k, y + h,
+                                                                                z + fz * j + sz * k)))
+    nofloor = [j for j in range(2, FRONT + 1) if d.free(x + fx * j, y - 1, z + fz * j)]
+    if nofloor:
+        why.append("no floor for the listener at %s" % nofloor)
+    for o in lamps + [n for n in notes if n.get("key") not in ("stage", "door", "memory") and not n.get("dropped")]:
+        ox, oy, oz = o["x"] - x, o["y"] - y, o["z"] - z
+        side, depth = ox * sx + oz * sz, ox * fx + oz * fz
+        if abs(side) <= SIDE and 0 <= depth <= 1 and -1 <= oy < HIGH and (side, depth) != (0, 0):
+            why.append("%s in the talk plane (side %d, before %d, up %d)" % (o.get("key", "lamp"), side, depth, oy))
+        if (side, depth) == (0, 0) and 0 <= oy < HIGH and o.get("key") not in ("bench", "sit", None):
+            why.append("%s on the NPC's own cell" % o.get("key"))
+    return why
+
+
+def bed_room(d, bed):
+    """What a sleeper's talk room lacks (life.py's sleeping posts of a quest NPC; PLAN.md rule 4: a click wakes it,
+    it sits up and talks): three cells of air over its mattress, the floor beyond the bed's foot free to stand in
+    (three out, three wide). bed: [x, y, z, yaw] (the mattress's middle, yaw from the head to the foot)."""
+    x, y, z, yaw = bed[:4]
+    fx, fz = -math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    fy = int(math.floor(y))
+    why = []
+    for t in (-0.5, 0.5):
+        cx, cz = int(math.floor(x + fx * t)), int(math.floor(z + fz * t))
+        if any(not d.free(cx, fy + h, cz) for h in (1, 2, 3)):
+            why.append("no air over the bed at %d %d" % (cx, cz))
+    sx, sz = -fz, fx
+    for j in (1, 2, 3):
+        for k in (-1, 0, 1):
+            cx = int(math.floor(x + fx * (0.5 + j) + sx * k))
+            cz = int(math.floor(z + fz * (0.5 + j) + sz * k))
+            if any(not d.free(cx, fy + h, cz) for h in range(3)) or d.free(cx, fy - 1, cz):
+                why.append("no room beyond the foot at %d/%d (%s)" % (j, k, d.name(cx, fy, cz)))
+                return why
+    return why
+
+
+def sees(d, a, b):
+    """Whether two NPCs see each other: nothing but air (or what one walks through) on the line between their eyes.
+    A wall, a window or a closed door between them: each is in a place of their own (a counter inside, a stall out)."""
+    p = (a["x"] + 0.5, a["y"] + 1.6, a["z"] + 0.5)
+    q = (b["x"] + 0.5, b["y"] + 1.6, b["z"] + 0.5)
+    ends = {tuple(int(math.floor(v)) for v in p), tuple(int(math.floor(v)) for v in q)}
+    n = int(math.dist(p, q) * 4) + 1
+    for k in range(1, n):
+        t = k / float(n)
+        c = tuple(int(math.floor(p[i] + (q[i] - p[i]) * t)) for i in range(3))
+        if c not in ends and not d.free(*c):
+            return False
+    return True
+
+
 def check_stages(d, rep, listing=0):
     notes, lamps = d.isle["notes"], d.isle["lamps"]
     stages = [n for n in notes if n.get("key") == "stage"]
@@ -534,22 +612,27 @@ def check_stages(d, rep, listing=0):
     extra = sorted(set(n for n in names if n not in ROSTER))
     rep.add("stages", True, "stages for ids the live game does not have yet: %s" % (", ".join(extra) or "none"),
             must=False)
-    close = []
+    close, walled = [], []
     for i, a in enumerate(stages):
         for b in stages[i + 1:]:
             dist = math.dist((a["x"], a["y"], a["z"]), (b["x"], b["y"], b["z"]))
             if dist < TALK_APART:
-                close.append("%s-%s %.1f" % (a["name"], b["name"], dist))
-    rep.add("stages", not close, "stages closer than %d blocks: %s" % (TALK_APART, ", ".join(close) or "none"))
+                (close if sees(d, a, b) else walled).append("%s-%s %.1f" % (a["name"], b["name"], dist))
+    rep.add("stages", not close, "stages closer than %d blocks that see each other (one heap): %s"
+            % (TALK_APART, ", ".join(close) or "none"))
+    rep.add("stages", True, "stages closer than %d blocks with a wall between them (one inside at the counter, one "
+            "outside): %s" % (TALK_APART, ", ".join(walled) or "none"), must=False)
     bad = []
     for s in stages:
         x, y, z = s["x"], s["y"], s["z"]
         if not (x1 <= x <= x2 and z1 <= z <= z2):
             continue
-        why = stage_room(d, x, y, z, s.get("facing") or "south")
+        why = (desk_room if s.get("desk") else stage_room)(d, x, y, z, s.get("facing") or "south")
         if why:
-            bad.append("%s (%d %d %d, %s): %s" % (s["name"], x, y, z, s.get("facing"), "; ".join(why)))
-    rep.add("stages", not bad, "stages with too little room: %d of %d" % (len(bad), len(stages)))
+            bad.append("%s (%d %d %d, %s%s): %s" % (s["name"], x, y, z, s.get("facing"),
+                                                     ", at its desk" if s.get("desk") else "", "; ".join(why)))
+    rep.add("stages", not bad, "stages with too little room: %d of %d (%d inside behind a counter or desk)" % (
+        len(bad), len(stages), sum(1 for s in stages if s.get("desk"))))
     for b in bad:
         print("         " + b)
     if listing:

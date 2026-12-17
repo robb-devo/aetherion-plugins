@@ -30,4 +30,33 @@ public interface ForageAccess {
     default boolean onForageIsle(Location at) {
         return false;
     }
+
+    /**
+     * The Foraging level a gate of the isle opens at ({@code rangers_gate}, {@code gorge_bridge}, {@code ember_lift},
+     * {@code root_arch}); 0 when unknown (2026-12-17, the new isle).
+     */
+    default int forageGateLevel(String gate) {
+        return 0;
+    }
+
+    /** True once the player walked through that gate with the level (true when unknown: nobody is held back). */
+    default boolean forageGateOpen(Player player, String gate) {
+        return true;
+    }
+
+    /**
+     * A step of the strand on the isle: {@code heartwood_shown} (an Elderbark Heartwood for Juniper Quell),
+     * {@code heart_visited} (Old Wren at the Old Heart), {@code gate_<id>}; true when unknown.
+     */
+    default boolean forageIsleStep(Player player, String step) {
+        return true;
+    }
+
+    /**
+     * A spot on the isle for the strand's arrow: {@code gate_<id>}, {@code back_<id>}, {@code npc_<role>} (board_clerk,
+     * woodwright, archivist, heart_keeper), {@code mark_landing}; null when unknown.
+     */
+    default Location forageIsleSpot(String key) {
+        return null;
+    }
 }

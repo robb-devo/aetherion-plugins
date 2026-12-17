@@ -419,11 +419,12 @@ def stope_cells(Xg, Yg, Zg):
 
 def _flight(v, x1, x2, z0, dz, y0, n, stairs):
     """A flight of n steps down: the first step's block at (z0, y0), each next one a cell on (dz) and one down,
-    four cells of air over each. The steps go into `stairs` as (x1, x2, y, z, facing, step)."""
+    five cells of air over each (Robb, 2026-12-17: a block more headroom, nobody bumps the head on the way down).
+    The steps go into `stairs` as (x1, x2, y, z, facing, step)."""
     up = "north" if dz > 0 else "south"                                  # the way one climbs it
     for i in range(n):
         z, y = z0 + dz * i, y0 - i
-        v.box(x1, y + 1, z, x2, y + 4, z)
+        v.box(x1, y + 1, z, x2, y + 5, z)
         stairs.append((x1, x2, y, z, up, i))
 
 
@@ -440,16 +441,16 @@ def deep_cavity():
     lx, lz = LADDER
     v.box(lx, L3 + 1, lz, lx, FLOOR, lz)                                  # the ladderway
     # incline A: from the hall's south end down to level II (two flights, a landing between)
-    v.box(87, FLOOR + 1, 126, 89, FLOOR + 4, 130)
+    v.box(87, FLOOR + 1, 126, 89, FLOOR + 5, 130)
     _flight(v, 87, 89, 131, 1, FLOOR - 1, 9, stairs)                     # y 75..67, z 131..139
-    v.box(87, FLOOR - 9, 140, 93, FLOOR - 6, 142)                        # the landing (floor 66)
+    v.box(87, FLOOR - 9, 140, 93, FLOOR - 5, 142)                        # the landing (floor 66)
     _flight(v, 91, 93, 139, -1, FLOOR - 11, 7, stairs)                   # y 65..59, z 139..133
-    v.box(91, L2 + 1, 130, 93, L2 + 4, 132)
+    v.box(91, L2 + 1, 130, 93, L2 + 5, 132)
     # incline B: from the station of level II down to level III
     _flight(v, 91, 93, sz1 - 1, -1, L2 - 1, 9, stairs)                   # y 57..49, z 117..109
-    v.box(87, L2 - 9, 106, 93, L2 - 6, 108)                              # the landing (floor 48)
+    v.box(87, L2 - 9, 106, 93, L2 - 5, 108)                              # the landing (floor 48)
     _flight(v, 87, 89, 109, 1, L2 - 11, 7, stairs)                       # y 47..41, z 109..115
-    v.box(87, L3 + 1, 116, 89, L3 + 4, 117)
+    v.box(87, L3 + 1, 116, 89, L3 + 5, 117)
     # level II: the haulage drift west, the crosscut north, the crib, the gallery east
     v.box(57, L2 + 1, 120, sx1 - 1, L2 + 4, 124)
     v.box(69, L2 + 1, 104, 73, L2 + 4, 119)
@@ -549,10 +550,10 @@ def deep(w, g, log=print):
                 w.set(x, yf, z, DECKMIX.at(x, yf, z))
     _incline_timber(w, c, v)
     for x in (86, 90):                                                   # the incline's mouth in the hall
-        for y in range(FLOOR + 1, FLOOR + 4):
+        for y in range(FLOOR + 1, FLOOR + 5):
             w.set(x, y, 130, LOG + "[axis=y]")
     for x in range(86, 91):
-        w.set(x, FLOOR + 4, 130, LOG + "[axis=x]")
+        w.set(x, FLOOR + 5, 130, LOG + "[axis=x]")
     kit.note(c, "levelboard", 88, FLOOR + 2, 130, face="north", text="2", way=True)   # II going down, I coming up
     kit.lamp(c, 86, FLOOR + 2, 129, "wall", back="south")
     kit.lamp(c, 90, FLOOR + 2, 129, "wall", back="south")
@@ -658,17 +659,18 @@ def deep(w, g, log=print):
 
 
 def _incline_timber(w, c, v):
-    """Sets over the inclines every third step: posts in the walls, a cap across, a lamp under every other cap."""
+    """Sets over the inclines every third step: posts in the walls, a cap across (four blocks over the step: a head
+    clears it from the step above), a lamp under every other cap."""
     for (xa, xb, y, z, up, i) in v.stairs:
         if i % 3 != 1:
             continue
-        for yy in range(y + 1, y + 4):
+        for yy in range(y + 1, y + 5):
             for x in (xa - 1, xb + 1):
                 w.set(x, yy, z, LOG + "[axis=y]")
         for x in range(xa - 1, xb + 2):
-            w.set(x, y + 4, z, LOG + "[axis=x]")
+            w.set(x, y + 5, z, LOG + "[axis=x]")
         if i % 6 == 4:
-            kit.lamp(c, (xa + xb) // 2, y + 3, z, "hang")
+            kit.lamp(c, (xa + xb) // 2, y + 4, z, "hang")
     for (x1, x2, z1, z2, yf) in ((87, 93, 140, 142, FLOOR - 10), (87, 93, 106, 108, L2 - 10)):
         kit.lamp(c, (x1 + x2) // 2, yf + 1, z2 if z1 > 120 else z1, "post")
 

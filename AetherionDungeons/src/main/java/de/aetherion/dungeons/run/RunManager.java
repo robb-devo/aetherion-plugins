@@ -1,5 +1,6 @@
 package de.aetherion.dungeons.run;
 
+import de.aetherion.core.api.HudMap;
 import de.aetherion.core.npc.FancyBody;
 import de.aetherion.dungeons.config.Sounds;
 import de.aetherion.dungeons.config.Tune;
@@ -11,7 +12,6 @@ import de.aetherion.dungeons.run.world.BuiltRun;
 import de.aetherion.dungeons.run.world.RunForge;
 import de.aetherion.dungeons.run.world.RunWorlds;
 import de.aetherion.dungeons.run.hud.RunHud;
-import de.aetherion.dungeons.run.hud.RunMap;
 import de.aetherion.dungeons.run.loot.LootTables;
 import de.aetherion.dungeons.run.mob.FloorTable;
 import de.aetherion.dungeons.run.pool.FloorPool;
@@ -31,6 +31,7 @@ import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
+import java.util.function.IntPredicate;
 
 /**
  * Every run on this server: the floors that have a pool, the worlds built for them, who is in which run. Starts a
@@ -49,7 +50,6 @@ public final class RunManager {
     public final FloorTable table;
     public final LootTables loot;
     public final Grade.Rules gradeRules;
-    public final RunMap.Glyphs glyphs;
     public final DeepRuns runs;
     public final Records records;
     public final RunHud hud = new RunHud();
@@ -62,9 +62,19 @@ public final class RunManager {
     private Runnable onRecords = () -> { };
     private BukkitTask task;
     private int ordered;
+    private IntPredicate elsewhere = floor -> false;
 
     public RunManager(JavaPlugin plugin, Tune tune, Sounds sounds, DeepRuns runs, Records records,
                       DungeonRunMetrics metrics) {
+        this(plugin, tune, sounds, runs, records, metrics, floor -> true);
+    }
+
+    /**
+     * @param here the floors this server runs itself: only their rooms are read and only their worlds built (a floor
+     *             on a server of its own is left out on the Undercroft's server, a floor server runs its one floor)
+     */
+    public RunManager(JavaPlugin plugin, Tune tune, Sounds sounds, DeepRuns runs, Records records,
+                      DungeonRunMetrics metrics, IntPredicate here) {
         this.plugin = plugin;
         this.tune = tune;
         this.sounds = sounds;
@@ -74,11 +84,14 @@ public final class RunManager {
         this.table = new FloorTable(tune.floors());
         this.loot = new LootTables(tune.loot());
         this.gradeRules = Grade.Rules.of(tune.section("grade"));
-        this.glyphs = RunMap.Glyphs.of(tune.section("map"));
         for (String problem : table.problems()) {
             plugin.getLogger().warning("floors.yml: " + problem);
         }
         for (int floor : table.floors().keySet()) {
+            if (!here.test(floor)) {
+                plugin.getLogger().info("Floor " + floor + " runs on its own server, not here.");
+                continue;
+            }
             PoolReader.Source source = PoolReader.classpath(plugin.getClass().getClassLoader(),
                     "structures/floor" + floor);
             if (!PoolReader.exists(source)) {
@@ -117,6 +130,15 @@ public final class RunManager {
             // no bodies on this backend: the Gate Warden is a click box then
         }
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        try {
+            // the run's rooms in the compass (Items draws the plan; a run is laid out anew every time)
+            HudMap.source(plugin.getName(), player -> {
+                Run run = of(player);
+                return run == null || player.getWorld() != run.built.world ? null : run.mapPlan(player);
+            });
+        } catch (LinkageError ignored) {
+            // an older Core: the compass stays bare in the Deep
+        }
     }
 
     public void toHub(Consumer<Player> way) {
@@ -127,8 +149,14 @@ public final class RunManager {
         this.onRecords = listener;
     }
 
+    /** The floor can be entered: its rooms are read here, or it runs on a server of its own. */
     public boolean hasPool(int floor) {
-        return pools.containsKey(floor);
+        return pools.containsKey(floor) || elsewhere.test(floor);
+    }
+
+    /** The floors that run on servers of their own (the Undercroft's server opens their doors all the same). */
+    public void elsewhere(IntPredicate floors) {
+        this.elsewhere = floors == null ? floor -> false : floors;
     }
 
     public FloorPool pool(int floor) {
@@ -201,6 +229,13 @@ public final class RunManager {
         }
         byPlayer.put(player.getUniqueId(), run);
         run.add(player);
+    }
+
+    /** A run nobody went into (the Undercroft's door fell shut before anyone walked through): taken down at once. */
+    public void release(Run run) {
+        if (run != null && !run.closed() && !byPlayer.containsValue(run)) {
+            close(run, "unused");
+        }
     }
 
     /** Takes a player out of their run; {@code back} brings them to the hub. */
@@ -295,6 +330,11 @@ public final class RunManager {
         }
         forge.close();
         hud.clear();
+        try {
+            HudMap.remove(plugin.getName());
+        } catch (LinkageError ignored) {
+            // an older Core
+        }
         BuildJob.forgetPalettes();
         try {
             FancyBody.removeAll(WARDEN_PREFIX);

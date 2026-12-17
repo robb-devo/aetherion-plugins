@@ -124,6 +124,82 @@ class LifePlanTest {
         assertEquals(24000, e.every());
     }
 
+    /** Version 2 (round islelife): sit, sleep, ride and lamps told on or off; version 1 posts stand as before. */
+    private static final String TWO = """
+            {"version": 2, "world": "world",
+             "npcs": {
+               "Temper": {"trade": "smith", "day": "smith",
+                 "posts": {
+                   "main": {"at": [10.5, 65.0, 4.5], "yaw": 90.0, "acts": ["hammer"], "talk": true},
+                   "bed": {"at": [12.5, 70.0, 2.5], "yaw": 0.0, "pose": "sleep", "bed": [13.5, 70.56, 2.5, 90.0],
+                           "acts": [], "talk": true, "inside": true},
+                   "hearth": {"pose": "sit", "seat": [8.5, 65.5, 6.5, -45.0], "acts": ["drink"]},
+                   "cot": {"pose": "sleep", "bed": [9.5, 65.47, 9.5]},
+                   "skiff": {"at": [0.5, 64.0, 0.5], "yaw": 180.0, "pose": "sit", "seat": [1, 2, 3, 4],
+                             "ride": {"scene": "gullrest_boats", "seat": 1}},
+                   "lamp_on": {"at": [3.5, 65.0, 3.5], "acts": ["light_lamp"], "lamp": [4, 68, 3], "lamp_on": true},
+                   "lamp_off": {"at": [3.5, 65.0, 3.5], "acts": ["light_lamp"], "lamp": [4, 68, 3], "lamp_on": false},
+                   "nowhere": {"pose": "sit", "acts": []}
+                 },
+                 "hours": [[0, 12000, ["main"]], [12000, 0, ["bed"]]]}
+             }}
+            """;
+
+    @Test
+    void versionTwoPosts() {
+        LifePlan plan = LifePlan.parse(new StringReader(TWO));
+        assertEquals(2, plan.version());
+        assertEquals(1, LifePlan.parse(new StringReader(SMALL)).version(), "the old plan is version 1");
+        LifePlan.Npc t = plan.npc("temper");
+        assertNotNull(t);
+
+        LifePlan.Post bed = t.post("bed");
+        assertTrue(bed.sleeps());
+        assertFalse(bed.sits());
+        assertEquals(13.5, bed.bed().x());
+        assertEquals(70.56, bed.bed().y());
+        assertEquals(90f, bed.bed().yaw(), "the bed's way from the head to the foot");
+        assertEquals(12.5, bed.at().x(), "where it stands up to talk");
+
+        LifePlan.Post hearth = t.post("hearth");
+        assertTrue(hearth.sits());
+        assertEquals(8.5, hearth.at().x(), "a seat without a spot to stand at: it stands where it sat");
+        assertEquals(-45f, hearth.yaw(), "and faces as it sat");
+        assertEquals(65.5, hearth.seat().y());
+
+        LifePlan.Post cot = t.post("cot");
+        assertTrue(cot.sleeps());
+        assertEquals(0f, cot.bed().yaw(), "a bed without a yaw lies north to south");
+        assertEquals(65.47, cot.at().y());
+
+        LifePlan.Post skiff = t.post("skiff");
+        assertTrue(skiff.rides());
+        assertFalse(skiff.sits(), "a rider sits in the scene's seat, not its own");
+        assertEquals("gullrest_boats", skiff.ride().scene());
+        assertEquals(1, skiff.ride().seat());
+
+        assertEquals(Boolean.TRUE, t.post("lamp_on").lampOn());
+        assertEquals(Boolean.FALSE, t.post("lamp_off").lampOn());
+        assertEquals(4.0, t.post("lamp_on").lamp().x());
+        assertNull(t.post("main").lampOn(), "no lamp_on: the work goes by the hour, as in version 1");
+        assertNull(t.post("nowhere"), "a post with nowhere to stand is left out");
+        assertFalse(t.post("main").sits());
+        assertFalse(t.post("main").sleeps());
+        assertFalse(t.post("main").rides());
+        assertEquals("stand", t.post("main").pose());
+
+        // version 1 posts stand, lamps go by the hour
+        LifePlan.Npc s = LifePlan.parse(new StringReader(SMALL)).npc("sweeper");
+        for (LifePlan.Post p : s.posts().values()) {
+            assertEquals("stand", p.pose());
+            assertNull(p.seat());
+            assertNull(p.bed());
+            assertNull(p.ride());
+            assertNull(p.lampOn());
+        }
+        assertEquals(List.of("bed"), t.postsAt(13000));
+    }
+
     @Test
     void theClock() {
         assertEquals(7, LifePlan.dayTick(24000L * 5 + 7));
@@ -200,7 +276,7 @@ class LifePlanTest {
                 assertEquals(1, n.posts().size(), n.id() + " stays at its main post");
                 continue;
             }
-            // every post can be walked to from main and back (a quest NPC goes home to its main post for a talk)
+            // every post can be walked to from main and back (a quest NPC with business waits at its main post)
             for (String key : n.posts().keySet()) {
                 if (n.way("main", key) == null || n.way(key, "main") == null) {
                     problems.add(n.id() + ": no way between main and " + key);
@@ -235,6 +311,9 @@ class LifePlanTest {
                 try (InputStream png = getClass().getResourceAsStream("/skins/cast/" + c.skin() + ".png")) {
                     assertNotNull(png, c.id() + "'s skin " + c.skin() + " is bundled");
                 }
+                // a skin LivingNpcSkins does not list is never signed: the NPC would wear its leather outfit for good
+                assertTrue(LivingNpcSkins.hasCastSkin(c.skin()), c.id() + "'s skin " + c.skin() + " is in LivingNpcSkins");
+                assertEquals(c.slim(), LivingNpcSkins.slim(c.skin()), c.id() + "'s skin " + c.skin() + ": slim arms");
             }
         }
         for (LifePlan.Event e : plan.events()) {

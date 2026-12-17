@@ -71,7 +71,8 @@ public final class BuildingBannerService {
             return false;
         }
         String role = dungeons.getConfig().getString("role", "");
-        return "dungeon".equalsIgnoreCase(role);
+        // the Undercroft's server, and since 2026-12-17 the floors' own servers
+        return "dungeon".equalsIgnoreCase(role) || "floor".equalsIgnoreCase(role);
     }
 
     /** Remove all saved banners + nearby tagged frames (dungeon hub cleanup). */

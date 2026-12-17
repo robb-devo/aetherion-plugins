@@ -73,6 +73,82 @@ public final class MiniMap {
     record Tile(int glyph, int x, int y) {
     }
 
+    /**
+     * The swatches a plan is laid out of (gen_minimap.py SWATCH_BASE, slot 63 of the map font): paint {@code p} at
+     * size {@code s} px (1..8) is {@code SWATCH_BASE + 8 p + s - 1}, a plain square in that paint's colour.
+     */
+    static final int SWATCH_BASE = 0x10FC00;
+    static final int SWATCH_SIZES = 8;
+    /** A mark is never smaller than this, however small its box. */
+    private static final int MARK_MIN = 2;
+    /** At most this many swatches go into one picture (a plan is a handful of rooms: about 40). */
+    private static final int SWATCH_MAX = 220;
+
+    /** A swatch to draw: its glyph and size, where its left top lies in the compass (art px, before the turn). */
+    record Swatch(int glyph, int size, int x, int y, int layer) {
+    }
+
+    static int swatch(de.aetherion.core.api.HudMap.Paint paint, int size) {
+        return SWATCH_BASE + SWATCH_SIZES * paint.ordinal() + Math.max(1, Math.min(SWATCH_SIZES, size)) - 1;
+    }
+
+    /**
+     * The swatches of a plan that show in the compass's window for a player at ({@code px}, {@code pz}): paths
+     * first, then the rooms, then the marks, each layer row by row (a row is one run of text). A box lies on the
+     * plan's own grid of pixels, so its size never changes while the player walks; the player's own pixel lies at
+     * the compass's middle, as on a painted sheet. A box wider than a swatch is laid out of overlapping squares.
+     */
+    static List<Swatch> plan(de.aetherion.core.api.HudMap.Plan plan, double px, double pz, int centre) {
+        int s = Math.max(1, plan.blocksPerPx());
+        int mx = Math.floorDiv((int) Math.floor(px), s);
+        int mz = Math.floorDiv((int) Math.floor(pz), s);
+        List<Swatch> out = new ArrayList<>();
+        for (de.aetherion.core.api.HudMap.Box box : plan.boxes()) {
+            if (box == null || box.paint() == null) {
+                continue;
+            }
+            int left = Math.floorDiv((int) Math.floor(box.minX()), s) - mx;
+            int right = Math.floorDiv((int) Math.floor(box.maxX()), s) - mx;
+            int top = Math.floorDiv((int) Math.floor(box.minZ()), s) - mz;
+            int bottom = Math.floorDiv((int) Math.floor(box.maxZ()), s) - mz;
+            int min = box.paint() == de.aetherion.core.api.HudMap.Paint.MARK ? MARK_MIN : 1;
+            if (right - left < min) {
+                left = Math.floorDiv(left + right - min + 1, 2);
+                right = left + min;
+            }
+            if (bottom - top < min) {
+                top = Math.floorDiv(top + bottom - min + 1, 2);
+                bottom = top + min;
+            }
+            double nearX = left > 0 ? left : right < 0 ? -right : 0;
+            double nearY = top > 0 ? top : bottom < 0 ? -bottom : 0;
+            if (Math.hypot(nearX, nearY) >= WINDOW + 0.75) {
+                continue;
+            }
+            int q = Math.min(SWATCH_SIZES, Math.min(right - left, bottom - top));
+            int glyph = swatch(box.paint(), q);
+            int layer = box.paint().layer();
+            for (int y = top; ; y += q) {
+                int ty = Math.min(y, bottom - q);
+                for (int x = left; ; x += q) {
+                    int tx = Math.min(x, right - q);
+                    if (shows(tx, ty, q)) {
+                        out.add(new Swatch(glyph, q, centre + tx, centre + ty, layer));
+                    }
+                    if (tx >= right - q) {
+                        break;
+                    }
+                }
+                if (ty >= bottom - q) {
+                    break;
+                }
+            }
+        }
+        out.sort(java.util.Comparator.comparingInt(Swatch::layer).thenComparingInt(Swatch::y)
+                .thenComparingInt(Swatch::x));
+        return out.size() > SWATCH_MAX ? out.subList(0, SWATCH_MAX) : out;
+    }
+
     private final List<Sheet> sheets = new ArrayList<>();
     private final Map<String, Boolean> proven = new ConcurrentHashMap<>();
     private final Map<String, Long> probedAt = new ConcurrentHashMap<>();
@@ -131,7 +207,10 @@ public final class MiniMap {
         return sheets.size();
     }
 
-    /** The sheet for where this player stands, or null: no painted map here. */
+    /**
+     * The sheet for where this player stands, or null: no painted map here. A sheet with ground painted under the
+     * player beats one without (the main island's main_ne reaches over the Foraging Isle's west edge, 2026-12-17).
+     */
     Sheet sheetAt(Location at) {
         World world = at.getWorld();
         if (world == null || sheets.isEmpty()) {
@@ -139,19 +218,31 @@ public final class MiniMap {
         }
         String name = world.getName();
         Sheet best = null;
+        boolean bestPainted = false;
         for (Sheet sheet : sheets) {
             if (!sheet.world().equals(name) || !sheet.covers(at, scale, tile) || !stands(world, sheet)) {
                 continue;
             }
-            if (best == null) {
+            boolean painted = painted(sheet, at);
+            if (best == null || (painted && !bestPainted)) {
                 best = sheet;
-            } else if (best.sameGround(sheet) && depth(sheet, at) > depth(best, at)) {
+                bestPainted = painted;
+            } else if (painted == bestPainted && best.sameGround(sheet) && depth(sheet, at) > depth(best, at)) {
                 // a large island is several overlapping sheets: the one he stands deepest inside, so the picture
                 // changes hands far from any edge and not at every seam
                 best = sheet;
             }
         }
         return best;
+    }
+
+    /** True when the sheet has a tile under this spot (a tile exists where its 16 x 16 blocks hold any ground). */
+    boolean painted(Sheet sheet, Location at) {
+        int size = tile * scale;
+        int col = (int) Math.floor((at.getX() - sheet.x0()) / size);
+        int row = (int) Math.floor((at.getZ() - sheet.z0()) / size);
+        return col >= 0 && row >= 0 && col < sheet.cols() && row < sheet.rows()
+                && sheet.tiles().get(row * sheet.cols() + col);
     }
 
     /** Blocks from this spot to the sheet's nearest edge (negative outside). */

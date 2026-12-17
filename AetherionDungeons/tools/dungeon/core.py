@@ -73,6 +73,53 @@ def model_box(name):
     return _boxes[name]
 
 
+_extents = {}
+
+
+def model_extent(name):
+    """The largest of a prop model's three sizes, in pixels (16 = one block)."""
+    if name not in _extents:
+        path = os.path.join(REPO, "AetherionItems", "resourcepack", "assets", "aetherion", "models", "item", "world",
+                            name + ".json")
+        with open(path, encoding="utf-8") as f:
+            m = json.load(f)
+        if "elements" not in m:
+            return model_extent(m["parent"].split("/")[-1])
+        _extents[name] = max(max(e["to"][a] for e in m["elements"]) - min(e["from"][a] for e in m["elements"])
+                             for a in range(3))
+    return _extents[name]
+
+
+# How far a prop is drawn (Robb's second run, 2026-12-17: "die Performance ist allein schon am ersten Floor extrem
+# gering"). Every prop used to carry the plugin's default view of 1.5 (96 blocks at the game's default entity
+# distance), and the game does not hide entities behind stone: from anywhere in a Floor 1 run about 400 props were
+# drawn at once. Now a prop is drawn as far as the farthest corner of its own room and a few blocks more (so from
+# anywhere in the room and from the door of the next): a big one (or a lamp) that far, furniture three quarters of
+# it, small things half of it.
+VIEW_NEAR = 32.0                 # blocks: nothing is drawn closer in than this
+VIEW_FAR = 96.0                  # blocks: the old default, never more
+VIEW_MARGIN = 6.0                # blocks beyond the room's farthest corner
+
+
+def prop_reach(size, x, z):
+    """Blocks a prop at (x, z) of a room must be seen from: its farthest corner, and a little more."""
+    far = max(math.hypot(x - cx, z - cz) for cx in (0, size) for cz in (0, size))
+    return min(VIEW_FAR, max(VIEW_NEAR, far + VIEW_MARGIN))
+
+
+def view_range(size, x, z, name, scale, lamp=False):
+    """A prop's view range for the display entity (times 64 blocks), from where it stands in its room and its size."""
+    reach = prop_reach(size, x, z)
+    big = model_extent(name) / 16.0 * scale
+    if lamp or big >= 2.0:
+        blocks = reach
+    elif big >= 1.0:
+        blocks = max(VIEW_NEAR, 0.75 * reach)
+    else:
+        blocks = max(VIEW_NEAR, 0.5 * reach)
+    return round(min(reach, blocks) / 64.0, 2)
+
+
 def ceil16(n):
     return (n + 15) // 16 * 16
 
@@ -391,6 +438,32 @@ class Room:
         })
         return gzip.compress(nbt.dumps(root), mtime=0)
 
+    def thin(self, spacing, more_than=6):
+        """Fewer of the same thing in one room (Robb's second run, 2026-12-17: "wenn jetzt irgendwie der gleiche
+        Prop 10-mal drin ist oder so, dass wir den halt ein paar Mal rausnehmen einfach"). For every model named in
+        `spacing` (name -> blocks) that stands more than `more_than` times in the room, a copy nearer than that to
+        one already kept goes; bigger copies are kept first, then in the order they were set. A lamp's light block
+        stays where it was, so the room is as bright as before. A prop with a role or a spin is never taken.
+        Returns how many went."""
+        count = {}
+        for e in self.props:
+            count[e["name"]] = count.get(e["name"], 0) + 1
+        kept = {}
+        drop = set()
+        for i in sorted(range(len(self.props)), key=lambda i: (-self.props[i]["scale"], i)):
+            e = self.props[i]
+            d = spacing.get(e["name"])
+            if d is None or count[e["name"]] <= more_than or "role" in e or "spin" in e:
+                continue
+            at = (e["x"], e["y"], e["z"])
+            near = kept.setdefault(e["name"], [])
+            if any(math.dist(at, p) < d for p in near):
+                drop.add(i)
+            else:
+                near.append(at)
+        self.props = [e for i, e in enumerate(self.props) if i not in drop]
+        return len(drop)
+
     def prop_list(self):
         """The props as the plugin reads them: WorldDecor's fields in template-local coordinates."""
         meta = props_meta()
@@ -403,6 +476,8 @@ class Room:
             for k in ("view", "spin", "role"):
                 if k in e:
                     row[k] = e[k]
+            if "view" not in row:
+                row["view"] = view_range(self.S, e["x"], e["z"], e["name"], e["scale"], bool(e.get("lamp")))
             out.append(row)
         return out
 

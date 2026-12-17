@@ -2,7 +2,7 @@
  "npcs": [
   {
    "id": "ledger",
-   "x": 10.5,
+   "x": -1.5,
    "y": 79.0,
    "z": -163.5,
    "yaw": -90.0,
@@ -12,9 +12,9 @@
   },
   {
    "id": "quartermaster",
-   "x": 18.5,
+   "x": 8.5,
    "y": 78.0,
-   "z": -132.5,
+   "z": -128.5,
    "yaw": -90.0,
    "facing": "east",
    "seated_by": "npcs.yml",
@@ -22,9 +22,9 @@
   },
   {
    "id": "vince",
-   "x": 37.5,
+   "x": 39.5,
    "y": 78.0,
-   "z": -137.5,
+   "z": -126.5,
    "yaw": 180.0,
    "facing": "north",
    "seated_by": "npcs.yml",
@@ -32,9 +32,9 @@
   },
   {
    "id": "bookie",
-   "x": 30.5,
+   "x": 60.5,
    "y": 78.0,
-   "z": -120.5,
+   "z": -129.5,
    "yaw": 0.0,
    "facing": "south",
    "seated_by": "IsleCast",
@@ -42,19 +42,19 @@
   },
   {
    "id": "liquidator",
-   "x": 53.5,
+   "x": 40.5,
    "y": 78.0,
-   "z": -179.5,
-   "yaw": -90.0,
-   "facing": "east",
+   "z": -180.5,
+   "yaw": 0.0,
+   "facing": "south",
    "seated_by": "npcs.yml",
    "group": ""
   },
   {
    "id": "isle_clerk",
-   "x": 64.5,
+   "x": 58.5,
    "y": 78.0,
-   "z": -186.5,
+   "z": -195.5,
    "yaw": 0.0,
    "facing": "south",
    "seated_by": "npcs.yml",
@@ -62,9 +62,9 @@
   },
   {
    "id": "trader",
-   "x": 48.5,
+   "x": -15.5,
    "y": 78.0,
-   "z": -227.5,
+   "z": -223.5,
    "yaw": 0.0,
    "facing": "south",
    "seated_by": "npcs.yml",
@@ -72,17 +72,17 @@
   },
   {
    "id": "auction_house",
-   "x": 29.5,
+   "x": 22.5,
    "y": 78.0,
-   "z": -179.5,
-   "yaw": -90.0,
-   "facing": "east",
+   "z": -180.5,
+   "yaw": 0.0,
+   "facing": "south",
    "seated_by": "npcs.yml",
    "group": ""
   },
   {
    "id": "bazaar",
-   "x": 43.5,
+   "x": 64.5,
    "y": 78.0,
    "z": -169.5,
    "yaw": 0.0,
@@ -92,29 +92,29 @@
   },
   {
    "id": "gear_trader",
-   "x": 62.5,
+   "x": 52.5,
    "y": 78.0,
-   "z": -227.5,
-   "yaw": 0.0,
-   "facing": "south",
+   "z": -92.5,
+   "yaw": 180.0,
+   "facing": "north",
    "seated_by": "npcs.yml",
    "group": ""
   },
   {
    "id": "fence",
-   "x": -22.5,
+   "x": -56.5,
    "y": 78.0,
-   "z": -122.5,
-   "yaw": 0.0,
-   "facing": "south",
+   "z": -127.5,
+   "yaw": 180.0,
+   "facing": "north",
    "seated_by": "npcs.yml",
    "group": ""
   },
   {
    "id": "larder",
-   "x": 30.5,
+   "x": 19.5,
    "y": 78.0,
-   "z": -235.5,
+   "z": -231.5,
    "yaw": -90.0,
    "facing": "east",
    "seated_by": "IsleCast",
@@ -172,9 +172,9 @@
   },
   {
    "id": "booster_tutor",
-   "x": 24.5,
+   "x": 37.5,
    "y": 78.0,
-   "z": -93.5,
+   "z": -94.5,
    "yaw": 90.0,
    "facing": "west",
    "seated_by": "npcs.yml",
@@ -212,9 +212,9 @@
   },
   {
    "id": "merchant",
-   "x": -3.5,
+   "x": -8.5,
    "y": 65.0,
-   "z": -296.5,
+   "z": -286.5,
    "yaw": 180.0,
    "facing": "north",
    "seated_by": "npcs.yml",
@@ -232,11 +232,11 @@
   },
   {
    "id": "harbourmaster",
-   "x": 30.5,
+   "x": 22.5,
    "y": 65.0,
-   "z": -290.5,
-   "yaw": -90.0,
-   "facing": "east",
+   "z": -285.5,
+   "yaw": 180.0,
+   "facing": "north",
    "seated_by": "IsleCast",
    "group": "harbour"
   },
@@ -312,11 +312,11 @@
   },
   {
    "id": "rivet",
-   "x": 112.5,
+   "x": 114.5,
    "y": 65.0,
-   "z": -294.5,
-   "yaw": 0.0,
-   "facing": "south",
+   "z": -287.5,
+   "yaw": 180.0,
+   "facing": "north",
    "seated_by": "IsleCast",
    "group": "harbour"
   },
@@ -332,11 +332,11 @@
   },
   {
    "id": "foreman",
-   "x": 20.5,
+   "x": 13.5,
    "y": 81.0,
-   "z": 88.5,
-   "yaw": -90.0,
-   "facing": "east",
+   "z": 86.5,
+   "yaw": 0.0,
+   "facing": "south",
    "seated_by": "npcs.yml",
    "group": ""
   },
@@ -352,7 +352,7 @@
   },
   {
    "id": "ore_ledger",
-   "x": 38.5,
+   "x": 47.5,
    "y": 81.0,
    "z": 89.5,
    "yaw": 90.0,
@@ -382,17 +382,17 @@
   },
   {
    "id": "farmer",
-   "x": -198.5,
+   "x": -183.5,
    "y": 71.0,
-   "z": 121.5,
-   "yaw": 90.0,
-   "facing": "west",
+   "z": 128.5,
+   "yaw": -90.0,
+   "facing": "east",
    "seated_by": "npcs.yml",
    "group": ""
   },
   {
    "id": "lark",
-   "x": -193.5,
+   "x": -203.5,
    "y": 71.0,
    "z": 82.5,
    "yaw": -90.0,
@@ -514,7 +514,7 @@
    "id": "timber_clerk",
    "x": 209.5,
    "y": 71.0,
-   "z": -190.5,
+   "z": -198.5,
    "yaw": 0.0,
    "facing": "south",
    "seated_by": "IsleCast",
@@ -634,7 +634,7 @@
    "errand": "lantern_round",
    "spot": "west",
    "at": [
-    114.0,
+    101.0,
     65.0,
     -300.0
    ],
@@ -910,7 +910,7 @@
   {
    "name": "yard",
    "at": [
-    114,
+    101,
     65,
     -300
    ]
@@ -919,10 +919,10 @@
  "note": "isle_cast_ids_without_a_stage are seats of IsleCast.SEATS that have no place on the new island (they are not in the live game's roster any more): drop them from SEATS.",
  "merchant_chest": {
   "world": "world",
-  "x": -6,
+  "x": -8,
   "y": 65,
-  "z": -296,
-  "on": "mossy_cobblestone",
+  "z": -285,
+  "on": "dark_oak_planks",
   "note": "the cell of the chest block. MerchantChestService keeps its own file (merchant-chest.yml): take the old row out (world|248|64|-355), then right-click the block under this cell with the sample-chest placer. Chest blocks are not in the stage: the tag sits in the block's own data."
  }
 }

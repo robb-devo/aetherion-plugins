@@ -182,4 +182,9 @@ public final class TalkAccessImpl implements TalkAccess {
     public boolean guideTo(Player player, org.bukkit.Location target, String what, int seconds) {
         return de.aetherion.quests.ui.HintTrail.pin(player, target, what, seconds);
     }
+
+    @Override
+    public void unguide(Player player, String what) {
+        de.aetherion.quests.ui.HintTrail.unpin(player, what);
+    }
 }

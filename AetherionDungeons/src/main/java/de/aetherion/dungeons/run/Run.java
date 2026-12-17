@@ -5,6 +5,7 @@ import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.BossSpawnAccess;
 import de.aetherion.core.api.DeepAccess;
+import de.aetherion.core.api.HudMap;
 import de.aetherion.core.api.HudStage;
 import de.aetherion.core.api.QuestBars;
 import de.aetherion.core.api.TalkAccess;
@@ -33,6 +34,7 @@ import de.aetherion.dungeons.run.mob.MoveKit;
 import de.aetherion.dungeons.run.plan.Link;
 import de.aetherion.dungeons.run.plan.PlacedRoom;
 import de.aetherion.dungeons.run.plan.Role;
+import de.aetherion.dungeons.run.pool.Side;
 import de.aetherion.dungeons.run.pool.Mark;
 import de.aetherion.dungeons.run.pool.RoomClass;
 import de.aetherion.dungeons.ui.Chips;
@@ -106,6 +108,7 @@ public final class Run implements MoveKit.Host {
     private State state = State.LOBBY;
     private int age;
     private int emptyFor;
+    private boolean held;
     private int readyBy = -1;
     private int startedAge = -1;
     private int endedAge = -1;
@@ -163,6 +166,15 @@ public final class Run implements MoveKit.Host {
 
     public boolean has(UUID player) {
         return members.contains(player);
+    }
+
+    /**
+     * The Undercroft holds the run while its door stands open for the party and nobody has walked through yet (Robb's
+     * second run, 2026-12-17: an empty run went down after ten seconds, and the door and the arrows went with it while
+     * he was still talking to the Scribe on the way). Held, an empty run stays; let go, it goes as before.
+     */
+    public void hold(boolean on) {
+        held = on;
     }
 
     public int partySize() {
@@ -225,6 +237,14 @@ public final class Run implements MoveKit.Host {
         HudStage.place(player, table.say(player, spec.name()), Say.t(player, spec.gearEn(), spec.gearDe()));
         sounds.to(player, "floor-arrive");
         monsters.showAll(player);
+        if (state == State.LOBBY && !manager.runs.heard(player.getUniqueId(), "warden")) {
+            // a newcomer: once the place card has been read, the Warden calls them over
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                if (state == State.LOBBY && player.isOnline() && has(player.getUniqueId())) {
+                    Chips.notice(player, wardenSpeaker);
+                }
+            }, 60L);
+        }
     }
 
     /** Gives back what the run changed on a player (a shade's state, an oath, the game mode); they stay in it. */
@@ -303,9 +323,28 @@ public final class Run implements MoveKit.Host {
         List<TalkAccess.Reply> replies = List.of(
                 TalkAccess.Reply.of(Say.t(player, "Ready", "Bereit"), NamedTextColor.GREEN, () -> ready(player)),
                 TalkAccess.Reply.of(Say.t(player, "Not yet", "Noch nicht"), NamedTextColor.DARK_GRAY, () -> { }));
-        if (!Chips.ask(player, wardenSpeaker, List.of(Say.t(player, "Ready?", "Bereit?")), replies)) {
+        // a newcomer's first descent: two lines on how a run goes before the question (once, in the player's record)
+        boolean first = !manager.runs.heard(player.getUniqueId(), "warden");
+        List<String> lines = new ArrayList<>(first ? wardenFirst(player) : List.of());
+        lines.add(Say.t(player, "Ready?", "Bereit?"));
+        if (!Chips.ask(player, wardenSpeaker, lines, replies)) {
             ready(player);
+        } else if (first) {
+            manager.runs.hear(player.getUniqueId(), "warden");
         }
+    }
+
+    /** The Gate Warden's first words to a newcomer (Robb's first run 2026-12-17: "keinerlei weg weiser"). */
+    private static List<String> wardenFirst(Player player) {
+        return List.of(
+                Say.t(player, "Beyond these bars the rooms are shuffled anew on every descent. Step into one and it "
+                                + "wakes; clear it and its bars lift.",
+                        "Hinter diesen Gittern ordnen sich die Räume bei jedem Abstieg neu. Betretet ihr einen, "
+                                + "erwacht er; räumt ihn, dann heben sich seine Gitter."),
+                Say.t(player, "The arrow top right and your compass point to the next room. Whoever falls becomes a "
+                                + "shade: crouch beside them to raise them.",
+                        "Der Pfeil oben rechts und dein Kompass zeigen den nächsten Raum. Wer fällt, wird zum "
+                                + "Schatten: duckt euch neben ihn, um ihn aufzurichten."));
     }
 
     private void ready(Player player) {
@@ -376,7 +415,7 @@ public final class Run implements MoveKit.Host {
         }
         age++;
         List<Player> here = members();
-        emptyFor = here.isEmpty() ? emptyFor + 1 : 0;
+        emptyFor = here.isEmpty() && !held ? emptyFor + 1 : 0;
         if (emptyFor > 200) {
             manager.close(this, "empty");
             return;
@@ -399,6 +438,7 @@ public final class Run implements MoveKit.Host {
                 lobby();
             }
             manager.hud.update(this);
+            caskets.sight(here, SkillTreeBridge::chestSight);
         }
         if (age % 20 == 0) {
             watchBoss();
@@ -858,11 +898,10 @@ public final class Run implements MoveKit.Host {
         }
         switch (state) {
             case LOBBY -> {
-                int have = ready.size();
+                // the count and the wait go on the card's second row (clockLine): the first stays short enough to read
                 int need = Math.max(1, members().size());
-                String wait = readyBy < 0 ? "" : " · " + Math.max(0, (readyBy - age) / 20) + "s";
-                return new Goal(BarChrome.Icon.GATE, Say.t(player, "Speak to the Gate Warden · ready ",
-                        "Sprich mit dem Torwächter · bereit ") + have + "/" + need + wait, have / (double) need);
+                return new Goal(BarChrome.Icon.GATE, Say.t(player, "Speak to the Gate Warden", "Sprich mit dem Torwächter"),
+                        ready.size() / (double) need);
             }
             case WON -> {
                 int left = Math.max(0, (tune.ticks("run.linger-seconds") - (age - endedAge)) / 20);
@@ -895,47 +934,150 @@ public final class Run implements MoveKit.Host {
                 + won[1], won[1] == 0 ? 0.0 : won[0] / (double) won[1]);
     }
 
-    /** The party on its card: who stands, who waits as a shade, each with their calling's first letter. */
-    public String partyLine(Player reader) {
-        DeepAccess deep = AetherServices.deep();
-        StringBuilder out = new StringBuilder();
-        for (Player player : members()) {
-            if (out.length() > 0) {
-                out.append("§8 · ");
+    /**
+     * The card's second row: the clock against the floor's par; in the lobby, before the clock runs, who is ready and
+     * how long the others still have once the leader is.
+     */
+    public String clockLine(Player reader) {
+        String par = "§7" + Say.t(reader, "par ", "Soll ") + "§f" + Grade.clock(built.pool.parSeconds);
+        if (state == State.LOBBY) {
+            // once the leader is ready the countdown takes the par's place (the row holds one of them)
+            String then = readyBy < 0 ? par : "§7" + Say.t(reader, "starts in ", "Start in ") + "§f"
+                    + Math.max(0, (readyBy - age) / 20) + "s";
+            return "§7" + Say.t(reader, "Ready ", "Bereit ") + "§f" + ready.size() + "/" + Math.max(1, members().size())
+                    + " §8· " + then;
+        }
+        return "§7" + Say.t(reader, "Time ", "Zeit ") + "§f" + Grade.clock(seconds()) + " §8· " + par;
+    }
+
+    /**
+     * The way on the card: " · ↗ 42m" to {@link #next} (the HUD draws the arrow in the card's header), nothing when
+     * the player stands close to it or there is nowhere to go.
+     */
+    public String way(Player player) {
+        Location to = next(player);
+        if (to == null) {
+            return "";
+        }
+        Location from = player.getLocation();
+        double dx = to.getX() - from.getX();
+        double dz = to.getZ() - from.getZ();
+        double far = Math.sqrt(dx * dx + dz * dz);
+        if (far < tune.d("map.way-min-blocks")) {
+            return "";
+        }
+        return " §8· §e" + arrow(from.getYaw(), dx, dz) + " §7" + Math.round(far) + "m";
+    }
+
+    private static final String ARROWS = "\u2191\u2197\u2192\u2198\u2193\u2199\u2190\u2196";
+
+    /** The arrow (eighths clockwise from straight ahead) for a direction seen with this view. */
+    static String arrow(float yaw, double dx, double dz) {
+        double toward = Math.toDegrees(Math.atan2(-dx, dz));
+        double delta = ((toward - yaw) % 360.0 + 540.0) % 360.0 - 180.0;
+        int index = (int) Math.round(delta / 45.0);
+        return String.valueOf(ARROWS.charAt(((index % 8) + 8) % 8));
+    }
+
+    /**
+     * Where this player goes next (the card's arrow and the compass's mark), or null when they stand where the work
+     * is: the Gate Warden in the lobby, the room that fights (unless they are in it), else the next open room of the
+     * way (the spine first, then a side room), after the boss their own Reliquary, then the stair out.
+     */
+    public Location next(Player player) {
+        if (state == State.CLOSED || state == State.LOST || shades.is(player)) {
+            return null;
+        }
+        if (state == State.LOBBY) {
+            return ready.contains(player.getUniqueId()) ? null : wardenSpot();
+        }
+        if (state == State.WON) {
+            for (Caskets.Casket casket : caskets.all()) {
+                if (!casket.opened() && player.getUniqueId().equals(casket.owner())) {
+                    return casket.at();
+                }
             }
-            String calling = deep == null ? null : deep.calling(player);
-            String name = player.getName().length() > 7 ? player.getName().substring(0, 7) : player.getName();
-            out.append(shades.is(player) ? "§8☠ " : "§a♥ ").append(shades.is(player) ? "§8" : "§f").append(name);
-            if (calling != null && !calling.isBlank()) {
-                out.append("§7 ").append(Character.toUpperCase(calling.charAt(0)));
+            return stairSpot();
+        }
+        Integer at = where.get(player.getUniqueId());
+        int active = progress.active();
+        if (active >= 0) {
+            return at != null && at == active ? null : doorOf(built.plan.rooms.get(active));
+        }
+        PlacedRoom side = null;
+        for (PlacedRoom room : built.plan.rooms) {
+            if (progress.stage(room.index) != RunProgress.Stage.OPEN) {
+                continue;
+            }
+            if (room.role.spine()) {
+                return doorOf(room);
+            }
+            if (side == null) {
+                side = room;
             }
         }
-        return out.length() == 0 ? Say.t(reader, "Party", "Gruppe") : out.toString();
+        return side == null ? null : doorOf(side);
     }
 
-    public double livingShare() {
-        int all = members().size();
-        return all == 0 ? 0.0 : living().size() / (double) all;
+    private Location wardenSpot() {
+        PlacedRoom lobby = built.plan.rooms.get(0);
+        Mark mark = lobby.room.mark("warden");
+        return mark == null ? null : built.at(lobby, mark);
     }
 
-    public String clockLine(Player reader) {
-        return Grade.clock(seconds()) + " §8/ §7" + Say.t(reader, "par ", "Soll ") + Grade.clock(built.pool.parSeconds);
+    private Location stairSpot() {
+        PlacedRoom exit = built.plan.first(Role.EXIT);
+        if (exit == null) {
+            return null;
+        }
+        Mark out = exit.room.mark("exit");
+        if (out == null || !out.box()) {
+            return new Location(built.world, exit.cx + 0.5, built.floorY + 1, exit.cz + 0.5);
+        }
+        int[] box = built.box(exit, out);
+        return new Location(built.world, (box[0] + box[3] + 1) / 2.0, box[1], (box[2] + box[5] + 1) / 2.0);
     }
 
-    public double parShare() {
-        return built.pool.parSeconds <= 0 ? 0.0 : Math.min(1.0, seconds() / (double) built.pool.parSeconds);
+    /** Just inside the door a room is entered through (its middle for the lobby). */
+    private Location doorOf(PlacedRoom room) {
+        Side in = room.entry();
+        if (in == null) {
+            return new Location(built.world, room.cx + 0.5, built.floorY + 1, room.cz + 0.5);
+        }
+        double[] mouth = room.mouthMiddle(in, 2);
+        return new Location(built.world, mouth[0], built.floorY + 1, mouth[1]);
     }
 
-    public String mapLine(Player reader) {
-        Integer at = where.get(reader.getUniqueId());
-        boolean sight = SkillTreeBridge.chestSight(reader) >= tune.d("map.secret-sight-value");
-        return RunMap.render(built.plan, progress, at == null ? -1 : at, sight ? secrets.hiddenRooms() : null,
-                manager.glyphs);
+    private HudMap.Plan plan;
+    private HudMap.Plan sightPlan;
+    private int planKey = Integer.MIN_VALUE;
+    private int sightKey = Integer.MIN_VALUE;
+
+    /**
+     * The run in the compass (Core HudMap; Items draws it): every room and passage on the floor's grid, a room in the
+     * paint of where it stands (shut, open, fighting, done; the Warden's hall, the arena and the way out in their
+     * own), a passage lit once its gates are up. With the Dungeon tree's Chest Sight the rooms that still hide a secret
+     * carry a mark. Laid out once per change of the run, not per picture.
+     */
+    public HudMap.Plan mapPlan(Player player) {
+        boolean sight = SkillTreeBridge.chestSight(player) >= tune.d("map.secret-sight-value");
+        int key = progress.version() * 31 + (sight ? secrets.found() + 1 : 0);
+        if (sight) {
+            if (sightPlan == null || sightKey != key) {
+                sightPlan = layPlan(true);
+                sightKey = key;
+            }
+            return sightPlan;
+        }
+        if (plan == null || planKey != key) {
+            plan = layPlan(false);
+            planKey = key;
+        }
+        return plan;
     }
 
-    public double fightShare() {
-        int[] won = progress.fights();
-        return won[1] == 0 ? 0.0 : won[0] / (double) won[1];
+    private HudMap.Plan layPlan(boolean sight) {
+        return RunMap.lay(built.plan, progress, tune.i("map.blocks-per-px"), sight ? secrets.hiddenRooms() : Set.of());
     }
 
     public boolean shade(Player player) {

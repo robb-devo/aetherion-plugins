@@ -201,7 +201,7 @@ landmarks:
     at: 112.5 65 -294.5
     radius: 12
     icon: OAK_PLANKS
-    blurb: A hull in frame on the stocks. It has been there a while.
+    blurb: "A new boat grows on the slip, a little more each night."
   seawatch_light:
     name: The Seawatch Light
     district: seawatch

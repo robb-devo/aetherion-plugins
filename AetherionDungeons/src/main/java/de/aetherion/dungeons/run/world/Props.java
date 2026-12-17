@@ -49,9 +49,16 @@ public final class Props {
     }
 
     public static ItemDisplay spawn(Location at, ItemStack item, float yaw, float scale, float lift, float view) {
+        return spawn(at, item, yaw, scale, lift, view, true);
+    }
+
+    /** As above; {@code seen} false: nobody sees it until shown to them ({@code Player#showEntity}). */
+    public static ItemDisplay spawn(Location at, ItemStack item, float yaw, float scale, float lift, float view,
+                                    boolean seen) {
         World world = at.getWorld();
         Location spot = new Location(world, at.getX(), at.getY(), at.getZ(), 0f, 0f);
         return world.spawn(spot, ItemDisplay.class, d -> {
+            d.setVisibleByDefault(seen);
             d.setPersistent(false);
             d.setItemStack(item);
             d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);

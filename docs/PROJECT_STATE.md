@@ -59,11 +59,33 @@ every reactor test (`mvn verify`) and compiles the UI probe plugin (since the 20
 | AetherionProxy | Velocity plugin: sends the resource pack once per session (own build, JDK 25) | 0.3k |
 
 Backends: **hub** (lobby + Pit), **mmo-r** (main world, capital, isles, bosses, market),
-**mmo-d** (dungeons only), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
+**mmo-d** (dungeons only: since round deepsplit 2026-12-17 the Undercroft alone; each floor of the Deep runs on its own
+small backend **mmo-d1 / mmo-d2 / mmo-d3**, see "The Deep on floor servers" below), **mmo-c** (exile/story), **mmo-i** (private + guild islands), and since late October
 **mmo-m** (the mine server; since the 2026-12 cleanup Jawcamp and the old mines are gone, and since 2026-12-13 it
 hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-28 **mmo-t** (the tutorial isle, world
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
+
+## The Deep on floor servers (PR "each floor on a server of its own", round deepsplit)
+
+A Minecraft server ticks its worlds on about one core, so three runs at once on mmo-d shared one. Since 2026-12-17
+the Undercroft (hub of the Deep) stays on mmo-d and each floor has its own backend: Velocity names `mmo-d1`,
+`mmo-d2`, `mmo-d3` (ops aliases `mmod1..3`, folders `mmod1..3` next to the others), copies of mmo-d's folder without
+its worlds, each with a void main world `deep` and the antechamber at its spawn.
+
+- Roles in AetherionDungeons' config: mmo-d `role: dungeon` with `floors.servers: {1: "mmo-d1", 2: "mmo-d2", 3:
+  "mmo-d3"}` (blank = mmo-d runs that floor itself, the old way); a floor server `role: floor`, `floor.number: N`,
+  `remote-transfer.this-server: "mmo-dN"` (Core: `network.this-server` the same).
+- The way down: the Undercroft's door opens a ticket in the shared folder `<shared>/deep/tickets/` (party, seed, hold
+  time). Each member walking through hops to the floor server with the floor pending; the floor server matches the
+  ticket by UUID, the first arrival starts the run in the warm world (`run.prebuilt` 1 per floor), the others join.
+  When the run ends the ticket is marked ended, the door falls, and members go back up to the Undercroft (party formed
+  again there). A run state is restored before any hop (Core `CharacterHost.beforeSend`).
+- Each floor server writes `<shared>/deep/floors/floor<N>.yml` every 5 s (runs, max, ready); the Undercroft counts a
+  floor older than `floors.stale-seconds` (20) as closed and says so at the door, a full one as full.
+- Records: `<shared>/deep/records/floor<N>.yml`, seeded once from mmo-d's old `records.yml`.
+- Heap (Robb 2026-12-17): mmo-r 12 GB, each floor 4, mmo-c 5, mmo-i 5, mmo-m 4, survival 4, mmo-t 3, mmo-d 3, hub 3,
+  proxy 2 (53 of 62 GB). Takem Titans was removed from the host in the same round.
 
 ## Where the truth lives
 
@@ -6028,3 +6050,52 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
+
+## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
+
+Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
+exists as a generator, as a stage of region files, as config drafts and as the Java that runs it (gates, lift, cast,
+strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET). Nobody has seen it in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+(**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
+
+- **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
+  giant tree (foot y 172, crown to y ~238) that nobody fells. The strand from the landing (Forager's Leap's target is
+  unchanged): Vale → **Ranger's Gate** (Foraging 5) → Frostpine → **Let-Down Bridge** (12) → Canopy Crown → Sunscar →
+  **Ember Lift** (20) → Gloamwood → Brinefall → **Root Arch** (30) → Blossom Shelf → the summit, about 1,150 blocks of
+  road. 922 trees, none over 96 logs, Titans (40..96 logs) one in 6 to one in 27 by forest, every forest with at
+  least 60 fellable trees within 60 blocks of its road. The cast: Miss Canopy at the landing, Pell at the Sawyers'
+  Clearing, Tamsin at the woodwright's yard, Hollis Frost (the Canopy Clerk renamed) at the Frost Lodge, Juniper at
+  the Ledger House, Old Hazel (new, `heart_keeper`; first called Old Wren, but the Farming Isle has one) at the summit.
+- **The generator**: `AetherionForaging/tools/isle/` (`README.md` there; `isle.py` builds the isle in about 90
+  seconds and imports the main island's kit; `check.py`: 57 checks, all green, among them the walk past the gates,
+  the fell rules, the stages and the props).
+- **Props**: 68 new models, cmd 9400..9467 (`AetherionItems/tools/forage_props.py`); 210 props on the isle (every
+  lamp a prop with a light block).
+- **The stage** (never in this repository: it holds the bought trees and boulders): project files
+  `foraging/stage/forage-stage-e994a4ad.tar.gz`, sha256 `e994a4ad6f7149cfe4c079607e8a470fe2ae0928ed3e839a28d1a98f56cb77e9`.
+  The main island's `graft.py` swaps it in (it takes `"isle": "forage"` stages). Rehearsed on a made-up world (18
+  proofs) and on the copy of the world surveyed 2026-12-15 with the new main island's stage grafted first (14
+  proofs, 0 bad): 24,340 chunks that are not ours stay the same bytes, the cut box is right block for block, both
+  pad arcs clear at 30, the rollback restores every file's hash.
+- **Config drafts** in `AetherionForaging/tools/isle/out/config/` (`places.py`, every anchor tested on the built
+  blocks, "0 bad"; `places.md` is the table of all coordinates).
+- **The Java (OPUS.md section 3, done 2026-12-17):** `ForageGates` (`isle-layout.gates` in config.yml: each gate's
+  level, the districts it opens, the box and the turn-back spot; floors per district; a player in a district their
+  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; only a
+  server whose live config.yml has `isle-layout` (mmo-r, by the round's patch) has gates, the lift and the Old Heart
+  rule (mmo-t and mmo-c run the isle's code in worlds without the isle); staff in
+  Creative/Spectator pass; dev menu "Open every gate"/"Shut every gate"), `EmberLift` (a display cage rides a fixed
+  path, the built cage is hidden while it runs), updraft levels, no edge rescue (falls kill, vanilla), the Old Heart
+  never felled (`isle-layout.no-fell`, trees up to 96 logs elsewhere), the rite on the prop table (`rituals.grove`),
+  notes instead of chat. `ForageCast`: Pell, Tamsin, Juniper and **Old Hazel** with painted skins
+  (`skins/cast/forage_*.png`), Miss Canopy painted too (`forage_canopy`, unless `isle-guide.skin` names one), Hollis
+  Frost (Quests `canopy_clerk`, repainted). The strand on the isle: `Strands.forageIsle`, FO3 to FO7 (Windfall Axe,
+  Hollis's three samples, the Felling Axe, one Elderbark Heartwood for Juniper (1,200 coins, 500 XP), Old Hazel),
+  each gate a step "up the road to the gate". The lesson's end unlocks `/forage` (Hub spawn `forage_isle`). Items
+  `MiniMap`: sheet `forage_top` (slot 14), a sheet with a painted tile under the player wins. Retired:
+  `ForageIslePaste`, `ForageIsleLight`, the edge rescue.
+- **The live round `forageisle`:** bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`, made from the
+  main island's rounds): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
+  players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
+  and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
+  `rollback.sh` only on Robb's word.

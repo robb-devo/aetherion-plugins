@@ -438,6 +438,12 @@ public class HealthListener implements Listener {
         return hud;
     }
 
+    /** A player's full health as the HUD shows it (the party frames read their mates' with it). */
+    public double maxHealth(Player player) {
+        AttributeInstance maxHealth = maxHealthOf(player);
+        return maxHealth == null ? VANILLA_HEALTH : Math.max(VANILLA_HEALTH, maxHealth.getValue());
+    }
+
     private void setPlayerHealth(Player player, double amount) {
         if (player == null || !player.isOnline() || player.isDead()) {
             return;

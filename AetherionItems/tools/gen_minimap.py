@@ -10,7 +10,9 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --farm <dir>      <dir> = the output of AetherionFarming/tools/isle/isle.py (one farm_top sheet)
     python gen_minimap.py --fish <dir>      <dir> = the output of AetherionFishing/tools/isle/isle.py (one fish_top sheet)
     python gen_minimap.py --main <dir>      <dir> = the output of AetherionHub/tools/mainisle/isle.py (six main_* sheets)
+    python gen_minimap.py --forage <dir>    <dir> = the output of AetherionForaging/tools/isle/isle.py (forage_top)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
+    python gen_minimap.py --font            only writes the font again (the swatches below), the sheets stay
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
 heights (the rim town from above, then one floor plan per station of the mine), so the map follows the player down.
@@ -21,6 +23,11 @@ Writes
   src/main/resources/minimaps.json                             the registry MiniMap reads (bounds, bands, glyphs,
                                                                which tiles exist, the blocks that prove the place)
 Sheets from other sources stay: a run only replaces the sheets it makes (``--isle`` = every ``mine_*``).
+
+Swatches (2026-12-17, the Deep): where no sheet can be painted ahead (a run's rooms are shuffled), a plugin hands the
+HUD a plan of flat boxes (Core ``HudMap``) and the HUD lays each box out of plain squares of one colour, 1 to 8 px,
+from the font's slot 63: paint p at size s is ``SWATCH_BASE + 8 p + s - 1`` (Java ``MiniMap.SWATCH_BASE``, the paints
+in the order of ``HudMap.Paint``). They are written with every font run, as textures/font/map/swatch_<s>.png.
 """
 import argparse
 import json
@@ -42,6 +49,22 @@ BLOCKS = SCALE * TILE
 CP_BASE = 0x100000   # + 1024 * sheet slot + tile index (row * cols + col); cols, rows <= 32
 SLOT_SIZE = 1024
 NEG_SPACE, POS_SPACE = 0xF801, 0xF821      # as in gen_carrier.py
+SWATCH_SLOT = 63                           # the last slot: sheets take the first free ones from 0
+SWATCH_BASE = CP_BASE + SLOT_SIZE * SWATCH_SLOT
+SWATCH_SIZES = 8
+# the plan paints, in the order of Core HudMap.Paint: quiet on the dark compass, the way on and a fight the clearest
+SWATCHES = (
+    ('dark', (64, 56, 48)),          # a room nobody has opened yet
+    ('open', (138, 116, 84)),        # a room whose door stands open: the way on
+    ('fight', (196, 84, 58)),        # a room that is fighting now
+    ('cleared', (96, 138, 82)),      # a room that is done
+    ('warden', (140, 48, 44)),       # the guardian's hall
+    ('boss', (206, 158, 58)),        # the boss's arena
+    ('exit', (64, 150, 160)),        # the way out
+    ('path', (112, 98, 80)),         # a passage that stands open
+    ('path_dark', (48, 42, 37)),     # a passage still shut
+    ('mark', (255, 214, 90)),        # a mark over a room (a secret still hidden)
+)
 
 # The map's own few colours: quiet on the dark compass, so the markers stay the brightest thing in it.
 LAND = (74, 104, 66)
@@ -497,6 +520,70 @@ def main_sheets(main_dir):
     return out
 
 
+FORAGE_SHEET = (528, -432)      # the Foraging Isle's sheet: its west and north edges (the isle: x 528..980, z -421..12)
+
+
+def forage_sheets(forage_dir):
+    """The Foraging Isle (The Old Heart, AetherionForaging/tools/isle/isle.py) from above: one sheet, the whole isle,
+    coloured like the main island (it is built with the same tools: snow on Frostpine, terracotta on Sunscar,
+    blossom on the Blossom Shelf). Roads from the generator's plan (fields.npz), so the road under the crowns shows.
+    The main island's main_ne reaches over the isle's west edge: MiniMap.sheetAt takes the sheet with ground painted
+    under the player first. Proven by the slime of the pad home and the landing's ground."""
+    dump = Dump(os.path.join(forage_dir, 'dump'))
+    isle = json.load(open(os.path.join(forage_dir, 'isle.json'), encoding='utf-8'))
+    assert dump.x0 % BLOCKS == 0 and dump.z0 % BLOCKS == 0
+    b = dump.blocks
+    solid = ~dump.airy[b]
+    any_col = solid.any(axis=0)
+    top = np.where(any_col, dump.sy - 1 - np.argmax(solid[::-1], axis=0), 0)
+    zz, xx = np.nonzero(any_col)
+    names = list(dump.names) + ['road', 'footpath']
+    ids = np.zeros((dump.sz, dump.sx), dtype=np.int64)
+    ids[zz, xx] = b[top[zz, xx], zz, xx]
+    use = np.load(os.path.join(forage_dir, 'fields.npz'))['use']
+    # land.py: ROAD 1, STREET 2, PATH 3, RUINROAD 4, BRIDGE 11 (the main island's codes)
+    ids[np.isin(use, (1, 2, 4, 11)) & any_col] = len(names) - 2
+    ids[(use == 3) & any_col] = len(names) - 1
+    lut = np.array([kind_main(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((dump.sz, dump.sx, 3), dtype=np.float32)
+    rgb[zz, xx] = lut[ids[zz, xx]]
+    alpha = any_col.astype(np.float32)
+    height = (top + dump.y0).astype(np.float32)
+    nw = np.roll(np.roll(height, 1, axis=0), 1, axis=1)
+    relief = np.clip((height - nw) * 0.045, -0.16, 0.14)
+    relief[0, :] = 0
+    relief[:, 0] = 0
+    water = lut[ids].sum(axis=2) == sum(WATER)
+    # the rings climb from 90 to 240: a gentler height tint than the main island's
+    f = 1.0 + np.where(any_col & ~water, relief, 0) + np.clip((height - 110.0) / 900.0, -0.04, 0.16)
+    rgb *= f[..., None]
+    probes = []
+    x1, y1, z1, x2, y2, z2 = isle['marks']['leap_return']['pad']
+    x, z = (x1 + x2) // 2, (z1 + z2) // 2
+    state = dump.block(x, y1, z).split('[')[0]
+    assert state == 'minecraft:slime_block', state
+    probes.append({'x': x, 'y': y1, 'z': z, 'block': state})
+    m = isle['marks']['landing']
+    lx, ly, lz = int(math.floor(m['x'])), int(m['y']), int(math.floor(m['z']))
+    for dy in (1, 2, 3):
+        short = dump.block(lx, ly - dy, lz).split('[')[0]
+        if short.replace('minecraft:', '') not in AIRY | THIN:
+            probes.append({'x': lx, 'y': ly - dy, 'z': lz, 'block': short})
+            break
+    x0, z0 = FORAGE_SHEET
+    sx = min(512, dump.x0 + dump.sx - x0) // BLOCKS * BLOCKS
+    sz = min(512, dump.z0 + dump.sz - z0) // BLOCKS * BLOCKS
+    ox, oz = x0 - dump.x0, z0 - dump.z0
+    assert ox >= 0 and oz >= 0 and x0 % BLOCKS == 0 and z0 % BLOCKS == 0
+    col, on = downscale(rgb[oz:oz + sz, ox:ox + sx], alpha[oz:oz + sz, ox:ox + sx])
+    col = ink_edges(col, on)
+    px = to_image(col, on)
+    mask = pin_tiles(px)
+    # from far under the isle up: the isle's underside hangs to y -50, and nothing else lies in its box
+    return [{'id': 'forage_top', 'world': 'world', 'x0': x0, 'z0': z0, 'yMin': -64, 'yMax': 400,
+             'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': probes, '_px': px, '_mask': mask}]
+
+
 def write(sheets, prefix, preview=None):
     os.makedirs(TEX, exist_ok=True)
     os.makedirs(os.path.dirname(REGISTRY), exist_ok=True)
@@ -504,7 +591,7 @@ def write(sheets, prefix, preview=None):
     if os.path.exists(REGISTRY):
         registry = json.load(open(REGISTRY, encoding='utf-8'))
     kept = [m for m in registry.get('maps', []) if not m['id'].startswith(prefix)]
-    used = {m['slot'] for m in kept}
+    used = {m['slot'] for m in kept} | {SWATCH_SLOT}
     maps = list(kept)
     for s in sheets:
         slot = 0
@@ -527,6 +614,27 @@ def write(sheets, prefix, preview=None):
     with open(REGISTRY, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(registry, f, indent=1)
         f.write('\n')
+    write_font(maps)
+    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
+
+
+def swatch_providers():
+    """The swatches: one strip per size, a square of every paint side by side (see the module's doc)."""
+    providers = []
+    for size in range(1, SWATCH_SIZES + 1):
+        strip = Image.new('RGBA', (size * len(SWATCHES), size), (0, 0, 0, 0))
+        for i, (_, rgb) in enumerate(SWATCHES):
+            strip.paste(Image.new('RGBA', (size, size), rgb + (255,)), (i * size, 0))
+        strip.save(os.path.join(TEX, 'swatch_%d.png' % size))
+        chars = ''.join(chr(SWATCH_BASE + SWATCH_SIZES * i + size - 1) for i in range(len(SWATCHES)))
+        providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/swatch_%d.png' % size, 'ascent': 0,
+                          'height': size, 'chars': [chars]})
+    return providers
+
+
+def write_font(maps):
+    """map.json: the shift glyphs, one provider per sheet, the swatches."""
+    os.makedirs(TEX, exist_ok=True)
     # the same shift glyphs as the carrier font, so a row of tiles is one run of text in this font
     advances = {}
     for i in range(8):
@@ -543,10 +651,10 @@ def write(sheets, prefix, preview=None):
             rows.append(row)
         providers.append({'type': 'bitmap', 'file': 'aetherion:font/map/%s.png' % m['id'], 'ascent': 0,
                           'height': TILE, 'chars': rows})
+    providers.extend(swatch_providers())
     with open(FONT, 'w', encoding='utf-8', newline='\n') as f:
         json.dump({'providers': providers}, f, indent=1)
         f.write('\n')
-    print('minimap: %d sheets, %d tiles' % (len(maps), sum(m['tiles'].count('1') for m in maps)))
 
 
 def main():
@@ -555,8 +663,12 @@ def main():
     ap.add_argument('--farm', help='the output of AetherionFarming/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--fish', help='the output of AetherionFishing/tools/isle/isle.py (dump/, isle.json)')
     ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
+    ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--preview')
+    ap.add_argument('--font', action='store_true', help='only write the font again (sheets from the registry)')
     args = ap.parse_args()
+    if args.font:
+        write_font(json.load(open(REGISTRY, encoding='utf-8'))['maps'])
     if args.isle:
         write(isle_sheets(args.isle), 'mine_', args.preview)
     if args.farm:
@@ -565,6 +677,8 @@ def main():
         write(fish_sheets(args.fish), 'fish_', args.preview)
     if args.main:
         write(main_sheets(args.main), 'main_', args.preview)
+    if args.forage:
+        write(forage_sheets(args.forage), 'forage_', args.preview)
 
 
 if __name__ == '__main__':

@@ -15,6 +15,9 @@ import de.aetherion.dungeons.config.Sounds;
 import de.aetherion.dungeons.config.Tune;
 import de.aetherion.dungeons.data.DeepRuns;
 import de.aetherion.dungeons.data.Records;
+import de.aetherion.dungeons.floors.DeepFolder;
+import de.aetherion.dungeons.floors.FloorHost;
+import de.aetherion.dungeons.floors.FloorLinks;
 import de.aetherion.dungeons.hub.HubService;
 import de.aetherion.dungeons.metrics.DungeonRunMetrics;
 import de.aetherion.dungeons.run.Run;
@@ -32,12 +35,15 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.HandlerList;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.List;
 
 /**
  * The Deep: the Undercroft and the runs through its floors (docs/dungeons/DESIGN.md). On a network the main
  * world's server only holds the gate ({@code role: hub} with {@code remote-transfer}); the server with
- * {@code role: dungeon}, or a single server without remote transfer, holds the Undercroft and the runs.
+ * {@code role: dungeon}, or a single server without remote transfer, holds the Undercroft and the runs. Since
+ * 2026-12-17 a floor can run on a server of its own ({@code role: floor}; the Undercroft's server names them under
+ * {@code floors.servers}): the party crosses there for the run and comes back up to the Undercroft after it.
  */
 public final class AetherionDungeons extends JavaPlugin {
 
@@ -56,6 +62,7 @@ public final class AetherionDungeons extends JavaPlugin {
     private HubService hub;
     private DungeonAccess dungeonAccess;
     private CharacterTransport characterTransport;
+    private FloorHost floorHost;
 
     @Override
     public void onEnable() {
@@ -75,8 +82,13 @@ public final class AetherionDungeons extends JavaPlugin {
         getServer().getPluginManager().registerEvents(metrics, this);
 
         deepRuns = new DeepRuns(getDataFolder(), getLogger());
-        records = new Records(getDataFolder(), getLogger());
         AetherServices.registerPlayerData(deepRuns);
+        // a hop out of a run gives back the run's game mode, a shade, an oath before the character is packed
+        characterHost.beforeSend(player -> {
+            if (runs != null && runs.of(player) != null) {
+                runs.leave(player, false);
+            }
+        });
 
         gate = new GateBridge(this, tune, remote);
         getServer().getPluginManager().registerEvents(gate, this);
@@ -129,11 +141,34 @@ public final class AetherionDungeons extends JavaPlugin {
             getLogger().info("The Deep runs on " + remote.targetServer() + ": this server only holds the gate.");
             return;
         }
-        runs = new RunManager(this, tune, new Sounds(tune), deepRuns, records, metrics);
+        boolean split = remote.enabled() && (remote.isFloorRole() || !remote.floorServers().isEmpty());
+        DeepFolder folder = split ? new DeepFolder(remote.deepDir(), getLogger()) : null;
+        File ownRecords = new File(getDataFolder(), "records.yml");
+        records = folder != null ? Records.shared(folder.records(), remote.isFloorRole() ? null : ownRecords, getLogger())
+                : new Records(getDataFolder(), getLogger());
+        if (remote.isFloorRole()) {
+            int floor = remote.floorNumber();
+            runs = new RunManager(this, tune, new Sounds(tune), deepRuns, records, metrics, f -> f == floor);
+            runListener = new RunListener(runs);
+            getServer().getPluginManager().registerEvents(runListener, this);
+            runs.start();
+            floorHost = new FloorHost(this, remote, folder, runs, tune);
+            getServer().getPluginManager().registerEvents(floorHost, this);
+            floorHost.start();
+            gate.floorHost(floorHost);
+            return;
+        }
+        runs = new RunManager(this, tune, new Sounds(tune), deepRuns, records, metrics,
+                f -> remote.floorServer(f) == null);
+        runs.elsewhere(f -> remote.floorServer(f) != null);
         runListener = new RunListener(runs);
         getServer().getPluginManager().registerEvents(runListener, this);
         runs.start();
         hub = new HubService(this, tune, runs.sounds, runs, remote);
+        if (folder != null) {
+            hub.links(new FloorLinks(remote, folder, tune));
+            getLogger().info("The floors run on their own servers: " + remote.floorServers() + ".");
+        }
         hub.home(gate::home);
         getServer().getPluginManager().registerEvents(hub, this);
         hub.start();
@@ -141,6 +176,13 @@ public final class AetherionDungeons extends JavaPlugin {
     }
 
     private void stopDeep() {
+        if (floorHost != null) {
+            // first: closing the runs below must not send anyone across while this server stops
+            HandlerList.unregisterAll(floorHost);
+            floorHost.shutdown();
+            floorHost = null;
+            gate.floorHost(null);
+        }
         if (hub != null) {
             HandlerList.unregisterAll(hub);
             hub.shutdown();
@@ -258,7 +300,8 @@ public final class AetherionDungeons extends JavaPlugin {
 
     /** Staff (the Dev Menu, {@code /dungeon start}): a run of that floor for the player's party. */
     public boolean staffStart(Player player, int floor) {
-        if (remote.remoteDungeonsEnabled()) {
+        if (remote.remoteDungeonsEnabled() || (remote.isFloorRole() && remote.enabled())) {
+            // to the Undercroft's server, which sends the party on to the floor's server
             return remote.transferToDungeon(player, floor, false);
         }
         return hub != null && hub.staffStart(player, floor, null) == null;

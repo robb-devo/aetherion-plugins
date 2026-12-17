@@ -518,7 +518,9 @@ public final class AetherionQuests extends JavaPlugin {
         if (dungeons == null || !dungeons.isEnabled()) {
             return false;
         }
-        return "dungeon".equalsIgnoreCase(dungeons.getConfig().getString("role", "hub"));
+        // the Undercroft's server, and since 2026-12-17 the floors' own servers
+        String role = dungeons.getConfig().getString("role", "hub");
+        return "dungeon".equalsIgnoreCase(role) || "floor".equalsIgnoreCase(role);
     }
     private void restoreQuestNpcs() {
         new QuestNPCSpawnService().restoreAllNPCs();
