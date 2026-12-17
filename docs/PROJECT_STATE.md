@@ -3971,6 +3971,12 @@ Text"). Round 2 draws the header and footer as pack art:
 - Hub: the top bossbar that pointed to the moon gate is gone (`HubWay` keeps only the ground arrows). In its place
   `HubCompass` draws the pack's radar compass (carrier bossbar, same look as the MMO compass) with one target, the moon
   gate, and a plate "MOON GATE <n>M" / "MONDTOR <n>M"; shown only after the arrival, off with `compass.enabled: false`.
+  Since 2026-12-17 (round hubmap, Robb: "eine Sprache, gleich ausschauen") it is the game servers' compass part for
+  part: dark face, the hub's own map (`HubMap`, sheet `hub_top` painted by `gen_minimap.py --hub <region>` from a
+  survey of the live hub world; Pit reads `hubmap.json`, the sheet stands in Items' registry under world `@hub`, which
+  no game server has), the ring over it, marks at 0.5 px a block turning in the map's 128 steps; under it the place
+  plate (LULLVANE HUB inside the red line, THE PIT outside, MOON GATE within 14 blocks of it) and a chip with the way
+  arrow and the gate's metres. The survey: `docs/mainisland/survey/pull.sh <hub folder>` (read only, one ssh).
 - Round 2 live 2026-12-06 14:30 CET (PR #334, round tabframe). Round 3 (Robb 17:16: grey box away, the other servers'
   lists cleaner, no level on the hub, an arrow on Morningbell's mission):
   - Pack `rendertype_gui.vsh` (1.21.1 overlay only): inside the HUD layers (pose z > 100) the tab list's frame fill
