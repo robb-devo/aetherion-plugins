@@ -1,8 +1,11 @@
 package de.aetherion.mining.isle;
 
+import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +21,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** The crew at the faces: every member complete, the Shabby Mine's five without jar defaults and with our own sounds. */
+/**
+ * The crew at the faces: every member complete, the Shabby Mine's five without jar defaults, with our own sounds, and
+ * looking like miners.
+ */
 class MineCrewTest {
 
     private static final Set<String> SHABBY = Set.of("treve", "senara", "kitto", "jago", "bryn");
@@ -78,6 +84,48 @@ class MineCrewTest {
         assertEquals(MineCrew.Style.CART, MineCrew.SENARA.style());
         assertEquals(MineCrew.Style.DRILL, MineCrew.JAGO.style());
         assertEquals(MineCrew.Style.SHOVEL, MineCrew.BRYN.style());
+    }
+
+    /**
+     * Robb: the Shabby Mine's people should really look like miners. Each holds a pick or a shovel of their own (the
+     * driller's netherite pickaxe carries the rock drill's look), and each painted skin wears a helmet (the hat layer
+     * covers the top of the head) with a lit lamp on its front (a bright lens in the hat layer's front face).
+     */
+    @Test
+    void theShabbyCrewLooksLikeMiners() throws Exception {
+        Set<Material> hands = new HashSet<>();
+        for (MineCrew.Member member : MineCrew.ALL) {
+            if (!member.own()) {
+                continue;
+            }
+            Material hand = member.hand();
+            assertNotNull(hand, member.id() + ": a pick or a shovel in hand");
+            assertTrue(hand.name().endsWith("_PICKAXE") || hand.name().endsWith("_SHOVEL"), member.id() + ": " + hand);
+            assertTrue(hands.add(hand), member.id() + ": each holds something a little different");
+            BufferedImage skin;
+            String png = "skins/cast/" + member.skin() + ".png";
+            try (InputStream in = getClass().getClassLoader().getResourceAsStream(png)) {
+                assertNotNull(in, png);
+                skin = ImageIO.read(in);
+            }
+            for (int x = 40; x < 48; x++) {
+                for (int y = 0; y < 8; y++) {
+                    assertEquals(255, skin.getRGB(x, y) >>> 24, member.id() + ": the helmet's top at " + x + "," + y);
+                }
+            }
+            boolean lamp = false;
+            for (int x = 40; x < 48 && !lamp; x++) {
+                for (int y = 8; y < 12 && !lamp; y++) {
+                    int argb = skin.getRGB(x, y);
+                    lamp = argb >>> 24 == 255 && (argb >> 16 & 0xff) >= 230 && (argb >> 8 & 0xff) >= 200;
+                }
+            }
+            assertTrue(lamp, member.id() + ": the lamp on the helmet");
+        }
+        assertEquals(SHABBY.size(), hands.size());
+        assertEquals(MineCrew.Style.DRILL, MineCrew.JAGO.style());
+        assertEquals(Material.NETHERITE_PICKAXE, MineCrew.JAGO.hand(), "the rock drill's look: a netherite pickaxe");
+        assertEquals(Material.MINECART, MineCrew.SENARA.tool(), "the hauler's badge stays her cart");
     }
 
     @Test

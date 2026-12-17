@@ -108,6 +108,12 @@ class Painter:
         if 0 <= x < fw and 0 <= y < fh and c is not None:
             self.im.putpixel((fx + x, fy + y), c)
 
+    def get(self, part, face, x, y, overlay=False):
+        base, over, w, h, d = self.dims(part)
+        u, v = over if overlay else base
+        fx, fy, fw, fh = face_rects(u, v, w, h, d)[face]
+        return self.im.getpixel((fx + x, fy + y)) if 0 <= x < fw and 0 <= y < fh else None
+
 
 # ---------------------------------------------------------------------------
 # Palettes
@@ -424,10 +430,28 @@ def layer_hat(p, s):
             return hexc(hat.get("gem", "e0c040"))
         return None
 
+    def miner(face, x, y, w, h):
+        # a miner's helmet: a domed shell with a ridge from front to back and a lip all round, lower at the back
+        if face == "bottom":
+            return None
+        if face == "top":
+            if x in (3, 4):
+                return shade(c, 1.18) if y % 3 else shade(c, 1.06)
+            return shade(c, 0.9) if x in (0, 7) or y in (0, 7) else c
+        back = face == "back" or (face == "right" and x < 4) or (face == "left" and x >= 4)
+        lip = rows if back else rows - 1
+        if y < lip:
+            return shade(c, 1.1) if y == 0 else c
+        if y == lip:
+            return shade(c, 0.6)
+        return None
+
     fn = {"cap": cap, "flatcap": cap, "officer": cap, "wide": wide, "hood": hood, "hardhat": hardhat,
           "sou": sou, "bandana": bandana, "tophat": tophat, "fedora": tophat, "beanie": beanie,
-          "headscarf": headscarf, "visor": visor, "turban": turban}[kind]
+          "headscarf": headscarf, "visor": visor, "turban": turban, "miner": miner}[kind]
     p.paint("head", fn, overlay=True, noise=5)
+    if kind == "miner":
+        miner_gear(p, s, hat, c, rows)
     if kind == "hardhat" and hat.get("lamp"):
         p.put("head", "front", 3, 1, hexc("fff4b0"), overlay=True)
         p.put("head", "front", 4, 1, hexc("ffe070"), overlay=True)
@@ -444,6 +468,106 @@ def layer_hat(p, s):
             p.put("head", "front", x, rows + 1 if kind != "none" else 2, hexc("3a3028"), overlay=True)
         for x in (1, 2, 5, 6):
             p.put("head", "front", x, rows + 1, gc, overlay=True)
+
+
+def miner_gear(p, s, hat, c, rows):
+    """A miner's helmet's extras: the lamp on the front (housing, lens, the bracket on the lip), knocks and scratches
+    on an old shell (worn), ear defenders for a driller (ears), the lamp's cable down the back to the battery on the
+    belt (lamp.cable)."""
+    lip = rows - 1
+    for _ in range(hat.get("worn", 0)):
+        face = p.rng.choice(("top", "top", "right", "left", "back"))
+        x = p.rng.randint(0, 7)
+        y = p.rng.randint(0, 7) if face == "top" else p.rng.randint(0, lip - 1)
+        if face == "top" and x in (3, 4):
+            continue  # the ridge stays whole
+        was = p.get("head", face, x, y, overlay=True)
+        if was and was[3]:
+            p.put("head", face, x, y, shade(was, 0.68) if p.rng.random() < 0.6 else mix(was, hexc("e8e2d4"), 0.3),
+                  overlay=True)
+    lamp = hat.get("lamp")
+    if lamp:
+        lamp = lamp if isinstance(lamp, dict) else {}
+        housing = hexc(lamp.get("housing", "4a4a4e"))
+        lens = hexc(lamp.get("lens", "fff6cc"))
+        glow = hexc(lamp.get("glow", "ffd75e"))
+        x0 = lamp.get("x", 2)
+        ly = max(0, lip - 2)  # the lens sits just above the lip
+        for y in range(max(0, ly - 1), lip):
+            p.put("head", "front", x0, y, housing, overlay=True)
+            p.put("head", "front", x0 + 3, y, shade(housing, 0.82), overlay=True)
+        if ly > 0:
+            p.put("head", "front", x0 + 1, ly - 1, shade(housing, 1.1), overlay=True)
+            p.put("head", "front", x0 + 2, ly - 1, housing, overlay=True)
+        p.put("head", "front", x0 + 1, ly, lens, overlay=True)
+        p.put("head", "front", x0 + 2, ly, mix(lens, glow, 0.45), overlay=True)
+        p.put("head", "front", x0 + 1, ly + 1, mix(lens, glow, 0.6), overlay=True)
+        p.put("head", "front", x0 + 2, ly + 1, glow, overlay=True)
+        # the bracket on the lip, and the housing seen from above
+        p.put("head", "front", x0 + 1, lip, shade(housing, 0.7), overlay=True)
+        p.put("head", "front", x0 + 2, lip, shade(housing, 0.7), overlay=True)
+        p.put("head", "top", x0 + 1, 7, housing, overlay=True)
+        p.put("head", "top", x0 + 2, 7, housing, overlay=True)
+    if hat.get("ears"):
+        cup = hexc(hat["ears"])
+        for face, xs in (("right", (2, 3, 4)), ("left", (3, 4, 5))):
+            for y in range(lip + 1, lip + 4):
+                for x in xs:
+                    edge = y in (lip + 1, lip + 3) or x in (xs[0], xs[2])
+                    p.put("head", face, x, y, shade(cup, 0.85) if edge else shade(cup, 1.2), overlay=True)
+    if lamp and lamp.get("cable"):
+        wire = hexc(lamp.get("wire", "1e1e22"))
+        cx = lamp.get("cable_x", 5)  # down the back, a little off the middle
+        for y in range(rows + 1, 8):
+            p.put("head", "back", cx, y, wire, overlay=True)
+        row = s.get("torso", {}).get("belt_row", 9)
+        for y in range(0, row - 1):
+            p.put("body", "back", cx, y, wire, overlay=True)
+        box = hexc(lamp.get("battery", "3a3e42"))
+        for y in range(row - 1, row + 2):
+            for x in range(cx - 1, cx + 2):
+                p.put("body", "back", x, y, shade(box, 1.25) if y == row - 1 else box, overlay=True)
+
+
+def layer_dust(p, s):
+    """Rock dust on a miner's work clothes: flecks all over, thicker low on the legs and on the forearms, dirt on the
+    knees; the helmet takes a little of it too (never the face or the lamp). Seeded per NPC like everything else, and
+    painted last, so an NPC without dust comes out exactly as before."""
+    dust = s.get("dust")
+    if not dust:
+        return
+    amount = dust.get("amount", 0.18)
+    grit = hexc(dust.get("color", "a39c8e"))
+    soot = hexc(dust.get("soot", "2b2622"))
+    knees = hexc(dust["knees"]) if dust.get("knees") else None
+    for part in ("body", "rarm", "larm", "rleg", "lleg", "head"):
+        base, over, w, h, d = p.dims(part)
+        for (u, v) in ((over,) if part == "head" else (base, over)):
+            for face, (fx, fy, fw, fh) in face_rects(u, v, w, h, d).items():
+                if face == "bottom" or (part == "head" and face == "front"):
+                    continue
+                for y in range(fh):
+                    low = y / max(1, fh - 1)
+                    for x in range(fw):
+                        c = p.im.getpixel((fx + x, fy + y))
+                        if c[3] == 0:
+                            continue
+                        if part in ("rleg", "lleg"):
+                            chance = amount * (0.45 + 0.85 * low)
+                        elif part in ("rarm", "larm"):
+                            chance = amount * (0.6 + 0.7 * low)
+                        elif part == "head":
+                            chance = amount * 0.45
+                        else:
+                            chance = amount * (0.9 if face == "front" else 0.65)
+                        r = p.rng.random()
+                        if r < chance:
+                            c = mix(c, grit, p.rng.uniform(0.2, 0.38))
+                        elif r < chance * 1.2:
+                            c = mix(c, soot, p.rng.uniform(0.15, 0.25))
+                        if knees and part in ("rleg", "lleg") and face == "front" and (u, v) == base and y in (5, 6):
+                            c = mix(c, knees, 0.3)
+                        p.im.putpixel((fx + x, fy + y), c)
 
 
 def layer_accessories_head(p, s):
@@ -766,6 +890,7 @@ def paint_npc(npc_id, spec):
     layer_face(p, spec)
     layer_hat(p, spec)
     layer_accessories_head(p, spec)
+    layer_dust(p, spec)
     return p.im
 
 
@@ -1376,42 +1501,56 @@ CAST = {
                      torso=dict(shirt="8a8a84", sleeve="8a8a84", sleeve_len=3, gloves="4a3424", belt="2a1e14",
                                 belt_row=9, buckle="9a8a60"),
                      legs=dict(pants="4a4438", boots="2a2016", boot_h=4, patch="6a6252")),
-    # The Shabby Mine's crew (MineCrew, 2026-12-17): five at work on the main island's mine in Southridge.
-    # Treve, the old hewer in the ore hall: white beard, a battered brown hardhat with lamp, a faded red shirt.
+    # The Shabby Mine's crew (MineCrew, 2026-12-17): five at work on the main island's mine in Southridge. Since the
+    # round islelife (Robb: the NPCs there should really look like miners) each wears a miner's helmet (kind "miner":
+    # a domed shell with a ridge, a lip all round, the lamp on the front) and work clothes grey with rock dust.
+    # Treve, the old hewer in the ore hall: white beard, a battered brown helmet with an old brass lamp, a faded red
+    # shirt under a leather vest, the dirtiest knees in the hill.
     "mine_treve": dict(skin="tan", eyes="grey", hair="c8c4bc", hair_style="short", beard="full", beard_color="d8d4cc",
                        mouth="flat", soot=True,
-                       hat=dict(kind="hardhat", color="5a3e26", rows=3, lamp=True),
+                       hat=dict(kind="miner", color="5a3e26", rows=3, worn=9,
+                                lamp=dict(housing="8a6a34", lens="fbe7a8", glow="e8b04a")),
                        torso=dict(shirt="8a4a3a", sleeve="8a4a3a", sleeve_len=4, over="vest", over_color="3a3026",
                                   gloves="4a3424", belt="2a1e14", belt_row=9, buckle="a89060"),
-                       legs=dict(pants="4a4438", boots="1e1a16", boot_h=4, patch="5a5446")),
-    # Senara hauls the cart on level II: black hair in a bun under a mustard scarf, a blue shirt, leather apron.
-    "mine_senara": dict(slim=True, skin="brown", eyes="dark", hair="1e1a18", hair_style="bun", mouth="smirk",
+                       legs=dict(pants="4a4438", boots="1e1a16", boot_h=4, patch="5a5446"),
+                       dust=dict(amount=0.26, knees="3a3026")),
+    # Senara hauls the cart on level II: black hair in a low ponytail under a mustard helmet, the lamp's cable down
+    # her back to the battery on her belt, a blue shirt, a leather apron, dust up to the knees from the track.
+    "mine_senara": dict(slim=True, skin="brown", eyes="dark", hair="1e1a18", hair_style="ponytail", mouth="smirk",
                         soot=True,
-                        hat=dict(kind="headscarf", color="c8a038", rows=2),
+                        hat=dict(kind="miner", color="c8a038", rows=3, lamp=dict(cable=True)),
                         torso=dict(shirt="3a5a8a", sleeve="3a5a8a", sleeve_len=4, over="apron", over_color="6a4a30",
                                    gloves="3a2a1c"),
-                        legs=dict(pants="3a3632", boots="22201c", boot_h=4)),
-    # Kitto, the apprentice on level II's north face: red messy hair, freckles, a white hardhat a size too big.
+                        legs=dict(pants="3a3632", boots="22201c", boot_h=4),
+                        dust=dict(amount=0.16)),
+    # Kitto, the apprentice on level II's north face: red messy hair, freckles, a white helmet a size too big (it sits
+    # on his brows, the lamp a little crooked), clean but for the knees: he falls over a lot.
     "mine_kitto": dict(skin="pale", eyes="blue", hair="b8542a", hair_style="messy", fringe=2, freckles=True, rosy=True,
                        mouth="grin",
-                       hat=dict(kind="hardhat", color="d8d4c8", rows=3),
+                       hat=dict(kind="miner", color="d8d4c8", rows=4, lamp=dict(x=3)),
                        torso=dict(shirt="7a8a96", sleeve="7a8a96", sleeve_len=6, over="overalls", over_color="4a5a6a",
                                   suspenders="3a2a1c"),
-                       legs=dict(pants="4a5a6a", boots="3a2a1c", boot_h=3, patch="6a7a8a")),
-    # Jago runs the rock drill in the stope: black stubble, an orange hardhat with lamp, a dark shirt, heavy soot.
+                       legs=dict(pants="4a5a6a", boots="3a2a1c", boot_h=3, patch="6a7a8a"),
+                       dust=dict(amount=0.09, knees="4a3a2a")),
+    # Jago runs the rock drill in the stope: black stubble, an orange helmet with a bright lamp and red ear defenders,
+    # the lamp's cable down his back to the battery on his belt, a dark shirt, grey with drill dust from head to boots.
     "mine_jago": dict(skin="warm", eyes="brown", hair="1e1a18", hair_style="short", beard="stubble", beard_color="26201c",
                       mouth="flat", soot=True,
-                      hat=dict(kind="hardhat", color="d8762a", rows=3, lamp=True),
+                      hat=dict(kind="miner", color="d8762a", rows=3, ears="b8302a",
+                               lamp=dict(housing="2a2a2e", lens="ffffff", glow="e8f0ff", cable=True)),
                       torso=dict(shirt="2e2e34", sleeve="2e2e34", sleeve_len=3, over="vest", over_color="6a4e34",
                                  gloves="2a2016", belt="2a1e14", belt_row=9, buckle="b8a060"),
-                      legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4)),
-    # Bryn shovels ore into the cart: a brown braid, a yellow hardhat, a buff shirt with rolled sleeves, overalls.
+                      legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4),
+                      dust=dict(amount=0.34, color="b4b0a6")),
+    # Bryn shovels ore into the cart: a brown braid, a yellow helmet with a lamp and its cable, a rust kerchief, a buff
+    # shirt with rolled sleeves, overalls dusty from the heap.
     "mine_bryn": dict(slim=True, skin="light", eyes="green", hair="6a4426", hair_style="braid", mouth="smirk",
                       soot=True,
-                      hat=dict(kind="hardhat", color="e0b83a", rows=3),
+                      hat=dict(kind="miner", color="e0b83a", rows=3, lamp=dict(cable=True)),
                       torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=3, over="overalls", over_color="5a4e3e",
-                                 suspenders="3a2a1c", gloves="5a3e28"),
-                      legs=dict(pants="5a4e3e", boots="2a2016", boot_h=4)),
+                                 suspenders="3a2a1c", gloves="5a3e28", scarf="a8402e"),
+                      legs=dict(pants="5a4e3e", boots="2a2016", boot_h=4),
+                      dust=dict(amount=0.22, knees="3a3026")),
     # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
     # buff shirt, a brass whistle on the belt.
     "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
