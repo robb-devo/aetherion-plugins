@@ -444,8 +444,8 @@ public final class LivingNpcProfile {
         }
         String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
         de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
-        if (paged != null && of(npcId) != null && paged.wouldPage(player, npcId)
-                && paged.line(player, npcId, displayName, filled)) {
+        if (paged != null && (of(npcId) != null || de.aetherion.quests.talk.GuestSpeakers.has(npcId))
+                && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
             return;
         }
         long delay = de.aetherion.quests.dialog.DialogPace.reserve(player, npcId, filled);
@@ -466,7 +466,8 @@ public final class LivingNpcProfile {
     ) {
         String filled = de.aetherion.quests.talk.TalkText.fill(player, line);
         LivingNpcProfile profile = of(npcId);
-        if (profile != null) {
+        // a guest speaker (an editor NPC answering an offer) talks in its own field like the cast
+        if (profile != null || de.aetherion.quests.talk.GuestSpeakers.has(npcId)) {
             de.aetherion.quests.talk.TalkUx paged = de.aetherion.quests.talk.TalkUx.get();
             if (paged != null && paged.wouldPage(player, npcId) && paged.line(player, npcId, displayName, filled)) {
                 return; // paged bubble took it: the chat only gets the log line later
