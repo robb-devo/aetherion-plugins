@@ -34,6 +34,19 @@ public final class Chips {
         }
     }
 
+    /** A gold "!" over the speaker for this player for a few seconds (something to do there); nothing on an old Quests. */
+    public static void notice(Player player, String id) {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || player == null) {
+            return;
+        }
+        try {
+            talk.notice(id + (AetherServices.german(player) ? "_de" : "_en"), List.of(player));
+        } catch (RuntimeException | LinkageError ignored) {
+            // an older Quests: no mark
+        }
+    }
+
     /** Says the lines and offers the chips; false when no bubble could open. */
     public static boolean ask(Player player, String id, List<String> lines, List<TalkAccess.Reply> replies) {
         TalkAccess talk = AetherServices.talk();

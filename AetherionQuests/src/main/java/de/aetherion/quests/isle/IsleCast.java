@@ -53,10 +53,14 @@ public final class IsleCast {
             seat("fry_gossip", -47.5, 65, -289.5, -90f, "harbour"),
             seat("rivet", 112.5, 65, -294.5, 0f, "harbour"),
             seat("dockhand", 10.5, 65, -297.5, 180f, "harbour"),
+            // the harbour market's keepers at their stalls (2026-12-17, the island's polish: harbour.py's stage notes)
+            seat("stall_crumb", 0.5, 65, -284.5, -90f, "harbour"),
+            seat("stall_tack", 6.5, 65, -273.5, 180f, "harbour"),
+            seat("stall_brine", 12.5, 65, -284.5, 90f, "harbour"),
             // Lullvane and the Crossways
             seat("bookie", 30.5, 78, -120.5, 0f, "capital"),
             seat("larder", 30.5, 78, -235.5, -90f, "capital"),
-            seat("bench_cynic", 32.5, 78, -161.5, 180f, "capital"),
+            seat("bench_cynic", 17.5, 78, -146.5, -90f, "capital"),
             seat("dust", 27.5, 72, -57.5, 0f, "capital"),
             seat("lost_tourist", 55.5, 78, -217.5, 180f, "capital"),
             seat("painter", 46.5, 78, -256.5, 0f, "capital"),

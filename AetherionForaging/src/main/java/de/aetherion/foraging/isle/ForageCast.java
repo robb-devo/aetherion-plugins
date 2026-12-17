@@ -40,23 +40,40 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * The Grove cast — three FancyNPCs that run the Foraging loops, spread from the Landing down the vale
- * and up onto the Blossom Shelf, so learning the isle means walking (and riding) it:
+ * The Grove cast — four FancyNPCs along the road of the isle ("The Old Heart", 2026-12-17), so learning the isle means
+ * walking (and riding) it:
  * <ul>
- *   <li><b>Pell Ardwin</b>, Board Clerk — the Lumber Board, at the Landing stall.</li>
- *   <li><b>Tamsin Holt</b>, Woodwright — Grove Marks and consumables, in the Bell Lodge.</li>
- *   <li><b>Juniper Quell</b>, Archivist — the Forest Ledger, the Cabinet and find sales, in the Pagoda.</li>
+ *   <li><b>Pell Ardwin</b>, Board Clerk — the Lumber Board, in the Sawyers' Clearing (Elderwood Vale).</li>
+ *   <li><b>Tamsin Holt</b>, Woodwright — Grove Marks and consumables, in her yard under the Ranger's Gate.</li>
+ *   <li><b>Juniper Quell</b>, Archivist — the Forest Ledger, the Cabinet and find sales, at the Ledger House in the
+ *   Gloamwood (up the Ember Lift); she takes one Elderbark Heartwood for the Ledger ({@code heartwood_shown}, the
+ *   strand's signature step).</li>
+ *   <li><b>Old Hazel</b>, the Heartwarden — by her bower at the summit, where the road ends at the Old Heart; meeting her
+ *   is the strand's last step on the isle ({@code heart_visited}). Not "Old Wren": the Farming Isle's beekeeper has
+ *   that name.</li>
  * </ul>
- * Spots were measured from the schematic ({@code forage-isle.yml → cast}); each has a DEV move-anchor.
- * Isle-local only: FancyNPC names are {@code ae_forage_cast_*}, nothing here touches the Quests NPC
- * stack, and there are no borrowed skins — an empty {@code skin} means the default Steve / Alex.
+ * Spots come from the built isle ({@code forage-isle.yml → cast}, written by {@code tools/isle/places.py}); each has a
+ * DEV move-anchor. Isle-local only: FancyNPC names are {@code ae_forage_cast_*}, nothing here touches the Quests NPC
+ * stack. Skins are painted ({@code docs/npc/skins/paint_skins.py}, {@code skins/cast/forage_*.png} in this jar);
+ * a {@code skin} in the config overrides one.
  */
 public final class ForageCast implements Listener {
 
     public static final String BOARD_CLERK = "board_clerk";
     public static final String WOODWRIGHT = "woodwright";
     public static final String ARCHIVIST = "archivist";
-    public static final List<String> ROLES = List.of(BOARD_CLERK, WOODWRIGHT, ARCHIVIST);
+    public static final String HEART_KEEPER = "heart_keeper";
+    public static final List<String> ROLES = List.of(BOARD_CLERK, WOODWRIGHT, ARCHIVIST, HEART_KEEPER);
+    /** Strand steps on the profile (ForageAccess#forageIsleStep). */
+    public static final String HEARTWOOD_SHOWN = "heartwood_shown";
+    public static final String HEART_VISITED = "heart_visited";
+    /** The Elderbark Heartwood's Items id. */
+    private static final String ELDERBARK = "isle_heartwood_oak";
+
+    /** The painted skin of each member. */
+    private static final Map<String, String> SKINS = Map.of(BOARD_CLERK, "forage_pell", WOODWRIGHT, "forage_tamsin",
+            ARCHIVIST, "forage_juniper", HEART_KEEPER, "forage_hazel");
+    private static final java.util.Set<String> SLIM = java.util.Set.of(WOODWRIGHT, ARCHIVIST, HEART_KEEPER);
 
     private static final String PREFIX = "ae_forage_cast_";
     public static final String HOLO_TAG = "ae_grove_cast_holo";
@@ -73,11 +90,15 @@ public final class ForageCast implements Listener {
             WOODWRIGHT, new Member(WOODWRIGHT, "Tamsin Holt", "Woodwright", Material.IRON_AXE, new String[] {
                     "Marks don't live on the axe. They live on you. Axes break.",
                     "Bring me district wood. The bench knows the difference.",
-                    "Heartwood hums when it's near the bell. Don't ask me why."}),
+                    "Heartwood hums near the Old Heart. Don't ask me why."}),
             ARCHIVIST, new Member(ARCHIVIST, "Juniper Quell", "Forest Ledger", Material.BOOK, new String[] {
                     "Every log you've ever cut is in here. Every single one.",
                     "The Cabinet has twenty-eight slots. Most people stop at nine.",
-                    "You rode up? Good. Everyone should see the island from here once."})
+                    "You rode up? Good. Everyone should see the island from here once."}),
+            HEART_KEEPER, new Member(HEART_KEEPER, "Old Hazel", "Heartwarden", Material.STICK, new String[] {
+                    "She was here before the isle. She'll be here after it.",
+                    "No axe has been made that fells her. Fell the young ones round her instead.",
+                    "The roots go deeper than the falls. One day I'll show you where."})
     );
 
     private final ForageIsle isle;
@@ -218,12 +239,36 @@ public final class ForageCast implements Listener {
 
     private void applySkin(Object data, String role) {
         String skin = isle.config().castSkin(role);
-        if (skin == null || skin.isBlank()) {
+        if (skin != null && !skin.isBlank()) {
+            try {
+                data.getClass().getMethod("setSkin", String.class).invoke(data, skin);
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
+        String cast = SKINS.get(role);
+        if (cast == null) {
             return;
         }
         try {
-            data.getClass().getMethod("setSkin", String.class).invoke(data, skin);
+            de.aetherion.core.npc.CastSkins.apply(isle.plugin(), data, cast, SLIM.contains(role), () -> refreshSkin(role));
+        } catch (LinkageError | RuntimeException ignored) {
+            // an older Core: the default body
+        }
+    }
+
+    /** A painted skin finished signing: put it on the member standing now. */
+    private void refreshSkin(String role) {
+        try {
+            Object npc = FancyNpcFacade.getNpc(FancyNpcFacade.manager(), fancyName(role));
+            if (npc == null) {
+                return;
+            }
+            de.aetherion.core.npc.CastSkins.apply(isle.plugin(), FancyNpcFacade.data(npc), SKINS.get(role),
+                    SLIM.contains(role), null);
+            FancyNpcFacade.updateForAll(npc);
         } catch (Throwable ignored) {
+            // the next start shows it
         }
     }
 
@@ -465,13 +510,86 @@ public final class ForageCast implements Listener {
             return;
         }
         String line = member.lines()[java.util.concurrent.ThreadLocalRandom.current().nextInt(member.lines().length)];
+        String strand = strandLine(player, role);
+        if (strand != null) {
+            line = strand;
+        }
         player.playSound(player.getLocation(), Sound.ITEM_BOOK_PAGE_TURN, 0.5f, 1.2f);
         isle.compass().talked(player, role);
+        if (HEART_KEEPER.equals(role)) {
+            // she has no desk: her words are the visit
+            if (!bubble(player, role, member, line, true)) {
+                Spoken.line(player, "§a" + member.name() + " §8» §f" + line);
+            }
+            return;
+        }
         // Robb 2026-12-04: talk in the bubble, the board one chip away. Never chat + straight into a menu.
         if (bubble(player, role, member, line, true)) {
             return;
         }
         openBoard(player, role);
+    }
+
+    /**
+     * The strand's steps at the cast (2026-12-17): Juniper takes one Elderbark Heartwood for the Ledger once the
+     * Gloamwood is open ({@code heartwood_shown}); meeting Old Hazel at the Old Heart is the last step on the isle
+     * ({@code heart_visited}). Returns what they say instead of a random line, or null.
+     */
+    private String strandLine(Player player, String role) {
+        ForageProfile profile = isle.profiles().get(player);
+        if (HEART_KEEPER.equals(role)) {
+            if (!profile.flags.add(HEART_VISITED)) {
+                return null;
+            }
+            profile.dirty = true;
+            player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.1f);
+            ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.STAR,
+                    ForageText.t(player, "§6The Old Heart", "§6Das Alte Herz"), net.kyori.adventure.text.format.NamedTextColor.GOLD,
+                    160, ForageText.t(player, "§fYou walked the isle to its heart.", "§fDu bist die Insel bis zu ihrem Herzen gegangen."),
+                    ForageText.t(player, "§7Every forest is yours now.", "§7Jeder Wald gehört jetzt dir."));
+            return ForageText.t(player,
+                    "So you made it up. Not many do. Sit a while. She likes company, though she'll never say.",
+                    "Du hast es also hinauf geschafft. Das schaffen nicht viele. Bleib ein wenig. Sie mag Gesellschaft, auch wenn sie es nie sagt.");
+        }
+        if (!ARCHIVIST.equals(role) || profile.flags.contains(HEARTWOOD_SHOWN)) {
+            return null;
+        }
+        int slot = -1;
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null && ELDERBARK.equals(ForageBridge.itemId(contents[i]))) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot < 0) {
+            return ForageBridge.level(player) >= 20 ? ForageText.t(player,
+                    "The Ledger has a page with no wood on it yet: Elderbark Heartwood. One in a few hundred oak logs on this isle has it. Bring me one?",
+                    "Das Buch hat eine Seite ohne Holz: Elderbark-Kernholz. In ein paar hundert Eichenstämmen der Insel steckt eins. Bringst du mir eins?")
+                    : null;
+        }
+        ItemStack stack = contents[slot];
+        stack.setAmount(stack.getAmount() - 1);
+        player.getInventory().setItem(slot, stack.getAmount() <= 0 ? null : stack);
+        profile.flags.add(HEARTWOOD_SHOWN);
+        profile.dirty = true;
+        long coins = Math.max(0, isle.config().tuningInt("heartwood-ledger-coins", 1200));
+        int xp = Math.max(0, isle.config().tuningInt("heartwood-ledger-xp", 500));
+        if (coins > 0) {
+            ForageBridge.coins(player, coins);
+        }
+        if (xp > 0) {
+            ForageBridge.bonus(player, xp);
+        }
+        player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.6f, 1.3f);
+        ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.CRYSTAL,
+                ForageText.t(player, "§dElderbark Heartwood · the Ledger", "§dElderbark-Kernholz · das Buch"),
+                net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE, 160,
+                "§6+" + ForageText.coins(coins) + ForageText.t(player, " coins", " Münzen") + " §8· §a+" + xp + " Foraging XP",
+                ForageText.t(player, "§7Miners haft their fourth pick with it.", "§7Bergleute stielen ihre vierte Spitzhacke damit."));
+        return ForageText.t(player,
+                "There. That's the grain the old stories mean. Into the Ledger it goes. Thank you.",
+                "Da. Das ist die Maserung aus den alten Geschichten. Ab ins Buch damit. Danke.");
     }
 
     private void openBoard(Player player, String role) {
@@ -515,11 +633,13 @@ public final class ForageCast implements Listener {
             if (chips) {
                 boolean german = de.aetherion.core.api.AetherServices.german(player);
                 String bye = german ? "Tschüss." : "Bye.";
-                talk.replies(player, id, List.of(
+                de.aetherion.core.api.TalkAccess.Reply leave = new de.aetherion.core.api.TalkAccess.Reply(bye,
+                        net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY,
+                        () -> talk.say(player, id, german ? "Bis dann." : "See you around."), bye);
+                talk.replies(player, id, HEART_KEEPER.equals(role) ? List.of(leave) : List.of(
                         new de.aetherion.core.api.TalkAccess.Reply(german ? "Brett…" : "Board…",
                                 net.kyori.adventure.text.format.NamedTextColor.GOLD, () -> openBoard(player, role), null),
-                        new de.aetherion.core.api.TalkAccess.Reply(bye, net.kyori.adventure.text.format.NamedTextColor.DARK_GRAY,
-                                () -> talk.say(player, id, german ? "Bis dann." : "See you around."), bye)));
+                        leave));
             }
             return true;
         } catch (RuntimeException | LinkageError ex) {

@@ -179,6 +179,7 @@ def sawmill(w, g):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 8 x 12
     b = kit.Building(c, MILLSTYLE, seed=1131, ground=5, storey=4)
+    b.role = "workshop:sawyer"
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="z", prof="tall", party=lot.local(("north",)))
     b.door(at=2)
     b.build()
@@ -238,6 +239,7 @@ def office(w):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 9 x 8
     b = kit.Building(c, OFFICESTYLE, seed=1141, ground=5, storey=4)
+    b.role = "office"
     b.wing(0, 0, W - 1, D - 3, floors=2, stone=1, axis="x", jetty={"south": 1}, prof="tall")
     b.door(at=2)
     b.chimney(W - 3, 2, rise=3)
@@ -318,6 +320,7 @@ def lodge(w):
     c.set(6, 1, BZ, "spruce_door[facing=south,half=lower,hinge=left,open=false]")
     c.set(6, 2, BZ, "spruce_door[facing=south,half=upper,hinge=left,open=false]")
     kit.note(c, "door", 6, 1, BZ + 1, face="south")
+    kit.record(c, "lodge", (1, 1, W - 2, BZ - 1), 0, 5, doors=[(6, 1, BZ, "south")])   # its room, for interiors.py
     for x in range(0, W):                                                # the porch
         for z in (BZ + 1, BZ + 2):
             mix_set(c, x, 0, z, DECKMIX)

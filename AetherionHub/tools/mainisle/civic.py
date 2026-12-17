@@ -34,6 +34,7 @@ def hall(w, t, lot):
     W, D = lot.w, lot.d
     G, ST = 6, 5
     b = kit.Building(c, HALL, seed=11, ground=G, storey=ST)
+    b.role = "hall"
     b.wing(9, 4, W - 2, 20, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1}, party=())
     n = W - 2 - 9 + 1
     mid = (n - 1) // 2
@@ -106,12 +107,7 @@ def tower(w, t, c0, x0, z0):
             if (f + x + z) % 2 == 0:
                 c.set(x, yy, z, "air")
                 c.set(x, yy + 1, z, "air")
-    top = b.roof_top.get((4, 4))
-    if top:
-        c.set(4, top + 1, 4, "stone_brick_wall")
-        c.set(4, top + 2, 4, "iron_bars")
-        c.set(4, top + 3, 4, "iron_bars")
-    return b
+    return b                            # (the spire's finial is the kit's: a post and an iron spike)
 
 
 def arcade(c, b, wi, G, depth=3, wall=ASHLAR, portal=True, floor=FLAGS, glass="glass_pane"):
@@ -157,6 +153,7 @@ def exchange(w, t, lot, seed=21, roof=None, eaves=False):
     W, D = lot.w, lot.d
     st = GUILD.but(roof=roof) if roof else GUILD
     b = kit.Building(c, st, seed=seed, ground=6, storey=5)
+    b.role = "bank" if eaves else "exchange"           # the counting house keeps the money, the exchange trades
     if eaves:
         b.wing(0, 0, W - 1, D - 2, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1})
         b.dormer(at=(W - 1) // 2, width=5, height=4, prof="tall")
@@ -180,7 +177,9 @@ def casino(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 27 x 14, the front (z = D - 1) looks at the court
     b = kit.Building(c, VINCE, seed=31, ground=6, storey=5)
-    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east",))
+    b.role = "casino"
+    # between the gables the porch's doorway (cut below) and the balcony: no window of the kit's there
+    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east", "south"))
     b.wing(2, 3, 10, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.wing(W - 11, 3, W - 3, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.chimney(W // 2, 3, wide=2)
@@ -225,6 +224,7 @@ def library(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 21 x 19
     b = kit.Building(c, SCHOOL, seed=41, ground=6, storey=6)
+    b.role = "library"
     b.wing(0, 0, W - 1, D - 6, floors=2, stone=2, axis="x", prof="plain", crow=True)
     gx = (W - 1) // 2 - 4
     b.wing(gx, D - 10, gx + 8, D - 1, floors=3, stone=3, roof="hip", prof="spire", plain=("south",))
@@ -267,6 +267,7 @@ def storehouse(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 14 x 16
     b = kit.Building(c, STORE, seed=51, ground=6, storey=5)
+    b.role = "storehouse"
     b.wing(0, 0, W - 1, D - 2, floors=3, stone=1, axis="z", prof="tall", jetty={"south": 1})
     b.door(wide=2, arch=True)
     b.build()
@@ -289,6 +290,7 @@ def inn(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 19 x 20
     b = kit.Building(c, INN, seed=61, ground=6, storey=5)
+    b.role = "inn"
     b.wing(0, D - 12, W - 1, D - 2, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1})
     b.wing(0, 0, 8, D - 6, floors=2, stone=1, axis="z", prof="plain")
     b.door(wide=2, arch=True)
@@ -312,6 +314,7 @@ def forge(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 21 x 19, the front looks at the South Street
     b = kit.Building(c, SMITHY, seed=71, ground=6, storey=5)
+    b.role = "forge"
     b.wing(0, 4, 10, D - 6, floors=2, stone=1, axis="z", prof="plain")
     b.door(at=3)
     b.chimney(7, 6, wide=2, rise=4)
@@ -331,6 +334,7 @@ def forge(w, t, lot):
         c.set(x, 4, zf + 4, "spruce_log[axis=x]") if x not in (0, 5, 10) else None
     # the stable: boards on a stone sill, a hayloft under the roof
     sb = kit.Building(c, STORE, seed=72, ground=5, storey=4)
+    sb.role = "stable"
     sb.wing(13, 2, W - 1, D - 4, floors=2, stone=0, axis="z", prof="plain")
     sb.door(wide=2)
     sb.build()

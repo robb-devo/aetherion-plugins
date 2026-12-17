@@ -187,6 +187,10 @@
   ],
   "black_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7729,
       "aetherion:item/gui/section_combat"
     ],
@@ -197,10 +201,6 @@
     [
       7731,
       "aetherion:item/gui/section_fishing"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8500,
@@ -759,16 +759,16 @@
   ],
   "gray_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7727,
       "aetherion:item/gui/prev_off"
     ],
     [
       7728,
       "aetherion:item/gui/next_off"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8515,
@@ -1025,6 +1025,10 @@
   ],
   "light_gray_stained_glass_pane": [
     [
+      7700,
+      "aetherion:item/gui/empty"
+    ],
+    [
       7723,
       "aetherion:item/gui/later"
     ],
@@ -1079,10 +1083,6 @@
     [
       7792,
       "aetherion:item/gui/anvil_later"
-    ],
-    [
-      7700,
-      "aetherion:item/gui/empty"
     ],
     [
       8520,
@@ -7193,212 +7193,212 @@
       "aetherion:item/gui/j_quest"
     ],
     [
-      7850,
-      "aetherion:item/gui/j_quest_locked"
-    ],
-    [
       7801,
       "aetherion:item/gui/j_quest_ready"
-    ],
-    [
-      7851,
-      "aetherion:item/gui/j_quest_ready_locked"
     ],
     [
       7802,
       "aetherion:item/gui/j_quest_none"
     ],
     [
-      7852,
-      "aetherion:item/gui/j_quest_none_locked"
-    ],
-    [
       7803,
       "aetherion:item/gui/j_chapter"
-    ],
-    [
-      7853,
-      "aetherion:item/gui/j_chapter_locked"
     ],
     [
       7804,
       "aetherion:item/gui/j_claim"
     ],
     [
-      7854,
-      "aetherion:item/gui/j_claim_locked"
-    ],
-    [
       7805,
       "aetherion:item/gui/j_island_goal"
-    ],
-    [
-      7855,
-      "aetherion:item/gui/j_island_goal_locked"
     ],
     [
       7806,
       "aetherion:item/gui/j_isle_menu"
     ],
     [
-      7856,
-      "aetherion:item/gui/j_isle_menu_locked"
-    ],
-    [
       7807,
       "aetherion:item/gui/j_talk_log"
-    ],
-    [
-      7857,
-      "aetherion:item/gui/j_talk_log_locked"
     ],
     [
       7808,
       "aetherion:item/gui/j_guide"
     ],
     [
-      7858,
-      "aetherion:item/gui/j_guide_locked"
-    ],
-    [
       7809,
       "aetherion:item/gui/j_dungeons"
-    ],
-    [
-      7859,
-      "aetherion:item/gui/j_dungeons_locked"
     ],
     [
       7810,
       "aetherion:item/gui/j_exile"
     ],
     [
-      7860,
-      "aetherion:item/gui/j_exile_locked"
-    ],
-    [
       7811,
       "aetherion:item/gui/j_capital"
-    ],
-    [
-      7861,
-      "aetherion:item/gui/j_capital_locked"
     ],
     [
       7812,
       "aetherion:item/gui/j_grove"
     ],
     [
-      7862,
-      "aetherion:item/gui/j_grove_locked"
-    ],
-    [
       7813,
       "aetherion:item/gui/j_mine_isle"
-    ],
-    [
-      7863,
-      "aetherion:item/gui/j_mine_isle_locked"
     ],
     [
       7814,
       "aetherion:item/gui/j_origin"
     ],
     [
-      7864,
-      "aetherion:item/gui/j_origin_locked"
-    ],
-    [
       7815,
       "aetherion:item/gui/j_bosses"
-    ],
-    [
-      7865,
-      "aetherion:item/gui/j_bosses_locked"
     ],
     [
       7816,
       "aetherion:item/gui/j_milestones"
     ],
     [
-      7866,
-      "aetherion:item/gui/j_milestones_locked"
-    ],
-    [
       7817,
       "aetherion:item/gui/j_aetherlex"
-    ],
-    [
-      7867,
-      "aetherion:item/gui/j_aetherlex_locked"
     ],
     [
       7818,
       "aetherion:item/gui/j_party"
     ],
     [
-      7868,
-      "aetherion:item/gui/j_party_locked"
-    ],
-    [
       7819,
       "aetherion:item/gui/j_friends"
-    ],
-    [
-      7869,
-      "aetherion:item/gui/j_friends_locked"
     ],
     [
       7820,
       "aetherion:item/gui/j_language"
     ],
     [
-      7870,
-      "aetherion:item/gui/j_language_locked"
-    ],
-    [
       7821,
       "aetherion:item/gui/j_talk_mode"
-    ],
-    [
-      7871,
-      "aetherion:item/gui/j_talk_mode_locked"
     ],
     [
       7822,
       "aetherion:item/gui/j_report"
     ],
     [
-      7872,
-      "aetherion:item/gui/j_report_locked"
-    ],
-    [
       7823,
       "aetherion:item/gui/j_checklist"
-    ],
-    [
-      7873,
-      "aetherion:item/gui/j_checklist_locked"
     ],
     [
       7824,
       "aetherion:item/gui/j_raid_ban"
     ],
     [
-      7874,
-      "aetherion:item/gui/j_raid_ban_locked"
-    ],
-    [
       7825,
       "aetherion:item/gui/j_flag_de"
     ],
     [
-      7875,
-      "aetherion:item/gui/j_flag_de_locked"
-    ],
-    [
       7826,
       "aetherion:item/gui/j_flag_en"
+    ],
+    [
+      7850,
+      "aetherion:item/gui/j_quest_locked"
+    ],
+    [
+      7851,
+      "aetherion:item/gui/j_quest_ready_locked"
+    ],
+    [
+      7852,
+      "aetherion:item/gui/j_quest_none_locked"
+    ],
+    [
+      7853,
+      "aetherion:item/gui/j_chapter_locked"
+    ],
+    [
+      7854,
+      "aetherion:item/gui/j_claim_locked"
+    ],
+    [
+      7855,
+      "aetherion:item/gui/j_island_goal_locked"
+    ],
+    [
+      7856,
+      "aetherion:item/gui/j_isle_menu_locked"
+    ],
+    [
+      7857,
+      "aetherion:item/gui/j_talk_log_locked"
+    ],
+    [
+      7858,
+      "aetherion:item/gui/j_guide_locked"
+    ],
+    [
+      7859,
+      "aetherion:item/gui/j_dungeons_locked"
+    ],
+    [
+      7860,
+      "aetherion:item/gui/j_exile_locked"
+    ],
+    [
+      7861,
+      "aetherion:item/gui/j_capital_locked"
+    ],
+    [
+      7862,
+      "aetherion:item/gui/j_grove_locked"
+    ],
+    [
+      7863,
+      "aetherion:item/gui/j_mine_isle_locked"
+    ],
+    [
+      7864,
+      "aetherion:item/gui/j_origin_locked"
+    ],
+    [
+      7865,
+      "aetherion:item/gui/j_bosses_locked"
+    ],
+    [
+      7866,
+      "aetherion:item/gui/j_milestones_locked"
+    ],
+    [
+      7867,
+      "aetherion:item/gui/j_aetherlex_locked"
+    ],
+    [
+      7868,
+      "aetherion:item/gui/j_party_locked"
+    ],
+    [
+      7869,
+      "aetherion:item/gui/j_friends_locked"
+    ],
+    [
+      7870,
+      "aetherion:item/gui/j_language_locked"
+    ],
+    [
+      7871,
+      "aetherion:item/gui/j_talk_mode_locked"
+    ],
+    [
+      7872,
+      "aetherion:item/gui/j_report_locked"
+    ],
+    [
+      7873,
+      "aetherion:item/gui/j_checklist_locked"
+    ],
+    [
+      7874,
+      "aetherion:item/gui/j_raid_ban_locked"
+    ],
+    [
+      7875,
+      "aetherion:item/gui/j_flag_de_locked"
     ],
     [
       7876,
@@ -15133,6 +15133,462 @@
       "aetherion:item/world/rope_coil"
     ],
     [
+      8781,
+      "aetherion:item/world/boat_moored"
+    ],
+    [
+      8782,
+      "aetherion:item/world/boat_beached"
+    ],
+    [
+      8783,
+      "aetherion:item/world/boat_trestles"
+    ],
+    [
+      8784,
+      "aetherion:item/world/lighter"
+    ],
+    [
+      8785,
+      "aetherion:item/world/fire_pit"
+    ],
+    [
+      8786,
+      "aetherion:item/world/net_poles"
+    ],
+    [
+      8787,
+      "aetherion:item/world/sail_spread"
+    ],
+    [
+      8788,
+      "aetherion:item/world/cooper_work"
+    ],
+    [
+      8789,
+      "aetherion:item/world/rope_jack"
+    ],
+    [
+      8790,
+      "aetherion:item/world/rope_stake"
+    ],
+    [
+      8791,
+      "aetherion:item/world/wares_bread"
+    ],
+    [
+      8792,
+      "aetherion:item/world/wares_brine"
+    ],
+    [
+      8793,
+      "aetherion:item/world/wares_tack"
+    ],
+    [
+      8794,
+      "aetherion:item/world/ale_table"
+    ],
+    [
+      8795,
+      "aetherion:item/world/oar_rack"
+    ],
+    [
+      8800,
+      "aetherion:item/world/in_bed_red"
+    ],
+    [
+      8801,
+      "aetherion:item/world/in_bed_blue"
+    ],
+    [
+      8802,
+      "aetherion:item/world/in_bed_green"
+    ],
+    [
+      8803,
+      "aetherion:item/world/in_bed_ochre"
+    ],
+    [
+      8804,
+      "aetherion:item/world/in_hearth"
+    ],
+    [
+      8805,
+      "aetherion:item/world/in_table"
+    ],
+    [
+      8806,
+      "aetherion:item/world/in_dresser"
+    ],
+    [
+      8807,
+      "aetherion:item/world/in_wardrobe"
+    ],
+    [
+      8808,
+      "aetherion:item/world/in_kitchen"
+    ],
+    [
+      8809,
+      "aetherion:item/world/in_counter"
+    ],
+    [
+      8810,
+      "aetherion:item/world/in_bar"
+    ],
+    [
+      8811,
+      "aetherion:item/world/in_round_table"
+    ],
+    [
+      8812,
+      "aetherion:item/world/in_long_table"
+    ],
+    [
+      8813,
+      "aetherion:item/world/in_cargo"
+    ],
+    [
+      8814,
+      "aetherion:item/world/in_barrel_rack"
+    ],
+    [
+      8815,
+      "aetherion:item/world/in_hand_cart"
+    ],
+    [
+      8816,
+      "aetherion:item/world/in_workbench"
+    ],
+    [
+      8817,
+      "aetherion:item/world/in_lumber"
+    ],
+    [
+      8818,
+      "aetherion:item/world/in_clerk_desk"
+    ],
+    [
+      8819,
+      "aetherion:item/world/in_cabinet"
+    ],
+    [
+      8820,
+      "aetherion:item/world/in_bookcase"
+    ],
+    [
+      8821,
+      "aetherion:item/world/in_study_table"
+    ],
+    [
+      8822,
+      "aetherion:item/world/in_strongbox"
+    ],
+    [
+      8823,
+      "aetherion:item/world/in_lectern"
+    ],
+    [
+      8824,
+      "aetherion:item/world/in_stall"
+    ],
+    [
+      8825,
+      "aetherion:item/world/in_tack"
+    ],
+    [
+      8826,
+      "aetherion:item/world/in_hay"
+    ],
+    [
+      8827,
+      "aetherion:item/world/in_boat"
+    ],
+    [
+      8828,
+      "aetherion:item/world/in_smoke_rack"
+    ],
+    [
+      8829,
+      "aetherion:item/world/in_nets"
+    ],
+    [
+      8830,
+      "aetherion:item/world/in_forge"
+    ],
+    [
+      8831,
+      "aetherion:item/world/in_anvil"
+    ],
+    [
+      8832,
+      "aetherion:item/world/in_smith_rack"
+    ],
+    [
+      8833,
+      "aetherion:item/world/in_card_table"
+    ],
+    [
+      8834,
+      "aetherion:item/world/in_flour"
+    ],
+    [
+      8835,
+      "aetherion:item/world/in_arms"
+    ],
+    [
+      8836,
+      "aetherion:item/world/in_bunk"
+    ],
+    [
+      8837,
+      "aetherion:item/world/in_chandelier"
+    ],
+    [
+      8838,
+      "aetherion:item/world/in_wares_baker"
+    ],
+    [
+      8839,
+      "aetherion:item/world/in_wares_tailor"
+    ],
+    [
+      8840,
+      "aetherion:item/world/in_wares_cobbler"
+    ],
+    [
+      8841,
+      "aetherion:item/world/in_wares_apothecary"
+    ],
+    [
+      8842,
+      "aetherion:item/world/in_wares_books"
+    ],
+    [
+      8843,
+      "aetherion:item/world/in_wares_chandler"
+    ],
+    [
+      8844,
+      "aetherion:item/world/in_wares_butcher"
+    ],
+    [
+      8845,
+      "aetherion:item/world/in_wares_armourer"
+    ],
+    [
+      8846,
+      "aetherion:item/world/in_wares_jeweller"
+    ],
+    [
+      8847,
+      "aetherion:item/world/in_wares_saddler"
+    ],
+    [
+      8848,
+      "aetherion:item/world/in_wares_potter"
+    ],
+    [
+      8849,
+      "aetherion:item/world/in_wares_clock"
+    ],
+    [
+      8850,
+      "aetherion:item/world/in_wares_fishmonger"
+    ],
+    [
+      8851,
+      "aetherion:item/world/in_wares_greengrocer"
+    ],
+    [
+      8900,
+      "aetherion:item/world/mine_cage"
+    ],
+    [
+      8901,
+      "aetherion:item/world/mine_way_2"
+    ],
+    [
+      8902,
+      "aetherion:item/world/mine_level_2"
+    ],
+    [
+      8903,
+      "aetherion:item/world/mine_level_3"
+    ],
+    [
+      8904,
+      "aetherion:item/world/mine_board_danger"
+    ],
+    [
+      8905,
+      "aetherion:item/world/mine_pump"
+    ],
+    [
+      8906,
+      "aetherion:item/world/mine_coats"
+    ],
+    [
+      8907,
+      "aetherion:item/world/mine_crib"
+    ],
+    [
+      8908,
+      "aetherion:item/world/summit_pennant"
+    ],
+    [
+      8909,
+      "aetherion:item/world/mine_way_3"
+    ],
+    [
+      8940,
+      "aetherion:item/world/stall_honey"
+    ],
+    [
+      8941,
+      "aetherion:item/world/stall_flowers"
+    ],
+    [
+      8942,
+      "aetherion:item/world/ware_clock"
+    ],
+    [
+      8943,
+      "aetherion:item/world/ware_dressform"
+    ],
+    [
+      8944,
+      "aetherion:item/world/ware_boots"
+    ],
+    [
+      8945,
+      "aetherion:item/world/ware_jewels"
+    ],
+    [
+      8946,
+      "aetherion:item/world/ware_meat"
+    ],
+    [
+      8970,
+      "aetherion:item/world/broom"
+    ],
+    [
+      8971,
+      "aetherion:item/world/hammer"
+    ],
+    [
+      8972,
+      "aetherion:item/world/saw"
+    ],
+    [
+      8973,
+      "aetherion:item/world/knife"
+    ],
+    [
+      8974,
+      "aetherion:item/world/needle"
+    ],
+    [
+      8975,
+      "aetherion:item/world/lighting_pole"
+    ],
+    [
+      8976,
+      "aetherion:item/world/handbell"
+    ],
+    [
+      8977,
+      "aetherion:item/world/feed_scoop"
+    ],
+    [
+      8978,
+      "aetherion:item/world/brush"
+    ],
+    [
+      8979,
+      "aetherion:item/world/smoker"
+    ],
+    [
+      8980,
+      "aetherion:item/world/lute"
+    ],
+    [
+      8981,
+      "aetherion:item/world/blade"
+    ],
+    [
+      8982,
+      "aetherion:item/world/quill"
+    ],
+    [
+      8983,
+      "aetherion:item/world/lantern_pole"
+    ],
+    [
+      8984,
+      "aetherion:item/world/ledger"
+    ],
+    [
+      8985,
+      "aetherion:item/world/coin_purse"
+    ],
+    [
+      8986,
+      "aetherion:item/world/mug"
+    ],
+    [
+      8987,
+      "aetherion:item/world/crate"
+    ],
+    [
+      8988,
+      "aetherion:item/world/sack"
+    ],
+    [
+      8989,
+      "aetherion:item/world/net"
+    ],
+    [
+      8990,
+      "aetherion:item/world/scroll"
+    ],
+    [
+      8991,
+      "aetherion:item/world/rag"
+    ],
+    [
+      8992,
+      "aetherion:item/world/basket"
+    ],
+    [
+      8993,
+      "aetherion:item/world/bread_tray"
+    ],
+    [
+      8994,
+      "aetherion:item/world/cloth_bolt"
+    ],
+    [
+      8995,
+      "aetherion:item/world/spice_jar"
+    ],
+    [
+      8996,
+      "aetherion:item/world/jug"
+    ],
+    [
+      8997,
+      "aetherion:item/world/herb_bundle"
+    ],
+    [
+      8998,
+      "aetherion:item/world/candle_box"
+    ],
+    [
+      8999,
+      "aetherion:item/world/fish_pair"
+    ],
+    [
       9000,
       "aetherion:item/world/dgn_lamp_hang"
     ],
@@ -16047,6 +16503,278 @@
     [
       9358,
       "aetherion:item/world/dgn3_coffer_gold"
+    ],
+    [
+      9400,
+      "aetherion:item/world/fo_lamp"
+    ],
+    [
+      9401,
+      "aetherion:item/world/fo_lamp_wall"
+    ],
+    [
+      9402,
+      "aetherion:item/world/fo_lamp_hang"
+    ],
+    [
+      9403,
+      "aetherion:item/world/fo_lamp_stand"
+    ],
+    [
+      9404,
+      "aetherion:item/world/fo_bench"
+    ],
+    [
+      9405,
+      "aetherion:item/world/fo_name_rangers_gate"
+    ],
+    [
+      9406,
+      "aetherion:item/world/fo_name_root_arch"
+    ],
+    [
+      9407,
+      "aetherion:item/world/fo_name_let_down"
+    ],
+    [
+      9408,
+      "aetherion:item/world/fo_name_crown_bridge"
+    ],
+    [
+      9409,
+      "aetherion:item/world/fo_name_petal_bridge"
+    ],
+    [
+      9410,
+      "aetherion:item/world/fo_name_shrine_footbridge"
+    ],
+    [
+      9411,
+      "aetherion:item/world/fo_name_chimney_footbridge"
+    ],
+    [
+      9412,
+      "aetherion:item/world/fo_name_spill_bridge"
+    ],
+    [
+      9413,
+      "aetherion:item/world/fo_name_ember_lift"
+    ],
+    [
+      9414,
+      "aetherion:item/world/fo_name_leap"
+    ],
+    [
+      9415,
+      "aetherion:item/world/fo_name_sunscar_draft"
+    ],
+    [
+      9416,
+      "aetherion:item/world/fo_name_gloam_chimney"
+    ],
+    [
+      9417,
+      "aetherion:item/world/fo_name_heart_draft"
+    ],
+    [
+      9418,
+      "aetherion:item/world/fo_name_elderwood"
+    ],
+    [
+      9419,
+      "aetherion:item/world/fo_name_frostpine"
+    ],
+    [
+      9420,
+      "aetherion:item/world/fo_name_crown"
+    ],
+    [
+      9421,
+      "aetherion:item/world/fo_name_sunscar"
+    ],
+    [
+      9422,
+      "aetherion:item/world/fo_name_gloamwood"
+    ],
+    [
+      9423,
+      "aetherion:item/world/fo_name_brinefall"
+    ],
+    [
+      9424,
+      "aetherion:item/world/fo_name_blossom"
+    ],
+    [
+      9425,
+      "aetherion:item/world/fo_name_old_heart"
+    ],
+    [
+      9426,
+      "aetherion:item/world/board_fo_sawyers"
+    ],
+    [
+      9427,
+      "aetherion:item/world/board_fo_wayshrine"
+    ],
+    [
+      9428,
+      "aetherion:item/world/board_fo_gate"
+    ],
+    [
+      9429,
+      "aetherion:item/world/board_fo_leap"
+    ],
+    [
+      9430,
+      "aetherion:item/world/board_fo_lodge"
+    ],
+    [
+      9431,
+      "aetherion:item/world/board_fo_prow"
+    ],
+    [
+      9432,
+      "aetherion:item/world/board_fo_lift"
+    ],
+    [
+      9433,
+      "aetherion:item/world/board_fo_vale"
+    ],
+    [
+      9434,
+      "aetherion:item/world/board_fo_woodwright"
+    ],
+    [
+      9435,
+      "aetherion:item/world/board_fo_horn"
+    ],
+    [
+      9436,
+      "aetherion:item/world/sign_fo_woodwright"
+    ],
+    [
+      9437,
+      "aetherion:item/world/sign_fo_ledger"
+    ],
+    [
+      9438,
+      "aetherion:item/world/sign_fo_stilthouse"
+    ],
+    [
+      9439,
+      "aetherion:item/world/sign_fo_lumber"
+    ],
+    [
+      9440,
+      "aetherion:item/world/fo_cot"
+    ],
+    [
+      9441,
+      "aetherion:item/world/fo_staff_stand"
+    ],
+    [
+      9442,
+      "aetherion:item/world/fo_drying_rack"
+    ],
+    [
+      9443,
+      "aetherion:item/world/fo_fire_pit"
+    ],
+    [
+      9444,
+      "aetherion:item/world/fo_heart_sapling"
+    ],
+    [
+      9445,
+      "aetherion:item/world/fo_rite_table"
+    ],
+    [
+      9446,
+      "aetherion:item/world/fo_log_sledge"
+    ],
+    [
+      9447,
+      "aetherion:item/world/fo_lumber_board"
+    ],
+    [
+      9448,
+      "aetherion:item/world/fo_nets"
+    ],
+    [
+      9449,
+      "aetherion:item/world/fo_resin_pots"
+    ],
+    [
+      9450,
+      "aetherion:item/world/fo_root_seal"
+    ],
+    [
+      9451,
+      "aetherion:item/world/fo_shrine_bell"
+    ],
+    [
+      9452,
+      "aetherion:item/world/fo_signal_horn"
+    ],
+    [
+      9453,
+      "aetherion:item/world/fo_tapping_bench"
+    ],
+    [
+      9454,
+      "aetherion:item/world/fo_axe_stump"
+    ],
+    [
+      9455,
+      "aetherion:item/world/fo_sawhorse"
+    ],
+    [
+      9456,
+      "aetherion:item/world/fo_cut_lengths"
+    ],
+    [
+      9457,
+      "aetherion:item/world/fo_mushroom_basket"
+    ],
+    [
+      9458,
+      "aetherion:item/world/fo_bird_box"
+    ],
+    [
+      9459,
+      "aetherion:item/world/fo_trail_cairn"
+    ],
+    [
+      9460,
+      "aetherion:item/world/board_fo_draft"
+    ],
+    [
+      9461,
+      "aetherion:item/world/board_fo_ledger"
+    ],
+    [
+      9462,
+      "aetherion:item/world/board_fo_camp"
+    ],
+    [
+      9463,
+      "aetherion:item/world/board_fo_stilts"
+    ],
+    [
+      9464,
+      "aetherion:item/world/board_fo_shrine"
+    ],
+    [
+      9465,
+      "aetherion:item/world/board_fo_heart"
+    ],
+    [
+      9466,
+      "aetherion:item/world/board_fo_arch"
+    ],
+    [
+      9467,
+      "aetherion:item/world/board_fo_letdown"
     ]
   ],
   "white_stained_glass_pane": [

@@ -171,7 +171,8 @@ public class AnimalZoneService implements Runnable {
             enforce(zone, world);
             trimChunkDensity(zone, world);
             int living = count(zone, world);
-            if (living >= TARGET) {
+            // on a locked world (the main island) an anchor fills only when land-animals.anchor-zones allows it
+            if (living >= TARGET || LandAnimals.locked(world) && !LandAnimals.anchorZones()) {
                 continue;
             }
             int need = Math.min(1, TARGET - living);

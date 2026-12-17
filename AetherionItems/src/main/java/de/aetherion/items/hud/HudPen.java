@@ -156,6 +156,17 @@ final class HudPen {
     }
 
     /**
+     * One swatch of the minimap at the pen (font {@link #MAP_FONT}): a plain square of {@code size} px (1..8) in one
+     * of the plan paints ({@link MiniMap#swatch}), for maps that are laid out while the game runs (Core HudMap).
+     */
+    HudPen swatch(int codepoint, int size, TextColor place) {
+        open(MAP_FONT, place, false);
+        run.appendCodePoint(codepoint);
+        x += size + 1;
+        return this;
+    }
+
+    /**
      * Vanilla-font text (any script, any symbol the default font draws) at the pen, in one colour. Code points the
      * 1.21.1 default font does not have are left out, so the pen always knows where it is.
      */

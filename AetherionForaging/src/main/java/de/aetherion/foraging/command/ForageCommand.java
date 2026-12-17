@@ -2,7 +2,6 @@ package de.aetherion.foraging.command;
 
 import de.aetherion.foraging.AetherionForaging;
 import de.aetherion.foraging.habitat.ForageHabitat;
-import de.aetherion.foraging.island.ForageIslePaste;
 
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -51,20 +50,8 @@ public final class ForageCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "";
-        if (action.equals("clear") || action.equals("undo") || action.equals("remove")) {
-            ForageIslePaste.clear(plugin, sender);
-            return true;
-        }
         if (action.equals("scan")) {
             de.aetherion.foraging.island.ForageIsleScan.run(plugin, sender);
-            return true;
-        }
-        if (action.equals("light") || action.equals("lights")) {
-            de.aetherion.foraging.island.ForageIsleLight.run(plugin, sender);
-            return true;
-        }
-        if (action.equals("pads") || action.equals("syncpads")) {
-            ForageIslePaste.syncPadsOnly(plugin, sender);
             return true;
         }
         if (action.equals("ensurearea") || action.equals("area")) {
@@ -72,20 +59,8 @@ public final class ForageCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§aFORAGE_ISLE area ensure requested.");
             return true;
         }
-        if (action.equals("paste")) {
-            boolean here = args.length >= 3 && args[2].equalsIgnoreCase("here");
-            if (here) {
-                if (!(sender instanceof Player player)) {
-                    sender.sendMessage("§c/forageadmin isle paste here needs a player.");
-                    return true;
-                }
-                ForageIslePaste.paste(plugin, sender, player.getLocation());
-            } else {
-                ForageIslePaste.paste(plugin, sender);
-            }
-            return true;
-        }
-        sender.sendMessage("§7/forageadmin isle clear|paste|light|pads|scan|ensurearea");
+        // The isle is part of the world since 2026-12-17 (grafted from tools/isle): no paste, clear or light pass.
+        sender.sendMessage("§7/forageadmin isle scan|ensurearea");
         return true;
     }
 
@@ -205,33 +180,11 @@ public final class ForageCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage("§cAdmin only.");
             return true;
         }
-        String action = args.length >= 2 ? args[1].toLowerCase(Locale.ROOT) : "here";
-        if (action.equals("set") || action.equals("here")) {
-            if (!(sender instanceof Player player)) {
-                sender.sendMessage("§cPlayers only.");
-                return true;
-            }
-            player.getInventory().addItem(de.aetherion.foraging.ritual.GroveRitualService.createAnchor());
-            player.sendMessage("§aGrove table anchor §7given — place via right-click (DEV).");
-            return true;
-        }
-        if (action.equals("table") || action.equals("ensure") || action.equals("pack")) {
-            if (!(sender instanceof Player player)) {
-                return true;
-            }
-            if (action.equals("pack") && plugin.grove() != null) {
-                plugin.grove().packUp(player);
-                return true;
-            }
-            player.getInventory().addItem(de.aetherion.foraging.ritual.GroveRitualService.createAnchor());
-            player.sendMessage("§7Use the DEV anchor to place — no auto table.");
-            return true;
-        }
         if (plugin.grove() == null || plugin.grove().grove() == null || !plugin.grove().isPlaced()) {
-            sender.sendMessage("§cGrove not placed. §7DEV → Services → Grove Enchanting Table");
+            sender.sendMessage("§cNo rite table: rituals.grove is missing in config.yml.");
             return true;
         }
-        sender.sendMessage("§aGrove §7at §f" + fmt(plugin.grove().grove())
+        sender.sendMessage("§aGrove rite table (prop) §7at §f" + fmt(plugin.grove().grove())
                 + (plugin.getConfig().getBoolean("rituals.enabled", true) ? " §a(on)" : " §c(off)"));
         return true;
     }
@@ -286,7 +239,7 @@ public final class ForageCommand implements CommandExecutor, TabCompleter {
             return filter(List.of("isle", "habitat", "weather", "grove", "guide"), args[0]);
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("isle")) {
-            return filter(List.of("clear", "paste", "light", "pads", "scan", "ensurearea"), args[1]);
+            return filter(List.of("scan", "ensurearea"), args[1]);
         }
         if (args.length == 2 && startsHabitat(args[0])) {
             return filter(List.of("list", "here", "pos1", "pos2", "save", "reload"), args[1]);

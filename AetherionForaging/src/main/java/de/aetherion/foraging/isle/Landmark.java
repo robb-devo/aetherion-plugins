@@ -7,7 +7,7 @@ import org.bukkit.configuration.ConfigurationSection;
 /**
  * A named place inside a district — the Pagoda, the Hollow, the Bell Lodge… Loaded from
  * {@code forage-isle.yml → landmarks}. {@code anchor} is a measured standing spot (teleports, the
- * wayfinder and fall-catch checkpoints use it); the box (or radius) is what "being there" means.
+ * wayfinder uses it); the box (or radius) is what "being there" means.
  * A landmark with a {@code grove} overrides the district grid inside its box — the Pagoda is the
  * Blossom Shelf's even though ornamental oaks stand around it.
  */

@@ -1,0 +1,123 @@
+# The ambient cast of the main island (life.py): keepers and workers who give no quest. A draft to read;
+# the jar spawns them from quests-life.json (cast + npcs), never from npcs.yml.
+
+court_water:
+  name: "Jory Well"
+  title: "Water Carrier"
+  skin: life_carrier
+  from: "derived"
+  at: [29.5, 79.0, -157.5]
+  yaw: -36.9
+  posts: [main, break]
+  lines:
+    - "Fountain water's the sweetest in town."
+    - "Forty buckets before breakfast."
+    - "Thirsty? There's a cup on the rim."
+gull_angler:
+  name: "Sal Brine"
+  title: "Angler"
+  skin: life_fisher
+  from: "derived"
+  at: [-69.5, 63.0, -364.5]
+  yaw: -90.0
+  posts: [main, break, home]
+  lines:
+    - "Shh. They can hear you, you know."
+    - "Best bite's at first light."
+    - "Caught one this long once. Well. This long."
+gull_caulker:
+  name: "Bram Pitch"
+  title: "Boat Caulker"
+  skin: life_docker
+  from: "stage note"
+  at: [-73.5, 65.0, -386.5]
+  yaw: -90.0
+  posts: [main, break]
+  lines:
+    - "Oakum in the seams, pitch on top. Then she floats."
+    - "Tap, tap, tap. A dry boat is a happy boat."
+    - "Mind the pitch pot, it bites."
+gull_gutter:
+  name: "Rook Haddock"
+  title: "Fish Gutter"
+  skin: life_gutter
+  from: "stage note"
+  at: [-82.5, 67.0, -357.5]
+  yaw: -180.0
+  posts: [main, break, home]
+  lines:
+    - "Head, tail, the rest's supper."
+    - "The gulls know my schedule better than I do."
+    - "Stand back unless you like smelling of herring."
+gull_netmender:
+  name: "Pell Knotley"
+  title: "Net Mender"
+  skin: life_netmender
+  from: "stage note"
+  at: [-89.5, 67.0, -379.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Every hole's a fish that got away."
+    - "Tackle tears them, I mend them. That's the deal."
+    - "Hold this end. No, the other end."
+market_porter:
+  name: "Big Ned"
+  title: "Porter"
+  skin: life_porter
+  from: "derived"
+  at: [43.5, 78.0, -231.5]
+  yaw: -45.0
+  posts: [main, break, home]
+  lines:
+    - "Mind your back! Heavy one, this."
+    - "Market to cellar, cellar to market. All day."
+    - "They pay by the sack. I count every one."
+quay_porter:
+  name: "Corra Hale"
+  title: "Porter"
+  skin: life_docker
+  from: "derived"
+  at: [-13.5, 65.0, -281.5]
+  yaw: -90.0
+  posts: [main, break]
+  lines:
+    - "Mind your back! Heavy one, this."
+    - "Market to cellar, cellar to market. All day."
+    - "They pay by the sack. I count every one."
+stall_cloth:
+  name: "Ida Bolt"
+  title: "Clothier"
+  skin: life_clothier
+  from: "stage note"
+  at: [70.5, 78.0, -236.5]
+  yaw: 0.0
+  posts: [main, break, home]
+  lines:
+    - "Wool from the farms, dyed here in town."
+    - "That blue? Mussel shells and patience."
+    - "A good coat lasts a lifetime. A cheap one lasts till Tuesday."
+stall_flowers:
+  name: "Daisy Fenn"
+  title: "Flower Seller"
+  skin: life_herbalist
+  from: "stage note"
+  at: [71.5, 78.0, -219.5]
+  yaw: -180.0
+  posts: [main, break]
+  lines:
+    - "Cut this morning in Bloomfield. Still wet with dew."
+    - "A posy for the house? Or for someone in it?"
+    - "Roses for love, marigolds for luck, thistles for your enemies."
+stall_honey:
+  name: "Meg Comb"
+  title: "Honey Seller"
+  skin: life_chandler
+  from: "stage note"
+  at: [38.5, 78.0, -220.5]
+  yaw: -180.0
+  posts: [main, break, home]
+  lines:
+    - "Honey from the Old Mead House. Taste the clover?"
+    - "Dark jars are heather, light ones are blossom."
+    - "The bees did the work. I just carry the jars."

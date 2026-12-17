@@ -383,7 +383,7 @@ def _passed(p, a, b):
 # roads that end at one of Lullvane's gates: which end
 PINNED = {"high_street": ("end",), "gate_road": ("start",), "farm_road": ("start",), "timber_road": ("start",)}
 # paths that must arrive at a built height: name -> (which end, the ground block there)
-PINNED_AT = {"summit_path": ("end", 203)}
+PINNED_AT = {"summit_path": ("end", 203), "shore_walk": ("end", 74)}      # 74: the Seawatch Light's apron (shore.py)
 
 
 def lay_roads(g):
@@ -508,6 +508,347 @@ def settle_roads(g):
         beside = ~on & g.land & (g.water < -900)
         g.Hf[:] = np.where(beside, g.Hf + (rise + fall) * wgt, g.Hf)
         g.Hf[:] = np.where(on & (delta != 0), g.h2 / 2.0, g.Hf)
+
+
+# ---------------------------------------------------------------------------------------------- foot paths
+# lay_roads grades the foot paths with the roads, before the districts shape their ground: a knoll raised round the
+# windmill or the light afterwards left its path in a trench. So the paths are graded again on the ground the
+# districts leave (isle.build: grade_paths between districts.plan and finish), trunks before the paths that leave
+# them. A path then follows the ground in whole blocks, and every step is a row of stairs straight across the way:
+# where a stretch runs along x its steps stand on lines of one x (along z on lines of one z), so a slanting path
+# climbs in clean flights too, and wherever it turns from the one to the other, meets a way or ends it lies level.
+PATH_ORDER = ["shore_walk", "bloom_path", "bloomfield_way", "summit_path", "valley_path", "whisper_path",
+              "cape_path", "hermit_path", "shrine_path", "mere_path", "windmill_path", "greenwell_path", "sedge_path",
+              "headframe_path", "camp_path", "altar_path", "sink_path"]
+STEP_COST = 0.45          # a step, against a block of cut or fill under one point of the line
+FLIGHT_COST = 0.2         # a step right after another (a flight) costs a little more than one after a tread
+TURN_GAP = 4              # no step down within this many points of a step up, and back (no hump, no pit)
+SHOULDER = 4.0            # the ground beside a path comes to it over this many blocks, the first one level
+
+
+def _path_axes(pts, hold=1.35, least=7):
+    """For each point of a centre line: the axis its steps stand across (0: the way runs along x, a step is a line
+    of one x; 1: along z) and its region (a run of one axis and one sense). A short wiggle joins the run before."""
+    p = np.array([(q[0], q[1]) for q in pts], np.float64)
+    n = len(p)
+    ii = np.arange(n)
+    t = p[np.minimum(ii + 3, n - 1)] - p[np.maximum(ii - 3, 0)]
+    head = t[:min(n, 6)].sum(axis=0)
+    cur = 0 if abs(head[0]) >= abs(head[1]) else 1
+    ax = np.zeros(n, np.int8)
+    for i in range(n):
+        tx, tz = abs(t[i, 0]), abs(t[i, 1])
+        if cur == 0 and tz > tx * hold:
+            cur = 1
+        elif cur == 1 and tx > tz * hold:
+            cur = 0
+        ax[i] = cur
+    key = ax * 2 + (t[ii, ax] >= 0)
+    runs = []
+    s = 0
+    for i in range(1, n + 1):
+        if i == n or key[i] != key[s]:
+            runs.append([s, i, int(key[s])])
+            s = i
+    while len(runs) > 1:
+        short = [k for k, r in enumerate(runs) if r[1] - r[0] < least]
+        if not short:
+            break
+        k = short[0]
+        if k > 0:
+            runs[k - 1][1] = runs[k][1]
+        else:
+            runs[1][0] = runs[0][0]
+        runs.pop(k)
+        merged = [runs[0]]
+        for r in runs[1:]:
+            if r[2] == merged[-1][2]:
+                merged[-1][1] = r[1]
+            else:
+                merged.append(r)
+        runs = merged
+    region = np.zeros(n, np.int32)
+    for k, (a, b, kk) in enumerate(runs):
+        region[a:b] = k
+        ax[a:b] = kk // 2
+    return ax, region
+
+
+def _grade(T, fixed, can, gap=TURN_GAP):
+    """Whole-block heights along a centre line, as near the ground T as the steps allow: at most one block between
+    two points, a step only where `can` allows it, no step down within `gap` points of a step up (and back), a
+    height wherever `fixed` gives one (else -1e9). None when that cannot be met."""
+    n = len(T)
+    fx = fixed > -1e8
+    lo = int(np.floor(min(T.min(), fixed[fx].min() if fx.any() else 1e9))) - 8
+    hi = int(np.ceil(max(T.max(), fixed[fx].max() if fx.any() else -1e9))) + 8
+    qs = np.arange(lo, hi + 1)
+    Q, G, INF = len(qs), gap + 1, 1e18
+    C = np.full((3, G, Q), INF)                     # (the last step: 0 none, 1 up, 2 down; points since; height)
+    C[0, gap] = np.abs(qs - T[0])
+    if fx[0]:
+        C[:, :, qs != int(round(fixed[0]))] = INF
+    back = np.zeros((n, 3, G, Q), np.int16)
+    for i in range(1, n):
+        N = np.full((3, G, Q), INF)
+        B = np.zeros((3, G, Q), np.int16)
+        for d in range(3):
+            for k in range(G):
+                nk = min(k + 1, gap)
+                better = C[d, k] < N[d, nk]
+                N[d, nk] = np.where(better, C[d, k], N[d, nk])
+                B[d, nk] = np.where(better, (d * G + k) * 3, B[d, nk])
+        if can[i]:
+            for move in (1, 2):
+                for d in range(3):
+                    for k in range(G):
+                        if d not in (0, move) and k < gap:
+                            continue
+                        v = C[d, k]
+                        src = np.concatenate([[INF], v[:-1]]) if move == 1 else np.concatenate([v[1:], [INF]])
+                        cost = src + STEP_COST + (FLIGHT_COST if (d == move and k <= 1) else 0.0)
+                        better = cost < N[move, 0]
+                        N[move, 0] = np.where(better, cost, N[move, 0])
+                        B[move, 0] = np.where(better, (d * G + k) * 3 + move, B[move, 0])
+        N += np.abs(qs - T[i])[None, None, :]
+        if fx[i]:
+            N[:, :, qs != int(round(fixed[i]))] = INF
+        C, back[i] = N, B
+    d, k, qi = np.unravel_index(int(np.argmin(C)), C.shape)
+    if C[d, k, qi] >= INF / 2:
+        return None
+    q = np.zeros(n, np.int32)
+    for i in range(n - 1, -1, -1):
+        q[i] = lo + qi
+        if i == 0:
+            break
+        code = int(back[i, d, k, qi])
+        move, prev = code % 3, code // 3
+        d, k = prev // G, prev % G
+        qi += -1 if move == 1 else (1 if move == 2 else 0)
+    return q
+
+
+def _meet(hs, t):
+    """The whole-block height for a row of path that touches way cells of the half-block heights hs (h2 values):
+    the least worst step to any of them (half a block is no step), then the least in all, then nearest the ground t."""
+    best = None
+    for q in range(min(hs) // 2 - 1, (max(hs) + 1) // 2 + 2):
+        dd = [abs(2 * q - v) for v in hs]
+        key = (max(max(x - 1, 0) for x in dd), sum(dd), abs(q - t))
+        if best is None or key < best[0]:
+            best = (key, q)
+    return best[1]
+
+
+def _decks(g):
+    """A footbridge's deck lies level from bank to bank (bridges.timber lays its planks at the heights of the bridge's
+    middle row): its cells take one height, two over the water, and the path keeps it to a landing past either end.
+    Returns (z, x1, x2, height, road) per footbridge."""
+    out = []
+    for spec in P.BRIDGES:
+        r = g.roads.get(spec["road"])
+        if r is None or r["kind"] != "path":
+            continue
+        z0 = spec["z"]
+        hw = int(math.floor(r["width"] / 2.0 + 1e-6))
+        pts = np.array([(p[0], p[1]) for p in r["points"]])
+        on = np.abs(pts[:, 1] - z0) < 0.6
+        if not on.any():
+            continue
+        xs = np.round(pts[on, 0]).astype(int)
+        wet = [x for x in range(int(xs.min()), int(xs.max()) + 1)
+               if any(g.use[z0 + j - Z0, x - X0] == BRIDGE for j in range(-hw, hw + 1))]
+        if not wet:
+            continue
+        x1 = x2 = wet[len(wet) // 2]
+        while x1 - 1 in wet:
+            x1 -= 1
+        while x2 + 1 in wet:
+            x2 += 1
+        cells = [(z0 + j - Z0, x - X0) for x in range(x1, x2 + 1) for j in range(-hw, hw + 1)
+                 if g.use[z0 + j - Z0, x - X0] == BRIDGE and g.h2[z0 + j - Z0, x - X0] >= 0]
+        if not cells:
+            continue
+        top = max(level + 2 for level in (int(g.water[c]) for c in cells))
+        D = max(top, min(int(g.h2[c]) for c in cells) // 2)
+        for c in cells:
+            g.h2[c] = 2 * D
+        out.append((z0, x1, x2, D, spec["road"]))
+    return out
+
+
+def grade_paths(g, log=print):
+    """The foot paths graded again on the ground the districts left (see the note over PATH_ORDER). Sets h2 on the
+    paths' cells, brings the free ground beside them to them, and leaves per cell the axis its steps stand across
+    (g.path_axis, for fill.steps) and which path it is (g.path_id, an index into g.path_names)."""
+    names = [n for n in PATH_ORDER if n in g.roads] + sorted(n for n, r in g.roads.items()
+                                                             if r["kind"] == "path" and n not in PATH_ORDER)
+    g.path_names = names
+    g.decks = _decks(g)
+    done = (g.h2 >= 0) & (g.use != PATH)                                 # roads, streets, bridges: they stay
+    isplot = np.isin(g.use, (SITE, YARD, FIELD))                         # the plots a path may end at
+    g.path_axis = np.full((SZ, SX), -1, np.int8)
+    g.path_id = np.full((SZ, SX), -1, np.int8)
+    lines = {n: (np.array([(p[0], p[1]) for p in r["points"]], np.float64), r["width"] / 2.0)
+             for n, r in g.roads.items()}
+    relaxed = []
+    for pid, name in enumerate(names):
+        r = g.roads[name]
+        pts = [(p[0], p[1]) for p in r["points"]]
+        n = len(pts)
+        half = r["width"] / 2.0
+        P2 = np.array(pts, np.float64)
+        d, _, val = line_field(pts, values=np.arange(n, dtype=np.float64), reach=int(half + SHOULDER) + 3)
+        own = (d <= half) & (g.use == PATH) & (g.h2 >= 0) & ~done & g.land
+        band = (d <= half + SHOULDER) & g.land
+        near = np.clip(np.round(val), 0, n - 1).astype(np.int32)
+        ax, region = _path_axes(pts)
+        station = np.round(np.where(ax == 0, P2[:, 0], P2[:, 1])).astype(np.int64)
+        pz, px = np.round(P2[:, 1]).astype(int) - Z0, np.round(P2[:, 0]).astype(int) - X0
+        # the ground along the line: the mean of the path's own cells nearest each point, a little smoothed
+        T = g.Hf[pz, px].astype(np.float64)
+        zz, xx = np.nonzero(own)
+        if len(zz):
+            k = near[zz, xx]
+            s, c = np.bincount(k, weights=g.Hf[zz, xx], minlength=n), np.bincount(k, minlength=n)
+            T = np.where(c > 0, s / np.maximum(c, 1), T)
+        T = np.convolve(np.concatenate([np.full(2, T[0]), T, np.full(2, T[-1])]), np.ones(5) / 5.0, mode="valid")
+        fixed = np.full(n, -1e9)
+        L = int(math.ceil(half)) + 1
+        # each point's row: the path's own cells on its line, the cells a step there runs across
+        zo, xo = np.nonzero(own)
+        io = near[zo, xo]
+        so = np.where(ax[io] == 0, xo + X0, zo + Z0)
+        rows = {}
+        for iz, ix, i, s_ in zip(zo.tolist(), xo.tolist(), io.tolist(), so.tolist()):
+            rows.setdefault((int(region[i]), int(s_)), []).append((iz, ix))
+
+        def touching(i, what):
+            """The cells of `what` beside point i's row (face to face)."""
+            out = []
+            for (iz, ix) in rows.get((int(region[i]), int(station[i])), ()):
+                for (dz, dx) in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+                    qz, qx = iz + dz, ix + dx
+                    if 0 <= qz < SZ and 0 <= qx < SX and what[qz, qx] and not own[qz, qx]:
+                        out.append((qz, qx))
+            return out
+        # a bridge's deck keeps its height, from the landing before it to the landing after it
+        for (bz0, bx1, bx2, bD, broad) in getattr(g, "decks", ()):
+            if broad != name:
+                continue
+            for i in range(n):
+                if abs(P2[i, 1] - bz0) < 0.6 and bx1 - 2 <= int(round(P2[i, 0])) <= bx2 + 2:
+                    fixed[i] = bD
+        wet = g.use[pz, px] == BRIDGE
+        if wet.any():
+            wi = np.nonzero(wet)[0]
+            for i in range(n):
+                j = wi[np.argmin(np.abs(wi - i))]
+                if abs(j - i) <= 2 and fixed[i] < -1e8:
+                    fixed[i] = int(g.h2[pz[j], px[j]]) // 2
+        # where a row of the path meets a way already settled (a road it leaves, a path it joins), it meets it level:
+        # within half a block of every cell of that way it touches, as near as the way allows
+        for i in range(n):
+            if fixed[i] > -1e8:
+                continue
+            hs = [int(g.h2[qz, qx]) for (qz, qx) in touching(i, done)]
+            if hs:
+                fixed[i] = _meet(hs, T[i])
+        # an end: as pinned, else as the way it meets, else as the plot it comes to, else as the ground left it
+        for i in (0, n - 1):
+            pin = PINNED_AT.get(name)
+            if pin is not None and (i == 0) == (pin[0] == "start"):
+                fixed[i] = pin[1]
+                continue
+            if fixed[i] > -1e8:
+                continue
+            ends = range(0, L + 3) if i == 0 else range(n - L - 2, n)
+            if any(fixed[j] > -1e8 for j in ends if 0 <= j < n):           # its rows meet a way already
+                continue
+            R = int(math.ceil(half + 2))
+            hs = []
+            for dz in range(-R, R + 1):
+                for dx in range(-R, R + 1):
+                    iz, ix = pz[i] + dz, px[i] + dx
+                    if 0 <= iz < SZ and 0 <= ix < SX and done[iz, ix] and math.hypot(dx, dz) <= half + 2:
+                        hs.append(int(g.h2[iz, ix]))
+            if hs:
+                fixed[i] = _meet(hs, T[i])
+                continue
+            plot = touching(i, isplot) or [(pz[i] + dz, px[i] + dx) for dz in range(-R, R + 1) for dx in range(-R, R + 1)
+                                           if 0 <= pz[i] + dz < SZ and 0 <= px[i] + dx < SX and
+                                           isplot[pz[i] + dz, px[i] + dx] and math.hypot(dx, dz) <= half + 2]
+            if plot:
+                fixed[i] = int(round(float(np.median([g.Hf[qz, qx] for (qz, qx) in plot]))))
+                continue
+            hf, h2e = float(g.Hf[pz[i], px[i]]), int(g.h2[pz[i], px[i]])
+            fixed[i] = h2e // 2 if (h2e >= 0 and abs(hf - h2e / 2.0) <= 1.5) else int(round(hf))
+        # where no step may come: between points of one station, near the ends, a turn, beside another way
+        can = np.ones(n, bool)
+        can[0] = False
+        can[1:] = (station[1:] != station[:-1]) & (region[1:] == region[:-1])
+        can[:L + 3] = False
+        can[n - L - 2:] = False
+        for i in range(1, n):
+            if region[i] != region[i - 1]:
+                can[max(i - L, 0):i + L + 1] = False
+        for other, (line, oh) in lines.items():
+            if other == name:
+                continue
+            dd = np.sqrt(((P2[:, None, :] - line[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
+            can &= dd > half + oh + 1.5
+        # two fixed heights too close for the steps between them: those steps may come wherever the line changes
+        fx = np.nonzero(fixed > -1e8)[0]
+        for a_, b_ in zip(fx[:-1], fx[1:]):
+            need = abs(int(fixed[b_]) - int(fixed[a_]))
+            if need and int(can[a_ + 1:b_ + 1].sum()) < need:
+                seg = np.arange(a_ + 1, b_ + 1)
+                ok = seg[(station[seg] != station[seg - 1]) & (region[seg] == region[seg - 1])]
+                can[ok if len(ok) >= need else seg] = True
+        q = _grade(T, fixed, can)
+        if q is None:                                                    # too steep for its landings: steps anywhere
+            relaxed.append(name)
+            can2 = np.ones(n, bool)
+            can2[0] = False
+            q = _grade(T, fixed, can2)
+        if q is None:
+            q = np.round(T).astype(np.int32)
+        # the cells: a cell takes the height of the point of its region that stands on its own line (its x where the
+        # region runs along x), so each step is a straight row across the way
+        lookup = {}
+        for i in range(n):
+            lookup.setdefault((int(region[i]), int(station[i])), []).append(i)
+        bz, bx = np.nonzero(band)
+        i0 = near[bz, bx]
+        F = q[i0].astype(np.float64)
+        cc = np.where(ax[i0] == 0, bx + X0, bz + Z0)
+        for m in range(len(bz)):
+            reg, c, i = int(region[i0[m]]), int(cc[m]), int(i0[m])
+            lst = [j for j in lookup.get((reg, c), ()) if abs(j - i) <= 8]
+            if lst:
+                F[m] = q[min(lst, key=lambda j: abs(j - i))]
+                continue
+            # no point stands on this cell's line (the points lie more than a block apart where the way runs
+            # aslant): the higher of the lines on either side, the same for every cell of the line
+            for k in (1, 2):
+                lst = [j for s in (c - k, c + k) for j in lookup.get((reg, s), ()) if abs(j - i) <= 8]
+                if lst:
+                    F[m] = max(q[j] for j in lst)
+                    break
+        o = own[bz, bx]
+        g.h2[bz[o], bx[o]] = (2 * F[o]).astype(np.int32)
+        g.Hf[bz[o], bx[o]] = F[o]
+        g.path_axis[bz[o], bx[o]] = ax[i0[o]]
+        g.path_id[bz[o], bx[o]] = pid
+        free = (g.use[bz, bx] == FREE) & (g.water[bz, bx] < -900) & ~o
+        t = smooth(d[bz, bx], half + 0.5, half + SHOULDER)
+        g.Hf[bz[free], bx[free]] = F[free] * (1 - t[free]) + g.Hf[bz[free], bx[free]] * t[free]
+        done |= own
+        r["h2"] = 2 * q
+    if relaxed:
+        log("paths graded with steps at the turns (too steep for a landing): %s" % ", ".join(relaxed))
+    return g
 
 
 def finish(g):

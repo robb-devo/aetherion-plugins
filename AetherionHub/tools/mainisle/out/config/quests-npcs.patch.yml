@@ -33,16 +33,16 @@ npcs:
     pitch: 0.0
   liquidator:
     world: world
-    x: 15.5
+    x: 53.5
     y: 78.0
-    z: -147.5
+    z: -179.5
     yaw: -90.0
     pitch: 0.0
   isle_clerk:
     world: world
-    x: -4.5
+    x: 64.5
     y: 78.0
-    z: -149.5
+    z: -186.5
     yaw: 0.0
     pitch: 0.0
   trader:
@@ -54,10 +54,10 @@ npcs:
     pitch: 0.0
   auction_house:
     world: world
-    x: 21.5
+    x: 29.5
     y: 78.0
-    z: -169.5
-    yaw: 0.0
+    z: -179.5
+    yaw: -90.0
     pitch: 0.0
   bazaar:
     world: world
@@ -75,7 +75,7 @@ npcs:
     pitch: 0.0
   fence:
     world: world
-    x: -25.5
+    x: -22.5
     y: 78.0
     z: -122.5
     yaw: 0.0
@@ -89,10 +89,10 @@ npcs:
     pitch: 0.0
   bench_cynic:
     world: world
-    x: 32.5
+    x: 17.5
     y: 78.0
-    z: -161.5
-    yaw: 180.0
+    z: -146.5
+    yaw: -90.0
     pitch: 0.0
   dust:
     world: world

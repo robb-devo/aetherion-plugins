@@ -156,7 +156,7 @@ public class ForagingListener implements Listener {
         }
         if (worldName.equals("aether_farm_island") || worldName.startsWith("aether_farm_")) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage("§7Foraging is off on the Farming Isle.");
+            de.aetherion.foraging.isle.ForageText.bar(event.getPlayer(), "§7Foraging is off on the Farming Isle.");
             return;
         }
         // Personal/guild islands: handled in onIslandBreak, after the island's own build protection.
@@ -193,6 +193,13 @@ public class ForagingListener implements Listener {
         TreeJob job = jobs.get(startKey);
         if (job != null && (job.collapsing || job.felling)) {
             event.setCancelled(true);
+            return;
+        }
+        if (job == null && oldHeart(start)) {
+            event.setCancelled(true);
+            de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.AXE, de.aetherion.foraging.isle.ForageText.t(player, "§6The Old Heart", "§6Das Alte Herz"), net.kyori.adventure.text.format.NamedTextColor.GOLD, 100,
+                    de.aetherion.foraging.isle.ForageText.t(player, "§fNever felled. Its wood is the isle's own.", "§fWird nie gefällt. Sein Holz gehört der Insel."),
+                    de.aetherion.foraging.isle.ForageText.t(player, "§7Fell the trees round it.", "§7Fäll die Bäume rundherum."));
             return;
         }
         if (job == null) {
@@ -449,9 +456,6 @@ public class ForagingListener implements Listener {
 
     private static void denyChop(Player player) {
         // The demo never blocks any more (chopping opens when it starts); only "never talked to him" lands here.
-        player.sendMessage(de.aetherion.core.exile.Say.t(player,
-                "§7The §eForager§7 up the hill hands out the axe. Talk to him first.",
-                "§7Der §eForager§7 oben am Hügel gibt dir die Axt. Sprich zuerst mit ihm."));
         ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                 de.aetherion.core.exile.Say.t(player, "→ Forager first · he has the axe", "→ Zuerst zum Forager · er hat die Axt"),
                 net.kyori.adventure.text.format.NamedTextColor.GOLD
@@ -729,7 +733,6 @@ public class ForagingListener implements Listener {
         if (isChopMissCooling(player, job)) {
             long left = missCooldownLeftMs(player, job);
             long sec = Math.max(1L, (left + 999L) / 1000L);
-            player.sendMessage("§cThat trunk needs a moment (§f" + sec + "s§c). Try another tree.");
             ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
                     "This tree · " + sec + "s — other trees free",
                     net.kyori.adventure.text.format.NamedTextColor.RED
@@ -1116,10 +1119,14 @@ public class ForagingListener implements Listener {
 
     private static void announceStreak(Player player, int streak) {
         if (streak == ForagingStrike.HOT_STREAK) {
-            player.sendMessage("§6✦ Five clean fells. §7The glowing spot now stays lit longer. Don't waste it.");
+            de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.AXE, "§6✦ " + de.aetherion.foraging.isle.ForageText.t(player, "Five clean fells", "Fünf saubere Fällungen"),
+                    net.kyori.adventure.text.format.NamedTextColor.GOLD, 100, de.aetherion.foraging.isle.ForageText.t(player, "§7The glowing spot now stays lit longer. Don't waste it.",
+                            "§7Der leuchtende Punkt bleibt jetzt länger. Verschwende ihn nicht."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.7f, 1.5f);
         } else if (streak > ForagingStrike.HOT_STREAK && streak % 10 == 0) {
-            player.sendMessage("§6✦ " + streak + " clean fells. §7The trees have started a support group.");
+            de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.AXE, "§6✦ " + streak + de.aetherion.foraging.isle.ForageText.t(player, " clean fells", " saubere Fällungen"),
+                    net.kyori.adventure.text.format.NamedTextColor.GOLD, 80, de.aetherion.foraging.isle.ForageText.t(player, "§7The trees have started a support group.",
+                            "§7Die Bäume haben eine Selbsthilfegruppe gegründet."));
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BELL, 0.7f, 1.7f);
         }
     }
@@ -1153,11 +1160,14 @@ public class ForagingListener implements Listener {
         if (player != null && player.isOnline()) {
             ForagingFx.miss(player, pulse.missReason(), lost, Math.max(1L, (lockMs + 999L) / 1000L));
             if (secondWind) {
-                player.sendMessage("§b✦ Second Wind §8· §7Sure Grip kept your streak alive.");
+                de.aetherion.foraging.isle.ForageText.bar(player, "§b✦ Second Wind §8· §7" + de.aetherion.foraging.isle.ForageText.t(player, "Sure Grip kept your streak alive.",
+                        "Fester Griff hat deine Serie gerettet."));
             }
             if (taughtMiss.add(pulse.playerId)) {
-                player.sendMessage("§7Left mid-fell. §fThat trunk§7 needs a breather — a few seconds at first,"
-                        + " longer if it keeps happening. §fOther trees are free.");
+                de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.AXE, de.aetherion.foraging.isle.ForageText.t(player, "§7Left mid-fell", "§7Fällung abgebrochen"), net.kyori.adventure.text.format.NamedTextColor.GRAY, 120,
+                        de.aetherion.foraging.isle.ForageText.t(player, "§fThat trunk§7 needs a breather: a few seconds at first, longer if it keeps happening.",
+                                "§fDieser Stamm§7 braucht eine Pause: erst ein paar Sekunden, länger wenn es sich wiederholt."),
+                        de.aetherion.foraging.isle.ForageText.t(player, "§fOther trees are free.", "§fAndere Bäume sind frei."));
             }
             if (isle != null) {
                 isle.onMiss(player, pulse.job.baseLocation());
@@ -1787,11 +1797,22 @@ public class ForagingListener implements Listener {
         return hasConnectedCanopy(block);
     }
 
+    /**
+     * The Old Heart is never felled (2026-12-17): inside the isle's {@code isle-layout.no-fell} box, a log whose walk
+     * reaches {@link #MAX_LOGS} is the mother tree (every fellable tree of the isle has fewer, check.py proves it).
+     * Fellable trees in the same box still fall.
+     */
+    private static boolean oldHeart(Block start) {
+        ForageIsle isle = ForageIsle.get();
+        return isle != null && start != null && isle.inNoFell(start.getLocation()) && collectLogs(start).size() >= MAX_LOGS;
+    }
+
     private void hintLeafless(Player player) {
         if (player == null) {
             return;
         }
-        player.sendMessage("§cOnly living trees can be chopped. Logs without leaves stay put.");
+        de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.AXE, de.aetherion.foraging.isle.ForageText.t(player, "§7Not a living tree", "§7Kein lebender Baum"), net.kyori.adventure.text.format.NamedTextColor.GRAY, 80,
+                de.aetherion.foraging.isle.ForageText.t(player, "§fLogs without leaves stay put.", "§fStämme ohne Laub bleiben stehen."));
     }
 
     private static boolean hasConnectedCanopy(Block start) {
@@ -2086,7 +2107,8 @@ public class ForagingListener implements Listener {
             if (signatures != null) {
                 signatures.noteSignature(player, name);
             }
-            player.sendMessage("§d✦ Rare heartwood §8· §f" + name.replace("isle_heartwood_", "").replace('_', ' '));
+            de.aetherion.foraging.isle.ForageText.note(player, de.aetherion.core.api.BarChrome.Icon.STAR, "§d✦ " + de.aetherion.foraging.isle.ForageText.t(player, "Rare heartwood", "Seltenes Kernholz"),
+                    net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE, 100, "§f" + de.aetherion.foraging.isle.ForageText.pretty(name.replace("isle_heartwood_", "")));
             player.playSound(player.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.4f);
         } catch (Throwable ignored) {
         }

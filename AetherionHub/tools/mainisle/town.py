@@ -365,6 +365,7 @@ def house(w, town, lot, palette, rng, tall=0.35, ground=5):
     jet = {"south": 1} if lot.rank >= 2 else {}                         # a lane is too narrow for a jetty
     deep = lot.rank >= 3                                                # only a wide street takes two steps out
     b = kit.Building(c, style, seed=seed, ground=ground)
+    b.role = getattr(lot, "role", None) or "home"
     gable_front = W <= 7 or (W == 9 and rng.chance(0.45))
     narrow = min(W, D)
     if gable_front:
@@ -401,5 +402,158 @@ def house(w, town, lot, palette, rng, tall=0.35, ground=5):
                 b.dormer(at=rng.pick([n // 2, 3, n - 4]) if W >= 11 else n // 2)
         if rng.chance(0.7):
             b.chimney(rng.int(2, W - 3), max(1, D // 2 + rng.int(-1, 1)))
+    n0 = len(getattr(w, "notes", []))
     b.build()
+    tag_doors(w, n0, b.role)
+    return b
+
+
+def tag_doors(w, n0, role):
+    """The door notes a building left (those after the first n0) learn what the house is for: streetlife.py hangs
+    a trade's sign only over a shop's door."""
+    for n in getattr(w, "notes", [])[n0:]:
+        if n["key"] == "door":
+            n["role"] = role
+
+
+# ----------------------------------------------------------------------------------------------- fine houses
+FORMS = ("gable", "eaves", "corner", "stone", "tower", "workshop", "cross", "hall")
+
+
+def fine(w, town, lot, style, spec, ground=5):
+    """One of a town's few remarkable houses: its form chosen for its place, not by chance (the capital sets each by
+    hand). spec: form (FORMS) and what the form takes:
+      gable     the merchant's tall gable to the street, storeys stepping out twice, an oriel over the door
+      eaves     the burgher's broad house, eaves to the street, a tall wall gable in the middle, an oriel under it
+      corner    a house on a corner: its turret (a hip cap, `cap` spire/needle/steep) on the corner `tower` (local
+                'left'/'right'), one storey proud of the walls below the jetty
+      stone     the stone house of a guild or a rich family: crow-stepped gable to the street, an arched double door
+      tower     a stone tower house (`tw` wide, `floors` high) with a framed house beside it (`side` left/right)
+      workshop  a craftsman's house with its workshop under a lean-to roof beside it (`side`), a wide door there
+      cross     the long house with a gabled wing stepping out to the street (`at` left/right/mid)
+      hall      a broad hall house: stone ground floor, a hip roof, dormers, a wide arched door (guild or office)
+    Common: floors, prof, chimneys [(x, z)], door ('left'/'right'/'mid' or an index), wide, arch, oriel (False to leave
+    it out), dormers [(at, width, height, prof)], jetty (False: none), seed, storey."""
+    W, D = lot.w, lot.d
+    party = lot.local(lot.party)
+    c = lot.canvas(w, town.y)
+    seed = spec.get("seed", lot.id * 31 + town.seed)
+    b = kit.Building(c, style, seed=seed, ground=spec.get("ground", ground), storey=spec.get("storey", 4))
+    b.role = getattr(lot, "role", None) or "home"
+    form = spec["form"]
+    F = spec.get("floors", 3)
+    jet = {"south": 1} if spec.get("jetty", True) else {}
+    wide = spec.get("wide", 1)
+    arch = spec.get("arch", False)
+
+    def door_at(n, default=None):
+        d = spec.get("door", default)
+        if d == "left":
+            return 1 if n >= 7 else None
+        if d == "right":
+            return n - 1 - wide if n >= 7 else None
+        if d == "mid":
+            return (n - wide) // 2
+        return d
+
+    def side(s):
+        return s if s in ("left", "right") else ("right" if (seed % 2) else "left")
+
+    if form == "gable":
+        prof = spec.get("prof", "flare")
+        b.wing(0, 0, W - 1, D - 1, floors=F, axis="z", jetty=jet, party=party, prof=prof,
+               cap=spec.get("cap", 2 if F >= 3 else 1), stone=spec.get("stone", 1))
+        b.door(at=door_at(W, "mid"), wide=wide, arch=arch)                # the door under the oriel
+        if spec.get("oriel", True) and W >= 7:
+            b.oriel(storey=spec.get("oriel_storey", 1))
+        for (at, wd, ht, pr) in spec.get("dormers", ()):
+            b.dormer(face=spec.get("dormer_face", "east"), at=at, width=wd, height=ht, prof=pr)
+    elif form == "eaves":
+        prof = spec.get("prof", "tall")
+        hip = spec.get("roof", "gable")
+        b.wing(0, 0, W - 1, D - 1, floors=F, axis="x", jetty=jet, party=party, prof=prof, roof=hip,
+               stone=spec.get("stone", 1))
+        mid = (W - 1) // 2
+        gw = spec.get("gable_width", 7 if W >= 15 else 5)
+        b.dormer(at=mid, width=gw, height=spec.get("gable_height", 5), prof=spec.get("gable_prof", "tall"))
+        if W >= 17 and spec.get("small", True):
+            b.dormer(at=2, width=3, height=3)
+            b.dormer(at=W - 3, width=3, height=3)
+        b.door(at=door_at(W, "mid"), wide=wide, arch=arch)
+        if spec.get("oriel", True):
+            b.oriel(storey=1, at=mid)
+    elif form == "corner":
+        tw = spec.get("tw", 5)
+        right = side(spec.get("tower")) == "right"
+        jets = dict(jet)
+        bx1, bx2 = (0, W - 2) if right else (1, W - 1)          # the house stands back a cell where the turret is
+        if jets:
+            jets["east" if right else "west"] = 1
+        b.wing(bx1, 0, bx2, D - 2, floors=F, axis=spec.get("axis", "x"), jetty=jets, party=party,
+               prof=spec.get("prof", "tall"), stone=spec.get("stone", 1), plain=spec.get("plain", ()))
+        tx1 = W - tw if right else 0
+        b.wing(tx1, D - tw, tx1 + tw - 1, D - 1, floors=F + 1, stone=spec.get("tower_stone", F + 1), roof="hip",
+               prof=spec.get("cap", "needle"), plain=(), over=0)     # no eave before the top storey's glass
+        n = bx2 - bx1 + 1
+        b.door(at=door_at(n, "left" if right else "right"), wide=wide, arch=arch)
+        if spec.get("oriel", False):
+            b.oriel(storey=1, at=spec["oriel"] if isinstance(spec["oriel"], int) and spec["oriel"] is not True
+                    else None)
+        for (at, wd, ht, pr) in spec.get("dormers", ()):
+            b.dormer(at=at, width=wd, height=ht, prof=pr)
+    elif form == "stone":
+        b.wing(0, 0, W - 1, D - 1, floors=F, stone=F, axis="z", party=party, prof=spec.get("prof", "steep"),
+               crow=True)
+        b.door(at=door_at(W, "mid"), wide=spec.get("wide", 2), arch=spec.get("arch", True))
+        for (at, wd, ht, pr) in spec.get("dormers", ()):
+            b.dormer(face=spec.get("dormer_face", "east"), at=at, width=wd, height=ht, prof=pr)
+    elif form == "tower":
+        tw = spec.get("tw", 7)
+        right = side(spec.get("side")) == "right"
+        tx1 = W - tw if right else 0
+        hx1, hx2 = (0, W - tw) if right else (tw - 1, W - 1)
+        b.wing(hx1, 0, hx2, D - 2, floors=max(2, F - 2), axis=spec.get("axis", "z"), jetty=jet,
+               party=tuple(f for f in party if f == ("west" if right else "east")),
+               prof=spec.get("prof", "flare"))
+        b.wing(tx1, D - tw - 1, tx1 + tw - 1, D - 1, floors=F, stone=F, roof="hip", prof=spec.get("cap", "spire"),
+               party=tuple(f for f in party if f == ("east" if right else "west")), plain=(), over=0)
+        b.door(wing=1, at=door_at(tw, "mid"), wide=1, arch=arch)
+    elif form == "workshop":
+        sw = spec.get("sw", 5)
+        right = side(spec.get("side")) == "right"
+        hx1, hx2 = (0, W - sw) if right else (sw - 1, W - 1)
+        sx1, sx2 = (W - sw, W - 1) if right else (0, sw - 1)
+        b.wing(hx1, 0, hx2, D - 1, floors=F, axis=spec.get("axis", "z"), jetty=jet,
+               party=tuple(f for f in party if f == ("west" if right else "east")), prof=spec.get("prof", "flare"))
+        b.wing(sx1, 2, sx2, D - 1, floors=1, stone=1, roof="lean", low="east" if right else "west",
+               prof="low", party=tuple(f for f in party if f == ("east" if right else "west")))
+        b.door(wing=0, at=door_at(hx2 - hx1 + 1, None), wide=1)
+        b.door(wing=1, at=None, wide=2)
+    elif form == "cross":
+        gw = spec.get("gw", 7 if W <= 13 else 9)
+        at = spec.get("at", "mid")
+        gx = {"left": 0, "right": W - gw}.get(at, (W - gw) // 2)
+        b.wing(0, 0, W - 1, D - 3, floors=F, axis="x", party=party, prof=spec.get("prof", "plain"))
+        wing_party = tuple(f for f in party if (f == "west" and gx == 0) or (f == "east" and gx == W - gw))
+        b.wing(gx, 2, gx + gw - 1, D - 1, floors=F, axis="z", jetty=jet, party=wing_party,
+               prof=spec.get("gable_prof", "flare"), cap=2 if F >= 3 else 1)
+        b.door(wing=1, at=door_at(gw, None), wide=wide, arch=arch)
+        if spec.get("oriel", True) and gw >= 7:
+            b.oriel(wing=1, storey=1)
+    elif form == "hall":
+        b.wing(0, 0, W - 1, D - 1, floors=F, stone=spec.get("stone", 1), axis="x", jetty=jet, party=party,
+               prof=spec.get("prof", "tall"), roof=spec.get("roof", "half"), hh=2)
+        n = W
+        for at in spec.get("dormer_at", (3, n - 4) if n >= 13 else ((n - 1) // 2,)):
+            b.dormer(at=at, width=3, height=3)
+        b.door(at=door_at(W, "mid"), wide=spec.get("wide", 2), arch=spec.get("arch", True))
+        if spec.get("oriel", False):
+            b.oriel(storey=1, at=spec.get("oriel_at"))
+    else:
+        raise ValueError("no such form: %s" % form)
+    for (x, z) in spec.get("chimneys", ()):
+        b.chimney(x, z, rise=spec.get("rise", 2), wide=spec.get("chimney_wide", 1))
+    n0 = len(getattr(w, "notes", []))
+    b.build()
+    tag_doors(w, n0, b.role)
     return b

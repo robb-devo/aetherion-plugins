@@ -22,32 +22,28 @@ fell:
   aim-ticks: 160
   zone-size: 4
 
+# The isle ("The Old Heart", 2026-12-17) is built by AetherionForaging/tools/isle and grafted into the world
+# (mainisle graft.py); no schematic paste any more. return-platform: the return pad's slime (the Hub pad
+# forage_to_origin carries players home). light: the isle's footprint, every isle check reads it.
 forage-isle:
   world: world
-  schematic: Foraging-Eldervale-Island.schem
-  ignore-air: true
-  rotate-y: 180
-  paste:
-    x: 677
-    y: 90
-    z: -116
   return-platform:
     min:
+      x: 556
+      y: 89
+      z: -218
+    max:
       x: 558
       y: 89
-      z: -211
-    max:
-      x: 560
-      y: 89
-      z: -206
+      z: -216
   # Isle footprint only — never writes Area Tools / main island.
   light:
-    min-x: 500
-    max-x: 1070
-    min-y: 50
-    max-y: 220
-    min-z: -500
-    max-z: 30
+    min-x: 528
+    max-x: 980
+    min-y: -50
+    max-y: 246
+    min-z: -421
+    max-z: 12
   scan-step: 4
   area-radius: 120
   auto-scan-if-empty: false
@@ -81,22 +77,29 @@ isle-weather:
   #   snow:
   #     morning: { SNOW: 60, CLEAR: 25, WINDY: 15 }
 
-# Heartwood grove ritual — right-click near grove while holding isle heartwood.
+# Heartwood grove ritual: the rite table is a prop (fo_rite_table) before the Wayshrine with a barrier in its
+# cell; a right-click on that barrier while holding isle heartwood opens the rite.
 rituals:
   enabled: true
-  placed: false
   buff-seconds: 240
   weather-seconds: 300
   grove:
     world: world
-    x: 560.5
-    y: 91.0
-    z: -200.5
-    reach: 4.5
+    x: 619.5
+    y: 90.0
+    z: -146.5
+    reach: 3.5
 
+# Miss Canopy at her post by the landing road. IsleGuideNpc spawns only a placed guide.
 isle-guide:
   enabled: true
-  placed: false
+  placed: true
+  world: world
+  x: 574.5
+  y: 91.0
+  z: -199.5
+  yaw: 180.0
+  pitch: 0.0
   # FancyNPC packet reveal (blocks). Default Fancy is ~10; 48 reads from the pad.
   visibility-distance: 48
 # Foraging Eldervale: hotspots = the Golden Sap isle event (one forest runs rich), bait = the
@@ -112,3 +115,148 @@ bait:
 # Rare heartwood — forage isle only (~3% per paid log). Grove ritual fuel.
 isle-heartwood:
   chance: 0.03
+
+# The isle's walk (written by tools/isle/places.py; the live config gets the same block as a deep patch):
+# gates open at Foraging levels when walked through (ForageGates: a district check turns back players below a
+# gate's level), floors = each forest's lowest ground, the Ember Lift ride, the Old Heart's no-fell box, the
+# reserve behind the Root Door and the landing stage.
+isle-layout:
+  gates:
+    gorge_bridge:
+      display: The Let-Down Bridge
+      level: 12
+      kind: drawbridge
+      opens:
+      - crown
+      - sunscar
+      min:
+        x: 872.0
+        y: 112.0
+        z: -298.0
+      max:
+        x: 880.0
+        y: 126.0
+        z: -294.0
+      turn-back:
+        x: 876.5
+        y: 115.0
+        z: -298.5
+    rangers_gate:
+      display: "The Ranger's Gate"
+      level: 5
+      kind: gatehouse
+      opens:
+      - frostpine
+      min:
+        x: 703.0
+        y: 105.0
+        z: -333.0
+      max:
+        x: 706.0
+        y: 113.0
+        z: -327.0
+      turn-back:
+        x: 701.5
+        y: 106.0
+        z: -329.5
+    root_arch:
+      display: The Root Arch
+      level: 30
+      kind: arch
+      opens:
+      - blossom
+      - heart
+      min:
+        x: 790.0
+        y: 154.0
+        z: -272.0
+      max:
+        x: 793.0
+        y: 162.0
+        z: -266.0
+      turn-back:
+        x: 788.5
+        y: 155.0
+        z: -268.5
+    ember_lift:
+      display: The Ember Lift
+      level: 20
+      kind: lift
+      opens:
+      - gloamwood
+      - brinefall
+      min:
+        x: 721.0
+        y: 125.0
+        z: -109.0
+      max:
+        x: 727.0
+        y: 129.0
+        z: -105.0
+      turn-back:
+        x: 724.5
+        y: 127.0
+        z: -101.5
+  floors:
+    elderwood: 88
+    frostpine: 93
+    crown: 105
+    sunscar: 116
+    gloamwood: 128
+    brinefall: 140
+    blossom: 156
+  lift:
+    display: The Ember Lift
+    level: 20
+    base:
+      x: 724.5
+      y: 126.0
+      z: -106.5
+    top:
+      x: 724.5
+      y: 140.0
+      z: -108.5
+    shaft-min:
+      x: 721.0
+      y: 125.0
+      z: -109.0
+    shaft-max:
+      x: 727.0
+      y: 146.0
+      z: -105.0
+  no-fell:
+    min:
+      x: 737.0
+      y: -55.0
+      z: -238.0
+    max:
+      x: 799.0
+      y: 238.0
+      z: -173.0
+  reserve:
+    display: Heartroot Hollow
+    min:
+      x: 724.0
+      y: 150.0
+      z: -232.0
+    max:
+      x: 790.0
+      y: 176.0
+      z: -176.0
+    door:
+      x: 724.5
+      y: 155.0
+      z: -195.5
+  landing:
+    spot:
+      x: 559.5
+      y: 90.0
+      z: -208.0
+    stage-min:
+      x: 553.0
+      y: 89.0
+      z: -214.0
+    stage-max:
+      x: 565.0
+      y: 93.0
+      z: -202.0

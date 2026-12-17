@@ -1,6 +1,8 @@
 package de.aetherion.quests.editor;
 
+import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.Spoken;
+import de.aetherion.core.api.TalkAccess;
 
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogManager;
@@ -9,8 +11,13 @@ import de.aetherion.quests.editor.gui.EditorItems;
 import de.aetherion.quests.manager.QuestManager;
 import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.model.QuestState;
+import de.aetherion.quests.talk.GuestSpeakers;
+import de.aetherion.quests.talk.TalkUx;
+
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -34,7 +41,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Plays editor-NPC dialogue (chat lines + reply GUI) and runs reply actions.
+ * Plays editor-NPC dialogue and runs reply actions.
+ * <p>
+ * The NPC talks like the story cast (2026-12-17, Robb: "wieso hat er dialog, welcher unten in der mitte kommt?"):
+ * its lines type out in the talk field over its badge, its replies stand beside it as chips, and a quest it offers
+ * comes as the same chips and quest card. Only when the field can't run for this player (classic talk, out of reach,
+ * no FancyNpcs) the lines go to the caption plate and the replies to the chest page, as for every other NPC. What
+ * the NPC answers about a quest's state is its own line too, never the chat.
  * <p>
  * Real mode is what players get. Preview mode (from the studio) plays the same pages but only
  * <em>describes</em> commands and quest actions, so testing never gives items or starts quests.
@@ -49,6 +62,9 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
             "aetherion", "aquest", "questnpc",
             "sudo", "rl", "save-off", "npc", "aethernpc", "npceditor"
     );
+
+    /** Replies the talk field shows beside an NPC; a page with more goes to the chest page. */
+    private static final int MAX_CHIPS = 5;
 
     /** How a conversation is played. {@code stage} = simulated quest stage for previews. */
     public record Mode(boolean preview, QuestState stage, Consumer<Player> onEnd) {
@@ -123,6 +139,10 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
         cancel(player.getUniqueId());
         List<String> lines = page.spokenLines();
         CustomNpc.DialoguePage shown = page;
+        if (inField(player, npc)) {
+            playInField(player, npc, shown, lines, mode);
+            return;
+        }
         if (lines.isEmpty()) {
             afterLines(player, npc, shown, mode, null);
             return;
@@ -153,9 +173,111 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
         speaking.put(playerId, Bukkit.getScheduler().runTaskLater(plugin, step, DialogPace.untilFree(player)));
     }
 
+    /**
+     * The talk field can carry this NPC's talk for {@code player} right now: the field is on for them, the NPC is a
+     * registered guest speaker (it is spawned) and the player stands within the field's reach.
+     */
+    private boolean inField(Player player, CustomNpc npc) {
+        TalkUx ux = TalkUx.get();
+        TalkAccess talk = AetherServices.talk();
+        String id = CustomNpcService.talkId(npc.getId());
+        if (ux == null || talk == null || !ux.enabledFor(player) || !GuestSpeakers.has(id)) {
+            return false;
+        }
+        Location at = GuestSpeakers.locate(id);
+        double reach = ux.reach() + 2.0;
+        return at != null && at.getWorld() != null && at.getWorld().equals(player.getWorld())
+                && at.distanceSquared(player.getLocation()) <= reach * reach;
+    }
+
+    /**
+     * The page in the talk field: the lines on the shared speech clock (paged talk: one click each), then the
+     * replies as chips once the last line has typed out (a paged field holds them itself until all is read).
+     */
+    private void playInField(Player player, CustomNpc npc, CustomNpc.DialoguePage page, List<String> lines, Mode mode) {
+        TalkAccess talk = AetherServices.talk();
+        String id = CustomNpcService.talkId(npc.getId());
+        // another NPC's booked lines give way, as when a story NPC is clicked
+        DialogPace.untilFree(player, id);
+        String last = null;
+        for (String raw : lines) {
+            String line = fill(raw, player);
+            if (line.isBlank()) {
+                continue;
+            }
+            if (talk == null || !talk.say(player, id, line)) {
+                Spoken.line(player, npc.getName(), line);
+                DialogPace.mark(player, id, line);
+            }
+            last = line;
+        }
+        TalkUx ux = TalkUx.get();
+        long wait = ux != null && ux.pagedFor(player) ? 0L : DialogPace.untilReplies(player);
+        UUID playerId = player.getUniqueId();
+        String lastLine = last;
+        speaking.put(playerId, Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            speaking.remove(playerId);
+            if (player.isOnline()) {
+                afterLines(player, npc, page, mode, lastLine);
+            }
+        }, Math.max(1L, wait)));
+    }
+
+    /** The page's replies as chips beside the NPC; false when the field can't take them (then the chest page). */
+    private boolean repliesInField(Player player, CustomNpc npc, CustomNpc.DialoguePage page, Mode mode) {
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || page.choices().size() > MAX_CHIPS || !inField(player, npc)) {
+            return false;
+        }
+        List<TalkAccess.Reply> replies = new ArrayList<>();
+        String npcId = npc.getId();
+        for (CustomNpc.DialogueChoice raw : page.choices()) {
+            CustomNpc.DialogueChoice choice = raw.copy();
+            String label = fill(choice.text(), player);
+            replies.add(new TalkAccess.Reply(label, chipColor(choice.action()), () -> {
+                if (!player.isOnline()) {
+                    return;
+                }
+                player.playSound(player.getLocation(), Sound.UI_BUTTON_CLICK, 0.55f, 1.2f);
+                CustomNpc live = storage.get(npcId);
+                runChoice(player, live != null ? live : npc, choice, mode);
+            }, label));
+        }
+        return talk.replies(player, CustomNpcService.talkId(npcId), replies);
+    }
+
+    private static NamedTextColor chipColor(DialogueAction action) {
+        return switch (action) {
+            case CLOSE -> NamedTextColor.GRAY;
+            case OFFER_QUEST, START_QUEST -> NamedTextColor.GREEN;
+            case TURN_IN_QUEST -> NamedTextColor.GOLD;
+            default -> NamedTextColor.AQUA;
+        };
+    }
+
+    /**
+     * The NPC says {@code line} to {@code player}: in its talk field, else on the caption plate (never the chat).
+     * Used for what it answers about a quest's state and for a reply that can't run.
+     */
+    private void say(Player player, CustomNpc npc, String line) {
+        if (player == null || npc == null || line == null || line.isBlank()) {
+            return;
+        }
+        TalkAccess talk = AetherServices.talk();
+        if (talk == null || !inField(player, npc) || !talk.say(player, CustomNpcService.talkId(npc.getId()), line)) {
+            Spoken.line(player, npc.getName(), line);
+        }
+    }
+
+    private static String t(Player player, String english, String german) {
+        return AetherServices.german(player) ? german : english;
+    }
+
     private void afterLines(Player player, CustomNpc npc, CustomNpc.DialoguePage page, Mode mode, String lastLine) {
         if (!page.choices().isEmpty()) {
-            ChoiceScreen.open(player, npc, page, mode, lastLine);
+            if (!repliesInField(player, npc, page, mode)) {
+                ChoiceScreen.open(player, npc, page, mode, lastLine);
+            }
             return;
         }
         // Legacy behaviour: a page without replies offers the main quest (silently skipped once started).
@@ -196,7 +318,7 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
                             : "§8[Preview] §7Runs §f/" + command + " §7as " + (console ? "the server" : "the player") + ".");
                     end(player, mode);
                 } else {
-                    runCommand(player, choice.target(), console);
+                    runCommand(player, npc, choice.target(), console);
                 }
             }
             case OFFER_QUEST -> {
@@ -275,47 +397,55 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
 
     @Override
     public void offer(Player player, CustomNpc npc, String questId) {
-        if (player == null) {
+        if (player == null || npc == null) {
             return;
         }
         if (questId == null || questId.isBlank()) {
-            player.sendMessage("§7" + npc.getName() + " has nothing for you right now.");
+            say(player, npc, t(player, "I've got nothing for you right now.", "Ich habe gerade nichts für dich."));
             return;
         }
         QuestManager quests = plugin.getQuestManager();
         DialogManager dialogs = plugin.getDialogManager();
         Quest quest = quests == null ? null : quests.getQuest(questId);
         if (quest == null || dialogs == null) {
-            player.sendMessage("§cThat quest isn't available right now.");
+            say(player, npc, t(player, "I've got nothing for you right now.", "Ich habe gerade nichts für dich."));
             plugin.getLogger().warning("Editor NPC " + npc.getId() + " offers unknown quest '" + questId + "'.");
             return;
         }
         QuestState state = quests.getQuestState(player, quest);
+        String title = QuestCatalog.title(quest);
         switch (state == null ? QuestState.AVAILABLE : state) {
-            case AVAILABLE -> dialogs.offerQuestById(player, npc.getName(), quest.getId());
-            case ACTIVE -> player.sendMessage("§7You're already working on §f" + QuestCatalog.title(quest) + "§7.");
-            case READY -> player.sendMessage("§aYou've finished §f" + QuestCatalog.title(quest) + "§a — hand it in!");
-            case COMPLETED -> player.sendMessage("§7You've already completed §f" + QuestCatalog.title(quest) + "§7.");
+            // the offer as chips and the quest card beside the NPC (the chest page only where the field can't run)
+            case AVAILABLE -> dialogs.offerQuestById(player, CustomNpcService.talkId(npc.getId()), npc.getName(),
+                    quest.getId());
+            case ACTIVE -> say(player, npc, t(player, "You're already on it: " + title + ".",
+                    "Daran bist du schon dran: " + title + "."));
+            case READY -> say(player, npc, t(player, "That's " + title + " done, isn't it? Hand it in.",
+                    title + " ist erledigt, oder? Dann gib es ab."));
+            case COMPLETED -> say(player, npc, t(player, "You've done " + title + " already. Thanks again.",
+                    title + " hast du schon erledigt. Danke nochmal."));
         }
     }
 
     @Override
     public void start(Player player, CustomNpc npc, String questId) {
+        if (player == null || npc == null) {
+            return;
+        }
         QuestManager quests = plugin.getQuestManager();
-        if (quests == null || player == null || questId == null || questId.isBlank()) {
-            if (player != null) {
-                player.sendMessage("§7" + npc.getName() + " has nothing for you right now.");
-            }
+        if (quests == null || questId == null || questId.isBlank()) {
+            say(player, npc, t(player, "I've got nothing for you right now.", "Ich habe gerade nichts für dich."));
             return;
         }
         Quest quest = quests.getQuest(questId);
         if (quest == null) {
-            player.sendMessage("§cThat quest isn't available right now.");
+            say(player, npc, t(player, "I've got nothing for you right now.", "Ich habe gerade nichts für dich."));
             plugin.getLogger().warning("Editor NPC " + npc.getId() + " starts unknown quest '" + questId + "'.");
             return;
         }
         if (quests.getQuestState(player, quest) == QuestState.COMPLETED) {
-            player.sendMessage("§7You've already completed §f" + QuestCatalog.title(quest) + "§7.");
+            say(player, npc, t(player, "You've done " + QuestCatalog.title(quest) + " already. Thanks again.",
+                    QuestCatalog.title(quest) + " hast du schon erledigt. Danke nochmal."));
             return;
         }
         quests.startQuest(player, quest);
@@ -323,16 +453,17 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
 
     @Override
     public void turnIn(Player player, CustomNpc npc, String questId) {
+        if (player == null || npc == null) {
+            return;
+        }
         QuestManager quests = plugin.getQuestManager();
-        if (quests == null || player == null || questId == null || questId.isBlank()) {
-            if (player != null) {
-                player.sendMessage("§7" + npc.getName() + " isn't expecting anything from you.");
-            }
+        if (quests == null || questId == null || questId.isBlank()) {
+            say(player, npc, t(player, "I'm not waiting on anything from you.", "Ich warte auf nichts von dir."));
             return;
         }
         Quest quest = quests.getQuest(questId);
         if (quest == null) {
-            player.sendMessage("§cThat quest isn't available right now.");
+            say(player, npc, t(player, "I'm not waiting on anything from you.", "Ich warte auf nichts von dir."));
             plugin.getLogger().warning("Editor NPC " + npc.getId() + " turns in unknown quest '" + questId + "'.");
             return;
         }
@@ -343,20 +474,26 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
             return;
         }
         if (state == QuestState.ACTIVE) {
-            player.sendMessage("§eYou're not done with §f" + title + " §eyet.");
+            say(player, npc, t(player, "Not done with " + title + " yet. Come back when it is.",
+                    title + " ist noch nicht fertig. Komm wieder, wenn es so weit ist."));
             return;
         }
         if (state == QuestState.COMPLETED) {
-            player.sendMessage("§7You've already turned in §f" + title + "§7.");
+            say(player, npc, t(player, "You've handed " + title + " in already.",
+                    title + " hast du schon abgegeben."));
             return;
         }
-        player.sendMessage("§7You don't have §f" + title + " §7active.");
+        say(player, npc, t(player, "You haven't taken " + title + " on yet.",
+                title + " hast du noch gar nicht angenommen."));
     }
 
-    private void runCommand(Player player, String raw, boolean console) {
+    private void runCommand(Player player, CustomNpc npc, String raw, boolean console) {
         String command = sanitize(player, raw);
         if (command == null) {
-            player.sendMessage("§cThat command is not allowed on an NPC.");
+            // the moderator's reply asks for a blocked command: the NPC shrugs, the log says why
+            say(player, npc, t(player, "Hm. Not something I can do.", "Hm. Das kann ich nicht."));
+            plugin.getLogger().warning("Editor NPC " + (npc == null ? "?" : npc.getId())
+                    + ": reply command refused (" + commandProblem(raw) + ")");
             return;
         }
         if (console) {
@@ -434,6 +571,11 @@ public final class DialogueRuntime implements Listener, EditorQuestHook {
 
     public void forget(UUID playerId) {
         cancel(playerId);
+    }
+
+    /** A page of this runtime is still being said to {@code player} (its lines or its replies are on their way). */
+    public boolean speaking(Player player) {
+        return player != null && (speaking.containsKey(player.getUniqueId()) || DialogPace.untilFree(player) > 0L);
     }
 
     @EventHandler

@@ -1,6 +1,5 @@
 package de.aetherion.quests.manager;
 
-import de.aetherion.core.api.Spoken;
 
 
 import de.aetherion.items.AetherionItems;
@@ -552,7 +551,7 @@ public class QuestManager {
 
         String gateFail = de.aetherion.quests.util.QuestSkillGate.failReason(player, quest);
         if (gateFail != null) {
-            de.aetherion.core.api.Spoken.line(player, null, gateFail);
+            de.aetherion.quests.util.QuestSkillGate.tell(player, quest, gateFail);
             return false;
         }
 
@@ -1510,7 +1509,10 @@ public class QuestManager {
                     sendReward(player, amount + " " + name);
                 }
             } else {
-                Spoken.line(player, "§6Lark §8» §7" + amount + " common spheres. Don't eat them.");
+                // Lark's own voice: the talk field when the player stands with her, the caption plate from afar
+                de.aetherion.quests.npc.LivingNpcProfile.say(player, "lark", "Lark", de.aetherion.quests.lang.LangPack
+                        .say(player, "lark.spheres", "{0} common spheres. Don't eat them.")
+                        .replace("{0}", String.valueOf(amount)));
             }
         } catch (ReflectiveOperationException exception) {
             Bukkit.getLogger().warning("[AetherionQuests] Could not give catch spheres.");

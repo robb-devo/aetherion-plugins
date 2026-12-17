@@ -1,8 +1,10 @@
 package de.aetherion.quests.editor;
 
+import de.aetherion.core.api.TalkAccess;
 import de.aetherion.core.npc.FancyNpcFacade;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.api.NpcBadges;
+import de.aetherion.quests.talk.GuestSpeakers;
 import de.aetherion.quests.npc.MojangSkinFetcher;
 import de.aetherion.quests.npc.NpcNametags;
 
@@ -36,6 +38,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * FancyNpcs spawn / move / remove for moderator NPCs. Same stack as living hosts.
+ * <p>
+ * Only {@code editor-npcs.yml} keeps them: the FancyNPC is made with {@code saveToFile false} (FancyNpcs' own
+ * {@code npcs.yml} never holds one), the name hologram is not persistent and the badge lives in memory. Every NPC
+ * is a guest speaker of the talk field ({@link #talkId}), so it talks in the same field over its badge as the
+ * story cast (2026-12-17, Robb: an editor NPC's lines came low in the middle of the screen).
  */
 public final class CustomNpcService {
 
@@ -64,6 +71,11 @@ public final class CustomNpcService {
 
     public static String fancyName(String npcId) {
         return FANCY_PREFIX + npcId.toLowerCase(Locale.ROOT);
+    }
+
+    /** The id the talk field, the badge and the speech clock know this NPC by. */
+    public static String talkId(String npcId) {
+        return "editor_" + (npcId == null ? "" : npcId.toLowerCase(Locale.ROOT));
     }
 
     public static String idFromFancyName(String fancyName) {
@@ -116,6 +128,7 @@ public final class CustomNpcService {
             FancyNpcFacade.spawnForAll(fancyNpc);
             scheduleSkin(fancyNpc, npc, urgent);
             hideVanilla(fancyNpc);
+            registerSpeaker(npc);
             ensureHologram(npc, at);
             return npc;
         } catch (ReflectiveOperationException | RuntimeException ex) {
@@ -145,6 +158,7 @@ public final class CustomNpcService {
             spawn(npc, true);
             return;
         }
+        registerSpeaker(npc);
         ensureHologram(npc, at);
     }
 
@@ -206,6 +220,7 @@ public final class CustomNpcService {
         boolean removed = false;
         if (npcId != null) {
             NpcBadges.release(badgeId(npcId));
+            GuestSpeakers.unregister(talkId(npcId));
         }
         if (available() && npcId != null) {
             try {
@@ -367,7 +382,19 @@ public final class CustomNpcService {
     }
 
     private static String badgeId(String npcId) {
-        return "editor_" + npcId;
+        return talkId(npcId);
+    }
+
+    /**
+     * The NPC as a guest speaker: its lines type out in the talk field over its badge and its replies stand beside it
+     * as chips. The anchor reads the stored spot each time, so a moved NPC talks from where it stands now.
+     */
+    private void registerSpeaker(CustomNpc npc) {
+        String npcId = npc.getId();
+        GuestSpeakers.register(new TalkAccess.Speaker(talkId(npcId), npc.getName(), "§b", null, () -> {
+            CustomNpc now = storage.get(npcId);
+            return now == null ? null : now.location();
+        }));
     }
 
     private void ensureHologram(CustomNpc npc, Location at) {
@@ -438,6 +465,9 @@ public final class CustomNpcService {
     public void shutdown() {
         for (String id : List.copyOf(holograms.keySet())) {
             removeHologram(id);
+        }
+        for (CustomNpc npc : storage.all()) {
+            GuestSpeakers.unregister(talkId(npc.getId()));
         }
     }
 }

@@ -1,12 +1,16 @@
 package de.aetherion.quests.listener;
 
-import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.BarChrome;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.ui.QuestHint;
+import de.aetherion.quests.ui.QuestNote;
 
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
+
+import java.util.List;
 
 /**
  * Soft tip toward the Surveyor the first time you enter the Shabby Mine
@@ -64,10 +68,11 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
         plugin.getPlayerQuestStorage().markStarterKit(player.getUniqueId(), HINT_KEY);
         QuestHint.clearPending(player);
         QuestHint.show(player, "surveyor", "Surveyor · blueprints");
-        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                "→ Surveyor deeper in the mine · blueprints",
-                net.kyori.adventure.text.format.NamedTextColor.AQUA
-        ));
+        // the Surveyor stands at Miner's Leap, not down the mine (the mine got deeper in 2026-12: no one should
+        // go looking for him on its third level); a note under the compass, never over the hotbar (the standing rule)
+        boolean german = de.aetherion.core.api.AetherServices.german(player);
+        QuestNote.show(player, BarChrome.Icon.HINT, "§b➥ Surveyor", NamedTextColor.AQUA,
+                List.of("§f" + (german ? "am Miner's Leap · Blaupausen" : "at Miner's Leap · blueprints")), 140);
     }
 
     /**
@@ -95,11 +100,10 @@ public final class SurveyorMineHintListener implements Listener, Runnable {
         if (!unlocked) {
             return;
         }
-        // no chat lines (house rule): the action bar below carries it
-        ActionBarLane.show(player, net.kyori.adventure.text.Component.text(
-                de.aetherion.core.api.JournalText.t("Workbench unlocked · Journal › Workshop › Recipes"),
-                net.kyori.adventure.text.format.NamedTextColor.GOLD
-        ));
+        // no chat lines, nothing over the hotbar (house rule): a note under the compass carries it
+        QuestNote.show(player, BarChrome.Icon.STAR, "§6" + de.aetherion.core.api.JournalText.t("Workbench unlocked"),
+                NamedTextColor.GOLD, List.of("§f" + de.aetherion.core.api.JournalText.t("Journal › Workshop › Recipes")),
+                140);
     }
 
     private static boolean hasWorkbench(Player player) {

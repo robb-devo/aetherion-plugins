@@ -74,9 +74,12 @@ def _lot(spec, kind="civic"):
 
 
 def _cottages(g):
+    """The cottages along the farm road: two at the north entry, one by the stable. The two that stood west of the
+    road between the farm yard and the Millrace (z 114 and z 127, lots 60 and 61) went in December 2026: they hid
+    the water mill from the yard and the south road and crowded the green. The others keep their lot ids."""
     lots = []
     road = g.h2 >= 0
-    for i, (za, side) in enumerate([(114, -1), (127, -1), (67, 1), (79, 1), (152, 1)]):
+    for i, (za, side) in [(2, (67, 1)), (3, (79, 1)), (4, (152, 1))]:
         zm = za + 3
         xs = np.nonzero(road[zm - P.Z0, -260 - P.X0:-150 - P.X0])[0]
         if not xs.size:
@@ -85,6 +88,7 @@ def _cottages(g):
         lot = T.Lot(lo - 12, za, lo - 5, za + 6, "east", 2) if side < 0 else T.Lot(hi + 5, za, hi + 12, za + 6,
                                                                                   "west", 2)
         lot.id = 60 + i
+        lot.role = "cottage"
         lots.append(lot)
     return lots
 
@@ -244,6 +248,7 @@ def barn(w):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 25 x 20
     b = kit.Building(c, BARNSTYLE, seed=911, ground=5, storey=5, lit=False)
+    b.role = "barn"
     b.wing(0, 0, W - 1, D - 4, floors=2, stone=1, axis="x", prof="plain", roof="half")
     b.wing(W // 2 - 3, D - 8, W // 2 + 3, D - 1, floors=2, stone=1, axis="z", prof="plain")
     b.door(wing=1, wide=3)
@@ -275,6 +280,7 @@ def farmhouse(w):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 11 x 9
     b = kit.Building(c, kit.STYLES["craft"].but(roof=kit.REDTILE), seed=913, ground=5, storey=4)
+    b.role = "home"
     b.wing(0, 0, W - 1, D - 3, floors=2, stone=1, axis="x", prof="tall")
     b.wing(0, 2, 5, D - 1, floors=2, stone=1, axis="z", jetty={"south": 1}, prof="flare")
     b.door(wing=0, at=W - 3)
@@ -352,6 +358,7 @@ def larks(w, g):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 9 x 9
     b = kit.Building(c, kit.STYLES["merchant"].but(roof=kit.TEAL, plaster=kit.CREAM), seed=931, ground=5, storey=4)
+    b.role = "home"                                                      # Lark lives here; the pets live outside
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="z", jetty={"south": 1}, prof="flare")
     b.door(at=2)
     b.dormer(face="east", at=3) if False else None
@@ -387,6 +394,7 @@ def watermill(w, g):
     c = lot.canvas(w, Y)
     W, D = lot.w, lot.d                                                  # 11 x 9
     b = kit.Building(c, MILLSTYLE, seed=941, ground=5, storey=4)
+    b.role = "mill"
     b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="x", prof="tall")
     b.door(at=3)
     b.dormer(at=W - 4)

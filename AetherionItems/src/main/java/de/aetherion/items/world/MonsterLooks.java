@@ -94,7 +94,8 @@ import java.util.concurrent.ThreadLocalRandom;
  *       A lamp creature bursts in its own light, without the game's explosion and without breaking a block.</li>
  * </ul>
  *
- * <p>Only the look changes: health, damage, armour, speed, targets and drops stay the mob's. {@code /monsters}
+ * <p>Only the look changes: health, damage, armour, speed, targets and drops stay the mob's (a spider in a body no
+ * longer walks up walls, {@link CrawlerGrip}). {@code /monsters}
  * shows the staff how many there are and what they cost, {@code /monsters off} (and {@code monsters.bodies: false}
  * in the config) brings the old look back.
  */
@@ -190,6 +191,7 @@ public final class MonsterLooks implements Listener, CommandExecutor, TabComplet
             owner.getCommand("monsters").setTabCompleter(looks);
         }
         Bukkit.getScheduler().runTaskTimer(owner, MonsterLooks::lures, 40L, 5L);
+        CrawlerGrip.register(owner);
         // BossEngine may enable after us: the proof line and the bodies of what is already standing come later
         Bukkit.getScheduler().runTaskLater(owner, () -> {
             int again = 0;
@@ -473,6 +475,8 @@ public final class MonsterLooks implements Listener, CommandExecutor, TabComplet
             reveal(mob);
             return false;
         }
+        // a spider in a body keeps its feet on the ground (Robb 2026-12-17: a crab does not walk up walls)
+        CrawlerGrip.hold(mob);
         return true;
     }
 

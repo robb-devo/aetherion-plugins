@@ -225,6 +225,8 @@ public class AetherionItems extends JavaPlugin {
         new de.aetherion.items.world.TestArenaGuard(this, testArena);
         new de.aetherion.items.world.ShabbyMineGuard(this);
         new de.aetherion.items.world.NaturalSpawnGuard(this);
+        // land animals on the main island's world come only from us (pens, pets, bosses, the Farming events)
+        de.aetherion.items.world.LandAnimals.start(this);
         de.aetherion.items.world.AnimalPens animalPens = new de.aetherion.items.world.AnimalPens(this);
         if (getCommand("handbook") != null) {
             de.aetherion.items.menu.HandbookBook handbook = new de.aetherion.items.menu.HandbookBook();

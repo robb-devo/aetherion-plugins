@@ -2,9 +2,14 @@
 
 The plan: the High Street comes up from the harbour through the Harbour Gate, runs to Ledger's Court (the heart:
 Miss Ledger's desk before Ledger Hall and its bell tower) and leaves by the South Gate; the Farm Road and the Timber
-Road leave the court west and east through their gates. A ring of four streets lies half way to the wall, lanes cut
-the blocks, the market opens inside the Harbour Gate. Special buildings take their plots first; every other street
-front is set with houses by town.frontage().
+Road leave the court west and east through their gates. A ring of four streets lies half way to the wall, the market
+opens inside the Harbour Gate. Special buildings take their plots first.
+
+Fewer houses, each one drawn for its place (Robb, 2026-12-17: "weniger haeuser, dafuer extrem krass"): about forty
+fine houses (town.fine) set by hand in HOUSES, every one with its role; one shop for each trade, the food by the
+market, the luxuries on the High Street, the crafts round the Well Square; turrets and tall gables where a street
+turns or ends; gardens between them; three small squares where rows of houses stood (the Hall Garden, the Well
+Square, the Guild Square).
 """
 import math
 import os
@@ -36,15 +41,19 @@ STREETS = [
     ("Lantern Walk", [(-44, -102), (72, -102)], 5),
     ("Guild Street", [(72, -102), (72, -214)], 5),
 ]
-LANES = [
-    ("Bell Lane", [(-42, -190), (28, -190)], 3),
-    ("Scribes' Lane", [(36, -190), (69, -190)], 3),
-    ("Hall Lane", [(-20, -188), (-20, -142)], 3),
+LANES = [                                         # (Bell Lane and Hall Lane went with the rows they carried)
+    ("Scribes' Lane", [(36, -188), (69, -188)], 3),                   # the High Street to the Guild Square
+    ("Garden Walk", [(-18, -142), (-18, -183), (-13, -183)], 3),      # the Farm Road to the Hall Garden
     ("Smith Lane", [(24, -120), (69, -120)], 3),
     ("Tanners' Lane", [(-42, -120), (16, -120)], 3),
 ]
 COURT = P.COURT
 MARKET = (36, -240, 74, -216)
+GARDEN = (-14, -209, 11, -180)                    # the Hall Garden behind Ledger Hall: lawns, a walk, trees
+WELL_SQUARE = (-41, -158, -29, -142)              # the crafts' square where Coopers' Lane meets the Farm Road
+GUILD_SQUARE = (51, -186, 69, -174)               # before the Guild Hall, beside the Counting House
+GUILD_GATE = (51, -173, 54, -162)                 # the passage from the court's corner up to the Guild Square
+WELL = (-35, -150)
 
 # plots of the special buildings: name -> (x1, z1, x2, z2, the way its front looks)
 PLOTS = {
@@ -76,14 +85,109 @@ PAVE = {
 }
 
 S = kit.STYLES
-PALETTE = [
-    (S["redwood"], 3.0),                                                  # stone, cream, red tile
-    (S["merchant"], 2.0),                                                 # brick, cream, red tile
-    (S["burgher"].but(roof=kit.REDTILE), 1.6),                            # stone, white, red tile
-    (S["burgher"], 2.2),                                                  # stone, white, slate
-    (S["redwood"].but(roof=kit.SLATE, plaster=kit.SAND), 0.8),            # ochre under slate
-    (S["craft"], 1.4),                                                    # fieldstone, white, shingle
-    (S["merchant"].but(plaster=kit.WHITE, roof=kit.SHINGLE), 0.8),
+# the fine houses' materials by name (the old weighted PALETTE went with the old rows)
+LOOKS = {
+    "redwood": S["redwood"],                                              # stone, cream, red tile
+    "ochre": S["redwood"].but(roof=kit.SLATE, plaster=kit.SAND),          # ochre under slate
+    "merchant": S["merchant"],                                            # brick, cream, red tile
+    "merchant_white": S["merchant"].but(plaster=kit.WHITE, roof=kit.SHINGLE),
+    "burgher": S["burgher"],                                              # stone, white, slate
+    "burgher_red": S["burgher"].but(roof=kit.REDTILE),
+    "craft": S["craft"],                                                  # fieldstone, white, shingle
+    "craft_daub": S["craft"].but(plaster=kit.DAUB),
+    "guild": S["guild"],                                                  # tuff, white, teal
+    "guild_brick": S["guild"].but(base=kit.BRICK, quoin="stone_bricks"),  # brick ashlar under teal
+    "brick": S["merchant"].but(base=kit.BRICK, roof=kit.SLATE),           # brick, cream, slate
+}
+
+# the houses, each drawn for its place: name, (x1, z1, x2, z2), the way its front looks, role, looks, spec (town.fine)
+HOUSES = [
+    # the High Street: the luxuries
+    ("jeweller", (15, -211, 27, -199), "east", "shop:jeweller", "redwood",
+     dict(form="corner", tower="right", floors=3, cap="needle", prof="tall", chimneys=[(3, 4)])),
+    ("clockmaker", (17, -197, 27, -189), "east", "shop:clock", "merchant",
+     dict(form="gable", floors=4, prof="steep", chimneys=[(4, 3)])),
+    ("apothecary", (36, -215, 48, -205), "north", "shop:apothecary", "guild",
+     dict(form="corner", tower="right", floors=3, cap="spire", prof="tall", chimneys=[(4, 4)],
+          plain=("east",))),
+    ("bookseller", (37, -202, 49, -190), "west", "shop:books", "burgher",
+     dict(form="eaves", floors=3, prof="tall", wide=2, arch=True, chimneys=[(2, 5), (10, 5)])),
+    # the market: the food
+    ("baker", (55, -215, 67, -205), "north", "shop:baker", "craft",
+     dict(form="eaves", floors=2, prof="tall", oriel=False, door="mid", wide=2, chimneys=[(9, 4)],
+          chimney_wide=2, rise=3)),
+    ("butcher", (76, -232, 84, -220), "west", "shop:butcher", "merchant_white",
+     dict(form="eaves", floors=2, prof="flare", gable_width=5, chimneys=[(3, 3)])),
+    # the Guild Square
+    ("guildhall", (53, -201, 69, -190), "south", "office", "guild",
+     dict(form="hall", floors=2, stone=1, roof="gable", prof="tall", oriel=True, oriel_at=12, door=4,
+          dormer_at=(3, 8, 13), chimneys=[(8, 5)])),
+    ("timber_corner", (56, -172, 68, -163), "south", "home", "burgher",
+     dict(form="corner", tower="left", floors=3, cap="needle", prof="tall", chimneys=[(8, 3)])),
+    # the Timber Road and Guild Street
+    ("carpenter", (77, -173, 89, -163), "south", "workshop:carpenter", "craft",
+     dict(form="workshop", side="right", floors=2, prof="flare", sw=5, chimneys=[(3, 4)])),
+    ("timber_south", (77, -154, 89, -144), "north", "home", "merchant_white",
+     dict(form="cross", floors=3, at="mid", chimneys=[(2, 3)])),
+    ("guild_east", (77, -205, 87, -193), "west", "home", "ochre",
+     dict(form="eaves", floors=3, prof="tall", chimneys=[(3, 4), (10, 4)])),
+    ("guild_lower", (77, -133, 87, -121), "west", "home", "burgher_red",
+     dict(form="gable", floors=3, prof="flare", chimneys=[(5, 3)])),
+    ("walk_end", (76, -110, 84, -100), "west", "home", "guild_brick",
+     dict(form="stone", floors=2, storey=5, ground=6, prof="steep")),
+    # the south: the forge's quarter
+    ("armourer", (47, -99, 59, -89), "north", "shop:armourer", "brick",
+     dict(form="stone", floors=2, storey=5, ground=6, prof="steep", dormers=[(5, 3, 3, "plain")],
+          dormer_face="east")),
+    ("forge_row", (62, -99, 70, -90), "north", "home", "craft",
+     dict(form="gable", floors=2, prof="flare", oriel=False, chimneys=[(4, 3)])),
+    ("tavern", (3, -98, 14, -86), "east", "tavern", "merchant",
+     dict(form="cross", floors=2, at="right", gw=7, chimneys=[(3, 3), (9, 3)])),
+    ("lantern_west", (-31, -99, -19, -89), "north", "home", "burgher",
+     dict(form="eaves", floors=3, prof="plain", chimneys=[(3, 4)])),
+    ("lantern_tower", (26, -117, 38, -106), "south", "home", "burgher_red",
+     dict(form="tower", side="right", floors=5, tw=7, cap="spire", prof="flare")),
+    ("smith_row", (48, -117, 58, -106), "south", "home", "redwood",
+     dict(form="gable", floors=3, prof="tall", chimneys=[(5, 4)])),
+    ("library_back", (54, -133, 66, -124), "south", "home", "craft_daub",
+     dict(form="hall", floors=2, stone=1, roof="half", prof="plain", wide=1, arch=False, chimneys=[(6, 4)])),
+    # the Farm Road and the crafts' quarter round the Well Square
+    ("tailor", (-27, -135, -15, -124), "north", "shop:tailor", "merchant_white",
+     dict(form="cross", floors=3, at="left", chimneys=[(9, 3)])),
+    ("farm_road", (-12, -135, -2, -125), "north", "home", "craft",
+     dict(form="gable", floors=2, prof="flare", chimneys=[(5, 3)])),
+    ("walk_west", (-38, -117, -26, -106), "south", "home", "redwood",
+     dict(form="eaves", floors=2, prof="tall", chimneys=[(3, 4), (9, 4)])),
+    ("walk_mid", (-14, -117, -2, -106), "south", "home", "ochre",
+     dict(form="cross", floors=2, at="left", chimneys=[(9, 3)])),
+    ("south_street", (3, -117, 14, -106), "east", "home", "merchant",
+     dict(form="gable", floors=3, prof="flare", chimneys=[(5, 3)])),
+    ("cobbler", (-40, -172, -29, -161), "south", "shop:cobbler", "burgher_red",
+     dict(form="gable", floors=3, prof="flare", chimneys=[(5, 4)])),
+    ("potter", (-28, -157, -20, -145), "west", "shop:potter", "craft",
+     dict(form="workshop", side="left", floors=2, prof="flare", sw=5, axis="x", chimneys=[(8, 3)])),
+    ("cooper", (-40, -198, -30, -186), "west", "workshop:cooper", "craft_daub",
+     dict(form="workshop", side="right", floors=2, prof="flare", sw=5, chimneys=[(3, 4)])),
+    ("chandlers_corner", (-40, -211, -29, -201), "north", "home", "merchant",
+     dict(form="eaves", floors=3, prof="tall", gable_width=5, chimneys=[(3, 4)])),
+    ("garden_house", (-26, -204, -16, -192), "east", "home", "guild",
+     dict(form="eaves", floors=2, prof="tall", gable_width=5, chimneys=[(3, 4), (9, 4)])),
+    # Chandlers' Row, north side
+    ("chandler", (-24, -229, -12, -218), "south", "shop:chandler", "merchant",
+     dict(form="cross", floors=3, at="right", chimneys=[(3, 3)])),
+    ("row_house", (-6, -230, 5, -218), "south", "home", "burgher",
+     dict(form="eaves", floors=3, prof="tall", gable_width=5, chimneys=[(3, 5), (8, 5)])),
+    ("orchard_house", (-42, -230, -32, -219), "south", "home", "craft",
+     dict(form="gable", floors=2, prof="flare", chimneys=[(5, 4)])),
+    # between Coopers' Lane and the wall
+    ("tower_house", (-60, -220, -48, -208), "east", "home", "burgher_red",
+     dict(form="tower", side="left", floors=5, tw=7, cap="spire", prof="flare")),
+    ("coopers_west", (-62, -194, -50, -182), "east", "home", "redwood",
+     dict(form="eaves", floors=3, prof="tall", chimneys=[(3, 4), (9, 4)])),
+    ("saddler", (-60, -156, -48, -144), "south", "shop:saddler", "craft",
+     dict(form="corner", tower="right", floors=2, cap="steep", prof="flare", chimneys=[(3, 4)])),
+    ("farm_gate", (-62, -134, -52, -123), "north", "home", "burgher_red",
+     dict(form="gable", floors=3, prof="tall", chimneys=[(5, 4)])),
 ]
 
 
@@ -189,12 +293,16 @@ def court(w, t):
             w.set(x, y + 1, z, "polished_tuff")
             w.set(x, y + 2, z, "tuff_brick_wall")
             kit.lamp(c, x, y + 3, z, "post")
-    for d, (dx, dz) in kit.DIRS.items():
-        kit.note(c, "bench", fx + 8 * dx, y + 1, fz + 8 * dz, facing=d)
+    # two benches look at the fountain from its far sides (the spawn's side stays open: the first view is calm)
+    for d in ("south", "east"):
+        dx, dz = kit.DIRS[d]
+        kit.note(c, "bench", fx + 8 * dx, y + 1, fz + 8 * dz, facing=kit.OPP[d])
 
 
 def market(w, t):
-    """Anchor Market: the market cross on its steps; the stalls are props (their places are noted)."""
+    """Anchor Market: the market cross on its steps; five stalls, each selling one thing that lies on its counter,
+    each with its keeper before it (the trader's produce and the gear trader's arms in the middle; the draper, the
+    bee-keeper and the flower-seller at the edges); two limes give shade on the side toward the inn."""
     mx, mz = MARKET_CROSS
     y = t.y
     for r, yy in ((2, 1), (1, 2)):
@@ -214,43 +322,78 @@ def market(w, t):
     for dx in (-1, 1):
         w.set(mx + dx, y + 7, mz, stair("stone_brick", "west" if dx > 0 else "east", top=True))
     c = Canvas(w, 0, 0, 0)
-    x1, z1, x2, z2 = MARKET
     import flora
     rng = Rng(7711)
-    for tx in (41, 55, 69):                                             # three limes in the market's north row
+    for (tx, tz) in LIMES:
         for dx in (-1, 0, 1):
             for dz in (-1, 0, 1):
-                w.set(tx + dx, y, -237 + dz, "coarse_dirt" if (dx == 0 and dz == 0) else
+                w.set(tx + dx, y, tz + dz, "coarse_dirt" if (dx == 0 and dz == 0) else
                       ("polished_andesite" if dx == 0 or dz == 0 else "stone_bricks"))
-        flora.small_tree(w, tx, y + 1, -237, rng, "plum", size=1.25)
-    keeper = {(48, -230): "trader", (62, -230): "gear_trader"}          # two stalls have their trader before them
-    for i, (sx, sz) in enumerate([(42, -230), (48, -221), (62, -221), (68, -230), (42, -221), (68, -221),
-                                  (48, -230), (62, -230)]):
-        kit.note(c, "stall", sx, y + 1, sz, n=i, facing="south" if sz < mz else "north",
-                 npc=keeper.get((sx, sz)))
+        flora.small_tree(w, tx, y + 1, tz, rng, "plum", size=1.25)
+    for i, (who, kind, (kx, kz), face, goods) in enumerate(STALLS):
+        dx, dz = kit.DIRS[face]
+        sx, sz = kx - 2 * dx, kz - 2 * dz                               # the stall behind its keeper
+        kit.note(c, "stall", sx, y + 1, sz, n=i, facing=face, kind=kind,
+                 npc=who if who in ("trader", "gear_trader") else None)
+        for key, (gx, gz) in goods:                                     # its wares beside it, never before the keeper
+            kit.note(c, key, gx, y + 1, gz, face=face)
+
+
+# the market's stalls: keeper (a live id or the stall's stage name), the stall's model, the keeper's feet, the way they
+# look (the stall stands two cells behind them), the wares set out beside the stall
+STALLS = [
+    ("trader", "stall_produce", (48, -228), "south", [("sacks", (45, -230)), ("baskets", (51, -231))]),
+    ("gear_trader", "stall_gear", (62, -228), "south", [("weaponrack", (65, -230))]),
+    ("stall_cloth", "stall_cloth", (70, -237), "south", []),
+    ("stall_honey", "stall_honey", (38, -221), "north", [("hive", (41, -218))]),
+    ("stall_flowers", "stall_flowers", (71, -220), "north", [("flowerbox", (68, -218)), ("tubbush", (74, -218))]),
+]
+LIMES = [(41, -237), (55, -237)]
 
 
 # the people of the town who have no house of their own: npc id, x, z, the way they look, what stands with them
+# (Robb, 2026-12-17: the spawn was crowded and nobody stood where they belong. Miss Ledger alone keeps the court
+# before her hall, at her desk; each of the others has a place of their own, away from the first view.)
 CAST = [
-    ("bench_cynic", 32, -162, "north", [("sit", 0, 0)]),                    # his bench: the fountain's north one
-    ("liquidator", 15, -148, "east", [("crystaldesk", -2, 0)]),             # the Crystal Desk at the bell tower's foot
-    ("isle_clerk", -5, -150, "south", [("registrydesk", 0, -2), ("noticeboard", 4, -2)]),   # the hall's south yard
-    ("trader", 48, -228, "south", []),
-    ("gear_trader", 62, -228, "south", []),
+    ("ledger", None, None, "east", [("writingdesk", -2, 0)]),              # her desk behind her (her stage: civic.hall)
+    ("bench_cynic", 17, -147, "east", [("sit", 0, 0)]),                     # his own bench in the bell tower's
+                                                                            # afternoon shade, the fountain before him
+    ("liquidator", 53, -180, "east", [("crystaldesk", -2, 0)]),             # the Crystal Desk against the Counting
+                                                                            # House, on the Guild Square
+    ("isle_clerk", 64, -187, "south", [("registrydesk", 0, -2)]),           # the island registry before the Guild Hall
+    ("auction_house", 29, -180, "east", [("tallydesk", 0, -5)]),            # the Exchange's corner on the High Street
+                                                                            # (the stage civic.exchange left is moved)
     ("lost_tourist", 55, -218, "north", []),                                # under the market cross, map in hand
     ("bookie", 30, -121, "south", [("oddsboard", -4, 0)]),                  # behind the casino, in Smith Lane
-    ("fence", -26, -123, "south", [("fencecrates", 4, 0)]),                 # a back door in Tanners' Lane
+    ("fence", -23, -123, "south", [("fencecrates", 5, 0)]),                 # the tailor's back door in Tanners' Lane
 ]
+NOTICE_BOARD = (68, -189, "south")                                         # the Guild Hall's board (contracts, later)
 
 
 def cast(w, t):
     c = Canvas(w, 0, 0, 0)
     y = t.y
+    stages = {n.get("name"): n for n in getattr(w, "notes", []) if n["key"] == "stage"}
     for name, x, z, face, things in CAST:
-        kit.note(c, "stage", x, y + 1, z, name=name, facing=face)
+        if x is None:                                                   # a stage a building left: only its things
+            s = stages[name]
+            x, z, yy = s["x"], s["z"], s["y"]
+        elif name in stages:                                            # a stage a building left, moved here
+            s = stages[name]
+            s["x"], s["z"], s["facing"], yy = x, z, face, y + 1
+        else:
+            yy = y + 1
+            kit.note(c, "stage", x, yy, z, name=name, facing=face)
         for key, dx, dz in things:
-            if key != "sit":
-                kit.note(c, key, x + dx, y + 1, z + dz, facing=face)
+            if key == "sit":
+                kit.note(c, "bench", x, yy, z, facing=face)               # the bench the NPC sits on: its own cell
+            else:
+                kit.note(c, key, x + dx, yy, z + dz, facing=face)
+    for (who, kind, (kx, kz), face, goods) in STALLS:                   # the market's keepers
+        kit.note(c, "stage", kx, y + 1, kz, name=who, facing=face)
+    bx, bz, bf = NOTICE_BOARD
+    kit.note(c, "noticeboard", bx, y + 1, bz, facing=bf)
+    w.marks["notice_board"] = [bx + 0.5, y + 1.0, bz + 0.5]
     w.marks["spawn_capital"] = list(P.SPAWN)
     w.marks["market_cross"] = [MARKET_CROSS[0] + 0.5, y + 1.0, MARKET_CROSS[1] + 3.5]
     w.marks["fountain"] = [FOUNTAIN[0] + 0.5, y + 1.0, FOUNTAIN[1] + 0.5]
@@ -353,28 +496,74 @@ def yards(w, t, rng, log=print):
 
 
 def dressing(w, t):
-    """The squares' own dress (all of it props): the town's standards before the hall, its long banner on the bell
-    tower, clipped trees in tubs where the court's outer ring crosses its diagonals, stores beside the market's
-    stalls."""
+    """The squares' own dress (all of it props): the town's standards either side of the hall's steps and its long
+    banner on the bell tower; benches where one would sit (the Hall Garden, the Well Square's well, the Guild
+    Square); nothing else stands on the court."""
     c = Canvas(w, 0, 0, 0)
     y = t.y
-    fx, fz = FOUNTAIN
     for z in (-158, -170):                                              # either side of the hall's steps
         kit.note(c, "banner_pole", 15, y + 1, z, text="town", face="east")
     kit.note(c, "banner", 13, y + 10, -147, face="east", text="town", kind="tall")
-    for sx in (-1, 1):
+    wx, wz = WELL
+    kit.note(c, "well", wx, y + 1, wz)
+    kit.note(c, "bench", wx + 4, y + 1, wz - 5, facing="south", optional=True)
+    import flora                                                        # the Guild Square: a lime with a seat
+    lx, lz = 63, -179
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            w.set(lx + dx, y, lz + dz, "coarse_dirt" if (dx == 0 and dz == 0) else
+                  ("polished_andesite" if dx == 0 or dz == 0 else "stone_bricks"))
+    flora.small_tree(w, lx, y + 1, lz, Rng(7731), "plum", size=1.25)
+    kit.note(c, "bench", lx - 1, y + 1, lz + 3, facing="north", optional=True)
+
+
+WALK = Mix([("gravel", 4), ("andesite", 1.4), ("coarse_dirt", 0.8), ("tuff", 0.4)], scale=1.8, seed=431)
+RIM = Mix([("polished_andesite", 3), ("stone_bricks", 1.2)], scale=1.5, seed=433)
+BEDS = ("poppy", "cornflower", "oxeye_daisy", "allium", "azure_bluet", "white_tulip", "pink_tulip", "red_tulip")
+
+
+def garden(w, t, rng):
+    """The Hall Garden behind Ledger Hall, where a row of houses and Bell Lane stood: a cross of gravel walks with
+    a round pool where they meet, four lawns inside low box hedges, a tree in each, flower beds along the walks,
+    benches round the pool. Open to Chandlers' Row and, by the Garden Walk, to the Farm Road."""
+    import flora
+    x1, z1, x2, z2 = GARDEN
+    y = t.y
+    cx, cz = (x1 + x2) // 2, (z1 + z2) // 2
+    c = Canvas(w, 0, 0, 0)
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            d = math.hypot(x - cx, z - cz)
+            walk = abs(x - cx) <= 1 or abs(z - cz) <= 1 or 3.6 <= d <= 5.4
+            edge = x in (x1, x2) or z in (z1, z2)
+            for yy in range(y + 1, y + 4):
+                if not w.is_air(x, yy, z):
+                    w.set(x, yy, z, "air")
+            if d < 2.6:                                                 # the pool
+                w.set(x, y - 1, z, "stone_bricks")
+                w.set(x, y, z, "water")
+            elif d < 3.6:                                               # its rim
+                mix_set(c, x, y, z, RIM)
+                w.set(x, y + 1, z, slab("stone_brick"))
+            elif walk:
+                mix_set(c, x, y, z, WALK)
+            else:
+                w.set(x, y, z, "grass_block")
+                near = min(abs(x - cx) - 2, abs(z - cz) - 2, d - 5.4)    # cells from the walks
+                if edge or near <= 1.0:
+                    if edge and (abs(x - cx) <= 3 or abs(z - cz) <= 3):
+                        continue                                        # the walks come in through the hedge
+                    if near <= 1.0 and not edge:
+                        w.set(x, y + 1, z, BEDS[int((x * 7 + z * 13) % len(BEDS))] if (x + z) % 3 else "short_grass")
+                    else:
+                        w.set(x, y + 1, z, "azalea_leaves[persistent=true]")
+    for sx in (-1, 1):                                                  # a tree in each lawn
         for sz in (-1, 1):
-            kit.note(c, "tubtree", fx + 11 * sx, y + 1, fz + 11 * sz, face="south", optional=True)
-    mx, mz = MARKET_CROSS
-    goods = ("sacks", "case", "pots", "cask", "crate", "case", "sacks", "pots")
-    for i, (sx, sz) in enumerate([(42, -230), (48, -221), (62, -221), (68, -230), (42, -221), (68, -221),
-                                  (48, -230), (62, -230)]):
-        back = -1 if sz < mz else 1                                     # behind the stall, away from its buyers
-        side = 2 if i % 2 else -2
-        kit.note(c, goods[i], sx + side, y + 1, sz + back, face="south" if sz < mz else "north", optional=True)
-        if i % 3 == 0:
-            kit.note(c, goods[(i + 3) % 8], sx - side, y + 1, sz + back, face="south" if sz < mz else "north",
-                     optional=True)
+            tx, tz = cx + sx * (x2 - x1 + 2) // 4, cz + sz * (z2 - z1 + 2) // 4
+            kind = ("cherry", "pear", "apple", "plum")[(sx + 1) + (sz + 1) // 2]
+            flora.small_tree(w, tx, y + 1, tz, rng, kind, size=1.25)
+    for sx, sz in ((-1, -1), (1, 1)):                                   # two benches on the ring look at the pool
+        kit.note(c, "bench", cx + 4 * sx, y + 1, cz + 3 * sz, facing="east" if sx < 0 else "west", optional=True)
 
 
 def plan(g):
@@ -386,9 +575,37 @@ def plan(g):
     g.h2[inside] = -1
 
 
-def layout(log=print):
-    t = T.Town("lullvane", BOX, Y, seed=77)
-    return t
+def layout(t):
+    """Streets, squares, the special buildings' plots and the house lots on the town's grid (the wall, its towers
+    and gates already marked). Returns the plots by name."""
+    for name, pts, wd in MAIN:
+        t.street(pts, wd, rank=3)
+    t.square(*COURT)
+    t.square(*MARKET)
+    for name, pts, wd in STREETS:
+        t.street(pts, wd, rank=2)
+    for name, pts, wd in LANES:
+        t.street(pts, wd, rank=1)
+    t.square(*WELL_SQUARE, rank=3)
+    t.square(*GUILD_SQUARE, rank=3)
+    t.square(*GUILD_GATE, rank=3)
+    gx1, gz1, gx2, gz2 = GARDEN
+    t.use[t.sl(gx1, gz1, gx2, gz2)] = T.GREEN
+    plots = {}
+    for name, (x1, z1, x2, z2, face) in PLOTS.items():
+        plots[name] = t.reserve(x1, z1, x2, z2, kind=name, face=face)
+    for name, (x1, z1, x2, z2), face, role, looks, spec in HOUSES:
+        s = t.sl(x1, z1, x2, z2)
+        if not (t.use[s] == T.FREE).all():
+            raise ValueError("house %s: its lot is not free (%s)" % (name, sorted(set(t.use[s].ravel().tolist()))))
+        lot = T.Lot(x1, z1, x2, z2, face, 3, "house")
+        lot.role, lot.name = role, name
+        t._add(lot)
+        dx, dz = T.DIRS[face]
+        fx, fz = ((x1 + x2) // 2 + dx * ((x2 - x1) // 2 + 2), (z1 + z2) // 2 + dz * ((z2 - z1) // 2 + 2))
+        lot.rank = int(t.rank[fz - t.z0, fx - t.x0]) if t.get(fx, fz) in (T.STREET, T.SQUARE) else 2
+    t.open_sides()
+    return plots
 
 
 def build(w, g, log=print):
@@ -402,21 +619,7 @@ def build(w, g, log=print):
         ramparts.tower(w, t, x, z, size=7, floors=3, seed=i)
     for name, (gx, gz, side) in P.GATES.items():
         ramparts.gatehouse(w, t, gx, gz, side, name=name, seed=len(name))
-    for name, pts, wd in MAIN:
-        t.street(pts, wd, rank=3)
-    t.square(*COURT)
-    t.square(*MARKET)
-    for name, pts, wd in STREETS:
-        t.street(pts, wd, rank=2)
-    for name, pts, wd in LANES:
-        t.street(pts, wd, rank=1)
-    plots = {}
-    for name, (x1, z1, x2, z2, face) in PLOTS.items():
-        plots[name] = t.reserve(x1, z1, x2, z2, kind=name, face=face)
-    t.frontage((4, 3), {7: 3, 9: 3, 11: 2.2, 13: 1}, {11: 3, 13: 2, 9: 2}, pg=0.75)
-    t.frontage((2,), {5: 0.8, 7: 3, 9: 3, 11: 1.5}, {9: 3, 11: 2, 7: 1}, pg=0.6)
-    t.frontage((1,), {5: 2, 7: 3, 9: 2}, {7: 2, 9: 3}, pg=0.5)
-    t.open_sides()
+    plots = layout(t)
     # the wall walk: a lane along the wall's foot, all the way round
     ring = np.isin(t.use, (T.WALL, T.KEEP))
     dw = ndimage.distance_transform_cdt(~ring, metric="chessboard")
@@ -424,6 +627,11 @@ def build(w, g, log=print):
     t.yards()
     t.pave(w, PAVE)
     c0 = Canvas(w, 0, 0, 0)
+    for lot in t.lots:                                                  # a house's own lot: set stone where it
+        if lot.kind == "house":                                         # stands back (a turret's corner, a porch)
+            for x in range(lot.x1, lot.x2 + 1):
+                for z in range(lot.z1, lot.z2 + 1):
+                    mix_set(c0, x, Y, z, PAVE["fore"])
     for name, lot in plots.items():                                     # a plot's own ground: yard paving
         for x in range(lot.x1, lot.x2 + 1):
             for z in range(lot.z1, lot.z2 + 1):
@@ -431,12 +639,14 @@ def build(w, g, log=print):
     court(w, t)
     market(w, t)
     n = 0
+    spec_of = {h[0]: h for h in HOUSES}
     for lot in t.lots:
         if lot.kind != "house":
             continue
-        T.house(w, t, lot, PALETTE, rng, tall=0.5 if lot.rank >= 3 else 0.28)
+        name, _, _, role, looks, spec = spec_of[lot.name]
+        T.fine(w, t, lot, LOOKS[looks], dict(spec, seed=lot.id * 31 + 77))
         n += 1
-    log("lullvane: %d houses" % n)
+    log("lullvane: %d houses (%s)" % (n, ", ".join(sorted(h[3] for h in HOUSES if h[3].startswith("shop:")))))
     civic.hall(w, t, plots["hall"])
     civic.exchange(w, t, plots["exchange"], seed=21)
     civic.exchange(w, t, plots["counting"], seed=22, roof=kit.REDTILE.but(eave=True, ridge="dark_oak"), eaves=True)
@@ -447,6 +657,7 @@ def build(w, g, log=print):
     civic.forge(w, t, plots["forge"])
     cast(w, t)
     yards(w, t, rng, log)
+    garden(w, t, rng)
     # the gates' passages are street
     for name, gt in t.gates.items():
         c, p0 = gt["canvas"], gt["p0"]
@@ -459,8 +670,9 @@ def build(w, g, log=print):
     dressing(w, t)
     # the life of the streets, once everything stands: pennants over the High Street, washing over the lanes
     import streetlife
-    runs = [("bunting", MAIN[0][1], 12, 6)] + [("laundry", pts, 15, 6) for (_, pts, _) in LANES]
-    streetlife.dress(w, BOX, Y, runs=runs, log=log, name="lullvane")
+    runs = [("bunting", MAIN[0][1], 12, 6)] + [("laundry", pts, 15, 6) for (name, pts, _) in LANES
+                                                 if name in ("Tanners' Lane", "Smith Lane")]
+    streetlife.dress(w, BOX, Y, runs=runs, log=log, name="lullvane", calm=True, share=0.0, nooks=0.0)
     out = os.environ.get("MAINISLE_PLANS")
     if out:
         t.picture(os.path.join(out, "lullvane_plan.png"))

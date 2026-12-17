@@ -21,6 +21,7 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
     if not ground_only:
         import districts
         districts.plan(g, only)
+    land.grade_paths(g, log)                    # the foot paths on the ground the districts left
     land.finish(g)
     log("fields %.1fs" % (time.time() - t))
     w = fill.ground(g, window)
@@ -51,6 +52,8 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         dress.settle_lamps(w, log)
         dress.settle_marks(w)
         dress.sweep(w, log)
+        import interiors
+        interiors.furnish(w, g, log)                # every room a player walks into, by what the house is for
         import props
         props.dress(w, g, log)
         log("props %.1fs" % (time.time() - t))
@@ -70,7 +73,9 @@ if __name__ == "__main__":
     w.dump(os.path.join(out, "dump"))
     with open(os.path.join(out, "isle.json"), "w", encoding="utf-8") as fh:
         json.dump({"grid": [P.X0, P.Z0, P.SX, P.SZ, P.Y0, P.SY], "window": list(g.window), "marks": w.marks,
-                   "falls": g.falls, "lamps": getattr(w, "lamps", []), "notes": getattr(w, "notes", [])}, fh, indent=1)
+                   "falls": g.falls, "lamps": getattr(w, "lamps", []), "notes": getattr(w, "notes", []),
+                   "buildings": [{k: v for k, v in b.items() if k != "building"} for b in getattr(w, "buildings", [])]},
+                  fh, indent=1)
     if hasattr(w, "prop_report"):
         import decor
         # decor.json is what the server reads (AetherionCore's WorldDecor); props.json says what each one is

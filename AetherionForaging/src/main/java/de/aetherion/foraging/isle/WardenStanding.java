@@ -54,7 +54,7 @@ public final class WardenStanding {
         profile.dirty = true;
         int after = level(profile.standing);
         if (player != null && after > before) {
-            player.sendMessage("§2❦ Warden Standing §8· §a" + title(after) + " §8(" + ForageText.roman(after) + ")"
+            ForageText.notice(player, de.aetherion.core.api.BarChrome.Icon.STAR, "§2❦ Warden Standing §8· §a" + title(after) + " §8(" + ForageText.roman(after) + ")"
                     + " §7— the Grove trusts you with more.");
             player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 0.8f, 1.1f);
         }

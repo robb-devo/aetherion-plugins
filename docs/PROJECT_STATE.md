@@ -5996,7 +5996,14 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
   places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
   client**: the list in `docs/mainisland/OPUS.md`, section 9.
-## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`)
+- **The polish after Robb's first walk** (2026-12-17, branch `claude/mainisle-polish`; NOT live yet): a calm spawn,
+  Lullvane with 37 houses instead of 88 and one shop a trade, the harbour with 15 buildings that each have a use,
+  furnished rooms (props), the people's days (`LifeDirector`, `quests-life.json`), the Shabby Mine two levels deeper
+  with a crew, the summit, smooth paths, prop boats, land animals only ours, no pets in houses, the Wall Crawler's
+  grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
+  (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
+  island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
+## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`; the polish after Robb's first run, PR #475, LIVE since 13:13 CET, round `deeppolish`)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
 rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
@@ -6035,3 +6042,74 @@ describe the old system, which this branch removes.
   and are not read. Bows on clients from 1.21.4 on show vanilla (no item definition for the bow, as before).
 - Backup `backups/deep`; rollback `staging/deep/rollback.sh --server <alias> | --pack | --all` (old jars and the old
   Dungeons config together, the pack only with or after the backends). **Not seen in a client yet.**
+- **The polish after Robb's first run, LIVE since 2026-12-17 13:13 CET** (PR #475, round `deeppolish`, main
+  `0e65232b`, all seven backends OK 13:06 to 13:13, mmo-d first, no rollback; bundle branch `claude/deeppolish-deploy`,
+  rehearsed on a made-up host first). What it changed (log: `docs/dungeons/PROGRESS.md`, 2026-12-17 midday):
+  the Keeper, the Scribe and the smith explain on a click (`ui/Desk`: chips in the talk bubble, texts in
+  `hub/HubTalk`), a newcomer's welcome once and the Gate Warden's first-run lines (the run record's `heard` list);
+  arrows on the ground and the compass goal lead a newcomer to the Keeper and a party to the open door, plates name
+  what each NPC is for. ONE mission card top right (`RunHud`: the goal with arrow and metres, under it the clock
+  against par; in the lobby "ready n/m" and the countdown). The party under the status tile (Items `PartyPlate`,
+  Core `PartyFrames`: a mate who is a shade shows down). The floor in the compass (Core `HudMap`, Items
+  `MiniMap.plan`, Dungeons `run/hud/RunMap`: rooms and passages in eight swatch glyphs of the map font,
+  `map.blocks-per-px` 3). Chest Sight's glow is real (a glowing twin of each Reliquary within the node's reach, 12/24/48
+  blocks); from rank 3 the compass marks the rooms that still hide a secret. All 17 jars from that main: Core
+  `f8d4ecea`, Items `de108d56`, Quests `1c34dc29`, AetherMobs `262b46b2`, BossEngine `b179cc38`, Dungeons `5792b51c`,
+  Beta `a7542233`, Mining `4c90a422`, Foraging `90eb67db`, Farming `bfda625a`, Fishing `6d68a085`, Hub `c98fe5af`,
+  Tutorial `fb4d44db`, SamuraiBoss `faa1091b`, Gnomon `85e3e120`, Guilds `63a417af`, Pit `a4719d5b`. Served pack
+  `91b62f31` (was `d11c8e98`: the 8 swatch files new, the map font main's in every overlay). Config: one line,
+  `map.secret-sight-value` 3.0 -> 48.0 in `AetherionDungeons/config.yml` on mmo-d and mmo-r (`sight_cfg.py`; 3.0 had
+  let every rank see the secrets); the round's new keys (`map.blocks-per-px`, `map.way-min-blocks`,
+  `hub.guide-seconds`, `casket.sight-glow-rgb`) come from the jar. Its first start: mmo-d Floor 1/2/3 with 24/22/22
+  rooms, the Undercroft stands; mmo-r holds the gate; no error but Essentials' old "unsupported server version".
+  Backup `backups/deeppolish`; rollback `staging/deeppolish/rollback.sh --server <alias> | --pack | --all`. **Not
+  seen in a client yet.**
+
+## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
+
+Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
+exists as a generator, as a stage of region files, as config drafts and as the Java that runs it (gates, lift, cast,
+strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET). Nobody has seen it in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+(**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
+
+- **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
+  giant tree (foot y 172, crown to y ~238) that nobody fells. The strand from the landing (Forager's Leap's target is
+  unchanged): Vale → **Ranger's Gate** (Foraging 5) → Frostpine → **Let-Down Bridge** (12) → Canopy Crown → Sunscar →
+  **Ember Lift** (20) → Gloamwood → Brinefall → **Root Arch** (30) → Blossom Shelf → the summit, about 1,150 blocks of
+  road. 922 trees, none over 96 logs, Titans (40..96 logs) one in 6 to one in 27 by forest, every forest with at
+  least 60 fellable trees within 60 blocks of its road. The cast: Miss Canopy at the landing, Pell at the Sawyers'
+  Clearing, Tamsin at the woodwright's yard, Hollis Frost (the Canopy Clerk renamed) at the Frost Lodge, Juniper at
+  the Ledger House, Old Hazel (new, `heart_keeper`; first called Old Wren, but the Farming Isle has one) at the summit.
+- **The generator**: `AetherionForaging/tools/isle/` (`README.md` there; `isle.py` builds the isle in about 90
+  seconds and imports the main island's kit; `check.py`: 57 checks, all green, among them the walk past the gates,
+  the fell rules, the stages and the props).
+- **Props**: 68 new models, cmd 9400..9467 (`AetherionItems/tools/forage_props.py`); 210 props on the isle (every
+  lamp a prop with a light block).
+- **The stage** (never in this repository: it holds the bought trees and boulders): project files
+  `foraging/stage/forage-stage-e994a4ad.tar.gz`, sha256 `e994a4ad6f7149cfe4c079607e8a470fe2ae0928ed3e839a28d1a98f56cb77e9`.
+  The main island's `graft.py` swaps it in (it takes `"isle": "forage"` stages). Rehearsed on a made-up world (18
+  proofs) and on the copy of the world surveyed 2026-12-15 with the new main island's stage grafted first (14
+  proofs, 0 bad): 24,340 chunks that are not ours stay the same bytes, the cut box is right block for block, both
+  pad arcs clear at 30, the rollback restores every file's hash.
+- **Config drafts** in `AetherionForaging/tools/isle/out/config/` (`places.py`, every anchor tested on the built
+  blocks, "0 bad"; `places.md` is the table of all coordinates).
+- **The Java (OPUS.md section 3, done 2026-12-17):** `ForageGates` (`isle-layout.gates` in config.yml: each gate's
+  level, the districts it opens, the box and the turn-back spot; floors per district; a player in a district their
+  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; only a
+  server whose live config.yml has `isle-layout` (mmo-r, by the round's patch) has gates, the lift and the Old Heart
+  rule (mmo-t and mmo-c run the isle's code in worlds without the isle); staff in
+  Creative/Spectator pass; dev menu "Open every gate"/"Shut every gate"), `EmberLift` (a display cage rides a fixed
+  path, the built cage is hidden while it runs), updraft levels, no edge rescue (falls kill, vanilla), the Old Heart
+  never felled (`isle-layout.no-fell`, trees up to 96 logs elsewhere), the rite on the prop table (`rituals.grove`),
+  notes instead of chat. `ForageCast`: Pell, Tamsin, Juniper and **Old Hazel** with painted skins
+  (`skins/cast/forage_*.png`), Miss Canopy painted too (`forage_canopy`, unless `isle-guide.skin` names one), Hollis
+  Frost (Quests `canopy_clerk`, repainted). The strand on the isle: `Strands.forageIsle`, FO3 to FO7 (Windfall Axe,
+  Hollis's three samples, the Felling Axe, one Elderbark Heartwood for Juniper (1,200 coins, 500 XP), Old Hazel),
+  each gate a step "up the road to the gate". The lesson's end unlocks `/forage` (Hub spawn `forage_isle`). Items
+  `MiniMap`: sheet `forage_top` (slot 14), a sheet with a painted tile under the player wins. Retired:
+  `ForageIslePaste`, `ForageIsleLight`, the edge rescue.
+- **The live round `forageisle`:** bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`, made from the
+  main island's rounds): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
+  players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
+  and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
+  `rollback.sh` only on Robb's word.

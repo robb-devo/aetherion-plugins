@@ -492,7 +492,7 @@ landmarks:
   tarn_bridge:
     name: Tarn Bridge
     district: ""
-    at: -200.5 113 -220.5
+    at: -200.5 112 -220.5
     radius: 8
     icon: SPRUCE_FENCE
     blurb: ""
@@ -519,7 +519,7 @@ vistas:
     look-yaw: -90.0
   shoulder:
     name: The Shoulder
-    at: -216.5 146 -86.5
+    at: -216.5 148 -86.5
     radius: 4.0
     look-yaw: 0.0
   heron_stand:

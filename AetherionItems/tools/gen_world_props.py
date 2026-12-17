@@ -34,7 +34,12 @@ from PIL import Image
 import dungeon_props
 import farm_props
 import fish_props
+import forage_props
+import interior_props
+import life_props
 import main_props
+import capital_props
+import mine_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -134,8 +139,19 @@ CODES.update(farm_props.CODES)
 CODES.update(fish_props.CODES)
 # the main island's family (2026-12-16, the rebuilt mmo-r main island): main_props.py, codes from 8600
 CODES.update(main_props.CODES)
+# the Shabby Mine's and the summit's family (2026-12-17, the main island's polish): mine_props.py, codes 8900..8939
+CODES.update(mine_props.CODES)
 # the dungeon family (2026-12-16, the rebuilt dungeons: hub, rooms, gates): dungeon_props.py, codes from 9000
 CODES.update(dungeon_props.CODES)
+# the capital's family (2026-12-17, Lullvane's polish: the market's other stalls, the shops' wares): capital_props.py,
+# codes 8940..8969
+CODES.update(capital_props.CODES)
+# the interiors' family (2026-12-17, the main island's furnished rooms): interior_props.py, codes 8800..8899
+CODES.update(interior_props.CODES)
+# the island people's working gear (2026-12-17, the life round: AetherionQuests' LifeWork): life_props.py, 8970..8999
+CODES.update(life_props.CODES)
+# the Foraging Isle's family (2026-12-17, the rebuilt Foraging Isle): forage_props.py, codes 9400..9599
+CODES.update(forage_props.CODES)
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
 # (8 - foot) / 16 blocks (times its scale) so the foot stands on the floor of its cell.
@@ -165,7 +181,12 @@ LIGHT_RING = NS + 'light_ring'
 FOOT.update(farm_props.FOOT)
 FOOT.update(fish_props.FOOT)
 FOOT.update(main_props.FOOT)
+FOOT.update(mine_props.FOOT)
 FOOT.update(dungeon_props.FOOT)
+FOOT.update(capital_props.FOOT)
+FOOT.update(interior_props.FOOT)
+FOOT.update(life_props.FOOT)
+FOOT.update(forage_props.FOOT)
 
 
 def _save(img, name):
@@ -1731,10 +1752,30 @@ def main():
     built.update(isle)
     lights.update(isle_lights)
     bases.update(isle_bases)
+    mine, mine_lights, mine_bases = mine_props.build(sys.modules[__name__])
+    built.update(mine)
+    lights.update(mine_lights)
+    bases.update(mine_bases)
     dgn, dgn_lights, dgn_bases = dungeon_props.build(sys.modules[__name__])
     built.update(dgn)
     lights.update(dgn_lights)
     bases.update(dgn_bases)
+    cap, cap_lights, cap_bases = capital_props.build(sys.modules[__name__])
+    built.update(cap)
+    lights.update(cap_lights)
+    bases.update(cap_bases)
+    inner, inner_lights, inner_bases = interior_props.build(sys.modules[__name__])
+    built.update(inner)
+    lights.update(inner_lights)
+    bases.update(inner_bases)
+    gear, gear_lights, gear_bases = life_props.build(sys.modules[__name__])
+    built.update(gear)
+    lights.update(gear_lights)
+    bases.update(gear_bases)
+    fo, fo_lights, fo_bases = forage_props.build(sys.modules[__name__])
+    built.update(fo)
+    lights.update(fo_lights)
+    bases.update(fo_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

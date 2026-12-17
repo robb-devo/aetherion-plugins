@@ -61,8 +61,18 @@ public final class LivingNpcInteractListener {
                     }
                     FancyNpcFacade.cancel(event);
                     Bukkit.getScheduler().runTask(plugin, () -> {
-                        if (player.isOnline()) {
-                            npcListener.handleLivingClick(player, npc);
+                        if (!player.isOnline()) {
+                            return;
+                        }
+                        // the NPC days (LifeDirector): a keeper of the ambient cast answers in its bubble, an NPC
+                        // away from its main post walks back there first and the talk starts when it arrives
+                        Runnable talk = () -> {
+                            if (player.isOnline()) {
+                                npcListener.handleLivingClick(player, npc);
+                            }
+                        };
+                        if (!de.aetherion.quests.npc.LifeDirector.beforeTalk(player, npc.getId(), talk)) {
+                            talk.run();
                         }
                     });
                 } catch (ReflectiveOperationException ex) {

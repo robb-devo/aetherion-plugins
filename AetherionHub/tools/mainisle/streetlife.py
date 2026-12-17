@@ -9,6 +9,12 @@ many that anything lags), nothing stands in a doorway, in an NPC's talk room, in
 the riding width of a street, and what would break one of those rules is left out, not moved (optional notes).
 
   dress(w, box, y, lines=...)     box: (x1, z1, x2, z2); y: the pavement's block level
+
+A trade's sign and its awning hang only over a shop's door: a door knows its building's role (town.tag_doors puts
+it on the door note; else the building records in w.buildings), and only a role 'shop:<trade>' gets them, one each,
+with the trade's own wares set out beside the door (Robb, 2026-12-17: every shop once, no sign on any other house).
+A calm town (the capital) sets out little else: a bench where one would sit, flowers here and there, a workshop's
+stock; nothing is stacked against blank walls.
 """
 import decor
 import kit
@@ -49,8 +55,10 @@ class Town:
                     self.spots[(x, z)] = faces
         notes = [n for n in getattr(w, "notes", []) if x1 <= n["x"] <= x2 and z1 <= n["z"] <= z2
                  and abs(n["y"] - (y + 1)) <= 4]
-        self.doors = sorted(((n["x"], n["z"], n["face"]) for n in notes if n["key"] == "door"
-                             and n["y"] == y + 1), key=lambda d: (d[1], d[0]))
+        roles = door_roles(w)
+        self.doors = sorted(((n["x"], n["z"], n["face"], n.get("role") or roles.get((n["x"], n["z"])))
+                             for n in notes if n["key"] == "door" and n["y"] == y + 1), key=lambda d: (d[1], d[0]))
+        self.signed = set()             # the shops whose sign hangs already (a shop with two doors has one sign)
         self.stages = [(n["x"], n["z"]) for n in notes if n["key"] == "stage"]
         self.signs = [(n["x"], n["z"]) for n in notes if n["key"] == "sign"]
         for n in notes:
@@ -59,7 +67,7 @@ class Town:
             self.claim(n["x"], n["z"], 2)
         self.lamps = {(l["x"], l["z"]) for l in getattr(w, "lamps", []) if abs(l["y"] - (y + 2)) <= 1}
         self.doorway = set()
-        for (x, z, f) in self.doors:
+        for (x, z, f, _) in self.doors:
             dx, dz = DIRS[f]
             for k in range(0, 3):
                 self.doorway.add((x + dx * k, z + dz * k))
@@ -115,10 +123,49 @@ class Town:
             self.claim(c[0], c[1], r)
 
 
-def doors(t, count, trades=0.5):
-    """Before each house: one of a few small arrangements, and for every second house of a street its trade."""
-    trade = getattr(t, "trade0", 0)
-    for (x, z, f) in t.doors:
+def door_roles(w):
+    """(x, z) of the cell before a door -> its building's role, from the building records (w.buildings), if any."""
+    out = {}
+    for b in getattr(w, "buildings", None) or []:
+        role = b.get("role") if isinstance(b, dict) else getattr(b, "role", None)
+        for d in (b.get("doors") or []) if isinstance(b, dict) else []:
+            o = d.get("outside")
+            if o and role:
+                out[(int(o[0]), int(o[2]))] = role
+    return out
+
+
+# what a trade sets out beside its door (notes props.py knows), and a workshop its stock
+WARES = {"baker": ("sacks",), "butcher": ("meatrack",), "apothecary": ("pots", "baskets"), "books": ("bookstack",),
+         "potter": ("pots",), "cobbler": ("bootbench",), "tailor": ("dressform",), "chandler": ("ropecoil", "cask"),
+         "jeweller": ("jewelcase", "tubtree"), "clock": ("longclock",), "saddler": ("hitchrail",),
+         "armourer": ("weaponrack",), "fish": ("cask", "crate"), "fruit": ("crate", "baskets")}
+WORKS = {"cooper": ("barrels",), "carpenter": ("woodpile", "sawdust"), "smith": ("coalheap",)}
+
+
+def trade_of(role):
+    return role[5:] if role and role.startswith("shop:") else None
+
+
+def wares(t, x, z, f, side, keys, count):
+    """A shop's or a workshop's goods beside its door: on the side away from the lamp, the next cell out if the
+    first is taken."""
+    rx, rz = RIGHT[f]
+    k = 1
+    for key in keys:
+        for j in (k, k + 1, -k, -k - 1):
+            c = (x + rx * side * j, z + rz * side * j)
+            if t.can(c, f):
+                t.note(key, c, f)
+                count["wares"] = count.get("wares", 0) + 1
+                k = abs(j) + 1
+                break
+
+
+def doors(t, count, trades=0.5, calm=False):
+    """Before each house: one of a few small arrangements; before a shop its sign, its awning and its wares (only a
+    shop: `trades` is no longer a share of the houses, it stays for the callers). A calm town sets out much less."""
+    for (x, z, f, role) in t.doors:
         if not t.quiet(x, z, 5):
             continue
         dx, dz = DIRS[f]
@@ -133,7 +180,31 @@ def doors(t, count, trades=0.5):
         lamp = 1 if at(1) in t.lamps else (-1 if at(-1) in t.lamps else 0)
         side = -lamp if lamp else (1 if rnd(x, z, 5) < 0.5 else -1)
         roll = rnd(x, z, 11)
-        if t.soft:
+        trade = trade_of(role)
+        work = role[9:] if role and role.startswith("workshop:") else None
+        if calm:
+            # the capital: a shop shows its wares, a workshop its stock, a tavern its bench; a house now and then
+            # a bench or flowers by the door, most nothing at all
+            if trade:
+                wares(t, x, z, f, side, WARES.get(trade, ("case",)), count)
+            elif work:
+                wares(t, x, z, f, side, WORKS.get(work, ("barrels",)), count)
+            elif role in ("tavern", "inn"):
+                c = at(2 * side) if side > 0 else at(-3)
+                if t.can(c, f) and t.can((c[0] + rx, c[1] + rz), f) and width >= 5:
+                    t.note("bench", c, f)
+                    t.claim(c[0] + rx, c[1] + rz, 1)
+                    count["bench"] += 1
+            elif roll < 0.16 and width >= 5:
+                c = at(2) if side > 0 else at(-3)
+                if t.can(c, f) and t.can((c[0] + rx, c[1] + rz), f):
+                    t.note("bench", c, f)
+                    t.claim(c[0] + rx, c[1] + rz, 1)
+                    count["bench"] += 1
+            elif roll < 0.30 and t.can(at(side), f):
+                t.note("flowerbox", at(side), f)
+                count["door"] += 1
+        elif t.soft:
             # a farmhouse: no two doors alike, so whichever cell beside this one is free takes what the house
             # keeps out of doors (no clipped trees in tubs out here)
             free = [k for k in (side, -side, 2 * side, -2 * side) if t.can(at(k), f)]
@@ -196,19 +267,19 @@ def doors(t, count, trades=0.5):
             if t.can(at(side), f):
                 t.note("pots", at(side), f)
                 count["door"] += 1
-        # the trade: its sign over the door, and where no storey steps out over the street an awning over a window
-        shop = (not narrow and rnd(x, z, 21) < trades
-                and all((x - sx) ** 2 + (z - sz) ** 2 > 81 for (sx, sz) in t.signs))
-        if shop:
-            t.notes.append(dict(key="sign", x=x, y=t.y + 4, z=z, face=f, text=TRADES[trade % len(TRADES)],
-                                optional=True))
-            t.signs.append((x, z))
-            trade += 1
-            count["sign"] += 1
-        for k in (2, -2, 3, -3, 4, -4) if not t.soft else ():           # (no awnings on a farmhouse)
+        # a shop: its trade's sign over the door, and where no storey steps out over the street an awning over a
+        # window (only a shop, and each shop once)
+        if not trade or role in t.signed:
+            continue
+        if not calm and not t.soft:
+            wares(t, x, z, f, side, WARES.get(trade, ("case",))[:1], count)
+        t.notes.append(dict(key="sign", x=x, y=t.y + 4, z=z, face=f, text=trade, optional=True))
+        t.signs.append((x, z))
+        t.signed.add(role)
+        count["sign"] += 1
+        for k in (2, -2, 3, -3, 4, -4, 5, -5, 6, -6) if not t.soft else ():   # (no awnings on a farmhouse)
             c = at(k)
-            if not (c in t.spots and f in t.spots[c] and t.window(c[0], c[1], f) and t.quiet(*c) and not narrow
-                    and rnd(c[0], c[1], 23) < (0.9 if shop else 0.3)):
+            if not (c in t.spots and f in t.spots[c] and t.window(c[0], c[1], f) and t.quiet(*c) and not narrow):
                 continue
             air = lambda p, q, yy: t.w.name(p, t.y + yy, q) == "air"
             if not all(air(c[0] + rx * j, c[1] + rz * j, 4) for j in (-1, 0, 1)):
@@ -222,7 +293,6 @@ def doors(t, count, trades=0.5):
                                 cloth=CLOTHS[int(rnd(x, z, 24) * 4) % 4], optional=True))
             count["awning"] += 1
             break
-    t.trade0 = trade
 
 
 STORES = {
@@ -237,8 +307,10 @@ STORES = {
 }
 
 
-def stores(t, count, share=0.065, table="town"):
+def stores(t, count, share=0.065, table="town", nooks=0.33):
     """Against blank walls: what a town keeps out of doors. In a dead corner more often than along a street."""
+    if share <= 0 and nooks <= 0:
+        return
     for c in sorted(t.spots, key=lambda c: (c[1], c[0])):
         faces = t.spots[c]
         f = faces[0]
@@ -250,7 +322,7 @@ def stores(t, count, share=0.065, table="town"):
             continue
         if any((c[0] + ax, c[1] + az) in t.doorway for ax in (-1, 0, 1) for az in (-1, 0, 1)):
             continue
-        if rnd(c[0], c[1], 31) >= (0.33 if nook else share):
+        if rnd(c[0], c[1], 31) >= (nooks if nook else share):
             continue
         rx, rz = RIGHT[f]
         roll, acc = rnd(c[0], c[1], 32), 0.0
@@ -313,12 +385,13 @@ def _across(t, x, z, axis, y, most=11):
     return (x if axis == "x" else z) - ends[0] + 1, span
 
 
-def dress(w, box, y, runs=(), share=0.065, log=print, name="town", table="town", trades=0.5, busy=False):
+def dress(w, box, y, runs=(), share=0.065, log=print, name="town", table="town", trades=0.5, busy=False, calm=False,
+          nooks=0.33):
     t = Town(w, box, y)
     t.busy = busy
     count = dict(door=0, bench=0, sign=0, awning=0, store=0)
-    doors(t, count, trades)
-    stores(t, count, share, table)
+    doors(t, count, trades, calm)
+    stores(t, count, share, table, nooks)
     lines(t, runs, count)
     if not hasattr(w, "notes"):
         w.notes = []
@@ -336,15 +409,13 @@ def village(w, box, log=print, name="village", table="rustic", share=0.05, trade
         w.notes = []
     found = sorted(((n["x"], n["y"], n["z"]) for n in w.notes if n["key"] == "door"
                     and x1 <= n["x"] <= x2 and z1 <= n["z"] <= z2), key=lambda d: (d[2], d[0]))
-    total, trade = 0, 3
+    total = 0
     for (x, y, z) in found:
         t = Town(w, (max(x1, x - reach), max(z1, z - reach), min(x2, x + reach), min(z2, z + reach)), y - 1,
                  soft=True)
         t.doors = [d for d in t.doors if (d[0], d[1]) == (x, z)]
-        t.trade0 = trade
         doors(t, count, trades)
         stores(t, count, share, table)
-        trade = t.trade0
         w.notes.extend(t.notes)
         total += len(t.notes)
     log("%s: street life %d notes at %d doors (%s)" % (name, total, len(found),

@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "ale_table": {
+  "cmd": 8794,
+  "foot": 0,
+  "lights": []
+ },
  "antlers": {
   "cmd": 8721,
   "foot": 0,
@@ -99,6 +104,11 @@
   "foot": 0,
   "lights": []
  },
+ "basket": {
+  "cmd": 8992,
+  "foot": 0,
+  "lights": []
+ },
  "baskets": {
   "cmd": 8738,
   "foot": 0,
@@ -155,6 +165,11 @@
   "foot": 0,
   "lights": []
  },
+ "blade": {
+  "cmd": 8981,
+  "foot": 0,
+  "lights": []
+ },
  "board_anker": {
   "cmd": 8664,
   "foot": 0,
@@ -207,6 +222,96 @@
  },
  "board_flat": {
   "cmd": 8430,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_arch": {
+  "cmd": 9466,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_camp": {
+  "cmd": 9462,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_draft": {
+  "cmd": 9460,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_gate": {
+  "cmd": 9428,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_heart": {
+  "cmd": 9465,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_horn": {
+  "cmd": 9435,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_leap": {
+  "cmd": 9429,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_ledger": {
+  "cmd": 9461,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_letdown": {
+  "cmd": 9467,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_lift": {
+  "cmd": 9432,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_lodge": {
+  "cmd": 9430,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_prow": {
+  "cmd": 9431,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_sawyers": {
+  "cmd": 9426,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_shrine": {
+  "cmd": 9464,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_stilts": {
+  "cmd": 9463,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_vale": {
+  "cmd": 9433,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_wayshrine": {
+  "cmd": 9427,
+  "foot": 0,
+  "lights": []
+ },
+ "board_fo_woodwright": {
+  "cmd": 9434,
   "foot": 0,
   "lights": []
  },
@@ -320,6 +425,21 @@
   "foot": 0,
   "lights": []
  },
+ "boat_beached": {
+  "cmd": 8782,
+  "foot": 0,
+  "lights": []
+ },
+ "boat_moored": {
+  "cmd": 8781,
+  "foot": 0,
+  "lights": []
+ },
+ "boat_trestles": {
+  "cmd": 8783,
+  "foot": 0,
+  "lights": []
+ },
  "bollard": {
   "cmd": 8460,
   "foot": 0,
@@ -351,6 +471,21 @@
    ]
   ]
  },
+ "bread_tray": {
+  "cmd": 8993,
+  "foot": 0,
+  "lights": []
+ },
+ "broom": {
+  "cmd": 8970,
+  "foot": 0,
+  "lights": []
+ },
+ "brush": {
+  "cmd": 8978,
+  "foot": 0,
+  "lights": []
+ },
  "bucket": {
   "cmd": 8733,
   "foot": 0,
@@ -368,6 +503,11 @@
  },
  "buoy": {
   "cmd": 8516,
+  "foot": 0,
+  "lights": []
+ },
+ "candle_box": {
+  "cmd": 8998,
   "foot": 0,
   "lights": []
  },
@@ -427,8 +567,18 @@
   "foot": 0,
   "lights": []
  },
+ "cloth_bolt": {
+  "cmd": 8994,
+  "foot": 0,
+  "lights": []
+ },
  "coal_heap": {
   "cmd": 8697,
+  "foot": 0,
+  "lights": []
+ },
+ "coin_purse": {
+  "cmd": 8985,
   "foot": 0,
   "lights": []
  },
@@ -439,6 +589,16 @@
  },
  "coop": {
   "cmd": 8702,
+  "foot": 0,
+  "lights": []
+ },
+ "cooper_work": {
+  "cmd": 8788,
+  "foot": 0,
+  "lights": []
+ },
+ "crate": {
+  "cmd": 8987,
   "foot": 0,
   "lights": []
  },
@@ -1708,6 +1868,11 @@
   "foot": 0,
   "lights": []
  },
+ "feed_scoop": {
+  "cmd": 8977,
+  "foot": 0,
+  "lights": []
+ },
  "field_forge": {
   "cmd": 8726,
   "foot": 0,
@@ -1758,6 +1923,22 @@
   "foot": 0,
   "lights": []
  },
+ "fire_pit": {
+  "cmd": 8785,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.0,
+    8.0
+   ]
+  ]
+ },
+ "fish_pair": {
+  "cmd": 8999,
+  "foot": 0,
+  "lights": []
+ },
  "fish_rack": {
   "cmd": 8436,
   "foot": 0,
@@ -1765,6 +1946,266 @@
  },
  "flower_trough": {
   "cmd": 8773,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_axe_stump": {
+  "cmd": 9454,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_bench": {
+  "cmd": 9404,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_bird_box": {
+  "cmd": 9458,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_cot": {
+  "cmd": 9440,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_cut_lengths": {
+  "cmd": 9456,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_drying_rack": {
+  "cmd": 9442,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_fire_pit": {
+  "cmd": 9443,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    5.0,
+    8.0
+   ]
+  ]
+ },
+ "fo_heart_sapling": {
+  "cmd": 9444,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_lamp": {
+  "cmd": 9400,
+  "foot": -16,
+  "lights": [
+   [
+    20.6,
+    17.22,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_hang": {
+  "cmd": 9402,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    9.14,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_stand": {
+  "cmd": 9403,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.82,
+    8.0
+   ]
+  ]
+ },
+ "fo_lamp_wall": {
+  "cmd": 9401,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    4.47,
+    10.9
+   ]
+  ]
+ },
+ "fo_log_sledge": {
+  "cmd": 9446,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_lumber_board": {
+  "cmd": 9447,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_mushroom_basket": {
+  "cmd": 9457,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_blossom": {
+  "cmd": 9424,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_brinefall": {
+  "cmd": 9423,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_chimney_footbridge": {
+  "cmd": 9411,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_crown": {
+  "cmd": 9420,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_crown_bridge": {
+  "cmd": 9408,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_elderwood": {
+  "cmd": 9418,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_ember_lift": {
+  "cmd": 9413,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_frostpine": {
+  "cmd": 9419,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_gloam_chimney": {
+  "cmd": 9416,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_gloamwood": {
+  "cmd": 9422,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_heart_draft": {
+  "cmd": 9417,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_leap": {
+  "cmd": 9414,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_let_down": {
+  "cmd": 9407,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_old_heart": {
+  "cmd": 9425,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_petal_bridge": {
+  "cmd": 9409,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_rangers_gate": {
+  "cmd": 9405,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_root_arch": {
+  "cmd": 9406,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_shrine_footbridge": {
+  "cmd": 9410,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_spill_bridge": {
+  "cmd": 9412,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_sunscar": {
+  "cmd": 9421,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_name_sunscar_draft": {
+  "cmd": 9415,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_nets": {
+  "cmd": 9448,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_resin_pots": {
+  "cmd": 9449,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_rite_table": {
+  "cmd": 9445,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_root_seal": {
+  "cmd": 9450,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_sawhorse": {
+  "cmd": 9455,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_shrine_bell": {
+  "cmd": 9451,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_signal_horn": {
+  "cmd": 9452,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_staff_stand": {
+  "cmd": 9441,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_tapping_bench": {
+  "cmd": 9453,
+  "foot": 0,
+  "lights": []
+ },
+ "fo_trail_cairn": {
+  "cmd": 9459,
   "foot": 0,
   "lights": []
  },
@@ -1778,8 +2219,18 @@
   "foot": 0,
   "lights": []
  },
+ "hammer": {
+  "cmd": 8971,
+  "foot": 0,
+  "lights": []
+ },
  "hand_cart": {
   "cmd": 8494,
+  "foot": 0,
+  "lights": []
+ },
+ "handbell": {
+  "cmd": 8976,
   "foot": 0,
   "lights": []
  },
@@ -1833,6 +2284,11 @@
  },
  "hay_rick": {
   "cmd": 8490,
+  "foot": 0,
+  "lights": []
+ },
+ "herb_bundle": {
+  "cmd": 8997,
   "foot": 0,
   "lights": []
  },
@@ -2007,6 +2463,376 @@
   "foot": 0,
   "lights": []
  },
+ "in_anvil": {
+  "cmd": 8831,
+  "foot": 0,
+  "lights": []
+ },
+ "in_arms": {
+  "cmd": 8835,
+  "foot": -16,
+  "lights": []
+ },
+ "in_bar": {
+  "cmd": 8810,
+  "foot": -16,
+  "lights": []
+ },
+ "in_barrel_rack": {
+  "cmd": 8814,
+  "foot": 0,
+  "lights": []
+ },
+ "in_bed_blue": {
+  "cmd": 8801,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_green": {
+  "cmd": 8802,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_ochre": {
+  "cmd": 8803,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_red": {
+  "cmd": 8800,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_boat": {
+  "cmd": 8827,
+  "foot": 0,
+  "lights": []
+ },
+ "in_bookcase": {
+  "cmd": 8820,
+  "foot": -16,
+  "lights": []
+ },
+ "in_bunk": {
+  "cmd": 8836,
+  "foot": -16,
+  "lights": []
+ },
+ "in_cabinet": {
+  "cmd": 8819,
+  "foot": -16,
+  "lights": []
+ },
+ "in_card_table": {
+  "cmd": 8833,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.2,
+    13.0
+   ]
+  ]
+ },
+ "in_cargo": {
+  "cmd": 8813,
+  "foot": -16,
+  "lights": []
+ },
+ "in_chandelier": {
+  "cmd": 8837,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    8.0
+   ]
+  ]
+ },
+ "in_clerk_desk": {
+  "cmd": 8818,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.6,
+    3.0
+   ]
+  ]
+ },
+ "in_counter": {
+  "cmd": 8809,
+  "foot": 0,
+  "lights": []
+ },
+ "in_dresser": {
+  "cmd": 8806,
+  "foot": -16,
+  "lights": []
+ },
+ "in_flour": {
+  "cmd": 8834,
+  "foot": 0,
+  "lights": []
+ },
+ "in_forge": {
+  "cmd": 8830,
+  "foot": -16,
+  "lights": [
+   [
+    16.0,
+    2.0,
+    8.0
+   ]
+  ]
+ },
+ "in_hand_cart": {
+  "cmd": 8815,
+  "foot": 0,
+  "lights": []
+ },
+ "in_hay": {
+  "cmd": 8826,
+  "foot": 0,
+  "lights": []
+ },
+ "in_hearth": {
+  "cmd": 8804,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    -9.0,
+    6.5
+   ],
+   [
+    -12.0,
+    14.8,
+    6.0
+   ],
+   [
+    28.0,
+    14.8,
+    6.0
+   ]
+  ]
+ },
+ "in_kitchen": {
+  "cmd": 8808,
+  "foot": -16,
+  "lights": []
+ },
+ "in_lectern": {
+  "cmd": 8823,
+  "foot": 0,
+  "lights": [
+   [
+    13.4,
+    16.4,
+    8.0
+   ]
+  ]
+ },
+ "in_long_table": {
+  "cmd": 8812,
+  "foot": 0,
+  "lights": [
+   [
+    10.0,
+    19.4,
+    8.0
+   ],
+   [
+    30.0,
+    19.4,
+    8.0
+   ]
+  ]
+ },
+ "in_lumber": {
+  "cmd": 8817,
+  "foot": -16,
+  "lights": []
+ },
+ "in_nets": {
+  "cmd": 8829,
+  "foot": -16,
+  "lights": []
+ },
+ "in_round_table": {
+  "cmd": 8811,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    19.0,
+    8.0
+   ]
+  ]
+ },
+ "in_smith_rack": {
+  "cmd": 8832,
+  "foot": -16,
+  "lights": []
+ },
+ "in_smoke_rack": {
+  "cmd": 8828,
+  "foot": -16,
+  "lights": [
+   [
+    16.0,
+    -11.0,
+    7.0
+   ]
+  ]
+ },
+ "in_stall": {
+  "cmd": 8824,
+  "foot": 0,
+  "lights": []
+ },
+ "in_strongbox": {
+  "cmd": 8822,
+  "foot": 0,
+  "lights": []
+ },
+ "in_study_table": {
+  "cmd": 8821,
+  "foot": 0,
+  "lights": [
+   [
+    16.0,
+    20.2,
+    4.0
+   ]
+  ]
+ },
+ "in_table": {
+  "cmd": 8805,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.0,
+    3.6
+   ]
+  ]
+ },
+ "in_tack": {
+  "cmd": 8825,
+  "foot": 0,
+  "lights": []
+ },
+ "in_wardrobe": {
+  "cmd": 8807,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_apothecary": {
+  "cmd": 8841,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_armourer": {
+  "cmd": 8845,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_baker": {
+  "cmd": 8838,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_books": {
+  "cmd": 8842,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_butcher": {
+  "cmd": 8844,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_chandler": {
+  "cmd": 8843,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_clock": {
+  "cmd": 8849,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_cobbler": {
+  "cmd": 8840,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_fishmonger": {
+  "cmd": 8850,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_greengrocer": {
+  "cmd": 8851,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_jeweller": {
+  "cmd": 8846,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_potter": {
+  "cmd": 8848,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_saddler": {
+  "cmd": 8847,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_tailor": {
+  "cmd": 8839,
+  "foot": -16,
+  "lights": []
+ },
+ "in_workbench": {
+  "cmd": 8816,
+  "foot": -16,
+  "lights": []
+ },
+ "jug": {
+  "cmd": 8996,
+  "foot": 0,
+  "lights": []
+ },
  "kennel": {
   "cmd": 8701,
   "foot": 0,
@@ -2014,6 +2840,11 @@
  },
  "kibble": {
   "cmd": 8713,
+  "foot": 0,
+  "lights": []
+ },
+ "knife": {
+  "cmd": 8973,
   "foot": 0,
   "lights": []
  },
@@ -2087,6 +2918,17 @@
   "foot": 0,
   "lights": []
  },
+ "lantern_pole": {
+  "cmd": 8983,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    8.0
+   ]
+  ]
+ },
  "lantern_top": {
   "cmd": 8406,
   "foot": 0,
@@ -2103,8 +2945,18 @@
   "foot": 0,
   "lights": []
  },
+ "ledger": {
+  "cmd": 8984,
+  "foot": 0,
+  "lights": []
+ },
  "light_pillar": {
   "cmd": 8476,
+  "foot": 0,
+  "lights": []
+ },
+ "lighter": {
+  "cmd": 8784,
   "foot": 0,
   "lights": []
  },
@@ -2115,6 +2967,17 @@
    [
     8.0,
     10.0,
+    8.0
+   ]
+  ]
+ },
+ "lighting_pole": {
+  "cmd": 8975,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
     8.0
    ]
   ]
@@ -2194,6 +3057,11 @@
   "foot": 0,
   "lights": []
  },
+ "lute": {
+  "cmd": 8980,
+  "foot": 0,
+  "lights": []
+ },
  "mill_sails": {
   "cmd": 8484,
   "foot": 0,
@@ -2209,13 +3077,58 @@
   "foot": 0,
   "lights": []
  },
+ "mine_board_danger": {
+  "cmd": 8904,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_cage": {
+  "cmd": 8900,
+  "foot": -16,
+  "lights": []
+ },
  "mine_chair": {
   "cmd": 8471,
   "foot": 0,
   "lights": []
  },
+ "mine_coats": {
+  "cmd": 8906,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_crib": {
+  "cmd": 8907,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_level_2": {
+  "cmd": 8902,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_level_3": {
+  "cmd": 8903,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_pump": {
+  "cmd": 8905,
+  "foot": 0,
+  "lights": []
+ },
  "mine_table": {
   "cmd": 8472,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_way_2": {
+  "cmd": 8901,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_way_3": {
+  "cmd": 8909,
   "foot": 0,
   "lights": []
  },
@@ -2227,6 +3140,11 @@
  "morning_bell": {
   "cmd": 8446,
   "foot": -16,
+  "lights": []
+ },
+ "mug": {
+  "cmd": 8986,
+  "foot": 0,
   "lights": []
  },
  "name_bridge_bellwater": {
@@ -2289,9 +3207,24 @@
   "foot": 0,
   "lights": []
  },
+ "needle": {
+  "cmd": 8974,
+  "foot": 0,
+  "lights": []
+ },
  "nest": {
   "cmd": 8706,
   "foot": 0,
+  "lights": []
+ },
+ "net": {
+  "cmd": 8989,
+  "foot": 0,
+  "lights": []
+ },
+ "net_poles": {
+  "cmd": 8786,
+  "foot": -16,
   "lights": []
  },
  "net_rack": {
@@ -2302,6 +3235,11 @@
  "notice_board": {
   "cmd": 8610,
   "foot": 0,
+  "lights": []
+ },
+ "oar_rack": {
+  "cmd": 8795,
+  "foot": -16,
   "lights": []
  },
  "odds_board": {
@@ -2450,6 +3388,16 @@
   "foot": 0,
   "lights": []
  },
+ "quill": {
+  "cmd": 8982,
+  "foot": 0,
+  "lights": []
+ },
+ "rag": {
+  "cmd": 8991,
+  "foot": 0,
+  "lights": []
+ },
  "rail": {
   "cmd": 8410,
   "foot": 0,
@@ -2480,13 +3428,38 @@
   "foot": 0,
   "lights": []
  },
+ "rope_jack": {
+  "cmd": 8789,
+  "foot": 0,
+  "lights": []
+ },
+ "rope_stake": {
+  "cmd": 8790,
+  "foot": 0,
+  "lights": []
+ },
  "rowboat": {
   "cmd": 8435,
   "foot": 0,
   "lights": []
  },
+ "sack": {
+  "cmd": 8988,
+  "foot": 0,
+  "lights": []
+ },
  "sacks": {
   "cmd": 8438,
+  "foot": 0,
+  "lights": []
+ },
+ "sail_spread": {
+  "cmd": 8787,
+  "foot": 0,
+  "lights": []
+ },
+ "saw": {
+  "cmd": 8972,
   "foot": 0,
   "lights": []
  },
@@ -2508,6 +3481,11 @@
  "scarecrow": {
   "cmd": 8488,
   "foot": -16,
+  "lights": []
+ },
+ "scroll": {
+  "cmd": 8990,
+  "foot": 0,
   "lights": []
  },
  "sheave_wheel": {
@@ -2567,6 +3545,26 @@
  },
  "sign_cobbler": {
   "cmd": 8757,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_ledger": {
+  "cmd": 9437,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_lumber": {
+  "cmd": 9439,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_stilthouse": {
+  "cmd": 9438,
+  "foot": 0,
+  "lights": []
+ },
+ "sign_fo_woodwright": {
+  "cmd": 9436,
   "foot": 0,
   "lights": []
  },
@@ -2685,8 +3683,18 @@
   "foot": 0,
   "lights": []
  },
+ "smoker": {
+  "cmd": 8979,
+  "foot": 0,
+  "lights": []
+ },
  "sphere_rack": {
   "cmd": 8708,
+  "foot": 0,
+  "lights": []
+ },
+ "spice_jar": {
+  "cmd": 8995,
   "foot": 0,
   "lights": []
  },
@@ -2694,6 +3702,28 @@
   "cmd": 8692,
   "foot": 0,
   "lights": []
+ },
+ "stall_flowers": {
+  "cmd": 8941,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    18.5,
+    10.0
+   ]
+  ]
+ },
+ "stall_honey": {
+  "cmd": 8940,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    18.5,
+    10.0
+   ]
+  ]
  },
  "station_bell": {
   "cmd": 8453,
@@ -2713,6 +3743,11 @@
  "stone_pallet": {
   "cmd": 8416,
   "foot": 0,
+  "lights": []
+ },
+ "summit_pennant": {
+  "cmd": 8908,
+  "foot": -16,
   "lights": []
  },
  "table_assay": {
@@ -2886,6 +3921,46 @@
  },
  "wall_shield_red": {
   "cmd": 8660,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_boots": {
+  "cmd": 8944,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_clock": {
+  "cmd": 8942,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_dressform": {
+  "cmd": 8943,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_jewels": {
+  "cmd": 8945,
+  "foot": 0,
+  "lights": []
+ },
+ "ware_meat": {
+  "cmd": 8946,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_bread": {
+  "cmd": 8791,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_brine": {
+  "cmd": 8792,
+  "foot": 0,
+  "lights": []
+ },
+ "wares_tack": {
+  "cmd": 8793,
   "foot": 0,
   "lights": []
  },

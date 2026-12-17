@@ -301,8 +301,8 @@ public enum TreeNode {
     // ------------------------------------------------------------------------------------------------ Dungeon
     DUNGEON_CHEST_SIGHT(Category.DUNGEON, -1, 1, Shape.EMBLEM, "Chest Sight", Material.TRIAL_KEY, Unit.BLOCKS,
             new double[] {12, 24, 48}, null, Where.DUNGEON,
-            "Reliquaries within {v} glow. Rank 3: the map strip shows the run's secrets.",
-            "Reliquiare im Umkreis von {v} leuchten. Rang 3: der Kartenstreifen zeigt die Geheimnisse des Laufs."),
+            "Reliquaries within {v} glow. Rank 3: the compass shows which rooms still hide a secret.",
+            "Reliquiare im Umkreis von {v} leuchten. Rang 3: der Kompass zeigt, welche Räume noch ein Geheimnis bergen."),
     DUNGEON_DAMAGE(Category.DUNGEON, 0, 2, Shape.CIRCLE, "Damage", Material.DIAMOND_SWORD, Unit.PLUS,
             new double[] {2, 4, 6}, ItemCapability.DAMAGE, Where.DUNGEON,
             "{v} Damage in dungeons.", "{v} Damage in Dungeons."),
