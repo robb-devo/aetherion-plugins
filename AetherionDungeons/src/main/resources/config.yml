@@ -51,6 +51,8 @@ hub:
   # after the floor door opened the party has this long to walk through; then the rest is taken down
   door-wait-seconds: 12
   door-reach: 3.0
+  # a newcomer's arrows on the ground to the Keeper last this long at most (they end when the player is there)
+  guide-seconds: 60
   return-cooldown-ms: 3000
   # cast skin of the smith at the gear station (skins/cast/<id>.png); while the file is missing the bench itself
   # is the thing to click
@@ -189,25 +191,23 @@ casket:
   find-scale: 0.6
   light-level: 12
   note-ticks: 90
+  # Chest Sight's glow (the outline a player with the node sees through walls), as one RGB number (0xE8C15A)
+  sight-glow-rgb: 15253850
   kinds:
     room:      {body: 9162, lid: 9163, scale: 1.0}
     warden:    {body: 9162, lid: 9163, scale: 1.25}
     secret:    {body: 9162, lid: 9163, scale: 0.8}
     reliquary: {body: 9160, lid: 9161, scale: 1.2}
 
-# The run map on its Side card: one character per room. Pack glyphs replace these later.
+# The run in the compass (Core HudMap, drawn by Items): every room and passage in the paint of where it stands.
 map:
-  unknown: "□"
-  current: "◆"
-  cleared: "■"
-  warden: "▲"
-  boss: "●"
-  exit: "▼"
-  branch-open: "‹"
-  branch-close: "›"
-  secret: "?"
-  # the Dungeon tree's Chest Sight shows unfound secrets on the map from this node value on (its value at rank 3)
-  secret-sight-value: 3.0
+  # blocks one pixel of the compass spans (a painted island map has 2): 3 shows the room you stand in and the next ones
+  blocks-per-px: 3
+  # the mission card's arrow and metres to the next room show from this far away on
+  way-min-blocks: 8
+  # the Dungeon tree's Chest Sight marks the rooms that still hide a secret from this node value on: its value at
+  # rank 3 (the node's value is its glow reach in blocks, 12/24/48; 3.0 until 2026-12-17 showed them from rank 1)
+  secret-sight-value: 48.0
 
 # Recorded sounds only. Stand-ins from sounds_lullvane.json until the Deep's own are recorded (docs: SOUNDS).
 # event: [id, volume, pitch]

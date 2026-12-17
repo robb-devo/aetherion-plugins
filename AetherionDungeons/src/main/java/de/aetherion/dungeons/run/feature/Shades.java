@@ -4,6 +4,7 @@ import de.aetherion.core.api.AetherServices;
 import de.aetherion.core.api.BarChrome;
 import de.aetherion.core.api.DeepAccess;
 import de.aetherion.core.api.HudFocus;
+import de.aetherion.core.api.PartyFrames;
 import de.aetherion.core.exile.Say;
 import de.aetherion.dungeons.bridge.PlayerStats;
 import de.aetherion.dungeons.run.Run;
@@ -70,6 +71,7 @@ public final class Shades {
         shade.prop = Props.spawn(at, Props.item(run.tune.i("shade.mark.cmd")), at.getYaw(), scale,
                 (float) run.tune.d("shade.mark.lift") * scale, PropRow.DEFAULT_VIEW);
         fallen.put(player.getUniqueId(), shade);
+        down(player, true);
         player.setHealth(Math.max(1.0, Math.min(player.getHealth(), 1.0)));
         player.setFireTicks(0);
         player.setFallDistance(0f);
@@ -103,6 +105,7 @@ public final class Shades {
                 rise(player);
             } else {
                 Fallen shade = fallen.remove(id);
+                down(id, false);
                 if (shade != null && shade.prop != null) {
                     shade.prop.remove();
                 }
@@ -120,6 +123,7 @@ public final class Shades {
     }
 
     private void restore(Player player, Fallen shade) {
+        down(player, false);
         if (shade.prop != null) {
             shade.prop.remove();
         }
@@ -127,6 +131,19 @@ public final class Shades {
         player.setInvulnerable(false);
         player.setCollidable(true);
         HudFocus.clear(player, FOCUS);
+    }
+
+    /** The party frames of the mates show a shade as down (Core PartyFrames). */
+    private static void down(Player player, boolean down) {
+        down(player.getUniqueId(), down);
+    }
+
+    private static void down(UUID player, boolean down) {
+        try {
+            PartyFrames.down(player, down);
+        } catch (LinkageError ignored) {
+            // an older Core: the frames show the shade's health
+        }
     }
 
     /** Every second tick. */

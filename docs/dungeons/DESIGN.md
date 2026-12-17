@@ -131,9 +131,9 @@ Riot Warden, Chaplain, Whisperer (was "Sculkbound"; no sculk in the Deep); Floor
 
 | Moment | What happens | On screen (UI_SYSTEM zones) |
 |---|---|---|
-| Hub | the leader talks to the Keeper: floor, party, start. The floor's door opens (its gate prop lifts), the party walks through and is taken down | Keeper's ledger on the Journal leaf |
+| Hub | the leader talks to the Keeper: floor, party, start. The floor's door opens (its gate prop lifts), the party walks through and is taken down. Keeper, Scribe and smith answer a newcomer's questions; the Keeper welcomes a newcomer once (2026-12-17) | talk bubble with reply chips; Keeper's ledger on the Journal leaf behind the gold chip |
 | Arrival | the lobby of the floor. A caption plate names it. The Gate Warden's shade asks "Ready?" as talk | caption plate; talk bubble with reply chips |
-| Rooms | a gate (the floor's gate prop) shuts behind the party, the room wakes. Cleared: the gates lift. Branch rooms pay with a room Reliquary | Goal bar "Cell Block D: 7 left"; Side card: party (calling, alive or shade), clock, the run map as a strip of room tiles |
+| Rooms | a gate (the floor's gate prop) shuts behind the party, the room wakes. Cleared: the gates lift. Branch rooms pay with a room Reliquary | ONE mission card: "Cell Block D · 7 left", the arrow and metres to the next room, the clock against par under it; the party with their health under the status tile; the floor's rooms in the compass (2026-12-17) |
 | Secret | 1-2 per run: a cracked wall, a loose grate, a dead end that is none. Behind it a small Reliquary | Feed note; counts for the grade |
 | Shrine | one room per run can hold a shrine: each player takes one of three oaths for the rest of the run (a gift with a price) | three cards in the Card zone |
 | Death | no item loss. The fallen is a **shade** at the place they fell. They rise with half health when the room is cleared, or at once when an ally kneels by them (6 s, Sanctuary 3 s). All shades at once: the run is lost, the party wakes in the hub with a few Tallies | Side card; a marker model over the fallen |
@@ -276,7 +276,7 @@ Reliquary Bench: infuse Cores, recast, roll traits, join shards; Robb's parked "
 parties in the middle. Walking back up the stair is the way home. The old floating isle goes.
 
 The Dungeon skill tree keeps its four lanes; nodes that read removed things are re-pointed: Gear XP -> Tallies
-gained, Chest Sight -> shows the run's secrets on the map strip at rank 3, Recharge now also speeds the calling
+gained, Chest Sight -> shows the run's secrets on the compass map at rank 3, Recharge now also speeds the calling
 ability.
 
 ## 10. Code
