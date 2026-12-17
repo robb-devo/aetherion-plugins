@@ -1,6 +1,5 @@
 package de.aetherion.items.world;
 
-import de.aetherion.core.api.Spoken;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
@@ -95,8 +94,11 @@ public final class ColosseumGateService implements Listener, Runnable {
         }
         if (hub.unlockNew(player.getUniqueId(), "colosseum")) {
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.15f);
-            player.sendMessage("§b✦ §eNew teleport: §fColosseum§e.");
-            player.sendMessage(de.aetherion.core.api.JournalText.t("§7Open Aetherion Manager → Teleports to return to the ring."));
+            // a note under the compass, never the chat (2026-12-17, standing rule)
+            ColosseumEscortService.ring(player, "§b✦ §eNew teleport: §fColosseum§7. "
+                            + de.aetherion.core.api.JournalText.t("Open Aetherion Manager → Teleports to return to the ring."),
+                    "§b✦ §eNeuer Teleport: §fColosseum§7. "
+                            + de.aetherion.core.api.JournalText.t("Aetherion Manager → Teleports bringt dich zum Ring zurück."));
         }
     }
 
@@ -151,7 +153,8 @@ public final class ColosseumGateService implements Listener, Runnable {
         event.setTo(eject);
         UUID id = player.getUniqueId();
         if (ejectCooldown.add(id)) {
-            Spoken.line(player, "§6Colosseum §8» §7The ring stays closed until the §6Proctor §7studies a Crypt Spirit with you.");
+            ColosseumEscortService.ring(player, "The ring stays closed until the §6Proctor §7studies a Crypt Spirit with you.",
+                    "Der Ring bleibt zu, bis der §6Proctor §7mit dir einen Krypta-Geist studiert.");
             player.playSound(player.getLocation(), Sound.BLOCK_IRON_DOOR_CLOSE, 0.45f, 0.7f);
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> ejectCooldown.remove(id), 40L);
         }
