@@ -1,26 +1,14 @@
 # The ambient cast of the main island (life.py): keepers and workers who give no quest. A draft to read;
 # the jar spawns them from quests-life.json (cast + npcs), never from npcs.yml.
 
-court_watch:
-  name: "Warden Brisk"
-  title: "Night Watch"
-  skin: life_watch
-  from: "derived"
-  at: [36.5, 79.0, -156.5]
-  yaw: 53.1
-  posts: [main, home, watch1, watch2, watch3]
-  lines:
-    - "All's well. So far."
-    - "Lamps lit, gates shut, nobody drowned."
-    - "Go home, friend. The night's for the watch."
 court_water:
   name: "Jory Well"
   title: "Water Carrier"
   skin: life_carrier
   from: "derived"
-  at: [28.5, 79.0, -150.5]
-  yaw: -126.9
-  posts: [main, break, evening, home]
+  at: [29.5, 79.0, -157.5]
+  yaw: -36.9
+  posts: [main, break]
   lines:
     - "Fountain water's the sweetest in town."
     - "Forty buckets before breakfast."
@@ -37,13 +25,25 @@ gull_angler:
     - "Shh. They can hear you, you know."
     - "Best bite's at first light."
     - "Caught one this long once. Well. This long."
+gull_caulker:
+  name: "Bram Pitch"
+  title: "Boat Caulker"
+  skin: life_docker
+  from: "stage note"
+  at: [-73.5, 65.0, -386.5]
+  yaw: -90.0
+  posts: [main, break]
+  lines:
+    - "Oakum in the seams, pitch on top. Then she floats."
+    - "Tap, tap, tap. A dry boat is a happy boat."
+    - "Mind the pitch pot, it bites."
 gull_gutter:
   name: "Rook Haddock"
   title: "Fish Gutter"
   skin: life_gutter
-  from: "derived"
-  at: [-92.5, 67.0, -368.5]
-  yaw: 0.0
+  from: "stage note"
+  at: [-82.5, 67.0, -357.5]
+  yaw: -180.0
   posts: [main, break, home]
   lines:
     - "Head, tail, the rest's supper."
@@ -53,8 +53,8 @@ gull_netmender:
   name: "Pell Knotley"
   title: "Net Mender"
   skin: life_netmender
-  from: "derived"
-  at: [-75.5, 65.0, -381.5]
+  from: "stage note"
+  at: [-89.5, 67.0, -379.5]
   yaw: 0.0
   posts: [main, break, home]
   lines:
@@ -66,8 +66,8 @@ market_porter:
   title: "Porter"
   skin: life_porter
   from: "derived"
-  at: [38.5, 78.0, -230.5]
-  yaw: -90.0
+  at: [43.5, 78.0, -231.5]
+  yaw: -45.0
   posts: [main, break, home]
   lines:
     - "Mind your back! Heavy one, this."
@@ -78,106 +78,46 @@ quay_porter:
   title: "Porter"
   skin: life_docker
   from: "derived"
-  at: [-1.5, 65.0, -278.5]
-  yaw: -180.0
-  posts: [main, break, evening, home]
+  at: [-13.5, 65.0, -281.5]
+  yaw: -90.0
+  posts: [main, break]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
     - "They pay by the sack. I count every one."
-stall_bread:
-  name: "Tam Loaf"
-  title: "Baker"
-  skin: life_baker
-  from: "stall 0"
-  at: [42.5, 78.0, -231.5]
-  yaw: 0.0
-  posts: [main, break, home]
-  lines:
-    - "Still warm. Up since four, I was."
-    - "Rye, barley, a seed loaf for the sailors."
-    - "The crust is the best bit. Don't let anyone tell you different."
-stall_candles:
-  name: "Lumi Wax"
-  title: "Chandler"
-  skin: life_chandler
-  from: "stall 5"
-  at: [68.5, 78.0, -218.5]
-  yaw: -180.0
-  posts: [main, break, home]
-  lines:
-    - "Beeswax from the meadow hives. Burns clean."
-    - "One for the window, one for the way home."
-    - "The lamplighter buys his tapers here, you know."
 stall_cloth:
   name: "Ida Bolt"
   title: "Clothier"
   skin: life_clothier
-  from: "stall 1"
-  at: [48.5, 78.0, -218.5]
-  yaw: -180.0
+  from: "stage note"
+  at: [70.5, 78.0, -236.5]
+  yaw: 0.0
   posts: [main, break, home]
   lines:
     - "Wool from the farms, dyed here in town."
     - "That blue? Mussel shells and patience."
     - "A good coat lasts a lifetime. A cheap one lasts till Tuesday."
-stall_fish:
-  name: "Bess Gurnard"
-  title: "Fishwife"
-  skin: life_fishwife
-  from: "stall stall_fish"
-  at: [52.5, 65.0, -288.5]
-  yaw: 90.0
-  posts: [main, break, home]
-  lines:
-    - "Fresh off the boats this morning!"
-    - "Cod, mackerel, and one very cross crab."
-    - "Mind the scales on your boots, love."
-stall_herbs:
-  name: "Old Yarrow"
-  title: "Herb Seller"
+stall_flowers:
+  name: "Daisy Fenn"
+  title: "Flower Seller"
   skin: life_herbalist
-  from: "stall 4"
-  at: [42.5, 78.0, -218.5]
+  from: "stage note"
+  at: [71.5, 78.0, -219.5]
+  yaw: -180.0
+  posts: [main, break]
+  lines:
+    - "Cut this morning in Bloomfield. Still wet with dew."
+    - "A posy for the house? Or for someone in it?"
+    - "Roses for love, marigolds for luck, thistles for your enemies."
+stall_honey:
+  name: "Meg Comb"
+  title: "Honey Seller"
+  skin: life_chandler
+  from: "stage note"
+  at: [38.5, 78.0, -220.5]
   yaw: -180.0
   posts: [main, break, home]
   lines:
-    - "Mint for the belly, sage for the head."
-    - "Picked at dawn, dried by noon."
-    - "Nothing here that bites. Mostly."
-stall_pots:
-  name: "Mab Kiln"
-  title: "Potter"
-  skin: life_potter
-  from: "stall 3"
-  at: [68.5, 78.0, -231.5]
-  yaw: 0.0
-  posts: [main, break, home]
-  lines:
-    - "Fired in my own kiln up the lane."
-    - "Jugs, bowls, a pot for every stew."
-    - "If it rings when you tap it, it's a good one."
-stall_produce:
-  name: "Nell Parsley"
-  title: "Greengrocer"
-  skin: life_grocer
-  from: "stall stall_produce"
-  at: [52.5, 65.0, -283.5]
-  yaw: 90.0
-  posts: [main]
-  lines:
-    - "Turnips, leeks, the last of the plums."
-    - "Clucksworth grown, every one of them."
-    - "A cabbage keeps the sea air out. So my gran said."
-stall_spice:
-  name: "Amon Pepper"
-  title: "Spice Seller"
-  skin: life_spicer
-  from: "stall 2"
-  at: [62.5, 78.0, -218.5]
-  yaw: -180.0
-  posts: [main, break, home]
-  lines:
-    - "Pepper from beyond the reef. Smell that."
-    - "Salt for the fish, sugar for the sweet tooth."
-    - "Pinch, not a fistful. Trust me."
+    - "Honey from the Old Mead House. Taste the clover?"
+    - "Dark jars are heather, light ones are blossom."
+    - "The bees did the work. I just carry the jars."

@@ -285,7 +285,7 @@ public final class IsleErrands implements Listener {
                 .accept("I'll find them.", "Look for places that look like someone was painting them.")
                 .decline("Not now.", "Of course. The views aren't going anywhere. Hopefully.")
                 .active("About the views…")
-                .visit("bridge", -200.5, 113, -220.5, 8,
+                .visit("bridge", -200.5, 112, -220.5, 8,
                         "The Tarn Bridge — yes, the first sketch: water so slow it's thinking.",
                         "The bridge is up at the Tarn, where the water leaves the mountain.")
                 .visit("veil", -174.5, 93, -245.5, 9,
@@ -305,9 +305,9 @@ public final class IsleErrands implements Listener {
                 .accept("I'll track her.", "Hear buzzing, walk toward it. Hear angry buzzing, walk faster.")
                 .decline("Not now.", "She'll come home. Queens always do. Eventually.")
                 .active("About the swarm…")
-                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{286.5, 113.5, -167.5},
+                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{196.5, 101.5, -87.5},
                         "There — a gold-and-black haze around the tallest crown. The swarm, showing off.",
-                        "The tallest tree stands north-east of the house. Look up at its crown from here.")
+                        "The tallest tree stands south-west of the house. Look up at its crown from here.")
                 .visit("yard", 234.5, 72, -163.5, 6,
                         "The hive yard hums. A few stragglers say she passed through.",
                         "The hive yard — north-west of the house, on the path.")

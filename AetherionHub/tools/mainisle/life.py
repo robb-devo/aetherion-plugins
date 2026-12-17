@@ -138,6 +138,10 @@ CAST = {
                   work=dict(near=["workbench", "timberstack", "mark:shipwright"], acts=["saw", "hammer"]),
                   evening="tavern"),
     "lighthouse_keeper": dict(trade="lighthouse keeper", stay=True, main=["polish", "spyglass", "look"]),
+    # the harbour market's three stalls: NPCs of their own (QuestNPCRegistry: Crumb, Sela, Tack), IsleCast seats them
+    "stall_crumb": dict(trade="baker", day="baker", main=["arrange", "serve", "count"]),
+    "stall_brine": dict(trade="salt seller", day="keeper", main=["arrange", "serve", "count"]),
+    "stall_tack": dict(trade="seller of odds and ends", day="keeper", main=["arrange", "count", "polish"]),
     # ---- Gullrest
     "fisher": dict(trade="fisherman", day="fisher", main=["mend_net", "look"],
                    work=dict(near=["netrack", "fishrack", "rowboat"], acts=["haul_net", "mend_net"]), evening="home"),
@@ -220,6 +224,10 @@ FALLBACK = {"work": "main", "break": "main", "evening": "home", "home": "main", 
 # The work at the posts every NPC shares (main and work posts carry their own)
 COMMON = {"break": ["eat", "look"], "evening": ["drink", "chat"], "home": [], "sights": ["look", "spyglass"],
           "sweep": ["sweep"], "lamps": ["light_lamp"], "watch": ["look", "ring_bell"]}
+
+# NPCs of the quest plugin's registry that IsleCast seats on their stage notes although no npcs.yml entry names
+# them yet (the harbour market's keepers): they are NPCs of their own, never one of the ambient cast
+ISLE_SEATED = ("stall_crumb", "stall_brine", "stall_tack")
 
 # ------------------------------------------------------------------------------------------------ the ambient cast
 # Keepers and workers who give no quest. A stage note whose name is no live id (stall_fish, gull_netmender,
@@ -305,6 +313,24 @@ TRADES = {
                 "They pay by the sack. I count every one."],
                ["Vorsicht, Rücken! Schwerer Brocken.", "Markt zum Keller, Keller zum Markt. Den ganzen Tag.",
                 "Bezahlt wird pro Sack. Ich zähle jeden."]),
+    "honey": ("Honey Seller", "life_chandler", "prop:jug", "keeper", ["arrange", "serve", "count"],
+              ("Meg Comb", "Hal Hives"),
+              ["Honey from the Old Mead House. Taste the clover?", "Dark jars are heather, light ones are blossom.",
+               "The bees did the work. I just carry the jars."],
+              ["Honig vom Alten Methaus. Schmeckst du den Klee?", "Die dunklen Gläser sind Heide, die hellen Blüte.",
+               "Die Bienen haben die Arbeit gemacht. Ich trage nur die Gläser."]),
+    "flowers": ("Flower Seller", "life_herbalist", "prop:basket", "keeper", ["arrange", "serve", "polish"],
+                ("Rosa Bell", "Daisy Fenn"),
+                ["Cut this morning in Bloomfield. Still wet with dew.", "A posy for the house? Or for someone in it?",
+                 "Roses for love, marigolds for luck, thistles for your enemies."],
+                ["Heute früh in Bloomfield geschnitten. Noch nass vom Tau.", "Ein Strauß fürs Haus? Oder für jemanden darin?",
+                 "Rosen für die Liebe, Ringelblumen fürs Glück, Disteln für deine Feinde."]),
+    "caulker": ("Boat Caulker", "life_docker", "prop:hammer", "worker", ["hammer", "look"],
+                ("Bram Pitch", "Old Oakum"),
+                ["Oakum in the seams, pitch on top. Then she floats.", "Tap, tap, tap. A dry boat is a happy boat.",
+                 "Mind the pitch pot, it bites."],
+                ["Werg in die Fugen, Pech obendrauf. Dann schwimmt sie.", "Tock, tock, tock. Ein trockenes Boot ist ein glückliches Boot.",
+                 "Pass auf den Pechtopf auf, der beißt."]),
     "watch": ("Night Watch", "life_watch", "prop:lantern_pole", "watch", ["look", "ring_bell"],
               ("Sergeant Holt", "Warden Brisk"),
               ["All's well. So far.", "Lamps lit, gates shut, nobody drowned.",
@@ -321,12 +347,15 @@ TRADES = {
 # The badge's icon (a vanilla item) and the name's colour of each trade
 ICONS = {"fish": "COD", "produce": "CARROT", "bread": "BREAD", "cloth": "WHITE_WOOL", "spice": "SUGAR",
          "pots": "FLOWER_POT", "herbs": "FERN", "candles": "CANDLE", "netmender": "STRING", "angler": "FISHING_ROD",
-         "gutter": "SALMON", "smoker": "COOKED_COD", "porter": "WHEAT", "watch": "LANTERN", "water": "WATER_BUCKET"}
+         "gutter": "SALMON", "smoker": "COOKED_COD", "porter": "WHEAT", "watch": "LANTERN", "water": "WATER_BUCKET",
+         "honey": "HONEY_BOTTLE", "flowers": "POPPY", "caulker": "OAK_BOAT"}
 COLOURS = {"fish": "DARK_AQUA", "netmender": "DARK_AQUA", "angler": "DARK_AQUA", "gutter": "DARK_AQUA",
-           "smoker": "DARK_AQUA", "porter": "GRAY", "watch": "BLUE", "water": "AQUA"}
+           "smoker": "DARK_AQUA", "porter": "GRAY", "watch": "BLUE", "water": "AQUA", "honey": "GOLD",
+           "flowers": "LIGHT_PURPLE", "caulker": "DARK_AQUA"}
 VOICE = {"fish": "warm", "produce": "bright", "bread": "warm", "cloth": "bright", "spice": "bright", "pots": "old",
          "herbs": "old", "candles": "warm", "netmender": "old", "angler": "gruff", "gutter": "gruff", "smoker": "gruff",
-         "porter": "gruff", "watch": "gruff", "water": "bright"}
+         "porter": "gruff", "watch": "gruff", "water": "bright", "honey": "warm", "flowers": "bright",
+         "caulker": "gruff"}
 # A stall note with no keeper and no trade of its own gets the next of these (the capital's Anchor Market)
 STALL_TRADES = ["bread", "cloth", "spice", "pots", "herbs", "candles"]
 # what a name says about the trade (stall_fish -> fish, gull_netmender -> netmender, stall_baker -> bread ...)
@@ -335,7 +364,8 @@ ALIASES = {"fishwife": "fish", "fishmonger": "fish", "baker": "bread", "bakery":
            "spices": "spice", "potter": "pots", "pottery": "pots", "herbalist": "herbs", "apothecary": "herbs",
            "chandler": "candles", "candle": "candles", "nets": "netmender", "net": "netmender", "fisher": "angler",
            "fisherman": "angler", "rod": "angler", "gutting": "gutter", "smokehouse": "smoker", "kipper": "smoker",
-           "dock": "porter", "carrier": "porter", "guard": "watch", "lantern": "watch"}
+           "dock": "porter", "carrier": "porter", "guard": "watch", "lantern": "watch", "bees": "honey",
+           "mead": "honey", "flower": "flowers", "posy": "flowers", "caulk": "caulker", "pitch": "caulker"}
 
 # The props the jar puts in hands and on the ground (life_props.py's codes, on minecraft:turtle_scute)
 HAND = {
@@ -1203,7 +1233,7 @@ class Life:
     def ambient_specs(self):
         """(id, trade, main point, yaw, where from) for every ambient keeper and worker: stage notes with no live id,
         stalls no NPC keeps, Gullrest's racks and jetties, the capital's watch and porters."""
-        live = set(check.ROSTER)
+        live = set(check.ROSTER) | set(ISLE_SEATED)
         out = []
         used_ids = set()
 
@@ -1263,7 +1293,6 @@ class Life:
             ("gull_gutter", "gutter", ["fishrack", "fishtable"], (-98, -372, 45)),
             ("gull_angler", "angler", ["water"], (-98, -372, 45)),
             ("quay_porter", "porter", ["crates", "sacks"], (-10, -296, 30)),
-            ("court_watch", "watch", ["mark:fountain"], (32, -153, 18)),
             ("court_water", "water", ["mark:fountain", "well"], (32, -153, 18)),
             ("market_porter", "porter", ["sacks", "crates"], (40, -228, 20)),
         ]
