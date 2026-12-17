@@ -63,11 +63,19 @@ import java.util.Map;
  * <p>Some props turn (2026-12-12: the mill's sails and the water wheel of Brightwater Steps): the model's cmd is in
  * {@link PropSpin#DEFAULTS} or in config {@code decor.spin}, and the display turns about the model's front axis in
  * long glides while a player is near. See {@link PropSpin}.
+ *
+ * <p>Some props change their model by the hour (2026-12-17, round islelife: the street lamps are dark by day): a
+ * {@link Style} picks the model a prop shows when it is shown, and {@link #restyle} changes a shown one.
  */
 public final class WorldDecor implements Listener {
 
     public static final String TAG = "ae_world_decor";
     public static final String FILE = "decor.json";
+
+    /** Picks the model a prop shows now: its own cmd, or another of the same item (a lamp's unlit model). */
+    public interface Style {
+        int cmd(World world, double x, double y, double z, int cmd);
+    }
 
     /**
      * @param turn  a length of rope: the rotation that lays the model's front axis along it (then {@code yaw},
@@ -123,6 +131,7 @@ public final class WorldDecor implements Listener {
     private final Map<Integer, Double> spin = new HashMap<>();
     private final List<Spinner> spinners = new ArrayList<>();
     private BukkitTask spinTask;
+    private volatile Style style;
 
     public WorldDecor(Plugin plugin) {
         this.plugin = plugin;
@@ -163,6 +172,50 @@ public final class WorldDecor implements Listener {
         }
         shown.clear();
         props.clear();
+    }
+
+    /** The style that picks a prop's model when it is shown (null: every prop shows its own). */
+    public void setStyle(Style style) {
+        this.style = style;
+    }
+
+    /**
+     * Shows another model on the prop standing at x y z (as decor.json gives it) if it is shown now; the prop keeps
+     * its item. False when no such prop is shown (its chunk is not loaded, or there is none).
+     */
+    public boolean restyle(World world, double x, double y, double z, int cmd) {
+        Map<Long, List<Prop>> byChunk = props.get(world.getName());
+        Map<Long, List<ItemDisplay>> shownHere = shown.get(world.getName());
+        if (byChunk == null || shownHere == null) {
+            return false;
+        }
+        long key = Chunk.getChunkKey((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
+        List<Prop> here = byChunk.get(key);
+        List<ItemDisplay> displays = shownHere.get(key);
+        if (here == null || displays == null) {
+            return false;
+        }
+        for (int i = 0; i < here.size() && i < displays.size(); i++) {
+            Prop p = here.get(i);
+            if (p.turn == null && Math.abs(p.x - x) < 1.0e-3 && Math.abs(p.y - y) < 1.0e-3 && Math.abs(p.z - z) < 1.0e-3) {
+                ItemDisplay d = displays.get(i);
+                if (d.isValid()) {
+                    d.setItemStack(item(p.item, cmd));
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static ItemStack item(ItemStack base, int cmd) {
+        ItemStack item = new ItemStack(base.getType());
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setCustomModelData(cmd);
+            item.setItemMeta(meta);
+        }
+        return item;
     }
 
     private void load(World world) {
@@ -278,8 +331,11 @@ public final class WorldDecor implements Listener {
         }
         hide(world, key);
         List<ItemDisplay> out = new ArrayList<>(here.size());
+        Style look = style;
         for (Prop prop : here) {
             Location at = new Location(world, prop.x, prop.y, prop.z);
+            int cmd = look == null || prop.turn != null ? prop.cmd : look.cmd(world, prop.x, prop.y, prop.z, prop.cmd);
+            ItemStack shownItem = cmd == prop.cmd ? prop.item : item(prop.item, cmd);
             Quaternionf face = new Quaternionf().rotateY((float) Math.toRadians(-prop.yaw));
             // item displays draw their item turned half way round: the right rotation turns it back
             Quaternionf flip = new Quaternionf().rotateY((float) Math.PI);
@@ -293,7 +349,7 @@ public final class WorldDecor implements Listener {
             ItemDisplay display = world.spawn(at, ItemDisplay.class, d -> {
                 d.setPersistent(false);
                 d.addScoreboardTag(TAG);
-                d.setItemStack(prop.item);
+                d.setItemStack(shownItem);
                 d.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
                 d.setViewRange(first == null ? prop.viewRange : Math.max(prop.viewRange, SPIN_VIEW));
                 d.setShadowRadius(0f);
