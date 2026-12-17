@@ -146,6 +146,7 @@ def glow(w, e, level=15):
         for (ax, ay, az) in ((0, 0, 0), (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)):
             if free(w, lx + ax, ly + ay, lz + az):
                 w.set(lx + ax, ly + ay, lz + az, "light[level=%d]" % level)
+                e.setdefault("light", [lx + ax, ly + ay, lz + az])          # the lamp's light block (its first)
                 break
 
 
@@ -263,6 +264,7 @@ def lamp(w, g, l):
         up = 0.5 if (w.name(x, y + 1, z).endswith("_slab") and "type=top" in w.get(x, y + 1, z)) else 0.0
         e = put(w, HANG[fam], x + 0.5, y, z + 0.5, up=up, src="lamp")
         w.set(x, y, z, "light[level=15]")
+        e["light"] = [x, y, z]
         return e
     if kind == "post":
         if not free(w, x, y, z) or free(w, x, y - 1, z):
@@ -291,12 +293,14 @@ def lamp(w, g, l):
             up = -0.5 if (below.endswith("_slab") and "type=bottom" in w.get(x, y - 1, z)) else 0.0
             e = put(w, LOW[fam], x + 0.5, y, z + 0.5, up=up, src="lamp")
             w.set(x, y, z, "light[level=15]")
+            e["light"] = [x, y, z]
         return e
     if back is None or not free(w, x, y, z) or not solid(w, x + DIRS[back][0], y, z + DIRS[back][1]):
         return None
     e = on_wall(w, WALL[fam], x, y, z, OPP[back], behind=_thin(w.name(x + DIRS[back][0], y, z + DIRS[back][1])),
                 src="lamp")
     w.set(x, y, z, "light[level=15]")
+    e["light"] = [x, y, z]
     return e
 
 
@@ -331,6 +335,8 @@ def lamps(w, g, rules, log=print):
         first.commit()
         k = first.props[0]["kind"]
         count[k] = count.get(k, 0) + 1
+        if first.props[0].get("light"):                                 # where the lamp's light is (LampAccess)
+            l["light"] = list(first.props[0]["light"])
     log("lamps: " + ", ".join("%s %d" % kv for kv in sorted(count.items())) + "; %d moved out of a talk room or "
         "off a road" % moved + ("; no wall behind %s" % lost if lost else ""))
     return lost
