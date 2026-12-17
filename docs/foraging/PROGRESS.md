@@ -70,7 +70,7 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   block for block, decor 2,082 kept + 210 in, both pad arcs clear at arc 30, rollback hash-same). Three pictures of
   the grafted copy (`rehearse.py views`): from Forager's Leap, the flight, the landing looking back.
 
-- **2026-12-17 ~06:10 CET, step 7: the polish pass.** A walk up the strand at eye height (`diag` tour, 31 pictures
+- **2026-12-17 06:06 CET, step 7: the polish pass.** A walk up the strand at eye height (`diag` tour, 31 pictures
   along the main roads) and the places' pictures, then (DESIGN.md section 13): the Old Heart's foot (7 roots, the
   bole flaring only over them), the gates kept in sight (trunks off the last stretch of road before each gate; the
   Ranger's Gate's towers now show from the Vale road), snow drifts on Frostpine's terraces (`forests.drifts`, the
@@ -81,6 +81,11 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   skip `hold_gates` (it needs the whole isle). Found on the way: Gloamwood fell to 54 fellable trees by its road
   when the sight corridor also cleared the road behind the lift: corridors now only on the way up to a gate.
   Final build: 922 trees, 210 props, 57 checks green; drafts, stage and rehearsals again (see the next entry).
+- **2026-12-17 ~06:15 CET, step 8: the stage and the report.** The final build (commit `9454c192`) again through
+  `places.py` (58 lines, 0 bad), `export.py` (1,260 chunks, 10,547,668 solid blocks) and both rehearsals (18 + 14
+  proofs, 0 bad); the stage packed into project files `foraging/stage/forage-stage-e994a4ad.tar.gz` (2.8 MB, with
+  its manifest, proofs and README); `OPUS.md` written; `PROJECT_STATE.md` has a section; the report to Robb with
+  six pictures (project files `foraging/status/10_*.jpg`). The run stops here: Robb's walk comes first.
 
 ## Next
 

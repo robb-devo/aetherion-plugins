@@ -6011,3 +6011,36 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
+
+## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; NOT merged, NOT live)
+
+Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
+exists as a generator, as a stage of region files and as config drafts; no server has loaded it and nobody has seen it
+in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+(**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
+
+- **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
+  giant tree (foot y 172, crown to y ~238) that nobody fells. The strand from the landing (Forager's Leap's target is
+  unchanged): Vale → **Ranger's Gate** (Foraging 5) → Frostpine → **Let-Down Bridge** (12) → Canopy Crown → Sunscar →
+  **Ember Lift** (20) → Gloamwood → Brinefall → **Root Arch** (30) → Blossom Shelf → the summit, about 1,150 blocks of
+  road. 922 trees, none over 96 logs, Titans (40..96 logs) one in 6 to one in 27 by forest, every forest with at
+  least 60 fellable trees within 60 blocks of its road. The cast: Miss Canopy at the landing, Pell at the Sawyers'
+  Clearing, Tamsin at the woodwright's yard, Hollis Frost (the Canopy Clerk renamed) at the Frost Lodge, Juniper at
+  the Ledger House, Old Wren (new, `heart_keeper`) at the summit.
+- **The generator**: `AetherionForaging/tools/isle/` (`README.md` there; `isle.py` builds the isle in about 90
+  seconds and imports the main island's kit; `check.py`: 57 checks, all green, among them the walk past the gates,
+  the fell rules, the stages and the props).
+- **Props**: 68 new models, cmd 9400..9467 (`AetherionItems/tools/forage_props.py`); 210 props on the isle (every
+  lamp a prop with a light block).
+- **The stage** (never in this repository: it holds the bought trees and boulders): project files
+  `foraging/stage/forage-stage-e994a4ad.tar.gz`, sha256 `e994a4ad6f7149cfe4c079607e8a470fe2ae0928ed3e839a28d1a98f56cb77e9`.
+  The main island's `graft.py` swaps it in (it takes `"isle": "forage"` stages). Rehearsed on a made-up world (18
+  proofs) and on the copy of the world surveyed 2026-12-15 with the new main island's stage grafted first (14
+  proofs, 0 bad): 24,340 chunks that are not ours stay the same bytes, the cut box is right block for block, both
+  pad arcs clear at 30, the rollback restores every file's hash.
+- **Config drafts** in `AetherionForaging/tools/isle/out/config/` (`places.py`, every anchor tested on the built
+  blocks, "0 bad"; `places.md` is the table of all coordinates).
+- **Open (OPUS.md section 3)**: the Java round. Above all a district check at the gates (a player can swim up a
+  fall past any gate), the Ember Lift's ride, the Old Heart's no-fell rule, the rite on a prop instead of a vanilla
+  enchanting table, `hintLeafless` out of chat, Old Wren in `ForageCast`, a place namer, a minimap sheet; retire
+  `ForageIslePaste`, `ForageIsleLight` and the edge rescue.
