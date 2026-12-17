@@ -1,16 +1,24 @@
 """Anker Harbour: the lower town on the bay, under Lullvane's north wall.
 
 A stone quay along the bay's south shore, the long pier where the ferry lands (the arrival lane, x 40), a row of
-warehouses with their gables to the water, the Great Crane on the quay's edge, the harbourmaster's house and the
-tavern on Anker Square, the fish hall and its jetty in the west, the shipwright's yard in the east; behind the row
-the Ropewalk with small houses under the scarp. The High Street climbs from the square to the Harbour Gate.
-The ships are thebigbaron's (ships.py); everything else is built here.
+working houses with their gables to the water (the fish hall, the chandlery, the merchant's store, the harbour
+market where two warehouses stood, the harbourmaster's, the Tarred Gull on Anker Square, the Customs House, the
+Great Crane with its lighter, a warehouse and the boathouse before it on the water, the shipwright's yard); behind
+the row the Ropewalk street with the trades that need room under the scarp: the net loft and its drying green, the
+sail loft, the sailors' lodging, the ropewalk itself and the cooperage, and greens between them. The High Street
+climbs from the square to the Harbour Gate. The ships are thebigbaron's (ships.py); everything else is built here.
+
+2026-12-17 (Robb: "eine massive reihe häuser, die faktisch keinen sinn und 0 inszenierung haben"; the market's
+stalls without a trader; the houses by the water without a use): the back row's seventeen houses gave way to five
+working buildings and greens, every building says what it is for (b.role) and shows it before its door, the market
+has its three keepers (Crumb, Sela and Tack), the boats are props.
 """
 import os
 
 import numpy as np
 from scipy import ndimage
 
+import flora
 import kit
 import land
 import plan as P
@@ -33,21 +41,32 @@ BELV = (42, -259, 51, -251)                     # the Gate Belvedere: a bastion 
 BELV_WALK = (35, -253, 41, -251)                # its walk along the gate tower's foot, from the landing
 BELV_LINK = (34, 35)                            # the road cells of the landing's last row that lead onto it
 
-# the front row and what stands on the quay: name -> (x1, z1, x2, z2, kind)
+# the front row, what stands on the quay, and behind the Ropewalk the trades that need room:
+# name -> (x1, z1, x2, z2, kind)
 PLOTS = {
     "fishhall": (-44, -294, -30, -284, "fishhall"),
-    "wh_a": (-26, -294, -16, -280, "brick"),
-    "wh_b": (-13, -294, -5, -280, "boards"),
-    "wh_c": (-4, -294, 6, -280, "brick"),
-    "wh_d": (8, -294, 16, -280, "stone"),
+    "chandlery": (-26, -294, -16, -280, "brick"),
+    "store": (-13, -294, -5, -280, "boards"),
     "master": (18, -294, 27, -280, "master"),
     "tavern": (53, -294, 66, -280, "tavern"),
-    "wh_e": (68, -294, 76, -280, "boards"),
-    "wh_f": (94, -294, 104, -280, "brick"),
+    "customs": (68, -294, 76, -280, "customs"),
+    "warehouse": (94, -294, 104, -280, "brick"),
     "shed": (108, -294, 120, -282, "shed"),
     "crane": (80, EDGE_Z, 90, -295, "crane"),
+    "netloft": (-31, -275, -21, -267, "netloft"),
+    "sailloft": (-17, -275, -7, -267, "sailloft"),
+    "lodging": (63, -275, 75, -267, "lodging"),
+    "ropewalk": (78, -275, 109, -271, "ropewalk"),
+    "cooperage": (112, -275, 122, -268, "cooperage"),
 }
-PARTY = [("wh_b", "wh_c")]                      # neighbours that share a wall (west one first)
+PARTY = []                                      # neighbours that share a wall (west one first)
+MARKET = (-4, -294, 17, -270)                   # the harbour market, where two warehouses and their yards stood
+BOATHOUSE = (95, -312, 103, -303)               # on piles over the water before the warehouse
+# the market's three keepers (their live NPCs: QuestNPCRegistry), each two cells before her stall, facing as it does;
+# the stalls stand round the well in a U open to the quay: (npc, stall kind, stall x, z, facing, wares note, x, z)
+STALLS = (("stall_crumb", "stall_bakery", -2, -285, "east", "breadwares", -2, -288),
+          ("stall_brine", "stall_fish", 14, -285, "west", "brinewares", 14, -288),
+          ("stall_tack", "stall_gear", 6, -272, "north", "tackwares", 9, -272))
 
 PAVE = {
     "main": Mix([("stone_bricks", 4), ("andesite", 3), ("cobblestone", 2), ("polished_andesite", 1)], scale=2.4,
@@ -80,13 +99,6 @@ TAR = kit.Style("tar", kit.FIELDSTONE, "cobblestone", "dark_oak", Mix([("dark_oa
 MASTER = kit.Style("master", kit.STONE, "polished_andesite", "stripped_dark_oak", kit.WHITE,
                    kit.TEAL.but(eave=True), base2=kit.ROUGH)
 TAVERN = kit.STYLES["redwood"].but(roof=kit.REDTILE.but(eave=True, ridge="dark_oak"), plaster=kit.SAND)
-PALETTE = [
-    (BOARD, 3.0),
-    (kit.STYLES["craft"], 2.5),
-    (TAR, 1.6),
-    (kit.STYLES["merchant"].but(roof=kit.SHINGLE), 1.2),
-    (kit.STYLES["burgher"], 1.0),
-]
 
 
 def plan(g):
@@ -159,9 +171,16 @@ def _hoist(c, b, floors, name=None, rise=4):
     kit.note(c, "hoist", mx, y - 3, z2 + 2, name=name)
 
 
-def warehouse(w, t, lot, seed, kind):
+def _open(c, b):
+    """The building's doors stand open: goods go in and out, and one sees what is inside."""
+    for (x, y, z), st in list(b.open.items()):
+        if "_door[" in st and "open=false" in st:
+            c.set(x, y, z, st.replace("open=false", "open=true"))
+
+
+def warehouse(w, t, lot, seed, kind, role="warehouse", sign=None):
     """A warehouse with its gable to the quay: brick with a stepped gable and loading doors, grey stone, or boards
-    on fieldstone with a jettied loft. A double door below, the hoist's beam out of the gable."""
+    on fieldstone with a jettied loft. A double door below, standing open, the hoist's beam out of the gable."""
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d
     party = lot.local(lot.party)
@@ -180,12 +199,192 @@ def warehouse(w, t, lot, seed, kind):
         b = kit.Building(c, st, seed=seed, ground=5, storey=4)
         floors = 3
         b.wing(0, 0, W - 1, D - 2, floors=floors, stone=1, axis="z", prof="tall", jetty={"south": 1}, party=party)
+    b.role = role
     b.door(wide=2, arch=kind != "boards")
     b.build()
+    _open(c, b)
     if kind != "boards":
         _hatch(c, b, st, floors)
     _hoist(c, b, floors, rise=4 if kind != "stone" else 3)
+    if sign:
+        kit.note(c, "sign", W - 3, 4, D - 1, facing="south", text=sign)
     return b
+
+
+def customs(w, t, lot):
+    """The Customs House: grey ashlar under a tall gabled roof, its gable to the quay, an arched double door standing
+    open under the King's crest; before it on the quay the dutiable goods wait by the beam scale."""
+    c = lot.canvas(w, t.y)
+    W, D = lot.w, lot.d                     # 9 x 15
+    b = kit.Building(c, GREY, seed=95, ground=6, storey=5)
+    b.role = "customs"
+    b.wing(0, 0, W - 1, D - 2, floors=3, stone=3, axis="z", prof="tall")
+    b.door(wide=2, arch=True)
+    b.build()
+    _open(c, b)
+    kit.note(c, "crest", (W - 1) // 2, 5, D - 1, face="south", text="king")
+    kit.note(c, "sign", W - 2, 4, D - 1, facing="south", text="toll")
+    return b
+
+
+def netloft(w, t, lot):
+    """The net loft: a tall store of tarred boards where the fishermen's nets are mended and kept, its loft door
+    in the gable under the hoist's beam; the drying green beside it."""
+    c = lot.canvas(w, t.y)
+    W, D = lot.w, lot.d                     # 11 x 9
+    b = kit.Building(c, TAR, seed=93, ground=5, storey=4)
+    b.role = "net_loft"
+    b.wing(0, 0, W - 1, D - 2, floors=3, stone=1, axis="z", prof="steep", jetty={"south": 1})
+    b.door(wide=2)
+    b.build()
+    _open(c, b)
+    _hoist(c, b, 3, rise=3)
+    return b
+
+
+def sailloft(w, t, lot):
+    """The sail loft: a long light-boarded loft over a stone ground floor, big enough to lay a sail out on its
+    floor; the sail in hand lies spread on the green beside it."""
+    c = lot.canvas(w, t.y)
+    W, D = lot.w, lot.d                     # 11 x 9
+    b = kit.Building(c, BOARD.but(roof=kit.SLATE), seed=94, ground=5, storey=4)
+    b.role = "workshop:sailmaker"
+    b.wing(0, 0, W - 1, D - 2, floors=3, stone=1, axis="x", prof="tall")
+    b.door(wide=2)
+    b.dormer(at=(W - 1) // 2, width=3, height=3)
+    b.build()
+    _open(c, b)
+    return b
+
+
+def lodging(w, t, lot):
+    """The sailors' lodging: beds by the week for crews ashore, three storeys over the Ropewalk, its benches
+    before the door."""
+    c = lot.canvas(w, t.y)
+    W, D = lot.w, lot.d                     # 13 x 9
+    b = kit.Building(c, kit.STYLES["merchant"].but(roof=kit.SHINGLE), seed=96, ground=5, storey=4)
+    b.role = "inn"
+    b.wing(0, 0, W - 1, D - 2, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1})
+    b.door()
+    b.dormer(at=3).dormer(at=W - 4)
+    b.chimney(2, 3, rise=3).chimney(W - 3, 3, rise=3)
+    b.build()
+    return b
+
+
+def cooperage(w, t, lot):
+    """The cooperage: a low workshop of fieldstone and boards whose wide door stands open on its yard, where the
+    casks are raised, hooped and stacked."""
+    c = lot.canvas(w, t.y)
+    W, D = lot.w, lot.d                     # 11 x 8
+    b = kit.Building(c, kit.STYLES["craft"], seed=97, ground=5, storey=4)
+    b.role = "workshop:cooper"
+    b.wing(0, 0, W - 1, D - 2, floors=2, stone=1, axis="x", prof="plain")
+    b.door(wide=2)
+    b.chimney(2, 2, rise=2)
+    b.build()
+    _open(c, b)
+    return b
+
+
+def ropewalk(w, lot):
+    """The ropewalk that named the street: a long open shed under the scarp, boarded at its back and its ends,
+    open to the street between posts; the jack at its west end turns the strands that run over the stakes the
+    whole length of the walk."""
+    x1, z1, x2, z2 = lot.x1, lot.z1, lot.x2, lot.z2                     # 78..109 x -275..-271: z1 the street side
+    c = Canvas(w, 0, 0, 0)
+    walk = Mix([("coarse_dirt", 3), ("packed_mud", 1.5), ("gravel", 1)], scale=2.0, seed=541)
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            mix_set(c, x, Y, z, walk)
+            for y in range(Y + 1, Y + 9):
+                w.set(x, y, z, "air")
+    for x in range(x1, x2 + 1):
+        post = (x - x1) % 3 == 0 or x == x2
+        w.set(x, Y + 1, z2, "cobblestone" if x % 4 else "mossy_cobblestone")
+        for y in (Y + 2, Y + 3):
+            w.set(x, y, z2, "dark_oak_log[axis=y]" if post else "spruce_planks")
+        w.set(x, Y + 4, z2, "dark_oak_log[axis=x]")
+        if (x - x1) % 6 == 0 or x == x2:
+            for y in range(Y + 1, Y + 4):
+                w.set(x, y, z1, "dark_oak_log[axis=y]")
+        w.set(x, Y + 4, z1, "dark_oak_log[axis=x]")
+    for x in (x1, x2):                                                  # the ends: boarded
+        for z in range(z1 + 1, z2):
+            w.set(x, Y + 1, z, "cobblestone")
+            for y in (Y + 2, Y + 3):
+                w.set(x, y, z, "spruce_planks")
+            w.set(x, Y + 4, z, "dark_oak_log[axis=z]")
+    # the roof: a gable along the walk, shingles, the eaves over the street's last row and the scarp's foot
+    rows = ((z1 - 1, Y + 4, "south"), (z1, Y + 5, "south"), (z1 + 1, Y + 6, "south"), (z1 + 2, Y + 7, None),
+            (z1 + 3, Y + 6, "north"), (z1 + 4, Y + 5, "north"), (z1 + 5, Y + 4, "north"))
+    for x in range(x1 - 1, x2 + 2):
+        for (z, y, f) in rows:
+            if f is None:
+                w.set(x, y - 1, z, "spruce_planks")
+                w.set(x, y, z, slab("spruce"))
+            elif w.is_air(x, y, z) or w.name(x, y, z) in ("short_grass", "tall_grass"):
+                w.set(x, y, z, stair("spruce", f))
+        if x in (x1, x2):                                               # the gable ends, boarded
+            for (z, y, f) in rows[1:-1]:
+                for yy in range(Y + 5, y):
+                    w.set(x, yy, z, "spruce_planks")
+    zm = z1 + 2
+    kit.note(c, "ropejack", x1 + 2, Y + 1, zm, face="east")
+    for x in range(x1 + 4, x2 - 2, 3):
+        kit.note(c, "ropestake", x, Y + 1, zm, face="east")
+    kit.lamp(c, x1 + 9, Y + 3, z2 - 1, "wall", back="south")
+    kit.lamp(c, x2 - 9, Y + 3, z2 - 1, "wall", back="south")
+
+
+def boathouse(w, box):
+    """The boathouse on piles over the water before the warehouse: a slip of open water between two landing
+    stages, boarded sides, a shingled roof, its water gate to the bay; a boat lies inside, her oars in the rack."""
+    x1, z1, x2, z2 = box                                                # z2: the quay's side, z1: the water gate
+    c = Canvas(w, 0, 0, 0)
+    mx = (x1 + x2) // 2
+    for z in range(z1, z2 + 1):
+        for x in range(x1, x2 + 1):
+            for y in range(Y + 1, Y + 11):
+                if not w.is_air(x, y, z):
+                    w.set(x, y, z, "air")
+            if x <= x1 + 1 or x >= x2 - 1:                              # the landing stages
+                mix_set(c, x, Y, z, DECK)
+                if x in (x1, x2) and ((z - z1) % 3 == 0 or z == z2):
+                    for y in range(bed_y(w, x, z), Y):
+                        w.set(x, y, z, "dark_oak_log[axis=y]")
+                elif w.name(x, Y - 1, z) in ("air", "water"):
+                    w.set(x, Y - 1, z, "spruce_log[axis=z]")
+            else:
+                for y in range(SEA + 1, Y + 1):
+                    w.set(x, y, z, "air")
+    for z in range(z1, z2 + 1):                                         # the sides: posts and boards
+        post = (z - z1) % 3 == 0 or z == z2
+        for x in (x1, x2):
+            for y in range(Y + 1, Y + 5):
+                w.set(x, y, z, "dark_oak_log[axis=y]" if post else
+                      ("spruce_planks" if y != Y + 3 or (z - z1) % 3 != 2 else "spruce_trapdoor[facing=%s,half=top,open=true]" % ("west" if x == x1 else "east")))
+            w.set(x, Y + 5, z, "dark_oak_log[axis=z]")
+    for x in range(x1, x2 + 1):                                         # the water gate and the quay's opening
+        for z in (z1, z2):
+            w.set(x, Y + 5, z, "dark_oak_log[axis=x]")
+    for k in range(0, (x2 - x1) // 2 + 2):                              # the roof: a gable along the slip
+        xl, xr, y = x1 - 1 + k, x2 + 1 - k, Y + 5 + k
+        for z in range(z1 - 1, z2 + 1):
+            if xl < xr:
+                w.set(xl, y, z, stair("spruce", "east"))
+                w.set(xr, y, z, stair("spruce", "west"))
+            elif xl == xr:
+                w.set(xl, y, z, slab("spruce"))
+                w.set(xl, y - 1, z, "spruce_planks")
+        for z in (z1, z2):                                              # the gables, boarded
+            for x in range(xl + 1, xr):
+                if x1 <= x <= x2:
+                    w.set(x, y, z, "spruce_planks")
+    kit.note(c, "mooredboat", mx, SEA + 1, (z1 + z2) // 2, face="north")
+    kit.note(c, "oarrack", x1 + 1, Y + 1, z2 - 2, face="east")
+    kit.lamp(c, x2 - 1, Y + 3, (z1 + z2) // 2, "wall", back="east")
+    w.marks["boathouse"] = [mx + 0.5, Y + 1.0, z2 + 0.5]
 
 
 def fishhall(w, t, lot):
@@ -194,6 +393,7 @@ def fishhall(w, t, lot):
     W, D = lot.w, lot.d                     # 15 x 11
     st = BOARD.but(roof=kit.SHINGLE)
     b = kit.Building(c, st, seed=81, ground=5, storey=4, lit=False)
+    b.role = "fish_hall"
     b.wing(0, 1, W - 1, D - 2, floors=1, stone=1, axis="x", prof="soft", over=2)
     b.build()
     x1, z1, x2, z2 = 0, 1, W - 1, D - 2
@@ -239,6 +439,7 @@ def master(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 10 x 15; local west is the square's side (the lot looks north)
     b = kit.Building(c, MASTER, seed=83, ground=6, storey=5)
+    b.role = "office"
     b.wing(0, 0, W - 1, D - 3, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1})
     b.wing(0, D - 7, 4, D - 2, floors=4, stone=4, roof="hip", prof="spire", plain=())
     b.door(at=6)
@@ -263,6 +464,7 @@ def tavern(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 14 x 15
     b = kit.Building(c, TAVERN, seed=85, ground=6, storey=5)
+    b.role = "tavern"
     b.wing(0, 0, W - 1, D - 3, floors=3, stone=1, axis="x", prof="tall", jetty={"south": 1}, cap=2)
     b.door(wide=2, arch=True)
     b.dormer(at=3, width=3, height=3).dormer(at=W - 4, width=3, height=3)
@@ -278,6 +480,7 @@ def shed(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 13 x 13
     b = kit.Building(c, TAR, seed=87, ground=6, storey=4, lit=False)
+    b.role = "shipwright"
     b.wing(0, 0, W - 1, D - 2, floors=1, stone=0, axis="z", prof="soft", over=2)
     b.build()
     zf = D - 2
@@ -309,6 +512,7 @@ def crane(w, t, lot):
     G, ST = 7, 5
     st = HANSA.but(roof=kit.SLATE, plaster=kit.BOARDS, frame="dark_oak", wood="dark_oak")
     b = kit.Building(c, st, seed=89, ground=G, storey=ST, lit=False)
+    b.role = "crane"
     b.wing(1, 0, W - 2, D - 1, floors=4, stone=2, axis="z", prof="steep", jetty={"south": 1}, cap=2,
            plain=("west", "east"))
     b.build()
@@ -366,10 +570,11 @@ def quay(w, t):
         for y in range(low - 1, Y):
             mix_set(c, x, y, EDGE_Z, QUAYWALL)
         w.set(x, Y, EDGE_Z, "polished_andesite" if x % 6 else "stone_bricks")
-        if x % 7 == 0 and not (PIER[0] - 1 <= x <= PIER[2] + 1) and not (FISH_JETTY[0] - 1 <= x <= FISH_JETTY[2] + 1):
+        if x % 7 == 0 and not (PIER[0] - 1 <= x <= PIER[2] + 1) and not (FISH_JETTY[0] - 1 <= x <= FISH_JETTY[2] + 1) \
+                and not (BOATHOUSE[0] - 1 <= x <= BOATHOUSE[2] + 1):
             for y in range(low, Y + 1):                                 # a fender pile against the wall
                 w.set(x, y, EDGE_Z - 1, "dark_oak_log[axis=y]")
-            if x % 14 == 0:
+            if x % 14 == 0 and not (PLOTS["crane"][0] <= x <= PLOTS["crane"][2]):     # not in the crane house's wall
                 kit.note(c, "bollard", x, Y + 1, EDGE_Z)
     for x in (10, 60, 110):                                             # ladders down to the boats
         for y in range(SEA - 1, Y + 1):
@@ -411,28 +616,6 @@ def pier(w, box, deck_y, rail=True, posts=4):
     if x2 - x1 >= 6:                                                    # the landing pier is lit: a lamp every
         for k, z in enumerate(range(z1 + 4, z2 - 2, 8)):                # eighth plank, on alternate sides
             kit.lamp(c, x1 if k % 2 == 0 else x2, deck_y + 1, z, "post")
-
-
-def lighter(w, x1, z1, x2, z2):
-    """A flat lighter under the crane: a hull of dark boards, open, a few planks across."""
-    for x in range(x1, x2 + 1):
-        for z in range(z1, z2 + 1):
-            end = x in (x1, x2)
-            side = z in (z1, z2)
-            if end and side:
-                continue
-            w.blocks[SEA - w.y0, z - w.z0, x - w.x0] = w.id("minecraft:dark_oak_planks" if not (end or side)
-                                                           else "minecraft:air")
-            if end or side:
-                w.blocks[SEA - w.y0, z - w.z0, x - w.x0] = w.id("minecraft:dark_oak_planks")
-                f = ("east" if x == x1 else "west") if end else ("south" if z == z1 else "north")
-                w.blocks[SEA + 1 - w.y0, z - w.z0, x - w.x0] = w.id(
-                    "minecraft:dark_oak_stairs[facing=%s,half=bottom,shape=straight,waterlogged=false]" % f)
-            else:
-                w.blocks[SEA - 1 - w.y0, z - w.z0, x - w.x0] = w.id("minecraft:dark_oak_planks")
-                w.blocks[SEA - w.y0, z - w.z0, x - w.x0] = w.id("minecraft:air")
-    c = Canvas(w, 0, 0, 0)
-    kit.note(c, "cargo", (x1 + x2) // 2, SEA, (z1 + z2) // 2)
 
 
 def hull_on_stocks(w, x1, x2, z0, y):
@@ -621,8 +804,9 @@ def lamp_round(w):
 
 def dressing(w, c0, log=print):
     """Anker Square and the quay, dressed (all props but the anchor's plinth): the old bower anchor of the first
-    ship set up as the square's monument, the town's standards where the square meets the quay, what was landed
-    today along the quay's edge, and before the houses what a harbour keeps out of doors."""
+    ship set up as the square's monument, the town's standards where the square meets the quay, the Tarred Gull's
+    tables out under its west wall, what was landed today along the quay's edge, and before every working house
+    what it works with."""
     import streetlife
     ax, az = 40, -291
     for dx in range(-2, 3):
@@ -643,20 +827,27 @@ def dressing(w, c0, log=print):
                 w.set(x, Y + 2, z, "polished_andesite")
                 w.set(x, Y + 3, z, "chiseled_stone_bricks")
     kit.note(c0, "anchor", ax, Y + 4, az, scale=2.6, facing="north")
-    for x in (30, 50):
-        kit.note(c0, "banner_pole", x, Y + 1, -294, text="town", face="north")
-    # the square: the fish market's two stalls and the day's catch on its east side, nets and racks drying along
-    # the west wall, two benches that look past the anchor out to sea
+    for x in (30, 50):                                                  # (the west one clear of the harbourmaster's talk)
+        kit.note(c0, "banner_pole", x, Y + 1, -295 if x == 30 else -294, text="town", face="north")
+    # the square: the tavern's two tables and its casks on the east side, nets and racks drying along the west
+    # wall, two benches that look past the anchor out to sea
     for (key, x, z, kw) in (
-            ("stall", 50, -289, dict(facing="west", kind="stall_fish")),
-            ("stall", 50, -284, dict(facing="west", kind="stall_produce")),
-            ("baskets", 51, -292, dict(face="west")), ("cask", 52, -287, dict(face="west")),
-            ("baskets", 51, -286, dict(face="west")), ("barrels", 51, -281, dict(face="north")),
-            ("case", 48, -281, dict(face="north")),
+            ("aletable", 49, -290, dict(face="west")), ("aletable", 49, -285, dict(face="west")),
+            ("cask", 52, -292, dict(face="west")), ("barrels", 51, -281, dict(face="north")),
             ("netrack", 28, -287, dict(face="east")), ("fishrack", 28, -284, dict(face="east")),
             ("cask", 28, -282, dict(face="east")), ("ropecoil", 29, -281, dict(face="east")),
             ("bench", 35, -287, dict(face="north")), ("bench", 45, -287, dict(face="north"))):
-        kit.note(c0, key, x, Y + 1, z, optional=True, **kw)
+        kit.note(c0, key, x, Y + 1, z, **kw)
+    # before the working houses of the front row: the chandler's oars and line, the merchant's sacks on their
+    # cart, the dutiable goods at the Customs House's scale, the warehouse's cases
+    for (key, x, z, kw) in (
+            ("oarrack", -18, -294, dict(face="north")), ("ropecoil", -23, -295, dict(face="north")),
+            ("cask", -20, -295, dict(face="north")),
+            ("handcart", -12, -296, dict(face="north")), ("sacks", -14, -294, dict(face="north")),
+            ("scale", 69, -296, dict(face="north")), ("crates", 73, -295, dict(face="north")),
+            ("sacks", 75, -296, dict(face="north")),
+            ("crates", 99, -295, dict(face="north")), ("sacks", 102, -296, dict(face="north"))):
+        kit.note(c0, key, x, Y + 1, z, **kw)
     # what was landed today, in heaps along the quay's edge (behind the bollards, clear of the houses' side)
     heaps = ((("crates", 0, 0), ("cask", 3, 0), ("ropecoil", -2, -1)),
              (("barrels", 0, 0), ("case", 3, -1)),
@@ -667,19 +858,69 @@ def dressing(w, c0, log=print):
     k = 0
     for x in range(QUAY[0] + 6, QUAY[2] - 4, 9):
         x += int(hash01(x, 3, 7, 9133) * 3) - 1
-        if 32 <= x <= 48:                                                 # the pier's mouth stays open
+        if 32 <= x <= 48 or BOATHOUSE[0] - 2 <= x <= BOATHOUSE[2] + 2:  # the pier's mouth, the boathouse's door
             continue
         for (key, dx, dz) in heaps[k % len(heaps)]:
             if streetlife.apart(w, x + dx, -300 + dz, 1):
                 kit.note(c0, key, x + dx, Y + 1, -300 + dz, face="north", optional=True)
         k += 1
-    streetlife.dress(w, BOX, Y, share=0.10, log=log, name="anker", table="harbour", trades=0.3, busy=True)
+    streetlife.dress(w, BOX, Y, share=0.06, log=log, name="anker", table="harbour", trades=0.3, busy=True)
+
+
+def market(w, c0):
+    """The harbour market where two warehouses stood: a U of stalls round the well, open to the quay. Crumb's bread
+    on the west side and Sela's brine and salt on the east face each other across it, Tack's ship's gear closes it
+    at the far end by the sail loft; each keeper stands two cells before her stall and faces as it does, her wares
+    beside it, so that the trade reads from the quay."""
+    for i, (npc, kind, x, z, face, wares, wx, wz) in enumerate(STALLS):
+        dx, dz = kit.DIRS[face]
+        kit.note(c0, "stall", x, Y + 1, z, n=i, facing=face, kind=kind)
+        kit.note(c0, "stage", x + 2 * dx, Y + 1, z + 2 * dz, name=npc, facing=face)
+        kit.note(c0, wares, wx, Y + 1, wz, face=face)
+    kit.note(c0, "well", 6, Y + 1, -281)
+    for (key, x, z, kw) in (("handcart", 3, -291, dict(face="east")), ("crates", -2, -282, dict(face="east")),
+                            ("baskets", 15, -282, dict(face="west")), ("sacks", 16, -290, dict(face="west")),
+                            ("barrels", 2, -272, dict(face="north"))):
+        kit.note(c0, key, x, Y + 1, z, optional=True, **kw)
+    kit.lamp(c0, 0, Y + 1, -292, "post")                                # two at the market's mouth, one at its end
+    kit.lamp(c0, 12, Y + 1, -292, "post")
+    kit.lamp(c0, -3, Y + 1, -276, "post")
+    w.marks["harbour_market"] = [6.5, Y + 1.0, -284.5]
+
+
+def greens(w, c0):
+    """The greens where houses stood: the drying green by the net loft, the green under the Belvedere that keeps
+    its view open, the cooper's yard, the shipwright's timber yard; a fruit tree and a bench or two."""
+    rng = Rng(9131)
+    for (key, x, z, kw) in (
+            ("netpoles", -40, -271, dict(face="north")), ("netrack", -34, -267, dict(face="north")),
+            ("fishrack", -44, -267, dict(face="east")), ("baskets", -37, -265, dict(face="north")),
+            ("sailspread", -1, -271, dict(face="north")),
+            ("bench", 15, -272, dict(face="north")),
+            ("bench", 55, -271, dict(face="north")), ("bench", 59, -271, dict(face="north")),
+            ("cooperwork", 125, -271, dict(face="west")), ("barrels", 126, -274, dict(face="west")),
+            ("cask", 124, -268, dict(face="west")),
+            ("ropecoil", 81, -272, dict(face="east")), ("sacks", 106, -274, dict(face="east")),
+            # the shipwright's yard beside his shed: the planking stacked, a log for the keel on its carriage
+            ("timberstack", 126, -290, dict(face="east")), ("timberstack", 126, -286, dict(face="east")),
+            ("logcarriage", 132, -288, dict(face="north")), ("workbench", 124, -282, dict(face="north")),
+            ("sawdust", 129, -283, dict(face="north"))):
+        kit.note(c0, key, x, Y + 1, z, **kw)
+    for (x, z, kind) in ((15, -268, "apple"), (57, -266, "pear"), (-44, -263, "plum")):
+        flora.small_tree(w, x, Y + 1, z, rng, kind)
+
+
+def boats(w, c0):
+    """Boats lying at the quay's steps and by the fish jetty; the lighter under the Great Crane's hook."""
+    for (x, z, face, turn) in ((10, -305, "east", 4), (60, -305, "west", -6), (110, -305, "east", 8),
+                               (-43, -309, "north", 6), (-35, -308, "south", -4)):
+        kit.note(c0, "mooredboat", x, SEA + 1, z, face=face, turn=turn)
+    kit.note(c0, "lighter", 85, SEA + 1, -308, face="east")
 
 
 # ------------------------------------------------------------------------------------------------ the build
 def build(w, g, log=print):
     t = T.Town("anker", BOX, Y, seed=91)
-    rng = Rng(9101)
     XI, ZI = _sub(g, land.XI), _sub(g, land.ZI)
     flat = (_sub(g, g.harbour_sd) > 1.5) & (_sub(g, g.water) < -900) & (_sub(g, g.capital_sd) < -9.5)
     ramp = (np.abs(XI - 36) < 13) & (ZI > -275)
@@ -687,6 +928,7 @@ def build(w, g, log=print):
     t.square(*QUAY)
     t.square(*SQUARE)
     t.square(*CRANE_YARD)
+    t.square(*MARKET)
     t.street(ROPEWALK, 4, rank=2)
     t.use[(t.use == T.STREET) & (~flat | ramp)] = T.OUT
     plots = {}
@@ -695,8 +937,6 @@ def build(w, g, log=print):
     for a, b in PARTY:
         plots[a].party.add("east")
         plots[b].party.add("west")
-    t.frontage((2,), {7: 3, 9: 3, 5: 1}, {9: 3, 10: 2, 8: 1.5}, pg=0.5, faces=("north",))
-    t.frontage((4,), {7: 2, 9: 3}, {11: 2, 13: 1}, pg=0.5, faces=("north",))
     t.open_sides()
     t.yards()
     t.pave(w, PAVE)
@@ -705,25 +945,23 @@ def build(w, g, log=print):
         for x in range(lot.x1, lot.x2 + 1):
             for z in range(lot.z1, lot.z2 + 1):
                 mix_set(c0, x, Y, z, PAVE["fore"])
-    n = 0
-    for lot in t.lots:
-        if lot.kind == "house":
-            T.house(w, t, lot, PALETTE, rng, tall=0.2)
-            n += 1
-        elif lot.kind in ("brick", "stone", "boards"):
-            warehouse(w, t, lot, seed=100 + lot.id, kind=lot.kind)
-    log("anker: %d houses" % n)
-    fishhall(w, t, plots["fishhall"])
-    master(w, t, plots["master"])
-    tavern(w, t, plots["tavern"])
-    shed(w, t, plots["shed"])
-    crane(w, t, plots["crane"])
+    # every house of the harbour is for something, and says so (kit.Building.role; interiors.py furnishes by it)
+    built = [warehouse(w, t, plots["chandlery"], seed=101, kind="brick", role="chandlery", sign="chandler"),
+             warehouse(w, t, plots["store"], seed=103, kind="boards"),
+             warehouse(w, t, plots["warehouse"], seed=104, kind="brick"),
+             fishhall(w, t, plots["fishhall"]), master(w, t, plots["master"]), tavern(w, t, plots["tavern"]),
+             customs(w, t, plots["customs"]), shed(w, t, plots["shed"]), crane(w, t, plots["crane"]),
+             netloft(w, t, plots["netloft"]), sailloft(w, t, plots["sailloft"]), lodging(w, t, plots["lodging"]),
+             cooperage(w, t, plots["cooperage"])]
+    ropewalk(w, plots["ropewalk"])
     quay(w, t)
     pier(w, PIER, Y)
     pier(w, FISH_JETTY, Y - 1, posts=5)
     for x in range(FISH_JETTY[0], FISH_JETTY[2] + 1):                   # one step down from the quay to the jetty
         w.set(x, Y, EDGE_Z, stair("stone_brick", "south"))
-    lighter(w, 81, -311, 89, -306)
+    boathouse(w, BOATHOUSE)
+    log("anker: %d buildings (%s), the ropewalk and the boathouse" % (
+        len(built), ", ".join(b.role for b in built)))
     hull_on_stocks(w, 104, 126, -298, Y + 1)
     ramp_walls(w, g)
     belvedere(w, g, log)
@@ -751,6 +989,9 @@ def build(w, g, log=print):
     kit.note(c0, "stage", 70, Y + 1, -298, name="street_sweeper", facing="north")
     kit.note(c0, "stage", 22, Y + 1, -276, name="lamp_lighter", facing="north")
     kit.note(c0, "stage", 40, Y + 1, -332, name="egon", facing="south")
+    market(w, c0)
+    greens(w, c0)
+    boats(w, c0)
     dressing(w, c0, log)
     w.marks["arrival_pier"] = [40.5, Y + 1.0, PIER[1] + 1.5]
     lamp_round(w)
