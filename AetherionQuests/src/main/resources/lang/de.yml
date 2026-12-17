@@ -2208,6 +2208,9 @@ talk:
   isle_still: "steh still …"
   isle_listen: "lauschen …"
   isle_lamp_day: "Heller Tag. Die Lampen wachen erst nach der Dämmerung auf."
+  isle_onway: "Bin unterwegs."
+  isle_drop: "Ich lass es."
+  isle_after_dusk: "nach der Dämmerung"
   isle_skyward_manifest_title: "Himmelsfracht"
   isle_skyward_manifest_chip: "Brauchst du Hilfe?"
   isle_skyward_manifest_pitch: ["Die Halcyon hat ihr Frachtbuch ins Wasser fallen lassen. Drei Zettel haben's überlebt.", "Jeder gehört irgendwohin in meinen Hafen. Lies ihn dort, wo er hingehört — du merkst es.", "Leuchtturm, Werft, Kaiglocke. Reihenfolge, wie deine Füße wollen."]

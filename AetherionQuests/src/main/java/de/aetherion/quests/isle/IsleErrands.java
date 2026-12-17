@@ -1,17 +1,23 @@
 package de.aetherion.quests.isle;
 
 import de.aetherion.core.api.BarChrome;
+import de.aetherion.core.api.HudTop;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
 import de.aetherion.quests.lang.LangPack;
+import de.aetherion.quests.manager.QuestManager;
+import de.aetherion.quests.model.Quest;
 import de.aetherion.quests.npc.LivingNpcProfile;
+import de.aetherion.quests.npc.NpcPresence;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.npc.QuestNPCRegistry;
 import de.aetherion.quests.talk.TalkUx;
 import de.aetherion.quests.ui.QuestNote;
 import de.aetherion.quests.util.QuestStoryGate;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
+import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -51,11 +57,17 @@ import java.util.UUID;
  * Isle errands: small, map-smart favours the Origin townsfolk ask — walk somewhere specific, look up
  * at the right moment, ring a bell, sit still in the woods, light a lamp after dusk.
  * <p>
- * Deliberately <b>not</b> quests: players hold one quest at a time and an errand must never cancel
+ * Not in the quest log: players hold one quest at a time and an errand must never cancel
  * the tutorial or the story. Errands run beside the quest log, several at once, each once per
  * player. They surface as one extra reply chip in the NPC's normal small talk (TalkUx API only — the
  * shell is untouched), check progress on a 10-tick clock and pay coins through the quest reward path.
  * Errands open after the tutorial; before that the NPCs only chat.
+ * <p>
+ * For the player they are tracked quests all the same (round islelife, 2026-12-17; Robb: "nimmt man die quest an,
+ * passiert nichts. quests, sollen doch oben rechts angezeigt werden ... auch mit weg weisern?"): every held errand
+ * has its card top right (title, n/total, the next hint, the way back to its giver once every spot is found) until
+ * it is done or given up, and the errand taken up last leads the ground arrows, the compass and the radar to its next
+ * spot ({@link ErrandTrack} decides; a quest taken up after it leads instead, and gets the lead back when it is done).
  * <p>
  * English text lives here; German in {@code lang/de.yml → talk.isle_<errand>_*}.
  */
@@ -81,6 +93,9 @@ public final class IsleErrands implements Listener {
         State state = State.ACTIVE;
         final Set<String> found = new LinkedHashSet<>();
         long started;
+        /** When it took the lead last (accepted, or asked about) and the quest held then ({@link ErrandTrack}). */
+        long lead;
+        String quest;
         final Map<String, Integer> linger = new HashMap<>();
         Location still;
     }
@@ -395,9 +410,27 @@ public final class IsleErrands implements Listener {
     private final AetherionQuests plugin;
     private final File file;
     private final Map<UUID, Map<String, Progress>> players = new HashMap<>();
+    /** Each held errand's card top right (Core {@link HudTop}, a PROGRESS claim), per player and errand. */
+    private final Map<UUID, Map<String, BossBar>> cards = new HashMap<>();
+    /**
+     * Where the leading errand sends each player, worked out on the errands' clock: the radar asks for it several
+     * times a second, the compass every half second.
+     */
+    private final Map<UUID, Location> leads = new HashMap<>();
     private boolean dirty;
     private BukkitTask task;
     private long clock;
+
+    private static final LegacyComponentSerializer LEGACY = LegacyComponentSerializer.legacySection();
+    /**
+     * Within the PROGRESS tier: the leading errand's card over the quest's (weight 0), the others under it; an isle's
+     * own lesson (10), a dungeon floor (15) and Morningbell's guide (20) stay over it.
+     */
+    private static final int LEAD_WEIGHT = 5;
+    /** A card's text rows are at most this wide (vanilla font px): the narrowest card under the mission. */
+    private static final int CARD_ROW_PX = 128;
+    /** The arrows stop this close to the spot (as the hint trail does). */
+    private static final double ARRIVED = 6.0d;
 
     private IsleErrands(AetherionQuests plugin) {
         this.plugin = plugin;
@@ -421,7 +454,12 @@ public final class IsleErrands implements Listener {
 
     /** A player wipe: every errand of this player is forgotten. */
     public void forget(UUID id) {
-        if (id != null && players.remove(id) != null) {
+        if (id == null) {
+            return;
+        }
+        hideCards(id);
+        leads.remove(id);
+        if (players.remove(id) != null) {
             dirty = true;
             save();
         }
@@ -432,6 +470,10 @@ public final class IsleErrands implements Listener {
             task.cancel();
             task = null;
         }
+        for (UUID id : List.copyOf(cards.keySet())) {
+            hideCards(id);
+        }
+        leads.clear();
         save();
     }
 
@@ -566,23 +608,30 @@ public final class IsleErrands implements Listener {
     private void accept(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
         Progress p = new Progress();
         p.started = System.currentTimeMillis();
+        p.lead = p.started;
+        p.quest = questNow(player);
         of(player).put(e.id(), p);
         dirty = true;
         say(player, npc, lines(player, e, "accepted", e.accepted()));
-        String title = text(player, e, "title", e.title());
-        Spot next = nextSpot(e, p);
-        note(player, BarChrome.Icon.QUEST, LangPack.say(player, "isle_errand", "Errand") + " · " + title,
-                NamedTextColor.GOLD, List.of("§f0/" + e.spots().size()
-                        + (e.limitSeconds() > 0 ? " §8· §c" + e.limitSeconds() / 60 + ":"
-                        + String.format("%02d", e.limitSeconds() % 60) : ""),
-                        next == null ? "" : "§7" + spotText(player, e, next, "hint", next.hint())), 200);
+        // from here its card top right and the arrows carry it (the ten-second note that said the same is gone)
+        refresh(player);
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         after(player, reoffer);
     }
 
+    /**
+     * "About that errand…": the next hint again, and the errand takes the lead back (the arrows go to its next spot).
+     * Then "On my way." or let it go ({@link #giveUp}); a race runs on and cannot be let go.
+     */
     private void nudge(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
         Progress p = of(player).get(e.id());
         Spot next = p == null ? null : nextSpot(e, p);
+        if (p != null && p.state != State.DONE) {
+            p.lead = System.currentTimeMillis();
+            p.quest = questNow(player);
+            dirty = true;
+            refresh(player);
+        }
         if (next != null) {
             LivingNpcProfile.say(player, npc, de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, next, "hint", next.hint())));
         }
@@ -590,7 +639,38 @@ public final class IsleErrands implements Listener {
             long left = e.limitSeconds() - (System.currentTimeMillis() - p.started) / 1000L;
             tally(player, "isle_errand_time:" + e.id(), BarChrome.Icon.HOURGLASS, text(player, e, "title", e.title()),
                     NamedTextColor.RED, List.of("§c⏱ " + Math.max(0, left) + "s"), 80);
+            after(player, reoffer);
+            return;
         }
+        after(player, () -> {
+            TalkUx talk = TalkUx.get();
+            Progress now = of(player).get(e.id());
+            if (talk == null || now == null || now.state != State.ACTIVE) {
+                reoffer.run();
+                return;
+            }
+            String go = LangPack.say(player, "isle_onway", "On my way.");
+            String drop = LangPack.say(player, "isle_drop", "I'll leave it.");
+            List<TalkUx.Choice> choices = new ArrayList<>();
+            choices.add(new TalkUx.Choice(go, NamedTextColor.GREEN, reoffer, false, go));
+            choices.add(new TalkUx.Choice(drop, NamedTextColor.GRAY, () -> giveUp(player, npc, e, reoffer), false, drop));
+            talk.choices(player, npc.getId(), npc.getName(), choices);
+        });
+    }
+
+    /** Lets a held errand go: its card and its arrows go, the giver answers as to a "not now", it can be taken again. */
+    private void giveUp(Player player, QuestNPC npc, Errand e, Runnable reoffer) {
+        Progress p = of(player).get(e.id());
+        if (p == null || p.state == State.DONE) {
+            reoffer.run();
+            return;
+        }
+        of(player).remove(e.id());
+        dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
+        say(player, npc, lines(player, e, "declined", e.declined()));
+        player.playSound(player.getLocation(), Sound.UI_TOAST_OUT, SoundCategory.PLAYERS, 0.7f, 1.0f);
         after(player, reoffer);
     }
 
@@ -606,6 +686,8 @@ public final class IsleErrands implements Listener {
         }
         p.state = State.DONE;
         dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
         say(player, npc, lines(player, e, "done", e.done()));
         after(player, () -> {
             plugin.getQuestManager().giftCoins(player, e.reward());
@@ -643,6 +725,8 @@ public final class IsleErrands implements Listener {
     private void fail(Player player, Errand e, Progress p, QuestNPC npc) {
         of(player).remove(e.id());
         dirty = true;
+        hideCard(player.getUniqueId(), e.id());
+        refresh(player);
         String[] fail = lines(player, e, "fail", e.fail());
         if (npc != null) {
             say(player, npc, fail);
@@ -663,6 +747,12 @@ public final class IsleErrands implements Listener {
     private void tick() {
         clock++;
         if (!enabled() || players.isEmpty()) {
+            if (!cards.isEmpty() || !leads.isEmpty()) {
+                for (UUID id : List.copyOf(cards.keySet())) {
+                    hideCards(id);
+                }
+                leads.clear();
+            }
             return;
         }
         String worldName = plugin.getConfig().getString("island-cast.world", "world");
@@ -691,8 +781,189 @@ public final class IsleErrands implements Listener {
                 }
             }
         }
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            UUID id = player.getUniqueId();
+            if (players.containsKey(id) || cards.containsKey(id) || leads.containsKey(id)) {
+                refresh(player);
+            }
+        }
         if (dirty && clock % 60 == 0) {
             save();
+        }
+    }
+
+    // ------------------------------------------------------------------ the cards and the lead
+
+    /** The id of the quest this player holds now (tracked, else the one active or ready), or null. */
+    private String questNow(Player player) {
+        QuestManager quests = plugin.getQuestManager();
+        if (quests == null || player == null) {
+            return null;
+        }
+        try {
+            Quest quest = quests.getTrackedQuest(player);
+            if (quest == null) {
+                quest = quests.findActiveOrReadyQuest(player);
+            }
+            return quest == null ? null : quest.getId();
+        } catch (RuntimeException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * Where the errand this player took up last sends them now (its next spot, or its giver once every spot is
+     * found), or null when no errand leads: the quest (or the hint) does. The compass, the ground arrows and the radar
+     * follow it.
+     */
+    public static Location leadTarget(Player player) {
+        IsleErrands self = instance;
+        if (self == null || player == null) {
+            return null;
+        }
+        Location at = self.leads.get(player.getUniqueId());
+        return at == null || at.getWorld() != player.getWorld() ? null : at;
+    }
+
+    /** The player's cards and lead as they are now (on the errands' clock and after every change). */
+    private void refresh(Player player) {
+        UUID id = player.getUniqueId();
+        Map<String, Progress> mine = players.get(id);
+        String worldName = plugin.getConfig().getString("island-cast.world", "world");
+        boolean here = player.isOnline() && player.getWorld().getName().equals(worldName);
+        List<ErrandTrack.Open> open = new ArrayList<>();
+        if (mine != null) {
+            for (Map.Entry<String, Progress> entry : mine.entrySet()) {
+                Progress p = entry.getValue();
+                if (p.state != State.DONE && ERRANDS.containsKey(entry.getKey())) {
+                    open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
+                }
+            }
+        }
+        if (!here || open.isEmpty() || !enabled()) {
+            // errands live on the island: elsewhere their cards wait and nothing leads
+            hideCards(id);
+            leads.remove(id);
+            return;
+        }
+        String leader = ErrandTrack.leader(open, questNow(player));
+        Location lead = null;
+        Set<String> shown = new java.util.HashSet<>();
+        for (ErrandTrack.Open o : open) {
+            Errand e = ERRANDS.get(o.id());
+            Progress p = mine.get(o.id());
+            boolean leading = o.id().equals(leader);
+            Location goal = goal(player, e, p);
+            if (leading) {
+                lead = goal;
+            }
+            card(player, e, p, leading, goal);
+            shown.add(o.id());
+        }
+        Map<String, BossBar> bars = cards.get(id);
+        if (bars != null) {
+            for (String key : List.copyOf(bars.keySet())) {
+                if (!shown.contains(key)) {
+                    hideCard(id, key);
+                }
+            }
+        }
+        if (lead != null) {
+            leads.put(id, lead);
+        } else {
+            leads.remove(id);
+        }
+    }
+
+    /** Where a held errand sends the player: its next spot, or its giver (where it stands now) once all are found. */
+    private static Location goal(Player player, Errand e, Progress p) {
+        if (p.state == State.READY) {
+            Location at = NpcPresence.locate(e.npcId());
+            return at == null || at.getWorld() == null || !at.getWorld().equals(player.getWorld()) ? null : at;
+        }
+        Spot s = nextSpot(e, p);
+        return s == null ? null : new Location(player.getWorld(), s.x(), s.y(), s.z());
+    }
+
+    /** One errand's card: title and count, the next hint (or the way back), the way while it leads. */
+    private void card(Player player, Errand e, Progress p, boolean leading, Location goal) {
+        int total = e.spots().size();
+        boolean ready = p.state == State.READY;
+        String clockText = null;
+        if (e.limitSeconds() > 0) {
+            clockText = ErrandTrack.clock(e.limitSeconds() - (System.currentTimeMillis() - p.started) / 1000L);
+        }
+        java.util.function.ToIntFunction<String> width = de.aetherion.core.api.TextWidth::legacy;
+        String head = ErrandTrack.head(LangPack.say(player, "isle_errand", "Errand"), text(player, e, "title", e.title()),
+                p.found.size(), total, clockText, CARD_ROW_PX, width);
+        List<String> hint = List.of();
+        Spot next = ready ? null : nextSpot(e, p);
+        if (next != null) {
+            String line = de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, next, "hint", next.hint()));
+            if (next.night() && !night(player.getWorld())) {
+                line = line + " (" + LangPack.say(player, "isle_after_dusk", "after dusk") + ")";
+            }
+            hint = ErrandTrack.rows(line, CARD_ROW_PX, 2, width);
+        }
+        String back = ready ? LangPack.format(player, "talk.isle_return", "Back to {0}.", npcName(e)) : null;
+        String way = "";
+        if (leading && goal != null) {
+            Location at = player.getLocation();
+            double dx = goal.getX() - at.getX();
+            double dz = goal.getZ() - at.getZ();
+            double dist = Math.sqrt(dx * dx + dz * dz);
+            if (dist > ARRIVED) {
+                way = " §8· §e" + ErrandTrack.arrow(at.getYaw(), dx, dz) + " §7" + Math.round(dist) + "m";
+            }
+        }
+        String text = ErrandTrack.card(head, hint, ready, back, way);
+        net.kyori.adventure.text.Component name = LEGACY.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                ready ? BarChrome.Icon.QUEST_READY : BarChrome.Icon.QUEST, text));
+        float progress = ErrandTrack.progress(p.found.size(), total, ready);
+        BossBar.Color color = ready ? BossBar.Color.GREEN : BossBar.Color.YELLOW;
+        Map<String, BossBar> bars = cards.computeIfAbsent(player.getUniqueId(), k -> new HashMap<>());
+        BossBar bar = bars.get(e.id());
+        if (bar == null) {
+            bar = BossBar.bossBar(name, progress, color, BossBar.Overlay.PROGRESS);
+            bars.put(e.id(), bar);
+        } else {
+            bar.name(name);
+            bar.progress(progress);
+            bar.color(color);
+        }
+        try {
+            HudTop.show(player, bar, HudTop.Tier.PROGRESS, leading ? LEAD_WEIGHT : -LEAD_WEIGHT);
+        } catch (LinkageError olderCore) {
+            // a Core without the HUD manager: the errand's notes still carry it
+        }
+    }
+
+    private void hideCard(UUID id, String errand) {
+        Map<String, BossBar> bars = cards.get(id);
+        BossBar bar = bars == null ? null : bars.remove(errand);
+        if (bar != null) {
+            try {
+                HudTop.hide(id, bar);
+            } catch (LinkageError ignored) {
+                // nothing was claimed
+            }
+        }
+        if (bars != null && bars.isEmpty()) {
+            cards.remove(id);
+        }
+    }
+
+    private void hideCards(UUID id) {
+        Map<String, BossBar> bars = cards.remove(id);
+        if (bars == null) {
+            return;
+        }
+        for (BossBar bar : bars.values()) {
+            try {
+                HudTop.hide(id, bar);
+            } catch (LinkageError ignored) {
+                // nothing was claimed
+            }
         }
     }
 
@@ -795,6 +1066,7 @@ public final class IsleErrands implements Listener {
         }
         note(player, n >= total ? BarChrome.Icon.QUEST_READY : BarChrome.Icon.STAR, "✧ " + title + " · " + n + "/" + total,
                 NamedTextColor.YELLOW, rows, 180);
+        refresh(player);
     }
 
     // ------------------------------------------------------------------ touch / teleport / quit
@@ -884,6 +1156,9 @@ public final class IsleErrands implements Listener {
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
+        // Core's HUD manager forgets the player's claims itself; the bars go with them
+        cards.remove(event.getPlayer().getUniqueId());
+        leads.remove(event.getPlayer().getUniqueId());
         Map<String, Progress> mine = players.get(event.getPlayer().getUniqueId());
         if (mine == null) {
             return;
@@ -909,7 +1184,7 @@ public final class IsleErrands implements Listener {
         StringBuilder out = new StringBuilder("§6Errands §8· §7" + doneCount(player) + "/" + ERRANDS.size() + " done");
         for (Errand e : ERRANDS.values()) {
             Progress p = of(player).get(e.id());
-            String mark = p == null ? "§8○" : switch (p.state) {
+            String mark = p == null ? "§8○" : (e.id().equals(leaderId(player)) ? "§d➤ " : "") + switch (p.state) {
                 case ACTIVE -> "§e◐ " + p.found.size() + "/" + e.spots().size();
                 case READY -> "§a◑ → " + npcName(e);
                 case DONE -> "§a●";
@@ -919,8 +1194,26 @@ public final class IsleErrands implements Listener {
         return out.toString();
     }
 
+    /** The errand that leads this player's arrows now, or null (for /questnpc's status). */
+    private String leaderId(Player player) {
+        Map<String, Progress> mine = players.get(player.getUniqueId());
+        if (mine == null) {
+            return null;
+        }
+        List<ErrandTrack.Open> open = new ArrayList<>();
+        for (Map.Entry<String, Progress> entry : mine.entrySet()) {
+            Progress p = entry.getValue();
+            if (p.state != State.DONE) {
+                open.add(new ErrandTrack.Open(entry.getKey(), p.lead > 0 ? p.lead : p.started, p.quest));
+            }
+        }
+        return ErrandTrack.leader(open, questNow(player));
+    }
+
     public String reset(Player player) {
         players.remove(player.getUniqueId());
+        hideCards(player.getUniqueId());
+        leads.remove(player.getUniqueId());
         dirty = true;
         save();
         return "§eErrands reset for " + player.getName() + ".";
@@ -962,6 +1255,8 @@ public final class IsleErrands implements Listener {
                 }
                 p.found.addAll(es.getStringList("found"));
                 p.started = es.getLong("started", System.currentTimeMillis());
+                p.lead = es.getLong("lead", p.started);
+                p.quest = es.getString("quest", null);
                 if (ERRANDS.get(errand).limitSeconds() > 0 && p.state != State.DONE) {
                     continue; // races don't survive restarts
                 }
@@ -984,6 +1279,10 @@ public final class IsleErrands implements Listener {
                 y.set(base + ".state", e.getValue().state.name());
                 y.set(base + ".found", new ArrayList<>(e.getValue().found));
                 y.set(base + ".started", e.getValue().started);
+                y.set(base + ".lead", e.getValue().lead);
+                if (e.getValue().quest != null) {
+                    y.set(base + ".quest", e.getValue().quest);
+                }
             }
         }
         try {
