@@ -35,11 +35,13 @@ import org.bukkit.inventory.ItemStack;
  * </ol>
  *
  * A stage counts as done when its own condition holds or a later one is done (nobody is sent back); only the kit is
- * not skipped by the hook, because the first boss in the tutorial's leather is three hundred hits.
+ * not skipped by the hook, because the first boss in the tutorial's leather is three hundred hits; and Vex is not
+ * skipped by the kit, and Cinder not by a hook in the bag, because the tutorial hands those out to everyone (see
+ * {@link #pick}).
  */
 final class FightRoad {
 
-    private enum Stage { K1, K2, K3, K4, K5, K6, K7 }
+    enum Stage { K1, K2, K3, K4, K5, K6, K7 }
 
     /** Vex handed out the wall's rubble (the Combat Sword and the Combat armour are made of it). */
     static final String RUBBLE = "vex_rubble";
@@ -64,19 +66,32 @@ final class FightRoad {
     }
 
     private static Stage current(Player player, QuestManager quests, Inv inv) {
-        Stage[] all = Stage.values();
-        boolean[] got = new boolean[all.length];
-        for (Stage s : all) {
+        boolean[] got = new boolean[Stage.values().length];
+        for (Stage s : Stage.values()) {
             got[s.ordinal()] = achieved(player, quests, inv, s);
         }
+        return pick(got, taken(player, quests));
+    }
+
+    /**
+     * The first stage not done and not overtaken. Sergeant Vex comes first for everybody (Robb 2026-12-17: a new
+     * player finished the tutorial, picked Combat and was sent straight to the Rite Warden): the tutorial hands out
+     * the Combat armour, a blade and a hook, so those say nothing about Vex's lesson or Cinder's knot. The road runs
+     * Vex, the kit, Cinder, then the Rite Warden (Robb 2026-12-18). Vex is passed only by his lesson, a taken Warden job
+     * or a rite boss; the hook counts only when Cinder tied it. The hook alone does not make the kit moot either.
+     */
+    static Stage pick(boolean[] got, boolean riteTaken) {
+        Stage[] all = Stage.values();
         for (Stage s : all) {
             if (got[s.ordinal()]) {
                 continue;
             }
+            if (s == Stage.K1 && riteTaken) {
+                continue;
+            }
             boolean overtaken = false;
             for (int j = s.ordinal() + 1; j < all.length && !overtaken; j++) {
-                // the hook alone does not make the kit moot
-                if (got[j] && !(s == Stage.K2 && all[j] == Stage.K3)) {
+                if (got[j] && overtakes(s, all[j])) {
                     overtaken = true;
                 }
             }
@@ -87,11 +102,19 @@ final class FightRoad {
         return null;
     }
 
+    /** Whether a later stage already done makes this one moot. */
+    private static boolean overtakes(Stage open, Stage done) {
+        if (open == Stage.K1) {
+            return done.ordinal() >= Stage.K4.ordinal();
+        }
+        return !(open == Stage.K2 && done == Stage.K3);
+    }
+
     private static boolean achieved(Player player, QuestManager quests, Inv inv, Stage stage) {
         return switch (stage) {
             case K1 -> QuestStoryGate.questCompleted(player, quests, "lesson_steel");
             case K2 -> Strands.remember(player, SEEN_KIT, inv.swordTier >= 1 && inv.combatPieces(1) >= 4);
-            case K3 -> MountChain.flag(player, HookChain.DONE) || Strands.remember(player, SEEN_HOOK, inv.hook);
+            case K3 -> MountChain.flag(player, HookChain.DONE) || Strands.flag(player, SEEN_HOOK);
             case K4 -> Strands.riteBossKilled(player);
             case K5 -> ritesBeaten(player) >= 4
                     && Strands.remember(player, SEEN_KIT2, inv.swordTier >= 2 && inv.combatPieces(2) >= 4);
