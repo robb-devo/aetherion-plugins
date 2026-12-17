@@ -593,7 +593,7 @@ public final class OreTrollListener implements Listener {
         boolean shown = first
                 ? note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
                         de ? "Der Surveyor stempelt sie," : "The Surveyor stamps it",
-                        de ? "tiefer in der Shabby Mine." : "deeper in the Shabby Mine.")
+                        de ? "am Miner's Leap." : "at Miner's Leap.")
                 : note(killer, (de ? "Blaupause: " : "Blueprint: ") + kind.display(),
                         de ? "Bring sie zum Surveyor." : "Take it to the Surveyor.");
         if (!shown) {
