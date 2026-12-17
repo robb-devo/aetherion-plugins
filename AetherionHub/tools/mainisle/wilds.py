@@ -98,6 +98,34 @@ def summit(w, g, log=print):
                 w.set(x, T0 + 2, z, slab("polished_andesite"))
     for (x, z) in gate:                                                  # the last step up from the path
         w.set(x, T0, z, stair("stone_brick", "south"))
+    # the path's last landing, one under the plinth, is flagged like it: the way arrives on a causeway, its sides
+    # masonry down to the rock under them and a low wall along them
+    paved = set()
+    for x in range(cx - PL - 8, cx + PL + 9):
+        for z in range(cz - PL - 8, cz + PL + 9):
+            iz, ix = z - P.Z0, x - P.X0
+            if g.use[iz, ix] == land.PATH and g.h2[iz, ix] == 2 * (T0 - 1) and \
+                    w.name(x, T0 - 1, z) in ("gravel", "coarse_dirt", "dirt_path", "snow_block"):
+                mix_set(c, x, T0 - 1, z, FLAGS)
+                paved.add((x, z))
+    side = set()
+    for (x, z) in paved:
+        for dx in (-1, 0, 1):
+            for dz in (-1, 0, 1):
+                q = (x + dx, z + dz)
+                if q in paved or max(abs(q[0] - cx), abs(q[1] - cz)) <= PL or g.h2[q[1] - P.Z0, q[0] - P.X0] >= 0:
+                    continue
+                side.add(q)
+    for (x, z) in sorted(side):
+        if _hat(g, x, z) > T0 - 1:
+            continue
+        low = min(_hat(g, x + dx, z + dz) for (dx, dz) in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        for y in range(min(low, T0 - 1) - 1, T0):
+            mix_set(c, x, y, z, ROUGH if y < T0 - 2 else MASON)
+        w.set(x, T0, z, "stone_brick_wall")
+        for y in range(T0 + 1, T0 + 4):
+            if not w.is_air(x, y, z) and w.name(x, y, z) in ("snow_block",) + PLANTS:
+                w.set(x, y, z, "air")
     for d in (-2, 2):
         w.set(cx + d, T0 + 1, cz - PL, "polished_andesite")
         w.set(cx + d, T0 + 2, cz - PL, slab("polished_andesite"))

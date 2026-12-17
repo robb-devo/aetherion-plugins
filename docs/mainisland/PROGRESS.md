@@ -333,6 +333,11 @@ Nothing is left for the builder. In this order:
 - NPC spots are notes with key `stage` (name, facing); spawn is `plan.SPAWN`, facing Miss Ledger before the hall.
 - A new road goes into `plan.ROADS` and into the `order` list in `land.lay_roads`. A plate's blend width is set in
   `land.shape` (wide for Clucksworth and the timber yard, or the hill beside it turns to bare rock).
+- Foot paths are graded twice: with the roads (`land.lay_roads`), then again on the ground the districts left
+  (`land.grade_paths`, between `districts.plan` and `land.finish`): a knoll raised after the roads had left its
+  path in a trench. A new path also goes into `land.PATH_ORDER` (trunks before the paths that leave them), one that
+  must end at a built height into `land.PINNED_AT`. A path's steps are rows of stairs across it (`fill.steps` reads
+  `g.path_axis`); a footbridge's deck is levelled there too. `pathscan.py <out>` lists every fault a walker meets.
 - A wheel on a wall is a note `waterwheel` with `face` (the wall's outward side); the axle runs along it.
 - Decisions D1-D4 and D6 were taken as recommended (no answer from Robb): old names kept, Borderlands rebuilt.
 - Ordinary houses have floors and light but no furnished rooms yet.

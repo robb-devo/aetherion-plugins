@@ -21,6 +21,8 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
            keep off the other isles' boxes
   props    every note has its prop and every lamp mark its lamp and a light block; no prop stands in a block, in
            an NPC's talk room or with its body on a road; every barrier belongs to a prop; props per chunk
+  paths    the foot paths walked cell by cell (pathscan.py): no jump, cliff, stray or ragged stair, no tilt across
+           the way, no trench, wall of earth, drop, hole, low head room or speckle of another material
 """
 import json
 import math
@@ -831,9 +833,23 @@ def check_props(d, rep):
         len(seats)), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- paths
+def check_paths(d, rep):
+    """What a walker meets on the foot paths (pathscan.py has the rules): one line per kind of fault."""
+    import pathscan
+    found = pathscan.scan(d)
+    for kind in pathscan.KINDS:
+        fk = [f for f in found if f["kind"] == kind]
+        cells = np.array([[f["x"], f["y"], f["z"]] for f in fk]) if fk else np.zeros((0, 3), int)
+        rep.add("paths", not fk, "%s: %d%s" % (pathscan.TEXT[kind], len(fk), " at " + groups(cells, 16, 10) if fk
+                                                else ""))
+    n = int(((d.f["use"] == land.PATH) & (d.f["h2"] >= 0)).sum())
+    rep.add("paths", True, "%d cells of foot path walked" % n, must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets), ("props", check_props)]
+          ("pets", check_pets), ("props", check_props), ("paths", check_paths)]
 
 
 def main(argv):
