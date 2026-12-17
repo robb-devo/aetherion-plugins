@@ -377,13 +377,14 @@ def _cog_half(half):
     s.box((-1.18, 1.5, min(zend, zend + 0.18 * half)), (1.18, 1.86, max(zend, zend + 0.18 * half)), DARK)
     s.box((1.0, 1.5, zc0), (1.18, 1.86, zc1), DARK)
     s.box((-1.18, 1.5, zc0), (-1.0, 1.86, zc1), DARK)
-    s.box((-1.6, -0.95, zc0), (1.6, -0.8, zc1), SPRUCE)
+    # (the hold's floor lies over the waterline: the bay's water stands inside every hull a display draws)
+    s.box((-1.6, 0.06, zc0), (1.6, 0.2, zc1), SPRUCE)
     if half > 0:
-        s.box((-0.95, -0.8, 0.1), (-0.05, 0.05, 1.0), OAK_PLANK)
-        s.box((0.1, -0.8, 0.25), (0.95, -0.15, 1.15), OAK_PLANK)
+        s.box((-0.95, 0.2, 0.1), (-0.05, 1.05, 1.0), OAK_PLANK)
+        s.box((0.1, 0.2, 0.25), (0.95, 0.85, 1.15), OAK_PLANK)
     else:
-        s.box((-0.85, -0.8, -1.1), (0.05, -0.1, -0.2), OAK_PLANK)
-        s.box((0.15, -0.8, -0.95), (0.95, 0.2, -0.15), OAK_PLANK)
+        s.box((-0.85, 0.2, -1.1), (0.05, 0.9, -0.2), OAK_PLANK)
+        s.box((0.15, 0.2, -0.95), (0.95, 1.2, -0.15), OAK_PLANK)
     if half > 0:
         # the mast's partners on deck; the bitts; the forecastle over the bow
         z = COG_MAST_Z
