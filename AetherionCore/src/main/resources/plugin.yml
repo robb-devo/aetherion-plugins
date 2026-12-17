@@ -38,6 +38,10 @@ commands:
     description: Network transfer state of a player, or hop yourself (admin)
     usage: /aetransfer [player] | /aetransfer go <mmo-r|mmo-d|mmo-c|mmo-i>
     permission: aetherion.core.admin
+  scene:
+    description: The world's moving scenes and street lamps - list, show one at a time of its cycle, budgets
+    usage: /scene list | show <id|lamps> <tick|day/tick|hh:mm|off> | budget | reload
+    permission: aetherion.core.admin
   aehud:
     description: The HUD manager - what a player's top bar, cards and focus element hold, and samples of each
     usage: /aehud status|demo <boss|event|progress|detail|hint>...|focus <fell|catch|strike|rite>|clear [player]
