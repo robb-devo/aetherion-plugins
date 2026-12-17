@@ -365,6 +365,7 @@ def house(w, town, lot, palette, rng, tall=0.35, ground=5):
     jet = {"south": 1} if lot.rank >= 2 else {}                         # a lane is too narrow for a jetty
     deep = lot.rank >= 3                                                # only a wide street takes two steps out
     b = kit.Building(c, style, seed=seed, ground=ground)
+    b.role = getattr(lot, "role", None) or "home"
     gable_front = W <= 7 or (W == 9 and rng.chance(0.45))
     narrow = min(W, D)
     if gable_front:

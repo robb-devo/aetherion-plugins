@@ -439,6 +439,7 @@ class Building:
         self.reserved = set()       # frame-plane cells taken by them (no brace there)
         self.windows = {}           # (wing index, storey, face) -> list of facade indices with a window
         self.placed = []            # every window: its glass, cut stone, groups before the wall (to wall it up)
+        self.role = None            # what the building is for (interiors.py furnishes by it): 'home', 'shop:baker', 'warehouse' ...
 
     # ------------------------------------------------------------------ description
     def fy(self, f):
