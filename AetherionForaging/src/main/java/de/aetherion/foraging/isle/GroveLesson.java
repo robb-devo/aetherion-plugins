@@ -86,6 +86,12 @@ public final class GroveLesson {
         if (quests != null) {
             quests.noteUsed(player, DONE_NOTE);
         }
+        // who finished the lesson before /forage was its reward (or skipped it as a veteran) gets it on the next visit
+        if (unlockTeleport(player)) {
+            ForageText.note(player, BarChrome.Icon.COMPASS, t(player, "§a✦ Foraging Isle", "§a✦ Foraging-Insel"),
+                    NamedTextColor.GREEN, 140, t(player, "§7added to your §fTeleports §8(Journal › Atlas)§7: §e/forage",
+                            "§7zu deinen §fTeleports §7hinzugefügt §8(Journal › Atlas)§7: §e/forage"));
+        }
     }
 
     // ------------------------------------------------------------------ heartbeat (every 10 ticks)

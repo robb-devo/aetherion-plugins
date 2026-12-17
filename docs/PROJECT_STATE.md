@@ -6019,11 +6019,11 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
 
-## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; NOT merged, NOT live)
+## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
 
 Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
-exists as a generator, as a stage of region files and as config drafts; no server has loaded it and nobody has seen it
-in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+exists as a generator, as a stage of region files, as config drafts and as the Java that runs it (gates, lift, cast,
+strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET). Nobody has seen it in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
 (**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
 
 - **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
@@ -6033,7 +6033,7 @@ in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built),
   road. 922 trees, none over 96 logs, Titans (40..96 logs) one in 6 to one in 27 by forest, every forest with at
   least 60 fellable trees within 60 blocks of its road. The cast: Miss Canopy at the landing, Pell at the Sawyers'
   Clearing, Tamsin at the woodwright's yard, Hollis Frost (the Canopy Clerk renamed) at the Frost Lodge, Juniper at
-  the Ledger House, Old Wren (new, `heart_keeper`) at the summit.
+  the Ledger House, Old Hazel (new, `heart_keeper`; first called Old Wren, but the Farming Isle has one) at the summit.
 - **The generator**: `AetherionForaging/tools/isle/` (`README.md` there; `isle.py` builds the isle in about 90
   seconds and imports the main island's kit; `check.py`: 57 checks, all green, among them the walk past the gates,
   the fell rules, the stages and the props).
@@ -6047,7 +6047,21 @@ in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built),
   pad arcs clear at 30, the rollback restores every file's hash.
 - **Config drafts** in `AetherionForaging/tools/isle/out/config/` (`places.py`, every anchor tested on the built
   blocks, "0 bad"; `places.md` is the table of all coordinates).
-- **Open (OPUS.md section 3)**: the Java round. Above all a district check at the gates (a player can swim up a
-  fall past any gate), the Ember Lift's ride, the Old Heart's no-fell rule, the rite on a prop instead of a vanilla
-  enchanting table, `hintLeafless` out of chat, Old Wren in `ForageCast`, a place namer, a minimap sheet; retire
-  `ForageIslePaste`, `ForageIsleLight` and the edge rescue.
+- **The Java (OPUS.md section 3, done 2026-12-17):** `ForageGates` (`isle-layout.gates` in config.yml: each gate's
+  level, the districts it opens, the box and the turn-back spot; floors per district; a player in a district their
+  level does not open is turned back after five samples, so swimming up a fall gets nobody past a gate; staff in
+  Creative/Spectator pass; dev menu "Open every gate"/"Shut every gate"), `EmberLift` (a display cage rides a fixed
+  path, the built cage is hidden while it runs), updraft levels, no edge rescue (falls kill, vanilla), the Old Heart
+  never felled (`isle-layout.no-fell`, trees up to 96 logs elsewhere), the rite on the prop table (`rituals.grove`),
+  notes instead of chat. `ForageCast`: Pell, Tamsin, Juniper and **Old Hazel** with painted skins
+  (`skins/cast/forage_*.png`), Miss Canopy painted too (`forage_canopy`, unless `isle-guide.skin` names one), Hollis
+  Frost (Quests `canopy_clerk`, repainted). The strand on the isle: `Strands.forageIsle`, FO3 to FO7 (Windfall Axe,
+  Hollis's three samples, the Felling Axe, one Elderbark Heartwood for Juniper (1,200 coins, 500 XP), Old Hazel),
+  each gate a step "up the road to the gate". The lesson's end unlocks `/forage` (Hub spawn `forage_isle`). Items
+  `MiniMap`: sheet `forage_top` (slot 14), a sheet with a painted tile under the player wins. Retired:
+  `ForageIslePaste`, `ForageIsleLight`, the edge rescue.
+- **The live round `forageisle`:** bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`, made from the
+  main island's rounds): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
+  players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
+  and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
+  `rollback.sh` only on Robb's word.

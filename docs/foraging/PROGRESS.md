@@ -87,9 +87,21 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   its manifest, proofs and README); `OPUS.md` written; `PROJECT_STATE.md` has a section; the report to Robb with
   six pictures (project files `foraging/status/10_*.jpg`). The run stops here: Robb's walk comes first.
 
+- **2026-12-17 10:33 CET, Robb's word: "Das sieht doch schon hammer aus! Gern live bringen."** The live round
+  waited for the main island's polish (round `islepolish`, live 10:46 CET); main (`a945e8ba`) merged into the
+  branch, and the real rehearsal ran again on the polished world: 14 proofs, 0 bad (2,380 props of other places kept,
+  210 in; both pad arcs clear).
+- **2026-12-17, the wiring (OPUS.md section 3), commits `1f925385` and `9ff574b8`:** `ForageGates` (gates with the
+  district check, five samples before a turn-back, staff pass), `EmberLift` (the ride), updraft levels, no edge
+  rescue, the Old Heart never felled, the rite on the prop table, notes instead of chat; then the cast with painted
+  skins (Old Wren renamed **Old Hazel**: the Farming Isle has an Old Wren), the strand on the isle (FO3 to FO7, gate
+  by gate, `Strands.forageIsle`), `/forage` after the lesson, the isle's minimap sheet (`forage_top`; `MiniMap`
+  prefers a sheet with a painted tile under the player), the texts without the old isle's places, the jar's
+  defaults for the new isle (`isle-layout`, the guide placed). 404 tests green.
+
 ## Next
 
-Robb's walk. The wiring and the live round: `OPUS.md`.
+The live round (round `forageisle`, the deploy bundle on branch `claude/forageisle-deploy`), then Robb's walk.
 
 Seen in the pictures and left (OPUS.md section 9): the rings still read as terraces from the air; Gloamwood is a
 dark-oak forest by day (its gloom is the game's light); Canopy Crown's own jungle trees are branchy with flatter

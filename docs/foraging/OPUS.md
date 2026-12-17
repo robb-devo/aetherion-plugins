@@ -77,7 +77,7 @@ only exist after the graft, and the old configs name places the graft removes.
   mushroom stems are such logs; make the hint our display or drop it.
 - `GroveRitualService` places a vanilla enchanting table: the rite table is now a prop (`fo_rite_table`) with a
   barrier in its cell (`rituals.grove`): open the rite on a click on that barrier, place no block.
-- `ForageCast`: a fourth role `heart_keeper` (Old Wren, at the summit). The Canopy Clerk becomes **Hollis Frost** at
+- `ForageCast`: a fourth role `heart_keeper` (Old Hazel, at the summit; first called Old Wren, renamed because the Farming Isle has an Old Wren). The Canopy Clerk becomes **Hollis Frost** at
   the Frost Lodge (`quests-npcs.patch.yml`); his voice id and name in the texts (EN and DE) follow.
 - The ten placeholder NPCs of the `/npc` editor (`mod_*`) on the old isle: remove.
 - `/forage` unlocking, the lesson at the new landing (Miss Canopy stands at 574.5 91 -199.5), the stale texts that
@@ -100,7 +100,7 @@ under it) and flies to 341.5 84 -210.5.
 
 | Draft | Goes to | How |
 |---|---|---|
-| `forage-isle.yml` | AetherionForaging `forage-isle.yml` | whole file (version 2): 19 places and 5 bridges as landmarks, 3 updrafts, the cast (board_clerk Pell, woodwright Tamsin, archivist Juniper, heart_keeper Old Wren), the jar's tuning tail unchanged |
+| `forage-isle.yml` | AetherionForaging `forage-isle.yml` | whole file (version 2): 19 places and 5 bridges as landmarks, 3 updrafts, the cast (board_clerk Pell, woodwright Tamsin, archivist Juniper, heart_keeper Old Hazel), the jar's tuning tail unchanged |
 | `foraging-config.patch.yml` | AetherionForaging `config.yml` | deep patch: return pad, footprint, rite, Miss Canopy, `isle-layout` (gates, lift, no-fell, reserve, landing) |
 | `hub-config.patch.yml` | Hub `config.yml` | deep patch: spawn, pads |
 | `quests-npcs.patch.yml` | Quests `npcs.yml` | deep patch: Hollis Frost's stage |
@@ -135,8 +135,19 @@ NPCs, old landmarks (the new file replaces them; the jar's copy too), `forage-is
 
 All ten of HANDOFF section 0 as recommended (DESIGN.md section 1). Beyond them: the layout "The Old Heart" (three
 layouts compared, DESIGN.md section 2); the gate levels 5 / 12 / 20 / 30; the return pad beside the landing; Old
-Wren as the Heart's keeper (the one new person); the Canopy Clerk renamed Hollis Frost; Sunscar's habitat left
-"any"; three updrafts (one per upper gate's level).
+Hazel as the Heart's keeper (the one new person; first called Old Wren, but the Farming Isle has one); the Canopy
+Clerk renamed Hollis Frost; Sunscar's habitat left "any"; three updrafts (one per upper gate's level).
+
+The wiring (2026-12-17, after Robb's "Gern live bringen", commits `1f925385` and `9ff574b8` and the one after them)
+took on top of that: the strand on the isle as FO3 to FO7 (Windfall Axe, Hollis's samples, the Felling Axe,
+Elderbark Heartwood for Juniper, Old Hazel at the Old Heart; each gate a step of its own, "up the road to the
+gate"); Juniper takes one Elderbark Heartwood for 1,200 coins and 500 Foraging XP (`tuning.heartwood-ledger-*`, the
+mainland's signature quest stays as it was); the Let-Down Bridge stays down (the district check holds the gate);
+the Ember Lift is a ride (a display cage on a fixed path, the built cage hidden while it runs); every chat line of
+the isle became a note; Hollis Frost and Miss Canopy got painted skins, Pell, Tamsin, Juniper and Old Hazel too;
+the guide's tour is three steps in the Vale (Miss Canopy, Pell, Tamsin); the lesson's end unlocks `/forage` (and a
+finished profile gets it on its next visit); the players' isle file (`forage-isle-players.yml`) is kept, its old
+place ids are harmless.
 
 ## 8. Never seen in a client
 

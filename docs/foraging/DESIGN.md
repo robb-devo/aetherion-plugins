@@ -18,7 +18,7 @@ pictures come from `views.py` / `planview.py` (status pictures in `/mnt/project-
 | D4 | a) all seven forests, sized by need | the starter forest (oak, birch) is the biggest and at the landing; tier order = walking order |
 | D5 | a) one road in strand order, four gates | Foraging 5 / 12 / 20 / 30 (section 4); levels belong in a central table, Java by Opus |
 | D6 | a) a reserve, nothing built | Heartroot Hollow under the summit, door below Gloamwood's summit cliff |
-| D7 | a) keep the cast, new homes | Miss Canopy, Pell Ardwin, Tamsin Holt, Juniper Quell, the Canopy Clerk renamed **Hollis Frost**, and one new person: **Old Wren, the Heartwarden** |
+| D7 | a) keep the cast, new homes | Miss Canopy, Pell Ardwin, Tamsin Holt, Juniper Quell, the Canopy Clerk renamed **Hollis Frost**, and one new person: **Old Hazel, the Heartwarden** |
 | D8 | a) keep every system | updrafts as built vents (three, gated), no edge rescue (falls kill, drop pools are the way down), lamps are props |
 | D9 | a) own kit + the licensed packs | exsilit's trees (filtered to <= 96 logs) and Dannypan's boulders from the project files; own trees for cherry, mangrove, acacia, more dark oak and jungle |
 | D10 | Opus instead of Fable (Robb's try) | same stop rule: done + one strong polish pass, then report |
@@ -70,7 +70,7 @@ pictures come from `views.py` / `planview.py` (status pictures in `/mnt/project-
 | 5 | **Gloamwood Hollow** (dark oak; 4) | 130..141 | **The Ember Lift**, Foraging 20 (a lift up the sheer cliff at the Spine's foot) | a dark bowl with the Gloam Mere, the cleft where the Gloam Falls drop into the drop pool (the **Gloam Drop**, the way down: water takes the fall), the Gloam Chimney (updraft, 20), Juniper Quell's Ledger House, the Root Door to the reserve |
 | 6 | **Brinefall** (mangrove; 4) | 141..150 | same gate as Gloamwood | stepped mangrove lakes (150 / 147 / 144 and two side pools), the stilt house, the Brinefall Falls over the north cliff |
 | 7 | **Blossom Shelf** (cherry; 5) | 156..165 | **The Root Arch**, Foraging 30 (an arch of the Old Heart's roots on a step of 6) | the koi pond and the Blossom Falls, the Petal Pool spilling into the gorge's head (the Petal Falls), the Petal Shrine, the Petal Bridge |
-| 8 | **The Old Heart** (summit) | 172 | same gate as Blossom | the mother tree (never fellable: an Opus no-fell box), the Heart Spring and its rill, **Old Wren, the Heartwarden** (FO7), the spring path round the trunk |
+| 8 | **The Old Heart** (summit) | 172 | same gate as Blossom | the mother tree (never fellable: an Opus no-fell box), the Heart Spring and its rill, **Old Hazel, the Heartwarden** (FO7), the spring path round the trunk |
 
 Ways down: the road back, the Gloam Drop, and three hanging pools under the rim that take the falls (they are seen
 from the rim; nobody is meant to jump there). Ways up besides the road: the **Sunscar Draft** (Vale -> Sunscar, 12),
@@ -96,7 +96,7 @@ Falls -> the gorge (97 -> 92) -> off the north-east rim. The oasis (118) and the
 | Tamsin Holt | the Woodwright's yard (671, 97, -317), facing east to the Vale road | Grove Marks, consumables, skin to paint |
 | Hollis Frost (was the Canopy Clerk) | before the Frostpine Lodge's porch (785, 116, -326), facing north down the lodge path | FO4 delivery (renamed: "Canopy" clashed with Miss Canopy) |
 | Juniper Quell | at the Ledger House's door in Gloamwood (705, 132, -193), facing south to the ledger path | Forest Ledger, Find Cabinet, FO5 signature (moves here from the mainland), skin to paint |
-| Old Wren, the Heartwarden | by her bower where the summit road ends (774, 174, -183), facing east down the road | FO7, the Old Heart (new) |
+| Old Hazel, the Heartwarden | by her bower where the summit road ends (774, 174, -183), facing east down the road | FO7, the Old Heart (new) |
 | the rite table | before the Wayshrine in the Vale (619, 90, -147) | `rituals.grove` |
 | Heartroot Hollow | box (724, 150, -232)..(790, 176, -176), sealed | the endgame reserve (D6): nothing built inside |
 
@@ -161,7 +161,7 @@ Every place stands on a levelled plot at the end of its path, furniture as notes
 | The Heart Draft | Gloamwood (716, -176), on a short path off the Gloamwood street | the vent like the others |
 | The stilt house | the lower Brinefall pool at the boardwalk's end (731..740, -294..-286) | mangrove planks on stripped mangrove stilts, a deck on its north side, a steep red roof |
 | The Petal Shrine | the Blossom Shelf (798..805, -237..-229) | an open cherry pavilion on a pale stone platform, a flared cherry roof, the bell and the offering bowl (props), stone lanterns |
-| Old Wren's bower | the summit (762..772, -191..-185) | a dark wooden lean-to between two boulders, a cot and the staff stand (props), her bench |
+| Old Hazel's bower | the summit (762..772, -191..-185) | a dark wooden lean-to between two boulders, a cot and the staff stand (props), her bench |
 
 Left out: a built oasis rest (no path reaches the oasis; it stays a pool in the mesa for the forests step).
 
@@ -234,7 +234,7 @@ A walk up the strand at eye height (31 pictures along the main roads) and the pl
   lie in patches of about 20 and 10 blocks (ranked noise, so the shares hold), not a speckle.
 - **The bamboo camp**: a roof of jungle boards with a dark oak ridge, jungle floors and gables; the cane yellow only
   in posts, rails and the dado.
-- **Old Wren's bower**: a roof of moss, a bed of herbs before the door, split wood against the east boulder; the yard
+- **Old Hazel's bower**: a roof of moss, a bed of herbs before the door, split wood against the east boulder; the yard
   green, not speckled.
 - **The Gloam path** no longer ends in the air over water: the Chimney Footbridge's south rail opens over a step down
   onto the vent's shelf.
