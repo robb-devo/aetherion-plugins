@@ -1,10 +1,8 @@
-# Round liftfix (2026-12-17 evening): Ben's playtest + Robb's ask. Kalle's shaft checks the door before the ride and
-# the floor server no longer bounces a rider back; the landing works without its ticket and a join inside the shaft is
-# brought out; the Mining Isle lift never lets a rider fall through (re-seat, catch in the shaft); area names in the
-# Deep (Undercroft, floors) instead of Wilderness, the Undercroft's compass map; Beta: a floor boss counts for the
-# dungeon step; root cellar names the missing material; Essentials' join noise out of the chat. JARS ONLY: no pack,
-# no config file. Every plugin jar of the reactor built from one main. Really new: Core (ChatGate), Items, Mining,
-# Dungeons, Beta; the others are rebuilt from the same main.
+# Round nickirun (2026-12-17 night): Robb's co-op run with Nicki (PR 482). Own chests and own loot per player, ghosts
+# revived by sneaking, rooms that stay open, much harder floor bosses that break their arenas, tougher floor monsters,
+# the Hollow Sun aims at players past its ring and storms in the Collapse; one party for the whole network, friend
+# notices with the place, no join/leave lines, friends survive every wipe. JARS ONLY: no pack, no config file. Every
+# plugin jar of the reactor built from one main. Really new: Core, Items, BossEngine, Dungeons; the others are rebuilt.
 # What go.sh, rollback.sh, stage.sh, prep.sh and waitdone.sh share. Sourced, never run.
 . /root/aetherion-ops/ae-lib.sh
 ST=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -20,12 +18,12 @@ ORDER="${ORDER:-mmod mmod1 mmod2 mmod3 mmor mmoc mmot mmoi mmom hub}"
 ALL_PLUGINS="AetherionCore AetherionItems AetherionQuests AetherMobs BossEngine AetherionMining AetherionForaging AetherionFarming AetherionFishing AetherionDungeons AetherionBeta AetherionHub AetherionPit AetherionGuilds AetherionTutorial SamuraiBoss AetherionGnomon"
 # the one chat line every server shows before it restarts (Robb 2026-12-11: restart at once, players or not, after
 # one short line; Core's ChatGate keeps clickable lines in the chat; game text is English)
-NOTICE='tellraw @a {"text":"Network restart: smoother lifts and right place names. Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
+NOTICE='tellraw @a {"text":"Network restart: dungeon update (own chests, ghosts, harder bosses, network party). Back in a few minutes.","color":"gold","clickEvent":{"action":"copy_to_clipboard","value":"Restart"}}'
 # the rounds before this one, newest first: every live jar must still be one of their jars (a hash in their
-# jars.sha256), so nothing deployed since by another hand is overwritten unseen. deepsplit (2026-12-17 18:14) put all
-# 17 jars of main 1d87a4f4 on every backend and the floor servers. After these, every other round's *.sha256 on the host counts too (newest
-# first).
-PREVS="deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
+# jars.sha256), so nothing deployed since by another hand is overwritten unseen. liftfix (2026-12-17 21:11) put all 17
+# jars of main c1d89207 on every backend, hubmap (21:22) those of main b14af020 on the hub. After these, every other
+# round's *.sha256 on the host counts too (newest first).
+PREVS="hubmap liftfix deepsplit islelife deepway deeppolish forageisle islepolish deep mainisle curvestash"
 shopt -s nullglob
 
 dir_of() { readlink -f "$(ae_resolve "$1" 2>/dev/null)" 2>/dev/null; }

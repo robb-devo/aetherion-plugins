@@ -1,13 +1,13 @@
 #!/bin/bash
-# prep.sh [--go]: the ONE call after the upload (round liftfix). The PC copies this folder (with jars/ and
-# jars.sha256) to staging/liftfix.up-<time>; this moves it to staging/liftfix, checks it, looks for a pending wipe and
+# prep.sh [--go]: the ONE call after the upload (round nickirun). The PC copies this folder (with jars/ and
+# jars.sha256) to staging/nickirun.up-<time>; this moves it to staging/nickirun, checks it, looks for a pending wipe and
 # runs the dry run (stage.sh -> go.sh --dry: the jars against jars.sha256 and this round's marks, every server's live
 # jars against the recent rounds' and the new ones). Without --go nothing on a server changes; with --go and a clean
 # dry run stage.sh starts go.sh and follows it.
 # Hashes come only from files (never typed).
 set -u
 UP=$(cd "$(dirname "$0")" && pwd)
-DEST=$(dirname "$UP")/liftfix
+DEST=$(dirname "$UP")/nickirun
 sed -i 's/\r//' "$UP"/*.sh "$UP"/*.py "$UP"/*.txt "$UP/SHA256SUMS"
 if [ -e "$DEST" ]; then
   [ -e "$DEST/go.log" ] && { echo "PREP: $DEST has a go.log (the round ran before?) - stop"; exit 1; }

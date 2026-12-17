@@ -1,11 +1,14 @@
 #!/bin/bash
-# Round liftfix goes live (2026-12-17 evening, Robb's typed go): JARS ONLY.
-#   jars:   every plugin jar of the reactor built from one main (the lift/area-name PR on top of rounds islelife and
-#           deepsplit). Each server gets exactly those it already loads. Before anything is touched: every live jar
-#           must still be one that a recent round deployed (PREVS in lib.sh) and, held against its new one, may miss
-#           only what main removed (expected_missing.txt: nothing this time) and renumbered inner classes.
+# Round nickirun goes live (2026-12-17 night, Robb's typed go): JARS ONLY.
+#   jars:   every plugin jar of the reactor built from one main (PR 482, the Deep after Nicki's run, on top of rounds
+#           liftfix and hubmap). Each server gets exactly those it already loads. Before anything is touched: every
+#           live jar must still be one that a recent round deployed (PREVS in lib.sh) and, held against its new one,
+#           may miss only what main removed (expected_missing.txt: the old party's two records) and renumbered inner
+#           classes.
 #   pack:   unchanged.
-#   config: unchanged. Printed only (read, never written): Lullveins open/min-mining-level on mmo-r and mmo-m.
+#   config: unchanged (the new keys come from the jars' defaults). Printed only (read, never written): whether a live
+#           BossEngine config overrides a floor boss's health or damage, and whether a live floors.yml sets the new
+#           monster factors.
 # One clickable chat line on every server first, then each backend restarts at once, players or not (Robb
 # 2026-12-11): mmo-d and its floor servers first, then mmo-r, the hub last; the proxy keeps running. A backend that
 # does not come up right gets its old jars back on its own and the backends after it are left as they are. Backups:
@@ -34,7 +37,7 @@ for pl in $ALL_PLUGINS; do
   [ "$(plugname "$j")" = "$pl" ] || { need "jars/$pl.jar: plugin.yml name is '$(plugname "$j")'"; continue; }
   NEW[$pl]=$(short "$j")
 done
-# the jars must be this main's (PR 477 on top of round deeppolish) and hold what is live since the rounds before
+# the jars must be this main's (PR 482 on top of rounds liftfix and hubmap) and hold what is live since the rounds before
 has_class() { unzip -l "$1" 2>/dev/null | grep -qF " $2"; }
 has_file() { unzip -l "$1" 2>/dev/null | awk '{print $4}' | grep -qxF "$2"; }
 names() { unzip -p "$1" "$2" 2>/dev/null | grep -aqF "$3"; }
@@ -91,7 +94,7 @@ names "$(J AetherionDungeons)" 'config.yml' 'sight-glow-rgb' || need "the Dungeo
 has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/hub/HubDoor.class' || need "the Dungeons jar has no HubDoor (older than PR 477)"
 has_class "$(J AetherionDungeons)" 'de/aetherion/dungeons/floors/FloorHost.class' || need "the Dungeons jar has no FloorHost (older than PR 478, round deepsplit)"
 names "$(J AetherionCore)" 'de/aetherion/core/api/TalkAccess.class' 'unguide' || need "the Core jar's TalkAccess has no unguide"
-# this round: the shaft's door, the landing, the isle lift's net, the Deep's names and map, Beta, the chat noise
+# round liftfix (PR 480, live since 2026-12-17 21:11): the shaft's door, the landing, the isle lift's net, the Deep's names and map, Beta, the chat noise
 names "$(J AetherionMining)" 'de/aetherion/mining/lullveins/Lullveins.class' 'refuse' || need "the Mining jar's Lullveins has no refuse (not this round's main)"
 names "$(J AetherionMining)" 'de/aetherion/mining/lullveins/LullShaft.class' 'onJoin' || need "the Mining jar's LullShaft has no onJoin"
 names "$(J AetherionMining)" 'de/aetherion/mining/isle/MineLift.class' 'fallingInShaft' || need "the Mining jar's MineLift has no fallingInShaft"
@@ -100,6 +103,25 @@ names "$(J AetherionItems)" 'de/aetherion/items/farm/RootCellarCrafts.class' 'yo
 names "$(J AetherionDungeons)" 'de/aetherion/dungeons/hub/HubService.class' 'AetherionDungeons:undercroft' || need "the Dungeons jar has no Undercroft map"
 names "$(J AetherionBeta)" 'de/aetherion/beta/listener/SessionListener.class' 'clearedAFloor' || need "the Beta jar does not count a cleared floor"
 names "$(J AetherionCore)" 'de/aetherion/core/api/ChatGate.class' 'Update checking disabled' || need "the Core jar's ChatGate does not drop Essentials' join noise"
+# round hubmap (PR 481, live on the hub since 2026-12-17 21:22): must still be in
+has_class "$(J AetherionPit)" 'de/aetherion/pit/hub/HubMap.class' || need "the Pit jar has no HubMap (older than PR 481, round hubmap)"
+has_file "$(J AetherionPit)" 'hubmap.json' || need "the Pit jar carries no hubmap.json"
+# this round (PR 482): the network's party, presence and friends, no join/leave lines, own chests, ghosts, open rooms,
+# the floor bosses and the Hollow Sun
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/Presence.class' || need "the Core jar has no Presence (not this round's main)"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/PartyBook.class' || need "the Core jar has no PartyBook"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/Mailbox.class' || need "the Core jar has no Mailbox"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/FriendNotices.class' || need "the Core jar has no FriendNotices"
+has_class "$(J AetherionCore)" 'de/aetherion/core/social/QuietComings.class' || need "the Core jar has no QuietComings"
+names "$(J AetherionCore)" 'de/aetherion/core/wipe/BetaWipe.class' 'friends.yml' && need "the Core jar's BetaWipe still wipes friends.yml"
+names "$(J AetherionItems)" 'de/aetherion/items/social/PartyService.class' 'PartyBook' || need "the Items jar's party is not the network's (PartyBook)"
+names "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/loot/Caskets.class' 'placeEach' || need "the Dungeons jar's caskets are not one per player"
+names "$(J AetherionDungeons)" 'de/aetherion/dungeons/run/feature/Shades.class' 'deep_ghost_mode' || need "the Dungeons jar has no ghosts"
+names "$(J AetherionDungeons)" 'floors.yml' 'monster-health-x' || need "the Dungeons jar's floors.yml has no monster-health-x"
+names "$(J AetherionDungeons)" 'config.yml' 'revive-seconds: 4.5' || need "the Dungeons jar's config.yml does not say revive-seconds: 4.5"
+has_class "$(J BossEngine)" 'de/aetherion/bossengine/instance/deep/Rubble.class' || need "the BossEngine jar has no Rubble (arenas do not break)"
+names "$(J BossEngine)" 'de/aetherion/bossengine/instance/deep/SentinelScript.class' 'beginCharge' || need "the BossEngine jar's Sentinel has no charge"
+names "$(J BossEngine)" 'de/aetherion/bossengine/instance/HollowSunDirector.class' 'clampToReach' || need "the BossEngine jar's Hollow Sun does not aim past its ring"
 # the round's own files
 python3 -c 'import ast,sys; [ast.parse(open(p).read()) for p in sys.argv[1:]]' "$ST/surface.py" \
   || need "a bundle script is broken"
@@ -167,15 +189,16 @@ for a in $ORDER; do
   for pl in ${PLS[$a]}; do line="$line ${pl#Aetherion}=$(short "$d/plugins/${LIVE[$a.$pl]}")"; done
   echo "  $a:$line | $( [ "${TODO[$a]}" = 1 ] && echo todo || echo "jars already this round's" ) | $(players "$a")"
 done
-# read only: the Lullveins door on the shaft's server and on the sphere's (Ben 2026-12-17 rode down at Mining 28)
-for a in mmor mmom; do
-  d=$(dir_of "$a"); y="$d/plugins/AetherionMining/lullveins.yml"
+# read only: a live override would keep the old floor boss numbers (the jar's defaults count only where no key is set)
+for a in $ORDER; do
+  d=$(dir_of "$a")
+  y="$d/plugins/BossEngine/config.yml"
   if [ -f "$y" ]; then
-    echo "  info $a lullveins.yml: $(grep -E '^(host|open|min-mining-level):' "$y" | tr -d '\r' | tr '\n' ' ' | cut -c1-120)"
-  else
-    echo "  info $a lullveins.yml: none (the jar's defaults count)"
+    o=$(grep -nE 'dungeon_(sentinel|frostbound|sovereign)' "$y" | tr -d '\r' | tr '\n' ' ' | cut -c1-160)
+    [ -n "$o" ] && echo "  info $a BossEngine config names a floor boss: $o"
   fi
-  o=$(grep -ci 'bbenecraft' "$d/ops.json" 2>/dev/null); echo "  info $a ops.json names bbenecraft: ${o:-0}"
+  y="$d/plugins/AetherionDungeons/floors.yml"
+  [ -f "$y" ] && echo "  info $a live floors.yml: $(grep -cE 'monster-(health|hit)-x' "$y") monster factor lines (0 = the jar's count)"
 done
 [ "$MODE" = --dry ] && { echo "dry run, nothing touched"; exit 0; }
 
@@ -195,6 +218,7 @@ proof() {
   local a=$1 d=$2 B pl v
   B=$(mktemp)
   boot_log "$d" "$3" "$4" > "$B"
+  grep -E 'Presence: |Parties: ' "$B" | sed 's/^\[[0-9:]* //' | nodir | san | cut -c1-160 | head -2 | sed 's/^/  proof: /'
   for pl in $(plugins_of "$a"); do
     case "$pl" in
       AetherionDungeons)

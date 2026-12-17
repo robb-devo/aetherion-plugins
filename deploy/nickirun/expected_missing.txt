@@ -1,0 +1,3 @@
+# round nickirun: what main b14af020's jars (live since rounds liftfix and hubmap) hold and this round's do not: the old party's two records (the party lives in Core's PartyBook now).
+de.aetherion.items.social.PartyService$Invite
+de.aetherion.items.social.PartyService$Party
