@@ -124,7 +124,8 @@ def bay_posts(n):
 class Roofing:
     """A roof's covering: a main material in patches with one or two others (weathering), and the rim's timber."""
 
-    def __init__(self, main, others=(), trim="dark_oak", ridge=None, seed=0, scale=1.7, eave=False, runs=True):
+    def __init__(self, main, others=(), trim="dark_oak", ridge=None, seed=0, scale=1.7, eave=False, runs=True,
+                 bands=()):
         self.main = main
         self.others = list(others)              # [(material, share)]
         self.trim = trim
@@ -133,6 +134,7 @@ class Roofing:
         self.scale = scale
         self.eave = eave                        # the lowest course in the rim's timber
         self.runs = runs                        # False: single tiles only (for coverings of strong contrast)
+        self.bands = tuple(bands)               # courses (k, counted up from the wall's line) laid in the trim
 
     def at(self, wx, wy, wz, k=None):
         """The tile of a cell. A roof is laid in courses, so its weathering runs along them: a few tiles in a row
@@ -270,7 +272,8 @@ PROFILES = {
 CAPS = {
     "steep": (1, 2, 2, 2),
     "spire": (1, 2, 2, 2, 3),
-    "needle": (1, 2, 2, 2, 2, 3),
+    "needle": (1, 2, 3, 3, 4),
+    "pavilion": (1, 1, 1, 2, 2, 2),
 }
 
 
@@ -314,7 +317,7 @@ class Part:
             return self._cells
         x1, z1, x2, z2 = self.rect
         o = self.over
-        h2 = profile(self.prof)
+        h2 = profile(self.prof) if self.kind != "hip" else None
         if self.kind == "hip":
             kc = min(x2 - x1, z2 - z1) // 2                 # the top ring (one cell, or a short ridge)
             tops = cap_tops(self.prof, kc + 1)
@@ -913,17 +916,14 @@ class Building:
                 if self._dropped(p, x, y, z, H2):
                     continue
                 wx, wy, wz = c.at(x, y, z)
-                mat = m.trim if kind == "rim" or (m.eave and k < 0) else m.at(wx, wy, wz, k)
+                if p.kind == "hip":
+                    mat = m.at(wx, wy, wz, k)               # a cap is one covering down to its flared eave
+                else:
+                    mat = m.trim if kind == "rim" or (m.eave and k < 0) or k in m.bands else m.at(wx, wy, wz, k)
                 thick = kind == "rim" and not p.light
                 hi = y
                 if p.kind == "hip":
-                    # a cap: each ring a stair on the blocks it rises by, the top ring full
-                    n = rise // 2
-                    for j in range(n if ridge else n - 1):
-                        c.set(x, y + j, z, full(mat))
-                    if not ridge:
-                        c.set(x, y + n - 1, z, stair(mat, d))
-                    hi = y + n - 1
+                    hi = cap_cell(c, x, y, z, mat, rise, d, ridge)
                     if k < 0:
                         corbels.append((p, x, y - 1, z, d))
                 elif ridge:
@@ -958,6 +958,8 @@ class Building:
         for p in self.parts:
             if p.kind == "hip":
                 self._finial(p)
+            elif not p.light and p.kind in ("gable", "half"):
+                self._apex(p)
         for w in self.wings:
             if w.part:
                 self._gables(w)
@@ -966,20 +968,28 @@ class Building:
                 self._dormer_walls(ft)
 
     def _finial(self, p):
-        """A cap's finial: a post of the cap's stone and an iron spike on its top (on both ends of a short ridge)."""
+        finial(self.c, p, self.roof_top)
+
+    def _apex(self, p):
+        """The gable's peak: where the barge boards meet over the ridge a short post of their timber stands up."""
         c = self.c
-        tops = [(x, z) for (x, z), v in p.cells().items() if v[4] and self.roof_top.get((x, z)) == p.top(x, z)]
-        if not tops:
-            return
-        tops.sort()
-        ends = [tops[0]] if len(tops) == 1 else [tops[0], tops[-1]]
-        post = FINIAL.get(p.m.main, "stone_brick_wall")
-        for (x, z) in ends:
-            y = self.roof_top[(x, z)]
-            c.set(x, y + 1, z, post)
-            c.set(x, y + 2, z, "iron_bars")
-            c.set(x, y + 3, z, "iron_bars")
-            self.roof_top[(x, z)] = y + 3
+        cells = p.cells()
+        ends = {}
+        for (x, z), v in cells.items():
+            if v[3] == "rim" and v[4]:
+                key = (x < p.rect[0]) if p.axis == "x" else (z < p.rect[1])
+                far = -x if p.axis == "x" and key else (x if p.axis == "x" else (-z if key else z))
+                if key not in ends or far > ends[key][0]:
+                    ends[key] = (far, x, z)
+        for (_, x, z) in ends.values():
+            H2 = cells[(x, z)][0]
+            y = self.roof_top.get((x, z))
+            if y is None or y != H2 // 2 or c.name(x, y + 1, z) != "air":
+                continue
+            # on a top slab the post stands on it; a bottom slab it replaces (it stands on the board's block)
+            yy = y + 1 if H2 % 2 else y
+            c.set(x, yy, z, "%s_fence" % p.m.trim)
+            self.roof_top[(x, z)] = yy
 
     def _dropped(self, p, x, y, z, H2):
         for q in self.parts:
@@ -1280,6 +1290,53 @@ class Building:
 FINIAL = {"deepslate_tile": "deepslate_tile_wall", "brick": "brick_wall", "dark_prismarine": "prismarine_wall",
           "mud_brick": "mud_brick_wall"}
 
+
+def cap_cell(c, x, y, z, mat, rise, d, ridge):
+    """One column of a cap: the ring's stair on the blocks it rises by (rise in half blocks), the top ring full.
+    Returns the y of its top block."""
+    n = rise // 2
+    for j in range(n if ridge else n - 1):
+        c.set(x, y + j, z, full(mat))
+    if not ridge:
+        c.set(x, y + n - 1, z, stair(mat, d))
+    return y + n - 1
+
+
+def finial(c, p, top, spike=2):
+    """A cap's finial: a post of the cap's stone with an iron spike on it, on the top cell (on both ends of a short
+    ridge). top: (x, z) -> the y of the highest roof block there (raised by the finial)."""
+    tops = sorted((x, z) for (x, z), v in p.cells().items() if v[4] and top.get((x, z)) == p.top(x, z))
+    if not tops:
+        return
+    post = FINIAL.get(p.m.main, "stone_brick_wall")
+    tall = 3 if p.prof == "needle" else 1                  # a needle runs out in a slender post
+    for (x, z) in ([tops[0]] if len(tops) == 1 else [tops[0], tops[-1]]):
+        y = top[(x, z)]
+        for j in range(tall):
+            c.set(x, y + 1 + j, z, post)
+        for j in range(spike):
+            c.set(x, y + 1 + tall + j, z, "iron_bars")
+        top[(x, z)] = y + tall + spike
+
+
+def cap(c, x1, z1, x2, z2, P, roofing, prof="steep", over=1, corbel=None, spike=2):
+    """A tower's cap for a tower that is not a Building (border.py): the cap a hip wing gets, over the rectangle
+    x1..x2, z1..z2 whose wall plate lies at y = P; its eave ring `over` cells out, on corbels of `corbel` (a
+    stair's material, None: none); a finial with an iron spike of `spike` bars (None: no finial). Returns the y
+    of the cap's top block (under the finial)."""
+    p = Part((x1, z1, x2, z2), "x", P, prof, {f: over for f in FACES}, "hip", 2, None, None, roofing)
+    top = {}
+    for (x, z), (H2, rise, d, kind, ridge, k) in p.cells().items():
+        y = H2 // 2
+        wx, wy, wz = c.at(x, y, z)
+        top[(x, z)] = cap_cell(c, x, y, z, roofing.at(wx, wy, wz, k), rise, d, ridge)
+        if k < 0 and corbel and c.name(x, y - 1, z) == "air":
+            c.set(x, y - 1, z, stair(corbel, d, top=True))
+    hi = max(top.values())
+    if spike is not None:
+        finial(c, p, top, spike)
+    return hi
+
 POTS = ["potted_red_tulip", "potted_cornflower", "potted_oxeye_daisy", "potted_allium", "potted_azure_bluet",
         "potted_pink_tulip", "potted_fern", "potted_dandelion", "potted_poppy", "potted_orange_tulip",
         "potted_white_tulip", "potted_blue_orchid"]
@@ -1302,12 +1359,15 @@ DAUB = Mix([("packed_mud", 1)], seed=120)
 BOARDS = Mix([("spruce_planks", 5), ("dark_oak_planks", 1.3)], scale=1.8, seed=121)
 CHIMNEY = Mix([("bricks", 4), ("granite", 1.0), ("cobblestone", 1.5), ("andesite", 1.0)], scale=2.0, seed=123)
 
-SLATE = Roofing("deepslate_tile", [("deepslate_brick", 0.14), ("cobbled_deepslate", 0.06)], trim="dark_oak", seed=201)
-REDTILE = Roofing("brick", [("granite", 0.07), ("mud_brick", 0.06)], trim="dark_oak", seed=203)
+# every roof is framed in its timber: barge boards on the gables, the lowest course along the eaves
+SLATE = Roofing("deepslate_tile", [("deepslate_brick", 0.14), ("cobbled_deepslate", 0.06)], trim="dark_oak", seed=201,
+                eave=True)
+REDTILE = Roofing("brick", [("granite", 0.07), ("mud_brick", 0.06)], trim="dark_oak", seed=203, eave=True)
 # boards are one wood: a darker board here and there reads as a hole from any distance (tried twice)
-SHINGLE = Roofing("spruce", [], trim="dark_oak", seed=205, runs=False)
-REDWOOD = Roofing("mangrove", [("crimson", 0.07)], trim="dark_oak", seed=207)
-TEAL = Roofing("dark_prismarine", [("warped", 0.07)], trim="dark_oak", seed=209)
+# (shingles are laid in tiers: a course of dark boards every third, and the ridge in them)
+SHINGLE = Roofing("spruce", [], trim="dark_oak", ridge="dark_oak", seed=205, runs=False, eave=True, bands=(2, 5))
+REDWOOD = Roofing("mangrove", [("crimson", 0.07)], trim="dark_oak", seed=207, eave=True)
+TEAL = Roofing("dark_prismarine", [("warped", 0.07)], trim="dark_oak", seed=209, eave=True)
 
 STYLES = {
     # the burgher's house: dressed stone below, black frame and white plaster above, slate

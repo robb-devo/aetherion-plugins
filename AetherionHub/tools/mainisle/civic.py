@@ -106,12 +106,7 @@ def tower(w, t, c0, x0, z0):
             if (f + x + z) % 2 == 0:
                 c.set(x, yy, z, "air")
                 c.set(x, yy + 1, z, "air")
-    top = b.roof_top.get((4, 4))
-    if top:
-        c.set(4, top + 1, 4, "stone_brick_wall")
-        c.set(4, top + 2, 4, "iron_bars")
-        c.set(4, top + 3, 4, "iron_bars")
-    return b
+    return b                            # (the spire's finial is the kit's: a post and an iron spike)
 
 
 def arcade(c, b, wi, G, depth=3, wall=ASHLAR, portal=True, floor=FLAGS, glass="glass_pane"):
