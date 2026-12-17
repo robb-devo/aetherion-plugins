@@ -333,14 +333,19 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
     houses) stands where a window looks at it, nothing else up there.
   - 52 models (codes 8800..8851) in `AetherionItems/tools/interior_props.py`, built by `gen_world_props.py`: each
     is one piece of furniture with its small things on it (a table with its bench and plates, a shop's shelves with
-    the trade's wares), so a room is 4 to 6 props. Every interior prop carries `view` 0.4 (about 26 blocks; Core's
-    WorldDecor reads it); seats only in public rooms (inn, tavern, library, hall, casino, lodge).
+    the trade's wares), so a room is 4 to 6 props, and every face nobody can see is dropped when a model is built
+    (`interior_props.hide`: undersides on the floor, faces on or in opaque elements; 14% of the quads). Every
+    interior prop carries its own `view` (Core's WorldDecor reads it): 0.3, about 19 blocks, enough for the room
+    and the street before its windows; up to 0.45 where a great room's far corner needs it (`interiors.view_in`).
+    Seats only in public rooms (inn, tavern, library, hall, casino, lodge).
   - `check.py` `interiors`: no building one can enter without a piece on its ground floor (rooms their builder
     furnished, or too small for one, are listed), no piece in a door's way, on a stair, before a window or on
     nothing; the counts by role and the most in one chunk.
   - Numbers (full build of 2026-12-17): 806 interior props in 167 of 182 buildings (4.8 a building: homes 4.2,
     shops 5.3, inn 15, library 13, tavern 13, warehouses 8), 100 seats among them, 123 pieces in upper storeys;
     2,171 props in all, the fullest chunk holds 27 (15 of them inside, limit 48); `check.py` 56 checks, all green.
+    What a client draws of the interiors from one spot: about 3,900 quads on average, 13,200 at the most (in the
+    capital's densest street), half of what the first cut (view 0.4, every face) had.
     Pictures: `mainisland/polish/interiors/` in the project files.
 
 ## Next
@@ -373,8 +378,9 @@ Nothing is left for the builder. In this order:
   building type sets `role` on its `kit.Building` (a key of `interiors.ROLES`, `shop:<trade>` for a shop); a room
   built without the kit calls `kit.record`. A note in a room (a desk, a stall, a scale) keeps the pieces two cells
   off (`SMALL_NOTES` one): its builder furnished that room. Budget: `PER`, `SMALL`, `MOST`, and `BUDGET` per chunk
-  with every prop already there; `VIEW` is the interior props' view range. `check.py` fails a room one can enter
-  that has no piece.
+  with every prop already there; `VIEW`, `VIEW_MOST` and `view_in` set the interior props' view range. Only a
+  texture in `interior_props.OPAQUE` hides the faces behind it (add one there only if it has no see-through
+  pixel). `check.py` fails a room one can enter that has no piece.
 - `flora.guard(w)` remembers all timber set so far (and wooden fences, stairs, slabs, trapdoors, signs); trees
   planted afterwards keep two blocks (one block) away from it. Call it again after a district added timber and
   before planting. Wood set by hand for a tree is told to `flora.grown(w, x, y, z)`.

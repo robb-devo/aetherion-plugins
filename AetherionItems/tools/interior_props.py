@@ -228,6 +228,97 @@ def panel_front(x0, y0, x1, y1, z, tex, frame, n=2):
     return els
 
 
+# ------------------------------------------------------------------------------------------------ hidden faces
+# A room holds a few of these models and a street a few dozen rooms, so every quad counts: the faces nobody can
+# see are dropped when a model is built. Textures without one see-through pixel (read off the client's and the
+# pack's own pictures when this was written); only an element wholly of these hides what lies on or in it.
+OPAQUE = frozenset('minecraft:block/' + n for n in (
+    'anvil', 'barrel_top', 'birch_planks', 'blackstone', 'blue_terracotta', 'blue_wool', 'bookshelf', 'bricks',
+    'brown_terracotta', 'calcite', 'campfire_log_lit', 'coal_block', 'cyan_terracotta', 'dark_oak_planks',
+    'dried_kelp_side', 'gold_block', 'gray_wool', 'green_terracotta', 'green_wool', 'hay_block_side',
+    'hay_block_top', 'honeycomb_block', 'iron_block', 'magma', 'melon_side', 'oak_log_top', 'oak_planks',
+    'orange_terracotta', 'packed_ice', 'polished_andesite', 'polished_blackstone', 'red_terracotta', 'red_wool',
+    'smooth_stone', 'spruce_planks', 'stone_bricks', 'stripped_dark_oak_log', 'stripped_oak_log',
+    'stripped_spruce_log', 'terracotta', 'tuff_bricks', 'white_concrete_powder', 'white_terracotta', 'white_wool',
+    'yellow_terracotta', 'cut_copper')) | frozenset('aetherion:item/world/' + n for n in (
+        'ash', 'brass', 'burlap', 'embers', 'in_pages', 'in_quilt_blue', 'in_quilt_green', 'in_quilt_ochre',
+        'in_quilt_red', 'in_rug_blue', 'in_rug_red', 'in_spines', 'rope', 'straw', 'trough_water'))
+AXES = {'down': (1, -1), 'up': (1, 1), 'north': (2, -1), 'south': (2, 1), 'west': (0, -1), 'east': (0, 1)}
+HANGING = ('in_chandelier',)                                   # its underside is in the air, not on a floor
+EPS = 1e-6
+
+
+def _turned(e):
+    r = e.get('rotation')
+    return bool(r and r.get('angle'))
+
+
+def _covered(rect, rects):
+    """Do the rectangles (a0, b0, a1, b1) together cover `rect` wholly?"""
+    a0, b0, a1, b1 = rect
+    cut_a = sorted({a0, a1} | {v for r in rects for v in (r[0], r[2]) if a0 < v < a1})
+    cut_b = sorted({b0, b1} | {v for r in rects for v in (r[1], r[3]) if b0 < v < b1})
+    for i in range(len(cut_a) - 1):
+        for j in range(len(cut_b) - 1):
+            ma, mb = (cut_a[i] + cut_a[i + 1]) / 2.0, (cut_b[j] + cut_b[j + 1]) / 2.0
+            if not any(r[0] <= ma <= r[2] and r[1] <= mb <= r[3] for r in rects):
+                return False
+    return True
+
+
+def hide(m, floor):
+    """Drop the faces of model m that cannot be seen, and the elements left with none: an underside on the floor
+    (at y = floor), and a face that lies on or inside elements of opaque textures on every side (a plate's foot on
+    the table, the joints of tiled boards, a leg's end under the top). Elements turned by a rotation are left as
+    they are, and hide nothing (an underside turned about y still lies on the floor). Returns the faces dropped."""
+    els = m['elements']
+    tex = m.get('textures', {})
+
+    def opaque(e):
+        if _turned(e) or len(e.get('faces', {})) < 6:
+            return False
+        for f in e['faces'].values():
+            t = f['texture']
+            t = tex.get(t[1:], t) if t.startswith('#') else t
+            if t not in OPAQUE:
+                return False
+        return True
+
+    solid = [opaque(e) for e in els]
+    n = 0
+    for i, a in enumerate(els):
+        for name in list(a.get('faces', {})):
+            k, s = AXES[name]
+            c = a['from'][k] if s < 0 else a['to'][k]
+            if name == 'down' and floor is not None and abs(c - floor) < EPS and (
+                    not _turned(a) or a['rotation'].get('axis') == 'y'):
+                del a['faces'][name]
+                n += 1
+                continue
+            if _turned(a):
+                continue
+            o1, o2 = [j for j in range(3) if j != k]
+            rect = (a['from'][o1], a['from'][o2], a['to'][o1], a['to'][o2])
+            if rect[2] - rect[0] < EPS or rect[3] - rect[1] < EPS:
+                continue                                       # a sheet seen edge on: leave it
+            over = []
+            for j, b in enumerate(els):
+                if j == i or not solid[j]:
+                    continue
+                if s < 0 and not (b['from'][k] < c - EPS and c <= b['to'][k] + EPS):
+                    continue
+                if s > 0 and not (b['from'][k] <= c + EPS and c < b['to'][k] - EPS):
+                    continue
+                r = (b['from'][o1], b['from'][o2], b['to'][o1], b['to'][o2])
+                if r[0] < rect[2] - EPS and r[2] > rect[0] + EPS and r[1] < rect[3] - EPS and r[3] > rect[1] + EPS:
+                    over.append(r)
+            if over and _covered(rect, over):
+                del a['faces'][name]
+                n += 1
+    m['elements'] = [e for e in els if e.get('faces')]
+    return n
+
+
 # ---------------------------------------------------------------------------------------------------- textures
 def paint(G):
     """The family's own textures: the patchwork quilts, two rugs, the pages of a book, rows of book spines."""
@@ -1219,4 +1310,8 @@ def build(G):
         built['in_wares_' + t] = G.child(base_wares['elements'], G.NS + 'in_wares', {'a': a, 'b': b, 'c': c, 'd': d})
     for name in lights:
         lights[name] = [[round(v, 2) for v in c] for c in lights[name]]
-    return built, lights, {'in_bed': base_bed, 'in_wares': base_wares}
+    bases = {'in_bed': base_bed, 'in_wares': base_wares}
+    for name, m in list(built.items()) + list(bases.items()):
+        if 'elements' in m:                                    # the variants are only their base's textures
+            hide(m, None if name in HANGING else (F if name in TALL or name == 'in_wares' else 0.0))
+    return built, lights, bases

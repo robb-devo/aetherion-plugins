@@ -11,10 +11,12 @@ its chest and rug is one model, a hearth with its fire, armchair and log basket 
 role (kit.Building.role; town houses take lot.role, else 'home'; a home with a trade's sign at its door is that
 shop; where a builder set none, made_by says what it is: MAKER). A room gets one piece for every PER cells of its
 floor, a house or a shop four at most (SMALL), a hall, an inn or a library as many as its role lists. Every
-interior prop renders only near a player (decor.json "view": VIEW, WorldDecor's item display view range: VIEW * 64
-blocks at the client's default entity distance). Its body is barriers (one bumps into a table, not through it); a
-light block sits at its flame; the stools and benches of an inn, a tavern, a hall, a library and the casino are
-seats (WorldSeats).
+interior prop renders only near a player (decor.json "view", WorldDecor's item display view range: view * 64
+blocks at the client's default entity distance): far enough to see the whole room from anywhere in it or its door,
+and into it from the street through its windows (VIEW, about 19 blocks), at most VIEW_MOST in a great hall. The
+models drop every face nobody can see (interior_props.hide). Its body is barriers (one bumps into a table, not
+through it); a light block sits at its flame; the stools and benches of an inn, a tavern, a hall, a library and
+the casino are seats (WorldSeats).
 
 What stays free: the cells inside a door or an opening and the next two in, every stair and hole, the way from
 the door to every free cell of the room (nothing is placed that cuts the room in two), the cell before a window
@@ -42,7 +44,8 @@ DIRS = kit.DIRS
 OPP = kit.OPP
 FACES = kit.FACES
 AIRY = {"air", "cave_air", "light"}
-VIEW = 0.4                      # the view range of an interior prop: about 26 blocks at the default entity distance
+VIEW = 0.3                      # the view range of an interior prop: about 19 blocks at the default entity distance
+VIEW_MOST = 0.45                # ... and in a hall, its far corner seen from its door (about 29 blocks)
 BUDGET = 40                     # props in one chunk at most, with everything the props pass will add (check: 48)
 UPPER_MOST = 2                  # pieces in the closed storeys of a big building (a house: one)
 SRC = "interior"
@@ -523,6 +526,13 @@ class Budget:
         return self.n.get(chunk(x, z), 0) < most
 
 
+def view_in(room, x, z):
+    """The view range of a prop standing at x z: the room's farthest cell and a step out of its door in reach,
+    never less than VIEW (the street before the windows), never more than VIEW_MOST."""
+    far = max(math.hypot(cx + 0.5 - x, cz + 0.5 - z) for (cx, cz) in room.cells)
+    return round(min(VIEW_MOST, max(VIEW, (far + 4.0) / 64.0)), 2)
+
+
 class Job:
     """One building: its role, its rooms, the pieces it wants, what it got."""
 
@@ -614,7 +624,7 @@ class Job:
                 continue
             dry = PR.Dry(self.w)
             e = PR.put(dry, kind, x + 0.5, y, z + 0.5, yaw=0.0, src=SRC)
-            e["view"], e["building"], e["piece"] = VIEW, self.rec["id"], "lamp"
+            e["view"], e["building"], e["piece"] = view_in(room, x + 0.5, z + 0.5), self.rec["id"], "lamp"
             dry.set(x, y, z, "light[level=13]")
             if rules.broken(dry) is not None:
                 continue
@@ -654,7 +664,7 @@ class Job:
         ox, oz = pl.origin
         dry = PR.Dry(w)
         e = PR.put(dry, piece.kind, ox + 0.5, room.feet, oz + 0.5, yaw=yaw, src=SRC)
-        e["view"], e["building"], e["piece"] = VIEW, self.rec["id"], pl.key
+        e["view"], e["building"], e["piece"] = view_in(room, ox + 0.5, oz + 0.5), self.rec["id"], pl.key
         e["cells"] = sorted([x, z] for (x, z) in pl.cells)       # for check.py: where it stands, how high
         e["walk"] = sorted([x, z] for (x, z) in pl.walk)
         e["top"] = round(room.feet + piece.tall, 2)
