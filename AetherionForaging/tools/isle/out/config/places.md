@@ -23,7 +23,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | stilt_house | 736.5 151 -287.5 | box 727 146 -298 .. 744 166 -283 | The Stilt House (brinefall) |
 | root_arch | 788.5 155 -268.5 | box 786 151 -276 .. 797 166 -262 | The Root Arch |
 | petal_shrine | 802.5 161 -232.5 | box 791 155 -244 .. 813 175 -222 | The Petal Shrine (blossom) |
-| old_heart | 773.5 175 -190.5 | box 731 164 -238 .. 799 249 -170 | The Old Heart (blossom) |
+| old_heart | 773.5 175 -190.5 | box 731 164 -238 .. 799 250 -170 | The Old Heart (blossom) |
 | wrens_bower | 769.5 174 -185.5 | box 758 169 -197 .. 780 189 -175 | Old Wren's Bower (blossom) |
 | crown_bridge | 902.5 116 -198.5 | box 897 109 -205 .. 907 121 -194 | Crown Bridge |
 | petal_bridge | 834.5 165 -195.5 | box 829 157 -201 .. 839 169 -192 | Petal Bridge |
@@ -53,7 +53,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| forage-isle.light | x 528..980 z -421..12 | y -50..245 | lowest block y -53 (falls into the void), 0.5 % of the columns start below -42 |
+| forage-isle.light | x 528..980 z -421..12 | y -50..246 | lowest block y -56 (falls into the void), 0.5 % of the columns start below -42 |
 
 ## pad
 
@@ -82,13 +82,13 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| ember_lift | base 724.5 126 -106.5 | top 724.5 140 -110.5 | shaft 721 125 -109 .. 727 146 -105, level 20 |
+| ember_lift | base 724.5 126 -106.5 | top 724.5 140 -108.5 | shaft 721 125 -109 .. 727 146 -105, level 20 |
 
 ## no fell
 
 | id | at | | |
 |---|---|---|---|
-| old_heart | 735 -51 -239 .. 804 237 -171 | block box | the Old Heart's wood; 14 fellable trees stand in the box too: refuse only a walk past 96 logs |
+| old_heart | 737 -55 -238 .. 799 238 -173 | block box | the Old Heart's wood; 8 fellable trees stand in the box too: refuse only a walk past 96 logs |
 
 ## reserve
 
@@ -130,8 +130,8 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| forage_1 | 752 -208 | r 176 | 90978 columns |
-| forage_2 | 832 -256 | r 176 | 3877 columns |
-| forage_3 | 672 -128 | r 176 | 2099 columns |
+| forage_1 | 752 -208 | r 176 | 90979 columns |
+| forage_2 | 832 -256 | r 176 | 3881 columns |
+| forage_3 | 672 -128 | r 176 | 2101 columns |
 | forage_4 | 656 0 | r 164 | 140 columns |
 | forage_5 | 624 -320 | r 132 | 95 columns |

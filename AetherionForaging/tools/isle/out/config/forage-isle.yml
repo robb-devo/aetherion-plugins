@@ -125,7 +125,7 @@ landmarks:
     grove: blossom
     anchor: 773.5 175 -190.5
     min: 731 164 -238
-    max: 799 249 -170
+    max: 799 250 -170
     blurb: The mother tree on the summit. Nobody fells it.
   wrens_bower:
     display: "Old Wren's Bower"

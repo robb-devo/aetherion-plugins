@@ -70,14 +70,25 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   block for block, decor 2,082 kept + 210 in, both pad arcs clear at arc 30, rollback hash-same). Three pictures of
   the grafted copy (`rehearse.py views`): from Forager's Leap, the flight, the landing looking back.
 
+- **2026-12-17 ~06:10 CET, step 7: the polish pass.** A walk up the strand at eye height (`diag` tour, 31 pictures
+  along the main roads) and the places' pictures, then (DESIGN.md section 13): the Old Heart's foot (7 roots, the
+  bole flaring only over them), the gates kept in sight (trunks off the last stretch of road before each gate; the
+  Ranger's Gate's towers now show from the Vale road), snow drifts on Frostpine's terraces (`forests.drifts`, the
+  last pass, ~5,900 cells, never near lamps, props or gate-sealing rises), Sunscar's and the summit's ground in broad
+  patches, the bamboo camp's roof in jungle boards, Old Wren's bower (moss roof, herb bed, split wood), the Gloam
+  path onto the vent's shelf (the Chimney Footbridge's south rail opens over a step), rail pieces of one or two cells
+  left out, and the Ember Lift's top stand moved onto the gangway (it stood on such a rail post). Windowed builds
+  skip `hold_gates` (it needs the whole isle). Found on the way: Gloamwood fell to 54 fellable trees by its road
+  when the sight corridor also cleared the road behind the lift: corridors now only on the way up to a gate.
+  Final build: 922 trees, 210 props, 57 checks green; drafts, stage and rehearsals again (see the next entry).
+
 ## Next
 
-1. Polish (list below), then the build, checks, drafts, stage and rehearsal again.
-2. Report, `OPUS.md`, `PROJECT_STATE.md`.
+Robb's walk. The wiring and the live round: `OPUS.md`.
 
-Polish list (seen in the prop pictures): a big oak right before the Ranger's Gate hides it; the Gloam path ends on
-the Chimney Footbridge over water (the vent is reached off the path); the bamboo camp is loud yellow; the Sunscar
-ground is a patchwork; the snow terraces by the Frost Lodge are blocky; the Wren bower is plain.
+Seen in the pictures and left (OPUS.md section 9): the rings still read as terraces from the air; Gloamwood is a
+dark-oak forest by day (its gloom is the game's light); Canopy Crown's own jungle trees are branchy with flatter
+crowns than a vanilla jungle giant; Sunscar's roads are red sandstone (warm, a little uniform).
 
 How to build and check (from `AetherionForaging/tools/isle/`, env as in README): `python3 isle.py <abs out>` (all),
 `--bare` (ground, water, ways) or `--sites` (and the places), `python3 check.py <out>`,

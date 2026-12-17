@@ -34,6 +34,7 @@ import town as T
 from build import Canvas, Mix, RoofMat, mix_set, slab, stair
 from noise import hash01
 from plan import X0, Z0
+from world import base_name
 
 # ----------------------------------------------------------------------------------------------- the plots
 # name -> centre (x, z), radius, top block y of the levelled ground (None: the ground's median there), margin
@@ -521,7 +522,7 @@ def frost_horn(w, g, log):
 # ----------------------------------------------------------------------------------------------- the Crown
 def bamboo_camp(w, g, log):
     """The bamboo cutters' camp on the shelf under the inner cliff: a hut of bamboo on stilts with a steep roof of
-    bamboo mosaic, a deck before its door where the camp path ends, drying racks and the cut cane bundled by the
+    weathered jungle boards (bamboo yellow only in the cane: posts, rails, the dado), a deck before its door where the camp path ends, drying racks and the cut cane bundled by the
     hut; a fire pit (a prop with its light, no vanilla fire) and a bench."""
     y = PLOTS["bamboo_camp"]["y"]
     c = Canvas(w, 0, 0, 0)
@@ -532,7 +533,7 @@ def bamboo_camp(w, g, log):
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
             clear(c, x, y + 1, z, x, y + 12, z)
-            c.set(x, fy, z, "bamboo_planks" if (x + z) % 4 else "bamboo_mosaic")
+            c.set(x, fy, z, "jungle_planks" if (x + z) % 4 else "bamboo_mosaic")
     posts = [(x, z) for x in (x1, x2) for z in (z1, z2)] + [(x1, -212), (x2, -212)]
     for (x, z) in posts:
         footing(c, x, y + 1, z, kit.ROUGH)
@@ -549,13 +550,13 @@ def bamboo_camp(w, g, log):
             c.set(x, fy + 3, z, "stripped_bamboo_block[axis=%s]" % ("x" if z in (z1, z2) else "z"))
     for z in range(z1 + 1, z2):                                        # the tie beam the lamp hangs from
         c.set((x1 + x2) // 2, fy + 4, z, "stripped_bamboo_block[axis=z]")
-    roof = RoofMat("bamboo_mosaic", "jungle", share=0.35, ridge="jungle", seed=1593)
+    roof = RoofMat("jungle", "spruce", share=0.3, ridge="dark_oak", seed=1593)
     from build import gable_roof
     top = gable_roof(c, x1, z1, x2, z2, fy + 4, roof, ridge_axis="x", overhang=1, steep=True,
-                     gable_fill=lambda x, yy, z: "bamboo_planks")
+                     gable_fill=lambda x, yy, z: "stripped_jungle_log[axis=y]" if z % 2 else "jungle_planks")
     for x in range(x2 + 1, x2 + 4):                                    # the deck before the door, steps down
         for z in range(-213, -209):
-            c.set(x, fy, z, "bamboo_planks")
+            c.set(x, fy, z, "jungle_planks")
             clear(c, x, fy + 1, z, x, fy + 4, z)
         footing(c, x, fy, -213, kit.ROUGH)
         footing(c, x, fy, -210, kit.ROUGH)
@@ -885,12 +886,13 @@ def petal_shrine(w, g, log):
 # ----------------------------------------------------------------------------------------------- the summit
 def wren_bower(w, g, log):
     """Old Wren's bower on the summit, at the foot of the Old Heart's crown: a lean-to of dark wood against two
-    boulders, a cot and a stand for the warden's staff under it, her seat by the door; she stands where the summit
-    road ends, looking down it."""
+    boulders under a roof of moss, a cot and a stand for the warden's staff under it, her seat by the door, her bed
+    of herbs before it and her split wood stacked against the east boulder; she stands where the summit road ends,
+    looking down it."""
     y = PLOTS["wren_bower"]["y"]
     c = Canvas(w, 0, 0, 0)
-    yard(w, g, "wren_bower", mix=Mix([("moss_block", 3), ("rooted_dirt", 1.5), ("podzol", 1.4), ("coarse_dirt", 1)],
-                                     scale=2.0, seed=1651), rough=0.6)
+    yard(w, g, "wren_bower", mix=Mix([("moss_block", 4), ("grass_block", 3), ("rooted_dirt", 0.6), ("podzol", 0.5)],
+                                     scale=4.0, seed=1651), rough=0.6)
     x1, z1, x2, z2 = 764, -190, 770, -187                              # the lean-to, open to the south
     for x in range(x1, x2 + 1):
         for z in range(z1, z2 + 1):
@@ -916,6 +918,19 @@ def wren_bower(w, g, log):
                 for k in range(0, 4):
                     if math.hypot(dx, dzz) + k * 0.7 < r + hash01(bx + dx, k, bz + dzz, 1653) * 0.6:
                         c.set(bx + dx, y + 1 + k, bz + dzz, "mossy_cobblestone" if k % 2 else "andesite")
+    for x in range(x1, x2 + 1):                                        # the roof grows moss: a sod ridge, a mat
+        c.set(x, y + 5, z1, "moss_block")                              # (no carpet on a bottom slab: it would float)
+        c.set(x, y + 5, z2 - 1, "moss_carpet")                         # on the top slab: flush
+    herbs = ("lily_of_the_valley", "azure_bluet", "cornflower", "oxeye_daisy", "allium")
+    for x in range(x1, x1 + 4):                                        # her herbs, two rows before the door
+        for k, z in enumerate((z2 + 2, z2 + 3)):
+            c.set(x, y, z, "rooted_dirt")
+            clear(c, x, y + 1, z, x, y + 3, z)
+            c.set(x, y + 1, z, herbs[(x * 3 + k * 2) % len(herbs)])
+    for x in range(x2 + 2, x2 + 5):                                    # split wood against the east boulder
+        c.set(x, y + 1, z2, "stripped_spruce_log[axis=x]")
+        if x < x2 + 4:
+            c.set(x, y + 2, z2, "spruce_log[axis=x]")
     kit.note(c, "cot", x1 + 1, y + 1, z1 + 1, face="east")
     kit.note(c, "staffstand", x2 - 1, y + 1, z1 + 1, face="south")
     kit.lamp(c, (x1 + x2) // 2, y + 3, z1 + 2, "hang")
@@ -972,12 +987,31 @@ def vent(w, g, key, log, rock=SHRINE, wood="spruce", r=3.2, lamps="ew"):
     log("vent %s at %d %d %d" % (key, bx, y + 1, bz))
 
 
+def gloam_chimney(w, g, log):
+    """The Gloam Chimney's vent in the cleft, and the way onto it: the Gloam path crosses the Chimney Footbridge,
+    whose east end hangs over the spill's pool; the south rail opens over a step down (a slab on a filled corner of
+    the pool) onto the vent's shelf, so the path does not end in the air over water."""
+    vent(w, g, "gloam_chimney", log, rock=DEEP, wood="dark_oak", r=2.2)
+    br = next(b for b in P.BRIDGES if b["name"] == "Chimney Footbridge")
+    c = Canvas(w, 0, 0, 0)
+    deck = 96                                     # the footbridge's deck (ways.py: the path's level over the brook)
+    for x in (661, 662):
+        c.set(x, deck + 1, -205, "air")                                # the rail opens
+        for yy in range(deck - 4, deck):                               # a corner of the pool filled
+            if base_name(w.get(x, yy, -204)) in ("water", "air"):
+                mix_set(c, x, yy, -204, DEEP)
+        c.set(x, deck, -204, "mossy_cobblestone_slab[type=bottom]")    # the step down, half a block each way
+        if base_name(w.get(x, deck - 1, -203)) in ("air", "water"):
+            mix_set(c, x, deck - 1, -203, DEEP)
+    log("gloam chimney: the %s's south rail opens onto the vent's shelf (x 661..662, z -204)" % br["name"])
+
+
 # ----------------------------------------------------------------------------------------------- the driver
 BUILDERS = [("canopy_post", canopy_post), ("sawyers", sawyers), ("woodwright", woodwright),
             ("wayshrine", wayshrine), ("sunscar_draft", lambda w, g, log: vent(w, g, "sunscar_draft", log)),
             ("frost_lodge", frost_lodge), ("frost_horn", frost_horn), ("bamboo_camp", bamboo_camp),
             ("resin_camp", resin_camp), ("ledger", ledger_house),
-            ("gloam_chimney", lambda w, g, log: vent(w, g, "gloam_chimney", log, rock=DEEP, wood="dark_oak", r=2.2)),
+            ("gloam_chimney", gloam_chimney),
             ("heart_draft", lambda w, g, log: vent(w, g, "heart_draft", log, rock=DEEP, wood="dark_oak", lamps="ns")),
             ("stilt_house", stilt_house), ("petal_shrine", petal_shrine), ("wren_bower", wren_bower)]
 

@@ -189,26 +189,53 @@ jittered grid per forest (glades from noise), whole or not at all; a thin forest
 
 | Forest | Trees | Titans | Fellable within 60 of the road | Wood | Extras |
 |---|---|---|---|---|---|
-| Elderwood (the Vale) | 314 | 11 (1 in 28; the first forest, few on purpose) | 290 | oak, birch (pack + own) | 24 rocks, fallen trunks |
-| Frostpine | 213 | 12 (1 in 18) | 207 | spruce (pack) | 18 rocks on snow |
-| The Crown | 129 | 18 (1 in 7) | 121 | jungle (own) | 19 mossy rocks, bamboo 9 stands |
-| Sunscar | 78 | 10 (1 in 8) | 78 | acacia (own) | 22 mesa rocks |
-| Gloamwood | 65 | 6 (1 in 11) | 61 | dark oak (own + one pack Titan) | 4 great mushrooms, fallen trunks |
-| Brinefall | 75 | 6 (1 in 12) | 73 | mangrove (own, prop roots in the pools) | 12 rocks, lily pads |
-| Blossom | 71 | 9 (1 in 8) | 70 | cherry (own) | 8 pale rocks, petals |
+| Elderwood (the Vale) | 300 | 11 (1 in 27; the first forest, few on purpose) | 277 | oak, birch (pack + own) | 24 rocks, fallen trunks |
+| Frostpine | 206 | 12 (1 in 17) | 197 | spruce (pack) | 18 rocks on snow, drifts |
+| The Crown | 128 | 17 (1 in 7.5) | 120 | jungle (own) | 19 mossy rocks, bamboo 10 stands |
+| Sunscar | 76 | 11 (1 in 7) | 76 | acacia (own) | 21 mesa rocks |
+| Gloamwood | 65 | 6 (1 in 11) | 61 | dark oak (own + one pack Titan) | 3 rocks, 4 great mushrooms, fallen trunks |
+| Brinefall | 75 | 5 (1 in 15) | 73 | mangrove (own, prop roots in the pools) | 12 rocks, lily pads |
+| Blossom | 72 | 12 (1 in 6) | 71 | cherry (own) | 8 pale rocks, petals |
 
-945 trees, 42 fallen trunks (leafless: protected as deco logs), 82 leaf bushes (2 off any wood), 4,898 plants, 78
-lily pads. Floors per forest (needles, leaf mould and moss, mud, petals).
+922 trees (the final build after the polish pass), 42 fallen trunks (leafless: protected as deco logs), 69 leaf
+bushes (2 off any wood), 5,096 plants, 77 lily pads. Floors per forest (needles, leaf mould and moss, mud, petals).
 
 **The Old Heart** (`heart.py`, before the forests: its wood is timber for their guard). Foot (765, 175, -205): a
-fluted, twisting bole 30 high, about 11 across at the foot, flaring toward 11 buttress roots (tall fins over the
-summit, stopping short of the ways, the spring and the bower), 3 great roots down the mountainside, 16 root strands
-hanging out of the underside (hanging roots at their tips); 9 great limbs leaving the bole from 14 to 30 up, each
-with an elbow, two or three forks and a side branch, a leader above; a broad crown of oak, azalea and flowering
-azalea leaves to y 237. 8,443 wood, 26,286 leaves, 2,124 twigs. **Never fellable, built so:** no leaf stands beside
+fluted, twisting bole 30 high, about 11 across at the foot, flaring only toward its 7 buttress roots (tall fins
+over the summit that drop into the ground and run on as low, wandering backs; between two roots the bole stays
+upright, deep flutes instead of a stepped cone; they stop short of the ways, the spring and the bower), 3 of them
+great roots down the mountainside, 16 root strands hanging out of the underside (hanging roots at their tips); 9
+great limbs leaving the bole from 14 to 30 up, each with an elbow, two or three forks and a side branch, a leader
+above; a broad crown of oak, azalea and flowering azalea leaves to y 238. 7,481 wood, 25,140 leaves, 2,096 twigs
+(the polish pass, step 7). **Never fellable, built so:** no leaf stands beside
 its wood (the crown hangs on fence twigs), so the axe finds no crown and leaves it (the plugin's "deco log", with its
 chat hint, see OPUS.md); marks `heart` and `no_fell` (the box Java keeps).
 
-## 12. Not decided yet (later steps)
+## 12. Props, config, stage (steps 5 and 6)
 
-Props (codes 9400..9599), the config, the polish pass.
+68 props of the isle's own (`AetherionItems/tools/forage_props.py`, 9400..9467): firefly-jar lamps, split-log
+benches, burnt-letter name boards for the gates, bridges, lift, vents and forests, signposts, the camps' pieces and
+the wayside's (axe stumps, sawhorses, cut lengths, mushroom baskets, cairns). 210 placed by the main island's placer
+(`decorate.py`, `wayside.py`). The server drafts, the stage and the rehearsals: `PROGRESS.md` step 6, `OPUS.md`.
+
+## 13. The polish pass (step 7)
+
+A walk up the strand at eye height (31 pictures along the main roads) and the places' pictures, then:
+
+- **The Old Heart's foot**: 7 roots instead of 11, the bole flares only over them (section 11).
+- **The gates stay in sight**: no trunk within 9 of the last 30 blocks of road up to a gate, 11 and 48 before the
+  Ranger's Gate (its towers are the first thing the Vale road shows); only the way up, so the forest behind keeps
+  its trees by the road (Gloamwood needs its 60).
+- **Snow drifts** on Frostpine's terraces (`forests.drifts`, the last pass): below every whole-block rise of the snow
+  cap, snow layers 5, then 3, then 1 eighths, so the terraces read as snow slopes and a step is half a block. Never
+  beside a rise of two (the gates' walk stays as checked), never within four cells of a lamp (snow melts at light
+  12), never under a prop, a note or a stage, never on a way. About 5,900 cells.
+- **Ground in broad patches**: Sunscar's grass, coarse dirt, red sand and terracotta and the summit's grass and moss
+  lie in patches of about 20 and 10 blocks (ranked noise, so the shares hold), not a speckle.
+- **The bamboo camp**: a roof of jungle boards with a dark oak ridge, jungle floors and gables; the cane yellow only
+  in posts, rails and the dado.
+- **Old Wren's bower**: a roof of moss, a bed of herbs before the door, split wood against the east boulder; the yard
+  green, not speckled.
+- **The Gloam path** no longer ends in the air over water: the Chimney Footbridge's south rail opens over a step down
+  onto the vent's shelf.
+- **Rails**: a piece of one or two cells is left out (a lone post on a road's edge read as a stray pillar).

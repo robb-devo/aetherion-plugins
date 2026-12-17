@@ -71,6 +71,7 @@ def main(argv):
             if forests:
                 forests.grow(w, g, log)
                 sites_mod.dress(w, g, only, log)
+                forests.drifts(w, g, log)          # last: it keeps clear of every prop, note and lamp
     w.dump(os.path.join(out, "dump"))
     if hasattr(w, "prop_report"):
         import decor

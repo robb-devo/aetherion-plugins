@@ -109,7 +109,10 @@ def grow(w, g, log=print):
     bamboo(w, g, keep, trees, log)
     bushes(w, g, keep, log)
     cover(w, g, log)
-    trees = hold_gates(w, g, trees, log)
+    if tuple(g.window) == (P.X0, P.Z0, P.X0 + P.SX - 1, P.Z0 + P.SZ - 1):
+        trees = hold_gates(w, g, trees, log)
+    else:
+        log("a window: the gates' walk is not held here (it needs the whole isle)")
     cap_crowns(w, trees, log)
     count(w, g, trees, log)
 
@@ -134,6 +137,11 @@ def library(log=print):
     log("trees to plant: %s (%d pack trees left out: too big for the fell)" % (
         ", ".join("%s %s%s %d" % (s, k, " Titan" if t else "", len(v)) for (s, k, t), v in sorted(out.items())), bad))
     return out
+
+
+# the way up to a gate kept free of trunks: (blocks of road before the gate, clear radius); the Ranger's Gate is
+# the first thing the Vale road shows, so its stretch is longer (Elderwood has trees to spare)
+SIGHT = {"rangers_gate": (48.0, 11.0)}
 
 
 def keep_out(w, g):
@@ -194,6 +202,26 @@ def keep_out(w, g):
         disk(rd["x"], rd["z"], 6)
     for lp in getattr(w, "lamps", []):                  # a lamp's light and the prop round it stay clear
         boxes.append((lp["x"] - 1, lp["y"] - 1, lp["z"] - 1, lp["x"] + 1, lp["y"] + 2, lp["z"] + 1))
+    # every gate stays in sight: no trunk within 9 of the last 30 blocks of the road up to it (so no crown hangs
+    # over that stretch; a kept box would cut the crowns flat along the road instead). Only the way up to a gate:
+    # the forest behind it keeps its trees by the road (each forest needs 60 fellable trees near its road)
+    for gt in P.GATES:
+        gx, gz = gt["at"]
+        reach, clear_r = SIGHT.get(gt["id"], (30.0, 9.0))
+        for kind, wd, pts in P.ROADS.values():
+            for seq in (pts[::-1],):
+                if math.hypot(seq[0][0] - gx, seq[0][1] - gz) > 14:
+                    continue
+                run, k = 0.0, 0
+                while k + 1 < len(seq) and run < reach:
+                    (x0, z0), (x1, z1) = seq[k], seq[k + 1]
+                    seg = math.hypot(x1 - x0, z1 - z0)
+                    for q in range(int(seg / 2) + 1):
+                        f = min(1.0, q * 2.0 / max(seg, 0.01))
+                        cx, cz = x0 + (x1 - x0) * f, z0 + (z1 - z0) * f
+                        disk(cx, cz, clear_r)
+                    run += seg
+                    k += 1
     # the pad's flight comes in from the west over the prow: nothing tall in its last 60 blocks
     lx, lz = P.LANDING[0], P.LANDING[2]
     for k in range(0, 60, 2):
@@ -1198,3 +1226,85 @@ def count(w, g, trees, log=print):
     for k, p in per.items():
         log("  %-10s %4d trees, %3d Titans (1 in %.1f), %4d with two clear lanes, %4d of them within 60 of the road" % (
             k, p["trees"], p["titans"], p["trees"] / max(1, p["titans"]), p["lanes2"], p["fellable_near_road"]))
+
+
+# ------------------------------------------------------------------------------------------------- snow drifts
+DRIFT = (5, 3, 1)          # snow layers in the first, second and third cell from a rise
+
+
+def drifts(w, g, log=print):
+    """Snow drifts on Frostpine's terraces, the last pass: where the snow cap rises a whole block, the cells below
+    the rise take snow layers (5, then 3, then 1 eighths), so the slope reads as snow and not as steps, and walks
+    without a jump (a step of 5 layers is half a block). Never beside a rise of two or more (the walk past the gates
+    stays as checked), never within four cells of a lamp (snow melts at block light 12), never under a prop, a note,
+    a stage or a tree, never on a way."""
+    sl = g.wsl
+    H = g.H[sl]
+    snow = g.snow[sl] & g.land[sl]
+    b = w.blocks
+    snow_block = w.id("snow_block")
+    air = w.id("air")
+    sz, sx = H.shape
+    zi = np.clip(H + 1 - w.y0, 0, w.sy - 1)
+    iz, ix = np.indices(H.shape)
+    top = b[np.clip(H - w.y0, 0, w.sy - 1), iz, ix]
+    above = b[zi, iz, ix]
+    can = snow & (top == snow_block) & (above == air)
+    lvl = np.where(g.land[sl], H, -999).astype(np.int32)
+    pad = np.pad(lvl, 1, mode="constant", constant_values=-999)
+    rise8 = np.full(H.shape, -999, np.int32)
+    rise4 = np.full(H.shape, -999, np.int32)
+    for dz in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dz == 0 and dx == 0:
+                continue
+            nb = pad[1 + dz:1 + dz + sz, 1 + dx:1 + dx + sx] - lvl
+            rise8 = np.maximum(rise8, nb)
+            if dz == 0 or dx == 0:
+                rise4 = np.maximum(rise4, nb)
+    can &= rise8 <= 1
+    # nothing that stands on the ground: props, notes, stages, lamps' reach
+    near = np.zeros(H.shape, bool)
+
+    def clear(x, z, r):
+        j0, j1 = int(math.floor(x - r)) - w.x0, int(math.ceil(x + r)) - w.x0 + 1
+        i0, i1 = int(math.floor(z - r)) - w.z0, int(math.ceil(z + r)) - w.z0 + 1
+        near[max(i0, 0):max(i1, 0), max(j0, 0):max(j1, 0)] = True
+    for p in getattr(w, "props", []):
+        clear(p["x"], p["z"], 2)
+    for n_ in getattr(w, "notes", []):
+        clear(n_["x"], n_["z"], 2)
+    for st in (w.marks.get("stages") or {}).values():
+        clear(st[0], st[2], 4)
+    lamps = [(l["x"], l["y"], l["z"]) for l in getattr(w, "lamps", [])]
+    can &= ~near
+    if lamps:
+        L = np.array(lamps)
+        cz, cx = np.nonzero(can)
+        X, Y, Z = cx + w.x0, H[cz, cx] + 1, cz + w.z0
+        bad = np.zeros(len(cz), bool)
+        for lx, ly, lz in L:
+            bad |= (np.abs(X - lx) + np.abs(Y - ly) + np.abs(Z - lz)) <= 4
+        can[cz[bad], cx[bad]] = False
+    ways = np.isin(g.use[sl], WAYS + BUILT)
+    can &= ~ways
+    # the rings: first cell below a whole-block rise (faces), then outwards over level snow
+    ring = np.zeros(H.shape, np.int8)
+    ring[can & (rise4 == 1)] = 1
+    for k in (2, 3):
+        prev = ring == k - 1
+        pp = np.pad(prev, 1)
+        ph = np.pad(lvl, 1, mode="constant", constant_values=-999)
+        nxt = np.zeros(H.shape, bool)
+        for dz, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            nxt |= pp[1 + dz:1 + dz + sz, 1 + dx:1 + dx + sx] & (ph[1 + dz:1 + dz + sz, 1 + dx:1 + dx + sx] == lvl)
+        ring[can & nxt & (ring == 0) & (rise4 <= 0)] = k
+    ring[can & (ring == 0) & (rise8 == 1) & (rise4 <= 0)] = 2       # a rise only across a corner: a lesser drift
+    n = 0
+    ids = {k: w.id("snow[layers=%d]" % DRIFT[k - 1]) for k in (1, 2, 3)}
+    for k in (1, 2, 3):
+        cz, cx = np.nonzero(ring == k)
+        b[H[cz, cx] + 1 - w.y0, cz, cx] = ids[k]
+        n += len(cz)
+    log("snow drifts: %d cells (%s)" % (n, ", ".join("%d x %d layers" % (int((ring == k).sum()), DRIFT[k - 1])
+                                                       for k in (1, 2, 3))))

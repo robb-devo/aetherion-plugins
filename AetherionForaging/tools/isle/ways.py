@@ -781,7 +781,7 @@ def ember_lift(w, g, log):
     kit.lamp(c, x0, hi + 9, zb + 1, "wall", back="north")
     kit.note(c, "liftname", xa - 1, base_y + 1, zb + 2, text=L["name"], face="south")   # beside the way in
     w.marks["lift"] = dict(name=L["name"], level=20, base=[x0 + 0.5, base_y + 1.0, (za + zb) / 2.0 + 0.5],
-                           top=[x0 + 0.5, top_y + 1.0, zf - 1 + 0.5], shaft=[xa, base_y, za, xb, hi + 6, zb])
+                           top=[x0 + 0.5, top_y + 1.0, za + 0.5], shaft=[xa, base_y, za, xb, hi + 6, zb])  # the gangway
     w.marks.setdefault("gates", []).append(dict(id="ember_lift", name=L["name"], level=20,
                                                 box=[xa, base_y, za, xb, base_y + 4, zb],
                                                 stand=[x0 + 0.5, base_y + 1.0, zb + 3 + 0.5]))
@@ -843,7 +843,8 @@ def landing(w, g, log):
 # ----------------------------------------------------------------------------------------------- rails
 def rails(w, g, log):
     """Along every drop beside a way: where the ground within two cells of a road's edge lies four or more below
-    the road, a wall stands on the road's edge (two high on a half step, so no one hops it)."""
+    the road, a wall stands on the road's edge (two high on a half step, so no one hops it). A piece of one or two
+    cells is left out: a lone post on a road's edge reads as a stray pillar, not as a rail."""
     c = Canvas(w, 0, 0, 0)
     sl = g.wsl
     use = g.use
@@ -854,6 +855,7 @@ def rails(w, g, log):
     z0, x0 = sl[0].start, sl[1].start
     region = fill.REGION
     ramp = getattr(g, "ramp_cells", set())
+    cells = {}
     for zi, xi in zip(zs + z0, xs + x0):
         x, z = xi + X0, zi + Z0
         top = int(g.h2[zi, xi]) // 2
@@ -877,12 +879,34 @@ def rails(w, g, log):
         mat = RAIL.get(reg, "cobblestone_wall")
         if hash01(x, 9, z, 1401) < 0.15 and mat == "cobblestone_wall":
             mat = "mossy_cobblestone_wall"
-        c.set(x, top + 1, z, mat)
-        if half:
-            c.set(x, top + 2, z, mat)
-        w.marks.setdefault("rails", []).append([int(x), int(z)])       # the road check knows them
-        n += 1
-    log("rails: %d cells along drops" % n)
+        cells[(int(x), int(z))] = (top, half, mat)
+    lone = 0
+    seen = set()
+    for start in list(cells):
+        if start in seen:
+            continue
+        piece, stack = [], [start]
+        seen.add(start)
+        while stack:
+            p = stack.pop()
+            piece.append(p)
+            for dx in (-1, 0, 1):
+                for dz in (-1, 0, 1):
+                    q = (p[0] + dx, p[1] + dz)
+                    if q in cells and q not in seen:
+                        seen.add(q)
+                        stack.append(q)
+        if len(piece) <= 2:
+            lone += len(piece)
+            continue
+        for (x, z) in piece:
+            top, half, mat = cells[(x, z)]
+            c.set(x, top + 1, z, mat)
+            if half:
+                c.set(x, top + 2, z, mat)
+            w.marks.setdefault("rails", []).append([x, z])              # the road check knows them
+            n += 1
+    log("rails: %d cells along drops (%d in pieces too short to be a rail left out)" % (n, lone))
 
 
 # ----------------------------------------------------------------------------------------------- boardwalks

@@ -125,6 +125,16 @@ def cover(w, g):
     f = g.forest
     part = g.part
 
+    def broad(where, scale, seed, jitter):
+        """A field for pick() in broad patches (scale) with ragged edges (jitter), ranked over `where` so the
+        weights are the shares."""
+        v = (1 - jitter) * fbm01(XI, ZI, scale, 3, S + 90 + seed) + jitter * noise.value(XI, ZI, 3.0, S + 110 + seed)
+        out = np.zeros(v.shape)
+        if where.any():
+            order = np.argsort(np.argsort(v[where]))
+            out[where] = order / float(max(len(order), 1))
+        return np.clip(out, 0, 0.999)
+
     grass, dirt = w.id("grass_block"), w.id("dirt")
     top = np.full((SZ, SX), grass, dtype=np.uint16)
     sub = np.full((SZ, SX), dirt, dtype=np.uint16)
@@ -150,13 +160,17 @@ def cover(w, g):
     top[vale & (n_big < 0.3) & (n_fine > 0.58)] = w.id("moss_block")
     mix(1, [("snow_block", 7), ("podzol", 1.2), ("coarse_dirt", 0.8), ("grass_block", 0.6)])
     mix(7, [("grass_block", 5.5), ("moss_block", 2.2), ("podzol", 1.4), ("rooted_dirt", 0.9)])
-    mix(3, [("coarse_dirt", 3.0), ("grass_block", 2.6), ("red_sand", 1.6), ("terracotta", 1.0), ("rooted_dirt", 0.5)],
-        rr=p2)
+    # Sunscar: broad drifts of ground, not a speckle: grass in the hollows' band, coarse dirt, then red sand and
+    # bare terracotta, ranked over the forest so the shares hold
+    sun = (f == 3) & open_
+    mix(3, [("grass_block", 2.4), ("coarse_dirt", 3.0), ("rooted_dirt", 0.4), ("red_sand", 1.8), ("terracotta", 0.8)],
+        rr=broad(sun, 22, 9, 0.16))
     mix(5, [("podzol", 3.6), ("grass_block", 2.4), ("coarse_dirt", 1.8), ("moss_block", 1.6), ("rooted_dirt", 1.0)])
     mix(6, [("mud", 4.0), ("grass_block", 2.6), ("moss_block", 1.6), ("packed_mud", 0.6), ("clay", 0.4)])
     mix(2, [("grass_block", 7.0), ("moss_block", 0.8), ("podzol", 0.6), ("coarse_dirt", 0.4)])
     summit = (part == SUMMIT) & open_
-    top[summit] = pick(w, [("grass_block", 6), ("moss_block", 2.4), ("rooted_dirt", 1.2), ("podzol", 0.6)], p1)[summit]
+    top[summit] = pick(w, [("grass_block", 7), ("moss_block", 2.2), ("rooted_dirt", 0.5), ("podzol", 0.3)],
+                       broad(summit, 10, 10, 0.12))[summit]
     sub[(f == 3)] = w.id("terracotta")
     sub[(f == 6)] = w.id("mud")
     # snow lies in Frostpine only: a cap on the ground and on the rock where it is not too steep

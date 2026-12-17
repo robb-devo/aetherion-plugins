@@ -2,10 +2,10 @@
 
   heart.build(w, g, keep, log)     before the forests (its wood is building timber for their guard)
 
-A fluted, twisting bole about twelve blocks across at the foot, buttress roots over the summit (round the spring
-path, the spring and Old Wren's bower), three great roots running down the mountainside, roots hanging out of the
-isle's underside below it; seven to nine great limbs from the top of the bole that fork again, and a broad crown of
-oak and azalea leaves to about y 250.
+A fluted, twisting bole about twelve blocks across at the foot; seven buttress roots over the summit (round the
+spring path, the spring and Old Wren's bower) with upright flutes between them, three of them great roots running
+down the mountainside; roots hanging out of the isle's underside below it; nine great limbs from the top of the bole
+that fork again, and a broad crown of oak and azalea leaves to about y 250.
 
 Never fellable, built so (not left to the plugin alone): no leaf of the Heart stands next to its wood (not within the
 26 cells round any log, where the fell's canopy search starts: `ForagingListener.collectConnectedCanopy`). The crown
@@ -74,26 +74,28 @@ class Heart:
 
     # ------------------------------------------------------------------ parts
     def root_plan(self):
-        """Where the buttress roots run: the bole's foot flares toward them, so the roots grow out of it."""
+        """Where the buttress roots run: seven, three of them great roots on down the mountainside. The bole's foot
+        flares toward them only, so the roots grow out of it and between two roots it stays upright: deep flutes,
+        not a stepped cone."""
         rng = self.rng
-        n = 11
+        n = 7
         self.plan = []
         for k in range(n):
-            a = 2 * math.pi * k / n + rng.range(-0.18, 0.18)
-            great = k in (1, 4, 8)
-            L = rng.range(9, 13) if not great else rng.range(26, 34)
-            w0 = rng.range(1.0, 1.35) if not great else 1.5
-            h0 = rng.range(7, 10)
-            self.plan.append((a, great, L, w0, h0))
+            a = 2 * math.pi * k / n + rng.range(-0.15, 0.15)
+            great = k in (1, 3, 5)
+            L = rng.range(10, 15) if not great else rng.range(26, 34)
+            w0 = rng.range(0.7, 0.95) if not great else 1.15
+            h0 = rng.range(9, 12)
+            self.plan.append((a, great, L, w0, h0, rng.range(0, 2 * math.pi)))
 
     def flare(self, a):
-        """0.45 between two roots, up to 1.25 right above one."""
+        """0.25 between two roots, up to 1.3 right above one (about two blocks wide, as wide as the fin)."""
         best = 0.0
-        for ra, _, _, _, _ in self.plan:
+        for ra in (p[0] for p in self.plan):
             c = math.cos(a - ra)
             if c > 0:
-                best = max(best, c ** 40)
-        return 0.45 + 0.8 * best
+                best = max(best, c ** 70)
+        return 0.25 + 1.05 * best
 
     def trunk(self):
         """The bole: fluted (five lobes that turn as it rises), leaning and twisting a little, flaring at the foot
@@ -102,7 +104,7 @@ class Heart:
         for y in range(y0 - 3, y0 + TRUNK + 1):
             t = max(0.0, (y - y0) / float(TRUNK))
             core = 5.4 - 2.1 * t ** 0.9
-            fl = 2.6 * math.exp(-max(0, y - y0) / 2.6)
+            fl = 3.4 * math.exp(-max(0, y - y0) / 3.2)
             ox = 1.3 * math.sin(y / 9.0) + 0.04 * (y - y0)
             oz = 1.1 * math.cos(y / 11.0) - 0.03 * (y - y0)
             cx, cz = HX + 0.5 + ox, HZ + 0.5 + oz
@@ -144,23 +146,23 @@ class Heart:
         """Buttress roots over the summit, stopping short of the ways, the spring and the bower: tall fins that
         come out of the bole's flare and sink into the ground; three great roots on down the mountainside."""
         made = 0
-        for a, great, L, w0, h0 in self.plan:
-            ux, uz = math.cos(a), math.sin(a)
+        for a, great, L, w0, h0, phase in self.plan:
             steps = int(L * 3)
             last = None
             for s_ in range(steps + 1):
                 f = s_ / float(steps)
                 d = 4.6 + L * f
-                x, z = HX + 0.5 + ux * d, HZ + 0.5 + uz * d
+                aa = a + 0.2 * math.sin(phase + f * 4.2) * min(1.0, f * 3.0)     # it wanders once clear of the bole
+                x, z = HX + 0.5 + math.cos(aa) * d, HZ + 0.5 + math.sin(aa) * d
                 gy = self.ground(x, z)
                 if gy is None or self.blocked(x, z, 1 if f > 0.15 else 0):
                     break
                 if great:
                     rise = h0 * max(0.0, 1 - f * 3.2) ** 1.8 + 1.2 * (1 - f)
                     w = max(0.7, w0 * (1 - 0.5 * f))
-                else:
-                    rise = h0 * (1 - f) ** 1.7 + 0.3
-                    w = max(0.55, w0 * (1 - 0.55 * f))
+                else:     # tall at the bole, down into the ground by four fifths, then a low back that dives
+                    rise = h0 * max(0.0, 1 - f * 1.25) ** 2.2 + 0.7 * (1 - f)
+                    w = max(0.5, w0 * (1 - 0.5 * f))
                 self.fin(x, gy + rise, z, w)
                 last = (x, gy + rise, z)
             if last:

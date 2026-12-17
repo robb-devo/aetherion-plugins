@@ -7,7 +7,7 @@
 # gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's
 # no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4.
 # no-fell: the Old Heart's wood (8,000+ blocks, none beside a leaf, so the axe finds no crown). The box also
-# holds 14 fellable trees of the forests round the summit, so the rule is NOT "nothing in the box falls":
+# holds 8 fellable trees of the forests round the summit, so the rule is NOT "nothing in the box falls":
 # inside the box a fell whose log walk reaches ForagingListener's cap (more than 96 logs) is the Old Heart
 # and is refused. check.py fell proves that every fellable tree has 96 logs or fewer.
 forage-isle:
@@ -24,7 +24,7 @@ forage-isle:
     min-x: 528
     max-x: 980
     min-y: -50
-    max-y: 245
+    max-y: 246
     min-z: -421
     max-z: 12
 rituals:
@@ -129,7 +129,7 @@ isle-layout:
     top:
       x: 724.5
       y: 140.0
-      z: -110.5
+      z: -108.5
     shaft-min:
       x: 721.0
       y: 125.0
@@ -140,13 +140,13 @@ isle-layout:
       z: -105.0
   no-fell:
     min:
-      x: 735.0
-      y: -51.0
-      z: -239.0
+      x: 737.0
+      y: -55.0
+      z: -238.0
     max:
-      x: 804.0
-      y: 237.0
-      z: -171.0
+      x: 799.0
+      y: 238.0
+      z: -173.0
   reserve:
     display: Heartroot Hollow
     min:
