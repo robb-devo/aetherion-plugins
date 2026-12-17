@@ -41,9 +41,9 @@ import java.util.logging.Logger;
  * <p>On a locked world (default: {@code world} on the main backend, mmo-r) a land animal ({@link Animals}, less the
  * {@code water-kinds}) is let in only when it is ours:
  * <ul>
- *   <li>a keeper's animal: the stock pens ({@link AnimalPens}, which say where, which kind and how many) and the
- *       Farming plugin's event animals (crop pests, the bird scare, the Farm Isle's bees), by the tag each one stamps
- *       on its animals ({@code keepers});</li>
+ *   <li>a keeper's animal: the stock pens ({@link AnimalPens}, which say where, which kind and how many), the
+ *       Farming plugin's event animals (crop pests, the bird scare, the Farm Isle's bees) and the runaway hen of
+ *       Quests' island life, by the tag each one stamps on its animals ({@code keepers});</li>
  *   <li>a pet, a mount or any other pet-owned body ({@code PET_ENTITY}), a boss and its minions, a fishing encounter,
  *       a lesson mob, a tamed animal, one a player rides or leads;</li>
  *   <li>one the staff put down by command or spawn egg (marked, so it stays);</li>
@@ -79,7 +79,8 @@ public final class LandAnimals implements Listener {
             "aetherionfarming:scare_bird",
             "aetherionfarming:farm_isle_bee",
             "aetherionfarming:isle_bloom_bee",
-            "aetherionfarming:farm_island_ambient");
+            "aetherionfarming:farm_island_ambient",
+            "aetherionquests:life_hen");
 
     /** Animals by class that are water creatures: they stay vanilla like fish and squid. */
     static final Set<EntityType> WATER_KINDS = Collections.unmodifiableSet(EnumSet.of(EntityType.AXOLOTL));

@@ -560,7 +560,7 @@ public final class LivingNpcService {
             Object current = data.getClass().getMethod("getSkinData").invoke(data);
             String ident = current == null ? null
                     : String.valueOf(current.getClass().getMethod("getIdentifier").invoke(current));
-            boolean ours = ident != null && ident.toLowerCase(Locale.ROOT).endsWith("/" + npcId.toLowerCase(Locale.ROOT) + ".png");
+            boolean ours = ident != null && ident.toLowerCase(Locale.ROOT).endsWith("/" + LivingNpcSkins.skinOf(npcId) + ".png");
             boolean hasTexture = current != null
                     && Boolean.TRUE.equals(current.getClass().getMethod("hasTexture").invoke(current));
             if (ours && hasTexture) {

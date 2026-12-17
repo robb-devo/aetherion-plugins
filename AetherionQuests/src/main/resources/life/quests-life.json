@@ -1,0 +1,11858 @@
+{
+ "version": 1,
+ "world": "world",
+ "note": "Written by AetherionHub/tools/mainisle/life.py from the built island; AetherionQuests bundles it as life/quests-life.json (a file of this name in the plugin's folder wins). Points [x, y, z]: x and z the cell's middle, y where the feet stand. Yaw: 0 south, 90 west, 180 north, -90 east. hours: [from, to, posts] in ticks of the day (0 = 06:00), the posts walked in turn. walks: 'a>b' (walked back the other way too), every leg on the floor with a body's width clear. Computed on the blocks, never walked.",
+ "slots": [
+  [
+   "dawn",
+   22500,
+   1000
+  ],
+  [
+   "morning",
+   1000,
+   6000
+  ],
+  [
+   "noon",
+   6000,
+   7200
+  ],
+  [
+   "afternoon",
+   7200,
+   11500
+  ],
+  [
+   "evening",
+   11500,
+   15500
+  ],
+  [
+   "night",
+   15500,
+   22500
+  ]
+ ],
+ "acts": {
+  "ledger": "writes in a ledger, head down, a page turned now and then",
+  "count": "counts coins on the counter into a purse",
+  "serve": "serves over the counter: a mug set down, a coin taken",
+  "arrange": "arranges the wares on the counter, one by one",
+  "carry": "carries a crate between two points and sets it down (aux)",
+  "sack": "carries a sack on the shoulder between two points (aux)",
+  "sweep": "sweeps with a broom, a few strokes, a step on",
+  "hammer": "hammers at the anvil or the bench, sparks on the strike",
+  "saw": "saws a plank on the trestle",
+  "mend_sail": "mends a sail with needle and twine",
+  "mend_net": "mends a net, knot by knot",
+  "haul_net": "hauls a net in, hand over hand",
+  "gut_fish": "guts fish on the table, the knife and the gulls",
+  "fish_line": "fishes with a line: cast, wait, a bite, the catch into the basket",
+  "light_lamp": "lights the lamp with the lighting pole",
+  "ring_bell": "rings a hand bell",
+  "announce": "reads the island's news from a scroll (the jar fills in what is true on the server)",
+  "feed_hens": "scatters feed for the hens",
+  "spyglass": "watches the sea through a spyglass",
+  "paint": "paints at the easel",
+  "chop": "splits logs at the block",
+  "weigh": "weighs ore on the scale",
+  "smoke_bees": "calms the bees with a smoker",
+  "forage": "picks mushrooms into a basket, bending, never kneeling",
+  "eat": "eats a bite (bread, a pie)",
+  "drink": "drinks from a mug",
+  "chat": "talks with the people around: a nod, a gesture",
+  "music": "plays the lute",
+  "read": "reads (a notice, a book, a letter)",
+  "sharpen": "sharpens a blade on the grindstone",
+  "polish": "polishes glass and brass",
+  "look": "looks about",
+  "draw": "draws a bucket of water at the fountain or the well"
+ },
+ "hands": {
+  "ledger": "prop:ledger",
+  "count": "prop:coin_purse",
+  "serve": "prop:mug",
+  "arrange": "own",
+  "carry": "prop:crate",
+  "sack": "prop:sack",
+  "sweep": "prop:broom",
+  "hammer": "prop:hammer",
+  "saw": "prop:saw",
+  "mend_sail": "prop:needle",
+  "mend_net": "prop:net",
+  "haul_net": "prop:net",
+  "gut_fish": "prop:knife",
+  "fish_line": "item:FISHING_ROD",
+  "light_lamp": "prop:lighting_pole",
+  "ring_bell": "prop:handbell",
+  "announce": "prop:scroll",
+  "feed_hens": "prop:feed_scoop",
+  "spyglass": "item:SPYGLASS",
+  "paint": "prop:brush",
+  "chop": "item:IRON_AXE",
+  "weigh": "item:RAW_IRON",
+  "smoke_bees": "prop:smoker",
+  "forage": "prop:basket",
+  "eat": "item:BREAD",
+  "drink": "prop:mug",
+  "chat": null,
+  "music": "prop:lute",
+  "read": "item:BOOK",
+  "sharpen": "prop:blade",
+  "polish": "prop:rag",
+  "look": null,
+  "draw": "item:BUCKET"
+ },
+ "props": {
+  "broom": 8970,
+  "hammer": 8971,
+  "saw": 8972,
+  "knife": 8973,
+  "needle": 8974,
+  "lighting_pole": 8975,
+  "handbell": 8976,
+  "feed_scoop": 8977,
+  "brush": 8978,
+  "smoker": 8979,
+  "lute": 8980,
+  "blade": 8981,
+  "quill": 8982,
+  "lantern_pole": 8983,
+  "ledger": 8984,
+  "coin_purse": 8985,
+  "mug": 8986,
+  "crate": 8987,
+  "sack": 8988,
+  "net": 8989,
+  "scroll": 8990,
+  "rag": 8991,
+  "basket": 8992,
+  "bread_tray": 8993,
+  "cloth_bolt": 8994,
+  "spice_jar": 8995,
+  "jug": 8996,
+  "herb_bundle": 8997,
+  "candle_box": 8998,
+  "fish_pair": 8999
+ },
+ "proof": [
+  [
+   36,
+   78,
+   -157,
+   "polished_tuff"
+  ],
+  [
+   28,
+   78,
+   -151,
+   "polished_tuff"
+  ],
+  [
+   -70,
+   62,
+   -365,
+   "cobblestone"
+  ],
+  [
+   -93,
+   66,
+   -369,
+   "grass_block"
+  ],
+  [
+   -76,
+   64,
+   -382,
+   "grass_block"
+  ],
+  [
+   38,
+   77,
+   -231,
+   "polished_andesite"
+  ],
+  [
+   -2,
+   64,
+   -279,
+   "mossy_cobblestone"
+  ],
+  [
+   42,
+   77,
+   -232,
+   "stone_bricks"
+  ],
+  [
+   68,
+   77,
+   -219,
+   "stone_bricks"
+  ],
+  [
+   48,
+   77,
+   -219,
+   "stone_bricks"
+  ]
+ ],
+ "npcs": {
+  "egon": {
+   "trade": "harbour steward",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      40.5,
+      65.0,
+      -331.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "look",
+      "ledger",
+      "spyglass"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "harbourmaster": {
+   "trade": "harbourmaster",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      30.5,
+      65.0,
+      -290.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "spyglass"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      40.5,
+      65.5,
+      -292.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "spyglass",
+      "look"
+     ],
+     "by": "anchor",
+     "talk": false
+    },
+    "break": {
+     "at": [
+      35.5,
+      65.0,
+      -288.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      61.5,
+      65.0,
+      -284.5
+     ],
+     "yaw": 122.2,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      19.5,
+      65.0,
+      -287.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       35.5,
+       65.0,
+       -288.5
+      ],
+      [
+       39.5,
+       65.5,
+       -292.5
+      ],
+      [
+       40.5,
+       65.5,
+       -292.5
+      ]
+     ],
+     "doors": [],
+     "cells": 8
+    },
+    "evening>home": {
+     "way": [
+      [
+       61.5,
+       65.0,
+       -284.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       30.5,
+       65.0,
+       -295.5
+      ],
+      [
+       22.5,
+       65.0,
+       -294.5
+      ],
+      [
+       21.5,
+       65.0,
+       -293.5
+      ],
+      [
+       21.5,
+       65.0,
+       -289.5
+      ],
+      [
+       19.5,
+       65.0,
+       -287.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ],
+      [
+       21,
+       65,
+       -292
+      ]
+     ],
+     "cells": 54
+    },
+    "home>main": {
+     "way": [
+      [
+       19.5,
+       65.0,
+       -287.5
+      ],
+      [
+       21.5,
+       65.0,
+       -290.5
+      ],
+      [
+       21.5,
+       65.0,
+       -293.5
+      ],
+      [
+       23.5,
+       65.0,
+       -294.5
+      ],
+      [
+       27.5,
+       65.0,
+       -294.5
+      ],
+      [
+       30.5,
+       65.0,
+       -290.5
+      ]
+     ],
+     "doors": [
+      [
+       21,
+       65,
+       -292
+      ]
+     ],
+     "cells": 17
+    },
+    "main>break": {
+     "way": [
+      [
+       30.5,
+       65.0,
+       -290.5
+      ],
+      [
+       35.5,
+       65.0,
+       -288.5
+      ]
+     ],
+     "doors": [],
+     "cells": 6
+    },
+    "main>evening": {
+     "way": [
+      [
+       30.5,
+       65.0,
+       -290.5
+      ],
+      [
+       48.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       61.5,
+       65.0,
+       -284.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 39
+    },
+    "main>work": {
+     "way": [
+      [
+       30.5,
+       65.0,
+       -290.5
+      ],
+      [
+       40.5,
+       65.5,
+       -292.5
+      ]
+     ],
+     "doors": [],
+     "cells": 11
+    },
+    "work>evening": {
+     "way": [
+      [
+       40.5,
+       65.5,
+       -292.5
+      ],
+      [
+       52.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       61.5,
+       65.0,
+       -284.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 29
+    }
+   }
+  },
+  "town_crier": {
+   "trade": "town crier",
+   "day": "crier",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      42.5,
+      65.0,
+      -283.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "ring_bell",
+      "announce"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      46.5,
+      65.0,
+      -301.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "ring_bell",
+      "announce"
+     ],
+     "by": "mark:bell_wharf",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      59.5,
+      65.0,
+      -287.5
+     ],
+     "yaw": -9.6,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      52.5,
+      65.0,
+      -272.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "work"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>home": {
+     "way": [
+      [
+       59.5,
+       65.0,
+       -287.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       53.5,
+       65.0,
+       -293.5
+      ],
+      [
+       51.5,
+       65.0,
+       -292.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       47.5,
+       65.0,
+       -289.5
+      ],
+      [
+       47.5,
+       65.0,
+       -279.5
+      ],
+      [
+       56.5,
+       65.0,
+       -276.5
+      ],
+      [
+       56.5,
+       65.0,
+       -273.5
+      ],
+      [
+       52.5,
+       65.0,
+       -272.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ],
+      [
+       56,
+       65,
+       -275
+      ]
+     ],
+     "cells": 45
+    },
+    "home>main": {
+     "way": [
+      [
+       52.5,
+       65.0,
+       -272.5
+      ],
+      [
+       56.5,
+       65.0,
+       -273.5
+      ],
+      [
+       56.5,
+       65.0,
+       -276.5
+      ],
+      [
+       45.5,
+       65.0,
+       -280.5
+      ],
+      [
+       42.5,
+       65.0,
+       -283.5
+      ]
+     ],
+     "doors": [
+      [
+       56,
+       65,
+       -275
+      ]
+     ],
+     "cells": 22
+    },
+    "main>evening": {
+     "way": [
+      [
+       42.5,
+       65.0,
+       -283.5
+      ],
+      [
+       44.5,
+       65.0,
+       -288.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -287.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 27
+    },
+    "main>work": {
+     "way": [
+      [
+       42.5,
+       65.0,
+       -283.5
+      ],
+      [
+       45.5,
+       65.0,
+       -301.5
+      ],
+      [
+       46.5,
+       65.0,
+       -301.5
+      ]
+     ],
+     "doors": [],
+     "cells": 20
+    }
+   }
+  },
+  "lamp_lighter": {
+   "trade": "lamplighter",
+   "day": "lamps",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      22.5,
+      65.0,
+      -275.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "polish",
+      "look"
+     ],
+     "talk": true
+    },
+    "home": {
+     "at": [
+      12.5,
+      65.0,
+      -272.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    },
+    "lamp1": {
+     "at": [
+      17.5,
+      65.0,
+      -276.5
+     ],
+     "yaw": 0.0,
+     "kind": "lamps",
+     "acts": [
+      "light_lamp"
+     ],
+     "lamp": [
+      17.5,
+      66.5,
+      -275.5
+     ],
+     "talk": false
+    },
+    "lamp2": {
+     "at": [
+      3.5,
+      65.0,
+      -276.5
+     ],
+     "yaw": 0.0,
+     "kind": "lamps",
+     "acts": [
+      "light_lamp"
+     ],
+     "lamp": [
+      3.5,
+      66.5,
+      -275.5
+     ],
+     "talk": false
+    },
+    "lamp3": {
+     "at": [
+      13.5,
+      65.0,
+      -294.5
+     ],
+     "yaw": 0.0,
+     "kind": "lamps",
+     "acts": [
+      "light_lamp"
+     ],
+     "lamp": [
+      13.5,
+      66.5,
+      -293.5
+     ],
+     "talk": false
+    },
+    "lamp4": {
+     "at": [
+      22.5,
+      65.0,
+      -293.5
+     ],
+     "yaw": 0.0,
+     "kind": "lamps",
+     "acts": [
+      "light_lamp"
+     ],
+     "lamp": [
+      22.5,
+      66.5,
+      -292.5
+     ],
+     "talk": false
+    },
+    "lamp5": {
+     "at": [
+      23.5,
+      65.0,
+      -300.5
+     ],
+     "yaw": 0.0,
+     "kind": "lamps",
+     "acts": [
+      "light_lamp"
+     ],
+     "lamp": [
+      23.5,
+      65.5,
+      -299.5
+     ],
+     "talk": false
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "lamp1",
+      "lamp2",
+      "lamp3",
+      "lamp4",
+      "lamp5"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "home"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "home"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "lamp1",
+      "lamp2",
+      "lamp3",
+      "lamp4",
+      "lamp5"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>main": {
+     "way": [
+      [
+       12.5,
+       65.0,
+       -272.5
+      ],
+      [
+       16.5,
+       65.0,
+       -273.5
+      ],
+      [
+       16.5,
+       65.0,
+       -276.5
+      ],
+      [
+       21.5,
+       65.0,
+       -276.5
+      ],
+      [
+       22.5,
+       65.0,
+       -275.5
+      ]
+     ],
+     "doors": [
+      [
+       16,
+       65,
+       -275
+      ]
+     ],
+     "cells": 14
+    },
+    "lamp1>lamp2": {
+     "way": [
+      [
+       17.5,
+       65.0,
+       -276.5
+      ],
+      [
+       3.5,
+       65.0,
+       -276.5
+      ]
+     ],
+     "doors": [],
+     "cells": 15
+    },
+    "lamp2>lamp3": {
+     "way": [
+      [
+       3.5,
+       65.0,
+       -276.5
+      ],
+      [
+       7.5,
+       65.0,
+       -278.5
+      ],
+      [
+       7.5,
+       65.0,
+       -293.5
+      ],
+      [
+       13.5,
+       65.0,
+       -294.5
+      ]
+     ],
+     "doors": [],
+     "cells": 26
+    },
+    "lamp3>lamp4": {
+     "way": [
+      [
+       13.5,
+       65.0,
+       -294.5
+      ],
+      [
+       21.5,
+       65.0,
+       -294.5
+      ],
+      [
+       22.5,
+       65.0,
+       -293.5
+      ]
+     ],
+     "doors": [],
+     "cells": 10
+    },
+    "lamp4>lamp5": {
+     "way": [
+      [
+       22.5,
+       65.0,
+       -293.5
+      ],
+      [
+       22.5,
+       65.0,
+       -300.5
+      ],
+      [
+       23.5,
+       65.0,
+       -300.5
+      ]
+     ],
+     "doors": [],
+     "cells": 9
+    },
+    "lamp5>home": {
+     "way": [
+      [
+       23.5,
+       65.0,
+       -300.5
+      ],
+      [
+       22.5,
+       65.0,
+       -300.5
+      ],
+      [
+       17.5,
+       65.0,
+       -292.5
+      ],
+      [
+       17.5,
+       65.0,
+       -277.5
+      ],
+      [
+       16.5,
+       65.0,
+       -276.5
+      ],
+      [
+       16.5,
+       65.0,
+       -273.5
+      ],
+      [
+       12.5,
+       65.0,
+       -272.5
+      ]
+     ],
+     "doors": [
+      [
+       16,
+       65,
+       -275
+      ]
+     ],
+     "cells": 33
+    },
+    "lamp5>lamp1": {
+     "way": [
+      [
+       23.5,
+       65.0,
+       -300.5
+      ],
+      [
+       22.5,
+       65.0,
+       -300.5
+      ],
+      [
+       17.5,
+       65.0,
+       -292.5
+      ],
+      [
+       17.5,
+       65.0,
+       -276.5
+      ]
+     ],
+     "doors": [],
+     "cells": 26
+    },
+    "lamp5>main": {
+     "way": [
+      [
+       23.5,
+       65.0,
+       -300.5
+      ],
+      [
+       22.5,
+       65.0,
+       -300.5
+      ],
+      [
+       17.5,
+       65.0,
+       -292.5
+      ],
+      [
+       17.5,
+       65.0,
+       -278.5
+      ],
+      [
+       22.5,
+       65.0,
+       -275.5
+      ]
+     ],
+     "doors": [],
+     "cells": 29
+    },
+    "main>lamp1": {
+     "way": [
+      [
+       22.5,
+       65.0,
+       -275.5
+      ],
+      [
+       17.5,
+       65.0,
+       -276.5
+      ]
+     ],
+     "doors": [],
+     "cells": 6
+    },
+    "main>lamp2": {
+     "way": [
+      [
+       22.5,
+       65.0,
+       -275.5
+      ],
+      [
+       17.5,
+       65.0,
+       -276.5
+      ],
+      [
+       3.5,
+       65.0,
+       -276.5
+      ]
+     ],
+     "doors": [],
+     "cells": 20
+    },
+    "main>lamp3": {
+     "way": [
+      [
+       22.5,
+       65.0,
+       -275.5
+      ],
+      [
+       17.5,
+       65.0,
+       -278.5
+      ],
+      [
+       17.5,
+       65.0,
+       -294.5
+      ],
+      [
+       13.5,
+       65.0,
+       -294.5
+      ]
+     ],
+     "doors": [],
+     "cells": 26
+    },
+    "main>lamp4": {
+     "way": [
+      [
+       22.5,
+       65.0,
+       -275.5
+      ],
+      [
+       17.5,
+       65.0,
+       -278.5
+      ],
+      [
+       17.5,
+       65.0,
+       -292.5
+      ],
+      [
+       22.5,
+       65.0,
+       -293.5
+      ]
+     ],
+     "doors": [],
+     "cells": 25
+    }
+   }
+  },
+  "street_sweeper": {
+   "trade": "street sweeper",
+   "day": "sweeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      70.5,
+      65.0,
+      -297.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "sweep"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      63.5,
+      65.0,
+      -294.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      61.5,
+      65.0,
+      -286.5
+     ],
+     "yaw": 60.5,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      70.5,
+      65.0,
+      -290.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    },
+    "sweep1": {
+     "at": [
+      58.5,
+      65.0,
+      -297.5
+     ],
+     "yaw": -90.0,
+     "kind": "sweep",
+     "acts": [
+      "sweep"
+     ],
+     "talk": false
+    },
+    "sweep2": {
+     "at": [
+      70.5,
+      65.0,
+      -285.5
+     ],
+     "yaw": 0.0,
+     "kind": "sweep",
+     "acts": [
+      "sweep"
+     ],
+     "talk": false
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "sweep1",
+      "sweep2"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "sweep1",
+      "sweep2"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>sweep1": {
+     "way": [
+      [
+       63.5,
+       65.0,
+       -294.5
+      ],
+      [
+       58.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [],
+     "cells": 6
+    },
+    "evening>home": {
+     "way": [
+      [
+       61.5,
+       65.0,
+       -286.5
+      ],
+      [
+       60.5,
+       65.0,
+       -291.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       66.5,
+       65.0,
+       -294.5
+      ],
+      [
+       73.5,
+       65.0,
+       -294.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       74.5,
+       65.0,
+       -291.5
+      ],
+      [
+       70.5,
+       65.0,
+       -290.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ],
+      [
+       74,
+       65,
+       -293
+      ]
+     ],
+     "cells": 27
+    },
+    "home>main": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -290.5
+      ],
+      [
+       74.5,
+       65.0,
+       -291.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       70.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [
+      [
+       74,
+       65,
+       -293
+      ]
+     ],
+     "cells": 11
+    },
+    "main>break": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -297.5
+      ],
+      [
+       63.5,
+       65.0,
+       -294.5
+      ]
+     ],
+     "doors": [],
+     "cells": 8
+    },
+    "main>evening": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -297.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       60.5,
+       65.0,
+       -289.5
+      ],
+      [
+       61.5,
+       65.0,
+       -286.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 17
+    },
+    "main>sweep1": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -297.5
+      ],
+      [
+       58.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [],
+     "cells": 13
+    },
+    "main>sweep2": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -297.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       74.5,
+       65.0,
+       -289.5
+      ],
+      [
+       70.5,
+       65.0,
+       -285.5
+      ]
+     ],
+     "doors": [
+      [
+       74,
+       65,
+       -293
+      ]
+     ],
+     "cells": 13
+    },
+    "sweep1>sweep2": {
+     "way": [
+      [
+       58.5,
+       65.0,
+       -297.5
+      ],
+      [
+       73.5,
+       65.0,
+       -294.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       74.5,
+       65.0,
+       -289.5
+      ],
+      [
+       70.5,
+       65.0,
+       -285.5
+      ]
+     ],
+     "doors": [
+      [
+       74,
+       65,
+       -293
+      ]
+     ],
+     "cells": 25
+    },
+    "sweep2>break": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -285.5
+      ],
+      [
+       74.5,
+       65.0,
+       -291.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       72.5,
+       65.0,
+       -294.5
+      ],
+      [
+       63.5,
+       65.0,
+       -294.5
+      ]
+     ],
+     "doors": [
+      [
+       74,
+       65,
+       -293
+      ]
+     ],
+     "cells": 20
+    },
+    "sweep2>evening": {
+     "way": [
+      [
+       70.5,
+       65.0,
+       -285.5
+      ],
+      [
+       74.5,
+       65.0,
+       -291.5
+      ],
+      [
+       74.5,
+       65.0,
+       -293.5
+      ],
+      [
+       72.5,
+       65.0,
+       -294.5
+      ],
+      [
+       62.5,
+       65.0,
+       -294.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       60.5,
+       65.0,
+       -287.5
+      ],
+      [
+       61.5,
+       65.0,
+       -286.5
+      ]
+     ],
+     "doors": [
+      [
+       74,
+       65,
+       -293
+      ],
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 29
+    }
+   }
+  },
+  "crane_hand": {
+   "trade": "crane hand",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      93.5,
+      65.0,
+      -297.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "carry",
+      "sack"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       94.5,
+       65.0,
+       -300.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        93.5,
+        65.0,
+        -297.5
+       ],
+       [
+        94.5,
+        65.0,
+        -300.5
+       ]
+      ]
+     }
+    },
+    "work": {
+     "at": [
+      87.5,
+      65.0,
+      -300.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "carry",
+      "look"
+     ],
+     "by": "crates",
+     "aux": {
+      "at": [
+       90.5,
+       65.0,
+       -300.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        87.5,
+        65.0,
+        -300.5
+       ],
+       [
+        90.5,
+        65.0,
+        -300.5
+       ]
+      ]
+     },
+     "talk": false
+    },
+    "break": {
+     "at": [
+      61.5,
+      65.0,
+      -292.5
+     ],
+     "yaw": -90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      59.5,
+      65.0,
+      -283.5
+     ],
+     "yaw": -170.9,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      98.5,
+      65.0,
+      -290.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       61.5,
+       65.0,
+       -292.5
+      ],
+      [
+       64.5,
+       65.0,
+       -294.5
+      ],
+      [
+       83.5,
+       65.0,
+       -298.5
+      ],
+      [
+       85.5,
+       65.0,
+       -300.5
+      ],
+      [
+       87.5,
+       65.0,
+       -300.5
+      ]
+     ],
+     "doors": [],
+     "cells": 28
+    },
+    "evening>home": {
+     "way": [
+      [
+       59.5,
+       65.0,
+       -283.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       66.5,
+       65.0,
+       -294.5
+      ],
+      [
+       81.5,
+       65.0,
+       -296.5
+      ],
+      [
+       92.5,
+       65.0,
+       -296.5
+      ],
+      [
+       100.5,
+       65.0,
+       -294.5
+      ],
+      [
+       101.5,
+       65.0,
+       -293.5
+      ],
+      [
+       101.5,
+       65.0,
+       -291.5
+      ],
+      [
+       100.5,
+       65.0,
+       -290.5
+      ],
+      [
+       98.5,
+       65.0,
+       -290.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ],
+      [
+       101,
+       65,
+       -293
+      ]
+     ],
+     "cells": 56
+    },
+    "home>main": {
+     "way": [
+      [
+       98.5,
+       65.0,
+       -290.5
+      ],
+      [
+       100.5,
+       65.0,
+       -290.5
+      ],
+      [
+       101.5,
+       65.0,
+       -291.5
+      ],
+      [
+       101.5,
+       65.0,
+       -293.5
+      ],
+      [
+       93.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [
+      [
+       101,
+       65,
+       -293
+      ]
+     ],
+     "cells": 14
+    },
+    "main>break": {
+     "way": [
+      [
+       93.5,
+       65.0,
+       -297.5
+      ],
+      [
+       71.5,
+       65.0,
+       -295.5
+      ],
+      [
+       61.5,
+       65.0,
+       -293.5
+      ],
+      [
+       61.5,
+       65.0,
+       -292.5
+      ]
+     ],
+     "doors": [],
+     "cells": 34
+    },
+    "main>evening": {
+     "way": [
+      [
+       93.5,
+       65.0,
+       -297.5
+      ],
+      [
+       71.5,
+       65.0,
+       -295.5
+      ],
+      [
+       61.5,
+       65.0,
+       -293.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       59.5,
+       65.0,
+       -283.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 43
+    },
+    "main>work": {
+     "way": [
+      [
+       93.5,
+       65.0,
+       -297.5
+      ],
+      [
+       91.5,
+       65.0,
+       -300.5
+      ],
+      [
+       87.5,
+       65.0,
+       -300.5
+      ]
+     ],
+     "doors": [],
+     "cells": 8
+    },
+    "work>evening": {
+     "way": [
+      [
+       87.5,
+       65.0,
+       -300.5
+      ],
+      [
+       85.5,
+       65.0,
+       -300.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       59.5,
+       65.0,
+       -283.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 37
+    }
+   }
+  },
+  "dockhand": {
+   "trade": "dock hand",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      10.5,
+      65.0,
+      -297.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "carry",
+      "sack"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       8.5,
+       65.0,
+       -301.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        10.5,
+        65.0,
+        -297.5
+       ],
+       [
+        9.5,
+        65.0,
+        -300.5
+       ],
+       [
+        8.5,
+        65.0,
+        -301.5
+       ]
+      ]
+     }
+    },
+    "work": {
+     "at": [
+      8.5,
+      65.0,
+      -301.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "sack",
+      "carry"
+     ],
+     "by": "baskets",
+     "aux": {
+      "at": [
+       6.5,
+       65.0,
+       -300.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        8.5,
+        65.0,
+        -301.5
+       ],
+       [
+        6.5,
+        65.0,
+        -300.5
+       ]
+      ]
+     },
+     "talk": false
+    },
+    "break": {
+     "at": [
+      33.5,
+      65.0,
+      -286.5
+     ],
+     "yaw": -90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": true
+    },
+    "evening": {
+     "at": [
+      57.5,
+      65.0,
+      -285.5
+     ],
+     "yaw": -91.3,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      10.5,
+      65.0,
+      -290.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       33.5,
+       65.0,
+       -286.5
+      ],
+      [
+       31.5,
+       65.0,
+       -293.5
+      ],
+      [
+       29.5,
+       65.0,
+       -293.5
+      ],
+      [
+       21.5,
+       65.0,
+       -296.5
+      ],
+      [
+       11.5,
+       65.0,
+       -298.5
+      ],
+      [
+       8.5,
+       65.0,
+       -301.5
+      ]
+     ],
+     "doors": [],
+     "cells": 31
+    },
+    "evening>home": {
+     "way": [
+      [
+       57.5,
+       65.0,
+       -285.5
+      ],
+      [
+       59.5,
+       65.0,
+       -290.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       30.5,
+       65.0,
+       -295.5
+      ],
+      [
+       15.5,
+       65.0,
+       -294.5
+      ],
+      [
+       14.5,
+       65.0,
+       -291.5
+      ],
+      [
+       13.5,
+       65.0,
+       -290.5
+      ],
+      [
+       10.5,
+       65.0,
+       -290.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ],
+      [
+       14,
+       65,
+       -293
+      ]
+     ],
+     "cells": 60
+    },
+    "home>main": {
+     "way": [
+      [
+       10.5,
+       65.0,
+       -290.5
+      ],
+      [
+       13.5,
+       65.0,
+       -290.5
+      ],
+      [
+       14.5,
+       65.0,
+       -291.5
+      ],
+      [
+       14.5,
+       65.0,
+       -294.5
+      ],
+      [
+       10.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [
+      [
+       14,
+       65,
+       -293
+      ]
+     ],
+     "cells": 12
+    },
+    "main>break": {
+     "way": [
+      [
+       10.5,
+       65.0,
+       -297.5
+      ],
+      [
+       27.5,
+       65.0,
+       -294.5
+      ],
+      [
+       33.5,
+       65.0,
+       -290.5
+      ],
+      [
+       33.5,
+       65.0,
+       -286.5
+      ]
+     ],
+     "doors": [],
+     "cells": 29
+    },
+    "main>evening": {
+     "way": [
+      [
+       10.5,
+       65.0,
+       -297.5
+      ],
+      [
+       52.5,
+       65.0,
+       -297.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -287.5
+      ],
+      [
+       57.5,
+       65.0,
+       -285.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 58
+    },
+    "main>work": {
+     "way": [
+      [
+       10.5,
+       65.0,
+       -297.5
+      ],
+      [
+       9.5,
+       65.0,
+       -300.5
+      ],
+      [
+       8.5,
+       65.0,
+       -301.5
+      ]
+     ],
+     "doors": [],
+     "cells": 5
+    },
+    "work>evening": {
+     "way": [
+      [
+       8.5,
+       65.0,
+       -301.5
+      ],
+      [
+       14.5,
+       65.0,
+       -297.5
+      ],
+      [
+       52.5,
+       65.0,
+       -297.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -287.5
+      ],
+      [
+       57.5,
+       65.0,
+       -285.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 60
+    }
+   }
+  },
+  "dock_scaler": {
+   "trade": "fish scaler",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -24.5,
+      65.0,
+      -297.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "gut_fish",
+      "look"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      -32.5,
+      65.0,
+      -289.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "gut_fish"
+     ],
+     "by": "fishtable",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      57.5,
+      65.0,
+      -287.5
+     ],
+     "yaw": -50.1,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -21.5,
+      65.0,
+      -291.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>home": {
+     "way": [
+      [
+       57.5,
+       65.0,
+       -287.5
+      ],
+      [
+       59.5,
+       65.0,
+       -290.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       30.5,
+       65.0,
+       -295.5
+      ],
+      [
+       -16.5,
+       65.0,
+       -294.5
+      ],
+      [
+       -18.5,
+       65.0,
+       -292.5
+      ],
+      [
+       -18.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -21.5,
+       65.0,
+       -291.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ],
+      [
+       -19,
+       65,
+       -293
+      ]
+     ],
+     "cells": 89
+    },
+    "home>main": {
+     "way": [
+      [
+       -21.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -18.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -18.5,
+       65.0,
+       -294.5
+      ],
+      [
+       -24.5,
+       65.0,
+       -297.5
+      ]
+     ],
+     "doors": [
+      [
+       -19,
+       65,
+       -293
+      ]
+     ],
+     "cells": 13
+    },
+    "main>evening": {
+     "way": [
+      [
+       -24.5,
+       65.0,
+       -297.5
+      ],
+      [
+       -0.5,
+       65.0,
+       -294.5
+      ],
+      [
+       33.5,
+       65.0,
+       -295.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -289.5
+      ],
+      [
+       57.5,
+       65.0,
+       -287.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 91
+    },
+    "main>work": {
+     "way": [
+      [
+       -24.5,
+       65.0,
+       -297.5
+      ],
+      [
+       -29.5,
+       65.0,
+       -290.5
+      ],
+      [
+       -32.5,
+       65.0,
+       -289.5
+      ]
+     ],
+     "doors": [],
+     "cells": 11
+    },
+    "work>evening": {
+     "way": [
+      [
+       -32.5,
+       65.0,
+       -289.5
+      ],
+      [
+       -28.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -24.5,
+       65.0,
+       -295.5
+      ],
+      [
+       10.5,
+       65.0,
+       -294.5
+      ],
+      [
+       32.5,
+       65.0,
+       -295.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -289.5
+      ],
+      [
+       57.5,
+       65.0,
+       -287.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 99
+    }
+   }
+  },
+  "fishmonger": {
+   "trade": "fishmonger",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -36.5,
+      65.0,
+      -295.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "serve",
+      "arrange",
+      "gut_fish"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "fry_gossip": {
+   "trade": "fry cook and gossip",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -47.5,
+      65.0,
+      -289.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "chat",
+      "eat"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      -40.5,
+      65.0,
+      -289.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "chat",
+      "look"
+     ],
+     "by": "fishtable",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      57.5,
+      65.0,
+      -283.5
+     ],
+     "yaw": -131.4,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -44.5,
+      65.0,
+      -269.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>home": {
+     "way": [
+      [
+       57.5,
+       65.0,
+       -283.5
+      ],
+      [
+       59.5,
+       65.0,
+       -290.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       27.5,
+       65.0,
+       -277.5
+      ],
+      [
+       -20.5,
+       65.0,
+       -277.5
+      ],
+      [
+       -43.5,
+       65.0,
+       -276.5
+      ],
+      [
+       -43.5,
+       65.0,
+       -270.5
+      ],
+      [
+       -44.5,
+       65.0,
+       -269.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ],
+      [
+       -44,
+       65,
+       -275
+      ]
+     ],
+     "cells": 121
+    },
+    "home>main": {
+     "way": [
+      [
+       -44.5,
+       65.0,
+       -269.5
+      ],
+      [
+       -43.5,
+       65.0,
+       -273.5
+      ],
+      [
+       -43.5,
+       65.0,
+       -282.5
+      ],
+      [
+       -45.5,
+       65.0,
+       -284.5
+      ],
+      [
+       -47.5,
+       65.0,
+       -289.5
+      ]
+     ],
+     "doors": [
+      [
+       -44,
+       65,
+       -275
+      ]
+     ],
+     "cells": 21
+    },
+    "main>evening": {
+     "way": [
+      [
+       -47.5,
+       65.0,
+       -289.5
+      ],
+      [
+       -28.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -25.5,
+       65.0,
+       -294.5
+      ],
+      [
+       12.5,
+       65.0,
+       -294.5
+      ],
+      [
+       32.5,
+       65.0,
+       -295.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -285.5
+      ],
+      [
+       57.5,
+       65.0,
+       -283.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 118
+    },
+    "main>work": {
+     "way": [
+      [
+       -47.5,
+       65.0,
+       -289.5
+      ],
+      [
+       -40.5,
+       65.0,
+       -289.5
+      ]
+     ],
+     "doors": [],
+     "cells": 8
+    },
+    "work>evening": {
+     "way": [
+      [
+       -40.5,
+       65.0,
+       -289.5
+      ],
+      [
+       -28.5,
+       65.0,
+       -291.5
+      ],
+      [
+       -25.5,
+       65.0,
+       -294.5
+      ],
+      [
+       12.5,
+       65.0,
+       -294.5
+      ],
+      [
+       32.5,
+       65.0,
+       -295.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -285.5
+      ],
+      [
+       57.5,
+       65.0,
+       -283.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 111
+    }
+   }
+  },
+  "merchant": {
+   "trade": "merchant",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -3.5,
+      65.0,
+      -296.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "count",
+      "arrange",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       -4.5,
+       65.0,
+       -300.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        -3.5,
+        65.0,
+        -296.5
+       ],
+       [
+        -4.5,
+        65.0,
+        -300.5
+       ]
+      ]
+     }
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "shanty_busker": {
+   "trade": "busker",
+   "day": "busker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      50.5,
+      65.0,
+      -295.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "music",
+      "look"
+     ],
+     "talk": true
+    },
+    "evening": {
+     "at": [
+      61.5,
+      65.0,
+      -288.5
+     ],
+     "yaw": 29.6,
+     "kind": "evening",
+     "acts": [
+      "music",
+      "drink"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      53.5,
+      65.0,
+      -272.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "home"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>home": {
+     "way": [
+      [
+       61.5,
+       65.0,
+       -288.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       53.5,
+       65.0,
+       -293.5
+      ],
+      [
+       51.5,
+       65.0,
+       -292.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       47.5,
+       65.0,
+       -289.5
+      ],
+      [
+       47.5,
+       65.0,
+       -279.5
+      ],
+      [
+       56.5,
+       65.0,
+       -276.5
+      ],
+      [
+       56.5,
+       65.0,
+       -273.5
+      ],
+      [
+       53.5,
+       65.0,
+       -272.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ],
+      [
+       56,
+       65,
+       -275
+      ]
+     ],
+     "cells": 43
+    },
+    "home>main": {
+     "way": [
+      [
+       53.5,
+       65.0,
+       -272.5
+      ],
+      [
+       56.5,
+       65.0,
+       -273.5
+      ],
+      [
+       56.5,
+       65.0,
+       -276.5
+      ],
+      [
+       47.5,
+       65.0,
+       -279.5
+      ],
+      [
+       48.5,
+       65.0,
+       -293.5
+      ],
+      [
+       50.5,
+       65.0,
+       -295.5
+      ]
+     ],
+     "doors": [
+      [
+       56,
+       65,
+       -275
+      ]
+     ],
+     "cells": 32
+    },
+    "main>evening": {
+     "way": [
+      [
+       50.5,
+       65.0,
+       -295.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       61.5,
+       65.0,
+       -288.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 15
+    }
+   }
+  },
+  "rivet": {
+   "trade": "shipwright",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      112.5,
+      65.0,
+      -294.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "hammer",
+      "saw"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      111.5,
+      65.0,
+      -286.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "saw",
+      "hammer"
+     ],
+     "by": "timberstack",
+     "talk": false
+    },
+    "break": {
+     "at": [
+      65.5,
+      65.0,
+      -292.5
+     ],
+     "yaw": 90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      61.5,
+      65.0,
+      -282.5
+     ],
+     "yaw": 151.3,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      99.5,
+      65.0,
+      -289.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       65.5,
+       65.0,
+       -292.5
+      ],
+      [
+       68.5,
+       65.0,
+       -294.5
+      ],
+      [
+       81.5,
+       65.0,
+       -296.5
+      ],
+      [
+       90.5,
+       65.0,
+       -296.5
+      ],
+      [
+       94.5,
+       65.0,
+       -294.5
+      ],
+      [
+       104.5,
+       65.0,
+       -294.5
+      ],
+      [
+       110.5,
+       65.0,
+       -288.5
+      ],
+      [
+       111.5,
+       65.0,
+       -286.5
+      ]
+     ],
+     "doors": [],
+     "cells": 48
+    },
+    "evening>home": {
+     "way": [
+      [
+       61.5,
+       65.0,
+       -282.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       66.5,
+       65.0,
+       -294.5
+      ],
+      [
+       81.5,
+       65.0,
+       -296.5
+      ],
+      [
+       90.5,
+       65.0,
+       -296.5
+      ],
+      [
+       99.5,
+       65.0,
+       -294.5
+      ],
+      [
+       101.5,
+       65.0,
+       -293.5
+      ],
+      [
+       101.5,
+       65.0,
+       -291.5
+      ],
+      [
+       99.5,
+       65.0,
+       -289.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ],
+      [
+       101,
+       65,
+       -293
+      ]
+     ],
+     "cells": 56
+    },
+    "home>main": {
+     "way": [
+      [
+       99.5,
+       65.0,
+       -289.5
+      ],
+      [
+       101.5,
+       65.0,
+       -291.5
+      ],
+      [
+       102.5,
+       65.0,
+       -294.5
+      ],
+      [
+       112.5,
+       65.0,
+       -294.5
+      ]
+     ],
+     "doors": [
+      [
+       101,
+       65,
+       -293
+      ]
+     ],
+     "cells": 16
+    },
+    "main>break": {
+     "way": [
+      [
+       112.5,
+       65.0,
+       -294.5
+      ],
+      [
+       91.5,
+       65.0,
+       -295.5
+      ],
+      [
+       90.5,
+       65.0,
+       -296.5
+      ],
+      [
+       73.5,
+       65.0,
+       -296.5
+      ],
+      [
+       66.5,
+       65.0,
+       -293.5
+      ],
+      [
+       65.5,
+       65.0,
+       -292.5
+      ]
+     ],
+     "doors": [],
+     "cells": 48
+    },
+    "main>evening": {
+     "way": [
+      [
+       112.5,
+       65.0,
+       -294.5
+      ],
+      [
+       91.5,
+       65.0,
+       -295.5
+      ],
+      [
+       90.5,
+       65.0,
+       -296.5
+      ],
+      [
+       75.5,
+       65.0,
+       -296.5
+      ],
+      [
+       61.5,
+       65.0,
+       -293.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       61.5,
+       65.0,
+       -282.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 63
+    },
+    "main>work": {
+     "way": [
+      [
+       112.5,
+       65.0,
+       -294.5
+      ],
+      [
+       111.5,
+       65.0,
+       -286.5
+      ]
+     ],
+     "doors": [],
+     "cells": 9
+    },
+    "work>evening": {
+     "way": [
+      [
+       111.5,
+       65.0,
+       -286.5
+      ],
+      [
+       107.5,
+       65.0,
+       -291.5
+      ],
+      [
+       102.5,
+       65.0,
+       -295.5
+      ],
+      [
+       91.5,
+       65.0,
+       -295.5
+      ],
+      [
+       90.5,
+       65.0,
+       -296.5
+      ],
+      [
+       75.5,
+       65.0,
+       -296.5
+      ],
+      [
+       61.5,
+       65.0,
+       -293.5
+      ],
+      [
+       60.5,
+       65.0,
+       -292.5
+      ],
+      [
+       61.5,
+       65.0,
+       -282.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       65,
+       -292
+      ]
+     ],
+     "cells": 63
+    }
+   }
+  },
+  "lighthouse_keeper": {
+   "trade": "lighthouse keeper",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      112.5,
+      75.0,
+      -473.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "polish",
+      "spyglass",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "fisher": {
+   "trade": "fisherman",
+   "day": "fisher",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -76.5,
+      65.0,
+      -371.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "mend_net",
+      "look"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      -74.5,
+      64.0,
+      -365.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "haul_net",
+      "mend_net"
+     ],
+     "by": "netrack",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -84.5,
+      67.0,
+      -375.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "work"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "work"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>work": {
+     "way": [
+      [
+       -84.5,
+       67.0,
+       -375.5
+      ],
+      [
+       -83.5,
+       67.0,
+       -374.5
+      ],
+      [
+       -83.5,
+       67.0,
+       -372.5
+      ],
+      [
+       -78.5,
+       66.0,
+       -368.5
+      ],
+      [
+       -75.5,
+       65.0,
+       -366.5
+      ],
+      [
+       -74.5,
+       64.0,
+       -365.5
+      ]
+     ],
+     "doors": [
+      [
+       -84,
+       67,
+       -374
+      ]
+     ],
+     "cells": 13
+    },
+    "main>home": {
+     "way": [
+      [
+       -76.5,
+       65.0,
+       -371.5
+      ],
+      [
+       -78.5,
+       66.0,
+       -371.5
+      ],
+      [
+       -83.5,
+       67.0,
+       -372.5
+      ],
+      [
+       -83.5,
+       67.0,
+       -374.5
+      ],
+      [
+       -84.5,
+       67.0,
+       -375.5
+      ]
+     ],
+     "doors": [
+      [
+       -84,
+       67,
+       -374
+      ]
+     ],
+     "cells": 11
+    },
+    "main>work": {
+     "way": [
+      [
+       -76.5,
+       65.0,
+       -371.5
+      ],
+      [
+       -74.5,
+       64.0,
+       -365.5
+      ]
+     ],
+     "doors": [],
+     "cells": 7
+    }
+   }
+  },
+  "ledger": {
+   "trade": "registrar",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      10.5,
+      79.0,
+      -163.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "count"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "isle_clerk": {
+   "trade": "isle clerk",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -4.5,
+      78.0,
+      -149.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "read"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "liquidator": {
+   "trade": "crystal liquidator",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      15.5,
+      78.0,
+      -147.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "count",
+      "polish"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "auction_house": {
+   "trade": "auctioneer",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      21.5,
+      78.0,
+      -169.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "bazaar": {
+   "trade": "bazaar keeper",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      43.5,
+      78.0,
+      -169.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "count"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "trader": {
+   "trade": "trader",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      48.5,
+      78.0,
+      -227.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve",
+      "count"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "gear_trader": {
+   "trade": "gear trader",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      62.5,
+      78.0,
+      -227.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "polish"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "fence": {
+   "trade": "fence",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -25.5,
+      78.0,
+      -122.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "count",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "quartermaster": {
+   "trade": "quartermaster",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      18.5,
+      78.0,
+      -132.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "arrange"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "vince": {
+   "trade": "casino host",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      37.5,
+      78.0,
+      -137.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "count",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "bench_cynic": {
+   "trade": "bench philosopher",
+   "day": "idler",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      32.5,
+      78.0,
+      -161.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "read",
+      "look"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      29.5,
+      79.0,
+      -157.5
+     ],
+     "yaw": -36.9,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:fountain",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      20.5,
+      78.0,
+      -228.5
+     ],
+     "yaw": -143.0,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      52.5,
+      78.0,
+      -163.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       29.5,
+       79.0,
+       -157.5
+      ],
+      [
+       29.5,
+       79.0,
+       -158.5
+      ],
+      [
+       32.5,
+       78.0,
+       -161.5
+      ]
+     ],
+     "doors": [],
+     "cells": 7
+    },
+    "evening>home": {
+     "way": [
+      [
+       20.5,
+       78.0,
+       -228.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       33.5,
+       78.0,
+       -180.5
+      ],
+      [
+       34.5,
+       78.0,
+       -173.5
+      ],
+      [
+       51.5,
+       78.0,
+       -159.5
+      ],
+      [
+       54.5,
+       78.0,
+       -159.5
+      ],
+      [
+       54.5,
+       78.0,
+       -162.5
+      ],
+      [
+       52.5,
+       78.0,
+       -163.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ],
+      [
+       54,
+       78,
+       -162
+      ]
+     ],
+     "cells": 89
+    },
+    "home>main": {
+     "way": [
+      [
+       52.5,
+       78.0,
+       -163.5
+      ],
+      [
+       54.5,
+       78.0,
+       -162.5
+      ],
+      [
+       54.5,
+       78.0,
+       -159.5
+      ],
+      [
+       32.5,
+       78.0,
+       -161.5
+      ]
+     ],
+     "doors": [
+      [
+       54,
+       78,
+       -162
+      ]
+     ],
+     "cells": 29
+    },
+    "main>evening": {
+     "way": [
+      [
+       32.5,
+       78.0,
+       -161.5
+      ],
+      [
+       32.5,
+       78.0,
+       -209.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       20.5,
+       78.0,
+       -228.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 76
+    }
+   }
+  },
+  "bookie": {
+   "trade": "bookie",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      30.5,
+      78.0,
+      -120.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "chat"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      30.5,
+      78.0,
+      -145.5
+     ],
+     "yaw": -90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      23.5,
+      78.0,
+      -229.5
+     ],
+     "yaw": 108.5,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      25.5,
+      78.0,
+      -109.5
+     ],
+     "yaw": -90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       30.5,
+       78.0,
+       -145.5
+      ],
+      [
+       22.5,
+       78.0,
+       -131.5
+      ],
+      [
+       23.5,
+       78.0,
+       -120.5
+      ],
+      [
+       26.5,
+       78.0,
+       -119.5
+      ],
+      [
+       30.5,
+       78.0,
+       -120.5
+      ]
+     ],
+     "doors": [],
+     "cells": 33
+    },
+    "evening>home": {
+     "way": [
+      [
+       23.5,
+       78.0,
+       -229.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       31.5,
+       78.0,
+       -195.5
+      ],
+      [
+       28.5,
+       78.0,
+       -160.5
+      ],
+      [
+       22.5,
+       78.0,
+       -143.5
+      ],
+      [
+       22.5,
+       78.0,
+       -112.5
+      ],
+      [
+       25.5,
+       78.0,
+       -112.5
+      ],
+      [
+       25.5,
+       78.0,
+       -109.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ],
+      [
+       24,
+       78,
+       -113
+      ]
+     ],
+     "cells": 128
+    },
+    "home>main": {
+     "way": [
+      [
+       25.5,
+       78.0,
+       -109.5
+      ],
+      [
+       25.5,
+       78.0,
+       -112.5
+      ],
+      [
+       22.5,
+       78.0,
+       -112.5
+      ],
+      [
+       22.5,
+       78.0,
+       -114.5
+      ],
+      [
+       30.5,
+       78.0,
+       -120.5
+      ]
+     ],
+     "doors": [
+      [
+       24,
+       78,
+       -113
+      ]
+     ],
+     "cells": 17
+    },
+    "main>evening": {
+     "way": [
+      [
+       30.5,
+       78.0,
+       -120.5
+      ],
+      [
+       26.5,
+       78.0,
+       -119.5
+      ],
+      [
+       23.5,
+       78.0,
+       -120.5
+      ],
+      [
+       23.5,
+       78.0,
+       -166.5
+      ],
+      [
+       30.5,
+       78.0,
+       -173.5
+      ],
+      [
+       31.5,
+       78.0,
+       -221.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       23.5,
+       78.0,
+       -229.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 121
+    }
+   }
+  },
+  "rook": {
+   "trade": "chess hustler",
+   "day": "idler",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      47.5,
+      78.0,
+      -145.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "read",
+      "look"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      40.5,
+      78.0,
+      -155.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      20.5,
+      78.0,
+      -231.5
+     ],
+     "yaw": -40.7,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      53.5,
+      78.0,
+      -166.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       40.5,
+       78.0,
+       -155.5
+      ],
+      [
+       47.5,
+       78.0,
+       -145.5
+      ]
+     ],
+     "doors": [],
+     "cells": 12
+    },
+    "evening>home": {
+     "way": [
+      [
+       20.5,
+       78.0,
+       -231.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       33.5,
+       78.0,
+       -180.5
+      ],
+      [
+       34.5,
+       78.0,
+       -173.5
+      ],
+      [
+       51.5,
+       78.0,
+       -159.5
+      ],
+      [
+       54.5,
+       78.0,
+       -159.5
+      ],
+      [
+       54.5,
+       78.0,
+       -165.5
+      ],
+      [
+       53.5,
+       78.0,
+       -166.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ],
+      [
+       54,
+       78,
+       -162
+      ]
+     ],
+     "cells": 91
+    },
+    "home>main": {
+     "way": [
+      [
+       53.5,
+       78.0,
+       -166.5
+      ],
+      [
+       54.5,
+       78.0,
+       -161.5
+      ],
+      [
+       54.5,
+       78.0,
+       -159.5
+      ],
+      [
+       47.5,
+       78.0,
+       -145.5
+      ]
+     ],
+     "doors": [
+      [
+       54,
+       78,
+       -162
+      ]
+     ],
+     "cells": 22
+    },
+    "main>evening": {
+     "way": [
+      [
+       47.5,
+       78.0,
+       -145.5
+      ],
+      [
+       33.5,
+       78.0,
+       -175.5
+      ],
+      [
+       29.5,
+       78.0,
+       -223.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       20.5,
+       78.0,
+       -231.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 92
+    }
+   }
+  },
+  "larder": {
+   "trade": "innkeeper",
+   "day": "innkeeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      30.5,
+      78.0,
+      -235.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "sack",
+      "carry",
+      "look"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       25.5,
+       78.0,
+       -245.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        30.5,
+        78.0,
+        -235.5
+       ],
+       [
+        30.5,
+        78.0,
+        -244.5
+       ],
+       [
+        25.5,
+        78.0,
+        -245.5
+       ]
+      ]
+     }
+    },
+    "evening": {
+     "at": [
+      23.5,
+      78.0,
+      -231.5
+     ],
+     "yaw": 52.0,
+     "kind": "evening",
+     "acts": [
+      "serve",
+      "drink"
+     ],
+     "by": "inn",
+     "talk": false
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "evening"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "evening"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>main": {
+     "way": [
+      [
+       23.5,
+       78.0,
+       -231.5
+      ],
+      [
+       26.5,
+       78.0,
+       -229.5
+      ],
+      [
+       29.5,
+       78.0,
+       -229.5
+      ],
+      [
+       30.5,
+       78.0,
+       -235.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -230
+      ]
+     ],
+     "cells": 13
+    }
+   }
+  },
+  "lost_tourist": {
+   "trade": "tourist",
+   "day": "tourist",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      55.5,
+      78.0,
+      -217.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "read",
+      "look"
+     ],
+     "talk": true
+    },
+    "sights": {
+     "at": [
+      44.5,
+      78.0,
+      -256.5
+     ],
+     "yaw": -116.6,
+     "kind": "sights",
+     "acts": [
+      "look",
+      "spyglass"
+     ],
+     "by": "mark:vista_harbour",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      22.5,
+      78.0,
+      -227.5
+     ],
+     "yaw": 163.0,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "evening"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "sights"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "evening"
+     ]
+    ]
+   ],
+   "walks": {
+    "evening>main": {
+     "way": [
+      [
+       22.5,
+       78.0,
+       -227.5
+      ],
+      [
+       27.5,
+       78.0,
+       -228.5
+      ],
+      [
+       29.5,
+       78.0,
+       -228.5
+      ],
+      [
+       40.5,
+       78.0,
+       -217.5
+      ],
+      [
+       55.5,
+       78.0,
+       -217.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 34
+    },
+    "main>sights": {
+     "way": [
+      [
+       55.5,
+       78.0,
+       -217.5
+      ],
+      [
+       45.5,
+       78.0,
+       -227.5
+      ],
+      [
+       45.5,
+       78.0,
+       -231.5
+      ],
+      [
+       39.5,
+       78.0,
+       -236.5
+      ],
+      [
+       34.5,
+       78.0,
+       -242.5
+      ],
+      [
+       34.5,
+       78.0,
+       -250.5
+      ],
+      [
+       46.5,
+       78.0,
+       -250.5
+      ],
+      [
+       44.5,
+       78.0,
+       -256.5
+      ]
+     ],
+     "doors": [],
+     "cells": 54
+    },
+    "sights>evening": {
+     "way": [
+      [
+       44.5,
+       78.0,
+       -256.5
+      ],
+      [
+       46.5,
+       78.0,
+       -250.5
+      ],
+      [
+       34.5,
+       78.0,
+       -250.5
+      ],
+      [
+       32.5,
+       78.0,
+       -233.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       23.5,
+       78.0,
+       -228.5
+      ],
+      [
+       22.5,
+       78.0,
+       -227.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 47
+    }
+   }
+  },
+  "painter": {
+   "trade": "painter",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      46.5,
+      78.0,
+      -256.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "paint",
+      "look"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      53.5,
+      78.0,
+      -221.5
+     ],
+     "yaw": -90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      18.5,
+      78.0,
+      -230.5
+     ],
+     "yaw": -82.9,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      76.5,
+      78.0,
+      -226.5
+     ],
+     "yaw": -90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       53.5,
+       78.0,
+       -221.5
+      ],
+      [
+       45.5,
+       78.0,
+       -227.5
+      ],
+      [
+       45.5,
+       78.0,
+       -231.5
+      ],
+      [
+       39.5,
+       78.0,
+       -236.5
+      ],
+      [
+       34.5,
+       78.0,
+       -242.5
+      ],
+      [
+       34.5,
+       78.0,
+       -250.5
+      ],
+      [
+       46.5,
+       78.0,
+       -250.5
+      ],
+      [
+       46.5,
+       78.0,
+       -256.5
+      ]
+     ],
+     "doors": [],
+     "cells": 52
+    },
+    "evening>home": {
+     "way": [
+      [
+       18.5,
+       78.0,
+       -230.5
+      ],
+      [
+       28.5,
+       78.0,
+       -229.5
+      ],
+      [
+       46.5,
+       78.0,
+       -232.5
+      ],
+      [
+       71.5,
+       78.0,
+       -231.5
+      ],
+      [
+       74.5,
+       78.0,
+       -227.5
+      ],
+      [
+       76.5,
+       78.0,
+       -227.5
+      ],
+      [
+       76.5,
+       78.0,
+       -226.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -230
+      ],
+      [
+       75,
+       78,
+       -228
+      ]
+     ],
+     "cells": 61
+    },
+    "home>main": {
+     "way": [
+      [
+       76.5,
+       78.0,
+       -226.5
+      ],
+      [
+       76.5,
+       78.0,
+       -227.5
+      ],
+      [
+       74.5,
+       78.0,
+       -227.5
+      ],
+      [
+       69.5,
+       78.0,
+       -233.5
+      ],
+      [
+       41.5,
+       78.0,
+       -241.5
+      ],
+      [
+       34.5,
+       78.0,
+       -242.5
+      ],
+      [
+       34.5,
+       78.0,
+       -250.5
+      ],
+      [
+       46.5,
+       78.0,
+       -250.5
+      ],
+      [
+       46.5,
+       78.0,
+       -256.5
+      ]
+     ],
+     "doors": [
+      [
+       75,
+       78,
+       -228
+      ]
+     ],
+     "cells": 71
+    },
+    "main>evening": {
+     "way": [
+      [
+       46.5,
+       78.0,
+       -256.5
+      ],
+      [
+       45.5,
+       78.0,
+       -250.5
+      ],
+      [
+       34.5,
+       78.0,
+       -250.5
+      ],
+      [
+       32.5,
+       78.0,
+       -233.5
+      ],
+      [
+       29.5,
+       78.0,
+       -229.5
+      ],
+      [
+       19.5,
+       78.0,
+       -229.5
+      ],
+      [
+       18.5,
+       78.0,
+       -230.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -230
+      ]
+     ],
+     "cells": 51
+    }
+   }
+  },
+  "booster_tutor": {
+   "trade": "smith",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      24.5,
+      78.0,
+      -93.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "hammer",
+      "sharpen"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      29.5,
+      78.0,
+      -90.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "sharpen",
+      "hammer"
+     ],
+     "by": "grindstone",
+     "talk": false
+    },
+    "break": {
+     "at": [
+      31.5,
+      72.0,
+      -60.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      32.5,
+      78.0,
+      -94.5
+     ],
+     "yaw": -90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       31.5,
+       72.0,
+       -60.5
+      ],
+      [
+       30.5,
+       73.0,
+       -62.5
+      ],
+      [
+       27.5,
+       74.0,
+       -63.5
+      ],
+      [
+       26.5,
+       75.0,
+       -63.5
+      ],
+      [
+       26.5,
+       76.0,
+       -65.5
+      ],
+      [
+       24.5,
+       77.0,
+       -66.5
+      ],
+      [
+       22.5,
+       78.0,
+       -67.5
+      ],
+      [
+       22.5,
+       78.0,
+       -81.5
+      ],
+      [
+       28.5,
+       78.0,
+       -87.5
+      ],
+      [
+       28.5,
+       78.0,
+       -90.5
+      ],
+      [
+       29.5,
+       78.0,
+       -90.5
+      ]
+     ],
+     "doors": [],
+     "cells": 38
+    },
+    "home>main": {
+     "way": [
+      [
+       32.5,
+       78.0,
+       -94.5
+      ],
+      [
+       32.5,
+       78.0,
+       -95.5
+      ],
+      [
+       26.5,
+       78.0,
+       -95.5
+      ],
+      [
+       24.5,
+       78.0,
+       -93.5
+      ]
+     ],
+     "doors": [
+      [
+       31,
+       78,
+       -96
+      ]
+     ],
+     "cells": 10
+    },
+    "main>break": {
+     "way": [
+      [
+       24.5,
+       78.0,
+       -93.5
+      ],
+      [
+       22.5,
+       78.0,
+       -73.5
+      ],
+      [
+       22.5,
+       78.0,
+       -67.5
+      ],
+      [
+       25.5,
+       77.0,
+       -65.5
+      ],
+      [
+       26.5,
+       76.0,
+       -64.5
+      ],
+      [
+       26.5,
+       75.0,
+       -63.5
+      ],
+      [
+       28.5,
+       74.0,
+       -63.5
+      ],
+      [
+       30.5,
+       73.0,
+       -61.5
+      ],
+      [
+       31.5,
+       72.0,
+       -60.5
+      ]
+     ],
+     "doors": [],
+     "cells": 39
+    },
+    "main>work": {
+     "way": [
+      [
+       24.5,
+       78.0,
+       -93.5
+      ],
+      [
+       26.5,
+       78.0,
+       -92.5
+      ],
+      [
+       27.5,
+       78.0,
+       -92.5
+      ],
+      [
+       29.5,
+       78.0,
+       -90.5
+      ]
+     ],
+     "doors": [],
+     "cells": 7
+    },
+    "work>home": {
+     "way": [
+      [
+       29.5,
+       78.0,
+       -90.5
+      ],
+      [
+       29.5,
+       78.0,
+       -95.5
+      ],
+      [
+       32.5,
+       78.0,
+       -95.5
+      ],
+      [
+       32.5,
+       78.0,
+       -94.5
+      ]
+     ],
+     "doors": [
+      [
+       31,
+       78,
+       -96
+      ]
+     ],
+     "cells": 10
+    }
+   }
+  },
+  "dust": {
+   "trade": "road mender",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      27.5,
+      72.0,
+      -57.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "sweep",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       30.5,
+       72.0,
+       -60.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        27.5,
+        72.0,
+        -57.5
+       ],
+       [
+        27.5,
+        73.0,
+        -61.5
+       ],
+       [
+        30.5,
+        73.0,
+        -61.5
+       ],
+       [
+        30.5,
+        72.0,
+        -60.5
+       ]
+      ]
+     }
+    },
+    "home": {
+     "at": [
+      31.5,
+      78.0,
+      -80.5
+     ],
+     "yaw": -90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>main": {
+     "way": [
+      [
+       31.5,
+       78.0,
+       -80.5
+      ],
+      [
+       31.5,
+       78.0,
+       -81.5
+      ],
+      [
+       28.5,
+       78.0,
+       -81.5
+      ],
+      [
+       22.5,
+       78.0,
+       -75.5
+      ],
+      [
+       22.5,
+       78.0,
+       -67.5
+      ],
+      [
+       24.5,
+       77.0,
+       -65.5
+      ],
+      [
+       24.5,
+       76.0,
+       -64.5
+      ],
+      [
+       24.5,
+       75.0,
+       -63.5
+      ],
+      [
+       25.5,
+       74.0,
+       -62.5
+      ],
+      [
+       26.5,
+       73.0,
+       -61.5
+      ],
+      [
+       27.5,
+       72.0,
+       -60.5
+      ],
+      [
+       27.5,
+       72.0,
+       -57.5
+      ]
+     ],
+     "doors": [
+      [
+       30,
+       78,
+       -82
+      ]
+     ],
+     "cells": 31
+    }
+   }
+  },
+  "chicken_keeper": {
+   "trade": "hen keeper",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -174.5,
+      71.0,
+      110.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "feed_hens",
+      "look"
+     ],
+     "talk": true
+    },
+    "work": {
+     "at": [
+      -174.5,
+      71.0,
+      115.5
+     ],
+     "yaw": 0.0,
+     "kind": "work",
+     "acts": [
+      "feed_hens"
+     ],
+     "by": "coop",
+     "talk": false
+    },
+    "break": {
+     "at": [
+      -190.5,
+      71.0,
+      101.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": true
+    },
+    "home": {
+     "at": [
+      -190.5,
+      71.0,
+      110.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "work"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>work": {
+     "way": [
+      [
+       -190.5,
+       71.0,
+       101.5
+      ],
+      [
+       -182.5,
+       71.0,
+       100.5
+      ],
+      [
+       -176.5,
+       71.0,
+       107.5
+      ],
+      [
+       -174.5,
+       71.0,
+       115.5
+      ]
+     ],
+     "doors": [],
+     "cells": 24
+    },
+    "home>main": {
+     "way": [
+      [
+       -190.5,
+       71.0,
+       110.5
+      ],
+      [
+       -189.5,
+       71.0,
+       106.5
+      ],
+      [
+       -189.5,
+       71.0,
+       104.5
+      ],
+      [
+       -185.5,
+       71.0,
+       100.5
+      ],
+      [
+       -181.5,
+       71.0,
+       101.5
+      ],
+      [
+       -174.5,
+       71.0,
+       110.5
+      ]
+     ],
+     "doors": [
+      [
+       -190,
+       71,
+       105
+      ]
+     ],
+     "cells": 25
+    },
+    "main>break": {
+     "way": [
+      [
+       -174.5,
+       71.0,
+       110.5
+      ],
+      [
+       -182.5,
+       71.0,
+       100.5
+      ],
+      [
+       -190.5,
+       71.0,
+       101.5
+      ]
+     ],
+     "doors": [],
+     "cells": 19
+    },
+    "main>work": {
+     "way": [
+      [
+       -174.5,
+       71.0,
+       110.5
+      ],
+      [
+       -174.5,
+       71.0,
+       115.5
+      ]
+     ],
+     "doors": [],
+     "cells": 6
+    },
+    "work>home": {
+     "way": [
+      [
+       -174.5,
+       71.0,
+       115.5
+      ],
+      [
+       -180.5,
+       71.0,
+       102.5
+      ],
+      [
+       -182.5,
+       71.0,
+       100.5
+      ],
+      [
+       -186.5,
+       71.0,
+       101.5
+      ],
+      [
+       -189.5,
+       71.0,
+       104.5
+      ],
+      [
+       -189.5,
+       71.0,
+       109.5
+      ],
+      [
+       -190.5,
+       71.0,
+       110.5
+      ]
+     ],
+     "doors": [
+      [
+       -190,
+       71,
+       105
+      ]
+     ],
+     "cells": 30
+    }
+   }
+  },
+  "farmer": {
+   "trade": "farmer and stable keeper",
+   "day": "homebody",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -198.5,
+      71.0,
+      121.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "sack",
+      "carry",
+      "look"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       -197.5,
+       71.0,
+       126.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        -198.5,
+        71.0,
+        121.5
+       ],
+       [
+        -197.5,
+        71.0,
+        126.5
+       ]
+      ]
+     }
+    },
+    "home": {
+     "at": [
+      -215.5,
+      71.0,
+      118.5
+     ],
+     "yaw": 90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>main": {
+     "way": [
+      [
+       -215.5,
+       71.0,
+       118.5
+      ],
+      [
+       -209.5,
+       71.0,
+       117.5
+      ],
+      [
+       -203.5,
+       70.5,
+       117.5
+      ],
+      [
+       -198.5,
+       71.0,
+       121.5
+      ]
+     ],
+     "doors": [
+      [
+       -210,
+       71,
+       117
+      ]
+     ],
+     "cells": 18
+    }
+   }
+  },
+  "lark": {
+   "trade": "pet keeper",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -193.5,
+      71.0,
+      82.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "look",
+      "feed_hens"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "pet_scout": {
+   "trade": "pet scout",
+   "day": "homebody",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -169.5,
+      71.0,
+      93.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "look",
+      "read"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "lumberjack": {
+   "trade": "woodcutter",
+   "day": "homebody",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      234.5,
+      71.0,
+      -195.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "chop",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       237.5,
+       71.0,
+       -204.5
+      ],
+      "yaw": -90.0,
+      "way": [
+       [
+        234.5,
+        71.0,
+        -195.5
+       ],
+       [
+        237.5,
+        71.0,
+        -196.5
+       ],
+       [
+        238.5,
+        71.0,
+        -198.5
+       ],
+       [
+        238.5,
+        71.0,
+        -201.5
+       ],
+       [
+        237.5,
+        71.0,
+        -203.5
+       ],
+       [
+        237.5,
+        71.0,
+        -204.5
+       ]
+      ]
+     }
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "timber_clerk": {
+   "trade": "timber clerk",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      209.5,
+      71.0,
+      -190.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "beekeeper": {
+   "trade": "beekeeper",
+   "day": "homebody",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      254.5,
+      73.0,
+      -133.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "smoke_bees",
+      "look"
+     ],
+     "talk": true
+    },
+    "home": {
+     "at": [
+      248.5,
+      73.0,
+      -141.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>main": {
+     "way": [
+      [
+       248.5,
+       73.0,
+       -141.5
+      ],
+      [
+       250.5,
+       73.0,
+       -141.5
+      ],
+      [
+       250.5,
+       73.0,
+       -137.5
+      ],
+      [
+       254.5,
+       73.0,
+       -133.5
+      ]
+     ],
+     "doors": [
+      [
+       250,
+       73,
+       -141
+      ]
+     ],
+     "cells": 11
+    }
+   }
+  },
+  "hermit": {
+   "trade": "hermit",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      -289.5,
+      70.0,
+      -310.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "read",
+      "chop"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "mushroom_forager": {
+   "trade": "forager",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      305.5,
+      84.0,
+      -195.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "forage",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "foreman": {
+   "trade": "mine foreman",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      20.5,
+      81.0,
+      88.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "ledger",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "ore_ledger": {
+   "trade": "assayer",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      38.5,
+      81.0,
+      89.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "weigh",
+      "ledger"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "quarry_broker": {
+   "trade": "quarry broker",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      26.5,
+      81.0,
+      105.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "weigh",
+      "count"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "slag_poet": {
+   "trade": "slag poet",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      53.5,
+      81.0,
+      96.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "read",
+      "look"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "surveyor": {
+   "trade": "surveyor",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      32.5,
+      81.0,
+      256.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "look",
+      "ledger"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {}
+  },
+  "stall_bread": {
+   "trade": "baker",
+   "day": "baker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      42.5,
+      78.0,
+      -231.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       40.5,
+       78.0,
+       -231.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        42.5,
+        78.0,
+        -231.5
+       ],
+       [
+        40.5,
+        78.0,
+        -231.5
+       ]
+      ]
+     }
+    },
+    "break": {
+     "at": [
+      57.5,
+      78.0,
+      -221.5
+     ],
+     "yaw": 90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      39.5,
+      78.0,
+      -213.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "break"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>home": {
+     "way": [
+      [
+       57.5,
+       78.0,
+       -221.5
+      ],
+      [
+       49.5,
+       78.0,
+       -217.5
+      ],
+      [
+       42.5,
+       78.0,
+       -216.5
+      ],
+      [
+       42.5,
+       78.0,
+       -213.5
+      ],
+      [
+       39.5,
+       78.0,
+       -213.5
+      ]
+     ],
+     "doors": [
+      [
+       42,
+       78,
+       -215
+      ]
+     ],
+     "cells": 22
+    },
+    "home>main": {
+     "way": [
+      [
+       39.5,
+       78.0,
+       -213.5
+      ],
+      [
+       42.5,
+       78.0,
+       -213.5
+      ],
+      [
+       42.5,
+       78.0,
+       -216.5
+      ],
+      [
+       45.5,
+       78.0,
+       -219.5
+      ],
+      [
+       45.5,
+       78.0,
+       -231.5
+      ],
+      [
+       42.5,
+       78.0,
+       -231.5
+      ]
+     ],
+     "doors": [
+      [
+       42,
+       78,
+       -215
+      ]
+     ],
+     "cells": 25
+    },
+    "main>break": {
+     "way": [
+      [
+       42.5,
+       78.0,
+       -231.5
+      ],
+      [
+       45.5,
+       78.0,
+       -231.5
+      ],
+      [
+       45.5,
+       78.0,
+       -226.5
+      ],
+      [
+       57.5,
+       78.0,
+       -221.5
+      ]
+     ],
+     "doors": [],
+     "cells": 21
+    }
+   },
+   "ambient": true
+  },
+  "stall_fish": {
+   "trade": "fishwife",
+   "day": "baker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      52.5,
+      65.0,
+      -288.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "serve",
+      "gut_fish",
+      "arrange"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      45.5,
+      65.0,
+      -288.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      60.5,
+      65.0,
+      -270.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "break"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>home": {
+     "way": [
+      [
+       45.5,
+       65.0,
+       -288.5
+      ],
+      [
+       47.5,
+       65.0,
+       -285.5
+      ],
+      [
+       47.5,
+       65.0,
+       -279.5
+      ],
+      [
+       62.5,
+       65.0,
+       -276.5
+      ],
+      [
+       62.5,
+       65.0,
+       -272.5
+      ],
+      [
+       60.5,
+       65.0,
+       -270.5
+      ]
+     ],
+     "doors": [
+      [
+       62,
+       65,
+       -275
+      ]
+     ],
+     "cells": 32
+    },
+    "home>main": {
+     "way": [
+      [
+       60.5,
+       65.0,
+       -270.5
+      ],
+      [
+       62.5,
+       65.0,
+       -273.5
+      ],
+      [
+       62.5,
+       65.0,
+       -276.5
+      ],
+      [
+       47.5,
+       65.0,
+       -279.5
+      ],
+      [
+       48.5,
+       65.0,
+       -290.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       52.5,
+       65.0,
+       -292.5
+      ],
+      [
+       52.5,
+       65.0,
+       -288.5
+      ]
+     ],
+     "doors": [
+      [
+       62,
+       65,
+       -275
+      ]
+     ],
+     "cells": 41
+    },
+    "main>break": {
+     "way": [
+      [
+       52.5,
+       65.0,
+       -288.5
+      ],
+      [
+       52.5,
+       65.0,
+       -292.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       45.5,
+       65.0,
+       -288.5
+      ]
+     ],
+     "doors": [],
+     "cells": 12
+    }
+   },
+   "ambient": true
+  },
+  "stall_produce": {
+   "trade": "greengrocer",
+   "day": "stay",
+   "stay": true,
+   "posts": {
+    "main": {
+     "at": [
+      52.5,
+      65.0,
+      -283.5
+     ],
+     "yaw": 90.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "main"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "main"
+     ]
+    ]
+   ],
+   "walks": {},
+   "ambient": true
+  },
+  "stall_cloth": {
+   "trade": "clothier",
+   "day": "keeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      48.5,
+      78.0,
+      -218.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "count",
+      "serve"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      55.5,
+      78.0,
+      -219.5
+     ],
+     "yaw": -180.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      50.5,
+      78.0,
+      -210.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       55.5,
+       78.0,
+       -219.5
+      ],
+      [
+       50.5,
+       78.0,
+       -218.5
+      ],
+      [
+       48.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [],
+     "cells": 8
+    },
+    "home>main": {
+     "way": [
+      [
+       50.5,
+       78.0,
+       -210.5
+      ],
+      [
+       52.5,
+       78.0,
+       -213.5
+      ],
+      [
+       52.5,
+       78.0,
+       -216.5
+      ],
+      [
+       48.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [
+      [
+       52,
+       78,
+       -215
+      ]
+     ],
+     "cells": 11
+    }
+   },
+   "ambient": true
+  },
+  "stall_spice": {
+   "trade": "spice seller",
+   "day": "keeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      62.5,
+      78.0,
+      -218.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve",
+      "count"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      53.5,
+      78.0,
+      -219.5
+     ],
+     "yaw": -135.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      57.5,
+      78.0,
+      -210.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       53.5,
+       78.0,
+       -219.5
+      ],
+      [
+       60.5,
+       78.0,
+       -218.5
+      ],
+      [
+       62.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [],
+     "cells": 10
+    },
+    "home>main": {
+     "way": [
+      [
+       57.5,
+       78.0,
+       -210.5
+      ],
+      [
+       59.5,
+       78.0,
+       -213.5
+      ],
+      [
+       59.5,
+       78.0,
+       -216.5
+      ],
+      [
+       62.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       78,
+       -215
+      ]
+     ],
+     "cells": 10
+    }
+   },
+   "ambient": true
+  },
+  "stall_pots": {
+   "trade": "potter",
+   "day": "keeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      68.5,
+      78.0,
+      -231.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve",
+      "polish"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      57.5,
+      78.0,
+      -219.5
+     ],
+     "yaw": 135.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      77.5,
+      78.0,
+      -227.5
+     ],
+     "yaw": -90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       57.5,
+       78.0,
+       -219.5
+      ],
+      [
+       65.5,
+       78.0,
+       -227.5
+      ],
+      [
+       65.5,
+       78.0,
+       -231.5
+      ],
+      [
+       68.5,
+       78.0,
+       -231.5
+      ]
+     ],
+     "doors": [],
+     "cells": 17
+    },
+    "home>main": {
+     "way": [
+      [
+       77.5,
+       78.0,
+       -227.5
+      ],
+      [
+       74.5,
+       78.0,
+       -227.5
+      ],
+      [
+       71.5,
+       78.0,
+       -231.5
+      ],
+      [
+       68.5,
+       78.0,
+       -231.5
+      ]
+     ],
+     "doors": [
+      [
+       75,
+       78,
+       -228
+      ]
+     ],
+     "cells": 11
+    }
+   },
+   "ambient": true
+  },
+  "stall_herbs": {
+   "trade": "herb seller",
+   "day": "keeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      42.5,
+      78.0,
+      -218.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "serve",
+      "read"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      53.5,
+      79.0,
+      -223.5
+     ],
+     "yaw": -45.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      40.5,
+      78.0,
+      -213.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       53.5,
+       79.0,
+       -223.5
+      ],
+      [
+       46.5,
+       78.0,
+       -222.5
+      ],
+      [
+       44.5,
+       78.0,
+       -218.5
+      ],
+      [
+       42.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [],
+     "cells": 14
+    },
+    "home>main": {
+     "way": [
+      [
+       40.5,
+       78.0,
+       -213.5
+      ],
+      [
+       42.5,
+       78.0,
+       -213.5
+      ],
+      [
+       42.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [
+      [
+       42,
+       78,
+       -215
+      ]
+     ],
+     "cells": 8
+    }
+   },
+   "ambient": true
+  },
+  "stall_candles": {
+   "trade": "chandler",
+   "day": "keeper",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      68.5,
+      78.0,
+      -218.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "arrange",
+      "count",
+      "polish"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      57.5,
+      79.0,
+      -223.5
+     ],
+     "yaw": 45.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      64.5,
+      78.0,
+      -210.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "home"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       57.5,
+       79.0,
+       -223.5
+      ],
+      [
+       64.5,
+       78.0,
+       -222.5
+      ],
+      [
+       66.5,
+       78.0,
+       -218.5
+      ],
+      [
+       68.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [],
+     "cells": 14
+    },
+    "home>main": {
+     "way": [
+      [
+       64.5,
+       78.0,
+       -210.5
+      ],
+      [
+       66.5,
+       78.0,
+       -213.5
+      ],
+      [
+       66.5,
+       78.0,
+       -216.5
+      ],
+      [
+       68.5,
+       78.0,
+       -218.5
+      ]
+     ],
+     "doors": [
+      [
+       66,
+       78,
+       -215
+      ]
+     ],
+     "cells": 9
+    }
+   },
+   "ambient": true
+  },
+  "gull_netmender": {
+   "trade": "net mender",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -75.5,
+      65.0,
+      -381.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "mend_net",
+      "haul_net"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      -107.5,
+      67.0,
+      -395.5
+     ],
+     "yaw": -90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -83.5,
+      67.0,
+      -377.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       -107.5,
+       67.0,
+       -395.5
+      ],
+      [
+       -105.5,
+       67.0,
+       -389.5
+      ],
+      [
+       -97.5,
+       67.0,
+       -388.5
+      ],
+      [
+       -76.5,
+       66.0,
+       -381.5
+      ],
+      [
+       -75.5,
+       65.0,
+       -381.5
+      ]
+     ],
+     "doors": [],
+     "cells": 37
+    },
+    "home>main": {
+     "way": [
+      [
+       -83.5,
+       67.0,
+       -377.5
+      ],
+      [
+       -83.5,
+       67.0,
+       -372.5
+      ],
+      [
+       -80.5,
+       67.0,
+       -372.5
+      ],
+      [
+       -76.5,
+       66.0,
+       -381.5
+      ],
+      [
+       -75.5,
+       65.0,
+       -381.5
+      ]
+     ],
+     "doors": [
+      [
+       -84,
+       67,
+       -374
+      ]
+     ],
+     "cells": 20
+    }
+   },
+   "ambient": true
+  },
+  "gull_gutter": {
+   "trade": "fish gutter",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -92.5,
+      67.0,
+      -368.5
+     ],
+     "yaw": 0.0,
+     "kind": "main",
+     "acts": [
+      "gut_fish",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       -93.5,
+       67.0,
+       -364.5
+      ],
+      "yaw": -90.0,
+      "way": [
+       [
+        -92.5,
+        67.0,
+        -368.5
+       ],
+       [
+        -92.5,
+        67.0,
+        -369.5
+       ],
+       [
+        -93.5,
+        67.0,
+        -370.5
+       ],
+       [
+        -95.5,
+        67.0,
+        -370.5
+       ],
+       [
+        -95.5,
+        67.0,
+        -366.5
+       ],
+       [
+        -93.5,
+        67.0,
+        -364.5
+       ]
+      ]
+     }
+    },
+    "break": {
+     "at": [
+      -103.5,
+      67.0,
+      -395.5
+     ],
+     "yaw": 90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -89.5,
+      67.0,
+      -364.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       -103.5,
+       67.0,
+       -395.5
+      ],
+      [
+       -103.5,
+       67.0,
+       -393.5
+      ],
+      [
+       -106.5,
+       67.0,
+       -393.5
+      ],
+      [
+       -106.5,
+       67.0,
+       -390.5
+      ],
+      [
+       -104.5,
+       67.0,
+       -388.5
+      ],
+      [
+       -98.5,
+       67.0,
+       -388.5
+      ],
+      [
+       -96.5,
+       67.0,
+       -386.5
+      ],
+      [
+       -92.5,
+       67.0,
+       -368.5
+      ]
+     ],
+     "doors": [
+      [
+       -105,
+       67,
+       -394
+      ]
+     ],
+     "cells": 37
+    },
+    "home>main": {
+     "way": [
+      [
+       -89.5,
+       67.0,
+       -364.5
+      ],
+      [
+       -87.5,
+       67.0,
+       -367.5
+      ],
+      [
+       -87.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -90.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -92.5,
+       67.0,
+       -368.5
+      ]
+     ],
+     "doors": [
+      [
+       -88,
+       67,
+       -369
+      ]
+     ],
+     "cells": 12
+    }
+   },
+   "ambient": true
+  },
+  "gull_angler": {
+   "trade": "angler",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -69.5,
+      63.0,
+      -364.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "fish_line",
+      "look"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      -105.5,
+      67.0,
+      -393.5
+     ],
+     "yaw": -180.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -88.5,
+      67.0,
+      -365.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       -105.5,
+       67.0,
+       -393.5
+      ],
+      [
+       -106.5,
+       67.0,
+       -392.5
+      ],
+      [
+       -105.5,
+       67.0,
+       -389.5
+      ],
+      [
+       -98.5,
+       67.0,
+       -388.5
+      ],
+      [
+       -84.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -78.5,
+       66.0,
+       -367.5
+      ],
+      [
+       -75.5,
+       65.0,
+       -366.5
+      ],
+      [
+       -71.5,
+       64.0,
+       -366.5
+      ],
+      [
+       -69.5,
+       63.0,
+       -364.5
+      ]
+     ],
+     "doors": [],
+     "cells": 46
+    },
+    "home>main": {
+     "way": [
+      [
+       -88.5,
+       67.0,
+       -365.5
+      ],
+      [
+       -87.5,
+       67.0,
+       -367.5
+      ],
+      [
+       -87.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -82.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -78.5,
+       66.0,
+       -367.5
+      ],
+      [
+       -75.5,
+       65.0,
+       -366.5
+      ],
+      [
+       -71.5,
+       64.0,
+       -366.5
+      ],
+      [
+       -69.5,
+       63.0,
+       -364.5
+      ]
+     ],
+     "doors": [
+      [
+       -88,
+       67,
+       -369
+      ]
+     ],
+     "cells": 24
+    }
+   },
+   "ambient": true
+  },
+  "quay_porter": {
+   "trade": "porter",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      -1.5,
+      65.0,
+      -278.5
+     ],
+     "yaw": -180.0,
+     "kind": "main",
+     "acts": [
+      "sack",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       0.5,
+       65.0,
+       -273.5
+      ],
+      "yaw": 90.0,
+      "way": [
+       [
+        -1.5,
+        65.0,
+        -278.5
+       ],
+       [
+        4.5,
+        65.0,
+        -276.5
+       ],
+       [
+        4.5,
+        65.0,
+        -273.5
+       ],
+       [
+        0.5,
+        65.0,
+        -273.5
+       ]
+      ]
+     }
+    },
+    "break": {
+     "at": [
+      37.5,
+      65.0,
+      -286.5
+     ],
+     "yaw": 90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": true
+    },
+    "evening": {
+     "at": [
+      59.5,
+      65.0,
+      -285.5
+     ],
+     "yaw": -99.5,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "tavern",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      -5.5,
+      65.0,
+      -269.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       37.5,
+       65.0,
+       -286.5
+      ],
+      [
+       29.5,
+       65.0,
+       -278.5
+      ],
+      [
+       8.5,
+       65.0,
+       -277.5
+      ],
+      [
+       -1.5,
+       65.0,
+       -278.5
+      ]
+     ],
+     "doors": [],
+     "cells": 41
+    },
+    "evening>home": {
+     "way": [
+      [
+       59.5,
+       65.0,
+       -285.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       49.5,
+       65.0,
+       -292.5
+      ],
+      [
+       27.5,
+       65.0,
+       -277.5
+      ],
+      [
+       -4.5,
+       65.0,
+       -276.5
+      ],
+      [
+       -4.5,
+       65.0,
+       -270.5
+      ],
+      [
+       -5.5,
+       65.0,
+       -269.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ],
+      [
+       -5,
+       65,
+       -275
+      ]
+     ],
+     "cells": 80
+    },
+    "home>main": {
+     "way": [
+      [
+       -5.5,
+       65.0,
+       -269.5
+      ],
+      [
+       -4.5,
+       65.0,
+       -273.5
+      ],
+      [
+       -4.5,
+       65.0,
+       -276.5
+      ],
+      [
+       -1.5,
+       65.0,
+       -278.5
+      ]
+     ],
+     "doors": [
+      [
+       -5,
+       65,
+       -275
+      ]
+     ],
+     "cells": 11
+    },
+    "main>evening": {
+     "way": [
+      [
+       -1.5,
+       65.0,
+       -278.5
+      ],
+      [
+       10.5,
+       65.0,
+       -277.5
+      ],
+      [
+       33.5,
+       65.0,
+       -278.5
+      ],
+      [
+       50.5,
+       65.0,
+       -292.5
+      ],
+      [
+       58.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -293.5
+      ],
+      [
+       59.5,
+       65.0,
+       -285.5
+      ]
+     ],
+     "doors": [
+      [
+       59,
+       65,
+       -292
+      ]
+     ],
+     "cells": 70
+    }
+   },
+   "ambient": true
+  },
+  "court_watch": {
+   "trade": "night watch",
+   "day": "watch",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      36.5,
+      79.0,
+      -156.5
+     ],
+     "yaw": 53.1,
+     "kind": "main",
+     "acts": [
+      "look",
+      "ring_bell"
+     ],
+     "talk": true
+    },
+    "home": {
+     "at": [
+      59.5,
+      78.0,
+      -163.5
+     ],
+     "yaw": -180.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    },
+    "watch1": {
+     "at": [
+      20.5,
+      78.0,
+      -156.5
+     ],
+     "yaw": 53.1,
+     "kind": "watch",
+     "acts": [
+      "look",
+      "ring_bell"
+     ],
+     "talk": true
+    },
+    "watch2": {
+     "at": [
+      36.5,
+      78.0,
+      -140.5
+     ],
+     "yaw": 53.1,
+     "kind": "watch",
+     "acts": [
+      "look",
+      "ring_bell"
+     ],
+     "talk": true
+    },
+    "watch3": {
+     "at": [
+      52.5,
+      78.0,
+      -156.5
+     ],
+     "yaw": 53.1,
+     "kind": "watch",
+     "acts": [
+      "look",
+      "ring_bell"
+     ],
+     "talk": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "watch1",
+      "watch2",
+      "watch3"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "home"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "home"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "watch1",
+      "watch2",
+      "watch3"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "watch1",
+      "watch2",
+      "watch3"
+     ]
+    ]
+   ],
+   "walks": {
+    "home>main": {
+     "way": [
+      [
+       59.5,
+       78.0,
+       -163.5
+      ],
+      [
+       60.5,
+       78.0,
+       -162.5
+      ],
+      [
+       60.5,
+       78.0,
+       -159.5
+      ],
+      [
+       36.5,
+       79.0,
+       -156.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       78,
+       -162
+      ]
+     ],
+     "cells": 29
+    },
+    "main>watch1": {
+     "way": [
+      [
+       36.5,
+       79.0,
+       -156.5
+      ],
+      [
+       37.5,
+       79.0,
+       -156.5
+      ],
+      [
+       37.5,
+       78.0,
+       -158.5
+      ],
+      [
+       22.5,
+       78.0,
+       -158.5
+      ],
+      [
+       20.5,
+       78.0,
+       -156.5
+      ]
+     ],
+     "doors": [],
+     "cells": 21
+    },
+    "main>watch2": {
+     "way": [
+      [
+       36.5,
+       79.0,
+       -156.5
+      ],
+      [
+       37.5,
+       79.0,
+       -156.5
+      ],
+      [
+       37.5,
+       78.0,
+       -141.5
+      ],
+      [
+       36.5,
+       78.0,
+       -140.5
+      ]
+     ],
+     "doors": [],
+     "cells": 18
+    },
+    "main>watch3": {
+     "way": [
+      [
+       36.5,
+       79.0,
+       -156.5
+      ],
+      [
+       52.5,
+       78.0,
+       -156.5
+      ]
+     ],
+     "doors": [],
+     "cells": 17
+    },
+    "watch1>watch2": {
+     "way": [
+      [
+       20.5,
+       78.0,
+       -156.5
+      ],
+      [
+       31.5,
+       78.0,
+       -143.5
+      ],
+      [
+       36.5,
+       78.0,
+       -140.5
+      ]
+     ],
+     "doors": [],
+     "cells": 19
+    },
+    "watch2>watch3": {
+     "way": [
+      [
+       36.5,
+       78.0,
+       -140.5
+      ],
+      [
+       52.5,
+       78.0,
+       -156.5
+      ]
+     ],
+     "doors": [],
+     "cells": 17
+    },
+    "watch3>home": {
+     "way": [
+      [
+       52.5,
+       78.0,
+       -156.5
+      ],
+      [
+       60.5,
+       78.0,
+       -159.5
+      ],
+      [
+       60.5,
+       78.0,
+       -162.5
+      ],
+      [
+       59.5,
+       78.0,
+       -163.5
+      ]
+     ],
+     "doors": [
+      [
+       60,
+       78,
+       -162
+      ]
+     ],
+     "cells": 13
+    },
+    "watch3>watch1": {
+     "way": [
+      [
+       52.5,
+       78.0,
+       -156.5
+      ],
+      [
+       36.5,
+       78.5,
+       -158.5
+      ],
+      [
+       22.5,
+       78.0,
+       -158.5
+      ],
+      [
+       20.5,
+       78.0,
+       -156.5
+      ]
+     ],
+     "doors": [],
+     "cells": 33
+    }
+   },
+   "ambient": true
+  },
+  "court_water": {
+   "trade": "water carrier",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      28.5,
+      79.0,
+      -150.5
+     ],
+     "yaw": -126.9,
+     "kind": "main",
+     "acts": [
+      "draw",
+      "look"
+     ],
+     "talk": true
+    },
+    "break": {
+     "at": [
+      34.5,
+      78.0,
+      -145.5
+     ],
+     "yaw": 90.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "bench",
+     "talk": false
+    },
+    "evening": {
+     "at": [
+      21.5,
+      78.0,
+      -233.5
+     ],
+     "yaw": -3.5,
+     "kind": "evening",
+     "acts": [
+      "drink",
+      "chat"
+     ],
+     "by": "inn",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      10.5,
+      78.0,
+      -127.5
+     ],
+     "yaw": 90.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "evening"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       34.5,
+       78.0,
+       -145.5
+      ],
+      [
+       31.5,
+       78.0,
+       -143.5
+      ],
+      [
+       27.5,
+       78.0,
+       -148.5
+      ],
+      [
+       27.5,
+       79.0,
+       -150.5
+      ],
+      [
+       28.5,
+       79.0,
+       -150.5
+      ]
+     ],
+     "doors": [],
+     "cells": 13
+    },
+    "evening>home": {
+     "way": [
+      [
+       21.5,
+       78.0,
+       -233.5
+      ],
+      [
+       29.5,
+       78.0,
+       -227.5
+      ],
+      [
+       31.5,
+       78.0,
+       -183.5
+      ],
+      [
+       26.5,
+       78.0,
+       -158.5
+      ],
+      [
+       22.5,
+       78.0,
+       -152.5
+      ],
+      [
+       16.5,
+       78.0,
+       -131.5
+      ],
+      [
+       16.5,
+       78.0,
+       -129.5
+      ],
+      [
+       10.5,
+       78.0,
+       -127.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ],
+      [
+       15,
+       78,
+       -130
+      ]
+     ],
+     "cells": 113
+    },
+    "home>main": {
+     "way": [
+      [
+       10.5,
+       78.0,
+       -127.5
+      ],
+      [
+       16.5,
+       78.0,
+       -129.5
+      ],
+      [
+       16.5,
+       78.0,
+       -134.5
+      ],
+      [
+       23.5,
+       78.0,
+       -142.5
+      ],
+      [
+       27.5,
+       79.0,
+       -150.5
+      ],
+      [
+       28.5,
+       79.0,
+       -150.5
+      ]
+     ],
+     "doors": [
+      [
+       15,
+       78,
+       -130
+      ]
+     ],
+     "cells": 29
+    },
+    "main>evening": {
+     "way": [
+      [
+       28.5,
+       79.0,
+       -150.5
+      ],
+      [
+       27.5,
+       79.0,
+       -150.5
+      ],
+      [
+       27.5,
+       78.0,
+       -170.5
+      ],
+      [
+       30.5,
+       78.0,
+       -173.5
+      ],
+      [
+       31.5,
+       78.0,
+       -221.5
+      ],
+      [
+       28.5,
+       78.0,
+       -228.5
+      ],
+      [
+       22.5,
+       78.0,
+       -232.5
+      ],
+      [
+       21.5,
+       78.0,
+       -233.5
+      ]
+     ],
+     "doors": [
+      [
+       27,
+       78,
+       -229
+      ]
+     ],
+     "cells": 87
+    }
+   },
+   "ambient": true
+  },
+  "market_porter": {
+   "trade": "porter",
+   "day": "worker",
+   "stay": false,
+   "posts": {
+    "main": {
+     "at": [
+      38.5,
+      78.0,
+      -230.5
+     ],
+     "yaw": -90.0,
+     "kind": "main",
+     "acts": [
+      "sack",
+      "carry"
+     ],
+     "talk": true,
+     "aux": {
+      "at": [
+       40.5,
+       78.0,
+       -231.5
+      ],
+      "yaw": 0.0,
+      "way": [
+       [
+        38.5,
+        78.0,
+        -230.5
+       ],
+       [
+        39.5,
+        78.0,
+        -231.5
+       ],
+       [
+        40.5,
+        78.0,
+        -231.5
+       ]
+      ]
+     }
+    },
+    "break": {
+     "at": [
+      55.5,
+      80.0,
+      -223.5
+     ],
+     "yaw": 0.0,
+     "kind": "break",
+     "acts": [
+      "eat",
+      "look"
+     ],
+     "by": "mark:market_cross",
+     "talk": false
+    },
+    "home": {
+     "at": [
+      51.5,
+      78.0,
+      -212.5
+     ],
+     "yaw": 0.0,
+     "kind": "home",
+     "acts": [],
+     "by": "door",
+     "talk": false,
+     "inside": true
+    }
+   },
+   "hours": [
+    [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "break"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
+     15500,
+     [
+      "home"
+     ]
+    ],
+    [
+     15500,
+     22500,
+     [
+      "home"
+     ]
+    ]
+   ],
+   "walks": {
+    "break>main": {
+     "way": [
+      [
+       55.5,
+       80.0,
+       -223.5
+      ],
+      [
+       53.5,
+       79.0,
+       -223.5
+      ],
+      [
+       40.5,
+       78.0,
+       -227.5
+      ],
+      [
+       38.5,
+       78.0,
+       -230.5
+      ]
+     ],
+     "doors": [],
+     "cells": 19
+    },
+    "home>main": {
+     "way": [
+      [
+       51.5,
+       78.0,
+       -212.5
+      ],
+      [
+       52.5,
+       78.0,
+       -213.5
+      ],
+      [
+       52.5,
+       78.0,
+       -216.5
+      ],
+      [
+       46.5,
+       78.0,
+       -218.5
+      ],
+      [
+       43.5,
+       78.0,
+       -224.5
+      ],
+      [
+       39.5,
+       78.0,
+       -228.5
+      ],
+      [
+       38.5,
+       78.0,
+       -230.5
+      ]
+     ],
+     "doors": [
+      [
+       52,
+       78,
+       -215
+      ]
+     ],
+     "cells": 23
+    }
+   },
+   "ambient": true
+  }
+ },
+ "cast": {
+  "stall_bread": {
+   "name": "Tam Loaf",
+   "title": "Baker",
+   "skin": "life_baker",
+   "hand": "prop:bread_tray",
+   "trade": "bread",
+   "from": "stall 0",
+   "icon": "BREAD",
+   "colour": "GOLD",
+   "voice": "warm",
+   "slim": true,
+   "lines": {
+    "en": [
+     "Still warm. Up since four, I was.",
+     "Rye, barley, a seed loaf for the sailors.",
+     "The crust is the best bit. Don't let anyone tell you different."
+    ],
+    "de": [
+     "Noch warm. Seit vier Uhr auf den Beinen.",
+     "Roggen, Gerste, ein Saatbrot für die Seeleute.",
+     "Die Kruste ist das Beste. Lass dir nichts anderes erzählen."
+    ]
+   }
+  },
+  "stall_fish": {
+   "name": "Bess Gurnard",
+   "title": "Fishwife",
+   "skin": "life_fishwife",
+   "hand": "prop:fish_pair",
+   "trade": "fish",
+   "from": "stall stall_fish",
+   "icon": "COD",
+   "colour": "DARK_AQUA",
+   "voice": "warm",
+   "slim": true,
+   "lines": {
+    "en": [
+     "Fresh off the boats this morning!",
+     "Cod, mackerel, and one very cross crab.",
+     "Mind the scales on your boots, love."
+    ],
+    "de": [
+     "Frisch von den Booten, heute früh!",
+     "Kabeljau, Makrele und ein sehr beleidigter Krebs.",
+     "Pass auf die Schuppen an deinen Stiefeln auf."
+    ]
+   }
+  },
+  "stall_produce": {
+   "name": "Nell Parsley",
+   "title": "Greengrocer",
+   "skin": "life_grocer",
+   "hand": "prop:basket",
+   "trade": "produce",
+   "from": "stall stall_produce",
+   "icon": "CARROT",
+   "colour": "GOLD",
+   "voice": "bright",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Turnips, leeks, the last of the plums.",
+     "Clucksworth grown, every one of them.",
+     "A cabbage keeps the sea air out. So my gran said."
+    ],
+    "de": [
+     "Rüben, Lauch, die letzten Pflaumen.",
+     "Alles aus Clucksworth, jedes Stück.",
+     "Ein Kohlkopf hält die Seeluft fern. Sagte meine Oma."
+    ]
+   }
+  },
+  "stall_cloth": {
+   "name": "Ida Bolt",
+   "title": "Clothier",
+   "skin": "life_clothier",
+   "hand": "prop:cloth_bolt",
+   "trade": "cloth",
+   "from": "stall 1",
+   "icon": "WHITE_WOOL",
+   "colour": "GOLD",
+   "voice": "bright",
+   "slim": true,
+   "lines": {
+    "en": [
+     "Wool from the farms, dyed here in town.",
+     "That blue? Mussel shells and patience.",
+     "A good coat lasts a lifetime. A cheap one lasts till Tuesday."
+    ],
+    "de": [
+     "Wolle von den Höfen, hier in der Stadt gefärbt.",
+     "Dieses Blau? Muschelschalen und Geduld.",
+     "Ein guter Mantel hält ein Leben lang. Ein billiger bis Dienstag."
+    ]
+   }
+  },
+  "stall_spice": {
+   "name": "Amon Pepper",
+   "title": "Spice Seller",
+   "skin": "life_spicer",
+   "hand": "prop:spice_jar",
+   "trade": "spice",
+   "from": "stall 2",
+   "icon": "SUGAR",
+   "colour": "GOLD",
+   "voice": "bright",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Pepper from beyond the reef. Smell that.",
+     "Salt for the fish, sugar for the sweet tooth.",
+     "Pinch, not a fistful. Trust me."
+    ],
+    "de": [
+     "Pfeffer von jenseits des Riffs. Riech mal.",
+     "Salz für den Fisch, Zucker für Naschkatzen.",
+     "Eine Prise, keine Handvoll. Glaub mir."
+    ]
+   }
+  },
+  "stall_pots": {
+   "name": "Mab Kiln",
+   "title": "Potter",
+   "skin": "life_potter",
+   "hand": "prop:jug",
+   "trade": "pots",
+   "from": "stall 3",
+   "icon": "FLOWER_POT",
+   "colour": "GOLD",
+   "voice": "old",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Fired in my own kiln up the lane.",
+     "Jugs, bowls, a pot for every stew.",
+     "If it rings when you tap it, it's a good one."
+    ],
+    "de": [
+     "In meinem eigenen Ofen gebrannt, oben in der Gasse.",
+     "Krüge, Schalen, ein Topf für jeden Eintopf.",
+     "Wenn er klingt beim Klopfen, ist er gut."
+    ]
+   }
+  },
+  "stall_herbs": {
+   "name": "Old Yarrow",
+   "title": "Herb Seller",
+   "skin": "life_herbalist",
+   "hand": "prop:herb_bundle",
+   "trade": "herbs",
+   "from": "stall 4",
+   "icon": "FERN",
+   "colour": "GOLD",
+   "voice": "old",
+   "slim": true,
+   "lines": {
+    "en": [
+     "Mint for the belly, sage for the head.",
+     "Picked at dawn, dried by noon.",
+     "Nothing here that bites. Mostly."
+    ],
+    "de": [
+     "Minze für den Bauch, Salbei für den Kopf.",
+     "Im Morgengrauen gepflückt, mittags getrocknet.",
+     "Nichts hier, das beißt. Meistens."
+    ]
+   }
+  },
+  "stall_candles": {
+   "name": "Lumi Wax",
+   "title": "Chandler",
+   "skin": "life_chandler",
+   "hand": "prop:candle_box",
+   "trade": "candles",
+   "from": "stall 5",
+   "icon": "CANDLE",
+   "colour": "GOLD",
+   "voice": "warm",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Beeswax from the meadow hives. Burns clean.",
+     "One for the window, one for the way home.",
+     "The lamplighter buys his tapers here, you know."
+    ],
+    "de": [
+     "Bienenwachs von den Wiesenstöcken. Brennt sauber.",
+     "Eine fürs Fenster, eine für den Heimweg.",
+     "Der Laternenanzünder kauft seine Dochte hier, weißt du."
+    ]
+   }
+  },
+  "gull_netmender": {
+   "name": "Pell Knotley",
+   "title": "Net Mender",
+   "skin": "life_netmender",
+   "hand": "prop:net",
+   "trade": "netmender",
+   "from": "derived",
+   "icon": "STRING",
+   "colour": "DARK_AQUA",
+   "voice": "old",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Every hole's a fish that got away.",
+     "Tackle tears them, I mend them. That's the deal.",
+     "Hold this end. No, the other end."
+    ],
+    "de": [
+     "Jedes Loch ist ein Fisch, der entkommen ist.",
+     "Tackle zerreißt sie, ich flicke sie. So läuft das.",
+     "Halt mal das Ende. Nein, das andere."
+    ]
+   }
+  },
+  "gull_gutter": {
+   "name": "Rook Haddock",
+   "title": "Fish Gutter",
+   "skin": "life_gutter",
+   "hand": "prop:knife",
+   "trade": "gutter",
+   "from": "derived",
+   "icon": "SALMON",
+   "colour": "DARK_AQUA",
+   "voice": "gruff",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Head, tail, the rest's supper.",
+     "The gulls know my schedule better than I do.",
+     "Stand back unless you like smelling of herring."
+    ],
+    "de": [
+     "Kopf, Schwanz, der Rest ist Abendbrot.",
+     "Die Möwen kennen meinen Plan besser als ich.",
+     "Tritt zurück, außer du willst nach Hering riechen."
+    ]
+   }
+  },
+  "gull_angler": {
+   "name": "Sal Brine",
+   "title": "Angler",
+   "skin": "life_fisher",
+   "hand": "item:FISHING_ROD",
+   "trade": "angler",
+   "from": "derived",
+   "icon": "FISHING_ROD",
+   "colour": "DARK_AQUA",
+   "voice": "gruff",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Shh. They can hear you, you know.",
+     "Best bite's at first light.",
+     "Caught one this long once. Well. This long."
+    ],
+    "de": [
+     "Psst. Die hören dich, weißt du.",
+     "Am besten beißen sie im ersten Licht.",
+     "Hab mal einen so langen gefangen. Na gut. So langen."
+    ]
+   }
+  },
+  "quay_porter": {
+   "name": "Corra Hale",
+   "title": "Porter",
+   "skin": "life_docker",
+   "hand": "prop:sack",
+   "trade": "porter",
+   "from": "derived",
+   "icon": "WHEAT",
+   "colour": "GRAY",
+   "voice": "gruff",
+   "slim": true,
+   "lines": {
+    "en": [
+     "Mind your back! Heavy one, this.",
+     "Market to cellar, cellar to market. All day.",
+     "They pay by the sack. I count every one."
+    ],
+    "de": [
+     "Vorsicht, Rücken! Schwerer Brocken.",
+     "Markt zum Keller, Keller zum Markt. Den ganzen Tag.",
+     "Bezahlt wird pro Sack. Ich zähle jeden."
+    ]
+   }
+  },
+  "court_watch": {
+   "name": "Warden Brisk",
+   "title": "Night Watch",
+   "skin": "life_watch",
+   "hand": "prop:lantern_pole",
+   "trade": "watch",
+   "from": "derived",
+   "icon": "LANTERN",
+   "colour": "BLUE",
+   "voice": "gruff",
+   "slim": false,
+   "lines": {
+    "en": [
+     "All's well. So far.",
+     "Lamps lit, gates shut, nobody drowned.",
+     "Go home, friend. The night's for the watch."
+    ],
+    "de": [
+     "Alles in Ordnung. Bis jetzt.",
+     "Lampen an, Tore zu, niemand ertrunken.",
+     "Geh heim, Freund. Die Nacht gehört der Wache."
+    ]
+   }
+  },
+  "court_water": {
+   "name": "Jory Well",
+   "title": "Water Carrier",
+   "skin": "life_carrier",
+   "hand": "item:BUCKET",
+   "trade": "water",
+   "from": "derived",
+   "icon": "WATER_BUCKET",
+   "colour": "AQUA",
+   "voice": "bright",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Fountain water's the sweetest in town.",
+     "Forty buckets before breakfast.",
+     "Thirsty? There's a cup on the rim."
+    ],
+    "de": [
+     "Brunnenwasser ist das süßeste der Stadt.",
+     "Vierzig Eimer vor dem Frühstück.",
+     "Durst? Auf dem Rand steht ein Becher."
+    ]
+   }
+  },
+  "market_porter": {
+   "name": "Big Ned",
+   "title": "Porter",
+   "skin": "life_porter",
+   "hand": "prop:sack",
+   "trade": "porter",
+   "from": "derived",
+   "icon": "WHEAT",
+   "colour": "GRAY",
+   "voice": "gruff",
+   "slim": false,
+   "lines": {
+    "en": [
+     "Mind your back! Heavy one, this.",
+     "Market to cellar, cellar to market. All day.",
+     "They pay by the sack. I count every one."
+    ],
+    "de": [
+     "Vorsicht, Rücken! Schwerer Brocken.",
+     "Markt zum Keller, Keller zum Markt. Den ganzen Tag.",
+     "Bezahlt wird pro Sack. Ich zähle jeden."
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "id": "dropped_crate",
+   "actor": "dockhand",
+   "post": "main",
+   "hours": [
+    1000,
+    11500
+   ],
+   "at": [
+    10.5,
+    65.0,
+    -297.5
+   ],
+   "every": 6000,
+   "reward": 6,
+   "note": "a crate slips off the dock hand's shoulder; a player who lifts it (clicks it) gets his thanks and a few coins; nobody comes: he heaves it up himself"
+  },
+  {
+   "id": "runaway_hen",
+   "actor": "chicken_keeper",
+   "post": "work",
+   "hours": [
+    1000,
+    11500
+   ],
+   "at": [
+    -174.5,
+    71.0,
+    115.5
+   ],
+   "run": [
+    [
+     -163.5,
+     71.0,
+     115.5
+    ],
+    [
+     -167.5,
+     71.0,
+     119.5
+    ],
+    [
+     -168.5,
+     71.0,
+     125.5
+    ],
+    [
+     -174.5,
+     71.0,
+     126.5
+    ]
+   ],
+   "every": 7200,
+   "reward": 8,
+   "note": "a hen gets out of the coop and runs; a player who catches it (clicks it) brings it back; nobody does: it wanders home"
+  },
+  {
+   "id": "catch_in",
+   "actor": "stall_fish",
+   "post": "main",
+   "hours": [
+    22500,
+    2500
+   ],
+   "at": [
+    52.5,
+    65.0,
+    -288.5
+   ],
+   "tables": [],
+   "crowd": [
+    [
+     48.5,
+     65.0,
+     -288.5,
+     -90.0
+    ],
+    [
+     49.5,
+     65.0,
+     -290.5,
+     -56.3
+    ],
+    [
+     49.5,
+     65.0,
+     -286.5,
+     -123.7
+    ],
+    [
+     50.5,
+     65.0,
+     -292.5,
+     -26.6
+    ],
+    [
+     50.5,
+     65.0,
+     -285.5,
+     -146.3
+    ]
+   ],
+   "every": 24000,
+   "reward": 0,
+   "gift": "COOKED_COD",
+   "note": "at first light the catch comes in: a call, fish on the tables, people come to look; a player who comes by gets a fish"
+  },
+  {
+   "id": "street_song",
+   "actor": "shanty_busker",
+   "post": "main",
+   "hours": [
+    6000,
+    11500
+   ],
+   "at": [
+    50.5,
+    65.0,
+    -295.5
+   ],
+   "crowd": [
+    [
+     50.5,
+     65.0,
+     -298.5,
+     -0.0
+    ],
+    [
+     52.5,
+     65.0,
+     -298.5,
+     33.7
+    ],
+    [
+     48.5,
+     65.0,
+     -298.5,
+     -33.7
+    ],
+    [
+     53.5,
+     65.0,
+     -296.5,
+     71.6
+    ],
+    [
+     47.5,
+     65.0,
+     -296.5,
+     -71.6
+    ]
+   ],
+   "every": 3600,
+   "reward": 4,
+   "note": "the busker strikes up a song; the people near come and stand round; a player who listened to the end and claps (clicks him) gets a share of the hat and an encore"
+  },
+  {
+   "id": "crier_news",
+   "actor": "town_crier",
+   "post": "main",
+   "hours": [
+    1000,
+    11500
+   ],
+   "at": [
+    42.5,
+    65.0,
+    -283.5
+   ],
+   "every": 4800,
+   "reward": 0,
+   "note": "the crier rings his bell and cries the island's real news: who came ashore today, how many are about, the weather, the hour"
+  }
+ ]
+}

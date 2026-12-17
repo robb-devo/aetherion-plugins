@@ -104,6 +104,11 @@
   "foot": 0,
   "lights": []
  },
+ "basket": {
+  "cmd": 8992,
+  "foot": 0,
+  "lights": []
+ },
  "baskets": {
   "cmd": 8738,
   "foot": 0,
@@ -157,6 +162,11 @@
  },
  "bird_sit": {
   "cmd": 8464,
+  "foot": 0,
+  "lights": []
+ },
+ "blade": {
+  "cmd": 8981,
   "foot": 0,
   "lights": []
  },
@@ -371,6 +381,21 @@
    ]
   ]
  },
+ "bread_tray": {
+  "cmd": 8993,
+  "foot": 0,
+  "lights": []
+ },
+ "broom": {
+  "cmd": 8970,
+  "foot": 0,
+  "lights": []
+ },
+ "brush": {
+  "cmd": 8978,
+  "foot": 0,
+  "lights": []
+ },
  "bucket": {
   "cmd": 8733,
   "foot": 0,
@@ -388,6 +413,11 @@
  },
  "buoy": {
   "cmd": 8516,
+  "foot": 0,
+  "lights": []
+ },
+ "candle_box": {
+  "cmd": 8998,
   "foot": 0,
   "lights": []
  },
@@ -447,8 +477,18 @@
   "foot": 0,
   "lights": []
  },
+ "cloth_bolt": {
+  "cmd": 8994,
+  "foot": 0,
+  "lights": []
+ },
  "coal_heap": {
   "cmd": 8697,
+  "foot": 0,
+  "lights": []
+ },
+ "coin_purse": {
+  "cmd": 8985,
   "foot": 0,
   "lights": []
  },
@@ -464,6 +504,11 @@
  },
  "cooper_work": {
   "cmd": 8788,
+  "foot": 0,
+  "lights": []
+ },
+ "crate": {
+  "cmd": 8987,
   "foot": 0,
   "lights": []
  },
@@ -1733,6 +1778,11 @@
   "foot": 0,
   "lights": []
  },
+ "feed_scoop": {
+  "cmd": 8977,
+  "foot": 0,
+  "lights": []
+ },
  "field_forge": {
   "cmd": 8726,
   "foot": 0,
@@ -1794,6 +1844,11 @@
    ]
   ]
  },
+ "fish_pair": {
+  "cmd": 8999,
+  "foot": 0,
+  "lights": []
+ },
  "fish_rack": {
   "cmd": 8436,
   "foot": 0,
@@ -1814,8 +1869,18 @@
   "foot": 0,
   "lights": []
  },
+ "hammer": {
+  "cmd": 8971,
+  "foot": 0,
+  "lights": []
+ },
  "hand_cart": {
   "cmd": 8494,
+  "foot": 0,
+  "lights": []
+ },
+ "handbell": {
+  "cmd": 8976,
   "foot": 0,
   "lights": []
  },
@@ -1869,6 +1934,11 @@
  },
  "hay_rick": {
   "cmd": 8490,
+  "foot": 0,
+  "lights": []
+ },
+ "herb_bundle": {
+  "cmd": 8997,
   "foot": 0,
   "lights": []
  },
@@ -2408,6 +2478,11 @@
   "foot": -16,
   "lights": []
  },
+ "jug": {
+  "cmd": 8996,
+  "foot": 0,
+  "lights": []
+ },
  "kennel": {
   "cmd": 8701,
   "foot": 0,
@@ -2415,6 +2490,11 @@
  },
  "kibble": {
   "cmd": 8713,
+  "foot": 0,
+  "lights": []
+ },
+ "knife": {
+  "cmd": 8973,
   "foot": 0,
   "lights": []
  },
@@ -2488,6 +2568,17 @@
   "foot": 0,
   "lights": []
  },
+ "lantern_pole": {
+  "cmd": 8983,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    8.0
+   ]
+  ]
+ },
  "lantern_top": {
   "cmd": 8406,
   "foot": 0,
@@ -2501,6 +2592,11 @@
  },
  "laundry": {
   "cmd": 8772,
+  "foot": 0,
+  "lights": []
+ },
+ "ledger": {
+  "cmd": 8984,
   "foot": 0,
   "lights": []
  },
@@ -2521,6 +2617,17 @@
    [
     8.0,
     10.0,
+    8.0
+   ]
+  ]
+ },
+ "lighting_pole": {
+  "cmd": 8975,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
     8.0
    ]
   ]
@@ -2597,6 +2704,11 @@
  },
  "lure_silver": {
   "cmd": 8510,
+  "foot": 0,
+  "lights": []
+ },
+ "lute": {
+  "cmd": 8980,
   "foot": 0,
   "lights": []
  },
@@ -2680,6 +2792,11 @@
   "foot": -16,
   "lights": []
  },
+ "mug": {
+  "cmd": 8986,
+  "foot": 0,
+  "lights": []
+ },
  "name_bridge_bellwater": {
   "cmd": 8747,
   "foot": 0,
@@ -2740,8 +2857,18 @@
   "foot": 0,
   "lights": []
  },
+ "needle": {
+  "cmd": 8974,
+  "foot": 0,
+  "lights": []
+ },
  "nest": {
   "cmd": 8706,
+  "foot": 0,
+  "lights": []
+ },
+ "net": {
+  "cmd": 8989,
   "foot": 0,
   "lights": []
  },
@@ -2911,6 +3038,16 @@
   "foot": 0,
   "lights": []
  },
+ "quill": {
+  "cmd": 8982,
+  "foot": 0,
+  "lights": []
+ },
+ "rag": {
+  "cmd": 8991,
+  "foot": 0,
+  "lights": []
+ },
  "rail": {
   "cmd": 8410,
   "foot": 0,
@@ -2956,6 +3093,11 @@
   "foot": 0,
   "lights": []
  },
+ "sack": {
+  "cmd": 8988,
+  "foot": 0,
+  "lights": []
+ },
  "sacks": {
   "cmd": 8438,
   "foot": 0,
@@ -2963,6 +3105,11 @@
  },
  "sail_spread": {
   "cmd": 8787,
+  "foot": 0,
+  "lights": []
+ },
+ "saw": {
+  "cmd": 8972,
   "foot": 0,
   "lights": []
  },
@@ -2984,6 +3131,11 @@
  "scarecrow": {
   "cmd": 8488,
   "foot": -16,
+  "lights": []
+ },
+ "scroll": {
+  "cmd": 8990,
+  "foot": 0,
   "lights": []
  },
  "sheave_wheel": {
@@ -3161,8 +3313,18 @@
   "foot": 0,
   "lights": []
  },
+ "smoker": {
+  "cmd": 8979,
+  "foot": 0,
+  "lights": []
+ },
  "sphere_rack": {
   "cmd": 8708,
+  "foot": 0,
+  "lights": []
+ },
+ "spice_jar": {
+  "cmd": 8995,
   "foot": 0,
   "lights": []
  },
