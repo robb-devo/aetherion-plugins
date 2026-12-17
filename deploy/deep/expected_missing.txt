@@ -1,0 +1,129 @@
+command oreridge
+config dungeon-hub
+config floor1-pool
+config instances
+config return-portal
+de.aetherion.bossengine.instance.FrostboundDirector
+de.aetherion.dungeons.bridge.BossEngineBridge
+de.aetherion.dungeons.bridge.HubPortalBridge
+de.aetherion.dungeons.bridge.HubPortalBridge$Arrival
+de.aetherion.dungeons.bridge.HubPortalBridge$Portal
+de.aetherion.dungeons.bridge.ItemLootBridge
+de.aetherion.dungeons.hub.DungeonHubService
+de.aetherion.dungeons.hub.DungeonHubService$Frame
+de.aetherion.dungeons.instance.AshesEncounter
+de.aetherion.dungeons.instance.AshesEncounter$AshesState
+de.aetherion.dungeons.instance.AshesEncounter$Prep
+de.aetherion.dungeons.instance.ChestSight
+de.aetherion.dungeons.instance.DungeonBench
+de.aetherion.dungeons.instance.DungeonBench$Bench
+de.aetherion.dungeons.instance.DungeonChestProps
+de.aetherion.dungeons.instance.DungeonChestProps$Part
+de.aetherion.dungeons.instance.DungeonChestProps$Prop
+de.aetherion.dungeons.instance.DungeonChestProps$Role
+de.aetherion.dungeons.instance.DungeonChestProps$Temp
+de.aetherion.dungeons.instance.DungeonChunks
+de.aetherion.dungeons.instance.DungeonGateFx
+de.aetherion.dungeons.instance.DungeonGateFx$CellConsumer
+de.aetherion.dungeons.instance.DungeonLayout
+de.aetherion.dungeons.instance.DungeonLayout$CombatRoom
+de.aetherion.dungeons.instance.DungeonLayout$Link
+de.aetherion.dungeons.instance.DungeonLayout$Room
+de.aetherion.dungeons.instance.DungeonLayout$Shape
+de.aetherion.dungeons.instance.DungeonLootFx
+de.aetherion.dungeons.instance.DungeonLootFx$ChestTier
+de.aetherion.dungeons.instance.DungeonLootFx$Kind
+de.aetherion.dungeons.instance.DungeonLootFx$RolledLoot
+de.aetherion.dungeons.instance.DungeonProgressHud
+de.aetherion.dungeons.instance.DungeonRunMetrics
+de.aetherion.dungeons.instance.DungeonRunMetrics$Run
+de.aetherion.dungeons.instance.DungeonSession
+de.aetherion.dungeons.instance.DungeonWarmPool
+de.aetherion.dungeons.instance.DungeonWarmPool$WarmAshes
+de.aetherion.dungeons.instance.DungeonWarmPool$WarmEndless
+de.aetherion.dungeons.instance.DungeonWarmPool$WarmFloorOne
+de.aetherion.dungeons.instance.EndlessEncounter
+de.aetherion.dungeons.instance.EndlessEncounter$EndlessState
+de.aetherion.dungeons.instance.EndlessEncounter$Prep
+de.aetherion.dungeons.instance.EndlessSchemBuilder
+de.aetherion.dungeons.instance.EndlessSchemBuilder$BuildResult
+de.aetherion.dungeons.instance.EndlessSchemBuilder$PasteResult
+de.aetherion.dungeons.instance.FloorOnePool
+de.aetherion.dungeons.instance.FloorOnePool$Catalog
+de.aetherion.dungeons.instance.FloorOnePool$Placed
+de.aetherion.dungeons.instance.FloorOnePool$Plan
+de.aetherion.dungeons.instance.FloorOnePool$Side
+de.aetherion.dungeons.instance.FloorOnePool$Slot
+de.aetherion.dungeons.instance.FloorOnePool$Template
+de.aetherion.dungeons.instance.InstanceManager
+de.aetherion.dungeons.instance.LerfingTestBuilder
+de.aetherion.dungeons.instance.LerfingTestBuilder$TemplateStyle
+de.aetherion.dungeons.instance.PrototypeDungeonBuilder
+de.aetherion.dungeons.instance.PrototypeDungeonBuilder$ChestLoot
+de.aetherion.dungeons.instance.PrototypeDungeonBuilder$Mix
+de.aetherion.dungeons.instance.QuestHudHook
+de.aetherion.dungeons.listener.DungeonListener
+de.aetherion.dungeons.map.DungeonFloorMapRenderer
+de.aetherion.dungeons.menu.DungeonGuideGUI
+de.aetherion.dungeons.menu.DungeonGuideGUI$Holder
+de.aetherion.dungeons.menu.DungeonGuideGUI$Mode
+de.aetherion.dungeons.menu.DungeonMapGUI
+de.aetherion.dungeons.menu.DungeonMapGUI$Holder
+de.aetherion.dungeons.menu.DungeonMenu
+de.aetherion.dungeons.menu.DungeonMenu$Holder
+de.aetherion.dungeons.npc.DungeonGuideService
+de.aetherion.dungeons.npc.DungeonKeeperService
+de.aetherion.items.dungeon.DungeonArmor
+de.aetherion.items.dungeon.DungeonAttuneMenu
+de.aetherion.items.dungeon.DungeonAttuneMenu$Holder
+de.aetherion.items.dungeon.DungeonAttuneMenu$Session
+de.aetherion.items.dungeon.DungeonGearListener
+de.aetherion.items.dungeon.DungeonGearProgress
+de.aetherion.items.dungeon.DungeonGearTier
+de.aetherion.items.dungeon.DungeonIdentifyMenu
+de.aetherion.items.dungeon.DungeonIdentifyMenu$Holder
+de.aetherion.items.dungeon.DungeonIdentifyMenu$Session
+de.aetherion.items.dungeon.DungeonRelic
+de.aetherion.items.dungeon.WardenPrisonLook
+de.aetherion.quests.chest.ExploreChestScatter
+de.aetherion.quests.chest.ExploreChestScatter$Job
+de.aetherion.quests.chest.ExploreChestScatter$Retier
+de.aetherion.quests.chest.ExploreChestScatter$Spot
+resource structures/endless/dungeon1-endlessxl.schem
+resource structures/floor1/f1_armory.nbt
+resource structures/floor1/f1_chain_vault.nbt
+resource structures/floor1/f1_forge.nbt
+resource structures/floor1/f1_gatehouse.nbt
+resource structures/floor1/f1_guard_hall.nbt
+resource structures/floor1/f1_infirmary.nbt
+resource structures/floor1/f1_interrogation.nbt
+resource structures/floor1/f1_kitchen.nbt
+resource structures/floor1/f1_listening_hall.nbt
+resource structures/floor1/f1_old_cistern.nbt
+resource structures/floor1/f1_ossuary.nbt
+resource structures/floor1/f1_ruined_chapel.nbt
+resource structures/floor1/f1_sculk_breach.nbt
+resource structures/floor1/f1_shackle_hall.nbt
+resource structures/floor1/f1_warden_archive.nbt
+resource structures/floor1/f1_warden_throne.nbt
+resource structures/floor1/f1_watch_post.nbt
+resource structures/lerfing/prison/prison1.nbt
+resource structures/lerfing/prison/prison10.nbt
+resource structures/lerfing/prison/prison11.nbt
+resource structures/lerfing/prison/prison12.nbt
+resource structures/lerfing/prison/prison2.nbt
+resource structures/lerfing/prison/prison3.nbt
+resource structures/lerfing/prison/prison4.nbt
+resource structures/lerfing/prison/prison5.nbt
+resource structures/lerfing/prison/prison6.nbt
+resource structures/lerfing/prison/prison7.nbt
+resource structures/lerfing/prison/prison8.nbt
+resource structures/lerfing/prison/prison9.nbt
+resource structures/lerfing/sao_brick_dungeon1.nbt
+resource structures/lerfing/sao_brick_dungeon2.nbt
+resource structures/lerfing/sao_brick_dungeon3.nbt
+resource structures/lerfing/sao_brick_dungeon4.nbt
+resource structures/lerfing/sao_brick_dungeon5.nbt
+resource structures/lerfing/sao_brick_dungeon6.nbt
+resource structures/lerfing/sao_brick_dungeon7.nbt
+resource structures/lerfing/sao_brick_dungeon8.nbt

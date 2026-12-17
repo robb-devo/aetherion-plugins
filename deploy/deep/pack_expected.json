@@ -1,0 +1,3728 @@
+{
+"round": "deep",
+"old": "b40c3bab2a28f2eb5fe6aa6fb24136412579eb31",
+"new": "d200c60ad5dc4d6ceede200a44648097c8d75646",
+"files": {
+"assets/aetherion/models/item/boss/mob_f1_chain/chain.json": "aa580d57e672df64ea7c63c25374f1204bc1135d18137210e337aeef5927f7f2",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/arm_l.json": "77b21f114fde9e8c107f3e268a92ba38fa668d7862f723a3c82eedf97de00ff2",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/arm_r.json": "734bce5faed989e0bef410afab1956c5abd6ce71376b6e41ca20e62041ff2361",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/head.json": "55044b2f2f8f2187a7af0bd0a430e564fd2827f976b1a98e99bbc8fdbe1639cb",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/hook.json": "cd3e39ab23354b2b0459d9e24daaa0f5baa8ae3d2e74398a1bb7bbf8256a3814",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/leg_l.json": "e29513432522e9162468745c72a880d150c7e98512b687e16f2e208f29719813",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/leg_r.json": "ec4060f4ed9887896446b113b0a76d814a1743b510e4d9b5694dda54df87532f",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/pelvis.json": "9ad3565d98cd7d5729bce3dd8897e527fd99aacec0fc0852e2eead78f4d8aa8e",
+"assets/aetherion/models/item/boss/mob_f1_chainlasher/torso.json": "dfb90254ae6b0e8f98837ebc6bb17d79afaefc12452ebcd1b99946a87604f0b2",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/arm_l.json": "df633a9c1e9b83065b61e7ff4424c6d5ececfe0168a4b1db31ff43927f65ff7d",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/arm_r.json": "5df2f8f94dafccab86dbdf1c47c2a3202951a25e9e45fc8c2d50e910c96fd12c",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/glow.json": "18ee14c91255d48bf35c9197dd9556821453e63fbeb77f0215bb40c09a21f876",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/head.json": "b3766fddba8a3d7b124b427eb6d5bc1efdaba9515177859b0869b894f73d9880",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/leg_l.json": "b72019e047203a50e9df14ef717a3379f29c0b1768b742162d3179be375ad59d",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/leg_r.json": "7e6aebbe27eee232a1c0184450f0346df3536c724cd273796a1c4daea5cd92cb",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/pelvis.json": "8b6c6204e6f05f9f07d9e768830f058b3ea309864eae0b839b50bd3bb717aa73",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/tabard.json": "d49d89d420d33d1b9fb5dc9bbcd49b2da4ed7f6c7515feb669e1730e9184f86e",
+"assets/aetherion/models/item/boss/mob_f1_head_turnkey/torso.json": "c05ea7d8fe0396377381d8b060b8c06f97ff64d3345279a52fd5d72775cd5b50",
+"assets/aetherion/models/item/boss/mob_f1_rat/arm_l.json": "c7e6a2e6538bba9bfbf920fa6706d540ecad73ecb46d74dbe6189033f31161c2",
+"assets/aetherion/models/item/boss/mob_f1_rat/arm_r.json": "0b857614272deebd23a5b3119219d87d93f3a4dfa6fd4bbeec9f566d2adf789c",
+"assets/aetherion/models/item/boss/mob_f1_rat/body.json": "6ebede6191c193c964903d81884b07993f259a90eed52a85897eb0c1961ab610",
+"assets/aetherion/models/item/boss/mob_f1_rat/glow.json": "dbbc9a75cf056db2ea73f43153371920341704dfecf21f072fe7aa0a8839a0e0",
+"assets/aetherion/models/item/boss/mob_f1_rat/head.json": "5d3b21ecd353665556e600ddc1114cb8d4533a54d2278d5f20adfd9d9907b128",
+"assets/aetherion/models/item/boss/mob_f1_rat/leg_l.json": "f9f79c8a3bdba8889f48646c4b505b12069db18ce0b3b4d33cc44c952589dba7",
+"assets/aetherion/models/item/boss/mob_f1_rat/leg_r.json": "493e662a9b15409e80fd21711433bf87292af197f8370d56c791da424a142f73",
+"assets/aetherion/models/item/boss/mob_f1_rat/tail1.json": "bc2f2762b856e8ee72d2b85aa0159fffbadc51d99ea0f0aaab8a42a184839d7f",
+"assets/aetherion/models/item/boss/mob_f1_rat/tail2.json": "124d1db9f5c71d288a874581c7626431bdf36461e31f44da34f9fb2412dde81c",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/arm_l.json": "de8c909778a446d5ac9b20287bf1905b80da291aad446d4dddb98f69984173ef",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/arm_r.json": "38c35b50534df9e5a47d9c606c6560d81633625b3d5875e9e31ed267f99cd572",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/door.json": "0af7165e154af08cd27a1a811995f7968d654393529666cd8e9fc95562d07272",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/eye.json": "b1dbe2bb237fb289f69896d57142e43ac6904534e68443eae377632167349496",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/fore_l.json": "fc39b1f007781c90361fca5c32e97fe15a5ae6bd003c68af546b2271532b853f",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/fore_r.json": "f670a91eeae433f97b817307d4238e5d70562143bbf94ce8a20072c82c94e674",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/head.json": "37c307b543b8decd2865c2290b50219ecb09893192796878ff35108afec6440a",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/heart.json": "19c50c05fee1817c6d2a0c632ab01e555894adc0ddebfe6f42e137eb27823490",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/key.json": "1ba49be1cb7f8f62dcacf27780dec9322686288dda3984598e94deb4eead9808",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/key_bit.json": "1e4256be9c1dd15653af14f5b2ca358b0715bae0e5d13a6e7b71a2c921bfc453",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/leg_l.json": "86f8bafdc01eb34eb9daadbb2675249a10b1192d26d88f3a39bc9a9074db8e0d",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/leg_r.json": "b4698f7126b258f395ddacab23f54f7419157c42ff2380c4e825fa186603c57a",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/pelvis.json": "17e80af0ec5eef93efd0025e59f36a712750701a08417678dbc78f7945b7d8bf",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/shin_l.json": "7e3adedbb3d045d95a7457555a6ecd75622d8d70c2128553d2d44d94caa16db9",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/shin_r.json": "aad9cfa5cab1500e81bfde28daaba2fea98311eb0548534fb5bfdb25c0bb4668",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/tabard.json": "4ec6528d535563a58238a54658a2aecece285918fac1d62117625c03a4bb1f76",
+"assets/aetherion/models/item/boss/mob_f1_sentinel/torso.json": "89222d85c837204953f8296160503eb29be2b52c799d809fa6531e960d72350b",
+"assets/aetherion/models/item/boss/mob_f1_shackled/arm_l.json": "0d714342da1ec1be24bdb48fda9c5d6e77bdbdff7abab5dacd2fa5de98725eb2",
+"assets/aetherion/models/item/boss/mob_f1_shackled/arm_r.json": "d5907ea6951596ab2d90c396b125d5d13fd4be6108f8aa6e26ff67cb9de1a313",
+"assets/aetherion/models/item/boss/mob_f1_shackled/head.json": "30b1632440ffe16e4bb091f8558d86aaf1ed5a89e824f9b5d30736b52ae7bde8",
+"assets/aetherion/models/item/boss/mob_f1_shackled/leg_l.json": "c0819922affff907f9bca0d662186ed6b98ea2fb60dc973debae8ff28ceb601c",
+"assets/aetherion/models/item/boss/mob_f1_shackled/leg_r.json": "3dc8d68052d1ea957c6ba9ac73b09c9c25bd8f3b78f3b3343cfb56b2c4f35ad7",
+"assets/aetherion/models/item/boss/mob_f1_shackled/pelvis.json": "f32eb2430a9539bc0a3b09996e7bb440277770d62f7498c74c6f9b0a1fd81ff9",
+"assets/aetherion/models/item/boss/mob_f1_shackled/torso.json": "00e9fd6db3ed3bb6fac80b40dae77ab6ddbe3512c9695a77e31110e947a0e7e4",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/arm_l.json": "929394f83a11c66c0a7d16bd7fc591d15a7739a991ab30c7fae5923b9a382a5a",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/arm_r.json": "156914a9a145dbf590c6358aeeb340c405d2002c9f91ef325aec25ebfc5a0feb",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/head.json": "14854c9af492081dbf3a3a35e69d98a297b25644d4b8c50bada16973b2e582fa",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/keys.json": "a6c34d2a441709a49910d76627097a3cd5f12b7f551167d63c885f8789a70fb5",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/leg_l.json": "6e0ec53e940dfbcd41acc92674ab3c54928b9affc635ea341662b2e9866c3ec6",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/leg_r.json": "da5a5ccadc0e8b3a30ee88b6a3307d01a463e33f29b9ca4b1131cb21b1d7c55f",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/pelvis.json": "b3a85c898609c11f28f1c16e483a2c0e7c2ae29b3cfef48259dd356512e9e353",
+"assets/aetherion/models/item/boss/mob_f1_turnkey/torso.json": "511dadddcc82fdff641dd7a27c1352d9de79c39516d51e471043ebb69f99ed5a",
+"assets/aetherion/models/item/boss/mob_f1_wailer/arm_l.json": "c1a17ad767e5a3bd636ed2eb04fb23e29015155073bc0ac49a455bdf8517f227",
+"assets/aetherion/models/item/boss/mob_f1_wailer/arm_r.json": "5c941b7107fd848336b797588c93c29922346c763d852d9783959eea4feb1240",
+"assets/aetherion/models/item/boss/mob_f1_wailer/glow.json": "648dc43f583c4fa966a9f63265735e65ed8c321ff5914339485353ae01a2ce6d",
+"assets/aetherion/models/item/boss/mob_f1_wailer/head.json": "1cfd57f323d29bc7993c850e742ab384170dabae15939cad6edf2b6b6e4d0257",
+"assets/aetherion/models/item/boss/mob_f1_wailer/pelvis.json": "a361f77fa934b7b53199d1fc45421096550178d16c1c121df0f5a1987a33d096",
+"assets/aetherion/models/item/boss/mob_f1_wailer/tail1.json": "bbf0aed8229e3a5faea55bc76322abb06d41e19c241f2339e1b8ccb2778f6742",
+"assets/aetherion/models/item/boss/mob_f1_wailer/tail2.json": "18e3688db65c6602c6ba114851b3221d471c458ce42cd2473f70fa96923e6090",
+"assets/aetherion/models/item/boss/mob_f1_wailer/torso.json": "f7bd30e713363f92563666318ee1d36ce0a80b1999de959fbe740f5d2cd9e9f2",
+"assets/aetherion/models/item/boss/mob_f2_archer/arm_l.json": "0aa2cfcef90623f8f0f129bc15d691694fb6b9afa691d30a269d4a9fc653815c",
+"assets/aetherion/models/item/boss/mob_f2_archer/arm_r.json": "ba3320556cfbfe4d76525389816926d0eeb08f0279b1ee4038de81039ed8c38d",
+"assets/aetherion/models/item/boss/mob_f2_archer/bow.json": "21d1dc153f3c2b386fa06f7438bec403ec53fe428d3f57ad1070d2bd80a62f0b",
+"assets/aetherion/models/item/boss/mob_f2_archer/glow.json": "177452436a5f71e07d66260fb7d08e51a2094bbee9838d3d4b2706867bf4bd50",
+"assets/aetherion/models/item/boss/mob_f2_archer/head.json": "1a34925e75614148532b855598460a00d20b34a84e8a0fb20c100d2e85f91cf7",
+"assets/aetherion/models/item/boss/mob_f2_archer/leg_l.json": "662a0f8a4e6be48fb10dd40899451fa4c7fa098f8cb262d3847d5e7f0c598e9f",
+"assets/aetherion/models/item/boss/mob_f2_archer/leg_r.json": "f090c9cb7f4a4df1aa258c675cec2d406842dbfc28dda9ce93fdf0481058ccc3",
+"assets/aetherion/models/item/boss/mob_f2_archer/pelvis.json": "67bc35ed1c80e39b9fe749cc30ed165fa89eb4491182a26600813f2bdb6021ef",
+"assets/aetherion/models/item/boss/mob_f2_archer/torso.json": "705cd6f09b30158c723b2d0f6d7b6da03777623194fdb5e4747e45b58e9e02d0",
+"assets/aetherion/models/item/boss/mob_f2_brute/arm_l.json": "dcd149d8bfbf5204a8a67d17eef5bc5c58ccb50f0627ac942e2ac56235a6be26",
+"assets/aetherion/models/item/boss/mob_f2_brute/arm_r.json": "d1c4b61bfb6529dae595e6f514c8b9037a4b6bebc1eed605ae6ca379c3ad91d8",
+"assets/aetherion/models/item/boss/mob_f2_brute/glacier.json": "e383e87c5681edfdfe6ceedc500c46b9c8bf05017ecc08080299f7279db7d7cb",
+"assets/aetherion/models/item/boss/mob_f2_brute/glow.json": "69f390170ec4274806b0c2ce1c38b5096e2441ff83a8fd8689fd1829f5ccbc3b",
+"assets/aetherion/models/item/boss/mob_f2_brute/head.json": "5e02cec97d6367ec69da019c3bf64663ada45568219b98ae6590ce60decd17a1",
+"assets/aetherion/models/item/boss/mob_f2_brute/leg_l.json": "527d759f4f8c973da2c3236b5a08507e711a3c33fee6139012dcefa7aba6d791",
+"assets/aetherion/models/item/boss/mob_f2_brute/leg_r.json": "8cceaea4ffe9c3b1422f92ebea76a55be7bbb57c51c05559339b923a92885a43",
+"assets/aetherion/models/item/boss/mob_f2_brute/maul.json": "88866ae27e73c2eb6cc2b6dcbd91a44469cc535c543414f587d6f9e9277f3e4b",
+"assets/aetherion/models/item/boss/mob_f2_brute/pelvis.json": "0876e4157f28bf636735df778409b4990df12819deb6d86e6c8417ef3eb0cec8",
+"assets/aetherion/models/item/boss/mob_f2_brute/shield.json": "15497316ea4608e08dc77655b1c850be37a959dab838d9f5421b8a9c560bfb53",
+"assets/aetherion/models/item/boss/mob_f2_brute/torso.json": "84692180c85e927f1412dbfa78b7338deba4ff17c0f76d4b331096f35f93f3f2",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/arm_l.json": "ed24eaa3379d1773918738da4c1e5e3a9d745311614a5e672b6057b341ef36d8",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/arm_r.json": "b5cf1f52fd9a8dd7ce3f84d9f0ad55b2b46a4ce51708f81bb867851a4555b53a",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/cape.json": "57e62b14d2acd88b82e20e0f6a150bd95b9e7100e76c294fe2d5e23fc7b7c6b0",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/cape_mantle.json": "bb2825e96c6879388a1579118d4a9a38183f27b639b3d15101943d953e2f06dd",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/eyes.json": "c54ecb395b04c30ff8c9d0235cb8c7f2cf718b2399dbf2a18ce7b16a650f345b",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/fore_l.json": "852a4b7313685357a9f47b40eb0cfcd92a96c5797e19fb8257e67b7d4bceb4fb",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/fore_r.json": "a95b7df1931838c6df59d5f1db4886117f2ca591ab2bdce8d1a1b630ee283ee8",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/glaive.json": "501e96131bee7c9b0d5f01c7a1ff8dbb590a2ee49af34d5f24993da4b14218ae",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/glaive_blade.json": "26bcb6d082f2ebc8bfd8948764bb0b7d3a83c30c481f37fb8a0499e71d8e6396",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/glaive_edge.json": "86179efb0ba3e9c4e72d45b113234a259cf5d904bbb0779849000b4526d1667f",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/glaive_haft.json": "a5729fad1b6fdd59df67aabbcab21757f5cb74ac1a1cd0f21af7228a4fc8d143",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/head.json": "62ad16c28049656b80754909fa24e4f6058319b966060c911f18d93defa67f7b",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/heart.json": "d66c697fb018aa7a34e47e2f0fce2cbfac00ca1fc01fb5a2eef4660cf111130c",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/leg_l.json": "e4fb9cf15e08cb62b164b9e14ba9cc00298dee0b5d3221ba5a03647b4a773d15",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/leg_r.json": "0cf6dd283cdd8f57f7ee99f28819af2e08c939caa1fed6f844f0431314d2d3d1",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/pauldron_l.json": "b0d9883a0c9f7aaa897d324aa45f68b312558510d2283e381294e0e8aef7114f",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/pauldron_r.json": "bd87a459511fc452b5e34f63350754835749b6440f7ebe1824d06528108e4360",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/pelvis.json": "abad6bb328a6a1650bb6659cebf18b8867880d5ae66f901797cad6de19e3c718",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_arm_l.json": "54147d53a8ffb54cb6f21a750170d5682cb85f0590e4f4ae9d97228dbce3a5ff",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_arm_r.json": "68881a5ae08f7cf3c58803b6fc6e1a8c3dfdd76df7eaa4b2bf12280e5c067e08",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_chest.json": "43315eb6ed3b05036febc231df0d0dd68033e37c97ca42d345319c66d8520020",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_head.json": "3a489384a3e94f1965a37518e17fcf5142c31af0c0765b66c7b489a3a53f24b2",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_leg_l.json": "6bfb978bd5bd5ce7e8a3f6af06b3e6f79364ebceecd6dbf2850d1779b08e2dac",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_leg_r.json": "0bb33491254cc2941339b3e779dc2d2767eb16fc0493a392dacd712efab5dd30",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_pauldron_l.json": "806953a56b9fb34025149bcee0110212c22887d649fe04f128370152fa85ef31",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/rime_pauldron_r.json": "6120c2aa004ba257575db5ccf0f2b5cfa768a58ce5101c8545a9d06d1cd5a38f",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/shin_l.json": "a46e7aa35875c3697a938e9882459822f1a1048dbf98264274cc597e879c70d5",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/shin_r.json": "2c331c4fcf5e1546b224f089b3d692c7ab234a1f593e5d34ad8e21d1fd96638b",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/tabard.json": "df16e8df3c9c9ed8fae4ce46d7906f0b1e7f71c0efa487ec1af3fbf15d6696fe",
+"assets/aetherion/models/item/boss/mob_f2_frostbound/torso.json": "66e45c9938e848eb65a64ce07895b94a509f9fb4f32153c25bc647be37536bff",
+"assets/aetherion/models/item/boss/mob_f2_hound/arm_l.json": "b572f2cb342dc48c2ca2309abca2af1aac28a2b84d2b8b54be3f31b642d41a15",
+"assets/aetherion/models/item/boss/mob_f2_hound/arm_r.json": "75cdf46ea2adc1ae7b7f21e720d5378fd4d0334b48a7fb3e90f6eee7777c20a3",
+"assets/aetherion/models/item/boss/mob_f2_hound/body.json": "8360eba25cc78d004549884d75c1a9630bff79b0d30807ea8e78066f64036380",
+"assets/aetherion/models/item/boss/mob_f2_hound/glow.json": "3bc6c00ef48a424923b9040b02da53309d81be5ba6fb90b9f7fb1b0989ab7465",
+"assets/aetherion/models/item/boss/mob_f2_hound/head.json": "8c78a076917d29829dc4853fb79f2ad20ef5276c1b34b4197f4396429b945181",
+"assets/aetherion/models/item/boss/mob_f2_hound/leg_l.json": "ae398709aec5f0ab0787da6b291246b90fbe524725c3286d31676e4f2b559a45",
+"assets/aetherion/models/item/boss/mob_f2_hound/leg_r.json": "cd6005d5aded7cd30d01370587df8539880758ef660020927651cc0d07088f37",
+"assets/aetherion/models/item/boss/mob_f2_hound/tail1.json": "ec7a8a9fa6584c65f893061e9fdbc06e39c991cdfdcf626b088e31ef8b2bd0b8",
+"assets/aetherion/models/item/boss/mob_f2_hound/tail2.json": "710f7484336fce98acc5000234fdec26e10d7ad787b89f7a015d911deadc540f",
+"assets/aetherion/models/item/boss/mob_f2_icicle/shot.json": "3f2a6c98bb625254d6e03ad3c2cc875be289f68bf39c0ffb57b88ac4d72df3be",
+"assets/aetherion/models/item/boss/mob_f2_marshal/arm_l.json": "d5e797a00e0888e8bbed372ca716ff43f0cbe7869b33ceb687fe8088aca631b5",
+"assets/aetherion/models/item/boss/mob_f2_marshal/arm_r.json": "9811f39de5395488b4a33f3a18185d5bc5a6feb2d96777420e5ed6a0e79ba81c",
+"assets/aetherion/models/item/boss/mob_f2_marshal/cape.json": "5de932737f3d0acd4be7705ba98f1b2551262c8a3cc87c9c6f1fea3fd53cae05",
+"assets/aetherion/models/item/boss/mob_f2_marshal/frost.json": "cefea16ab0b2e259fa6518c7740a35228296c69defed04c7b7bae2e666b63ea4",
+"assets/aetherion/models/item/boss/mob_f2_marshal/glow.json": "33b974b1f7531fc7b72edf05b4afbfc3e01a2d3944abdf2460a4d479bd95b304",
+"assets/aetherion/models/item/boss/mob_f2_marshal/head.json": "804d18addb900738326a173c6dd17a171561b1865eee9990b5234cd16fc27e4f",
+"assets/aetherion/models/item/boss/mob_f2_marshal/leg_l.json": "5e33a405db271d25d46e9e2f81609b079c3c1cd6955a3287a00a714140745376",
+"assets/aetherion/models/item/boss/mob_f2_marshal/leg_r.json": "dc2accd4e746e85352c4674bc997d89a1ac6c5560f0736a0e8c9851a4cbcd647",
+"assets/aetherion/models/item/boss/mob_f2_marshal/partisan.json": "b874c252c28f2b2163fb3fbc17d27b7d9dc331d99466930ee2289bc1863c12b5",
+"assets/aetherion/models/item/boss/mob_f2_marshal/partisan_head.json": "5bf5d4f8d8c9b4d63c8ba0130d893b760cd69629ee75442cdbb0368fe0eb034c",
+"assets/aetherion/models/item/boss/mob_f2_marshal/pelvis.json": "ef1d9520d0cbfdac6ff78d627a7948419178ad61d93fa254fcb9b36185be1db8",
+"assets/aetherion/models/item/boss/mob_f2_marshal/tabard.json": "5cf0306176a8ae2facc446b88b8183adaa61f25799e5eb6c24ec2edda3813371",
+"assets/aetherion/models/item/boss/mob_f2_marshal/torso.json": "c197dbfaa5386129ad25d9ae9533487f7654a18cdb137c3e1509d5c2445c7cae",
+"assets/aetherion/models/item/boss/mob_f2_watchman/arm_l.json": "43e2b00932f65f415066b5f47d2e0ba73ddd32595cc55b62d5e1be2112dbd2f3",
+"assets/aetherion/models/item/boss/mob_f2_watchman/arm_r.json": "3445024c00aaefc21aec07a0cf2e4473115ef47e6961b33f473ad5a5adc629af",
+"assets/aetherion/models/item/boss/mob_f2_watchman/glow.json": "63de4b5cce93a60fd23a5875f098492e1e1c56c52d83e328abdc0ba1f0c80882",
+"assets/aetherion/models/item/boss/mob_f2_watchman/head.json": "55730109246d99d4abf2c1a8bd48bbc8fba23aa8d45ff0ef51d8e38286e02a07",
+"assets/aetherion/models/item/boss/mob_f2_watchman/leg_l.json": "7f4109667700ed3b34239e48379718587a70e1849790b86e2b133c25c501577d",
+"assets/aetherion/models/item/boss/mob_f2_watchman/leg_r.json": "9dd27725da248adbc1b0a963a4f0ca07a8faf0ab61f348066d1858b561fd640f",
+"assets/aetherion/models/item/boss/mob_f2_watchman/pelvis.json": "45e9454a545ce06942313b810103e49aaad79ddf7ca34d19bc566d25a8161a44",
+"assets/aetherion/models/item/boss/mob_f2_watchman/rime.json": "46d727707ae0d0d2944514040c4ef28c40ceb9bdd32bd303de742d41c5ec67b0",
+"assets/aetherion/models/item/boss/mob_f2_watchman/spear.json": "cc995d518764ae9e1b03c594b86140749fc7ddc5692fb30634bc1e2e1f58ae24",
+"assets/aetherion/models/item/boss/mob_f2_watchman/spear_head.json": "98af24fa5387118bde9eb679afb376e1a23ae72fdceefac68e1ca98cf3083345",
+"assets/aetherion/models/item/boss/mob_f2_watchman/tabard.json": "5d53d45b01e0b3747b6854760afaccc5007122b53286d37deec0e8f21e5dab2b",
+"assets/aetherion/models/item/boss/mob_f2_watchman/torso.json": "6f216601bd82fd3cfc8897bf1357cb059b9215c961919952bae37d50972cd196",
+"assets/aetherion/models/item/boss/mob_f2_wisp/arm_l.json": "de1f90613a0f3da8dbaa63c5f51f288861b7d43417b090a0de4f5b3b9a8b4339",
+"assets/aetherion/models/item/boss/mob_f2_wisp/arm_r.json": "0ebc92d56cc4a61fe9aca84d33b966993d2ee639d3eefac420a5a242d2dd58e4",
+"assets/aetherion/models/item/boss/mob_f2_wisp/crown.json": "8f940acac7c55c9b1b66b4bd9d6bd7f593b368b55c24ae91389e6c1438a124ee",
+"assets/aetherion/models/item/boss/mob_f2_wisp/eyes.json": "743833434bb0c88e176747d72da80c4cd0b166bbed4e7f6cf5d6a826993feab9",
+"assets/aetherion/models/item/boss/mob_f2_wisp/glow.json": "1d42ed2bf0a8111278f741aa8cf4ee30152e1f3c1f340be7a1637c98ef69365d",
+"assets/aetherion/models/item/boss/mob_f2_wisp/head.json": "7a4bcad5cefe9d08c9fa2539f0dd9d3c6c0e31ca24a5d7f48a95250c5f3bd3be",
+"assets/aetherion/models/item/boss/mob_f2_wisp/pelvis.json": "d77063d3ce6a6f5bf560d83ef26650f34f95e54ea34e1b86b0e3b46ab2f13a61",
+"assets/aetherion/models/item/boss/mob_f2_wisp/tail1.json": "60168ed6a69bea61f7cac579b1b076ea53c2fb0fdfac5d34f7d5d04ef7d07cda",
+"assets/aetherion/models/item/boss/mob_f2_wisp/tail2.json": "20a07a7b68696ac0bfa079ef4caa61aa77b6fdb556a1512e2975d31cf1e31b07",
+"assets/aetherion/models/item/boss/mob_f2_wisp/torso.json": "baee4da38e50fda55dda42bb965febbdcc461082a26df01df772aa936b9cf5cc",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/arm_l.json": "a207120e09fa37f7fa66ad0154282a1ee14f0cd42464daab6b01dc840a0321df",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/arm_r.json": "af0ca4426411c5db82ed9446fecaf110878631f742b23dae1ca96819cdf26b4e",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/flame.json": "9cafcbe8dcc1189cff49efa16b70d3c073b05ba89780ce99c844d3c5a3d8cc3c",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/glow.json": "69e1f65ccc0fad34b6a91c817d86dcf6dced4022d60536a1a6705b7abcf70d39",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/head.json": "9226448f8e94ee72fbcf648656822dc10bc70c362197b6c9b16bc280c687ed2f",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/leg_l.json": "3f8911eb40ac0c0362e5efd8604678323a22a0d8b919e22f2522ee9bd3c348bb",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/leg_r.json": "92ed53bbac956363cc7a142c8db16379a1da38f18dc60c9e957c04d2a26a9720",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/pelvis.json": "ab4cc8d0e799bb1c9750ba152332c2b3924e5f62732d2e6e9e90eb48ca51df27",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/staff.json": "ac5f3cbd5b9db2dfec06b28ee22b29d7a08521fc4848ecafb65b8b0063a7117f",
+"assets/aetherion/models/item/boss/mob_f3_acolyte/torso.json": "6fe8d46cba8e836a518784d3f3857357cf784e69b8876de0bfbc0ccff7ea5c7d",
+"assets/aetherion/models/item/boss/mob_f3_cinder/shot.json": "da46f0bc609bbbb0bf510a1ceeb2d5d328d66a03d9e93e757e0ab9526ca11011",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/arm_l.json": "58a4b63b41974c13bbc8068982c05b9c859bd2854e40054a18668897442983ee",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/arm_r.json": "0f0ada5aa715153e13d0692e06e41795fd6dd62be9e45000cc97f9fb3bf9074b",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/body.json": "9b27009be116453175b1eee04b1f123402a01085c6913699ebdae9d39250fa8f",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/embers.json": "dfe0ffb7e4158afa26f9b14bafb9bbba6ba8ce56e2c51cf76e494f158dfac9a2",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/glow.json": "a5d1131881bca37d57101a6c60b3174a108be6ece59f5606d7b01f27f064ee2b",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/head.json": "9f55a54df9d9c1556972c3fe15b8181f65204ee3196e6b9b7e9656cdb85fb429",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/leg_l.json": "b1e61a640e30e1ed659294e629c19ad4371b71d30c9ffed66fa19315a837dc5f",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/leg_r.json": "05c2b4c9be8d6a7e408cadf6ce0f973201ba7736eb01362d646d8ad9179f5176",
+"assets/aetherion/models/item/boss/mob_f3_cinderling/tail1.json": "9e79dee93d77f50ec62639b63607780e5f8a0e33845ce8bd7ed56b2f76a42404",
+"assets/aetherion/models/item/boss/mob_f3_courtier/arm_l.json": "44273f282d8e248e650937cb583a37ba1a4b434878d76167f4c2fde41947f3ef",
+"assets/aetherion/models/item/boss/mob_f3_courtier/arm_r.json": "28ea3b1263b586aba647d99031da220d77a5cfdeb3bf9da6ade1717a94fb1933",
+"assets/aetherion/models/item/boss/mob_f3_courtier/glow.json": "c39fca14074a23d045e07d2e6164d187fa55dea2e56c89178df2af5ab15b1b98",
+"assets/aetherion/models/item/boss/mob_f3_courtier/head.json": "ad47f2ff808ad89d97ba189e9cb73db6630064f131a3f6f5499897fc13260af7",
+"assets/aetherion/models/item/boss/mob_f3_courtier/leg_l.json": "ef0e975a0cef365e863994a2e36a63ae156e7b4bca42ecc87182fae0fa2c1ffb",
+"assets/aetherion/models/item/boss/mob_f3_courtier/leg_r.json": "3d665edeab1696ec762a6c062474e5adea6c5253d3b774926f35a033decc5fc6",
+"assets/aetherion/models/item/boss/mob_f3_courtier/pelvis.json": "fbaada041ec5ebfc9c82ecaafc7212ff782fd88dd79ca1e23250f4e7c686c4b3",
+"assets/aetherion/models/item/boss/mob_f3_courtier/rapier.json": "67ee72cb72c9271b79d215e407f4080505f875f6c2eb366495eaa32eb182c142",
+"assets/aetherion/models/item/boss/mob_f3_courtier/torso.json": "4b90c73d815679e7fb540cc9ccba5218ab577aaa5e799a8b64f928822743e144",
+"assets/aetherion/models/item/boss/mob_f3_guard/arm_l.json": "bd8bcfed4e1a68d4dad945c9dc783ce21b4aae50dcc5ebe0cc4ddc94ce09749f",
+"assets/aetherion/models/item/boss/mob_f3_guard/arm_r.json": "6cb88cba0ec4c5537cffaf58efa97d70b0046e89c5f6f878632675d5b337ee44",
+"assets/aetherion/models/item/boss/mob_f3_guard/glow.json": "305c2c72ba82307fcf5f170e2bb0d92be04e98315c7c4cdfac3e5619ac2a90a3",
+"assets/aetherion/models/item/boss/mob_f3_guard/halberd.json": "da6d4ebb3b2c1f4337876792876fa9a9a5c41c67b5d26766ed6694d987bdcc78",
+"assets/aetherion/models/item/boss/mob_f3_guard/halberd_head.json": "01955958e738070771cc307c7d97d97e59007081c9925afb11cb6980a544964a",
+"assets/aetherion/models/item/boss/mob_f3_guard/head.json": "8209904c884bfbc878eea21af626d6e7bceac6987528f8b4b8ac662594a24e5a",
+"assets/aetherion/models/item/boss/mob_f3_guard/leg_l.json": "e5b8a88d87b66d31edc00d2ce7d5b347c57f68a94d91c3c5d33010c670a5761e",
+"assets/aetherion/models/item/boss/mob_f3_guard/leg_r.json": "d18ca8d802fc0788d2ff0d1154c5f0ac5da79d638c3c728f25b3e4439cef2ea7",
+"assets/aetherion/models/item/boss/mob_f3_guard/pelvis.json": "c0f0aae3cdf1426338e7d20f929c346552fbceb68bce5632b76c4cba6d59a232",
+"assets/aetherion/models/item/boss/mob_f3_guard/tabard.json": "9eac43e2bbb4f1a750a98a8c8c6b2f3f1eb225386f4e8d431b0786b65fbd08fb",
+"assets/aetherion/models/item/boss/mob_f3_guard/torso.json": "027ed9a774a6d8fc9bc600eb6a15b91330662c8e22c1d54d14ba9d62462d3d85",
+"assets/aetherion/models/item/boss/mob_f3_herald/arm_l.json": "0a1f50d17aa6a9ee6082591c0df49b43b8b4fbf4283641540894c66ce86d41ee",
+"assets/aetherion/models/item/boss/mob_f3_herald/arm_r.json": "452478ddbab22cce0af589022dc473b29e3b47d6a92d13ceae017843366533c6",
+"assets/aetherion/models/item/boss/mob_f3_herald/banner.json": "9fd382b215284f66c9c955d20cb70fd1f8731c2ec11e74b7a8d5e256aaf82457",
+"assets/aetherion/models/item/boss/mob_f3_herald/cape.json": "f2605c816f1bfe5ab8b48cdf9466f94f440a343d463acc7ca3f0fd19d6c91269",
+"assets/aetherion/models/item/boss/mob_f3_herald/glow.json": "ae35f6e166294222e2b9758f2c4afbfa238d694c896f6fcf9c91660bd44faa9c",
+"assets/aetherion/models/item/boss/mob_f3_herald/halberd.json": "080fcc55bc19954fbcd34358f6b3b95ad9a2ddd225a3f7be269139f64c9e052d",
+"assets/aetherion/models/item/boss/mob_f3_herald/halberd_edge.json": "31a8815cd8f489ff662677d6bd71eeb5986f874b4c8364a4e398594a6b137742",
+"assets/aetherion/models/item/boss/mob_f3_herald/halberd_head.json": "ce2bca6be269a0361b21fc778652b0f508782fc966a3253b1f6ed4724042c99c",
+"assets/aetherion/models/item/boss/mob_f3_herald/head.json": "1e794b8c51210a7fc920bba019bebcd466794afeb7f34934b8c9b4fbe9487e97",
+"assets/aetherion/models/item/boss/mob_f3_herald/leg_l.json": "d170cf54955627a42872e8125e8d1d13c0326c807c6c6a15dc6c60bec2251d68",
+"assets/aetherion/models/item/boss/mob_f3_herald/leg_r.json": "29dc38e88a55906469993ba3b05f50a7fcce21dc3fc401ee4306ec41ca0d7122",
+"assets/aetherion/models/item/boss/mob_f3_herald/pelvis.json": "e6b73c56b883f2b03d1151e4aa419449d38e0fd208713ba95718dcbf2c87714f",
+"assets/aetherion/models/item/boss/mob_f3_herald/tabard.json": "e1cc7f57e22f7d65626b489651437514f604045e214a7d9baa9b885ae04e0563",
+"assets/aetherion/models/item/boss/mob_f3_herald/torso.json": "de54ab5dad4e4366657ddab3c6a68c986922b07ea3b57f5ff4c111b98fa2b2f2",
+"assets/aetherion/models/item/boss/mob_f3_page/arm_l.json": "a5f066a26574cb3b3a16872099c8ebb625f23d88835e50e29801cdee7ed301a3",
+"assets/aetherion/models/item/boss/mob_f3_page/arm_r.json": "841e6ffc65d5366e2a92e3e2cb06e12905a44c15f2783bb3c1b3b81c36864154",
+"assets/aetherion/models/item/boss/mob_f3_page/banner.json": "01da45b6ba3f97d267679ac4ff5289afce79c6c80e996ca4c897323fa2b8812a",
+"assets/aetherion/models/item/boss/mob_f3_page/glow.json": "987957e7917800ff7b4ef5320d641d9d6668ff0c8d93cb266ee6c7df3c5a4d00",
+"assets/aetherion/models/item/boss/mob_f3_page/head.json": "64c97370bf469d5a4f186b6a6943d24586f43bfe249d77716bc517691c8bfff4",
+"assets/aetherion/models/item/boss/mob_f3_page/leg_l.json": "01a5c51873d1d698c9f64ad0d75c070e10b061a892bee3931e06f7caf6cf31b6",
+"assets/aetherion/models/item/boss/mob_f3_page/leg_r.json": "9840eee511f7a20f7f52a528484896843566bc47ae410c07402fac8db662dbf4",
+"assets/aetherion/models/item/boss/mob_f3_page/pelvis.json": "f5718d551edb23b61f62a5a53e3d1befcc8ca54aa78951b6b7631c5f9a0bf9ba",
+"assets/aetherion/models/item/boss/mob_f3_page/torso.json": "aad63715863306e83b6df6632ce481a6e3e34cf392600ddec01accafd137e50b",
+"assets/aetherion/models/item/boss/mob_f3_page/trumpet.json": "8a2852418092d0bfae7ee7df6b8f21c04b3d395c0045029433e85499c3e91c0c",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_arm_l.json": "9cc2c448e58b505b791255a7bd464d7a4eea84dbfcba90dc91d5c7baed114791",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_arm_r.json": "f43d4703049628ed9c1260c8565a541bb1f8d99dca107eff29bd20b9c5e33707",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_cape.json": "0b30c538393249fa9ecb296a2d192d88143c8d09c4abaf4cba0e95fc3373fe68",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_fore_l.json": "272fabc1e7a25c17a9a888fd0faef4f78ac9cf577e5fda035de5e43f8d4956fc",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_fore_r.json": "da8fe8958dd0d98568c81f54a60cf355c2131a3d354d3449436c7d70d087d91b",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_head.json": "096b67c4762b0120e580445ec4debf6cecd150318d61a04a83e6acc9f8460759",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_leg_l.json": "ce3179a7a772d55168acf0764ca44d869ecb8b8a5ea9fca3b5f7073b45a4d1cd",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_leg_r.json": "3a6c26b08940001cdd44317725579eac19d111f29306b1879d49f38e7f0c783a",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_mantle.json": "ee67a996ee4d3bee00612e723b354ebcac442beaa18bf55634339033c821c96b",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_pauldron_l.json": "721173ffa7dbeb17169f013f89db6825347b0ea0e05b5b50a4d79cd75c591e6d",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_pauldron_r.json": "07eba917c60def69da0cee6e33c0f6fa5905fb0e72e383552c422957cab73e3c",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_pelvis.json": "0c5152fd56f8543ce45488a854940b0ce8c3a53f542e7e8851dd4ad05f271d58",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_shin_l.json": "bd6e5d5406f6a3c8236f2b2d696b30127b8cebbc6ffb6670ef36bbeed3764750",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_shin_r.json": "484b6c8961e6bdb2892156f3a4051f9fd2e690617e7f29687ab1b16964f85476",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_tabard.json": "f156e8abf402544c6ea3d910ce3d97bfa99bb302912dfe7c28dcd358c51c139c",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/ash_torso.json": "0abee20c020edd92c03e755624714f0b811ab6055533f3172017c13375adaf08",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_arm_l.json": "7f0661b25d879d72ec786c9a1e57f4bb69185ba9aaff546c58b1a901b2a0e286",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_arm_r.json": "9a845a06a7355a1c86a3d3af3402c7c13e8dcd0af92ec9b98ac5b56d1b16591e",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_fore_l.json": "5c14602b0f6cd85e2ba4174b50aa6775f58bb2e9dfd112a4492a3ee9c4bca72e",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_fore_r.json": "8fc1a72adb23d0827b3d19b4443e76cb23f1941179493ad55714e3c491b52d36",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_head.json": "b82e58afad7c62644c82665fd4dfdddb3359e77652ccf76fe88935a6bdb7aeeb",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_leg_l.json": "22e0310f8f886234cbbc01a1627343d0dcdf3fb278779227b4d5151ff9b362ad",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_leg_r.json": "5886b678fd354ed02ad62e287a02a520e2c02bfa6a65b93dbbcda9e0b1504425",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_pelvis.json": "924deafedd278f869663b20234ed835c7773d4fdbdf68b72cf70e042210d69cd",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_shin_l.json": "256bd843234ecb1f1e7e49b406c14c7da56895ddabf510c87eec8f3fb22c8662",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_shin_r.json": "749ecc10638d20e5068d02666234c6b96896e5d640bb24113c4fe49bf1ce41de",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/core_torso.json": "f6ef18429af8f96b965fec9dc7f9e8c7d16cef784fff2ffe27ec00da14265d21",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/crown.json": "3a80776a11c60289dda8f546dd218d99e16cc55f0978f997d7983d06da36c667",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/glare.json": "4d51ffc06cbc1e830ac8202a3541875de6918d6ba39986284c877246433bd494",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/glare_chest.json": "87b1d9d6a51d6f88938839a0bbc68f17a60fe374da1635424192610db40ce448",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/remains.json": "2f10929d9bacf6bca5a99fd09927d84f829446242832af61b880903871553ed6",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/sword.json": "8ee7916bfde39dc122a0ea3417e69999cd3af6c80aebb0be428492aae1480dc0",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/sword_blade.json": "e5b1eb8e525962c8db3eadf7e1bfe88d7ce95859e12896227ba9f9fb099ea856",
+"assets/aetherion/models/item/boss/mob_f3_sovereign/sword_fire.json": "a42f3840061a8143d7cac1af0d815bb0134304cafae9aa2740e323973aeb8496",
+"assets/aetherion/models/item/boss/mob_shot_hook/shot.json": "5228e3b03accc171b4abf88d54d02718ae015dae74a2fe8d7409d47b11cc7113",
+"assets/aetherion/models/item/deep/bulwark_boots_1.json": "3543369b11af0147b03eb7f9a44d04d118e0b45253987a91a2db0dcdb80c2693",
+"assets/aetherion/models/item/deep/bulwark_boots_2.json": "d06ae47afb34d4b6221d522f11f99e0f164da17a99e16786aca166be4009b4df",
+"assets/aetherion/models/item/deep/bulwark_boots_3.json": "a61998324428381c55b045c6e8400ed0274253933d8d75f6a1bc50fe87d1f4c2",
+"assets/aetherion/models/item/deep/bulwark_chestplate_1.json": "70379e7f437246b9285645d0985c6317b1e8d3c69aeaf0bffb083d95169a07d6",
+"assets/aetherion/models/item/deep/bulwark_chestplate_2.json": "12512adc47a963b1f85f17fdd9791e9e63f52e3da2bf3f380d7c0d519aa6d71d",
+"assets/aetherion/models/item/deep/bulwark_chestplate_3.json": "7b15a1a343c891fd26c0760e5267039896e3214144fccbb43e0a170428a214c2",
+"assets/aetherion/models/item/deep/bulwark_helmet_1.json": "26d88e0dba17e7369e18f560179d017dc3ec41906639770ce28f28021fac5a6b",
+"assets/aetherion/models/item/deep/bulwark_helmet_2.json": "5c3a7ba6a4c0fe0c30818b661d9af42fcd8b801e440b5d99acd9dc4ccaa50c2a",
+"assets/aetherion/models/item/deep/bulwark_helmet_3.json": "9a1ca01704bbe52b3becf8906f269dc2eff68c7677e89430d1dc218ec3fa0437",
+"assets/aetherion/models/item/deep/bulwark_leggings_1.json": "764f8ea20c259e8c4f390e13d1791f95f5474057814c654a914ac11f34673e2e",
+"assets/aetherion/models/item/deep/bulwark_leggings_2.json": "59c64dc4ddb0be5fd458fd06deffdef3076484e8118185fc7da2481280c7d016",
+"assets/aetherion/models/item/deep/bulwark_leggings_3.json": "7ea029c7ffd32f589b1249e32ffd001411497727bc903b3864b1ac4c8868a65b",
+"assets/aetherion/models/item/deep/sanctuary_boots_1.json": "f32874d99b993316aa3f46e31778342260a9786f5164bcdc7dd51ab253653538",
+"assets/aetherion/models/item/deep/sanctuary_boots_2.json": "6346df024570ef4052e57bc95d011aabd4a1de607c0ba016cdfe689bcd12868e",
+"assets/aetherion/models/item/deep/sanctuary_boots_3.json": "db008b551ba54a8bc49d105d7e3254183bab618cbddc64bfb429d79c6dd4ad5f",
+"assets/aetherion/models/item/deep/sanctuary_chestplate_1.json": "ff2e9dae94ea1957e475e1a7a13f40da8c1f3fd745608eb7d8b3d59da9e571fa",
+"assets/aetherion/models/item/deep/sanctuary_chestplate_2.json": "c110b832192252716ea30113d31db29ae4c95a46cfe74c31ee975243be691724",
+"assets/aetherion/models/item/deep/sanctuary_chestplate_3.json": "9626aee8ddb4664fb29d4853433400f545be1ff980c4bd9265872385c6d38ae0",
+"assets/aetherion/models/item/deep/sanctuary_helmet_1.json": "b80629bec73da268c447ebf501cbcd19642e5a30681cf8efb180f2dd9d977cef",
+"assets/aetherion/models/item/deep/sanctuary_helmet_2.json": "3729324a0ceea14cbc41bd282abfc4826b4fdea75c4977dc1ab4cda454893a1c",
+"assets/aetherion/models/item/deep/sanctuary_helmet_3.json": "85330e2e1a8b3760134cf63433371338542a9594c13f84cefc2c5e1b7a11bdb5",
+"assets/aetherion/models/item/deep/sanctuary_leggings_1.json": "29d570f190c9c196e9abff599f708dfbcf9039db012c04cac003117b471e8cc4",
+"assets/aetherion/models/item/deep/sanctuary_leggings_2.json": "59337c7bd16727951ecc15d0a1f7deee66296ab3f95935b8b08bac32f1d7310d",
+"assets/aetherion/models/item/deep/sanctuary_leggings_3.json": "64dc325c88e76d0b1f086ad9bef42fd05e8d5a21a65b29abb22ffbffbb8446a0",
+"assets/aetherion/models/item/deep/shade_boots_1.json": "ca8a1a80404a996d7194100966b830de91d30503560daa0dc952c8cff739931a",
+"assets/aetherion/models/item/deep/shade_boots_2.json": "906dd7814a2bd218b879dffeb753c38642a5067062aaa7a6357cebd441d5b240",
+"assets/aetherion/models/item/deep/shade_boots_3.json": "b11d6219e3235eb887bfcb54dde9d89681f35da79455c9a07b87ab7d4483504d",
+"assets/aetherion/models/item/deep/shade_chestplate_1.json": "bf27176f1b9c58294ebd89e179b2632d9e7d8eb0187972e49c7c0f9005730bad",
+"assets/aetherion/models/item/deep/shade_chestplate_2.json": "73beb93e2cef52ca16163ca02f8d92df13bc927a8564105dec372d808dd476ea",
+"assets/aetherion/models/item/deep/shade_chestplate_3.json": "93ac7a3f3e495477e30ba64a03fb07fce25e020d7e6036550452b258d492ef3a",
+"assets/aetherion/models/item/deep/shade_helmet_1.json": "bbad1d4775b672b9a23375a5c019173bab93dbe5963bb3e39342ae1f22165748",
+"assets/aetherion/models/item/deep/shade_helmet_2.json": "0a2f1456ee69ab630f10e9010de6b3029bdd91374b55f0570b3fe5343495bc44",
+"assets/aetherion/models/item/deep/shade_helmet_3.json": "f3f0d4015dc6eb7e2250da4af728c4a77a29cb184dd796245a9f6a81ab9f23b9",
+"assets/aetherion/models/item/deep/shade_leggings_1.json": "8c64a1cca9a15f8e1cbd6883ed0ad73bc45199102ec52bd433ae7208ed6b1084",
+"assets/aetherion/models/item/deep/shade_leggings_2.json": "b4cc9046c325d29d59584b78f4f222005b989257db6ed276f8389f57589c766c",
+"assets/aetherion/models/item/deep/shade_leggings_3.json": "c72fff9ab84e7f7ed98d4cc3141808a3d62be33719c226e89b91d7e45345f412",
+"assets/aetherion/models/item/deep/shard_1.json": "f3fc33269512faf1ae4a0a450feba63b4e7be49f6ad14d14ed4f0d46c1b4984f",
+"assets/aetherion/models/item/deep/shard_2.json": "633ddf64ecc3129da982dc57fa99d37c0cefe03a9b0a72aee9a653c166ecc1e5",
+"assets/aetherion/models/item/deep/shard_3.json": "845bd6f76112a369848dc246e7bfa00427a0dc10d6bd8fe025cc6817c780f70a",
+"assets/aetherion/models/item/deep/sigil_bulwark.json": "0dc95142dfd582cecadf9975dd758bfb8eb7663a5a24c5ac68a6585331aaf597",
+"assets/aetherion/models/item/deep/sigil_sanctuary.json": "41034c668506de0f810d34b8b75f246bce6c66272011b259dd8ed619ef5a0934",
+"assets/aetherion/models/item/deep/sigil_shade.json": "b9b77f4a1546f736bf921a3a0fb2537cef38503b40f8e955b8235b2a4c362ddb",
+"assets/aetherion/models/item/deep/sigil_spiritbind.json": "6cc4146d30f7c9662dc670fdbcbb3f73134e1524f61963b997b95f22c8f6a9bb",
+"assets/aetherion/models/item/deep/sigil_vanguard.json": "1bbd277dd6fae4319eaa4fdb948c9937ef80ffb61f7a2d8bca2b15894f7d9052",
+"assets/aetherion/models/item/deep/spiritbind_boots_1.json": "b865a66176e3e500758a10b17beb3124eb4a0e5975c6d708b17605bcb8b3989a",
+"assets/aetherion/models/item/deep/spiritbind_boots_2.json": "d4bc952f375fa9543d2d5045702aa3c8b744963d99a1a144825ecc919c4af837",
+"assets/aetherion/models/item/deep/spiritbind_boots_3.json": "b0c8356dfb825c602de821008a473f43a5d25e0974f92beacb51bf20e11288be",
+"assets/aetherion/models/item/deep/spiritbind_chestplate_1.json": "a0a28b0cb1c5718874ae268334b3e1e5b046e4ae9d176068699d40833bb6ec43",
+"assets/aetherion/models/item/deep/spiritbind_chestplate_2.json": "3b5b9369c97b8a430b21ff81210654e8cc32a6f95193d82a5e4ec7e1efacf539",
+"assets/aetherion/models/item/deep/spiritbind_chestplate_3.json": "317b24fb999577fd8e0e4aa6b190eb8f171d2912af8e55a2d814a82ae8383b14",
+"assets/aetherion/models/item/deep/spiritbind_helmet_1.json": "f84faec88215bd9cf59c8afb4b7bd8b23cd6252efa491e6201598942eb875332",
+"assets/aetherion/models/item/deep/spiritbind_helmet_2.json": "80d68e99af6e73e4471821d8158f3e16d2677c9b5800d4aa6f5d50a4b6343010",
+"assets/aetherion/models/item/deep/spiritbind_helmet_3.json": "3fed239f58a6e441110a7a8464b5740c6b02c3e84f8f5c7718d9368d35d1c236",
+"assets/aetherion/models/item/deep/spiritbind_leggings_1.json": "51502abd6f7256219e1998f745483c5e72cdeb20d8b0d4f0389a19ca270819e3",
+"assets/aetherion/models/item/deep/spiritbind_leggings_2.json": "9d264300d912f1676735c35f111306b9ca3c2ae75b15ca1db95e0f4aeafcf669",
+"assets/aetherion/models/item/deep/spiritbind_leggings_3.json": "ea78311192a4a7234f555bcae5c479d740b610df2ad8705a7d543c9708a066aa",
+"assets/aetherion/models/item/deep/tally.json": "d2f6392e353285a11cc21be729c0c13c2fb34b3d9cd0a0cb3af4eea486195469",
+"assets/aetherion/models/item/deep/vanguard_boots_1.json": "85cf7845d3e3fd7e46007827898a5df9b0841875a3447f4823a71b7365fe4769",
+"assets/aetherion/models/item/deep/vanguard_boots_2.json": "a4848dc4f0c1f7d2aa5a20f97042ec8bd3f6875ab2f05680f3fd6502259e969a",
+"assets/aetherion/models/item/deep/vanguard_boots_3.json": "28bc2f29bd118efc067189f88eff626ff60ab272c2f09d97fb0734cca4151484",
+"assets/aetherion/models/item/deep/vanguard_chestplate_1.json": "32c5e4252dc8b3a1b3a7702236294c44264666068dd2f1335d3b20860d749ca4",
+"assets/aetherion/models/item/deep/vanguard_chestplate_2.json": "25560365a2d4b015be3436e0ef62b84b1736d6cbd38a0b5554d5115a08081443",
+"assets/aetherion/models/item/deep/vanguard_chestplate_3.json": "b8142a76ca6c9c503c45c09b6734027225d2272579491d5e212b11d75afac289",
+"assets/aetherion/models/item/deep/vanguard_helmet_1.json": "548cbf1cf9f61c4e8325be23b536649b0cc3949c51edb4801a4eaaaca6d6ceca",
+"assets/aetherion/models/item/deep/vanguard_helmet_2.json": "ae01d9281c90d0d5e4d5b1b22047f5b4c25e239135847b6d948b9fe146565a72",
+"assets/aetherion/models/item/deep/vanguard_helmet_3.json": "0f39766d4fb02d57b98107f460e382aae1d83e3fb1d225b6935f533cfb168d23",
+"assets/aetherion/models/item/deep/vanguard_leggings_1.json": "4691ced145b810a726b8c6fa9e30224539263bb381a1e6b85f0f2d38c5e8bd70",
+"assets/aetherion/models/item/deep/vanguard_leggings_2.json": "ff3f2b44e7a9293e0ec502f1ba3027a2a4bcc806fa9076de217bc78be833c99e",
+"assets/aetherion/models/item/deep/vanguard_leggings_3.json": "b63a5bb15487e4cdafe150b6e9ad5346a622f13852e5f86a5e5110d0b8f1f112",
+"assets/aetherion/models/item/weapon/deep_bow_1.json": "5451e69c5d3077e7f13ac3c8e3cda72a70aeea9101e7aed2ec7a139f6929d219",
+"assets/aetherion/models/item/weapon/deep_bow_2.json": "134e780c29728110579aa867f38ae6dc627a3969f1e5af92a9ec64f85aabed68",
+"assets/aetherion/models/item/weapon/deep_bow_3.json": "702d7ae61e2e4b5d6900cfaf13ae433bbc62488a673ea5c6c7b6f47f46936a79",
+"assets/aetherion/models/item/weapon/deep_frostbound_glaive.json": "efebed7d26ea2ff17b38501ce3dcbb4651c1a9359796e87a7bc56bca1c29a640",
+"assets/aetherion/models/item/weapon/deep_maul_1.json": "3b165d9ed5ed40274545bdbc2e27c26a332d766942a3f3ce3ae6f2ad1a8739bf",
+"assets/aetherion/models/item/weapon/deep_maul_2.json": "3dd1c5320a5fbff0821cd524fe3870b58d7e87a7f5c1d47f368fcd7ad3a05604",
+"assets/aetherion/models/item/weapon/deep_maul_3.json": "65c14a8c56ef280958f64a782baddc2aa05d33edb6ff0af8044140f2ec95717d",
+"assets/aetherion/models/item/weapon/deep_sentinel_key.json": "b7ed5da5046355810e70c8c45475feb26dcc7265a9248e12fb3b474c6b94d83c",
+"assets/aetherion/models/item/weapon/deep_staff_1.json": "538265c06d212158e123d04472630055cd087d345d939adc222a5c17ea5ddd34",
+"assets/aetherion/models/item/weapon/deep_staff_2.json": "2eec81b07b3dad3fa60e2e6231bb754f2e3562e00968af1d852686d3d13f1a94",
+"assets/aetherion/models/item/weapon/deep_staff_3.json": "e638cd4b69ceef96664e16651d39ed5554b0013094fcc3669fde565875121824",
+"assets/aetherion/models/item/weapon/deep_sword_1.json": "56e315a4a3d405b7928c1b8e2b2949ab59c8e1e0e0087f73f43bc59d11fa1f24",
+"assets/aetherion/models/item/weapon/deep_sword_2.json": "1a4bff908a2d3c167152ffe6122a18523d06a31174ef8c339da97bba9de55751",
+"assets/aetherion/models/item/weapon/deep_sword_3.json": "fb4ac3777fe417de4debd53bc57ed877a91f6ddcbc28b84138e47423dc61891b",
+"assets/aetherion/models/item/weapon/deep_wand_1.json": "fca47ea4635b38fe555019325de0274be6b284b8f3cc1497e02bf65daeff4ade",
+"assets/aetherion/models/item/weapon/deep_wand_2.json": "a9d67b7109ae4c0c58e002456aad516166d12584691b80ad37babc415c8e7c75",
+"assets/aetherion/models/item/weapon/deep_wand_3.json": "66201b721ad82328ebf5e8f61cddf84546ea448c1248d66290e91741ea219e70",
+"assets/aetherion/models/item/world/dgn2_anchor_ring.json": "c75edde9a4b207a43c5357e9f4d15eb40f7098d300ad252f728ce79a690b70ad",
+"assets/aetherion/models/item/world/dgn2_armour_stand.json": "f9bdc4fec32642d93fe705d2288cbfc99a9591242059f322f91ccb71fd60f44d",
+"assets/aetherion/models/item/world/dgn2_banner.json": "6f8dfe9c01772790ef9041b91446779be197a49f922981dd4576b7d92b3ea2a7",
+"assets/aetherion/models/item/world/dgn2_bench.json": "ee56493548cbf6d61d3577c0ff4920fe676c9b80902e68add6fd6ca6ea9155b3",
+"assets/aetherion/models/item/world/dgn2_brazier_cold.json": "bcf28932723546318cb3a9b23990c2b5304060ea3342be677110fafa625f67a0",
+"assets/aetherion/models/item/world/dgn2_brazier_dead.json": "29cdf7f2925e84aec6d2db554938d645438348d3b4e203dcdde3195d37aa50c5",
+"assets/aetherion/models/item/world/dgn2_bunk.json": "97e58f41dfaa1dc0eb0b7cac37f6f856ae060b881c717ea84bcbfda22ee98d09",
+"assets/aetherion/models/item/world/dgn2_bunk_snowed.json": "072065767fdefdacb9205c532ea57976631ad72de8e8c3e2097ba5b6eb518495",
+"assets/aetherion/models/item/world/dgn2_capstan_bar.json": "43eabbfc35351f69834158ae4153423ed423f8cb9360e366750fd24e860bf6d0",
+"assets/aetherion/models/item/world/dgn2_cask.json": "551ae36f718585358fdfa0b6e0bf8b6a5e6e5063d46fa7f1d1531dedeb57c2d2",
+"assets/aetherion/models/item/world/dgn2_cauldron.json": "089486063cbbfffe91dc7321add5fe7c67dc32148a2c1be7d44128e6e40847bd",
+"assets/aetherion/models/item/world/dgn2_chair.json": "a36f8e21053703f5e48f66223eef4208e22619b646b0b6182a310f36935a579d",
+"assets/aetherion/models/item/world/dgn2_crates_frost.json": "858f1d990bf0a9610db067dee3c1d9a816eb65716db4d24a5d49abab8d44d2c4",
+"assets/aetherion/models/item/world/dgn2_door.json": "1a97a787e085ce4fc923e1fed1d5c78369252b150f39b5755400043188a29fc5",
+"assets/aetherion/models/item/world/dgn2_frozen_guard.json": "d22406ba13bd068f14404d2c3c3a22fa9cc851545d02ef1c600c5d6aa35e1d5e",
+"assets/aetherion/models/item/world/dgn2_frozen_horn.json": "cbd6d1e07eca5eb6fd0be0b67320bf76c185253a2f4fcf303edc4db8935e0abf",
+"assets/aetherion/models/item/world/dgn2_frozen_officer.json": "fe072c1ed6ea8c70af0461ee4b04e69689d8a4ff151990ebff43c3061cf0bade",
+"assets/aetherion/models/item/world/dgn2_frozen_push.json": "50fe9a9d2f2a208af6e3ec7804b356a5d1105621236f912c348593cc33bb1594",
+"assets/aetherion/models/item/world/dgn2_frozen_sit.json": "5d85eaae34a2a97d34ac193c54fefd0a665ed8d8935e7c8b91c7d0a62773688b",
+"assets/aetherion/models/item/world/dgn2_gate.json": "6c83009bb572045004eded516770c24cffa152efc0c75efa068cc26894a25248",
+"assets/aetherion/models/item/world/dgn2_gate_raised.json": "6dc610cf3a6fe830872b0c00c185b87f1a73c9efb1d10eda50479b83d603c676",
+"assets/aetherion/models/item/world/dgn2_grindstone.json": "2b19106f56bfb5c2d068f1c26234827842305bfea0ab4a0e74fd7715075ee42c",
+"assets/aetherion/models/item/world/dgn2_hooks.json": "6b337423d6cda1880fe3c1775168fd5bff729a999e96980b7291844ccf7d9ee2",
+"assets/aetherion/models/item/world/dgn2_ice_spikes.json": "c81198cc0f85aa6066c88af2b05a42862d0a60c3999c74b8f4314de7cb2eb155",
+"assets/aetherion/models/item/world/dgn2_icicle_big.json": "7ae5f42366f3278aaf8cfa70d4a492d6be23f14cdc90aae180241f09ba2e5e68",
+"assets/aetherion/models/item/world/dgn2_icicles.json": "d2bad267941367cf85534a82895dcde8aa807cfb09ac1f365de46fac5f526240",
+"assets/aetherion/models/item/world/dgn2_icicles_wide.json": "e3dd9443c83392e3611de09da58e1c88c9c21992e2c308ecf105c11c40995723",
+"assets/aetherion/models/item/world/dgn2_lamp_hang.json": "22bbe6b01f97a4633ff36c99ffd9578de3a0b25f41df9c187b1ff4f783d72f01",
+"assets/aetherion/models/item/world/dgn2_lamp_wall.json": "580031c443360f23a1973230adfd6c856f232a3e38da4c64e13dcbae56ce0967",
+"assets/aetherion/models/item/world/dgn2_locker.json": "8953d911eab8822ad0121e9835e5bf81a5cf94b4fe68e09dbed1ce6c0d028acf",
+"assets/aetherion/models/item/world/dgn2_map_table.json": "2ef0cddd4fb11f5641bcdc75f223526165674f488ef686a101e3defc66c8ca93",
+"assets/aetherion/models/item/world/dgn2_pay_chest.json": "168087800cbfc96422e34539a90b4db4a8163fa1b13226235b48dc129c2b63f3",
+"assets/aetherion/models/item/world/dgn2_pell.json": "42b60506f35d3092605ca319c0b9fb714a7324a7a7ca0d0696680d104b4af940",
+"assets/aetherion/models/item/world/dgn2_pots.json": "71601e8b17fe6d1fff3417746bd1bd4120140fe6579b733dc1090a27fee500b7",
+"assets/aetherion/models/item/world/dgn2_rack_arms.json": "ce9596fc5d19e1460ef2fe51f1769122627371237d169fde99125e534ef34d47",
+"assets/aetherion/models/item/world/dgn2_shields.json": "15f133b9b89a9f02295c2f360a5dbe495f6a86bc9aee8b211eca2d532ac7f2cb",
+"assets/aetherion/models/item/world/dgn2_sluice_wheel.json": "21b7b14bb0957a595fe9a0c6a62ad55dbade27d7c206cd091dbc45b83c8b69c8",
+"assets/aetherion/models/item/world/dgn2_snowed_man.json": "d675bf32fe4cb57a74dc7c1b5a0bd060e3adf56dc71b618ec0d4d65cb03b3e1a",
+"assets/aetherion/models/item/world/dgn2_spear_stand.json": "c6e78b1ae07bb1e4a62a3403603958d61de2eec874aeffd25ac2ef9b587dd9e6",
+"assets/aetherion/models/item/world/dgn2_standard.json": "2eb1f64d2e7b37a96b9d2bb378a66ca0adc7e6a402d40ded9de67d87d9cae61d",
+"assets/aetherion/models/item/world/dgn2_table.json": "1028555ba5f3b1648fc739395eea538e3e3092d8a2285ee83afc3aec0fb092e6",
+"assets/aetherion/models/item/world/dgn2_target.json": "fb48b18ee70271f253ca19c5192b6bd9a8befc2de8b07303c7a3e5d8d2271f83",
+"assets/aetherion/models/item/world/dgn2_well.json": "ed046bad94d24271c7540c00e00b625f86d7302d7334c3e9494c8b8efb1d3e43",
+"assets/aetherion/models/item/world/dgn2_winch.json": "22b48af4f99064f1c87854286be0520086ada7b7bb30827ec2b7de0f4dcb4b68",
+"assets/aetherion/models/item/world/dgn3_ash_bearer.json": "d24fcb7fd63329d48dc531038f54cf0ce208a7e812e3ff971e10189bef784c13",
+"assets/aetherion/models/item/world/dgn3_ash_heap.json": "b919ed43ce7968fbf7a9dd6049433d416aed3285361a056d73652110ae4c6942",
+"assets/aetherion/models/item/world/dgn3_ash_kneel.json": "ec03d613adedd744043be2d102769b6492d9eb9f69ed5a532686d031e8292bd4",
+"assets/aetherion/models/item/world/dgn3_ash_pair.json": "c525c74a79db8de20305eea19ce846f2690d40c660d9c0bcc4889b0a53e4c1af",
+"assets/aetherion/models/item/world/dgn3_ash_rank.json": "b10ad25f9962fe3ca5faf4b9da6bebc2ef0e528dcef2a9b1e3c3d2b7d5bb06d7",
+"assets/aetherion/models/item/world/dgn3_ash_stand.json": "f9254601387dc744247a84077a39180d5f43733703bb5acf8fe1e6bead6c70ad",
+"assets/aetherion/models/item/world/dgn3_ash_wait.json": "e7ccf941a2b1f0d4e0ca6347dd7a67e68fdaa5ad5eb4fccf29a2b5ee209c46da",
+"assets/aetherion/models/item/world/dgn3_banner.json": "dc19644e9e9abeb5fb6f2301479b46efd3439cd620f57951cac1ce79c908135a",
+"assets/aetherion/models/item/world/dgn3_bars_sagged.json": "9b3f011d5b0cc61d863d795c8e680c40c29e8bd142e8aef336c9de35e68347c2",
+"assets/aetherion/models/item/world/dgn3_beam_fallen.json": "b7e64277a96cb7598c4baeb128773c5ead78b8a4cde9014f3417ff002fcaac67",
+"assets/aetherion/models/item/world/dgn3_bench.json": "ec70dead08d2d87d746d96a6fdf4dd11bc1db06c74a4caa81628bb5810d0b81f",
+"assets/aetherion/models/item/world/dgn3_block_table.json": "f7f2e50dcc41aee9f42258e12d80933059a9674ecb27cacc19df927b6805d3fd",
+"assets/aetherion/models/item/world/dgn3_bust.json": "291c4124b468d62c837f4b66d7a9a9775f84bff4ce185bdc5b24b81d1d0543c2",
+"assets/aetherion/models/item/world/dgn3_chair.json": "c7963931438badf238fd6fc24310d7a571f3c2c61af58586436f19145b0f3f7b",
+"assets/aetherion/models/item/world/dgn3_chair_ash.json": "73722f861d677b593c3b023bbe674533c221e1b0d539b7b90ff775efe76c04f9",
+"assets/aetherion/models/item/world/dgn3_chair_fallen.json": "9538787b7f5a933f8695cc8e377fb336cf85e1f4abd77834297ecb045b166c79",
+"assets/aetherion/models/item/world/dgn3_chandelier.json": "2af4c96d3d88d5faa59abcaa78a6dce46e24ff1fec4fa5c1ec9dcd7980c9c59d",
+"assets/aetherion/models/item/world/dgn3_chandelier_fallen.json": "ced243febde8e73b001b0aa43c2ac130d47d7a66197cc5cc46209c54c85f259e",
+"assets/aetherion/models/item/world/dgn3_chips.json": "cc9b5a261a20e128cc7a2519a7e1d56ec57c06ae42976b82f5a07b37bce93dc0",
+"assets/aetherion/models/item/world/dgn3_clerk.json": "018604d369544faaeebed9dad313f0fd5a3c02eeae15f2fd5155c27c2cb09aab",
+"assets/aetherion/models/item/world/dgn3_coffer_gold.json": "ba881eb4b203f7476c1dede854f04f04cdd00f3575c1a2a9cae174bbb81976c3",
+"assets/aetherion/models/item/world/dgn3_coins.json": "d0a5f976ec1359a97a511cc6dd4dd84b8703a925a540727b15d4a670a1adee21",
+"assets/aetherion/models/item/world/dgn3_council_seat.json": "8d0ad681b8e19f95f2c1d5f8f22302d6e8d7246cfebd5d97d2032ce80c3a0aed",
+"assets/aetherion/models/item/world/dgn3_counter.json": "8fa142de7ff2f9475bf8d2bc8475fced74e09fcce227e96246dc14e496d41577",
+"assets/aetherion/models/item/world/dgn3_crown_rest.json": "d482b7e154b5e2056e2de209ae7a7baa230c8ad5c9db49dd4fa8ee0941812446",
+"assets/aetherion/models/item/world/dgn3_desk.json": "36b66d2e6f7da68462ad7376b102a2fa67d8a3673952e2f015fa8cc55685f92e",
+"assets/aetherion/models/item/world/dgn3_door.json": "66091d1b64bcb3d74b9c12b60bf5bea27cd0cb1009601c841eed8170d034df95",
+"assets/aetherion/models/item/world/dgn3_ember_bowl.json": "7284d923f5529c0ad369605e4093fb47a8ed5131b0ab9cc430e96fcb8594b9d6",
+"assets/aetherion/models/item/world/dgn3_ember_seam.json": "c3239cf6541c832ab88ae81332ea2ab849dd9e053ea7dcdb9b295992fb0d9069",
+"assets/aetherion/models/item/world/dgn3_footprints.json": "c26cdf0f6a0503d83e1dbd1d63458aff143c028698caa5667206dcc27e4ec2f6",
+"assets/aetherion/models/item/world/dgn3_fountain.json": "2eab15faf2513566b559fbec53aed8cd10b51fcdf8905bf7457fc7b546fef41e",
+"assets/aetherion/models/item/world/dgn3_gate.json": "e73812d93420be5ed3d7024280017434f9ed6283cca58cc05ecd2c2a27ea4efc",
+"assets/aetherion/models/item/world/dgn3_glass.json": "8ca30360ed5388cac2de91b17a326aa5e7fface5f1d85992dc8df9f951cceb71",
+"assets/aetherion/models/item/world/dgn3_gold_heap.json": "6f03a9666c60d6d23266b371d89822339d1fa19a3697f68727c2719e4fbb4a3b",
+"assets/aetherion/models/item/world/dgn3_harp.json": "cb5654ceb37217a83f3fcbfd13b5276cfb48a2d2fe00e46cef62f69086887093",
+"assets/aetherion/models/item/world/dgn3_kettle.json": "7d3d8556f3dbab149648c4ea5a4c0f81911cd6987a267262032b5b28911eb21b",
+"assets/aetherion/models/item/world/dgn3_lamp_wall.json": "f7aae3b983a2c5e316d1a67eec0bec0c59affc115cfe2d0815e8843deb1a48c7",
+"assets/aetherion/models/item/world/dgn3_papers.json": "0ac511db3a3caf785b207f8e5979ccc339106078953292d79ccee0b0020763b5",
+"assets/aetherion/models/item/world/dgn3_pew.json": "5e7879a3581db4e0f3cb30c470d03492d395a9d878af6161ad02b300329cad14",
+"assets/aetherion/models/item/world/dgn3_pew_ash.json": "cd20b973ce5850610b4ad574a9c18013175250c8e67d534616a0984214254674",
+"assets/aetherion/models/item/world/dgn3_pigeonholes.json": "8dacd4bc5df1761cb0e71933b9ae465e298974099283b7f5b9de49a37dbf1d37",
+"assets/aetherion/models/item/world/dgn3_press.json": "f5802f5ee27dee92cf22571ddb8f532dd708003dc1df3132c311c8ef5f47a5ce",
+"assets/aetherion/models/item/world/dgn3_regalia.json": "455cee2e7cbb31bb045c0946774240f9aada65696139d72365a934551a4f44d8",
+"assets/aetherion/models/item/world/dgn3_robe_stand.json": "a6df9c955bb591354874a455bfc252171aa2817e5b23f24619cb663a5a8eb9d3",
+"assets/aetherion/models/item/world/dgn3_rostrum.json": "768f102b45a5eaf12c7fcbaa3ae55333d02bd9ff7fe7caa6cbdfb767f82611b4",
+"assets/aetherion/models/item/world/dgn3_round_table.json": "1686b64b06755f3c0d1214048d241cf8b57b9c40ba25523857807af46fd8aff8",
+"assets/aetherion/models/item/world/dgn3_scales.json": "284912bbc97da422402b6e5e75717f81a54034e131572a6b95176a4fdacdfa6d",
+"assets/aetherion/models/item/world/dgn3_shelves.json": "57aa0cb26643241e2fb26fad1bb37f4eb039a573346d8a4d43aaf6d40180ee3c",
+"assets/aetherion/models/item/world/dgn3_shelves_ember.json": "730a118b416d20d8d65796c1e2850ddd485c71c7f5dfa479d9964d9257a67bbf",
+"assets/aetherion/models/item/world/dgn3_slag.json": "d934e5ba0061e55fc5b38cc85161f70183b06a1425940633f44c12b65fe7b1fa",
+"assets/aetherion/models/item/world/dgn3_spit_rack.json": "e5de933f3ba4ddc3bbc42f7b83a44f55f970845313a20d9fac0d49f82f1af62c",
+"assets/aetherion/models/item/world/dgn3_statue_broken.json": "c425eccf75a8dc77a234ab464f3a0ba1057ba3e6a586309d3f8ee9c808967d30",
+"assets/aetherion/models/item/world/dgn3_statue_king.json": "2a1cb66756f73943b20fd3d4df0f44a21a2f15a04dd0df07df6f6e1def747f7c",
+"assets/aetherion/models/item/world/dgn3_statue_king_b.json": "e914c7bd4104df34d2b840719a1d72a4bfe41fd6852702d0386133005dd88d0a",
+"assets/aetherion/models/item/world/dgn3_table_broken.json": "3de150607ad11db5a94ae9b3458a04d4b88189593f8a77d7dc4d5d8448c30add",
+"assets/aetherion/models/item/world/dgn3_table_long.json": "6ad77a4fa47eb67cf1190d61decd05453848cde44c25d9fada93af50f6eb69b5",
+"assets/aetherion/models/item/world/dgn3_throne.json": "1ba6a7234b393db0b60d3710e0e0a995b0967fcf670c534ac825651fb05aaa01",
+"assets/aetherion/models/item/world/dgn3_throne_ash.json": "ae99098467c1e58f67dbfccf97bf2e50f9c2a1018288263992f1676ca16303a0",
+"assets/aetherion/models/item/world/dgn3_tree_dead.json": "7ed6a51621b6dc6858a136db0e74e029534bf21c1705163f57b65a5f211c9a05",
+"assets/aetherion/models/item/world/dgn_altar.json": "41cc32c951de297702b29174bb7eb713fe034507ec192e5daa498d6c53d3a93e",
+"assets/aetherion/models/item/world/dgn_anvil.json": "1501bd6ef33e2b551f1a53332ad3d01ba5b07add8590f90cf1f6a53f10f2d70f",
+"assets/aetherion/models/item/world/dgn_armour_stand.json": "aafb4010765324c96a56848ee35c086b5a931109d920ecd9d664c2a5f541282a",
+"assets/aetherion/models/item/world/dgn_banner.json": "995a28bca08651929f120363727435fa830d1636b60936b331322e713769e4a5",
+"assets/aetherion/models/item/world/dgn_barricade.json": "e1cf2fa8f13484362eb6435242ab342f03a9962dd083cc1dd4389383651118c5",
+"assets/aetherion/models/item/world/dgn_barrow.json": "fc7d62f53dadb12d7d72d7e4c626c7a453edfe12d5017b739df6ab0d2bf0c64b",
+"assets/aetherion/models/item/world/dgn_beacon.json": "10e24a89124d5dcf180297c4ac4e23f565cd5a20f118bbf97256d3ad208bb576",
+"assets/aetherion/models/item/world/dgn_beam_fallen.json": "4b0a9c12d807e8298c79088e55591b3c6ff9d5fcb8b60be3ba9f30a81fb0986b",
+"assets/aetherion/models/item/world/dgn_bellows.json": "0b692951639a74eb7eb7539df6b62b22714d8cad4fe75685cde38523b6e210dd",
+"assets/aetherion/models/item/world/dgn_bench.json": "5c99e8ca293875386ab70dd77bf38a2fa49c2935e3717f19e1d098a7f75ccd81",
+"assets/aetherion/models/item/world/dgn_bench_over.json": "06135e927953f72427369041558e3056ba230493df9e36ce26a402a0d2a6b588",
+"assets/aetherion/models/item/world/dgn_block.json": "ea3e76fbe063509f050ae136d251102d9602d2daa382fe04771a55cd1cb2f2a1",
+"assets/aetherion/models/item/world/dgn_bone_wall.json": "f112445cf300fb25467442486c32f2df4620e509dddcece136f4eb28db681d5b",
+"assets/aetherion/models/item/world/dgn_bones.json": "e52255bec833bbebaa3c86263fff620cbae454473d70d8ad0e70b3f21916a119",
+"assets/aetherion/models/item/world/dgn_bookstand.json": "b6e55a883672536fc5ca9759efceea7ee2f6d47ce5f028f9b2bc0d40377b6c1f",
+"assets/aetherion/models/item/world/dgn_brazier.json": "b10f994838ad0ab5219a4074a3dd64febcbc4283c4512724ba6bdb919cd6e937",
+"assets/aetherion/models/item/world/dgn_bucket.json": "0815da939d8792a6aae36c4c4ab5391d7c6fbb571efc46bb497c17483374c079",
+"assets/aetherion/models/item/world/dgn_bunk.json": "f72ac5d5554fa7016a62938350d47b3eb18bae7635d36871abdcb202d051b399",
+"assets/aetherion/models/item/world/dgn_bunk_torn.json": "491a15a6f14ca3f4c7d7bab61aecdf17ceb8a3f6179c20459364ea5bfee60358",
+"assets/aetherion/models/item/world/dgn_cage.json": "1ea82dcf6390928b6b8aac400311e94ee8ac532767649a790cb950f7de278a52",
+"assets/aetherion/models/item/world/dgn_candle_stand.json": "2b8decd642a88821c00285a941c11cf371aefb69a1ab7c4b12ff7eb957c8be13",
+"assets/aetherion/models/item/world/dgn_candle_wall.json": "259fd8ba48d0d723b72ae89aa8b637ebd831882cc5c6daa73e723de4ad5185ab",
+"assets/aetherion/models/item/world/dgn_candles.json": "a7764f73d42c8e5645a261d60242450e942f1c64f59929f1fdd7ec9ee4ca33a6",
+"assets/aetherion/models/item/world/dgn_casket.json": "ddf2a432590d8f30bffa10acad4f7485e61e3f57447c0319f5142908c3dd78bb",
+"assets/aetherion/models/item/world/dgn_casket_lid.json": "f73beacf034b6d36c5aee34c064871ba09ba3d40c1b9cd9f604d47c1d62027d0",
+"assets/aetherion/models/item/world/dgn_casks.json": "1a9570d109257c69b17e7de89ab644fbab5cf9bef9016d4ecd6093b9cffacc79",
+"assets/aetherion/models/item/world/dgn_cell_door.json": "781fe69d898a1c253dbaa5ddc2fd9fdfe8aa885664f349bee5bae8abea05535c",
+"assets/aetherion/models/item/world/dgn_cell_door_fallen.json": "249c48dbea2f102f467ec10d4086e4c7dec7f8697f7dc938a92ad5a5833da4ce",
+"assets/aetherion/models/item/world/dgn_chain_pile.json": "e68837d414ad37e76c882d84f0e54ff989cb9bb245fcb5ec9b3f5293d62ac732",
+"assets/aetherion/models/item/world/dgn_chain_rack.json": "876cbdc868f5e228ff2fcf629876d46a162011aada28e410dfab6b7f79affafb",
+"assets/aetherion/models/item/world/dgn_chains_hang.json": "b993a0ef3cbd2c426d3bbc8698b906e47d7cc3ae98cee555d83099d8bb4ec030",
+"assets/aetherion/models/item/world/dgn_chair.json": "7ce9f5cb888389509fcfcaa4b38046fece7093b3bc33be901e9ca3ce20d7dc73",
+"assets/aetherion/models/item/world/dgn_chandelier.json": "b62ee6061d8d1bd1b37627fd9cc7790e2cbe7020f85087cb0bc84c180b9c11f2",
+"assets/aetherion/models/item/world/dgn_coal_heap.json": "7e0227595edb048ebb59cc3e9b5eb0fe8c7aa7c89f3f2f8ba5913bb50f184e88",
+"assets/aetherion/models/item/world/dgn_coffer.json": "ea04446bfa432ec4dce673500fd36559e03ee32f5457f824b5b2206c419b2863",
+"assets/aetherion/models/item/world/dgn_council_seat.json": "18c658363addbaac992ac95f5163813d871154f3f386587d8e54ba0275f18825",
+"assets/aetherion/models/item/world/dgn_count_lectern.json": "8b32b899ce4a6b7a84e923feae2be95e13168ea87a199c547efae7e4629d34b8",
+"assets/aetherion/models/item/world/dgn_counter.json": "c4c357655be58cabd5f26b0e0f4250a02be5cbc2dc3382c42fce1244ffa0f879",
+"assets/aetherion/models/item/world/dgn_crates.json": "04c1d324cc8749b76d7a88178e6ce9c7cf29a3ed56fb13bfa23513420d41ba67",
+"assets/aetherion/models/item/world/dgn_crown_banner.json": "3cb82a53c996e7272b0e9287fa62e3b2279b2bc771035d7bfbc52be6951e874b",
+"assets/aetherion/models/item/world/dgn_desk.json": "3dd5dbf1898f1062dce4efb1c5fa982c7114b0a36d01dd49d3dc03a4ab4e249f",
+"assets/aetherion/models/item/world/dgn_door.json": "1b769e901ad4c056823d25c0e49dacff53dab1b3adcae6152083276b3a26b1ab",
+"assets/aetherion/models/item/world/dgn_drain_mouth.json": "2c11f654aeecfe47acd4bb065302d6d8449e8d416e8527829f24ecbcd85d5d59",
+"assets/aetherion/models/item/world/dgn_effects_heap.json": "611e33796e6247dab60ca01009d5526a844c32b23299cc8c8909a3091f6ec0a9",
+"assets/aetherion/models/item/world/dgn_forge_tools.json": "661b96ec8cd833b3d931981abd3c7cf87c87ea623ba0016bf37cdce85b6147da",
+"assets/aetherion/models/item/world/dgn_gate_ember.json": "c08a7363fe9d8fe40725b1cfe86074e1b728d4bbd124f5c1a34da170f30757c9",
+"assets/aetherion/models/item/world/dgn_gate_frost.json": "ee944f9620eb39f0636ab56fc9d9406e21d910d3ae283b52cdb29d7883dc7f9c",
+"assets/aetherion/models/item/world/dgn_gibbet.json": "03945b99532e90050a7017f6175fbebcf803e98282e9b302b9b395c96ffb7869",
+"assets/aetherion/models/item/world/dgn_great_gate.json": "99691d44ce30b991804e2cc5285dd367c62d8a591103c9d960b2092da6b3050b",
+"assets/aetherion/models/item/world/dgn_great_key.json": "817aba5cf52b98a01472c3afa2f06e209540245f8085a05c281a04daf88e2b0d",
+"assets/aetherion/models/item/world/dgn_guard_shield.json": "246a4fca28d391414ddbfe5726380f0e93698a99cdf5690a5821b3d352466f98",
+"assets/aetherion/models/item/world/dgn_hearth.json": "44bd939a6baba5f0d6bbfa15f75b965bda4002e3cdd51fc92354119ae1e07fe7",
+"assets/aetherion/models/item/world/dgn_hearth_warm.json": "f6ba78cf3aedca7ee36ff70eb4809c55a844952a558b981e4e9cf50724301694",
+"assets/aetherion/models/item/world/dgn_high_seat.json": "c3b26736ee1e4be4ce0faf3278c3743ee0312fd91f7a119df8af310b1ce065c9",
+"assets/aetherion/models/item/world/dgn_hoist.json": "593714805a0e76d707556bc0b8a936506a84c4e09a0299a46442b002bc3fd445",
+"assets/aetherion/models/item/world/dgn_intake_counter.json": "6eccabf186426482e8fddbeb1e4e72065552171f1f83bc9b69a59ec7d9e9eae2",
+"assets/aetherion/models/item/world/dgn_kettle.json": "2c217c166187f6a4dda992bbc804f499d38748d43477808f2abc1ece13293fb5",
+"assets/aetherion/models/item/world/dgn_key_heap.json": "d22ee0c05ce8831bf44aad09783e1e933819ef54ae51da80da96e9ddc6b8192d",
+"assets/aetherion/models/item/world/dgn_keyboard.json": "c56f21b6f3ec042a9c48c2daeb0e9ca9ac2335bbd80f429fef5a20c366aed083",
+"assets/aetherion/models/item/world/dgn_keyring_lamp.json": "500620527f01144c0195d97f52e59a9dd782c6e74218545e86072573d3fcd057",
+"assets/aetherion/models/item/world/dgn_keywall.json": "b0ce79acba0180da93494033363255fb40cb48f0b2bf6db42f129af925e9d267",
+"assets/aetherion/models/item/world/dgn_keywall_bare.json": "1a4d9c763464f971235fb53484dc56613ec4c77326105f0d236808d7d1c8def8",
+"assets/aetherion/models/item/world/dgn_kneeler.json": "ca2a770448b2a2a439d743ee9e6e7162ddd27bee2d22c7e716cb5af1c2add5b0",
+"assets/aetherion/models/item/world/dgn_lamp_hang.json": "e29110d13eef60aa9d7d27eec7f1963fcabb0e4796bf8963b55495e7b244a858",
+"assets/aetherion/models/item/world/dgn_lamp_stand.json": "d5492ff67a5741e3c8eb0670dc2e6e76a5b62897392826c85730cd737d47d8eb",
+"assets/aetherion/models/item/world/dgn_lamp_wall.json": "02038c5b9ee09fdfaf7343bd536b56bedcf7621c8d2f0e14256c43eb7050d1b8",
+"assets/aetherion/models/item/world/dgn_lock_bars.json": "890c443d6cdd5af5afd87f826bb208fba035bea6cf9cdd6cc8ac31c450744872",
+"assets/aetherion/models/item/world/dgn_manacle_rail.json": "1b567579fced48a32b22597f911de9feeb57204ec7da74f3f366e08d45432534",
+"assets/aetherion/models/item/world/dgn_muster_ring.json": "c494b51ec59985a3c4e709d4c7c4d0744af33117c7edde02b1762a4b9f01b988",
+"assets/aetherion/models/item/world/dgn_name_slab.json": "e55e1dd30b6b7996b89b8c0469fe06af63d12d51af3ae4248dae5e4063e8028e",
+"assets/aetherion/models/item/world/dgn_notice.json": "d044d05716d49ac237d43f8c6dc93138c042fc8613ec8ecfec7a74f6a1765c35",
+"assets/aetherion/models/item/world/dgn_pew.json": "8d7610a168d911fd74b89e54c97a84980c734edb6436127d154f30730f192bf0",
+"assets/aetherion/models/item/world/dgn_pipe.json": "43d46c213f8653dcd319c3aeb6b5b5f519eb2e463cdde05c2b8744a78ea4b09f",
+"assets/aetherion/models/item/world/dgn_portcullis.json": "7a0fd07c26b4fbbcc06c816fe1ed77358404dc2498db7d6d8476eaf59a395f18",
+"assets/aetherion/models/item/world/dgn_punt.json": "b42011b1c0d6caa958b6ca2d3f3214c0cc7a31e8646ad17f3cd3e27769e14c38",
+"assets/aetherion/models/item/world/dgn_rack.json": "35cfb5d48acf9bf712e3e29daf0bdb59bbd14a99ff7e1a8d4ece5f4e6e251287",
+"assets/aetherion/models/item/world/dgn_reliquary.json": "9c711bf5860ca01263ed435d1063ff6e93c1e82d259fe2bcf6ee3ccfd49f0e3a",
+"assets/aetherion/models/item/world/dgn_reliquary_lid.json": "d2bfe4247ebe401663b1bf733be9fcba6a06247c78a8beee54208231ac706491",
+"assets/aetherion/models/item/world/dgn_roll_board.json": "c5fc6a4b630e6565dcfb49bf35288f3902029850b901109d7ab37ce41ebed470",
+"assets/aetherion/models/item/world/dgn_rolls_heap.json": "c019d84ad945384700f0900eb7b7cea158d2073b25c9585fb9a7c747673b2418",
+"assets/aetherion/models/item/world/dgn_sacks.json": "8c0825993b588a99927caaf1b75470de50f3ca6a7f8072ef774541c18c838852",
+"assets/aetherion/models/item/world/dgn_secret_wall.json": "908c0da7e647fc39bef07835d6249dd215aa1359c35d4ad6476c70d98e8b71d9",
+"assets/aetherion/models/item/world/dgn_shackles.json": "cdc53c3e96107c1ff7f519738e0b548fa42730f596289532b53ffcd5f7b92dc7",
+"assets/aetherion/models/item/world/dgn_shade_mark.json": "87230a0b9f6f50c5ffbabe335951a3c69e2db19601516259baac87235fb8ed2c",
+"assets/aetherion/models/item/world/dgn_shelf_fallen.json": "cffd10700ef6e06b2c476b00ec59a2f35ebd3cb0eb10db193f7e5749c37611a2",
+"assets/aetherion/models/item/world/dgn_shelf_rolls.json": "1e447c32cc641246bba8709870b8f0aba1c989f710a5d41f0cc6b20fd39b5117",
+"assets/aetherion/models/item/world/dgn_shelves.json": "b10d765303460fda048bfec2d777cb55aa24c8e6181a27063739a218966d0a2d",
+"assets/aetherion/models/item/world/dgn_shield.json": "93f23feb899b01bf0167ed656dd8d153e16989cbb771f6133378d98ebe035ab6",
+"assets/aetherion/models/item/world/dgn_shore.json": "a74accce68e4ffcd511bed86e57c3c23cc03217d895426124b2d10c9bad70b74",
+"assets/aetherion/models/item/world/dgn_shrine.json": "715611f720d916f4c5635d9b7d06de51c3fc7627b34c7fbc4a86f7d974675f1e",
+"assets/aetherion/models/item/world/dgn_skeleton.json": "f97b0e7ae2d194210c51ee32e90a335d269837b773f7f459a94e079186ee463a",
+"assets/aetherion/models/item/world/dgn_sluice.json": "ee5c4d1ef8f338ed9dbd66e1bbbf198b8026ceb34499921b79270c318d804887",
+"assets/aetherion/models/item/world/dgn_stocks.json": "1ed8d4bebe333d36c84695363e0ac895a8531d1a5667205fa314fd9cc0b6bba2",
+"assets/aetherion/models/item/world/dgn_stool.json": "bec1a58ff8cfc2efc77667dcf177f466571c1ed56fb8edacb72dd4881dd2d172",
+"assets/aetherion/models/item/world/dgn_straw.json": "2f4d8ed7188f2225cf4ca79cb6650b313d5e19c3bf55b55f6b6ab06a5c49941d",
+"assets/aetherion/models/item/world/dgn_strongbox.json": "82d8340abe07655d7a7a669fbed5c81ccb9bbcc39ffc8d7001109d5b32705e2e",
+"assets/aetherion/models/item/world/dgn_table.json": "77296507ad2a27cdb3af02084d054269f65bd124dec11178ea69a2a3699e5e7a",
+"assets/aetherion/models/item/world/dgn_table_long.json": "a5f133185021d8681e8ae155e01f2a9359d93d627df8d77fc258896a7bc87d92",
+"assets/aetherion/models/item/world/dgn_tally_wall.json": "c2499270d383b9721e3aa6ecc7678382a519dd5b89d72a63ab9848e4d08e1251",
+"assets/aetherion/models/item/world/dgn_totem.json": "ae5b09d3c52cb157d2e1a518748c36e12aa60b959717410b5a921b103f041bb8",
+"assets/aetherion/models/item/world/dgn_tray_table.json": "43fd229af660c5c1c56d4fbbd70c218b9cc1d290c10cbe1204863de43a1b6ece",
+"assets/aetherion/models/item/world/dgn_trough.json": "162e42e7bf7af0a16446749e71e0ebc99b46f796acd74250ec7b7237f2240f58",
+"assets/aetherion/models/item/world/dgn_winch.json": "93422c886043a25db45851f193efd345031acb331f79d49c72c19bf105b8b11d",
+"assets/aetherion/models/item/world/hub_anvil.json": "b89295f4cf3f4a1b17e37e0151d41498f21a31c1fb184989003e3c5c487d647b",
+"assets/aetherion/models/item/world/hub_ash_heap.json": "07e95e709515dba8a77c7e073f4a9f079efaff9d669820f358d421f010a2d1a5",
+"assets/aetherion/models/item/world/hub_banner_ember.json": "b49ba8d35414d2e5f46fbdb3eda6fa2726b7ca777a95d86c550d3e1132f89a5c",
+"assets/aetherion/models/item/world/hub_banner_frost.json": "a61fe1709c406ad42cd63ce7883dfef86f91bd7fec683e605ba6a2e88f07b472",
+"assets/aetherion/models/item/world/hub_banner_iron.json": "5eff8f33db8f9171b78e1fb42d4a4cb8b147fe3f28a770477fcf3355e0d66c6b",
+"assets/aetherion/models/item/world/hub_bedroll.json": "9a8640a1b0c07d98b4348b2e876c64e4d03af1524ce57ad330a5b75d1d5ba8e2",
+"assets/aetherion/models/item/world/hub_bookcase.json": "39a467f79e8d4eabbf27d324de7efcaef42cfa4ff20ee26b5c0ef2e6a77e1741",
+"assets/aetherion/models/item/world/hub_chandelier.json": "372252f050dd74e29709f2da7221e12e045c7483b1adf7395665c5d7a53589d4",
+"assets/aetherion/models/item/world/hub_chart.json": "c57b7a1fb37aff98068daf3d3741c9b1eeb7436eebeb61a701d173a03a83c5b4",
+"assets/aetherion/models/item/world/hub_ember_bowl.json": "2c3af90cb8024fe8b03edb7ed835dc856f43baa5d17fd4f0a48179a9aff1e9fe",
+"assets/aetherion/models/item/world/hub_forge_bench.json": "6a4ed26140be4b9e6077c62b83bd7465061ced718a1d362b55d1d54a44af1714",
+"assets/aetherion/models/item/world/hub_grindstone.json": "886cd8b5323cf5b55d1669215d8a7f76dc36249217db66982830e91e89bc6a95",
+"assets/aetherion/models/item/world/hub_ice_lantern.json": "177f3b191bd2058215bfb31429158e29439cf237ae8ec05e796dbdcf1677ed43",
+"assets/aetherion/models/item/world/hub_icicles.json": "1036d8ec759a3976587b581f7c4d7bf69bb5620f1c017b24b56c8b0af85db352",
+"assets/aetherion/models/item/world/hub_lamp_stand.json": "aace9a8bca190652424d360a75c8ccb26fa8504f6608bed6541691fc2d0d0252",
+"assets/aetherion/models/item/world/hub_map_table.json": "8374d590efc9e34f30d57db116facfa2af65e0360f47de3dac71b13bdff9dc05",
+"assets/aetherion/models/item/world/hub_packs.json": "27af616dab232661cfb84f5933dd95a29a14970e9619f3fb18a566586736de93",
+"assets/aetherion/models/item/world/hub_rug.json": "8ab650f9c612ba294892e2364f8bf45176f01988e7f28b5aa4d3013b9df0481a",
+"assets/aetherion/models/item/world/hub_shelf.json": "54cd4c0416cf294f2360b403c66638b0d660ea8e82658a67a0482b1b957bc373",
+"assets/aetherion/models/item/world/hub_sign_f1.json": "560411cdf2deeb068c01389118ed90a3db1b169b9279f7bb1aefcff002f887a2",
+"assets/aetherion/models/item/world/hub_sign_f2.json": "5367b25c944768fa589e6dd74fff04ebcb7b43aad8346e34975d34a5e2343aa2",
+"assets/aetherion/models/item/world/hub_sign_f3.json": "d4068a199060b6790b947aaad8f8c500ae551a0a52eab6ad6599e4b82965d81e",
+"assets/aetherion/models/item/world/hub_toolrack.json": "9b3929bb41ef823ee98cf19b6dd0edce0c37ec8f1897390a2f4cb1b8b1c34198",
+"assets/aetherion/models/item/world/hub_weapon_stand.json": "9dce42c3b8b623a5238db4878b7743c7062fb1bb4e1c535d224ce4ad36cb023e",
+"assets/aetherion/textures/font/bar/plates_deep.png": "0f1a60ae9a30b45448f2b14f532b2d7e8f12063235a95a4305be3e6071e7a82f",
+"assets/aetherion/textures/item/boss/mob_f1_chain.png": "3cab33168b2974795b4f48dba6a0dee4c64e4fd13d0ca05f64e301992b537f3a",
+"assets/aetherion/textures/item/boss/mob_f1_chainlasher.png": "3dae768328ae8b5ab8067a62386fe8c3d7acf23352ad3cdabe3782b7d7269480",
+"assets/aetherion/textures/item/boss/mob_f1_head_turnkey.png": "a312802429edacac806d9383515f2e8571eceaca4cb06ddb3e49786a1ade23e8",
+"assets/aetherion/textures/item/boss/mob_f1_rat.png": "cee6feec4ea106969527b194e4b6d291225b4142ce6a3ada56b69d616ce517ab",
+"assets/aetherion/textures/item/boss/mob_f1_sentinel.png": "50e4ed221cd301b4e16da2b8c24f72e165a345a9cfde8d6c94ec48ffa8e3ffa5",
+"assets/aetherion/textures/item/boss/mob_f1_shackled.png": "b697e1da210f173fb0419ffe8f719d8140845c8e64fecd04d84287ece5a4faf1",
+"assets/aetherion/textures/item/boss/mob_f1_turnkey.png": "bca36d333d1e2e6105529cb3830128e61dbac8967912b8c86fd3a93850c50812",
+"assets/aetherion/textures/item/boss/mob_f1_wailer.png": "4eb56037eff1a3fde5b3ee9fb7e542d67288ec42a9507697cc24eb31fb2597f7",
+"assets/aetherion/textures/item/boss/mob_f2_archer.png": "2a84ab79d4be8338bedb77ef5cbf97fbaa33e0f0cff4c60192adda6c4a82af13",
+"assets/aetherion/textures/item/boss/mob_f2_brute.png": "3ab2356372aa96e1a58dbddbad66c2d0a4c0ff458d5a08f4195a3a710db1bc07",
+"assets/aetherion/textures/item/boss/mob_f2_frostbound.png": "d530a50e854203a378d33728cc0004df378c0ead138f951f4683141eba5fdac0",
+"assets/aetherion/textures/item/boss/mob_f2_hound.png": "3688da8eb071bfbfa5a9319f9020c37a9baf8d48aa61bdf1cab97bcf34035017",
+"assets/aetherion/textures/item/boss/mob_f2_icicle.png": "2cfa0bbcd808b56237c29af8d4346b8f8c23c9196d522c08ef3222ffde51e881",
+"assets/aetherion/textures/item/boss/mob_f2_marshal.png": "427a3c5012abd01a57969326690e76b275beeae97b666a09d8d38c25dbdac6fb",
+"assets/aetherion/textures/item/boss/mob_f2_watchman.png": "baf1e5aa4ddccdc41fc8044fc15c6dd5cf269f37571a8562a0cf56327336ebd1",
+"assets/aetherion/textures/item/boss/mob_f2_wisp.png": "6992c21caad1f68fbe625e0a8c2c3590b26113778f192e63fb5bdfa5ffbf280a",
+"assets/aetherion/textures/item/boss/mob_f3_acolyte.png": "da1a21c7404117bc9b43a517312d94b7079d4c918661fe53ed41c30295fae015",
+"assets/aetherion/textures/item/boss/mob_f3_cinder.png": "7b2cf9dba9de97d3b3c7ac24fa69552aac3ad0c864362830acd8b5c7b6b64247",
+"assets/aetherion/textures/item/boss/mob_f3_cinderling.png": "7928ba07a1ff8ea8d3894a0d0a5cc78e95eeab48fe322077a8c2a87a2a72bc9a",
+"assets/aetherion/textures/item/boss/mob_f3_courtier.png": "2dbf426845be59c66c5609d44054036d84669ca20c5d39210fdf0f5ce43ae0bf",
+"assets/aetherion/textures/item/boss/mob_f3_guard.png": "b8a8bfbeaabd4fae5fac9f4a97248085e2407a8b29b2403ebd9cce6ae6cce9c8",
+"assets/aetherion/textures/item/boss/mob_f3_herald.png": "73441ba59936d62391128e9623eb1f28ea591c2536518233daee6cccaf44a8c7",
+"assets/aetherion/textures/item/boss/mob_f3_page.png": "3760d07a011cc3f81582c83acca163c86d9692402c40d97efb229cad915f7752",
+"assets/aetherion/textures/item/boss/mob_f3_sovereign.png": "29c48bcdb4cbc1c5093ab8d8503894667f8b5369d7eb0e877b5bc17fc4c82cf2",
+"assets/aetherion/textures/item/boss/mob_shot_hook.png": "6aa3d58899ad82aad67d7076f7bc802269e3a79220dd49c5eacf1768850fc14b",
+"assets/aetherion/textures/item/deep/blank.png": "a901afae7bdb66678f08a39b32f8a46da9864c8a64fabc0e77a7f12b93df12ba",
+"assets/aetherion/textures/item/deep/bulwark_boots_1.png": "b1d6b70527e3382ab9fdc5670521adec0f99f2bc21fdcec64e4ba3f46068e356",
+"assets/aetherion/textures/item/deep/bulwark_boots_2.png": "193c68b7301ff3747df5b0ae0ce06facafebe45e249af14a90393ce77358b35c",
+"assets/aetherion/textures/item/deep/bulwark_boots_3.png": "34feb025a82b9fb87d1af253d56479ae1d4ae8732f840fcbafb2161f3373fb32",
+"assets/aetherion/textures/item/deep/bulwark_chestplate_1.png": "5caef1187009956f6d1fe52caf7eb2736a23a6e22bffb0aa266e3fd9bc02035d",
+"assets/aetherion/textures/item/deep/bulwark_chestplate_2.png": "20814e6ce455d86cbc3d494040fbe33e0022d19028fd65a9b10aa8740b662f0e",
+"assets/aetherion/textures/item/deep/bulwark_chestplate_3.png": "cf6cb03483ad407bf3625acabfc239f80563f1ffcf07e9a352b5caa3cf070c67",
+"assets/aetherion/textures/item/deep/bulwark_helmet_1.png": "176855d847b2f21358133ec59a20763360be19ef4838863424a70d50254b8a8e",
+"assets/aetherion/textures/item/deep/bulwark_helmet_2.png": "0d86168366e26e8d74d9b3861ebe34789899c18d8e7df98f3c716796a27fc2fe",
+"assets/aetherion/textures/item/deep/bulwark_helmet_3.png": "82ab3869dfca08010ebf12ff660111eb982fa544cc22191adaea4a3de96a33a8",
+"assets/aetherion/textures/item/deep/bulwark_leggings_1.png": "53888554aa0518a7238ca33b30cf6f5fecbc8107c0899bdf02481211be1f035a",
+"assets/aetherion/textures/item/deep/bulwark_leggings_2.png": "76b4291b82ebb7d296c9aec96f31a354027783f612718c4ba65b269d5ede5304",
+"assets/aetherion/textures/item/deep/bulwark_leggings_3.png": "c81e32b2b3fe94184b95f11e9c0569a362f27e23a0de316677fbfc37d798e534",
+"assets/aetherion/textures/item/deep/sanctuary_boots_1.png": "77ba409ea3eed1e73e077d1c6c12200de1668b867804e5031486c3d282a37e2b",
+"assets/aetherion/textures/item/deep/sanctuary_boots_2.png": "f630921ebea4da8f978d49ac9be6ab306a6e69fee94d342b17ddfbd7c94b11d0",
+"assets/aetherion/textures/item/deep/sanctuary_boots_3.png": "b14ea8ca8032df11d80dbcce4981a9a40c1797201521e7a5dde528e5d90fd808",
+"assets/aetherion/textures/item/deep/sanctuary_chestplate_1.png": "6f3782651f04825817406298af599d495272d8988e77265beb8221f6e0ab2512",
+"assets/aetherion/textures/item/deep/sanctuary_chestplate_2.png": "8f4c2bb926a3f010f097b06947bd310e01b55a29073d7557447e1b1c5a6e04da",
+"assets/aetherion/textures/item/deep/sanctuary_chestplate_3.png": "437671c34f0cf8bc72411ea13464d1910992cbb555613dc754720515d7a73bcc",
+"assets/aetherion/textures/item/deep/sanctuary_helmet_1.png": "4e04ea27706ef4e195e76cca0fa71acdac01bcf7052e983c9d06bbc89ba35214",
+"assets/aetherion/textures/item/deep/sanctuary_helmet_2.png": "4799f544056ae23c19661b80c490fc0b89679c65b7341e317562cabd743e3b78",
+"assets/aetherion/textures/item/deep/sanctuary_helmet_3.png": "8fb1f35c59d2f561def28acbb8a46cd8fb3f28e9786205a9c48d7711f28592aa",
+"assets/aetherion/textures/item/deep/sanctuary_leggings_1.png": "d47d1fbc3627aabf9111afb26cf73327679d737223782975fa307ab4f70ec081",
+"assets/aetherion/textures/item/deep/sanctuary_leggings_2.png": "97f835ea8243bca24c6d3719e58fb943f20e9ba7b8ef73f8df3c1674d2d74dda",
+"assets/aetherion/textures/item/deep/sanctuary_leggings_3.png": "75440ec650b23cefbdf948d5559cb08344977fdea6f713c4b2e0dd9a9cb9d066",
+"assets/aetherion/textures/item/deep/shade_boots_1.png": "09607f889960f9d7d00ea89fb069036bdef93e84bc8e2a11c8c2285cea7c8a7f",
+"assets/aetherion/textures/item/deep/shade_boots_2.png": "8ad28e60395a9e389ffe6a925a89b91a3da3f90e4f79666afb2b4d2a9393753d",
+"assets/aetherion/textures/item/deep/shade_boots_3.png": "b92fe7a2377a7d424f46a737a41baa6ecf4b5542ccd2ee3b0130c4c5d3edd303",
+"assets/aetherion/textures/item/deep/shade_chestplate_1.png": "4e1d3c13558f56c205960dd7f5affb0612334cbb3d4d565d0d062ceb89d761ee",
+"assets/aetherion/textures/item/deep/shade_chestplate_2.png": "b9036af0934486b5d735afb7c9bd8a9ad5e910fc8a15e33593e37bf3ee845e1e",
+"assets/aetherion/textures/item/deep/shade_chestplate_3.png": "ab176ffbf40f4f5e88a1189975d9ffdae9e4e8f0db5b751cc9b57ab51bf00b96",
+"assets/aetherion/textures/item/deep/shade_helmet_1.png": "f39403428294c5f882fe24d2dbf560387d58360d16c2f6c305d316f53ba4bb44",
+"assets/aetherion/textures/item/deep/shade_helmet_2.png": "8bff8fa19d97ca82928ea30485ada30a45106d391c0a0b094ae1578f576225b9",
+"assets/aetherion/textures/item/deep/shade_helmet_3.png": "c59f29c1665d815a96a0b7a30c6ff25b14ba27739d5ad17578505e2e29df3693",
+"assets/aetherion/textures/item/deep/shade_leggings_1.png": "dfd2d707a0fbcfa4245f74e287b576793df73652d1c9abb74462ad68cb60726a",
+"assets/aetherion/textures/item/deep/shade_leggings_2.png": "e3abb34d758a8399c114bade4a0f4d73c3548a93cf9c275b1649d8d6d83de042",
+"assets/aetherion/textures/item/deep/shade_leggings_3.png": "f59f62dc602f2942d6385a806f32a72c918b1d825bd7ed820a8d75500ea66525",
+"assets/aetherion/textures/item/deep/shard_1.png": "7fbb47e5767303a6cd54a012c01b6f08075040cd805a77b486b4ad6f17cbfd4f",
+"assets/aetherion/textures/item/deep/shard_2.png": "f8d9630edd46e5e114bbc1fb53e791f571bdf1e26f32fe5eeeeaecbe76e91701",
+"assets/aetherion/textures/item/deep/shard_3.png": "a08b3e8f51af13de3d435c358026f241a4e119143a8e687fa170073ae4029f06",
+"assets/aetherion/textures/item/deep/sigil_bulwark.png": "10242b3dc2089d1412149e8320ac5a6d56d987b62f970878f8894785c01eb8e8",
+"assets/aetherion/textures/item/deep/sigil_sanctuary.png": "96eb3162489b5db78943b259a4126448dd32bef3fceaf34806220f0aae6a6bd1",
+"assets/aetherion/textures/item/deep/sigil_shade.png": "8053a47551b9d6e2cd4ba9430ecc7d13a5ab56ac5de9411c2f6054f71c01e690",
+"assets/aetherion/textures/item/deep/sigil_spiritbind.png": "7a049722779528de14938099c50246f8e2e361aa843ee735248109e572c7b599",
+"assets/aetherion/textures/item/deep/sigil_vanguard.png": "fc5bc926e7e500eea3f5e0180c13e0b98da8b2e6c4c2883d746ae2c3a70e7e3c",
+"assets/aetherion/textures/item/deep/spiritbind_boots_1.png": "018d877176fd631658f2a0d17ccf95f5a9e9a280426b5dcd70b07dac425776e3",
+"assets/aetherion/textures/item/deep/spiritbind_boots_2.png": "7bf663bea39342b0de6d3eb76ecbde071765b93fbdf57c597517bde70d230d33",
+"assets/aetherion/textures/item/deep/spiritbind_boots_3.png": "8e04d1747b19c1b8c9e27ad80932a099d3c3f2e001581f87668a0eb728fa295c",
+"assets/aetherion/textures/item/deep/spiritbind_chestplate_1.png": "1aec6ed41f1e0df0891d8ad8aa4e95475ac6b1dab457f9207ef8112f69087c70",
+"assets/aetherion/textures/item/deep/spiritbind_chestplate_2.png": "786d2bc43c7a19bda0cb74c10d08258ac9601e705399c8daeb8799472cae6fd7",
+"assets/aetherion/textures/item/deep/spiritbind_chestplate_3.png": "c76bf5b42bcb4f59fb764a52005935ff05444c893825ba0d8d9838b7a8b5316c",
+"assets/aetherion/textures/item/deep/spiritbind_helmet_1.png": "266d62e9fbdd456cbb5027eb9a6eef9f54357a1503c29bc3fb4e52d46c8f800c",
+"assets/aetherion/textures/item/deep/spiritbind_helmet_2.png": "898fea5fa289ba1c378f802a5417172b1e2899e0b4bc0a114ce73ea42f4a0b08",
+"assets/aetherion/textures/item/deep/spiritbind_helmet_3.png": "06aa4b9738da0ff6375c500551bde896e393ed8cfe0229520623ea24dffb2f29",
+"assets/aetherion/textures/item/deep/spiritbind_leggings_1.png": "9a0809938da9267afd21a42878bd23178d4817aa1c4489fd15c42b5e33ef6c77",
+"assets/aetherion/textures/item/deep/spiritbind_leggings_2.png": "dc41d4c9b1b63ae0b13dda2a7419609b46745a069443920cf3db80d6de6a0063",
+"assets/aetherion/textures/item/deep/spiritbind_leggings_3.png": "c53ac90e96c817d606d882611153f0995125eb86f402766a5c9078d5bc14211b",
+"assets/aetherion/textures/item/deep/tally.png": "ee3dc48134461a15bca2d70b7e3c19070783185c353fc1d9f2f230f4a03f10d4",
+"assets/aetherion/textures/item/deep/vanguard_boots_1.png": "a1a92b05da7c55abf2150e268edcdb284a3c48c2027dabb0a4a70a7ea0ab6d2a",
+"assets/aetherion/textures/item/deep/vanguard_boots_2.png": "84bc7752a212cf4eb5a85ceb3b967afe050327be46efb674c1283999ae1c83ec",
+"assets/aetherion/textures/item/deep/vanguard_boots_3.png": "1c6472ce00a84576d24fe4c40adfea3e53e05ff458b3ea52054220184bc57d77",
+"assets/aetherion/textures/item/deep/vanguard_chestplate_1.png": "aa46d6771905129a11f5476ca710ab91ac5e9e3795f6892a19c4da91edf08407",
+"assets/aetherion/textures/item/deep/vanguard_chestplate_2.png": "09145c490a254fa6325dbe1f92054f0700992d5df738d57941e68d3d9659d471",
+"assets/aetherion/textures/item/deep/vanguard_chestplate_3.png": "4dfad5d65e2995f9d5234a79114e3dcec7f9477e2068fed2740dd63800976cb3",
+"assets/aetherion/textures/item/deep/vanguard_helmet_1.png": "db493546e7b0cf3d225da0112fddd8cc5c58b1caa895ba53808ae3d25ecea2c6",
+"assets/aetherion/textures/item/deep/vanguard_helmet_2.png": "07596411711e8f5f5896029a9440d770e8f34f5f23272ed28bb6a14680b6aaa9",
+"assets/aetherion/textures/item/deep/vanguard_helmet_3.png": "64001862d8bd046401a7f6f61b7b69acc6af89050665b971c97969e4e3002900",
+"assets/aetherion/textures/item/deep/vanguard_leggings_1.png": "c58424c963d3fde33b7a919fecf9f28b0d38cd769c1f9d9e4ddb07d36166e47a",
+"assets/aetherion/textures/item/deep/vanguard_leggings_2.png": "078f6ae5c94a7014d6456d9845e0bc7a7120139931c72dfe7a253e456b0cd804",
+"assets/aetherion/textures/item/deep/vanguard_leggings_3.png": "6e69e971d5abda47a1bcf8363b13e92b8eb9a8ef7a2e6df38261995b2eff742e",
+"assets/aetherion/textures/item/weapon/deep_bow_1.png": "db236e3890844e4faef9da3628057f40377b4276cde38ea0230f8db32ba5d4a8",
+"assets/aetherion/textures/item/weapon/deep_bow_2.png": "f309afaf47570e5d18915cc9bb583102efb773f3c8a2207366a02555f061bb49",
+"assets/aetherion/textures/item/weapon/deep_bow_3.png": "f5c4a8badcaa2149964e001b4512a9919690cf10ca06527b6aade466aaef2199",
+"assets/aetherion/textures/item/weapon/deep_frostbound_glaive.png": "1728c0732b0a1ba07493b3f0e3e9633380598728bb24b82e5fd467b75694bc10",
+"assets/aetherion/textures/item/weapon/deep_maul_1.png": "4ac04890b9726c6110494ec3455a38e27ef3cd1088b8b42309865fb98f0d96a1",
+"assets/aetherion/textures/item/weapon/deep_maul_2.png": "ced1a5df8fda22af854c63c056b9c7a757781f9ea9258f902157a48843ce9bd9",
+"assets/aetherion/textures/item/weapon/deep_maul_3.png": "bb69d7b3259ddd44982a06203c8e81a569cf592835f600d83609247f29387043",
+"assets/aetherion/textures/item/weapon/deep_sentinel_key.png": "8828df19d9f757386324f6527a2a7320c04b93e667ae471da6803741ec10ee14",
+"assets/aetherion/textures/item/weapon/deep_staff_1.png": "f2a66201d2c43bc90e12ecdc0f50c6cb2dad5ad5c4c51521cfc1c2cbb0686205",
+"assets/aetherion/textures/item/weapon/deep_staff_2.png": "f542511a5d1f563b44d11b94457a77723d05050eb9f7412442334db984472e77",
+"assets/aetherion/textures/item/weapon/deep_staff_3.png": "82e10b57df01155a27feacdd8705d699eb91e44edaf1c9b93fcc15427c99b6b3",
+"assets/aetherion/textures/item/weapon/deep_sword_1.png": "fe173401af9eee6e7824bfe04afd4a3adcdd80b60b92df4f3fadc8d918cf89be",
+"assets/aetherion/textures/item/weapon/deep_sword_2.png": "afbdf7274e86a7c00d71a18c54cd095a500f2e677eefeec1ef3cb43337cac110",
+"assets/aetherion/textures/item/weapon/deep_sword_3.png": "b89c8e5f7716c2f314d4a768b752c28dbe175cb4b6b169556dca1530e0138198",
+"assets/aetherion/textures/item/weapon/deep_wand_1.png": "323232c2cd7308aa9bbd4e6cbbcf7113a28dad251c5ce7db49d277f102c451fc",
+"assets/aetherion/textures/item/weapon/deep_wand_2.png": "d58741752672eefd599a421b267727dbb240d829c86ca4b14194230e9132a696",
+"assets/aetherion/textures/item/weapon/deep_wand_3.png": "9ac52af2982a476c5d1eb802929aaef2e4729b1614aaeb5107823fabbd864c44",
+"assets/aetherion/textures/item/world/dgn2_blanket.png": "4b4631e72fc7acc23f0f78a4611dbe05c144dc0f8a1c29eafb1e437fa28f6ee4",
+"assets/aetherion/textures/item/world/dgn2_chart.png": "e6b5aeb57c24173fca609f2ca23e13834c7d44aa09061ab162bd6f3f5989f000",
+"assets/aetherion/textures/item/world/dgn2_cloak.png": "7566f5532bbc0de229044c1ec5999c65a3352d81a009916a89d7c788a3cde842",
+"assets/aetherion/textures/item/world/dgn2_coldfire.png": "967d803ddb90f0c4b6f1197c440c64afff7efb7b065d4ee727d71f8dc81d5077",
+"assets/aetherion/textures/item/world/dgn2_dark.png": "f18008e075142c2fc1038ed7e89d9e3bfbc6276d8b443406f2e2048caf2e4f9b",
+"assets/aetherion/textures/item/world/dgn2_emblem.png": "d385fcdccbcd23f5d14810519c552c856d0b388d759de5e23fdb09349494fcd5",
+"assets/aetherion/textures/item/world/dgn2_frostwood.png": "ebe6e6afc184497244ac2fad72dd34575f369b50fe65fd224076d98e2ad41395",
+"assets/aetherion/textures/item/world/dgn2_mail.png": "a3d5182c381d234464de3d2913d8e8a1a2321205a7a8c86b0a39f37ccc2318e1",
+"assets/aetherion/textures/item/world/dgn2_paleiron.png": "73857c2e3e3693d1bad97e7165f031523ffb36e4bcb3e523cfa4d7930a957ec4",
+"assets/aetherion/textures/item/world/dgn2_rime.png": "3248e2dee1f42f01abf2a50919c74fc07c729dfdb52e8991e0305a0c75cc1b67",
+"assets/aetherion/textures/item/world/dgn2_skin.png": "86f7af510439572497a0c71ea2de89e76d33bbb2a481afa18d029d606ec287cd",
+"assets/aetherion/textures/item/world/dgn2_tabard.png": "1d84b0b8957eac35facc9c021ab75a5b7600e706fc4c6963e60be3572cae59af",
+"assets/aetherion/textures/item/world/dgn3_ash.png": "6aeb93e3bb360b3de60c46bb9f6d43b4d15fe761543de53e8504b3779744e3a9",
+"assets/aetherion/textures/item/world/dgn3_char.png": "31ee16e0a89e207293dc88d79a91c15b3644b89013bff529f05ccd4e54776520",
+"assets/aetherion/textures/item/world/dgn3_cloth.png": "b82919c0a6868f791e0d063088c0828aaa6ad2d130e930b5ad22c2a3e5ea7152",
+"assets/aetherion/textures/item/world/dgn3_ember.png": "dcecf49af41e3309927cf318e4da8ab5e7b015e65eadf55a69724697228cfb8d",
+"assets/aetherion/textures/item/world/dgn3_gilt.png": "16db1351e336dce9f92d61cf1d7ebc7f3ff6f0de4e112042a06a824f96ca2f9a",
+"assets/aetherion/textures/item/world/dgn3_gold.png": "f3bed672a573257add212d24913eb5a331336b984d75729860c5b52c02bc564d",
+"assets/aetherion/textures/item/world/dgn3_mirror.png": "df3aa39c368e1b8c45c3302984ce5df8fbf17de1685538c869505949072fdab1",
+"assets/aetherion/textures/item/world/dgn3_plate.png": "1c202241bc65b9cffc6fe526593c7deaa8fdbddef8c56465cee3400473bff810",
+"assets/aetherion/textures/item/world/dgn3_prints.png": "b83f58e1a066b6aa6f71bbd9db58d639038059a5bbc8b458ebd78f1f40d8d375",
+"assets/aetherion/textures/item/world/dgn3_robe.png": "db74b81d17684009e859f5f6ebc72375310525a614f773c5635aa2bc0a1f9f12",
+"assets/aetherion/textures/item/world/dgn3_scar.png": "81d6834e2c3bea4d068bb5a7dbb6a012a6952ffa3805263d19c171886a4ccc08",
+"assets/aetherion/textures/item/world/dgn3_seam.png": "b461f3d6b6703ed42921e5e3b1f1b2fb5edb24163a41108e59efe16229a6cf18",
+"assets/aetherion/textures/item/world/dgn3_spines.png": "d38c04e0d0fed8ad5a6e22f8eed93ac1da9727bf5c5b6cc3c1cc90bb8966a198",
+"assets/aetherion/textures/item/world/dgn3_stone.png": "c0555eaa3e8fab4befc39f33dee9df299aa89c99710f857c61644ec9691e8d59",
+"assets/aetherion/textures/item/world/dgn_ash.png": "eddef4e5448ceb7f68ed2e2f7f4f634ea651b6dde676929b2336206c364edafd",
+"assets/aetherion/textures/item/world/dgn_blanket.png": "9fdae93e87c8a0cb59d30ff991e8e9d45a2211fb3af84ae032111a5c1a15a42a",
+"assets/aetherion/textures/item/world/dgn_bone.png": "496d79d3d9eb3fba6089a0d9ad5c28ccc48e33352c5c78a12ab409e868c079ee",
+"assets/aetherion/textures/item/world/dgn_boneends.png": "65cf0dd62dcb06706b6ed7156aa38202c45ee40179df6477733ec3d3bb179c09",
+"assets/aetherion/textures/item/world/dgn_book.png": "e602052dac0e048e146693b2c69752dcd255c220ce96d140be9af6f90706b351",
+"assets/aetherion/textures/item/world/dgn_brass.png": "847ab8c3f4966fa0c5e47e20c80ff62e4ff22e25ae8e050b1e7133acee306b45",
+"assets/aetherion/textures/item/world/dgn_cloth.png": "d8b23310b4ffa4c4298276d159dda074f7f73beb94d1754a897e3bdc5fb40787",
+"assets/aetherion/textures/item/world/dgn_crack.png": "d5d5ebc17d3c1837031f2b4c30da380824313b27604884eefb60573ead1fbcd9",
+"assets/aetherion/textures/item/world/dgn_crowncloth.png": "4b5eac1c6b73abfcb619a6e631431c17c455db3fec452c43f733a0ba5932157d",
+"assets/aetherion/textures/item/world/dgn_embers.png": "6ce07591559bfded2cfb85a5c83fb21c3fa3ba3647a0d517fec74be4df87ff75",
+"assets/aetherion/textures/item/world/dgn_flame.png": "9f188b2cdaa4e2c10b776c2df01c183e153236b110a020b95eac5be1595851a6",
+"assets/aetherion/textures/item/world/dgn_iron.png": "b64f63e53fd2d9d35e24b2cde200249724086402535aea125d18bfbe7ee2de7c",
+"assets/aetherion/textures/item/world/dgn_leather.png": "5a34749d7075b96f2fc96c9117a3151aa7e2b895750b438565818ffcd3e8e2f5",
+"assets/aetherion/textures/item/world/dgn_ledger.png": "f7854ece77e678e1e359690ac3c9e3261ebf72c22bf78dd9a2d151bf3bf18992",
+"assets/aetherion/textures/item/world/dgn_names.png": "2b09e6ee406b871a78a991c4cdae9c4b668854302cb7adfb1022a4279bf39426",
+"assets/aetherion/textures/item/world/dgn_namestruck.png": "49fc4eae0e62ab14b9a5a2f9a8dcc0ed9ef41fc5f9d1d3be172c83135978a0e6",
+"assets/aetherion/textures/item/world/dgn_namewall.png": "2b09e6ee406b871a78a991c4cdae9c4b668854302cb7adfb1022a4279bf39426",
+"assets/aetherion/textures/item/world/dgn_oldleather.png": "5a34749d7075b96f2fc96c9117a3151aa7e2b895750b438565818ffcd3e8e2f5",
+"assets/aetherion/textures/item/world/dgn_roll.png": "ceda58f9b48c2ce398ef1fce7f56c7cd9f3c3aa168a12ddaf21f8fd473d5255d",
+"assets/aetherion/textures/item/world/dgn_rollend.png": "29b5f1ca7fbdd785c045b301133b57c6fea172fb64c7ea1d34bbf3f29e39744b",
+"assets/aetherion/textures/item/world/dgn_rollspine.png": "f7854ece77e678e1e359690ac3c9e3261ebf72c22bf78dd9a2d151bf3bf18992",
+"assets/aetherion/textures/item/world/dgn_rust.png": "8b1d8e4bdd38d361fd7c6a01907f390d949f7440d296b698c0e3cbc04726bb4b",
+"assets/aetherion/textures/item/world/dgn_sack.png": "b67997a104ad32906ac7080c1a28c6d9dca92c2218f06f3694326593035c4fd6",
+"assets/aetherion/textures/item/world/dgn_scroll.png": "29b5f1ca7fbdd785c045b301133b57c6fea172fb64c7ea1d34bbf3f29e39744b",
+"assets/aetherion/textures/item/world/dgn_shade.png": "58e3c16c9c2051eba26de809e5f1acd20707e6f3f4bece9a7641421d459cb724",
+"assets/aetherion/textures/item/world/dgn_skullwall.png": "c7a4f1c7ce1c6cd76495ec5bab16c1ace4663877b832bb0c7fcf7f51520317e6",
+"assets/aetherion/textures/item/world/dgn_slop.png": "c9910bb56c9302b084fe38d62fb253d23521444cce54a5fda2a4f343e1f49a0e",
+"assets/aetherion/textures/item/world/dgn_socket.png": "35fa744db3a115eb506cb2d47ec6d036a29cc15f75535bc4983d10a8d338eb72",
+"assets/aetherion/textures/item/world/dgn_spirit.png": "4a87f3cc2a09b8227d87218b9d721cc9972c27bd7ef11ba63ac6e14f90dfe7ef",
+"assets/aetherion/textures/item/world/dgn_stele.png": "8daad73ccc49ce56a5c9409a88700d29dbbe88fe33d768916aae2a3ef7619644",
+"assets/aetherion/textures/item/world/dgn_straw.png": "61b4f1a79b41c4f8e2ecf69510ae6be6448948bfc9a01b7488045b82cb9959a9",
+"assets/aetherion/textures/item/world/dgn_struck.png": "49fc4eae0e62ab14b9a5a2f9a8dcc0ed9ef41fc5f9d1d3be172c83135978a0e6",
+"assets/aetherion/textures/item/world/dgn_tally.png": "7b2bba69be5b47db299575508c8632f319cf702e9dd0928b54ebbe4ba2870ee2",
+"assets/aetherion/textures/item/world/dgn_water_black.png": "06bdf54332815ab8546fa623f3bae7469cc7e27b30109f8c29608e6dda231637",
+"assets/aetherion/textures/item/world/hub_ash.png": "e0ad3af8c8a52be4036caa09da78c0e119f6180c4d952bd613b7638113ccec0a",
+"assets/aetherion/textures/item/world/hub_chart.png": "39990b95ee840822773e27efd9d74a4c3816b89c7601cea0592b318cd40a11f5",
+"assets/aetherion/textures/item/world/hub_cloth_ember.png": "57cf05d61857052d17662f3af337e7c7c66d28d1c4dbbe3bc24fde3030ffd4db",
+"assets/aetherion/textures/item/world/hub_cloth_frost.png": "84f6fc9c683354385ffc33072976b5a5db8ca27e42dd2e2065dca26a4886b62b",
+"assets/aetherion/textures/item/world/hub_cloth_iron.png": "2668c8b75a8e59f33f1a5e28bd19fb1c75eeb120bee843618c4c430e5b036491",
+"assets/aetherion/textures/item/world/hub_core.png": "9b6907da01779a5c8d1b3affadf4c77bb7ca7196960cc8a7ed8ecaa32d2b1075",
+"assets/aetherion/textures/item/world/hub_emblem_1.png": "1d1407b1dd8a217aac9114e45bc45ec0039cdda0eee1599b0f722838097a42ab",
+"assets/aetherion/textures/item/world/hub_emblem_2.png": "8ce5b73c3d8b8f76da6accf131bbc1661ca385942874c2594a8e614ca3631749",
+"assets/aetherion/textures/item/world/hub_emblem_3.png": "a69255e0c7aa57c32a2362b72db9758c9e9c4fee504bb81c5a4b2abaf944f0e0",
+"assets/aetherion/textures/item/world/hub_frostlight.png": "01464d214799611f3dc42395bf42ef960f49d0366a25f5801d904f221a9887dc",
+"assets/aetherion/textures/item/world/hub_map.png": "da7f56fe1fe6459dc5774f4f8d4afdb7a46a00f061a9fcb603f4bb7839dc9d35",
+"assets/aetherion/textures/item/world/hub_paleiron.png": "2040c7ba0cac2ed141ab88478569e1f5e6e359c720e6b0b28074a0bafba2d86d",
+"assets/aetherion/textures/item/world/hub_rug.png": "ef68fc9cc5e68100bd4a18942138e160c46bf75418a61a3e6c44da9b15655aa6"
+},
+"gone": [],
+"overrides": [
+[
+"blaze_rod",
+10569,
+"aetherion:item/weapon/deep_staff_1"
+],
+[
+"blaze_rod",
+10570,
+"aetherion:item/weapon/deep_staff_2"
+],
+[
+"blaze_rod",
+10571,
+"aetherion:item/weapon/deep_staff_3"
+],
+[
+"blaze_rod",
+10572,
+"aetherion:item/weapon/deep_wand_1"
+],
+[
+"blaze_rod",
+10573,
+"aetherion:item/weapon/deep_wand_2"
+],
+[
+"blaze_rod",
+10574,
+"aetherion:item/weapon/deep_wand_3"
+],
+[
+"bow",
+10563,
+"aetherion:item/weapon/deep_bow_1"
+],
+[
+"bow",
+10564,
+"aetherion:item/weapon/deep_bow_2"
+],
+[
+"bow",
+10565,
+"aetherion:item/weapon/deep_bow_3"
+],
+[
+"chainmail_boots",
+10527,
+"aetherion:item/deep/vanguard_boots_1"
+],
+[
+"chainmail_boots",
+10531,
+"aetherion:item/deep/vanguard_boots_2"
+],
+[
+"chainmail_boots",
+10535,
+"aetherion:item/deep/vanguard_boots_3"
+],
+[
+"chainmail_chestplate",
+10525,
+"aetherion:item/deep/vanguard_chestplate_1"
+],
+[
+"chainmail_chestplate",
+10529,
+"aetherion:item/deep/vanguard_chestplate_2"
+],
+[
+"chainmail_chestplate",
+10533,
+"aetherion:item/deep/vanguard_chestplate_3"
+],
+[
+"chainmail_helmet",
+10524,
+"aetherion:item/deep/vanguard_helmet_1"
+],
+[
+"chainmail_helmet",
+10528,
+"aetherion:item/deep/vanguard_helmet_2"
+],
+[
+"chainmail_helmet",
+10532,
+"aetherion:item/deep/vanguard_helmet_3"
+],
+[
+"chainmail_leggings",
+10526,
+"aetherion:item/deep/vanguard_leggings_1"
+],
+[
+"chainmail_leggings",
+10530,
+"aetherion:item/deep/vanguard_leggings_2"
+],
+[
+"chainmail_leggings",
+10534,
+"aetherion:item/deep/vanguard_leggings_3"
+],
+[
+"golden_boots",
+10539,
+"aetherion:item/deep/sanctuary_boots_1"
+],
+[
+"golden_boots",
+10543,
+"aetherion:item/deep/sanctuary_boots_2"
+],
+[
+"golden_boots",
+10547,
+"aetherion:item/deep/sanctuary_boots_3"
+],
+[
+"golden_chestplate",
+10537,
+"aetherion:item/deep/sanctuary_chestplate_1"
+],
+[
+"golden_chestplate",
+10541,
+"aetherion:item/deep/sanctuary_chestplate_2"
+],
+[
+"golden_chestplate",
+10545,
+"aetherion:item/deep/sanctuary_chestplate_3"
+],
+[
+"golden_helmet",
+10536,
+"aetherion:item/deep/sanctuary_helmet_1"
+],
+[
+"golden_helmet",
+10540,
+"aetherion:item/deep/sanctuary_helmet_2"
+],
+[
+"golden_helmet",
+10544,
+"aetherion:item/deep/sanctuary_helmet_3"
+],
+[
+"golden_leggings",
+10538,
+"aetherion:item/deep/sanctuary_leggings_1"
+],
+[
+"golden_leggings",
+10542,
+"aetherion:item/deep/sanctuary_leggings_2"
+],
+[
+"golden_leggings",
+10546,
+"aetherion:item/deep/sanctuary_leggings_3"
+],
+[
+"iron_axe",
+10560,
+"aetherion:item/weapon/deep_maul_1"
+],
+[
+"iron_axe",
+10561,
+"aetherion:item/weapon/deep_maul_2"
+],
+[
+"iron_axe",
+10575,
+"aetherion:item/weapon/deep_sentinel_key"
+],
+[
+"iron_boots",
+10503,
+"aetherion:item/deep/bulwark_boots_1"
+],
+[
+"iron_boots",
+10507,
+"aetherion:item/deep/bulwark_boots_2"
+],
+[
+"iron_boots",
+10511,
+"aetherion:item/deep/bulwark_boots_3"
+],
+[
+"iron_chestplate",
+10501,
+"aetherion:item/deep/bulwark_chestplate_1"
+],
+[
+"iron_chestplate",
+10505,
+"aetherion:item/deep/bulwark_chestplate_2"
+],
+[
+"iron_chestplate",
+10509,
+"aetherion:item/deep/bulwark_chestplate_3"
+],
+[
+"iron_helmet",
+10500,
+"aetherion:item/deep/bulwark_helmet_1"
+],
+[
+"iron_helmet",
+10504,
+"aetherion:item/deep/bulwark_helmet_2"
+],
+[
+"iron_helmet",
+10508,
+"aetherion:item/deep/bulwark_helmet_3"
+],
+[
+"iron_leggings",
+10502,
+"aetherion:item/deep/bulwark_leggings_1"
+],
+[
+"iron_leggings",
+10506,
+"aetherion:item/deep/bulwark_leggings_2"
+],
+[
+"iron_leggings",
+10510,
+"aetherion:item/deep/bulwark_leggings_3"
+],
+[
+"iron_sword",
+10566,
+"aetherion:item/weapon/deep_sword_1"
+],
+[
+"iron_sword",
+10567,
+"aetherion:item/weapon/deep_sword_2"
+],
+[
+"iron_sword",
+10576,
+"aetherion:item/weapon/deep_frostbound_glaive"
+],
+[
+"leather_boots",
+10515,
+"aetherion:item/deep/shade_boots_1"
+],
+[
+"leather_boots",
+10519,
+"aetherion:item/deep/shade_boots_2"
+],
+[
+"leather_boots",
+10523,
+"aetherion:item/deep/shade_boots_3"
+],
+[
+"leather_boots",
+10551,
+"aetherion:item/deep/spiritbind_boots_1"
+],
+[
+"leather_boots",
+10555,
+"aetherion:item/deep/spiritbind_boots_2"
+],
+[
+"leather_boots",
+10559,
+"aetherion:item/deep/spiritbind_boots_3"
+],
+[
+"leather_chestplate",
+10513,
+"aetherion:item/deep/shade_chestplate_1"
+],
+[
+"leather_chestplate",
+10517,
+"aetherion:item/deep/shade_chestplate_2"
+],
+[
+"leather_chestplate",
+10521,
+"aetherion:item/deep/shade_chestplate_3"
+],
+[
+"leather_chestplate",
+10549,
+"aetherion:item/deep/spiritbind_chestplate_1"
+],
+[
+"leather_chestplate",
+10553,
+"aetherion:item/deep/spiritbind_chestplate_2"
+],
+[
+"leather_chestplate",
+10557,
+"aetherion:item/deep/spiritbind_chestplate_3"
+],
+[
+"leather_helmet",
+10512,
+"aetherion:item/deep/shade_helmet_1"
+],
+[
+"leather_helmet",
+10516,
+"aetherion:item/deep/shade_helmet_2"
+],
+[
+"leather_helmet",
+10520,
+"aetherion:item/deep/shade_helmet_3"
+],
+[
+"leather_helmet",
+10548,
+"aetherion:item/deep/spiritbind_helmet_1"
+],
+[
+"leather_helmet",
+10552,
+"aetherion:item/deep/spiritbind_helmet_2"
+],
+[
+"leather_helmet",
+10556,
+"aetherion:item/deep/spiritbind_helmet_3"
+],
+[
+"leather_leggings",
+10514,
+"aetherion:item/deep/shade_leggings_1"
+],
+[
+"leather_leggings",
+10518,
+"aetherion:item/deep/shade_leggings_2"
+],
+[
+"leather_leggings",
+10522,
+"aetherion:item/deep/shade_leggings_3"
+],
+[
+"leather_leggings",
+10550,
+"aetherion:item/deep/spiritbind_leggings_1"
+],
+[
+"leather_leggings",
+10554,
+"aetherion:item/deep/spiritbind_leggings_2"
+],
+[
+"leather_leggings",
+10558,
+"aetherion:item/deep/spiritbind_leggings_3"
+],
+[
+"music_disc_relic",
+12136,
+"aetherion:item/boss/mob_f1_shackled/pelvis"
+],
+[
+"music_disc_relic",
+12137,
+"aetherion:item/boss/mob_f1_shackled/torso"
+],
+[
+"music_disc_relic",
+12138,
+"aetherion:item/boss/mob_f1_shackled/head"
+],
+[
+"music_disc_relic",
+12139,
+"aetherion:item/boss/mob_f1_shackled/arm_l"
+],
+[
+"music_disc_relic",
+12140,
+"aetherion:item/boss/mob_f1_shackled/leg_l"
+],
+[
+"music_disc_relic",
+12141,
+"aetherion:item/boss/mob_f1_shackled/arm_r"
+],
+[
+"music_disc_relic",
+12142,
+"aetherion:item/boss/mob_f1_shackled/leg_r"
+],
+[
+"music_disc_relic",
+12143,
+"aetherion:item/boss/mob_f1_rat/body"
+],
+[
+"music_disc_relic",
+12144,
+"aetherion:item/boss/mob_f1_rat/head"
+],
+[
+"music_disc_relic",
+12145,
+"aetherion:item/boss/mob_f1_rat/glow"
+],
+[
+"music_disc_relic",
+12146,
+"aetherion:item/boss/mob_f1_rat/arm_l"
+],
+[
+"music_disc_relic",
+12147,
+"aetherion:item/boss/mob_f1_rat/leg_l"
+],
+[
+"music_disc_relic",
+12148,
+"aetherion:item/boss/mob_f1_rat/arm_r"
+],
+[
+"music_disc_relic",
+12149,
+"aetherion:item/boss/mob_f1_rat/leg_r"
+],
+[
+"music_disc_relic",
+12150,
+"aetherion:item/boss/mob_f1_rat/tail1"
+],
+[
+"music_disc_relic",
+12151,
+"aetherion:item/boss/mob_f1_rat/tail2"
+],
+[
+"music_disc_relic",
+12152,
+"aetherion:item/boss/mob_f1_chainlasher/pelvis"
+],
+[
+"music_disc_relic",
+12153,
+"aetherion:item/boss/mob_f1_chainlasher/torso"
+],
+[
+"music_disc_relic",
+12154,
+"aetherion:item/boss/mob_f1_chainlasher/head"
+],
+[
+"music_disc_relic",
+12155,
+"aetherion:item/boss/mob_f1_chainlasher/arm_l"
+],
+[
+"music_disc_relic",
+12156,
+"aetherion:item/boss/mob_f1_chainlasher/leg_l"
+],
+[
+"music_disc_relic",
+12157,
+"aetherion:item/boss/mob_f1_chainlasher/arm_r"
+],
+[
+"music_disc_relic",
+12158,
+"aetherion:item/boss/mob_f1_chainlasher/leg_r"
+],
+[
+"music_disc_relic",
+12159,
+"aetherion:item/boss/mob_f1_chainlasher/hook"
+],
+[
+"music_disc_relic",
+12160,
+"aetherion:item/boss/mob_f1_turnkey/pelvis"
+],
+[
+"music_disc_relic",
+12161,
+"aetherion:item/boss/mob_f1_turnkey/torso"
+],
+[
+"music_disc_relic",
+12162,
+"aetherion:item/boss/mob_f1_turnkey/head"
+],
+[
+"music_disc_relic",
+12163,
+"aetherion:item/boss/mob_f1_turnkey/arm_l"
+],
+[
+"music_disc_relic",
+12164,
+"aetherion:item/boss/mob_f1_turnkey/leg_l"
+],
+[
+"music_disc_relic",
+12165,
+"aetherion:item/boss/mob_f1_turnkey/arm_r"
+],
+[
+"music_disc_relic",
+12166,
+"aetherion:item/boss/mob_f1_turnkey/leg_r"
+],
+[
+"music_disc_relic",
+12167,
+"aetherion:item/boss/mob_f1_turnkey/keys"
+],
+[
+"music_disc_relic",
+12168,
+"aetherion:item/boss/mob_f1_wailer/pelvis"
+],
+[
+"music_disc_relic",
+12169,
+"aetherion:item/boss/mob_f1_wailer/torso"
+],
+[
+"music_disc_relic",
+12170,
+"aetherion:item/boss/mob_f1_wailer/head"
+],
+[
+"music_disc_relic",
+12171,
+"aetherion:item/boss/mob_f1_wailer/glow"
+],
+[
+"music_disc_relic",
+12172,
+"aetherion:item/boss/mob_f1_wailer/arm_l"
+],
+[
+"music_disc_relic",
+12173,
+"aetherion:item/boss/mob_f1_wailer/arm_r"
+],
+[
+"music_disc_relic",
+12174,
+"aetherion:item/boss/mob_f1_wailer/tail1"
+],
+[
+"music_disc_relic",
+12175,
+"aetherion:item/boss/mob_f1_wailer/tail2"
+],
+[
+"music_disc_relic",
+12176,
+"aetherion:item/boss/mob_f1_head_turnkey/pelvis"
+],
+[
+"music_disc_relic",
+12177,
+"aetherion:item/boss/mob_f1_head_turnkey/tabard"
+],
+[
+"music_disc_relic",
+12178,
+"aetherion:item/boss/mob_f1_head_turnkey/torso"
+],
+[
+"music_disc_relic",
+12179,
+"aetherion:item/boss/mob_f1_head_turnkey/head"
+],
+[
+"music_disc_relic",
+12180,
+"aetherion:item/boss/mob_f1_head_turnkey/arm_l"
+],
+[
+"music_disc_relic",
+12181,
+"aetherion:item/boss/mob_f1_head_turnkey/leg_l"
+],
+[
+"music_disc_relic",
+12182,
+"aetherion:item/boss/mob_f1_head_turnkey/arm_r"
+],
+[
+"music_disc_relic",
+12183,
+"aetherion:item/boss/mob_f1_head_turnkey/leg_r"
+],
+[
+"music_disc_relic",
+12184,
+"aetherion:item/boss/mob_f1_head_turnkey/glow"
+],
+[
+"music_disc_relic",
+12185,
+"aetherion:item/boss/mob_f1_sentinel/pelvis"
+],
+[
+"music_disc_relic",
+12186,
+"aetherion:item/boss/mob_f1_sentinel/torso"
+],
+[
+"music_disc_relic",
+12187,
+"aetherion:item/boss/mob_f1_sentinel/heart"
+],
+[
+"music_disc_relic",
+12188,
+"aetherion:item/boss/mob_f1_sentinel/door"
+],
+[
+"music_disc_relic",
+12189,
+"aetherion:item/boss/mob_f1_sentinel/head"
+],
+[
+"music_disc_relic",
+12190,
+"aetherion:item/boss/mob_f1_sentinel/eye"
+],
+[
+"music_disc_relic",
+12191,
+"aetherion:item/boss/mob_f1_sentinel/tabard"
+],
+[
+"music_disc_relic",
+12192,
+"aetherion:item/boss/mob_f1_sentinel/arm_l"
+],
+[
+"music_disc_relic",
+12193,
+"aetherion:item/boss/mob_f1_sentinel/fore_l"
+],
+[
+"music_disc_relic",
+12194,
+"aetherion:item/boss/mob_f1_sentinel/leg_l"
+],
+[
+"music_disc_relic",
+12195,
+"aetherion:item/boss/mob_f1_sentinel/shin_l"
+],
+[
+"music_disc_relic",
+12196,
+"aetherion:item/boss/mob_f1_sentinel/arm_r"
+],
+[
+"music_disc_relic",
+12197,
+"aetherion:item/boss/mob_f1_sentinel/fore_r"
+],
+[
+"music_disc_relic",
+12198,
+"aetherion:item/boss/mob_f1_sentinel/leg_r"
+],
+[
+"music_disc_relic",
+12199,
+"aetherion:item/boss/mob_f1_sentinel/shin_r"
+],
+[
+"music_disc_relic",
+12200,
+"aetherion:item/boss/mob_f1_sentinel/key"
+],
+[
+"music_disc_relic",
+12201,
+"aetherion:item/boss/mob_f1_sentinel/key_bit"
+],
+[
+"music_disc_relic",
+12202,
+"aetherion:item/boss/mob_shot_hook/shot"
+],
+[
+"music_disc_relic",
+12203,
+"aetherion:item/boss/mob_f1_chain/chain"
+],
+[
+"music_disc_relic",
+12204,
+"aetherion:item/boss/mob_f2_watchman/pelvis"
+],
+[
+"music_disc_relic",
+12205,
+"aetherion:item/boss/mob_f2_watchman/tabard"
+],
+[
+"music_disc_relic",
+12206,
+"aetherion:item/boss/mob_f2_watchman/torso"
+],
+[
+"music_disc_relic",
+12207,
+"aetherion:item/boss/mob_f2_watchman/rime"
+],
+[
+"music_disc_relic",
+12208,
+"aetherion:item/boss/mob_f2_watchman/head"
+],
+[
+"music_disc_relic",
+12209,
+"aetherion:item/boss/mob_f2_watchman/glow"
+],
+[
+"music_disc_relic",
+12210,
+"aetherion:item/boss/mob_f2_watchman/arm_l"
+],
+[
+"music_disc_relic",
+12211,
+"aetherion:item/boss/mob_f2_watchman/leg_l"
+],
+[
+"music_disc_relic",
+12212,
+"aetherion:item/boss/mob_f2_watchman/arm_r"
+],
+[
+"music_disc_relic",
+12213,
+"aetherion:item/boss/mob_f2_watchman/leg_r"
+],
+[
+"music_disc_relic",
+12214,
+"aetherion:item/boss/mob_f2_watchman/spear"
+],
+[
+"music_disc_relic",
+12215,
+"aetherion:item/boss/mob_f2_watchman/spear_head"
+],
+[
+"music_disc_relic",
+12216,
+"aetherion:item/boss/mob_f2_hound/body"
+],
+[
+"music_disc_relic",
+12217,
+"aetherion:item/boss/mob_f2_hound/head"
+],
+[
+"music_disc_relic",
+12218,
+"aetherion:item/boss/mob_f2_hound/glow"
+],
+[
+"music_disc_relic",
+12219,
+"aetherion:item/boss/mob_f2_hound/arm_l"
+],
+[
+"music_disc_relic",
+12220,
+"aetherion:item/boss/mob_f2_hound/leg_l"
+],
+[
+"music_disc_relic",
+12221,
+"aetherion:item/boss/mob_f2_hound/arm_r"
+],
+[
+"music_disc_relic",
+12222,
+"aetherion:item/boss/mob_f2_hound/leg_r"
+],
+[
+"music_disc_relic",
+12223,
+"aetherion:item/boss/mob_f2_hound/tail1"
+],
+[
+"music_disc_relic",
+12224,
+"aetherion:item/boss/mob_f2_hound/tail2"
+],
+[
+"music_disc_relic",
+12225,
+"aetherion:item/boss/mob_f2_archer/pelvis"
+],
+[
+"music_disc_relic",
+12226,
+"aetherion:item/boss/mob_f2_archer/torso"
+],
+[
+"music_disc_relic",
+12227,
+"aetherion:item/boss/mob_f2_archer/head"
+],
+[
+"music_disc_relic",
+12228,
+"aetherion:item/boss/mob_f2_archer/glow"
+],
+[
+"music_disc_relic",
+12229,
+"aetherion:item/boss/mob_f2_archer/arm_l"
+],
+[
+"music_disc_relic",
+12230,
+"aetherion:item/boss/mob_f2_archer/leg_l"
+],
+[
+"music_disc_relic",
+12231,
+"aetherion:item/boss/mob_f2_archer/arm_r"
+],
+[
+"music_disc_relic",
+12232,
+"aetherion:item/boss/mob_f2_archer/leg_r"
+],
+[
+"music_disc_relic",
+12233,
+"aetherion:item/boss/mob_f2_archer/bow"
+],
+[
+"music_disc_relic",
+12234,
+"aetherion:item/boss/mob_f2_brute/pelvis"
+],
+[
+"music_disc_relic",
+12235,
+"aetherion:item/boss/mob_f2_brute/torso"
+],
+[
+"music_disc_relic",
+12236,
+"aetherion:item/boss/mob_f2_brute/glacier"
+],
+[
+"music_disc_relic",
+12237,
+"aetherion:item/boss/mob_f2_brute/head"
+],
+[
+"music_disc_relic",
+12238,
+"aetherion:item/boss/mob_f2_brute/glow"
+],
+[
+"music_disc_relic",
+12239,
+"aetherion:item/boss/mob_f2_brute/arm_l"
+],
+[
+"music_disc_relic",
+12240,
+"aetherion:item/boss/mob_f2_brute/leg_l"
+],
+[
+"music_disc_relic",
+12241,
+"aetherion:item/boss/mob_f2_brute/arm_r"
+],
+[
+"music_disc_relic",
+12242,
+"aetherion:item/boss/mob_f2_brute/leg_r"
+],
+[
+"music_disc_relic",
+12243,
+"aetherion:item/boss/mob_f2_brute/shield"
+],
+[
+"music_disc_relic",
+12244,
+"aetherion:item/boss/mob_f2_brute/maul"
+],
+[
+"music_disc_relic",
+12245,
+"aetherion:item/boss/mob_f2_wisp/pelvis"
+],
+[
+"music_disc_relic",
+12246,
+"aetherion:item/boss/mob_f2_wisp/torso"
+],
+[
+"music_disc_relic",
+12247,
+"aetherion:item/boss/mob_f2_wisp/glow"
+],
+[
+"music_disc_relic",
+12248,
+"aetherion:item/boss/mob_f2_wisp/head"
+],
+[
+"music_disc_relic",
+12249,
+"aetherion:item/boss/mob_f2_wisp/eyes"
+],
+[
+"music_disc_relic",
+12250,
+"aetherion:item/boss/mob_f2_wisp/crown"
+],
+[
+"music_disc_relic",
+12251,
+"aetherion:item/boss/mob_f2_wisp/arm_l"
+],
+[
+"music_disc_relic",
+12252,
+"aetherion:item/boss/mob_f2_wisp/arm_r"
+],
+[
+"music_disc_relic",
+12253,
+"aetherion:item/boss/mob_f2_wisp/tail1"
+],
+[
+"music_disc_relic",
+12254,
+"aetherion:item/boss/mob_f2_wisp/tail2"
+],
+[
+"music_disc_relic",
+12255,
+"aetherion:item/boss/mob_f2_marshal/pelvis"
+],
+[
+"music_disc_relic",
+12256,
+"aetherion:item/boss/mob_f2_marshal/tabard"
+],
+[
+"music_disc_relic",
+12257,
+"aetherion:item/boss/mob_f2_marshal/torso"
+],
+[
+"music_disc_relic",
+12258,
+"aetherion:item/boss/mob_f2_marshal/cape"
+],
+[
+"music_disc_relic",
+12259,
+"aetherion:item/boss/mob_f2_marshal/head"
+],
+[
+"music_disc_relic",
+12260,
+"aetherion:item/boss/mob_f2_marshal/glow"
+],
+[
+"music_disc_relic",
+12261,
+"aetherion:item/boss/mob_f2_marshal/arm_l"
+],
+[
+"music_disc_relic",
+12262,
+"aetherion:item/boss/mob_f2_marshal/leg_l"
+],
+[
+"music_disc_relic",
+12263,
+"aetherion:item/boss/mob_f2_marshal/arm_r"
+],
+[
+"music_disc_relic",
+12264,
+"aetherion:item/boss/mob_f2_marshal/leg_r"
+],
+[
+"music_disc_relic",
+12265,
+"aetherion:item/boss/mob_f2_marshal/partisan"
+],
+[
+"music_disc_relic",
+12266,
+"aetherion:item/boss/mob_f2_marshal/partisan_head"
+],
+[
+"music_disc_relic",
+12267,
+"aetherion:item/boss/mob_f2_marshal/frost"
+],
+[
+"music_disc_relic",
+12268,
+"aetherion:item/boss/mob_f2_frostbound/pelvis"
+],
+[
+"music_disc_relic",
+12269,
+"aetherion:item/boss/mob_f2_frostbound/tabard"
+],
+[
+"music_disc_relic",
+12270,
+"aetherion:item/boss/mob_f2_frostbound/torso"
+],
+[
+"music_disc_relic",
+12271,
+"aetherion:item/boss/mob_f2_frostbound/pauldron_l"
+],
+[
+"music_disc_relic",
+12272,
+"aetherion:item/boss/mob_f2_frostbound/pauldron_r"
+],
+[
+"music_disc_relic",
+12273,
+"aetherion:item/boss/mob_f2_frostbound/heart"
+],
+[
+"music_disc_relic",
+12274,
+"aetherion:item/boss/mob_f2_frostbound/cape"
+],
+[
+"music_disc_relic",
+12275,
+"aetherion:item/boss/mob_f2_frostbound/cape_mantle"
+],
+[
+"music_disc_relic",
+12276,
+"aetherion:item/boss/mob_f2_frostbound/head"
+],
+[
+"music_disc_relic",
+12277,
+"aetherion:item/boss/mob_f2_frostbound/eyes"
+],
+[
+"music_disc_relic",
+12278,
+"aetherion:item/boss/mob_f2_frostbound/rime_head"
+],
+[
+"music_disc_relic",
+12279,
+"aetherion:item/boss/mob_f2_frostbound/rime_chest"
+],
+[
+"music_disc_relic",
+12280,
+"aetherion:item/boss/mob_f2_frostbound/rime_pauldron_l"
+],
+[
+"music_disc_relic",
+12281,
+"aetherion:item/boss/mob_f2_frostbound/rime_pauldron_r"
+],
+[
+"music_disc_relic",
+12282,
+"aetherion:item/boss/mob_f2_frostbound/arm_l"
+],
+[
+"music_disc_relic",
+12283,
+"aetherion:item/boss/mob_f2_frostbound/fore_l"
+],
+[
+"music_disc_relic",
+12284,
+"aetherion:item/boss/mob_f2_frostbound/rime_arm_l"
+],
+[
+"music_disc_relic",
+12285,
+"aetherion:item/boss/mob_f2_frostbound/leg_l"
+],
+[
+"music_disc_relic",
+12286,
+"aetherion:item/boss/mob_f2_frostbound/shin_l"
+],
+[
+"music_disc_relic",
+12287,
+"aetherion:item/boss/mob_f2_frostbound/rime_leg_l"
+],
+[
+"music_disc_relic",
+12288,
+"aetherion:item/boss/mob_f2_frostbound/arm_r"
+],
+[
+"music_disc_relic",
+12289,
+"aetherion:item/boss/mob_f2_frostbound/fore_r"
+],
+[
+"music_disc_relic",
+12290,
+"aetherion:item/boss/mob_f2_frostbound/rime_arm_r"
+],
+[
+"music_disc_relic",
+12291,
+"aetherion:item/boss/mob_f2_frostbound/leg_r"
+],
+[
+"music_disc_relic",
+12292,
+"aetherion:item/boss/mob_f2_frostbound/shin_r"
+],
+[
+"music_disc_relic",
+12293,
+"aetherion:item/boss/mob_f2_frostbound/rime_leg_r"
+],
+[
+"music_disc_relic",
+12294,
+"aetherion:item/boss/mob_f2_frostbound/glaive"
+],
+[
+"music_disc_relic",
+12295,
+"aetherion:item/boss/mob_f2_frostbound/glaive_haft"
+],
+[
+"music_disc_relic",
+12296,
+"aetherion:item/boss/mob_f2_frostbound/glaive_blade"
+],
+[
+"music_disc_relic",
+12297,
+"aetherion:item/boss/mob_f2_frostbound/glaive_edge"
+],
+[
+"music_disc_relic",
+12298,
+"aetherion:item/boss/mob_f2_icicle/shot"
+],
+[
+"music_disc_relic",
+12299,
+"aetherion:item/boss/mob_f3_courtier/pelvis"
+],
+[
+"music_disc_relic",
+12300,
+"aetherion:item/boss/mob_f3_courtier/torso"
+],
+[
+"music_disc_relic",
+12301,
+"aetherion:item/boss/mob_f3_courtier/head"
+],
+[
+"music_disc_relic",
+12302,
+"aetherion:item/boss/mob_f3_courtier/glow"
+],
+[
+"music_disc_relic",
+12303,
+"aetherion:item/boss/mob_f3_courtier/arm_l"
+],
+[
+"music_disc_relic",
+12304,
+"aetherion:item/boss/mob_f3_courtier/leg_l"
+],
+[
+"music_disc_relic",
+12305,
+"aetherion:item/boss/mob_f3_courtier/arm_r"
+],
+[
+"music_disc_relic",
+12306,
+"aetherion:item/boss/mob_f3_courtier/leg_r"
+],
+[
+"music_disc_relic",
+12307,
+"aetherion:item/boss/mob_f3_courtier/rapier"
+],
+[
+"music_disc_relic",
+12308,
+"aetherion:item/boss/mob_f3_cinderling/body"
+],
+[
+"music_disc_relic",
+12309,
+"aetherion:item/boss/mob_f3_cinderling/embers"
+],
+[
+"music_disc_relic",
+12310,
+"aetherion:item/boss/mob_f3_cinderling/head"
+],
+[
+"music_disc_relic",
+12311,
+"aetherion:item/boss/mob_f3_cinderling/glow"
+],
+[
+"music_disc_relic",
+12312,
+"aetherion:item/boss/mob_f3_cinderling/arm_l"
+],
+[
+"music_disc_relic",
+12313,
+"aetherion:item/boss/mob_f3_cinderling/leg_l"
+],
+[
+"music_disc_relic",
+12314,
+"aetherion:item/boss/mob_f3_cinderling/arm_r"
+],
+[
+"music_disc_relic",
+12315,
+"aetherion:item/boss/mob_f3_cinderling/leg_r"
+],
+[
+"music_disc_relic",
+12316,
+"aetherion:item/boss/mob_f3_cinderling/tail1"
+],
+[
+"music_disc_relic",
+12317,
+"aetherion:item/boss/mob_f3_acolyte/pelvis"
+],
+[
+"music_disc_relic",
+12318,
+"aetherion:item/boss/mob_f3_acolyte/torso"
+],
+[
+"music_disc_relic",
+12319,
+"aetherion:item/boss/mob_f3_acolyte/head"
+],
+[
+"music_disc_relic",
+12320,
+"aetherion:item/boss/mob_f3_acolyte/glow"
+],
+[
+"music_disc_relic",
+12321,
+"aetherion:item/boss/mob_f3_acolyte/arm_l"
+],
+[
+"music_disc_relic",
+12322,
+"aetherion:item/boss/mob_f3_acolyte/leg_l"
+],
+[
+"music_disc_relic",
+12323,
+"aetherion:item/boss/mob_f3_acolyte/arm_r"
+],
+[
+"music_disc_relic",
+12324,
+"aetherion:item/boss/mob_f3_acolyte/leg_r"
+],
+[
+"music_disc_relic",
+12325,
+"aetherion:item/boss/mob_f3_acolyte/staff"
+],
+[
+"music_disc_relic",
+12326,
+"aetherion:item/boss/mob_f3_acolyte/flame"
+],
+[
+"music_disc_relic",
+12327,
+"aetherion:item/boss/mob_f3_guard/pelvis"
+],
+[
+"music_disc_relic",
+12328,
+"aetherion:item/boss/mob_f3_guard/tabard"
+],
+[
+"music_disc_relic",
+12329,
+"aetherion:item/boss/mob_f3_guard/torso"
+],
+[
+"music_disc_relic",
+12330,
+"aetherion:item/boss/mob_f3_guard/head"
+],
+[
+"music_disc_relic",
+12331,
+"aetherion:item/boss/mob_f3_guard/glow"
+],
+[
+"music_disc_relic",
+12332,
+"aetherion:item/boss/mob_f3_guard/arm_l"
+],
+[
+"music_disc_relic",
+12333,
+"aetherion:item/boss/mob_f3_guard/leg_l"
+],
+[
+"music_disc_relic",
+12334,
+"aetherion:item/boss/mob_f3_guard/arm_r"
+],
+[
+"music_disc_relic",
+12335,
+"aetherion:item/boss/mob_f3_guard/leg_r"
+],
+[
+"music_disc_relic",
+12336,
+"aetherion:item/boss/mob_f3_guard/halberd"
+],
+[
+"music_disc_relic",
+12337,
+"aetherion:item/boss/mob_f3_guard/halberd_head"
+],
+[
+"music_disc_relic",
+12338,
+"aetherion:item/boss/mob_f3_page/pelvis"
+],
+[
+"music_disc_relic",
+12339,
+"aetherion:item/boss/mob_f3_page/torso"
+],
+[
+"music_disc_relic",
+12340,
+"aetherion:item/boss/mob_f3_page/head"
+],
+[
+"music_disc_relic",
+12341,
+"aetherion:item/boss/mob_f3_page/glow"
+],
+[
+"music_disc_relic",
+12342,
+"aetherion:item/boss/mob_f3_page/arm_l"
+],
+[
+"music_disc_relic",
+12343,
+"aetherion:item/boss/mob_f3_page/leg_l"
+],
+[
+"music_disc_relic",
+12344,
+"aetherion:item/boss/mob_f3_page/arm_r"
+],
+[
+"music_disc_relic",
+12345,
+"aetherion:item/boss/mob_f3_page/leg_r"
+],
+[
+"music_disc_relic",
+12346,
+"aetherion:item/boss/mob_f3_page/trumpet"
+],
+[
+"music_disc_relic",
+12347,
+"aetherion:item/boss/mob_f3_page/banner"
+],
+[
+"music_disc_relic",
+12348,
+"aetherion:item/boss/mob_f3_herald/pelvis"
+],
+[
+"music_disc_relic",
+12349,
+"aetherion:item/boss/mob_f3_herald/tabard"
+],
+[
+"music_disc_relic",
+12350,
+"aetherion:item/boss/mob_f3_herald/torso"
+],
+[
+"music_disc_relic",
+12351,
+"aetherion:item/boss/mob_f3_herald/cape"
+],
+[
+"music_disc_relic",
+12352,
+"aetherion:item/boss/mob_f3_herald/head"
+],
+[
+"music_disc_relic",
+12353,
+"aetherion:item/boss/mob_f3_herald/glow"
+],
+[
+"music_disc_relic",
+12354,
+"aetherion:item/boss/mob_f3_herald/arm_l"
+],
+[
+"music_disc_relic",
+12355,
+"aetherion:item/boss/mob_f3_herald/leg_l"
+],
+[
+"music_disc_relic",
+12356,
+"aetherion:item/boss/mob_f3_herald/arm_r"
+],
+[
+"music_disc_relic",
+12357,
+"aetherion:item/boss/mob_f3_herald/leg_r"
+],
+[
+"music_disc_relic",
+12358,
+"aetherion:item/boss/mob_f3_herald/halberd"
+],
+[
+"music_disc_relic",
+12359,
+"aetherion:item/boss/mob_f3_herald/halberd_head"
+],
+[
+"music_disc_relic",
+12360,
+"aetherion:item/boss/mob_f3_herald/halberd_edge"
+],
+[
+"music_disc_relic",
+12361,
+"aetherion:item/boss/mob_f3_herald/banner"
+],
+[
+"music_disc_relic",
+12362,
+"aetherion:item/boss/mob_f3_sovereign/ash_pelvis"
+],
+[
+"music_disc_relic",
+12363,
+"aetherion:item/boss/mob_f3_sovereign/ash_tabard"
+],
+[
+"music_disc_relic",
+12364,
+"aetherion:item/boss/mob_f3_sovereign/ash_torso"
+],
+[
+"music_disc_relic",
+12365,
+"aetherion:item/boss/mob_f3_sovereign/ash_pauldron_l"
+],
+[
+"music_disc_relic",
+12366,
+"aetherion:item/boss/mob_f3_sovereign/ash_pauldron_r"
+],
+[
+"music_disc_relic",
+12367,
+"aetherion:item/boss/mob_f3_sovereign/glare_chest"
+],
+[
+"music_disc_relic",
+12368,
+"aetherion:item/boss/mob_f3_sovereign/ash_cape"
+],
+[
+"music_disc_relic",
+12369,
+"aetherion:item/boss/mob_f3_sovereign/ash_mantle"
+],
+[
+"music_disc_relic",
+12370,
+"aetherion:item/boss/mob_f3_sovereign/ash_head"
+],
+[
+"music_disc_relic",
+12371,
+"aetherion:item/boss/mob_f3_sovereign/glare"
+],
+[
+"music_disc_relic",
+12372,
+"aetherion:item/boss/mob_f3_sovereign/crown"
+],
+[
+"music_disc_relic",
+12373,
+"aetherion:item/boss/mob_f3_sovereign/ash_arm_l"
+],
+[
+"music_disc_relic",
+12374,
+"aetherion:item/boss/mob_f3_sovereign/ash_fore_l"
+],
+[
+"music_disc_relic",
+12375,
+"aetherion:item/boss/mob_f3_sovereign/ash_leg_l"
+],
+[
+"music_disc_relic",
+12376,
+"aetherion:item/boss/mob_f3_sovereign/ash_shin_l"
+],
+[
+"music_disc_relic",
+12377,
+"aetherion:item/boss/mob_f3_sovereign/core_arm_l"
+],
+[
+"music_disc_relic",
+12378,
+"aetherion:item/boss/mob_f3_sovereign/core_fore_l"
+],
+[
+"music_disc_relic",
+12379,
+"aetherion:item/boss/mob_f3_sovereign/core_leg_l"
+],
+[
+"music_disc_relic",
+12380,
+"aetherion:item/boss/mob_f3_sovereign/core_shin_l"
+],
+[
+"music_disc_relic",
+12381,
+"aetherion:item/boss/mob_f3_sovereign/ash_arm_r"
+],
+[
+"music_disc_relic",
+12382,
+"aetherion:item/boss/mob_f3_sovereign/ash_fore_r"
+],
+[
+"music_disc_relic",
+12383,
+"aetherion:item/boss/mob_f3_sovereign/ash_leg_r"
+],
+[
+"music_disc_relic",
+12384,
+"aetherion:item/boss/mob_f3_sovereign/ash_shin_r"
+],
+[
+"music_disc_relic",
+12385,
+"aetherion:item/boss/mob_f3_sovereign/core_arm_r"
+],
+[
+"music_disc_relic",
+12386,
+"aetherion:item/boss/mob_f3_sovereign/core_fore_r"
+],
+[
+"music_disc_relic",
+12387,
+"aetherion:item/boss/mob_f3_sovereign/core_leg_r"
+],
+[
+"music_disc_relic",
+12388,
+"aetherion:item/boss/mob_f3_sovereign/core_shin_r"
+],
+[
+"music_disc_relic",
+12389,
+"aetherion:item/boss/mob_f3_sovereign/core_pelvis"
+],
+[
+"music_disc_relic",
+12390,
+"aetherion:item/boss/mob_f3_sovereign/core_torso"
+],
+[
+"music_disc_relic",
+12391,
+"aetherion:item/boss/mob_f3_sovereign/core_head"
+],
+[
+"music_disc_relic",
+12392,
+"aetherion:item/boss/mob_f3_sovereign/sword"
+],
+[
+"music_disc_relic",
+12393,
+"aetherion:item/boss/mob_f3_sovereign/sword_blade"
+],
+[
+"music_disc_relic",
+12394,
+"aetherion:item/boss/mob_f3_sovereign/sword_fire"
+],
+[
+"music_disc_relic",
+12395,
+"aetherion:item/boss/mob_f3_sovereign/remains"
+],
+[
+"music_disc_relic",
+12396,
+"aetherion:item/boss/mob_f3_cinder/shot"
+],
+[
+"netherite_axe",
+10562,
+"aetherion:item/weapon/deep_maul_3"
+],
+[
+"netherite_sword",
+10568,
+"aetherion:item/weapon/deep_sword_3"
+],
+[
+"prismarine_shard",
+10580,
+"aetherion:item/deep/sigil_bulwark"
+],
+[
+"prismarine_shard",
+10581,
+"aetherion:item/deep/sigil_shade"
+],
+[
+"prismarine_shard",
+10582,
+"aetherion:item/deep/sigil_vanguard"
+],
+[
+"prismarine_shard",
+10583,
+"aetherion:item/deep/sigil_sanctuary"
+],
+[
+"prismarine_shard",
+10584,
+"aetherion:item/deep/sigil_spiritbind"
+],
+[
+"prismarine_shard",
+10585,
+"aetherion:item/deep/tally"
+],
+[
+"prismarine_shard",
+10586,
+"aetherion:item/deep/shard_1"
+],
+[
+"prismarine_shard",
+10587,
+"aetherion:item/deep/shard_2"
+],
+[
+"prismarine_shard",
+10588,
+"aetherion:item/deep/shard_3"
+],
+[
+"turtle_scute",
+9000,
+"aetherion:item/world/dgn_lamp_hang"
+],
+[
+"turtle_scute",
+9001,
+"aetherion:item/world/dgn_lamp_wall"
+],
+[
+"turtle_scute",
+9002,
+"aetherion:item/world/dgn_brazier"
+],
+[
+"turtle_scute",
+9003,
+"aetherion:item/world/dgn_candles"
+],
+[
+"turtle_scute",
+9004,
+"aetherion:item/world/dgn_bunk"
+],
+[
+"turtle_scute",
+9005,
+"aetherion:item/world/dgn_bunk_torn"
+],
+[
+"turtle_scute",
+9006,
+"aetherion:item/world/dgn_table"
+],
+[
+"turtle_scute",
+9007,
+"aetherion:item/world/dgn_bench"
+],
+[
+"turtle_scute",
+9008,
+"aetherion:item/world/dgn_stool"
+],
+[
+"turtle_scute",
+9009,
+"aetherion:item/world/dgn_bucket"
+],
+[
+"turtle_scute",
+9010,
+"aetherion:item/world/dgn_straw"
+],
+[
+"turtle_scute",
+9011,
+"aetherion:item/world/dgn_shackles"
+],
+[
+"turtle_scute",
+9012,
+"aetherion:item/world/dgn_chains_hang"
+],
+[
+"turtle_scute",
+9013,
+"aetherion:item/world/dgn_cage"
+],
+[
+"turtle_scute",
+9014,
+"aetherion:item/world/dgn_rack"
+],
+[
+"turtle_scute",
+9015,
+"aetherion:item/world/dgn_keyboard"
+],
+[
+"turtle_scute",
+9016,
+"aetherion:item/world/dgn_winch"
+],
+[
+"turtle_scute",
+9017,
+"aetherion:item/world/dgn_stocks"
+],
+[
+"turtle_scute",
+9018,
+"aetherion:item/world/dgn_skeleton"
+],
+[
+"turtle_scute",
+9019,
+"aetherion:item/world/dgn_bones"
+],
+[
+"turtle_scute",
+9020,
+"aetherion:item/world/dgn_crates"
+],
+[
+"turtle_scute",
+9021,
+"aetherion:item/world/dgn_casks"
+],
+[
+"turtle_scute",
+9022,
+"aetherion:item/world/dgn_sacks"
+],
+[
+"turtle_scute",
+9023,
+"aetherion:item/world/dgn_barricade"
+],
+[
+"turtle_scute",
+9024,
+"aetherion:item/world/dgn_desk"
+],
+[
+"turtle_scute",
+9025,
+"aetherion:item/world/dgn_notice"
+],
+[
+"turtle_scute",
+9026,
+"aetherion:item/world/dgn_door"
+],
+[
+"turtle_scute",
+9027,
+"aetherion:item/world/dgn_portcullis"
+],
+[
+"turtle_scute",
+9040,
+"aetherion:item/world/dgn_shelf_rolls"
+],
+[
+"turtle_scute",
+9041,
+"aetherion:item/world/dgn_shelf_fallen"
+],
+[
+"turtle_scute",
+9042,
+"aetherion:item/world/dgn_rolls_heap"
+],
+[
+"turtle_scute",
+9043,
+"aetherion:item/world/dgn_roll_board"
+],
+[
+"turtle_scute",
+9044,
+"aetherion:item/world/dgn_intake_counter"
+],
+[
+"turtle_scute",
+9045,
+"aetherion:item/world/dgn_effects_heap"
+],
+[
+"turtle_scute",
+9046,
+"aetherion:item/world/dgn_manacle_rail"
+],
+[
+"turtle_scute",
+9047,
+"aetherion:item/world/dgn_cell_door"
+],
+[
+"turtle_scute",
+9048,
+"aetherion:item/world/dgn_cell_door_fallen"
+],
+[
+"turtle_scute",
+9049,
+"aetherion:item/world/dgn_coffer"
+],
+[
+"turtle_scute",
+9050,
+"aetherion:item/world/dgn_guard_shield"
+],
+[
+"turtle_scute",
+9051,
+"aetherion:item/world/dgn_crown_banner"
+],
+[
+"turtle_scute",
+9052,
+"aetherion:item/world/dgn_armour_stand"
+],
+[
+"turtle_scute",
+9053,
+"aetherion:item/world/dgn_name_slab"
+],
+[
+"turtle_scute",
+9054,
+"aetherion:item/world/dgn_kneeler"
+],
+[
+"turtle_scute",
+9055,
+"aetherion:item/world/dgn_candle_wall"
+],
+[
+"turtle_scute",
+9056,
+"aetherion:item/world/dgn_drain_mouth"
+],
+[
+"turtle_scute",
+9080,
+"aetherion:item/world/dgn_hearth"
+],
+[
+"turtle_scute",
+9081,
+"aetherion:item/world/dgn_hearth_warm"
+],
+[
+"turtle_scute",
+9082,
+"aetherion:item/world/dgn_anvil"
+],
+[
+"turtle_scute",
+9083,
+"aetherion:item/world/dgn_trough"
+],
+[
+"turtle_scute",
+9084,
+"aetherion:item/world/dgn_chain_rack"
+],
+[
+"turtle_scute",
+9085,
+"aetherion:item/world/dgn_chain_pile"
+],
+[
+"turtle_scute",
+9086,
+"aetherion:item/world/dgn_hoist"
+],
+[
+"turtle_scute",
+9087,
+"aetherion:item/world/dgn_bellows"
+],
+[
+"turtle_scute",
+9088,
+"aetherion:item/world/dgn_forge_tools"
+],
+[
+"turtle_scute",
+9089,
+"aetherion:item/world/dgn_table_long"
+],
+[
+"turtle_scute",
+9090,
+"aetherion:item/world/dgn_bench_over"
+],
+[
+"turtle_scute",
+9091,
+"aetherion:item/world/dgn_kettle"
+],
+[
+"turtle_scute",
+9092,
+"aetherion:item/world/dgn_counter"
+],
+[
+"turtle_scute",
+9093,
+"aetherion:item/world/dgn_chandelier"
+],
+[
+"turtle_scute",
+9094,
+"aetherion:item/world/dgn_sluice"
+],
+[
+"turtle_scute",
+9095,
+"aetherion:item/world/dgn_punt"
+],
+[
+"turtle_scute",
+9096,
+"aetherion:item/world/dgn_pipe"
+],
+[
+"turtle_scute",
+9097,
+"aetherion:item/world/dgn_beam_fallen"
+],
+[
+"turtle_scute",
+9098,
+"aetherion:item/world/dgn_shore"
+],
+[
+"turtle_scute",
+9099,
+"aetherion:item/world/dgn_barrow"
+],
+[
+"turtle_scute",
+9100,
+"aetherion:item/world/dgn_chair"
+],
+[
+"turtle_scute",
+9101,
+"aetherion:item/world/dgn_lamp_stand"
+],
+[
+"turtle_scute",
+9102,
+"aetherion:item/world/dgn_tray_table"
+],
+[
+"turtle_scute",
+9103,
+"aetherion:item/world/dgn_shelves"
+],
+[
+"turtle_scute",
+9104,
+"aetherion:item/world/dgn_bone_wall"
+],
+[
+"turtle_scute",
+9105,
+"aetherion:item/world/dgn_altar"
+],
+[
+"turtle_scute",
+9106,
+"aetherion:item/world/dgn_pew"
+],
+[
+"turtle_scute",
+9107,
+"aetherion:item/world/dgn_candle_stand"
+],
+[
+"turtle_scute",
+9108,
+"aetherion:item/world/dgn_bookstand"
+],
+[
+"turtle_scute",
+9109,
+"aetherion:item/world/dgn_coal_heap"
+],
+[
+"turtle_scute",
+9120,
+"aetherion:item/world/dgn_gibbet"
+],
+[
+"turtle_scute",
+9121,
+"aetherion:item/world/dgn_block"
+],
+[
+"turtle_scute",
+9122,
+"aetherion:item/world/dgn_council_seat"
+],
+[
+"turtle_scute",
+9123,
+"aetherion:item/world/dgn_banner"
+],
+[
+"turtle_scute",
+9124,
+"aetherion:item/world/dgn_keywall"
+],
+[
+"turtle_scute",
+9125,
+"aetherion:item/world/dgn_keywall_bare"
+],
+[
+"turtle_scute",
+9126,
+"aetherion:item/world/dgn_keyring_lamp"
+],
+[
+"turtle_scute",
+9127,
+"aetherion:item/world/dgn_great_key"
+],
+[
+"turtle_scute",
+9128,
+"aetherion:item/world/dgn_high_seat"
+],
+[
+"turtle_scute",
+9129,
+"aetherion:item/world/dgn_key_heap"
+],
+[
+"turtle_scute",
+9130,
+"aetherion:item/world/dgn_strongbox"
+],
+[
+"turtle_scute",
+9131,
+"aetherion:item/world/dgn_tally_wall"
+],
+[
+"turtle_scute",
+9132,
+"aetherion:item/world/dgn_count_lectern"
+],
+[
+"turtle_scute",
+9133,
+"aetherion:item/world/dgn_muster_ring"
+],
+[
+"turtle_scute",
+9134,
+"aetherion:item/world/dgn_great_gate"
+],
+[
+"turtle_scute",
+9135,
+"aetherion:item/world/dgn_beacon"
+],
+[
+"turtle_scute",
+9136,
+"aetherion:item/world/dgn_lock_bars"
+],
+[
+"turtle_scute",
+9160,
+"aetherion:item/world/dgn_reliquary"
+],
+[
+"turtle_scute",
+9161,
+"aetherion:item/world/dgn_reliquary_lid"
+],
+[
+"turtle_scute",
+9162,
+"aetherion:item/world/dgn_casket"
+],
+[
+"turtle_scute",
+9163,
+"aetherion:item/world/dgn_casket_lid"
+],
+[
+"turtle_scute",
+9164,
+"aetherion:item/world/dgn_secret_wall"
+],
+[
+"turtle_scute",
+9165,
+"aetherion:item/world/dgn_shade_mark"
+],
+[
+"turtle_scute",
+9166,
+"aetherion:item/world/dgn_shrine"
+],
+[
+"turtle_scute",
+9167,
+"aetherion:item/world/dgn_totem"
+],
+[
+"turtle_scute",
+9168,
+"aetherion:item/world/dgn_gate_frost"
+],
+[
+"turtle_scute",
+9169,
+"aetherion:item/world/dgn_gate_ember"
+],
+[
+"turtle_scute",
+9170,
+"aetherion:item/world/hub_chandelier"
+],
+[
+"turtle_scute",
+9171,
+"aetherion:item/world/hub_lamp_stand"
+],
+[
+"turtle_scute",
+9172,
+"aetherion:item/world/hub_ice_lantern"
+],
+[
+"turtle_scute",
+9173,
+"aetherion:item/world/hub_ember_bowl"
+],
+[
+"turtle_scute",
+9174,
+"aetherion:item/world/hub_map_table"
+],
+[
+"turtle_scute",
+9175,
+"aetherion:item/world/hub_shelf"
+],
+[
+"turtle_scute",
+9176,
+"aetherion:item/world/hub_chart"
+],
+[
+"turtle_scute",
+9177,
+"aetherion:item/world/hub_forge_bench"
+],
+[
+"turtle_scute",
+9178,
+"aetherion:item/world/hub_anvil"
+],
+[
+"turtle_scute",
+9179,
+"aetherion:item/world/hub_toolrack"
+],
+[
+"turtle_scute",
+9180,
+"aetherion:item/world/hub_banner_iron"
+],
+[
+"turtle_scute",
+9181,
+"aetherion:item/world/hub_banner_frost"
+],
+[
+"turtle_scute",
+9182,
+"aetherion:item/world/hub_banner_ember"
+],
+[
+"turtle_scute",
+9183,
+"aetherion:item/world/hub_sign_f1"
+],
+[
+"turtle_scute",
+9184,
+"aetherion:item/world/hub_sign_f2"
+],
+[
+"turtle_scute",
+9185,
+"aetherion:item/world/hub_sign_f3"
+],
+[
+"turtle_scute",
+9186,
+"aetherion:item/world/hub_icicles"
+],
+[
+"turtle_scute",
+9187,
+"aetherion:item/world/hub_ash_heap"
+],
+[
+"turtle_scute",
+9188,
+"aetherion:item/world/hub_bedroll"
+],
+[
+"turtle_scute",
+9189,
+"aetherion:item/world/hub_packs"
+],
+[
+"turtle_scute",
+9190,
+"aetherion:item/world/hub_rug"
+],
+[
+"turtle_scute",
+9191,
+"aetherion:item/world/hub_weapon_stand"
+],
+[
+"turtle_scute",
+9192,
+"aetherion:item/world/hub_bookcase"
+],
+[
+"turtle_scute",
+9193,
+"aetherion:item/world/hub_grindstone"
+],
+[
+"turtle_scute",
+9220,
+"aetherion:item/world/dgn2_lamp_hang"
+],
+[
+"turtle_scute",
+9221,
+"aetherion:item/world/dgn2_lamp_wall"
+],
+[
+"turtle_scute",
+9222,
+"aetherion:item/world/dgn2_brazier_cold"
+],
+[
+"turtle_scute",
+9223,
+"aetherion:item/world/dgn2_brazier_dead"
+],
+[
+"turtle_scute",
+9224,
+"aetherion:item/world/dgn2_gate"
+],
+[
+"turtle_scute",
+9225,
+"aetherion:item/world/dgn2_door"
+],
+[
+"turtle_scute",
+9226,
+"aetherion:item/world/dgn2_gate_raised"
+],
+[
+"turtle_scute",
+9227,
+"aetherion:item/world/dgn2_frozen_guard"
+],
+[
+"turtle_scute",
+9228,
+"aetherion:item/world/dgn2_frozen_sit"
+],
+[
+"turtle_scute",
+9229,
+"aetherion:item/world/dgn2_snowed_man"
+],
+[
+"turtle_scute",
+9230,
+"aetherion:item/world/dgn2_icicles"
+],
+[
+"turtle_scute",
+9231,
+"aetherion:item/world/dgn2_icicles_wide"
+],
+[
+"turtle_scute",
+9232,
+"aetherion:item/world/dgn2_icicle_big"
+],
+[
+"turtle_scute",
+9233,
+"aetherion:item/world/dgn2_ice_spikes"
+],
+[
+"turtle_scute",
+9234,
+"aetherion:item/world/dgn2_bunk"
+],
+[
+"turtle_scute",
+9235,
+"aetherion:item/world/dgn2_bunk_snowed"
+],
+[
+"turtle_scute",
+9236,
+"aetherion:item/world/dgn2_locker"
+],
+[
+"turtle_scute",
+9237,
+"aetherion:item/world/dgn2_table"
+],
+[
+"turtle_scute",
+9238,
+"aetherion:item/world/dgn2_bench"
+],
+[
+"turtle_scute",
+9239,
+"aetherion:item/world/dgn2_rack_arms"
+],
+[
+"turtle_scute",
+9240,
+"aetherion:item/world/dgn2_spear_stand"
+],
+[
+"turtle_scute",
+9241,
+"aetherion:item/world/dgn2_shields"
+],
+[
+"turtle_scute",
+9242,
+"aetherion:item/world/dgn2_banner"
+],
+[
+"turtle_scute",
+9243,
+"aetherion:item/world/dgn2_winch"
+],
+[
+"turtle_scute",
+9244,
+"aetherion:item/world/dgn2_crates_frost"
+],
+[
+"turtle_scute",
+9245,
+"aetherion:item/world/dgn2_frozen_push"
+],
+[
+"turtle_scute",
+9246,
+"aetherion:item/world/dgn2_frozen_officer"
+],
+[
+"turtle_scute",
+9247,
+"aetherion:item/world/dgn2_frozen_horn"
+],
+[
+"turtle_scute",
+9248,
+"aetherion:item/world/dgn2_grindstone"
+],
+[
+"turtle_scute",
+9249,
+"aetherion:item/world/dgn2_armour_stand"
+],
+[
+"turtle_scute",
+9250,
+"aetherion:item/world/dgn2_cask"
+],
+[
+"turtle_scute",
+9251,
+"aetherion:item/world/dgn2_hooks"
+],
+[
+"turtle_scute",
+9252,
+"aetherion:item/world/dgn2_well"
+],
+[
+"turtle_scute",
+9253,
+"aetherion:item/world/dgn2_pell"
+],
+[
+"turtle_scute",
+9254,
+"aetherion:item/world/dgn2_target"
+],
+[
+"turtle_scute",
+9255,
+"aetherion:item/world/dgn2_cauldron"
+],
+[
+"turtle_scute",
+9256,
+"aetherion:item/world/dgn2_pots"
+],
+[
+"turtle_scute",
+9257,
+"aetherion:item/world/dgn2_map_table"
+],
+[
+"turtle_scute",
+9258,
+"aetherion:item/world/dgn2_chair"
+],
+[
+"turtle_scute",
+9259,
+"aetherion:item/world/dgn2_standard"
+],
+[
+"turtle_scute",
+9260,
+"aetherion:item/world/dgn2_pay_chest"
+],
+[
+"turtle_scute",
+9261,
+"aetherion:item/world/dgn2_capstan_bar"
+],
+[
+"turtle_scute",
+9262,
+"aetherion:item/world/dgn2_sluice_wheel"
+],
+[
+"turtle_scute",
+9263,
+"aetherion:item/world/dgn2_anchor_ring"
+],
+[
+"turtle_scute",
+9300,
+"aetherion:item/world/dgn3_ember_bowl"
+],
+[
+"turtle_scute",
+9301,
+"aetherion:item/world/dgn3_lamp_wall"
+],
+[
+"turtle_scute",
+9302,
+"aetherion:item/world/dgn3_chandelier"
+],
+[
+"turtle_scute",
+9303,
+"aetherion:item/world/dgn3_chandelier_fallen"
+],
+[
+"turtle_scute",
+9304,
+"aetherion:item/world/dgn3_ember_seam"
+],
+[
+"turtle_scute",
+9305,
+"aetherion:item/world/dgn3_gate"
+],
+[
+"turtle_scute",
+9306,
+"aetherion:item/world/dgn3_door"
+],
+[
+"turtle_scute",
+9307,
+"aetherion:item/world/dgn3_table_long"
+],
+[
+"turtle_scute",
+9308,
+"aetherion:item/world/dgn3_table_broken"
+],
+[
+"turtle_scute",
+9309,
+"aetherion:item/world/dgn3_chair"
+],
+[
+"turtle_scute",
+9310,
+"aetherion:item/world/dgn3_chair_ash"
+],
+[
+"turtle_scute",
+9311,
+"aetherion:item/world/dgn3_chair_fallen"
+],
+[
+"turtle_scute",
+9312,
+"aetherion:item/world/dgn3_ash_kneel"
+],
+[
+"turtle_scute",
+9313,
+"aetherion:item/world/dgn3_ash_stand"
+],
+[
+"turtle_scute",
+9314,
+"aetherion:item/world/dgn3_ash_heap"
+],
+[
+"turtle_scute",
+9315,
+"aetherion:item/world/dgn3_footprints"
+],
+[
+"turtle_scute",
+9316,
+"aetherion:item/world/dgn3_statue_king"
+],
+[
+"turtle_scute",
+9317,
+"aetherion:item/world/dgn3_statue_king_b"
+],
+[
+"turtle_scute",
+9318,
+"aetherion:item/world/dgn3_statue_broken"
+],
+[
+"turtle_scute",
+9319,
+"aetherion:item/world/dgn3_bust"
+],
+[
+"turtle_scute",
+9320,
+"aetherion:item/world/dgn3_chips"
+],
+[
+"turtle_scute",
+9321,
+"aetherion:item/world/dgn3_council_seat"
+],
+[
+"turtle_scute",
+9322,
+"aetherion:item/world/dgn3_round_table"
+],
+[
+"turtle_scute",
+9323,
+"aetherion:item/world/dgn3_beam_fallen"
+],
+[
+"turtle_scute",
+9324,
+"aetherion:item/world/dgn3_banner"
+],
+[
+"turtle_scute",
+9325,
+"aetherion:item/world/dgn3_slag"
+],
+[
+"turtle_scute",
+9326,
+"aetherion:item/world/dgn3_robe_stand"
+],
+[
+"turtle_scute",
+9327,
+"aetherion:item/world/dgn3_glass"
+],
+[
+"turtle_scute",
+9328,
+"aetherion:item/world/dgn3_press"
+],
+[
+"turtle_scute",
+9329,
+"aetherion:item/world/dgn3_crown_rest"
+],
+[
+"turtle_scute",
+9330,
+"aetherion:item/world/dgn3_pew"
+],
+[
+"turtle_scute",
+9331,
+"aetherion:item/world/dgn3_pew_ash"
+],
+[
+"turtle_scute",
+9332,
+"aetherion:item/world/dgn3_desk"
+],
+[
+"turtle_scute",
+9333,
+"aetherion:item/world/dgn3_clerk"
+],
+[
+"turtle_scute",
+9334,
+"aetherion:item/world/dgn3_pigeonholes"
+],
+[
+"turtle_scute",
+9335,
+"aetherion:item/world/dgn3_papers"
+],
+[
+"turtle_scute",
+9336,
+"aetherion:item/world/dgn3_spit_rack"
+],
+[
+"turtle_scute",
+9337,
+"aetherion:item/world/dgn3_block_table"
+],
+[
+"turtle_scute",
+9338,
+"aetherion:item/world/dgn3_kettle"
+],
+[
+"turtle_scute",
+9339,
+"aetherion:item/world/dgn3_ash_bearer"
+],
+[
+"turtle_scute",
+9340,
+"aetherion:item/world/dgn3_bench"
+],
+[
+"turtle_scute",
+9341,
+"aetherion:item/world/dgn3_ash_wait"
+],
+[
+"turtle_scute",
+9342,
+"aetherion:item/world/dgn3_counter"
+],
+[
+"turtle_scute",
+9343,
+"aetherion:item/world/dgn3_scales"
+],
+[
+"turtle_scute",
+9344,
+"aetherion:item/world/dgn3_coins"
+],
+[
+"turtle_scute",
+9345,
+"aetherion:item/world/dgn3_bars_sagged"
+],
+[
+"turtle_scute",
+9346,
+"aetherion:item/world/dgn3_fountain"
+],
+[
+"turtle_scute",
+9347,
+"aetherion:item/world/dgn3_tree_dead"
+],
+[
+"turtle_scute",
+9348,
+"aetherion:item/world/dgn3_ash_pair"
+],
+[
+"turtle_scute",
+9349,
+"aetherion:item/world/dgn3_harp"
+],
+[
+"turtle_scute",
+9350,
+"aetherion:item/world/dgn3_shelves"
+],
+[
+"turtle_scute",
+9351,
+"aetherion:item/world/dgn3_shelves_ember"
+],
+[
+"turtle_scute",
+9352,
+"aetherion:item/world/dgn3_ash_rank"
+],
+[
+"turtle_scute",
+9353,
+"aetherion:item/world/dgn3_rostrum"
+],
+[
+"turtle_scute",
+9354,
+"aetherion:item/world/dgn3_throne"
+],
+[
+"turtle_scute",
+9355,
+"aetherion:item/world/dgn3_throne_ash"
+],
+[
+"turtle_scute",
+9356,
+"aetherion:item/world/dgn3_regalia"
+],
+[
+"turtle_scute",
+9357,
+"aetherion:item/world/dgn3_gold_heap"
+],
+[
+"turtle_scute",
+9358,
+"aetherion:item/world/dgn3_coffer_gold"
+]
+],
+"removed_rows": [],
+"plates": [
+{
+"type": "bitmap",
+"file": "aetherion:font/bar/plates.png",
+"ascent": 4,
+"height": 23,
+"chars": [
+"\ue960",
+"\ue961",
+"\ue962",
+"\ue963",
+"\ue964",
+"\ue965",
+"\ue966",
+"\ue967",
+"\ue968",
+"\ue969"
+]
+},
+{
+"type": "bitmap",
+"file": "aetherion:font/bar/plates_exile.png",
+"ascent": 4,
+"height": 23,
+"chars": [
+"\ue96b",
+"\ue96c",
+"\ue96d",
+"\ue96e",
+"\ue96f",
+"\ue970",
+"\ue971",
+"\ue972",
+"\ue973",
+"\ue974",
+"\ue975",
+"\ue976",
+"\ue977",
+"\ue978"
+]
+},
+{
+"type": "bitmap",
+"file": "aetherion:font/bar/plates_deep.png",
+"ascent": 4,
+"height": 23,
+"chars": [
+"\ue979",
+"\ue97a",
+"\ue97b",
+"\ue97c",
+"\ue97d",
+"\ue97e"
+]
+},
+{
+"type": "bitmap",
+"file": "aetherion:font/bar/plate_fill.png",
+"ascent": -2,
+"height": 7,
+"chars": [
+"\ue958\ue959\ue95a\ue95b\ue95c\ue95d\ue95e\ue95f"
+]
+},
+{
+"type": "bitmap",
+"file": "aetherion:font/bar/plate_pip.png",
+"ascent": 0,
+"height": 11,
+"chars": [
+"\ue96a"
+]
+}
+]
+}
