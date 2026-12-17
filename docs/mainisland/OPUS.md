@@ -271,6 +271,7 @@ graft into a copy of the world that no server has loaded. Never seen, each worth
 
 Small things I would touch next with more time, none of them a fault a check finds: the mine yard's edges are plain;
 single bank blocks stand proud beside the water mill; the Borderlands' east rim runs straighter than the rest of the
-coast; in two places the rim's boards cross red roofs in the long view. Houses have floors and light inside but no
-furniture. What is furnished, with props, are the places where someone works or waits: the NPCs' desks, boards,
-racks and benches, the market, the quay, the yards, the camps and the Crypt.
+coast; in two places the rim's boards cross red roofs in the long view. Houses were not furnished then; since
+2026-12-17 every one that can be entered is (`interiors.py`, props 8800..8851, see `PROGRESS.md`). The places where
+someone works or waits keep their own props: the NPCs' desks, boards, racks and benches, the market, the quay, the
+yards, the camps and the Crypt.

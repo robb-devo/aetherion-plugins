@@ -155,7 +155,7 @@ zones:
     habitat: forest
     world: world
     x: -7.5
-    y: 89.0
+    y: 86.0
     z: -11.5
     radius: 44
   abf367ea-740f-517e-83b2-e3c3b6dc5691:
@@ -171,7 +171,7 @@ zones:
     habitat: forest
     world: world
     x: -87.5
-    y: 80.0
+    y: 69.0
     z: -261.5
     radius: 30
   62b1afc0-2a74-5334-b35c-0ec020b8a749:
@@ -195,7 +195,7 @@ zones:
     habitat: snow
     world: world
     x: -275.5
-    y: 201.0
+    y: 202.0
     z: -109.5
     radius: 50
   04142619-8996-5c04-9681-96a7fc28b170:
@@ -251,7 +251,7 @@ zones:
     habitat: jungle
     world: world
     x: -337.5
-    y: 76.0
+    y: 90.0
     z: 78.5
     radius: 46
   c01b2e4f-7ba0-5345-b9e8-b16641d52403:
@@ -275,7 +275,7 @@ zones:
     habitat: flower
     world: world
     x: 226.5
-    y: 93.0
+    y: 98.0
     z: -385.5
     radius: 82
   d2fada97-a080-5a5a-a35c-e9440eb57d2d:

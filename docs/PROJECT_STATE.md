@@ -5996,6 +5996,13 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
   places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
   client**: the list in `docs/mainisland/OPUS.md`, section 9.
+- **The polish after Robb's first walk** (2026-12-17, branch `claude/mainisle-polish`; NOT live yet): a calm spawn,
+  Lullvane with 37 houses instead of 88 and one shop a trade, the harbour with 15 buildings that each have a use,
+  furnished rooms (props), the people's days (`LifeDirector`, `quests-life.json`), the Shabby Mine two levels deeper
+  with a crew, the summit, smooth paths, prop boats, land animals only ours, no pets in houses, the Wall Crawler's
+  grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
+  (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
+  island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
 ## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built

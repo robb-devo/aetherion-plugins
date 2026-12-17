@@ -21,6 +21,11 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
            keep off the other isles' boxes
   props    every note has its prop and every lamp mark its lamp and a light block; no prop stands in a block, in
            an NPC's talk room or with its body on a road; every barrier belongs to a prop; props per chunk
+  paths    the foot paths walked cell by cell (pathscan.py): no jump, cliff, stray or ragged stair, no tilt across
+           the way, no trench, wall of earth, drop, hole, low head room or speckle of another material
+  windows  every window is whole (winscan.py): a rectangle of glass in a closed frame, panes joined, nothing
+           right before or behind the glass nor a wall one block beyond it, shutters in pairs, whole sills;
+           what a later pass did to a window (winscan.blame) is a note that names it
 """
 import json
 import math
@@ -206,12 +211,16 @@ class Report:
 
 # ------------------------------------------------------------------------------------------------- blocks
 def in_mine(cells):
-    """The Shabby Mine's rock: the ore hall, its tunnel and the rock around them (stone and ore on purpose)."""
+    """The Shabby Mine's rock: the ore hall, its tunnel and the rock around them, and the two deep levels under
+    them inside the mine's ball (stone and ore on purpose)."""
     import mine
     hx, hz, rx, rz = mine.HALL
     x, y, z = cells[:, 0], cells[:, 1], cells[:, 2]
     box = (x >= mine.PORTAL_X - 6) & (x <= hx + rx + 14) & (z >= hz - rz - 14) & (z <= hz + rz + 14)
-    return box & (y <= mine.HEAD_Y + 2) & (y >= mine.FLOOR - 12)
+    box &= (y <= mine.HEAD_Y + 2) & (y >= mine.FLOOR - 12)
+    (cx, cy, cz), r = mine.ZONE
+    ball = (x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2 <= r * r
+    return box | (ball & (y <= mine.FLOOR - 4))
 
 
 def check_blocks(d, rep):
@@ -546,6 +555,54 @@ def check_stages(d, rep, listing=0):
     if listing:
         for s in stages:
             print("         %-18s %5d %4d %5d %s" % (s["name"], s["x"], s["y"], s["z"], s.get("facing")))
+    check_crew(d, rep)
+
+
+def check_crew(d, rep):
+    """The Shabby Mine's crew (AetherionMining MineCrew; notes `crew`, written to mine-scenes.crew by places.py):
+    each stands on a floor with feet and head free, has its work in front of it (a face, a heap) unless it hauls,
+    and stands 12 from every other talking NPC; a hauler's run to the far end is open floor all the way."""
+    notes = d.isle["notes"]
+    crew = [n for n in notes if n.get("key") == "crew"]
+    x1, z1, x2, z2 = d.window
+    crew = [n for n in crew if x1 <= n["x"] <= x2 and z1 <= n["z"] <= z2]
+    if not crew:
+        return
+    talkers = [n for n in notes if n.get("key") in ("stage", "crew")]
+    side = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+
+    def stands(x, y, z):
+        return d.free(x, y, z) and d.free(x, y + 1, z) and not d.free(x, y - 1, z)
+
+    bad = []
+    for n in crew:
+        x, y, z = n["x"], n["y"], n["z"]
+        why = []
+        if not stands(x, y, z):
+            why.append("no floor or no room (%s over %s)" % (d.name(x, y, z), d.name(x, y - 1, z)))
+        dx, dz = side[n.get("facing") or "south"]
+        if n.get("style") != "cart" and all(d.free(x + dx * k, y + h, z + dz * k) for k in (1, 2) for h in (0, 1)):
+            why.append("nothing to work at in front")
+        for o in talkers:
+            if o is not n and math.dist((x, y, z), (o["x"], o["y"], o["z"])) < TALK_APART:
+                why.append("%.1f from %s" % (math.dist((x, y, z), (o["x"], o["y"], o["z"])), o.get("name")))
+        run = n.get("run")
+        if n.get("style") == "cart":
+            if not run:
+                why.append("a hauler without a run")
+            else:
+                rx, ry, rz = run
+                steps = max(1, int(max(abs(rx - x), abs(rz - z))))
+                cells = [(x + round((rx - x) * i / steps), z + round((rz - z) * i / steps)) for i in range(steps + 1)]
+                shut = [c for c in cells if not stands(c[0], y, c[1])]
+                if ry != y or shut:
+                    why.append("the run is not open floor (%s)" % ", ".join("%d %d" % c for c in shut[:4]))
+        if why:
+            bad.append("%s (%d %d %d, %s, %s): %s" % (n.get("name"), x, y, z, n.get("facing"), n.get("style"),
+                                                      "; ".join(why)))
+    rep.add("stages", not bad, "Shabby Mine crew spots that do not work: %d of %d" % (len(bad), len(crew)))
+    for b in bad:
+        print("         " + b)
 
 
 # ------------------------------------------------------------------------------------------------- lamps
@@ -831,9 +888,154 @@ def check_props(d, rep):
         len(seats)), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- interiors
+def check_interiors(d, rep):
+    """The rooms one walks into (interiors.py): every building one can enter is furnished; no piece stands in a
+    door's way, on a stair or a hole, before a window (above its sill) or on nothing; what the rooms cost in props."""
+    import interiors as IN
+    DIRS = IN.DIRS
+    path = os.path.join(d.out, "props.json")
+    if not os.path.isfile(path):
+        rep.add("interiors", False, "no props.json: the build ran without its props")
+        return
+    with open(path, encoding="utf-8") as fh:
+        plist = json.load(fh)["props"]
+    inner = [e for e in plist if e.get("src") == IN.SRC]
+    bs = [b for b in d.isle.get("buildings", []) if d.inside(b["box"][0], b["box"][1], b["box"][2])
+          or d.inside(b["box"][3], b["box"][1], b["box"][5])]
+    own = {}
+    for e in inner:
+        own.setdefault(e.get("building"), []).append(e)
+    # every building with a way in and a role is furnished
+    bare, ways, theirs = [], 0, []
+    for b in bs:
+        it = b.get("interior") or {}
+        if not it.get("ground"):
+            continue
+        ways += 1
+        if any(e.get("piece") != "lamp" and e["y"] == it["ground"]["feet"] for e in own.get(b["id"], [])):
+            continue
+        where = "%d (%s) at %d %d %d" % (b["id"], it.get("role"), b["box"][0], b["box"][1], b["box"][2])
+        if it.get("held"):                                  # its builder furnished it (its notes' props stand in it)
+            theirs.append("%s: %s" % (where, ", ".join(sorted(set(it["held"])))))
+        elif it["ground"]["area"] < 6:
+            theirs.append("%s: a room of %d cells" % (where, it["ground"]["area"]))
+        else:
+            bare.append("%s: no room for %s" % (where, ", ".join(it.get("missed") or ["-"])))
+    rep.add("interiors", not bare, "buildings one can enter without an interior: %d of %d%s" % (
+        len(bare), ways, "".join("\n         " + t for t in bare[:30])))
+    rep.add("interiors", True, "rooms their builder furnished (the props of its notes stand in them) or too small "
+            "for a piece: %d%s" % (len(theirs), "".join("\n         " + t for t in theirs[:30])), must=False)
+    # nothing in a door's way, on a stair or a hole, before a window, on nothing
+    floor = d.lut(lambda b, s: not (b in OPEN or b in ("barrier", "light", "water", "air", "cave_air")
+                                    or b.endswith(("_stairs", "_door", "ladder", "_trapdoor"))))
+    steps = d.lut(lambda b, s: b.endswith("_stairs") or b == "ladder")
+    bad = []
+    for b in bs:
+        mine = [e for e in own.get(b["id"], []) if e.get("cells")]
+        if not mine:
+            continue
+        for dr in b.get("doors", []):
+            dx, dz = DIRS[dr["face"]]
+            for (x, y, z) in dr["cells"]:
+                for e in mine:
+                    if [x - dx, z - dz] in e["cells"] and e["y"] == y:
+                        bad.append("%s in the door at %d %d %d" % (e["kind"], x, y, z))
+        for wd in b.get("windows", []):
+            if wd.get("closed"):
+                continue
+            dx, dz = DIRS[wd["face"]]
+            lo = min(c[1] for c in wd["cells"])
+            for (x, y, z) in wd["cells"]:
+                for e in mine:
+                    if e["y"] <= lo < e["top"] - 0.05 and [x - dx, z - dz] in e["cells"] \
+                            and [x - dx, z - dz] not in e.get("walk", []):
+                        bad.append("%s before the window at %d %d %d" % (e["kind"], x, y, z))
+        for e in mine:
+            for (x, z) in e["cells"]:
+                if not d.inside(x, e["y"] - 1, z):
+                    continue
+                if steps[d.id(x, e["y"], z)] or steps[d.id(x, e["y"] - 1, z)]:
+                    bad.append("%s on a stair at %d %d %d" % (e["kind"], x, e["y"], z))
+                elif [x, z] not in e.get("walk", []) and not floor[d.id(x, e["y"] - 1, z)]:
+                    bad.append("%s on nothing at %d %d %d" % (e["kind"], x, e["y"] - 1, z))
+    bad = sorted(set(bad))
+    rep.add("interiors", not bad, "interior pieces in a door's way, on a stair, before a window or on nothing: %d%s" % (
+        len(bad), "".join("\n         " + t for t in bad[:30])))
+    # what it costs
+    n = {}
+    for e in inner:
+        n[e.get("building")] = n.get(e.get("building"), 0) + 1
+    if n:
+        roles = {}
+        for b in bs:
+            if b["id"] in n:
+                r = ((b.get("interior") or {}).get("role") or "?").split(":")[0]
+                roles.setdefault(r, []).append(n[b["id"]])
+        worst = max(n.items(), key=lambda t: t[1])
+        chunks = {}
+        for e in inner:
+            c = (int(math.floor(e["x"])) >> 4, int(math.floor(e["z"])) >> 4)
+            chunks[c] = chunks.get(c, 0) + 1
+        most = max(chunks.items(), key=lambda t: t[1])
+        rep.add("interiors", True, "%d interior props in %d buildings (%.1f a building, the most %d in building %d); "
+                "by role: %s; the most in one chunk %d at (%d, %d)" % (
+                    len(inner), len(n), len(inner) / float(len(n)), worst[1], worst[0],
+                    ", ".join("%s %d x %.1f" % (r, len(v), sum(v) / float(len(v))) for r, v in sorted(roles.items())),
+                    most[1], most[0][0], most[0][1]), must=False)
+
+
+# ------------------------------------------------------------------------------------------------- paths
+def check_paths(d, rep):
+    """What a walker meets on the foot paths (pathscan.py has the rules): one line per kind of fault."""
+    import pathscan
+    found = pathscan.scan(d)
+    for kind in pathscan.KINDS:
+        fk = [f for f in found if f["kind"] == kind]
+        cells = np.array([[f["x"], f["y"], f["z"]] for f in fk]) if fk else np.zeros((0, 3), int)
+        rep.add("paths", not fk, "%s: %d%s" % (pathscan.TEXT[kind], len(fk), " at " + groups(cells, 16, 10) if fk
+                                                else ""))
+    n = int(((d.f["use"] == land.PATH) & (d.f["h2"] >= 0)).sum())
+    rep.add("paths", True, "%d cells of foot path walked" % n, must=False)
+
+
+# ------------------------------------------------------------------------------------------------- windows
+def check_windows(d, rep):
+    import winscan
+    wins = winscan.scan(d)
+    bad = [w for w in wins if w.bad]
+    later = [w for w in bad if winscan.blame(w)]
+    own = [w for w in bad if not winscan.blame(w)]
+
+    def where(ws):
+        return ", ".join("%d %d %d %s (%s)" % (w.where + (w.face(), "/".join(w.bad))) for w in ws[:8]) + (
+            " ..." if len(ws) > 8 else "")
+    kinds = winscan.summary(own)
+    rep.add("windows", not own, "windows not whole: %d of %d%s%s" % (
+        len(own), len(wins), " (" + ", ".join("%s %d" % kv for kv in kinds.items() if kv[1]) + ")" if own else "",
+        ": " + where(own) if own else ""))
+    if later:
+        why = {}
+        for w in later:
+            why[winscan.blame(w)] = why.get(winscan.blame(w), 0) + 1
+        rep.add("windows", False, "windows a later pass spoiled: %d (%s)" % (
+            len(later), ", ".join("%s %d" % kv for kv in sorted(why.items(), key=lambda kv: -kv[1]))), must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets), ("props", check_props)]
+          ("pets", check_pets), ("props", check_props), ("interiors", check_interiors), ("paths", check_paths),
+          ("windows", check_windows)]
+
+
+def check_life(d, rep):
+    """The island's people (life.py; places.py writes quests-life.json into the out dir too): every post a cell to
+    stand in, every walk on the floor with a body's width clear, the ambient keepers clear of the talk rooms."""
+    import life
+    life.check_life(d, rep, os.path.join(d.out, "quests-life.json"))
+
+
+CHECKS += [("life", check_life)]
 
 
 def main(argv):

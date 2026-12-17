@@ -2,13 +2,19 @@
 
 The mine road crosses the mine yard (level 80). East of it a cutting runs into the hill to the adit; a timbered
 tunnel with a cart track leads to a gallery over the ore hall under the hilltop, where coal, iron and copper stand
-in the walls. A shaft rises from the hall to the headframe on the hill, the district's landmark. Around the yard:
-the Shift House (Shaft Foreman), the Weigh House (Quarry Broker), the assay office (the Assayer), the sorting shed
-at the end of the track, the cart shed, the spoil tip (the Slag Poet sits at its foot). North of the yard, down
-the road, the miners' row.
+in the walls. A shaft rises from the hall to the headframe on the hill, the district's landmark, and goes on down:
+the cage hangs at the second level, the ladderway beside it reaches the third, and a timbered incline winds down
+from the hall's south end to each level (see deep()). Level II: the shaft station, a haulage drift west to its face
+with the cart track, a crosscut north to another face, the crib where the crew eats, a gallery that looks out over
+the stope. Level III: the station, the great stope east (the richest rock of the mine, worked up in benches), the
+flooded sump under the shaft, and a drift west that caved in. Around the yard: the Shift House (Shaft Foreman), the
+Weigh House (Quarry Broker), the assay office (the Assayer), the sorting shed at the end of the track, the cart
+shed, the spoil tip (the Slag Poet sits at its foot). North of the yard, down the road, the miners' row.
 
-The hall's rock is stone on purpose: on mmo-r stone and ore are mined and grow back (AetherionMining), and a mine
-whose walls cannot be mined is mean. Timber, floor and everything outside the mine are not minable.
+The hall's rock and the faces below are stone on purpose: on mmo-r stone and ore are mined and grow back
+(AetherionMining), and a mine whose walls cannot be mined is mean. Timber, floor, the linings of the shafts, stations
+and drifts and everything outside the mine are not minable. The crew (AetherionMining MineCrew: Treve, Senara,
+Kitto, Jago, Bryn) works at the faces; their spots are crew notes, places.py writes them into the mining config patch.
 """
 import math
 
@@ -34,6 +40,12 @@ SHAFT = (92, 122)
 HEAD_Y = 99                                     # the hilltop's ground block at the headframe
 SPOIL = (67, 88, 11.0, 7.0)                     # the tip: x, z, radius, height
 DECK = (77, 109, 84, 115)                       # the gallery at the tunnel's end
+L2, L3 = 58, 40                                 # the floor blocks of levels II and III (feet one up)
+SUMP = 33                                       # the shaft's foot: black water from SUMP + 1 up to L3
+LADDER = (95, 122)                              # the ladderway, its rungs on the timber partition at x 94
+STATION = (85, 118, 99, 129)                    # the shaft station at levels II and III: x1, z1, x2, z2, five high
+RING = (90, 120, 96, 124)                       # the fence round shaft and ladderway, each level (gap: LADDER's north)
+ZONE = ((86, 60, 121), 37)                      # the mine's ball (centre, radius): every level and ore, no wall land
 
 # plots: name -> (x1, z1, x2, z2, the side its front looks to)
 PLOTS = {
@@ -214,6 +226,7 @@ def underground(w, g, log=print):
     skin = ndimage.binary_dilation(cav, structure=np.ones((3, 3, 3), bool), iterations=2) & near
     ids = np.full(cav.shape, w.id("stone"), np.uint16)
     hallside = (Xg >= DECK[0] - 1)
+    skin &= Yg <= FLOOR + 15                                             # none up the shaft over the hall's dome
     for name, share, seed, (a, b, c2, d2), scale in (
             ("coal_ore", 0.12, 4431, (0.8, 0.0, 0.0, 0.5), 4.2),
             ("iron_ore", 0.095, 4433, (0.0, 0.9, -0.6, 0.0), 3.8),
@@ -323,7 +336,7 @@ def underground(w, g, log=print):
     kit.note(c, "minecart", dx2 - 3, Y + 1, RAIL_Z, axis="x", load="empty")
 
     # ---- the hall: props of timber under the roof, a working stage on the south wall, the sump, the shaft's foot
-    for (x, z) in ((80, 117), (86, 126), (93, 127), (97, 119), (90, 110), (84, 111)):
+    for (x, z) in ((80, 117), (85, 125), (93, 127), (98, 120), (90, 110), (84, 111)):
         if not w.is_air(x, FLOOR + 1, z):
             continue
         y = FLOOR + 1
@@ -336,18 +349,7 @@ def underground(w, g, log=print):
                     w.set(x + ddx, y - 1, z + ddz, stair("spruce", f, top=True))
         kit.lamp(c, x, FLOOR + 3, z + 1 if w.is_air(x, FLOOR + 3, z + 1) else z - 1, "wall",
                  back="north" if w.is_air(x, FLOOR + 3, z + 1) else "south")
-    for x in range(85, 92):                                              # the working stage: a deck four up
-        for z in range(127, 131):
-            if w.is_air(x, FLOOR + 4, z) and w.is_air(x, FLOOR + 5, z) and w.is_air(x, FLOOR + 6, z):
-                w.set(x, FLOOR + 4, z, DECKMIX.at(x, FLOOR + 4, z))
-    for (x, z) in ((85, 127), (91, 127), (88, 127)):
-        if w.name(x, FLOOR + 4, z).endswith("_planks"):
-            for y in range(FLOOR + 1, FLOOR + 4):
-                w.set(x, y, z, LOG + "[axis=y]")
-    for y in range(FLOOR + 1, FLOOR + 5):
-        if w.name(88, FLOOR + 4, 127).endswith("_planks"):
-            w.set(88, y, 126, "ladder[facing=north,waterlogged=false]")
-    for (x, z) in ((98, 113), (99, 114), (98, 114), (99, 115), (100, 115), (100, 114)):     # the sump
+    for (x, z) in ((98, 113), (99, 114), (98, 114), (99, 115), (100, 115), (100, 114)):     # a puddle
         if w.is_air(x, FLOOR + 1, z) and all(not w.is_air(x + a, FLOOR, z + b) for a, b in
                                              ((1, 0), (-1, 0), (0, 1), (0, -1))):
             w.set(x, FLOOR, z, "water")
@@ -361,22 +363,569 @@ def underground(w, g, log=print):
             for y in range(HEAD_Y - 6, HEAD_Y + 1):
                 corner = abs(x - sx) == 2 and abs(z - sz) == 2
                 w.set(x, y, z, LOG + "[axis=y]" if corner else DECKMIX.at(x, y, z))
-    for y in range(FLOOR + 4, HEAD_Y + 13):
-        w.set(sx, y, sz, "chain[axis=y,waterlogged=false]")
-    kit.note(c, "kibble", sx, FLOOR + 3, sz)
-    for x in range(sx - 1, sx + 2):
-        for z in range(sz - 1, sz + 2):
-            w.set(x, FLOOR, z, DECKMIX.at(x, FLOOR, z))
-    for (x, z, k) in ((84, 121, "oreheap"), (93, 116, "oreheap"), (96, 124, "oreheap"), (80, 121, "pickrack"),
-                      (90, 125, "barrow"), (86, 114, "barrow")):
+    for (x, z, k) in ((84, 121, "oreheap"), (93, 116, "oreheap"), (99, 125, "oreheap"), (80, 121, "pickrack"),
+                      (86, 116, "barrow")):
         if w.is_air(x, FLOOR + 1, z):
             kit.note(c, k, x, FLOOR + 1, z)
-    for (x, z) in ((83, 119), (94, 120), (89, 113), (97, 116)):
+    for (x, z) in ((83, 119), (89, 113), (98, 118), (85, 127)):
         if w.is_air(x, FLOOR + 1, z):
             kit.lamp(c, x, FLOOR + 1, z, "post")
     w.marks["ore_hall"] = [hx + 1.5, FLOOR + 1, hz + 0.5]
-    w.marks["shabby_mine"] = dict(centre=[hx - 6, Y, hz - 2], radius=26)
+    (zx, zy, zz), zr = ZONE
+    w.marks["shabby_mine"] = dict(centre=[zx, zy, zz], radius=zr)
 
+
+# ------------------------------------------------------------------------------------------------ the deep levels
+# linings: the rock of the shafts and drifts below the hall, dressed where one sees it (none of it minable)
+LINE2 = Mix([("andesite", 4), ("tuff", 2.6), ("cobblestone", 1.1), ("mossy_cobblestone", 0.25)], scale=2.2, seed=731)
+LINE3 = Mix([("tuff", 3), ("cobbled_deepslate", 3.2), ("smooth_basalt", 0.9), ("andesite", 1.1)], scale=2.0, seed=733)
+FLOOR2 = Mix([("cobblestone", 2.4), ("gravel", 2.2), ("andesite", 1.6), ("coarse_dirt", 1.3), ("tuff", 1)], scale=2.3,
+             seed=735)
+FLOOR3 = Mix([("gravel", 2.2), ("cobbled_deepslate", 2.4), ("tuff", 2), ("coarse_dirt", 1.0), ("packed_mud", 0.7)],
+             scale=2.3, seed=737)
+RUBBLE = Mix([("gravel", 3), ("cobblestone", 2), ("tuff", 2), ("cobbled_deepslate", 1.5), ("andesite", 1.5),
+              ("coarse_dirt", 1.2)], scale=1.4, seed=739)
+FACE_ORES = {                                   # where mining is meant below the hall: share of each ore in the face
+    "west": (("coal_ore", 0.13), ("iron_ore", 0.10)),
+    "north": (("iron_ore", 0.11), ("copper_ore", 0.11)),
+    "stope": (("coal_ore", 0.09), ("iron_ore", 0.08), ("copper_ore", 0.065)),
+}
+# the crew at work (AetherionMining MineCrew): id -> (x, y, z, facing, how they work, a second spot: where a cart run
+# ends, or where a shovel tips). Treve hews in the hall, Senara hauls level II's drift to the cage, Kitto practises on
+# its north face, Jago drills the stope's far end on level III, Bryn shovels the broken ore into its cart.
+CREW = {
+    "treve": (99, FLOOR + 1, 113, "east", "heavy", None),
+    "senara": (59, L2 + 1, 122, "east", "cart", (87, L2 + 1, 122)),
+    "kitto": (71, L2 + 1, 104, "north", "clumsy", None),
+    "jago": (110, L3 + 1, 134, "south", "drill", None),
+    "bryn": (106, L3 + 1, 116, "north", "shovel", (104, L3 + 1, 117)),
+}
+
+
+def stope_cells(Xg, Yg, Zg):
+    """The great stope east of the third level's station: a slab of air that follows the vein up and to the east,
+    eight wide, from the level's floor to 24 over it, its ends drawing in at the top."""
+    h = (Yg - L3 - 1).astype(float)
+    n1 = (land.fbm01(Zg * 1.0, Yg * 1.3, 6, 2, 4471) - 0.5) * 2.2
+    n2 = (land.fbm01(Zg * 1.0 + 40, Yg * 1.3, 6, 2, 4473) - 0.5) * 2.2
+    x_lo = 103.2 + 0.24 * h + n1
+    x_hi = 112.0 + 0.2 * h + n2
+    draw = np.clip(h - 14, 0, None) * 0.75
+    n3 = (land.fbm01(Xg * 1.0, Yg * 1.2, 5, 2, 4475) - 0.5) * 2.0
+    z_lo = 110 + draw + n3
+    z_hi = 134 - draw - n3
+    return (Yg > L3) & (Yg <= L3 + 23) & (Xg >= x_lo) & (Xg <= x_hi) & (Zg >= z_lo) & (Zg <= z_hi)
+
+
+def _flight(v, x1, x2, z0, dz, y0, n, stairs):
+    """A flight of n steps down: the first step's block at (z0, y0), each next one a cell on (dz) and one down,
+    four cells of air over each. The steps go into `stairs` as (x1, x2, y, z, facing, step)."""
+    up = "north" if dz > 0 else "south"                                  # the way one climbs it
+    for i in range(n):
+        z, y = z0 + dz * i, y0 - i
+        v.box(x1, y + 1, z, x2, y + 4, z)
+        stairs.append((x1, x2, y, z, up, i))
+
+
+def deep_cavity():
+    """The air below the hall: the shaft down to the sump, the ladderway, two stations, two inclines, the drifts, the
+    crib, the gallery, the stope, the sump's chamber. Returns the volume and the faces (the rock that is stone and
+    ore on purpose)."""
+    v = Vol(48, SUMP - 3, 96, 122, FLOOR + 3, 148)
+    sx1, sz1, sx2, sz2 = STATION
+    stairs = []
+    for L in (L2, L3):
+        v.box(sx1, L + 1, sz1, sx2, L + 5, sz2)                           # the stations
+    v.box(SHAFT[0] - 1, SUMP + 1, SHAFT[1] - 1, SHAFT[0] + 1, FLOOR, SHAFT[1] + 1)      # the shaft down to the sump
+    lx, lz = LADDER
+    v.box(lx, L3 + 1, lz, lx, FLOOR, lz)                                  # the ladderway
+    # incline A: from the hall's south end down to level II (two flights, a landing between)
+    v.box(87, FLOOR + 1, 126, 89, FLOOR + 4, 130)
+    _flight(v, 87, 89, 131, 1, FLOOR - 1, 9, stairs)                     # y 75..67, z 131..139
+    v.box(87, FLOOR - 9, 140, 93, FLOOR - 6, 142)                        # the landing (floor 66)
+    _flight(v, 91, 93, 139, -1, FLOOR - 11, 7, stairs)                   # y 65..59, z 139..133
+    v.box(91, L2 + 1, 130, 93, L2 + 4, 132)
+    # incline B: from the station of level II down to level III
+    _flight(v, 91, 93, sz1 - 1, -1, L2 - 1, 9, stairs)                   # y 57..49, z 117..109
+    v.box(87, L2 - 9, 106, 93, L2 - 6, 108)                              # the landing (floor 48)
+    _flight(v, 87, 89, 109, 1, L2 - 11, 7, stairs)                       # y 47..41, z 109..115
+    v.box(87, L3 + 1, 116, 89, L3 + 4, 117)
+    # level II: the haulage drift west, the crosscut north, the crib, the gallery east
+    v.box(57, L2 + 1, 120, sx1 - 1, L2 + 4, 124)
+    v.box(69, L2 + 1, 104, 73, L2 + 4, 119)
+    v.box(74, L2 + 1, 126, 81, L2 + 4, 131)
+    v.box(76, L2 + 1, 125, 78, L2 + 3, 125)
+    v.box(sx2 + 1, L2 + 1, 121, 109, L2 + 4, 123)
+    # level III: the drift east to the stope, the drift west (caved in), the sump's chamber south
+    v.box(sx2 + 1, L3 + 1, 120, 104, L3 + 4, 124)
+    v.box(66, L3 + 1, 120, sx1 - 1, L3 + 4, 124)
+    v.box(90, L3 + 1, sz2 + 1, 94, L3 + 4, sz2 + 1)
+    v.box(87, L3 + 1, sz2 + 2, 96, L3 + 4, sz2 + 8)
+    Yg, Zg, Xg = v.grids()
+    stope = stope_cells(Xg, Yg, Zg)
+    v.a |= stope
+    # the hewn look: the drifts' walls bulge out a little here and there (never at the floor)
+    wob = land.fbm01(Xg * 0.9 + Yg * 0.5, Zg * 0.9 - Yg * 0.3, 3.2, 2, 4477)
+    grown = ndimage.binary_dilation(v.a, structure=np.array([[[0, 0, 0], [0, 1, 0], [0, 0, 0]],
+                                                             [[0, 1, 0], [1, 1, 1], [0, 1, 0]],
+                                                             [[0, 0, 0], [0, 1, 0], [0, 0, 0]]], bool))
+    lvl = ((Yg >= L2 + 2) & (Yg <= L2 + 3)) | ((Yg >= L3 + 2) & (Yg <= L3 + 3))
+    keep_out = (np.abs(Xg - SHAFT[0]) <= 4) & (np.abs(Zg - SHAFT[1]) <= 4)         # the shaft's timber stays square
+    v.a |= grown & lvl & (wob > 0.66) & ~keep_out & (Yg < FLOOR - 4)
+    # where mining is meant: the faces at the ends of the drifts and the stope's walls and back
+    faces = {"west": (Xg <= 57) & (Yg > L2 - 3) & (Yg < L2 + 8) & (np.abs(Zg - 122) <= 5),
+             "north": (Zg <= 104) & (Yg > L2 - 3) & (Yg < L2 + 8) & (np.abs(Xg - 71) <= 5),
+             "stope": ndimage.binary_dilation(stope, iterations=3) & (Xg >= 102)}
+    v.stairs = stairs
+    v.stope = stope
+    return v, faces
+
+
+def deep(w, g, log=print):
+    """Levels II and III under the ore hall (see the module's words): the rock, the timber, the water, the track,
+    the lamps, the props and the crew's spots."""
+    v, faces = deep_cavity()
+    Yg, Zg, Xg = v.grids()
+    cav = v.a
+    top = g.H[np.clip(Zg - P.Z0, 0, P.SZ - 1), np.clip(Xg - P.X0, 0, P.SX - 1)]
+    low = cav & (Yg < FLOOR - 1)
+    assert int((top - Yg)[low].min()) >= 6, "a level comes too close to the hill's surface"
+    sx, sz = SHAFT
+    sx1, sz1, sx2, sz2 = STATION
+    # the rock round the air: lining two deep, below the hall's own skin
+    skin = ndimage.binary_dilation(cav, structure=np.ones((3, 3, 3), bool), iterations=2) & ~cav
+    skin &= (Yg <= FLOOR - 2) & (Yg <= top - 3)
+    ids = np.zeros(cav.shape, np.uint16)
+    rough = land.fbm01(Xg * 1.0 + Zg * 0.3, Yg * 1.0 + Zg * 0.7, 2.6, 2, 4479)
+    for (mix, sel) in ((LINE2, Yg >= L2 - 6), (LINE3, Yg < L2 - 6)):
+        ys, zs, xs = np.nonzero(skin & sel)
+        for yy, zz, xx in zip(ys, zs, xs):
+            ids[yy, zz, xx] = w.id(mix.at(int(v.x1 + xx), int(v.y1 + yy), int(v.z1 + zz)))
+    ores = {}
+    dark = Yg < L3 + 10                                                  # the stope's foot: deepslate and its ores
+    for name, sel in faces.items():
+        sel = sel & skin
+        if not sel.any():
+            continue
+        ids[sel] = np.where(dark, w.id("deepslate"), w.id("stone")).astype(np.uint16)[sel]
+        taken = np.zeros_like(sel)
+        for i, (ore, share) in enumerate(FACE_ORES[name]):
+            f = land.fbm01(Xg + 0.7 * Yg + 0.15 * Zg, Zg - 0.5 * Yg + 0.2 * Xg, 3.4, 2, 4481 + 7 * i)
+            thr = np.quantile(f[sel], 1 - share)
+            hit = sel & (f > thr) & ~taken
+            ids[hit] = np.where(dark, w.id("deepslate_" + ore), w.id(ore)).astype(np.uint16)[hit]
+            taken |= hit
+            ores[name + " " + ore.split("_")[0]] = int(hit.sum())
+    _put(w, skin, v, ids)
+    # the floors under the air
+    under = np.zeros_like(cav)
+    under[:-1] = cav[1:]
+    floor = under & ~cav & (Yg <= FLOOR - 2)
+    fl = np.zeros(cav.shape, np.uint16)
+    ys, zs, xs = np.nonzero(floor)
+    for yy, zz, xx in zip(ys, zs, xs):
+        x, y, z = int(v.x1 + xx), int(v.y1 + yy), int(v.z1 + zz)
+        mix = FLOOR2 if y >= L2 - 6 else FLOOR3
+        if faces["stope"][yy, zz, xx] and y > L3:
+            continue                                                     # the stope's benches stay rock
+        st = mix.at(x, y, z)
+        if st == "gravel" and (yy == 0 or cav[yy - 1, zz, xx]):
+            st = "cobblestone"
+        fl[yy, zz, xx] = w.id(st)
+    _put(w, floor & (fl > 0), v, fl)
+    _put(w, cav, v, "air")
+    log("mine, below the hall: %d cells of air, the faces' ore %s" % (int(cav.sum()), ores))
+    c = Canvas(w, 0, 0, 0)
+
+    # ---- the inclines' steps
+    for (xa, xb, y, z, up, i) in v.stairs:
+        for x in range(xa, xb + 1):
+            w.set(x, y, z, stair("spruce" if hash01(x, y, z, 4483) < 0.8 else "dark_oak", up))
+            if w.is_air(x, y - 1, z):
+                w.set(x, y - 1, z, "cobblestone")
+    for (x1, x2, z1, z2, yf) in ((87, 93, 140, 142, FLOOR - 10), (87, 93, 106, 108, L2 - 10)):
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                w.set(x, yf, z, DECKMIX.at(x, yf, z))
+    _incline_timber(w, c, v)
+    for x in (86, 90):                                                   # the incline's mouth in the hall
+        for y in range(FLOOR + 1, FLOOR + 4):
+            w.set(x, y, 130, LOG + "[axis=y]")
+    for x in range(86, 91):
+        w.set(x, FLOOR + 4, 130, LOG + "[axis=x]")
+    kit.note(c, "levelboard", 88, FLOOR + 2, 130, face="north", text="2", way=True)   # II going down, I coming up
+    kit.lamp(c, 86, FLOOR + 2, 129, "wall", back="south")
+    kit.lamp(c, 90, FLOOR + 2, 129, "wall", back="south")
+
+    # ---- the shaft: the cage's road, the timber partition with the ladder on it, the sump at its foot
+    for y in range(SUMP + 1, L3 + 1):
+        for x in range(sx - 1, sx + 2):
+            for z in range(sz - 1, sz + 2):
+                w.set(x, y, z, "water")
+    for x in range(sx - 1, sx + 2):
+        for z in range(sz - 1, sz + 2):
+            w.set(x, SUMP, z, "mud" if hash01(x, 1, z, 4485) < 0.7 else "clay")
+    lx, lz = LADDER
+    for y in range(SUMP + 1, FLOOR + 2):
+        for z in (lz - 1, lz, lz + 1):
+            post_cell = z != lz and (y - SUMP) % 6 != 3
+            w.set(lx - 1, y, z, LOG + "[axis=y]" if post_cell else DECKMIX.at(lx - 1, y, z))
+    for y in range(L3 + 1, FLOOR + 1):
+        w.set(lx, y, lz, "ladder[facing=east,waterlogged=false]")
+    for y in range(L3 - 1, FLOOR - 1):                                   # the ladderway's walls between the levels
+        if L2 < y <= L2 + 5 or L3 < y <= L3 + 5:
+            continue
+        for z in (lz - 1, lz + 1):
+            w.set(lx, y, z, LOG + "[axis=y]" if (y - SUMP) % 6 == 0 else DECKMIX.at(lx, y, z))
+        if y > L3 + 5:
+            w.set(lx + 1, y, lz, DECKMIX.at(lx + 1, y, lz))
+    for y in range(L3 + 6, FLOOR - 1, 4):                                # the shaft's sets: a frame of timber
+        for x in range(sx - 2, sx + 2):
+            for z in (sz - 2, sz + 2):
+                if not w.is_air(x, y, z):
+                    w.set(x, y, z, LOG + "[axis=x]")
+        for z in range(sz - 2, sz + 3):
+            if not w.is_air(sx - 2, y, z):
+                w.set(sx - 2, y, z, LOG + "[axis=z]")
+    for y in range(L2 + 4, HEAD_Y + 13):
+        w.set(sx, y, sz, "chain[axis=y,waterlogged=false]")
+    kit.note(c, "cage", sx, L2 + 1, sz)
+    # the rings at the hall, level II and level III
+    x1, z1, x2, z2 = RING
+    for yf in (FLOOR, L2, L3):
+        for x in range(x1, x2 + 1):
+            for z in range(z1, z2 + 1):
+                if x not in (x1, x2) and z not in (z1, z2):
+                    continue
+                if (x, z) == (lx, z1):
+                    continue                                             # the way onto the ladder
+                if w.is_air(x, yf + 1, z) and not w.is_air(x, yf, z):
+                    if yf == L2 and x == x1 and z1 < z < z2:
+                        w.set(x, yf + 1, z, "spruce_fence_gate[facing=east,in_wall=false,open=false,powered=false]")
+                    else:
+                        w.set(x, yf + 1, z, "spruce_fence")
+        for x in range(x1 + 1, x2):                                     # the plat round it: planks
+            for z in range(z1 - 1, z2 + 2):
+                if w.is_air(x, yf + 1, z) and not w.is_air(x, yf, z) and w.name(x, yf, z) != "ladder" \
+                        and not w.name(x, yf, z).endswith("_log"):
+                    w.set(x, yf, z, DECKMIX.at(x, yf, z))
+        for x in range(x1, x2 + 1):                                     # the collar: timber in the floor
+            for z in range(z1, z2 + 1):
+                if (x in (x1, x2) or z in (z1, z2)) and not w.is_air(x, yf, z):
+                    w.set(x, yf, z, LOG + ("[axis=x]" if z in (z1, z2) else "[axis=z]"))
+
+    # ---- the stations
+    for L, lvl in ((L2, "2"), (L3, "3")):
+        _station(w, c, L, lvl)
+
+    # ---- level II
+    _drift_sets(w, c, "x", 58, sx1 - 1, 120, 124, L2)                     # the haulage drift
+    _drift_sets(w, c, "z", 105, 118, 69, 73, L2)                          # the crosscut
+    for x in range(58, RING[0] - 1):                                     # the track: face to cage
+        if w.is_air(x, L2 + 1, 122) and not w.is_air(x, L2, 122):
+            w.set(x, L2 + 1, 122, "rail[shape=east_west,waterlogged=false]")
+    kit.note(c, "railbuffer", 57, L2 + 1, 122, face="east")
+    kit.note(c, "railbuffer", RING[0] - 1, L2 + 1, 122, face="west")
+    kit.note(c, "oreheap", 58, L2 + 1, 120)
+    kit.note(c, "pickrack", 60, L2 + 2, 124, face="north")
+    kit.note(c, "oreheap", 70, L2 + 1, 106)
+    kit.note(c, "barrow", 73, L2 + 1, 109, face="south")
+    kit.note(c, "timberstack", 66, L2 + 1, 124, face="north")
+    # no cart stands on this track: Senara's (MineCrew, a moving display) runs it from the face to the cage
+    _crib(w, c)
+    _gallery(w, c)
+
+    # ---- level III
+    _drift_sets(w, c, "x", sx2 + 2, 104, 120, 124, L3)
+    _collapse(w, c)
+    _drift_sets(w, c, "x", 79, sx1 - 1, 120, 124, L3)
+    for x in range(RING[2] + 2, 110):                                    # the track: stope to station
+        if w.is_air(x, L3 + 1, 122) and not w.is_air(x, L3, 122):
+            w.set(x, L3 + 1, 122, "rail[shape=east_west,waterlogged=false]")
+    kit.note(c, "railbuffer", RING[2] + 1, L3 + 1, 122, face="east")
+    kit.note(c, "minecart", RING[2] + 3, L3 + 1, 122, axis="x", load="ore")
+    _stope(w, c, v)
+    _sump(w, c)
+
+    # ---- the crew's spots
+    for name, (x, y, z, facing, how, run) in CREW.items():
+        extra = dict(name=name, facing=facing, style=how)
+        if run:
+            extra["run"] = list(run)
+        kit.note(c, "crew", x, y, z, **extra)
+    w.marks["mine_level2"] = [sx1 + 2.5, L2 + 1, sz2 - 1.5]
+    w.marks["mine_level3"] = [sx1 + 2.5, L3 + 1, sz2 - 1.5]
+
+
+def _incline_timber(w, c, v):
+    """Sets over the inclines every third step: posts in the walls, a cap across, a lamp under every other cap."""
+    for (xa, xb, y, z, up, i) in v.stairs:
+        if i % 3 != 1:
+            continue
+        for yy in range(y + 1, y + 4):
+            for x in (xa - 1, xb + 1):
+                w.set(x, yy, z, LOG + "[axis=y]")
+        for x in range(xa - 1, xb + 2):
+            w.set(x, y + 4, z, LOG + "[axis=x]")
+        if i % 6 == 4:
+            kit.lamp(c, (xa + xb) // 2, y + 3, z, "hang")
+    for (x1, x2, z1, z2, yf) in ((87, 93, 140, 142, FLOOR - 10), (87, 93, 106, 108, L2 - 10)):
+        kit.lamp(c, (x1 + x2) // 2, yf + 1, z2 if z1 > 120 else z1, "post")
+
+
+def _drift_sets(w, c, axis, a1, a2, b1, b2, L):
+    """Timber sets along a drift five wide (b1..b2 across, a1..a2 along): posts at both sides, a cap over them,
+    braces under its ends, boards between; a lamp under every other set. No set where a side opens (a crossing)."""
+    def at(a, b):
+        return (a, b) if axis == "x" else (b, a)
+
+    out1, out2 = at(0, -1), at(0, 1)                                     # the step out through each side
+    mid = (b1 + b2) // 2
+    k = 0
+    for a in range(a1, a2 + 1, 3):
+        (xa, za), (xb, zb) = at(a, b1), at(a, b2)
+        if w.is_air(xa + out1[0], L + 1, za + out1[1]) or w.is_air(xb + out2[0], L + 1, zb + out2[1]) \
+                or any(w.is_air(at(a, b)[0], L, at(a, b)[1]) for b in range(b1, b2 + 1)):
+            continue
+        for (x, z) in ((xa, za), (xb, zb)):
+            for y in range(L + 1, L + 4):
+                w.set(x, y, z, LOG + "[axis=y]")
+        for b in range(b1, b2 + 1):
+            x, z = at(a, b)
+            w.set(x, L + 4, z, LOG + ("[axis=z]" if axis == "x" else "[axis=x]"))
+        for b, f in ((b1 + 1, "north" if axis == "x" else "west"), (b2 - 1, "south" if axis == "x" else "east")):
+            x, z = at(a, b)
+            if w.is_air(x, L + 3, z):
+                w.set(x, L + 3, z, stair("spruce", f, top=True))
+        k += 1
+        x, z = at(a, mid)
+        if k % 2 == 0 and w.is_air(x, L + 3, z) and w.is_air(x, L + 1, z):
+            kit.lamp(c, x, L + 3, z, "hang")
+    for a in range(a1, a2 + 1):                                          # boards between the sets
+        if (a - a1) % 3 == 0:
+            continue
+        for b in range(b1 + 1, b2):
+            x, z = at(a, b)
+            if w.is_air(x, L + 4, z) and not w.is_air(x, L + 5, z) and hash01(x, L, z, 4487) < 0.7:
+                w.set(x, L + 4, z, slab("spruce", top=True))
+
+
+def _station(w, c, L, lvl):
+    """The shaft station: beams across under its roof on posts along the walls, the plat round the shaft, the
+    level's board, the bell to the winding house, lamps."""
+    sx1, sz1, sx2, sz2 = STATION
+    beams = (sx1 + 1, sx1 + 5, sx2 - 4, sx2 - 1)
+    for x in beams:
+        for z in range(sz1, sz2 + 1):
+            if w.is_air(x, L + 5, z):
+                w.set(x, L + 5, z, LOG + "[axis=z]")
+        for z in (sz1, sz2):
+            for y in range(L + 1, L + 5):
+                if w.is_air(x, y, z):
+                    w.set(x, y, z, LOG + "[axis=y]")
+    for (x, z) in ((sx1 + 1, sz1 + 3), (sx1 + 1, sz2 - 2), (sx2 - 1, sz1 + 2), (sx2 - 1, sz2 - 3)):
+        if w.is_air(x, L + 4, z) and not w.is_air(x, L + 5, z):
+            kit.lamp(c, x, L + 4, z, "hang")
+    if lvl == "2":                                                       # under a beam, facing who arrives
+        kit.note(c, "levelboard", sx2 - 4, L + 4, sz2 - 2, face="south", text=lvl)
+    else:
+        kit.note(c, "levelboard", sx1 + 1, L + 4, sz1 + 2, face="north", text=lvl)
+    kit.note(c, "bell", sx1 + 5, L + 4, RING[1] - 1)
+    kit.note(c, "timberstack", sx2 - 1, L + 1, sz2 - 1, face="west")
+    if lvl == "2":
+        kit.note(c, "orebin", sx1 + 1, L + 1, sz2 - 1, face="north")
+        kit.note(c, "barrow", sx1 + 4, L + 1, sz2 - 1, face="east")
+        kit.note(c, "levelboard", 92, L + 2, sz1 - 1, face="south", text="3", way=True)  # III down, II up
+    else:
+        kit.note(c, "pickrack", sx2 - 2, L + 2, sz2, face="north")
+        kit.note(c, "bucket", sx1 + 1, L + 1, sz2)
+
+
+def _crib(w, c):
+    """The crib: where the crew eats its bread at the change of the shift. A table, two benches, a cask of water,
+    the coats on their pegs, a lamp over the table."""
+    x1, z1, x2, z2 = 74, 126, 81, 131
+    L = L2
+    for (x, z) in ((x1, z1), (x2, z1), (x1, z2), (x2, z2)):
+        for y in range(L + 1, L + 4):
+            w.set(x, y, z, LOG + "[axis=y]")
+    for x in range(x1, x2 + 1):
+        for z in (z1, z2):
+            w.set(x, L + 4, z, LOG + "[axis=x]")
+    for z in range(z1 + 1, z2):
+        w.set((x1 + x2) // 2, L + 4, z, LOG + "[axis=z]")
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            if w.is_air(x, L + 1, z):
+                w.set(x, L, z, DECKMIX.at(x, L, z))
+    kit.note(c, "cribtable", 78, L + 1, 128, face="south")             # two cells long: 77 and 78
+    for x in (77, 78):
+        kit.note(c, "bench", x, L + 1, 127, face="south")
+        kit.note(c, "bench", x, L + 1, 129, face="north")
+    kit.note(c, "cask", 75, L + 1, 130)
+    kit.note(c, "coats", 81, L + 2, 128, face="west")
+    kit.lamp(c, (x1 + x2) // 2, L + 3, 128, "hang")
+
+
+def _gallery(w, c):
+    """The east gallery of level II and its balcony out over the stope."""
+    L = L2
+    for x in range(STATION[2] + 2, 108, 3):
+        for z in (120, 124):
+            for y in range(L + 1, L + 4):
+                w.set(x, y, z, LOG + "[axis=y]")
+        for z in range(120, 125):
+            w.set(x, L + 4, z, LOG + "[axis=z]")
+    for x in range(106, 111):                                            # the balcony
+        for z in range(120, 125):
+            if w.is_air(x, L, z):
+                w.set(x, L, z, DECKMIX.at(x, L, z))
+    for x in range(106, 111):
+        for z in range(120, 125):
+            if not w.name(x, L, z).endswith("_planks"):
+                continue
+            edge = any(w.is_air(x + a, L, z + b) and w.is_air(x + a, L + 1, z + b)
+                       for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if edge and w.is_air(x, L + 1, z):
+                w.set(x, L + 1, z, "spruce_fence")
+    for x in (107, 110):                                                 # stulls under it
+        for z in range(120, 125):
+            if w.is_air(x, L - 1, z):
+                w.set(x, L - 1, z, LOG + "[axis=z]")
+    kit.lamp(c, 104, L + 3, 122, "hang")
+
+
+def _stope(w, c, v):
+    """The great stope: stulls across it at three heights with lamps under them, a staging on cribbed posts with
+    its ladder, the muck on the floor, the drill at the south face, the cart at the track's end."""
+    st = v.stope
+    for k, y in enumerate((L3 + 7, L3 + 13, L3 + 19)):
+        for j, z in enumerate(range(112 + 2 * k, 134 - 2 * k, 5)):
+            row = np.nonzero(st[y - v.y1, z - v.z1, :])[0]
+            if not len(row):
+                continue
+            xa, xb = int(row.min()) + v.x1, int(row.max()) + v.x1
+            if xb - xa < 3:
+                continue
+            for x in range(xa - 1, xb + 2):
+                w.set(x, y, z, LOG + "[axis=x]")
+            if (j + k) % 2 == 0 and w.is_air((xa + xb) // 2, y - 1, z):
+                kit.lamp(c, (xa + xb) // 2, y - 1, z, "hang")
+    # the staging: planks on four posts over the east half, a ladder up its middle post
+    ys = L3 + 7
+    for x in range(109, 112):
+        for z in range(126, 129):
+            if w.is_air(x, ys, z):
+                w.set(x, ys, z, DECKMIX.at(x, ys, z))
+            if (x, z) in ((109, 126), (111, 126), (109, 128), (111, 128), (110, 126)):
+                for y in range(L3 + 1, ys):
+                    w.set(x, y, z, LOG + "[axis=y]")
+            elif x in (109, 111) or z == 128:
+                if w.is_air(x, ys + 1, z):
+                    w.set(x, ys + 1, z, "spruce_fence")
+    for y in range(L3 + 1, ys + 2):
+        w.set(110, y, 125, "ladder[facing=north,waterlogged=false]")
+    w.set(110, ys, 126, "spruce_planks")
+    kit.note(c, "oreheap", 110, ys + 1, 127)
+    kit.lamp(c, 109, ys + 2, 128, "post") if w.name(109, ys + 1, 128) == "spruce_fence" else None
+    for (x, z, k) in ((104, 127, "coalheap"), (108, 113, "oreheap")):
+        kit.note(c, k, x, L3 + 1, z)
+    jx, jy, jz = CREW["jago"][:3]
+    for dx in (-1, 1, -2, 2):                                            # the drill stands beside its man
+        if w.is_air(jx + dx, jy, jz) and w.is_air(jx + dx, jy + 1, jz) and not w.is_air(jx + dx, jy - 1, jz):
+            kit.note(c, "rockdrill", jx + dx, jy, jz, face="south")
+            break
+    bx, by, bz = CREW["bryn"][:3]
+    cx_, cy_, cz_ = CREW["bryn"][5]
+    kit.note(c, "minecart", cx_, cy_, cz_, axis="z", load="ore")
+    kit.note(c, "oreheap", bx, by, bz - 2)
+    for (x, z) in ((104, 117), (104, 130)):
+        if w.is_air(x, L3 + 1, z):
+            kit.lamp(c, x, L3 + 1, z, "post")
+
+
+def _collapse(w, c):
+    """The drift west of level III caved in: the roof came down out of a hollow over it, the rubble lies in a slope
+    that climbs westward to that hollow, broken sets lie across it, a barricade with its board stands in front, a
+    helmet nobody came back for."""
+    L = L3
+    rng = range(64, 79)
+    # the hollow the roof fell out of: one to three blocks over the drift's roof, ragged
+    for x in range(65, 76):
+        for z in range(119, 126):
+            up = (75 - x) * 0.32 + (land.fbm01(np.array([x * 1.0]), np.array([z * 1.0]), 3.0, 2, 4487)[0] - 0.5) * 2.4
+            up -= 0.45 * abs(z - 122)
+            for y in range(L + 5, L + 5 + int(max(0, min(3, round(up))))):
+                if not w.is_air(x, y, z) and all(not w.is_air(x + dx, y + 1, z + dz) for dx in (-1, 0, 1)
+                                                for dz in (-1, 0, 1)):
+                    w.set(x, y, z, "air")
+    # the slope: whole blocks, and a stair or a slab where a column stops halfway
+    for x in rng:
+        for z in range(119, 126):
+            if not w.is_air(x, L + 1, z) and z in (119, 125):
+                continue
+            h = (78 - x) * 0.62 + (land.fbm01(np.array([x * 1.0]), np.array([z * 1.0]), 2.5, 2, 4489)[0] - 0.5) * 2.2
+            h -= 0.3 * abs(z - 122)
+            h = max(0.0, min(7.0, h))
+            full, part = int(h), h - int(h)
+            y = L + 1
+            for k in range(full):
+                if not w.is_air(x, y, z):
+                    break
+                st = RUBBLE.at(x, y, z)
+                if st == "gravel" and w.is_air(x, y - 1, z):
+                    st = "cobblestone"
+                w.set(x, y, z, st)
+                y += 1
+            if w.is_air(x, y, z) and w.is_air(x, y + 1, z) and part > 0.3 and y <= L + 4:
+                mat = ("cobbled_deepslate", "tuff", "cobblestone")[int(hash01(x, y, z, 4497) * 3)]
+                if part > 0.62:
+                    w.set(x, y, z, stair(mat, "west"))
+                else:
+                    w.set(x, y, z, slab(mat))
+    # the broken set: its cap fallen across the slope, a post snapped short, the other cap hanging from the wall
+    for z in range(120, 125):
+        yy = L + 1
+        while not w.is_air(74, yy, z) and yy < L + 6:
+            yy += 1
+        if yy < L + 4 and w.is_air(74, yy + 1, z):
+            w.set(74, yy, z, LOG + "[axis=z]")
+    w.set(76, L + 1, 124, LOG + "[axis=y]")
+    w.set(76, L + 2, 124, stair("spruce", "east", top=False))
+    w.set(77, L + 4, 120, LOG + "[axis=z]")
+    kit.note(c, "barricade", 80, L + 1, 122, face="east")
+    kit.note(c, "dangerboard", 81, L + 1, 123, face="east")
+    kit.note(c, "helmet", 78, L + 1, 123)
+    kit.lamp(c, 82, L + 3, 120, "wall", back="north") if not w.is_air(82, L + 3, 119) else None
+
+
+def _sump(w, c):
+    """The sump south of the third level's station: the water the mine makes, held in a basin of its own with a
+    kerb of timber round it, and the pump that keeps it down."""
+    L = L3
+    x1, z1, x2, z2 = 88, 132, 95, 136
+    for x in range(x1 - 1, x2 + 2):                                      # black water: six deep over mud
+        for z in range(z1 - 1, z2 + 2):
+            rim = x in (x1 - 1, x2 + 1) or z in (z1 - 1, z2 + 1)
+            for y in range(L - 6, L + (0 if rim else 1)):
+                if rim:
+                    w.set(x, y, z, "cobbled_deepslate" if hash01(x, y, z, 4495) < 0.7 else "tuff")
+                elif y == L - 6:
+                    w.set(x, y, z, "mud" if hash01(x, 2, z, 4493) < 0.75 else "clay")
+                else:
+                    w.set(x, y, z, "water")
+    for x in range(x1 - 1, x2 + 2):                                      # the kerb
+        for z in range(z1 - 1, z2 + 2):
+            if (x in (x1 - 1, x2 + 1) or z in (z1 - 1, z2 + 1)) and not w.is_air(x, L, z):
+                w.set(x, L, z, LOG + ("[axis=x]" if z in (z1 - 1, z2 + 1) else "[axis=z]"))
+    for x in (x1 + 1, x2 - 1):                                           # beams over it
+        for z in range(z1 - 1, z2 + 2):
+            if w.is_air(x, L + 4, z):
+                w.set(x, L + 4, z, LOG + "[axis=z]")
+    kit.note(c, "pump", 91, L + 1, z1 - 1, face="south")
+    kit.note(c, "bucket", 94, L + 1, z1 - 1)
+    kit.lamp(c, x1 + 1, L + 3, z1 + 2, "hang")
+    kit.lamp(c, x2 - 1, L + 3, z2 - 1, "hang")
 
 # ------------------------------------------------------------------------------------------------ on the hill
 def headframe(w, g):
@@ -635,6 +1184,7 @@ def row(w, g, log=print):
 def build(w, g, log=print):
     yard(w, g)
     underground(w, g, log)
+    deep(w, g, log)
     headframe(w, g)
     shift_house(w)
     weigh_house(w)

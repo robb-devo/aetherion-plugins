@@ -1,6 +1,6 @@
 package de.aetherion.quests.isle;
 
-import de.aetherion.core.api.ActionBarLane;
+import de.aetherion.core.api.BarChrome;
 import de.aetherion.quests.AetherionQuests;
 import de.aetherion.quests.dialog.DialogPace;
 import de.aetherion.quests.lang.LangPack;
@@ -8,8 +8,10 @@ import de.aetherion.quests.npc.LivingNpcProfile;
 import de.aetherion.quests.npc.QuestNPC;
 import de.aetherion.quests.npc.QuestNPCRegistry;
 import de.aetherion.quests.talk.TalkUx;
+import de.aetherion.quests.ui.QuestNote;
 import de.aetherion.quests.util.QuestStoryGate;
 import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
@@ -283,7 +285,7 @@ public final class IsleErrands implements Listener {
                 .accept("I'll find them.", "Look for places that look like someone was painting them.")
                 .decline("Not now.", "Of course. The views aren't going anywhere. Hopefully.")
                 .active("About the views…")
-                .visit("bridge", -200.5, 113, -220.5, 8,
+                .visit("bridge", -200.5, 112, -220.5, 8,
                         "The Tarn Bridge — yes, the first sketch: water so slow it's thinking.",
                         "The bridge is up at the Tarn, where the water leaves the mountain.")
                 .visit("veil", -174.5, 93, -245.5, 9,
@@ -303,9 +305,9 @@ public final class IsleErrands implements Listener {
                 .accept("I'll track her.", "Hear buzzing, walk toward it. Hear angry buzzing, walk faster.")
                 .decline("Not now.", "She'll come home. Queens always do. Eventually.")
                 .active("About the swarm…")
-                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{286.5, 113.5, -167.5},
+                .look("crown", 254.5, 73.0, -133.5, 40.0, new double[]{196.5, 101.5, -87.5},
                         "There — a gold-and-black haze around the tallest crown. The swarm, showing off.",
-                        "The tallest tree stands north-east of the house. Look up at its crown from here.")
+                        "The tallest tree stands south-west of the house. Look up at its crown from here.")
                 .visit("yard", 234.5, 72, -163.5, 6,
                         "The hive yard hums. A few stragglers say she passed through.",
                         "The hive yard — north-west of the house, on the path.")
@@ -518,8 +520,19 @@ public final class IsleErrands implements Listener {
         }
     }
 
-    private static void bar(Player player, String legacy) {
-        ActionBarLane.show(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection().deserialize(legacy));
+    /**
+     * An errand's status or hint: a note under the compass, top right ({@link QuestNote}). Nothing when the HUD cannot
+     * draw it (classic HUD, pack off): the errand-giver's own lines in the talk field still carry the errand.
+     */
+    private static void note(Player player, BarChrome.Icon icon, String title, TextColor accent, List<String> rows,
+                             int ticks) {
+        QuestNote.show(player, icon, title, accent, rows, ticks);
+    }
+
+    /** A running note (a meter, a wait) rewritten in place under one key instead of a new one each time. */
+    private static void tally(Player player, String key, BarChrome.Icon icon, String title, TextColor accent,
+                              List<String> rows, int ticks) {
+        QuestNote.tally(player, key, icon, title, accent, rows, ticks);
     }
 
     private void after(Player player, Runnable then) {
@@ -557,12 +570,12 @@ public final class IsleErrands implements Listener {
         dirty = true;
         say(player, npc, lines(player, e, "accepted", e.accepted()));
         String title = text(player, e, "title", e.title());
-        player.sendMessage("§6✦ " + LangPack.say(player, "isle_errand", "Errand") + " §8· §e" + title + " §8· §70/" + e.spots().size()
-                + (e.limitSeconds() > 0 ? " §8· §c" + e.limitSeconds() / 60 + ":" + String.format("%02d", e.limitSeconds() % 60) : ""));
         Spot next = nextSpot(e, p);
-        if (next != null) {
-            player.sendMessage("§8  ➥ §7" + spotText(player, e, next, "hint", next.hint()));
-        }
+        note(player, BarChrome.Icon.QUEST, LangPack.say(player, "isle_errand", "Errand") + " · " + title,
+                NamedTextColor.GOLD, List.of("§f0/" + e.spots().size()
+                        + (e.limitSeconds() > 0 ? " §8· §c" + e.limitSeconds() / 60 + ":"
+                        + String.format("%02d", e.limitSeconds() % 60) : ""),
+                        next == null ? "" : "§7" + spotText(player, e, next, "hint", next.hint())), 200);
         player.playSound(player.getLocation(), Sound.UI_TOAST_IN, SoundCategory.PLAYERS, 0.8f, 1.2f);
         after(player, reoffer);
     }
@@ -575,7 +588,8 @@ public final class IsleErrands implements Listener {
         }
         if (p != null && e.limitSeconds() > 0) {
             long left = e.limitSeconds() - (System.currentTimeMillis() - p.started) / 1000L;
-            bar(player, "§c⏱ " + Math.max(0, left) + "s");
+            tally(player, "isle_errand_time:" + e.id(), BarChrome.Icon.HOURGLASS, text(player, e, "title", e.title()),
+                    NamedTextColor.RED, List.of("§c⏱ " + Math.max(0, left) + "s"), 80);
         }
         after(player, reoffer);
     }
@@ -596,8 +610,8 @@ public final class IsleErrands implements Listener {
         after(player, () -> {
             plugin.getQuestManager().giftCoins(player, e.reward());
             String title = text(player, e, "title", e.title());
-            player.sendMessage("§a✔ " + LangPack.say(player, "isle_errand", "Errand") + " §8· §f" + title + " §8· §7"
-                    + doneCount(player) + "/" + ERRANDS.size());
+            note(player, BarChrome.Icon.QUEST_READY, "✔ " + LangPack.say(player, "isle_errand", "Errand") + " · "
+                    + title, NamedTextColor.GREEN, List.of("§7" + doneCount(player) + "/" + ERRANDS.size()), 140);
             player.playSound(player.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.7f, 1.3f);
             reoffer.run();
         });
@@ -633,7 +647,8 @@ public final class IsleErrands implements Listener {
         if (npc != null) {
             say(player, npc, fail);
         } else if (fail.length > 0) {
-            player.sendMessage("§c✖ " + text(player, e, "title", e.title()) + " §8· §7" + de.aetherion.quests.talk.TalkText.fill(player, fail[0]));
+            note(player, BarChrome.Icon.WARN, "✖ " + text(player, e, "title", e.title()), NamedTextColor.RED,
+                    List.of("§7" + de.aetherion.quests.talk.TalkText.fill(player, fail[0])), 160);
         }
         player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, SoundCategory.PLAYERS, 0.8f, 0.6f);
     }
@@ -703,7 +718,9 @@ public final class IsleErrands implements Listener {
                 if (flat <= s.radius() && Math.abs(at.getY() - s.y()) <= s.radius() + 4.0d && (!s.night() || dark)) {
                     found(player, e, p, s);
                 } else if (s.night() && !dark && flat <= s.radius() && clock % 20 == 0) {
-                    bar(player, "§7" + LangPack.say(player, "isle_needs_night", "Nothing glows yet. Come back after dusk."));
+                    tally(player, "isle_errand_night:" + e.id(), BarChrome.Icon.HINT, text(player, e, "title", e.title()),
+                            NamedTextColor.GRAY, List.of("§7" + LangPack.say(player, "isle_needs_night",
+                                    "Nothing glows yet. Come back after dusk.")), 120);
                 }
             }
             case LINGER -> {
@@ -723,8 +740,11 @@ public final class IsleErrands implements Listener {
                     found(player, e, p, s);
                 } else if (clock % 2 == 0) {
                     int pct = (int) (ticks * 10L / Math.max(1, need));
-                    bar(player, "§2" + "▮".repeat(pct) + "§8" + "▮".repeat(10 - pct) + " §7" + (moved
-                            ? LangPack.say(player, "isle_still", "stand still…") : LangPack.say(player, "isle_listen", "listening…")));
+                    tally(player, "isle_errand_linger:" + e.id(), BarChrome.Icon.HOURGLASS,
+                            text(player, e, "title", e.title()), NamedTextColor.DARK_GREEN,
+                            List.of("§2" + "▮".repeat(pct) + "§8" + "▮".repeat(10 - pct) + " §7" + (moved
+                                    ? LangPack.say(player, "isle_still", "stand still…")
+                                    : LangPack.say(player, "isle_listen", "listening…"))), 40);
                 }
             }
             case LOOK -> {
@@ -756,8 +776,8 @@ public final class IsleErrands implements Listener {
         int n = p.found.size();
         int total = e.spots().size();
         String title = text(player, e, "title", e.title());
-        player.sendMessage("§e✧ " + title + " §8· §f" + n + "/" + total + " §8· §7"
-                + de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, s, "found", s.found())));
+        List<String> rows = new ArrayList<>();
+        rows.add("§7" + de.aetherion.quests.talk.TalkText.fill(player, spotText(player, e, s, "found", s.found())));
         player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.PLAYERS, 0.8f, 1.2f + n * 0.1f);
         Location fx = s.beacon() != null ? new Location(player.getWorld(), s.beacon()[0], s.beacon()[1], s.beacon()[2])
                 : player.getLocation().add(0, 1.0, 0);
@@ -765,14 +785,16 @@ public final class IsleErrands implements Listener {
         if (n >= total) {
             p.state = State.READY;
             String who = npcName(e);
-            player.sendMessage("§6  ➥ " + LangPack.format(player, "talk.isle_return", "Back to {0}.", "§e" + who + "§6"));
+            rows.add("§6➥ " + LangPack.format(player, "talk.isle_return", "Back to {0}.", "§e" + who + "§6"));
             player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 0.5f, 1.4f);
         } else {
             Spot next = nextSpot(e, p);
             if (next != null) {
-                player.sendMessage("§8  ➥ §7" + spotText(player, e, next, "hint", next.hint()));
+                rows.add("§8➥ §7" + spotText(player, e, next, "hint", next.hint()));
             }
         }
+        note(player, n >= total ? BarChrome.Icon.QUEST_READY : BarChrome.Icon.STAR, "✧ " + title + " · " + n + "/" + total,
+                NamedTextColor.YELLOW, rows, 180);
     }
 
     // ------------------------------------------------------------------ touch / teleport / quit
@@ -825,7 +847,9 @@ public final class IsleErrands implements Listener {
                     continue;
                 }
                 if (s.night() && !night(block.getWorld())) {
-                    bar(player, "§7" + LangPack.say(player, "isle_lamp_day", "Broad daylight. The lamps wake after dusk."));
+                    tally(player, "isle_errand_night:" + e.id(), BarChrome.Icon.HINT, text(player, e, "title", e.title()),
+                            NamedTextColor.GRAY, List.of("§7" + LangPack.say(player, "isle_lamp_day",
+                                    "Broad daylight. The lamps wake after dusk.")), 120);
                     return;
                 }
                 Location fx = block.getLocation().add(0.5, 0.6, 0.5);

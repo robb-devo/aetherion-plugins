@@ -788,12 +788,32 @@ public final class NpcEditor {
         if (npc == null) {
             return;
         }
+        // In the talk field like the story cast: a click goes on with paged talk, points at replies that are up,
+        // and never restarts a page that is still being said.
+        de.aetherion.quests.talk.TalkUx talk = de.aetherion.quests.talk.TalkUx.get();
+        String speaker = CustomNpcService.talkId(npc.getId());
+        if (talk != null && talk.advance(player, speaker)) {
+            return;
+        }
         int tick = Bukkit.getCurrentTick();
         Integer last = lastClickTick.put(player.getUniqueId(), tick);
         if (last != null && tick - last < 10) {
             return;
         }
-        if (allowed(player) && isWand(player.getInventory().getItemInMainHand())) {
+        boolean wand = allowed(player) && isWand(player.getInventory().getItemInMainHand());
+        if (!wand && talk != null) {
+            if (talk.hasChipsWith(player, speaker)) {
+                talk.pulseChips(player);
+                return;
+            }
+            if (talk.recentlyPicked(player)) {
+                return;
+            }
+            if (talk.isTalkingWith(player, speaker) && runtime.speaking(player)) {
+                return;
+            }
+        }
+        if (wand) {
             if (player.isSneaking()) {
                 runtime.talk(player, npc);
                 return;

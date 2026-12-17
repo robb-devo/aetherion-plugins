@@ -42,9 +42,9 @@
   },
   {
    "id": "liquidator",
-   "x": 15.5,
+   "x": 53.5,
    "y": 78.0,
-   "z": -147.5,
+   "z": -179.5,
    "yaw": -90.0,
    "facing": "east",
    "seated_by": "npcs.yml",
@@ -52,9 +52,9 @@
   },
   {
    "id": "isle_clerk",
-   "x": -4.5,
+   "x": 64.5,
    "y": 78.0,
-   "z": -149.5,
+   "z": -186.5,
    "yaw": 0.0,
    "facing": "south",
    "seated_by": "npcs.yml",
@@ -72,11 +72,11 @@
   },
   {
    "id": "auction_house",
-   "x": 21.5,
+   "x": 29.5,
    "y": 78.0,
-   "z": -169.5,
-   "yaw": 0.0,
-   "facing": "south",
+   "z": -179.5,
+   "yaw": -90.0,
+   "facing": "east",
    "seated_by": "npcs.yml",
    "group": ""
   },
@@ -102,7 +102,7 @@
   },
   {
    "id": "fence",
-   "x": -25.5,
+   "x": -22.5,
    "y": 78.0,
    "z": -122.5,
    "yaw": 0.0,
@@ -122,11 +122,11 @@
   },
   {
    "id": "bench_cynic",
-   "x": 32.5,
+   "x": 17.5,
    "y": 78.0,
-   "z": -161.5,
-   "yaw": 180.0,
-   "facing": "north",
+   "z": -146.5,
+   "yaw": -90.0,
+   "facing": "east",
    "seated_by": "IsleCast",
    "group": "capital"
   },
@@ -348,7 +348,7 @@
    "yaw": -90.0,
    "facing": "east",
    "seated_by": "IsleCast",
-   "group": "southwood"
+   "group": "southridge"
   },
   {
    "id": "ore_ledger",
@@ -358,7 +358,7 @@
    "yaw": 90.0,
    "facing": "west",
    "seated_by": "IsleCast",
-   "group": "ridge"
+   "group": "southridge"
   },
   {
    "id": "slag_poet",
@@ -368,7 +368,7 @@
    "yaw": 90.0,
    "facing": "west",
    "seated_by": "IsleCast",
-   "group": "ridge"
+   "group": "southridge"
   },
   {
    "id": "surveyor",
@@ -551,14 +551,18 @@
    "group": "whisperwood"
   }
  ],
- "stages_without_a_live_id": [],
- "isle_cast_ids_without_a_stage": [
-  "bait_theory",
-  "dock_whisper",
+ "stages_without_a_live_id": [
+  "gull_caulker",
+  "gull_gutter",
+  "gull_netmender",
   "stall_brine",
+  "stall_cloth",
   "stall_crumb",
+  "stall_flowers",
+  "stall_honey",
   "stall_tack"
  ],
+ "isle_cast_ids_without_a_stage": [],
  "errands": [
   {
    "errand": "skyward_manifest",
@@ -708,7 +712,7 @@
    "spot": "bridge",
    "at": [
     -200.5,
-    113,
+    112,
     -220.5
    ],
    "from": "bridge:Tarn Bridge",
@@ -744,9 +748,9 @@
     73.0,
     -133.5,
     [
-     286.5,
-     113.5,
-     -167.5
+     196.5,
+     101.5,
+     -87.5
     ]
    ],
    "from": "crown:mead_house",

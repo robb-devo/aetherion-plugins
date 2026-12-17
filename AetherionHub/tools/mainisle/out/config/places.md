@@ -99,7 +99,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | sawyer_s_bridge | 180.0 74 -182.5 | stone | Sawyer's Bridge |
 | millrace_bridge | -251.5 73 196.5 | stone | Millrace Bridge |
 | eastbrook_footbridge | 156.5 68 -292.5 | timber | Eastbrook Footbridge |
-| tarn_bridge | -200.5 113 -220.5 | timber | Tarn Bridge |
+| tarn_bridge | -200.5 112 -220.5 | timber | Tarn Bridge |
 | miller_s_bridge | -248.5 76 99.5 | timber | Miller's Bridge |
 
 ## vista
@@ -108,7 +108,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 |---|---|---|---|
 | gate_belvedere | 46.5 78 -257.5 | looks yaw 180 | Gate Belvedere |
 | high_bell | -264.5 205 -109.5 | looks yaw -90 | The High Bell |
-| shoulder | -216.5 146 -86.5 | looks yaw 0 | The Shoulder |
+| shoulder | -216.5 148 -86.5 | looks yaw 0 | The Shoulder |
 | heron_stand | -208.5 68.5 230.5 | looks yaw 0 | Heron Stand |
 | mere_jetty | 246.0 71.5 -119.5 | looks yaw 0 | Mere Jetty |
 | whisper_cape | -311.5 79 -425.5 | looks yaw 180 | Whisper Cape |
@@ -132,15 +132,15 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | quartermaster | 18.5 78 -132.5 | faces east (yaw -90) | npcs.yml |
 | vince | 37.5 78 -137.5 | faces north (yaw 180) | npcs.yml |
 | bookie | 30.5 78 -120.5 | faces south (yaw 0) | IsleCast capital |
-| liquidator | 15.5 78 -147.5 | faces east (yaw -90) | npcs.yml |
-| isle_clerk | -4.5 78 -149.5 | faces south (yaw 0) | npcs.yml |
+| liquidator | 53.5 78 -179.5 | faces east (yaw -90) | npcs.yml |
+| isle_clerk | 64.5 78 -186.5 | faces south (yaw 0) | npcs.yml |
 | trader | 48.5 78 -227.5 | faces south (yaw 0) | npcs.yml |
-| auction_house | 21.5 78 -169.5 | faces south (yaw 0) | npcs.yml |
+| auction_house | 29.5 78 -179.5 | faces east (yaw -90) | npcs.yml |
 | bazaar | 43.5 78 -169.5 | faces south (yaw 0) | npcs.yml |
 | gear_trader | 62.5 78 -227.5 | faces south (yaw 0) | npcs.yml |
-| fence | -25.5 78 -122.5 | faces south (yaw 0) | npcs.yml |
+| fence | -22.5 78 -122.5 | faces south (yaw 0) | npcs.yml |
 | larder | 30.5 78 -235.5 | faces east (yaw -90) | IsleCast capital |
-| bench_cynic | 32.5 78 -161.5 | faces north (yaw 180) | IsleCast capital |
+| bench_cynic | 17.5 78 -146.5 | faces east (yaw -90) | IsleCast capital |
 | dust | 27.5 72 -57.5 | faces south (yaw 0) | IsleCast capital |
 | lost_tourist | 55.5 78 -217.5 | faces north (yaw 180) | IsleCast capital |
 | painter | 46.5 78 -256.5 | faces south (yaw 0) | IsleCast capital |
@@ -162,9 +162,9 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | rivet | 112.5 65 -294.5 | faces south (yaw 0) | IsleCast harbour |
 | dockhand | 10.5 65 -297.5 | faces north (yaw 180) | IsleCast harbour |
 | foreman | 20.5 81 88.5 | faces east (yaw -90) | npcs.yml |
-| quarry_broker | 26.5 81 105.5 | faces east (yaw -90) | IsleCast southwood |
-| ore_ledger | 38.5 81 89.5 | faces west (yaw 90) | IsleCast ridge |
-| slag_poet | 53.5 81 96.5 | faces west (yaw 90) | IsleCast ridge |
+| quarry_broker | 26.5 81 105.5 | faces east (yaw -90) | IsleCast southridge |
+| ore_ledger | 38.5 81 89.5 | faces west (yaw 90) | IsleCast southridge |
+| slag_poet | 53.5 81 96.5 | faces west (yaw 90) | IsleCast southridge |
 | surveyor | 32.5 81 256.5 | faces east (yaw -90) | npcs.yml |
 | farmer | -198.5 71 121.5 | faces west (yaw 90) | npcs.yml |
 | lark | -193.5 71 82.5 | faces east (yaw -90) | npcs.yml |
@@ -215,7 +215,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | high_notes.wharf | 46.5 66 -300.5 | mark:bell_wharf | real bell block |
 | high_notes.low | 25.5 67 -293.5 | mark:bell_tower | real bell block at the foot of the harbourmaster's turret |
 | high_notes.high | 25.5 83 -292.5 | mark:bell_high | real bell block up the turret (out of reach: an arrow) |
-| missing_view.bridge | -200.5 113 -220.5 | bridge:Tarn Bridge | the timber bridge over the Tarn's outflow |
+| missing_view.bridge | -200.5 112 -220.5 | bridge:Tarn Bridge | the timber bridge over the Tarn's outflow |
 | missing_view.lilies | -174.5 93 -245.5 | mark:veil_dell | no lily lake in the west: the Veil's dell under the falls (lilies are on Mirror Mere, east) |
 | missing_view.shrine | -301.5 86 -366.5 | mark:paint_stone | the Whisper Shrine; the stone with the green smudge |
 | swarm_season.flowers | 254.5 73 -133.5 | crown:mead_house | no giant flowers: the swarm hangs in the tallest crown in sight of the Old Mead House (stand at the house, look up; the last three numbers are the crown) |
@@ -240,24 +240,89 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| lamp_lighter | 22.5 65 -275.5 -> 18.5 65 -275.5 -> 17.5 65 -279.5 | 2 legs | level |
+| lamp_lighter | 22.5 65 -275.5 -> 13.5 65 -275.5 -> 13.5 65 -279.5 -> 17.5 65 -279.5 | 3 legs | level |
 | fry_gossip | -47.5 65 -289.5 -> -47.5 65 -298.5 -> -51.5 65 -298.5 -> -51.5 65 -289.5 | 3 legs | level |
 | painter | 46.5 78 -256.5 -> 50.5 78 -256.5 -> 50.5 78 -252.5 -> 46.5 78 -252.5 | 3 legs | level |
 | mushroom_forager | 305.5 84 -195.5 -> 305.5 84 -204.5 | 1 legs | level |
 | tollkeeper | -208.5 110 -224.5 -> -199.5 110 -224.5 -> -199.5 110 -228.5 | 2 legs | level |
 | timber_clerk | 209.5 71 -190.5 -> 200.5 71 -190.5 -> 200.5 71 -194.5 -> 204.5 71 -194.5 | 3 legs | level |
 | street_sweeper | 70.5 65 -297.5 -> 61.5 65 -297.5 -> 61.5 65 -301.5 -> 65.5 65 -301.5 | 3 legs | level |
-| lighthouse_keeper | 112.5 75 -473.5 -> 108.5 75 -473.5 | 1 legs | level |
+| lighthouse_keeper | 112.5 75 -473.5 -> 108.5 75 -473.5 -> 103.5 75 -480.5 | 2 legs | level |
 | rivet | 112.5 65 -294.5 -> 103.5 65 -294.5 -> 103.5 65 -298.5 | 2 legs | level |
 | dockhand | 10.5 65 -297.5 -> 1.5 65 -297.5 -> 1.5 65 -301.5 -> 10.5 65 -301.5 | 3 legs | level |
-| lost_tourist | 55.5 78 -217.5 -> 46.5 78 -217.5 -> 46.5 78 -221.5 | 2 legs | level |
+| lost_tourist | 55.5 78 -217.5 -> 46.5 78 -217.5 -> 46.5 78 -221.5 -> 55.5 78 -221.5 | 3 legs | level |
 | dust | 27.5 72 -57.5 -> 31.5 72 -57.5 | 1 legs | level |
-| bookie | 30.5 78 -120.5 -> 34.5 78 -120.5 -> 32.5 78 -115.5 -> 24.5 78 -118.5 | 3 legs | level |
+| bookie | 30.5 78 -120.5 -> 34.5 78 -120.5 -> 34.5 78 -116.5 -> 38.5 78 -116.5 | 3 legs | level |
 | chicken_keeper | -174.5 71 110.5 -> -165.5 71 110.5 -> -165.5 71 106.5 -> -174.5 71 106.5 | 3 legs | level |
 | town_crier | 42.5 65 -283.5 -> 33.5 65 -283.5 -> 33.5 65 -279.5 -> 42.5 65 -279.5 | 3 legs | level |
-| dock_scaler | -24.5 65 -297.5 -> -15.5 65 -297.5 -> -15.5 65 -293.5 -> -19.5 65 -294.5 | 3 legs | level |
+| dock_scaler | -24.5 65 -297.5 -> -15.5 65 -297.5 -> -15.5 65 -293.5 -> -20.5 65 -296.5 | 3 legs | level |
 | shanty_busker | 50.5 65 -295.5 -> 41.5 65 -295.5 -> 41.5 65 -299.5 -> 45.5 65 -299.5 | 3 legs | level |
 | beekeeper | 254.5 73 -133.5 -> 254.5 73 -137.5 -> 250.5 73 -137.5 -> 250.5 73 -133.5 | 3 legs | level |
+
+## life
+
+| id | at | | |
+|---|---|---|---|
+| auction_house | auctioneer; main 29.5 78.0 -179.5 | 1 posts, 0 walks | stays |
+| bazaar | bazaar keeper; main 43.5 78.0 -169.5 | 1 posts, 0 walks | stays |
+| beekeeper | beekeeper; main 254.5 73.0 -133.5, home 250.5 73.0 -145.5 | 2 posts, 1 walks | homebody |
+| bench_cynic | bench philosopher; main 17.5 78.0 -146.5, break 30.5 78.0 -145.5, evening 24.5 78.0 -227.5, home -9.5 78.0 -132.5 | 4 posts, 4 walks | idler |
+| bookie | bookie; main 30.5 78.0 -120.5, break 37.5 78.0 -106.5, evening 26.5 78.0 -230.5, home 32.5 78.0 -108.5 | 4 posts, 4 walks | worker |
+| booster_tutor | smith; main 24.5 78.0 -93.5, work 29.5 78.0 -90.5, break 15.5 78.0 -98.5, home 33.5 78.0 -108.5 | 4 posts, 5 walks | worker |
+| chicken_keeper | hen keeper; main -174.5 71.0 110.5, work -174.5 71.0 115.5, break -190.5 71.0 101.5, home -189.5 71.0 107.5 | 4 posts, 5 walks | worker |
+| court_water | water carrier; main 29.5 79.0 -157.5, break 42.5 78.0 -153.5 | 2 posts, 1 walks | worker |
+| crane_hand | crane hand; main 93.5 65.0 -297.5, work 87.5 65.0 -300.5, break 61.5 65.0 -292.5 | 3 posts, 3 walks | worker |
+| dock_scaler | fish scaler; main -24.5 65.0 -297.5, work -32.5 65.0 -289.5, break 4.5 65.0 -280.5 | 3 posts, 3 walks | worker |
+| dockhand | dock hand; main 10.5 65.0 -297.5, work 8.5 65.0 -301.5, break 6.5 65.0 -282.5 | 3 posts, 3 walks | worker |
+| dust | road mender; main 27.5 72.0 -57.5, break 13.5 78.0 -96.5, home 9.5 78.0 -109.5 | 3 posts, 2 walks | worker |
+| egon | harbour steward; main 40.5 65.0 -331.5 | 1 posts, 0 walks | stays |
+| farmer | farmer and stable keeper; main -198.5 71.0 121.5, home -188.5 71.0 107.5 | 2 posts, 1 walks | homebody |
+| fence | fence; main -22.5 78.0 -122.5 | 1 posts, 0 walks | stays |
+| fisher | fisherman; main -76.5 65.0 -371.5, work -74.5 64.0 -365.5 | 2 posts, 1 walks | fisher |
+| fishmonger | fishmonger; main -36.5 65.0 -295.5 | 1 posts, 0 walks | stays |
+| foreman | mine foreman; main 20.5 81.0 88.5 | 1 posts, 0 walks | stays |
+| fry_gossip | fry cook and gossip; main -47.5 65.0 -289.5, work -40.5 65.0 -289.5, break 8.5 65.0 -280.5 | 3 posts, 3 walks | worker |
+| gear_trader | gear trader; main 62.5 78.0 -227.5 | 1 posts, 0 walks | stays |
+| gull_angler | angler; main -69.5 63.0 -364.5, break -105.5 67.0 -393.5, home -92.5 67.0 -347.5 | 3 posts, 2 walks | worker |
+| gull_caulker | boat caulker; main -73.5 65.0 -386.5, break -96.5 67.0 -371.5 | 2 posts, 1 walks | worker |
+| gull_gutter | fish gutter; main -82.5 67.0 -357.5, break -98.5 67.0 -369.5, home -92.5 67.0 -349.5 | 3 posts, 2 walks | worker |
+| gull_netmender | net mender; main -89.5 67.0 -379.5, break -107.5 67.0 -395.5, home -102.5 67.0 -385.5 | 3 posts, 2 walks | worker |
+| harbourmaster | harbourmaster; main 30.5 65.0 -290.5, work 40.5 65.5 -292.5, break 35.5 65.0 -288.5 | 3 posts, 3 walks | worker |
+| hermit | hermit; main -289.5 70.0 -310.5 | 1 posts, 0 walks | stays |
+| isle_clerk | isle clerk; main 64.5 78.0 -186.5 | 1 posts, 0 walks | stays |
+| lamp_lighter | lamplighter; main 22.5 65.0 -275.5, lamp1 22.5 65.0 -293.5, lamp2 23.5 65.0 -300.5, lamp3 12.5 65.0 -292.5, lamp4 0.5 65.0 -292.5, lamp5 -2.5 65.0 -276.5 | 6 posts, 10 walks | lamps |
+| larder | innkeeper; main 30.5 78.0 -235.5, home -2.5 78.0 -220.5 | 2 posts, 1 walks | innkeeper |
+| lark | pet keeper; main -193.5 71.0 82.5 | 1 posts, 0 walks | stays |
+| ledger | registrar; main 10.5 79.0 -163.5 | 1 posts, 0 walks | stays |
+| lighthouse_keeper | lighthouse keeper; main 112.5 75.0 -473.5 | 1 posts, 0 walks | stays |
+| liquidator | crystal liquidator; main 53.5 78.0 -179.5 | 1 posts, 0 walks | stays |
+| lost_tourist | tourist; main 55.5 78.0 -217.5, sights 44.5 78.0 -256.5, home 78.5 78.0 -199.5 | 3 posts, 3 walks | tourist |
+| lumberjack | woodcutter; main 234.5 71.0 -195.5, home 249.5 73.0 -145.5 | 2 posts, 1 walks | homebody |
+| market_porter | porter; main 43.5 78.0 -231.5, break 57.5 78.0 -219.5, home -19.5 78.0 -197.5 | 3 posts, 2 walks | worker |
+| merchant | merchant; main -3.5 65.0 -296.5 | 1 posts, 0 walks | stays |
+| mushroom_forager | forager; main 305.5 84.0 -195.5 | 1 posts, 0 walks | stays |
+| ore_ledger | assayer; main 38.5 81.0 89.5 | 1 posts, 0 walks | stays |
+| painter | painter; main 46.5 78.0 -256.5, break 53.5 78.0 -221.5, home -1.5 78.0 -221.5 | 3 posts, 2 walks | worker |
+| pet_scout | pet scout; main -169.5 71.0 93.5 | 1 posts, 0 walks | homebody |
+| quarry_broker | quarry broker; main 26.5 81.0 105.5 | 1 posts, 0 walks | stays |
+| quartermaster | quartermaster; main 18.5 78.0 -132.5 | 1 posts, 0 walks | stays |
+| quay_porter | porter; main -13.5 65.0 -281.5, break 4.5 65.0 -278.5 | 2 posts, 1 walks | worker |
+| rivet | shipwright; main 112.5 65.0 -294.5, work 111.5 65.0 -286.5, break 72.5 65.0 -276.5 | 3 posts, 3 walks | worker |
+| rook | chess hustler; main 47.5 78.0 -145.5, break 40.5 78.0 -155.5, evening 24.5 78.0 -229.5, home 57.5 78.0 -125.5 | 4 posts, 4 walks | idler |
+| shanty_busker | busker; main 50.5 65.0 -295.5 | 1 posts, 0 walks | busker |
+| slag_poet | slag poet; main 53.5 81.0 96.5 | 1 posts, 0 walks | stays |
+| stall_brine | salt seller; main 12.5 65.0 -284.5, break 4.5 65.0 -282.5 | 2 posts, 1 walks | keeper |
+| stall_cloth | clothier; main 70.5 78.0 -236.5, break 57.5 78.0 -221.5, home 78.5 78.0 -196.5 | 3 posts, 2 walks | keeper |
+| stall_crumb | baker; main 0.5 65.0 -284.5, break 6.5 65.0 -278.5 | 2 posts, 1 walks | baker |
+| stall_flowers | flower seller; main 71.5 78.0 -219.5, break 55.5 78.0 -219.5 | 2 posts, 1 walks | keeper |
+| stall_honey | honey seller; main 38.5 78.0 -220.5, break 53.5 78.0 -219.5, home -20.5 78.0 -196.5 | 3 posts, 2 walks | keeper |
+| stall_tack | seller of odds and ends; main 6.5 65.0 -273.5, break 8.5 65.0 -282.5 | 2 posts, 1 walks | keeper |
+| street_sweeper | street sweeper; main 70.5 65.0 -297.5, break 63.5 65.0 -294.5, sweep1 58.5 65.0 -297.5, sweep2 82.5 65.0 -297.5 | 4 posts, 6 walks | sweeper |
+| surveyor | surveyor; main 32.5 81.0 256.5 | 1 posts, 0 walks | stays |
+| timber_clerk | timber clerk; main 209.5 71.0 -190.5 | 1 posts, 0 walks | stays |
+| town_crier | town crier; main 42.5 65.0 -283.5, work 46.5 65.0 -301.5 | 2 posts, 1 walks | crier |
+| trader | trader; main 48.5 78.0 -227.5 | 1 posts, 0 walks | stays |
+| vince | casino host; main 37.5 78.0 -137.5 | 1 posts, 0 walks | stays |
 
 ## mob zone
 
@@ -269,7 +334,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| shabby_mine | 82.5 80 116.5 | r 26 (ball) | 1100 ore blocks, all inside |
+| shabby_mine | 86.5 60 121.5 | r 37 (ball) | 2150 ore blocks, all inside |
 
 ## pen
 
@@ -289,21 +354,24 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | id | at | | |
 |---|---|---|---|
 | ledger | 10 -164 |  | Lullvane |
-| auction_house | 21 -170 |  | Lullvane |
+| auction_house | 29 -180 |  | Lullvane |
 | bazaar | 43 -170 |  | Lullvane |
 | vince | 37 -138 |  | Lullvane |
 | rook | 47 -146 |  | Lullvane |
 | quartermaster | 18 -133 |  | Lullvane |
 | larder | 30 -236 |  | Lullvane |
 | booster_tutor | 24 -94 |  | Lullvane |
-| bench_cynic | 32 -162 |  | Lullvane |
-| liquidator | 15 -148 |  | Lullvane |
-| isle_clerk | -5 -150 |  | Lullvane |
-| trader | 48 -228 |  | Lullvane |
-| gear_trader | 62 -228 |  | Lullvane |
+| bench_cynic | 17 -147 |  | Lullvane |
+| liquidator | 53 -180 |  | Lullvane |
+| isle_clerk | 64 -187 |  | Lullvane |
 | lost_tourist | 55 -218 |  | Lullvane |
 | bookie | 30 -121 |  | Lullvane |
-| fence | -26 -123 |  | Lullvane |
+| fence | -23 -123 |  | Lullvane |
+| trader | 48 -228 |  | Lullvane |
+| gear_trader | 62 -228 |  | Lullvane |
+| stall_cloth | 70 -237 |  | Lullvane |
+| stall_honey | 38 -221 |  | Lullvane |
+| stall_flowers | 71 -220 |  | Lullvane |
 | fishmonger | -37 -296 |  | Anker Harbour |
 | harbourmaster | 30 -291 |  | Anker Harbour |
 | shanty_busker | 50 -296 |  | Anker Harbour |
@@ -318,7 +386,13 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | street_sweeper | 70 -298 |  | Anker Harbour |
 | lamp_lighter | 22 -276 |  | Anker Harbour |
 | egon | 40 -332 |  | Anker Harbour |
+| stall_crumb | 0 -285 |  | Anker Harbour |
+| stall_brine | 12 -285 |  | Anker Harbour |
+| stall_tack | 6 -274 |  | Anker Harbour |
 | fisher | -77 -372 |  | Gullrest |
+| gull_netmender | -90 -380 |  | Gullrest |
+| gull_caulker | -74 -387 |  | Gullrest |
+| gull_gutter | -83 -358 |  | Gullrest |
 | lighthouse_keeper | 112 -474 |  | Seawatch Head |
 | foreman | 20 88 |  | Southridge |
 | quarry_broker | 26 105 |  | Southridge |
@@ -361,7 +435,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | Miner's Leap |  | 1125 blocks of land |  |
 | Mirror Mere |  | 12644 blocks of land |  |
 | Mount Skyreach |  | 86536 blocks of land |  |
-| Seawatch Head |  | 14484 blocks of land |  |
+| Seawatch Head |  | 14482 blocks of land |  |
 | Southridge |  | 53854 blocks of land |  |
 | The Borderlands |  | 57944 blocks of land |  |
 | The Colosseum |  | 6675 blocks of land |  |
@@ -405,22 +479,22 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | clucksworth_fields | -189.5 86 122.5 | r 86 | farm |
 | eastwood | 252.5 71 -203.5 | r 102 | forest |
 | kingswood | -17.5 103 200.5 | r 64 | forest |
-| crossways_copse | -7.5 89 -11.5 | r 44 | forest |
+| crossways_copse | -7.5 86 -11.5 | r 44 | forest |
 | westmead_copse | -91.5 72 -111.5 | r 36 | forest |
-| bellwater_copse | -87.5 80 -261.5 | r 30 | forest |
+| bellwater_copse | -87.5 69 -261.5 | r 30 | forest |
 | whisperwood | -261.5 80 -365.5 | r 106 | dark |
 | skyreach | -271.5 206 -104.5 | r 120 | mountain |
-| skyreach_summit | -275.5 201 -109.5 | r 50 | snow |
+| skyreach_summit | -275.5 202 -109.5 | r 50 | snow |
 | west_strand | -69.5 64 -371.5 | r 28 | shore |
 | west_spit | -49.5 71 -451.5 | r 30 | shore |
 | east_strand | 152.5 63 -371.5 | r 28 | shore |
 | east_spit | 118.5 63 -451.5 | r 30 | shore |
 | mirror_mere | 236.5 71 -99.5 | r 34 | shore |
 | the_sedge | -202.5 68 227.5 | r 33 | swamp |
-| the_greenwell | -337.5 76 78.5 | r 46 | jungle |
+| the_greenwell | -337.5 90 78.5 | r 46 | jungle |
 | capwood | 305.5 84 -194.5 | r 24 | mushroom |
 | toadstool_ring | -263.5 70 -292.5 | r 15 | mushroom |
-| bloomfield | 226.5 93 -385.5 | r 82 | flower |
+| bloomfield | 226.5 98 -385.5 | r 82 | flower |
 | kingsmead | 100.5 71 -39.5 | r 48 | flower |
 | longmead | 232.5 69 -41.5 | r 42 | flower |
 | westmead | -111.5 71 0.5 | r 52 | flower |
@@ -432,6 +506,16 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 |---|---|---|---|
 | hub-portal | 56.5 74 -145.5 | r 2.5 (the stair's foot, in the dark) | the Deepgate |
 | arrival | 51.5 78 -145.5 | yaw 90 | behind Rook, at the stair's head |
+
+## mine crew
+
+| id | at | | |
+|---|---|---|---|
+| bryn | 106.5 41 116.5 | yaw 180 | shovel, facing north, tips into 104.5 41 117.5 |
+| jago | 110.5 41 134.5 | yaw 0 | drill, facing south |
+| kitto | 71.5 59 104.5 | yaw 180 | clumsy, facing north |
+| senara | 59.5 59 122.5 | yaw -90 | cart, facing east, run to 87.5 59 122.5 |
+| treve | 99.5 77 113.5 | yaw -90 | heavy, facing east |
 
 ## arrival film
 

@@ -150,7 +150,7 @@ final class MineScenes implements Listener {
         for (org.bukkit.entity.Entity entity : world.getEntities()) {
             if (entity.getScoreboardTags().contains(KipLine.TAG) || entity.getScoreboardTags().contains(LostLamps.TAG)
                     || entity.getScoreboardTags().contains(TunnelCrew.TAG) || entity.getScoreboardTags().contains(LostMiner.TAG)
-                    || entity.getScoreboardTags().contains(MineRats.TAG)) {
+                    || entity.getScoreboardTags().contains(MineRats.TAG) || entity.getScoreboardTags().contains(MineCrew.TAG)) {
                 entity.remove();
             }
         }
@@ -297,8 +297,9 @@ final class MineScenes implements Listener {
     // ------------------------------------------------------------------ DEV
 
     /**
-     * {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory|pip|marta|hanne>:here} (where you
-     * stand), {@code scene:lamp:<n>:here}, {@code scene:jost:<n>}.
+     * {@code scene:status}, {@code scene:reload}, {@code scene:<kip|bors|edda|jory|pip|marta|hanne|...>:here} (where you
+     * stand), {@code scene:<id>:run} (the far end of a hauler's run, the cart a shoveller fills), {@code
+     * scene:lamp:<n>:here}, {@code scene:jost:<n>}.
      */
     String dev(Player player, String verb, String arg) {
         if (verb == null || verb.isBlank() || verb.equals("status")) {
@@ -331,14 +332,18 @@ final class MineScenes implements Listener {
             return "§aScenes reloaded from config.";
         }
         String id = verb.toLowerCase(Locale.ROOT);
-        if (!"here".equals(arg)) {
-            return "§7/mineisle dev scene:<kip|" + MineCrew.ids() + ">:here §8(sets their spot where you stand, facing your way)";
+        boolean run = "run".equals(arg) && MineCrew.isMember(id);
+        if (!"here".equals(arg) && !run) {
+            return "§7/mineisle dev scene:<kip|" + MineCrew.ids() + ">:here §8(sets their spot where you stand, facing your way)"
+                    + "\n§7/mineisle dev scene:<id>:run §8(a hauler's far end, or the cart a shoveller fills: where you stand)";
         }
         Location at = player.getLocation();
         String spot = MineText.num(Math.round(at.getX() * 10) / 10.0) + " " + MineText.num(Math.round(at.getY() * 10) / 10.0)
                 + " " + MineText.num(Math.round(at.getZ() * 10) / 10.0) + " " + Math.round(at.getYaw());
         String path;
-        if (id.equals("kip")) {
+        if (run) {
+            path = "mine-scenes.crew-run." + id;
+        } else if (id.equals("kip")) {
             path = "mine-scenes.kip.dig";
         } else if (MineCrew.isMember(id)) {
             path = "mine-scenes.crew." + id;

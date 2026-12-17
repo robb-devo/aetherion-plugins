@@ -46,6 +46,14 @@ public final class TalkAccessImpl implements TalkAccess {
      */
     @Override
     public boolean say(Player player, String speakerId, String line) {
+        if (player != null && line != null && !GuestSpeakers.has(speakerId)
+                && de.aetherion.quests.npc.LivingNpcProfile.isLiving(speakerId)) {
+            // the story cast (Colosseum's Proctor from Items, 2026-12-17): their own way, the talk field when the
+            // player stands with them, the caption plate from afar; it is said either way
+            de.aetherion.quests.npc.QuestNPC npc = de.aetherion.quests.npc.QuestNPCRegistry.getNPC(speakerId);
+            de.aetherion.quests.npc.LivingNpcProfile.say(player, speakerId, npc == null ? null : npc.getName(), line);
+            return true;
+        }
         TalkUx ux = TalkUx.get();
         if (ux == null || player == null || line == null || !GuestSpeakers.has(speakerId) || !ux.enabledFor(player)
                 || !inReach(ux, player, speakerId)) {

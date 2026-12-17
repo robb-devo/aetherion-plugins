@@ -572,6 +572,15 @@ def ribcage(w, g, log=print):
         rockwork.lay(w, cs, "bone", 1530 + k, base=gy + 1, soft=SOFT)
         if up > 0.2:
             _bone(w, x, int(gy + 1 + up + r), z, "y")
+    # a foot path through the bones keeps its head room (the last rib's stump fell across the sink path)
+    for z in range(min(z1, SKULL[1]) - 16, z2 + 40):
+        for x in range(rx - 40, SKULL[0] + 40):
+            iz, ix = z - P.Z0, x - P.X0
+            if 0 <= iz < g.use.shape[0] and 0 <= ix < g.use.shape[1] and g.use[iz, ix] == land.PATH \
+                    and g.h2[iz, ix] >= 0:
+                for yy in range(int(g.h2[iz, ix]) // 2 + 1, int(g.h2[iz, ix]) // 2 + 4):
+                    if w.inside(x, yy, z) and w.name(x, yy, z) in BONE:
+                        w.set(x, yy, z, "air")
     w.marks["ribcage"] = [rx + 0.5, H(g, rx, (z1 + z2) // 2) + 1, (z1 + z2) / 2.0]
     w.marks["ribcage_skull"] = [sx + 12.5, ky + 1, kz + 0.5]
     log("ribcage: %d ribs, spine y %d..%d, skull at %d %d %d" % (n * 2 - 3, min(s[1] for s in spine),

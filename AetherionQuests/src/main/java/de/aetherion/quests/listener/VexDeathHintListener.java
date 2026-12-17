@@ -1,6 +1,8 @@
 package de.aetherion.quests.listener;
 
-import de.aetherion.core.api.Spoken;
+import de.aetherion.core.api.BarChrome;
+import de.aetherion.quests.ui.QuestNote;
+import net.kyori.adventure.text.format.NamedTextColor;
 
 import de.aetherion.items.AetherionItems;
 import de.aetherion.items.item.BoosterItems;
@@ -20,6 +22,8 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -84,21 +88,28 @@ public final class VexDeathHintListener implements Listener {
             return;
         }
         boolean gifted = giftCoalBoosters(player);
-        player.sendMessage("");
-        Spoken.line(player, "§cSergeant Vex §8» §f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
+        // Vex is far away after a respawn: his hint is a note under the compass, top right; the caption plate only
+        // when the HUD cannot draw it, never the chat (2026-12-17, standing rule: hints never over the hotbar)
+        List<String> rows = new ArrayList<>();
+        rows.add("§f" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_up", "You're vertical again."));
         if (gifted) {
-            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
+            rows.add("§7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_care",
                     "Four §8Coal Boosters§7. Don't make me write a receipt. Socket them at the Anvil — or eat dirt again."));
         }
         if (QuestStoryGate.questCompleted(player, questManager, "lesson_boost")) {
-            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
+            rows.add("§7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_gear",
                     "Trouble? Combat set + boosters. Recipe Book and Anvil. Then finish the ten."));
         } else {
-            Spoken.line(player, "§cSergeant Vex §8» §7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
+            rows.add("§7" + de.aetherion.quests.lang.LangPack.say(player, "vex.death_temper",
                     "Trouble? §eTemper§7 teaches boosters. Combat set's in the Recipe Book."));
             de.aetherion.quests.ui.QuestHint.show(player, "booster_tutor", "Temper");
         }
-        player.sendMessage("");
+        List<String> caption = new ArrayList<>();
+        for (String row : rows) {
+            caption.add("§cSergeant Vex §8» " + row);
+        }
+        QuestNote.showOr(player, BarChrome.Icon.HINT, "§cSergeant Vex", NamedTextColor.RED, rows,
+                QuestNote.ticksFor(160, rows.size()), caption);
     }
 
     /** Once per player, kept across relogs: 4 coal boosters into inventory (or drop at feet). */

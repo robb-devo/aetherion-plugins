@@ -222,12 +222,21 @@ public class DialogManager implements Listener {
      * Does not register a story NPC — richer quest authoring can replace this later.
      */
     public void offerQuestById(Player player, String speakerName, String questId) {
+        offerQuestById(player, null, speakerName, questId);
+    }
+
+    /**
+     * {@link #offerQuestById(Player, String, String)} from a guest speaker of the talk field ({@code speakerId}, an
+     * editor NPC): the offer comes as the same reply chips and quest card beside that NPC as a story NPC's, and its
+     * answer to Accept / Decline in its field. Null id: no field, the chest page.
+     */
+    public void offerQuestById(Player player, String speakerId, String speakerName, String questId) {
         if (player == null || questId == null || questId.isBlank()) {
             return;
         }
         String name = speakerName == null || speakerName.isBlank() ? "NPC" : speakerName;
         QuestNPC temp = new QuestNPC(
-                "editor_offer",
+                speakerId == null || speakerId.isBlank() ? "editor_offer" : speakerId,
                 name,
                 de.aetherion.quests.npc.NPCType.QUEST,
                 questId,
@@ -1256,7 +1265,7 @@ public class DialogManager implements Listener {
 
         String gateFail = QuestSkillGate.failReason(player, quest);
         if (gateFail != null) {
-            de.aetherion.core.api.Spoken.line(player, null, gateFail);
+            QuestSkillGate.tell(player, quest, gateFail);
             return;
         }
 
@@ -1363,7 +1372,8 @@ public class DialogManager implements Listener {
                         ? de.aetherion.quests.tutorial.CombatTeach.acceptLine(player)
                         : de.aetherion.quests.npc.CastBook.acceptReaction(ctx.npc().getId(), player))
                 : de.aetherion.quests.npc.CastBook.declineReaction(ctx.npc().getId(), player);
-        if (line != null && LivingNpcProfile.isLiving(ctx.npc().getId())) {
+        if (line != null && (LivingNpcProfile.isLiving(ctx.npc().getId())
+                || de.aetherion.quests.talk.GuestSpeakers.has(ctx.npc().getId()))) {
             LivingNpcProfile.say(player, ctx.npc(), line);
             de.aetherion.quests.npc.LivingNpcLife life = de.aetherion.quests.npc.LivingNpcLife.get();
             if (life != null) {
