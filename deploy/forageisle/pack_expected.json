@@ -1,0 +1,531 @@
+{
+ "round": "forageisle",
+ "old": "a945e8baf18838ac50798aae1b2fd5ccd24ce719",
+ "new": "622e8b1cefe9251d9450c77819542eed997f5a85",
+ "files": {
+  "assets/aetherion/models/item/world/board_fo_arch.json": "551e60dcedf4b5c02ff0650d10496b6db790883e6670dbc6f0211ac454155d6e",
+  "assets/aetherion/models/item/world/board_fo_camp.json": "37140329d6e7f0ede7984e080dcf2847d6da40b1d49b0a0f25e3b698dbaab000",
+  "assets/aetherion/models/item/world/board_fo_draft.json": "1c7ad6cf32acc442116e9dce1c40584a61dcdb23ade7e6b0c9a6e06ec51d98e5",
+  "assets/aetherion/models/item/world/board_fo_gate.json": "704e01c6de9a8cb528b81680849c4fc789e0b50bffa79e6ddb67d8a4ae32b7e1",
+  "assets/aetherion/models/item/world/board_fo_heart.json": "205a50af0b471e166c04afaa3a35df40db9d259d6d9e6ec05f8e1125e85659b7",
+  "assets/aetherion/models/item/world/board_fo_horn.json": "066257962660b937cff60ddc24f892b42b8c16837be6757763ff54f67508b20c",
+  "assets/aetherion/models/item/world/board_fo_leap.json": "158760625cd0217fd2e6f8dea4c85c50f9b718e30e1fd55ce4d7427a391f85a9",
+  "assets/aetherion/models/item/world/board_fo_ledger.json": "2247f83d15dc0f07bbdcbb6b8c481878851a0f484a86c0b9f433c8f6a8da0466",
+  "assets/aetherion/models/item/world/board_fo_letdown.json": "f85f48287a3322f2796f32217177a7c478c67a44680898706482752e5765e5f5",
+  "assets/aetherion/models/item/world/board_fo_lift.json": "372d6e6df4d78c1bf8a9c2d3130fd36fa924593a9185f5a173182a5793a558a7",
+  "assets/aetherion/models/item/world/board_fo_lodge.json": "2ed03273524007ffa6d723a67f0e1e624e567038d9771f737aa923876f749444",
+  "assets/aetherion/models/item/world/board_fo_prow.json": "9b509fded689fa362b742c58f47e5451c0a52403cf1fde2cf6b48aff8994fe49",
+  "assets/aetherion/models/item/world/board_fo_sawyers.json": "ae79e7a50f9336ab7186c9b03c2ad8bd8c66d351f57a796a6ef170495893b49b",
+  "assets/aetherion/models/item/world/board_fo_shrine.json": "2d0c1b54aaa0d28f161ef18bcc7cf7754889fa665849214d686bffbcf3db861d",
+  "assets/aetherion/models/item/world/board_fo_stilts.json": "d64821bd9d03c03242334e6d306b1c8f9b61275ad8957a720183318b3e8cab44",
+  "assets/aetherion/models/item/world/board_fo_vale.json": "a4d04a393bdd5e9530f2316ab2ff685de05b684fa61131098334e0aa34c8bedd",
+  "assets/aetherion/models/item/world/board_fo_wayshrine.json": "fc480599ea8b01fd33d74af1b26c26e6d975f8547860603f11299ff2eea7f3f9",
+  "assets/aetherion/models/item/world/board_fo_woodwright.json": "53fdc8a1193c08784cbce99dfcc8cbe6dbcd9d2d43f5ac81a9b5bd8d7463611f",
+  "assets/aetherion/models/item/world/fo_axe_stump.json": "c98d32faccbda8630f6cee447ea97c5ab0b3bf876e36aba85147be4590c5311f",
+  "assets/aetherion/models/item/world/fo_bench.json": "5d9e0c4b67b150878f9c15531dbed6c6451d1b2d07f6610c7b3f476f578b0580",
+  "assets/aetherion/models/item/world/fo_bird_box.json": "a6ea746cfab5fc4cc441978efe04374138cc29e036ef07a877c2a2f27314742d",
+  "assets/aetherion/models/item/world/fo_cot.json": "b409268b5a5a5832b12dcf92b4c169e52c9d9229c0920cc332377b9fd515810b",
+  "assets/aetherion/models/item/world/fo_cut_lengths.json": "e6085f404593d009cc200665b6fa9107e97b634ad6d349b5a1c93af6edf663b7",
+  "assets/aetherion/models/item/world/fo_drying_rack.json": "3d39b929bfc6caf56086175b8049796be8d0e954476f80fa0ec4c529072370bc",
+  "assets/aetherion/models/item/world/fo_fire_pit.json": "a4522f5553c5d249a6a920a5dd80eb2683f27540325c0de40bcf48aec1d92bfb",
+  "assets/aetherion/models/item/world/fo_heart_sapling.json": "102e24d72cfcc604a8809aabdb0a0e1ff1c2f1c31d6db42471817a9507c47b33",
+  "assets/aetherion/models/item/world/fo_lamp.json": "7d3b0167e2f7dc52474e33e7624a6721d883d58c7e48b59e35501cb73e256adc",
+  "assets/aetherion/models/item/world/fo_lamp_hang.json": "de7cd7b20640191d29e73536738c3af7021f428f4b410e8226eb70fb616210ea",
+  "assets/aetherion/models/item/world/fo_lamp_stand.json": "a1326226c73236dbb59e0484710035f0cbfd25cd0db23b6530053d1d141a6c35",
+  "assets/aetherion/models/item/world/fo_lamp_wall.json": "6028280eb42b180ce09e6e0aeaa4d09bcc78054db09d3e356f6a860eddd5649e",
+  "assets/aetherion/models/item/world/fo_log_sledge.json": "79776b9daa14b1aa86c6e503ff76a2fb19f5f2697262a35786a8927ddbf2896e",
+  "assets/aetherion/models/item/world/fo_lumber_board.json": "7328bbc3d57539eaf0e81e0d8f280a5daa05c1b1029e6b7751f3035a80e19878",
+  "assets/aetherion/models/item/world/fo_mushroom_basket.json": "598bf3adc90224a7c71bf23c726f55f8994ae4a851d928c069e8ebf019c599ea",
+  "assets/aetherion/models/item/world/fo_name_blossom.json": "d4abd07337de70b093ace3c38ce15a54d67daf7c1d162c02a56617e7e69b202f",
+  "assets/aetherion/models/item/world/fo_name_brinefall.json": "e590759d4fe75433d9b564f50d53ae4924a1a0b1c1c67e7185f20cb8b0732b63",
+  "assets/aetherion/models/item/world/fo_name_chimney_footbridge.json": "d24fd7e48b458a52a6b48504c55728f9d1025aaea37a28ea4b0d688d4c70d662",
+  "assets/aetherion/models/item/world/fo_name_crown.json": "9b4cc0a32d61e2ab95795747da9a09801687d35bba888e7913a60e2558bbfc24",
+  "assets/aetherion/models/item/world/fo_name_crown_bridge.json": "5e9e34cc3902cc2ef38fd5d8dbf8429da54f664e216e73226930adfe2d9beafe",
+  "assets/aetherion/models/item/world/fo_name_elderwood.json": "594bccee1d48ab3e4864287b12b0ebb8ea692a4544eab48d8c8780ba06f36387",
+  "assets/aetherion/models/item/world/fo_name_ember_lift.json": "5a2dbcb8d6cbb07a63b4aa0dedbc397fa7026ea4561cdce5396afa9b57b6e5b4",
+  "assets/aetherion/models/item/world/fo_name_frostpine.json": "796c1076bdc74d3ae9eb9e621d3d99509b5888d15ce83f7d9998ff7e1b43ef8f",
+  "assets/aetherion/models/item/world/fo_name_gloam_chimney.json": "1cf1b01d8716555c99aca9c91567485843d68ccacdb89466856c6fc99bd4a59c",
+  "assets/aetherion/models/item/world/fo_name_gloamwood.json": "7cface67117dcbb6e8801aafb8b6fa78bbe89bc886e706b0cf5f1dc532f4d1b4",
+  "assets/aetherion/models/item/world/fo_name_heart_draft.json": "3145a50447c83d1b0f142d45bbe4838f82c5251759cbf019ee31e05362317959",
+  "assets/aetherion/models/item/world/fo_name_leap.json": "77a259ad79026ec0924c85b86393baf43944b18cce1c1987be95d031cd15a9ec",
+  "assets/aetherion/models/item/world/fo_name_let_down.json": "12f5fb81a5d2fbaa0e4a854976cc1b51d80cd8928e5e6f0c4a52f345f3798666",
+  "assets/aetherion/models/item/world/fo_name_old_heart.json": "552e927e7e770743602ca01a103851bac15804bb64dc71ad894591703c08ea9e",
+  "assets/aetherion/models/item/world/fo_name_petal_bridge.json": "8c9eb89b8a4056cf68f715f67cb31c4588e1d8ee9d3c61343116af0487230145",
+  "assets/aetherion/models/item/world/fo_name_rangers_gate.json": "c8fd99dc7ed665145eb02d0d76a0a4a5d39f48fef93a063e65c7e3e0a0566c84",
+  "assets/aetherion/models/item/world/fo_name_root_arch.json": "c9325aee9abf623bf1e7722294d23f41957ff69058b76fd2850f16f5629d84f2",
+  "assets/aetherion/models/item/world/fo_name_shrine_footbridge.json": "bb670bfc94cf2bdc6db9cbb9fac1b96f132a66d560fe2af9b81db7f7b86b0cfd",
+  "assets/aetherion/models/item/world/fo_name_spill_bridge.json": "1664964fd4774744df6dcd8347f53add063b9c4d4c394167ddb0ee2f24d9d384",
+  "assets/aetherion/models/item/world/fo_name_sunscar.json": "e0f80fc5b8179cc64481eabc2322466e753026da8d6011cd003834d5c4731b28",
+  "assets/aetherion/models/item/world/fo_name_sunscar_draft.json": "908e7a8f7f4b042e08ffc0f9fce55780c1f130571a17c86611853d12148044a0",
+  "assets/aetherion/models/item/world/fo_nets.json": "4fb7df27692cb328ee3490a416629bfe4d716ce825ef88c95d1971d80667cb41",
+  "assets/aetherion/models/item/world/fo_plate_hang.json": "5c14ba79874545bcd7f44a8317912940c450d4768096aece2c552a26cd00eb33",
+  "assets/aetherion/models/item/world/fo_plate_post.json": "cf083c90b7d471c5326aedd68a1eeb963ef966fc14f1cb1a6ad2086a2ab30025",
+  "assets/aetherion/models/item/world/fo_plate_rail.json": "09dc4b4d8f1f1779120e2e2573e357e2dfe667c8e7b56f13dda86a62e8ca792a",
+  "assets/aetherion/models/item/world/fo_plate_wall.json": "7f3555e39e6f1e2d3cf5ee884fbe21a55210d2c7e6ab460131ddb1f10d5f789d",
+  "assets/aetherion/models/item/world/fo_resin_pots.json": "f1ff313f00eca8f5d68a8f83d0565f0088a99043821b365284700c8bff4fdff7",
+  "assets/aetherion/models/item/world/fo_rite_table.json": "702c0b84d46e4ada010880b603eba184e5b6bd7d0605c1652c7e0921085b8563",
+  "assets/aetherion/models/item/world/fo_root_seal.json": "bec0886120316f7cb2283442e3ff6871a20f1c1b3fe18d35632ab35cf4034a5e",
+  "assets/aetherion/models/item/world/fo_sawhorse.json": "4f7b1dda6cbf19571029e036284f33b32aad377095512bfbbf686aae6b3dd64c",
+  "assets/aetherion/models/item/world/fo_shrine_bell.json": "be8285b32a2c357af2c07bc6b5ed587a1ea4e6c1898997aadc43f27b335eeb78",
+  "assets/aetherion/models/item/world/fo_signal_horn.json": "9d82fb5259dc9b00397631bb2c621aa4b2720b5851ae7359cf447f7947679e98",
+  "assets/aetherion/models/item/world/fo_staff_stand.json": "3aa94855cc5a44ab08b649d2cc18b0a0374e2403c1051a621503dbf385138375",
+  "assets/aetherion/models/item/world/fo_tapping_bench.json": "fe6bcbfe954d4c825e55ffec1345cb09603a1ae4f63ae4320efdb29d8d9efa3c",
+  "assets/aetherion/models/item/world/fo_trail_cairn.json": "8a3c1cec2f6bab04c7db5e0e9e5472317f5a7f6ec69244191434700e3d80d0b0",
+  "assets/aetherion/models/item/world/sign_fo_ledger.json": "99cd08182c42d071c71c1ed52727e40ca7d1b5aa2c6ceb8d0f3313bfc8a3b788",
+  "assets/aetherion/models/item/world/sign_fo_lumber.json": "2313ace5b5f5c11467c3f04c7986c74074f371f418f2f06ce42c303fa41e2a70",
+  "assets/aetherion/models/item/world/sign_fo_stilthouse.json": "039d78e8ce96bc92504b05adcabd947cab4b419103682b3ed660678a64220274",
+  "assets/aetherion/models/item/world/sign_fo_woodwright.json": "e29a098a1694654d5d8ee534ca814db9e8410e161b2a08c1235dba5c1dd32521",
+  "assets/aetherion/textures/font/map/forage_top.png": "652b4422844616c8d054f44d4b896e30d4cef5e116fb08510e8e6840e09a0f16",
+  "assets/aetherion/textures/item/world/fo_berries.png": "b99926dc469e84b5721215ff091d12cc89c57004bf1e3c2dab3cf7861e3ccc93",
+  "assets/aetherion/textures/item/world/fo_blanket.png": "25ca2e85e637b9ba4e2f4830d9280b3dfa152089ad4e5f6cba14c995d71b4d0d",
+  "assets/aetherion/textures/item/world/fo_firefly_glass.png": "4dfd15887e8020a82faec99d99faa255ce23c6b2bd3cf7c6afb0e8c9c4abda0f",
+  "assets/aetherion/textures/item/world/fo_horn.png": "ee9b6a5b987fd4294d0f755a0e3b7428943f59f43c61251340d69de8bd7d0241",
+  "assets/aetherion/textures/item/world/fo_name_blossom.png": "15d36014f0caec3219b0c6a2ce9a5a0f83810bd73c65deae23d1d19cfe4aacf4",
+  "assets/aetherion/textures/item/world/fo_name_brinefall.png": "e65c49d719c131c6bdd413f2a70a6385881fc81305b891f7723529f58ae36f21",
+  "assets/aetherion/textures/item/world/fo_name_chimney_footbridge.png": "5305da99aac3153bd1e818a8a743a0c05dba4dfd2b250f1f4846f292e27e0f1c",
+  "assets/aetherion/textures/item/world/fo_name_crown.png": "3cf4ce2b9819deb3ae4dbb2467a312e00aeccb4cb07b4e0645b1f9c4e7c6039a",
+  "assets/aetherion/textures/item/world/fo_name_crown_bridge.png": "c0f2fa7733116de28190f3239a99d141c9af85d61929b55a267fac56aad5eb34",
+  "assets/aetherion/textures/item/world/fo_name_elderwood.png": "998f97c9a7bff4a7cb11155f5bbe544285e92e25a81bf505eb0cf941fe2cd00d",
+  "assets/aetherion/textures/item/world/fo_name_ember_lift.png": "46233f3359a4cd1597393800bd7e3e45551fac948fb6fa468eb5456657db71dd",
+  "assets/aetherion/textures/item/world/fo_name_frostpine.png": "f528f37d3a6e38756ab76dd8f84cab4eedcc18712a26ea0cafabfb42e177b28a",
+  "assets/aetherion/textures/item/world/fo_name_gloam_chimney.png": "0419556a417a99b3ca5b84ce3089071193989e5e899396b56aaa02d4c4bd7ba3",
+  "assets/aetherion/textures/item/world/fo_name_gloamwood.png": "674f5da1d141d6549114d230fb759a0de626600ac6cd8b296db459a1271822bf",
+  "assets/aetherion/textures/item/world/fo_name_heart_draft.png": "ada0cadedbda76c3f672657a88503cc1623a3d393039aec10a2fcce6a16430f8",
+  "assets/aetherion/textures/item/world/fo_name_leap.png": "1cfb8003204d6ccba7b1e3eade619d210d640ec18d083de6dd374b6be77eba69",
+  "assets/aetherion/textures/item/world/fo_name_let_down.png": "156f6e69a5c12d608f24a56af39a55d879cc2295423df07d6cc77edd80a796e2",
+  "assets/aetherion/textures/item/world/fo_name_lumber_board.png": "805f86985fb19316bee2b9c3407c6777fdcad5f56fae262e5df4f68f3ff2f099",
+  "assets/aetherion/textures/item/world/fo_name_old_heart.png": "8e507dd33bdc9b2307d6c65415043c68dcbbf6fd1bb03ff2651d7393f65b9c49",
+  "assets/aetherion/textures/item/world/fo_name_petal_bridge.png": "041de90bc7aeded65a7a3111b815f1986ac4f0d81e161adac4eeb9e417003d46",
+  "assets/aetherion/textures/item/world/fo_name_rangers_gate.png": "a2b1c8eef117452354153baccab14c0a39c28145e3b576aa3dba69b365e04312",
+  "assets/aetherion/textures/item/world/fo_name_root_arch.png": "8e182b7ba469076a12d297f30230403ee8ee41100475b97933f7056c7481faea",
+  "assets/aetherion/textures/item/world/fo_name_shrine_footbridge.png": "bcd3aa28d6f231c52ab357fa87538b2d61d38b4ef907fc2cbff1a55451d19132",
+  "assets/aetherion/textures/item/world/fo_name_spill_bridge.png": "656874880d3ae0109d884860a5d9af7b12acb6420b88fec9a638547bda99ea73",
+  "assets/aetherion/textures/item/world/fo_name_sunscar.png": "c4ea2793011baf5a14ecec865ef1a6d8f5ef2977e45e3b12f50c243698d8ebd0",
+  "assets/aetherion/textures/item/world/fo_name_sunscar_draft.png": "3b9aae91c767f84ea21c879e8a0eb587fda7c2421c501970384f36553f5349f3",
+  "assets/aetherion/textures/item/world/fo_net.png": "91d86108212802c6bb2b1c615417ddb52b1704f5fe4ac6336000b37b12d41218",
+  "assets/aetherion/textures/item/world/fo_pelt.png": "e3f993cb42ab54969c7272635069c3541deca8fd17d2af210bf00c8304fa8028",
+  "assets/aetherion/textures/item/world/fo_resin.png": "774fc83706eba18dc11fe61d8c768c7bc569fa4c19199f93f13f3f60223867a0",
+  "assets/aetherion/textures/item/world/fo_rings.png": "c49d9f0b7a8ca832064e314706e4d4dc0d1172a8d73126dd1323e23077d821de"
+ },
+ "gone": [],
+ "overrides": [
+  [
+   "turtle_scute",
+   9400,
+   "aetherion:item/world/fo_lamp"
+  ],
+  [
+   "turtle_scute",
+   9401,
+   "aetherion:item/world/fo_lamp_wall"
+  ],
+  [
+   "turtle_scute",
+   9402,
+   "aetherion:item/world/fo_lamp_hang"
+  ],
+  [
+   "turtle_scute",
+   9403,
+   "aetherion:item/world/fo_lamp_stand"
+  ],
+  [
+   "turtle_scute",
+   9404,
+   "aetherion:item/world/fo_bench"
+  ],
+  [
+   "turtle_scute",
+   9405,
+   "aetherion:item/world/fo_name_rangers_gate"
+  ],
+  [
+   "turtle_scute",
+   9406,
+   "aetherion:item/world/fo_name_root_arch"
+  ],
+  [
+   "turtle_scute",
+   9407,
+   "aetherion:item/world/fo_name_let_down"
+  ],
+  [
+   "turtle_scute",
+   9408,
+   "aetherion:item/world/fo_name_crown_bridge"
+  ],
+  [
+   "turtle_scute",
+   9409,
+   "aetherion:item/world/fo_name_petal_bridge"
+  ],
+  [
+   "turtle_scute",
+   9410,
+   "aetherion:item/world/fo_name_shrine_footbridge"
+  ],
+  [
+   "turtle_scute",
+   9411,
+   "aetherion:item/world/fo_name_chimney_footbridge"
+  ],
+  [
+   "turtle_scute",
+   9412,
+   "aetherion:item/world/fo_name_spill_bridge"
+  ],
+  [
+   "turtle_scute",
+   9413,
+   "aetherion:item/world/fo_name_ember_lift"
+  ],
+  [
+   "turtle_scute",
+   9414,
+   "aetherion:item/world/fo_name_leap"
+  ],
+  [
+   "turtle_scute",
+   9415,
+   "aetherion:item/world/fo_name_sunscar_draft"
+  ],
+  [
+   "turtle_scute",
+   9416,
+   "aetherion:item/world/fo_name_gloam_chimney"
+  ],
+  [
+   "turtle_scute",
+   9417,
+   "aetherion:item/world/fo_name_heart_draft"
+  ],
+  [
+   "turtle_scute",
+   9418,
+   "aetherion:item/world/fo_name_elderwood"
+  ],
+  [
+   "turtle_scute",
+   9419,
+   "aetherion:item/world/fo_name_frostpine"
+  ],
+  [
+   "turtle_scute",
+   9420,
+   "aetherion:item/world/fo_name_crown"
+  ],
+  [
+   "turtle_scute",
+   9421,
+   "aetherion:item/world/fo_name_sunscar"
+  ],
+  [
+   "turtle_scute",
+   9422,
+   "aetherion:item/world/fo_name_gloamwood"
+  ],
+  [
+   "turtle_scute",
+   9423,
+   "aetherion:item/world/fo_name_brinefall"
+  ],
+  [
+   "turtle_scute",
+   9424,
+   "aetherion:item/world/fo_name_blossom"
+  ],
+  [
+   "turtle_scute",
+   9425,
+   "aetherion:item/world/fo_name_old_heart"
+  ],
+  [
+   "turtle_scute",
+   9426,
+   "aetherion:item/world/board_fo_sawyers"
+  ],
+  [
+   "turtle_scute",
+   9427,
+   "aetherion:item/world/board_fo_wayshrine"
+  ],
+  [
+   "turtle_scute",
+   9428,
+   "aetherion:item/world/board_fo_gate"
+  ],
+  [
+   "turtle_scute",
+   9429,
+   "aetherion:item/world/board_fo_leap"
+  ],
+  [
+   "turtle_scute",
+   9430,
+   "aetherion:item/world/board_fo_lodge"
+  ],
+  [
+   "turtle_scute",
+   9431,
+   "aetherion:item/world/board_fo_prow"
+  ],
+  [
+   "turtle_scute",
+   9432,
+   "aetherion:item/world/board_fo_lift"
+  ],
+  [
+   "turtle_scute",
+   9433,
+   "aetherion:item/world/board_fo_vale"
+  ],
+  [
+   "turtle_scute",
+   9434,
+   "aetherion:item/world/board_fo_woodwright"
+  ],
+  [
+   "turtle_scute",
+   9435,
+   "aetherion:item/world/board_fo_horn"
+  ],
+  [
+   "turtle_scute",
+   9436,
+   "aetherion:item/world/sign_fo_woodwright"
+  ],
+  [
+   "turtle_scute",
+   9437,
+   "aetherion:item/world/sign_fo_ledger"
+  ],
+  [
+   "turtle_scute",
+   9438,
+   "aetherion:item/world/sign_fo_stilthouse"
+  ],
+  [
+   "turtle_scute",
+   9439,
+   "aetherion:item/world/sign_fo_lumber"
+  ],
+  [
+   "turtle_scute",
+   9440,
+   "aetherion:item/world/fo_cot"
+  ],
+  [
+   "turtle_scute",
+   9441,
+   "aetherion:item/world/fo_staff_stand"
+  ],
+  [
+   "turtle_scute",
+   9442,
+   "aetherion:item/world/fo_drying_rack"
+  ],
+  [
+   "turtle_scute",
+   9443,
+   "aetherion:item/world/fo_fire_pit"
+  ],
+  [
+   "turtle_scute",
+   9444,
+   "aetherion:item/world/fo_heart_sapling"
+  ],
+  [
+   "turtle_scute",
+   9445,
+   "aetherion:item/world/fo_rite_table"
+  ],
+  [
+   "turtle_scute",
+   9446,
+   "aetherion:item/world/fo_log_sledge"
+  ],
+  [
+   "turtle_scute",
+   9447,
+   "aetherion:item/world/fo_lumber_board"
+  ],
+  [
+   "turtle_scute",
+   9448,
+   "aetherion:item/world/fo_nets"
+  ],
+  [
+   "turtle_scute",
+   9449,
+   "aetherion:item/world/fo_resin_pots"
+  ],
+  [
+   "turtle_scute",
+   9450,
+   "aetherion:item/world/fo_root_seal"
+  ],
+  [
+   "turtle_scute",
+   9451,
+   "aetherion:item/world/fo_shrine_bell"
+  ],
+  [
+   "turtle_scute",
+   9452,
+   "aetherion:item/world/fo_signal_horn"
+  ],
+  [
+   "turtle_scute",
+   9453,
+   "aetherion:item/world/fo_tapping_bench"
+  ],
+  [
+   "turtle_scute",
+   9454,
+   "aetherion:item/world/fo_axe_stump"
+  ],
+  [
+   "turtle_scute",
+   9455,
+   "aetherion:item/world/fo_sawhorse"
+  ],
+  [
+   "turtle_scute",
+   9456,
+   "aetherion:item/world/fo_cut_lengths"
+  ],
+  [
+   "turtle_scute",
+   9457,
+   "aetherion:item/world/fo_mushroom_basket"
+  ],
+  [
+   "turtle_scute",
+   9458,
+   "aetherion:item/world/fo_bird_box"
+  ],
+  [
+   "turtle_scute",
+   9459,
+   "aetherion:item/world/fo_trail_cairn"
+  ],
+  [
+   "turtle_scute",
+   9460,
+   "aetherion:item/world/board_fo_draft"
+  ],
+  [
+   "turtle_scute",
+   9461,
+   "aetherion:item/world/board_fo_ledger"
+  ],
+  [
+   "turtle_scute",
+   9462,
+   "aetherion:item/world/board_fo_camp"
+  ],
+  [
+   "turtle_scute",
+   9463,
+   "aetherion:item/world/board_fo_stilts"
+  ],
+  [
+   "turtle_scute",
+   9464,
+   "aetherion:item/world/board_fo_shrine"
+  ],
+  [
+   "turtle_scute",
+   9465,
+   "aetherion:item/world/board_fo_heart"
+  ],
+  [
+   "turtle_scute",
+   9466,
+   "aetherion:item/world/board_fo_arch"
+  ],
+  [
+   "turtle_scute",
+   9467,
+   "aetherion:item/world/board_fo_letdown"
+  ]
+ ],
+ "removed_rows": [],
+ "plates": [
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_exile.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plates_deep.png",
+   "ascent": 4,
+   "height": 23,
+   "chars": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_fill.png",
+   "ascent": -2,
+   "height": 7,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "aetherion:font/bar/plate_pip.png",
+   "ascent": 0,
+   "height": 11,
+   "chars": [
+    ""
+   ]
+  }
+ ],
+ "rewritten": [
+  "assets/aetherion/font/map.json"
+ ]
+}

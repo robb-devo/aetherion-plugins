@@ -1,0 +1,37 @@
+# Round forageisle: AetherionForaging config.yml on mmo-r, the plain leaves (a deep patch, cfg.py). From places.py's
+# foraging-config.patch.yml without its isle-layout block (cfg/foraging-layout.yml, added whole by cfg.py: it holds
+# lists), and with isle-guide.skin blank: Miss Canopy wears her painted skin (skins/cast/forage_canopy.png) like the
+# rest of the isle's cast; the old skin url stays in the round's backup.
+forage-isle:
+  return-platform:
+    min:
+      x: 556.0
+      y: 89.0
+      z: -218.0
+    max:
+      x: 558.0
+      y: 89.0
+      z: -216.0
+  light:
+    min-x: 528
+    max-x: 980
+    min-y: -50
+    max-y: 246
+    min-z: -421
+    max-z: 12
+rituals:
+  grove:
+    world: world
+    x: 619.5
+    y: 90.0
+    z: -146.5
+    reach: 3.5
+isle-guide:
+  world: world
+  x: 574.5
+  y: 91.0
+  z: -199.5
+  yaw: 180.0
+  pitch: 0.0
+  placed: true
+  skin: ''

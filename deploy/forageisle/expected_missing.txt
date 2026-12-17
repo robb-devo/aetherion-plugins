@@ -1,0 +1,3 @@
+# round forageisle: what main a945e8ba's jars (live since round islepolish) hold and this round's do not: the old isle's paste and light, retired with the new isle (docs/foraging/OPUS.md section 5). Held 2026-12-17: Core, Items and Quests miss nothing, the other 13 jars are not changed by the round.
+de.aetherion.foraging.island.ForageIsleLight
+de.aetherion.foraging.island.ForageIslePaste
