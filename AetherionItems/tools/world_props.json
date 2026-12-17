@@ -2615,13 +2615,58 @@
   "foot": 0,
   "lights": []
  },
+ "mine_board_danger": {
+  "cmd": 8904,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_cage": {
+  "cmd": 8900,
+  "foot": -16,
+  "lights": []
+ },
  "mine_chair": {
   "cmd": 8471,
   "foot": 0,
   "lights": []
  },
+ "mine_coats": {
+  "cmd": 8906,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_crib": {
+  "cmd": 8907,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_level_2": {
+  "cmd": 8902,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_level_3": {
+  "cmd": 8903,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_pump": {
+  "cmd": 8905,
+  "foot": 0,
+  "lights": []
+ },
  "mine_table": {
   "cmd": 8472,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_way_2": {
+  "cmd": 8901,
+  "foot": 0,
+  "lights": []
+ },
+ "mine_way_3": {
+  "cmd": 8909,
   "foot": 0,
   "lights": []
  },
@@ -3166,6 +3211,11 @@
  "stone_pallet": {
   "cmd": 8416,
   "foot": 0,
+  "lights": []
+ },
+ "summit_pennant": {
+  "cmd": 8908,
+  "foot": -16,
   "lights": []
  },
  "table_assay": {

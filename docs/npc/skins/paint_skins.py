@@ -1277,6 +1277,42 @@ CAST = {
                      torso=dict(shirt="8a8a84", sleeve="8a8a84", sleeve_len=3, gloves="4a3424", belt="2a1e14",
                                 belt_row=9, buckle="9a8a60"),
                      legs=dict(pants="4a4438", boots="2a2016", boot_h=4, patch="6a6252")),
+    # The Shabby Mine's crew (MineCrew, 2026-12-17): five at work on the main island's mine in Southridge.
+    # Treve, the old hewer in the ore hall: white beard, a battered brown hardhat with lamp, a faded red shirt.
+    "mine_treve": dict(skin="tan", eyes="grey", hair="c8c4bc", hair_style="short", beard="full", beard_color="d8d4cc",
+                       mouth="flat", soot=True,
+                       hat=dict(kind="hardhat", color="5a3e26", rows=3, lamp=True),
+                       torso=dict(shirt="8a4a3a", sleeve="8a4a3a", sleeve_len=4, over="vest", over_color="3a3026",
+                                  gloves="4a3424", belt="2a1e14", belt_row=9, buckle="a89060"),
+                       legs=dict(pants="4a4438", boots="1e1a16", boot_h=4, patch="5a5446")),
+    # Senara hauls the cart on level II: black hair in a bun under a mustard scarf, a blue shirt, leather apron.
+    "mine_senara": dict(slim=True, skin="brown", eyes="dark", hair="1e1a18", hair_style="bun", mouth="smirk",
+                        soot=True,
+                        hat=dict(kind="headscarf", color="c8a038", rows=2),
+                        torso=dict(shirt="3a5a8a", sleeve="3a5a8a", sleeve_len=4, over="apron", over_color="6a4a30",
+                                   gloves="3a2a1c"),
+                        legs=dict(pants="3a3632", boots="22201c", boot_h=4)),
+    # Kitto, the apprentice on level II's north face: red messy hair, freckles, a white hardhat a size too big.
+    "mine_kitto": dict(skin="pale", eyes="blue", hair="b8542a", hair_style="messy", fringe=2, freckles=True, rosy=True,
+                       mouth="grin",
+                       hat=dict(kind="hardhat", color="d8d4c8", rows=3),
+                       torso=dict(shirt="7a8a96", sleeve="7a8a96", sleeve_len=6, over="overalls", over_color="4a5a6a",
+                                  suspenders="3a2a1c"),
+                       legs=dict(pants="4a5a6a", boots="3a2a1c", boot_h=3, patch="6a7a8a")),
+    # Jago runs the rock drill in the stope: black stubble, an orange hardhat with lamp, a dark shirt, heavy soot.
+    "mine_jago": dict(skin="warm", eyes="brown", hair="1e1a18", hair_style="short", beard="stubble", beard_color="26201c",
+                      mouth="flat", soot=True,
+                      hat=dict(kind="hardhat", color="d8762a", rows=3, lamp=True),
+                      torso=dict(shirt="2e2e34", sleeve="2e2e34", sleeve_len=3, over="vest", over_color="6a4e34",
+                                 gloves="2a2016", belt="2a1e14", belt_row=9, buckle="b8a060"),
+                      legs=dict(pants="3a3a36", boots="1e1a16", boot_h=4)),
+    # Bryn shovels ore into the cart: a brown braid, a yellow hardhat, a buff shirt with rolled sleeves, overalls.
+    "mine_bryn": dict(slim=True, skin="light", eyes="green", hair="6a4426", hair_style="braid", mouth="smirk",
+                      soot=True,
+                      hat=dict(kind="hardhat", color="e0b83a", rows=3),
+                      torso=dict(shirt="c8b890", sleeve="c8b890", sleeve_len=3, over="overalls", over_color="5a4e3e",
+                                 suspenders="3a2a1c", gloves="5a3e28"),
+                      legs=dict(pants="5a4e3e", boots="2a2016", boot_h=4)),
     # Hale, the banksman at the Headframe's lift gate: grey moustache, a flat dark cap, a long brown coat over a
     # buff shirt, a brass whistle on the belt.
     "mine_hale": dict(skin="light", eyes="grey", hair="8a857c", hair_style="short", beard="moustache", beard_color="8a857c",
@@ -1491,6 +1527,7 @@ MODULE_OUT = {
     "mine_kip": _MINING, "mine_bors": _MINING, "mine_edda": _MINING, "mine_jory": _MINING,
     "mine_pip": _MINING, "mine_marta": _MINING, "mine_hanne": _MINING, "mine_hale": _MINING,
     "mine_varek": _MINING, "mine_lisbet": _MINING, "mine_odo": _MINING,
+    "mine_treve": _MINING, "mine_senara": _MINING, "mine_kitto": _MINING, "mine_jago": _MINING, "mine_bryn": _MINING,
     "farm_elsie": _FARMING, "farm_hattie": _FARMING, "farm_bram": _FARMING, "farm_gus": _FARMING,
     "farm_wren": _FARMING, "farm_pip": _FARMING, "farm_marta": _FARMING, "farm_tobias": _FARMING,
     "farm_miller": _FARMING, "farm_cellar": _FARMING,

@@ -825,8 +825,8 @@ public final class Strands {
                 if (hasPage(player)) {
                     yield view(stage, "surveyor", LangPack.ui(player, "strand.label.surveyor", "Bring your page to the Surveyor · he stamps it"),
                             LangPack.ui(player, "strand.status.m1t_page",
-                                    "Next: the Surveyor, deeper in the Shabby Mine. He stamps your page into a tool of its own, and that opens the Mining Isle."),
-                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor, deeper in the Shabby Mine"), mine);
+                                    "Next: the Surveyor at Miner's Leap, the pad to the Mining Isle. He stamps your page into a tool of its own, and that opens the isle."),
+                            LangPack.say(player, "strand.goal.surveyor", "the Surveyor at Miner's Leap"), mine);
                 }
                 if (trollOut(player)) {
                     yield view(stage, TROLL, LangPack.ui(player, "strand.label.troll", "Hit the Ore Troll with your pickaxe"),

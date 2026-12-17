@@ -37,6 +37,7 @@ import fish_props
 import interior_props
 import main_props
 import capital_props
+import mine_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -136,6 +137,8 @@ CODES.update(farm_props.CODES)
 CODES.update(fish_props.CODES)
 # the main island's family (2026-12-16, the rebuilt mmo-r main island): main_props.py, codes from 8600
 CODES.update(main_props.CODES)
+# the Shabby Mine's and the summit's family (2026-12-17, the main island's polish): mine_props.py, codes 8900..8939
+CODES.update(mine_props.CODES)
 # the dungeon family (2026-12-16, the rebuilt dungeons: hub, rooms, gates): dungeon_props.py, codes from 9000
 CODES.update(dungeon_props.CODES)
 # the capital's family (2026-12-17, Lullvane's polish: the market's other stalls, the shops' wares): capital_props.py,
@@ -172,6 +175,7 @@ LIGHT_RING = NS + 'light_ring'
 FOOT.update(farm_props.FOOT)
 FOOT.update(fish_props.FOOT)
 FOOT.update(main_props.FOOT)
+FOOT.update(mine_props.FOOT)
 FOOT.update(dungeon_props.FOOT)
 FOOT.update(capital_props.FOOT)
 FOOT.update(interior_props.FOOT)
@@ -1740,6 +1744,10 @@ def main():
     built.update(isle)
     lights.update(isle_lights)
     bases.update(isle_bases)
+    mine, mine_lights, mine_bases = mine_props.build(sys.modules[__name__])
+    built.update(mine)
+    lights.update(mine_lights)
+    bases.update(mine_bases)
     dgn, dgn_lights, dgn_bases = dungeon_props.build(sys.modules[__name__])
     built.update(dgn)
     lights.update(dgn_lights)

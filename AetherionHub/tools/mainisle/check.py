@@ -211,12 +211,16 @@ class Report:
 
 # ------------------------------------------------------------------------------------------------- blocks
 def in_mine(cells):
-    """The Shabby Mine's rock: the ore hall, its tunnel and the rock around them (stone and ore on purpose)."""
+    """The Shabby Mine's rock: the ore hall, its tunnel and the rock around them, and the two deep levels under
+    them inside the mine's ball (stone and ore on purpose)."""
     import mine
     hx, hz, rx, rz = mine.HALL
     x, y, z = cells[:, 0], cells[:, 1], cells[:, 2]
     box = (x >= mine.PORTAL_X - 6) & (x <= hx + rx + 14) & (z >= hz - rz - 14) & (z <= hz + rz + 14)
-    return box & (y <= mine.HEAD_Y + 2) & (y >= mine.FLOOR - 12)
+    box &= (y <= mine.HEAD_Y + 2) & (y >= mine.FLOOR - 12)
+    (cx, cy, cz), r = mine.ZONE
+    ball = (x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2 <= r * r
+    return box | (ball & (y <= mine.FLOOR - 4))
 
 
 def check_blocks(d, rep):
@@ -551,6 +555,54 @@ def check_stages(d, rep, listing=0):
     if listing:
         for s in stages:
             print("         %-18s %5d %4d %5d %s" % (s["name"], s["x"], s["y"], s["z"], s.get("facing")))
+    check_crew(d, rep)
+
+
+def check_crew(d, rep):
+    """The Shabby Mine's crew (AetherionMining MineCrew; notes `crew`, written to mine-scenes.crew by places.py):
+    each stands on a floor with feet and head free, has its work in front of it (a face, a heap) unless it hauls,
+    and stands 12 from every other talking NPC; a hauler's run to the far end is open floor all the way."""
+    notes = d.isle["notes"]
+    crew = [n for n in notes if n.get("key") == "crew"]
+    x1, z1, x2, z2 = d.window
+    crew = [n for n in crew if x1 <= n["x"] <= x2 and z1 <= n["z"] <= z2]
+    if not crew:
+        return
+    talkers = [n for n in notes if n.get("key") in ("stage", "crew")]
+    side = {"north": (0, -1), "south": (0, 1), "east": (1, 0), "west": (-1, 0)}
+
+    def stands(x, y, z):
+        return d.free(x, y, z) and d.free(x, y + 1, z) and not d.free(x, y - 1, z)
+
+    bad = []
+    for n in crew:
+        x, y, z = n["x"], n["y"], n["z"]
+        why = []
+        if not stands(x, y, z):
+            why.append("no floor or no room (%s over %s)" % (d.name(x, y, z), d.name(x, y - 1, z)))
+        dx, dz = side[n.get("facing") or "south"]
+        if n.get("style") != "cart" and all(d.free(x + dx * k, y + h, z + dz * k) for k in (1, 2) for h in (0, 1)):
+            why.append("nothing to work at in front")
+        for o in talkers:
+            if o is not n and math.dist((x, y, z), (o["x"], o["y"], o["z"])) < TALK_APART:
+                why.append("%.1f from %s" % (math.dist((x, y, z), (o["x"], o["y"], o["z"])), o.get("name")))
+        run = n.get("run")
+        if n.get("style") == "cart":
+            if not run:
+                why.append("a hauler without a run")
+            else:
+                rx, ry, rz = run
+                steps = max(1, int(max(abs(rx - x), abs(rz - z))))
+                cells = [(x + round((rx - x) * i / steps), z + round((rz - z) * i / steps)) for i in range(steps + 1)]
+                shut = [c for c in cells if not stands(c[0], y, c[1])]
+                if ry != y or shut:
+                    why.append("the run is not open floor (%s)" % ", ".join("%d %d" % c for c in shut[:4]))
+        if why:
+            bad.append("%s (%d %d %d, %s, %s): %s" % (n.get("name"), x, y, z, n.get("facing"), n.get("style"),
+                                                      "; ".join(why)))
+    rep.add("stages", not bad, "Shabby Mine crew spots that do not work: %d of %d" % (len(bad), len(crew)))
+    for b in bad:
+        print("         " + b)
 
 
 # ------------------------------------------------------------------------------------------------- lamps

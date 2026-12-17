@@ -269,7 +269,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| shabby_mine | 82.5 80 116.5 | r 26 (ball) | 1100 ore blocks, all inside |
+| shabby_mine | 86.5 60 121.5 | r 37 (ball) | 2150 ore blocks, all inside |
 
 ## pen
 
@@ -410,7 +410,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | bellwater_copse | -87.5 80 -261.5 | r 30 | forest |
 | whisperwood | -261.5 80 -365.5 | r 106 | dark |
 | skyreach | -271.5 206 -104.5 | r 120 | mountain |
-| skyreach_summit | -275.5 201 -109.5 | r 50 | snow |
+| skyreach_summit | -275.5 202 -109.5 | r 50 | snow |
 | west_strand | -69.5 64 -371.5 | r 28 | shore |
 | west_spit | -49.5 71 -451.5 | r 30 | shore |
 | east_strand | 152.5 63 -371.5 | r 28 | shore |
@@ -432,6 +432,16 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 |---|---|---|---|
 | hub-portal | 56.5 74 -145.5 | r 2.5 (the stair's foot, in the dark) | the Deepgate |
 | arrival | 51.5 78 -145.5 | yaw 90 | behind Rook, at the stair's head |
+
+## mine crew
+
+| id | at | | |
+|---|---|---|---|
+| bryn | 106.5 41 116.5 | yaw 180 | shovel, facing north, tips into 104.5 41 117.5 |
+| jago | 110.5 41 134.5 | yaw 0 | drill, facing south |
+| kitto | 71.5 59 104.5 | yaw 180 | clumsy, facing north |
+| senara | 59.5 59 122.5 | yaw -90 | cart, facing east, run to 87.5 59 122.5 |
+| treve | 99.5 77 113.5 | yaw -90 | heavy, facing east |
 
 ## arrival film
 

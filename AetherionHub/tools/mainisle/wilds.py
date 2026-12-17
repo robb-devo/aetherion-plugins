@@ -23,6 +23,7 @@ import flora
 import kit
 import land
 import plan as P
+import rockwork
 import town as T
 from build import Canvas, Mix, mix_set, stair, slab, pyramid_roof
 from noise import Rng, hash01, value
@@ -38,8 +39,17 @@ FLAGS = Mix([("stone_bricks", 3), ("andesite", 3), ("polished_andesite", 1.4), (
             seed=1705)
 
 # ------------------------------------------------------------------------------------------------ the High Bell
-BELL = (-269, -110)                               # the cote's middle; the plinth is eleven by eleven round it
+BELL = (-269, -110)                               # the belfry's middle; the plinth is eleven by eleven round it
 PL = 5                                            # the plinth's half width
+LEDGE_GAP = 1                                     # the opening in the plinth's south wall: three wide
+LEDGE_DROP = 2                                    # the viewing terrace lies two steps under the plinth
+# the viewing terrace south of the plinth, round at its front: z offset from the bell -> its half width
+LEDGE = {6: 4, 7: 4, 8: 4, 9: 4, 10: 3}
+N4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+# the summit's own rock for the spur under the terrace: the mountain's andesite and tuff, snow on its ledges
+rockwork.TONES.setdefault("summit", dict(bands=["andesite", "tuff", "andesite", "andesite", "tuff", "cobblestone"],
+                                         cap=["andesite", "snow_block", "tuff"], foot=["andesite", "gravel", "tuff"]))
+N8 = N4 + ((1, 1), (-1, -1), (1, -1), (-1, 1))
 
 
 def _hat(g, x, z):
@@ -88,11 +98,12 @@ def summit(w, g, log=print):
                 if not w.is_air(x, y, z):
                     w.set(x, y, z, "air")
     gate = [(cx + d, cz - PL) for d in (-1, 0, 1)]                       # the path arrives from the north
+    ledge = [(cx + d, cz + PL) for d in range(-LEDGE_GAP, LEDGE_GAP + 1)]  # the way out onto the viewing ledge
     for x in range(cx - PL, cx + PL + 1):
         for z in range(cz - PL, cz + PL + 1):
-            if max(abs(x - cx), abs(z - cz)) != PL or (x, z) in gate:
+            if max(abs(x - cx), abs(z - cz)) != PL or (x, z) in gate or (x, z) in ledge:
                 continue
-            corner = abs(x - cx) == PL and abs(z - cz) == PL
+            corner = abs(x - cx) == PL and abs(z - cz) == PL or (z == cz + PL and abs(x - cx) == LEDGE_GAP + 1)
             w.set(x, T0 + 1, z, "polished_andesite" if corner else "stone_brick_wall")
             if corner:
                 w.set(x, T0 + 2, z, slab("polished_andesite"))
@@ -129,42 +140,44 @@ def summit(w, g, log=print):
     for d in (-2, 2):
         w.set(cx + d, T0 + 1, cz - PL, "polished_andesite")
         w.set(cx + d, T0 + 2, cz - PL, slab("polished_andesite"))
-    # the bell-cote: four piers two by two, an arch on every side, a lintel course, a slate spire
+    # the belfry: open on every side, four stone columns at its corners carrying a timber ring beam on knee braces,
+    # the bell's headstock across it, the bell on its chain in the open middle, the slate spire over all of it
     R = 3
     for dx in range(-R, R + 1):
         for dz in range(-R, R + 1):
             x, z = cx + dx, cz + dz
             ax, az = abs(dx), abs(dz)
             m = max(ax, az)
-            pier = ax >= 2 and az >= 2
             if m <= 1:
                 w.set(x, T0, z, "polished_andesite" if (dx == 0 or dz == 0) else "stone_bricks")
-            if pier:
+            elif m == 2:
+                w.set(x, T0, z, "stone_bricks")
+            if ax == R and az == R:                                      # a column
                 w.set(x, T0 + 1, z, "polished_andesite")
                 for y in range(T0 + 2, T0 + 6):
                     mix_set(c, x, y, z, MASON)
-                w.set(x, T0 + 6, z, "stone_bricks")
-            elif m >= 2:                                                 # under an arch: three wide, five high
-                t = dx if az >= 2 else dz
-                face = ("east" if t > 0 else "west") if az >= 2 else ("south" if t > 0 else "north")
-                if t != 0:
-                    w.set(x, T0 + 5, z, stair("stone_brick", face, top=True))
-                w.set(x, T0 + 6, z, "chiseled_stone_bricks" if (t == 0 and m == R) else "stone_bricks")
-            if m >= 2:
-                w.set(x, T0 + 7, z, "polished_andesite")
-    for x in range(cx - R + 1, cx + R):                                  # the bell's beam, the bell on its chain
+                w.set(x, T0 + 6, z, "chiseled_stone_bricks")
+                w.set(x, T0 + 7, z, "dark_oak_wood")
+            elif m == R:                                                 # the ring beam on the columns
+                w.set(x, T0 + 7, z, "dark_oak_log[axis=%s]" % ("x" if az == R else "z"))
+            else:
+                for y in range(T0 + 1, T0 + 8):
+                    w.set(x, y, z, "air")
+    for sx in (-1, 1):                                                   # knee braces under the ring beam
+        for sz in (-1, 1):
+            w.set(cx + sx * (R - 1), T0 + 6, cz + sz * R, stair("dark_oak", "east" if sx > 0 else "west", top=True))
+            w.set(cx + sx * R, T0 + 6, cz + sz * (R - 1), stair("dark_oak", "south" if sz > 0 else "north", top=True))
+    for x in range(cx - R + 1, cx + R):                                  # the headstock, the bell on its chain
         w.set(x, T0 + 7, cz, "dark_oak_log[axis=x]")
     w.set(cx, T0 + 6, cz, "chain[axis=y]")
     w.set(cx, T0 + 5, cz, "bell[attachment=ceiling,facing=north,powered=false]")
-    for dx in range(-R - 1, R + 2):                                      # the cornice under the spire
-        for dz in range(-R - 1, R + 2):
-            if max(abs(dx), abs(dz)) == R + 1:
-                w.set(cx + dx, T0 + 7, cz + dz, slab("polished_andesite", top=True))
     top = pyramid_roof(c, cx - R, cz - R, cx + R, cz + R, T0 + 8, border.ROOF, overhang=1, steep=True)
     w.set(cx, top - 1, cz, "deepslate_tiles")                            # the steep roof leaves its cap a block up
     w.set(cx, top - 2, cz, "deepslate_tiles")
     w.set(cx, top + 1, cz, "cobbled_deepslate_wall")
     w.set(cx, top + 2, cz, "iron_bars")
+    spur = _summit_ledge(w, g, c, cx, cz, T0)
+    snow = _summit_snow(w, g, cx, cz, T0)
     # what the props and the server get
     kit.lamp(c, cx - PL + 1, T0 + 1, cz + PL - 1, "post")
     kit.lamp(c, cx + PL - 1, T0 + 1, cz + PL - 1, "post")
@@ -173,8 +186,121 @@ def summit(w, g, log=print):
     w.marks["vista_summit"] = [cx + PL - 0.5, T0 + 1.0, cz + 0.5, -90.0]
     w.marks["bell_summit"] = [cx, T0 + 5, cz]
     w.marks["summit_glide"] = [cx + PL - 0.5, T0 + 1.0, cz + 0.5, P.SPAWN[0], P.SPAWN[1] + 30.0, P.SPAWN[2]]
-    log("the High Bell: plinth y %d, spire to y %d, %d steps on the island's paths" % (T0, top + 2,
-                                                                                 getattr(g, "path_steps", 0)))
+    log("the High Bell: plinth y %d, spire to y %d, terrace y %d on %d cells of rock, snow on %d cells, %d steps on "
+        "the island's paths" % (T0, top + 2, T0 - LEDGE_DROP, spur, snow, getattr(g, "path_steps", 0)))
+
+
+def _summit_ledge(w, g, c, cx, cz, T0):
+    """The viewing terrace: a round-fronted ledge south of the plinth, two steps under it, flagged on a spur of the
+    mountain's own rock that falls away under it on every side; one course of kerb under the flags, a low wall round
+    it and posts at its shoulders and its front. On it a stone bench looking south, the cairn every climber
+    adds a stone to against its west wall, and torn pennants on the posts at its front and on the gate's posts."""
+    Y = T0 - LEDGE_DROP                                                  # the terrace's flags
+    cells = {(cx + dx, cz + dz) for dz, hw in LEDGE.items() for dx in range(-hw, hw + 1)}
+    plinth = {(x, z) for x in range(cx - PL, cx + PL + 1) for z in range(cz - PL, cz + PL + 1)}
+    rim = {q for q in cells if any((q[0] + a, q[1] + b) not in cells | plinth for a, b in N8)}
+    spur = _summit_spur(w, g, cells, plinth, Y - 2)
+    for (x, z) in sorted(cells):
+        if (x, z) in rim or w.is_air(x, Y - 1, z) or w.name(x, Y - 1, z) in ("snow_block", "snow") + PLANTS:
+            mix_set(c, x, Y - 1, z, MASON)                               # one course of kerb under the flags
+        mix_set(c, x, Y, z, FLAGS)
+        for y in range(Y + 1, T0 + 7):
+            if not w.is_air(x, y, z):
+                w.set(x, y, z, "air")
+    for dx in range(-LEDGE_GAP, LEDGE_GAP + 1):                          # two steps down through the opening
+        w.set(cx + dx, T0, cz + PL, stair("stone_brick", "north"))
+        w.set(cx + dx, T0 - 1, cz + PL + 1, stair("stone_brick", "north"))
+    posts = {(cx - 4, cz + 7), (cx + 4, cz + 7), (cx - 3, cz + 10), (cx + 3, cz + 10)}
+    for (x, z) in sorted(rim):
+        if (x, z) in posts:
+            w.set(x, Y + 1, z, "polished_andesite")
+            w.set(x, Y + 2, z, slab("polished_andesite"))
+        else:
+            w.set(x, Y + 1, z, "stone_brick_wall")
+    # the cairn: a heap of stones against the west wall, the last ones put on its top
+    for (dx, dz, stones) in ((-3, 7, ("cobblestone", "mossy_cobblestone_slab[type=bottom]")),
+                             (-3, 8, ("mossy_cobblestone", "cobblestone", "cobblestone_wall")),
+                             (-2, 8, ("andesite", "cobblestone_slab[type=bottom]")),
+                             (-3, 9, ("cobblestone_slab[type=bottom]",))):
+        if (cx + dx, cz + dz) in rim:
+            continue
+        for k, st in enumerate(stones):
+            w.set(cx + dx, Y + 1 + k, cz + dz, st)
+    kit.note(c, "stonebench", cx, Y + 1, cz + 9, facing="south")
+    for (x, z) in ((cx - 3, cz + 10), (cx + 3, cz + 10)):
+        kit.note(c, "summitflag", x, Y + 2, z)
+    for (x, z) in ((cx - 2, cz - PL), (cx + 2, cz - PL)):
+        kit.note(c, "summitflag", x, T0 + 2, z)
+    w.marks["summit_ledge"] = [cx + 0.5, Y + 1.0, cz + 8.5, 0.0]
+    w.marks["summit_cairn"] = [cx - 2.5, Y + 1.0, cz + 7.5]
+    return spur
+
+
+def _summit_spur(w, g, cells, plinth, top):
+    """The rock the terrace sits on: its cells filled up to `top`, and round them a skirt that falls about a block
+    and a half a cell, ragged, down to the rock that was there; only into air, never on the plinth, on the path or
+    next to it (the path keeps its edges and its steps their low sides)."""
+    soft = ("air", "cave_air", "snow") + PLANTS
+    way = (g.use == land.PATH) | (g.h2 >= 0)
+    cs = set()
+    near = {}
+    for (x, z) in cells:
+        for a in range(-5, 6):
+            for b in range(-5, 6):
+                q = (x + a, z + b)
+                if q in cells or q in plinth:
+                    continue
+                d = math.hypot(a, b)
+                if d <= 4.6 and d < near.get(q, 99.0):
+                    near[q] = d
+    for q, d in list(near.items()) + [(p, 0.0) for p in cells]:
+        x, z = q
+        iz, ix = z - P.Z0, x - P.X0
+        if d > 0 and way[iz - 1:iz + 2, ix - 1:ix + 2].any():
+            continue
+        t = top if d == 0 else top - int(round(d * 1.45 + (float(value(x, z, 4.0, 1757)) - 0.5) * 3.0))
+        y = t
+        while y > top - 40 and (w.is_air(x, y, z) or w.name(x, y, z) in soft):
+            cs.add((x, y, z))
+            y -= 1
+    return rockwork.lay(w, cs, "summit", seed=1759, soft=soft)
+
+
+def _summit_snow(w, g, cx, cz, T0):
+    """Snow lying on the summit's rock: a layer or two where the rock is level enough to hold it, more in the lee
+    of a step, none on the way up, on what was built, or near a lamp."""
+    lamps = [(cx - PL + 1, cz + PL - 1), (cx + PL - 1, cz + PL - 1)]
+    built = {(cx + dx, cz + dz) for dz, hw in LEDGE.items() for dx in range(-hw - 1, hw + 2)}
+    rock = ("andesite", "tuff", "cobblestone", "gravel", "snow_block", "calcite", "diorite", "coarse_dirt",
+            "mossy_cobblestone", "stone_bricks")
+    n = 0
+    for x in range(cx - 18, cx + 19):
+        for z in range(cz - 18, cz + 19):
+            r = math.hypot(x - cx, z - cz)
+            if r > 18 or max(abs(x - cx), abs(z - cz)) <= PL + 1 or (x, z) in built:
+                continue
+            if any(math.hypot(x - lx, z - lz) < 5 for lx, lz in lamps):
+                continue
+            iz, ix = z - P.Z0, x - P.X0
+            if not (0 <= iz < g.use.shape[0] and 0 <= ix < g.use.shape[1]) or g.use[iz, ix] == land.PATH \
+                    or g.h2[iz, ix] >= 0:
+                continue
+            y = w.top(x, z) if hasattr(w, "top") else None
+            if y is None:
+                continue
+            if w.name(x, y, z) not in rock or not w.is_air(x, y + 1, z):
+                continue
+            hs = [w.top(x + a, z + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+            hs = [h for h in hs if h is not None]
+            if not hs or max(abs(h - y) for h in hs) > 2:
+                continue                                                 # too steep to hold snow
+            lee = sum(1 for h in hs if h > y)
+            q = hash01(x, 3, z, 1751)
+            if q > 0.25 + 0.15 * lee + (0.25 if r < 11 else 0.0):
+                continue
+            w.set(x, y + 1, z, "snow[layers=%d]" % (1 + (lee >= 1) + (lee >= 2 and q < 0.3)))
+            n += 1
+    return n
 
 
 # ------------------------------------------------------------------------------------------------ helpers
