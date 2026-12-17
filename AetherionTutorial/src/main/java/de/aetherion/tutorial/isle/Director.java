@@ -1419,8 +1419,8 @@ public final class Director {
                 chips.add(new TalkAccess.Reply(label, NamedTextColor.GRAY, () -> offerSkip(p, s), label));
             }
             say(p, Cast.ODA, List.of(
-                    Txt.t(p, "There she rings. Good morning, {player}. I'm Oda, I keep the bell.",
-                            "Da läutet sie. Guten Morgen, {player}. Ich bin Oda, ich hüte die Glocke."),
+                    Txt.t(p, "There she rings. Good morning, {player}. I keep the bell.",
+                            "Da läutet sie. Guten Morgen, {player}. Ich hüte die Glocke."),
                     Txt.t(p, "Everything you learn here is written in your Journal. Lost? Look inside.",
                             "Alles, was du hier lernst, steht in deinem Journal. Weißt du nicht weiter, schau hinein."),
                     Txt.t(p, "It is in slot 9: take it in your hand and right-click.",
@@ -1442,8 +1442,8 @@ public final class Director {
                 handOver(p, "simple_axe", Cast.BURR, Txt.t(p, "✔ Burr's axe · yours now", "✔ Burrs Axt · gehört jetzt dir"));
                 enter(p, s, Step.FELL_TREE);
                 say(p, Cast.BURR, List.of(
-                        Txt.t(p, "So you're the new one. Burr. I burn charcoal, and for that I need wood.",
-                                "Du bist also neu hier. Burr. Ich brenne Holzkohle, und dafür brauche ich Holz."),
+                        Txt.t(p, "So you're the new one. I burn charcoal, and for that I need wood.",
+                                "Du bist also neu hier. Ich brenne Holzkohle, und dafür brauche ich Holz."),
                         Txt.t(p, "Take my axe: in your hand, then hit a trunk until the tree falls.",
                                 "Nimm meine Axt: in die Hand, dann auf einen Stamm schlagen, bis der Baum fällt."),
                         Txt.t(p, "One of the oaks behind me. Then bring me the wood.",
@@ -1485,8 +1485,8 @@ public final class Director {
                 ensure(p, "simple_pickaxe");
                 enter(p, s, Step.MINE);
                 say(p, Cast.GRETT, List.of(
-                        Txt.t(p, "A brand-new pickaxe! I'm Grett. Let's put it to work.",
-                                "Eine nagelneue Spitzhacke! Ich bin Grett. Dann geben wir ihr mal Arbeit."),
+                        Txt.t(p, "A brand-new pickaxe! Let's put it to work.",
+                                "Eine nagelneue Spitzhacke! Dann geben wir ihr mal Arbeit."),
                         Txt.t(p, "Grey stone breaks anywhere and grows back. The stone with black spots is coal.",
                                 "Grauer Stein bricht überall und wächst nach. Der Stein mit den schwarzen Flecken ist Kohle."),
                         Txt.t(p, "Twenty-four stone for Ansel's armour, and eight coal.",
@@ -1525,8 +1525,8 @@ public final class Director {
                 unlock(p, "WORKBENCH", Txt.t(p, "Workbench", "Werkbank"), Txt.t(p, "You can craft now", "Du kannst jetzt bauen"));
                 enter(p, s, Step.CRAFT_ARMOR);
                 say(p, Cast.ANSEL, List.of(
-                        Txt.t(p, "Grett's stone? Good. I'm Ansel. Stone makes your first real armour: every piece adds Defense.",
-                                "Gretts Stein? Gut. Ich bin Ansel. Aus Stein wird deine erste richtige Rüstung: Jedes Teil bringt Verteidigung."),
+                        Txt.t(p, "Grett's stone? Good. Stone makes your first real armour: every piece adds Defense.",
+                                "Gretts Stein? Gut. Aus Stein wird deine erste richtige Rüstung: Jedes Teil bringt Verteidigung."),
                         Txt.t(p, "Helmet, chestplate, leggings, boots. Open the Recipe Book in your Journal and click each piece: it is built from your stone.",
                                 "Helm, Brustplatte, Hose, Stiefel. Öffne das Rezeptbuch in deinem Journal und klick jedes Teil an: Es wird aus deinem Stein gebaut.")), List.of());
             }
@@ -1594,10 +1594,10 @@ public final class Director {
                 boolean rabbit = pets != null && pets.petCount(p) > 0;
                 enter(p, s, Step.HARVEST);
                 say(p, Cast.HOB, List.of(
-                        rabbit ? Txt.t(p, "Morning! Hob. The Downs feed the whole island, your rabbit included.",
-                                "Morgen! Hob. Die Downs ernähren die ganze Insel, dein Kaninchen auch.")
-                                : Txt.t(p, "Morning! Hob. The Downs feed the whole island.",
-                                "Morgen! Hob. Die Downs ernähren die ganze Insel."),
+                        rabbit ? Txt.t(p, "Morning! The Downs feed the whole island, your rabbit included.",
+                                "Morgen! Die Downs ernähren die ganze Insel, dein Kaninchen auch.")
+                                : Txt.t(p, "Morning! The Downs feed the whole island.",
+                                "Morgen! Die Downs ernähren die ganze Insel."),
                         Txt.t(p, "Here, my hoe. Ripe wheat stands tall and golden: one swing cuts it, and it grows back while you watch.",
                                 "Hier, meine Hacke. Reifer Weizen steht hoch und golden: Ein Schlag schneidet ihn, und er wächst nach, während du zusiehst."),
                         Txt.t(p, "Cut me a full stack, sixty-four ears. They count once they are in your pockets.",
@@ -1684,8 +1684,8 @@ public final class Director {
                 }
                 enter(p, s, Step.CATCH_PET);
                 say(p, Cast.WREN, List.of(
-                        Txt.t(p, "Oh, hello! I'm Wren. The rabbits on the meadow are wild pets: catch one and it walks with you.",
-                                "Oh, hallo! Ich bin Wren. Die Kaninchen auf der Wiese sind wilde Pets: Fang eins, und es läuft mit dir."),
+                        Txt.t(p, "Oh, hello! The rabbits on the meadow are wild pets: catch one and it walks with you.",
+                                "Oh, hallo! Die Kaninchen auf der Wiese sind wilde Pets: Fang eins, und es läuft mit dir."),
                         Txt.t(p, "Here, a Catch Sphere. In your hand, look at the rabbit, right-click: you throw it.",
                                 "Hier, eine Catch Sphere. In die Hand, das Kaninchen anschauen, Rechtsklick: Du wirfst sie."),
                         Txt.t(p, "Then a bar shows under your crosshair. When it says Now, click once more. Your first one never gets away.",
@@ -1726,8 +1726,8 @@ public final class Director {
             case TALK_HILDE -> {
                 enter(p, s, Step.DRILL_FINISHER);
                 List<String> lines = new ArrayList<>();
-                lines.add(Txt.t(p, "Recruit {player}. Armour on, blade at hand. Good. I'm Hilde.",
-                        "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut. Ich bin Hilde."));
+                lines.add(Txt.t(p, "Recruit {player}. Armour on, blade at hand. Good.",
+                        "Rekrut {player}. Rüstung an, Klinge zur Hand. Gut."));
                 lines.addAll(drillLines(p, Step.DRILL_FINISHER, true));
                 say(p, Cast.HILDE, lines, List.of());
             }
@@ -1814,8 +1814,8 @@ public final class Director {
         if (s.step == Step.TALK_WIM_BELL) {
             enter(p, s, Step.GO_FLAT);
             say(p, Cast.WIM, List.of(
-                    Txt.t(p, "You're new here? Captain Wim. Bad news first: no ship leaves without its bell, and ours is gone.",
-                            "Du bist also neu hier? Kapitän Wim. Erst die schlechte Nachricht: Ohne Glocke legt kein Schiff ab, und unsere ist weg."),
+                    Txt.t(p, "You're new here? Bad news first: no ship leaves without its bell, and ours is gone.",
+                            "Du bist also neu hier? Erst die schlechte Nachricht: Ohne Glocke legt kein Schiff ab, und unsere ist weg."),
                     Txt.t(p, "Something down on the Flat is wearing it. Hilde showed you what you need for that.",
                             "Unten im Watt trägt sie jemand spazieren. Was du dafür brauchst, hat Hilde dir gezeigt.")), List.of());
             return;

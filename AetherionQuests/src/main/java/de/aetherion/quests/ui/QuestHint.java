@@ -686,6 +686,13 @@ public final class QuestHint {
         if (npc == null) {
             return null;
         }
+        // a living NPC is where its day has it now (at work, on a bench, asleep in its bed), not at its npcs.yml spot
+        if (de.aetherion.quests.npc.LivingNpcService.isLiving(npcId)) {
+            Location live = de.aetherion.quests.npc.NpcPresence.locate(npcId);
+            if (live != null && live.getWorld() != null) {
+                return live;
+            }
+        }
         if (npc.getEntityId() != null) {
             Entity entity = Bukkit.getEntity(npc.getEntityId());
             if (entity != null && entity.isValid() && !entity.isDead()) {

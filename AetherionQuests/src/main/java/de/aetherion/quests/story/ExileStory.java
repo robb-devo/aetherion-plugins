@@ -367,7 +367,7 @@ public final class ExileStory implements Listener {
             case "orrin" -> {
                 boolean warned = StoryState.hasPlayerFlag(p, StoryState.ORRIN_WARNED);
                 open = warned ? l(p, "orrin.desk.open_warned", "The ring is open for you. I'd rather it weren't.")
-                        : l(p, "orrin.desk.open", "Orrin. Court engineer. The star disagrees with my retirement.");
+                        : l(p, "orrin.desk.open", "I was court engineer. The star disagrees with my retirement.");
                 d.topic(l(p, "orrin.desk.how.label", "What do I do?"), NamedTextColor.GREEN,
                         l(p, "orrin.desk.how.echo", "What do I have to do here?"), () -> {
                             ExileRoad.told(p, "orrin");

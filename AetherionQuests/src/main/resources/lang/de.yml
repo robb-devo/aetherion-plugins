@@ -713,10 +713,10 @@ quests:
 
 dialogs:
   vex_combat_intro:
-    - "Sergeant Vex. Kämpfen heißt hier nicht: Klick halten und beten."
+    - "Hör zu. Kämpfen heißt hier nicht: Klick halten und beten."
     - "Rüstung an und eine Klinge in die Hand. Dann sieh mich an."
   vex_combat_drill:
-    - "Sergeant Vex. Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
+    - "Dauerklicken bringt dich da draußen um. Also drillen wir an meinem Golem."
     - "Gelbes §e!§f heißt parieren, rotes §c!!§f heißt rollen. Beide erst, wenn das Zeichen §agrün§f wird."
     - "Dann drei volle Schläge am Stück: ein §6Finisher§f. Deine Tasten stehen über deiner Hotbar. Bereit?"
   # ---------------------------------------------------------------- gates
@@ -724,15 +724,15 @@ dialogs:
     - "Fische gibt es bei Tackle, Ware beim Händler, {player}."
     - "Das Pferd bleibt an Land. Der Pier hat genug Hufe gesehen."
   lumberjack_flavor:
-    - "Ich bin der Forager, {player}. Fällen ist einfach: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
+    - "Fällen ist einfach, {player}: Schlag mit der Axt gegen den Stamm. Jeder Schlag macht die Kerbe tiefer."
     - "Manchmal leuchtet eine Stelle am Stamm golden. Triffst du sie, zählt der Schlag doppelt."
     - "Ist die Kerbe durch, fällt der Baum von dir weg. Bessere Äxte brauchen weniger Schläge."
     - "Drei Eiche und zwei Stöcke ergeben ein Kindling Hatchet. Es steht im Rezeptbuch."
   quartermaster_intro:
-    - "Quartermaster. Ich brauche §e20 Kohle§f aus der §eShabby Mine§f, unten in Southridge."
+    - "Das Hafenlager braucht §e20 Kohle§f aus der §eShabby Mine§f, unten in Southridge."
     - "Der gelbe Pfeil oben zeigt den Weg."
   craftsman_intro:
-    - "Hm. Craftsman. Alles, was du baust, fängt im §aRezeptbuch§f an."
+    - "Hm. Alles, was du baust, fängt im §aRezeptbuch§f an."
     - "Öffne Journal › Werkstatt › §aRezepte§f. Da steht jede Blaupause drin."
     - "Ein Rezept geht immer gleich: Das alte Teil kommt in die Mitte, das Material drumherum."
     - "Bau eine §fMining Pickaxe§f: Simple Pickaxe in die Mitte, Kohle drumherum. Bring sie her."
@@ -747,17 +747,17 @@ dialogs:
       - "Die Werkbank ist jetzt offen. Das Rezeptbuch findest du im Journal unter Rezepte."
       - "Mining Pickaxe und etwas Rüstung helfen da unten."
     start:
-      - "Shaft Foreman. Kohle und Kupfer schafft deine Hacke schon, Eisen noch nicht."
+      - "Kohle und Kupfer schafft deine Hacke schon, Eisen noch nicht."
       - "Bau hier §e16 Erz§f ab, dann zahl ich dir die Schicht in Eisen, {player}."
   booster_tutor_intro:
-    - "Ah, ein neues Gesicht! Ich bin Temper. In meiner Schmiede wird gute Ausrüstung großartig."
+    - "Ah, ein neues Gesicht! In meiner Schmiede wird gute Ausrüstung großartig."
     - "Booster machen einen Gegenstand in einer Sache besser: mehr Schaden, mehr Leben, mehr Holz."
     - "Du setzt sie am §eAmboss§f ein. Einer steht hier neben mir, einen hast du im Journal dabei."
     - "Gegenstand oben drauf, Booster in einen freien Platz darunter. Raus geht's mit einem Klick."
     - "Für den Anfang schenk ich dir von jeder Sorte einen. Probier aus, was zu dir passt!"
     - "Neue Booster stellst du im §eRezeptbuch§f her. Und im Journal steht alles noch mal."
   ledger_intro:
-    - "Miss Ledger, Archiv der Capital. Ich zeig dir, wie du hier stärker wirst."
+    - "Ich führe die Bücher der Capital. Ich zeig dir, wie du hier stärker wirst."
     - "Alles, was du tust, trainiert einen Skill: Hacken Foraging, Graben Mining, Kämpfen Combat."
     - "Alle Skills zusammen heben dein §eLevel§f. Und jeder Skill hat einen §dSkill-Baum§f."
     - "Öffne Journal › Charakter › §dSkills§f, wähl einen Skill und lerne seinen ersten Knoten."
@@ -766,37 +766,37 @@ dialogs:
     - "Mach beides, {player}, dann kriegst du meinen Stempel."
   farmer_intro:
     default:
-      - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+      - "Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
       - "§eLark§f macht Pets auf denselben Feldern, der Pfeil sagt dir wann."
     lark_done:
-      - "Farmer. Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
+      - "Bau Weizen ab, bis du §e48§f hast. Landen Vögel? §eKlick§f sie weg."
   # farmer_flavor speaks completed.farmer (DialogManager#farmerCompletedLines); this entry only keeps the validator whole
   farmer_flavor:
     - "Die Vögel sind zurück. Du auch. Gut, {player}."
   lark_intro:
-    - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
+    - "Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Wilde Pets leben in ihren Lebensräumen auf der Insel. Ein paar laufen direkt hier über die Felder."
     - "Halt eine §eFangkugel§f, schau ein wildes Pet an und §eRechtsklick§f zum Werfen."
     - "Rüste deinen Fang unter Journal › Charakter › Pets aus. Er folgt dir, kämpft mit dir und levelt mit dir."
     - "Fang §eeins§f, dann komm zu mir zurück."
   fisher_intro:
-    - "Tackle. Ich bring hier am Pier das Angeln bei, {player}."
+    - "Ich bring hier am Pier das Angeln bei, {player}."
     - "Wirf die Rute ins Wasser und warte. Beißt ein Fisch an, erscheint eine Leiste."
     - "Hol ein, sobald sie grün wird: §eREEL§f. Verpasst du das Grün, ist der Fisch weg."
     - "Fang §efünf§f Fische, dann komm zurück. Ruten gibt es beim Fishmonger."
   fishmonger_intro:
     - "Frischer Fisch, Angelruten und Rüstung für den Anfang. Schau dich um, {player}!"
   vex_intro:
-    - "Sergeant Vex. Zehn Feinde hinter dem Tor zu den §cBorderlands§f, egal welche."
+    - "Hör zu. Zehn Feinde hinter dem Tor zu den §cBorderlands§f, egal welche."
     - "Rüstung an, Klinge in die Hand. Abmarsch, {player}."
 
   # ---------------------------------------------------------------- Borderlands (Hub pass owns these — unchanged)
   rite_keeper_intro:
-    - "Ich bin der Rite Warden. Ich rufe die alten Bosse der Borderlands. Du besiegst sie."
+    - "Ich rufe die alten Bosse der Borderlands. Du besiegst sie."
     - "Ich binde dir einen Geisterfänger: Was du hier draußen tötest, lässt seine Essenz darin. Fünfzehn füllen eine Phiole, einen §cBorderlands Spirit§f, und der Pfeil führt dich zum Altar."
     - "Phiole in die Hand, Rechtsklick auf das graue Pulver. Zehn Sekunden später steht der Boss da. Einmal besiegen, dann hast du bestanden."
   arena_proctor_intro:
-    - "Proctor. Dieser Ring bedeutete mal etwas. Dann wurden die Leute vorsichtig."
+    - "Dieser Ring bedeutete mal etwas. Dann wurden die Leute vorsichtig."
     - "Ich hab von Fläschchen alter Borderlands-Bosse gehört — und von einer stärkeren Variante in der Crypt."
     - "Bring mir eins von den stärkeren. Ich will es untersuchen. Vorsichtig. Wahrscheinlich."
   arena_proctor_vial:
@@ -858,7 +858,7 @@ dialogs:
   auction_house_intro:
     - "Auktionshaus. Gear und Werkzeug, nur Sofortkauf."
   canopy_clerk_intro:
-    - "Hollis Frost, Frostpine Lodge. Ich nehme Inselholz, komprimiert. Keine Hafenreste."
+    - "Ich kaufe für die Frostpine Lodge. Inselholz, komprimiert. Keine Hafenreste."
     - "Du bist am Ranger's Gate vorbei, also hast du die Hände dafür. Je ein Compressed Oak, Birch, Spruce."
     - "Drei Proben, eine fette Auszahlung und ein Booster. Dann ab zum Hacken, {player}."
   bar_whisper_intro:
@@ -873,21 +873,21 @@ dialogs:
   town_crier_intro:
     default:
       - "Hört, hört! {player} naht! Vermutlich mit Absicht!"
-      - "Hollis. Stadtschreier. Ist es Neuigkeit, brüll ich's. Ist es keine, auch."
+      - "Ist es Neuigkeit, brüll ich's. Ist es keine, auch."
       - "Heute: Der Hafen steht, die Glocken waren pünktlich, keiner ist reingefallen."
     quiet_news:
       - "Hört, hört… {player}. Leisere Nachrichten heute."
       - "Eine Frau auf dem Markt hat heute früh ihren eigenen Namen vergessen. Stand einfach da."
       - "Hab's trotzdem gerufen. Ist mein Job. Fühlte sich nur nicht wie eine Nachricht an."
   street_sweeper_intro:
-    - "Bram. Ich fege. Vorsicht, der Haufen, {player}, das ist ein ganzer Vormittag Arbeit."
+    - "Ich fege. Vorsicht, der Haufen, {player}, das ist ein ganzer Vormittag Arbeit."
   lamp_lighter_intro:
     night:
-      - "Abend, {player}. Wick. Lampen sind mein Geschäft."
+      - "Abend, {player}. Lampen sind mein Geschäft."
       - "Jede Laterne im Hafen brennt bis zum Morgen. Altes Gesetz."
       - "Bleib im Licht. Dafür ist es da."
     day:
-      - "Morgen, {player}. Wick. Laternenanzünder."
+      - "Morgen, {player}. Ich zünde hier die Lampen an."
       - "Tagsüber hab ich frei. Ich poliere Glas und schneide Dochte."
       - "Such mich nach Sonnenuntergang. Dann fängt die Arbeit an."
     night_queen:
@@ -903,7 +903,7 @@ dialogs:
     - "Spieler-Skin, schaut dich an, kein Glühen. Dorfbewohner bleiben, wie sie sind."
     - "Gib dem Team Bescheid, wenn der Rest migrieren soll."
   rivet_intro:
-    - "Hallo! Ich bin Rivet. Ich sorg dafür, dass die Schiffe in diesem Hafen nicht auseinanderfallen."
+    - "Hallo! Ich sorg dafür, dass die Schiffe in diesem Hafen nicht auseinanderfallen."
   # ---------------------------------------------------------------- world NPCs / boss hunts
   hunter_intro:
     - "Auf dem Hof wird's laut. Zu viele Kühe unterwegs."
@@ -931,7 +931,7 @@ dialogs:
     - "Skuldugery schießt brennende Pfeile auf jeden, der zu nahe kommt. Er liebt Publikum."
     - "Wenn du da rausgehst, bleib in Bewegung und hinter Deckung. Und zähl deine Pfeile, das mach ich auch immer."
   rook_intro:
-    - "Hallo, ich bin Rook. Ich bereite Abenteurer auf die Dungeons unter der Insel vor."
+    - "Hallo. Ich bereite Abenteurer auf die Dungeons unter der Insel vor."
     - "Bevor ich jemanden da runterbringe, brauch ich zehn Knochen. Sieh's als Hausaufgabe: Wer hier oben nicht mit Skeletten klarkommt, schafft es da unten auch nicht."
     - "Bring mir die Knochen, und ich erzähl dir alles, was ich übers Überleben im Dungeon weiß."
   gate_warden_intro:
@@ -944,13 +944,13 @@ dialogs:
     - "Wenn du dich nützlich machen willst, bring mir acht Stück verrottetes Fleisch. Für meine Forschung, und nein, ich erklär's nicht."
     - "Bring sie mir, dann kannst du wieder den Brunnen genießen. Ich bleib hier und genieß gar nichts."
   dust_intro:
-    - "Hi! Ich bin Dust. Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
+    - "Hi! Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
     - "Gerade brauch ich dreißig Bruchstein. Straßen wachsen leider nicht von selbst."
     - "Bring mir die Steine, und ich mach was Gutes draus. Wenn du das nächste Mal irgendwo Schönes langläufst, ist es vielleicht dein eigener Stein."
   fry_gossip_intro:
     - "Hey! Ich hab den Frittierstand am Fischmarkt, und ich hör alles, was in diesem Hafen passiert."
   quartermaster_flavor:
-    - "Quartermaster. Hafenlager. Kisten rein, Kisten raus, und keine Liste stimmt je."
+    - "Ich führe das Hafenlager. Kisten rein, Kisten raus, und keine Liste stimmt je."
     - "Frisch von der Fähre? Der §eCraftsman§f in Tempers Schmiede an der Minen-Straße macht dir die nächste Spitzhacke."
   hunter_flavor:
     - "Die Herden stehen jetzt in ihren Gehegen. Weniger Ausreißer. Mehr Papierkram."
@@ -959,14 +959,14 @@ dialogs:
     - "Bitte setz dich nicht. Das ist meine Bank, und da bin ich sehr eigen."
     - "Der Brunnen ist okay. Ich hab's geprüft. Jeden Tag, seit fünfzehn Jahren."
   dust_flavor:
-    - "Hi! Ich bin Dust. Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
+    - "Hi! Ich bau und repariere die Wege zwischen der Hauptstadt und überall sonst."
     - "Eines Tages führt ein Steinweg vom Hafen bis zum Gipfel. Ich lauf ihn als Erster."
   lark_intro_grad:
-    - "Lark. Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
+    - "Pets sind mein Ding. Und der da ist mein Papagei, nicht deiner."
     - "Auf Morningbell hast du schon eins gefangen? Gut. Hier draußen leben die wilden in ihren eigenen Ecken: Wald, Wiese, Küste."
     - "Unter Journal › Charakter › Pets steht, wer wo lebt. Fang hier draußen §eein§f wildes, dann komm zu mir zurück."
   dock_whisper_intro:
-    - "Hallo. Die Leute nennen mich Dock Whisper, weil ich mit dem Wasser rede. Manchmal antwortet es."
+    - "Hallo. Ich rede hier mit dem Wasser. Manchmal antwortet es."
     - "Tackle am Pier bringt dir das Angeln bei. An seltenen Tagen leuchtet deine Schnur lila. Das ist ein Mythischer Wasserdrache, und nur du kannst ihn fangen."
     - "Und falls du mal eine seltsame alte Phiole rausziehst: nicht schütteln, nicht öffnen. Bring sie jemandem, der sich auskennt."
   larder_intro:
@@ -986,7 +986,7 @@ dialogs:
     - "Wenn dein Sammeln-Skill Level acht oder höher ist, könnte ich deine Hilfe brauchen."
     - "Bring mir fünf Verdichtete Eichenstämme. Ich zahl dich, und ich sorg dafür, dass für jeden Baum neue gepflanzt werden."
   dock_scaler_intro:
-    - "Ich bin der Dock Scaler. Ich wiege jeden Fisch, der in diesen Hafen kommt, und schreib ihn auf."
+    - "Ich wiege jeden Fisch, der in diesen Hafen kommt, und schreib ihn auf."
     - "Wenn dein Angeln-Skill Level zehn oder höher ist, hab ich einen Job für dich."
     - "Bring mir drei Verdichtete Kabeljaue für meine Proben. Ich zahl anständig, und mein Klemmbrett ist endlich glücklich."
   sphere_proctor_intro:
@@ -1030,7 +1030,7 @@ dialogs:
       - "Viel zu tun, Liebes? Erledig erst deine Wege."
       - "Ich bin genau hier. Meine Knie bestehen darauf."
     default:
-      - "Setz dich, setz dich. Mütterchen Berit. Älteste Frau im Ort, und stolz drauf."
+      - "Setz dich, setz dich. Älteste Frau im Ort, und stolz drauf."
       - "Abends summ ich. Das Lied meiner Oma. Alte Gewohnheit."
       - "Hollis, der Schreier, schickt mir Leute für die alte Geschichte. Frag ihn."
     old_tale_done:
@@ -1062,7 +1062,7 @@ dialogs:
       - "Das Archiv öffnet nicht für Leute, die noch den Hafen lernen."
       - "Mach deine Runden bei §eMiss Ledger§f fertig. Dann komm wieder. Leise."
     default:
-      - "Ysolde Thorne. Archivarin. Handschuhe an, wenn du was anfasst."
+      - "Ich hüte das Archiv. Handschuhe an, wenn du was anfasst."
       - "Legenden sind was für den Schreier. Ich führe Akten. Langweilig und wahr."
       - "Findest du was, das älter ist als die Registry? Bring's mir."
     remind_gear:
@@ -1166,7 +1166,7 @@ dialogs:
       - "Das Lager nimmt keine Besucher, die noch den Hafen lernen."
       - "Bring deine Einweisung zu Ende. Dann komm runter, wenn's sein muss."
     default:
-      - "Hesper Kael. Ich spreche für das Lager unter dem Anker."
+      - "Ich spreche für das Lager unter dem Anker."
       - "Touristen starren auf den kaputten Liegeplatz. Du starrst auf mich."
       - "Starr auf den Liegeplatz. Ist einfacher."
     third_anchor_done:
@@ -1181,7 +1181,7 @@ dialogs:
       - "Hi! Mama sagt, ich darf keine Leute stören, die noch beschäftigt sind."
       - "Bist du noch beschäftigt? Du siehst beschäftigt aus."
     default:
-      - "Hi. Ich bin Nell. Ich kann alle sieben Glocken. Hör mal: hmm, hmm, hmmm…"
+      - "Hi. Ich kann alle sieben Glocken. Hör mal: hmm, hmm, hmmm…"
       - "Mütterchen Berit hat's mir beigebracht. Das Lied hört mittendrin auf. Ist normal."
       - "Ich hab keine Angst im Dunkeln. Ich mag nur Lampen. Sehr."
     offer_forgotten:
@@ -1238,7 +1238,7 @@ dialogs:
       - "Er hat dem König nein gesagt, weißt du. Abgelöst. Das ist das Wort."
   story_orrin:
     default:
-      - "Orrin. Hofingenieur. Im Ruhestand, eigentlich. Der Stern sieht das anders."
+      - "Ich war Hofingenieur. Im Ruhestand, eigentlich. Der Stern sieht das anders."
       - "Bitte nicht den Ring anfassen. Der ist auf einen Herzschlag geeicht."
     offer_heart:
       - "Du bist gekommen, um ihr Herz anzuhalten. Ich weiß seit tausend Jahren, dass jemand kommt."
@@ -1289,43 +1289,43 @@ dialogs:
 
   # Origin island cast (SAITAMA pass)
   harbourmaster_intro:
-    - "Quill. Tallymann. Jede Kiste von diesem Pier steht in meinem Buch. Und alles, was vorbeifliegt."
+    - "Ich führe hier die Liste. Jede Kiste von diesem Pier steht in meinem Buch. Und alles, was vorbeifliegt."
     - "Siehst du das große Schiff vor Anker? Das ist die §bHalcyon§f. Wenn sie löscht, arbeitet der ganze Hafen."
     - "Neu hier? Schau dich erst um. Danach komm wieder, dann find ich was Nützliches für dich."
   crane_hand_intro:
-    - "Haul. Ich bewege, was die Halcyon bringt und was die Boote vergessen."
+    - "Ich bewege, was die Halcyon bringt und was die Boote vergessen."
     - "Der Stapel geht auf den Kahn, der Kahn geht zum Markt, der Markt geht in deine Taschen."
     - "Helfen? Nicht unter dem Haken stehen. Das ist der ganze Job."
   lighthouse_keeper_intro:
-    - "Moll. Ich halte das Leuchtfeuer am Brennen — vierzig Jahre, eine Möwe vom Frieden entfernt."
+    - "Ich halte das Leuchtfeuer am Brennen — vierzig Jahre, eine Möwe vom Frieden entfernt."
     - "Das Vieh hat meine Brille geklaut. Mir direkt von der Nase gerissen."
     - "Sie mag hohe Plätze. Je höher, desto frecher."
   shanty_busker_intro:
-    - "Tobin. Straßenmusiker, Lügner, gelegentlich im Takt."
+    - "Straßenmusiker, Lügner, gelegentlich im Takt."
     - "Ich schreibe das Hafen-Shanty, und mir fehlt die Tonart."
     - "Die Hafenglocken kennen sie. Sie wollen sie mir nur nicht vorsummen."
   beekeeper_intro:
-    - "Hettie Comb. Ich halte die Bienen am Alten Methaus."
+    - "Ich halte die Bienen am Alten Methaus."
     - "Meine Königin ist heute früh mit einem Schwarm ausgeflogen. Zum höchsten Baum weit und breit, die Angeberin."
     - "Pass auf die Stöcke auf dem Weg rein auf. Die sind netter, als sie klingen."
   painter_intro:
-    - "Fenna. Ich male, wie die Insel aussieht, wenn keiner hinschaut."
+    - "Ich male, wie die Insel aussieht, wenn keiner hinschaut."
     - "Ich hab eine Skizze verloren — drei Orte, ein Bild. Ich weiß nicht mehr, wo ich saß."
     - "Eine Brücke über träges Wasser. Ein Becken unter fallendem Wasser. Ein Schrein unter alten Bäumen. Kommt dir das bekannt vor?"
   hermit_intro:
-    - "Hallo, Reisender. Ich bin Moss. Früher hab ich in der Hauptstadt gewohnt, jetzt wohn ich unter diesen Bäumen."
+    - "Hallo, Reisender. Früher hab ich in der Hauptstadt gewohnt, jetzt wohn ich unter diesen Bäumen."
     - "Die meisten hetzen durch den Flüsterwald, ohne ihm je richtig zuzuhören."
     - "Wenn du magst, setz dich mal eine Minute zu mir. Du wärst überrascht, was man alles hören kann."
   bookie_intro:
-    - "Odds Mulligan. Sport. Beine. Wetten auf beides."
+    - "Sport. Beine. Wetten auf beides."
     - "Das Westtor ist gleich die Gasse runter, Richtung Berg."
     - "Berühr es und sei in neunzig Sekunden zurück, dann zahl ich doppelt. Schaffst du's nicht … kriegst du nichts. Charakter vielleicht."
   mushroom_forager_intro:
-    - "Cap. Ich sammle. Meistens Pilze, manchmal Ärger."
+    - "Ich sammle. Meistens Pilze, manchmal Ärger."
     - "Nachts fangen drei der Riesenpilze hier an zu leuchten."
     - "Find alle drei vor dem Morgen, dann teil ich meinen Geheimeintopf. Den willst du nicht. Du willst die Münzen."
   lost_tourist_intro:
-    - "Pim Whistledown! Tourist. Profi. Ich bin wegen des Gipfels von Skyreach hier."
+    - "Oh, hallo! Tourist. Profi. Ich bin wegen des Gipfels von Skyreach hier."
     - "Ich stehe seit drei Tagen an diesem Marktkreuz."
     - "Alle sagen 'geh einfach hoch'. Hoch ist eine sehr große Richtung."
 
@@ -1963,7 +1963,7 @@ talk:
         label: "Über den Schleier (Team)"
   orrin:
     desk:
-      open: "Orrin. Hofingenieur. Der Stern ist mit meinem Ruhestand nicht einverstanden."
+      open: "Ich war Hofingenieur. Der Stern ist mit meinem Ruhestand nicht einverstanden."
       open_warned: "Der Ring ist offen für dich. Mir wär's anders lieber."
       how:
         label: "Was soll ich tun?"
@@ -2208,6 +2208,9 @@ talk:
   isle_still: "steh still …"
   isle_listen: "lauschen …"
   isle_lamp_day: "Heller Tag. Die Lampen wachen erst nach der Dämmerung auf."
+  isle_onway: "Bin unterwegs."
+  isle_drop: "Ich lass es."
+  isle_after_dusk: "nach der Dämmerung"
   isle_skyward_manifest_title: "Himmelsfracht"
   isle_skyward_manifest_chip: "Brauchst du Hilfe?"
   isle_skyward_manifest_pitch: ["Die Halcyon hat ihr Frachtbuch ins Wasser fallen lassen. Drei Zettel haben's überlebt.", "Jeder gehört irgendwohin in meinen Hafen. Lies ihn dort, wo er hingehört — du merkst es.", "Leuchtturm, Werft, Kaiglocke. Reihenfolge, wie deine Füße wollen."]
@@ -2427,7 +2430,7 @@ cast:
     farewell: ["Pass auf die Kante auf. Das Wasser ist kalt, und ich spring nicht."]
     topics:
       - label: "Wer bist du eigentlich?"
-        lines: ["Egon. Ich rüste Boote aus. Steht schon im Namen.", "Dreißig Jahre auf diesem Pier. Boote kommen nackt an und gehen aufgetakelt."]
+        lines: ["Ich rüste Boote aus. Steht ja schon in meinem Namen.", "Dreißig Jahre auf diesem Pier. Boote kommen nackt an und gehen aufgetakelt."]
       - label: "Was ist das hier?"
         lines: ["Anker Harbour. Boote rein, Fracht raus.", "Die Capital ist die Straße rauf. Dahinter die Minen."]
       - label: "Irgendwelche Tipps?"
@@ -2442,7 +2445,7 @@ cast:
     greet_new: ["Axt-neugierig, {player}? Gut. Bäume fällen sich nicht von selbst."]
     greet: ["{player}! In letzter Zeit Bäume fallen hören?", "Schon Muskelkater, {player}? Gut."]
     greet_grad: ["Da ist ja der Holzfäller-Profi. Die Bäume tuscheln immer noch über dich, {player}."]
-    idle: ["Baum fällt!… sorry. Gewohnheit.", "Die Eiche guckt mich komisch an.", "Birke ist nur Eiche, die aufgegeben hat.", "Nenn mich Forager. Klingt netter."]
+    idle: ["Baum fällt!… sorry. Gewohnheit.", "Die Eiche guckt mich komisch an.", "Birke ist nur Eiche, die aufgegeben hat.", "Jemand sollte das Schild neu malen. Forager klingt netter."]
     farewell: ["Pass auf deine Zehen auf. Äxte tun's nicht."]
     topics:
       - label: "Lumberjack oder Forager?"
@@ -2608,7 +2611,7 @@ cast:
       - label: "Die Narbe?"
         lines: ["Trainingsunfall.", "Das Training hat gewonnen."]
   farm_isle_guide:
-    greet_new: ["Harlow. Das Pad zur Farming-Insel ist den Weg runter, {player}. Elsie bringt dir den Rest bei."]
+    greet_new: ["Das Pad zur Farming-Insel ist den Weg runter, {player}. Elsie bringt dir den Rest bei."]
     greet: ["Guter Boden heute, {player}."]
     idle: ["Der Boden drüben auf der Farming-Insel ist besser als hier. Sag dem Bauern nicht, dass ich das gesagt hab.", "Das Pad wummert den ganzen Tag. Ich hör's seit Jahren nicht mehr.", "Auf einem Halm kauen hilft mir beim Denken. Hilft nicht wirklich, aber ich probier's weiter."]
     farewell: ["Knie beugen auf dem Pad. Keine Experimente."]
@@ -2636,7 +2639,7 @@ cast:
       - label: "Tipps?"
         lines: ["Die Bank gewinnt immer.", "Ich bin der Cousin der Bank. Mir geht's gut."]
       - label: "Hast du wirklich Glück?"
-        lines: ["Lucky Vince. Steht im Namen.", "Namen lügen, {player}."]
+        lines: ["Steht doch in meinem Namen.", "Namen lügen, {player}."]
     greet_legend: ["{player}! Hundert drauf, der irre König ist nur ein Märchen. Dabei?"]
     greet_doubt: ["{player}. Die Wette mit dem König? Gilt nicht mehr. Frag nicht."]
     story:
@@ -2872,7 +2875,7 @@ cast:
     decline: "Gerade nicht, Nell."
     on_accept: ["Danke! Ich lass meine Lampe an, bis du zurück bist."]
     on_decline: ["Okay. Ich frag später nochmal. Fragen kann ich gut."]
-    greet_new: ["Hi! Bist du neu? Ich bin Nell."]
+    greet_new: ["Hi! Bist du neu? Dich hab ich noch nie bei den Glocken gesehen."]
     greet: ["Hi, {player}! Ich hab einen neuen Ton gelernt. Es ist derselbe Ton."]
     greet_grad: ["Hi, {player}! Ich hab einen neuen Ton gelernt. Es ist derselbe Ton."]
     greet_doubt: ["Mütterchen Berit hat mich wieder 'kleines Fräulein' genannt."]
@@ -3304,7 +3307,7 @@ banter:
   # 1 fishmonger · egon · fishmonger
   - ["Egon! Willst du 'nen Fisch?", "Ich will meine Kiste zurück.", "Der Fisch ist IN der Kiste."]
   # 2 forage_pad_guide · lumberjack · forage_pad_guide
-  - ["Lumberjack! Probier das Pad!", "Forager. Und nein. Bäume hüpfen nicht.", "Inselbäume irgendwie schon."]
+  - ["Lumberjack! Probier das Pad!", "Bitte nicht dieses Wort. Und nein. Bäume hüpfen nicht.", "Inselbäume irgendwie schon."]
   # 3 lumberjack · forage_pad_guide
   - ["Twig. Schon wieder Rinde im Haar.", "Das ist ein Look."]
   # 4 farmer · lark · farmer · lark
