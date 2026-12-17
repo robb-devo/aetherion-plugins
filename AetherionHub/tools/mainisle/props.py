@@ -146,6 +146,7 @@ def glow(w, e, level=15):
         for (ax, ay, az) in ((0, 0, 0), (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1)):
             if free(w, lx + ax, ly + ay, lz + az):
                 w.set(lx + ax, ly + ay, lz + az, "light[level=%d]" % level)
+                e.setdefault("light", [lx + ax, ly + ay, lz + az])          # the lamp's light block (its first)
                 break
 
 
@@ -256,13 +257,14 @@ def _road_side(g, x, z, reach=5):
 def lamp(w, g, l):
     """One lamp mark's lamp: the family of the place, the kind of the mark. The entry, or None without a wall."""
     x, y, z, kind, back = l["x"], l["y"], l["z"], l.get("kind") or "wall", l.get("back")
-    fam = family(g, x, y, z)
+    fam = l.get("family") or family(g, x, y, z)                         # the roads' lamps: the town's posts
     if kind == "hang":
         if not free(w, x, y, z) or free(w, x, y + 1, z):
             return None
         up = 0.5 if (w.name(x, y + 1, z).endswith("_slab") and "type=top" in w.get(x, y + 1, z)) else 0.0
         e = put(w, HANG[fam], x + 0.5, y, z + 0.5, up=up, src="lamp")
         w.set(x, y, z, "light[level=15]")
+        e["light"] = [x, y, z]
         return e
     if kind == "post":
         if not free(w, x, y, z) or free(w, x, y - 1, z):
@@ -291,12 +293,14 @@ def lamp(w, g, l):
             up = -0.5 if (below.endswith("_slab") and "type=bottom" in w.get(x, y - 1, z)) else 0.0
             e = put(w, LOW[fam], x + 0.5, y, z + 0.5, up=up, src="lamp")
             w.set(x, y, z, "light[level=15]")
+            e["light"] = [x, y, z]
         return e
     if back is None or not free(w, x, y, z) or not solid(w, x + DIRS[back][0], y, z + DIRS[back][1]):
         return None
     e = on_wall(w, WALL[fam], x, y, z, OPP[back], behind=_thin(w.name(x + DIRS[back][0], y, z + DIRS[back][1])),
                 src="lamp")
     w.set(x, y, z, "light[level=15]")
+    e["light"] = [x, y, z]
     return e
 
 
@@ -331,6 +335,8 @@ def lamps(w, g, rules, log=print):
         first.commit()
         k = first.props[0]["kind"]
         count[k] = count.get(k, 0) + 1
+        if first.props[0].get("light"):                                 # where the lamp's light is (LampAccess)
+            l["light"] = list(first.props[0]["light"])
     log("lamps: " + ", ".join("%s %d" % kv for kv in sorted(count.items())) + "; %d moved out of a talk room or "
         "off a road" % moved + ("; no wall behind %s" % lost if lost else ""))
     return lost
@@ -350,6 +356,8 @@ DEST = {
     "The Sedge": ("sedge", (-211, 227)), "The Colosseum": ("colosseum", (60, 196)),
     "mine": ("southridge", (92, 122)), "leap": None, "lullvane": ("lullvane", (19, -160)),
     "mill": ("mill", (-232, 106)),
+    # the city's lettered boards (ways.py): the Deepgate under the Scholars' Hall, the harbour, the Colosseum's foot
+    "The Deepgate": ("deepgate", (56, -146)), "Anker Harbour": ("anker", (32, -290)),
 }
 
 
@@ -421,15 +429,22 @@ def signpost(w, g, n, log):
             pads = [("leap_miner", (40, 262)), ("leap_farmer", (-299, 257))]
             d = min(pads, key=lambda t: math.hypot(t[1][0] - x, t[1][1] - z))
         targets[nm] = d
-    ways = _routes(g, jx, jz, {nm: d[1] for nm, d in targets.items()})
+    toward = n.get("toward") or {}                                        # the city's posts: where each arm leads
+    ways = _routes(g, jx, jz, {nm: d[1] for nm, d in targets.items() if nm not in toward})
+    for nm, (tx, tz) in toward.items():
+        dx, dz = tx - x, tz - z
+        r = math.hypot(dx, dz) or 1.0
+        ways[nm] = (dx / r, dz / r)
     s = 1.15
     put(w, "signpost", x + 0.5, y, z + 0.5, scale=s, src="signpost")
     post(w, x, y, z)
     for nm, h in zip(names, decor.BOARD_HEIGHTS):
         dx, dz = ways[nm]
         yaw = round(decor.yaw_toward(dx, dz, "right") / 15.0) * 15.0
-        put(w, "board_" + targets[nm][0], x + 0.5, y, z + 0.5, yaw=yaw, scale=s, up=(h + 16.0) / 16.0 * s,
-            src="signpost")
+        board = "board_" + targets[nm][0]
+        if n.get("lettered") and "board_skill_" + targets[nm][0] in decor.WORLD:
+            board = "board_skill_" + targets[nm][0]
+        put(w, board, x + 0.5, y, z + 0.5, yaw=yaw, scale=s, up=(h + 16.0) / 16.0 * s, src="signpost")
     return 1
 
 
@@ -931,8 +946,8 @@ class Placer:
     def cargo(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
-        if w.name(x, y + 1, z) == "chain":                                # on the crane's hook
-            put(w, "sling_load", x + 0.5, y, z + 0.5, yaw=22.5, scale=1.6, up=1.0 - 1.6, src="cargo")
+        if n.get("hook") or w.name(x, y + 1, z) == "chain":               # on the crane's hook (the scene "cog"
+            put(w, "sling_load", x + 0.5, y, z + 0.5, yaw=22.5, scale=1.6, up=1.0 - 1.6, src="cargo")  # takes it)
             return self.done("cargo")
         return self.simple(n, "cargo", 1.25, "floor", dict(body=((0, 0, 0),)))
 
@@ -1383,6 +1398,8 @@ class Stages:
                 continue
             if e is not None and e.get("src") in OWN_SEAT and abs(e["x"] - cx) < 0.8 and abs(e["z"] - cz) < 0.8:
                 continue
+            if e is not None and name and e.get("post_of") == name:        # the NPC's own counter or desk
+                continue
             for (px, py, pz, qx, qy, qz) in (plane, front):
                 if ax < qx - 0.02 and bx > px + 0.02 and az < qz - 0.02 and bz > pz + 0.02 and ay < qy - 0.02 \
                         and by > py + 0.02:
@@ -1607,6 +1624,8 @@ def moor(w, log=print):
     made = 0
     for box in ships:
         edge = rails(box)
+        if not edge:                                                    # (a window build without the ship)
+            continue
         used, held = [], []
         for h in sorted(holds, key=lambda h: min(math.dist(h, (x + 0.5, y + 1.0, z + 0.5)) for x, y, z in edge)):
             if len(held) >= 3 or any(math.dist(h, o) < 12.0 for o in held):

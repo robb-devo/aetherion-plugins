@@ -29,6 +29,7 @@ public final class AetherServices {
     private static volatile LangAccess lang;
     private static volatile CharacterTransport transport;
     private static volatile IslandAccess islands;
+    private static volatile SceneAccess scenes;
     private static final java.util.List<java.util.function.Consumer<org.bukkit.entity.Player>> LANG_LISTENERS =
             new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final java.util.Map<String, PlayerDataPart> PLAYER_DATA =
@@ -125,6 +126,11 @@ public final class AetherServices {
         islands = access;
     }
 
+    /** The world's moving scenes and street lamps (AetherionCore's world.scene registers itself). */
+    public static void registerScenes(SceneAccess access) {
+        scenes = access;
+    }
+
     public static PartyAccess party() {
         return party;
     }
@@ -219,6 +225,11 @@ public final class AetherServices {
     /** Island homes (AetherionGuilds, island backend only), or null. */
     public static IslandAccess islands() {
         return islands;
+    }
+
+    /** The scenes and lamps of the worlds that have a scenes.json, or null (none, or scenes switched off). */
+    public static SceneAccess scenes() {
+        return scenes;
     }
 
     /** True when the player chose German and a language provider is registered. */
@@ -359,6 +370,12 @@ public final class AetherServices {
     public static void clearIslands(IslandAccess access) {
         if (islands == access) {
             islands = null;
+        }
+    }
+
+    public static void clearScenes(SceneAccess access) {
+        if (scenes == access) {
+            scenes = null;
         }
     }
 }

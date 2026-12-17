@@ -1,5 +1,7 @@
 package de.aetherion.mining.isle;
 
+import de.aetherion.mining.lullveins.LullItems;
+
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
@@ -41,6 +43,11 @@ import java.util.concurrent.ThreadLocalRandom;
  * {@code mine-scenes.crew-run.<id>} (the far end of Senara's run, the cart Bryn fills) into a config patch. The jar
  * ships no default for them, so nobody stands in the rock of a world that does not have the deep levels yet, and a
  * spot whose floor is not solid or whose feet and head are not free is left empty (logged once).
+ *
+ * <p>Since the round islelife the five look like miners (Robb: "die npc wirklich mining mäßig aussehen lassen"): each
+ * painted skin wears a miner's helmet with its lamp and work clothes grey with rock dust (docs/npc/skins/paint_skins.py,
+ * hat kind {@code miner}), and each holds a tool of their own: Treve an iron pick, Kitto a stone one, Bryn an iron
+ * shovel, Senara a stone shovel while she loads (her hands are on the cart while it rolls), Jago the rock drill.
  */
 final class MineCrew {
 
@@ -57,25 +64,31 @@ final class MineCrew {
     enum Style { HEAVY, BURST, CLUMSY, PUMP, GREASE, WASH, TALLY, DRILL, SHOVEL, CART }
 
     /**
-     * One crew member: who, how they work, what they say walking by and when asked. {@code tool} is the badge's icon
-     * and what they hold, unless {@code bare} (empty hands). {@code own}: works with our own sounds (the Shabby Mine's
-     * crew) and stands only where the floor holds and the cell is free.
+     * One crew member: who, how they work, what they say walking by and when asked. {@code tool} is the badge's icon,
+     * {@code hand} what they hold (null: empty hands). {@code own}: works with our own sounds (the Shabby Mine's crew)
+     * and stands only where the floor holds and the cell is free.
      */
     record Member(String id, String name, String color, String skin, boolean slim, String voice, Material tool,
-                  boolean bare, Style style, String[][] greets, String[][] talks, boolean own) {
+                  Material hand, Style style, String[][] greets, String[][] talks, boolean own) {
 
+        /** Holds the badge's tool, or nothing when {@code bare}. */
         Member(String id, String name, String color, String skin, boolean slim, String voice, Material tool,
                boolean bare, Style style, String[][] greets, String[][] talks) {
-            this(id, name, color, skin, slim, voice, tool, bare, style, greets, talks, false);
+            this(id, name, color, skin, slim, voice, tool, bare ? null : tool, style, greets, talks, false);
         }
 
         Member(String id, String name, String color, String skin, boolean slim, String voice, Material tool,
                Style style, String[][] greets, String[][] talks) {
-            this(id, name, color, skin, slim, voice, tool, false, style, greets, talks, false);
+            this(id, name, color, skin, slim, voice, tool, tool, style, greets, talks, false);
         }
 
+        /** What they hold; a driller's is the rock drill (the Lull Drill's sprite on its netherite pickaxe). */
         ItemStack held() {
-            return bare ? null : new ItemStack(tool);
+            if (hand == null) {
+                return null;
+            }
+            ItemStack item = new ItemStack(hand);
+            return style == Style.DRILL ? LullItems.drillLook(item) : item;
         }
     }
 
@@ -210,7 +223,7 @@ final class MineCrew {
     // ---- the Shabby Mine, Southridge (2026-12-17): the crew of the main island's mine, our own sounds
 
     static final Member TREVE = new Member("treve", "Treve", "§6", "mine_treve", false, "eldervale_upgrade",
-            Material.IRON_PICKAXE, false, Style.HEAVY,
+            Material.IRON_PICKAXE, Material.IRON_PICKAXE, Style.HEAVY,
             new String[][] {
                     {"Mind your head. The hall's roof is older than me.", "Pass auf deinen Kopf auf. Das Dach der Halle ist älter als ich."},
                     {"Easy on the copper. It splits if you rush it.", "Sachte mit dem Kupfer. Es splittert, wenn du hetzt."},
@@ -228,7 +241,7 @@ final class MineCrew {
             }, true);
 
     static final Member SENARA = new Member("senara", "Senara", "§d", "mine_senara", true, "canopy_clerk",
-            Material.MINECART, true, Style.CART,
+            Material.MINECART, Material.STONE_SHOVEL, Style.CART,
             new String[][] {
                     {"Rails! Mind the rails!", "Schienen! Pass auf die Schienen auf!"},
                     {"Full one coming through.", "Volle Lore, Platz da."},
@@ -247,7 +260,7 @@ final class MineCrew {
             }, true);
 
     static final Member KITTO = new Member("kitto", "Kitto", "§a", "mine_kitto", false, "lark",
-            Material.STONE_PICKAXE, false, Style.CLUMSY,
+            Material.STONE_PICKAXE, Material.STONE_PICKAXE, Style.CLUMSY,
             new String[][] {
                     {"Don't watch! I'm better when nobody watches.", "Nicht zugucken! Ich bin besser, wenn keiner zuguckt."},
                     {"Treve says listen to the rock. The rock never says anything to me.",
@@ -266,7 +279,7 @@ final class MineCrew {
             }, true);
 
     static final Member JAGO = new Member("jago", "Jago", "§9", "mine_jago", false, "root_cellar",
-            Material.IRON_PICKAXE, true, Style.DRILL,
+            Material.IRON_PICKAXE, Material.NETHERITE_PICKAXE, Style.DRILL,
             new String[][] {
                     {"Ears! The drill's running!", "Ohren zu! Der Bohrer läuft!"},
                     {"Stay back of the line, friend. Rock flies.", "Bleib hinter der Linie, Freund. Da fliegt Gestein."},
@@ -284,7 +297,7 @@ final class MineCrew {
             }, true);
 
     static final Member BRYN = new Member("bryn", "Bryn", "§b", "mine_bryn", true, "surveyor",
-            Material.IRON_SHOVEL, false, Style.SHOVEL,
+            Material.IRON_SHOVEL, Material.IRON_SHOVEL, Style.SHOVEL,
             new String[][] {
                     {"Heap to cart, heap to cart. Don't stand in my swing.", "Haufen in die Lore, Haufen in die Lore. Steh mir nicht im Schwung."},
                     {"Here to help? Grab a shovel. If not, grab a wall.", "Willst du helfen? Nimm 'ne Schaufel. Wenn nicht, halt dich an der Wand fest."},
@@ -399,7 +412,7 @@ final class MineCrew {
     void ensure() {
         for (Hand hand : hands) {
             if (hand.spot != null && (!hand.who.own() || open(hand))) {
-                hand.body.ensure(hand.spot, hand.who.held());
+                hand.body.ensure(hand.spot, holding(hand));
             }
         }
     }
@@ -747,6 +760,7 @@ final class MineCrew {
                     showLoad(hand, true);
                     hand.leg = 1;
                     hand.timer = 0;
+                    hand.body.hand(holding(hand));
                 }
             }
             case 1 -> {
@@ -785,6 +799,7 @@ final class MineCrew {
                 if (hand.pos <= CART_GAP) {
                     hand.leg = 0;
                     hand.timer = 0;
+                    hand.body.hand(holding(hand));
                     hand.body.move(walker(hand, dir, true), false);
                     if (++hand.swings % 3 == 0) {
                         hand.pause = 40;
@@ -907,9 +922,15 @@ final class MineCrew {
         hand.timer = 0;
         hand.pos = CART_GAP;
         if (wasOut && hand.spot != null) {
+            hand.body.hand(holding(hand));
             hand.body.move(rest(hand), false);
             hand.body.rebadge();
         }
+    }
+
+    /** What a member holds right now: a hauler's hands are on the cart while it rolls, her shovel is for loading. */
+    private static ItemStack holding(Hand hand) {
+        return hand.who.style() == Style.CART && hand.leg != 0 ? null : hand.who.held();
     }
 
     /** Bors's work song: four low notes, hummed to the rock. */

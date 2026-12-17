@@ -20,6 +20,7 @@ import random
 
 from gen_hub_props import box, face_box, tiled
 from main_props import B, R, octo, ring, drum, lying, lying_z, wheel, cask, crate, sprite_z, sprite_x, tilt
+from main_props import shop_sign, _lettering
 
 OAK = 'minecraft:block/oak_planks'
 OAK_LOG = 'minecraft:block/stripped_oak_log'
@@ -88,6 +89,20 @@ TRADES = {
                     'minecraft:item/beetroot'),
 }
 
+SIGNS = {
+    # the hanging signs of the houses the roster gives a new use (2026-12-17): the picture on the board
+    'bazaar': 'minecraft:item/gold_ingot', 'betting': 'minecraft:item/rabbit_foot', 'pawn': 'minecraft:item/gold_nugget',
+}
+SKILL_BOARDS = {
+    # the city's finger boards (2026-12-17, Robb: signposts in the city to the skill areas): the place and what is
+    # done there, lettered on both faces (props.signpost hangs board_skill_<key> where a post's note asks for them)
+    'southridge': ('SOUTHRIDGE', 'MINING'), 'gullrest': ('GULLREST', 'FISHING'),
+    'clucksworth': ('CLUCKSWORTH', 'FARMING'), 'eastwood': ('EASTWOOD', 'FORAGING'),
+    'colosseum': ('COLOSSEUM', 'COMBAT'), 'borderlands': ('BORDERLANDS', 'COMBAT'),
+    'deepgate': ('DEEPGATE', 'THE DEEP'), 'anker': ('ANKER HARBOUR', 'SHIPS'),
+    'skyreach': ('SKYREACH', 'THE HIGH BELL'), 'lullvane': ('LULLVANE', 'THE MARKET'),
+}
+
 _NAMES = (
     ['in_bed_' + q for q in QUILTS]
     + ['in_hearth', 'in_table', 'in_dresser', 'in_wardrobe', 'in_kitchen', 'in_counter', 'in_bar', 'in_round_table',
@@ -96,6 +111,8 @@ _NAMES = (
        'in_boat', 'in_smoke_rack', 'in_nets', 'in_forge', 'in_anvil', 'in_smith_rack',
        'in_card_table', 'in_flour', 'in_arms', 'in_bunk', 'in_chandelier']
     + ['in_wares_' + t for t in TRADES]
+    # the life round's second half (2026-12-17, codes from 8852): the new houses' signs, the city's lettered boards
+    + ['sign_' + k for k in SIGNS] + ['board_skill_' + k for k in SKILL_BOARDS]
 )
 CODES = {name: 8800 + i for i, name in enumerate(_NAMES)}
 assert max(CODES.values()) <= 8899
@@ -244,7 +261,7 @@ OPAQUE = frozenset('minecraft:block/' + n for n in (
         'ash', 'brass', 'burlap', 'embers', 'in_pages', 'in_quilt_blue', 'in_quilt_green', 'in_quilt_ochre',
         'in_quilt_red', 'in_rug_blue', 'in_rug_red', 'in_spines', 'rope', 'straw', 'trough_water'))
 AXES = {'down': (1, -1), 'up': (1, 1), 'north': (2, -1), 'south': (2, 1), 'west': (0, -1), 'east': (0, 1)}
-HANGING = ('in_chandelier',)                                   # its underside is in the air, not on a floor
+HANGING = ('in_chandelier', 'in_skill_board')                  # its underside is in the air, not on a floor
 EPS = 1e-6
 
 
@@ -1281,6 +1298,47 @@ def wares(G):
                     'c': TRADES['baker'][2], 'd': TRADES['baker'][3]}, els, particle=OAK)
 
 
+# ------------------------------------------------------------------------------------- signs and city boards
+LET_W, LET_H = 80, 38                                          # the lettering's texels on its 80 px sheet
+
+
+def skill_board(G):
+    """A city finger board pointing to +x: the island's finger board (planks with a pointed end, an iron collar at
+    the post), its face lettered on both sides, the place over what is done there (each side reads from its own
+    side). The base model; a child per place swaps the lettering. The board sits at y 0..8 of its model like the
+    others; decor lifts it to its height on the post."""
+    face = box([9.0, 0.0, 7.3], [26.0, 8.0, 8.7], '#b')
+    for f in ('north', 'south'):
+        face['faces'][f] = {'texture': '#t', 'uv': [0.0, 0.0, 16.0, round(16.0 * LET_H / LET_W, 3)]}
+    tip = box([23.2, 1.2, 7.45], [28.8, 6.8, 8.55], '#b', rot={'angle': 45, 'axis': 'z', 'origin': [26.0, 4.0, 8.0]})
+    collar = box([8.4, 0.6, 7.0], [9.6, 7.4, 9.0], '#i')
+    return G.model({'b': G.NS + 'board', 't': G.NS + 'in_board_lullvane', 'i': IRON}, [face, tip, collar],
+                   particle=G.NS + 'board')
+
+
+def paint_boards(G):
+    """The city boards' lettering: cream capitals for the place, gold for what is done there, cut into dark oak
+    with a shadow, a darker rim; on the upper LET_H rows of an 80 px sheet."""
+    top = (LET_H - 16) // 2
+    for i, (key, lines) in enumerate(SKILL_BOARDS.items()):
+        cells = _lettering(lines, LET_W, LET_H)
+
+        def fn(x, y, cells=cells):
+            if y >= LET_H:
+                return None
+            if (x, y) in cells:
+                return (240, 224, 176) if y < top + 8 else (246, 190, 74)
+            if (x - 1, y - 1) in cells:
+                return (52, 34, 20)
+            if x in (0, 1, LET_W - 2, LET_W - 1) or y in (0, 1, LET_H - 2, LET_H - 1):
+                return (74, 50, 30)
+            c = (122, 86, 52) if (y // 6) % 2 == 0 else (112, 78, 47)
+            if (x * 7 + y * 3) % 17 == 0:
+                c = (96, 66, 40)
+            return c
+        G._paint('in_board_' + key, CODES['board_skill_' + key], 3, fn, size=LET_W)
+
+
 # ---------------------------------------------------------------------------------------------------------- build
 def build(G):
     """(built models, their light centres, base models). Called by gen_world_props.main()."""
@@ -1308,9 +1366,17 @@ def build(G):
     base_wares = wares(G)
     for t, (a, b, c, d) in TRADES.items():
         built['in_wares_' + t] = G.child(base_wares['elements'], G.NS + 'in_wares', {'a': a, 'b': b, 'c': c, 'd': d})
+    sign = shop_sign(G)
+    for k, icon in SIGNS.items():
+        built['sign_' + k] = G.child(sign['elements'], G.NS + 'shop_sign', {'icon': icon})
+    paint_boards(G)
+    base_board = skill_board(G)
+    for k in SKILL_BOARDS:
+        built['board_skill_' + k] = G.child(base_board['elements'], G.NS + 'in_skill_board',
+                                            {'t': G.NS + 'in_board_' + k})
     for name in lights:
         lights[name] = [[round(v, 2) for v in c] for c in lights[name]]
-    bases = {'in_bed': base_bed, 'in_wares': base_wares}
+    bases = {'in_bed': base_bed, 'in_wares': base_wares, 'in_skill_board': base_board}
     for name, m in list(built.items()) + list(bases.items()):
         if 'elements' in m:                                    # the variants are only their base's textures
             hide(m, None if name in HANGING else (F if name in TALL or name == 'in_wares' else 0.0))

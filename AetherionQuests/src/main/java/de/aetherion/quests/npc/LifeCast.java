@@ -34,11 +34,6 @@ final class LifeCast {
     /** Their voices are borrowed from the cast: the recorded voice and pitch of an NPC of the same kind. */
     private static final Map<String, String> VOICE_OF = Map.of(
             "warm", "trader", "bright", "lark", "old", "lamp_lighter", "gruff", "fisher");
-    private static final String[][] STEP_BACK = {
-            {"Walk with me, I'll be at my post in a moment.", "Komm mit, ich bin gleich an meinem Platz."},
-            {"Not here, friend. Come along to my post.", "Nicht hier. Komm mit zu meinem Platz."},
-            {"A moment, I'm heading back to my post.", "Einen Moment, ich gehe zurück an meinen Platz."}
-    };
     private static final String LEGACY = "0123456789abcdef";
     private static final List<NamedTextColor> ORDER = List.of(NamedTextColor.BLACK, NamedTextColor.DARK_BLUE,
             NamedTextColor.DARK_GREEN, NamedTextColor.DARK_AQUA, NamedTextColor.DARK_RED, NamedTextColor.DARK_PURPLE,
@@ -154,12 +149,6 @@ final class LifeCast {
         d.work.swing(a);
         talk.bark(a.id, c.name(), lines.get(i), List.of(player), 110);
         a.nextWork = Math.max(a.nextWork, d.now + 160);
-    }
-
-    /** A quest NPC away from its main post says it walks back there for the talk. */
-    void stepBack(Player player, LifeDirector.Actor a) {
-        String[] line = STEP_BACK[ThreadLocalRandom.current().nextInt(STEP_BACK.length)];
-        bark(a, List.of(player), line[0], line[1], 70);
     }
 
     /** A line over its head for these players: German when every one of them reads German, else English. */

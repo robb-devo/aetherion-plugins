@@ -46,14 +46,20 @@ def build(window=None, only=None, ground_only=False, bare=False, log=print):
         log("landscape %.1fs" % (time.time() - t))
     if not ground_only:
         import dress
+        import ways
+        ways.lamps(w, g, log)                       # a lamp post every 24 to 32 blocks along the long roads
         dress.hold_water(w, log)
         dress.settle_loose(w, log)
         dress.clear_shutters(w, g, log)
         dress.settle_lamps(w, log)
         dress.settle_marks(w)
         dress.sweep(w, log)
+        import roster
+        roster.plan(w, g, log)                      # every building a use, an owner; each NPC's own place inside
         import interiors
         interiors.furnish(w, g, log)                # every room a player walks into, by what the house is for
+        roster.finish(w, g, log)                    # the stages moved to the places the rooms gave them
+        ways.signposts(w, g, log)                   # Lullvane's lettered signposts to the skill areas
         import props
         props.dress(w, g, log)
         log("props %.1fs" % (time.time() - t))

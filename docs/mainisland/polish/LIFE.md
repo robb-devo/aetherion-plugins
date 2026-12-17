@@ -29,9 +29,10 @@ lateness), so a street never empties on one tick.
 body's width clear, off every prop, through doors, at most one block up or down a step, pulled straight where the
 straight line stays on that floor). The jar walks them at a calm pace (0.075 blocks a tick, about 1.5 blocks a
 second) with eased turns, feet on the real floor (block collision shapes, slabs and stairs), doors opened in front and
-closed behind (only the doors it opened). Only while a player is within `routine-range` (48 blocks); with nobody near,
-an NPC simply is where its day puts it, it never walks for nobody. At most `routine-walkers` (8) walk at once; the
-rest wait their turn (a quest NPC wanted by a player never waits).
+closed behind (only the doors it opened). Only while a player is within `routine-range` (48 blocks; 96 since round
+islelife); with nobody near, an NPC simply is where its day puts it, it never walks for nobody. At most
+`routine-walkers` (8; 12 since round islelife) walk at once; the rest wait their turn (a quest NPC wanted by a player
+never waits).
 
 **Work that reads as work.** 33 works, each with its own gear in the hand (`life_props.py`, 30 models, codes
 8970..8999) or a vanilla item where one fits, and our own sounds and sprites only (Vfx.own / Vfx.sprites, no vanilla
@@ -57,10 +58,10 @@ Sneaking is gone for every NPC (LivingNpcLife no longer crouches anyone); its pi
 
 **Findable quest NPCs.** A quest NPC goes back to its main post and stays there while a player within 96 blocks has
 business with it: a quest it offers or waits on (READY, AVAILABLE, ACTIVE), the quest hint pointing at it, a TALK or
-DELIVER objective for it in the tracked quest. Clicked while walking or at a post without the talk field's room (the
-plan marks every post), it says "Walk with me, I'll be at my post in a moment." (a bubble), walks back to its main post
-(a little faster) and the talk opens there if the player is within 16 blocks; the wait ends after a minute. Ambient
-NPCs talk in bubbles (no talk field), so they need no talk room.
+DELIVER objective for it in the tracked quest. (Until round islelife a clicked NPC away from a post with the talk
+field's room walked back to its main post first; since then it talks where it stands, or a few steps aside where the
+talk field has room: `docs/mainisland/life2/QUESTS.md`.) Ambient NPCs talk in bubbles (no talk field), so they need no
+talk room.
 
 **Hand-placed NPCs keep their place.** The plan is followed only by a quest NPC whose saved place (npcs.yml) is still
 its plan's main post (within 2.5 blocks). One moved with `/questnpc` or an anchor is left alone and logged. A plan made
@@ -177,8 +178,8 @@ AetherionQuests jar. No code change.
 |---|---|---|
 | `routines` | true | the kill switch: off, everyone stands where npcs.yml has them, as before |
 | `routine-pace` | 1.0 | walking and work tempo, 0.5 calmer .. 2.0 busier |
-| `routine-range` | 48 | NPCs work and walk only with a player this close (16..96) |
-| `routine-walkers` | 8 | at most this many walk between posts at once (1..32) |
+| `routine-range` | 48 (96 since round islelife) | NPCs work and walk only with a player this close (16..96; 16..128 since) |
+| `routine-walkers` | 8 (12 since round islelife) | at most this many walk between posts at once (1..32) |
 | `ambient-cast` | true | the keepers and workers without a quest |
 | `events` | true | the five events |
 

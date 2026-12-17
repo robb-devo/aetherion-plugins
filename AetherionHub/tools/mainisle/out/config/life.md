@@ -5,81 +5,167 @@ day and its walks; the jar reads `quests-life.json`.
 
 | id | trade | day | posts | walks |
 |---|---|---|---|---|
-| auction_house | auctioneer | stays | main 29.5 78 -179.5 (ledger, look) | 0 |
-| bazaar | bazaar keeper | stays | main 43.5 78 -169.5 (arrange, count) | 0 |
-| beekeeper | beekeeper | homebody | main 254.5 73 -133.5 (smoke_bees, look); home 250.5 73 -145.5 (-) | 1 |
-| bench_cynic | bench philosopher | idler | main 17.5 78 -146.5 (read, look); break 30.5 78 -145.5 (eat, look); evening 24.5 78 -227.5 (drink, chat); home -9.5 78 -132.5 (-) | 4 |
-| bookie | bookie | worker | main 30.5 78 -120.5 (ledger, chat); break 37.5 78 -106.5 (eat, look); evening 26.5 78 -230.5 (drink, chat); home 32.5 78 -108.5 (-) | 4 |
-| booster_tutor | smith | worker | main 24.5 78 -93.5 (hammer, sharpen); work 29.5 78 -90.5 (sharpen, hammer); break 15.5 78 -98.5 (eat, look); home 33.5 78 -108.5 (-) | 5 |
-| chicken_keeper | hen keeper | worker | main -174.5 71 110.5 (feed_hens, look); work -174.5 71 115.5 (feed_hens); break -190.5 71 101.5 (eat, look); home -189.5 71 107.5 (-) | 5 |
-| court_water (ambient) | water carrier | worker | main 29.5 79 -157.5 (draw, look); break 42.5 78 -153.5 (eat, look) | 1 |
-| crane_hand | crane hand | worker | main 93.5 65 -297.5 (carry, sack); work 87.5 65 -300.5 (carry, look); break 61.5 65 -292.5 (eat, look) | 3 |
-| dock_scaler | fish scaler | worker | main -24.5 65 -297.5 (gut_fish, look); work -32.5 65 -289.5 (gut_fish); break 4.5 65 -280.5 (eat, look) | 3 |
-| dockhand | dock hand | worker | main 10.5 65 -297.5 (carry, sack); work 8.5 65 -301.5 (sack, carry); break 6.5 65 -282.5 (eat, look) | 3 |
-| dust | road mender | worker | main 27.5 72 -57.5 (sweep, carry); break 13.5 78 -96.5 (eat, look); home 9.5 78 -109.5 (-) | 2 |
-| egon | harbour steward | stays | main 40.5 65 -331.5 (look, ledger, spyglass) | 0 |
-| farmer | farmer and stable keeper | homebody | main -198.5 71 121.5 (sack, carry, look); home -188.5 71 107.5 (-) | 1 |
-| fence | fence | stays | main -22.5 78 -122.5 (count, look) | 0 |
-| fisher | fisherman | fisher | main -76.5 65 -371.5 (mend_net, look); work -74.5 64 -365.5 (haul_net, mend_net) | 1 |
-| fishmonger | fishmonger | stays | main -36.5 65 -295.5 (serve, arrange, gut_fish) | 0 |
-| foreman | mine foreman | stays | main 20.5 81 88.5 (ledger, look) | 0 |
-| fry_gossip | fry cook and gossip | worker | main -47.5 65 -289.5 (chat, eat); work -40.5 65 -289.5 (chat, look); break 8.5 65 -280.5 (eat, look) | 3 |
-| gear_trader | gear trader | stays | main 62.5 78 -227.5 (arrange, polish) | 0 |
-| gull_angler (ambient) | angler | worker | main -69.5 63 -364.5 (fish_line, look); break -105.5 67 -393.5 (eat, look); home -92.5 67 -347.5 (-) | 2 |
-| gull_caulker (ambient) | boat caulker | worker | main -73.5 65 -386.5 (hammer, look); break -96.5 67 -371.5 (eat, look) | 1 |
-| gull_gutter (ambient) | fish gutter | worker | main -82.5 67 -357.5 (gut_fish, carry); break -98.5 67 -369.5 (eat, look); home -92.5 67 -349.5 (-) | 2 |
-| gull_netmender (ambient) | net mender | worker | main -89.5 67 -379.5 (mend_net, haul_net); break -107.5 67 -395.5 (eat, look); home -102.5 67 -385.5 (-) | 2 |
-| harbourmaster | harbourmaster | worker | main 30.5 65 -290.5 (ledger, spyglass); work 40.5 65.5 -292.5 (spyglass, look); break 35.5 65 -288.5 (eat, look) | 3 |
-| hermit | hermit | stays | main -289.5 70 -310.5 (read, chop) | 0 |
-| isle_clerk | isle clerk | stays | main 64.5 78 -186.5 (ledger, read) | 0 |
-| lamp_lighter | lamplighter | lamps | main 22.5 65 -275.5 (polish, look); lamp1 22.5 65 -293.5 (light_lamp); lamp2 23.5 65 -300.5 (light_lamp); lamp3 12.5 65 -292.5 (light_lamp); lamp4 0.5 65 -292.5 (light_lamp); lamp5 -2.5 65 -276.5 (light_lamp) | 10 |
-| larder | innkeeper | innkeeper | main 30.5 78 -235.5 (sack, carry, look); home -2.5 78 -220.5 (-) | 1 |
-| lark | pet keeper | stays | main -193.5 71 82.5 (look, feed_hens) | 0 |
-| ledger | registrar | stays | main 10.5 79 -163.5 (ledger, count) | 0 |
-| lighthouse_keeper | lighthouse keeper | stays | main 112.5 75 -473.5 (polish, spyglass, look) | 0 |
-| liquidator | crystal liquidator | stays | main 53.5 78 -179.5 (count, polish) | 0 |
-| lost_tourist | tourist | tourist | main 55.5 78 -217.5 (read, look); sights 44.5 78 -256.5 (look, spyglass); home 78.5 78 -199.5 (-) | 3 |
-| lumberjack | woodcutter | homebody | main 234.5 71 -195.5 (chop, carry); home 249.5 73 -145.5 (-) | 1 |
-| market_porter (ambient) | porter | worker | main 43.5 78 -231.5 (sack, carry); break 57.5 78 -219.5 (eat, look); home -19.5 78 -197.5 (-) | 2 |
-| merchant | merchant | stays | main -3.5 65 -296.5 (count, arrange, carry) | 0 |
+| apprentice (ambient) | shipwright's apprentice | worker | main 114.5 65 -293.5 (saw, hammer); break 74.5 65 -275.5 (eat, look); home 68.5 65 -269.5 (-); hull 116.5 65 -296.5 (saw) | 3 |
+| auction_house | auctioneer | stays | main 22.5 78 -180.5 (ledger, look) | 0 |
+| bazaar | bazaar keeper | stays | main 64.5 78 -169.5 (arrange, count) | 0 |
+| beekeeper | beekeeper | homebody | main 254.5 73 -133.5 (smoke_bees, look); home 256.5 73 -142.5 (-) | 1 |
+| bench_cynic | bench philosopher | idler | main 17.5 78 -146.5 (read, look); break 30.5 78 -145.5 (eat, look); evening 21.5 78 -235.5 (drink, chat); home -4.5 78 -126.5 (-) | 4 |
+| bookie | bookie | stays | main 60.5 78 -129.5 (ledger, chat) | 0 |
+| booster_tutor | smith | smith | main 37.5 78 -94.5 (hammer, sharpen); home 37.5 78 -90.5 (-) | 1 |
+| chicken_keeper | hen keeper | worker | main -174.5 71 110.5 (feed_hens, look); work -174.5 71 115.5 (feed_hens); break -190.5 71 101.5 (eat, look); home -171.5 71 70.5 (-) | 5 |
+| citizen_captain (ambient) | retired captain | citizen | main -56.5 78 -216.5 (spyglass, read, look); break -7.5 78 -197.5 (eat, look); evening 19.5 78 -237.5 (drink, chat); home -57.5 78 -216.5 (-) | 6 |
+| citizen_gardener (ambient) | gardener | citizen | main -30.5 78 -114.5 (forage, look, chat); break -32.5 78 -154.5 (eat, look); sights 29.5 79 -157.5 (look, spyglass); home -27.5 78 -113.5 (-) | 5 |
+| citizen_mason (ambient) | stonemason | citizen | main -7.5 78 -114.5 (hammer, look, eat); break 35.5 79 -157.5 (eat, look); sights 36.5 79 -150.5 (look, spyglass); home -3.5 78 -113.5 (-) | 5 |
+| citizen_scribe (ambient) | scribe | citizen | main -58.5 78 -184.5 (read, ledger, look); break -30.5 78 -156.5 (eat, look); home -58.5 78 -191.5 (-) | 3 |
+| citizen_widow (ambient) | townswoman | citizen | main -36.5 78 -203.5 (chat, look, eat); break -3.5 78 -197.5 (eat, look); evening 23.5 78 -239.5 (drink, chat); home -31.5 78 -202.5 (-) | 6 |
+| court_water (ambient) | water carrier | worker | main 27.5 78 -158.5 (draw, look); break 37.5 78 -158.5 (eat, look); home 6.5 78 -114.5 (-) | 2 |
+| craft_carpenter (ambient) | carpenter | worker | main 87.5 78 -168.5 (saw, hammer, carry); break 62.5 78 -177.5 (eat, look); evening 25.5 78 -239.5 (drink, chat); home 83.5 78 -169.5 (-) | 4 |
+| craft_cooper (ambient) | cooper | worker | main -31.5 78 -195.5 (hammer, carry, saw); break -5.5 78 -199.5 (eat, look); evening 21.5 78 -237.5 (drink, chat); home -32.5 78 -191.5 (-) | 4 |
+| crane_hand | crane hand | worker | main 93.5 65 -297.5 (carry, sack); work 87.5 65 -300.5 (carry, look); break 61.5 65 -292.5 (eat, look); home 73.5 65 -272.5 (-); crane 90.5 65 -301.5 (look) | 7 |
+| customs_officer (ambient) | customs officer | clerk | main 75.5 65 -287.5 (ledger, count, look); break 65.5 65 -292.5 (eat, look); home 71.5 65 -282.5 (-) | 2 |
+| dock_scaler | fish scaler | worker | main -24.5 65 -297.5 (gut_fish, look); work -32.5 65 -289.5 (gut_fish); break 4.5 65 -280.5 (eat, look); home 74.5 65 -269.5 (-) | 5 |
+| dockhand | dock hand | worker | main 10.5 65 -297.5 (carry, sack); work 8.5 65 -301.5 (sack, carry); break 6.5 65 -282.5 (eat, look); home 74.5 65 -270.5 (-); landing 93.5 65 -301.5 (carry) | 7 |
+| dust | road mender | worker | main 27.5 72 -57.5 (sweep, carry); break 15.5 78 -98.5 (eat, look); home 64.5 78 -92.5 (-) | 2 |
+| egon | harbour steward | inside | main 40.5 65 -331.5 (look, ledger, spyglass); home 65.5 65 -271.5 (-); make_fast 77.5 65 -301.5 (mend_net); cast_off 77.5 65 -301.5 (mend_net) | 3 |
+| farmer | farmer and stable keeper | inside | main -183.5 71 128.5 (sack, carry, look); home -184.5 71 109.5 (-) | 1 |
+| farmhand (ambient) | farmhand | worker | main -185.5 71 117.5 (carry, feed_hens, look); break -188.5 71 103.5 (eat, look); home -207.5 71 155.5 (-) | 2 |
+| fence | fence | stays | main -56.5 78 -127.5 (count, look) | 0 |
+| fisher | fisherman | fisher | main -76.5 65 -371.5 (mend_net, look); work -74.5 64 -365.5 (haul_net, mend_net); home -99.5 67 -370.5 (look) | 3 |
+| fishmonger | fishmonger | inside | main -36.5 65 -295.5 (serve, arrange, gut_fish); home 66.5 65 -271.5 (-) | 1 |
+| foreman | mine foreman | inside | main 13.5 81 86.5 (ledger, look); home 11.5 81 90.5 (-) | 1 |
+| fry_gossip | fry cook and gossip | worker | main -47.5 65 -289.5 (chat, eat); work -40.5 65 -289.5 (chat, look); break 8.5 65 -280.5 (eat, look); home 69.5 65 -272.5 (-) | 5 |
+| gate_guard (ambient) | gate guard | guard | main 36.5 78 -242.5 (look, chat); change 34.5 78 -239.5 (look, chat); home 26.5 78 -247.5 (-) | 3 |
+| gear_trader | gear trader | inside | main 52.5 78 -92.5 (arrange, polish); home 49.5 78 -91.5 (-) | 1 |
+| gull_angler (ambient) | angler | worker | main -69.5 63 -364.5 (fish_line, look); break -96.5 67 -373.5 (eat, look); home -105.5 67 -360.5 (-) | 2 |
+| gull_caulker (ambient) | boat caulker | worker | main -73.5 65 -386.5 (hammer, look); break -96.5 67 -371.5 (eat, look); home -102.5 67 -393.5 (-) | 2 |
+| gull_gutter (ambient) | fish gutter | worker | main -82.5 67 -357.5 (gut_fish, carry); break -99.5 67 -373.5 (eat, look); home -92.5 67 -349.5 (-) | 2 |
+| gull_netmender (ambient) | net mender | worker | main -89.5 67 -379.5 (mend_net, haul_net); break -97.5 67 -369.5 (eat, look); home -100.5 67 -383.5 (-) | 2 |
+| gull_rower_a (ambient) | fisherman | boat | main -75.5 65 -381.5 (haul_net, mend_net, look); home -114.5 67 -381.5 (-); jetty -63.5 64 -370.5 (look); boat -63.5 64 -370.5 (look, haul_net); catch -87.5 67 -369.5 (carry); smokehouse -87.5 67 -369.5 (gut_fish) | 10 |
+| gull_rower_b (ambient) | fisherwoman | boat | main -75.5 65 -379.5 (haul_net, mend_net, look); home -104.5 67 -352.5 (-); jetty -60.5 64 -372.5 (look); boat -60.5 64 -372.5 (look, haul_net); catch -87.5 67 -369.5 (carry); smokehouse -87.5 67 -369.5 (gut_fish) | 10 |
+| harbour_cooper (ambient) | cooper | worker | main 119.5 65 -269.5 (hammer, carry, saw); break 70.5 65 -274.5 (eat, look); home 114.5 65 -270.5 (-) | 2 |
+| harbour_publican (ambient) | tavern keeper | publican | main 55.5 65 -289.5 (serve, polish, count) | 0 |
+| harbourmaster | harbourmaster | inside | main 22.5 65 -285.5 (ledger, spyglass); home 20.5 65 -282.5 (-); berth 79.5 65 -301.5 (ledger) | 2 |
+| hermit | hermit | inside | main -289.5 70 -310.5 (read, chop); home -294.5 70 -312.5 (look); light_fire -285.5 70 -310.5 (chop); tune -285.5 70 -310.5 (music) | 4 |
+| isle_clerk | isle clerk | stays | main 58.5 78 -195.5 (ledger, read) | 0 |
+| journeyman (ambient) | journeyman smith | nightshift | main 37.5 78 -96.5 (hammer, sharpen); work 34.5 78 -97.5 (sharpen, hammer); home 51.5 78 -114.5 (-) | 3 |
+| keep_apothecary (ambient) | apothecary | shop | main 43.5 78 -211.5 (arrange, serve, polish); evening 25.5 78 -227.5 (drink, chat); home 39.5 78 -207.5 (-) | 3 |
+| keep_baker (ambient) | baker | baker | main 60.5 78 -209.5 (arrange, serve, carry); break 53.5 79 -223.5 (eat, look); home 64.5 78 -206.5 (-) | 3 |
+| keep_books (ambient) | bookseller | shop | main 42.5 78 -197.5 (read, arrange, ledger); evening 26.5 78 -233.5 (drink, chat); home 47.5 78 -198.5 (-) | 3 |
+| keep_butcher (ambient) | butcher | shop | main 78.5 78 -229.5 (serve, arrange, gut_fish); evening 57.5 65 -289.5 (drink, chat); home 82.5 78 -228.5 (-) | 3 |
+| keep_clock (ambient) | clockmaker | shop | main 22.5 78 -191.5 (polish, arrange, ledger); evening 23.5 78 -237.5 (drink, chat); home 20.5 78 -194.5 (-) | 3 |
+| keep_cobbler (ambient) | cobbler | shop | main -33.5 78 -166.5 (hammer, arrange, serve); evening 10.5 78 -90.5 (drink, chat); home -30.5 78 -168.5 (-) | 3 |
+| keep_jeweller (ambient) | jeweller | shop | main 23.5 78 -202.5 (polish, arrange, count); evening 25.5 78 -235.5 (drink, chat); home 17.5 78 -201.5 (-) | 3 |
+| keep_potter (ambient) | potter | shop | main -25.5 78 -151.5 (arrange, serve, polish); evening 11.5 78 -92.5 (drink, chat); home -22.5 78 -146.5 (-) | 3 |
+| keep_saddler (ambient) | saddler | shop | main -57.5 78 -149.5 (arrange, polish, serve); home -50.5 78 -146.5 (-) | 1 |
+| keep_tailor (ambient) | tailor | shop | main -18.5 78 -129.5 (arrange, count, serve); evening 12.5 78 -95.5 (drink, chat); home -23.5 78 -130.5 (-) | 3 |
+| lamp_lighter | lamplighter | lamps | main 22.5 65 -275.5 (polish, look); home 65.5 65 -267.5 (-); lamp_01_on 35.5 68.5 -270.5 (light_lamp); lamp_01_off 35.5 68.5 -270.5 (light_lamp); lamp_02_on 35.5 68.5 -270.5 (light_lamp); lamp_02_off 35.5 68.5 -270.5 (light_lamp); lamp_03_on 28.5 68.5 -270.5 (light_lamp); lamp_03_off 28.5 68.5 -270.5 (light_lamp); lamp_04_on 29.5 71.5 -263.5 (light_lamp); lamp_04_off 29.5 71.5 -263.5 (light_lamp); lamp_05_on 22.5 65 -293.5 (light_lamp); lamp_05_off 22.5 65 -293.5 (light_lamp); lamp_06_on 23.5 65 -300.5 (light_lamp); lamp_06_off 23.5 65 -300.5 (light_lamp); lamp_07_on 12.5 65 -292.5 (light_lamp); lamp_07_off 12.5 65 -292.5 (light_lamp); lamp_08_on 8.5 65 -300.5 (light_lamp); lamp_08_off 8.5 65 -300.5 (light_lamp); lamp_09_on -2.5 65 -300.5 (light_lamp); lamp_09_off -2.5 65 -300.5 (light_lamp); lamp_10_on -7.5 65 -294.5 (light_lamp); lamp_10_off -7.5 65 -294.5 (light_lamp) | 42 |
+| lamplighter_town (ambient) | lamplighter | lamps | main 29.5 79 -149.5 (light_lamp, look); home 29.5 78 -114.5 (-); lamp_01_on 60.5 78 -216.5 (light_lamp); lamp_01_off 60.5 78 -216.5 (light_lamp); lamp_02_on 48.5 78 -215.5 (light_lamp); lamp_02_off 48.5 78 -215.5 (light_lamp); lamp_03_on 36.5 78 -195.5 (light_lamp); lamp_03_off 36.5 78 -195.5 (light_lamp); lamp_04_on 28.5 78 -194.5 (light_lamp); lamp_04_off 28.5 78 -194.5 (light_lamp); lamp_05_on 27.5 78 -199.5 (light_lamp); lamp_05_off 27.5 78 -199.5 (light_lamp); lamp_06_on 55.5 78 -188.5 (light_lamp); lamp_06_off 55.5 78 -188.5 (light_lamp); lamp_07_on 76.5 78 -200.5 (light_lamp); lamp_07_off 76.5 78 -200.5 (light_lamp) | 30 |
+| landlady (ambient) | landlady | publican | main 70.5 65 -268.5 (serve, count, sweep); home 67.5 65 -270.5 (-) | 1 |
+| larder | innkeeper | inside | main 19.5 78 -231.5 (look) | 0 |
+| lark | pet keeper | inside | main -203.5 71 82.5 (look, feed_hens); home -202.5 71 81.5 (-) | 1 |
+| ledger | registrar | stays | main -1.5 79 -163.5 (ledger, count) | 0 |
+| librarian (ambient) | librarian | clerk | main 68.5 78 -150.5 (read, arrange, ledger); break 60.5 78 -175.5 (eat, look); home 67.5 78 -152.5 (-) | 2 |
+| lighthouse_keeper | lighthouse keeper | inside | main 112.5 75 -473.5 (polish, spyglass, look); home 121.5 75 -481.5 (-); light_up 110.5 75 -479.5 (light_lamp); put_out 110.5 75 -479.5 (light_lamp) | 3 |
+| liquidator | crystal liquidator | stays | main 40.5 78 -180.5 (count, polish) | 0 |
+| lost_tourist | tourist | tourist | main 55.5 78 -217.5 (read, look); sights 44.5 78 -256.5 (look, spyglass); evening 23.5 78 -231.5 (drink, chat) | 3 |
+| lumberjack | woodcutter | homebody | main 234.5 71 -195.5 (chop, carry); home 226.5 71 -196.5 (look) | 1 |
+| market_porter (ambient) | porter | worker | main 44.5 78 -229.5 (sack, carry); break 51.5 78 -222.5 (eat, look); home 84.5 78 -194.5 (-) | 2 |
+| merchant | merchant | inside | main -8.5 65 -286.5 (count, arrange, carry); home -7.5 65 -281.5 (-) | 1 |
+| miller (ambient) | miller | worker | main -230.5 71 110.5 (sack, carry, look); break -203.5 71 99.5 (eat, look); home -234.5 71 110.5 (-) | 2 |
 | mushroom_forager | forager | stays | main 305.5 84 -195.5 (forage, look) | 0 |
-| ore_ledger | assayer | stays | main 38.5 81 89.5 (weigh, ledger) | 0 |
-| painter | painter | worker | main 46.5 78 -256.5 (paint, look); break 53.5 78 -221.5 (eat, look); home -1.5 78 -221.5 (-) | 2 |
-| pet_scout | pet scout | homebody | main -169.5 71 93.5 (look, read) | 0 |
-| quarry_broker | quarry broker | stays | main 26.5 81 105.5 (weigh, count) | 0 |
-| quartermaster | quartermaster | stays | main 18.5 78 -132.5 (ledger, arrange) | 0 |
-| quay_porter (ambient) | porter | worker | main -13.5 65 -281.5 (sack, carry); break 4.5 65 -278.5 (eat, look) | 1 |
-| rivet | shipwright | worker | main 112.5 65 -294.5 (hammer, saw); work 111.5 65 -286.5 (saw, hammer); break 72.5 65 -276.5 (eat, look) | 3 |
-| rook | chess hustler | idler | main 47.5 78 -145.5 (read, look); break 40.5 78 -155.5 (eat, look); evening 24.5 78 -229.5 (drink, chat); home 57.5 78 -125.5 (-) | 4 |
-| shanty_busker | busker | busker | main 50.5 65 -295.5 (music, look) | 0 |
+| net_maker (ambient) | net maker | worker | main -21.5 65 -268.5 (mend_net, haul_net); break 15.5 65 -273.5 (eat, look); evening 64.5 65 -289.5 (drink, chat); home -26.5 65 -269.5 (-) | 4 |
+| ore_ledger | assayer | inside | main 47.5 81 89.5 (weigh, ledger); home 44.5 81 88.5 (-) | 1 |
+| painter | painter | worker | main 46.5 78 -256.5 (paint, look); break 53.5 78 -221.5 (eat, look); evening 25.5 78 -231.5 (drink, chat); home 3.5 78 -226.5 (-) | 4 |
+| pet_scout | pet scout | homebody | main -169.5 71 93.5 (look, read); home -176.5 71 82.5 (-) | 1 |
+| quarry_broker | quarry broker | inside | main 26.5 81 105.5 (weigh, count); home 18.5 81 94.5 (look) | 1 |
+| quartermaster | quartermaster | stays | main 8.5 78 -128.5 (ledger, arrange) | 0 |
+| quay_porter (ambient) | porter | worker | main 99.5 65 -295.5 (sack, carry); break 70.5 65 -276.5 (eat, look); home 69.5 65 -270.5 (-); stack 94.5 65 -299.5 (carry) | 4 |
+| recruit_a (ambient) | recruit | drill | main 48.5 85 182.5 (drill, look); break 43.5 85 205.5 (eat, look); home 44.5 85 185.5 (look) | 2 |
+| recruit_b (ambient) | recruit | drill | main 48.5 85 187.5 (drill, look); break 41.5 85 207.5 (eat, look); home 44.5 85 186.5 (look) | 2 |
+| rivet | shipwright | inside | main 114.5 65 -287.5 (hammer, saw); home 71.5 65 -268.5 (-); hull 112.5 65 -296.5 (hammer) | 2 |
+| rook | chess hustler | idler | main 47.5 78 -145.5 (read, look); break 40.5 78 -155.5 (eat, look); evening 23.5 78 -235.5 (drink, chat); home 82.5 78 -106.5 (-) | 4 |
+| sailmaker (ambient) | sailmaker | worker | main -15.5 65 -268.5 (mend_sail, carry); break 13.5 65 -271.5 (eat, look); home -13.5 65 -271.5 (-) | 2 |
+| sawyer (ambient) | sawyer | worker | main 192.5 71 -193.5 (saw, carry, chop); break 210.5 71 -192.5 (eat, look); home 189.5 71 -194.5 (-) | 2 |
+| shanty_busker | busker | busker | main 50.5 65 -295.5 (music, look); home 67.5 65 -268.5 (-) | 1 |
+| ship_chandler (ambient) | ship's chandler | shop | main -22.5 65 -290.5 (arrange, count, serve); evening 61.5 65 -289.5 (drink, chat); home -23.5 65 -282.5 (-) | 3 |
 | slag_poet | slag poet | stays | main 53.5 81 96.5 (read, look) | 0 |
-| stall_brine | salt seller | keeper | main 12.5 65 -284.5 (arrange, serve, count); break 4.5 65 -282.5 (eat, look) | 1 |
-| stall_cloth (ambient) | clothier | keeper | main 70.5 78 -236.5 (arrange, count, serve); break 57.5 78 -221.5 (eat, look); home 78.5 78 -196.5 (-) | 2 |
-| stall_crumb | baker | baker | main 0.5 65 -284.5 (arrange, serve, count); break 6.5 65 -278.5 (eat, look) | 1 |
-| stall_flowers (ambient) | flower seller | keeper | main 71.5 78 -219.5 (arrange, serve, polish); break 55.5 78 -219.5 (eat, look) | 1 |
-| stall_honey (ambient) | honey seller | keeper | main 38.5 78 -220.5 (arrange, serve, count); break 53.5 78 -219.5 (eat, look); home -20.5 78 -196.5 (-) | 2 |
-| stall_tack | seller of odds and ends | keeper | main 6.5 65 -273.5 (arrange, count, polish); break 8.5 65 -282.5 (eat, look) | 1 |
-| street_sweeper | street sweeper | sweeper | main 70.5 65 -297.5 (sweep); break 63.5 65 -294.5 (eat, look); sweep1 58.5 65 -297.5 (sweep); sweep2 82.5 65 -297.5 (sweep) | 6 |
-| surveyor | surveyor | stays | main 32.5 81 256.5 (look, ledger) | 0 |
-| timber_clerk | timber clerk | stays | main 209.5 71 -190.5 (ledger, look) | 0 |
-| town_crier | town crier | crier | main 42.5 65 -283.5 (ring_bell, announce); work 46.5 65 -301.5 (ring_bell, announce) | 1 |
-| trader | trader | stays | main 48.5 78 -227.5 (arrange, serve, count) | 0 |
-| vince | casino host | stays | main 37.5 78 -137.5 (count, look) | 0 |
+| stable_hand (ambient) | stable hand | worker | main 38.5 78 -82.5 (carry, sweep, look); break 37.5 78 -106.5 (eat, look); home 31.5 78 -81.5 (-) | 2 |
+| stall_brine | salt seller | keeper | main 12.5 65 -284.5 (arrange, serve, count); break 4.5 65 -282.5 (eat, look); home 73.5 65 -271.5 (-) | 2 |
+| stall_cloth (ambient) | clothier | keeper | main 70.5 78 -236.5 (arrange, count, serve); break 57.5 78 -221.5 (eat, look); evening 22.5 78 -229.5 (drink, chat); home 79.5 78 -146.5 (-) | 4 |
+| stall_crumb | baker | baker | main 0.5 65 -284.5 (arrange, serve, count); break 6.5 65 -278.5 (eat, look); home 70.5 65 -272.5 (-) | 3 |
+| stall_flowers (ambient) | flower seller | keeper | main 71.5 78 -219.5 (arrange, serve, polish); break 55.5 78 -219.5 (eat, look); evening 24.5 78 -229.5 (drink, chat); home 84.5 78 -122.5 (-) | 4 |
+| stall_gear (ambient) | tinker | keeper | main 62.5 78 -231.5 (arrange, polish, count); break 55.5 80 -223.5 (eat, look); home 19.5 78 -238.5 (-) | 2 |
+| stall_honey (ambient) | honey seller | keeper | main 38.5 78 -220.5 (arrange, serve, count); break 53.5 78 -219.5 (eat, look); evening 22.5 78 -233.5 (drink, chat); home -22.5 78 -201.5 (-) | 4 |
+| stall_produce (ambient) | greengrocer | keeper | main 48.5 78 -231.5 (arrange, serve, carry); break 57.5 79 -223.5 (eat, look); home -33.5 78 -226.5 (-) | 2 |
+| stall_tack | seller of odds and ends | keeper | main 6.5 65 -273.5 (arrange, count, polish); break 8.5 65 -282.5 (eat, look); home 73.5 65 -268.5 (-) | 2 |
+| street_sweeper | street sweeper | sweeper | main 70.5 65 -297.5 (sweep); break 63.5 65 -294.5 (eat, look); home 68.5 65 -267.5 (-); sweep1 58.5 65 -297.5 (sweep); sweep2 82.5 65 -297.5 (sweep) | 8 |
+| surveyor | surveyor | inside | main 32.5 81 256.5 (look, ledger); home 29.5 81 257.5 (-) | 1 |
+| tavern_keeper (ambient) | tavern keeper | publican | main 5.5 78 -95.5 (serve, polish, count) | 0 |
+| timber_clerk | timber clerk | inside | main 209.5 71 -198.5 (ledger, look); home 212.5 71 -197.5 (-) | 1 |
+| town_crier | town crier | crier | main 42.5 65 -283.5 (ring_bell, announce); work 46.5 65 -301.5 (ring_bell, announce); home 68.5 65 -272.5 (-) | 2 |
+| trader | trader | inside | main -15.5 78 -223.5 (arrange, serve, count); home -20.5 78 -226.5 (-) | 1 |
+| vince | casino host | stays | main 39.5 78 -126.5 (count, look) | 0 |
+| warehouse_keeper (ambient) | warehouse keeper | worker | main 95.5 65 -281.5 (ledger, carry, count); break 72.5 65 -276.5 (eat, look); evening 59.5 65 -287.5 (drink, chat); home 101.5 65 -282.5 (-) | 4 |
+| watch_north (ambient) | night watch | watch | main 28.5 78 -242.5 (look, ring_bell); change 30.5 78 -239.5 (look, chat); home 25.5 78 -247.5 (-); watch1 12.5 78 -242.5 (look, ring_bell); watch2 28.5 78 -226.5 (look, ring_bell); watch3 44.5 78 -242.5 (look, ring_bell) | 11 |
+| watch_south (ambient) | night watch | watch | main 16.5 78 -77.5 (look, ring_bell); home 28.5 78 -71.5 (-); watch1 32.5 78 -77.5 (look, ring_bell); watch2 0.5 78 -79.5 (look, ring_bell); watch3 18.5 78 -93.5 (look, ring_bell) | 8 |
 
 ## Ambient cast
 
 | id | name | title | skin | from |
 |---|---|---|---|---|
+| apprentice | Nico Adze | Shipwright's Apprentice | life_apprentice | people.py |
+| citizen_captain | Old Captain Brack | Retired Captain | life_captain | people.py |
+| citizen_gardener | Rosalind Thorne | Gardener | life_gardener | people.py |
+| citizen_mason | Bram Ashlar | Stonemason | life_mason | people.py |
+| citizen_scribe | Edwin Scrivener | Scribe | life_scribe | people.py |
+| citizen_widow | Widow Marrow | Townswoman | life_widow | people.py |
 | court_water | Jory Well | Water Carrier | life_carrier | derived |
+| craft_carpenter | Ewan Joist | Carpenter | life_carpenter | people.py |
+| craft_cooper | Hilde Stave | Cooper | life_cooper | people.py |
+| customs_officer | Barnabas Seal | Customs Officer | life_customs | people.py |
+| farmhand | Lene Furrow | Farmhand | life_farmhand | people.py |
+| gate_guard | Piet Halberd | Gate Guard | life_gate_guard | people.py |
 | gull_angler | Sal Brine | Angler | life_fisher | derived |
 | gull_caulker | Bram Pitch | Boat Caulker | life_docker | stage note |
 | gull_gutter | Rook Haddock | Fish Gutter | life_gutter | stage note |
 | gull_netmender | Pell Knotley | Net Mender | life_netmender | stage note |
+| gull_rower_a | Ivo Gaff | Fisherman | life_rower_ivo | people.py |
+| gull_rower_b | Kerra Sprat | Fisherwoman | life_rower_kerra | people.py |
+| harbour_cooper | Hamish Hoop | Cooper | life_harbour_cooper | people.py |
+| harbour_publican | Old Pike | Tavern Keeper | life_harbour_publican | people.py |
+| journeyman | Corwin Ash | Journeyman Smith | life_journeyman | people.py |
+| keep_apothecary | Ilse Mortar | Apothecary | life_apothecary | people.py |
+| keep_baker | Hesper Crust | Baker | life_town_baker | people.py |
+| keep_books | Quentin Folio | Bookseller | life_bookseller | people.py |
+| keep_butcher | Magda Cleaver | Butcher | life_butcher | people.py |
+| keep_clock | Ottilie Spring | Clockmaker | life_clockmaker | people.py |
+| keep_cobbler | Jory Welt | Cobbler | life_cobbler | people.py |
+| keep_jeweller | Sabine Facet | Jeweller | life_jeweller | people.py |
+| keep_potter | Aldo Slip | Potter | life_town_potter | people.py |
+| keep_saddler | Gideon Strap | Saddler | life_saddler | people.py |
+| keep_tailor | Perrin Hem | Tailor | life_tailor | people.py |
+| lamplighter_town | Nell Taper | Lamplighter | life_lamplighter | people.py |
+| landlady | Mother Hulda | Landlady | life_landlady | people.py |
+| librarian | Agathe Vellum | Librarian | life_librarian | people.py |
 | market_porter | Big Ned | Porter | life_porter | derived |
+| miller | Bertram Grist | Miller | life_miller | people.py |
+| net_maker | Ansel Mesh | Net Maker | life_net_maker | people.py |
 | quay_porter | Corra Hale | Porter | life_docker | derived |
+| recruit_a | Dace Flint | Recruit | life_recruit_dace | people.py |
+| recruit_b | Wyn Ardent | Recruit | life_recruit_wyn | people.py |
+| sailmaker | Ruth Canvas | Sailmaker | life_sailmaker | people.py |
+| sawyer | Ulf Kerf | Sawyer | life_sawyer | people.py |
+| ship_chandler | Morwen Cleat | Ship's Chandler | life_ship_chandler | people.py |
+| stable_hand | Oswin Mane | Stable Hand | life_stable_hand | people.py |
 | stall_cloth | Ida Bolt | Clothier | life_clothier | stage note |
 | stall_flowers | Daisy Fenn | Flower Seller | life_herbalist | stage note |
+| stall_gear | Tamsin Gimlet | Tinker | life_tinker | stall 1 |
 | stall_honey | Meg Comb | Honey Seller | life_chandler | stage note |
+| stall_produce | Nell Parsley | Greengrocer | life_grocer | stall 0 |
+| tavern_keeper | Rolf Tankard | Tavern Keeper | life_tavern_keeper | people.py |
+| warehouse_keeper | Dagny Tally | Warehouse Keeper | life_warehouse | people.py |
+| watch_north | Warden Brisk | Night Watch | life_watch_brisk | people.py |
+| watch_south | Sergeant Holt | Night Watch | life_watch_holt | people.py |
 
 ## Events
 
@@ -90,3 +176,15 @@ day and its walks; the jar reads `quests-life.json`.
 | catch_in | fishmonger | 22500-2500 | at first light the catch comes in: a call, fish on the tables, people come to look; a player who comes by gets a fish |
 | street_song | shanty_busker | 6000-11500 | the busker strikes up a song; the people near come and stand round; a player who listened to the end and claps (clicks him) gets a share of the hat and an encore |
 | crier_news | town_crier | 1000-11500 | the crier rings his bell and cries the island's real news: who came ashore today, how many are about, the weather, the hour |
+
+## The nights
+
+Where each NPC is at midnight: 75 asleep, 4 at the bar, 3 at work, 1 evening, 3 home, 6 seated, 9 service.
+
+- mushroom_forager: at its post all night (its day keeps it there (stay))
+- slag_poet: at its post all night (its day keeps it there (stay))
+
+## Left out
+
+- watch_south: post change lies beyond the routine's range, dropped
+- citizen_scribe: post evening lies beyond the routine's range, dropped

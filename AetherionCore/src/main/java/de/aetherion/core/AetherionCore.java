@@ -59,6 +59,7 @@ public final class AetherionCore extends JavaPlugin {
     private IslandsHost islandsHost;
     private de.aetherion.core.world.WorldDecor worldDecor;
     private de.aetherion.core.world.WorldSeats worldSeats;
+    private de.aetherion.core.world.scene.SceneEngine sceneEngine;
     private de.aetherion.core.exile.ExileQuay exileQuay;
     private RaidRoster raidRoster;
     private RaidBans raidBans;
@@ -226,6 +227,16 @@ public final class AetherionCore extends JavaPlugin {
             worldSeats = new de.aetherion.core.world.WorldSeats(this);
             worldSeats.start();
         }
+        // the moving half a world brings in its scenes.json (the main island's cog, boats, lamps by the hour); none,
+        // no cost; switched off (scenes.enabled) its lamps burn and nothing moves
+        sceneEngine = new de.aetherion.core.world.scene.SceneEngine(this, worldDecor);
+        sceneEngine.start();
+        PluginCommand sceneCmd = getCommand("scene");
+        if (sceneCmd != null) {
+            de.aetherion.core.world.scene.SceneCommand scenes = new de.aetherion.core.world.scene.SceneCommand(sceneEngine);
+            sceneCmd.setExecutor(scenes);
+            sceneCmd.setTabCompleter(scenes);
+        }
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileVials(), this);
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.exile.ExileSummons(this), this);
         // small birds now and then, flying past or sitting about, on every server (Robb 2026-12-06)
@@ -308,6 +319,10 @@ public final class AetherionCore extends JavaPlugin {
         }
         if (raidBans != null) {
             raidBans.stop();
+        }
+        if (sceneEngine != null) {
+            sceneEngine.stop();
+            sceneEngine = null;
         }
         if (worldSeats != null) {
             worldSeats.stop();

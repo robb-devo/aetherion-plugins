@@ -1,0 +1,11 @@
+# Self-naming sweep (round islelife, 2026-12-17): leaf-by-leaf patch draft for NPC lines that live only in a
+# server's plugin YAML. Format: <plugin folder>/<file>: { <yaml.path>: "<new text>" }.
+#
+# Result of the sweep over the live copies of every plugin YAML: no NPC line there names its speaker first.
+# Every self-naming line found sits in the jars (Java sources and AetherionQuests lang/de.yml, which the plugin
+# reads from the jar, not from its folder), so the new jars carry all the rewrites and nothing below needs patching.
+# Checked: the quest NPC dialogues (dialog ids only, the lines are in the jar), the NPC editor's pages, the isle
+# casts and crews, the Origin island's explore/tales/cast files, the Hub config, the boss files.
+# Left as they are (a decision for Robb, not a self-introduction): boss taunts in BossEngine bosses/*.yml put the
+# boss's name in front as a chat speaker tag ("The Frostbound: ..."); a boss has no badge to carry it.
+patch: {}

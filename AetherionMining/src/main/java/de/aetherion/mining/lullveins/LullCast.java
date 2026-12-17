@@ -1018,7 +1018,9 @@ final class LullCast implements Listener {
 
     private Menu kalle(Player player) {
         boolean de = LullText.de(player);
-        String opener = de ? "Kalle, Kurbel, Kette. In der Reihenfolge." : "Kalle, crank, chain. In that order.";
+        // not his own name first (the badge carries it): who comes first at the cage, in his order
+        String opener = de ? "Ich, die Kurbel, die Kette. In der Reihenfolge."
+                : "Me, the crank, the chain. In that order.";
         List<Topic> topics = List.of(
                 new Topic("todo", "What do I do down here?", "Was mach ich hier unten?", NamedTextColor.YELLOW, true,
                         loop(false, false), loop(true, false)),

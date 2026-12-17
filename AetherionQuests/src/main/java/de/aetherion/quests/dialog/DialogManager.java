@@ -1552,7 +1552,7 @@ public class DialogManager implements Listener {
         )) {
 
             return new String[] {
-                    "Quartermaster. I need §e20 coal§f from the §eShabby Mine§f, down in Southridge.",
+                    "The harbour stores need §e20 coal§f from the §eShabby Mine§f, down in Southridge.",
                     "The yellow arrow up top shows the way."
             };
 
@@ -1569,7 +1569,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("lumberjack_flavor")) {
             return new String[] {
-                    "I'm the Forager, {player}. Felling is simple: hit the trunk with your axe. Every hit cuts the notch deeper.",
+                    "Felling is simple, {player}: hit the trunk with your axe. Every hit cuts the notch deeper.",
                     "Now and then a spot on the trunk glows gold. Hit it and that hit counts double.",
                     "When the notch is through, the tree falls away from you. Better axes need fewer hits.",
                     "Three oak and two sticks make a Kindling Hatchet. The Recipe Book has it."
@@ -1593,7 +1593,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("fisher_intro")) {
             return new String[] {
-                    "Tackle. I teach fishing on this pier, {player}.",
+                    "I teach fishing on this pier, {player}.",
                     "Cast your rod into the water and wait. When a fish bites, a bar appears.",
                     "Reel in as soon as it turns green: §eREEL§f. Miss the green and the fish is gone.",
                     "Catch §efive§f fish, then come back. The Fishmonger sells rods."
@@ -1627,7 +1627,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("lark_intro")) {
             return new String[] {
-                    "Lark. Pets are my thing. And that one's my parrot, not yours.",
+                    "Pets are my thing. And that one's my parrot, not yours.",
                     "Wild pets live in their own habitats around the island. Some roam right here on the fields.",
                     "Hold a §eCatch Sphere§f, look at a wild pet and §eright-click§f to throw it.",
                     "Equip your catch in Journal › Character › Pets. It follows you, fights with you and levels with you.",
@@ -1675,14 +1675,14 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("vex_intro")) {
             return new String[] {
-                    "Sergeant Vex. Ten hostiles past the §cBorderlands§f gate, any kind.",
+                    "Listen up. Ten hostiles past the §cBorderlands§f gate, any kind.",
                     "Armour on, blade in hand. Move, {player}."
             };
         }
 
         if (dialogId.equalsIgnoreCase("booster_tutor_intro")) {
             return new String[] {
-                    "Ah, a new face! I'm Temper. In my forge, good gear becomes great gear.",
+                    "Ah, a new face! In my forge, good gear becomes great gear.",
                     "Boosters make an item better at one thing: more damage, more health, more wood per tree.",
                     "You socket them at the §eAnvil§f. There's one right here, and you carry one in your Journal.",
                     "Item on top, booster into a free slot below. Taking it out is one click. Nothing breaks.",
@@ -1693,7 +1693,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("rite_keeper_intro")) {
             return new String[] {
-                    "I'm the Rite Warden. I call up the old bosses of the Borderlands. You put them down.",
+                    "I call up the old bosses of the Borderlands. You put them down.",
                     "I tie you a spirit catcher: what you kill out here leaves its essence in it. Fifteen fill a vial, a §cBorderlands Spirit§f, and the arrow leads you to the altar.",
                     "Hold the vial and right-click the grey powder. Ten seconds later the boss is there. Beat it once and you've passed."
             };
@@ -1701,7 +1701,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("arena_proctor_intro")) {
             return new String[] {
-                    "Proctor. This ring used to mean something. Then people got careful.",
+                    "This ring used to mean something. Then people got careful.",
                     "Borderlands vials are the starter kit. The Crypt brews a stronger strain.",
                     "Bring me a Crypt Spirit, {player}. I'll study it. Carefully. Probably."
             };
@@ -1709,7 +1709,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("ledger_intro")) {
             return new String[] {
-                    "Miss Ledger, Capital records. Let me show you how you grow here.",
+                    "I keep the Capital's records. Let me show you how you grow here.",
                     "Everything you do trains a skill: chopping trains Foraging, digging Mining, fighting Combat.",
                     "All your skills together raise your §eLevel§f. And every skill grows a §dskill tree§f.",
                     "Open Journal › Character › §dSkills§f, pick a skill and learn its first node.",
@@ -1721,7 +1721,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("rook_intro")) {
             return new String[] {
-                    "Hello, I'm Rook. I prepare adventurers for the dungeons under the island.",
+                    "Hello. I prepare adventurers for the dungeons under the island.",
                     "Before I take anyone down there, I need ten bones. Think of it as homework: if you can't handle skeletons up here, you can't handle them down there.",
                     "Bring me the bones, and I'll tell you everything I know about surviving a dungeon."
             };
@@ -1746,7 +1746,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("dust_intro")) {
             return new String[] {
-                    "Hi! I'm Dust. I build and fix the paths between the Capital and everywhere else.",
+                    "Hi! I build and fix the paths between the Capital and everywhere else.",
                     "Right now I need thirty cobblestone. Roads don't grow by themselves, unfortunately.",
                     "Bring me the stone and I'll put it to good use. Next time you walk somewhere nice, you might be walking on your own cobble."
             };
@@ -1755,7 +1755,7 @@ public class DialogManager implements Listener {
         // Retired errands (2026-11-29): one line of who they are, and where a newcomer goes next.
         if (dialogId.equalsIgnoreCase("quartermaster_flavor")) {
             return new String[] {
-                    "Quartermaster. Harbour stores. Crates in, crates out, and no list ever adds up.",
+                    "I keep the harbour stores. Crates in, crates out, and no list ever adds up.",
                     "Fresh off the ferry? The §eCraftsman§f at Temper's forge on the Mines road makes your next pick."
             };
         }
@@ -1780,14 +1780,14 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("dust_flavor")) {
             return new String[] {
-                    "Hi! I'm Dust. I build and fix the paths between the Capital and everywhere else.",
+                    "Hi! I build and fix the paths between the Capital and everywhere else.",
                     "One day there'll be a stone path from the harbour to the summit. I'll be the first to walk it."
             };
         }
 
         if (dialogId.equalsIgnoreCase("lark_intro_grad")) {
             return new String[] {
-                    "Lark. Pets are my thing. And that one's my parrot, not yours.",
+                    "Pets are my thing. And that one's my parrot, not yours.",
                     "You caught one on Morningbell? Good. Out here the wild ones live in their own corners: woods, meadows, coast.",
                     "Journal › Character › Pets says who lives where. Catch §eone§f wild one out here, then come back to me."
             };
@@ -1801,7 +1801,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("dock_whisper_intro")) {
             return new String[] {
-                    "Hello. People call me Dock Whisper, because I talk to the water. Sometimes it talks back.",
+                    "Hello. I talk to the water here. Sometimes it talks back.",
                     "Tackle on the pier teaches you to fish. On rare days your line glows purple. That's a Mythic Water Dragon, and only you can catch it.",
                     "And if you ever fish up a strange old vial, don't shake it and don't open it. Bring it to someone who knows."
             };
@@ -1841,7 +1841,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("canopy_clerk_intro")) {
             return new String[] {
-                    "Hollis Frost, Frostpine Lodge. I take isle wood, compressed. Not harbour leftovers.",
+                    "I buy for the Frostpine Lodge. Isle wood, compressed. Not harbour leftovers.",
                     "You're past the Ranger's Gate, so you've got the hands. One Compressed Oak, one Birch, one Spruce.",
                     "Three samples, a fat payout and a booster. Then go chop, {player}."
             };
@@ -1849,7 +1849,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("dock_scaler_intro")) {
             return new String[] {
-                    "I'm the Dock Scaler. I weigh and record every fish that comes into this harbour.",
+                    "I weigh and record every fish that comes into this harbour.",
                     "If your Fishing skill is level ten or higher, I have a job for you.",
                     "Bring me three Compressed Cod for my samples. I pay properly, and my clipboard will finally be happy."
             };
@@ -1973,7 +1973,7 @@ public class DialogManager implements Listener {
 
         if (dialogId.equalsIgnoreCase("rivet_intro")) {
             return new String[] {
-                    "Hello there! I'm Rivet. I keep the ships in this harbour from falling apart."
+                    "Hello there! I keep the ships in this harbour from falling apart."
             };
         }
 
@@ -2002,14 +2002,14 @@ public class DialogManager implements Listener {
             }
             return de.aetherion.quests.lang.LangPack.dialogs(player, "town_crier_intro.default", new String[] {
                     "Hear ye, hear ye! {player} approaches! Probably on purpose!",
-                    "Hollis. Town Crier. If it's news, I shout it. If it isn't, I shout it anyway.",
+                    "If it's news, I shout it. If it isn't, I shout it anyway.",
                     "Today: the harbour stands, the bells rang on time, nobody fell in."
             });
         }
 
         if (dialogId.equalsIgnoreCase("street_sweeper_intro")) {
             return new String[] {
-                    "Bram. I sweep. Mind the pile, {player}, that's a morning's work."
+                    "I sweep. Mind the pile, {player}, that's a morning's work."
             };
         }
 
@@ -2031,12 +2031,12 @@ public class DialogManager implements Listener {
             }
             return night
                     ? de.aetherion.quests.lang.LangPack.dialogs(player, "lamp_lighter_intro.night", new String[] {
-                            "Evening, {player}. Wick. Lamps are my business.",
+                            "Evening, {player}. Lamps are my business.",
                             "Every lantern in the harbour stays lit till dawn. Old law.",
                             "Stay in the light. That's what it's for."
                     })
                     : de.aetherion.quests.lang.LangPack.dialogs(player, "lamp_lighter_intro.day", new String[] {
-                            "Morning, {player}. Wick. Lamplighter.",
+                            "Morning, {player}. I light the lamps round here.",
                             "Daytime's my off-shift. I polish glass and trim wicks.",
                             "Find me after sunset. That's when the job starts."
                     });
@@ -2385,7 +2385,7 @@ public class DialogManager implements Listener {
 
     private String[] craftsmanIntroLines(Player player) {
         return new String[] {
-                "Hm. Craftsman. Everything you build starts in the §aRecipe Book§f.",
+                "Hm. Everything you build starts in the §aRecipe Book§f.",
                 "Open Journal › Workshop › §aRecipes§f. Every blueprint is in there.",
                 "A recipe always works the same: the old piece goes in the middle, the materials around it.",
                 "Make a §fMining Pickaxe§f: your Simple Pickaxe in the middle, coal around it. Bring it here."
@@ -2397,11 +2397,11 @@ public class DialogManager implements Listener {
                 && QuestStoryGate.questCompleted(player, questManager, "pocket_zoo");
         if (larkDone) {
             return de.aetherion.quests.lang.LangPack.dialogs(player, "farmer_intro.lark_done", new String[] {
-                    "Farmer. Break wheat until you have §e48§f. Birds land? §eClick§f them away."
+                    "Break wheat until you have §e48§f. Birds land? §eClick§f them away."
             });
         }
         return de.aetherion.quests.lang.LangPack.dialogs(player, "farmer_intro.default", new String[] {
-                "Farmer. Break wheat until you have §e48§f. Birds land? §eClick§f them away.",
+                "Break wheat until you have §e48§f. Birds land? §eClick§f them away.",
                 "§eLark§f does pets on the same fields, the arrow tells you when."
         });
     }
@@ -2451,7 +2451,7 @@ public class DialogManager implements Listener {
     /** First fifteen minutes (2026-11-29): where the ore is, which your pick breaks, and what the shift pays. */
     private static String[] foremanStart(Player player) {
         return de.aetherion.quests.lang.LangPack.dialogs(player, "foreman_intro.start", new String[] {
-                "Shaft Foreman. Your pick breaks coal and copper already, iron not yet.",
+                "Your pick breaks coal and copper already, iron not yet.",
                 "Mine §e16 ore§f in here and I pay your shift in iron, {player}."
         });
     }
