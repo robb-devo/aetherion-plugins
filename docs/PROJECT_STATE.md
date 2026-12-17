@@ -6019,11 +6019,11 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
 
-## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
+## The new Foraging Isle (PR #473, 2026-12-17; built in the cloud by Opus in Fable's way; LIVE on mmo-r since 12:01 CET, round `forageisle`)
 
 Our own Foraging Isle for mmo-r's `world`, to replace the old bought isle in its box (x 496..1071, z -528..31). It
 exists as a generator, as a stage of region files, as config drafts and as the Java that runs it (gates, lift, cast,
-strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET). Nobody has seen it in a client. Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
+strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CET); live since 12:01 CET the same day. We have not seen it in a client (Robb looks in detail next). Everything is in `docs/foraging/`: `DESIGN.md` (the isle as built), `PROGRESS.md` (the log), `OPUS.md`
 (**the work order for the wiring and the live round**), `HANDOFF.md` (the brief, every recommendation taken).
 
 - **What it is.** The layout "The Old Heart": forests in rings climbing to a summit where the Old Heart stands, a
@@ -6062,8 +6062,24 @@ strand); Robb saw the pictures and said "Gern live bringen" (2026-12-17 10:33 CE
   each gate a step "up the road to the gate". The lesson's end unlocks `/forage` (Hub spawn `forage_isle`). Items
   `MiniMap`: sheet `forage_top` (slot 14), a sheet with a painted tile under the player wins. Retired:
   `ForageIslePaste`, `ForageIsleLight`, the edge rescue.
-- **The live round `forageisle`:** bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`, made from the
-  main island's rounds): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
-  players on the isle's columns go to the landing, the stage is grafted, the configs patched (Foraging `config.yml`
-  and `forage-isle.yml`, Hub pads and `forage_isle` spawn, Quests `npcs.yml` Hollis Frost, Items `pet-habitats.yml`).
-  `rollback.sh` only on Robb's word.
+- **Live: round `forageisle`, 2026-12-17 11:55-12:01 CET** (Robb's go 10:33 CET), main `44cad42b` (PR #473) on all
+  seven servers, all OK, ALL DONE, no rollback. Bundle on branch `claude/forageisle-deploy` (`deploy/forageisle/`,
+  never merged): pack first, then every backend restarts with the jars of one main; on mmo-r, server stopped,
+  players on the isle's columns go to the landing (there were none), the stage is grafted (1,152 chunks replaced,
+  108 shared with a neighbour's box kept in part; 210 props, 6 ropes, 16 seats), the configs patched (Foraging
+  `config.yml` with the `isle-layout` block and `forage-isle.yml` version 2, Hub pads and `forage_isle` spawn, Quests
+  `npcs.yml` Hollis Frost, Items `pet-habitats.yml`; the old files in `backups/forageisle/mmor/cfg`). Rollback only on
+  Robb's word: `staging/forageisle/rollback.sh --server <alias> | --pack | --all`. Served pack `d11c8e98` (was
+  `858d78fe`). Jars: Core `f27a6697`, Items `f03ea53f`, Quests `2d0e2d09`, AetherMobs `39a72157`, BossEngine
+  `9d5e20a3`, Mining `089523d7`, Foraging `ba788e21`, Farming `2393639c`, Fishing `2644a1e9`, Dungeons `19dfbd99`,
+  Beta `1ce242b2`, Hub `fd4d84c9`, Pit `366a760a`, Guilds `896ef4b1`, Tutorial `5a4d80eb`, SamuraiBoss `9b7808f6`,
+  Gnomon `37deb44c`. Proof on mmo-r: WorldDecor 2,730 props in 'world' (2,425 before + 210 + 95 rope lengths),
+  gates 4 (Ranger's Gate 5, Let-Down Bridge 12, Ember Lift 20, Root Arch 30), Ember Lift y 126..140, grid 72x39x70,
+  23 places, 3 updrafts, both pads' arcs, Old Hazel placed. Light pass skipped (the world keeps 4 force-loaded chunks
+  of its own; chunks light on first load). Only error on any server: Essentials "unsupported server version" (old).
+- **After the round:** Pell, Tamsin and Juniper still stood at the old isle's spots (Juniper in the air), their name
+  plates already at the new anchors: `ForageCast` created missing keepers but only re-showed existing ones. Moved at
+  12:10 CET without a restart by FancyNpcs' own console commands on mmo-r (`npc move_to`, `npc rotate`,
+  `fancynpcs save`; script `forageisle/castfix.sh` in the project files); all four keepers saved at their anchors.
+  Fixed in code by PR #474 (a keeper who stands away from its anchor walks over on start, with a log line); that
+  goes live with the next round that ships the Foraging jar.
