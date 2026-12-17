@@ -17,6 +17,9 @@ AetherionHub/tools/mainisle/out/config/ (checked in: drafts for the rewiring rou
   quests-cast.json                 the same spots as a table with facing and group (IsleCast.SEATS), the side
                                    quests' spots (IsleErrands), the lamplighter's lamps
   quests-rounds.json               IsleRounds.ROUTES: a short walk for every NPC that had one, on the real floor
+  quests-life.json                 the people's days (life.py): posts, hours, work, walks, the ambient cast, the
+                                   small events; AetherionQuests bundles it (life/quests-life.json). Also
+                                   quests-life-cast.yml and life.md, and a copy in the out dir for check.py
   items-places.yml                 AetherionItems places.yml: the names on the place plate (drawn places)
   items-pet-habitats.yml           AetherionItems pet-habitats.yml (strict areas + painted zones), the whole file
   items-areas.yml                  AetherionItems areas.yml (Colosseum, Borderlands, Shabby Mine), the whole file
@@ -1472,6 +1475,8 @@ def build(out_dir, cfg=OUT):
     cast["merchant_chest"] = merchant_chest(I, rows, out_dir)
     write(os.path.join(cfg, "quests-cast.json"), json.dumps(cast, indent=1))
     write(os.path.join(cfg, "quests-rounds.json"), json.dumps(rounds(I, rows, out_dir), indent=1))
+    import life                                                         # the people's days, posts and walks
+    life.build(I, rows, out_dir, cfg)
     files, story, const = items(I, rows, cfg)
     for name, text in files.items():
         write(os.path.join(cfg, name), text)

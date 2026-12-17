@@ -878,6 +878,16 @@ CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_tree
           ("pets", check_pets), ("props", check_props), ("paths", check_paths), ("windows", check_windows)]
 
 
+def check_life(d, rep):
+    """The island's people (life.py; places.py writes quests-life.json into the out dir too): every post a cell to
+    stand in, every walk on the floor with a body's width clear, the ambient keepers clear of the talk rooms."""
+    import life
+    life.check_life(d, rep, os.path.join(d.out, "quests-life.json"))
+
+
+CHECKS += [("life", check_life)]
+
+
 def main(argv):
     out = argv[0]
     only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else None
