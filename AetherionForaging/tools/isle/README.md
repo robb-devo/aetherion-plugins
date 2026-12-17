@@ -23,6 +23,9 @@ how to resume: `docs/foraging/PROGRESS.md`.
 | `check.py` | the checks (the main island's, plus pads, rivers, roads, the walk per gate on the ground and over the crowns, the fell per tree and per forest): `python3 check.py <out dir> [--only name,..]`; every push green |
 | `views.py` | pictures through the Morningbell caster: `top`, `iso`, `at`, `look`, `set <names>`, `plan` |
 | `planview.py` | a quick 2-D plan picture from the fields (no blocks): `python3 planview.py <png> [scale] [--forests]` |
+| `places.py` | step 6: the server config drafts into `out/config/` and their proofs (every anchor stands on a floor, the updraft rides are clear, the district grid names every cast spot): `forage-isle.yml` (whole file), `foraging-config.patch.yml`, `hub-config.patch.yml`, `quests-npcs.patch.yml`, `items-pet-habitats.patch.yml`, `forage-districts.bin` (the plugin's grove grid) + `.png`, `places.md`, `places.png`; must end "0 bad" |
+| `export.py` | the stage: region files of the isle's cut box from the world's floor up, `decor.json`, manifest (`"isle": "forage"`, the kept strips), the main island's `graft.py` |
+| `rehearse.py` | the graft rehearsals: `fake` (a made-up world with every case, 18 proofs), `real` (a copy of the surveyed world with the new main island grafted first, then this isle; both pad arcs measured), `views` (pictures of the grafted world) |
 
 ## Imports
 
@@ -39,6 +42,22 @@ main island's own `views.py` / `check.py` are loaded under other names with impo
 - The licensed packs (never in this repository; copies in `/mnt/project-files/mainisland/builds/`):
   `MAINISLE_TREES` = exsilit's `individual schematics` folder, `MAINISLE_ROCKS` = Dannypan's `Stone` folder,
   `MAINISLE_CACHE` = a scratch folder for the parsed packs.
+
+## Stage and rehearsal
+
+```
+python3 isle.py <abs out dir>                                    # full build (~6 min)
+python3 check.py <abs out dir>                                   # must end all green
+python3 places.py <abs out dir>                                  # out/config/; must end "0 bad"
+python3 export.py <abs out dir>                                  # <out dir>/stage
+python3 rehearse.py fake <out dir> <work dir>                    # 18 proofs
+python3 rehearse.py real <out dir> <survey world> <work dir> [main island stage .tar.gz]
+python3 rehearse.py views <work dir> <png dir>
+```
+
+The stage and the rehearsal folders hold the licensed trees and boulders: they stay in `/mnt/project-files/foraging/`
+and scratch folders, never in this repository. `graft.py` (the main island's) takes this stage by the same rules
+(dry run by default, `--apply` with a backup, `--rollback`).
 
 Output goes to the out dir you pass (keep it outside the repository): `dump/` (blocks), `isle.json` (marks, falls,
 notes), `fields.npz` (the 2-D fields), `shots/`.

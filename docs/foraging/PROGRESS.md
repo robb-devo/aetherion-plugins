@@ -33,13 +33,13 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   `ways` walks twice: on the ground and over the crowns), all green. Full build 75 s, check 40 s. Status pictures
   `/mnt/project-files/foraging/status/04_*`.
 
-- **2026-12-17 ~04:25 CET, step 5a: the Foraging props.** `AetherionItems/tools/forage_props.py`, 60 models on
+- **2026-12-17 04:15 CET, step 5a: the Foraging props.** `AetherionItems/tools/forage_props.py`, 60 models on
   turtle_scute 9400..9459 (registered in `gen_world_props.py`; `world_props.json`, `gui_icons.json` regenerated):
   firefly-jar lamps (staff, wall, hanging, stand), the split-log bench, burnt-letter name boards in four mounts for
   the gates, bridges, lift, updrafts and forests, signpost boards and trade signs, the camps' and the wayside's
   pieces. Previewed sheet by sheet with `prop_preview.py`.
 
-- **2026-12-17 ~05:30 CET, step 5b: the placer.** `decorate.py` hands the main island's placer the isle's tables
+- **2026-12-17 04:39 CET, step 5b: the placer.** `decorate.py` hands the main island's placer the isle's tables
   and its own cases; `sites.dress` runs Fable's dress passes (loose ground, shutters, lamp seats, marks, sweep; not
   `hold_water`, the rim's falls are open on purpose) and then the props. Free-standing lamps are now the crooked
   staff with its jar over the way (`sites.lamp_post` sets the mark on the ground; posts on bridges, walls and
@@ -48,17 +48,32 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   it. 136 props (20 staff lamps), 16 seats; `check.py`: 57 checks (new `props`, the main island's without its
   capital), all green.
 
-- **2026-12-17 ~06:10 CET, step 5c: the wayside.** `wayside.py`: the forests' names on T-posts where the climb's
+- **2026-12-17 04:51 CET, step 5c: the wayside.** `wayside.py`: the forests' names on T-posts where the climb's
   road first enters each (Elderwood's beyond the landing's own posts) and the Old Heart's at the summit road, eight
   signposts at the forks (eight more boards, 9460..9467: draft, ledger, camp, stilts, shrine, heart, arch, Let-Down;
   the Wayshrine's board now shows a candle), 35 foresters' traces by the forest roads (axe stumps, sawhorses, cut
   lengths, mushroom baskets, trail cairns). Snow layers count as ground cover for the props. 210 props, 57 checks
   green. The stilt path's fork has no dry corner (Brinefall's water), so no signpost there.
 
+- **2026-12-17 ~05:20 CET, step 6: config drafts, stage, rehearsal.** `places.py` writes the server drafts into
+  `out/config/` and proves them (58 lines, 0 bad): `forage-isle.yml` whole (19 places + 5 bridges as landmarks, the
+  three updrafts seated on reachable dry tops with their rides modelled clear, the cast with the new `heart_keeper`),
+  the Foraging `config.yml` patch (return pad 556..558/89/-218..-216, light footprint, the rite at the Wayshrine's
+  prop, Miss Canopy at the landing, `isle-layout`: gates, lift, no-fell rule), the Hub patch (spawn, both pads), the
+  Quests patch (`canopy_clerk` = Hollis Frost at the Frost Lodge), the pet habitats (5 strict circles, 117 zones, 97 %
+  of each forest painted; Sunscar unpainted = any) and `forage-districts.bin`, the plugin's grove grid (72 x 39 x 70
+  cells of 8 from 496 -56 -528, baked for paste 677 90 -116 rotation 180 so the plugin shifts it by nothing).
+  `export.py`: 1,260 chunks (1,152 whole, 108 shared with strips that are not ours) in 9 region files, 7.0 MB,
+  10.5 M blocks y -53..237, 210 props, 6 ropes, 16 seats; the main island's `graft.py` takes it (`ISLES`).
+  `rehearse.py fake`: 18 proofs, 0 bad. `rehearse.py real` on the survey of 2026-12-15 with the new main island's
+  stage grafted first (the world as live today): 14 proofs, 0 bad (24,340 other chunks the same bytes, the cut box
+  block for block, decor 2,082 kept + 210 in, both pad arcs clear at arc 30, rollback hash-same). Three pictures of
+  the grafted copy (`rehearse.py views`): from Forager's Leap, the flight, the landing looking back.
+
 ## Next
 
-1. Config, export + graft rehearsal.
-2. Polish (list below); report, `OPUS.md`, `PROJECT_STATE.md`.
+1. Polish (list below), then the build, checks, drafts, stage and rehearsal again.
+2. Report, `OPUS.md`, `PROJECT_STATE.md`.
 
 Polish list (seen in the prop pictures): a big oak right before the Ranger's Gate hides it; the Gloam path ends on
 the Chimney Footbridge over water (the vent is reached off the path); the bamboo camp is loud yellow; the Sunscar

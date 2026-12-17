@@ -1,0 +1,176 @@
+# AetherionForaging config.yml for the new isle: a deep patch (only the keys named here change).
+# return-platform: the return pad's slime (556..558 89 -218..-216), aside of the landing spot, never under it.
+# light: the isle's footprint (every isle check reads it): the columns that hold blocks, from the underside
+# to the highest leaf. rituals.grove: the rite table is a prop now (fo_rite_table) with a barrier in its cell;
+# the Java round makes a click on that barrier open the rite (no enchanting table block any more).
+# isle-guide: Miss Canopy at her post. placed false: she is seated anew at the first start.
+# gates, lift, no-fell, reserve, landing: new tables for the Java round (ForageAccess, the Old Heart's
+# no-fell rule, the lift ride); levels are the central table of DESIGN.md section 4.
+# no-fell: the Old Heart's wood (8,000+ blocks, none beside a leaf, so the axe finds no crown). The box also
+# holds 14 fellable trees of the forests round the summit, so the rule is NOT "nothing in the box falls":
+# inside the box a fell whose log walk reaches ForagingListener's cap (more than 96 logs) is the Old Heart
+# and is refused. check.py fell proves that every fellable tree has 96 logs or fewer.
+forage-isle:
+  return-platform:
+    min:
+      x: 556.0
+      y: 89.0
+      z: -218.0
+    max:
+      x: 558.0
+      y: 89.0
+      z: -216.0
+  light:
+    min-x: 528
+    max-x: 980
+    min-y: -50
+    max-y: 245
+    min-z: -421
+    max-z: 12
+rituals:
+  grove:
+    world: world
+    x: 619.5
+    y: 90.0
+    z: -146.5
+    reach: 3.5
+isle-guide:
+  world: world
+  x: 574.5
+  y: 91.0
+  z: -199.5
+  yaw: 180.0
+  pitch: 0.0
+  placed: false
+isle-layout:
+  gates:
+    gorge_bridge:
+      display: The Let-Down Bridge
+      level: 12
+      kind: drawbridge
+      opens:
+      - crown
+      - sunscar
+      min:
+        x: 872.0
+        y: 112.0
+        z: -298.0
+      max:
+        x: 880.0
+        y: 126.0
+        z: -294.0
+      turn-back:
+        x: 876.5
+        y: 115.0
+        z: -298.5
+    rangers_gate:
+      display: "The Ranger's Gate"
+      level: 5
+      kind: gatehouse
+      opens:
+      - frostpine
+      min:
+        x: 703.0
+        y: 105.0
+        z: -333.0
+      max:
+        x: 706.0
+        y: 113.0
+        z: -327.0
+      turn-back:
+        x: 701.5
+        y: 106.0
+        z: -329.5
+    root_arch:
+      display: The Root Arch
+      level: 30
+      kind: arch
+      opens:
+      - blossom
+      - heart
+      min:
+        x: 790.0
+        y: 154.0
+        z: -272.0
+      max:
+        x: 793.0
+        y: 162.0
+        z: -266.0
+      turn-back:
+        x: 788.5
+        y: 155.0
+        z: -268.5
+    ember_lift:
+      display: The Ember Lift
+      level: 20
+      kind: lift
+      opens:
+      - gloamwood
+      - brinefall
+      min:
+        x: 721.0
+        y: 125.0
+        z: -109.0
+      max:
+        x: 727.0
+        y: 129.0
+        z: -105.0
+      turn-back:
+        x: 724.5
+        y: 127.0
+        z: -101.5
+  lift:
+    display: The Ember Lift
+    level: 20
+    base:
+      x: 724.5
+      y: 126.0
+      z: -106.5
+    top:
+      x: 724.5
+      y: 140.0
+      z: -110.5
+    shaft-min:
+      x: 721.0
+      y: 125.0
+      z: -109.0
+    shaft-max:
+      x: 727.0
+      y: 146.0
+      z: -105.0
+  no-fell:
+    min:
+      x: 735.0
+      y: -51.0
+      z: -239.0
+    max:
+      x: 804.0
+      y: 237.0
+      z: -171.0
+  reserve:
+    display: Heartroot Hollow
+    min:
+      x: 724.0
+      y: 150.0
+      z: -232.0
+    max:
+      x: 790.0
+      y: 176.0
+      z: -176.0
+    door:
+      x: 724.5
+      y: 155.0
+      z: -195.5
+  landing:
+    spot:
+      x: 559.5
+      y: 90.0
+      z: -208.0
+    stage-min:
+      x: 553.0
+      y: 89.0
+      z: -214.0
+    stage-max:
+      x: 565.0
+      y: 93.0
+      z: -202.0
