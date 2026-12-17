@@ -175,7 +175,8 @@ def casino(w, t, lot):
     c = lot.canvas(w, t.y)
     W, D = lot.w, lot.d                     # 27 x 14, the front (z = D - 1) looks at the court
     b = kit.Building(c, VINCE, seed=31, ground=6, storey=5)
-    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east",))
+    # between the gables the porch's doorway (cut below) and the balcony: no window of the kit's there
+    b.wing(0, 0, W - 1, D - 3, floors=2, stone=2, axis="x", prof="plain", plain=("east", "south"))
     b.wing(2, 3, 10, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.wing(W - 11, 3, W - 3, D - 2, floors=3, stone=1, axis="z", prof="flare", jetty={"south": 1})
     b.chimney(W // 2, 3, wide=2)

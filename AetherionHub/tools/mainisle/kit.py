@@ -581,7 +581,31 @@ class Building:
                 pset.add(i)
         return free, pset
 
-    def _clear_view(self, w, f, face, cells, wall, proud, idx, rows, free, pset, blocked):
+    def _flush(self, w, f, face, cells):
+        """Where w's proud frame line runs on the frame line of another wing that stands flush with it on this
+        side (the outer lines of both storeys meet there): neither frame is drawn on such a stretch, the plaster
+        shows between the posts that end it. own[i]: no wing's walls are on cell i, only flush frame lines, and w
+        is the first of those wings: the stretch's window is w's (one window, not one of each wing side by side).
+        """
+        u = self.U[f]
+        wi = self.wings.index(w)
+        own = []
+        for xz in cells:
+            ok, seen = xz not in u, False
+            for oi, o in enumerate(self.wings):
+                if not ok:
+                    break
+                if o is w or f >= o.floors or not inside(o.rect(f), xz[0], xz[1]):
+                    continue
+                if o.framed(f) and o.proud and face not in o.party and xz in line(o.rect(f), face):
+                    seen = True
+                    ok = wi < oi
+                else:
+                    ok = False
+            own.append(ok and seen)
+        return own
+
+    def _clear_view(self, w, f, face, cells, wall, proud, idx, rows, free, pset, blocked, own=None):
         """May a window stand in these cells of a facade? A window is whole: no post of its own frame or of
         another wing's before it (where two wings meet the frame line breaks and a post ends each run), no
         corner of the walls in it (glass round a corner is no window), and nothing of another opening touches
@@ -598,23 +622,27 @@ class Building:
                 for y in rows:
                     if in_the_way(c.name(wx + k * dx, y, wz + k * dz)):
                         return False
-            if free is not None and (not free[i] or i in pset):
+            flush = own is not None and own[i]
+            if free is not None and not flush and (not free[i] or i in pset):
                 return False
             fx, fz = (cells[i][0], cells[i][1]) if proud else (wx + dx, wz + dz)
             for y in rows:
-                if self._solid(fx, y, fz, but=w) or self._solid(fx + dx, y, fz + dz, but=w):
+                if (not flush and self._solid(fx, y, fz, but=w)) or self._solid(fx + dx, y, fz + dz, but=w):
                     return False
             for o in self.wings:
                 if o is w or o.part is None:
                     continue
+                # a wing flush with w here has its eave over the window, as w's own: only below the head it is
+                # in the way; any other roof is, down to the frame's head
+                over = 0 if flush and f < o.floors and inside(o.rect(f), fx, fz) else 1
                 for (ox, oz) in ((fx, fz), (fx + dx, fz + dz)):
                     v = o.part.cells().get((ox, oz))
-                    if v and v[0] // 2 <= max(rows) + 1 and o.part.top(ox, oz) >= min(rows) - 1:
+                    if v and v[0] // 2 <= max(rows) + over and o.part.top(ox, oz) >= min(rows) - 1:
                         return False
         lo, hi = min(idx) - 1, max(idx) + 1
         for i in range(max(lo, 0), min(hi, len(wall) - 1) + 1):
             for y in range(min(rows) - 1, max(rows) + 2):
-                if (wall[i][0], y, wall[i][1]) in blocked:
+                if (wall[i][0], y, wall[i][1]) in blocked or (wall[i][0], y, wall[i][1], face) in blocked:
                     return False
         return True
 
@@ -622,7 +650,9 @@ class Building:
     def _openings(self):
         c, rng = self.c, self.rng
         doors = {}
-        blocked = set()             # the cells of every door (and its jambs): no window of another wing touches them
+        # no window touches the cells of a door (and its jambs), of another window or (on that side) of a shutter
+        blocked = set()
+        glass = set()               # the cells of every window so far
         for d in self.doors:
             w = self.wings[d["wing"]]
             cells, wall, posts, bays, proud = self._facade(w, 0, d["face"])
@@ -667,6 +697,19 @@ class Building:
                         continue
                     done = []
                     free, pset = self._frame_line(w, f, face) if framed else (None, set())
+                    own = self._flush(w, f, face, cells) if framed and proud else None
+                    if framed:
+                        # the bays one sees: the runs between the posts that stand (where another wing's walls cut
+                        # the frame line, a post ends it; on a flush stretch the posts of both lines end it)
+                        see = [(free[i] and i not in pset) or (own is not None and own[i]) for i in range(len(cells))]
+                        bays, i = [], 0
+                        while i < len(see):
+                            j = i
+                            while j < len(see) and see[j]:
+                                j += 1
+                            if j > i:
+                                bays.append((i, j - i))
+                            i = j + 1
                     tmax = 1 if fh < 4 else (2 if fh <= 5 else 3)
                     for (b0, b) in bays:
                         if not front and not rng.chance(0.78 if face != OPP[self.front] else 0.6):
@@ -679,13 +722,24 @@ class Building:
                         i0 = b0 + (b - ww) // 2
                         if b == 2 and ww == 1 and rng.chance(0.5):
                             i0 += 1
-                        idx = list(range(i0, i0 + ww))
-                        if any(i in taken for i in idx):
-                            continue
-                        if not all(self._exposed(f, face, cells, wall, proud, i) for i in idx):
-                            continue
-                        if not self._clear_view(w, f, face, cells, wall, proud, idx, range(fy + 2, fy + 2 + tmax),
-                                                free, pset, blocked):
+                        # the window the dice chose; where it cannot be whole, a narrower one in the bay's middle
+                        tries = [(i0, ww)]
+                        for nw in range(ww - 1, 0, -1):
+                            m = b0 + (b - nw) // 2
+                            tries += [(m, nw)] + ([(m + 1, nw)] if (b - nw) % 2 else [])
+                        for n_try, (i0, ww) in enumerate(tries):
+                            idx = list(range(i0, i0 + ww))
+                            if any(i in taken for i in idx):
+                                continue
+                            if not all(self._exposed(f, face, cells, wall, proud, i) for i in idx):
+                                continue
+                            if n_try and free is None and not (self._exposed(f, face, cells, wall, proud, i0 - 1) and
+                                                               self._exposed(f, face, cells, wall, proud, i0 + ww)):
+                                continue    # a narrower one keeps a cell of open wall on either side
+                            if self._clear_view(w, f, face, cells, wall, proud, idx, range(fy + 2, fy + 2 + tmax),
+                                                free, pset, blocked, own):
+                                break
+                        else:
                             continue
                         y0 = fy + 2
                         tall = 1 if fh < 4 else (2 if fh <= 5 else 3)
@@ -696,6 +750,7 @@ class Building:
                             for y in range(y0, y0 + tall):
                                 self.open[(wall[i][0], y, wall[i][1])] = s.glass
                                 blocked.add((wall[i][0], y, wall[i][1]))
+                                glass.add((wall[i][0], y, wall[i][1]))
                         done.extend(idx)
                         rec = {"glass": [(wall[i][0], y, wall[i][1]) for i in idx for y in range(y0, y0 + tall)],
                                "dress": [], "groups": [], "wing": w, "f": f, "face": face}
@@ -713,10 +768,9 @@ class Building:
                                     rec["dress"].append((wall[i][0], y0 - 1, wall[i][1]))
                         # in front of the wall: shutters, a sill, flowers
                         fr = (lambda i: cells[i]) if proud else (lambda i: (cells[i][0] + dx, cells[i][1] + dz))
-                        room_l = i0 - 1 >= b0 and (i0 - 1) not in taken and (i0 - 1) not in pset and (
-                            free is None or free[i0 - 1])
-                        room_r = i0 + ww <= b0 + b - 1 and (i0 + ww) not in taken and (i0 + ww) not in pset and (
-                            free is None or free[i0 + ww])
+                        hang = lambda i: free is None or (free[i] and i not in pset) or (own is not None and own[i])
+                        room_l = i0 - 1 >= b0 and (i0 - 1) not in taken and hang(i0 - 1)
+                        room_r = i0 + ww <= b0 + b - 1 and (i0 + ww) not in taken and hang(i0 + ww)
                         shut = framed and room_l and room_r and rng.chance(0.85 if front else 0.6)
                         if not framed and f >= 1 and room_l and room_r:
                             shut = rng.chance(0.5)
@@ -725,6 +779,13 @@ class Building:
                             shut = float(hash01(wall[i0][0] * 3 + 1, y0, wall[i0][1] * 5 + 2, self.seed + 91)) < (
                                 0.55 if front else 0.3)
                         if shut:
+                            # a shutter between two windows one cell apart would hang beside both: one of them
+                            # would have it on one side only
+                            for a, b2 in ((wall[i0 - 1], wall[i0]), (wall[i0 + ww], wall[i0 + ww - 1])):
+                                bx, bz = 2 * a[0] - b2[0], 2 * a[1] - b2[1]
+                                if any((bx, y, bz) in glass for y in range(y0, y0 + tall)):
+                                    shut = False
+                        if shut:
                             pair = self._group()
                             rec["groups"].append(pair)
                             for i in (i0 - 1, i0 + ww):
@@ -732,6 +793,7 @@ class Building:
                                 for y in range(y0, y0 + tall):
                                     self._front(x, y, z, "%s_trapdoor[facing=%s,open=true,half=bottom]"
                                                 % (s.shutter, face), pair)
+                                    blocked.add((wall[i][0], y, wall[i][1], face))   # no window next to it
                         if f >= 1 or proud:
                             sill = rng.chance(0.75 if front else 0.35)
                             if sill:

@@ -12,7 +12,8 @@ street, and names what is not whole:
   pane      a pane that does not join its neighbour in the wall's plane: it stands as a thin post (the stored state)
   covered   a block right before the glass: a post, a beam, a bracket, a roof course, the eave of a jetty
   wall      the window looks into a wall or a roof one block beyond its frame (two from the glass)
-  shutter   shutters on one side only, or shorter than the window
+  shutter   shutters on one side only (also where the one there hangs between it and the next window, one cell
+            apart), or shorter than the window
   sill      a sill (before the wall) or a cut head or sill (in the wall) under or over some columns, not all
   blind     a block right behind the glass: nothing to look into
 
@@ -278,8 +279,13 @@ def _judge(w, d, seen, gl):
         count.append(k)
     if (count[0] > 0) != (count[1] > 0):
         u = w.u1 - 1 if count[0] == 0 else w.u2 + 1
-        w.gone = all(d.name(*w.xyz(u, y, 1)) == "air" for y in range(w.y1, w.y2 + 1))
-        w.bad["shutter"] = "on one side only (%d / %d rows)" % tuple(count)
+        # the one there may hang between this window and the next, one cell apart: it is that one's, and the
+        # other was never here
+        v = w.u2 + 2 if count[0] == 0 else w.u1 - 2
+        shared = any(gl(*w.xyz(v, y)) for y in range(w.y1, w.y2 + 1))
+        w.gone = not shared and all(d.name(*w.xyz(u, y, 1)) == "air" for y in range(w.y1, w.y2 + 1))
+        w.bad["shutter"] = "on one side only (%d / %d rows)%s" % (tuple(count) + (
+            ", the other is the next window's" if shared else "",))
     elif any(0 < k < height for k in count):
         w.bad["shutter"] = "shorter than the window (%d / %d of %d rows)" % (count[0], count[1], height)
     # sill: before the wall under the opening, all columns or none; the cut head and sill in the wall likewise
