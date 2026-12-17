@@ -341,8 +341,6 @@
   ]
  },
  "over_steps": [],
- "no_walk_found": [
-  "timber_clerk"
- ],
+ "no_walk_found": [],
  "note": "IsleRounds.ROUTES for the new island: the first point is the NPC's stage (a round is only walked while the NPC stands within 3 blocks of it). Every leg is standable the whole way with a body's width free, 0.9 clear of every prop and 5 of every other NPC's spot; level, except the ids in over_steps, who stand on a slope and take single steps of one block. Ids of the old table that are not in here have no stage any more (stall_crumb, stall_tack, stall_brine, bait_theory, gate_warden) or are listed under no_walk_found. Computed on the blocks, never seen walked."
 }

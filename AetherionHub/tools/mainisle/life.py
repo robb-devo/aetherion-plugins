@@ -68,6 +68,9 @@ PROP_MARGIN = 0.12                # and it keeps this clear of every prop's foot
 OFF_PROP = 0.9                    # and its own centre this far from a prop's centre (places.py's rounds)
 OFF_NPC = 1.6                     # a walk never goes through another NPC's spot
 AMBIENT_OFF_STAGE = 6.0           # an ambient keeper stands this far from every quest NPC's stage (their talk room)
+# whose shift an ambient worker takes: it works at the other's place only at hours the other sleeps (check_life
+# verifies the hours never meet)
+SHIFTS = {"journeyman": ("booster_tutor",)}
 AMBIENT_APART = 4.0
 PAD = 22                          # the search box around a walk's two ends
 PAD_FAR = 56                      # and the wider one tried when that finds none (a gate off to the side)
@@ -243,7 +246,7 @@ DAYS.update({
                "night": "home"},
     "smith": {"dawn": "main", "morning": "main", "noon": "main", "afternoon": "main", "evening": "home",
               "night": "home"},
-    "nightshift": {"dawn": "work", "morning": "home", "noon": "home", "afternoon": "home", "evening": "main",
+    "nightshift": {"dawn": "home", "morning": "home", "noon": "home", "afternoon": "home", "evening": "main",
                    "night": "work"},
     "shop": {"dawn": "home", "morning": "main", "noon": "main", "afternoon": "main", "evening": "evening",
              "night": "home"},
@@ -648,6 +651,24 @@ class Floor:
             dx, dz = abs(c[0] - bx), abs(c[2] - bz)
             return max(dx, dz) + 0.414 * min(dx, dz) + 0.5 * abs(c[1] - by)
 
+        doors = {}
+
+        def at_door(x, y, z):
+            v = doors.get((x, y, z))
+            if v is None:
+                v = doors[(x, y, z)] = self.doorway(x, y, z)
+            return v
+
+        def passes(c, nb):
+            """A step into or out of a doorway's cell is walked on the line between the two centres (the lenience of
+            a doorway's cell stops at its edge: a bench's end or a sign beside the door may still be in the way)."""
+            if not (at_door(*c) or at_door(*nb)) or c in (start, goal) and nb in (start, goal):
+                return True
+            return self.segment((c[0] + 0.5, c[1], c[2] + 0.5), (nb[0] + 0.5, nb[1], nb[2] + 0.5), me,
+                                ends=near_ends) is not None
+
+        near_ends = ((ax + 0.5, ay, az + 0.5), (bx + 0.5, by, bz + 0.5))
+
         openq = [(h(start), 0.0, start)]
         came = {start: None}
         cost = {start: 0.0}
@@ -670,6 +691,8 @@ class Floor:
                     if dy == 1 and not good(x, y + 1, z) and not self._step_up(x, y, z):
                         continue
                     if dx and dz and not (good(x + dx, y + dy, z) and good(x, y + dy, z + dz)):
+                        continue
+                    if not passes(c, nb):
                         continue
                     step = 1.414 if dx and dz else 1.0
                     step += 0.4 * abs(dy)
@@ -990,6 +1013,13 @@ class Life:
         """A walk from point a to point b ((x, fy, z), fy the cell height): the pulled points, or None."""
         ca = (int(math.floor(a[0])), int(a[1]), int(math.floor(a[2])))
         cb = (int(math.floor(b[0])), int(b[1]), int(math.floor(b[2])))
+        memo = self.__dict__.setdefault("reach_memo", {})               # the floor and the stages never change
+        key = (ca, cb, tuple(me))
+        if key not in memo:
+            memo[key] = self._reach(ca, cb, me)
+        return memo[key]
+
+    def _reach(self, ca, cb, me):
         cells = self.fl.path(ca, cb, me)
         if cells is None and math.hypot(ca[0] - cb[0], ca[2] - cb[2]) > 6:
             key = (ca, cb, tuple(me))
@@ -1026,6 +1056,20 @@ class Life:
             return at, yaw, ref
         return None
 
+    def clear_of_stages(self, at, me):
+        """An ambient NPC's post stays out of every quest NPC's talk room (AMBIENT_OFF_STAGE round its stage), but for
+        the one whose shift it takes (SHIFTS). A quest NPC's own posts are its business."""
+        if me in self.stages or me in self.quest:
+            return True
+        skip = SHIFTS.get(me, ())
+        for n, st in self.stages.items():
+            if n == me or n in skip:
+                continue
+            if abs(st["y"] - at[1]) <= 4 and \
+                    math.hypot(st["x"] + 0.5 - at[0], st["z"] + 0.5 - at[2]) < AMBIENT_OFF_STAGE:
+                return False
+        return True
+
     def gather_post(self, me, main, refs, reach=60.0, ring=(2, 3), ordered=False):
         """A place people gather (a fountain, a well, a bench) near the main post, a step off it, reachable. With
         `ordered` the first ref that has one wins (a tourist's sights), else the nearest of all."""
@@ -1038,7 +1082,8 @@ class Life:
         for _, dist, ref, (x, y, z) in sorted(cand)[:10]:
             big = ref.startswith("mark:")
             got = self.pl.free_post(x, y, z, (me,), ring=(2, 6) if big else ring,
-                                    fits=lambda at: math.hypot(at[0] - main[0], at[2] - main[2]) >= 5.0)
+                                    fits=lambda at: math.hypot(at[0] - main[0], at[2] - main[2]) >= 5.0
+                                    and self.clear_of_stages(at, me))
             if got is None:
                 continue
             at, yaw = got
@@ -1062,13 +1107,15 @@ class Life:
             order = [c for c in order if math.hypot(c[0] - inside[0], c[2] - inside[2]) >= 2.0]
             got = self.room_post(me, order, main, toward=centre)
             return (got[0], got[1], kind) if got else None
+        if self.reach(main, (inside[0] + 0.5, inside[1], inside[2] + 0.5), (me,)) is None:
+            return None                                                 # the room's cells all hang on its door
         for c in order:
             at = (c[0] + 0.5, c[1], c[2] + 0.5)
             if math.hypot(at[0] - inside[0] - 0.5, at[2] - inside[2] - 0.5) < 2.0:
                 continue
             if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 1.6 and abs(t[1] - at[1]) < 3 for t in self.pl.taken):
                 continue
-            if self.reach(main, at, (me,)) is None:
+            if not self.clear_of_stages(at, me):
                 continue
             return at, yaw_to(at[0], at[2], centre[0], centre[1]), kind
         return None
@@ -1287,6 +1334,8 @@ class Life:
             got = None
             if kind in ("tavern", "inn") and not quest:
                 got = self.venue_seat(me, main, kind)
+            if got is None and kind in ("tavern", "inn") and not quest:
+                got = self.table_post(me, main, kind)
             if got is None and kind in ("tavern", "inn"):
                 got = self.venue_post(me, main, kind)
             if got:
@@ -1398,11 +1447,11 @@ class Life:
         return dayrows
 
     def walks_of(self, me, posts, dayrows, skip_main=()):
-        """The walks: every post to and from main (but the far posts of a scene's role, walked from the post before
-        them), and from each slot's posts to the next slot's."""
+        """The walks: every post to and from main (a far post of a scene's role where a walk is found: `skip_main`
+        is kept for the callers), and from each slot's posts to the next slot's."""
         legs = set()
-        for k in posts:
-            if k != "main" and k not in skip_main:
+        for k in posts:                                                 # every post to and from main (a far post of
+            if k != "main":                                             # a scene's role too, where a walk is found)
                 legs.add(("main", k))
         for i in range(len(dayrows)):
             cur, nxt = dayrows[i][2], dayrows[(i + 1) % len(dayrows)][2]
@@ -1790,6 +1839,67 @@ class Life:
         start = self.door_in[key]
         return start is None or self.reach(start, at, me) is not None
 
+    def table_post(self, me, main, kind):
+        """An evening at a table of the nearest tavern or inn, standing at its corner with a drink (version 2, the
+        ambient people): the tables with the fewest guests first, so the evening spreads over the room, and never in
+        the host's talk room. A corner counts when the room behind the venue's door reaches it and the door is
+        reached from the main post (one walk per NPC; the evening's own walk is made with the day's). (at, yaw, kind)
+        or None."""
+        guests = self.__dict__.setdefault("table_guests", {})
+        rooms = self.__dict__.setdefault("venue_rooms", {})
+        best = None
+        for b in self.pl.buildings:
+            if b.get("role") != kind and b.get("use") != kind:
+                continue
+            box = b.get("box") or [0, 0, 0, 0, 0, 0]
+            d = math.hypot((box[0] + box[3]) / 2.0 - main[0], (box[2] + box[5]) / 2.0 - main[2])
+            if d <= ROUTINE and (best is None or d < best[0]):
+                best = (d, b)
+        if best is None:
+            return None
+        b = best[1]
+        bid = b.get("id")
+        if bid not in rooms:
+            box = b.get("box") or [0, 0, 0, 0, 0, 0]
+            cells, door = set(), None
+            for (out, inside, face, rec) in self.pl.doors():
+                if rec is not b and (rec or {}).get("id") != bid:
+                    continue
+                got = self.pl.room_cells(inside, 600, (box[0], box[2], box[3], box[5]))
+                if len(got) > len(cells):
+                    cells, door = set(got), inside
+            rooms[bid] = (cells, door)
+        cells_in, door = rooms[bid]
+        if not cells_in or door is None:
+            return None
+        if self.reach(main, (door[0] + 0.5, door[1], door[2] + 0.5), (me,)) is None:
+            return None
+        tables = [(i, e) for i, e in enumerate(self.pieces) if e.get("building") == bid
+                  and e.get("piece") in ("round_table", "long_table", "table", "card_table")]
+        tables.sort(key=lambda t: (guests.get(t[0], 0), t[1]["x"], t[1]["z"]))
+        for i, e in tables:
+            cells = {(c[0], c[1]) for c in e.get("cells") or []}
+            if not cells:
+                continue
+            cx = sum(c[0] for c in cells) / float(len(cells)) + 0.5
+            cz = sum(c[1] for c in cells) / float(len(cells)) + 0.5
+            fy = int(math.floor(e["y"] + 0.01))
+            ring = sorted({(x + dx, z + dz) for (x, z) in cells for dx in (-1, 0, 1) for dz in (-1, 0, 1)} - cells,
+                          key=lambda c: (round(math.hypot(c[0] + 0.5 - cx, c[1] + 0.5 - cz), 2), c))
+            for (x, z) in ring:
+                if (x, fy, z) not in cells_in or not self.fl.cell_ok(x, fy, z, (me,)):
+                    continue
+                at = (x + 0.5, fy, z + 0.5)
+                if math.hypot(at[0] - main[0], at[2] - main[2]) > ROUTINE:
+                    continue
+                if any(math.hypot(at[0] - t[0], at[2] - t[2]) < 1.6 and abs(t[1] - at[1]) < 3 for t in self.pl.taken):
+                    continue
+                if not self.clear_of_stages(at, me):
+                    continue
+                guests[i] = guests.get(i, 0) + 1
+                return at, yaw_to(at[0], at[2], cx, cz), kind
+        return None
+
     def venue_seat(self, me, main, kind):
         """An evening at the tavern or the inn on one of its chairs (version 2, not for quest NPCs): (at, yaw, kind,
         extra) or None."""
@@ -1811,7 +1921,7 @@ class Life:
             fy = int(math.floor(seat[1]))
             fx, fz = -math.sin(math.radians(seat[3])), math.cos(math.radians(seat[3]))
             at = self.beside(me, seat[0], seat[2], fy, prefer=(fx, fz))
-            if at is None or self.reach(main, at, (me,)) is None:
+            if at is None or not self.clear_of_stages(at, me) or self.reach(main, at, (me,)) is None:
                 continue
             self.seat_taken.add(key)
             return at, seat[3], kind, {"pose": "sit", "seat": [r2(v) for v in seat[:4]]}
@@ -1951,21 +2061,28 @@ class Life:
                 if v and v.get("anvil"):
                     ax, ay, az = v["anvil"]
                     got = self.pl.free_post(ax, ay, az, (pid,), ring=(1, 1), apart=0.9,
-                                            fits=lambda at: self.door_reach(b, at, (pid,)))
+                                            fits=lambda at: self.door_reach(b, at, (pid,))
+                                            and self.clear_of_stages(at, pid))
                     if got:
                         return got[0], got[1], {"by": "anvil", "building": b.get("id")}
         for e in self.pieces:
             if e.get("building") != b.get("id") or e.get("piece") != piece:
                 continue
             got = self.pl.free_post(int(math.floor(e["x"])), int(math.floor(e["y"] + 0.01)), int(math.floor(e["z"])),
-                                    (pid,), ring=(1, 2), fits=lambda at: self.door_reach(b, at, (pid,)))
+                                    (pid,), ring=(1, 2), fits=lambda at: self.door_reach(b, at, (pid,))
+                                    and self.clear_of_stages(at, pid))
             if got:
                 return got[0], got[1], {"by": piece, "building": b.get("id")}
         got = self.door_cell(b, pid)
-        if got:
+        if got and self.clear_of_stages(got[0], pid):
             return got[0], got[1], {"by": "door", "building": b.get("id")}
-        box = b.get("box") or [0, 0, 0, 0, 0, 0]                        # an open shed (no door): under its roof
-        got = self.pl.free_post((box[0] + box[3]) // 2, box[1] + 1, (box[2] + box[5]) // 2, (pid,), ring=(1, 4))
+        box = b.get("box") or [0, 0, 0, 0, 0, 0]                        # an open shed (no door): under its roof,
+        got = self.pl.free_post((box[0] + box[3]) // 2, box[1] + 1, (box[2] + box[5]) // 2, (pid,), ring=(1, 4),
+                                fits=lambda at: self.clear_of_stages(at, pid))
+        if got is None:                                                 # or in its yard, out of its master's way
+            got = self.pl.free_post((box[0] + box[3]) // 2, box[1] + 1, (box[2] + box[5]) // 2, (pid,),
+                                    ring=(5, 9), fits=lambda at: self.clear_of_stages(at, pid) and self.outdoor(at))
+            return (got[0], got[1], {"by": "yard", "building": b.get("id")}) if got else None
         return (got[0], got[1], {"by": "shed", "building": b.get("id")}) if got else None
 
     def piece_post(self, me, b, keys, main):
@@ -2574,20 +2691,60 @@ def check_life(d, rep, path):
     rep.add("life_walks", not any("walkable" in b for b in bad),
             "%d legs of walks, each on the floor with a body's width clear: %s" % (
                 legs, "; ".join(b for b in bad if "walkable" in b)[:600] or "all"))
-    near = []
-    for sid in data.get("cast", {}):
-        p = data["npcs"].get(sid, {}).get("posts", {}).get("main")
-        if p is None or sid in stages:
+    near, apart = keeper_clashes(data, stages)
+    rep.add("life_keepers", not near, "ambient people %d+ blocks from every quest NPC's stage at the hours it stands "
+            "there (every post an hour keeps them at; a lamp's moment and a scene's own crew aside): %s" % (
+                AMBIENT_OFF_STAGE, "; ".join(near) or "all"))
+    rep.add("life_keepers", True, "nearer, but never at the same hours (a shift taken over, a bed): %s"
+            % ("; ".join(apart) or "none"), must=False)
+
+
+def keeper_clashes(data, stages, slack=500):
+    """The ambient people standing in a quest NPC's talk room while it is there: for each post an hour keeps one of
+    them at (alone in its row), the quest NPCs' stages within AMBIENT_OFF_STAGE (and 4 high), and the ticks of the day
+    both are there (the quest NPC is there whenever it is not asleep: business keeps it at its post). A lamp's post
+    (a moment's work) and a scene's post near one of the same scene's crew are left out. (clashes, apart)."""
+    def spans(rows, pred):
+        out = []
+        for a, b, keys in rows:
+            if pred(keys):
+                out += [(a, b)] if a <= b else [(a, DAY), (0, b)]
+        return out
+
+    crew = {}
+    for r in data.get("scene_roles", []):
+        crew.setdefault(r["npc"], set()).add(r["role"].split("/")[0])
+    near, apart = [], []
+    for sid in sorted(data.get("cast", {})):
+        e = data["npcs"].get(sid)
+        if e is None or sid in stages:
             continue
-        for n, st in stages.items():
-            if n == sid:
+        rows = e.get("hours") or [[0, DAY, ["main"]]]
+        for k, p in sorted(e.get("posts", {}).items()):
+            if p.get("lamp"):
                 continue
-            if abs(st["y"] - p["at"][1]) <= 4 and math.hypot(st["x"] + 0.5 - p["at"][0],
-                                                             st["z"] + 0.5 - p["at"][2]) < AMBIENT_OFF_STAGE - 0.01:
-                near.append("%s %.1f from %s" % (sid, math.hypot(st["x"] + 0.5 - p["at"][0],
-                                                                 st["z"] + 0.5 - p["at"][2]), n))
-    rep.add("life_keepers", not near, "ambient keepers %d+ blocks from every quest NPC's stage: %s" % (
-        AMBIENT_OFF_STAGE, "; ".join(near) or "all"))
+            mine = spans(rows, lambda keys: keys == [k])
+            if not mine:
+                continue
+            for n, st in sorted(stages.items()):
+                if n == sid or abs(st["y"] - p["at"][1]) > 4:
+                    continue
+                dist = math.hypot(st["x"] + 0.5 - p["at"][0], st["z"] + 0.5 - p["at"][2])
+                if dist >= AMBIENT_OFF_STAGE - 0.01:
+                    continue
+                if p.get("kind") == "scene" and p.get("scene") in crew.get(n, ()):
+                    continue
+                q = data["npcs"].get(n)
+                if q is None:
+                    there = [(0, DAY)]
+                else:
+                    beds = {kk for kk, pp in q.get("posts", {}).items() if pp.get("pose") == "sleep"}
+                    there = spans(q.get("hours") or [[0, DAY, ["main"]]],
+                                  lambda keys: not (len(keys) == 1 and keys[0] in beds))
+                both = sum(max(0, min(b, d) - max(a, c)) for a, b in mine for c, d in there)
+                (near if both > slack else apart).append("%s %s %.1f from %s (%d ticks together)" % (
+                    sid, k, dist, n, both))
+    return near, apart
 
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ LONG = ("kings_road", "mine_road", "farm_road", "timber_road", "border_road", "f
 GAP = (24, 32)                                   # blocks between two lamps along a road
 START = 12                                       # the first lamp this far along (the gate's own lamps reach so far)
 CLEAR = 12                                       # no lamp nearer than this to another
+SNOW_REACH = 3                                   # snow melts at block light 12: three cells from a lamp's light
 NOT_GROUND = ("_log", "_wood", "_leaves", "_fence", "_wall", "_slab", "_stairs", "_trapdoor", "_door", "chain",
               "water", "ice", "lava", "barrier", "_sign")
 
@@ -53,10 +54,12 @@ def _rnd(x, z, salt):
 
 
 def _floor(w, x, z, y0):
-    """The standing cell (free, natural ground under it) nearest y0 in the column (x, z), or None."""
+    """The standing cell (free, natural ground under it) nearest y0 in the column (x, z), or None. A layer of snow is
+    no ground: the post stands in its cell (lamps() clears it)."""
     for dy in (0, 1, -1, 2, -2, 3, -3):
         y = y0 + dy
-        if PR.free(w, x, y, z) and PR.solid(w, x, y - 1, z):
+        free = PR.free(w, x, y, z) or (w.inside(x, y, z) and w.name(x, y, z) == "snow")
+        if free and PR.solid(w, x, y - 1, z) and w.name(x, y - 1, z) != "snow":
             if w.name(x, y - 1, z).endswith(NOT_GROUND) or w.name(x, y - 1, z) in NOT_GROUND:
                 return None
             return y
@@ -65,7 +68,7 @@ def _floor(w, x, z, y0):
 
 def _room(w, x, y, z):
     """Four cells of air over the floor (a town post is three high) and no trunk beside it."""
-    if not all(PR.free(w, x, y + k, z) for k in range(4)):
+    if not all(PR.free(w, x, y + k, z) or (k == 0 and w.name(x, y, z) == "snow") for k in range(4)):
         return False
     for ax in (-1, 0, 1):
         for az in (-1, 0, 1):
@@ -142,6 +145,12 @@ def lamps(w, g, log=print):
                 for k in range(4):                                       # grass and flowers make way
                     if w.name(x, y + k, z) not in ("air", "light"):
                         w.set(x, y + k, z, "air")
+                for a in range(-SNOW_REACH, SNOW_REACH + 1):              # snow would melt in the lamp's light
+                    for b in range(-SNOW_REACH, SNOW_REACH + 1):
+                        for k in range(-SNOW_REACH, SNOW_REACH + 3):
+                            if abs(a) + abs(b) + min(abs(k), abs(k - 2)) <= SNOW_REACH \
+                                    and w.inside(x + a, y + k, z + b) and w.name(x + a, y + k, z + b) == "snow":
+                                w.set(x + a, y + k, z + b, "air")
                 w.lamps.append(dict(x=x, y=y, z=z, kind="post", back=None, family="town", road=name,
                                     along=int(round(s))))
                 have.append((x, z))

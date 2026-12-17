@@ -640,6 +640,22 @@ def ramp_walls(w, g):
         if h2 % 2:
             w.set(x, y + 1, z, "stone_brick_slab[type=bottom]" if hash01(x, 0, z, 77) < 0.6 else
                   "andesite_slab[type=bottom]")
+    # the ramp's foot (round islelife): its first row stood one and a half blocks above Anker Square, a wall for
+    # anyone walking up from the quay; it now runs out onto the square in half steps between the last piers
+    for ix in np.flatnonzero(road.any(axis=0)):
+        iz = int(np.flatnonzero(road[:, ix]).min())                     # the row nearest the quay
+        h2, x, z = int(g.h2[iz, ix]), int(ix) + P.X0, iz + P.Z0
+        for k in range(1, h2 - 2 * Y):                                  # down to half a step above the quay
+            zz, hh = z - k, h2 - k
+            if not w.inside(x, Y, zz) or w.is_air(x, Y, zz) or not all(w.is_air(x, y, zz) for y in range(Y + 1, Y + 4)):
+                break
+            if cap is not None and cap.get(x, zz) in (T.KEEP, T.WALL):
+                break
+            y = hh // 2
+            mix_set(c, x, y, zz, PAVE["main"])
+            if hh % 2:
+                w.set(x, y + 1, zz, "stone_brick_slab[type=bottom]" if hash01(x, 0, zz, 77) < 0.6 else
+                      "andesite_slab[type=bottom]")
     for iz, ix in np.argwhere(side):
         x, z = int(ix) + P.X0, int(iz) + P.Z0
         if not w.inside(x, Y, z) or (cap is not None and cap.get(x, z) in (T.KEEP, T.WALL)):
@@ -755,11 +771,13 @@ def wharf_bell(w):
 
 
 def lamp_round(w):
-    """The lamplighter's round: four of the quay's own lamps, by name."""
+    """The lamplighter's round: four of the quay's own lamps, by name; a lamp one lights by hand from the cobbles (a
+    post or a wall lamp: the hanging one under the shipwright's shed roof is no street lamp)."""
     spots = {"square": (40, -287), "pier": (40, PIER[1] + 4), "fish": (-37, -296), "yard": (112, -296)}
     lamps = getattr(w, "lamps", [])
     for name, (x, z) in spots.items():
-        best = min(lamps, key=lambda l: (l["x"] - x) ** 2 + (l["z"] - z) ** 2, default=None)
+        best = min(lamps, key=lambda l: (l.get("kind") == "hang", (l["x"] - x) ** 2 + (l["z"] - z) ** 2),
+                   default=None)
         if best is not None and (best["x"] - x) ** 2 + (best["z"] - z) ** 2 < 24 ** 2:
             w.marks["lamp_round_" + name] = [best["x"], best["y"], best["z"]]
 

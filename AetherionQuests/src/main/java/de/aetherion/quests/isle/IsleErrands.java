@@ -246,7 +246,7 @@ public final class IsleErrands implements Listener {
                 .visitNight("fish", -41.5, 65, -299.5, 2.6, new double[]{-41.5, 65.6, -299.5},
                         "The Fish Hall lamp spits once — it does bite — then glows.",
                         "One's at the Fish Hall, west along the quay. Follow your nose.")
-                .visitNight("yard", 114.5, 65, -299.5, 2.6, new double[]{114.5, 65.6, -299.5},
+                .visitNight("yard", 101.5, 65, -299.5, 2.6, new double[]{101.5, 65.6, -299.5},
                         "The shipyard lamp lights the cobbles. A cat on a barrel looks unimpressed.",
                         "And the shipyard, at the quay's east end.")
                 .done("Lamps are lit.", "Four for four. The quay hasn't been this bright since the festival.",

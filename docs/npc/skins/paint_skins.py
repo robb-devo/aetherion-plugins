@@ -1835,6 +1835,13 @@ CAST = {
                         torso=dict(shirt="f2eee8", sleeve="f2eee8", pattern="pinstripe", pattern_color="c8c4d8",
                                    over="vest", over_color="3a3448", bowtie="a84a6a", scarf="e8c860"),
                         legs=dict(pants="2e2a3a", boots="1a1416", boot_h=2)),
+    # the tinker at the market's gear stall (life.py TRADES["gear"]): flat cap with brass goggles, a leather apron
+    # with a tool pocket, rolled sleeves, oiled gloves, a satchel strap, patched trousers
+    "life_tinker": dict(skin="tan", eyes="grey", hair="6a4a30", hair_style="crop", mouth="grin",
+                        hat=dict(kind="flatcap", color="4a5058", rows=2, goggles="d0a040"),
+                        torso=dict(shirt="7a8a98", sleeve="7a8a98", sleeve_len=4, over="apron", over_color="5a3a24",
+                                   apron_top=3, apron_pocket=True, strap="3a2616", gloves="4a3a2e", stains="2e2a26"),
+                        legs=dict(pants="4a4440", boots="3a2a1e", boot_h=3, patch="6a5a48")),
     "life_butcher": dict(slim=True, skin="light", eyes="blue", hair="c8a060", hair_style="bun", rosy=True, mouth="grin",
                          hat=dict(kind="headscarf", color="a8322a", rows=2),
                          torso=dict(shirt="d8d4cc", sleeve="d8d4cc", sleeve_len=3, pattern="vstripes",

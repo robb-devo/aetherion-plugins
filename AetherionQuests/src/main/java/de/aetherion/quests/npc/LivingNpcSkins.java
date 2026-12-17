@@ -78,7 +78,8 @@ public final class LivingNpcSkins {
             "life_lamplighter", "life_landlady", "life_librarian", "life_mason", "life_miller", "life_net_maker",
             "life_recruit_dace", "life_recruit_wyn", "life_rower_ivo", "life_rower_kerra",
             "life_saddler", "life_sailmaker", "life_sawyer", "life_scribe", "life_ship_chandler",
-            "life_stable_hand", "life_tailor", "life_tavern_keeper", "life_town_baker", "life_town_potter",
+            "life_stable_hand", "life_tailor", "life_tavern_keeper", "life_tinker", "life_town_baker",
+            "life_town_potter",
             "life_warehouse", "life_watch_brisk", "life_watch_holt", "life_widow"
     );
 

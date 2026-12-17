@@ -634,9 +634,9 @@
    "errand": "lantern_round",
    "spot": "west",
    "at": [
-    114.0,
-    69.0,
-    -290.0
+    101.0,
+    65.0,
+    -300.0
    ],
    "from": "mark:lamp_round_yard",
    "note": "the lamp at the shipwright's yard (east end of the quay)"
@@ -910,9 +910,9 @@
   {
    "name": "yard",
    "at": [
-    114,
-    69,
-    -290
+    101,
+    65,
+    -300
    ]
   }
  ],

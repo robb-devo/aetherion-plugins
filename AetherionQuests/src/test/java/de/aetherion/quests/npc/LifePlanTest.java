@@ -311,6 +311,9 @@ class LifePlanTest {
                 try (InputStream png = getClass().getResourceAsStream("/skins/cast/" + c.skin() + ".png")) {
                     assertNotNull(png, c.id() + "'s skin " + c.skin() + " is bundled");
                 }
+                // a skin LivingNpcSkins does not list is never signed: the NPC would wear its leather outfit for good
+                assertTrue(LivingNpcSkins.hasCastSkin(c.skin()), c.id() + "'s skin " + c.skin() + " is in LivingNpcSkins");
+                assertEquals(c.slim(), LivingNpcSkins.slim(c.skin()), c.id() + "'s skin " + c.skin() + ": slim arms");
             }
         }
         for (LifePlan.Event e : plan.events()) {

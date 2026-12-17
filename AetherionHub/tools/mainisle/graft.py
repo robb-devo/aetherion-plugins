@@ -18,6 +18,10 @@ The old main island goes whole, from the world's floor to its top, and the new o
                       kept columns stay
   decor.json          props, ropes and seats on our columns are replaced by the stage's; all others stay
 
+A delta stage (delta.py, manifest "delta": true) holds only the chunks a round changed: the other chunks of the box
+stay as they are, and only the staged chunks' entities and points of interest are looked at. Its decor.json is the
+whole island's all the same (props are no chunk data).
+
 Light and height maps are left to the server (isLightOn 0, as in a fresh export). The dry run changes nothing and
 prints what would happen. It refuses a chunk it cannot graft safely (another data version, a shared chunk that is
 not fully generated, a compression it does not read) instead of guessing, and then writes nothing at all.
@@ -251,7 +255,8 @@ def main():
     dv = manifest["needs"].get("data_version")
     log, bad, work = [], [], []
     count = {"replaced": 0, "added": 0, "air_skipped": 0, "shared": 0, "kept_blocks": 0, "gone_blocks": 0,
-             "stitched": 0, "stitch_blocked": 0, "kept_block_entities": 0, "left_alone": 0}
+             "stitched": 0, "stitch_blocked": 0, "kept_block_entities": 0, "left_alone": 0, "unchanged": 0}
+    delta = bool(manifest.get("delta"))
     now = int(time.time())
     seen = 0
     # first pass: everything in memory, nothing changed. Only a clean pass may write.
@@ -294,7 +299,9 @@ def main():
                 bad.append("%s: %s" % (at, e))
         for k in live:                                                  # what the stage leaves alone must be another isle's
             cx, cz = rx * 32 + k[0], rz * 32 + k[1]
-            if plan.in_box(cx, cz) and k not in staged:
+            if plan.in_box(cx, cz) and k not in staged and delta:
+                count["unchanged"] += 1                                 # a delta: the round did not change it
+            elif plan.in_box(cx, cz) and k not in staged:
                 cols = plan.columns(cx, cz)
                 if cols is None or not all(cols[0]):
                     bad.append("chunk %d %d lies in the cut box, is ours and is not in the stage" % (cx, cz))
@@ -311,7 +318,7 @@ def main():
             changed = gone = dropped = 0
             for k in list(chunks):
                 cx, cz = rx * 32 + k[0], rz * 32 + k[1]
-                if not plan.in_box(cx, cz):
+                if not plan.in_box(cx, cz) or (delta and k not in staged):
                     continue
                 cols = plan.columns(cx, cz)
                 if cols is None:
@@ -357,7 +364,8 @@ def main():
     print("\n".join(log))
     print("chunks: %d replaced, %d added (the live world had none), %d of air not added, %d shared with another "
           "isle, %d of another isle left alone" % (count["replaced"], count["added"], count["air_skipped"],
-                                                  count["shared"], count["left_alone"]))
+                                                  count["shared"], count["left_alone"])
+          + (", %d unchanged by this delta left alone" % count["unchanged"] if delta else ""))
     print("shared chunks: %d live blocks on kept columns stay (with %d block entities), %d live blocks on our "
           "columns go; stitch: %d blocks set, %d not set because the live cell is taken (the manifest has %d)"
           % (count["kept_blocks"], count["kept_block_entities"], count["gone_blocks"], count["stitched"],

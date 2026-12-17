@@ -43,7 +43,7 @@ public final class IsleCast {
     public static final List<Seat> SEATS = List.of(
             // Anker Harbour, Seawatch Head
             seat("town_crier", 42.5, 65, -283.5, 180f, "harbour"),
-            seat("harbourmaster", 30.5, 65, -290.5, -90f, "harbour"),
+            seat("harbourmaster", 22.5, 65, -285.5, 180f, "harbour"),
             seat("crane_hand", 93.5, 65, -297.5, -90f, "harbour"),
             seat("lighthouse_keeper", 112.5, 75, -473.5, 0f, "harbour"),
             seat("shanty_busker", 50.5, 65, -295.5, 180f, "harbour"),
@@ -51,15 +51,15 @@ public final class IsleCast {
             seat("street_sweeper", 70.5, 65, -297.5, 180f, "harbour"),
             seat("dock_scaler", -24.5, 65, -297.5, 180f, "harbour"),
             seat("fry_gossip", -47.5, 65, -289.5, -90f, "harbour"),
-            seat("rivet", 112.5, 65, -294.5, 0f, "harbour"),
+            seat("rivet", 114.5, 65, -287.5, 180f, "harbour"),
             seat("dockhand", 10.5, 65, -297.5, 180f, "harbour"),
             // the harbour market's keepers at their stalls (2026-12-17, the island's polish: harbour.py's stage notes)
             seat("stall_crumb", 0.5, 65, -284.5, -90f, "harbour"),
             seat("stall_tack", 6.5, 65, -273.5, 180f, "harbour"),
             seat("stall_brine", 12.5, 65, -284.5, 90f, "harbour"),
             // Lullvane and the Crossways
-            seat("bookie", 30.5, 78, -120.5, 0f, "capital"),
-            seat("larder", 30.5, 78, -235.5, -90f, "capital"),
+            seat("bookie", 60.5, 78, -129.5, 0f, "capital"),
+            seat("larder", 19.5, 78, -231.5, -90f, "capital"),
             seat("bench_cynic", 17.5, 78, -146.5, -90f, "capital"),
             seat("dust", 27.5, 72, -57.5, 0f, "capital"),
             seat("lost_tourist", 55.5, 78, -217.5, 180f, "capital"),
@@ -67,7 +67,7 @@ public final class IsleCast {
             seat("rook", 47.5, 78, -145.5, 90f, "capital"),
             // Southridge
             seat("quarry_broker", 26.5, 81, 105.5, -90f, "southridge"),
-            seat("ore_ledger", 38.5, 81, 89.5, 90f, "southridge"),
+            seat("ore_ledger", 47.5, 81, 89.5, 90f, "southridge"),
             seat("slag_poet", 53.5, 81, 96.5, 90f, "southridge"),
             // Clucksworth
             seat("pet_scout", -169.5, 71, 93.5, 0f, "clucksworth"),
@@ -76,7 +76,7 @@ public final class IsleCast {
             seat("sphere_proctor", 54.5, 85, 208.5, 90f, "colosseum"),
             // Eastwood
             seat("beekeeper", 254.5, 73, -133.5, 90f, "eastwood"),
-            seat("timber_clerk", 209.5, 71, -190.5, 0f, "eastwood"),
+            seat("timber_clerk", 209.5, 71, -198.5, 0f, "eastwood"),
             seat("mushroom_forager", 305.5, 84, -195.5, -90f, "eastwood"),
             // Borderlands
             seat("ash_scout", 142.5, 67, 65.5, 180f, "borderlands"),

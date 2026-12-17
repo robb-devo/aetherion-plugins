@@ -208,7 +208,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | lantern_round.market | 36 71 -272 | mark:lamp_round_square | a lamp on Anker Square |
 | lantern_round.pier | 36 65 -332 | mark:lamp_round_pier | a lamp on the landing pier |
 | lantern_round.fish | -42 65 -300 | mark:lamp_round_fish | the lamp at the Fish Hall |
-| lantern_round.west | 114 69 -290 | mark:lamp_round_yard | the lamp at the shipwright's yard (east end of the quay) |
+| lantern_round.west | 101 65 -300 | mark:lamp_round_yard | the lamp at the shipwright's yard (east end of the quay) |
 | gull_thief.fishmarket | -37.5 65 -296.5 | mark:fish_hall | the Fish Hall |
 | gull_thief.rocks | 40.5 65 -334.5 | mark:arrival_pier | no lookout rocks: 'where the wind is' is the windy end of the landing pier |
 | gull_thief.hill | 46.5 78 -254.5 | mark:belvedere | the Gate Belvedere (a nest of rope lies there: note `nest`) |
@@ -262,7 +262,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 
 | id | at | | |
 |---|---|---|---|
-| apprentice | shipwright's apprentice; main 114.5 65.0 -289.5, break 74.5 65.0 -275.5, home 67.5 65.0 -270.5, hull 116.5 65.0 -296.5 | 4 posts, 3 walks | worker |
+| apprentice | shipwright's apprentice; main 114.5 65.0 -293.5, break 74.5 65.0 -275.5, home 67.5 65.0 -270.5, hull 116.5 65.0 -296.5 | 4 posts, 3 walks | worker |
 | auction_house | auctioneer; main 22.5 78.0 -180.5 | 1 posts, 0 walks | stays |
 | bazaar | bazaar keeper; main 64.5 78.0 -169.5 | 1 posts, 0 walks | stays |
 | beekeeper | beekeeper; main 254.5 73.0 -133.5, home 256.5 73.0 -142.5 | 2 posts, 1 walks | homebody |
@@ -270,14 +270,14 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | bookie | bookie; main 60.5 78.0 -129.5 | 1 posts, 0 walks | stays |
 | booster_tutor | smith; main 37.5 78.0 -94.5, home 37.5 78.0 -90.5 | 2 posts, 1 walks | smith |
 | chicken_keeper | hen keeper; main -174.5 71.0 110.5, work -174.5 71.0 115.5, break -190.5 71.0 101.5, home -171.5 71.0 70.5 | 4 posts, 5 walks | worker |
-| citizen_captain | retired captain; main -56.5 78.0 -216.5, break -7.5 78.0 -197.5, evening 23.5 78.0 -239.5, home -57.5 78.0 -216.5 | 4 posts, 6 walks | citizen |
+| citizen_captain | retired captain; main -56.5 78.0 -216.5, break -7.5 78.0 -197.5, home -57.5 78.0 -216.5 | 3 posts, 3 walks | citizen |
 | citizen_gardener | gardener; main -30.5 78.0 -114.5, break -32.5 78.0 -154.5, sights 29.5 79.0 -157.5, home -27.5 78.0 -113.5 | 4 posts, 5 walks | citizen |
 | citizen_mason | stonemason; main -7.5 78.0 -114.5, break 35.5 79.0 -157.5, sights 36.5 79.0 -150.5, home -3.5 78.0 -113.5 | 4 posts, 5 walks | citizen |
 | citizen_scribe | scribe; main -58.5 78.0 -184.5, break -30.5 78.0 -156.5, home -58.5 78.0 -191.5 | 3 posts, 3 walks | citizen |
-| citizen_widow | townswoman; main -36.5 78.0 -203.5, break -3.5 78.0 -197.5, evening 25.5 78.0 -239.5, home -31.5 78.0 -202.5 | 4 posts, 6 walks | citizen |
-| court_water | water carrier; main 27.5 78.0 -158.5, break 37.5 78.0 -158.5, evening 25.5 78.0 -226.5, home 6.5 78.0 -114.5 | 4 posts, 4 walks | worker |
-| craft_carpenter | carpenter; main 87.5 78.0 -168.5, break 62.5 78.0 -177.5, evening 23.5 78.0 -229.5, home 83.5 78.0 -169.5 | 4 posts, 4 walks | worker |
-| craft_cooper | cooper; main -31.5 78.0 -195.5, break -5.5 78.0 -199.5, evening 19.5 78.0 -237.5, home -32.5 78.0 -191.5 | 4 posts, 4 walks | worker |
+| citizen_widow | townswoman; main -36.5 78.0 -203.5, break -3.5 78.0 -197.5, home -31.5 78.0 -202.5 | 3 posts, 3 walks | citizen |
+| court_water | water carrier; main 27.5 78.0 -158.5, break 37.5 78.0 -158.5, home 6.5 78.0 -114.5 | 3 posts, 2 walks | worker |
+| craft_carpenter | carpenter; main 87.5 78.0 -168.5, break 62.5 78.0 -177.5, evening 23.5 78.0 -239.5, home 83.5 78.0 -169.5 | 4 posts, 4 walks | worker |
+| craft_cooper | cooper; main -31.5 78.0 -195.5, break -5.5 78.0 -199.5, evening 20.5 78.0 -239.5, home -32.5 78.0 -191.5 | 4 posts, 4 walks | worker |
 | crane_hand | crane hand; main 93.5 65.0 -297.5, work 87.5 65.0 -300.5, break 61.5 65.0 -292.5, home 73.5 65.0 -272.5, crane 90.5 65.0 -301.5 | 5 posts, 7 walks | worker |
 | customs_officer | customs officer; main 75.5 65.0 -287.5, break 65.5 65.0 -292.5, home 71.5 65.0 -282.5 | 3 posts, 2 walks | clerk |
 | dock_scaler | fish scaler; main -24.5 65.0 -297.5, work -32.5 65.0 -289.5, break 4.5 65.0 -280.5, home 74.5 65.0 -265.5 | 4 posts, 5 walks | worker |
@@ -305,18 +305,18 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | hermit | hermit; main -289.5 70.0 -310.5, home -294.5 70.0 -312.5, light_fire -285.5 70.0 -310.5, tune -285.5 70.0 -310.5 | 4 posts, 4 walks | inside |
 | isle_clerk | isle clerk; main 58.5 78.0 -195.5 | 1 posts, 0 walks | stays |
 | journeyman | journeyman smith; main 37.5 78.0 -96.5, work 38.5 78.0 -99.5, home 51.5 78.0 -114.5 | 3 posts, 3 walks | nightshift |
-| keep_apothecary | apothecary; main 43.5 78.0 -211.5, evening 21.5 78.0 -232.5, home 39.5 78.0 -207.5 | 3 posts, 3 walks | shop |
-| keep_baker | baker; main 60.5 78.0 -209.5, break 57.5 78.0 -221.5, home 64.5 78.0 -206.5 | 3 posts, 3 walks | baker |
-| keep_books | bookseller; main 42.5 78.0 -197.5, evening 25.5 78.0 -235.5, home 47.5 78.0 -198.5 | 3 posts, 3 walks | shop |
-| keep_butcher | butcher; main 78.5 78.0 -229.5, home 82.5 78.0 -228.5 | 2 posts, 1 walks | shop |
-| keep_clock | clockmaker; main 22.5 78.0 -191.5, evening 26.5 78.0 -233.5, home 20.5 78.0 -194.5 | 3 posts, 3 walks | shop |
-| keep_cobbler | cobbler; main -33.5 78.0 -166.5, evening 19.5 78.0 -233.5, home -30.5 78.0 -168.5 | 3 posts, 3 walks | shop |
-| keep_jeweller | jeweller; main 23.5 78.0 -202.5, evening 23.5 78.0 -237.5, home 17.5 78.0 -201.5 | 3 posts, 3 walks | shop |
-| keep_potter | potter; main -25.5 78.0 -151.5, evening 21.5 78.0 -230.5, home -22.5 78.0 -146.5 | 3 posts, 3 walks | shop |
+| keep_apothecary | apothecary; main 43.5 78.0 -211.5, evening 25.5 78.0 -227.5, home 39.5 78.0 -207.5 | 3 posts, 3 walks | shop |
+| keep_baker | baker; main 60.5 78.0 -209.5, break 53.5 79.0 -223.5, home 64.5 78.0 -206.5 | 3 posts, 3 walks | baker |
+| keep_books | bookseller; main 42.5 78.0 -197.5, evening 26.5 78.0 -233.5, home 47.5 78.0 -198.5 | 3 posts, 3 walks | shop |
+| keep_butcher | butcher; main 78.5 78.0 -229.5, evening 57.5 65.0 -289.5, home 82.5 78.0 -228.5 | 3 posts, 3 walks | shop |
+| keep_clock | clockmaker; main 22.5 78.0 -191.5, evening 23.5 78.0 -237.5, home 20.5 78.0 -194.5 | 3 posts, 3 walks | shop |
+| keep_cobbler | cobbler; main -33.5 78.0 -166.5, evening 25.5 78.0 -235.5, home -30.5 78.0 -168.5 | 3 posts, 3 walks | shop |
+| keep_jeweller | jeweller; main 23.5 78.0 -202.5, evening 25.5 78.0 -239.5, home 17.5 78.0 -201.5 | 3 posts, 3 walks | shop |
+| keep_potter | potter; main -25.5 78.0 -151.5, home -22.5 78.0 -146.5 | 2 posts, 1 walks | shop |
 | keep_saddler | saddler; main -57.5 78.0 -149.5, home -50.5 78.0 -146.5 | 2 posts, 1 walks | shop |
 | keep_tailor | tailor; main -18.5 78.0 -129.5, home -23.5 78.0 -130.5 | 2 posts, 1 walks | shop |
-| lamp_lighter | lamplighter; main 22.5 65.0 -275.5, home 65.5 65.0 -267.5, lamp_01_on 35.5 68.5 -270.5, lamp_01_off 35.5 68.5 -270.5, lamp_02_on 35.5 68.5 -270.5, lamp_02_off 35.5 68.5 -270.5, lamp_03_on 28.5 68.5 -270.5, lamp_03_off 28.5 68.5 -270.5, lamp_04_on 29.5 71.5 -263.5, lamp_04_off 29.5 71.5 -263.5, lamp_05_on 22.5 65.0 -293.5, lamp_05_off 22.5 65.0 -293.5, lamp_06_on 23.5 65.0 -300.5, lamp_06_off 23.5 65.0 -300.5, lamp_07_on 12.5 65.0 -292.5, lamp_07_off 12.5 65.0 -292.5, lamp_08_on 8.5 65.0 -300.5, lamp_08_off 8.5 65.0 -300.5, lamp_09_on -2.5 65.0 -300.5, lamp_09_off -2.5 65.0 -300.5, lamp_10_on -7.5 65.0 -294.5, lamp_10_off -7.5 65.0 -294.5 | 22 posts, 32 walks | lamps |
-| lamplighter_town | lamplighter; main 29.5 79.0 -149.5, home 29.5 78.0 -114.5, lamp_01_on 60.5 78.0 -216.5, lamp_01_off 60.5 78.0 -216.5, lamp_02_on 48.5 78.0 -215.5, lamp_02_off 48.5 78.0 -215.5, lamp_03_on 36.5 78.0 -195.5, lamp_03_off 36.5 78.0 -195.5, lamp_04_on 28.5 78.0 -194.5, lamp_04_off 28.5 78.0 -194.5, lamp_05_on 27.5 78.0 -199.5, lamp_05_off 27.5 78.0 -199.5, lamp_06_on 55.5 78.0 -188.5, lamp_06_off 55.5 78.0 -188.5, lamp_07_on 76.5 78.0 -200.5, lamp_07_off 76.5 78.0 -200.5 | 16 posts, 23 walks | lamps |
+| lamp_lighter | lamplighter; main 22.5 65.0 -275.5, home 65.5 65.0 -267.5, lamp_01_on 35.5 68.5 -270.5, lamp_01_off 35.5 68.5 -270.5, lamp_02_on 35.5 68.5 -270.5, lamp_02_off 35.5 68.5 -270.5, lamp_03_on 28.5 68.5 -270.5, lamp_03_off 28.5 68.5 -270.5, lamp_04_on 29.5 71.5 -263.5, lamp_04_off 29.5 71.5 -263.5, lamp_05_on 22.5 65.0 -293.5, lamp_05_off 22.5 65.0 -293.5, lamp_06_on 23.5 65.0 -300.5, lamp_06_off 23.5 65.0 -300.5, lamp_07_on 12.5 65.0 -292.5, lamp_07_off 12.5 65.0 -292.5, lamp_08_on 8.5 65.0 -300.5, lamp_08_off 8.5 65.0 -300.5, lamp_09_on -2.5 65.0 -300.5, lamp_09_off -2.5 65.0 -300.5, lamp_10_on -7.5 65.0 -294.5, lamp_10_off -7.5 65.0 -294.5 | 22 posts, 42 walks | lamps |
+| lamplighter_town | lamplighter; main 29.5 79.0 -149.5, home 29.5 78.0 -114.5, lamp_01_on 60.5 78.0 -216.5, lamp_01_off 60.5 78.0 -216.5, lamp_02_on 48.5 78.0 -215.5, lamp_02_off 48.5 78.0 -215.5, lamp_03_on 36.5 78.0 -195.5, lamp_03_off 36.5 78.0 -195.5, lamp_04_on 28.5 78.0 -194.5, lamp_04_off 28.5 78.0 -194.5, lamp_05_on 27.5 78.0 -199.5, lamp_05_off 27.5 78.0 -199.5, lamp_06_on 55.5 78.0 -188.5, lamp_06_off 55.5 78.0 -188.5, lamp_07_on 76.5 78.0 -200.5, lamp_07_off 76.5 78.0 -200.5 | 16 posts, 30 walks | lamps |
 | landlady | landlady; main 70.5 65.0 -268.5, home 66.5 65.0 -268.5 | 2 posts, 1 walks | publican |
 | larder | innkeeper; main 19.5 78.0 -231.5 | 1 posts, 0 walks | inside |
 | lark | pet keeper; main -203.5 71.0 82.5, home -202.5 71.0 81.5 | 2 posts, 1 walks | inside |
@@ -325,12 +325,12 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | lighthouse_keeper | lighthouse keeper; main 112.5 75.0 -473.5, home 121.5 75.0 -481.5, light_up 110.5 75.0 -479.5, put_out 110.5 75.0 -479.5 | 4 posts, 3 walks | inside |
 | liquidator | crystal liquidator; main 40.5 78.0 -180.5 | 1 posts, 0 walks | stays |
 | lost_tourist | tourist; main 55.5 78.0 -217.5, sights 44.5 78.0 -256.5, evening 23.5 78.0 -231.5 | 3 posts, 3 walks | tourist |
-| lumberjack | woodcutter; main 234.5 71.0 -195.5, home 227.5 71.0 -204.5 | 2 posts, 1 walks | homebody |
-| market_porter | porter; main 44.5 78.0 -229.5, break 55.5 80.0 -223.5, home 84.5 78.0 -194.5 | 3 posts, 2 walks | worker |
+| lumberjack | woodcutter; main 234.5 71.0 -195.5, home 226.5 71.0 -196.5 | 2 posts, 1 walks | homebody |
+| market_porter | porter; main 44.5 78.0 -229.5, break 51.5 78.0 -222.5, home 84.5 78.0 -194.5 | 3 posts, 2 walks | worker |
 | merchant | merchant; main -8.5 65.0 -286.5, home -7.5 65.0 -281.5 | 2 posts, 1 walks | inside |
 | miller | miller; main -230.5 71.0 110.5, break -203.5 71.0 99.5, home -234.5 71.0 110.5 | 3 posts, 2 walks | worker |
 | mushroom_forager | forager; main 305.5 84.0 -195.5 | 1 posts, 0 walks | stays |
-| net_maker | net maker; main -21.5 65.0 -268.5, break 4.5 65.0 -278.5, home -26.5 65.0 -269.5 | 3 posts, 2 walks | worker |
+| net_maker | net maker; main -21.5 65.0 -268.5, break 15.5 65.0 -273.5, evening 64.5 65.0 -289.5, home -26.5 65.0 -269.5 | 4 posts, 4 walks | worker |
 | ore_ledger | assayer; main 47.5 81.0 89.5, home 44.5 81.0 88.5 | 2 posts, 1 walks | inside |
 | painter | painter; main 46.5 78.0 -256.5, break 53.5 78.0 -221.5, evening 25.5 78.0 -231.5, home 3.5 78.0 -226.5 | 4 posts, 4 walks | worker |
 | pet_scout | pet scout; main -169.5 71.0 93.5, home -176.5 71.0 82.5 | 2 posts, 1 walks | homebody |
@@ -341,19 +341,19 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | recruit_b | recruit; main 48.5 85.0 187.5, break 41.5 85.0 207.5, home 44.5 85.0 186.5 | 3 posts, 2 walks | drill |
 | rivet | shipwright; main 114.5 65.0 -287.5, home 70.5 65.0 -265.5, hull 112.5 65.0 -296.5 | 3 posts, 2 walks | inside |
 | rook | chess hustler; main 47.5 78.0 -145.5, break 40.5 78.0 -155.5, evening 23.5 78.0 -235.5, home 82.5 78.0 -106.5 | 4 posts, 4 walks | idler |
-| sailmaker | sailmaker; main -15.5 65.0 -268.5, break 8.5 65.0 -278.5, home -13.5 65.0 -271.5 | 3 posts, 2 walks | worker |
+| sailmaker | sailmaker; main -15.5 65.0 -268.5, break 13.5 65.0 -271.5, home -13.5 65.0 -271.5 | 3 posts, 2 walks | worker |
 | sawyer | sawyer; main 192.5 71.0 -193.5, break 210.5 71.0 -192.5, home 189.5 71.0 -194.5 | 3 posts, 2 walks | worker |
 | shanty_busker | busker; main 50.5 65.0 -295.5, home 67.5 65.0 -265.5 | 2 posts, 1 walks | busker |
-| ship_chandler | ship's chandler; main -22.5 65.0 -290.5, home -23.5 65.0 -282.5 | 2 posts, 1 walks | shop |
+| ship_chandler | ship's chandler; main -22.5 65.0 -290.5, evening 61.5 65.0 -289.5, home -23.5 65.0 -282.5 | 3 posts, 3 walks | shop |
 | slag_poet | slag poet; main 53.5 81.0 96.5 | 1 posts, 0 walks | stays |
 | stable_hand | stable hand; main 38.5 78.0 -82.5, break 37.5 78.0 -106.5, home 31.5 78.0 -81.5 | 3 posts, 2 walks | worker |
 | stall_brine | salt seller; main 12.5 65.0 -284.5, break 4.5 65.0 -282.5, home 74.5 65.0 -269.5 | 3 posts, 2 walks | keeper |
-| stall_cloth | clothier; main 70.5 78.0 -236.5, break 55.5 78.0 -219.5, home 79.5 78.0 -146.5 | 3 posts, 2 walks | keeper |
+| stall_cloth | clothier; main 70.5 78.0 -236.5, break 57.5 78.0 -221.5, home 79.5 78.0 -146.5 | 3 posts, 2 walks | keeper |
 | stall_crumb | baker; main 0.5 65.0 -284.5, break 6.5 65.0 -278.5, home 70.5 65.0 -272.5 | 3 posts, 3 walks | baker |
-| stall_flowers | flower seller; main 71.5 78.0 -219.5, break 53.5 78.0 -219.5, home 84.5 78.0 -122.5 | 3 posts, 2 walks | keeper |
-| stall_gear | tinker; main 62.5 78.0 -231.5, break 57.5 79.0 -223.5, home 19.5 78.0 -238.5 | 3 posts, 2 walks | keeper |
-| stall_honey | honey seller; main 38.5 78.0 -220.5, break 57.5 78.0 -219.5, home -22.5 78.0 -201.5 | 3 posts, 2 walks | keeper |
-| stall_produce | greengrocer; main 48.5 78.0 -231.5, break 53.5 79.0 -223.5, home -33.5 78.0 -226.5 | 3 posts, 2 walks | keeper |
+| stall_flowers | flower seller; main 71.5 78.0 -219.5, break 55.5 78.0 -219.5, home 84.5 78.0 -122.5 | 3 posts, 2 walks | keeper |
+| stall_gear | tinker; main 62.5 78.0 -231.5, break 55.5 80.0 -223.5, home 19.5 78.0 -238.5 | 3 posts, 2 walks | keeper |
+| stall_honey | honey seller; main 38.5 78.0 -220.5, break 53.5 78.0 -219.5, home -22.5 78.0 -201.5 | 3 posts, 2 walks | keeper |
+| stall_produce | greengrocer; main 48.5 78.0 -231.5, break 57.5 79.0 -223.5, home -33.5 78.0 -226.5 | 3 posts, 2 walks | keeper |
 | stall_tack | seller of odds and ends; main 6.5 65.0 -273.5, break 8.5 65.0 -282.5, home 76.5 65.0 -267.5 | 3 posts, 2 walks | keeper |
 | street_sweeper | street sweeper; main 70.5 65.0 -297.5, break 63.5 65.0 -294.5, home 68.5 65.0 -267.5, sweep1 58.5 65.0 -297.5, sweep2 82.5 65.0 -297.5 | 5 posts, 8 walks | sweeper |
 | surveyor | surveyor; main 32.5 81.0 256.5, home 29.5 81.0 257.5 | 2 posts, 1 walks | inside |
@@ -362,7 +362,7 @@ the same numbers in each plugin's own format. A y is where feet stand unless the
 | town_crier | town crier; main 42.5 65.0 -283.5, work 46.5 65.0 -301.5, home 68.5 65.0 -272.5 | 3 posts, 2 walks | crier |
 | trader | trader; main -15.5 78.0 -223.5, home -20.5 78.0 -226.5 | 2 posts, 1 walks | inside |
 | vince | casino host; main 39.5 78.0 -126.5 | 1 posts, 0 walks | stays |
-| warehouse_keeper | warehouse keeper; main 95.5 65.0 -281.5, break 72.5 65.0 -276.5, home 101.5 65.0 -282.5 | 3 posts, 2 walks | worker |
+| warehouse_keeper | warehouse keeper; main 95.5 65.0 -281.5, break 72.5 65.0 -276.5, evening 59.5 65.0 -287.5, home 101.5 65.0 -282.5 | 4 posts, 4 walks | worker |
 | watch_north | night watch; main 28.5 78.0 -242.5, change 30.5 78.0 -239.5, home 25.5 78.0 -247.5, watch1 12.5 78.0 -242.5, watch2 28.5 78.0 -226.5, watch3 44.5 78.0 -242.5 | 6 posts, 11 walks | watch |
 | watch_south | night watch; main 16.5 78.0 -77.5, home 28.5 78.0 -71.5, watch1 32.5 78.0 -77.5, watch2 0.5 78.0 -79.5, watch3 18.5 78.0 -93.5 | 5 posts, 8 walks | watch |
 

@@ -6,7 +6,7 @@ apprentice:
   title: "Shipwright's Apprentice"
   skin: life_apprentice
   from: "people.py"
-  at: [114.5, 65.0, -289.5]
+  at: [114.5, 65.0, -293.5]
   yaw: 0.0
   posts: [main, break, home, hull]
   lines:
@@ -21,7 +21,7 @@ citizen_captain:
   from: "people.py"
   at: [-56.5, 78.0, -216.5]
   yaw: -51.3
-  posts: [main, break, evening, home]
+  posts: [main, break, home]
   lines:
     - "Forty years at sea and now I count the ships from a bench."
     - "Wind is backing west. Rain by supper."
@@ -73,7 +73,7 @@ citizen_widow:
   from: "people.py"
   at: [-36.5, 78.0, -203.5]
   yaw: 38.7
-  posts: [main, break, evening, home]
+  posts: [main, break, home]
   lines:
     - "Back in my day the market had no flowers. Only cabbages. We were happy."
     - "The baker gives me yesterday's loaf. Don't tell anyone."
@@ -86,7 +86,7 @@ court_water:
   from: "derived"
   at: [27.5, 78.0, -158.5]
   yaw: -45.0
-  posts: [main, break, evening, home]
+  posts: [main, break, home]
   lines:
     - "Fountain water's the sweetest in town."
     - "Forty buckets before breakfast."
@@ -315,7 +315,7 @@ keep_butcher:
   from: "people.py"
   at: [78.5, 78.0, -229.5]
   yaw: 0.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "Pork from Clucksworth, mutton from the hills. Fresh this morning."
     - "Bones for the soup are free. Ask nicely."
@@ -367,7 +367,7 @@ keep_potter:
   from: "people.py"
   at: [-25.5, 78.0, -151.5]
   yaw: -180.0
-  posts: [main, evening, home]
+  posts: [main, home]
   lines:
     - "Clay from the mill stream. Fired twice. It will hold anything but secrets."
     - "That crack? Character. Half price."
@@ -470,7 +470,7 @@ net_maker:
   from: "people.py"
   at: [-21.5, 65.0, -268.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Knot, pull, knot. A net is just a thousand small promises."
     - "The Gullrest boats bring them torn, I send them back whole."
@@ -547,7 +547,7 @@ ship_chandler:
   from: "people.py"
   at: [-22.5, 65.0, -290.5]
   yaw: -90.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "Rope, tar, lamp oil, biscuit. Whatever floats, I sell what keeps it floating."
     - "The captains pay in coin, the fishermen in fish. Both welcome."
@@ -646,7 +646,7 @@ warehouse_keeper:
   from: "people.py"
   at: [95.5, 65.0, -281.5]
   yaw: -180.0
-  posts: [main, break, home]
+  posts: [main, break, evening, home]
   lines:
     - "Crate forty-one, wool. Crate forty-two, also wool. Crate forty-three, why is this one ticking?"
     - "When the cog comes in, this floor fills by noon."

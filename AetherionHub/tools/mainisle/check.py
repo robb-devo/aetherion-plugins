@@ -583,6 +583,21 @@ def bed_room(d, bed):
     return why
 
 
+def sees(d, a, b):
+    """Whether two NPCs see each other: nothing but air (or what one walks through) on the line between their eyes.
+    A wall, a window or a closed door between them: each is in a place of their own (a counter inside, a stall out)."""
+    p = (a["x"] + 0.5, a["y"] + 1.6, a["z"] + 0.5)
+    q = (b["x"] + 0.5, b["y"] + 1.6, b["z"] + 0.5)
+    ends = {tuple(int(math.floor(v)) for v in p), tuple(int(math.floor(v)) for v in q)}
+    n = int(math.dist(p, q) * 4) + 1
+    for k in range(1, n):
+        t = k / float(n)
+        c = tuple(int(math.floor(p[i] + (q[i] - p[i]) * t)) for i in range(3))
+        if c not in ends and not d.free(*c):
+            return False
+    return True
+
+
 def check_stages(d, rep, listing=0):
     notes, lamps = d.isle["notes"], d.isle["lamps"]
     stages = [n for n in notes if n.get("key") == "stage"]
@@ -597,13 +612,16 @@ def check_stages(d, rep, listing=0):
     extra = sorted(set(n for n in names if n not in ROSTER))
     rep.add("stages", True, "stages for ids the live game does not have yet: %s" % (", ".join(extra) or "none"),
             must=False)
-    close = []
+    close, walled = [], []
     for i, a in enumerate(stages):
         for b in stages[i + 1:]:
             dist = math.dist((a["x"], a["y"], a["z"]), (b["x"], b["y"], b["z"]))
             if dist < TALK_APART:
-                close.append("%s-%s %.1f" % (a["name"], b["name"], dist))
-    rep.add("stages", not close, "stages closer than %d blocks: %s" % (TALK_APART, ", ".join(close) or "none"))
+                (close if sees(d, a, b) else walled).append("%s-%s %.1f" % (a["name"], b["name"], dist))
+    rep.add("stages", not close, "stages closer than %d blocks that see each other (one heap): %s"
+            % (TALK_APART, ", ".join(close) or "none"))
+    rep.add("stages", True, "stages closer than %d blocks with a wall between them (one inside at the counter, one "
+            "outside): %s" % (TALK_APART, ", ".join(walled) or "none"), must=False)
     bad = []
     for s in stages:
         x, y, z = s["x"], s["y"], s["z"]
