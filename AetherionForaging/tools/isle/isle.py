@@ -61,10 +61,16 @@ def main(argv):
     if not ground_only:
         ways.build(w, g, log)
     if not bare:
-        import forests
         sites_mod.build(w, g, only, log)
-        forests.grow(w, g, log)
-        sites_mod.dress(w, g, only, log)
+        if "--sites" not in argv:
+            try:
+                import forests
+            except ImportError:
+                forests = None
+                log("no forests yet (forests.py)")
+            if forests:
+                forests.grow(w, g, log)
+                sites_mod.dress(w, g, only, log)
     w.dump(os.path.join(out, "dump"))
     meta = dict(window=list(g.window), marks=w.marks, falls=g.falls,
                 lamps=getattr(w, "lamps", []), notes=getattr(w, "notes", []),

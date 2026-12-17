@@ -91,13 +91,13 @@ Falls -> the gorge (97 -> 92) -> off the north-east rim. The oasis (118) and the
 
 | Who | Where | For |
 |---|---|---|
-| Miss Canopy | the landing (574, -200) | the isle lesson (FO2) |
-| Pell Ardwin | the Sawyers' Clearing (653, -275) | the Lumber Board (FO3), skin to paint |
-| Tamsin Holt | the Woodwright's yard (696, -315) | Grove Marks, consumables, skin to paint |
-| Hollis Frost (was the Canopy Clerk) | the Frostpine Lodge (787, -327) | FO4 delivery (renamed: "Canopy" clashed with Miss Canopy) |
-| Juniper Quell | the Ledger House in Gloamwood (711, -190) | Forest Ledger, Find Cabinet, FO5 signature (moves here from the mainland), skin to paint |
-| Old Wren, the Heartwarden | the summit (771, -184) | FO7, the Old Heart (new) |
-| the rite table | the Wayshrine in the Vale (618, -142) | `rituals.grove` |
+| Miss Canopy | Canopy's Post at the landing (574, 91, -200), facing north to the Vale road | the isle lesson (FO2) |
+| Pell Ardwin | the Lumber Board in the Sawyers' Clearing (655, 96, -276), facing west to the pond path | the Lumber Board (FO3), skin to paint |
+| Tamsin Holt | the Woodwright's yard (671, 97, -317), facing east to the Vale road | Grove Marks, consumables, skin to paint |
+| Hollis Frost (was the Canopy Clerk) | before the Frostpine Lodge's porch (785, 116, -326), facing north down the lodge path | FO4 delivery (renamed: "Canopy" clashed with Miss Canopy) |
+| Juniper Quell | at the Ledger House's door in Gloamwood (705, 132, -193), facing south to the ledger path | Forest Ledger, Find Cabinet, FO5 signature (moves here from the mainland), skin to paint |
+| Old Wren, the Heartwarden | by her bower where the summit road ends (774, 174, -183), facing east down the road | FO7, the Old Heart (new) |
+| the rite table | before the Wayshrine in the Vale (619, 90, -147) | `rituals.grove` |
 | Heartroot Hollow | box (724, 150, -232)..(790, 176, -176), sealed | the endgame reserve (D6): nothing built inside |
 
 ## 7. Pet habitats (painted per forest, strict area over the isle)
@@ -139,7 +139,33 @@ floor belongs to Frostpine, and the foot of a fall cut through the inner cliff t
 cannot stop: swimming up a fall (Minecraft lets a player swim up falling water). That is for the Java district check
 (a player in a forest above their level is turned back), listed in `OPUS.md`.
 
-## 10. Not decided yet (later steps)
+## 10. The places as built (step 3, `sites.py`)
+
+Every place stands on a levelled plot at the end of its path, furniture as notes (props in step 5), lamps as marks.
+
+| Place | Where | What stands there |
+|---|---|---|
+| Canopy's Post | the landing (570..576, -197..-193) | an open shelter on four dark posts, a hipped shingle roof, the notice board and a bench; Miss Canopy before it |
+| The Sawyers' Clearing | the Vale (642..661, -284..-262) | the open saw shed (carriage, saw frame), the Lumber Board under its own roof with Pell, birch and oak log decks, the log pond with a jetty off its north bank and rafts |
+| The Woodwright's yard | under the Ranger's Gate (656..672, -327..-312) | Tamsin's two-storey workshop (fieldstone, frame, shingles), the lean-to with bench and grindstone, timber racks |
+| The Wayshrine | the Vale's south (622..627, -149..-145) | a small stone chapel with a slate gable roof, its arched mouth to the path, the Heart's sapling inside; the rite table before it |
+| The Sunscar Draft | at the Sunscar Wall's foot (676, -84) | the vent: a stone ring round a grate, two lamp posts, the draft's sign |
+| The Frostpine Lodge | under the crag (779..793, -324..-313) | stone ground floor, log-framed storey, steep slate roof, two dormers; the porch with Hollis, a woodshed on the east gable, spruce decked in the yard |
+| The Frost Horn look-out | the headland's tip (808..812, -398..-394) | a spruce deck on stilts under a hipped slate roof, rails, steps; the signal horn and a spyglass (props). The horn path goes on round the crag's west foot to it |
+| The bamboo camp | the Crown's shelf (866..879, -217..-206) | a bamboo hut on stilts with a steep mosaic roof, its deck where the camp path ends, drying racks, cane bundles, a fire pit (prop) |
+| The Resin Camp | the Sun Prow (776..790, -36..-20) | a sandstone A-frame tent, an acacia shade over the tapping bench and the resin pots, acacia decked |
+| The Sun Prow's arch | over the path before the tip (778..792, -19..-13) | a span of banded mesa rock, 7 wide and 8 high inside; the resin path runs on through it to the tip |
+| The Gloam Chimney | the cleft's floor by the Chimney Footbridge (663, -200) | a small vent (5 x 5) in cobbled deepslate (the draft's base moved there from the cleft's wall) |
+| The Ledger House | Gloamwood (701..709, -201..-194) | Juniper's three-storey archive of tuff and dark frame under slate, a jetty over the door, the slope cut behind it |
+| The Root Door | the summit cliff's foot (725, 155, -196) | a door of dark planks deep in a niche, framed by the Old Heart's roots (dark wood), two lamps; a trail of stone steps up from the Ledger House. Mark `root_door` for the reserve (sealed) |
+| The Heart Draft | Gloamwood (716, -176), on a short path off the Gloamwood street | the vent like the others |
+| The stilt house | the lower Brinefall pool at the boardwalk's end (731..740, -294..-286) | mangrove planks on stripped mangrove stilts, a deck on its north side, a steep red roof |
+| The Petal Shrine | the Blossom Shelf (798..805, -237..-229) | an open cherry pavilion on a pale stone platform, a flared cherry roof, the bell and the offering bowl (props), stone lanterns |
+| Old Wren's bower | the summit (762..772, -191..-185) | a dark wooden lean-to between two boulders, a cot and the staff stand (props), her bench |
+
+Left out: a built oasis rest (no path reaches the oasis; it stays a pool in the mesa for the forests step).
+
+## 11. Not decided yet (later steps)
 
 The Old Heart's build (trunk, crown, roots over the summit cliff and the Spine, roots under the isle), the forests'
 trees and scenes, props (codes 9400..9599).

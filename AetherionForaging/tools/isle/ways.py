@@ -875,6 +875,7 @@ def rails(w, g, log):
         c.set(x, top + 1, z, mat)
         if half:
             c.set(x, top + 2, z, mat)
+        w.marks.setdefault("rails", []).append([int(x), int(z)])       # the road check knows them
         n += 1
     log("rails: %d cells along drops" % n)
 

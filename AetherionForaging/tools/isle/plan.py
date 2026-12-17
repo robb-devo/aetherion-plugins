@@ -270,17 +270,20 @@ ROADS = {
     "gloam_path": ("path", 3, [(588, -219), (604, -214), (620, -210), (636, -208), (650, -207), (662, -206)]),
     "pond_path": ("path", 3, [(646, -281), (650, -277), (653, -274)]),
     "lodge_path": ("path", 3, ring_road([(10, 140), (10, 132), (10, 126)])),
-    "horn_path": ("path", 3, ring_road([(16, 139), (16, 150), (16, 162), (16, 176)])),
+    "horn_path": ("path", 3, ring_road([(16, 139), (16, 150), (16, 162), (16, 176)])      # round the crag's
+                  + [(810, -379), (808, -384), (809, -388), (810, -391)]),                        # west foot, to the tip
     "camp_path": ("path", 3, ring_road([(84, 138), (84, 128), (84, 120), (86, 112)])),
-    "resin_path": ("path", 3, ring_road([(164, 133), (165, 142), (166, 152), (170, 164), (174, 176)])),
+    "resin_path": ("path", 3, ring_road([(164, 133), (165, 142), (166, 152), (170, 164), (174, 176)])
+                   + [(785, -23), (785, -16)]),                     # on through the Sun Prow's arch to the tip
     "ledger_path": ("path", 3, ring_road([(256, 72), (254, 64), (254, 57)])),
     "stilt_path": ("path", 3, ring_road([(342, 66), (342, 76), (342, 84)])),
     "shrine2_path": ("path", 3, ring_road([(66, 66), (62, 58), (58, 52)])),
     "spring_path": ("path", 3, ring_road([(150, 28), (200, 24), (250, 22), (300, 22), (330, 24)])),
+    "draft2_path": ("path", 3, [(697, -177), (704, -177), (711, -176)]),    # to the Heart Draft's vent
 }
 # The order land.py grades them in: side paths first, the strand road last (it wins where they meet)
 ROAD_ORDER = ["spring_path", "shrine_path", "draft_path", "gloam_path", "pond_path", "lodge_path", "horn_path",
-              "camp_path", "resin_path", "ledger_path", "stilt_path", "shrine2_path",
+              "camp_path", "resin_path", "ledger_path", "stilt_path", "shrine2_path", "draft2_path",
               "summit_road", "blossom_road", "brine_road", "gloam_road", "sun_road", "crown_road", "frost_road",
               "vale_road"]
 # the gate steps the road climbs in a built flight (the road's grade gives way there): name -> (road, phi)
@@ -304,17 +307,18 @@ BOARDWALK_FORESTS = ("brinefall",)
 # NPC stages: id -> where the NPC stands and the way it faces (yaw: 0 south, 90 west, 180 north, -90 east). The y
 # comes from the built ground; the stage's free floor lies before the NPC.
 CAST = {
-    "forage_grove_guide": dict(name="Miss Canopy", at=(574, -200), yaw=120, who="the isle lesson (FO2)"),
-    "board_clerk": dict(name="Pell Ardwin", at=at(302, 132), yaw=60, who="the Lumber Board (FO3)"),
-    "woodwright": dict(name="Tamsin Holt", at=at(328, 130), yaw=-120, who="the Woodwright"),
-    "canopy_clerk": dict(name="Hollis Frost (was the Canopy Clerk)", at=at(10, 124), yaw=0, who="FO4 delivery"),
-    "archivist": dict(name="Juniper Quell", at=at(254, 56), yaw=-80, who="the Forest Ledger, FO5 signature"),
-    "heart_keeper": dict(name="Old Wren, the Heartwarden", at=at(165, 22), yaw=30, who="FO7, the Old Heart"),
+    "forage_grove_guide": dict(name="Miss Canopy", at=(574, -200), yaw=180, who="the isle lesson (FO2)"),
+    "board_clerk": dict(name="Pell Ardwin", at=(655, -276), yaw=90, who="the Lumber Board (FO3)"),
+    "woodwright": dict(name="Tamsin Holt", at=(671, -317), yaw=-90, who="the Woodwright"),
+    "canopy_clerk": dict(name="Hollis Frost (was the Canopy Clerk)", at=(785, -326), yaw=180, who="FO4 delivery"),
+    "archivist": dict(name="Juniper Quell", at=(705, -193), yaw=0, who="the Forest Ledger, FO5 signature"),
+    "heart_keeper": dict(name="Old Wren, the Heartwarden", at=(774, -183), yaw=-90, who="FO7, the Old Heart"),
 }
-WAYSHRINE = (618, -142)                         # the Heart's sapling and the rite table (rituals.grove)
+WAYSHRINE = (619, -147)                         # the Heart's sapling and the rite table (rituals.grove)
 UPDRAFTS = [
     dict(id="sunscar_draft", name="Sunscar Draft", level=12, base=at(216, 150), top=at(206, 145)),
-    dict(id="gloam_chimney", name="Gloam Chimney", level=20, base=at(266, 95), top=at(266, 76)),
+    dict(id="gloam_chimney", name="Gloam Chimney", level=20, base=(663.5, -199.5), top=at(266, 76)),   # on the
+    # cleft's floor by the Chimney Footbridge (sites.py sets its vent there)
     dict(id="heart_draft", name="Heart Draft", level=30, base=at(239, 57), top=at(241, 28)),
 ]
 # The Ember Lift stands against one sheer face that runs east-west (land.py squares the cliff there): the

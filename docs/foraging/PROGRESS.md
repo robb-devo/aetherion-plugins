@@ -18,14 +18,22 @@ How to resume: read `HANDOFF.md` (the brief), `DESIGN.md` (the masterplan), this
   pads, loose pieces, held water, rivers, roads, the walk per gate, trees, lamps, marks) all green. Bare build 30 s,
   check 15 s. Status pictures `/mnt/project-files/foraging/status/02_*`.
 
+- **2026-12-17 ~02:40 CET, step 3: the places.** `sites.py` builds 17 places on levelled plots (table in
+  `DESIGN.md` section 10) and the six NPC stages (all 12+ apart, 7 x 4 room); `isle.py --sites` = bare + places.
+  New plan pieces: the horn path goes on round the crag to the headland's tip, the resin path on through the Sun
+  Prow's arch, a short path to the Heart Draft (`draft2_path`), the Gloam Chimney's base on the cleft's floor,
+  CAST and WAYSHRINE moved to the built stages. `check.py`: 33 checks (new `stages`), all green; rails on half steps
+  are marked (`marks.rails`) so the road check knows them. Status pictures `/mnt/project-files/foraging/status/03_*`.
+
 ## Next
 
-1. Step 3: places and stages (`sites.py`): the landing scene, Sawyers' Clearing (Pell) and the log pond, Tamsin's
-   yard, the Wayshrine with the rite table, the Frostpine Lodge (Hollis) and the Frost Horn look-out, the bamboo camp,
-   the Resin Camp, the Sun Prow, the oasis, Juniper's Ledger House, the Root Door, the stilt house (the stilt path
-   ends in the lake at 741, -286 until it stands), the Petal Shrine, the summit (Old Wren); NPC stages 7 x 4.
-2. Then the forests in strand order (`forests.py`) with the Old Heart (`heart.py`), each pushed with pictures.
-3. Props 9400.., detail pass; config; export + graft rehearsal; report, `OPUS.md`, `PROJECT_STATE.md`.
+1. The forests in strand order (`forests.py`) with the Old Heart (`heart.py`): pack trees (exsilit, <= 96 logs) and
+   own generators per wood, >= 60 fellable trees within 60 of a road per forest, titans ~1 in 10, ground cover and
+   rocks; every crown kept 2 off built timber (sites, bridges, boardwalks, lift, root arch, decks, rafts).
+2. Props 9400.. (new keys from the sites: lumberboard, heartsapling, ritetable, stonebench, ventsign, logsledge,
+   signalhorn, spyglass, dryingrack, firepit, bedroll, tappingbench, resinpots, rootseal, nets, shrinebell,
+   offeringbowl, cot, staffstand), detail pass; config; export + graft rehearsal; report, `OPUS.md`,
+   `PROJECT_STATE.md`.
 
 How to build and check (from `AetherionForaging/tools/isle/`, env as in README): `python3 isle.py <abs out> --bare`
-(ground, water, ways), `python3 check.py <out>`, `python3 views.py <out> set <shot ...>`.
+(ground, water, ways) or `--sites` (and the places), `python3 check.py <out>`, `python3 views.py <out> set <shot ...>`.

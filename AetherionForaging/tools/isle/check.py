@@ -221,10 +221,11 @@ def check_roads(d, rep):
     x1, z1, x2, z2 = d.window
     low, off, bare = [], [], []
     solid = ~d.open
+    rails = {(int(a), int(b)) for a, b in d.isle["marks"].get("rails") or []}   # a wall on the road's edge
     zs, xs = np.nonzero(road)
     for z, x in zip(zs, xs):
         wx, wz = int(x) + P.X0, int(z) + P.Z0
-        if not (x1 <= wx <= x2 and z1 <= wz <= z2):
+        if not (x1 <= wx <= x2 and z1 <= wz <= z2) or (wx, wz) in rails:
             continue
         y = int(h2[z, x]) // 2
         col = np.asarray(d.bl[y - 2 - d.y0:y + 8 - d.y0, wz - d.z0, wx - d.x0])
@@ -444,10 +445,18 @@ def check_loose(d, rep):
     rep.add("loose", True, "%d rocks of their own off the rim (%d planned)" % (rocks, len(P.ISLETS)), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- stages
+def check_stages(d, rep):
+    """The main island's stage rule (7 x 4 open air, floor before, 12 blocks apart) over the isle's own cast."""
+    mc.ROSTER = ROSTER
+    mc.check_stages(d, rep, listing=1)
+
+
 # ------------------------------------------------------------------------------------------------- run
 CHECKS = [("boxes", check_boxes), ("blocks", check_blocks), ("pads", check_pads), ("loose", check_loose),
           ("water", mc.check_water), ("water", check_rivers), ("roads", check_roads), ("ways", check_ways),
-          ("trees", mc.check_trees), ("lamps", mc.check_lamps), ("marks", mc.check_marks)]
+          ("trees", mc.check_trees), ("lamps", mc.check_lamps), ("marks", mc.check_marks),
+          ("stages", check_stages)]
 
 
 def main(argv):

@@ -202,7 +202,7 @@ def _keep_lists():
     """What each terrace must keep on itself, as disks (x, z, margin): roads, paths, pools, stages, landings."""
     keep = {"ring1": [], "ring2": [], "summit": []}
     ring_of = {"gloam_road": "ring2", "brine_road": "ring2", "blossom_road": "ring2", "ledger_path": "ring2",
-               "stilt_path": "ring2", "shrine2_path": "ring2", "spring_path": "summit",
+               "stilt_path": "ring2", "shrine2_path": "ring2", "draft2_path": "ring2", "spring_path": "summit",
                "vale_road": "ring1", "frost_road": "ring1", "crown_road": "ring1", "sun_road": "ring1",
                "lodge_path": "ring1", "horn_path": "ring1", "camp_path": "ring1", "resin_path": "ring1",
                "pond_path": "ring1", "shrine_path": "ring1", "draft_path": "ring1", "gloam_path": "ring1"}
