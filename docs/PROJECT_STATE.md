@@ -5996,13 +5996,23 @@ stage of region files and as config drafts; no server has loaded it and nobody h
 - **Proved on a local copy** with a player without a client: 59 of 59 NPC stands, every errand spot, names and map at 27
   places, 52 monsters all on the land, the set-back ring, a pad ride, the arrival film to its end. **Not seen in a
   client**: the list in `docs/mainisland/OPUS.md`, section 9.
-- **The polish after Robb's first walk** (2026-12-17, branch `claude/mainisle-polish`; NOT live yet): a calm spawn,
+- **The polish after Robb's first walk** (2026-12-17, PR #471, branch `claude/mainisle-polish`): a calm spawn,
   Lullvane with 37 houses instead of 88 and one shop a trade, the harbour with 15 buildings that each have a use,
   furnished rooms (props), the people's days (`LifeDirector`, `quests-life.json`), the Shabby Mine two levels deeper
   with a crew, the summit, smooth paths, prop boats, land animals only ours, no pets in houses, the Wall Crawler's
   grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
   (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
   island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
+- **LIVE since 2026-12-17 10:46 CET** (round `islepolish`, main `a945e8ba`, all seven backends OK 10:40 to 10:46, no
+  rollback, nobody online): all 17 jars from that commit (Core `fc084da3`, Items `4c6a27ad`, Quests `f3948c80`,
+  Mining `979b9b61`, the other 13 rebuilt alike), served pack `858d78fe` (was `70f1dcb4`; 7,621 to 7,759 files). On
+  mmo-r 4,095 chunks of the island replaced; WorldDecor 2,425 props in `world`; the people's day runs 60 NPCs (10 of
+  them the ambient cast); Crumb, Tack and Sela at their stalls; land animals ours only. Editor NPCs deleted with their
+  files, no backup: 11 on mmo-r, 12 on mmo-i, 12 on mmo-m, none elsewhere (the editor and the quests stay). **The light
+  pass was skipped**: the world holds 4 force loaded chunks of its own, which the round must not let go, so the
+  island's chunks get their light from the server on first load. Backup `backups/islepolish`, rollback
+  `staging/islepolish/rollback.sh --server <alias> | --pack | --all` (editor NPCs never come back). Not seen in a
+  client yet.
 ## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
