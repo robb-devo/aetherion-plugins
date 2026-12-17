@@ -1,0 +1,1 @@
+# round deepway: what main 0e65232b's jars (live since round deeppolish) hold and this round's do not: nothing. Held 2026-12-17 against jars built from both commits: all 17 jars only gain (the Dungeons jar its HubDoor).
