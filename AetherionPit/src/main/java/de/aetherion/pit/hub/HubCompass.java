@@ -206,11 +206,17 @@ public final class HubCompass implements Listener {
      * it the place plate (where in the hub he stands) and a chip with the way to the moon gate.
      */
     private Component title(Player player) {
+        Location here = player.getLocation();
+        double dist = Math.hypot(gate.getX() - here.getX(), gate.getZ() - here.getZ());
+        boolean de = HubHolograms.german(player);
+        return draw(map, here, effectRows(player), gate.getX(), gate.getZ(), place(here, dist, de), de);
+    }
+
+    /** The compass for a player at {@code here} (also used by the preview test: no player, no server needed). */
+    static Component draw(HubMap map, Location here, int state, double gateX, double gateZ, String place, boolean de) {
         Pen pen = new Pen();
-        int state = effectRows(player);
         TextColor disc = radar(state, PART_DISC, WHITE);
         pen.at(0).glyph(RADAR, RADAR_W + 1, disc);
-        Location here = player.getLocation();
         int turn = turn(here.getYaw());
         double yaw = Math.PI - turn * (2 * Math.PI / MAP_TURNS);
         HubMap.Sheet sheet = map.sheetAt(here.getX(), here.getY(), here.getZ());
@@ -220,12 +226,10 @@ public final class HubCompass implements Listener {
             }
         }
         pen.at(0).glyph(RING, RADAR_W + 1, disc);
-        double dist = Math.hypot(gate.getX() - here.getX(), gate.getZ() - here.getZ());
-        mark(pen, state, here, yaw, gate.getX(), gate.getZ(), dist < HERE ? GATE_OPEN : GATE);
+        double dist = Math.hypot(gateX - here.getX(), gateZ - here.getZ());
+        mark(pen, state, here, yaw, gateX, gateZ, dist < HERE ? GATE_OPEN : GATE);
         mark(pen, state, here, yaw, here.getX(), here.getZ() - RANGE * 4, NORTH);
 
-        boolean de = HubHolograms.german(player);
-        String place = place(here, dist, de);
         int width = bigWidth(place) + 2 * LOC_CAP + 2;
         int x0 = right(width);
         pen.at(x0).plate(width, radar(state, PART_LABEL, WHITE));
@@ -234,7 +238,7 @@ public final class HubCompass implements Listener {
             // 2026-12-09 (Robb: "eine art pfeil auch nochmal zum portal zeigen lassen"): the mission card's way
             // arrow, turning with the view, and the gate's metres on the chip under the plate
             String way = (de ? "MONDTOR " : "MOON GATE ") + Math.round(dist) + "M";
-            int arrow = eighth(here, yaw, gate.getX(), gate.getZ());
+            int arrow = eighth(here, yaw, gateX, gateZ);
             int chip = CHIP_CAP + WAY_W + 2 + smallWidth(way) + 2 + CHIP_CAP;
             int c0 = right(chip);
             pen.at(c0).chip(chip, radar(state, PART_LABEL + 4, WHITE));
