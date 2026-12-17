@@ -21,6 +21,9 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
            keep off the other isles' boxes
   props    every note has its prop and every lamp mark its lamp and a light block; no prop stands in a block, in
            an NPC's talk room or with its body on a road; every barrier belongs to a prop; props per chunk
+  windows  every window is whole (winscan.py): a rectangle of glass in a closed frame, panes joined, nothing
+           right before or behind the glass nor a wall one block beyond it, shutters in pairs, whole sills;
+           what a later pass did to a window (winscan.blame) is a note that names it
 """
 import json
 import math
@@ -831,9 +834,32 @@ def check_props(d, rep):
         len(seats)), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- windows
+def check_windows(d, rep):
+    import winscan
+    wins = winscan.scan(d)
+    bad = [w for w in wins if w.bad]
+    later = [w for w in bad if winscan.blame(w)]
+    own = [w for w in bad if not winscan.blame(w)]
+
+    def where(ws):
+        return ", ".join("%d %d %d %s (%s)" % (w.where + (w.face(), "/".join(w.bad))) for w in ws[:8]) + (
+            " ..." if len(ws) > 8 else "")
+    kinds = winscan.summary(own)
+    rep.add("windows", not own, "windows not whole: %d of %d%s%s" % (
+        len(own), len(wins), " (" + ", ".join("%s %d" % kv for kv in kinds.items() if kv[1]) + ")" if own else "",
+        ": " + where(own) if own else ""))
+    if later:
+        why = {}
+        for w in later:
+            why[winscan.blame(w)] = why.get(winscan.blame(w), 0) + 1
+        rep.add("windows", False, "windows a later pass spoiled: %d (%s)" % (
+            len(later), ", ".join("%s %d" % kv for kv in sorted(why.items(), key=lambda kv: -kv[1]))), must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets), ("props", check_props)]
+          ("pets", check_pets), ("props", check_props), ("windows", check_windows)]
 
 
 def main(argv):

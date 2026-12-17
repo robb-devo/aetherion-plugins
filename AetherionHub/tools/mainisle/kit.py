@@ -18,8 +18,22 @@ that burns, grows or falls.
 """
 import numpy as np
 
-from build import Mix, mix_set, stair, slab, turn_dir
+from build import Mix, mix_set, stair, slab, turn_dir, SOFT
 from noise import value, hash01, Rng
+
+# what a window may look through (or past): open air, plants, a pot, a pane, water
+SEE = {"air", "cave_air", "light", "barrier", "flower_pot", "snow", "rail", "torch", "water"}
+
+
+def in_the_way(n):
+    """Is a block of this name a wall before a window: a neighbour's wall, eave or post, the ground of a slope?
+    (Air, plants, pots, glass and water are not.)"""
+    if n in SEE or n in SOFT or n.startswith("potted_"):
+        return False
+    if n.endswith(("_carpet", "_leaves", "_pane", "_stained_glass")) or n in ("glass", "tinted_glass"):
+        return False
+    return True
+
 
 DIRS = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
 OPP = {"north": "south", "south": "north", "west": "east", "east": "west"}
@@ -249,6 +263,27 @@ PROFILES = {
 }
 
 
+# a tower's cap (a hip roof: every wall carries an eave): the blocks each ring of the cap rises over the ring outside
+# it, from the ring over the wall inward (the last number repeats). The eave ring stands out over the wall on the
+# plate's level and is carried on corbels; the cap rises slowly over the eave and steepens to the top (bell-cast);
+# a finial stands on the top.
+CAPS = {
+    "steep": (1, 2, 2, 2),
+    "spire": (1, 2, 2, 2, 3),
+    "needle": (1, 2, 2, 2, 2, 3),
+}
+
+
+def cap_tops(prof, n):
+    """The y of each ring's top block over the wall plate, for rings k = -1 (the eave) .. n - 1 (the top)."""
+    steps = CAPS.get(prof, (1, 1, 2, 2))
+    t, out = 0, {-1: 0}
+    for k in range(n):
+        t += steps[min(k, len(steps) - 1)]
+        out[k] = t
+    return out
+
+
 def profile(name):
     out, rises = PROFILES[name]
 
@@ -280,6 +315,11 @@ class Part:
         x1, z1, x2, z2 = self.rect
         o = self.over
         h2 = profile(self.prof)
+        if self.kind == "hip":
+            kc = min(x2 - x1, z2 - z1) // 2                 # the top ring (one cell, or a short ridge)
+            tops = cap_tops(self.prof, kc + 1)
+            if (x2 - x1) % 2 or (z2 - z1) % 2 or x2 - x1 != z2 - z1:
+                tops[kc] = tops[kc - 1] + 1 if kc >= 1 else tops[kc]   # a ridge, not a point: it stays low
         out = {}
         for x in range(x1 - o["west"], x2 + o["east"] + 1):
             for z in range(z1 - o["north"], z2 + o["south"] + 1):
@@ -302,6 +342,11 @@ class Part:
                     if self.kind == "hip":
                         if ek < k:
                             k, d, ridge = ek, ed, False
+                        k = max(k, -1)
+                        ridge = k == kc
+                        lo = self.P + (tops[k - 1] + 1 if k >= 0 else 0)
+                        out[(x, z)] = (2 * lo, 2 * (self.P + tops[k] - lo + 1), d, kind, ridge, k)
+                        continue
                     elif self.kind == "half":
                         if ek + self.hh < k:
                             k, d, ridge = ek + self.hh, ed, False
@@ -322,6 +367,8 @@ class Part:
         v = self.cells().get((x, z))
         if not v:
             return None
+        if self.kind == "hip":
+            return v[0] // 2 + v[1] // 2 - 1
         return v[0] // 2 + (v[1] // 2 - 1 if v[1] >= 4 and not v[4] else 0)
 
 
@@ -385,9 +432,10 @@ class Building:
         self.lit = lit
         self.open = {}              # (x, y, z) -> state: windows and doors in the walls
         self.dress = {}             # (x, y, z) -> state: cut stone in the wall around them (sills, heads)
-        self.front_set = []         # (x, y, z, state): shutters, sills, pots in front of the walls
+        self.front_set = []         # (x, y, z, state, group, need): shutters, sills, pots before the walls
         self.reserved = set()       # frame-plane cells taken by them (no brace there)
         self.windows = {}           # (wing index, storey, face) -> list of facade indices with a window
+        self.placed = []            # every window: its glass, cut stone, groups before the wall (to wall it up)
 
     # ------------------------------------------------------------------ description
     def fy(self, f):
@@ -422,6 +470,24 @@ class Building:
 
     # ------------------------------------------------------------------ plan
     def _plan(self):
+        # a tower stands clear of the roofs it adjoins: where a neighbour's roof would bury its cap, it rises
+        # a storey or two (a turret on a house's corner, a gate tower before a hall)
+        for w in self.wings:
+            if w.roof != "hip":
+                continue
+            for o in self.wings:
+                if o is w or o.roof in ("hip", "flat"):
+                    continue
+                a, b = w.rect(w.floors - 1), o.rect(o.floors - 1)
+                if a[0] > b[2] + 1 or b[0] > a[2] + 1 or a[1] > b[3] + 1 or b[1] > a[3] + 1:
+                    continue
+                ridge = max(v[0] // 2 + v[1] // 2 for v in Part(b, o.axis, o.P(), o.prof, None, o.roof, o.hh,
+                                                                  o.low).cells().values())
+                n = 0
+                while w.P() < ridge + 1 and n < 3:
+                    w.floors += 1
+                    w.stone += 1 if w.stone >= w.floors - 1 else 0
+                    n += 1
         self.nf = max(w.floors for w in self.wings)
         self.U = []
         for f in range(self.nf):
@@ -440,6 +506,16 @@ class Building:
                     if o is not w and o.floors >= w.floors and all(
                             inside((o.r0[0] + 1, o.r0[1] + 1, o.r0[2] - 1, o.r0[3] - 1), x, z) for x, z in cells):
                         w.hidden.add(face)
+        # each wing's roof is known before the openings are cut: a window never looks into a neighbour's roof
+        for w in self.wings:
+            if w.roof == "flat":
+                continue
+            top = w.floors - 1
+            over = {}
+            gab = w.gables()
+            for face in FACES:
+                over[face] = 0 if (face in w.party or face in w.hidden or (w.crow and face in gab)) else w.over
+            w.part = Part(w.rect(top), w.axis, w.P(), w.prof, over, w.roof, w.hh, w.low, w, w.s.roof)
 
     def _edge(self, f, x, z):
         u = self.U[f]
@@ -485,10 +561,65 @@ class Building:
             return False
         return (wx + dx, wz + dz) not in u and (wx + 2 * dx, wz + 2 * dz) not in u
 
+    def _frame_line(self, w, f, face):
+        """Where the frame stands on one wall of a framed storey: (free, posts). free[i]: the frame stands on the
+        line's cell i (it is not inside another wing); posts: the bays' posts and both ends of every free run."""
+        cells, wall, posts, bays, proud = self._facade(w, f, face)
+        fy = self.fy(f)
+        u = self.U[f]
+        n = len(cells)
+        if proud:
+            free = [(xz not in u) and not self._solid(xz[0], fy + 1, xz[1], but=w) for xz in cells]
+        else:
+            free = [(xz in u) and self._edge(f, xz[0], xz[1]) for xz in cells]
+        pset = set(posts)
+        for i in range(n):
+            if free[i] and ((i > 0 and not free[i - 1]) or (i < n - 1 and not free[i + 1])):
+                pset.add(i)
+        return free, pset
+
+    def _clear_view(self, w, f, face, cells, wall, proud, idx, rows, free, pset, blocked):
+        """May a window stand in these cells of a facade? A window is whole: no post of its own frame or of
+        another wing's before it (where two wings meet the frame line breaks and a post ends each run), no
+        corner of the walls in it (glass round a corner is no window), and nothing of another opening touches
+        it (two wings on one line would put their windows side by side). Nor does it look into what stands
+        already: a neighbour's wall, eave or stair one block beyond its frame."""
+        c = self.c
+        dx, dz = DIRS[face]
+        u = self.U[f]
+        for i in idx:
+            wx, wz = wall[i]
+            if self._corner(f, wx, wz):
+                return False
+            for k in (1, 2):
+                for y in rows:
+                    if in_the_way(c.name(wx + k * dx, y, wz + k * dz)):
+                        return False
+            if free is not None and (not free[i] or i in pset):
+                return False
+            fx, fz = (cells[i][0], cells[i][1]) if proud else (wx + dx, wz + dz)
+            for y in rows:
+                if self._solid(fx, y, fz, but=w) or self._solid(fx + dx, y, fz + dz, but=w):
+                    return False
+            for o in self.wings:
+                if o is w or o.part is None:
+                    continue
+                for (ox, oz) in ((fx, fz), (fx + dx, fz + dz)):
+                    v = o.part.cells().get((ox, oz))
+                    if v and v[0] // 2 <= max(rows) + 1 and o.part.top(ox, oz) >= min(rows) - 1:
+                        return False
+        lo, hi = min(idx) - 1, max(idx) + 1
+        for i in range(max(lo, 0), min(hi, len(wall) - 1) + 1):
+            for y in range(min(rows) - 1, max(rows) + 2):
+                if (wall[i][0], y, wall[i][1]) in blocked:
+                    return False
+        return True
+
     # ------------------------------------------------------------------ openings
     def _openings(self):
         c, rng = self.c, self.rng
         doors = {}
+        blocked = set()             # the cells of every door (and its jambs): no window of another wing touches them
         for d in self.doors:
             w = self.wings[d["wing"]]
             cells, wall, posts, bays, proud = self._facade(w, 0, d["face"])
@@ -500,6 +631,10 @@ class Building:
                 at = s + (b - d["wide"]) // 2
             d["at"] = at
             doors[(d["wing"], d["face"])] = d
+            for i in range(at - 1, at + d["wide"] + 1):
+                if 0 <= i < len(wall):
+                    for y in range(1, 5):
+                        blocked.add((wall[i][0], y, wall[i][1]))
         for wi, w in enumerate(self.wings):
             s = w.s
             for f in range(w.floors):
@@ -516,9 +651,20 @@ class Building:
                     if door:
                         self._door(w, door, cells, wall, proud, face)
                         taken = set(range(door["at"] - 1, door["at"] + door["wide"] + 1))
+                    if f >= 1 and front and w.floors >= 3 and w.stone >= w.floors and face in w.gables():
+                        # a warehouse's gable of stone keeps its middle for the loading doors and the hoist
+                        mx = (len(cells) - 1) // 2
+                        taken |= {mx - 1, mx, mx + 1}
+                    for ft in self.feats:
+                        if ft["kind"] == "oriel" and ft["wing"] == wi and ft["storey"] == f and ft["face"] == face:
+                            # the oriel is that storey's window here: no other glass in or beside it
+                            at = ft["at"] if ft["at"] is not None else (len(cells) - 1) // 2
+                            taken |= set(range(at - 3, at + 4))
                     if face in w.plain:
                         continue
                     done = []
+                    free, pset = self._frame_line(w, f, face) if framed else (None, set())
+                    tmax = 1 if fh < 4 else (2 if fh <= 5 else 3)
                     for (b0, b) in bays:
                         if not front and not rng.chance(0.78 if face != OPP[self.front] else 0.6):
                             continue
@@ -535,6 +681,9 @@ class Building:
                             continue
                         if not all(self._exposed(f, face, cells, wall, proud, i) for i in idx):
                             continue
+                        if not self._clear_view(w, f, face, cells, wall, proud, idx, range(fy + 2, fy + 2 + tmax),
+                                                free, pset, blocked):
+                            continue
                         y0 = fy + 2
                         tall = 1 if fh < 4 else (2 if fh <= 5 else 3)
                         if f == 0 and not front and rng.chance(0.3):
@@ -543,7 +692,11 @@ class Building:
                         for i in idx:
                             for y in range(y0, y0 + tall):
                                 self.open[(wall[i][0], y, wall[i][1])] = s.glass
+                                blocked.add((wall[i][0], y, wall[i][1]))
                         done.extend(idx)
+                        rec = {"glass": [(wall[i][0], y, wall[i][1]) for i in idx for y in range(y0, y0 + tall)],
+                               "dress": [], "groups": [], "wing": w, "f": f, "face": face}
+                        self.placed.append(rec)
                         if not framed:
                             # a window in masonry has depth: its head is chamfered and, at the street, its sill
                             # slopes outward; both are cut from the quoins' stone and stay inside the wall
@@ -551,12 +704,16 @@ class Building:
                             for i in idx:
                                 if y0 + tall < fy + fh:
                                     self.dress[(wall[i][0], y0 + tall, wall[i][1])] = stair(cut, OPP[face], top=True)
+                                    rec["dress"].append((wall[i][0], y0 + tall, wall[i][1]))
                                 if f == 0 and y0 - 1 > fy:
                                     self.dress[(wall[i][0], y0 - 1, wall[i][1])] = stair(cut, OPP[face])
+                                    rec["dress"].append((wall[i][0], y0 - 1, wall[i][1]))
                         # in front of the wall: shutters, a sill, flowers
                         fr = (lambda i: cells[i]) if proud else (lambda i: (cells[i][0] + dx, cells[i][1] + dz))
-                        room_l = i0 - 1 >= b0 and (i0 - 1) not in taken
-                        room_r = i0 + ww <= b0 + b - 1 and (i0 + ww) not in taken
+                        room_l = i0 - 1 >= b0 and (i0 - 1) not in taken and (i0 - 1) not in pset and (
+                            free is None or free[i0 - 1])
+                        room_r = i0 + ww <= b0 + b - 1 and (i0 + ww) not in taken and (i0 + ww) not in pset and (
+                            free is None or free[i0 + ww])
                         shut = framed and room_l and room_r and rng.chance(0.85 if front else 0.6)
                         if not framed and f >= 1 and room_l and room_r:
                             shut = rng.chance(0.5)
@@ -565,27 +722,38 @@ class Building:
                             shut = float(hash01(wall[i0][0] * 3 + 1, y0, wall[i0][1] * 5 + 2, self.seed + 91)) < (
                                 0.55 if front else 0.3)
                         if shut:
+                            pair = self._group()
+                            rec["groups"].append(pair)
                             for i in (i0 - 1, i0 + ww):
                                 x, z = fr(i)
                                 for y in range(y0, y0 + tall):
                                     self._front(x, y, z, "%s_trapdoor[facing=%s,open=true,half=bottom]"
-                                                % (s.shutter, face))
+                                                % (s.shutter, face), pair)
                         if f >= 1 or proud:
                             sill = rng.chance(0.75 if front else 0.35)
                             if sill:
+                                row = self._group()
+                                rec["groups"].append(row)
                                 for i in idx:
                                     x, z = fr(i)
                                     if framed:
                                         self._front(x, y0 - 1, z, "%s_trapdoor[facing=%s,open=false,half=top]"
-                                                    % (s.shutter, face))
+                                                    % (s.shutter, face), row)
                                     else:
-                                        self._front(x, y0 - 1, z, stair("stone_brick", OPP[face], top=True))
+                                        self._front(x, y0 - 1, z, stair("stone_brick", OPP[face], top=True), row)
                                     if rng.chance(0.6 if front else 0.3):
-                                        self._front(x, y0, z, rng.pick(POTS))
+                                        self._front(x, y0, z, rng.pick(POTS), row, need=False)
                     self.windows[(wi, f, face)] = done
 
-    def _front(self, x, y, z, state):
-        self.front_set.append((x, y, z, state))
+    def _group(self):
+        """A new set of things before the wall that stand together or not at all (a window's two shutters, the
+        boards of its sill): one of them that finds its cell taken takes the others with it."""
+        self.groups = getattr(self, "groups", 0) + 1
+        return self.groups
+
+    def _front(self, x, y, z, state, group=None, need=True):
+        """Something before the wall (need=False: it goes with its group but does not hold it up: a pot)."""
+        self.front_set.append((x, y, z, state, group, need))
         self.reserved.add((x, y, z))
 
     def _door(self, w, d, cells, wall, proud, face):
@@ -684,14 +852,7 @@ class Building:
                     cells, wall, posts, bays, proud = self._facade(w, f, face)
                     n = len(cells)
                     ax = "x" if face in ("north", "south") else "z"
-                    if proud:
-                        free = [(xz not in u) and not self._solid(xz[0], fy + 1, xz[1], but=w) for xz in cells]
-                    else:
-                        free = [(xz in u) and self._edge(f, xz[0], xz[1]) for xz in cells]
-                    pset = set(posts)
-                    for i in range(n):
-                        if free[i] and ((i > 0 and not free[i - 1]) or (i < n - 1 and not free[i + 1])):
-                            pset.add(i)
+                    free, pset = self._frame_line(w, f, face)
                     for i, (x, z) in enumerate(cells):
                         if not free[i]:
                             continue
@@ -725,27 +886,25 @@ class Building:
                             behind_glass = (x - dx, yt, z - dz) in self.open
                             if blank and (x, yt, z) not in self.reserved and not behind_glass:
                                 c.set(x, yt, z, stair(s.wood, toward, top=True))
-        for (x, y, z, st) in self.front_set:
-            if c.name(x, y, z) == "air":
+        ok = {}
+        for (x, y, z, st, g, need) in self.front_set:
+            if g is not None and need:
+                ok[g] = ok.get(g, True) and c.name(x, y, z) == "air"
+        for (x, y, z, st, g, need) in self.front_set:
+            if (g is None or ok.get(g, True)) and c.name(x, y, z) == "air":
                 c.set(x, y, z, st)
 
     # ------------------------------------------------------------------ roofs
     def _roofs(self):
         c = self.c
         for w in self.wings:
-            if w.roof == "flat":
-                continue
-            top = w.floors - 1
-            over = {}
-            gab = w.gables()
-            for face in FACES:
-                over[face] = 0 if (face in w.party or face in w.hidden or (w.crow and face in gab)) else w.over
-            w.part = Part(w.rect(top), w.axis, w.P(), w.prof, over, w.roof, w.hh, w.low, w, w.s.roof)
-            self.parts.append(w.part)
+            if w.part is not None:
+                self.parts.append(w.part)
         for ft in self.feats:
             if ft["kind"] == "dormer":
                 self._dormer_part(ft)
         under = []
+        corbels = []
         self.roof_top = {}
         for p in self.parts:
             m = p.m
@@ -757,7 +916,17 @@ class Building:
                 mat = m.trim if kind == "rim" or (m.eave and k < 0) else m.at(wx, wy, wz, k)
                 thick = kind == "rim" and not p.light
                 hi = y
-                if ridge:
+                if p.kind == "hip":
+                    # a cap: each ring a stair on the blocks it rises by, the top ring full
+                    n = rise // 2
+                    for j in range(n if ridge else n - 1):
+                        c.set(x, y + j, z, full(mat))
+                    if not ridge:
+                        c.set(x, y + n - 1, z, stair(mat, d))
+                    hi = y + n - 1
+                    if k < 0:
+                        corbels.append((p, x, y - 1, z, d))
+                elif ridge:
                     c.set(x, y, z, slab(m.trim if kind == "rim" else m.ridge, top=bool(H2 % 2)))
                     if thick and H2 % 2 == 0:
                         under.append((x, y - 1, z, full(m.trim)))
@@ -780,12 +949,37 @@ class Building:
         for (x, y, z, st) in under:
             if c.name(x, y, z) == "air" and not self._solid(x, y, z):
                 c.set(x, y, z, st)
+        # a cap's eave rests on corbels, cut stone under a masonry storey, timber under a framed one
+        for (p, x, y, z, d) in corbels:
+            w = p.wing
+            cut = w.s.wood if w.framed(w.floors - 1) else w.s.quoin.replace("_bricks", "_brick")
+            if c.name(x, y, z) == "air" and not self._solid(x, y, z):
+                c.set(x, y, z, stair(cut, d, top=True))
+        for p in self.parts:
+            if p.kind == "hip":
+                self._finial(p)
         for w in self.wings:
             if w.part:
                 self._gables(w)
         for ft in self.feats:
             if ft["kind"] == "dormer":
                 self._dormer_walls(ft)
+
+    def _finial(self, p):
+        """A cap's finial: a post of the cap's stone and an iron spike on its top (on both ends of a short ridge)."""
+        c = self.c
+        tops = [(x, z) for (x, z), v in p.cells().items() if v[4] and self.roof_top.get((x, z)) == p.top(x, z)]
+        if not tops:
+            return
+        tops.sort()
+        ends = [tops[0]] if len(tops) == 1 else [tops[0], tops[-1]]
+        post = FINIAL.get(p.m.main, "stone_brick_wall")
+        for (x, z) in ends:
+            y = self.roof_top[(x, z)]
+            c.set(x, y + 1, z, post)
+            c.set(x, y + 2, z, "iron_bars")
+            c.set(x, y + 3, z, "iron_bars")
+            self.roof_top[(x, z)] = y + 3
 
     def _dropped(self, p, x, y, z, H2):
         for q in self.parts:
@@ -820,6 +1014,9 @@ class Building:
             apex = max(ys) - 1 - P                          # free rows above the plate in the middle
             win = odd and apex >= 3 and not party and face not in w.plain
             tie = P + 3 if apex >= 4 else None
+            # the gable window's shutters hang in the truss only where the rafters leave both its rows free:
+            # under a low roof a rafter would cut the upper half of each shutter off
+            shut_ok = win and 0 < ci < n - 1 and all(ys[k] >= P + 4 for k in (ci - 1, ci + 1))
             for i, (x, z) in enumerate(cells):
                 yr = ys[i]
                 wx, wz = wallc[i]
@@ -863,7 +1060,7 @@ class Building:
                         c.set(x, y, z, s.log(ax))
                     elif odd and i == ci and (not win or y > P + 2):
                         c.set(x, y, z, s.log("y"))
-                    elif win and odd and abs(i - ci) == 1 and y <= P + 2 and (tie or apex >= 3):
+                    elif shut_ok and odd and abs(i - ci) == 1 and y <= P + 2:
                         c.set(x, y, z, "%s_trapdoor[facing=%s,open=true,half=bottom]" % (s.shutter, face))
                 if odd and i == ci and ys[i] - 1 > P and v[4]:
                     c.set(x, yr - 1, z, s.log("y") if (not win or yr - 1 > P + 2) else "air")
@@ -948,29 +1145,40 @@ class Building:
                     bx, bz = bx - dx, bz - dz
 
     def _oriel(self, ft):
+        """A bay window on brackets: three panes between two posts, one block before the frame, under a roof of
+        its own; the room behind opens into it, the frame closes its sides."""
         c = self.c
         w = self.wings[ft["wing"]]
         s, face, f = w.s, ft["face"], ft["storey"]
         cells, wall, posts, bays, proud = self._facade(w, f, face)
         n = len(cells)
         at = ft["at"] if ft["at"] is not None else (n - 1) // 2
+        if at - 2 < 1 or at + 2 > n - 2:
+            return
         dx, dz = DIRS[face]
         fy, fh = self.fy(f), self.fh(f)
         ax = "x" if face in ("north", "south") else "z"
-        for k in (-1, 0, 1):
+        for k in range(-2, 3):
             x, z = cells[at + k]
             ox, oz = x + dx, z + dz
+            end = abs(k) == 2
             c.set(ox, fy, oz, s.log(ax))
             c.set(ox, fy - 1, oz, stair(s.wood, OPP[face], top=True))
             for y in range(fy + 1, fy + fh - 1):
-                c.set(ox, y, oz, s.glass if k == 0 else s.log("y"))
+                if end:
+                    c.set(ox, y, oz, s.log("y"))
+                    if proud:
+                        c.set(x, y, z, s.log("y"))
+                    continue
+                c.set(ox, y, oz, s.glass)
                 if proud:
                     c.set(x, y, z, "air")
                 wx, wz = wall[at + k]
-                if k == 0 or True:
-                    c.set(wx, y, wz, "air")
+                c.set(wx, y, wz, "air")
             wx, wy, wz = c.at(ox, fy + fh - 1, oz)
             c.set(ox, fy + fh - 1, oz, stair(s.roof.at(wx, wy, wz), OPP[face]))
+        x, z = cells[at]
+        c.set(x + dx, fy - 2, z + dz, stair(s.wood, OPP[face], top=True))
 
     def _chimney(self, ft):
         c = self.c
@@ -1010,8 +1218,67 @@ class Building:
                 self._chimney(ft)
         if self.lit:
             self._lights()
+        self._neighbours()
         return self
 
+    # ------------------------------------------------------------------ neighbours
+    def _close(self, rec):
+        """Wall a window up again: the glass and its cut stone become the wall, its shutters and sill go."""
+        c = self.c
+        w, f = rec["wing"], rec["f"]
+        s = w.s
+        for (x, y, z) in rec["glass"] + rec["dress"]:
+            self.open.pop((x, y, z), None)
+            self.dress.pop((x, y, z), None)
+            if w.framed(f):
+                mix_set(c, x, y, z, s.plaster)
+            else:
+                mix_set(c, x, y, z, s.base2 if (f == 0 and y == 1) else s.base)
+        gs = set(rec["groups"])
+        for (x, y, z, st, g, need) in self.front_set:
+            if g in gs and c.name(x, y, z) == st.split("[")[0]:
+                c.set(x, y, z, "air")
+
+    def _neighbours(self):
+        """A window of a house built before this one that now looks into it (this house stands one block beyond
+        its frame, or right before its glass) is walled up; then this house's windows join the world's list
+        (World.kit_windows), so a house built after it does the same for them."""
+        c = self.c
+        reg = getattr(c.w, "kit_windows", None)
+        if reg is None:
+            reg = c.w.kit_windows = []
+        cols = set()
+        for f in range(self.nf):
+            cols.update(self.U[f])
+        for p in self.parts:
+            cols.update(p.cells())
+        if cols:
+            pts = [c.at(x, 0, z) for (x, z) in cols]
+            bx1, bx2 = min(q[0] for q in pts) - 1, max(q[0] for q in pts) + 1
+            bz1, bz2 = min(q[2] for q in pts) - 1, max(q[2] for q in pts) + 1
+            keep = []
+            for e in reg:
+                (x1, z1, x2, z2) = e["box"]
+                if e["b"] is not self and x1 <= bx2 and bx1 <= x2 and z1 <= bz2 and bz1 <= z2 and any(
+                        in_the_way(c.w.name(x + k * e["d"][0], y, z + k * e["d"][1]))
+                        for (x, y, z) in e["cells"] for k in (1, 2)):
+                    e["b"]._close(e["rec"])
+                    continue
+                keep.append(e)
+            reg[:] = keep
+        for rec in self.placed:
+            x, y, z = rec["glass"][0]
+            dx, dz = DIRS[rec["face"]]
+            a, b = c.at(x, y, z), c.at(x + dx, y, z + dz)
+            d = (b[0] - a[0], b[2] - a[2])
+            cells = [c.at(*g) for g in rec["glass"]]
+            xs = [q[0] + k * d[0] for q in cells for k in (1, 2)]
+            zs = [q[2] + k * d[1] for q in cells for k in (1, 2)]
+            reg.append({"b": self, "rec": rec, "cells": cells, "d": d, "box": (min(xs), min(zs), max(xs), max(zs))})
+
+
+FINIAL = {"deepslate_tile": "deepslate_tile_wall", "brick": "brick_wall", "dark_prismarine": "prismarine_wall",
+          "mud_brick": "mud_brick_wall"}
 
 POTS = ["potted_red_tulip", "potted_cornflower", "potted_oxeye_daisy", "potted_allium", "potted_azure_bluet",
         "potted_pink_tulip", "potted_fern", "potted_dandelion", "potted_poppy", "potted_orange_tulip",
