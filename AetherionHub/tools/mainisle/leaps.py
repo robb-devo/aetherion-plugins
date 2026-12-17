@@ -160,6 +160,7 @@ def leap(w, g, name, log=print):
     if th["hut"] == "survey":
         h = c.sub(-14, 0, -4, rot=3)                                    # a hut five by seven, its door to the court
         b = kit.Building(h, kit.STYLES["craft"].but(roof=kit.SLATE), seed=821, ground=4, storey=4)
+        b.role = "office"                                         # the surveyor's
         b.wing(0, 0, 6, 4, floors=1, stone=1, axis="x", prof="tall")
         b.door(at=4)
         b.chimney(1, 2, rise=2)

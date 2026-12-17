@@ -64,6 +64,7 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
 | `wilds.py` | the mountain's summit (the High Bell) and the wild places: Tarn toll, the Veil and its grotto, Moss's glade, the Greenwell, the Sedge, the Old Mead House, the mere's jetty, signposts |
 | `streetlife.py` | what a town sets before its houses once they stand: tubs, troughs, casks, benches, trade signs, awnings, stores against blank walls, lines of pennants and washing; all optional notes for `props.py` |
 | `dress.py` | the last pass before the props: water held, loose sand firmed, every lamp mark seated (wall, post, chain), arrival marks set on the real floor |
+| `interiors.py` | the rooms inside: every building one can enter furnished by its role (home, shop by its trade, inn, warehouse, library, forge ...) with the props of `AetherionItems/tools/interior_props.py` (8800..8851); a closed upper storey shows one piece through a window |
 | `props.py` | every lamp mark and every note becomes a prop of the pack (lamp families per district, signposts along the roads, seats, light blocks, barriers, posts); nothing may stand in a talk room, on a road or in a block |
 | `propview.py` | pictures with the props in them (the caster's depth picture + the models' faces) |
 | `check.py` | the rules as a program (blocks, felling rule, water, roads, NPC stages, lamps, marks, arena, pet zones, props) |
@@ -314,6 +315,34 @@ packs that are not in the repository (`BUILDS_TO_FETCH.md`, later `BUILDS.md`); 
   - Numbers of the staged build: 510,463 columns of land, 51.2 million blocks, 1,363 props (422 lamp marks),
     73 seats, 6 ropes, the fullest chunk holds 20 props; `check.py` 42 checks, all green.
 
+- **The interiors** (2026-12-17, branch `claude/mainisle-polish-interiors`). Robb on Lullvane and the harbour: "gibts
+  quasi faktisch KEINE inneneinrichtung". Now every building one can enter is furnished, with props only:
+  - `kit.Building.build` keeps a record of each building in `w.buildings` (role, district, `made_by`, storeys with
+    floor, ceiling and room rects, doors with the cell before them, windows); a room built by hand calls
+    `kit.record(...)` (the timber lodge). `isle.json` lists them under `buildings`, each with its `interior` report.
+  - The role: `kit.Building.role` (town lots; civic: hall, bank or exchange, casino, library, storehouse, inn,
+    forge, stable; farm: barn, mill, home, cottages; timber: sawmill, office, lodge; the Leaps' survey hut), else
+    `interiors.MAKER` by the function that built it, else a lit house is a home. A home with a trade's sign at its
+    door (street life) is that trade's shop.
+  - `interiors.furnish` runs after `dress.sweep`, before `props.dress`: one piece a round per building, so every
+    house in a chunk gets its first pieces before any gets its last; as many as the floor holds (`PER`, 9 cells a
+    piece), small roles at most 4, warehouses 6 (the floor stays free for carts). A piece needs its cells free, a
+    wall behind it where it has a back, its walk cells and every door's way clear, nothing before a window, no NPC
+    talk room, nothing near a note another pass furnishes. Shops, workplaces and public rooms get a hanging
+    lantern, grand rooms a chandelier. The kit's upper storeys are closed (no stairs): one piece (two in big
+    houses) stands where a window looks at it, nothing else up there.
+  - 52 models (codes 8800..8851) in `AetherionItems/tools/interior_props.py`, built by `gen_world_props.py`: each
+    is one piece of furniture with its small things on it (a table with its bench and plates, a shop's shelves with
+    the trade's wares), so a room is 4 to 6 props. Every interior prop carries `view` 0.4 (about 26 blocks; Core's
+    WorldDecor reads it); seats only in public rooms (inn, tavern, library, hall, casino, lodge).
+  - `check.py` `interiors`: no building one can enter without a piece on its ground floor (rooms their builder
+    furnished, or too small for one, are listed), no piece in a door's way, on a stair, before a window or on
+    nothing; the counts by role and the most in one chunk.
+  - Numbers (full build of 2026-12-17): 806 interior props in 167 of 182 buildings (4.8 a building: homes 4.2,
+    shops 5.3, inn 15, library 13, tavern 13, warehouses 8), 100 seats among them, 123 pieces in upper storeys;
+    2,171 props in all, the fullest chunk holds 27 (15 of them inside, limit 48); `check.py` 56 checks, all green.
+    Pictures: `mainisland/polish/interiors/` in the project files.
+
 ## Next
 
 Nothing is left for the builder. In this order:
@@ -323,7 +352,7 @@ Nothing is left for the builder. In this order:
 3. Seen and left (small, none blocks the round): the mine yard's edges (a wall or fence), single bank blocks beside
    the mill, the straight east rim of the Borderlands, rim boards crossing red roofs where wings meet; the
    inscription at the Last Gate (302 72 236) and the toll board (241 71 126) carry the plain bronze `plaque`
-   without words; ordinary houses have floors and light but no furnished rooms.
+   without words; the upper storeys of houses are closed (no stairs), furnished only where a window looks in.
 
 ## Things a successor must know
 
@@ -340,7 +369,12 @@ Nothing is left for the builder. In this order:
   `g.path_axis`); a footbridge's deck is levelled there too. `pathscan.py <out>` lists every fault a walker meets.
 - A wheel on a wall is a note `waterwheel` with `face` (the wall's outward side); the axle runs along it.
 - Decisions D1-D4 and D6 were taken as recommended (no answer from Robb): old names kept, Borderlands rebuilt.
-- Ordinary houses have floors and light but no furnished rooms yet.
+- Rooms are furnished by `interiors.py` from the building records (`w.buildings`, `kit.Building._record`). A new
+  building type sets `role` on its `kit.Building` (a key of `interiors.ROLES`, `shop:<trade>` for a shop); a room
+  built without the kit calls `kit.record`. A note in a room (a desk, a stall, a scale) keeps the pieces two cells
+  off (`SMALL_NOTES` one): its builder furnished that room. Budget: `PER`, `SMALL`, `MOST`, and `BUDGET` per chunk
+  with every prop already there; `VIEW` is the interior props' view range. `check.py` fails a room one can enter
+  that has no piece.
 - `flora.guard(w)` remembers all timber set so far (and wooden fences, stairs, slabs, trapdoors, signs); trees
   planted afterwards keep two blocks (one block) away from it. Call it again after a district added timber and
   before planting. Wood set by hand for a tree is told to `flora.grown(w, x, y, z)`.

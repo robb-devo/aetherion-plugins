@@ -2007,6 +2007,371 @@
   "foot": 0,
   "lights": []
  },
+ "in_anvil": {
+  "cmd": 8831,
+  "foot": 0,
+  "lights": []
+ },
+ "in_arms": {
+  "cmd": 8835,
+  "foot": -16,
+  "lights": []
+ },
+ "in_bar": {
+  "cmd": 8810,
+  "foot": -16,
+  "lights": []
+ },
+ "in_barrel_rack": {
+  "cmd": 8814,
+  "foot": 0,
+  "lights": []
+ },
+ "in_bed_blue": {
+  "cmd": 8801,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_green": {
+  "cmd": 8802,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_ochre": {
+  "cmd": 8803,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_bed_red": {
+  "cmd": 8800,
+  "foot": 0,
+  "lights": [
+   [
+    27.0,
+    15.6,
+    4.6
+   ]
+  ]
+ },
+ "in_boat": {
+  "cmd": 8827,
+  "foot": 0,
+  "lights": []
+ },
+ "in_bookcase": {
+  "cmd": 8820,
+  "foot": -16,
+  "lights": []
+ },
+ "in_bunk": {
+  "cmd": 8836,
+  "foot": -16,
+  "lights": []
+ },
+ "in_cabinet": {
+  "cmd": 8819,
+  "foot": -16,
+  "lights": []
+ },
+ "in_card_table": {
+  "cmd": 8833,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.2,
+    13.0
+   ]
+  ]
+ },
+ "in_cargo": {
+  "cmd": 8813,
+  "foot": -16,
+  "lights": []
+ },
+ "in_chandelier": {
+  "cmd": 8837,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    8.0
+   ]
+  ]
+ },
+ "in_clerk_desk": {
+  "cmd": 8818,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.6,
+    3.0
+   ]
+  ]
+ },
+ "in_counter": {
+  "cmd": 8809,
+  "foot": 0,
+  "lights": []
+ },
+ "in_dresser": {
+  "cmd": 8806,
+  "foot": -16,
+  "lights": []
+ },
+ "in_flour": {
+  "cmd": 8834,
+  "foot": 0,
+  "lights": []
+ },
+ "in_forge": {
+  "cmd": 8830,
+  "foot": -16,
+  "lights": [
+   [
+    16.0,
+    2.0,
+    8.0
+   ]
+  ]
+ },
+ "in_hand_cart": {
+  "cmd": 8815,
+  "foot": 0,
+  "lights": []
+ },
+ "in_hay": {
+  "cmd": 8826,
+  "foot": 0,
+  "lights": []
+ },
+ "in_hearth": {
+  "cmd": 8804,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    -9.0,
+    6.5
+   ],
+   [
+    -12.0,
+    14.8,
+    6.0
+   ],
+   [
+    28.0,
+    14.8,
+    6.0
+   ]
+  ]
+ },
+ "in_kitchen": {
+  "cmd": 8808,
+  "foot": -16,
+  "lights": []
+ },
+ "in_lectern": {
+  "cmd": 8823,
+  "foot": 0,
+  "lights": [
+   [
+    13.4,
+    16.4,
+    8.0
+   ]
+  ]
+ },
+ "in_long_table": {
+  "cmd": 8812,
+  "foot": 0,
+  "lights": [
+   [
+    10.0,
+    19.4,
+    8.0
+   ],
+   [
+    30.0,
+    19.4,
+    8.0
+   ]
+  ]
+ },
+ "in_lumber": {
+  "cmd": 8817,
+  "foot": -16,
+  "lights": []
+ },
+ "in_nets": {
+  "cmd": 8829,
+  "foot": -16,
+  "lights": []
+ },
+ "in_round_table": {
+  "cmd": 8811,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    19.0,
+    8.0
+   ]
+  ]
+ },
+ "in_smith_rack": {
+  "cmd": 8832,
+  "foot": -16,
+  "lights": []
+ },
+ "in_smoke_rack": {
+  "cmd": 8828,
+  "foot": -16,
+  "lights": [
+   [
+    16.0,
+    -11.0,
+    7.0
+   ]
+  ]
+ },
+ "in_stall": {
+  "cmd": 8824,
+  "foot": 0,
+  "lights": []
+ },
+ "in_strongbox": {
+  "cmd": 8822,
+  "foot": 0,
+  "lights": []
+ },
+ "in_study_table": {
+  "cmd": 8821,
+  "foot": 0,
+  "lights": [
+   [
+    16.0,
+    20.2,
+    4.0
+   ]
+  ]
+ },
+ "in_table": {
+  "cmd": 8805,
+  "foot": 0,
+  "lights": [
+   [
+    28.0,
+    19.0,
+    3.6
+   ]
+  ]
+ },
+ "in_tack": {
+  "cmd": 8825,
+  "foot": 0,
+  "lights": []
+ },
+ "in_wardrobe": {
+  "cmd": 8807,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_apothecary": {
+  "cmd": 8841,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_armourer": {
+  "cmd": 8845,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_baker": {
+  "cmd": 8838,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_books": {
+  "cmd": 8842,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_butcher": {
+  "cmd": 8844,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_chandler": {
+  "cmd": 8843,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_clock": {
+  "cmd": 8849,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_cobbler": {
+  "cmd": 8840,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_fishmonger": {
+  "cmd": 8850,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_greengrocer": {
+  "cmd": 8851,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_jeweller": {
+  "cmd": 8846,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_potter": {
+  "cmd": 8848,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_saddler": {
+  "cmd": 8847,
+  "foot": -16,
+  "lights": []
+ },
+ "in_wares_tailor": {
+  "cmd": 8839,
+  "foot": -16,
+  "lights": []
+ },
+ "in_workbench": {
+  "cmd": 8816,
+  "foot": -16,
+  "lights": []
+ },
  "kennel": {
   "cmd": 8701,
   "foot": 0,

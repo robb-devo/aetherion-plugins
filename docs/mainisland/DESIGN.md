@@ -130,5 +130,6 @@ Places a player finds only by going there, each with room for something to wait 
 - Ore Ridge is no district of its own: its two NPCs work in Southridge's yard.
 - The Colosseum is eight-sided, not round (a block circle of that radius turns every cornice into a sawtooth).
 - Moss lives in a glade, not on an islet (the islet west of the rim is 60 blocks off and 30 lower).
-- Houses are not furnished inside (floors and light only).
+- Houses are furnished on the ground floor by their role, with props (`interiors.py`); the upper storeys are
+  closed (no stairs) and show one piece where a window looks in.
 - Two plaques carry no words yet (the Last Gate's inscription, the toll board): the props are plain bronze.

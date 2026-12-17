@@ -251,6 +251,93 @@ def note(c, key, x, y, z, **extra):
     c.w.notes.append(d)
 
 
+# ----------------------------------------------------------------------------------------------- the record
+# Every Building that is built leaves one entry in w.buildings (Building._record), in world cells:
+#   id, role (what it is for: 'home', 'shop:baker', 'tavern' ...; None where its builder set none: interiors.py
+#   then reads made_by), made_by (the builders' functions, innermost first: ['town.house', 'capital.build']),
+#   district (plan.DISTRICTS' nearest), lit, box [x1, y1, z1, x2, y2, z2] (y1 the ground floor's block, y2 the roof),
+#   ground and storey (heights), storeys [{f, floor (the floor block's y), ceiling (the y of the floor or loft over
+#   it), rooms [[x1, z1, x2, z2] rectangles of the room cells: inside the walls]}], wings [{rect, floors, stone,
+#   storeys [{f, floor, ceiling, outer (the frame's line), body (the walls' line)}]}], doors [{cells [the lower
+#   halves], face (the way it looks out), outside (the cell before it), wide}], windows [{cells (the glass), face,
+#   f, closed (walled up by a house built later)}], lights (the kit's light blocks), stairs (none: the kit builds
+#   no stair, so the storeys over the ground storey are closed rooms), reach (the storeys a player walks into:
+#   [0] with a door) and building (the Building itself; not written to isle.json). A builder that cuts its own
+#   openings after build() (an arcade, a porch) is read from the blocks by interiors.py.
+def rects(cells):
+    """Cells (x, z) as a short list of rectangles [x1, z1, x2, z2] that cover exactly them (rows merged)."""
+    rows = {}
+    for (x, z) in cells:
+        rows.setdefault(z, []).append(x)
+    runs = []
+    for z in sorted(rows):
+        xs = sorted(rows[z])
+        a = xs[0]
+        for i in range(1, len(xs) + 1):
+            if i == len(xs) or xs[i] != xs[i - 1] + 1:
+                runs.append((a, xs[i - 1], z))
+                if i < len(xs):
+                    a = xs[i]
+    out, open_ = [], {}
+    for (a, b, z) in runs:
+        r = open_.pop((a, b), None)
+        if r is not None and r[3] == z - 1:
+            r[3] = z
+        else:
+            if r is not None:
+                out.append(r)
+            r = [a, z, b, z]
+        open_[(a, b)] = r
+    out.extend(open_.values())
+    return sorted(out, key=lambda r: (r[1], r[0]))
+
+
+def made_by(skip=("kit",), most=3):
+    """The functions that built a thing, innermost first, as 'module.function' (outside this module)."""
+    import sys
+    f, out = sys._getframe(1), []
+    while f is not None and len(out) < most:
+        mod = f.f_globals.get("__name__", "?")
+        if mod not in skip and mod != __name__:
+            out.append("%s.%s" % (mod, f.f_code.co_name))
+        f = f.f_back
+    return out
+
+
+def district(x, z):
+    """The name of the district a point lies in (plan.DISTRICTS, the nearest by its own radius), or None."""
+    import math
+    import plan
+    best, name = 1e9, None
+    for (n, dx, dz, r) in plan.DISTRICTS:
+        d = math.hypot(x - dx, z - dz) / (r * 1.1)
+        if d <= 1.0 and d < best:
+            best, name = d, n
+    return name
+
+
+def record(c, role, rect, floor, ceiling, doors=(), lit=True):
+    """A building no kit.Building built (a cabin of lying logs, a hut laid by hand) in w.buildings like the kit's
+    own (see 'the record' above), so interiors.py furnishes it and check.py tests it: one storey whose room is the
+    local rect (x1, z1, x2, z2) of the canvas c, its floor blocks at local y `floor`, its ceiling at `ceiling`;
+    doors: the (x, y, z, face) of each door block at its foot, face the way out."""
+    reg = getattr(c.w, "buildings", None)
+    if reg is None:
+        reg = c.w.buildings = []
+    a, b = c.at(rect[0], floor, rect[1]), c.at(rect[2], ceiling, rect[3])
+    x1, z1, x2, z2 = min(a[0], b[0]), min(a[2], b[2]), max(a[0], b[0]), max(a[2], b[2])
+    ds = []
+    for (x, y, z, face) in doors:
+        dx, dz = DIRS[face]
+        ds.append(dict(cells=[list(c.at(x, y, z))], face=turn_dir(face, c.rot), outside=list(c.at(x + dx, y, z + dz)),
+                       wide=1))
+    rec = dict(id=len(reg), role=role, made_by=made_by(), district=district((x1 + x2) / 2.0, (z1 + z2) / 2.0),
+               lit=lit, box=[x1 - 1, a[1], z1 - 1, x2 + 1, b[1], z2 + 1], ground=ceiling - floor, storey=0,
+               storeys=[dict(f=0, floor=a[1], ceiling=b[1], rooms=[[x1, z1, x2, z2]])], wings=[], doors=ds,
+               windows=[], lights=[], stairs=[], reach=[0] if ds else [], building=None)
+    reg.append(rec)
+    return rec
+
 # ----------------------------------------------------------------------------------------------- roofs
 # profile: (half blocks per cell outside the wall plate, rises in half blocks per cell from the plate inwards)
 PROFILES = {
@@ -1292,13 +1379,81 @@ class Building:
         if self.lit:
             self._lights()
         self._neighbours()
+        self._record()
         return self
+
+    # ------------------------------------------------------------------ the record
+    def _wrect(self, rect):
+        """A local rectangle (x1, z1, x2, z2) in world cells."""
+        a, b = self.c.at(rect[0], 0, rect[1]), self.c.at(rect[2], 0, rect[3])
+        return (min(a[0], b[0]), min(a[2], b[2]), max(a[0], b[0]), max(a[2], b[2]))
+
+    def _record(self):
+        """The building as the passes after it need it (interiors.py furnishes by it, check.py tests by it, the
+        life of the town walks by it): one entry in w.buildings, all in world cells (see 'the record' above
+        record())."""
+        c = self.c
+        oy = c.at(0, 0, 0)[1]
+        reg = getattr(c.w, "buildings", None)
+        if reg is None:
+            reg = c.w.buildings = []
+        storeys = []
+        for f in range(self.nf):
+            rooms = rects(sorted(self._wcell(x, z) for (x, z) in self.U[f] if not self._edge(f, x, z)))
+            storeys.append(dict(f=f, floor=oy + self.fy(f), ceiling=oy + self.fy(f) + self.fh(f), rooms=rooms))
+        wings = []
+        for w in self.wings:
+            wings.append(dict(rect=self._wrect(w.r0), floors=w.floors, stone=w.stone,
+                              storeys=[dict(f=f, floor=oy + self.fy(f), ceiling=oy + self.fy(f) + self.fh(f),
+                                            outer=self._wrect(w.rect(f)), body=self._wrect(w.body(f)))
+                                       for f in range(w.floors)]))
+        doors = []
+        for d in self.doors:
+            w = self.wings[d["wing"]]
+            cells, wall, posts, bays, proud = self._facade(w, 0, d["face"])
+            dx, dz = DIRS[d["face"]]
+            out = c.at(wall[d["at"]][0] + dx * (2 if proud else 1), 1, wall[d["at"]][1] + dz * (2 if proud else 1))
+            doors.append(dict(cells=[list(c.at(wall[d["at"] + k][0], 1, wall[d["at"] + k][1]))
+                                     for k in range(d["wide"])],
+                              face=turn_dir(d["face"], c.rot), outside=list(out), wide=d["wide"]))
+        windows = []
+        for rec in self.placed:
+            e = dict(cells=[list(c.at(*g)) for g in rec["glass"]], face=turn_dir(rec["face"], c.rot), f=rec["f"],
+                     closed=bool(rec.get("closed")))
+            rec["entry"] = e                                # a house built later may wall it up (_close)
+            windows.append(e)
+        cols = set()
+        for f in range(self.nf):
+            cols.update(self.U[f])
+        top = max(list(self.roof_top.values()) + [self.fy(self.nf)])
+        xs = [self._wcell(x, z) for (x, z) in cols] or [self._wcell(0, 0)]
+        lights = []
+        if self.lit:
+            for w in self.wings:
+                for f in range(w.floors):
+                    x1, z1, x2, z2 = w.body(f)
+                    lights.append(list(c.at((x1 + x2) // 2, self.fy(f) + 2, (z1 + z2) // 2)))
+        mx = sum(p[0] for p in xs) / float(len(xs))
+        mz = sum(p[1] for p in xs) / float(len(xs))
+        reg.append(dict(
+            id=len(reg), role=self.role, made_by=made_by(), district=district(mx, mz), lit=self.lit,
+            box=[min(p[0] for p in xs), oy, min(p[1] for p in xs), max(p[0] for p in xs), oy + top,
+                 max(p[1] for p in xs)],
+            ground=self.ground, storey=self.storey, storeys=storeys, wings=wings, doors=doors, windows=windows,
+            lights=lights, stairs=[], reach=[0] if doors else [], building=self))
+
+    def _wcell(self, x, z):
+        wx, _, wz = self.c.at(x, 0, z)
+        return (wx, wz)
 
     # ------------------------------------------------------------------ neighbours
     def _close(self, rec):
         """Wall a window up again: the glass and its cut stone become the wall, its shutters and sill go."""
         c = self.c
         w, f = rec["wing"], rec["f"]
+        rec["closed"] = True
+        if "entry" in rec:
+            rec["entry"]["closed"] = True
         s = w.s
         for (x, y, z) in rec["glass"] + rec["dress"]:
             self.open.pop((x, y, z), None)
