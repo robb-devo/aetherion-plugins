@@ -532,12 +532,15 @@ progress:
 msg:
   story:
     find: "§6✦ Story-Fund §8» §f{0} §8· §7Neue Chronik-Seite."
+    find_title: "Story-Fund"
+    find_page: "Neue Chronik-Seite."
     letter_hint: "§7§oUnter dem Futter: ein Brief, wachsversiegelt, gezeichnet 'M'."
   boss:
     skuldugery: "§cSkuldugery §8» §f§oIch bin gerannt. Der Hauptmann nicht."
     pathwarden: "§7Pathwarden §8» §f§oBefehl… erfüllt?"
     bridge_troll: "§6Bridge Troll §8» §f§oKette alt. Kette schwer. Kette MEINS."
   done_fallback: "Wir sind hier fertig. Nerv ein anderes Klemmbrett."
+  quest_gate: "Noch nicht"
   chests_unlocked: "§aKisten frei. §7Probekiste beim Merchant + Welt-Kisten sind aktiv."
   harbour_pad: "§a✦ §7Hafen-Pad: §aTwig§7 zeigt dir den Schleimsprung → §aForaging-Insel§7."
   quest_switch:
@@ -1648,6 +1651,9 @@ talk:
     next_vex: "Als Nächstes: §cSergeant Vex§f am Tor zu den Borderlands. Nimm das Pet mit, es mag Kämpfe."
     farmer_left: "§eFarmer§f will noch Weizen, falls du ihn ausgelassen hast — gleiche Ecke."
     grad_more: "Mehr wilde gibt's im Whisperwood und auf den Wiesen. Unter Journal › Charakter › Pets steht, wer wo lebt."
+    nice_throw: "Schöner Wurf. Komm zu mir — als Nächstes die Ausrüst-Stunde."
+    equip_next: "Ausrüst-Stunde"
+    spheres: "{0} gewöhnliche Fangkugeln. Nicht essen."
   fields:
     back_ledger: "Zurück zu §dMiss Ledger§f — sie schließt die Orientierung. Oder §e/capital§f."
     done_ledger: "§aFelder erledigt. §f§dMiss Ledger§f stempelt das Tutorial zu. Fragen gehen an sie."

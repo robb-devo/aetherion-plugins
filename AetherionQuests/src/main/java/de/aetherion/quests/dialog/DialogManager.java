@@ -1265,7 +1265,7 @@ public class DialogManager implements Listener {
 
         String gateFail = QuestSkillGate.failReason(player, quest);
         if (gateFail != null) {
-            de.aetherion.core.api.Spoken.line(player, null, gateFail);
+            QuestSkillGate.tell(player, quest, gateFail);
             return;
         }
 
