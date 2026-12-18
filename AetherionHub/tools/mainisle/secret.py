@@ -53,9 +53,9 @@ if ITEMS not in sys.path:
 
 # ------------------------------------------------------------------------------------------------- the plan
 LEDGE_Y = 70                      # the gallery's floor block (one stands at 71); the slit is at 72
-GALLERY = (-97, -85)              # its north and south rows (z): it runs along the face, one and two cells in
-GULLY = (-84, -83)                # the rows where the gallery comes up through the rim and steps east to the ground
-SLIT_POSTS = (-91,)               # rows where the slit keeps a post of rock (two slits, not one cut)
+GALLERY = (-97, -89)              # its north and south rows (z): it runs along the face, one and two cells in
+GULLY = (-88, -87)                # the rows where the gallery climbs east under the rim's turf to a hole in the slope
+SLIT_POSTS = (-93,)               # rows where the slit keeps a post of rock (two slits, not one cut)
 FISSURE = [(-400, 70, -97), (-399, 70, -98), (-397, 70, -100), (-395, 70, -101)]
 SQUEEZE = (-393, -389, -101)      # x1, x2, z: a slab floor at 70 and the roof at 72 (1.5 high); one crouches through
 HALL = (-381.0, -100.5, 6.5, 5.0)  # the hall's middle (x, z) and radii
@@ -128,7 +128,7 @@ class Cutter:
 def plan(g):
     """Keep the island's trees and boulders off the gully and the gallery: flora plants nothing on a site."""
     for z in range(GALLERY[0] - 1, GULLY[1] + 2):
-        for x in range(-404, -394):
+        for x in range(-404, -388):
             ix, iz = x - P.X0, z - P.Z0
             if 0 <= iz < g.use.shape[0] and 0 <= ix < g.use.shape[1] and g.use[iz, ix] == land.FREE \
                     and g.land[iz, ix]:
@@ -141,12 +141,13 @@ def build(w, g, log=print):
     c0 = Canvas(w, 0, 0, 0)
     cut = Cutter(w)
     face = {z: _face(w, z) for z in range(GALLERY[0] - 2, GULLY[1] + 2)}
-    mouth = _gully(w, cut, face)
+    mouth, gully = _gully(w, cut, face)
     _gallery(w, cut, face)
     _tube(w, cut, FISSURE, width=1.5, height=3.3, seed=1)
     _squeeze(w, cut)
     _hall(w, cut, c0)
     _tube(w, cut, DARK, width=2.6, height=4.0, seed=2)
+    _dark_things(w, c0)
     _bore(w, cut, c0)
     _chair_room(w, cut, c0)
     _spiral(w, cut, c0)
@@ -159,7 +160,7 @@ def build(w, g, log=print):
     ys = [c[1] for c in cut.cut]
     w.marks["secret"] = {
         "mouth": mouth,                                                  # where one stands on the rim to go down
-        "gully": [face[GULLY[0]], GULLY[0], face[GULLY[0]] + 7, GULLY[1]],   # x1, z1, x2, z2 open to the sky
+        "gully": gully,                                                  # x1, z1, x2, z2: from the face to the hole
         "fissure": [FISSURE[0][0] + 0.5, LEDGE_Y + 1.0, FISSURE[0][2] + 0.5],
         "squeeze": [SQUEEZE[0], LEDGE_Y, SQUEEZE[2], SQUEEZE[1], LEDGE_Y + 1, SQUEEZE[2]],
         "room": [ROOM[1] - 0.5, ROOM[4] + 1.0, (ROOM[2] + ROOM[3]) / 2.0 + 0.5],    # inside the door
@@ -215,23 +216,38 @@ def _light(w, x, y, z, level):
 
 # ------------------------------------------------------------------------------------------------- the way in
 def _gully(w, cut, face):
-    """Where the gallery comes up: two rows cut down to its floor at the rim's edge, steps up east to the ground."""
-    top = None
-    for z in GULLY:
-        f = face[z]
-        for k in range(1, 9):
-            x = f + k
-            floor = LEDGE_Y + max(0, k - 2)                              # 70, 70, 71, 72, ... up to the ground
+    """Where the gallery comes up: from its floor at the face the steps climb east a block a step under the rim's own
+    turf (three cells of air, the slope's rock and soil left over them), turn south along the slope and come out of
+    it through a hole of two by two: from above only that hole shows, in the grass of a slope nobody walks. Returns
+    the mouth (where one stands by the hole) and the gully's box."""
+    f = min(face[z] for z in GULLY)
+    steps = [[(f + 1, z) for z in GULLY] + [(f + 2, z) for z in GULLY]]          # the landing at the gallery's foot
+    steps += [[(f + 3 + k, z) for z in GULLY] for k in range(3)]               # east, under the turf
+    steps[-1] += [(f + 6, z) for z in GULLY]                                    # the turn
+    steps += [[(f + 5, z), (f + 6, z)] for z in range(GULLY[1] + 1, GULLY[1] + 8)]  # south, out of the slope
+    cells, top = [], None
+    for i, step in enumerate(steps):
+        floor = LEDGE_Y + i
+        out = False
+        for (x, z) in step:
             g = _ground(w, x, z)
             if floor >= g:
-                break
-            for y in range(floor + 1, g + 3):
+                out = True
+                continue
+            hole = g <= floor + 3                                        # the steps come out under the sky
+            for y in range(floor + 1, (g if hole else floor + 3) + 1):
                 cut.air(x, y, z)
             _floor(w, cut, x, floor, z, 11)
-            top = (x, floor + 1, z)
-        # the edge stays: the rim's own lip west of the gully (the cliff face itself)
+            cells.append((x, z))
+            if hole:
+                top = (x, floor + 1, z)
+            out = out or g <= floor + 1
+        if out:
+            break                                                        # level with the slope: out
     gx, gy, gz = top
-    return [gx + 1.5, float(_ground(w, gx + 1, gz) + 1), gz + 0.5]
+    mouth = [gx + 0.5, float(_ground(w, gx, gz + 1) + 1), gz + 1.5]
+    xs, zs = [c[0] for c in cells], [c[1] for c in cells]
+    return mouth, [min(xs), min(zs), max(xs), max(zs)]
 
 
 def _gallery(w, cut, face):
@@ -333,6 +349,25 @@ def _hall(w, cut, c0):
             _floor(w, cut, x, floor, z, 14)
     # bones on the lower floor, against the south wall
     _note(c0, "secret_bones", -378.6, LEDGE_Y - 2, -97.4, yaw=35.0)
+
+
+def _feet(w, x, z, top):
+    """The first cell of air over a floor in column x z, looking down from top through the rock."""
+    y = top
+    while y > 0 and w.name(x, y, z) not in OPEN:
+        y -= 1
+    while y > 0 and w.name(x, y - 1, z) in OPEN:
+        y -= 1
+    return y
+
+
+def _dark_things(w, c0):
+    """The long dark is still a cave, but someone sat here: a chair at its far bend turned to face the rock, and
+    further on a lantern on the floor that went out long ago."""
+    y = _feet(w, -362, -117, 72)
+    _note(c0, "secret_chair", -361.5, y, -116.6, yaw=180.0, body=((-362, y, -117),))
+    y = _feet(w, -348, -100, 68)
+    _note(c0, "secret_lantern_out", -347.4, y, -99.6, yaw=-40.0)
 
 
 # ------------------------------------------------------------------------------------------------- the wrong part

@@ -26,6 +26,9 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
   windows  every window is whole (winscan.py): a rectangle of glass in a closed frame, panes joined, nothing
            right before or behind the glass nor a wall one block beyond it, shutters in pairs, whole sills;
            what a later pass did to a window (winscan.blame) is a note that names it
+  secret   the Hollow (secret.py) walked as a player moves (Walker): from the mouth to the room and back from every
+           stand, crouching where it must; no drop over three blocks, no edge over nothing, no other way in, no
+           water, nothing lit near the mouth, the two pads by the room's door empty
 """
 import json
 import math
