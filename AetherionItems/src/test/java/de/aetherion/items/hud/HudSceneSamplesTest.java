@@ -361,6 +361,37 @@ class HudSceneSamplesTest {
                 PartyFrames.down(shumi.getUniqueId(), false);
                 HudMap.remove("scenes");
             }
+            // 2026-12-18 (Robb after the live round: "einfach 1 quest und thats it. max 1 hint"): one quest card,
+            // nothing under it; with nothing to do here, the quest of another place in full; the next step as a quest
+            // card, not a pink "Hint"
+            LegacyComponentSerializer legacy = LegacyComponentSerializer.legacySection();
+            Player walker = player(isle, 46.5, 90.0, 520.5, 205f);
+            when(areas.nameAt(any())).thenReturn("Lullvane");
+            BossBar errand = BossBar.bossBar(legacy.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                    BarChrome.Icon.QUEST, "§6Errand §8· §fThe Hermit's Minute §70/2 §8¦ §7Just stay near me and stand"
+                            + " §8¦ §7still for a while. Breathe slowly. §8· §e↗ §742m")),
+                    0f, BossBar.Color.YELLOW, BossBar.Overlay.PROGRESS);
+            HudTop.show(walker, errand, HudTop.Tier.PROGRESS, 5);
+            scenes.add(paint("quest_one", panel, carrier, walker));
+            HudTop.hide(walker, errand);
+            Player away = player(other, 10.5, 60.0, 10.5, 90f);
+            String hand = "§7Hand in: §fSentry of the Iron Ring";
+            BossBar elsewhereCard = BossBar.bossBar(legacy.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                    BarChrome.Icon.HINT_AWAY, "§a✔ §fThe Captain's Fall §8¦ "
+                            + (de.aetherion.core.api.TextWidth.legacy(hand) <= 164 ? hand : "§7➜ §fSentry of the Iron Ring")
+                            + " §8¦ §7Where: §fthe Exile")),
+                    0f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
+            HudTop.show(away, elsewhereCard, HudTop.Tier.HINT);
+            scenes.add(paint("quest_away", panel, carrier, away));
+            HudTop.hide(away, elsewhereCard);
+            Player idle = player(isle, 46.5, 90.0, 520.5, 120f);
+            BossBar next = BossBar.bossBar(legacy.deserialize(BarChrome.legacy(BarChrome.Family.QUEST,
+                    BarChrome.Icon.QUEST, "§fTalk to Sergeant Vex §8• §e↗ §7120m")),
+                    1f, BossBar.Color.PINK, BossBar.Overlay.PROGRESS);
+            HudTop.show(idle, next, HudTop.Tier.HINT);
+            scenes.add(paint("quest_next_step", panel, carrier, idle));
+            HudTop.hide(idle, next);
+
             String deepJson = GsonComponentSerializer.gson().serialize(deepScene.title());
             assertTrue(deepJson.contains("aetherion:map"), "the run's rooms are in the compass");
             assertTrue(deepJson.contains("Bjarne") && deepJson.contains("Shuminite"), "the mates are under the tile");

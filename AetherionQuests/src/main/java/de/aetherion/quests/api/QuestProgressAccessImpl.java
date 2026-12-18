@@ -259,6 +259,13 @@ public final class QuestProgressAccessImpl implements QuestProgressAccess {
                     target = compass == null ? null : compass.locationOf(npc);
                 }
             }
+            // A quest of another place says which (2026-12-18, Robb: "jemand Neues würde keine Ahnung haben"): whom
+            // to see there and the area, "Sentry of the Iron Ring · the Exile".
+            if (quest != shown && !de.aetherion.quests.ui.QuestPlace.here(player, quest)) {
+                String area = de.aetherion.quests.ui.QuestLog.area(player, quest.getId());
+                where = where == null || where.isBlank() ? area : where + " · " + area;
+                target = null;
+            }
             // The story ("Das Schlaflied") is optional: its quests carry a star and say so (Soll-Bild §5).
             boolean story = quest.getId().startsWith("lullaby_");
             boolean german = de.aetherion.quests.lang.LangPack.german(player);

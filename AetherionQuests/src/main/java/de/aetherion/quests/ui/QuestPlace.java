@@ -154,6 +154,39 @@ public final class QuestPlace {
         return out;
     }
 
+    /**
+     * The active or ready quests of other places, the one to name first: the tracked one, then those ready to hand
+     * in, then the rest in the catalog's order.
+     */
+    public static List<Quest> away(Player player, QuestManager manager) {
+        if (player == null || manager == null) {
+            return List.of();
+        }
+        Quest tracked = manager.getTrackedQuest(player);
+        List<Quest> first = new java.util.ArrayList<>();
+        List<Quest> ready = new java.util.ArrayList<>();
+        List<Quest> rest = new java.util.ArrayList<>();
+        for (Quest quest : manager.getQuests()) {
+            if (quest == null) {
+                continue;
+            }
+            QuestState state = manager.getQuestState(player, quest);
+            if ((state != QuestState.ACTIVE && state != QuestState.READY) || here(player, quest)) {
+                continue;
+            }
+            if (quest == tracked) {
+                first.add(quest);
+            } else if (state == QuestState.READY) {
+                ready.add(quest);
+            } else {
+                rest.add(quest);
+            }
+        }
+        first.addAll(ready);
+        first.addAll(rest);
+        return first;
+    }
+
     private static Location at(QuestCompass compass, QuestNPC npc) {
         if (npc == null) {
             return null;

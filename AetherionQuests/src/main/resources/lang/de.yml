@@ -527,8 +527,8 @@ progress:
   equip_pet: "Pet ausrüsten"
   return_to_lark: "Zurück zu Lark"
   return_to: "Zurück zu {0}"
-  elsewhere_one: "1 Quest woanders"
-  elsewhere_many: "{0} Quests woanders"
+  hand_in: "Abgeben:"
+  where: "Wo:"
   obtain_vial: "Hol ein Spirit-Fläschchen"
   spawn_boss: "Beschwöre einen Boss"
   exile:
@@ -612,7 +612,7 @@ quests:
     description: "Geh am Schleierkai an Bord der Königsfähre. Fahr hinüber. Dann sprich drüben mit dem Fährmann."
   lullaby_captain:
     title: "Der Sturz des Hauptmanns"
-    description: "Hinter dem Eisenring brennt etwas im Krater. Weck es an Caedmons Schwert und lösch es. Der Wachposten am Ring will es wissen."
+    description: "Hinter dem Eisenring brennt etwas im Krater. Weck es an Caedmons Schwert und lösch es. Danach zurück zum Wachposten am Eisenring."
   lullaby_heart:
     title: "Ein Herz in einer Maschine"
     description: "Orrin hält im Observatorium einen sterbenden Stern am Schlagen. Tritt durch seinen Ring, besiege Herold und Requiem und sag es dann dem Platzanweiser am kleinen Theater."

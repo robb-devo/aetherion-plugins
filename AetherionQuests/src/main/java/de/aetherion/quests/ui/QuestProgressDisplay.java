@@ -19,7 +19,9 @@ import org.bukkit.boss.BossBar;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -29,7 +31,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public class QuestProgressDisplay {
 
 
+    /** The quest card: the mission, with its step and the arrow, while the quest leads here. */
     private static final Map<UUID, BossBar> bars = new HashMap<>();
+    /** The card of a quest of another place, shown only while nothing here runs. */
+    private static final Map<UUID, BossBar> awayBars = new HashMap<>();
+    /** A row of the card is at most this wide (vanilla font px): it is the one card, the mission's text width. */
+    private static final int ROW_PX = 164;
     private static final Map<UUID, BukkitTask> progressTasks = new HashMap<>();
     private static final Set<UUID> suppressed = ConcurrentHashMap.newKeySet();
 
@@ -40,9 +47,15 @@ public class QuestProgressDisplay {
             return;
         }
         suppressed.add(player.getUniqueId());
-        BossBar bar = bars.get(player.getUniqueId());
-        if (bar != null) {
-            HudTop.hide(player, bar);
+        hideAllOf(player);
+    }
+
+    private static void hideAllOf(Player player) {
+        for (Map<UUID, BossBar> map : List.of(bars, awayBars)) {
+            BossBar bar = map.get(player.getUniqueId());
+            if (bar != null) {
+                HudTop.hide(player, bar);
+            }
         }
     }
 
@@ -85,46 +98,96 @@ public class QuestProgressDisplay {
         }
 
         if (suppressed.contains(player.getUniqueId())) {
-            BossBar bar = bars.get(player.getUniqueId());
-            if (bar != null) {
-                HudTop.hide(player, bar);
-            }
+            hideAllOf(player);
             return;
         }
 
-        // Only the quests of the place the player is in (Robb 2026-12-17): the tracked one when it belongs here, else
-        // another one that does. None here but some elsewhere: one quiet line says so, so a quest never just vanishes.
+        // One quest on screen, that's it (2026-12-18, Robb after the live round: "einfach 1 quest und thats it. max 1
+        // hint ... nicht SO überladen"). The one card is what the arrow, the compass and the ground arrows lead to:
+        // the quest of this place (QuestPlace), unless an island errand was taken up after it (then the errand's
+        // card is the one). Nothing else of the quest list stands top right: switching happens in the quest log
+        // (Journal › Journey › Quest log). Only when nothing here runs does a quest of another place show, in full:
+        // its name, whom to see, where.
         Quest quest = QuestPlace.shown(player, questManager);
-
-        if (quest == null) {
-            int away = QuestPlace.elsewhere(player, questManager);
-            if (away <= 0) {
-                remove(player);
-                return;
-            }
-            BossBar quiet = getOrCreateBar(player, HudTop.Tier.HINT);
-            BarSync.style(quiet, BarStyle.SOLID);
-            BarSync.visible(quiet, true);
-            String words = away == 1
-                    ? de.aetherion.quests.lang.LangPack.progress(player, "elsewhere_one", "1 quest elsewhere")
-                    : java.text.MessageFormat.format(de.aetherion.quests.lang.LangPack.progress(player,
-                    "elsewhere_many", "{0} quests elsewhere"), away);
-            BarSync.title(quiet, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.QUEST,
-                    "§7" + words));
-            BarSync.progress(quiet, 0.0);
-            BarSync.color(quiet, BarColor.WHITE);
-            return;
+        boolean errandLeads = false;
+        try {
+            errandLeads = de.aetherion.quests.isle.IsleErrands.leads(player);
+        } catch (LinkageError | RuntimeException ignored) {
+            // no errands: the quest leads
         }
 
-        BossBar bar = getOrCreateBar(player, HudTop.Tier.PROGRESS);
-        BarSync.style(bar, BarStyle.SOLID);
-        BarSync.visible(bar, true);
+        if (quest != null && !errandLeads) {
+            drop(awayBars, player);
+            BossBar bar = getOrCreateBar(bars, player, HudTop.Tier.PROGRESS, 0);
+            BarSync.style(bar, BarStyle.SOLID);
+            BarSync.visible(bar, true);
+            Step step = step(player, questManager, quest);
+            String title = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
+            String line = step.line().isEmpty() ? "§f" + title : "§f" + title + " §8• " + step.line();
+            paint(player, bar, line, step.progress(), step.color());
+            return;
+        }
+        drop(bars, player);
+        List<Quest> away = errandLeads || quest != null ? List.of() : QuestPlace.away(player, questManager);
+        if (away.isEmpty()) {
+            drop(awayBars, player);
+            return;
+        }
+        BossBar card = getOrCreateBar(awayBars, player, HudTop.Tier.HINT, 0);
+        BarSync.style(card, BarStyle.SOLID);
+        BarSync.visible(card, true);
+        BarSync.title(card, BarChrome.legacy(BarChrome.Family.QUEST, BarChrome.Icon.HINT_AWAY,
+                de.aetherion.core.api.JournalText.t(awayText(player, questManager, away))));
+        BarSync.progress(card, 0.0);
+        BarSync.color(card, BarColor.WHITE);
+    }
 
-        Step step = step(player, questManager, quest);
-        String title = de.aetherion.quests.lang.LangPack.questTitle(player, quest.getId(), quest.getTitle());
-        String line = step.line().isEmpty() ? "§f" + title : "§f" + title + " §8• " + step.line();
-        paint(player, bar, line, step.progress(), step.color());
+    /**
+     * The card for quests of another place: the one to name (the tracked one, else one ready to hand in, else the
+     * first), whom to see (a quest ready to hand in) or its step, and where it waits. Only that one: the rest are in
+     * the quest log.
+     */
+    static String awayText(Player player, QuestManager questManager, List<Quest> away) {
+        Quest pick = away.get(0);
+        boolean ready = questManager.getQuestState(player, pick) == QuestState.READY;
+        String title = strip(de.aetherion.quests.lang.LangPack.questTitle(player, pick.getId(), pick.getTitle()));
+        List<String> rows = new ArrayList<>();
+        rows.add((ready ? "§a✔ §f" : "§f") + title);
+        if (ready) {
+            String who = turnInName(pick);
+            String full = "§7" + de.aetherion.quests.lang.LangPack.progress(player, "hand_in", "Hand in:") + " §f" + who;
+            rows.add(width(full) <= ROW_PX ? full : "§7➜ §f" + who);
+        } else {
+            String step = step(player, questManager, pick).line();
+            if (step != null && !step.isBlank()) {
+                rows.add("§7" + strip(step));
+            }
+        }
+        String where = de.aetherion.quests.lang.LangPack.progress(player, "where", "Where:") + " §f"
+                + QuestLog.area(player, pick.getId());
+        rows.add("§7" + where);
+        return String.join(" §8¦ ", rows);
+    }
 
+    private static int width(String legacy) {
+        try {
+            int w = de.aetherion.core.api.TextWidth.legacy(legacy);
+            return w < 0 ? legacy.length() * 6 : w;
+        } catch (LinkageError | RuntimeException ex) {
+            return legacy.length() * 6;
+        }
+    }
+
+    private static String strip(String text) {
+        return text == null ? "" : text.replaceAll("§.", "").trim();
+    }
+
+    private static void drop(Map<UUID, BossBar> map, Player player) {
+        BossBar bar = map.remove(player.getUniqueId());
+        if (bar != null) {
+            HudTop.hideAll(bar);
+            bar.removeAll();
+        }
     }
 
     /** What the quest bar shows after the title, how full the bar is and its colour. */
@@ -347,18 +410,18 @@ public class QuestProgressDisplay {
     }
 
 
-    private static BossBar getOrCreateBar(Player player, HudTop.Tier tier) {
+    private static BossBar getOrCreateBar(Map<UUID, BossBar> map, Player player, HudTop.Tier tier, int weight) {
 
         UUID uuid = player.getUniqueId();
-        BossBar bar = bars.get(uuid);
+        BossBar bar = map.get(uuid);
 
         if (bar == null) {
             bar = Bukkit.createBossBar("", BarColor.YELLOW, BarStyle.SOLID);
-            bars.put(uuid, bar);
+            map.put(uuid, bar);
         }
 
-        // Core's HUD manager decides: on top while nothing louder is up, else a card under the compass.
-        HudTop.show(player, bar, tier);
+        // Core's HUD manager decides where it goes: a card under the compass, top right.
+        HudTop.show(player, bar, tier, weight);
 
         return bar;
 
@@ -383,11 +446,8 @@ public class QuestProgressDisplay {
 
         cancelProgressTask(player);
 
-        BossBar bar = bars.remove(player.getUniqueId());
-        if (bar != null) {
-            HudTop.hideAll(bar);
-            bar.removeAll();
-        }
+        drop(bars, player);
+        drop(awayBars, player);
         suppressed.remove(player.getUniqueId());
 
     }
@@ -395,14 +455,15 @@ public class QuestProgressDisplay {
 
     public static void removeAll() {
 
-        for (BossBar bar : bars.values()) {
-            if (bar != null) {
-                HudTop.hideAll(bar);
-                bar.removeAll();
+        for (Map<UUID, BossBar> map : List.of(bars, awayBars)) {
+            for (BossBar bar : map.values()) {
+                if (bar != null) {
+                    HudTop.hideAll(bar);
+                    bar.removeAll();
+                }
             }
+            map.clear();
         }
-
-        bars.clear();
         suppressed.clear();
 
         for (BukkitTask task : progressTasks.values()) {

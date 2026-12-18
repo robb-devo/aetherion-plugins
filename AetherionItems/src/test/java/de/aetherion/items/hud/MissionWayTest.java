@@ -32,6 +32,16 @@ class MissionWayTest {
     }
 
     @Test
+    void questBarBulletGoesWithTheArrow() {
+        // the quest card and the next step write "Title • ↗ 42m": no lone bullet left behind (2026-12-18)
+        HudSlots.Way way = HudSlots.way(List.of(new HudText.Run("Talk to Sergeant Vex", 1, false),
+                new HudText.Run(" • ", 2, false), new HudText.Run("↗ ", 4, false), new HudText.Run("120m", 5, false)));
+        assertEquals(1, way.direction());
+        assertEquals("120m", way.metres());
+        assertEquals("Talk to Sergeant Vex", text(way.rest()));
+    }
+
+    @Test
     void everyArrowHasItsEighth() {
         String arrows = "↑↗→↘↓↙←↖";
         for (int i = 0; i < 8; i++) {
