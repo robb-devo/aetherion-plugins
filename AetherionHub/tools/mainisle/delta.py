@@ -16,7 +16,7 @@ The live build must be the very island the live stage was exported from: its con
 must be the live stage's blocks_sha256 (--live-sha256, or the manifest of <live out>/stage).
 
 decor.json is the new stage's whole decor: graft.py replaces every prop, rope and seat on the island's columns with it
-(props are no chunk data). scenes.json, when the stage has one, goes along whole. The manifest is the new stage's
+(props are no chunk data). scenes.json and island.json, when the stage has them, go along whole. The manifest is the new stage's
 plus "delta" (graft.py leaves the box's other chunks as they are), "delta_of" (the live stage's blocks_sha256),
 "delta_chunks" and the --skip and --also it was cut with.
 """
@@ -118,8 +118,9 @@ def cut(new_out, old_out, dest=None, skip=(), also=(), live_sha256=None):
                 mixed += 1
     missing = sorted(want - taken)                                      # wholly inside another isle's box
     shutil.copy2(os.path.join(stage, "decor.json"), os.path.join(dest, "decor.json"))
-    if os.path.isfile(os.path.join(stage, "scenes.json")):
-        shutil.copy2(os.path.join(stage, "scenes.json"), os.path.join(dest, "scenes.json"))
+    for f in ("scenes.json", "island.json"):
+        if os.path.isfile(os.path.join(stage, f)):
+            shutil.copy2(os.path.join(stage, f), os.path.join(dest, f))
     for f in ("graft.py", "farmgraft.py", "swap.py"):
         shutil.copy2(os.path.join(stage, f), os.path.join(dest, f))
     m = dict(full)

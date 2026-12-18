@@ -130,6 +130,7 @@ public final class AetherionCore extends JavaPlugin {
         // one party for the whole network, and lines that reach a member on another server (2026-12-17)
         de.aetherion.core.social.PartyBook.init(this);
         de.aetherion.core.social.Mailbox.init(this);
+        de.aetherion.core.social.PartyLink.install(this);
         // no "joined / left the game" lines: a change of server is no coming and going (2026-12-17)
         getServer().getPluginManager().registerEvents(new de.aetherion.core.social.QuietComings(), this);
         de.aetherion.core.network.LanguagePicker.start(this, here);
@@ -253,6 +254,8 @@ public final class AetherionCore extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.world.RespawnWhere(), this);
         // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
         de.aetherion.core.npc.NoVillagers.install(this);
+        // no animal comes on its own, on any server (Robb 2026-12-18): natural animal spawns refused everywhere
+        de.aetherion.core.world.NoWildAnimals.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
         getLogger().info("Exile link → " + exile.exileServer()

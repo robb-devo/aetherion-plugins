@@ -166,28 +166,55 @@ def _race(c, t):
     c.mark("sluice", RACE_X1 + 1, G + 1, z - 2)
 
 
-def _wheel(c):
-    """The undershot wheel: two dark rims three apart, paddles between them, the shaft through the west wall."""
+def _old_wheel():
+    """The block wheel that turned here until round islewalk, cell by cell: {(x, y, z): state}. Two dark rims three
+    apart, spokes, paddles between the rims, the shaft through both hubs."""
     cy, cz = WHEEL_Y, WHEEL_Z
     rim = [(dz, 4) for dz in (-1, 0, 1)] + [(dz, -4) for dz in (-1, 0, 1)]
     rim += [(4, dy) for dy in (-1, 0, 1)] + [(-4, dy) for dy in (-1, 0, 1)]
     rim += [(a * 2, b * 3) for a in (-1, 1) for b in (-1, 1)] + [(a * 3, b * 2) for a in (-1, 1) for b in (-1, 1)]
     order = sorted(rim, key=lambda p: math.atan2(p[1], p[0]))
+    cells = {}
     for x in (RACE_X1, RACE_X2):
         for (dz, dy) in rim:
-            c.set(x, cy + dy, cz + dz, "dark_oak_planks")
+            cells[(x, cy + dy, cz + dz)] = "minecraft:dark_oak_planks"
         for k in (1, 2, 3):
             for (dz, dy) in ((k, 0), (-k, 0), (0, k), (0, -k)):
-                c.set(x, cy + dy, cz + dz, "dark_oak_fence")
+                cells[(x, cy + dy, cz + dz)] = "minecraft:dark_oak_fence"
     for i, (dz, dy) in enumerate(order):
         if i % 2 == 0:
-            c.set(RACE_X1 + 1, cy + dy, cz + dz, "spruce_planks")
-    # the shaft: from its bearing on the far bank through both hubs into the forge
-    for x in range(RACE_X1 - 1, BX + 1):
+            cells[(RACE_X1 + 1, cy + dy, cz + dz)] = "minecraft:spruce_planks"
+    for x in range(RACE_X1, RACE_X2 + 1):
+        cells[(x, cy, cz)] = "minecraft:stripped_dark_oak_log[axis=x]"
+    return cells
+
+
+# what a live world built before round islewalk gets in place of the block wheel: the race's water up to its level,
+# air above (x, y, z, the state it gets, the state it had); turning.py writes it into the patch
+WHEEL_CELLS = sorted((x, y, z, "minecraft:water" if y <= G else "minecraft:air", was)
+                     for (x, y, z), was in _old_wheel().items())
+
+
+def wheel_prop():
+    """decor.json's entry for the wheel: the isles' water wheel (8485) on the shaft's line, nine blocks across like the
+    block wheel was, its front to the east so it turns with the race (the water runs south: its foot goes south)."""
+    scale = 3.0
+    return {"kind": "water_wheel", "item": "minecraft:turtle_scute", "cmd": 8485, "x": (RACE_X1 + RACE_X2) / 2.0 + 0.5,
+            "y": WHEEL_Y, "z": WHEEL_Z + 0.5, "yaw": -90.0, "scale": scale, "lift": 0.5, "view": 3.0}
+
+
+def _wheel(c):
+    """The undershot wheel (round islewalk: the water wheel prop every isle has, turned by AetherionCore's WorldDecor;
+    Robb, 2026-12-18: "einheit, für alles quasi"): the shaft from its bearing on the far bank and from the wheel's
+    nave through the west wall into the forge; between them the prop turns."""
+    cy, cz = WHEEL_Y, WHEEL_Z
+    c.set(RACE_X1 - 1, cy, cz, "stripped_dark_oak_log[axis=x]")
+    for x in range(RACE_X2 + 1, BX + 1):
         c.set(x, cy, cz, "stripped_dark_oak_log[axis=x]")
     bx = RACE_X1 - 1
     for y in range(G + 1, cy):
         c.set(bx, y, cz, "stripped_spruce_log[axis=y]")
     c.set(bx, G + 1, cz - 1, stair("spruce", "south"))
     c.set(bx, G + 1, cz + 1, stair("spruce", "north"))
+    c.w.props.append(wheel_prop())
     c.mark("wheel", RACE_X1 - 3, G + 1, cz)

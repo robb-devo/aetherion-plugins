@@ -48,7 +48,7 @@ public final class MiniMap {
 
     /** One painted sheet: where it lies in the world, the heights it is for, which of its tiles exist. */
     record Sheet(String id, String world, int x0, int z0, int yMin, int yMax, int cols, int rows, int glyphBase,
-                 BitSet tiles, List<Probe> probes) {
+                 BitSet tiles, List<Probe> probes, int scale) {
 
         /** Sheets of one island: {@code main_nw} and {@code main_se} share the name before the last underscore. */
         boolean sameGround(Sheet other) {
@@ -58,7 +58,7 @@ public final class MiniMap {
                     && id.substring(0, a).equals(other.id.substring(0, b));
         }
 
-        boolean covers(Location at, int scale, int tile) {
+        boolean covers(Location at, int tile) {
             int y = at.getBlockY();
             if (y < yMin || y >= yMax) {
                 return false;
@@ -192,7 +192,9 @@ public final class MiniMap {
                 map.sheets.add(new Sheet(m.get("id").getAsString(), m.get("world").getAsString(),
                         m.get("x0").getAsInt(), m.get("z0").getAsInt(), m.get("yMin").getAsInt(), m.get("yMax").getAsInt(),
                         m.get("cols").getAsInt(), m.get("rows").getAsInt(), base + slotSize * m.get("slot").getAsInt(),
-                        tiles, List.copyOf(probes)));
+                        tiles, List.copyOf(probes),
+                        // a sheet may have its own scale (the Undercroft: 1 block a px, a room is small)
+                        m.has("scale") ? Math.max(1, m.get("scale").getAsInt()) : map.scale));
             }
         } catch (Exception e) {
             map.sheets.clear();
@@ -205,6 +207,16 @@ public final class MiniMap {
 
     int sheetCount() {
         return sheets.size();
+    }
+
+    /** The sheet with this id, or null (tests). */
+    Sheet sheet(String id) {
+        for (Sheet sheet : sheets) {
+            if (sheet.id().equals(id)) {
+                return sheet;
+            }
+        }
+        return null;
     }
 
     /**
@@ -220,7 +232,7 @@ public final class MiniMap {
         Sheet best = null;
         boolean bestPainted = false;
         for (Sheet sheet : sheets) {
-            if (!sheet.world().equals(name) || !sheet.covers(at, scale, tile) || !stands(world, sheet)) {
+            if (!sheet.world().equals(name) || !sheet.covers(at, tile) || !stands(world, sheet)) {
                 continue;
             }
             boolean painted = painted(sheet, at);
@@ -238,7 +250,7 @@ public final class MiniMap {
 
     /** True when the sheet has a tile under this spot (a tile exists where its 16 x 16 blocks hold any ground). */
     boolean painted(Sheet sheet, Location at) {
-        int size = tile * scale;
+        int size = tile * sheet.scale();
         int col = (int) Math.floor((at.getX() - sheet.x0()) / size);
         int row = (int) Math.floor((at.getZ() - sheet.z0()) / size);
         return col >= 0 && row >= 0 && col < sheet.cols() && row < sheet.rows()
@@ -247,8 +259,8 @@ public final class MiniMap {
 
     /** Blocks from this spot to the sheet's nearest edge (negative outside). */
     private double depth(Sheet sheet, Location at) {
-        double w = sheet.cols() * tile * scale;
-        double h = sheet.rows() * tile * scale;
+        double w = sheet.cols() * tile * sheet.scale();
+        double h = sheet.rows() * tile * sheet.scale();
         double x = at.getX() - sheet.x0();
         double z = at.getZ() - sheet.z0();
         return Math.min(Math.min(x, w - x), Math.min(z, h - z));
@@ -289,8 +301,8 @@ public final class MiniMap {
      * row. The player's own map pixel lies at the compass's middle.
      */
     List<Tile> tiles(Sheet sheet, double px, double pz, int centre) {
-        int mx = (int) Math.floor((px - sheet.x0()) / scale);
-        int mz = (int) Math.floor((pz - sheet.z0()) / scale);
+        int mx = (int) Math.floor((px - sheet.x0()) / sheet.scale());
+        int mz = (int) Math.floor((pz - sheet.z0()) / sheet.scale());
         int reach = WINDOW / tile + 2;
         int col0 = Math.floorDiv(mx, tile);
         int row0 = Math.floorDiv(mz, tile);

@@ -14,6 +14,8 @@ player's view like the compass did. The compass ring is drawn over the tiles and
     python gen_minimap.py --hub <region>    <region> = the lobby hub's world/region from a survey (hub_top; its entry
                                             is copied to AetherionPit's hubmap.json too: the hub has no Items)
                           [--preview <dir>] also writes every sheet at 4x there, for looking at
+    python gen_minimap.py --deep            the Undercroft (the Deep's hub) from inside: its floor plan from the
+                                            Dungeons hub template (deep_hall, 1 block a px: the sheet's own scale)
     python gen_minimap.py --font            only writes the font again (the swatches below), the sheets stay
 
 Scale: 1 px = 2 blocks, a tile = 16 x 16 blocks. A place is one or more sheets; a sheet belongs to a band of
@@ -703,6 +705,104 @@ def hub_sheets(region_dir):
              'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': [], '_px': px, '_mask': mask}]
 
 
+DEEP_STRUCT = os.path.join(HERE, '..', '..', 'AetherionDungeons', 'src', 'main', 'resources', 'structures', 'hub')
+DEEP_TOOLS = os.path.join(HERE, '..', '..', 'AetherionDungeons', 'tools', 'dungeon')
+DEEP_WORLD = 'deep_undercroft'      # AetherionDungeons config hub.world
+DEEP_ORIGIN = (0, 64, 0)            # hub.origin (x, floor row y, z): the template's min corner
+DEEP_SCALE = 1                      # 1 block a px: the Undercroft is one room, at 2 it would be a stamp
+# the Undercroft's own stones, seen from above: the swept hall pale, the aisle and each floor's door in its look
+DEEP_KINDS = (
+    (('packed_ice', 'blue_ice', 'ice'), (126, 176, 212)),
+    (('snow_block', 'snow', 'powder_snow', 'calcite', 'diorite', 'polished_diorite'), (196, 202, 210)),
+    (('blackstone', 'polished_blackstone', 'polished_blackstone_bricks', 'cracked_polished_blackstone_bricks',
+      'gilded_blackstone', 'smooth_basalt', 'basalt'), (66, 58, 62)),
+    (('magma_block', 'lava'), LAVA),
+    (('deepslate_tiles', 'cracked_deepslate_tiles', 'polished_deepslate', 'deepslate_bricks',
+      'cracked_deepslate_bricks', 'cobbled_deepslate', 'chiseled_deepslate'), (88, 90, 102)),
+    (('polished_tuff', 'tuff_bricks', 'tuff', 'chiseled_tuff_bricks', 'chiseled_tuff'), (150, 146, 136)),
+)
+
+
+def kind_deep(name):
+    n = name.split('[')[0].replace('minecraft:', '')
+    for names, rgb in DEEP_KINDS:
+        if n in names or any(n.startswith(k + '_') and ('slab' in n or 'stairs' in n) for k in names):
+            return rgb
+    if 'oak' in n or 'spruce' in n or 'carpet' in n or 'wool' in n:
+        return WOOD
+    return kind_floor(n)
+
+
+def deep_sheets():
+    """The Undercroft (the Deep's hub, AetherionDungeons/tools/dungeon/hub.py) from the inside (Robb 2026-12-18: "die
+    map, oben rechts, soll gern vom inneren des dungeon hubs sein"): it lies under rock in a world of its own, so the
+    map is its floor plan, read from the template the plugin pastes. Per column the floor a player stands on (the
+    stair climbs south, lighter as it rises), walls and rock left clear with a dark rim, the big furniture (tables,
+    fire baskets, the bench) a shade darker, so the bays read. One block a pixel (the sheet's own scale)."""
+    import sys
+    sys.path.insert(0, DEEP_TOOLS)
+    import core
+    pool = open(os.path.join(DEEP_STRUCT, 'pool.yml'), encoding='utf-8').read()
+    base = int(pool.split('base:')[1].split()[0])
+    (sx, sy, sz), pal, arr = core.read_structure(os.path.join(DEEP_STRUCT, 'undercroft.nbt'))
+    names = ['air'] + [p.split('[')[0].replace('minecraft:', '') for p in pal]
+    lookup = np.array(names)
+    airy = np.isin(lookup, list(AIRY)) | np.isin(lookup, list(THIN))
+    free = airy[arr]
+    ground = ~free | (lookup == 'water')[arr]
+    best = np.full((sz, sx), -1, dtype=np.int32)
+    for y in range(base + 1, sy - 1):
+        stand = ground[y - 1] & free[y] & free[y + 1]
+        # the lowest place to stand: the hall's floor, and on the stair each step
+        best[stand & (best < 0)] = y
+    on = best >= 0
+    # only what hangs together with the arrival (no cavity in a wall or over the vault)
+    arrival = (44, 29)
+    seen = np.zeros_like(on)
+    todo = [arrival] if on[arrival] else []
+    for t in todo:
+        seen[t] = True
+    while todo:
+        z, x = todo.pop()
+        for dz, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nz, nx = z + dz, x + dx
+            if 0 <= nz < sz and 0 <= nx < sx and on[nz, nx] and not seen[nz, nx] \
+                    and abs(int(best[nz, nx]) - int(best[z, x])) <= 1:
+                seen[nz, nx] = True
+                todo.append((nz, nx))
+    on = seen
+    assert on.sum() > 600, ('the Undercroft plan found too little floor', int(on.sum()))
+    lut = np.array([kind_deep(n) for n in names], dtype=np.float32)
+    rgb = np.zeros((sz, sx, 3), dtype=np.float32)
+    zz, xx = np.nonzero(on)
+    rgb[zz, xx] = lut[arr[best[zz, xx] - 1, zz, xx]]
+    rise = np.clip((best - (base + 1)) / 10.0, 0.0, 1.0)
+    rgb *= (1.0 + 0.22 * rise)[..., None]
+    props = json.load(open(os.path.join(DEEP_STRUCT, 'undercroft.props.json'), encoding='utf-8'))['props']
+    for p in props:
+        if p.get('scale', 1.0) < 1.0 or p.get('y', 0) > base + 4:
+            continue                       # small things and what hangs on walls or from the vault
+        x, z = int(math.floor(p['x'])), int(math.floor(p['z']))
+        if 0 <= x < sx and 0 <= z < sz and on[z, x]:
+            rgb[z, x] *= 0.62
+    # whole tiles: the room padded to 8-block tiles
+    w = -(-sx // TILE) * TILE
+    h = -(-sz // TILE) * TILE
+    col = np.zeros((h, w, 3), dtype=np.float32)
+    px_on = np.zeros((h, w), dtype=bool)
+    col[:sz, :sx] = rgb
+    px_on[:sz, :sx] = on
+    col = ink_edges(col, px_on)
+    px = to_image(col, px_on)
+    mask = pin_tiles(px)
+    ox, oy, oz = DEEP_ORIGIN
+    print('deep: %d x %d blocks, %d floor columns, %d props marked' % (sx, sz, on.sum(), len(props)))
+    # no proof blocks: no other server has a world of this name
+    return [{'id': 'deep_hall', 'world': DEEP_WORLD, 'x0': ox, 'z0': oz, 'yMin': oy - 24, 'yMax': oy + 60,
+             'scale': DEEP_SCALE, 'cols': px.shape[1] // TILE, 'rows': px.shape[0] // TILE, 'probe': [],
+             '_px': px, '_mask': mask}]
+
+
 def write_hub_copy():
     """AetherionPit's hubmap.json: the hub's sheets out of the registry (the same fields and glyphs)."""
     registry = json.load(open(REGISTRY, encoding='utf-8'))
@@ -794,6 +894,7 @@ def main():
     ap.add_argument('--main', help='the output of AetherionHub/tools/mainisle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--forage', help='the output of AetherionForaging/tools/isle/isle.py (dump/, isle.json, fields.npz)')
     ap.add_argument('--hub', help="the lobby hub's world/region folder from a survey (pull.sh with the hub's folder)")
+    ap.add_argument('--deep', action='store_true', help="the Undercroft's floor plan from the Dungeons hub template")
     ap.add_argument('--preview')
     ap.add_argument('--font', action='store_true', help='only write the font again (sheets from the registry)')
     args = ap.parse_args()
@@ -809,6 +910,8 @@ def main():
         write(main_sheets(args.main), 'main_', args.preview)
     if args.forage:
         write(forage_sheets(args.forage), 'forage_', args.preview)
+    if args.deep:
+        write(deep_sheets(), 'deep_', args.preview)
     if args.hub:
         write(hub_sheets(args.hub), 'hub_', args.preview)
         write_hub_copy()

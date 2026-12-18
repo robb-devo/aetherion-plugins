@@ -1,9 +1,6 @@
-package de.aetherion.items.social;
+package de.aetherion.core.social;
 
 import de.aetherion.core.api.PartyAccess;
-import de.aetherion.core.social.Mailbox;
-import de.aetherion.core.social.PartyBook;
-import de.aetherion.core.social.Presence;
 
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

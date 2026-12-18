@@ -74,4 +74,17 @@ class PresenceTest {
         assertEquals(1, news.size(), "they were known online, so their leaving is news");
         assertEquals(Boolean.FALSE, news.get(0)[1]);
     }
+
+    @Test
+    void aFriendRequestFindsSomebodyTheNetworkHasSeenWhereverTheyAre() {
+        UUID ben = UUID.fromString("00000000-0000-0000-0000-00000000000b");
+        long now = System.currentTimeMillis();
+        // Ben in the Undercroft, never on this server; Nicki long offline
+        Presence.know(new Presence.Seen(ben, "bbenecraft", "mmo-d", "The Undercroft", true, now, now - 60_000L, 0L));
+        Presence.know(offline("mmo-r", now - 3_600_000L, now - 7_200_000L));
+        assertEquals(ben, Presence.knownByName("BBeneCraft").id(), "online anywhere, case ignored");
+        assertEquals(NICKI, Presence.knownByName("nicki").id(), "offline, but seen before");
+        assertEquals(null, Presence.knownByName("nobody"));
+        assertEquals(null, Presence.knownByName("nic"), "offline players only by their whole name");
+    }
 }

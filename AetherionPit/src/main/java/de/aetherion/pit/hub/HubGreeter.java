@@ -9,7 +9,6 @@ import net.kyori.adventure.text.format.TextColor;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -131,6 +130,9 @@ public final class HubGreeter implements Listener {
         boolean cueOn;
         HubField field;
         long lastTouch;
+        /** his voice: the key heard last (never twice in a row) and when */
+        String lastKey;
+        long lastStroke = -100L;
     }
 
     private final AetherionPit plugin;
@@ -445,7 +447,7 @@ public final class HubGreeter implements Listener {
             // the rest of the same line on the next page
             talk.page++;
             startPage(player, talk);
-            player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_BIT, SoundCategory.NEUTRAL, 0.3f, 1.5f);
+            opening(player, talk);
             return;
         }
         int at = progress.getOrDefault(player.getUniqueId(), -1);
@@ -497,7 +499,7 @@ public final class HubGreeter implements Listener {
         if (fresh) {
             talk.field.bloom();
         }
-        player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_BIT, SoundCategory.NEUTRAL, 0.35f, 1.6f);
+        opening(player, talk);
     }
 
     /** The field grows out of his badge, for this reader only. Null when there is no badge or no room for it. */
@@ -562,6 +564,67 @@ public final class HubGreeter implements Listener {
             out = i == 0 ? row : out.append(Component.newline()).append(row);
         }
         return out;
+    }
+
+    /*
+     * Wendell's voice (round islewalk). Robb, 2026-12-18, on the NPCs' old voice: "voll animal crossing like" - he
+     * wanted something like pressing a very high-end keyboard that one always likes to listen to. So Wendell types like
+     * the NPCs on the islands, with the pack's soft key strokes (aetherion:npc.key.*, AetherionItems/tools/
+     * gen_npc_voice.py) instead of note-block ticks and bips: a stroke on a new word, a loop's rest after each, never
+     * the same key twice in a row, a little pitch wobble; a sentence closes on the soft space bar, quieter and lower
+     * (higher for a question). From his seat to this player only, on the Voice/Speech slider; the keys fade out ten
+     * blocks away. The islands' fuller rhythm is Quests' NpcVoice (these are its warm keys and volume); Pit does not
+     * depend on Quests.
+     */
+    private static final String[] KEYS = {
+            "aetherion:npc.key.cherry", "aetherion:npc.key.felt", "aetherion:npc.key.bamboo"};
+    private static final String SPACE_KEY = "aetherion:npc.key.space";
+    private static final float VOICE_VOLUME = 0.34f;
+
+    /** A line or a page of it begins: one opening stroke. */
+    private void opening(Player player, Talk talk) {
+        stroke(player, talk, false, VOICE_VOLUME * 1.12f, 1.02f);
+    }
+
+    /** The typing showed characters {@code before} to {@code talk.typed} of the page: a stroke if the rhythm wants one. */
+    private void voice(Player player, Talk talk, int before) {
+        boolean word = false;
+        char close = 0;
+        int at = 0;
+        for (String row : pageRows(talk)) {
+            for (int i = 0; i < row.length(); i++, at++) {
+                if (at < before || at >= talk.typed) {
+                    continue;
+                }
+                char c = row.charAt(i);
+                if (Character.isLetterOrDigit(c) && (i == 0 || row.charAt(i - 1) == ' ')) {
+                    word = true;
+                } else if (c == '.' || c == '!' || c == '?') {
+                    close = c;
+                }
+            }
+        }
+        boolean end = close != 0 || talk.typed >= talk.length;
+        // a loop is two ticks: a word's stroke waits a loop after the one before, a closing stroke does not
+        if (!end && (!word || ticks - talk.lastStroke <= 2)) {
+            return;
+        }
+        if (end) {
+            stroke(player, talk, true, VOICE_VOLUME * 0.62f, close == '?' ? 1.08f : 0.93f);
+        } else {
+            stroke(player, talk, false, VOICE_VOLUME * (0.85f + 0.12f * ThreadLocalRandom.current().nextFloat()), 1.0f);
+        }
+    }
+
+    private void stroke(Player player, Talk talk, boolean close, float volume, float pitch) {
+        String key = close && !SPACE_KEY.equals(talk.lastKey) ? SPACE_KEY : null;
+        while (key == null || key.equals(talk.lastKey)) {
+            key = KEYS[ThreadLocalRandom.current().nextInt(KEYS.length)];
+        }
+        talk.lastKey = key;
+        talk.lastStroke = ticks;
+        float wobble = 1.0f + (ThreadLocalRandom.current().nextFloat() * 2.0f - 1.0f) * 0.035f;
+        player.playSound(seat, key, SoundCategory.VOICE, volume, pitch * wobble);
     }
 
     private void render(Player player, Talk talk) {
@@ -674,13 +737,11 @@ public final class HubGreeter implements Listener {
                 }
             }
             if (talk.typed < talk.length) {
+                int before = talk.typed;
                 talk.typed = Math.min(talk.length, talk.typed + 3);
                 talk.lastTouch = ticks;
                 render(player, talk);
-                if (talk.typed % 9 < 3) {
-                    player.playSound(seat, Sound.BLOCK_NOTE_BLOCK_HAT, SoundCategory.NEUTRAL, 0.18f,
-                            1.3f + ThreadLocalRandom.current().nextFloat() * 0.5f);
-                }
+                voice(player, talk, before);
             } else if (talk.quip && ticks - talk.lastTouch > 20L * 7) {
                 if (morePages(talk)) {
                     talk.page++;

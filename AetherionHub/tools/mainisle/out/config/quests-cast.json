@@ -492,11 +492,11 @@
   },
   {
    "id": "tollkeeper",
-   "x": -208.5,
-   "y": 110.0,
-   "z": -224.5,
-   "yaw": 0.0,
-   "facing": "south",
+   "x": -207.5,
+   "y": 111.0,
+   "z": -221.5,
+   "yaw": 90.0,
+   "facing": "west",
    "seated_by": "IsleCast",
    "group": "whisperwood"
   },

@@ -66,6 +66,68 @@ hosts the Lullveins, section "The Lullveins move to mmo-m"), and since 2026-11-2
 `morningbell`; every new player starts there, see "Tutorial isle Morningbell"). On 11-02 mmo-m was behind `main` on Core, Items and Quests, had no
 Helm agent and lacked the `aetherion-armor` datapack the other backends carry; nothing there is meant for players yet.
 
+## Round islewalk: the island walked through (2026-12-18, cloud session, branch `claude/islewalk-final`, NOT live)
+
+Nine branches of the round in one PR on `main` `f2ed029`. Built and checked in the cloud; nothing of it has run on a
+server or been seen in the game.
+
+- **Island** (`AetherionHub/tools/mainisle`): the crane's slewing head on the crane house and the cog under it; the
+  Tarn toll bar across the bridge head with its path level; Anker Harbour's west end eased; prop placement rules
+  (nothing on water, on another prop's post, in a doorway, no twins, no seat before a wall; 12 seats fewer); Lucky
+  Vince's as a noble house (brick on a blackstone plinth, gilded sconces, `w.marks["casino"]`: 6 slots, 2 roulette);
+  Clucksworth's wheel at yaw -90; Heronmere (the marsh behind Clucksworth) on the place plate; the Foraging Isle's
+  sawyer's desk (`AetherionForaging/tools/isle/sites.py`) and one tree, one wood.
+- **The Hollow** (`secret.py`, models `AetherionItems/tools/secret_props.py` 9620..9637): a long hidden way from a
+  crack under Skyreach's west rim to a small room; check `secret` walks it (`Walker`).
+- **island.json** (`islandfile.py`; export, graft, delta and rehearse carry it like scenes.json, manifest
+  `island_file`): 1 notice board, 8 casino machines, 13 herds (25 animals, `fauna.py`), 15 hidden chests (`hidden.py`;
+  the three grotto chests hang a vine curtain, which check.py counts as theirs). Items and Quests read it from the main
+  world's folder; no file, nothing happens.
+- **Items**: `IslandFile`, `IslandCasino` (Vince's machines from the file), `IslandFauna` + `FaunaRules` (herds only
+  into chunks with their entities; hold, release, stray; config `island-fauna.*`, default on), `SafeGroundWard`
+  (Borderlands safe ground hurts instead of despawning).
+- **Quests, notice board and hidden chests**: source: the generator's `island.json` in the main world's folder (`isle/IslandFile`; no file or section, nothing
+  happens): `boards` and `chests`. Config `notice-board.enabled`, `island-chests.enabled` (both default true).
+- **Notice board** (`isle/NoticeBoards`, `BoardJobs`, `BoardDay`, `BoardLedger`, `BoardMenu`, `BoardJob`): a click box
+  (Interaction, tag `aeq_notice_board`, not saved, swept before it is put up) over each board's face; the board is a
+  guest speaker of the talk and its menu stands beside it in the quest card's look (`TalkUx.menu`): today's three jobs
+  (hook, ask, pay, taken or done) and a slip per job (Take/Back, Hand in/Drop/Back). Jobs: `board/jobs.yml` (18 for
+  the pool `lullvane`, gather/kill/deliver/craft/find; a copy in the plugin folder wins; checked on load and by
+  `BoardJobTest` against the repository). Three a day, the same for everyone, the day turns 06:00 Berlin; each job once
+  a day, one held at a time; the held job is a card top right and takes part in the errands' lead (arrows, compass);
+  deliveries are a reply in the NPC's small talk; pay through the purse and the skills' EXP, said in a note.
+  Per-player day: `board-jobs.yml`.
+- **Hidden chests** (`isle/IslandChests`): an exploration chest on every `chests` cell (spot `main_<id>`, idempotent,
+  stale `main_` spots removed), its name plate placed where it is seen whole (`chest/PlateSpot`); "Hidden chest 3 of 15"
+  in a note, 250 coins once for all. Finds: `island-chests.yml`.
+- **The people's walk and work** (Quests): `Gait` walks
+  them at an even pace with eased starts and stops and corners walked round (GaitTest simulates the client's glide and
+  limb swing), a wide turn on the spot is a pivot shuffle, the last step onto a post comes along its facing. Every
+  work of the plan has its thing in front (`mainisle/acts.py`, check `life_acts`, `test_acts.py`); a thing beside the
+  post turns the NPC (`work_yaw`), a thing a few steps off is walked to and back (`work_way`). Shipwrights' tools are
+  pack models (`AetherionItems/tools/ship_tools.py`, turtle_scute 9690..9698); `life.py REST_HAND` gives quest NPCs a
+  fitting tool between works.
+- **Voices**: the NPCs type in the rhythm of speech (Quests `NpcVoice`, `NpcPresence`), soft key strokes from the
+  game's own recordings (`gen_npc_voice.py`, events `aetherion:npc.key.*`); Wendell on the hub the same (Pit
+  `HubGreeter`).
+- **Motion** (Core): mill sails and water wheels turn without a halt (`PropSpin`/`WorldDecor`, at most 144 degrees a
+  second); street lamps light and go out over a few seconds (`LampFade`, config `scenes.lamp-fade.*`, dim models
+  `fade_props.py` 9660..9679). The Morningbell windmill patch (`AetherionTutorial/tools/isle/turning.py`,
+  `apply_turning.py`) is not part of this round's deploy.
+- **Waving cloth** (pack): `cloth_props.py` moves the flags' cloth in two core shaders
+  (`rendertype_entity_translucent_cull`, `rendertype_item_entity_translucent_cull`; `newer_clients.py` overlay,
+  `build_served_pack.py` copies them), 22 flag models anew; `cloth_props.py --audit` must find 0 marker pairs.
+- **Two asks of 2026-12-18**: no animal comes on its own on any server (Core `NoWildAnimals`: natural and chunk
+  generation spawns of land animals refused in every world, wild leftovers by Paper's kept spawn reason removed on
+  chunk load and at boot unless tamed, named, ridden, leashed or a pet; our CUSTOM spawns, eggs, commands, breeding
+  and water creatures stay; `no-wild-animals.enabled`, default true; Items' `LandAnimals` keeps locking mmo-r's
+  `world` further). The lobby reads "the Hub", never "the Harbour Lobby" (`ServerNames.display`).
+- **Build and stage**: check.py 77 of 77 green, scenes.py 0 warnings, places.py 0 bad (drafts in `out/config`, the
+  bundled life plan anew); a delta stage onto the live island (`delta_of` `3cfe791c`, `blocks_sha256` `1fc1ce9e`,
+  473 chunks, none of the Foraging Isle's box; 1866 props, 6 ropes, 215 seats; scenes.json, island.json) in the
+  project files, `mainisland/stage/walk/`, rehearsed (made-up world 20 proofs, stand-in of the live island 9 proofs,
+  0 bad).
+
 ## The Deep on floor servers (PR "each floor on a server of its own", round deepsplit)
 
 A Minecraft server ticks its worlds on about one core, so three runs at once on mmo-d shared one. Since 2026-12-17

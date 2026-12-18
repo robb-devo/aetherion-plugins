@@ -44,6 +44,13 @@ final class CasinoProps {
     static final NamespacedKey MACHINE_ID = ItemKeys.key("casino_prop_id");
     /** What a piece is (lever, reel_0, bulb_3, ...). Only pieces that animate need one. */
     static final NamespacedKey PART = ItemKeys.key("casino_prop_part");
+    /**
+     * A machine the island's {@code island.json} places ({@link IslandCasino}, round islewalk) has this in front of
+     * its spot's id as its machine id, so every piece says which spot it stands for and a restart finds it again.
+     */
+    static final String ISLAND = "island:";
+    /** On an island machine's click box: how many pieces were built, so a check sees one gone missing. */
+    static final NamespacedKey PIECES = ItemKeys.key("casino_prop_pieces");
 
     static final Display.Brightness FULL = new Display.Brightness(15, 15);
     static final Display.Brightness DIM = new Display.Brightness(3, 3);
@@ -63,6 +70,12 @@ final class CasinoProps {
 
     static String part(Entity entity) {
         return entity == null ? null : entity.getPersistentDataContainer().get(PART, PersistentDataType.STRING);
+    }
+
+    /** The island spot an island machine's piece stands for, or null for a machine staff placed with the anchor. */
+    static String islandSpot(Entity entity) {
+        String id = id(entity);
+        return id != null && id.startsWith(ISLAND) ? id.substring(ISLAND.length()) : null;
     }
 
     static void mark(Entity entity, String id, String part) {

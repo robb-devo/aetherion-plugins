@@ -14,28 +14,44 @@ Offsets are in the model's own frame, as in the Morningbell toolkit's decor.py: 
 model's +z, which looks along the note's `face`.
 """
 import math
+import os
+import sys
 
 import land  # noqa: F401  (sets the toolkit path)
 import decor
 import kit
 import plan as P
 
+ITEMS = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "AetherionItems",
+                                      "tools"))
+if ITEMS not in sys.path:
+    sys.path.append(ITEMS)
+
 FREE = set(kit.STANDS_IN)
 CROPS = {"wheat", "carrots", "potatoes", "beetroots"}
 DIRS = kit.DIRS
 OPP = kit.OPP
 
-# what rightly stands on a road's cells: the rails' carts, the bridges' names
-ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter"}
+# what rightly stands on a road's cells: the rails' carts, the bridges' names, the turnpike across the Tarn Bridge's
+# head (round islewalk: the rule pushed it two cells aside onto the keeper's landing, off the path it closes)
+ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter",
+               "tollbar"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
-             "pump", "tollbar", "wallmap", "kings_tomb"}
+             "pump", "tollbar", "wallmap", "kings_tomb", "cranehead", "velvet"}
+# the Hollow's flat things (secret.py, round islewalk): tallies, glyphs and frames laid on the rock or a wall
+IN_BLOCKS.add("secret_flush")
 WALL_KEYS = {"sign", "banner", "crest", "shield", "antlers", "pickrack", "plaque", "inscription", "tollboard", "hoist",
-             "wallmap", "awning"}
+             "wallmap", "awning", "marquee", "sconce", "casinobanner"}
 
 # notes that are places, not things
 MARKERS = {"door", "stage", "memory", "padring", "horse", "stable", "curio", "paintstone", "trollprint", "deepgate",
            "crew"}
+# the places of Lucky Vince's machines (civic.dress_casino): the Items plugin sets the slot cabinets and roulette
+# tables there from island.json's casino marks; the notes only keep the room's furniture off them
+MACHINES = {"slots", "roulette"}
+# what hangs on a wall above a head: a room's furniture may stand under it (interiors keeps no floor free for it)
+UP_HIGH = {"sign", "sconce", "marquee", "casinobanner"}
 
 # two sit on a bench, one on the Proctor's chair: (right, front) of the model's middle at scale 1
 decor.SEATS.update({"town_bench": ((-0.47, 0.0), (0.47, 0.0)), "stone_bench": ((-0.47, 0.0), (0.47, 0.0)),
@@ -92,6 +108,13 @@ def solid(w, x, y, z):
 THIN_ENDS = ("_fence", "_fence_gate", "_wall", "_pane", "_slab", "_stairs", "_trapdoor", "_door", "_carpet",
              "_leaves", "_bars", "_rail")
 NOT_FULL = FREE | CROPS | {"water", "barrier", "chain", "light", "ladder", "rail", "lily_pad", "iron_bars"}
+# what no standing thing may stand on (round islewalk: Robb found a "workbench" in the Foraging Isle's log pond, the
+# sawyers' tally desk, set down a block too low onto the water when its note's floor was the pond)
+WET_FLOORS = {"water", "lava", "bubble_column", "seagrass", "tall_seagrass", "kelp", "kelp_plant"}
+# what may cross other things' boxes: lines strung over a street, ropes, the boats' mooring lines
+CROSSING = {"bunting", "laundry", "line", "rope", "ropes", "garland", "velvet"}
+RAILS = {"rail", "powered_rail", "detector_rail", "activator_rail"}
+SEATS = {"bench", "stonebench", "treebench", "seat", "chair", "stool"}
 
 
 def full(w, x, y, z):
@@ -182,6 +205,10 @@ def floor_seat(w, x, y, z, also=(), drop=8):
     while k < drop and free(w, x, y - 1, z, also) and w.name(x, y - 1, z) not in also:
         y -= 1
         k += 1
+    if w.inside(x, y - 1, z) and (w.name(x, y - 1, z) in WET_FLOORS or w.name(x, y - 1, z) == "barrier"):
+        # (round islewalk) no thing stands on the water's face (the boats float by their own rule), nor on another
+        # thing's post (a signpost stood on a street lamp's hitbox, two blocks up)
+        return None
     if w.inside(x, y - 1, z) and _low_half(w.get(x, y - 1, z)) and w.name(x, y - 1, z).endswith("_slab"):
         up = -0.5
     return y, up
@@ -313,6 +340,15 @@ def lamps(w, g, rules, log=print):
             continue
         wall = (l.get("kind") or "wall") == "wall"
         first = None
+        # (round islewalk) a room's own lamp (interiors.py) may hang where the mark wants its lamp: one lamp there
+        probe = Dry(w)
+        e0 = lamp(probe, g, l)
+        twin = rules.on_another(e0) if e0 is not None else None
+        if twin is not None and "lamp" in twin["kind"]:
+            if twin.get("light"):
+                l["light"] = list(twin["light"])
+            count[twin["kind"]] = count.get(twin["kind"], 0) + 1
+            continue
         for c in shifts(dict(l, face=OPP[l["back"]]) if wall and l.get("back") else l, wall=wall):
             dry = Dry(w)
             e = lamp(dry, g, c)
@@ -353,7 +389,7 @@ DEST = {
     "Whisper Cape": ("cape", (-312, -424)), "Moss's Glade": ("glade", (-290, -311)),
     "Mirror Mere": ("mere", (252, -132)), "Bloomfield": ("bloomfield", (196, -340)),
     "Eastwood": ("eastwood", (215, -195)), "The Greenwell": ("greenwell", (-336, 58)),
-    "The Sedge": ("sedge", (-211, 227)), "The Colosseum": ("colosseum", (60, 196)),
+    "Heronmere": ("sedge", (-211, 227)), "The Colosseum": ("colosseum", (60, 196)),
     "mine": ("southridge", (92, 122)), "leap": None, "lullvane": ("lullvane", (19, -160)),
     "mill": ("mill", (-232, 106)),
     # the city's lettered boards (ways.py): the Deepgate under the Scholars' Hall, the harbour, the Colosseum's foot
@@ -546,7 +582,7 @@ SIMPLE = {
     # the wilds
     "trollbones": ("troll_bones", 1.4, "floor", {}),
     "tollbox": ("toll_box", 1.1, "floor", dict(post=1)),
-    "tollbar": ("toll_bar", 1.0, "floor", dict(post=1)),
+    "tollbar": ("toll_bar", 1.3, "floor", {}),          # spans the path at the Tarn Bridge's head (wilds.toll)
     "roadtools": ("road_tools", 1.1, "floor", {}),
     "eeltraps": ("eel_trap", 1.1, "floor", {}),
     "scarecrow": ("scarecrow", 1.0, "floor", {}),
@@ -583,6 +619,13 @@ SIMPLE = {
     "tackwares": ("wares_tack", 1.0, "floor", dict(body=((0, 0, 0),))),
     "aletable": ("ale_table", 1.0, "floor", dict(body=((0, 0, 0),))),
     "oarrack": ("oar_rack", 1.0, "wall", {}),
+    # Lucky Vince's (civic.dress_casino, round islewalk)
+    "marquee": ("casino_marquee", 1.0, "wall", dict(glow=12)),
+    "casinolamp": ("casino_lamp", 1.0, "floor", dict(glow=15, post=2)),
+    "velvet": ("velvet_post", 1.0, "floor", {}),       # its post one cell back, its rope to the cell before it
+    "planter": ("casino_planter", 1.0, "floor", dict(body=((0, 0, 0),))),
+    "sconce": ("gold_sconce", 1.0, "wall", dict(glow=11)),
+    "casinobanner": ("casino_banner", 1.0, "wall", {}),
 }
 # boats on the water: (model, scale, her waterline in the model's px). The note is the cell over the water at her
 # middle; "face" is where her bow points, "turn" a few degrees more.
@@ -657,6 +700,23 @@ class Placer:
         self.done(n["key"])
         return e
 
+    def secret(self, n):
+        """The Hollow's things (secret.py, round islewalk): each stands where the generator measured it, at its
+        model's own scale (secret_props.SHAPES); barriers in the cells a free-standing one fills, light blocks where
+        one glows. A copy moved aside by settle() keeps the shift."""
+        w = self.w
+        dx, dy, dz = n["x"] - n["ox"], n["y"] - n["oy"], n["z"] - n["oz"]
+        e = put(w, n["model"], n["fx"] + dx, n["y"], n["fz"] + dz, yaw=n.get("yaw", 0.0), scale=n["scale"],
+                up=n.get("up", 0.0), src="secret_flush" if n.get("flush") else "secret")
+        for (bx, by, bz) in n.get("body", ()):
+            c = (bx + dx, by + dy, bz + dz)
+            if free(w, *c) and w.name(*c) != "light":
+                w.set(c[0], c[1], c[2], "barrier")
+        if n.get("glow"):
+            glow(w, e, n["glow"])
+        self.done("secret")
+        return e
+
     # ------------------------------------------------------------------------------------------ the others
     def bench(self, n):
         w = self.w
@@ -671,7 +731,8 @@ class Placer:
                 if w.name(x + dx, y, z + dz).endswith(("_log", "_wood")):
                     face = OPP[d]
         name = {"stonebench": "stone_bench", "treebench": "farm_bench"}.get(n["key"]) or BENCH[family(self.g, x, y, z)]
-        e = put(w, name, x + 0.5, y, z + 0.5, yaw=yaw_of(face), scale=1.0, up=up, src=n["key"])
+        e = put(w, name, x + 0.5 + n.get("dx", 0.0), y, z + 0.5 + n.get("dz", 0.0), yaw=yaw_of(face), scale=1.0, up=up,
+                src=n["key"])
         decor.seat(w, e)
         self.done(n["key"])
 
@@ -951,6 +1012,31 @@ class Placer:
             return self.done("cargo")
         return self.simple(n, "cargo", 1.25, "floor", dict(body=((0, 0, 0),)))
 
+    def cranehead(self, n):
+        """The Great Crane's slewing head (walk_props.crane_head, round islewalk) on the crane house's north gable: its
+        post's foot on the ridge's top, at rest looking over the berth (the cog's hatch HOLD_DZ blocks out from the
+        gable, west of the post, where the hook takes her crates). The entry keeps the post's foot ("pivot") and the
+        rest yaw for scenes.py, whose scene "cog" turns the head and takes this prop."""
+        import walk_props as WP
+        w = self.w
+        x, y, z = n["x"], n["y"], n["z"]
+        st = w.get(x, y, z)
+        top = y + (0.5 if "_slab" in st and "type=top" not in st and "type=double" not in st else 1.0)
+        px, py, pz = x + 0.5, top + 0.05, z + 0.5
+        r = WP.CRANE_REACH
+        dz = float(n.get("hold_dz", -7.0))
+        dx = -math.sqrt(max(0.0, r * r - dz * dz))                     # the berth lies west of the post
+        rest = round(math.degrees(math.atan2(-dx, dz)), 2)
+        (cx, cy, cz), s = WP.SHAPES["crane_head"]
+        a = math.radians(rest)
+        fx, fz = px - math.sin(a) * cz, pz + math.cos(a) * cz            # the model's middle, out along the jib
+        e = put(w, "crane_head", fx, y, fz, yaw=rest, scale=s, up=(py + cy) - y - 8.0 / 16.0 * s, src="cranehead")
+        e["pivot"] = [px, round(py, 3), pz]
+        e["rest"] = rest
+        e["hold"] = [round(px + dx, 3), round(pz + dz, 3)]
+        e["view"] = FAR
+        self.done("cranehead")
+
     def kibble(self, n):
         w = self.w
         x, y, z = n["x"], n["y"], n["z"]
@@ -1209,6 +1295,7 @@ class Placer:
             return
         first = why = None
         wall = n["key"] in WALL_KEYS and bool(n.get("face") or n.get("facing")) and not n.get("hang")
+        ref = None
         for c in shifts(n, wall=wall):
             dry = Dry(self.w)
             t = Placer(dry, self.g, self.log)
@@ -1217,8 +1304,11 @@ class Placer:
                 first = (dry, t)
                 if not dry.props:                                         # no room, or rightly left out
                     break
+                ref = dry.props[0]["y"]
             if not dry.props:
                 continue
+            if c is not n and not wall and abs(dry.props[0]["y"] - ref) >= 1:
+                continue        # (round islewalk) moved aside on its own floor, never up onto a wall or down a bank
             bad = self.rules.broken(dry)
             if bad is None:
                 if c is not n:
@@ -1240,8 +1330,10 @@ class Placer:
 
     def place(self, n):
         k = n["key"]
-        if k in MARKERS:
+        if k in MARKERS or k in MACHINES:
             return
+        if k == "secret":
+            return self.secret(n)
         if k in ("bench", "stonebench", "treebench"):
             return self.bench(n)
         if k == "stall":
@@ -1284,6 +1376,8 @@ class Placer:
             return self.hoist(n)
         if k == "cargo":
             return self.cargo(n)
+        if k == "cranehead":
+            return self.cranehead(n)
         if k == "kibble":
             return self.kibble(n)
         if k == "cage":
@@ -1442,7 +1536,64 @@ class Rules:
 
     def __init__(self, w, g):
         self.g = g
+        self.w = w
         self.stages = Stages(getattr(w, "notes", []))
+        self._grid, self._n = {}, 0
+        self._doorway = None
+
+    def doorway(self):
+        """(round islewalk) The cells a door needs free at feet and head height: its own, the one before it and the
+        one behind it (from w.buildings)."""
+        if self._doorway is None:
+            cells = set()
+            for rec in getattr(self.w, "buildings", None) or []:
+                for d in rec.get("doors", []):
+                    fx, fz = DIRS.get(d.get("face") or "south", (0, 1))
+                    for (x, y, z) in d.get("cells", []):
+                        for k in (-1, 0, 1):
+                            for dy in (0, 1):
+                                cells.add((x + fx * k, y + dy, z + fz * k))
+            self._doorway = cells
+        return self._doorway
+
+    def _index(self):
+        props_ = getattr(self.w, "props", [])
+        for e in props_[self._n:]:
+            if e.get("src") in CROSSING:
+                continue
+            b = world_box(e, 0.2)
+            for gx in range(int(math.floor(b[0])) >> 2, (int(math.floor(b[3])) >> 2) + 1):
+                for gz in range(int(math.floor(b[2])) >> 2, (int(math.floor(b[5])) >> 2) + 1):
+                    self._grid.setdefault((gx, gz), []).append((e, b))
+        self._n = len(props_)
+
+    def on_another(self, e, share=0.3):
+        """(round islewalk) The thing already standing whose body this one's would fill by more than `share` of the
+        smaller of the two (two lamps hung on one hook, a lamp in a cart, a bench on a bench), or None."""
+        self._index()
+        b = world_box(e, 0.2)
+        vb = max(1e-6, (b[3] - b[0]) * (b[4] - b[1]) * (b[5] - b[2]))
+        seen = set()
+        for gx in range(int(math.floor(b[0])) >> 2, (int(math.floor(b[3])) >> 2) + 1):
+            for gz in range(int(math.floor(b[2])) >> 2, (int(math.floor(b[5])) >> 2) + 1):
+                for (o, ob) in self._grid.get((gx, gz), ()):
+                    if id(o) in seen:
+                        continue
+                    seen.add(id(o))
+                    ix = min(b[3], ob[3]) - max(b[0], ob[0])
+                    iy = min(b[4], ob[4]) - max(b[1], ob[1])
+                    iz = min(b[5], ob[5]) - max(b[2], ob[2])
+                    if ix <= 0 or iy <= 0 or iz <= 0:
+                        continue
+                    vo = max(1e-6, (ob[3] - ob[0]) * (ob[4] - ob[1]) * (ob[5] - ob[2]))
+                    if ix * iy * iz > share * min(vb, vo):
+                        return o
+                    # one standing in the other's footprint (a thin lamp inside a signpost's spread of boards)
+                    ab = max(1e-6, (b[3] - b[0]) * (b[5] - b[2]))
+                    ao = max(1e-6, (ob[3] - ob[0]) * (ob[5] - ob[2]))
+                    if ix * iz > 0.5 * min(ab, ao) and iy - 0.4 > 0.25:          # 0.4: the boxes' margins
+                        return o
+        return None
 
     def on_road(self, x, y, z):
         g = self.g
@@ -1469,6 +1620,25 @@ class Rules:
                 if 4 * sum(1 for (px, py, pz) in pts if full(dry, int(math.floor(px)), int(math.floor(py)),
                                                              int(math.floor(pz)))) >= len(pts):
                     return "in a block"
+            # (round islewalk: "ausnahmslos alle props wirklich logisch und extrem perfekt platziert") no thing on
+            # another, none in a door's way, no seat before a wall
+            src = e.get("src")
+            on_rails = src in ROAD_THINGS and dry.name(int(math.floor(e["x"])), int(e["y"]),
+                                                       int(math.floor(e["z"]))) in RAILS
+            if src not in CROSSING and not on_rails:
+                o = self.on_another(e)
+                if o is not None:
+                    return "on %s" % o["kind"]
+            ways = self.doorway()
+            if ways and src not in CROSSING:
+                for (px, py, pz) in samples(e, 0.2):
+                    if (int(math.floor(px)), int(math.floor(py)), int(math.floor(pz))) in ways:
+                        return "in a doorway"
+            if src in SEATS:
+                fx, fz = -math.sin(math.radians(e["yaw"])), math.cos(math.radians(e["yaw"]))
+                cx, cz = int(math.floor(e["x"] + fx)), int(math.floor(e["z"] + fz))
+                if full(dry, cx, int(e["y"]), cz) or full(dry, cx, int(e["y"]) + 1, cz):
+                    return "before a wall"
         for (x, y, z), state in dry.over.items():
             if state.startswith(("barrier", "chain")) and self.on_road(x, y, z):
                 return "on a road"

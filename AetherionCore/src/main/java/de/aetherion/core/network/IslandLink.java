@@ -10,7 +10,6 @@ import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 
 import org.bukkit.Bukkit;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandMap;
@@ -39,8 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * AetherionGuilds itself (mmo-r after the migration, mmo-c, mmo-d): the player crosses to the island
  * backend (mmo-i) and the command runs there on arrival — home, menu, build tool, visit, all of it.
  *
- * <p>Registered at server load, only for labels nobody else took. Never on mmo-i (Guilds answers there)
- * and never on the hub. The Items manager buttons call the same commands.
+ * <p>Registered at server load, only for labels nobody else took. Never on mmo-i (Guilds answers there); on the
+ * hub only {@code /friend}, which answers there. The Items manager buttons call the same commands.
  *
  * <p>Island worlds left on disk from before the move ({@code network.islands.old-worlds}) are closed: whoever logged
  * off there wakes at spawn, and nothing teleports into them; both get the way to the isles instead.
@@ -87,7 +86,14 @@ public final class IslandLink implements Listener {
             plugin.getLogger().info("[Isles] AetherionGuilds runs on " + here + " — /island stays local.");
             return;
         }
-        if (ServerNames.isIslands(here) || ServerNames.isHub(here) || !ServerNames.isCharacterBackend(here)) {
+        if (ServerNames.isHub(here)) {
+            // the lobby too (2026-12-18, Robb: "/friends ... aufm hub schickt einen das direkt auf mmo-r ? what ?"):
+            // the list and the requests answer right here; only a visit leaves (by way of the main world)
+            register(Bukkit.getCommandMap(), new FriendShim());
+            plugin.getLogger().info("[Isles] " + here + " answers /friend itself (" + registered.size() + " command(s)).");
+            return;
+        }
+        if (ServerNames.isIslands(here) || !ServerNames.isCharacterBackend(here)) {
             return;
         }
         CommandMap map = Bukkit.getCommandMap();
@@ -251,8 +257,10 @@ public final class IslandLink implements Listener {
         }
 
         private void visit(Player player, String name) {
+            // from the hub every road leads through the main world, whose /friend visit carries on to the isles
+            String target = ServerNames.isHub(router.here()) ? router.serverFor("main") : islandsServer();
             Bukkit.getScheduler().runTask(plugin, () -> {
-                if (player.isOnline() && !router.travel(player, islandsServer(), RouteBook.Kind.COMMAND, "friend visit " + name,
+                if (player.isOnline() && !router.travel(player, target, RouteBook.Kind.COMMAND, "friend visit " + name,
                         NetworkRouter.DEPART_ISLANDS, "friend")) {
                     player.sendMessage(t(player, "§7The isles are out of reach right now, try again in a moment.",
                             "§7Die Inseln sind gerade nicht erreichbar, versuch es gleich noch mal."));
@@ -271,7 +279,6 @@ public final class IslandLink implements Listener {
             }
             String sub = args.length == 0 ? "list" : args[0].toLowerCase(Locale.ROOT);
             String name = args.length > 1 ? args[1] : null;
-            UUID me = player.getUniqueId();
             switch (sub) {
                 case "list", "menu" -> page().open(player);
                 case "visit" -> {
@@ -281,54 +288,23 @@ public final class IslandLink implements Listener {
                         visit(player, name);
                     }
                 }
-                case "add" -> {
-                    if (name == null) {
-                        player.sendMessage(t(player, "§7/friend add <name>", "§7/friend add <Name>"));
-                        return true;
-                    }
-                    Player here = Bukkit.getPlayerExact(name);
-                    OfflinePlayer other = here != null ? here : Bukkit.getOfflinePlayerIfCached(name);
-                    if (other == null || other.getUniqueId().equals(me)) {
-                        player.sendMessage(t(player, "§7Nobody by that name has played here yet.",
-                                "§7Niemand mit diesem Namen war schon hier."));
-                        return true;
-                    }
-                    String otherName = other.getName() == null ? name : other.getName();
-                    if (!de.aetherion.core.social.FriendBook.ask(me, player.getName(), other.getUniqueId(), otherName)) {
-                        player.sendMessage(t(player, "§7Already friends, or your list is full.",
-                                "§7Schon befreundet, oder deine Liste ist voll."));
-                        return true;
-                    }
-                    player.sendMessage(t(player, "§7Request sent to §f" + otherName + "§7.", "§7Anfrage an §f" + otherName + " §7geschickt."));
-                    if (here != null) {
-                        de.aetherion.core.api.HudNotes.whisper(here, de.aetherion.core.api.BarChrome.Icon.ARROW,
-                                net.kyori.adventure.text.Component.text(t(here, "Friend request", "Freundschaftsanfrage"),
-                                        net.kyori.adventure.text.format.NamedTextColor.WHITE),
-                                net.kyori.adventure.text.format.NamedTextColor.GRAY,
-                                List.of(net.kyori.adventure.text.Component.text(player.getName() + t(here, " · /friend", " · /friend"),
-                                        net.kyori.adventure.text.format.NamedTextColor.GRAY)), 120);
-                    }
-                }
+                case "add" -> de.aetherion.core.social.FriendCommands.add(player, name);
                 case "accept", "deny", "remove" -> {
-                    UUID other = name == null ? null : de.aetherion.core.social.FriendBook.byName(me, name);
-                    boolean done = other != null && switch (sub) {
-                        case "accept" -> de.aetherion.core.social.FriendBook.accept(me, player.getName(), other);
-                        case "deny" -> de.aetherion.core.social.FriendBook.deny(me, other);
-                        default -> de.aetherion.core.social.FriendBook.remove(me, other);
-                    };
-                    if (!done) {
+                    if (!de.aetherion.core.social.FriendCommands.answer(player, sub, name)) {
                         page().open(player);
-                        return true;
                     }
-                    player.sendMessage(switch (sub) {
-                        case "accept" -> t(player, "§7You and §f" + name + " §7are friends now.", "§7Du und §f" + name + " §7seid jetzt befreundet.");
-                        case "deny" -> t(player, "§7Request declined.", "§7Anfrage abgelehnt.");
-                        default -> t(player, "§f" + name + " §7is off your list.", "§f" + name + " §7ist nicht mehr auf deiner Liste.");
-                    });
                 }
                 default -> page().open(player);
             }
             return true;
+        }
+
+        @Override
+        public List<String> tabComplete(CommandSender sender, String alias, String[] args) {
+            if (sender instanceof Player player && de.aetherion.core.social.FriendBook.available()) {
+                return de.aetherion.core.social.FriendCommands.complete(player, args);
+            }
+            return super.tabComplete(sender, alias, args);
         }
     }
 

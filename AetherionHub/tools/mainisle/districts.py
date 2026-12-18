@@ -15,12 +15,13 @@ import harbour
 import lastgate
 import leaps
 import mine
+import secret
 import shore
 import timber
 
 MODULES = [("capital", capital), ("harbour", harbour), ("shore", shore), ("mine", mine), ("leaps", leaps), ("farm", farm),
            ("timber", timber), ("border", border), ("waste", waste), ("crypt", crypt), ("lastgate", lastgate),
-           ("colosseum", colosseum), ("wilds", wilds), ("bridges", bridges)]
+           ("colosseum", colosseum), ("wilds", wilds), ("bridges", bridges), ("secret", secret)]
 
 
 def plan(g, only=None):

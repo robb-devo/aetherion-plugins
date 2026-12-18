@@ -234,7 +234,6 @@ public final class TalkUx implements Listener {
         double push;
         long lastPick = -1000;
         long lastRefresh;
-        long lastBlip;
         long timeoutTicks;
         /** Paged: lines waiting for the player's click, in order. */
         final ArrayDeque<String> queue = new ArrayDeque<>();
@@ -810,6 +809,101 @@ public final class TalkUx implements Listener {
         return true;
     }
 
+    /**
+     * One row of a {@link #menu} card in the quest card's inks: a row starting with "• " gets the card's faint bullet,
+     * an empty text is a small gap.
+     */
+    public record CardRow(String text, TextColor color, boolean bold) {
+        public static CardRow gap() {
+            return new CardRow("", null, false);
+        }
+    }
+
+    /**
+     * A menu beside a speaker that is not a quest offer (round islewalk: the notice board's jobs). The caller's rows
+     * stand on a card in the quest card's look and place, under the speaker's name; the reply chips (1 to 5) stand on
+     * the other side and keep the hotbar wheel like an offer's. The card folds away with the chips when one is picked.
+     * False when the in-world talk cannot run for this player (classic talk, too far, talk off).
+     */
+    public boolean menu(Player player, String npcId, String displayName, List<CardRow> rows, List<Choice> choices) {
+        if (!enabledFor(player) || npcId == null || choices == null || choices.isEmpty()) {
+            return false;
+        }
+        String id = npcId.toLowerCase(Locale.ROOT);
+        if (!LivingNpcService.isLiving(id) && !GuestSpeakers.has(id)) {
+            return false;
+        }
+        Location at = NpcPresence.locate(id);
+        if (!near(player, at, maxDistance)) {
+            return false;
+        }
+        Session s = sessions.get(player.getUniqueId());
+        if (s == null || !s.npcId.equals(id)) {
+            if (s != null) {
+                destroy(s, true);
+            }
+            s = open(player, id, displayName, at);
+            if (s == null) {
+                return false;
+            }
+        }
+        final Session session = s;
+        presentWhenRead(session, () -> {
+            session.questOffer = true;
+            session.onTimeout = null;
+            showRowsCard(player, session, rows);
+            session.timeoutTicks = chipTimeoutTicks;
+            showChips(player, session, choices);
+        }, null);
+        return true;
+    }
+
+    /** {@link #menu}'s card: the speaker's name, then the caller's rows. */
+    private void showRowsCard(Player player, Session s, List<CardRow> rows) {
+        if (s.card != null) {
+            s.card.kill();
+            s.card = null;
+        }
+        Location npcAt = s.npcAt != null ? s.npcAt : NpcPresence.locate(s.npcId);
+        if (npcAt == null || rows == null || rows.isEmpty()) {
+            return;
+        }
+        List<Component> lines = new ArrayList<>();
+        int width = 0;
+        s.facing = horizontal(player.getLocation().toVector().subtract(npcAt.toVector()));
+        restage(player, s, npcAt);
+        String who = " " + TalkChrome.smallCaps(TalkText.strip(s.npcName)) + " ";
+        lines.add(Component.text(who, s.accent));
+        width = Math.max(width, TalkChrome.width(who, false));
+        for (CardRow row : rows) {
+            if (row == null) {
+                continue;
+            }
+            String text = row.text() == null ? "" : TalkText.strip(row.text());
+            if (text.isEmpty()) {
+                lines.add(Component.text(" "));
+                width = Math.max(width, 4);
+                continue;
+            }
+            TextColor color = row.color() == null ? TalkChrome.TEXT : row.color();
+            Component line;
+            String shown;
+            if (text.startsWith("• ")) {
+                shown = " • " + text.substring(2) + " ";
+                line = Component.text(" • ", TalkChrome.FAINT).append(Component.text(text.substring(2) + " ", color));
+            } else {
+                shown = " " + text + " ";
+                line = Component.text(shown, color);
+            }
+            if (row.bold()) {
+                line = line.decorate(TextDecoration.BOLD);
+            }
+            lines.add(line);
+            width = Math.max(width, TalkChrome.width(shown, row.bold()));
+        }
+        presentCard(player, s, npcAt, lines, width);
+    }
+
     /** Drop reply chips (e.g. chat button used) but keep the bubble for the reaction line. */
     public void clearChips(Player player) {
         Session s = player == null ? null : sessions.get(player.getUniqueId());
@@ -877,7 +971,7 @@ public final class TalkUx implements Listener {
         for (Player p : audience) {
             field.show(p);
             bark.viewers.add(p.getUniqueId());
-            NpcPresence.blip(p, id, 0.16f);
+            NpcPresence.blip(p, id);
             if (plate) {
                 markers.quiet(p, id, life + 3);
             }
@@ -1277,6 +1371,11 @@ public final class TalkUx implements Listener {
             String warn = " ⚠ " + ui(player, "replaces", "Replaces your current job") + " ";
             add.accept(Component.text(warn, TalkChrome.WARN), TalkChrome.width(warn, false));
         }
+        presentCard(player, s, npcAt, lines, width[0]);
+    }
+
+    /** Stands a card of these lines left of the speaker and blooms it (the quest card and {@link #menu}'s). */
+    private void presentCard(Player player, Session s, Location npcAt, List<Component> lines, int widthPx) {
         Component body = Component.empty();
         for (int i = 0; i < lines.size(); i++) {
             if (i > 0) {
@@ -1284,7 +1383,7 @@ public final class TalkUx implements Listener {
             }
             body = body.append(lines.get(i));
         }
-        s.cardWidthPx = width[0];
+        s.cardWidthPx = widthPx;
         s.cardLines = lines.size();
         Location home = cardHome(s, npcAt);
         Location from = home.clone().add(right(s.facing).multiply(TalkChrome.DEAL));
@@ -1546,14 +1645,9 @@ public final class TalkUx implements Listener {
                 s.acc -= 1.0;
             }
             if (s.shown != before) {
-                if (voiceBlips && tick - s.lastBlip >= 2) {
-                    for (int i = before; i < s.shown; i++) {
-                        if (Character.isLetterOrDigit(TalkText.visibleCharAt(s.current, i))) {
-                            NpcPresence.blip(player, s.npcId, 0.13f);
-                            s.lastBlip = tick;
-                            break;
-                        }
-                    }
+                if (voiceBlips) {
+                    // the NPC types along: key strokes in the rhythm of its words (NpcVoice, round islewalk)
+                    NpcPresence.typed(player, s.npcId, s.npcAt, s.current, before, s.shown, s.cps);
                 }
                 if (s.shown >= s.total) {
                     s.typedAt = tick;

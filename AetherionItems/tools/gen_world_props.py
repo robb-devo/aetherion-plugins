@@ -32,6 +32,7 @@ import sys
 from PIL import Image
 
 import dungeon_props
+import fade_props
 import farm_props
 import fish_props
 import forage_props
@@ -41,6 +42,10 @@ import main_props
 import capital_props
 import mine_props
 import scene_props
+import secret_props
+import walk_props
+import ship_tools
+import cloth_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -157,6 +162,18 @@ CODES.update(forage_props.CODES)
 # scene_props.py, codes 9500..9599 (the street lamps' unlit twins, the cog, the smack, the beam ...)
 assert not set(forage_props.CODES.values()) & set(scene_props.CODES.values()), 'forage and scene codes overlap'
 CODES.update(scene_props.CODES)
+# walk_props.py, codes 9600..9659 (round islewalk: the crane's slewing head, the waving flags, ...)
+assert not set(CODES.values()) & set(walk_props.CODES.values()), 'walk codes overlap'
+CODES.update(walk_props.CODES)
+# secret_props.py, codes 9620..9649 (round islewalk: the Hollow under Skyreach's west rim, mainisle/secret.py)
+assert not set(CODES.values()) & set(secret_props.CODES.values()), 'secret codes overlap'
+CODES.update(secret_props.CODES)
+# fade_props.py, codes 9660..9679 (round islewalk: the street lamps' dim twins, shown while a lamp fades)
+assert not set(CODES.values()) & set(fade_props.CODES.values()), 'fade codes overlap'
+CODES.update(fade_props.CODES)
+# ship_tools.py, codes 9690..9699 (round islewalk: the shipwrights' tools at the slip, the lines man's rope, the gavel)
+assert not set(CODES.values()) & set(ship_tools.CODES.values()), 'ship tool codes overlap'
+CODES.update(ship_tools.CODES)
 assert len(set(CODES.values())) == len(CODES), 'two models share a code'
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -482,6 +499,29 @@ def lantern(cx, cz, top, k=1.0, hang=True):
     t = r0 + 2 * roof + 0.9 * k
     els.append(box([cx - 0.7 * k, t, cz - 0.25 * k], [cx + 0.7 * k, t + ring, cz + 0.25 * k], I))
     return els, (cx, (g0 + g1) / 2.0, cz)
+
+
+def texture_vars(m):
+    """A face may only name a texture variable ('#x'): the client looks a bare path up as a variable name, finds
+    none and draws the missing texture (the harbour's cog and the shipwright's boat were magenta and black,
+    2026-12-17). Every bare path a face names becomes a variable of the model's own."""
+    tx = m.setdefault('textures', {}) if any(not f.get('texture', '#').startswith('#')
+                                             for e in m.get('elements', ()) for f in e.get('faces', {}).values()) \
+        else m.get('textures', {})
+    names = {v: k for k, v in tx.items() if k != 'particle'}
+    for e in m.get('elements', ()):
+        for f in e.get('faces', {}).values():
+            t = f.get('texture', '#')
+            if t.startswith('#'):
+                continue
+            if t not in names:
+                k = 'v%d' % len(names)
+                while k in tx:
+                    k += '_'
+                tx[k] = t
+                names[t] = k
+            f['texture'] = '#' + names[t]
+    return m
 
 
 def model(textures, elements, particle=None):
@@ -1787,6 +1827,26 @@ def main():
     lights.update(sc_lights)
     bases.update(sc_bases)
     FOOT.update(scene_props.FOOT)
+    wk, wk_lights, wk_bases = walk_props.build(sys.modules[__name__], built)
+    built.update(wk)
+    lights.update(wk_lights)
+    bases.update(wk_bases)
+    FOOT.update(walk_props.FOOT)
+    se, se_lights, se_bases = secret_props.build(sys.modules[__name__], built)
+    built.update(se)
+    lights.update(se_lights)
+    bases.update(se_bases)
+    FOOT.update(secret_props.FOOT)
+    fd, fd_lights, fd_bases = fade_props.build(sys.modules[__name__], built)
+    built.update(fd)
+    lights.update(fd_lights)
+    bases.update(fd_bases)
+    FOOT.update(fade_props.FOOT)
+    st, st_lights, st_bases = ship_tools.build(sys.modules[__name__], built)
+    built.update(st)
+    lights.update(st_lights)
+    bases.update(st_bases)
+    cloth_props.build(sys.modules[__name__], built, bases)    # round islewalk: waving cloth, its sprites and shaders
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):
@@ -1795,6 +1855,7 @@ def main():
     out = dict(built)
     out.update(bases)
     for name, m in out.items():
+        texture_vars(m)
         with open(os.path.join(MODELS, name + '.json'), 'w', encoding='utf-8', newline='\n') as f:
             json.dump(m, f, indent=1)
             f.write('\n')

@@ -251,7 +251,9 @@ class LifePlanTest {
         assertTrue(plan.npcs().size() >= 40, "the island's people: " + plan.npcs().size());
         assertFalse(plan.proof().isEmpty(), "a few blocks to check the island by");
         for (Map.Entry<String, Integer> p : plan.props().entrySet()) {
-            assertTrue(p.getValue() >= 8970 && p.getValue() <= 8999, "life_props code of " + p.getKey());
+            // life_props.py's 8970..8999, ship_tools.py's 9690..9698 (round islewalk: the shipwrights' tools)
+            assertTrue(p.getValue() >= 8970 && p.getValue() <= 8999 || p.getValue() >= 9690 && p.getValue() <= 9698,
+                    "pack code of " + p.getKey() + ": " + p.getValue());
         }
         for (String hand : plan.npcs().values().stream().flatMap(n -> n.posts().values().stream())
                 .flatMap(p -> p.acts().stream()).map(plan::hand).filter(h -> h != null && h.startsWith("prop:")).toList()) {
@@ -271,6 +273,28 @@ class LifePlanTest {
                 assertTrue(w.way().size() >= 2);
                 assertNotNull(n.post(w.from()), n.id() + " walk from " + w.from());
                 assertNotNull(n.post(w.to()), n.id() + " walk to " + w.to());
+            }
+            if (n.hand() != null && n.hand().startsWith("prop:")) {
+                assertTrue(plan.props().containsKey(n.hand().substring(5)), n.id() + "'s rest hand " + n.hand());
+            }
+            // round islewalk: a work turned to its thing, or done a few steps off, is one of the post's works; the work
+            // way starts on the post and stays a few steps (life.py work_spot)
+            for (LifePlan.Post p : n.posts().values()) {
+                assertTrue(p.acts().containsAll(p.workActs()), n.id() + " " + p.key() + ": work_acts not among its acts");
+                if (!p.workWay().isEmpty()) {
+                    assertNotNull(p.workYaw(), n.id() + " " + p.key() + ": a work way without its facing");
+                    assertTrue(p.workWay().size() >= 2, n.id() + " " + p.key() + ": a work way of one point");
+                    LifePlan.Point first = p.workWay().get(0);
+                    assertEquals(p.at().x(), first.x(), 1e-6, n.id() + " " + p.key() + ": the work way leaves the post");
+                    assertEquals(p.at().z(), first.z(), 1e-6, n.id() + " " + p.key() + ": the work way leaves the post");
+                    LifePlan.Point last = p.workWay().get(p.workWay().size() - 1);
+                    assertTrue(Math.hypot(last.x() - first.x(), last.z() - first.z()) <= 5.01,
+                            n.id() + " " + p.key() + ": a work spot more than a few steps off");
+                    assertFalse(p.workWay(p.workActs().get(0)).isEmpty());
+                }
+                for (String act : p.acts()) {
+                    assertTrue(LifePlan.WORKS.contains(act), n.id() + " " + p.key() + ": a work LifeWork does not make: " + act);
+                }
             }
             if (n.stay()) {
                 assertEquals(1, n.posts().size(), n.id() + " stays at its main post");

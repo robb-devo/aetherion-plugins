@@ -134,7 +134,7 @@ public final class ServerNames {
             case ISLANDS -> "the Isles";
             case MINES -> "the Mines";
             case TUTORIAL -> "Morningbell";
-            case HUB -> "the Harbour Lobby";
+            case HUB -> "the Hub";   // Robb 2026-12-18: the lobby is the Hub (or Lobby), never "Harbour Lobby"
             default -> "Lullvane";
         };
     }

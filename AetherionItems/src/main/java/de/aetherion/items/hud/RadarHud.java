@@ -98,6 +98,7 @@ public final class RadarHud {
         // the markers lie on the map's own scale: a plan (the Deep's rooms) spans more blocks a pixel than a sheet
         double pxPerBlock = PX_PER_BLOCK;
         if (sheet != null) {
+            pxPerBlock = 1.0 / sheet.scale();
             for (MiniMap.Tile tile : map.tiles(sheet, here.getX(), here.getZ(), CENTRE)) {
                 pen.at(tile.x()).tile(tile.glyph(), PanelPalette.map(state, turn, tile.y()));
             }

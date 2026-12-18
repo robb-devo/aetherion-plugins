@@ -88,6 +88,7 @@ public final class BorderlandsGround implements Listener {
                     BorderlandsRiteService.ALTAR_WORLD));
             instance = ground;
             plugin.getServer().getPluginManager().registerEvents(ground, plugin);
+            plugin.getServer().getPluginManager().registerEvents(new SafeGroundWard(), plugin);
             int inside = 0;
             for (byte b : ground.table) {
                 if ((b & 0xFF) >= 2) {

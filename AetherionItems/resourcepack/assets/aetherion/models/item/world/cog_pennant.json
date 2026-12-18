@@ -1,7 +1,8 @@
 {
  "textures": {
   "s": "minecraft:block/stripped_dark_oak_log",
-  "particle": "minecraft:block/stripped_dark_oak_log"
+  "particle": "minecraft:block/stripped_dark_oak_log",
+  "v_cloth": "aetherion:item/world/wave_cog"
  },
  "elements": [
   {
@@ -17,7 +18,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -26,7 +27,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -35,7 +36,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -44,7 +45,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -53,7 +54,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -62,7 +63,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -85,7 +86,7 @@
    ],
    "faces": {
     "north": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -94,7 +95,7 @@
      ]
     },
     "south": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -103,7 +104,7 @@
      ]
     },
     "east": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -112,7 +113,7 @@
      ]
     },
     "west": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -121,7 +122,7 @@
      ]
     },
     "up": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -130,7 +131,7 @@
      ]
     },
     "down": {
-     "texture": "minecraft:block/stripped_dark_oak_log",
+     "texture": "#s",
      "uv": [
       0,
       0,
@@ -142,36 +143,515 @@
   },
   {
    "from": [
-    7.92,
+    7.95,
     7.6,
-    -7.2
+    15.3
    ],
    "to": [
-    8.08,
+    8.05,
     14.0,
     16.8
    ],
    "faces": {
     "east": {
-     "texture": "aetherion:item/world/cog_pennant",
+     "texture": "#v_cloth",
      "uv": [
-      16,
-      0,
-      0,
-      16
+      1.0,
+      1.5,
+      1.333333,
+      9.5
      ]
     },
     "west": {
-     "texture": "aetherion:item/world/cog_pennant",
+     "texture": "#v_cloth",
      "uv": [
-      16,
-      0,
-      0,
-      16
+      12.666667,
+      1.5,
+      13.0,
+      9.5
      ]
     }
-   },
-   "shade": false
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    13.8
+   ],
+   "to": [
+    8.05,
+    14.0,
+    15.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      1.333333,
+      1.5,
+      1.666667,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      12.333333,
+      1.5,
+      12.666667,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    12.3
+   ],
+   "to": [
+    8.05,
+    14.0,
+    13.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      1.666667,
+      1.5,
+      2.0,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      12.0,
+      1.5,
+      12.333333,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    10.8
+   ],
+   "to": [
+    8.05,
+    14.0,
+    12.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      2.0,
+      1.5,
+      2.333333,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      11.666667,
+      1.5,
+      12.0,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    9.3
+   ],
+   "to": [
+    8.05,
+    14.0,
+    10.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      2.333333,
+      1.5,
+      2.666667,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      11.333333,
+      1.5,
+      11.666667,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    7.8
+   ],
+   "to": [
+    8.05,
+    14.0,
+    9.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      2.666667,
+      1.5,
+      3.0,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      11.0,
+      1.5,
+      11.333333,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    6.3
+   ],
+   "to": [
+    8.05,
+    14.0,
+    7.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      3.0,
+      1.5,
+      3.333333,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      10.666667,
+      1.5,
+      11.0,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    4.8
+   ],
+   "to": [
+    8.05,
+    14.0,
+    6.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      3.333333,
+      1.5,
+      3.666667,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      10.333333,
+      1.5,
+      10.666667,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    3.3
+   ],
+   "to": [
+    8.05,
+    14.0,
+    4.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      3.666667,
+      1.5,
+      4.0,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      10.0,
+      1.5,
+      10.333333,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    1.8
+   ],
+   "to": [
+    8.05,
+    14.0,
+    3.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      4.0,
+      1.5,
+      4.333333,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      9.666667,
+      1.5,
+      10.0,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    0.3
+   ],
+   "to": [
+    8.05,
+    14.0,
+    1.8
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      4.333333,
+      1.5,
+      4.666667,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      9.333333,
+      1.5,
+      9.666667,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    -1.2
+   ],
+   "to": [
+    8.05,
+    14.0,
+    0.3
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      4.666667,
+      1.5,
+      5.0,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      9.0,
+      1.5,
+      9.333333,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    -2.7
+   ],
+   "to": [
+    8.05,
+    14.0,
+    -1.2
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      5.0,
+      1.5,
+      5.333333,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      8.666667,
+      1.5,
+      9.0,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    -4.2
+   ],
+   "to": [
+    8.05,
+    14.0,
+    -2.7
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      5.333333,
+      1.5,
+      5.666667,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      8.333333,
+      1.5,
+      8.666667,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    -5.7
+   ],
+   "to": [
+    8.05,
+    14.0,
+    -4.2
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      5.666667,
+      1.5,
+      6.0,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      8.0,
+      1.5,
+      8.333333,
+      9.5
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    7.95,
+    7.6,
+    -7.2
+   ],
+   "to": [
+    8.05,
+    14.0,
+    -5.7
+   ],
+   "faces": {
+    "east": {
+     "texture": "#v_cloth",
+     "uv": [
+      6.0,
+      1.5,
+      6.333333,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#v_cloth",
+     "uv": [
+      7.666667,
+      1.5,
+      8.0,
+      9.5
+     ]
+    }
+   }
   }
  ],
  "display": {

@@ -1,0 +1,238 @@
+# The notice board's jobs (round islewalk). Read from the jar; a copy in plugins/AetherionQuests/board/jobs.yml wins.
+#
+# The top level keys are the pools: a board in island.json ("boards") puts up the jobs of its "pool". Three of a pool
+# are up each day, the same for everyone; the day turns at 06:00 Berlin time (isle/BoardDay). Each job once a day per
+# player, one held at a time (isle/BoardLedger).
+#
+# A job:
+#   kind     gather | kill | deliver | craft | find
+#   title    up to 32 characters (the card top right: "Job · <title> 3/8")
+#   hook     one line on the board, up to 48 characters
+#   info     what the board's slip says when the job is picked, up to 240 characters
+#   where    where to go, shown on the card while the job is out there (optional)
+#   pays     coins (1 to 250) and exp (0 to 150), paid as a quest pays them
+#   done     the closing line: said by the NPC of a delivery, shown in the note of the others
+#   gather   item + amount: brought to the board (bag first, then the Stash)
+#   kill     amount, mobs (monster kinds; none listed = any monster), zone (borderlands); reported at the board
+#   deliver  item + amount + npc: handed over in the NPC's small talk
+#   craft    recipe (a Recipe Book id) + amount: counted from the take on, the things made stay yours
+#   find     place: name, x, y, z (feet), radius (2 to 30); done on the spot
+#   place    (any other kind, optional) where the arrows lead while the job is out there, until the player is in it
+#   item     a vanilla item in upper case (WHEAT) or an Aetherion item id in lower case (borderland_silk)
+#   what     how the item or the monsters read on the board ("Wall Crawlers"); default: the item's name
+#
+# Every id here is checked by BoardJobTest against the repository (items, recipes, placed NPCs, places).
+
+lullvane:
+
+  wheat_for_the_bakers:
+    kind: gather
+    title: Wheat for the Bakers
+    hook: The quay bakers ran out of flour by noon.
+    info: The quay bakers ran dry before the noon bell. Thirty-two sheaves of wheat would see them through the week. Clucksworth grows it; the Stash counts too.
+    item: WHEAT
+    amount: 32
+    where: the fields of Clucksworth, west of the windmill road
+    pays: {coins: 80, exp: 40}
+    done: The bakers will have bread by morning. Somebody leaves a warm roll on the board for you.
+
+  timber_for_the_stalls:
+    kind: gather
+    title: Timber for the Stalls
+    hook: The Anchor Market needs new stall boards.
+    info: Two market stalls lost their roofs in the last squall. The carpenters want thirty-two oak logs, straight ones. The Timber Yard in Eastwood has the trees.
+    item: OAK_LOG
+    amount: 32
+    what: Oak Logs
+    where: the Timber Yard in Eastwood
+    pays: {coins: 90, exp: 45}
+    done: The carpenters stack your logs by the market gate and argue about who gets the straightest one.
+
+  coal_for_the_forges:
+    kind: gather
+    title: Coal for the Forges
+    hook: Forge fires are burning low in town.
+    info: The smiths of Ledger's Court are down to their last scuttle. Twenty-four coal keeps the fires in until the barges come. Southridge's seams are rich with it.
+    item: COAL
+    amount: 24
+    where: Southridge, around the Shabby Mine
+    pays: {coins: 85, exp: 45}
+    done: The coal goes off in a handcart. By evening the forges glow like they mean it again.
+
+  silk_for_the_riggers:
+    kind: gather
+    title: Silk for the Riggers
+    hook: The riggers want Borderland Silk. Spiders.
+    info: The shipwrights swear by Borderland Silk for fine rigging. The Wall Crawlers spin it, out past Vex's Gate. Three threads will do, and all your fingers back.
+    item: borderland_silk
+    amount: 3
+    where: the Borderlands, from the Wall Crawlers
+    place: {name: Vex's Gate, x: 162.5, y: 71, z: 5.5, radius: 24}
+    pays: {coins: 120, exp: 60}
+    done: The riggers hold a thread up to the light and whistle. Thin as a hair, they say. Holds a grown climber.
+
+  fresh_cod:
+    kind: gather
+    title: Fresh Cod
+    hook: The Fish Hall is short on cod today.
+    info: A boat came in with nothing but seaweed and stories. The Fish Hall wants six fresh cod before the market closes. Any water off the harbour will do.
+    item: COD
+    amount: 6
+    where: the water off the harbour
+    pays: {coins: 75, exp: 40}
+    done: Six cod, still wet. The Fish Hall sends its thanks and a smell that will follow you for an hour.
+
+  crawlers_on_the_wall:
+    kind: kill
+    title: Crawlers on the Wall
+    hook: Wall Crawlers are nesting by the old road.
+    info: The Borderlands watch counts more Wall Crawlers every night. Thin out six of them beyond Vex's Gate and come back to the board to report.
+    amount: 6
+    mobs: [SPIDER]
+    zone: borderlands
+    what: Wall Crawlers
+    where: the Borderlands, past Vex's Gate
+    place: {name: Vex's Gate, x: 162.5, y: 71, z: 5.5, radius: 24}
+    pays: {coins: 110, exp: 70}
+    done: Six fewer Crawlers on the wall. The watch will sleep a little easier tonight.
+
+  slingers_at_the_toll:
+    kind: kill
+    title: Slingers at the Toll
+    hook: Toll Slingers are pelting the carters.
+    info: Carters on the Borderlands road come home with dents in their hats. Eight Toll Slingers out there need persuading. Report back to the board when it's done.
+    amount: 8
+    mobs: [SKELETON, STRAY, PILLAGER]
+    zone: borderlands
+    what: Toll Slingers
+    where: the Borderlands, along the old toll road
+    place: {name: The King's Toll, x: 241.5, y: 70, z: 126.5, radius: 28}
+    pays: {coins: 120, exp: 75}
+    done: The carters' hats are safe again. Somebody pins a thank-you note under yours.
+
+  the_hollow_patrol:
+    kind: kill
+    title: The Hollow Patrol
+    hook: The Hollow Patrol still walks its rounds.
+    info: Nobody gave the Hollow Patrol its last orders, so it keeps marching. Lay eight of them to rest in the Borderlands, then report to the board.
+    amount: 8
+    mobs: [ZOMBIE, HUSK, VINDICATOR]
+    zone: borderlands
+    what: Hollow Patrolmen
+    where: the Borderlands, out on the Steel Field
+    place: {name: The Steel Field, x: 184.5, y: 69, z: 104.5, radius: 28}
+    pays: {coins: 120, exp: 75}
+    done: Eight patrolmen relieved of duty. The board's ink seems a little darker today.
+
+  blue_for_fenna:
+    kind: deliver
+    title: Blue for Fenna
+    hook: A painter is out of blue. Lapis wanted.
+    info: Fenna the painter has run out of blue halfway through a sky. Six lapis lazuli from Southridge's seams and she can finish it. She paints by the Gate Belvedere.
+    item: LAPIS_LAZULI
+    amount: 6
+    npc: painter
+    where: she paints by the Gate Belvedere
+    pays: {coins: 90, exp: 45}
+    done: Blue! Real blue. The sky gets finished today, {player}. You'll be in it, as a small cloud.
+
+  coal_for_the_light:
+    kind: deliver
+    title: Coal for the Light
+    hook: Old Moll's lamp needs coal for its brazier.
+    info: The Seawatch Light keeps its spare brazier warm with coal when the oil runs thin. Old Moll asks for twelve, carried up the cliff to the lighthouse.
+    item: COAL
+    amount: 12
+    npc: lighthouse_keeper
+    where: up the cliff at the Seawatch Light
+    pays: {coins: 95, exp: 50}
+    done: Twelve coal, carried all this way. The light stays lit, {player}. Ships will never know who to thank.
+
+  bread_for_moss:
+    kind: deliver
+    title: Bread for the Hermit
+    hook: Somebody should bring Moss some bread.
+    info: Moss lives alone in Whisperwood and forgets to eat when the mushrooms are interesting. Six loaves of bread, left with him in his glade, would help.
+    item: BREAD
+    amount: 6
+    what: Bread
+    npc: hermit
+    where: Moss's Glade in Whisperwood
+    pays: {coins: 90, exp: 50}
+    done: Bread. Proper bread. The mushrooms will be jealous. Thank you, {player}.
+
+  iron_for_the_crane:
+    kind: deliver
+    title: Iron for the Crane
+    hook: The harbour crane's chain needs new links.
+    info: Haul swears the crane chain has one link that's mostly hope. Eight iron ingots and the smith can forge new ones. Haul works the crane at the quay's east end.
+    item: IRON_INGOT
+    amount: 8
+    npc: crane_hand
+    where: the crane at the quay's east end
+    pays: {coins: 100, exp: 55}
+    done: Eight ingots. That's eight links of not dropping cargo on anybody. Good haul, {player}.
+
+  bows_for_the_watch:
+    kind: craft
+    title: Bows for the Watch
+    hook: The Borderlands watch needs two shortbows.
+    info: The watch at Vex's Gate snapped its spare bows on Toll Slingers. Make two Simple Shortbows in the Recipe Book (sticks and string) and report back. Keep the bows.
+    recipe: simple_shortbow
+    amount: 2
+    what: Simple Shortbows
+    where: in your Recipe Book
+    pays: {coins: 80, exp: 50}
+    done: Two bows made. The watch will borrow the pattern; keep the bows, they say, you'll need them.
+
+  picks_for_greenhorns:
+    kind: craft
+    title: Picks for Greenhorns
+    hook: New miners arrive at Southridge every week.
+    info: The foreman likes greenhorns to know how a pick is made before they swing one. Make two Simple Pickaxes in the Recipe Book (coal and sticks) and report back. Keep them.
+    recipe: simple_pickaxe
+    amount: 2
+    what: Simple Pickaxes
+    where: in your Recipe Book
+    pays: {coins: 70, exp: 45}
+    done: Two picks made, the way the foreman likes them. The greenhorns will learn from somebody who knows.
+
+  behind_the_veil:
+    kind: find
+    title: Behind the Veil
+    hook: A surveyor wants The Veil checked. Still there?
+    info: The island surveyor wants somebody to stand at The Veil in Whisperwood, where the falls come down, and see if it is still where the maps say it is.
+    place: {name: The Veil, x: -174.5, y: 93, z: -245.5, radius: 10}
+    where: in Whisperwood, where the water falls
+    pays: {coins: 70, exp: 50}
+    done: The Veil is right where the maps say. The spray is cold, the view is not.
+
+  the_seawatch_light:
+    kind: find
+    title: Up to the Seawatch
+    hook: Climb to the Seawatch Light and look out.
+    info: The harbourmaster wants a pair of fresh eyes at the Seawatch Light. Climb to the lamp on Seawatch Head and look out over the bay.
+    place: {name: The Seawatch Light, x: 110.5, y: 110, z: -481.5, radius: 10}
+    where: Seawatch Head, across the bay
+    pays: {coins: 75, exp: 50}
+    done: The whole bay below you. Ships, gulls, and somewhere down there, the board you came from.
+
+  the_shoulder_cairn:
+    kind: find
+    title: The Shoulder Cairn
+    hook: Add a stone to the Shoulder Cairn.
+    info: Climbers on the way to the High Bell leave a stone on the Shoulder Cairn for luck. The board asks for one more. Mind the drop.
+    place: {name: The Shoulder Cairn, x: -216.5, y: 148, z: -86.5, radius: 7}
+    where: halfway up Skyreach, on the shoulder
+    pays: {coins: 85, exp: 55}
+    done: One more stone on the cairn. The wind up here sounds a little like applause.
+
+  the_toadstool_ring:
+    kind: find
+    title: The Toadstool Ring
+    hook: Is the Toadstool Ring growing? Go and see.
+    info: The mushroom folk say the Toadstool Ring in Whisperwood grows a step wider every year. Stand in it and see for yourself. Don't step on anything that looks back.
+    place: {name: The Toadstool Ring, x: -263.5, y: 70, z: -292.5, radius: 8}
+    where: deep in Whisperwood, near Moss's Glade
+    pays: {coins: 70, exp: 45}
+    done: The ring is wider than the maps say. Something in it hums. You decide not to hum back.

@@ -246,7 +246,7 @@ public class ForagingListener implements Listener {
         event.setDropItems(false);
         // Cancel so HarvestListener (HIGHEST) does not also pay out this log at the player.
         event.setCancelled(true);
-        Material drop = forcedDropOr(start.getType(), start.getLocation());
+        Material drop = forcedDropOr(job.family != null ? job.family : start.getType(), start.getLocation());
         give(player, ForageBridge.compact(player, new ItemStack(drop, 1)), start.getLocation());
         grantWood(player, drop);
         grantAxe(player);
@@ -1938,7 +1938,10 @@ public class ForagingListener implements Listener {
         if (job.noLoot) {
             return;
         }
-        Material source = log.data().getMaterial();
+        // one tree, one wood (Robb 2026-12-17: "jeder baum gibt ausdrücklich SEIN holz. jederzeit und überall"): the
+        // built trees mix woods in trunk and boughs, every log of the fall pays the tree's own wood (its trunk's
+        // majority), never the odd bough's
+        Material source = job.family != null ? job.family : log.data().getMaterial();
         Material drop = forcedDropOr(source, log.block().getLocation());
         ItemStack stack = new ItemStack(drop, 1);
         Player player = job.breaker == null ? null : Bukkit.getPlayer(job.breaker);

@@ -61,6 +61,8 @@ public final class LivingNpcSkins {
             "town_crier", "street_sweeper", "lamp_lighter",
             // Origin island cast (SAITAMA pass)
             "harbourmaster", "crane_hand", "lighthouse_keeper", "shanty_busker", "beekeeper", "painter", "hermit",
+            // round islewalk: Rivet the shipwright wore the leather placeholder (no cast skin of his own)
+            "rivet",
             "bookie", "mushroom_forager", "lost_tourist",
             // Act III: the Ferryman, Orrin and the Faded of the exile island (washed-out cast skins)
             "ferryman", "orrin", "exile_lamplighter", "exile_sentry", "exile_usher", "exile_gardener",

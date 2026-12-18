@@ -26,6 +26,9 @@ whole run ends with a table; exit code 1 when a check that must be green is not.
   windows  every window is whole (winscan.py): a rectangle of glass in a closed frame, panes joined, nothing
            right before or behind the glass nor a wall one block beyond it, shutters in pairs, whole sills;
            what a later pass did to a window (winscan.blame) is a note that names it
+  secret   the Hollow (secret.py) walked as a player moves (Walker): from the mouth to the room and back from every
+           stand, crouching where it must; no drop over three blocks, no edge over nothing, no other way in, no
+           water, nothing lit near the mouth, the two pads by the room's door empty
 """
 import json
 import math
@@ -243,9 +246,22 @@ def check_blocks(d, rep):
                         ("containers and work blocks", lambda b: b in WORK and not (b == "anvil" and forge)),
                         ("blocks that do not belong", is_odd)):
         bad = [b for b in seen if pred(b)]
-        for b in bad:
+        # the vine curtain over a grotto chest's crack (hidden.py) is the chest's own: within 6 blocks of its cell
+        grottos = [c["cell"] for c in d.isle["marks"].get("chests", ()) if c.get("how") == "grotto"]
+        curtain = 0
+        for b in bad[:]:
             cells = d.where(d.lut(lambda bb, s, b=b: bb == b))
+            if b == "vine" and grottos:
+                rest = [c for c in cells if not any(max(abs(int(c[0]) - g[0]), abs(int(c[1]) - g[1]),
+                                                        abs(int(c[2]) - g[2])) <= 6 for g in grottos)]
+                curtain += len(cells) - len(rest)
+                cells = rest
+                if not cells:
+                    bad.remove(b)
+                    continue
             rep.add("blocks", False, "%s: %s x%d at %s" % (label, b, len(cells), groups(cells)))
+        if curtain:
+            rep.add("blocks", True, "the grotto chests' vine curtains: %d vines" % curtain, must=False)
         if not bad:
             rep.add("blocks", True, "%s: none" % label)
     lit = [s for s, u in zip(d.pal, d.used) if u and "lit=true" in s]
@@ -857,6 +873,133 @@ def check_pets(d, rep):
 CHUNK_MOST = 48                                  # props in one chunk (Brightwater's fullest holds about as many)
 
 
+ON_WATER = {"rowboat", "waterwheel", "eeltraps", "buoy"}        # rightly afloat or in the water, beside PR.AFLOAT
+
+
+def check_placing(d, rep, plist, full):
+    """(round islewalk, Robb: "irgendwo war auch ne custom prop werkbank, voll komisch im wasser platziert ... das
+    ausnahmslos alle props wirklich logisch und extrem perfekt platziert sind") What props.Rules holds while it
+    places: nothing that stands stands on water, no seat looks into a wall, no thing stands in another one placed
+    before it, nothing stands in a door's way."""
+    import props as PR
+    lines = lambda xs: "".join("\n         " + t for t in xs[:30])
+    tag = lambda e: "%s (%s) at %.1f %.1f %.1f" % (e["kind"], e.get("src"), e["x"], e["y"], e["z"])
+    wet, walled = [], []
+    for e in plist:
+        src = e.get("src")
+        lo, hi = PR.model_box(e["kind"])
+        foot = e["y"] + e["lift"] + (lo[1] - 8.0) / 16.0 * e["scale"]
+        x1, _, z1, x2, _, z2 = PR.world_box(e, 0.1)
+        if src not in PR.AFLOAT and src not in ON_WATER and src not in PR.WALL_KEYS:
+            fy = int(math.floor(foot - 0.05))
+            pts = [((x1 + x2) / 2, (z1 + z2) / 2)] + [(px, pz) for px in (x1 + 0.05, x2 - 0.05)
+                                                       for pz in (z1 + 0.05, z2 - 0.05)]
+            cells = [(int(math.floor(px)), fy, int(math.floor(pz))) for (px, pz) in pts]
+            if sum(1 for c in cells if d.inside(*c) and d.name(*c) in PR.WET_FLOORS) >= 3:
+                wet.append(tag(e))
+        if src in PR.SEATS or e["kind"].endswith("_bench"):
+            a = math.radians(e["yaw"])
+            bx, bz = int(math.floor(e["x"] - math.sin(a))), int(math.floor(e["z"] + math.cos(a)))
+            iy = int(math.floor(foot + 0.3))
+            if any(d.inside(bx, y, bz) and full[d.id(bx, y, bz)] for y in (iy, iy + 1)):
+                walled.append(tag(e))
+    rep.add("props", not wet, "props standing on water: %d%s" % (len(wet), lines(wet)))
+    rep.add("props", not walled, "seats before a wall: %d%s" % (len(walled), lines(walled)))
+    # in the order they were placed: each one against those before it (the carts on their rails may stand among
+    # the rails' things; the lines and ropes that cross others count for nothing)
+    grid, twins = {}, []
+    for e in plist:
+        src = e.get("src")
+        if src in PR.CROSSING:
+            continue
+        b = PR.world_box(e, 0.2)
+        keys = [(gx, gz) for gx in range(int(math.floor(b[0])) >> 2, (int(math.floor(b[3])) >> 2) + 1)
+                for gz in range(int(math.floor(b[2])) >> 2, (int(math.floor(b[5])) >> 2) + 1)]
+        on_rails = src in PR.ROAD_THINGS and d.name(int(math.floor(e["x"])), int(e["y"]),
+                                                   int(math.floor(e["z"]))) in PR.RAILS
+        seen = set()
+        for (o, ob) in (p for k in keys for p in grid.get(k, ())):
+            if on_rails or id(o) in seen:
+                continue
+            seen.add(id(o))
+            ix, iy, iz = (min(b[3], ob[3]) - max(b[0], ob[0]), min(b[4], ob[4]) - max(b[1], ob[1]),
+                          min(b[5], ob[5]) - max(b[2], ob[2]))
+            if min(ix, iy, iz) <= 0:
+                continue
+            vb, vo = [(q[3] - q[0]) * (q[4] - q[1]) * (q[5] - q[2]) for q in (b, ob)]
+            ab, ao = [(q[3] - q[0]) * (q[5] - q[2]) for q in (b, ob)]
+            if ix * iy * iz > 0.3 * min(vb, vo) or (ix * iz > 0.5 * min(ab, ao) and iy - 0.4 > 0.25):
+                twins.append("%s in %s" % (tag(e), tag(o)))
+        for k in keys:
+            grid.setdefault(k, []).append((e, b))
+    rep.add("props", not twins, "props standing in another: %d%s" % (len(twins), lines(twins)))
+    ways = set()
+    for rec in d.isle.get("buildings") or []:
+        for door in rec.get("doors", []):
+            fx, fz = PR.DIRS.get(door.get("face") or "south", (0, 1))
+            for (x, y, z) in door.get("cells", []):
+                ways.update((x + fx * k, y + dy, z + fz * k) for k in (-1, 0, 1) for dy in (0, 1))
+    blocked = []
+    for e in plist:                              # the placer's own test (props.Rules): its body, not its skin
+        if e.get("src") in PR.WALL_KEYS or e.get("src") in PR.CROSSING:
+            continue
+        hit = next((c for c in ((int(math.floor(px)), int(math.floor(py)), int(math.floor(pz)))
+                                for (px, py, pz) in PR.samples(e, 0.2)) if c in ways), None)
+        if hit:
+            blocked.append("%s in the way of a door at %d %d %d" % (tag(e), hit[0], hit[1], hit[2]))
+    rep.add("props", not blocked, "props in a door's way: %d%s" % (len(blocked), lines(blocked)))
+
+
+def check_casino(d, rep):
+    """Lucky Vince's machines (civic.dress_casino; the Items plugin sets them from island.json's casino marks), by the
+    plugin's footprints (C the cell on the floor, U up, F toward the player, R the player's right): C and C+U air
+    (no light block), floor under C; a slot cabinet C+2U free too, C+R and C+R+U not solid (its lever); C+F and
+    C+F+U free to stand in; no prop in any of those; two machines at least two cells apart."""
+    import props as PR
+    import kit
+    marks = (d.isle.get("marks") or {}).get("casino")
+    if marks is None:
+        return
+    path = os.path.join(d.out, "props.json")
+    plist = json.load(open(path))["props"] if os.path.exists(path) else []
+    boxes = [(e, PR.world_box(e, 0.05)) for e in plist]
+
+    def prop_in(x, y, z):
+        return next((e["kind"] for (e, b) in boxes if b[0] < x + 1 and b[3] > x and b[2] < z + 1 and b[5] > z
+                     and b[1] < y + 1 and b[4] > y), None)
+
+    bad = []
+    for m in marks:
+        x, y, z = m["cell"]
+        fx, fz = PR.DIRS[m["facing"]]
+        rx, rz = PR.DIRS[kit.RIGHT[m["facing"]]]
+        why = []
+        if d.open[d.id(x, y - 1, z)]:
+            why.append("no floor")
+        need = [("C", x, y, z, "air"), ("C+U", x, y + 1, z, "air"), ("C+F", x + fx, y, z + fz, "open"),
+                ("C+F+U", x + fx, y + 1, z + fz, "open")]
+        if m["kind"] == "slots":
+            need += [("C+2U", x, y + 2, z, "open"), ("C+R", x + rx, y, z + rz, "open"),
+                     ("C+R+U", x + rx, y + 1, z + rz, "open")]
+        for (tag, cx, cy, cz, how) in need:
+            ok = d.name(cx, cy, cz) == "air" if how == "air" else (
+                d.open[d.id(cx, cy, cz)] and d.name(cx, cy, cz) != "light")
+            if not ok:
+                why.append("%s is %s" % (tag, d.name(cx, cy, cz)))
+            hit = prop_in(cx, cy, cz)
+            if hit:
+                why.append("%s holds a %s" % (tag, hit))
+        for o in marks:
+            if o is not m and max(abs(o["cell"][0] - x), abs(o["cell"][2] - z)) < 2 and o["cell"][1] == y:
+                why.append("next to %s" % o["id"])
+        if why:
+            bad.append("%s at %d %d %d facing %s: %s" % (m["id"], x, y, z, m["facing"], ", ".join(why)))
+    rep.add("casino", len(marks) >= 5 and not bad, "Lucky Vince's machines: %d (%s)%s" % (
+        len(marks), ", ".join("%d %s" % (sum(1 for m in marks if m["kind"] == k), k)
+                              for k in sorted({m["kind"] for m in marks})),
+        "".join("\n         " + b for b in bad)))
+
+
 def check_props(d, rep):
     """The props of decor.json (props.py): every note has its thing, every lamp its light, nothing stands in a
     wall, in an NPC's talk space or in a riding road, and no chunk is crowded."""
@@ -906,6 +1049,7 @@ def check_props(d, rep):
                 e["kind"], e.get("src"), e["x"], e["y"], e["z"], hit, len(pts)))
     rep.add("props", not buried, "props standing in blocks: %d of %d%s" % (
         len(buried), len(plist), "".join("\n         " + b for b in buried[:40])))
+    check_placing(d, rep, plist, full)
     # nothing in an NPC's talk space: the plane at the NPC (SIDE cells to each side, HIGH up) and the room to
     # stand before it (FRONT cells out, three wide)
     crowd = []
@@ -928,8 +1072,11 @@ def check_props(d, rep):
             onroad.append((x, y, z))
     rep.add("props", not onroad, "barrier or post cells on a road: %d%s" % (
         len(onroad), " at " + groups(np.array(onroad), 16, 30) if onroad else ""))
-    # every barrier belongs to a prop
+    # every barrier belongs to a prop, or is a hidden chest's cell (hidden.py: the chest stands on it in the game)
     bar = d.where(d.lut(lambda b, s: b == "barrier"))
+    chests = set(tuple(c["cell"]) for c in d.isle["marks"].get("chests", []))
+    if chests and len(bar):
+        bar = np.array([c for c in bar if tuple(int(v) for v in c) not in chests]).reshape(-1, 3)
     stray = 0
     if len(bar):
         pos = np.array([[e["x"], e["y"] + e["lift"], e["z"]] for e in plist]) if plist else np.zeros((0, 3))
@@ -1105,10 +1252,206 @@ def check_windows(d, rep):
             len(later), ", ".join("%s %d" % kv for kv in sorted(why.items(), key=lambda kv: -kv[1]))), must=False)
 
 
+# ------------------------------------------------------------------------------------------------- the Hollow
+class Walker:
+    """A player's moves through the blocks: a stand is a column and its floor surface in half blocks (a bottom slab
+    is a half), with room to crouch over it (1.5 blocks); from a stand one walks into a side column at the same
+    height or half a block up, jumps a whole block up where the head room takes it, or steps off and falls to the
+    next floor below. secret.py's way is walked with it (check_secret)."""
+
+    def __init__(self, d):
+        self.d = d
+        self.free = d.open
+        self.slab = d.lut(lambda b, s: b.endswith("_slab") and "type=bottom" in s)
+        self.wet = d.lut(lambda b, s: b in ("water", "lava", "bubble_column") or "waterlogged=true" in s)
+
+    def clear(self, x, z, lo, hi):
+        """Nothing to bump into from half lo up to half hi (the floor's own slab half excepted)."""
+        d = self.d
+        for y in range(lo // 2, (hi + 1) // 2):
+            if not d.inside(x, y, z):
+                continue
+            i = d.id(x, y, z)
+            if self.free[i] or self.wet[i]:
+                continue
+            if self.slab[i] and 2 * y + 1 <= lo:
+                continue
+            return False
+        return True
+
+    def floor_at(self, x, z, s):
+        """True if half s is a floor surface in column x z."""
+        d = self.d
+        if s % 2:
+            y = (s - 1) // 2
+            return d.inside(x, y, z) and bool(self.slab[d.id(x, y, z)])
+        y = s // 2 - 1
+        if not d.inside(x, y, z):
+            return False
+        i = d.id(x, y, z)
+        return not self.free[i] and not self.slab[i] and not self.wet[i]
+
+    def land(self, x, z, s, low):
+        """Where one falls to in column x z from half s: the first floor at or below it (None above half low)."""
+        for t in range(s, low - 1, -1):
+            if self.floor_at(x, z, t):
+                return t
+        return None
+
+    def stand(self, x, z, s):
+        return self.floor_at(x, z, s) and self.clear(x, z, s, s + 3)
+
+    def moves(self, x, z, s, low):
+        """(next stand or None, fall in halves) for each side: None with a fall means the drop has no floor."""
+        out = []
+        for (ax, az) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, nz = x + ax, z + az
+            if self.clear(nx, nz, s, s + 3):
+                t = self.land(nx, nz, s, low)
+                out.append(((nx, nz, t) if t is not None else None, s - t if t is not None else 99))
+                continue
+            for up in (1, 2):
+                t = s + up
+                if self.stand(nx, nz, t) and (up == 1 or self.clear(x, z, s, s + 6)):
+                    out.append(((nx, nz, t), 0))
+                    break
+        return out
+
+
+def check_secret(d, rep):
+    """The Hollow (secret.py): one way from the mouth on the rim to the room at its end and back from everywhere on
+    it; no drop of more than three blocks and no edge over nothing; no water; no other way in (every stand on the
+    way has rock over it, the gully apart); no light near the mouth; long."""
+    m = d.isle["marks"].get("secret")
+    if not m:
+        rep.add("secret", True, "no Hollow in this window", must=False)
+        return
+    W = Walker(d)
+    x1, y1, z1, x2, y2, z2 = m["box"]
+    g = m["gully"]
+    gx1, gz1, gx2, gz2 = min(g[0], g[2]) - 2, min(g[1], g[3]) - 2, max(g[0], g[2]) + 3, max(g[1], g[3]) + 2
+    low = 2 * y1
+
+    def node(v):
+        x, z, y = int(math.floor(v[0])), int(math.floor(v[2])), int(math.floor(v[1]))
+        for s in (2 * y, 2 * y - 1, 2 * y + 1, 2 * y - 2):
+            if W.stand(x, z, s):
+                return (x, z, s)
+        return None
+
+    def covered(x, z, s):
+        for y in range(s // 2 + 1, min(d.y0 + d.sy, s // 2 + 60)):
+            if not d.free(x, y, z):
+                return True
+        return False
+
+    def in_gully(x, z):
+        return gx1 <= x <= gx2 and gz1 <= z <= gz2
+
+    start, room = node(m["mouth"]), node(m["room"])
+    rep.add("secret", start is not None and room is not None, "the Hollow's mouth %s and room %s are stands" % (
+        start, room))
+    if start is None or room is None:
+        return
+    seen, edges, todo = {start: 0}, {}, [start]
+    exits, drops, voids = set(), set(), set()
+    k = 0
+    while k < len(todo):
+        n = todo[k]
+        k += 1
+        nx = []
+        for (t, fall) in W.moves(n[0], n[1], n[2], low):
+            if t is None:
+                if not in_gully(n[0], n[1]):
+                    voids.add(n)
+                continue
+            if fall > 6 and not in_gully(n[0], n[1]):
+                drops.add((n, t))
+            inside = x1 <= t[0] <= x2 and z1 <= t[1] <= z2 and low <= t[2] <= 2 * y2
+            if not inside or not (covered(*t) or in_gully(t[0], t[1])):
+                if not in_gully(n[0], n[1]):
+                    exits.add(t)
+                continue
+            if not covered(*t) and not in_gully(n[0], n[1]) and not in_gully(t[0], t[1]):
+                exits.add(t)
+                continue
+            nx.append(t)
+            if t not in seen:
+                seen[t] = seen[n] + 1
+                todo.append(t)
+        edges[n] = nx
+    back = {start}
+    rev = {}
+    for a, bs in edges.items():
+        for b in bs:
+            rev.setdefault(b, []).append(a)
+    todo = [start]
+    while todo:
+        n = todo.pop()
+        for a in rev.get(n, ()):
+            if a not in back:
+                back.add(a)
+                todo.append(a)
+    d.secret_walk = (seen, edges)
+    stuck = [n for n in seen if n not in back]
+    reach = room in seen or any(abs(n[0] - room[0]) + abs(n[1] - room[1]) <= 1 and abs(n[2] - room[2]) <= 1
+                                for n in seen)
+    rep.add("secret", reach, "the room is reached from the mouth: %s, %d moves on the shortest way (%d stands)" % (
+        "yes" if reach else "NO", seen.get(room, -1), len(seen)))
+    rep.add("secret", seen.get(room, 0) >= 150, "the way is long: %d moves from the mouth to the room" % seen.get(
+        room, -1))
+    rep.add("secret", not stuck, "stands with no way back to the mouth: %d%s" % (
+        len(stuck), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1]) for n in stuck[:8]) if stuck else ""))
+    rep.add("secret", not drops and not voids, "drops of more than three blocks: %d, edges over nothing: %d%s" % (
+        len(drops), len(voids), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1])
+                                                for n in (list(voids) + [a for a, b in drops])[:8])
+        if drops or voids else ""))
+    rep.add("secret", not exits, "other ways in or out (a stand under the sky away from the gully): %d%s" % (
+        len(exits), ": " + ", ".join("%d %s %d" % (n[0], n[2] / 2.0, n[1]) for n in list(exits)[:8]) if exits else ""))
+    wet = []
+    for y in range(y1, y2 + 1):
+        if not (d.y0 <= y < d.y0 + d.sy):
+            continue
+        sl = np.asarray(d.bl[y - d.y0, max(0, z1 - d.z0):z2 - d.z0 + 1, max(0, x1 - d.x0):x2 - d.x0 + 1])
+        zz, xx = np.nonzero(W.wet[sl])
+        wet += [(int(x) + max(x1, d.x0), y, int(z) + max(z1, d.z0)) for z, x in zip(zz, xx)]
+    rep.add("secret", not wet, "water or lava in the Hollow: %d%s" % (len(wet), " at " + groups(wet) if wet else ""))
+    mx, my, mz = m["mouth"]
+    lit = d.lut(lambda b, s: b in LIGHTS or b == "light")
+    near = []
+    for y in range(int(my) - 16, int(my) + 17):
+        for z in range(int(mz) - 24, int(mz) + 25):
+            for x in range(int(mx) - 24, int(mx) + 25):
+                if d.inside(x, y, z) and lit[d.id(x, y, z)]:
+                    near.append((x, y, z))
+    props = [p for p in d.isle.get("notes", []) if p.get("key") == "secret"
+             and math.dist((p["x"], p["y"], p["z"]), (mx, my, mz)) < 20]
+    rep.add("secret", not near and not props, "light within 24 blocks of the mouth, things within 20: %d, %d" % (
+        len(near), len(props)))
+    # the two pads by the room's door stay empty for what comes later: a floor, three cells of air, no thing
+    things = []
+    path = os.path.join(d.out, "props.json")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            things = json.load(fh)["props"]
+    full = []
+    for (px1, py1, pz1, px2, py2, pz2) in m.get("pads", ()):
+        bad = [(x, y, z) for x in range(px1, px2 + 1) for z in range(pz1, pz2 + 1)
+               for y in range(py1, py2 + 1) if d.name(x, y, z) != "air"]
+        bad += [(x, py1 - 1, z) for x in range(px1, px2 + 1) for z in range(pz1, pz2 + 1) if d.free(x, py1 - 1, z)]
+        bad += [(e["x"], e["y"], e["z"]) for e in things if px1 - 0.25 <= e["x"] <= px2 + 1.25
+                and pz1 - 0.25 <= e["z"] <= pz2 + 1.25 and py1 - 1 <= e["y"] <= py2 + 1]
+        full += bad
+    rep.add("secret", not full and len(m.get("pads", ())) > 0, "the empty pads by the room's door: %d, %s" % (
+        len(m.get("pads", ())), "clear" if not full else "not clear at %s" % full[:6]))
+    rep.add("secret", True, "the Hollow: mouth %d %d %d, room %d %d %d, %s blocks on its plan" % (
+        mx, my, mz, m["room"][0], m["room"][1], m["room"][2], m.get("length")), must=False)
+
+
 CHECKS = [("blocks", check_blocks), ("loose", check_loose), ("trees", check_trees), ("water", check_water), ("roads", check_roads),
           ("stages", check_stages), ("lamps", check_lamps), ("marks", check_marks), ("arena", check_arena),
-          ("pets", check_pets), ("props", check_props), ("interiors", check_interiors), ("paths", check_paths),
-          ("windows", check_windows)]
+          ("pets", check_pets), ("props", check_props), ("casino", check_casino), ("interiors", check_interiors), ("paths", check_paths),
+          ("windows", check_windows), ("secret", check_secret)]
 
 
 def check_life(d, rep):
@@ -1119,6 +1462,72 @@ def check_life(d, rep):
 
 
 CHECKS += [("life", check_life)]
+
+
+def check_island(d, rep):
+    """island.json (islandfile.py, round islewalk): what the plugins read beside the blocks. The notice boards stand
+    where a board is; every hidden chest's cell is reserved (a barrier) on a floor with its two cells over it free
+    and an open side to take it from, off the Borderlands and the Foraging Isle; every herd's home is ground its
+    animals stand on, outside the mob zone and Clucksworth's pens; no camel; the casino's machines on a floor."""
+    import hidden
+    import islandfile
+    path = os.path.join(d.out, "island.json")
+    if not os.path.isfile(path):
+        rep.add("island", False, "no island.json in the out dir (isle.py writes it)")
+        return
+    doc = json.load(open(path, encoding="utf-8"))
+    bad = list(islandfile.problems(doc))
+    props = []
+    if os.path.isfile(os.path.join(d.out, "props.json")):
+        props = json.load(open(os.path.join(d.out, "props.json"), encoding="utf-8"))["props"]
+    for b in doc["boards"]:
+        x, y, z = b["at"]
+        if not any(p.get("kind") == "notice_board" and math.hypot(p["x"] - x, p["z"] - z) < 1.0 for p in props):
+            bad.append("board %s: no notice board at %.1f %.1f" % (b["id"], x, z))
+        fx, fz = -math.sin(math.radians(b["yaw"])), math.cos(math.radians(b["yaw"]))
+        fx, fz = int(math.floor(x + fx * 1.2)), int(math.floor(z + fz * 1.2))
+        if not (d.free(fx, int(math.floor(y)) - 1, fz) and d.free(fx, int(math.floor(y)), fz)):
+            bad.append("board %s: its face looks into a wall at %d %d" % (b["id"], fx, fz))
+    for c in doc["chests"]:
+        x, y, z = c["cell"]
+        dx, dz = hidden.DIRS[c["facing"]]
+        why = []
+        if d.name(x, y, z) != "barrier":
+            why.append("cell holds %s" % d.name(x, y, z))
+        if d.free(x, y - 1, z) or d.name(x, y - 1, z) in ("water", "lava"):
+            why.append("no floor (%s)" % d.name(x, y - 1, z))
+        if not (d.free(x, y + 1, z) and d.free(x, y + 2, z)):
+            why.append("label cells taken (%s, %s)" % (d.name(x, y + 1, z), d.name(x, y + 2, z)))
+        if not (d.free(x + dx, y, z + dz) and d.free(x + dx, y + 1, z + dz)):
+            why.append("its front is shut (%s)" % d.name(x + dx, y, z + dz))
+        if hidden.borderlands(x, z) or hidden.forage(x, z):
+            why.append("in the Borderlands or the Foraging Isle's box")
+        if why:
+            bad.append("chest %s at %d %d %d: %s" % (c["id"], x, y, z, ", ".join(why)))
+    pens = [(p["x"], p["z"]) for p in d.isle["marks"].get("pens", [])]
+    for h in doc["fauna"]:
+        x, y, z = (int(math.floor(v)) for v in h["at"])
+        why = []
+        if d.free(x, y - 1, z) or d.name(x, y - 1, z) in ("water", "lava"):
+            why.append("no ground (%s)" % d.name(x, y - 1, z))
+        if not (d.free(x, y, z) and d.free(x, y + 1, z)):
+            why.append("no room to stand (%s)" % d.name(x, y, z))
+        if hidden.borderlands(x, z) or math.hypot(x - 240.5, z - 140.5) < 186:
+            why.append("in the Borderlands' mob zone")
+        if any(math.hypot(x - px, z - pz) < 16 for (px, pz) in pens):
+            why.append("by Clucksworth's pens")
+        if why:
+            bad.append("herd %s at %d %d %d: %s" % (h["id"], x, y, z, ", ".join(why)))
+    for m in doc["casino"]:
+        x, y, z = m["cell"]
+        if d.free(x, y - 1, z) or not d.free(x, y, z):
+            bad.append("casino %s at %d %d %d: %s on %s" % (m["id"], x, y, z, d.name(x, y, z), d.name(x, y - 1, z)))
+    rep.add("island", not bad, "island.json: %d boards, %d casino machines, %d herds (%d animals), %d hidden chests%s"
+            % (len(doc["boards"]), len(doc["casino"]), len(doc["fauna"]), sum(h["count"] for h in doc["fauna"]),
+               len(doc["chests"]), ": " + "; ".join(bad[:12]) if bad else ""))
+
+
+CHECKS += [("island", check_island)]
 
 
 def main(argv):

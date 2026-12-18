@@ -87,6 +87,17 @@ hub:
     door-lift: 5.3
     scale: 0.9
     view-range: 0.6
+  # the name over each floor's gate (Robb 2026-12-18), over the arch on the frieze where the vault springs: out =
+  # from the door's mark towards the hall (just in front of the frieze), lift = over the door's mark, gap = between
+  # the name and the number line over it; the name is scale big, smaller where it would grow past max-width blocks
+  gate-title:
+    out: 3.56
+    lift: 8.05
+    gap: 0.04
+    scale: 2.4
+    max-width: 8.0
+    number-scale: 0.85
+    view-range: 1.0
   wall:
     top-parties: 5
     scale: 1.15

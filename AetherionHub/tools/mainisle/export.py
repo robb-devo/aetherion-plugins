@@ -7,6 +7,8 @@
   stage/decor.json          the model props, mooring lines and seats for AetherionCore's WorldDecor
   stage/scenes.json         the island's scenes and lamps by the hour for AetherionCore's scene engine (when
                             places.py wrote one into the out dir)
+  stage/island.json         the notice boards, the casino's machines, the herds and the hidden chests for the
+                            plugins (islandfile.py; when isle.py wrote one)
   stage/manifest.json       the cut box, the boxes that stay, the stitch, counts and a hash of the island
   stage/graft.py, farmgraft.py, swap.py    the tools that put it in (copies: the stage is all the host needs)
 
@@ -176,6 +178,10 @@ def export(out, stage=None):
     if os.path.isfile(os.path.join(out, "scenes.json")):
         shutil.copy2(os.path.join(out, "scenes.json"), os.path.join(stage, "scenes.json"))
         scenes = json.load(open(os.path.join(out, "scenes.json"), encoding="utf-8"))
+    island = None                                                       # boards, casino, herds, chests (islandfile.py)
+    if os.path.isfile(os.path.join(out, "island.json")):
+        shutil.copy2(os.path.join(out, "island.json"), os.path.join(stage, "island.json"))
+        island = json.load(open(os.path.join(out, "island.json"), encoding="utf-8"))
     ys = np.nonzero(np.array([not airy[np.asarray(blocks[y])].all() for y in range(sy)]))[0]
     manifest = {
         "isle": "main",
@@ -203,6 +209,8 @@ def export(out, stage=None):
     if scenes is not None:
         manifest["scenes"] = len(scenes["scenes"])
         manifest["scene_lamps"] = len(scenes.get("lamps", []))
+    if island is not None:
+        manifest["island_file"] = {k: len(island.get(k, [])) for k in ("boards", "casino", "fauna", "chests")}
     with open(os.path.join(stage, "manifest.json"), "w", encoding="utf-8") as fh:
         json.dump(manifest, fh, indent=1)
     shutil.copy2(os.path.join(HERE, "graft.py"), os.path.join(stage, "graft.py"))
