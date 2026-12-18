@@ -113,12 +113,11 @@ final class HubTalk {
                 new Desk.Topic("callings", "Callings?", "Berufungen?",
                         List.of("A chestplate of the Deep decides your calling: Bulwark, Shade, Vanguard, Sanctuary or "
                                         + "Spiritbind. Every further piece of the same calling makes it stronger.",
-                                "In a run its sigil sits in the ninth slot of your hotbar. Right-click with it to use "
-                                        + "its power."),
+                                "In a run, Sneak and F call on its power. The chestplate tells you what it does."),
                         List.of("Ein Brustpanzer der Tiefe bestimmt deine Berufung: Bollwerk, Schatten, Vorhut, "
                                         + "Zuflucht oder Geistbund. Jedes weitere Teil derselben Berufung macht sie stärker.",
-                                "Im Lauf liegt ihr Siegel im neunten Feld deiner Leiste. Rechtsklick damit wirkt ihre "
-                                        + "Kraft.")),
+                                "Im Lauf rufst du ihre Kraft mit Schleichen und F. Der Brustpanzer sagt dir, was sie "
+                                        + "tut.")),
                 new Desk.Topic("cores", "Cores?", "Kerne?",
                         List.of("A Dungeon Core makes a piece of the Deep stronger in every stat, up to Core III. I set "
                                         + "it for you.",

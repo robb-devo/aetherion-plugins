@@ -101,6 +101,10 @@ public final class DeepTooltip {
         lore.add(LoreLayout.ORIGIN + "Floor " + ROMAN[kind.rung() - 1] + " · " + DeepNames.floor(kind.rung()));
         lore.add("");
         lore.add("§6✦ " + kind.calling().display() + " §8· " + DeepNames.set(kind.calling(), kind.rung()) + " Set");
+        if (kind.piece() == DungeonPiece.CHESTPLATE) {
+            // the chestplate decides the calling: its ability is used from here, no slot of its own (Robb 2026-12-18)
+            lore.add("§6✦ " + Callings.ability(kind.calling(), false) + " §8· §eSneak + F §7in a run");
+        }
         lore.addAll(Callings.tooltip(kind.calling()));
         lore.add(Callings.rankLine());
         lore.add("");

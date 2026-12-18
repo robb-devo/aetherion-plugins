@@ -265,31 +265,6 @@ public class AetherionManagerListener implements Listener {
                 .has(ItemKeys.manager(), PersistentDataType.BYTE);
     }
 
-    public ItemStack createDungeonMapItem() {
-        ItemStack item = new ItemStack(Material.MAP);
-        ItemMeta meta = item.getItemMeta();
-
-        if (meta != null) {
-            meta.setDisplayName("§5§lDungeon Map");
-            meta.setLore(List.of(
-                    "§7Floor layout while you are inside.",
-                    "§7Chambers, boss and the exit portal.",
-                    "",
-                    "§eClick to open"
-            ));
-            meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            meta.setMaxStackSize(1);
-            meta.getPersistentDataContainer().set(
-                    ItemKeys.manager(),
-                    PersistentDataType.BYTE,
-                    (byte) 1
-            );
-            item.setItemMeta(meta);
-        }
-
-        return item;
-    }
-
     public void giveManager(Player player) {
         var inventory = player.getInventory();
 
@@ -307,22 +282,9 @@ public class AetherionManagerListener implements Listener {
             player.setItemOnCursor(null);
         }
 
-        boolean dungeon = player.getWorld() != null && player.getWorld().getName().startsWith("aedun_");
-        inventory.setItem(HOTBAR_SLOT, dungeon ? dungeonMapOrFallback(player) : createManagerItem(player));
-    }
-
-    private ItemStack dungeonMapOrFallback(Player player) {
-        try {
-            var plugin = Bukkit.getPluginManager().getPlugin("AetherionDungeons");
-            if (plugin != null && plugin.isEnabled()) {
-                Object created = plugin.getClass().getMethod("createDungeonMap", Player.class).invoke(plugin, player);
-                if (created instanceof ItemStack stack && stack.getType() != Material.AIR) {
-                    return stack;
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        return createDungeonMapItem();
+        // Slot 9 is the journal everywhere, the Deep's runs too (Robb 2026-12-18: "da einfach weiterhin das
+        // Journal"): the run map is on the HUD and the calling's power sits on the chestplate.
+        inventory.setItem(HOTBAR_SLOT, createManagerItem(player));
     }
 
     @EventHandler

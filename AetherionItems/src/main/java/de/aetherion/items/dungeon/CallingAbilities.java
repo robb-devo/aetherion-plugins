@@ -62,8 +62,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * What the callings do: the sigil in the ninth hotbar slot during a run, the five abilities a right-click on it
- * casts, and the five passives. Every number is {@link Callings}'s; nothing here works outside a run.
+ * What the callings do: the five abilities Sneak + F casts during a run (the worn chestplate decides which), and the
+ * five passives. (Until 2026-12-18 a sigil in the ninth slot cast them; old sigils are taken back.) Every number is {@link Callings}'s; nothing here works outside a run.
  *
  * <p>Effects are drawn with the display kit ({@link Vfx}); sounds are recorded ones from the pack, used as
  * stand-ins until the callings have their own.
@@ -210,29 +210,17 @@ public final class CallingAbilities implements Listener {
 
     // ------------------------------------------------------------------ the sigil
 
-    /** Gives, swaps or takes the sigil so the ninth slot is what it should be right now. */
+    /**
+     * The ninth slot stays the player's own (the Journal) everywhere, in the Deep too (Robb 2026-12-18: "im dungeon
+     * is auf dem letzten slot einfach immernoch die kack dungeon map" / "Es ist Ausrüstung, Bro"): the calling is
+     * worn, its ability is Sneak + F ({@link #onCallingKey}). This only takes back a sigil an older build handed out
+     * and gives the kept item back.
+     */
     public void sync(Player player) {
         if (player == null || !player.isOnline() || player.isDead()) {
             return;
         }
-        DungeonCalling calling = inRun(player) ? DeepWear.calling(player, items) : null;
-        if (calling == null) {
-            takeSigil(player);
-            return;
-        }
-        int rank = Math.max(1, DeepWear.rank(player, items));
-        PlayerInventory inventory = player.getInventory();
-        ItemStack held = inventory.getItem(Callings.SIGIL_SLOT);
-        DeepGear.Kind now = DeepGear.parse(items.getItemId(held));
-        if (now != null && now.sigil()) {
-            if (now.calling() != calling || DeepItems.sigilRank(held.getItemMeta()) != rank) {
-                inventory.setItem(Callings.SIGIL_SLOT, sigil(player, calling, rank));
-            }
-        } else {
-            keep(player, held);
-            inventory.setItem(Callings.SIGIL_SLOT, sigil(player, calling, rank));
-        }
-        purge(player, true);
+        takeSigil(player);
     }
 
     /** Takes the sigil and gives the player's own ninth-slot item back. */
@@ -396,6 +384,24 @@ public final class CallingAbilities implements Listener {
     }
 
     // ------------------------------------------------------------------ casting
+
+    /**
+     * Sneak + F in a run casts the worn calling's ability. F alone is the guard / parry everyone knows; with Sneak it
+     * was only a plain hand swap, which nobody needs mid-fight.
+     */
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onCallingKey(PlayerSwapHandItemsEvent event) {
+        Player player = event.getPlayer();
+        if (!player.isSneaking() || !inRun(player)) {
+            return;
+        }
+        DungeonCalling calling = DeepWear.calling(player, items);
+        if (calling == null) {
+            return;
+        }
+        event.setCancelled(true);
+        cast(player, calling, Math.max(1, DeepWear.rank(player, items)));
+    }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onUse(PlayerInteractEvent event) {
