@@ -45,6 +45,7 @@ import scene_props
 import secret_props
 import walk_props
 import ship_tools
+import cloth_props
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -1845,6 +1846,7 @@ def main():
     built.update(st)
     lights.update(st_lights)
     bases.update(st_bases)
+    cloth_props.build(sys.modules[__name__], built, bases)    # round islewalk: waving cloth, its sprites and shaders
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):

@@ -39,6 +39,12 @@ COPY = (
     # clients from 1.21.2 on.
     'assets/minecraft/shaders/core/rendertype_gui.vsh',
     'assets/minecraft/shaders/core/rendertype_gui.fsh',
+    # Cloth that waves (round islewalk, 2026-12-18, cloth_props.py): the item displays' two shaders (Fast/Fancy and
+    # Fabulous) move the flags' cloth by the data in their sprites; everything else they draw as the game does.
+    'assets/minecraft/shaders/core/rendertype_entity_translucent_cull.vsh',
+    'assets/minecraft/shaders/core/rendertype_entity_translucent_cull.json',
+    'assets/minecraft/shaders/core/rendertype_item_entity_translucent_cull.vsh',
+    'assets/minecraft/shaders/core/rendertype_item_entity_translucent_cull.json',
     'assets/minecraft/textures/gui/sprites/tooltip',
     # The tab list's info rows carry no ping bars: TAB sends them latency -1 (empty-slot-ping-value), the client
     # draws "unknown" for that, and this draws it as nothing. Real players always have a latency of 0 or more.
