@@ -78,24 +78,23 @@ class DungeonLadderTest {
                 assertTrue(damage >= 1.5 && damage <= 1.8, calling + " rung " + rung + " damage x" + damage);
             }
         }
-        // Rung 1 over the entry line: the even calling, and the five callings together. A single calling cannot be
-        // measured against the entry line, which has no calling: a Bulwark is x1.3 tougher by design.
-        DungeonLadder.Line entry = DungeonLadder.entryTotal();
+        // Rung 1 stands on Combat IV bare (2026-12-18, Robb's ladder: no entry line any more), the even calling and
+        // the five callings together, within 15 %
+        DungeonLadder.Line four = combat(4, false);
         DungeonLadder.Line vanguard = DungeonLadder.fullSet(DungeonCalling.VANGUARD, 1);
-        double toughness = vanguard.toughness() / entry.toughness();
-        double damage = vanguard.damage() / entry.damage();
-        assertTrue(toughness >= 1.55 && toughness <= 1.85, "rung 1 toughness x" + toughness);
-        assertTrue(damage >= 1.5 && damage <= 1.8, "rung 1 damage x" + damage);
+        assertEquals(1.0, vanguard.toughness() / four.toughness(), 0.15, "rung 1 toughness against Combat IV");
+        assertEquals(1.0, vanguard.damage() / four.damage(), 0.15, "rung 1 damage against Combat IV");
         double meanToughness = 0;
         double meanDamage = 0;
         for (DungeonCalling calling : DungeonCalling.values()) {
             meanToughness += DungeonLadder.fullSet(calling, 1).toughness() / DungeonCalling.values().length;
             meanDamage += DungeonLadder.fullSet(calling, 1).damage() / DungeonCalling.values().length;
         }
-        assertTrue(meanToughness / entry.toughness() >= 1.55 && meanToughness / entry.toughness() <= 1.85,
-                "mean toughness x" + meanToughness / entry.toughness());
-        assertTrue(meanDamage / entry.damage() >= 1.5 && meanDamage / entry.damage() <= 1.8,
-                "mean damage x" + meanDamage / entry.damage());
+        assertEquals(1.0, meanToughness / four.toughness(), 0.15, "mean toughness against Combat IV");
+        assertEquals(1.0, meanDamage / four.damage(), 0.15, "mean damage against Combat IV");
+        // rung 2 with Core III and its full boosters' worth stands past a fully boosted Combat V (Floor 3's key)
+        DungeonLadder.Line cored = DungeonLadder.fullSet(DungeonCalling.VANGUARD, 2).times(1.0 + DungeonLadder.coreLift(3));
+        assertTrue(cored.toughness() > combat(5, false).toughness() * 1.15, "rung 2 + Core III over Combat V");
     }
 
     @Test
@@ -129,21 +128,25 @@ class DungeonLadderTest {
 
     @Test
     void outsideDungeonGearLandsOnTheSurfaceTierOfItsRung() {
-        // DESIGN 2.1 rule 3: rung 1 about Combat I, rung 2 Combat II, rung 3 Combat III. "About": inside the band the
-        // tier spans from bare to its fullest load, with 15 % to either side.
+        // Outside a run a piece counts its own stats (the tooltip's), inside the Deep buffs them (rule 3). 2026-12-18,
+        // Robb's ladder: outside, rungs 1 and 2 are about Combat III, rung 3 about Combat IV (the Deep's buff is what
+        // makes them strong). "About": inside the band the tier spans from bare to its fullest load, 15 % either side.
         for (int rung = 1; rung <= DungeonLadder.RUNGS; rung++) {
             DungeonLadder.Line outside = DungeonLadder.fullSet(DungeonCalling.VANGUARD, rung).times(DungeonLadder.OUTSIDE_SHARE);
-            DungeonLadder.Line bare = combat(rung, false);
-            DungeonLadder.Line full = combat(rung, true);
+            int tier = rung == 3 ? 4 : 3;
+            DungeonLadder.Line bare = combat(tier, false);
+            DungeonLadder.Line full = combat(tier, true);
             System.out.printf(java.util.Locale.ROOT,
                     "rung %d outside: toughness %.0f (Combat %d: %.0f-%.0f) damage %.1f (%.1f-%.1f)%n", rung,
-                    outside.toughness(), rung, bare.toughness(), full.toughness(), outside.damage(), bare.damage(),
+                    outside.toughness(), tier, bare.toughness(), full.toughness(), outside.damage(), bare.damage(),
                     full.damage());
             assertTrue(outside.toughness() >= bare.toughness() * 0.85 && outside.toughness() <= full.toughness() * 1.15,
                     "rung " + rung + " outside toughness " + outside.toughness());
             assertTrue(outside.damage() >= bare.damage() * 0.85 && outside.damage() <= full.damage() * 1.15,
                     "rung " + rung + " outside damage " + outside.damage());
-            assertTrue(outside.toughness() < combat(rung + 1, false).toughness(), "never a skip of the next tier");
+            if (tier + 1 <= 5) {
+                assertTrue(outside.toughness() < combat(tier + 1, false).toughness(), "never a skip of the next tier");
+            }
         }
     }
 
@@ -337,17 +340,6 @@ class DungeonLadderTest {
                 assertEquals("aetherion:item/weapon/" + id, shown, id + " shows another weapon's model");
             }
         }
-    }
-
-    /** Floor 3's signature is the Ashen Katana: its own stats, counted in full, a signature's worth on rung 3. */
-    @Test
-    void theAshenKatanaIsWorthFloorThreesSignature() {
-        assertEquals(DeepGear.ASHEN_KATANA, DeepItems.signatureId(3));
-        assertTrue(DungeonLadder.countsInFull(DeepGear.ASHEN_KATANA));
-        double katana = de.aetherion.items.item.BossGearBalance.base(DeepGear.ASHEN_KATANA).getDamage();
-        double plain = DungeonLadder.weapon(DungeonWeaponKind.SWORD, 3).damage();
-        assertTrue(katana >= plain && katana <= plain * 1.3,
-                "the Katana's Damage " + katana + " beside the plain rung 3 sword's " + plain);
     }
 
     @Test

@@ -28,6 +28,8 @@ public final class FloorTable {
     public final float plateViewRange;
     public final float plateLift;
     public final int plateCells;
+    /** How monsters move between their moves (floors.yml {@code tactics}). */
+    public final Tactics.Spec tactics;
     private final List<String> problems = new ArrayList<>();
     private final Map<String, String> german = new HashMap<>();
 
@@ -39,6 +41,7 @@ public final class FloorTable {
         plateViewRange = (float) root.getDouble("nameplate.view-range");
         plateLift = (float) root.getDouble("nameplate.lift");
         plateCells = Math.max(4, root.getInt("nameplate.bar-cells"));
+        tactics = Tactics.Spec.read(root);
         ConfigurationSection words = root.getConfigurationSection("german");
         if (words != null) {
             for (String english : words.getKeys(false)) {
@@ -74,11 +77,11 @@ public final class FloorTable {
     }
 
     private FloorSpec floor(int floor, ConfigurationSection row) {
-        // 2026-12-17 (Robb and Nicki: Floor 1 too soft, Floor 2 "1:1" like Floor 1): one factor per floor on every
-        // monster's health and on the floor's hits, on top of the rows (the rows on a server stay as they are)
-        // (no default in the call: a key missing on the server falls back to the jar's file only through get(path))
-        double healthX = row.getDouble("monster-health-x") <= 0 ? 1.0 : row.getDouble("monster-health-x");
-        double hitX = row.getDouble("monster-hit-x") <= 0 ? 1.0 : row.getDouble("monster-hit-x");
+        // one factor per floor on every monster's health and on the floor's hits, on top of the rows (the rows on a
+        // server stay as they are). 2026-12-18 Robb's ladder: new keys (ladder.*), so a server's older file cannot
+        // hold old values; a key missing on the server falls back to the jar's file only through get(path)
+        double healthX = row.getDouble("ladder.health-x") <= 0 ? 1.0 : row.getDouble("ladder.health-x");
+        double hitX = row.getDouble("ladder.hit-x") <= 0 ? 1.0 : row.getDouble("ladder.hit-x");
         Map<String, MonsterKind> kinds = new LinkedHashMap<>();
         ConfigurationSection monsters = row.getConfigurationSection("monsters");
         if (monsters != null) {
@@ -148,8 +151,14 @@ public final class FloorTable {
         }
         return new FloorSpec(floor, row.getString("name", "Floor " + floor), row.getString("boss", ""),
                 row.getString("boss-name", "?"), row.getString("warden-name", "?"), row.getDouble("step-toughness") * hitX,
-                row.getString("gear.en", ""), row.getString("gear.de", ""), kinds, waves,
+                text(row, "recommend.en"), text(row, "recommend.de"), kinds, waves,
                 row.getConfigurationSection("arena"));
+    }
+
+    /** A text of the row, the jar's when the server's file has none (2026-12-18: new keys, never on a server yet). */
+    private static String text(ConfigurationSection row, String path) {
+        String value = row.getString(path);
+        return value == null ? "" : value;
     }
 
     public FloorSpec floor(int floor) {

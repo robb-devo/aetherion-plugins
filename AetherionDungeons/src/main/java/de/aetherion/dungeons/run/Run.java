@@ -601,6 +601,7 @@ public final class Run implements MoveKit.Host {
         }
         if (kit.hit(player, monster, 1.0) > 0.0) {
             sounds.at(player.getLocation(), "player-hurt");
+            monsters.struck(monster);
         }
     }
 

@@ -83,12 +83,18 @@ public final class DungeonLadder {
 
     // ------------------------------------------------------------------ what a full set is worth
 
-    /** Toughness of a full set on rung 1, 2, 3 for the even calling (Vanguard). Entry line: about 93. */
-    private static final double[] REF_TOUGHNESS = {150, 255, 435};
-    /** Damage of a full set with its weapon. Entry line: about 26. */
-    private static final double[] REF_DAMAGE = {41, 68, 112};
-    private static final double[] REF_CRIT_CHANCE = {12, 14, 16};
-    private static final double[] REF_CRIT_DAMAGE = {80, 95, 110};
+    /**
+     * Toughness of a full set on rung 1, 2, 3 for the even calling (Vanguard), inside a run without Core or boosters.
+     * 2026-12-18, Robb's ladder (no caps any more: surface gear counts in full): Floor 1 asks for Combat II-III, Floor 2
+     * for Combat IV-V, Floor 3 for the Deep's own Floor 2 gear with Cores. So rung 1 (Floor 1's drops) stands on
+     * Combat IV bare, rung 2 (Floor 2's) on Combat V bare and, with Core III and boosters, past a fully boosted Combat
+     * V; rung 3 one step further. Was 150 / 255 / 435 (built against the old entry line of about 93).
+     */
+    private static final double[] REF_TOUGHNESS = {395, 660, 1120};
+    /** Damage of a full set with its weapon (Combat IV 93, Combat V 144). Was 41 / 68 / 112. */
+    private static final double[] REF_DAMAGE = {93, 145, 230};
+    private static final double[] REF_CRIT_CHANCE = {20, 27, 34};
+    private static final double[] REF_CRIT_DAMAGE = {140, 185, 230};
     private static final double[] REF_ATTACK_SPREAD = {18, 28, 42};
 
     /** Helmet, chestplate, leggings, boots: their share of the set. */

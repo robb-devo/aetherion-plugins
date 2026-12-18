@@ -37,16 +37,15 @@ public final class BossDamage {
         DEFAULTS.put("hollow_lurker", 60.0);
         DEFAULTS.put("mcnugget", 60.0);
         DEFAULTS.put("skuldugery", 60.0);
-        // the Deep's floor bosses, 2026-12-17 (Robb: "wesentlich mehr Damage"): every floor boss now kills in 3 plain
-        // blows in the gear of his tier (the Sentinel took 4 before), at the top of what the combat curve allows for 3
-        // (was 60 / 120 / 210); the rest of the threat is how often they swing (shorter cooldowns, the charge, the leap).
-        // Gear still decides (Robb's rule): better armour takes the same share less. CombatCurveReportTest holds it.
-        // The Sentinel (Floor 1, built for the entry line)
-        DEFAULTS.put("dungeon_sentinel", 75.0);
-        // the Frostbound (Floor 2, built for rung 1)
-        DEFAULTS.put("dungeon_frostbound", 140.0);
-        // the Ashen Sovereign (Floor 3, built for rung 2)
-        DEFAULTS.put("dungeon_sovereign", 250.0);
+        // the Deep's floor bosses. 2026-12-18 (Robb's ladder after round deepgear, BossCurve): each kills in 3 plain
+        // blows in the gear his floor asks for, Combat II / Combat IV / Combat V (the Sovereign asks for more than
+        // Combat V: the Deep's own Floor 2 gear with Cores). Was 75 / 140 / 250 on Combat I / II / III.
+        // The Sentinel (Floor 1, built for Combat II)
+        DEFAULTS.put("dungeon_sentinel", 128.0);
+        // the Frostbound (Floor 2, built for Combat IV)
+        DEFAULTS.put("dungeon_frostbound", 420.0);
+        // the Ashen Sovereign (Floor 3, past Combat V)
+        DEFAULTS.put("dungeon_sovereign", 728.0);
         // the strand's last gate, built for Combat III (combat curve, BossCurve): his blows are near the top of the
         // scale (520, counted as 320), so his reference is low: a plain blow is 3 in Combat III, 6 in Combat IV
         DEFAULTS.put("pathwarden", 50.0);
