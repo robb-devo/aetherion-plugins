@@ -24,4 +24,16 @@ public interface PartyAccess {
      */
     default void form(UUID leader, List<UUID> members) {
     }
+
+    /**
+     * A party mate who is not on this server: their name and where they are ("Lullvane", "Floor 2"), or offline
+     * (2026-12-17, Robb: mates elsewhere stand greyed out with their place instead of just missing).
+     */
+    record Away(UUID id, String name, String place, boolean online) {
+    }
+
+    /** The player's party mates on other servers or offline, in the party's order; empty outside a party. */
+    default List<Away> awayMembers(Player player) {
+        return List.of();
+    }
 }

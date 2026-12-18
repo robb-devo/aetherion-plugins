@@ -228,33 +228,82 @@ def library(w, t, lot):
     b.wing(0, 0, W - 1, D - 6, floors=2, stone=2, axis="x", prof="plain", crow=True)
     gx = (W - 1) // 2 - 4
     b.wing(gx, D - 10, gx + 8, D - 1, floors=3, stone=3, roof="hip", prof="spire", plain=("south",))
+    # the hall's own door, in the yard beside the gate tower (2026-12-17, Robb: the way down sat in the house's
+    # only entrance; now the gate is the Deepgate alone and the scholars come and go by their own door)
+    b.door(wing=0, face="south", at=W - 5, wide=2, arch=True)
     b.build()
-    # the Deepgate: a tall arch, a vestibule, stairs that go down into the dark behind a raised grille
-    zf = D - 1
-    mx = gx + 4
+    deepgate(c, gx + 4, D - 1)
+    return b
+
+
+DEEP_WALL = Mix([("deepslate_bricks", 5), ("deepslate_tiles", 2), ("cracked_deepslate_bricks", 0.6),
+                 ("polished_deepslate", 0.5)], scale=2.0, seed=509)
+DEEP_STEPS = 40                     # how far the stair is seen to go down (the port takes the walker at its 4th step)
+DEEP_LAMPS = (7, 12, 18, 25, 33)    # the last lamps far down, ever further apart: the dark below has no end
+DEEP_RIB = 5                        # a rib of polished deepslate every fifth step
+
+
+def deepgate(c, mx, zf):
+    """The Deepgate in the Scholars' Hall's gate tower: a tall arch between two banners of the Watch, a walled
+    vestibule, and a stair of three that goes straight down under the hall, forty steps and more into the dark,
+    lamps ever fewer. The walker is taken down at the fourth step (the live hub portal at the "deepgate" note);
+    the rest is for the eye (2026-12-17, Robb: "visuell brutal weit runter, aber nach ein paar Blöcken geportet")."""
     opening(c, [(mx - 1, zf), (mx, zf), (mx + 1, zf)], 1, 5, left="west", right="east")
     for x in (mx - 2, mx + 2):
         for y in range(1, 7):
             c.set(x, y, zf, "polished_tuff")
     for x in range(mx - 2, mx + 3):
         c.set(x, 7, zf, "chiseled_tuff_bricks" if x == mx else "polished_tuff")
-    for k, z in enumerate(range(zf - 1, zf - 6, -1)):
+    # the vestibule: walled off from the hall, so the arch leads to the stair and nowhere else; the slit between
+    # its walls and the tower's stays air (the tower's side windows look into it) and is shut toward the hall
+    for z in range(zf - 5, zf):
+        for x in (mx - 2, mx + 2):
+            for y in range(0, 6):
+                mix_set(c, x, y, z, DEEP_WALL)
+        for x in (mx - 2, mx + 2):
+            c.set(x, 5, z, "chiseled_deepslate" if z == zf - 3 else "polished_deepslate")
+    for x in range(mx - 3, mx + 4):
+        for y in range(0, 6):
+            mix_set(c, x, y, zf - 6, DEEP_WALL)
+    # the stair: three wide, five high under a vaulted ceiling, straight down
+    for k in range(DEEP_STEPS + 1):
+        z = zf - 1 - k
+        top = 5 if k < 5 else -k + 5               # the highest free row (the vestibule is open to its ceiling;
+                                                    # five high below: Robb 2026-12-18 "gern noch 1 block höher")
+        rib = k >= DEEP_RIB and k % DEEP_RIB == 0
         for x in (mx - 1, mx, mx + 1):
-            for y in range(-k, 6):
+            for y in range(-k + 1, top + 1):
                 c.set(x, y, z, "air")
             c.set(x, -k, z, stair("polished_deepslate", "south"))
             c.set(x, -k - 1, z, "deepslate_bricks")
+            if k >= 5 and top + 1 < 0:
+                c.set(x, top + 1, z, "chiseled_deepslate" if rib and x == mx else
+                      ("polished_deepslate" if rib else "deepslate_tiles"))
         for x in (mx - 2, mx + 2):
-            for y in range(-k - 1, 1):
-                c.set(x, y, z, "deepslate_bricks")
-    for x in (mx - 1, mx, mx + 1):
-        for y in range(-5, 2):
-            c.set(x, y, zf - 6, "deepslate_bricks" if y not in (-4, -3, -2) else "black_concrete")
-    for x in (mx - 1, mx, mx + 1):
+            lo, hi = -k - 1, (min(top + 1, -1) if k >= 5 else 0)
+            for y in range(lo, hi + 1):
+                if rib:
+                    c.set(x, y, z, "polished_deepslate")
+                else:
+                    mix_set(c, x, y, z, DEEP_WALL)
+        if k >= 5:                                  # the vault's shoulders
+            c.set(mx - 1, top, z, stair("deepslate_brick", "west", top=True))
+            c.set(mx + 1, top, z, stair("deepslate_brick", "east", top=True))
+        if k in DEEP_LAMPS:
+            side = -1 if DEEP_LAMPS.index(k) % 2 == 0 else 1
+            kit.lamp(c, mx + side, -k + 3, z, "wall", back="west" if side < 0 else "east")
+    for x in (mx - 1, mx, mx + 1):                  # the raised grille
         c.set(x, 5, zf - 1, "iron_bars")
+    zb = zf - 2 - DEEP_STEPS                        # the bottom: black, as if it went on
+    for x in range(mx - 2, mx + 3):
+        for y in range(-DEEP_STEPS - 2, -DEEP_STEPS + 7):
+            c.set(x, y, zb, "black_concrete" if abs(x - mx) <= 1 and -DEEP_STEPS - 1 <= y <= -DEEP_STEPS + 5
+                  else "deepslate_bricks")
+    # the Watch's banners on both sides of the arch: a gate on red, the sign of the gate's keepers
+    for x in (mx - 3, mx + 3):
+        kit.note(c, "banner", x, 6, zf + 1, face="south", text="watch", kind="tall")
     kit.note(c, "stage", mx, 1, zf + 4, name="rook", facing="south")
     kit.note(c, "deepgate", mx, -4, zf - 5, facing="south")
-    return b
 
 
 STORE = kit.Style("store", kit.FIELDSTONE, "stone_bricks", "spruce", kit.BOARDS, kit.SHINGLE, base2=kit.ROUGH,

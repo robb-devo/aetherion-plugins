@@ -380,12 +380,17 @@ public class QuestCompass {
         return null;
     }
 
+    /**
+     * The quest the arrow follows: the one the HUD card shows ({@link QuestPlace#shown}), so a quest of another world
+     * (the main island's while the player is down in the Lullveins or the Deep) leads nowhere here.
+     */
     private Quest tracked(Player player) {
-        Quest quest = questManager.getTrackedQuest(player);
-        if (quest != null) {
-            return quest;
-        }
-        return questManager.findActiveOrReadyQuest(player);
+        return QuestPlace.shown(player, questManager);
+    }
+
+    /** The quest the arrow and the HUD card follow here, or null. */
+    public Quest shownQuest(Player player) {
+        return tracked(player);
     }
 
 
