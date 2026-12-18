@@ -1785,7 +1785,7 @@ Robb's wish for Nicki: her black-and-white cat as a pet. Only `/neko` brings her
 - **Stats**: MYTHIC inside, rarity line "Neko" in her own colour (#C6DC4A, `NekoBond.LEGACY` reads hex). Core =
   percent on ALL stats everywhere (`PetDefinition.everywhereAura`, `PetStatProvider.getMultiplier`): roll 12.0-12.6,
   so about +12 % at level 1 and +24 % at level 100.
-- **Skill** (`pet/skill/NekoSkill`): Pounce every 2 s at the foe her owner last hit (10 s memory, 8 blocks) or a
+- **Skill** (`pet/skill/NekoSkill`): Pounce every 15 s at the foe her owner last hit (10 s memory, 8 blocks) or a
   foe within 5 blocks targeting them, 2 + 0.03 x level damage; Nine Lives: once per 10 min (player PDC) a lethal hit
   from a foe leaves the owner at 30 % health; never falls/void/kill, honours `NO_SET_SAVE`, Second Chance first.
 - **The pack must match the jar** (new pet models + gui_icons).

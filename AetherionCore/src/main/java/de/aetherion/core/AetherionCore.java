@@ -256,6 +256,8 @@ public final class AetherionCore extends JavaPlugin {
         de.aetherion.core.npc.NoVillagers.install(this);
         // no animal comes on its own, on any server (Robb 2026-12-18): natural animal spawns refused everywhere
         de.aetherion.core.world.NoWildAnimals.install(this);
+        // monsters take every hit: no hurt window, so a pet's scratch never swallows a swing (Robb 2026-12-18)
+        de.aetherion.core.combat.NoHurtCooldown.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
         getLogger().info("Exile link → " + exile.exileServer()
