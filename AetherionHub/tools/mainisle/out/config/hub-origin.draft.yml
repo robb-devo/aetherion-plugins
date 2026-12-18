@@ -245,12 +245,12 @@ landmarks:
     icon: SLIME_BLOCK
     blurb: The pad to the Farming Isle.
   the_sedge:
-    name: The Sedge
+    name: Heronmere
     district: clucksworth
     at: -208.5 68 228.5
     radius: 16
     icon: MANGROVE_ROOTS
-    blurb: A marsh on the south rim. The boardwalk ends at the Heron Stand.
+    blurb: "Reed pools and mangroves behind Clucksworth's fields. The boardwalk ends at the Heron Stand."
   greenwell:
     name: The Greenwell
     district: clucksworth

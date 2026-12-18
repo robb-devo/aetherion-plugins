@@ -68,6 +68,12 @@
   "polish": "polishes glass and brass",
   "look": "looks about",
   "draw": "draws a bucket of water at the fountain or the well",
+  "make_fast": "makes a ship fast: heaves on the line, then two turns round the bollard",
+  "caulk": "caulks a seam: the iron in the left hand on the seam, three blows of the mallet, a hand along",
+  "adze": "dresses a timber with the adze, slow heavy strokes, a chip off each",
+  "plane": "smooths a plank with the plane, long even strokes",
+  "bore": "bores a trenail hole with the auger",
+  "tar": "tars a seam from the pitch pot",
   "drill": "drills with a wooden sword: guard, a strike, a parry, now and then a fall and a laugh"
  },
  "hands": {
@@ -104,6 +110,12 @@
   "polish": "prop:rag",
   "look": null,
   "draw": "item:BUCKET",
+  "make_fast": "prop:rope",
+  "caulk": "prop:mallet",
+  "adze": "prop:adze",
+  "plane": "prop:plane",
+  "bore": "prop:auger",
+  "tar": "prop:pitch_pot",
   "drill": "item:WOODEN_SWORD"
  },
  "props": {
@@ -136,7 +148,16 @@
   "jug": 8996,
   "herb_bundle": 8997,
   "candle_box": 8998,
-  "fish_pair": 8999
+  "fish_pair": 8999,
+  "mallet": 9690,
+  "adze": 9691,
+  "caulking_iron": 9692,
+  "auger": 9693,
+  "gavel": 9694,
+  "plane": 9695,
+  "drawknife": 9696,
+  "rope": 9697,
+  "pitch_pot": 9698
  },
  "proof": [
   [
@@ -216,7 +237,6 @@
      "kind": "main",
      "acts": [
       "look",
-      "ledger",
       "spyglass"
      ],
      "talk": true
@@ -240,62 +260,39 @@
       -180.0
      ],
      "talk": false
-    },
-    "make_fast": {
-     "at": [
-      77.5,
-      65.0,
-      -301.5
-     ],
-     "yaw": -180.0,
-     "kind": "scene",
-     "acts": [
-      "mend_net"
-     ],
-     "by": "cog/lines",
-     "scene": "cog",
-     "talk": false
-    },
-    "cast_off": {
-     "at": [
-      77.5,
-      65.0,
-      -301.5
-     ],
-     "yaw": -180.0,
-     "kind": "scene",
-     "acts": [
-      "mend_net"
-     ],
-     "by": "cog/lines",
-     "scene": "cog",
-     "talk": false
     }
    },
    "hours": [
     [
-     1317,
-     2522,
-     [
-      "make_fast"
-     ]
-    ],
-    [
-     2522,
-     6621,
+     22500,
+     1000,
      [
       "main"
      ]
     ],
     [
-     6621,
-     7706,
+     1000,
+     6000,
      [
-      "cast_off"
+      "main"
      ]
     ],
     [
-     7706,
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
      15500,
      [
       "main"
@@ -307,57 +304,9 @@
      [
       "home"
      ]
-    ],
-    [
-     22500,
-     1317,
-     [
-      "main"
-     ]
     ]
    ],
    "walks": {
-    "cast_off>main": {
-     "way": [
-      [
-       77.5,
-       65.0,
-       -301.5
-      ],
-      [
-       70.5,
-       65.0,
-       -300.5
-      ],
-      [
-       53.5,
-       65.0,
-       -300.5
-      ],
-      [
-       46.5,
-       65.0,
-       -301.5
-      ],
-      [
-       44.5,
-       65.0,
-       -301.5
-      ],
-      [
-       42.5,
-       65.0,
-       -314.5
-      ],
-      [
-       40.5,
-       65.0,
-       -331.5
-      ]
-     ],
-     "doors": [],
-     "cells": 64
-    },
     "home>main": {
      "way": [
       [
@@ -409,49 +358,9 @@
       ]
      ],
      "cells": 80
-    },
-    "main>make_fast": {
-     "way": [
-      [
-       40.5,
-       65.0,
-       -331.5
-      ],
-      [
-       43.5,
-       65.0,
-       -302.5
-      ],
-      [
-       44.5,
-       65.0,
-       -301.5
-      ],
-      [
-       52.5,
-       65.0,
-       -301.5
-      ],
-      [
-       56.5,
-       65.0,
-       -300.5
-      ],
-      [
-       76.5,
-       65.0,
-       -300.5
-      ],
-      [
-       77.5,
-       65.0,
-       -301.5
-      ]
-     ],
-     "doors": [],
-     "cells": 64
     }
-   }
+   },
+   "hand": "prop:rope"
   },
   "harbourmaster": {
    "trade": "harbourmaster",
@@ -467,8 +376,7 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "ledger",
-      "spyglass"
+      "ledger"
      ],
      "talk": true,
      "desk": true,
@@ -494,33 +402,39 @@
       -180.0
      ],
      "talk": true
-    },
-    "berth": {
-     "at": [
-      79.5,
-      65.0,
-      -301.5
-     ],
-     "yaw": -141.8,
-     "kind": "scene",
-     "acts": [
-      "ledger"
-     ],
-     "by": "cog/harbourmaster",
-     "scene": "cog",
-     "talk": false
     }
    },
    "hours": [
     [
-     1422,
-     8192,
+     22500,
+     1000,
      [
-      "berth"
+      "main"
      ]
     ],
     [
-     8192,
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
+     [
+      "main"
+     ]
+    ],
+    [
+     7200,
+     11500,
+     [
+      "main"
+     ]
+    ],
+    [
+     11500,
      15500,
      [
       "main"
@@ -532,68 +446,9 @@
      [
       "home"
      ]
-    ],
-    [
-     22500,
-     1422,
-     [
-      "main"
-     ]
     ]
    ],
    "walks": {
-    "berth>main": {
-     "way": [
-      [
-       79.5,
-       65.0,
-       -301.5
-      ],
-      [
-       69.5,
-       65.0,
-       -300.5
-      ],
-      [
-       64.5,
-       65.0,
-       -300.5
-      ],
-      [
-       63.5,
-       65.0,
-       -298.5
-      ],
-      [
-       24.5,
-       65.0,
-       -295.5
-      ],
-      [
-       21.5,
-       65.0,
-       -293.5
-      ],
-      [
-       21.5,
-       65.0,
-       -285.5
-      ],
-      [
-       22.5,
-       65.0,
-       -285.5
-      ]
-     ],
-     "doors": [
-      [
-       21,
-       65,
-       -292
-      ]
-     ],
-     "cells": 69
-    },
     "home>main": {
      "way": [
       [
@@ -770,7 +625,8 @@
      "doors": [],
      "cells": 20
     }
-   }
+   },
+   "hand": "prop:handbell"
   },
   "lamp_lighter": {
    "trade": "lamplighter",
@@ -786,7 +642,6 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "polish",
       "look"
      ],
      "talk": true
@@ -1249,13 +1104,20 @@
     ],
     [
      7200,
-     11499,
+     11500,
      [
       "main"
      ]
     ],
     [
-     11499,
+     11500,
+     11559,
+     [
+      "home"
+     ]
+    ],
+    [
+     11559,
      11800,
      [
       "lamp_01_on"
@@ -1326,13 +1188,13 @@
     ],
     [
      13878,
-     21618,
+     21749,
      [
       "home"
      ]
     ],
     [
-     21618,
+     21749,
      22200,
      [
       "lamp_01_off"
@@ -1397,6 +1259,68 @@
    ],
    "walks": {
     "home>lamp_01_off": {
+     "way": [
+      [
+       65.5,
+       65.0,
+       -267.5
+      ],
+      [
+       65.5,
+       65.0,
+       -268.5
+      ],
+      [
+       67.5,
+       65.0,
+       -268.5
+      ],
+      [
+       69.5,
+       65.0,
+       -272.5
+      ],
+      [
+       69.5,
+       65.0,
+       -275.5
+      ],
+      [
+       34.5,
+       65.5,
+       -276.5
+      ],
+      [
+       34.5,
+       67.0,
+       -273.5
+      ],
+      [
+       34.5,
+       68.0,
+       -271.5
+      ],
+      [
+       34.5,
+       68.5,
+       -270.5
+      ],
+      [
+       35.5,
+       68.5,
+       -270.5
+      ]
+     ],
+     "doors": [
+      [
+       69,
+       65,
+       -274
+      ]
+     ],
+     "cells": 53
+    },
+    "home>lamp_01_on": {
      "way": [
       [
        65.5,
@@ -2826,7 +2750,6 @@
      "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
@@ -3126,7 +3049,8 @@
      ],
      "cells": 36
     }
-   }
+   },
+   "hand": "prop:broom"
   },
   "crane_hand": {
    "trade": "crane hand",
@@ -3216,7 +3140,6 @@
      "yaw": -90.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
@@ -3241,33 +3164,25 @@
       -90.0
      ],
      "talk": false
-    },
-    "crane": {
-     "at": [
-      90.5,
-      65.0,
-      -301.5
-     ],
-     "yaw": 144.5,
-     "kind": "scene",
-     "acts": [
-      "look"
-     ],
-     "by": "cog/crane_hand",
-     "scene": "cog",
-     "talk": false
     }
    },
    "hours": [
     [
-     2547,
-     6053,
+     22500,
+     1000,
      [
-      "crane"
+      "main"
      ]
     ],
     [
-     6053,
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
      7200,
      [
       "break"
@@ -3282,16 +3197,16 @@
     ],
     [
      11500,
-     22500,
+     15500,
      [
       "home"
      ]
     ],
     [
+     15500,
      22500,
-     2547,
      [
-      "main"
+      "home"
      ]
     ]
    ],
@@ -3337,57 +3252,6 @@
        87.5,
        65.0,
        -300.5
-      ]
-     ],
-     "doors": [],
-     "cells": 35
-    },
-    "crane>break": {
-     "way": [
-      [
-       90.5,
-       65.0,
-       -301.5
-      ],
-      [
-       90.5,
-       65.0,
-       -300.5
-      ],
-      [
-       89.5,
-       65.0,
-       -300.5
-      ],
-      [
-       88.5,
-       65.0,
-       -297.5
-      ],
-      [
-       73.5,
-       65.0,
-       -296.5
-      ],
-      [
-       71.5,
-       65.0,
-       -295.5
-      ],
-      [
-       70.5,
-       65.0,
-       -294.5
-      ],
-      [
-       62.5,
-       65.0,
-       -294.5
-      ],
-      [
-       61.5,
-       65.0,
-       -292.5
       ]
      ],
      "doors": [],
@@ -3480,22 +3344,6 @@
      ],
      "doors": [],
      "cells": 35
-    },
-    "main>crane": {
-     "way": [
-      [
-       93.5,
-       65.0,
-       -297.5
-      ],
-      [
-       90.5,
-       65.0,
-       -301.5
-      ]
-     ],
-     "doors": [],
-     "cells": 5
     },
     "main>work": {
      "way": [
@@ -3675,7 +3523,7 @@
      "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -3700,53 +3548,25 @@
       0.0
      ],
      "talk": false
-    },
-    "landing": {
-     "at": [
-      93.5,
-      65.0,
-      -301.5
-     ],
-     "yaw": 45.0,
-     "kind": "scene",
-     "acts": [
-      "carry"
-     ],
-     "by": "cog/dock_hand",
-     "scene": "cog",
-     "aux": {
-      "at": [
-       90.5,
-       65.0,
-       -300.5
-      ],
-      "yaw": 0.0,
-      "way": [
-       [
-        93.5,
-        65.0,
-        -301.5
-       ],
-       [
-        90.5,
-        65.0,
-        -300.5
-       ]
-      ]
-     },
-     "talk": true
     }
    },
    "hours": [
     [
-     1326,
-     6186,
+     22500,
+     1000,
      [
-      "landing"
+      "main"
      ]
     ],
     [
-     6186,
+     1000,
+     6000,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
      7200,
      [
       "break"
@@ -3761,16 +3581,16 @@
     ],
     [
      11500,
-     22500,
+     15500,
      [
       "home"
      ]
     ],
     [
+     15500,
      22500,
-     1326,
      [
-      "main"
+      "home"
      ]
     ]
    ],
@@ -3853,67 +3673,6 @@
      ],
      "cells": 69
     },
-    "landing>break": {
-     "way": [
-      [
-       93.5,
-       65.0,
-       -301.5
-      ],
-      [
-       90.5,
-       65.0,
-       -297.5
-      ],
-      [
-       73.5,
-       65.0,
-       -296.5
-      ],
-      [
-       71.5,
-       65.0,
-       -295.5
-      ],
-      [
-       70.5,
-       65.0,
-       -294.5
-      ],
-      [
-       52.5,
-       65.0,
-       -293.5
-      ],
-      [
-       51.5,
-       65.0,
-       -292.5
-      ],
-      [
-       44.5,
-       65.0,
-       -292.5
-      ],
-      [
-       30.5,
-       65.0,
-       -295.5
-      ],
-      [
-       17.5,
-       65.0,
-       -293.5
-      ],
-      [
-       6.5,
-       65.0,
-       -282.5
-      ]
-     ],
-     "doors": [],
-     "cells": 90
-    },
     "main>break": {
      "way": [
       [
@@ -3929,52 +3688,6 @@
      ],
      "doors": [],
      "cells": 16
-    },
-    "main>landing": {
-     "way": [
-      [
-       10.5,
-       65.0,
-       -297.5
-      ],
-      [
-       58.5,
-       65.0,
-       -297.5
-      ],
-      [
-       63.5,
-       65.0,
-       -298.5
-      ],
-      [
-       64.5,
-       65.0,
-       -300.5
-      ],
-      [
-       72.5,
-       65.0,
-       -300.5
-      ],
-      [
-       75.5,
-       65.0,
-       -297.5
-      ],
-      [
-       91.5,
-       65.0,
-       -298.5
-      ],
-      [
-       93.5,
-       65.0,
-       -301.5
-      ]
-     ],
-     "doors": [],
-     "cells": 86
     },
     "main>work": {
      "way": [
@@ -4075,7 +3788,6 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "gut_fish",
       "look"
      ],
      "talk": true
@@ -4103,7 +3815,7 @@
      "yaw": -90.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -4403,9 +4115,7 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "serve",
-      "arrange",
-      "gut_fish"
+      "look"
      ],
      "talk": true
     },
@@ -4553,8 +4263,7 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "chat",
-      "eat"
+      "look"
      ],
      "talk": true
     },
@@ -4567,7 +4276,6 @@
      "yaw": 0.0,
      "kind": "work",
      "acts": [
-      "chat",
       "look"
      ],
      "by": "fishtable",
@@ -4582,7 +4290,7 @@
      "yaw": 90.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -5117,7 +4825,8 @@
      ],
      "cells": 44
     }
-   }
+   },
+   "hand": "prop:lute"
   },
   "rivet": {
    "trade": "shipwright",
@@ -5133,8 +4842,7 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "hammer",
-      "saw"
+      "look"
      ],
      "talk": true,
      "inside": true,
@@ -5169,7 +4877,9 @@
      "yaw": -166.0,
      "kind": "scene",
      "acts": [
-      "hammer"
+      "adze",
+      "caulk",
+      "bore"
      ],
      "by": "slip/shipwright",
      "scene": "slip",
@@ -5178,7 +4888,7 @@
    },
    "hours": [
     [
-     359,
+     399,
      10518,
      [
       "hull"
@@ -5200,7 +4910,7 @@
     ],
     [
      22500,
-     359,
+     399,
      [
       "main"
      ]
@@ -5290,7 +5000,8 @@
      "doors": [],
      "cells": 10
     }
-   }
+   },
+   "hand": "prop:mallet"
   },
   "lighthouse_keeper": {
    "trade": "lighthouse keeper",
@@ -5306,7 +5017,6 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "polish",
       "spyglass",
       "look"
      ],
@@ -5377,7 +5087,7 @@
    },
    "hours": [
     [
-     11799,
+     11826,
      12208,
      [
       "light_up"
@@ -5399,13 +5109,13 @@
     ],
     [
      22500,
-     22715,
+     22763,
      [
       "main"
      ]
     ],
     [
-     22715,
+     22763,
      23208,
      [
       "put_out"
@@ -5413,7 +5123,7 @@
     ],
     [
      23208,
-     11799,
+     11826,
      [
       "main"
      ]
@@ -5526,7 +5236,13 @@
       "serve",
       "count"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": 90.0,
+     "work_acts": [
+      "arrange",
+      "serve",
+      "count"
+     ]
     },
     "break": {
      "at": [
@@ -5537,7 +5253,7 @@
      "yaw": -180.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -5734,7 +5450,13 @@
       "serve",
       "count"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": -90.0,
+     "work_acts": [
+      "arrange",
+      "serve",
+      "count"
+     ]
     },
     "break": {
      "at": [
@@ -5745,7 +5467,7 @@
      "yaw": -45.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -5905,7 +5627,13 @@
       "count",
       "polish"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": 0.0,
+     "work_acts": [
+      "arrange",
+      "count",
+      "polish"
+     ]
     },
     "break": {
      "at": [
@@ -5916,7 +5644,7 @@
      "yaw": 45.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -6072,7 +5800,6 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "mend_net",
       "look"
      ],
      "talk": true
@@ -6086,7 +5813,6 @@
      "yaw": 0.0,
      "kind": "work",
      "acts": [
-      "haul_net",
       "mend_net"
      ],
      "by": "netrack",
@@ -6504,7 +6230,8 @@
      ]
     ]
    ],
-   "walks": {}
+   "walks": {},
+   "hand": "prop:gavel"
   },
   "bazaar": {
    "trade": "bazaar keeper",
@@ -6945,7 +6672,11 @@
      ],
      "talk": true,
      "inside": true,
-     "building": 55
+     "building": 55,
+     "work_yaw": -45.0,
+     "work_acts": [
+      "count"
+     ]
     }
    },
    "hours": [
@@ -7008,24 +6739,30 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "read",
       "look"
      ],
      "talk": true
     },
     "break": {
      "at": [
-      30.5,
+      32.5,
       78.0,
-      -145.5
+      -146.5
      ],
-     "yaw": -90.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      32.03,
+      78.54,
+      -145.5,
+      -180.0
+     ],
      "talk": false
     },
     "evening": {
@@ -7041,7 +6778,11 @@
       "chat"
      ],
      "by": "inn",
-     "talk": true
+     "talk": true,
+     "work_yaw": 90.0,
+     "work_acts": [
+      "drink"
+     ]
     },
     "home": {
      "at": [
@@ -7112,9 +6853,9 @@
     "break>main": {
      "way": [
       [
-       30.5,
+       32.5,
        78.0,
-       -145.5
+       -146.5
       ],
       [
        17.5,
@@ -7123,7 +6864,7 @@
       ]
      ],
      "doors": [],
-     "cells": 14
+     "cells": 16
     },
     "evening>home": {
      "way": [
@@ -7287,8 +7028,7 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "ledger",
-      "chat"
+      "ledger"
      ],
      "talk": true,
      "desk": true,
@@ -7356,24 +7096,30 @@
      "yaw": 90.0,
      "kind": "main",
      "acts": [
-      "read",
       "look"
      ],
      "talk": true
     },
     "break": {
      "at": [
-      40.5,
+      39.5,
       78.0,
-      -155.5
+      -153.5
      ],
-     "yaw": 0.0,
+     "yaw": 90.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      40.5,
+      78.54,
+      -153.97,
+      90.0
+     ],
      "talk": false
     },
     "evening": {
@@ -7389,7 +7135,11 @@
       "chat"
      ],
      "by": "inn",
-     "talk": true
+     "talk": true,
+     "work_yaw": -45.0,
+     "work_acts": [
+      "drink"
+     ]
     },
     "home": {
      "at": [
@@ -7460,9 +7210,14 @@
     "break>main": {
      "way": [
       [
-       40.5,
+       39.5,
        78.0,
-       -155.5
+       -153.5
+      ],
+      [
+       45.5,
+       78.0,
+       -147.5
       ],
       [
        47.5,
@@ -7471,7 +7226,7 @@
       ]
      ],
      "doors": [],
-     "cells": 12
+     "cells": 11
     },
     "evening>home": {
      "way": [
@@ -7738,7 +7493,6 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "read",
       "look"
      ],
      "talk": true
@@ -7943,7 +7697,11 @@
       "paint",
       "look"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": 116.6,
+     "work_acts": [
+      "paint"
+     ]
     },
     "break": {
      "at": [
@@ -7954,8 +7712,8 @@
      "yaw": -90.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -8228,7 +7986,8 @@
      ],
      "cells": 45
     }
-   }
+   },
+   "hand": "prop:brush"
   },
   "booster_tutor": {
    "trade": "smith",
@@ -8249,7 +8008,12 @@
      ],
      "talk": true,
      "inside": true,
-     "building": 59
+     "building": 59,
+     "work_yaw": -180.0,
+     "work_acts": [
+      "hammer",
+      "sharpen"
+     ]
     },
     "home": {
      "at": [
@@ -8333,7 +8097,8 @@
      "doors": [],
      "cells": 5
     }
-   }
+   },
+   "hand": "prop:hammer"
   },
   "dust": {
    "trade": "road mender",
@@ -8386,17 +8151,24 @@
     },
     "break": {
      "at": [
-      15.5,
+      16.5,
       78.0,
-      -98.5
+      -96.5
      ],
-     "yaw": 0.0,
+     "yaw": -90.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      15.5,
+      78.54,
+      -96.97,
+      -90.0
+     ],
      "talk": false
     },
     "home": {
@@ -8468,14 +8240,9 @@
     "break>main": {
      "way": [
       [
-       15.5,
+       16.5,
        78.0,
-       -98.5
-      ],
-      [
-       17.5,
-       78.0,
-       -95.5
+       -96.5
       ],
       [
        22.5,
@@ -8519,7 +8286,7 @@
       ]
      ],
      "doors": [],
-     "cells": 45
+     "cells": 42
     },
     "home>main": {
      "way": [
@@ -8618,7 +8385,8 @@
      ],
      "cells": 84
     }
-   }
+   },
+   "hand": "item:IRON_SHOVEL"
   },
   "chicken_keeper": {
    "trade": "hen keeper",
@@ -8634,7 +8402,6 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "feed_hens",
       "look"
      ],
      "talk": true
@@ -8662,7 +8429,6 @@
      "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
@@ -9064,8 +8830,7 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "look",
-      "feed_hens"
+      "look"
      ],
      "talk": true,
      "inside": true,
@@ -9172,7 +8937,11 @@
       "look",
       "read"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": -180.0,
+     "work_acts": [
+      "read"
+     ]
     },
     "home": {
      "at": [
@@ -9336,7 +9105,11 @@
         -204.5
        ]
       ]
-     }
+     },
+     "work_yaw": -180.0,
+     "work_acts": [
+      "chop"
+     ]
     },
     "home": {
      "at": [
@@ -9533,7 +9306,8 @@
      "doors": [],
      "cells": 4
     }
-   }
+   },
+   "hand": "prop:ledger"
   },
   "beekeeper": {
    "trade": "beekeeper",
@@ -9549,7 +9323,6 @@
      "yaw": 90.0,
      "kind": "main",
      "acts": [
-      "smoke_bees",
       "look"
      ],
      "talk": true
@@ -9668,8 +9441,7 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "read",
-      "chop"
+      "look"
      ],
      "talk": true
     },
@@ -9704,7 +9476,7 @@
      "yaw": 90.0,
      "kind": "scene",
      "acts": [
-      "chop"
+      "look"
      ],
      "by": "glade_fire/fire",
      "scene": "glade_fire",
@@ -9728,7 +9500,7 @@
    },
    "hours": [
     [
-     11342,
+     11351,
      11611,
      [
       "light_fire"
@@ -9757,7 +9529,7 @@
     ],
     [
      22500,
-     11342,
+     11351,
      [
       "main"
      ]
@@ -10147,8 +9919,7 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "weigh",
-      "count"
+      "look"
      ],
      "talk": true
     },
@@ -10252,7 +10023,6 @@
      "yaw": 90.0,
      "kind": "main",
      "acts": [
-      "read",
       "look"
      ],
      "talk": true
@@ -10318,8 +10088,7 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "look",
-      "ledger"
+      "look"
      ],
      "talk": true
     },
@@ -10727,7 +10496,6 @@
      "yaw": -45.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "mark:market_cross",
@@ -12955,16 +12723,23 @@
      "at": [
       62.5,
       78.0,
-      -177.5
+      -176.5
      ],
-     "yaw": 0.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": true
+     "pose": "sit",
+     "seat": [
+      62.03,
+      78.54,
+      -175.5,
+      -180.0
+     ],
+     "talk": false
     },
     "evening": {
      "at": [
@@ -13052,12 +12827,12 @@
       [
        62.5,
        78.0,
-       -177.5
+       -176.5
       ],
       [
-       71.5,
+       69.5,
        78.0,
-       -170.5
+       -172.5
       ],
       [
        76.5,
@@ -13346,18 +13121,25 @@
     },
     "break": {
      "at": [
-      -5.5,
+      -4.5,
       78.0,
-      -199.5
+      -197.5
      ],
-     "yaw": 0.0,
+     "yaw": -90.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": true
+     "pose": "sit",
+     "seat": [
+      -5.5,
+      78.54,
+      -197.97,
+      -90.0
+     ],
+     "talk": false
     },
     "evening": {
      "at": [
@@ -13372,7 +13154,11 @@
       "chat"
      ],
      "by": "inn",
-     "talk": true
+     "talk": true,
+     "work_yaw": -180.0,
+     "work_acts": [
+      "drink"
+     ]
     },
     "home": {
      "at": [
@@ -13443,9 +13229,14 @@
     "break>main": {
      "way": [
       [
-       -5.5,
+       -4.5,
        78.0,
-       -199.5
+       -197.5
+      ],
+      [
+       -6.5,
+       78.0,
+       -195.5
       ],
       [
        -13.5,
@@ -13515,7 +13306,7 @@
        -188
       ]
      ],
-     "cells": 60
+     "cells": 62
     },
     "evening>home": {
      "way": [
@@ -13761,8 +13552,7 @@
      "kind": "main",
      "acts": [
       "read",
-      "arrange",
-      "ledger"
+      "arrange"
      ],
      "talk": true,
      "building": 56,
@@ -13770,7 +13560,7 @@
     },
     "break": {
      "at": [
-      42.5,
+      39.5,
       78.0,
       -153.5
      ],
@@ -13781,7 +13571,14 @@
       "look"
      ],
      "by": "bench",
-     "talk": true
+     "pose": "sit",
+     "seat": [
+      40.5,
+      78.54,
+      -153.03,
+      90.0
+     ],
+     "talk": false
     },
     "home": {
      "at": [
@@ -13852,17 +13649,17 @@
     "break>main": {
      "way": [
       [
-       42.5,
+       39.5,
        78.0,
        -153.5
       ],
       [
-       46.5,
+       47.5,
        78.0,
        -142.5
       ],
       [
-       53.5,
+       52.5,
        78.0,
        -139.5
       ],
@@ -13930,7 +13727,6 @@
      "kind": "main",
      "acts": [
       "carry",
-      "sweep",
       "look"
      ],
      "talk": true,
@@ -13966,7 +13762,7 @@
      "at": [
       37.5,
       78.0,
-      -106.5
+      -103.5
      ],
      "yaw": 0.0,
      "kind": "break",
@@ -13975,7 +13771,14 @@
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      37.03,
+      78.54,
+      -104.5,
+      0.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -14041,22 +13844,12 @@
       [
        37.5,
        78.0,
-       -106.5
-      ],
-      [
-       35.5,
-       78.0,
-       -106.5
-      ],
-      [
-       35.5,
-       78.0,
        -103.5
       ],
       [
        28.5,
        78.0,
-       -98.5
+       -99.5
       ],
       [
        28.5,
@@ -14076,17 +13869,12 @@
      ],
      "doors": [
       [
-       35,
-       78,
-       -106
-      ],
-      [
        30,
        78,
        -83
       ]
      ],
-     "cells": 39
+     "cells": 36
     },
     "home>main": {
      "way": [
@@ -14353,8 +14141,7 @@
      "yaw": -126.9,
      "kind": "main",
      "acts": [
-      "look",
-      "ring_bell"
+      "look"
      ],
      "talk": true,
      "by": "gate"
@@ -14417,8 +14204,7 @@
      "yaw": -126.9,
      "kind": "watch",
      "acts": [
-      "look",
-      "ring_bell"
+      "look"
      ],
      "talk": false
     },
@@ -14789,8 +14575,7 @@
      "yaw": -29.7,
      "kind": "watch",
      "acts": [
-      "look",
-      "ring_bell"
+      "look"
      ],
      "talk": true
     },
@@ -15082,8 +14867,7 @@
      "yaw": 126.9,
      "kind": "main",
      "acts": [
-      "look",
-      "chat"
+      "look"
      ],
      "talk": true,
      "by": "gate"
@@ -15254,7 +15038,6 @@
      "yaw": -135.0,
      "kind": "main",
      "acts": [
-      "light_lamp",
       "look"
      ],
      "talk": true,
@@ -15585,13 +15368,13 @@
     ],
     [
      7200,
-     10461,
+     10781,
      [
       "main"
      ]
     ],
     [
-     10461,
+     10781,
      11800,
      [
       "lamp_01_on"
@@ -15641,13 +15424,13 @@
     ],
     [
      13860,
-     20640,
+     20755,
      [
       "home"
      ]
     ],
     [
-     20640,
+     20755,
      22200,
      [
       "lamp_01_off"
@@ -16928,7 +16711,6 @@
      "yaw": -51.3,
      "kind": "main",
      "acts": [
-      "spyglass",
       "read",
       "look"
      ],
@@ -16944,7 +16726,7 @@
     },
     "break": {
      "at": [
-      -7.5,
+      -4.5,
       78.0,
       -197.5
      ],
@@ -16955,7 +16737,14 @@
       "look"
      ],
      "by": "bench",
-     "talk": true
+     "pose": "sit",
+     "seat": [
+      -5.5,
+      78.54,
+      -197.03,
+      -90.0
+     ],
+     "talk": false
     },
     "evening": {
      "at": [
@@ -17041,14 +16830,14 @@
     "break>evening": {
      "way": [
       [
-       -7.5,
+       -4.5,
        78.0,
        -197.5
       ],
       [
-       3.5,
+       1.5,
        78.0,
-       -211.5
+       -209.5
       ],
       [
        28.5,
@@ -17088,14 +16877,9 @@
     "break>home": {
      "way": [
       [
-       -7.5,
-       78.0,
-       -197.5
-      ],
-      [
        -4.5,
        78.0,
-       -207.5
+       -197.5
       ],
       [
        -4.5,
@@ -17103,17 +16887,17 @@
        -209.5
       ],
       [
-       -24.5,
+       -19.5,
        78.0,
-       -213.5
+       -212.5
       ],
       [
-       -44.5,
+       -43.5,
        78.0,
-       -211.5
+       -212.5
       ],
       [
-       -46.5,
+       -45.5,
        78.0,
        -210.5
       ],
@@ -17254,11 +17038,6 @@
       [
        -4.5,
        78.0,
-       -201.5
-      ],
-      [
-       -7.5,
-       78.0,
        -197.5
       ]
      ],
@@ -17376,7 +17155,6 @@
      "yaw": 38.7,
      "kind": "main",
      "acts": [
-      "chat",
       "look",
       "eat"
      ],
@@ -17392,18 +17170,17 @@
     },
     "break": {
      "at": [
-      -3.5,
+      -5.5,
       78.0,
-      -197.5
+      -199.5
      ],
-     "yaw": 90.0,
+     "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "talk": true
     },
     "evening": {
      "at": [
@@ -17489,14 +17266,14 @@
     "break>evening": {
      "way": [
       [
-       -3.5,
+       -5.5,
        78.0,
-       -197.5
+       -199.5
       ],
       [
-       1.5,
+       2.5,
        78.0,
-       -209.5
+       -210.5
       ],
       [
        28.5,
@@ -17526,14 +17303,14 @@
        -230
       ]
      ],
-     "cells": 61
+     "cells": 59
     },
     "break>home": {
      "way": [
       [
-       -3.5,
+       -5.5,
        78.0,
-       -197.5
+       -199.5
       ],
       [
        -4.5,
@@ -17573,7 +17350,7 @@
        -211
       ]
      ],
-     "cells": 51
+     "cells": 49
     },
     "evening>home": {
      "way": [
@@ -17670,9 +17447,9 @@
        -209.5
       ],
       [
-       -3.5,
+       -5.5,
        78.0,
-       -197.5
+       -199.5
       ]
      ],
      "doors": [
@@ -17682,7 +17459,7 @@
        -211
       ]
      ],
-     "cells": 50
+     "cells": 48
     },
     "main>evening": {
      "way": [
@@ -17797,7 +17574,7 @@
      "at": [
       -30.5,
       78.0,
-      -156.5
+      -153.5
      ],
      "yaw": 0.0,
      "kind": "break",
@@ -17806,6 +17583,13 @@
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      -30.97,
+      78.54,
+      -154.5,
+      0.0
+     ],
      "talk": false
     },
     "home": {
@@ -17879,7 +17663,7 @@
       [
        -30.5,
        78.0,
-       -156.5
+       -153.5
       ],
       [
        -39.5,
@@ -17949,14 +17733,14 @@
        -159.5
       ],
       [
-       -38.5,
+       -32.5,
        78.0,
-       -157.5
+       -153.5
       ],
       [
        -30.5,
        78.0,
-       -156.5
+       -153.5
       ]
      ],
      "doors": [
@@ -18001,9 +17785,7 @@
      "yaw": 128.7,
      "kind": "main",
      "acts": [
-      "forage",
-      "look",
-      "chat"
+      "look"
      ],
      "talk": true,
      "pose": "sit",
@@ -18017,18 +17799,25 @@
     },
     "break": {
      "at": [
-      -32.5,
+      -30.5,
       78.0,
-      -154.5
+      -153.5
      ],
-     "yaw": -90.0,
+     "yaw": 0.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": true
+     "pose": "sit",
+     "seat": [
+      -30.03,
+      78.54,
+      -154.5,
+      0.0
+     ],
+     "talk": false
     },
     "sights": {
      "at": [
@@ -18039,8 +17828,7 @@
      "yaw": -36.9,
      "kind": "sights",
      "acts": [
-      "look",
-      "spyglass"
+      "look"
      ],
      "by": "mark:fountain",
      "talk": false
@@ -18114,19 +17902,19 @@
     "break>home": {
      "way": [
       [
-       -32.5,
+       -30.5,
        78.0,
-       -154.5
+       -153.5
       ],
       [
-       -37.5,
+       -35.5,
        78.0,
-       -149.5
+       -142.5
       ],
       [
        -42.5,
        78.0,
-       -132.5
+       -135.5
       ],
       [
        -40.5,
@@ -18161,7 +17949,7 @@
        -106
       ]
      ],
-     "cells": 69
+     "cells": 67
     },
     "home>sights": {
      "way": [
@@ -18270,17 +18058,17 @@
       [
        -42.5,
        78.0,
-       -141.5
+       -137.5
       ],
       [
-       -35.5,
+       -31.5,
        78.0,
-       -152.5
+       -149.5
       ],
       [
-       -32.5,
+       -30.5,
        78.0,
-       -154.5
+       -153.5
       ]
      ],
      "doors": [
@@ -18290,7 +18078,7 @@
        -106
       ]
      ],
-     "cells": 70
+     "cells": 68
     },
     "main>home": {
      "way": [
@@ -18430,11 +18218,15 @@
      "yaw": 36.9,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "mark:fountain",
-     "talk": false
+     "talk": false,
+     "work_yaw": -90.0,
+     "work_acts": [
+      "drink"
+     ]
     },
     "sights": {
      "at": [
@@ -18445,8 +18237,7 @@
      "yaw": 126.9,
      "kind": "sights",
      "acts": [
-      "look",
-      "spyglass"
+      "look"
      ],
      "by": "mark:fountain",
      "talk": false
@@ -18920,7 +18711,11 @@
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "talk": false,
+     "work_yaw": 0.0,
+     "work_acts": [
+      "eat"
+     ]
     },
     "home": {
      "at": [
@@ -19135,16 +18930,23 @@
      "at": [
       72.5,
       65.0,
-      -276.5
+      -275.5
      ],
-     "yaw": 0.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      72.03,
+      65.54,
+      -274.5,
+      -180.0
+     ],
+     "talk": true
     },
     "evening": {
      "at": [
@@ -19232,12 +19034,12 @@
       [
        72.5,
        65.0,
-       -276.5
+       -275.5
       ],
       [
-       79.5,
+       81.5,
        65.0,
-       -279.5
+       -281.5
       ],
       [
        95.5,
@@ -19748,8 +19550,7 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "mend_net",
-      "haul_net"
+      "mend_net"
      ],
      "talk": true,
      "building": 70,
@@ -19759,15 +19560,22 @@
      "at": [
       15.5,
       65.0,
-      -273.5
+      -272.5
      ],
-     "yaw": 0.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      15.03,
+      65.54,
+      -271.5,
+      -180.0
+     ],
      "talk": true
     },
     "evening": {
@@ -19856,17 +19664,17 @@
       [
        15.5,
        65.0,
-       -273.5
+       -272.5
       ],
       [
-       -0.5,
+       2.5,
        65.0,
        -276.5
       ],
       [
-       -21.5,
+       -13.5,
        65.0,
-       -275.5
+       -276.5
       ],
       [
        -22.5,
@@ -20089,18 +19897,25 @@
     },
     "break": {
      "at": [
-      13.5,
+      15.5,
       65.0,
-      -271.5
+      -272.5
      ],
-     "yaw": -90.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      15.97,
+      65.54,
+      -271.5,
+      -180.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -20171,12 +19986,12 @@
     "break>main": {
      "way": [
       [
-       13.5,
+       15.5,
        65.0,
-       -271.5
+       -272.5
       ],
       [
-       4.5,
+       2.5,
        65.0,
        -276.5
       ],
@@ -20203,7 +20018,7 @@
        -274
       ]
      ],
-     "cells": 31
+     "cells": 33
     },
     "home>main": {
      "way": [
@@ -20273,18 +20088,25 @@
     },
     "break": {
      "at": [
-      70.5,
+      72.5,
       65.0,
-      -274.5
+      -275.5
      ],
-     "yaw": -90.0,
+     "yaw": -180.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      72.97,
+      65.54,
+      -274.5,
+      -180.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -20355,14 +20177,9 @@
     "break>main": {
      "way": [
       [
-       70.5,
+       72.5,
        65.0,
-       -274.5
-      ],
-      [
-       73.5,
-       65.0,
-       -276.5
+       -275.5
       ],
       [
        118.5,
@@ -20387,7 +20204,7 @@
        -274
       ]
      ],
-     "cells": 56
+     "cells": 53
     },
     "home>main": {
      "way": [
@@ -20494,8 +20311,7 @@
      "kind": "main",
      "acts": [
       "serve",
-      "count",
-      "sweep"
+      "count"
      ],
      "talk": true,
      "desk": true,
@@ -20599,8 +20415,7 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "saw",
-      "hammer"
+      "look"
      ],
      "talk": true,
      "building": 68,
@@ -20608,14 +20423,13 @@
     },
     "break": {
      "at": [
-      74.5,
+      70.5,
       65.0,
-      -275.5
+      -274.5
      ],
-     "yaw": 63.4,
+     "yaw": -90.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
@@ -20643,7 +20457,9 @@
      "yaw": -166.0,
      "kind": "scene",
      "acts": [
-      "saw"
+      "saw",
+      "plane",
+      "tar"
      ],
      "by": "slip/apprentice",
      "scene": "slip",
@@ -20652,7 +20468,7 @@
    },
    "hours": [
     [
-     519,
+     521,
      10581,
      [
       "hull"
@@ -20674,7 +20490,7 @@
     ],
     [
      22500,
-     519,
+     521,
      [
       "main"
      ]
@@ -20767,13 +20583,23 @@
        -296.5
       ],
       [
-       74.5,
+       76.5,
+       65.0,
+       -277.5
+      ],
+      [
+       70.5,
        65.0,
        -275.5
+      ],
+      [
+       70.5,
+       65.0,
+       -274.5
       ]
      ],
      "doors": [],
-     "cells": 41
+     "cells": 46
     }
    },
    "ambient": true
@@ -20839,7 +20665,7 @@
      "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "well",
@@ -20982,7 +20808,6 @@
      "kind": "main",
      "acts": [
       "carry",
-      "feed_hens",
       "look"
      ],
      "talk": true,
@@ -21022,7 +20847,11 @@
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "talk": false,
+     "work_yaw": -45.0,
+     "work_acts": [
+      "eat"
+     ]
     },
     "home": {
      "at": [
@@ -21281,17 +21110,24 @@
     },
     "break": {
      "at": [
-      210.5,
+      211.5,
       71.0,
-      -192.5
+      -191.5
      ],
-     "yaw": -90.0,
+     "yaw": 0.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
+     "pose": "sit",
+     "seat": [
+      211.98,
+      71.54,
+      -192.5,
+      0.0
+     ],
      "talk": false
     },
     "home": {
@@ -21363,19 +21199,14 @@
     "break>main": {
      "way": [
       [
-       210.5,
+       211.5,
        71.0,
-       -192.5
+       -191.5
       ],
       [
-       210.5,
+       208.5,
        71.0,
        -190.5
-      ],
-      [
-       200.5,
-       71.0,
-       -192.5
       ],
       [
        198.5,
@@ -21395,7 +21226,7 @@
        -194
       ]
      ],
-     "cells": 21
+     "cells": 20
     },
     "home>main": {
      "way": [
@@ -21443,18 +21274,25 @@
     },
     "break": {
      "at": [
-      43.5,
+      44.5,
       85.0,
-      205.5
+      207.5
      ],
-     "yaw": 0.0,
+     "yaw": -90.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      43.5,
+      85.54,
+      207.34,
+      -90.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -21527,9 +21365,14 @@
     "break>main": {
      "way": [
       [
-       43.5,
+       44.5,
        85.0,
-       205.5
+       207.5
+      ],
+      [
+       47.5,
+       85.0,
+       199.5
       ],
       [
        48.5,
@@ -21538,7 +21381,7 @@
       ]
      ],
      "doors": [],
-     "cells": 24
+     "cells": 26
     },
     "home>main": {
      "way": [
@@ -21581,9 +21424,9 @@
     },
     "break": {
      "at": [
-      41.5,
+      44.5,
       85.0,
-      207.5
+      208.5
      ],
      "yaw": -90.0,
      "kind": "break",
@@ -21592,7 +21435,14 @@
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      43.5,
+      85.54,
+      208.02,
+      -90.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -21665,14 +21515,14 @@
     "break>main": {
      "way": [
       [
-       41.5,
+       44.5,
        85.0,
-       207.5
+       208.5
       ],
       [
-       41.5,
+       47.5,
        85.0,
-       204.5
+       198.5
       ],
       [
        48.5,
@@ -21681,7 +21531,7 @@
       ]
      ],
      "doors": [],
-     "cells": 21
+     "cells": 22
     },
     "home>main": {
      "way": [
@@ -21716,7 +21566,6 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "haul_net",
       "mend_net",
       "look"
      ],
@@ -21837,7 +21686,11 @@
      ],
      "by": "gullrest_boats/fisher_rower",
      "scene": "gullrest_boats",
-     "talk": false
+     "talk": false,
+     "work_yaw": 90.0,
+     "work_acts": [
+      "gut_fish"
+     ]
     }
    },
    "hours": [
@@ -21857,13 +21710,13 @@
     ],
     [
      15667,
-     22463,
+     22689,
      [
       "home"
      ]
     ],
     [
-     22463,
+     22689,
      23867,
      [
       "jetty"
@@ -22198,7 +22051,6 @@
      "yaw": -180.0,
      "kind": "main",
      "acts": [
-      "haul_net",
       "mend_net",
       "look"
      ],
@@ -22319,7 +22171,11 @@
      ],
      "by": "gullrest_boats/fisher_rower",
      "scene": "gullrest_boats",
-     "talk": false
+     "talk": false,
+     "work_yaw": 90.0,
+     "work_acts": [
+      "gut_fish"
+     ]
     }
    },
    "hours": [
@@ -22339,13 +22195,13 @@
     ],
     [
      15666,
-     22529,
+     22738,
      [
       "home"
      ]
     ],
     [
-     22529,
+     22738,
      23986,
      [
       "jetty"
@@ -22670,25 +22526,31 @@
      "yaw": -90.0,
      "kind": "main",
      "acts": [
-      "hammer",
       "look"
      ],
      "talk": true
     },
     "break": {
      "at": [
-      -96.5,
+      -98.5,
       67.0,
-      -371.5
+      -370.5
      ],
-     "yaw": 90.0,
+     "yaw": 0.0,
      "kind": "break",
      "acts": [
       "eat",
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "pose": "sit",
+     "seat": [
+      -98.34,
+      67.54,
+      -371.5,
+      0.0
+     ],
+     "talk": true
     },
     "home": {
      "at": [
@@ -22759,9 +22621,9 @@
     "break>main": {
      "way": [
       [
-       -96.5,
+       -98.5,
        67.0,
-       -371.5
+       -370.5
       ],
       [
        -76.5,
@@ -22775,7 +22637,7 @@
       ]
      ],
      "doors": [],
-     "cells": 24
+     "cells": 26
     },
     "home>main": {
      "way": [
@@ -22874,18 +22736,21 @@
         -354.5
        ]
       ]
-     }
+     },
+     "work_yaw": 0.0,
+     "work_acts": [
+      "gut_fish"
+     ]
     },
     "break": {
      "at": [
-      -99.5,
+      -96.5,
       67.0,
-      -373.5
+      -371.5
      ],
-     "yaw": -26.6,
+     "yaw": 90.0,
      "kind": "break",
      "acts": [
-      "eat",
       "look"
      ],
      "by": "bench",
@@ -22960,19 +22825,14 @@
     "break>main": {
      "way": [
       [
-       -99.5,
+       -96.5,
        67.0,
-       -373.5
+       -371.5
       ],
       [
-       -99.5,
+       -94.5,
        67.0,
-       -370.5
-      ],
-      [
-       -91.5,
-       67.0,
-       -361.5
+       -363.5
       ],
       [
        -82.5,
@@ -22980,14 +22840,8 @@
        -357.5
       ]
      ],
-     "doors": [
-      [
-       -100,
-       67,
-       -373
-      ]
-     ],
-     "cells": 23
+     "doors": [],
+     "cells": 21
     },
     "home>main": {
      "way": [
@@ -23043,18 +22897,21 @@
      "yaw": 0.0,
      "kind": "main",
      "acts": [
-      "mend_net",
-      "haul_net"
+      "mend_net"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": -180.0,
+     "work_acts": [
+      "mend_net"
+     ]
     },
     "break": {
      "at": [
-      -97.5,
+      -99.5,
       67.0,
-      -369.5
+      -373.5
      ],
-     "yaw": 153.4,
+     "yaw": -26.6,
      "kind": "break",
      "acts": [
       "eat",
@@ -23132,9 +22989,19 @@
     "break>main": {
      "way": [
       [
-       -97.5,
+       -99.5,
        67.0,
-       -369.5
+       -373.5
+      ],
+      [
+       -99.5,
+       67.0,
+       -370.5
+      ],
+      [
+       -96.5,
+       67.0,
+       -370.5
       ],
       [
        -89.5,
@@ -23142,8 +23009,14 @@
        -379.5
       ]
      ],
-     "doors": [],
-     "cells": 11
+     "doors": [
+      [
+       -100,
+       67,
+       -373
+      ]
+     ],
+     "cells": 16
     },
     "home>main": {
      "way": [
@@ -23208,7 +23081,13 @@
       "count",
       "serve"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": -180.0,
+     "work_acts": [
+      "arrange",
+      "count",
+      "serve"
+     ]
     },
     "break": {
      "at": [
@@ -23219,8 +23098,8 @@
      "yaw": 90.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -23494,7 +23373,13 @@
       "serve",
       "polish"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": 0.0,
+     "work_acts": [
+      "arrange",
+      "serve",
+      "polish"
+     ]
     },
     "break": {
      "at": [
@@ -23505,8 +23390,8 @@
      "yaw": -180.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -23770,7 +23655,13 @@
       "serve",
       "count"
      ],
-     "talk": true
+     "talk": true,
+     "work_yaw": 0.0,
+     "work_acts": [
+      "arrange",
+      "serve",
+      "count"
+     ]
     },
     "break": {
      "at": [
@@ -23781,8 +23672,8 @@
      "yaw": -135.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -24072,8 +23963,8 @@
      "yaw": 45.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -24249,8 +24140,8 @@
      "yaw": 0.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -24429,7 +24320,11 @@
       "look"
      ],
      "by": "bench",
-     "talk": false
+     "talk": false,
+     "work_yaw": 90.0,
+     "work_acts": [
+      "eat"
+     ]
     },
     "home": {
      "at": [
@@ -24639,11 +24534,11 @@
     },
     "break": {
      "at": [
-      70.5,
+      74.5,
       65.0,
-      -276.5
+      -275.5
      ],
-     "yaw": -45.0,
+     "yaw": 63.4,
      "kind": "break",
      "acts": [
       "eat",
@@ -24664,65 +24559,32 @@
      "by": "home",
      "inside": true,
      "talk": false
-    },
-    "stack": {
-     "at": [
-      94.5,
-      65.0,
-      -299.5
-     ],
-     "yaw": 116.6,
-     "kind": "scene",
-     "acts": [
-      "carry"
-     ],
-     "by": "cog/quay_porter",
-     "scene": "cog",
-     "aux": {
-      "at": [
-       102.5,
-       65.0,
-       -293.5
-      ],
-      "yaw": 0.0,
-      "way": [
-       [
-        94.5,
-        65.0,
-        -299.5
-       ],
-       [
-        101.5,
-        65.0,
-        -294.5
-       ],
-       [
-        102.5,
-        65.0,
-        -293.5
-       ]
-      ]
-     },
-     "talk": true
     }
    },
    "hours": [
     [
+     22500,
+     1000,
+     [
+      "main"
+     ]
+    ],
+    [
+     1000,
      6000,
-     6203,
+     [
+      "main"
+     ]
+    ],
+    [
+     6000,
+     7200,
      [
       "break"
      ]
     ],
     [
-     6203,
-     8363,
-     [
-      "stack"
-     ]
-    ],
-    [
-     8363,
+     7200,
      11500,
      [
       "main"
@@ -24730,45 +24592,40 @@
     ],
     [
      11500,
-     22500,
+     15500,
      [
       "home"
      ]
     ],
     [
+     15500,
      22500,
-     6000,
      [
-      "main"
+      "home"
      ]
     ]
    ],
    "walks": {
-    "break>stack": {
+    "break>main": {
      "way": [
       [
-       70.5,
+       74.5,
        65.0,
-       -276.5
+       -275.5
       ],
       [
-       77.5,
+       95.5,
        65.0,
-       -278.5
+       -295.5
       ],
       [
-       96.5,
+       99.5,
        65.0,
-       -297.5
-      ],
-      [
-       94.5,
-       65.0,
-       -299.5
+       -295.5
       ]
      ],
      "doors": [],
-     "cells": 31
+     "cells": 26
     },
     "home>main": {
      "way": [
@@ -24806,48 +24663,6 @@
       ]
      ],
      "cells": 35
-    },
-    "main>break": {
-     "way": [
-      [
-       99.5,
-       65.0,
-       -295.5
-      ],
-      [
-       95.5,
-       65.0,
-       -295.5
-      ],
-      [
-       76.5,
-       65.0,
-       -277.5
-      ],
-      [
-       70.5,
-       65.0,
-       -276.5
-      ]
-     ],
-     "doors": [],
-     "cells": 30
-    },
-    "main>stack": {
-     "way": [
-      [
-       99.5,
-       65.0,
-       -295.5
-      ],
-      [
-       94.5,
-       65.0,
-       -299.5
-      ]
-     ],
-     "doors": [],
-     "cells": 6
     }
    },
    "ambient": true
@@ -24880,7 +24695,7 @@
      "yaw": 45.0,
      "kind": "break",
      "acts": [
-      "eat",
+      "drink",
       "look"
      ],
      "by": "mark:fountain",
@@ -25066,8 +24881,8 @@
      "yaw": -76.0,
      "kind": "break",
      "acts": [
-      "eat",
-      "look"
+      "look",
+      "chat"
      ],
      "by": "mark:market_cross",
      "talk": false
@@ -26281,7 +26096,7 @@
    "name": "Bram Pitch",
    "title": "Boat Caulker",
    "skin": "life_docker",
-   "hand": "prop:hammer",
+   "hand": "prop:mallet",
    "trade": "caulker",
    "from": "stage note",
    "icon": "OAK_BOAT",
@@ -26765,24 +26580,6 @@
    "in": true
   },
   {
-   "npc": "crane_hand",
-   "role": "cog/crane_hand",
-   "posts": 1,
-   "in": true
-  },
-  {
-   "npc": "dockhand",
-   "role": "cog/dock_hand",
-   "posts": 1,
-   "in": true
-  },
-  {
-   "npc": "egon",
-   "role": "cog/lines",
-   "posts": 2,
-   "in": true
-  },
-  {
    "npc": "gull_rower_a",
    "role": "gullrest_boats/fisher_rower",
    "posts": 4,
@@ -26792,12 +26589,6 @@
    "npc": "gull_rower_b",
    "role": "gullrest_boats/fisher_rower",
    "posts": 4,
-   "in": true
-  },
-  {
-   "npc": "harbourmaster",
-   "role": "cog/harbourmaster",
-   "posts": 1,
    "in": true
   },
   {
@@ -26822,12 +26613,6 @@
    "npc": "lighthouse_keeper",
    "role": "seawatch_light/keeper",
    "posts": 2,
-   "in": true
-  },
-  {
-   "npc": "quay_porter",
-   "role": "cog/quay_porter",
-   "posts": 14,
    "in": true
   },
   {

@@ -126,6 +126,13 @@ ACTS = {
     "polish": "polishes glass and brass",
     "look": "looks about",
     "draw": "draws a bucket of water at the fountain or the well",
+    # round islewalk (2026-12-18): the lines man at the cog's berth and the shipwrights at the slip (ship_tools.py)
+    "make_fast": "makes a ship fast: heaves on the line, then two turns round the bollard",
+    "caulk": "caulks a seam: the iron in the left hand on the seam, three blows of the mallet, a hand along",
+    "adze": "dresses a timber with the adze, slow heavy strokes, a chip off each",
+    "plane": "smooths a plank with the plane, long even strokes",
+    "bore": "bores a trenail hole with the auger",
+    "tar": "tars a seam from the pitch pot",
 }
 
 # ------------------------------------------------------------------------------------------------ the cast
@@ -292,12 +299,21 @@ SIT_ACTS = {"hearth": ["read", "look"], "table": ["eat", "drink"], "desk": ["led
 # same role ends (the walk between lies in the gap), or a walk's time before its window when that was long ago.
 DAY = 24000
 LATE = 400                        # LifePlan.lateness(id, 400)
-DIRECTOR_WALK = 0.075             # LifeDirector's walk, blocks a tick (npc-life.routine-pace 1.0)
+DIRECTOR_WALK = 0.1               # LifeDirector's walk, blocks a tick (npc-life.routine-pace 1.0; round islewalk: 0.1)
 ROLE_GAP = 600                    # posts of one role this near in time: walked from one straight to the next
 ROLE_MAIN_LEG = 48.0              # a role's post this near the main post also gets the walk from main
 TALK_REACH = 4                    # LifeDirector.TALK_REACH: a quest NPC steps this far to a spot with the room
 ROLE_ACTS = {"wait": ["look"], "row": ["look"], "light_fire": ["chop"], "play_tune": ["music"]}
-ROLE_WORK = {"cog/crane_hand": ["look"], "cog/lines": ["mend_net"], "gullrest_boats/fisher_rower": ["gut_fish"]}
+ROLE_WORK = {"cog/crane_hand": ["look"], "cog/lines": ["make_fast"], "gullrest_boats/fisher_rower": ["gut_fish"]}
+# a role's own work by the scene's act (round islewalk): the lines man made the cog fast with a net in his hands; the
+# shipwrights hammered with a smith's hammer and sawed only: now Rivet adzes the timbers, bores the trenail holes and
+# caulks the seams, his apprentice saws, planes and tars (ship_tools.py)
+ROLE_ROLE_ACTS = {("slip/shipwright", "hammer"): ["adze", "caulk", "bore"],
+                  ("slip/apprentice", "saw"): ["saw", "plane", "tar"]}
+# a break's work by where it is taken (round islewalk): on a bench seated with a bite, at a well or a fountain a drink,
+# at a notice board the notices; at the market cross it looks about (a chat where somebody else stands then)
+BREAK_ACTS = {"bench": ["eat", "look"], "well": ["drink", "look"], "mark:fountain": ["drink", "look"],
+              "noticeboard": ["read", "look"], "mark:market_cross": ["look", "chat"]}
 
 # NPCs of the quest plugin's registry that IsleCast seats on their stage notes although no npcs.yml entry names
 # them yet (the harbour market's keepers): they are NPCs of their own, never one of the ambient cast
@@ -399,7 +415,7 @@ TRADES = {
                  "Roses for love, marigolds for luck, thistles for your enemies."],
                 ["Heute früh in Bloomfield geschnitten. Noch nass vom Tau.", "Ein Strauß fürs Haus? Oder für jemanden darin?",
                  "Rosen für die Liebe, Ringelblumen fürs Glück, Disteln für deine Feinde."]),
-    "caulker": ("Boat Caulker", "life_docker", "prop:hammer", "worker", ["hammer", "look"],
+    "caulker": ("Boat Caulker", "life_docker", "prop:mallet", "worker", ["caulk", "look"],
                 ("Bram Pitch", "Old Oakum"),
                 ["Oakum in the seams, pitch on top. Then she floats.", "Tap, tap, tap. A dry boat is a happy boat.",
                  "Mind the pitch pot, it bites."],
@@ -458,6 +474,24 @@ HAND = {
     "weigh": "item:RAW_IRON", "smoke_bees": "prop:smoker", "forage": "prop:basket", "eat": "item:BREAD",
     "drink": "prop:mug", "chat": None, "music": "prop:lute", "read": "item:BOOK", "sharpen": "prop:blade",
     "polish": "prop:rag", "look": None, "draw": "item:BUCKET",
+    "make_fast": "prop:rope", "caulk": "prop:mallet", "adze": "prop:adze", "plane": "prop:plane", "bore": "prop:auger",
+    "tar": "prop:pitch_pot",
+}
+# What a quest NPC holds between its works where its profile's item (LivingNpcProfile: its badge's emblem too) is no
+# tool of its trade (round islewalk, Robb 2026-12-18 at the slip: "geb denen passende tools. keine pickaxe oder so.";
+# the rule since: nobody holds a tool that does not fit its work). The plan carries it ("hand"); the badge keeps its
+# emblem.
+REST_HAND = {
+    "rivet": "prop:mallet",                 # was an iron pickaxe: the shipwright's caulking mallet
+    "booster_tutor": "prop:hammer",         # Temper held an anvil block in his hand
+    "auction_house": "prop:gavel",          # the auctioneer held a golden helmet
+    "egon": "prop:rope",                    # the harbour steward who takes the cog's lines held a chestplate
+    "street_sweeper": "prop:broom",         # an archaeologist's brush
+    "town_crier": "prop:handbell",          # a whole bell block
+    "painter": "prop:brush",                # a framed painting
+    "dust": "item:IRON_SHOVEL",             # the road mender held a block of gravel
+    "shanty_busker": "prop:lute",           # he plays the lute; a goat horn is no lute
+    "timber_clerk": "prop:ledger",          # a clerk with a log in his hand
 }
 # "own": the NPC's own goods (an ambient keeper's hand, else what its profile holds)
 ACTS.update(people.ACTS)                                  # version 2: the new works (the recruits' drill)
@@ -1316,7 +1350,12 @@ class Life:
                                    ordered=bool(spec.get("break")))
             if got:
                 at, yaw, what = got
-                posts["break"] = self.post(at, yaw, COMMON["break"], "break", by=what)
+                seat = self.bench_seat(me, at, main) if what == "bench" else None
+                if seat is not None:                                    # round islewalk: a bite on the bench, seated
+                    at, yaw, extra = seat
+                    posts["break"] = self.post(at, yaw, BREAK_ACTS["bench"], "break", by=what, **extra)
+                else:
+                    posts["break"] = self.post(at, yaw, BREAK_ACTS.get(what, ["look"]), "break", by=what)
                 self.pl.take(at)
         if "sights" in need:
             got = self.gather_post(me, main, ["mark:vista_harbour", "mark:belvedere", "mark:fountain",
@@ -1518,7 +1557,7 @@ class Life:
                     if act == "work":
                         acts += ROLE_WORK.get(rid, ["look"])
                     else:
-                        acts += ROLE_ACTS.get(act, [act])
+                        acts += ROLE_ROLE_ACTS.get((rid, act)) or ROLE_ACTS.get(act, [act])
                 acts = [a for i, a in enumerate(acts) if a not in acts[:i]]
                 key = q["key"] if q["key"] not in posts else "%s_%s" % (r["scene"], q["key"])
                 extra = {"by": rid, "scene": r["scene"]}
@@ -1834,6 +1873,38 @@ class Life:
                 return at, s["yaw"], {"pose": "sit", "seat": [r2(s["x"]), r2(s["y"]), r2(s["z"]), r2(s["yaw"])],
                                       "by": "bench", "acts": ["look"]}
         return None
+
+    def bench_seat(self, me, at, main, reach=3.5):
+        """A free seat of the bench a break is taken at (round islewalk: nobody eats standing before a bench), near
+        the spot gather_post found: (at, yaw, extra) or None."""
+        cand = []
+        for s in self.seats:
+            key = (round(s["x"], 1), round(s["z"], 1))
+            d = math.hypot(s["x"] - at[0], s["z"] - at[2])
+            if key not in self.seat_taken and d <= reach and abs(s["y"] - at[1]) <= 2:
+                cand.append((d, key, s))
+        for d, key, s in sorted(cand, key=lambda c: c[:2]):
+            out = s.get("out") or [s["x"], s["y"], s["z"]]
+            stand = (int(math.floor(out[0])) + 0.5, int(out[1]), int(math.floor(out[2])) + 0.5)
+            if not self.fl.cell_ok(int(math.floor(stand[0])), stand[1], int(math.floor(stand[2])), (me,)):
+                stand = self.beside(me, s["x"], s["z"], int(math.floor(s["y"])))
+            if stand is None or self.reach(main, stand, (me,)) is None:
+                continue
+            if not self.seat_stand_ok(s, stand):
+                continue
+            self.seat_taken.add(key)
+            return stand, s["yaw"], {"pose": "sit", "seat": [r2(s["x"]), r2(s["y"]), r2(s["z"]), r2(s["yaw"])]}
+        return None
+
+    def seat_stand_ok(self, s, stand):
+        """A seat inside a building's box (a bench on a porch under its roof) counts as that building's: the body
+        that sits there must stand up into one of its rooms, the rule check.py's life_rooms keeps. A bench out in the
+        open has no such building and is always fine."""
+        for b in self.pl.buildings:
+            bx = b.get("box") or [0, 0, 0, -1, -1, -1]
+            if bx[0] <= s["x"] < bx[3] + 1 and bx[2] <= s["z"] < bx[5] + 1 and bx[1] <= s["y"] <= bx[4]:
+                return Life.in_room(b, stand)
+        return True
 
     @staticmethod
     def in_room(b, at):
@@ -2593,9 +2664,16 @@ def prop_codes():
     sys.path.insert(0, os.path.join(ITEMS, "tools"))
     try:
         import life_props
-        return dict(sorted(life_props.CODES.items(), key=lambda kv: kv[1]))
+        codes = dict(life_props.CODES)
     except Exception:                                                   # noqa: BLE001
         return {}
+    try:
+        import ship_tools                                               # round islewalk: the shipwrights' tools
+        assert not set(codes) & set(ship_tools.CODES), "a ship tool shares a name with a life prop"
+        codes.update(ship_tools.CODES)
+    except ImportError:
+        pass
+    return dict(sorted(codes.items(), key=lambda kv: kv[1]))
 
 
 # ================================================================================================ out
@@ -2605,6 +2683,7 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
     if os.path.exists(rpath):                                           # scenes.py's roles (places.py runs it first)
         roles = json.load(open(rpath, encoding="utf-8")).get("roles", [])
     L = Life(I, out_dir).build(roles)
+    fitted = fit_acts(I, L, out_dir)
     ev = L.events()
     data = {
         "version": VERSION,
@@ -2648,11 +2727,65 @@ def build(I, rows, out_dir, cfg=OUT, copy=True):
     print("life: %d NPCs (%d with walks), %d ambient, %d walks, %d events, %d scene roles (%d in a day), %d notes" % (
         len(L.npcs), walkers, len(L.cast), sum(len(e["walks"]) for e in L.npcs.values()), len(ev), len(L.scenes),
         sum(1 for r in L.scenes if r["in"]), len(L.bad)))
+    print("life: works %d kept, %d dropped (nothing to act on), %d turned to their thing (work_yaw), %d posts left to "
+          "look about, %d rest hands" % fitted)
     nights = L.nights()
     print("life: at midnight %s; at their posts: %s" % (
         ", ".join("%d %s" % (len(v), k) for k, v in sorted(nights.items()) if k != "away"),
         ", ".join("%s (%s)" % kv for kv in nights.get("away", [])) or "none"))
     return data, L
+
+
+def fit_acts(I, L, out_dir):
+    """Round islewalk (Robb, 2026-12-18: "wenn sie schon ne handlung machen, dann soll auch dort die aktion, position
+    und alles sinn machen"): every work of every post is kept only where its thing stands in front of the post
+    (acts.py). Where the thing stands beside or behind the post within reach (Temper's anvil at his left hand, a stall
+    keeper's stall at her back) the post gets a work facing ("work_yaw", "work_acts"): the NPC turns to it for those
+    works and back afterwards. A chat needs somebody near at the same hours. A post left with no work looks about.
+    Also writes the plan's rest hands (REST_HAND). Returns (kept, dropped, turned, calm, hands)."""
+    import acts as A
+    props = []
+    path = os.path.join(out_dir, "props.json")
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8") as fh:
+            props = json.load(fh).get("props", [])
+    things = A.Things(I.d, props, I.notes, I.marks)
+    kept = dropped = turned = calm = 0
+    for me, e in sorted(L.npcs.items()):
+        for key, p in e["posts"].items():
+            p.pop("work_yaw", None)
+            p.pop("work_acts", None)
+            keep, miss = things.fit(p)
+            if miss:
+                got = things.turn_to(p, miss)
+                if got is not None:
+                    yaw, acts = got
+                    p["work_yaw"], p["work_acts"] = norm_yaw(yaw), acts
+                    keep += acts
+                    turned += 1
+            gone = [a for a in p["acts"] if a not in keep]
+            dropped += len(gone)
+            for a in gone:
+                L.bad.append("%s: post %s: work %s has nothing to act on (needs %s), dropped" % (
+                    me, key, a, "/".join(A.NEEDS.get(a, ()))))
+            p["acts"] = [a for a in p["acts"] if a in keep]
+    mates = A.partners({"npcs": L.npcs})
+    for me, e in sorted(L.npcs.items()):
+        for key, p in e["posts"].items():
+            if "chat" in p["acts"] and not mates.get((me, key)):
+                p["acts"] = [a for a in p["acts"] if a != "chat"]
+                dropped += 1
+                L.bad.append("%s: post %s: nobody to chat with at its hours, chat dropped" % (me, key))
+            if not p["acts"] and p["kind"] not in ("home",) and p.get("pose") != "sleep":
+                p["acts"] = list(A.CALM)
+                calm += 1
+            kept += len(p["acts"])
+    hands = 0
+    for me, hand in REST_HAND.items():
+        if me in L.npcs:
+            L.npcs[me]["hand"] = hand
+            hands += 1
+    return kept, dropped, turned, calm, hands
 
 
 def cast_yaml(L):
@@ -2774,6 +2907,16 @@ def check_life(d, rep, path):
                     me, k, p["at"], p.get("by"), b.get("id")))
     rep.add("life_rooms", not out_of, "%d posts in a building (by its pieces, counters, beds, seats), each in one of "
             "its rooms, never beyond its wall: %s" % (rooms, "; ".join(out_of)[:600] or "all"))
+    # round islewalk (Robb, 2026-12-18: "wenn sie schon ne handlung machen, dann soll auch dort die aktion, position und
+    # alles sinn machen"): every work of every post has the thing it is done at in front of the post (acts.py)
+    import acts as A
+    things = A.Things.of_build(d)
+    bad_acts = A.misfits(data, things)
+    works = sum(len(p.get("acts", [])) for e in data["npcs"].values() for p in e["posts"].values())
+    rep.add("life_acts", not bad_acts, "%d works at %d posts, each with its thing in front (a bench, an anvil, a counter, "
+            "a net, water, a seat, somebody to talk to ...): %s" % (
+                works, sum(len(e["posts"]) for e in data["npcs"].values()),
+                "; ".join("%s %s %s (needs %s)" % b for b in bad_acts)[:900] or "all"))
 
 
 def keeper_clashes(data, stages, slack=500):
