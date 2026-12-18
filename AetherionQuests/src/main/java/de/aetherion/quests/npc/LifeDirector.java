@@ -1105,7 +1105,7 @@ public final class LifeDirector {
         if (target == null || pts == null || pts.size() < 2) {
             return false;
         }
-        List<Location> way = new ArrayList<>();
+        List<Location> way = new ArrayList<>(backToPost(a, a.post()));
         for (int i = 1; i < pts.size(); i++) {
             way.add(loc(pts.get(i), 0f));
         }
@@ -1151,14 +1151,22 @@ public final class LifeDirector {
      * its body square to it, as a person steps up to a bench. A sitter's or sleeper's post is left as it is.
      */
     private void squareOnto(Actor a, List<Location> way, LifePlan.Post target) {
-        if (target == null || way.isEmpty() || target.sits() || target.sleeps() || target.rides()) {
+        if (target == null || target.sits() || target.sleeps() || target.rides()) {
+            return;
+        }
+        squareOnto(a, way, target.faces());
+    }
+
+    /** The last step of {@code way} comes along {@code facing} where the floor allows (a post, a work spot). */
+    void squareOnto(Actor a, List<Location> way, float facing) {
+        if (way.isEmpty()) {
             return;
         }
         Location end = way.get(way.size() - 1);
         Location before = way.size() >= 2 ? way.get(way.size() - 2) : a.pos;
         for (double back : new double[] {0.9, 0.6}) {
             double[] p = Gait.approach(new double[] {before.getX(), before.getY(), before.getZ()},
-                    new double[] {end.getX(), end.getY(), end.getZ()}, target.faces(), back, 35f);
+                    new double[] {end.getX(), end.getY(), end.getZ()}, facing, back, 35f);
             if (p == null) {
                 return;
             }
@@ -1168,6 +1176,47 @@ public final class LifeDirector {
                 return;
             }
         }
+    }
+
+    /**
+     * The steps from where it stands back onto its post's spot when a work took it a few steps off (round islewalk:
+     * the post's work way, walked back from its point nearest to the NPC; a talk or a restart stopped it there): empty
+     * when it stands on its spot or its post has no work way (it never left the spot then).
+     */
+    List<Location> backToPost(Actor a, LifePlan.Post here) {
+        if (here == null || a.pos == null || here.workWay().size() < 2) {
+            return List.of();
+        }
+        List<LifePlan.Point> way = here.workWay();
+        if (flat(a.pos, way.get(0)) < 0.36) {
+            return List.of();
+        }
+        int near = 0;
+        double best = Double.MAX_VALUE;
+        for (int i = 0; i < way.size(); i++) {
+            double dd = flat(a.pos, way.get(i));
+            if (dd < best) {
+                best = dd;
+                near = i;
+            }
+        }
+        if (best > 2.5 * 2.5) {
+            return List.of(); // somewhere else altogether (a talk's few steps): the post walk takes it from there
+        }
+        List<Location> out = new ArrayList<>();
+        for (int i = near; i >= 0; i--) {
+            if (i == near && best < 0.04) {
+                continue;
+            }
+            out.add(loc(way.get(i), 0f));
+        }
+        return out;
+    }
+
+    private static double flat(Location at, LifePlan.Point p) {
+        double dx = at.getX() - p.x();
+        double dz = at.getZ() - p.z();
+        return dx * dx + dz * dz;
     }
 
     /** A straight line on the floor at one height from a to b (a body's footing all the way, no step up or down). */
@@ -1497,7 +1546,7 @@ public final class LifeDirector {
             // round islewalk: a wide turn on the spot is made as people make it, with a little shuffle of the feet;
             // a head alone turned that far leaves the body fifty degrees behind it on the client
             a.anchor = a.pos.clone();
-            a.turnSteps = Math.max(a.turnSteps, 5);
+            a.turnSteps = Gait.pivotSteps(a.turnSteps);
         }
     }
 

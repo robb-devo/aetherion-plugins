@@ -42,7 +42,8 @@ class GaitTest {
         assertTrue(g.done());
         assertEquals(15.5, last[0], 1e-9);
         assertEquals(8.5, last[2], 1e-9);
-        assertEquals(23.0, g.length(), 1e-9);
+        // the two right-angled corners are walked round: a little shorter than the 23 blocks of their points
+        assertTrue(g.length() < 23.0 && g.length() > 22.6, "the way's length " + g.length());
     }
 
     @Test
@@ -122,6 +123,37 @@ class GaitTest {
     }
 
     @Test
+    void cornersAreWalkedRoundNotCut() {
+        java.util.List<double[]> way = new java.util.ArrayList<>();
+        java.util.List<Integer> legs = new java.util.ArrayList<>();
+        double[][] pts = {{0.5, 65, 0.5}, {10.5, 65, 0.5}, {10.5, 65, 8.5}, {10.7, 65, 9.5}};
+        Gait.round(pts, way, legs);
+        assertEquals(0.5, way.get(0)[0], 1e-12);
+        assertEquals(10.7, way.get(way.size() - 1)[0], 1e-12, "the way ends on its last point");
+        for (double[] p : way) {
+            // never further inside the corner (10.5, 0.5) than 0.16 blocks: the way's clearance holds
+            double off = Math.hypot(p[0] - 10.5, p[2] - 0.5);
+            if (off < Gait.ROUND) {
+                assertTrue(p[0] <= 10.5 + 1e-9 && p[2] >= 0.5 - 1e-9 && 10.5 - p[0] + p[2] - 0.5 >= 0.0);
+                assertTrue(Math.abs((10.5 - p[0]) - (p[2] - 0.5)) <= 0.45 && off >= 0.15, "cut too deep: " + off);
+            }
+        }
+        // the slight bend at (10.5, 8.5) (11 degrees) is rounded, a straight point would be kept
+        int bend = 0;
+        for (double[] p : way) {
+            bend += Math.abs(p[2] - 8.5) < 0.6 && Math.abs(p[0] - 10.5) < 0.3 ? 1 : 0;
+        }
+        assertTrue(bend > 1);
+        // the legs: the points of the way as given, walked toward in turn
+        int last = 0;
+        for (int leg : legs) {
+            assertTrue(leg >= last && leg <= 2, "the leg went back: " + legs);
+            last = leg;
+        }
+        assertEquals(2, last);
+    }
+
+    @Test
     void theLastStepComesAlongThePostsFacing() {
         // a post at (5.5, 9.5) facing south (yaw 0): a way coming in from the west needs a step from the north
         double[] p = Gait.approach(new double[] {0.5, 65, 9.5}, new double[] {5.5, 65, 9.5}, 0f, 0.9, 35f);
@@ -137,18 +169,112 @@ class GaitTest {
         assertEquals(0.0, Gait.pivot(0.0), 1e-12);
         assertEquals(0.0, Gait.pivot(1.0), 1e-12);
         assertEquals(-1.0, Gait.pivot(0.5), 1e-12);
-        // out and in again over the five 2-tick steps of a turn: fast enough for the client to turn the body (more
-        // than 0.05 blocks a tick on the average), never a jump
-        int steps = 5;
-        double path = 0.0;
-        double prev = 0.0;
-        for (int i = 1; i <= steps; i++) {
-            double now = Gait.PIVOT * Gait.pivot(i / (double) steps);
-            assertTrue(Math.abs(now - prev) <= Gait.PIVOT, "pivot jumped");
-            path += Math.abs(now - prev);
-            prev = now;
+        // out and in again over the turn's 2-tick steps (always an even number): every step the same share, fast
+        // enough each tick for the client to turn the body (more than 0.05 blocks a tick), never a jump
+        for (int asked : new int[] {1, 5, 6, 9, 12}) {
+            int steps = Gait.pivotSteps(asked);
+            assertEquals(0, steps % 2, "an odd pivot stands still halfway");
+            assertTrue(steps >= Gait.PIVOT_STEPS && steps >= asked);
+            double prev = 0.0;
+            for (int i = 1; i <= steps; i++) {
+                double now = Gait.PIVOT * Gait.pivot(i / (double) steps);
+                double rate = Math.abs(now - prev) / TICKS;
+                if (steps == Gait.PIVOT_STEPS) {
+                    assertTrue(rate > 0.05, "too slow to turn the body: " + rate + " at step " + i);
+                }
+                assertTrue(Math.abs(now - prev) <= Gait.PIVOT / 2, "pivot jumped");
+                prev = now;
+            }
+            assertEquals(0.0, prev, 1e-12, "the pivot ends off its spot");
         }
-        assertTrue(path / (steps * TICKS) > 0.04, "too slow to turn the body: " + path / (steps * TICKS));
+    }
+
+    /**
+     * What a 1.21.1 client makes of the steps: every teleport (one each {@link LifeDirector#PERIOD} ticks) is glided to
+     * over three ticks (LivingEntity#lerpTo with 3 steps, as ClientPacketListener#handleTeleportEntity asks), and the
+     * limb swing of a remote player eases toward min(4 x blocks moved that tick, 1) by 0.4 a tick
+     * (LivingEntity#calculateEntityAnimation, WalkAnimationState#update). Its legs swing by that, its stride's
+     * frequency by the sum of it.
+     */
+    private static final class Client {
+        double x;
+        double z;
+        double tx;
+        double tz;
+        int lerp;
+        double limbs;
+
+        Client(double x, double z) {
+            this.x = x;
+            this.z = z;
+            this.tx = x;
+            this.tz = z;
+        }
+
+        void teleport(double nx, double nz) {
+            tx = nx;
+            tz = nz;
+            lerp = 3;
+        }
+
+        /** One client tick: blocks moved. */
+        double tick() {
+            double ox = x;
+            double oz = z;
+            if (lerp > 0) {
+                x += (tx - x) / lerp;
+                z += (tz - z) / lerp;
+                lerp--;
+            }
+            double moved = Math.hypot(x - ox, z - oz);
+            limbs += (Math.min(1.0, moved * 4.0) - limbs) * 0.4;
+            return moved;
+        }
+    }
+
+    @Test
+    void theClientSeesASteadyStride() {
+        Gait g = zigzag();
+        Client c = new Client(0.5, 0.5);
+        java.util.List<Double> limbs = new java.util.ArrayList<>();
+        java.util.List<Double> moved = new java.util.ArrayList<>();
+        int tick = 0;
+        while (tick < 2000 && (!g.done() || tick % TICKS != 0 || limbs.size() < 2 || limbs.get(limbs.size() - 1) > 0.01)) {
+            if (tick % TICKS == 0 && !g.done()) {
+                double[] p = g.step(TICKS, 0f);
+                c.teleport(p[0], p[2]);
+            }
+            moved.add(c.tick());
+            limbs.add(c.limbs);
+            tick++;
+        }
+        int n = limbs.size();
+        double stride = Math.min(1.0, 4.0 * PACE);
+        double most = 0.0;
+        for (int i = 1; i < n; i++) {
+            double jerk = Math.abs(limbs.get(i) - limbs.get(i - 1));
+            most = Math.max(most, jerk);
+            // setting off: the swing grows by at most a seventh of the stride a tick; the stop is a step, the client's
+            // easing settles the legs over the next few ticks (a player who stops drops from a full stride)
+            assertTrue(jerk <= (i < 40 ? stride / 7.0 : 0.12), "the limbs jerked by " + jerk + " at tick " + i);
+        }
+        int still = n - 1;
+        while (still > 0 && moved.get(still - 1) == 0.0) {
+            still--;
+        }
+        assertTrue(limbs.get(Math.min(n - 1, still + 6)) <= 0.05, "the legs swung on for more than six ticks");
+        // cruising (past the ease, before the stop): a steady stride, and fast enough each tick for the client to turn
+        // the body along the way (more than 0.05 blocks a tick)
+        // round the corners too (Gait.round: walked round, the stride dips by about a twentieth there; a
+        // right angle walked onto its point and off again dipped the stride by a fifth)
+        int walked = (int) Math.ceil(g.length() / PACE);
+        for (int i = 25; i < walked - 25; i++) {
+            assertEquals(stride, limbs.get(i), 0.06 * stride, "an uneven stride at tick " + i);
+            assertTrue(moved.get(i) > 0.05, "too slow to turn the body at tick " + i + ": " + moved.get(i));
+        }
+        // and it comes to rest: the legs stop with the feet
+        assertTrue(limbs.get(n - 1) <= 0.01, "the legs kept swinging after the stop");
+        assertTrue(most > 0.0, "the legs never moved");
     }
 
     @Test

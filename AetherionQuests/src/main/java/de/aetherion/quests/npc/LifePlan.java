@@ -27,6 +27,16 @@ public final class LifePlan {
     /** Ticks in a Minecraft day; 0 is 06:00, 6000 noon, 12000 dusk, 18000 midnight. */
     public static final int DAY = 24000;
 
+    /**
+     * Every work LifeWork makes (its switch; a work it does not know is a look about). LifePlanTest: none of the
+     * plan's works falls through to a look (round islewalk: the recruits' drill did).
+     */
+    public static final java.util.Set<String> WORKS = java.util.Set.of(
+            "ledger", "read", "count", "serve", "arrange", "carry", "sack", "sweep", "hammer", "saw", "mend_sail",
+            "mend_net", "haul_net", "gut_fish", "fish_line", "light_lamp", "ring_bell", "announce", "feed_hens",
+            "spyglass", "paint", "chop", "weigh", "smoke_bees", "forage", "eat", "drink", "draw", "chat", "music",
+            "sharpen", "polish", "make_fast", "caulk", "adze", "plane", "bore", "tar", "drill", "look");
+
     public record Point(double x, double y, double z) {
         public double distance(Point o) {
             double dx = x - o.x;
@@ -65,18 +75,28 @@ public final class LifePlan {
      */
     public record Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
                        Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn,
-                       Float workYaw, List<String> workActs) {
+                       Float workYaw, List<String> workActs, List<Point> workWay) {
 
         /** A version 1 post: it stands. */
         public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
                     Aux aux, Point lamp) {
-            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, "stand", null, null, null, null, null, List.of());
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, "stand", null, null, null, null, null, List.of(),
+                    List.of());
         }
 
         /** A version 2 post without a work facing of its own. */
         public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
                     Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn) {
-            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, pose, seat, bed, ride, lampOn, null, List.of());
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, pose, seat, bed, ride, lampOn, null, List.of(),
+                    List.of());
+        }
+
+        /** A version 2 post whose works are all done on its own spot. */
+        public Post(String key, Point at, float yaw, String kind, List<String> acts, boolean talk, boolean inside,
+                    Aux aux, Point lamp, String pose, Spot seat, Spot bed, Ride ride, Boolean lampOn, Float workYaw,
+                    List<String> workActs) {
+            this(key, at, yaw, kind, acts, talk, inside, aux, lamp, pose, seat, bed, ride, lampOn, workYaw, workActs,
+                    List.of());
         }
 
         /**
@@ -87,6 +107,17 @@ public final class LifePlan {
          */
         public float workFacing(String act) {
             return workYaw != null && act != null && workActs != null && workActs.contains(act) ? workYaw : faces();
+        }
+
+        /**
+         * The few steps to where a work's thing is (round islewalk, life.py work_spot: the fishmonger's table behind her
+         * stage, a bench three steps off): the way from the post to the work spot (the post first) when {@code act} is
+         * done there, else an empty list (it works on its post). It walks there, works facing {@link #workFacing} and
+         * walks back.
+         */
+        public List<Point> workWay(String act) {
+            return workWay != null && workWay.size() >= 2 && workYaw != null && act != null && workActs != null
+                    && workActs.contains(act) ? workWay : List.of();
         }
 
         public boolean main() {
@@ -437,7 +468,7 @@ public final class LifePlan {
                         !p.has("talk") || p.get("talk").getAsBoolean(), p.has("inside") && p.get("inside").getAsBoolean(),
                         aux, p.has("lamp") ? point(p.getAsJsonArray("lamp")) : null,
                         str(p, "pose", "stand").toLowerCase(Locale.ROOT), seat, bed, ride, lampOn, workYaw,
-                        strings(p, "work_acts")));
+                        strings(p, "work_acts"), points(p, "work_way")));
             }
         }
         List<Hour> hours = new ArrayList<>();

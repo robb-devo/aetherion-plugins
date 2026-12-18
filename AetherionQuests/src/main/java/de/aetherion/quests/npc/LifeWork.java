@@ -43,7 +43,7 @@ final class LifeWork {
     /** One work in progress: steps at ticks of its own clock (the clock stands while it walks). */
     static final class Job {
         final String act;
-        final int length;
+        int length;
         final List<Step> steps = new ArrayList<>();
         int next;
         int clock;
@@ -119,6 +119,21 @@ final class LifeWork {
             a.nextWork = d.now + 400;
             return;
         }
+        List<Location> back = d.backToPost(a, post);
+        if (!back.isEmpty()) {
+            // stopped at its work spot (a talk): onto its post's spot first, then the next work
+            Job j = new Job("look", 8);
+            at(j, 0, () -> {
+                j.away = true;
+                walk(a, j, back);
+            });
+            at(j, 2, () -> {
+                j.away = false;
+                d.turn(a, post.faces(), 0f, 5);
+            });
+            a.job = j;
+            return;
+        }
         ThreadLocalRandom r = ThreadLocalRandom.current();
         String act = acts.get(Math.floorMod(a.act++, acts.size()));
         if (acts.size() > 2 && r.nextInt(4) == 0) {
@@ -138,8 +153,51 @@ final class LifeWork {
             return;
         }
         j.steps.sort(Comparator.comparingInt(Step::at));
+        List<LifePlan.Point> spot = post.workWay(act);
+        if (act.equals(j.act) && !spot.isEmpty()) {
+            toSpot(a, j, spot, post.workFacing(act), post.faces());
+        }
         a.job = j;
         d.turnToPlayer(a, false);
+    }
+
+    /**
+     * Round islewalk (Robb, 2026-12-18: "wenn sie schon ne handlung machen, dann soll auch dort die aktion, position
+     * und alles sinn machen"): a work whose thing stands a few steps off the post (life.py work_spot) is done there:
+     * the NPC walks over, its last step along the work's facing, takes the tool up there, works, and walks back to
+     * its post. The work's own steps wait for the walk (the clock stands while it walks).
+     */
+    private void toSpot(LifeDirector.Actor a, Job j, List<LifePlan.Point> way, float facing, float home) {
+        List<Location> out = new ArrayList<>();
+        for (int i = 1; i < way.size(); i++) {
+            out.add(d.loc(way.get(i), 0f));
+        }
+        List<Location> back = new ArrayList<>();
+        for (int i = way.size() - 2; i >= 0; i--) {
+            back.add(d.loc(way.get(i), 0f));
+        }
+        int go = 2;
+        List<Step> work = new ArrayList<>(j.steps);
+        j.steps.clear();
+        j.steps.add(new Step(0, () -> {
+            j.away = true;
+            d.squareOnto(a, out, facing);
+            walk(a, j, out);
+        }));
+        for (Step st : work) {
+            j.steps.add(new Step(st.at() + go, st.run()));
+        }
+        int done = j.length + go;
+        j.steps.add(new Step(done, () -> {
+            hold(a, null);
+            d.squareOnto(a, back, home);
+            walk(a, j, back);
+        }));
+        j.steps.add(new Step(done + 2, () -> {
+            j.away = false;
+            d.turn(a, home, 0f, 5);
+        }));
+        j.length = done + 10;
     }
 
     void tick(LifeDirector.Actor a) {
@@ -317,6 +375,14 @@ final class LifeWork {
             case "tar" -> beats(a, act, "prop:pitch_pot", 0f, 35f, 5, 18, 12, k -> {
                 swing(a);
                 sprite(Vfx.Sprite.DROP, front(a, 0.7, 0.8), TAR, 1, 0.08, 0.05, up(-0.03), 14);
+            });
+            // the recruits at the drill post: the wooden sword at the dummy, cut and thrust (people.py's drill)
+            case "drill" -> beats(a, act, "item:WOODEN_SWORD", 0f, 10f, 6, 14, 10, k -> {
+                swing(a);
+                if (k % 2 == 0) {
+                    sound(a, "weapon.axe_lodge", 0.16f, 1.5f + 0.05f * k);
+                    Vfx.chips(front(a, 0.9, 1.1), PLANKS, 2, 0.1);
+                }
             });
             default -> gaze(a);
         };

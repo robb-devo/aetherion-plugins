@@ -31,17 +31,28 @@ final class Gait {
     /** The most a walker's head turns off its way toward someone it passes. */
     static final float GLANCE_MAX = 45f;
     /**
-     * How far a pivot on the spot moves the feet at most: at the pivot's even pace (out and in over five 2-tick steps)
-     * 0.06 blocks a tick, above the 0.05 at which the client turns a remote player's body toward its motion.
+     * How far a pivot on the spot moves the feet at most: out and in over at least six 2-tick steps, an even share each
+     * step, 0.06 blocks a tick, above the 0.05 at which the client turns a remote player's body toward its motion.
      */
-    static final double PIVOT = 0.3;
+    static final double PIVOT = 0.36;
+    /** The fewest 2-tick steps of a pivot (an even number: the feet never stand still halfway). */
+    static final int PIVOT_STEPS = 6;
     /** A turn on the spot wider than this is made with a pivot. */
     static final float PIVOT_ABOVE = 60f;
+
+    /** How far before and after a corner its rounding starts (at most half of either leg), blocks. */
+    static final double ROUND = 0.45;
+    /** Corners turning less than this are walked straight through. */
+    static final double ROUND_ABOVE = 10.0;
+    /** Points of a corner's curve. */
+    private static final int ROUND_POINTS = 6;
 
     private final double[] xs;
     private final double[] ys;
     private final double[] zs;
     private final double[] cum;
+    /** For each point of the rounded way: the leg of the way as given it lies on (its point after it, from 0). */
+    private final int[] owner;
     private final double length;
     private final double cruise;
     private double s;
@@ -55,15 +66,21 @@ final class Gait {
      * @param yaw    the way it faces at the start
      */
     Gait(double[][] pts, double cruise, float yaw) {
-        int n = pts.length;
+        java.util.List<double[]> way = new java.util.ArrayList<>();
+        java.util.List<Integer> legs = new java.util.ArrayList<>();
+        round(pts, way, legs);
+        int n = way.size();
         xs = new double[n];
         ys = new double[n];
         zs = new double[n];
         cum = new double[n];
+        owner = new int[n];
         for (int i = 0; i < n; i++) {
-            xs[i] = pts[i][0];
-            ys[i] = pts[i][1];
-            zs[i] = pts[i][2];
+            double[] p = way.get(i);
+            xs[i] = p[0];
+            ys[i] = p[1];
+            zs[i] = p[2];
+            owner[i] = legs.get(i);
             if (i > 0) {
                 cum[i] = cum[i - 1] + Math.hypot(xs[i] - xs[i - 1], zs[i] - zs[i - 1]);
             }
@@ -93,9 +110,66 @@ final class Gait {
         return s >= length - 1e-9;
     }
 
-    /** The point it walks toward now: index into the way without its start (way[0] is the first point after it). */
+    /**
+     * The point of the way as given that it walks toward now: index into the way without its start (way[0] is the
+     * first point after it). On a corner's curve: the point after the corner once it is halfway round.
+     */
     int leg() {
-        return seg;
+        return owner[Math.min(owner.length - 1, seg + 1)];
+    }
+
+    /**
+     * The way with its corners rounded (round islewalk): a person walks round a corner, not onto its point and off at
+     * a right angle; and a remote player glided to points on a right angle moves less each tick there (the client
+     * swings its limbs by that). Each corner of more than {@link #ROUND_ABOVE} degrees becomes a short curve from
+     * {@link #ROUND} blocks before it to as far after it (at most half of either leg): a right angle's arc passes 0.19
+     * blocks inside the corner's point. {@code legs} gets, for each point, the index of the point of the given way it walks toward.
+     */
+    static void round(double[][] pts, java.util.List<double[]> out, java.util.List<Integer> legs) {
+        int n = pts.length;
+        if (n == 0) {
+            return;
+        }
+        out.add(pts[0].clone());
+        legs.add(0);
+        for (int i = 1; i < n - 1; i++) {
+            double[] p = pts[i - 1];
+            double[] v = pts[i];
+            double[] q = pts[i + 1];
+            double l1 = Math.hypot(v[0] - p[0], v[2] - p[2]);
+            double l2 = Math.hypot(q[0] - v[0], q[2] - v[2]);
+            double turn = l1 < 1e-6 || l2 < 1e-6 ? 0.0 : Math.abs(wrap((float) Math.toDegrees(
+                    Math.atan2(q[2] - v[2], q[0] - v[0]) - Math.atan2(v[2] - p[2], v[0] - p[0]))));
+            double t = Math.min(ROUND, Math.min(l1, l2) / 2.0);
+            if (turn < ROUND_ABOVE || t < 0.05) {
+                out.add(v.clone());
+                legs.add(i - 1);
+                continue;
+            }
+            // a circular arc from t before the corner to t after it: an even curve, so even steps along it
+            double ux = (v[0] - p[0]) / l1;
+            double uz = (v[2] - p[2]) / l1;
+            double wx = (q[0] - v[0]) / l2;
+            double wz = (q[2] - v[2]) / l2;
+            double side = Math.signum(ux * wz - uz * wx);
+            double nx = -uz * side;
+            double nz = ux * side;
+            double rad = Math.toRadians(turn);
+            double r = t / Math.tan(rad / 2.0);
+            double ax = v[0] - ux * t;
+            double az = v[2] - uz * t;
+            for (int k = 0; k <= ROUND_POINTS; k++) {
+                double phi = rad * k / ROUND_POINTS;
+                double along = r * Math.sin(phi);
+                double in = r * (1.0 - Math.cos(phi));
+                out.add(new double[] {ax + ux * along + nx * in, v[1], az + uz * along + nz * in});
+                legs.add(2 * k < ROUND_POINTS ? i - 1 : i);
+            }
+        }
+        if (n > 1) {
+            out.add(pts[n - 1].clone());
+            legs.add(n - 2);
+        }
     }
 
     /** The pace the gait wants at distance {@code at} along the way: eased in from the start, eased out to the stop. */
@@ -198,6 +272,12 @@ final class Gait {
         }
         double r = Math.toRadians(facing);
         return new double[] {post[0] + Math.sin(r) * back, post[1], post[2] - Math.cos(r) * back};
+    }
+
+    /** The 2-tick steps of a pivot for a turn of {@code steps}: at least {@link #PIVOT_STEPS}, always even. */
+    static int pivotSteps(int steps) {
+        int n = Math.max(steps, PIVOT_STEPS);
+        return n + (n % 2);
     }
 
     /**
