@@ -281,7 +281,9 @@ public class AnimalZoneService implements Runnable {
     }
 
     private boolean isManaged(Entity entity) {
-        return entity instanceof Animals && MIX.containsKey(entity.getType()) && entity.isValid();
+        // the island's herds are never claimed, trimmed or culled by a zone (round islewalk)
+        return entity instanceof Animals && MIX.containsKey(entity.getType()) && entity.isValid()
+                && !IslandFauna.isHerd(entity);
     }
 
     private List<LivingEntity> tagged(AnimalZone zone, World world) {

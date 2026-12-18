@@ -236,6 +236,8 @@ public class AetherionItems extends JavaPlugin {
         // land animals on the main island's world come only from us (pens, pets, bosses, the Farming events)
         de.aetherion.items.world.LandAnimals.start(this);
         de.aetherion.items.world.AnimalPens animalPens = new de.aetherion.items.world.AnimalPens(this);
+        // a few herds where the island's island.json puts them, kept only near players (round islewalk)
+        startSafely("Island fauna", () -> de.aetherion.items.world.IslandFauna.start(this));
         if (getCommand("handbook") != null) {
             de.aetherion.items.menu.HandbookBook handbook = new de.aetherion.items.menu.HandbookBook();
             getCommand("handbook").setExecutor(handbook);
@@ -706,6 +708,7 @@ public class AetherionItems extends JavaPlugin {
             deepService = null;
         }
         try { de.aetherion.items.story.ExileGates.stop(); } catch (Throwable ignored) { }
+        try { de.aetherion.items.world.IslandFauna.stop(); } catch (Throwable ignored) { }
         if (storySites != null) {
             try { storySites.shutdown(); } catch (Throwable ignored) { }
             storySites = null;
