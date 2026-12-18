@@ -761,9 +761,9 @@ def _crib(w, c):
             if w.is_air(x, L + 1, z):
                 w.set(x, L, z, DECKMIX.at(x, L, z))
     kit.note(c, "cribtable", 78, L + 1, 128, face="south")             # two cells long: 77 and 78
-    for x in (77, 78):
-        kit.note(c, "bench", x, L + 1, 127, face="south")
-        kit.note(c, "bench", x, L + 1, 129, face="north")
+    # one bench along each side of the table (a bench is two cells long: two on a side lay one over the other)
+    kit.note(c, "bench", 78, L + 1, 127, face="south", dx=-0.5)
+    kit.note(c, "bench", 78, L + 1, 129, face="north", dx=-0.5)
     kit.note(c, "cask", 75, L + 1, 130)
     kit.note(c, "coats", 81, L + 2, 128, face="west")
     kit.lamp(c, (x1 + x2) // 2, L + 3, 128, "hang")
