@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "adze": {
+  "cmd": 9691,
+  "foot": 0,
+  "lights": []
+ },
  "ale_table": {
   "cmd": 8794,
   "foot": 0,
@@ -11,6 +16,11 @@
  },
  "antlers": {
   "cmd": 8721,
+  "foot": 0,
+  "lights": []
+ },
+ "auger": {
+  "cmd": 9693,
   "foot": 0,
   "lights": []
  },
@@ -641,6 +651,11 @@
  },
  "cask": {
   "cmd": 8778,
+  "foot": 0,
+  "lights": []
+ },
+ "caulking_iron": {
+  "cmd": 9692,
   "foot": 0,
   "lights": []
  },
@@ -1927,6 +1942,11 @@
   "foot": 0,
   "lights": []
  },
+ "drawknife": {
+  "cmd": 9696,
+  "foot": 0,
+  "lights": []
+ },
  "dummy": {
   "cmd": 8695,
   "foot": 0,
@@ -2373,6 +2393,11 @@
  },
  "gable_hoist": {
   "cmd": 8625,
+  "foot": 0,
+  "lights": []
+ },
+ "gavel": {
+  "cmd": 9694,
   "foot": 0,
   "lights": []
  },
@@ -3377,6 +3402,11 @@
   "foot": 0,
   "lights": []
  },
+ "mallet": {
+  "cmd": 9690,
+  "foot": 0,
+  "lights": []
+ },
  "mill_sails": {
   "cmd": 8484,
   "foot": 0,
@@ -3738,6 +3768,16 @@
   "foot": 0,
   "lights": []
  },
+ "pitch_pot": {
+  "cmd": 9698,
+  "foot": 0,
+  "lights": []
+ },
+ "plane": {
+  "cmd": 9695,
+  "foot": 0,
+  "lights": []
+ },
  "plaque": {
   "cmd": 8624,
   "foot": 0,
@@ -3785,6 +3825,11 @@
  },
  "roll_stand": {
   "cmd": 8709,
+  "foot": 0,
+  "lights": []
+ },
+ "rope": {
+  "cmd": 9697,
   "foot": 0,
   "lights": []
  },

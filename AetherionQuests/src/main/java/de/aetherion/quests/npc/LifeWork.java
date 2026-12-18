@@ -43,7 +43,7 @@ final class LifeWork {
     /** One work in progress: steps at ticks of its own clock (the clock stands while it walks). */
     static final class Job {
         final String act;
-        final int length;
+        int length;
         final List<Step> steps = new ArrayList<>();
         int next;
         int clock;
@@ -52,6 +52,8 @@ final class LifeWork {
         /** Off its post's spot: the work is finished before it goes anywhere else. */
         boolean away;
         boolean using;
+        /** Something put in its left hand for this work (the caulking iron): emptied when the work ends. */
+        boolean offhand;
         final List<Entity> temp = new ArrayList<>();
 
         Job(String act, int length) {
@@ -85,6 +87,7 @@ final class LifeWork {
             Color.fromRGB(0x5AB86A), Color.fromRGB(0xB86AD8)};
     private static final BlockData PLANKS = Material.OAK_PLANKS.createBlockData();
     private static final BlockData LOG = Material.OAK_LOG.createBlockData();
+    private static final Color TAR = Color.fromRGB(0x2A2420);
     private static final String[] VOICES = {"npc.talk_warm", "npc.talk_gruff", "npc.talk_bright", "npc.talk_old"};
     private static final float[][] TUNES = {
             {0.75f, 0.94f, 1.12f, 0.94f, 0.84f, 0.75f, 0.63f, 0.75f},
@@ -101,6 +104,8 @@ final class LifeWork {
 
     private final LifeDirector d;
     private final Map<String, Long> cried = new HashMap<>();
+    /** The work being made right now (its facing: {@link LifePlan.Post#workFacing}). */
+    private String making;
 
     LifeWork(LifeDirector d) {
         this.d = d;
@@ -114,24 +119,85 @@ final class LifeWork {
             a.nextWork = d.now + 400;
             return;
         }
+        List<Location> back = d.backToPost(a, post);
+        if (!back.isEmpty()) {
+            // stopped at its work spot (a talk): onto its post's spot first, then the next work
+            Job j = new Job("look", 8);
+            at(j, 0, () -> {
+                j.away = true;
+                walk(a, j, back);
+            });
+            at(j, 2, () -> {
+                j.away = false;
+                d.turn(a, post.faces(), 0f, 5);
+            });
+            a.job = j;
+            return;
+        }
         ThreadLocalRandom r = ThreadLocalRandom.current();
         String act = acts.get(Math.floorMod(a.act++, acts.size()));
         if (acts.size() > 2 && r.nextInt(4) == 0) {
             act = acts.get(r.nextInt(acts.size()));
         }
         Job j;
+        making = act;
         try {
             j = make(a, post, act);
         } catch (RuntimeException ex) {
             j = null;
+        } finally {
+            making = null;
         }
         if (j == null) {
             a.nextWork = d.now + 200;
             return;
         }
         j.steps.sort(Comparator.comparingInt(Step::at));
+        List<LifePlan.Point> spot = post.workWay(act);
+        if (act.equals(j.act) && !spot.isEmpty()) {
+            toSpot(a, j, spot, post.workFacing(act), post.faces());
+        }
         a.job = j;
         d.turnToPlayer(a, false);
+    }
+
+    /**
+     * Round islewalk (Robb, 2026-12-18: "wenn sie schon ne handlung machen, dann soll auch dort die aktion, position
+     * und alles sinn machen"): a work whose thing stands a few steps off the post (life.py work_spot) is done there:
+     * the NPC walks over, its last step along the work's facing, takes the tool up there, works, and walks back to
+     * its post. The work's own steps wait for the walk (the clock stands while it walks).
+     */
+    private void toSpot(LifeDirector.Actor a, Job j, List<LifePlan.Point> way, float facing, float home) {
+        List<Location> out = new ArrayList<>();
+        for (int i = 1; i < way.size(); i++) {
+            out.add(d.loc(way.get(i), 0f));
+        }
+        List<Location> back = new ArrayList<>();
+        for (int i = way.size() - 2; i >= 0; i--) {
+            back.add(d.loc(way.get(i), 0f));
+        }
+        int go = 2;
+        List<Step> work = new ArrayList<>(j.steps);
+        j.steps.clear();
+        j.steps.add(new Step(0, () -> {
+            j.away = true;
+            d.squareOnto(a, out, facing);
+            walk(a, j, out);
+        }));
+        for (Step st : work) {
+            j.steps.add(new Step(st.at() + go, st.run()));
+        }
+        int done = j.length + go;
+        j.steps.add(new Step(done, () -> {
+            hold(a, null);
+            d.squareOnto(a, back, home);
+            walk(a, j, back);
+        }));
+        j.steps.add(new Step(done + 2, () -> {
+            j.away = false;
+            d.turn(a, home, 0f, 5);
+        }));
+        j.length = done + 10;
     }
 
     void tick(LifeDirector.Actor a) {
@@ -173,6 +239,12 @@ final class LifeWork {
         }
         if (j.using) {
             attribute(a.id, "use_item", "none");
+        }
+        if (j.offhand) {
+            LivingNpcService living = d.plugin.getLivingNpcService();
+            if (living != null) {
+                living.setOffHand(a.id, null);
+            }
         }
         if (j.waiting || j.away) {
             // stopped halfway along its own walk (an escort, a shutdown): the walk ends here
@@ -286,6 +358,32 @@ final class LifeWork {
                 Vfx.spark(front(a, 0.55, 0.95), Vfx.SPARK, 0.08);
             });
             case "polish" -> polish(a);
+            // round islewalk: the lines man at the cog's berth, the shipwrights at the slip (ship_tools.py)
+            case "make_fast" -> makeFast(a);
+            case "caulk" -> caulk(a);
+            case "adze" -> adze(a);
+            case "plane" -> beats(a, act, "prop:plane", 0f, 45f, 6, 16, 10, k -> {
+                swing(a);
+                if (k % 2 == 0) {
+                    sprite(Vfx.Sprite.MOTE, front(a, 0.7, 0.85), WOOD, 2, 0.1, 0.06, up(-0.02), 18);
+                }
+            });
+            case "bore" -> beats(a, act, "prop:auger", 0f, 50f, 4, 22, 12, k -> {
+                swing(a);
+                sprite(Vfx.Sprite.MOTE, front(a, 0.6, 0.6), WOOD, 1, 0.05, 0.05, up(-0.02), 14);
+            });
+            case "tar" -> beats(a, act, "prop:pitch_pot", 0f, 35f, 5, 18, 12, k -> {
+                swing(a);
+                sprite(Vfx.Sprite.DROP, front(a, 0.7, 0.8), TAR, 1, 0.08, 0.05, up(-0.03), 14);
+            });
+            // the recruits at the drill post: the wooden sword at the dummy, cut and thrust (people.py's drill)
+            case "drill" -> beats(a, act, "item:WOODEN_SWORD", 0f, 10f, 6, 14, 10, k -> {
+                swing(a);
+                if (k % 2 == 0) {
+                    sound(a, "weapon.axe_lodge", 0.16f, 1.5f + 0.05f * k);
+                    Vfx.chips(front(a, 0.9, 1.1), PLANKS, 2, 0.1);
+                }
+            });
             default -> gaze(a);
         };
     }
@@ -355,7 +453,7 @@ final class LifeWork {
     private Job carry(LifeDirector.Actor a, LifePlan.Post post, String hand, boolean sack) {
         LifePlan.Aux aux = post.aux();
         if (aux == null || aux.way().size() < 2) {
-            return arrange(a);
+            return gaze(a); // round islewalk: nothing to carry to: it looks about rather than arranging thin air
         }
         List<Location> out = new ArrayList<>();
         for (int i = 1; i < aux.way().size(); i++) {
@@ -371,7 +469,7 @@ final class LifeWork {
         boolean fetch = a.setDown != null && a.setDown.isValid();
         ItemStack goods = d.item(hand);
         if (goods == null) {
-            return arrange(a);
+            return gaze(a);
         }
         Location spot = d.loc(aux.at(), aux.yaw());
         double r = Math.toRadians(aux.yaw());
@@ -742,8 +840,11 @@ final class LifeWork {
                 other = o;
             }
         }
-        float to = other != null ? LifeDirector.yawTo(a.pos, other.pos.getX(), other.pos.getZ())
-                : base + (ThreadLocalRandom.current().nextBoolean() ? 30f : -30f);
+        if (other == null) {
+            // round islewalk (Robb: no "random" act): nobody to talk with, so no murmuring at the air
+            return gaze(a);
+        }
+        float to = LifeDirector.yawTo(a.pos, other.pos.getX(), other.pos.getZ());
         String voice = VOICES[Math.floorMod(a.id.hashCode(), VOICES.length)];
         if (a.ambient) {
             LifePlan.Cast c = d.plan.cast().get(a.id);
@@ -811,6 +912,94 @@ final class LifeWork {
         return j;
     }
 
+    /**
+     * Makes the cog fast at her berth (round islewalk: the lines man mended a net there): the coil in hand, three heaves
+     * on the line as it comes in, then down to the bollard at his side and two turns round it.
+     */
+    private Job makeFast(LifeDirector.Actor a) {
+        float base = base(a);
+        Job j = new Job("make_fast", 132);
+        at(j, 0, () -> {
+            hold(a, "prop:rope");
+            d.turn(a, base, 12f, 4);
+        });
+        for (int i = 0; i < 3; i++) {
+            final int k = i;
+            at(j, 12 + i * 24, () -> {
+                swing(a);
+                sound(a, "hook.pull", 0.22f, 0.82f + 0.06f * k);
+            });
+            at(j, 20 + i * 24, () -> d.turn(a, base, 20f, 4));
+        }
+        at(j, 86, () -> d.turn(a, base + 35f, 55f, 6));
+        at(j, 98, () -> {
+            swing(a);
+            sound(a, "hook.pull", 0.16f, 1.2f);
+        });
+        at(j, 108, () -> swing(a));
+        at(j, 118, () -> d.turn(a, base, 0f, 6));
+        return j;
+    }
+
+    /**
+     * Caulks a seam of the hull: the caulking iron in the left hand on the seam, the mallet in the right; three blows
+     * and the iron moves a hand along the seam, four times over (a blow each half second, as a caulker works).
+     */
+    private Job caulk(LifeDirector.Actor a) {
+        float base = base(a);
+        Job j = new Job("caulk", 186);
+        at(j, 0, () -> {
+            hold(a, "prop:mallet");
+            ItemStack iron = d.item("prop:caulking_iron");
+            LivingNpcService living = d.plugin.getLivingNpcService();
+            if (iron != null && living != null) {
+                living.setOffHand(a.id, iron);
+                j.offhand = true;
+            }
+            d.turn(a, base - 12f, 32f, 4);
+        });
+        int t = 14;
+        for (int set = 0; set < 4; set++) {
+            final float along = base - 12f + set * 8f;
+            if (set > 0) {
+                at(j, t - 8, () -> d.turn(a, along, 32f, 3));
+            }
+            for (int k = 0; k < 3; k++) {
+                final int kk = k;
+                at(j, t, () -> {
+                    swing(a);
+                    sound(a, "mine.forge_hammer", 0.11f, 1.55f + 0.05f * kk);
+                });
+                t += 10;
+            }
+            t += 10;
+        }
+        at(j, t + 2, () -> d.turn(a, base, 0f, 5));
+        return j;
+    }
+
+    /** Dresses a timber with the adze: slow, heavy strokes toward its feet, a chip off each, a step along it. */
+    private Job adze(LifeDirector.Actor a) {
+        float base = base(a);
+        Job j = new Job("adze", 134);
+        at(j, 0, () -> {
+            hold(a, "prop:adze");
+            d.turn(a, base, 52f, 5);
+        });
+        int[] strokes = {14, 32, 50, 82, 100};
+        for (int i = 0; i < strokes.length; i++) {
+            final int k = i;
+            at(j, strokes[i], () -> {
+                swing(a);
+                sound(a, "weapon.axe_lodge", 0.15f, 1.15f + 0.04f * k);
+                Vfx.chips(front(a, 0.8, 0.3), PLANKS, 2, 0.1);
+            });
+        }
+        at(j, 64, () -> d.turn(a, base + 10f, 48f, 6));
+        at(j, 116, () -> d.turn(a, base, 0f, 5));
+        return j;
+    }
+
     /** Looks about: two slow glances, then back to the post's way. */
     private Job gaze(LifeDirector.Actor a) {
         float base = base(a);
@@ -830,9 +1019,17 @@ final class LifeWork {
         j.steps.add(new Step(tick, r));
     }
 
+    /**
+     * The way the work at hand is done: toward the thing it is done at (the post's work facing, life.py/acts.py), the
+     * post's own facing for everything else. Read while a work is made and while it runs (its sprites).
+     */
     private float base(LifeDirector.Actor a) {
         LifePlan.Post p = a.post();
-        return p != null ? p.yaw() : a.pos.getYaw();
+        if (p == null) {
+            return a.pos.getYaw();
+        }
+        String act = making != null ? making : a.job != null ? a.job.act : null;
+        return p.workFacing(act);
     }
 
     /** {@code prop:<name>}, {@code item:<MATERIAL>}, "empty" (nothing) or null (its usual thing). */
@@ -860,9 +1057,11 @@ final class LifeWork {
         }
         a.swungAt = d.now;
         LivingNpcService living = d.plugin.getLivingNpcService();
-        Object npc = living == null ? null : living.fancy(a.id);
-        if (npc != null) {
-            FancyNpcFacade.updateForAll(npc, true);
+        if (living != null && !living.swingArm(a.id)) {
+            Object npc = living.fancy(a.id);
+            if (npc != null) {
+                FancyNpcFacade.updateForAll(npc, true);
+            }
         }
     }
 

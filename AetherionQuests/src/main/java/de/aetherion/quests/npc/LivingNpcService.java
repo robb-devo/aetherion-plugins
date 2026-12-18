@@ -113,11 +113,95 @@ public final class LivingNpcService {
             FancyNpcFacade.setLocation(data, location.clone());
             // CRITICAL: moveForAll() without args uses isSwingArmOnUpdate() → bottle spam.
             // Always pass false so the NPC walks without punching.
-            FancyNpcFacade.moveForAll(npc, false);
+            pushMove(npc, false);
             return true;
         } catch (ReflectiveOperationException ex) {
             plugin.getLogger().warning("Living NPC moveTo failed: " + ex.getMessage());
             return false;
+        }
+    }
+
+    /**
+     * One arm swing seen by the players the NPC is spawned for: FancyNpcs' own move (a teleport to where it stands, its
+     * head, the swing), three small packets. {@code updateForAll(true)} did the same with the whole NPC sent again
+     * (team, equipment, metadata) at every stroke of a hammer.
+     */
+    public boolean swingArm(String npcId) {
+        Object npc = fancy(npcId);
+        if (npc == null) {
+            return false;
+        }
+        try {
+            pushMove(npc, true);
+            return true;
+        } catch (ReflectiveOperationException ex) {
+            return false;
+        }
+    }
+
+    /**
+     * Round islewalk (2026-12-18, Robb: "Efficient: only for players in range"): FancyNpcs' {@code moveForAll} sends
+     * the teleport and the head rotation to every player online, in any world and at any distance, at every step of a
+     * walk. Only the players it is spawned for (FancyNpcs' own visibility map, filled by its visibility distance) get
+     * them now; a player who comes near later is sent the NPC where it then stands by FancyNpcs' spawn. A FancyNpcs
+     * without the map or the per-player move falls back to {@code moveForAll}.
+     */
+    private void pushMove(Object npc, boolean swing) throws ReflectiveOperationException {
+        Map<?, ?> seen = visibleTo(npc);
+        Method move = seen == null ? null : moveMethod(npc.getClass());
+        if (seen == null || move == null) {
+            FancyNpcFacade.moveForAll(npc, swing);
+            return;
+        }
+        for (Map.Entry<?, ?> e : seen.entrySet()) {
+            if (!(e.getKey() instanceof UUID id) || !Boolean.TRUE.equals(e.getValue())) {
+                continue;
+            }
+            org.bukkit.entity.Player p = Bukkit.getPlayer(id);
+            if (p != null && p.isOnline()) {
+                move.invoke(npc, p, swing);
+            }
+        }
+    }
+
+    private static final Map<Class<?>, Method> MOVES = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Method> SEEN = new ConcurrentHashMap<>();
+    private static final Method NONE;
+
+    static {
+        try {
+            NONE = Object.class.getMethod("hashCode");
+        } catch (NoSuchMethodException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private static Method moveMethod(Class<?> type) {
+        Method m = MOVES.computeIfAbsent(type, t -> {
+            try {
+                return t.getMethod("move", org.bukkit.entity.Player.class, boolean.class);
+            } catch (NoSuchMethodException ex) {
+                return NONE;
+            }
+        });
+        return m == NONE ? null : m;
+    }
+
+    private static Map<?, ?> visibleTo(Object npc) {
+        Method m = SEEN.computeIfAbsent(npc.getClass(), t -> {
+            try {
+                return t.getMethod("getIsVisibleForPlayer");
+            } catch (NoSuchMethodException ex) {
+                return NONE;
+            }
+        });
+        if (m == NONE) {
+            return null;
+        }
+        try {
+            return m.invoke(npc) instanceof Map<?, ?> map ? map : null;
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            return null;
         }
     }
 
@@ -259,6 +343,15 @@ public final class LivingNpcService {
 
     /** Temporarily clear / restore mainhand (stops bottle swing during walks). */
     public void setMainHand(String npcId, ItemStack item) {
+        setHand(npcId, "MAINHAND", item);
+    }
+
+    /** What it holds in its left hand (a caulking iron under the mallet); null empties it. */
+    public void setOffHand(String npcId, ItemStack item) {
+        setHand(npcId, "OFFHAND", item);
+    }
+
+    private void setHand(String npcId, String hand, ItemStack item) {
         if (!isLiving(npcId) || !available()) {
             return;
         }
@@ -272,12 +365,12 @@ public final class LivingNpcService {
                 return;
             }
             Class<?> slotClass = FancyNpcFacade.equipmentSlotClass();
-            Object slot = FancyNpcFacade.equipmentSlot("MAINHAND");
+            Object slot = FancyNpcFacade.equipmentSlot(hand);
             ItemStack use = item == null ? new ItemStack(org.bukkit.Material.AIR) : item.clone();
             data.getClass().getMethod("addEquipment", slotClass, ItemStack.class).invoke(data, slot, use);
             FancyNpcFacade.updateForAll(npc, false);
-        } catch (ReflectiveOperationException ex) {
-            plugin.getLogger().warning("Living NPC setMainHand failed: " + ex.getMessage());
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            plugin.getLogger().warning("Living NPC " + hand + " failed: " + ex.getMessage());
         }
     }
 

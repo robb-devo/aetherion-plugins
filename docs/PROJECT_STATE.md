@@ -6031,6 +6031,13 @@ stage of region files and as config drafts; no server has loaded it and nobody h
   grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
   (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
   island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
+- **The people's walk and work** (round islewalk, 2026-12-18, branch `claude/islewalk-npc`; NOT live yet): `Gait` walks
+  them at an even pace with eased starts and stops and corners walked round (GaitTest simulates the client's glide and
+  limb swing), a wide turn on the spot is a pivot shuffle, the last step onto a post comes along its facing. Every
+  work of the plan has its thing in front (`mainisle/acts.py`, check `life_acts`, `test_acts.py`); a thing beside the
+  post turns the NPC (`work_yaw`), a thing a few steps off is walked to and back (`work_way`). Shipwrights' tools are
+  pack models (`AetherionItems/tools/ship_tools.py`, turtle_scute 9690..9698); `life.py REST_HAND` gives quest NPCs a
+  fitting tool between works.
 ## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built

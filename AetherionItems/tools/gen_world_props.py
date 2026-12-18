@@ -44,6 +44,7 @@ import mine_props
 import scene_props
 import secret_props
 import walk_props
+import ship_tools
 from gen_hub_props import box, face_box, tiled
 from gen_isle_props import display_for, check
 
@@ -169,6 +170,9 @@ CODES.update(secret_props.CODES)
 # fade_props.py, codes 9660..9679 (round islewalk: the street lamps' dim twins, shown while a lamp fades)
 assert not set(CODES.values()) & set(fade_props.CODES.values()), 'fade codes overlap'
 CODES.update(fade_props.CODES)
+# ship_tools.py, codes 9690..9699 (round islewalk: the shipwrights' tools at the slip, the lines man's rope, the gavel)
+assert not set(CODES.values()) & set(ship_tools.CODES.values()), 'ship tool codes overlap'
+CODES.update(ship_tools.CODES)
 assert len(set(CODES.values())) == len(CODES), 'two models share a code'
 
 # Where the model's foot is (px): -16 for the tall props, 0 for the low ones. decor.py lifts a prop by
@@ -1837,6 +1841,10 @@ def main():
     lights.update(fd_lights)
     bases.update(fd_bases)
     FOOT.update(fade_props.FOOT)
+    st, st_lights, st_bases = ship_tools.build(sys.modules[__name__], built)
+    built.update(st)
+    lights.update(st_lights)
+    bases.update(st_bases)
     for dest, icon in BOARDS.items():
         built['board_' + dest] = child(bases['board']['elements'], NS + 'board', {'icon': icon})
     for name, m in list(built.items()) + list(bases.items()):
