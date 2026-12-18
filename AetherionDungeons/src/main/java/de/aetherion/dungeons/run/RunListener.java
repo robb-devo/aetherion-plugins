@@ -114,7 +114,7 @@ public final class RunListener implements Listener {
         }
         if (player.getHealth() - event.getFinalDamage() <= 0.0) {
             event.setCancelled(true);
-            run.fall(player);
+            run.fall(player, attacker, event.getCause());
         }
     }
 

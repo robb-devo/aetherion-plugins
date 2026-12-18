@@ -633,17 +633,90 @@ public final class Run implements MoveKit.Host {
 
     /** A hit would have killed the player: they fall and wait as a shade. */
     void fall(Player player) {
+        fall(player, null, null);
+    }
+
+    /**
+     * The same with what struck them (Robb 2026-12-18: "wenn man im dungeon stirbt, brauchs nen todes screen"): the
+     * fallen gets the death screen in our own ink, no vanilla title, no chat.
+     */
+    void fall(Player player, Entity attacker, org.bukkit.event.entity.EntityDamageEvent.DamageCause cause) {
         if (shades.is(player)) {
             return;
         }
         deaths++;
         shades.fall(player);
+        if (cause == null && player.getLastDamageCause() != null) {
+            cause = player.getLastDamageCause().getCause();
+        }
+        deathScreen(player, culprit(player, attacker, cause));
         for (Player other : members()) {
             Notes.feed(other, BarChrome.Icon.SKULL, Say.t(other, player.getName() + " has fallen",
                     player.getName() + " ist gefallen"), Notes.RED,
                     List.of(Say.t(other, "§7Sneak beside their body for a few seconds to revive them.",
                             "§7Schleiche ein paar Sekunden neben der Leiche, um wiederzubeleben.")),
                     70);
+        }
+    }
+
+    /** What struck the player down, for the death screen: [English, German]. */
+    private String[] culprit(Player player, Entity attacker, org.bukkit.event.entity.EntityDamageEvent.DamageCause cause) {
+        Monster monster = attacker == null ? null : monsters.of(attacker);
+        if (monster != null) {
+            return new String[] {monster.kind.name(), monster.kind.name()};
+        }
+        if (attacker instanceof LivingEntity living && living.getCustomName() != null) {
+            String name = org.bukkit.ChatColor.stripColor(living.getCustomName());
+            return new String[] {name, name};
+        }
+        if (cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.VOID) {
+            return new String[] {"the void beneath the floor", "die Leere unter dem Boden"};
+        }
+        if (cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FALL) {
+            return new String[] {"a long fall", "einen tiefen Sturz"};
+        }
+        if (cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE
+                || cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.FIRE_TICK
+                || cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.LAVA) {
+            return new String[] {"flames", "Flammen"};
+        }
+        if (cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.ENTITY_EXPLOSION
+                || cause == org.bukkit.event.entity.EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
+            return new String[] {"a blast", "eine Explosion"};
+        }
+        return new String[] {"the Deep", "die Tiefe"};
+    }
+
+    /** The death screen: what happened, what the fallen is now, what comes next. A scroll in the run's own ink. */
+    private void deathScreen(Player player, String[] culprit) {
+        int standing = 0;
+        for (Player other : members()) {
+            if (!shades.is(other) && !other.isDead()) {
+                standing++;
+            }
+        }
+        String by = Say.t(player, culprit[0], culprit[1]);
+        List<String> rows = new java.util.ArrayList<>();
+        rows.add(Say.t(player, "Struck down by " + by + ".", "Niedergestreckt von " + by + "."));
+        if (standing > 0) {
+            rows.add(Say.t(player, "You drift on as a ghost beside your body. You deal no blows and touch nothing.",
+                    "Du schwebst als Geist neben deinem Körper. Du schlägst nicht zu und berührst nichts."));
+            rows.add(Say.t(player, standing + (standing == 1 ? " ally still stands." : " allies still stand.")
+                            + " One of them sneaks beside your body for a few seconds to raise you.",
+                    (standing == 1 ? "Ein Verbündeter steht noch." : standing + " Verbündete stehen noch.")
+                            + " Einer schleicht ein paar Sekunden neben deinen Körper und holt dich zurück."));
+            rows.add(Say.t(player, "If the boss falls, everyone rises. If the last one falls, the run is lost.",
+                    "Fällt der Boss, stehen alle wieder auf. Fällt der Letzte, ist der Lauf verloren."));
+        } else {
+            rows.add(Say.t(player, "No one is left to raise you. The run is lost and your Tallies are kept.",
+                    "Niemand ist übrig, der dich holt. Der Lauf ist verloren, deine Kerben bleiben."));
+        }
+        String title = Say.t(player, "You have fallen", "Du bist gefallen");
+        String hint = Say.t(player, "Nothing is lost: gear, levels and loot stay yours.",
+                "Nichts geht verloren: Ausrüstung, Stufen und Beute bleiben dir.");
+        sounds.to(player, "player-fall");
+        if (!HudStage.scroll(player, Say.t(player, "The Deep", "Die Tiefe"), title, rows, hint, 200)) {
+            HudStage.place(player, title, rows.get(0));
         }
     }
 
@@ -851,8 +924,21 @@ public final class Run implements MoveKit.Host {
         long tallies = tune.i("run.lost-tallies");
         for (Player player : members()) {
             sounds.to(player, "run-lost");
-            HudStage.place(player, Say.t(player, "The run is lost", "Der Lauf ist verloren"),
-                    Say.t(player, "Everyone has fallen.", "Alle sind gefallen."));
+            String lostTitle = Say.t(player, "The run is lost", "Der Lauf ist verloren");
+            String everyone = Say.t(player, "Everyone has fallen.", "Alle sind gefallen.");
+            List<String> lostRows = new java.util.ArrayList<>();
+            lostRows.add(everyone);
+            if (tallies > 0) {
+                lostRows.add(Say.t(player, "The Deep keeps you. " + tallies + " Tallies are yours.",
+                        "Die Tiefe behält euch. " + tallies + " Kerben gehören euch."));
+            }
+            lostRows.add(Say.t(player, "You are taken back to the Undercroft in a moment.",
+                    "Gleich geht es zurück in die Gruft."));
+            if (!HudStage.scroll(player, Say.t(player, "The Deep", "Die Tiefe"), lostTitle, lostRows,
+                    Say.t(player, "Nothing is lost: gear, levels and loot stay yours.",
+                            "Nichts geht verloren: Ausrüstung, Stufen und Beute bleiben dir."), 60)) {
+                HudStage.place(player, lostTitle, everyone);
+            }
             if (deep != null && tallies > 0) {
                 deep.addTallies(player, tallies);
                 Notes.feed(player, BarChrome.Icon.SKULL, Say.t(player, "The Deep keeps you", "Die Tiefe behält euch"),

@@ -117,11 +117,12 @@ class SkillTreesTest {
 
     @Test
     void airLaneIsOffWhereRobbSaidSo() {
-        for (String world : List.of("morningbell", "tutorial", "aedun_floor1", "ae_dun_3", "dungeon_test", "old_dungeon",
+        for (String world : List.of("morningbell", "tutorial", "dungeon_test", "old_dungeon",
                 "aetherion_exile", "helios_requiem", "world_eater", "ashen_void")) {
             assertTrue(AirLane.blockedWorld(world), world);
         }
-        for (String world : List.of("world", "lullveins", "mining_isle", "farming_isle")) {
+        for (String world : List.of("world", "lullveins", "mining_isle", "farming_isle", "aedun_f1_0123abcd",
+                "deep_undercroft")) {
             assertFalse(AirLane.blockedWorld(world), world);
         }
     }

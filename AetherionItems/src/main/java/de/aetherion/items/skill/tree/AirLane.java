@@ -110,11 +110,11 @@ public final class AirLane implements Listener {
         return false;
     }
 
-    /** Worlds where the lane is closed. Pure, for the tests. */
+    /** Worlds where the lane is closed; the Deep's runs ({@code aedun_*}) keep it (Robb 2026-12-18). Pure, for the tests. */
     public static boolean blockedWorld(String world) {
         String w = world == null ? "" : world.toLowerCase(java.util.Locale.ROOT);
         return w.equals("morningbell") || w.equals("tutorial")
-                || w.startsWith("aedun_") || w.startsWith("ae_dun") || w.startsWith("dungeon") || w.contains("_dungeon")
+                || w.startsWith("dungeon") || w.contains("_dungeon")
                 || w.equals("aetherion_exile")
                 || w.equals("helios_requiem") || w.equals("world_eater") || w.equals("ashen_void");
     }

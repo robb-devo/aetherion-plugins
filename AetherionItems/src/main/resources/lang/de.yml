@@ -1837,6 +1837,7 @@ patterns:
   - {en: "{0} · hold in the off hand", de: "§7{0} §8· §7in der Zweithand halten"}
   - {en: "✦ {0} · {1} Set", de: "§6✦ {0} §8· {1}-Set"}
   - {en: "✦ {0} · Right-click", de: "§6✦ {0} §8· §eRechtsklick"}
+  - {en: "✦ {0} · Sneak + F in a run", de: "§6✦ {0} §8· §eSchleichen + F §7im Lauf"}
   - {en: "Rank {0} · ability at {1}%", de: "§dRang {0} §8· §7Fähigkeit bei {1}%"}
   - {en: "Rank by pieces worn: {0}% ability.", de: "§8Rang nach Teilen: {0}% Fähigkeit."}
   - {en: "Trait: {0} · +{1} Health", de: "§dEigenschaft: §f{0} §8· §7+{1} Leben"}

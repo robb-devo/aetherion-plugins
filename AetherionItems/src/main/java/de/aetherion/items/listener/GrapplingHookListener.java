@@ -218,12 +218,14 @@ public final class GrapplingHookListener implements Listener {
     }
 
     /**
-     * Worlds where a pull would skip what is built to be walked: the tutorial isle, every dungeon floor
-     * ({@code aedun_*}) and the instanced boss arenas. Open worlds (main world, islands, mines, Exile) keep the hook.
+     * Worlds where a pull would skip what is built to be walked: the tutorial isle, the old dungeon worlds and the
+     * instanced boss arenas. Open worlds (main world, islands, mines, Exile) keep the hook, and so does the Deep: the
+     * Undercroft and every run ({@code aedun_*}) (Robb 2026-12-18: "grappling hook und sowas alles, soll hier
+     * funktionieren").
      */
     static boolean noHold(World world) {
         String w = world.getName().toLowerCase(java.util.Locale.ROOT);
-        return w.equals("morningbell") || w.startsWith("aedun_") || w.startsWith("dungeon") || w.contains("_dungeon")
+        return w.equals("morningbell") || w.startsWith("dungeon") || w.contains("_dungeon")
                 || w.equals("helios_requiem") || w.equals("world_eater") || w.equals("ashen_void");
     }
 
