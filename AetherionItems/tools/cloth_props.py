@@ -29,9 +29,12 @@ the model or the entity. So the cloth's texture carries the data, in texels no f
 Faces: front and back of each strip are the same plane twice (the back the front's mirror, as cloth seen from
 behind); both move by the same offset, so they never part. The cloth is cut into strips along the wave (a strip a
 source texel or two), so it bends smoothly; strips share their edges exactly, so it never tears. The staff edge
-(w = 0) never moves. Different flags wave differently: the phase comes from the way the cloth faces (smooth in
-the yaw, so a turning ship's pennant never jumps) and from a phase slot per region (each pennant of a line of
-bunting its own). The game time wraps every 1200 s; every frequency is a whole number of cycles in that time.
+(w = 0) never moves. Different flags wave differently: the phase comes from the way the cloth faces (three times
+its yaw: smooth, so a turning ship's pennant never jumps) and from a phase slot per region (each pennant of a line
+of bunting its own) moved on per sprite (each colour of a banner its own). The shader sees no world position, so
+two flags of one sprite that face the same way wave in step: give them yaws a few degrees apart in decor.json
+(10 degrees is half a second of the fly's wave). The game time wraps every 1200 s; every frequency is a whole
+number of cycles in that time, so the wrap is seamless.
 
     python gen_world_props.py          builds the models and their sprites (calls build() below)
     python cloth_props.py --shaders    writes the two shaders only
@@ -46,6 +49,7 @@ import math
 import os
 import sys
 import zipfile
+import zlib
 
 from PIL import Image
 
@@ -73,8 +77,9 @@ WAVE = {
     # a banner against a wall: it swings out from the wall and back (never into it, as the game's own banners do),
     # a slow ripple down it
     'wall': {'fs': 240, 'fr': 540, 'kr': 0.6, 'lag': 0.3},
-    # a banner on a pole's cross bar: free both ways, a sway and a ripple down it
-    'pole': {'fs': 300, 'fr': 660, 'kr': 0.7, 'mr': 0.35, 'lag': 0.4},
+    # a banner on a pole's cross bar: the pole stands right behind the cloth, so like a wall banner it sways out
+    # and back (never behind its rest place), a little freer, and a ripple down it
+    'pole': {'fs': 300, 'fr': 660, 'kr': 0.7, 'mr': 0.2, 'lag': 0.4},
     # a pennant of bunting on its line: a quick flutter
     'bunt': {'f1': 1320, 'k1': 0.5, 'f2': 2076, 'k2': 0.9, 'm2': 0.35, 'lag': 0.7},
 }
@@ -94,6 +99,18 @@ def params_texel(amp, length, slot):
     r, g, s = int(round(amp * 512)), int(round(length * 32)), slot & 15
     assert 0 < r < 256 and 0 < g < 256, (amp, length)
     return (r, g, s | (_check(r, g, s, SALT_PARAMS) << 4), MAGIC_PARAMS)
+
+
+def shifted(params, shift):
+    """A params texel with its phase slot moved on by shift (each sprite of a shared layout its own phase)."""
+    if not shift:
+        return params
+    return params_texel(params[0] / 512.0, params[1] / 32.0, (params[2] & 15) + shift)
+
+
+def sprite_shift(name):
+    """The phase slot step of a sprite: the same for the same name on every build."""
+    return zlib.crc32(name.encode('utf-8')) & 15
 
 
 def is_point(t):
@@ -268,8 +285,9 @@ class Layout:
             return
         raise AssertionError('no data texel for a vertex at %s' % ((u, v),))
 
-    def render(self, source):
-        """The sprite for one source texture: both pictures of every panel, the rings, the data."""
+    def render(self, source, shift=0):
+        """The sprite for one source texture: both pictures of every panel, the rings, the data; shift moves every
+        phase slot on (two sprites of one layout, two flags that wave apart)."""
         img = Image.new('RGBA', self.size, (0, 0, 0, 0))
         src = source.convert('RGBA')
         for r in self.regions:
@@ -286,16 +304,16 @@ class Layout:
             img.paste(art, (r.x, r.y))
             for x in range(r.x - 2, r.x + r.w + 2):
                 for y in (r.y - 2, r.y + r.h + 1):
-                    img.putpixel((x, y), r.params)
+                    img.putpixel((x, y), shifted(r.params, shift))
             for y in range(r.y - 2, r.y + r.h + 2):
                 for x in (r.x - 2, r.x + r.w + 1):
-                    img.putpixel((x, y), r.params)
+                    img.putpixel((x, y), shifted(r.params, shift))
         for at, t in self.data.items():
             img.putpixel(at, t)
-        self.verify(img)
+        self.verify(img, shift)
         return img
 
-    def verify(self, img, shrink=(0.0, 0.05, 0.3, 0.45)):
+    def verify(self, img, shift=0, shrink=(0.0, 0.05, 0.3, 0.45)):
         """Run the shader's lookup for every cloth vertex, with the UV pulled inward by up to 0.45 texel (the game
         pulls a face's UV toward its middle by far less), and require exactly the vertex's own data. And no data
         texel in the sprite's outer ring."""
@@ -313,7 +331,8 @@ class Layout:
                 for du in (-e, e):
                     for dv in (-e, e):
                         got = probe(get, u + du, v + dv)
-                        assert got == (point, params), ('lookup', (u, v, du, dv), got, point, params)
+                        want = (point, shifted(params, shift))
+                        assert got == want, ('lookup', (u, v, du, dv), got, want)
 
     def elements(self, var):
         """The strips as model elements: front and back face, UVs in the sprite (model units)."""
@@ -417,7 +436,7 @@ def _replace(m, var, cloth, sprite_names, G):
 
 
 def _write(layout, source_path, name):
-    img = layout.render(_src_image(source_path))
+    img = layout.render(_src_image(source_path), sprite_shift(name))
     os.makedirs(TEX, exist_ok=True)
     img.save(os.path.join(TEX, name + '.png'))
     return NS + name
@@ -450,7 +469,7 @@ def pennant(G, m, cloth_name):
     for x in range(12, 16):
         for y in range(6, 10):
             art.putpixel((x, y), (0, 0, 0, 0))
-    img = layout.render(art)
+    img = layout.render(art, sprite_shift('wave_pennant_' + cloth_name))
     img.save(os.path.join(TEX, 'wave_pennant_' + cloth_name + '.png'))
     m['textures']['c'] = NS + 'wave_pennant_' + cloth_name
     return layout
@@ -624,8 +643,8 @@ vec2 cloth_wave(int mode, float w, float a, float seed) {
     if (mode == 2) {
         float ps = cloth_turn(%(pole_fs)s) + seed;
         float pr = cloth_turn(%(pole_fr)s) - CLOTH_TAU * %(pole_kr)s * w + 2.0 * seed + %(pole_lag)s * a;
-        return vec2(w * sin(ps) + %(pole_mr)s * w * w * sin(pr),
-                    sin(ps) + 2.0 * %(pole_mr)s * w * sin(pr) - %(pole_mr)s * w * w * CLOTH_TAU * %(pole_kr)s * cos(pr));
+        float b = 0.5 + 0.3 * sin(ps) + %(pole_mr)s * w * sin(pr);
+        return vec2(w * b, b + w * (%(pole_mr)s * sin(pr) - %(pole_mr)s * w * CLOTH_TAU * %(pole_kr)s * cos(pr)));
     }
     float p1 = cloth_turn(%(bunt_f1)s) - CLOTH_TAU * %(bunt_k1)s * w + seed;
     float p2 = cloth_turn(%(bunt_f2)s) - CLOTH_TAU * %(bunt_k2)s * w + 2.0 * seed + %(bunt_lag)s * a;
@@ -653,7 +672,8 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
             int mode = (f >> 1) & 3;
             vec3 n = normal / nl;
             vec3 nc = n * side;
-            float seed = atan(nc.z, nc.x + 0.0001) + CLOTH_TAU * float(s.b & 15) / 16.0;
+            float yaw = dot(nc.xz, nc.xz) > 0.0001 ? atan(nc.z, nc.x) : 0.0;
+            float seed = 3.0 * yaw + CLOTH_TAU * float(s.b & 15) / 16.0;
             vec2 wave = cloth_wave(mode, float(t.r) / 255.0, float(t.g) / 255.0, seed);
             float amp = float(s.r) / 512.0;
             float len = max(float(s.g) / 32.0, 0.25);
@@ -664,6 +684,7 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
                 float cl = length(c);
                 along = cl > 0.001 ? c / cl * ((f & 8) != 0 ? -1.0 : 1.0) : vec3(0.0);
             }
+            along -= dot(along, n) * n;
             normal = normalize(n - side * (amp * wave.y / len) * along);
             return;
         }

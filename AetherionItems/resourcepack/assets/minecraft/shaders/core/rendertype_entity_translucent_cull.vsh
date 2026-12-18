@@ -68,8 +68,8 @@ vec2 cloth_wave(int mode, float w, float a, float seed) {
     if (mode == 2) {
         float ps = cloth_turn(300.0) + seed;
         float pr = cloth_turn(660.0) - CLOTH_TAU * 0.7 * w + 2.0 * seed + 0.4 * a;
-        return vec2(w * sin(ps) + 0.35 * w * w * sin(pr),
-                    sin(ps) + 2.0 * 0.35 * w * sin(pr) - 0.35 * w * w * CLOTH_TAU * 0.7 * cos(pr));
+        float b = 0.5 + 0.3 * sin(ps) + 0.2 * w * sin(pr);
+        return vec2(w * b, b + w * (0.2 * sin(pr) - 0.2 * w * CLOTH_TAU * 0.7 * cos(pr)));
     }
     float p1 = cloth_turn(1320.0) - CLOTH_TAU * 0.5 * w + seed;
     float p2 = cloth_turn(2076.0) - CLOTH_TAU * 0.9 * w + 2.0 * seed + 0.7 * a;
@@ -97,7 +97,8 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
             int mode = (f >> 1) & 3;
             vec3 n = normal / nl;
             vec3 nc = n * side;
-            float seed = atan(nc.z, nc.x + 0.0001) + CLOTH_TAU * float(s.b & 15) / 16.0;
+            float yaw = dot(nc.xz, nc.xz) > 0.0001 ? atan(nc.z, nc.x) : 0.0;
+            float seed = 3.0 * yaw + CLOTH_TAU * float(s.b & 15) / 16.0;
             vec2 wave = cloth_wave(mode, float(t.r) / 255.0, float(t.g) / 255.0, seed);
             float amp = float(s.r) / 512.0;
             float len = max(float(s.g) / 32.0, 0.25);
@@ -108,6 +109,7 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
                 float cl = length(c);
                 along = cl > 0.001 ? c / cl * ((f & 8) != 0 ? -1.0 : 1.0) : vec3(0.0);
             }
+            along -= dot(along, n) * n;
             normal = normalize(n - side * (amp * wave.y / len) * along);
             return;
         }
