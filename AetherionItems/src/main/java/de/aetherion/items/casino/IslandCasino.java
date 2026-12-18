@@ -363,6 +363,11 @@ public final class IslandCasino implements Listener {
             }
             return;
         }
+        List<String> notes = layout(cell, spot);
+        if (!notes.isEmpty() && blockedSaid.add(world.getName() + "/" + spot.id() + "/layout")) {
+            plugin.getLogger().warning("Island casino: spot '" + spot.id() + "' at " + spot.x() + " " + spot.y() + " "
+                    + spot.z() + ": " + String.join("; ", notes) + " (built anyway).");
+        }
         switch (spot.kind()) {
             case SLOTS -> CasinoCabinet.build(origin, spot.facing(), spot.machineId());
             case ROULETTE -> RouletteCabinet.build(origin, spot.facing(), spot.machineId());
@@ -382,6 +387,28 @@ public final class IslandCasino implements Listener {
         if (hit != null) {
             hit.getPersistentDataContainer().set(CasinoProps.PIECES, PersistentDataType.INTEGER, count);
         }
+    }
+
+    /**
+     * What around a free cell spoils a machine (said once in the log, the machine is built anyway): its player's
+     * place in front, the slot machine's lever on its player's right and its star and sign two cells up.
+     */
+    private static List<String> layout(Block cell, Spot spot) {
+        List<String> notes = new ArrayList<>();
+        Block front = cell.getRelative(spot.facing());
+        if (front.getType().isSolid() || front.getRelative(BlockFace.UP).getType().isSolid()) {
+            notes.add("the cell in front, where its player stands, is not free");
+        }
+        if (spot.kind() == Kind.SLOTS) {
+            if (cell.getRelative(0, 2, 0).getType().isSolid()) {
+                notes.add("the star and the sign need the cell two above free (a ceiling 3 or more up)");
+            }
+            Block lever = cell.getRelative(CasinoProps.right(spot.facing()));
+            if (lever.getType().isSolid() || lever.getRelative(BlockFace.UP).getType().isSolid()) {
+                notes.add("the lever on its player's right reaches into a block");
+            }
+        }
+        return notes;
     }
 
     private static boolean standsRight(Entity hit, Spot spot) {
