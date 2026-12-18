@@ -38,8 +38,12 @@ ivec4 cloth_texel(ivec2 p, ivec2 size) {
     return ivec4(texelFetch(Sampler0, clamp(p, ivec2(0), size - ivec2(1)), 0) * 255.0 + 0.5);
 }
 
-bool cloth_is(ivec4 t, int magic, int salt) {
-    return t.a == magic && (t.b >> 4) == ((t.r * 151 + t.g * 89 + (t.b & 15) * 43 + salt) & 15);
+bool cloth_is_point(ivec4 t) {
+    return t.a == 29 && (t.b >> 4) == ((t.r * 151 + t.g * 89 + (t.b & 15) * 43 + 53) & 15);
+}
+
+bool cloth_is_params(ivec4 t) {
+    return t.a == 227 && t.g == 180 && t.r > 0;
 }
 
 // Radians of something that turns `cycles` times while GameTime runs once from 0 to 1 (1200 s).
@@ -86,10 +90,10 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
         ivec2 d = ivec2(i < 2 ? -1 : 1, (i & 1) == 0 ? -1 : 1);
         ivec2 at = ivec2(d.x < 0 ? lo.x : hi.x, d.y < 0 ? lo.y : hi.y);
         ivec4 t = cloth_texel(at, size);
-        if (cloth_is(t, 29, 53)) {
+        if (cloth_is_point(t)) {
             ivec4 s = cloth_texel(at + d, size);
             float nl = length(normal);
-            if (!cloth_is(s, 227, 29) || nl < 0.5) {
+            if (!cloth_is_params(s) || nl < 0.5) {
                 return;
             }
             int f = t.b & 15;
@@ -101,7 +105,7 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
             float seed = 3.0 * yaw + CLOTH_TAU * float(s.b & 15) / 16.0;
             vec2 wave = cloth_wave(mode, float(t.r) / 255.0, float(t.g) / 255.0, seed);
             float amp = float(s.r) / 512.0;
-            float len = max(float(s.g) / 32.0, 0.25);
+            float len = float((s.b >> 4) + 1) / 4.0;
             pos += nc * (amp * wave.x);
             vec3 along = vec3(0.0, -1.0, 0.0);
             if (mode == 0) {

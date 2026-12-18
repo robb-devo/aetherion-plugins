@@ -18,12 +18,16 @@ the model or the entity. So the cloth's texture carries the data, in texels no f
     points. The ring around that (the params ring) holds the cloth's amplitude, its length and a phase slot;
   - the shader looks at the four texels that touch the vertex's UV point (up-left, down-left, up-right,
     down-right, in that order) and takes the first that is a point texel: alpha MAGIC_POINT and a check nibble
-    over its bytes. Then it reads the params texel one step further out, which must be one too (MAGIC_PARAMS);
+    over its bytes. Then it reads the params texel one diagonal step further out, which must be one too (alpha
+    MAGIC_PARAMS and green SIGN_PARAMS); without that pair nothing moves;
   - a sprite's own outer ring (the moat) never holds data. A vertex of any other model has its UV inside its own
     sprite (a model's UV stays inside 0..16; the game pulls every face's UV a little toward its middle), so its four
     texels lie in its own sprite or in the ring just outside it: at most a neighbour's moat. Its own sprite holds no
-    marked texel either: `python cloth_props.py --audit <dirs or zips>` scans every texture of the game and the pack
-    for one (0 of them, 2026-12-18; see the report there). So only our cloth moves, and every other vertex is drawn
+    marked pair either: `python cloth_props.py --audit <dirs or zips>` scans every texture for a point texel with a
+    params texel on a diagonal (or a point texel on a border, whose pair could sit in an atlas neighbour).
+    2026-12-18: the 1.21.1 client's 3095 textures have no marker at all; the repo's 8710 PNGs (every pack and
+    tool folder) have 78 lone point and 4 lone params texels and no pair, none on a border. Run it on the live zip
+    before a swap. So only our cloth moves, and every other vertex is drawn
     with the very numbers the game's own shader uses.
 
 Faces: front and back of each strip are the same plane twice (the back the front's mirror, as cloth seen from
@@ -60,10 +64,11 @@ SHADER_DIR = os.path.join(PACK_ROOT, 'assets', 'minecraft', 'shaders', 'core')
 SHADERS = ('rendertype_entity_translucent_cull', 'rendertype_item_entity_translucent_cull')
 NS = 'aetherion:item/world/'
 
-# The two markers. Alpha 29 and 227 are the rarest alphas in the 1.21.1 client's and the pack's 5339 textures
-# (2026-12-18); with the check nibble a stray texel matches one in 4096, and the audit finds none at all.
+# The two markers. Alpha 29 and 227 are among the rarest alphas in the 1.21.1 client's and the pack's textures
+# (2026-12-18). A point texel needs its alpha and a check nibble (a stray texel of that alpha passes one time in 16),
+# a params texel its alpha and an exact green; the shader needs both, a diagonal step apart: see audit().
 MAGIC_POINT, SALT_POINT = 29, 53
-MAGIC_PARAMS, SALT_PARAMS = 227, 29
+MAGIC_PARAMS, SIGN_PARAMS = 227, 180      # a params texel: alpha 227 and green 180 exactly
 MODES = {'fly': 0, 'wall': 1, 'pole': 2, 'bunt': 3}
 CODES = {}          # no codes of its own: the cloth models keep theirs
 FOOT = {}
@@ -96,16 +101,18 @@ def point_texel(w, across, back, mode, flip):
 
 
 def params_texel(amp, length, slot):
-    r, g, s = int(round(amp * 512)), int(round(length * 32)), slot & 15
-    assert 0 < r < 256 and 0 < g < 256, (amp, length)
-    return (r, g, s | (_check(r, g, s, SALT_PARAMS) << 4), MAGIC_PARAMS)
+    """amp in blocks (red / 512), the cloth's length in blocks for the slope light (in quarters, 0.25..4: blue's
+    high nibble + 1), the phase slot (blue's low nibble); green is the signature."""
+    r, q = int(round(amp * 512)), int(round(length * 4)) - 1
+    assert 0 < r < 256 and 0 <= q < 16, (amp, length)
+    return (r, SIGN_PARAMS, (q << 4) | (slot & 15), MAGIC_PARAMS)
 
 
 def shifted(params, shift):
     """A params texel with its phase slot moved on by shift (each sprite of a shared layout its own phase)."""
     if not shift:
         return params
-    return params_texel(params[0] / 512.0, params[1] / 32.0, (params[2] & 15) + shift)
+    return params_texel(params[0] / 512.0, ((params[2] >> 4) + 1) / 4.0, (params[2] & 15) + shift)
 
 
 def sprite_shift(name):
@@ -118,7 +125,7 @@ def is_point(t):
 
 
 def is_params(t):
-    return t[3] == MAGIC_PARAMS and (t[2] >> 4) == _check(t[0], t[1], t[2] & 15, SALT_PARAMS)
+    return t[3] == MAGIC_PARAMS and t[1] == SIGN_PARAMS and t[0] > 0
 
 
 PROBES = ((-1, -1), (-1, 1), (1, -1), (1, 1))      # the shader's order: up-left, down-left, up-right, down-right
@@ -613,8 +620,12 @@ ivec4 cloth_texel(ivec2 p, ivec2 size) {
     return ivec4(texelFetch(Sampler0, clamp(p, ivec2(0), size - ivec2(1)), 0) * 255.0 + 0.5);
 }
 
-bool cloth_is(ivec4 t, int magic, int salt) {
-    return t.a == magic && (t.b >> 4) == ((t.r * 151 + t.g * 89 + (t.b & 15) * 43 + salt) & 15);
+bool cloth_is_point(ivec4 t) {
+    return t.a == %(magic_point)d && (t.b >> 4) == ((t.r * 151 + t.g * 89 + (t.b & 15) * 43 + %(salt_point)d) & 15);
+}
+
+bool cloth_is_params(ivec4 t) {
+    return t.a == %(magic_params)d && t.g == %(sign_params)d && t.r > 0;
 }
 
 // Radians of something that turns `cycles` times while GameTime runs once from 0 to 1 (1200 s).
@@ -661,10 +672,10 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
         ivec2 d = ivec2(i < 2 ? -1 : 1, (i & 1) == 0 ? -1 : 1);
         ivec2 at = ivec2(d.x < 0 ? lo.x : hi.x, d.y < 0 ? lo.y : hi.y);
         ivec4 t = cloth_texel(at, size);
-        if (cloth_is(t, %(magic_point)d, %(salt_point)d)) {
+        if (cloth_is_point(t)) {
             ivec4 s = cloth_texel(at + d, size);
             float nl = length(normal);
-            if (!cloth_is(s, %(magic_params)d, %(salt_params)d) || nl < 0.5) {
+            if (!cloth_is_params(s) || nl < 0.5) {
                 return;
             }
             int f = t.b & 15;
@@ -676,7 +687,7 @@ void cloth_move(inout vec3 pos, inout vec3 normal) {
             float seed = 3.0 * yaw + CLOTH_TAU * float(s.b & 15) / 16.0;
             vec2 wave = cloth_wave(mode, float(t.r) / 255.0, float(t.g) / 255.0, seed);
             float amp = float(s.r) / 512.0;
-            float len = max(float(s.g) / 32.0, 0.25);
+            float len = float((s.b >> 4) + 1) / 4.0;
             pos += nc * (amp * wave.x);
             vec3 along = vec3(0.0, -1.0, 0.0);
             if (mode == 0) {
@@ -714,7 +725,7 @@ def _glsl_float(v):
 
 def shader_source():
     values = {'magic_point': MAGIC_POINT, 'salt_point': SALT_POINT, 'magic_params': MAGIC_PARAMS,
-              'salt_params': SALT_PARAMS}
+              'sign_params': SIGN_PARAMS}
     for mode, numbers in WAVE.items():
         for k, v in numbers.items():
             values['%s_%s' % (mode, k)] = _glsl_float(v)
@@ -782,43 +793,66 @@ def _pngs(root):
                     yield os.path.join(dp, f), fh.read()
 
 
+def _point_map(px):
+    """The texels of an RGBA array (h, w, 4) the shader takes for a point texel (cloth_is_point)."""
+    import numpy as np
+    r, g, b, a = (px[..., k].astype(np.int64) for k in range(4))
+    return (a == MAGIC_POINT) & ((b >> 4) == ((r * 151 + g * 89 + (b & 15) * 43 + SALT_POINT) & 15))
+
+
+def _params_map(px):
+    """The texels the shader takes for a params texel (cloth_is_params)."""
+    return (px[..., 3] == MAGIC_PARAMS) & (px[..., 1] == SIGN_PARAMS) & (px[..., 0] > 0)
+
+
 def audit(roots):
-    """Every texture under the roots (folders or zips): a texel with a cloth marker anywhere but in our own wave_*
-    sprites' rings is a collision. Our sprites must keep their outer ring (the moat) free of markers."""
-    files = foreign_alpha = ours = 0
+    """Every texture under the roots (folders or zips). The shader moves a vertex only if a point texel P touches
+    its UV point AND the params texel P + d (d the diagonal step out of that probe) is one too. In a foreign
+    texture that pair is a collision; a point texel on a texture's border whose P + d falls outside it is a risk
+    (it needs a params texel in the very corner texel of an atlas neighbour). Lone markers are counted, harmless.
+    Our own sprites must keep their outer ring (the moat) free of markers."""
+    import numpy as np
+    files = foreign_alpha = ours = lone_p = lone_q = 0
     hits = []
     for root in roots:
         for name, raw in _pngs(root):
             try:
                 img = Image.open(io.BytesIO(raw))
                 img.load()
-                img = img.convert('RGBA')
+                px = np.asarray(img.convert('RGBA'))
             except Exception as e:      # an unreadable file is no texture the game can draw
                 print('unreadable:', name, e)
                 continue
             files += 1
             own = os.path.basename(name.split('!')[-1]).startswith('wave_') and '/item/world/' in name.replace(
                 os.sep, '/')
-            W, H = img.size
-            data = img.tobytes()
-            for i in range(0, len(data), 4):
-                t = (data[i], data[i + 1], data[i + 2], data[i + 3])
-                if t[3] != MAGIC_POINT and t[3] != MAGIC_PARAMS:
-                    continue
-                marked = is_point(t) or is_params(t)
-                if own:
-                    if marked:
-                        x, y = (i // 4) % W, (i // 4) // W
-                        if x in (0, W - 1) or y in (0, H - 1):
-                            hits.append((name, x, y, t, 'marker in the moat'))
-                        ours += 1
-                    continue
-                foreign_alpha += 1
-                if marked:
-                    hits.append((name, (i // 4) % W, (i // 4) // W, t, 'collision'))
-    print('%d textures; %d texels with a marker alpha outside our sprites; %d marked texels outside our sprites; '
-          '%d data texels in our own sprites' % (files, foreign_alpha, len([h for h in hits if h[4] == 'collision']),
-                                                ours))
+            P, Q = _point_map(px), _params_map(px)
+            if own:
+                ours += int(P.sum() + Q.sum())
+                moat = P | Q
+                moat[1:-1, 1:-1] = False
+                for y, x in zip(*np.nonzero(moat)):
+                    hits.append((name, int(x), int(y), tuple(int(v) for v in px[y, x]), 'marker in the moat'))
+                continue
+            foreign_alpha += int(((px[..., 3] == MAGIC_POINT) | (px[..., 3] == MAGIC_PARAMS)).sum())
+            lone_p += int(P.sum())
+            lone_q += int(Q.sum())
+            H, W = P.shape
+            for y, x in zip(*np.nonzero(P)):
+                for dx, dy in PROBES:
+                    qx, qy = x + dx, y + dy
+                    if not (0 <= qx < W and 0 <= qy < H):
+                        hits.append((name, int(x), int(y), tuple(int(v) for v in px[y, x]), 'risk at the border'))
+                    elif Q[qy, qx]:
+                        hits.append((name, int(x), int(y), tuple(int(v) for v in px[y, x]), 'collision'))
+    kinds = {}
+    for h in hits:
+        kinds[h[4]] = kinds.get(h[4], 0) + 1
+    print('%d textures; outside our sprites: %d texels with a marker alpha (%d or %d), %d lone point markers, '
+          '%d lone params markers, %d point+params pairs (collisions), %d point markers on a border (risks); '
+          'our sprites: %d data texels, %d in their moats' % (
+              files, foreign_alpha, MAGIC_POINT, MAGIC_PARAMS, lone_p, lone_q, kinds.get('collision', 0),
+              kinds.get('risk at the border', 0), ours, kinds.get('marker in the moat', 0)))
     for h in hits[:20]:
         print('  ', h)
     return not hits
