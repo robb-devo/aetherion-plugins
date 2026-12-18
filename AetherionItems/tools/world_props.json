@@ -4,6 +4,11 @@
   14.0,
   7.0
  ],
+ "adze": {
+  "cmd": 9691,
+  "foot": 0,
+  "lights": []
+ },
  "ale_table": {
   "cmd": 8794,
   "foot": 0,
@@ -11,6 +16,11 @@
  },
  "antlers": {
   "cmd": 8721,
+  "foot": 0,
+  "lights": []
+ },
+ "auger": {
+  "cmd": 9693,
   "foot": 0,
   "lights": []
  },
@@ -607,8 +617,45 @@
   "foot": 0,
   "lights": []
  },
+ "casino_banner": {
+  "cmd": 9607,
+  "foot": -16,
+  "lights": []
+ },
+ "casino_lamp": {
+  "cmd": 9602,
+  "foot": -16,
+  "lights": [
+   [
+    8.0,
+    25.0,
+    8.0
+   ]
+  ]
+ },
+ "casino_marquee": {
+  "cmd": 9601,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    8.0,
+    3.0
+   ]
+  ]
+ },
+ "casino_planter": {
+  "cmd": 9605,
+  "foot": 0,
+  "lights": []
+ },
  "cask": {
   "cmd": 8778,
+  "foot": 0,
+  "lights": []
+ },
+ "caulking_iron": {
+  "cmd": 9692,
   "foot": 0,
   "lights": []
  },
@@ -679,6 +726,11 @@
  },
  "cooper_work": {
   "cmd": 8788,
+  "foot": 0,
+  "lights": []
+ },
+ "crane_head": {
+  "cmd": 9600,
   "foot": 0,
   "lights": []
  },
@@ -1890,6 +1942,11 @@
   "foot": 0,
   "lights": []
  },
+ "drawknife": {
+  "cmd": 9696,
+  "foot": 0,
+  "lights": []
+ },
  "dummy": {
   "cmd": 8695,
   "foot": 0,
@@ -1931,6 +1988,11 @@
    ]
   ]
  },
+ "farm_lamp_dim": {
+  "cmd": 9671,
+  "foot": -16,
+  "lights": []
+ },
  "farm_lamp_hang": {
   "cmd": 8482,
   "foot": 0,
@@ -1941,6 +2003,11 @@
     8.0
    ]
   ]
+ },
+ "farm_lamp_hang_dim": {
+  "cmd": 9672,
+  "foot": 0,
+  "lights": []
  },
  "farm_lamp_hang_unlit": {
   "cmd": 9512,
@@ -1957,6 +2024,11 @@
     8.0
    ]
   ]
+ },
+ "farm_lamp_stand_dim": {
+  "cmd": 9673,
+  "foot": 0,
+  "lights": []
  },
  "farm_lamp_stand_unlit": {
   "cmd": 9513,
@@ -2324,6 +2396,11 @@
   "foot": 0,
   "lights": []
  },
+ "gavel": {
+  "cmd": 9694,
+  "foot": 0,
+  "lights": []
+ },
  "glade_cold": {
   "cmd": 9562,
   "foot": 0,
@@ -2348,6 +2425,17 @@
     8.0,
     4.0,
     8.0
+   ]
+  ]
+ },
+ "gold_sconce": {
+  "cmd": 9606,
+  "foot": 0,
+  "lights": [
+   [
+    8.0,
+    12.0,
+    2.4
    ]
   ]
  },
@@ -2402,6 +2490,11 @@
    ]
   ]
  },
+ "harbour_lamp_dim": {
+  "cmd": 9674,
+  "foot": -16,
+  "lights": []
+ },
  "harbour_lamp_hang": {
   "cmd": 8512,
   "foot": 0,
@@ -2412,6 +2505,11 @@
     8.0
    ]
   ]
+ },
+ "harbour_lamp_hang_dim": {
+  "cmd": 9675,
+  "foot": 0,
+  "lights": []
  },
  "harbour_lamp_hang_unlit": {
   "cmd": 9515,
@@ -2428,6 +2526,11 @@
     8.0
    ]
   ]
+ },
+ "harbour_lamp_stand_dim": {
+  "cmd": 9676,
+  "foot": 0,
+  "lights": []
  },
  "harbour_lamp_stand_unlit": {
   "cmd": 9516,
@@ -3026,6 +3129,11 @@
    ]
   ]
  },
+ "lamp_dim": {
+  "cmd": 9660,
+  "foot": -16,
+  "lights": []
+ },
  "lamp_low": {
   "cmd": 8404,
   "foot": 0,
@@ -3036,6 +3144,11 @@
     8.0
    ]
   ]
+ },
+ "lamp_low_dim": {
+  "cmd": 9663,
+  "foot": 0,
+  "lights": []
  },
  "lamp_low_unlit": {
   "cmd": 9503,
@@ -3052,6 +3165,11 @@
     8.0
    ]
   ]
+ },
+ "lamp_quay_dim": {
+  "cmd": 9664,
+  "foot": -16,
+  "lights": []
  },
  "lamp_quay_unlit": {
   "cmd": 9504,
@@ -3079,6 +3197,11 @@
    ]
   ]
  },
+ "lamp_twin_dim": {
+  "cmd": 9661,
+  "foot": -16,
+  "lights": []
+ },
  "lamp_twin_unlit": {
   "cmd": 9501,
   "foot": -16,
@@ -3099,6 +3222,11 @@
     9.9
    ]
   ]
+ },
+ "lamp_wall_dim": {
+  "cmd": 9662,
+  "foot": 0,
+  "lights": []
  },
  "lamp_wall_unlit": {
   "cmd": 9502,
@@ -3131,6 +3259,11 @@
     8.0
    ]
   ]
+ },
+ "lantern_top_dim": {
+  "cmd": 9665,
+  "foot": 0,
+  "lights": []
  },
  "lantern_top_unlit": {
   "cmd": 9505,
@@ -3266,6 +3399,11 @@
  },
  "lute": {
   "cmd": 8980,
+  "foot": 0,
+  "lights": []
+ },
+ "mallet": {
+  "cmd": 9690,
   "foot": 0,
   "lights": []
  },
@@ -3515,6 +3653,11 @@
    ]
   ]
  },
+ "pit_lamp_dim": {
+  "cmd": 9666,
+  "foot": -16,
+  "lights": []
+ },
  "pit_lamp_hang": {
   "cmd": 8454,
   "foot": 0,
@@ -3525,6 +3668,11 @@
     8.0
    ]
   ]
+ },
+ "pit_lamp_hang_dim": {
+  "cmd": 9669,
+  "foot": 0,
+  "lights": []
  },
  "pit_lamp_hang_unlit": {
   "cmd": 9509,
@@ -3541,6 +3689,11 @@
     8.0
    ]
   ]
+ },
+ "pit_lamp_stand_dim": {
+  "cmd": 9670,
+  "foot": 0,
+  "lights": []
  },
  "pit_lamp_stand_soul": {
   "cmd": 8456,
@@ -3574,6 +3727,11 @@
    ]
   ]
  },
+ "pit_lamp_twin_dim": {
+  "cmd": 9667,
+  "foot": -16,
+  "lights": []
+ },
  "pit_lamp_twin_unlit": {
   "cmd": 9507,
   "foot": -16,
@@ -3595,6 +3753,11 @@
    ]
   ]
  },
+ "pit_lamp_wall_dim": {
+  "cmd": 9668,
+  "foot": 0,
+  "lights": []
+ },
  "pit_lamp_wall_unlit": {
   "cmd": 9508,
   "foot": 0,
@@ -3602,6 +3765,16 @@
  },
  "pit_saw": {
   "cmd": 8716,
+  "foot": 0,
+  "lights": []
+ },
+ "pitch_pot": {
+  "cmd": 9698,
+  "foot": 0,
+  "lights": []
+ },
+ "plane": {
+  "cmd": 9695,
   "foot": 0,
   "lights": []
  },
@@ -3652,6 +3825,11 @@
  },
  "roll_stand": {
   "cmd": 8709,
+  "foot": 0,
+  "lights": []
+ },
+ "rope": {
+  "cmd": 9697,
   "foot": 0,
   "lights": []
  },
@@ -3718,6 +3896,120 @@
  "scroll": {
   "cmd": 8990,
   "foot": 0,
+  "lights": []
+ },
+ "secret_bones": {
+  "cmd": 9620,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_cable": {
+  "cmd": 9635,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_chair": {
+  "cmd": 9621,
+  "foot": -4.0,
+  "lights": []
+ },
+ "secret_core": {
+  "cmd": 9628,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    8.4,
+    8.0
+   ]
+  ]
+ },
+ "secret_core_ring": {
+  "cmd": 9629,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_door": {
+  "cmd": 9626,
+  "foot": -11.2,
+  "lights": []
+ },
+ "secret_figure": {
+  "cmd": 9627,
+  "foot": -12.0,
+  "lights": []
+ },
+ "secret_glyph": {
+  "cmd": 9625,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_lantern_out": {
+  "cmd": 9622,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_panel_light": {
+  "cmd": 9633,
+  "foot": 8.0,
+  "lights": [
+   [
+    8.0,
+    -1.6,
+    8.0
+   ]
+  ]
+ },
+ "secret_pod": {
+  "cmd": 9630,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    -1.2,
+    15.2
+   ]
+  ]
+ },
+ "secret_portal": {
+  "cmd": 9636,
+  "foot": -4.0,
+  "lights": []
+ },
+ "secret_porthole": {
+  "cmd": 9632,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_strip": {
+  "cmd": 9634,
+  "foot": 8.0,
+  "lights": []
+ },
+ "secret_tally": {
+  "cmd": 9623,
+  "foot": 0.0,
+  "lights": []
+ },
+ "secret_tally_wall": {
+  "cmd": 9624,
+  "foot": -8.0,
+  "lights": []
+ },
+ "secret_terminal": {
+  "cmd": 9631,
+  "foot": -4.0,
+  "lights": [
+   [
+    8.0,
+    15.2,
+    17.6
+   ]
+  ]
+ },
+ "secret_vent": {
+  "cmd": 9637,
+  "foot": 8.0,
   "lights": []
  },
  "sheave_wheel": {
@@ -4139,6 +4431,11 @@
    ]
   ]
  },
+ "town_lamp_dim": {
+  "cmd": 9677,
+  "foot": -16,
+  "lights": []
+ },
  "town_lamp_hang": {
   "cmd": 8602,
   "foot": 0,
@@ -4149,6 +4446,11 @@
     8.0
    ]
   ]
+ },
+ "town_lamp_hang_dim": {
+  "cmd": 9679,
+  "foot": 0,
+  "lights": []
  },
  "town_lamp_hang_unlit": {
   "cmd": 9519,
@@ -4170,6 +4472,11 @@
     12.2
    ]
   ]
+ },
+ "town_lamp_wall_dim": {
+  "cmd": 9678,
+  "foot": 0,
+  "lights": []
  },
  "town_lamp_wall_unlit": {
   "cmd": 9518,
@@ -4193,6 +4500,11 @@
  },
  "tub_tree": {
   "cmd": 8775,
+  "foot": 0,
+  "lights": []
+ },
+ "velvet_post": {
+  "cmd": 9603,
   "foot": 0,
   "lights": []
  },

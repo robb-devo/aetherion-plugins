@@ -163,7 +163,7 @@ gull_angler:
   from: "derived"
   at: [-69.5, 63.0, -364.5]
   yaw: -90.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Shh. They can hear you, you know."
     - "Best bite's at first light."
@@ -237,7 +237,7 @@ harbour_cooper:
   from: "people.py"
   at: [119.5, 65.0, -269.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Salt fish travels in my barrels, all the way past the reef."
     - "Hot iron, cold water, a hiss and it is tight."
@@ -380,7 +380,7 @@ keep_saddler:
   from: "people.py"
   at: [-57.5, 78.0, -149.5]
   yaw: 0.0
-  posts: [main, home]
+  posts: [main, evening, home]
   lines:
     - "A saddle that fits the horse fits the rider. Not the other way round."
     - "Oiled every week, it will see three horses out."
@@ -393,7 +393,7 @@ keep_tailor:
   from: "people.py"
   at: [-18.5, 78.0, -129.5]
   yaw: -180.0
-  posts: [main, evening, home]
+  posts: [main, home]
   lines:
     - "Arms out. No, wider. There."
     - "The sea wind finds every bad seam. Mine it does not find."
@@ -430,8 +430,8 @@ librarian:
   title: "Librarian"
   skin: life_librarian
   from: "people.py"
-  at: [68.5, 78.0, -150.5]
-  yaw: 0.0
+  at: [58.5, 78.0, -149.5]
+  yaw: 90.0
   posts: [main, break, home]
   lines:
     - "Whispers, please. The books are sleeping."
@@ -481,8 +481,8 @@ quay_porter:
   title: "Porter"
   skin: life_docker
   from: "derived"
-  at: [99.5, 65.0, -295.5]
-  yaw: 0.0
+  at: [101.5, 65.0, -294.5]
+  yaw: 90.0
   posts: [main, break, home, stack]
   lines:
     - "Mind your back! Heavy one, this."

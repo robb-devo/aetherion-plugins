@@ -17,9 +17,11 @@ import soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACK = os.path.normpath(os.path.join(HERE, '..', 'resourcepack', 'assets', 'aetherion'))
-# A spoken blip is played once a word, so it has to be far shorter than the half second it was generated with.
-CUT = {'npc.talk_warm': 0.14, 'npc.talk_gruff': 0.16, 'npc.talk_bright': 0.13, 'npc.talk_old': 0.16,
-       'npc.talk_page': 0.3, 'ui.click': 0.25}
+# A click has to be far shorter than the half second it was generated with.
+CUT = {'npc.talk_page': 0.3, 'ui.click': 0.25}
+# The NPC voice is key strokes since round islewalk (2026-12-18): gen_npc_voice.py writes its events into
+# sounds_lullvane.json too. A run of this script keeps them and does not bring the old talk blips back.
+VOICE = {'npc.talk_warm', 'npc.talk_gruff', 'npc.talk_bright', 'npc.talk_old'}
 
 
 def db(x):
@@ -64,6 +66,8 @@ def main(source, manifest):
         if not name.endswith('.mp3'):
             continue
         sound_id = name[:-4]
+        if sound_id in VOICE:
+            continue
         row = rows[sound_id]
         rel = sound_id.replace('.', '/')
         out = os.path.join(PACK, 'sounds', rel + '.ogg')
@@ -79,7 +83,13 @@ def main(source, manifest):
         event = row['event'].split(':', 1)[1]
         events.setdefault(event, {'sounds': []})['sounds'].append(entry)
         done += 1
-    with open(os.path.join(PACK, 'sounds_lullvane.json'), 'w', encoding='utf-8', newline='\n') as f:
+    path = os.path.join(PACK, 'sounds_lullvane.json')
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            for event, entry in json.load(f).items():
+                if event.startswith('npc.key.') or event in VOICE:
+                    events[event] = entry
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
         json.dump(events, f, indent=2, sort_keys=True)
         f.write('\n')
     print('%d sound files, %d events' % (done, len(events)))

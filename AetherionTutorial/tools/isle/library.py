@@ -104,6 +104,9 @@ MILL_SHA = "64b316a991f925e5ad5d55258b24697ee9fe7dd8cb2542ab4c9535f314cf6835"
 MILL_DOOR = (9, 3, 11)          # the door (lower half), facing west onto the landing
 MILL_PORCH = (6, 3, 12)         # the landing beside the door, where the miller stands looking down the steps
 MILL_STEPS = (6, 0, 6)          # the foot of the steps (they climb south from here to the landing, x 6..7)
+# The mill's block sails come off for the sails prop (round islewalk, site_farm.mill_sails); turning.sails finds them.
+# Should it ever not, name them here: dict(layers=front layers they fill, hub=(x, y) in the build, reach=blocks).
+MILL_SAILS = None
 
 
 def windmill():

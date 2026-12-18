@@ -124,6 +124,14 @@ npc-life:
   ambient-cast: true          # the keepers and workers without a quest (market stalls, Gullrest, quay, Ledger's Court)
   events: true                # dropped crate, runaway hen, the catch coming in, the busker's song, the crier's news
 
+# ============================================================
+# Main island's island.json (round islewalk): the generator writes it into the main world's folder
+# ============================================================
+notice-board:
+  enabled: true               # the boards' daily jobs (jobs: board/jobs.yml in the jar; a copy here wins)
+island-chests:
+  enabled: true               # an exploration chest on every chest cell the file lists ("Hidden chest 3 of 15")
+
 # Players whose name starts with one of these always get the classic chest flow
 # (the Mineflayer QA / stress bots click the chest Quest Offer).
 # talk-ux.classic-name-prefixes: [QaQuest, QaCombat, QaMine, QaForage, QaCatch, QaRoam, QaFish, QaTrade, QaPad, StressM]

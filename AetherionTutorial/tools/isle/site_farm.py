@@ -195,12 +195,40 @@ def _pen(c, t):
     c.mark("farm_pen", (x1 + x2) // 2, y + 1, (z1 + z2) // 2)
 
 
+_SAILS = None
+
+
+def mill_sails(b):
+    """MrBirdy's block sails on the mill (turning.sails, or library.MILL_SAILS when it names them by hand), found once
+    a run on the build as it was loaded: (cells in the build's frame, hub, reach, and x y z where the build's min
+    corner stands)."""
+    global _SAILS
+    if _SAILS is None:
+        import library
+        import turning
+        try:
+            _SAILS = turning.sails(b.palette, b.ids, by_hand=getattr(library, "MILL_SAILS", None))
+        except ValueError as e:
+            raise SystemExit("windmill: %s; name its sails in library.MILL_SAILS (python3 turning.py --builds <folder>"
+                             " <out> draws the mill's front)" % e)
+    return _SAILS + (MILL_X0, MILL_G + 1, MILL_Z0)
+
+
 def _mill(c):
-    """The windmill on its knoll by the lesson field, the miller at the top of its steps."""
+    """The windmill on its knoll by the lesson field, the miller at the top of its steps. Its block sails come off and
+    the sails prop every mill has turns on their hub, as big as they were (round islewalk; Robb, 2026-12-18: "ebenso,
+    allen windmühlen, das custom windrad geben. einheit, für alles quasi.")."""
     import builds
     import library
+    import turning
     b = library.get("windmill")
+    cells, hub, reach, x0, y0, z0 = mill_sails(b)
+    air = b.index("minecraft:air")
+    for (x, y, z) in cells:
+        b.ids[x, y, z] = air
+        b.entities.pop((x, y, z), None)
     box = builds.paste(c.w, b, MILL_X0, MILL_G + 1, MILL_Z0, rot=0, air=False)
+    c.w.props.append(dict(turning.sails_prop(hub, reach, x0, y0, z0), kind="mill_sails"))
     builds.ground_under(c.w, box, fill="cobblestone")
     dx, dy, dz = library.MILL_DOOR
     px, py, pz = library.MILL_PORCH

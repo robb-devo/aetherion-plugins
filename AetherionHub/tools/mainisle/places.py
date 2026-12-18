@@ -137,7 +137,7 @@ LANDMARKS = [
     ("miners_leap", "Miner's Leap", "southridge", "leap_mining", 14, "SLIME_BLOCK", "The pad to the Mining Isle."),
     ("windmill", "The Windmill", "clucksworth", "windmill", 12, "WHITE_WOOL", "On the foothill, where the wind comes down off Skyreach."),
     ("farmers_leap", "Farmer's Leap", "clucksworth", "leap_farming", 14, "SLIME_BLOCK", "The pad to the Farming Isle."),
-    ("the_sedge", "The Sedge", "clucksworth", "heron_stand", 16, "MANGROVE_ROOTS", "A marsh on the south rim. The boardwalk ends at the Heron Stand."),
+    ("the_sedge", "Heronmere", "clucksworth", "heron_stand", 16, "MANGROVE_ROOTS", "Reed pools and mangroves behind Clucksworth's fields. The boardwalk ends at the Heron Stand."),
     ("greenwell", "The Greenwell", "clucksworth", "greenwell", 12, "BAMBOO", "A warm spring in a green hollow, under an old well-head."),
     ("timber_yard", "The Timber Yard", "eastwood", "timber_yard", 30, "OAK_LOG", "The sawmill, the log decks, the Lumberjack's lodge."),
     ("the_cut", "The Cut", "eastwood", "the_cut", 11, "IRON_AXE", "Stumps and felled trunks where the yard takes its timber."),
@@ -997,6 +997,11 @@ def items(I, rows, out):
             places[pid] = {"name": name, "world": WORLD, "points": outline(disk, 4)}
             continue
         places[pid] = {"name": name, "world": WORLD, "radius": float(r), "points": ["%.1f %.1f" % (x, z)]}
+    for name, x, z, rx, rz in PLATE_SPOTS:
+        pid = re.sub(r"[^a-z]+", "_", name.lower()).strip("_")
+        places[pid] = {"name": name, "world": WORLD,
+                       "points": ["%.1f %.1f" % (x + rx * math.cos(a * math.pi / 12.0), z + rz * math.sin(a * math.pi / 12.0))
+                                  for a in range(24)]}
     # with its own shore water, and two blocks over the wall's outer face: the lands outside meet it without a seam
     places["the_borderlands"] = {"name": "The Borderlands", "world": WORLD,
                                  "points": outline(ndimage.binary_dilation(border_waters(I, code >= 1), iterations=2), 5)}
@@ -1012,6 +1017,7 @@ def items(I, rows, out):
             "The lands are outlines that share the whole island between them (each grows from its district's circle",
             "until it meets its neighbour; a town reaches half as far as a wood), with %d blocks of sea round the" % SEA_REACH,
             "shore, so no block of the island reads Wilderness. On top: the four Leaps and the Colosseum as circles,",
+            "Heronmere (the marsh pond behind Clucksworth) as an ellipse,",
             "the Borderlands as an outline along the Long Watch and the rim, the Crypt as a box under y %d, the" % top,
             "summit as a circle from y 180 up. names_at() in places.py redraws the plate's own rule to prove it."]
     places_text = "\n".join("# " + h for h in head) + "\n" + "\n".join(emit({"places": places}))
@@ -1100,6 +1106,10 @@ def items(I, rows, out):
 
 # the districts that are a spot, not a land: circles on top of the lands
 SPOT_NAMES = {"Angler's Leap", "Farmer's Leap", "Miner's Leap", "Forager's Leap", "The Colosseum"}
+# small places that are no district and still have their name on the plate, drawn as an ellipse over the land round
+# them: (name, x, z, x radius, z radius). Heronmere: the marsh pond behind Clucksworth (wilds.SEDGE, round islewalk:
+# Robb, 2026-12-18, "der Teich hinter Clucksworth braucht einen schoenen Gebietsnamen")
+PLATE_SPOTS = [("Heronmere", -204, 226, 33.0, 22.0)]
 TOWNS = {"Lullvane", "Anker Harbour", "Gullrest", "Seawatch Head", "Mirror Mere", "King's Reach"}
 SEA_REACH = 24
 REACH_Z = 232                                                       # the Last Gate stands at z 256

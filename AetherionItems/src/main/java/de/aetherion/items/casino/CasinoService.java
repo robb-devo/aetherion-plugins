@@ -45,6 +45,8 @@ public final class CasinoService implements Listener {
     static final int LOBBY_INFO_SLOT = 13;
     static final int LOBBY_ROULETTE_SLOT = 15;
     static final int LOBBY_CLOSE_SLOT = 22;
+    /** How far a win is heard on the floor, blocks: the casino house, not the whole town. */
+    private static final double FLOOR_REACH = 24.0;
 
     private static final String[] FLAVOR = {
             "Casino's right behind me. Pick a machine. Don't cry on the felt.",
@@ -126,7 +128,7 @@ public final class CasinoService implements Listener {
             return;
         }
         if (de.aetherion.items.farming.Crops.isDungeonWorld(player.getWorld())) {
-            player.sendMessage("§cThe house does not operate in dungeons.");
+            say(player, "The house does not operate in dungeons.");
             return;
         }
         if (table != null) {
@@ -340,8 +342,25 @@ public final class CasinoService implements Listener {
         say(player, line);
     }
 
+    /**
+     * Vince says it on the caption plate, never in the chat (Robb, 2026-12-05: "der chat soll mainly für spieler
+     * sein"; round islewalk moved the casino's last chat lines here).
+     */
     static void say(Player player, String line) {
-        player.sendMessage(PREFIX + line);
+        de.aetherion.core.api.Spoken.line(player, PREFIX + line);
+    }
+
+    /** The floor hears a big one: everybody within a room's reach of {@code winner} but the winner. */
+    static void tellFloor(Player winner, String line) {
+        if (winner == null || winner.getWorld() == null) {
+            return;
+        }
+        Location at = winner.getLocation();
+        for (Player near : winner.getWorld().getPlayers()) {
+            if (!near.equals(winner) && near.getLocation().distanceSquared(at) <= FLOOR_REACH * FLOOR_REACH) {
+                say(near, line);
+            }
+        }
     }
 
     private boolean spawn(Location location) {

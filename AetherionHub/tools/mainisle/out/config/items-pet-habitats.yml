@@ -147,7 +147,7 @@ zones:
     habitat: forest
     world: world
     x: -17.5
-    y: 103.0
+    y: 91.0
     z: 200.5
     radius: 64
   c5ffe58e-9a19-5068-9f16-9736b8a689a3:
@@ -155,7 +155,7 @@ zones:
     habitat: forest
     world: world
     x: -7.5
-    y: 86.0
+    y: 87.0
     z: -11.5
     radius: 44
   abf367ea-740f-517e-83b2-e3c3b6dc5691:
@@ -291,7 +291,7 @@ zones:
     habitat: flower
     world: world
     x: 232.5
-    y: 69.0
+    y: 87.0
     z: -41.5
     radius: 42
   b5ce64d6-dcd0-5c7a-9dc5-3a1217c37bc8:

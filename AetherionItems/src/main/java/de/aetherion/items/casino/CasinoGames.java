@@ -303,7 +303,7 @@ final class CasinoGames {
             riggedOn.put(player.getUniqueId(), holder.rigged);
             paintSlots(player, inventory, holder);
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.4f, holder.rigged ? 1.6f : 0.7f);
-            player.sendMessage(holder.rigged
+            CasinoService.say(player, holder.rigged
                     ? "§8Vince cracked his knuckle. Every spin's 50% loaded until you click off."
                     : "§8Thumb off the glass.");
             return;
@@ -375,8 +375,8 @@ final class CasinoGames {
                 holder.spinning = false;
                 spinning.remove(player.getUniqueId());
                 holder.autoSpin = false;
-                player.sendMessage("§cNeed §f" + format(cost) + " coins §cfor " + holder.lines + " lines. Purse: §f"
-                        + coins.formatted(player) + "§c.");
+                CasinoService.say(player, "Need §e" + format(cost) + " coins§f for " + holder.lines
+                        + " lines. Your purse: §e" + coins.formatted(player) + "§f.");
                 player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.65f);
                 if (stillSlots(player, holder)) {
                     paintSlots(player, inventory, holder);
@@ -667,7 +667,7 @@ final class CasinoGames {
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.2, 0), Particle.CRIT, 18, Math.max(0.4, 0.4), null);
         de.aetherion.core.api.Vfx.puff(player.getLocation().add(0, 1.4, 0), Particle.ITEM, 14, Math.max(0.25, 0.25), new ItemStack(Material.GOLD_NUGGET));
         if (isJackpot(streak, symbol)) {
-            Bukkit.broadcastMessage("§6Lucky Vince §8» §e" + player.getName() + " just made the floor sweat.");
+            CasinoService.tellFloor(player, "§e" + player.getName() + "§f just made the floor sweat.");
             CasinoService.razzBigWin(player);
             if (titles) {
                 countUp(player, "JACKPOT", NamedTextColor.GOLD, win, 18, true);
@@ -710,7 +710,7 @@ final class CasinoGames {
 
     private void spinRoulette(Player player, Inventory inventory, RouletteHolder holder) {
         if (!coins.take(player, holder.bet)) {
-            player.sendMessage("§cNot enough coins. Purse: §f" + coins.formatted(player) + "§c.");
+            CasinoService.say(player, "Not enough coins on you. Your purse: §e" + coins.formatted(player) + "§f.");
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.65f);
             return;
         }
@@ -791,7 +791,7 @@ final class CasinoGames {
                 countUp(player, "ZERO", NamedTextColor.GREEN, payout, 16, true);
                 player.playSound(player.getLocation(), Sound.ITEM_TOTEM_USE, 0.45f, 1.25f);
                 player.playSound(player.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.8f, 1.7f);
-                Bukkit.broadcastMessage("§6Lucky Vince §8» §a" + player.getName() + " hit zero. The felt is furious.");
+                CasinoService.tellFloor(player, "§a" + player.getName() + "§f hit zero. The felt is furious.");
                 fireworks(player, 4, true);
             } else {
                 if (payout >= holder.bet * 2L && payout >= 2_000L) {
@@ -1324,42 +1324,20 @@ final class CasinoGames {
         return window;
     }
 
+    /**
+     * The win's bursts over the player's head, drawn with display entities. They were firework rockets: a rocket's
+     * sparks are vanilla particles, and the network shows none as decoration (Robb's rule; round islewalk). The
+     * rockets' own sounds stay.
+     */
     private void fireworks(Player player, int count, boolean jackpot) {
-        org.bukkit.Location base = player.getLocation().add(0, 2.4, 0);
-        org.bukkit.FireworkEffect.Type type = jackpot
-                ? org.bukkit.FireworkEffect.Type.STAR
-                : org.bukkit.FireworkEffect.Type.BALL;
         org.bukkit.Color[] colors = jackpot
                 ? new org.bukkit.Color[]{org.bukkit.Color.YELLOW, org.bukkit.Color.AQUA, org.bukkit.Color.FUCHSIA, org.bukkit.Color.ORANGE}
                 : new org.bukkit.Color[]{org.bukkit.Color.YELLOW, org.bukkit.Color.ORANGE, org.bukkit.Color.RED};
-        for (int i = 0; i < count; i++) {
-            org.bukkit.Location at = base.clone().add(
-                    (ThreadLocalRandom.current().nextDouble() - 0.5) * 1.8,
-                    0.15 * i,
-                    (ThreadLocalRandom.current().nextDouble() - 0.5) * 1.8
-            );
-            org.bukkit.entity.Firework firework = player.getWorld().spawn(at, org.bukkit.entity.Firework.class);
-            firework.getPersistentDataContainer().set(
-                    de.aetherion.items.core.ItemKeys.casinoFirework(),
-                    org.bukkit.persistence.PersistentDataType.BYTE,
-                    (byte) 1
-            );
-            org.bukkit.inventory.meta.FireworkMeta meta = firework.getFireworkMeta();
-            meta.addEffect(org.bukkit.FireworkEffect.builder()
-                    .with(type)
-                    .withColor(colors)
-                    .withFade(org.bukkit.Color.WHITE)
-                    .flicker(true)
-                    .trail(true)
-                    .build());
-            meta.setPower(0);
-            firework.setFireworkMeta(meta);
-            firework.detonate();
-        }
+        bursts(player, count, 2.4, 1.8, colors, jackpot ? 1.1 : 0.8,
+                jackpot ? Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST : Sound.ENTITY_FIREWORK_ROCKET_BLAST);
     }
 
     private void fireworksBooks(Player player) {
-        org.bukkit.Location base = player.getLocation().add(0, 2.6, 0);
         org.bukkit.Color[] colors = {
                 org.bukkit.Color.PURPLE,
                 org.bukkit.Color.FUCHSIA,
@@ -1367,29 +1345,28 @@ final class CasinoGames {
                 org.bukkit.Color.WHITE,
                 org.bukkit.Color.YELLOW
         };
-        for (int i = 0; i < 6; i++) {
+        bursts(player, 6, 2.6, 2.2, colors, 0.95, Sound.ENTITY_FIREWORK_ROCKET_BLAST);
+    }
+
+    private void bursts(Player player, int count, double lift, double spread, org.bukkit.Color[] colors, double size,
+                        Sound blast) {
+        org.bukkit.Location base = player.getLocation().add(0, lift, 0);
+        for (int i = 0; i < count; i++) {
             org.bukkit.Location at = base.clone().add(
-                    (ThreadLocalRandom.current().nextDouble() - 0.5) * 2.2,
-                    0.18 * i,
-                    (ThreadLocalRandom.current().nextDouble() - 0.5) * 2.2
+                    (ThreadLocalRandom.current().nextDouble() - 0.5) * spread,
+                    0.15 * i,
+                    (ThreadLocalRandom.current().nextDouble() - 0.5) * spread
             );
-            org.bukkit.entity.Firework firework = player.getWorld().spawn(at, org.bukkit.entity.Firework.class);
-            firework.getPersistentDataContainer().set(
-                    de.aetherion.items.core.ItemKeys.casinoFirework(),
-                    org.bukkit.persistence.PersistentDataType.BYTE,
-                    (byte) 1
-            );
-            org.bukkit.inventory.meta.FireworkMeta meta = firework.getFireworkMeta();
-            meta.addEffect(org.bukkit.FireworkEffect.builder()
-                    .with(i % 2 == 0 ? org.bukkit.FireworkEffect.Type.BURST : org.bukkit.FireworkEffect.Type.STAR)
-                    .withColor(colors)
-                    .withFade(org.bukkit.Color.WHITE)
-                    .flicker(true)
-                    .trail(true)
-                    .build());
-            meta.setPower(0);
-            firework.setFireworkMeta(meta);
-            firework.detonate();
+            org.bukkit.Color color = colors[i % colors.length];
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                if (!player.isOnline() || at.getWorld() == null) {
+                    return;
+                }
+                de.aetherion.core.api.Vfx.burst(at, color, size, 16);
+                de.aetherion.core.api.Vfx.spark(at, org.bukkit.Color.WHITE, size * 0.5);
+                at.getWorld().playSound(at, blast, 0.6f, 0.95f + ThreadLocalRandom.current().nextFloat() * 0.2f);
+                at.getWorld().playSound(at, Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.35f, 1.1f);
+            }, 3L * i);
         }
     }
 

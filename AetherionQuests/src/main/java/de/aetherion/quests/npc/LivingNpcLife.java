@@ -373,7 +373,11 @@ public final class LivingNpcLife {
             s.nextGlance = now + (long) ((260 + r.nextInt(260)) * pace);
             return;
         }
-        if (idle && resting && patrols && s.round != null && !s.patrolBroken && now >= s.nextPatrol
+        // round islewalk (Robb, 2026-12-18: "stehen aber manchmal einfach irgendwo, machen random irgendwo ne
+        // handlung"): an NPC with a day in the island's plan never strolls a few blocks for a beat at the far end; left
+        // where it was placed by hand, it works at its place
+        boolean strolls = !LifeDirector.planned(s.id);
+        if (idle && resting && patrols && strolls && s.round != null && !s.patrolBroken && now >= s.nextPatrol
                 && now >= s.busyUntil + 10) {
             s.nextPatrol = now + (long) ((260 + r.nextInt(420)) * pace * de.aetherion.quests.isle.IsleRounds.pace(s.id));
             // Harbour framing: one walker per glance, the lamplighter after dark (isle.IsleRounds).
@@ -382,7 +386,7 @@ public final class LivingNpcLife {
             }
             return;
         }
-        if (idle && resting && patrols && s.route != null && !s.patrolBroken && now >= s.nextPatrol
+        if (idle && resting && patrols && strolls && s.route != null && !s.patrolBroken && now >= s.nextPatrol
                 && now >= s.busyUntil + 10) {
             s.nextPatrol = now + (long) ((600 + r.nextInt(900)) * pace);
             beginPatrol(living, s, at);

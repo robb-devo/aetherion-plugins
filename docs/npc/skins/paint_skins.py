@@ -1989,6 +1989,16 @@ CAST = {
                           torso=dict(shirt="8a4a5a", sleeve="8a4a5a", sleeve_len=6, over="apron", over_color="f2eee6",
                                      apron_top=3, apron_pocket=True, stains="d8ccb8", scarf="c8b088"),
                           legs=dict(pants="4a3440", boots="2a1e16", boot_h=2, dress="6a3a4a", dress_len=9)),
+    # round islewalk (Robb, 2026-12-18, at the slip: "textur hier, is auch buggy"): Rivet had no cast skin, so he
+    # wore the leather placeholder over a stock worker skin; the master shipwright gets his own: a weathered face, a
+    # grey-shot beard, a knitted cap, rolled sleeves, a leather apron with a tool belt, tar on the apron and the boots
+    "rivet": dict(skin="tan", eyes="grey", hair="5a4a3a", hair_style="short", beard="full", beard_color="7a6e62",
+                  wrinkles=True, mouth="flat",
+                  hat=dict(kind="beanie", color="7a3a2a", rows=2),
+                  torso=dict(shirt="c8bca0", sleeve="c8bca0", sleeve_len=3, pattern="stripes", pattern_color="8a7e66",
+                             over="apron", over_color="5a3a22", apron_top=2, apron_pocket=True, belt="2a1e14",
+                             belt_row=9, belt_overlay=True, bracers="4a3020", stains="2a2420"),
+                  legs=dict(pants="4a4238", boots="2a1e16", boot_h=4, patch="6a5e4e")),
     "life_apprentice": dict(skin="warm", eyes="green", hair="6a4a2a", hair_style="messy", freckles=True, mouth="grin",
                             hat=dict(kind="cap", color="7a5a3a", rows=2),
                             torso=dict(shirt="c8c0a8", sleeve="c8c0a8", sleeve_len=4, over="overalls",

@@ -571,6 +571,9 @@ def browse(w, g, log=print):
     zs, xs, wx, wz = zs[ok], xs[ok], wx[ok], wz[ok]
     base = h2[zs, xs] // 2 + 1 + (h2[zs, xs] & 1) - w.y0
     need = np.where(np.isin(use[zs, xs], (land.ROAD, land.STREET)), 4, 3)
+    if not len(need):                                                   # (a window with no way in it)
+        log("roads: 0 cells of branch and root cut out of their head room")
+        return
     lut = np.zeros(len(w.palette), bool)
     for i, s in enumerate(w.palette):
         lut[i] = base_name(s).endswith("_leaves")
@@ -580,6 +583,8 @@ def browse(w, g, log=print):
     floor[wz, wx] = base
     if len(t):
         tx, ty, tz = t[:, 0] - w.x0, t[:, 1] - w.y0, t[:, 2] - w.z0
+        inside = (tx >= 0) & (tx < w.sx) & (tz >= 0) & (tz < w.sz)          # (a window's edge: a crown beyond it)
+        tx, ty, tz = tx[inside], ty[inside], tz[inside]
         k = ty - floor[tz, tx]
         hit = (k >= 0) & (k < grew.shape[0])
         grew[k[hit], tz[hit], tx[hit]] = True
