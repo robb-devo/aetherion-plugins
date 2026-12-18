@@ -663,7 +663,10 @@ public final class BoardJobs implements Listener {
         return null;
     }
 
-    /** Where a held job sends the player: its NPC, its place, or (ready) the board; null while it is out there. */
+    /**
+     * Where a held job sends the player: its NPC, its place, or (ready) the board; null while it is out there and
+     * names no place (or the player is in it).
+     */
     private Location goal(Player player, BoardJob job) {
         World world = player.getWorld();
         switch (job.kind()) {
@@ -676,11 +679,20 @@ public final class BoardJobs implements Listener {
                 return place == null ? null : new Location(world, place.x(), place.y(), place.z());
             }
             default -> {
-                Desk desk = deskOf(job);
-                if (desk == null || !ready(player, job)) {
+                if (ready(player, job)) {
+                    Desk desk = deskOf(job);
+                    return desk == null ? null : new Location(world, desk.x(), desk.y(), desk.z());
+                }
+                // out there: led to the job's place, if it names one, until the player is in it
+                BoardJob.Place place = job.place();
+                if (place == null) {
                     return null;
                 }
-                return new Location(world, desk.x(), desk.y(), desk.z());
+                Location at = player.getLocation();
+                double dx = at.getX() - place.x();
+                double dz = at.getZ() - place.z();
+                return dx * dx + dz * dz <= place.radius() * place.radius() ? null
+                        : new Location(world, place.x(), place.y(), place.z());
             }
         }
     }

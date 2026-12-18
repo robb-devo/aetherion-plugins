@@ -48,7 +48,10 @@ public final class BoardJob {
         }
     }
 
-    /** A find's place: its name as the island's maps call it, where it is and how close counts. */
+    /**
+     * A job's place: its name as the island's maps call it, where it is and how close counts. A find is done there;
+     * another job is led there while it is out there (the Borderlands' gate for a kill), until the player is in it.
+     */
     public record Place(String name, double x, double y, double z, double radius) {
     }
 
@@ -214,12 +217,14 @@ public final class BoardJob {
             case FIND -> {
                 if (place == null || place.name().isEmpty()) {
                     out.add(at + "a find needs a place with a name");
-                } else if (place.radius() < 2.0 || place.radius() > 30.0) {
-                    out.add(at + "place radius " + place.radius() + " is not 2 to 30");
                 }
             }
             default -> {
             }
+        }
+        // any job may name a place: a find is done there, the others are led there while they are out there
+        if (place != null && (place.name().isEmpty() || place.radius() < 2.0 || place.radius() > 30.0)) {
+            out.add(at + "a place has a name and a radius of 2 to 30 (" + place.radius() + ")");
         }
         if (kind == Kind.DELIVER && (npc == null || registry != null && !registry.npc(npc))) {
             out.add(at + "npc " + npc + " is no placed NPC that takes deliveries");

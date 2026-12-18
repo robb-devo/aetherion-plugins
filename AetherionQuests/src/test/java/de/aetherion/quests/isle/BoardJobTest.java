@@ -122,13 +122,14 @@ class BoardJobTest {
     }
 
     @Test
-    void findsStandOnTheIslandsNamedPlaces() throws Exception {
+    void placesAreTheIslandsNamedPlaces() throws Exception {
         String md = placesMd();
         for (BoardJob job : jobs()) {
-            if (job.kind() != BoardJob.Kind.FIND) {
+            BoardJob.Place p = job.place();
+            if (p == null) {
+                assertTrue(job.kind() != BoardJob.Kind.FIND, job + " has no place");
                 continue;
             }
-            BoardJob.Place p = job.place();
             Matcher m = Pattern.compile("(?m)^\\| [a-z0-9_]+ \\| ([-\\d.]+) ([-\\d.]+) ([-\\d.]+) \\| [^|]*\\| "
                     + Pattern.quote(p.name()) + " \\|").matcher(md);
             assertTrue(m.find(), job + ": \"" + p.name() + "\" is no place of places.md");

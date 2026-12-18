@@ -16,7 +16,8 @@
 #   kill     amount, mobs (monster kinds; none listed = any monster), zone (borderlands); reported at the board
 #   deliver  item + amount + npc: handed over in the NPC's small talk
 #   craft    recipe (a Recipe Book id) + amount: counted from the take on, the things made stay yours
-#   find     place: name, x, y, z (feet), radius; done on the spot
+#   find     place: name, x, y, z (feet), radius (2 to 30); done on the spot
+#   place    (any other kind, optional) where the arrows lead while the job is out there, until the player is in it
 #   item     a vanilla item in upper case (WHEAT) or an Aetherion item id in lower case (borderland_silk)
 #   what     how the item or the monsters read on the board ("Wall Crawlers"); default: the item's name
 #
@@ -66,6 +67,7 @@ lullvane:
     item: borderland_silk
     amount: 3
     where: the Borderlands, from the Wall Crawlers
+    place: {name: Vex's Gate, x: 162.5, y: 71, z: 5.5, radius: 24}
     pays: {coins: 120, exp: 60}
     done: The riggers hold a thread up to the light and whistle. Thin as a hair, they say. Holds a grown climber.
 
@@ -90,6 +92,7 @@ lullvane:
     zone: borderlands
     what: Wall Crawlers
     where: the Borderlands, past Vex's Gate
+    place: {name: Vex's Gate, x: 162.5, y: 71, z: 5.5, radius: 24}
     pays: {coins: 110, exp: 70}
     done: Six fewer Crawlers on the wall. The watch will sleep a little easier tonight.
 
@@ -103,6 +106,7 @@ lullvane:
     zone: borderlands
     what: Toll Slingers
     where: the Borderlands, along the old toll road
+    place: {name: The King's Toll, x: 241.5, y: 70, z: 126.5, radius: 28}
     pays: {coins: 120, exp: 75}
     done: The carters' hats are safe again. Somebody pins a thank-you note under yours.
 
@@ -115,7 +119,8 @@ lullvane:
     mobs: [ZOMBIE, HUSK, VINDICATOR]
     zone: borderlands
     what: Hollow Patrolmen
-    where: the Borderlands, past Vex's Gate
+    where: the Borderlands, out on the Steel Field
+    place: {name: The Steel Field, x: 184.5, y: 69, z: 104.5, radius: 28}
     pays: {coins: 120, exp: 75}
     done: Eight patrolmen relieved of duty. The board's ink seems a little darker today.
 
