@@ -351,7 +351,7 @@ TOLL_Y = 110                                      # house, porch and the keeper'
 BAR = (-207, -221)                                # the turnpike across the path at the bridge's west head
 KEEPER = (-208, -222)                             # the keeper at the bar, in the path's north lane, facing west
 LANDING = (-209, -225, -206, -223)                # flagstones between his porch and the path: the bar's pivot, his box
-LEAD = (-214, -225, -210, -223)                   # the path's jog west of the landing
+LEAD = (-215, -229, -210, -221)                   # the path west of the landing, where it jogs east and before
 
 
 def plan_toll(g):
