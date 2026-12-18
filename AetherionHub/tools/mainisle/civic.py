@@ -262,6 +262,9 @@ def dress_casino(w, c, W, xa, xb, zf, mid):
         kit.note(c, "casinobanner", x, 9, zf + 3, face="south")          # on the jettied gable's middle post
     for x in BACK_SCONCES + (mid,):
         kit.note(c, "sconce", x, 3, 1, face="south")                     # the back wall, between its windows
+    for x in (6, W - 7):
+        kit.note(c, "sconce", x, 3, zf, face="north")                    # each bay's front, between its windows
+    kit.note(c, "sconce", 1, 3, 7, face="east")                          # the end wall, between its windows
     marks = []
     for (mid_, kind, x, z) in machines:
         wx, wy, wz = c.at(x, 1, z)
