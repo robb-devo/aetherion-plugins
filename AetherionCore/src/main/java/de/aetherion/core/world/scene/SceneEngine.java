@@ -26,6 +26,7 @@ import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.data.BlockData;
+import org.bukkit.block.data.Levelled;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
@@ -75,8 +76,10 @@ import java.util.Set;
  *   teleport for every part, sent in the same tick, smoothed by the client over the rig's period (2 to 5 ticks).
  *   A rig that stands still sends nothing.</li>
  *   <li><b>Lamps</b> (event 4): every street lamp burns from its hour at dusk to its hour at dawn: its light block and
- *   its model (lit, or the unlit one: {@link WorldDecor.Style}) change once each, in loaded chunks; a chunk that
- *   loads gets the clock's state. On disable every loaded lamp burns again, as the generator left it.</li>
+ *   its model (lit, or the unlit one: {@link WorldDecor.Style}) change in loaded chunks; a chunk that loads gets the
+ *   clock's state. Within {@code scenes.lamp-fade.range} of a player a lamp lights and goes out over a few seconds
+ *   (round islewalk, {@link LampFade}): its light block steps through the levels, its model from unlit through dim to
+ *   lit; farther off it switches at once. On disable every loaded lamp burns again, as the generator left it.</li>
  *   <li><b>Blocks</b> (crop ages, a fire's light): a set of cells with a state per hour, set once per change in loaded
  *   chunks and on chunk load; back to their resting state on disable.</li>
  *   <li><b>Bells, sounds, effects</b>: a block bell rung (it swings), a sound, our own sprites (no vanilla particle)
@@ -96,14 +99,48 @@ public final class SceneEngine implements Listener, SceneAccess {
         final Lamp spec;
         final BlockData lit;
         final BlockData dark;
+        /** the light block at each level 0 (the dark state) to {@link #max}; null: the light switches, it cannot fade */
+        final BlockData[] levels;
+        final int max;
+        /** the model half lit, shown in the middle of a fade (0: none, the lamp fades by its light alone) */
+        final int dim;
         Boolean applied;
         boolean told;
         long toldAt = -1;
+        /** a fade under way: lighting or going out, from the server tick {@code fadeStart}; -1 = none */
+        boolean fadeOn;
+        long fadeStart = -1;
+        /** the light level and the look (LampFade) set last; -1 = not known */
+        int level = -1;
+        int look = -1;
 
         LampRt(Lamp spec, BlockData lit, BlockData dark) {
             this.spec = spec;
             this.lit = lit;
             this.dark = dark;
+            if (lit.getMaterial() == Material.LIGHT && lit instanceof Levelled full && full.getLevel() > 0) {
+                this.max = full.getLevel();
+                this.levels = new BlockData[max + 1];
+                levels[0] = dark;
+                for (int i = 1; i <= max; i++) {
+                    Levelled step = (Levelled) lit.clone();
+                    step.setLevel(i);
+                    levels[i] = step;
+                }
+            } else {
+                this.max = 0;
+                this.levels = null;
+            }
+            this.dim = LampFade.dim(spec.unlit());
+        }
+
+        /** The model for a look: the dim twin, or when there is none the nearer of unlit and lit. */
+        int cmd(int look, int level) {
+            return switch (look) {
+                case LampFade.LIT -> spec.lit();
+                case LampFade.DIM -> dim != 0 ? dim : level * 2 >= max ? spec.lit() : spec.unlit();
+                default -> spec.unlit();
+            };
         }
     }
 
@@ -181,6 +218,8 @@ public final class SceneEngine implements Listener, SceneAccess {
         final Map<Long, List<LampRt>> lampsByChunk = new HashMap<>();
         final Map<Long, LampRt> lampsByLight = new HashMap<>();
         final Map<Long, LampRt> lampsByProp = new HashMap<>();
+        /** the lamps fading now: stepped every run, dropped when done */
+        final List<LampRt> fading = new ArrayList<>();
         final Map<Long, SceneRt> taken = new HashMap<>();
         final List<SceneRt> scenes = new ArrayList<>();
         /** a lamps-only time warp: the day tick shown and the full time it was set at */
@@ -217,6 +256,10 @@ public final class SceneEngine implements Listener, SceneAccess {
     private int period = 3;
     private double range = 144.0;
     private int maxDisplays = 150;
+    /** lamp fades (round islewalk): ticks to light, ticks to go out (0: at once), blocks from a player */
+    private int fadeIn = 60;
+    private int fadeOut = 80;
+    private double fadeRange = 96.0;
     private final Set<String> off = new HashSet<>();
     private int shownTotal;
     private long runs;
@@ -244,6 +287,9 @@ public final class SceneEngine implements Listener, SceneAccess {
             for (String id : cfg.getStringList("off")) {
                 off.add(id.toLowerCase(Locale.ROOT));
             }
+            fadeIn = Math.max(0, Math.min(200, cfg.getInt("lamp-fade.in", 60)));
+            fadeOut = Math.max(0, Math.min(200, cfg.getInt("lamp-fade.out", 80)));
+            fadeRange = Math.max(0.0, cfg.getDouble("lamp-fade.range", 96.0));
         }
         Bukkit.getPluginManager().registerEvents(this, plugin);
         for (World world : Bukkit.getWorlds()) {
@@ -440,7 +486,13 @@ public final class SceneEngine implements Listener, SceneAccess {
         List<LampRt> lamps = w.lampsByChunk.get(key);
         if (lamps != null) {
             for (LampRt l : lamps) {
-                applyLamp(world, l, !live || lampLit(w, l, now));
+                if (live && l.fadeStart >= 0) {
+                    l.level = -1;                                        // the chunk was away: set it all again
+                    l.look = -1;
+                    stepFade(world, l, Bukkit.getCurrentTick());
+                } else {
+                    applyLamp(world, l, !live || lampLit(w, l, now));
+                }
             }
         }
         for (SceneRt s : w.scenes) {
@@ -501,13 +553,17 @@ public final class SceneEngine implements Listener, SceneAccess {
                 }
                 s.last = tick;
             }
+            long tick = Bukkit.getCurrentTick();
             if (slow) {
                 for (LampRt l : w.lamps) {
                     boolean want = lampLit(w, l, now);
                     if ((l.applied == null || l.applied != want) && loaded(world, l.spec.x(), l.spec.z())) {
-                        applyLamp(world, l, want);
+                        switchLamp(world, w, l, want, tick, eyes);
                     }
                 }
+            }
+            if (!w.fading.isEmpty()) {
+                w.fading.removeIf(l -> stepFade(world, l, tick));
             }
         }
     }
@@ -820,21 +876,87 @@ public final class SceneEngine implements Listener, SceneAccess {
         return LampHours.lit(t, l.spec.on(), l.spec.off(), l.told, l.toldAt);
     }
 
-    /** The lamp's light block and its model, as {@code lit} says (only over its own two states). */
+    /** The lamp's light block and its model, as {@code lit} says, at once (only over its own states); no fade. */
     private void applyLamp(World world, LampRt l, boolean lit) {
+        l.fadeStart = -1;
+        setLight(world, l, lit ? l.lit : l.dark);
+        if (decor != null && l.spec.unlit() != 0) {
+            decor.restyle(world, l.spec.px(), l.spec.py(), l.spec.pz(), lit ? l.spec.lit() : l.spec.unlit());
+        }
+        l.applied = lit;
+        l.level = lit ? l.max : 0;
+        l.look = lit ? LampFade.LIT : LampFade.UNLIT;
+    }
+
+    /** Sets the lamp's light block, but only over a state of its own (its light at any level, air, water). */
+    private static void setLight(World world, LampRt l, BlockData want) {
         Block block = world.getBlockAt(l.spec.x(), l.spec.y(), l.spec.z());
         BlockData now = block.getBlockData();
-        BlockData want = lit ? l.lit : l.dark;
         if (!now.equals(want)) {
             Material m = now.getMaterial();
             if (m == l.lit.getMaterial() || m == l.dark.getMaterial() || m.isAir() || m == Material.WATER) {
                 block.setBlockData(want, false);
             }
         }
-        if (decor != null && l.spec.unlit() != 0) {
-            decor.restyle(world, l.spec.px(), l.spec.py(), l.spec.pz(), lit ? l.spec.lit() : l.spec.unlit());
+    }
+
+    /**
+     * A lamp lights or goes out: over a few seconds while a player is within the fade range (from the glow it has
+     * now, so a fade turned round goes on from where it is), at once otherwise: a lamp nobody sees costs one block
+     * change, not fifteen. {@code tick} is the server tick, {@code eyes} the world's players (x y z each).
+     */
+    private void switchLamp(World world, WorldRt w, LampRt l, boolean on, long tick, double[] eyes) {
+        int ticks = on ? fadeIn : fadeOut;
+        if (ticks <= 0 || l.levels == null || l.level < 0
+                || !near(eyes, l.spec.x() + 0.5, l.spec.y() + 0.5, l.spec.z() + 0.5, fadeRange)) {
+            w.fading.remove(l);
+            applyLamp(world, l, on);
+            return;
         }
-        l.applied = lit;
+        double glow = l.fadeStart >= 0 ? LampFade.glow(l.fadeOn, l.fadeStart, l.fadeOn ? fadeIn : fadeOut, tick)
+                : LampFade.glowOf(l.level, l.max);
+        l.fadeOn = on;
+        l.fadeStart = LampFade.startFor(on, glow, ticks, tick);
+        l.applied = on;
+        if (!w.fading.contains(l)) {
+            w.fading.add(l);
+        }
+        stepFade(world, l, tick);
+    }
+
+    /**
+     * One step of a lamp's fade: its light block's level and its look as the glow says now, each sent only when it
+     * changes (at most fifteen light steps and two models a fade). True when the fade is over: then the lamp stands
+     * in its end state, or, when its chunk has gone, it is left to the chunk's next load.
+     */
+    private boolean stepFade(World world, LampRt l, long tick) {
+        if (l.fadeStart < 0) {
+            return true;
+        }
+        if (!loaded(world, l.spec.x(), l.spec.z())) {
+            l.fadeStart = -1;
+            l.level = -1;
+            l.look = -1;
+            return true;
+        }
+        int ticks = l.fadeOn ? fadeIn : fadeOut;
+        if (LampFade.progress(l.fadeStart, ticks, tick) >= 1.0) {
+            applyLamp(world, l, l.fadeOn);
+            return true;
+        }
+        int level = LampFade.level(LampFade.glow(l.fadeOn, l.fadeStart, ticks, tick), l.max);
+        if (level != l.level) {
+            setLight(world, l, l.levels[level]);
+            l.level = level;
+        }
+        int look = LampFade.look(level, l.max);
+        if (look != l.look) {
+            if (decor != null && l.spec.unlit() != 0) {
+                decor.restyle(world, l.spec.px(), l.spec.py(), l.spec.pz(), l.cmd(look, level));
+            }
+            l.look = look;
+        }
+        return false;
     }
 
     /**
@@ -854,6 +976,9 @@ public final class SceneEngine implements Listener, SceneAccess {
         LampRt l = w.lampsByProp.get(at);
         if (l == null || l.spec.unlit() == 0 || cmd != l.spec.lit()) {
             return cmd;
+        }
+        if (l.fadeStart >= 0 && l.look >= 0) {
+            return l.cmd(l.look, l.level);                               // shown again in the middle of a fade
         }
         return lampLit(w, l, world.getFullTime()) ? l.spec.lit() : l.spec.unlit();
     }
@@ -906,7 +1031,16 @@ public final class SceneEngine implements Listener, SceneAccess {
         l.told = lit;
         l.toldAt = w.lampTime(world.getFullTime());
         if (live && loaded(world, x, z)) {
-            applyLamp(world, l, lit);
+            // the lamplighter's lamp fades in (or out) where players stand by
+            List<Player> players = world.getPlayers();
+            double[] eyes = new double[players.size() * 3];
+            for (int i = 0; i < players.size(); i++) {
+                Location p = players.get(i).getLocation();
+                eyes[i * 3] = p.getX();
+                eyes[i * 3 + 1] = p.getY();
+                eyes[i * 3 + 2] = p.getZ();
+            }
+            switchLamp(world, w, l, lit, Bukkit.getCurrentTick(), eyes);
         }
         return true;
     }
@@ -944,7 +1078,7 @@ public final class SceneEngine implements Listener, SceneAccess {
         for (LampRt l : w.lamps) {
             lit += lampLit(w, l, now) ? 1 : 0;
         }
-        out.add(String.format(Locale.ROOT, "lamps: %d of %d burn%s", lit, w.lamps.size(),
+        out.add(String.format(Locale.ROOT, "lamps: %d of %d burn, %d fading%s", lit, w.lamps.size(), w.fading.size(),
                 w.lampWarpTick >= 0 ? " (warped to " + w.lampWarpTick + ")" : ""));
         return out;
     }
