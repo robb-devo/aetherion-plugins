@@ -234,7 +234,6 @@ public final class TalkUx implements Listener {
         double push;
         long lastPick = -1000;
         long lastRefresh;
-        long lastBlip;
         long timeoutTicks;
         /** Paged: lines waiting for the player's click, in order. */
         final ArrayDeque<String> queue = new ArrayDeque<>();
@@ -877,7 +876,7 @@ public final class TalkUx implements Listener {
         for (Player p : audience) {
             field.show(p);
             bark.viewers.add(p.getUniqueId());
-            NpcPresence.blip(p, id, 0.16f);
+            NpcPresence.blip(p, id);
             if (plate) {
                 markers.quiet(p, id, life + 3);
             }
@@ -1546,14 +1545,9 @@ public final class TalkUx implements Listener {
                 s.acc -= 1.0;
             }
             if (s.shown != before) {
-                if (voiceBlips && tick - s.lastBlip >= 2) {
-                    for (int i = before; i < s.shown; i++) {
-                        if (Character.isLetterOrDigit(TalkText.visibleCharAt(s.current, i))) {
-                            NpcPresence.blip(player, s.npcId, 0.13f);
-                            s.lastBlip = tick;
-                            break;
-                        }
-                    }
+                if (voiceBlips) {
+                    // the NPC types along: key strokes in the rhythm of its words (NpcVoice, round islewalk)
+                    NpcPresence.typed(player, s.npcId, s.npcAt, s.current, before, s.shown, s.cps);
                 }
                 if (s.shown >= s.total) {
                     s.typedAt = tick;
