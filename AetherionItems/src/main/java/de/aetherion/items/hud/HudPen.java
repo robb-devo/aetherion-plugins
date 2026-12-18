@@ -372,6 +372,9 @@ final class HudPen {
         if (raw == null) {
             return "";
         }
+        if (de.aetherion.items.world.HollowPlace.cipher(raw)) {
+            return cipher(bigLabel(raw.substring(2)), System.currentTimeMillis() / CIPHER_FRAME_MS);
+        }
         String up = raw.toUpperCase(Locale.ROOT)
                 .replace("Ä", "A").replace("Ö", "O").replace("Ü", "U").replace("ß", "SS");
         StringBuilder out = new StringBuilder(up.length());
@@ -386,6 +389,32 @@ final class HudPen {
             }
         }
         return out.toString().trim();
+    }
+
+    /** How long one frame of a cipher name stands before its glyphs change, ms. */
+    static final long CIPHER_FRAME_MS = 90;
+    /** The glyphs a cipher draws from: only the full-width ones, so the plate does not twitch in width. */
+    private static final String CIPHER_GLYPHS = "ABCDEFGHJKLMNOPQRSTUVWXYZ023456789";
+
+    /**
+     * A name nobody may read (the Hollow, 2026-12-18): every letter of {@code label} becomes a random glyph, new each
+     * {@code frame}, spaces stay, so the words keep their shape and flicker like the game's obfuscated text.
+     */
+    static String cipher(String label, long frame) {
+        StringBuilder out = new StringBuilder(label.length());
+        for (int i = 0; i < label.length(); i++) {
+            char c = label.charAt(i);
+            if (c == ' ') {
+                out.append(c);
+                continue;
+            }
+            long h = (frame * 0x9E3779B97F4A7C15L) ^ ((i + 1) * 0xC2B2AE3D27D4EB4FL);
+            h ^= h >>> 29;
+            h *= 0xBF58476D1CE4E5B9L;
+            h ^= h >>> 32;
+            out.append(CIPHER_GLYPHS.charAt((int) Math.floorMod(h, (long) CIPHER_GLYPHS.length())));
+        }
+        return out.toString();
     }
 
     /** Longest prefix of a 5x7 string that fits {@code px}. */

@@ -8,7 +8,7 @@ apprentice:
   from: "people.py"
   at: [114.5, 65.0, -293.5]
   yaw: 0.0
-  posts: [main, break, home, hull]
+  posts: [main, home, hull]
   lines:
     - "Rivet says one day I'll build my own. Today I sweep shavings."
     - "Keel, ribs, planks, paint. Five days and she swims."
@@ -34,7 +34,7 @@ citizen_gardener:
   from: "people.py"
   at: [-30.5, 78.0, -114.5]
   yaw: 128.7
-  posts: [main, break, sights, home]
+  posts: [main, home]
   lines:
     - "The court's roses are mine. Well, the town's. But mine."
     - "Talk to them, they grow. Shout at them, they still grow. Plants are forgiving."
@@ -47,7 +47,7 @@ citizen_mason:
   from: "people.py"
   at: [-7.5, 78.0, -114.5]
   yaw: 128.7
-  posts: [main, break, sights, home]
+  posts: [main, break, home]
   lines:
     - "The wall was built in a hundred years. I mend it in a hundred more."
     - "Every stone has a face. You just have to find it."
@@ -84,9 +84,9 @@ court_water:
   title: "Water Carrier"
   skin: life_carrier
   from: "derived"
-  at: [27.5, 78.0, -158.5]
-  yaw: -45.0
-  posts: [main, break, home]
+  at: [29.5, 79.0, -157.5]
+  yaw: -36.9
+  posts: [main, home]
   lines:
     - "Fountain water's the sweetest in town."
     - "Forty buckets before breakfast."
@@ -199,7 +199,7 @@ gull_netmender:
   from: "stage note"
   at: [-89.5, 67.0, -379.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Every hole's a fish that got away."
     - "Tackle tears them, I mend them. That's the deal."
@@ -445,7 +445,7 @@ market_porter:
   from: "derived"
   at: [44.5, 78.0, -229.5]
   yaw: -90.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
@@ -470,7 +470,7 @@ net_maker:
   from: "people.py"
   at: [-21.5, 65.0, -268.5]
   yaw: 0.0
-  posts: [main, break, evening, home]
+  posts: [main, evening, home]
   lines:
     - "Knot, pull, knot. A net is just a thousand small promises."
     - "The Gullrest boats bring them torn, I send them back whole."
@@ -483,7 +483,7 @@ quay_porter:
   from: "derived"
   at: [101.5, 65.0, -294.5]
   yaw: 90.0
-  posts: [main, break, home, stack]
+  posts: [main, home, stack]
   lines:
     - "Mind your back! Heavy one, this."
     - "Market to cellar, cellar to market. All day."
@@ -521,7 +521,7 @@ sailmaker:
   from: "people.py"
   at: [-15.5, 65.0, -268.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Every patch on that cog's mainsail is mine."
     - "Needle, palm, twine. And a lot of floor to spread it on."
@@ -534,7 +534,7 @@ sawyer:
   from: "people.py"
   at: [192.5, 71.0, -193.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Logs in from the wood, planks out to the town."
     - "Mind the blade. It does not know the difference."
@@ -585,7 +585,7 @@ stall_flowers:
   from: "stage note"
   at: [71.5, 78.0, -219.5]
   yaw: -180.0
-  posts: [main, break, evening, home]
+  posts: [main, evening, home]
   lines:
     - "Cut this morning in Bloomfield. Still wet with dew."
     - "A posy for the house? Or for someone in it?"
@@ -597,7 +597,7 @@ stall_gear:
   from: "stall 1"
   at: [62.5, 78.0, -231.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Buckles, hinges, a hook for every coat."
     - "Mended pots, half the price of new ones."
@@ -621,7 +621,7 @@ stall_produce:
   from: "stall 0"
   at: [48.5, 78.0, -231.5]
   yaw: 0.0
-  posts: [main, break, home]
+  posts: [main, home]
   lines:
     - "Turnips, leeks, the last of the plums."
     - "Clucksworth grown, every one of them."
@@ -646,7 +646,7 @@ warehouse_keeper:
   from: "people.py"
   at: [95.5, 65.0, -281.5]
   yaw: -180.0
-  posts: [main, break, evening, home]
+  posts: [main, evening, home]
   lines:
     - "Crate forty-one, wool. Crate forty-two, also wool. Crate forty-three, why is this one ticking?"
     - "When the cog comes in, this floor fills by noon."

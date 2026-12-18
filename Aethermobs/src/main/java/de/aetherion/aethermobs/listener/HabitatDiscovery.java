@@ -171,7 +171,10 @@ public final class HabitatDiscovery implements Listener, Runnable {
         }
         Location at = player.getLocation();
         // Wider than the pet-quiet bubble: the harbour tutorial owns titles there.
-        return PetSpawnZones.nearestWithin(at, HUB_BUFFER) == null && !PetBorderlands.contains(at);
+        // the Hollow is a place of its own with a name nobody reads, no biotope (Robb 2026-12-18: "Highlands
+        // discovered" came up in the tunnel)
+        return PetSpawnZones.nearestWithin(at, HUB_BUFFER) == null && !PetBorderlands.contains(at)
+                && !de.aetherion.items.world.HollowPlace.contains(at);
     }
 
     private void arrive(Player player, PetHabitat habitat, Track track) {
