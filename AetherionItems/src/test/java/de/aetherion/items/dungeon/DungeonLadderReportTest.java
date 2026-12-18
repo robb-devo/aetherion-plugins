@@ -30,10 +30,14 @@ class DungeonLadderReportTest {
     static final int PARTY = 4;
 
     static final String[] BOSS = {"The Sentinel (Floor 1)", "The Frostbound (Floor 2)", "The Ashen Sovereign (Floor 3)"};
-    /** docs/dungeons/DESIGN.md 2.2: health solo, target time solo and for a party of four (seconds). */
-    static final double[] DESIGN_HEALTH = {6_000, 14_000, 32_000};
-    static final double[] TARGET_SOLO = {240, 300, 390};
-    static final double[] TARGET_PARTY = {180, 225, 300};
+    /**
+     * Health solo and target times solo / party of four (seconds). 2026-12-18, Robb's ladder: BossEngine's BossCurve
+     * (16,500 / 83,000 / 185,000), about 6 / 7 / 8 minutes alone; Floor 1 is fought in Combat II (step 0 below),
+     * Floor 2 in rung 1 (about Combat IV), Floor 3 in rung 2.
+     */
+    static final double[] DESIGN_HEALTH = {16_500, 83_000, 185_000};
+    static final double[] TARGET_SOLO = {360, 420, 480};
+    static final double[] TARGET_PARTY = {271, 316, 361};
     /** The health the bosses are built with: the design's, since the party scale is the bosses' own. */
     static final double[] PROPOSED_HEALTH = DESIGN_HEALTH;
     static final double TOLERANCE = 0.30;
@@ -64,16 +68,38 @@ class DungeonLadderReportTest {
 
     /** Step 0 is the entry line (no calling: surface gear, levelled), step 1..3 a full set of that rung. */
     static Fighter fighter(int step, DungeonCalling calling) {
-        DungeonLadder.Line gear = step == 0 ? DungeonLadder.entryTotal() : DungeonLadder.fullSet(calling, step);
+        // a rung as Robb's ladder plays it (2026-12-18): Core III in it and half its boosters' worth (+25 %, as
+        // CombatCurve's +7 on a surface piece)
+        DungeonLadder.Line gear = step == 0 ? combatTwo()
+                : DungeonLadder.fullSet(calling, step).times(1.0 + DungeonLadder.coreLift(DungeonLadder.MAX_CORE)).times(1.25);
         Extras extras = EXTRAS[step];
         int level = DUNGEON_LEVEL[step];
-        return new Fighter(step == 0 ? "entry line" : calling.display() + " rung " + step,
+        return new Fighter(step == 0 ? "Combat II +7" : calling.display() + " rung " + step,
                 gear.health() + extras.health() + level * DungeonLadder.SKILL_HEALTH_PER_LEVEL,
                 gear.defense() + extras.defense() + level * DungeonLadder.SKILL_DEFENSE_PER_LEVEL,
                 gear.damage() + extras.damage(),
                 gear.critChance() + extras.critChance(),
                 gear.critDamage() + extras.critDamage(),
                 extras.bossBonus());
+    }
+
+    /** Step 0 (2026-12-18): a Combat II set and sword with 7 boosters a piece (6 Lapis + 1 Diamond, sword Diamond). */
+    static DungeonLadder.Line combatTwo() {
+        DungeonLadder.Line sum = DungeonLadder.Line.NONE;
+        String[] ids = {"combat_helmet_2", "combat_chestplate_2", "combat_leggings_2", "combat_boots_2", "combat_sword_2"};
+        for (int i = 0; i < ids.length; i++) {
+            de.aetherion.items.model.ItemStats s = new de.aetherion.items.model.ItemStats();
+            if (i == ids.length - 1) {
+                s.setDiamondBoosters(7);
+            } else {
+                s.setLapisBoosters(6);
+                s.setDiamondBoosters(1);
+            }
+            de.aetherion.items.item.CombatCurve.applyTo(s, de.aetherion.items.item.CombatCurve.exactBase(ids[i]));
+            sum = sum.plus(new DungeonLadder.Line(s.getDamage(), s.getDefense(), s.getHealth(), s.getAttackSpread(),
+                    s.getCritChance(), s.getCritDamage(), 0));
+        }
+        return sum;
     }
 
     /** Below the entry line: a Simple set and sword (7 Defense, 10 Damage, 4 % / 38 % crit), no extras. */
@@ -198,7 +224,7 @@ class DungeonLadderReportTest {
                 double solo = seconds(health[boss], solo(boss));
                 double party = seconds(health[boss], party(boss));
                 out.append("| ").append(BOSS[boss]).append(" | ").append(n(health[boss])).append(" | ")
-                        .append(boss == 0 ? "entry line" : "rung " + boss).append(" | ")
+                        .append(boss == 0 ? "Combat II +7" : "rung " + boss + " + Core III").append(" | ")
                         .append(time(seconds(health[boss], underSolo))).append(" / **").append(time(solo)).append("** (")
                         .append(signed(solo / TARGET_SOLO[boss])).append(") / ")
                         .append(time(seconds(health[boss], solo(boss + 1)))).append(" | ").append(time(TARGET_SOLO[boss]))
