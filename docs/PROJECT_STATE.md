@@ -6114,7 +6114,7 @@ stage of region files and as config drafts; no server has loaded it and nobody h
   grip, editor NPCs talking in the talk field. 1,661 props, 223 seats. Everything in `docs/mainisland/polish/`
   (`README.md` first). Round `islepolish` (branch `claude/islepolish-deploy`, rehearsed on a fake network) puts the
   island, four config files, all 17 jars and the served pack in and deletes every editor NPC on every server.
-## The Deep: the dungeons rebuilt (branch `claude/dungeons`, 2026-12-16; NOT live, never run on a server)
+## The Deep: the dungeons rebuilt (2026-12-16, PR #469; LIVE since 2026-12-17 01:47 CET, round `deep`; the polish after Robb's first run, PR #475, LIVE since 13:13 CET, round `deeppolish`; the way down and the frame rate after his second run, PR #477, LIVE since 15:04 CET, round `deepway`)
 
 The dungeons were written new on this branch: the Undercroft (hub), Floor 1 (the Warden's Prison: 24 hand-built
 rooms, six monster bodies, the Sentinel as a scripted boss with its arena acts), a new run engine in
@@ -6129,6 +6129,72 @@ Everything about it is in `docs/dungeons/`: `DESIGN.md` (what and why), `CONTRAC
 `PROGRESS.md` (the log), `OPUS.md` (**the work order for merge, wipe, config, pack and the first test**),
 `BODIES.md`, `BODIES_F2.md`, `BODIES_F3.md`, `SOUNDS.md`. The Deep's item model codes are 10500 to 10599. The sections on dungeons above this one
 describe the old system, which this branch removes.
+
+- **LIVE since 2026-12-17 01:47 CET** (round `deep`, main `d200c60a`, all seven backends OK 01:41 to 01:47, mmo-d
+  first, no rollback; bundle branch `claude/deep-deploy`, rehearsed on a made-up host first). All 17 jars from that
+  main: Core `e7a2947e`, Items `9cb48672`, Quests `d4a84462`, AetherMobs `df53e6c2`, BossEngine `da789390`, Dungeons
+  `d7c8f5a6`, Mining `ad5e8964`, Foraging `d5876f3c`, Farming `bb99280f`, Fishing `3e348441`, Beta `b0ba0442`, Hub
+  `c227148c`, Pit `7866df0c`, Guilds `fc184cee`, Tutorial `2fcb0bd9`, SamuraiBoss `2bb5e51e`, Gnomon `81970c47`.
+  Served pack `70f1dcb4` (was `70bb5eb1`; the 763 files of the Deep new, the 576 new item rows as overrides, the bar
+  plates in the default font, none gone).
+- **Config**: `plugins/AetherionDungeons/config.yml` on mmo-d (role `dungeon`) and mmo-r (role `hub`) is the new
+  plugin's file with the live values carried over (`deploy/deep/dungeons_cfg.py` on the bundle branch: every
+  `remote-transfer.*` key both files have, `hub-portal.*` = the Deepgate 56.5 74 -145.5, enabled, and `home-arrival.*`
+  from the old `return-portal.arrival`, 51.5 78 -145.5). The old files and the old `run-metrics.csv` are in
+  `backups/deep`; `floors.yml` and `loot.yml` were written by the plugin on its first start.
+- **What its first start said**: mmo-d: Floor 1: 24 rooms, 1,232 props; Floor 2: 22 rooms, 1,217 props; Floor 3: 22
+  rooms, 1,338 props; the Undercroft pasted (7,458 blocks) in `deep_undercroft`. mmo-r: the Deep runs on mmo-d, this
+  server only holds the gate. BossEngine brought `dungeon_sentinel.yml` and `dungeon_frostbound.yml` to file-version 2
+  (the old copies as `.v0.bak`); its boss curve lists the Sentinel 6,000, the Frostbound 14,000, the Sovereign 32,000.
+  One "Safe spawn NOT found" from Multiverse on mmo-d as the new void world was made, two seconds before the paste.
+- **Not done in the round** (the safer choice; Robb decides after his test): no wipe. Old dungeon gear in inventories,
+  stashes and wardrobes stays as dead items; the old worlds `aedun_xl_base` and `aedun_f3_ashes` stay on mmo-d
+  (nothing loads them); the old plugin's files in its data folder (`structures/`, `npcs.yml`, `guide-npc.yml`) stay
+  and are not read. Bows on clients from 1.21.4 on show vanilla (no item definition for the bow, as before).
+- Backup `backups/deep`; rollback `staging/deep/rollback.sh --server <alias> | --pack | --all` (old jars and the old
+  Dungeons config together, the pack only with or after the backends). **Not seen in a client yet.**
+- **The polish after Robb's first run, LIVE since 2026-12-17 13:13 CET** (PR #475, round `deeppolish`, main
+  `0e65232b`, all seven backends OK 13:06 to 13:13, mmo-d first, no rollback; bundle branch `claude/deeppolish-deploy`,
+  rehearsed on a made-up host first). What it changed (log: `docs/dungeons/PROGRESS.md`, 2026-12-17 midday):
+  the Keeper, the Scribe and the smith explain on a click (`ui/Desk`: chips in the talk bubble, texts in
+  `hub/HubTalk`), a newcomer's welcome once and the Gate Warden's first-run lines (the run record's `heard` list);
+  arrows on the ground and the compass goal lead a newcomer to the Keeper and a party to the open door, plates name
+  what each NPC is for. ONE mission card top right (`RunHud`: the goal with arrow and metres, under it the clock
+  against par; in the lobby "ready n/m" and the countdown). The party under the status tile (Items `PartyPlate`,
+  Core `PartyFrames`: a mate who is a shade shows down). The floor in the compass (Core `HudMap`, Items
+  `MiniMap.plan`, Dungeons `run/hud/RunMap`: rooms and passages in eight swatch glyphs of the map font,
+  `map.blocks-per-px` 3). Chest Sight's glow is real (a glowing twin of each Reliquary within the node's reach, 12/24/48
+  blocks); from rank 3 the compass marks the rooms that still hide a secret. All 17 jars from that main: Core
+  `f8d4ecea`, Items `de108d56`, Quests `1c34dc29`, AetherMobs `262b46b2`, BossEngine `b179cc38`, Dungeons `5792b51c`,
+  Beta `a7542233`, Mining `4c90a422`, Foraging `90eb67db`, Farming `bfda625a`, Fishing `6d68a085`, Hub `c98fe5af`,
+  Tutorial `fb4d44db`, SamuraiBoss `faa1091b`, Gnomon `85e3e120`, Guilds `63a417af`, Pit `a4719d5b`. Served pack
+  `91b62f31` (was `d11c8e98`: the 8 swatch files new, the map font main's in every overlay). Config: one line,
+  `map.secret-sight-value` 3.0 -> 48.0 in `AetherionDungeons/config.yml` on mmo-d and mmo-r (`sight_cfg.py`; 3.0 had
+  let every rank see the secrets); the round's new keys (`map.blocks-per-px`, `map.way-min-blocks`,
+  `hub.guide-seconds`, `casket.sight-glow-rgb`) come from the jar. Its first start: mmo-d Floor 1/2/3 with 24/22/22
+  rooms, the Undercroft stands; mmo-r holds the gate; no error but Essentials' old "unsupported server version".
+  Backup `backups/deeppolish`; rollback `staging/deeppolish/rollback.sh --server <alias> | --pack | --all`. **Not
+  seen in a client yet.**
+- **The way down and the frame rate after Robb's second run, LIVE since 2026-12-17 15:04 CET** (PR #477, round
+  `deepway`, main `010b417c`, all seven backends OK 14:58 to 15:04, mmo-d first, no rollback; one player on mmo-d,
+  restarted at once; bundle branch `claude/deepway-deploy`, rehearsed on a made-up host first). Jars only: no pack, no
+  config line. What it changed (log: `docs/dungeons/PROGRESS.md`, 2026-12-17 afternoon): the arrows to a floor no
+  longer vanish on the way (cause: a run nobody had entered closed after 10 s, the door with it); a floor's door now
+  stays open for the party that asked for it alone (`hub/HubDoor`: the party sees its own risen gate, everybody else
+  the shut one and barrier blocks in the door's mouth; `hub.door-hold-seconds` 300 from the jar, not in the live
+  files; `Run.hold` keeps the waiting run; the arrows end with the door through Core `TalkAccess.unguide` and Quests
+  `HintTrail.unpin`). Every prop of the Deep is drawn only as far as its room reaches (`view` in each props file:
+  the farthest room corner plus 6 blocks, at least 32; it was 96 blocks for every prop, through walls), and Floor 1's
+  repeated props are thinned (`THIN` in `tools/dungeon/floor1.py`, pool 1,232 -> 1,040 props). Drawn at once
+  (`PropLoadTest`, 200 runs a floor): Floor 1 about 109 on average (was 396), Floor 2 158 (was 413), Floor 3 159 (was
+  414). All 17 jars from that main: Core `e5e1717a`, Items `922080e1`, Quests `0b228059`, AetherMobs `21452b77`,
+  BossEngine `fac3ef61`, Dungeons `c68a8ceb`, Beta `06254727`, Mining `65de63e8`, Foraging `c59125df`, Farming
+  `a12dd610`, Fishing `bde32301`, Hub `1e443a60`, Tutorial `975dbc83`, SamuraiBoss `9e1cafd5`, Gnomon `f705855d`,
+  Guilds `6b62f5cc`, Pit `18dc1e08`. Served pack unchanged (`91b62f31`). Its first start: mmo-d Floor 1/2/3 with
+  24/22/22 rooms and 1,040/1,217/1,338 props, the Undercroft stands, the door's hold 300 from the jar; mmo-r holds the
+  gate; no error but Essentials' old "unsupported server version". Backup `backups/deepway`; rollback
+  `staging/deepway/rollback.sh --server <alias> | --all` (the barriers stay; the old code takes a party down before
+  them). **Not seen in a client yet.**
 
 ## The new Foraging Isle (branch `claude/forage-isle`, 2026-12-17; built in the cloud by Opus in Fable's way; wired, live round `forageisle` next)
 

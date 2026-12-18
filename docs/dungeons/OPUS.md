@@ -1,7 +1,9 @@
 # The Deep: handover for wiring and the first live round
 
-State: branch `claude/dungeons`, 2026-12-17. **All three floors are complete as code and art; nothing was ever
-run on a server or seen in a client.** This file is the work order for whoever merges, wires and deploys it. What
+State: **LIVE since 2026-12-17 01:47 CET** (PR #469, main `d200c60a`, round `deep`: all 17 jars, the served pack and
+the Deep's `config.yml` on mmo-d and mmo-r; all seven backends OK, no rollback). The round's details and what it left
+on purpose (no wipe: section 2 is still open, Robb decides after his first test) are in `docs/PROJECT_STATE.md`,
+section "The Deep". Not seen in a client yet. This file was the work order for the merge, the wiring and the deploy. What
 every part is and why: `DESIGN.md`; the seams between the parts: `CONTRACTS.md`; the log: `PROGRESS.md`; bodies:
 `BODIES.md` (Floor 1), `BODIES_F2.md`, `BODIES_F3.md`; sounds to record: `SOUNDS.md`.
 

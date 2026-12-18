@@ -65,7 +65,11 @@ er auch wirklich den jeweiligen Dungeon Floor angenommen hat". Built on branch `
 - **Not merged into bigger models:** only 89 of the 1,040 props stand within a block of another, in many different
   pairs, and every prop is already one thing with what lies on it; a merge would win little for a pack change.
 
-Not seen in a client yet.
+Tests: Core 101, Quests 11, Dungeons 41 green (new: `HubDoorTest`, `PropLoadTest`).
+
+**Live 2026-12-17 14:58 to 15:04 CET** (Robb's typed go 14:51 CET; PR #477, main `010b417c`, round `deepway`:
+all 17 jars, no pack and no config change, `hub.door-hold-seconds` 300 from the jar; all seven backends OK, no
+rollback). Not seen in a client yet.
 
 ## 2026-12-17 midday: Robb's first run, the first polish (Opus)
 
@@ -99,7 +103,11 @@ Robb played Floor 1 live ("HOOOLY SHIT das is next level") and named what was mi
 - Not touched: the restart in his run was another round going live.
 
 Tests: Core 101, Items 175, Dungeons 37 green (new: `MiniMapPlanTest`, `WayArrowTest`, the `heard` record, the
-bench walks the compass plan). HUD pictures from the real painter: `hud_preview.py`. Not seen in a client yet.
+bench walks the compass plan). HUD pictures from the real painter: `hud_preview.py`.
+
+**Live 2026-12-17 13:06 to 13:13 CET** (Robb's typed go 12:39 CET; PR #475, main `0e65232b`, round `deeppolish`:
+all 17 jars, the served pack `91b62f31` with the swatch glyphs, `map.secret-sight-value` 3.0 -> 48.0 patched in the
+live `config.yml` on mmo-d and mmo-r; all seven backends OK, no rollback). Not seen in a client yet.
 
 ## 2026-12-17 night: the test pass (Opus)
 
