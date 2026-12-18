@@ -254,6 +254,8 @@ public final class AetherionCore extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new de.aetherion.core.world.RespawnWhere(), this);
         // no villagers anywhere on the network: every NPC is a FancyNpcs person (Robb 2026-12-02)
         de.aetherion.core.npc.NoVillagers.install(this);
+        // no animal comes on its own, on any server (Robb 2026-12-18): natural animal spawns refused everywhere
+        de.aetherion.core.world.NoWildAnimals.install(this);
         getLogger().info("Shared keys and hit flags ready. Game plugins keep the loop.");
         getLogger().info("ShutdownCountdown armed (10→8→6→4→2). Bypass: stop now|force.");
         getLogger().info("Exile link → " + exile.exileServer()
