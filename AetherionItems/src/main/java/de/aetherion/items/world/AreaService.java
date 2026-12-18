@@ -285,6 +285,9 @@ public final class AreaService {
 
     /** Where the plate's name comes from here, for /place here. */
     public String sourceAt(Location location) {
+        if (HollowPlace.contains(location)) {
+            return "the Hollow (hollow.cols)";
+        }
         PlaceMap.Place drawn = placeMap.at(location);
         if (drawn != null) {
             return "drawn place " + drawn.id() + " (" + drawn.shape() + ")";
@@ -303,9 +306,13 @@ public final class AreaService {
 
     /**
      * The place plate's name: a place drawn with /place first (the smallest that holds the spot), then the isle
-     * plugins' own names, then the Area Tool disks, then the built-in fallback, else Wilderness.
+     * plugins' own names, then the Area Tool disks, then the built-in fallback, else Wilderness. The Hollow before
+     * all of them: its cipher name is the one thing nothing may draw over.
      */
     public String nameAt(Location location) {
+        if (HollowPlace.contains(location)) {
+            return HollowPlace.NAME;
+        }
         PlaceMap.Place drawn = placeMap.at(location);
         if (drawn != null) {
             return drawn.name();
