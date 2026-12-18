@@ -832,26 +832,52 @@ def dressing(w, c0, log=print):
             ("sacks", 75, -296, dict(face="north")),
             ("crates", 99, -295, dict(face="north")), ("sacks", 102, -296, dict(face="north"))):
         kit.note(c0, key, x, Y + 1, z, **kw)
-    # what was landed today, in heaps along the quay's edge (behind the bollards, clear of the houses' side)
-    heaps = ((("crates", 0, 0), ("cask", 3, 0), ("ropecoil", -2, -1)),
-             (("barrels", 0, 0), ("case", 3, -1)),
-             (("netrack", 0, 0), ("cask", 3, 0), ("baskets", -2, 0)),
-             (("sacks", 0, 0), ("sacks", 1, -1), ("case", -2, 0)),
-             (("crates", 0, 0), ("barrels", 3, -1), ("ropecoil", -2, 0)),
-             (("fishrack", 0, 0), ("baskets", 2, -1), ("cask", -2, 0)))
+    # what was landed today, in heaps on the quay (Robb, 2026-12-18, "wieso sind alle props so unrealistisch clean in
+    # 1 linie ? wir haben nen ganzen pier"): not one row at the edge but clusters of unequal size and gaps, lying
+    # across the quay's depth (its edge to the houses' fronts), each piece turned its own way, with bare stretches
+    # between, and the arrival pier carrying its own goods where the ferry lands
+    kinds = ("crates", "barrels", "cask", "sacks", "ropecoil", "baskets", "case", "netrack", "fishrack")
+    faces = ("north", "south", "east", "west")
+    x = QUAY[0] + 4
     k = 0
-    for x in range(QUAY[0] + 6, QUAY[2] - 4, 9):
-        x += int(hash01(x, 3, 7, 9133) * 3) - 1
+    while x < QUAY[2] - 4:
+        x += 4 + int(hash01(x, 3, 7, 9133) * 8)                          # gaps of four to eleven blocks
         if 32 <= x <= 48 or BOATHOUSE[0] - 2 <= x <= BOATHOUSE[2] + 2:  # the pier's mouth, the boathouse's door
             continue
         if SLIP_X[0] - 3 <= x <= SLIP_X[1] + 2:                          # the slip (the scene's boat slides off it)
             continue
         if CRANE_LANDING[0] - 2 <= x <= CRANE_LANDING[1]:                # the crane's landing and its gate's passage
             continue
-        for (key, dx, dz) in heaps[k % len(heaps)]:
-            if streetlife.apart(w, x + dx, -300 + dz, 1):
-                kit.note(c0, key, x + dx, Y + 1, -300 + dz, face="north", optional=True)
         k += 1
+        if hash01(x, k, 5, 9134) < 0.15:                                 # a bare stretch
+            continue
+        count = 2 + int(hash01(x, k, 6, 9135) * 3.0)                     # two to four pieces
+        edge = hash01(x, k, 7, 9136) < 0.45                              # by the edge, else further in
+        for j in range(count):
+            key = kinds[int(hash01(x, k + j, 8, 9137) * len(kinds)) % len(kinds)]
+            px = x + int(hash01(x, k + j, 9, 9138) * 5) - 2 + j
+            pz = (-301 if edge else -299) + int(hash01(x, k + j, 10, 9139) * 4) - (1 if j % 2 else 0)
+            pz = max(-301, min(-297, pz))
+            face = faces[int(hash01(x, k + j, 11, 9140) * 4) % 4]
+            if streetlife.apart(w, px, pz, 1):
+                kit.note(c0, key, px, Y + 1, pz, face=face, optional=True)
+    # the arrival pier: goods along its two sides in groups, the middle three planks kept free for whoever lands
+    z = PIER[1] + 5
+    side = 0
+    while z < PIER[3] - 4:
+        side += 1
+        x0 = PIER[0] + 1 if side % 2 == 0 else PIER[2] - 1                # the first or the last inner plank
+        count = 2 + int(hash01(z, side, 12, 9141) * 2.0)
+        for j in range(count):
+            key = kinds[int(hash01(z, side + j, 13, 9142) * len(kinds)) % len(kinds)]
+            px = x0 + (int(hash01(z, side + j, 14, 9143) * 2) if side % 2 == 0 else -int(hash01(z, side + j, 14, 9143) * 2))
+            pz = z + j * (1 + int(hash01(z, j, 15, 9144) * 2))
+            if pz >= PIER[3] - 2:
+                continue
+            face = ("east" if px < 40 else "west") if hash01(z, side + j, 16, 9145) < 0.6 else faces[int(hash01(z, j, 17, 9146) * 4) % 4]
+            if streetlife.apart(w, px, pz, 1):
+                kit.note(c0, key, px, Y + 1, pz, face=face, optional=True)
+        z += 3 + int(hash01(z, side, 18, 9147) * 4)                      # three to six planks to the next group
     streetlife.dress(w, BOX, Y, share=0.06, log=log, name="anker", table="harbour", trades=0.3, busy=True)
 
 

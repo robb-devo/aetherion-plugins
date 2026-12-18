@@ -1124,7 +1124,12 @@ class Life:
                     cand.append(((i if ordered else 0), dist, ref, (x, y, z)))
         for _, dist, ref, (x, y, z) in sorted(cand)[:10]:
             big = ref.startswith("mark:")
-            got = self.pl.free_post(x, y, z, (me,), ring=(2, 6) if big else ring,
+            # a place holds a few, not the whole street (Robb, 2026-12-18: six people stood bunched round the Court
+            # Fountain, "nich alle so blöd an 1 spot"): once two others stand within seven blocks of it, the next
+            # one takes another place or stays at its post; and those who do gather stand well apart
+            if sum(1 for t in self.pl.taken if abs(t[1] - y) < 4 and math.hypot(t[0] - x - 0.5, t[2] - z - 0.5) <= 7.0) >= 2:
+                continue
+            got = self.pl.free_post(x, y, z, (me,), ring=(2, 6) if big else ring, apart=3.2 if big else 1.6,
                                     fits=lambda at: math.hypot(at[0] - main[0], at[2] - main[2]) >= 5.0
                                     and self.clear_of_stages(at, me))
             if got is None:
