@@ -32,8 +32,10 @@ CROPS = {"wheat", "carrots", "potatoes", "beetroots"}
 DIRS = kit.DIRS
 OPP = kit.OPP
 
-# what rightly stands on a road's cells: the rails' carts, the bridges' names
-ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter"}
+# what rightly stands on a road's cells: the rails' carts, the bridges' names, the turnpike across the Tarn Bridge's
+# head (round islewalk: the rule pushed it two cells aside onto the keeper's landing, off the path it closes)
+ROAD_THINGS = {"minecart", "tipcart", "bridgename", "padsign", "kings_tomb", "rowboat", "mooredboat", "lighter",
+               "tollbar"}
 # whose box rightly reaches into blocks: a blade in its log, a wheel on its axle, a slanting bar, a lamp on its post
 IN_BLOCKS = {"pitsaw", "kibble", "hoist", "cargo", "lamp", "signpost", "windsails", "waterwheel", "sheave", "bell",
              "pump", "tollbar", "wallmap", "kings_tomb", "cranehead"}
@@ -553,7 +555,7 @@ SIMPLE = {
     # the wilds
     "trollbones": ("troll_bones", 1.4, "floor", {}),
     "tollbox": ("toll_box", 1.1, "floor", dict(post=1)),
-    "tollbar": ("toll_bar", 1.3, "floor", {}),          # its posts' chains are the toll's own (wilds.toll)
+    "tollbar": ("toll_bar", 1.3, "floor", {}),          # spans the path at the Tarn Bridge's head (wilds.toll)
     "roadtools": ("road_tools", 1.1, "floor", {}),
     "eeltraps": ("eel_trap", 1.1, "floor", {}),
     "scarecrow": ("scarecrow", 1.0, "floor", {}),

@@ -389,11 +389,9 @@ def toll(w, g, log=print):
             if g.h2[z - P.Z0, x - P.X0] < 0 and w.name(x, TOLL_Y, z) in SOIL:
                 mix_set(c0, x, TOLL_Y, z, FLAGS)
     bx, bz = BAR
+    # the bar spans the path between its posts, just outside the path's edges (the model's posts stand off the cells'
+    # middles: no chain or barrier in them, a block there showed beside the post)
     kit.note(c0, "tollbar", bx, _hat(g, bx, bz) + 1, bz, face="west")
-    for pz in (bz - 2, bz + 2):                                          # its two posts: a chain in each
-        py = _hat(g, bx, pz) + 1
-        if w.is_air(bx, py, pz):
-            w.set(bx, py, pz, "chain[axis=y]")
     kit.note(c0, "tollbox", bx, TOLL_Y + 1, bz - 3, face="west")
     sx, sz = KEEPER
     kit.note(c0, "stage", sx, _hat(g, sx, sz) + 1, sz, name="tollkeeper", facing="west")
